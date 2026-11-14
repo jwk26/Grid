@@ -40,6 +40,12 @@ tour teaches that the drop exists, it does not replace that per-drop signal.
   Chunk); adding an item; moving an item by drag; the sidebar Home button and
   the breadcrumb reveal; dropping an item on a breadcrumb segment to move it to
   that ancestor; edit mode; the Inbox and Triage; Calendar; Search.
+- **Reopening the guide (user, 2026-11-12):** "Show welcome guide" in the
+  Account menu and the same command in Cmd+K. No Settings button (R7 stays
+  withdrawn, `2026-11-10-real-use-feedback` P5-1).
+- **Card menu step (user, 2026-11-12):** the steps include the card menu (the
+  `…` that appears when pointing at a card, or right-click), replacing a separate
+  Grid hint (`2026-11-10-default-theme-concept` DECISION, R9).
 
 ## Open Questions
 
