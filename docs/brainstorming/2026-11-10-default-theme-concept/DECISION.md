@@ -217,6 +217,18 @@
   mistake (louder and more decorative with age). Of them the user likes 1 "grass
   grows" best; 2 and 3 are dropped (too faint). Fable takes the next step from
   the problem.
+- Ink aging (user, 2026-11-15; board `#/aging/ink/i/v3`, Fable's candidate 9
+  "grass + ink fades"): the text colour stays (contrast kept) and the rest of the
+  card's ink fades in two steps. Stagnant: three tufts of grass at 60% ink; a
+  Node's face 10% → 5% ink, its border 58% ink, title weight 600 → 500; a Bit's
+  border, check, priority box and Chunk bar at 58% ink, title 500 → 400.
+  Neglected: grass along the whole edge at 40% ink; a Node with no face (bare
+  paper), border 32% ink, title 400; a Bit's parts at 32% ink, title 300. A faded
+  Node sits under its neighbours, so a fresh neighbour's border always shows. An
+  overdue card keeps its pink border. This amends the 2026-11-13 line above
+  ("another channel"): Ink's aging lightens the Node's light ink face; the
+  urgency pink is on the date slot and the overdue border only, so the two do not
+  meet.
 - A completed card shows no aging: finished work is not neglected (user,
   2026-11-14). SCHEMA "Aging state" computes aging for every grid-visible item;
   this excludes completed ones.
@@ -236,6 +248,12 @@ any layout inside the card), within three layers:
   create/edit dialog: the data is shared, and another theme shows it.
 - The item count is no longer optional information; the progress number
   replaced it.
+- **A card decision applies wherever the card or its parts appear** (user,
+  2026-11-16): what a theme decides for its Grid cards (Node colour hidden,
+  no Bit icon, a kind mark instead of an icon, …) holds in the Explorer,
+  Staging, Calendar, Cmd+K, the parent picker, Archive, Trash and the sidebar.
+  Example: neumorphism hides Node colour, so its Inbox Explorer Node icons have
+  no colour either. Each theme's stage 2 is checked against its card decisions.
 
 ## Rebuilding retro-mac, neumorphism and claymorphism (user, 2026-11-12)
 
@@ -302,6 +320,38 @@ any layout inside the card), within three layers:
   LATE); progress is the ring only, without the number.
 - Stagnant must differ clearly from a fresh card (v1 is too close), and from
   Neglected.
+- Stage 1 review (user, 2026-11-15; board `#/rebuild/neumorphism` v2):
+  - The frame and sidebar are approved as drawn.
+  - This theme works with light and shadow and differs from the others: the
+    Node icon and the progress ring lose the Node colour (the theme hides Node
+    colour, as the theme approach allows). Fable's v2 question 2 (ring in Node
+    colour) is answered no.
+  - The deadline pill loses its colour too, drawn in the theme's light and
+    shadow; its place (Fable's v2 question 1, under the title) is discussed again
+    on that version. The two urgency levels and LATE must stay distinguishable
+    (theme approach: always shown, free form).
+  - Neglected keeps its look, but it shares the pressed-in look with selection
+    (Fable's v2 question 5): this must be fixed; Fable proposes how.
+  - Selection loses the always-visible blue ring (it does not fit the theme).
+    When a card is selected with the keyboard, the blue ring shows
+    (accessibility).
+  - Bit height fixed at 58px, Node title on one line with an ellipsis, and the
+    motion proposal as the starting point: approved (also for claymorphism).
+
+- Stage 1 final (user, 2026-11-16; board `#/rebuild/neumorphism/<chapter>/<state>/v5`,
+  recorded by Fable in `PROGRESS.md`): the deadline is shown by height (raised
+  low → raised high → a button sunk in a groove; LATE without black), placed at
+  the top left; selection is pressed in with blue text, icon and ring; no Node
+  colour (icon, ring, favourites); no completion green (grey ring and check); Bit
+  priority letters keep their colour; the keyboard focus ring is blue.
+
+## Claymorphism (user, 2026-11-15; Fable, board `#/rebuild/claymorphism` v1)
+
+- Stage 1 is approved as drawn: frame and sidebar; progress as the piece
+  filling up from the bottom in a darker shade (no number, no ring); the Node
+  colour on the whole piece; the Onest font (main uses Inter); selection as a
+  pink ring, the piece kept in its Node colour; Bit height fixed at 58px; Node
+  title on one line; the motion proposal as the starting point.
 
 ## Archive, R18 (user, 2026-11-14)
 
@@ -365,6 +415,39 @@ any layout inside the card), within three layers:
 - **Inbox no longer connects to Archive:** every Archive element of the Inbox
   flow goes (see For the control tower).
 
+## Archive by theme (user, 2026-11-15; board `#/archive/default/<a–e>/…/v2`, Fable)
+
+Fable's five concepts (v2): ① covers, ② type index, ③ drawers, ④ drawing,
+⑤ bookshelf. Each concept has three layouts: 1 its first grid, 2 its second grid,
+3 the list.
+
+- **List (every theme):** the list layout is concept ②'s layout 1 (large name
+  rows, grouped) instead of the shared table.
+- **One grid per theme:** each theme keeps one of its two grid layouts, so the
+  layout options are one grid and the list.
+- **Default:** concept ①, layout 1 (vertical covers).
+- **To compare in each theme's own look before choosing:**
+  - Ink: ① layout 1 (covers), ① layout 2 (horizontal plates), ② layout 2
+    (posters).
+  - Neumorphism: ③ layout 1 (small drawers), ③ layout 2 (wide drawers).
+  - Retro-mac: ① layout 1, ① layout 2, ③ layout 2 (after retro-mac's stage 1).
+  - Claymorphism: ⑤ layout 1 (spines), ⑤ layout 2 (covers facing out),
+    ② layout 2 (posters).
+- **Reading view:** only concept ①'s (a cover at the left, one column per
+  inner Node) and concept ④'s (the tree drawing) remain; the reading views of ②,
+  ③ and ⑤ are dropped. The user wants to see both in every theme's look and
+  proposes offering them as two versions of the reading view (to be seen on the
+  board before deciding).
+- **Concept ④'s list** (year × month table) leaves Archive and becomes a
+  candidate for the quarterly Calendar, after polishing.
+- Confirmed with Fable (user, 2026-11-16; `PROGRESS.md`): the reading view
+  offers both versions, "Pages" (concept ①) and "Tree" (concept ④), switched in
+  a header row (left "← Archive"; right "Read-only · Pages | Tree · Restore").
+  Ink's grid is "large titles A" (board `a1b`); claymorphism's grid is concept
+  ②'s posters (`b2`) with the header row and the body on separate panels.
+  Neumorphism, retro-mac and Default are drawn next in the same view.
+- Themes differ here through CSS on one component tree (Architecture Rule 8).
+
 ## Calendar Pool (user, 2026-11-14)
 
 - A Chunk in the Pool uses the same card as a Bit (no card of its own); the Bit
@@ -409,6 +492,174 @@ any layout inside the card), within three layers:
   parent field, focused, showing the recent Nodes and search; a day cell fills
   the deadline. On a Grid the current Grid stays the default parent. The
   "Creating in … ×" pill goes.
+- Board scenes approved (user, 2026-11-15; `#/calendar-pool/default/3/<menu-bit |
+  menu-node | node-open | removed>/v2`).
+
+## Calendar Pool v3 and Calendar Ink (user, 2026-11-15; board order 19)
+
+Board: `#/calendar-pool/default/3/<scene>/v3`, `#/calendar/ink/<scene>/v1`,
+`#/calendar-pool/ink/3/<scene>/v1`. The worker's choices, all approved:
+
+- A step (Chunk) with a time has its own Calendar card: the Bit title on the
+  first line, "↳ step" on the second. **The check moves to the step line**
+  (the board draws it on the Bit line; it completes only the step). Its menu
+  opens under the whole card, so the step line stays visible.
+- Dragging to a day tints the whole day column; the item lands at the end of
+  the group without a time. The deadline text changes after the drop, not
+  while dragging.
+- A closed Pool leaves the screen entirely; the button to open it again sits at
+  the left end of the Calendar header.
+- Pool keyboard: Tab moves search → path pills → Node group → Bit group; ↑↓
+  inside a group; on a Node row → expands, ← collapses, Enter goes in.
+- Ink: what Default marks with lime (selected view, current-place pill,
+  expanded Node, today) is inverted ink; pink stays for deadlines, drop targets
+  and toasts. The Ink weekly view is one ruled table, not seven boxes. Ink
+  Calendar cards reuse Ink's Inbox Explorer cards (no icon); a completed Bit's
+  title uses the secondary text colour with a strike, not a fade.
+- Dragging a Calendar card onto the Pool to clear its date stays (main has it;
+  same result as Remove from Calendar); drawn later.
+
+## Command input, parent picker and create dialog, bundle 5 (user, 2026-11-15; board order 20)
+
+Board: `#/cmdk/<default|ink>/<scene>/v1`, `#/create/<theme>/a/<state>/v2`. The
+worker's choices, all approved:
+
+- **Cmd+K:** same place as the create dialog (near the top, centred), 640 wide.
+  Each result row shows its path at the right end of the row, shortened to
+  "… › last two levels" from four levels. The keyboard-selected row: Default a
+  light face with an ink ring, Ink inverted ink.
+- The fallback "Add '<query>' as Scratch / Node / Bit" is three rows, so ↑↓
+  reach each; with no results a faint "No matches" line stands above them.
+- Action rows show where the item will go at the right ("in Clients"; outside a
+  Grid "on Home" for a Node, "pick a parent" for a Bit).
+- A dimmed row gives its reason at the right end of the row (menus put it under
+  the title); ↑↓ skip dimmed rows.
+- Chips (P3-6): with a Grid, `[Add Bit]` + title + Enter creates at once.
+  Outside a Grid the title becomes a chip and a `[Parent:]` chip follows, where
+  a Node is searched and picked (the parent picker's list). After a chip the list
+  shows what Enter will do and "More options… ⌘↵".
+- "short", "?" and "guide" find Keyboard shortcuts and Show welcome guide, in
+  the Actions group; "?" is shown as a key chip on its row.
+- Ink rows show a kind mark instead of the Node icon (Node square, Bit circle,
+  step ↳, Scratch note).
+- **Parent picker:** the list opens inside the dialog under the Parent field
+  (not a floating panel); the dialog body scrolls when it grows. Recent Nodes
+  (3) show only on the empty first level; → goes into a Node that has Nodes
+  (›), ← comes back with focus on that Node; the current parent is marked
+  "✓ Current". Esc after Change closes the list and returns to the one-line
+  parent.
+- **Create dialog:** opened from a Calendar day, the deadline is that day (all
+  day) and focus is in the Parent field. Esc after typing asks "Discard this
+  Bit? / What you typed will be lost." with Keep editing (focused) · Discard.
+  The quick Scratch window uses the Cmd+K window's place, width and input line,
+  placeholder "Jot it down".
+- The deadline date picker opens beside the dialog when there is no room below
+  (no longer upward over the title); at 1024×640 it is drawn smaller (28px
+  cells).
+- **Weeks start on Sunday everywhere** (user, 2026-11-15): date pickers and the
+  Calendar's weekly and monthly views (the board's Calendar starts on Monday,
+  as main does today; it changes).
+
+## Inbox, bundle 7, first pass (user, 2026-11-15; board order 21)
+
+Board: `#/inbox/<default|ink>/<scene>/v1`. The worker's choices, approved; the
+board is incomplete (see the last line).
+
+- **Scratch completion:** when every Breakdown row has a place, a panel inside
+  the Breakdown (no scrim, no Cancel) offers Move to Trash | Keep as done
+  (wording draft); typing a new row removes it. Keep as done moves the Scratch
+  into a collapsed "Done" group at the end of the Scratch Pool (most recently
+  done first), with no toast; Move to Trash shows a toast with Undo. Either way
+  the next Scratch is selected.
+- A done Scratch: a "✓ Done" mark and a Reopen button at the right of its header;
+  its Add field is locked ("Reopen to add rows"). Reopen returns it to the active
+  list, selected.
+- **Search includes the Done group:** matches inside Done show under its
+  heading while searching (the board hides the group; it changes).
+- The Inbox badge counts active Scratches only.
+- Dragged rows show as a small Bit shape tilted like the Grid's drag; Ink
+  inverts what Default marks with lime and marks drop targets with a pink
+  dashed well. Empty-state wording ("Drag rows here", "No Scratch selected") is
+  a draft.
+- Calendar fixes from the list: a step card's check sits on the step line
+  (↳ → check → step); a Pool Bit card keeps its own check. Dragging a Calendar
+  card onto the Pool clears its date ("Drop to remove from Calendar", draft),
+  with the Remove from Calendar toast. Weeks start on Sunday on the board.
+- Scratch Pool width: too wide on the board in both themes; follow main's width
+  (user).
+- Open: the board leaves out parts of today's Inbox (unstage zone, direct
+  placement from a Breakdown row and its confirmation, row edit and delete, the
+  Pool's delete, sort and collapse controls and more); a full inventory of
+  main's Inbox is drawn next.
+
+## Inbox changes to main (user, 2026-11-16)
+
+- **Scratch Pool:** the status band goes ("0 of 7 scratches · Selected Scratch
+  is hidden by this search · Clear search"). The search field has its own ×
+  whenever it holds text; the match count sits in the Pool header's count
+  ("2 of 7"). A Scratch that arrives from elsewhere appears in the list with a
+  NEW mark instead of the band's "Review new" line. A selected Scratch hidden
+  by the search simply stays open on the right (its title is in the Breakdown
+  header).
+- **Staging:** no text notices inside Staging. Failures follow the status
+  display B (toasts). The drag reasons go: "Already in Nodes/Bits" (dropping on
+  its own well does nothing) and "Return to Breakdown before changing type",
+  because **a staged item changes type by dropping it on the other well** (a
+  staged Node dropped on Bits becomes a staged Bit, and back). This needs one
+  new atomic command (see For the control tower).
+- **Explorer search** is redrawn (main's is unstyled): result rows use the same
+  row as Cmd+K and the parent picker (title left, path at the right end; Ink a
+  kind mark); results cover the Explorer columns while searching, and choosing
+  one reveals it in its column.
+- The board keeps its "NODE / BIT" tag at the right end of a staged Breakdown
+  row (main only dims the row).
+
+- Board check of Inbox v2 (user, 2026-11-16; `#/inbox/<theme>/<scene>/v2`):
+  - The Breakdown header's buttons are centred vertically in the header.
+  - Every theme has the Scratch trash button in the Breakdown header, after
+    Edit and sort (main has it only as retro-mac's close box; neumorphism lacks
+    it today). In title edit, Cancel · Save replace Edit and sort in place (as
+    main's neumorphism and retro-mac do).
+  - The sort button reads "Newest" / "Oldest" (no "first").
+  - Dragging in the Inbox shows main's drag token under the pointer, wherever
+    the item was grabbed: a Breakdown row a pill with a grip icon and a short
+    label; a staged Bit a pill with a list icon and a short label; a staged Node
+    a folder icon in a small circle. The board's small Bit shape goes.
+  - **No tilt while dragging, anywhere** (Grid, Calendar, Inbox, all themes).
+  - Ink: a tooltip must differ from the Scratch row behind it (on the board
+    they share one colour).
+  - Wording: a Node blocked by a long title in the direct "Place as" card says
+    "Title is over 100 characters" (it cannot be shortened there); the
+    removed-elsewhere transition says "Moved to Trash in another tab". The
+    worker's other choices (`ORDERS.md` order 22) are approved.
+  - **"N new" in the Explorer** (user, 2026-11-16): items that arrive from
+    elsewhere are held behind "1 new" so the list does not move under a drag.
+    Pressing "1 new" shows them in place at once (no navigation); otherwise they
+    show by themselves after 5 seconds. **No timer is drawn** (user, 2026-11-16,
+    replaces the line timer under "1 new"): "1 new" is a notice, not a choice
+    with a deadline. The 5 seconds pause internally, with nothing shown, while
+    something is dragged or the pointer is over that column. Items that appear
+    get the same NEW tag as placed items.
+  - **Line timer** (user, 2026-11-16): one shared part, drawn by each theme,
+    shown only where something can no longer be done when time runs out:
+    toasts with Undo or Retry and the removed-elsewhere transition (not the
+    Explorer "N new"). Not on toasts that only inform. With reduced motion it
+    does not animate. Toasts with Undo or Retry close after 6 seconds (user,
+    2026-11-16; to be adjusted after real use).
+  - The collapsed Scratch Pool rail drops its "+1"; a Scratch that arrived from
+    elsewhere gets a NEW dot on its switch button (as the expanded list's NEW
+    mark).
+  - The most recently added Breakdown row gets a NEW tag (one row only; it
+    moves to the next added row), after the add is confirmed; it clears when
+    the Inbox page is left (page-session state, not stored).
+  - Inbox v3 board choices (user, 2026-11-16; `#/inbox/<theme>/<scene>/v3`,
+    order 23): in title edit the trash button stays, dimmed; the drag tokens have
+    an ink outline (visible over lime or pink targets); the grabbed item stays in
+    place at 40%; line timer: Default a rounded 3px line, Ink a 4px line in
+    cells that shrinks cell by cell, in the text colour of where it sits; an
+    item revealed by "N new" goes after the Nodes, first among the Bits; the
+    removed-elsewhere bar uses the same line timer; the new-row NEW tag sits
+    where the NODE / BIT tag goes (row's right end).
 
 ## Copy (user, 2026-11-14)
 
@@ -429,13 +680,21 @@ any layout inside the card), within three layers:
   board with bundle 10 (first visit, state screens). When the mobile companion
   exists, the notice points to it.
 
-## Calendar weekly view (user, 2026-11-14; to be confirmed on the board)
+## Calendar weekly view (user, 2026-11-14; confirmed on the board 2026-11-15)
 
 - The weekly view keeps its seven day columns; no hour rows. A Bit with a
   deadline time sits at the top of its day, in time order, with the time shown
   small ("3 PM"); all-day items follow. Creating from a day cell sets that day,
   all day; the time is set in the create dialog. Grid places tasks; it is not a
   schedule.
+- Board check (user, 2026-11-15; `#/calendar/default/week-timed/v1`): approved,
+  except that the items without a time must read as a group apart from the timed
+  ones. On v1 they follow straight after the last timed item and read as "done
+  after these times".
+- Separating the two groups (user, 2026-11-15; board `#/calendar/default/week-timed/v3`,
+  candidate B): the timed items stay at the top in time order; a labelled line
+  "All day" (small caps, with a hairline) starts the group without a time. Not
+  chosen: A (the group without a time on top, divided by a plain line).
 
 ## Open questions
 
@@ -447,9 +706,13 @@ any layout inside the card), within three layers:
   items. Open: a filter on one Grid (others dimmed, places kept) or a list across
   the account; aging is computed at render time, so either is client-only.
 
-- Ink card contrast (board cards v6): ink text on the light ink tint 3.86:1,
-  paper text on pink 2.96:1, NEW white on pink 3.4:1, below 4.5:1 — whether to
-  darken Ink's ink (e.g. `#0a6b4c`).
+- Wide windows (user question, 2026-11-16): the Grid is 18×9 at every size;
+  cells follow the window, a Node card stops at 96px (main), Bits stretch with
+  their cells, so at 2560px wide Nodes keep their size and the gaps grow. Whether
+  cards grow at 2560 is open; draw a 2560×1440 screen with bundle 10.
+- Narrow weekly columns: every day but today is narrow (main's layout, today
+  three times as wide), so card titles keep only 4–6 characters, fewer in Ink's
+  monospace. Whether to change the column widths is open.
 - Bit description and Bit icon leave the UI (above). The stored `description`
   and `icon` values of existing Bits need an answer: keep them hidden, move a
   description into a first Chunk, or drop them in a later DB-lane phase.
@@ -477,6 +740,21 @@ any layout inside the card), within three layers:
   and SPEC Architecture Decision 11's "Scratch Archive"; add Keep as done /
   reopen and the Done group. Trash restore of a Scratch stays as SPEC has it.
 - Aging rule: completed items show no aging (SCHEMA "Aging state").
+- Staging type change (user, 2026-11-16): dropping a staged Node on the Bits
+  well (or a Bit on the Nodes well) changes its type in one step. Today this
+  takes Unstage then Stage (two commands); it needs one new atomic,
+  revision-checked command (Rule 9), DB lane, with its operation id.
+- Weeks start on Sunday (user, 2026-11-15): main's Calendar starts its weeks
+  on Monday today; the weekly and monthly views and every date picker change to
+  Sunday.
+- Ink contrast (user, 2026-11-15; board comparison `?ink=a|b|c`): Ink keeps its
+  colours (ink `#0c7f5a`, pink `#e8559a`) although they fall below WCAG AA 4.5:1
+  (ink on paper 4.37, on the light ink face 3.86, paper on pink 2.96). Darker
+  ink (`#0a6b4c`) and darker pink (`#b52d71`) were compared and not taken. Ink is
+  then a theme with known contrast exceptions: keep it out of the default and
+  note it in the accessibility statement, if any.
+- Claymorphism uses the Onest font (user, 2026-11-15); main's claymorphism uses
+  Inter, so the app loads one more font (DESIGN_TOKENS §Font Loading).
 - Storage (user, 2026-11-14): Archive is never cleaned automatically, so data and
   the daily R2 backups only grow. Bring this up whenever the Supabase tier or
   storage limits are discussed.
