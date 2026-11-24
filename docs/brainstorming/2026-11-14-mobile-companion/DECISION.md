@@ -34,3 +34,26 @@ portfolio link, the user wanted to consider a mobile version (2026-11-14).
 - Which lists the phone shows (today, this week, Inbox) and whether Calendar
   comes along.
 - Sign-in on the phone (same OAuth providers).
+
+## Idea (user, 2026-11-17; not decided)
+
+- A fuller mobile version: add, edit, search and Calendar all work on the phone.
+- No placing on the phone (the screen is too narrow): Nodes are packed to fit
+  the phone, ideally with the same cards as the web Grid.
+- Bits are the hard part on a small screen. Using the horizontal card of the
+  Archive and Calendar screens for Nodes and Bits could make Bits easy to lay
+  out.
+- This widens the 2026-11-14 decision (a companion for capture and today's
+  check); discussed in the mockup session.
+
+## After the web launch (user, 2026-11-17)
+
+- The idea above waits until after the web launch.
+- Session's view, recorded at the user's request: lay Nodes and Bits out as the
+  horizontal-card list (Archive, Calendar, Inbox Explorer) — one Node's inside
+  shows a Nodes group above a Bits group, the Grid's left and right halves
+  turned into top and bottom; do not reuse the square Grid card packed in
+  order, since a card's place means something on the Grid and would change on
+  the phone. Order: the companion first (quick capture, today, search,
+  complete), then widen to editing and Calendar by use; full parity is a second
+  app in five themes.
