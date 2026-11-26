@@ -1473,9 +1473,609 @@ except the items under "In discussion" below.
 - **Carried over at the session handoff (2026-11-24) — not settled yet:**
   - Feature guides (아이디어 · 캘린더 · 아카이브 · 런처, board order 42-C `g42`):
     the user reviews them first in the next session.
-  - A visible "+ 새 아이디어" entry on the 아이디어 screen (today a new idea can
-    only be made from the launcher or the sidebar `+`; the 아이디어 guide's first
-    step has to use the launcher for that reason) — proposal, no answer yet.
+  - A visible "+ 새 아이디어" entry on the 아이디어 screen — **settled: none**
+    (user, 2026-11-24: the sidebar `+` sits right to the left of the idea list,
+    which is enough). The 아이디어 guide's first step uses the sidebar `+`; adding
+    an idea from the launcher is taught in the 런처 guide.
+  - **Feature guides rebuilt on the settled first-visit guide (user,
+    2026-11-24):** the g42 guides were made before the first-visit guide was
+    settled; all four are rebuilt taking its tone, motion, layout and UI as the
+    reference. 아이디어 start (the user's copy): title **큰 아이디어를 작은 할
+    일들로 나눠 봐요**, body 생각 하나를 여러 할 일로 나누고, 후보를 거쳐
+    프로젝트에 넣는 전체적인 흐름을 익혀 보세요; no 1–5 step list; it should
+    feel like the welcome dialog; buttons [건너뛰기] · [시작하기].
+    Accepted the same day ("ok" to the session's proposal; board order 47,
+    `g47`): the start dialog uses the welcome dialog's frame (picture area,
+    title, one line, buttons at the right, the same entrance and exit
+    motion); step bubbles follow v14 ("n / N", dots for screens within a step,
+    a quiet 건너뛰기 at the left, a button at the right only when needed);
+    watch-only steps play their demonstration and wait for [다음]; no end
+    dialog — the last result stays on screen as the overlay lifts; each guide
+    carries **one thing the user made** through the whole round (a new idea
+    and its one row; the card the user put on a date; …). Steps: 아이디어 — write
+    an idea with the sidebar `+` · add one row · send it to the 할 일 candidates
+    · place it on a project · finish the idea; 캘린더 — give a date · move it ·
+    clear it · a step with a time (watch) · the month; 아카이브 — how projects
+    arrive (watch) · open a cover · see the tree · covers or a list (watch) ·
+    restore (moved last); 런처 — find and open · write an idea · add a task ·
+    `?` for shortcuts (watch). Other start titles and the step lines are the
+    session's proposals, corrected by the user on the board.
+  - **아이디어 guide v2 after the g47 review (user, 2026-11-24; board order
+    48, `g48`; replaces the 아이디어 steps above):** a real-use review found the
+    empty-start round confusing (nothing to go on, the new idea hidden under
+    the blur) and too hard. The guide now teaches the screen's **areas and their
+    order** with seeded examples, widening the focus area by area: start (body
+    changed by the user: 생각을 후보로 나누고, 프로젝트에 넣는 전체적인 흐름을
+    익혀 보세요) · the sidebar `+` notice only (auto) · idea list + rows with
+    seeded ideas the user may switch freely · the Add field (the user's line,
+    no demonstration, a per-idea placeholder; the new row gets the settled NEW
+    tag and focus, then 잘했어요 and auto) · rows → the right area lit with a
+    "배치 후보" label ([다음]; one name for the area, its items are 후보) · the
+    candidate area (auto) · a drag demonstration, then the user stages a row ·
+    candidates + Explorer ([다음], then two auto lines) · the user places a
+    candidate: column drop or onto a project; Home refuses 할 일 and Level 3
+    refuses 프로젝트, shown on the whole column in red with the reason beside it
+    while hovering (Level 3's reason matches the deepest-level notice); the
+    confirmation dialog gets no bubble · a bubble on the placed card explains
+    NEW and ↶ ([다음]) · completion shown as a watch step on a seeded idea whose
+    rows are all placed (Move to Trash · Keep as done, as decided 2026-11-15) ·
+    an end dialog mirroring the start. For all four guides: a replay button
+    (lucide rotate-ccw) in every bubble; an end dialog (the session's copy);
+    the area outside the focus is dimmed lightly, not blurred; the board's own
+    panels start hidden; in the Korean guides the controls a bubble names show
+    Korean labels (drafts, settled on the final board). Auto-advancing bubbles
+    are one-line bridges, stay 2.5–4 s by length and pause under the pointer.
+  - **Under discussion (user, 2026-11-26) — not settled; the g48 review
+    reopens the guides' structure and copy.** A second real-use review of
+    `g48` (the user's report up to step 3/5, with a friend's comments): the
+    friend could not tell 프로젝트 from 할 일 ("why split further? how is this
+    different from a todo app?"); the user agrees and wants to settle, before
+    any more fixes, **what the first-visit guide shows and what the 아이디어
+    guide shows**, including where 프로젝트 and 할 일 are defined (the user
+    leans to the first-visit guide; the 아이디어 guide cannot drop it
+    entirely). The report's points, held until that is settled: replay only on
+    bubbles with a demonstration; 건너뛰기 only on the start dialog; start body
+    with **후보** and **프로젝트** bold; step 1 waits for a click on the sidebar
+    `+` (ring and a spreading pulse, plus [다음]), then focuses 아이디어 추가 in
+    the `+` menu; step 2 focuses the idea list first (only ideas that have rows;
+    "아이디어를 하나 골라보세요"; moves on when one is picked, or [다음]), then
+    widens from the selected idea's header down to its rows ("줄은 고른
+    아이디어를 잘게 나눈 세부 항목들이에요", the bubble near the rows), then the
+    Add field with focus and a blinking caret (the friend did not know it was
+    typeable and the add button looked disabled), and 잘했어요 lingers longer;
+    step 3 focuses the user's new row and the candidate area ("줄을 오른쪽으로
+    옮기면 정리할 후보가 돼요 / 아이디어를 바로 실행할 항목과 큰 묶음으로
+    골라내는 자리예요", bubble under the row), then the 프로젝트 well and the
+    할 일 well in turn, with copy on why to split and how to choose (the
+    report's drafts: "프로젝트는 안에 챙길 단계가 여러 개인 큰 묶음이에요 /
+    무거운 일을 작은 조각으로 나누며 시작할 수 있어요" and "바로 할 수 있으면
+    할 일이에요").
+    - **Answers so far (user, 2026-11-26):** (1) Grid's core is turning a
+      vague idea into the smallest doable units so the easy steps can be
+      finished first — the original PRD's intent ("where to start", "lists
+      too scary to check"); laying everything out on one page is the UX, not
+      the core. (2) No forced rule for 프로젝트 vs 할 일 — the same item can be
+      either for different people; the expected flow is to keep it a 할 일 and
+      switch it to a 프로젝트 easily when there is still much to split (the
+      existing "프로젝트로 올리기"; SCHEMA Hook 9: each 단계 becomes a 할 일 in
+      the new 프로젝트). (3) After [둘러보기], the first-visit guide explains
+      the service itself, even if the guide gets longer. (5) The first-visit
+      guide's 프로젝트 / 할 일 and the 아이디어 guide's splitting into rows must
+      connect: the 아이디어 guide ends by placing candidates in the Explorer as
+      프로젝트 / 할 일.
+    - **Direction (user, 2026-11-26, the session's framing):** the guides
+      teach one **ladder**, not a classification rule: a vague thought →
+      rows (아이디어) → a 할 일 → 단계 inside it when it is big → **프로젝트로
+      올리기** when the 단계 grow many (they become its 할 일) → 할 일 and 단계
+      again inside. "Why split" is Grid's reason to exist; "할 일 or
+      프로젝트?" needs no answer up front — keep it a 할 일 and let it grow.
+      The first-visit guide takes form **(C)**: after [둘러보기], a few story
+      cards in the welcome dialog's frame tell *why* (pictures, short), then
+      the hands-on steps on the Grid teach the upper rungs (할 일 · 단계 ·
+      프로젝트); the 아이디어 guide teaches the lower rungs (thought → rows →
+      candidates → placed as 프로젝트 / 할 일). Copy and step list not settled.
+    - **After the sketch (user, 2026-11-26; `grid-guide-sketch/welcome-c.html`):**
+      the welcome dialog keeps its line 아이디어를 기록하고 할 일을 정리해
+      보세요. Promotion is **not the main road**: 프로젝트 and 할 일 are both made
+      directly (아이디어 rows staged and placed, sidebar `+`, launcher, left /
+      right click on an empty cell); "단계가 많아지면 프로젝트로 올린다" is true
+      and will happen often, but the guides must not tell the story as if
+      projects mostly come from promoted tasks.
+    - **Answers A–F (user, 2026-11-26):** A — three story cards (why it
+      is needed must be told): ① the raw idea reads **이사 준비** (not "이사
+      준비…?") and its picture looks like a raw idea; ② keeps the 아이디어 →
+      할 일 → 단계 flow (the word **아이디어**, not 생각), shows the idea
+      branching into **할 일 and 프로젝트**, and shows a 할 일 with its 단계
+      being raised to a 프로젝트; its copy changes (the user likes "손댈 수 있는
+      일은 할 일로"; how to say what a 프로젝트 is stays open); 건너뛰기 stays on
+      the story cards. B — **(라)**: one line that gives a basis plus a small
+      line that it can change later ("헷갈리면 할 일로 두고 나중에 올려도
+      돼요"), the same in both guides. C — show a 할 일 that already has 단계,
+      and the user **checks** one (the 단계 is not typed). D — the menu
+      demonstration names "프로젝트로 올리기" in one line; no result shown. E —
+      work and everyday examples both appear (wording to confirm). F — what
+      to drop from the tips is decided on the drawn mockup. Also: **Esc**
+      during a guide opens a dialog "가이드를 그만보시겠어요?"; quitting goes
+      Home and shows a bubble at the sidebar `?` that the guide can be seen
+      again from 도움말. The 아이디어 guide's step 1 shows the `+` menu only (no
+      real idea is made). 캘린더 · 아카이브 · 런처 guides wait until the
+      first-visit and 아이디어 guides are done.
+    - **Sketch 2 review (user, 2026-11-26):** the basis — **할 일**: 더 생각할
+      필요 없이 지금 바로 손댈 수 있는 일; **프로젝트**: 바로 하기엔 막막해서,
+      작은 일들로 더 쪼개 두어야 하는 묶음. Story cards: ① 생각이 클수록 첫발을
+      떼기 어려워요 / 크고 막연한 일일수록 머릿속에서 꺼내 눈앞에 두는 것이
+      첫걸음이에요; ② picture only 아이디어 → 프로젝트 / 할 일 → 단계 (the
+      promotion arrow goes — a friend read it as 할 일 ⊃ 단계 ⊃ 프로젝트; raising a
+      할 일 whose 단계 grow complex is explained in the hands-on demonstration),
+      아이디어를 바로 손댈 수 있는 크기로 나눠요 / 더 생각할 필요 없이 바로 손댈
+      수 있으면 할 일, 막막해서 더 쪼개야 하는 묶음은 프로젝트로 나눠요; ③ (new)
+      a 프로젝트 holds sub-projects and 할 일 — 프로젝트 안에 하위 프로젝트와 할
+      일을 나눠 담아요 / 프로젝트 안에는 또 다른 프로젝트와 할 일을 함께 배치할 수
+      있어요. 큰 주제를 작은 가지들로 뻗어나가며 생각을 차곡차곡 정리해 보세요;
+      the progress card goes (not worth a guide card). An Esc key icon (no text)
+      shows on the guide bubbles. The welcome dialog's picture borrows
+      **Mandal-art's logic only** — a big theme branching out, each branch
+      opening into its own board, ending in small doable items — drawn in
+      Grid's own visual language (cell boards, project and task cards, the
+      breadcrumb, a card opening into its board). **It must never look like
+      Mandal-art** (no 3×3 around a centre, no filled-cell legend, no name in
+      the copy): a reader thinking "this is a Mandal-art" is the worst case
+      (user, 2026-11-26, correcting the session's 3×3 drawing in sketch 3).
+    - **Welcome picture settled (user, 2026-11-26; sketch 5, option ⑤ "두
+      겹"):** the parent 프로젝트 in the middle, its sub-projects on an inner
+      ring and its 할 일 on an outer ring — without the dashed ring lines and
+      without a legend; drawn with the settled Default parts (project = the
+      Default icon picture, name, progress count, deadline chip; 할 일 = the
+      real task card with its circle, name, deadline pill or step bar), as the
+      v14 picture does. Demo names and icons are set with the demo data on
+      the board.
+    - **Story cards, sketch 6 review (user, 2026-11-26):** ① its picture
+      uses the single idea chip of ② (not the idea-list window); ② drops the
+      프로젝트 / 할 일 tags (the cards tell them apart) and its line becomes
+      바로 시작할 수 있는 작은 크기는 할 일, 작은 일들로 더 쪼개야 한다면
+      프로젝트로 나눠요; ③ is drawn from the 아이디어 screen's Explorer columns
+      (the hierarchy, restyled to the guide's look, not copied), and its title
+      becomes 프로젝트 안에는 또 다른 프로젝트와 할 일을 배치할 수 있어요 (three
+      sentences were too long).
+    - **Sketch 7 review (user, 2026-11-26):** ① draws the thought branching
+      out from the chip, two levels deep (e.g. 이사 준비 → 버릴 가구는… → 식탁은
+      들고 갈까? · 침대는 바꿀까?; → 인터넷 옮겨야 하나? → 약정 기간이 남았나? ·
+      휴대폰도 같이 옮길까?); ③'s title becomes 프로젝트 안에서 하위 프로젝트와
+      할 일을 배치할 수 있어요; 건너뛰기 is lighter than the primary button (as in
+      the 아이디어 guide drafts).
+    - **To try when back on the 아이디어 guide (user, 2026-11-26, memo):** in
+      its Explorer, replace the column headers HOME · LEVEL 1–3 with the name
+      of the project selected in the column to the left (as story card ③ does),
+      and test it there.
+    - **Pictures, copy and structure nearly settled (user, 2026-11-26);**
+      the pictures were too busy for the dialog, so sketch 9 simplifies them
+      (fewer items, more room): the welcome picture keeps the two rings with
+      two sub-projects and four 할 일, no chips or bars; ① keeps three
+      branches with three second-level thoughts; ② shows one 프로젝트, one 할
+      일 and two 단계, without the 아이디어 · 단계 labels; ③ shows three
+      Explorer columns.
+    - **Settled (user, 2026-11-26):** the welcome dialog and story cards
+      ①–③ as drawn in sketch 9 (`grid-guide-sketch/welcome-c.html`; pictures,
+      layout and copy). Next: the hands-on steps, starting with opening a
+      project.
+    - **Hands-on steps, sketch 10 review (user, 2026-11-26):**
+      - Every guide bubble: no "n / N" step count; the progress dots move to
+        the bubble's bottom left; the Esc mark and the replay button change
+        place (where: under discussion, options in sketch 11).
+      - Step 1: only **이사 준비** can be opened (ⓑ); its line is **프로젝트**를
+        열어 보세요.
+      - After it opens (②-가): the demo project's sub-project and 할 일 are
+        seeded next to each other so one ring covers them; line 이제 하위
+        **프로젝트**와 **할 일**을 배치할 수 있어요; [다음]. The user asked whether
+        v14's pointing at the breadcrumb here goes (open).
+      - Step 2, in order: the right-click demonstration with v14's line
+        우클릭으로 **프로젝트**와 **할 일**을 추가할 수 있어요 · [다음] · the basis
+        line 바로 손댈 수 있는 일은 **할 일**로, 막막해서 더 쪼개야 하는 묶음은
+        **프로젝트**로 추가해요 · v14's click line 빈칸을 클릭하면 **할 일**을 빠르게
+        추가할 수 있어요 · [다음] · the try screen (위 영역을 클릭해 첫 항목을
+        만들어 보세요). The line 헷갈리면 할 일로 두고 나중에 올려도 돼요 is dropped
+        from this guide (B's second line; whether the 아이디어 guide keeps it is
+        open). Whether the basis line has a screen and [다음] of its own or
+        shares the click line's screen: to confirm.
+      - The session corrected the demo Home count of 이사 준비 to its direct
+        items (0/3), as the progress count rule says.
+    - **Sketch 11 review (user, 2026-11-26):**
+      - After opening, the ring takes in the breadcrumb (홈 › 이사 준비) with
+        the sub-project and 할 일 below it — one ring, as in sketch 11 (a).
+      - Quitting: a fixed "esc 가이드 그만보기" button at the bottom centre of
+        the screen during the hands-on steps (sketch 11 (가)); it is clickable
+        and opens the "가이드를 그만보시겠어요?" dialog, as Esc does. The replay
+        button's place is still to confirm (the sketch shows it at the bubble's
+        top right).
+      - Story card ③'s primary button reads **다음** (not 시작하기).
+      - The open-a-project bubble (프로젝트를 열어 보세요) has no progress dots;
+        the dots appear only from the following screens on.
+      - The after-open line drops 이제: 하위 **프로젝트**와 **할 일**을 배치할 수
+        있어요.
+      - The replay button stays at the bubble's top right; the basis line in
+        step 2 is a screen of its own with [다음] (user, 2026-11-26, "ok" to
+        the session's proposals). Progress dots: **four**, one per step after
+        opening — the after-open bubble · add (all its screens) · step check ·
+        menu; the open-a-project bubble shows none (user, 2026-11-26).
+      - After the try screen, whether the user made a 할 일 or a 프로젝트, only
+        잘했어요! shows, then the guide moves on; v14's two task tips (왼쪽
+        동그라미 · 카드를 열어 단계와 마감일을…) go (user, 2026-11-26).
+      - Step 3 starts with the user opening the 할 일 themselves: the 이사 업체
+        견적 받기 card is lit with "**할 일**을 눌러 열어 보세요" (draft), and
+        clicking it opens its window (user, 2026-11-26, option B).
+      - Inside the opened 할 일 window the guide points only at checking a
+        단계 (option A, user, 2026-11-26; the session proposed also letting the
+        user set a deadline). The window is drawn as the real one — priority,
+        the parent's deadline, Today · Week · date · time, the progress ring,
+        each step's reorder and delete, the add-step field — so the other
+        settings are in view without a bubble (sketch 13).
+    - **Sketch 13 review (user, 2026-11-26):**
+      - Step 3's bubble in the window: 할 일 안에서 **단계**로 흐름을 만들어
+        보세요 / 쉬운 단계부터 동그라미를 눌러 끝내 보세요.
+      - Step 4, two screens: the menu opens on the card with **우클릭**하거나
+        **오른쪽 위**를 누르면 메뉴를 열 수 있어요 and [다음]; then the
+        "프로젝트로 올리기" row is lit with **할 일**이 복잡해지면 **프로젝트**로
+        올릴 수 있어요 (no result shown), then [다음] to step 5 (corrected
+        below).
+      - End dialog as v14, with the small 추천해요 label sitting on the top
+        edge of [**아이디어** 써 보기].
+      - Asked how a 단계's date and time are set. In `main` (checked
+        2026-11-26): only by dragging the step onto the Calendar's weekly
+        schedule (`use-dnd.ts`, `updateChunk({ time })`); the 할 일 window shows
+        a step's time read-only (`chunk-item.tsx`); Remove from Calendar
+        clears it. The mockup decisions add no picker in the window (Calendar
+        decisions 2026-11-15 only).
+      - **New requirement (user, 2026-11-26):** a 단계's date and time must
+        also be settable inside the 할 일 window, not only by dragging onto the
+        Calendar. Noted for the control tower; how it looks (where the control
+        sits on the step row, clearing, the Bit-deadline conflict) is drawn
+        later on the board.
+      - **Settled (user, 2026-11-26):** the hands-on steps as drawn in sketch
+        14 (`grid-guide-sketch/welcome-c.html`, scenes `open` · `add` · `steps`
+        · `menu` · `end`) and the Esc dialog with the session's drafts:
+        가이드를 그만보시겠어요? / 도움말에서 언제든 다시 볼 수 있어요 · [계속 보기]
+        [그만보기] → Home with the bubble at the sidebar `?`: 안내는 도움말에서
+        언제든 다시 볼 수 있어요.
+    - **Story card ③ picture redrawn (user, 2026-11-26; sketch 18, replaces
+      sketch 9's ③ picture):** the three columns form a staircase — each
+      column starts lower than the one to its left — and a thin line runs from
+      the chosen row (lime) to the next column's header. Each column's header
+      looks like the project: its Default icon, name and progress count (Home:
+      the sidebar Home button); a project column's background is a light tint
+      of that project's icon colour (option Ⓒ2). Items: Home 5 (all projects;
+      a fifth demo project 화분 가꾸기 joins the Home of the hands-on steps),
+      이사 준비 3, 짐 정리 2, so deeper columns are shorter — with two items
+      Home looked smaller than 이사 준비, which read as the parent. Sizing the
+      columns down (the user's first idea) was drawn and not taken.
+      Then (user, 2026-11-26, sketch 19): a column's tint follows the row
+      chosen in the column to its left, not the project's icon colour — Home's
+      chosen 이사 준비 row is lime, so the 이사 준비 column is lime-tinted; the
+      chosen 짐 정리 row in it is blue, so the 짐 정리 column is blue-tinted.
+      The real app marks every chosen row lime; the picture splits the
+      colours only so the eye can follow the chain.
+    - Step 2's right-click line becomes **우클릭** 메뉴에서 추가할 수 있어요
+      (user, 2026-11-26; replaces v14's 우클릭으로 프로젝트와 할 일을…, which
+      repeated the after-open line). The after-open line stays. **Superseded
+      the same day:** the right-click bubble goes altogether (user,
+      2026-11-26, sketch 20) — step 2 is three screens: the basis line (바로
+      손댈 수 있는 일은 **할 일**로, …) while the right-click demonstration plays
+      (pointer → the 여기에 새 프로젝트 · 여기에 새 할 일 menu), with replay and
+      [다음] · the click demonstration · the try screen. The user's reasoning:
+      the demonstration alone shows how; users will take it as a mouse click.
+      A small mouse with its right button lit shows beside the pointer
+      during that demonstration, no text (user, 2026-11-26, the session's
+      proposal, sketch 20 ①′).
+    - Story card ③ colours (user, 2026-11-26, after sketch 19): the pale
+      column tints differ too much from the chosen rows, so a column does not
+      read as the one chosen on its left. Under discussion: sketch 21 Ⓟ
+      (column tint close to the row's colour) · Ⓠ (the column header drawn as
+      the same solid row: same colour, border and icon; light body) · Ⓡ (Ⓠ
+      plus a band in that colour from the chosen row to the header).
+      **Settled (user, 2026-11-26, sketch 22; supersedes the tints and the
+      fifth project above):** no colours — no column tints, no blue; the
+      chosen rows are lime as in the app. The staircase, the connecting line
+      and the project-like column headers (icon, name, progress count) stay.
+      Items: Home 4 (이사 준비 · 사이트 개편 · 팀 워크숍 · 독서 목록), 이사 준비 3,
+      짐 정리 2; 화분 가꾸기 leaves the hands-on Home as well.
+    - **Sketch 22 review (user, 2026-11-26):**
+      - After a 단계 is checked, 잘했어요! shows right beside that step's row,
+        its tail on the left (not below it).
+      - Correction: v14's step 5 ('홈' 화면에서 더 알아볼까요?, a pointer demo on
+        the sidebar Home button; the user's click goes Home) and the Home tip
+        groups still come between the menu step and the end dialog; sketches
+        15–22 had dropped them by the session's mistake (nothing decided
+        that). Which tips to drop stays answer F (on the real mockup). With
+        step 5 back, the progress dots are **five**, one per step after
+        opening (after-open · add · 할 일 · menu · Home).
+    - **First-visit guide settled in the sketch (user, 2026-11-26):** sketch
+      23 (`grid-guide-sketch/welcome-c.html`, "처음부터 끝까지", 18 screens)
+      is the settled first-visit guide: welcome dialog, story cards ①–③,
+      steps 1–5, the Home tips (which to drop: answer F, on the real
+      mockup), the end dialog and the Esc dialog. Next it is rebuilt as a
+      working mockup on a board. **Order (user, 2026-11-26, the session's
+      option A):** first redesign the 아이디어 guide in the sketch, then build
+      both guides on the board with one worker order, since they share the
+      bubble, the dots, the replay button, the quit button and the end dialog.
+    - The sketch's whole-guide view ("처음부터 끝까지", 17 screens, ← → keys)
+      was made for one walkthrough (sketch 15).
+    - **아이디어 guide redesign — started (2026-11-26), not settled.** Carried
+      in: the shared look settled for the first-visit guide (no step count,
+      dots bottom left one per step, replay top right on bubbles with a
+      demonstration, the fixed quit button, 건너뛰기 on the start dialog only,
+      the Esc dialog); step 1 shows the `+` menu only; the ladder's lower rungs
+      (thought → rows → candidates → placed as 프로젝트 / 할 일); the g48 report
+      points held above; the Explorer-header memo; copy to reread against the
+      basis (start title 큰 아이디어를 작은 할 일들로 나눠 봐요, 크기에 따라…, the
+      empty-well lines, HOME에서 LEVEL 3로 갈수록…, the two red-column reasons);
+      whether 헷갈리면 할 일로 두고 나중에 올려도 돼요 appears here. **Open
+      question to the user:** the demo data — (A, the session's
+      recommendation) switch to 이사 준비: the idea 이사 준비 whose rows are
+      story ①'s thoughts, placed into Home › 이사 준비 › 짐 정리 as in story ③;
+      or (B) keep g48's 집 꾸미기 아이디어 and 집 › 가구 › 책상.
+      **Answer (user, 2026-11-26): A** — the demo idea is 이사 준비, its rows
+      come from story card ①'s thoughts, and its candidates are placed into
+      Home › 이사 준비 › 짐 정리. To settle in the step list (the session's
+      notes): rows that the hands-on demo already holds as items (전입신고,
+      견적 받기) must not be placed again, so the placing practice uses rows
+      not yet in 이사 준비 (e.g. 인터넷 이전 신청, 버릴 가구 정리); a second
+      seeded idea from work (e.g. 사이트 개편) in the idea list keeps answer
+      E (work and everyday examples).
+    - **아이디어 guide step list (user, 2026-11-26, "ok" to the session's
+      proposal; checked screen by screen against g48):** demo data — the idea
+      이사 준비 holds story ①'s thoughts as rows; a second idea from work,
+      사이트 개편, has every row placed. (The session had proposed showing
+      전입신고 언제까지? and 견적은 몇 곳에? as already-placed rows; corrected
+      the same day — in `main` a placed row leaves the active list (SCHEMA
+      `consumedAt`), so those rows are simply absent and the hands-on demo's
+      전입신고 · 견적 받기 stand for them.) Start dialog (new picture: 이사 준비 → rows → a 할
+      일 inside a project; **후보** and **프로젝트** bold; title to redraft, since
+      작은 할 일들로 names only 할 일) · 1 the `+` ringed with a spreading pulse
+      → a click (or [다음]) opens the `+` menu with 아이디어 추가 ringed → auto ·
+      2 the idea list ringed, 아이디어를 하나 골라 보세요, only 이사 준비 can be
+      picked · the ring widens from the idea's title to its rows (줄은 고른
+      아이디어를 잘게 나눈 세부 항목들이에요) · the Add field focused with a
+      blinking caret, the user writes a row, NEW and a longer 잘했어요 · 3 the
+      new row and the candidate area in one ring, bubble under the row · both
+      wells ringed with the first-visit guide's basis line word for word plus
+      the small line 헷갈리면 할 일로 두고 나중에 올려도 돼요, [다음] · the drag
+      demonstration, then the user stages a row · 4 g48's three Explorer
+      screens (intro, header band, how to drop) merged into one with [다음] ·
+      the demonstration, then the user places a candidate (red columns and
+      reasons as g48; path Home › 이사 준비 › 짐 정리) · NEW and ↶ · 5 the
+      pointer picks 사이트 개편 and the completion panel is ringed · the end
+      dialog with [마치기] and a 이사 준비 picture. Shared look from the
+      first-visit guide; five progress dots, one per step. To draw and choose
+      in the sketch: Explorer headers HOME · LEVEL 1–3 or the chosen projects'
+      names (then the red-column reasons change too); the start title; the
+      Add field placeholder (e.g. 예: 냉장고 비우기).
+    - **아이디어 guide sketch 1 (2026-11-26, the session; awaiting the user's
+      review):** `grid-guide-sketch/ideas-c.html` (= `ideas-c.v1.html`),
+      scenes `all` (18 screens, ← → keys) · `start` · `i1`–`i5` · `iend`,
+      layout taken from the board's g48 Inbox screen. Demo: ideas 이사 준비 ·
+      사이트 개편 · 운동 루틴 만들기 (the last is open when the guide starts);
+      이사 준비 rows 식탁은 들고 갈까? · 침대는 바꿀까? · 약정 기간이 남았나? ·
+      휴대폰도 같이 옮길까?, staged 인터넷 · 휴대폰 옮기기 (프로젝트) and 대형
+      폐기물 신고 (할 일); the user's own row drawn as 가스 해지 신청. Drawn for
+      choosing: three start titles (ⓐ 막연한 아이디어를 할 일과 프로젝트로 나눠
+      봐요, ⓑ 떠오른 생각을 할 일과 프로젝트로 정리해 봐요, ⓒ g48's); the
+      Explorer headers as HOME · LEVEL or as the chosen projects' names; the
+      basis line ending 나눠요 instead of the first-visit guide's 추가해요.
+    - **아이디어 guide sketch 1 review (user, 2026-11-26):**
+      - Start title: g48's 큰 아이디어를 작은 할 일들로 나눠 봐요 (option ⓒ).
+      - Step 1, the `+` wait: no progress dots (as the first-visit guide's
+        open-a-project bubble). The dots start on the `+` menu screen, five in
+        all (the session's drawing, sketch 2).
+      - The `+` menu bubble: 떠오른 생각을 빠르게 기록할 수 있어요. **The `+`
+        menu items drop 추가** — 아이디어 · 프로젝트 · 할 일 — in the menu
+        itself, not only in the guide (→ For the control tower).
+      - Open-an-idea bubble: **아이디어**를 열어 보세요. The idea list gets more
+        ideas (three looked empty).
+      - Rows bubble: 아이디어를 구체화하는 생각들을 조각으로 나누세요.
+      - Add-a-row bubble: 떠오르는 대로 가볍게 적어 보세요.
+      - Candidate-area bubble: 줄을 오른쪽으로 옮기면 **배치 후보**가 돼요 /
+        바로 시작할 수 있을 만큼 작으면 **할 일**, 더 쪼개야 한다면
+        **프로젝트**로 나눠요 (the user's text; the session split it at the full
+        stop under the no-full-stop rule and corrected 작은면 → 작으면, 있을만큼 →
+        있을 만큼).
+      - The basis-line screen goes. With it, 헷갈리면 할 일로 두고 나중에 올려도
+        돼요 appears in neither guide.
+      - The drag demonstration is shown moving (animated in the sketch), not
+        as a still.
+      - **Explorer headers: option B** — each column's header is the title of
+        the project chosen in the column to its left, **title only** (no
+        progress count); in Korean the levels are named **홈 · 1층 · 2층 · 3층**
+        (not HOME · LEVEL 1–3). How the level name and the title share a
+        header: asked in sketch 2. Changing `main`'s settled Home / Level 1–3
+        policy is not this mockup's work (→ For the control tower).
+      - Explorer screen: the ring takes in the Explorer only and the bubble
+        sits on the Explorer; the bubble first says what the Explorer is:
+        이곳에서는 서비스 전체의 프로젝트와 할 일을 한눈에 살펴볼 수 있어요.
+      - Placing screen: the ring widens to the Explorer and the candidates;
+        이제 **프로젝트**나 **할 일** 후보를 원하는 층이나 프로젝트 위로 끌어다
+        놓아 보세요.
+      - After placing: 방금 배치한 항목은 되돌리기로 취소할 수 있어요 / 단, 하위
+        층의 항목이 바뀌면 되돌릴 수 없어요 (the user's text, split at the full
+        stop; its second line is checked against SPEC in sketch 2).
+      - Completion: 기록으로 간직하려면 완료로, 역할이 끝났다면 휴지통으로 보내
+        보세요. The idea list's DONE group reads **완료** in Korean, and the ring
+        takes in the completion panel and that group together.
+      - **First-visit guide, a change to the settled sketch:** step 3's bubble
+        in the 할 일 window becomes **단계**로 흐름을 만들어 보세요 / 동그라미를
+        눌러 단계를 완료해 보세요 (sketch 24, `welcome-c.v24.html`).
+    - **아이디어 guide sketch 2 (2026-11-26, the session; awaiting review):**
+      `ideas-c.html` (= `ideas-c.v2.html`), 17 screens in `all`. Drawn as the
+      review above; the two drag demonstrations (row → 할 일 well; 할 일
+      candidate → 1층, with 홈 turning red meanwhile) loop as animations. Open
+      to the user: (1) the Explorer header form — (나) level name and title
+      ("1층 이사 준비"; the session's recommendation, since the bubbles name
+      층 and the reasons say 3층에는…) or (가) title only; (2) the after-placing
+      second line — the user's 단, 하위 층의 항목이 바뀌면 되돌릴 수 없어요 or the
+      session's 단, 이 항목을 고치거나 그 안에 다른 항목을 넣으면 되돌릴 수
+      없어요, since SPEC (Undo eligibility) blocks Undo when the placed item
+      itself changes or gains descendants (or its Scratch leaves), not when
+      other lower items change. Drafts in the sketch: 홈 reason's second line
+      큰 방향부터 잡은 뒤 아래 층에서 구체화해 보세요 (g48 said 아래 단계로).
+    - **아이디어 guide sketch 2 review (user, 2026-11-26):**
+      - Explorer header form **(나)**: 홈 · 1층 이사 준비 · 2층 짐 정리 · 3층
+        (level name and the chosen project's title; no progress count). An
+        empty 3층 shows no hint text.
+      - After placing, the second line is the session's: 단, 이 항목을
+        고치거나 그 안에 다른 항목을 넣으면 되돌릴 수 없어요 (⑤′).
+      - Explorer screen: the bubble sits just above the Explorer, its tail
+        pointing down into it. The placing screen keeps the same bubble place
+        with its tail turned to the candidate area.
+      - The placing demonstration shows no red column (the bubble no longer
+        names red columns); the red column and its reason stay as the
+        reaction when the user drags onto a column that refuses (g48).
+      - End dialog: 가이드를 모두 마쳤어요, 이제 시작해 볼까요? (title) /
+        거창한 계획이 아니어도 괜찮아요, 떠오르는 생각 한 줄부터 가볍게 시작해
+        보세요 (body); [마치기].
+      - Sketch 3: `ideas-c.html` (= `ideas-c.v3.html`); the demonstration now
+        drags to 2층 so it does not cross the bubble.
+    - **아이디어 guide settled in the sketch (user, 2026-11-27):** sketch 4
+      (`grid-guide-sketch/ideas-c.html` = `ideas-c.v4.html`, "처음부터 끝까지",
+      17 screens) is the settled 아이디어 guide, with the last two bubbles:
+      rows — 아이디어와 관련해 떠오르는 생각들을 한 줄씩 나열해 두는 곳이에요;
+      add a row — 완벽한 문장이 아니어도 괜찮아요 / 가볍게 적어 보세요 (split at
+      the user's full stop). The drafts still in it (the Add field placeholder
+      예: 냉장고 비우기, the drag bubble 줄을 끌어 **프로젝트** 칸이나 **할 일**
+      칸에 놓아 보세요, the 홈 reason's 아래 층에서) stand as drawn and may be
+      polished on the board. Next, as ordered on 2026-11-26: both guides on
+      the board in one worker order (first-visit v15 from sketch 24, 아이디어
+      g49 from this sketch).
+    - **Board order 49 written (2026-11-27, the session):** both guides from
+      the sketches (first-visit v15 from `welcome-c.v24.html`, 아이디어 g49 from
+      `ideas-c.v4.html`), shared parts built once; calendar · archive ·
+      launcher guides stay g48. The session's calls in it, told to the user:
+      quitting the 아이디어 guide leaves the user on the 아이디어 screen (as
+      g48's step 건너뛰기 did) with the `?` bubble; refusing columns turn red
+      only while hovered, no longer tinted from the start of a drag (the
+      bubble no longer mentions red columns).
+    - **Story card ③ headers (user, 2026-11-27):** the column headers in
+      story card ③'s picture drop the progress count (icon and name only), to
+      match the Explorer headers. Sketch 25 (`welcome-c.v25.html`); order 49
+      points at it. The board order's worker runs as Opus at high effort
+      (user).
+    - **캘린더 guide redesign — started (2026-11-27), in a standalone sketch
+      like the 아이디어 guide (user).** The session's review of g48's calendar
+      guide (start · 1 drop a card on a day · 2 move it · 3 drag it back to the
+      list · 4 a timed step (watch) · 5 the month view · end): it never says
+      what the Calendar is (only items with a deadline sit on days); three
+      try steps are the same drag; the timed-on-top / All day grouping
+      (2026-11-15) is not shown; where a 단계's time is set has no design yet
+      (the 2026-11-26 requirement), so the guide can only show where it
+      appears; creating from a day cell (2026-11-15) is missing; the demo
+      data is another world with English names; the board's month view still
+      draws the old Pool (NODE POOL / ITEMS POOL) — to fix on the final board.
+      **Demo data (user, 2026-11-27): A** — the same 이사 준비 world as the
+      other two guides (이사 준비 · 짐 정리 · 이사 업체 견적 받기 with its
+      deadline and its timed 단계 방문 날짜 잡기 · 전입신고 · 대형 폐기물 신고 ·
+      가스 해지 신청), with some work items (사이트 개편 · 팀 워크숍).
+    - **캘린더 guide step list (user, 2026-11-27, "ok" to the session's
+      proposal; checked screen by screen against g48):** demo week Nov 22–28,
+      today Thu 26. Start dialog (g48 copy for now, picture redrawn) · 1 the
+      Calendar (watch, two screens): the week ringed, 마감이 있는 **프로젝트**와
+      **할 일**이 그날 위에 놓여요; one day ringed, 시간을 정한 것은 위에
+      시간순으로, 나머지는 **종일** 아래에 모여요 / 시간을 정한 **단계**는 **할
+      일** 이름 아래 보여요 (g48's timed-step screen folded in) · 2 give a
+      deadline (try): an animated demo, then the user drags any card from the
+      list onto a day · 3 move and remove: moving to another day shown as an
+      animated demo only ([다음]); the user drags the card back to the list,
+      the date clears, a toast with undo · 4 create from an empty day (watch,
+      new; may be dropped — drawn with and without) · 5 the month view (try) ·
+      end dialog (g48 copy, picture redrawn). Shared look from the two settled
+      guides; five dots. Not included: Pool search and drilling into
+      projects, the card menu's Remove from Calendar, setting a 단계's time
+      (no design yet). To reread on the sketch: the start title names only
+      할 일 although projects sit on the Calendar too.
+    - **캘린더 guide sketch 1 (2026-11-27, the session; awaiting review):**
+      `grid-guide-sketch/calendar-c.html` (= `calendar-c.v1.html`), 12 screens
+      in `all`, layout from the board's Calendar · Pool v9 (today's column
+      three times wide, as in `main`). The session's calls in it: a card
+      dropped on a day stays in the left list with a deadline badge and moves
+      up among the dated items (SPEC: the Items Pool holds every Bit and
+      Chunk, dated ones first) — g48 removed it from the list; the timed 단계
+      방문 날짜 잡기 is drawn today at 10 AM so it sits in the wide column (the
+      first-visit sketch had Nov 27 — demo numbers are aligned on the board);
+      the "All day" line reads 종일 in Korean since the bubble names it; the
+      removal toast is a Korean draft of the decided English one. To choose:
+      keep or drop step 4 (create from an empty day); the start title.
+    - **Board review of order 49 (user, 2026-11-27; first-visit v15 scene
+      numbers are the board's n/31):**
+      - **Progress dots, corrected:** the dots were meant to mark the screens
+        of one multi-screen item, not the whole guide's progress (sketches
+        and order 49 drew five dots per guide — superseded). A bubble that is
+        not part of a set shows no dots. First-visit sets: 8 · 9 (right-click
+        and click demonstrations); 15 · 16 (menu, promote). No dots: 6 · 7 ·
+        10 · 12 · 13 · 17. 아이디어 sets: {아이디어를 열어 보세요 · 아이디어와
+        관련해… · 완벽한 문장이…}, {줄을 오른쪽으로 옮기면… · 줄을 끌어…},
+        {이곳에서는 서비스 전체의… · 후보를 원하는 층이나… · 방금 배치한
+        항목은…}; no dots: + 누름 대기, 떠오른 생각을 빠르게…, 기록으로
+        간직하려면….
+      - **Bubble layout by content:** a bubble without dots or button is text
+        only (no empty footer — 6, 12, 17 left room for a missing [다음]); a
+        bubble with [다음] but no dots puts the button right of the text and
+        stays slim (e.g. 아이디어 +를 눌러…). To survey in both guides.
+      - **Replay:** looping demonstrations need no replay button (13, 15,
+        아이디어 placing); the session applies the user's reason to every
+        looping demonstration (8, 9, 아이디어 dragging too) and keeps replay
+        only where a demonstration plays once (아이디어 completion).
+      - First-visit: the inside of 이사 준비 is too empty for the user's first
+        real layout — fill it more richly (the session proposes items). 13
+        (step check): the bubble sits right beside the circle, on its left.
+        15 (menu): the bubble closer to the demonstration; clicking a menu row
+        must do nothing in the mockup (it closed the menu). 16: the menu stays
+        open with 프로젝트로 올리기 ringed (it had vanished). 17's copy: 홈
+        화면으로 이동해요. 21 (Home tips): the drag tip points at 이사 준비 (it
+        covered it); if the user really drags, the faded-card tip closes too
+        and the tips move on to the sidebar. 24: after the 아이디어 · 캘린더 ·
+        아카이브 tips close, hovering those icons shows their name labels; while
+        the Favorites tip shows, really adding a Favorite should work (in
+        `main` the tips sit on the real app — noted for the control tower).
+      - 아이디어: 떠오른 생각을 빠르게 기록할 수 있어요 gets [다음] (was auto).
+        The Add field must take focus and [추가] must turn on when text is
+        typed (both failed). 줄을 끌어… bubble above the rows area. The
+        Explorer bubble and the placing bubble move right, close to the
+        candidate area; the placing copy drops 이제: **프로젝트**나 **할 일**
+        후보를 원하는 층이나 프로젝트 위로 끌어다 놓아 보세요. Completion: the
+        bubble appears only after the switch to 사이트 개편 (it showed first
+        in a wrong place, then moved). Asked: the 열기 screen rings 이사 준비
+        while 운동 루틴 carries the selected colour. **Answer (user,
+        2026-11-27, the session's option A):** the guide starts with 이사 준비
+        already selected (as `main` selects the first idea on first entry);
+        the 아이디어를 열어 보세요 screen goes, and the first set is the rows
+        screen and the add-a-row screen.
+      - The session's proposals taken with the user's go-ahead (2026-11-27):
+        replay only where a demonstration plays once; 이사 준비 holds seven
+        items — projects 짐 정리 · 새 집 꾸미기, tasks 이사 업체 견적 받기
+        (D-2, steps 0/3) · 전입신고 · 청소 업체 예약 (D-5) · 관리비 정산 · 우편물
+        주소 변경 (done) — Home card 1/7, the 아이디어 Explorer's 1층 the same;
+        story card ③'s picture keeps three items in its 이사 준비 column.
+      - **Apply the same to the other guide sketches (user, 2026-11-27):** the
+        calendar sketch is updated with these rules, and the archive and
+        launcher guide sketches are drafted with them; the board fixes, the
+        calendar update and the two new sketches each run as an Opus worker
+        at high effort.
+    - **캘린더 guide sketch 2 (2026-11-27, Opus worker; awaiting review):**
+      `calendar-c.html` (= `calendar-c.v2.html`; report
+      `grid-guide-sketch/_report-calendar-v2.md`). Dots only in two sets
+      (step 1's two screens, step 3's two screens); bubble layouts (가)–(라);
+      no replay (all three demonstrations loop); the create-from-an-empty-day
+      demonstration now moves; the left list holds 11 tasks including 청소
+      업체 예약 (D-5), 관리비 정산 and the done 우편물 주소 변경 at the bottom
+      (`main`'s `use-calendar-data.ts` keeps done items and drops only trashed
+      and archived ones); the month view shows 청소 업체 예약 on Dec 1; the
+      end picture drops the lime mark on the 27th (the user removes that card
+      in step 3); "처음부터 끝까지" has a version with step 4 (12 screens) and
+      one without (11). Open to the user: keep or drop step 4 (worker and
+      session recommend keep); the start title (recommend keep); done tasks
+      staying at the bottom of the left list (recommend keep, as `main`).
+    - **Workers stopped (2026-11-27 early morning):** the board order 50, the
+      archive sketch and the launcher sketch workers hit the account's
+      5-hour limit part-way (partial `WelcomeV16.tsx`, `src/guide50/`,
+      `launcher-c.html`; no archive file). The user wants workers run from
+      the next session; their prompts are in
+      `grid-guide-sketch/_worker-prompts.md`.
   - The name of the 아이디어 screen's first column header (now "아이디어"); the
     user will rename it.
   - The first-draft tip: dropped (user, 2026-11-24: drafts need no guide). Its
@@ -1507,6 +2107,22 @@ except the items under "In discussion" below.
     look ⓐ, its trash button, the drop confirmation, the first-draft tip and the
     auto-placement rule (board orders 41–44 drew them; those scenes are now
     superseded).
+  - **Final board before the documents (user, 2026-11-24, the session's
+    proposal):** the board grew heavy mainly from keeping every version of every
+    screen. When Default and Ink are finished, a new, light **final board** is
+    made with only the final version of each screen — copied from the final
+    versions and stripped of old versions and version switches, not redrawn —
+    and checked scene by scene against the old board's final versions. The
+    pending clean-up of old names and built-in cards ("일괄 정리") is done while
+    moving into it. The quarterly calendar, dark mode and the three themes'
+    stage 2 are then made on the final board. It carries one index page (screen
+    × theme × light/dark × state, one address each, no version numbers), checked
+    against the 2nd handoff's §7 checklist for missing states. The old board
+    stays as the record. Order: feature guides `g47` → retro-mac Fable 34 →
+    final board (Default · Ink) → quarterly calendar · dark mode · three themes
+    on it → documents → `/craft-docs`. The final board is the visual reference
+    for all five themes in light and dark; behaviour stays with SPEC and
+    SCHEMA, and English copy with `main`'s translation step.
   - Demo seed names that are English in the seed itself (Photography, Frontend,
     Lisbon, …) stay English in the Korean UI unless the seed changes (`main`).
 
@@ -1552,6 +2168,44 @@ except the items under "In discussion" below.
 
 ## For the control tower
 
+- Explorer column headers (user, 2026-11-26, 아이디어 guide sketch 1 review):
+  `main` labels the Inbox Explorer columns Home · Level 1 · Level 2 · Level 3
+  (`COLUMN_LABELS` in `src/components/triage/hierarchy-explorer.tsx:105`), and
+  SPEC §Inbox layout (lines 568–570) requires those full labels and forbids
+  repeating a selected title under the headings. The user chose that a
+  column's header shows the **title of the project chosen in the column to its
+  left (title only, no progress count)**, and that the levels are named **홈 ·
+  1층 · 2층 · 3층** in Korean; the exact header form (level name and title
+  together or title alone) is being settled in the 아이디어 guide sketch.
+  Everything that follows from it, for the canonical phase:
+  - SPEC lines 559 and 568–570 (Explorer labels rule), and a decision on
+    whether the Grid routes' "Level 1-3" wording (lines 222, 297, 300–301,
+    331–332, 512) stays internal or becomes 층 in Korean copy.
+  - `hierarchy-explorer.tsx`: the header for an empty column (nothing chosen
+    to its left), header changes while the selection moves, `aria-labelledby`
+    on each column, and the "Show new in Level n" button names (tests
+    `hierarchy-explorer.test.tsx` lines 719, 2695, 2728, 3617, 3629).
+  - Copy that names a level: the placement refusal reasons (Home refuses 할
+    일, Level 3 refuses 프로젝트), the deepest-level notice (DECISION
+    "Already at the deepest level"), the Explorer search breadcrumb "Home"
+    (`src/lib/utils/grid-explorer-search.ts:53`), the guides.
+  - `DESIGN_TOKENS.md`, `docs/recipes/inbox-triage-grid-explorer-visual-recipe.md`
+    and `PLANNING_STANDARD.md`, which name Level 1–3; Retro Mac's Finder
+    chrome; the Korean translation phase (홈 · 1–3층).
+- `+` menu labels (user, 2026-11-26): the sidebar `+` menu items read 아이디어 ·
+  프로젝트 · 할 일 (no 추가; English Idea · Project · Task to confirm in the
+  translation phase), replacing the board's 아이디어 추가 · 프로젝트 추가 · 할 일
+  추가.
+- Idea list (Scratch Pool) "Done" group reads 완료 in Korean (user,
+  2026-11-26).
+- Guide tips sit on the real app and never block the controls they point
+  at: e.g. while the Favorites tip shows, adding a Favorite works (user,
+  2026-11-27).
+- Step time in the 할 일 window (user, 2026-11-26): a 단계 (Chunk) gets a
+  date/time control in Bit detail. Today `main` sets `chunk.time` only by a
+  Calendar drop (`use-dnd.ts`) and shows it read-only in `chunk-item.tsx`; the
+  write path (`update_chunk()` with `time`, the Bit-deadline extension and
+  conflict rules in SCHEMA) already exists, so this is likely app-lane UI.
 - Archive (user, 2026-11-14), changes to the current design: Bit-only archive is
   removed (existing archived Bits in accounts need a home: shown under their
   parent's group, or restored, decided with the DB-lane phase); the Inbox Scratch
@@ -1693,3 +2347,7 @@ except the items under "In discussion" below.
 - Project default icon (user, 2026-11-24): a new 2×2 cells glyph and rotating
   default colours (create dialog and quick add); no particle right after a
   user-typed name in toasts and notices (copy pass).
+- Final board (user, 2026-11-24): `/craft-docs` cites the final board's index
+  page (one address per screen × theme × light/dark × state) as the visual
+  reference, not addresses inside the old versioned board; `main` still does
+  not reuse board code.
