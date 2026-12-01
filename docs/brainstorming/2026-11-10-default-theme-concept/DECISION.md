@@ -2453,6 +2453,221 @@ except the items under "In discussion" below.
       (`launcher-c.v4.html`). Next, as agreed on 2026-11-30: the user's board
       review of v16 · g50, then order 51 (캘린더 · 아카이브 · 런처 from the
       sketches + fixes from that review + the 할 일 menu's 아카이브 row removed).
+    - **Board review of order 50 (user, 2026-12-01; v16 · g50, written from
+      the screens alone before reading the session's notes — the user will
+      come back to those notes after discussing these points):**
+      - Shared, **to test across all guides:** no progress dots (the user
+        finds them unnecessary); no replay ↺ (looping is enough); [다음]
+        shows at once, never waiting for a demonstration to play — so a
+        bubble is either text alone or text + [다음].
+      - **The bubble UI is redesigned:** three options drawn from the user's
+        references (`/Users/jwk/Documents/popupui/`, five onboarding-dialog
+        screenshots), in Grid's own Default look (logic, not look); bubble
+        size follows the line count. Sheet
+        `grid-guide-sketch/bubble-options.html` by an Opus worker at high
+        effort.
+      - First-visit 2 (welcome dialog): the cards inside the picture fill it
+        too tightly — more room. 10 (first item): [추가] stays disabled until
+        something is typed. 13 (step check): no demonstration; ring the
+        circle alone with a signal animation. 15 (menu): the bubble sits
+        right of where the right-click menu will open, and the menu takes
+        long to appear, so the bubble looks misplaced.
+      - "아카이브 1 시작창 — '아이디어'도 bold 빼기": no 아이디어 in the
+        archive start dialog; read by the session as the **launcher** start
+        body (흩어진 할 일을 찾고 떠오른 **아이디어**도…, where 할 일 had just
+        lost its bold) — **confirmed (user, 2026-12-01): the launcher start
+        body loses the bold on 아이디어 too** — 흩어진 할 일을 찾고 떠오른
+        아이디어도 바로 기록해요, no bold.
+      - The session's views, given to the user: agrees with all three shared
+        rules; for the one once-only demonstration (아이디어 completion: the
+        pointer picks 사이트 개편), play once and stay rather than loop, since
+        looping would flip the whole screen; 15's bubble to hang on the card
+        rather than on the menu still to open.
+      - **When to apply the dots/replay test (user, 2026-12-01, "ok" to
+        option A):** the bubble-options sheet (bubbles without dots or ↺ on
+        real guide screens) is the first test; once a bubble design is
+        chosen, it and the shared rules go into the five sketches in one
+        pass (not twice).
+    - **Bubble options sheet (2026-12-01, Opus worker; awaiting the user's
+      choice):** `grid-guide-sketch/bubble-options.html` (= `.v1`; report
+      `_report-bubble-options.md`); all drawn with no dots, no ↺ and [다음]
+      from the start. **A soft card** — no border, shadow, radius 16, text
+      14px, lime pill [다음] centred vertically. **B ink panel** — 1.5px ink
+      border, radius 16, padding 17/22, max width 400, ink pill [다음] beside
+      the last line, 잘했어요! as a lime pill. **C headline + stacked card** —
+      first sentence bold, the rest smaller and lighter, feature names with
+      a lime highlighter, a paper card behind, [다음] beside the first line.
+      Shared size rule: width hugs the text up to the max, lines broken by
+      the writer at a comma or meaning break, height grows with lines; side
+      tails fixed at the first line's middle. Worker's view: B (matches
+      Default's ink line and ink primary button; clear on dim or white);
+      A second (its lime button sits next to the lime focus ring); not C
+      (most guide copy is one sentence, and its highlighter looks like the
+      launcher's match marks). Questions after the choice: border 1.5 or
+      1px; [다음] beside the last line / centred / beside the first line;
+      잘했어요! lime pill or white pill + lime tick. Copy note: with a max
+      width, the first-visit 8 bubble (462px) and the 아이디어 candidate
+      bubble's second sentence (410px) must break after the comma.
+      - **Chosen: B, the ink panel (user, 2026-12-01).** Its three details
+        are asked one by one.
+        - Border **1.5px ink** (user, "ok" to the recommendation) — the weight
+          Default already uses for emphasis (input focus), one step above
+          the 1px of ordinary cards.
+        - [다음] **beside the last line**, bottom-aligned (user, "ok") — the
+          eye ends a read at the bottom right.
+        - 잘했어요! as a **lime pill** (user, "ok") — white bubbles instruct,
+          the lime pill praises; different at a glance.
+      - Next (as agreed): bubble B and the shared rules (no dots, no ↺,
+        [다음] from the start) go into all five sketches in one pass, with
+        the copy line breaks the max width needs and first-visit 13 (no
+        demonstration; the first step circle ringed with a signal
+        animation). Board-only fixes (first-visit 2 picture room, 10 [추가]
+        disabled until typed, 15 bubble timing/place) wait for order 51.
+        One Opus worker at high effort for consistency.
+    - **Session notes C and D answered (user, 2026-12-01):**
+      - First-visit 8 · 9 (right-click and click demonstrations) stay as two
+        screens (the session's view: two different gestures, neither
+        visible on its own; [다음] now shows at once).
+      - Home tips (first-visit n/31 21–25): **all five groups stay**. The
+        user keeps 23 (아이디어 · 캘린더 · 아카이브): "the three are Grid's
+        most important features, left out of the guide only for time; their
+        entry guides exist, but a light pointer before that is fine" — the
+        session had proposed dropping 23. As proposed: the launcher tip
+        becomes **런처로 찾고 바로 만들어 보세요** (matching the launcher
+        guide, which no longer shows commands); **테마를 바꿔 보세요**
+        (spaced). With 23 kept, its 적어두고 · 펼쳐두고 are spaced the same
+        way (적어 두고 · 펼쳐 두고) by the session's spacing rule. For order 51.
+      - **아이디어 completion demonstration: A, play once and stay** (user,
+        2026-12-01) — the pointer picks 사이트 개편, the whole screen changes
+        once and stays; no ↺, no loop (a loop would flip the whole screen
+        every few seconds). The only once-only demonstration in the guides.
+      - **Story cards ①②③ keep their dots** (user, 2026-12-01: "첫 방문에서는
+        놔둘게요") — they mark pages inside the welcome dialog, not a bubble;
+        the no-dots rule is for bubbles.
+    - **Bubble B in the five sketches (2026-12-01, Opus worker):** first-visit
+      `welcome-c.v26.html`, 아이디어 `ideas-c.v5.html`, 캘린더
+      `calendar-c.v7.html`, 아카이브 `archive-c.v5.html`, 런처
+      `launcher-c.v5.html` (report `grid-guide-sketch/_report-bubble-apply.md`):
+      one identical bubble set in all five (103 bubbles), no dots, no ↺, two
+      layouts; bubbles placed where the old tails pointed; breaks after the
+      comma in first-visit's basis line, the 아이디어 candidate bubble and the
+      archive reading ①; a few bubbles moved to stay on screen (캘린더 1 ①
+      and 5, 아이디어 "끈 뒤" 잘했어요! which sat off screen in sketch 4, the
+      archive's right-edge bubbles grow leftward); first-visit 13 now rings
+      the first step circle with two spreading lime rings, no pointer. The
+      session's calls on the worker's three notes (told to the user): the
+      캘린더 week/month bubble may touch the dimmed FRI 27 header — kept; the
+      first-visit open bubble's tail must point at 이사 준비 on the board
+      (order 51); the help-bubble × after quitting stays (a dismissible tip,
+      not a guide bubble). The sketches' 할 일 menu still shows 아카이브 —
+      removed on the board in order 51 (sketch kept as the record).
+    - **Copy review and a full-stop test (user, 2026-12-01; on the bubble-B
+      sketches):**
+      - **Full-stop test:** the user first meant to split some two-sentence
+        bubbles into two bubbles, then chose to try **joining the two
+        sentences with a full stop inside one bubble** ("A. B", wrapping
+        naturally, no line break between) before deciding — on: launcher
+        find ① · find ② · create ① · create ②, calendar giving-a-deadline,
+        아이디어 candidate area · after placing. This overrides the "no full
+        stop, two sentences on two lines" rule for those bubbles only, as a
+        test; the session leaves out a final full stop (the user named only
+        the one between).
+      - Launcher find ①'s first sentence shortens: **여러 항목을 한곳에서 찾을
+        수 있어요**. The opened task window (옷 정리) gets colour — priority,
+        deadline, progress. End dialog: **필요한 순간 어디서나 런처를 열어
+        보세요 / 머릿속을 스치는 작은 영감부터 당장 할 일까지 가볍게 이어 가
+        보세요** (the user wrote 이어가; spaced as in the calendar's end).
+      - Archive end body on one line: **아카이브에 남겨 둔 기록은 언제든 새로운
+        시작의 길잡이로 삼을 수 있어요** (다시 꺼내 goes).
+      - 아이디어 start body drops its comma: **생각을 후보로 나누고 프로젝트에
+        넣는 전체적인 흐름을 익혀 보세요**. End dialog: **떠오르는 생각 한
+        줄부터 가볍게 시작해 보세요 / 아이디어에 담아 둔 작은 메모들이 차근차근
+        현실이 될 거예요** (아이디어 bold as the feature name — session).
+      - New sketches by the bubble-B worker: launcher v6, archive v6,
+        calendar v8, 아이디어 v6. The question on splitting order 51 (one
+        order or 51 + 52) is still unanswered.
+      - Done (report `grid-guide-sketch/_report-copy-v1201.md`): of the seven
+        full-stop bubbles, launcher find ① fits one line; find ② and create ②
+        wrap right after the full stop (to avoid a key chip or a lone word
+        at a line end), so they read as the old two lines plus a stop — and
+        there the missing final stop looks odd (worker); the other four wrap
+        mid-sentence. The opened 옷 정리 window: priority 높음, parent
+        deadline Nov 30 (amber), deadline Nov 29 (lime, ×), one of three
+        steps done (33%); its card in 짐 정리 matches (D-3, 1/3).
+    - **Full-stop rule settled: A (user, 2026-12-01, "권장대로"):** in
+      bubbles, a bubble of two or more sentences ends **every** sentence with
+      a full stop, the last included, and runs them as one paragraph ("앞
+      문장. 뒷문장.") wrapping naturally within the max width; a one-sentence
+      bubble has none. Applied to every multi-sentence bubble in all five
+      guides (replaces "no full stop; two sentences on two lines" for
+      bubbles). Start/end dialogs, story cards and home tips are untouched by
+      this pass.
+    - **More copy (user, 2026-12-01):**
+      - 아이디어: start body without bold (생각을 후보로 나누고 프로젝트에 넣는
+        전체적인 흐름을 익혀 보세요); Explorer bubble **이곳에서는 프로젝트와 할
+        일 전체를 한눈에 살펴볼 수 있어요**; the placing bubble drops 이제 (as
+        on the board); after placing **…되돌리기로 취소할 수 있어요. 단, 항목을
+        고치거나 안에 다른 항목을 넣으면 되돌릴 수 없어요.**; completion
+        **아이디어를 보관하려면 완료로, 필요 없다면 휴지통으로 보내 보세요** (the
+        user wrote 필요없다면; spaced); end body without bold.
+      - Archive: end body without bold; the way-in bubble's two sentences
+        joined by rule A.
+      - Sketches: first-visit v27, 아이디어 v7, 캘린더 v9, 아카이브 v7, 런처 v7
+        (same worker; it hit the 5-hour limit once and resumed after 23:00).
+        Done (report `grid-guide-sketch/_report-fullstop-a.md`): ten
+        multi-sentence bubbles in all — the seven test bubbles gained a final
+        stop, and first-visit step check, 아이디어 add-a-row and the archive
+        way-in were joined; every other bubble is one sentence. The archive
+        way-in bubble widened (430 → 514px), so its demonstration pointer now
+        enters from (700, 400).
+    - **Bold in dialogs (user, 2026-12-01):** the start and end dialogs of
+      the five guides carry no bold now (the user removed it from the
+      launcher start, the archive end and the 아이디어 start and end); bubbles
+      keep feature names bold. The one exception stays by the user's choice
+      (option B): first-visit **story card ②** keeps **할 일** and **프로젝트**
+      bold, the place that first tells the two apart.
+    - **Board work split in two (user, 2026-12-01, "ok" to option A):** order
+      **51** = the shared bubble B and rules (`shared51`) + first-visit v17 +
+      아이디어 g51 (with the order-50 review fixes, the four home-tip copy
+      fixes and the 할 일 menu's 아카이브 row removed); order **52** = the
+      캘린더 · 아카이브 · 런처 guides from the settled sketches (calendar v9,
+      archive v7, launcher v7), reusing `shared51`. Order 51 written in the
+      board's `ORDERS.md` and run by an Opus worker at high effort; report
+      `grid-guide-sketch/_report-order51.md`.
+    - **Order 51 done (2026-12-02, Opus worker; awaiting the user's board
+      review):** first-visit v17 (`#/welcome/default/load/v17/ko`), 아이디어
+      g51 (`#/inbox/default/rest/v12/g51-ideas/tour0/ko`); shared parts in
+      `src/guide51/shared51` (Bubble51, Next51, Good51, Signal51, Nw51) for
+      order 52; Default and Ink scans clean (174 screens each). The worker's
+      calls: 6's bubble sits left of 이사 준비 so its tail cannot point at
+      사이트 개편; 15's bubble sits **above** the card (the menu opens below),
+      kept on top even at 1280 and 1024 by trimming the top margin to 4px;
+      2's picture scaled to 0.86 instead of growing the frame (which would
+      have resized all story cards); 17 keeps 홈 화면으로 이동해요 (11-27)
+      though sketch 27 still has older copy; the end dialog's [아이디어 써
+      보기] lost its bold by the no-bold-in-dialogs rule; a stopped
+      completion demo jumps to its end state; Ink keeps B's layout in Ink's
+      language (square corners, hard 4/4 shadow, inverted ink button and
+      잘했어요!, square signal rings), its 13 bubble narrowed to 330px. Noted
+      by the worker: 가볍게 아이디어부터 적어볼까요? (after start / skip, v14
+      copy) is unspaced — by the spacing rule, 적어 볼까요 (session).
+    - **Order 51 accepted (user, 2026-12-02): "고칠 것 없음, 52번으로."** The
+      user asked that the board's dark letterbox bands go: the session
+      painted each board stage with its screen's background
+      (`src/main.tsx` `syncStageBands`, recorded in the board's
+      `PROGRESS.md`; screen sizes untouched). Order 52 (캘린더 · 아카이브 ·
+      런처) moves to the next session (handoff 13, §5 lists its contents),
+      with the 적어 볼까요 fix as one line in v17.
+    - **Board frame fixed properly, not painted (user, 2026-12-02):** the
+      band painting is ad hoc — "실제 시안을 제대로 확인하기 위해 모든 화면에서
+      제대로 수정하도록 해", in the next session. The goal: every board
+      screen shows as it really would in the user's window, with no
+      letterbox. The session's survey for it (handoff 13 §5-0): each board's
+      stage `.cs` scales a fixed 1920×968 screen (W: 1280×720, 1024×640) with
+      `Fitted`, one shared copy and about 19 per-board copies; the height
+      968 is written in about 120 places in some 25 files. The ad hoc
+      `syncStageBands` is removed once the real fix lands. Its order against
+      order 52 is to settle with the user (session: the frame first).
   - The name of the 아이디어 screen's first column header (now "아이디어"); the
     user will rename it.
   - The first-draft tip: dropped (user, 2026-11-24: drafts need no guide). Its
