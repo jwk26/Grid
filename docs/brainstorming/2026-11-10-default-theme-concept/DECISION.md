@@ -2075,13 +2075,391 @@ except the items under "In discussion" below.
       5-hour limit part-way (partial `WelcomeV16.tsx`, `src/guide50/`,
       `launcher-c.html`; no archive file). The user wants workers run from
       the next session; their prompts are in
-      `grid-guide-sketch/_worker-prompts.md`.
+      `grid-guide-sketch/_worker-prompts.md`. Relaunched from the next
+      session at 06:11 KST, the three at once, Opus at high effort (user).
+    - **Launcher guide sketch 1 (2026-11-27, Opus worker; awaiting review):**
+      `grid-guide-sketch/launcher-c.html` (= `launcher-c.v1.html`; report
+      `grid-guide-sketch/_report-launcher-v1.md`), 10 screens. Drawn against
+      the launcher settled on 2026-11-15 (one input; a query with no match
+      ends in three create rows — 아이디어 · 프로젝트 · 할 일), not `main`'s
+      separate search overlay and Cmd+K. Steps: start dialog · 1 open the
+      launcher (sidebar button ringed, ⌘K) · 2 find and open (견적 typed →
+      path at the row's right, ↑↓ ↵ → the 할 일 window opens) · 3 create when
+      nothing matches (g48's steps 2 and 3 merged; the Tab chip path left
+      out) · 4 run a command (? typed) · end dialog. Dots only in steps 2
+      and 3 (two screens each); the typing demonstrations play once, so
+      they carry replay. Open to the user: (1) the user opens the launcher
+      in step 1 (worker: yes) or it starts open as in g48; (2) drop the Tab
+      chip path (worker: drop); (3) after step 2's window, the guide reopens
+      the launcher for step 3 (worker) or the user does; (4) start title 런처
+      하나로 찾고, 추가하고, 실행해 봐요 (worker, the Home tip's three verbs) or
+      g48's. Noted by the session on its own shots: step 1's bubble covers
+      the 짐 정리 project and the 이사 업체 견적 받기 card; the launcher's own
+      labels are in English (ACTIONS · RECENT · Move · Run · Add to 아이디어)
+      inside the Korean sketch.
+    - **Board order 50 done (2026-11-27, Opus worker; awaiting the user's
+      board review):** first-visit v16 (`#/welcome/default/load/v16/ko`) and
+      아이디어 g50 (`#/inbox/default/rest/v12/g50-ideas/tour0/ko`); report
+      `grid-guide-sketch/_report-order50.md`, results under order 50 in the
+      board's `ORDERS.md`. The worker's calls to tell the user: the three
+      right-hand tasks in 이사 준비 moved to columns J–L so the menu bubble
+      (scene 15) no longer covers 관리비 정산 at 1920 (the scene-7 ring now
+      spans A–L); at 1280 and 1024 that bubble still covers two unrelated
+      cards under the dim layer, left as is to stay beside the
+      demonstration; making an item in step 2 turns the Home card to 1/8;
+      the 아이디어 Explorer's 1층 holds seven items, so its last two need a
+      scroll inside the column.
+    - **Archive guide sketch 1 (2026-11-27, Opus worker; awaiting review):**
+      `grid-guide-sketch/archive-c.html` (= `archive-c.v1.html`; report
+      `grid-guide-sketch/_report-archive-v1.md`), 12 screens in `all`. Ten
+      made-up covers in the 이사 준비 world mixed with work (집 구하기 from 홈 ›
+      이사 준비 with the sub-project 동네 알아보기; 2024 이사 for the search
+      demo; 2분기 회고 left unfinished, since unfinished projects can be
+      archived too). Steps: start dialog (body says 복원하는, not 꺼내는) · 1
+      the way in, one moving screen on the Grid (집 구하기's … → menu → 아카이브,
+      the card flies into the sidebar Archive button), [다음] to the Archive ·
+      2 open a cover · 3 a two-screen set: the cover and the cells ringed, 안의
+      **프로젝트**와 **할 일**, **단계**까지 한 번에 펼쳐져요 / 아카이브에서는
+      읽기만 할 수 있어요, then the 나무 button · 4 search instead of g48's
+      page/list switch (업체 typed; only 2024 이사 and 가을 워크숍 stay, matched
+      inside) · 5 restore, the toast names 홈 › 이사 준비 · end dialog. Dots
+      only in step 3; no replay (both demonstrations loop). Open to the user:
+      (1) step 4 as search (worker) or g48's page/list or none; (2) the
+      read-only screen in step 3 (worker: include); (3) the way in shown on
+      the Grid (worker) or told on the Archive; (4) after the guide, the demo
+      covers all vanish (worker) or the restored 집 구하기 stays or every
+      cover stays. The worker's notes: the board shows "Nodes · Bits" where
+      the Korean screen needs 프로젝트 · 할 일 · 단계; SPEC's Archive section
+      still describes the old Bit-only archive. **Found by the worker and
+      confirmed by the session:** the 할 일 menu in the settled first-visit
+      sketch 25 (step 4) and board v16 (`MENU_ROWS.bit`) still has 아카이브,
+      against "The Bit menu loses 'Archive'" (## Archive, R18, 2026-11-14) — a
+      conformance fix for the next board order, not a new decision. Noted by
+      the session on its own shots: step 4's ring at the start of the loop
+      cuts through the second row of covers.
+    - **캘린더 guide sketch 2 review (user, 2026-11-30):**
+      - Start dialog: 기한이 없는 일은 제자리에 머물기 쉬워요 / 할 일에 마감을
+        더해 기준을 세우고 흐름을 잡아 보세요 (answers the start-title
+        question).
+      - Calendar view ①: 마감이 정해진 **프로젝트**와 **할 일**이 날짜별로
+        펼쳐져요. ②: 시간이 있는 일정은 시간순으로 상단에, 시간이 없는 일정은
+        하단 **종일** 영역에 보여요 — the old second line about timed 단계 is
+        gone with it. The 종일 group must read as apart from the timed items
+        with a small gap, not a hard split (the sketch widens the gap above
+        the 종일 line from 12px to 24px; the line and label stay, as decided
+        on 2026-11-15).
+      - Giving a deadline becomes two screens: first the left list alone is
+        ringed and explained, then, on its own, the ring widens to the list
+        and the whole calendar while the demonstration loops; the user places
+        a card → 잘했어요! → next. The user's first-screen copy: 이곳에는 아직
+        마감이 정해지지 않은 프로젝트와 할 일들이 모여 있어요 / 원하는 항목을 골라
+        달력 위에 배치해 보세요 (the session spaced 배치해보세요 like the
+        other guides). **Checked by the session:** `main`'s left list (Items
+        Pool) holds every task and step, dated ones first (SPEC "Items Pool",
+        `use-calendar-data.ts`), so the first line does not match it. Asked:
+        A keep the list and say 이곳에는 모든 **프로젝트**와 **할 일**이 모여
+        있어요 (session's recommendation: otherwise a task dated in another week
+        cannot be pulled from the list), or B keep the user's line and change
+        the list to undated tasks only (a `main` change → control tower).
+      - Move and remove merge into one screen ringed on today (Thu 26, the
+        widest column): 항목을 다른 날짜로 옮겨 마감을 바꾸거나, 왼쪽 목록으로
+        되돌려 마감을 없앨 수 있어요 / 일정을 자유롭게 조율해 보세요. The
+        session's calls: one looping demonstration of both (a card from today
+        to Friday, then from today back to the list), [다음] beside the text,
+        no 잘했어요! and no toast in the demonstration.
+      - Create from a day: the user asked whether it is a real feature. It is
+        not in `main` (`day-column.tsx` has item clicks only); it was decided
+        here (## Calendar weekly view, 2026-11-14; create dialog opened from a
+        Calendar day, 2026-11-15; board `#/create/default/a/from-calendar/v4/ko`).
+        So the step stays (answers keep-or-drop) with the user's copy:
+        원하는 날짜의 빈 곳을 누르면 해당 마감일로 **할 일**을 바로 추가할 수
+        있어요. The sketch's dialog (a shortened three-field drawing) is
+        redrawn after the board's create dialog v4.
+      - Week and month: no need to make the user press 한 달; [다음] instead.
+        Copy: 주간과 월간으로 전환하며 눈앞의 일정과 전체 흐름을 함께 살펴보세요.
+        To choose in sketch 3: a looping demonstration of the switch (session)
+        or the button ringed only.
+      - End dialog: 마감일이 생기니 무엇부터 할지 보여요 / 일정의 흐름을 살펴보며
+        오늘 할 일부터 챙겨 보세요.
+      - Still open from sketch 2: done tasks staying at the bottom of the left
+        list (recommend keep, as `main`).
+      - Sketch 3 (`calendar-c.html` = `calendar-c.v3.html`, 10 screens in
+        `all`): drawn by the session, finished and checked by an Opus worker
+        at high effort (user).
+    - **캘린더 guide sketch 3 review (user, 2026-11-30):**
+      - Start title: **마감이 없는 일은 제자리에 머물기 쉬워요** (기한 → 마감).
+      - Calendar view ①: **마감이 정해진 프로젝트와 할 일을 날짜별로 볼 수
+        있어요**.
+      - Left-list line: **A** — 이곳에는 모든 **프로젝트**와 **할 일**이 모여
+        있어요 / 원하는 항목을 골라 달력 위에 배치해 보세요. The
+        left list stays as in `main` (every task, dated ones first).
+      - The giving-a-deadline demonstration drops the card on **today (Thu
+        26)**, the widest column, not Friday; the later screens follow (the
+        card the user places sits on the 26th).
+      - The view switch reads **주간 · 월간** in Korean, not 한 주 · 한 달
+        (`main` labels it Weekly · Monthly) → For the control tower. The
+        guide list's line for 캘린더 (above, "…한 주, 한 달을 봐요") is to align.
+      - Week and month screen: **①** (user, 2026-11-30, "ok" to the
+        session's recommendation) — a looping demonstration: the pointer
+        presses [월간], the month view shows, then [주간] brings the week back;
+        [다음] beside the text. The buttons-only option goes.
+      - Done tasks in the left list: **A, kept as in `main`** (user,
+        2026-11-30, "ok" to the session's recommendation) — at the bottom,
+        ticked and struck through. The session's note for the final board:
+        since completion never archives, done tasks pile up there over time;
+        folding them (e.g. a collapsed 완료 n group) is a list-design question
+        to look at on the final board, not in the guide.
+      - End dialog body: 할 일 in 오늘 할 일부터 stays **not bold** (user,
+        2026-11-30, "ok" to the session's recommendation) — there it reads as
+        the everyday phrase "today's to-dos", not the feature name.
+      - Still open: the four in-sentence line breaks (calendar view ①, move
+        and remove, create, week and month).
+      - **Sketch 4 (2026-11-30, Opus worker; awaiting review):**
+        `calendar-c.html` (= `calendar-c.v4.html`; report
+        `grid-guide-sketch/_report-calendar-v4.md`), 10 screens in `all`. All
+        of the above drawn; the card placed in step 2 sits on the 26th in
+        every later screen (Friday keeps only 전입신고; the month view's 26th
+        shows three and "+2 more"); the card moved to Friday in step 3's
+        demonstration turns D-DAY → D-1 on landing; the switch ring narrows
+        to the shorter 주간 · 월간.
+    - **캘린더 guide sketch 4 review (user, 2026-11-30):**
+      - Start dialog: title and body swap — title **할 일에 마감을 더해 기준을
+        세우고 흐름을 잡아 보세요**, body **마감이 없는 일은 제자리에 머물기
+        쉬워요** (the user wrote 잡아보세요; spaced like the other guides).
+      - Calendar view ①: **마감이 있는 프로젝트와 할 일을 한눈에 볼 수 있어요**.
+      - Calendar view ②: **시간이 정해진 일정은 순서대로 상단에, 시간이 없는
+        일정은 하단 종일 영역에 보여요**.
+      - Move and remove: the last sentence 일정을 자유롭게 조율해 보세요 goes —
+        항목을 다른 날짜로 옮겨 마감을 바꾸거나, 왼쪽 목록으로 되돌려 마감을 없앨
+        수 있어요.
+      - End dialog: title **이번 주 할 일부터 하나씩 챙겨 보세요** (할 일 not
+        bold, user), body **마감을 기준으로 눈앞의 할 일부터 차분히 이어 가
+        보세요** (할 일 not bold either, as the everyday phrase — the
+        session's reading of the 11-30 rule).
+      - The four in-sentence line breaks: not mentioned in this review.
+      - Sketch 5 (`calendar-c.v5.html`, report `_report-calendar-v5.md`) by
+        the same Opus worker, copy only; both dialog titles fit one line;
+        calendar view ② and move-and-remove break after the comma.
+    - **캘린더 guide sketch 5 review (user, 2026-11-30):**
+      - Start title: **할 일에 마감을 더해 기준을 세우세요** (the user wrote
+        할일; spaced as the app's name). Body unchanged.
+      - Calendar view ②: the 종일 area needs the focus — "in real feedback
+        many people could not find the 종일 area" (user). Sketch 6 draws ②
+        the Thu column ringed with the 종일 group singled out inside it and
+        the bubble beside that group (session's proposal), and ③ the ring on
+        the 종일 group alone; to choose. The session's note for the final
+        board: if people miss the 종일 group on the real screen, the guide
+        points at it only once — the day column itself may need a clearer
+        종일 group (label, band) than the 11-15 hairline and the 11-30 gap.
+      - Sketch 6 (`calendar-c.v6.html`) by the same Opus worker.
+      - **Calendar view ②: option ②** (user, 2026-11-30, the session's
+        recommendation) — the ring stays on today's whole column; inside it
+        the 종일 group alone gets a light lime fill and a dotted outline
+        (unlike the solid outer ring), and the bubble sits beside that group
+        with its tail on it. The ring-on-the-group-only option goes.
+    - **캘린더 guide settled in the sketch (user, 2026-11-30):** sketch 6
+      (`grid-guide-sketch/calendar-c.html` = `calendar-c.v6.html`, "처음부터
+      끝까지", 10 screens) is the settled 캘린더 guide, the four in-sentence
+      line breaks as drawn. Next, as planned on 2026-11-27: the archive and
+      launcher sketches are reviewed and settled, then the three guides go
+      to the board in one worker order (51), with the 할 일 menu's 아카이브
+      row removed per ## Archive, R18. Order agreed (user, 2026-11-30, "ok"):
+      archive review → launcher review → board v16 · g50 review → order 51.
+    - **Archive guide sketch 1 review (user, 2026-12-01; start dialog to the
+      reading view):**
+      - Start dialog: title **아카이브에 담긴 기록을 활용해 보세요**, body
+        **프로젝트에 성공과 실패의 경험을 모두 담아 미래의 자산으로 남겨 두세요**
+        (the user wrote 남겨두세요; spaced like the other guides).
+      - The way in: **A, the Grid demonstration** (answers the worker's
+        question 3). Copy: 메뉴를 열어 원하는 **프로젝트**를 **아카이브**로 보낼
+        수 있어요 / 하위 **프로젝트**와 **할 일**도 함께 옮겨져요.
+      - The Archive's first screen shows the **top-right toolbar**, not "open
+        a cover" (everyone can see a cover opens): ① search and sort ringed,
+        검색과 정렬로 필요한 **프로젝트**를 빠르게 좁혀 보세요 + [다음]; ② the
+        view switch ringed, 보기 방식을 바꿔 한눈에 훑어보거나 차분히 살펴보세요 —
+        the user switches the view, then 잘했어요!; then ③ the 집 구하기 cover
+        ringed to move on: **'집 구하기'** 표지를 눌러 안을 들여다보세요. The
+        session's notes: ①② form a set (two dots); if the user switched to
+        the list in ②, ③ has no cover — drawn two ways in sketch 2 to ask;
+        the toolbar's English sort labels get Korean drafts.
+      - The reading view: the demo project unfolds **four levels deep** (the
+        user's "4단계" means depth, not 단계 steps) and richer — so 집 구하기
+        becomes a project from 홈: 홈 · 1층 집 구하기 · 2층 · 3층 (tasks only
+        on 3층). It carries the **홈 · 1층–3층 level names** as the 아이디어
+        Explorer headers do; the hierarchy hardly shows today (user). What
+        the reading view shows: the levels unfolded, the top-right view
+        switch renamed **페이지 → 그리드, 나무 → 트리**, and **복원**. No
+        잘했어요! in this step. Bubble copy for these is drafted in sketch 2.
+      - Not yet reviewed: the search step (sketch 2 leaves it out of the run
+        since the toolbar bubble introduces search, kept below to ask), the
+        restore step, the end dialog, the demo covers after the guide.
+      - Sketch 2 (`archive-c.v2.html`) by a new Opus worker at high effort
+        (the sketch-1 worker could not be resumed).
+    - **Archive guide sketch 2 (2026-12-01, Opus worker; awaiting review):**
+      `archive-c.html` (= `archive-c.v2.html`; report
+      `grid-guide-sketch/_report-archive-v2.md`), 11 screens in `all`. 집
+      구하기 (from 홈, all done) holds three 2층 projects (동네 알아보기 · 매물
+      보기 · 계약하기) and three tasks; 매물 보기 holds the 3층 project 현장
+      둘러보기 (tasks only) — 4 projects · 13 tasks · 10 steps. The reading
+      view's grid lays the levels left to right (홈 cover · 1층 · 2층 · 3층)
+      with headers "1층 집 구하기" etc. and lines from each sub-project row to
+      its column; the contents list on the left is grouped by level; the tree
+      starts at 홈 and names each project's level. Screen labels drafted in
+      Korean (최신순 · 오래된순 · 이름순, 표지 · 목록, 있던 곳 · 담긴 것 ·
+      차례). Reading-view bubbles (drafts): 하위 **프로젝트**와 **할 일**이
+      1층부터 3층까지 한눈에 펼쳐져요 / 아카이브에서는 읽기만 할 수 있어요; the
+      grid ↔ tree switch as a looping demonstration + [다음]; restore → toast
+      → end dialog. Open to the user: (1) the cover step after the user
+      switched to the list — 가 ring the list row / 나 the guide switches
+      back to covers (worker) / 나′ the user does; (2) the read-only line
+      (worker: keep); (3) tree as a demonstration (worker) or a try; (4) the
+      search step out of the run (worker) or in; (5) demo covers after the
+      guide — A all vanish (worker) / B the restored 집 구하기 stays / C all
+      stay. The worker's notes: the view button 그리드 shares the product's
+      name 그리드; 이사 준비 and 집 구하기 share the house icon.
+    - **Archive guide sketch 2 review (user, 2026-12-01):**
+      - First screen ②: **보기 방식을 바꿔 보세요** (the user wrote
+        바꿔보세요), guidance only — no try, no 잘했어요!; [다음]. So the view
+        stays on covers and the 집 구하기 cover step needs no variant
+        (question 1 falls away).
+      - Reading view ①: ringing only the 홈–3층 columns looks cramped (user).
+        Copy: 하위 **프로젝트** 구조와 **할 일**을 계층별로 한눈에 볼 수 있어요. The
+        read-only line goes ("no need to mention it", user — answers
+        question 2). Sketch 3 draws it without ring or dim (session's
+        proposal) beside a looser ring that takes in the header row.
+      - Reading view ②: **보기 편한 방식으로 화면을 바꿔 보세요**, no
+        demonstration (answers question 3: neither a demonstration nor a
+        try) — the 그리드 · 트리 buttons ringed, [다음].
+      - Restore: **프로젝트를 이어 가고 싶을 때 언제든 꺼내 보세요** (프로젝트
+        bold by the feature-name rule).
+      - **View button 그리드 kept (user, 2026-12-01, option A):** found by the
+        session against the 2026-11-24 rule (그리드 is the product name, never
+        a common noun for a project's inner screen). A narrow exception: 그리드
+        may name the grid layout on a view switch (그리드 | 트리) — here and,
+        if tree view reaches ordinary projects, there too; running copy still
+        says 칸 or 화면.
+      - Still open: the search step (out of the run), the demo covers after
+        the guide.
+      - Sketch 3 (`archive-c.v3.html`, report `_report-archive-v3.md`) by the
+        same Opus worker: 10 screens in `all`, no 잘했어요! left in this guide;
+        reading view ① drawn without ring or dim (bubble under the 1층
+        column, tail up to it) beside the wide-ring option — to choose; the
+        first bubble in any guide without a ring, so the choice sets a rule.
+    - **Archive guide settled (user, 2026-12-01):**
+      - Start dialog body drops 프로젝트에: **성공과 실패의 경험을 모두 담아
+        미래의 자산으로 남겨 두세요**.
+      - End dialog: title **끝난 일도 다음 여정의 밑거름이 됩니다**, body
+        **아카이브에 남겨 둔 기록은 언제든 다시 꺼내 새로운 시작의 길잡이로 삼을
+        수 있어요**. (Noted by the session: the title is in the formal 합쇼체
+        while every other bubble and dialog line is 해요체; kept as the user
+        wrote it.)
+      - The search demonstration is left out (answers the last step
+        question).
+      - The user settled the guide with sketch 3's proposals as drawn: the
+        reading view ① has **no ring or dim** (a bubble alone may stand when
+        it speaks of the whole screen), and after the guide the demo covers
+        **all vanish**, leaving an empty Archive. Told to the user as taken
+        from the drawing.
+      - Settled sketch: `archive-c.v4.html` (= `archive-c.html`), cleaned up
+        by the same Opus worker.
+    - **Launcher guide: what it shows (user, 2026-12-01, "ok" to the
+      session's proposal, after the session listed the launcher's decided
+      features — P3 2026-11-10, bundle 5 2026-11-15, the name 2026-11-23 —
+      and noted `main` still has a separate search overlay and a two-command
+      Cmd+K):** by the user's own rules (skip what anyone sees; tries and
+      demonstrations only where needed) — three steps: **1 open** (⌘K or the
+      sidebar button; the user may press it, [다음] too), **2 find** (one
+      input finds 프로젝트 · 할 일 · 단계 · 아이디어 at once, the path at the
+      row's right; a looping typing demonstration + [다음]), **3 create when
+      nothing matches** (the typed text becomes 아이디어 · 프로젝트 · 할 일; a
+      looping demonstration + [다음]). Commands ("?" for shortcuts) get one
+      line in the end dialog, not a step. Left out: the opened result, the
+      recent items, the Tab chip, dimmed-row reasons, the ⌘K-then-↵ quick
+      idea. This answers the sketch-1 questions on opening (keep), the Tab
+      chip (drop) and reopening for step 3 (no longer needed — 2 and 3 run
+      in the same open launcher); the start title stays open. Sketch 2 by a
+      new Opus worker at high effort.
+    - **Launcher guide sketch 2 (2026-12-01, Opus worker; awaiting review):**
+      `launcher-c.html` (= `launcher-c.v2.html`; report
+      `grid-guide-sketch/_report-launcher-v2.md`), 5 screens in `all`; all
+      three bubbles (나) [다음], no dots, replay, tries or 잘했어요!. Find: "견적"
+      typed → 할 일 · 단계 · 아이디어 groups with paths, the three create rows
+      at the end (P3-3), the selection steps down. Create: "이삿짐 박스 구하기"
+      → 찾는 항목이 없어요 + the three rows. Launcher labels drafted in Korean
+      (동작 · 최근 · 이동 · 열기 · 추가 · '…' 아이디어로 추가 · 이사 준비에). Drafts:
+      start body 어느 화면에서든 **⌘K**로 열어 찾고, / 찾는 것이 없으면 그
+      자리에서 바로 만들어 보세요; find 프로젝트 · 할 일 · 단계 · 아이디어를 한
+      번에 찾아요 / 줄 오른쪽에는 그 항목이 있는 곳이 보여요; create 찾는 항목이
+      없으면 친 글 그대로 / 아이디어 · 프로젝트 · 할 일로 만들 수 있어요; end 이제
+      ⌘K 하나면 충분해요 / 어디서든 런처를 열어 찾고, 없으면 바로 만들어 보세요 /
+      ?를 치면 단축키도 볼 수 있어요. To keep the open-step bubble beside the
+      sidebar button without covering cards, the 이사 준비 items sit one row
+      lower than in the other guides. Open: the start title (A 런처 하나로
+      찾고, 추가하고, 실행해 봐요 / B …찾고, 적고, 넣어 봐요); the moved row.
+    - **Launcher guide review (user, 2026-12-01) — written against sketch 1's
+      ten screens, not sketch 2; followed as written, so it replaces the
+      sketch-2 direction above (demonstrations + [다음]) with sketch 1's
+      tries minus the demonstrations:**
+      - Start dialog: title **런처로 찾고 바로 만들어 보세요**, body **흩어진 할
+        일을 한곳에서 찾고 떠오른 아이디어도 바로 만들 수 있어요** (settles the
+        title question).
+      - Open: **⌘K를 눌러 런처를 바로 열 수 있어요 / 지금 ⌘K를 눌러 보세요**.
+      - Find ① (no demonstration, the user types): **여러 항목을 한 번에 찾고
+        어디 있는지 한눈에 볼 수 있어요 / 바로 입력해 결과를 확인해 보세요**.
+      - Find ② (the user picks and opens): **각 항목이 속한 프로젝트나 할 일을
+        확인하고 바로 열어 볼 수 있어요 / ↑↓로 고르고 ↵로 열어 보세요** (keys drawn
+        as key chips).
+      - After opening: both cases drawn — a project opens its Grid, a task
+        opens its window (so the example query must match both).
+      - Create ① (no demonstration, the user types): **찾는 항목이 없으면
+        입력한 내용으로 바로 만들 수 있어요 / 새로 만들 항목을 입력해 보세요**.
+      - Create ②: **지금 필요한 형태에 맞춰 프로젝트나 할 일로 바로 추가할 수
+        있어요 / 잘 모르겠다면 아이디어로 먼저 담아 두세요**.
+      - Commands: **dropped for now** ("only ? and shortcuts", user), the
+        end dialog's ? line too.
+      - End dialog: **런처 안내를 모두 마쳤어요 / 언제든 ⌘K를 눌러 찾고 만들고
+        실행해 보세요**.
+      - The session's calls in sketch 3, to confirm: the guide reopens the
+        launcher after the opened result (sketch-1 option A); create ② drawn
+        as a try (pick and ↵, then "made" + 잘했어요!) though its copy has no
+        "try it" line. Sketch 3 by the same Opus worker.
+    - **Launcher guide sketch 3 (2026-12-01, Opus worker; awaiting review):**
+      `launcher-c.html` (= `launcher-c.v3.html`; report
+      `_report-launcher-v3.md`), 9 screens in `all`. The example query is
+      **정리** (a project and tasks both match): 프로젝트 짐 정리 (이사 준비),
+      할 일 옷 정리 · 책 정리 (이사 준비 › 짐 정리), 단계 서류 정리하기 (이사
+      준비 › 전입신고, made up). After opening: ⓐ 짐 정리's Grid, ⓑ 옷 정리's
+      task window over 짐 정리 (in the run), 잘했어요! beside it; either way
+      the create step continues in 짐 정리 ("짐 정리에" on the create rows).
+      Variants drawn for the two open questions (who reopens the launcher;
+      create ② as a try or [다음]).
+    - **Launcher guide settled (user, 2026-12-01), with three edits:**
+      - Start body: **흩어진 할 일을 찾고 떠오른 아이디어도 바로 기록해요** —
+        할 일 not bold (user), 아이디어 bold as a feature name.
+      - Open: the bubble pointed at the magnifier while its copy said ⌘K
+        (user) → **돋보기 아이콘을 눌러 런처를 바로 열 수 있어요**, one line
+        (the session also drops "지금 ⌘K를 눌러 보세요"; ⌘K is taught by the
+        end dialog's 언제든 ⌘K를 눌러…). The user clicks the magnifier or
+        [다음].
+      - Find ①: **여러 항목을 한곳에서 찾고 어디 있는지 한눈에 볼 수 있어요**
+        (the user wrote 한 곳; one word, as in the start dialog earlier).
+      - Settled with sketch 3's proposals as drawn (told to the user): the
+        guide reopens the launcher after the opened result; create ② is a
+        try (pick and ↵, then 잘했어요!); the 이사 준비 items one row lower.
+      - Settled sketch: `launcher-c.v4.html` (= `launcher-c.html`).
+    - **All five guides settled in sketches (2026-12-01):** first-visit
+      (`welcome-c.v25.html`), 아이디어 (`ideas-c.v4.html`), 캘린더
+      (`calendar-c.v6.html`), 아카이브 (`archive-c.v4.html`), 런처
+      (`launcher-c.v4.html`). Next, as agreed on 2026-11-30: the user's board
+      review of v16 · g50, then order 51 (캘린더 · 아카이브 · 런처 from the
+      sketches + fixes from that review + the 할 일 menu's 아카이브 row removed).
   - The name of the 아이디어 screen's first column header (now "아이디어"); the
     user will rename it.
   - The first-draft tip: dropped (user, 2026-11-24: drafts need no guide). Its
     copy question goes with it.
   - **Settled (user, 2026-11-24):** screen copy never uses 그리드 as a common noun
-    for a project's inner board (it says 칸 or 화면; 그리드 is the product name);
+    for a project's inner board (it says 칸 or 화면; 그리드 is the product name;
+    exception, user 2026-12-01: the view-switch label 그리드 | 트리);
     toasts and notices put no particle right after a name the user typed (the
     particle goes on a fixed word: "'사이트 개편' 프로젝트를 만들었어요"); auto
     placement treats a cell holding a draft as taken (moot — no draft state,
@@ -2198,6 +2576,15 @@ except the items under "In discussion" below.
   추가.
 - Idea list (Scratch Pool) "Done" group reads 완료 in Korean (user,
   2026-11-26).
+- **To discuss before `/craft-docs` (user, 2026-12-01):** the user wants the
+  Archive reading view's **tree view** (트리) in ordinary projects too —
+  available from 1층 down, not on 홈. Not a settled requirement yet: once
+  the mockup is complete, raise it again before the canonical documents are
+  written for `main` (where it lives, how it switches with the Grid, what
+  it shows for 3층 and steps).
+- Calendar view switch reads 주간 · 월간 in Korean (user, 2026-11-30); `main`'s
+  `calendar-view-header.tsx` labels it Weekly · Monthly. Guide and help copy
+  that says 한 주 · 한 달 follows.
 - Guide tips sit on the real app and never block the controls they point
   at: e.g. while the Favorites tip shows, adding a Favorite works (user,
   2026-11-27).
