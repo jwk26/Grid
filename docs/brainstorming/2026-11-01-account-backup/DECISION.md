@@ -826,3 +826,13 @@ another; the app lane (Phase 51) may run beside any of them.
 - Discarded: everything in one phase (the latest start for backups); 52 backup
   with restore and 53 drill with grace (52 grows, and the drill leaves the code
   it tests).
+
+## Later changes
+
+- **Pre-restore save skipped when it equals a kept backup (user,
+  2026-12-04):** the save before a restore is written only when the current
+  fingerprint matches no kept backup file, so repeated restores never push
+  the true "before" state out of the 5 pre-restore slots. Detail:
+  `2026-11-17-korean-first/DECISION.md` "Round ②-다, first part". The restore
+  list's look changed the same day (one chronological list, "복원 전 저장" at
+  the right of every pre-restore row).

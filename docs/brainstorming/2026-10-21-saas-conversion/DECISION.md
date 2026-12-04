@@ -160,3 +160,11 @@ the rejected options for every decision.
   privacy note text (S10, S23).
 - Verification in Phase 42 of the dedicated write role and of `pg_cron` on the
   free plan, with the recorded fallbacks (S14, S22).
+
+## Later changes
+
+- **S23 amended (user, 2026-12-04):** "a guest is never converted" is
+  replaced for the first sign-up — the guest account becomes the signed-in
+  account and keeps what the visitor made or changed, untouched demo rows are
+  removed; signing in to an existing account still moves nothing. Detail and
+  reasons: `2026-11-17-korean-first/DECISION.md` "Round ②-다, first part".

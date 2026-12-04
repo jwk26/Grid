@@ -762,7 +762,9 @@ board is incomplete (see the last line).
     focus ring. The current theme keeps a ring plus its "In use" tag (Default
     a 2px ink ring with a lime halo, Ink a double ring), drawn outside the
     preview so the crop never shifts or shrinks; the name line has a fixed
-    height so a tag does not move it (board sidebar v5).
+    height so a tag does not move it (board sidebar v5). The pointer's "Use"
+    tag is dropped (user, 2026-12-04, copy review ②-나 — the lifted preview
+    already says it can be chosen); "In use" (사용 중) stays.
   - Appearance previews are cropped at 80% of real size, the same scale for
     every theme (at 100% Ink's 212px sidebar fills about 60% of a preview and
     shows a card and a half); a smaller window narrows the crop, not the scale
@@ -2668,6 +2670,287 @@ except the items under "In discussion" below.
       968 is written in about 120 places in some 25 files. The ad hoc
       `syncStageBands` is removed once the real fix lands. Its order against
       order 52 is to settle with the user (session: the frame first).
+    - **Handoff 13 open questions (user, 2026-12-02):**
+      - Archive end title: **끝난 일도 다음 여정의 밑거름이 돼요** (user, "ok"
+        to option A) — the one 합쇼체 line in the guides now matches the
+        others' 해요체. For order 52 (the sketch `archive-c.v7` keeps the old
+        line as its record).
+      - Launcher guide: losing every spoken mention of ⌘K was a mistake
+        (user). **The open bubble names both ways (user, option A with the
+        user's own copy): 돋보기 아이콘이나 ⌘K를 눌러 런처를 바로 열 수
+        있어요** — one sentence, no full stop, 런처 bold as a feature name,
+        ⌘K drawn as a key chip (the user wrote "cmd k"). For order 52.
+      - **Archive: the demo covers stay after the guide (user, 2026-12-02)**
+        — replaces "all vanish, leaving an empty Archive" (archive guide
+        settled, 12-01, taken from the drawing). For order 52. Noted by the
+        session for the control tower: in `main` the covers would be real
+        rows in the account (or display-only examples) — how they are made
+        and removed is a SPEC question.
+        - **One cover, as real data (user, 2026-12-02):** "a cover or so as
+          real data takes little room; the user keeps it for reference and
+          deletes it when they like." The session's proposal (the user may
+          still change it): **집 구하기** stays — the cover the guide opens,
+          the richest example (four levels); the guide's 복원 stays a
+          demonstration, so it is still in the Archive afterwards; the other
+          nine demo covers vanish. For the control tower: seeded once per
+          account (watching the guide again from 도움말 adds no second
+          copy), an ordinary archived project the user can delete.
+      - The three launcher choices taken from the drawing (the guide reopens
+        the launcher after the opened result; create ② as a try; the 이사
+        준비 items one row lower in the sketch) are **decided on the board**
+        after order 52 (user: "실제로 보고 결정할게").
+      - **Frame first, then order 52** (user, "ok" to the session's view).
+      - **Frame approach A (user, 2026-12-02):** each screen keeps its design
+        width (1920; W: 1280, 1024) and takes its height from the window's
+        ratio, then scales to fit — no bands at any window ratio; cells
+        grow or shrink in height as in the real app. Not B (screen = the
+        real window size), which would change the layout with the viewer's
+        window while every decision is made at 1920. One shared fitting
+        part replaces the per-board `Fitted` copies, the fixed 968 becomes
+        the frame's height everywhere, and `syncStageBands` goes. Screens
+        whose point is a fixed-size comparison are listed by the worker and
+        asked about. Board order **52-0** (run before order 52), with the
+        Ink 아이디어 candidate column fix as an extra item.
+      - **Order 52-0 done (2026-12-02 ~05:00, Opus worker; awaiting the
+        user's review):** one shared `src/frame/Stage.tsx` replaces every
+        `Fitted` copy; `syncStageBands` removed; 270 screens × four window
+        shapes, bands 0. Ink 아이디어 candidates: columns 35:65 → 40:60 and
+        card side padding 8 → 5px, two 88px cards per row (Ink v12 and the
+        guides on it). Kept at a fixed size (band remains) and to ask the
+        user: the sidebar window-size scenes, the Inbox and Archive narrow
+        scenes, the phone sizes, the rebuild card sheet and the retro kit.
+        Order 52 started at 04:0x in parallel, after 52-0's stage (1).
+      - **Order 52 done (2026-12-02 ~09:40, Opus worker; awaiting the
+        user's board review):** g52 calendar · archive · launcher, Default
+        and Ink, on new screen versions (Calendar Pool Default v10 / Ink v8,
+        month v6 / v4, Archive v5, Cmd+K v7); v17's help list opens g52;
+        the ★ copy (돼요, ⌘K bubble, one 집 구하기 cover) in. The worker's
+        two questions: the help-list 캘린더 description — v17 shows names
+        only (the old line lives in v6), so nothing to change now (session);
+        the new calendar versions keep v9's older sidebar while archive and
+        launcher use v17's — to ask the user.
+      - **Board review of 52-0 and 52 (user, 2026-12-02 to 12-03), in five
+        rounds (frame → 캘린더 → 아카이브 → 런처 → the three in Ink):** frame — "완벽"
+        (accepted). 캘린더 Default — "좋네" (accepted as drawn, including
+        view ①'s bubble over the left list, which the session had flagged).
+        **The new calendar versions take v17's sidebar** (user, "ok" to
+        option A) — the same rail as the archive and launcher guides
+        (Default and Ink), not v9's older one; a small board fix (order
+        52-A). 아카이브 Default — "다 좋다" (accepted, including reading
+        view ① with no ring or dim and the one 집 구하기 cover after the
+        guide — the two choices taken from the drawing are now confirmed on
+        the board).
+        런처 Default: **no tries — guidance only** (user: "런처에서는 직접
+        해보게 하지말고 가이드만 주자"; the session's concrete reading
+        accepted, "ok"). Seven screens, every one moved on by [다음]: start →
+        open (unchanged) → find ① the launcher with **정리** already typed,
+        **여러 항목을 한곳에서 찾을 수 있어요** → find ② the four found rows
+        ringed, **각 항목이 속한 프로젝트나 할 일을 확인하고 바로 열어 볼 수
+        있어요. ↑↓로 고르고 ↵로 열어요.** (first sentence unchanged; the
+        session's proposal table had reworded it by mistake — corrected and
+        told to the user) → create ① **이삿짐 박스 구하기**
+        already typed, **찾는 항목이 없으면 입력한 내용으로 바로 만들 수
+        있어요** → create ② the three rows ringed (copy unchanged) → end. No
+        typing motion (the typed query and its results say enough). The
+        opened-result and made screens and their 잘했어요! go, so the "guide
+        reopens the launcher" and "create ② as a try" questions fall away;
+        the open bubble's place above the cards is accepted. Board order
+        52-B. (The 12-01 reviews' tries in this guide are replaced.)
+        Orders 52-A and 52-B done (Opus workers): the calendar takes v17's
+        rail; the launcher runs seven [다음] screens (↑↓↵ inside the
+        launcher do nothing — worker); also the launcher v7 rail's seven
+        English names made Korean in the Korean board and the archive v5 Ink
+        rail icons 22 → 18px. Left for the final board: the shared
+        `Sidebar()` in `Screens.tsx` still has English names. The end
+        dialog's picture still shows the made-idea ✓ and "짐 정리에" rows —
+        the session aligns it (no ✓, 이사 준비에) as a small fix.
+        런처 review (user, 2026-12-02): **create ① ("찾는 항목이 없으면 입력한
+        내용으로 바로 만들 수 있어요") goes** — find ② leads straight to the
+        create screen (이삿짐 박스 구하기 typed, the three rows ringed, its
+        copy unchanged); six screens. Otherwise "좋아" (accepted). Removed
+        by the session on the board (`ck52g.tsx`).
+        Ink of the three guides (user, 2026-12-03): good, with one fix in
+        both themes — the 캘린더 start (and end) picture puts the 주간 · 월간
+        switch **centred above the dates, as on the real screen**, not at
+        the right end. Fixed by the session (`guide52.css` `.g52p-seg`).
+        Order 52 and its review fixes are accepted.
+        **52-0's fixed-size screens stay fixed, band and all** (user, "ok"
+        to option A): the sidebar window-size scenes, the Inbox and Archive
+        narrow scenes, the phone sizes, the rebuild card sheet and the retro
+        kit — their size is their point (or they are part sheets); the band
+        marks a fixed-size frame. They are old records; the final board
+        carries only settled screens.
+      - Help-list copy for 캘린더 aligns with the weekly/monthly decision
+        (user): **캘린더 — 마감 있는 일을 날짜 위에 놓고 주간 · 월간으로 봐요**
+        (replaces "…한 주, 한 달을 봐요" wherever the help list's descriptions
+        are drawn again: the final board, the documents).
+      - Order 51 bubbles: good (user), with one defect found in Ink: on the
+        아이디어 screen the 프로젝트 candidate column holds one card per row,
+        where Default holds two. The session's measure (1920×960, g51 tour3):
+        Default column 186px, two tracks of 86px; Ink column 165px with
+        119px cards, so one track. To fix on the board — **fixed in order
+        52-0 (item C)**. Order 51's Ink bubble (square corners, hard 4/4
+        shadow, inverted ink [다음] and 잘했어요!, square signal rings) was
+        seen by the user in the round-five Ink review of the g52 guides,
+        which use the same bubble — "그 외에는 모두 좋아" (accepted).
+      - **The board is now the reference for all five guides** (session,
+        2026-12-03): the sketches (`welcome-c.v27`, `ideas-c.v7`,
+        `calendar-c.v9`, `archive-c.v7`, `launcher-c.v7`) stay as records
+        and are older than the board in places (archive end title, the
+        launcher's tries and ⌘K bubble, the one remaining cover, the
+        centred 주간 · 월간 switch in the calendar pictures).
+    - **Retro-mac order 34 checked for its look and feel only (user,
+      2026-12-03, "현재 시안은 완벽해"):** the screens have changed a lot
+      since 2026-11-17 (Korean copy, the names 프로젝트 · 할 일 · 아이디어 ·
+      런처, the 아이디어 screen, Archive v5, launcher v7, create dialog v4,
+      마감지남, the 52-0 frame), so order 34's screen contents are not
+      updated now; retro-mac stage 2 on the final board redraws them from
+      the new decisions. What the user checked and accepted is the idiom —
+      the old-Mac parts, windows and boxes and the overall feel (`#/retro/
+      <kit|home|inbox|more>/…/v1`).
+      - **Fable's judgments go to stage 2 (user, 2026-12-03, "그렇게
+        합시다" to the session's proposal):** the 13 judgments in the order
+        34 result were made on the old screens (Inbox before the 아이디어
+        screen, Cmd+K before the launcher), so they are settled on the new
+        screens: the retro-mac stage 2 order lists them first, as things to
+        settle with the user one at a time. Dropped from the list as already
+        overtaken: 8 (Cmd+K kind tags → launcher v7) and 13 (Korean → the
+        11-18 font decision: Galmuri11 Bold, 9px lines grow to 12px). The
+        Home icon cards overlapping by 1–4px (52-0 worker's note) go with
+        them.
+    - **Next: the final board, Fable after it (user, 2026-12-03, "go
+      ahead" to the session's proposal):** the order of 2026-11-24 holds —
+      the final board (Default · Ink) now, by an Opus-high worker (board
+      order 53); Fable then starts with retro-mac stage 2 on it. The
+      session's calls for order 53 (told to the user): a separate project
+      `/Users/jwk/Documents/grid-final-board` on port 5200, copied from the
+      old board's final versions, never importing it; Korean only (English
+      stays with `main`'s translation step); addresses without version
+      numbers; one sidebar, first-visit v17's rail, on every screen; the
+      batch clean-up of old names and built-in cards ("일괄 정리") and the
+      demo-number alignment done while copying. Changed from the session's
+      own proposal the same day: the two design questions held for the
+      final board — the 종일 group's visibility on the screen itself and
+      done tasks piling up in the calendar's left list — are not part of
+      the copy; they come after it, in a separate order with the user,
+      because a copy is checked by matching the old screens.
+    - **Overnight plan (user, 2026-12-03 ~02:50, "go ahead"; the user
+      sleeps and reviews the results together later):**
+      - **Missing states are redrawn in the new look (user, option A):**
+        the states that exist only in the old versions of 캘린더 (search,
+        menus, focus, drag, "+N more" …), 아카이브 (list, search, empty,
+        menu …) and 런처 (empty input, no results, Tab and Parent chips,
+        parent picker …) are drawn again on the final board in the new
+        versions' look — filling work by an Opus-high worker (board order
+        53-F, after 53). Small placement calls are made as [제안] and
+        listed for the review. The 종일 and done-task design questions are
+        not waited for; the calendar scenes are touched again once they
+        are decided.
+      - **Order of the remaining visual work (user):** after the final
+        board, the three themes' stage 2 comes next; **dark mode waits
+        until after stage 2**; **the quarterly calendar moves to after the
+        launch** (time).
+      - **Stage 2 by Opus at effort xhigh (user):** Fable is unavailable.
+        Stage 2 means drawing the final board's screens in each theme's
+        look — the final screens' structure, the theme's stage-1 look and
+        idiom (retro-mac: v8 and the order 34 kit) — which is creative work.
+        Retro-mac first (board order 53-R: kit, then screens); neumorphism
+        and claymorphism follow in later quota.
+      - **Retro-mac judgments drawn as Fable proposed, marked [제안]
+        (user):** replaces "settled with the user one at a time" above for
+        tonight; the user confirms or reverses them in the review. 12 (the
+        built-in card's grey hole) is also overtaken, by "Built-in Nodes
+        in the sidebar only".
+      - **How it runs (user, after the user's own estimate that four
+        workers would hit the limit within 15 minutes):** two workers at a
+        time, not four; each writes "done so far · next" after every piece
+        so that a fresh worker continues from the file after a usage-limit
+        stop (stopped workers are not resumed — a resume rereads the whole
+        transcript); auto-resume after the 05:50 reset, with session crons
+        as a backup. Order 53's checks were lightened the same night (user,
+        "go ahead"): dead old-version branches inside screen files stay
+        (the versions are unreachable and the version keys are blocked),
+        one full pixel comparison after the clean-up instead of repeated
+        ones, the 1512×860 check on each screen's first scene only.
+    - **After the night (user, 2026-12-03 ~20:10, "제안대로 진행하자"):**
+      the weekly limit ran out around 06:30, so the morning window was
+      barely used and no morning report was written. Done: the final board
+      (order 53); order 53-F drew every missing state and stopped before
+      its last check; order 53-R finished the retro-mac kit and drew the
+      Grid (38), task window (11) and 아이디어 (68) scenes. Found on the
+      session's check: the final board's 아이디어 screen still carries
+      English and the old board's trial-translation demo names that do not
+      make sense together ("집 싸기 › 주말 여행 아이디어 › 밑반찬"), and the
+      retro-mac worker translated the leftover English on its own — the
+      themes copy the final board's text, so the text must be settled once
+      for all themes.
+      - **Quota is planned as limited from now on (user):** the weekly
+        reset is the week's budget; the user may buy more, but it is never
+        unlimited. Review first, then spend.
+      - **Review rounds, one at a time:** ① the retro-mac kit (the rest of
+        retro-mac is drawn on it) → ② Korean copy (the default UI language
+        first, then one copy table and one Korean demo world — topic
+        `2026-11-17-korean-first`) → ③ order 53-F's new scenes → ④ the
+        final board's other open judgments → ⑤ the 117 retro-mac scenes.
+        Meanwhile only order 53-F's last check runs; order 53-R waits for
+        ① and ②; neumorphism and claymorphism go one theme at a time, each
+        through a kit review before its screens.
+      - **Retro-mac Korean font reopened (user, 2026-12-03, round ①):**
+        Galmuri11 Bold (the 11-18 choice for pixel Korean) is the same font
+        as Ink's Korean titles and does not match retro-mac's own Latin
+        bitmap fonts (GridSys · GridLabel) — "too different in grain"; not
+        to be kept for retro-mac. Candidates are drawn side by side on real
+        retro-mac screens for the user to pick (board order 53-RF: Galmuri11
+        Bold, Galmuri11 regular, Galmuri9, Neo둥근모, and up to two more,
+        each with its licence and the origin of its Hangul). Ink keeps its
+        font. Also from the round (user): the parts sheets alone are hard to
+        judge — round ① continues on real screens. **Review order now:**
+        ①-가 Korean font → ①-나 retro-mac real screens with that font → ②
+        Korean copy → ③ order 53-F's new scenes (after the copy table is
+        applied, since they still carry English) → ④ the final board's
+        other judgments → ⑤ all retro-mac scenes. The final board itself
+        needs no separate look before ② (a pixel-checked copy of accepted
+        screens).
+      - **Retro-mac Korean font: Galmuri9 (user, 2026-12-03, round ①-가,
+        "a" to the session's option A):** of the six candidates on the
+        board (`retro.html#/font/compare`), the user found ③ Galmuri9 the
+        best fit. The session's reading of why: Hangul fills its square
+        while Latin lowercase fills half of it, so at one size Hangul looks
+        larger and darker; Galmuri9 draws it a step smaller (10px beside
+        the 12px Latin, 9px slots also 10px) with fewer, chunkier pixels,
+        so size, density and resolution match the v8 Latin bitmap fonts.
+        This lifts, for retro-mac only, the 11-18 exclusion of Galmuri's
+        regular weights: per the package's own notes, 2,355 of Galmuri9's
+        Hangul syllables follow a Nintendo DS font's shapes; it is
+        distributed under OFL 1.1, and the user accepts it for the
+        portfolio — to be noted in the licence notes for `main`. Ink keeps
+        its font. Applied on the board (`kofont.ts` `KO_FONT_DEFAULT =
+        'g9'`).
+      - **Retro-mac real screens accepted (user, 2026-12-03, round ①-나,
+        "perfect"):** the project screen (`retro.html#/grid/project` —
+        stacked windows as the path, project icons, task cards as small
+        windows) and the 아이디어 screen (`#/ideas/rest` — four windows) in
+        Galmuri9 carry order 34's feel. Fable's judgment 1 (no big 아이디어
+        window — four windows on the desktop) was asked in the same round;
+        "perfect" is read as keeping it, to be confirmed at the start of
+        round ①-다.
+      - **Retro-mac judgments settled (user, 2026-12-03, round ①-다, "모두
+        지금대로" to a ten-question sheet):** all as drawn — (1) no big
+        window on the 아이디어 · 휴지통 · 캘린더 screens, their panes are
+        windows on the desktop; (2) the placement confirmation is an alert
+        box floating over the columns (not a card inside the column); (3)
+        project rows in list windows keep the 32px icons (38px rows); (4)
+        only the focused pane's window has the striped title bar (`main`
+        exposes which pane has focus); (5) dialogs and alerts do not dim
+        what is behind — only the back windows' stripes go off; (6) the
+        toast is a small notice window at the bottom centre (toast position
+        joins the Rule 8 list of theme presentation settings in `main`);
+        (7) its timer bar shrinks in steps; (8) the dangerous button sits
+        left with a ! triangle and no default ring, the default ring (Enter)
+        stays on the safe button; (9) key symbols ↑↓ ↵ ⌘ Tab drawn as
+        glyphs; (10) "…" only on menu-bar commands that open more; the menu
+        bar reads 파일 · 이동 · 특수 with the Grid mark menu holding 테마… ·
+        도움말… · 계정…. Fable's 8, 12 and 13 were already overtaken.
   - The name of the 아이디어 screen's first column header (now "아이디어"); the
     user will rename it.
   - The first-draft tip: dropped (user, 2026-11-24: drafts need no guide). Its
@@ -2676,7 +2959,10 @@ except the items under "In discussion" below.
     for a project's inner board (it says 칸 or 화면; 그리드 is the product name;
     exception, user 2026-12-01: the view-switch label 그리드 | 트리);
     toasts and notices put no particle right after a name the user typed (the
-    particle goes on a fixed word: "'사이트 개편' 프로젝트를 만들었어요"); auto
+    particle goes on a fixed word: "'사이트 개편' 프로젝트를 만들었어요" —
+    replaced 2026-12-04 (user): the particle follows the name, chosen from its
+    last syllable, and the kind word goes, "'사이트 개편'을 만들었어요"; see
+    `2026-11-17-korean-first` "Copy rules, review round ②-가"); auto
     placement treats a cell holding a draft as taken (moot — no draft state,
     see below); English pairs (Ideas · Idea · Candidates · Launcher and every English
     line the workers wrote) are not settled copy — `main`'s translation step
