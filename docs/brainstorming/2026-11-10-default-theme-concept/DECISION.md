@@ -128,6 +128,14 @@
 - Icons in the other themes (user, 2026-11-14): only Default draws its own set.
   Ink, retro-mac, neumorphism and claymorphism use the same 37 Lucide icons,
   styled per theme (stroke weight, fill). Ink still hides the icon on its cards.
+  - Replaced for retro-mac (user, 2026-12-07, `2026-11-17-korean-first`
+    "Retro-mac review ⑤-나", question 7 = A): retro-mac draws its own 37
+    pixel icons (14 from its kit + 25 drawn by board orders 53-RI · 53-RJ,
+    `grid-final-board/retro.html#/kit/icons`), one per icon slot. Ink,
+    neumorphism and claymorphism still use the 37 Lucide icons styled per
+    theme. Found the same day: the final board (`grid-final-board`) still
+    draws Default's icons from the older 14 drawings plus Lucide, not the 37
+    accepted here — to be ported (handoff 18 §9).
 
 ## Card menu entry, R9 (user, 2026-11-12)
 
@@ -448,6 +456,11 @@ Fable's five concepts (v2): ① covers, ② type index, ③ drawers, ④ drawing
 - Confirmed with Fable (user, 2026-11-16; `PROGRESS.md`): the reading view
   offers both versions, "Pages" (concept ①) and "Tree" (concept ④), switched in
   a header row (left "← Archive"; right "Read-only · Pages | Tree · Restore").
+  **Amended 2026-12-08 (user):** the Grid view's depth labels became column
+  heads, cards fold (모두 접기 toggle), a folded parent's child card moves up
+  beside its head, "Read-only" left the header, and the head pills join the
+  top bar — see korean-first DECISION "Neumorphism review ⑥-다", items B-1 to
+  "Fourth pass" (drawn on the Default board first, then every theme).
   Ink's grid is "large titles A" (board `a1b`); claymorphism's grid is concept
   ②'s posters (`b2`) with the header row and the body on separate panels.
   Neumorphism, retro-mac and Default are drawn next in the same view.
@@ -2205,7 +2218,9 @@ except the items under "In discussion" below.
         session's recommendation) — a looping demonstration: the pointer
         presses [월간], the month view shows, then [주간] brings the week back;
         [다음] beside the text. The buttons-only option goes.
-      - Done tasks in the left list: **A, kept as in `main`** (user,
+      - Done tasks in the left list: **A, kept as in `main`** (replaced
+        2026-12-06 for the list design (user): hidden behind a "완료 보기"
+        toggle — see `2026-11-17-korean-first` "Calendar design two") (user,
         2026-11-30, "ok" to the session's recommendation) — at the bottom,
         ticked and struck through. The session's note for the final board:
         since completion never archives, done tasks pile up there over time;
