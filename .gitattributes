@@ -1,1 +1,2 @@
 src/lib/db/database.types.ts -whitespace
+*.tsv -whitespace
