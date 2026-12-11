@@ -3,9 +3,16 @@
 ## Metadata
 
 - Created: 2026-11-12
-- Readiness: draft (mockup in progress)
+- Readiness: draft (mockup closed 2026-12-12; promoted phase by phase through `/craft-docs`)
 - Source: `/Users/jwk/Documents/docs/plans/2026-11-12-fe-visual-mockup-handoff.md`
 - Board: `/Users/jwk/Documents/grid-theme-board` (outside the repo), card sheet `#/cards/<theme>/v<n>`
+- Boards in Git (user, 2026-12-12): both boards are in the private repository
+  `jwk26/grid-final-board` — the final board on `main` at
+  `d32fc5f19ff1b80313596faf9337f30caa3cab13` (routes `#/<screen>/<theme>/<state>`,
+  `retro.html#/…`, `neu.html#/…`, `clay.html#/…`), the old versioned board with
+  `ORDERS.md` and `PROGRESS.md` on branch `theme-board` at
+  `ced637dd35d5439a2cf743ed9ecd8caae40f7ec9`. Cite them by repository,
+  commit and route or file, never by folder path or port.
 - Depends on: `2026-11-10-real-use-feedback`, `2026-10-31-grid-bit-card-footprint`
 
 ## Card information (user, 2026-11-12)
@@ -282,6 +289,20 @@ any layout inside the card), within three layers:
   and Ink included), once that theme's light mode is settled; Opus then applies
   it to the remaining screens. This settles the earlier mismatch between the
   first work split (dark mode = Fable) and Fable order 6 (dark mode in stage 2).
+- **Dark mode after the launch (user, 2026-12-12, "좋아 이렇게 진행하자" on
+  the session's proposal):** after all five themes' light mode was finished
+  on the final board (claymorphism closed 12-11), the user weighed the
+  remaining mockup work against `main`, untouched since 2026-11-11, and moved
+  **dark mode × 5 to after the link is published**. Until then:
+  - The launch ships the new look in **light mode only**: the dark switch in
+    Appearance is hidden and a system dark preference still shows light
+    (`main`'s current per-theme dark values would not match the new look).
+  - The documents stage keeps dark mode cheap to add later: the token table
+    names semantic tokens with light values for every theme and leaves the
+    dark column empty, so dark mode becomes a value pass, not a redesign.
+  - The mockup ends here; the next step is the documents stage
+    (`/craft-docs` in a new session, handoff 23), kept to what the launch
+    needs.
 
 ## Menus and toasts, bundle 4 (user, 2026-11-13)
 
@@ -3098,6 +3119,14 @@ except the items under "In discussion" below.
   the mockup is complete, raise it again before the canonical documents are
   written for `main` (where it lives, how it switches with the Grid, what
   it shows for 3층 and steps).
+  **Settled (user, 2026-12-12, "네 진행합시다" to the documents-stage
+  session's proposal): after the link is published.** The Archive reading
+  view's tree is read-only with no menus, while a tree in a live project
+  would have to follow shared rules 1 and 2 (the same menu everywhere,
+  keyboard parity: completion, open, menu, arrow-key movement), and the board
+  has no drawing of it. Meanwhile the Archive tree is built as a part that
+  draws from one Node id, so a later tree view in ordinary projects can
+  reuse it.
 - Calendar view switch reads 주간 · 월간 in Korean (user, 2026-11-30); `main`'s
   `calendar-view-header.tsx` labels it Weekly · Monthly. Guide and help copy
   that says 한 주 · 한 달 follows.
@@ -3254,3 +3283,13 @@ except the items under "In discussion" below.
   page (one address per screen × theme × light/dark × state) as the visual
   reference, not addresses inside the old versioned board; `main` still does
   not reuse board code.
+- Dark mode after the launch (user, 2026-12-12; "Rebuilding…" above): launch
+  in light mode only with the dark switch hidden; the token table leaves the
+  dark column empty. This also sets the final board's index aside as a
+  light-only reference for now (its dark cells stay "not ready").
+- Documents stage start (user, 2026-12-12, "네 진행합시다"): the boards are in
+  Git (Metadata above), the copy table moves into
+  `2026-11-17-korean-first/copy/`, the tree view in ordinary projects waits
+  for after the link (above), and Phases 55 and 56 are promoted before the
+  mockup, with the mockup promotion prepared alongside
+  (`2026-11-10-real-use-feedback/DECISION.md` "Phases", "After the mockup").

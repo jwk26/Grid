@@ -8,6 +8,15 @@
 - Source project: griddo (Grid)
 - Source topic: `2026-11-10-default-theme-concept` (FE/Visual mockup session)
 - Tags: korean, locale, typography, copy, portfolio
+- Copy table (user, 2026-12-12): [`copy/ko-copy.tsv`](copy/ko-copy.tsv) and the
+  demo names [`copy/ko-demo.tsv`](copy/ko-demo.tsv) in this folder are the
+  canonical copy table from now on, copied from the final board on
+  2026-12-12. The final board keeps a frozen copy (private repository
+  `jwk26/grid-final-board`, `main` at `d32fc5f`, `copy/`), together with the
+  user's line review `copy/review-2na-user-2026-12-04.md`. Where this entry
+  says `grid-final-board/copy/ko-copy.tsv`, read this folder's copy. The
+  "대표 장면" column's `localhost:5200` addresses are final-board routes at
+  that commit.
 
 ## Background
 

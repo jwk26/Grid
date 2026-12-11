@@ -13,7 +13,7 @@ R7 and changes zone C).
 ## Metadata
 
 - Created: 2026-11-10
-- Updated: 2026-11-11 (control tower discussion closed: shared rules, publish line, P1–P5, P7–P8, Trash, phases)
+- Updated: 2026-11-11 (control tower discussion closed: shared rules, publish line, P1–P5, P7–P8, Trash, phases); 2026-12-12 (Phases: after the mockup)
 - Readiness: draft
 - Category: planning index
 - Source project: GridDO
@@ -662,6 +662,34 @@ each → R22 → publish the link.
 
 Rough size from past pace: about 14 phases and 55–70 tasks, about 6–8 weeks
 after the mockup; the three skins are the largest variable.
+
+**After the mockup (user, 2026-12-12, "네 진행합시다" to the documents-stage
+session's proposal):**
+
+- Phase 55 and Phase 56 were never planned while the mockup ran. They are
+  promoted first, so `main` moves again; the mockup promotion is prepared
+  alongside.
+- Phase 55 drops two items the mockup made moot: the R14 Pool alignment (the
+  Calendar Pool is redesigned, not restyled: `2026-11-10-default-theme-concept`
+  "Calendar Pool") and P51 mi-6 (Inbox status display B removes the per-row
+  "Check again": same entry, "Inbox/Triage status display"). Aging rules a–e
+  (P1-1) are promoted with the mockup's amendments: a Bit with a future
+  deadline does not age ("Aging pause", 11-19), and rule c reads the two
+  urgency levels ("Urgency levels change", 11-13). Whether the urgency-level
+  change itself lands in Phase 55 or with the card family is settled at Phase
+  55's `/craft-docs`. The rest of Phase 55, and Phase 56, stay as above.
+- Alongside, the mockup promotion is prepared: the open lines of the three
+  DECISION entries (this one, `2026-11-10-default-theme-concept`,
+  `2026-11-17-korean-first`) swept and classed; the hand-over items that live
+  only in the mockup handoffs or the old board's `ORDERS.md` gathered into
+  `2026-11-10-default-theme-concept` "For the control tower"; a table of
+  superseded rules; token values measured on rendered final-board scenes, not
+  read from the board's CSS.
+- The order after the mockup above is unchanged here. Its numbers, contents
+  and merges are set at each `/craft-docs`; the documents-stage session's
+  open proposals for that (Korean copy resources and fonts with the first
+  visual phase, an Ink skin phase, the board-made icons, the old themes during
+  the rebuild) are not decisions yet.
 
 ## Gaps closed after the audit (user, 2026-11-11)
 
