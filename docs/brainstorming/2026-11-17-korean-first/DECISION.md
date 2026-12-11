@@ -926,6 +926,8 @@ text-fit QA are deferred as `D-LOCALE` (`DESIGN_TOKENS.md`, SPEC).
     - Open: at 1024, day cards with a deadline badge keep no title
       characters in every way (the badge takes the cell) — seen again when
       the calendar is extended to Ink, month and the create window.
+      **Settled 2026-12-11 (user): (나), the badge on a second line — see
+      "Claymorphism review ⑦-가".**
 
 - **Final-board cleanup (user, 2026-12-10, "ok" on the session's sorting of
   `grid-theme-board/cleanup-list.md` — 42 leftovers gathered by board order
@@ -944,6 +946,43 @@ text-fit QA are deferred as `D-LOCALE` (`DESIGN_TOKENS.md`, SPEC).
   아이디어 guide step 5 is redrawn** to the final step (the "모든 줄이 자리를
   찾았어요" card with its bubble) — it was the earlier step without bubble or
   ring.
+
+- **Claymorphism review ⑦-가 (user, 2026-12-11, on the session's homework
+  sheet `grid-final-board/public/review/h22-review.html` — kit 54-CK, drawing
+  batches 54-CA · 54-CB · 54-CC; "그 외는 권장대로, 그린대로"):**
+  - **No tilt while dragging, in claymorphism too.** The user recalled the
+    rule and it stands: default-theme DECISION "No tilt while dragging,
+    anywhere (Grid, Calendar, Inbox, all themes)". Claymorphism stage 1's −4°
+    drag (11-15) predates it and goes; the session had wrongly recommended
+    keeping it (sheet ★8 · ★11). The dragged card or chip keeps its lift and
+    shadow, upright. The user also asked to confirm every theme is free of it
+    — the final board still had −1° · −2° drag rules in its CSS (Grid drag,
+    아이디어 drag chips, calendar list drag); a check order removes any tilt
+    that shows.
+  - **(가-2) A selected list row = filled pink** (the sheet's "other way",
+    `main`'s claymorphism 아이디어 row): the list row on its own fill, white
+    text, like the rail's current place; cards keep the pink ring. The kit
+    had drawn a white bar with a pink ring.
+  - Everything else as drawn and recommended: the primary (Enter) button in
+    plum `#5b2a3f`; no sky · mint panes on the 아이디어 screen (project
+    candidates in white clay); the guide spot as a white clay ring with a light
+    veil; a project row's Node colour as a ball before the name; the 54-CA ·
+    54-CB · 54-CC proposals (★6–20) apart from the tilt.
+  - **Calendar badge at 1024 (the open question in "Real-width check"):
+    (나)** — a calendar card too narrow for its check, about three title
+    characters and its deadline badge puts the badge on a second line under
+    the title; wide cards stay one line (the same principle as Archive's
+    two-line heads in narrow columns). Session detail: a project card in the
+    1024 all-day box shrinks its icon 34 → 24 when narrow. To apply on Default
+    and Ink (week, month, the create window's calendar, 1280) and in every
+    theme.
+  - Small copy: icon names 집 (Home) and 음악 (Music), added by 53-CL3 to the
+    copy table, stand.
+  - **Second answer (user, 2026-12-12, "마-사도 좋네"):** the sheet's rounds
+    마 · 바 · 사 (★16–32: launcher, create window, menus, toasts, Archive,
+    Trash, calendar, sidebar, theme, account, states and narrow windows, as
+    drawn by 54-CC · 54-CD · 54-CE · 54-CF; guides 54-CG) stand as drawn.
+    Claymorphism light mode is closed (54-CZ · 54-CY).
 
 ## Open questions
 
