@@ -94,9 +94,19 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 ## Task 275 — Restore list by backup date (Phase 53 mi-3)
 
 ### Current state
-- Status: Awaiting User Decision
-- Next: go-ahead on the work plan
+- Status: In Progress
+- Next: Stage 1 acceptance (list function, tests)
 - Open: none
 
 ### Log
 - Work plan: (1) Files: `supabase/functions/_shared/backup-list.ts` + `backup-list.test.ts` (`at` from the file name: a daily file's date slot at 00:00 UTC, a pre-restore file's UTC time, never `lastModified`; sort by `at` desc, then `name`; tests with copied objects whose `lastModified` is new and out of date order); `src/lib/copy/feedback.ts` (`formatBackupDate(ms)`: weekday + date in UTC, no time, `Sat, Nov 7, 2026`) and its test; `src/components/layout/backup-dialog.tsx` + `backup-dialog.test.tsx` (a daily entry's label and the restore confirmation's `<time>` use `formatBackupDate`; pre-restore entries keep `formatBackupTime`; a west/east time-zone test shows the same date); `scripts/backup-ops/copy-account.mjs` header (drop the copy-time note). No SCHEMA/SPEC change needed (both already say this). The `BackupEntry` field names stay, so an older client still renders. (2) Stages, each ending at your checkpoint: **Stage 1** the list function and tests (`check:edge`, `test:db` not needed until the finish). **Stage 2** the dialog, copy helper and header, then the prepared-window visual check in `griddo` light (seeded, with a forced list of three daily dates plus one pre-restore entry, if the state switch allows it). **Stage 3** full gate, `expert` review (with the workflow trial #3 sentence), fixes, Finish. (3) Verification: ordering tests, dialog tests under `TZ` west and east of UTC, the full gate, the browser check. Learnings: none section matches (checked contents list: Supabase / Postgres is about SQL). Trial #2: followed; #3 applies at Stage 3; #8 control: Sonnet working session as is.
+- Review (advisory, 2026-12-12, work plan): approve with changes. Apply: (1) The daily label and the restore confirmation's date come from `entry.name` (`YYYY-MM-DD`, formatted in UTC), not `at`, so they stay right under a rolled-back function; tests pass the locale explicitly. (2) The west/east time-zone test also asserts that a pre-restore entry's time differs between the two zones, proving the switch took effect. (3) A `restore-function.db.test.ts` case on local Storage: three daily files copied out of date order (new last-modified) plus one pre-restore file; `status` lists them by date, newest first, with `at` from the names. (4) Files add `src/lib/backup/forced-backup.ts`: `FORCED_LIST` holds three daily entries and one pre-restore entry with `at` by the new rule, for the Stage 2 visual check. (5) The `copy-account.mjs` header also drops the "new account's own backup sorts above them … (Phase 53 mi-3 …)" sentence; the 17:00 UTC sentence stays. Not applied: none.
+  Trial #2: followed. Trial #3: not met (no `expert` review yet). Trial #4: followed.
+- Decision: go-ahead on the work plan, with the advisory Review applied (user, 2026-12-12).
+
+### Checkpoint (Stage 1)
+- Changed: `supabase/functions/_shared/backup-list.ts` (`at` from the file name only; order by `at`, then `name`), `backup-list.test.ts` (copied objects with new last-modified times in reversed copy order, equal-`at` tie, no last-modified), `supabase/tests/restore-function.db.test.ts` (new case on local Storage: three daily files and one pre-restore file put out of date order, `status` lists them by date with `at` from the names; the existing list assertion now expects the date slot at 00:00 UTC).
+- Verified: `backup-list.test.ts` 7 passed; `restore-function.db.test.ts` 10 passed against the served function; `pnpm check:edge` pass. Full gate at Finish.
+- Please check: nothing visual. Read the list function's diff and the DB case.
+- Unresolved: none.
+- Lesson: none.
