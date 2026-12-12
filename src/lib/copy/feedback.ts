@@ -158,6 +158,17 @@ export function formatBackupTime(ms: number, locale?: string, timeZone?: string)
   return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone }).format(new Date(ms));
 }
 
+/**
+ * A daily backup's date slot, `YYYY-MM-DD` (the list name), as `Sat, Nov 7, 2026`: formatted in UTC,
+ * never in the viewer's zone, with no time (SPEC §Feedback copy, backup list entry, daily). Takes the
+ * name, not `at`, so the label stays right whatever `at` an older function sent.
+ */
+export function formatBackupDate(name: string, locale?: string): string {
+  return new Intl.DateTimeFormat(locale, { weekday: "short", year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(
+    new Date(`${name}T00:00:00Z`),
+  );
+}
+
 export const BACKUP_COPY = {
   guest: {
     title: "Keep your Grid safe",

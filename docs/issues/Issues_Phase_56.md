@@ -95,7 +95,7 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: Stage 1 acceptance (list function, tests)
+- Next: Stage 2 acceptance (user visual check in the prepared window: http://localhost:5201/, 1920×960, restore-list forced, Backup dialog open)
 - Open: none
 
 ### Log
@@ -108,5 +108,15 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 - Changed: `supabase/functions/_shared/backup-list.ts` (`at` from the file name only; order by `at`, then `name`), `backup-list.test.ts` (copied objects with new last-modified times in reversed copy order, equal-`at` tie, no last-modified), `supabase/tests/restore-function.db.test.ts` (new case on local Storage: three daily files and one pre-restore file put out of date order, `status` lists them by date with `at` from the names; the existing list assertion now expects the date slot at 00:00 UTC).
 - Verified: `backup-list.test.ts` 7 passed; `restore-function.db.test.ts` 10 passed against the served function; `pnpm check:edge` pass. Full gate at Finish.
 - Please check: nothing visual. Read the list function's diff and the DB case.
+- Unresolved: none.
+- Lesson: none.
+- Review (advisory, 2026-12-12, Stage 1): approve. Apply: none. The DB case writes the objects by PUT rather than CopyObject; both give a new last-modified time, so it proves the acceptance as asked. Not applied: none.
+  Trial #2: followed. Trial #3: not met (no `expert` review yet). Trial #4: followed.
+- Decision: Stage 1 accepted (user, 2026-12-12).
+
+### Checkpoint (Stage 2)
+- Changed: `src/lib/copy/feedback.ts` (`formatBackupDate(name, locale?)`: weekday + date in UTC from the list name, no time), `backup-dialog.tsx` (a daily row and the restore confirmation use the name's date, a pre-restore row keeps its time), `backup-dialog.test.tsx` (labels by name; west/east zone tests via `TZ` that assert the same daily date, a pre-restore time that differs between the zones, and the same date in the confirmation; locale passed explicitly), `forced-backup.ts` + test (`FORCED_LIST`: three daily and one pre-restore entry with `at` by the new rule), `scripts/backup-ops/copy-account.mjs` (header drops the copy-time note and the "sorts above them … Phase 53 mi-3" sentence; the 17:00 UTC sentence stays).
+- Verified: `pnpm test` 3042 passed (177 files); `pnpm lint` 0 errors, 10 warnings; `pnpm typecheck` and `git diff --check` pass; `check:edge` and `test:db` have no change since Stage 1. Browser (prepared window, `griddo` light, forced `restore-list`): rows read `Sat, Nov 7, 2026` / `Before restore, Nov 6, 2026, 6:00 PM` / `Fri, Nov 6, 2026` / `Thu, Nov 5, 2026`.
+- Please check: the window below, at the first state: `http://localhost:5201/`, viewport 1920×960 (window fitted to the screen, do not resize), seeded fixture user, `griddo` light, development state switch `restore-list` forced, Backup dialog open at Restore a backup. Look at: daily rows show a weekday and date with no time, the pre-restore row keeps its time; click a daily row to see the confirmation name the same date. (The local Docker stack had stopped with the session; I restarted Docker and `supabase start`, no reset.)
 - Unresolved: none.
 - Lesson: none.
