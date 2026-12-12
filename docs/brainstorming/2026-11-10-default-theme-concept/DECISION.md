@@ -53,6 +53,12 @@
 
 - With "reduce motion" on in the OS, all of the above are off.
 - retro-mac, neumorphism and claymorphism are decided after their card redesign.
+- **Amended (user, 2026-12-12, round-2 sheet item 6): urgent cards blink twice
+  when the Grid opens, and no more** — the repeat every 30 s is dropped. It
+  broke `PLANNING_STANDARD.md` §6 (no repeated blink or pulse as ambient
+  status) and risked the accessibility rule that automatic blinking longer
+  than five seconds needs a way to stop it. The deadline stays visible through
+  the card's colour and badge.
 
 ## Frame (user, 2026-11-12)
 
@@ -3167,10 +3173,15 @@ except the items under "In discussion" below.
   ink (`#0a6b4c`) and darker pink (`#b52d71`) were compared and not taken. Ink is
   then a theme with known contrast exceptions: keep it out of the default and
   note it in the accessibility statement, if any.
-- Sidebar zone B (user, 2026-11-16): the Favorites part shows up to 4
-  Favorites besides the 0–3 system slots (7 entries at most, then the drawer),
+- Sidebar zone B (user, 2026-11-16): the Favorites part shows up to **5**
+  Favorites besides the 0–3 system slots (8 entries at most, then the drawer),
   replacing "at most 5 entries in all" in `2026-11-10-real-use-feedback/DECISION.md`
   "Sidebar zone B" and R6. Main's color-theme name "GridDO" becomes "Grid".
+  (Corrected by the documents-stage session, 2026-12-12: this line said "up
+  to 4", written when order 25 drew four; "Sidebar, Appearance and built-in
+  cards, bundle 3" → "Zone B favorites" records that 5 was tested and taken on
+  order 26 the same day, as `2026-11-17-korean-first` and the final board's
+  `fav-5` scene also show.)
 - Claymorphism uses the Onest font (user, 2026-11-15); main's claymorphism uses
   Inter, so the app loads one more font (DESIGN_TOKENS §Font Loading).
 - Storage (user, 2026-11-14): Archive is never cleaned automatically, so data and
@@ -3293,3 +3304,95 @@ except the items under "In discussion" below.
   for after the link (above), and Phases 55 and 56 are promoted before the
   mockup, with the mockup promotion prepared alongside
   (`2026-11-10-real-use-feedback/DECISION.md` "Phases", "After the mockup").
+
+### Gathered from the mockup handoffs and the old board's orders (documents-stage session, 2026-12-12)
+
+The mockup sessions also wrote items for `main` in their handoffs (2–23,
+`/Users/jwk/Documents/docs/plans/`, outside Git) and in the old board's
+`ORDERS.md` result sections (`jwk26/grid-final-board`, branch `theme-board`,
+`ced637d`). Those not yet in this entry are gathered here so that
+`/craft-docs` reads one place. Each keeps its source's standing: "user"
+where the user decided or accepted it, "session" where a mockup session
+settled it without objection.
+
+- **Narrow-window rules follow the width of their own area, not the window**
+  (session, handoffs 21–23; from the user-settled rules in
+  `2026-11-17-korean-first` "Real-width check" and the Archive reading view):
+  the same rule trips at different window widths per theme because the rails
+  differ (Ink's 212px named sidebar: Ink's Calendar folds its list at 1440,
+  Ink's Archive reading view scrolls sideways at 1280). `main` implements them
+  with container queries on the area. The Archive reading view's switch to
+  icon-only buttons happens at the width where the last column's pill starts
+  to sit under the right-hand buttons (about 1700 on the board), and the pill
+  row moves with the sideways scroll like a frozen header row.
+- **Wide layouts are checked again at real widths in `main`** (session,
+  handoffs 21 and 23): the board draws every screen in a 1920 frame scaled
+  down, which hid overflows until width scenes were added; the Archive, 아이디어
+  and Calendar layouts are checked at 1512, 1440, 1280 and 1024 (minimum
+  supported) in `main`.
+- **retro-mac and neumorphism carry the same narrow-window rules** (session,
+  board order 53-WG, 2026-12-11): the Calendar's stage (마) and the 아이디어
+  narrow rules; the window widths where they trip are in the 53-WG and 54-CE
+  result sections.
+- **Bubble and tip placement** may use CSS anchor positioning; decided in
+  `main` (session, handoffs 18–22, item "2b").
+- **Fixed `data-*` slots of the shared parts** (session, kit results): the
+  tables are in `ORDERS.md` (order 34 for retro-mac, 54-NK for neumorphism,
+  54-CK for claymorphism, "### 결과"). Every shared part carries these slots
+  from its first build, so the skins stay CSS-only (Architecture Rule 8).
+  - neumorphism adds no theme presentation setting (its toast uses
+    Default's place); its kit asks two more common slots of every
+    theme, hidden where unused: an overflow pill in the 아이디어 lower map's
+    columns, and a slot that sets a text line height in px inside plates
+    (guards half-pixel blur) — to confirm when the parts are built (54-NK
+    result).
+  - claymorphism adds no theme presentation setting, but every row, ball and
+    card that points at a project always carries the Node colour index
+    (`data-c`, or `--c` · `--ci`): the 아이디어 map, the launcher, the parent
+    picker, Trash, Archive and Favorites (54-CK result).
+  - retro-mac: its menu keyboard focus is a bold rounded outline (mockup
+    handoff 18 §6, retro-only rules; the rest of that list is in
+    `2026-11-17-korean-first` "Retro-mac review ⑤-가 … ⑤-라").
+- **Theme values for the token table** (session): the kit result sections
+  hold each theme's measured values (claymorphism: background `#f6eef1`,
+  white clay plate `#fcf8f9`, text `#4a2030`, pink `#d6336c` for current and
+  on / selected ring, plum `#5b2a3f` for the primary button, danger `#b3261e`,
+  eight Node colours light and dark, Onest + Pretendard; neumorphism 54-NK;
+  retro-mac order 34 / 53-R); confirm dialogs are 420px on Grid screens and
+  480px elsewhere; toast inner padding per theme (claymorphism 12 · 12 · 12 ·
+  18). Default and Ink have no kit section: their values come from the final
+  board, measured on rendered scenes (`2026-11-10-real-use-feedback`
+  "After the mockup").
+- **Launcher on the 아이디어 screen:** adding a task there shows "상위 프로젝트
+  고르기 [Tab]" (session, mockup handoff 17 §6, drawn on the final board's
+  launcher scenes).
+- **Theme-only copy is missing from the copy table** (session, handoffs
+  18–23, item "2e"): retro-mac's window info line, menu lines, the "즐겨찾기"
+  folder, [닫기], [← 계정] and the desktop labels; neumorphism and
+  claymorphism add none. They are added as rows to
+  `2026-11-17-korean-first/copy/ko-copy.tsv` before the copy-resource phase,
+  with their English pairs.
+- **retro-mac's theme picker previews** are the kit's dot-pattern plates, not
+  previews of each theme (mockup handoff 18, item "2"); to look at again in
+  the retro-mac skin phase.
+- **Board-only, not carried to `main`:** the final board's own leftovers
+  listed in handoffs 20–22 (English screen-reader text in some board scenes,
+  empty `<b>` / `<strong>`, demo id `music`, the board's ← → width tail, the
+  welcome reveal toast count, the 아이디어 guide ellipsis at 1024, "Added 2d
+  ago" in guide scenes, the "Maple Group" demo name, `sidebar-steps.css`
+  selectors). `main` builds from this entry, the copy table and the final
+  board's look, so none of these reach it.
+
+### Round 2 before the first visual phase (user, 2026-12-12)
+
+- **Board-made drawings may move to `main` as assets** (round-2 item 1):
+  Default's 37 icon drawings, retro-mac's pixel icons and the guide pictures
+  are Grid's own design output; after review they are imported as `main`
+  assets. The board's code, CSS and scene components stay excluded, as above
+  ("`main` does not reuse board code"). `CLAUDE.md` References changes in the
+  canonical phase.
+- Old themes hidden during the rebuild, the four order additions (Korean
+  groundwork, 아이디어 screen, task window, Ink skin), feature guides before the
+  link and Grid Note after it: `2026-11-10-real-use-feedback/DECISION.md`
+  "Phases", "Before the first visual phase".
+- Urgent cards blink only when the Grid opens: "Motion" above.

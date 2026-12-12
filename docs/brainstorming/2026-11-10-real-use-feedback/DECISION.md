@@ -329,6 +329,12 @@ Every layer, the concept/mockup session included, follows these:
   concept/mockup session and implemented before the link
   (`2026-05-26-quarterly-calendar-view`; Nodes only, a drop sets the deadline
   to the quarter's last day; app lane, no new column).
+  **Amended (user, 2026-12-03, `2026-11-10-default-theme-concept` "Order of
+  the remaining visual work"): the quarterly calendar moves to after the
+  launch.** Dark mode × 5 also waits for after the link (user, 2026-12-12,
+  same entry "Dark mode after the launch"); the three skins stay before it.
+  (Recorded here by the documents-stage session, 2026-12-12, so this line no
+  longer reads as current.)
 
 ## Aging (user, 2026-11-10)
 
@@ -584,6 +590,13 @@ sidebar Search button open it.
   - f. Scratch aging in the Inbox waits for after the link.
   - The look (only the surface fades, text keeps its contrast, through theme
     tokens) belongs to the concept/mockup session.
+  - **Scope confirmed (user, 2026-12-12):** aging stays as above — a Node's
+    age reaches every depth (rule a), Grid cards only (rule e), with the
+    mockup's amendments (completed, urgent and future-deadline items do not
+    age). No decision ever limited aging to the items right under Home; the
+    "items directly inside only" rule belongs to the Node progress count and
+    completion (`2026-11-10-default-theme-concept` "Card information",
+    "Completion rule"), not to aging.
 
 ## P5 sidebar
 
@@ -690,6 +703,70 @@ session's proposal):**
   open proposals for that (Korean copy resources and fonts with the first
   visual phase, an Ink skin phase, the board-made icons, the old themes during
   the rebuild) are not decisions yet.
+
+**Before the first visual phase (user, 2026-12-12, on the documents-stage
+session's round-2 sheet: "그 외는 권장, 제안대로 좋아", with item 4 answered
+"기능 안내 넷은 출시전에 넣어야 해"):**
+
+- **Old themes during the rebuild:** from the first visual phase on, only the
+  new default theme is visible in production; the old `griddo`, `retro-mac`,
+  `neumorphism` and `claymorphism` skins are hidden, and each theme returns to
+  the list when its skin phase closes. The dark switch is hidden (launch in
+  light mode). This replaces "the production default stays `griddo` until the
+  switch" above: new parts are built and checked in the new default theme
+  only. The link is not published yet, so only the user sees the mixed screens
+  of the rebuild weeks.
+- **Four additions to the order above:**
+  1. Korean groundwork goes with the first visual phase (tokens and parts
+     catalog): Korean and English copy resources from
+     `2026-11-17-korean-first/copy/ko-copy.tsv`, Korean fonts per theme, the
+     particle choice after a typed name, the date forms, and Enter during
+     Korean composition never submitting.
+  2. The 아이디어 screen (Inbox/Triage) joins the surfaces step; its DB part
+     (the one-step staging type change command, retiring the Inbox Archive
+     command) goes to a DB phase right before it.
+  3. The task window (Bit detail) goes with the card family phase.
+  4. An Ink skin phase comes first among the skins, right after the switch of
+     the default theme; five themes in all (`2026-11-10-default-theme-concept`
+     "For the control tower": "No Ink theme phase in the 57–68 list").
+- **The four feature guides (아이디어 · 캘린더 · 아카이브 · 런처) stay
+  before the link** (the session proposed moving them after it; the user
+  declined).
+- **Grid Note waits for after the link** (`2026-11-14-grid-note`).
+- **Visual task size (user, 2026-12-12, "좋다 이렇게 진행해보자"):** past
+  prototype-to-production work missed the drawing even with small tasks
+  (Phase 35: 8 of 21 first judgments asked for changes, 36 issue items, two
+  repair tasks; Phase 34's placement went through seven cycles), because the
+  differences were found by the user's eye, data differed between prototype
+  and app, and theme CSS layers overrode each other. So:
+  1. The first task of the first visual phase builds the **comparison tool**
+     and the **board-data fixture**. The tool shows a final-board scene and
+     the same `main` screen at 1:1 with the same data and window size, pairs
+     elements by the fixed `data-*` slot names of the kit tables (a mapping
+     where the board lacks them), and lists the computed-style differences
+     (colour, size, spacing, border, radius, shadow, type) with side-by-side
+     crops. The working session runs it before every user stage and either
+     closes each difference or states why it stays; the user judges what
+     remains and the feel. The fixture reproduces the board's Korean demo
+     world (`2026-11-17-korean-first/copy/ko-demo.tsv`).
+  2. After that: **a task is one surface, a stage is 5–10 scenes**, and a
+     surface's first stage is its resting scene (structure before states).
+     A stage whose first judgment fails twice stops the task (`/run-task`
+     "not converging"), and its remainder becomes a new task.
+  3. The first visual phase measures the first-judgment pass rate (Phase 35:
+     13 of 21). If it stays low, tasks go back to the smaller size.
+- **Workflow trial in Phase 55 (user, 2026-12-12):** Phase 55 runs each task
+  in **one Opus (effort high) `/run-task` session with no advisory session**.
+  It talks to the user, writes the work plan, the ledger and the checkpoints,
+  and does the visual rounds itself. Spec-complete pieces go to single-use
+  Sonnet `worker` subagents. An `expert` subagent reviews the work plan, every
+  stage that changes logic and the finish, and its result is written in the
+  ledger as the advisory review would be. Phase 56 keeps the current
+  workflow (Sonnet working session and Opus advisory session). The result is
+  compared with Phases 51–54 at Phase 55's close (user relays, rounds to
+  visual acceptance, defects after acceptance, usage per task, the user's
+  sense of it) and decides the workflow for the visual phases. Skills and the
+  global Model Use Rule change only after the trial, in a workflow session.
 
 ## Gaps closed after the audit (user, 2026-11-11)
 
