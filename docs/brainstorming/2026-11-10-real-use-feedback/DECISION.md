@@ -13,7 +13,7 @@ R7 and changes zone C).
 ## Metadata
 
 - Created: 2026-11-10
-- Updated: 2026-11-11 (control tower discussion closed: shared rules, publish line, P1–P5, P7–P8, Trash, phases); 2026-12-12 (Phases: after the mockup)
+- Updated: 2026-11-11 (control tower discussion closed: shared rules, publish line, P1–P5, P7–P8, Trash, phases); 2026-12-12 (Phases: after the mockup; Phases 55 and 56 promoted)
 - Readiness: draft
 - Category: planning index
 - Source project: GridDO
@@ -119,8 +119,12 @@ theme-stage look; **Config** = production configuration.
 
 ## Open questions
 
-- **R6 storage (DB):** where the Favorite flag and the Favorites order live (a
-  column on `nodes` or a table); Phase 56 `/craft-docs`.
+- ~~**R6 storage (DB):** where the Favorite flag and the Favorites order live (a
+  column on `nodes` or a table); Phase 56 `/craft-docs`.~~ Settled 2026-12-12:
+  a column on `nodes` (Phases, "Phases 55 and 56 promoted").
+- **Favorites and the Trash or Archive:** whether a trashed or archived
+  Favorite is still a Favorite after its restore; the storage keeps the value
+  until the sidebar phase's `/craft-docs` decides (Phase 56 flow review).
 - **R9:** the replacement UI for the top-right `...`: concept/mockup session.
 - **R18:** Archive's function and UI: concept/mockup session.
 - **R22:** which option, if any; decided last, right before the link.
@@ -767,6 +771,44 @@ session's round-2 sheet: "그 외는 권장, 제안대로 좋아", with item 4 a
   visual acceptance, defects after acceptance, usage per task, the user's
   sense of it) and decides the workflow for the visual phases. Skills and the
   global Model Use Rule change only after the trial, in a workflow session.
+- **The visual stage waits (user, 2026-12-12):** the visual stage's
+  `/craft-docs` waits until Phases 55 and 56 close and their results are
+  reviewed with the user; it does not run beside them.
+
+**Phases 55 and 56 promoted (user, 2026-12-12, at their `/craft-docs`; each
+answer the session's recommendation):**
+
+- **Urgency levels:** the two-level change ("Urgency levels change",
+  `2026-11-10-default-theme-concept`) lands with the card family phase, not
+  Phase 55. Phase 55 changes no look; aging no longer depends on the levels
+  (below), and R11 does not either.
+- **Aging rules as promoted:** with the Aging pause (a Bit or Node whose own
+  deadline is ahead does not age, 11-19) rule c is contained in a simpler
+  rule: an item with a deadline, ahead or past, does not age. So only an
+  incomplete item without a deadline ages. Rule b reads the Node completion
+  rule decided on 2026-11-18 (`2026-11-10-default-theme-concept` "Completion
+  rule"), not "every direct Bit complete".
+- **P53 mi-3 moves to Phase 56:** its cause is the Edge Function's list
+  (`supabase/functions/_shared/backup-list.ts`), which only the DB lane may
+  change; the fix shows and sorts daily files by their date slot.
+- **R6 storage:** one nullable column on `nodes` (`favorite_order`), not a
+  table; Phase 56 adds it with its write function, unused until the sidebar
+  phase (expand). The limit of shown Favorites stays a screen rule.
+- **Next.js upgrade in Phase 55 (user, 2026-12-12, on the documents-stage
+  session's plan review):** Task 268 moves Next.js from 16.2.1 to the latest
+  16.x and rechecks Phase 51 mi-3 there. This is new scope (the basket listed
+  only P51 mi-3, whose deferred row waits for "the next Next.js upgrade"),
+  taken now because it is cheaper before the visual rework; it shares Phase 55
+  with the workflow trial.
+- **Daily backup rows show a date, not a time (2026-12-12, on the same
+  review; amends `2026-11-17-korean-first` "Restore list", 12-04, "every row
+  the exact time"):** a daily backup row shows its date and weekday with no
+  time, because a file copied in a recovery keeps no time of its own (Phase 53
+  mi-3; the file name holds only the date). Pre-restore rows keep their exact
+  time from their file name. Phase 56 Task 275 changes the data and the
+  current list; the list's final look stays with the account phase.
+- **Scope:** only the parts of this entry that Phases 55 and 56 need are
+  promoted now (Readiness stays `draft` for the rest).
 
 ## Gaps closed after the audit (user, 2026-11-11)
 

@@ -56,6 +56,16 @@
 > the `backup` key of the snapshot and [Account backup](#account-backup); the
 > deletion fallback gains a 24-hour grace period. Until a task lands, the
 > database keeps today's behavior.
+> **Real-use amendment (Phases 55–56):** 2026-12-12, from
+> [`DECISION.md`](brainstorming/2026-11-10-real-use-feedback/DECISION.md)
+> P1-1, R6 and "Phases" (Phases 55 and 56 promoted), with the 2026-11-18
+> completion rule and the 2026-11-19 aging pause of
+> [`DECISION.md`](brainstorming/2026-11-10-default-theme-concept/DECISION.md).
+> Node completion counts direct Nodes and Bits; aging gets weekly thresholds,
+> a Node age over every depth and its exclusions (render-time only, no
+> migration); `nodes.favorite_order` and `set_favorite()` are added for
+> Favorites (Phase 56, unused until the sidebar phase). Until a task lands,
+> the code keeps today's behavior.
 > **Promotion provenance:** selected topic
 > [`DECISION.md`](brainstorming/2026-06-25-inbox-triage-theme-surface-redesign/DECISION.md),
 > approved [`PROMOTION_MAP.md`](brainstorming/2026-06-25-inbox-triage-theme-surface-redesign/PROMOTION_MAP.md),
@@ -286,6 +296,7 @@ Category/container items displayed as mobile app-style icons on the grid. Nodes 
 | `systemRole` | `string \| null` | enum: `"inbox"`, `"archive_view"` | `null` | System Node role. `null` = regular user Node. Immutable after creation; non-null uniqueness per account enforced by a partial unique index (S30) |
 | `hiddenFromGrid` | `boolean` | — | `false` | When `true`, the (system) Node is not rendered on the L0 grid but remains in the sidebar. Only applicable to system nodes (`systemRole !== null`) |
 | `pastDeadlineDismissed` | `boolean` | — | `false` | When `true`, the past-deadline "Done?" overlay is permanently dismissed. Set when user clicks ✗ on the overlay. |
+| `favoriteOrder` | `number \| null` | integer ≥ 0; unique per account when set; null for a system Node | `null` | Phase 56 (R6): the Node's place in the account's Favorites, from 0; `null` = not a Favorite. A Favorite is a shortcut: the Node stays in its Grid. Written only by `set_favorite()` ([Favorites](#favorites)) and by `restore_account()` from a backup file; no other function, cascade or restore of the item changes it. `updateNodeSchema` omits it |
 
 > **Note:** Node `description` was removed in Phase 9 amendment. Existing IndexedDB rows may retain orphaned `description` fields that Dexie silently ignores on read. No migration is needed. The Postgres table has no `description` column.
 
@@ -301,7 +312,7 @@ Category/container items displayed as mobile app-style icons on the grid. Nodes 
 | `idx_nodes_archivedAt` | `archivedAt` | Filter active vs archived |
 | `idx_nodes_active_full` | `[parentId, deletedAt, archivedAt]` | Compound: active, non-archived children |
 
-**Completion:** Node completion is **purely computed** at render time by checking whether all child Bits (active, non-deleted) have `status === "complete"`. No completion field is stored. Level 0 Nodes never complete — they represent permanent life/work domains.
+**Completion:** Node completion is **purely computed** at render time. A Node is complete when every live Node and Bit directly in its own Grid (not trashed, not archived) is complete and there is at least one; a direct child Node counts as complete by the same rule, so completion reaches every depth. A Node with no live items is neither complete nor incomplete and is left out of its parent's count. A Bit is complete when `status === "complete"`. No completion field is stored. Level 0 Nodes never complete — they represent permanent life/work domains. (User, 2026-11-18 and 11-19, `2026-11-10-default-theme-concept` "Completion rule"; until 2026-12-12 this read "all child Bits complete", sub-Nodes ignored.)
 
 **Unique constraint:** No two active items (Nodes or Bits) may occupy the same `(parentId, x, y)` cell. Enforced by the write functions under a lock before insert/move (Hook 8, S30); no index can hold it, because it spans two tables.
 
@@ -668,7 +679,7 @@ Value rules become CHECK constraints with the bounds of the
 
 | Table | CHECK constraints |
 |---|---|
-| `nodes` | `title` 1–100 characters; `color` matches the Zod `hsl(...)` pattern; `icon` 1–64; `level` 0–2; `x` 0–17 and `y` 0–8 (`GRID_COLS − 1`, `GRID_ROWS − 1`); `system_role` in `inbox`, `archive_view` or null; `version` ≥ 1; timestamps > 0 |
+| `nodes` | `title` 1–100 characters; `color` matches the Zod `hsl(...)` pattern; `icon` 1–64; `level` 0–2; `x` 0–17 and `y` 0–8 (`GRID_COLS − 1`, `GRID_ROWS − 1`); `system_role` in `inbox`, `archive_view` or null; `version` ≥ 1; timestamps > 0; `favorite_order` ≥ 0 or null, and null whenever `system_role` is not null (Phase 56) |
 | `bits` | `title` 1–200; `description` ≤ 1000; `icon` 1–64; `priority` in `high`, `mid`, `low` or null; `status` in `active`, `complete`; `x`, `y` as for nodes; `version` ≥ 1; timestamps > 0 |
 | `chunks` | `title` 1–200; `description` ≤ 500; `status` in `complete`, `incomplete`; `order` ≥ 0 |
 | `scratch_breakdowns` | `content` 1–1000; `order` ≥ 0; `version` ≥ 1; timestamps > 0 |
@@ -704,6 +715,10 @@ Relations (S29 (3), (4)):
   candidate can never lose its source (S18).
 - A partial unique index on `nodes (user_id, system_role) where system_role is
   not null`: one Inbox and one Archive per account (S30).
+- `unique (user_id, favorite_order) deferrable initially immediate` on
+  `nodes` (nulls are distinct, so non-Favorites never collide): no two
+  Favorites share a place; `set_favorite()` defers it while it renumbers
+  (Phase 56).
 - Grid cell uniqueness spans `nodes` and `bits`, so no index can hold it; the
   write functions check it under a lock (Hook 8, S30).
 
@@ -843,6 +858,7 @@ export const nodeSchema = z.object({
   systemRole: z.enum(["inbox", "archive_view"]).nullable().default(null),
   hiddenFromGrid: z.boolean().default(false),
   pastDeadlineDismissed: z.boolean().default(false),
+  favoriteOrder: z.number().int().nonnegative().nullable().default(null), // Phase 56
 });
 
 // User-facing create: system-managed lifecycle/role fields are not settable here.
@@ -857,6 +873,7 @@ export const createNodeSchema = nodeSchema.omit({
   systemRole: true,
   hiddenFromGrid: true,
   pastDeadlineDismissed: true,
+  favoriteOrder: true, // only set_favorite() writes it
 });
 
 export type Node = z.infer<typeof nodeSchema>;
@@ -1170,7 +1187,7 @@ function (S31). Every function follows the SQL function checklist in
 | Account | `ensure_account()`, `delete_my_account()`; `cancel_account_deletion()` (Phase 54) | [Account preparation](#account-preparation), [Account deletion](#account-deletion) |
 | Restore | `restore_account(p_restore_id, p_expected_fingerprint)` (Phase 53), called by the backup Edge Function with the user's JWT, never by the app | [Account backup](#account-backup) |
 | Snapshot | `get_snapshot()` | [Snapshot](#snapshot) |
-| Ordinary writes | One function per `DataStore` write method that production code calls: Node and Bit create, update, soft delete, restore, hard delete, archive and unarchive; Chunk create, update and delete; Bit-to-Node promotion; `cleanup_expired_trash()`, which also records the visit (`accounts.last_visit_at`); `empty_trash()` | [Application Hooks](#application-hooks) 1–11 and Hook 12's version rules. Last write wins: no expected version (S15) |
+| Ordinary writes | One function per `DataStore` write method that production code calls: Node and Bit create, update, soft delete, restore, hard delete, archive and unarchive; Chunk create, update and delete; Bit-to-Node promotion; `cleanup_expired_trash()`, which also records the visit (`accounts.last_visit_at`); `empty_trash()`; `set_favorite()` (Phase 56; no production caller until the sidebar phase, [Favorites](#favorites)) | [Application Hooks](#application-hooks) 1–11 and Hook 12's version rules. Last write wins: no expected version (S15) |
 | Inbox/Triage commands | One function per row of the [atomic command matrix](#atomic-command-matrix), plus one read-only reconcile function for each command that has a reconcile method today | [Repository Operation Contract](#repository-operation-contract) |
 
 - Names are the snake_case form of the `DataStore` method (`updateNode` →
@@ -1446,6 +1463,9 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   `accounts` row second, so locking it first would invert their order. It reads
   the row after the L0 lock, where a committed deletion request is seen and none
   can commit while the restore holds L0 (`expert` review, Task 260).
+- **Favorites** (Phase 56). `set_favorite()` takes a transaction-scoped
+  advisory lock per account for Favorites, then its Nodes `for update`
+  ordered by id; no other function takes that key.
 - **Backup status.** `backup_begin()` and `restore_begin()` lock the
   account's `backup_status` row, which no other function locks; two
   concurrent calls for one account give one `already_running` or
@@ -1459,6 +1479,58 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   Node moves, A into B and B into A (one is `rejected` with `invalid_target`,
   no deadlock error); and a Node moved under another while a Node is moved
   under the first one's child (one is `rejected`, no Node below level 2).
+
+### Favorites
+
+Phase 56 (R6; user, 2026-11-10 and 2026-12-12). A Favorite is a per-account
+shortcut to an ordinary Node; the Node stays in its Grid. The data holds only
+which Nodes are Favorites and their order (`nodes.favorite_order`, from 0).
+How many show in the sidebar, the drawer and the drag rules are screen rules
+(SPEC, from the sidebar phase); the database sets no limit beyond the account
+limits.
+
+`set_favorite(p_node_id uuid, p_position integer)`, an ordinary write
+(`security definer`, owned by `griddo_writer`, `execute` for `authenticated`
+only, the §6 checklist; the result envelope, last write wins):
+
+- `p_position` null removes the Node from the Favorites; a number puts it at
+  that place, counted from 0 among the account's other Favorites and capped at
+  the end, which adds it or moves it. Every call that writes renumbers all the
+  account's Favorites 0, 1, 2 … with no gaps, in their order (a permanent
+  delete may have left a gap); the uniqueness of the places is a constraint
+  deferred inside the call, so the renumbering never trips it midway.
+- Refusals: `not_found` when the Node is not the caller's; `invalid_target`
+  when it is a system Node, or when it is trashed or archived and the call
+  would add or move it; `invalid_input` for a negative `p_position`. Removing
+  a Node that is not a Favorite, or putting a Favorite at its own place, is
+  `applied` with no write.
+- It writes only `favorite_order`, and `version` + 1 once on each Node whose
+  `favorite_order` changed (Hook 12: a place in the Favorites is a position),
+  so a late result with an older version never overwrites a newer one in
+  the snapshot (SPEC Decision 19 ignores a row older than the base); no
+  `mtime` (Hook 1), no other column. `changes.nodes.upserted` holds every
+  Node whose `favorite_order` changed.
+- Locks: an advisory lock per account for Favorites first, then the target
+  Node and the renumbered Nodes `for update`, ordered by id ([Locks](#locks)).
+- Trash, Archive, their restores, permanent deletion, promotion and the Node
+  update functions leave `favorite_order` as it is; a permanently deleted Node
+  takes it with it. Whether the sidebar shows a trashed or archived Favorite,
+  and whether a restore keeps it a Favorite, is decided at the sidebar phase's
+  `/craft-docs`; the stored value allows either answer.
+- `ensure_account()`, the demo seed and the guest copy create no Favorites.
+- Placement Undo and its two reconcile functions compare a placed Node's
+  whole row with the row the client sends; the migration that adds the
+  column also makes those Node comparisons leave out `favorite_order` on both
+  sides, so a client that does not know the column (deployed code, open tabs)
+  keeps its Undo (expand). The `version` comparison still stops an Undo after
+  a Favorite change.
+- Tests: add, move, remove and capped positions with dense numbering, a gap
+  left by a permanent delete closed by the next call; each refusal; a system
+  Node refused by the function and by the CHECK; another account's Node
+  `not_found` (cross-account); two concurrent calls on one account leave
+  dense, unique places; the change-set test (S31); `mtime` unchanged and
+  `version` + 1 exactly on the changed Nodes; `restore_account()` of a file
+  with Favorites keeps the constraint.
 
 ### Account preparation
 
@@ -1734,8 +1806,12 @@ scheduled run backs up every account once; this is expected.
   reads, even when that one is the oldest.
 - `status` with neither `run_id` nor `restore_id` also returns `backups`: the
   list, newest first, `{ "name", "kind": "daily" | "pre_restore", "at": <epoch
-  ms from the object's last-modified time>, "size", "etag" }`, or `null` when the
-  storage listing failed. `status` with `restore_id` returns the verdict
+  ms>, "size", "etag" }`, or `null` when the storage listing failed. From
+  Phase 56 (Phase 53 mi-3) `at` comes from the file name, never from the
+  object's last-modified time, which a copy to a new key resets: a daily
+  file's date slot at 00:00 UTC, a pre-restore file's UTC time; the order
+  follows `at`, then `name`. The field names stay, so a client that reads `at`
+  keeps working (expand). `status` with `restore_id` returns the verdict
   (`restore_verdict`) and calls no storage, so the way out works while the
   storage is down.
 
@@ -1764,7 +1840,10 @@ scheduled run backs up every account once; this is expected.
 
 **Format versions.** `format_version` starts at `1`, and the first
 `restore_account()` accepts `1` only. An expand migration keeps the version: a
-restore fills a missing key with the column default. A contract migration
+restore fills a missing key with the column default. `restore_account()`
+names its columns, so an expand migration that adds a column also adds it
+there (Phase 56: `nodes.favorite_order`; a file from before it restores with
+no Favorites). A contract migration
 raises it, and the same task writes one conversion from the previous version;
 a restore refuses N−2 and older. A contract phase's close backs up every
 account after its migrations and runs the periodic restore check once.
@@ -1856,7 +1935,15 @@ When any of these actions occur, reset `mtime = Date.now()` on the affected item
 | Complete or uncomplete a Bit | That Bit **AND** parent Node |
 
 **Does NOT reset mtime:** Opening/viewing an item, repositioning on the grid,
-reordering Chunks (`reorder_chunks()` writes only `order`; user, 2026-10-25).
+reordering Chunks (`reorder_chunks()` writes only `order`; user, 2026-10-25),
+adding, removing or moving a Favorite (`set_favorite()` writes only
+`favorite_order`; Phase 56).
+
+The cascade stays one level, as above. A Node's **age** for aging is computed
+at render time from the snapshot instead: the latest `mtime` of the Node and
+of every live Node and Bit inside it, at any depth (Chunk edits reach it
+through their Bit). No cascade is widened and no migration runs (P1-1 rule a;
+see Key Queries, Aging state).
 
 `mtime` cascades and monotonic `version` are separate. A direct durable
 mutation of a Node/Bit advances its own version; a parent touched only because
@@ -2180,15 +2267,15 @@ functions.
 |-------|---------|--------|---------|
 | Active grid contents | Grid view (any level) | `nodes`, `bits` | Filter both stores by `parentId = X` AND `deletedAt = null` AND `archivedAt = null`. L0 also excludes `hiddenFromGrid = true`. Combine results. Use compound index `[parentId, deletedAt, archivedAt]` |
 | Chunks for Bit (ordered) | Bit detail popup | `chunks` | Filter by `parentId = bitId`, sort by `order` ASC. Use compound index `[parentId, order]` |
-| Node completion check | Node completion indicator | `bits` | Filter by `parentId = nodeId` AND `deletedAt = null` AND `archivedAt = null`. Check if every result has `status = "complete"`. Use compound index `[parentId, status]` |
+| Node completion check | Aging (Phase 55); later the Node completion indicator | `nodes`, `bits` (snapshot) | The direct live Nodes and Bits of the Node (`parentId = nodeId` AND `deletedAt = null` AND `archivedAt = null`). Complete when there is at least one counted item and every one is complete: a Bit by `status = "complete"`, a child Node by this rule; a child Node with no live items is left out. A level 0 Node never completes ([nodes, Completion](#nodes)) |
 | All calendar items | Calendar:Weekly / Monthly | `bits`, `chunks` | **Bits:** filter `deletedAt = null` AND `archivedAt = null` AND `deadline != null`, sort by `deadline`. **Chunks:** filter `time != null`, join with non-deleted, non-archived parent Bits. Use `idx_bits_deadline`, `idx_chunks_time` |
 | Items pool (Calendar) | Calendar left panel | `bits`, `chunks` | All active Bits (`deletedAt = null` AND `archivedAt = null`) + all Chunks with non-deleted, non-archived parents. Sort: deadline items first (by priority rank, then deadline), no-deadline items below |
 | Trashed items | Trash zone | `nodes`, `bits` | Filter `deletedAt != null`. Group by top-level trashed Node (the Node whose parent is NOT trashed). Show child counts |
-| Badge computation | Node badge overlay | `bits`, `nodes` | For a given Node, find direct child Bits/Nodes (`deletedAt = null` AND `archivedAt = null`) with deadlines. Compute urgency level for each. Return the most urgent state |
-| Global urgency | Calendar icon notification dot | `bits`, `nodes` | Scan all active items (`deletedAt = null` AND `archivedAt = null`) with deadlines across all stores. Find the most urgent item. Return its urgency level |
+| Badge computation | Node badge overlay | `bits`, `nodes` | For a given Node, find direct child Bits/Nodes (`deletedAt = null` AND `archivedAt = null`) with deadlines, leaving out complete Bits (R11). Compute urgency level for each. Return the most urgent state |
+| Global urgency | Calendar icon notification dot | `bits`, `nodes` | Scan all active items (`deletedAt = null` AND `archivedAt = null`) with deadlines across all stores, leaving out complete Bits (R11, Phase 55: a complete Bit has no urgency anywhere). Find the most urgent item. Return its urgency level |
 | Text search | Search overlay | `nodes`, `bits`, `chunks` | Client-side filter: iterate all active items (`deletedAt = null` AND `archivedAt = null`; Chunks via non-deleted, non-archived parents), match `title` against search term (case-insensitive substring). Return with type, parent path, deadline |
 | Grid occupancy | BFS auto-placement | `nodes`, `bits` | Filter both stores by `parentId = X` AND `deletedAt = null` AND `archivedAt = null`. Collect all `(x, y)` pairs into an occupied-cells set |
-| Aging state | Grid rendering | `nodes`, `bits` | Operates on grid-visible items only (`deletedAt = null` AND `archivedAt = null`; L0 also `hiddenFromGrid = false`). System Nodes (`systemRole !== null`, the Inbox and the Archive) have no aging state (stabilization ST09). Compute `daysSinceMtime = (Date.now() - item.mtime) / 86400000`. Apply: 0–5 = Fresh, 6–11 = Stagnant, 12+ = Neglected |
+| Aging state | Grid cards, and the Inbox Explorer cards that reuse them as today (not Calendar, search or Trash; P1-1 rule e) | `nodes`, `bits` (snapshot) | Operates on grid-visible items only (`deletedAt = null` AND `archivedAt = null`; L0 also `hiddenFromGrid = false`). No aging state (shown fresh) for: a system Node (`systemRole !== null`; stabilization ST09); an item with its own `deadline`, ahead or past (the deadline signal takes over; P1-1 rule c and the 2026-11-19 aging pause); a complete Bit or a complete Node (Node completion check above; rule b). Otherwise the age is the Bit's `mtime`, or for a Node the latest `mtime` of the Node and every live Node and Bit inside it at any depth (rule a). Compute whole days, `floor((Date.now() - age) / 86400000)`. Apply: 0–6 = Fresh, 7–13 = Stagnant, 14+ = Neglected (rule d; was 0–5 / 6–11 / 12+). Moving or opening an item never changes its age (rule e) |
 | Trash auto-cleanup | App startup / periodic | `nodes`, `bits` | Filter `deletedAt != null` AND `deletedAt < Date.now() - (30 * 86400000)`. Permanently delete matches (Hook 6); in the target, inside `cleanup_expired_trash()` |
 | Breakdown rows for Scratch | Breakdown, CAS, placement, Archive | `scratchBreakdowns` | Filter `scratchBitId = X`. Display sort: `createdAt` DESC/ASC, then `order`, then stable `id`; lifecycle projections filter/derive active, staged, or consumed. Use `[scratchBitId, createdAt]` or `scratchBitId` |
 | Staged candidates for Scratch/type | Staging and remote reconciliation | `stagedCandidates`, `scratchBreakdowns` | Filter `scratchBitId = X`, `lifecycle = "staged"`, optionally `resultType`; sort `createdAt` DESC then `id`; join `sourceBreakdownId` to the authoritative row and never use candidate-local display text |

@@ -163,6 +163,7 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Document approval | `ACCEPTED` | Six exact-artifact receipts accept the promotion map, design, plan, planning standard, workflow and flow review. |
 | Execution lifecycle | Phases 48, 50, 51, 52 and 53 closed | The Phase 31 publication/sync result is in Final_Close_Phase_31.json. Phase 34 closed through `/end-phase 34` (2026-10-15); Phase 41 (hotfix) closed through `/end-phase 41` (2026-10-16); Phase 35 closed through `/end-phase 35` (2026-10-20); Phase 49 (feedback lane, part 1) closed through `/end-phase 49` (2026-10-24); Phase 42 (SaaS lane, part 1) closed through `/end-phase 42` (2026-10-25); Phase 43 (SaaS lane, part 2) closed through `/end-phase 43` (2026-10-25); Phase 44 (SaaS lane, part 3) closed through `/end-phase 44` (2026-10-26); Phase 45 (SaaS lane, part 4) closed through `/end-phase 45` (2026-10-29); Phase 46 (SaaS lane, part 5) closed through `/end-phase 46` (2026-10-30); Phase 47 (SaaS lane, part 6) closed through `/end-phase 47` (2026-10-30); Phase 50 (feedback lane, part 2) closed through `/end-phase 50` (2026-10-31); Phase 48 (SaaS lane, part 7) closed through `/end-phase 48` (2026-11-02); Phase 51 (stabilization) closed through `/end-phase 51` (2026-11-05); Phase 52 (account backup) closed through `/end-phase 52` (2026-11-07); Phase 53 (account restore) closed through `/end-phase 53` (2026-11-09). The SaaS and feedback lanes are finished. Phases 36–40 are retired (feedback F28). MI-13 and ISSUE-20-01 were resolved in Task 241; Phase 49 mi-1, mi-2 and mi-3 closed in Task 248, MI-14 in Task 250 and MI-21 in Tasks 245–246; MI-19 closed in Task 229 and MI-23 in Task 234; Phase 45 MI-24 goes to the theme stage; its mi-1 closed in Task 245, mi-2 in Task 246 and mi-3 in Task 249. |
 | SaaS conversion | `COMPLETED` | Phases 42 (Tasks 213–218) and 43 (Tasks 219–220) closed and archived (2026-10-25), Phase 44 (Tasks 221–224) on 2026-10-26, Phase 45 (Tasks 225–229) on 2026-10-29, Phase 46 (Task 230) and Phase 47 (Tasks 231–234) on 2026-10-30, Phase 48 (Tasks 235–240 and 238A) on 2026-11-02; every migration is on production; Dexie is removed; MI-8 is closed. The URL is announced after the production smoke (Phase 48 ledger). |
+| Real-use basket and DB side line | `PLANNED` (2026-12-12) | Phase 55 (Tasks 267–272, app lane) and Phase 56 (Tasks 273–275, db lane) wait for no phase; each starts with `/run-phase` after the [Phases 55–56 flow review](reviews/phase-55-56-flow-review.md). |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
 | Data foundations | `COMPLETED` | Tasks 101–105A and authoritative command Tasks 120–126 are accepted and recorded in their phase archives. |
@@ -246,6 +247,10 @@ Account backup (db lane):
   →260→261→262→263→264  Phase 53 (completed 2026-11-09)
   →265→266  Phase 54 (completed 2026-11-09)
 
+Real-use basket (app lane) and DB side line (db lane), side by side:
+  267→268→269→270→271→272  Phase 55 (waits for none)
+  273→274→275  Phase 56 (waits for none)
+
 Retired Tasks 164/165 and 180–208 are not dependency nodes.
 Cross-phase arrows also require the preceding phase's actual Final Close/main
 sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
@@ -287,6 +292,8 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 52 | db | Completed | [Account backup: toolchain, SQL, Edge Function, sidebar button, production close](execution-plan/archive/phase-52.md) | 255–259 | Accepted and archived (2026-11-07); three migrations, the function and its secrets on production in Task 259; mi-2, the undecodable-token 502, the Task 260 note and the post-merge smoke carried in `Issues_Deferred.md`. Phase 53 may start. |
 | Phase 53 | db | Completed | [Account restore: SQL, Edge restore, restoring screen, monthly check, recovery drill](execution-plan/archive/phase-53.md) | 260–264 | Accepted and archived (2026-11-09); one migration and the function (version 4) on production in Task 264; Phase 52 mi-2 (restore by D1; the `Back Up Now` remainder accepted), the undecodable-token 502 and the Task 260 note closed; mi-3, mi-4 and mi-5 (with mi-1) carried in `Issues_Deferred.md`. Phase 54 may start. |
 | Phase 54 | db | Completed | [Account deletion grace period and cancel](execution-plan/archive/phase-54.md) | 265–266 | Accepted and archived (2026-11-09); one migration on production at the close, after the manual dump and the `internal.dispatch_backups()` rehearsal; mi-1, mi-2 and mi-3 closed; nothing new deferred. |
+| Phase 55 | app | Planned | [Real-use basket: create outside a Grid, test timing and Next.js, dialog fit, half-Grid placement, complete-Bit urgency and Promote, aging rules](#phase-55--real-use-basket-app) | 267–272 | Waits for none; runs beside Phase 56. Workflow trial (#8): one Opus `/run-task` session per task, no advisory session. Flow review: [Phases 55–56](reviews/phase-55-56-flow-review.md). |
+| Phase 56 | db | Planned | [Supabase CLI v3, Favorites storage, restore list by date; first close without the manual dump](#phase-56--cli-v3-favorites-storage-restore-list-db) | 273–275 | Waits for none; runs beside Phase 55. One migration and the backup function at its close. Flow review: [Phases 55–56](reviews/phase-55-56-flow-review.md). |
 
 ## Theme Realization Task Sets
 
@@ -929,6 +936,488 @@ migration reached production at the close, after the manual dump and the
 deferred.
 
 
+## Real-Use Basket and DB Side Line — Phases 55–56
+
+Authority: the real-use feedback
+[DECISION](brainstorming/2026-11-10-real-use-feedback/DECISION.md) "Phases"
+(2026-11-11), "After the mockup", "Workflow trial in Phase 55" and "Phases 55
+and 56 promoted" (user, 2026-12-12), with P1-1, P2 (Promote to Node), P4-5,
+P4 "Small-fix basket now" and "Sidebar zone B"; the mockup's
+[DECISION](brainstorming/2026-11-10-default-theme-concept/DECISION.md)
+"Completion rule" (2026-11-18), "Aging and deadlines" and "Aging pause"
+(2026-11-19) and "Zone B favorites" (read only: the limit is a screen rule);
+the account-backup [DECISION](brainstorming/2026-11-01-account-backup/DECISION.md)
+§Retiring the manual dump (B17); SCHEMA
+[Real-use amendment](SCHEMA.md), nodes (`favoriteOrder`, Completion),
+§Constraints, §Exposed functions, [Favorites](SCHEMA.md#favorites), §Locks,
+§Account backup (backup list, Format versions), Hook 1 and Key Queries (Node
+completion check, Global urgency, Aging state); SPEC
+[Real-Use Amendment](SPEC.md#real-use-amendment--2026-12-12), Quick Capture
+Create, Bit Detail Popup, Complete Bit urgency, §Feedback copy (Dialogs and
+shell), §Account backup (Restore) and §Environments And Hosting (Migrations,
+Backup); PLANNING_STANDARD §5.2 Phases 55–56 row and §6; CLAUDE.md
+§Workflow (Gates, Lanes and waits, Production, Backup).
+
+Flow review: [Phases 55–56 flow review](reviews/phase-55-56-flow-review.md)
+covers both phases.
+
+### Lanes and phase waits
+
+| Phase | Lane | Waits for |
+|---|---|---|
+| 55 | app | None. Runs beside Phase 56 |
+| 56 | db | None. Runs beside Phase 55 |
+
+The visual stage's `/craft-docs` waits until Phases 55 and 56 close and their
+results are reviewed with the user (DECISION "The visual stage waits", user
+2026-12-12); Phase 55's close also decides the visual phases' workflow
+(DECISION "Workflow trial in Phase 55"). The order after these two is in the DECISION "Phases"; each later phase
+gets its number, contents and merges at its own `/craft-docs`.
+
+Both phases change `package.json` and `pnpm-lock.yaml` (Task 268: Next.js;
+Task 273: the Supabase CLI), and Task 274 adds `favoriteOrder` to the `Node`
+type, which every Phase 55 test factory that builds a `Node` must then carry.
+The phase that merges second takes `main`, runs `pnpm install`, fixes what the
+other side's change asks of its own files and runs its full gate again
+(Shared-File Register, `cross-lane`). Task 273 records whether CLI v3 changes
+the shared local stack for the app lane (its Files and actions).
+
+After the Phase 55 merge (a framework upgrade), a short production check
+signed in: Home, a Grid, the Calendar and a Bit popup load with no console
+error; the Phase 55 ledger records it.
+
+**Out of scope, from the mockup:** the two urgency levels (card family phase);
+the R14 Pool alignment and Phase 51 mi-6 (dropped: the Calendar Pool is
+redesigned and Inbox status display B removes the per-row `Check again`); the
+other DB work the mockup made (built-in Nodes sidebar-only, the one-step
+staging type change, Trash restore beside an archived parent, retiring
+Bit-only archive, the Calendar Node, the Bit span), each placed right before
+the screen phase that uses it (expand rule); every look change.
+
+## Phase 55 — Real-use basket (app)
+
+Rule changes and fixes that leave the look as it is (DECISION "Phases",
+Phase 55). Branch `phase-55/real-use-basket`.
+
+**Workflow trial (user, 2026-12-12; workflow issue #8):** each task runs in one
+Opus (effort high) `/run-task` session with no advisory session; spec-complete
+pieces go to single-use Sonnet `worker` subagents; an `expert` subagent
+reviews the work plan, every stage that changes logic and the finish, written
+in the ledger as `Review (expert, …)`. The close compares the phase with
+Phases 51–54 (user relays, rounds to acceptance, defects after acceptance,
+usage per task, the user's sense of it). The visual task size rule
+("Visual task size") starts with the first visual phase, not here.
+
+**Task order:** 267 → 268 → 269 → 270 → 271 → 272, each waiting for the one
+before (267, 269 and 270 share the create dialogs and `grid-runtime.tsx`; 271
+and 272 share `bit-card.tsx`; 268 changes the framework under all of them).
+
+### Shared rules for every Phase 55 task
+
+- **Gates:** the CLAUDE.md gate without `pnpm test:db` and `pnpm check:edge`
+  on every task; the phase close runs both once under the Local Supabase
+  rule. Until Task 268 lands, every gate names the Phase 53 mi-5 test and its
+  result.
+- **Database:** no task edits `supabase/`, adds a migration or resets the
+  local database; a task seeds again after a DB-lane reset. A task that finds
+  it needs SQL stops and reports to the user.
+- **Look:** no colour, size, spacing or motion changes beyond what a task
+  names; the urgency levels stay three. Pure rules live in `src/lib/utils/`
+  with unit tests (SPEC Architecture Decision 14).
+- **Checks:** the agent runs every functional check (tests, and the isolated
+  Playwright browser on local Supabase seeded by
+  `scripts/dev-fixtures/inbox-triage.js`). Only Task 269 has a user visual
+  checkpoint (PLANNING_STANDARD §5.2).
+- **Review:** the workflow trial above; every task gets an `expert` review of
+  its finish before acceptance.
+- **Production:** no migration, so the merge is the deploy.
+- **Daily-use findings:** a bug the user finds in real use during the phase
+  goes into the Phase 55 ledger; the user decides by its size whether it joins
+  this phase or is deferred.
+
+### Task 267: [ ] Create from outside a Grid (R23)
+
+**Files and actions:**
+- `src/components/layout/grid-runtime.tsx` and test: on a system Node's route
+  (`systemRole` `inbox` or `archive_view`), Add Node creates at L0
+  (`parentId` null, level 0, L0 occupancy) and Add Bit opens the dialog with
+  the parent selector required and no default parent; a system Node is never
+  passed as a dialog parent. Every place that reads the routed Node for a
+  create follows: the Node dialog's `level` (L0's fields, so no Deadline field
+  appears for a Node going to Home), the parent-deadline check (none for L0),
+  the Bit's `effectiveParentId` (the chosen parent only) and the
+  no-empty-cell `{target}` (`Home` for a Node). Ordinary routes are
+  unchanged.
+- `src/components/calendar/parent-node-selector.tsx` and test: list only live
+  ordinary Nodes, levels 0–2: leave out `systemRole !== null`, `deletedAt`,
+  `archivedAt` and every Node below a left-out one, at every drill level.
+- `src/app/calendar/layout.tsx` and test: the Calendar creates keep their
+  targets (Node at L0; Bit under the drilled-into Node) and use the same
+  selector rules: a drilled-into Node that fails them (the Inbox, the Archive,
+  a trashed or archived Node) is not preselected, and the selector opens with
+  no parent.
+- `src/lib/feedback/create-refusal.ts`, `src/lib/copy/feedback.ts` and tests:
+  the create-refusal lines of SPEC §Feedback copy (a retry can change it:
+  `Try again`; `invalid_target`, `parent_inactive`, `not_found`: the
+  `can't hold it` line; `deadline_exceeds_parent`: the existing deadline
+  line, matched by its `DeadlineConflictError` from `supabase-store.ts`, and
+  tested with the server's refusal, not a hand-made code; `account_limit` as
+  today).
+
+**Dependencies:** this phase's lifecycle gate.
+
+**Authority:** R23; P4 "Small-fix basket now"; SPEC Quick Capture Create
+(Outside a Grid, Parent selector) and §Feedback copy; real-use `NOTES.md`
+"R23 and R24 code check".
+
+**Observable acceptance:** on the Inbox page, Add Node creates a Node on Home
+and Add Bit asks for a parent; neither creates a Scratch nor shows a refusal;
+on the Archive page both work the same way, and the Node dialog there shows
+Home's fields (no Deadline field); with the Calendar Pool drilled into the
+Inbox or the Archive, Add Bit opens the selector with no parent; the parent
+selector, from Home, the Inbox, the Archive and the Calendar, never offers the
+Inbox, the Archive, a trashed or archived Node, or a Node inside one; a create refused for
+`invalid_target` (forced) shows the `can't hold it` line without `Try again`,
+and an unknown outcome still shows `Try again`.
+
+**Verification:** gate; unit tests for the target choice per route and the
+selector filter; a test per refusal code; an isolated-browser check by the
+agent of both pages and the selector.
+
+**Commit message:** `fix(create): treat system Node pages as outside a Grid and hide system Nodes from the parent selector`.
+
+### Task 268: [ ] Test timing and the Next.js recheck (Phase 53 mi-5, Phase 51 mi-3)
+
+**Files and actions:**
+- `src/components/triage/triage-workspace.test.tsx` (and the test helpers it
+  uses): find why "renders the dedicated DP-VQ01 surface paused with every
+  full source-labeled draft" fails under full-suite load (the deferred row's
+  lead: it does not wait for the state change behind the `Copied` button);
+  make it wait on the observable state, not on time; no product change unless
+  the cause is in product code, which then stops for the user.
+- `package.json`, `pnpm-lock.yaml`: `next` and `eslint-config-next` (pinned
+  together, 16.2.1 today) to the latest 16.x release at the task's start; fix
+  only what the upgrade breaks.
+- Recheck Phase 51 mi-3 on the production build (`pnpm build` and `next
+  start`): a cold load of `/calendar/monthly?bit=<missing id>`, `/?bit=<id>`
+  then `Esc`, and `/trash?bit=<archived Bit id>`.
+
+**Dependencies:** Task 267.
+
+**Authority:** `Issues_Deferred.md` rows Phase 53 mi-5 ("Fix the test in the
+FE/Visual pass", user 2026-11-09) and Phase 51 mi-3 ("Recheck at the next
+Next.js upgrade", user 2026-11-05); DECISION "Phases" (Phase 55 basket) and
+"Phases 55 and 56 promoted" (the upgrade itself, user 2026-12-12).
+
+**Observable acceptance:** five consecutive full `pnpm test` runs pass with
+that test included; the app runs on the new Next.js version with the full
+gate green and no new console error on Home, a Grid, the Inbox, the Calendar
+and Trash; the ledger records the mi-3 recheck result per route. If the three
+loads remove `?bit=` and close the popup, mi-3 goes to the user to close; if
+not, the result goes to the user, who decides its size (no hook-local
+workaround: Phase 51 rejected A2).
+
+**Verification:** gate five times for the test; the production-build loads by
+the agent.
+
+**Commit message:** `chore(deps): move to the latest Next.js 16 and stabilize the DP-VQ01 workspace test`.
+
+### Task 269: [ ] Create and edit dialogs fit the window (R24 interim)
+
+**Files and actions:**
+- `src/components/grid/create-node-dialog.tsx`,
+  `src/components/grid/create-bit-dialog.tsx`,
+  `src/components/grid/edit-node-dialog.tsx` and their tests (and the shared
+  dialog primitive only if the fit cannot be done per dialog): header (title)
+  and footer (buttons) stay in view; the fields between them scroll inside
+  with the scrollbar chrome hidden, in every theme; the dialog height is capped
+  by the viewport. The four-row icon grid and the description field keep their
+  look (the redesign is the P4 phase).
+
+**Dependencies:** Task 268.
+
+**Authority:** R24; P4 "Dialogs fit the window" (interim only, "Small-fix
+basket now"); SPEC Quick Capture Create (Fit).
+
+**Observable acceptance:** at 1920×960 (a 1920×1080 screen's content area)
+and at 1024×768, the Create Bit dialog with the parent selector open, the
+Create Node dialog and the Edit Node dialog show their title and buttons
+without page zoom; the fields scroll inside by wheel, touch and keyboard
+(Tab into a hidden field scrolls it into view); in `retro-mac`, `neumorphism`
+and `claymorphism`, light and dark, nothing overflows.
+
+**Verification:** gate; tests that the header and footer sit outside the
+scroll region; the agent's checks at both sizes in all four themes; the user's
+visual check of the three dialogs in `griddo` light at 1920×960 in the
+prepared window.
+
+**Commit message:** `fix(dialogs): keep create and edit dialog actions in view with an inner scroll`.
+
+### Task 270: [ ] Start new items in their own half of the Grid (P4-5)
+
+**Files and actions:**
+- A new pure function in `src/lib/utils/` (beside `bfs.ts`) and its test:
+  given the occupied cells and the kind (Node or Bit), return the first empty
+  cell of the kind's half (Node columns 0–8, Bit columns 9–17) in reading
+  order, then of the other half in the same order, else none.
+- `src/components/layout/grid-runtime.tsx` and `src/app/calendar/layout.tsx`
+  and tests: every dialog create in `auto` placement uses it; an edit-mode
+  empty-cell create keeps its cell; `findNearestEmptyCell` stays for its
+  other callers (drag moves, Show on Grid).
+- `create-node-dialog.tsx`, `create-bit-dialog.tsx`: the description lines of
+  SPEC §Feedback copy.
+
+**Dependencies:** Task 269.
+
+**Authority:** P4-5; SPEC Quick Capture Create (Placement) and §Feedback copy.
+
+**Observable acceptance:** on an empty L1 Grid, three new Nodes land in
+columns 0, 1, 2 of row 0 and three new Bits in columns 9, 10, 11 of row 0;
+with the left half full, a new Node takes the right half's first empty cell;
+with both full, the dialog shows the no-empty-cell line and keeps the title;
+a create on an edit-mode empty cell lands in that cell; from the Calendar and
+from L0 the same rule holds in the target Grid.
+
+**Verification:** gate; unit tests for both halves, overflow and full;
+the agent's browser check of the five cases.
+
+**Commit message:** `feat(grid): place new Nodes from the left half and new Bits from the right half`.
+
+### Task 271: [ ] A complete Bit has no urgency; Promote without Chunks (R11, P2)
+
+**Files and actions:**
+- `src/components/grid/bit-card.tsx` and test: no urgency blink for a Bit
+  with `status === "complete"`, and no past-deadline `Done?` overlay on it
+  (its question is already answered); the rest of the completed look,
+  the date colour included, is unchanged (card family phase).
+- `src/hooks/use-global-urgency.ts` and test: leave out complete Bits.
+- `src/components/bit-detail/bit-detail-popup.tsx` and test: drop `hasChunks`
+  from `canPromote`; the other conditions stay.
+
+**Dependencies:** Task 270.
+
+**Authority:** R11; P2 "Promote to Node"; SPEC Complete Bit urgency, Bit
+Detail Popup (Promote to Node); SCHEMA Key Queries (Global urgency), Hook 9.
+
+**Observable acceptance:** a complete Bit due tomorrow does not blink on the
+Grid, and with it as the only near-deadline item the Calendar sidebar dot does
+not show; a complete Bit past its deadline shows no `Done?` overlay; marking it active again brings both back; a Bit without Chunks in an
+L1 Grid offers Promote to Node and becomes an empty Node in the same cell; a
+Bit in an L2 Grid or with a title over 100 characters still does not offer it.
+
+**Verification:** gate; tests for the three changes; the agent's browser
+check, Promote included on local Supabase.
+
+**Commit message:** `fix(grid): stop urgency on complete Bits and allow promoting a Bit without Chunks`.
+
+### Task 272: [ ] Aging rules (P1-1 with the mockup's amendments)
+
+**Files and actions:**
+- `src/lib/utils/completion.ts` and test: Node completion by SCHEMA (direct
+  live Nodes and Bits, recursive, empty Nodes left out, level 0 never), over
+  the snapshot's Nodes and Bits.
+- `src/lib/utils/aging.ts` and test, `src/lib/constants.ts`: thresholds 0–6 /
+  7–13 / 14+; the item's age as SCHEMA Key Queries (Aging state) defines it
+  (a Node's latest `mtime` over every live depth); no state for a system
+  Node, an item with a deadline, a complete Bit or a complete Node. The
+  filter values stay.
+- The aging read: one account-wide pass per snapshot change (a hook over the
+  snapshot, not a walk per card render) computes each Node's age and
+  completion; `src/components/grid/node-card.tsx`, `bit-card.tsx`,
+  `grid-view.tsx` and `src/components/triage/hierarchy-explorer.tsx` (which
+  renders the same cards in the Inbox Explorer) read it, with tests. The
+  cards fade where they do today (the Grid and the Inbox Explorer); Calendar,
+  search and Trash show none.
+- No seed change (the fixture lives in `supabase/seed.sql`, DB lane): ages
+  are set in unit and component tests with an injected clock; the browser
+  check moves Playwright's clock past the thresholds on the seeded data for
+  the thresholds, deadline and complete cases (the server stamps `mtime`, so
+  the depth and completion cases are component tests only).
+
+**Dependencies:** Task 271.
+
+**Authority:** P1-1 rules a–e; DECISION "Phases 55 and 56 promoted" (aging as
+promoted); mockup "Completion rule", "Aging and deadlines", "Aging pause";
+SCHEMA nodes Completion, Hook 1 (age note), Key Queries (Node completion
+check, Aging state).
+
+**Observable acceptance:** with the clock moved forward: a Bit untouched for
+6 days is fresh and for 7 stagnant, 14 neglected; the same Bit with any deadline, ahead or past, or
+complete, is fresh; an L0 Node whose own `mtime` is 20 days old but with a Bit
+two levels down edited today is fresh; an L1 Node whose direct Nodes and
+Bits are all complete is fresh (an L0 Node never completes, so it ages by its
+age); an L1 Node without its own deadline whose open Bits all have deadlines
+still ages by its age (only an item's own deadline pauses it); a Node with an empty child Node and one active Bit
+ages by its age; the Inbox and the Archive never fade; an Inbox Explorer
+card follows the same rules as its Grid card.
+
+**Verification:** gate; unit tests for completion and aging over every
+case above; the agent's browser check on seeded data.
+
+**Commit message:** `feat(grid): age items weekly over every depth and pause aging for deadlines and completion`.
+
+## Phase 56 — CLI v3, Favorites storage, restore list (db)
+
+Branch `phase-56/favorites-storage`. Current workflow: a Sonnet `/run-task`
+working session with an Opus advisory session per task (workflow issue #8 is
+on hold here).
+
+**Task order:** 273 → 274 → 275 (274 runs on the new CLI; 275 shares the
+phase's production close with 274).
+
+### Shared rules for every Phase 56 task
+
+- **Gates:** the full CLAUDE.md gate, `pnpm test:db` and `pnpm check:edge`
+  included, on every task.
+- **SQL and Edge Function:** as the Phase 52–54 shared rules: the SQL
+  function checklist (PLANNING_STANDARD §6), cross-account and concurrency
+  tests, refusal tests that send the refused request, and an `expert` review
+  before acceptance of every task that changes `supabase/`.
+- **Local Supabase:** the CLAUDE.md rules; the app lane (Phase 55) seeds again
+  after this lane's resets.
+- **Checks:** the agent runs every functional check; only Task 275 has a user
+  visual checkpoint (PLANNING_STANDARD §5.2).
+- **Production close** (CLAUDE.md §Workflow Production and Backup; first
+  close without the manual dump; the steps Phase 54's rehearsal used): after
+  the user's approval, and between 00:00 and 16:30 UTC (09:00–01:30 KST,
+  outside the 17:00 UTC dispatch):
+  1. Confirm the previous 17:00 UTC run succeeded for every backup target
+     (`internal.backup_targets()`: signed-in OAuth accounts, no guests, none in
+     deletion grace). Each target's latest dated file before today's date
+     stays as its pre-migration backup (the previous date's when the account
+     changed before that run, an older one when it did not), since today's
+     writes go only to today's date; a target created since that run has
+     none, and the ledger counts it instead of stopping. The recovery point is
+     that run: the 17:00 UTC run after the migration overwrites today's file,
+     step 2's included, so the close starts early in the window (09:00 KST)
+     to keep the gap short; if the owner does not use Grid between that run
+     and the close, the gap is none. The ledger records the kept date.
+  2. Run `internal.dispatch_backups()` once as `postgres` and poll one
+     read-only count query every 10 s for at most 5 minutes: every target has
+     `last_checked_at` at or after the start and result `written` or
+     `unchanged`. A failure or a timeout stops for the user. The ledger
+     records the counts only.
+  3. The migration of Task 274 (`db push --skip-vault`, Vault digests
+     unchanged), then the Security Advisor read; the function of Task 275
+     (`secrets list` names and digests unchanged); then the merge.
+  The ledger records each step's time and result.
+
+### Task 273: [ ] Supabase CLI v3
+
+**Files and actions:**
+- `package.json` (`supabase` dev dependency, pinned) and `pnpm-lock.yaml`: the
+  latest 3.x release at the task's start. Read its release notes from 2.121.0
+  on first and record the breaking changes that touch this repository in the
+  ledger.
+- `supabase/config.toml`, `scripts/backup-vault.mjs`, `package.json` scripts
+  (`test:db`, `db:types`) and any script that calls the CLI: only what v3
+  requires.
+- `src/lib/db/database.types.ts`: regenerate with `pnpm db:types`; any diff
+  is explained in the ledger.
+- The shared local stack (Phase 55 runs beside): record whether v3 changes the
+  local keys, ports or the `supabase status -o env` names that
+  `scripts/dev-fixtures/inbox-triage.js` reads, and whether the 2.121 CLI of
+  the app lane's worktree still reads and resets a stack v3 started. If not,
+  the Phase 55 ledger gets a note: its close runs `pnpm test:db` only after
+  Phase 56 has merged and Phase 55 has taken `main`.
+
+**Dependencies:** this phase's lifecycle gate.
+
+**Authority:** DECISION "Phases" (Phase 56: Supabase CLI v3); CLAUDE.md
+§Workflow (Gates, Local Supabase, Production).
+
+**Observable acceptance:** `supabase --version` prints 3.x; from a stopped
+stack, `supabase start`, `pnpm test:db`, `pnpm check:edge` and the full gate
+pass; the generated types are unchanged or their diff is explained; the
+commands the production close uses (`db push --skip-vault`, `functions
+deploy`, `secrets list`, `db dump` for an emergency) exist in v3 with the
+same meaning (read from `--help`, nothing run against production).
+
+**Verification:** gate; the commands above with their output in the ledger.
+
+**Commit message:** `chore(supabase): move the pinned Supabase CLI to v3`.
+
+### Task 274: [ ] Favorites storage (R6)
+
+**Files and actions:**
+- A new migration in `supabase/migrations/`: `nodes.favorite_order` (nullable
+  integer), its CHECKs and the deferrable unique constraint (SCHEMA
+  §Constraints);
+  `set_favorite(p_node_id, p_position)` by SCHEMA
+  [Favorites](SCHEMA.md#favorites): `security definer` owned by
+  `griddo_writer`, `execute` for `authenticated` only, the §6 checklist, the
+  deferrable unique constraint deferred while it renumbers;
+  `internal.undo_placement` and both `reconcile_undo_*` functions replaced so
+  their Node row comparison leaves out `favorite_order` on both sides (SCHEMA
+  Favorites, expand); `restore_account()` replaced with `favorite_order` in its
+  column list (SCHEMA §Account backup, Format versions).
+- `supabase/tests/`: a Favorites suite with the SCHEMA tests (dense
+  numbering and a gap closed, refusals, the CHECK, the deferrable unique
+  constraint, cross-account, concurrency, change set, `mtime` unchanged and
+  `version` + 1 exactly on the Nodes whose place changed); the restore suite
+  gains a file with Favorites and a file from before the column; the
+  placement Undo suite gains an Undo whose Node row has no `favorite_order`
+  (`applied`) and its reconcile.
+- `src/lib/db/database.types.ts` (generated), `src/lib/db/schema.ts` (Zod,
+  SCHEMA §Zod; `createNodeSchema` and `updateNodeSchema` omit
+  `favoriteOrder`), the snapshot row converter, `src/lib/db/datastore.ts`
+  (`setFavorite`) and `src/lib/db/supabase-store.ts` with tests; every place
+  that builds a `Node` object (one production file and about 25 test
+  factories) gains `favoriteOrder: null`. No component or hook calls
+  `setFavorite`.
+
+**Dependencies:** Task 273.
+
+**Authority:** R6, "Sidebar zone B", DECISION "Phases 55 and 56 promoted";
+SCHEMA nodes (`favoriteOrder`), §Constraints, §Exposed functions, Favorites,
+§Locks, Hook 1, §Account backup (Format versions).
+
+**Observable acceptance:** the database suites prove every SCHEMA Favorites
+test; a restore of a file with Favorites brings them back in order, and of a
+file from before the column restores none; the code on `main` before this
+task (checked out once), against the migrated local database, loads the
+snapshot without error and places a Node from the Inbox and undoes it
+(expand); the app shows no change.
+
+**Verification:** gate; `expert` review of the migration and tests.
+
+**Commit message:** `feat(db): add Favorites storage on nodes with set_favorite()`.
+
+### Task 275: [ ] Restore list by backup date (Phase 53 mi-3)
+
+**Files and actions:**
+- `supabase/functions/_shared/backup-list.ts` and its tests: `at` from the
+  file name (a daily file's date slot at 00:00 UTC, a pre-restore file's
+  time), never `lastModified`; order by `at`, then `name`.
+- The backup dialog's list (`src/components/layout/backup-dialog.tsx` or the
+  component that renders the entries) and test: a daily entry shows its
+  date and weekday, formatted in UTC from the file name (SPEC §Feedback copy,
+  backup list entry, daily), with no time; pre-restore entries keep their time;
+  the restore confirmation names that date. The data matches what the account
+  phase's list needs (`2026-11-17-korean-first` "Restore list", amended
+  2026-12-12), so that phase changes only the look.
+- `scripts/backup-ops/copy-account.mjs` header: drop the note that copied
+  files show the copy time.
+
+**Dependencies:** Task 274.
+
+**Authority:** Phase 53 mi-3 (deferred row); DECISION "Phases 55 and 56
+promoted" (moves to Phase 56; daily rows show a date, not a time); SCHEMA §Account backup (backup list `at`);
+SPEC §Account backup (Restore), §Feedback copy.
+
+**Observable acceptance:** with local storage holding three daily files whose
+objects were copied (new last-modified times) and one pre-restore file, the
+list shows the three by their dates, newest date first, and the pre-restore
+entry by its own time, regardless of copy order; the same date shows with the browser's time zone
+set west and east of UTC; a client from before this task still renders the
+list (the field names are unchanged).
+
+**Verification:** gate, `check:edge`; tests for the ordering; `expert`
+review; the user's visual check of the list in `griddo` light in the prepared
+window.
+
+**Commit message:** `fix(backup): list daily backups by their date, not the copy time`.
+
 ## Phases 36–40 — Retired
 
 Retired as superseded by feedback F28 (user, 2026-10-20/22): the theme set
@@ -980,12 +1469,12 @@ This register covers every implementation/test path declared by two or more task
 | `pool-component-test` | `src/components/triage/scratch-pool.test.tsx` | 101 plus every `pool-component` writer |
 | `staging-component` | `src/components/triage/staging-zone.tsx`; `src/components/triage/staging-zone.test.tsx` | 133, 142, 145, 146, 147, 148, 176A; STAGING, 246 |
 | `drag-token` | `src/components/triage/triage-drag-token.tsx`; `src/components/triage/triage-drag-token.test.tsx` | 133, 142; STAGING |
-| `explorer-component` | `src/components/triage/hierarchy-explorer.tsx` | 134, 149–158, 210; EXPLORER, PLACE, 247; Phase 51: 253 |
+| `explorer-component` | `src/components/triage/hierarchy-explorer.tsx` | 134, 149–158, 210; EXPLORER, PLACE, 247; Phase 51: 253; Phase 55: 272 |
 | `explorer-component-test` | `src/components/triage/hierarchy-explorer.test.tsx` | 101, 134, 149–158, 210; EXPLORER, PLACE, 247; Phase 51: 253 |
 | `explorer-results` | `src/components/triage/grid-explorer-search-results.tsx`; `src/components/triage/grid-explorer-search-results.test.tsx` | 151, 158, 171A (conditional); EXPLORER, PLACE, 247 |
-| `actual-node-card` | `src/components/grid/node-card.tsx` | 155, 156, 157, 179A; EXPLORER, PLACE only after their exact Q01 approval; 247 (Undo slot); Phase 51: 251 |
+| `actual-node-card` | `src/components/grid/node-card.tsx` | 155, 156, 157, 179A; EXPLORER, PLACE only after their exact Q01 approval; 247 (Undo slot); Phase 51: 251; Phase 55: 272 |
 | `actual-node-card-test` | `src/components/grid/node-card.test.tsx` | 101, 155, 156, 157, 179A; EXPLORER, PLACE only after their exact Q01 approval; 247 (Undo slot); Phase 51: 251 |
-| `actual-bit-card` | `src/components/grid/bit-card.tsx` | 155, 156, 157, 176, 179A; EXPLORER, PLACE only after their exact Q01 approval; 247 (Undo slot) |
+| `actual-bit-card` | `src/components/grid/bit-card.tsx` | 155, 156, 157, 176, 179A; EXPLORER, PLACE only after their exact Q01 approval; 247 (Undo slot); Phase 55: 271, 272 |
 | `actual-bit-card-test` | `src/components/grid/bit-card.test.tsx` | 101, 155, 156, 157, 176, 179A; EXPLORER, PLACE only after their exact Q01 approval; 247 (Undo slot) |
 | `theme-realization-test` | `src/components/triage/inbox-triage-theme-realization.test.tsx` | THEMES, 176A, 179A, 210, 211; 166 creates, later writers extend while preserving earlier assertions; 241, 245–247 |
 | `theme-transition-test` | `src/app/theme-transition.test.ts` | CONFORM, 241 |
@@ -1005,41 +1494,43 @@ This register covers every implementation/test path declared by two or more task
 | `archive-coordinator` | `src/hooks/use-archive-scratch.ts`; `src/hooks/use-archive-scratch.test.ts` | 161, 162, 171A |
 | `runtime-fixture-test` | `src/components/layout/grid-runtime.test.tsx` | 101, 163; proposed P31-R01 only after Q03 repair approval; 244, 248, 249; Phase 51: 252, 253 (conditional) |
 | `saas-db-tests` | `supabase/tests/helpers/*`; `supabase/tests/coverage.db.test.ts` | 213, 216, then every task that adds a database function; Phases 52–54: 256, 257, 260, 261, 265 |
-| `saas-zod` | `src/lib/db/schema.ts`; `src/lib/db/schema.test.ts`; `src/lib/db/boundary-cases.ts` | 214 |
+| `saas-zod` | `src/lib/db/schema.ts`; `src/lib/db/schema.test.ts`; `src/lib/db/boundary-cases.ts` | 214; 274 |
 | `saas-snapshot` | `src/lib/db/snapshot-store.ts` and test | 217, 226, 227, 231, 233; 256 (parser test), 258 (`backup` value) |
-| `saas-store` | `src/lib/db/supabase-store.ts` and test | 226, 227, 231, 232, 233, 249 (no-op removal) |
-| `saas-datastore` | `src/lib/db/datastore.ts` | 226, 227, 228, 230; 249, 243 (development-only injection wrapper) |
+| `saas-store` | `src/lib/db/supabase-store.ts` and test | 226, 227, 231, 232, 233, 249 (no-op removal); 274 |
+| `saas-datastore` | `src/lib/db/datastore.ts` | 226, 227, 228, 230; 249, 243 (development-only injection wrapper); 274 |
 | `saas-dexie` | `src/lib/db/indexeddb.ts` | 226, 227, 230; 249 if Phase 46 has not removed the file |
 | `saas-dnd` | `src/hooks/use-dnd.ts` | 227, 232; 248, 249 |
-| `saas-bit-detail` | `src/components/bit-detail/bit-detail-popup.tsx` | 227, 232; Phase 51: 252 (unavailable Bit) |
+| `saas-bit-detail` | `src/components/bit-detail/bit-detail-popup.tsx` | 227, 232; Phase 51: 252 (unavailable Bit); Phase 55: 271 |
 | `saas-env-example` | `.env.local.example` | 213, 217, 236; 255 |
 | `saas-session` | `src/lib/auth/session.ts` | 228, 235, 236, 238; 249 (stops passing the reserved block); 266 (cancel) |
 | `saas-frame` | `src/components/layout/app-frame.tsx` and test | 228, 234, 235, 236, 238; Phase 51: 252 (shared screen block); 262 (restoring screen mount), 266 (deletion-grace dialog) |
 | `saas-sidebar` | `src/components/layout/sidebar.tsx`; `src/components/layout/account-button.tsx` | 232 (kept toast in `sidebar.tsx`), 234, 235; 248 (Home button and order); Phase 51: 252 (disabled `+`); Phase 52: 258 (`Backup` button; app lane in parallel, so 258 merges `main` when it starts and the lane that merges second resolves the conflict) |
 | `saas-providers` | `src/app/providers.tsx` | 228, 232; 244 (Toaster position, colour, stack limit) |
-| `feedback-copy` | `src/lib/copy/feedback.ts` | 228, 232, 235, 236, 238; 244 (creates it if first), 245; Phase 51: 252; 258, 262, 266 |
-| `saas-db-types` | `src/lib/db/database.types.ts` (generated) | 214 and every task that adds a migration; 256, 260, 265 |
+| `aging-and-cards` | `src/components/grid/bit-card.tsx`, `node-card.tsx` and tests; `src/lib/utils/aging.ts`, `completion.ts` | Phase 55: 271, 272 |
+| `node-type` | `src/lib/db/schema.ts` (`Node`) and every `Node` test factory | Phase 56: 274 adds `favoriteOrder`; Phase 55 tasks that add factories carry it after merging `main` |
+| `feedback-copy` | `src/lib/copy/feedback.ts` | 228, 232, 235, 236, 238; 244 (creates it if first), 245; Phase 51: 252; 258, 262, 266; Phase 55: 267; Phase 56: 275 (if the daily entry line lives there) |
+| `saas-db-types` | `src/lib/db/database.types.ts` (generated) | 214 and every task that adds a migration; 256, 260, 265; 273, 274 |
 | `saas-supabase-config` | `supabase/config.toml`; `supabase/seed.sql` | 213, 229, 236; 255 (Vault and edge secrets from `.env.local`); 256 (`[db.vault]` removed, Vault entries by a local script) |
 | `inbox-copy-saas` | `src/lib/copy/inbox-triage.ts` | 227, 230 (orphan copy); 245, 246, 247 |
-| `saas-hooks` | the 17 hook files of Task 226 | 226, 227, 230; 245 (`use-scratch-breakdowns.ts`), 246 (`use-staged-candidates.ts`), after Phase 45 |
+| `saas-hooks` | the 17 hook files of Task 226 | 226, 227, 230; 245 (`use-scratch-breakdowns.ts`), 246 (`use-staged-candidates.ts`), after Phase 45; Phase 55: 271 (`use-global-urgency.ts`), 272 (the aging hook) |
 | `state-switch` | the development state switch (feedback F30) | 243 creates it; 231, 233 extend it; 245–247 consume it; 258, 262, 266 extend it |
-| `cross-lane` | `package.json`; `pnpm-lock.yaml`; `src/lib/constants.ts` | 213, 217, 230, 239 (`APP_NAME`) and the feedback lane (243 `DISPLAY_DELAY_MS`, 248 `APP_NAME` and breadcrumb timings), which may run at the same time. Mutex rule 1 cannot serialize two worktrees; the lane that merges second resolves the conflict when it merges `main`. |
+| `cross-lane` | `package.json`; `pnpm-lock.yaml`; `src/lib/constants.ts` | Phase 55: 268 (Next.js), 272 (aging thresholds); Phase 56: 273 (CLI), side by side, the second to merge runs `pnpm install` and its gate again; earlier: 213, 217, 230, 239 (`APP_NAME`) and the feedback lane (243 `DISPLAY_DELAY_MS`, 248 `APP_NAME` and breadcrumb timings), which may run at the same time. Mutex rule 1 cannot serialize two worktrees; the lane that merges second resolves the conflict when it merges `main`. |
 | `feedback-status` | `src/components/feedback/*`; `src/hooks/use-display-delay.ts` and tests | 243 creates; 232 (group-3 loader), 245–248 consume |
 | `color-theme` | `src/lib/color-themes.ts`; `src/stores/color-theme-store.ts` and test; `src/components/layout/color-theme-toggle.tsx`; `src/app/layout.tsx` | 241; 239 (`layout.tsx` metadata) |
-| `grid-shell` | `src/components/layout/grid-runtime.tsx`; `src/components/layout/breadcrumbs.tsx`; `src/components/layout/breadcrumb-deadline.tsx`; `src/components/grid/grid-view.tsx`; `src/hooks/use-grid-actions.ts`; `src/lib/grid-dnd.ts` and their tests | 244 (`grid-runtime.tsx`), 248, 249, and any SaaS task that names one of them; Phase 51: 251 (`grid-view.tsx`), 252 (`grid-runtime.tsx`, `breadcrumbs.tsx` conditional), 253 (`grid-runtime.tsx`) |
+| `grid-shell` | `src/components/layout/grid-runtime.tsx`; `src/components/layout/breadcrumbs.tsx`; `src/components/layout/breadcrumb-deadline.tsx`; `src/components/grid/grid-view.tsx`; `src/hooks/use-grid-actions.ts`; `src/lib/grid-dnd.ts` and their tests | 244 (`grid-runtime.tsx`), 248, 249, and any SaaS task that names one of them; Phase 51: 251 (`grid-view.tsx`), 252 (`grid-runtime.tsx`, `breadcrumbs.tsx` conditional), 253 (`grid-runtime.tsx`); Phase 55: 267, 270 (`grid-runtime.tsx`), 272 (`grid-view.tsx` if it supplies the age) |
 | `toast-anchor` | `src/hooks/use-toast-anchor.ts` and test; `src/stores/toast-anchor-store.ts` | 244 creates; 248 extends |
 | `cross-lane-tooling` | `tsconfig.json`; `vitest.config.ts`; the ESLint config; `package.json` scripts and the Deno pin | 255. The app lane may also touch these; the lane that merges second resolves the conflict when it merges `main` |
-| `backup-edge` | `supabase/functions/backup/*`; `supabase/functions/_shared/*` and tests | 255 creates; 257, 261 |
-| `backup-client` | `src/lib/backup/backup-client.ts`; `src/hooks/use-backup.ts`; `src/components/layout/backup-button.tsx`; `src/components/layout/backup-dialog.tsx` and tests | 258 creates; 262 extends |
+| `backup-edge` | `supabase/functions/backup/*`; `supabase/functions/_shared/*` and tests | 255 creates; 257, 261; 275 |
+| `backup-client` | `src/lib/backup/backup-client.ts`; `src/hooks/use-backup.ts`; `src/components/layout/backup-button.tsx`; `src/components/layout/backup-dialog.tsx` and tests | 258 creates; 262 extends; 275 |
 | `backup-constants` | `EDGE_REQUEST_TIMEOUT_MS` in `src/lib/constants.ts` (the `cross-lane` row) | 258 |
 | `privacy-page` | `public/privacy.html` | 240; 258 (backup paragraph) |
 | `reserved-cells` | `BREADCRUMB_RESERVED_CELLS` in `src/lib/db/supabase-calls.ts` (the static top-left block) | 227, 228 read it; 249 deleted it and stopped passing it |
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** none planned; Phases 51 (2026-11-05), 52 (2026-11-07), 53 and 54 (2026-11-09) are closed. The FE/Visual pass, the first SQL phase after Phase 54 (which retires the manual dump, B17) and the theme stage (`2026-10-17-theme-scope-replan`) come through `/craft-docs`. Phases 36–40 are retired. Phases 32 and 33 remain reserved with no tasks.
-- **Next unallocated numbers:** Phase 55 / Task 267. Phases 42–54 and
-  Tasks 213–266 are allocated; retired Phases 36–40 and Tasks 180–208 keep
+- **Next planned implementation phase/task:** Phase 55 (app, Tasks 267–272) and Phase 56 (db, Tasks 273–275), planned 2026-12-12 and runnable side by side ([Real-Use Basket and DB Side Line](#real-use-basket-and-db-side-line--phases-5556)). After both close and their results are reviewed with the user, the FE/Visual order of the real-use feedback DECISION "Phases" (tier-0 tokens and the parts catalog first) comes through `/craft-docs`, each phase numbered there. Phases 36–40 are retired. Phases 32 and 33 remain reserved with no tasks.
+- **Next unallocated numbers:** Phase 57 / Task 276. Phases 42–56 and
+  Tasks 213–275 are allocated (55–56 and 267–275 planned, not accepted); retired Phases 36–40 and Tasks 180–208 keep
   their numbers; none may be reused for another meaning.
 - Graph reconciliation: 141 accepted tasks (101–163 plus 105A, 166–172, 171A,
   173–179 plus 176A and 179A, 209–212, 213–240 plus 238A, 241–244, 245–250
