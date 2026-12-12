@@ -1367,7 +1367,9 @@ same meaning (read from `--help`, nothing run against production).
   (`applied`) and its reconcile.
 - `src/lib/db/database.types.ts` (generated), `src/lib/db/schema.ts` (Zod,
   SCHEMA §Zod; `createNodeSchema` and `updateNodeSchema` omit
-  `favoriteOrder`), the snapshot row converter, `src/lib/db/datastore.ts`
+  `favoriteOrder`), the row converters in `src/lib/db/row-mapping.ts`
+  (`nodeFromRow`, `nodeToRow`, which also builds the placement Undo's
+  `p_result`) and `row-mapping.test.ts`, `src/lib/db/datastore.ts`
   (`setFavorite`) and `src/lib/db/supabase-store.ts` with tests; every place
   that builds a `Node` object (one production file and about 25 test
   factories) gains `favoriteOrder: null`. No component or hook calls
