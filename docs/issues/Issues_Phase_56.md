@@ -94,8 +94,8 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 ## Task 275 — Restore list by backup date (Phase 53 mi-3)
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 275 acceptance
+- Status: Accepted
+- Next: Phase 56 close (`/end-phase`)
 - Open: none
 
 ### Log
@@ -133,3 +133,7 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 - Please check: nothing visual left. Read the `expert` Review above. One behaviour to know: the same UTC date can list a pre-restore entry above that day's daily row.
 - Unresolved: none open. Recorded, not fixed: expert findings 1, 2, 5, 6.
 - Lesson: none.
+- Review (advisory, 2026-12-12, task finish): approve. Apply: none. Close note: the Phase 53 mi-3 row in `Issues_Deferred.md` is fixed by this task and closes at the phase close (user); expert finding 1 is why close step 3 merges right after the function deploy. Not applied: none.
+  Trial #2: followed. Trial #3: kept 0 / unmarked 2 (dropped: 5, the shared midnight-UTC window and an always-true assertion; 6, the sibling test already proves the zone switch). Trial #4: followed.
+  Trial #8 (control): relays 4 · expert at Stage 3 · visual rounds to acceptance 1 · defects found after acceptance 0 · usage working $2.81 (Sonnet $1.65 + Opus `expert` $1.16; API 7m41s, wall 33m38s) + advisory $1.92 (Opus; API 4m06s, wall 28m57s), at the finish review
+- Decision: Task 275 accepted (user, 2026-12-12).

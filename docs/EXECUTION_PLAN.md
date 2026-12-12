@@ -1366,7 +1366,7 @@ snapshot without error and places a Node from the Inbox and undoes it
 
 **Commit message:** `feat(db): add Favorites storage on nodes with set_favorite()`.
 
-### Task 275: [ ] Restore list by backup date (Phase 53 mi-3)
+### Task 275: [x] Restore list by backup date (Phase 53 mi-3)
 
 **Files and actions:**
 - `supabase/functions/_shared/backup-list.ts` and its tests: `at` from the
