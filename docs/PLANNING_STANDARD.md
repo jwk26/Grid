@@ -31,6 +31,9 @@
 > ST19, ST26, ST33, ST34 and ST37. §5.2 adds Phase 51; §6 "Authoritative operation
 > state" adds one read-only check per return to normal connection after outage
 > evidence.
+> **Real-use amendment (Phases 55–56):** 2026-12-12, from the
+> [real-use feedback DECISION](brainstorming/2026-11-10-real-use-feedback/DECISION.md)
+> "Phases 55 and 56 promoted". §5.2 adds Phases 55 and 56. §6 is unchanged.
 > **Workflow update — 2026-10-15:** §2 Enforcement, §3, §5.2–5.3 and §6 now name
 > the 3rd-generation skills and `CLAUDE.md` instead of the Codex adapter and
 > receipts. See [WORKFLOW](WORKFLOW.md#workflow-lineage).
@@ -426,6 +429,8 @@ invariants. The approved execution plan's transfer register moves unaccepted
 | Phase 50 (Tasks 245–250, completed) | As Phase 49, on local Supabase, with every status state forced by the development state switch, and the Inbox at 1024px with the Pool open (MI-21). | As Phase 49. |
 | Phase 51 (Tasks 251–254, stabilization) | Task 252 only: the user sees two scenes, the unavailable Grid in `griddo` light and dark; the agent checks `retro-mac`, `neumorphism` and `claymorphism`, light and dark, for the same app-frame parts and theme classes (ST19). Tasks 251, 253 and 254 change no look: tests and the agent's isolated-browser checks. | The user's per-task disposition plus technical gates; text on the `retro-mac` dither stays theme-stage debt (Phase 48 mi-2). |
 | Phases 52–54 (Tasks 255–266, account backup) | Tasks 258, 262 and 266 only: the user sees the fewest scenes that show the new look, in `griddo` light and dark (258: the sidebar button with the red dot and the account dialog; 262: the restoring screen; 266: the deletion-grace dialog); the agent checks every state the development state switch forces, the guest dialog and the reduced-motion variants, and `retro-mac`, `neumorphism` and `claymorphism`, light and dark, for the reused classes. Other tasks change no look. | The user's per-task disposition plus technical gates; per-theme finishing stays with the theme stage. |
+| Phase 55 (Tasks 267–272, real-use basket) | Task 269 only: the user sees the three dialogs (Create Bit with the parent selector open, Create Node, Edit Node) in `griddo` light at 1920×960; the agent checks them at 1920×960 and 1024×768 in all four themes, light and dark, for overflow. Tasks 267, 268, 270, 271 and 272 change rules, not the look: tests and the agent's isolated-browser checks. | The user's per-task disposition plus technical gates; no look is finished here (the P4 dialog and P1 card phases own it). |
+| Phase 56 (Tasks 273–275, CLI v3, Favorites storage, restore list) | Task 275 only: the user sees the backup list with copied daily files and a pre-restore file in `griddo` light; the agent checks the other three themes, light and dark, for the changed entry text. Tasks 273 and 274 change no look. | The user's per-task disposition plus technical gates. |
 
 Use the full gate declared in `CLAUDE.md`, with the approved task's direct test
 targets. This section changes the applicable visual matrix, not the gate

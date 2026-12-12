@@ -199,6 +199,12 @@ text-fit QA are deferred as `D-LOCALE` (`DESIGN_TOKENS.md`, SPEC).
     right (replaces "only the most recent" above); the chevron on hover and
     focus; subtitle "복원하면 지금 상태가 먼저 저장돼요". Applied on the
     board by the session.
+    **Amended 2026-12-12** (Phases 55–56 `/craft-docs`, on the
+    documents-stage session's plan review; `2026-11-10-real-use-feedback`
+    "Phases 55 and 56 promoted"): a **daily** backup row shows its date and
+    weekday with no time ("11월 16일 (월)"), since a file copied in a recovery
+    keeps no time of its own (Phase 53 mi-3); pre-restore rows keep their
+    exact time.
   - **Guest modal** (user's plan: status → value of signing in → sign-in
     buttons): title "게스트로 둘러보는 중이에요"; the retention line; a
     benefit card with the cloud icon, "로그인하면 매일 자동으로 백업되고

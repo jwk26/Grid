@@ -95,6 +95,23 @@ restore's outcome rules; and the deploy order with functions and secrets
 ([Environments And Hosting](#environments-and-hosting)). Until a task lands,
 the code keeps today's behavior.
 
+## Real-Use Amendment — 2026-12-12
+
+From the real-use feedback [`DECISION.md`](brainstorming/2026-11-10-real-use-feedback/DECISION.md)
+("Phases": Phases 55 and 56 promoted; R11, R23, R24, P2 Promote, P4-5, P1-1)
+and the mockup's completion rule and aging pause
+([`DECISION.md`](brainstorming/2026-11-10-default-theme-concept/DECISION.md)).
+Phase 55: creating from the Inbox, Archive and Calendar pages treats them as
+outside a Grid, the parent selector lists only live ordinary Nodes, and a
+refusal that a retry cannot fix no longer says `Try again`
+([Quick Capture](#quick-capture--entry-surface-modal--not-a-route)); the
+Node and Bit dialogs keep their title and buttons in view; new items start in
+their own half of the Grid; a complete Bit has no urgency; Promote no longer
+needs Chunks ([Bit Detail Popup](#bit-detail-popup-modal--not-a-route));
+aging follows SCHEMA Key Queries. Phase 56: daily backups are listed by their
+date ([Account backup](#account-backup)). No look changes beyond these. Until
+a task lands, the code keeps today's behavior.
+
 ## Inbox/Triage SPEC Approval Receipt
 
 - **Gate:** the complete production-adapted Inbox/Triage amendment in this
@@ -426,6 +443,11 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 - **Scratch exception (Phase 41, H21):** for an Inbox-parented Bit the popup
   does not offer "Move to trash". Scratch Trash goes only through the Inbox
   Trash Scratch flow.
+- **Promote to Node** (P2, Phase 55): offered for an ordinary Bit whose title
+  fits the Node limit (100) and whose parent is below level 2, with or
+  without Chunks; a Bit without Chunks becomes an empty Node in the same cell
+  (SCHEMA Hook 9). The client condition "the Bit has Chunks" is dropped. The
+  dimmed item with its reason comes with the P2 option menu.
 
 ### Route: `/calendar/weekly` (Calendar:Weekly)
 
@@ -510,6 +532,10 @@ the Explorer search navigate to the general Grid route.
 - **Structure:** Two intent groups — **Ideas** (Scratch) and **Create** (Node, Bit). Scratch is the primary action by position. The surface may show an optional surface-level `Cmd+K` palette hint; the Scratch row itself carries no per-row shortcut.
 - **Scratch:** Opens a centered one-line capture modal ("Capture your ideas..."). Captured Scratch is a Bit parented to the Inbox Node (icon `"sparkles"`, `x=0,y=0` sentinel); routed to Inbox regardless of current location; no parent/cell selection in fast capture. Capture never navigates. After a capture succeeds the modal closes by itself after a short delay; the delay waits while the pointer is over the panel and starts when it leaves, also when the pointer was already over the panel as the success state began (stabilization ST10, ISSUE-16-03). If the Inbox workspace is mounted, the new Scratch becomes selected after the capture surface closes; see [Scratch Pool](#scratch-pool) New capture.
 - **Create (Node/Bit):** Open the **existing** create dialogs (`create-node-dialog.tsx` / `create-bit-dialog.tsx`; create-modal redesign is out of scope). Context rules: L0/global `Bit` opens a parent selector (no direct L0 Bit); inside a Node, `Bit` uses the current Node; Level 3 is Bit-only.
+  - **Outside a Grid** (R23, Phase 55): L0, the Inbox and Archive pages (`/grid/<id>` of a system Node) and the Calendar routes are outside an ordinary Grid. There a new Node goes to L0 (Home), with L0's rules (its level, its Grid and the no-empty-cell `{target}` `Home`), and a Bit needs a parent: the Calendar uses the Node its Pool is drilled into when that Node passes the parent selector's rule (below), otherwise the parent selector opens with no parent. A system Node is never the parent of a dialog create (a Scratch is made only by Scratch capture).
+  - **Parent selector** (R23): lists only live ordinary Nodes, levels 0–2: system Nodes and trashed or archived Nodes (and the Nodes below them) are left out.
+  - **Placement** (P4-5, Phase 55): the Grid is read as two halves of 9 columns. A new Node takes the first empty cell of the left half (columns 0–8) in reading order (row by row from the top, left to right in a row); a new Bit, of the right half (columns 9–17). Only when its half is full does it take the first empty cell of the other half in the same order; when both are full the dialog shows the no-empty-cell line. This holds for every dialog create (`+`, Cmd+K, the Calendar); a create on an edit-mode empty cell keeps its cell, and server placement (restore, unarchive, promotion, system Nodes, Inbox placement) is unchanged. The new-card mark, the toast for a create elsewhere and dimmed Add entries on a full Grid come with the P4 dialog phase.
+  - **Fit** (R24 interim, Phase 55): the Node and Bit create and edit dialogs keep their title and their buttons in view at 1024px wide and in a 968px-tall content area (1920×1080); when the fields are taller, only the fields between them scroll, with the scrollbar chrome hidden. The redesign of these dialogs waits for the P4 phase.
 
 ### Command Palette (Cmd+K) (Modal — not a route)
 
@@ -1023,6 +1049,10 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   not blurred or clipped. These are projections of existing deadline/status,
   not new completion/dismiss commands or writes to `pastDeadlineDismissed`.
   Priority remains the actual stored metadata.
+- **Complete Bit urgency** (R11, Phase 55): a complete Bit has no urgency: its
+  Grid card does not blink and it does not count toward the Calendar urgency
+  dot (SCHEMA Key Queries, Global urgency). The urgency levels stay three
+  until the card family phase.
 - **Explorer urgency (user-adopted, 2026-10-17, MI-10):** the ordinary Grid
   card's near-deadline urgency blink does not run in the Inbox Explorer. Every
   Explorer Bit row is static; its deadline text carries the urgency. The
@@ -1564,7 +1594,12 @@ paid plan the value changes with the wall clock (SCHEMA §Account backup).
 **Restore** (Phase 53).
 
 - `Restore…` opens the backup list in the dialog, each entry in the user's
-  time zone, pre-restore entries as `Before restore, <time>`. Choosing one
+  time zone, pre-restore entries as `Before restore, <time>`. From Phase 56
+  (Phase 53 mi-3) a daily entry shows its date slot's date and weekday (the
+  file name, a UTC date, formatted in UTC so every time zone sees the same
+  date) with no time, so a file copied to a new key in a recovery shows
+  the day it was made, not the copy time; the list is ordered by that date
+  and by a pre-restore entry's time from its file name. Choosing one
   asks for confirmation in the dialog. Opening the list reads it again, so a
   backup made since the dialog opened is there. An entry with no `etag` cannot
   be chosen. The dialog steps aside while the restoring screen shows and
@@ -1861,7 +1896,10 @@ writes shows one counted toast (S28).
 |---|---|
 | Create dialog, no empty cell (Node or Bit, every level; inline error, typed title kept) | `“{target}” has no empty cell. Move or delete an item to make room.` (`{target}` is the Node whose Grid receives the item: the current Node, the chosen parent for a Bit created from L0, or `Home` for a Node at L0) |
 | Create refused by the server inside a dialog, account limit (Node or Bit create dialog, Scratch capture modal; inline error, typed title kept, no toast; user, 2026-10-30) | `This account has reached its limit of {limit} {items}.` |
-| Create refused by the server inside a dialog, any other reason (same dialogs and rules) | `Couldn't create “{title}”. Try again.` |
+| Create refused by the server inside a dialog, a reason a retry can change (same dialogs and rules: `cell_taken`, `account_missing`, a failed or unknown request) | `Couldn't create “{title}”. Try again.` |
+| Create refused by the server inside a dialog, a reason a retry cannot change (`invalid_target`, `parent_inactive`, `not_found`; R23, Phase 55) | `Couldn't create “{title}”. “{target}” can't hold it.` (`{target}` as in the no-empty-cell line) |
+| Create refused by the server inside a dialog, deadline after the parent's (`deadline_exceeds_parent`; Phase 55) | The dialog's existing local line: `Node deadline cannot exceed parent deadline.`; for a Bit ★ `Bit deadline cannot exceed parent deadline.` (until the P4 dialog brings the deadline-conflict dialog) |
+| Node and Bit create dialog description (P4-5, Phase 55; replaces “…place it in the nearest available cell.”) | Node: `Add a new node. It takes the first empty cell from the left.` Bit: `Add a new bit. It takes the first empty cell from the middle.` |
 | Node edit dialog, save refused by the server (inline error, typed values kept, no toast; an unknown outcome whose change is kept closes the dialog; user, 2026-10-30) | `Couldn't save the changes to “{title}”. Try again.` (`{title}` is the saved title) |
 | Home button (label and tooltip) | `Home` |
 | Account icon (accessible name, guest and account alike; no tooltip in the normal state, the connection sentence as tooltip and description while unstable or offline; user, 2026-10-30) | `Account` |
@@ -1928,6 +1966,7 @@ writes shows one counted toast (S28).
 | `Back Up Now` did not start (verdict `not_started`) | `The backup didn't start. Try again.` |
 | Privacy note | `Backups are stored with Cloudflare, outside the main database. We keep your 7 latest backups and one a week for 4 weeks before them. Deleting your account deletes them.` |
 | Backup list entry, pre-restore (Phase 53) | `Before restore, <time>` |
+| Backup list entry, daily (Phase 56; Phase 53 mi-3) | `<weekday>, <date>`, the date slot's date formatted in UTC, with no time (for example `Sat, Nov 7, 2026`; the Korean form `11월 7일 (토)` comes with the copy resources); the restore confirmation's `<time>` is that date |
 | Restore confirmation (Phase 53) | `This replaces everything in this account with the backup from <time>. The current state is saved first, so you can undo this.` |
 | Restore refused, account changed (Phase 53) | `This account changed while restoring. Try again.` |
 | Restore refused, old format (Phase 53) | `This backup comes from an older version of Grid and can't be restored.` |
@@ -2024,7 +2063,8 @@ countdown near and at zero.
 - **Migrations:** `supabase/migrations/` in Git. Before launch, production holds
   no real data and migrations apply there freely after the user's approval
   (S36). From launch on, a phase that changes SQL closes in this order: manual
-  dump, migrations applied to production (compatible with the code still
+  dump (from Phase 56: a backup of every backup target confirmed successful,
+  see Backup below), migrations applied to production (compatible with the code still
   deployed), then the merge that deploys the new code (S34). From Phase 52 the
   Edge Function deploys between the migrations and the merge; a function that
   a new schedule or UI calls for the first time may deploy before the
@@ -2059,6 +2099,10 @@ countdown near and at zero.
   until the three conditions of that topic's "Retiring the manual dump" first
   hold; the first SQL phase after Phase 54 then removes it through its
   `/craft-docs` (Phase 54 keeps the dump and rehearses the replacement).
+  **Retired (2026-12-12, Phase 56's `/craft-docs`):** the three conditions
+  held (Task 264); from Phase 56 on, each DB-lane close runs a backup of
+  every backup target and confirms that each succeeded before its migrations,
+  instead of the dump (CLAUDE.md §Workflow, Production and Backup).
 - **Development switch** (S36): the Phase 42 end-to-end slice was a
   development-only page behind `NEXT_PUBLIC_GRIDDO_SUPABASE_SLICE`. Phase 46
   removed the page and the switch. Since Phase 45 the Supabase store is the
@@ -2289,7 +2333,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/utils/bfs.ts` | BFS auto-placement algorithm — finds nearest empty cell from a starting position |
 | `src/lib/utils/aging.ts` | Aging state computation — Fresh/Stagnant/Neglected from mtime |
 | `src/lib/utils/urgency.ts` | Deadline urgency level computation — Level 1/2/3/Past from deadline |
-| `src/lib/utils/completion.ts` | Node completion check — are all child Bits complete? |
+| `src/lib/utils/completion.ts` | Node completion check — every direct live Node and Bit complete (SCHEMA nodes, Completion; Phase 55) |
 | `src/lib/utils/color.ts` | Shared `hexToHsl` utility (extracted from shell components) |
 | `src/stores/edit-mode-store.ts` | Edit mode toggle, jiggle state |
 | `src/stores/search-store.ts` | Search query, open/closed state |
