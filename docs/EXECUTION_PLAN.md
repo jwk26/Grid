@@ -163,7 +163,7 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Document approval | `ACCEPTED` | Six exact-artifact receipts accept the promotion map, design, plan, planning standard, workflow and flow review. |
 | Execution lifecycle | Phases 48, 50, 51, 52 and 53 closed | The Phase 31 publication/sync result is in Final_Close_Phase_31.json. Phase 34 closed through `/end-phase 34` (2026-10-15); Phase 41 (hotfix) closed through `/end-phase 41` (2026-10-16); Phase 35 closed through `/end-phase 35` (2026-10-20); Phase 49 (feedback lane, part 1) closed through `/end-phase 49` (2026-10-24); Phase 42 (SaaS lane, part 1) closed through `/end-phase 42` (2026-10-25); Phase 43 (SaaS lane, part 2) closed through `/end-phase 43` (2026-10-25); Phase 44 (SaaS lane, part 3) closed through `/end-phase 44` (2026-10-26); Phase 45 (SaaS lane, part 4) closed through `/end-phase 45` (2026-10-29); Phase 46 (SaaS lane, part 5) closed through `/end-phase 46` (2026-10-30); Phase 47 (SaaS lane, part 6) closed through `/end-phase 47` (2026-10-30); Phase 50 (feedback lane, part 2) closed through `/end-phase 50` (2026-10-31); Phase 48 (SaaS lane, part 7) closed through `/end-phase 48` (2026-11-02); Phase 51 (stabilization) closed through `/end-phase 51` (2026-11-05); Phase 52 (account backup) closed through `/end-phase 52` (2026-11-07); Phase 53 (account restore) closed through `/end-phase 53` (2026-11-09). The SaaS and feedback lanes are finished. Phases 36–40 are retired (feedback F28). MI-13 and ISSUE-20-01 were resolved in Task 241; Phase 49 mi-1, mi-2 and mi-3 closed in Task 248, MI-14 in Task 250 and MI-21 in Tasks 245–246; MI-19 closed in Task 229 and MI-23 in Task 234; Phase 45 MI-24 goes to the theme stage; its mi-1 closed in Task 245, mi-2 in Task 246 and mi-3 in Task 249. |
 | SaaS conversion | `COMPLETED` | Phases 42 (Tasks 213–218) and 43 (Tasks 219–220) closed and archived (2026-10-25), Phase 44 (Tasks 221–224) on 2026-10-26, Phase 45 (Tasks 225–229) on 2026-10-29, Phase 46 (Task 230) and Phase 47 (Tasks 231–234) on 2026-10-30, Phase 48 (Tasks 235–240 and 238A) on 2026-11-02; every migration is on production; Dexie is removed; MI-8 is closed. The URL is announced after the production smoke (Phase 48 ledger). |
-| Real-use basket and DB side line | `PLANNED` (2026-12-12) | Phase 55 (Tasks 267–272, app lane) and Phase 56 (Tasks 274–275, db lane; Task 273 removed 2026-12-12) wait for no phase; each starts with `/run-phase` after the [Phases 55–56 flow review](reviews/phase-55-56-flow-review.md). |
+| Real-use basket and DB side line | `PLANNED` (2026-12-12) | Phase 55 (Tasks 267–272, app lane) and Phase 56 (Tasks 274–275, db lane; Task 273 removed 2026-12-12) wait for no phase; each starts with `/run-phase` after the [Phases 55–56 flow review](reviews/phase-55-56-flow-review.md). Phase 56 closed and archived (2026-12-13). |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
 | Data foundations | `COMPLETED` | Tasks 101–105A and authoritative command Tasks 120–126 are accepted and recorded in their phase archives. |
@@ -249,7 +249,7 @@ Account backup (db lane):
 
 Real-use basket (app lane) and DB side line (db lane), side by side:
   267→268→269→270→271→272  Phase 55 (waits for none)
-  274→275  Phase 56 (waits for none; Task 273 removed 2026-12-12)
+  274→275  Phase 56 (completed 2026-12-13; Task 273 removed 2026-12-12)
 
 Retired Tasks 164/165 and 180–208 are not dependency nodes.
 Cross-phase arrows also require the preceding phase's actual Final Close/main
@@ -293,7 +293,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 53 | db | Completed | [Account restore: SQL, Edge restore, restoring screen, monthly check, recovery drill](execution-plan/archive/phase-53.md) | 260–264 | Accepted and archived (2026-11-09); one migration and the function (version 4) on production in Task 264; Phase 52 mi-2 (restore by D1; the `Back Up Now` remainder accepted), the undecodable-token 502 and the Task 260 note closed; mi-3, mi-4 and mi-5 (with mi-1) carried in `Issues_Deferred.md`. Phase 54 may start. |
 | Phase 54 | db | Completed | [Account deletion grace period and cancel](execution-plan/archive/phase-54.md) | 265–266 | Accepted and archived (2026-11-09); one migration on production at the close, after the manual dump and the `internal.dispatch_backups()` rehearsal; mi-1, mi-2 and mi-3 closed; nothing new deferred. |
 | Phase 55 | app | Planned | [Real-use basket: create outside a Grid, test timing and Next.js, dialog fit, half-Grid placement, complete-Bit urgency and Promote, aging rules](#phase-55--real-use-basket-app) | 267–272 | Waits for none; runs beside Phase 56. Workflow trial (#8): one Opus `/run-task` session per task, no advisory session. Flow review: [Phases 55–56](reviews/phase-55-56-flow-review.md). |
-| Phase 56 | db | Planned | [Favorites storage, restore list by date; first close without the manual dump](#phase-56--favorites-storage-restore-list-db) | 274–275 (273 removed) | Waits for none; runs beside Phase 55. One migration and the backup function at its close. Flow review: [Phases 55–56](reviews/phase-55-56-flow-review.md). |
+| Phase 56 | db | Completed | [Favorites storage, restore list by date; first close without the manual dump](execution-plan/archive/phase-56.md) | 274–275 (273 removed) | Accepted and archived (2026-12-13); one migration and the function at the close, the first without the manual dump (ledger, Close); Phase 53 mi-3 closed; mi-1 and mi-2 carried in `Issues_Deferred.md`. |
 
 ## Theme Realization Task Sets
 
@@ -1262,144 +1262,17 @@ case above; the agent's browser check on seeded data.
 
 **Commit message:** `feat(grid): age items weekly over every depth and pause aging for deadlines and completion`.
 
-## Phase 56 — Favorites storage, restore list (db)
+## Phase 56 — Completed / Archived
 
-Branch `phase-56/favorites-storage`. Current workflow: a Sonnet `/run-task`
-working session with an Opus advisory session per task (workflow issue #8 is
-on hold here).
-
-**Task order:** 274 → 275 (275 shares the phase's production close with
-274). Task 273 (Supabase CLI v3) was removed by the user on 2026-12-12; the
-phase runs on CLI 2.121.0.
-
-### Shared rules for every Phase 56 task
-
-- **Gates:** the full CLAUDE.md gate, `pnpm test:db` and `pnpm check:edge`
-  included, on every task.
-- **SQL and Edge Function:** as the Phase 52–54 shared rules: the SQL
-  function checklist (PLANNING_STANDARD §6), cross-account and concurrency
-  tests, refusal tests that send the refused request, and an `expert` review
-  before acceptance of every task that changes `supabase/`.
-- **Local Supabase:** the CLAUDE.md rules; the app lane (Phase 55) seeds again
-  after this lane's resets.
-- **Checks:** the agent runs every functional check; only Task 275 has a user
-  visual checkpoint (PLANNING_STANDARD §5.2).
-- **Production close** (CLAUDE.md §Workflow Production and Backup; first
-  close without the manual dump; the steps Phase 54's rehearsal used): after
-  the user's approval, and between 00:00 and 16:30 UTC (09:00–01:30 KST,
-  outside the 17:00 UTC dispatch):
-  1. Confirm the previous 17:00 UTC run succeeded for every backup target
-     (`internal.backup_targets()`: signed-in OAuth accounts, no guests, none in
-     deletion grace). Each target's latest dated file before today's date
-     stays as its pre-migration backup (the previous date's when the account
-     changed before that run, an older one when it did not), since today's
-     writes go only to today's date; a target created since that run has
-     none, and the ledger counts it instead of stopping. The recovery point is
-     that run: the 17:00 UTC run after the migration overwrites today's file,
-     step 2's included, so the close starts early in the window (09:00 KST)
-     to keep the gap short; if the owner does not use Grid between that run
-     and the close, the gap is none. The ledger records the kept date.
-  2. Run `internal.dispatch_backups()` once as `postgres` and poll one
-     read-only count query every 10 s for at most 5 minutes: every target has
-     `last_checked_at` at or after the start and result `written` or
-     `unchanged`. A failure or a timeout stops for the user. The ledger
-     records the counts only.
-  3. The migration of Task 274 (`db push --skip-vault`, Vault digests
-     unchanged), then the Security Advisor read; the function of Task 275
-     (`secrets list` names and digests unchanged); then the merge.
-  The ledger records each step's time and result.
-
-### Task 273: Removed (user, 2026-12-12)
-
-The Supabase CLI move to v3 left this phase before it started (DECISION
-"Phases", "Supabase CLI v3 out of Phase 56"): v2 still receives fixes, v3 is
-weeks old with v4 already in preview, and the move would have changed the
-production-close commands in the same close that first runs without the
-manual dump. The repository keeps CLI 2.121.0. The number is not reused; the
-move is revisited from `Issues_Deferred.md`.
-
-### Task 274: [x] Favorites storage (R6)
-
-**Files and actions:**
-- A new migration in `supabase/migrations/`: `nodes.favorite_order` (nullable
-  integer), its CHECKs and the deferrable unique constraint (SCHEMA
-  §Constraints);
-  `set_favorite(p_node_id, p_position)` by SCHEMA
-  [Favorites](SCHEMA.md#favorites): `security definer` owned by
-  `griddo_writer`, `execute` for `authenticated` only, the §6 checklist, the
-  deferrable unique constraint deferred while it renumbers;
-  `internal.undo_placement` and both `reconcile_undo_*` functions replaced so
-  their Node row comparison leaves out `favorite_order` on both sides (SCHEMA
-  Favorites, expand); `restore_account()` replaced with `favorite_order` in its
-  column list (SCHEMA §Account backup, Format versions).
-- `supabase/tests/`: a Favorites suite with the SCHEMA tests (dense
-  numbering and a gap closed, refusals, the CHECK, the deferrable unique
-  constraint, cross-account, concurrency, change set, `mtime` unchanged and
-  `version` + 1 exactly on the Nodes whose place changed); the restore suite
-  gains a file with Favorites and a file from before the column; the
-  placement Undo suite gains an Undo whose Node row has no `favorite_order`
-  (`applied`) and its reconcile.
-- `src/lib/db/database.types.ts` (generated), `src/lib/db/schema.ts` (Zod,
-  SCHEMA §Zod; `createNodeSchema` and `updateNodeSchema` omit
-  `favoriteOrder`), the row converters in `src/lib/db/row-mapping.ts`
-  (`nodeFromRow`, `nodeToRow`, which also builds the placement Undo's
-  `p_result`) and `row-mapping.test.ts`, `src/lib/db/datastore.ts`
-  (`setFavorite`) and `src/lib/db/supabase-store.ts` with tests; every place
-  that builds a `Node` object (one production file and about 25 test
-  factories) gains `favoriteOrder: null`. No component or hook calls
-  `setFavorite`.
-
-**Dependencies:** this phase's lifecycle gate (Task 273 removed).
-
-**Authority:** R6, "Sidebar zone B", DECISION "Phases 55 and 56 promoted";
-SCHEMA nodes (`favoriteOrder`), §Constraints, §Exposed functions, Favorites,
-§Locks, Hook 1, §Account backup (Format versions).
-
-**Observable acceptance:** the database suites prove every SCHEMA Favorites
-test; a restore of a file with Favorites brings them back in order, and of a
-file from before the column restores none; the code on `main` before this
-task (checked out once), against the migrated local database, loads the
-snapshot without error and places a Node from the Inbox and undoes it
-(expand); the app shows no change.
-
-**Verification:** gate; `expert` review of the migration and tests.
-
-**Commit message:** `feat(db): add Favorites storage on nodes with set_favorite()`.
-
-### Task 275: [x] Restore list by backup date (Phase 53 mi-3)
-
-**Files and actions:**
-- `supabase/functions/_shared/backup-list.ts` and its tests: `at` from the
-  file name (a daily file's date slot at 00:00 UTC, a pre-restore file's
-  time), never `lastModified`; order by `at`, then `name`.
-- The backup dialog's list (`src/components/layout/backup-dialog.tsx` or the
-  component that renders the entries) and test: a daily entry shows its
-  date and weekday, formatted in UTC from the file name (SPEC §Feedback copy,
-  backup list entry, daily), with no time; pre-restore entries keep their time;
-  the restore confirmation names that date. The data matches what the account
-  phase's list needs (`2026-11-17-korean-first` "Restore list", amended
-  2026-12-12), so that phase changes only the look.
-- `scripts/backup-ops/copy-account.mjs` header: drop the note that copied
-  files show the copy time.
-
-**Dependencies:** Task 274.
-
-**Authority:** Phase 53 mi-3 (deferred row); DECISION "Phases 55 and 56
-promoted" (moves to Phase 56; daily rows show a date, not a time); SCHEMA §Account backup (backup list `at`);
-SPEC §Account backup (Restore), §Feedback copy.
-
-**Observable acceptance:** with local storage holding three daily files whose
-objects were copied (new last-modified times) and one pre-restore file, the
-list shows the three by their dates, newest date first, and the pre-restore
-entry by its own time, regardless of copy order; the same date shows with the browser's time zone
-set west and east of UTC; a client from before this task still renders the
-list (the field names are unchanged).
-
-**Verification:** gate, `check:edge`; tests for the ordering; `expert`
-review; the user's visual check of the list in `griddo` light in the prepared
-window.
-
-**Commit message:** `fix(backup): list daily backups by their date, not the copy time`.
+Favorites storage and restore list Tasks 274–275 are accepted; Task 273 (Supabase
+CLI v3) was removed before it started (user, 2026-12-12). Their task contracts
+and completion-time scope are in [the Phase 56 archive](execution-plan/archive/phase-56.md).
+Nodes carry `favorite_order`, written only by `set_favorite()`, which no
+component calls yet; the backup list dates each daily file by its name, so a
+copied file shows its own date. The migration and the function reach
+production at the close, the first without the manual dump (ledger, Close).
+Deferred: mi-1 (to the phase that gives `set_favorite` its first caller) and
+mi-2 (retro-mac pre-restore row overflow, from Phase 53).
 
 ## Phases 36–40 — Retired
 
@@ -1511,9 +1384,9 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** Phase 55 (app, Tasks 267–272) and Phase 56 (db, Tasks 274–275; 273 removed by the user on 2026-12-12), planned 2026-12-12 and runnable side by side ([Real-Use Basket and DB Side Line](#real-use-basket-and-db-side-line--phases-5556)). After both close and their results are reviewed with the user, the FE/Visual order of the real-use feedback DECISION "Phases" (tier-0 tokens and the parts catalog first) comes through `/craft-docs`, each phase numbered there. Phases 36–40 are retired. Phases 32 and 33 remain reserved with no tasks.
+- **Next planned implementation phase/task:** Phase 55 (app, Tasks 267–272); Phase 56 (db, Tasks 274–275; 273 removed by the user on 2026-12-12) closed on 2026-12-13. Both were planned 2026-12-12 to run side by side ([Real-Use Basket and DB Side Line](#real-use-basket-and-db-side-line--phases-5556)). After both close and their results are reviewed with the user, the FE/Visual order of the real-use feedback DECISION "Phases" (tier-0 tokens and the parts catalog first) comes through `/craft-docs`, each phase numbered there. Phases 36–40 are retired. Phases 32 and 33 remain reserved with no tasks.
 - **Next unallocated numbers:** Phase 57 / Task 276. Phases 42–56 and
-  Tasks 213–275 are allocated (55–56 and 267–275 planned, not accepted); retired Phases 36–40 and Tasks 180–208 keep
+  Tasks 213–275 are allocated (55 and 267–272 planned, not accepted); retired Phases 36–40 and Tasks 180–208 keep
   their numbers; none may be reused for another meaning.
 - Graph reconciliation: 141 accepted tasks (101–163 plus 105A, 166–172, 171A,
   173–179 plus 176A and 179A, 209–212, 213–240 plus 238A, 241–244, 245–250

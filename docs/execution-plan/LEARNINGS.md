@@ -158,6 +158,8 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **A focused database test runs against the database as it was last reset.** After a migration was edited, new tests failed against the old function until `supabase db reset`; run `pnpm test:db` (it resets) or reset before a focused vitest run. When a read starts writing (a verdict read that closes an unknown id), every earlier test that reads an id before beginning it needs a fresh id. *(Phase 53, Task 260)*
 
+**Switching `process.env.TZ` inside a test works only in a process-isolated pool.** The backup dialog's west/east zone test passes under vitest's default `forks` pool and fails under `--pool=threads`, where the worker threads share one process time zone (unconfirmed). Keep the default pool for such a test, or pass `timeZone` to the formatter under test. *(Phase 56, Task 275 expert finding 2)*
+
 ---
 
 ## Supabase / Postgres
