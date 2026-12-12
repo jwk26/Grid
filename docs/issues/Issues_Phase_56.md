@@ -41,8 +41,8 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 ## Task 274 — Favorites storage (R6)
 
 ### Current state
-- Status: In Progress
-- Next: Stage 3 (full gate, `expert` review, Finish)
+- Status: Implemented, awaiting acceptance
+- Next: Task 274 acceptance
 - Open: none
 
 ### Log
@@ -74,3 +74,11 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 - Unresolved: none new.
 - Lesson: none.
 - Stage 2 Review Apply done: `setFavorite` parses `position` with `favoritePositionSchema` before the request, with a test (sends nothing for a negative, fractional or non-numeric place).
+
+### Checkpoint (Stage 3, Finish)
+- Changed (Stage 3): `set_favorite()` locks the Node set twice (finding 1); `favorites.db.test.ts` gains two cases (Trash, restore, Archive, unarchive and `update_node` keep the place; `ensure_account` creates none) and a corrected title. Stage 1 and 2 changes as in their checkpoints.
+- Verified: `pnpm test:db` 1171 passed (50 files); `pnpm test` 3038 passed (177 files), `pnpm build` and `pnpm lint` (0 errors, 10 warnings) green on the Stage 2 commit, and `src/` has not changed since; `pnpm typecheck`, `pnpm check:edge` and `git diff --check` green on the final tree. Logs outside the repository.
+- Please check: nothing visual. Read the `expert` Review below and the three open Infos.
+- Unresolved: none open. Recorded, not fixed: finding 2 (40P01 in the existing retry paths of `lock_tree`, `lock_restore` and `update_node`'s second pass, now more likely to meet a Favorite lock; the client gets an error and never resends), finding 3 (the two `SET CONSTRAINTS` are redundant in production and follow SCHEMA's wording), finding 4 (the ALTER precedes the `ensure_account` replacement; harmless while the file runs as one transaction).
+- Lesson: none new beyond the Stage 1 one.
+- Review (expert, 2026-12-12, trial #3 wording used): no blocking finding; the five replaced bodies differ from their sources only in the intended lines; §6 checklist met; lock order has no deadlock between `set_favorite` and the other writers. Findings with severity and confidence: (1) Low, mechanism high / likelihood low, marked: a restore that commits while the first lock statement waits leaves `set_favorite` working on unlocked restored rows → fixed (second lock pass, this commit). (2) Info/Low, medium, marked but rare: 40P01 in existing retry paths → recorded. (3) Info, high: redundant `SET CONSTRAINTS` → recorded. (4) Info, low: statement order in the migration → recorded. (5) Test gaps: lifecycle functions keeping the place and `ensure_account` creating none → added; the staged Undo version test and concurrency with `restore_account`, Trash and `update_node` → not added (advisory judges). Unmarked findings for trial #3: 3 of 5 (3, 4, 5).

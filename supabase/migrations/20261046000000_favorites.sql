@@ -685,6 +685,7 @@ declare
   v_cur integer;
   v_pos integer;
   v_rows jsonb;
+  v_attempt integer;
 begin
   if v_user is null then
     raise exception 'not authenticated' using errcode = '28000';
@@ -703,9 +704,14 @@ begin
   end if;
 
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('favorites:' || v_user::text, 0));
-  perform 1 from app.nodes
-   where user_id = v_user and (id = p_node_id or favorite_order is not null)
-   order by id for update;
+  -- Twice: a restore_account() that commits while the first statement waits deletes the rows it
+  -- skipped and inserts new ones the first statement's snapshot cannot see; the second statement
+  -- sees and locks them (expert review, Task 274).
+  for v_attempt in 1 .. 2 loop
+    perform 1 from app.nodes
+     where user_id = v_user and (id = p_node_id or favorite_order is not null)
+     order by id for update;
+  end loop;
 
   select * into v_node from app.nodes where id = p_node_id and user_id = v_user;
   if not found then

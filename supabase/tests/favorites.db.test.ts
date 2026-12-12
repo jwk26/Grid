@@ -251,6 +251,38 @@ describe("the favorite_order constraints", () => {
   });
 });
 
+describe("what leaves favorite_order alone", () => {
+  it("Trash, restore, Archive, unarchive and update_node keep a Node's place and version rules", async () => {
+    await withActor(A(), async (db, owner) => {
+      const [a, b] = await four(db, owner);
+      await fav(db, a, 0);
+      await fav(db, b, 1);
+      const place = async (id: string) => (await stored(db, "nodes", id)).favorite_order;
+      const sd = await call(db, "soft_delete_node", [a]);
+      expect(sd, JSON.stringify(sd)).toMatchObject({ status: "applied" });
+      expect(await place(a)).toBe(0);
+      expect((await call(db, "restore_node", [a])).status).toBe("applied");
+      expect(await place(a)).toBe(0);
+      expect((await call(db, "archive_node", [b])).status).toBe("applied");
+      expect(await place(b)).toBe(1);
+      expect((await call(db, "unarchive_node", [b])).status).toBe("applied");
+      expect(await place(b)).toBe(1);
+      expect((await call(db, "update_node", [a, { title: "Renamed" }])).status).toBe("applied");
+      expect(await place(a)).toBe(0);
+      // update_node does not accept the key at all.
+      await expectDbError(() => call(db, "update_node", [a, { favorite_order: 5 }]));
+    });
+  });
+
+  it("ensure_account creates no Favorites", async () => {
+    await withActor(A(), async (db, owner) => {
+      await owner(() => account(db, user.id));
+      expect((await call(db, "ensure_account", [])).status).toBe("applied");
+      expect(await places(db)).toEqual([]);
+    });
+  });
+});
+
 describe("cross-account", () => {
   it("leaves another account's Favorites untouched and sees nothing of them", async () => {
     await withActor(A(), async (db, owner) => {
@@ -318,7 +350,7 @@ describe("concurrency (S30)", () => {
     }
   }, 60_000);
 
-  it("a call while another removes its target Favorite permanently: no deadlock error, dense places", async () => {
+  it("a call while another permanently deletes a Favorite it renumbers: no deadlock error, dense places", async () => {
     for (const deleteFirst of [true, false]) {
       const { u, owner, node: n } = await committed(`fav-del-${deleteFirst}`);
       try {
