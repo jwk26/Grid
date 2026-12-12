@@ -757,6 +757,12 @@ text-fit QA are deferred as `D-LOCALE` (`DESIGN_TOKENS.md`, SPEC).
       1280 and 1024 still scroll. Found while drawing: with fixed 346px
       columns the grid (about 1540px) only fits windows near 1920 — the board
       draws every screen in a 1920 frame scaled down, which had hidden it.
+      (4) Also accepted with the same answer, since the sheet showed them
+      (recorded by the documents-stage session, 2026-12-12, from mockup
+      handoffs 21 §9-6 and 22 §9-8; no objection at session 19's review):
+      ★2 the side overflow cue ("오른쪽에 더 있어요" / "왼쪽에 더 있어요")
+      shows only when no column is half cut; ★4 the pill row fades at both
+      ends; ★5 cards are clipped at the bar's hairline.
     - **Extended to Ink, retro-mac and neumorphism (board orders 53-AR5 ·
       53-AR6; user, 2026-12-09, on `public/review/s21-ar56.html`):**
       (1) **"더 있어요" labels keep the earlier placement** — floating over

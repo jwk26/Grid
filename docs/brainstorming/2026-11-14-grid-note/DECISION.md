@@ -47,3 +47,9 @@ A third kind of Grid item next to Node and Bit: a **Note**, a plain memo.
   where it opens (a reading/editing panel like Bit detail); whether Inbox
   Breakdown can produce a Note; when it is built — before or after the portfolio
   link (the link waits for every feature planned before it).
+
+## Scheduling (user, 2026-12-12)
+
+- After the portfolio link (documents-stage session's round-2 sheet, item 5:
+  a new item kind that reaches every layer from the database to five themes'
+  cards, with no drawing yet).
