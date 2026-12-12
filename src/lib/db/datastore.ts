@@ -271,6 +271,14 @@ export interface DataStore {
   unarchiveNode(id: string): Promise<void>;
   unarchiveBit(id: string): Promise<void>;
 
+  // --- Favorites (Phase 56; no component or hook calls it until the sidebar phase) ---
+  /**
+   * Puts the Node at `position` among the account's Favorites (counted from 0 among the others,
+   * capped at the end), or removes it with `null`. One request, server-confirmed: the Favorites
+   * are renumbered by the database, so the result reaches the snapshot from the answer.
+   */
+  setFavorite(nodeId: string, position: number | null): Promise<void>;
+
   // --- Authoritative Inbox Scratch Archive ---
   getScratchArchiveEligibility(scratchBitId: string): Promise<ScratchArchiveEligibility>;
   archiveScratch(command: ArchiveScratchCommand): Promise<ArchiveScratchResult>;

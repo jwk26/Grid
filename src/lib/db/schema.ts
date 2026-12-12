@@ -61,7 +61,11 @@ export const nodeSchema = z.object({
   systemRole: z.enum(["inbox", "archive_view"]).nullable().default(null),
   hiddenFromGrid: z.boolean().default(false),
   pastDeadlineDismissed: z.boolean().default(false),
+  favoriteOrder: z.number().int().nonnegative().nullable().default(null), // Phase 56 (R6)
 });
+
+// The place passed to set_favorite(): null removes the Favorite.
+export const favoritePositionSchema = z.number().int().nonnegative().nullable();
 
 export const createNodeSchema = nodeSchema.omit({
   id: true,
@@ -73,6 +77,7 @@ export const createNodeSchema = nodeSchema.omit({
   systemRole: true,
   hiddenFromGrid: true,
   pastDeadlineDismissed: true,
+  favoriteOrder: true, // only set_favorite() writes it
 });
 
 export const updateNodeSchema = nodeSchema
@@ -84,6 +89,7 @@ export const updateNodeSchema = nodeSchema
     deletedAt: true,
     archivedAt: true,
     systemRole: true,
+    favoriteOrder: true, // only set_favorite() writes it
   })
   .partial();
 
