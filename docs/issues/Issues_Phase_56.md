@@ -41,8 +41,8 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 ## Task 274 — Favorites storage (R6)
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 274 acceptance
+- Status: Accepted
+- Next: Task 275 work plan (new session)
 - Open: mi-1 (for the user to defer at the close)
 
 ### Log
@@ -89,3 +89,4 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 - Lesson: none new beyond the Stage 1 one.
 - Review (expert, 2026-12-12, trial #3 wording used): no blocking finding; the five replaced bodies differ from their sources only in the intended lines; §6 checklist met; lock order has no deadlock between `set_favorite` and the other writers. Findings with severity and confidence: (1) Low, mechanism high / likelihood low, marked: a restore that commits while the first lock statement waits leaves `set_favorite` working on unlocked restored rows → fixed (second lock pass, this commit). (2) Info/Low, medium, marked but rare: 40P01 in existing retry paths → recorded. (3) Info, high: redundant `SET CONSTRAINTS` → recorded. (4) Info, low: statement order in the migration → recorded. (5) Test gaps: lifecycle functions keeping the place and `ensure_account` creating none → added; the staged Undo version test and concurrency with `restore_account`, Trash and `update_node` → not added (advisory judges). Unmarked findings for trial #3: 3 of 5 (3, 4, 5).
 - Verified (after the Review Apply): `pnpm test:db` 1172 passed (50 files), `pnpm typecheck`, `pnpm lint` (0 errors, 10 warnings) and `git diff --check` green; `src/` unchanged, so `pnpm test` and `pnpm build` stand.
+- Decision: Task 274 accepted (user, 2026-12-12).

@@ -1318,7 +1318,7 @@ production-close commands in the same close that first runs without the
 manual dump. The repository keeps CLI 2.121.0. The number is not reused; the
 move is revisited from `Issues_Deferred.md`.
 
-### Task 274: [ ] Favorites storage (R6)
+### Task 274: [x] Favorites storage (R6)
 
 **Files and actions:**
 - A new migration in `supabase/migrations/`: `nodes.favorite_order` (nullable
