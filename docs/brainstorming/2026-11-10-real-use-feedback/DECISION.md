@@ -788,12 +788,31 @@ answer the session's recommendation):**
   incomplete item without a deadline ages. Rule b reads the Node completion
   rule decided on 2026-11-18 (`2026-11-10-default-theme-concept` "Completion
   rule"), not "every direct Bit complete".
+  **Waiting Nodes (user, 2026-12-12, flow review Q4, choice (나) in the
+  documents-stage session):** a Node without its own deadline does not age
+  while it has at least one live open item directly in its Grid and every
+  such open item has its own deadline ahead (they are waiting, not
+  forgotten); complete items are not counted as open, an empty child Node is
+  left out as in the completion rule, and a child Node counts as waiting only
+  by its own deadline. Only the items directly inside count, the same reach as
+  the progress count and completion.
 - **P53 mi-3 moves to Phase 56:** its cause is the Edge Function's list
   (`supabase/functions/_shared/backup-list.ts`), which only the DB lane may
   change; the fix shows and sorts daily files by their date slot.
 - **R6 storage:** one nullable column on `nodes` (`favorite_order`), not a
   table; Phase 56 adds it with its write function, unused until the sidebar
   phase (expand). The limit of shown Favorites stays a screen rule.
+- **Flow review answers (user, 2026-12-12, "ok" in the documents-stage
+  session; each the recommendation unless noted):** Q1 — a create refused for
+  `deadline_exceeds_parent` shows the dialog's deadline line (`… deadline
+  cannot exceed parent deadline.`), and `account_missing` keeps the retry
+  line. Q2 — a complete Bit shows no `Done?` overlay (Task 271); its date
+  colour waits for the card family phase. Q3 — see "Daily backup rows" below.
+  Q4 — changed: "Waiting Nodes" above. Q5 — the Phase 56 close keeps the
+  previous night's daily backup as its recovery point and starts early in the
+  morning; with no Grid use in between, the gap is none. Q6 — closed without a
+  rule change (CLAUDE.md keeps "two lanes may be open at once; at most one
+  DB-lane phase").
 - **Next.js upgrade in Phase 55 (user, 2026-12-12, on the documents-stage
   session's plan review):** Task 268 moves Next.js from 16.2.1 to the latest
   16.x and rechecks Phase 51 mi-3 there. This is new scope (the basket listed

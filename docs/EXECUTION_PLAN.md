@@ -1059,7 +1059,8 @@ and 272 share `bit-card.tsx`; 268 changes the framework under all of them).
 - `src/lib/feedback/create-refusal.ts`, `src/lib/copy/feedback.ts` and tests:
   the create-refusal lines of SPEC §Feedback copy (a retry can change it:
   `Try again`; `invalid_target`, `parent_inactive`, `not_found`: the
-  `can't hold it` line; `deadline_exceeds_parent`: the existing deadline
+  `can't hold it` line; `account_missing`: the `Try again` line;
+  `deadline_exceeds_parent`: the existing deadline
   line, matched by its `DeadlineConflictError` from `supabase-store.ts`, and
   tested with the server's refusal, not a hand-made code; `account_limit` as
   today).
@@ -1219,8 +1220,10 @@ check, Promote included on local Supabase.
 - `src/lib/utils/aging.ts` and test, `src/lib/constants.ts`: thresholds 0–6 /
   7–13 / 14+; the item's age as SCHEMA Key Queries (Aging state) defines it
   (a Node's latest `mtime` over every live depth); no state for a system
-  Node, an item with a deadline, a complete Bit or a complete Node. The
-  filter values stay.
+  Node, an item with a deadline, a complete Bit, a complete Node, or a
+  waiting Node (no own deadline, at least one live open item directly
+  inside, and every such item with its own deadline ahead; user,
+  2026-12-12). The filter values stay.
 - The aging read: one account-wide pass per snapshot change (a hook over the
   snapshot, not a walk per card render) computes each Node's age and
   completion; `src/components/grid/node-card.tsx`, `bit-card.tsx`,
@@ -1246,8 +1249,12 @@ check, Aging state).
 complete, is fresh; an L0 Node whose own `mtime` is 20 days old but with a Bit
 two levels down edited today is fresh; an L1 Node whose direct Nodes and
 Bits are all complete is fresh (an L0 Node never completes, so it ages by its
-age); an L1 Node without its own deadline whose open Bits all have deadlines
-still ages by its age (only an item's own deadline pauses it); a Node with an empty child Node and one active Bit
+age); an L1 Node without its own deadline whose open items directly inside
+all have their own deadline ahead is fresh (waiting), and the same Node with
+one open item without a deadline, or with one past its deadline, ages by its
+age; a complete item inside does not count as open, an empty child Node is
+left out, and a child Node without its own deadline does not count as
+waiting; a Node with an empty child Node and one active Bit
 ages by its age; the Inbox and the Archive never fade; an Inbox Explorer
 card follows the same rules as its Grid card.
 

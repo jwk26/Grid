@@ -165,7 +165,7 @@ Round 2: applied, except 3 (replaced by the `version` bump, which needs no excep
 
 ## Questions for the user
 
-Q1–Q4: recommended answer written in; awaiting user confirmation.
+Answered by the user on 2026-12-12: see [Final state](#final-state-2026-12-12). Q4 was changed from the recommendation; the text below is the question as asked.
 
 1. **Create refused because of the parent's deadline** (`deadline_exceeds_parent`, a Bit dated after its Node's deadline). Today it says `Couldn't create "…". Try again.`, but a retry cannot fix it. **Recommended:** use the existing line pattern the Node dialog already shows (`Bit deadline cannot exceed parent deadline.`) until the P4 dialog brings the deadline-conflict dialog. `account_missing` keeps the retry line, since the account screen takes over. *(Recommended answer written in; awaiting user confirmation.)*
 2. **A complete Bit past its deadline.** After Phase 55 it no longer blinks, but it still shows the `Done?` overlay (with buttons that do nothing) and a red date. **Recommended:** hide the `Done?` overlay for a complete Bit in Task 271, since it asks a question the Bit has already answered. Leave the date colour to the card family phase. *(Recommended answer written in; awaiting user confirmation.)*
@@ -175,6 +175,8 @@ Q1–Q4: recommended answer written in; awaiting user confirmation.
 6. **Lanes.** CLAUDE.md now says at most one phase per lane, so two app-lane phases can no longer run at once (before, only the DB lane had that limit). **Recommended:** keep it, if that is what you meant.
 
 ## Summary
+
+**Current: [Final state (2026-12-12)](#final-state-2026-12-12)** — no Gap, no Weak, Phases 55 and 56 READY. The counts below are the round-2 record.
 
 Round 2 (2026-12-12):
 
@@ -242,3 +244,43 @@ outside Git), applied at the user's instruction:
   Numbers say so.
 - **Q5 note:** the plan's close step 1 adds that the gap is none when the
   owner does not use Grid between the nightly run and the close.
+
+## Final state (2026-12-12)
+
+This section supersedes the round summaries above.
+
+- Flows traced: 39. Owned: 35. Weak: 0. Gaps: 0. Deferred: 4 (rows 12, 18,
+  19, 28: the P4 notice after a create elsewhere; the two urgency levels; R14
+  and Phase 51 mi-6; Favorites in Trash and Archive, to the sidebar phase).
+- Gaps: G1–G4 resolved in round 2; G5 resolved in the plan (SCHEMA Favorites
+  line, Task 274 replaces `internal.undo_placement` and both
+  `reconcile_undo_*` comparisons, with tests and the expand check; Task 274's
+  `expert` SQL review verifies the migration).
+- Weak: W1–W11 resolved in round 2; W12, W13, W14 resolved after it
+  ("Round 2 repairs applied").
+- User answers (2026-12-12; recorded in the real-use DECISION "Phases 55 and
+  56 promoted", "Flow review answers"):
+  - Q1 (user, as recommended): `deadline_exceeds_parent` → the dialog's
+    deadline line; `account_missing` keeps `Try again` (SPEC §Feedback copy,
+    Task 267).
+  - Q2 (user, as recommended): no `Done?` overlay on a complete Bit (Task
+    271); date colour to the card family phase.
+  - Q3 (user, changed on the documents-stage review): a daily backup row shows
+    date and weekday, no time, formatted in UTC; pre-restore rows keep their
+    time (SPEC, Task 275; `2026-11-17-korean-first` "Restore list" amended).
+  - Q4 (user, changed): a Node without its own deadline whose live open items
+    directly inside are at least one and all have their own deadline ahead
+    does not age (SCHEMA Key Queries Aging state; Task 272 acceptance and
+    tests). Re-check of row 16 by the planning session: the rule reads only
+    the direct items the same account-wide pass already walks for
+    completion, so it adds no data source and no cost; it does not conflict
+    with rules a–e (it only widens the set of items shown fresh).
+  - Q5 (user, as recommended): the close keeps the previous night's daily
+    backup as the recovery point and starts early in the morning; no Grid
+    use in between means no gap (plan, Phase 56 Production close; CLAUDE.md
+    Backup).
+  - Q6 (planning session; no rule change): CLAUDE.md keeps "Two lanes may be
+    open at once; at most one DB-lane phase is open at a time".
+- Flow ownership: no Gap.
+- Implementation readiness: **Phase 55 READY. Phase 56 READY** (its close
+  follows the Q5 answer).
