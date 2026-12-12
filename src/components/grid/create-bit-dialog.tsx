@@ -1,7 +1,7 @@
 "use client";
 
 import type { FormEvent } from "react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ParentNodeSelector } from "@/components/calendar/parent-node-selector";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCalendarData } from "@/hooks/use-calendar-data";
 import { DEFAULT_ICON, NODE_ICON_MAP, NODE_ICON_NAMES } from "@/lib/constants/node-icons";
 import { cn } from "@/lib/utils";
+import { selectableParentIds } from "@/lib/utils/create-target";
 import type { Bit } from "@/types";
 
 type Priority = Bit["priority"];
@@ -57,6 +58,12 @@ export function CreateBitDialog({
   const descriptionId = useId();
   const iconId = useId();
   const { nodes } = useCalendarData();
+  // Only a live ordinary Node is a parent (SPEC Quick Capture, Parent selector; R23): a default
+  // that fails the rule (the Inbox, the Archive, a trashed or archived Node) is dropped when the
+  // dialog opens, and a chosen parent that stops passing (archived in another tab) reads as unset.
+  const selectableIds = useMemo(() => selectableParentIds(nodes), [nodes]);
+  const passingDefaultParentId =
+    defaultParentId !== null && selectableIds.has(defaultParentId) ? defaultParentId : null;
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [icon, setIcon] = useState(DEFAULT_ICON);
@@ -64,10 +71,12 @@ export function CreateBitDialog({
   const [timeStr, setTimeStr] = useState("");
   const [allDay, setAllDay] = useState(false);
   const [priority, setPriority] = useState<Priority>(null);
-  const [selectedParentId, setSelectedParentId] = useState<string | null>(defaultParentId ?? null);
+  const [selectedParentId, setSelectedParentId] = useState<string | null>(passingDefaultParentId);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [titleError, setTitleError] = useState(false);
   const prevOpenRef = useRef(false);
+  const chosenParentId =
+    selectedParentId !== null && selectableIds.has(selectedParentId) ? selectedParentId : null;
 
   useEffect(() => {
     if (open && !prevOpenRef.current) {
@@ -78,7 +87,7 @@ export function CreateBitDialog({
       setTimeStr("");
       setAllDay(false);
       setPriority(null);
-      setSelectedParentId(defaultParentId ?? null);
+      setSelectedParentId(passingDefaultParentId);
       setIsSubmitting(false);
       setTitleError(false);
     } else if (!open) {
@@ -134,9 +143,9 @@ export function CreateBitDialog({
         priority,
         ...(requireParent
           ? {
-              parentId: selectedParentId,
+              parentId: chosenParentId,
               parentTitle:
-                nodes.find((node) => node.id === selectedParentId)?.title ?? null,
+                nodes.find((node) => node.id === chosenParentId)?.title ?? null,
             }
           : {}),
       });
@@ -158,10 +167,10 @@ export function CreateBitDialog({
         <form className="space-y-4" onSubmit={handleSubmit}>
           {requireParent ? (
             <ParentNodeSelector
-              defaultParentId={defaultParentId}
+              defaultParentId={passingDefaultParentId}
               nodes={nodes}
               onChange={setSelectedParentId}
-              value={selectedParentId}
+              value={chosenParentId}
             />
           ) : null}
 
@@ -325,7 +334,7 @@ export function CreateBitDialog({
               Cancel
             </Button>
             <Button
-              disabled={isSubmitting || (requireParent && !selectedParentId)}
+              disabled={isSubmitting || (requireParent && !chosenParentId)}
               type="submit"
             >
               Create Bit

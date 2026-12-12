@@ -337,7 +337,9 @@ vi.mock("@/components/grid/create-node-dialog", () => ({
     open,
     onSubmit,
     error,
+    level,
   }: {
+    level?: number;
     open: boolean;
     onSubmit: (values: {
       title: string;
@@ -349,7 +351,7 @@ vi.mock("@/components/grid/create-node-dialog", () => ({
     error?: string;
   }) =>
     open ? (
-      <div>
+      <div data-testid="create-node-dialog" data-level={level ?? ""}>
         <button
           aria-label="submit-node"
           onClick={() => void onSubmit(createNodeDialogSubmission.current)}
@@ -840,6 +842,170 @@ describe("GridRuntime", () => {
       createNodeMock.mockRejectedValue(new WriteOutcomeUnknownError(false));
       await openNodeDialogAndSubmit();
       expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't create “New node”. Try again.");
+    });
+  });
+
+  describe("a create from the Inbox or Archive page goes outside a Grid (R23)", () => {
+    const systemNodes = {
+      inbox: createNode({ id: "inbox-node", title: "Inbox", systemRole: "inbox", deadline: 1_000 }),
+      archive_view: createNode({ id: "archive-node", title: "Archive", systemRole: "archive_view", deadline: 1_000 }),
+    } as const;
+
+    async function renderSystemPage(systemRole: keyof typeof systemNodes, cell: { x: number; y: number } | null) {
+      const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
+      const systemNode = systemNodes[systemRole];
+      useParamsMock.mockReturnValue({ nodeId: systemNode.id });
+      useNodeMock.mockReturnValue(systemNode);
+      getGridOccupancyMock.mockResolvedValue(new Set(["0,0"]));
+      vi.mocked(findNearestEmptyCell).mockReturnValue(cell);
+      render(
+        <GridRuntime>
+          <RuntimeProbe />
+        </GridRuntime>,
+      );
+      fireEvent.click(screen.getByLabelText("sidebar-add"));
+    }
+
+    it.each(["inbox", "archive_view"] as const)(
+      "on the %s page, Add Node creates on Home with L0's fields and no parent-deadline check",
+      async (systemRole) => {
+        createNodeMock.mockResolvedValue(createNode({ id: "created" }));
+        // Later than the system Node's deadline: L0 has no parent deadline to exceed.
+        createNodeDialogSubmission.current = { ...createNodeDialogSubmission.current, deadline: 5_000 };
+        await renderSystemPage(systemRole, { x: 1, y: 1 });
+        fireEvent.click(screen.getByLabelText("entry-create-node"));
+
+        expect(screen.getByTestId("create-node-dialog")).toHaveAttribute("data-level", "0");
+        fireEvent.click(screen.getByLabelText("submit-node"));
+
+        await waitFor(() => {
+          expect(createNodeMock).toHaveBeenCalledWith(
+            expect.objectContaining({ title: "New node", parentId: null, level: 0, x: 1, y: 1 }),
+            { report: false },
+          );
+        });
+        expect(getGridOccupancyMock).toHaveBeenCalledWith(null);
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      },
+    );
+
+    it.each(["inbox", "archive_view"] as const)(
+      "on the %s page, a full Home names Home in the Node dialog",
+      async (systemRole) => {
+        await renderSystemPage(systemRole, null);
+        fireEvent.click(screen.getByLabelText("entry-create-node"));
+        fireEvent.click(screen.getByLabelText("submit-node"));
+
+        expect(await screen.findByRole("alert")).toHaveTextContent(
+          "“Home” has no empty cell. Move or delete an item to make room.",
+        );
+        expect(createNodeMock).not.toHaveBeenCalled();
+      },
+    );
+
+    it("names Home when the server says the target can't hold the Node", async () => {
+      createNodeMock.mockRejectedValue(new WriteRejectedError("invalid_target", { code: "invalid_target" }));
+      await renderSystemPage("archive_view", { x: 1, y: 1 });
+      fireEvent.click(screen.getByLabelText("entry-create-node"));
+      fireEvent.click(screen.getByLabelText("submit-node"));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't create “New node”. “Home” can't hold it.");
+    });
+
+    it.each(["inbox", "archive_view"] as const)(
+      "on the %s page, Add Bit asks for a parent with none preselected and creates under the chosen one",
+      async (systemRole) => {
+        createBitMock.mockResolvedValue({ id: "created-bit" });
+        createBitDialogSubmission.current = {
+          ...createBitDialogSubmission.current,
+          parentId: "work",
+          parentTitle: "Work",
+        };
+        await renderSystemPage(systemRole, { x: 9, y: 0 });
+        fireEvent.click(screen.getByLabelText("entry-create-bit"));
+
+        const dialog = screen.getByLabelText("submit-bit");
+        expect(dialog).toHaveAttribute("data-require-parent", "true");
+        expect(dialog).toHaveAttribute("data-default-parent-id", "");
+        fireEvent.click(dialog);
+
+        await waitFor(() => {
+          expect(createBitMock).toHaveBeenCalledWith(
+            expect.objectContaining({ title: "New bit", parentId: "work", x: 9, y: 0 }),
+            { report: false },
+          );
+        });
+        expect(getGridOccupancyMock).toHaveBeenCalledWith("work");
+      },
+    );
+
+    it("never creates a Bit under the system Node when no parent was chosen", async () => {
+      createBitDialogSubmission.current = { ...createBitDialogSubmission.current, parentId: null, parentTitle: null };
+      await renderSystemPage("inbox", { x: 9, y: 0 });
+      fireEvent.click(screen.getByLabelText("entry-create-bit"));
+      fireEvent.click(screen.getByLabelText("submit-bit"));
+
+      await waitFor(() => {
+        expect(screen.getByLabelText("submit-bit")).toHaveAttribute(
+          "data-error",
+          "A parent node is required to create a bit.",
+        );
+      });
+      expect(createBitMock).not.toHaveBeenCalled();
+    });
+
+    it("names the chosen parent, never the Inbox, when it is full or refuses the Bit", async () => {
+      createBitDialogSubmission.current = {
+        ...createBitDialogSubmission.current,
+        parentId: "work",
+        parentTitle: "Work",
+      };
+      await renderSystemPage("inbox", null);
+      fireEvent.click(screen.getByLabelText("entry-create-bit"));
+      fireEvent.click(screen.getByLabelText("submit-bit"));
+
+      await waitFor(() => {
+        expect(screen.getByLabelText("submit-bit")).toHaveAttribute(
+          "data-error",
+          "“Work” has no empty cell. Move or delete an item to make room.",
+        );
+      });
+
+      const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
+      vi.mocked(findNearestEmptyCell).mockReturnValue({ x: 9, y: 0 });
+      createBitMock.mockRejectedValue(new WriteRejectedError("parent_inactive", { code: "parent_inactive" }));
+      fireEvent.click(screen.getByLabelText("submit-bit"));
+
+      await waitFor(() => {
+        expect(screen.getByLabelText("submit-bit")).toHaveAttribute(
+          "data-error",
+          "Couldn't create “New bit”. “Work” can't hold it.",
+        );
+      });
+    });
+
+    it("creates nothing while the routed Node is still being read", async () => {
+      useParamsMock.mockReturnValue({ nodeId: "pending-node" });
+      useNodeMock.mockReturnValue(null);
+      useRoutedNodeMock.mockReturnValue({ status: "pending", node: null });
+      render(
+        <GridRuntime>
+          <RuntimeProbe />
+        </GridRuntime>,
+      );
+      fireEvent.click(screen.getByLabelText("sidebar-add"));
+      fireEvent.click(screen.getByLabelText("entry-create-bit"));
+
+      const dialog = screen.getByLabelText("submit-bit");
+      expect(dialog).toHaveAttribute("data-require-parent", "false");
+      expect(dialog).toHaveAttribute("data-default-parent-id", "");
+      fireEvent.click(dialog);
+
+      await waitFor(() => {
+        expect(screen.getByLabelText("submit-bit")).toHaveAttribute("data-error", "Unable to find parent node.");
+      });
+      expect(createBitMock).not.toHaveBeenCalled();
+      expect(getGridOccupancyMock).not.toHaveBeenCalled();
     });
   });
 

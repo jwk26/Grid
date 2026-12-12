@@ -1,32 +1,123 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ZodError } from "zod";
+import { baseEntities } from "@/lib/db/boundary-cases";
+import { nodeToRow } from "@/lib/db/row-mapping";
+import { SnapshotStore, type Envelope } from "@/lib/db/snapshot-store";
+import type { GriddoSupabaseClient } from "@/lib/db/supabase-client";
+import { createSupabaseStore } from "@/lib/db/supabase-store";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { classifyCreateRefusal } from "./create-refusal";
 
+const NODE_CREATE = { title: "A", target: "Home", kind: "node" } as const;
+const BIT_CREATE = { title: "A", target: "Work", kind: "bit" } as const;
+
+// A store whose every call is answered by the server with `rejection` (the envelope the database
+// functions return), so the error the dialog receives is the one the store really throws.
+function refusingStore(rejection: NonNullable<Envelope["rejection"]>) {
+  const USER = "00000000-0000-4000-8000-0000000000aa";
+  const NODE = "00000000-0000-4000-8000-000000000001";
+  const envelope: Envelope = { status: "rejected", result: null, changes: {}, rejection };
+  const rpc = vi.fn(() => Promise.resolve({ data: envelope, error: null, status: 200 }));
+  const client = { rpc } as unknown as GriddoSupabaseClient;
+  const snapshot = new SnapshotStore({
+    fetchSnapshot: async () => ({
+      nodes: [nodeToRow({ ...baseEntities.node, id: NODE }, USER)],
+      bits: [],
+      chunks: [],
+      scratch_breakdowns: [],
+      staged_candidates: [],
+    }),
+    requestTimeoutMs: 1_000,
+  });
+  const store = createSupabaseStore(snapshot, () => client);
+  const createNode = () =>
+    store
+      .createNode(
+        { title: "A", color: "hsl(1, 1%, 1%)", icon: "Folder", deadline: 9, deadlineAllDay: false, parentId: NODE, level: 1, x: 0, y: 0 },
+        { report: false },
+      )
+      .catch((error: unknown) => error);
+  const createBit = () =>
+    store
+      .createBit(
+        { title: "A", description: "", icon: "check", deadline: 9, deadlineAllDay: false, priority: null, parentId: NODE, x: 0, y: 0 },
+        { report: false },
+      )
+      .catch((error: unknown) => error);
+  return { createNode, createBit };
+}
+
 describe("classifyCreateRefusal", () => {
   it("stays on the dialog, with no line, for an offline attempt", () => {
-    expect(classifyCreateRefusal(new WriteOfflineError(), "A")).toEqual({ outcome: "stay" });
+    expect(classifyCreateRefusal(new WriteOfflineError(), NODE_CREATE)).toEqual({ outcome: "stay" });
   });
 
   it("names the limit for an account-limit refusal", () => {
     const error = new WriteRejectedError("account_limit", { code: "account_limit", table: "bits", limit: 500 });
-    expect(classifyCreateRefusal(error, "A")).toEqual({
+    expect(classifyCreateRefusal(error, BIT_CREATE)).toEqual({
       outcome: "line",
       text: "This account has reached its limit of 500 Bits.",
     });
   });
 
-  it("gives any other refusal the try-again line with the typed title", () => {
-    const error = new WriteRejectedError("cell_taken", { code: "cell_taken" });
-    expect(classifyCreateRefusal(error, "A")).toEqual({
+  it.each(["cell_taken", "account_missing", "rejected"])(
+    "gives %s, which a retry can change, the try-again line",
+    (code) => {
+      const error = new WriteRejectedError(code, { code });
+      expect(classifyCreateRefusal(error, NODE_CREATE)).toEqual({
+        outcome: "line",
+        text: "Couldn't create “A”. Try again.",
+      });
+    },
+  );
+
+  it.each(["invalid_target", "parent_inactive", "not_found"])(
+    "says the target can't hold it for %s, refused by the server, without Try again",
+    async (code) => {
+      const { createNode, createBit } = refusingStore({ code });
+      expect(classifyCreateRefusal(await createNode(), NODE_CREATE)).toEqual({
+        outcome: "line",
+        text: "Couldn't create “A”. “Home” can't hold it.",
+      });
+      expect(classifyCreateRefusal(await createBit(), BIT_CREATE)).toEqual({
+        outcome: "line",
+        text: "Couldn't create “A”. “Work” can't hold it.",
+      });
+    },
+  );
+
+  it("falls back to the try-again line when the target is not known", () => {
+    const error = new WriteRejectedError("parent_inactive", { code: "parent_inactive" });
+    expect(classifyCreateRefusal(error, { title: "A", target: null, kind: "bit" })).toEqual({
       outcome: "line",
       text: "Couldn't create “A”. Try again.",
     });
   });
 
+  it("gives the server's deadline refusal the dialog's deadline line, Node and Bit", async () => {
+    const nodeSide = refusingStore({ code: "deadline_exceeds_parent", table: "nodes" });
+    expect(classifyCreateRefusal(await nodeSide.createNode(), NODE_CREATE)).toEqual({
+      outcome: "line",
+      text: "Node deadline cannot exceed parent deadline.",
+    });
+    const bitSide = refusingStore({ code: "deadline_exceeds_parent", table: "nodes" });
+    expect(classifyCreateRefusal(await bitSide.createBit(), BIT_CREATE)).toEqual({
+      outcome: "line",
+      text: "Bit deadline cannot exceed parent deadline.",
+    });
+  });
+
+  it("names the limit for a server account-limit refusal", async () => {
+    const { createBit } = refusingStore({ code: "account_limit", table: "bits", limit: 500 });
+    expect(classifyCreateRefusal(await createBit(), BIT_CREATE)).toEqual({
+      outcome: "line",
+      text: "This account has reached its limit of 500 Bits.",
+    });
+  });
+
   it("shows the line when an unknown outcome was rolled back or is not known", () => {
     for (const kept of [false, null]) {
-      expect(classifyCreateRefusal(new WriteOutcomeUnknownError(kept), "A")).toEqual({
+      expect(classifyCreateRefusal(new WriteOutcomeUnknownError(kept), NODE_CREATE)).toEqual({
         outcome: "line",
         text: "Couldn't create “A”. Try again.",
       });
@@ -34,11 +125,11 @@ describe("classifyCreateRefusal", () => {
   });
 
   it("closes the dialog when the unknown outcome was kept", () => {
-    expect(classifyCreateRefusal(new WriteOutcomeUnknownError(true), "A")).toEqual({ outcome: "kept" });
+    expect(classifyCreateRefusal(new WriteOutcomeUnknownError(true), NODE_CREATE)).toEqual({ outcome: "kept" });
   });
 
   it("gives an API error the try-again line, never its raw message", () => {
-    expect(classifyCreateRefusal(new Error("create_bit failed: JWT expired"), "A")).toEqual({
+    expect(classifyCreateRefusal(new Error("create_bit failed: JWT expired"), BIT_CREATE)).toEqual({
       outcome: "line",
       text: "Couldn't create “A”. Try again.",
     });
@@ -46,6 +137,6 @@ describe("classifyCreateRefusal", () => {
 
   it("leaves a validation error to the caller", () => {
     const error = new ZodError([]);
-    expect(classifyCreateRefusal(error, "A")).toEqual({ outcome: "other", error });
+    expect(classifyCreateRefusal(error, NODE_CREATE)).toEqual({ outcome: "other", error });
   });
 });

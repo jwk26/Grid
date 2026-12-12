@@ -2335,6 +2335,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/utils/urgency.ts` | Deadline urgency level computation — Level 1/2/3/Past from deadline |
 | `src/lib/utils/completion.ts` | Node completion check — every direct live Node and Bit complete (SCHEMA nodes, Completion; Phase 55) |
 | `src/lib/utils/color.ts` | Shared `hexToHsl` utility (extracted from shell components) |
+| `src/lib/utils/create-target.ts` *(Phase 55)* | Where a dialog create goes per route (L0 and the system Node pages are outside a Grid) and the parent selector's rule (live ordinary Nodes, levels 0–2, never below a left-out one; R23) |
 | `src/stores/edit-mode-store.ts` | Edit mode toggle, jiggle state |
 | `src/stores/search-store.ts` | Search query, open/closed state |
 | `src/stores/calendar-store.ts` | Calendar drill-down navigation, pool state |

@@ -191,6 +191,8 @@ describe("ParentNodeSelector", () => {
         onChange={vi.fn()}
         nodes={[
           ...allNodes,
+          createNode({ id: "root", title: "Root" }),
+          createNode({ id: "mid", title: "Mid", parentId: "root", level: 1 }),
           createNode({ id: "selected", title: "Selected", parentId: "mid", level: 2 }),
         ]}
         value="selected"
@@ -199,5 +201,72 @@ describe("ParentNodeSelector", () => {
 
     expect(screen.getByText("Root › Mid")).toBeInTheDocument();
     expect(screen.queryByText("Root › Mid › Selected")).not.toBeInTheDocument();
+  });
+
+  describe("offers only live ordinary Nodes (R23)", () => {
+    const inbox = createNode({ id: "inbox", title: "Inbox", systemRole: "inbox" });
+    const archive = createNode({ id: "archive", title: "Archive", systemRole: "archive_view" });
+    const trashed = createNode({ id: "trashed", title: "Trashed", deletedAt: 5 });
+    const archived = createNode({ id: "archived", title: "Archived", archivedAt: 5 });
+    const underArchived = createNode({
+      id: "under-archived",
+      title: "Under Archived",
+      parentId: "archived",
+      level: 1,
+    });
+    const archivedChild = createNode({
+      id: "archived-child",
+      title: "Archived Child",
+      parentId: "n1",
+      level: 1,
+      archivedAt: 5,
+    });
+    const nodes = [inbox, archive, trashed, archived, underArchived, archivedChild, ...allNodes];
+
+    it("leaves the Inbox, the Archive, trashed and archived Nodes out of the root list", () => {
+      render(<ParentNodeSelector onChange={vi.fn()} nodes={nodes} value={null} />);
+
+      expect(screen.getByRole("button", { name: "Select Alpha" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Select Beta" })).toBeInTheDocument();
+      for (const title of ["Inbox", "Archive", "Trashed", "Archived"]) {
+        expect(screen.queryByRole("button", { name: `Select ${title}` })).not.toBeInTheDocument();
+      }
+    });
+
+    it("leaves out an archived child after drilling in, and drills only into passing children", () => {
+      render(<ParentNodeSelector onChange={vi.fn()} nodes={nodes} value={null} />);
+
+      expect(screen.queryByRole("button", { name: "Drill into Archived" })).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Drill into Alpha" }));
+
+      expect(screen.getByRole("button", { name: "Select Child" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Select Archived Child" })).not.toBeInTheDocument();
+    });
+
+    it("gives no drill button to a Node whose only children are left out", () => {
+      render(
+        <ParentNodeSelector
+          onChange={vi.fn()}
+          nodes={[createNode({ id: "solo", title: "Solo" }), { ...archivedChild, parentId: "solo" }]}
+          value={null}
+        />,
+      );
+
+      expect(screen.getByRole("button", { name: "Select Solo" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Drill into Solo" })).not.toBeInTheDocument();
+    });
+
+    it("returns to the last passing level when the drilled-into Node stops passing", () => {
+      const { rerender } = render(<ParentNodeSelector onChange={vi.fn()} nodes={allNodes} value={null} />);
+      fireEvent.click(screen.getByRole("button", { name: "Drill into Alpha" }));
+      expect(screen.getByRole("button", { name: "Select Child" })).toBeInTheDocument();
+
+      // Alpha archived in another tab: the live list drops it and its child.
+      rerender(<ParentNodeSelector onChange={vi.fn()} nodes={[rootNodes[1]]} value={null} />);
+
+      expect(screen.getByText("Browse root nodes")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Select Beta" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
+    });
   });
 });

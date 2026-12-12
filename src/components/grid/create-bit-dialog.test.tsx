@@ -2,6 +2,8 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentPropsWithoutRef, PropsWithChildren } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { baseEntities } from "@/lib/db/boundary-cases";
+import type { Node } from "@/types";
 
 type DivProps = PropsWithChildren<ComponentPropsWithoutRef<"div">>;
 
@@ -26,8 +28,12 @@ vi.mock("@/components/ui/dialog", () => ({
 }));
 
 const calendarData = vi.hoisted(() => ({
-  nodes: [] as Array<{ id: string; title: string }>,
+  nodes: [] as Node[],
 }));
+
+function parentNode(id: string, title: string, overrides: Partial<Node> = {}): Node {
+  return { ...baseEntities.node, id, title, ...overrides };
+}
 
 vi.mock("@/hooks/use-calendar-data", () => ({
   useCalendarData: () => ({ nodes: calendarData.nodes }),
@@ -38,9 +44,19 @@ const capturedSelectorProps = vi.hoisted(() => ({
 }));
 
 vi.mock("@/components/calendar/parent-node-selector", () => ({
-  ParentNodeSelector: (props: { onChange: (id: string) => void; value: string | null }) => {
+  ParentNodeSelector: (props: {
+    onChange: (id: string) => void;
+    value: string | null;
+    defaultParentId?: string | null;
+  }) => {
     capturedSelectorProps.onChange = props.onChange;
-    return <div data-testid="parent-node-selector" data-value={props.value ?? ""} />;
+    return (
+      <div
+        data-testid="parent-node-selector"
+        data-value={props.value ?? ""}
+        data-default={props.defaultParentId ?? ""}
+      />
+    );
   },
 }));
 
@@ -133,6 +149,7 @@ describe("CreateBitDialog", () => {
   });
 
   it("enables the Create Bit button after a parent is selected", () => {
+    calendarData.nodes = [parentNode("node-x", "Projects")];
     render(
       <CreateBitDialog
         onOpenChange={vi.fn()}
@@ -151,6 +168,7 @@ describe("CreateBitDialog", () => {
 
   it("submits the selected parent id when requireParent is true", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
+    calendarData.nodes = [parentNode("node-x", "Projects")];
 
     render(
       <CreateBitDialog
@@ -181,10 +199,7 @@ describe("CreateBitDialog", () => {
   });
   it("submits the selected parent's title with its id", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    calendarData.nodes = [
-      { id: "node-w", title: "Other" },
-      { id: "node-x", title: "Projects" },
-    ];
+    calendarData.nodes = [parentNode("node-w", "Other"), parentNode("node-x", "Projects")];
 
     render(
       <CreateBitDialog
@@ -210,31 +225,84 @@ describe("CreateBitDialog", () => {
     });
   });
 
-  it("submits a null parent title when the selected parent is not in the node list", async () => {
-    const onSubmit = vi.fn().mockResolvedValue(undefined);
+  it("treats a chosen parent that is no longer offered as unset (R23)", () => {
+    calendarData.nodes = [parentNode("node-x", "Projects")];
+    const props = {
+      onOpenChange: vi.fn(),
+      onSubmit: vi.fn().mockResolvedValue(undefined),
+      open: true,
+      requireParent: true,
+    };
+    const { rerender } = render(<CreateBitDialog {...props} />);
 
+    act(() => {
+      capturedSelectorProps.onChange?.("node-x");
+    });
+    expect(screen.getByRole("button", { name: "Create Bit" })).toBeEnabled();
+
+    // Archived in another tab: the live list no longer holds it.
+    calendarData.nodes = [];
+    rerender(<CreateBitDialog {...props} />);
+
+    expect(screen.getByTestId("parent-node-selector")).toHaveAttribute("data-value", "");
+    expect(screen.getByRole("button", { name: "Create Bit" })).toBeDisabled();
+  });
+
+  it("never takes a system Node as the chosen parent", () => {
+    calendarData.nodes = [parentNode("inbox", "Inbox", { systemRole: "inbox" })];
     render(
       <CreateBitDialog
         onOpenChange={vi.fn()}
-        onSubmit={onSubmit}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
         open={true}
         requireParent={true}
       />,
     );
 
     act(() => {
-      capturedSelectorProps.onChange?.("node-x");
+      capturedSelectorProps.onChange?.("inbox");
     });
-    fireEvent.change(screen.getByLabelText("Title"), {
-      target: { value: "Test Bit" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Create Bit" }));
 
-    await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ parentId: "node-x", parentTitle: null }),
-      );
-    });
+    expect(screen.getByRole("button", { name: "Create Bit" })).toBeDisabled();
+  });
+
+  it.each([
+    ["the Inbox", parentNode("drilled", "Inbox", { systemRole: "inbox" })],
+    ["the Archive", parentNode("drilled", "Archive", { systemRole: "archive_view" })],
+    ["an archived Node", parentNode("drilled", "Old", { archivedAt: 5 })],
+  ])("does not preselect a default parent that is %s", (_label, drilled) => {
+    calendarData.nodes = [drilled];
+    render(
+      <CreateBitDialog
+        defaultParentId="drilled"
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
+        open={true}
+        requireParent={true}
+      />,
+    );
+
+    const selector = screen.getByTestId("parent-node-selector");
+    expect(selector).toHaveAttribute("data-value", "");
+    expect(selector).toHaveAttribute("data-default", "");
+    expect(screen.getByRole("button", { name: "Create Bit" })).toBeDisabled();
+  });
+
+  it("preselects a default parent that is a live ordinary Node", () => {
+    calendarData.nodes = [parentNode("drilled", "Projects")];
+    render(
+      <CreateBitDialog
+        defaultParentId="drilled"
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
+        open={true}
+        requireParent={true}
+      />,
+    );
+
+    const selector = screen.getByTestId("parent-node-selector");
+    expect(selector).toHaveAttribute("data-value", "drilled");
+    expect(selector).toHaveAttribute("data-default", "drilled");
   });
 
   it("sends no parent fields when requireParent is not set", async () => {

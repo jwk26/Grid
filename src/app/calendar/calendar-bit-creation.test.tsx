@@ -225,6 +225,37 @@ describe("CalendarLayout bit creation", () => {
     expect(createBitMock).not.toHaveBeenCalled();
   });
 
+  it("names the chosen parent when the server says it can't hold the Bit (R23)", async () => {
+    const { WriteRejectedError } = await import("@/lib/db/write-errors");
+    createBitMock.mockRejectedValueOnce(new WriteRejectedError("parent_inactive", { code: "parent_inactive" }));
+    render(
+      <CalendarLayout>
+        <div />
+      </CalendarLayout>,
+    );
+
+    act(() => {
+      capturedCallbacks.onBitCreate?.();
+    });
+
+    await screen.findByTestId("bit-dialog");
+
+    await act(async () => {
+      await capturedBitDialogProps.onSubmit?.({
+        title: "Test Bit",
+        description: "",
+        icon: "circle",
+        priority: null,
+        parentId: "parent-123",
+        parentTitle: "Plans",
+        deadline: null,
+        deadlineAllDay: false,
+      });
+    });
+
+    expect(await screen.findByText("Couldn't create “Test Bit”. “Plans” can't hold it.")).toBeInTheDocument();
+  });
+
   it("closes dialog after successful bit create", async () => {
     render(
       <CalendarLayout>

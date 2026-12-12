@@ -1,9 +1,10 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useBreadcrumbChain } from "@/hooks/use-breadcrumb-chain";
 import { DEFAULT_ICON, NODE_ICON_MAP } from "@/lib/constants/node-icons";
+import { selectableParentIds } from "@/lib/utils/create-target";
 import type { Node } from "@/types";
 
 type ParentNodeSelectorProps = {
@@ -21,18 +22,23 @@ export function ParentNodeSelector({
 }: ParentNodeSelectorProps) {
   const [browsePath, setBrowsePath] = useState<string[]>([]);
   const [isConfirmed, setIsConfirmed] = useState(Boolean(value || defaultParentId));
-  const currentParentId = browsePath.at(-1) ?? null;
+  // Only live ordinary Nodes, at every drill level (SPEC Quick Capture, Parent selector; R23).
+  const selectableIds = useMemo(() => selectableParentIds(nodes), [nodes]);
+  // The browse path stops above a Node that stopped passing while drilled into it.
+  const firstLeftOut = browsePath.findIndex((id) => !selectableIds.has(id));
+  const livePath = firstLeftOut === -1 ? browsePath : browsePath.slice(0, firstLeftOut);
+  const currentParentId = livePath.at(-1) ?? null;
   const currentNodes = nodes.filter(
-    (node) => node.parentId === currentParentId && node.deletedAt === null,
+    (node) => node.parentId === currentParentId && selectableIds.has(node.id),
   );
-  const selectedNode = nodes.find((node) => node.id === value);
+  const selectedNode = nodes.find((node) => node.id === value && selectableIds.has(node.id));
   const ancestorChain = useBreadcrumbChain(value ?? "");
   const pathString = ancestorChain
     .slice(0, -1)
     .map((node) => node.title)
     .join(" › ");
   const currentBrowseLabel =
-    browsePath.length === 0
+    livePath.length === 0
       ? "Browse root nodes"
       : (nodes.find((node) => node.id === currentParentId)?.title ?? "Browse root nodes");
 
@@ -42,11 +48,11 @@ export function ParentNodeSelector({
   }
 
   function handleDrill(id: string) {
-    setBrowsePath((prev) => [...prev, id]);
+    setBrowsePath([...livePath, id]);
   }
 
   function handleBack() {
-    setBrowsePath((prev) => prev.slice(0, -1));
+    setBrowsePath(livePath.slice(0, -1));
   }
 
   function handleChange() {
@@ -97,7 +103,7 @@ export function ParentNodeSelector({
       ) : (
         <div className="space-y-2">
           <div className="flex h-6 items-center gap-2 px-1">
-            {browsePath.length > 0 ? (
+            {livePath.length > 0 ? (
               <button
                 type="button"
                 className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
@@ -115,14 +121,14 @@ export function ParentNodeSelector({
           <div className="flex max-h-[240px] flex-col gap-1 overflow-y-auto pr-1">
             {currentNodes.length === 0 ? (
               <div className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-                {browsePath.length === 0
+                {livePath.length === 0
                   ? "No nodes found. Create a Node in the sidebar first."
                   : "This node has no sub-nodes."}
               </div>
             ) : (
               currentNodes.map((node) => {
                 const hasChildren = nodes.some(
-                  (candidate) => candidate.parentId === node.id && candidate.deletedAt === null,
+                  (candidate) => candidate.parentId === node.id && selectableIds.has(candidate.id),
                 );
                 const RowIcon = NODE_ICON_MAP[node.icon] ?? NODE_ICON_MAP[DEFAULT_ICON];
 

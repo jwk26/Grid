@@ -95,7 +95,11 @@ export default function CalendarLayout({
       }, { report: false });
       setIsNodeDialogOpen(false);
     } catch (err) {
-      const refusal = classifyCreateRefusal(err, title.trim());
+      const refusal = classifyCreateRefusal(err, {
+        title: title.trim(),
+        target: HOME_TARGET,
+        kind: "node",
+      });
       if (refusal.outcome === "kept") {
         setIsNodeDialogOpen(false);
       } else if (refusal.outcome === "line") {
@@ -149,7 +153,11 @@ export default function CalendarLayout({
       }, { report: false });
       setIsBitDialogOpen(false);
     } catch (err) {
-      const refusal = classifyCreateRefusal(err, title.trim());
+      const refusal = classifyCreateRefusal(err, {
+        title: title.trim(),
+        target: parentTitle ?? null,
+        kind: "bit",
+      });
       if (refusal.outcome === "kept") {
         setIsBitDialogOpen(false);
       } else if (refusal.outcome === "line") {
