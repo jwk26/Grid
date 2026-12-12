@@ -25,8 +25,8 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 ## Task 267 — Create from outside a Grid (R23)
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 267 acceptance
+- Status: Accepted
+- Next: none (Task 268 next)
 - Open: none
 
 ### Log
@@ -39,6 +39,8 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 - Decision: Stage 1 accepted; finding 6 recorded only (user, 2026-12-12).
 
 - Trial #8: relays 0 · expert at work plan, Stage 1, finish · visual rounds to acceptance 0 (no user visual check in this task) · defects found after acceptance 0 so far · usage: not visible to the session; the user reads it in Claude Code at the finish.
+- Review (expert, 2026-12-12, finish): accept. Apply: SPEC can't-hold-it row names the Scratch modal's try-again line; SPEC no-empty-cell `{target}` covers creates outside a Grid; unused `isSelectableParent` removed; `exhaustive-deps` disable with its reason (ffff2b47). Not applied: stale `selectedParentId` across close and reopen (existed before, cleared before paint); Calendar Bit "typed deadline dropped" disputed (no Deadline field when `requireParent`). Trial #3: unmarked 5, kept 4.
+- Decision: Task 267 accepted (user, 2026-12-12).
 ### Checkpoint
 - Changed (Stage 1): `src/lib/utils/create-target.ts` (new) and tests; `grid-runtime.tsx`, `create-bit-dialog.tsx`, `parent-node-selector.tsx`, `calendar/layout.tsx`, `scratch-modal.tsx`, `create-refusal.ts`, `feedback.ts` and their tests; new `calendar-bit-parent.test.tsx`; SPEC file table row.
 - Verified (Stage 1): focused suites green (61 files); `typecheck` pass; `lint` 0 errors, 10 warnings (as the baseline); the new grid-runtime route tests fail on the old `grid-runtime.tsx`. Browser: on the Inbox and Archive pages Add Node lands on Home with no Deadline field and no refusal, Add Bit asks for a parent and creates under it (no Scratch); the selector from Home, the Inbox, the Archive and the Calendar offers no Inbox, Archive or trashed Node, and after archiving Applications neither it nor its child; the Calendar Pool drilled into the Inbox or the Archive opens the selector with no parent, drilled into Documents preselects it; the forced real `invalid_target` shows `Couldn't create “Forced refusal”. “Home” can't hold it.` (title kept, no toast); the forced unknown outcome shows `Couldn't create “Unknown outcome”. Try again.`

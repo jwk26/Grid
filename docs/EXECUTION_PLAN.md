@@ -1035,7 +1035,7 @@ and 272 share `bit-card.tsx`; 268 changes the framework under all of them).
   goes into the Phase 55 ledger; the user decides by its size whether it joins
   this phase or is deferred.
 
-### Task 267: [ ] Create from outside a Grid (R23)
+### Task 267: [x] Create from outside a Grid (R23)
 
 **Files and actions:**
 - `src/components/layout/grid-runtime.tsx` and test: on a system Node's route
