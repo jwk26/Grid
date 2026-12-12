@@ -13,7 +13,7 @@ R7 and changes zone C).
 ## Metadata
 
 - Created: 2026-11-10
-- Updated: 2026-11-11 (control tower discussion closed: shared rules, publish line, P1–P5, P7–P8, Trash, phases); 2026-12-12 (Phases: after the mockup; Phases 55 and 56 promoted)
+- Updated: 2026-11-11 (control tower discussion closed: shared rules, publish line, P1–P5, P7–P8, Trash, phases); 2026-12-12 (Phases: after the mockup; Phases 55 and 56 promoted; Supabase CLI v3 out of Phase 56)
 - Readiness: draft
 - Category: planning index
 - Source project: GridDO
@@ -296,7 +296,7 @@ Homes: **L1-Pn** part, **L2** surface, **L3** skin, **DB** side line,
 | Row | Home |
 |---|---|
 | H1, H2 GridDO `CLAUDE.md` (MI numbering sentence, Workflow section size) | the FE `/craft-docs` |
-| byte limit, Supabase CLI v3 | DB side line candidates |
+| byte limit, Supabase CLI v3 | DB side line candidates (CLI v3: out of Phase 56, revisited after v4 ships; Phases, "Supabase CLI v3 out of Phase 56") |
 | decision 1 (publish line, B′ proposed) | next in the discussion order |
 
 ## Shared rules (user, 2026-11-10)
@@ -828,6 +828,22 @@ answer the session's recommendation):**
   current list; the list's final look stays with the account phase.
 - **Scope:** only the parts of this entry that Phases 55 and 56 need are
   promoted now (Readiness stays `draft` for the rest).
+
+**Supabase CLI v3 out of Phase 56 (user, 2026-12-12, at the Task 273 work-plan
+review in the advisory session; the session's recommendation):** the move to
+CLI v3 was placed in Phase 56 on 2026-11-11 for its timing (an empty DB lane)
+without weighing the move itself. Weighed now: v2 still receives security and
+broken-behavior fixes with no end date; v3.0.0 shipped 2026-11-02 and 3.6.0 on
+2026-12-10, with breaking changes in 3.2 and 3.5 and a v4 pre-release line
+since 2026-11-05; first-hand user reports are scarce; the move brings no
+product gain, and it would change the production-close commands (no target now
+means local, `--remote` replaces `--db-url`/`--linked`/`--project-ref`, hosted
+changes need `--yes`, a bare `db dump` dumps the local database) in the close
+that first runs without the manual dump. Task 273 is removed and the
+repository keeps CLI 2.121.0. **Revisit:** after CLI v4 ships as a stable
+release (user), or earlier if Supabase announces the end of v2 fixes or a fix
+the project needs exists only in v3 or later; the next major move then starts
+from these notes (`Issues_Deferred.md` row).
 
 ## Gaps closed after the audit (user, 2026-11-11)
 

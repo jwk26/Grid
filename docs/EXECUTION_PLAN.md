@@ -163,7 +163,7 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Document approval | `ACCEPTED` | Six exact-artifact receipts accept the promotion map, design, plan, planning standard, workflow and flow review. |
 | Execution lifecycle | Phases 48, 50, 51, 52 and 53 closed | The Phase 31 publication/sync result is in Final_Close_Phase_31.json. Phase 34 closed through `/end-phase 34` (2026-10-15); Phase 41 (hotfix) closed through `/end-phase 41` (2026-10-16); Phase 35 closed through `/end-phase 35` (2026-10-20); Phase 49 (feedback lane, part 1) closed through `/end-phase 49` (2026-10-24); Phase 42 (SaaS lane, part 1) closed through `/end-phase 42` (2026-10-25); Phase 43 (SaaS lane, part 2) closed through `/end-phase 43` (2026-10-25); Phase 44 (SaaS lane, part 3) closed through `/end-phase 44` (2026-10-26); Phase 45 (SaaS lane, part 4) closed through `/end-phase 45` (2026-10-29); Phase 46 (SaaS lane, part 5) closed through `/end-phase 46` (2026-10-30); Phase 47 (SaaS lane, part 6) closed through `/end-phase 47` (2026-10-30); Phase 50 (feedback lane, part 2) closed through `/end-phase 50` (2026-10-31); Phase 48 (SaaS lane, part 7) closed through `/end-phase 48` (2026-11-02); Phase 51 (stabilization) closed through `/end-phase 51` (2026-11-05); Phase 52 (account backup) closed through `/end-phase 52` (2026-11-07); Phase 53 (account restore) closed through `/end-phase 53` (2026-11-09). The SaaS and feedback lanes are finished. Phases 36–40 are retired (feedback F28). MI-13 and ISSUE-20-01 were resolved in Task 241; Phase 49 mi-1, mi-2 and mi-3 closed in Task 248, MI-14 in Task 250 and MI-21 in Tasks 245–246; MI-19 closed in Task 229 and MI-23 in Task 234; Phase 45 MI-24 goes to the theme stage; its mi-1 closed in Task 245, mi-2 in Task 246 and mi-3 in Task 249. |
 | SaaS conversion | `COMPLETED` | Phases 42 (Tasks 213–218) and 43 (Tasks 219–220) closed and archived (2026-10-25), Phase 44 (Tasks 221–224) on 2026-10-26, Phase 45 (Tasks 225–229) on 2026-10-29, Phase 46 (Task 230) and Phase 47 (Tasks 231–234) on 2026-10-30, Phase 48 (Tasks 235–240 and 238A) on 2026-11-02; every migration is on production; Dexie is removed; MI-8 is closed. The URL is announced after the production smoke (Phase 48 ledger). |
-| Real-use basket and DB side line | `PLANNED` (2026-12-12) | Phase 55 (Tasks 267–272, app lane) and Phase 56 (Tasks 273–275, db lane) wait for no phase; each starts with `/run-phase` after the [Phases 55–56 flow review](reviews/phase-55-56-flow-review.md). |
+| Real-use basket and DB side line | `PLANNED` (2026-12-12) | Phase 55 (Tasks 267–272, app lane) and Phase 56 (Tasks 274–275, db lane; Task 273 removed 2026-12-12) wait for no phase; each starts with `/run-phase` after the [Phases 55–56 flow review](reviews/phase-55-56-flow-review.md). |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
 | Data foundations | `COMPLETED` | Tasks 101–105A and authoritative command Tasks 120–126 are accepted and recorded in their phase archives. |
@@ -249,7 +249,7 @@ Account backup (db lane):
 
 Real-use basket (app lane) and DB side line (db lane), side by side:
   267→268→269→270→271→272  Phase 55 (waits for none)
-  273→274→275  Phase 56 (waits for none)
+  274→275  Phase 56 (waits for none; Task 273 removed 2026-12-12)
 
 Retired Tasks 164/165 and 180–208 are not dependency nodes.
 Cross-phase arrows also require the preceding phase's actual Final Close/main
@@ -293,7 +293,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 53 | db | Completed | [Account restore: SQL, Edge restore, restoring screen, monthly check, recovery drill](execution-plan/archive/phase-53.md) | 260–264 | Accepted and archived (2026-11-09); one migration and the function (version 4) on production in Task 264; Phase 52 mi-2 (restore by D1; the `Back Up Now` remainder accepted), the undecodable-token 502 and the Task 260 note closed; mi-3, mi-4 and mi-5 (with mi-1) carried in `Issues_Deferred.md`. Phase 54 may start. |
 | Phase 54 | db | Completed | [Account deletion grace period and cancel](execution-plan/archive/phase-54.md) | 265–266 | Accepted and archived (2026-11-09); one migration on production at the close, after the manual dump and the `internal.dispatch_backups()` rehearsal; mi-1, mi-2 and mi-3 closed; nothing new deferred. |
 | Phase 55 | app | Planned | [Real-use basket: create outside a Grid, test timing and Next.js, dialog fit, half-Grid placement, complete-Bit urgency and Promote, aging rules](#phase-55--real-use-basket-app) | 267–272 | Waits for none; runs beside Phase 56. Workflow trial (#8): one Opus `/run-task` session per task, no advisory session. Flow review: [Phases 55–56](reviews/phase-55-56-flow-review.md). |
-| Phase 56 | db | Planned | [Supabase CLI v3, Favorites storage, restore list by date; first close without the manual dump](#phase-56--cli-v3-favorites-storage-restore-list-db) | 273–275 | Waits for none; runs beside Phase 55. One migration and the backup function at its close. Flow review: [Phases 55–56](reviews/phase-55-56-flow-review.md). |
+| Phase 56 | db | Planned | [Favorites storage, restore list by date; first close without the manual dump](#phase-56--favorites-storage-restore-list-db) | 274–275 (273 removed) | Waits for none; runs beside Phase 55. One migration and the backup function at its close. Flow review: [Phases 55–56](reviews/phase-55-56-flow-review.md). |
 
 ## Theme Realization Task Sets
 
@@ -974,13 +974,12 @@ results are reviewed with the user (DECISION "The visual stage waits", user
 (DECISION "Workflow trial in Phase 55"). The order after these two is in the DECISION "Phases"; each later phase
 gets its number, contents and merges at its own `/craft-docs`.
 
-Both phases change `package.json` and `pnpm-lock.yaml` (Task 268: Next.js;
-Task 273: the Supabase CLI), and Task 274 adds `favoriteOrder` to the `Node`
-type, which every Phase 55 test factory that builds a `Node` must then carry.
-The phase that merges second takes `main`, runs `pnpm install`, fixes what the
-other side's change asks of its own files and runs its full gate again
-(Shared-File Register, `cross-lane`). Task 273 records whether CLI v3 changes
-the shared local stack for the app lane (its Files and actions).
+Phase 55 changes `package.json` and `pnpm-lock.yaml` (Task 268: Next.js;
+Phase 56's Task 273, the Supabase CLI, was removed on 2026-12-12), and Task
+274 adds `favoriteOrder` to the `Node` type, which every Phase 55 test factory
+that builds a `Node` must then carry. The phase that merges second takes
+`main`, runs `pnpm install`, fixes what the other side's change asks of its
+own files and runs its full gate again (Shared-File Register, `cross-lane`).
 
 After the Phase 55 merge (a framework upgrade), a short production check
 signed in: Home, a Grid, the Calendar and a Bit popup load with no console
@@ -1263,14 +1262,15 @@ case above; the agent's browser check on seeded data.
 
 **Commit message:** `feat(grid): age items weekly over every depth and pause aging for deadlines and completion`.
 
-## Phase 56 — CLI v3, Favorites storage, restore list (db)
+## Phase 56 — Favorites storage, restore list (db)
 
 Branch `phase-56/favorites-storage`. Current workflow: a Sonnet `/run-task`
 working session with an Opus advisory session per task (workflow issue #8 is
 on hold here).
 
-**Task order:** 273 → 274 → 275 (274 runs on the new CLI; 275 shares the
-phase's production close with 274).
+**Task order:** 274 → 275 (275 shares the phase's production close with
+274). Task 273 (Supabase CLI v3) was removed by the user on 2026-12-12; the
+phase runs on CLI 2.121.0.
 
 ### Shared rules for every Phase 56 task
 
@@ -1309,40 +1309,14 @@ phase's production close with 274).
      (`secrets list` names and digests unchanged); then the merge.
   The ledger records each step's time and result.
 
-### Task 273: [ ] Supabase CLI v3
+### Task 273: Removed (user, 2026-12-12)
 
-**Files and actions:**
-- `package.json` (`supabase` dev dependency, pinned) and `pnpm-lock.yaml`: the
-  latest 3.x release at the task's start. Read its release notes from 2.121.0
-  on first and record the breaking changes that touch this repository in the
-  ledger.
-- `supabase/config.toml`, `scripts/backup-vault.mjs`, `package.json` scripts
-  (`test:db`, `db:types`) and any script that calls the CLI: only what v3
-  requires.
-- `src/lib/db/database.types.ts`: regenerate with `pnpm db:types`; any diff
-  is explained in the ledger.
-- The shared local stack (Phase 55 runs beside): record whether v3 changes the
-  local keys, ports or the `supabase status -o env` names that
-  `scripts/dev-fixtures/inbox-triage.js` reads, and whether the 2.121 CLI of
-  the app lane's worktree still reads and resets a stack v3 started. If not,
-  the Phase 55 ledger gets a note: its close runs `pnpm test:db` only after
-  Phase 56 has merged and Phase 55 has taken `main`.
-
-**Dependencies:** this phase's lifecycle gate.
-
-**Authority:** DECISION "Phases" (Phase 56: Supabase CLI v3); CLAUDE.md
-§Workflow (Gates, Local Supabase, Production).
-
-**Observable acceptance:** `supabase --version` prints 3.x; from a stopped
-stack, `supabase start`, `pnpm test:db`, `pnpm check:edge` and the full gate
-pass; the generated types are unchanged or their diff is explained; the
-commands the production close uses (`db push --skip-vault`, `functions
-deploy`, `secrets list`, `db dump` for an emergency) exist in v3 with the
-same meaning (read from `--help`, nothing run against production).
-
-**Verification:** gate; the commands above with their output in the ledger.
-
-**Commit message:** `chore(supabase): move the pinned Supabase CLI to v3`.
+The Supabase CLI move to v3 left this phase before it started (DECISION
+"Phases", "Supabase CLI v3 out of Phase 56"): v2 still receives fixes, v3 is
+weeks old with v4 already in preview, and the move would have changed the
+production-close commands in the same close that first runs without the
+manual dump. The repository keeps CLI 2.121.0. The number is not reused; the
+move is revisited from `Issues_Deferred.md`.
 
 ### Task 274: [ ] Favorites storage (R6)
 
@@ -1375,7 +1349,7 @@ same meaning (read from `--help`, nothing run against production).
   factories) gains `favoriteOrder: null`. No component or hook calls
   `setFavorite`.
 
-**Dependencies:** Task 273.
+**Dependencies:** this phase's lifecycle gate (Task 273 removed).
 
 **Authority:** R6, "Sidebar zone B", DECISION "Phases 55 and 56 promoted";
 SCHEMA nodes (`favoriteOrder`), §Constraints, §Exposed functions, Favorites,
@@ -1518,12 +1492,12 @@ This register covers every implementation/test path declared by two or more task
 | `aging-and-cards` | `src/components/grid/bit-card.tsx`, `node-card.tsx` and tests; `src/lib/utils/aging.ts`, `completion.ts` | Phase 55: 271, 272 |
 | `node-type` | `src/lib/db/schema.ts` (`Node`) and every `Node` test factory | Phase 56: 274 adds `favoriteOrder`; Phase 55 tasks that add factories carry it after merging `main` |
 | `feedback-copy` | `src/lib/copy/feedback.ts` | 228, 232, 235, 236, 238; 244 (creates it if first), 245; Phase 51: 252; 258, 262, 266; Phase 55: 267; Phase 56: 275 (if the daily entry line lives there) |
-| `saas-db-types` | `src/lib/db/database.types.ts` (generated) | 214 and every task that adds a migration; 256, 260, 265; 273, 274 |
+| `saas-db-types` | `src/lib/db/database.types.ts` (generated) | 214 and every task that adds a migration; 256, 260, 265; 274 |
 | `saas-supabase-config` | `supabase/config.toml`; `supabase/seed.sql` | 213, 229, 236; 255 (Vault and edge secrets from `.env.local`); 256 (`[db.vault]` removed, Vault entries by a local script) |
 | `inbox-copy-saas` | `src/lib/copy/inbox-triage.ts` | 227, 230 (orphan copy); 245, 246, 247 |
 | `saas-hooks` | the 17 hook files of Task 226 | 226, 227, 230; 245 (`use-scratch-breakdowns.ts`), 246 (`use-staged-candidates.ts`), after Phase 45; Phase 55: 271 (`use-global-urgency.ts`), 272 (the aging hook) |
 | `state-switch` | the development state switch (feedback F30) | 243 creates it; 231, 233 extend it; 245–247 consume it; 258, 262, 266 extend it |
-| `cross-lane` | `package.json`; `pnpm-lock.yaml`; `src/lib/constants.ts` | Phase 55: 268 (Next.js), 272 (aging thresholds); Phase 56: 273 (CLI), side by side, the second to merge runs `pnpm install` and its gate again; earlier: 213, 217, 230, 239 (`APP_NAME`) and the feedback lane (243 `DISPLAY_DELAY_MS`, 248 `APP_NAME` and breadcrumb timings), which may run at the same time. Mutex rule 1 cannot serialize two worktrees; the lane that merges second resolves the conflict when it merges `main`. |
+| `cross-lane` | `package.json`; `pnpm-lock.yaml`; `src/lib/constants.ts` | Phase 55: 268 (Next.js), 272 (aging thresholds) (Phase 56's 273, the CLI, removed 2026-12-12); earlier: 213, 217, 230, 239 (`APP_NAME`) and the feedback lane (243 `DISPLAY_DELAY_MS`, 248 `APP_NAME` and breadcrumb timings), which may run at the same time. Mutex rule 1 cannot serialize two worktrees; the lane that merges second resolves the conflict when it merges `main`. |
 | `feedback-status` | `src/components/feedback/*`; `src/hooks/use-display-delay.ts` and tests | 243 creates; 232 (group-3 loader), 245–248 consume |
 | `color-theme` | `src/lib/color-themes.ts`; `src/stores/color-theme-store.ts` and test; `src/components/layout/color-theme-toggle.tsx`; `src/app/layout.tsx` | 241; 239 (`layout.tsx` metadata) |
 | `grid-shell` | `src/components/layout/grid-runtime.tsx`; `src/components/layout/breadcrumbs.tsx`; `src/components/layout/breadcrumb-deadline.tsx`; `src/components/grid/grid-view.tsx`; `src/hooks/use-grid-actions.ts`; `src/lib/grid-dnd.ts` and their tests | 244 (`grid-runtime.tsx`), 248, 249, and any SaaS task that names one of them; Phase 51: 251 (`grid-view.tsx`), 252 (`grid-runtime.tsx`, `breadcrumbs.tsx` conditional), 253 (`grid-runtime.tsx`); Phase 55: 267, 270 (`grid-runtime.tsx`), 272 (`grid-view.tsx` if it supplies the age) |
@@ -1537,7 +1511,7 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** Phase 55 (app, Tasks 267–272) and Phase 56 (db, Tasks 273–275), planned 2026-12-12 and runnable side by side ([Real-Use Basket and DB Side Line](#real-use-basket-and-db-side-line--phases-5556)). After both close and their results are reviewed with the user, the FE/Visual order of the real-use feedback DECISION "Phases" (tier-0 tokens and the parts catalog first) comes through `/craft-docs`, each phase numbered there. Phases 36–40 are retired. Phases 32 and 33 remain reserved with no tasks.
+- **Next planned implementation phase/task:** Phase 55 (app, Tasks 267–272) and Phase 56 (db, Tasks 274–275; 273 removed by the user on 2026-12-12), planned 2026-12-12 and runnable side by side ([Real-Use Basket and DB Side Line](#real-use-basket-and-db-side-line--phases-5556)). After both close and their results are reviewed with the user, the FE/Visual order of the real-use feedback DECISION "Phases" (tier-0 tokens and the parts catalog first) comes through `/craft-docs`, each phase numbered there. Phases 36–40 are retired. Phases 32 and 33 remain reserved with no tasks.
 - **Next unallocated numbers:** Phase 57 / Task 276. Phases 42–56 and
   Tasks 213–275 are allocated (55–56 and 267–275 planned, not accepted); retired Phases 36–40 and Tasks 180–208 keep
   their numbers; none may be reused for another meaning.
