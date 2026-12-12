@@ -102,6 +102,9 @@ export function CreateBitDialog({
     }
 
     prevOpenRef.current = open;
+    // The default parent is read only when the dialog opens: a default that passes later never
+    // fills a parent the user did not see confirmed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   function buildDeadline(): { deadline: number | null; deadlineAllDay: boolean } {

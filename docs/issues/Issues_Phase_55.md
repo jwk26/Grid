@@ -25,8 +25,8 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 ## Task 267 — Create from outside a Grid (R23)
 
 ### Current state
-- Status: In Progress
-- Next: Finish (full gate, expert finish review, checkpoint)
+- Status: Implemented, awaiting acceptance
+- Next: Task 267 acceptance
 - Open: none
 
 ### Log
@@ -38,8 +38,15 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 - Review (expert, 2026-12-12, Stage 1): no blocking defect; plan and SPEC covered. Apply: 1 a default parent that fails the rule is dropped when the dialog opens (it could later pass and enable Create with no confirmed card); 2 the selector's browse path stops above a drilled-into Node that stops passing; 5 real-selector rerender tests. Not applied: 3 the submit-time pass check lives in `CreateBitDialog` (`chosenParentId`), the only caller of `handleBitSubmit`, with the server as the final gate; 4 the parent title is read at submit, not captured at selection (the chosen parent always passes at submit, so it is never null, and a rename is shown current); 6 `useCalendarData` returns a new `activeNodes` array each render, so `selectableParentIds` reruns per render (performance only, no effect at account limits, outside this task; recorded at the user's request, no fix). Trial #3: unmarked 4, kept 1 (finding 5).
 - Decision: Stage 1 accepted; finding 6 recorded only (user, 2026-12-12).
 
+- Trial #8: relays 0 · expert at work plan, Stage 1, finish · visual rounds to acceptance 0 (no user visual check in this task) · defects found after acceptance 0 so far · usage: not visible to the session; the user reads it in Claude Code at the finish.
 ### Checkpoint
 - Changed (Stage 1): `src/lib/utils/create-target.ts` (new) and tests; `grid-runtime.tsx`, `create-bit-dialog.tsx`, `parent-node-selector.tsx`, `calendar/layout.tsx`, `scratch-modal.tsx`, `create-refusal.ts`, `feedback.ts` and their tests; new `calendar-bit-parent.test.tsx`; SPEC file table row.
 - Verified (Stage 1): focused suites green (61 files); `typecheck` pass; `lint` 0 errors, 10 warnings (as the baseline); the new grid-runtime route tests fail on the old `grid-runtime.tsx`. Browser: on the Inbox and Archive pages Add Node lands on Home with no Deadline field and no refusal, Add Bit asks for a parent and creates under it (no Scratch); the selector from Home, the Inbox, the Archive and the Calendar offers no Inbox, Archive or trashed Node, and after archiving Applications neither it nor its child; the Calendar Pool drilled into the Inbox or the Archive opens the selector with no parent, drilled into Documents preselects it; the forced real `invalid_target` shows `Couldn't create “Forced refusal”. “Home” can't hold it.` (title kept, no toast); the forced unknown outcome shows `Couldn't create “Unknown outcome”. Try again.`
 - Please check (Stage 1): nothing to look at by eye (no user visual check in this task); accept on the evidence above or ask for a check.
 - Unresolved: none.
+- Changed (Finish): `create-bit-dialog.tsx` (the open-time read of the default parent named in an `exhaustive-deps` disable with its reason), `create-target.ts` (unused `isSelectableParent` removed), SPEC §Feedback copy (the no-empty-cell `{target}` covers every create outside a Grid; the Scratch capture modal keeps the try-again line, user 2026-12-12).
+- Verified (Finish): full app-lane gate after the last change — `git diff --check` pass; `pnpm test` 179 files, 3076 tests passed (the DP-VQ01 test passed, no failure to match against Phase 53 mi-5); `pnpm lint` 0 errors, 9 warnings (one baseline warning now disabled with a reason); `pnpm typecheck` pass; `pnpm build` pass. Output kept outside the repository until acceptance.
+- Please check: on the Inbox and Archive pages, `+` → Node creates on Home and `+` → Bit asks for a parent; the parent list never offers the Inbox, the Archive, a trashed or archived Node or one inside it (from Home, the Inbox, the Archive and the Calendar). The agent's browser evidence is in the Stage 1 Verified line; no visual change.
+- Unresolved: none.
+- Lesson: the Calendar Node Pool's root icons have no accessible name (only a tooltip), so a browser check cannot find a Node there by name → click by position and read the drilled header ("Inside <title>"), or plan an accessible name with the Pool redesign.
+- Review: finish (expert) — verdict accept. Applied: SPEC can't-hold-it row names the Scratch modal's try-again line; SPEC no-empty-cell `{target}` reworded for creates outside a Grid; unused `isSelectableParent` removed; `exhaustive-deps` disable with reason → fixed (finish commit). Not applied: a stale `selectedParentId` across close and reopen (existed before this task; the open reset clears it before paint); "the Calendar Bit create drops a typed deadline" — disputed: `CreateBitDialog` shows no Deadline field when `requireParent` is set, which the Calendar always sets, so no deadline can be typed there.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import type { Node } from "@/types";
-import { createTargetFor, isSelectableParent, selectableParentIds } from "@/lib/utils/create-target";
+import { createTargetFor, selectableParentIds } from "@/lib/utils/create-target";
 
 function node(id: string, overrides: Partial<Node> = {}): Node {
   return { ...baseEntities.node, id, title: id, ...overrides };
@@ -55,14 +55,6 @@ describe("selectableParentIds", () => {
     const underTrashed = node("under-trashed", { parentId: "trashed", level: 1 });
     const ids = selectableParentIds([workGrandchild, underTrashed, workChild, trashed, work]);
     expect([...ids].sort()).toEqual(["work", "work-child", "work-grandchild"]);
-  });
-
-  it("answers for one id", () => {
-    const nodes = [inbox, work, workChild];
-    expect(isSelectableParent(nodes, "work-child")).toBe(true);
-    expect(isSelectableParent(nodes, "inbox")).toBe(false);
-    expect(isSelectableParent(nodes, "missing")).toBe(false);
-    expect(isSelectableParent(nodes, null)).toBe(false);
   });
 });
 

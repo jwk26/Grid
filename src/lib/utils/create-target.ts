@@ -41,15 +41,6 @@ export function selectableParentIds(nodes: readonly ParentCandidate[]): Set<stri
   return ids;
 }
 
-/** Whether one Node may be a create dialog's parent (`selectableParentIds` for one id). */
-export function isSelectableParent(
-  nodes: readonly ParentCandidate[],
-  id: string | null | undefined,
-): boolean {
-  if (!id) return false;
-  return selectableParentIds(nodes).has(id);
-}
-
 export type CreateTarget = {
   /** The Node whose Grid receives a new Node, or `null` for Home. */
   parentId: string | null;
