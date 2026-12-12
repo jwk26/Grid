@@ -1,4 +1,4 @@
-# Issues — Phase 56: CLI v3, Favorites storage, restore list
+# Issues — Phase 56: Favorites storage, restore list
 
 Branch: phase-56/favorites-storage · Started: 2026-12-12
 Carried over (`Issues_Deferred.md` and the Phase 54 ledger):
@@ -23,3 +23,17 @@ Plan fix at start (user-approved, 2026-12-12): Task 274 Files names the row conv
 Environment at start: worktree `/Users/jwk/Documents/grid-phase-56`; `.env.local` copied from the integration worktree (values not printed); against `.env.local.example` it lacks only `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, as at the Phase 54 start. Supabase CLI 2.121.0 (pinned); the latest 3.x on npm at this start is 3.6.0 (`latest` tag; `v2.stable` 2.122.1).
 
 Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `pnpm lint` 0 errors, 10 warnings; `pnpm typecheck` pass; `pnpm test` 3032 passed (177 files, output saved to a file); `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1143 passed (49 files).
+
+## Task 273 — Supabase CLI (removed)
+
+### Current state
+- Status: Removed (user, 2026-12-12)
+- Next: Task 274 work plan (new session)
+- Open: none
+
+### Log
+- Work plan: (1) Files: `package.json` + `pnpm-lock.yaml` (pin `supabase` to 3.6.0, the `latest` tag; read from `pnpm exec`, the 2.121 binary is not on PATH), and `supabase/config.toml` / `package.json` scripts / `scripts/backup-vault.mjs` only if v3 requires it. Already read from the v3.0.0 release notes: `[local_smtp]` is already in `config.toml` (no `[inbucket]` rename), `project_id = "grid"` is set (container names unchanged), `gen types` now defaults to local so `db:types` (`--local --schema …`) needs `--local` checked (deprecated, warns) and probably dropped, `db push`/`functions deploy`/`secrets set` need `--yes` unattended (production close only; nothing run against production here). Still to read: notes of 2.122–2.12x and 3.1.0–3.6.0. (2) Stages, each ending at your checkpoint: **Stage 1** install 3.6.0, read the notes, record the breaking changes that touch this repo, check `--help` of the production-close commands (`db push --skip-vault`, `functions deploy`, `secrets list`, `db dump`, `db advisors`). **Stage 2** from a stopped stack: `supabase start`, `pnpm db:types` (diff explained), `pnpm test:db`, `pnpm check:edge`, then the shared-stack check (keys, ports, `supabase status -o env` names read by `scripts/dev-fixtures/inbox-triage.js`; whether the 2.121 CLI in the Phase 55 worktree still reads and resets a stack v3 started; if not, a note for the Phase 55 ledger). **Stage 3** full gate and Finish. (3) Verification: the full gate plus the command outputs in the ledger. `expert` review only if logic changes (not expected). Learnings: no learnings file section matches (config and tooling only).
+- Decision: Task 273 (Supabase CLI v3) is removed from Phase 56 and the repository keeps CLI 2.121.0; the move is revisited after CLI v4 ships as a stable release, or earlier if Supabase announces the end of v2 fixes or a needed fix exists only in v3 or later (user, 2026-12-12; plan, DECISION and `Issues_Deferred.md` changed in `48a1be89`).
+- Review (advisory, 2026-12-12, work plan): stop — the task is removed by the decision above; no work was started. Apply: close this section with Status Removed (user, 2026-12-12), and Next pointing to Task 274's work plan. Drop "CLI v3" from the ledger title, as the plan's Phase 56 heading now reads.
+  Trial #2: followed. Trial #3: not met (no `expert` review). Trial #4: followed. Trial #8 (control): not met (the task was removed before any work).
+  Workflow note: CLI v3 entered the plan as a user decision ("Phases", 2026-11-11) on a timing proposal ("the DB lane is empty"), without the move itself being weighed; it was found only at the work-plan review → `/craft-docs` asks the user to weigh a tool or framework major upgrade (gain, risk, cost of waiting) before it becomes a task, and the plan cites that record (needs-test: the next craft-docs that promotes a major upgrade; worked if the weighing is recorded before the task exists).
