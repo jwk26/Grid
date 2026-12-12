@@ -18,7 +18,9 @@ Workflow note: the baseline's `pnpm test:db` (13:27–13:28) collided with the P
 
 Plan fixes at start: none (no drift found; Next.js 16.x is at 16.5.1 today, which Task 268 takes as "the latest 16.x release at the task's start").
 
-Environment at start: `.env.local` copied from the integration worktree (git-ignored, mode 600, values not printed); it holds every name in `.env.local.example` except `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET` (Cloudflare's public test keys, not secrets), as at the Phase 54 start. Local Supabase CLI `2.121.0`. Phase 56 (DB lane) started beside this phase from the same `origin/main`; from now on it owns local Supabase (start, reset, migrations), and this phase seeds again after each of its resets and runs `pnpm test:db` only at its close, after Phase 56 has merged and this branch has taken `main` (CLAUDE.md §Local Supabase; plan, Phase 56 Task 273 note).
+Environment at start: `.env.local` copied from the integration worktree (git-ignored, mode 600, values not printed); it holds every name in `.env.local.example` except `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET` (Cloudflare's public test keys, not secrets), as at the Phase 54 start. Local Supabase CLI `2.121.0`. Phase 56 (DB lane) started beside this phase from the same `origin/main`; from now on it owns local Supabase (start, reset, migrations), and this phase seeds again after each of its resets and runs `pnpm test:db` only at its close, after Phase 56 has merged and this branch has taken `main` (CLAUDE.md §Local Supabase; the phase order decision below).
+
+Phase order (user, 2026-12-12): Phase 55 pauses here, with Task 267 accepted and Task 268 not started; Phase 56 (Tasks 274 → 275 and its close) finishes first. Reasons: `favoriteOrder` (Task 274) reaches the `Node` type before Phase 55's remaining tests add more `Node` factories; one active working session at a time (the user's attention and usage); the Phase 55 close's `pnpm test:db` already expects Phase 56 merged first. Phase 56 Task 273 (Supabase CLI v3) was removed from Phase 56 (48a1be89, on `phase-56/favorites-storage`), so a local-stack change is no longer a reason. Resume: after the Phase 56 merge, merge `origin/main` into this branch, run `pnpm install`, add `favoriteOrder` to every Phase 55 `Node` test factory and fix what else `main` asks, rerun the app-lane gate, then start Task 268.
 
 Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `pnpm test` 3032 passed (177 files; output saved; the DP-VQ01 test passed, no failure to match); `pnpm lint` 0 errors, 10 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files). `pnpm test:db`: not a valid result, see the Workflow note above; not rerun, since the DB lane now owns the local database and the app lane's gate leaves it out until the close. The app-lane baseline is green.
 
@@ -26,7 +28,7 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 
 ### Current state
 - Status: Accepted
-- Next: none (Task 268 next)
+- Next: none (Phase 55 paused before Task 268; see Phase order in the header)
 - Open: none
 
 ### Log
