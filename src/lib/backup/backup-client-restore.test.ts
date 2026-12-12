@@ -173,6 +173,11 @@ describe("the list in the plain status read", () => {
   it("reads entries, null for a failed listing, and leaves it out when absent", async () => {
     const withList = setup(ok({ status: "applied", result: { backup: null, verdict: null, backups: [entry, { bad: 1 }] } }));
     expect(await withList.api.readStatus(null)).toMatchObject({ kind: "ok", backups: [entry] });
+    const names = ["2026-02-30", "x", "pre-restore/2026-11-06T09-00-00Z", "../2026-11-07"].map((name) => ({ ...entry, name }));
+    const goodPre = { ...entry, kind: "pre_restore", name: "pre-restore/2026-11-06T09-00-00Z" };
+    const skip = setup(ok({ status: "applied", result: { backup: null, verdict: null, backups: [...names, goodPre, entry] } }));
+    // A daily entry whose name is not a real date (the label would throw) is skipped, like a bad `at`.
+    expect(await skip.api.readStatus(null)).toMatchObject({ kind: "ok", backups: [goodPre, entry] });
     const failed = setup(ok({ status: "applied", result: { backup: null, verdict: null, backups: null } }));
     expect(await failed.api.readStatus(null)).toMatchObject({ backups: null });
     const absent = setup(ok({ status: "applied", result: { backup: null, verdict: null } }));

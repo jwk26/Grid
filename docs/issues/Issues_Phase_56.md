@@ -94,8 +94,8 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 ## Task 275 — Restore list by backup date (Phase 53 mi-3)
 
 ### Current state
-- Status: In Progress
-- Next: Stage 2 acceptance (user visual check in the prepared window: http://localhost:5201/, 1920×960, restore-list forced, Backup dialog open)
+- Status: Implemented, awaiting acceptance
+- Next: Task 275 acceptance
 - Open: none
 
 ### Log
@@ -119,4 +119,17 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 - Verified: `pnpm test` 3042 passed (177 files); `pnpm lint` 0 errors, 10 warnings; `pnpm typecheck` and `git diff --check` pass; `check:edge` and `test:db` have no change since Stage 1. Browser (prepared window, `griddo` light, forced `restore-list`): rows read `Sat, Nov 7, 2026` / `Before restore, Nov 6, 2026, 6:00 PM` / `Fri, Nov 6, 2026` / `Thu, Nov 5, 2026`.
 - Please check: the window below, at the first state: `http://localhost:5201/`, viewport 1920×960 (window fitted to the screen, do not resize), seeded fixture user, `griddo` light, development state switch `restore-list` forced, Backup dialog open at Restore a backup. Look at: daily rows show a weekday and date with no time, the pre-restore row keeps its time; click a daily row to see the confirmation name the same date. (The local Docker stack had stopped with the session; I restarted Docker and `supabase start`, no reset.)
 - Unresolved: none.
+- Lesson: none.
+- Review (advisory, 2026-12-12, Stage 2): approve with changes. Apply: (1) At Stage 3, `parseEntries` in `backup-client.ts` skips a daily entry whose name fails `isBackupName` (`@edge-shared/backup-list`), with a test: the label now reads the name, and `formatBackupDate` throws a `RangeError` on an invalid date, as `at` is already checked. Not applied: none.
+  Trial #2: followed. Trial #3: not met (no `expert` review yet). Trial #4: followed.
+- Decision: Stage 2 accepted; the restore list and confirmation in the prepared window (`griddo` light, forced `restore-list`) read as intended (user, 2026-12-12).
+
+- Stage 2 Review Apply done: `parseEntries` in `backup-client.ts` skips a daily entry whose name is not a real date (`isBackupName` from `@edge-shared/backup-list`, and no `/`), with a test in `backup-client-restore.test.ts`.
+- Review (expert, 2026-12-12, trial #3 wording used): no blocking finding; the ordering, `at` users (retention, `lastFileAt`, restore-run), expand in both directions, `parseEntries` and the DB test's cleanup hold. Findings with severity and confidence: (1) Low, high, marked: an open tab of the old client with the new function shows a daily row at its UTC midnight in the viewer's zone (a time that never existed, or the day before west of UTC) until it reloads → recorded, no fix (the plan's "still renders" holds). (2) Low, high, marked: the west/east zone test passes only under vitest's `forks` pool (`--pool=threads` fails; the default is forks) → recorded. (3) Low, high, marked: within one UTC date a pre-restore entry made that day sorts above that day's daily file, which `at` = 00:00 UTC puts below it → as SCHEMA and SPEC say; the user is told. (4) Low, high, marked: stale comment above `formatBackupTime` ("never an object name's UTC date") → fixed. (5) Low, medium: the new DB assertion `daily.at = today 00:00 UTC` shares the existing midnight-UTC flake window; `list[0].at >= list[1].at` is always true → recorded. (6) Info, medium: the confirmation zone test relies on its sibling for proof the zone switched → recorded. Unmarked for trial #3: 2 of 6 (5, 6).
+
+### Checkpoint (Stage 3, Finish)
+- Changed (Stage 3): `backup-client.ts` and its test (the Stage 2 Review item), the stale comment in `feedback.ts`. Stage 1 and 2 changes as in their checkpoints.
+- Verified: `git diff --check`, `pnpm lint` (0 errors, 10 warnings), `pnpm typecheck`, `pnpm check:edge`, `pnpm test` 3042 passed (177 files), `pnpm build`, `pnpm test:db` 1173 passed (50 files), all on the tree before the comment fix; the comment fix changes no code. Logs outside the repository. The Stage 2 browser check stands (accepted by the user).
+- Please check: nothing visual left. Read the `expert` Review above. One behaviour to know: the same UTC date can list a pre-restore entry above that day's daily row.
+- Unresolved: none open. Recorded, not fixed: expert findings 1, 2, 5, 6.
 - Lesson: none.
