@@ -180,6 +180,8 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **`timestamp without time zone` read through `pg` in Node comes out in the Mac's local time.** `cron.job_run_details` times read 9 hours early (KST); compare cron windows in UTC. *(Phase 53, Task 264)*
 
+**A deferrable unique constraint breaks every bare `ON CONFLICT` on its table.** A bare `on conflict do nothing` takes all unique constraints as arbiters and fails with "ON CONFLICT does not support deferrable unique constraints"; `ensure_account()`'s System Node insert did, after `nodes.favorite_order` got its deferrable constraint. Search the catalog (`pg_proc.prosrc`) for `on conflict` before adding one, and name the conflict target. *(Phase 56, Task 274 MI-1)*
+
 ---
 
 ## Edge Functions and Monitoring

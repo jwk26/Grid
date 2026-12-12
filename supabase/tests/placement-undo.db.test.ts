@@ -119,6 +119,40 @@ describe("undo placement", () => {
     });
   });
 
+  it.each([["staged", true], ["direct", false]] as const)("a %s Node Undo whose row has no favorite_order applies, and its reconcile says so (expand)", async (_l, staged) => {
+    await withActor(A(), async (db, owner) => {
+      const t = await setup(db, owner, { type: "node", staged, content: "Placed Node" });
+      const u = await placed(db, t, staged);
+      // A client from before the column sends the Node row without the key.
+      const old = Object.fromEntries(Object.entries(u.result).filter(([k]) => k !== "favorite_order"));
+      expect(u.result).toHaveProperty("favorite_order", null);
+      const oldUndo: Undo = { ...u, result: old };
+      expect(await reconcileUndo(db, oldUndo)).toMatchObject({ status: "not_applied" });
+      expect(await undo(db, oldUndo)).toMatchObject({ status: "applied" });
+      expect(await stored(db, "nodes", t.place.result)).toBeUndefined();
+      expect(await undo(db, oldUndo)).toMatchObject({ status: "already_applied" });
+      expect(await reconcileUndo(db, oldUndo)).toMatchObject({ status: "already_applied" });
+    });
+  });
+
+  it("leaves favorite_order out of the comparison, but a Favorite change (version + 1) still blocks the Undo", async () => {
+    await withActor(A(), async (db, owner) => {
+      const t = await setup(db, owner, { type: "node", staged: false, content: "Placed Node" });
+      const u = await placed(db, t, false);
+      // A stored place with the version as placed: the place alone does not stop the Undo.
+      await owner(() => sql(db, "update app.nodes set favorite_order = 4 where id = $1", [t.place.result]));
+      expect(await reconcileUndo(db, u)).toMatchObject({ status: "not_applied" });
+      // set_favorite() writes the place and version + 1: the Undo is a conflict, and writes nothing.
+      await owner(() => sql(db, "update app.nodes set favorite_order = null where id = $1", [t.place.result]));
+      expect(await call(db, "set_favorite", [t.place.result, 0])).toMatchObject({ status: "applied" });
+      const before = await counts(db);
+      expect(await reconcileUndo(db, u)).toMatchObject({ status: "conflict" });
+      expect(await undo(db, u)).toMatchObject({ status: "conflict" });
+      expect(await counts(db)).toEqual(before);
+      expect(await stored(db, "nodes", t.place.result)).toMatchObject({ favorite_order: 0, version: 2 });
+    });
+  });
+
   const blocked: [string, (db: Client, u: Undo) => Promise<void>][] = [
     ["result direct version changed", (db, u) => sql(db, "update app.bits set version = version + 1 where id = $1", [u.result.id])],
     ["result lifecycle changed", (db, u) => sql(db, "update app.bits set archived_at = 400, version = version + 1 where id = $1", [u.result.id])],
