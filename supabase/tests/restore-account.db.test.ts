@@ -218,6 +218,49 @@ describe("restore_account()", () => {
     expect(after.nodes[0].id).toBe(seed.nodeId);
   });
 
+  it("restores Favorites in their order, replacing the live ones, and keeps the unique place", async () => {
+    const { u, seed } = await freshUser("ra-fav");
+    const second = randomUUID();
+    await owner(
+      `insert into app.nodes (id, user_id, title, color, icon, mtime, created_at, level, x, y)
+       select $1, user_id, 'Second', color, icon, mtime, created_at, level, 1, 0 from app.nodes where id = $2`,
+      [second, seed.nodeId],
+    );
+    await owner("update app.nodes set favorite_order = 0 where id = $1", [seed.nodeId]);
+    await owner("update app.nodes set favorite_order = 1 where id = $1", [second]);
+    const backup = JSON.parse(JSON.stringify(await exportOf(u.id)));
+    expect(backup.nodes.map((n: Payload) => [n.id, n.favorite_order]).sort()).toEqual([[seed.nodeId, 0], [second, 1]].sort());
+    // After the backup the places are swapped and the second one is dropped from the Favorites.
+    await owner("update app.nodes set favorite_order = null where id = $1", [seed.nodeId]);
+    await owner("update app.nodes set favorite_order = 0 where id = $1", [second]);
+    const id = await stageFor(u, backup);
+    expect((await restoreAs(u, id, await fingerprintOf(u.id))).status).toBe("applied");
+    const after = (await live(u.id)).nodes.map((n: Payload) => [n.id, n.favorite_order]).sort();
+    expect(after).toEqual([[seed.nodeId, 0], [second, 1]].sort());
+  });
+
+  it("restores a file from before the column with no Favorites", async () => {
+    const { u, seed } = await freshUser("ra-fav-old");
+    await owner("update app.nodes set favorite_order = 3 where id = $1", [seed.nodeId]); // live Favorite, gone after
+    const payload: Payload = JSON.parse(JSON.stringify(await exportOf(u.id)));
+    payload.nodes.forEach((n: Payload) => delete n.favorite_order);
+    const id = await stageFor(u, payload);
+    expect((await restoreAs(u, id, await fingerprintOf(u.id))).status).toBe("applied");
+    expect((await live(u.id)).nodes.map((n: Payload) => n.favorite_order)).toEqual([null]);
+  });
+
+  it("ends with an error and the account unchanged when a file holds one Favorite place twice", async () => {
+    const { u, seed } = await freshUser("ra-fav-dup");
+    const payload: Payload = JSON.parse(JSON.stringify(await exportOf(u.id)));
+    payload.nodes[0].favorite_order = 0;
+    payload.nodes.push({ ...payload.nodes[0], id: randomUUID(), x: 1, favorite_order: 0 });
+    const id = await stageFor(u, payload);
+    const before = await live(u.id);
+    await expect(restoreAs(u, id, await fingerprintOf(u.id))).rejects.toMatchObject({ code: "23505" });
+    expect(await live(u.id)).toEqual(before);
+    expect((await live(u.id)).nodes[0].id).toBe(seed.nodeId);
+  });
+
   it("lists in restore_account() every column that has a default (a new default cannot be missed)", async () => {
     const rows = await owner<{ t: string; c: string }>(
       `select table_name as t, column_name as c from information_schema.columns

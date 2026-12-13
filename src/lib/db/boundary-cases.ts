@@ -40,6 +40,7 @@ export const baseEntities = {
     systemRole: null,
     hiddenFromGrid: false,
     pastDeadlineDismissed: false,
+    favoriteOrder: null,
   },
   bit: {
     id: ID_2,

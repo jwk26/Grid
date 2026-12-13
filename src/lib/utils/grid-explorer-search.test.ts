@@ -22,6 +22,7 @@ function node(id: string, title: string, overrides: Partial<Node> = {}): Node {
     systemRole: null,
     hiddenFromGrid: false,
     pastDeadlineDismissed: false,
+    favoriteOrder: null,
     ...overrides,
   };
 }

@@ -139,6 +139,39 @@ describe("ordinary writes: the request each method sends", () => {
     ]);
   });
 
+  it("setFavorite is one request, takes a null position, and its changes reach the snapshot", async () => {
+    const { rpc, store } = setup((_name, args) =>
+      ok(
+        applied({
+          nodes: {
+            upserted: [nodeToRow({ ...baseEntities.node, id: NODE, version: 2, favoriteOrder: args.p_position as number | null }, USER)],
+            deleted: [],
+          },
+        }),
+      ),
+    );
+    await store.setFavorite(NODE, 0);
+    expect(await store.getNode(NODE)).toMatchObject({ favoriteOrder: 0, version: 2 });
+    await store.setFavorite(NODE, null);
+    expect(rpc.mock.calls).toEqual([
+      ["set_favorite", { p_node_id: NODE, p_position: 0 }],
+      ["set_favorite", { p_node_id: NODE, p_position: null }],
+    ]);
+  });
+
+  it("setFavorite sends nothing for a negative, fractional or non-numeric position", async () => {
+    const { rpc, store } = setup(() => ok(applied()));
+    for (const bad of [-1, 1.5, Number.NaN, "1" as unknown as number]) {
+      await expect(store.setFavorite(NODE, bad)).rejects.toThrow();
+    }
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("setFavorite throws the rejection the function answers with", async () => {
+    const { store } = setup(() => ok(rejected("invalid_target")));
+    await expect(store.setFavorite(NODE, 0)).rejects.toBeInstanceOf(WriteRejectedError);
+  });
+
   it("a Chunk's order changes only through reorderChunks", async () => {
     const { rpc, store } = setup(() => ok(applied()));
     await expect(store.updateChunk(CHUNK, { order: 3 })).rejects.toThrow(/reorderChunks/);

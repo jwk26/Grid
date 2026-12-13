@@ -77,7 +77,7 @@ it("keeps actual Finder and ordinary card identities across shared theme rerende
   const node = { id: "finder-node", title: "Finder Identity", icon: "Folder", color: "red",
     createdAt: 2000, mtime: 2000, parentId: null, level: 0, x: 0, y: 0, version: 1,
     deadline: null, deadlineAllDay: false, deletedAt: null, archivedAt: null,
-    systemRole: null, hiddenFromGrid: false, pastDeadlineDismissed: false };
+    systemRole: null, hiddenFromGrid: false, pastDeadlineDismissed: false, favoriteOrder: null };
   const bit = scratch("finder-bit", "Finder Bit", 2000);
   const activate = vi.fn();
   const tree = <><NodeCard node={node} onClick={activate} presentation="inbox-explorer" />

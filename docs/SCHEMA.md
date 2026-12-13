@@ -1471,7 +1471,7 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   concurrent calls for one account give one `already_running` or
   `rate_limited`.
 - **Planned deletes** delete staged candidates before their source rows.
-- System Node inserts use `on conflict do nothing` on the partial unique index.
+- System Node inserts use `on conflict (user_id, system_role) where system_role is not null do nothing`, naming the partial unique index: a bare `on conflict` takes every unique constraint as an arbiter and fails on a deferrable one (`nodes.favorite_order`, Phase 56).
 - Tests fire concurrent calls: two creates into one cell (one is `rejected`);
   trashing a Node while a Bit is created in a descendant Grid (the Bit is
   either trashed with it or `rejected`); two `ensure_account()` calls on a

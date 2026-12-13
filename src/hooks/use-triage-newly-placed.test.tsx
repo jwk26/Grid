@@ -32,6 +32,7 @@ function createNode(id: string, x: number, y: number): Node {
     hiddenFromGrid: false,
     version: 1,
     pastDeadlineDismissed: false,
+    favoriteOrder: null,
   };
 }
 

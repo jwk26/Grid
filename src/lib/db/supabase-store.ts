@@ -65,6 +65,7 @@ import {
   createBitSchema,
   createChunkSchema,
   createNodeSchema,
+  favoritePositionSchema,
   updateBitSchema,
   pendingOperationRecoverySchema,
   updateNodeSchema,
@@ -85,6 +86,7 @@ import {
   callEmptyTrash,
   callEnsureAccount,
   callReorderChunks,
+  callSetFavorite,
   callUpdateBit,
   callUpdateChunk,
   callUpdateNode,
@@ -151,6 +153,7 @@ type OrdinaryWriteKey =
   | "updateChunk"
   | "deleteChunk"
   | "reorderChunks"
+  | "setFavorite"
   | "promoteBitToNode";
 
 type CommandWriteKey =
@@ -220,6 +223,7 @@ export const WRITE_FUNCTION: Record<OrdinaryWriteKey | CommandWriteKey, string> 
   updateChunk: "update_chunk",
   deleteChunk: "delete_chunk",
   reorderChunks: "reorder_chunks",
+  setFavorite: "set_favorite",
   promoteBitToNode: "promote_bit_to_node",
   addBreakdown: "add_breakdown",
   reconcileAddBreakdown: "reconcile_add_breakdown",
@@ -662,6 +666,7 @@ export function createSupabaseStore(
         systemRole: null,
         hiddenFromGrid: false,
         pastDeadlineDismissed: false,
+        favoriteOrder: null,
       };
       const envelope = await send(
         `nodes:${id}`,
@@ -834,6 +839,12 @@ export function createSupabaseStore(
         effects,
         failureOf("edit", "bits", bitId),
       );
+    },
+    setFavorite: async (nodeId, position) => {
+      // No optimistic effect: the database renumbers every Favorite, and the answer's changes
+      // carry each Node whose place moved. The sidebar phase decides whether to show it earlier.
+      const parsedPosition = favoritePositionSchema.parse(position);
+      await send(`nodes:${nodeId}`, (c) => callSetFavorite(c, nodeId, parsedPosition), nodeAbout(nodeId));
     },
     promoteBitToNode: async (bitId) => {
       const envelope = await send(`bits:${bitId}`, (c) => callById(c, "promote_bit_to_node", bitId), bitAbout(bitId));

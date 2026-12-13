@@ -1,4 +1,5 @@
 import { FunctionsFetchError, FunctionsHttpError, FunctionsRelayError } from "@supabase/supabase-js";
+import { isBackupName } from "@edge-shared/backup-list";
 import { isNoAnswerStatus } from "@edge-shared/response";
 import { EDGE_REQUEST_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from "@/lib/constants";
 import { createSseParser } from "@/lib/backup/sse-parser";
@@ -123,6 +124,8 @@ function parseEntries(raw: unknown): BackupEntry[] | null | undefined {
     const r = record(item);
     if (!r || typeof r.name !== "string" || (r.kind !== "daily" && r.kind !== "pre_restore")) continue;
     if (typeof r.at !== "number" || !Number.isFinite(r.at)) continue;
+    // The dialog formats a daily row from its name, so a name that is not a real date is skipped, as `at` is.
+    if (r.kind === "daily" && (r.name.includes("/") || !isBackupName(r.name))) continue;
     out.push({
       name: r.name,
       kind: r.kind,

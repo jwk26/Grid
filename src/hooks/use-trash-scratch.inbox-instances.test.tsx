@@ -62,6 +62,7 @@ function inboxNode(): Node {
     hiddenFromGrid: false,
     version: 1,
     pastDeadlineDismissed: false,
+    favoriteOrder: null,
   };
 }
 

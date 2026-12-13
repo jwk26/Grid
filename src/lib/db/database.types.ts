@@ -75,14 +75,14 @@ isOneToOne: false
                   ]
                 },"nodes": {
                   Row: {
-                    "archived_at": number | null,"color": string,"created_at": number,"deadline": number | null,"deadline_all_day": boolean,"deleted_at": number | null,"hidden_from_grid": boolean,"icon": string,"id": string,"level": number,"mtime": number,"parent_id": string | null,"past_deadline_dismissed": boolean,"system_role": string | null,"title": string,"user_id": string,"version": number,"x": number,"y": number
+                    "archived_at": number | null,"color": string,"created_at": number,"deadline": number | null,"deadline_all_day": boolean,"deleted_at": number | null,"favorite_order": number | null,"hidden_from_grid": boolean,"icon": string,"id": string,"level": number,"mtime": number,"parent_id": string | null,"past_deadline_dismissed": boolean,"system_role": string | null,"title": string,"user_id": string,"version": number,"x": number,"y": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: number | null,"color": string,"created_at": number,"deadline"?: number | null,"deadline_all_day"?: boolean,"deleted_at"?: number | null,"hidden_from_grid"?: boolean,"icon": string,"id": string,"level": number,"mtime": number,"parent_id"?: string | null,"past_deadline_dismissed"?: boolean,"system_role"?: string | null,"title": string,"user_id": string,"version"?: number,"x": number,"y": number
+                    "archived_at"?: number | null,"color": string,"created_at": number,"deadline"?: number | null,"deadline_all_day"?: boolean,"deleted_at"?: number | null,"favorite_order"?: number | null,"hidden_from_grid"?: boolean,"icon": string,"id": string,"level": number,"mtime": number,"parent_id"?: string | null,"past_deadline_dismissed"?: boolean,"system_role"?: string | null,"title": string,"user_id": string,"version"?: number,"x": number,"y": number
                   }
                   Update: {
-                    "archived_at"?: number | null,"color"?: string,"created_at"?: number,"deadline"?: number | null,"deadline_all_day"?: boolean,"deleted_at"?: number | null,"hidden_from_grid"?: boolean,"icon"?: string,"id"?: string,"level"?: number,"mtime"?: number,"parent_id"?: string | null,"past_deadline_dismissed"?: boolean,"system_role"?: string | null,"title"?: string,"user_id"?: string,"version"?: number,"x"?: number,"y"?: number
+                    "archived_at"?: number | null,"color"?: string,"created_at"?: number,"deadline"?: number | null,"deadline_all_day"?: boolean,"deleted_at"?: number | null,"favorite_order"?: number | null,"hidden_from_grid"?: boolean,"icon"?: string,"id"?: string,"level"?: number,"mtime"?: number,"parent_id"?: string | null,"past_deadline_dismissed"?: boolean,"system_role"?: string | null,"title"?: string,"user_id"?: string,"version"?: number,"x"?: number,"y"?: number
                   }
                   Relationships: [
                     {
@@ -327,6 +327,9 @@ isOneToOne: false
                            },
 "save_scratch_title":
 { Args: { "p_base_title": string,"p_expected_version": number,"p_scratch_id": string,"p_title": string }; Returns: Json
+                           },
+"set_favorite":
+{ Args: { "p_node_id": string,"p_position": number }; Returns: Json
                            },
 "soft_delete_bit":
 { Args: { "p_id": string }; Returns: Json

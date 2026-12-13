@@ -47,6 +47,7 @@ function createNode(overrides: Partial<Node> = {}): Node {
     hiddenFromGrid: overrides.hiddenFromGrid ?? false,
     version: overrides.version ?? 1,
     pastDeadlineDismissed: overrides.pastDeadlineDismissed ?? false,
+    favoriteOrder: null,
   };
 }
 

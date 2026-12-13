@@ -8,7 +8,10 @@ export type BackupEntry = {
   /** `YYYY-MM-DD` for a date slot, `pre-restore/<UTC time>` for a pre-restore file. */
   name: string;
   kind: "daily" | "pre_restore";
-  /** Epoch ms: the object's own last-modified time, else the time its name carries. */
+  /**
+   * Epoch ms from the file name, never the object's last-modified time (a copy to a new key resets
+   * that): a daily file's date slot at 00:00 UTC, a pre-restore file's UTC time.
+   */
   at: number;
   size: number;
   /** The object's ETag when this list was read; a restore sends it back and refuses a file that changed since. */
@@ -43,19 +46,19 @@ export function isBackupName(name: unknown): name is string {
   return m !== null && parsePreRestoreTime(m[1]) !== null;
 }
 
-/** Date slots and pre-restore files of the account, newest first by their time. identity.json and strangers are left out. */
+/** Date slots and pre-restore files of the account, newest first by `at`, then by name. identity.json and strangers are left out. */
 export function buildBackupList(userId: string, listed: ListedFile[]): BackupEntry[] {
   const out: BackupEntry[] = [];
   for (const o of listed) {
     const date = parseBackupKey(userId, o.key);
     if (date !== null) {
-      out.push({ name: date, kind: "daily", at: o.lastModified ?? Date.parse(`${date}T00:00:00Z`), size: o.size, etag: o.etag ?? null });
+      out.push({ name: date, kind: "daily", at: Date.parse(`${date}T00:00:00Z`), size: o.size, etag: o.etag ?? null });
       continue;
     }
     const time = parsePreRestoreKey(userId, o.key);
     if (time !== null) {
       const name = o.key.slice(accountPrefix(userId).length, -".json.gz".length);
-      out.push({ name, kind: "pre_restore", at: o.lastModified ?? time, size: o.size, etag: o.etag ?? null });
+      out.push({ name, kind: "pre_restore", at: time, size: o.size, etag: o.etag ?? null });
     }
   }
   return out.sort((a, b) => b.at - a.at || (a.name < b.name ? 1 : -1));
