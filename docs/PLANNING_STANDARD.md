@@ -439,8 +439,13 @@ and the agent's, runs in light only, and a phase plan's verification matrix
 names light only; where an earlier row of this table or a recipe names
 "light/dark" or "light and dark", read light. The launch ships light only (the
 dark switch hidden, a system dark preference showing light), and the token
-table keeps its dark column empty. Dark mode × 5 is planned as its own work
-after the link, as a value pass over the semantic tokens.
+table keeps its dark column empty. In the "Supported-theme completion, plan
+L7" row, "Light-only work is not a finished theme" reads: until the link a
+theme is finished in light, and its dark finish belongs to the dark-mode work.
+A topic DECISION passage written before 2026-12-12 that asks for dark (a
+catalog or a check in light and dark, a dark/system switch) reads the same
+way. Dark mode × 5 is planned as its own work after the link, as a value pass
+over the semantic tokens.
 
 Use the full gate declared in `CLAUDE.md`, with the approved task's direct test
 targets. This section changes the applicable visual matrix, not the gate

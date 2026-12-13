@@ -81,8 +81,15 @@ function expectFitLayout() {
   const title = screen.getByText("Create Bit", { selector: "div" });
   expect(content).toContainElement(title);
   expect(region).not.toContainElement(title);
-  expect(region).not.toContainElement(screen.getByRole("alert"));
-  expect(region).not.toContainElement(screen.getByRole("button", { name: "Cancel" }));
+  const alert = screen.getByRole("alert");
+  const cancel = screen.getByRole("button", { name: "Cancel" });
+  expect(region).not.toContainElement(alert);
+  expect(region).not.toContainElement(cancel);
+  // Region, then the error line, then the footer, all inside the form.
+  expect(form).toContainElement(alert);
+  expect(form).toContainElement(cancel);
+  expect(region!.compareDocumentPosition(alert) & document.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(alert.compareDocumentPosition(cancel) & document.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(region).toContainElement(screen.getByLabelText("Title"));
   expect(region).toContainElement(screen.getByRole("radiogroup"));
   return region!;
@@ -110,7 +117,10 @@ describe("CreateBitDialog", () => {
     );
 
     const region = expectFitLayout();
-    expect(region).not.toContainElement(screen.getByRole("button", { name: "Create Bit" }));
+    const submit = screen.getByRole("button", { name: "Create Bit" });
+    expect(region).not.toContainElement(submit);
+    expect(submit).toHaveAttribute("type", "submit");
+    expect(submit.closest("form")).not.toBeNull();
     expect(region).toContainElement(screen.getByTestId("parent-node-selector"));
   });
 

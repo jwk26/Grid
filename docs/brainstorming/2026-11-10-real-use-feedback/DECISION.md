@@ -199,6 +199,10 @@ up.
   four themes, light and dark; it is the place for visual checks and for each
   theme phase's completeness check. The catalog and the tier-0 tokens come
   first.
+  **Amended (user, 2026-12-13, `2026-11-10-default-theme-concept` "Dark mode
+  after the launch", "Every phase until the link"): until the link is
+  published the catalog renders light only; dark comes with the dark-mode
+  work after the link (PLANNING_STANDARD §5.2 "Dark mode until the link").**
 
 ## Coverage matrix (homes follow the decisions below; superseded rows say so)
 
@@ -616,6 +620,12 @@ sidebar Search button open it.
   - The light/dark/system choice lives **inside the Appearance surface** (a
     three-way choice above the theme previews, so each theme can be shown in
     both modes); zone C is Trash · Appearance · Account.
+    **Amended (user, 2026-12-13, `2026-11-10-default-theme-concept` "Dark
+    mode after the launch", "Every phase until the link"): the launch ships
+    light only, so the light/dark/system choice stays hidden and a system dark
+    preference shows light until the dark-mode work after the link; no phase
+    before the link plans or checks it (PLANNING_STANDARD §5.2 "Dark mode
+    until the link").**
   - Keyboard shortcuts and Replay guide become **Cmd+K actions** ("short",
     "?", "guide" find them); `?` outside a text field opens the shortcuts sheet
     directly. These are two actions, not the deferred feature search (R19).
