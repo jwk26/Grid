@@ -1086,7 +1086,7 @@ agent of both pages and the selector.
 
 **Commit message:** `fix(create): treat system Node pages as outside a Grid and hide system Nodes from the parent selector`.
 
-### Task 268: [ ] Test timing and the Next.js recheck (Phase 53 mi-5, Phase 51 mi-3)
+### Task 268: [x] Test timing and the Next.js recheck (Phase 53 mi-5, Phase 51 mi-3)
 
 **Files and actions:**
 - `src/components/triage/triage-workspace.test.tsx` (and the test helpers it
