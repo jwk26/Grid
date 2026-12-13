@@ -105,7 +105,7 @@ export function CreateNodeDialog({
         <DialogHeader>
           <DialogTitle>Create Node</DialogTitle>
           <DialogDescription>
-            Add a new node and place it in the nearest available cell.
+            Add a new node. It takes the first empty cell from the left.
           </DialogDescription>
         </DialogHeader>
 

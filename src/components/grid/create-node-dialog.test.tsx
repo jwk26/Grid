@@ -92,6 +92,21 @@ afterEach(() => {
 });
 
 describe("CreateNodeDialog", () => {
+  it("says where a new node lands", () => {
+    render(
+      <CreateNodeDialog
+        level={1}
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
+        open={true}
+      />,
+    );
+
+    expect(
+      screen.getByText("Add a new node. It takes the first empty cell from the left."),
+    ).toBeInTheDocument();
+  });
+
   it("keeps the title, the error line and the buttons outside the scrolling fields (R24)", () => {
     render(
       <CreateNodeDialog

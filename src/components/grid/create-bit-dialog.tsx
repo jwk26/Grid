@@ -169,7 +169,7 @@ export function CreateBitDialog({
         <DialogHeader>
           <DialogTitle>Create Bit</DialogTitle>
           <DialogDescription>
-            Add a new bit and place it in the nearest available cell.
+            Add a new bit. It takes the first empty cell from the middle.
           </DialogDescription>
         </DialogHeader>
 

@@ -256,6 +256,48 @@ describe("CalendarLayout bit creation", () => {
     expect(await screen.findByText("Couldn't create “Test Bit”. “Plans” can't hold it.")).toBeInTheDocument();
   });
 
+  async function submitBitUnder(parentId: string) {
+    render(
+      <CalendarLayout>
+        <div />
+      </CalendarLayout>,
+    );
+    act(() => {
+      capturedCallbacks.onBitCreate?.();
+    });
+    await screen.findByTestId("bit-dialog");
+    await act(async () => {
+      await capturedBitDialogProps.onSubmit?.({
+        title: "Test Bit",
+        description: "",
+        icon: "circle",
+        priority: null,
+        parentId,
+        deadline: null,
+        deadlineAllDay: false,
+      });
+    });
+  }
+
+  it("creates a Bit at the first empty cell of the right half under an empty parent", async () => {
+    await submitBitUnder("parent-123");
+
+    expect(createBitMock).toHaveBeenCalledWith(
+      expect.objectContaining({ parentId: "parent-123", x: 9, y: 0 }), { report: false });
+  });
+
+  it("creates a Bit in the left half when the right half is full", async () => {
+    const rightHalf = new Set<string>();
+    for (let x = 9; x < 18; x += 1) {
+      for (let y = 0; y < 9; y += 1) rightHalf.add(`${x},${y}`);
+    }
+    getGridOccupancyMock.mockResolvedValueOnce(rightHalf);
+    await submitBitUnder("parent-123");
+
+    expect(createBitMock).toHaveBeenCalledWith(
+      expect.objectContaining({ parentId: "parent-123", x: 0, y: 0 }), { report: false });
+  });
+
   it("closes dialog after successful bit create", async () => {
     render(
       <CalendarLayout>

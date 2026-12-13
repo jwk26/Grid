@@ -106,6 +106,21 @@ afterEach(() => {
 });
 
 describe("CreateBitDialog", () => {
+  it("says where a new bit lands", () => {
+    render(
+      <CreateBitDialog
+        requireParent={true}
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
+        open={true}
+      />,
+    );
+
+    expect(
+      screen.getByText("Add a new bit. It takes the first empty cell from the middle."),
+    ).toBeInTheDocument();
+  });
+
   it("keeps the title, the error line and the buttons outside the scrolling fields (R24)", () => {
     render(
       <CreateBitDialog

@@ -2,7 +2,7 @@ import { WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-err
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GRID_COLS } from "@/lib/constants";
+import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { useEditModeStore } from "@/stores/edit-mode-store";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
@@ -12,6 +12,16 @@ import * as nodeGridPage from "@/app/(grid)/grid/[nodeId]/page";
 import { NodeGridBody } from "./node-grid-body";
 import { useAddFlow } from "./add-flow-context";
 import { GridRuntime, useDeleteFlow } from "./grid-runtime";
+
+function fullGrid(): Set<string> {
+  const keys = new Set<string>();
+  for (let x = 0; x < GRID_COLS; x += 1) {
+    for (let y = 0; y < GRID_ROWS; y += 1) {
+      keys.add(`${x},${y}`);
+    }
+  }
+  return keys;
+}
 
 const NEXT_APP_PAGE_EXPORT_NAMES = new Set([
   "default",
@@ -624,7 +634,6 @@ describe("GridRuntime", () => {
     useNodeMock.mockReturnValue(null);
     getGridOccupancyMock.mockResolvedValue(new Set(["0,0"]));
     createNodeMock.mockResolvedValue(createNode({ id: "created-root" }));
-    vi.mocked(findNearestEmptyCell).mockReturnValue({ x: 1, y: 1 });
 
     render(
       <GridRuntime>
@@ -662,15 +671,11 @@ describe("GridRuntime", () => {
         parentId: null,
         level: 0,
         x: 1,
-        y: 1,
+        y: 0,
       }, { report: false });
     });
     expect(getGridOccupancyMock).toHaveBeenCalledWith(null);
-    expect(vi.mocked(findNearestEmptyCell)).toHaveBeenCalledWith(
-      new Set(["0,0"]),
-      2,
-      2,
-    );
+    expect(vi.mocked(findNearestEmptyCell)).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByLabelText("request-bit-delete"));
     expect(
@@ -803,11 +808,9 @@ describe("GridRuntime", () => {
 
   describe("a create the server refuses inside the Node dialog", () => {
     async function openNodeDialogAndSubmit() {
-      const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
       useParamsMock.mockReturnValue({});
       useNodeMock.mockReturnValue(null);
       getGridOccupancyMock.mockResolvedValue(new Set(["0,0"]));
-      vi.mocked(findNearestEmptyCell).mockReturnValue({ x: 1, y: 1 });
       render(
         <GridRuntime>
           <RuntimeProbe />
@@ -852,13 +855,11 @@ describe("GridRuntime", () => {
       archive_view: createNode({ id: "archive-node", title: "Archive", systemRole: "archive_view", deadline: 1_000 }),
     } as const;
 
-    async function renderSystemPage(systemRole: keyof typeof systemNodes, cell: { x: number; y: number } | null) {
-      const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
+    async function renderSystemPage(systemRole: keyof typeof systemNodes, occupied: Set<string>) {
       const systemNode = systemNodes[systemRole];
       useParamsMock.mockReturnValue({ nodeId: systemNode.id });
       useNodeMock.mockReturnValue(systemNode);
-      getGridOccupancyMock.mockResolvedValue(new Set(["0,0"]));
-      vi.mocked(findNearestEmptyCell).mockReturnValue(cell);
+      getGridOccupancyMock.mockResolvedValue(occupied);
       render(
         <GridRuntime>
           <RuntimeProbe />
@@ -873,7 +874,7 @@ describe("GridRuntime", () => {
         createNodeMock.mockResolvedValue(createNode({ id: "created" }));
         // Later than the system Node's deadline: L0 has no parent deadline to exceed.
         createNodeDialogSubmission.current = { ...createNodeDialogSubmission.current, deadline: 5_000 };
-        await renderSystemPage(systemRole, { x: 1, y: 1 });
+        await renderSystemPage(systemRole, new Set(["0,0"]));
         fireEvent.click(screen.getByLabelText("entry-create-node"));
 
         expect(screen.getByTestId("create-node-dialog")).toHaveAttribute("data-level", "0");
@@ -881,7 +882,7 @@ describe("GridRuntime", () => {
 
         await waitFor(() => {
           expect(createNodeMock).toHaveBeenCalledWith(
-            expect.objectContaining({ title: "New node", parentId: null, level: 0, x: 1, y: 1 }),
+            expect.objectContaining({ title: "New node", parentId: null, level: 0, x: 1, y: 0 }),
             { report: false },
           );
         });
@@ -893,7 +894,7 @@ describe("GridRuntime", () => {
     it.each(["inbox", "archive_view"] as const)(
       "on the %s page, a full Home names Home in the Node dialog",
       async (systemRole) => {
-        await renderSystemPage(systemRole, null);
+        await renderSystemPage(systemRole, fullGrid());
         fireEvent.click(screen.getByLabelText("entry-create-node"));
         fireEvent.click(screen.getByLabelText("submit-node"));
 
@@ -906,7 +907,7 @@ describe("GridRuntime", () => {
 
     it("names Home when the server says the target can't hold the Node", async () => {
       createNodeMock.mockRejectedValue(new WriteRejectedError("invalid_target", { code: "invalid_target" }));
-      await renderSystemPage("archive_view", { x: 1, y: 1 });
+      await renderSystemPage("archive_view", new Set(["0,0"]));
       fireEvent.click(screen.getByLabelText("entry-create-node"));
       fireEvent.click(screen.getByLabelText("submit-node"));
 
@@ -922,7 +923,7 @@ describe("GridRuntime", () => {
           parentId: "work",
           parentTitle: "Work",
         };
-        await renderSystemPage(systemRole, { x: 9, y: 0 });
+        await renderSystemPage(systemRole, new Set(["0,0"]));
         fireEvent.click(screen.getByLabelText("entry-create-bit"));
 
         const dialog = screen.getByLabelText("submit-bit");
@@ -942,7 +943,7 @@ describe("GridRuntime", () => {
 
     it("never creates a Bit under the system Node when no parent was chosen", async () => {
       createBitDialogSubmission.current = { ...createBitDialogSubmission.current, parentId: null, parentTitle: null };
-      await renderSystemPage("inbox", { x: 9, y: 0 });
+      await renderSystemPage("inbox", new Set(["0,0"]));
       fireEvent.click(screen.getByLabelText("entry-create-bit"));
       fireEvent.click(screen.getByLabelText("submit-bit"));
 
@@ -961,7 +962,7 @@ describe("GridRuntime", () => {
         parentId: "work",
         parentTitle: "Work",
       };
-      await renderSystemPage("inbox", null);
+      await renderSystemPage("inbox", fullGrid());
       fireEvent.click(screen.getByLabelText("entry-create-bit"));
       fireEvent.click(screen.getByLabelText("submit-bit"));
 
@@ -972,8 +973,7 @@ describe("GridRuntime", () => {
         );
       });
 
-      const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
-      vi.mocked(findNearestEmptyCell).mockReturnValue({ x: 9, y: 0 });
+      getGridOccupancyMock.mockResolvedValue(new Set());
       createBitMock.mockRejectedValue(new WriteRejectedError("parent_inactive", { code: "parent_inactive" }));
       fireEvent.click(screen.getByLabelText("submit-bit"));
 
@@ -1049,6 +1049,38 @@ describe("GridRuntime", () => {
         x: 5,
         y: 6,
       }, { report: false });
+    });
+    expect(vi.mocked(findNearestEmptyCell)).toHaveBeenCalledWith(
+      new Set(["1,1"]),
+      4,
+      3,
+    );
+  });
+
+  it("keeps the clicked cell for a Bit created from an edit-mode empty cell on a leaf grid", async () => {
+    const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
+    const leafNode = createNode({ id: "leaf-node", level: 2 });
+
+    useParamsMock.mockReturnValue({ nodeId: leafNode.id });
+    useNodeMock.mockReturnValue(leafNode);
+    getGridOccupancyMock.mockResolvedValue(new Set(["1,1"]));
+    vi.mocked(findNearestEmptyCell).mockReturnValue({ x: 5, y: 6 });
+    createBitMock.mockResolvedValue({ id: "created-bit", parentId: leafNode.id, x: 5, y: 6 });
+
+    render(
+      <GridRuntime>
+        <RuntimeProbe />
+      </GridRuntime>,
+    );
+
+    fireEvent.click(screen.getByLabelText("add-at-cell"));
+    fireEvent.click(screen.getByLabelText("submit-bit"));
+
+    await waitFor(() => {
+      expect(createBitMock).toHaveBeenCalledWith(
+        expect.objectContaining({ parentId: "leaf-node", x: 5, y: 6 }),
+        { report: false },
+      );
     });
     expect(vi.mocked(findNearestEmptyCell)).toHaveBeenCalledWith(
       new Set(["1,1"]),
@@ -1140,13 +1172,13 @@ describe("GridRuntime", () => {
     );
   });
 
-  it("creates a bit directly on leaf grids and uses the updated top-right inset origin", async () => {
+  it("creates a bit directly on leaf grids in the right half", async () => {
     const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
     const leafNode = createNode({ id: "leaf-node", level: 2 });
 
     useParamsMock.mockReturnValue({ nodeId: leafNode.id });
     useNodeMock.mockReturnValue(leafNode);
-    getGridOccupancyMock.mockResolvedValue(new Set(["10,1"]));
+    getGridOccupancyMock.mockResolvedValue(new Set(["9,0", "10,0"]));
     createBitMock.mockResolvedValue({
       id: "created-bit",
       title: "New bit",
@@ -1159,11 +1191,10 @@ describe("GridRuntime", () => {
       mtime: 1,
       createdAt: 1,
       parentId: leafNode.id,
-      x: 9,
-      y: 1,
+      x: 11,
+      y: 0,
       deletedAt: null,
     });
-    vi.mocked(findNearestEmptyCell).mockReturnValue({ x: 9, y: 1 });
 
     render(
       <GridRuntime>
@@ -1191,23 +1222,17 @@ describe("GridRuntime", () => {
         deadlineAllDay: false,
         priority: "high",
         parentId: leafNode.id,
-        x: 9,
-        y: 1,
+        x: 11,
+        y: 0,
       }, { report: false });
     });
-    expect(vi.mocked(findNearestEmptyCell)).toHaveBeenCalledWith(
-      new Set(["10,1"]),
-      GRID_COLS - 3,
-      2,
-    );
+    expect(vi.mocked(findNearestEmptyCell)).not.toHaveBeenCalled();
   });
 
   it("creates a root-level bit using the dialog parent selector", async () => {
-    const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
-
     useParamsMock.mockReturnValue({});
     useNodeMock.mockReturnValue(null);
-    getGridOccupancyMock.mockResolvedValue(new Set(["2,2"]));
+    getGridOccupancyMock.mockResolvedValue(new Set(["9,0"]));
     createBitDialogSubmission.current = {
       title: "  Root bit  ",
       icon: "Box",
@@ -1230,11 +1255,10 @@ describe("GridRuntime", () => {
       mtime: 1,
       createdAt: 1,
       parentId: "selected-parent",
-      x: 8,
-      y: 2,
+      x: 10,
+      y: 0,
       deletedAt: null,
     });
-    vi.mocked(findNearestEmptyCell).mockReturnValue({ x: 8, y: 2 });
 
     render(
       <GridRuntime>
@@ -1265,16 +1289,13 @@ describe("GridRuntime", () => {
         deadlineAllDay: false,
         priority: "mid",
         parentId: "selected-parent",
-        x: 8,
-        y: 2,
+        x: 10,
+        y: 0,
       }, { report: false });
     });
     expect(getGridOccupancyMock).toHaveBeenCalledWith("selected-parent");
-    expect(vi.mocked(findNearestEmptyCell)).toHaveBeenCalledWith(
-      new Set(["2,2"]),
-      GRID_COLS - 3,
-      2,
-    );
+    const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
+    expect(vi.mocked(findNearestEmptyCell)).not.toHaveBeenCalled();
   });
 
   it("blocks bit creation when the current grid node is missing", async () => {
@@ -1430,7 +1451,7 @@ describe("GridRuntime", () => {
     async function mockFullGrid() {
       const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
 
-      getGridOccupancyMock.mockResolvedValue(new Set(["2,2"]));
+      getGridOccupancyMock.mockResolvedValue(fullGrid());
       vi.mocked(findNearestEmptyCell).mockReturnValue(null);
     }
 
@@ -1571,10 +1592,8 @@ describe("GridRuntime", () => {
     });
 
     it("clears the reason when the dialog is submitted again with room", async () => {
-      const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
-      getGridOccupancyMock.mockResolvedValue(new Set(["2,2"]));
-      vi.mocked(findNearestEmptyCell).mockReturnValueOnce(null);
-      vi.mocked(findNearestEmptyCell).mockReturnValueOnce({ x: 3, y: 3 });
+      getGridOccupancyMock.mockResolvedValueOnce(fullGrid());
+      getGridOccupancyMock.mockResolvedValueOnce(new Set());
       createNodeMock.mockResolvedValue(createNode({ id: "created" }));
       useParamsMock.mockReturnValue({});
       useNodeMock.mockReturnValue(null);
@@ -1595,9 +1614,107 @@ describe("GridRuntime", () => {
       await waitFor(() => {
         expect(createNodeMock).toHaveBeenCalledTimes(1);
       });
+      expect(createNodeMock).toHaveBeenCalledWith(
+        expect.objectContaining({ x: 0, y: 0 }),
+        { report: false },
+      );
       await waitFor(() => {
         expect(screen.queryByLabelText("submit-node")).not.toBeInTheDocument();
       });
+    });
+  });
+
+  describe("dialog create placement (P4-5)", () => {
+    function trackOccupancy(occ: Set<string>) {
+      getGridOccupancyMock.mockImplementation(async () => new Set(occ));
+      createNodeMock.mockImplementation(async (v: { x: number; y: number }) => {
+        occ.add(`${v.x},${v.y}`);
+        return createNode({ id: `n-${v.x}-${v.y}`, x: v.x, y: v.y });
+      });
+      createBitMock.mockImplementation(async (v: { x: number; y: number }) => {
+        occ.add(`${v.x},${v.y}`);
+        return { id: `b-${v.x}-${v.y}` };
+      });
+    }
+
+    afterEach(() => {
+      getGridOccupancyMock.mockReset();
+      createNodeMock.mockReset();
+      createBitMock.mockReset();
+    });
+
+    function renderL1Grid() {
+      const node = createNode({ id: "l1-grid", title: "Work", level: 0 });
+      useParamsMock.mockReturnValue({ nodeId: node.id });
+      useNodeMock.mockReturnValue(node);
+      render(
+        <GridRuntime>
+          <RuntimeProbe />
+        </GridRuntime>,
+      );
+    }
+
+    async function createVia(kind: "node" | "bit", times: number) {
+      for (let i = 0; i < times; i += 1) {
+        fireEvent.click(screen.getByLabelText("sidebar-add"));
+        fireEvent.click(screen.getByLabelText(`entry-create-${kind}`));
+        fireEvent.click(screen.getByLabelText(`submit-${kind}`));
+        const mock = kind === "node" ? createNodeMock : createBitMock;
+        await waitFor(() => expect(mock).toHaveBeenCalledTimes(i + 1));
+        await waitFor(() =>
+          expect(screen.queryByLabelText(`submit-${kind}`)).not.toBeInTheDocument(),
+        );
+      }
+    }
+
+    it("puts Nodes from the left of the left half and Bits from the left of the right half", async () => {
+      trackOccupancy(new Set());
+      renderL1Grid();
+
+      await createVia("node", 3);
+      expect(createNodeMock.mock.calls.map(([v]) => [v.x, v.y])).toEqual([
+        [0, 0],
+        [1, 0],
+        [2, 0],
+      ]);
+
+      createBitMock.mockClear();
+      await createVia("bit", 3);
+      expect(createBitMock.mock.calls.map(([v]) => [v.x, v.y])).toEqual([
+        [9, 0],
+        [10, 0],
+        [11, 0],
+      ]);
+    });
+
+    it("takes the right half for a Node when the left half is full", async () => {
+      const occ = new Set<string>();
+      for (let x = 0; x < GRID_COLS / 2; x += 1) {
+        for (let y = 0; y < GRID_ROWS; y += 1) occ.add(`${x},${y}`);
+      }
+      trackOccupancy(occ);
+      renderL1Grid();
+
+      await createVia("node", 1);
+      expect(createNodeMock).toHaveBeenCalledWith(
+        expect.objectContaining({ x: 9, y: 0 }),
+        { report: false },
+      );
+    });
+
+    it("names the current Node and creates nothing when both halves are full", async () => {
+      trackOccupancy(fullGrid());
+      renderL1Grid();
+
+      fireEvent.click(screen.getByLabelText("sidebar-add"));
+      fireEvent.click(screen.getByLabelText("entry-create-node"));
+      fireEvent.click(screen.getByLabelText("submit-node"));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "“Work” has no empty cell. Move or delete an item to make room.",
+      );
+      expect(createNodeMock).not.toHaveBeenCalled();
+      expect(screen.getByLabelText("submit-node")).toBeInTheDocument();
     });
   });
 

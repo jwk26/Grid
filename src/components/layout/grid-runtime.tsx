@@ -30,7 +30,6 @@ import { useDnd } from "@/hooks/use-dnd";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { useGridActions } from "@/hooks/use-grid-actions";
 import { isNodeAvailable, useRoutedNode } from "@/hooks/use-node";
-import { GRID_COLS } from "@/lib/constants";
 import {
   CREATE_DIALOG_DEADLINE_EXCEEDS_PARENT,
   createDialogNoEmptyCell,
@@ -40,6 +39,7 @@ import { gridCollisionDetection } from "@/lib/grid-dnd";
 import { cn } from "@/lib/utils";
 import { hexToHsl } from "@/lib/utils/color";
 import { findNearestEmptyCell } from "@/lib/utils/bfs";
+import { findCreateCell } from "@/lib/utils/create-placement";
 import { createTargetFor } from "@/lib/utils/create-target";
 import { isDeadlineAfter } from "@/lib/utils/deadline";
 import { classifyCreateRefusal } from "@/lib/feedback/create-refusal";
@@ -338,9 +338,12 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
       }
 
       const occupied = await getGridOccupancy(parentId);
-      const originX = placementContext.mode === "auto" ? 2 : placementContext.x;
-      const originY = placementContext.mode === "auto" ? 2 : placementContext.y;
-      const cell = findNearestEmptyCell(occupied, originX, originY);
+      // Auto placement starts in the kind's half (SPEC Quick Capture Create, Placement);
+      // an edit-mode empty-cell create keeps its cell.
+      const cell =
+        placementContext.mode === "auto"
+          ? findCreateCell(occupied, "node")
+          : findNearestEmptyCell(occupied, placementContext.x, placementContext.y);
 
       if (cell === null) {
         setError(createDialogNoEmptyCell(targetTitle));
@@ -424,10 +427,12 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
 
     try {
       const occupied = await getGridOccupancy(effectiveParentId);
-      const originX =
-        placementContext.mode === "auto" ? GRID_COLS - 3 : placementContext.x;
-      const originY = placementContext.mode === "auto" ? 2 : placementContext.y;
-      const cell = findNearestEmptyCell(occupied, originX, originY);
+      // Auto placement starts in the kind's half (SPEC Quick Capture Create, Placement);
+      // an edit-mode empty-cell create keeps its cell.
+      const cell =
+        placementContext.mode === "auto"
+          ? findCreateCell(occupied, "bit")
+          : findNearestEmptyCell(occupied, placementContext.x, placementContext.y);
 
       if (cell === null) {
         setError(
