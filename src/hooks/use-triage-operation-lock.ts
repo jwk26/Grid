@@ -214,6 +214,7 @@ export function useTriageOperationLock(): TriageOperationLock {
         ) {
           held.goneWhileChecking = false;
           held.returnSkipped = false;
+          // eslint-disable-next-line react-hooks/immutability -- `runOwnerCheck` is declared below and only called later, from a returned callback; newly reported by eslint-plugin-react-hooks 7.1 (Next.js 16.5 upgrade); behaviour unchanged
           void runOwnerCheck(held);
           return;
         }
@@ -233,6 +234,7 @@ export function useTriageOperationLock(): TriageOperationLock {
     [],
   );
 
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization -- the compiler skips this hook as before; the manual memoization stays, since both callbacks read only refs and each other; newly reported by eslint-plugin-react-hooks 7.1 (Next.js 16.5 upgrade); behaviour unchanged
   const runOwnerCheck = useCallback(async (held: HeldCommand): Promise<void> => {
     const done = noteCheckStart(held.operationId);
     if (done === null) return;

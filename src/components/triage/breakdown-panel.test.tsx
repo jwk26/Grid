@@ -1957,7 +1957,12 @@ describe("BreakdownPanel", () => {
 
   it("renders Scratch conflict as a fixed overlay and dispatches only the approved resolver actions", async () => {
     triageStoreState.selectedScratchId = "scratch-1";
-    const writeText = vi.fn().mockResolvedValue(undefined);
+    // The clipboard write settles only when the test resolves it, so the test
+    // reads `Copied.` from the rendered state, never from the time a write takes.
+    let settleWrite!: () => void;
+    const writeText = vi.fn(
+      () => new Promise<void>((resolve) => { settleWrite = resolve; }),
+    );
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
       value: { writeText },
@@ -1996,8 +2001,11 @@ describe("BreakdownPanel", () => {
 
     expect(editorState.useMine).toHaveBeenCalledTimes(1);
     expect(editorState.useLatest).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith("Your protected draft"));
-    expect(screen.getByText(/Copied\./)).toHaveAttribute(
+    expect(writeText).toHaveBeenCalledWith("Your protected draft");
+    // `Copied.` appears only after the write succeeds.
+    expect(screen.queryByText(/Copied\./)).not.toBeInTheDocument();
+    act(() => settleWrite());
+    expect(await screen.findByText(/Copied\./)).toHaveAttribute(
       "data-triage-role",
       "inline-editor-copy-status",
     );

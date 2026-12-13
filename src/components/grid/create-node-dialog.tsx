@@ -61,6 +61,7 @@ export function CreateNodeDialog({
       setIsSubmitting(false);
       setTitleError(false);
     } else if (!open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- resets this surface's local state when it opens, closes or its subject changes; newly reported by eslint-plugin-react-hooks 7.1 (Next.js 16.5 upgrade); behaviour unchanged
       setTitle("");
       setDeadline(null);
       setDeadlineAllDay(false);

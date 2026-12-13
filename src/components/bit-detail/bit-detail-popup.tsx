@@ -127,6 +127,7 @@ export function BitDetailPopup() {
 
   useEffect(() => {
     if (!bit) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets this surface's local state when it opens, closes or its subject changes; newly reported by eslint-plugin-react-hooks 7.1 (Next.js 16.5 upgrade); behaviour unchanged
     setLocalTitle(bit.title);
     setLocalDescription(bit.description);
     setIsDescriptionOpen(!!bit.description);
@@ -577,6 +578,7 @@ export function BitDetailPopup() {
         <DeadlineConflictModal
           open={pendingDeadlineConflict !== null}
           parentDeadline={
+            // eslint-disable-next-line react-hooks/purity -- only while the conflict modal is closed (no parent deadline, no pending conflict), so the value is never shown; newly reported by eslint-plugin-react-hooks 7.1 (Next.js 16.5 upgrade); behaviour unchanged
             parentNode?.deadline ?? pendingDeadlineConflict?.deadline ?? Date.now()
           }
           parentDeadlineAllDay={parentNode?.deadlineAllDay ?? false}

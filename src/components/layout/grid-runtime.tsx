@@ -264,6 +264,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   // cancel handlers so the drag state rolls back.
   useEffect(() => {
     if (!unavailable) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- closes every create and confirm surface when the unavailable screen appears (ST16, ST30, ST38); newly reported by eslint-plugin-react-hooks 7.1 (Next.js 16.5 upgrade); behaviour unchanged
     setChooserOpen(false);
     setOpenDialogType(null);
     setPendingDelete(null);

@@ -1462,7 +1462,6 @@ export function HierarchyExplorer({
       setExplorerPathStatus(nextPathStatus);
       // This local presentation state binds live-region suppression to the
       // callback result that replaced this exact stale-placement announcement.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setAnnouncementSuppressedPathStatus(
         announcementWasReplaced ? nextPathStatus : null,
       );

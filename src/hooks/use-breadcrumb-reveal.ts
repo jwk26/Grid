@@ -217,6 +217,7 @@ export function useBreadcrumbReveal({
     if (!enabled) {
       clearTimer("hide");
       clearTimer("fold");
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the reveal restarts from what is true when the route or its enabling changes; newly reported by eslint-plugin-react-hooks 7.1 (Next.js 16.5 upgrade); behaviour unchanged
       setInstant(false);
       changePhase("hidden");
       return;
