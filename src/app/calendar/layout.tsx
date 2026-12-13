@@ -14,8 +14,7 @@ import { DeadlineConflictModal } from "@/components/shared/deadline-conflict-mod
 import { useDnd } from "@/hooks/use-dnd";
 import { useGridActions } from "@/hooks/use-grid-actions";
 import { createDialogNoEmptyCell } from "@/lib/copy/feedback";
-import { GRID_COLS } from "@/lib/constants";
-import { findNearestEmptyCell } from "@/lib/utils/bfs";
+import { findCreateCell } from "@/lib/utils/create-placement";
 import { classifyCreateRefusal } from "@/lib/feedback/create-refusal";
 import { hexToHsl } from "@/lib/utils/color";
 import { cn } from "@/lib/utils";
@@ -75,7 +74,7 @@ export default function CalendarLayout({
 
     try {
       const occupied = await getGridOccupancy(null);
-      const cell = findNearestEmptyCell(occupied, 2, 2);
+      const cell = findCreateCell(occupied, "node");
 
       if (cell === null) {
         setCreateError(createDialogNoEmptyCell(HOME_TARGET));
@@ -95,7 +94,11 @@ export default function CalendarLayout({
       }, { report: false });
       setIsNodeDialogOpen(false);
     } catch (err) {
-      const refusal = classifyCreateRefusal(err, title.trim());
+      const refusal = classifyCreateRefusal(err, {
+        title: title.trim(),
+        target: HOME_TARGET,
+        kind: "node",
+      });
       if (refusal.outcome === "kept") {
         setIsNodeDialogOpen(false);
       } else if (refusal.outcome === "line") {
@@ -127,7 +130,7 @@ export default function CalendarLayout({
       }
 
       const occupied = await getGridOccupancy(parentId);
-      const cell = findNearestEmptyCell(occupied, GRID_COLS - 3, 2);
+      const cell = findCreateCell(occupied, "bit");
 
       if (cell === null) {
         setBitCreateError(
@@ -149,7 +152,11 @@ export default function CalendarLayout({
       }, { report: false });
       setIsBitDialogOpen(false);
     } catch (err) {
-      const refusal = classifyCreateRefusal(err, title.trim());
+      const refusal = classifyCreateRefusal(err, {
+        title: title.trim(),
+        target: parentTitle ?? null,
+        kind: "bit",
+      });
       if (refusal.outcome === "kept") {
         setIsBitDialogOpen(false);
       } else if (refusal.outcome === "line") {

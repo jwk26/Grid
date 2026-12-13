@@ -2,6 +2,8 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentPropsWithoutRef, PropsWithChildren } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { baseEntities } from "@/lib/db/boundary-cases";
+import type { Node } from "@/types";
 
 type DivProps = PropsWithChildren<ComponentPropsWithoutRef<"div">>;
 
@@ -26,8 +28,12 @@ vi.mock("@/components/ui/dialog", () => ({
 }));
 
 const calendarData = vi.hoisted(() => ({
-  nodes: [] as Array<{ id: string; title: string }>,
+  nodes: [] as Node[],
 }));
+
+function parentNode(id: string, title: string, overrides: Partial<Node> = {}): Node {
+  return { ...baseEntities.node, id, title, ...overrides };
+}
 
 vi.mock("@/hooks/use-calendar-data", () => ({
   useCalendarData: () => ({ nodes: calendarData.nodes }),
@@ -38,13 +44,56 @@ const capturedSelectorProps = vi.hoisted(() => ({
 }));
 
 vi.mock("@/components/calendar/parent-node-selector", () => ({
-  ParentNodeSelector: (props: { onChange: (id: string) => void; value: string | null }) => {
+  ParentNodeSelector: (props: {
+    onChange: (id: string) => void;
+    value: string | null;
+    defaultParentId?: string | null;
+  }) => {
     capturedSelectorProps.onChange = props.onChange;
-    return <div data-testid="parent-node-selector" data-value={props.value ?? ""} />;
+    return (
+      <div
+        data-testid="parent-node-selector"
+        data-value={props.value ?? ""}
+        data-default={props.defaultParentId ?? ""}
+      />
+    );
   },
 }));
 
 const { CreateBitDialog } = await import("@/components/grid/create-bit-dialog");
+
+function expectFitLayout() {
+  const region = document.querySelector<HTMLElement>('[data-dialog-region="fields"]');
+  expect(region).not.toBeNull();
+  const form = region!.closest("form");
+  expect(form).not.toBeNull();
+  const content = form!.parentElement!;
+
+  expect(content).toHaveClass("max-h-[calc(100dvh-2rem)]", "overflow-hidden", "flex", "flex-col");
+  expect(form).toHaveClass("min-h-0");
+  expect(region).toHaveClass(
+    "min-h-0",
+    "overflow-y-auto",
+    "[scrollbar-width:none]",
+    "[&::-webkit-scrollbar]:hidden",
+  );
+
+  const title = screen.getByText("Create Bit", { selector: "div" });
+  expect(content).toContainElement(title);
+  expect(region).not.toContainElement(title);
+  const alert = screen.getByRole("alert");
+  const cancel = screen.getByRole("button", { name: "Cancel" });
+  expect(region).not.toContainElement(alert);
+  expect(region).not.toContainElement(cancel);
+  // Region, then the error line, then the footer, all inside the form.
+  expect(form).toContainElement(alert);
+  expect(form).toContainElement(cancel);
+  expect(region!.compareDocumentPosition(alert) & document.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(alert.compareDocumentPosition(cancel) & document.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(region).toContainElement(screen.getByLabelText("Title"));
+  expect(region).toContainElement(screen.getByRole("radiogroup"));
+  return region!;
+}
 
 beforeEach(() => {
   capturedSelectorProps.onChange = undefined;
@@ -57,6 +106,39 @@ afterEach(() => {
 });
 
 describe("CreateBitDialog", () => {
+  it("says where a new bit lands", () => {
+    render(
+      <CreateBitDialog
+        requireParent={true}
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
+        open={true}
+      />,
+    );
+
+    expect(
+      screen.getByText("Add a new bit. It takes the first empty cell from the middle."),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the title, the error line and the buttons outside the scrolling fields (R24)", () => {
+    render(
+      <CreateBitDialog
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
+        open={true}
+        requireParent={true}
+      />,
+    );
+
+    const region = expectFitLayout();
+    const submit = screen.getByRole("button", { name: "Create Bit" });
+    expect(region).not.toContainElement(submit);
+    expect(submit).toHaveAttribute("type", "submit");
+    expect(submit.closest("form")).not.toBeNull();
+    expect(region).toContainElement(screen.getByTestId("parent-node-selector"));
+  });
+
   it("renders the Create Bit dialog with the title input", () => {
     render(
       <CreateBitDialog
@@ -133,6 +215,7 @@ describe("CreateBitDialog", () => {
   });
 
   it("enables the Create Bit button after a parent is selected", () => {
+    calendarData.nodes = [parentNode("node-x", "Projects")];
     render(
       <CreateBitDialog
         onOpenChange={vi.fn()}
@@ -151,6 +234,7 @@ describe("CreateBitDialog", () => {
 
   it("submits the selected parent id when requireParent is true", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
+    calendarData.nodes = [parentNode("node-x", "Projects")];
 
     render(
       <CreateBitDialog
@@ -181,10 +265,7 @@ describe("CreateBitDialog", () => {
   });
   it("submits the selected parent's title with its id", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    calendarData.nodes = [
-      { id: "node-w", title: "Other" },
-      { id: "node-x", title: "Projects" },
-    ];
+    calendarData.nodes = [parentNode("node-w", "Other"), parentNode("node-x", "Projects")];
 
     render(
       <CreateBitDialog
@@ -210,31 +291,84 @@ describe("CreateBitDialog", () => {
     });
   });
 
-  it("submits a null parent title when the selected parent is not in the node list", async () => {
-    const onSubmit = vi.fn().mockResolvedValue(undefined);
+  it("treats a chosen parent that is no longer offered as unset (R23)", () => {
+    calendarData.nodes = [parentNode("node-x", "Projects")];
+    const props = {
+      onOpenChange: vi.fn(),
+      onSubmit: vi.fn().mockResolvedValue(undefined),
+      open: true,
+      requireParent: true,
+    };
+    const { rerender } = render(<CreateBitDialog {...props} />);
 
+    act(() => {
+      capturedSelectorProps.onChange?.("node-x");
+    });
+    expect(screen.getByRole("button", { name: "Create Bit" })).toBeEnabled();
+
+    // Archived in another tab: the live list no longer holds it.
+    calendarData.nodes = [];
+    rerender(<CreateBitDialog {...props} />);
+
+    expect(screen.getByTestId("parent-node-selector")).toHaveAttribute("data-value", "");
+    expect(screen.getByRole("button", { name: "Create Bit" })).toBeDisabled();
+  });
+
+  it("never takes a system Node as the chosen parent", () => {
+    calendarData.nodes = [parentNode("inbox", "Inbox", { systemRole: "inbox" })];
     render(
       <CreateBitDialog
         onOpenChange={vi.fn()}
-        onSubmit={onSubmit}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
         open={true}
         requireParent={true}
       />,
     );
 
     act(() => {
-      capturedSelectorProps.onChange?.("node-x");
+      capturedSelectorProps.onChange?.("inbox");
     });
-    fireEvent.change(screen.getByLabelText("Title"), {
-      target: { value: "Test Bit" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Create Bit" }));
 
-    await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ parentId: "node-x", parentTitle: null }),
-      );
-    });
+    expect(screen.getByRole("button", { name: "Create Bit" })).toBeDisabled();
+  });
+
+  it.each([
+    ["the Inbox", parentNode("drilled", "Inbox", { systemRole: "inbox" })],
+    ["the Archive", parentNode("drilled", "Archive", { systemRole: "archive_view" })],
+    ["an archived Node", parentNode("drilled", "Old", { archivedAt: 5 })],
+  ])("does not preselect a default parent that is %s", (_label, drilled) => {
+    calendarData.nodes = [drilled];
+    render(
+      <CreateBitDialog
+        defaultParentId="drilled"
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
+        open={true}
+        requireParent={true}
+      />,
+    );
+
+    const selector = screen.getByTestId("parent-node-selector");
+    expect(selector).toHaveAttribute("data-value", "");
+    expect(selector).toHaveAttribute("data-default", "");
+    expect(screen.getByRole("button", { name: "Create Bit" })).toBeDisabled();
+  });
+
+  it("preselects a default parent that is a live ordinary Node", () => {
+    calendarData.nodes = [parentNode("drilled", "Projects")];
+    render(
+      <CreateBitDialog
+        defaultParentId="drilled"
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
+        open={true}
+        requireParent={true}
+      />,
+    );
+
+    const selector = screen.getByTestId("parent-node-selector");
+    expect(selector).toHaveAttribute("data-value", "drilled");
+    expect(selector).toHaveAttribute("data-default", "drilled");
   });
 
   it("sends no parent fields when requireParent is not set", async () => {

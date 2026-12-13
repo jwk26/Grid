@@ -207,6 +207,42 @@ describe("BitDetailPopup", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("does not offer Promote to Node for an Inbox-parented Scratch with no Chunks", () => {
+    mockBitDetail(
+      createBit({ parentId: "inbox-node" }),
+      [],
+      createNode({ id: "inbox-node", systemRole: "inbox", level: 0 }),
+    );
+
+    render(<BitDetailPopup />);
+
+    expect(screen.queryByRole("button", { name: "Promote to Node" })).not.toBeInTheDocument();
+  });
+
+  it.each([0, 1])("offers Promote to Node for a Bit with no Chunks under a level-%i Node (P2)", (level) => {
+    mockBitDetail(createBit(), [], createNode({ level }));
+
+    render(<BitDetailPopup />);
+
+    expect(screen.getByRole("button", { name: "Promote to Node" })).toBeInTheDocument();
+  });
+
+  it("does not offer Promote to Node for a Bit with no Chunks under a level-2 Node", () => {
+    mockBitDetail(createBit(), [], createNode({ level: 2 }));
+
+    render(<BitDetailPopup />);
+
+    expect(screen.queryByRole("button", { name: "Promote to Node" })).not.toBeInTheDocument();
+  });
+
+  it("does not offer Promote to Node for a Bit with no Chunks and a 101-character title", () => {
+    mockBitDetail(createBit({ title: "x".repeat(101) }), [], createNode({ level: 0 }));
+
+    render(<BitDetailPopup />);
+
+    expect(screen.queryByRole("button", { name: "Promote to Node" })).not.toBeInTheDocument();
+  });
+
   it("hides Move to trash for an Inbox-parented Scratch (H21)", () => {
     mockBitDetail(
       createBit({ parentId: "inbox-node" }),

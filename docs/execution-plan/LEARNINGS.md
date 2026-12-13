@@ -128,6 +128,14 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **Trash a test Node by SQL with the current time.** TrashAutoCleanup purges Nodes in Trash older than `TRASH_RETENTION_DAYS` on the next load, so a past `deleted_at` permanently deleted test Nodes and their Bits mid-check and looked like another process replacing the seed. *(Phase 51, Task 252)*
 
+**Open a Grid card by its left edge or by `?bit=`, and leave a keyboard drag with Escape.** In a dense seeded row a click at a Bit card's centre landed on the neighbour's `Done?` overlay, and Enter on a focused Grid card starts a dnd-kit keyboard drag instead of opening the card. *(Phase 55, Task 271)*
+
+**After moving Playwright's clock, wait for the Grid's entrance animation before a screenshot.** Under the installed clock the motion entrance held the card wrappers at opacity 0, so a screenshot right after load showed an empty Grid while computed styles were already right. Read state from computed styles, wait for the wrappers' opacity, and confirm "missing" content once in a context without the clock. *(Phase 55, Task 272)*
+
+**Find a Calendar Pool root Node by position, not by name.** Its icons have a tooltip but no accessible name, so a check cannot find one by title; click by position and read the drilled header ("Inside <title>") until the Pool redesign names them. *(Phase 55, Task 267)*
+
+**Keep browser helper scripts out of the lint scope, and keys out of helpers.** `pnpm lint` linted git-ignored `.playwright-mcp/` helper scripts (+3 warnings), and the Playwright tool echoes a helper's contents; it reads helpers only inside the workspace and has no `fs`, so a local key written in a helper shows in the echo. Write helpers as `.txt` or delete them before the gate, and never put a key in one. *(Phase 55, Tasks 269 and 270)*
+
 ---
 
 ## Accessibility
@@ -235,3 +243,5 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **For content judged by feel, settle the intent before the numbers.** The demo seed went through four rounds of counts per Grid, and each passed its tests and failed the look. The round that passed named the feel first ("peeking at a real user's account") and tested properties, not fixed counts. *(Phase 48, Task 237)*
 
 **Check what an operator sees before a recovery runbook relies on it.** The restore list shows copied files by their copy time, so on the drill the user could tell the backups apart only with the agent's explanation. *(Phase 53, Task 264 mi-3)*
+
+**After a framework or tool upgrade, read `git status` for new untracked files and stage by path.** Next.js 16.5 wrote an `AGENTS.md` at the repository root during `next dev` and `next build`, and `git add -A` committed it unseen; `next.config.ts` now turns that off (`agentRules: false`, user). *(Phase 55, Task 268)*

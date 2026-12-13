@@ -108,16 +108,22 @@ describe("NodeCard", () => {
   describe("aging filter", () => {
     const old = Date.now() - 200 * 86_400_000;
 
-    it("gives an ordinary Node the aging filter", () => {
+    it("gives a Node with a neglected state the aging filter", () => {
+      const node = createNode({ title: "Old work" });
+      render(<NodeCard node={node} agingState="neglected" onClick={vi.fn()} />);
+      expect(screen.getByRole("button", { name: node.title }).style.filter).toContain("saturate(0.2)");
+    });
+
+    it("gives a Node without an agingState no desaturation, whatever its mtime", () => {
       const node = createNode({ title: "Old work", mtime: old });
       render(<NodeCard node={node} onClick={vi.fn()} />);
-      expect(screen.getByRole("button", { name: node.title }).style.filter).toContain("saturate(0.2)");
+      expect(screen.getByRole("button", { name: node.title }).style.filter).toContain("saturate(1)");
     });
 
     it.each(["inbox", "archive_view"] as const)("gives the %s system Node no aging filter in grid and explorer", (role) => {
       for (const presentation of [undefined, "inbox-explorer"] as const) {
         const node = createNode({ title: `System ${role}`, mtime: old, systemRole: role });
-        const view = render(<NodeCard presentation={presentation} node={node} onClick={vi.fn()} />);
+        const view = render(<NodeCard presentation={presentation} node={node} agingState="neglected" onClick={vi.fn()} />);
         expect(screen.getByRole("button", { name: node.title }).style.filter).toBe("");
         view.unmount();
       }

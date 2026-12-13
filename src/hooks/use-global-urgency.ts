@@ -6,8 +6,9 @@ import { getUrgencyLevel } from "@/lib/utils/urgency";
 import type { UrgencyLevel } from "@/types";
 
 /**
- * Reactively computes the highest urgency level across all active Bits
- * that have an approaching or past deadline.
+ * Reactively computes the highest urgency level across all active, incomplete
+ * Bits that have an approaching or past deadline (a complete Bit has no
+ * urgency, R11).
  * Returns null when no urgent Bits exist.
  * Consumed by the sidebar Calendar button urgency dot.
  */
@@ -24,7 +25,11 @@ export function useGlobalUrgency(): UrgencyLevel {
     }).subscribe({
       next: ({ bits, nodes }) => {
         const activeBits = bits.filter(
-          (b) => b.deletedAt === null && b.archivedAt === null && b.deadline !== null,
+          (b) =>
+            b.deletedAt === null &&
+            b.archivedAt === null &&
+            b.status !== "complete" &&
+            b.deadline !== null,
         );
         const activeNodes = nodes.filter(
           (node) =>

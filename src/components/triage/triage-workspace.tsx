@@ -2004,7 +2004,6 @@ function TriageWorkspaceContent({
       operationMetaRef.current.clear();
       localStageCandidateIdsRef.current.clear();
       // This state mirrors an external live-query ownership boundary.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setNewCandidateIds({ node: new Set(), bit: new Set() });
       setLocalStageCandidateIds(new Set());
       setStagingAlert(null);

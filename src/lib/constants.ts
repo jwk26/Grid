@@ -9,8 +9,9 @@ export const GRID_ROWS = 9;
 export const MIN_WINDOW_WIDTH = 1024;
 
 // Aging thresholds (days since mtime)
-export const AGING_FRESH_DAYS = 5;
-export const AGING_STAGNANT_DAYS = 11;
+// 0-6 fresh, 7-13 stagnant, 14+ neglected (P1-1 rule d)
+export const AGING_FRESH_DAYS = 6;
+export const AGING_STAGNANT_DAYS = 13;
 
 // Urgency thresholds (days until deadline)
 export const URGENCY_LEVEL_1_DAYS = 3;

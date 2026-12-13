@@ -133,6 +133,10 @@ vi.mock("@/hooks/use-archive-scratch", () => ({
   useArchiveScratch: useArchiveScratchMock,
 }));
 
+vi.mock("@/hooks/use-aging-inputs", () => ({
+  useAgingInputs: vi.fn(() => new Map()),
+}));
+
 vi.mock("@/hooks/use-grid-data", () => ({
   useGridData: useGridDataMock,
 }));
@@ -2073,7 +2077,12 @@ describe("TriageWorkspace", () => {
   });
 
   it("renders the dedicated DP-VQ01 surface paused with every full source-labeled draft", async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
+    // The clipboard write settles only when the test resolves it, so the test
+    // reads `Copied` from the rendered state, never from the time a write takes.
+    let settleWrite!: () => void;
+    const writeText = vi.fn(
+      () => new Promise<void>((resolve) => { settleWrite = resolve; }),
+    );
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
       value: { writeText },
@@ -2110,9 +2119,12 @@ describe("TriageWorkspace", () => {
     expect(copyActions[0]).toHaveFocus();
 
     fireEvent.click(copyActions[0]!);
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith("Complete Add draft"));
+    expect(writeText).toHaveBeenCalledWith("Complete Add draft");
+    // `Copied` appears only after the write succeeds.
+    expect(screen.queryByRole("button", { name: "Copied" })).not.toBeInTheDocument();
+    act(() => settleWrite());
+    expect(await screen.findByRole("button", { name: "Copied" })).toBeInTheDocument();
     expect(copyActions[0]).toHaveFocus();
-    expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
     expect(screen.getByText("Complete Add draft")).toBeInTheDocument();
 
     fireEvent.keyDown(dialog, { key: "Escape" });

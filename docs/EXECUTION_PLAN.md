@@ -163,7 +163,7 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Document approval | `ACCEPTED` | Six exact-artifact receipts accept the promotion map, design, plan, planning standard, workflow and flow review. |
 | Execution lifecycle | Phases 48, 50, 51, 52 and 53 closed | The Phase 31 publication/sync result is in Final_Close_Phase_31.json. Phase 34 closed through `/end-phase 34` (2026-10-15); Phase 41 (hotfix) closed through `/end-phase 41` (2026-10-16); Phase 35 closed through `/end-phase 35` (2026-10-20); Phase 49 (feedback lane, part 1) closed through `/end-phase 49` (2026-10-24); Phase 42 (SaaS lane, part 1) closed through `/end-phase 42` (2026-10-25); Phase 43 (SaaS lane, part 2) closed through `/end-phase 43` (2026-10-25); Phase 44 (SaaS lane, part 3) closed through `/end-phase 44` (2026-10-26); Phase 45 (SaaS lane, part 4) closed through `/end-phase 45` (2026-10-29); Phase 46 (SaaS lane, part 5) closed through `/end-phase 46` (2026-10-30); Phase 47 (SaaS lane, part 6) closed through `/end-phase 47` (2026-10-30); Phase 50 (feedback lane, part 2) closed through `/end-phase 50` (2026-10-31); Phase 48 (SaaS lane, part 7) closed through `/end-phase 48` (2026-11-02); Phase 51 (stabilization) closed through `/end-phase 51` (2026-11-05); Phase 52 (account backup) closed through `/end-phase 52` (2026-11-07); Phase 53 (account restore) closed through `/end-phase 53` (2026-11-09). The SaaS and feedback lanes are finished. Phases 36–40 are retired (feedback F28). MI-13 and ISSUE-20-01 were resolved in Task 241; Phase 49 mi-1, mi-2 and mi-3 closed in Task 248, MI-14 in Task 250 and MI-21 in Tasks 245–246; MI-19 closed in Task 229 and MI-23 in Task 234; Phase 45 MI-24 goes to the theme stage; its mi-1 closed in Task 245, mi-2 in Task 246 and mi-3 in Task 249. |
 | SaaS conversion | `COMPLETED` | Phases 42 (Tasks 213–218) and 43 (Tasks 219–220) closed and archived (2026-10-25), Phase 44 (Tasks 221–224) on 2026-10-26, Phase 45 (Tasks 225–229) on 2026-10-29, Phase 46 (Task 230) and Phase 47 (Tasks 231–234) on 2026-10-30, Phase 48 (Tasks 235–240 and 238A) on 2026-11-02; every migration is on production; Dexie is removed; MI-8 is closed. The URL is announced after the production smoke (Phase 48 ledger). |
-| Real-use basket and DB side line | `PLANNED` (2026-12-12) | Phase 55 (Tasks 267–272, app lane) and Phase 56 (Tasks 274–275, db lane; Task 273 removed 2026-12-12) wait for no phase; each starts with `/run-phase` after the [Phases 55–56 flow review](reviews/phase-55-56-flow-review.md). Phase 56 closed and archived (2026-12-13). |
+| Real-use basket and DB side line | `COMPLETED` (2026-12-13) | Phase 55 (Tasks 267–272, app lane) and Phase 56 (Tasks 274–275, db lane; Task 273 removed 2026-12-12) closed and archived (2026-12-13). The visual stage's `/craft-docs` waits for the post-55/56 review with the user. |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
 | Data foundations | `COMPLETED` | Tasks 101–105A and authoritative command Tasks 120–126 are accepted and recorded in their phase archives. |
@@ -248,7 +248,7 @@ Account backup (db lane):
   →265→266  Phase 54 (completed 2026-11-09)
 
 Real-use basket (app lane) and DB side line (db lane), side by side:
-  267→268→269→270→271→272  Phase 55 (waits for none)
+  267→268→269→270→271→272  Phase 55 (completed 2026-12-13)
   274→275  Phase 56 (completed 2026-12-13; Task 273 removed 2026-12-12)
 
 Retired Tasks 164/165 and 180–208 are not dependency nodes.
@@ -292,7 +292,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 52 | db | Completed | [Account backup: toolchain, SQL, Edge Function, sidebar button, production close](execution-plan/archive/phase-52.md) | 255–259 | Accepted and archived (2026-11-07); three migrations, the function and its secrets on production in Task 259; mi-2, the undecodable-token 502, the Task 260 note and the post-merge smoke carried in `Issues_Deferred.md`. Phase 53 may start. |
 | Phase 53 | db | Completed | [Account restore: SQL, Edge restore, restoring screen, monthly check, recovery drill](execution-plan/archive/phase-53.md) | 260–264 | Accepted and archived (2026-11-09); one migration and the function (version 4) on production in Task 264; Phase 52 mi-2 (restore by D1; the `Back Up Now` remainder accepted), the undecodable-token 502 and the Task 260 note closed; mi-3, mi-4 and mi-5 (with mi-1) carried in `Issues_Deferred.md`. Phase 54 may start. |
 | Phase 54 | db | Completed | [Account deletion grace period and cancel](execution-plan/archive/phase-54.md) | 265–266 | Accepted and archived (2026-11-09); one migration on production at the close, after the manual dump and the `internal.dispatch_backups()` rehearsal; mi-1, mi-2 and mi-3 closed; nothing new deferred. |
-| Phase 55 | app | Planned | [Real-use basket: create outside a Grid, test timing and Next.js, dialog fit, half-Grid placement, complete-Bit urgency and Promote, aging rules](#phase-55--real-use-basket-app) | 267–272 | Waits for none; runs beside Phase 56. Workflow trial (#8): one Opus `/run-task` session per task, no advisory session. Flow review: [Phases 55–56](reviews/phase-55-56-flow-review.md). |
+| Phase 55 | app | Completed | [Real-use basket: create outside a Grid, test timing and Next.js, dialog fit, half-Grid placement, complete-Bit urgency and Promote, aging rules](execution-plan/archive/phase-55.md) | 267–272 | Accepted and archived (2026-12-13); no migration; Phase 51 mi-3 and Phase 53 mi-5 closed; mi-1, mi-2, mi-3, mi-4, mi-6 and mi-7 carried in `Issues_Deferred.md`. Workflow trial #8 is judged in the post-55/56 review session, which also does the post-merge production check (user, 2026-12-13). |
 | Phase 56 | db | Completed | [Favorites storage, restore list by date; first close without the manual dump](execution-plan/archive/phase-56.md) | 274–275 (273 removed) | Accepted and archived (2026-12-13); one migration and the function at the close, the first without the manual dump (ledger, Close); Phase 53 mi-3 closed; mi-1 and mi-2 carried in `Issues_Deferred.md`. |
 
 ## Theme Realization Task Sets
@@ -983,7 +983,8 @@ own files and runs its full gate again (Shared-File Register, `cross-lane`).
 
 After the Phase 55 merge (a framework upgrade), a short production check
 signed in: Home, a Grid, the Calendar and a Bit popup load with no console
-error; the Phase 55 ledger records it.
+error; the post-55/56 review session does and records it, since the phase
+branch is gone after the merge (user, 2026-12-13, Phase 55 close).
 
 **Out of scope, from the mockup:** the two urgency levels (card family phase);
 the R14 Pool alignment and Phase 51 mi-6 (dropped: the Calendar Pool is
@@ -993,274 +994,18 @@ staging type change, Trash restore beside an archived parent, retiring
 Bit-only archive, the Calendar Node, the Bit span), each placed right before
 the screen phase that uses it (expand rule); every look change.
 
-## Phase 55 — Real-use basket (app)
+## Phase 55 — Completed / Archived
 
-Rule changes and fixes that leave the look as it is (DECISION "Phases",
-Phase 55). Branch `phase-55/real-use-basket`.
-
-**Workflow trial (user, 2026-12-12; workflow issue #8):** each task runs in one
-Opus (effort high) `/run-task` session with no advisory session; spec-complete
-pieces go to single-use Sonnet `worker` subagents; an `expert` subagent
-reviews the work plan, every stage that changes logic and the finish, written
-in the ledger as `Review (expert, …)`. The close compares the phase with
-Phases 51–54 (user relays, rounds to acceptance, defects after acceptance,
-usage per task, the user's sense of it). The visual task size rule
-("Visual task size") starts with the first visual phase, not here.
-
-**Task order:** 267 → 268 → 269 → 270 → 271 → 272, each waiting for the one
-before (267, 269 and 270 share the create dialogs and `grid-runtime.tsx`; 271
-and 272 share `bit-card.tsx`; 268 changes the framework under all of them).
-
-### Shared rules for every Phase 55 task
-
-- **Gates:** the CLAUDE.md gate without `pnpm test:db` and `pnpm check:edge`
-  on every task; the phase close runs both once under the Local Supabase
-  rule. Until Task 268 lands, every gate names the Phase 53 mi-5 test and its
-  result.
-- **Database:** no task edits `supabase/`, adds a migration or resets the
-  local database; a task seeds again after a DB-lane reset. A task that finds
-  it needs SQL stops and reports to the user.
-- **Look:** no colour, size, spacing or motion changes beyond what a task
-  names; the urgency levels stay three. Pure rules live in `src/lib/utils/`
-  with unit tests (SPEC Architecture Decision 14).
-- **Checks:** the agent runs every functional check (tests, and the isolated
-  Playwright browser on local Supabase seeded by
-  `scripts/dev-fixtures/inbox-triage.js`). Only Task 269 has a user visual
-  checkpoint (PLANNING_STANDARD §5.2).
-- **Review:** the workflow trial above; every task gets an `expert` review of
-  its finish before acceptance.
-- **Production:** no migration, so the merge is the deploy.
-- **Daily-use findings:** a bug the user finds in real use during the phase
-  goes into the Phase 55 ledger; the user decides by its size whether it joins
-  this phase or is deferred.
-
-### Task 267: [ ] Create from outside a Grid (R23)
-
-**Files and actions:**
-- `src/components/layout/grid-runtime.tsx` and test: on a system Node's route
-  (`systemRole` `inbox` or `archive_view`), Add Node creates at L0
-  (`parentId` null, level 0, L0 occupancy) and Add Bit opens the dialog with
-  the parent selector required and no default parent; a system Node is never
-  passed as a dialog parent. Every place that reads the routed Node for a
-  create follows: the Node dialog's `level` (L0's fields, so no Deadline field
-  appears for a Node going to Home), the parent-deadline check (none for L0),
-  the Bit's `effectiveParentId` (the chosen parent only) and the
-  no-empty-cell `{target}` (`Home` for a Node). Ordinary routes are
-  unchanged.
-- `src/components/calendar/parent-node-selector.tsx` and test: list only live
-  ordinary Nodes, levels 0–2: leave out `systemRole !== null`, `deletedAt`,
-  `archivedAt` and every Node below a left-out one, at every drill level.
-- `src/app/calendar/layout.tsx` and test: the Calendar creates keep their
-  targets (Node at L0; Bit under the drilled-into Node) and use the same
-  selector rules: a drilled-into Node that fails them (the Inbox, the Archive,
-  a trashed or archived Node) is not preselected, and the selector opens with
-  no parent.
-- `src/lib/feedback/create-refusal.ts`, `src/lib/copy/feedback.ts` and tests:
-  the create-refusal lines of SPEC §Feedback copy (a retry can change it:
-  `Try again`; `invalid_target`, `parent_inactive`, `not_found`: the
-  `can't hold it` line; `account_missing`: the `Try again` line;
-  `deadline_exceeds_parent`: the existing deadline
-  line, matched by its `DeadlineConflictError` from `supabase-store.ts`, and
-  tested with the server's refusal, not a hand-made code; `account_limit` as
-  today).
-
-**Dependencies:** this phase's lifecycle gate.
-
-**Authority:** R23; P4 "Small-fix basket now"; SPEC Quick Capture Create
-(Outside a Grid, Parent selector) and §Feedback copy; real-use `NOTES.md`
-"R23 and R24 code check".
-
-**Observable acceptance:** on the Inbox page, Add Node creates a Node on Home
-and Add Bit asks for a parent; neither creates a Scratch nor shows a refusal;
-on the Archive page both work the same way, and the Node dialog there shows
-Home's fields (no Deadline field); with the Calendar Pool drilled into the
-Inbox or the Archive, Add Bit opens the selector with no parent; the parent
-selector, from Home, the Inbox, the Archive and the Calendar, never offers the
-Inbox, the Archive, a trashed or archived Node, or a Node inside one; a create refused for
-`invalid_target` (forced) shows the `can't hold it` line without `Try again`,
-and an unknown outcome still shows `Try again`.
-
-**Verification:** gate; unit tests for the target choice per route and the
-selector filter; a test per refusal code; an isolated-browser check by the
-agent of both pages and the selector.
-
-**Commit message:** `fix(create): treat system Node pages as outside a Grid and hide system Nodes from the parent selector`.
-
-### Task 268: [ ] Test timing and the Next.js recheck (Phase 53 mi-5, Phase 51 mi-3)
-
-**Files and actions:**
-- `src/components/triage/triage-workspace.test.tsx` (and the test helpers it
-  uses): find why "renders the dedicated DP-VQ01 surface paused with every
-  full source-labeled draft" fails under full-suite load (the deferred row's
-  lead: it does not wait for the state change behind the `Copied` button);
-  make it wait on the observable state, not on time; no product change unless
-  the cause is in product code, which then stops for the user.
-- `package.json`, `pnpm-lock.yaml`: `next` and `eslint-config-next` (pinned
-  together, 16.2.1 today) to the latest 16.x release at the task's start; fix
-  only what the upgrade breaks.
-- Recheck Phase 51 mi-3 on the production build (`pnpm build` and `next
-  start`): a cold load of `/calendar/monthly?bit=<missing id>`, `/?bit=<id>`
-  then `Esc`, and `/trash?bit=<archived Bit id>`.
-
-**Dependencies:** Task 267.
-
-**Authority:** `Issues_Deferred.md` rows Phase 53 mi-5 ("Fix the test in the
-FE/Visual pass", user 2026-11-09) and Phase 51 mi-3 ("Recheck at the next
-Next.js upgrade", user 2026-11-05); DECISION "Phases" (Phase 55 basket) and
-"Phases 55 and 56 promoted" (the upgrade itself, user 2026-12-12).
-
-**Observable acceptance:** five consecutive full `pnpm test` runs pass with
-that test included; the app runs on the new Next.js version with the full
-gate green and no new console error on Home, a Grid, the Inbox, the Calendar
-and Trash; the ledger records the mi-3 recheck result per route. If the three
-loads remove `?bit=` and close the popup, mi-3 goes to the user to close; if
-not, the result goes to the user, who decides its size (no hook-local
-workaround: Phase 51 rejected A2).
-
-**Verification:** gate five times for the test; the production-build loads by
-the agent.
-
-**Commit message:** `chore(deps): move to the latest Next.js 16 and stabilize the DP-VQ01 workspace test`.
-
-### Task 269: [ ] Create and edit dialogs fit the window (R24 interim)
-
-**Files and actions:**
-- `src/components/grid/create-node-dialog.tsx`,
-  `src/components/grid/create-bit-dialog.tsx`,
-  `src/components/grid/edit-node-dialog.tsx` and their tests (and the shared
-  dialog primitive only if the fit cannot be done per dialog): header (title)
-  and footer (buttons) stay in view; the fields between them scroll inside
-  with the scrollbar chrome hidden, in every theme; the dialog height is capped
-  by the viewport. The four-row icon grid and the description field keep their
-  look (the redesign is the P4 phase).
-
-**Dependencies:** Task 268.
-
-**Authority:** R24; P4 "Dialogs fit the window" (interim only, "Small-fix
-basket now"); SPEC Quick Capture Create (Fit).
-
-**Observable acceptance:** at 1920×960 (a 1920×1080 screen's content area)
-and at 1024×768, the Create Bit dialog with the parent selector open, the
-Create Node dialog and the Edit Node dialog show their title and buttons
-without page zoom; the fields scroll inside by wheel, touch and keyboard
-(Tab into a hidden field scrolls it into view); in `retro-mac`, `neumorphism`
-and `claymorphism`, light and dark, nothing overflows.
-
-**Verification:** gate; tests that the header and footer sit outside the
-scroll region; the agent's checks at both sizes in all four themes; the user's
-visual check of the three dialogs in `griddo` light at 1920×960 in the
-prepared window.
-
-**Commit message:** `fix(dialogs): keep create and edit dialog actions in view with an inner scroll`.
-
-### Task 270: [ ] Start new items in their own half of the Grid (P4-5)
-
-**Files and actions:**
-- A new pure function in `src/lib/utils/` (beside `bfs.ts`) and its test:
-  given the occupied cells and the kind (Node or Bit), return the first empty
-  cell of the kind's half (Node columns 0–8, Bit columns 9–17) in reading
-  order, then of the other half in the same order, else none.
-- `src/components/layout/grid-runtime.tsx` and `src/app/calendar/layout.tsx`
-  and tests: every dialog create in `auto` placement uses it; an edit-mode
-  empty-cell create keeps its cell; `findNearestEmptyCell` stays for its
-  other callers (drag moves, Show on Grid).
-- `create-node-dialog.tsx`, `create-bit-dialog.tsx`: the description lines of
-  SPEC §Feedback copy.
-
-**Dependencies:** Task 269.
-
-**Authority:** P4-5; SPEC Quick Capture Create (Placement) and §Feedback copy.
-
-**Observable acceptance:** on an empty L1 Grid, three new Nodes land in
-columns 0, 1, 2 of row 0 and three new Bits in columns 9, 10, 11 of row 0;
-with the left half full, a new Node takes the right half's first empty cell;
-with both full, the dialog shows the no-empty-cell line and keeps the title;
-a create on an edit-mode empty cell lands in that cell; from the Calendar and
-from L0 the same rule holds in the target Grid.
-
-**Verification:** gate; unit tests for both halves, overflow and full;
-the agent's browser check of the five cases.
-
-**Commit message:** `feat(grid): place new Nodes from the left half and new Bits from the right half`.
-
-### Task 271: [ ] A complete Bit has no urgency; Promote without Chunks (R11, P2)
-
-**Files and actions:**
-- `src/components/grid/bit-card.tsx` and test: no urgency blink for a Bit
-  with `status === "complete"`, and no past-deadline `Done?` overlay on it
-  (its question is already answered); the rest of the completed look,
-  the date colour included, is unchanged (card family phase).
-- `src/hooks/use-global-urgency.ts` and test: leave out complete Bits.
-- `src/components/bit-detail/bit-detail-popup.tsx` and test: drop `hasChunks`
-  from `canPromote`; the other conditions stay.
-
-**Dependencies:** Task 270.
-
-**Authority:** R11; P2 "Promote to Node"; SPEC Complete Bit urgency, Bit
-Detail Popup (Promote to Node); SCHEMA Key Queries (Global urgency), Hook 9.
-
-**Observable acceptance:** a complete Bit due tomorrow does not blink on the
-Grid, and with it as the only near-deadline item the Calendar sidebar dot does
-not show; a complete Bit past its deadline shows no `Done?` overlay; marking it active again brings both back; a Bit without Chunks in an
-L1 Grid offers Promote to Node and becomes an empty Node in the same cell; a
-Bit in an L2 Grid or with a title over 100 characters still does not offer it.
-
-**Verification:** gate; tests for the three changes; the agent's browser
-check, Promote included on local Supabase.
-
-**Commit message:** `fix(grid): stop urgency on complete Bits and allow promoting a Bit without Chunks`.
-
-### Task 272: [ ] Aging rules (P1-1 with the mockup's amendments)
-
-**Files and actions:**
-- `src/lib/utils/completion.ts` and test: Node completion by SCHEMA (direct
-  live Nodes and Bits, recursive, empty Nodes left out, level 0 never), over
-  the snapshot's Nodes and Bits.
-- `src/lib/utils/aging.ts` and test, `src/lib/constants.ts`: thresholds 0–6 /
-  7–13 / 14+; the item's age as SCHEMA Key Queries (Aging state) defines it
-  (a Node's latest `mtime` over every live depth); no state for a system
-  Node, an item with a deadline, a complete Bit, a complete Node, or a
-  waiting Node (no own deadline, at least one live open item directly
-  inside, and every such item with its own deadline ahead; user,
-  2026-12-12). The filter values stay.
-- The aging read: one account-wide pass per snapshot change (a hook over the
-  snapshot, not a walk per card render) computes each Node's age and
-  completion; `src/components/grid/node-card.tsx`, `bit-card.tsx`,
-  `grid-view.tsx` and `src/components/triage/hierarchy-explorer.tsx` (which
-  renders the same cards in the Inbox Explorer) read it, with tests. The
-  cards fade where they do today (the Grid and the Inbox Explorer); Calendar,
-  search and Trash show none.
-- No seed change (the fixture lives in `supabase/seed.sql`, DB lane): ages
-  are set in unit and component tests with an injected clock; the browser
-  check moves Playwright's clock past the thresholds on the seeded data for
-  the thresholds, deadline and complete cases (the server stamps `mtime`, so
-  the depth and completion cases are component tests only).
-
-**Dependencies:** Task 271.
-
-**Authority:** P1-1 rules a–e; DECISION "Phases 55 and 56 promoted" (aging as
-promoted); mockup "Completion rule", "Aging and deadlines", "Aging pause";
-SCHEMA nodes Completion, Hook 1 (age note), Key Queries (Node completion
-check, Aging state).
-
-**Observable acceptance:** with the clock moved forward: a Bit untouched for
-6 days is fresh and for 7 stagnant, 14 neglected; the same Bit with any deadline, ahead or past, or
-complete, is fresh; an L0 Node whose own `mtime` is 20 days old but with a Bit
-two levels down edited today is fresh; an L1 Node whose direct Nodes and
-Bits are all complete is fresh (an L0 Node never completes, so it ages by its
-age); an L1 Node without its own deadline whose open items directly inside
-all have their own deadline ahead is fresh (waiting), and the same Node with
-one open item without a deadline, or with one past its deadline, ages by its
-age; a complete item inside does not count as open, an empty child Node is
-left out, and a child Node without its own deadline does not count as
-waiting; a Node with an empty child Node and one active Bit
-ages by its age; the Inbox and the Archive never fade; an Inbox Explorer
-card follows the same rules as its Grid card.
-
-**Verification:** gate; unit tests for completion and aging over every
-case above; the agent's browser check on seeded data.
-
-**Commit message:** `feat(grid): age items weekly over every depth and pause aging for deadlines and completion`.
+Real-use basket Tasks 267–272 are accepted; their task contracts and
+completion-time scope are in [the Phase 55 archive](execution-plan/archive/phase-55.md).
+The system Node pages create outside a Grid and the parent selector lists only
+live ordinary Nodes; Next.js is 16.5.1; the create and edit dialogs scroll
+inside; dialog creates start in the kind's half of the Grid; a complete Bit
+has no urgency and a Bit without Chunks can be promoted; aging follows P1-1
+with the mockup's amendments. No migration. Workflow trial #8 is judged in the
+post-55/56 review session, which also does and records the post-merge
+production check (user, 2026-12-13). Deferred: mi-1 (no task bound), mi-2 and
+mi-3 (P4 dialog phase), mi-4, mi-6 and mi-7 (card family phase).
 
 ## Phase 56 — Completed / Archived
 
@@ -1320,13 +1065,13 @@ This register covers every implementation/test path declared by two or more task
 | `breakdown-component` | `src/components/triage/breakdown-panel.tsx` | 132, 136, 137, 138, 139, 140, 142, 143, 145, 147, 148, 159, 160, 161, 162, 176A, 179A, 210, 211 (conditional); BREAKDOWN, ARCHIVE, 245, 233 (offline source); Phase 51: 253, 254 |
 | `breakdown-component-test` | `src/components/triage/breakdown-panel.test.tsx` | 101 plus every `breakdown-component` writer; Phase 51: 253, 254 |
 | `workspace-component` | `src/components/triage/triage-workspace.tsx` | 129, 136, 137, 139, 140, 141, 145, 149, 152, 155, 159, 160, 161, 163, 171A, 176A, 179A, 209 (handoff extraction), 210, 212; POOL, BREAKDOWN, STAGING, PLACE, ARCHIVE; 230 (orphan path), 245, 246; Phase 51: 253 (conditional), 254 |
-| `workspace-component-test` | `src/components/triage/triage-workspace.test.tsx` | 101 plus every `workspace-component` writer; 230, 245, 246; Phase 51: 253 (conditional), 254 |
+| `workspace-component-test` | `src/components/triage/triage-workspace.test.tsx` | 101 plus every `workspace-component` writer; 230, 245, 246; Phase 51: 253 (conditional), 254; Phase 55: 272 |
 | `pool-component` | `src/components/triage/scratch-pool.tsx` | 130, 136, 141, 144, 161, 210, 212 (conditional); POOL |
 | `pool-component-test` | `src/components/triage/scratch-pool.test.tsx` | 101 plus every `pool-component` writer |
 | `staging-component` | `src/components/triage/staging-zone.tsx`; `src/components/triage/staging-zone.test.tsx` | 133, 142, 145, 146, 147, 148, 176A; STAGING, 246 |
 | `drag-token` | `src/components/triage/triage-drag-token.tsx`; `src/components/triage/triage-drag-token.test.tsx` | 133, 142; STAGING |
 | `explorer-component` | `src/components/triage/hierarchy-explorer.tsx` | 134, 149–158, 210; EXPLORER, PLACE, 247; Phase 51: 253; Phase 55: 272 |
-| `explorer-component-test` | `src/components/triage/hierarchy-explorer.test.tsx` | 101, 134, 149–158, 210; EXPLORER, PLACE, 247; Phase 51: 253 |
+| `explorer-component-test` | `src/components/triage/hierarchy-explorer.test.tsx` | 101, 134, 149–158, 210; EXPLORER, PLACE, 247; Phase 51: 253; Phase 55: 272 |
 | `explorer-results` | `src/components/triage/grid-explorer-search-results.tsx`; `src/components/triage/grid-explorer-search-results.test.tsx` | 151, 158, 171A (conditional); EXPLORER, PLACE, 247 |
 | `actual-node-card` | `src/components/grid/node-card.tsx` | 155, 156, 157, 179A; EXPLORER, PLACE only after their exact Q01 approval; 247 (Undo slot); Phase 51: 251; Phase 55: 272 |
 | `actual-node-card-test` | `src/components/grid/node-card.test.tsx` | 101, 155, 156, 157, 179A; EXPLORER, PLACE only after their exact Q01 approval; 247 (Undo slot); Phase 51: 251 |
@@ -1373,7 +1118,7 @@ This register covers every implementation/test path declared by two or more task
 | `cross-lane` | `package.json`; `pnpm-lock.yaml`; `src/lib/constants.ts` | Phase 55: 268 (Next.js), 272 (aging thresholds) (Phase 56's 273, the CLI, removed 2026-12-12); earlier: 213, 217, 230, 239 (`APP_NAME`) and the feedback lane (243 `DISPLAY_DELAY_MS`, 248 `APP_NAME` and breadcrumb timings), which may run at the same time. Mutex rule 1 cannot serialize two worktrees; the lane that merges second resolves the conflict when it merges `main`. |
 | `feedback-status` | `src/components/feedback/*`; `src/hooks/use-display-delay.ts` and tests | 243 creates; 232 (group-3 loader), 245–248 consume |
 | `color-theme` | `src/lib/color-themes.ts`; `src/stores/color-theme-store.ts` and test; `src/components/layout/color-theme-toggle.tsx`; `src/app/layout.tsx` | 241; 239 (`layout.tsx` metadata) |
-| `grid-shell` | `src/components/layout/grid-runtime.tsx`; `src/components/layout/breadcrumbs.tsx`; `src/components/layout/breadcrumb-deadline.tsx`; `src/components/grid/grid-view.tsx`; `src/hooks/use-grid-actions.ts`; `src/lib/grid-dnd.ts` and their tests | 244 (`grid-runtime.tsx`), 248, 249, and any SaaS task that names one of them; Phase 51: 251 (`grid-view.tsx`), 252 (`grid-runtime.tsx`, `breadcrumbs.tsx` conditional), 253 (`grid-runtime.tsx`); Phase 55: 267, 270 (`grid-runtime.tsx`), 272 (`grid-view.tsx` if it supplies the age) |
+| `grid-shell` | `src/components/layout/grid-runtime.tsx`; `src/components/layout/breadcrumbs.tsx`; `src/components/layout/breadcrumb-deadline.tsx`; `src/components/grid/grid-view.tsx`; `src/hooks/use-grid-actions.ts`; `src/lib/grid-dnd.ts` and their tests | 244 (`grid-runtime.tsx`), 248, 249, and any SaaS task that names one of them; Phase 51: 251 (`grid-view.tsx`), 252 (`grid-runtime.tsx`, `breadcrumbs.tsx` conditional), 253 (`grid-runtime.tsx`); Phase 55: 267, 270 (`grid-runtime.tsx`), 272 (`grid-view.tsx`) |
 | `toast-anchor` | `src/hooks/use-toast-anchor.ts` and test; `src/stores/toast-anchor-store.ts` | 244 creates; 248 extends |
 | `cross-lane-tooling` | `tsconfig.json`; `vitest.config.ts`; the ESLint config; `package.json` scripts and the Deno pin | 255. The app lane may also touch these; the lane that merges second resolves the conflict when it merges `main` |
 | `backup-edge` | `supabase/functions/backup/*`; `supabase/functions/_shared/*` and tests | 255 creates; 257, 261; 275 |

@@ -59,6 +59,10 @@ vi.mock("motion/react", () => ({
   },
 }));
 
+vi.mock("@/hooks/use-aging-inputs", () => ({
+  useAgingInputs: vi.fn(() => new Map()),
+}));
+
 vi.mock("@/hooks/use-grid-data", () => ({
   useGridData: vi.fn(),
 }));

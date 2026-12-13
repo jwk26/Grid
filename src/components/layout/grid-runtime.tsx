@@ -30,12 +30,17 @@ import { useDnd } from "@/hooks/use-dnd";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { useGridActions } from "@/hooks/use-grid-actions";
 import { isNodeAvailable, useRoutedNode } from "@/hooks/use-node";
-import { GRID_COLS } from "@/lib/constants";
-import { createDialogNoEmptyCell, GRID_UNAVAILABLE } from "@/lib/copy/feedback";
+import {
+  CREATE_DIALOG_DEADLINE_EXCEEDS_PARENT,
+  createDialogNoEmptyCell,
+  GRID_UNAVAILABLE,
+} from "@/lib/copy/feedback";
 import { gridCollisionDetection } from "@/lib/grid-dnd";
 import { cn } from "@/lib/utils";
 import { hexToHsl } from "@/lib/utils/color";
 import { findNearestEmptyCell } from "@/lib/utils/bfs";
+import { findCreateCell } from "@/lib/utils/create-placement";
+import { createTargetFor } from "@/lib/utils/create-target";
 import { isDeadlineAfter } from "@/lib/utils/deadline";
 import { classifyCreateRefusal } from "@/lib/feedback/create-refusal";
 import { dropReportedFailure } from "@/lib/db/write-failure";
@@ -139,6 +144,10 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   );
   const displayLevel = nodeId === null ? 0 : (node?.level ?? 0) + 1;
   const isLeafLevel = displayLevel >= 3;
+  // Where a dialog create goes (SPEC Quick Capture, Outside a Grid; R23): the Inbox and Archive
+  // pages are outside a Grid like L0, so a Node goes to Home and a Bit needs a chosen parent; a
+  // system Node is never a dialog parent. `null` until the routed Node is read.
+  const createTarget = createTargetFor(nodeId, routed);
   const {
     activeItem,
     handleDragCancel,
@@ -255,6 +264,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   // cancel handlers so the drag state rolls back.
   useEffect(() => {
     if (!unavailable) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- closes every create and confirm surface when the unavailable screen appears (ST16, ST30, ST38); newly reported by eslint-plugin-react-hooks 7.1 (Next.js 16.5 upgrade); behaviour unchanged
     setChooserOpen(false);
     setOpenDialogType(null);
     setPendingDelete(null);
@@ -306,32 +316,37 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     deadline: number | null;
     deadlineAllDay: boolean;
   }) {
-    if (nodeId !== null && !node) {
+    if (createTarget === null) {
       setError("Unable to find parent node.");
       return;
     }
 
+    const { parentId, parentNode, level } = createTarget;
+    // The Node whose Grid receives the new Node: the current Node, or Home.
+    const targetTitle = parentNode?.title ?? HOME_TARGET;
     setError(undefined);
 
     try {
       if (
         deadline !== null &&
-        node !== null &&
-        node.deadline !== null &&
-        isDeadlineAfter(deadline, deadlineAllDay, node.deadline, node.deadlineAllDay)
+        parentNode !== null &&
+        parentNode.deadline !== null &&
+        isDeadlineAfter(deadline, deadlineAllDay, parentNode.deadline, parentNode.deadlineAllDay)
       ) {
-        setError("Node deadline cannot exceed parent deadline.");
+        setError(CREATE_DIALOG_DEADLINE_EXCEEDS_PARENT.node);
         return;
       }
 
-      const occupied = await getGridOccupancy(nodeId);
-      const originX = placementContext.mode === "auto" ? 2 : placementContext.x;
-      const originY = placementContext.mode === "auto" ? 2 : placementContext.y;
-      const cell = findNearestEmptyCell(occupied, originX, originY);
+      const occupied = await getGridOccupancy(parentId);
+      // Auto placement starts in the kind's half (SPEC Quick Capture Create, Placement);
+      // an edit-mode empty-cell create keeps its cell.
+      const cell =
+        placementContext.mode === "auto"
+          ? findCreateCell(occupied, "node")
+          : findNearestEmptyCell(occupied, placementContext.x, placementContext.y);
 
       if (cell === null) {
-        // `node` is set whenever `nodeId` is: the missing-parent case returned above.
-        setError(createDialogNoEmptyCell(node?.title ?? HOME_TARGET));
+        setError(createDialogNoEmptyCell(targetTitle));
         return;
       }
 
@@ -341,14 +356,18 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
         icon,
         deadline,
         deadlineAllDay,
-        parentId: nodeId,
-        level: nodeId === null ? 0 : displayLevel,
+        parentId,
+        level,
         x: cell.x,
         y: cell.y,
       }, { report: false });
       setOpenDialogType(null);
     } catch (submissionError) {
-      const refusal = classifyCreateRefusal(submissionError, title.trim());
+      const refusal = classifyCreateRefusal(submissionError, {
+        title: title.trim(),
+        target: targetTitle,
+        kind: "node",
+      });
       if (refusal.outcome === "kept") {
         setOpenDialogType(null);
       } else if (refusal.outcome === "line") {
@@ -384,12 +403,20 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     parentId?: string | null;
     parentTitle?: string | null;
   }) {
-    if (nodeId !== null && !node) {
+    if (createTarget === null) {
       setError("Unable to find parent node.");
       return;
     }
 
-    const effectiveParentId = nodeId ?? dialogParentId ?? null;
+    // Outside a Grid only the parent chosen in the dialog (which offers only live ordinary
+    // Nodes); inside one, the current Node.
+    const effectiveParentId = createTarget.requireParent
+      ? (dialogParentId ?? null)
+      : createTarget.parentId;
+    // The Node whose Grid receives the Bit: the current Node, or the chosen parent.
+    const targetTitle = createTarget.requireParent
+      ? (dialogParentTitle ?? null)
+      : (createTarget.parentNode?.title ?? null);
 
     if (!effectiveParentId) {
       setError("A parent node is required to create a bit.");
@@ -400,16 +427,14 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
 
     try {
       const occupied = await getGridOccupancy(effectiveParentId);
-      const originX =
-        placementContext.mode === "auto" ? GRID_COLS - 3 : placementContext.x;
-      const originY = placementContext.mode === "auto" ? 2 : placementContext.y;
-      const cell = findNearestEmptyCell(occupied, originX, originY);
+      // Auto placement starts in the kind's half (SPEC Quick Capture Create, Placement);
+      // an edit-mode empty-cell create keeps its cell.
+      const cell =
+        placementContext.mode === "auto"
+          ? findCreateCell(occupied, "bit")
+          : findNearestEmptyCell(occupied, placementContext.x, placementContext.y);
 
       if (cell === null) {
-        // The Node whose Grid receives the Bit: the current Node, or the parent
-        // chosen in the dialog when it is created from L0.
-        const targetTitle = node?.title ?? dialogParentTitle ?? null;
-
         setError(
           targetTitle === null
             ? "Unable to find parent node."
@@ -431,7 +456,11 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
       }, { report: false });
       setOpenDialogType(null);
     } catch (submissionError) {
-      const refusal = classifyCreateRefusal(submissionError, title.trim());
+      const refusal = classifyCreateRefusal(submissionError, {
+        title: title.trim(),
+        target: targetTitle,
+        kind: "bit",
+      });
       if (refusal.outcome === "kept") {
         setOpenDialogType(null);
       } else if (refusal.outcome === "line") {
@@ -577,7 +606,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
             />
             <CreateNodeDialog
               error={openDialogType === "node" ? error : undefined}
-              level={displayLevel}
+              level={createTarget?.level ?? displayLevel}
               onOpenChange={(open) => handleDialogOpenChange(open, "node")}
               onSubmit={handleNodeSubmit}
               open={openDialogType === "node" && !unavailable}
@@ -587,8 +616,8 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
               onOpenChange={(open) => handleDialogOpenChange(open, "bit")}
               onSubmit={handleBitSubmit}
               open={openDialogType === "bit" && !unavailable}
-              requireParent={nodeId === null}
-              defaultParentId={nodeId}
+              requireParent={createTarget?.requireParent ?? false}
+              defaultParentId={createTarget?.parentId ?? null}
             />
             <DeleteConfirmDialog
               onCancel={() => setPendingDelete(null)}

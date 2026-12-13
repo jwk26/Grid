@@ -197,7 +197,7 @@ a task lands, the code keeps today's behavior.
 
 5. **Bit detail via query parameter** — Opening a Bit detail popup appends `?bit=[bitId]` to the current URL. Browser back closes the popup. This works from both grid and calendar views.
 
-6. **Computed values at render time** — Aging state, Node completion, badge urgency, and Bit progress are computed during rendering from stored data (see SCHEMA.md). Never stored. This avoids stale derived state and simplifies the write path.
+6. **Computed values at render time** — Aging state, Node completion, badge urgency, and Bit progress are computed during rendering from stored data (see SCHEMA.md). Never stored. Aging's time-free part (each item's age, Node completion, the waiting deadline) comes from one account-wide hook pass per snapshot change (`useAgingInputs`, Phase 55); the state itself is resolved against the current time at render. This avoids stale derived state and simplifies the write path.
 
 7. **Zod validation at write boundary; the database is the final gate** — Data is validated with Zod schemas (SCHEMA.md) when entering the DataStore (create/update operations), for immediate feedback. The database is the final gate: CHECK, unique and foreign-key constraints and the checks inside the write functions, because client code can be changed in the browser (S12; SCHEMA §Validation layers). Data read from the snapshot is trusted — no runtime validation on reads. This keeps read paths fast.
 
@@ -213,7 +213,7 @@ a task lands, the code keeps today's behavior.
 
 13. **Motion for all animations** — The PRD specifies jiggle mode, sinking effects, floating animation, vignette transitions, magnet snap, and task-tossing. Motion (Framer Motion) handles all of these declaratively. CSS-only would be insufficient for the interaction-driven animations griddo requires. Animation variants defined per domain in `src/lib/animations/`.
 
-14. **Pure utility functions for algorithms** — BFS auto-placement, aging state computation, urgency level computation, and Node completion check are pure functions in `src/lib/utils/`. No side effects, independently testable.
+14. **Pure utility functions for algorithms** — BFS auto-placement (drag moves, Show on Grid, Inbox placement, the edit-mode empty-cell create) and dialog create placement (`create-placement.ts`), aging state computation, urgency level computation, and Node completion check are pure functions in `src/lib/utils/`. No side effects, independently testable.
 
 15. **System Nodes retain route identity and lifecycle** — Every account has two system Nodes (`systemRole: 'inbox' | 'archive_view'`), created and normalized by `ensure_account()` at session start (S13; SCHEMA §Account preparation; defaults in SCHEMA § Default System Nodes). They use `/grid/[nodeId]`; `GridRuntime` dispatches Inbox to the Triage workspace and Archive View to its existing surface. The Inbox amendment adds no route and does not replace this owner. System Nodes cannot be archived or trashed; `hiddenFromGrid` controls L0 visibility and the sidebar still exposes them. Direct Archive and Archive View restore remain separate from Scratch completion. Completion never auto-archives.
 
@@ -1050,9 +1050,10 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   not new completion/dismiss commands or writes to `pastDeadlineDismissed`.
   Priority remains the actual stored metadata.
 - **Complete Bit urgency** (R11, Phase 55): a complete Bit has no urgency: its
-  Grid card does not blink and it does not count toward the Calendar urgency
-  dot (SCHEMA Key Queries, Global urgency). The urgency levels stay three
-  until the card family phase.
+  Grid card does not blink, shows no past-deadline `Done?` overlay (its
+  question is already answered), and it does not count toward the Calendar
+  urgency dot (SCHEMA Key Queries, Global urgency). The urgency levels stay
+  three until the card family phase.
 - **Explorer urgency (user-adopted, 2026-10-17, MI-10):** the ordinary Grid
   card's near-deadline urgency blink does not run in the Inbox Explorer. Every
   Explorer Bit row is static; its deadline text carries the urgency. The
@@ -1894,10 +1895,10 @@ writes shows one counted toast (S28).
 
 | Element | Copy |
 |---|---|
-| Create dialog, no empty cell (Node or Bit, every level; inline error, typed title kept) | `“{target}” has no empty cell. Move or delete an item to make room.` (`{target}` is the Node whose Grid receives the item: the current Node, the chosen parent for a Bit created from L0, or `Home` for a Node at L0) |
+| Create dialog, no empty cell (Node or Bit, every level; inline error, typed title kept) | `“{target}” has no empty cell. Move or delete an item to make room.` (`{target}` is the Node whose Grid receives the item: the current Node, the chosen parent for a Bit created outside a Grid, or `Home` for a Node created outside a Grid) |
 | Create refused by the server inside a dialog, account limit (Node or Bit create dialog, Scratch capture modal; inline error, typed title kept, no toast; user, 2026-10-30) | `This account has reached its limit of {limit} {items}.` |
 | Create refused by the server inside a dialog, a reason a retry can change (same dialogs and rules: `cell_taken`, `account_missing`, a failed or unknown request) | `Couldn't create “{title}”. Try again.` |
-| Create refused by the server inside a dialog, a reason a retry cannot change (`invalid_target`, `parent_inactive`, `not_found`; R23, Phase 55) | `Couldn't create “{title}”. “{target}” can't hold it.` (`{target}` as in the no-empty-cell line) |
+| Create refused by the server inside a dialog, a reason a retry cannot change (`invalid_target`, `parent_inactive`, `not_found`; R23, Phase 55) | `Couldn't create “{title}”. “{target}” can't hold it.` (`{target}` as in the no-empty-cell line; the Scratch capture modal, which has no `{target}`, keeps the try-again line; user, 2026-12-12) |
 | Create refused by the server inside a dialog, deadline after the parent's (`deadline_exceeds_parent`; Phase 55) | The dialog's existing local line: `Node deadline cannot exceed parent deadline.`; for a Bit ★ `Bit deadline cannot exceed parent deadline.` (until the P4 dialog brings the deadline-conflict dialog) |
 | Node and Bit create dialog description (P4-5, Phase 55; replaces “…place it in the nearest available cell.”) | Node: `Add a new node. It takes the first empty cell from the left.` Bit: `Add a new bit. It takes the first empty cell from the middle.` |
 | Node edit dialog, save refused by the server (inline error, typed values kept, no toast; an unknown outcome whose change is kept closes the dialog; user, 2026-10-30) | `Couldn't save the changes to “{title}”. Try again.` (`{title}` is the saved title) |
@@ -2329,12 +2330,14 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `.env.local.example` *(Phase 42)* | Names of the public env vars; values live in git-ignored `.env.local` |
 | `src/lib/db/schema.ts` | Zod validation schemas and TypeScript types (from SCHEMA.md) |
 | `src/lib/copy/inbox-triage.ts` *(proposed; absent today)* | `InboxTriageCopy` core-English resource keys/values for visible copy, statuses, reasons, live regions, and accessible names; exact `VQ-*`-reserved wording stays blocked |
-| `src/lib/constants.ts` | Grid dimensions (18×9), aging thresholds (5/11 days), urgency thresholds (3/2/1 days), trash retention (30 days); `DISPLAY_DELAY_MS` (300, from Task 243), and from the SaaS phases `REQUEST_TIMEOUT_MS` (15000) and the 30-second connection probe interval; from Phase 52 `EDGE_REQUEST_TIMEOUT_MS` (160000) |
+| `src/lib/constants.ts` | Grid dimensions (18×9), aging thresholds (6/13 days: 0–6 / 7–13 / 14+), urgency thresholds (3/2/1 days), trash retention (30 days); `DISPLAY_DELAY_MS` (300, from Task 243), and from the SaaS phases `REQUEST_TIMEOUT_MS` (15000) and the 30-second connection probe interval; from Phase 52 `EDGE_REQUEST_TIMEOUT_MS` (160000) |
 | `src/lib/utils/bfs.ts` | BFS auto-placement algorithm — finds nearest empty cell from a starting position |
-| `src/lib/utils/aging.ts` | Aging state computation — Fresh/Stagnant/Neglected from mtime |
+| `src/lib/utils/aging.ts` | Aging state computation — Fresh/Stagnant/Neglected from each item's age (a Node's latest `mtime` over every live depth), with the deadline, completion and waiting pauses (SCHEMA Key Queries, Aging state) |
 | `src/lib/utils/urgency.ts` | Deadline urgency level computation — Level 1/2/3/Past from deadline |
 | `src/lib/utils/completion.ts` | Node completion check — every direct live Node and Bit complete (SCHEMA nodes, Completion; Phase 55) |
 | `src/lib/utils/color.ts` | Shared `hexToHsl` utility (extracted from shell components) |
+| `src/lib/utils/create-target.ts` *(Phase 55)* | Where a dialog create goes per route (L0 and the system Node pages are outside a Grid) and the parent selector's rule (live ordinary Nodes, levels 0–2, never below a left-out one; R23) |
+| `src/lib/utils/create-placement.ts` *(Phase 55)* | Where a dialog create in auto placement lands: the first empty cell of the kind's half (Node columns 0–8, Bit columns 9–17) in reading order, then of the other half (P4-5) |
 | `src/stores/edit-mode-store.ts` | Edit mode toggle, jiggle state |
 | `src/stores/search-store.ts` | Search query, open/closed state |
 | `src/stores/calendar-store.ts` | Calendar drill-down navigation, pool state |

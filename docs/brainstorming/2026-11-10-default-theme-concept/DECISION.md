@@ -309,6 +309,13 @@ any layout inside the card), within three layers:
   - The mockup ends here; the next step is the documents stage
     (`/craft-docs` in a new session, handoff 23), kept to what the launch
     needs.
+  - **Every phase until the link (user, 2026-12-13, Phase 55 Task 269):**
+    the deferral binds every phase planned or run before the link is
+    published, Phases 55 and 56 and every later phase alike: no phase
+    designs, finishes or checks a dark look, and every visual check, the
+    user's and the agent's, runs in light only. Dark mode × 5 is planned as
+    its own work after the link. Recorded as the standing rule in
+    PLANNING_STANDARD §5.2 "Dark mode until the link".
 
 ## Menus and toasts, bundle 4 (user, 2026-11-13)
 

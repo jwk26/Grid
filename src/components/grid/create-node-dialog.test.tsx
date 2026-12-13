@@ -53,12 +53,78 @@ vi.mock("@/lib/constants/color-palette", () => ({
 
 const { CreateNodeDialog } = await import("@/components/grid/create-node-dialog");
 
+function expectFitLayout() {
+  const region = document.querySelector<HTMLElement>('[data-dialog-region="fields"]');
+  expect(region).not.toBeNull();
+  const form = region!.closest("form");
+  expect(form).not.toBeNull();
+  const content = form!.parentElement!;
+
+  expect(content).toHaveClass("max-h-[calc(100dvh-2rem)]", "overflow-hidden", "flex", "flex-col");
+  expect(form).toHaveClass("min-h-0");
+  expect(region).toHaveClass(
+    "min-h-0",
+    "overflow-y-auto",
+    "[scrollbar-width:none]",
+    "[&::-webkit-scrollbar]:hidden",
+  );
+
+  const title = screen.getByText("Create Node", { selector: "div" });
+  expect(content).toContainElement(title);
+  expect(region).not.toContainElement(title);
+  const alert = screen.getByRole("alert");
+  const cancel = screen.getByRole("button", { name: "Cancel" });
+  expect(region).not.toContainElement(alert);
+  expect(region).not.toContainElement(cancel);
+  // Region, then the error line, then the footer, all inside the form.
+  expect(form).toContainElement(alert);
+  expect(form).toContainElement(cancel);
+  expect(region!.compareDocumentPosition(alert) & document.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(alert.compareDocumentPosition(cancel) & document.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(region).toContainElement(screen.getByLabelText("Title"));
+  expect(region).toContainElement(screen.getByRole("radiogroup"));
+  return region!;
+}
+
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
 
 describe("CreateNodeDialog", () => {
+  it("says where a new node lands", () => {
+    render(
+      <CreateNodeDialog
+        level={1}
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
+        open={true}
+      />,
+    );
+
+    expect(
+      screen.getByText("Add a new node. It takes the first empty cell from the left."),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the title, the error line and the buttons outside the scrolling fields (R24)", () => {
+    render(
+      <CreateNodeDialog
+        level={1}
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
+        open={true}
+      />,
+    );
+
+    const region = expectFitLayout();
+    const submit = screen.getByRole("button", { name: "Create Node" });
+    expect(region).not.toContainElement(submit);
+    expect(submit).toHaveAttribute("type", "submit");
+    expect(submit.closest("form")).not.toBeNull();
+    expect(region).toContainElement(screen.getByTestId("deadline-picker"));
+  });
+
   it("omits the deadline section at level 0", () => {
     render(
       <CreateNodeDialog

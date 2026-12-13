@@ -11,9 +11,11 @@ import { creationVariants } from "@/lib/animations/grid";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { getGridCellDropId, getGridNodeDropId, isGridBreadcrumbDropId } from "@/lib/grid-dnd";
 import { cn } from "@/lib/utils";
+import { useAgingInputs } from "@/hooks/use-aging-inputs";
 import { useGridData } from "@/hooks/use-grid-data";
 import { useEditModeStore } from "@/stores/edit-mode-store";
-import type { Bit, Node } from "@/types";
+import { resolveAgingState } from "@/lib/utils/aging";
+import type { AgingState, Bit, Node } from "@/types";
 
 type GridItem = Node | Bit;
 
@@ -71,11 +73,13 @@ function GridDropCell({
 }
 
 function DraggableNodeCard({
+  agingState,
   isEditMode,
   node,
   onClick,
   onDelete,
 }: {
+  agingState: AgingState;
   isEditMode: boolean;
   node: Node;
   onClick: () => void;
@@ -117,6 +121,7 @@ function DraggableNodeCard({
       {...listeners}
     >
       <NodeCard
+        agingState={agingState}
         isEditMode={isEditMode}
         isDragging={isDragging}
         node={node}
@@ -128,11 +133,13 @@ function DraggableNodeCard({
 }
 
 function DraggableBitCard({
+  agingState,
   bit,
   onClick,
   onDelete,
   parentColor,
 }: {
+  agingState: AgingState;
   bit: Bit;
   onClick: () => void;
   onDelete?: () => void;
@@ -153,6 +160,7 @@ function DraggableBitCard({
       <BitCard
         {...attributes}
         {...listeners}
+        agingState={agingState}
         bit={bit}
         chunkStats={{ completed: 0, total: 0 }}
         data-drag-active={isDragging ? "true" : undefined}
@@ -186,6 +194,7 @@ export function GridView({
   const pathname = usePathname();
   const router = useRouter();
   const { nodes, bits } = useGridData(parentId);
+  const agingInputs = useAgingInputs();
   const isEditMode = useEditModeStore((state) => state.isEditMode);
   const { active, over } = useDndContext();
   // A Bit over Home is refused, so the grid is not marked for it either.
@@ -234,6 +243,7 @@ export function GridView({
                     variants={creationVariants}
                   >
                     <DraggableNodeCard
+                      agingState={resolveAgingState(agingInputs.get(item.id))}
                       isEditMode={isEditMode}
                       node={item}
                       onClick={
@@ -257,6 +267,7 @@ export function GridView({
                     variants={creationVariants}
                   >
                     <DraggableBitCard
+                      agingState={resolveAgingState(agingInputs.get(item.id))}
                       bit={item}
                       onClick={() => router.push(`${pathname}?bit=${item.id}`)}
                       onDelete={() =>

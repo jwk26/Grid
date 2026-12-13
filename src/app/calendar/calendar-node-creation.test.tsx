@@ -131,6 +131,49 @@ describe("CalendarLayout node creation", () => {
     expect(createNodeMock).not.toHaveBeenCalled();
   });
 
+  it("creates a Node at the first empty cell of the left half on an empty Home", async () => {
+    render(
+      <CalendarLayout>
+        <div />
+      </CalendarLayout>,
+    );
+    act(() => {
+      capturedCallbacks.onNodeCreate?.();
+    });
+    await screen.findByRole("dialog");
+    fireEvent.change(screen.getByLabelText(/title/i), { target: { value: "First" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create Node" }));
+
+    await waitFor(() => {
+      expect(createNodeMock).toHaveBeenCalledWith(
+        expect.objectContaining({ x: 0, y: 0 }), { report: false });
+    });
+  });
+
+  it("creates a Node in the right half when the left half is full", async () => {
+    const leftHalf = new Set<string>();
+    for (let x = 0; x < 9; x += 1) {
+      for (let y = 0; y < 9; y += 1) leftHalf.add(`${x},${y}`);
+    }
+    getGridOccupancyMock.mockResolvedValueOnce(leftHalf);
+    render(
+      <CalendarLayout>
+        <div />
+      </CalendarLayout>,
+    );
+    act(() => {
+      capturedCallbacks.onNodeCreate?.();
+    });
+    await screen.findByRole("dialog");
+    fireEvent.change(screen.getByLabelText(/title/i), { target: { value: "Overflow" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create Node" }));
+
+    await waitFor(() => {
+      expect(createNodeMock).toHaveBeenCalledWith(
+        expect.objectContaining({ x: 9, y: 0 }), { report: false });
+    });
+  });
+
   it("closes dialog after successful create", async () => {
     render(
       <CalendarLayout>

@@ -267,7 +267,9 @@ function ScratchModalContent({
       }
       setSubmissionState("success");
     } catch (error) {
-      const refusal = classifyCreateRefusal(error, trimmedTitle);
+      // No `{target}`: SPEC's "can't hold it" line is for the Node and Bit dialogs, so every
+      // refusal but the account limit keeps the try-again line here.
+      const refusal = classifyCreateRefusal(error, { title: trimmedTitle, target: null, kind: "bit" });
       if (refusal.outcome === "kept") {
         setSubmissionState("success");
         return;
