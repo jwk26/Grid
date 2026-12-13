@@ -136,8 +136,8 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 ## Task 270 — Start new items in their own half of the Grid (P4-5)
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 270 acceptance
+- Status: Accepted
+- Next: Task 271 in a fresh session
 - Open: none (mi-3 Deferred)
 
 ### Log
@@ -154,7 +154,8 @@ Baseline gate (2026-12-12, `origin/main` `ee937afa`): `git diff --check` pass; `
 - mi-3 [Deferred]: an edit-mode empty-cell create opens the same Create Node / Create Bit dialog, whose description says "It takes the first empty cell from the left / from the middle" while the item lands in the clicked cell — cause: SPEC §Feedback copy has one description line per dialog and none for the cell create — decided: keep the SPEC line now and settle the cell create's wording in the P4 dialog phase (user, 2026-12-13; expert work-plan finding 5); to `Issues_Deferred.md` at the phase close.
 - Gate (finish, 2026-12-13, at `1e3a5c66`): `git diff --check` pass; `pnpm test` 180 files, 3109 tests passed; `pnpm lint` 0 errors, 9 warnings (the baseline's 9; the session's browser helpers are `.txt` files in the git-ignored `.playwright-mcp/`, outside the lint scope); `pnpm typecheck` pass; `pnpm build` pass. Outputs kept outside the repository until acceptance.
 - Review (expert, 2026-12-13, finish): accept; every Task 270 line and its Observable acceptance met, no regression in the create flows, docs agree with the code, the ledger accurate. Apply: 1 the deferred description mismatch as a Deferred item (mi-3; the reviewer proposed `mi-1`, but IDs run per phase). Not applied: 2 `mockFullGrid`'s `bfs` null return outlives its describe (existed before; every cell-path test sets its own return); 3 the "keeps the title" part is proven by the browser check, the dialog being mocked in the unit test (unchanged behaviour: the dialog stays open); 4 a no-op `createBitMock.mockClear()` in the new describe (harmless nit, left); 5 the Cmd+K create that P4 adds must call `findCreateCell` — SPEC Placement already states the rule. Trial #3: unmarked 4, kept 0.
-- Trial #8: relays 0 · expert at work plan, Stage 1, finish · visual rounds to acceptance 0 (no user visual check in this task) · defects found after acceptance 0 so far · workers 2 (Stage 1 implementation from a written spec; the Stage 1 review fixes), the first piece (`create-placement.ts` and its unit test) written in the session · usage: to be read from `/usage` at acceptance.
+- Trial #8: relays 0 · expert at work plan, Stage 1, finish · visual rounds to acceptance 0 (no user visual check in this task) · defects found after acceptance 0 so far · workers 2 (Stage 1 implementation from a written spec; the Stage 1 review fixes), the first piece (`create-placement.ts` and its unit test) written in the session · usage: session estimated cost $9.72 (Opus $9.08, Sonnet $0.63 — the two workers, Haiku $0.0059), API time 20m 24s, wall time 27m 57s (`/usage`, user, 2026-12-13). The 24-hour breakdown is account-wide and shared with other sessions (`expert` 16%, `run-task` 8%, `worker` 1%, playwright 10%), so it is not this task's share.
+- Decision: Task 270 accepted (user, 2026-12-13).
 ### Checkpoint
 - Changed (Stage 1): `src/lib/utils/create-placement.ts` (new) and its test; `grid-runtime.tsx`, `calendar/layout.tsx` (auto placement by `findCreateCell`, the edit-mode cell create unchanged); `create-node-dialog.tsx`, `create-bit-dialog.tsx` (SPEC description lines); their tests and `grid-runtime.test.tsx`, `calendar-node-creation.test.tsx`, `calendar-bit-creation.test.tsx`; SPEC Architecture Decision 14 and file table row; SCHEMA Key Queries "Grid occupancy" row.
 - Verified (Stage 1): focused suites 25 files, 311 tests pass; the new tests fail against HEAD's runtime and Calendar code; `typecheck` pass; the agent's browser check of the five plan cases plus the Inbox page (Log).

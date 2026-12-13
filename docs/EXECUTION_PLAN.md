@@ -1154,7 +1154,7 @@ prepared window.
 
 **Commit message:** `fix(dialogs): keep create and edit dialog actions in view with an inner scroll`.
 
-### Task 270: [ ] Start new items in their own half of the Grid (P4-5)
+### Task 270: [x] Start new items in their own half of the Grid (P4-5)
 
 **Files and actions:**
 - A new pure function in `src/lib/utils/` (beside `bfs.ts`) and its test:
