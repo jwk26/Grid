@@ -1122,7 +1122,7 @@ the agent.
 
 **Commit message:** `chore(deps): move to the latest Next.js 16 and stabilize the DP-VQ01 workspace test`.
 
-### Task 269: [ ] Create and edit dialogs fit the window (R24 interim)
+### Task 269: [x] Create and edit dialogs fit the window (R24 interim)
 
 **Files and actions:**
 - `src/components/grid/create-node-dialog.tsx`,
