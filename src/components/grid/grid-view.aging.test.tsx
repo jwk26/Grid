@@ -1,0 +1,182 @@
+import "@testing-library/jest-dom/vitest";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Bit, Node } from "@/types";
+
+type Observer = { next: (value: unknown) => void; error: (err: unknown) => void };
+type FakeStore = {
+  getAllActiveNodes: () => Promise<Node[]>;
+  getAllActiveBits: () => Promise<Bit[]>;
+};
+
+const harness = vi.hoisted(() => ({
+  subscribeCount: 0,
+  observer: null as null | { next: (value: unknown) => void; error: (err: unknown) => void },
+  read: null as null | ((store: unknown) => Promise<unknown>),
+}));
+
+vi.mock("@/lib/db/datastore", () => ({
+  liveRead: (read: (store: unknown) => Promise<unknown>) => ({
+    subscribe: (observer: Observer) => {
+      harness.subscribeCount += 1;
+      harness.observer = observer;
+      harness.read = read;
+      return { unsubscribe: vi.fn() };
+    },
+  }),
+}));
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useRouter: () => ({ push: vi.fn() }),
+}));
+
+vi.mock("motion/react", () => {
+  const MOTION_PROPS = ["animate", "exit", "initial", "transition", "variants", "whileHover"];
+  const strip = (props: Record<string, unknown>) =>
+    Object.fromEntries(Object.entries(props).filter(([key]) => !MOTION_PROPS.includes(key)));
+  return {
+    AnimatePresence: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
+    motion: {
+      button: ({ children, ...props }: { children?: React.ReactNode }) => (
+        <button {...strip(props)}>{children}</button>
+      ),
+      div: ({ children, ...props }: { children?: React.ReactNode }) => (
+        <div {...strip(props)}>{children}</div>
+      ),
+    },
+  };
+});
+
+vi.mock("@/hooks/use-grid-data", () => ({
+  useGridData: vi.fn(),
+}));
+
+const { useGridData } = await import("@/hooks/use-grid-data");
+const { GridView } = await import("./grid-view");
+
+const DAY = 86_400_000;
+
+function createNode(overrides: Partial<Node> & { id: string }): Node {
+  return {
+    title: overrides.id,
+    color: "hsl(221, 83%, 53%)",
+    icon: "Folder",
+    deadline: null,
+    deadlineAllDay: false,
+    mtime: Date.now(),
+    createdAt: Date.now(),
+    parentId: null,
+    level: 0,
+    x: 0,
+    y: 0,
+    deletedAt: null,
+    archivedAt: null,
+    systemRole: null,
+    hiddenFromGrid: false,
+    version: 1,
+    pastDeadlineDismissed: false,
+    favoriteOrder: null,
+    ...overrides,
+  };
+}
+
+function createBit(overrides: Partial<Bit> & { id: string; parentId: string }): Bit {
+  return {
+    title: overrides.id,
+    description: "",
+    icon: "Folder",
+    deadline: null,
+    deadlineAllDay: false,
+    priority: null,
+    status: "active",
+    mtime: Date.now(),
+    createdAt: Date.now(),
+    x: 0,
+    y: 0,
+    deletedAt: null,
+    archivedAt: null,
+    version: 1,
+    pastDeadlineDismissed: false,
+    ...overrides,
+  };
+}
+
+afterEach(() => {
+  cleanup();
+  harness.subscribeCount = 0;
+  harness.observer = null;
+  harness.read = null;
+});
+
+describe("GridView aging", () => {
+  it("resolves every card's aging state from one account-wide pass", async () => {
+    const now = Date.now();
+    const old = now - 20 * DAY;
+    const l0 = (id: string, x: number, overrides: Partial<Node> = {}) =>
+      createNode({ id, x, mtime: old, ...overrides });
+
+    const homeNodes = [
+      l0("active-deep", 0),
+      l0("all-old", 1),
+      l0("all-complete", 2),
+      l0("fresh-one", 3, { mtime: now }),
+      l0("fresh-two", 4, { mtime: now }),
+      l0("inbox", 5, { systemRole: "inbox" }),
+    ];
+    const allNodes = [
+      ...homeNodes,
+      createNode({ id: "deep-1", parentId: "active-deep", level: 1, mtime: old }),
+      createNode({ id: "deep-2", parentId: "deep-1", level: 2, mtime: old }),
+      createNode({ id: "old-1", parentId: "all-old", level: 1, mtime: old }),
+    ];
+    const allBits = [
+      createBit({ id: "deep-bit", parentId: "deep-2", mtime: now }),
+      createBit({ id: "old-bit", parentId: "old-1", mtime: old }),
+      createBit({ id: "done-bit", parentId: "all-complete", mtime: old, status: "complete" }),
+    ];
+    vi.mocked(useGridData).mockReturnValue({ nodes: homeNodes, bits: [], isLoading: false });
+
+    render(<GridView level={0} parentId={null} />);
+
+    expect(harness.subscribeCount).toBe(1);
+
+    const store: FakeStore = {
+      getAllActiveNodes: async () => allNodes,
+      getAllActiveBits: async () => allBits,
+    };
+    const snapshot = await harness.read!(store);
+    act(() => harness.observer!.next(snapshot));
+
+    const filterOf = (title: string) => screen.getByLabelText(title, { selector: "[data-triage-role=explorer-card-node]" }).style.filter;
+    expect(filterOf("active-deep")).toBe("saturate(1)");
+    expect(filterOf("all-old")).toBe("saturate(0.2) brightness(0.75)");
+    expect(filterOf("all-complete")).toBe("saturate(0.2) brightness(0.75)");
+    expect(filterOf("fresh-one")).toBe("saturate(1)");
+    expect(filterOf("inbox")).toBe("");
+    expect(harness.subscribeCount).toBe(1);
+  });
+
+  it("resolves Bit cards in a Node's Grid from the same pass", async () => {
+    const now = Date.now();
+    const parent = createNode({ id: "parent", mtime: now });
+    const bits = [
+      createBit({ id: "stale-bit", parentId: "parent", title: "Stale bit", x: 0, mtime: now - 8 * DAY }),
+      createBit({ id: "old-bit", parentId: "parent", title: "Old bit", x: 1, mtime: now - 20 * DAY }),
+      createBit({ id: "due-bit", parentId: "parent", title: "Due bit", x: 2, mtime: now - 20 * DAY, deadline: now + 3 * DAY }),
+    ];
+    vi.mocked(useGridData).mockReturnValue({ nodes: [], bits, isLoading: false });
+
+    render(<GridView level={1} parentId="parent" />);
+    const snapshot = await harness.read!({
+      getAllActiveNodes: async () => [parent],
+      getAllActiveBits: async () => bits,
+    } satisfies FakeStore);
+    act(() => harness.observer!.next(snapshot));
+
+    const filterOf = (title: string) => screen.getByText(title).closest<HTMLElement>("[data-triage-role=explorer-card-bit]")!.style.filter;
+    expect(filterOf("Stale bit")).toBe("saturate(0.5) brightness(0.9)");
+    expect(filterOf("Old bit")).toBe("saturate(0.2) brightness(0.75)");
+    expect(filterOf("Due bit")).toBe("saturate(1)");
+  });
+});

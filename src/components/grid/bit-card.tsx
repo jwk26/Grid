@@ -6,7 +6,7 @@ import { format } from "date-fns";
 import { Check, MoreHorizontal, X } from "lucide-react";
 import { NODE_ICON_MAP } from "@/lib/constants/node-icons";
 import { cn } from "@/lib/utils";
-import { getAgingFilter, getAgingState } from "@/lib/utils/aging";
+import { getAgingFilter } from "@/lib/utils/aging";
 import { getUrgencyLevel, isPastDeadline } from "@/lib/utils/urgency";
 import {
   DropdownMenu,
@@ -20,11 +20,12 @@ import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
 import { statusEmphasisProps, useStatusPresentation } from "@/components/feedback/status-icon";
 import { ExplorerTitle, useExplorerCardTooltips } from "./explorer-title-tooltip";
 import { NewlyUndoSlot, type NewlyUndoSlotModel } from "./newly-undo-slot";
-import type { Bit } from "@/types";
+import type { AgingState, Bit } from "@/types";
 
 type BitCardProps = {
   presentation?: "default" | "inbox-explorer";
   bit: Bit;
+  agingState?: AgingState;
   parentColor: string;
   chunkStats: { completed: number; total: number };
   onClick: () => void;
@@ -39,6 +40,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
   {
     presentation = "default",
     bit,
+    agingState,
     parentColor,
     chunkStats,
     onClick,
@@ -59,7 +61,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
   ref,
 ) {
   const tooltips = useExplorerCardTooltips();
-  const agingFilter = getAgingFilter(getAgingState(bit.mtime));
+  const agingFilter = getAgingFilter(agingState ?? "fresh");
   const urgencyLevel = getUrgencyLevel(bit.deadline);
   const pastDeadline = isPastDeadline(bit.deadline);
   const isComplete = bit.status === "complete";

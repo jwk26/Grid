@@ -133,6 +133,10 @@ vi.mock("@/hooks/use-archive-scratch", () => ({
   useArchiveScratch: useArchiveScratchMock,
 }));
 
+vi.mock("@/hooks/use-aging-inputs", () => ({
+  useAgingInputs: vi.fn(() => new Map()),
+}));
+
 vi.mock("@/hooks/use-grid-data", () => ({
   useGridData: useGridDataMock,
 }));

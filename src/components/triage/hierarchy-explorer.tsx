@@ -18,6 +18,7 @@ import { GridExplorerSearchResults } from "@/components/triage/grid-explorer-sea
 import { BitCard } from "@/components/grid/bit-card";
 import { NodeCard } from "@/components/grid/node-card";
 import { Button } from "@/components/ui/button";
+import { useAgingInputs } from "@/hooks/use-aging-inputs";
 import { useGridData } from "@/hooks/use-grid-data";
 import {
   useExplorerRemoteStatus,
@@ -55,7 +56,8 @@ import {
   type TriageSessionScrollPosition,
   useTriageStore,
 } from "@/stores/triage-store";
-import type { Bit, Node } from "@/types";
+import { resolveAgingState, type AgingInput } from "@/lib/utils/aging";
+import type { AgingState, Bit, Node } from "@/types";
 import type { GridExplorerSearchResult } from "@/lib/utils/grid-explorer-search";
 
 type LocalPlacementResult = ExplorerItemIdentity & {
@@ -592,6 +594,7 @@ export function HierarchyExplorer({
   targetFeedback,
 }: HierarchyExplorerProps) {
   const search = useGridExplorerSearch();
+  const agingInputs = useAgingInputs();
   // An open search is an `Esc` layer: one press closes only it (stabilization ST20).
   useEscapeLayer(search.mode !== "closed");
   const explorerRef = useRef<HTMLDivElement>(null);
@@ -1701,6 +1704,7 @@ export function HierarchyExplorer({
               ) : null}
               {index > 0 && column.parentNode === null ? null : (
                 <HierarchyItemList
+                  agingInputs={agingInputs}
                   activeDragItem={activeDragItem}
                   bits={projectedBits}
                   isLoading={column.isLoading}
@@ -2437,6 +2441,7 @@ function ExplorerColumn({
 
 function HierarchyItemList({
   activeDragItem,
+  agingInputs,
   bits,
   isLoading,
   nodes,
@@ -2453,6 +2458,7 @@ function HierarchyItemList({
   targetFeedback,
 }: {
   activeDragItem: TriageDragItem;
+  agingInputs: ReadonlyMap<string, AgingInput>;
   bits: Bit[];
   isLoading: boolean;
   nodes: Node[];
@@ -2483,6 +2489,7 @@ function HierarchyItemList({
       {nodes.map((node) => (
         <NodeDropCell
           key={node.id}
+          agingState={resolveAgingState(agingInputs.get(node.id))}
           activeDragItem={activeDragItem}
           isSelected={selectedNodeId === node.id}
           isRevealed={reveal?.type === "node" && reveal.id === node.id}
@@ -2502,6 +2509,7 @@ function HierarchyItemList({
             {bits.map((bit) => (
               <BitContextRow
                 key={bit.id}
+                agingState={resolveAgingState(agingInputs.get(bit.id))}
                 bit={bit}
                 isRevealed={reveal?.type === "bit" && reveal.id === bit.id}
                 isNewlyPlaced={isTriageNewlyPlaced(newlyPlacedEntries, "bit", bit.id)}
@@ -2518,6 +2526,7 @@ function HierarchyItemList({
 
 function NodeDropCell({
   activeDragItem,
+  agingState,
   isSelected,
   isRevealed,
   isNewlyPlaced,
@@ -2531,6 +2540,7 @@ function NodeDropCell({
   targetFeedback,
 }: {
   activeDragItem: TriageDragItem;
+  agingState: AgingState;
   isSelected: boolean;
   isRevealed: boolean;
   isNewlyPlaced: boolean;
@@ -2594,6 +2604,7 @@ function NodeDropCell({
       >
         <NodeCard
           presentation="inbox-explorer"
+          agingState={agingState}
           aria-current={isSelected ? "true" : undefined}
           aria-disabled={state === "invalid"}
           aria-label={`Select Node: ${node.title}`}
@@ -2645,6 +2656,7 @@ function NodeDropCell({
 }
 
 function BitContextRow({
+  agingState,
   bit,
   isRevealed,
   isNewlyPlaced,
@@ -2652,6 +2664,7 @@ function BitContextRow({
   onUndo,
   parentColor,
 }: {
+  agingState: AgingState;
   bit: Bit;
   isRevealed: boolean;
   isNewlyPlaced: boolean;
@@ -2670,6 +2683,7 @@ function BitContextRow({
     >
       <BitCard
         presentation="inbox-explorer"
+        agingState={agingState}
         aria-label={`Bit: ${bit.title}`}
         bit={bit}
         chunkStats={{ completed: 0, total: 0 }}

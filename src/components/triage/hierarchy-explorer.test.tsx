@@ -110,6 +110,10 @@ vi.mock("@dnd-kit/core", () => ({
   useDroppable: vi.fn().mockReturnValue({ setNodeRef: vi.fn() }),
 }));
 
+vi.mock("@/hooks/use-aging-inputs", () => ({
+  useAgingInputs: vi.fn(() => new Map()),
+}));
+
 vi.mock("@/hooks/use-grid-data", () => ({
   useGridData: vi.fn(),
 }));
@@ -4073,4 +4077,36 @@ it("keeps a column with no selected parent out of the drop hooks", () => {
   expect(closed).not.toHaveAttribute("data-triage-drop-id");
   expect(closed).not.toHaveAttribute("data-triage-hierarchy-drop");
   expect(columnPane("hierarchy-section-body-home")).toHaveAttribute("data-triage-drop-id");
+});
+
+describe("HierarchyExplorer aging state", () => {
+  afterEach(async () => {
+    const { useAgingInputs } = await import("@/hooks/use-aging-inputs");
+    vi.mocked(useAgingInputs).mockReturnValue(new Map());
+  });
+
+  it("reads the same account-wide aging inputs as the Grid for Node and Bit cards", async () => {
+    const { useAgingInputs } = await import("@/hooks/use-aging-inputs");
+    const parent = createNode({ id: "parent-1", title: "Aging parent" });
+    const bit = createBit({ id: "aging-bit", parentId: parent.id, title: "Aging bit" });
+    setGrid(null, [parent]);
+    setGrid(parent.id, [], [bit]);
+    useTriageStore.setState({
+      explorerPathIds: [parent.id],
+      explorerOpenColumnIds: ["home", parent.id],
+    });
+    vi.mocked(useAgingInputs).mockReturnValue(
+      new Map([
+        [parent.id, { kind: "age", age: Date.now() - 20 * 86_400_000, waitUntil: null }],
+        [bit.id, { kind: "age", age: Date.now() - 8 * 86_400_000, waitUntil: null }],
+      ]),
+    );
+
+    render(<HierarchyExplorer {...defaultProps} />);
+
+    const nodeCard = screen.getByRole("button", { name: `Select Node: ${parent.title}` });
+    expect(nodeCard.style.filter).toContain("saturate(0.2)");
+    const bitCard = screen.getByRole("button", { name: `Bit: ${bit.title}` });
+    expect(bitCard.style.filter).toBe("saturate(0.5) brightness(0.9)");
+  });
 });

@@ -8,7 +8,7 @@ import {
   nodeCardTransition,
   nodeCardVariants,
 } from "@/lib/animations/grid";
-import { getAgingFilter, getAgingState } from "@/lib/utils/aging";
+import { getAgingFilter } from "@/lib/utils/aging";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -21,11 +21,12 @@ import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
 import { statusEmphasisProps, useStatusPresentation } from "@/components/feedback/status-icon";
 import { ExplorerTitle, useExplorerCardTooltips } from "./explorer-title-tooltip";
 import { NewlyUndoSlot, type NewlyUndoSlotModel } from "./newly-undo-slot";
-import type { Node } from "@/types";
+import type { AgingState, Node } from "@/types";
 
 type NodeCardProps = {
   presentation?: "default" | "inbox-explorer";
   node: Node;
+  agingState?: AgingState;
   onClick: () => void;
   onDelete?: () => void;
   isEditMode?: boolean;
@@ -51,6 +52,7 @@ const nodeTitleClass =
 export function NodeCard({
   presentation = "default",
   node,
+  agingState,
   onClick,
   onDelete,
   isEditMode = false,
@@ -69,7 +71,7 @@ export function NodeCard({
   const Icon = NODE_ICON_MAP[node.icon] ?? NODE_ICON_MAP.Box;
   // System Nodes (Inbox, Archive) never age (ST09).
   const agingFilter =
-    node.systemRole === null ? getAgingFilter(getAgingState(node.mtime)) : undefined;
+    node.systemRole === null ? getAgingFilter(agingState ?? "fresh") : undefined;
   const { archive } = useArchiveActions();
   const isExplorer = presentation === "inbox-explorer";
   const hasOptions = !isExplorer && !isEditMode && node.systemRole === null;

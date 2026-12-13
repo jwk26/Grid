@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { format } from "date-fns";
 import { useArchiveActions } from "@/hooks/use-archive";
 import { useEditModeStore } from "@/stores/edit-mode-store";
 import type { Bit } from "@/types";
@@ -167,7 +168,7 @@ describe("BitCard", () => {
     expect(card).toHaveAttribute("data-triage-role", "explorer-card-bit");
     expect(ref.current).toBe(card);
     expect(card.querySelector('[data-triage-role="explorer-card-icon"]')).toHaveClass("lucide-file-text");
-    expect(card.querySelector('[data-triage-role="explorer-card-deadline"]')).toHaveTextContent("Mar 26");
+    expect(card.querySelector('[data-triage-role="explorer-card-deadline"]')).toHaveTextContent(format(new Date(bit.deadline!), "MMM d"));
     expect(card.querySelector('[data-triage-role="explorer-card-priority"]')).toHaveTextContent("high");
     expect(card.querySelector('[data-triage-role="explorer-card-progress"]')).toHaveTextContent("1/4");
     fireEvent.click(screen.getByRole("button", { name: "Undo placement of " + bit.title }));
@@ -262,6 +263,7 @@ describe("BitCard", () => {
     });
     const { container } = render(
       <BitCard
+        agingState="stagnant"
         bit={bit}
         chunkStats={{ completed: 1, total: 4 }}
         onClick={handleClick}
@@ -273,13 +275,20 @@ describe("BitCard", () => {
 
     expect(card).not.toBeNull();
     expect(card).toHaveStyle({ filter: "saturate(0.5) brightness(0.9)" });
-    expect(screen.getByText("Mar 27")).toBeInTheDocument();
+    expect(screen.getByText(format(new Date(bit.deadline!), "MMM d"))).toBeInTheDocument();
     expect(screen.getByText("high")).toBeInTheDocument();
     expect(container.querySelector('[style*="width: 25%"]')).not.toBeNull();
 
     fireEvent.click(card!);
 
     expect(handleClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("has no desaturation without an agingState, whatever its mtime", () => {
+    const bit = createBit({ title: "Old Bit", mtime: Date.now() - 200 * 86_400_000 });
+    render(<BitCard bit={bit} chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} parentColor="red" />);
+    const card = screen.getByText("Old Bit").closest('[role="button"]');
+    expect(card).toHaveStyle({ filter: "saturate(1)" });
   });
 
   it("shows overdue overlay with check and dismiss buttons on past-deadline bits", () => {
