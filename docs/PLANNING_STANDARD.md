@@ -429,8 +429,18 @@ invariants. The approved execution plan's transfer register moves unaccepted
 | Phase 50 (Tasks 245–250, completed) | As Phase 49, on local Supabase, with every status state forced by the development state switch, and the Inbox at 1024px with the Pool open (MI-21). | As Phase 49. |
 | Phase 51 (Tasks 251–254, stabilization) | Task 252 only: the user sees two scenes, the unavailable Grid in `griddo` light and dark; the agent checks `retro-mac`, `neumorphism` and `claymorphism`, light and dark, for the same app-frame parts and theme classes (ST19). Tasks 251, 253 and 254 change no look: tests and the agent's isolated-browser checks. | The user's per-task disposition plus technical gates; text on the `retro-mac` dither stays theme-stage debt (Phase 48 mi-2). |
 | Phases 52–54 (Tasks 255–266, account backup) | Tasks 258, 262 and 266 only: the user sees the fewest scenes that show the new look, in `griddo` light and dark (258: the sidebar button with the red dot and the account dialog; 262: the restoring screen; 266: the deletion-grace dialog); the agent checks every state the development state switch forces, the guest dialog and the reduced-motion variants, and `retro-mac`, `neumorphism` and `claymorphism`, light and dark, for the reused classes. Other tasks change no look. | The user's per-task disposition plus technical gates; per-theme finishing stays with the theme stage. |
-| Phase 55 (Tasks 267–272, real-use basket) | Task 269 only: the user sees the three dialogs (Create Bit with the parent selector open, Create Node, Edit Node) in `griddo` light at 1920×960; the agent checks them at 1920×960 and 1024×768 in all four themes, light and dark, for overflow. Tasks 267, 268, 270, 271 and 272 change rules, not the look: tests and the agent's isolated-browser checks. | The user's per-task disposition plus technical gates; no look is finished here (the P4 dialog and P1 card phases own it). |
+| Phase 55 (Tasks 267–272, real-use basket) | Task 269 only: the user sees the three dialogs (Create Bit with the parent selector open, Create Node, Edit Node) in `griddo` light at 1920×960; the agent checks them at 1920×960 and 1024×768 in all four themes, light only, for overflow (dark is not checked, user 2026-12-13: "Dark mode until the link" below). Tasks 267, 268, 270, 271 and 272 change rules, not the look: tests and the agent's isolated-browser checks. | The user's per-task disposition plus technical gates; no look is finished here (the P4 dialog and P1 card phases own it). |
 | Phase 56 (Tasks 274–275, Favorites storage, restore list; Task 273 removed 2026-12-12) | Task 275 only: the user sees the backup list with copied daily files and a pre-restore file in `griddo` light; the agent checks the other three themes in light for the changed entry text. Dark is not checked (user, 2026-12-13, at the close): dark mode waits for after the link (default-theme-concept DECISION "Dark mode after the launch"), and dark changes colors, not the text geometry this check is about. Task 274 changes no look. | The user's per-task disposition plus technical gates. |
+
+**Dark mode until the link (user, 2026-12-13; default-theme-concept DECISION
+"Dark mode after the launch", 2026-12-12):** until the link is published, no
+phase designs, finishes or checks a dark look. Every visual check, the user's
+and the agent's, runs in light only, and a phase plan's verification matrix
+names light only; where an earlier row of this table or a recipe names
+"light/dark" or "light and dark", read light. The launch ships light only (the
+dark switch hidden, a system dark preference showing light), and the token
+table keeps its dark column empty. Dark mode × 5 is planned as its own work
+after the link, as a value pass over the semantic tokens.
 
 Use the full gate declared in `CLAUDE.md`, with the approved task's direct test
 targets. This section changes the applicable visual matrix, not the gate

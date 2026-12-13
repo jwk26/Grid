@@ -12,6 +12,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DIALOG_FIT_CONTENT_CLASS,
+  DIALOG_FIT_FIELDS_CLASS,
+  DIALOG_FIT_FORM_CLASS,
+} from "@/components/grid/dialog-fit";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useCalendarData } from "@/hooks/use-calendar-data";
@@ -160,7 +165,7 @@ export function CreateBitDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className={DIALOG_FIT_CONTENT_CLASS}>
         <DialogHeader>
           <DialogTitle>Create Bit</DialogTitle>
           <DialogDescription>
@@ -168,161 +173,164 @@ export function CreateBitDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form className="space-y-4" onSubmit={handleSubmit}>
-          {requireParent ? (
-            <ParentNodeSelector
-              defaultParentId={passingDefaultParentId}
-              nodes={nodes}
-              onChange={setSelectedParentId}
-              value={chosenParentId}
-            />
-          ) : null}
+        <form className={DIALOG_FIT_FORM_CLASS} onSubmit={handleSubmit}>
+          <div className={DIALOG_FIT_FIELDS_CLASS} data-dialog-region="fields">
+            {requireParent ? (
+              <ParentNodeSelector
+                defaultParentId={passingDefaultParentId}
+                nodes={nodes}
+                onChange={setSelectedParentId}
+                value={chosenParentId}
+              />
+            ) : null}
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground" htmlFor={titleId}>
-              Title
-            </label>
-            <Input
-              autoFocus
-              aria-describedby={titleErrorId}
-              aria-invalid={titleError}
-              id={titleId}
-              maxLength={100}
-              onChange={(event) => {
-                setTitle(event.target.value);
-                setTitleError(false);
-              }}
-              type="text"
-              value={title}
-            />
-            <p id={titleErrorId} className="min-h-[1rem] text-sm text-destructive">
-              {titleError ? "Title is required." : ""}
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground" htmlFor={descriptionId}>
-              Description
-            </label>
-            <Textarea
-              id={descriptionId}
-              maxLength={1000}
-              onChange={(event) => setDescription(event.target.value)}
-              placeholder="Description (optional)"
-              value={description}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <div className="text-sm font-medium text-foreground" id={iconId}>
-              Icon
-            </div>
-            <div className="max-h-[200px] overflow-y-auto pr-1">
-              <div
-                aria-labelledby={iconId}
-                className="grid grid-cols-7 gap-1.5"
-                role="radiogroup"
-              >
-                {NODE_ICON_NAMES.map((iconName) => {
-                  const Icon = NODE_ICON_MAP[iconName];
-                  const isSelected = iconName === icon;
-
-                  return (
-                    <button
-                      key={iconName}
-                      role="radio"
-                      aria-checked={isSelected}
-                      aria-label={`${iconName} icon`}
-                      className={cn(
-                        "flex size-10 items-center justify-center rounded-md border bg-background text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
-                        isSelected
-                          ? "border-border bg-accent/60 text-foreground ring-2 ring-ring ring-offset-1"
-                          : "border-input hover:border-border hover:bg-accent/40 hover:text-foreground",
-                      )}
-                      onClick={() => setIcon(iconName)}
-                      title={iconName}
-                      type="button"
-                    >
-                      <Icon aria-hidden={true} className="h-5 w-5" />
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className="text-sm font-medium text-foreground">Priority</div>
-            <div className="flex gap-2">
-              {PRIORITY_OPTIONS.map((option) => (
-                <button
-                  key={String(option)}
-                  type="button"
-                  onClick={() => setPriority(option)}
-                  className={cn(
-                    "inline-flex items-center rounded-full px-[10px] py-[3px] text-[11px] font-semibold uppercase tracking-[0.05em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
-                    option === "high" &&
-                      priority === "high" &&
-                      "bg-priority-high-bg text-priority-high ring-2 ring-priority-high",
-                    option === "high" &&
-                      priority !== "high" &&
-                      "bg-priority-high-bg/40 text-priority-high/70 hover:bg-priority-high-bg",
-                    option === "mid" &&
-                      priority === "mid" &&
-                      "bg-priority-mid-bg text-priority-mid ring-2 ring-priority-mid",
-                    option === "mid" &&
-                      priority !== "mid" &&
-                      "bg-priority-mid-bg/40 text-priority-mid/70 hover:bg-priority-mid-bg",
-                    option === "low" &&
-                      priority === "low" &&
-                      "bg-priority-low-bg text-priority-low ring-2 ring-priority-low",
-                    option === "low" &&
-                      priority !== "low" &&
-                      "bg-priority-low-bg/40 text-priority-low/70 hover:bg-priority-low-bg",
-                    option === null &&
-                      priority === null &&
-                      "bg-secondary text-foreground ring-2 ring-ring",
-                    option === null &&
-                      priority !== null &&
-                      "bg-secondary/60 text-muted-foreground hover:bg-secondary",
-                  )}
-                >
-                  {option ? PRIORITY_LABELS[option] : "None"}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {!requireParent ? (
             <div className="space-y-2">
-              <div className="text-sm font-medium text-foreground">Deadline</div>
-              <div className="flex items-center gap-2">
-                <Input
-                  className="w-[150px]"
-                  type="date"
-                  value={dateStr}
-                  onChange={(event) => setDateStr(event.target.value)}
-                />
-                {!allDay ? (
-                  <Input
-                    className="w-[110px]"
-                    type="time"
-                    value={timeStr}
-                    onChange={(event) => setTimeStr(event.target.value)}
-                  />
-                ) : null}
-                <label className="flex cursor-pointer items-center gap-1.5 text-sm text-muted-foreground">
-                  <input
-                    type="checkbox"
-                    checked={allDay}
-                    onChange={(event) => setAllDay(event.target.checked)}
-                    className="h-4 w-4 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
-                  />
-                  All day
-                </label>
+              <label className="text-sm font-medium text-foreground" htmlFor={titleId}>
+                Title
+              </label>
+              <Input
+                autoFocus
+                aria-describedby={titleErrorId}
+                aria-invalid={titleError}
+                id={titleId}
+                maxLength={100}
+                onChange={(event) => {
+                  setTitle(event.target.value);
+                  setTitleError(false);
+                }}
+                type="text"
+                value={title}
+              />
+              <p id={titleErrorId} className="min-h-[1rem] text-sm text-destructive">
+                {titleError ? "Title is required." : ""}
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground" htmlFor={descriptionId}>
+                Description
+              </label>
+              <Textarea
+                id={descriptionId}
+                maxLength={1000}
+                onChange={(event) => setDescription(event.target.value)}
+                placeholder="Description (optional)"
+                value={description}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-sm font-medium text-foreground" id={iconId}>
+                Icon
+              </div>
+              <div className="max-h-[200px] overflow-y-auto pr-1">
+                <div
+                  aria-labelledby={iconId}
+                  className="grid grid-cols-7 gap-1.5"
+                  role="radiogroup"
+                >
+                  {NODE_ICON_NAMES.map((iconName) => {
+                    const Icon = NODE_ICON_MAP[iconName];
+                    const isSelected = iconName === icon;
+
+                    return (
+                      <button
+                        key={iconName}
+                        role="radio"
+                        aria-checked={isSelected}
+                        aria-label={`${iconName} icon`}
+                        className={cn(
+                          "flex size-10 items-center justify-center rounded-md border bg-background text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+                          isSelected
+                            ? "border-border bg-accent/60 text-foreground ring-2 ring-ring ring-offset-1"
+                            : "border-input hover:border-border hover:bg-accent/40 hover:text-foreground",
+                        )}
+                        onClick={() => setIcon(iconName)}
+                        title={iconName}
+                        type="button"
+                      >
+                        <Icon aria-hidden={true} className="h-5 w-5" />
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-          ) : null}
+
+            <div className="space-y-2">
+              <div className="text-sm font-medium text-foreground">Priority</div>
+              <div className="flex gap-2">
+                {PRIORITY_OPTIONS.map((option) => (
+                  <button
+                    key={String(option)}
+                    type="button"
+                    onClick={() => setPriority(option)}
+                    className={cn(
+                      "inline-flex items-center rounded-full px-[10px] py-[3px] text-[11px] font-semibold uppercase tracking-[0.05em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+                      option === "high" &&
+                        priority === "high" &&
+                        "bg-priority-high-bg text-priority-high ring-2 ring-priority-high",
+                      option === "high" &&
+                        priority !== "high" &&
+                        "bg-priority-high-bg/40 text-priority-high/70 hover:bg-priority-high-bg",
+                      option === "mid" &&
+                        priority === "mid" &&
+                        "bg-priority-mid-bg text-priority-mid ring-2 ring-priority-mid",
+                      option === "mid" &&
+                        priority !== "mid" &&
+                        "bg-priority-mid-bg/40 text-priority-mid/70 hover:bg-priority-mid-bg",
+                      option === "low" &&
+                        priority === "low" &&
+                        "bg-priority-low-bg text-priority-low ring-2 ring-priority-low",
+                      option === "low" &&
+                        priority !== "low" &&
+                        "bg-priority-low-bg/40 text-priority-low/70 hover:bg-priority-low-bg",
+                      option === null &&
+                        priority === null &&
+                        "bg-secondary text-foreground ring-2 ring-ring",
+                      option === null &&
+                        priority !== null &&
+                        "bg-secondary/60 text-muted-foreground hover:bg-secondary",
+                    )}
+                  >
+                    {option ? PRIORITY_LABELS[option] : "None"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {!requireParent ? (
+              <div className="space-y-2">
+                <div className="text-sm font-medium text-foreground">Deadline</div>
+                <div className="flex items-center gap-2">
+                  <Input
+                    className="w-[150px]"
+                    type="date"
+                    value={dateStr}
+                    onChange={(event) => setDateStr(event.target.value)}
+                  />
+                  {!allDay ? (
+                    <Input
+                      className="w-[110px]"
+                      type="time"
+                      value={timeStr}
+                      onChange={(event) => setTimeStr(event.target.value)}
+                    />
+                  ) : null}
+                  <label className="flex cursor-pointer items-center gap-1.5 text-sm text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      checked={allDay}
+                      onChange={(event) => setAllDay(event.target.checked)}
+                      className="h-4 w-4 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                    />
+                    All day
+                  </label>
+                </div>
+              </div>
+            ) : null}
+
+          </div>
 
           <p role="alert" className="min-h-[1.25rem] text-sm text-destructive">
             {error ?? ""}

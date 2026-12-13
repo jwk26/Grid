@@ -53,12 +53,53 @@ vi.mock("@/lib/constants/color-palette", () => ({
 
 const { CreateNodeDialog } = await import("@/components/grid/create-node-dialog");
 
+function expectFitLayout() {
+  const region = document.querySelector<HTMLElement>('[data-dialog-region="fields"]');
+  expect(region).not.toBeNull();
+  const form = region!.closest("form");
+  expect(form).not.toBeNull();
+  const content = form!.parentElement!;
+
+  expect(content).toHaveClass("max-h-[calc(100dvh-2rem)]", "overflow-hidden", "flex", "flex-col");
+  expect(form).toHaveClass("min-h-0");
+  expect(region).toHaveClass(
+    "min-h-0",
+    "overflow-y-auto",
+    "[scrollbar-width:none]",
+    "[&::-webkit-scrollbar]:hidden",
+  );
+
+  const title = screen.getByText("Create Node", { selector: "div" });
+  expect(content).toContainElement(title);
+  expect(region).not.toContainElement(title);
+  expect(region).not.toContainElement(screen.getByRole("alert"));
+  expect(region).not.toContainElement(screen.getByRole("button", { name: "Cancel" }));
+  expect(region).toContainElement(screen.getByLabelText("Title"));
+  expect(region).toContainElement(screen.getByRole("radiogroup"));
+  return region!;
+}
+
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
 
 describe("CreateNodeDialog", () => {
+  it("keeps the title, the error line and the buttons outside the scrolling fields (R24)", () => {
+    render(
+      <CreateNodeDialog
+        level={1}
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
+        open={true}
+      />,
+    );
+
+    const region = expectFitLayout();
+    expect(region).not.toContainElement(screen.getByRole("button", { name: "Create Node" }));
+    expect(region).toContainElement(screen.getByTestId("deadline-picker"));
+  });
+
   it("omits the deadline section at level 0", () => {
     render(
       <CreateNodeDialog

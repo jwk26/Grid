@@ -1144,7 +1144,8 @@ and at 1024×768, the Create Bit dialog with the parent selector open, the
 Create Node dialog and the Edit Node dialog show their title and buttons
 without page zoom; the fields scroll inside by wheel, touch and keyboard
 (Tab into a hidden field scrolls it into view); in `retro-mac`, `neumorphism`
-and `claymorphism`, light and dark, nothing overflows.
+and `claymorphism`, light only, nothing overflows (dark is not checked:
+PLANNING_STANDARD §5.2 "Dark mode until the link", user 2026-12-13).
 
 **Verification:** gate; tests that the header and footer sit outside the
 scroll region; the agent's checks at both sizes in all four themes; the user's

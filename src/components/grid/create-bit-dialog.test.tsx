@@ -62,6 +62,32 @@ vi.mock("@/components/calendar/parent-node-selector", () => ({
 
 const { CreateBitDialog } = await import("@/components/grid/create-bit-dialog");
 
+function expectFitLayout() {
+  const region = document.querySelector<HTMLElement>('[data-dialog-region="fields"]');
+  expect(region).not.toBeNull();
+  const form = region!.closest("form");
+  expect(form).not.toBeNull();
+  const content = form!.parentElement!;
+
+  expect(content).toHaveClass("max-h-[calc(100dvh-2rem)]", "overflow-hidden", "flex", "flex-col");
+  expect(form).toHaveClass("min-h-0");
+  expect(region).toHaveClass(
+    "min-h-0",
+    "overflow-y-auto",
+    "[scrollbar-width:none]",
+    "[&::-webkit-scrollbar]:hidden",
+  );
+
+  const title = screen.getByText("Create Bit", { selector: "div" });
+  expect(content).toContainElement(title);
+  expect(region).not.toContainElement(title);
+  expect(region).not.toContainElement(screen.getByRole("alert"));
+  expect(region).not.toContainElement(screen.getByRole("button", { name: "Cancel" }));
+  expect(region).toContainElement(screen.getByLabelText("Title"));
+  expect(region).toContainElement(screen.getByRole("radiogroup"));
+  return region!;
+}
+
 beforeEach(() => {
   capturedSelectorProps.onChange = undefined;
   calendarData.nodes = [];
@@ -73,6 +99,21 @@ afterEach(() => {
 });
 
 describe("CreateBitDialog", () => {
+  it("keeps the title, the error line and the buttons outside the scrolling fields (R24)", () => {
+    render(
+      <CreateBitDialog
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
+        open={true}
+        requireParent={true}
+      />,
+    );
+
+    const region = expectFitLayout();
+    expect(region).not.toContainElement(screen.getByRole("button", { name: "Create Bit" }));
+    expect(region).toContainElement(screen.getByTestId("parent-node-selector"));
+  });
+
   it("renders the Create Bit dialog with the title input", () => {
     render(
       <CreateBitDialog
