@@ -1211,7 +1211,7 @@ check, Promote included on local Supabase.
 
 **Commit message:** `fix(grid): stop urgency on complete Bits and allow promoting a Bit without Chunks`.
 
-### Task 272: [ ] Aging rules (P1-1 with the mockup's amendments)
+### Task 272: [x] Aging rules (P1-1 with the mockup's amendments)
 
 **Files and actions:**
 - `src/lib/utils/completion.ts` and test: Node completion by SCHEMA (direct
