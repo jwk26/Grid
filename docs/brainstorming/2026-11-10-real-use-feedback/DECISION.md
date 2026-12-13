@@ -855,6 +855,96 @@ release (user), or earlier if Supabase announces the end of v2 fixes or a fix
 the project needs exists only in v3 or later; the next major move then starts
 from these notes (`Issues_Deferred.md` row).
 
+**After Phases 55 and 56 (user, 2026-12-13, in the post-55/56 review session;
+"너의 제안대로 진행하자", each the session's recommendation):**
+
+- **Trial #8 judged: continue it into the visual phases, not adopted yet.**
+  The numbers of Phases 55 and 56 are not compared as prices: the two phases
+  differ in kind (six app tasks with a framework upgrade against two DB tasks).
+  What counts: relays fell from about 4 per task (Phase 56; Phases 51–54 about
+  5.6) to 0, the user found one session with no relays clearly easier, and no
+  defect was found after acceptance in either phase. What the trial did not
+  test: visual rounds (one user visual check in six tasks), which make up most
+  of the visual phases. So the first visual phase runs its tasks the Phase 55
+  way again, by a ledger-header trial line (skills unchanged), and the trial is
+  judged at the close of the first visual phase that has at least 5 user
+  visual judgments (the first one, or the next if it has fewer). The trial
+  rule gains:
+  - **Independent review safeguards.** In Phase 55 the `expert` was
+    independent in context only: the working session wrote the review request
+    (what to look at, and whether a stage needed a review) and judged the
+    findings itself (its own "Not applied"). The advisory way kept both with
+    the reviewer, so its design avoided self-grading; its only gaps were
+    trusting the browser evidence and one advisory session reviewing its own
+    earlier approvals. Added: (a) the finish review gets only the plan's task
+    text, `git diff` and the gate results, not the session's account in the
+    ledger; (b) the review request follows a fixed form the session only fills
+    in (task, stop); (c) a marked finding (code path, trigger and consequence)
+    is applied by default, and the session may not drop it alone: a rebuttal
+    goes to the user beside the reviewer's own words.
+  - **A worker count in the per-task line** (`workers <n>`), since three
+    Phase 55 tasks ran without the `worker` half unnoticed.
+- **Fewer user stops: a two-track trial.** Phase 55 stopped 22 times in six
+  tasks; one was a visual check, about seven carried a real choice, and about
+  fourteen were go-aheads or acceptances on the evidence, mostly "as
+  recommended". An approval the user cannot judge in depth adds waiting, not
+  safety; tests, the independent reviews and per-task commits carry the
+  safety. Trial: tasks with no visual judgment run on without stopping (work
+  plan, review, build, review, gate, commit, then the next task of the phase)
+  and stop only for (1) a product choice the documents do not settle, (2) a
+  scope change, (3) anything irreversible (production, data), (4) a marked
+  finding the session disputes, (5) repeated failure; the user accepts in
+  batches on one digest sheet (what changed, what was decided as recommended,
+  each one reversible, findings not applied, proposed deferrals), and `[x]`
+  is given there. Visual tasks stop only at visual judgments and at real
+  choices. Inside this track the user's go-ahead is given in advance (a change
+  to the user's own "no implementation without explicit approval" rule, for
+  the trial only). Production approvals at a close stay. Trial ground: the DB
+  phase that runs beside the first visual phase.
+- **The visual stage is promoted one bundle at a time.** Its `/craft-docs`
+  makes (1) a promotion map of the whole visual stage (`PROMOTION_MAP.md`:
+  every phase bundle with its decisions, board scenes, carried deferred items,
+  DB needs and what must come before it; no tasks), the overall direction,
+  and (2) the canonical documents and the execution plan for the first
+  bundle only: the first visual phase and one DB phase beside it. The next
+  bundle is planned while the first is built, and so on. Why: past phases had
+  to be changed or removed when a decision moved mid-phase (the 2026-11-11
+  order changed within a month: R14 and P51 mi-6 dropped, Korean groundwork
+  and an Ink skin phase added, the old-themes rule, Task 273 removed at its
+  work-plan review), and a screen or feature seen in use can turn out worse
+  than planned; a short plan absorbs both. Costs: more `/craft-docs` runs,
+  and an early phase could settle something a later one needs (the map
+  guards that). Never tried before, so it runs as a workflow trial in real
+  use: filed as a `craft-docs` finding (needs-test), judged after the visual
+  stage's first bundles, and the `craft-docs` skill changes only after that.
+- **The DB phase of the first bundle** is chosen at the visual stage's
+  `/craft-docs`, after the map: it shows the user two or three candidates
+  with reasons, by two tests — needed earliest in the map's order, and
+  unknown to today's screens (expand). Candidates from the promotion
+  preparation (06): the one-step staging type change command, Trash restore
+  beside an archived parent, retiring Bit-only archive (N13), retiring the
+  `reconcile_*` functions (N12), the demo Archive cover (N14), guest data
+  becoming the account at first sign-up (N15), skipping the pre-restore save.
+  Built-in Nodes sidebar-only and the Calendar Node wait, since the screens
+  must learn them first. More than one task suits the two-track trial.
+- **The Next.js 16.5.x security release announced for 2026-12-15:** when it
+  is out, its advisory is read first against what this app uses (static
+  pages, `next/navigation`, `next/font`, no Next.js server code). If it
+  applies, it ships at once as a one-task app-lane phase with the full gate
+  and a production check; if not, the first visual phase's first task takes
+  it.
+- **Workflow findings:** not urgent now. Both trials run as ledger-header
+  trial lines, so no skill changes first; this session comments on #8 and
+  files the two-track trial as a finding. The user opens a workflow session
+  before the first visual phase's `/run-phase` (user, 2026-12-13), with
+  whatever findings have gathered by then; it applies #3 there: `run-phase`
+  writes an `apply-now` finding only as a reminder, so without #3 applied,
+  that phase's `expert` reviews would go back to dropping findings without
+  full evidence, which safeguard (c) relies on. #4 (short advisory Review
+  entries) waits for the #8 judgment (user, 2026-12-13): if #8 is adopted and
+  the advisory session goes, #4 closes as superseded with #5 and #7; if #8 is
+  not adopted, #4 is applied then.
+
 ## Gaps closed after the audit (user, 2026-11-11)
 
 An audit of this discussion against this entry found three points that were
