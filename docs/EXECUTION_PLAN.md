@@ -1184,7 +1184,7 @@ the agent's browser check of the five cases.
 
 **Commit message:** `feat(grid): place new Nodes from the left half and new Bits from the right half`.
 
-### Task 271: [ ] A complete Bit has no urgency; Promote without Chunks (R11, P2)
+### Task 271: [x] A complete Bit has no urgency; Promote without Chunks (R11, P2)
 
 **Files and actions:**
 - `src/components/grid/bit-card.tsx` and test: no urgency blink for a Bit
