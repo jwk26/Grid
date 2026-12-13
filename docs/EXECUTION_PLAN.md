@@ -1204,7 +1204,7 @@ Detail Popup (Promote to Node); SCHEMA Key Queries (Global urgency), Hook 9.
 Grid, and with it as the only near-deadline item the Calendar sidebar dot does
 not show; a complete Bit past its deadline shows no `Done?` overlay; marking it active again brings both back; a Bit without Chunks in an
 L1 Grid offers Promote to Node and becomes an empty Node in the same cell; a
-Bit in an L2 Grid or with a title over 100 characters still does not offer it.
+Bit in an L3 Grid (inside a level-2 Node) or with a title over 100 characters still does not offer it.
 
 **Verification:** gate; tests for the three changes; the agent's browser
 check, Promote included on local Supabase.

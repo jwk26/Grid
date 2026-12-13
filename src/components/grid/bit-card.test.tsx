@@ -87,6 +87,39 @@ describe("BitCard urgency blink", () => {
   });
 });
 
+describe("BitCard complete Bit urgency (R11)", () => {
+  const props = {parentColor: "red", chunkStats: {completed: 0, total: 0}, onClick: vi.fn()};
+  const DAY = 86400000;
+
+  it("never blinks on the ordinary Grid when complete, and blinks when active", () => {
+    const base = createBit({title: "Due soon", deadline: Date.now() + DAY});
+    const view = render(<BitCard aria-label="Due soon" bit={{...base, status: "complete"}} {...props} />);
+    expect(screen.getByRole("button", {name: "Due soon"}).className).not.toMatch(/animate-urgency-blink-/);
+    view.rerender(<BitCard aria-label="Due soon" bit={{...base, status: "active"}} {...props} />);
+    expect(screen.getByRole("button", {name: "Due soon"}).className).toMatch(/animate-urgency-blink-/);
+  });
+
+  it("shows no Done? overlay for a complete past-deadline Bit, keeps the red date, and shows it when active", () => {
+    const base = createBit({title: "Late", deadline: Date.now() - DAY});
+    const view = render(<BitCard aria-label="Late" bit={{...base, status: "complete"}} {...props} />);
+    const card = screen.getByRole("button", {name: "Late"});
+    expect(screen.queryByText("Done?")).not.toBeInTheDocument();
+    expect(card.querySelector('[data-triage-role="explorer-card-overdue"]')).toBeNull();
+    expect(card.querySelector('[data-triage-role="explorer-card-deadline"]')).toHaveClass("text-destructive");
+    view.rerender(<BitCard aria-label="Late" bit={{...base, status: "active"}} {...props} />);
+    expect(screen.getByText("Done?")).toBeInTheDocument();
+  });
+
+  it("keeps the inbox explorer static for an active past-deadline Bit", () => {
+    const bit = createBit({title: "Late", status: "active", deadline: Date.now() - DAY});
+    render(<BitCard presentation="inbox-explorer" aria-label="Late" bit={bit} {...props} />);
+    const card = screen.getByRole("button", {name: "Late"});
+    expect(card.className).not.toMatch(/animate-urgency-blink-/);
+    expect(screen.queryByText("Done?")).not.toBeInTheDocument();
+    expect(card.querySelector('[data-triage-role="explorer-card-overdue"]')).toBeNull();
+  });
+});
+
 describe("BitCard", () => {
   it.each([
     {status: "active" as const, overdue: true, label: "Overdue", struck: false},
@@ -118,7 +151,8 @@ describe("BitCard", () => {
     view.rerender(<BitCard aria-label={bit.title} bit={bit} parentColor="red" chunkStats={{completed:1,total:4}} onClick={vi.fn()} />);
     expect(card).toHaveClass("cursor-grab", "active:cursor-grabbing");
     expect(screen.getByLabelText(bit.title + " options")).toBeInTheDocument();
-    if (overdue) expect(screen.getByLabelText("Mark as done")).toBeInTheDocument();
+    if (overdue && status === "active") expect(screen.getByLabelText("Mark as done")).toBeInTheDocument();
+    else expect(screen.queryByLabelText("Mark as done")).not.toBeInTheDocument();
   });
 
   it("keeps Finder metadata, icon identity, ref, activation and independent Undo on the actual BitCard", () => {

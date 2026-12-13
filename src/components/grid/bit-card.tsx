@@ -66,7 +66,8 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
   const isExplorer = presentation === "inbox-explorer";
   const isStaticExplorerState = isExplorer && (pastDeadline || isComplete);
   // Explorer rows are static; the deadline text carries urgency (SPEC "Explorer urgency").
-  const blinks = !isExplorer;
+  // A complete Bit has no urgency (SPEC "Complete Bit urgency").
+  const blinks = !isExplorer && !isComplete;
   const isEditMode = useEditModeStore((state) => state.isEditMode);
   const Icon = NODE_ICON_MAP[bit.icon] ?? NODE_ICON_MAP.Box;
   const { archive } = useArchiveActions();
@@ -227,7 +228,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
       ) : null}
 
       {/* Past-deadline overlay */}
-      {!isExplorer && pastDeadline ? (
+      {!isExplorer && pastDeadline && !isComplete ? (
         <div data-triage-role="explorer-card-overdue" className="absolute inset-0 flex items-center justify-center gap-2 rounded-[10px] bg-background/50 backdrop-blur-[3px]">
           <span className="text-[13px] font-semibold text-foreground">Done?</span>
           <button

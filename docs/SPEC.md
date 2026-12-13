@@ -1050,9 +1050,10 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   not new completion/dismiss commands or writes to `pastDeadlineDismissed`.
   Priority remains the actual stored metadata.
 - **Complete Bit urgency** (R11, Phase 55): a complete Bit has no urgency: its
-  Grid card does not blink and it does not count toward the Calendar urgency
-  dot (SCHEMA Key Queries, Global urgency). The urgency levels stay three
-  until the card family phase.
+  Grid card does not blink, shows no past-deadline `Done?` overlay (its
+  question is already answered), and it does not count toward the Calendar
+  urgency dot (SCHEMA Key Queries, Global urgency). The urgency levels stay
+  three until the card family phase.
 - **Explorer urgency (user-adopted, 2026-10-17, MI-10):** the ordinary Grid
   card's near-deadline urgency blink does not run in the Inbox Explorer. Every
   Explorer Bit row is static; its deadline text carries the urgency. The

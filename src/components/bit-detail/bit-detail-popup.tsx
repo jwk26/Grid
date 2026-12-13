@@ -257,9 +257,7 @@ export function BitDetailPopup() {
   }
 
   const Icon = bit ? (NODE_ICON_MAP[bit.icon] ?? NODE_ICON_MAP.Box) : null;
-  const hasChunks = chunks.length > 0;
   const canPromote =
-    hasChunks &&
     bit !== null &&
     bit.title.length <= NODE_TITLE_MAX_LENGTH &&
     parentNode !== null &&

@@ -1,7 +1,7 @@
 /**
- * useGlobalUrgency — unit tests for the urgency computation logic.
- * The reactive subscription (liveQuery) is an integration concern; these tests
- * verify that the underlying urgency calculation is correct given a set of Bits.
+ * useGlobalUrgency — tests for the urgency computation logic. Most verify the
+ * calculation on a set of Bits; the "complete Bits (R11, real hook)" block runs
+ * the hook through a mocked liveRead subscription.
  */
 import "@testing-library/jest-dom/vitest";
 import { renderHook, waitFor } from "@testing-library/react";
@@ -97,6 +97,50 @@ describe("useGlobalUrgency — urgency computation", () => {
 
     await waitFor(() => {
       expect(result.current).toBeNull();
+    });
+  });
+
+  describe("complete Bits (R11, real hook)", () => {
+    function bitOf(id: string, status: "active" | "complete", deadline: number) {
+      return {
+        id, title: id, description: "", icon: "Box", deadline, deadlineAllDay: false,
+        priority: null, status, mtime: now, createdAt: now, parentId: "n", x: 0, y: 0,
+        deletedAt: null, archivedAt: null, version: 1, pastDeadlineDismissed: false,
+      };
+    }
+    function mountWith(bits: unknown[]) {
+      getDataStoreMock.mockResolvedValue({
+        getAllActiveBits: vi.fn().mockResolvedValue(bits),
+        getAllActiveNodes: vi.fn().mockResolvedValue([]),
+      });
+      const nextSpy = vi.fn();
+      liveReadMock.mockImplementation((query: () => Promise<unknown>) => ({
+        subscribe: ({ next }: { next: (value: unknown) => void }) => {
+          void query().then((v) => { next(v); nextSpy(); });
+          return { unsubscribe: vi.fn() };
+        },
+      }));
+      return { nextSpy, ...renderHook(() => useGlobalUrgency()) };
+    }
+
+    it("ignores a complete past-deadline Bit when an active Bit at urgency level 1 exists", async () => {
+      const { result, nextSpy } = mountWith([
+        bitOf("done", "complete", now - DAY_MS),
+        bitOf("open", "active", now + 2.9 * DAY_MS),
+      ]);
+      await waitFor(() => expect(nextSpy).toHaveBeenCalled());
+      await waitFor(() => expect(result.current).toBe(1));
+    });
+
+    it("returns null for a complete due-tomorrow Bit alone, after the subscription has delivered", async () => {
+      const { result, nextSpy } = mountWith([bitOf("done", "complete", now + DAY_MS)]);
+      await waitFor(() => expect(nextSpy).toHaveBeenCalled());
+      expect(result.current).toBeNull();
+    });
+
+    it("positive control: an active due-tomorrow Bit alone gives a level", async () => {
+      const { result } = mountWith([bitOf("open", "active", now + DAY_MS)]);
+      await waitFor(() => expect(result.current).not.toBeNull());
     });
   });
 });
