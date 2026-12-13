@@ -151,11 +151,23 @@ export const ACCOUNT_MODAL = {
 } as const;
 
 // The Backup button and dialog (SPEC §Feedback copy, Backup; Phases 52-53). `<time>` is a
-// timestamp in the user's time zone and locale, never an object name's UTC date.
+// timestamp in the user's time zone and locale; only a daily list entry shows its date slot's UTC
+// date, through `formatBackupDate` below (Phase 56).
 export const BACKUP_BUTTON_LABEL = "Backup";
 
 export function formatBackupTime(ms: number, locale?: string, timeZone?: string): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone }).format(new Date(ms));
+}
+
+/**
+ * A daily backup's date slot, `YYYY-MM-DD` (the list name), as `Sat, Nov 7, 2026`: formatted in UTC,
+ * never in the viewer's zone, with no time (SPEC §Feedback copy, backup list entry, daily). Takes the
+ * name, not `at`, so the label stays right whatever `at` an older function sent.
+ */
+export function formatBackupDate(name: string, locale?: string): string {
+  return new Intl.DateTimeFormat(locale, { weekday: "short", year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(
+    new Date(`${name}T00:00:00Z`),
+  );
 }
 
 export const BACKUP_COPY = {

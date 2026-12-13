@@ -127,6 +127,7 @@ function createNode(overrides: Partial<Node> = {}): Node {
     ...overrides,
     version: overrides.version ?? 1,
     pastDeadlineDismissed: overrides.pastDeadlineDismissed ?? false,
+    favoriteOrder: null,
   };
 }
 

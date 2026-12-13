@@ -67,6 +67,17 @@ describe("row mapping", () => {
     expect(accountFromRow(row)).toEqual(account);
   });
 
+  describe("favorite_order", () => {
+    it("maps a Favorite place and null in both directions, the Undo row included", () => {
+      for (const favoriteOrder of [0, 3, null]) {
+        const node: Node = { ...baseEntities.node, favoriteOrder };
+        const row = nodeToRow(node, USER_ID);
+        expect(row.favorite_order).toBe(favoriteOrder);
+        expect(nodeFromRow(row)).toEqual(node);
+      }
+    });
+  });
+
   describe("nodePatchToRow", () => {
     it("maps every update_node key to its column and keeps null", () => {
       expect(
@@ -94,6 +105,11 @@ describe("row mapping", () => {
         hidden_from_grid: false,
         past_deadline_dismissed: true,
       });
+    });
+
+    it("never emits favorite_order: only set_favorite() writes the place", () => {
+      expect(nodePatchToRow({ x: 1, favoriteOrder: 2 } as never)).toEqual({ x: 1 });
+      expect(nodeCreateToRow({ ...baseEntities.node, favoriteOrder: 2 } as never)).not.toHaveProperty("favorite_order");
     });
 
     it("skips undefined keys and never emits level or a server-owned column", () => {

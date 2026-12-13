@@ -16,7 +16,7 @@ import { useRestore, type UseBackup, type UseRestore } from "@/hooks/use-backup"
 import type { BackupEntry } from "@/lib/backup/backup-client";
 import type { RestoreNotice } from "@/lib/backup/restore-controller";
 import { getSessionController, type SessionController } from "@/lib/auth/session";
-import { ACCOUNT_MODAL, BACKUP_BUTTON_LABEL, BACKUP_COPY, formatBackupTime } from "@/lib/copy/feedback";
+import { ACCOUNT_MODAL, BACKUP_BUTTON_LABEL, BACKUP_COPY, formatBackupDate, formatBackupTime } from "@/lib/copy/feedback";
 import { cn } from "@/lib/utils";
 
 // The guest and account backup dialog (SPEC §Account backup; DESIGN_TOKENS BK-4, BK-5). It wears
@@ -92,8 +92,12 @@ type BackupDialogProps = {
 
 type View = { name: "main" } | { name: "list" } | { name: "confirm"; entry: BackupEntry };
 
+// The confirmation names the same date or time as the list row did.
+const entryDate = (entry: BackupEntry) => (entry.kind === "pre_restore" ? formatBackupTime(entry.at) : formatBackupDate(entry.name));
+
+// A daily entry is its date slot's date (from the name, in UTC, no time); a pre-restore entry keeps its time.
 const entryLabel = (entry: BackupEntry) =>
-  entry.kind === "pre_restore" ? BACKUP_COPY.restore.preRestoreEntry(formatBackupTime(entry.at)) : formatBackupTime(entry.at);
+  entry.kind === "pre_restore" ? BACKUP_COPY.restore.preRestoreEntry(formatBackupTime(entry.at)) : formatBackupDate(entry.name);
 
 export function BackupDialog({ variant, open, onOpenChange, backup, controller: injected, restore: injectedRestore }: BackupDialogProps) {
   const [startFailed, setStartFailed] = useState(false);
@@ -272,7 +276,7 @@ function RestoreView({
           <AlertDialogTitle>{BACKUP_COPY.restore.listTitle}</AlertDialogTitle>
         </AlertDialogHeader>
         <p className="text-sm" data-app-role="restore-confirmation">
-          {BACKUP_COPY.restore.confirm(formatBackupTime(view.entry.at))}
+          {BACKUP_COPY.restore.confirm(entryDate(view.entry))}
         </p>
         <div className="flex items-center justify-end gap-2 border-t pt-4">
           <Button type="button" variant="outline" onClick={() => onView({ name: "list" })}>

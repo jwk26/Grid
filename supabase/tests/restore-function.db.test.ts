@@ -68,6 +68,23 @@ afterAll(async () => {
   await db.end();
 });
 
+describe("backup list order (Phase 53 mi-3)", () => {
+  it("lists copied daily files by their dates and a pre-restore file by its own time, whatever the copy order", async () => {
+    const u = await newUser("rsf-list");
+    const prefix = `accounts/${u.id}/`;
+    // Copy order is not date order, so every object's last-modified time disagrees with its date.
+    for (const date of ["2026-11-05", "2026-11-07", "2026-11-06"]) await putObject(`${prefix}${date}.json.gz`, gz({}));
+    await putObject(`${prefix}pre-restore/2026-11-06T12-00-00Z.json.gz`, gz({}));
+    const list = (await status(u)).json.result.backups as { name: string; kind: string; at: number }[];
+    expect(list.map((e) => [e.name, e.kind, e.at])).toEqual([
+      ["2026-11-07", "daily", Date.parse("2026-11-07T00:00:00Z")],
+      ["pre-restore/2026-11-06T12-00-00Z", "pre_restore", Date.parse("2026-11-06T12:00:00Z")],
+      ["2026-11-06", "daily", Date.parse("2026-11-06T00:00:00Z")],
+      ["2026-11-05", "daily", Date.parse("2026-11-05T00:00:00Z")],
+    ]);
+  });
+});
+
 describe("restore", () => {
   it("restores the caller only, in three steps and a result, then undoes it from the pre-restore entry", async () => {
     const a = await backedUpAndChanged("rsf-a");
@@ -95,12 +112,15 @@ describe("restore", () => {
     expect(verdict.json.result.restore_verdict).toBe("applied");
     expect(verdict.json.result.backups).toBeUndefined(); // a verdict read lists no storage
 
-    // The list shows the date slot and the pre-restore entry, newest first, with real times.
+    // The list shows the date slot and the pre-restore entry, newest first, with `at` from the names.
     const list = (await status(a)).json.result.backups;
     expect(list.map((e: { name: string; kind: string }) => [e.name, e.kind]).sort()).toEqual(
       [[today, "daily"], [`pre-restore/${pre[0].replace(".json.gz", "")}`, "pre_restore"]].sort(),
     );
-    for (const e of list) expect(e.at).toBeGreaterThan(Date.now() - 120_000);
+    const daily = list.find((e: { kind: string }) => e.kind === "daily");
+    const preEntry = list.find((e: { kind: string }) => e.kind === "pre_restore");
+    expect(daily.at).toBe(Date.parse(`${today}T00:00:00Z`));
+    expect(preEntry.at).toBeGreaterThan(Date.now() - 120_000); // the pre-restore name carries its UTC time
     expect(list[0].at).toBeGreaterThanOrEqual(list[1].at);
 
     // Undo: restore the pre-restore entry (the limit moved back so the test need not wait).

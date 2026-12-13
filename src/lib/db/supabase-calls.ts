@@ -106,6 +106,10 @@ export const callReorderChunks = (client: GriddoSupabaseClient, bitId: string, c
     p_chunk_ids: [...chunkIds],
   } satisfies Args<"reorder_chunks">);
 
+export const callSetFavorite = (client: GriddoSupabaseClient, nodeId: string, position: number | null) =>
+  // The generated type of a function argument is never null; the function takes a null position.
+  callWrite(client, "set_favorite", { p_node_id: nodeId, p_position: position as number } satisfies Args<"set_favorite">);
+
 // Lifecycle: every function here takes only the id.
 type IdFunction =
   | "soft_delete_node"

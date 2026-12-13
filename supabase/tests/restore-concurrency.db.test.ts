@@ -151,6 +151,51 @@ describe("restore_account() under concurrency", () => {
     }
   });
 
+  it("set_favorite waits for a restore in flight, then locks the restored Favorites and renumbers them (Task 274)", async () => {
+    const { u, seed, second } = await fresh("rc-favorite");
+    // A third Node, so one restored Favorite keeps its place and only the lock pass touches it.
+    const third = randomUUID();
+    await owner(
+      `insert into app.nodes (id, user_id, title, color, icon, mtime, created_at, level, x, y)
+       values ($1, $2, 'Third', 'hsl(20, 50%, 50%)', 'folder', 1, 1, 0, 6, 6)`,
+      [third, u.id],
+    );
+    const backup = JSON.parse(JSON.stringify(await exportOf(u.id)));
+    // The backup holds three Favorites; the live account has none, so every Favorite row the call
+    // sees after the restore commits is a row the restore inserted.
+    const places: Record<string, number> = { [third]: 0, [seed.nodeId]: 1, [second]: 2 };
+    for (const n of backup.nodes) n.favorite_order = places[n.id] ?? null;
+    const id = randomUUID();
+    await beginRestore(u.id, id);
+    await stageRestore(u.id, id, backup);
+    const restorer = await openSession(u);
+    const caller = await openSession(u);
+    const watcher = await connect();
+    try {
+      const restored = await restoreCall(id, backup.fingerprint)(restorer);
+      expect(restored.status).toBe("applied");
+      const pending = call(caller, "set_favorite", [second, 1]);
+      await waitForLockWait(watcher, "set_favorite");
+      await restorer.query("commit");
+      const envelope = await pending;
+      expect(envelope.status).toBe("applied");
+      // The caller has not committed: the restored Favorite whose place did not change is still
+      // locked by its lock pass (a first pass alone cannot see the rows the restore inserted).
+      await expect(watcher.query("select 1 from app.nodes where id = $1 for update nowait", [third])).rejects.toMatchObject({ code: "55P03" });
+      await caller.query("commit");
+      const rows = await owner<{ id: string; favorite_order: number }>(
+        "select id, favorite_order from app.nodes where user_id = $1 and favorite_order is not null order by favorite_order",
+        [u.id],
+      );
+      expect(rows.map((r) => [r.id, r.favorite_order])).toEqual([[third, 0], [second, 1], [seed.nodeId, 2]]);
+      expect(envelope.changes.nodes?.upserted.map((r) => r.id).sort()).toEqual([seed.nodeId, second].sort());
+    } finally {
+      await restorer.query("rollback").catch(() => undefined);
+      await caller.query("rollback").catch(() => undefined);
+      await Promise.all([restorer.end(), caller.end(), watcher.end()]);
+    }
+  });
+
   it("ends a restore beside concurrent Chunk writes and Node moves without a deadlock error", async () => {
     const { u, seed, second } = await fresh("rc-stress");
     for (let round = 0; round < 12; round += 1) {

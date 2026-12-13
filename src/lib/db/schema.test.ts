@@ -163,6 +163,17 @@ describe("schema", () => {
     expect(parsed.pastDeadlineDismissed).toBe(false);
   });
 
+  it("defaults favoriteOrder to null, accepts only a non-negative integer, and keeps it out of create and update payloads", () => {
+    const base = { ...baseEntities.node } as Record<string, unknown>;
+    delete base.favoriteOrder;
+    expect(nodeSchema.parse(base).favoriteOrder).toBeNull();
+    for (const good of [0, 7, null]) expect(nodeSchema.safeParse({ ...base, favoriteOrder: good }).success).toBe(true);
+    for (const bad of [-1, 1.5, "1"]) expect(nodeSchema.safeParse({ ...base, favoriteOrder: bad }).success).toBe(false);
+    const create = createNodeSchema.parse({ title: "N", color: "hsl(210, 80%, 55%)", icon: "folder", parentId: null, level: 0, x: 0, y: 0, favoriteOrder: 3 });
+    expect(create).not.toHaveProperty("favoriteOrder");
+    expect(getExportedSchema("updateNodeSchema").parse({ title: "T", favoriteOrder: 3 })).toEqual({ title: "T" });
+  });
+
   it("strips system-managed node lifecycle fields from creation payloads", () => {
     const parsed = createNodeSchema.parse({
       title: "Inbox",

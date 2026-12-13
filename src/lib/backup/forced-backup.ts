@@ -59,11 +59,14 @@ function derived(extra: Partial<DerivedBackup>): DerivedBackup {
   return { line: "green", dot: null, running: false, lastFileAt: Date.now() - 3 * HOUR, reason: null, nextChangeIn: null, ...extra };
 }
 
-// A list for the look. The etags never match a real object, so a forced restore applies nothing.
+// A list for the look: three daily entries and one pre-restore entry, `at` by the Phase 56 rule (a daily
+// file's date slot at 00:00 UTC, a pre-restore file's UTC time), newest first. The etags never match a
+// real object, so a forced restore applies nothing.
 const FORCED_LIST = [
-  { name: "2026-11-07", kind: "daily" as const, at: Date.now() - 3 * HOUR, size: 1, etag: "forced" },
-  { name: "pre-restore/2026-11-06T09-00-00Z", kind: "pre_restore" as const, at: Date.now() - 30 * HOUR, size: 1, etag: "forced" },
-  { name: "2026-11-06", kind: "daily" as const, at: Date.now() - 27 * HOUR, size: 1, etag: "forced" },
+  { name: "2026-11-07", kind: "daily" as const, at: Date.UTC(2026, 10, 7), size: 1, etag: "forced" },
+  { name: "pre-restore/2026-11-06T09-00-00Z", kind: "pre_restore" as const, at: Date.UTC(2026, 10, 6, 9), size: 1, etag: "forced" },
+  { name: "2026-11-06", kind: "daily" as const, at: Date.UTC(2026, 10, 6), size: 1, etag: "forced" },
+  { name: "2026-11-05", kind: "daily" as const, at: Date.UTC(2026, 10, 5), size: 1, etag: "forced" },
 ];
 
 /** What a scenario shows. The times are real timestamps a few hours or days back. */

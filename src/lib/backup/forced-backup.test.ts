@@ -51,7 +51,7 @@ describe("forced backup seam", () => {
     expect(forcedBackupOf("restore-account-changed").restore?.notice).toBe("account_changed");
     expect(forcedBackupOf("restore-unsupported").restore?.notice).toBe("unsupported_format");
     expect(forcedBackupOf("restore-not-applied").restore?.notice).toBe("not_applied");
-    expect(forcedBackupOf("restore-list").dialog.backups).toHaveLength(3);
+    expect(forcedBackupOf("restore-list").dialog.backups).toHaveLength(4);
     expect(forcedBackupOf("restore-list-empty").dialog.backups).toEqual([]);
     expect(forcedBackupOf("restore-list-failed").dialog.backups).toBeNull();
   });

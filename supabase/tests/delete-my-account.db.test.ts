@@ -85,6 +85,7 @@ const CALLS: Record<string, () => string> = {
   restore_bit: () => `public.restore_bit(${uuid()}, ${RESERVED})`,
   restore_account: () => `public.restore_account(${uuid()}, 'x')`,
   restore_node: () => `public.restore_node(${uuid()}, ${RESERVED})`,
+  set_favorite: () => `public.set_favorite(${uuid()}, 0)`,
   save_breakdown: () => `public.save_breakdown(${uuid()}, 1, 'a', 1, 'b', 1)`,
   save_scratch_title: () => `public.save_scratch_title(${uuid()}, 1, 'a', 'b')`,
   soft_delete_bit: () => `public.soft_delete_bit(${uuid()})`,

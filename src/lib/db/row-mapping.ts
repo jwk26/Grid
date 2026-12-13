@@ -41,6 +41,7 @@ export function nodeFromRow(row: NodeRow): Node {
     systemRole: row.system_role as Node["systemRole"],
     hiddenFromGrid: row.hidden_from_grid,
     pastDeadlineDismissed: row.past_deadline_dismissed,
+    favoriteOrder: row.favorite_order,
   };
 }
 
@@ -65,6 +66,7 @@ export function nodeToRow(node: Node, userId: string): NodeRow {
     system_role: node.systemRole,
     hidden_from_grid: node.hiddenFromGrid,
     past_deadline_dismissed: node.pastDeadlineDismissed,
+    favorite_order: node.favoriteOrder,
   };
 }
 

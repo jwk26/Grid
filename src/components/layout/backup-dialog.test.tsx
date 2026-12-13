@@ -5,7 +5,7 @@ import { BackupDialog, backupLine } from "@/components/layout/backup-dialog";
 import type { UseBackup, UseRestore } from "@/hooks/use-backup";
 import type { BackupEntry } from "@/lib/backup/backup-client";
 import type { DerivedBackup } from "@/lib/backup/backup-slot";
-import { ACCOUNT_MODAL, BACKUP_COPY, formatBackupTime } from "@/lib/copy/feedback";
+import { ACCOUNT_MODAL, BACKUP_COPY, formatBackupDate, formatBackupTime } from "@/lib/copy/feedback";
 
 const FILE_AT = Date.UTC(2026, 10, 5, 23, 30);
 
@@ -153,32 +153,67 @@ describe("BackupDialog, account", () => {
 
 // Task 262: Restore…, the list and the confirmation (SPEC §Account backup, Restore).
 describe("BackupDialog, restore", () => {
-  const daily: BackupEntry = { name: "2026-11-07", kind: "daily", at: Date.UTC(2026, 10, 6, 23, 30), size: 1, etag: "e1" };
+  const daily: BackupEntry = { name: "2026-11-07", kind: "daily", at: Date.UTC(2026, 10, 7), size: 1, etag: "e1" };
   const pre: BackupEntry = { name: "pre-restore/2026-11-06T09-00-00Z", kind: "pre_restore", at: Date.UTC(2026, 10, 6, 9, 0), size: 1, etag: "e2" };
 
-  it("lists the entries newest first as given, daily as the time and pre-restore as Before restore, <time>", () => {
+  it("lists the entries as given: a daily one by its date, a pre-restore one as Before restore, <time>", () => {
     mount("account", backup({}, { backups: [daily, pre] }));
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
     expect(screen.getByRole("alertdialog")).toHaveAccessibleName(BACKUP_COPY.restore.listTitle);
     const buttons = Array.from(document.querySelectorAll('[data-app-role="restore-list"] button')).map((b) => b.textContent);
-    expect(buttons).toEqual([formatBackupTime(daily.at), BACKUP_COPY.restore.preRestoreEntry(formatBackupTime(pre.at))]);
+    expect(buttons).toEqual([formatBackupDate(daily.name), BACKUP_COPY.restore.preRestoreEntry(formatBackupTime(pre.at))]);
   });
 
-  it("shows the local date of an entry across the UTC boundary (Asia/Seoul), not the object name's date", () => {
-    // 2026-11-06 23:30 UTC is 2026-11-07 08:30 in Seoul.
-    expect(formatBackupTime(daily.at, "en-US", "Asia/Seoul")).toContain("Nov 7, 2026");
-    expect(formatBackupTime(daily.at, "en-US", "UTC")).toContain("Nov 6, 2026");
+  it("formats a daily date from its name in UTC, with a weekday and no time", () => {
+    expect(formatBackupDate("2026-11-07", "en-US")).toBe("Sat, Nov 7, 2026");
+    expect(formatBackupDate("2026-11-07", "ko-KR")).toMatch(/2026/);
+    expect(formatBackupDate("2026-11-07", "en-US")).not.toMatch(/\d:\d/);
+  });
+
+  describe("in a zone west and east of UTC", () => {
+    const zone = process.env.TZ;
+    afterEach(() => {
+      if (zone === undefined) delete process.env.TZ;
+      else process.env.TZ = zone;
+    });
+    const labels = (tz: string) => {
+      process.env.TZ = tz;
+      cleanup();
+      mount("account", backup({}, { backups: [daily, pre] }));
+      fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
+      return Array.from(document.querySelectorAll('[data-app-role="restore-list"] button')).map((b) => b.textContent);
+    };
+
+    it("shows the same date for a daily entry, while a pre-restore time moves with the zone", () => {
+      const west = labels("America/Los_Angeles");
+      const east = labels("Asia/Seoul");
+      expect(west[0]).toBe(east[0]);
+      expect(west[0]).toBe(formatBackupDate("2026-11-07"));
+      // The switch took effect: the pre-restore row is a local time.
+      expect(west[1]).not.toBe(east[1]);
+    });
+
+    it("names the same date in the confirmation", () => {
+      for (const tz of ["America/Los_Angeles", "Asia/Seoul"]) {
+        process.env.TZ = tz;
+        cleanup();
+        mount("account", backup({}, { backups: [daily, pre] }));
+        fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
+        fireEvent.click(screen.getAllByRole("button", { name: formatBackupDate(daily.name) })[0]);
+        expect(screen.getByText(BACKUP_COPY.restore.confirm(formatBackupDate(daily.name)))).toBeInTheDocument();
+      }
+    });
   });
 
   it("choosing an entry asks for confirmation; Cancel returns to the list; Restore starts it with the file and etag", () => {
     const { r } = mount("account", backup({}, { backups: [daily, pre] }));
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
-    fireEvent.click(screen.getByRole("button", { name: formatBackupTime(daily.at) }));
-    expect(screen.getByText(BACKUP_COPY.restore.confirm(formatBackupTime(daily.at)))).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: formatBackupDate(daily.name) }));
+    expect(screen.getByText(BACKUP_COPY.restore.confirm(formatBackupDate(daily.name)))).toBeInTheDocument();
     expect(r.start).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.cancel }));
     expect(document.querySelector('[data-app-role="restore-list"]')).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: formatBackupTime(daily.at) }));
+    fireEvent.click(screen.getByRole("button", { name: formatBackupDate(daily.name) }));
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.confirmAction }));
     expect(r.start).toHaveBeenCalledWith("2026-11-07", "e1");
   });
@@ -186,7 +221,7 @@ describe("BackupDialog, restore", () => {
   it("an entry without an etag cannot be chosen", () => {
     mount("account", backup({}, { backups: [{ ...daily, etag: null }] }));
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
-    expect(screen.getByRole("button", { name: formatBackupTime(daily.at) })).toBeDisabled();
+    expect(screen.getByRole("button", { name: formatBackupDate(daily.name) })).toBeDisabled();
   });
 
   it("an empty list, a failed listing (with Check again) and a list not read yet", () => {

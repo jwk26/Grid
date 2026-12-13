@@ -178,6 +178,16 @@ export const FUNCTION_CASES: Record<string, FunctionCases> = {
       title: "before + changes equals after for create, update, extension, delete, reorder and rejections",
     },
   },
+  set_favorite: {
+    crossAccount: {
+      file: "favorites.db.test.ts",
+      title: "leaves another account's Favorites untouched and sees nothing of them",
+    },
+    changeSet: {
+      file: "favorites.db.test.ts",
+      title: "before + changes equals after for add, move, remove, gap closing, no-ops and rejections",
+    },
+  },
   get_snapshot: {
     crossAccount: {
       file: "snapshot.db.test.ts",

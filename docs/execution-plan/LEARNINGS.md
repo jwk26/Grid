@@ -158,6 +158,8 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **A focused database test runs against the database as it was last reset.** After a migration was edited, new tests failed against the old function until `supabase db reset`; run `pnpm test:db` (it resets) or reset before a focused vitest run. When a read starts writing (a verdict read that closes an unknown id), every earlier test that reads an id before beginning it needs a fresh id. *(Phase 53, Task 260)*
 
+**Switching `process.env.TZ` inside a test works only in a process-isolated pool.** The backup dialog's west/east zone test passes under vitest's default `forks` pool and fails under `--pool=threads`, where the worker threads share one process time zone (unconfirmed). Keep the default pool for such a test, or pass `timeZone` to the formatter under test. *(Phase 56, Task 275 expert finding 2)*
+
 ---
 
 ## Supabase / Postgres
@@ -179,6 +181,8 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **Read which tables a slow step writes before naming its cause.** Dead tuples were named for a slower `restore_stage()`, which writes only the one staging row's payload and none of the five tables; a disk-bound 10 MB write is the likelier cause (unconfirmed). *(Phase 53, Task 264 MI-6)*
 
 **`timestamp without time zone` read through `pg` in Node comes out in the Mac's local time.** `cron.job_run_details` times read 9 hours early (KST); compare cron windows in UTC. *(Phase 53, Task 264)*
+
+**A deferrable unique constraint breaks every bare `ON CONFLICT` on its table.** A bare `on conflict do nothing` takes all unique constraints as arbiters and fails with "ON CONFLICT does not support deferrable unique constraints"; `ensure_account()`'s System Node insert did, after `nodes.favorite_order` got its deferrable constraint. Search the catalog (`pg_proc.prosrc`) for `on conflict` before adding one, and name the conflict target. *(Phase 56, Task 274 MI-1)*
 
 ---
 
