@@ -127,7 +127,7 @@ export function BitDetailPopup() {
 
   useEffect(() => {
     if (!bit) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets this surface's local state when it opens, closes or its subject changes; newly reported by eslint-plugin-react-hooks 7.1 (Next.js 16.5 upgrade); behaviour unchanged
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fills the local fields from the Bit when another Bit opens; newly reported by eslint-plugin-react-hooks 7.1 (Next.js 16.5 upgrade); behaviour unchanged
     setLocalTitle(bit.title);
     setLocalDescription(bit.description);
     setIsDescriptionOpen(!!bit.description);
