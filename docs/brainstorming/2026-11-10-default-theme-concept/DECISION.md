@@ -1233,6 +1233,9 @@ except the items under "In discussion" below.
   수 없어요"; the dimmed "new 프로젝트" menu line keeps its one-line reason (the
   common rule). "프로젝트 2개" breaking onto two lines in the candidates column
   is fixed in the next pass (no unit, or a wider column).
+  **Settled (user, 2026-12-14; `2026-11-17-korean-first` "English copy
+  follows the Korean"):** the English name of the 아이디어 screen is Ideas,
+  and the theme dialog stays Appearance in English (테마 in Korean).
 - **First-visit guide v7 (user, 2026-11-20, after board order 38; replaces the
   structure and copy above where they differ):**
   - No "Show me" button: only Skip and the user's own action move a step.

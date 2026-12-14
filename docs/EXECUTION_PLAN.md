@@ -1108,9 +1108,11 @@ these lines are the rules.
   `Trial #8:` line carries Phase 55's fields (relays, the stages `expert`
   reviewed, visual rounds, defects after acceptance, usage) plus
   `workers <n>`. Open findings are judged by the
-  working session under rule (c). The trial is judged at the close of the
-  first visual phase with at least five user visual judgments (PLANNING_STANDARD
-  §5.4 counting; Phase 57 plans six), by Phase 55's measures: relays, rounds
+  working session under rule (c). The trial is judged at Phase 57's close
+  whatever the count (user, 2026-12-14); the close reports Phase 57's user
+  visual judgments (PLANNING_STANDARD §5.4 counting; Phase 57 plans six), and
+  if they were fewer than planned, whether to continue the trial into the
+  next phase is discussed with the user then. It is judged by Phase 55's measures: relays, rounds
   to visual acceptance, defects after acceptance, usage per task and the
   user's sense of it. A defect found after acceptance of a kind an advisory
   review would have caught puts an advisory session back beside the next
@@ -1365,10 +1367,13 @@ switch's `STATE_SWITCH_MARKER` check does).
   the restyled parts and the catalog (W5); the composition guard.
 - `src/stores/locale-store.ts` and test; `src/app/layout.tsx` (`lang`).
 - `src/lib/copy/`: the resource shape (one interface per module, a Korean
-  and an English value per key) and the shared groups 공통 and 날짜 of
-  `ko-copy.tsv`. A row moves only with a 확정 value and an English value
-  (today's English literal where one exists); other rows wait for their
-  screen's phase. They are used only in the parts Tasks 281–282 restyle and
+  and an English value per key) and the shared groups 공통 and 날짜 · 숫자 of
+  `ko-copy.tsv`. A row moves only with a 확정 value; the task writes its
+  English into the table's 영문 확정 column by SPEC Copy and Localization
+  "English copy" (from the Korean's meaning, never the old 영문 원문; the
+  names on screen) and asks the user only about the rows that rule cannot
+  settle (Korean-first DECISION "English copy follows the Korean", user
+  2026-12-14); other rows wait for their screen's phase. They are used only in the parts Tasks 281–282 restyle and
   in the catalog; today's screens keep their English until redrawn (W5,
   user 2026-12-14).
 - The development language switch in the development state switch panel
@@ -1394,7 +1399,7 @@ real-use DECISION "Visual stage bundle 1" (language); SPEC Architecture
 Decision 17 (presentation preservation).
 
 **Observable acceptance:** a new device opens with `<html lang="ko">`; the
-resources hold the moved 공통 and 날짜 rows in Korean and English, shown from
+resources hold the moved 공통 and 날짜 · 숫자 rows in Korean and English, shown from
 Task 281 in the restyled parts and the catalog while today's screens keep
 their English (W5, user 2026-12-14); the development switch shows English and back
 without losing an open draft or selection; `'캠핑'을`, `'세금 신고'를`,
@@ -1409,7 +1414,9 @@ both languages and the guard; one composition test per listed field (the
 count from the inventory, every field named) plus the implicit form submits;
 the agent's isolated-browser check of the language switch and draft
 preservation; Korean and English checked with the development switch for the
-strings this task moved.
+strings this task moved; every moved row has its 영문 확정 value in the copy
+table (the count in the ledger), and the rows the rule could not settle are
+listed with the user's answers.
 
 **Commit message:** `feat(locale): Korean first, copy resources, particles, dates and the composition guard`.
 

@@ -868,7 +868,12 @@ from these notes (`Issues_Deferred.md` row).
   of the visual phases. So the first visual phase runs its tasks the Phase 55
   way again, by a ledger-header trial line (skills unchanged), and the trial is
   judged at the close of the first visual phase that has at least 5 user
-  visual judgments (the first one, or the next if it has fewer). The trial
+  visual judgments (the first one, or the next if it has fewer).
+  **Amended (user, 2026-12-14): the trial is judged at Phase 57's close
+  whatever the count** (five was an arbitrary number). The close reports how
+  many user visual judgments Phase 57 had; if they were fewer than planned
+  (six) and the advisory view is that more testing is worth it, continuing
+  into the next phase is discussed then, not decided in advance. The trial
   rule gains:
   - **Independent review safeguards.** In Phase 55 the `expert` was
     independent in context only: the working session wrote the review request
