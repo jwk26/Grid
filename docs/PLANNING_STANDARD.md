@@ -499,7 +499,7 @@ route or file, never by folder path or port.
 | Fact | Authority | Canonical home |
 |---|---|---|
 | Behavior, data, rules, permissions | the DECISION entries (`2026-11-10-real-use-feedback`, `2026-11-10-default-theme-concept`, `2026-11-17-korean-first`) as promoted | SCHEMA, SPEC |
-| Screen copy, Korean with its English pair | `2026-11-17-korean-first/copy/ko-copy.tsv`, column 확정 | the copy resources (SPEC [Copy and Localization](SPEC.md#copy-and-localization)) |
+| Screen copy, Korean with its English pair | `2026-11-17-korean-first/copy/ko-copy.tsv`, columns 확정 and 영문 확정 (SPEC "English copy") | the copy resources (SPEC [Copy and Localization](SPEC.md#copy-and-localization)) |
 | Colour, type, size, radius, border, shadow, motion values | computed styles of rendered board scenes and the kit results | DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57) token table |
 | Fixed `data-*` slots, theme presentation settings | the kit results and `guide-targets.md` | DESIGN_TOKENS Visual Stage Contract |
 | Layout, shape, state appearance | final-board scenes | the task's Visual reference line |
@@ -534,8 +534,8 @@ low, tasks go back to a smaller size.
 **User visual judgments.** One user visual judgment is one stage in which the
 user judges a rendered result against the board (a group of catalog parts, a
 render check of the token table, a stage of a surface). The ledger counts
-them per phase (workflow trial #8 is judged at the close of the first visual
-phase with at least five).
+them per phase (workflow trial #8 is judged at Phase 57's close, which
+reports the count; user, 2026-12-14).
 
 **Coverage.** The promotion map assigns every row of the board's scene table
 (`src/final/table.ts`, 486 rows) and every theme-only row of the retro-mac,

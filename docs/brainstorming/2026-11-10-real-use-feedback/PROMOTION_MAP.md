@@ -71,7 +71,8 @@
 - **Korean first** (KF "Default UI language"): Korean by default with an
   English switch. The first phase builds the copy resource and locale; each
   later phase moves the strings of the screens it rebuilds into the resource
-  (Korean from `ko-copy.tsv`, column 확정, with the English pair); screens
+  (Korean from `ko-copy.tsv` column 확정; English from its column 영문 확정,
+  written from the Korean by SPEC "English copy", user 2026-12-14); screens
   that a later phase redraws are not translated first (user, 2026-12-14).
 - **The board is the answer key for appearance only** (07 draft, promoted to
   PLANNING_STANDARD §5 in bundle 1): behavior, data and copy come from the
@@ -164,8 +165,10 @@ tasks).
   their first user. One user visual
   judgment = one stage where the user judges a rendered result against the
   board (one group of catalog parts, one render check of the token table);
-  the trial #8 judgment needs five, otherwise phase 2 continues the count
-  (DECISION "After Phases 55 and 56").
+  trial #8 is judged at Phase 57's close whatever the count, which the
+  close reports; continuing into phase 2 is discussed then if the count fell
+  short of the planned six (user, 2026-12-14; DECISION "After Phases 55 and
+  56").
 - **DB:** none: theme and language stay device preferences (user,
   2026-12-14). Phase 58 runs beside it.
 - **Next.js security release** (DECISION "After Phases 55 and 56", replaced
@@ -464,3 +467,10 @@ Every active row of `Issues_Deferred.md` on 2026-12-14:
   answered with advisory review 4: W5 (가), the Next.js handling replaced
   (Phase 59 only for an applying high or critical advisory, otherwise before
   the link), W12 and W13 approved.
+- 2026-12-14 — before Phase 57 starts (post-55/56 review session, user):
+  trial #8 is judged at Phase 57's close whatever its count of user visual
+  judgments (the close reports the count; continuing is discussed then);
+  English copy follows the Korean — names on screen (Ideas settled, the theme
+  dialog Appearance), the English rule, the copy table's new 영문 확정
+  column written by the phase that moves each row (Korean-first DECISION
+  "English copy follows the Korean").

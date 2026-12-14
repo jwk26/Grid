@@ -1005,6 +1005,30 @@ text-fit QA are deferred as `D-LOCALE` (`DESIGN_TOKENS.md`, SPEC).
     drawn by 54-CC · 54-CD · 54-CE · 54-CF; guides 54-CG) stand as drawn.
     Claymorphism light mode is closed (54-CZ · 54-CY).
 
+- **English copy follows the Korean (user, 2026-12-14, in the post-55/56
+  review session; each the recommendation except the theme dialog's name):**
+  the copy table's English column (영문 원문) is the English from before the
+  Korean pass. On 2026-12-14, 227 settled UI rows had no English, about 52
+  rows the user rewrote in Korean kept an English line of another meaning
+  (for example 할일창-5, where the Korean now asks whether to move the parent
+  deadline, and 메뉴-10 "Mark as active" against 완료 취소), and 158 rows had
+  no settled Korean yet. So:
+  - **Names on screen in English:** Project, Task, Step, Idea, **Ideas** (the
+    아이디어 screen; the 2026-11-20 proposal settled), Launcher, Guide, Home,
+    Archive, Calendar, Trash; the theme dialog is **Appearance** in English
+    (the user's choice; 테마 in Korean). Node, Bit, Scratch, Chunk and Inbox
+    never appear on screen (`2026-11-10-default-theme-concept` "Everyday names
+    on screen", "Names after board order 37").
+  - **Rule:** English is written from the settled Korean's meaning, never by
+    polishing the old English; only the names above; plain words, sentence
+    case, short and friendly like the Korean, in natural English word order;
+    placeholders paired (`{이름}` → `{name}`, `{n}` → `{n}`).
+  - **Where and when:** a new column 영문 확정 in `copy/ko-copy.tsv`. Each
+    phase writes it for the rows it moves into the copy resources (Phase 57:
+    공통 and 날짜 · 숫자), and the user sees only the rows the rule cannot
+    settle (the session reads every row and asks only judgment lines). Rows of
+    screens a later phase redraws are not written early.
+
 ## Open questions
 
 - ~~Default UI language~~ — settled 2026-12-03 (above): Korean, English switch.

@@ -2209,11 +2209,22 @@ the earlier deferral of shared locale state, EN/KR resources and the toggle.
 - **Resources.** Copy lives in typed resources under `src/lib/copy/`, one
   interface per module with a Korean and an English value for every key.
   Korean values come from `2026-11-17-korean-first/copy/ko-copy.tsv`, column
-  확정, with its English pair. A screen's strings move into the resources in
-  the phase that redraws it (Phase 57: the shared groups 공통 and 날짜, used
+  확정, and English values from its column 영문 확정, written by the English
+  copy rule below. A screen's strings move into the resources in
+  the phase that redraws it (Phase 57: the shared groups 공통 and 날짜 · 숫자, used
   only in the parts it restyles and in the parts catalog); until then a
   screen keeps its English literals.
   User-authored text is never a resource string and is never translated.
+- **English copy (Korean-first DECISION "English copy follows the Korean",
+  user 2026-12-14).** English is written from the settled Korean's meaning,
+  never by polishing the table's old English (영문 원문); plain words,
+  sentence case, short and friendly, in natural English word order;
+  placeholders paired (`{이름}` → `{name}`). Names on screen: Project, Task,
+  Step, Idea, Ideas (the 아이디어 screen), Launcher, Guide, Home, Archive,
+  Calendar, Trash, and Appearance for the theme dialog (테마 in Korean); never
+  Node, Bit, Scratch, Chunk or Inbox. The phase that moves a row writes its
+  영문 확정 value and asks the user only about the rows the rule cannot
+  settle.
 - **Particles.** After a name the user typed, the particle is chosen from the
   name's last Hangul syllable (을/를, 이/가, 은/는, 과/와 …); a name ending in a
   Latin letter, digit or symbol gets the paired form (을(를)); the word for
