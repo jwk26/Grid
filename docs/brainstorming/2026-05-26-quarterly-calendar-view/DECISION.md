@@ -4,6 +4,7 @@
 
 - Created: 2026-05-26
 - Readiness: draft
+- After the link (user, 2026-12-03, `2026-11-10-default-theme-concept` "Order of the remaining visual work"): not planned before the link is published; the visual stage [promotion map](../2026-11-10-real-use-feedback/PROMOTION_MAP.md) lists it there.
 - Category: deferred task
 - Source project: griddo2-claude
 - Source topic: out_of_phase planning amendment

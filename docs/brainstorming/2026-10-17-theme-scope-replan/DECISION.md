@@ -5,6 +5,7 @@
 - Created: 2026-10-17
 - Updated: 2026-10-22
 - Readiness: draft
+- Superseded for planning (2026-12-14, visual stage `/craft-docs`): the FE/Visual mockup (`2026-11-10-default-theme-concept`) and the visual stage [promotion map](../2026-11-10-real-use-feedback/PROMOTION_MAP.md) replace this topic's open design; read it as history, never as a source for promotion.
 - Category: planning index
 - Source project: GridDO
 - Source topic: Phase 35 MI-13 (`docs/issues/Issues_Phase_35.md`; user direction 2026-10-17); the post-Phase-35 planning session (2026-10-20/22)

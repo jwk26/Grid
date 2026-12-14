@@ -4,6 +4,7 @@
 
 - Created: 2026-10-31
 - Readiness: draft
+- Superseded for planning (2026-12-14, visual stage `/craft-docs`): the FE/Visual mockup (`2026-11-10-default-theme-concept`) and the visual stage [promotion map](../2026-11-10-real-use-feedback/PROMOTION_MAP.md) replace this topic's open design; read it as history, never as a source for promotion.
 - Category: feature reference
 - Source project: GridDO
 - Source topic: Task 248 visual check (Phase 50); [Grid DnD notes, Item 3](../2026-06-02-grid-dnd-preview-and-drop-targeting/NOTES.md)

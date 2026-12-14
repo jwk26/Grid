@@ -12,6 +12,7 @@ implementation scope promotion).
 
 - Created: 2026-05-18
 - Readiness: code-ready
+- Superseded for planning (2026-12-14, visual stage `/craft-docs`): implemented earlier; the launcher of the FE/Visual mockup (`2026-11-10-default-theme-concept`) and the visual stage [promotion map](../2026-11-10-real-use-feedback/PROMOTION_MAP.md) replace its surface; read it as history, never as a source for promotion.
 - Category: visual/interaction recipe source
 - Source project: griddo2-claude
 - Source topic: Quick Capture prototype exploration

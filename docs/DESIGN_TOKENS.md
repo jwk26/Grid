@@ -61,6 +61,21 @@
 > ST17. Adds the `grid-unavailable` role to
 > [SaaS App-State Surfaces](#saas-app-state-surfaces), built from the existing
 > app-frame parts. No value changes.
+> **Visual stage bundle 1 amendment (Phase 57):** 2026-12-14, from the real-use
+> [`DECISION.md`](brainstorming/2026-11-10-real-use-feedback/DECISION.md)
+> ("Part inventory"; "Before the first visual phase"; "Visual stage bundle
+> 1"), the mockup [`DECISION.md`](brainstorming/2026-11-10-default-theme-concept/DECISION.md)
+> and the Korean-first [`DECISION.md`](brainstorming/2026-11-17-korean-first/DECISION.md),
+> under the visual stage
+> [`PROMOTION_MAP.md`](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md).
+> Adds [Visual Stage Contract](#visual-stage-contract-from-phase-57): five
+> themes with a visible list, light only until the link, the token rules and
+> the Default values Phase 57 sets, theme presentation settings, the fixed
+> `data-*` slots, the Default fonts and the parts catalog. It supersedes, as
+> each task lands, [Theme IDs](#theme-ids) (four themes, Paper),
+> [Runtime Tokens](#runtime-tokens) (validation) and [Font Loading](#font-loading)
+> for the default theme. Every other section describes today's code and stays
+> in force until a visual-stage task replaces its part.
 
 ---
 
@@ -102,6 +117,7 @@ Values that differ from `docs/design-system-preview.html` **on purpose**:
 
 ## Table of Contents
 
+- [Visual Stage Contract (from Phase 57)](#visual-stage-contract-from-phase-57)
 - [CSS Variables](#css-variables)
 - [Color Theme System](#color-theme-system)
 - [Calendar Visual Theme Contract](#calendar-visual-theme-contract)
@@ -115,6 +131,161 @@ Values that differ from `docs/design-system-preview.html` **on purpose**:
 - [Font Loading](#font-loading)
 - [Component Usage Quick Reference](#component-usage-quick-reference)
 - [Surface Recipes](#surface-recipes)
+
+---
+
+## Visual Stage Contract (from Phase 57)
+
+**Sources.** The final board (`jwk26/grid-final-board`, branch `main` at
+`d32fc5f`) is the answer key for appearance only
+([PLANNING_STANDARD §5.4](PLANNING_STANDARD.md#54-the-final-board-as-the-visual-answer-key)).
+Values are computed styles measured on rendered board scenes, never the
+board's CSS; the measurement record is
+[`token-inventory.md`](brainstorming/2026-11-10-default-theme-concept/token-inventory.md)
+(2026-12-12, 16 scenes plus 8 extras per theme, light; evidence, and its
+token names are proposals). A value becomes canonical when a task writes it
+into the token table below.
+
+### Theme set
+
+| Id | Label | On the visible list | Values set by |
+|---|---|---|---|
+| `griddo` | Grid | yes, from Phase 57, with the new default values (the old `griddo` look goes) | Phase 57 for the roles in rule 5 below; the phase that first uses each later role |
+| `ink` | Ink | after its skin phase | the Ink skin phase |
+| `retro-mac` | Retro Mac | no from Phase 57; again after its skin phase | the retro-mac skin phase |
+| `neumorphism` | New Morphism | no from Phase 57; again after its skin phase | the neumorphism skin phase |
+| `claymorphism` | 3D Clay | no from Phase 57; again after its skin phase | the claymorphism skin phase |
+
+- **Known and visible lists.** One non-client module holds both lists. The
+  store and the no-flash script apply a stored id only when it is visible;
+  otherwise `<html data-color-theme>` gets `griddo` and the stored value is
+  kept, so a returning theme comes back for that device (user, 2026-12-14).
+  Tests hold this for both the script and the store.
+- **Light only until the link.** The dark switch is hidden; neither a stored
+  dark choice nor a system dark preference puts `.dark` on `<html>`. The
+  `.dark` blocks of `globals.css` stay as they are and are not maintained
+  (PLANNING_STANDARD §5.2 "Dark mode until the link").
+- **Today's picker** lists only visible themes and shows the label "Grid";
+  the Appearance dialog replaces it in the sidebar phase.
+
+### Token rules
+
+1. **Names by role.** A role that already has a variable keeps its name and
+   changes only its value. A new role gets a new name. An alias exists only
+   for a renamed variable and goes when its last consumer does. Three
+   existing names keep their existing roles rather than the ones the token
+   inventory proposed for them: `--primary` stays the default action colour
+   (the Default Enter button: ink fill); `--accent` stays the neutral hover
+   surface; `--urgency-1/2/3` stay as they are until the card family phase
+   replaces the three levels with two (near, soon) and overdue
+   (user, 2026-12-14, (A)).
+2. **Format and place.** A value is written in the form its consumers read
+   (colour variables are raw HSL channels read through `hsl()`, as
+   [CSS Variables](#css-variables) says). Role tokens live in the theme
+   blocks; the Tailwind bridge exposes only names that utilities need, and no
+   role token takes a name in the `--radius-*`, `--shadow-*`, `--text-*` or
+   `--font-*` utility namespaces unless it is meant as a utility.
+3. **One value per role and theme.** Where the board shows several values for
+   one role in one theme (token inventory "Conflicts" 9–20), that theme's
+   phase settles one with the user on a rendered sheet before it writes the
+   row: for Default, decision prerequisite `DP-VIS-01` in Phase 57.
+4. **Light only.** Every row keeps an empty dark column until the dark-mode
+   work after the link.
+5. **Columns by phase.** Phase 57 writes the Default column for the roles that
+   today's screens and the tier-1 parts read: surfaces (page, sidebar, card,
+   popover, dialog, toast, tooltip, veils, panes, wells), text (foreground,
+   muted, body, placeholder, disabled, on-selection, link), selection, focus
+   ring and hover, danger and success, borders and radii, shadows, type, and
+   the sizes of the existing parts. A role whose only consumers are redrawn
+   later (urgency levels, aging look, NEW mark, count badge, Node colours on
+   cards, Calendar dot, guide veil) gets its Default value in that phase. The
+   Ink, retro-mac, neumorphism and claymorphism columns are written by their
+   skin phases from the measurement record and their own questions.
+6. **Mixed, not broken.** Until a screen is redrawn it runs on the new values
+   with its old structure. After Phase 57's switch, today's main screens are
+   checked for overflow and contrast (Phase 57 Verification). A finding that
+   blocks use (clipped text, a control out of reach, body text below the
+   contrast minimum) is fixed in that task with the smallest change; a finding
+   that only looks awkward is recorded in the ledger and handed to the phase
+   that redraws that screen (the promotion map names it); the old screen is
+   not redesigned (user, 2026-12-14, advisory review 3).
+
+**Token table (Default, light).** Written by Phase 57's token task, one row
+per role: name, role, Default value, where measured. It starts with
+`DP-VIS-01`: Default's scattered values (placeholder greys, search-field
+radii, dialog radius and shadow, focus-ring shapes, secondary greys, veil
+blur, toolbar button heights; token inventory "Conflicts" 9–15 and 20),
+settled with the user on a rendered sheet before the rows are written.
+
+### Theme presentation settings
+
+Code may read a listed setting, never a theme id (`CLAUDE.md` Rule 8). A
+setting is a custom property (or a root data attribute) that every visible
+theme declares, with the default theme's value as the fallback. The list
+grows as phases define entries; a planned entry binds nothing until its
+owner phase writes its values here.
+
+| Setting | Values | Differs in | Owner phase |
+|---|---|---|---|
+| Toast place | top-left of the working area / bottom-centre notice window | retro-mac | the menus phase (the toast part); retro-mac's value in its skin phase |
+| Path presentation | breadcrumb bar / stack of parent windows whose title bars take breadcrumb drops | retro-mac | the breadcrumb (state screens) phase; retro-mac's value in its skin phase |
+| Navigation shell | icon rail / labelled sidebar / desktop with a menu bar | Ink, retro-mac | the sidebar phase; retro-mac's menu bar needs the read-only one-component-tree check before its skin phase is planned |
+| Favorites overflow | drawer / folder | retro-mac | the sidebar phase; retro-mac's value in its skin phase |
+| Guide pointing | rail button or desktop icon; Favorites slot or folder; breadcrumb or parent title bar; tip name balloon shown or not; guide veil dims, fogs or none | retro-mac, neumorphism, claymorphism | the first-visit guide phase |
+| Pointer response | hover shown / none | retro-mac | the phase that first builds a shared hover state |
+
+### Fixed `data-*` slots
+
+A shared part carries every slot of its row from its first build, so a skin
+phase changes CSS and presentation settings only. The vocabulary is the
+union of the kit results (old board branch `theme-board` at `ced637d`,
+orders 34, 53-R, 54-NK and 54-CK); where the kits differ, the later kits'
+names (54-NK, 54-CK) win and retro-mac's map onto them: `notice` is
+`data-surface="toast"` (retro-mac's notice window is the toast part placed by
+the "Toast place" setting), `switch` is `data-part="seg"` (user, 2026-12-14,
+(F)).
+
+| Slot | Values |
+|---|---|
+| `data-surface` | `pane` `dialog` `alert` `window` `menu` `toast` `balloon` |
+| `data-part` | `button` `field` `reason` `check` `radio` `seg` `row` `list` `more` `tag` `count` `due` `timer` `loading` `bar` `item` `popup` `head` `scroll` `title` `close` `zoom` `info` `drop` `well` `sidebar` `signal` `quitbar` `quickadd` `choice` `candidate` `spot` `backup` `band`; the Archive card's name (`cover` or `drawer`) is settled by the Archive phase |
+| `data-variant` | `normal` `default` `danger` |
+| `data-tone` | `stop` `caution` `note` (alert); `fail` (toast) |
+| `data-kind` | surfaces `launcher` `create` `task` `layer` `calendar` `calendar-list` `tour` `theme` `guide` `account` `place` `loading`; tags `node` `bit` `new`; wells `node` `bit`; `tree` |
+| States (present = on) | `data-hot` `data-pressed` `data-focus` `data-disabled` `data-busy` `data-invalid` `data-checked` `data-selected` `data-dim` `data-staged` `data-small` `data-more` `data-done` `data-new` `data-dragging` `data-active` (the focused pane) `data-today` `data-on` |
+| Others | `data-urgency` (values set by the card family phase), `data-tail` (`left` `up` `down` `right`), `data-s` (`ok` `warn` `fail`), `data-sidebar-zone` (`a` `b` `c`), `data-sidebar-key`, `data-sort`, `data-c` (Node colour index) |
+
+Phase 57 gives the tier-1 parts it restyles their slots: button, field and
+reason, dialog and alert, menu (item, reason), toast (close), tooltip
+(balloon), loader. The popover takes the new tokens only; its surface name
+comes with its first composite user. Check, radio and count have no shared part in the
+code; each gets its slots when its first user builds it (the create dialog,
+card and sidebar phases), and the toast's `timer` slot comes with the line
+timer in the menus phase. The Inbox `data-triage-role` and
+`data-triage-state` bindings stay until the 아이디어 phase maps them.
+
+### Fonts (default theme)
+
+Latin text in Hanken Grotesk (400–800); Korean in Pretendard Variable, at
+100 % and at 96 % on Grid cards. Korean text breaks by word
+(`word-break: keep-all`), and a slot grows rather than its text being
+shortened (`2026-11-17-korean-first` round ②-가 8). Both families are under
+the SIL Open Font License; they load through `next/font` or self-hosting,
+with the Korean face subset so the first load stays light. Geist, Inter and
+Space Mono stay while a hidden theme or a screen not yet redrawn uses them.
+The Ink, retro-mac, neumorphism and claymorphism faces come with their skin
+phases.
+
+### Parts catalog
+
+A development-only route renders every real shared part in the visible
+themes, light only, in each state its slots allow, with the development
+language switch (SPEC [Copy and Localization](SPEC.md#copy-and-localization)).
+It is absent from production, gated as the development state switch is. It
+is the place for visual checks, the comparison tool's part pages, and each
+skin phase's completeness check. From Phase 57 it shows the tier-1 parts the
+code has; a part not yet in the code joins when the phase that first uses it
+builds it.
 
 ---
 
@@ -319,6 +490,10 @@ export const COLOR_THEMES = [
   "retro-mac",
 ] as const;
 ```
+
+**Superseded from Phase 57** by [Visual Stage Contract](#visual-stage-contract-from-phase-57)
+"Theme set" (five themes, a visible list; Paper was discarded, real-use
+DECISION "Frame"). Kept as the record of today's code until Phase 57 lands.
 
 **Four themes (feedback F28, Task 241).** `tiny-desk`, `origami`, `terminal`
 and `graphite` leave the picker, `COLOR_THEMES`, the no-flash script, the CSS
@@ -1561,11 +1736,11 @@ token, value, recipe fallback, placeholder control, or implementation task.
 
 | ID | Preserved boundary | Future owner / resume condition |
 |---|---|---|
-| `D-CARD` | The common BitCard eight-theme redesign, later Staging/placed-card reuse, and final Korean card QA remain deferred. Current actual cards are retained; no current Inbox recipe is a redesign fallback. | Future brainstorming and separately approved execution work |
+| `D-CARD` | The common BitCard eight-theme redesign, later Staging/placed-card reuse, and final Korean card QA remain deferred. Current actual cards are retained; no current Inbox recipe is a redesign fallback. | The visual stage's card family phase (promotion map) |
 | `D-LENS` | Neumorphism ASC/DESC water-lens polish remains deferred because its source is absent. | Future user visual decision before any realization |
-| `D-LOCALE` | Shared locale resources/provider/toggle, localized date/status/accessibility copy, and Korean typography/text-fit QA remain deferred. The core English copy foundation stays in scope. | Future canonical amendment |
+| `D-LOCALE` | Shared locale resources/provider/toggle, localized date/status/accessibility copy, and Korean typography/text-fit QA remain deferred. The core English copy foundation stays in scope. | Resumed from Phase 57 by the visual stage (SPEC [Copy and Localization](SPEC.md#copy-and-localization) "Locale"; [Visual Stage Contract](#visual-stage-contract-from-phase-57) fonts) |
 | `D-KEYBOARD` | Keyboard or other drag-alternative placement entry remains deferred; add no placeholder button, shortcut, command, or hidden action now. | Future accessibility brainstorming and approval |
-| `D-TEXT` | Cross-surface wrapping, line counts, expansion, and editor IME visual details remain with their separate topic. | Resume only through that named topic and its approval |
+| `D-TEXT` | Cross-surface wrapping, line counts, expansion, and editor IME visual details remain with their separate topic. | Resume only through that named topic and its approval; from Phase 57, `keep-all`, slot growth and the composition guard are in force (SPEC [Copy and Localization](SPEC.md#copy-and-localization)) |
 
 ### Evidence and fidelity boundary
 

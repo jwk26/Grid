@@ -363,7 +363,8 @@ approved contracts.
 ### 5.1 Regional first-submission quality
 
 These rules apply to approved Inbox/Triage prototype-to-production realization,
-not every unrelated task. DESIGN_TOKENS
+not every unrelated task. From Phase 57, work on a surface drawn on the final
+board follows [§5.4](#54-the-final-board-as-the-visual-answer-key) instead. DESIGN_TOKENS
 [realization and token ownership](DESIGN_TOKENS.md#prototype-to-production-realization-and-token-ownership)
 owns the visual boundary; the
 [shared binding contracts](execution-plan/archive/phases-36-40-retired.md#future-theme-realization--shared-binding-contracts)
@@ -431,6 +432,11 @@ invariants. The approved execution plan's transfer register moves unaccepted
 | Phases 52–54 (Tasks 255–266, account backup) | Tasks 258, 262 and 266 only: the user sees the fewest scenes that show the new look, in `griddo` light and dark (258: the sidebar button with the red dot and the account dialog; 262: the restoring screen; 266: the deletion-grace dialog); the agent checks every state the development state switch forces, the guest dialog and the reduced-motion variants, and `retro-mac`, `neumorphism` and `claymorphism`, light and dark, for the reused classes. Other tasks change no look. | The user's per-task disposition plus technical gates; per-theme finishing stays with the theme stage. |
 | Phase 55 (Tasks 267–272, real-use basket) | Task 269 only: the user sees the three dialogs (Create Bit with the parent selector open, Create Node, Edit Node) in `griddo` light at 1920×960; the agent checks them at 1920×960 and 1024×768 in all four themes, light only, for overflow (dark is not checked, user 2026-12-13: "Dark mode until the link" below). Tasks 267, 268, 270, 271 and 272 change rules, not the look: tests and the agent's isolated-browser checks. | The user's per-task disposition plus technical gates; no look is finished here (the P4 dialog and P1 card phases own it). |
 | Phase 56 (Tasks 274–275, Favorites storage, restore list; Task 273 removed 2026-12-12) | Task 275 only: the user sees the backup list with copied daily files and a pre-restore file in `griddo` light; the agent checks the other three themes in light for the changed entry text. Dark is not checked (user, 2026-12-13, at the close): dark mode waits for after the link (default-theme-concept DECISION "Dark mode after the launch"), and dark changes colors, not the text geometry this check is about. Task 274 changes no look. | The user's per-task disposition plus technical gates. |
+| Phase 57 (foundation: tokens, parts catalog, Korean groundwork, comparison tool) | Default (`griddo`) light only; the hidden themes are not checked (§5.4). The user judges the `DP-VIS-01` sheet, the token render check and each catalog part group against the board at 1920×960. The agent runs the comparison tool on every catalog part page at 1920×960 and 1024×768; after the switch to the new values, checks today's main screens for overflow and contrast at 1920×960 and 1024×768 (the screens and their count are in the task; a finding that blocks use is fixed there with the smallest change, one that only looks awkward goes to the phase that redraws the screen: DESIGN_TOKENS Visual Stage Contract, token rule 6); checks Korean and English with the development switch where a task moves copy; and proves the hidden themes and dark mode unreachable by tests. Tasks 277 (tool and fixture), 278 (theme set) and 280 (Korean groundwork) change no designed look: tests and the agent's checks. | The user's per-stage disposition plus technical gates; the phase counts its user visual judgments and its first-judgment pass rate (§5.4). |
+| Phase 59 (only if needed: the Next.js security release, Task 276) | No look: the full gate, the build's route list against the previous build, the agent's check of Home, a Grid, the Calendar and a Bit popup, and the production check after the merge. | Technical gates and the production check. |
+| Phase 58 (the Change staged type command) | No look: the database suites (`pnpm test:db`: the command's results, versions, cross-account and concurrency cases) and the client unit tests. | Technical gates; acceptance on the digest sheet of the two-track trial (#12). |
+| Later visual-stage phases | §5.4: Default light at 1920×960 and 1024×768 for every compared scene, plus the widths where the area's narrow rules trip; wide layouts also at 1512, 1440 and 1280. Each phase's row is added at its `/craft-docs`. | The user's per-stage disposition plus technical gates. |
+| Skin phases (Ink, retro-mac, neumorphism, claymorphism) | That theme, light, every scene of the phase's coverage rows at 1920×960, plus its trip widths and 1024; the theme's own board rows and kit pages. | The user's per-theme disposition; a structural need returns to the part's owner phase. |
 
 **Dark mode until the link (user, 2026-12-13; default-theme-concept DECISION
 "Dark mode after the launch", 2026-12-12):** until the link is published, no
@@ -474,6 +480,120 @@ never declare visual acceptance or `[x]`; visual acceptance does not turn a
 failed technical gate into a pass. A meaningful remaining difference requires
 explicit user disposition. Task and phase acceptance follow `/run-task` and
 `/end-phase`. This document records no new acceptance itself.
+
+### 5.4 The final board as the visual answer key
+
+From Phase 57 (visual stage; real-use `DECISION.md` "Visual task size" and
+"Visual stage bundle 1"; the mockup `DECISION.md` "Round 2"). Every task
+that builds or changes a surface drawn on the final mockup board follows this
+section; §5.1 stays the Inbox/Triage-era rule for work outside it.
+
+**The board.** Private repository `jwk26/grid-final-board`, branch `main`,
+pinned at `d32fc5f` (routes `#/<screen>/<theme>/<state>`, `retro.html#/…`,
+`neu.html#/…`, `clay.html#/…`); the old versioned board with the kit results
+is branch `theme-board` at `ced637d`. Cite them by repository, commit and
+route or file, never by folder path or port.
+
+**What each source owns.**
+
+| Fact | Authority | Canonical home |
+|---|---|---|
+| Behavior, data, rules, permissions | the DECISION entries (`2026-11-10-real-use-feedback`, `2026-11-10-default-theme-concept`, `2026-11-17-korean-first`) as promoted | SCHEMA, SPEC |
+| Screen copy, Korean with its English pair | `2026-11-17-korean-first/copy/ko-copy.tsv`, column 확정 | the copy resources (SPEC [Copy and Localization](SPEC.md#copy-and-localization)) |
+| Colour, type, size, radius, border, shadow, motion values | computed styles of rendered board scenes and the kit results | DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57) token table |
+| Fixed `data-*` slots, theme presentation settings | the kit results and `guide-targets.md` | DESIGN_TOKENS Visual Stage Contract |
+| Layout, shape, state appearance | final-board scenes | the task's Visual reference line |
+| Motion, timing, keyboard, drag, focus order | the DECISION text (the board is mostly still pictures) | SPEC, DESIGN_TOKENS [Motion Language](DESIGN_TOKENS.md#motion-language) |
+
+The board never supplies behavior. A scene that is the only evidence for a
+behavior stops the task for a decision (`/craft-docs` and `/run-task` stop
+rules).
+
+**Task format.** Each visual task names its answer key and multiplies it out,
+for example:
+
+```
+Visual reference: grid-final-board@d32fc5f — #/trash/default/rest, #/trash/default/search-top,
+  #/trash/default/empty (themes: Default; widths: 1920×960, 1024×768) = 3 × 1 × 2 = 6 comparisons
+Copy: ko-copy.tsv 휴지통-1…40 · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC §Trash
+```
+
+**Comparison tool and task size.** Phase 57's comparison tool renders a
+board scene and the same `main` screen 1:1 with the same data and window
+size, pairs elements by their fixed `data-*` slots (a per-surface mapping
+where the board has none), and lists the computed-style differences (colour,
+size, spacing, border, radius, shadow, type) with side-by-side crops. The
+working session runs it before every user stage and either closes each
+difference or states why it stays; the user judges what remains and the
+feel. A task is one surface; a stage is 5–10 scenes; a surface's first stage
+is its resting scene. A stage whose first judgment fails twice stops the task
+(`/run-task` "not converging"), and its remainder becomes a new task. Each
+phase records its first-judgment pass rate (Phase 35: 13 of 21); if it stays
+low, tasks go back to a smaller size.
+
+**User visual judgments.** One user visual judgment is one stage in which the
+user judges a rendered result against the board (a group of catalog parts, a
+render check of the token table, a stage of a surface). The ledger counts
+them per phase (workflow trial #8 is judged at the close of the first visual
+phase with at least five).
+
+**Coverage.** The promotion map assigns every row of the board's scene table
+(`src/final/table.ts`, 486 rows) and every theme-only row of the retro-mac,
+neumorphism and claymorphism boards to a phase, or marks it after the link,
+gone or board only. A phase plan names its scenes; it is not approved while a
+row of its scope is unassigned.
+
+**Same data before comparing.** Compare with the same data, state, theme,
+mode and viewport. The board draws one Korean demo world that follows the
+guest seed (`copy/ko-demo.tsv`). The board-data fixture reproduces that
+world through the app's own write functions; until a surface's scenes have
+it, data differences are listed apart from appearance differences and never
+counted as matches or misses.
+
+**Measuring the board.** Read computed styles, not the board's CSS. Board
+traps: some scenes sit in a scaled stage (`getBoundingClientRect` returns
+scaled values; use `offsetWidth`/`offsetHeight` or a 100px ruler); urgent
+cards blink for about 1.8 s after load (wait 2.4 s); park the pointer off
+the Grid before a capture, or an empty-cell `+` appears; a hash change does
+not reload (go through `about:blank` between scenes); the grey label at the
+bottom left is board chrome; confirm that the declared fonts loaded
+(`document.fonts`) on both sides.
+
+**Not carried over.** Board code, CSS, class names and scene components
+(`CLAUDE.md` References); board-only scenes (option sheets, comparisons,
+checklists, copy pages); leftovers listed in the mockup DECISION "Gathered
+from the mockup handoffs"; rules a later decision removed (for example drag
+tilt). Drawings made for Grid (icons, pixel icons, guide pictures) may be
+imported as assets after review (`CLAUDE.md` References).
+
+**Kept although the board lacks it.** Production states, commands, focus
+behavior and accessibility the board does not draw (pending, error, locked,
+recovery, unknown outcome, screen-reader names) stay; their look follows the
+nearest drawn state of the same family and is shown to the user as a
+proposal. Absence from the board never removes anything.
+
+**Later decisions beat earlier drawings.** Where a DECISION line is later
+than a scene and differs, the DECISION wins and the checkpoint lists the
+difference. Where the board and a canonical document conflict on anything
+but appearance, stop and ask.
+
+**Widths.** Narrow-window rules work on the width of their own area
+(container queries), not the window, since the rails differ per theme. Wide
+layouts (Archive, 아이디어, Calendar) are checked at 1920, 1512, 1440, 1280
+and 1024 in `main`, since the board drew 1920 frames scaled down.
+
+**Hidden themes.** From Phase 57 only the visible themes are checked. Once a
+hidden theme is unreachable (Phase 57, tested), the theme's CSS and the
+theme-only assertions of its tests are not maintained: a phase that rebuilds
+a part removes them for that part, keeping its behavior and role checks
+(`data-*` slots, accessibility) without a theme, and the first skin phase
+removes the rest before it draws (user, 2026-12-14, (B)).
+
+**Checkpoint record.** The ledger checkpoint lists the scenes compared
+(route × theme × width, with the total), the differences kept with their
+reasons (a later DECISION, out of scope, data difference, not fixable here),
+and the user's first judgment apart from the final disposition. Screenshots
+are shown in the conversation, never committed.
 
 ---
 
@@ -713,7 +833,11 @@ Violations of core architectural invariants. **Must be fixed before close-out / 
   `pending`, `reconciling`, `success`, `newly-placed`, `completed`, and
   `local-alert`. Theme differences flow through semantic tokens/classes and
   approved realization components; outside the theme picker, components do not
-  branch on `data-color-theme` or split into per-theme implementations.
+  branch on `data-color-theme` or split into per-theme implementations. From
+  Phase 57 they may read a theme presentation setting listed in DESIGN_TOKENS
+  [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57),
+  never a theme id, and a shared part carries its fixed `data-*` slots from
+  its first build.
   Independent states never collapse into one flag, remain distinguishable by
   non-color cues, and do not use repeated blink, pulse, ping, bounce, spin, or
   flicker as ambient status; the F03 loader's rotation after the display delay,
@@ -752,10 +876,14 @@ Violations of core architectural invariants. **Must be fixed before close-out / 
   shared structure changes. A measured DP/geometry conflict requires the
   affected-slice Q02 disposition, not silent styling discretion.
 - [ ] **Centralized copy and deferral boundary:** Shared English labels, status
-  text, accessible names, and theme display aliases are centrally owned. The
-  deferred shared BitCard redesign, EN/KR resources and toggle, Neumorphism
-  water-lens, cross-surface text/IME policy, and keyboard Placement entry remain
-  outside implementation until their own approved promotion.
+  text, accessible names, and theme display aliases are centrally owned. From
+  Phase 57 the Korean and English resources, the particle helper, the date
+  formatter and the composition guard (SPEC [Copy and Localization](SPEC.md#copy-and-localization))
+  are the only owners: a redrawn screen takes its strings from the resources,
+  and Enter during IME composition never submits or commits in any text field.
+  The Neumorphism water-lens and keyboard Placement entry remain outside
+  implementation until their own approved promotion; the shared BitCard
+  redesign belongs to the card family phase.
 
 ### Tier: Advisory
 
