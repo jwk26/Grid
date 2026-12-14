@@ -4,6 +4,7 @@
 
 - Created: 2026-05-26
 - Readiness: draft
+- Superseded for planning (2026-12-14, visual stage `/craft-docs`): the FE/Visual mockup (`2026-11-10-default-theme-concept`) and the visual stage [promotion map](../2026-11-10-real-use-feedback/PROMOTION_MAP.md) replace this topic's open design; read it as history, never as a source for promotion.
 - Category: feature reference
 - Source project: griddo2-claude
 - Source topic: out_of_phase planning amendment

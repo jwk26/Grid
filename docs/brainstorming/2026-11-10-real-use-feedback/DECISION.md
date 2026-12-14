@@ -932,6 +932,12 @@ from these notes (`Issues_Deferred.md` row).
   pages, `next/navigation`, `next/font`, no Next.js server code). If it
   applies, it ships at once as a one-task app-lane phase with the full gate
   and a production check; if not, the first visual phase's first task takes
+  it. **Amended (user, 2026-12-14, "Visual stage bundle 1" (C)):** if it
+  applies, that phase takes the next free number (59), states "Waits for:
+  none" and runs before Phase 57; if not, the upgrade is Phase 57's first
+  task (Task 276), a small task of its own before the comparison tool. The
+  2026-12-12 "first task builds the comparison tool" meant the tool comes
+  before any surface work, so a version step ahead of it does not contradict
   it.
 - **Workflow findings:** not urgent now. Both trials run as ledger-header
   trial lines, so no skill changes first; this session comments on #8 and
@@ -944,6 +950,81 @@ from these notes (`Issues_Deferred.md` row).
   entries) waits for the #8 judgment (user, 2026-12-13): if #8 is adopted and
   the advisory session goes, #4 closes as superseded with #5 and #7; if #8 is
   not adopted, #4 is applied then.
+
+**Visual stage bundle 1 (user, 2026-12-14, at the visual stage's first
+`/craft-docs`, on the session's homework sheet and the advisory session's
+review 1, "ok"; each the recommendation unless noted):**
+
+- **The promotion map** (`PROMOTION_MAP.md` in this folder) is approved as
+  the overall direction, with its proposals: the map lives in this folder;
+  the "switch of the default theme" happens in the first visual phase (the
+  old-themes rule above leaves no later switch); the surfaces run Calendar →
+  Archive → Trash → 아이디어 (Trash restores into Archive by the Archive
+  rules); a shared part is built by the first phase that uses it; each phase
+  moves the copy of the screens it redraws into the copy resource, so the
+  rebuild weeks show Korean and English side by side. Conditions from the
+  review: the Next.js condition read as decided on 2026-12-13 (corrected in
+  the map); the first visual phase is "mixed, not broken" (today's screens
+  keep working on the new values, then an overflow and contrast check; the
+  old themes and the dark switch hidden and the name "Grid" shown in today's
+  picker); its catalog shows the tier-1 parts the code has today, while the
+  missing tier-1 parts and every tier-2 part come with their first user; one
+  user visual judgment is one stage that judges a rendered result against
+  the board; the plan carries the trial lines (#8, #11, #12, #3, the #10
+  test).
+- **Phase 58 (db) builds the one-step staging type change command** (DTC
+  "Staging type change"), with its tests and its client side, with no caller
+  until the 아이디어 phase. It does not settle Keep as done / Reopen (N8): it
+  only reads and records how today's functions treat a status change on a
+  Scratch, as input for the 아이디어 phase. Not chosen: Trash restore beside
+  an archived parent (the restored item would stay out of sight on today's
+  screens until the Archive phase) and skipping a duplicate pre-restore save
+  (no screen needs it; it adds an Edge Function deploy to the close).
+- **Language:** a device preference (no database work), Korean first; the
+  switch lives in the account dialog, drawn in the account phase, with a
+  development switch in the parts catalog until then. Since Grid is a
+  portfolio whose first reader may not read Korean, the first-visit guide
+  phase checks that such a reader finds the English switch; Korean first with
+  no browser detection (`2026-11-17-korean-first`, 2026-12-03) stays.
+- **Theme ids:** `griddo` stays the id of the new default theme, labelled
+  "Grid" (stored values stay valid); Ink is `ink`; `retro-mac`,
+  `neumorphism` and `claymorphism` keep theirs. A device whose stored theme
+  is hidden keeps the stored value, but `data-color-theme` carries the
+  visible theme; a stored dark mode shows light until the link.
+- **The canonical draft's proposals (user, 2026-12-14, "(A)–(F) 권장대로" with
+  the advisory session's review 3):**
+  - (A) A token keeps its name when its role is the same and only its value
+    changes; new roles get new names; an alias only for a renamed token.
+    `--primary` stays the default action colour (its value becomes ink),
+    `--accent` stays the neutral hover surface, `--urgency-1/2/3` stay until
+    the card family phase, and the board's lime takes new `--selection-*`
+    names.
+  - (B) Hidden themes are not maintained once Phase 57 makes them
+    unreachable (tested in the no-flash script and the store): a phase that
+    rebuilds a part removes that part's hidden-theme CSS and the theme-only
+    assertions of its tests, keeping behavior and role checks without a
+    theme; the first skin phase removes the rest before it draws.
+  - (C) The Next.js release: see the amended paragraph above.
+  - (D) The Change staged type command has no reconcile function: after an
+    unknown outcome the client refetches the snapshot and classifies the
+    rows by the command's matrix rule. Phase 58's client task unit-tests the
+    three verdicts (applied, not applied, conflict) on snapshot rows and that
+    an unknown outcome is never resent (`CLAUDE.md` Rule 6).
+  - (E) A candidate whose type changes goes to the top of its new list: its
+    `createdAt` becomes the time of the change, as a Stage puts a new
+    candidate on top ("what was just touched is on top"); the board's
+    `ideas/retype-node-done` was the only drawing of it.
+  - (F) Where the kits name a fixed `data-*` slot differently, the later kits'
+    names (neumorphism, claymorphism) win and retro-mac's map onto them;
+    retro-mac's notice window is `data-surface="toast"`, placed by the "Toast
+    place" presentation setting.
+  - Added by the review: after Phase 57's switch to the new values, a finding
+    that blocks use (clipped text, a control out of reach, body text below
+    the contrast minimum) is fixed in that task with the smallest change, and
+    one that only looks awkward goes to the phase that redraws the screen;
+    the composition-guard task lists every text field it covers, with the
+    count, and tests each; the public repository carries no local board
+    address.
 
 ## Gaps closed after the audit (user, 2026-11-11)
 

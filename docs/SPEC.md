@@ -112,6 +112,26 @@ aging follows SCHEMA Key Queries. Phase 56: daily backups are listed by their
 date ([Account backup](#account-backup)). No look changes beyond these. Until
 a task lands, the code keeps today's behavior.
 
+## Visual Stage Amendment — Bundle 1, 2026-12-14
+
+From the visual stage
+[`PROMOTION_MAP.md`](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md)
+and the real-use [`DECISION.md`](brainstorming/2026-11-10-real-use-feedback/DECISION.md)
+("Part inventory", "Before the first visual phase", "Visual task size",
+"Visual stage bundle 1"), with the mockup
+[`DECISION.md`](brainstorming/2026-11-10-default-theme-concept/DECISION.md)
+and the Korean-first [`DECISION.md`](brainstorming/2026-11-17-korean-first/DECISION.md).
+Phase 57: the new default theme replaces the old `griddo` look; only visible
+themes apply and the app shows light only
+([Architecture Decisions](#architecture-decisions) 10 and 17); Korean is the
+default language with English as a device setting, and the copy resources,
+particles, dates and the composition guard follow
+[Copy and Localization](#copy-and-localization); a development-only parts
+catalog route ([Routes](#routes)). Phase 58: the Change staged type command
+exists in the database and `DataStore` with no caller (SCHEMA). Screens not
+yet redrawn keep their structure on the new values. Until a task lands, the
+code keeps today's behavior.
+
 ## Inbox/Triage SPEC Approval Receipt
 
 - **Gate:** the complete production-adapted Inbox/Triage amendment in this
@@ -176,8 +196,9 @@ a task lands, the code keeps today's behavior.
 | Scheduling | `pg_cron` + `pg_net` | Supabase extensions | Daily guest cleanup; from Phase 52 the daily backup and summary calls to the function |
 | Monitoring | Healthchecks.io | — | Phase 52: emails the owner on a failed or missing daily backup summary and a missed monthly restore check |
 | Hosting | Vercel Hobby | — | Static/client app from `main`; no Next.js server code |
-| Theming | next-themes | latest | Dark/Light mode with system preference detection |
-| Dates | date-fns | 4.x | Date arithmetic — aging, urgency, calendar rendering |
+| Theming | next-themes | latest | Dark/Light mode; until the link is published the app shows light only (Decision 10) |
+| Fonts | Hanken Grotesk, Pretendard Variable (default theme, from Phase 57) | — | Latin and Korean UI text; SIL Open Font License; per-theme faces in DESIGN_TOKENS |
+| Dates | date-fns | 4.x | Date arithmetic — aging, urgency, calendar rendering; display goes through the locale date formatter ([Copy and Localization](#copy-and-localization)) |
 | State Management | Zustand | 5.x | Lightweight client state — edit mode, sidebar, drag state, calendar view |
 | Animation | Motion (Framer Motion) | latest | Jiggle mode, sinking effects, floating animation, vignette, magnet snap |
 | Drag & Drop | @dnd-kit/core + @dnd-kit/sortable | latest | Grid reordering, calendar scheduling, timeline ordering |
@@ -205,9 +226,9 @@ a task lands, the code keeps today's behavior.
 
 9. **Client state is split by lifetime, not by convenience** — Zustand remains appropriate for cross-cutting application/session UI state, but it is never a second domain database. Durable Nodes, Bits, Breakdown rows, `StagedCandidate` records, versions and archive state live behind the DataStore boundary defined by SCHEMA, in Postgres (S02). The account snapshot (Decision 19) is a disposable app-session cache, never a source of truth. The Inbox target removes candidates and duplicated candidate labels from `triage-store.ts`; candidate display joins the authoritative source Breakdown row. Page-mounted workflow hooks own drafts, placement, archive presentation, and Newly Placed/Undo projections. Only the two Inbox sort directions and the last selected Scratch (feedback F27, Phase 50) use a device-local persisted preference store. See [Inbox/Triage State Ownership](#inboxtriage-state-ownership).
 
-10. **next-themes for dark/light theming** — Dark/Light mode via `next-themes` provider in root layout. Theme token switching is handled through CSS custom properties in `globals.css`, referenced by Tailwind classes. No conditional class logic in components.
+10. **next-themes for dark/light theming** — Dark/Light mode via `next-themes` provider in root layout. Theme token switching is handled through CSS custom properties in `globals.css`, referenced by Tailwind classes. No conditional class logic in components. Until the link is published the app shows light only (from Phase 57): the dark switch is hidden, and neither a stored dark choice nor a system dark preference applies `.dark` (DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)).
 
-11. **Authoritative Inbox/Triage commands; write feel by group** — Ordinary writes follow the four groups in [Write feel](#write-feel) (S15): optimistic with rollback, immediate hide, or server-confirmed, last-write-wins, never resent after an unknown outcome. Inbox/Triage Add, Save, Delete, Stage, Unstage, placement, Undo, Scratch Archive, and Trash Scratch follow SCHEMA's atomic command/result contract. Pending source truth remains visible and locked until `applied`/`already_applied`, `not_applied`, `rejected`, or `conflict` is authoritative. An unknown transport outcome retains the same operation ID and reconciles; it is never treated as success, blindly resent, or compensated one side at a time. These flows require meaningful pending, failure, conflict, and recovery states. No general operation log, journal, outbox, or offline mutation queue is introduced; the pending-write layer (Decision 19) lives only in memory, and a pending write is never persisted or resent.
+11. **Authoritative Inbox/Triage commands; write feel by group** — Ordinary writes follow the four groups in [Write feel](#write-feel) (S15): optimistic with rollback, immediate hide, or server-confirmed, last-write-wins, never resent after an unknown outcome. Inbox/Triage Add, Save, Delete, Stage, Unstage, Change staged type (Phase 58), placement, Undo, Scratch Archive, and Trash Scratch follow SCHEMA's atomic command/result contract. Pending source truth remains visible and locked until `applied`/`already_applied`, `not_applied`, `rejected`, or `conflict` is authoritative. An unknown transport outcome retains the same operation ID and reconciles; it is never treated as success, blindly resent, or compensated one side at a time. These flows require meaningful pending, failure, conflict, and recovery states. No general operation log, journal, outbox, or offline mutation queue is introduced; the pending-write layer (Decision 19) lives only in memory, and a pending write is never persisted or resent.
 
 12. **@dnd-kit with domain-specific input contracts** — Grid, calendar, timeline, and Inbox/Triage use the shared library while preserving domain-specific rules. General Grid DnD retains its existing keyboard support. Inbox placement entry is deliberately Mouse/Touch pointer DnD only in this promotion: Mouse starts after 8px; Touch uses 250ms delay with 5px tolerance. Breakdown rows remain grip-only, while a staged candidate's whole card/row is the activator and uses the pointer-centered `TriageDragToken`. No placement button, keyboard drag mode, destination picker, hidden shortcut, or unfinished alternative is added; keyboard/drag-alternative placement remains deferred.
 
@@ -219,7 +240,7 @@ a task lands, the code keeps today's behavior.
 
 16. **Inbox/Triage DnD opens a guarded placement state machine** — Drag targets distinguish valid, invalid, and pending-confirmation semantics before any write. Release-time hit testing chooses the actual pointer-under target after edge auto-scroll. Direct placement, optional staged Result Title, target-column confirmation, pending/reconciling, failure, and rollback are distinct states owned by the proposed `useTriagePlacement` hook; `useTriageDnd` remains the pointer/drop-intent coordinator. `TriageWorkspace` composes these owners but owns neither persistence nor sequential writes. Full/stale targets disable or end the current flow without alternate-target selection, partial compensation, or silent retry.
 
-17. **Color themes share semantics; presentation changes preserve work** — Color theme remains a second visual axis over dark/light, with the four-theme set `griddo`, `retro-mac`, `neumorphism` and `claymorphism` (feedback F28; Task 241 removed `tiny-desk`, `origami`, `terminal` and `graphite`) and `<html data-color-theme="...">`. Product components consume semantic variables, state attributes, and theme realization components; they do not duplicate routes or branch on theme ID. A theme or future locale change is presentation only: it preserves selected Scratch, Pool state/query, Add/Edit drafts, Explorer path/search/reveal, open Placement/Archive state, operation IDs and pending/reconciling flows, and Newly Placed/Undo. It neither saves, cancels, refetches, navigates, starts a duplicate mutation, nor translates user-authored text. Moving focus to the toggle is an explicit exception to inline-editor valid-blur save; the draft remains open and focus stays on the toggle.
+17. **Color themes share semantics; presentation changes preserve work** — Color theme remains a second visual axis over dark/light, with `<html data-color-theme="...">`. From Phase 57 the set is five: `griddo` (the new default theme, labelled "Grid"), `ink`, `retro-mac`, `neumorphism` and `claymorphism`; only themes on the visible list apply (from Phase 57 only `griddo`; each other theme joins when its skin phase closes), and a device whose stored theme is not visible keeps the stored value but shows the default (DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)). Product components consume semantic variables, fixed `data-*` slots, state attributes and theme realization components; they do not duplicate routes or branch on theme ID, and may read a listed theme presentation setting instead. A theme or locale change is presentation only: it preserves selected Scratch, Pool state/query, Add/Edit drafts, Explorer path/search/reveal, open Placement/Archive state, operation IDs and pending/reconciling flows, and Newly Placed/Undo. It neither saves, cancels, refetches, navigates, starts a duplicate mutation, nor translates user-authored text. Moving focus to the toggle is an explicit exception to inline-editor valid-blur save; the draft remains open and focus stays on the toggle.
 
 18. **Selected Inbox/Triage promotion supersedes the Phase 22 surface assumptions only in its declared scope** — The four-area ratios, system-node route dispatch, global Search Overlay, Archive View, Direct Archive, Calendar behavior, current card foundations, and unrelated responsive scope are retained. The selected topic supersedes invisible developer-only section labels, compact Selected Scratch Context, UI-only candidates, active-column Explorer search, the combined generic placement dialog, the simple archive bar/global confirmation, consumed-row strike-through, Add-on-blur creation, and the claim that Inbox mutations need no pending/error states. The Pool still auto-collapses only on the first printable Breakdown key and honors the per-Scratch manual-reopen exception. Visual behavior is constrained by [Inbox/Triage Visual Decision Prerequisites](#inboxtriage-visual-decision-prerequisites); source absence never deletes selected behavior or authorizes a nearby fallback.
 
@@ -250,6 +271,8 @@ a task lands, the code keeps today's behavior.
 **Search overlay:** Not a route. Triggered by sidebar Search button or keyboard shortcut. Rendered as a portal overlay on any page.
 
 **Edit mode:** Not a route. Toggled via sidebar Pencil button or keyboard shortcut. Visual overlay on the current grid page.
+
+**Parts catalog (development only, from Phase 57):** `/dev/parts` renders every real shared part in the visible themes, light only, in the states its slots allow, with the development language switch (DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)). In a production build the route answers not found and its code is not in the bundle, as with the [development state switch](#development-state-switch).
 
 **System Node surfaces:** Not new routes. The Inbox and Archive View system Nodes use `/grid/[nodeId]`; `GridRuntime` dispatches on `systemRole` to render the Triage workspace or Archive View surface instead of the standard grid.
 
@@ -308,7 +331,7 @@ a task lands, the code keeps today's behavior.
 - **Content:** Nodes only. No Bits at Level 0.
 - **Sidebar:** Permanent narrow icon rail, always visible, identical across all levels. Icons: Home (top-most, on every route; feedback F21, Phase 50), account icon (right below Home, S23; [Account icon and modal](#account-icon-and-modal-sidebar-not-a-route)), from Phase 52 `Backup` (right below the account icon; [Account backup](#account-backup)), + (add), Pencil (edit toggle), Search, Calendar (top); Trash, dark/light Theme toggle, Color Theme toggle (bottom). Phase 47 adds the account icon and Phase 50 the every-route Home button; whichever lands second keeps the order Home, account icon, `+` (F33). Until Phase 50, Home shows only on Calendar and system-Node routes, as today. No fold/unfold mechanism.
 - **Onboarding:** On first visit (no Nodes exist), show ghost placeholder Nodes with dashed outlines and hint labels ("Try: Work, Personal, Hobbies"). Disappear after first Node creation.
-- **Interactions:** Click Node → navigate to `/grid/[nodeId]`. Dark/light Theme toggle, Color Theme toggle, search overlay, edit mode. DnD enabled (repositioning works outside edit mode).
+- **Interactions:** Click Node → navigate to `/grid/[nodeId]`. Dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle, search overlay, edit mode. DnD enabled (repositioning works outside edit mode).
 - **Visual:** Level 0 background color (`--grid-bg-l0`). Standard grid line density. No depth effects at Level 0.
 
 ### Route: `/grid/[nodeId]` (Level 1-3 Grid)
@@ -567,7 +590,7 @@ files already exist:
 | Explorer path/search | `HierarchyExplorer` owns component-local path and active-column title filtering | `HierarchyExplorer` coordinates path, mode, reveal, and scroll; proposed `grid-explorer-search.ts`, `use-grid-explorer-search.ts`, and `grid-explorer-search-results.tsx` own the Inbox-only full-hierarchy query, request lifecycle, and result body |
 | Placement result/Undo | Explorer renders simplified Node/Bit rows and has no Newly Placed/Undo owner | Existing `NodeCard`/`BitCard` are the actual-record base; proposed `use-triage-newly-placed.ts` owns mounted-page provenance, dependency projection, and Undo availability |
 | Completion/Archive | `use-can-archive-scratch.ts` reads UI candidates; `use-archive-scratch.ts` calls `archiveBit`; `BreakdownPanel` clears selection after a simple global confirmation | Existing `use-archive-scratch.ts` becomes the Archive operation coordinator for page-local blocker recheck, fail-closed recovery-descriptor storage, command dispatch, and reload reconciliation; the approved repository owns durable eligibility/mutation and existing Archive View owns restore |
-| Copy | English strings are distributed across components | Proposed `src/lib/copy/inbox-triage.ts` is the one core-English Inbox/Triage resource owner; shared locale infrastructure remains deferred |
+| Copy | English strings are distributed across components | Proposed `src/lib/copy/inbox-triage.ts` is the one core-English Inbox/Triage resource owner; shared locale infrastructure comes from Phase 57 ([Copy and Localization](#copy-and-localization)) |
 
 `Q-NAME-03` is resolved for this proposed SPEC by the exact Explorer and
 placement owners above. `Q-NAME-04` is resolved by
@@ -2171,12 +2194,42 @@ Toast, app-state and blocking copy has one owner, `src/lib/copy/feedback.ts`
 writes it first creates it under this name. Inbox item status copy stays in
 `src/lib/copy/inbox-triage.ts`.
 
-Shared locale state/provider, EN/KR resources and toggle, localized date/time,
-Korean accessibility/status copy, and Korean theme typography/text-fit QA are
-deferred. They must use shared state rather than duplicate routes or reload the
-page, and a future locale switch must obey the presentation-preservation
-contract above. Cross-surface wrapping, line-count, expansion, and IME visual
-detail remain with the separately deferred text-capacity topic.
+**Locale (from Phase 57; Korean-first DECISION 2026-12-03 and round ②-가;
+real-use DECISION "Visual stage bundle 1", user 2026-12-14).** This replaces
+the earlier deferral of shared locale state, EN/KR resources and the toggle.
+
+- **Language.** Korean (`ko`) is the default UI language and English (`en`)
+  the alternative, with no browser detection. The language is a device
+  preference in `localStorage`, applied before hydration as the color theme
+  is (no flash), and it sets `<html lang>`. Changing it follows the
+  presentation-preservation contract of Architecture Decision 17. The
+  visible switch lives in the account dialog, drawn in the account phase;
+  until then the parts catalog has a development switch. The first-visit
+  guide phase checks that a reader who cannot read Korean finds the switch.
+- **Resources.** Copy lives in typed resources under `src/lib/copy/`, one
+  interface per module with a Korean and an English value for every key.
+  Korean values come from `2026-11-17-korean-first/copy/ko-copy.tsv`, column
+  확정, with its English pair. A screen's strings move into the resources in
+  the phase that redraws it (Phase 57: the shared groups 공통 and 날짜 and the
+  parts it restyles); until then a screen keeps its English literals.
+  User-authored text is never a resource string and is never translated.
+- **Particles.** After a name the user typed, the particle is chosen from the
+  name's last Hangul syllable (을/를, 이/가, 은/는, 과/와 …); a name ending in a
+  Latin letter, digit or symbol gets the paired form (을(를)); the word for
+  the item's kind is dropped ("'캠핑'을 만들었어요"). One helper owns this.
+- **Dates and times.** One formatter owns every displayed date and time, per
+  language: Korean `11월 28일`, `2일 전 추가`, `오후 5:00`, `오전 10시`,
+  weekday letters `일 월 화 수 목 금 토`, `30일 뒤`; `D-5` and `D-DAY`
+  unchanged. Which day a week starts on belongs to the Calendar phase.
+- **Composition guard.** In every text field, Enter during IME composition
+  (`isComposing`, or `keyCode` 229) never submits, commits or moves focus;
+  one shared guard owns the check, and every Enter handler and implicit form
+  submit uses it.
+- **Text fit.** Korean text breaks by word (`word-break: keep-all`); a slot
+  grows rather than its text being shortened.
+
+Korean accessibility text follows the same resources. The text-capacity topic
+(wrapping, line counts) stays deferred except for the rules above.
 
 ---
 
@@ -2270,7 +2323,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/layout/grid-runtime.tsx` | Client wrapper: route state, sidebar, breadcrumb, shared DnD boundary, add-flow orchestration |
 | `src/components/layout/add-flow-context.tsx` | Minimal React context — pages call `useAddFlow().openAddAtCell(x, y)` to trigger add-flow |
 | `src/components/layout/color-theme-provider.tsx` | Applies the persisted color theme to `<html data-color-theme="...">` |
-| `src/components/layout/color-theme-toggle.tsx` | Color theme picker — the color themes (four from Task 241), swatches, selected check |
+| `src/components/layout/color-theme-toggle.tsx` | Color theme picker — the color themes (four from Task 241; from Phase 57 the visible themes only, the default labelled "Grid"), swatches, selected check |
 | `src/components/calendar/calendar-view-header.tsx` | Shared Calendar weekly/monthly header — title/subtitle, view switch, previous/today/next controls |
 | `src/lib/db/datastore.ts` | `DataStore` interface — the abstraction boundary between app code and storage |
 | `src/lib/db/supabase-client.ts` *(Phase 42)* | Browser Supabase client: project URL, publishable key, session persistence |
@@ -2309,12 +2362,15 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-display-delay.ts` *(Phase 49)* | Presentation-only `DISPLAY_DELAY_MS` delay; never decides success (F02) |
 | `src/lib/feedback/item-status.ts` *(Phase 49)* | Item status and glyph vocabulary: which glyph a status shows, and that only `?` and `!` add emphasis (F02, F03) |
 | `src/lib/feedback/forced-item-status.ts` *(Phase 49)* | Production-safe read seam of the [development state switch](#development-state-switch): `useForcedItemStatus(itemKey)` returns `null` unless the development panel registered, and the item key scheme the panel and the Inbox surfaces share (F30) |
-| `src/lib/color-themes.ts` *(Phase 49)* | The one non-client list of color theme ids, the default and the storage key, read by the store and the no-flash script (F28, ISSUE-20-01) |
+| `src/lib/color-themes.ts` *(Phase 49)* | The one non-client list of color theme ids, the default and the storage key, read by the store and the no-flash script (F28, ISSUE-20-01); from Phase 57 also the visible list |
 | `src/hooks/use-toast-anchor.ts` *(Phase 49)* | The toast stack's offset from the breadcrumb and its drag translucency (F12) |
 | `src/stores/toast-anchor-store.ts` *(Phase 49)* | The bottom of the shown breadcrumb and whether a Grid drag is active, written by `grid-runtime.tsx` and read by `use-toast-anchor.ts`; reset when the Grid layout unmounts (F12) |
 | `src/components/feedback/app-toaster.tsx` *(Phase 49)* | The app's one `sonner` Toaster: top-left anchor, at most three visible, status-token kinds, a close control on warnings and failures (F12, F15) |
 | `src/components/feedback/toast-icons.tsx` *(Phase 49)* | The Toaster's ✓, `!` and `×` icons, and `offlineToastIcon` (Lucide `wifi-off`), which the offline write-attempt warning passes as its `icon` so Task 232's helper reuses it (F15, F18) |
 | `src/lib/dev/state-switch.ts`, `src/components/dev/state-switch-panel.tsx` *(Phase 49, development only)* | [Development state switch](#development-state-switch) (F30) |
+| `src/lib/locale/` *(Phase 57)* | Language ids, default and storage key read by the store and the no-flash script; the particle helper; the date and time formatter; the composition guard ([Copy and Localization](#copy-and-localization)) |
+| `src/app/dev/parts/` *(Phase 57, development only)* | The parts catalog ([Routes](#routes)) |
+| `scripts/visual-compare/`, `scripts/dev-fixtures/board-data.js` *(Phase 57, development only)* | The board comparison tool and the board-data fixture (PLANNING_STANDARD §5.4); never part of the app bundle |
 | `src/components/layout/home-button.tsx`, `src/hooks/use-breadcrumb-reveal.ts` *(Phase 50)* | Sidebar Home button and the breadcrumb reveal state: triggers, hiding, `Esc`, drag (F21–F25) |
 | `src/components/layout/sidebar-icon-button.tsx` *(Phase 50)* | The sidebar rail's shared icon button, which `home-button.tsx` and the rail entries use |
 | `src/hooks/use-document-title.ts` *(Phase 50)* | Sets each page's tab title ([Feedback copy](#feedback-copy)) |
