@@ -256,8 +256,12 @@ the "Toast place" setting), `switch` is `data-part="seg"` (user, 2026-12-14,
 | Others | `data-urgency` (values set by the card family phase), `data-tail` (`left` `up` `down` `right`), `data-s` (`ok` `warn` `fail`), `data-sidebar-zone` (`a` `b` `c`), `data-sidebar-key`, `data-sort`, `data-c` (Node colour index) |
 
 Phase 57 gives the tier-1 parts it restyles their slots: button, field and
-reason, check and radio, dialog and alert, menu (item, reason), toast (timer,
-close), tooltip (balloon), loader, count. The Inbox `data-triage-role` and
+reason, dialog and alert, menu (item, reason), toast (close), tooltip
+(balloon), loader. The popover takes the new tokens only; its surface name
+comes with its first composite user. Check, radio and count have no shared part in the
+code; each gets its slots when its first user builds it (the create dialog,
+card and sidebar phases), and the toast's `timer` slot comes with the line
+timer in the menus phase. The Inbox `data-triage-role` and
 `data-triage-state` bindings stay until the 아이디어 phase maps them.
 
 ### Fonts (default theme)
@@ -1736,7 +1740,7 @@ token, value, recipe fallback, placeholder control, or implementation task.
 | `D-LENS` | Neumorphism ASC/DESC water-lens polish remains deferred because its source is absent. | Future user visual decision before any realization |
 | `D-LOCALE` | Shared locale resources/provider/toggle, localized date/status/accessibility copy, and Korean typography/text-fit QA remain deferred. The core English copy foundation stays in scope. | Resumed from Phase 57 by the visual stage (SPEC [Copy and Localization](SPEC.md#copy-and-localization) "Locale"; [Visual Stage Contract](#visual-stage-contract-from-phase-57) fonts) |
 | `D-KEYBOARD` | Keyboard or other drag-alternative placement entry remains deferred; add no placeholder button, shortcut, command, or hidden action now. | Future accessibility brainstorming and approval |
-| `D-TEXT` | Cross-surface wrapping, line counts, expansion, and editor IME visual details remain with their separate topic. | Resume only through that named topic and its approval |
+| `D-TEXT` | Cross-surface wrapping, line counts, expansion, and editor IME visual details remain with their separate topic. | Resume only through that named topic and its approval; from Phase 57, `keep-all`, slot growth and the composition guard are in force (SPEC [Copy and Localization](SPEC.md#copy-and-localization)) |
 
 ### Evidence and fidelity boundary
 

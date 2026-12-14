@@ -156,28 +156,29 @@ tasks).
   Both the no-flash script and the theme store hold this, with tests
   (user, 2026-12-14).
 - **Parts catalog:** the tier-1 parts that exist in the code today (button,
-  text input, dialog and confirm dialog, toast, tooltip, popover, check,
-  dropdown menu, date picker, count badge, …) take the new tokens here and
-  appear in the catalog, compared with the board; the tier-1 parts not in
-  the code (segmented toggle, searchable select, context menu, overflow cue)
-  and every tier-2 part are built by their first user. One user visual
+  text input, dialog and confirm dialog, popover, tooltip, dropdown menu,
+  toast, status icon and loader, date picker, scroll area) take the new
+  tokens here and appear in the catalog, compared with the board; the
+  tier-1 parts not in the code (segmented toggle, check, searchable select,
+  context menu, count badge, overflow cue) and every tier-2 part are built by
+  their first user. One user visual
   judgment = one stage where the user judges a rendered result against the
   board (one group of catalog parts, one render check of the token table);
   the trial #8 judgment needs five, otherwise phase 2 continues the count
   (DECISION "After Phases 55 and 56").
 - **DB:** none: theme and language stay device preferences (user,
   2026-12-14). Phase 58 runs beside it.
-- **Carried:** the Next.js 16.5.x security release (DECISION "After Phases 55
-  and 56"): if its advisory applies to this app, it ships at once as its own
-  one-task app phase with the full gate and a production check — it takes the
-  next free number (59), states "Waits for: none" and runs before Phase 57,
-  as Phase 41 ran before Phase 35; if it does not apply, the upgrade is
-  Phase 57's first task (Task 276), a small task of its own before the
-  comparison tool (user, 2026-12-14, (C); amends the 2026-12-13 wording "the
-  first visual phase's first task takes it").
+- **Next.js security release** (DECISION "After Phases 55 and 56", replaced
+  2026-12-14): `/run-phase 57` reads the advisory and records it; an
+  advisory that applies (App Router or RSC request handling, a dynamic
+  render path) with high or critical severity ships at once as Phase 59
+  (Task 276), even while Phase 57 is open, and merges first; anything else
+  waits for the checks before the link (§3.15). Phase 57 holds no Next.js
+  task.
 - **Trials (ledger-header lines written by `/run-phase`):** Phase 57: #8
   continued with safeguards (a)–(d), #11, #3 confirmation. Phase 58: #12
-  two tracks, #3 confirmation. This `/craft-docs` is the test of #10: every
+  two tracks, run in the #8 way (one session with `worker` and `expert`
+  subagents and the same safeguards; #12 "builds on #8"), #3 confirmation. This `/craft-docs` is the test of #10: every
   check a PLANNING_STANDARD §5.2 row names is in the task's Verification.
 
 ### 3.1a Phase 58 (db): the one-step staging type change command
@@ -340,7 +341,8 @@ tasks).
 
 R22 (sign-in branding) comes last (DECISION "Publish line"). Before the link:
 the free-plan pause (Phase 48 mi-6) and the growth of never-cleaned Archive
-data and backups are checked with the user.
+data and backups are checked with the user, and Next.js moves to the latest
+patch of the time (user, 2026-12-14).
 
 ## 4. DB work windows
 
@@ -458,4 +460,7 @@ Every active row of `Issues_Deferred.md` on 2026-12-14:
   contents, judgment count and trial lines added). The canonical draft's
   proposals (A)–(F) were decided as recommended with advisory review 3
   (the mixed-screen rule, the composition-guard field list, no local board
-  address in the public repository).
+  address in the public repository). Flow review (three rounds, Gap 0)
+  answered with advisory review 4: W5 (가), the Next.js handling replaced
+  (Phase 59 only for an applying high or critical advisory, otherwise before
+  the link), W12 and W13 approved.

@@ -884,6 +884,11 @@ from these notes (`Issues_Deferred.md` row).
     goes to the user beside the reviewer's own words.
   - **A worker count in the per-task line** (`workers <n>`), since three
     Phase 55 tasks ran without the `worker` half unnoticed.
+  - **An advisory session comes back** beside the next task if a defect of a
+    kind an advisory review would have caught is found after acceptance
+    (same judgment, recorded in claude-workflow #8; added here by the visual
+    stage's `/craft-docs`, 2026-12-14, where the flow review found it
+    missing).
 - **Fewer user stops: a two-track trial.** Phase 55 stopped 22 times in six
   tasks; one was a visual check, about seven carried a real choice, and about
   fourteen were go-aheads or acceptances on the evidence, mostly "as
@@ -932,13 +937,27 @@ from these notes (`Issues_Deferred.md` row).
   pages, `next/navigation`, `next/font`, no Next.js server code). If it
   applies, it ships at once as a one-task app-lane phase with the full gate
   and a production check; if not, the first visual phase's first task takes
-  it. **Amended (user, 2026-12-14, "Visual stage bundle 1" (C)):** if it
-  applies, that phase takes the next free number (59), states "Waits for:
-  none" and runs before Phase 57; if not, the upgrade is Phase 57's first
-  task (Task 276), a small task of its own before the comparison tool. The
-  2026-12-12 "first task builds the comparison tool" meant the tool comes
-  before any surface work, so a version step ahead of it does not contradict
-  it.
+  it. **Replaced (user, 2026-12-14, on the advisory session's review 4,
+  after "not very urgent; check once before the launch"):** the session
+  that starts Phase 57 (`/run-phase 57`) reads the advisory and writes one
+  ledger line (applies or not, severity, why); an advisory that comes late
+  or during Phase 57 is read when it comes, by the same rule. If it applies
+  to this app **and** its severity is high or critical, it ships at once as
+  Phase 59 (Task 276 alone, "Waits for: none", the full gate, a production
+  check after the merge); Phase 59 starts even while Phase 57 is open,
+  merges first, and Phase 57 then takes `main`. Otherwise (it does not
+  apply, or it is low or moderate) nothing is added to Phase 57: "Next.js to
+  the latest patch of the time" joins the checks before the link. **The test
+  of "applies" is corrected:** "no Next.js server code" (2026-12-13) was
+  incomplete. The app has no middleware, server action, `next/image` or
+  static export, but `/grid/[nodeId]` is a dynamic route, so on Vercel the
+  Next.js server (App Router, React Server Components) handles requests;
+  advisories of the kind that reach App Router apps without server
+  functions of their own (as the December 2025 RSC one did) apply. So an
+  advisory applies when it reaches App Router or RSC request handling or a
+  dynamic render path; one only about middleware, image optimization or
+  server actions does not. The site is reachable on the internet before the
+  link is published, so high and critical do not wait.
 - **Workflow findings:** not urgent now. Both trials run as ledger-header
   trial lines, so no skill changes first; this session comments on #8 and
   files the two-track trial as a finding. The user opens a workflow session
@@ -1004,7 +1023,9 @@ review 1, "ok"; each the recommendation unless noted):**
     rebuilds a part removes that part's hidden-theme CSS and the theme-only
     assertions of its tests, keeping behavior and role checks without a
     theme; the first skin phase removes the rest before it draws.
-  - (C) The Next.js release: see the amended paragraph above.
+  - (C) The Next.js release: superseded the same day by the replaced
+    paragraph above (Phase 59 only for an applying high or critical
+    advisory; otherwise a check before the link).
   - (D) The Change staged type command has no reconcile function: after an
     unknown outcome the client refetches the snapshot and classifies the
     rows by the command's matrix rule. Phase 58's client task unit-tests the
@@ -1023,8 +1044,20 @@ review 1, "ok"; each the recommendation unless noted):**
     the contrast minimum) is fixed in that task with the smallest change, and
     one that only looks awkward goes to the phase that redraws the screen;
     the composition-guard task lists every text field it covers, with the
-    count, and tests each; the public repository carries no local board
-    address.
+    count, and tests each; the token inventory copied into the public
+    repository carries no local board address (boards are cited by
+    repository, commit and route).
+- **Flow review answers (user, 2026-12-14, on the advisory session's review
+  4):** W5 — Phase 57 uses the 공통 and 날짜 copy only in the parts it
+  restyles and in the parts catalog; today's screens keep their English until
+  redrawn (as (마) of the map). W9 — the Next.js paragraph above, replaced.
+  W12 and W13 — the two lines added after the flow review (the advisory
+  session coming back, under "After Phases 55 and 56"; Phase 58 running the
+  two-track trial in the #8 way, in the map) are approved as diffs, under the
+  global rule that a requirement-changing decision is committed after the
+  user approves its diff. Added: Phase 58's advance go-ahead becomes a ledger
+  Decision line at its `/run-phase`, so the working session has a recorded
+  basis for not stopping.
 
 ## Gaps closed after the audit (user, 2026-11-11)
 

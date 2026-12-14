@@ -1103,7 +1103,7 @@ stores. Validation failure writes nothing.
 | Delete Breakdown | `operationId`, row ID/`expectedVersion`, and owner Scratch ID/`scratchExpectedVersion`. Require the exact active/unconsumed row, active Scratch, and no candidate; never auto-unstage or cascade a candidate. | Hard-delete only that row and increment the owning Scratch version once. Postcondition: row absent, candidate absent, and Scratch at `scratchExpectedVersion + 1`. | Exact absence plus next Scratch version = applied. Exact active row/source versions plus candidate absence = not applied. Any later row/candidate/Scratch revision or lifecycle = rejected/conflict. The in-place deleting projection remains until terminal. |
 | Stage | `operationId`, preallocated `candidateId`, `scratchBitId`, source row ID/`expectedVersion`, `resultType`. Require active Scratch, matching active source row, exact row version, candidate ID absent, and unique `sourceBreakdownId` absent. | Insert the exact `stagedCandidates` row at version 1 and increment the still-unconsumed source row version once. Postcondition: candidate ID/source/type/lifecycle/version 1 exists and source is unconsumed at `expectedVersion + 1`. | Exact candidate v1 plus source next version = applied. No candidate plus source at the exact original version/lifecycle = not applied. Candidate recreation at a later version, candidate absence after Unstage, or any other source/candidate revision = conflict/rejected; Retry cannot restage after a later Unstage. |
 | Unstage | `operationId`, candidate ID/`candidateExpectedVersion`, and source row ID/`sourceExpectedVersion`. Require the exact staged candidate and matching unconsumed source. | Delete only the candidate and increment the source row version once; content, `createdAt`, `order`, and `consumedAt` do not change. Postcondition: candidate absent and source unconsumed at `sourceExpectedVersion + 1`. | Candidate absent plus source next version = applied. Exact candidate/source base versions = not applied. A later Stage, placement, edit, deletion, or other revision = conflict. |
-| Change staged type (Phase 58) | `operationId`, `scratchBitId`, candidate ID/`candidateExpectedVersion`, source row ID/`sourceExpectedVersion`, and the intended `resultType`, which must differ from the candidate's. Require an active Inbox-parented Scratch, the exact staged candidate of that source at its version, and the matching unconsumed source at its version. | Update only the candidate: `resultType` to the intended type, `createdAt` and `updatedAt` to the transaction timestamp (so it sorts first in its new subsection), `version` + 1; increment the source row version once (content, `order`, `createdAt` and `consumedAt` unchanged). Postcondition: the same candidate ID at `candidateExpectedVersion + 1` with the intended type, and the source unconsumed at `sourceExpectedVersion + 1`. | Candidate at the next version with the intended type plus source at the next version = applied. Exact base versions with the original type = not applied. Any other candidate or source revision, or their absence (a later Unstage, placement, edit or deletion) = conflict. No reconcile function: after an unknown outcome the client refetches the snapshot and classifies these rows by this rule. |
+| Change staged type (Phase 58) | `operationId`, candidate ID/`candidateExpectedVersion`, source row ID/`sourceExpectedVersion`, and the intended `resultType`, which must differ from the candidate's. As for Unstage, the Scratch is the source's: require it active and Inbox-parented, the exact staged candidate of that source at its version, and the matching unconsumed source at its version. | Update only the candidate: `resultType` to the intended type, `createdAt` and `updatedAt` to the transaction timestamp (so it sorts first in its new subsection), `version` + 1; increment the source row version once (content, `order`, `createdAt` and `consumedAt` unchanged). Postcondition: the same candidate ID at `candidateExpectedVersion + 1` with the intended type, and the source unconsumed at `sourceExpectedVersion + 1`. | Candidate at the next version with the intended type plus source at the next version = applied (the write function answers `already_applied` when it finds this, as Unstage does). Exact base versions with the original type = not applied. Any other candidate or source revision, or their absence (a later Unstage, placement, edit or deletion) = conflict. No reconcile function: after an unknown outcome the client refetches the snapshot and classifies these rows by this rule. |
 | Place staged candidate | `operationId`, preallocated result Node/Bit ID, candidate ID/version, source row ID/version, validated result title/type, target parent ID and expected ancestor chain. Revalidate Scratch/source/candidate identity, title limit, reachable active target/type/path, and an exact free cell immediately before write. | Create the result at the stable ID/cell, set source `consumedAt` to the shared transaction timestamp and increment source version, and delete the candidate. Postcondition requires all three: exact result exists, source is consumed at next version, candidate is absent. | All postconditions = applied; result absent + unchanged source/candidate = not applied; any partial/mismatched state = conflict and never compensation. |
 | Place direct row | Same as staged placement but no candidate: require source active/unconsumed, exact version, and candidate absence. Direct title limits are enforced before and again inside the command (`1–100`: Node/Bit, `101–200`: Bit only, `201–1000`: neither). | Create result and consume/increment source together. Postcondition requires exact result plus consumed source at next version. | Both = applied; neither with unchanged source = not applied; one-sided/mismatched state = conflict. No silent truncation or alternate target. |
 | Undo placement | `operationId`, original stable result/source/candidate IDs, placement post-state versions/timestamps, result creation snapshot, and staged/direct provenance held by the mounted page. Revalidate result lifecycle/direct-record version and creation fields, source consumed state/version, an active owning Scratch (`deletedAt == null` and `archivedAt == null`), candidate uniqueness, and zero surviving descendants/unknown result mutation. An inactive owning Scratch is `rejected` with no write, so Undo never restores a row or recreates a candidate under a trashed or archived Scratch. | Delete the result and restore source to `consumedAt: null` with one version increment. For staged provenance, recreate the original candidate identity/type/`createdAt` at prior candidate version + 1 and `updatedAt = now`; for direct provenance create no candidate. | Complete source restoration plus result absence (and correct staged candidate presence/absence) = applied; an inactive owning Scratch = rejected in both the command and its reconciliation; exact placement post-state with an active owning Scratch = not applied; any mutation/dependency/partial state = conflict. No cascade or best-effort source restore. |
@@ -1245,9 +1245,18 @@ Undo is two, one per provenance:
   complete snake_case rows from the placement's `changes` (the result, the
   source as placed and, for a staged Undo, the candidate as before placement),
   compared with `user_id` dropped on both sides; a Node result is told by its
-  `level` key. `change_staged_type(p_scratch_id, p_candidate_id,
-  p_candidate_expected_version, p_source_breakdown_id,
-  p_source_expected_version, p_result_type)` (Phase 58).
+  `level` key. `change_staged_type(p_candidate_id,
+  p_candidate_expected_version, p_source_id, p_source_expected_version,
+  p_result_type)` (Phase 58) takes Unstage's arguments plus the type and
+  checks in Unstage's order: a type other than `node` or `bit` is
+  `invalid_input` before any lock; a missing source is `invalid_target` when
+  a candidate of that id sits on another source and `conflict` otherwise;
+  the source's Scratch missing is `not_found`; that Scratch inactive or
+  outside the Inbox is `invalid_target` (checked after it is locked; unlike
+  Unstage, since an ordinary Bit trash leaves a Scratch's candidates in
+  place); a candidate on another source is `invalid_target`; its own postcondition found is `already_applied`; a
+  missing candidate or another version of either row is `conflict`; and only
+  with both versions matching is the candidate's own type `invalid_input`.
 - **Results.** A write's `result` is `{id}`: the new row for Add, the
   candidate for Stage, Unstage and Change staged type, the result for a placement, the Scratch for
   Archive and Trash; Undo's is null. A reconcile returns the envelope with a
@@ -1263,7 +1272,8 @@ Undo is two, one per provenance:
   missing or non-Inbox Scratch), as the matrix requires.
 - **Rejection codes.** `not_found`: no Scratch (Add, Save Scratch title,
   Archive, Undo) or no row (Save, Delete), no Scratch or source (Stage,
-  placement), no Scratch, source or candidate (Change staged type).
+  placement), the source's Scratch (Change staged type; a missing source or
+  candidate there is `conflict`, as for Unstage).
   `invalid_target`: a Scratch outside the Inbox or inactive, a
   staged, consumed or other-Scratch row, a source staged under another id, an
   Unstage or Change staged type candidate of another source, a direct source that owns a candidate, an unreachable placement target, a
@@ -1458,8 +1468,9 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   where there is no parent row to lock, it alone keeps two creates out of one
   cell.
 - **Inbox.** Inbox commands lock their Scratch Bit row `for update`.
-  `change_staged_type()` (Phase 58) then locks the source row and the
-  candidate in the order Unstage uses.
+  `change_staged_type()` (Phase 58) finds the Scratch through the source,
+  as `unstage_candidate()` does, then locks the source row and reads the
+  candidate in the same order.
 - **Account.** `ensure_account()` locks the account row (`delete_my_account()` and `cancel_account_deletion()` too, each after the L0 Grid lock). Its demo seed step (Task 237) takes
   the Inbox Grid advisory lock after that row lock, and only for a guest that
   looks empty, so a capture into an Inbox committed by an earlier call cannot
