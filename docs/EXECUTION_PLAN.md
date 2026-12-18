@@ -1536,7 +1536,7 @@ screen phase (expand); no screen changes.
   kind); then the merge. No Edge Function changes. The ledger records each
   step's time and result.
 
-### Task 283: [ ] The Change staged type command (SQL)
+### Task 283: [x] The Change staged type command (SQL)
 
 **Files and actions:**
 - A new migration in `supabase/migrations/`: `change_staged_type(p_candidate_id,
@@ -1556,8 +1556,9 @@ screen phase (expand); no screen changes.
   candidate first in its new subsection; versions + 1 exactly; the refusals
   in SCHEMA's order (`invalid_input` for a bad value; `invalid_target` for a
   candidate on another source; `not_found` for the source's Scratch missing;
-  `invalid_target` for that Scratch trashed (through the ordinary Bit
-  trash, which leaves its candidates), archived or outside the Inbox;
+  `invalid_target` for that Scratch trashed (through `trash_scratch`, before
+  or while the call waits, or a state seeded directly; the ordinary Bit
+  trash refuses an Inbox-parented Bit, MI-1), archived or outside the Inbox;
   `invalid_input` for the same type only with both versions matching) by
   sending the refused request; version mismatches, a missing source and a
   candidate gone after Unstage (`conflict`); the postcondition found
@@ -1588,7 +1589,7 @@ before acceptance.
 
 **Commit message:** `feat(db): add the Change staged type command`.
 
-### Task 284: [ ] The client side, with no caller
+### Task 284: [x] The client side, with no caller
 
 **Files and actions:**
 - `src/lib/db/datastore.ts` (`changeStagedType` with its command and result
