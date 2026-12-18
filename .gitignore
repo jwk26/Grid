@@ -62,3 +62,6 @@ leftsidebar.png
 .playwright-mcp/
 references/
 docs/reviews/phase-*-skill-audit.md
+
+# board comparison tool output (Task 277)
+/scripts/visual-compare/out/

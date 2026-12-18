@@ -53,6 +53,7 @@
     "eslint-config-next": "16.5.1",
     "jsdom": "^29.0.1",
     "pg": "^8.23.1",
+    "playwright": "1.61.1",
     "supabase": "2.121.0",
     "tailwindcss": "^4",
     "typescript": "^5",

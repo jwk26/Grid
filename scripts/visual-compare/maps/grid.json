@@ -1,0 +1,513 @@
+{
+  "surface": "grid",
+  "board": {
+    "stage": ".scr-fit",
+    "hide": [
+      ".fb-strip"
+    ]
+  },
+  "main": {
+    "ready": "main[data-testid=display-level]",
+    "hide": [
+      "nextjs-portal",
+      "[data-state-switch]"
+    ]
+  },
+  "scenes": {
+    "home": {
+      "board": "#/grid/default/home",
+      "main": "/",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "grid",
+        "cell",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "node-progress",
+        "node-due"
+      ],
+      "mainReady": "button[data-triage-role=explorer-card-node]"
+    },
+    "project": {
+      "board": "#/grid/default/project",
+      "main": "/grid/{사이트 개편}",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "grid",
+        "cell",
+        "breadcrumb",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "node-progress",
+        "node-due",
+        "bit-card",
+        "bit-title",
+        "bit-date",
+        "bit-priority",
+        "bit-check",
+        "bit-progress"
+      ],
+      "mainReady": "[data-triage-role=explorer-card-bit]"
+    },
+    "task-open": {
+      "board": "#/task/default/open",
+      "boardWidths": [
+        1920
+      ],
+      "main": "/grid/{사이트 개편}?bit={사이트 개편 › 홈페이지 문구 쓰기}",
+      "entries": [
+        "task-window",
+        "task-title",
+        "task-done-button",
+        "task-more-button",
+        "task-priority",
+        "task-due-quick",
+        "task-due-value",
+        "task-clear-due",
+        "task-progress-ring",
+        "step-row",
+        "step-title",
+        "step-time",
+        "step-dot"
+      ],
+      "mainReady": "[role=dialog][aria-modal=true] [role=checkbox]",
+      "origin": {
+        "board": "[role=dialog].bd-win",
+        "main": "[role=dialog][aria-modal=true]"
+      }
+    }
+  },
+  "entries": [
+    {
+      "name": "sidebar",
+      "kind": "chrome",
+      "board": {
+        "selector": "nav.sb",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "aside",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-button",
+      "kind": "chrome",
+      "board": {
+        "selector": "nav.sb .sb-btn",
+        "key": "attr:data-key"
+      },
+      "main": {
+        "selector": "aside button[aria-label]",
+        "key": "attr:aria-label",
+        "keyMap": {
+          "Home": "home",
+          "Add item": "add",
+          "Search": "search",
+          "Inbox": "inbox",
+          "Calendar": "calendar",
+          "Archive View": "archive",
+          "Trash": "trash",
+          "Change color theme": "appearance",
+          "Account": "account"
+        }
+      }
+    },
+    {
+      "name": "grid",
+      "kind": "chrome",
+      "board": {
+        "selector": "main.main .grid",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "main[data-testid=display-level] div.grid[data-level]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "cell",
+      "kind": "chrome",
+      "board": {
+        "selector": "main.main .grid .cell",
+        "key": "order",
+        "limit": 1
+      },
+      "main": {
+        "selector": "main[data-testid=display-level] .grid-cell-container",
+        "key": "order",
+        "limit": 1
+      }
+    },
+    {
+      "name": "breadcrumb",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": "[class*=crumb]",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "nav[aria-label=Breadcrumb]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "node-card",
+      "kind": "item",
+      "board": {
+        "selector": "main.main .grid .node",
+        "key": "text:.node-title",
+        "cell": {
+          "grid": "main.main .grid",
+          "cols": 18,
+          "rows": 9
+        }
+      },
+      "main": {
+        "selector": "button[data-triage-role=explorer-card-node]",
+        "key": "attr:aria-label",
+        "cell": {
+          "closestAttr": "data-position"
+        }
+      }
+    },
+    {
+      "name": "node-title",
+      "kind": "chrome",
+      "parent": "node-card",
+      "compareText": true,
+      "board": {
+        "selector": ".node-title"
+      },
+      "main": {
+        "selector": "[data-triage-role=explorer-card-title]"
+      }
+    },
+    {
+      "name": "node-icon",
+      "kind": "chrome",
+      "parent": "node-card",
+      "board": {
+        "selector": ".node-icon svg"
+      },
+      "main": {
+        "selector": "svg[data-triage-role=explorer-card-icon]"
+      }
+    },
+    {
+      "name": "node-progress",
+      "kind": "chrome",
+      "parent": "node-card",
+      "compareText": true,
+      "board": {
+        "selector": ".node-progress"
+      },
+      "main": {
+        "selector": "[data-triage-role=explorer-card-progress]"
+      },
+      "text": "data"
+    },
+    {
+      "name": "node-due",
+      "kind": "chrome",
+      "parent": "node-card",
+      "compareText": true,
+      "board": {
+        "selector": ".node-due"
+      },
+      "main": {
+        "selector": "[data-triage-role=explorer-card-deadline]"
+      },
+      "text": "data"
+    },
+    {
+      "name": "bit-card",
+      "kind": "item",
+      "board": {
+        "selector": "main.main .grid .bit",
+        "key": "text:.bit-title",
+        "cell": {
+          "grid": "main.main .grid",
+          "cols": 18,
+          "rows": 9
+        }
+      },
+      "main": {
+        "selector": "[data-triage-role=explorer-card-bit]",
+        "key": "text:[data-triage-role=explorer-card-title]",
+        "cell": {
+          "closestAttr": "data-position"
+        }
+      }
+    },
+    {
+      "name": "bit-title",
+      "kind": "chrome",
+      "parent": "bit-card",
+      "compareText": true,
+      "board": {
+        "selector": ".bit-title"
+      },
+      "main": {
+        "selector": "[data-triage-role=explorer-card-title]"
+      }
+    },
+    {
+      "name": "bit-date",
+      "kind": "chrome",
+      "parent": "bit-card",
+      "compareText": true,
+      "board": {
+        "selector": ".bit-date"
+      },
+      "main": {
+        "selector": "[data-triage-role=explorer-card-deadline]"
+      },
+      "text": "data"
+    },
+    {
+      "name": "bit-priority",
+      "kind": "chrome",
+      "parent": "bit-card",
+      "compareText": true,
+      "board": {
+        "selector": ".bit-prio"
+      },
+      "main": {
+        "selector": "[data-triage-role=explorer-card-priority]"
+      }
+    },
+    {
+      "name": "bit-check",
+      "kind": "chrome",
+      "parent": "bit-card",
+      "board": {
+        "selector": ".bit-check"
+      },
+      "main": {
+        "selector": "[data-triage-role=explorer-card-check]"
+      }
+    },
+    {
+      "name": "bit-progress",
+      "kind": "chrome",
+      "parent": "bit-card",
+      "compareText": true,
+      "board": {
+        "selector": ".bit-progress"
+      },
+      "main": {
+        "selector": "[data-triage-role=explorer-card-progress]"
+      },
+      "text": "data"
+    },
+    {
+      "name": "task-window",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog].bd-win",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[role=dialog][aria-modal=true]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "create-title-field",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog] .cr-title",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[role=dialog] input[data-slot=input]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "task-title",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog].bd-win .bd-title",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[role=dialog][aria-modal=true] input[aria-label='Bit title']",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "task-done-button",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog].bd-win .bd-done",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[role=dialog][aria-modal=true] button[aria-label='Mark as complete']",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "task-more-button",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog].bd-win .bd-more",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[role=dialog][aria-modal=true] button[aria-label='More options']",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "task-priority",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog].bd-win .bd-prio",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[role=dialog][aria-modal=true] button[aria-label^='Priority']",
+        "key": "fixed"
+      },
+      "compareText": true
+    },
+    {
+      "name": "task-due-quick",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": "[role=dialog].bd-win .bd-meta-row > .bd-pill",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[role=dialog][aria-modal=true] button.inline-flex.h-7:not([aria-label]):not([data-slot])",
+        "key": "order"
+      }
+    },
+    {
+      "name": "task-due-value",
+      "kind": "chrome",
+      "compareText": true,
+      "text": "data",
+      "board": {
+        "selector": "[role=dialog].bd-win .bd-meta-row .bd-anchor .bd-pill",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[role=dialog][aria-modal=true] button.inline-flex.h-7[data-slot=popover-trigger]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "task-clear-due",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog].bd-win .bd-clear",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[role=dialog][aria-modal=true] button[aria-label='Clear deadline']",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "task-progress-ring",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog].bd-win .bd-ring",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[role=dialog][aria-modal=true] [role=img]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "step-row",
+      "kind": "item",
+      "board": {
+        "selector": "[role=dialog].bd-win .bd-steps .bd-chunk",
+        "key": "text:.bd-chunk-title"
+      },
+      "main": {
+        "selector": "[role=dialog][aria-modal=true] div.relative.flex.items-start",
+        "key": "text:p.cursor-text"
+      }
+    },
+    {
+      "name": "step-title",
+      "kind": "chrome",
+      "parent": "step-row",
+      "board": {
+        "selector": ".bd-chunk-title"
+      },
+      "main": {
+        "selector": "p.cursor-text"
+      },
+      "compareText": true
+    },
+    {
+      "name": "step-time",
+      "kind": "chrome",
+      "parent": "step-row",
+      "board": {
+        "selector": ".bd-chunk-time"
+      },
+      "main": {
+        "selector": "p.text-xs"
+      },
+      "compareText": true,
+      "text": "data"
+    },
+    {
+      "name": "step-dot",
+      "kind": "chrome",
+      "parent": "step-row",
+      "board": {
+        "selector": ".bd-dot"
+      },
+      "main": {
+        "selector": "[role=checkbox]"
+      }
+    }
+  ],
+  "parts": {
+    "create-title-field": {
+      "widths": [
+        "1920x960"
+      ],
+      "board": "#/create/default/bit-new",
+      "main": "/grid/{사이트 개편}",
+      "mainSteps": [
+        {
+          "click": "aside button[aria-label='Add item']"
+        },
+        {
+          "click": "text=New Bit"
+        },
+        {
+          "waitFor": "[role=dialog][data-slot=dialog-content]"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "entries": [
+        "create-title-field"
+      ],
+      "origin": {
+        "board": "[role=dialog] .cr-title",
+        "main": "[role=dialog] input[data-slot=input]"
+      }
+    }
+  }
+}

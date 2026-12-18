@@ -1,0 +1,458 @@
+// Task 277: the board comparison tool (PLANNING_STANDARD §5.4 "Comparison tool and task size").
+// Development only, never in the app bundle. It renders a final-board scene and the same `main`
+// screen 1:1 at one viewport, pairs their elements (fixed `data-*` slots, else a per-surface map in
+// maps/), and lists computed-style differences by category with side-by-side crops.
+//
+// Needs:
+//   Node 22.18 or later (it runs the .ts modules directly) and Playwright's Chromium
+//                    (`pnpm exec playwright install chromium` once, if it is missing);
+//   GRID_BOARD_DIR   a local checkout of jwk26/grid-final-board at d32fc5f, clean, with node_modules
+//                    (the tool starts its Vite server itself and stops it at the end);
+//   main's dev server on a local URL (--main, default http://localhost:3000) and local Supabase.
+// The keys come from `supabase status -o env` and are never printed. Each run seeds one new guest
+// through scripts/dev-fixtures/board-data.js and reuses it only within that run (the seed's times
+// follow the moment the guest is made; user, 2026-12-18).
+//
+// Usage (from the repository root):
+//   GRID_BOARD_DIR=<dir> node scripts/visual-compare/run.mjs screen --map grid [--scene home] [--width 1920x960] [--main <url>] [--out <name>]
+//   GRID_BOARD_DIR=<dir> node scripts/visual-compare/run.mjs part --map grid --part create-title-field [...]
+//   GRID_BOARD_DIR=<dir> node scripts/visual-compare/run.mjs outline --map grid --scene home --side board|main [--width ...] [--root <selector>]
+//   node scripts/visual-compare/run.mjs serve [--out <name>] [--port 8278]
+// Without --scene every scene of the map runs; without --width every width the scene lists.
+// Output: scripts/visual-compare/out/<name>/ (git-ignored; default name "latest"): report.html,
+// summary.json, and per scene and width report.json, board.png, main.png and crops/.
+//
+// Map files (maps/<surface>.json): see maps/README.md.
+import { execFileSync, spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import net from "node:net";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import { captureInPage, SLOT_VALUES } from "./capture.mjs";
+import { compareScene, formatCounts, STYLE_PROPERTIES } from "./compare.ts";
+import { createHash } from "node:crypto";
+import { buildBoardUrl, expandMainPath, foldChildren, isLocalUrl, parseArgs, parseWidth, sceneWidths } from "./plan.ts";
+import { renderReport } from "./report.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "../..");
+const BOARD_COMMIT = "d32fc5f";
+const BOARD_SETTLE_MS = 2400; // urgent cards blink for about 1.8 s after load (§5.4)
+const MAIN_SETTLE_MS = 2400;
+const MAX_CROPS = 80;
+
+const args = parseArgs(process.argv.slice(2));
+const command = args._[0];
+
+function fail(message) {
+  console.error(`visual-compare: ${message}`);
+  process.exit(1);
+}
+
+function assertLocalUrl(url, what) {
+  if (!isLocalUrl(url)) fail(`${what} must be local (localhost or 127.0.0.1), not ${url}`);
+}
+
+function loadMap(name) {
+  const file = path.join(HERE, "maps", `${name}.json`);
+  if (!existsSync(file)) fail(`no map ${file}`);
+  return JSON.parse(readFileSync(file, "utf8"));
+}
+
+function checkBoardCheckout(dir) {
+  if (!dir) fail("set GRID_BOARD_DIR to a local checkout of jwk26/grid-final-board");
+  const git = (...a) => execFileSync("git", ["-C", dir, ...a], { encoding: "utf8" }).trim();
+  const head = git("rev-parse", "HEAD");
+  if (!head.startsWith(BOARD_COMMIT)) fail(`the board checkout is at ${head.slice(0, 7)}, not ${BOARD_COMMIT}`);
+  if (git("status", "--porcelain", "--untracked-files=no")) fail("the board checkout has local changes");
+}
+
+async function freePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      server.close(() => resolve(port));
+    });
+    server.on("error", reject);
+  });
+}
+
+async function waitForHttp(url, timeoutMs) {
+  const until = Date.now() + timeoutMs;
+  while (Date.now() < until) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) return;
+    } catch {
+      // not up yet
+    }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  throw new Error(`${url} did not answer within ${timeoutMs} ms`);
+}
+
+async function startBoard(dir) {
+  const port = await freePort();
+  const child = spawn("pnpm", ["exec", "vite", "--port", String(port), "--strictPort", "--host", "127.0.0.1"], {
+    cwd: dir,
+    detached: true,
+    stdio: "ignore",
+  });
+  const stop = () => {
+    try {
+      process.kill(-child.pid, "SIGTERM");
+    } catch {
+      // already gone
+    }
+  };
+  process.on("exit", stop);
+  // Ctrl-C or a kill skips "exit" by default; stop the detached Vite server and leave.
+  for (const signal of ["SIGINT", "SIGTERM"]) {
+    process.on(signal, () => {
+      stop();
+      process.exit(130);
+    });
+  }
+  const url = `http://127.0.0.1:${port}`;
+  await waitForHttp(`${url}/`, 30_000);
+  return { url, stop };
+}
+
+function localSupabase() {
+  const text = execFileSync("pnpm", ["exec", "supabase", "status", "-o", "env"], {
+    cwd: ROOT,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  });
+  const env = {};
+  for (const line of text.split("\n")) {
+    const i = line.indexOf("=");
+    if (i > 0) env[line.slice(0, i)] = line.slice(i + 1).replace(/^"|"$/g, "");
+  }
+  if (!env.API_URL || !env.PUBLISHABLE_KEY) fail("local Supabase is not running (`supabase status` gave no keys)");
+  assertLocalUrl(env.API_URL, "Supabase");
+  return { supabaseUrl: env.API_URL, publishableKey: env.PUBLISHABLE_KEY };
+}
+
+// One new guest for this run (board-data.js), from a same-origin page the app does not run on, so
+// the app makes no guest of its own.
+async function seedGuest(context, mainUrl, supabase) {
+  const page = await context.newPage();
+  await page.goto(`${mainUrl}/privacy.html`);
+  await page.evaluate(() => localStorage.clear());
+  await page.addScriptTag({ path: path.join(ROOT, "scripts/dev-fixtures/board-data.js") });
+  const seeded = await page.evaluate((options) => window.griddoBoardData.seed(options), supabase);
+  await page.close();
+  return seeded;
+}
+
+async function confirmGuest(page, supabase, userId) {
+  const stored = await page.evaluate((key) => {
+    try {
+      return JSON.parse(localStorage.getItem(key) ?? "null")?.user?.id ?? null;
+    } catch {
+      return null;
+    }
+  }, `sb-${new URL(supabase.supabaseUrl).hostname.split(".")[0]}-auth-token`);
+  if (stored !== userId) fail("the app did not open the seeded guest (its stored user id differs)");
+}
+
+async function settle(page, side, map, viewport, settleMs) {
+  const hide = map[side]?.hide ?? [];
+  if (hide.length) await page.addStyleTag({ content: `${hide.join(", ")} { display: none !important; }` });
+  // Park the pointer off the Grid, or an empty cell shows its `+` (§5.4).
+  await page.mouse.move(viewport.width - 1, viewport.height - 1);
+  await page.mouse.move(-10, -10);
+  await page.waitForTimeout(settleMs);
+  const env = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const loaded = [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/["']/g, ""));
+    const failed = [...document.fonts].filter((f) => f.status === "error").map((f) => f.family.replace(/["']/g, ""));
+    return {
+      fontsStatus: document.fonts.status,
+      fonts: [...new Set(loaded)].sort(),
+      fontsFailed: [...new Set(failed)].sort(),
+      theme: document.documentElement.getAttribute("data-color-theme"),
+    };
+  });
+  if (env.fontsStatus !== "loaded" || env.fontsFailed.length) {
+    console.warn(`warning: ${side} fonts ${env.fontsStatus}; failed: ${env.fontsFailed.join(", ") || "none"}`);
+  }
+  return env;
+}
+
+async function runSteps(page, steps = []) {
+  for (const step of steps) {
+    if (step.click) await page.locator(step.click).first().click();
+    else if (step.press) await page.keyboard.press(step.press);
+    else if (step.waitFor) await page.locator(step.waitFor).first().waitFor({ timeout: 10_000 });
+    else if (step.wait) await page.waitForTimeout(step.wait);
+  }
+}
+
+function sideSpec(map, side, entries, withSlots, scene) {
+  return {
+    stage: map[side]?.stage ?? null,
+    scope: map[side]?.scope ?? null,
+    origin: scene.origin?.[side] ?? null,
+    entries: entries
+      .filter((e) => e[side])
+      .map((e) => ({ name: e.name, kind: e.kind, parent: e.parent, compareText: e.compareText, text: e.text, ...e[side] })),
+    slots: withSlots ? SLOT_VALUES : null,
+    properties: STYLE_PROPERTIES,
+  };
+}
+
+async function crop(page, clip, viewport, file) {
+  const pad = 6;
+  const x = Math.max(0, clip.x - pad);
+  const y = Math.max(0, clip.y - pad);
+  const width = Math.min(viewport.width - x, clip.width + pad * 2);
+  const height = Math.min(viewport.height - y, clip.height + pad * 2);
+  if (width < 2 || height < 2) return null;
+  await page.screenshot({ path: file, clip: { x, y, width, height } });
+  return path.basename(file);
+}
+
+// A readable start plus a short hash, so two long names never share a file.
+const slug = (s) =>
+  `${
+    s
+      .normalize("NFC")
+      .replace(/[^\p{L}\p{N}]+/gu, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 32) || "x"
+  }-${createHash("sha1").update(s).digest("hex").slice(0, 6)}`;
+
+async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene, width, ids, outDir, label, isPart }) {
+  const viewport = parseWidth(width);
+  const board = buildBoardUrl(boardUrl, scene.board, width, scene.boardWidths);
+  const mainPath = expandMainPath(scene.main, ids);
+  const entries = scene.entries.map((name) => {
+    const entry = map.entries.find((e) => e.name === name);
+    if (!entry) fail(`scene ${label} names an unknown entry ${name}`);
+    return entry;
+  });
+  const dir = path.join(outDir, label);
+  mkdirSync(path.join(dir, "crops"), { recursive: true });
+
+  const boardContext = await browser.newContext({ viewport: board.viewport, colorScheme: "light", deviceScaleFactor: 1 });
+  const boardPage = await boardContext.newPage();
+  await boardPage.goto("about:blank"); // a hash change does not reload the board (§5.4)
+  await boardPage.goto(board.url);
+  await runSteps(boardPage, scene.boardSteps);
+  const boardEnv = await settle(boardPage, "board", map, board.viewport, BOARD_SETTLE_MS);
+
+  const mainPage = await mainContext.newPage();
+  await mainPage.setViewportSize(viewport);
+  await mainPage.goto("about:blank");
+  await mainPage.goto(`${mainUrl}${mainPath}`);
+  if (map.main?.ready) await mainPage.locator(map.main.ready).first().waitFor({ timeout: 20_000 });
+  // The shell appears before the account's rows; a scene names what proves its data is drawn.
+  if (scene.mainReady) await mainPage.locator(scene.mainReady).first().waitFor({ timeout: 20_000 });
+  if (scene.mainSteps?.length) await mainPage.waitForTimeout(MAIN_SETTLE_MS);
+  await runSteps(mainPage, scene.mainSteps);
+  const mainEnv = await settle(mainPage, "main", map, viewport, MAIN_SETTLE_MS);
+
+  // A part compares its one element: no page-wide slot search (stage B review 6).
+  const withSlots = !isPart && map.slots !== false;
+  const boardCap = await boardPage.evaluate(captureInPage, sideSpec(map, "board", entries, withSlots, scene));
+  const mainCap = await mainPage.evaluate(captureInPage, sideSpec(map, "main", entries, withSlots, scene));
+  const empty = { board: boardCap.empty, main: mainCap.empty };
+  for (const side of ["board", "main"]) {
+    if (empty[side].length) console.warn(`warning: ${label} ${side}: no element for ${empty[side].join(", ")}`);
+  }
+
+  const slotNames = new Set(
+    [...boardCap.elements, ...mainCap.elements].filter((e) => e.name.startsWith("slot ")).map((e) => e.name),
+  );
+  const compareEntries = [
+    ...entries.map((e) => ({ name: e.name, kind: e.kind, text: e.text })),
+    ...[...slotNames].map((name) => ({ name, kind: "chrome" })),
+  ];
+  const raw = compareScene(compareEntries, boardCap.elements, mainCap.elements);
+  const report = foldChildren(raw, entries);
+
+  await boardPage.screenshot({ path: path.join(dir, "board.png") });
+  await mainPage.screenshot({ path: path.join(dir, "main.png") });
+
+  // Crops: every element with an appearance difference, and every element found on one side only.
+  const wanted = new Set([
+    ...report.appearance.map((d) => `${d.name}\u0000${d.key}`),
+    ...report.unpaired.map((d) => `${d.name}\u0000${d.key}`),
+    ...report.data.filter((d) => d.reason.startsWith("only-")).map((d) => `${d.name}\u0000${d.key}`),
+  ]);
+  const crops = {};
+  for (const [side, page, cap, vp] of [
+    ["board", boardPage, boardCap, board.viewport],
+    ["main", mainPage, mainCap, viewport],
+  ]) {
+    const seen = new Set();
+    let made = 0; // per side, so a busy board leaves main its crops too
+    for (const el of cap.elements) {
+      const id = `${el.name}\u0000${el.key}`;
+      if (!wanted.has(id) || seen.has(id) || made >= MAX_CROPS) continue;
+      seen.add(id);
+      const file = await crop(page, el.clip, vp, path.join(dir, "crops", `${slug(el.name)}--${slug(el.key)}--${side}.png`));
+      if (file) {
+        crops[id] = { ...crops[id], [side]: `crops/${file}` };
+        made++;
+      }
+    }
+  }
+
+  await boardContext.close();
+  await mainPage.close();
+
+  const result = {
+    label,
+    scene: { board: scene.board, main: scene.main },
+    width,
+    boardViewport: `${board.viewport.width}x${board.viewport.height}`,
+    boardAt1920: board.at1920,
+    boardScale: Math.round(boardCap.scale * 1000) / 1000,
+    fonts: { board: boardEnv, main: mainEnv },
+    empty,
+    report,
+  };
+  writeFileSync(path.join(dir, "report.json"), `${JSON.stringify(result, null, 2)}\n`);
+  return { ...result, crops };
+}
+
+async function withBrowsers(fn, { seed = true } = {}) {
+  checkBoardCheckout(process.env.GRID_BOARD_DIR);
+  const mainUrl = (args.main ?? "http://localhost:3000").replace(/\/$/, "");
+  assertLocalUrl(mainUrl, "main");
+  if (seed) await waitForHttp(`${mainUrl}/privacy.html`, 10_000).catch(() => fail(`main does not answer at ${mainUrl}`));
+  const supabase = seed ? localSupabase() : null;
+  const boardServer = await startBoard(process.env.GRID_BOARD_DIR);
+  const browser = await chromium.launch();
+  try {
+    const mainContext = await browser.newContext({ colorScheme: "light", deviceScaleFactor: 1 });
+    // The board side of `outline` needs no guest (each one spends the local hourly limit).
+    if (!seed) return await fn({ browser, mainContext, boardUrl: boardServer.url, mainUrl, ids: {} });
+    const seeded = await seedGuest(mainContext, mainUrl, supabase);
+    const check = await mainContext.newPage();
+    await check.goto(`${mainUrl}/`);
+    await check.waitForTimeout(1500);
+    await confirmGuest(check, supabase, seeded.userId);
+    await check.close();
+    return await fn({ browser, mainContext, boardUrl: boardServer.url, mainUrl, ids: seeded.ids });
+  } finally {
+    await browser.close();
+    boardServer.stop();
+  }
+}
+
+async function screenOrPart() {
+  const mapName = args.map ?? fail("--map is required");
+  const map = loadMap(mapName);
+  let jobs;
+  if (command === "part") {
+    const part = map.parts?.[args.part] ?? fail(`map ${mapName} has no part ${args.part}`);
+    jobs = sceneWidths(part, args.width).map((width) => ({ scene: part, width, label: `part-${args.part}@${width}` }));
+  } else {
+    const names = args.scene ? [args.scene] : Object.keys(map.scenes);
+    jobs = names.flatMap((name) => {
+      const scene = map.scenes[name] ?? fail(`map ${mapName} has no scene ${name}`);
+      return sceneWidths(scene, args.width).map((width) => ({ scene, width, label: `${name}@${width}` }));
+    });
+  }
+  const outDir = path.join(HERE, "out", args.out ?? "latest");
+  rmSync(outDir, { recursive: true, force: true });
+  mkdirSync(outDir, { recursive: true });
+
+  const results = await withBrowsers(async (env) => {
+    const done = [];
+    for (const job of jobs) {
+      const result = await compareOne({ ...env, map, scene: job.scene, width: job.width, outDir, label: job.label, isPart: command === "part" });
+      console.log(`${job.label}${result.boardAt1920 ? " (board at 1920)" : ""}: ${formatCounts(result.report.counts)} · pairs ${result.report.pairs}`);
+      done.push(result);
+    }
+    return done;
+  });
+  const summary = results.map((r) => ({
+    label: r.label,
+    boardAt1920: r.boardAt1920,
+    counts: r.report.counts,
+    pairs: r.report.pairs,
+    empty: r.empty,
+    theme: r.fonts.main.theme,
+  }));
+  writeFileSync(path.join(outDir, "summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
+  writeFileSync(path.join(outDir, "report.html"), renderReport({ map: mapName, results }));
+  console.log(`report: ${path.relative(ROOT, path.join(outDir, "report.html"))} (serve with: node scripts/visual-compare/run.mjs serve)`);
+}
+
+async function outline() {
+  const map = loadMap(args.map ?? fail("--map is required"));
+  const scene = map.scenes[args.scene] ?? map.parts?.[args.scene] ?? fail(`no scene ${args.scene}`);
+  const side = args.side === "main" ? "main" : "board";
+  const width = args.width ?? sceneWidths(scene)[0];
+  await withBrowsers(async ({ browser, mainContext, boardUrl, mainUrl, ids }) => {
+    let page;
+    let viewport = parseWidth(width);
+    if (side === "board") {
+      const board = buildBoardUrl(boardUrl, scene.board, width, scene.boardWidths);
+      viewport = board.viewport;
+      const context = await browser.newContext({ viewport, colorScheme: "light" });
+      page = await context.newPage();
+      await page.goto(board.url);
+      await runSteps(page, scene.boardSteps);
+    } else {
+      page = await mainContext.newPage();
+      await page.setViewportSize(viewport);
+      await page.goto(`${mainUrl}${expandMainPath(scene.main, ids)}`);
+      if (map.main?.ready) await page.locator(map.main.ready).first().waitFor({ timeout: 20_000 });
+      await page.waitForTimeout(MAIN_SETTLE_MS);
+      await runSteps(page, scene.mainSteps);
+    }
+    await settle(page, side, map, viewport, side === "board" ? BOARD_SETTLE_MS : MAIN_SETTLE_MS);
+    const text = await page.evaluate((rootSel) => {
+      const lines = [];
+      const skip = new Set(["path", "circle", "line", "polyline", "rect", "ellipse", "polygon"]);
+      const walk = (n, d) => {
+        if (lines.length > 600) return;
+        const r = n.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) return;
+        const cls = typeof n.className === "string" ? n.className.trim().split(/\s+/).filter((c) => c.length < 28).slice(0, 3).join(".") : "";
+        const attrs = [...n.attributes]
+          .filter((a) => a.name.startsWith("data-") || ["role", "aria-label", "placeholder"].includes(a.name))
+          .map((a) => `[${a.name}${a.value ? `=${a.value.slice(0, 28)}` : ""}]`)
+          .join("");
+        const own = [...n.childNodes].filter((c) => c.nodeType === 3).map((c) => c.textContent.trim()).join(" ").slice(0, 30);
+        if (!skip.has(n.tagName.toLowerCase())) {
+          lines.push(`${"  ".repeat(Math.min(d, 14))}${n.tagName.toLowerCase()}${cls ? `.${cls}` : ""}${attrs}${own ? ` "${own}"` : ""} ${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+        }
+        for (const c of n.children) walk(c, d + 1);
+      };
+      walk(rootSel ? document.querySelector(rootSel) : document.body, 0);
+      return lines.join("\n");
+    }, args.root ?? null);
+    console.log(text);
+  }, { seed: side === "main" });
+}
+
+function serve() {
+  const outDir = path.join(HERE, "out", args.out ?? "latest");
+  const port = Number(args.port ?? 8278);
+  const types = { ".html": "text/html; charset=utf-8", ".png": "image/png", ".json": "application/json" };
+  createServer((req, res) => {
+    const rel = decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/^\/+/, "") || "report.html";
+    const file = path.resolve(outDir, rel);
+    if (!file.startsWith(outDir) || !existsSync(file)) {
+      res.writeHead(404).end("not found");
+      return;
+    }
+    res.writeHead(200, { "Content-Type": types[path.extname(file)] ?? "application/octet-stream" });
+    res.end(readFileSync(file));
+  }).listen(port, "127.0.0.1", () => console.log(`http://127.0.0.1:${port}/report.html`));
+}
+
+if (command === "screen" || command === "part") await screenOrPart();
+else if (command === "outline") await outline();
+else if (command === "serve") serve();
+else fail("command: screen | part | outline | serve (see the header of run.mjs)");

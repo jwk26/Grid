@@ -1,0 +1,59 @@
+# Comparison maps
+
+One JSON file per surface (`grid.json` …), read by `run.mjs --map <name>`. A map pairs board
+elements with `main` elements where the fixed `data-*` slots (DESIGN_TOKENS Visual Stage Contract)
+do not pair them yet; slot pairs are found without a map entry. A later task replaces an entry
+with slots once both sides carry them.
+
+```jsonc
+{
+  "board": { "stage": ".scr-fit", "hide": [".fb-strip"] },          // scaled stage; board chrome to hide
+  "main": { "ready": "main[data-testid=display-level]",              // wait for this before steps
+            "hide": ["nextjs-portal", "[data-state-switch]"] },      // dev-only chrome to hide
+  "scenes": {
+    "<name>": {
+      "board": "#/grid/default/home",            // board route, without a width suffix
+      "boardWidths": [1920],                     // optional: widths the board draws (default 1920, 1280, 1024);
+                                                 //   another width keeps the board at 1920 ("board at 1920")
+      "main": "/grid/{사이트 개편}",               // main path; {title path} takes the fixture's id
+      "widths": ["1920x960", "1024x768"],        // optional, this is the default
+      "boardSteps": [], "mainSteps": [],         // optional: { "click" | "press" | "waitFor": …, "wait": ms }
+      "mainReady": "…",                          // optional: an element that proves main drew its data
+      "origin": { "board": "…", "main": "…" },   // optional: top-left of this element is (0, 0) for
+                                                 //   top-level entries (a window; a part itself)
+      "entries": ["sidebar", "node-card", …]     // map entries compared in this scene
+    }
+  },
+  "parts": { "<name>": { …same fields as a scene, usually one entry… } },
+  "entries": [
+    {
+      "name": "node-card",
+      "kind": "item",              // item: a data row or card (one-sided = data difference, its text is data);
+                                   // chrome: the UI frame (one-sided = unpaired, its text is copy)
+      "parent": "…",               // optional: look inside each element of that entry; key = parent's key
+      "compareText": true,         // optional: compare the element's text
+      "text": "data",              // optional: a chrome entry whose text is data (a date, a count):
+                                   //   a difference goes to data, not copy
+      "board": { "selector": "…", "key": "text:.node-title", "cell": { "grid": "…", "cols": 18, "rows": 9 } },
+      "main":  { "selector": "…", "key": "attr:aria-label", "cell": { "closestAttr": "data-position" },
+                 "keyMap": { "Home": "home" }, "limit": 1 }
+    }
+  ]
+}
+```
+
+A child entry's offsets are measured from its parent's element, so a card in another cell does not
+move its children; top-level entries are measured from `origin` (default: the board's stage or the
+page). An entry that matches nothing on a side is printed as a warning and named in the report.
+
+Labels in English: `main` has few fixed slots yet, so some selectors and the sidebar `keyMap` use
+its English `aria-label`s and button text (`Add item`, `New Bit`, `Bit title` …). A task that moves
+those strings into the Korean resources (Task 280 and later) updates this map in the same commit;
+the "no element" warning shows where.
+
+Keys: `fixed` (one element), `order` (index), `text`, `text:<selector>`, `attr:<name>`. Chrome is keyed
+by role or order, data items by their text (Task 277 review finding 12): UI copy changes with the
+Korean resources (Task 280), item titles do not.
+
+To write a map, print a scene's DOM with
+`node scripts/visual-compare/run.mjs outline --map <name> --scene <scene> --side board|main [--root <selector>]`.
