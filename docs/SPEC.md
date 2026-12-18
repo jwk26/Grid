@@ -2176,13 +2176,13 @@ translate user-authored content.
 
 ## Copy and Localization
 
-Core English Inbox/Triage system copy has one proposed owner:
+Core English Inbox/Triage system copy has one owner:
 `src/lib/copy/inbox-triage.ts`. Components consume typed entries for section
 identity, actions, validation, lifecycle reasons, statuses, live-region text,
-and accessible names instead of adding new distributed string literals. This
-module is a target absent from current production, not a claim of an existing
-file. It resolves `Q-NAME-04` and is included in File Organization and Key File
-Paths.
+and accessible names instead of adding new distributed string literals. The
+module exists in production (English only; it takes the Korean and English
+shape below in the phase that redraws the Ideas screen). It resolves
+`Q-NAME-04` and is included in File Organization and Key File Paths.
 
 The core owner does not choose exact wording where a `VQ-*` prerequisite below
 reserves it for the user. It may define keys and approved semantic roles while

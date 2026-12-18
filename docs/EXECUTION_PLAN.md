@@ -1373,7 +1373,12 @@ switch's `STATE_SWITCH_MARKER` check does).
   "English copy" (from the Korean's meaning, never the old 영문 원문; the
   names on screen) and asks the user only about the rows that rule cannot
   settle (Korean-first DECISION "English copy follows the Korean", user
-  2026-12-14); other rows wait for their screen's phase. They are used only in the parts Tasks 281–282 restyle and
+  2026-12-14); other rows wait for their screen's phase. The existing
+  English-only modules `src/lib/copy/feedback.ts` and
+  `src/lib/copy/inbox-triage.ts` stay as they are; the new shape applies to
+  the modules this task creates for the moved groups, and those two move in
+  the phases that redraw their screens (plan fix at the start, user,
+  2026-12-18). They are used only in the parts Tasks 281–282 restyle and
   in the catalog; today's screens keep their English until redrawn (W5,
   user 2026-12-14).
 - The development language switch in the development state switch panel
