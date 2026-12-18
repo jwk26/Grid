@@ -354,6 +354,16 @@ export const FUNCTION_CASES: Record<string, FunctionCases> = {
       title: "before + changes equals after for Stage, Unstage and their rejections",
     },
   },
+  change_staged_type: {
+    crossAccount: {
+      file: "change-staged-type.db.test.ts",
+      title: "is refused for another account's candidate and source, with nothing of theirs in changes",
+    },
+    changeSet: {
+      file: "change-staged-type.db.test.ts",
+      title: "before + changes equals after for Change staged type and its refusals",
+    },
+  },
   place_staged_candidate: {
     crossAccount: {
       file: "placement-commands.db.test.ts",
