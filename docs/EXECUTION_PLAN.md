@@ -1217,18 +1217,19 @@ on 279's tokens and 280's resources; all of them touch `globals.css` or
   git-ignored output folder. `playwright` becomes a development dependency
   (`cross-lane`); for the `main` side the tool installs `board-data.js` and
   reuses its signed-in session.
-- `scripts/dev-fixtures/board-data.js`: signs in a fresh local fixture user
-  (its own label, so the account holds only its system Nodes) and seeds the
-  board's Korean demo world through the app's own write functions: the guest
-  seed (`supabase/migrations/20261038000000_demo_seed.sql`, read, not
-  changed) with the Korean names and corrections of
-  `2026-11-17-korean-first/copy/ko-demo.tsv`; deadlines become dates
-  relative to the seed time; ages and "n일 전" (server `mtime` and
-  `createdAt`) cannot be backdated from the app lane, so the tool lists them
-  as data differences (PLANNING_STANDARD §5.4). A second run starts from an
-  empty account of the same label. It refuses non-local page and Supabase
-  URLs as `inbox-triage.js` does; usage in its header (install, seed, the ids
-  it returns).
+- `scripts/dev-fixtures/board-data.js`: gives the browser a fresh local
+  guest, whose first `ensure_account` copies the guest seed
+  (`supabase/migrations/20261038000000_demo_seed.sql`, read, not changed)
+  exactly as a first visit does, ages, "n일 전", archived and trashed times
+  and consumed Breakdown rows included (user, 2026-12-18, Task 277 Q1; it
+  replaces a labelled fixture user written function by function, which could
+  not backdate server `mtime` and `createdAt`). The `ko-demo.tsv`
+  corrections bring the board to the seed, so the seed is the world; the
+  board-only items (휴지통's invented rows, 아카이브's projects, the invented
+  아이디어 rows) are added by the phase that redraws those screens. Every run
+  starts from a new guest. It refuses non-local page and Supabase URLs as
+  `inbox-triage.js` does; usage in its header (install, seed, the ids it
+  returns).
 - `.gitignore`: the tool's output folder.
 
 **Dependencies:** Phase 57's lifecycle gate.
@@ -1247,7 +1248,11 @@ list; the fixture refuses a non-local URL.
 **Verification:** gate; the agent's runs on 3 scenes (`#/grid/default/home`,
 `#/grid/default/project`, `#/task/default/open`) × Default × 2 widths
 (1920×960, 1024×768) = 6 screen comparisons plus 1 part comparison, with the
-difference counts per category in the ledger; a test or run that the fixture
+difference counts per category in the ledger (a board row drawn only at 1920,
+such as `#/task/default/open`, is compared at 1024 with `main` at 1024×768
+against the board's 1920 picture, inside its window only, marked "board at
+1920"; Tasks 281 and 282 use the same rule and set their counts in their work
+plans; user, 2026-12-18, Task 277 Q2); a test or run that the fixture
 refuses a non-local URL.
 
 **Commit message:** `feat(dev): add the board comparison tool and the board-data fixture`.

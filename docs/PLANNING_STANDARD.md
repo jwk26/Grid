@@ -546,7 +546,8 @@ row of its scope is unassigned.
 **Same data before comparing.** Compare with the same data, state, theme,
 mode and viewport. The board draws one Korean demo world that follows the
 guest seed (`copy/ko-demo.tsv`). The board-data fixture reproduces that
-world through the app's own write functions; until a surface's scenes have
+world through the app's own guest entry (a fresh local guest, whose first
+`ensure_account` copies the seed; user, 2026-12-18, Task 277); until a surface's scenes have
 it, data differences are listed apart from appearance differences and never
 counted as matches or misses.
 
