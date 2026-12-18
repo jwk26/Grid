@@ -64,6 +64,15 @@ export const unstageCandidateCommandSchema = z.object({
   sourceExpectedVersion: commandVersionSchema,
 }).strict();
 
+export const changeStagedTypeCommandSchema = z.object({
+  operationId: repositoryOperationIdSchema,
+  candidateId: z.string().uuid(),
+  candidateExpectedVersion: commandVersionSchema,
+  sourceBreakdownId: z.string().uuid(),
+  sourceExpectedVersion: commandVersionSchema,
+  resultType: z.enum(["node", "bit"]),
+}).strict();
+
 export const placementCommandShape = {
   operationId: repositoryOperationIdSchema,
   resultId: z.string().uuid(),
@@ -176,6 +185,20 @@ export const unstageCandidateResultSchema = z.object({
   candidate: stagedCandidateSchema.nullable(),
   source: scratchBreakdownSchema.nullable(),
 }).strict();
+
+export const changeStagedTypeResultSchema = z.union([
+  z.object({
+    operationId: repositoryOperationIdSchema,
+    status: repositoryOperationStatusSchema,
+    candidate: stagedCandidateSchema.nullable(),
+    source: scratchBreakdownSchema.nullable(),
+    rejection: z.object({ code: z.string(), table: z.string().optional(), limit: z.number().optional() }).strict().optional(),
+  }).strict(),
+  z.object({
+    operationId: repositoryOperationIdSchema,
+    outcome: z.literal("unknown"),
+  }).strict(),
+]);
 
 export const placementResultSchema = z.object({
   operationId: repositoryOperationIdSchema,

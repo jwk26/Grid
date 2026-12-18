@@ -1,6 +1,7 @@
 import {
   addBreakdownCommandSchema,
   archiveScratchCommandSchema,
+  changeStagedTypeCommandSchema,
   deleteBreakdownCommandSchema,
   directPlacementCommandSchema,
   directPlacementUndoCommandSchema,
@@ -17,6 +18,8 @@ import type {
   AddBreakdownResult,
   ArchiveScratchCommand,
   ArchiveScratchResult,
+  ChangeStagedTypeCommand,
+  ChangeStagedTypeResult,
   DataStore,
   DeleteBreakdownCommand,
   DeleteBreakdownResult,
@@ -38,6 +41,7 @@ import type {
   UnstageCandidateCommand,
   UnstageCandidateResult,
 } from "@/lib/db/datastore";
+import { changeStagedTypeVerdict } from "@/lib/db/change-staged-type-verdict";
 import { placementUndoVerdict } from "@/lib/db/placement-undo-verdict";
 import { buildNodeTitlePath, sortChunks, sortGridItems } from "@/lib/db/read-helpers";
 import {
@@ -173,6 +177,7 @@ type CommandWriteKey =
   | "reconcileStageCandidate"
   | "unstageCandidate"
   | "reconcileUnstageCandidate"
+  | "changeStagedType"
   | "placeStagedCandidate"
   | "reconcileStagedPlacement"
   | "placeDirectBreakdown"
@@ -237,6 +242,7 @@ export const WRITE_FUNCTION: Record<OrdinaryWriteKey | CommandWriteKey, string> 
   reconcileStageCandidate: "reconcile_stage_candidate",
   unstageCandidate: "unstage_candidate",
   reconcileUnstageCandidate: "reconcile_unstage_candidate",
+  changeStagedType: "change_staged_type",
   placeStagedCandidate: "place_staged_candidate",
   reconcileStagedPlacement: "reconcile_place_staged_candidate",
   placeDirectBreakdown: "place_direct_breakdown",
@@ -250,6 +256,9 @@ export const WRITE_FUNCTION: Record<OrdinaryWriteKey | CommandWriteKey, string> 
   trashScratch: "trash_scratch",
   reconcileTrashScratch: "reconcile_trash_scratch",
 };
+
+// The Change staged type refusals that can follow from rows the client no longer has.
+const STATE_DEPENDENT_CHANGE_TYPE_REFUSALS = new Set(["not_found", "invalid_target"]);
 
 const chunkUpdateSchema = chunkSchema.omit({ id: true, parentId: true }).partial();
 
@@ -936,6 +945,70 @@ export function createSupabaseStore(
     candidate: view().stagedCandidates.get(command.candidateId) ?? null,
     source: view().scratchBreakdowns.get(command.sourceBreakdownId) ?? null,
   });
+  const changeTypeResult = (command: ChangeStagedTypeCommand, envelope: Envelope): ChangeStagedTypeResult => ({
+    operationId: command.operationId,
+    status: envelope.status,
+    candidate: view().stagedCandidates.get(command.candidateId) ?? null,
+    source: view().scratchBreakdowns.get(command.sourceBreakdownId) ?? null,
+    ...rejectionOf(envelope),
+  });
+
+  // Change staged type (Phase 58) has no reconcile function (SCHEMA atomic command matrix), so an
+  // unknown outcome is settled here: the snapshot store's own refetch after the unknown outcome is
+  // awaited, and only a read that settles (`applied`; not `unsettled`, `failed`, `rejected`, or
+  // none after a reset) is classified by the matrix rule from the base it loaded. Otherwise the
+  // answer is `unknown`. No second call and no read of its own on this path (CLAUDE.md Rule 6).
+  const changeStagedType = async (command: ChangeStagedTypeCommand): Promise<ChangeStagedTypeResult> => {
+    const parsed = changeStagedTypeCommandSchema.parse(command);
+    const fn = commandCalls.changeStagedTypeCall(parsed);
+    const outcome = await snapshot.command({
+      key: sourceKey(parsed.sourceBreakdownId),
+      send: () => callWrite(client(), fn.name, fn.args),
+    });
+    switch (outcome.outcome) {
+      case "applied":
+        // `already_applied` carries the current candidate and source rows, so no refetch.
+        return changeTypeResult(parsed, outcome.envelope as Envelope);
+      case "rejected": {
+        const envelope = outcome.envelope as Envelope;
+        // A conflict's envelope carries no deleted id: when it lacks the candidate or the source
+        // (a later Unstage, placement or deletion), the view would keep the gone row, so the
+        // answer reads the snapshot once. So does a state-dependent refusal (the Scratch or the
+        // source gone): the snapshot store has already started that read, and `refetch()` joins
+        // it while it is in flight (after it has landed, one more read starts; the rows are right
+        // either way).
+        const carries = (table: "staged_candidates" | "scratch_breakdowns", rowId: string) =>
+          envelope.changes[table]?.upserted.some((row) => row.id === rowId) ?? false;
+        const stale =
+          envelope.status === "conflict"
+            ? !carries("staged_candidates", parsed.candidateId) || !carries("scratch_breakdowns", parsed.sourceBreakdownId)
+            : STATE_DEPENDENT_CHANGE_TYPE_REFUSALS.has(envelope.rejection?.code ?? "");
+        if (stale) await snapshot.refetch();
+        return changeTypeResult(parsed, envelope);
+      }
+      case "error":
+        throw outcome.error instanceof Error ? outcome.error : new Error(String(outcome.error));
+      case "unknown": {
+        // A gateway error (408, 502, 503, 504) or a lost connection ends the request at the
+        // client while the server transaction may still run: a read before its commit then
+        // classifies `not_applied` and the write lands after it. The same command sent again at
+        // those versions answers `already_applied`, so nothing is doubled; a caller that offers
+        // Retry keeps the operation id (SCHEMA §Repository Operation Contract).
+        const settled = outcome.refetched ? await outcome.refetched : "unsettled";
+        if (settled !== "applied") return { operationId: parsed.operationId, outcome: "unknown" };
+        const base = snapshot.getBase();
+        const candidate = base.stagedCandidates.get(parsed.candidateId);
+        const source = base.scratchBreakdowns.get(parsed.sourceBreakdownId);
+        return {
+          operationId: parsed.operationId,
+          status: changeStagedTypeVerdict(parsed, { candidate, source }),
+          candidate: candidate ?? null,
+          source: source ?? null,
+        };
+      }
+    }
+  };
+
   const placementResult = (
     command: DirectPlacementCommand & { candidateId?: string },
     envelope: Envelope,
@@ -1030,6 +1103,7 @@ export function createSupabaseStore(
       await refetchIfAlreadyApplied(envelope);
       return unstageResult(parsed, envelope);
     },
+    changeStagedType,
     placeStagedCandidate: async (command) => {
       const parsed = stagedPlacementCommandSchema.parse(command);
       const envelope = await runCommand(scratchKey(parsed.scratchBitId), commandCalls.placeStagedCall(parsed));
