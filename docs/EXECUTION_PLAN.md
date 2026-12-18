@@ -1549,6 +1549,9 @@ screen phase (expand); no screen changes.
   (the transaction time) and `version` + 1 on the candidate and `version` + 1
   on the source; the result envelope and refusal codes as SCHEMA lists. No
   reconcile function.
+- `src/lib/db/database.types.ts`: regenerated with `pnpm db:types` after the
+  migration (`supabase/tests/types.db.test.ts` checks it against the
+  migrations, so this task's `pnpm test:db` needs it).
 - `supabase/tests/`: a suite for the command: both directions applied; the
   candidate first in its new subsection; versions + 1 exactly; the refusals
   in SCHEMA's order (`invalid_input` for a bad value; `invalid_target` for a
@@ -1588,10 +1591,11 @@ before acceptance.
 ### Task 284: [ ] The client side, with no caller
 
 **Files and actions:**
-- `src/lib/db/database.types.ts` (generated), `datastore.ts`
-  (`changeStagedType` with its command and result types),
-  `supabase-command-calls.ts`, `supabase-store.ts` (the call; the envelope
-  applied to the snapshot base), Zod for the command (SCHEMA §Zod), and a
+- `src/lib/db/datastore.ts` (`changeStagedType` with its command and result
+  types, on the types Task 283 regenerated), `supabase-command-calls.ts`,
+  `supabase-store.ts` (the call; the envelope applied to the snapshot base),
+  Zod for the command in `command-schemas.ts` beside the other Inbox
+  commands (SCHEMA §Zod), and a
   pure classifier of the snapshot rows (applied, not applied, conflict) by
   the matrix rule, with tests.
 - The unknown-outcome path: the snapshot store's refetch after the unknown
@@ -1737,7 +1741,7 @@ This register covers every implementation/test path declared by two or more task
 | `archive-coordinator` | `src/hooks/use-archive-scratch.ts`; `src/hooks/use-archive-scratch.test.ts` | 161, 162, 171A |
 | `runtime-fixture-test` | `src/components/layout/grid-runtime.test.tsx` | 101, 163; proposed P31-R01 only after Q03 repair approval; 244, 248, 249; Phase 51: 252, 253 (conditional) |
 | `saas-db-tests` | `supabase/tests/helpers/*`; `supabase/tests/coverage.db.test.ts` | 213, 216, then every task that adds a database function; Phases 52–54: 256, 257, 260, 261, 265; Phase 58: 283 |
-| `saas-zod` | `src/lib/db/schema.ts`; `src/lib/db/schema.test.ts`; `src/lib/db/boundary-cases.ts` | 214; 274; Phase 58: 284 |
+| `saas-zod` | `src/lib/db/schema.ts`; `src/lib/db/schema.test.ts`; `src/lib/db/boundary-cases.ts`; `src/lib/db/command-schemas.ts` (Inbox command schemas) | 214; 274; Phase 58: 284 |
 | `saas-snapshot` | `src/lib/db/snapshot-store.ts` and test | 217, 226, 227, 231, 233; 256 (parser test), 258 (`backup` value) |
 | `saas-store` | `src/lib/db/supabase-store.ts` and test | 226, 227, 231, 232, 233, 249 (no-op removal); 274; Phase 58: 284 |
 | `saas-datastore` | `src/lib/db/datastore.ts` | 226, 227, 228, 230; 249, 243 (development-only injection wrapper); 274; Phase 58: 284 |
