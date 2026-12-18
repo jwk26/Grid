@@ -1,0 +1,173 @@
+// griddo board-data fixture (Task 277): the final board's Korean demo world for comparisons.
+//
+// The board draws the guest demo seed (supabase/migrations/20261038000000_demo_seed.sql). A fresh
+// local guest gets exactly that world from the app's own `ensure_account`, ages, "n일 전", archived
+// and trashed times and consumed Breakdown rows included (PLANNING_STANDARD §5.4 "Same data before
+// comparing"; user, 2026-12-18, Task 277 Q1). The board-only items (휴지통's invented rows,
+// 아카이브's projects, the invented 아이디어 rows) are not in the seed.
+//
+// The seed's times follow the moment the guest is made, so start every comparison run with a new
+// guest and reuse it only within that run; a guest reused later shows D-n, urgency and neglect
+// shifted from the board (user, 2026-12-18).
+//
+// Run only against a local dev server and local Supabase. In the Playwright MCP browser:
+//   install: browser_run_code_unsafe with
+//     `async (page) => page.addScriptTag({ path: "scripts/dev-fixtures/board-data.js" })`
+//   seed:    browser_evaluate with `() => window.griddoBoardData.seed({ publishableKey })`
+//            (PUBLISHABLE_KEY from `pnpm exec supabase status -o env`; an argument, never written in
+//            this file), then reload the page so the app opens the new guest.
+// The comparison tool (scripts/visual-compare/) installs and calls it the same way.
+//
+// `supabaseUrl` (default http://127.0.0.1:54321) must be the app's NEXT_PUBLIC_SUPABASE_URL, since
+// the session is stored under a key made from its host. After the reload, confirm that the app
+// opened this guest: `localStorage[storageKey(supabaseUrl)]` holds `userId`, and a returned id opens.
+//
+// What seed() does: signs up a new anonymous user (local captcha is off), calls `ensure_account`
+// as that guest (the copy of the seed), reads `get_snapshot` to confirm the seed arrived, and
+// stores the session where the app's Supabase client reads it. It never takes a secret key and
+// never touches another user. Each call makes a new guest; local Supabase allows 30 anonymous
+// sign-ups per hour per IP, so seed once per comparison run. It returns:
+//   userId, counts { nodes, bits } (every row, trashed and archived included), inboxRoute,
+//   seedTime (browser clock just before the sign-up; the seed's own times come from the server),
+//   ids: id of every active row (and the system Nodes) by title path, Nodes from Home down and a
+//        Bit after its Node, joined by " › " ("사이트 개편", "사이트 개편 › 홈페이지 문구 쓰기",
+//        "Inbox › 주말 여행 아이디어"),
+//   inactive: the same for trashed or archived rows ("사이트 개편 › 콘텐츠 › 삭제한 소개 초안"),
+//   ambiguous: paths that name more than one row (left out of ids and inactive).
+window.griddoBoardData = (() => {
+  const DEFAULT_SUPABASE_URL = "http://127.0.0.1:54321";
+  const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
+  const MARKER_KEYS = ["griddo.session-expired", "griddo.deliberate-sign-out"];
+  const SEP = " › ";
+
+  // supabase-js default: sb-<first label of the host>-auth-token.
+  function storageKey(supabaseUrl) {
+    return `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
+  }
+
+  function assertLocal(supabaseUrl) {
+    if (!LOCAL_HOSTS.includes(location.hostname)) {
+      throw new Error(`Fixture runs only on a local dev server, not ${location.hostname}`);
+    }
+    if (!LOCAL_HOSTS.includes(new URL(supabaseUrl).hostname)) {
+      throw new Error(`Fixture runs only against local Supabase, not ${new URL(supabaseUrl).hostname}`);
+    }
+  }
+
+  async function post(url, headers, body) {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers },
+      body: JSON.stringify(body),
+    });
+    const text = await response.text();
+    let json = null;
+    try {
+      json = text ? JSON.parse(text) : null;
+    } catch {
+      json = null;
+    }
+    return { ok: response.ok, status: response.status, json, text };
+  }
+
+  // Title paths: `ids` for the active rows and the system Nodes, `inactive` for trashed or archived
+  // rows (a path through a trashed or archived Node uses that Node's title as it is).
+  function titlePaths(snapshot) {
+    const nodes = new Map(snapshot.nodes.map((n) => [n.id, n]));
+    const active = (row) => !row.deleted_at && !row.archived_at;
+    const nodePath = (n) => {
+      const parts = [];
+      for (let at = n; at; at = at.parent_id ? nodes.get(at.parent_id) : null) parts.unshift(at.title);
+      return parts.join(SEP);
+    };
+    const lists = { ids: new Map(), inactive: new Map() };
+    const add = (row, key) => {
+      const seen = active(row) ? lists.ids : lists.inactive;
+      seen.set(key, seen.has(key) ? null : row.id);
+    };
+    for (const n of snapshot.nodes) add(n, nodePath(n));
+    for (const b of snapshot.bits) {
+      const parent = nodes.get(b.parent_id);
+      if (parent) add(b, `${nodePath(parent)}${SEP}${b.title}`);
+    }
+    const ambiguous = [];
+    const settle = (seen) => {
+      const out = {};
+      for (const [key, id] of seen) {
+        if (id === null) ambiguous.push(key);
+        else out[key] = id;
+      }
+      return out;
+    };
+    const ids = settle(lists.ids);
+    const inactive = settle(lists.inactive);
+    return { ids, inactive, ambiguous };
+  }
+
+  // A secret key in either format: the new `sb_secret_…` or a legacy JWT whose role is service_role.
+  function isSecretKey(key) {
+    if (typeof key !== "string") return false;
+    if (key.startsWith("sb_secret_")) return true;
+    const parts = key.split(".");
+    if (parts.length !== 3) return false;
+    try {
+      const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+      return payload?.role === "service_role";
+    } catch {
+      return false;
+    }
+  }
+
+  async function seed(options = {}) {
+    const { supabaseUrl = DEFAULT_SUPABASE_URL, publishableKey } = options;
+    if (options.serviceKey || isSecretKey(publishableKey)) {
+      throw new Error("The board-data fixture takes no secret key; pass only publishableKey");
+    }
+    if (!publishableKey) {
+      throw new Error("seed needs publishableKey from `supabase status -o env`");
+    }
+    assertLocal(supabaseUrl);
+
+    const seedTime = Date.now();
+    const signup = await post(`${supabaseUrl}/auth/v1/signup`, { apikey: publishableKey }, { data: {} });
+    const session = signup.json;
+    if (!signup.ok || !session?.access_token || session.user?.is_anonymous !== true) {
+      throw new Error(`Guest sign-up did not give an anonymous user (${signup.status}): ${signup.text}`);
+    }
+    if (typeof session.expires_at !== "number") {
+      session.expires_at = Math.floor(Date.now() / 1000) + (session.expires_in ?? 3600);
+    }
+    const asGuest = { apikey: publishableKey, Authorization: `Bearer ${session.access_token}` };
+
+    const ensured = await post(`${supabaseUrl}/rest/v1/rpc/ensure_account`, asGuest, {});
+    if (!ensured.ok || ensured.json?.status !== "applied") {
+      throw new Error(`ensure_account was not applied (${ensured.status}): ${ensured.text}`);
+    }
+    const read = await post(`${supabaseUrl}/rest/v1/rpc/get_snapshot`, asGuest, {});
+    if (!read.ok || !Array.isArray(read.json?.nodes) || !Array.isArray(read.json?.bits)) {
+      throw new Error(`get_snapshot failed (${read.status}): ${read.text}`);
+    }
+    const snapshot = read.json;
+    if (!snapshot.nodes.some((n) => !n.system_role) || snapshot.bits.length === 0) {
+      throw new Error("The demo seed did not arrive: the guest holds only its system Nodes");
+    }
+    const inbox = snapshot.nodes.find((n) => n.system_role === "inbox");
+
+    localStorage.setItem(storageKey(supabaseUrl), JSON.stringify(session));
+    for (const key of MARKER_KEYS) localStorage.removeItem(key);
+
+    const { ids, inactive, ambiguous } = titlePaths(snapshot);
+    return {
+      userId: session.user.id,
+      counts: { nodes: snapshot.nodes.length, bits: snapshot.bits.length },
+      inboxRoute: inbox ? `/grid/${inbox.id}` : null,
+      seedTime,
+      ids,
+      inactive,
+      ambiguous,
+      next: "Reload the page so the app opens the new guest, then confirm the stored user id.",
+    };
+  }
+
+  return { storageKey, assertLocal, titlePaths, seed };
+})();
