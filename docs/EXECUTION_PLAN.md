@@ -1198,7 +1198,7 @@ on 279's tokens and 280's resources; all of them touch `globals.css` or
   a later advisory is read when it comes. Only an applying high or critical
   one creates Phase 59; Phase 57 itself holds no Next.js task.
 
-### Task 277: [ ] Comparison tool and board-data fixture
+### Task 277: [x] Comparison tool and board-data fixture
 
 **Files and actions:**
 - `scripts/visual-compare/` (standalone Node and Playwright, never in the app
