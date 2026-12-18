@@ -49,7 +49,8 @@ page). An entry that matches nothing on a side is printed as a warning and named
 Labels in English: `main` has few fixed slots yet, so some selectors and the sidebar `keyMap` use
 its English `aria-label`s and button text (`Add item`, `New Bit`, `Bit title` …). A task that moves
 those strings into the Korean resources (Task 280 and later) updates this map in the same commit;
-the "no element" warning shows where.
+an entry selector that matches nothing is warned ("no element for …"), and a step that cannot click
+stops the run with the step's text, so either shows where.
 
 Keys: `fixed` (one element), `order` (index), `text`, `text:<selector>`, `attr:<name>`. Chrome is keyed
 by role or order, data items by their text (Task 277 review finding 12): UI copy changes with the

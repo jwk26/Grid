@@ -69,14 +69,16 @@ export function expandMainPath(template: string, ids: Record<string, string>): s
  */
 export function foldChildren(report: SceneReport, entries: MapEntryRef[]): SceneReport {
   const parentOf = new Map(entries.filter((e) => e.parent).map((e) => [e.name, e.parent as string]));
-  const oneSided = new Set<string>();
-  for (const d of report.data) if (d.reason.startsWith("only-")) oneSided.add(`${d.name}\u0000${d.key}`);
-  for (const u of report.unpaired) oneSided.add(`${u.name}\u0000${u.key}`);
+  // One-sided keys per entry name. A child's key is its parent's key, or that key + "#<n>" when the
+  // parent holds several; a title may itself contain "#", so match the whole parent key.
+  const oneSided = new Map<string, string[]>();
+  const add = (name: string, key: string) => oneSided.set(name, [...(oneSided.get(name) ?? []), key]);
+  for (const d of report.data) if (d.reason.startsWith("only-")) add(d.name, d.key);
+  for (const u of report.unpaired) add(u.name, u.key);
   const dropped = (name: string, key: string) => {
     const parent = parentOf.get(name);
     if (!parent) return false;
-    const base = key.split("#")[0];
-    return oneSided.has(`${parent}\u0000${base}`);
+    return (oneSided.get(parent) ?? []).some((pk) => key === pk || (key.startsWith(`${pk}#`) && /^\d+$/.test(key.slice(pk.length + 1))));
   };
   const data = report.data.filter((d) => !dropped(d.name, d.key));
   const copy = report.copy.filter((d) => !dropped(d.name, d.key));
@@ -99,4 +101,18 @@ export function isLocalUrl(url: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * The board draws the demo world as if the seed moment were local midnight of its day (a task due
+ * in 20 hours reads 8:00 PM). Running main's browser in the fixed-offset zone where the guest's seed
+ * moment falls in the hour after midnight keeps every sub-day deadline on the same side of a day
+ * line as the board, whatever the hour of the run (Task 277 finish review 1). Etc/GMT signs are
+ * inverted: Etc/GMT-10 is UTC+10.
+ */
+export function timezoneForMidnight(seedTimeMs: number): { timezoneId: string; offsetHours: number } {
+  const hour = new Date(seedTimeMs).getUTCHours();
+  const offsetHours = hour === 0 ? 0 : hour <= 12 ? -hour : 24 - hour;
+  const timezoneId = offsetHours === 0 ? "Etc/GMT" : `Etc/GMT${offsetHours > 0 ? "-" : "+"}${Math.abs(offsetHours)}`;
+  return { timezoneId, offsetHours };
 }

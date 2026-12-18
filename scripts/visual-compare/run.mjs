@@ -33,7 +33,7 @@ import { chromium } from "playwright";
 import { captureInPage, SLOT_VALUES } from "./capture.mjs";
 import { compareScene, formatCounts, STYLE_PROPERTIES } from "./compare.ts";
 import { createHash } from "node:crypto";
-import { buildBoardUrl, expandMainPath, foldChildren, isLocalUrl, parseArgs, parseWidth, sceneWidths } from "./plan.ts";
+import { buildBoardUrl, expandMainPath, foldChildren, isLocalUrl, parseArgs, parseWidth, sceneWidths, timezoneForMidnight } from "./plan.ts";
 import { renderReport } from "./report.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -41,7 +41,7 @@ const ROOT = path.resolve(HERE, "../..");
 const BOARD_COMMIT = "d32fc5f";
 const BOARD_SETTLE_MS = 2400; // urgent cards blink for about 1.8 s after load (§5.4)
 const MAIN_SETTLE_MS = 2400;
-const MAX_CROPS = 80;
+const MAX_CROPS = 300; // per side; a cut is said in the report
 
 const args = parseArgs(process.argv.slice(2));
 const command = args._[0];
@@ -184,12 +184,17 @@ async function settle(page, side, map, viewport, settleMs) {
   return env;
 }
 
-async function runSteps(page, steps = []) {
+async function runSteps(page, steps = [], where = "") {
   for (const step of steps) {
-    if (step.click) await page.locator(step.click).first().click();
-    else if (step.press) await page.keyboard.press(step.press);
-    else if (step.waitFor) await page.locator(step.waitFor).first().waitFor({ timeout: 10_000 });
-    else if (step.wait) await page.waitForTimeout(step.wait);
+    try {
+      if (step.click) await page.locator(step.click).first().click({ timeout: 10_000 });
+      else if (step.press) await page.keyboard.press(step.press);
+      else if (step.waitFor) await page.locator(step.waitFor).first().waitFor({ timeout: 10_000 });
+      else if (step.wait) await page.waitForTimeout(step.wait);
+    } catch (error) {
+      // A label a step clicks may have moved into the Korean resources (maps/README.md).
+      fail(`${where}: step ${JSON.stringify(step)} failed (${error.message.split("\n")[0]}); the map's steps may need an update`);
+    }
   }
 }
 
@@ -227,7 +232,8 @@ const slug = (s) =>
       .slice(0, 32) || "x"
   }-${createHash("sha1").update(s).digest("hex").slice(0, 6)}`;
 
-async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene, width, ids, outDir, label, isPart }) {
+async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene, width, ids, outDir, label, isPart, timezone }) {
+  const env = { timezone };
   const viewport = parseWidth(width);
   const board = buildBoardUrl(boardUrl, scene.board, width, scene.boardWidths);
   const mainPath = expandMainPath(scene.main, ids);
@@ -243,7 +249,7 @@ async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene,
   const boardPage = await boardContext.newPage();
   await boardPage.goto("about:blank"); // a hash change does not reload the board (§5.4)
   await boardPage.goto(board.url);
-  await runSteps(boardPage, scene.boardSteps);
+  await runSteps(boardPage, scene.boardSteps, `${label} board`);
   const boardEnv = await settle(boardPage, "board", map, board.viewport, BOARD_SETTLE_MS);
 
   const mainPage = await mainContext.newPage();
@@ -254,7 +260,7 @@ async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene,
   // The shell appears before the account's rows; a scene names what proves its data is drawn.
   if (scene.mainReady) await mainPage.locator(scene.mainReady).first().waitFor({ timeout: 20_000 });
   if (scene.mainSteps?.length) await mainPage.waitForTimeout(MAIN_SETTLE_MS);
-  await runSteps(mainPage, scene.mainSteps);
+  await runSteps(mainPage, scene.mainSteps, `${label} main`);
   const mainEnv = await settle(mainPage, "main", map, viewport, MAIN_SETTLE_MS);
 
   // A part compares its one element: no page-wide slot search (stage B review 6).
@@ -286,6 +292,7 @@ async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene,
     ...report.data.filter((d) => d.reason.startsWith("only-")).map((d) => `${d.name}\u0000${d.key}`),
   ]);
   const crops = {};
+  const cropsCut = { board: 0, main: 0 };
   for (const [side, page, cap, vp] of [
     ["board", boardPage, boardCap, board.viewport],
     ["main", mainPage, mainCap, viewport],
@@ -294,7 +301,11 @@ async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene,
     let made = 0; // per side, so a busy board leaves main its crops too
     for (const el of cap.elements) {
       const id = `${el.name}\u0000${el.key}`;
-      if (!wanted.has(id) || seen.has(id) || made >= MAX_CROPS) continue;
+      if (!wanted.has(id) || seen.has(id)) continue;
+      if (made >= MAX_CROPS) {
+        cropsCut[side]++;
+        continue;
+      }
       seen.add(id);
       const file = await crop(page, el.clip, vp, path.join(dir, "crops", `${slug(el.name)}--${slug(el.key)}--${side}.png`));
       if (file) {
@@ -316,6 +327,8 @@ async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene,
     boardScale: Math.round(boardCap.scale * 1000) / 1000,
     fonts: { board: boardEnv, main: mainEnv },
     empty,
+    cropsCut,
+    timezone: env.timezone,
     report,
   };
   writeFileSync(path.join(dir, "report.json"), `${JSON.stringify(result, null, 2)}\n`);
@@ -331,16 +344,30 @@ async function withBrowsers(fn, { seed = true } = {}) {
   const boardServer = await startBoard(process.env.GRID_BOARD_DIR);
   const browser = await chromium.launch();
   try {
-    const mainContext = await browser.newContext({ colorScheme: "light", deviceScaleFactor: 1 });
     // The board side of `outline` needs no guest (each one spends the local hourly limit).
-    if (!seed) return await fn({ browser, mainContext, boardUrl: boardServer.url, mainUrl, ids: {} });
-    const seeded = await seedGuest(mainContext, mainUrl, supabase);
+    if (!seed) {
+      const plain = await browser.newContext({ colorScheme: "light", deviceScaleFactor: 1 });
+      return await fn({ browser, mainContext: plain, boardUrl: boardServer.url, mainUrl, ids: {} });
+    }
+    // Seed in its own context, then open main in the zone where the seed moment is local midnight,
+    // as the board draws it (finish review 1); the guest's session moves over in the storage state.
+    const seedContext = await browser.newContext({ colorScheme: "light", deviceScaleFactor: 1 });
+    const seeded = await seedGuest(seedContext, mainUrl, supabase);
+    const storageState = await seedContext.storageState();
+    await seedContext.close();
+    const timezone = timezoneForMidnight(seeded.seedTime);
+    const mainContext = await browser.newContext({
+      colorScheme: "light",
+      deviceScaleFactor: 1,
+      timezoneId: timezone.timezoneId,
+      storageState,
+    });
     const check = await mainContext.newPage();
     await check.goto(`${mainUrl}/`);
     await check.waitForTimeout(1500);
     await confirmGuest(check, supabase, seeded.userId);
     await check.close();
-    return await fn({ browser, mainContext, boardUrl: boardServer.url, mainUrl, ids: seeded.ids });
+    return await fn({ browser, mainContext, boardUrl: boardServer.url, mainUrl, ids: seeded.ids, timezone: timezone.timezoneId });
   } finally {
     await browser.close();
     boardServer.stop();
@@ -380,7 +407,9 @@ async function screenOrPart() {
     counts: r.report.counts,
     pairs: r.report.pairs,
     empty: r.empty,
+    cropsCut: r.cropsCut,
     theme: r.fonts.main.theme,
+    timezone: r.timezone,
   }));
   writeFileSync(path.join(outDir, "summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
   writeFileSync(path.join(outDir, "report.html"), renderReport({ map: mapName, results }));
@@ -401,14 +430,14 @@ async function outline() {
       const context = await browser.newContext({ viewport, colorScheme: "light" });
       page = await context.newPage();
       await page.goto(board.url);
-      await runSteps(page, scene.boardSteps);
+      await runSteps(page, scene.boardSteps, "outline board");
     } else {
       page = await mainContext.newPage();
       await page.setViewportSize(viewport);
       await page.goto(`${mainUrl}${expandMainPath(scene.main, ids)}`);
       if (map.main?.ready) await page.locator(map.main.ready).first().waitFor({ timeout: 20_000 });
       await page.waitForTimeout(MAIN_SETTLE_MS);
-      await runSteps(page, scene.mainSteps);
+      await runSteps(page, scene.mainSteps, "outline main");
     }
     await settle(page, side, map, viewport, side === "board" ? BOARD_SETTLE_MS : MAIN_SETTLE_MS);
     const text = await page.evaluate((rootSel) => {
@@ -443,7 +472,7 @@ function serve() {
   createServer((req, res) => {
     const rel = decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/^\/+/, "") || "report.html";
     const file = path.resolve(outDir, rel);
-    if (!file.startsWith(outDir) || !existsSync(file)) {
+    if (!file.startsWith(`${outDir}${path.sep}`) || !existsSync(file)) {
       res.writeHead(404).end("not found");
       return;
     }

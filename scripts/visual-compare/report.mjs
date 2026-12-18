@@ -58,13 +58,17 @@ function sceneSection(result) {
     : "<p>none</p>";
   const fonts = (f) =>
     `${esc(f.fontsStatus)}: ${esc(f.fonts.join(", ") || "(system fonts only)")}${f.fontsFailed?.length ? ` <em class="warn">failed: ${esc(f.fontsFailed.join(", "))}</em>` : ""}`;
+  const cut = ["board", "main"]
+    .filter((side) => result.cropsCut?.[side])
+    .map((side) => `<p><em class="warn">crop limit reached on ${side}</em>: ${result.cropsCut[side]} elements have no crop ("—" there means "not cropped", not "absent")</p>`)
+    .join("");
   const empties = ["board", "main"]
     .filter((side) => result.empty?.[side]?.length)
     .map((side) => `<p><em class="warn">no element on ${side}</em> for ${esc(result.empty[side].join(", "))} — the map needs a look</p>`)
     .join("");
   return `<section id="${esc(label)}"><h2>${esc(label)}${result.boardAt1920 ? ' <em class="warn">board at 1920</em>' : ""}</h2>
 <p class="meta">board <code>${esc(result.scene.board)}</code> at ${esc(result.boardViewport)} (stage scale ${result.boardScale}) · main <code>${esc(result.scene.main)}</code> at ${esc(result.width)} · pairs ${report.pairs}<br>
-fonts — board ${fonts(result.fonts.board)} · main ${fonts(result.fonts.main)} · main colour theme ${esc(result.fonts.main.theme ?? "(none set)")}</p>${empties}
+fonts — board ${fonts(result.fonts.board)} · main ${fonts(result.fonts.main)} · main colour theme ${esc(result.fonts.main.theme ?? "(none set)")} · main time zone ${esc(result.timezone ?? "-")} (seed moment = local midnight, as the board draws it)</p>${empties}${cut}
 <div class="counts">${counts}</div>
 <div class="pair full"><figure><figcaption>board</figcaption><img src="${dir}/board.png" alt="board"></figure><figure><figcaption>main</figcaption><img src="${dir}/main.png" alt="main"></figure></div>
 <h3 id="${encodeURIComponent(label)}-appearance">Appearance 모양 차이 (${report.appearance.length} rows) <small>— 요소마다 보드·main을 잘라 나란히 놓고, 아래 표에 계산된 값이 다른 속성</small></h3>${appearance || "<p>none</p>"}

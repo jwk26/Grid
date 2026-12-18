@@ -127,3 +127,43 @@ describe("isLocalUrl", () => {
     expect(isLocalUrl("not a url")).toBe(false);
   });
 });
+
+describe("timezoneForMidnight (finish review 1)", () => {
+  it("picks the Etc/GMT zone in which the seed moment falls in the hour after local midnight", async () => {
+    const { timezoneForMidnight } = await import("./plan.ts");
+    const at = (iso: string) => Date.parse(iso);
+    // 14:56 UTC → UTC+9 makes it 23:56; UTC+10 makes it 00:56 → offset +10 → Etc/GMT-10.
+    expect(timezoneForMidnight(at("2026-12-18T14:56:00Z"))).toEqual({ timezoneId: "Etc/GMT-10", offsetHours: 10 });
+    expect(timezoneForMidnight(at("2026-12-18T00:30:00Z"))).toEqual({ timezoneId: "Etc/GMT", offsetHours: 0 });
+    expect(timezoneForMidnight(at("2026-12-18T05:10:00Z"))).toEqual({ timezoneId: "Etc/GMT+5", offsetHours: -5 });
+    expect(timezoneForMidnight(at("2026-12-18T13:00:00Z"))).toEqual({ timezoneId: "Etc/GMT-11", offsetHours: 11 });
+    expect(timezoneForMidnight(at("2026-12-18T12:00:00Z"))).toEqual({ timezoneId: "Etc/GMT+12", offsetHours: -12 });
+  });
+});
+
+describe("foldChildren with # in a title (finish review 7)", () => {
+  it("folds the children of a one-sided card whose title holds #", async () => {
+    const { foldChildren } = await import("./plan.ts");
+    const z = { colour: 0, size: 0, spacing: 0, border: 0, radius: 0, shadow: 0, type: 0 };
+    const folded = foldChildren(
+      {
+        appearance: [],
+        data: [{ name: "card", key: "Issue #4", reason: "only-board", board: "", main: "" }],
+        copy: [],
+        unpaired: [
+          { side: "board", name: "card-title", key: "Issue #4" },
+          { side: "board", name: "card-icon", key: "Issue #4#1" },
+          { side: "board", name: "card-title", key: "Issue" },
+        ],
+        counts: { ...z, data: 1, copy: 0, unpaired: 3 },
+        pairs: 0,
+      },
+      [
+        { name: "card", kind: "item" },
+        { name: "card-title", kind: "chrome", parent: "card" },
+        { name: "card-icon", kind: "chrome", parent: "card" },
+      ],
+    );
+    expect(folded.unpaired).toEqual([{ side: "board", name: "card-title", key: "Issue" }]);
+  });
+});
