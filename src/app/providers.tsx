@@ -8,6 +8,7 @@ import { AppToaster } from "@/components/feedback/app-toaster";
 import { AppFrame } from "@/components/layout/app-frame";
 import { AppThemeProvider } from "@/components/layout/app-theme-provider";
 import { ColorThemeProvider } from "@/components/layout/color-theme-provider";
+import { LanguageProvider } from "@/components/layout/language-provider";
 import { SearchOverlay } from "@/components/layout/search-overlay";
 import { QuickCaptureOverlays } from "@/components/quick-capture/quick-capture-overlays";
 import { getConnectionMonitor } from "@/lib/db/connection";
@@ -47,22 +48,24 @@ export default function Providers({
   return (
     <AppThemeProvider>
       <ColorThemeProvider>
-        <AppFrame>
-          <TrashAutoCleanup />
-          <ConnectionMonitorRunner />
-          {children}
-          <Suspense>
-            <QuickCaptureOverlays />
-          </Suspense>
-          <Suspense>
-            <SearchOverlay />
-          </Suspense>
-          <Suspense>
-            <BitDetailPopup />
-          </Suspense>
-        </AppFrame>
-        <AppToaster />
-        {StateSwitchPanel ? <StateSwitchPanel /> : null}
+        <LanguageProvider>
+          <AppFrame>
+            <TrashAutoCleanup />
+            <ConnectionMonitorRunner />
+            {children}
+            <Suspense>
+              <QuickCaptureOverlays />
+            </Suspense>
+            <Suspense>
+              <SearchOverlay />
+            </Suspense>
+            <Suspense>
+              <BitDetailPopup />
+            </Suspense>
+          </AppFrame>
+          <AppToaster />
+          {StateSwitchPanel ? <StateSwitchPanel /> : null}
+        </LanguageProvider>
       </ColorThemeProvider>
     </AppThemeProvider>
   );

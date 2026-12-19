@@ -2213,7 +2213,12 @@ the earlier deferral of shared locale state, EN/KR resources and the toggle.
   copy rule below. A screen's strings move into the resources in
   the phase that redraws it (Phase 57: the shared groups 공통 and 날짜 · 숫자, used
   only in the parts it restyles and in the parts catalog); until then a
-  screen keeps its English literals.
+  screen keeps its English literals. A shared part that reads the resources
+  shows the device language only inside a redrawn screen and English
+  elsewhere (the screen-language boundary `RedrawnScreen`,
+  `src/components/layout/redrawn-screen.tsx`; user, 2026-12-19, Task 280):
+  the parts catalog is the first redrawn screen, and each screen's phase
+  wraps its screen. `<html lang>` follows the device language everywhere.
   User-authored text is never a resource string and is never translated.
 - **English copy (Korean-first DECISION "English copy follows the Korean",
   user 2026-12-14).** English is written from the settled Korean's meaning,
@@ -2382,6 +2387,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/feedback/toast-icons.tsx` *(Phase 49)* | The Toaster's ✓, `!` and `×` icons, and `offlineToastIcon` (Lucide `wifi-off`), which the offline write-attempt warning passes as its `icon` so Task 232's helper reuses it (F15, F18) |
 | `src/lib/dev/state-switch.ts`, `src/components/dev/state-switch-panel.tsx` *(Phase 49, development only)* | [Development state switch](#development-state-switch) (F30) |
 | `src/lib/locale/` *(Phase 57)* | Language ids, default and storage key read by the store and the no-flash script; the particle helper; the date and time formatter; the composition guard ([Copy and Localization](#copy-and-localization)) |
+| `src/stores/locale-store.ts`, `src/components/layout/language-provider.tsx`, `src/components/layout/redrawn-screen.tsx` *(Phase 57)* | The device language (`useLanguage`, Korean in the server render), `<html lang>` kept in step, and the screen-language boundary (`RedrawnScreen`, `useScreenLanguage`, `useScreenCopy`) ([Copy and Localization](#copy-and-localization)) |
 | `src/app/dev/parts/` *(Phase 57, development only)* | The parts catalog ([Routes](#routes)); its page is `page.dev.tsx`, an extension only `next dev` reads (`next.config.ts` `pageExtensions`), so a production build has no such route |
 | `src/app/fonts/pretendard-96.css`, `scripts/fonts/pretendard-96.mjs` *(Phase 57)* | The default theme's Korean face (Pretendard at 96 %), generated from the `pretendard` package (DESIGN_TOKENS [Font Loading](DESIGN_TOKENS.md#font-loading-1)) |
 | `public/licenses/` *(Phase 57)* | SIL OFL texts of the shipped fonts (Pretendard, Hanken Grotesk) |

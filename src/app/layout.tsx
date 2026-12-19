@@ -9,6 +9,7 @@ import "./fonts/pretendard-96.css";
 import "./globals.css";
 import Providers from "./providers";
 import { buildNoFlashScript } from "@/lib/color-themes";
+import { buildLanguageNoFlashScript } from "@/lib/locale/language";
 
 // Latin text of the default theme (SIL OFL, public/licenses/hanken-grotesk-OFL.txt).
 // No metric fallback (`adjustFontFallback: false`): next/font's Arial fallback would sit between
@@ -23,7 +24,8 @@ const spaceMono = Space_Mono({
   preload: false,
 });
 
-const noFlashScript = buildNoFlashScript();
+// Before hydration: the colour theme on `data-color-theme` and the language on `lang`.
+const noFlashScript = buildNoFlashScript() + buildLanguageNoFlashScript();
 
 // No `title` here: every page sets its own tab title (`useDocumentTitle`), and a root
 // metadata title is re-applied after hydration, over the title a Node page has just set.
@@ -38,7 +40,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="ko"
       className={`${hanken.variable} ${GeistMono.variable} ${inter.variable} ${spaceMono.variable}`}
       suppressHydrationWarning
     >

@@ -1442,7 +1442,9 @@ listed with the user's answers.
   and reason; dialog and alert `data-surface`, `data-tone`, `data-kind`;
   tooltip `data-surface="balloon"`, `data-tail`; the popover takes the new
   tokens only, its surface name coming with its first composite user); the
-  strings they own from the resources.
+  strings they own from the resources, read through `useScreenCopy` (the
+  screen-language boundary, SPEC Copy and Localization "Resources"), so today's
+  screens keep their English.
 - The hidden themes' CSS and theme-only test assertions of these parts are
   removed; behavior and role checks stay.
 
@@ -1485,7 +1487,11 @@ dialog, the Bit popup) × 2 widths = 10 checks.
   (menu `data-surface="menu"`, `data-part` `item`/`reason`, `data-dim`;
   toast `data-surface="toast"`, `data-tone`, `data-part` `close`; loader
   `data-part="loading"`); the toast keeps its place and behavior (the line
-  timer and Undo come with the menus phase); catalog pages for each.
+  timer and Undo come with the menus phase); catalog pages for each; strings
+  and dates through the screen-language boundary (`useScreenCopy`,
+  `useScreenLanguage` with the Task 280 formatter; SPEC Copy and Localization
+  "Resources"), and a toast raised outside rendering takes the language from
+  its caller, so today's screens keep their English.
 - The hidden themes' CSS and theme-only test assertions of these parts are
   removed; behavior and role checks stay.
 
