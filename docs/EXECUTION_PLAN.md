@@ -1360,7 +1360,7 @@ switch's `STATE_SWITCH_MARKER` check does).
 
 **Commit message:** `feat(theme): the new default values and fonts`.
 
-### Task 280: [ ] Korean groundwork
+### Task 280: [x] Korean groundwork
 
 **Files and actions:**
 - `src/lib/locale/` and tests: language ids (`ko`, `en`), default `ko`, the

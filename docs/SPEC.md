@@ -1072,6 +1072,9 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   not blurred or clipped. These are projections of existing deadline/status,
   not new completion/dismiss commands or writes to `pastDeadlineDismissed`.
   Priority remains the actual stored metadata.
+  An all-day deadline (stored at local 00:00) passes at the end of its day:
+  during its due day it is not overdue (`normalizeDeadlineForComparison`;
+  user, 2026-12-19, Task 280 mi-6).
 - **Complete Bit urgency** (R11, Phase 55): a complete Bit has no urgency: its
   Grid card does not blink, shows no past-deadline `Done?` overlay (its
   question is already answered), and it does not count toward the Calendar
