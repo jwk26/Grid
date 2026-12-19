@@ -144,7 +144,7 @@ export function RestoringScreen({ restore: injected }: { restore?: UseRestore })
                 </span>
               </p>
               <div className="pl-[26px]">
-                <Button disabled={view.reading} size="sm" type="button" variant="outline" onClick={restore.checkAgain}>
+                <Button disabled={view.reading} size="sm" type="button" variant="normal" onClick={restore.checkAgain}>
                   {BACKUP_COPY.checkAgain}
                 </Button>
               </div>

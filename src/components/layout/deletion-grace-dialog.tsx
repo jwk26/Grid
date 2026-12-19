@@ -145,7 +145,7 @@ export function DeletionGraceDialog({ clock, controller }: Props) {
                 <Button
                   disabled={pending && !unsettled}
                   type="button"
-                  variant="outline"
+                  variant="normal"
                   onClick={() => void controller?.continueAsGuest()}
                 >
                   {DELETION_GRACE.continueAsGuest}

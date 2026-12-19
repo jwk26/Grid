@@ -31,18 +31,18 @@ export function CreateItemChooser({
         <div className="flex gap-3 pt-1">
           <Button
             className="flex h-20 flex-1 flex-col gap-2"
-            variant="outline"
+            variant="normal"
             onClick={() => { onOpenChange(false); onChooseNode(); }}
           >
-            <Folder className="h-6 w-6" />
+            <Folder />
             <span className="text-sm">Node</span>
           </Button>
           <Button
             className="flex h-20 flex-1 flex-col gap-2"
-            variant="outline"
+            variant="normal"
             onClick={() => { onOpenChange(false); onChooseBit(); }}
           >
-            <CheckSquare className="h-6 w-6" />
+            <CheckSquare />
             <span className="text-sm">Bit</span>
           </Button>
         </div>

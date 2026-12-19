@@ -168,11 +168,11 @@ function NodeTrashGroup({
             aria-busy={restoreAction.busy}
             disabled={anyBusy}
             size="sm"
-            variant="outline"
+            variant="normal"
             onClick={() => void handleRestore()}
             type="button"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw />
             Restore
             <PendingLoader busy={restoreAction.busy} sentence={PENDING_SENTENCE.restore} />
           </Button>
@@ -182,10 +182,10 @@ function NodeTrashGroup({
                 aria-busy={deleteAction.busy}
                 disabled={anyBusy}
                 size="sm"
-                variant="destructive"
+                variant="danger"
                 type="button"
               >
-                <Trash2 className="h-3.5 w-3.5" />
+                <Trash2 />
                 Delete
                 <PendingLoader busy={deleteAction.busy} sentence={PENDING_SENTENCE.permanentDelete} />
               </Button>
@@ -199,7 +199,7 @@ function NodeTrashGroup({
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction variant="destructive" onClick={() => void handlePermanentDelete()}>
+                <AlertDialogAction variant="danger" onClick={() => void handlePermanentDelete()}>
                   Delete permanently
                 </AlertDialogAction>
               </AlertDialogFooter>
@@ -315,11 +315,11 @@ function StandaloneBitTrashGroup({ bit }: { bit: Bit }) {
             aria-busy={restoreAction.busy}
             disabled={anyBusy}
             size="sm"
-            variant="outline"
+            variant="normal"
             onClick={() => void handleRestore()}
             type="button"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw />
             Restore
             <PendingLoader busy={restoreAction.busy} sentence={PENDING_SENTENCE.restore} />
           </Button>
@@ -329,10 +329,10 @@ function StandaloneBitTrashGroup({ bit }: { bit: Bit }) {
                 aria-busy={deleteAction.busy}
                 disabled={anyBusy}
                 size="sm"
-                variant="destructive"
+                variant="danger"
                 type="button"
               >
-                <Trash2 className="h-3.5 w-3.5" />
+                <Trash2 />
                 Delete
                 <PendingLoader busy={deleteAction.busy} sentence={PENDING_SENTENCE.permanentDelete} />
               </Button>
@@ -346,7 +346,7 @@ function StandaloneBitTrashGroup({ bit }: { bit: Bit }) {
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction variant="destructive" onClick={() => void handlePermanentDelete()}>
+                <AlertDialogAction variant="danger" onClick={() => void handlePermanentDelete()}>
                   Delete permanently
                 </AlertDialogAction>
               </AlertDialogFooter>

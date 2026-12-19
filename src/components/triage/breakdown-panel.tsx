@@ -313,7 +313,7 @@ export function ArchiveOperationCard({
               data-triage-role="archive-cancel"
               disabled={operation === undefined && isLocked}
               type="button"
-              variant="outline"
+              variant="normal"
               onClick={onCancel}
             >
               {INBOX_TRIAGE_COPY.archive.actions.cancel}
@@ -740,7 +740,7 @@ function InlineEditor({
               <Button
                 size="xs"
                 type="button"
-                variant="outline"
+                variant="normal"
                 onClick={editor.stayHere}
               >
                 {copy.actions.stayHere}
@@ -822,7 +822,7 @@ function InlineEditor({
                 <Button
                   size="xs"
                   type="button"
-                  variant="outline"
+                  variant="normal"
                   onClick={editor.useLatest}
                 >
                   {copy.conflict.useLatest}
@@ -848,7 +848,7 @@ function InlineEditor({
                     data-triage-role="inline-editor-check-again"
                     size="xs"
                     type="button"
-                    variant="outline"
+                    variant="normal"
                     onClick={() => {
                       if (snapshot.checking === true) return;
                       void editor.reconcile();
@@ -862,7 +862,7 @@ function InlineEditor({
                   disabled={snapshot.command !== null}
                   size="xs"
                   type="button"
-                  variant="outline"
+                  variant="normal"
                   onClick={() => editor.cancel()}
                 >
                   {copy.recovery.close}
@@ -2490,10 +2490,10 @@ export function BreakdownPanel({
                     }
                     size="sm"
                     type="button"
-                    variant="outline"
+                    variant="normal"
                     onClick={handleOpenScratchTitle}
                   >
-                    <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                    <Pencil aria-hidden="true" />
                     <span data-triage-role="context-edit-label">
                       {INBOX_TRIAGE_COPY.baseActions.edit}
                     </span>
@@ -2503,14 +2503,14 @@ export function BreakdownPanel({
                     disabled={operationLock.activeOperation !== null}
                     size="sm"
                     type="button"
-                    variant="outline"
+                    variant="normal"
                     onClick={() =>
                       setBreakdownCreatedAtSort(
                         breakdownCreatedAtSort === "DESC" ? "ASC" : "DESC",
                       )
                     }
                   >
-                    <ArrowDownUp aria-hidden="true" className="h-3.5 w-3.5" data-triage-role="context-sort-icon" />
+                    <ArrowDownUp aria-hidden="true" data-triage-role="context-sort-icon" />
                     <span data-triage-role="context-sort-current-label">
                       <span className="sr-only">
                         {breakdownCreatedAtSort === "DESC"
@@ -2625,7 +2625,7 @@ export function BreakdownPanel({
                   data-triage-role="archive-completion-reopen"
                   size="sm"
                   type="button"
-                  variant="outline"
+                  variant="normal"
                   onClick={reopenCompletion}
                   onFocus={() => {
                     completionHadFocusRef.current = true;
@@ -2937,7 +2937,7 @@ export function BreakdownPanel({
             </AlertDialogCancel>
             <AlertDialogAction
               disabled={operationLock.activeOperation !== null}
-              variant="destructive"
+              variant="danger"
               onClick={() => void handleConfirmDelete()}
             >
               Delete

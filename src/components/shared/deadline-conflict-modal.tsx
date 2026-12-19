@@ -53,7 +53,7 @@ export function DeadlineConflictModal({
           Would you like to extend the parent&apos;s deadline to accommodate this change?
         </p>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onKeepChild}>
+          <Button type="button" variant="normal" onClick={onKeepChild}>
             Cancel change
           </Button>
           <Button type="button" onClick={onUpdateParent}>

@@ -7,6 +7,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { CatalogNav } from "./catalog-nav";
 import { CopySection } from "./copy-section";
 
 /** A string only this module contains; the production-build check searches `.next/` for it. */
@@ -199,6 +200,7 @@ export function PartsCatalog() {
           Default theme, light. Every value is read from the computed style (DESIGN_TOKENS Visual Stage Contract, token
           table).
         </p>
+        <CatalogNav />
 
         <CopySection />
 

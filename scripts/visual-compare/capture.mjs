@@ -21,6 +21,8 @@ export const SLOT_VALUES = {
  *   properties: string[],
  * }
  *   origin: selector whose top-left is (0, 0) for top-level entries, or null for the stage (or page),
+ *     or "self": each top-level element is its own origin (a part compared with a catalog specimen,
+ *     where the two pages place it differently; Task 281),
  * Returns { scale, elements, empty }: elements [{ name, key, text, box, cell, styles, clip }], where
  * `box` is in unscaled CSS px — relative to the parent entry's element for a child entry, otherwise
  * to `origin` — so a card in another cell or a window in another place does not move its children's
@@ -40,7 +42,8 @@ export function captureInPage(spec) {
     const cs = getComputedStyle(el);
     return cs.display !== "none" && cs.visibility !== "hidden" && (cs.opacity === "" || Number(cs.opacity) > 0);
   };
-  const originEl = spec.origin ? document.querySelector(spec.origin) : null;
+  const selfOrigin = spec.origin === "self";
+  const originEl = spec.origin && !selfOrigin ? document.querySelector(spec.origin) : null;
   const originRect = originEl ? originEl.getBoundingClientRect() : stageRect;
   const boxOf = (el, relativeTo) => {
     const r = el.getBoundingClientRect();
@@ -97,7 +100,7 @@ export function captureInPage(spec) {
     name: entry.name,
     key,
     text: entry.compareText ? norm(el.textContent) : "",
-    box: boxOf(el, parentEl),
+    box: boxOf(el, parentEl ?? (selfOrigin ? el : undefined)),
     cell: cellOf(el, entry.cell),
     styles: stylesOf(el),
     clip: clipOf(el),

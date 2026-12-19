@@ -154,7 +154,8 @@ function AlertDialogAction({
 }: React.ComponentProps<typeof AlertDialogPrimitive.Action> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
   return (
-    <Button variant={variant} size={size} asChild>
+    // `disabled` and `aria-busy` also reach the Button, so the part sets its state slots.
+    <Button variant={variant} size={size} disabled={props.disabled} aria-busy={props["aria-busy"]} asChild>
       <AlertDialogPrimitive.Action
         data-slot="alert-dialog-action"
         className={cn(className)}
@@ -166,13 +167,14 @@ function AlertDialogAction({
 
 function AlertDialogCancel({
   className,
-  variant = "outline",
+  variant = "normal",
   size = "default",
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Cancel> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
   return (
-    <Button variant={variant} size={size} asChild>
+    // `disabled` and `aria-busy` also reach the Button, so the part sets its state slots.
+    <Button variant={variant} size={size} disabled={props.disabled} aria-busy={props["aria-busy"]} asChild>
       <AlertDialogPrimitive.Cancel
         data-slot="alert-dialog-cancel"
         className={cn(className)}

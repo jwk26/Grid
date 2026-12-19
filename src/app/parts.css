@@ -1,0 +1,207 @@
+/* Shared parts (Phase 57, Tasks 281–282).
+ *
+ * The look of the tier-1 parts, keyed by their fixed `data-*` slots (DESIGN_TOKENS Visual Stage
+ * Contract "Fixed `data-*` slots") and reading only the role tokens of the token table, so a skin
+ * phase changes CSS and token values only. The components carry slots, not look classes.
+ *
+ * - Inside `@layer components`, so a caller's own utility classes (`w-full`, `max-w-xs` …) still win.
+ * - Each state answers to its pseudo-class and to its slot (`[data-hot]`, `[data-focus]`,
+ *   `[data-pressed]`, `[data-disabled]`), so the parts catalog can show a state without a pointer.
+ * - Hover, focus and pressed rules change colours, shadows and outline only: never a size, padding,
+ *   border width or font (LEARNINGS CSS "Hover and focus rules change colors and outline only").
+ * - Focus ring (`DP-VIS-01` 5): an outline of `--focus-ring-width` in `--ring`, offset by
+ *   `--focus-ring-gap`, so the gap shows the surface really behind the part (on a page, a well or a
+ *   selected fill alike) and forced-colours mode keeps the ring. `--focus-ring-gap-color` stays unread.
+ * - Edges are 1px literals; every colour, size, radius and type value is a token.
+ */
+
+@layer components {
+  /* ── Button ── */
+  [data-part="button"] {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: var(--button-gap);
+    height: var(--button-height);
+    padding: 0 var(--button-padding-x);
+    border: 1px solid hsl(var(--border-strong));
+    border-radius: var(--button-radius);
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-size: var(--button-label-size);
+    line-height: var(--button-label-leading);
+    font-weight: var(--button-label-weight);
+    white-space: nowrap;
+    cursor: pointer;
+    outline: var(--focus-ring-width) solid transparent;
+    outline-offset: var(--focus-ring-gap);
+    transition-property: background-color, color, border-color, opacity;
+    transition-duration: 150ms;
+  }
+
+  [data-part="button"] svg {
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+
+  [data-part="button"] svg:not([class*="size-"]) {
+    width: var(--button-icon-size);
+    height: var(--button-icon-size);
+  }
+
+  [data-part="button"][data-small] {
+    gap: var(--button-gap-small);
+    height: var(--button-height-small);
+    padding: 0 var(--button-padding-x-small);
+    border-radius: var(--button-radius-small);
+    font-size: var(--button-label-small-size);
+    line-height: var(--button-label-small-leading);
+    font-weight: var(--button-label-small-weight);
+  }
+
+  [data-part="button"][data-small] svg:not([class*="size-"]) {
+    width: var(--button-icon-size-small);
+    height: var(--button-icon-size-small);
+  }
+
+  /* An icon-only button (`icon*` sizes; `data-size` is today's attribute, kept) is square. */
+  [data-part="button"][data-size^="icon"] {
+    width: var(--button-height);
+    padding: 0;
+  }
+
+  [data-part="button"][data-small][data-size^="icon"] {
+    width: var(--button-height-small);
+  }
+
+  /* normal: white with an ink edge; small ones take the light line, as the board's toolbars do. */
+  [data-part="button"][data-variant="normal"][data-small] {
+    border-color: hsl(var(--border));
+  }
+
+  [data-part="button"][data-variant="normal"]:is(:hover, [data-hot]),
+  [data-part="button"][data-variant="normal"]:is(:active, [data-pressed]) {
+    background-color: hsl(var(--accent));
+  }
+
+  /* default: the ink fill (token rule 1). */
+  [data-part="button"][data-variant="default"] {
+    border-color: hsl(var(--primary));
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+
+  [data-part="button"][data-variant="default"]:is(:hover, [data-hot]) {
+    border-color: hsl(var(--primary) / 0.86);
+    background-color: hsl(var(--primary) / 0.86);
+  }
+
+  [data-part="button"][data-variant="default"]:is(:active, [data-pressed]) {
+    border-color: hsl(var(--primary) / 0.76);
+    background-color: hsl(var(--primary) / 0.76);
+  }
+
+  /* danger: red text and edge; filled red inside an alert (the board's confirms). */
+  [data-part="button"][data-variant="danger"] {
+    border-color: hsl(var(--destructive));
+    color: hsl(var(--destructive));
+  }
+
+  [data-part="button"][data-variant="danger"]:is(:hover, [data-hot]),
+  [data-part="button"][data-variant="danger"]:is(:active, [data-pressed]) {
+    background-color: hsl(var(--destructive) / 0.08);
+  }
+
+  [data-surface="alert"] [data-part="button"][data-variant="danger"] {
+    background-color: hsl(var(--destructive));
+    color: hsl(var(--destructive-foreground));
+  }
+
+  [data-surface="alert"] [data-part="button"][data-variant="danger"]:is(:hover, [data-hot]) {
+    background-color: hsl(var(--destructive) / 0.88);
+  }
+
+  [data-surface="alert"] [data-part="button"][data-variant="danger"]:is(:active, [data-pressed]) {
+    background-color: hsl(var(--destructive) / 0.78);
+  }
+
+  [data-part="button"]:is(:focus-visible, [data-focus]) {
+    outline-color: hsl(var(--ring));
+  }
+
+  [data-part="button"]:is(:disabled, [data-disabled]) {
+    opacity: var(--disabled-opacity);
+    pointer-events: none;
+    cursor: default;
+  }
+
+  [data-part="button"][data-busy] {
+    cursor: progress;
+  }
+
+  /* ── Field ── */
+  [data-part="field"] {
+    width: 100%;
+    min-width: 0;
+    height: var(--field-height);
+    padding: 0 var(--field-padding-x);
+    border: 1px solid hsl(var(--input));
+    border-radius: var(--field-radius);
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-size: var(--field-text-size);
+    line-height: var(--field-text-leading);
+    font-weight: var(--field-text-weight);
+    outline: var(--focus-ring-width) solid transparent;
+    outline-offset: var(--focus-ring-gap);
+    transition-property: border-color, opacity;
+    transition-duration: 150ms;
+  }
+
+  textarea[data-part="field"] {
+    height: auto;
+    min-height: var(--textarea-min-height);
+    padding: var(--textarea-padding-y) var(--field-padding-x);
+  }
+
+  [data-part="field"]::placeholder {
+    color: hsl(var(--placeholder-fg));
+  }
+
+  /* Selected text in a field: ink, as before the restyle. */
+  [data-part="field"]::selection {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+
+  [data-part="field"]:is(:focus-visible, [data-focus]) {
+    border-color: hsl(var(--border-strong));
+    outline-color: hsl(var(--ring));
+  }
+
+  [data-part="field"][data-invalid] {
+    border-color: hsl(var(--destructive));
+  }
+
+  [data-part="field"][data-invalid]:is(:focus-visible, [data-focus]) {
+    outline-color: hsl(var(--destructive));
+  }
+
+  [data-part="field"]:is(:disabled, [data-disabled]) {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  /* ── Reason ── */
+  [data-part="reason"] {
+    color: hsl(var(--reason-fg));
+    font-size: var(--reason-text-size);
+    line-height: var(--reason-text-leading);
+    font-weight: var(--reason-text-weight);
+  }
+
+  [data-part="reason"][data-invalid] {
+    color: hsl(var(--destructive));
+  }
+}

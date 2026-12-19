@@ -127,7 +127,7 @@ export function AccountModal({ variant, open, onOpenChange, signInError = null, 
                 >
                   {ACCOUNT_MODAL.confirm.cancel}
                 </AlertDialogCancel>
-                <Button disabled={pending} type="button" variant="destructive" onClick={() => void requestDeletion()}>
+                <Button disabled={pending} type="button" variant="danger" onClick={() => void requestDeletion()}>
                   {ACCOUNT_MODAL.confirm.delete}
                 </Button>
               </AlertDialogFooter>
@@ -156,10 +156,10 @@ export function AccountModal({ variant, open, onOpenChange, signInError = null, 
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <Button type="button" variant="outline" onClick={() => void signIn("github")}>
+                <Button type="button" variant="normal" onClick={() => void signIn("github")}>
                   {ACCOUNT_MODAL.guest.signInGithub}
                 </Button>
-                <Button type="button" variant="outline" onClick={() => void signIn("google")}>
+                <Button type="button" variant="normal" onClick={() => void signIn("google")}>
                   {ACCOUNT_MODAL.guest.signInGoogle}
                 </Button>
               </div>
@@ -176,12 +176,12 @@ export function AccountModal({ variant, open, onOpenChange, signInError = null, 
                 <Button
                   className="border-destructive/50 text-destructive"
                   type="button"
-                  variant="outline"
+                  variant="normal"
                   onClick={() => setStep("confirm")}
                 >
                   {ACCOUNT_MODAL.account.deleteAccount}
                 </Button>
-                <Button type="button" variant="outline" onClick={() => void controller.signOut()}>
+                <Button type="button" variant="normal" onClick={() => void controller.signOut()}>
                   {ACCOUNT_MODAL.account.signOut}
                 </Button>
               </div>

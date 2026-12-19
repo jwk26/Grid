@@ -17,7 +17,7 @@ import {
   DIALOG_FIT_FIELDS_CLASS,
   DIALOG_FIT_FORM_CLASS,
 } from "@/components/grid/dialog-fit";
-import { Input } from "@/components/ui/input";
+import { FieldReason, Input } from "@/components/ui/input";
 import {
   DEFAULT_ICON,
   NODE_ICON_MAP,
@@ -175,9 +175,9 @@ export function EditNodeDialog({ level, node, open, onOpenChange }: EditNodeDial
                 type="text"
                 value={title}
               />
-              <p id={titleErrorId} className="min-h-[1rem] text-sm text-destructive">
+              <FieldReason id={titleErrorId} invalid className="min-h-[1rem]">
                 {titleError ? "Title is required." : ""}
-              </p>
+              </FieldReason>
             </div>
 
             {/* Icon */}
@@ -258,7 +258,7 @@ export function EditNodeDialog({ level, node, open, onOpenChange }: EditNodeDial
               disabled={isSubmitting}
               onClick={() => onOpenChange(false)}
               type="button"
-              variant="outline"
+              variant="normal"
             >
               Cancel
             </Button>

@@ -172,7 +172,7 @@ export function BackupDialog({ variant, open, onOpenChange, backup, controller: 
                 </p>
                 {line.checkAgain ? (
                   <div className="pl-4">
-                    <Button size="sm" type="button" variant="outline" onClick={backup.checkAgain} disabled={busy}>
+                    <Button size="sm" type="button" variant="normal" onClick={backup.checkAgain} disabled={busy}>
                       {BACKUP_COPY.checkAgain}
                     </Button>
                   </div>
@@ -182,7 +182,7 @@ export function BackupDialog({ variant, open, onOpenChange, backup, controller: 
                 <Button
                   disabled={busy || backup.dialog.read === "checking"}
                   type="button"
-                  variant="outline"
+                  variant="normal"
                   onClick={() => {
                     clearNotice();
                     backup.refreshList();
@@ -235,10 +235,10 @@ export function BackupDialog({ variant, open, onOpenChange, backup, controller: 
                 {startFailed ? ACCOUNT_MODAL.guest.signInError : ""}
               </p>
               <div className="flex flex-wrap items-center gap-2 border-t pt-4">
-                <Button type="button" variant="outline" onClick={() => void signIn("github")}>
+                <Button type="button" variant="normal" onClick={() => void signIn("github")}>
                   {ACCOUNT_MODAL.guest.signInGithub}
                 </Button>
-                <Button type="button" variant="outline" onClick={() => void signIn("google")}>
+                <Button type="button" variant="normal" onClick={() => void signIn("google")}>
                   {ACCOUNT_MODAL.guest.signInGoogle}
                 </Button>
               </div>
@@ -279,7 +279,7 @@ function RestoreView({
           {BACKUP_COPY.restore.confirm(entryDate(view.entry))}
         </p>
         <div className="flex items-center justify-end gap-2 border-t pt-4">
-          <Button type="button" variant="outline" onClick={() => onView({ name: "list" })}>
+          <Button type="button" variant="normal" onClick={() => onView({ name: "list" })}>
             {BACKUP_COPY.restore.cancel}
           </Button>
           <Button autoFocus type="button" variant="default" onClick={() => onRestore(view.entry)}>
@@ -304,7 +304,7 @@ function RestoreView({
             {BACKUP_COPY.restore.listFailed}
           </p>
           <div>
-            <Button size="sm" type="button" variant="outline" onClick={backup.refreshList} disabled={backup.dialog.busy}>
+            <Button size="sm" type="button" variant="normal" onClick={backup.refreshList} disabled={backup.dialog.busy}>
               {BACKUP_COPY.checkAgain}
             </Button>
           </div>
@@ -321,7 +321,7 @@ function RestoreView({
                 className="w-full justify-start"
                 disabled={entry.etag === null}
                 type="button"
-                variant="outline"
+                variant="normal"
                 onClick={() => onView({ name: "confirm", entry })}
               >
                 {entryLabel(entry)}
@@ -331,7 +331,7 @@ function RestoreView({
         </ul>
       )}
       <div className="flex items-center justify-end gap-2 border-t pt-4">
-        <Button type="button" variant="outline" onClick={() => onView({ name: "main" })}>
+        <Button type="button" variant="normal" onClick={() => onView({ name: "main" })}>
           {BACKUP_COPY.restore.cancel}
         </Button>
       </div>

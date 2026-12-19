@@ -20,7 +20,9 @@ with slots once both sides carry them.
       "boardSteps": [], "mainSteps": [],         // optional: { "click" | "press" | "waitFor": …, "wait": ms }
       "mainReady": "…",                          // optional: an element that proves main drew its data
       "origin": { "board": "…", "main": "…" },   // optional: top-left of this element is (0, 0) for
-                                                 //   top-level entries (a window; a part itself)
+                                                 //   top-level entries (a window; a part itself);
+                                                 //   "self": each top-level element from itself
+                                                 //   (a part against a catalog specimen, parts.json)
       "entries": ["sidebar", "node-card", …]     // map entries compared in this scene
     }
   },

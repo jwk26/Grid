@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./parts.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -278,6 +279,7 @@
   --border-strong: 60 3.6% 11%;
   --field-radius: 7px;
   --button-radius: 7px;
+  --button-radius-small: 6px; /* probe ideas/rest, trash/rest (Task 281) */
   --dialog-radius: 10px;
   --menu-radius: 8px;
   --menu-row-radius: 5px;
@@ -310,6 +312,14 @@
   --button-height: 36px;
   --button-height-small: 30px;
   --button-padding-x: 16px;
+  --button-padding-x-small: 10px; /* probe ideas/rest (Task 281 Q3) */
+  --button-gap: 7px; /* icon to label, probe trash/rest (Task 281) */
+  --button-gap-small: 5px; /* probe ideas/rest (Task 281 Q4) */
+  --button-icon-size: 16px; /* probe trash/rest 복원 (Task 281) */
+  --button-icon-size-small: 15px; /* probe ideas/rest, trash/rest (Task 281) */
+  --field-padding-x: 10px; /* probe task/open add step, calendar/week search (Task 281 Q2) */
+  --textarea-min-height: 64px; /* today's, kept (Task 281) */
+  --textarea-padding-y: 8px; /* today's, kept (Task 281) */
   --field-height: 36px;
   --title-field-height: 46px;
   --confirm-padding: 24px 24px 20px 24px;

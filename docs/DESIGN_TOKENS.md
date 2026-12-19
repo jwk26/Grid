@@ -210,6 +210,8 @@ into the token table below.
    that redraws that screen (the promotion map names it); the old screen is
    not redesigned (user, 2026-12-14, advisory review 3).
 
+**Parts (Task 281).** The tier-1 parts' look lives in `src/app/parts.css`, keyed by the fixed slots below and reading only these tokens; the components carry slots, not look classes. The focus ring of every part is an outline of `--focus-ring-width` in `--ring`, offset by `--focus-ring-gap`, so the gap shows the surface really behind the part and forced-colours mode keeps the ring; `--focus-ring-gap-color` stays unread (the board draws the same picture as two box-shadows on white). A field has no hover look (the board draws none). A `danger` button is red text and edge, filled red inside `[data-surface="alert"]` (the board's confirms). The button keeps today's `data-size` attribute so an icon-only (`icon*`) button is square; `ghost` buttons stay outside the part with today's classes until their screens are redrawn (the date picker, Task 282; the Calendar header; the Inbox inline actions).
+
 **Token table (Default, light).** Written by Phase 57's token task, one row
 per role: name, role, Default value, where measured. It starts with
 `DP-VIS-01`: Default's scattered values (placeholder greys, search-field
@@ -307,6 +309,10 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--font-sans`, `--theme-font` | UI text | Hanken Grotesk, then Pretendard Variable at 96 % | Fonts | |
 | **Sizes** | | | | |
 | `--button-height`, `--button-height-small`, `--button-padding-x` | Buttons | 36px, 30px, 16px | `DP-VIS-01` 8; probe `create/bit-new` | |
+| `--button-padding-x-small`, `--button-radius-small` | Small button (a normal one takes the `--border` line) | 10px, 6px | probe `ideas/rest` (board 10 and 11; user, 2026-12-20, Task 281 Q3), `trash/rest` | |
+| `--button-gap`, `--button-gap-small`, `--button-icon-size`, `--button-icon-size-small` | Icon beside a button label | 7px, 5px, 16px, 15px | probe `trash/rest`, `ideas/rest` (small gap: board 5 and 6; user, 2026-12-20, Task 281 Q4) | |
+| `--field-padding-x` | Field inset | 10px | probe `task/open` add step, `calendar/week` search (board 9, 10, 11, 12; user, 2026-12-20, Task 281 Q2) | |
+| `--textarea-min-height`, `--textarea-padding-y` | Multi-line field | 64px, 8px | today's, kept (Task 281) | |
 | `--field-height`, `--title-field-height` | Fields | 36px, 46px | inv. 7, 11 | |
 | `--confirm-padding`, `--account-padding` | Dialog padding per kind | 24px 24px 20px 24px; 24px 28px | inv. x3; probe `account/signed` | |
 | `--grid-confirm-width`, `--confirm-width`, `--create-width`, `--account-width` | Dialog widths (the task window keeps `--bit-detail-max-width` 40rem) | 420px, 480px, 520px, 560px | inv. x3, x4, 7, x6 | |

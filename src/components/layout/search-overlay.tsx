@@ -111,7 +111,7 @@ export function SearchOverlay() {
               <Input
                 autoFocus
                 aria-activedescendant={selectedIndex >= 0 ? `result-${selectedIndex}` : undefined}
-                className="border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
+                className="border-0 bg-transparent px-0 shadow-none focus-visible:outline-hidden focus-visible:ring-0"
                 onChange={(event) => {
                   const value = event.target.value;
                   startTransition(() => {

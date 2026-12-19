@@ -256,10 +256,10 @@ function FrameScreen({
           reason={SESSION_EXPIRED[state.variant].reason}
           actions={
             <>
-              <Button variant="outline" onClick={() => void controller?.signInWithOAuth("github")}>
+              <Button variant="normal" onClick={() => void controller?.signInWithOAuth("github")}>
                 {ACCOUNT_MODAL.guest.signInGithub}
               </Button>
-              <Button variant="outline" onClick={() => void controller?.signInWithOAuth("google")}>
+              <Button variant="normal" onClick={() => void controller?.signInWithOAuth("google")}>
                 {ACCOUNT_MODAL.guest.signInGoogle}
               </Button>
               <Button onClick={() => void controller?.continueAsGuest()}>{SESSION_EXPIRED.continueAsGuest}</Button>

@@ -14,7 +14,7 @@
 공통-13	공통	메뉴	Add Node	프로젝트 추가	프로젝트 추가	프로젝트 추가	Add project	제안	시험 번역	시험 번역 ko-ui.ts		16	http://localhost:5200/#/sidebar/default/add-open	이름(프로젝트)은 정해짐, "… 추가" 꼴은 작업자 글
 공통-14	공통	꼬리표	Was due	마감	마감	마감일	Due date	퍼뜨림	시험 번역	화면 파일 글		16	http://localhost:5200/#/calendar/default/create	퍼뜨림: 아카이브-12 · 되물음 답(날짜 이름은 -일 꼴: 보관일 · 마감일 · 삭제일 · 영구 삭제일)
 공통-15	공통	꼬리표	Add to Favorites	즐겨찾기에 추가	즐겨찾기에 추가	즐겨찾기에 추가	Add to favorites	제안	시험 번역	화면 파일 글		14	http://localhost:5200/#/sidebar/default/drag-node	
-공통-16	공통	읽기 글(aria)	Close	닫기	닫기				시험 번역	시험 번역 ko-ui.ts		114	http://localhost:5200/#/toast/default/trash-one	
+공통-16	공통	읽기 글(aria)	Close	닫기	닫기	닫기	Close	사용자	시험 번역	시험 번역 ko-ui.ts		114	http://localhost:5200/#/toast/default/trash-one	
 공통-17	공통	읽기 글(aria)	More actions	더 보기	더 보기				시험 번역	시험 번역 ko-ui.ts		60	http://localhost:5200/#/menu/default/node-point	
 공통-18	공통	읽기 글(aria)	Delete "Collect last year's numbers"	Delete "{이름}"	'{이름}' 삭제				시험 번역	화면 파일 글		24	http://localhost:5200/#/task/default/open	예: Delete "자료 모으기" · Delete "초안 쓰기" · Delete "검토 받기"
 공통-19	공통	단추		Newest	최신순	최신순	Newest first	제안	새 제안	화면 파일 글		248	http://localhost:5200/#/ideas/default/rest	정렬 단추(아카이브의 "최신순 · 오래된순 · 이름순"과 같게)

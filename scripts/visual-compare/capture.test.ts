@@ -16,7 +16,7 @@ afterEach(() => {
 
 type Spec = Record<string, unknown>;
 type Out = {
-  elements: { name: string; key: string; text: string; box: { x: number; y: number }; cell: number[] | null; styles: Record<string, string> }[];
+  elements: { name: string; key: string; text: string; box: { x: number; y: number; width: number; height: number }; cell: number[] | null; styles: Record<string, string> }[];
   empty: string[];
 };
 const run = (spec: Spec): Out =>
@@ -40,6 +40,22 @@ describe("captureInPage", () => {
       ["title", "사이트 개편", 10, 40],
     ]);
     expect(out.elements[1].text).toBe("사이트 개편");
+  });
+
+  it("measures each top-level element from itself with origin self (a part against a catalog specimen)", () => {
+    document.body.innerHTML = `
+      <div class="spec" data-box="300,500,120,60"><button class="b" data-box="324,520,80,36"><span class="i" data-box="340,530,16,16"></span></button></div>`;
+    const out = run({
+      origin: "self",
+      entries: [
+        { name: "button", kind: "chrome", selector: ".b", key: "fixed" },
+        { name: "icon", kind: "chrome", parent: "button", selector: ".i", key: "fixed" },
+      ],
+    });
+    expect(out.elements.map((e) => [e.name, e.box.x, e.box.y, e.box.width])).toEqual([
+      ["button", 0, 0, 80],
+      ["icon", 16, 10, 16],
+    ]);
   });
 
   it("takes the first cell a card covers from its top-left edge (a two-cell card)", () => {

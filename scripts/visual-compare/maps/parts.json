@@ -1,0 +1,258 @@
+{
+  "board": {
+    "stage": ".scr-fit",
+    "hide": [
+      ".fb-strip"
+    ]
+  },
+  "main": {
+    "ready": "[data-parts-catalog]",
+    "hide": [
+      "nextjs-portal",
+      "[data-state-switch]"
+    ]
+  },
+  "scenes": {},
+  "parts": {
+    "actions-create": {
+      "board": "#/create/default/bit-new",
+      "main": "/dev/parts/actions",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "create-normal",
+        "create-default-disabled",
+        "create-title-field"
+      ]
+    },
+    "actions-ask-esc": {
+      "board": "#/grid/default/home-qa-ask-esc",
+      "main": "/dev/parts/actions",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "ask-normal-focus",
+        "ask-danger"
+      ]
+    },
+    "actions-empty-dlg": {
+      "board": "#/trash/default/empty-dlg",
+      "main": "/dev/parts/actions",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "empty-normal-focus",
+        "empty-danger",
+        "trash-default-icon",
+        "trash-danger-icon",
+        "trash-toolbar-danger",
+        "trash-small-normal",
+        "trash-search-field"
+      ]
+    },
+    "actions-find": {
+      "board": "#/launcher/default/find",
+      "main": "/dev/parts/actions",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "find-reason"
+      ],
+      "boardWidths": [
+        1920
+      ]
+    }
+  },
+  "entries": [
+    {
+      "name": "create-normal",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog].cr-win .cr-foot > button.cr-btn:first-of-type",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=button-normal-rest] [data-part=button]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "create-default-disabled",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog].cr-win .cr-foot > button.cr-btn:last-of-type",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=button-default-disabled] [data-part=button]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "create-title-field",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog] .cr-title",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=field-empty] [data-part=field]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "ask-normal-focus",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=alertdialog].dc-win .dc-foot > button.dc-btn:first-of-type",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=alert-button-normal-focus] [data-part=button]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "ask-danger",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=alertdialog].dc-win .dc-foot > button.dc-btn:last-of-type",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=alert-button-danger] [data-part=button]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "empty-normal-focus",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=alertdialog].mn-dlg .mn-dlg-foot > button.mn-btn:first-of-type",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=alert-button-normal-focus] [data-part=button]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "empty-danger",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=alertdialog].mn-dlg .mn-dlg-foot > button.mn-btn:last-of-type",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=alert-button-danger] [data-part=button]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "trash-default-icon",
+      "kind": "chrome",
+      "board": {
+        "selector": ".trs-acts > button.trs-btn:first-of-type",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=button-default-icon] [data-part=button]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "trash-danger-icon",
+      "kind": "chrome",
+      "board": {
+        "selector": ".trs-acts > button.trs-btn:last-of-type",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=button-danger-icon] [data-part=button]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "trash-toolbar-danger",
+      "kind": "chrome",
+      "board": {
+        "selector": "button.trs-empty",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=button-danger-icon] [data-part=button]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "trash-small-normal",
+      "kind": "chrome",
+      "board": {
+        "selector": "button.trs-toggle",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=button-normal-small-icon] [data-part=button]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "trash-search-field",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=search].trs-search",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=field-empty] [data-part=field]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "find-reason",
+      "kind": "chrome",
+      "board": {
+        "selector": ".ck-row .ck-place",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=reason-plain] [data-part=reason]",
+        "key": "fixed",
+        "limit": 1
+      }
+    }
+  ]
+}

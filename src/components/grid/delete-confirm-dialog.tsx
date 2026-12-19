@@ -52,7 +52,7 @@ export function DeleteConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={onCancel}>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm} variant="destructive">
+          <AlertDialogAction onClick={onConfirm} variant="danger">
             Delete
           </AlertDialogAction>
         </AlertDialogFooter>

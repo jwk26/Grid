@@ -17,7 +17,7 @@ import {
   DIALOG_FIT_FIELDS_CLASS,
   DIALOG_FIT_FORM_CLASS,
 } from "@/components/grid/dialog-fit";
-import { Input } from "@/components/ui/input";
+import { FieldReason, Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useCalendarData } from "@/hooks/use-calendar-data";
 import { DEFAULT_ICON, NODE_ICON_MAP, NODE_ICON_NAMES } from "@/lib/constants/node-icons";
@@ -202,9 +202,9 @@ export function CreateBitDialog({
                 type="text"
                 value={title}
               />
-              <p id={titleErrorId} className="min-h-[1rem] text-sm text-destructive">
+              <FieldReason id={titleErrorId} invalid className="min-h-[1rem]">
                 {titleError ? "Title is required." : ""}
-              </p>
+              </FieldReason>
             </div>
 
             <div className="space-y-2">
@@ -342,7 +342,7 @@ export function CreateBitDialog({
               disabled={isSubmitting}
               onClick={() => onOpenChange(false)}
               type="button"
-              variant="outline"
+              variant="normal"
             >
               Cancel
             </Button>
