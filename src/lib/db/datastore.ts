@@ -106,6 +106,28 @@ export type UnstageCandidateResult = RepositoryOperationResult<{
   source: ScratchBreakdown | null;
 }>;
 
+export type ChangeStagedTypeCommand = RepositoryOperationCommand<{
+  candidateId: string;
+  candidateExpectedVersion: number;
+  sourceBreakdownId: string;
+  sourceExpectedVersion: number;
+  resultType: StagedCandidate["resultType"];
+}>;
+
+/**
+ * The answer of Change staged type. With no reconcile function, an unknown outcome is settled by
+ * the snapshot refetch and classified by the matrix rule (`applied`, `not_applied` or `conflict`);
+ * when that read does not settle it, the answer is `unknown`, never a resend.
+ */
+export type ChangeStagedTypeResult =
+  | RepositoryOperationResult<{
+      status: RepositoryOperationStatus;
+      candidate: StagedCandidate | null;
+      source: ScratchBreakdown | null;
+      rejection?: CommandRejection;
+    }>
+  | UnknownRepositoryOperationOutcome;
+
 export type PlacementCommandBase = RepositoryOperationCommand<{
   resultId: string;
   scratchBitId: string;
@@ -337,6 +359,12 @@ export interface DataStore {
   reconcileUnstageCandidate(
     command: UnstageCandidateCommand,
   ): Promise<UnstageCandidateResult>;
+  /**
+   * Changes a staged candidate's type in place (Phase 58). No component or hook calls it until
+   * the 아이디어 screen phase. An unknown outcome is answered, not thrown: the store classifies the
+   * settled refetch (`changeStagedTypeVerdict`) or answers `{ outcome: "unknown" }`.
+   */
+  changeStagedType(command: ChangeStagedTypeCommand): Promise<ChangeStagedTypeResult>;
 
   // --- Authoritative Inbox Placement Commands ---
   placeStagedCandidate(command: StagedPlacementCommand): Promise<PlacementResult>;

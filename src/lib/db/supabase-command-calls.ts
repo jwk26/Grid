@@ -1,5 +1,6 @@
 import type {
   AddBreakdownCommand,
+  ChangeStagedTypeCommand,
   DeleteBreakdownCommand,
   DirectPlacementCommand,
   DirectPlacementUndoCommand,
@@ -91,6 +92,17 @@ export const unstageCandidateCall = (c: UnstageCandidateCommand) =>
   call("unstage_candidate", unstageCandidateArgs(c));
 export const reconcileUnstageCandidateCall = (c: UnstageCandidateCommand) =>
   call("reconcile_unstage_candidate", unstageCandidateArgs(c));
+
+export const changeStagedTypeArgs = (c: ChangeStagedTypeCommand): Args<"change_staged_type"> => ({
+  p_candidate_id: c.candidateId,
+  p_candidate_expected_version: c.candidateExpectedVersion,
+  p_source_id: c.sourceBreakdownId,
+  p_source_expected_version: c.sourceExpectedVersion,
+  p_result_type: c.resultType,
+});
+// No reconcile twin (SCHEMA §Inbox/Triage command functions): the snapshot refetch classifies.
+export const changeStagedTypeCall = (c: ChangeStagedTypeCommand) =>
+  call("change_staged_type", changeStagedTypeArgs(c));
 
 const directPlacementArgs = (c: DirectPlacementCommand): Args<"place_direct_breakdown"> => ({
   p_result_id: c.resultId,

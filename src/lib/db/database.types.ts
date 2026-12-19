@@ -217,6 +217,9 @@ isOneToOne: false
 "cancel_account_deletion":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"change_staged_type":
+{ Args: { "p_candidate_expected_version": number,"p_candidate_id": string,"p_result_type": string,"p_source_expected_version": number,"p_source_id": string }; Returns: Json
+                           },
 "classify_archive_scratch_recovery":
 { Args: { "p_expected_version": number,"p_scratch_id": string,"p_started_at": number }; Returns: Json
                            },

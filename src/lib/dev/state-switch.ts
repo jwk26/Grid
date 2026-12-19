@@ -25,7 +25,9 @@ import type { ForcedState } from "@/lib/feedback/forced-item-status";
  *   The ordinary write methods (Task 231) are injected lower, at the Supabase
  *   client (`withDevClient`): the pending layer has already shown the change
  *   when the request is answered, so a forced `rejected` runs the real
- *   rollback and a forced unknown outcome runs the real refetch.
+ *   rollback and a forced unknown outcome runs the real refetch. Change staged
+ *   type (Phase 58) is injected there too: it has no reconcile twin, and its
+ *   recovery (the refetch and the classification) runs inside the store.
  */
 export const STATE_SWITCH_MARKER = "GRIDDO_STATE_SWITCH_DEV_ONLY";
 
@@ -44,6 +46,8 @@ const INJECTABLE_NAMES = [
   "reconcileStageCandidate",
   "unstageCandidate",
   "reconcileUnstageCandidate",
+  // Injected at the Supabase client, like the ordinary writes below (Phase 58).
+  "changeStagedType",
   "placeStagedCandidate",
   "reconcileStagedPlacement",
   "placeDirectBreakdown",
@@ -104,9 +108,15 @@ export type InjectableMethodSpec = Readonly<{
   label: string;
   kind: "command" | "reconcile" | "write";
   /**
+   * Where the injection happens: at the DataStore wrapper (`withDevInjection`), or at the
+   * Supabase client (`withDevClient`) for a method whose own recovery runs inside the store.
+   */
+  injectedAt: "store" | "client";
+  /**
    * The read-only reconcile method whose result carries the records the real
    * store would return now; an injected answer is that result with its status
-   * replaced. `null`: built from the Scratch eligibility read (Archive).
+   * replaced. `null`: built from the Scratch eligibility read (Archive), or not
+   * used (a method injected at the client answers with the store's own rows).
    */
   recordsFrom: InjectableMethod | null;
   /** Only the outcomes the real path of this method can return. */
@@ -145,6 +155,16 @@ const WRITE_OUTCOMES = [
   "rejected",
 ] as const;
 
+// Change staged type answers applied, already_applied, rejected or conflict, or no answer; with no
+// reconcile twin, a forced unknown outcome runs the store's own refetch and classification.
+const CLIENT_COMMAND_OUTCOMES = [
+  "real",
+  "unknown-before-send",
+  "unknown-after-commit",
+  "rejected",
+  "conflict",
+] as const;
+
 // The rule code a forced `rejected` carries: a cell rule for the writes that take a cell, the full
 // Grid for the restores, `not_found` for the rest. `cell_taken`, `grid_full` and `not_found` are
 // state-dependent, so the store refetches once after them, as it does after a real refusal.
@@ -153,6 +173,7 @@ type WriteRejectionCode = "cell_taken" | "grid_full" | "not_found";
 const writeSpec = (label: string): InjectableMethodSpec => ({
   label,
   kind: "write",
+  injectedAt: "client",
   recordsFrom: null,
   outcomes: WRITE_OUTCOMES,
 });
@@ -175,8 +196,17 @@ const command = (
 ): InjectableMethodSpec => ({
   label,
   kind: "command",
+  injectedAt: "store",
   recordsFrom,
   outcomes: COMMAND_OUTCOMES,
+});
+
+const clientCommand = (label: string): InjectableMethodSpec => ({
+  label,
+  kind: "command",
+  injectedAt: "client",
+  recordsFrom: null,
+  outcomes: CLIENT_COMMAND_OUTCOMES,
 });
 
 const reconcile = (
@@ -186,6 +216,7 @@ const reconcile = (
 ): InjectableMethodSpec => ({
   label,
   kind: "reconcile",
+  injectedAt: "store",
   recordsFrom: method,
   outcomes,
 });
@@ -203,6 +234,7 @@ const SPECS: Record<InjectableMethod, InjectableMethodSpec> = {
   reconcileStageCandidate: reconcile("Stage", "reconcileStageCandidate"),
   unstageCandidate: command("Unstage", "reconcileUnstageCandidate"),
   reconcileUnstageCandidate: reconcile("Unstage", "reconcileUnstageCandidate"),
+  changeStagedType: clientCommand("Change staged type"),
   placeStagedCandidate: command("Place staged", "reconcileStagedPlacement"),
   reconcileStagedPlacement: reconcile("Place staged", "reconcileStagedPlacement"),
   placeDirectBreakdown: command("Place directly", "reconcileDirectPlacement"),
@@ -252,9 +284,10 @@ function isInjectableMethod(name: string): name is InjectableMethod {
   return Object.prototype.hasOwnProperty.call(SPECS, name);
 }
 
-// The methods injected at the DataStore: the Inbox commands and their reconcile twins.
+// The methods injected at the DataStore: the Inbox commands and their reconcile twins, except
+// those injected at the client.
 function isStoreInjectable(name: string): name is InjectableMethod {
-  return isInjectableMethod(name) && SPECS[name].kind !== "write";
+  return isInjectableMethod(name) && SPECS[name].injectedAt === "store";
 }
 
 // --- The switch store -------------------------------------------------------
@@ -457,13 +490,13 @@ export function withDevInjection(store: DataStore): DataStore {
   });
 }
 
-// --- The Supabase client wrapper (ordinary writes) --------------------------
+// --- The Supabase client wrapper (ordinary writes, Change staged type) --------
 
 type RpcResult = { data: unknown; error: { message: string } | null; status: number };
 type RpcCall = (name: string, args: Record<string, unknown>) => Promise<RpcResult>;
 
-const WRITE_METHOD_BY_FUNCTION = new Map<string, InjectableMethod>(
-  INJECTABLE_NAMES.filter((name) => SPECS[name].kind === "write").map((name) => [
+const CLIENT_METHOD_BY_FUNCTION = new Map<string, InjectableMethod>(
+  INJECTABLE_NAMES.filter((name) => SPECS[name].injectedAt === "client").map((name) => [
     WRITE_FUNCTION[name as keyof typeof WRITE_FUNCTION],
     name,
   ]),
@@ -473,7 +506,7 @@ const WRITE_METHOD_BY_FUNCTION = new Map<string, InjectableMethod>(
 const LOST: RpcResult = { data: null, error: { message: `${STATE_SWITCH_MARKER}: injected lost response` }, status: 0 };
 
 async function injectedRpc(real: RpcCall, name: string, args: Record<string, unknown>): Promise<RpcResult> {
-  const method = WRITE_METHOD_BY_FUNCTION.get(name);
+  const method = CLIENT_METHOD_BY_FUNCTION.get(name);
   const injection = method === undefined ? null : useStateSwitchStore.getState().takeInjection(method);
   if (method === undefined || injection === null) return real(name, args);
 
@@ -496,6 +529,9 @@ async function injectedRpc(real: RpcCall, name: string, args: Record<string, unk
         error: null,
         status: 200,
       };
+    case "conflict":
+      // Only a command answers conflict; its rows stay the store's own (nothing is written).
+      return { data: { status: "conflict", result: null, changes: {} }, error: null, status: 200 };
     default:
       return real(name, args);
   }
@@ -503,7 +539,8 @@ async function injectedRpc(real: RpcCall, name: string, args: Record<string, unk
 
 /**
  * Wraps the function that gives the store its Supabase client, so the ordinary
- * writes honour the queued injections below the pending layer. Every other
+ * writes and Change staged type honour the queued injections below the
+ * pending layer and the store's own recovery. Every other
  * call passes through. `getDataStore()` applies it, in development only.
  */
 export function withDevClient(getClient: () => GriddoSupabaseClient): () => GriddoSupabaseClient {

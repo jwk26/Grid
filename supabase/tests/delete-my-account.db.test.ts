@@ -48,6 +48,7 @@ const CALLS: Record<string, () => string> = {
   archive_bit: () => `public.archive_bit(${uuid()})`,
   archive_node: () => `public.archive_node(${uuid()})`,
   archive_scratch: () => `public.archive_scratch(${uuid()}, 1)`,
+  change_staged_type: () => `public.change_staged_type(${uuid()}, 1, ${uuid()}, 1, 'bit')`,
   classify_archive_scratch_recovery: () => `public.classify_archive_scratch_recovery(${uuid()}, 1, 1)`,
   cleanup_expired_trash: () => `public.cleanup_expired_trash()`,
   create_bit: () =>
