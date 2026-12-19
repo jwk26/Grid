@@ -1296,7 +1296,7 @@ stored-hidden, stored-dark and emulated-OS-dark cases at 1920×960.
 
 **Commit message:** `feat(theme): five known themes, a visible list and light only until the link`.
 
-### Task 279: [ ] The new default values and fonts (`DP-VIS-01`)
+### Task 279: [x] The new default values and fonts (`DP-VIS-01`)
 
 **Files and actions:**
 - Stage 1, `DP-VIS-01`: a served sheet renders, side by side in `main`
