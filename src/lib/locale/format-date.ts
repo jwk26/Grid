@@ -12,6 +12,7 @@
 import { differenceInCalendarDays } from "date-fns";
 import { DATE_NUMBER_COPY, type DateNumberCopy } from "@/lib/copy/date-number";
 import { countText, fill, pickCopy, type SlotValue } from "@/lib/copy/resource";
+import { normalizeDeadlineForComparison } from "@/lib/utils/deadline";
 import type { Language } from "./language";
 
 type DateInput = Date | number;
@@ -316,14 +317,16 @@ export function formatStampWithAgo(value: DateInput, now: DateInput, language: L
 }
 
 /**
- * The deadline mark: the overdue mark once the deadline moment has passed (as `isPastDeadline` in
- * `@/lib/utils/urgency` decides), `D-DAY` for the rest of the deadline's day, `D-5` before it.
+ * The deadline mark: the overdue mark once the deadline has passed (as `isPastDeadline` decides for
+ * a timed deadline; an all-day deadline, stored at 00:00, passes at the end of its day, as
+ * `normalizeDeadlineForComparison` reads it), `D-DAY` for the rest of the deadline's day, `D-5`
+ * before it.
  */
-export function formatCountdown(deadline: DateInput, now: DateInput, language: Language): string {
+export function formatDeadlineMark(deadline: DateInput, allDay: boolean, now: DateInput, language: Language): string {
   const c = COPY[language];
   const due = toDate(deadline);
   const current = toDate(now);
-  if (due.getTime() < current.getTime()) return c.overdue;
+  if (normalizeDeadlineForComparison(due.getTime(), allDay) < current.getTime()) return c.overdue;
   const days = differenceInCalendarDays(due, current);
   return days === 0 ? c.dDay : renderDMinus(language, days);
 }

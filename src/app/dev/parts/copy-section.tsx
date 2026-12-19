@@ -11,7 +11,7 @@ import { countText } from "@/lib/copy/resource";
 import {
   formatAddedAgo,
   formatAgeDays,
-  formatCountdown,
+  formatDeadlineMark,
   formatDateWeekdayTime,
   formatDayWeekday,
   formatDayWord,
@@ -111,7 +111,12 @@ export function CopySection() {
     ["formatInDaysWithDate", formatInDaysWithDate(new Date(2026, 11, 28).getTime(), NOW, l)],
     ["formatDaysLeft", `${formatDaysLeft(30, l)} · ${formatDaysLeft(1, l)}`],
     ["formatAgeDays", `${formatAgeDays(2, l)} · ${formatAgeDays(1, l)}`],
-    ["formatCountdown", [new Date(2026, 11, 3).getTime(), new Date(2026, 10, 28, 23).getTime(), NOW - DAY].map((t) => formatCountdown(t, NOW, l)).join(" · ")],
+    ["formatDeadlineMark", [
+      formatDeadlineMark(new Date(2026, 11, 3).getTime(), true, NOW, l),
+      formatDeadlineMark(new Date(2026, 10, 28).getTime(), true, NOW, l),
+      formatDeadlineMark(new Date(2026, 10, 28, 23).getTime(), false, NOW, l),
+      formatDeadlineMark(NOW - DAY, false, NOW, l),
+    ].join(" · ")],
     ["renderNumber taskCount", `${renderNumber(l, "taskCount", { n: 1 })} · ${renderNumber(l, "taskCount", { n: 5 })}`],
     ["renderNumber stepCount", `${renderNumber(l, "stepCount", { n: 1 })} · ${renderNumber(l, "stepCount", { n: 2 })}`],
     ["renderNumber rowCount", `${renderNumber(l, "rowCount", { n: 1 })} · ${renderNumber(l, "rowCount", { n: 4 })}`],

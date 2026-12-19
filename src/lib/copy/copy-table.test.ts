@@ -35,6 +35,9 @@ function readTable(): TableRow[] {
 
 const slotless = (text: string) => text.replace(/\{[^{}]+\}/g, "{}");
 
+/** A 영문 확정 cell: the English as written, and its singular in parentheses when a count changes it. */
+const englishCell = (many: string, one: string) => (one === many ? many : `${many} (${one})`);
+
 const table = readTable();
 
 describe("copy table: 날짜 · 숫자", () => {
@@ -54,10 +57,11 @@ describe("copy table: 날짜 · 숫자", () => {
   );
 
   it.each(rows.filter((row) => row.settled !== "").map((row) => [row.id, row.english]))(
-    "%s renders its 영문 확정 in English",
+    "%s renders its 영문 확정 in English, the singular in parentheses",
     (id, english) => {
       expect(english).not.toBe("");
-      expect(DATE_NUMBER_ROWS[id]("en")).toBe(english);
+      expect(DATE_NUMBER_ROWS[id]("en")).toBe(english.replace(/ \(.*\)$/, ""));
+      expect(englishCell(DATE_NUMBER_ROWS[id]("en"), DATE_NUMBER_ROWS[id]("en", true))).toBe(english);
     },
   );
 });
@@ -86,7 +90,8 @@ describe("copy table: 공통", () => {
       const key = COMMON_ROWS[id];
       expect(value(COMMON_COPY[key].ko)).toBe(settled);
       expect(english).not.toBe("");
-      expect(value(COMMON_COPY[key].en)).toBe(english);
+      const en = COMMON_COPY[key].en;
+      expect(englishCell(value(en), typeof en === "string" ? en : countText(en, 1))).toBe(english);
     },
   );
 });

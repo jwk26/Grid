@@ -3,7 +3,7 @@ import {
   formatAddedAgo,
   formatAgeDays,
   formatAgo,
-  formatCountdown,
+  formatDeadlineMark,
   formatDateWeekdayTime,
   formatDayWeekday,
   formatDayWord,
@@ -174,13 +174,22 @@ describe("relative", () => {
     expect(formatStampWithAgo(new Date(2026, 9, 29, 8, 0).getTime(), now, "en")).toBe("Oct 29 · 30 days ago");
   });
 
-  it("deadline countdown: overdue once the moment passes, D-DAY for the rest of the day, D-n before", () => {
-    expect(formatCountdown(new Date(2026, 10, 28, 23, 0).getTime(), now, "ko")).toBe("D-DAY");
-    expect(formatCountdown(new Date(2026, 10, 28, 23, 0).getTime(), now, "en")).toBe("D-DAY");
-    expect(formatCountdown(new Date(2026, 10, 28, 9, 0).getTime(), now, "ko")).toBe("마감지남");
-    expect(formatCountdown(new Date(2026, 11, 3, 1, 0).getTime(), now, "ko")).toBe("D-5");
-    expect(formatCountdown(new Date(2026, 11, 3, 1, 0).getTime(), now, "en")).toBe("D-5");
-    expect(formatCountdown(new Date(2026, 10, 27, 23, 0).getTime(), now, "ko")).toBe("마감지남");
-    expect(formatCountdown(new Date(2026, 10, 27, 23, 0).getTime(), now, "en")).toBe("Overdue");
+  it("deadline mark: overdue once the deadline passes, D-DAY for the rest of its day, D-n before", () => {
+    const at = (d: Date) => d.getTime();
+    expect(formatDeadlineMark(at(new Date(2026, 10, 28, 23, 0)), false, now, "ko")).toBe("D-DAY");
+    expect(formatDeadlineMark(at(new Date(2026, 10, 28, 23, 0)), false, now, "en")).toBe("D-DAY");
+    expect(formatDeadlineMark(at(new Date(2026, 10, 28, 9, 0)), false, now, "ko")).toBe("마감지남");
+    expect(formatDeadlineMark(at(new Date(2026, 11, 3, 1, 0)), false, now, "ko")).toBe("D-5");
+    expect(formatDeadlineMark(at(new Date(2026, 11, 3, 1, 0)), false, now, "en")).toBe("D-5");
+    expect(formatDeadlineMark(at(new Date(2026, 10, 27, 23, 0)), false, now, "ko")).toBe("마감지남");
+    expect(formatDeadlineMark(at(new Date(2026, 10, 27, 23, 0)), false, now, "en")).toBe("Overdue");
+  });
+
+  it("deadline mark: an all-day deadline (stored at 00:00) is D-DAY all its day and overdue the next", () => {
+    const at = (d: Date) => d.getTime();
+    expect(formatDeadlineMark(at(new Date(2026, 10, 28)), true, now, "ko")).toBe("D-DAY");
+    expect(formatDeadlineMark(at(new Date(2026, 10, 28)), true, at(new Date(2026, 10, 28, 23, 59)), "en")).toBe("D-DAY");
+    expect(formatDeadlineMark(at(new Date(2026, 11, 3)), true, now, "ko")).toBe("D-5");
+    expect(formatDeadlineMark(at(new Date(2026, 10, 27)), true, now, "ko")).toBe("마감지남");
   });
 });
