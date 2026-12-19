@@ -237,7 +237,7 @@ fails its minimum, so no contrast exception is recorded.
 | 8 | Toolbar button height (20) | 30 ideas small, 34 trash toolbar and sort, 36 dialog buttons, 38 trash detail | per kind: default 36px (34 and 38 become 36); small 30px | — |
 
 
-Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv. n" is the token inventory scene number; "probe" a Task 279 measurement of `grid-final-board@d32fc5f` at 1920×960, Default (`#/<screen>/default/<state>`). Colours are raw HSL channels in `:root` except `--page-bg`. Roles not listed here (urgency, aging, NEW mark, count badge, Node colours, Calendar dot, guide veil and bubble, sheet width and veil, launcher sizes, sidebar widths, priority) get their Default values in the phase that redraws their consumers (token rule 5).
+Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv. n" is the token inventory scene number; "probe" a Task 279 measurement of `grid-final-board@d32fc5f` at 1920×960, Default (`#/<screen>/default/<state>`). Colours are raw HSL channels in `:root` except `--page-bg`. Roles not listed here (urgency, aging, NEW mark, count badge, Node colours, Calendar dot, guide veil and bubble, sheet width and veil, launcher sizes, sidebar widths, priority) get their Default values in the phase that redraws their consumers (token rule 5); the priority label colours were only darkened on their old hues to pass 4.8:1 on their tints (Task 279 stage 3, token rule 6).
 
 | Name | Role | Default (light) | Where measured | Dark |
 |---|---|---|---|---|
@@ -434,12 +434,13 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
 
     /* ── griddo Extension Tokens ── */
 
-    /* Priority Colors — unchanged until the card family phase (token rule 5) */
-    --priority-high: 0 84% 60%;            /* #ef4444 — red */
+    /* Priority Colors — hues kept until the card family phase (token rule 5); the label colours
+       darkened to 4.8:1 on their own tints (Task 279 stage 3, token rule 6) */
+    --priority-high: 0 84% 45.5%;          /* #d51313 — red (was 0 84% 60%) */
     --priority-high-bg: 0 84% 97%;         /* #fef2f2 — light mode background tint */
-    --priority-mid: 45 93% 47%;            /* #eab308 — amber */
+    --priority-mid: 45 93% 28.5%;          /* #8c6a05 — amber (was 45 93% 47%) */
     --priority-mid-bg: 45 93% 97%;         /* #fefce8 */
-    --priority-low: 217 91% 60%;           /* #3b82f6 — blue */
+    --priority-low: 217 91% 49%;           /* #0b62ef — blue (was 217 91% 60%) */
     --priority-low-bg: 217 91% 97%;        /* #eff6ff */
 
     /* Urgency Colors (deadline blinking) */

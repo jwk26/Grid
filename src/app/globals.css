@@ -130,12 +130,13 @@
 
   /* ── griddo Extension Tokens ── */
 
-  /* Priority Colors */
-  --priority-high: 0 84% 60%;
+  /* Priority Colors — hues kept; the label colours darkened to 4.8:1 on their own tints (a margin over 4.5), the
+     smallest fix for a Task 279 stage 3 finding (token rule 6); the card family phase redraws them. */
+  --priority-high: 0 84% 45.5%;
   --priority-high-bg: 0 84% 97%;
-  --priority-mid: 45 93% 47%;
+  --priority-mid: 45 93% 28.5%;
   --priority-mid-bg: 45 93% 97%;
-  --priority-low: 217 91% 60%;
+  --priority-low: 217 91% 49.0%;
   --priority-low-bg: 217 91% 97%;
 
   /* Urgency Colors */
@@ -1569,7 +1570,8 @@
 .scratch-pool__row {
   --triage-pool-current-row-background: transparent;
   --triage-pool-current-row-title: hsl(var(--foreground));
-  --triage-pool-current-row-meta: var(--triage-pool-row-time-color, hsl(var(--muted-foreground) / 0.7));
+  /* Full secondary grey: at 70 % it fell to 3.24:1 (Task 279 stage 3, token rule 6). */
+  --triage-pool-current-row-meta: var(--triage-pool-row-time-color, hsl(var(--muted-foreground)));
   background: var(--triage-pool-current-row-background);
   block-size: var(--triage-pool-row-size, 52px);
   border-block-end-width: var(--triage-pool-row-border-size, 1px);
