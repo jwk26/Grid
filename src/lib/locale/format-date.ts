@@ -317,10 +317,9 @@ export function formatStampWithAgo(value: DateInput, now: DateInput, language: L
 }
 
 /**
- * The deadline mark: the overdue mark once the deadline has passed (as `isPastDeadline` decides for
- * a timed deadline; an all-day deadline, stored at 00:00, passes at the end of its day, as
- * `normalizeDeadlineForComparison` reads it), `D-DAY` for the rest of the deadline's day, `D-5`
- * before it.
+ * The deadline mark: the overdue mark once the deadline has passed (as `isPastDeadline` decides:
+ * an all-day deadline, stored at 00:00, passes at the end of its day), `D-DAY` for the rest of the
+ * deadline's day, `D-5` before it.
  */
 export function formatDeadlineMark(deadline: DateInput, allDay: boolean, now: DateInput, language: Language): string {
   const c = COPY[language];

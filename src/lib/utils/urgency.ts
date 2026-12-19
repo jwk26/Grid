@@ -4,6 +4,7 @@ import {
   URGENCY_LEVEL_3_DAYS,
 } from "@/lib/constants";
 import type { UrgencyLevel } from "@/types";
+import { normalizeDeadlineForComparison } from "./deadline";
 
 const DAY_IN_MS = 86_400_000;
 
@@ -29,6 +30,10 @@ export function getUrgencyLevel(deadline: number | null): UrgencyLevel {
   return null;
 }
 
-export function isPastDeadline(deadline: number | null): boolean {
-  return deadline !== null && deadline < Date.now();
+/**
+ * Whether the deadline has passed. An all-day deadline is stored at 00:00 and passes at the end of
+ * its day (`normalizeDeadlineForComparison`), so it is not past due during its due day (mi-6).
+ */
+export function isPastDeadline(deadline: number | null, allDay = false): boolean {
+  return deadline !== null && normalizeDeadlineForComparison(deadline, allDay) < Date.now();
 }

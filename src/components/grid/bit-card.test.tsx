@@ -697,3 +697,30 @@ describe("Task 247 Undo slot status (BitCard)", () => {
     expect(document.getElementById(ids[0])).toHaveTextContent("Conflict. Slot sentence.");
   });
 });
+
+describe("BitCard all-day deadline (mi-6)", () => {
+  const props = {parentColor: "red", chunkStats: {completed: 0, total: 0}, onClick: vi.fn()};
+
+  it("is not past due during its due day, and is the next day", () => {
+    const bit = createBit({title: "All day", status: "active", deadline: new Date(2026, 2, 25).getTime(), deadlineAllDay: true});
+    vi.setSystemTime(new Date(2026, 2, 25, 12, 0));
+    const view = render(<BitCard aria-label="All day" bit={bit} {...props} />);
+    let card = screen.getByRole("button", {name: "All day"});
+    expect(card).toHaveAttribute("data-card-state", "active");
+    expect(card).not.toHaveAttribute("data-card-muted");
+    view.unmount();
+
+    vi.setSystemTime(new Date(2026, 2, 26, 9, 0));
+    render(<BitCard aria-label="All day" bit={bit} {...props} />);
+    card = screen.getByRole("button", {name: "All day"});
+    expect(card).toHaveAttribute("data-card-state", "overdue");
+    expect(card).toHaveAttribute("data-card-muted", "true");
+  });
+
+  it("a timed deadline earlier the same day is past due", () => {
+    const bit = createBit({title: "Timed", status: "active", deadline: new Date(2026, 2, 25, 9, 0).getTime(), deadlineAllDay: false});
+    vi.setSystemTime(new Date(2026, 2, 25, 12, 0));
+    render(<BitCard aria-label="Timed" bit={bit} {...props} />);
+    expect(screen.getByRole("button", {name: "Timed"})).toHaveAttribute("data-card-state", "overdue");
+  });
+});
