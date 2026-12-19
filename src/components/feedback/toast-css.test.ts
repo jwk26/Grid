@@ -11,28 +11,37 @@ function rule(selectorPart: string): string {
   return css.slice(start, css.indexOf("}", start));
 }
 
-describe("toast stylesheet (DP-FB-01)", () => {
+describe("toast stylesheet (DP-FB-01; the ink toast of Task 279 Q4 A)", () => {
   it.each(["success", "warning", "error"])(
-    "colours the %s toast through the status tokens",
+    "shows the %s kind only in the icon colour, from the on-ink status token",
     (kind) => {
       const block = rule(`[data-styled="true"][data-type="${kind}"] {`);
 
-      expect(block).toContain(`--toast-kind: var(--status-${kind})`);
-      expect(block).toContain(`--toast-surface: var(--status-${kind}-surface)`);
-      expect(block).toContain(`--toast-foreground: var(--status-${kind}-foreground)`);
-      expect(block).toContain(`--toast-border: var(--status-${kind}-border)`);
+      expect(block).toContain(`--toast-kind: var(--status-${kind}-on-ink)`);
+      expect(block).not.toContain("--toast-surface");
+      expect(block).not.toContain("--toast-foreground");
+      expect(block).not.toContain("--toast-border");
     },
   );
 
-  it("draws every toast from those variables with the theme shadow and font", () => {
+  it("draws every toast as the ink toast with the toast radius, shadow and the theme font", () => {
     const block = rule('.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {');
 
+    expect(block).toContain("--toast-surface: var(--foreground)");
+    expect(block).toContain("--toast-foreground: var(--background)");
+    expect(block).toContain("--toast-border: var(--foreground)");
     expect(block).toContain("background: hsl(var(--toast-surface))");
     expect(block).toContain("color: hsl(var(--toast-foreground))");
     expect(block).toContain("border: 1px solid hsl(var(--toast-border))");
-    expect(block).toContain("border-radius: 12px");
-    expect(block).toContain("box-shadow: var(--theme-shadow)");
+    expect(block).toContain("border-radius: var(--toast-radius)");
+    expect(block).toContain("box-shadow: var(--toast-shadow)");
     expect(block).toContain("font-family: var(--theme-font)");
+  });
+
+  it("rings the close control in the inverse focus colour on the ink surface", () => {
+    expect(rule('[data-styled="true"] [data-close-button]:focus-visible {')).toContain(
+      "outline: 2px solid hsl(var(--focus-ring-inverse))",
+    );
   });
 
   it("squares the corners and offsets the shadow in retro-mac", () => {

@@ -2329,7 +2329,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | Path | Purpose |
 |------|---------|
 | `src/app/globals.css` | CSS custom properties, Tailwind v4 `@theme` bridge, dark mode variant — single source of truth for all design tokens |
-| `src/app/layout.tsx` | Root layout — font variables, color-theme no-flash init script (from Task 241 built from the one shared theme id list; from Task 278 it applies a stored id only when it is on the visible list), ThemeProvider/DataStore provider shell |
+| `src/app/layout.tsx` | Root layout — font variables (from Task 279 Hanken Grotesk and the Pretendard stylesheets), color-theme no-flash init script (from Task 241 built from the one shared theme id list; from Task 278 it applies a stored id only when it is on the visible list), ThemeProvider/DataStore provider shell |
 | `src/app/(grid)/layout.tsx` | Route-group layout — renders GridRuntime for all grid pages |
 | `src/app/providers.tsx` | Client-side providers wrapper — the dark/light provider (`AppThemeProvider`, from Task 278), ColorThemeProvider and, from Phase 45, the app frame around the app and its overlays. Zustand stores require no provider. |
 | `src/components/layout/grid-runtime.tsx` | Client wrapper: route state, sidebar, breadcrumb, shared DnD boundary, add-flow orchestration |
@@ -2382,7 +2382,9 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/feedback/toast-icons.tsx` *(Phase 49)* | The Toaster's ✓, `!` and `×` icons, and `offlineToastIcon` (Lucide `wifi-off`), which the offline write-attempt warning passes as its `icon` so Task 232's helper reuses it (F15, F18) |
 | `src/lib/dev/state-switch.ts`, `src/components/dev/state-switch-panel.tsx` *(Phase 49, development only)* | [Development state switch](#development-state-switch) (F30) |
 | `src/lib/locale/` *(Phase 57)* | Language ids, default and storage key read by the store and the no-flash script; the particle helper; the date and time formatter; the composition guard ([Copy and Localization](#copy-and-localization)) |
-| `src/app/dev/parts/` *(Phase 57, development only)* | The parts catalog ([Routes](#routes)) |
+| `src/app/dev/parts/` *(Phase 57, development only)* | The parts catalog ([Routes](#routes)); its page is `page.dev.tsx`, an extension only `next dev` reads (`next.config.ts` `pageExtensions`), so a production build has no such route |
+| `src/app/fonts/pretendard-96.css`, `scripts/fonts/pretendard-96.mjs` *(Phase 57)* | The default theme's Korean face (Pretendard at 96 %), generated from the `pretendard` package (DESIGN_TOKENS [Font Loading](DESIGN_TOKENS.md#font-loading)) |
+| `public/licenses/` *(Phase 57)* | SIL OFL texts of the shipped fonts (Pretendard, Hanken Grotesk) |
 | `scripts/visual-compare/`, `scripts/dev-fixtures/board-data.js` *(Phase 57, development only)* | The board comparison tool and the board-data fixture (PLANNING_STANDARD §5.4); never part of the app bundle |
 | `src/components/layout/home-button.tsx`, `src/hooks/use-breadcrumb-reveal.ts` *(Phase 50)* | Sidebar Home button and the breadcrumb reveal state: triggers, hiding, `Esc`, drag (F21–F25) |
 | `src/components/layout/sidebar-icon-button.tsx` *(Phase 50)* | The sidebar rail's shared icon button, which `home-button.tsx` and the rail entries use |

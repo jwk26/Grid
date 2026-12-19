@@ -32,7 +32,7 @@ describe("theme transition wiring", () => {
     expect(globals).toContain("--calendar-cell-bg: hsl(var(--card) / 0.8);");
 
     // Swatch spot checks
-    expect(globals).toContain("--color-theme-swatch-griddo: hsl(38 28% 91%);");
+    expect(globals).toContain("--color-theme-swatch-griddo: #f4f3ee;");
 
     // ── .dark base shadow overrides ──────────────────────────────────────────
     expect(globals).toContain("--theme-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);");

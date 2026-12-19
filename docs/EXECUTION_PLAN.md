@@ -1319,7 +1319,7 @@ stored-hidden, stored-dark and emulated-OS-dark cases at 1920×960.
   from the `pretendard` package's dynamic-subset files (split by
   `unicode-range`, so every Hangul syllable a user types renders while only
   the used chunks load; `package.json` and `pnpm-lock.yaml`, `cross-lane`;
-  its SIL OFL licence text kept with the files), the 96 % Grid-card face,
+  its SIL OFL licence text kept with the files), Pretendard at 96 % beside Hanken everywhere in Default (corrected from "the 96 % Grid-card face", user 2026-12-19, Task 279 Q5),
   `keep-all`; the token table's Default rows written into DESIGN_TOKENS;
   `src/app/dev/parts/` created, development only (absent from the production
   build), with a token page (swatches, type scale, radius and shadow

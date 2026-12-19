@@ -26,7 +26,7 @@
   --color-ring: hsl(var(--ring));
 
   /* ── Page background (distinct from card surface) ── */
-  --color-page-bg: hsl(var(--page-bg));
+  --color-page-bg: var(--page-bg);
 
   /* ── Colors (griddo priority) ── */
   --color-priority-high: hsl(var(--priority-high));
@@ -43,7 +43,7 @@
   --color-urgency-badge: hsl(var(--urgency-badge));
 
   /* ── Fonts — generates font-sans, font-mono utilities ── */
-  --font-sans: var(--font-geist-sans), -apple-system, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), "Pretendard Variable 96", -apple-system, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
 
   /* ── Spacing — generates w-*, p-*, m-*, gap-* utilities ── */
@@ -98,33 +98,33 @@
 
 :root {
   /* ── Shadcn Core Tokens (Light Mode) ── */
-  --background: 0 0% 100%;
-  --foreground: 240 10% 3.9%;
+  --background: 0 0% 100%; /* #ffffff — dialogs, popovers (bg-background) */
+  --foreground: 60 3.6% 11%; /* #1d1d1b ink */
 
   --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
+  --card-foreground: 60 3.6% 11%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 3.9%;
+  --popover-foreground: 60 3.6% 11%;
 
-  --primary: 221 83% 53%;
-  --primary-foreground: 210 40% 98%;
+  --primary: 60 3.6% 11%; /* the default (Enter) action: ink fill (token rule 1) */
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 240 5% 96%;
-  --secondary-foreground: 240 6% 10%;
+  --secondary: 46.7 19.1% 90.8%; /* #eceae3 */
+  --secondary-foreground: 60 3.6% 11%;
 
-  --muted: 240 5% 96%;
-  --muted-foreground: 240 4% 46%;
+  --muted: 46.7 19.1% 90.8%; /* #eceae3 */
+  --muted-foreground: 52.5 4.4% 35.7%; /* #5f5e57, DP-VIS-01 6 */
 
-  --accent: 240 5% 96%;
-  --accent-foreground: 240 6% 10%;
+  --accent: 46.7 19.1% 90.8%; /* #eceae3, the neutral hover surface (token rule 1) */
+  --accent-foreground: 60 3.6% 11%;
 
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 98%;
+  --destructive: 13.2 84.5% 38%; /* #b3330f */
+  --destructive-foreground: 0 0% 100%;
 
-  --border: 240 6% 90%;
-  --input: 240 6% 90%;
-  --ring: 221 83% 53%;
+  --border: 50 8.6% 72.5%; /* #bfbdb3 */
+  --input: 50 8.6% 72.5%;
+  --ring: 60 3.6% 11%; /* #1d1d1b */
 
   --radius: 0.625rem;
 
@@ -169,15 +169,15 @@
   --grid-node-padding-top: 0.7rem;
   --grid-node-padding-bottom: 0.6rem;
   --grid-node-icon-lift: 0.65rem;
-  --grid-line-color: 240 6% 90%;
+  --grid-line-color: 50 8.6% 72.5%; /* no Default consumer */
   --grid-line-opacity-l0: 0.15;
   --grid-line-opacity-l1: 0.12;
   --grid-line-opacity-l2: 0.08;
   --grid-line-opacity-l3: 0.05;
-  --grid-bg-l0: 48 38% 91%;
-  --grid-bg-l1: 48 30% 88%;
-  --grid-bg-l2: 48 22% 85%;
-  --grid-bg-l3: 48 14% 82%;
+  --grid-bg-l0: 50 21.4% 94.5%; /* #f4f3ee — depth shades, Task 279 Q1 A */
+  --grid-bg-l1: 46.7 20.9% 91.6%; /* #eeece5 */
+  --grid-bg-l2: 50.8 22% 88.4%; /* #e8e6db */
+  --grid-bg-l3: 48.8 21.6% 85.5%; /* #e2dfd2 */
 
   /* Layout Dimensions */
   --sidebar-width: 14rem;
@@ -187,7 +187,7 @@
   --search-overlay-width: 36rem;
 
   /* Page Background (distinct from --background card surface) */
-  --page-bg: hsl(38 28% 91%); /* warm beige — body background in light mode */
+  --page-bg: #f4f3ee; /* a full colour: body, color-mix() and the bridge read it as one */
 
   /* Calendar Layout */
   --calendar-pool-width: 18rem;
@@ -195,7 +195,7 @@
   --calendar-day-min-width: 8rem;
 
   /* Color Theme Contract (Batch 2 base — griddo defaults) */
-  --theme-font: var(--font-geist-sans), -apple-system, system-ui, sans-serif;
+  --theme-font: var(--font-hanken), "Pretendard Variable 96", -apple-system, system-ui, sans-serif;
   --theme-radius: 1.5rem;
   --theme-border-width: 1px;
   --theme-border-style: solid;
@@ -219,7 +219,7 @@
   --calendar-today-shadow: var(--calendar-cell-shadow);
 
   /* Color Theme Swatches */
-  --color-theme-swatch-griddo: hsl(38 28% 91%);
+  --color-theme-swatch-griddo: #f4f3ee;
   --color-theme-swatch-neumorphism: hsl(210 20% 90%);
   --color-theme-swatch-claymorphism: hsl(340 30% 91%);
   --color-theme-swatch-retro-mac: hsl(0 0% 95%);
@@ -239,7 +239,97 @@
   --status-error-surface: 0 85% 96%;
   --status-error-foreground: 0 65% 22%;
   --status-error-border: 0 70% 82%;
-  --status-item: 240 6% 30%;
+  --status-item: 50 4.5% 25.9%; /* #45443f, derived from the body ink */
+
+  /* ── Default role tokens (Task 279, DESIGN_TOKENS Visual Stage Contract token table) ──
+     Read by the parts Tasks 281–282 restyle and by the parts catalog. */
+  /* Surfaces */
+  --sidebar-bg: 45 33.3% 97.6%; /* #fbfaf7 */
+  --pane-bg: 45 33.3% 97.6%; /* #fbfaf7 */
+  --well-bg: 46.7 19.1% 90.8%; /* #eceae3 */
+  --tooltip-bg: 60 3.6% 11%;
+  --tooltip-fg: 0 0% 100%;
+  --veil-bg: 50 21.4% 94.5%; /* #f4f3ee */
+  --veil-opacity: 0.72;
+  --veil-blur: 3px;
+  /* Text */
+  --body-fg: 50 4.5% 25.9%; /* #45443f */
+  --placeholder-fg: 48 4.6% 42.4%; /* #716f67, DP-VIS-01 1 */
+  --disabled-opacity: 0.42;
+  --link-fg: 60 3.6% 11%;
+  --link-weight: 600;
+  --reason-fg: 52.5 4.4% 35.7%; /* #5f5e57 */
+  /* Selection, focus, success */
+  --selection-bg: 75.5 84.5% 62.2%; /* #c6f04d */
+  --selection-fg: 60 3.6% 11%;
+  --selection-edge: 60 3.6% 11%;
+  --selection-edge-width: 1.2px;
+  --search-mark-bg: 75.5 84.5% 62.2%;
+  --focus-ring-width: 1.5px;
+  --focus-ring-gap: 2px;
+  --focus-ring-gap-color: hsl(var(--background)); /* the surface behind; a surface may set its own */
+  --focus-ring-inverse: 0 0% 100%; /* the ring on an ink surface */
+  --success-fill: 75.5 84.5% 62.2%;
+  --status-success-on-ink: 75.5 84.5% 62.2%; /* #c6f04d, toast icon (Task 279 Q4 A) */
+  --status-warning-on-ink: 37.3 100% 59%; /* #ffb02e */
+  --status-error-on-ink: 8.3 100% 59%; /* #ff4b2e */
+  /* Borders and radii */
+  --border-strong: 60 3.6% 11%;
+  --field-radius: 7px;
+  --button-radius: 7px;
+  --dialog-radius: 10px;
+  --menu-radius: 8px;
+  --menu-row-radius: 5px;
+  --toast-radius: 8px;
+  --tooltip-radius: 6px;
+  --pill-radius: 99px;
+  /* Shadows (full box-shadow values) */
+  --dialog-shadow: 0 24px 56px hsl(60 3.6% 11% / 0.18);
+  --confirm-shadow: 0 24px 56px hsl(60 3.6% 11% / 0.24);
+  --menu-shadow: 0 16px 32px hsl(60 3.6% 11% / 0.16);
+  --toast-shadow: 0 10px 26px rgb(0 0 0 / 0.14);
+  /* Type: size / leading / weight (/ tracking / case) */
+  --dialog-title-size: 22px; --dialog-title-leading: 28.6px; --dialog-title-weight: 700; --dialog-title-tracking: -0.22px;
+  --confirm-title-size: 18px; --confirm-title-leading: 23.4px; --confirm-title-weight: 800;
+  --account-title-size: 22px; --account-title-leading: 27.5px; --account-title-weight: 800; --account-title-tracking: -0.22px;
+  --sheet-title-size: 26px; --sheet-title-leading: 33.8px; --sheet-title-weight: 800; --sheet-title-tracking: -0.26px;
+  --body-size: 13.5px; --body-leading: 20.25px; --body-weight: 400;
+  --button-label-size: 13.5px; --button-label-leading: 17.55px; --button-label-weight: 700;
+  --button-label-small-size: 12.5px; --button-label-small-leading: 16.25px; --button-label-small-weight: 600;
+  --menu-item-size: 13.5px; --menu-item-leading: 17.55px; --menu-item-weight: 500;
+  --toast-text-size: 13px; --toast-text-leading: 18.2px; --toast-text-weight: 500;
+  --tooltip-text-size: 12.5px; --tooltip-text-leading: 16.875px; --tooltip-text-weight: 600;
+  --caption-size: 11px; --caption-leading: 14px; --caption-weight: 700; --caption-tracking: 0.66px; --caption-case: uppercase;
+  --field-text-size: 14px; --field-text-leading: 18.2px; --field-text-weight: 500;
+  --title-field-text-size: 17px; --title-field-text-leading: 24px; --title-field-text-weight: 600;
+  --reason-text-size: 12px; --reason-text-leading: 15.6px; --reason-text-weight: 500;
+  --day-text-size: 13px; --day-text-leading: 16.9px; --day-text-weight: 500; --day-text-selected-weight: 800;
+  --weekday-head-size: 11px; --weekday-head-leading: 14.3px; --weekday-head-weight: 800; --weekday-head-tracking: 0.88px; --weekday-head-case: uppercase;
+  /* Sizes */
+  --button-height: 36px;
+  --button-height-small: 30px;
+  --button-padding-x: 16px;
+  --field-height: 36px;
+  --title-field-height: 46px;
+  --confirm-padding: 24px 24px 20px 24px;
+  --account-padding: 24px 28px;
+  --confirm-width: 480px;
+  --grid-confirm-width: 420px;
+  --create-width: 520px;
+  --account-width: 560px;
+  --menu-width: 260px;
+  --menu-padding: 6px;
+  --menu-row-height: 36px;
+  --menu-row-padding: 7px 10px;
+  --toast-max-width: 400px;
+  --toast-padding: 14px 12px 14px 16px;
+  --tooltip-padding: 6px 10px;
+  --day-size: 36px;
+  --day-outside-fg: 49.1 7.3% 70.4%; /* #b9b7ae, outside-month days (inactive) */
+  --loader-size: 39px;
+  --loader-color: 60 3.6% 11%;
+  --loader-cycle: 0.9s;
+
 }
 
 .dark {
@@ -313,6 +403,11 @@
 
   body {
     background-color: var(--page-bg);
+    /* Korean breaks by word; a run with no break point still wraps rather than overflowing.
+       `break-word`, not `anywhere`: minimum widths stay word-sized, so a slot grows rather than
+       breaking its words (SPEC "Text fit"). */
+    word-break: keep-all;
+    overflow-wrap: break-word;
     transition: background-color var(--motion-duration-theme) ease, color var(--motion-duration-theme) ease;
     @apply text-foreground antialiased;
   }
@@ -657,44 +752,36 @@
    toasts (8px) is a Toaster prop. Selectors carry `.toast-stack` to outrank the
    stylesheet sonner injects at run time. */
 .toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
-  /* Default, info and loading toasts take the neutral card look. */
-  --toast-kind: var(--foreground);
-  --toast-surface: var(--card);
-  --toast-foreground: var(--card-foreground);
-  --toast-border: var(--border);
+  /* Every kind takes the board's ink toast; the kind shows in the icon colour (Task 279 Q4 A,
+     replacing DP-FB-01's tinted surfaces). Default, info and loading toasts use the plain ink. */
+  --toast-kind: var(--toast-foreground);
+  --toast-surface: var(--foreground);
+  --toast-foreground: var(--background);
+  --toast-border: var(--foreground);
   background: hsl(var(--toast-surface));
   color: hsl(var(--toast-foreground));
   border: 1px solid hsl(var(--toast-border));
-  border-radius: 12px;
-  box-shadow: var(--theme-shadow);
+  border-radius: var(--toast-radius);
+  box-shadow: var(--toast-shadow);
   font-family: var(--theme-font);
 }
 
 .toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="success"] {
-  --toast-kind: var(--status-success);
-  --toast-surface: var(--status-success-surface);
-  --toast-foreground: var(--status-success-foreground);
-  --toast-border: var(--status-success-border);
+  --toast-kind: var(--status-success-on-ink);
 }
 
 .toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="warning"] {
-  --toast-kind: var(--status-warning);
-  --toast-surface: var(--status-warning-surface);
-  --toast-foreground: var(--status-warning-foreground);
-  --toast-border: var(--status-warning-border);
+  --toast-kind: var(--status-warning-on-ink);
 }
 
 .toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="error"] {
-  --toast-kind: var(--status-error);
-  --toast-surface: var(--status-error-surface);
-  --toast-foreground: var(--status-error-foreground);
-  --toast-border: var(--status-error-border);
+  --toast-kind: var(--status-error-on-ink);
 }
 
 .toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"]:focus-visible {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
-  box-shadow: var(--theme-shadow);
+  box-shadow: var(--toast-shadow);
 }
 
 .toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-description] {
@@ -750,7 +837,7 @@
 }
 
 .toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button]:focus-visible {
-  outline: 2px solid hsl(var(--ring));
+  outline: 2px solid hsl(var(--focus-ring-inverse));
   outline-offset: 2px;
   box-shadow: none;
   opacity: 1;
