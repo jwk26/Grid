@@ -41,15 +41,19 @@ describe("color-theme-store", () => {
       expect(useColorThemeStore.getState().colorTheme).toBe("griddo");
     });
 
-    it("updates colorTheme when setColorTheme is called with a valid theme", () => {
-      useColorThemeStore.getState().setColorTheme("retro-mac");
-      expect(useColorThemeStore.getState().colorTheme).toBe("retro-mac");
+    it("stores and persists a visible theme chosen through setColorTheme", () => {
+      useColorThemeStore.setState({ colorTheme: "retro-mac" });
+      useColorThemeStore.getState().setColorTheme("griddo");
+      expect(useColorThemeStore.getState().colorTheme).toBe("griddo");
+      expect(localStorage.getItem(COLOR_THEME_PERSISTENCE_KEY)).toBe("griddo");
     });
 
-    it("accepts every allowed theme id without error", () => {
-      for (const theme of COLOR_THEMES) {
+    it("cannot choose a hidden theme: every known id outside the visible list becomes griddo", () => {
+      for (const theme of COLOR_THEMES.filter((id) => id !== "griddo")) {
+        localStorage.setItem(COLOR_THEME_PERSISTENCE_KEY, "untouched");
         useColorThemeStore.getState().setColorTheme(theme);
-        expect(useColorThemeStore.getState().colorTheme).toBe(theme);
+        expect(useColorThemeStore.getState().colorTheme).toBe("griddo");
+        expect(localStorage.getItem(COLOR_THEME_PERSISTENCE_KEY)).toBe("griddo");
       }
     });
 
@@ -58,22 +62,9 @@ describe("color-theme-store", () => {
       expect(useColorThemeStore.getState().colorTheme).toBe("griddo");
     });
 
-    it("persists the selected theme id as a plain string at the correct key", () => {
-      useColorThemeStore.getState().setColorTheme("neumorphism");
-      expect(localStorage.getItem(COLOR_THEME_PERSISTENCE_KEY)).toBe("neumorphism");
-    });
-
     it("persists griddo to localStorage when an invalid value is set", () => {
       useColorThemeStore.getState().setColorTheme("bad-theme" as never);
       expect(localStorage.getItem(COLOR_THEME_PERSISTENCE_KEY)).toBe("griddo");
-    });
-
-    it("updates the persisted value on each theme change", () => {
-      useColorThemeStore.getState().setColorTheme("claymorphism");
-      expect(localStorage.getItem(COLOR_THEME_PERSISTENCE_KEY)).toBe("claymorphism");
-
-      useColorThemeStore.getState().setColorTheme("retro-mac");
-      expect(localStorage.getItem(COLOR_THEME_PERSISTENCE_KEY)).toBe("retro-mac");
     });
 
     it("hydrates from a valid persisted theme id (simulates page refresh)", async () => {

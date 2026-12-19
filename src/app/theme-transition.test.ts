@@ -73,7 +73,7 @@ describe("theme transition wiring", () => {
     const store = readFileSync(join(projectRoot, "src/stores/color-theme-store.ts"), "utf8");
     const providers = readFileSync(join(projectRoot, "src/app/providers.tsx"), "utf8");
     // the colour theme is one persisted preference applied to the document, not a route or data change
-    expect(store).toContain("setColorTheme: (theme) => set({ colorTheme: validateColorTheme(theme) })");
+    expect(store).toContain("setColorTheme: (theme) => set({ colorTheme: resolveAppliedColorTheme(theme) })");
     expect(store).not.toMatch(/router|location\.|fetch\(|indexedDB|datastore/i);
     expect(providers).not.toMatch(/key=\{[^}]*(theme|colorTheme)/);
   });
