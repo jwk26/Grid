@@ -493,7 +493,8 @@ export const COLOR_THEMES = [
 
 **Superseded from Phase 57** by [Visual Stage Contract](#visual-stage-contract-from-phase-57)
 "Theme set" (five themes, a visible list; Paper was discarded, real-use
-DECISION "Frame"). Kept as the record of today's code until Phase 57 lands.
+DECISION "Frame"). From Task 278 the code follows "Theme set"; this block and
+the tables below are history.
 
 **Four themes (feedback F28, Task 241).** `tiny-desk`, `origami`, `terminal`
 and `graphite` leave the picker, `COLOR_THEMES`, the no-flash script, the CSS

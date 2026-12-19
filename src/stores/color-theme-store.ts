@@ -5,11 +5,15 @@ import { persist } from "zustand/middleware";
 import {
   COLOR_THEME_PERSISTENCE_KEY,
   DEFAULT_COLOR_THEME,
+  resolveAppliedColorTheme,
   validateColorTheme,
   type ColorThemeId,
 } from "@/lib/color-themes";
 
 interface ColorThemeState {
+  // The device's stored choice. It may be a known but hidden theme (kept so that the theme
+  // returns for this device when its skin phase makes it visible again); read the theme on
+  // screen through useAppliedColorTheme, never from here.
   colorTheme: ColorThemeId;
   setColorTheme: (theme: ColorThemeId) => void;
 }
@@ -57,3 +61,8 @@ export const useColorThemeStore = create<ColorThemeState>()(
     }
   )
 );
+
+// The theme on screen: the stored choice when it is visible, otherwise the default.
+export function useAppliedColorTheme(): ColorThemeId {
+  return useColorThemeStore((state) => resolveAppliedColorTheme(state.colorTheme));
+}

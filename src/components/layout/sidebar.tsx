@@ -11,6 +11,7 @@ import { BackupButton } from "@/components/layout/backup-button";
 import type { RevealHandlers } from "@/hooks/use-breadcrumb-reveal";
 import { HomeButton } from "@/components/layout/home-button";
 import { SidebarIconButton } from "@/components/layout/sidebar-icon-button";
+import { LIGHT_ONLY } from "@/components/layout/app-theme-provider";
 import { ColorThemeToggle } from "@/components/layout/color-theme-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import {
@@ -463,9 +464,11 @@ export function Sidebar({
         <div className={cn(dragActiveItem && "opacity-40 saturate-50 transition-all duration-150")}>
           <ColorThemeToggle />
         </div>
-        <div className={cn(dragActiveItem && "opacity-40 saturate-50 transition-all duration-150")}>
-          <ThemeToggle className="hover:bg-accent hover:text-foreground" />
-        </div>
+        {LIGHT_ONLY ? null : (
+          <div className={cn(dragActiveItem && "opacity-40 saturate-50 transition-all duration-150")}>
+            <ThemeToggle className="hover:bg-accent hover:text-foreground" />
+          </div>
+        )}
       </div>
       </aside>
     </TooltipProvider>

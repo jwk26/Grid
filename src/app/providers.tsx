@@ -1,12 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { ThemeProvider } from "next-themes";
 import { Suspense, useEffect } from "react";
 import type { ReactNode } from "react";
 import { BitDetailPopup } from "@/components/bit-detail/bit-detail-popup";
 import { AppToaster } from "@/components/feedback/app-toaster";
 import { AppFrame } from "@/components/layout/app-frame";
+import { AppThemeProvider } from "@/components/layout/app-theme-provider";
 import { ColorThemeProvider } from "@/components/layout/color-theme-provider";
 import { SearchOverlay } from "@/components/layout/search-overlay";
 import { QuickCaptureOverlays } from "@/components/quick-capture/quick-capture-overlays";
@@ -45,11 +45,7 @@ export default function Providers({
   children: ReactNode;
 }) {
   return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-    >
+    <AppThemeProvider>
       <ColorThemeProvider>
         <AppFrame>
           <TrashAutoCleanup />
@@ -68,6 +64,6 @@ export default function Providers({
         <AppToaster />
         {StateSwitchPanel ? <StateSwitchPanel /> : null}
       </ColorThemeProvider>
-    </ThemeProvider>
+    </AppThemeProvider>
   );
 }
