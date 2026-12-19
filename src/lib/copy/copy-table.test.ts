@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DATE_NUMBER_ROWS } from "@/lib/locale/format-date-rows";
+import { COMMON_COPY, COMMON_ROWS } from "./common";
+import { countText } from "./resource";
 
 // The copy table is the source of the resources' values (SPEC Copy and Localization "Resources"):
 // every moved row must render, from the resources, as the table writes it. Slot names inside `{…}`
@@ -13,6 +15,7 @@ interface TableRow {
   id: string;
   group: string;
   settled: string;
+  english: string;
 }
 
 function readTable(): TableRow[] {
@@ -23,17 +26,19 @@ function readTable(): TableRow[] {
     if (index === -1) throw new Error(`no column ${name}`);
     return index;
   };
-  const [id, group, settled] = [at("번호"), at("화면"), at("확정")];
+  const [id, group, settled, english] = [at("번호"), at("화면"), at("확정"), at("영문 확정")];
   return lines.map((line) => {
     const cells = line.split("\t");
-    return { id: cells[id], group: cells[group], settled: cells[settled] };
+    return { id: cells[id], group: cells[group], settled: cells[settled], english: cells[english] ?? "" };
   });
 }
 
 const slotless = (text: string) => text.replace(/\{[^{}]+\}/g, "{}");
 
+const table = readTable();
+
 describe("copy table: 날짜 · 숫자", () => {
-  const rows = readTable().filter((row) => row.group === "날짜 · 숫자");
+  const rows = table.filter((row) => row.group === "날짜 · 숫자");
 
   it("moves every row that has a settled Korean value, and only those", () => {
     const moved = rows.filter((row) => row.settled !== "").map((row) => row.id);
@@ -47,4 +52,49 @@ describe("copy table: 날짜 · 숫자", () => {
       expect(slotless(DATE_NUMBER_ROWS[id]("ko"))).toBe(slotless(settled));
     },
   );
+
+  it.each(rows.filter((row) => row.settled !== "").map((row) => [row.id, row.english]))(
+    "%s renders its 영문 확정 in English",
+    (id, english) => {
+      expect(english).not.toBe("");
+      expect(DATE_NUMBER_ROWS[id]("en")).toBe(english);
+    },
+  );
+});
+
+describe("copy table: 공통", () => {
+  const rows = table.filter((row) => row.group === "공통");
+  // Kept out: no 확정 yet, or the guide's demo step (user, 2026-12-19, Task 280 Q1).
+  const KEPT_OUT = ["공통-16", "공통-17", "공통-18", "공통-35", "공통-36", "공통-37", "공통-38", "공통-41"];
+
+  it("moves every row with a settled Korean value except the guide's demo step", () => {
+    const moved = rows.filter((row) => row.settled !== "" && !KEPT_OUT.includes(row.id)).map((row) => row.id);
+    expect(moved).toHaveLength(35);
+    expect(Object.keys(COMMON_ROWS).sort()).toEqual([...moved].sort());
+    expect(rows.filter((row) => row.settled === "").map((row) => row.id)).toEqual(KEPT_OUT.filter((id) => id !== "공통-41"));
+  });
+
+  it("leaves the kept-out rows' 영문 확정 empty", () => {
+    for (const row of rows.filter((row) => KEPT_OUT.includes(row.id))) expect(row.english).toBe("");
+  });
+
+  const value = (text: string | { one: string; other: string }) => (typeof text === "string" ? text : countText(text));
+
+  it.each(rows.filter((row) => row.id in COMMON_ROWS).map((row) => [row.id, row.settled, row.english]))(
+    "%s: Korean is 확정, English is 영문 확정",
+    (id, settled, english) => {
+      const key = COMMON_ROWS[id];
+      expect(value(COMMON_COPY[key].ko)).toBe(settled);
+      expect(english).not.toBe("");
+      expect(value(COMMON_COPY[key].en)).toBe(english);
+    },
+  );
+});
+
+describe("English counts agree with their number", () => {
+  it("uses the one form for exactly 1", () => {
+    expect(countText(COMMON_COPY.itemCount.en, 1)).toBe("1 item");
+    expect(countText(COMMON_COPY.itemCount.en, 4)).toBe("4 items");
+    expect(countText(COMMON_COPY.itemCount.ko, 1)).toBe("항목 1개");
+  });
 });

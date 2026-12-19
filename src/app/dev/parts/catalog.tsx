@@ -2,11 +2,12 @@
 
 // The parts catalog, development only (see ./page.dev.tsx). From Task 279 it holds the token page: the
 // Default token table rendered (swatches, type scale, radius, shadow and size samples), each value
-// read back from the computed style so the page shows what the CSS really holds. Tasks 281–282 add
-// the part pages.
+// read back from the computed style so the page shows what the CSS really holds. From Task 280 it
+// opens with the Copy section (./copy-section.tsx). Tasks 281–282 add the part pages.
 
 import { useSyncExternalStore } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { CopySection } from "./copy-section";
 
 /** A string only this module contains; the production-build check searches `.next/` for it. */
 export const PARTS_CATALOG_MARKER = "GRIDDO_PARTS_CATALOG_DEV_ONLY";
@@ -198,6 +199,8 @@ export function PartsCatalog() {
           Default theme, light. Every value is read from the computed style (DESIGN_TOKENS Visual Stage Contract, token
           table).
         </p>
+
+        <CopySection />
 
         <Section title="Surfaces">
           <div className="flex flex-wrap gap-4">

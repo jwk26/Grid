@@ -17,6 +17,7 @@ import {
   forcedItemKeys,
   useForcedItemStatus,
 } from "@/lib/feedback/forced-item-status";
+import { useLocaleStore } from "@/stores/locale-store";
 import { useTriageStore } from "@/stores/triage-store";
 
 const useScratchBreakdownsMock = vi.hoisted(() => vi.fn());
@@ -215,5 +216,65 @@ describe("StateSwitchPanel", () => {
     fireEvent.click(within(panel).getByRole("button", { name: "Reset all" }));
     expect(useStateSwitchStore.getState().forced).toEqual({});
     expect(useStateSwitchStore.getState().injections).toEqual([]);
+  });
+});
+
+describe("StateSwitchPanel: language", () => {
+  beforeEach(() => useLocaleStore.setState({ language: "ko" }));
+
+  it("switches the device language with two presentation-toggle buttons", () => {
+    const panel = openPanel();
+    const korean = within(panel).getByRole("button", { name: "한국어" });
+    const english = within(panel).getByRole("button", { name: "English" });
+    expect(korean).toHaveAttribute("data-presentation-toggle");
+    expect(english).toHaveAttribute("data-presentation-toggle");
+    expect(korean).toHaveAttribute("aria-pressed", "true");
+    expect(english).toHaveAttribute("aria-pressed", "false");
+
+    // A pointer press keeps focus where it is, so an open editor never blurs (Safari and Firefox
+    // give a clicked button no focus, which would blur with no relatedTarget and save).
+    expect(fireEvent.mouseDown(english)).toBe(false);
+    fireEvent.click(english);
+    expect(useLocaleStore.getState().language).toBe("en");
+    expect(english).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(korean);
+    expect(useLocaleStore.getState().language).toBe("ko");
+  });
+
+  it("toggles with Option+Shift+L while the panel is closed, leaving focus where it is", () => {
+    render(
+      <>
+        <input aria-label="draft" />
+        <StateSwitchPanel />
+      </>,
+    );
+    const draft = screen.getByRole("textbox", { name: "draft" });
+    draft.focus();
+    const event = new KeyboardEvent("keydown", { key: "¬", code: "KeyL", altKey: true, shiftKey: true, bubbles: true, cancelable: true });
+    act(() => {
+      draft.dispatchEvent(event);
+    });
+    expect(useLocaleStore.getState().language).toBe("en");
+    expect(event.defaultPrevented).toBe(true);
+    expect(draft).toHaveFocus();
+    act(() => {
+      draft.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyL", altKey: true, shiftKey: true, bubbles: true }));
+    });
+    expect(useLocaleStore.getState().language).toBe("ko");
+  });
+
+  it("ignores L without both modifiers and while composing", () => {
+    render(<StateSwitchPanel />);
+    for (const init of [
+      { code: "KeyL", shiftKey: true },
+      { code: "KeyL", altKey: true },
+      { code: "KeyL", altKey: true, shiftKey: true, metaKey: true },
+      { code: "KeyL", altKey: true, shiftKey: true, isComposing: true },
+    ]) {
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, ...init }));
+      });
+    }
+    expect(useLocaleStore.getState().language).toBe("ko");
   });
 });

@@ -1368,7 +1368,9 @@ switch's `STATE_SWITCH_MARKER` check does).
   particle helper (을/를, 이/가, 은/는, 과/와 … from the last Hangul syllable;
   the paired form after a Latin letter, digit or symbol); the date and time
   formatter for both languages (SPEC Copy and Localization "Dates and
-  times"; the English forms are today's English outputs), wired only into
+  times"; the English forms are today's English outputs, except the ago
+  forms in plain words and the 12-hour time after Today and Yesterday — user,
+  2026-12-19, Task 280 Q4–Q5), wired only into
   the restyled parts and the catalog (W5); the composition guard.
 - `src/stores/locale-store.ts` and test; `src/app/layout.tsx` (`lang`).
 - `src/lib/copy/`: the resource shape (one interface per module, a Korean

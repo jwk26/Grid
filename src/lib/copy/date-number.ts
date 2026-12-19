@@ -6,7 +6,8 @@
 // test checks each rendering against the row's 확정 and 영문 확정. Slots are filled by name, so each
 // language keeps its own word order. English is written from the Korean's meaning, in today's
 // English forms where one exists (`Nov 28`, `5:00 PM`, `Nov 18, 2026`, `Mon`, `November`,
-// `Due Nov 15`, `5m ago`).
+// `Due Nov 15`); the ago forms in plain words (`5 minutes ago`) and the time after Today on the
+// 12-hour clock (user, 2026-12-19, Task 280 Q4–Q5).
 
 import { defineCopy, type CopyText } from "./resource";
 
@@ -25,8 +26,8 @@ export interface DateNumberCopy {
   fullDate: string;
   /** 날짜-18 (and the time of 날짜-22, 35, 40, 42). */
   time: string;
-  /** The 24-hour time after 오늘 or 어제 (날짜-20, 25, 31, 43). */
-  time24: string;
+  /** The time after 오늘 or 어제 (날짜-20, 25, 31, 43): Korean on the 24-hour clock as the table writes it, English on the 12-hour clock (user, 2026-12-19, Task 280 Q5). */
+  dayClock: string;
   /** 날짜-16, 날짜-17. */
   hour: string;
   /** A date or day word followed by a time (날짜-20, 22, 25, 31, 35, 40, 42, 43). */
@@ -119,7 +120,7 @@ export const DATE_NUMBER_COPY = defineCopy<DateNumberCopy>({
   monthDay: { ko: "{m}월 {n}일", en: "{month} {day}" },
   fullDate: { ko: "{yyyy}년 {m}월 {n}일", en: "{month} {day}, {yyyy}" },
   time: { ko: "{ampm} {h}:{mm}", en: "{h}:{mm} {ampm}" },
-  time24: { ko: "{h}:{mm}", en: "{h}:{mm}" },
+  dayClock: { ko: "{h}:{mm}", en: "{h}:{mm} {ampm}" },
   hour: { ko: "{ampm} {h}시", en: "{h} {ampm}" },
   dateTime: { ko: "{date} {time}", en: "{date}, {time}" },
   dateWeekday: { ko: "{date} ({요일})", en: "{weekday}, {date}" },
@@ -129,8 +130,8 @@ export const DATE_NUMBER_COPY = defineCopy<DateNumberCopy>({
   today: { ko: "오늘", en: "Today" },
   tomorrow: { ko: "내일", en: "Tomorrow" },
   yesterday: { ko: "어제", en: "Yesterday" },
-  agoMinutes: { ko: "{n}분 전", en: "{n}m ago" },
-  agoHours: { ko: "{n}시간 전", en: "{n}h ago" },
+  agoMinutes: { ko: "{n}분 전", en: { one: "1 minute ago", other: "{n} minutes ago" } },
+  agoHours: { ko: "{n}시간 전", en: { one: "1 hour ago", other: "{n} hours ago" } },
   agoDays: { ko: "{n}일 전", en: { one: "1 day ago", other: "{n} days ago" } },
   added: { ko: "{ago} 추가", en: "Added {ago}" },
   done: { ko: "{ago} 완료", en: "Done {ago}" },
@@ -144,8 +145,8 @@ export const DATE_NUMBER_COPY = defineCopy<DateNumberCopy>({
   dueOn: { ko: "마감 {date}", en: "Due {date}" },
   level: { ko: "{n}층", en: "Level {n}" },
   rowCount: { ko: "줄 {n}개", en: { one: "1 row", other: "{n} rows" } },
-  fraction: { ko: "{n} / {n}", en: "{done} / {total}" },
-  progress: { ko: "{n}/{n}", en: "{done}/{total}" },
+  fraction: { ko: "{n} / {n}", en: "{n} / {n}" },
+  progress: { ko: "{n}/{n}", en: "{n}/{n}" },
   taskCount: { ko: "할 일 {n}개", en: { one: "1 task", other: "{n} tasks" } },
   stepCount: { ko: "단계 {n}개", en: { one: "1 step", other: "{n} steps" } },
   more: { ko: "+{n}", en: "+{n}" },

@@ -1884,6 +1884,15 @@ describe("BreakdownPanel", () => {
     expect(editorState.save).not.toHaveBeenCalled();
     themeToggle.remove();
 
+    // The development language switch (and later the account dialog's) carries data-presentation-toggle.
+    const languageToggle = document.createElement("button");
+    languageToggle.setAttribute("data-presentation-toggle", "");
+    languageToggle.textContent = "English";
+    document.body.append(languageToggle);
+    fireEvent.blur(field, { relatedTarget: languageToggle });
+    expect(editorState.save).not.toHaveBeenCalled();
+    languageToggle.remove();
+
     const themeDialog = document.createElement("div");
     themeDialog.setAttribute("role", "dialog");
     const themeOption = document.createElement("button");

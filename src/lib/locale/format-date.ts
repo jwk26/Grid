@@ -1,8 +1,8 @@
 // The one formatter of displayed dates and times, per language (SPEC Copy and Localization "Dates
 // and times"; Korean-first DECISION round ②-가 9). Its forms are the 날짜 · 숫자 resources
 // (`@/lib/copy/date-number`): Korean `11월 28일`, `오후 5:00`, `오전 10시`, `2일 전 추가`, `30일 뒤`;
-// English today's forms (`Nov 28`, `5:00 PM`, `Nov 18, 2026`, `Mon`, `November`, `Due Nov 15`,
-// `5m ago`). Local time throughout. From Task 281 it is used in the restyled parts and the catalog,
+// English today's forms (`Nov 28`, `5:00 PM`, `Nov 18, 2026`, `Mon`, `November`, `Due Nov 15`),
+// the ago forms in plain words (`5 minutes ago`; user, 2026-12-19, Task 280 Q4). Local time throughout. From Task 281 it is used in the restyled parts and the catalog,
 // with the screen language (`useScreenLanguage`); today's screens keep their own formatting until
 // redrawn (W5).
 //
@@ -104,10 +104,16 @@ function meridiemWord(c: DateNumberCopy, at: { date?: Date; meridiem?: Meridiem 
   return meridiem === undefined ? undefined : c[meridiem];
 }
 
-/** The 24-hour time after 오늘 or 어제 (`{h}` is the 24-hour hour here). */
-export function renderTime24(language: Language, date?: Date): string {
+/**
+ * The time after 오늘 or 어제: Korean on the 24-hour clock (`어제 18:20`, as the table writes it),
+ * English on the 12-hour clock (`Yesterday, 6:20 PM`; user, 2026-12-19, Task 280 Q5).
+ */
+export function renderDayClock(language: Language, date?: Date): string {
   const c = COPY[language];
-  return fill(c.time24, date ? { h: date.getHours(), mm: minutes(date) } : {});
+  if (date === undefined) return c.dayClock;
+  return language === "ko"
+    ? fill(c.dayClock, { h: date.getHours(), mm: minutes(date) })
+    : fill(c.dayClock, { h: hour12(date), mm: minutes(date), ampm: meridiemWord(c, { date }) });
 }
 
 export function renderDateTime(language: Language, dateText: string, timeText: string): string {
@@ -171,8 +177,8 @@ export function renderMark(language: Language, mark: "overdue" | "dDay"): string
 export type NumberKey = "level" | "rowCount" | "fraction" | "progress" | "taskCount" | "stepCount" | "more" | "count";
 
 /**
- * A count or number text: `할 일 {n}개` / `5 tasks`, `{n} / {n}` / `{done} / {total}`. A plural
- * agrees with `n`; other slots fill by name (`{ n: [2, 7], done: 2, total: 7 }` serves both languages).
+ * A count or number text: `할 일 {n}개` / `5 tasks`, `{n} / {n}` in both. A plural
+ * agrees with `n`; `{n}` repeats take an array (`{ n: [2, 7] }`), and both languages use the same slot names.
  */
 export function renderNumber(
   language: Language,
@@ -294,7 +300,7 @@ export function formatInDaysWithDate(value: DateInput, now: DateInput, language:
 
 /**
  * A past moment with its age: `오늘 11:40 · 20분 전`, `어제 18:20 · 1일 전` (the 24-hour clock, as
- * the table's rows show), and `10월 29일 · 30일 전` before yesterday. A moment later than now reads as
+ * the table's rows show; English `Yesterday, 6:20 PM · 1 day ago`), and `10월 29일 · 30일 전` before yesterday. A moment later than now reads as
  * today.
  */
 export function formatStampWithAgo(value: DateInput, now: DateInput, language: Language): string {
@@ -302,9 +308,9 @@ export function formatStampWithAgo(value: DateInput, now: DateInput, language: L
   const days = differenceInCalendarDays(toDate(now), then);
   const stamp =
     days <= 0
-      ? renderDateTime(language, renderDayWord(language, "today"), renderTime24(language, then))
+      ? renderDateTime(language, renderDayWord(language, "today"), renderDayClock(language, then))
       : days === 1
-        ? renderDateTime(language, renderDayWord(language, "yesterday"), renderTime24(language, then))
+        ? renderDateTime(language, renderDayWord(language, "yesterday"), renderDayClock(language, then))
         : formatMonthDay(then, language);
   return renderTogether(language, stamp, formatAgo(then, now, language));
 }

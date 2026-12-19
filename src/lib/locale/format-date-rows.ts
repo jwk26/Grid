@@ -10,6 +10,7 @@ import {
   renderAgo,
   renderDateTime,
   renderDateWeekday,
+  renderDayClock,
   renderDayWeekday,
   renderDayWord,
   renderDaysLeft,
@@ -24,16 +25,15 @@ import {
   renderMonthDay,
   renderNumber,
   renderTime,
-  renderTime24,
-  renderTogether,
+    renderTogether,
   renderWeekdayLetters,
   renderYearMonth,
 } from "./format-date";
 
 type Row = (language: Language) => string;
 
-const today = (l: Language) => renderDateTime(l, renderDayWord(l, "today"), renderTime24(l));
-const yesterday = (l: Language) => renderDateTime(l, renderDayWord(l, "yesterday"), renderTime24(l));
+const today = (l: Language) => renderDateTime(l, renderDayWord(l, "today"), renderDayClock(l));
+const yesterday = (l: Language) => renderDateTime(l, renderDayWord(l, "yesterday"), renderDayClock(l));
 
 export const DATE_NUMBER_ROWS: Readonly<Record<string, Row>> = {
   "날짜-1": (l) => renderMonthDay(l),

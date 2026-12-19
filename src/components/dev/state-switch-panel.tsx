@@ -36,6 +36,8 @@ import {
   registerForcedItemStates,
   type ForcedState,
 } from "@/lib/feedback/forced-item-status";
+import { LANGUAGES, type Language } from "@/lib/locale/language";
+import { useLocaleStore } from "@/stores/locale-store";
 import { useTriageStore } from "@/stores/triage-store";
 
 /**
@@ -527,7 +529,59 @@ function BackupSection() {
   );
 }
 
+const LANGUAGE_LABELS: Record<Language, string> = { ko: "한국어", en: "English" };
+
+// The development language switch (Task 280; SPEC Copy and Localization "Locale": until the account
+// dialog's switch, the catalog has a development one). Its buttons are presentation toggles, so an
+// open Inbox editor keeps its draft unsaved when focus moves to them (AD17). Option+Shift+L does the
+// same without moving focus, and works while a modal dialog holds focus and blocks outside clicks.
+function LanguageSection() {
+  const language = useLocaleStore((state) => state.language);
+  const setLanguage = useLocaleStore((state) => state.setLanguage);
+  return (
+    <section aria-labelledby="state-switch-language-heading" className="space-y-1.5">
+      <h3 id="state-switch-language-heading" className="font-semibold">
+        Language
+      </h3>
+      <div className="flex gap-2">
+        {LANGUAGES.map((id) => (
+          <button
+            key={id}
+            type="button"
+            data-presentation-toggle=""
+            aria-pressed={language === id}
+            className="rounded border border-border px-2 py-0.5 aria-pressed:bg-accent aria-pressed:font-semibold"
+            // Keep focus where it is on a pointer press: an open editor never blurs, in any browser.
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => setLanguage(id)}
+          >
+            {LANGUAGE_LABELS[id]}
+          </button>
+        ))}
+      </div>
+      <p className="text-muted-foreground">
+        Option+Shift+L switches without moving focus. Shown in redrawn screens (the parts catalog); today&apos;s screens stay English.
+      </p>
+    </section>
+  );
+}
+
+function useLanguageShortcut() {
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.code !== "KeyL" || !event.altKey || !event.shiftKey || event.metaKey || event.ctrlKey) return;
+      if (event.isComposing) return;
+      event.preventDefault();
+      const { language, setLanguage } = useLocaleStore.getState();
+      setLanguage(language === "ko" ? "en" : "ko");
+    }
+    window.addEventListener("keydown", onKeyDown, { capture: true });
+    return () => window.removeEventListener("keydown", onKeyDown, { capture: true });
+  }, []);
+}
+
 export function StateSwitchPanel() {
+  useLanguageShortcut();
   const [open, setOpen] = useState(false);
   const [replay, setReplay] = useState(0);
   const selectedScratchId = useTriageStore((state) => state.selectedScratchId);
@@ -598,6 +652,8 @@ export function StateSwitchPanel() {
               </button>
             </div>
           </div>
+
+          <LanguageSection />
 
           <NetworkSection />
 

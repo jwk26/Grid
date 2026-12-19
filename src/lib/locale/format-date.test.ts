@@ -115,9 +115,11 @@ describe("relative", () => {
 
   it("ago: minutes under an hour, hours the same day, calendar days before", () => {
     expect(formatAgo(now - 5 * MIN, now, "ko")).toBe("5분 전");
-    expect(formatAgo(now - 5 * MIN, now, "en")).toBe("5m ago");
+    expect(formatAgo(now - 5 * MIN, now, "en")).toBe("5 minutes ago");
     expect(formatAgo(now - 3 * HOUR, now, "ko")).toBe("3시간 전");
-    expect(formatAgo(now - 3 * HOUR, now, "en")).toBe("3h ago");
+    expect(formatAgo(now - 3 * HOUR, now, "en")).toBe("3 hours ago");
+    expect(formatAgo(now - MIN, now, "en")).toBe("1 minute ago");
+    expect(formatAgo(now - HOUR, now, "en")).toBe("1 hour ago");
     expect(formatAgo(now - DAY, now, "ko")).toBe("1일 전");
     expect(formatAgo(now - DAY, now, "en")).toBe("1 day ago");
     expect(formatAgo(now - 2 * DAY, now, "ko")).toBe("2일 전");
@@ -129,19 +131,19 @@ describe("relative", () => {
     const justAfterMidnight = new Date(2026, 10, 28, 0, 30).getTime();
     expect(formatAgo(new Date(2026, 10, 27, 23, 50).getTime(), justAfterMidnight, "ko")).toBe("40분 전");
     // a future moment counts as now
-    expect(formatAgo(now + 5 * MIN, now, "en")).toBe("0m ago");
+    expect(formatAgo(now + 5 * MIN, now, "en")).toBe("0 minutes ago");
   });
 
   it("done and added together (날짜-39)", () => {
     expect(formatDoneAndAdded(now - 2 * MIN, now - 2 * DAY, now, "ko")).toBe("2분 전 완료 · 2일 전 추가");
-    expect(formatDoneAndAdded(now - 2 * MIN, now - 2 * DAY, now, "en")).toBe("Done 2m ago · Added 2 days ago");
+    expect(formatDoneAndAdded(now - 2 * MIN, now - 2 * DAY, now, "en")).toBe("Done 2 minutes ago · Added 2 days ago");
   });
 
   it("added and done", () => {
     expect(formatAddedAgo(now - 2 * DAY, now, "ko")).toBe("2일 전 추가");
     expect(formatAddedAgo(now - 2 * DAY, now, "en")).toBe("Added 2 days ago");
     expect(formatDoneAgo(now - 2 * MIN, now, "ko")).toBe("2분 전 완료");
-    expect(formatDoneAgo(now - 2 * MIN, now, "en")).toBe("Done 2m ago");
+    expect(formatDoneAgo(now - 2 * MIN, now, "en")).toBe("Done 2 minutes ago");
   });
 
   it("days ahead, days left and age", () => {
@@ -162,12 +164,12 @@ describe("relative", () => {
     expect(formatInDaysWithDate(dec28, now, "en")).toBe("In 30 days · Dec 28");
   });
 
-  it("a moment with its age: today and yesterday by the 24-hour clock, a date before", () => {
+  it("a moment with its age: Korean 24-hour and English 12-hour after today and yesterday, a date before", () => {
     expect(formatStampWithAgo(new Date(2026, 10, 28, 11, 40).getTime(), now, "ko")).toBe("오늘 11:40 · 20분 전");
-    expect(formatStampWithAgo(new Date(2026, 10, 28, 11, 40).getTime(), now, "en")).toBe("Today, 11:40 · 20m ago");
+    expect(formatStampWithAgo(new Date(2026, 10, 28, 11, 40).getTime(), now, "en")).toBe("Today, 11:40 AM · 20 minutes ago");
     expect(formatStampWithAgo(new Date(2026, 10, 28, 9, 5).getTime(), now, "ko")).toBe("오늘 9:05 · 2시간 전");
     expect(formatStampWithAgo(new Date(2026, 10, 27, 18, 20).getTime(), now, "ko")).toBe("어제 18:20 · 1일 전");
-    expect(formatStampWithAgo(new Date(2026, 10, 27, 18, 20).getTime(), now, "en")).toBe("Yesterday, 18:20 · 1 day ago");
+    expect(formatStampWithAgo(new Date(2026, 10, 27, 18, 20).getTime(), now, "en")).toBe("Yesterday, 6:20 PM · 1 day ago");
     expect(formatStampWithAgo(new Date(2026, 9, 29, 8, 0).getTime(), now, "ko")).toBe("10월 29일 · 30일 전");
     expect(formatStampWithAgo(new Date(2026, 9, 29, 8, 0).getTime(), now, "en")).toBe("Oct 29 · 30 days ago");
   });
