@@ -36,3 +36,16 @@ describe("default theme wiring (Task 279)", () => {
     expect(css).toContain("--grid-bg-l3: 48.8 21.6% 85.5%;");
   });
 });
+
+describe("stage 3 contrast fixes (Task 279, token rule 6)", () => {
+  it("keeps the priority label colours at 4.8:1 on their tints", () => {
+    expect(css).toContain("--priority-high: 0 84% 45.5%;");
+    expect(css).toContain("--priority-mid: 45 93% 28.5%;");
+    expect(css).toContain("--priority-low: 217 91% 49%;");
+  });
+
+  it("draws the Inbox pool ages in the full secondary grey and its field placeholder in the placeholder role", () => {
+    expect(css).toContain("--triage-pool-current-row-meta: var(--triage-pool-row-time-color, hsl(var(--muted-foreground)));");
+    expect(css).toContain("color: var(--triage-pool-field-placeholder, hsl(var(--placeholder-fg)));");
+  });
+});

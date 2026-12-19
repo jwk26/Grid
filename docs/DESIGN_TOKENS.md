@@ -792,7 +792,7 @@ normalizing it.
 
 ### Font Loading
 
-The default theme's fonts are in [Font Loading](#font-loading) (Task 279). The hidden Batch 2
+The default theme's fonts are in [Font Loading](#font-loading-1) (Task 279). The hidden Batch 2
 themes keep these font variables while their CSS stays:
 
 | Font | CSS variable | Used by |

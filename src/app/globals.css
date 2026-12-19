@@ -136,7 +136,7 @@
   --priority-high-bg: 0 84% 97%;
   --priority-mid: 45 93% 28.5%;
   --priority-mid-bg: 45 93% 97%;
-  --priority-low: 217 91% 49.0%;
+  --priority-low: 217 91% 49%;
   --priority-low-bg: 217 91% 97%;
 
   /* Urgency Colors */
@@ -1703,7 +1703,8 @@
 }
 
 .scratch-pool__field::placeholder {
-  color: var(--triage-pool-field-placeholder, hsl(var(--muted-foreground) / 0.5));
+  /* The placeholder role (DP-VIS-01 1); at 50 % secondary grey it was 2.15:1 (Task 279 stage 3). */
+  color: var(--triage-pool-field-placeholder, hsl(var(--placeholder-fg)));
 }
 
 .scratch-pool__field:focus {

@@ -400,7 +400,7 @@ function ScratchModalContent({
                   <input
                     aria-label="Scratch title"
                     autoFocus
-                    className="min-w-0 flex-1 bg-transparent text-lg text-foreground placeholder:text-muted-foreground/60 outline-none disabled:cursor-not-allowed"
+                    className="min-w-0 flex-1 bg-transparent text-lg text-foreground placeholder:text-[hsl(var(--placeholder-fg))] outline-none disabled:cursor-not-allowed"
                     disabled={isSubmitting}
                     onBlur={() => setIsFocused(false)}
                     onChange={(event) => {

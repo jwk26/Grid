@@ -1,6 +1,6 @@
 "use client";
 
-// The parts catalog, development only (see ./page.tsx). From Task 279 it holds the token page: the
+// The parts catalog, development only (see ./page.dev.tsx). From Task 279 it holds the token page: the
 // Default token table rendered (swatches, type scale, radius, shadow and size samples), each value
 // read back from the computed style so the page shows what the CSS really holds. Tasks 281–282 add
 // the part pages.

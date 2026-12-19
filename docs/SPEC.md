@@ -2383,7 +2383,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/dev/state-switch.ts`, `src/components/dev/state-switch-panel.tsx` *(Phase 49, development only)* | [Development state switch](#development-state-switch) (F30) |
 | `src/lib/locale/` *(Phase 57)* | Language ids, default and storage key read by the store and the no-flash script; the particle helper; the date and time formatter; the composition guard ([Copy and Localization](#copy-and-localization)) |
 | `src/app/dev/parts/` *(Phase 57, development only)* | The parts catalog ([Routes](#routes)); its page is `page.dev.tsx`, an extension only `next dev` reads (`next.config.ts` `pageExtensions`), so a production build has no such route |
-| `src/app/fonts/pretendard-96.css`, `scripts/fonts/pretendard-96.mjs` *(Phase 57)* | The default theme's Korean face (Pretendard at 96 %), generated from the `pretendard` package (DESIGN_TOKENS [Font Loading](DESIGN_TOKENS.md#font-loading)) |
+| `src/app/fonts/pretendard-96.css`, `scripts/fonts/pretendard-96.mjs` *(Phase 57)* | The default theme's Korean face (Pretendard at 96 %), generated from the `pretendard` package (DESIGN_TOKENS [Font Loading](DESIGN_TOKENS.md#font-loading-1)) |
 | `public/licenses/` *(Phase 57)* | SIL OFL texts of the shipped fonts (Pretendard, Hanken Grotesk) |
 | `scripts/visual-compare/`, `scripts/dev-fixtures/board-data.js` *(Phase 57, development only)* | The board comparison tool and the board-data fixture (PLANNING_STANDARD §5.4); never part of the app bundle |
 | `src/components/layout/home-button.tsx`, `src/hooks/use-breadcrumb-reveal.ts` *(Phase 50)* | Sidebar Home button and the breadcrumb reveal state: triggers, hiding, `Esc`, drag (F21–F25) |

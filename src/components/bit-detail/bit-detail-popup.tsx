@@ -99,7 +99,7 @@ function ParentDeadlineRow({
       onMouseLeave={() => setPos(null)}
     >
       <Calendar className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground/70" />
-      <span className="text-sm font-medium text-muted-foreground/80">{dateStr}</span>
+      <span className="text-sm font-medium text-muted-foreground">{dateStr}</span>
       {pos !== null && (
         <div
           className="pointer-events-none fixed z-50 whitespace-nowrap rounded-md bg-muted px-2.5 py-1 text-xs text-muted-foreground shadow-sm"

@@ -383,7 +383,7 @@ export function DayColumn({
           <p
             className={cn(
               "text-xs uppercase tracking-[0.12em]",
-              isExpanded ? "font-bold text-foreground" : "text-muted-foreground/80",
+              isExpanded ? "font-bold text-foreground" : "text-muted-foreground",
             )}
           >
             {format(date, "EEE")}
@@ -391,7 +391,7 @@ export function DayColumn({
           <p
             className={cn(
               "text-lg font-semibold",
-              isToday ? "text-primary" : isExpanded ? "text-foreground" : "text-muted-foreground/80",
+              isToday ? "text-primary" : isExpanded ? "text-foreground" : "text-muted-foreground",
             )}
           >
             {format(date, "d")}

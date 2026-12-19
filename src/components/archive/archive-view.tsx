@@ -39,7 +39,7 @@ export function ArchiveView({ node }: { node: ArchiveViewNode }) {
               {node.title}
             </h1>
           </div>
-          <p className="font-mono text-xs text-muted-foreground/80">
+          <p className="font-mono text-xs text-muted-foreground">
             {formatItemCount(totalCount)}
           </p>
         </header>
@@ -53,14 +53,14 @@ export function ArchiveView({ node }: { node: ArchiveViewNode }) {
               />
               <input
                 aria-label="Search archived items"
-                className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/60"
+                className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-[hsl(var(--placeholder-fg))]"
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Search archived items…"
                 type="search"
                 value={searchQuery}
               />
             </label>
-            <span className="font-mono text-xs text-muted-foreground/80">
+            <span className="font-mono text-xs text-muted-foreground">
               {formatItemCount(filteredCount)}
             </span>
           </div>
