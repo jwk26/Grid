@@ -717,6 +717,20 @@ describe("BitCard all-day deadline (mi-6)", () => {
     expect(card).toHaveAttribute("data-card-muted", "true");
   });
 
+  it("the Inbox Explorer reads it the same way: no red date during its due day, red the next", () => {
+    const bit = createBit({title: "All day", status: "active", deadline: new Date(2026, 2, 25).getTime(), deadlineAllDay: true});
+    vi.setSystemTime(new Date(2026, 2, 25, 12, 0));
+    const view = render(<BitCard presentation="inbox-explorer" aria-label="All day" bit={bit} {...props} />);
+    let date = screen.getByRole("button", {name: "All day"}).querySelector('[data-triage-role="explorer-card-deadline"]');
+    expect(date).not.toHaveClass("text-destructive");
+    view.unmount();
+
+    vi.setSystemTime(new Date(2026, 2, 26, 9, 0));
+    render(<BitCard presentation="inbox-explorer" aria-label="All day" bit={bit} {...props} />);
+    date = screen.getByRole("button", {name: "All day"}).querySelector('[data-triage-role="explorer-card-deadline"]');
+    expect(date).toHaveClass("text-destructive");
+  });
+
   it("a timed deadline earlier the same day is past due", () => {
     const bit = createBit({title: "Timed", status: "active", deadline: new Date(2026, 2, 25, 9, 0).getTime(), deadlineAllDay: false});
     vi.setSystemTime(new Date(2026, 2, 25, 12, 0));
