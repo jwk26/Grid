@@ -217,6 +217,25 @@ radii, dialog radius and shadow, focus-ring shapes, secondary greys, veil
 blur, toolbar button heights; token inventory "Conflicts" 9–15 and 20),
 settled with the user on a rendered sheet before the rows are written.
 
+**`DP-VIS-01` record (user, 2026-12-19, Task 279 stage 1).** The user took
+the recommended answer for every role ("권장대로") on a rendered sheet:
+`main`'s own parts at 1920×960, Default, light, on the inventory's Default
+surfaces (`#ffffff` card and dialog, `#fbfaf7` sidebar and pane, `#f4f3ee`
+page, `#eceae3` hover and well, `#c6f04d` selected), 33 samples. Contrast is
+WCAG 2 (minimum 4.5:1 for body, secondary and placeholder text). No pick
+fails its minimum, so no contrast exception is recorded.
+
+| # | Role (inventory "Conflicts") | Candidates (board) | Pick | Contrast of the pick |
+|---|---|---|---|---|
+| 1 | Placeholder text (9) | `#a5a399` create title, `#7b7a72` add step and idea search, `#8a887f` trash search — each below 4.5:1 on white | one value, `#716f67` — added on the sheet as the nearest value passing on every field surface | 5.03 white, 4.82 `#fbfaf7`, 4.53 `#f4f3ee` |
+| 2 | Search-field radius (10) | 5 ideas, 6 calendar, 7 archive and trash | one value, 7px (the same as the other fields and buttons) | — |
+| 3 | Dialog radius (11) | 10 task window, create, launcher, confirm; 12 account, theme sheet | one value, 10px | — |
+| 4 | Dialog shadow (12) | `0 24px 56px` at 18 % windows; at 24 % confirm; `0 24px 60px` at 22 % sheets (colour `#1d1d1b`) | per kind: windows and sheets `0 24px 56px` `#1d1d1b` 18 %; confirm dialogs `0 24px 56px` `#1d1d1b` 24 % | — |
+| 5 | Focus ring shape (13) | card: 1.5 ring + 1.5 gap + 1.5 ring; button: 2 gap + 1.5 ring | one shape for every element: 2px gap in the colour of the surface behind + 1.5px ring `#1d1d1b` | — |
+| 6 | Secondary text grey (14) | `#6f6e67` dates and captions, `#7b7a72` progress and done count, `#5f5e57` counts and ages, `#45443f` Node title and dialog body | one value, `#5f5e57`; `#45443f` stays the body-text role, not secondary | 6.51 white, 6.24 `#fbfaf7`, 5.86 `#f4f3ee`, 5.41 `#eceae3`, 4.95 `#c6f04d` |
+| 7 | Veil (15) | `#f4f3ee` at 72 % + blur 3px (task window, create); at 55 % + blur 4px (theme sheet) | one value, `#f4f3ee` at 72 % + blur 3px | — |
+| 8 | Toolbar button height (20) | 30 ideas small, 34 trash toolbar and sort, 36 dialog buttons, 38 trash detail | per kind: default 36px (34 and 38 become 36); small 30px | — |
+
 ### Theme presentation settings
 
 Code may read a listed setting, never a theme id (`CLAUDE.md` Rule 8). A
