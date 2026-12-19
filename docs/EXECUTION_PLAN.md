@@ -1257,7 +1257,7 @@ refuses a non-local URL.
 
 **Commit message:** `feat(dev): add the board comparison tool and the board-data fixture`.
 
-### Task 278: [ ] Five themes, the visible list and light only
+### Task 278: [x] Five themes, the visible list and light only
 
 **Files and actions:**
 - `src/lib/color-themes.ts` and test: the five known ids (`griddo`, `ink`,
