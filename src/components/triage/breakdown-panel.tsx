@@ -89,6 +89,7 @@ import { useTriagePreferencesStore } from "@/stores/triage-preferences-store";
 import { useTriageStore } from "@/stores/triage-store";
 import type { Bit } from "@/types";
 import { scratchTrashDisabledCopy } from "./scratch-trash-dialog";
+import { isImeComposing } from "@/lib/locale/composition";
 
 type OpenEditorSnapshot = NonNullable<ConditionalEditorSnapshot>;
 
@@ -568,6 +569,9 @@ function InlineEditor({
     }
 
     if (event.key === "Enter") {
+      // The composition guard covers Enter (also Safari's keyCode 229 after compositionend);
+      // other keys keep the composition check above.
+      if (isImeComposing(event)) return;
       event.preventDefault();
       void onSave();
       return;
@@ -2178,7 +2182,7 @@ export function BreakdownPanel({
 
   function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Enter") {
-      if (isComposingRef.current || event.nativeEvent.isComposing) return;
+      if (isImeComposing(event, isComposingRef.current)) return;
       event.preventDefault();
       void handleAdd({ keepInputOpen: true });
       return;
@@ -2192,7 +2196,9 @@ export function BreakdownPanel({
       return;
     }
 
-    // First-keystroke collapse: printable single characters only, no modifiers, not composing
+    // First-keystroke collapse: printable single characters only, no modifiers, not composing.
+    // Deliberately not `isImeComposing`: Chrome sends the keystroke that starts a Hangul composition
+    // with keyCode 229 before compositionstart, and that keystroke must still collapse the Pool.
     if (
       event.key.length === 1 &&
       !event.metaKey &&

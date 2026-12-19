@@ -29,6 +29,7 @@ import { ZodError } from "zod";
 import { WriteOfflineError, WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import { cn } from "@/lib/utils";
 import type { Node } from "@/types";
+import { preventComposingEnter } from "@/lib/locale/composition";
 
 function hue2rgb(p: number, q: number, t: number): number {
   let tt = t;
@@ -157,7 +158,7 @@ export function EditNodeDialog({ level, node, open, onOpenChange }: EditNodeDial
           <DialogDescription>Update properties for this node.</DialogDescription>
         </DialogHeader>
 
-        <form className={DIALOG_FIT_FORM_CLASS} onSubmit={handleSubmit}>
+        <form className={DIALOG_FIT_FORM_CLASS} onKeyDown={preventComposingEnter} onSubmit={handleSubmit}>
           <div className={DIALOG_FIT_FIELDS_CLASS} data-dialog-region="fields">
             {/* Title */}
             <div className="space-y-2">

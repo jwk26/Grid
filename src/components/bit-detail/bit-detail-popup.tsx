@@ -50,6 +50,7 @@ import { usePendingAction } from "@/hooks/use-pending-action";
 import { PENDING_SENTENCE, toastCopy } from "@/lib/copy/feedback";
 import { showToast } from "@/lib/feedback/toast";
 import { dropReportedFailure, isReportedFailure } from "@/lib/db/write-failure";
+import { isImeComposing } from "@/lib/locale/composition";
 
 type Priority = Bit["priority"];
 const PRIORITY_CYCLE: Priority[] = ["high", "mid", "low", null];
@@ -346,7 +347,7 @@ export function BitDetailPopup() {
                       onBlur={handleTitleBlur}
                       onChange={(event) => setLocalTitle(event.target.value)}
                       onKeyDown={(event) => {
-                        if (event.key === "Enter") {
+                        if (event.key === "Enter" && !isImeComposing(event)) {
                           event.currentTarget.blur();
                         }
                       }}

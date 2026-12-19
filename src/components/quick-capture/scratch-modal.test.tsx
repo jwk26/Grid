@@ -3,6 +3,7 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import { ScratchModal } from "./scratch-modal";
 
 const pushMock = vi.hoisted(() => vi.fn());
@@ -387,5 +388,22 @@ describe("ScratchModal", () => {
       expect(screen.getByText("Idea captured!")).toBeInTheDocument();
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
+  });
+});
+
+describe("ScratchModal composition guard", () => {
+  it("Scratch title: Enter during IME composition does nothing; the Enter after composition acts once", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(<ScratchModal inboxNodeId="inbox-1" onClose={vi.fn()} onSubmit={onSubmit} open={true} />);
+    const field = screen.getByRole("textbox", { name: "Scratch title" });
+    fireEvent.change(field, { target: { value: "Idea" } });
+
+    for (const kind of ENTER_SEQUENCE) {
+      await act(async () => {
+        pressEnter(field, kind);
+        for (let i = 0; i < 10; i++) await Promise.resolve();
+      });
+      expect(onSubmit).toHaveBeenCalledTimes(kind === "plain" ? 1 : 0);
+    }
   });
 });

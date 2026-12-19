@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { getRandomColor } from "@/lib/constants/color-palette";
 import { DEFAULT_ICON, NODE_ICON_MAP, NODE_ICON_NAMES } from "@/lib/constants/node-icons";
 import { cn } from "@/lib/utils";
+import { preventComposingEnter } from "@/lib/locale/composition";
 
 type CreateNodeDialogProps = {
   level?: number;
@@ -109,7 +110,7 @@ export function CreateNodeDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form className={DIALOG_FIT_FORM_CLASS} onSubmit={handleSubmit}>
+        <form className={DIALOG_FIT_FORM_CLASS} onKeyDown={preventComposingEnter} onSubmit={handleSubmit}>
           <div className={DIALOG_FIT_FIELDS_CLASS} data-dialog-region="fields">
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground" htmlFor={titleId}>

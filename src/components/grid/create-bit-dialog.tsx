@@ -24,6 +24,7 @@ import { DEFAULT_ICON, NODE_ICON_MAP, NODE_ICON_NAMES } from "@/lib/constants/no
 import { cn } from "@/lib/utils";
 import { selectableParentIds } from "@/lib/utils/create-target";
 import type { Bit } from "@/types";
+import { preventComposingEnter } from "@/lib/locale/composition";
 
 type Priority = Bit["priority"];
 const PRIORITY_OPTIONS: Priority[] = ["high", "mid", "low", null];
@@ -173,7 +174,7 @@ export function CreateBitDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form className={DIALOG_FIT_FORM_CLASS} onSubmit={handleSubmit}>
+        <form className={DIALOG_FIT_FORM_CLASS} onKeyDown={preventComposingEnter} onSubmit={handleSubmit}>
           <div className={DIALOG_FIT_FIELDS_CLASS} data-dialog-region="fields">
             {requireParent ? (
               <ParentNodeSelector

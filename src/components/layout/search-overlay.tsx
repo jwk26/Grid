@@ -13,6 +13,7 @@ import {
 import { searchOverlayVariants } from "@/lib/animations/layout";
 import { cn } from "@/lib/utils";
 import { useSearchStore } from "@/stores/search-store";
+import { isImeComposing } from "@/lib/locale/composition";
 
 function getResultIcon(type: "node" | "bit" | "chunk") {
   if (type === "node") {
@@ -97,7 +98,7 @@ export function SearchOverlay() {
                 setSelection({ query: normalizedQuery, index: results.length === 0 ? -1 : selectedIndex <= 0 ? results.length - 1 : selectedIndex - 1 });
                 return;
               }
-              if (event.key === "Enter" && selectedIndex >= 0) {
+              if (event.key === "Enter" && selectedIndex >= 0 && !isImeComposing(event)) {
                 const result = results[selectedIndex];
                 if (!result) return;
                 navigateToResult(result);

@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
+import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import { ChunkItem } from "./chunk-item";
 
 afterEach(() => {
@@ -48,5 +49,40 @@ describe("ChunkItem delete (group 3)", () => {
       release();
     });
     expect(button).not.toBeDisabled();
+  });
+});
+
+describe("ChunkItem composition guard", () => {
+  it("Step title edit: Enter during IME composition does nothing; the Enter after composition acts once", async () => {
+    const onEdit = vi.fn(async () => undefined);
+    const chunk = { ...baseEntities.chunk, id: "c1", title: "Step one" };
+    render(
+      <ChunkItem
+        chunk={chunk as never}
+        isDraggable={false}
+        onDelete={vi.fn()}
+        onEdit={onEdit}
+        onToggle={vi.fn()}
+        showConnector={false}
+      />,
+    );
+    fireEvent.click(screen.getByText("Step one"));
+    const field = screen.getByDisplayValue("Step one");
+    fireEvent.change(field, { target: { value: "Renamed" } });
+    field.focus();
+    expect(field).toHaveFocus();
+
+    for (const kind of ENTER_SEQUENCE) {
+      await act(async () => {
+        pressEnter(field, kind);
+      });
+      if (kind === "plain") {
+        expect(onEdit).toHaveBeenCalledTimes(1);
+        expect(onEdit).toHaveBeenCalledWith("c1", "Renamed");
+      } else {
+        expect(field).toHaveFocus();
+        expect(onEdit).not.toHaveBeenCalled();
+      }
+    }
   });
 });

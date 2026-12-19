@@ -1,8 +1,10 @@
 import { WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
+import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import { useEditModeStore } from "@/stores/edit-mode-store";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
@@ -55,6 +57,8 @@ const softDeleteNodeMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined)
 const softDeleteBitMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const toastErrorMock = vi.hoisted(() => vi.fn());
 const toastMock = vi.hoisted(() => Object.assign(vi.fn(), { error: toastErrorMock }));
+// The composition-guard test renders the real Create Node dialog; the other tests keep the stub.
+const realCreateNodeDialog = vi.hoisted(() => ({ on: false }));
 const createNodeDialogSubmission = vi.hoisted(() => ({
   current: {
     title: "  New node  ",
@@ -342,37 +346,40 @@ vi.mock("@/components/grid/create-item-chooser", () => ({
     ) : null,
 }));
 
-vi.mock("@/components/grid/create-node-dialog", () => ({
-  CreateNodeDialog: ({
-    open,
-    onSubmit,
-    error,
-    level,
-  }: {
-    level?: number;
-    open: boolean;
-    onSubmit: (values: {
-      title: string;
-      icon: string;
-      colorHex: string;
-      deadline: number | null;
-      deadlineAllDay: boolean;
-    }) => Promise<void>;
-    error?: string;
-  }) =>
-    open ? (
-      <div data-testid="create-node-dialog" data-level={level ?? ""}>
-        <button
-          aria-label="submit-node"
-          onClick={() => void onSubmit(createNodeDialogSubmission.current)}
-          type="button"
-        >
-          Submit node
-        </button>
-        {error ? <div role="alert">{error}</div> : null}
-      </div>
-    ) : null,
-}));
+vi.mock("@/components/grid/create-node-dialog", async () => {
+  const actual = await vi.importActual<typeof import("@/components/grid/create-node-dialog")>(
+    "@/components/grid/create-node-dialog",
+  );
+  return {
+    CreateNodeDialog: (props: {
+      level?: number;
+      open: boolean;
+      onSubmit: (values: {
+        title: string;
+        icon: string;
+        colorHex: string;
+        deadline: number | null;
+        deadlineAllDay: boolean;
+      }) => Promise<void>;
+      error?: string;
+    }) => {
+      if (realCreateNodeDialog.on) return <actual.CreateNodeDialog {...(props as ComponentProps<typeof actual.CreateNodeDialog>)} />;
+      const { open, onSubmit, error, level } = props;
+      return open ? (
+        <div data-testid="create-node-dialog" data-level={level ?? ""}>
+          <button
+            aria-label="submit-node"
+            onClick={() => void onSubmit(createNodeDialogSubmission.current)}
+            type="button"
+          >
+            Submit node
+          </button>
+          {error ? <div role="alert">{error}</div> : null}
+        </div>
+      ) : null;
+    },
+  };
+});
 
 vi.mock("@/components/grid/create-bit-dialog", () => ({
   CreateBitDialog: ({
@@ -2411,5 +2418,40 @@ describe("GridRuntime", () => {
         expect(button).toHaveFocus();
       });
     });
+  });
+
+  // The Create Bit dialog needs a chosen parent and the calendar data hook; the Create Node dialog
+  // opens from the same runtime path, so the host check uses it.
+  it("Create Node title (real dialog): Enter during IME composition does nothing; the Enter after composition acts once", async () => {
+    realCreateNodeDialog.on = true;
+    try {
+      useParamsMock.mockReturnValue({});
+      useNodeMock.mockReturnValue(null);
+      getGridOccupancyMock.mockResolvedValue(new Set(["0,0"]));
+      createNodeMock.mockResolvedValue(createNode({ id: "created-root" }));
+      render(
+        <GridRuntime>
+          <RuntimeProbe />
+        </GridRuntime>,
+      );
+      fireEvent.click(screen.getByLabelText("sidebar-add"));
+      fireEvent.click(screen.getByLabelText("entry-create-node"));
+      const field = await screen.findByLabelText("Title");
+      fireEvent.change(field, { target: { value: "Composed node" } });
+
+      for (const kind of ENTER_SEQUENCE) {
+        await act(async () => {
+          pressEnter(field, kind);
+          for (let i = 0; i < 10; i++) await Promise.resolve();
+        });
+        expect(createNodeMock).toHaveBeenCalledTimes(kind === "plain" ? 1 : 0);
+      }
+      expect(createNodeMock).toHaveBeenCalledWith(
+        expect.objectContaining({ title: "Composed node", parentId: null, level: 0 }),
+        { report: false },
+      );
+    } finally {
+      realCreateNodeDialog.on = false;
+    }
   });
 });

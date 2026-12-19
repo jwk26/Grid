@@ -1,7 +1,8 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentPropsWithoutRef, PropsWithChildren } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 
 type DivProps = PropsWithChildren<ComponentPropsWithoutRef<"div">>;
 
@@ -218,5 +219,22 @@ describe("CreateNodeDialog", () => {
     expect(screen.getByLabelText("Title")).toHaveValue("Plan launch");
     expect(screen.getByRole("button", { name: "Create Node" })).toBeEnabled();
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("CreateNodeDialog composition guard", () => {
+  it("Title: Enter during IME composition does nothing; the Enter after composition acts once", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(<CreateNodeDialog level={0} onOpenChange={vi.fn()} onSubmit={onSubmit} open={true} />);
+    const field = screen.getByLabelText("Title");
+    fireEvent.change(field, { target: { value: "Node" } });
+
+    for (const kind of ENTER_SEQUENCE) {
+      await act(async () => {
+        pressEnter(field, kind);
+        for (let i = 0; i < 10; i++) await Promise.resolve();
+      });
+      expect(onSubmit).toHaveBeenCalledTimes(kind === "plain" ? 1 : 0);
+    }
   });
 });

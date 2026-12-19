@@ -25,6 +25,7 @@ import {
   type TriageDepartureController,
 } from "@/hooks/use-triage-departure";
 import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
+import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import {
   clearForcedItemStates,
   forcedItemKeys,
@@ -4536,6 +4537,21 @@ describe("BreakdownPanel", () => {
     expect(triageStoreState.setScratchPoolExpanded).toHaveBeenCalledWith(false);
   });
 
+  it("the first Hangul keystroke collapses the Scratch Pool although Chrome sends it with keyCode 229", () => {
+    triageStoreState.selectedScratchId = "scratch-1";
+    triageStoreState.scratchPoolExpanded = true;
+    triageStoreState.scratchPoolManualExpandedForId = null;
+
+    render(<BreakdownPanel />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Add a note..." }));
+    const input = screen.getByPlaceholderText("Add a note...");
+    // Chrome: the keystroke that starts a composition comes before compositionstart, with keyCode 229.
+    fireEvent.keyDown(input, { key: "ㅎ", keyCode: 229, isComposing: false });
+
+    expect(triageStoreState.setScratchPoolExpanded).toHaveBeenCalledWith(false);
+  });
+
   it("pressing a modifier shortcut (metaKey+k) in the input does not collapse the Scratch Pool", () => {
     triageStoreState.selectedScratchId = "scratch-1";
     triageStoreState.scratchPoolExpanded = true;
@@ -5136,5 +5152,67 @@ describe("Task 210 Scratch Trash entry on the Context strip", () => {
     expect(
       document.querySelector('[data-slot="alert-dialog-overlay"]'),
     ).toHaveClass("breakdown-delete-dialog-overlay");
+  });
+});
+
+describe("BreakdownPanel composition guard", () => {
+  it("Scratch title (inline editor): Enter during IME composition does nothing; the Enter after composition acts once", () => {
+    triageStoreState.selectedScratchId = "scratch-1";
+    editorState.snapshot = {
+      target: { kind: "scratch-title", id: "scratch-1" },
+      phase: "dirty",
+      base: { value: "Scratch", version: 1 },
+      draft: "Protected draft",
+      latest: null,
+      copyableDraft: null,
+      pendingIntent: false,
+      focusIntent: "field-end",
+      command: null,
+    };
+    render(<BreakdownPanel />);
+    const field = screen.getByRole("textbox", { name: "Scratch title" });
+
+    for (const kind of ENTER_SEQUENCE) {
+      pressEnter(field, kind);
+      expect(editorState.save).toHaveBeenCalledTimes(kind === "plain" ? 1 : 0);
+    }
+  });
+
+  it("Scratch title (inline editor): the guard covers Enter only; an Escape after compositionend still cancels", () => {
+    triageStoreState.selectedScratchId = "scratch-1";
+    editorState.snapshot = {
+      target: { kind: "scratch-title", id: "scratch-1" },
+      phase: "dirty",
+      base: { value: "Scratch", version: 1 },
+      draft: "Protected draft",
+      latest: null,
+      copyableDraft: null,
+      pendingIntent: false,
+      focusIntent: "field-end",
+      command: null,
+    };
+    render(<BreakdownPanel />);
+    const field = screen.getByRole("textbox", { name: "Scratch title" });
+    fireEvent.compositionStart(field);
+    fireEvent.compositionEnd(field);
+    // Safari: the key that ends a composition arrives after compositionend with keyCode 229.
+    fireEvent.keyDown(field, { key: "Escape", keyCode: 229, isComposing: false });
+    expect(editorState.cancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("Breakdown add input: Enter during IME composition does nothing; the Enter after composition acts once", async () => {
+    triageStoreState.selectedScratchId = "scratch-1";
+    render(<BreakdownPanel />);
+    fireEvent.click(screen.getByRole("button", { name: "Add a note..." }));
+    const input = screen.getByPlaceholderText("Add a note...");
+    fireEvent.change(input, { target: { value: "Follow up" } });
+
+    for (const kind of ENTER_SEQUENCE) {
+      await act(async () => {
+        pressEnter(input, kind);
+        for (let i = 0; i < 10; i++) await Promise.resolve();
+      });
+      expect(hookState.createBreakdown).toHaveBeenCalledTimes(kind === "plain" ? 1 : 0);
+    }
   });
 });

@@ -1,7 +1,9 @@
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { baseEntities } from "@/lib/db/boundary-cases";
+import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import { useCalendarStore } from "@/stores/calendar-store";
 
 const capturedCallbacks = vi.hoisted(() => ({
@@ -15,6 +17,15 @@ const capturedBitDialogProps = vi.hoisted(() => ({
   defaultParentId: null as string | null | undefined,
 }));
 
+// The composition-guard test renders the real dialog; every other test keeps the capturing stub.
+const realDialog = vi.hoisted(() => ({ on: false }));
+
+vi.mock("@/hooks/use-calendar-data", () => ({
+  useCalendarData: () => ({
+    nodes: [{ ...baseEntities.node, id: "parent-123", title: "Plans" }],
+  }),
+}));
+
 const createBitMock = vi.hoisted(() => vi.fn().mockResolvedValue({}));
 const getGridOccupancyMock = vi.hoisted(() => vi.fn().mockResolvedValue(new Set()));
 
@@ -25,25 +36,32 @@ vi.mock("@/components/layout/sidebar", () => ({
   },
 }));
 
-vi.mock("@/components/grid/create-bit-dialog", () => ({
-  CreateBitDialog: (props: {
-    open: boolean;
-    onSubmit: (v: unknown) => Promise<void>;
-    requireParent?: boolean;
-    defaultParentId?: string | null;
-    error?: string;
-  }) => {
-    capturedBitDialogProps.onSubmit = props.onSubmit;
-    capturedBitDialogProps.open = props.open;
-    capturedBitDialogProps.requireParent = props.requireParent ?? false;
-    capturedBitDialogProps.defaultParentId = props.defaultParentId;
-    return props.open ? (
-      <div role="dialog" data-testid="bit-dialog">
-        {props.error}
-      </div>
-    ) : null;
-  },
-}));
+vi.mock("@/components/grid/create-bit-dialog", async () => {
+  const actual = await vi.importActual<typeof import("@/components/grid/create-bit-dialog")>(
+    "@/components/grid/create-bit-dialog",
+  );
+  return {
+    CreateBitDialog: (props: {
+      open: boolean;
+      onOpenChange: (open: boolean) => void;
+      onSubmit: (v: unknown) => Promise<void>;
+      requireParent?: boolean;
+      defaultParentId?: string | null;
+      error?: string;
+    }) => {
+      if (realDialog.on) return <actual.CreateBitDialog {...props} />;
+      capturedBitDialogProps.onSubmit = props.onSubmit;
+      capturedBitDialogProps.open = props.open;
+      capturedBitDialogProps.requireParent = props.requireParent ?? false;
+      capturedBitDialogProps.defaultParentId = props.defaultParentId;
+      return props.open ? (
+        <div role="dialog" data-testid="bit-dialog">
+          {props.error}
+        </div>
+      ) : null;
+    },
+  };
+});
 
 vi.mock("@/hooks/use-grid-actions", () => ({
   useGridActions: () => ({
@@ -96,6 +114,7 @@ describe("CalendarLayout bit creation", () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+    realDialog.on = false;
   });
 
   it("opens CreateBitDialog when onBitCreate callback is invoked", async () => {
@@ -326,5 +345,32 @@ describe("CalendarLayout bit creation", () => {
     await waitFor(() => {
       expect(screen.queryByTestId("bit-dialog")).not.toBeInTheDocument();
     });
+  });
+
+  it("Title (real dialog): Enter during IME composition does nothing; the Enter after composition acts once", async () => {
+    realDialog.on = true;
+    useCalendarStore.setState({ drillDownPath: ["parent-123"] });
+    render(
+      <CalendarLayout>
+        <div />
+      </CalendarLayout>,
+    );
+    act(() => {
+      capturedCallbacks.onBitCreate?.();
+    });
+    const field = await screen.findByLabelText("Title");
+    fireEvent.change(field, { target: { value: "Test Bit" } });
+
+    for (const kind of ENTER_SEQUENCE) {
+      await act(async () => {
+        pressEnter(field, kind);
+        for (let i = 0; i < 10; i++) await Promise.resolve();
+      });
+      expect(createBitMock).toHaveBeenCalledTimes(kind === "plain" ? 1 : 0);
+    }
+    expect(createBitMock).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Test Bit", parentId: "parent-123" }),
+      { report: false },
+    );
   });
 });

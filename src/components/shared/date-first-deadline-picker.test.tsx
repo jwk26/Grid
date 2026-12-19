@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { startOfDay, startOfToday } from "date-fns";
 import type { ComponentPropsWithoutRef, PropsWithChildren } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 
 type DivProps = PropsWithChildren<ComponentPropsWithoutRef<"div">>;
 
@@ -129,4 +130,35 @@ describe("DateFirstDeadlinePicker", () => {
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(onChange).not.toHaveBeenCalled();
   });
+});
+
+describe("DateFirstDeadlinePicker composition guard", () => {
+  // The Popover is mocked as always open, so the close is not observable here; the applied time is.
+  it.each(["Hour", "Minute"])(
+    "%s: Enter during IME composition does nothing; the Enter after composition acts once",
+    (label) => {
+      const onChange = vi.fn();
+      const baseDeadline = startOfDay(new Date(2026, 9, 24)).getTime();
+      render(
+        <DateFirstDeadlinePicker
+          value={{ deadline: baseDeadline, deadlineAllDay: true }}
+          onChange={onChange}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Pick time" }));
+      const field = screen.getByLabelText(label);
+      fireEvent.change(screen.getByLabelText("Hour"), { target: { value: "2" } });
+      fireEvent.change(screen.getByLabelText("Minute"), { target: { value: "30" } });
+      onChange.mockClear();
+
+      for (const kind of ENTER_SEQUENCE) {
+        pressEnter(field, kind);
+        expect(onChange).toHaveBeenCalledTimes(kind === "plain" ? 1 : 0);
+      }
+      expect(onChange).toHaveBeenCalledWith({
+        deadline: new Date(2026, 9, 24, 2, 30).getTime(),
+        deadlineAllDay: false,
+      });
+    },
+  );
 });

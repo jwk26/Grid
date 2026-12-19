@@ -6,6 +6,7 @@ import { Calendar as CalendarIcon, Clock, X } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { isImeComposing } from "@/lib/locale/composition";
 
 type DeadlineValue = {
   deadline: number | null;
@@ -126,7 +127,7 @@ export function DateFirstDeadlinePicker({
   }
 
   function handleTimeKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key !== "Enter") {
+    if (event.key !== "Enter" || isImeComposing(event)) {
       return;
     }
 
