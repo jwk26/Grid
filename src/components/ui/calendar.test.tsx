@@ -63,7 +63,8 @@ describe("Calendar slots", () => {
     expect(Array.from(document.querySelectorAll("thead th"), (head) => head.textContent)).toEqual([
       "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat",
     ]);
-    expect(dayButton("2026-12-24")).toHaveAccessibleName("Dec 24, 2026");
+    expect(dayButton("2026-12-24")).toHaveAccessibleName("Dec 24, 2026, selected");
+    expect(dayButton("2026-12-25")).toHaveAccessibleName("Dec 25, 2026");
     expect(dayButton("2026-12-20")).toHaveAccessibleName("Today · Dec 20, 2026");
   });
 
@@ -77,7 +78,7 @@ describe("Calendar slots", () => {
     expect(Array.from(document.querySelectorAll("thead th"), (head) => head.textContent)).toEqual([
       "일", "월", "화", "수", "목", "금", "토",
     ]);
-    expect(dayButton("2026-12-24")).toHaveAccessibleName("2026년 12월 24일");
+    expect(dayButton("2026-12-24")).toHaveAccessibleName("2026년 12월 24일, selected");
     expect(dayButton("2026-12-20")).toHaveAccessibleName("오늘 · 2026년 12월 20일");
   });
 });

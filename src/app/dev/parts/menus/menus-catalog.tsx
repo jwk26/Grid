@@ -30,7 +30,7 @@ const MENU_STATES: { state: MenuState; label: string }[] = [
   { state: "rest", label: "rest" },
   { state: "hot", label: "hot (pointer or keyboard)" },
   { state: "danger-hot", label: "danger, hot" },
-  { state: "dim", label: "dim with reason, disabled" },
+  { state: "dim", label: "dim with reason, disabled, dim danger" },
 ];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -82,6 +82,10 @@ function MenuSpecimen({ state }: { state: MenuState }) {
             <DropdownMenuItem disabled data-specimen="menu-disabled-item">
               <CheckCircle2 />
               {copy.markDone}
+            </DropdownMenuItem>
+            <DropdownMenuItem variant="danger" dim data-specimen="menu-dim-danger-item">
+              <Trash2 />
+              {copy.moveToTrash}
             </DropdownMenuItem>
           </>
         ) : (

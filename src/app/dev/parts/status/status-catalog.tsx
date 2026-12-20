@@ -98,8 +98,8 @@ export function StatusCatalog() {
             <div data-specimen="status-question">
               <Caption>? and ! (unchanged)</Caption>
               <span className="flex gap-3">
-                <StatusIcon presentation={{ status: "reconciling", glyph: "question", emphasis: true }} sentence="Loading" />
-                <StatusIcon presentation={{ status: "problem", glyph: "exclamation", emphasis: true }} sentence="Loading" />
+                <StatusIcon presentation={{ status: "reconciling", glyph: "question", emphasis: true }} sentence="Checking" />
+                <StatusIcon presentation={{ status: "problem", glyph: "exclamation", emphasis: true }} sentence="Something went wrong" />
               </span>
             </div>
           </div>
@@ -173,6 +173,11 @@ export function StatusCatalog() {
                   </button>
                 </Piece>
               ))}
+              <Piece label="month arrow · unavailable">
+                <button aria-disabled="true" aria-label="Previous month" data-slot="calendar-nav" tabIndex={-1} type="button">
+                  <ChevronLeftIcon />
+                </button>
+              </Piece>
             </div>
             <div className="flex flex-wrap gap-5" data-specimen="pill-states">
               {["rest", "hot", "focus"].map((state) => (

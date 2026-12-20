@@ -636,7 +636,8 @@
     outline: var(--focus-ring-width) solid hsl(var(--ring));
   }
 
-  [data-slot="calendar-nav"]:disabled {
+  /* react-day-picker marks an unavailable arrow with `aria-disabled`, not `disabled`. */
+  [data-slot="calendar-nav"]:is(:disabled, [aria-disabled="true"]) {
     opacity: var(--disabled-opacity);
   }
 

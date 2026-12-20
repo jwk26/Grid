@@ -31,7 +31,7 @@ const STYLES: React.ComponentProps<typeof DayPicker>["styles"] = {
   month_grid: { borderCollapse: "separate", borderSpacing: "var(--day-gap)", margin: "calc(-1 * var(--day-gap))" },
   weekday: {
     width: "var(--day-size)",
-    height: "var(--weekday-head-height)",
+    height: "var(--date-weekday-height)",
     padding: 0,
     color: "hsl(var(--muted-foreground))",
     fontSize: "var(--date-weekday-size)",
@@ -68,7 +68,10 @@ function Calendar({
       labels={{
         labelDayButton: (date, modifiers) => {
           const name = formatFullDate(date, language)
-          return modifiers.today ? renderTogether(language, formatDayWord("today", language), name) : name
+          const day = modifiers.today ? renderTogether(language, formatDayWord("today", language), name) : name
+          // Focus sits on the button, not on the cell that carries `aria-selected`, so the name says
+          // it, as react-day-picker's did; "selected" has no 확정 row and stays English (finish review 1).
+          return modifiers.selected ? `${day}, selected` : day
         },
         labelWeekday: (weekday) => formatWeekdayShort(weekday, language),
         labelGrid: (month) => formatYearMonth(month, language),

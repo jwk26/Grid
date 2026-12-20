@@ -241,7 +241,7 @@ fails its minimum, so no contrast exception is recorded.
 | 8 | Toolbar button height (20) | 30 ideas small, 34 trash toolbar and sort, 36 dialog buttons, 38 trash detail | per kind: default 36px (34 and 38 become 36); small 30px | — |
 
 
-Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv. n" is the token inventory scene number; "probe" a Task 279 measurement of `grid-final-board@d32fc5f` at 1920×960, Default (`#/<screen>/default/<state>`). Colours are raw HSL channels in `:root` except `--page-bg`. Roles not listed here (urgency, aging, NEW mark, count badge, Node colours, Calendar dot, guide veil and bubble, sheet width and veil, launcher sizes, sidebar widths, priority) get their Default values in the phase that redraws their consumers (token rule 5); the priority label colours were only darkened on their old hues to pass 4.8:1 on their tints (Task 279 stage 3, token rule 6).
+Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv. n" is the token inventory scene number; "probe" a Task 279 measurement of `grid-final-board@d32fc5f` at 1920×960, Default (`#/<screen>/default/<state>`). Colours are raw HSL channels in `:root` except `--page-bg` and `--menu-danger-hot-bg` (full colours). Roles not listed here (urgency, aging, NEW mark, count badge, Node colours, Calendar dot, guide veil and bubble, sheet width and veil, launcher sizes, sidebar widths, priority) get their Default values in the phase that redraws their consumers (token rule 5); the priority label colours were only darkened on their old hues to pass 4.8:1 on their tints (Task 279 stage 3, token rule 6).
 
 | Name | Role | Default (light) | Where measured | Dark |
 |---|---|---|---|---|
@@ -307,7 +307,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--menu-item-*` | Menu item | 13.5 / 17.55 / 500 | inv. 5 | |
 | `--field-text-*` | Field text | 14 / 18.2 / 500 | probe `task/open` add step | |
 | `--toast-text-*`, `--tooltip-text-*` | Toast, tooltip | 13 / 18.2 / 500; 12.5 / 16.875 / 600 | inv. 8; probe `calendar/week` | |
-| `--day-text-*`, `--weekday-head-*` | Date picker day; weekday head | 13 / 16.9 / 500 (selected 800); 11 / 14.3 / 800 / 0.88px uppercase | probe `task/deadline`; inv. 12 | |
+| `--day-text-*`, `--weekday-head-*` | Date picker day; weekday head (from Task 282 the Calendar screen's weekday head, read from the Calendar phase; the date picker reads `--date-weekday-*`, Q6 B) | 13 / 16.9 / 500 (selected 800); 11 / 14.3 / 800 / 0.88px uppercase | probe `task/deadline`; inv. 12 | |
 | `--reason-text-*`, `--caption-*` | Reason; field label and caption | 12 / 15.6 / 500; 11 / 14 / 700 / 0.66px uppercase | probe `launcher/find`; inv. 7 | |
 | `--font-sans`, `--theme-font` | UI text | Hanken Grotesk, then Pretendard Variable at 96 % | Fonts | |
 | **Sizes** | | | | |
@@ -329,7 +329,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--toast-mark-weight` | The `!` icon of a warning or failure | 800 | today's, kept (Task 282) | |
 | `--toast-max-width`, `--toast-padding`, `--tooltip-padding` | Toast, tooltip | 400px, 14px 12px 14px 16px, 6px 10px | inv. 8; probe `calendar/week` | |
 | `--day-size` | Date picker day cell | 36px | probe `task/deadline` | |
-| `--day-gap`, `--date-month-gap`, `--weekday-head-height`, `--date-nav-size` | Date picker: between day cells, header row to weekday heads, weekday head row, month arrows | 2px, 6px, 26px, 28px | probe `task/deadline` (Task 282) | |
+| `--day-gap`, `--date-month-gap`, `--date-weekday-height`, `--date-nav-size` | Date picker: between day cells, header row to weekday heads, weekday head row, month arrows | 2px, 6px, 26px, 28px | probe `task/deadline` (Task 282) | |
 | `--date-picker-radius`, `--date-picker-padding` | The date picker's popover (date and time) | 10px, 10px 12px 12px | probe `task/deadline` (Task 282; radius: user, 2026-12-20, Q5 A) | |
 | `--date-weekday-*` | Date picker weekday heads | 11 / 14.3 / 600, no tracking, no case change | probe `task/deadline` (user, 2026-12-20, Task 282 Q6 B; `--weekday-head-*` stays the Calendar screen's) | |
 | `--date-caption-*` | Date picker month caption | 13.5 / 17.55 / 800 | probe `task/deadline` (Task 282) | |
