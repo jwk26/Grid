@@ -2044,7 +2044,10 @@ status read failing), so the real verdict read and `Check again` run end to
 end with one `Back Up Now` request in the network log (a verdict read is a
 request too). From Phase 53 it also forces the restoring screen at each
 step and its way-out, and from Phase 54 the deletion-grace dialog with its
-countdown near and at zero.
+countdown near and at zero. Change staged type (Phase 58), which has no
+reconcile function, is injected below the store at the Supabase client, as the
+ordinary writes are (Task 231), so a forced unknown outcome runs the store's own
+refetch and classification.
 
 ## Environments And Hosting
 

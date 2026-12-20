@@ -254,6 +254,7 @@ describe("conformance: database constraints and the function catalog", () => {
     const commands = [
       "add_breakdown", "save_scratch_title", "save_breakdown", "delete_breakdown", "stage_candidate", "unstage_candidate",
       "place_staged_candidate", "place_direct_breakdown", "undo_staged_placement", "undo_direct_placement", "archive_scratch", "trash_scratch",
+      "change_staged_type", // Phase 58: no reconcile function (SCHEMA §Inbox/Triage command functions)
     ];
     const reconciles = [
       "reconcile_add_breakdown", "reconcile_save_scratch_title", "reconcile_save_breakdown", "reconcile_delete_breakdown",

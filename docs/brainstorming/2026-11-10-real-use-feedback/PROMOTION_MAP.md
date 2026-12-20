@@ -433,7 +433,7 @@ Every active row of `Issues_Deferred.md` on 2026-12-14:
 | 6 | Favorites of a trashed or archived Node; the `set_favorite` lock order |
 | 7 | N7 Calendar Node route and role name; N3 where "완료 보기" is remembered |
 | 8 | N6 reading-view address; N13 existing archived Bits; where the suggestion toast remembers it was shown |
-| 10 | N1 Retry reuses the operation id (proposal: yes); N8 Keep as done command form; N12 retiring `reconcile_*` |
+| 10 | N1 Retry reuses the operation id (proposal: yes); N8 Keep as done command form (Phase 58 reading: today a Scratch's status changes through `update_bit`, last write wins with no expected version, and through its Chunk writes, which recompute it under Hook 3 (`internal.settle_bit`); either moves the Scratch `version` + 1, so a pending Add Breakdown, Save Scratch title, Archive or Trash Scratch at the old version ends in `conflict`; rows and candidates untouched, no Inbox command reads the status; Phase 58 ledger, Task 283); N12 retiring `reconcile_*` |
 | 11 | N15 the "untouched" test and its function; N16 guest seed changes; the privacy policy form; where the language switch is drawn, if not in 1 |
 | 12–13 | N2 guide "seen" storage; N14 demo Archive cover; check that a reader who cannot read Korean finds the English switch (Grid is a portfolio; Korean first with no browser detection stays, KF 12-03) (user, 2026-12-14) |
 | 14–17 | each theme's token questions (dialog title sizes, retro-mac Korean face and 520 vs 480 confirm width, neumorphism toast cap, Ink Archive greys, claymorphism field colours) |

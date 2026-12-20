@@ -1252,9 +1252,10 @@ Undo is two, one per provenance:
   `invalid_input` before any lock; a missing source is `invalid_target` when
   a candidate of that id sits on another source and `conflict` otherwise;
   the source's Scratch missing is `not_found`; that Scratch inactive or
-  outside the Inbox is `invalid_target` (checked after it is locked; unlike
-  Unstage, since an ordinary Bit trash leaves a Scratch's candidates in
-  place); a candidate on another source is `invalid_target`; its own postcondition found is `already_applied`; a
+  outside the Inbox is `invalid_target` (checked right after it is locked,
+  unlike Unstage, so a Scratch that `trash_scratch()` or `archive_scratch()`
+  changed before or while the call waits is refused here; the ordinary Bit
+  trash and archive refuse an Inbox-parented Bit, Phase 58 MI-1); a candidate on another source is `invalid_target`; its own postcondition found is `already_applied`; a
   missing candidate or another version of either row is `conflict`; and only
   with both versions matching is the candidate's own type `invalid_input`.
 - **Results.** A write's `result` is `{id}`: the new row for Add, the

@@ -156,7 +156,7 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **jsdom never matches `:focus-visible`.** A keyboard-focus test needs a stubbed `matches`, and its negative tests pass with no implementation at all. Check the browser heuristic (Tab, mouse, drop, click) in the mounted app before claiming focus-visible behavior. *(Phase 35, Task 179A)*
 
-**Mutation-check each guard a test claims to cover.** Tests written after the code passed while three of six drag guards had no test that failed without them; remove each guard alone and watch a test fail. When a scripted mutation reports a survivor, apply it by hand once (the script missed a multi-line replace). *(Phase 51, Tasks 253 and 254)*
+**Mutation-check each guard a test claims to cover.** Tests written after the code passed while three of six drag guards had no test that failed without them; remove each guard alone and watch a test fail. When a scripted mutation reports a survivor, apply it by hand once (the script missed a multi-line replace). *(Phase 51, Tasks 253 and 254)* A test that an answer waits for a read passed with the await removed, because the fake read answered at once; give such a read a deferred answer before mutation-checking the await. *(Phase 58, Task 284)*
 
 **Count calls after enough ticks, and check a toggle before reading its class.** A count taken after one `Promise.resolve()` passes when the call has not happened yet; flush about ten ticks. A class-name check for a toggle (`bg-accent`) matched the hover variant in every state. *(Phase 51, Task 254)*
 
@@ -165,6 +165,8 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **Database tests read the database clock and commit through the owner when another connection must see the rows.** The Docker VM's clock can differ from the host's, so a test that compares a database time with one it passes in reads `now()` from the database. `withActor` rolls back, so rows that an HTTP call to the function must read are written through the owner connection and deleted afterwards. *(Phase 52, Task 257)*
 
 **A focused database test runs against the database as it was last reset.** After a migration was edited, new tests failed against the old function until `supabase db reset`; run `pnpm test:db` (it resets) or reset before a focused vitest run. When a read starts writing (a verdict read that closes an unknown id), every earlier test that reads an id before beginning it needs a fresh id. *(Phase 53, Task 260)*
+
+**Read the function a test setup calls before writing the setup.** The plan and SCHEMA named "the ordinary Bit trash" as the way to leave a trashed Scratch with candidates, but `soft_delete_bit` refuses an Inbox-parented Bit, so the planned route could not run and the canonical reason was wrong (MI-1). Read the setup function's refusals first, and raise a contradicted premise to the user instead of bending the test. *(Phase 58, Task 283)*
 
 **Switching `process.env.TZ` inside a test works only in a process-isolated pool.** The backup dialog's west/east zone test passes under vitest's default `forks` pool and fails under `--pool=threads`, where the worker threads share one process time zone (unconfirmed). Keep the default pool for such a test, or pass `timeZone` to the formatter under test. *(Phase 56, Task 275 expert finding 2)*
 

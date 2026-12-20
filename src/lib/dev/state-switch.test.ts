@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import type { DataStore } from "@/lib/db/datastore";
-import { bitToRow, nodeToRow } from "@/lib/db/row-mapping";
+import type { ScratchBreakdown, StagedCandidate } from "@/lib/db/schema";
+import { bitToRow, nodeToRow, scratchBreakdownToRow, stagedCandidateToRow } from "@/lib/db/row-mapping";
 import { SnapshotStore } from "@/lib/db/snapshot-store";
 import type { GriddoSupabaseClient } from "@/lib/db/supabase-client";
 import { createSupabaseStore } from "@/lib/db/supabase-store";
@@ -23,9 +24,11 @@ const SCRATCH_BIT = uuid(2);
 const OPERATION_ID = uuid(4001);
 
 
-// The methods injected at the DataStore; the ordinary writes are injected at the client.
-const STORE_METHODS = INJECTABLE_METHODS.filter((method) => injectableMethodSpec(method).kind !== "write");
+// The methods injected at the DataStore; the ordinary writes and Change staged type are injected
+// at the client.
+const STORE_METHODS = INJECTABLE_METHODS.filter((method) => injectableMethodSpec(method).injectedAt === "store");
 const WRITE_METHODS = INJECTABLE_METHODS.filter((method) => injectableMethodSpec(method).kind === "write");
+const CLIENT_METHODS = INJECTABLE_METHODS.filter((method) => injectableMethodSpec(method).injectedAt === "client");
 
 /** A fake whose every injectable method answers with that method's own marker. */
 function makeFakeStore() {
@@ -87,6 +90,14 @@ describe("injectable method table", () => {
     }
     expect(names.size).toBe(23);
     expect(WRITE_METHODS).toHaveLength(20);
+    // Every ordinary write and Change staged type, and nothing else, is injected at the client.
+    expect(new Set(CLIENT_METHODS)).toEqual(new Set([...WRITE_METHODS, "changeStagedType"]));
+  });
+
+  it("injects Change staged type at the client as a command, with no reconcile outcomes", () => {
+    const spec = injectableMethodSpec("changeStagedType");
+    expect(spec).toMatchObject({ kind: "command", injectedAt: "client", recordsFrom: null });
+    expect(spec.outcomes).toEqual(["real", "unknown-before-send", "unknown-after-commit", "rejected", "conflict"]);
   });
 
   it("offers each method only the outcomes its real path can return", () => {
@@ -516,6 +527,14 @@ describe("ordinary writes (Task 231)", () => {
     }
   });
 
+  it("withDevInjection leaves Change staged type to the client", async () => {
+    const { fake, raw } = makeFakeStore();
+    raw.changeStagedType = vi.fn(async () => "real");
+    useStateSwitchStore.getState().queueInjection({ method: "changeStagedType", outcome: "unknown-before-send", delayMs: 0, count: 1 });
+    await expect(withDevInjection(fake).changeStagedType({} as never)).resolves.toBe("real");
+    expect(useStateSwitchStore.getState().injections).toHaveLength(1);
+  });
+
   it("withDevInjection leaves the ordinary writes alone", async () => {
     const { fake, raw } = makeFakeStore();
     raw.updateBit = vi.fn(async () => "real");
@@ -578,6 +597,14 @@ describe("ordinary writes (Task 231)", () => {
       expect(rpc).toHaveBeenCalledTimes(3);
     });
 
+    it("answers a forced conflict for Change staged type without sending, with nothing written", async () => {
+      const { rpc, client } = setup();
+      queue("changeStagedType", "conflict");
+      const answered = (await client.rpc("change_staged_type" as never, {} as never)) as unknown as { data: unknown };
+      expect(answered.data).toEqual({ status: "conflict", result: null, changes: {} });
+      expect(rpc).not.toHaveBeenCalled();
+    });
+
     it("never touches an Inbox command function or get_snapshot", async () => {
       const { rpc, client } = setup();
       queue("updateBit", "rejected");
@@ -620,6 +647,90 @@ describe("ordinary writes (Task 231)", () => {
       expect(await moved).toBeInstanceOf(WriteRejectedError);
       expect(snapshot.getState().view.bits.get(BIT)?.x).toBe(1);
       expect(rpc).not.toHaveBeenCalled();
+    });
+
+    describe("Change staged type", () => {
+      const SCRATCH = BIT;
+      const SOURCE = "00000000-0000-4000-8000-000000000003";
+      const CANDIDATE = "00000000-0000-4000-8000-000000000004";
+      const OP = "00000000-0000-4000-8000-000000000005";
+      const source = { ...baseEntities.scratchBreakdown, id: SOURCE, scratchBitId: SCRATCH, version: 4 };
+      const candidate = {
+        ...baseEntities.stagedCandidate,
+        id: CANDIDATE,
+        scratchBitId: SCRATCH,
+        sourceBreakdownId: SOURCE,
+        resultType: "node" as const,
+        version: 2,
+      };
+      const command = {
+        operationId: OP,
+        candidateId: CANDIDATE,
+        candidateExpectedVersion: 2,
+        sourceBreakdownId: SOURCE,
+        sourceExpectedVersion: 4,
+        resultType: "bit" as const,
+      };
+
+      // A fake server: the function changes the rows it holds, and each snapshot read returns them.
+      async function wiredCommand() {
+        const rows: { source: ScratchBreakdown; candidate: StagedCandidate } = { source, candidate };
+        const rpc = vi.fn(async () => {
+          rows.candidate = { ...rows.candidate, resultType: "bit", version: 3, createdAt: 9, updatedAt: 9 };
+          rows.source = { ...rows.source, version: 5 };
+          return { data: { status: "applied", result: { id: CANDIDATE }, changes: {} }, error: null, status: 200 };
+        });
+        const fetchSnapshot = vi.fn(async () => ({
+          nodes: [nodeToRow({ ...baseEntities.node, id: NODE } as never, USER)],
+          bits: [bitToRow({ ...baseEntities.bit, id: SCRATCH, parentId: NODE } as never, USER)],
+          chunks: [],
+          scratch_breakdowns: [scratchBreakdownToRow(rows.source, USER)],
+          staged_candidates: [stagedCandidateToRow(rows.candidate, USER)],
+        }));
+        const snapshot = new SnapshotStore({ fetchSnapshot, requestTimeoutMs: 1_000 });
+        await snapshot.load();
+        const store = withDevInjection(
+          createSupabaseStore(snapshot, withDevClient(() => ({ rpc }) as unknown as GriddoSupabaseClient)),
+        );
+        return { store, rpc, fetchSnapshot };
+      }
+      const queue = (outcome: InjectionOutcome) =>
+        useStateSwitchStore.getState().queueInjection({ method: "changeStagedType", outcome, delayMs: 0, count: 1 });
+
+      it("an answer lost after commit runs the store's refetch and classifies it applied, sent once", async () => {
+        const { store, rpc, fetchSnapshot } = await wiredCommand();
+        queue("unknown-after-commit");
+        expect(await store.changeStagedType(command)).toMatchObject({
+          operationId: OP,
+          status: "applied",
+          candidate: { id: CANDIDATE, resultType: "bit", version: 3 },
+          source: { id: SOURCE, version: 5 },
+        });
+        expect(rpc).toHaveBeenCalledTimes(1);
+        expect(fetchSnapshot).toHaveBeenCalledTimes(2);
+      });
+
+      it("a request lost before send is classified not applied, with nothing sent", async () => {
+        const { store, rpc } = await wiredCommand();
+        queue("unknown-before-send");
+        expect(await store.changeStagedType(command)).toMatchObject({
+          status: "not_applied",
+          candidate: { version: 2, resultType: "node" },
+          source: { version: 4 },
+        });
+        expect(rpc).not.toHaveBeenCalled();
+      });
+
+      it("a forced conflict answers with the store's current rows", async () => {
+        const { store, rpc } = await wiredCommand();
+        queue("conflict");
+        expect(await store.changeStagedType(command)).toMatchObject({
+          status: "conflict",
+          candidate: { version: 2 },
+          source: { version: 4 },
+        });
+        expect(rpc).not.toHaveBeenCalled();
+      });
     });
 
     it("a forced lost answer is an unknown outcome: refetched, not resent", async () => {
