@@ -2040,7 +2040,7 @@ a hand-completed Bit to `"active"`; this replaces that behavior):
 
 ### 4. Cascade Soft-Delete (Trash)
 
-System nodes (`systemRole !== null` — Inbox and Archive View) **cannot be soft-deleted / trashed**; the UI must not offer Trash for them. "Remove from grid" uses `hiddenFromGrid = true` instead. (Because hard-delete only happens from Trash, Hook 6 is therefore unreachable for system nodes. This mirrors the archive exclusion in Hook 10.)
+System nodes (`systemRole !== null` — Inbox and Archive View) **cannot be soft-deleted / trashed**; the UI must not offer Trash for them. "Remove from grid" uses `hiddenFromGrid = true` instead. From Phase 60 the app offers neither "Remove from grid" nor "Show on Grid" and writes no `hiddenFromGrid` change; a later DB-lane phase makes it always true and stops `ensure_account()` placing system Nodes (visual stage PROMOTION_MAP §4). No schema change in Phase 60. (Because hard-delete only happens from Trash, Hook 6 is therefore unreachable for system nodes. This mirrors the archive exclusion in Hook 10.)
 
 When a **Node** is soft-deleted (`deletedAt = Date.now()`):
 1. Recursively find all descendant Nodes (children, grandchildren, etc.).

@@ -1064,6 +1064,78 @@ review 1, "ok"; each the recommendation unless noted):**
   Decision line at its `/run-phase`, so the working session has a recorded
   basis for not stopping.
 
+**Visual stage bundle 2 (user, 2026-12-21, at the bundle 2 `/craft-docs`,
+on the session's eight questions, "Q3만 제외하고 모두 권장대로"; each the
+recommendation):**
+
+- **No DB phase beside it.** None of the DB work open now is worth a close
+  of its own: skipping a duplicate pre-restore save needs no screen; Trash
+  restore beside an archived parent still needs its placement settled ("beside"
+  as inside the parent or at Archive's top) and stays out of sight on
+  today's screens until the Archive phase; guest items into the account
+  wait for N15 and N16. The next DB phase, planned with bundle 3 and
+  starting after bundle 2's merge, takes the built-in Nodes off the Grid
+  (which needs bundle 2 first) together with the pre-restore skip, so one
+  close carries both.
+- **The sidebar `+` menu scenes move to the sidebar phase.** `menu/full-point`
+  and `menu/full-keys` (the `+` menu on a full Grid) go from map phase 2 to
+  phase 6, which builds the `+` menu groups and the never-disabled `+` (map
+  §3.6). Phase 6 also settles the `+` menu labels: the user's 2026-11-26
+  line drops 추가 (아이디어 · 프로젝트 · 할 일), while the copy table's
+  공통-9, 12 and 13 and the board read "… 추가" (worker text).
+- **Bit menu Edit before the Edit Bit dialog:** until the create and edit
+  dialog phase builds the Edit Bit dialog, Edit opens the task window with
+  focus in its title field.
+- **Add to Favorites stays hidden until the sidebar phase** (shared rule 4:
+  today's sidebar shows no Favorites, so the item would change nothing
+  visible). The sidebar phase adds the item with the Favorites part and
+  weighs Phase 56 mi-1 as `set_favorite`'s first caller; board scenes that
+  show the item keep the difference with this reason.
+- **A single item sent to Trash is named in its toast:** "'{이름}'을(를)
+  휴지통으로 옮겼어요 · 되돌리기" (English "Moved '{name}' to Trash"),
+  following "Menus and toasts, bundle 4" (2026-11-13) and the 아이디어 screen's
+  아이디어-22. The copy table's 알림-2 확정 (no name, from the board's drawing)
+  is corrected to this form; the many-item toast stays 알림-3.
+- **The menus, toasts and confirm windows bundle 2 redraws show the device
+  language**, also over a screen not yet redrawn (an English Grid shows a
+  Korean menu until the card family phase); SPEC Copy and Localization
+  "Resources" gains this line. They render only when opened, so Phase 57
+  mi-5 (Korean before hydration) does not arise.
+- **The built-in cards stay on the Grid until the DB phase takes them off.**
+  Bundle 2 removes "Remove from L0 Grid" and "Show on L0 Grid"; a built-in
+  card still on a Grid shows a menu with Open only, and cannot be taken off
+  the Grid in the meantime. Not chosen: hiding the cards in the client only,
+  since the server still counts their cells as taken, so a cell that looks
+  empty would refuse a drop or a create.
+- **The task window's `…` menu holds two rows (Q3, user, 2026-12-21, after
+  the session's look at Asana, Todoist and Trello, whose detail views show no
+  Open and leave out what the view already has a control for):** Promote to
+  Node (프로젝트로 올리기) · Move to Trash, as the board draws it. Promote is
+  shown dimmed with its reason when unavailable, never hidden. Under shared
+  rule 1 the window leaves out Open, Edit and Mark as complete because the
+  window itself already does them (it is open, its title field edits, its
+  check completes).
+- **Bundle 2's task split (user, 2026-12-21, with the advisory session's
+  note):** six tasks in this order — the toast with Undo and the line timer;
+  Move to Trash with Undo; the card menus opened by pointer, with each kind's
+  rows; the Grid keyboard with the keyboard-opened menus; the empty-cell
+  menus with edit mode removed; the task window, built-in and Trash item
+  menus with the two confirm windows. Trial #8 is judged with N = 6.
+- **Canonical review answers (user, 2026-12-21, "ok" on the advisory
+  session's review 1 and its second note):** the Grid keeps today's keyboard
+  drag, started by `Space` only (`Enter` opens), with the roving focus
+  standing aside during the drag; on touch, holding a card lifts it, a
+  release without ever passing the 5px tolerance opens the menu, a move drags
+  (a card brought back before the release is a cancelled drag), and a long
+  press on an empty cell opens its menu, with "the `…` always shown where
+  there is no hover" kept only as the fallback for the user if the gesture
+  cannot be shared; until Bits span cells, a cell under a wide Bit card stays
+  its own stop and a focused stop draws its ring above neighbouring cards;
+  after an unknown outcome the refetch decides: kept, the Undo toast; not
+  kept, the rolled-back failure toast as for a failure; unsettled, no toast,
+  and the app never restores the item itself (Restore in Trash does); the menu's `↵` and `⌫` only name the Grid
+  shortcuts (`⌫` does nothing inside a menu).
+
 ## Gaps closed after the audit (user, 2026-11-11)
 
 An audit of this discussion against this entry found three points that were
