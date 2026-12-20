@@ -17,10 +17,11 @@ import {
   DIALOG_FIT_FIELDS_CLASS,
   DIALOG_FIT_FORM_CLASS,
 } from "@/components/grid/dialog-fit";
-import { Input } from "@/components/ui/input";
+import { FieldReason, Input } from "@/components/ui/input";
 import { getRandomColor } from "@/lib/constants/color-palette";
 import { DEFAULT_ICON, NODE_ICON_MAP, NODE_ICON_NAMES } from "@/lib/constants/node-icons";
 import { cn } from "@/lib/utils";
+import { preventComposingEnter } from "@/lib/locale/composition";
 
 type CreateNodeDialogProps = {
   level?: number;
@@ -101,7 +102,7 @@ export function CreateNodeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={DIALOG_FIT_CONTENT_CLASS}>
+      <DialogContent className={DIALOG_FIT_CONTENT_CLASS} kind="create">
         <DialogHeader>
           <DialogTitle>Create Node</DialogTitle>
           <DialogDescription>
@@ -109,7 +110,7 @@ export function CreateNodeDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form className={DIALOG_FIT_FORM_CLASS} onSubmit={handleSubmit}>
+        <form className={DIALOG_FIT_FORM_CLASS} onKeyDown={preventComposingEnter} onSubmit={handleSubmit}>
           <div className={DIALOG_FIT_FIELDS_CLASS} data-dialog-region="fields">
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground" htmlFor={titleId}>
@@ -128,9 +129,9 @@ export function CreateNodeDialog({
                 type="text"
                 value={title}
               />
-              <p id={titleErrorId} className="min-h-[1rem] text-sm text-destructive">
+              <FieldReason id={titleErrorId} invalid={titleError} className="min-h-[1rem]">
                 {titleError ? "Title is required." : ""}
-              </p>
+              </FieldReason>
             </div>
 
             <div className="space-y-2">
@@ -212,7 +213,7 @@ export function CreateNodeDialog({
               disabled={isSubmitting}
               onClick={() => onOpenChange(false)}
               type="button"
-              variant="outline"
+              variant="normal"
             >
               Cancel
             </Button>

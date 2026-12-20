@@ -63,7 +63,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
   const tooltips = useExplorerCardTooltips();
   const agingFilter = getAgingFilter(agingState ?? "fresh");
   const urgencyLevel = getUrgencyLevel(bit.deadline);
-  const pastDeadline = isPastDeadline(bit.deadline);
+  const pastDeadline = isPastDeadline(bit.deadline, bit.deadlineAllDay);
   const isComplete = bit.status === "complete";
   const isExplorer = presentation === "inbox-explorer";
   const isStaticExplorerState = isExplorer && (pastDeadline || isComplete);

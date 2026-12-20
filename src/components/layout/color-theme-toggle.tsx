@@ -4,20 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Palette } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { COLOR_THEMES } from "@/lib/color-themes";
-import { useColorThemeStore } from "@/stores/color-theme-store";
-
-const THEME_LABELS: Record<(typeof COLOR_THEMES)[number], string> = {
-  "griddo": "GridDO",
-  "neumorphism": "New Morphism",
-  "claymorphism": "3D Clay",
-  "retro-mac": "Retro Mac",
-};
+import { COLOR_THEME_LABELS, VISIBLE_COLOR_THEMES } from "@/lib/color-themes";
+import { useAppliedColorTheme, useColorThemeStore } from "@/stores/color-theme-store";
 
 export function ColorThemeToggle() {
   const [open, setOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
-  const colorTheme = useColorThemeStore((state) => state.colorTheme);
+  // The row marked as current is the theme on screen, so a device that stored a hidden theme
+  // sees Grid marked and focused.
+  const appliedColorTheme = useAppliedColorTheme();
   const setColorTheme = useColorThemeStore((state) => state.setColorTheme);
 
   useEffect(() => {
@@ -52,8 +47,8 @@ export function ColorThemeToggle() {
         sideOffset={12}
         className="w-56 p-1 bg-popover border border-border shadow-md rounded-lg"
       >
-        {COLOR_THEMES.map((theme) => {
-          const isSelected = theme === colorTheme;
+        {VISIBLE_COLOR_THEMES.map((theme) => {
+          const isSelected = theme === appliedColorTheme;
 
           return (
             <button
@@ -76,7 +71,7 @@ export function ColorThemeToggle() {
                 className="h-4 w-4 rounded-full ring-1 ring-border/40 shrink-0"
                 style={{ backgroundColor: `var(--color-theme-swatch-${theme})` }}
               />
-              {THEME_LABELS[theme]}
+              {COLOR_THEME_LABELS[theme]}
               {isSelected && <Check className="h-4 w-4 ml-auto shrink-0" />}
             </button>
           );

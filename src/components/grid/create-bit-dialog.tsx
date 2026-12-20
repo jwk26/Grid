@@ -17,13 +17,14 @@ import {
   DIALOG_FIT_FIELDS_CLASS,
   DIALOG_FIT_FORM_CLASS,
 } from "@/components/grid/dialog-fit";
-import { Input } from "@/components/ui/input";
+import { FieldReason, Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useCalendarData } from "@/hooks/use-calendar-data";
 import { DEFAULT_ICON, NODE_ICON_MAP, NODE_ICON_NAMES } from "@/lib/constants/node-icons";
 import { cn } from "@/lib/utils";
 import { selectableParentIds } from "@/lib/utils/create-target";
 import type { Bit } from "@/types";
+import { preventComposingEnter } from "@/lib/locale/composition";
 
 type Priority = Bit["priority"];
 const PRIORITY_OPTIONS: Priority[] = ["high", "mid", "low", null];
@@ -165,7 +166,7 @@ export function CreateBitDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={DIALOG_FIT_CONTENT_CLASS}>
+      <DialogContent className={DIALOG_FIT_CONTENT_CLASS} kind="create">
         <DialogHeader>
           <DialogTitle>Create Bit</DialogTitle>
           <DialogDescription>
@@ -173,7 +174,7 @@ export function CreateBitDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form className={DIALOG_FIT_FORM_CLASS} onSubmit={handleSubmit}>
+        <form className={DIALOG_FIT_FORM_CLASS} onKeyDown={preventComposingEnter} onSubmit={handleSubmit}>
           <div className={DIALOG_FIT_FIELDS_CLASS} data-dialog-region="fields">
             {requireParent ? (
               <ParentNodeSelector
@@ -201,9 +202,9 @@ export function CreateBitDialog({
                 type="text"
                 value={title}
               />
-              <p id={titleErrorId} className="min-h-[1rem] text-sm text-destructive">
+              <FieldReason id={titleErrorId} invalid={titleError} className="min-h-[1rem]">
                 {titleError ? "Title is required." : ""}
-              </p>
+              </FieldReason>
             </div>
 
             <div className="space-y-2">
@@ -272,19 +273,19 @@ export function CreateBitDialog({
                         "bg-priority-high-bg text-priority-high ring-2 ring-priority-high",
                       option === "high" &&
                         priority !== "high" &&
-                        "bg-priority-high-bg/40 text-priority-high/70 hover:bg-priority-high-bg",
+                        "bg-priority-high-bg/40 text-priority-high hover:bg-priority-high-bg",
                       option === "mid" &&
                         priority === "mid" &&
                         "bg-priority-mid-bg text-priority-mid ring-2 ring-priority-mid",
                       option === "mid" &&
                         priority !== "mid" &&
-                        "bg-priority-mid-bg/40 text-priority-mid/70 hover:bg-priority-mid-bg",
+                        "bg-priority-mid-bg/40 text-priority-mid hover:bg-priority-mid-bg",
                       option === "low" &&
                         priority === "low" &&
                         "bg-priority-low-bg text-priority-low ring-2 ring-priority-low",
                       option === "low" &&
                         priority !== "low" &&
-                        "bg-priority-low-bg/40 text-priority-low/70 hover:bg-priority-low-bg",
+                        "bg-priority-low-bg/40 text-priority-low hover:bg-priority-low-bg",
                       option === null &&
                         priority === null &&
                         "bg-secondary text-foreground ring-2 ring-ring",
@@ -341,7 +342,7 @@ export function CreateBitDialog({
               disabled={isSubmitting}
               onClick={() => onOpenChange(false)}
               type="button"
-              variant="outline"
+              variant="normal"
             >
               Cancel
             </Button>

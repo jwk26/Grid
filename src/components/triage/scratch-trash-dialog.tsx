@@ -106,6 +106,7 @@ export function ScratchTrashDialog({
       }}
     >
       <AlertDialogContent
+        tone="caution"
         className="scratch-trash-dialog"
         data-triage-role="scratch-trash-dialog"
         data-triage-state={phase}
@@ -155,14 +156,14 @@ export function ScratchTrashDialog({
               <Button
                 disabled={confirmBlockedByLostSource}
                 type="button"
-                variant="destructive"
+                variant="danger"
                 onClick={onConfirm}
               >
                 {copy.actions.confirm}
               </Button>
             ) : null}
             {phase === "not_applied" ? (
-              <Button type="button" variant="destructive" onClick={onRetry}>
+              <Button type="button" variant="danger" onClick={onRetry}>
                 {copy.actions.retry}
               </Button>
             ) : null}
@@ -170,7 +171,7 @@ export function ScratchTrashDialog({
               <Button
                 disabled={isWorking}
                 type="button"
-                variant="outline"
+                variant="normal"
                 onClick={onCheckAgain}
               >
                 {copy.actions.checkAgain}

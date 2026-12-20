@@ -305,7 +305,7 @@ export function MonthGrid() {
         {weekdayLabels.map((label) => (
           <div
             key={label}
-            className="py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70"
+            className="py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
           >
             {label}
           </div>

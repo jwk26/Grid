@@ -1,19 +1,25 @@
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, render, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AppToaster } from "@/components/feedback/app-toaster";
-import { offlineToastIcon } from "@/components/feedback/toast-icons";
+import { toastCopy, type ToastRow } from "@/lib/copy/feedback";
+import { resetToasts, showToast, showToastIn } from "@/lib/feedback/toast";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
+
+// The app's Toaster with the real toast helper: from Task 282 every toast is the toast part inside
+// sonner's stack.
 
 beforeEach(() => {
   useToastAnchorStore.getState().reset();
+  resetToasts();
 });
 
 afterEach(() => {
   act(() => {
     toast.dismiss();
   });
+  resetToasts();
   cleanup();
 });
 
@@ -21,10 +27,12 @@ function stack(container: HTMLElement) {
   return container.ownerDocument.querySelector<HTMLElement>("[data-sonner-toaster]");
 }
 
-function toastOf(container: HTMLElement, type: string) {
-  return container.ownerDocument.querySelector<HTMLElement>(
-    `[data-sonner-toast][data-type="${type}"]`,
-  );
+function parts() {
+  return Array.from(document.querySelectorAll<HTMLElement>('[data-sonner-toast] [data-surface="toast"]'));
+}
+
+function partWith(text: string) {
+  return parts().find((part) => part.textContent?.includes(text)) ?? null;
 }
 
 // sonner publishes to the Toaster asynchronously, so wait for the toasts to render.
@@ -33,14 +41,20 @@ async function show(publish: () => void, count = 1) {
     publish();
   });
   await waitFor(() => {
-    expect(document.querySelectorAll("[data-sonner-toast]").length).toBeGreaterThanOrEqual(count);
+    expect(parts().length).toBeGreaterThanOrEqual(count);
   });
 }
+
+const rowOf = (key: string, tone: ToastRow["tone"] = "failure"): ToastRow => ({
+  key,
+  tone,
+  single: () => `${key} text`,
+});
 
 describe("AppToaster", () => {
   it("sits at the top-left, at the breadcrumb row right of the sidebar", async () => {
     const { container } = render(<AppToaster />);
-    await show(() => toast.success("Saved."));
+    await show(() => showToast(toastCopy.restoreSucceeded, "A"));
 
     const list = stack(container);
     expect(list).toHaveAttribute("data-y-position", "top");
@@ -50,9 +64,16 @@ describe("AppToaster", () => {
     expect(list).toHaveClass("toast-stack");
   });
 
+  it("lets the stack grow to the toast's maximum width", async () => {
+    const { container } = render(<AppToaster />);
+    await show(() => showToast(toastCopy.restoreSucceeded, "A"));
+
+    expect(stack(container)?.style.getPropertyValue("--width")).toBe("var(--toast-max-width)");
+  });
+
   it("moves below the breadcrumb while one is shown", async () => {
     const { container } = render(<AppToaster />);
-    await show(() => toast.success("Saved."));
+    await show(() => showToast(toastCopy.restoreSucceeded, "A"));
 
     act(() => useToastAnchorStore.getState().setBreadcrumbBottom(62));
     expect(stack(container)?.style.getPropertyValue("--offset-top")).toBe("70px");
@@ -63,7 +84,7 @@ describe("AppToaster", () => {
 
   it("marks the stack while a Node or Bit is dragged", async () => {
     const { container } = render(<AppToaster />);
-    await show(() => toast.success("Saved."));
+    await show(() => showToast(toastCopy.restoreSucceeded, "A"));
     expect(stack(container)).not.toHaveClass("toast-stack-dragging");
 
     act(() => useToastAnchorStore.getState().setDragActive(true));
@@ -73,70 +94,71 @@ describe("AppToaster", () => {
     expect(stack(container)).not.toHaveClass("toast-stack-dragging");
   });
 
-  it("gives each kind its own icon and does not use rich colours", async () => {
-    const { container } = render(<AppToaster />);
+  it("draws each kind as the toast part with its icon, and marks only a failure", async () => {
+    render(<AppToaster />);
     await show(() => {
-      toast.success("Saved.");
-      toast.warning("Careful.");
-      toast.error("Failed.");
+      showToast(rowOf("s", "success"));
+      showToast(rowOf("w", "warning"));
+      showToast(rowOf("f", "failure"));
     }, 3);
 
-    expect(toastOf(container, "success")?.querySelector("[data-toast-icon]")).toHaveAttribute(
-      "data-toast-icon",
-      "check",
-    );
-    expect(toastOf(container, "warning")?.querySelector("[data-toast-icon]")).toHaveAttribute(
-      "data-toast-icon",
-      "exclamation",
-    );
-    expect(toastOf(container, "error")?.querySelector("[data-toast-icon]")).toHaveAttribute(
-      "data-toast-icon",
-      "exclamation",
-    );
-    expect(toastOf(container, "error")?.querySelector("[data-toast-icon]")).toHaveTextContent("!");
-
-    for (const type of ["success", "warning", "error"]) {
-      expect(toastOf(container, type)).not.toHaveAttribute("data-rich-colors", "true");
-    }
+    expect(partWith("s text")?.querySelector("[data-toast-icon]")).toHaveAttribute("data-toast-icon", "check");
+    expect(partWith("w text")?.querySelector("[data-toast-icon]")).toHaveAttribute("data-toast-icon", "exclamation");
+    expect(partWith("f text")?.querySelector("[data-toast-icon]")).toHaveTextContent("!");
+    expect(partWith("s text")).not.toHaveAttribute("data-tone");
+    expect(partWith("w text")).not.toHaveAttribute("data-tone");
+    expect(partWith("f text")).toHaveAttribute("data-tone", "fail");
+    for (const part of parts()) expect(part.closest("[data-sonner-toast]")).toHaveAttribute("data-styled", "false");
   });
 
   it("shows the crossed Wi-Fi icon for the offline write-attempt warning", async () => {
-    const { container } = render(<AppToaster />);
-    await show(() =>
-      toast.warning("You're offline. Changes can't be saved right now.", { icon: offlineToastIcon }),
-    );
+    render(<AppToaster />);
+    await show(() => showToast(toastCopy.offlineWrite));
 
-    expect(toastOf(container, "warning")?.querySelector("[data-toast-icon]")).toHaveAttribute(
-      "data-toast-icon",
-      "wifi-off",
-    );
-    expect(toastOf(container, "warning")?.querySelector("svg")).toBeInTheDocument();
+    expect(parts()[0].querySelector("[data-toast-icon]")).toHaveAttribute("data-toast-icon", "wifi-off");
+    expect(parts()[0].querySelector("[data-toast-icon] svg")).toBeInTheDocument();
   });
 
-  it("gives warnings and failures a close control", async () => {
-    const { container } = render(<AppToaster />);
+  it("gives warnings and failures a close part named in English on today's screens", async () => {
+    render(<AppToaster />);
     await show(() => {
-      toast.success("Saved.");
-      toast.warning("Careful.");
-      toast.error("Failed.");
+      showToast(rowOf("s", "success"));
+      showToast(rowOf("w", "warning"));
+      showToast(rowOf("f", "failure"));
     }, 3);
 
-    expect(toastOf(container, "warning")?.querySelector("[data-close-button]")).toHaveTextContent("×");
-    expect(toastOf(container, "error")?.querySelector("[data-close-button]")).toHaveTextContent("×");
+    expect(partWith("s text")?.querySelector('[data-part="close"]')).toBeNull();
+    expect(partWith("w text")?.querySelector('[data-part="close"]')).toHaveAttribute("aria-label", "Close");
+    expect(partWith("f text")?.querySelector('[data-part="close"]')).toHaveAttribute("aria-label", "Close");
+  });
+
+  it("names the close in the language of a redrawn screen's toast", async () => {
+    render(<AppToaster />);
+    await show(() => showToastIn("ko", rowOf("f", "failure")));
+
+    expect(parts()[0].querySelector('[data-part="close"]')).toHaveAttribute("aria-label", "닫기");
+  });
+
+  it("removes the toast with its close part", async () => {
+    render(<AppToaster />);
+    await show(() => showToast(rowOf("f", "failure")));
+
+    fireEvent.click(parts()[0].querySelector('[data-part="close"]')!);
+    await waitFor(() => {
+      expect(document.querySelector('[data-sonner-toast]:not([data-removed="true"])')).toBeNull();
+    });
   });
 
   it("shows at most three toasts", async () => {
-    const { container } = render(<AppToaster />);
-    await show(() => {
+    render(<AppToaster />);
+    act(() => {
       for (let index = 0; index < 5; index += 1) {
-        toast.error(`Failed ${index}.`, { id: `failed-${index}` });
+        toast.custom(() => <div data-surface="toast">{`Failed ${index}.`}</div>, { id: `failed-${index}` });
       }
-    }, 5);
+    });
+    await waitFor(() => expect(document.querySelectorAll("[data-sonner-toast]").length).toBeGreaterThanOrEqual(5));
 
-    const toasts = Array.from(
-      container.ownerDocument.querySelectorAll("[data-sonner-toast]"),
-    );
-    expect(toasts.length).toBeGreaterThanOrEqual(3);
+    const toasts = Array.from(document.querySelectorAll("[data-sonner-toast]"));
     expect(toasts.filter((item) => item.getAttribute("data-visible") === "true")).toHaveLength(3);
   });
 });

@@ -22,6 +22,7 @@ import {
   motionSpring,
 } from "@/lib/animations/motion-language";
 import { cn } from "@/lib/utils";
+import { preventComposingEnter } from "@/lib/locale/composition";
 
 type ScratchModalProps = {
   open: boolean;
@@ -394,13 +395,14 @@ function ScratchModalContent({
                     "flex min-h-11 items-center gap-3",
                     isSubmitting && "opacity-50",
                   )}
+                  onKeyDown={preventComposingEnter}
                   onSubmit={handleSubmit}
                 >
                   <Zap className="w-5 h-5 shrink-0 text-primary fill-primary" />
                   <input
                     aria-label="Scratch title"
                     autoFocus
-                    className="min-w-0 flex-1 bg-transparent text-lg text-foreground placeholder:text-muted-foreground/60 outline-none disabled:cursor-not-allowed"
+                    className="min-w-0 flex-1 bg-transparent text-lg text-foreground placeholder:text-[hsl(var(--placeholder-fg))] outline-none disabled:cursor-not-allowed"
                     disabled={isSubmitting}
                     onBlur={() => setIsFocused(false)}
                     onChange={(event) => {

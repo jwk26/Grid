@@ -7,6 +7,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { startOfDay, startOfToday } from "date-fns";
 import type { ComponentPropsWithoutRef, PropsWithChildren } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import type { Bit, Chunk, Node } from "@/types";
 
 const closeMock = vi.hoisted(() => vi.fn());
@@ -261,6 +262,8 @@ describe("BitDetailPopup", () => {
     render(<BitDetailPopup />);
 
     expect(screen.getByText("Move to trash")).toBeInTheDocument();
+    // The menu is mocked, so the item's own props reach the DOM: the danger item part (Task 282).
+    expect(screen.getByText("Move to trash").closest("button")).toHaveAttribute("variant", "danger");
   });
 
   it("renders nothing for an unavailable Bit (ST31)", () => {
@@ -592,5 +595,31 @@ describe("BitDetailPopup", () => {
 
     expect(updateBitMock).toHaveBeenCalledWith("bit-1", { title: "Typed draft" });
     expect(screen.getByDisplayValue("Typed draft")).toBeInTheDocument();
+  });
+});
+
+describe("BitDetailPopup composition guard", () => {
+  it("Bit title: Enter during IME composition does nothing; the Enter after composition acts once", async () => {
+    mockBitDetail(createBit({ title: "Saved title" }), [], createNode());
+    render(<BitDetailPopup />);
+
+    const field = screen.getByLabelText("Bit title");
+    fireEvent.change(field, { target: { value: "Typed title" } });
+    field.focus();
+    expect(field).toHaveFocus();
+
+    for (const kind of ENTER_SEQUENCE) {
+      await act(async () => {
+        pressEnter(field, kind);
+      });
+      if (kind === "plain") {
+        expect(field).not.toHaveFocus();
+        expect(updateBitMock).toHaveBeenCalledTimes(1);
+        expect(updateBitMock).toHaveBeenCalledWith("bit-1", { title: "Typed title" });
+      } else {
+        expect(field).toHaveFocus();
+        expect(updateBitMock).not.toHaveBeenCalled();
+      }
+    }
   });
 });

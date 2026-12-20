@@ -1,28 +1,27 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toastCopy, type ToastRow } from "@/lib/copy/feedback";
+import type { ToastPartProps } from "@/components/feedback/toast-part";
 
 type Options = {
   id: string;
   duration: number;
-  closeButton: boolean;
-  icon?: unknown;
+  unstyled?: boolean;
   onDismiss: () => void;
   onAutoClose: () => void;
 };
 
+// Task 282: every toast is raised as the toast part through `toast.custom()`; the mock renders the
+// part's element and keeps its props (tone, text, glyph, language, onClose).
 const sonner = vi.hoisted(() => {
-  const calls: { tone: string; text: string; options: Options }[] = [];
-  const publish = (tone: string) =>
-    vi.fn((text: string, options: Options) => {
-      calls.push({ tone, text, options });
-      return options.id;
-    });
+  const calls: { tone: string; text: string; props: Record<string, unknown>; options: Options }[] = [];
   return {
     calls,
     toast: {
-      success: publish("success"),
-      error: publish("failure"),
-      warning: publish("warning"),
+      custom: vi.fn((jsx: (id: string) => { props: Record<string, unknown> }, options: Options) => {
+        const element = jsx(options.id);
+        calls.push({ tone: element.props.tone as string, text: element.props.text as string, props: element.props, options });
+        return options.id;
+      }),
       dismiss: vi.fn(),
     },
   };
@@ -30,9 +29,10 @@ const sonner = vi.hoisted(() => {
 
 vi.mock("sonner", () => ({ toast: sonner.toast }));
 
-import { resetToasts, setToastPaused, showToast } from "./toast";
+import { resetToasts, setToastPaused, showToast, showToastIn } from "./toast";
 
 const last = () => sonner.calls[sonner.calls.length - 1];
+const partOf = (call: (typeof sonner.calls)[number]) => call.props as unknown as ToastPartProps;
 const dismissed = () => sonner.toast.dismiss.mock.calls.map(([id]) => id);
 
 function setHidden(hidden: boolean) {
@@ -56,29 +56,45 @@ const rowOf = (key: string, tone: ToastRow["tone"] = "failure"): ToastRow =>
   ({ key, tone, single: () => `${key} single`, counted: (count) => `${key} x${count}` });
 
 describe("showToast kinds", () => {
-  it("publishes each tone through its sonner kind with the helper owning the time", () => {
+  it("raises each tone as the toast part with the helper owning the time", () => {
     showToast(toastCopy.restoreSucceeded, "A");
     showToast(toastCopy.rolledBackMove, "B");
     showToast(toastCopy.offlineWrite);
 
+    expect(sonner.toast.custom).toHaveBeenCalledTimes(3);
     expect(sonner.calls.map((call) => call.tone)).toEqual(["success", "failure", "warning"]);
     for (const call of sonner.calls) expect(call.options.duration).toBe(Infinity);
   });
 
-  it("gives failures and warnings a close button and successes none", () => {
-    showToast(toastCopy.restoreSucceeded, "A");
-    expect(last().options.closeButton).toBe(false);
-    showToast(toastCopy.rolledBackMove, "B");
-    expect(last().options.closeButton).toBe(true);
+  it("carries the Wi-Fi glyph on the offline write row only", () => {
     showToast(toastCopy.offlineWrite);
-    expect(last().options.closeButton).toBe(true);
+    expect(partOf(last()).glyph).toBe("wifi-off");
+    showToast(toastCopy.rolledBackMove, "A");
+    expect(partOf(last()).glyph).toBeUndefined();
   });
 
-  it("carries the Wi-Fi icon on the offline write row only", () => {
-    showToast(toastCopy.offlineWrite);
-    expect(last().options.icon).toBeDefined();
+  it("raises a toast in English for today's screens", () => {
     showToast(toastCopy.rolledBackMove, "A");
-    expect(last().options.icon).toBeUndefined();
+    expect(partOf(last()).language).toBe("en");
+  });
+
+  it("raises a toast in its caller's language and keeps it on an update", () => {
+    showToastIn("ko", toastCopy.rolledBackMove, "A");
+    expect(partOf(last()).language).toBe("ko");
+    showToast(toastCopy.rolledBackEdit, "B");
+    expect(new Set(sonner.calls.map((call) => call.options.id)).size).toBe(1);
+    expect(partOf(last()).language).toBe("ko");
+  });
+
+  it("closes the toast and forgets its key from the close part", () => {
+    showToast(toastCopy.rolledBackMove, "A");
+    const id = last().options.id;
+    partOf(last()).onClose?.();
+    expect(dismissed()).toEqual([id]);
+
+    showToast(toastCopy.rolledBackMove, "B");
+    expect(last().options.id).not.toBe(id);
+    expect(last().text).toBe("Couldn't move “B”. It's back where it was.");
   });
 });
 

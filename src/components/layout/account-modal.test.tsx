@@ -59,7 +59,10 @@ describe("AccountModal, account", () => {
   it("is titled with the account name and offers Delete account and Sign out", () => {
     mount("account");
     expect(screen.getByRole("alertdialog")).toHaveAccessibleName("Ada Lovelace");
-    expect(screen.getByRole("button", { name: ACCOUNT_MODAL.account.deleteAccount })).toBeInTheDocument();
+    expect(screen.getByRole("alertdialog")).toHaveAttribute("data-surface", "dialog");
+    expect(screen.getByRole("alertdialog")).toHaveAttribute("data-kind", "account");
+    expect(screen.getByRole("alertdialog")).not.toHaveAttribute("data-tone");
+    expect(screen.getByRole("button", { name: ACCOUNT_MODAL.account.deleteAccount })).toHaveAttribute("data-variant", "danger");
     expect(screen.getByRole("button", { name: ACCOUNT_MODAL.account.signOut })).toBeInTheDocument();
     expect(screen.queryByText(ACCOUNT_MODAL.guest.retention)).toBeNull();
   });
@@ -80,6 +83,9 @@ describe("AccountModal, account", () => {
     fireEvent.click(screen.getByRole("button", { name: ACCOUNT_MODAL.account.deleteAccount }));
     const dialog = screen.getByRole("alertdialog");
     expect(dialog).toHaveAccessibleName(ACCOUNT_MODAL.confirm.title);
+    // The delete confirm is an alert; the grace period lets it be undone, so caution (Task 281).
+    expect(dialog).toHaveAttribute("data-surface", "alert");
+    expect(dialog).toHaveAttribute("data-tone", "caution");
     expect(within(dialog).getByText(ACCOUNT_MODAL.confirm.body)).toBeInTheDocument();
     expect(c.requestAccountDeletion).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: ACCOUNT_MODAL.confirm.cancel }));

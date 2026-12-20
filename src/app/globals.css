@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./parts.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -26,7 +27,7 @@
   --color-ring: hsl(var(--ring));
 
   /* ── Page background (distinct from card surface) ── */
-  --color-page-bg: hsl(var(--page-bg));
+  --color-page-bg: var(--page-bg);
 
   /* ── Colors (griddo priority) ── */
   --color-priority-high: hsl(var(--priority-high));
@@ -43,7 +44,7 @@
   --color-urgency-badge: hsl(var(--urgency-badge));
 
   /* ── Fonts — generates font-sans, font-mono utilities ── */
-  --font-sans: var(--font-geist-sans), -apple-system, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), "Pretendard Variable 96", -apple-system, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
 
   /* ── Spacing — generates w-*, p-*, m-*, gap-* utilities ── */
@@ -98,44 +99,45 @@
 
 :root {
   /* ── Shadcn Core Tokens (Light Mode) ── */
-  --background: 0 0% 100%;
-  --foreground: 240 10% 3.9%;
+  --background: 0 0% 100%; /* #ffffff — dialogs, popovers (bg-background) */
+  --foreground: 60 3.6% 11%; /* #1d1d1b ink */
 
   --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
+  --card-foreground: 60 3.6% 11%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 3.9%;
+  --popover-foreground: 60 3.6% 11%;
 
-  --primary: 221 83% 53%;
-  --primary-foreground: 210 40% 98%;
+  --primary: 60 3.6% 11%; /* the default (Enter) action: ink fill (token rule 1) */
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 240 5% 96%;
-  --secondary-foreground: 240 6% 10%;
+  --secondary: 46.7 19.1% 90.8%; /* #eceae3 */
+  --secondary-foreground: 60 3.6% 11%;
 
-  --muted: 240 5% 96%;
-  --muted-foreground: 240 4% 46%;
+  --muted: 46.7 19.1% 90.8%; /* #eceae3 */
+  --muted-foreground: 52.5 4.4% 35.7%; /* #5f5e57, DP-VIS-01 6 */
 
-  --accent: 240 5% 96%;
-  --accent-foreground: 240 6% 10%;
+  --accent: 46.7 19.1% 90.8%; /* #eceae3, the neutral hover surface (token rule 1) */
+  --accent-foreground: 60 3.6% 11%;
 
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 98%;
+  --destructive: 13.2 84.5% 38%; /* #b3330f */
+  --destructive-foreground: 0 0% 100%;
 
-  --border: 240 6% 90%;
-  --input: 240 6% 90%;
-  --ring: 221 83% 53%;
+  --border: 50 8.6% 72.5%; /* #bfbdb3 */
+  --input: 50 8.6% 72.5%;
+  --ring: 60 3.6% 11%; /* #1d1d1b */
 
   --radius: 0.625rem;
 
   /* ── griddo Extension Tokens ── */
 
-  /* Priority Colors */
-  --priority-high: 0 84% 60%;
+  /* Priority Colors — hues kept; the label colours darkened to 4.8:1 on their own tints (a margin over 4.5), the
+     smallest fix for a Task 279 stage 3 finding (token rule 6); the card family phase redraws them. */
+  --priority-high: 0 84% 45.5%;
   --priority-high-bg: 0 84% 97%;
-  --priority-mid: 45 93% 47%;
+  --priority-mid: 45 93% 28.5%;
   --priority-mid-bg: 45 93% 97%;
-  --priority-low: 217 91% 60%;
+  --priority-low: 217 91% 49%;
   --priority-low-bg: 217 91% 97%;
 
   /* Urgency Colors */
@@ -169,15 +171,15 @@
   --grid-node-padding-top: 0.7rem;
   --grid-node-padding-bottom: 0.6rem;
   --grid-node-icon-lift: 0.65rem;
-  --grid-line-color: 240 6% 90%;
+  --grid-line-color: 50 8.6% 72.5%; /* no Default consumer */
   --grid-line-opacity-l0: 0.15;
   --grid-line-opacity-l1: 0.12;
   --grid-line-opacity-l2: 0.08;
   --grid-line-opacity-l3: 0.05;
-  --grid-bg-l0: 48 38% 91%;
-  --grid-bg-l1: 48 30% 88%;
-  --grid-bg-l2: 48 22% 85%;
-  --grid-bg-l3: 48 14% 82%;
+  --grid-bg-l0: 50 21.4% 94.5%; /* #f4f3ee — depth shades, Task 279 Q1 A */
+  --grid-bg-l1: 46.7 20.9% 91.6%; /* #eeece5 */
+  --grid-bg-l2: 50.8 22% 88.4%; /* #e8e6db */
+  --grid-bg-l3: 48.8 21.6% 85.5%; /* #e2dfd2 */
 
   /* Layout Dimensions */
   --sidebar-width: 14rem;
@@ -187,7 +189,7 @@
   --search-overlay-width: 36rem;
 
   /* Page Background (distinct from --background card surface) */
-  --page-bg: hsl(38 28% 91%); /* warm beige — body background in light mode */
+  --page-bg: #f4f3ee; /* a full colour: body, color-mix() and the bridge read it as one */
 
   /* Calendar Layout */
   --calendar-pool-width: 18rem;
@@ -195,7 +197,7 @@
   --calendar-day-min-width: 8rem;
 
   /* Color Theme Contract (Batch 2 base — griddo defaults) */
-  --theme-font: var(--font-geist-sans), -apple-system, system-ui, sans-serif;
+  --theme-font: var(--font-hanken), "Pretendard Variable 96", -apple-system, system-ui, sans-serif;
   --theme-radius: 1.5rem;
   --theme-border-width: 1px;
   --theme-border-style: solid;
@@ -219,7 +221,7 @@
   --calendar-today-shadow: var(--calendar-cell-shadow);
 
   /* Color Theme Swatches */
-  --color-theme-swatch-griddo: hsl(38 28% 91%);
+  --color-theme-swatch-griddo: #f4f3ee;
   --color-theme-swatch-neumorphism: hsl(210 20% 90%);
   --color-theme-swatch-claymorphism: hsl(340 30% 91%);
   --color-theme-swatch-retro-mac: hsl(0 0% 95%);
@@ -239,7 +241,140 @@
   --status-error-surface: 0 85% 96%;
   --status-error-foreground: 0 65% 22%;
   --status-error-border: 0 70% 82%;
-  --status-item: 240 6% 30%;
+  --status-item: 50 4.5% 25.9%; /* #45443f, derived from the body ink */
+
+  /* ── Default role tokens (Task 279, DESIGN_TOKENS Visual Stage Contract token table) ──
+     Read by the parts Tasks 281–282 restyle and by the parts catalog. */
+  /* Surfaces */
+  --sidebar-bg: 45 33.3% 97.6%; /* #fbfaf7 */
+  --pane-bg: 45 33.3% 97.6%; /* #fbfaf7 */
+  --well-bg: 46.7 19.1% 90.8%; /* #eceae3 */
+  --tooltip-bg: 60 3.6% 11%;
+  --tooltip-fg: 0 0% 100%;
+  --veil-bg: 50 21.4% 94.5%; /* #f4f3ee */
+  --veil-opacity: 0.72;
+  --veil-blur: 3px;
+  --alert-veil-bg: 60 3.6% 11%; /* behind a confirm: ink, no blur; probe trash/empty-dlg, ideas/trash-confirm, grid/home-qa-ask-esc (Task 281) */
+  --alert-veil-opacity: 0.32;
+  /* Text */
+  --body-fg: 50 4.5% 25.9%; /* #45443f */
+  --placeholder-fg: 48 4.6% 42.4%; /* #716f67, DP-VIS-01 1 */
+  --disabled-opacity: 0.42;
+  --link-fg: 60 3.6% 11%;
+  --link-weight: 600;
+  --reason-fg: 52.5 4.4% 35.7%; /* #5f5e57 */
+  /* Selection, focus, success */
+  --selection-bg: 75.5 84.5% 62.2%; /* #c6f04d */
+  --selection-fg: 60 3.6% 11%;
+  --selection-edge: 60 3.6% 11%;
+  --selection-edge-width: 1.2px;
+  --search-mark-bg: 75.5 84.5% 62.2%;
+  --focus-ring-width: 1.5px;
+  --focus-ring-gap: 2px;
+  --focus-ring-gap-color: hsl(var(--background)); /* the surface behind; a surface may set its own */
+  --focus-ring-inverse: 0 0% 100%; /* the ring on an ink surface */
+  --success-fill: 75.5 84.5% 62.2%;
+  --status-success-on-ink: 75.5 84.5% 62.2%; /* #c6f04d, toast icon (Task 279 Q4 A) */
+  --status-warning-on-ink: 37.3 100% 59%; /* #ffb02e */
+  --status-error-on-ink: 8.3 100% 59%; /* #ff4b2e */
+  /* Borders and radii */
+  --border-strong: 60 3.6% 11%;
+  --field-radius: 7px;
+  --button-radius: 7px;
+  --button-radius-small: 6px; /* probe ideas/rest, trash/rest (Task 281) */
+  --dialog-radius: 10px;
+  --menu-radius: 8px;
+  --menu-row-radius: 5px;
+  --toast-radius: 8px;
+  --tooltip-radius: 6px;
+  --pill-radius: 99px;
+  /* Shadows (full box-shadow values) */
+  --dialog-shadow: 0 24px 56px hsl(60 3.6% 11% / 0.18);
+  --confirm-shadow: 0 24px 56px hsl(60 3.6% 11% / 0.24);
+  --menu-shadow: 0 16px 32px hsl(60 3.6% 11% / 0.16);
+  --toast-shadow: 0 10px 26px rgb(0 0 0 / 0.14);
+  /* Type: size / leading / weight (/ tracking / case) */
+  --dialog-title-size: 22px; --dialog-title-leading: 28.6px; --dialog-title-weight: 700; --dialog-title-tracking: -0.22px;
+  --confirm-title-size: 18px; --confirm-title-leading: 23.4px; --confirm-title-weight: 800;
+  --account-title-size: 22px; --account-title-leading: 27.5px; --account-title-weight: 800; --account-title-tracking: -0.22px;
+  --sheet-title-size: 26px; --sheet-title-leading: 33.8px; --sheet-title-weight: 800; --sheet-title-tracking: -0.26px;
+  --body-size: 13.5px; --body-leading: 20.25px; --body-weight: 400;
+  --button-label-size: 13.5px; --button-label-leading: 17.55px; --button-label-weight: 700;
+  --button-label-small-size: 12.5px; --button-label-small-leading: 16.25px; --button-label-small-weight: 600;
+  --menu-item-size: 13.5px; --menu-item-leading: 17.55px; --menu-item-weight: 500;
+  --toast-text-size: 13px; --toast-text-leading: 18.2px; --toast-text-weight: 500;
+  --tooltip-text-size: 12.5px; --tooltip-text-leading: 16.875px; --tooltip-text-weight: 600;
+  --caption-size: 11px; --caption-leading: 14px; --caption-weight: 700; --caption-tracking: 0.66px; --caption-case: uppercase;
+  --field-text-size: 14px; --field-text-leading: 18.2px; --field-text-weight: 500;
+  --title-field-text-size: 17px; --title-field-text-leading: 24px; --title-field-text-weight: 600;
+  --reason-text-size: 12px; --reason-text-leading: 15.6px; --reason-text-weight: 500;
+  --day-text-size: 13px; --day-text-leading: 16.9px; --day-text-weight: 500; --day-text-selected-weight: 800;
+  --weekday-head-size: 11px; --weekday-head-leading: 14.3px; --weekday-head-weight: 800; --weekday-head-tracking: 0.88px; --weekday-head-case: uppercase;
+  /* Sizes */
+  --button-height: 36px;
+  --button-height-small: 30px;
+  --button-padding-x: 16px;
+  --button-padding-x-small: 10px; /* probe ideas/rest (Task 281 Q3) */
+  --button-gap: 7px; /* icon to label, probe trash/rest (Task 281) */
+  --button-gap-small: 5px; /* probe ideas/rest (Task 281 Q4) */
+  --button-icon-size: 16px; /* probe trash/rest 복원 (Task 281) */
+  --close-size: 30px; /* dialog close, probe create/bit-new (Task 281) */
+  --button-icon-size-small: 15px; /* probe ideas/rest, trash/rest (Task 281) */
+  --field-padding-x: 10px; /* probe task/open add step, calendar/week search (Task 281 Q2) */
+  --textarea-min-height: 64px; /* today's, kept (Task 281) */
+  --textarea-padding-y: 8px; /* today's, kept (Task 281) */
+  --field-height: 36px;
+  --title-field-height: 46px;
+  --dialog-padding: 24px; /* today's, kept (Task 281) */
+  --confirm-padding: 24px 24px 20px 24px;
+  --account-padding: 24px 28px;
+  --dialog-width: 512px; /* today's, kept (Task 281) */
+  --confirm-width: 480px;
+  --grid-confirm-width: 420px;
+  --create-width: 520px;
+  --account-width: 560px;
+  --menu-width: 260px;
+  --menu-padding: 6px;
+  --menu-row-height: 36px;
+  --menu-row-padding: 7px 10px;
+  --menu-width-one-row: 8rem; /* a one-row menu's minimum, today's (user, 2026-12-20, Task 282 Q4 C) */
+  --menu-icon-size: 16px; /* probe menu/node-point (Task 282) */
+  --menu-icon-gap: 12px; /* icon to label; probe menu/node-point (Task 282) */
+  --menu-separator-margin: 5px 2px; /* probe menu/bit-danger (Task 282) */
+  --menu-danger-hot-bg: color-mix(in srgb, hsl(var(--destructive)) 9%, hsl(var(--popover))); /* probe menu/bit-danger (Task 282) */
+  --toast-max-width: 400px;
+  --toast-padding: 14px 12px 14px 16px;
+  --toast-gap: 10px; /* probe toast/restored, toast/trash-one (Task 282) */
+  --toast-icon-size: 17px; /* probe toast/restored (Task 282) */
+  --toast-close-size: 14px; /* probe toast/restored (Task 282) */
+  --toast-close-opacity: 0.7; /* probe toast/restored (Task 282) */
+  --toast-mark-weight: 800; /* the `!` icon of a warning or failure, today's (Task 282) */
+  /* The ink toast for every kind (Task 279 Q4 A); read by the toast part (Task 282). */
+  --toast-surface: var(--foreground);
+  --toast-foreground: var(--background);
+  --toast-border: var(--foreground);
+  --tooltip-padding: 6px 10px;
+  --day-size: 36px;
+  --day-gap: 2px; /* probe task/deadline (Task 282) */
+  --date-month-gap: 6px; /* header row to weekday heads; probe task/deadline (Task 282) */
+  --date-weekday-height: 26px; /* probe task/deadline (Task 282) */
+  /* The date picker's weekday heads: lighter than the Calendar screen's (user, 2026-12-20, Task 282 Q6 B) */
+  --date-weekday-size: 11px; --date-weekday-leading: 14.3px; --date-weekday-weight: 600; --date-weekday-tracking: 0; --date-weekday-case: none;
+  --date-picker-radius: 10px; /* probe task/deadline (Task 282; Q5) */
+  --date-picker-padding: 10px 12px 12px; /* probe task/deadline (Task 282) */
+  --date-nav-size: 28px; /* month arrows; probe task/deadline (Task 282) */
+  --date-caption-size: 13.5px; --date-caption-leading: 17.55px; --date-caption-weight: 800; /* probe task/deadline (Task 282) */
+  --pill-height: 28px; /* deadline pills; probe task/deadline (Task 282) */
+  --pill-padding-x: 11px;
+  --pill-gap: 5px;
+  --pill-icon-size: 14px;
+  --pill-text-size: 12px; --pill-text-leading: 15.6px; --pill-text-weight: 600;
+  --loader-stroke-width: 1.8; /* in the 24-unit icon box; probe states/loading (Task 282) */
+  --day-outside-fg: 49.1 7.3% 70.4%; /* #b9b7ae, outside-month days (inactive) */
+  --loader-size: 28px; /* the icon itself; 39px was the box of the turning icon (Task 282) */
+  --loader-color: 60 3.6% 11%;
+  --loader-cycle: 0.9s;
+
 }
 
 .dark {
@@ -313,6 +448,11 @@
 
   body {
     background-color: var(--page-bg);
+    /* Korean breaks by word; a run with no break point still wraps rather than overflowing.
+       `break-word`, not `anywhere`: minimum widths stay word-sized, so a slot grows rather than
+       breaking its words (SPEC "Text fit"). */
+    word-break: keep-all;
+    overflow-wrap: break-word;
     transition: background-color var(--motion-duration-theme) ease, color var(--motion-duration-theme) ease;
     @apply text-foreground antialiased;
   }
@@ -452,33 +592,10 @@
   font-weight: 800;
 }
 
-/* The one loader app-wide: rotates only after the display delay (see
-   use-display-delay), static under reduced motion. */
-[data-feedback-role="status-icon"][data-glyph="loader"] {
-  color: hsl(var(--muted-foreground));
-}
-
-/* Task 262: inside the restoring screen the loader is the step marker the eye must find, so it takes the
-   full text colour (the app's loader elsewhere stays muted). The pending circle beside it is lighter. */
-[data-app-role="restoring-screen"] [data-feedback-role="status-icon"][data-glyph="loader"] {
-  color: hsl(var(--foreground));
-}
-
-[data-feedback-role="status-icon"][data-glyph="loader"] svg {
-  width: 100%;
-  height: 100%;
-  animation: status-icon-spin 0.9s linear infinite;
-}
-
+/* The loader's look moved to parts.css (`[data-part="loading"]`, Task 282); its turn stays here. */
 @keyframes status-icon-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-feedback-role="status-icon"][data-glyph="loader"] svg {
-    animation: none;
   }
 }
 
@@ -647,117 +764,30 @@
   );
 }
 
-/* ── Toasts (DP-FB-01, Task 244) ──
-   The sonner DOM stays. `.toast-stack` is the `toast-stack` role and
-   `[data-sonner-toast][data-type]` the `toast` role: sonner takes no data-*
-   props, so its own `data-type` (success, warning, error) stands in for
-   `data-toast-kind`. Values are the recorded contract in DESIGN_TOKENS
-   §Approved status surface realization (Toast surface, Drag translucency);
-   width 356px, 16px padding and 13px text are sonner's own and the gap between
-   toasts (8px) is a Toaster prop. Selectors carry `.toast-stack` to outrank the
-   stylesheet sonner injects at run time. */
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
-  /* Default, info and loading toasts take the neutral card look. */
-  --toast-kind: var(--foreground);
-  --toast-surface: var(--card);
-  --toast-foreground: var(--card-foreground);
-  --toast-border: var(--border);
-  background: hsl(var(--toast-surface));
-  color: hsl(var(--toast-foreground));
-  border: 1px solid hsl(var(--toast-border));
-  border-radius: 12px;
-  box-shadow: var(--theme-shadow);
-  font-family: var(--theme-font);
+/* ── Toast stack (DP-FB-01, Tasks 244 and 282) ──
+   From Task 282 every toast is the toast part (`toast-part.tsx`; its look in parts.css), raised by
+   the toast helper through sonner's `toast.custom()`, so sonner draws no toast of its own
+   (`data-styled="false"`) and keeps only the stack: `.toast-stack` is the `toast-stack` role; place,
+   gap (a Toaster prop), at most three, swipe. These rules are outside the components layer because
+   they must beat the stylesheet sonner injects at run time. */
+
+/* sonner hides the back toasts' content in a folded stack only for its styled toasts; here the
+   back parts take the front toast's height and show no content, as the styled stack did. */
+.toast-stack[data-sonner-toaster] [data-sonner-toast][data-expanded="false"][data-front="false"] {
+  overflow: hidden;
+  border-radius: var(--toast-radius);
 }
 
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="success"] {
-  --toast-kind: var(--status-success);
-  --toast-surface: var(--status-success-surface);
-  --toast-foreground: var(--status-success-foreground);
-  --toast-border: var(--status-success-border);
+.toast-stack[data-sonner-toaster] [data-sonner-toast][data-expanded="false"][data-front="false"] [data-surface="toast"] > * {
+  opacity: 0;
 }
 
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="warning"] {
-  --toast-kind: var(--status-warning);
-  --toast-surface: var(--status-warning-surface);
-  --toast-foreground: var(--status-warning-foreground);
-  --toast-border: var(--status-warning-border);
-}
-
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="error"] {
-  --toast-kind: var(--status-error);
-  --toast-surface: var(--status-error-surface);
-  --toast-foreground: var(--status-error-foreground);
-  --toast-border: var(--status-error-border);
-}
-
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"]:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
-  box-shadow: var(--theme-shadow);
-}
-
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-description] {
-  color: inherit;
-}
-
-/* The icon: 16px in an 18px box, in the kind's colour. */
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-icon] {
-  color: hsl(var(--toast-kind));
-}
-
-.toast-icon-box {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 18px;
-  height: 18px;
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.toast-icon-box svg {
-  width: 16px;
-  height: 16px;
-}
-
-/* The close control: a plain × at the right end of the row, on warnings and
-   failures only. It is first in the DOM, so `order` puts it last. */
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button] {
-  position: static;
-  order: 1;
-  flex: none;
-  width: auto;
-  height: auto;
-  margin-left: auto;
-  padding: 0 0 0 8px;
-  transform: none;
-  background: none;
-  border: none;
-  border-radius: 0;
-  color: inherit;
-  font-size: 14px;
-  line-height: 1;
-  opacity: 0.7;
-}
-
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button]:hover {
-  background: none;
-  border: none;
-  opacity: 1;
-}
-
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button]:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
+/* A toast is in the Tab order; its ring is the parts' outline (DP-VIS-01 5), not sonner's shadow. */
+.toast-stack[data-sonner-toaster] [data-sonner-toast]:focus-visible {
+  outline: var(--focus-ring-width) solid hsl(var(--ring));
+  outline-offset: var(--focus-ring-gap);
+  border-radius: var(--toast-radius);
   box-shadow: none;
-  opacity: 1;
-}
-
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="success"] [data-close-button] {
-  display: none;
 }
 
 /* Backup button and dialog (Task 258; DESIGN_TOKENS DP-BACKUP-01 BK-2 to BK-4). */
@@ -806,11 +836,6 @@
   .backup-running-dot {
     display: block;
   }
-}
-
-:root[data-color-theme="retro-mac"] .toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
-  border-radius: 0;
-  box-shadow: 2px 2px 0 hsl(var(--foreground));
 }
 
 /* During a Node or Bit drag the stack turns translucent and lets the pointer
@@ -1482,7 +1507,8 @@
 .scratch-pool__row {
   --triage-pool-current-row-background: transparent;
   --triage-pool-current-row-title: hsl(var(--foreground));
-  --triage-pool-current-row-meta: var(--triage-pool-row-time-color, hsl(var(--muted-foreground) / 0.7));
+  /* Full secondary grey: at 70 % it fell to 3.24:1 (Task 279 stage 3, token rule 6). */
+  --triage-pool-current-row-meta: var(--triage-pool-row-time-color, hsl(var(--muted-foreground)));
   background: var(--triage-pool-current-row-background);
   block-size: var(--triage-pool-row-size, 52px);
   border-block-end-width: var(--triage-pool-row-border-size, 1px);
@@ -1614,7 +1640,8 @@
 }
 
 .scratch-pool__field::placeholder {
-  color: var(--triage-pool-field-placeholder, hsl(var(--muted-foreground) / 0.5));
+  /* The placeholder role (DP-VIS-01 1); at 50 % secondary grey it was 2.15:1 (Task 279 stage 3). */
+  color: var(--triage-pool-field-placeholder, hsl(var(--placeholder-fg)));
 }
 
 .scratch-pool__field:focus {
@@ -5539,100 +5566,6 @@
   color: var(--triage-context-surface);
 }
 
-/* Retro Mac: both portal dialogs take the Archive-alert family. They render outside .triage-shell, hence the class hooks. */
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog-overlay, .breakdown-delete-dialog-overlay) {
-  animation: none;
-  background: hsl(var(--background) / 0.7);
-  backdrop-filter: blur(1px);
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) {
-  animation: none;
-  background: hsl(var(--background));
-  border: 4px double hsl(var(--foreground));
-  border-radius: 0;
-  box-shadow: 6px 6px 0 hsl(var(--foreground));
-  color: hsl(var(--foreground));
-  column-gap: 16px;
-  font-family: var(--triage-context-font);
-  grid-template-columns: 40px minmax(0, 1fr);
-  max-inline-size: 24rem;
-  padding: 24px;
-  text-align: start;
-  transition: none;
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog__mark, .breakdown-delete-dialog__mark) {
-  align-self: start;
-  background: hsl(var(--background));
-  block-size: 40px;
-  border: 2px solid hsl(var(--foreground));
-  color: hsl(var(--foreground));
-  display: grid;
-  font-size: 20px;
-  font-weight: 700;
-  grid-column: 1;
-  grid-row: 1 / span 3;
-  inline-size: 40px;
-  place-items: center;
-}
-:root[data-color-theme="retro-mac"] .scratch-trash-dialog__content,
-:root[data-color-theme="retro-mac"] .breakdown-delete-dialog > :is([data-slot="alert-dialog-header"], [data-slot="alert-dialog-footer"]) {
-  grid-column: 2;
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) [data-slot="alert-dialog-title"] {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  line-height: 16px;
-  text-transform: uppercase;
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) [data-slot="alert-dialog-description"] {
-  color: hsl(var(--foreground));
-  font-size: 12px;
-  line-height: 16px;
-}
-:root[data-color-theme="retro-mac"] .scratch-trash-dialog__state {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) [data-slot="alert-dialog-footer"] {
-  gap: 12px;
-  justify-content: flex-end;
-  padding-block-start: 8px;
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button {
-  background: hsl(var(--background));
-  border: 1px solid hsl(var(--foreground));
-  border-radius: 0;
-  box-shadow: none;
-  color: hsl(var(--foreground));
-  font-family: var(--triage-context-font);
-  font-size: 12px;
-  font-weight: 700;
-  height: auto;
-  letter-spacing: 0.05em;
-  line-height: 16px;
-  padding: 6px 16px;
-  text-transform: uppercase;
-}
-/* Cancel is the default action: the default-button outline. */
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) [data-slot="alert-dialog-cancel"] {
-  border-width: 2px;
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button:hover:not(:disabled),
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button:focus-visible {
-  background: hsl(var(--foreground));
-  color: hsl(var(--background));
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button:focus-visible {
-  outline: 2px solid hsl(var(--foreground));
-  outline-offset: 2px;
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
 
 /* Neumorphism L1 (Task 173): common frame and Scratch Pool. Values come from the
    alias block in the neumorphism root; these rules only shape elements the shared
@@ -6057,54 +5990,6 @@
 :root[data-color-theme="neumorphism"] .scratch-pool__row.scratch-pool__row--with-trash { padding-inline-end: 48px; }
 :root[data-color-theme="neumorphism"] .scratch-pool__trash { right: 10px; }
 
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog-overlay, .breakdown-delete-dialog-overlay) {
-  background: hsl(var(--background) / 0.7);
-  backdrop-filter: blur(2px);
-}
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) {
-  background: var(--page-bg);
-  border: 0;
-  border-radius: var(--theme-radius);
-  box-shadow: var(--theme-shadow);
-  font-family: var(--theme-font);
-  padding: 28px;
-}
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) [data-slot="alert-dialog-title"] {
-  color: hsl(var(--foreground) / 0.85);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) [data-slot="alert-dialog-description"] {
-  color: hsl(var(--foreground) / 0.7);
-}
-:root[data-color-theme="neumorphism"] .scratch-trash-dialog__state:not(:empty) {
-  border-radius: 999px;
-  box-shadow: var(--theme-shadow-inset-sm);
-  padding: 6px 16px;
-}
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button {
-  background: var(--page-bg);
-  border: 0;
-  border-radius: 999px;
-  box-shadow: var(--theme-shadow-card);
-  color: hsl(var(--foreground) / 0.8);
-  font-weight: 600;
-}
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button[data-variant="destructive"],
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button.bg-destructive {
-  color: var(--triage-pool-destructive-ink);
-}
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button:not(:disabled):active { box-shadow: var(--theme-shadow-inset-sm); }
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button:focus-visible {
-  box-shadow: var(--theme-shadow-card), 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--foreground) / 0.45);
-  outline: none;
-}
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button:disabled {
-  box-shadow: none;
-  opacity: 0.5;
-}
 
 /* Neumorphism L2 (Task 174): Selected Scratch Context. Fixed 104px plate (the source's
    110px/py-7 is not adopted); the working-dot pulse is not adopted. */
@@ -7794,20 +7679,6 @@
   }
 }
 
-/* Tooltip (Explorer title and every Undo slot state): a small raised plate above the item. */
-:root[data-color-theme="neumorphism"] .explorer-title-tooltip {
-  background: var(--page-bg);
-  border: 0;
-  border-radius: 12px;
-  box-shadow: var(--theme-shadow-card-xs);
-  color: hsl(var(--foreground));
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 10px;
-}
-:root[data-color-theme="neumorphism"] .explorer-title-tooltip svg {
-  visibility: hidden;
-}
 
 /* Neumorphism L6 (Task 178): Breakdown-scoped completion and Archive card. Information is inset
    (status mark, status line), actions are raised; state is carried by depth, tint and text, never

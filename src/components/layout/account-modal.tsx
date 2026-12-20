@@ -95,8 +95,11 @@ export function AccountModal({ variant, open, onOpenChange, signInError = null, 
         {...(variant === "account" && !confirming ? { "aria-describedby": undefined } : {})}
         className="scratch-trash-dialog"
         data-app-role="account-modal"
-        data-variant={variant}
+        data-account-variant={variant}
         overlayClassName="scratch-trash-dialog-overlay"
+        // The delete confirm is an alert (board `account` delete step); the other steps are the account window.
+        // Caution, not stop: signing in again within the grace period cancels the deletion (SPEC, Phase 54).
+        {...(confirming ? { surface: "alert" as const, tone: "caution" as const } : { surface: "dialog" as const, kind: "account" as const })}
       >
         {/* The themes that draw a mark beside the dialog (Retro Mac) reach it through this class; the rest hide it. */}
         <span aria-hidden="true" className="scratch-trash-dialog__mark" data-app-role="account-modal-mark">
@@ -127,7 +130,7 @@ export function AccountModal({ variant, open, onOpenChange, signInError = null, 
                 >
                   {ACCOUNT_MODAL.confirm.cancel}
                 </AlertDialogCancel>
-                <Button disabled={pending} type="button" variant="destructive" onClick={() => void requestDeletion()}>
+                <Button disabled={pending} type="button" variant="danger" onClick={() => void requestDeletion()}>
                   {ACCOUNT_MODAL.confirm.delete}
                 </Button>
               </AlertDialogFooter>
@@ -156,10 +159,10 @@ export function AccountModal({ variant, open, onOpenChange, signInError = null, 
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <Button type="button" variant="outline" onClick={() => void signIn("github")}>
+                <Button type="button" variant="normal" onClick={() => void signIn("github")}>
                   {ACCOUNT_MODAL.guest.signInGithub}
                 </Button>
-                <Button type="button" variant="outline" onClick={() => void signIn("google")}>
+                <Button type="button" variant="normal" onClick={() => void signIn("google")}>
                   {ACCOUNT_MODAL.guest.signInGoogle}
                 </Button>
               </div>
@@ -173,15 +176,10 @@ export function AccountModal({ variant, open, onOpenChange, signInError = null, 
                 <AlertDialogTitle>{controller.getAccountName() ?? ACCOUNT_BUTTON_LABEL}</AlertDialogTitle>
               </AlertDialogHeader>
               <div className="flex items-center justify-between gap-2 border-t pt-4">
-                <Button
-                  className="border-destructive/50 text-destructive"
-                  type="button"
-                  variant="outline"
-                  onClick={() => setStep("confirm")}
-                >
+                <Button type="button" variant="danger" onClick={() => setStep("confirm")}>
                   {ACCOUNT_MODAL.account.deleteAccount}
                 </Button>
-                <Button type="button" variant="outline" onClick={() => void controller.signOut()}>
+                <Button type="button" variant="normal" onClick={() => void controller.signOut()}>
                   {ACCOUNT_MODAL.account.signOut}
                 </Button>
               </div>

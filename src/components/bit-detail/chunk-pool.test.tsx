@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { toastCopy } from "@/lib/copy/feedback";
+import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import type { Chunk } from "@/types";
 import { ChunkPool, type ChunkPoolHandle } from "./chunk-pool";
 
@@ -125,5 +126,33 @@ describe("ChunkPool", () => {
 
     expect(screen.getAllByText("Untimed step")).toHaveLength(1);
     expect(screen.getAllByText("Timed step")).toHaveLength(1);
+  });
+});
+
+describe("ChunkPool composition guard", () => {
+  async function expectSequenceCreatesOnce(input: HTMLElement) {
+    fireEvent.change(input, { target: { value: "한글 단계" } });
+    for (const kind of ENTER_SEQUENCE) {
+      await act(async () => {
+        pressEnter(input, kind);
+        for (let i = 0; i < 10; i++) await Promise.resolve();
+      });
+      expect(createChunkMock).toHaveBeenCalledTimes(kind === "plain" ? 1 : 0);
+    }
+  }
+
+  it("Add step (inline row): Enter during IME composition does nothing; the Enter after composition acts once", async () => {
+    const ref = createRef<ChunkPoolHandle>();
+    render(<ChunkPool ref={ref} chunks={[createChunk({ id: "c1", title: "First" })]} bitId="bit-1" />);
+    act(() => {
+      ref.current?.startAdding();
+    });
+    await expectSequenceCreatesOnce(await screen.findByPlaceholderText("Step name..."));
+  });
+
+  it("Add step (empty state): Enter during IME composition does nothing; the Enter after composition acts once", async () => {
+    render(<ChunkPool chunks={[]} bitId="bit-1" />);
+    fireEvent.click(screen.getByTestId("step-composer-row"));
+    await expectSequenceCreatesOnce(await screen.findByPlaceholderText("Step name..."));
   });
 });

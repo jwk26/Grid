@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import type { ComponentPropsWithoutRef, PropsWithChildren } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
+import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import type { Node } from "@/types";
 
 type DivProps = PropsWithChildren<ComponentPropsWithoutRef<"div">>;
@@ -149,6 +150,8 @@ describe("CreateBitDialog", () => {
     );
 
     expect(screen.getByLabelText("Title")).toBeInTheDocument();
+    // The dialog part is mocked here: the caller asks for the create kind (Task 281).
+    expect(document.querySelector("[kind=create]")).not.toBeNull();
   });
 
   it("shows the deadline section when requireParent is not set", () => {
@@ -432,5 +435,56 @@ describe("CreateBitDialog", () => {
     expect(screen.getByLabelText("Title")).toHaveValue("Test Bit");
     expect(screen.getByRole("button", { name: "Create Bit" })).toBeEnabled();
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("CreateBitDialog composition guard", () => {
+async function flush() {
+    await act(async () => {
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    });
+  }
+
+  function renderDialog() {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(<CreateBitDialog onOpenChange={vi.fn()} onSubmit={onSubmit} open={true} />);
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Bit" } });
+    return onSubmit;
+  }
+
+  async function expectSequenceActsOnce(field: Element, onSubmit: ReturnType<typeof vi.fn>) {
+    for (const kind of ENTER_SEQUENCE) {
+      pressEnter(field, kind);
+      await flush();
+      expect(onSubmit).toHaveBeenCalledTimes(kind === "plain" ? 1 : 0);
+    }
+  }
+
+  it("Title: Enter during IME composition does nothing; the Enter after composition acts once", async () => {
+    const onSubmit = renderDialog();
+    await expectSequenceActsOnce(screen.getByLabelText("Title"), onSubmit);
+  });
+
+  it("Deadline date: Enter during IME composition does nothing; the Enter after composition acts once", async () => {
+    const onSubmit = renderDialog();
+    const field = document.querySelector<HTMLInputElement>('input[type="date"]')!;
+    expect(field).not.toBeNull();
+    await expectSequenceActsOnce(field, onSubmit);
+  });
+
+  it("Deadline time: Enter during IME composition does nothing; the Enter after composition acts once", async () => {
+    const onSubmit = renderDialog();
+    const field = document.querySelector<HTMLInputElement>('input[type="time"]')!;
+    expect(field).not.toBeNull();
+    await expectSequenceActsOnce(field, onSubmit);
+  });
+
+  it("Description: the form guard leaves a textarea Enter alone", async () => {
+    const onSubmit = renderDialog();
+    const textarea = screen.getByLabelText("Description");
+    expect(textarea.tagName).toBe("TEXTAREA");
+    expect(pressEnter(textarea, "after-compositionend")).toBe(false);
+    await flush();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });

@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, renderHook } from "@testing-library/react";
 import { COLOR_THEMES, COLOR_THEME_PERSISTENCE_KEY } from "@/lib/color-themes";
-import { useColorThemeStore } from "./color-theme-store";
+import { useAppliedColorTheme, useColorThemeStore } from "./color-theme-store";
 
 // Node.js 26 defines localStorage as undefined, preventing jsdom from overriding it.
 // We install a mock via beforeAll so the persist subscriber (wired at store creation)
@@ -40,15 +41,19 @@ describe("color-theme-store", () => {
       expect(useColorThemeStore.getState().colorTheme).toBe("griddo");
     });
 
-    it("updates colorTheme when setColorTheme is called with a valid theme", () => {
-      useColorThemeStore.getState().setColorTheme("retro-mac");
-      expect(useColorThemeStore.getState().colorTheme).toBe("retro-mac");
+    it("stores and persists a visible theme chosen through setColorTheme", () => {
+      useColorThemeStore.setState({ colorTheme: "retro-mac" });
+      useColorThemeStore.getState().setColorTheme("griddo");
+      expect(useColorThemeStore.getState().colorTheme).toBe("griddo");
+      expect(localStorage.getItem(COLOR_THEME_PERSISTENCE_KEY)).toBe("griddo");
     });
 
-    it("accepts every allowed theme id without error", () => {
-      for (const theme of COLOR_THEMES) {
+    it("cannot choose a hidden theme: every known id outside the visible list becomes griddo", () => {
+      for (const theme of COLOR_THEMES.filter((id) => id !== "griddo")) {
+        localStorage.setItem(COLOR_THEME_PERSISTENCE_KEY, "untouched");
         useColorThemeStore.getState().setColorTheme(theme);
-        expect(useColorThemeStore.getState().colorTheme).toBe(theme);
+        expect(useColorThemeStore.getState().colorTheme).toBe("griddo");
+        expect(localStorage.getItem(COLOR_THEME_PERSISTENCE_KEY)).toBe("griddo");
       }
     });
 
@@ -57,22 +62,9 @@ describe("color-theme-store", () => {
       expect(useColorThemeStore.getState().colorTheme).toBe("griddo");
     });
 
-    it("persists the selected theme id as a plain string at the correct key", () => {
-      useColorThemeStore.getState().setColorTheme("neumorphism");
-      expect(localStorage.getItem(COLOR_THEME_PERSISTENCE_KEY)).toBe("neumorphism");
-    });
-
     it("persists griddo to localStorage when an invalid value is set", () => {
       useColorThemeStore.getState().setColorTheme("bad-theme" as never);
       expect(localStorage.getItem(COLOR_THEME_PERSISTENCE_KEY)).toBe("griddo");
-    });
-
-    it("updates the persisted value on each theme change", () => {
-      useColorThemeStore.getState().setColorTheme("claymorphism");
-      expect(localStorage.getItem(COLOR_THEME_PERSISTENCE_KEY)).toBe("claymorphism");
-
-      useColorThemeStore.getState().setColorTheme("retro-mac");
-      expect(localStorage.getItem(COLOR_THEME_PERSISTENCE_KEY)).toBe("retro-mac");
     });
 
     it("hydrates from a valid persisted theme id (simulates page refresh)", async () => {
@@ -85,6 +77,35 @@ describe("color-theme-store", () => {
       localStorage.setItem(COLOR_THEME_PERSISTENCE_KEY, "terminal");
       await useColorThemeStore.persist.rehydrate();
       expect(useColorThemeStore.getState().colorTheme).toBe("griddo");
+    });
+  });
+
+  describe("stored value kept, visible theme applied", () => {
+    it.each([
+      ["a visible id", "griddo", "griddo"],
+      ["a hidden id", "retro-mac", "retro-mac"],
+      ["a hidden id with no CSS yet", "ink", "ink"],
+      ["an unknown id", "terminal", "griddo"],
+    ])("hydrates %s, applies griddo and leaves storage as it was", async (_case, stored, inMemory) => {
+      localStorage.setItem(COLOR_THEME_PERSISTENCE_KEY, stored);
+      await useColorThemeStore.persist.rehydrate();
+
+      expect(useColorThemeStore.getState().colorTheme).toBe(inMemory);
+      const { result } = renderHook(() => useAppliedColorTheme());
+      expect(result.current).toBe("griddo");
+      expect(localStorage.getItem(COLOR_THEME_PERSISTENCE_KEY)).toBe(stored);
+    });
+
+    it("writes griddo when Grid is chosen on a device that stored a hidden id", async () => {
+      localStorage.setItem(COLOR_THEME_PERSISTENCE_KEY, "retro-mac");
+      await useColorThemeStore.persist.rehydrate();
+      const { result } = renderHook(() => useAppliedColorTheme());
+
+      act(() => useColorThemeStore.getState().setColorTheme("griddo"));
+
+      expect(useColorThemeStore.getState().colorTheme).toBe("griddo");
+      expect(result.current).toBe("griddo");
+      expect(localStorage.getItem(COLOR_THEME_PERSISTENCE_KEY)).toBe("griddo");
     });
 
     it("falls back to griddo when localStorage contains an invalid value at hydration", async () => {

@@ -96,6 +96,7 @@ function StatusIconView({
       data-feedback-role="status-icon"
       data-status={status}
       data-glyph={glyph}
+      data-part={glyph === "loader" ? "loading" : undefined}
       role="img"
       aria-label={sentence}
     >

@@ -106,9 +106,13 @@
 
 **Check a CSS value that uses container units in the built stylesheet.** `12.5cqmin` was folded away in the served dev stylesheet, with the cause unconfirmed, while `pnpm build` passed either way; only the emitted `--grid-inset` shows the value that ships. *(Phase 48, Task 238A)*
 
-**Clear the dev build before judging a CSS change that does not show.** With Turbopack a restart alone kept serving stale `globals.css` rules; remove `.next/dev` (or `.next`) and reload before concluding that the change is wrong. *(Phase 35, Task 179)*
+**Clear the dev build before judging a CSS change that does not show.** With Turbopack a restart alone kept serving stale `globals.css` rules; remove `.next/dev` (or `.next`) and reload before concluding that the change is wrong; it happened again with a correct contrast fix in a check run. *(Phase 35, Task 179; Phase 57, Task 279)*
 
 **A new global rule in `globals.css` goes before the theme sections.** The theme-scope tests read the file from the first theme block on, so a global rule goes above that block. *(Phase 52, Task 258)*
+
+**Tailwind v4 compiles class names it finds in any file Git does not ignore, docs included.** A utility class written in a ledger line (an arbitrary value with an ellipsis) became invalid CSS and broke the dev build → after writing class names into a document, load a page; prefer describing them in words. *(Phase 57, Task 281)*
+
+**A rule moved into `@layer components` loses to every unlayered rule and to later rules of equal specificity.** The loader's colour, a part button's icon size and the dim day's grey took over other parts after the move → list the selectors that can reach the same element and test their order; a part a library renders outside our markup (sonner's toast, react-day-picker's nav) needs its own wrapper or slot. *(Phase 57, Task 282)*
 
 ---
 
@@ -136,6 +140,12 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **Keep browser helper scripts out of the lint scope, and keys out of helpers.** `pnpm lint` linted git-ignored `.playwright-mcp/` helper scripts (+3 warnings), and the Playwright tool echoes a helper's contents; it reads helpers only inside the workspace and has no `fs`, so a local key written in a helper shows in the echo. Write helpers as `.txt` or delete them before the gate, and never put a key in one. *(Phase 55, Tasks 269 and 270)*
 
+
+**Pin `main`'s browser time zone to the board's seed day before comparing dates.** A board scene draws the demo seed as if its moment were local midnight, so sub-day deadlines and "n일 전" differed for no real reason → set the comparison browser's time zone to that before comparing anything with a sub-day deadline. *(Phase 57, Task 277)*
+
+**A contrast scan that reads only `rgb()` misses every Tailwind v4 opacity colour.** `text-*/N` computes to `oklab(… / a)`, so the scan reported a clean screen → convert computed colours through a canvas pixel and assert the converter on one `oklab()` sample before trusting a zero count. *(Phase 57, Task 279)*
+
+**A catalog specimen drawn outside a library's container does not prove the real one.** The toast specimen looked right while sonner's own stack changed its font and width → check each library-rendered part once in its real container. *(Phase 57, Task 282)*
 ---
 
 ## Accessibility
@@ -144,6 +154,8 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **`aria-controls` must not reference unmounted elements.** When pool content is unmounted on collapse, make `aria-controls` conditional: `aria-controls={isCollapsed ? undefined : "element-id"}`. A permanent reference to a non-existent DOM id is an a11y violation. *(Phase 11)*
 
+
+**Forced-colours mode repaints even a transparent outline.** A resting `outline: … transparent` made every part look focused there → no outline at rest, draw the whole outline on focus, and check with Playwright `emulateMedia({ forcedColors: "active" })`. *(Phase 57, Task 281)*
 ---
 
 ## Testing (Vitest)
@@ -170,6 +182,10 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **Switching `process.env.TZ` inside a test works only in a process-isolated pool.** The backup dialog's west/east zone test passes under vitest's default `forks` pool and fails under `--pool=threads`, where the worker threads share one process time zone (unconfirmed). Keep the default pool for such a test, or pass `timeZone` to the formatter under test. *(Phase 56, Task 275 expert finding 2)*
 
+
+**Under Node 26 jsdom, next-themes and zustand storage see `localStorage` as undefined and swallow it.** A "stored dark stays light" test passed with no force at all → stub storage and `matchMedia` (with `addListener`), and add a control that fails without the code under test. *(Phase 57, Task 278)*
+
+**A CDP `rawKeyDown` Enter carries no character, so Chrome neither fires keypress nor submits the form.** A "plain Enter" sent that way read as the composition guard blocking a real submit → send `keyDown` with `text: "\r"`; jsdom never submits a form from a scripted Enter, so emulate it in the test helper. *(Phase 57, Task 280)*
 ---
 
 ## Supabase / Postgres

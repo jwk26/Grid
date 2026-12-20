@@ -188,14 +188,29 @@ describe("useStatusPresentation and statusEmphasisProps", () => {
 });
 
 describe("status-icon styles", () => {
-  const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
+  // Task 282: the loader's look is the loading part in parts.css; its turn keyframes stay in globals.
+  const parts = readFileSync(join(process.cwd(), "src/app/parts.css"), "utf8");
+  const globals = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
 
-  it("rotates the loader and holds it static under reduced motion", () => {
+  it("rotates the loader on the loader cycle and holds it static under reduced motion", () => {
     const rotates =
-      /\[data-feedback-role="status-icon"\]\[data-glyph="loader"\] svg\s*\{[^}]*animation:\s*status-icon-spin 0\.9s linear infinite/;
+      /\[data-part="loading"\] svg\s*\{[^}]*animation:\s*status-icon-spin var\(--loader-cycle\) linear infinite/;
     const staticUnderReducedMotion =
-      /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\[data-feedback-role="status-icon"\]\[data-glyph="loader"\] svg\s*\{[^}]*animation:\s*none/;
-    expect(rotates.test(css)).toBe(true);
-    expect(staticUnderReducedMotion.test(css)).toBe(true);
+      /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\[data-part="loading"\] svg\s*\{[^}]*animation:\s*none/;
+    expect(rotates.test(parts)).toBe(true);
+    expect(staticUnderReducedMotion.test(parts)).toBe(true);
+    expect(globals).toMatch(/@keyframes status-icon-spin/);
+    expect(globals).not.toMatch(/\[data-glyph="loader"\][^{]*\{[^}]*color:/);
+  });
+});
+
+describe("status-icon slots", () => {
+  it("marks only the loader as the loading part", () => {
+    const { container, rerender } = render(
+      <StatusIcon presentation={{ status: "pending", glyph: "loader", emphasis: false }} sentence="Saving" />,
+    );
+    expect(container.querySelector("[data-feedback-role=status-icon]")).toHaveAttribute("data-part", "loading");
+    rerender(<StatusIcon presentation={{ status: "reconciling", glyph: "question", emphasis: true }} sentence="Checking" />);
+    expect(container.querySelector("[data-feedback-role=status-icon]")).not.toHaveAttribute("data-part");
   });
 });

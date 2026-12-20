@@ -293,6 +293,7 @@ vi.mock("@/stores/color-theme-store", () => ({
   useColorThemeStore: (
     selector: (state: { colorTheme: string; setColorTheme: typeof setColorThemeMock }) => unknown,
   ) => selector({ colorTheme: "griddo", setColorTheme: setColorThemeMock }),
+  useAppliedColorTheme: () => "griddo",
 }));
 
 const { Sidebar } = await import("@/components/layout/sidebar");
@@ -734,42 +735,42 @@ describe("Sidebar", () => {
       expect(screen.getByRole("button", { name: "Change color theme" })).toBeInTheDocument();
     });
 
-    it("shows the four theme labels when trigger is clicked", () => {
+    it("offers only the Grid theme when trigger is clicked", () => {
       render(<Sidebar />);
       fireEvent.click(screen.getByRole("button", { name: "Change color theme" }));
-      expect(screen.getByRole("button", { name: /GridDO/ })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /New Morphism/ })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /3D Clay/ })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /Retro Mac/ })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Grid" })).toBeInTheDocument();
+      for (const hidden of [/GridDO/, /Ink/, /New Morphism/, /3D Clay/, /Retro Mac/]) {
+        expect(screen.queryByRole("button", { name: hidden })).not.toBeInTheDocument();
+      }
     });
 
-    it("calls setColorTheme with the selected theme id when a row is clicked", () => {
+    it("calls setColorTheme with griddo when the Grid row is clicked", () => {
       render(<Sidebar />);
       fireEvent.click(screen.getByRole("button", { name: "Change color theme" }));
-      fireEvent.click(screen.getByRole("button", { name: /Retro Mac/ }));
-      expect(setColorThemeMock).toHaveBeenCalledWith("retro-mac");
+      fireEvent.click(screen.getByRole("button", { name: "Grid" }));
+      expect(setColorThemeMock).toHaveBeenCalledWith("griddo");
     });
 
     it("closes the popover after a theme row is clicked", () => {
       render(<Sidebar />);
       fireEvent.click(screen.getByRole("button", { name: "Change color theme" }));
-      expect(screen.getByRole("button", { name: /Retro Mac/ })).toBeInTheDocument();
-      fireEvent.click(screen.getByRole("button", { name: /Retro Mac/ }));
-      expect(screen.queryByRole("button", { name: /Retro Mac/ })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Grid" })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Grid" }));
+      expect(screen.queryByRole("button", { name: "Grid" })).not.toBeInTheDocument();
     });
 
     it("marks the currently active theme row with bg-accent", () => {
       render(<Sidebar />);
       fireEvent.click(screen.getByRole("button", { name: "Change color theme" }));
-      const gridDoRow = screen.getByRole("button", { name: /GridDO/ });
-      expect(gridDoRow).toHaveClass("bg-accent");
+      const gridRow = screen.getByRole("button", { name: "Grid" });
+      expect(gridRow).toHaveClass("bg-accent");
     });
 
     it("marks the currently active theme row with aria-pressed true", () => {
       render(<Sidebar />);
       fireEvent.click(screen.getByRole("button", { name: "Change color theme" }));
-      const gridDoRow = screen.getByRole("button", { name: /GridDO/ });
-      expect(gridDoRow).toHaveAttribute("aria-pressed", "true");
+      const gridRow = screen.getByRole("button", { name: "Grid" });
+      expect(gridRow).toHaveAttribute("aria-pressed", "true");
     });
 
     it("renders existing sidebar buttons alongside the color theme toggle", () => {
@@ -777,14 +778,19 @@ describe("Sidebar", () => {
       expect(screen.getByRole("button", { name: "Toggle edit mode" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Search" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Trash" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Theme" })).toBeInTheDocument();
+    });
+
+    it("does not render the dark switch while the app is light only", () => {
+      render(<Sidebar />);
+      // "Theme" is the name the ThemeToggle mock above renders.
+      expect(screen.queryByRole("button", { name: "Theme" })).not.toBeInTheDocument();
     });
 
     it("moves focus to the selected theme row when the popover opens", async () => {
       render(<Sidebar />);
       fireEvent.click(screen.getByRole("button", { name: "Change color theme" }));
-      const gridDoRow = screen.getByRole("button", { name: /GridDO/ });
-      await waitFor(() => expect(gridDoRow).toHaveFocus());
+      const gridRow = screen.getByRole("button", { name: "Grid" });
+      await waitFor(() => expect(gridRow).toHaveFocus());
     });
   });
 });

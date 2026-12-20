@@ -32,7 +32,7 @@ describe("theme transition wiring", () => {
     expect(globals).toContain("--calendar-cell-bg: hsl(var(--card) / 0.8);");
 
     // Swatch spot checks
-    expect(globals).toContain("--color-theme-swatch-griddo: hsl(38 28% 91%);");
+    expect(globals).toContain("--color-theme-swatch-griddo: #f4f3ee;");
 
     // ── .dark base shadow overrides ──────────────────────────────────────────
     expect(globals).toContain("--theme-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);");
@@ -73,7 +73,7 @@ describe("theme transition wiring", () => {
     const store = readFileSync(join(projectRoot, "src/stores/color-theme-store.ts"), "utf8");
     const providers = readFileSync(join(projectRoot, "src/app/providers.tsx"), "utf8");
     // the colour theme is one persisted preference applied to the document, not a route or data change
-    expect(store).toContain("setColorTheme: (theme) => set({ colorTheme: validateColorTheme(theme) })");
+    expect(store).toContain("setColorTheme: (theme) => set({ colorTheme: resolveAppliedColorTheme(theme) })");
     expect(store).not.toMatch(/router|location\.|fetch\(|indexedDB|datastore/i);
     expect(providers).not.toMatch(/key=\{[^}]*(theme|colorTheme)/);
   });

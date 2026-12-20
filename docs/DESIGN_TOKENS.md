@@ -210,12 +210,132 @@ into the token table below.
    that redraws that screen (the promotion map names it); the old screen is
    not redesigned (user, 2026-12-14, advisory review 3).
 
+**Parts (Task 281).** The tier-1 parts' look lives in `src/app/parts.css`, keyed by the fixed slots below and reading only these tokens; the components carry slots, not look classes. The focus ring of every part is an outline of `--focus-ring-width` in `--ring`, offset by `--focus-ring-gap`, so the gap shows the surface really behind the part and forced-colours mode keeps the ring; `--focus-ring-gap-color` stays unread (the board draws the same picture as two box-shadows on white). A field has no hover look (the board draws none). Dialogs carry `data-surface="dialog"` with `data-kind` (`create`, `account`; none for the rest); confirms `data-surface="alert"` with `data-tone` (`stop` for what cannot be undone, `caution` for what can, such as Move to Trash, `note`); a caller that uses the alert primitive as a window (the account and backup dialogs' main steps) asks for the dialog surface, step by step. A title is `data-part="title"` and the close `data-part="close"` (the create window's quiet 30px square; the board's account dialog draws a round 36px one, left to the account phase). The tooltip is `data-surface="balloon"` whose `data-tail` follows the side Radix actually placed it on. The popover and the veils have no fixed slot and read their tokens through utility classes; the popover keeps the menu's radius (8px) where the board's date picker draws 10px (Task 279 table: the popover is the menu's surface; Task 282 owns the date picker). A `danger` button is red text and edge, filled red inside `[data-surface="alert"]` (the board's confirms). The button keeps today's `data-size` attribute so an icon-only (`icon*`) button is square; `ghost` buttons stay outside the part with today's classes until their screens are redrawn (the date picker, Task 282; the Calendar header; the Inbox inline actions).
+
+**Parts (Task 282).** The menu is `data-surface="menu"` (white, ink edge, `--menu-radius`, `--menu-shadow`, at least `--menu-width` with two rows or more, `--menu-width-one-row` with one; user, 2026-12-20, Q4 C); a row is `data-part="item"`, hot on the pointer or the keyboard (Radix's `data-highlighted`) on `--accent`; a danger row `data-variant="danger"` (red text and icon, `--menu-danger-hot-bg` when hot); a row shown but unavailable is `data-dim` (label and icon at `--disabled-opacity` drawn by colour, focusable, runs nothing) with an optional `data-part="reason"` line under the label, in the reason part's one type (`--reason-text-*`, 12px; the board's 11px menu reason not taken: user, 2026-12-20, Q3 A); a disabled row is Radix's `data-disabled`. The board's key chips (↵, ⌫) and an icon on every row come with the menus phase. The toast is the toast part inside `sonner`'s stack (§Feedback Status Surfaces, `toast` role): the ink surface, `--toast-max-width` wide at most (the stack is as wide), the kind in the icon colour (✓ `--status-success-on-ink`, `!` and `wifi-off` `--status-warning-on-ink`, any icon under `data-tone="fail"` `--status-error-on-ink`), the close a 14px × at 0.7 strength with the `--focus-ring-inverse` ring. In a folded stack the back toasts show their surface at the front toast's height and no content, as `sonner`'s styled toasts did, but each at its own width (a wider one shows its edge to the right of the front; handed to the menus phase, Phase 57 mi-10); a focused toast takes the parts' outline. The board's success close, its lime Undo button and an icon per action come with the menus phase (toast timer and Undo); the dialog close rule reaches only `[data-surface="dialog"]` and `[data-surface="alert"]`. The loader is `data-part="loading"` (the `status-icon` loader glyph): `--loader-cycle`; inline loaders keep `--muted-foreground` (`DP-FB-01` FB-1, FB-2) and their hosts' sizes (inside a part button too), a loading surface's (`data-kind="loading"`: the loading screen, the restoring screen) takes `--loader-color` (ink), and the loading screen's `--loader-size` and `--loader-stroke-width` (user, 2026-12-20, Task 282 Q2 A); its order on the loading screen (title above the loader) stays for the state screens phase. The date picker has no part name in the vocabulary: its day cell is `data-slot="calendar-day"` with `data-selected` (`--selection-bg`, the ink inset edge, weight 800), `data-today` (the ink inset edge, weight 800), `data-dim` (a day outside the month, `--day-outside-fg`) and `data-disabled`; a selected day outside the month keeps the selected colours; its deadline pills are `data-slot="deadline-pill"` (a `--border` edge and `--muted-foreground` text at rest, `--selection-bg` with the ink edge when `data-selected`, ringed while their popover is open), its icon buttons `data-slot="deadline-icon"` quiet round buttons (Clear deadline, `data-variant="danger"`, turns red when hot, as before), its month arrows `data-slot="calendar-nav"` quiet squares; its popovers take `--date-picker-radius` (10px; the menu keeps 8px; user, 2026-12-20, Task 282 Q5 A). Its caption, weekday heads and day names come from the Task 280 formatter in the screen language (the weekday heads in the date picker's own lighter type, `--date-weekday-*`; the Calendar screen keeps `--weekday-head-*`: user, 2026-12-20, Task 282 Q6 B); the "Week" pill and the screen-reader names without a 확정 stay English (the button's action and label are the task window phase's: user, 2026-12-20, Task 282 Q1 A). The scroll part is `data-part="scroll"` (its thumb `--border`, shown on hover as Radix does; the board's "아래에 더 있어요" cue under a long list belongs to the task window phase).
+
 **Token table (Default, light).** Written by Phase 57's token task, one row
 per role: name, role, Default value, where measured. It starts with
 `DP-VIS-01`: Default's scattered values (placeholder greys, search-field
 radii, dialog radius and shadow, focus-ring shapes, secondary greys, veil
 blur, toolbar button heights; token inventory "Conflicts" 9–15 and 20),
 settled with the user on a rendered sheet before the rows are written.
+
+**`DP-VIS-01` record (user, 2026-12-19, Task 279 stage 1).** The user took
+the recommended answer for every role ("권장대로") on a rendered sheet:
+`main`'s own parts at 1920×960, Default, light, on the inventory's Default
+surfaces (`#ffffff` card and dialog, `#fbfaf7` sidebar and pane, `#f4f3ee`
+page, `#eceae3` hover and well, `#c6f04d` selected), 33 samples. Contrast is
+WCAG 2 (minimum 4.5:1 for body, secondary and placeholder text). No pick
+fails its minimum, so no contrast exception is recorded.
+
+| # | Role (inventory "Conflicts") | Candidates (board) | Pick | Contrast of the pick |
+|---|---|---|---|---|
+| 1 | Placeholder text (9) | `#a5a399` create title, `#7b7a72` add step and idea search, `#8a887f` trash search — each below 4.5:1 on white | one value, `#716f67` — added on the sheet as the nearest value passing on every field surface | 5.03 white, 4.82 `#fbfaf7`, 4.53 `#f4f3ee` |
+| 2 | Search-field radius (10) | 5 ideas, 6 calendar, 7 archive and trash | one value, 7px (the same as the other fields and buttons) | — |
+| 3 | Dialog radius (11) | 10 task window, create, launcher, confirm; 12 account, theme sheet | one value, 10px | — |
+| 4 | Dialog shadow (12) | `0 24px 56px` at 18 % windows; at 24 % confirm; `0 24px 60px` at 22 % sheets (colour `#1d1d1b`) | per kind: windows and sheets `0 24px 56px` `#1d1d1b` 18 %; confirm dialogs `0 24px 56px` `#1d1d1b` 24 % | — |
+| 5 | Focus ring shape (13) | card: 1.5 ring + 1.5 gap + 1.5 ring; button: 2 gap + 1.5 ring | one shape for every element: 2px gap in the colour of the surface behind + 1.5px ring `#1d1d1b` | — |
+| 6 | Secondary text grey (14) | `#6f6e67` dates and captions, `#7b7a72` progress and done count, `#5f5e57` counts and ages, `#45443f` Node title and dialog body | one value, `#5f5e57`; `#45443f` stays the body-text role, not secondary | 6.51 white, 6.24 `#fbfaf7`, 5.86 `#f4f3ee`, 5.41 `#eceae3`, 4.95 `#c6f04d` |
+| 7 | Veil (15) | `#f4f3ee` at 72 % + blur 3px (task window, create); at 55 % + blur 4px (theme sheet) | one value, `#f4f3ee` at 72 % + blur 3px | — |
+| 8 | Toolbar button height (20) | 30 ideas small, 34 trash toolbar and sort, 36 dialog buttons, 38 trash detail | per kind: default 36px (34 and 38 become 36); small 30px | — |
+
+
+Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv. n" is the token inventory scene number; "probe" a Task 279 measurement of `grid-final-board@d32fc5f` at 1920×960, Default (`#/<screen>/default/<state>`). Colours are raw HSL channels in `:root` except `--page-bg` and `--menu-danger-hot-bg` (full colours). Roles not listed here (urgency, aging, NEW mark, count badge, Node colours, Calendar dot, guide veil and bubble, sheet width and veil, launcher sizes, sidebar widths, priority) get their Default values in the phase that redraws their consumers (token rule 5); the priority label colours were only darkened on their old hues to pass 4.8:1 on their tints (Task 279 stage 3, token rule 6).
+
+| Name | Role | Default (light) | Where measured | Dark |
+|---|---|---|---|---|
+| **Surfaces** | | | | |
+| `--page-bg` | Page behind everything (a full colour) | `#f4f3ee` | inv. 1 | |
+| `--grid-bg-l0…l3` | Grid background per depth (the SPEC depth signal) | `#f4f3ee`, `#eeece5`, `#e8e6db`, `#e2dfd2` | board L0 and L1 `#f4f3ee`; deeper steps derived (Task 279 Q1 A) | |
+| `--sidebar-bg` | Sidebar | `#fbfaf7` | inv. 1 | |
+| `--pane-bg` | Panes (ideas, Calendar list, Trash columns) | `#fbfaf7` | inv. 11, 12, 14 | |
+| `--well-bg` | Recessed well inside a pane | `#eceae3` | inv. 11, 12 | |
+| `--card`, `--card-foreground` | Card surface and its text | `#ffffff`, `#1d1d1b` | inv. 2 | |
+| `--background` | Dialog and popover surface (`bg-background`) | `#ffffff` | inv. 4, 6, 7, x3, x6 | |
+| `--popover`, `--popover-foreground` | Menu and popover surface | `#ffffff`, `#1d1d1b` | inv. 5 | |
+| `--accent`, `--accent-foreground` | Neutral hover surface (token rule 1) | `#eceae3`, `#1d1d1b` | inv. 5 hovered row | |
+| `--muted`, `--secondary` | Muted fill; subtle surface (one value, as before) | `#eceae3` | inv. 5 | |
+| `--tooltip-bg`, `--tooltip-fg` | Tooltip | `#1d1d1b`, `#ffffff` | inv. 12; probe `calendar/week` | |
+| `--veil-bg`, `--veil-opacity`, `--veil-blur` | Veil behind windows and sheets | `#f4f3ee`, 0.72, 3px | `DP-VIS-01` 7 | |
+| `--alert-veil-bg`, `--alert-veil-opacity` | Veil behind a confirm (no blur) | `#1d1d1b`, 0.32 | probe `trash/empty-dlg`, `ideas/trash-confirm`, `grid/home-qa-ask-esc` (Task 281) | |
+| `--toast-surface`, `--toast-foreground`, `--toast-border` | Toast (read by the toast part; `var(--foreground)`, `var(--background)`, `var(--foreground)` in `:root` from Task 282) | `#1d1d1b`, `#ffffff`, `#1d1d1b` for every kind | inv. 8; probe `toast/restored`, `toast/trash-one` (Task 279 Q4 A) | |
+| **Text** | | | | |
+| `--foreground` | Primary text, ink | `#1d1d1b` | inv. 2 | |
+| `--body-fg` | Dialog body | `#45443f` | inv. x3 | |
+| `--muted-foreground` | Secondary text (dates, counts, ages, captions) | `#5f5e57` | `DP-VIS-01` 6 | |
+| `--placeholder-fg` | Field placeholder | `#716f67` | `DP-VIS-01` 1 | |
+| `--reason-fg` | Reason line (`data-part="reason"`) | `#5f5e57` | derived: nearest drawn, the launcher place hint, in the `DP-VIS-01` 6 grey | |
+| `--disabled-opacity` | Disabled control | 0.42 | inv. 7 | |
+| `--link-fg`, `--link-weight` | Inline text action | `#1d1d1b`, 600, underlined | inv. 7 | |
+| `--day-outside-fg` | Date picker day outside the month (inactive) | `#b9b7ae` | probe `task/deadline` | |
+| `--status-item` | Neutral item-status ink | `#45443f` | derived from `--body-fg` | |
+| **Selection, focus, status** | | | | |
+| `--primary`, `--primary-foreground` | Default (Enter) action fill and its text (token rule 1) | `#1d1d1b`, `#ffffff` | inv. 7, x3 | |
+| `--selection-bg`, `--selection-fg` | Selected, current, on | `#c6f04d`, `#1d1d1b` | inv. 1, 6, 7, 11 | |
+| `--selection-edge`, `--selection-edge-width` | Inset edge of a selected fill | `#1d1d1b`, 1.2px | inv. 1 | |
+| `--search-mark-bg` | Search match | `#c6f04d` | inv. 6; probe `launcher/find` | |
+| `--ring` | Focus ring colour | `#1d1d1b` | inv. x1, x3 | |
+| `--focus-ring-width`, `--focus-ring-gap`, `--focus-ring-gap-color` | Focus ring shape: a gap in the surface colour, then the ring | 1.5px, 2px, `hsl(var(--background))` (a surface may set its own) | `DP-VIS-01` 5 | |
+| `--focus-ring-inverse` | Ring on an ink surface (toast) | `#ffffff` | derived: the board draws none | |
+| `--destructive`, `--destructive-foreground` | Danger text, border and fill | `#b3330f`, `#ffffff` | inv. 5, 14, x3 | |
+| `--success-fill` | Done check and success marks | `#c6f04d` | inv. 2 | |
+| `--status-success-on-ink`, `--status-warning-on-ink`, `--status-error-on-ink` | Toast icon by kind on the ink toast | `#c6f04d`, `#ffb02e`, `#ff4b2e` | success inv. 8; warning and error from the board palette (urgency chips), not drawn as toasts (Task 279 Q4 A) | |
+| `--status-*` families | Status text and surfaces outside the toast | unchanged (`DP-FB-01`) | — | |
+| **Borders and radii** | | | | |
+| `--border`, `--input` | Lines, fields, dividers | `#bfbdb3` | inv. 7, 11 | |
+| `--border-strong` | Card, dialog and menu edge | `#1d1d1b` | inv. 2, 4, 5 | |
+| `--radius` | Tailwind `rounded-lg/md/sm` base | 10px (unchanged; equals the dialog radius) | `DP-VIS-01` 3 | |
+| `--field-radius`, `--button-radius` | Fields, buttons | 7px, 7px | `DP-VIS-01` 2; inv. 7, x3 | |
+| `--dialog-radius` | Dialogs and sheets | 10px | `DP-VIS-01` 3 | |
+| `--menu-radius`, `--menu-row-radius` | Menu, menu row | 8px, 5px | inv. 5; probe `menu/node-point` | |
+| `--toast-radius`, `--tooltip-radius`, `--pill-radius` | Toast, tooltip, pills | 8px, 6px, 99px | inv. 8, 12, 1 | |
+| `--theme-radius`, `--theme-shadow` | Today's card and surface contract | unchanged until their screens are redrawn | Task 279 Q2 A | |
+| **Shadows** | | | | |
+| `--dialog-shadow` | Windows and sheets | `0 24px 56px` `#1d1d1b` 18 % | `DP-VIS-01` 4 | |
+| `--confirm-shadow` | Confirm dialogs | `0 24px 56px` `#1d1d1b` 24 % | `DP-VIS-01` 4 | |
+| `--menu-shadow` | Menu, popover | `0 16px 32px` `#1d1d1b` 16 % | inv. 5 | |
+| `--toast-shadow` | Toast | `0 10px 26px` black 14 % | inv. 8 | |
+| **Type** (`-size` / `-leading` / `-weight`, `-tracking` and `-case` where set) | | | | |
+| `--sheet-title-*` | Theme sheet title | 26 / 33.8 / 800 / −0.26px | inv. 10 | |
+| `--dialog-title-*` | Task window title | 22 / 28.6 / 700 / −0.22px | inv. 4 | |
+| `--account-title-*` | Account dialog title | 22 / 27.5 / 800 / −0.22px | inv. x6 | |
+| `--confirm-title-*` | Confirm dialog title | 18 / 23.4 / 800 | inv. x3 | |
+| `--title-field-text-*` | Create dialog title field | 17 / 24 / 600 | probe `create/bit-new` | |
+| `--body-*` | Dialog body | 13.5 / 20.25 / 400 | inv. x3 | |
+| `--button-label-*`, `--button-label-small-*` | Button, small button | 13.5 / 17.55 / 700; 12.5 / 16.25 / 600 | inv. 7; probe `ideas/rest` | |
+| `--menu-item-*` | Menu item | 13.5 / 17.55 / 500 | inv. 5 | |
+| `--field-text-*` | Field text | 14 / 18.2 / 500 | probe `task/open` add step | |
+| `--toast-text-*`, `--tooltip-text-*` | Toast, tooltip | 13 / 18.2 / 500; 12.5 / 16.875 / 600 | inv. 8; probe `calendar/week` | |
+| `--day-text-*`, `--weekday-head-*` | Date picker day; weekday head (from Task 282 the Calendar screen's weekday head, read from the Calendar phase; the date picker reads `--date-weekday-*`, Q6 B) | 13 / 16.9 / 500 (selected 800); 11 / 14.3 / 800 / 0.88px uppercase | probe `task/deadline`; inv. 12 | |
+| `--reason-text-*`, `--caption-*` | Reason; field label and caption | 12 / 15.6 / 500; 11 / 14 / 700 / 0.66px uppercase | probe `launcher/find`; inv. 7 | |
+| `--font-sans`, `--theme-font` | UI text | Hanken Grotesk, then Pretendard Variable at 96 % | Fonts | |
+| **Sizes** | | | | |
+| `--button-height`, `--button-height-small`, `--button-padding-x` | Buttons | 36px, 30px, 16px | `DP-VIS-01` 8; probe `create/bit-new` | |
+| `--button-padding-x-small`, `--button-radius-small` | Small button (a normal one takes the `--border` line) | 10px, 6px | probe `ideas/rest` (board 10 and 11; user, 2026-12-20, Task 281 Q3), `trash/rest` | |
+| `--button-gap`, `--button-gap-small`, `--button-icon-size`, `--button-icon-size-small` | Icon beside a button label | 7px, 5px, 16px, 15px | probe `trash/rest`, `ideas/rest` (small gap: board 5 and 6; user, 2026-12-20, Task 281 Q4) | |
+| `--field-padding-x` | Field inset | 10px | probe `task/open` add step, `calendar/week` search (board 9, 10, 11, 12; user, 2026-12-20, Task 281 Q2) | |
+| `--textarea-min-height`, `--textarea-padding-y` | Multi-line field | 64px, 8px | today's, kept (Task 281) | |
+| `--field-height`, `--title-field-height` | Fields | 36px, 46px | inv. 7, 11 | |
+| `--dialog-padding`, `--confirm-padding`, `--account-padding` | Dialog padding per kind | 24px (today's, kept; Task 281); 24px 24px 20px 24px; 24px 28px | inv. x3; probe `account/signed` | |
+| `--dialog-width` | A dialog with no kind | 512px (today's, kept; Task 281) | — | |
+| `--close-size` | A dialog's close part | 30px | probe `create/bit-new` (Task 281) | |
+| `--grid-confirm-width`, `--confirm-width`, `--create-width`, `--account-width` | Dialog widths (the task window keeps `--bit-detail-max-width` 40rem) | 420px, 480px, 520px, 560px | inv. x3, x4, 7, x6 | |
+| `--menu-width`, `--menu-padding`, `--menu-row-height`, `--menu-row-padding` | Menu | 260px, 6px, 36px, 7px 10px | inv. 5; probe `menu/node-point` | |
+| `--menu-width-one-row` | A one-row menu's minimum (`--menu-width` is the minimum of a menu of two rows or more) | 8rem (128px, today's) | user, 2026-12-20, Task 282 Q4 C: today's one-row menus (the Home Grid card's, the sidebar Inbox/Archive menu) keep their width until the menus phase gives them more rows; every board menu has several | |
+| `--menu-icon-size`, `--menu-icon-gap`, `--menu-separator-margin` | Menu item icon, icon to label, separator | 16px, 12px, 5px 2px | probe `menu/node-point`, `menu/bit-danger` (Task 282) | |
+| `--menu-danger-hot-bg` | Hot row of a danger item | `--destructive` at 9 % on `--popover` | probe `menu/bit-danger` (Task 282) | |
+| `--toast-gap`, `--toast-icon-size`, `--toast-close-size`, `--toast-close-opacity` | Toast icon, text and close | 10px, 17px, 14px, 0.7 (1 when hot or focused) | probe `toast/restored`, `toast/trash-one` (Task 282) | |
+| `--toast-mark-weight` | The `!` icon of a warning or failure | 800 | today's, kept (Task 282) | |
+| `--toast-max-width`, `--toast-padding`, `--tooltip-padding` | Toast, tooltip | 400px, 14px 12px 14px 16px, 6px 10px | inv. 8; probe `calendar/week` | |
+| `--day-size` | Date picker day cell | 36px | probe `task/deadline` | |
+| `--day-gap`, `--date-month-gap`, `--date-weekday-height`, `--date-nav-size` | Date picker: between day cells, header row to weekday heads, weekday head row, month arrows | 2px, 6px, 26px, 28px | probe `task/deadline` (Task 282) | |
+| `--date-picker-radius`, `--date-picker-padding` | The date picker's popover (date and time) | 10px, 10px 12px 12px | probe `task/deadline` (Task 282; radius: user, 2026-12-20, Q5 A) | |
+| `--date-weekday-*` | Date picker weekday heads | 11 / 14.3 / 600, no tracking, no case change | probe `task/deadline` (user, 2026-12-20, Task 282 Q6 B; `--weekday-head-*` stays the Calendar screen's) | |
+| `--date-caption-*` | Date picker month caption | 13.5 / 17.55 / 800 | probe `task/deadline` (Task 282) | |
+| `--pill-height`, `--pill-padding-x`, `--pill-gap`, `--pill-icon-size`, `--pill-text-*` | Deadline pills (Today, Week, date, time) | 28px, 11px, 5px, 14px, 12 / 15.6 / 600 | probe `task/deadline`, `create/due-conflict` (Task 282) | |
+| `--loader-size`, `--loader-color`, `--loader-cycle` | Loader (the loading screen's size; inline loaders keep their hosts' sizes) | 28px (Task 282: the icon itself; Task 279's 39px was the box of the turning icon), `#1d1d1b`, 0.9s linear | probe `states/loading` | |
+| `--loader-stroke-width` | The loading screen's loader stroke (in the 24-unit icon box) | 1.8 | probe `states/loading` (Task 282) | |
 
 ### Theme presentation settings
 
@@ -266,8 +386,10 @@ timer in the menus phase. The Inbox `data-triage-role` and
 
 ### Fonts (default theme)
 
-Latin text in Hanken Grotesk (400–800); Korean in Pretendard Variable, at
-100 % and at 96 % on Grid cards. Korean text breaks by word
+Latin text in Hanken Grotesk (400–800); Korean in Pretendard Variable at
+96 % beside it, everywhere in the default theme (default-theme DECISION
+"Korean display details", user 2026-11-18; corrected from "100 % and 96 % on
+Grid cards", user 2026-12-19, Task 279 Q5). Korean text breaks by word
 (`word-break: keep-all`), and a slot grows rather than its text being
 shortened (`2026-11-17-korean-first` round ②-가 8). Both families are under
 the SIL Open Font License; they load through `next/font` or self-hosting,
@@ -294,6 +416,8 @@ builds it.
 > Variables are defined at the top level (not in `@layer base`). Tailwind v4 handles layer ordering internally.
 >
 > **Format:** Raw HSL channels without `hsl()` wrapper. The `@theme inline` block applies `hsl()` when mapping to utility classes.
+>
+> **From Task 279** the light values below are the Default (`griddo`) values of the [token table](#visual-stage-contract-from-phase-57); the new role tokens (surfaces, text, selection, focus, radii, shadows, type, sizes) are listed there, not here. The `.dark` block is history until the dark-mode work after the link.
 
 Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens first, then griddo extensions.
 
@@ -301,43 +425,44 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
 :root {
     /* ── Shadcn Core Tokens (Light Mode) ── */
     --background: 0 0% 100%;              /* #ffffff — main surface */
-    --foreground: 240 10% 3.9%;            /* #09090b — primary text */
+    --foreground: 60 3.6% 11%;             /* #1d1d1b — ink, primary text */
 
     --card: 0 0% 100%;                     /* #ffffff — Node/Bit card surface */
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 60 3.6% 11%;
 
-    --popover: 0 0% 100%;                  /* #ffffff — Bit detail, search overlay */
-    --popover-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;                  /* #ffffff — menus, popovers */
+    --popover-foreground: 60 3.6% 11%;
 
-    --primary: 221 83% 53%;                /* #3b82f6 — interactive blue */
-    --primary-foreground: 210 40% 98%;     /* #f8fafc — text on primary */
+    --primary: 60 3.6% 11%;                /* #1d1d1b — the default (Enter) action: ink fill */
+    --primary-foreground: 0 0% 100%;       /* #ffffff — text on primary */
 
-    --secondary: 240 5% 96%;              /* #f4f4f5 — subtle surface */
-    --secondary-foreground: 240 6% 10%;    /* #18181b */
+    --secondary: 46.7 19.1% 90.8%;         /* #eceae3 — subtle surface */
+    --secondary-foreground: 60 3.6% 11%;
 
-    --muted: 240 5% 96%;                  /* #f4f4f5 — disabled, placeholder */
-    --muted-foreground: 240 4% 46%;        /* #71717a — secondary text */
+    --muted: 46.7 19.1% 90.8%;             /* #eceae3 — muted fill */
+    --muted-foreground: 52.5 4.4% 35.7%;   /* #5f5e57 — secondary text (DP-VIS-01 6) */
 
-    --accent: 240 5% 96%;                 /* #f4f4f5 — hover state surface */
-    --accent-foreground: 240 6% 10%;
+    --accent: 46.7 19.1% 90.8%;            /* #eceae3 — neutral hover surface */
+    --accent-foreground: 60 3.6% 11%;
 
-    --destructive: 0 84% 60%;             /* #ef4444 — delete, danger actions */
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 13.2 84.5% 38%;         /* #b3330f — delete, danger actions */
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 240 6% 90%;                 /* #e4e4e7 — card/cell borders */
-    --input: 240 6% 90%;                  /* #e4e4e7 — input borders */
-    --ring: 221 83% 53%;                  /* matches primary — focus ring */
+    --border: 50 8.6% 72.5%;              /* #bfbdb3 — lines, fields, dividers */
+    --input: 50 8.6% 72.5%;               /* #bfbdb3 — input borders */
+    --ring: 60 3.6% 11%;                  /* #1d1d1b — focus ring */
 
-    --radius: 0.625rem;                    /* 10px — base border-radius */
+    --radius: 0.625rem;                    /* 10px — rounded-lg = the dialog radius (DP-VIS-01 3) */
 
     /* ── griddo Extension Tokens ── */
 
-    /* Priority Colors */
-    --priority-high: 0 84% 60%;            /* #ef4444 — red */
+    /* Priority Colors — hues kept until the card family phase (token rule 5); the label colours
+       darkened to 4.8:1 on their own tints (Task 279 stage 3, token rule 6) */
+    --priority-high: 0 84% 45.5%;          /* #d51313 — red (was 0 84% 60%) */
     --priority-high-bg: 0 84% 97%;         /* #fef2f2 — light mode background tint */
-    --priority-mid: 45 93% 47%;            /* #eab308 — amber */
+    --priority-mid: 45 93% 28.5%;          /* #8c6a05 — amber (was 45 93% 47%) */
     --priority-mid-bg: 45 93% 97%;         /* #fefce8 */
-    --priority-low: 217 91% 60%;           /* #3b82f6 — blue */
+    --priority-low: 217 91% 49%;           /* #0b62ef — blue (was 217 91% 60%) */
     --priority-low-bg: 217 91% 97%;        /* #eff6ff */
 
     /* Urgency Colors (deadline blinking) */
@@ -363,7 +488,7 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     --grid-cell-min: 5rem;                 /* 80px — minimum cell dimension */
     --grid-inset: min(0.75rem, 12.5cqw, 12.5cqh); /* 12px at a cell of 96px or more, 12.5% of the cell below; used in node sizing formula */
     --grid-node-max-size: 96px;            /* cap — node squares do not exceed this on large displays */
-    --grid-line-color: 240 6% 90%;         /* same as --border */
+    --grid-line-color: 50 8.6% 72.5%;      /* #bfbdb3; no Default consumer */
     --grid-line-opacity-l0: 0.15;          /* Level 0 — standard density */
     --grid-line-opacity-l1: 0.12;
     --grid-line-opacity-l2: 0.08;
@@ -377,11 +502,12 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     --grid-node-padding-bottom: 0.6rem;
     --grid-node-icon-lift: 0.65rem;
 
-    /* Level Depth Backgrounds — warm beige scale (Phase 9) */
-    --grid-bg-l0: 48 38% 91%;             /* warm beige — L0 */
-    --grid-bg-l1: 48 30% 88%;             /* slightly deeper */
-    --grid-bg-l2: 48 22% 85%;             /* deeper */
-    --grid-bg-l3: 48 14% 82%;             /* deepest */
+    /* Level Depth Backgrounds — the depth signal (SPEC), rebuilt on the Default page colour in
+       3 % lightness steps (Task 279 Q1 A, user 2026-12-19) */
+    --grid-bg-l0: 50 21.4% 94.5%;         /* #f4f3ee — L0 */
+    --grid-bg-l1: 46.7 20.9% 91.6%;       /* #eeece5 */
+    --grid-bg-l2: 50.8 22% 88.4%;         /* #e8e6db */
+    --grid-bg-l3: 48.8 21.6% 85.5%;       /* #e2dfd2 — deepest */
 
     /* Layout Dimensions */
     --sidebar-width: 3rem;                 /* 48px — fixed icon rail (Phase 9: was 14rem foldable) */
@@ -391,7 +517,7 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     --search-overlay-width: 36rem;         /* 576px — search modal */
 
     /* Page Background (distinct from --background card surface) */
-    --page-bg: hsl(38 28% 91%);            /* warm beige — body background in light mode */
+    --page-bg: #f4f3ee;                    /* a full colour (body, color-mix(), the bridge `var(--page-bg)`) */
 
     /* Calendar Layout */
     --calendar-pool-width: 18rem;          /* 288px — left panel (Node + Items pool) */
@@ -493,7 +619,8 @@ export const COLOR_THEMES = [
 
 **Superseded from Phase 57** by [Visual Stage Contract](#visual-stage-contract-from-phase-57)
 "Theme set" (five themes, a visible list; Paper was discarded, real-use
-DECISION "Frame"). Kept as the record of today's code until Phase 57 lands.
+DECISION "Frame"). From Task 278 the code follows "Theme set"; this block and
+the tables below are history.
 
 **Four themes (feedback F28, Task 241).** `tiny-desk`, `origami`, `terminal`
 and `graphite` leave the picker, `COLOR_THEMES`, the no-flash script, the CSS
@@ -507,7 +634,7 @@ non-client module), so the two cannot drift (ISSUE-20-01).
 
 | Theme | Label | Character | Font | Shape / border | Depth |
 |---|---|---|---|---|---|
-| `griddo` | GridDO | warm default GridDO identity | `var(--font-geist-sans)` | `--theme-radius: 1.5rem`; `--theme-border-width: 1px` | soft app shadow |
+| `griddo` | Grid | the default theme (values: Visual Stage Contract token table, Task 279) | `var(--font-hanken), "Pretendard Variable 96"` | `--theme-radius: 1.5rem`; `--theme-border-width: 1px` | soft app shadow |
 | `neumorphism` | New Morphism | soft grey extrusion | `var(--font-inter), sans-serif` | `20px`; `0px` | paired light/dark extrusion shadow |
 | `claymorphism` | 3D Clay | glossy tactile clay | `var(--font-inter), sans-serif` | `32px`; `0px` | outer + inset clay shadow |
 | `retro-mac` | Retro Mac | classic Mac OS | `var(--font-space-mono), monospace` | `4px`; `2px` | hard offset shadow |
@@ -687,17 +814,15 @@ normalizing it.
 
 ### Font Loading
 
-Batch 2 themes require these additional font variables in addition to Geist Sans/Mono:
+The default theme's fonts are in [Font Loading](#font-loading-1) (Task 279). The hidden Batch 2
+themes keep these font variables while their CSS stays:
 
 | Font | CSS variable | Used by |
 |---|---|---|
-| Inter | `--font-inter` | `griddo` fallback-aligned variants, `neumorphism`, `claymorphism` |
+| Inter | `--font-inter` | `neumorphism`, `claymorphism` |
 | Space Mono | `--font-space-mono` | `retro-mac` |
 
-Playfair Display (`--font-playfair`, `tiny-desk` only) and VT323
-(`--font-vt323`, `terminal` only) are removed with their themes in Task 241.
-
-Do not silently collapse all themes to Geist. If a font cannot be loaded, document the fallback and the reason.
+Do not silently collapse all themes to one face. If a font cannot be loaded, document the fallback and the reason.
 
 ---
 
@@ -1911,14 +2036,14 @@ the theme stage may override them per theme.
 | `--status-error-surface` | `0 85% 96%` | `0 40% 15%` |
 | `--status-error-foreground` | `0 65% 22%` | `0 90% 90%` |
 | `--status-error-border` | `0 70% 82%` | `0 40% 27%` |
-| `--status-item` | `240 6% 30%` | `240 5% 78%` |
+| `--status-item` | `50 4.5% 25.9%` (`#45443f`, Task 279; was `240 6% 30%`) | `240 5% 78%` |
 
 Measured on the option sheet (WCAG contrast, `foreground` on `surface` for
 text, the kind token on `surface` for the icon): light success 10.6:1 text and
 4.3:1 icon, warning 11.4:1 and 4.1:1, error 11.7:1 and 5.7:1; dark success
 12.2:1 and 8.2:1, warning 12.7:1 and 8.4:1, error 11.6:1 and 5.8:1 (text needs
 4.5:1, icon 3:1). `--status-item` against `--background`: `griddo` 9.0:1 light
-and 11.5:1 dark, `retro-mac` 9.0:1 and 12.1:1, `neumorphism` 7.2:1 and 10.0:1.
+and 11.5:1 dark, `retro-mac` 9.0:1 and 12.1:1, `neumorphism` 7.2:1 and 10.0:1. (Task 279: the light toast figures above describe the tinted toasts that Q4 A replaced; the ink toast's icons measure 12.84, 9.25 and 5.06:1, and `#45443f` on white is 9.76:1.)
 
 - The toast no longer depends on the `sonner` theme: the installed `Toaster`
   has no `theme` prop and showed light colours in dark mode, and these tokens
@@ -1940,7 +2065,7 @@ Shared elements carry `data-feedback-role`:
 | `status-slot` | Breakdown row status slot | 22px, before the action cluster, always reserved so the title never shifts; replaces the 160px success slot (MI-21) |
 | `status-slot-button` | Explorer Newly Undo slot in a `?` or `!` state | Keeps the Undo slot's width and focus target; an action-less `!` (like an unavailable `↶`) is an unavailable, focusable button with `aria-disabled="true"`, never `disabled`, so its reason tooltip shows on keyboard focus and hover |
 | `toast-stack` | The `sonner` stack | Top-left of the work area, right of the `3rem` sidebar, at the breadcrumb row; below the breadcrumb while it is shown; at most three toasts; translucent and pointer-transparent during a Node or Bit drag (F12) |
-| `toast` | One toast, `data-toast-kind="success|warning|error"` | The status tokens above; icon ✓, `!` or Lucide `wifi-off` (offline). `sonner` takes no `data-*` props, so `data-toast-kind` is realized by `sonner`'s own `data-type` (same values) on `[data-sonner-toast]`, and `toast-stack` by the `.toast-stack` class on its list (Task 244) |
+| `toast` | One toast, `data-toast-kind="success|warning|error"` | The status tokens above; icon ✓, `!` or Lucide `wifi-off` (offline). `sonner` takes no `data-*` props, so `data-toast-kind` is realized by `sonner`'s own `data-type` (same values) on `[data-sonner-toast]`, and `toast-stack` by the `.toast-stack` class on its list (Task 244). **From Task 282** the toast is the toast part (`toast-part.tsx`) inside `sonner`'s stack, raised through `toast.custom()`: `data-surface="toast"`, `data-tone="fail"` on a failure (no tone on a success or warning), the kind shown by the icon (`data-toast-icon` `check`, `exclamation`, `wifi-off`), the close `data-part="close"`; `sonner`'s `data-type` is gone |
 | `home-button` | Sidebar Home button (F21) | Sidebar icon-button size and focus ring of its neighbours, top-most; `aria-current="page"` on L0; briefly emphasized when the breadcrumb folds into it (F23) |
 | `breadcrumb-reveal` | The revealed breadcrumb surface over the grid's top-left (F22–F25) | Segments and the deadline chip in one row; only segments and the chip take the pointer; above cards, below the drag overlay, popovers, dialogs, the Bit popup and the palette; its resting look during a drag (no added transparency) with the chip hidden |
 | `breadcrumb-drop-target` | The ancestor segment under the pointer during a drag (F24) | A light hover-level signal on that segment only; other ancestors are not marked |
@@ -1964,7 +2089,7 @@ size and theme CSS. The option sheet is scratch and not committed.
 | Placement and slots (FB-5) | Breakdown row: the third grid column of `.triage-fixed-breakdown-row` (`10rem`, the old success slot) becomes `22px`; `.breakdown-success-slot` loses its inline padding and centres the icon; the column is always reserved. Staging Node card: the icon sits at `top: 4px; right: 4px` inside the card. Staging Bit row: `right: 8px`, vertically centred. Add field: inside the field at `right: 8px`, vertically centred, with `padding-inline-end: 30px` on the field. |
 | Explorer Newly Undo slot (FB-6) | The existing `.newly-undo-action` button keeps its shape, minimum size and theme CSS (width and focus target unchanged); only its content changes: the `Undo2` icon, then the 12px loader, `?` (enabled, Check again) or `!` (`aria-disabled="true"`, focusable, never `disabled`). |
 | Inline editors (FB-7) | The icon is the first child of `.triage-inline-editor__actions` in a 22px box, where the progress sentence sits today. Loader: Save and Cancel are `disabled`. `!`: the editor field takes the emphasis above and Save stays enabled. No text for unsaved changes. |
-| Toast surface (FB-9) | `sonner` DOM kept, restyled through `data-type`: `background: hsl(var(--status-{kind}-surface))`, `color: hsl(var(--status-{kind}-foreground))`, `border: 1px solid hsl(var(--status-{kind}-border))`, `border-radius: 12px`, `box-shadow: var(--theme-shadow)`, `--theme-font`. `retro-mac` shows `border-radius: 0` and `box-shadow: 2px 2px 0 hsl(var(--foreground))`; per-theme finishing otherwise belongs to the theme stage. Width 356px, 8px between toasts, 16px padding, 13px text. The icon is 16px in an 18px box in `hsl(var(--status-{kind}))`: a check (stroke 3) for success, `!` for failure and for a warning that is not offline, Lucide `wifi-off` for the offline write-attempt warning. Warning and failure toasts carry a `×` close control. The stack position is F12. |
+| Toast surface (FB-9) | **Amended (user, 2026-12-19, Task 279 Q4 A):** every kind takes the board's ink toast — `--toast-surface` `--foreground`, `--toast-foreground` `--background`, `--toast-border` `--foreground`, `border-radius: var(--toast-radius)` (8px), `box-shadow: var(--toast-shadow)` — and the kind shows only in the icon colour `--status-{kind}-on-ink`; the close control takes the `--focus-ring-inverse` outline. The board draws a lime action (Undo) button; no toast has an action yet, so its look comes with the first one (the menus phase). The rest of this row stands (DOM, icon shapes, close control, gap, position); width 356px and 16px padding stay until Task 282 restyles the toast with the token table's `--toast-max-width` and `--toast-padding`. **Task 282:** the DOM is now the toast part inside `sonner`'s stack (the `toast` role above): as wide as its text up to `--toast-max-width` (400px), `--toast-padding`, the icon 17px (`--toast-icon-size`), the close a 14px Lucide × (`--toast-close-size`); the icon shapes, the close only on warnings and failures, the 8px gap between toasts and the position stand. Original 2026-10-23 text: `sonner` DOM kept, restyled through `data-type`: `background: hsl(var(--status-{kind}-surface))`, `color: hsl(var(--status-{kind}-foreground))`, `border: 1px solid hsl(var(--status-{kind}-border))`, `border-radius: 12px`, `box-shadow: var(--theme-shadow)`, `--theme-font`. `retro-mac` shows `border-radius: 0` and `box-shadow: 2px 2px 0 hsl(var(--foreground))`; per-theme finishing otherwise belongs to the theme stage. Width 356px, 8px between toasts, 16px padding, 13px text. The icon is 16px in an 18px box in `hsl(var(--status-{kind}))`: a check (stroke 3) for success, `!` for failure and for a warning that is not offline, Lucide `wifi-off` for the offline write-attempt warning. Warning and failure toasts carry a `×` close control. The stack position is F12. |
 | Home landing emphasis (FB-10) | When the breadcrumb folds into Home (F23), the Home button runs once, starting when the fold ends (0.35s after the fold starts), 0.6s ease-out: `box-shadow` from `0 0 0 0 hsl(var(--primary) / 0.7)` to `0 0 0 10px hsl(var(--primary) / 0)` and `background-color` from `hsl(var(--primary) / 0.14)` to transparent. No size change. Reduced motion: no movement, a static `0 0 0 2px hsl(var(--primary))` ring with `hsl(var(--primary) / 0.12)` background for the same 0.6s. |
 | Breadcrumb reveal surface (FB-11) | The surface is unchanged from today: `h-8 rounded-lg border border-border/40 bg-background/80 shadow-sm backdrop-blur-md`. Structure (checked by the user on the option sheet, in the user's browser, 2026-10-23): `clip-path` and the `translateX` run on a wrapper element around the breadcrumb surface, and the opacity runs on the surface itself. They must not run on the element that has `backdrop-filter`: there the user saw a finished card fade in and out at 0.25× speed instead of unfolding from the left edge. Unfold from Home: 0.26s `cubic-bezier(0.2, 0.7, 0.2, 1)`, `clip-path: inset(0 100% 0 0)` to `inset(0)`, opacity 0.2 to 1 and `translateX(-8px)` to 0, from the left edge. Fold into Home (F23): the exact reverse of the unfold, 0.35s with the same `cubic-bezier(0.2, 0.7, 0.2, 1)`: `clip-path: inset(0)` to `inset(0 100% 0 0)` and `translateX(0)` to `translateX(-8px)`, towards the left edge; opacity goes 1 to 0 linearly and reaches 0 at 0.3s, inside the fold, so the fade is part of it and not a separate step. The Home landing emphasis below starts when the fold ends, 0.35s after the fold starts. Reduced motion: no movement; the breadcrumb appears and disappears in place (SPEC §Breadcrumb reveal and Home button). |
 | Drag translucency (FB-12) | During a Node or Bit drag the toast stack is at `opacity: 0.5`; the breadcrumb surface keeps full opacity, since `opacity` on the surface also halved the segment drop signal (FB-13) (user, 2026-10-31, Task 248). Both pass the pointer through, except the breadcrumb segments (drop targets); the deadline chip is hidden. |
@@ -2192,7 +2317,7 @@ Components consume `--grid-node-*` vars unchanged. No component edits are needed
   --color-urgency-badge: hsl(var(--urgency-badge));
 
   /* ── Fonts — generates font-sans, font-mono utilities ── */
-  --font-sans: var(--font-geist-sans), -apple-system, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), "Pretendard Variable 96", -apple-system, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
 
   /* ── Spacing — generates w-*, p-*, m-*, gap-* utilities ── */
@@ -2343,46 +2468,28 @@ above, with no movement under reduced motion.
 
 ## Font Loading
 
-| Font | Loading Method | CSS Variable | Tailwind Class |
+From Task 279 (Visual Stage Contract "Fonts"). `src/app/layout.tsx` loads:
+
+| Font | Loading method | CSS variable / family | Read by |
 |------|---------------|-------------|----------------|
-| Geist Sans | `next/font/local` via `geist` package | `--font-geist-sans` | `font-sans` |
+| Hanken Grotesk | `next/font/google` (variable, latin; `adjustFontFallback: false`, so no Arial fallback sits before the Korean face) | `--font-hanken` | `--font-sans` (`font-sans`, the body), `--theme-font` |
+| Pretendard Variable 96 | `src/app/fonts/pretendard-96.css`, generated by `scripts/fonts/pretendard-96.mjs` from the `pretendard` package's dynamic-subset files (92 `unicode-range` chunks; only the chunks a page uses load) with `size-adjust: 96%`; rerun after a `pretendard` upgrade | `"Pretendard Variable 96"` | after Hanken in `--font-sans` and `--theme-font`: Korean glyphs |
 | Geist Mono | `next/font/local` via `geist` package | `--font-geist-mono` | `font-mono` |
-| Inter | `next/font/google` | `--font-inter` | consumed through `--theme-font` |
-| Space Mono | `next/font/google` | `--font-space-mono` | consumed through `--theme-font` |
+| Inter | `next/font/google`, `preload: false` | `--font-inter` | hidden themes' `--theme-font` |
+| Space Mono | `next/font/google`, `preload: false` | `--font-space-mono` | hidden themes' `--theme-font` |
 
 **Wiring chain:**
 
 ```
-Geist Sans: geist/font (next/font) → --font-geist-sans (on <html>) → font-sans (Tailwind) → className="font-sans"
-Geist Mono: geist/font/mono (next/font) → --font-geist-mono (on <html>) → font-mono (Tailwind) → className="font-mono"
-Batch 2 display fonts: next/font/google → --font-* variables (on <html>) → --theme-font → theme-aware surfaces
+Latin:   next/font/google Hanken_Grotesk → --font-hanken (on <html>) → --font-sans / --theme-font
+Korean:  generated 96 % face of the pretendard files → "Pretendard Variable 96" (after Hanken, so Hangul falls through to it)
+Mono:    geist/font/mono → --font-geist-mono → font-mono
 ```
 
-**Root layout font loading** (after Task 241; Playfair Display and VT323 load
-until then):
-
-```tsx
-// src/app/layout.tsx
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
-import { Inter, Space_Mono } from "next/font/google";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const spaceMono = Space_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-space-mono" });
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html
-      lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable} ${inter.variable} ${spaceMono.variable}`}
-    >
-      <body className="font-sans">
-        {children}
-      </body>
-    </html>
-  );
-}
-```
+Body text breaks Korean by word (`word-break: keep-all`) with `overflow-wrap: break-word`, so a
+run with no break point wraps instead of overflowing, while minimum widths stay word-sized (a slot
+grows rather than breaking its words). Geist Sans is no longer loaded (nothing read it). Licences (SIL OFL 1.1) ship with the app in
+`public/licenses/` (`pretendard-OFL.txt`, `hanken-grotesk-OFL.txt`).
 
 ---
 

@@ -1,47 +1,47 @@
 번호	화면	자리	영문 원문	지금 한글	제안 한글	확정	영문 확정	확정 출처	상태	근거 · 출처	폭	나온 곳 수	대표 장면	메모
-공통-1	공통	글	high	높음	높음	높음		규칙	시험 번역	시험 번역 ko-ui.ts		104	http://localhost:5200/#/menu/default/node-point	②-가 2 중요도
-공통-2	공통	메뉴	Open	열기	열기	열기		제안	시험 번역	시험 번역 ko-ui.ts		74	http://localhost:5200/#/menu/default/node-point	
-공통-3	공통	글	low	낮음	낮음	낮음		규칙	시험 번역	시험 번역 ko-ui.ts		70	http://localhost:5200/#/menu/default/node-point	②-가 2 중요도
-공통-4	공통	메뉴	Move to Trash	휴지통으로 이동	휴지통으로 이동	휴지통으로 이동		제안	시험 번역	시험 번역 ko-ui.ts		52	http://localhost:5200/#/menu/default/node-point	
-공통-5	공통	메뉴	Edit	수정	수정	수정		제안	시험 번역	시험 번역 ko-ui.ts		50	http://localhost:5200/#/menu/default/node-point	
-공통-6	공통	메뉴	Mark as complete	완료로 표시	완료로 표시	완료로 표시		제안	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/menu/default/bit-point	
-공통-7	공통	글	Add a step…	단계 추가…	단계 추가…	단계 추가…		제안	시험 번역	이름 바꾸기 층(rename.ts)		26	http://localhost:5200/#/task/default/open	
-공통-8	공통	글	Move	이동	이동	이동		제안	시험 번역	화면 파일 글		24	http://localhost:5200/#/calendar/default/create	(키 안내 ↑↓ 이동) — 기본 만들기 창의 "Move"도 이것으로
-공통-9	공통	메뉴	Add Bit	할 일 추가	할 일 추가	할 일 추가		제안	시험 번역	시험 번역 ko-ui.ts		20	http://localhost:5200/#/sidebar/default/add-open	(+ 메뉴)
-공통-10	공통	단추	Restore	복원	복원	복원		제안	시험 번역	화면 파일 글		20	http://localhost:5200/#/menu/default/trash-point	
-공통-11	공통	글	Search projects	프로젝트 검색	프로젝트 검색	프로젝트 검색		제안	시험 번역	화면 파일 글		18	http://localhost:5200/#/create/default/from-calendar	
-공통-12	공통	메뉴	Add Scratch	아이디어 추가	아이디어 추가	아이디어 추가		제안	시험 번역	시험 번역 ko-ui.ts		16	http://localhost:5200/#/sidebar/default/add-open	이름(아이디어)은 정해짐, "… 추가" 꼴은 작업자 글
-공통-13	공통	메뉴	Add Node	프로젝트 추가	프로젝트 추가	프로젝트 추가		제안	시험 번역	시험 번역 ko-ui.ts		16	http://localhost:5200/#/sidebar/default/add-open	이름(프로젝트)은 정해짐, "… 추가" 꼴은 작업자 글
-공통-14	공통	꼬리표	Was due	마감	마감	마감일		퍼뜨림	시험 번역	화면 파일 글		16	http://localhost:5200/#/calendar/default/create	퍼뜨림: 아카이브-12 · 되물음 답(날짜 이름은 -일 꼴: 보관일 · 마감일 · 삭제일 · 영구 삭제일)
-공통-15	공통	꼬리표	Add to Favorites	즐겨찾기에 추가	즐겨찾기에 추가	즐겨찾기에 추가		제안	시험 번역	화면 파일 글		14	http://localhost:5200/#/sidebar/default/drag-node	
-공통-16	공통	읽기 글(aria)	Close	닫기	닫기				시험 번역	시험 번역 ko-ui.ts		114	http://localhost:5200/#/toast/default/trash-one	
+공통-1	공통	글	high	높음	높음	높음	High	규칙	시험 번역	시험 번역 ko-ui.ts		104	http://localhost:5200/#/menu/default/node-point	②-가 2 중요도
+공통-2	공통	메뉴	Open	열기	열기	열기	Open	제안	시험 번역	시험 번역 ko-ui.ts		74	http://localhost:5200/#/menu/default/node-point	
+공통-3	공통	글	low	낮음	낮음	낮음	Low	규칙	시험 번역	시험 번역 ko-ui.ts		70	http://localhost:5200/#/menu/default/node-point	②-가 2 중요도
+공통-4	공통	메뉴	Move to Trash	휴지통으로 이동	휴지통으로 이동	휴지통으로 이동	Move to Trash	제안	시험 번역	시험 번역 ko-ui.ts		52	http://localhost:5200/#/menu/default/node-point	
+공통-5	공통	메뉴	Edit	수정	수정	수정	Edit	제안	시험 번역	시험 번역 ko-ui.ts		50	http://localhost:5200/#/menu/default/node-point	
+공통-6	공통	메뉴	Mark as complete	완료로 표시	완료로 표시	완료로 표시	Mark as done	제안	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/menu/default/bit-point	
+공통-7	공통	글	Add a step…	단계 추가…	단계 추가…	단계 추가…	Add step…	제안	시험 번역	이름 바꾸기 층(rename.ts)		26	http://localhost:5200/#/task/default/open	
+공통-8	공통	글	Move	이동	이동	이동	Move	제안	시험 번역	화면 파일 글		24	http://localhost:5200/#/calendar/default/create	(키 안내 ↑↓ 이동) — 기본 만들기 창의 "Move"도 이것으로
+공통-9	공통	메뉴	Add Bit	할 일 추가	할 일 추가	할 일 추가	Add task	제안	시험 번역	시험 번역 ko-ui.ts		20	http://localhost:5200/#/sidebar/default/add-open	(+ 메뉴)
+공통-10	공통	단추	Restore	복원	복원	복원	Restore	제안	시험 번역	화면 파일 글		20	http://localhost:5200/#/menu/default/trash-point	
+공통-11	공통	글	Search projects	프로젝트 검색	프로젝트 검색	프로젝트 검색	Search projects	제안	시험 번역	화면 파일 글		18	http://localhost:5200/#/create/default/from-calendar	
+공통-12	공통	메뉴	Add Scratch	아이디어 추가	아이디어 추가	아이디어 추가	Add idea	제안	시험 번역	시험 번역 ko-ui.ts		16	http://localhost:5200/#/sidebar/default/add-open	이름(아이디어)은 정해짐, "… 추가" 꼴은 작업자 글
+공통-13	공통	메뉴	Add Node	프로젝트 추가	프로젝트 추가	프로젝트 추가	Add project	제안	시험 번역	시험 번역 ko-ui.ts		16	http://localhost:5200/#/sidebar/default/add-open	이름(프로젝트)은 정해짐, "… 추가" 꼴은 작업자 글
+공통-14	공통	꼬리표	Was due	마감	마감	마감일	Due date	퍼뜨림	시험 번역	화면 파일 글		16	http://localhost:5200/#/calendar/default/create	퍼뜨림: 아카이브-12 · 되물음 답(날짜 이름은 -일 꼴: 보관일 · 마감일 · 삭제일 · 영구 삭제일)
+공통-15	공통	꼬리표	Add to Favorites	즐겨찾기에 추가	즐겨찾기에 추가	즐겨찾기에 추가	Add to favorites	제안	시험 번역	화면 파일 글		14	http://localhost:5200/#/sidebar/default/drag-node	
+공통-16	공통	읽기 글(aria)	Close	닫기	닫기	닫기	Close	사용자	시험 번역	시험 번역 ko-ui.ts		114	http://localhost:5200/#/toast/default/trash-one	
 공통-17	공통	읽기 글(aria)	More actions	더 보기	더 보기				시험 번역	시험 번역 ko-ui.ts		60	http://localhost:5200/#/menu/default/node-point	
 공통-18	공통	읽기 글(aria)	Delete "Collect last year's numbers"	Delete "{이름}"	'{이름}' 삭제				시험 번역	화면 파일 글		24	http://localhost:5200/#/task/default/open	예: Delete "자료 모으기" · Delete "초안 쓰기" · Delete "검토 받기"
-공통-19	공통	단추		Newest	최신순	최신순		제안	새 제안	화면 파일 글		248	http://localhost:5200/#/ideas/default/rest	정렬 단추(아카이브의 "최신순 · 오래된순 · 이름순"과 같게)
-공통-20	공통	단추		Home	홈	홈		제안	새 제안	화면 파일 글		226	http://localhost:5200/#/create/default/from-calendar	
-공통-21	공통	꼬리표	4 items	{n} items	{n}개	항목 {n}개		되물음	새 제안	화면 파일 글		156	http://localhost:5200/#/calendar/default/week	되물음 답 "counts as 항목 3개" · 개수 꼬리표 예: 0 items · 4 items · 2 items
-공통-22	공통	단추		Edit	수정	수정		제안	새 제안	화면 파일 글		148	http://localhost:5200/#/task/default/menu	
-공통-23	공통	글		More below	아래에 더 있어요	아래에 더 있어요		제안	새 제안	화면 파일 글		142	http://localhost:5200/#/task/default/long	스크롤 신호. 시험 번역 "아래에 더 있음"보다 해요체
-공통-24	공통	글		high	높음	높음		규칙	새 제안	화면 파일 글		138	http://localhost:5200/#/grid/default/project	②-가 2 중요도 · 중요도 꼬리표(카드 · 창). 시험 번역 "높음"이 이미 있는 화면과 맞춤
-공통-25	공통	글	D-1	low	낮음	낮음		규칙	새 제안	화면 파일 글		114	http://localhost:5200/#/grid/default/project	②-가 2 중요도
-공통-26	공통	글	D-2	mid	보통	보통		규칙	새 제안	화면 파일 글		112	http://localhost:5200/#/grid/default/project	②-가 2 중요도
-공통-27	공통	단추		Cancel	취소	취소		제안	새 제안	화면 파일 글		76	http://localhost:5200/#/create/default/bit-new	
-공통-28	공통	단축키 표시		esc	Esc	Esc		제안	새 제안	화면 파일 글		74	http://localhost:5200/#/create/default/scratch	키 이름은 그대로(대문자로 맞춤)
-공통-29	공통	단축키 표시		Esc	Esc	Esc		제안	새 제안	화면 파일 글		70	http://localhost:5200/#/grid/default/home-qa-esc	키 이름은 그대로
-공통-30	공통	꼬리표		{n} item	{n}개	항목 {n}개		되물음	새 제안	화면 파일 글		60	http://localhost:5200/#/calendar/default/week	되물음 답 "counts as 항목 3개" · 예: 1 item
-공통-31	공통	단추		Week	이번 주	이번 주		제안	새 제안	화면 파일 글	폭: 지금보다 약 10px 김(자리 56px)	56	http://localhost:5200/#/task/default/open	마감 빠른 고르기 알약(오늘 · 이번 주) — 캘린더 만들기 창(52번)의 "이번 주"와 같게. 7일 뒤를 넣는 단추면 "일주일 뒤"(main에 이 단추가 없음 — 하는 일은 판단)
-공통-32	공통	알림		Open	열기	열기		제안	새 제안	화면 파일 글		26	http://localhost:5200/#/task/default/menu	
-공통-33	공통	알림		Undo	되돌리기	되돌리기		제안	새 제안	화면 파일 글		14	http://localhost:5200/#/grid/default/project-newly	알림 단추(시험 번역과 같음)
-공통-34	공통	흐린 이유		Already at the deepest level	이미 가장 깊은 단계예요	이미 가장 깊은 층이에요		사용자	새 제안	화면 파일 글		8	http://localhost:5200/#/task/default/promote-deep	사용자 공통-34(맞춤법: 층이에요) · 흐린 이유(11-14 규칙: 짧게, 온점 없음). 시험 번역과 같게
+공통-19	공통	단추		Newest	최신순	최신순	Newest first	제안	새 제안	화면 파일 글		248	http://localhost:5200/#/ideas/default/rest	정렬 단추(아카이브의 "최신순 · 오래된순 · 이름순"과 같게)
+공통-20	공통	단추		Home	홈	홈	Home	제안	새 제안	화면 파일 글		226	http://localhost:5200/#/create/default/from-calendar	
+공통-21	공통	꼬리표	4 items	{n} items	{n}개	항목 {n}개	{n} items (1 item)	되물음	새 제안	화면 파일 글		156	http://localhost:5200/#/calendar/default/week	되물음 답 "counts as 항목 3개" · 개수 꼬리표 예: 0 items · 4 items · 2 items
+공통-22	공통	단추		Edit	수정	수정	Edit	제안	새 제안	화면 파일 글		148	http://localhost:5200/#/task/default/menu	
+공통-23	공통	글		More below	아래에 더 있어요	아래에 더 있어요	More below	제안	새 제안	화면 파일 글		142	http://localhost:5200/#/task/default/long	스크롤 신호. 시험 번역 "아래에 더 있음"보다 해요체
+공통-24	공통	글		high	높음	높음	High	규칙	새 제안	화면 파일 글		138	http://localhost:5200/#/grid/default/project	②-가 2 중요도 · 중요도 꼬리표(카드 · 창). 시험 번역 "높음"이 이미 있는 화면과 맞춤
+공통-25	공통	글	D-1	low	낮음	낮음	Low	규칙	새 제안	화면 파일 글		114	http://localhost:5200/#/grid/default/project	②-가 2 중요도
+공통-26	공통	글	D-2	mid	보통	보통	Medium	규칙	새 제안	화면 파일 글		112	http://localhost:5200/#/grid/default/project	②-가 2 중요도
+공통-27	공통	단추		Cancel	취소	취소	Cancel	제안	새 제안	화면 파일 글		76	http://localhost:5200/#/create/default/bit-new	
+공통-28	공통	단축키 표시		esc	Esc	Esc	Esc	제안	새 제안	화면 파일 글		74	http://localhost:5200/#/create/default/scratch	키 이름은 그대로(대문자로 맞춤)
+공통-29	공통	단축키 표시		Esc	Esc	Esc	Esc	제안	새 제안	화면 파일 글		70	http://localhost:5200/#/grid/default/home-qa-esc	키 이름은 그대로
+공통-30	공통	꼬리표		{n} item	{n}개	항목 {n}개	{n} items (1 item)	되물음	새 제안	화면 파일 글		60	http://localhost:5200/#/calendar/default/week	되물음 답 "counts as 항목 3개" · 예: 1 item
+공통-31	공통	단추		Week	이번 주	이번 주	This week	제안	새 제안	화면 파일 글	폭: 지금보다 약 10px 김(자리 56px)	56	http://localhost:5200/#/task/default/open	마감 빠른 고르기 알약(오늘 · 이번 주) — 캘린더 만들기 창(52번)의 "이번 주"와 같게. 7일 뒤를 넣는 단추면 "일주일 뒤"(main에 이 단추가 없음 — 하는 일은 판단)
+공통-32	공통	알림		Open	열기	열기	Open	제안	새 제안	화면 파일 글		26	http://localhost:5200/#/task/default/menu	
+공통-33	공통	알림		Undo	되돌리기	되돌리기	Undo	제안	새 제안	화면 파일 글		14	http://localhost:5200/#/grid/default/project-newly	알림 단추(시험 번역과 같음)
+공통-34	공통	흐린 이유		Already at the deepest level	이미 가장 깊은 단계예요	이미 가장 깊은 층이에요	Already at the deepest level	사용자	새 제안	화면 파일 글		8	http://localhost:5200/#/task/default/promote-deep	사용자 공통-34(맞춤법: 층이에요) · 흐린 이유(11-14 규칙: 짧게, 온점 없음). 시험 번역과 같게
 공통-35	공통	읽기 글(aria)		Clear deadline	마감 지우기				새 제안	화면 파일 글		48	http://localhost:5200/#/task/default/open	
 공통-36	공통	읽기 글(aria)		Drag to reorder	끌어서 순서 바꾸기				새 제안	화면 파일 글		24	http://localhost:5200/#/task/default/open	
 공통-37	공통	읽기 글(aria)	Previous week	Previous month	이전 달				새 제안	화면 파일 글		14	http://localhost:5200/#/task/default/deadline	
 공통-38	공통	읽기 글(aria)	Next week	Next month	다음 달				새 제안	화면 파일 글		14	http://localhost:5200/#/task/default/deadline	
-공통-39	공통	꼬리표	Bit	할 일	할 일	할 일		정해짐	정해짐	default-theme DECISION — Everyday names on screen (user, 2026-11-20)		246	http://localhost:5200/#/create/default/bit-new	
-공통-40	공통	꼬리표	Node	프로젝트	프로젝트	프로젝트		정해짐	정해짐	default-theme DECISION — Names after board order 37 (user, 2026-11-20)		244	http://localhost:5200/#/create/default/bit-new	
+공통-39	공통	꼬리표	Bit	할 일	할 일	할 일	Task	정해짐	정해짐	default-theme DECISION — Everyday names on screen (user, 2026-11-20)		246	http://localhost:5200/#/create/default/bit-new	
+공통-40	공통	꼬리표	Node	프로젝트	프로젝트	프로젝트	Project	정해짐	정해짐	default-theme DECISION — Names after board order 37 (user, 2026-11-20)		244	http://localhost:5200/#/create/default/bit-new	
 공통-41	공통	머리글	Book visit dates	방문 날짜 잡기	방문 날짜 잡기	방문 날짜 잡기		정해짐	정해짐	default-theme DECISION — Story card ③ headers (user, 2026-11-27)		68	http://localhost:5200/#/calendar/default/week	
-공통-42	공통	메뉴	Promote to Node	프로젝트로 올리기	프로젝트로 올리기	프로젝트로 올리기		정해짐	정해짐	default-theme DECISION — Replay		44	http://localhost:5200/#/task/default/menu	
-공통-43	공통	단추	Cancel	취소	취소	취소		정해짐	정해짐	default-theme DECISION — No draft state — settled (user, 2026-11-24, the session's proposal)		34	http://localhost:5200/#/grid/default/home-qa-ask-esc	
+공통-42	공통	메뉴	Promote to Node	프로젝트로 올리기	프로젝트로 올리기	프로젝트로 올리기	Turn into project	정해짐	정해짐	default-theme DECISION — Replay		44	http://localhost:5200/#/task/default/menu	
+공통-43	공통	단추	Cancel	취소	취소	취소	Cancel	정해짐	정해짐	default-theme DECISION — No draft state — settled (user, 2026-11-24, the session's proposal)		34	http://localhost:5200/#/grid/default/home-qa-ask-esc	
 사이드바-1	사이드바	꼬리표	Home	홈	홈	홈		제안	시험 번역	화면 파일 글		530	http://localhost:5200/#/grid/default/project-crumb	
 사이드바-2	사이드바	꼬리표	Trash	휴지통	휴지통	휴지통		제안	시험 번역	화면 파일 글		467	http://localhost:5200/#/theme/default/modal	사이드바 이름(그대로)
 사이드바-3	사이드바	꼬리표	Account	계정	계정	계정		제안	시험 번역	화면 파일 글		465	http://localhost:5200/#/theme/default/modal	사이드바 이름(그대로)
@@ -1080,46 +1080,46 @@ Grid-27	Grid 화면	창 글	Splitting things too finely makes them harder to sta
 안내-149	안내	글		이전 · 다음 주(월간은 달)로 이동하기	이전 · 다음 주(월간은 달)로 이동하기	이전 · 다음 주(월간은 달)로 이동하기		정해짐(53-S)	정해짐	53-S 단축키 표 "캘린더" 묶음(← →)		2	http://localhost:5200/#/guide/default/shortcuts	영문(작업자 안): Go to the previous or next week (month in Monthly)
 안내-150	안내	글		주간 · 월간 보기로 바꾸기	주간 · 월간 보기로 바꾸기	주간 · 월간 보기로 바꾸기		정해짐(53-S)	정해짐	53-S 단축키 표 "캘린더" 묶음(W M)		2	http://localhost:5200/#/guide/default/shortcuts	영문(작업자 안): Switch to Weekly or Monthly
 안내-151	안내	말풍선 · 안내		시간이 없는 일정은 상단 종일 영역에, 시간이 정해진 일정은 그 아래에 순서대로 보여요	시간이 없는 일정은 상단 종일 영역에, 시간이 정해진 일정은 그 아래에 순서대로 보여요	시간이 없는 일정은 상단 종일 영역에, 시간이 정해진 일정은 그 아래에 순서대로 보여요		정해짐(53-Q)	정해짐	korean-first "종일 goes on top" (53-Q) — 시안 세션 안, 사용자 확인 전		2	http://localhost:5200/#/guide/default/calendar/1	캘린더 안내 1 ②([다음]을 눌러야 보여 장면 뽑기에는 안 나옴 — guide52/cal52g.tsx T.view2, 두 줄 · "종일" 굵게) · 영문(작업자 안): Untimed items sit in the All day area at the top, timed ones line up in order below
-날짜-1	날짜 · 숫자	날짜 · 숫자	Date	{월} {n}	{m}월 {n}일	{m}월 {n}일		규칙	새 제안	화면 파일 글		742	http://localhost:5200/#/grid/default/home	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Nov 28 → 11월 28일. 카드 꼬리표 폭(Ink 1칸)에 "11월 28일"이 들어가는지 확인 필요 — 좁으면 "11.28" 예: Dec 4 · Nov 28 · Nov 15 · main D-LOCALE과 함께 정함
-날짜-2	날짜 · 숫자	날짜 · 숫자	D-2	D-{n}	D-{n}	D-{n}		규칙	새 제안	화면 파일 글		612	http://localhost:5200/#/grid/default/home	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 마감 임박 표시 — 한국에서도 그대로 읽힘(그대로 제안) 예: D-5 · D-1 · D-2 · main D-LOCALE과 함께 정함
-날짜-3	날짜 · 숫자	날짜 · 숫자		LATE	마감지남	마감지남		규칙	새 제안	화면 파일 글		380	http://localhost:5200/#/sidebar/default/drawer-open	②-가 1 · Ink 할 일 꼬리표(대문자 영문) — Default 프로젝트 카드의 "마감지남"(정해짐)과 같게 · main D-LOCALE과 함께 정함
-날짜-4	날짜 · 숫자	날짜 · 숫자	D-1	D-DAY	D-DAY	D-DAY		규칙	새 제안	화면 파일 글		236	http://localhost:5200/#/grid/default/project	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 제안(한글 "오늘 마감"은 꼬리표 폭에 김) · main D-LOCALE과 함께 정함
-날짜-5	날짜 · 숫자	날짜 · 숫자		Added {n}d ago	{n}일 전 추가	{n}일 전 추가		규칙	새 제안	화면 파일 글		146	http://localhost:5200/#/ideas/default/rest	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Added 2d ago · main D-LOCALE과 함께 정함
-날짜-6	날짜 · 숫자	날짜 · 숫자		{n}d	{n}일	{n}일		규칙	새 제안	화면 파일 글		142	http://localhost:5200/#/ideas/default/rest	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 아이디어 나이(2d) → 2일 예: 2d · 3d · 5d · main D-LOCALE과 함께 정함
-날짜-7	날짜 · 숫자	날짜 · 숫자		Today	오늘	오늘		규칙	새 제안	화면 파일 글		124	http://localhost:5200/#/task/default/open	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · main D-LOCALE과 함께 정함
-날짜-8	날짜 · 숫자	날짜 · 숫자		{n}d left	{n}일 남음	{n}일 남음		규칙	새 제안	화면 파일 글		98	http://localhost:5200/#/trash/default/rest	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 휴지통 남은 날 예: 30d left · 29d left · 23d left · main D-LOCALE과 함께 정함
-날짜-9	날짜 · 숫자	날짜 · 숫자		In {n} days · {월} {n}	{n}일 뒤 · {m}월 {n}일	{n}일 뒤 · {m}월 {n}일		규칙	새 제안	화면 파일 글		98	http://localhost:5200/#/trash/default/rest	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: In 30 days · Dec 16 · In 29 days · Dec 15 · In 13 days · Nov 29 · main D-LOCALE과 함께 정함
-날짜-10	날짜 · 숫자	날짜 · 숫자	4 rows	줄 {n}개	줄 {n}개	줄 {n}개		규칙	새 제안	이름 바꾸기 층(rename.ts)		90	http://localhost:5200/#/trash/default/rest	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 줄 4개 · main D-LOCALE과 함께 정함
-날짜-11	날짜 · 숫자	날짜 · 숫자	Tomorrow	내일	내일	내일		규칙	새 제안	시험 번역 ko-ui.ts		86	http://localhost:5200/#/account/default/signed	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · main D-LOCALE과 함께 정함
-날짜-12	날짜 · 숫자	날짜 · 숫자		Late	늦음	마감지남		규칙	새 제안	화면 파일 글		75	http://localhost:5200/#/sidebar/default/cur-home	②-가 1 · 마감 지난 표시 — 프로젝트 카드는 "마감지남"(정해짐, 11-19)과 하나로 할지 판단 · main D-LOCALE과 함께 정함
-날짜-13	날짜 · 숫자	날짜 · 숫자		{요일}	일 · 월 · 화 · 수 · 목 · 금 · 토	일 · 월 · 화 · 수 · 목 · 금 · 토		규칙	새 제안	화면 파일 글		72	http://localhost:5200/#/task/default/deadline	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 요일 머리(Su Mo …) — 주는 일요일부터(11-15) 예: Su · Mo · Tu · main D-LOCALE과 함께 정함
-날짜-14	날짜 · 숫자	날짜 · 숫자	Late	늦음	마감지남	마감지남		규칙	새 제안	시험 번역 ko-ui.ts		69	http://localhost:5200/#/menu/default/node-point	②-가 1 · 시험 번역 "늦음"과 정해진 "마감지남"이 화면마다 섞임 — 하나로(판단: 정해진 "마감지남") · main D-LOCALE과 함께 정함
-날짜-15	날짜 · 숫자	날짜 · 숫자		{월이름}	{m}월	{m}월		규칙	새 제안	화면 파일 글		66	http://localhost:5200/#/calendar/default/week	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: November → 11월 예: November · main D-LOCALE과 함께 정함
-날짜-16	날짜 · 숫자	날짜 · 숫자		{n} AM	오전 {h}시	오전 {h}시		규칙	새 제안	화면 파일 글		60	http://localhost:5200/#/calendar/default/week	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 캘린더 시간 줄 예: 10 AM · main D-LOCALE과 함께 정함
-날짜-17	날짜 · 숫자	날짜 · 숫자		{n} PM	오후 {h}시	오후 {h}시		규칙	새 제안	화면 파일 글		60	http://localhost:5200/#/calendar/default/week	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 3 PM · 2 PM · main D-LOCALE과 함께 정함
-날짜-18	날짜 · 숫자	날짜 · 숫자		{n}:{n} PM	오후 {h}:{mm}	오후 {h}:{mm}		규칙	새 제안	화면 파일 글		42	http://localhost:5200/#/task/default/open	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 5:00 PM → 오후 5:00 예: 5:00 PM · 2:00 PM · main D-LOCALE과 함께 정함
-날짜-19	날짜 · 숫자	날짜 · 숫자		{월} {n} · {n} days ago	{m}월 {n}일 · {n}일 전	{m}월 {n}일 · {n}일 전		규칙	새 제안	화면 파일 글		40	http://localhost:5200/#/trash/default/soon	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Oct 17 · 30 days ago · Oct 30 · 17 days ago · Nov 9 · 7 days ago · main D-LOCALE과 함께 정함
-날짜-20	날짜 · 숫자	날짜 · 숫자		Today, {n}:{n} · {n} hour ago	오늘 {h}:{mm} · {n}시간 전	오늘 {h}:{mm} · {n}시간 전		규칙	새 제안	화면 파일 글		34	http://localhost:5200/#/trash/default/rest	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Today, 11:02 · 1 hour ago · main D-LOCALE과 함께 정함
-날짜-21	날짜 · 숫자	날짜 · 숫자	Level 1	{n}층	{n}층	{n}층		규칙	새 제안	화면 파일 글		22	http://localhost:5200/#/archive/default/read	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · (아카이브 트리 층) — 아이디어 아래 지도 "Level 1"과 말을 맞출지 판단 예: 1층 · 2층 · 3층 · main D-LOCALE과 함께 정함
-날짜-22	날짜 · 숫자	날짜 · 숫자		{월} {n}, {n}:{n} PM	{m}월 {n}일 오후 {h}:{mm}	{m}월 {n}일 오후 {h}:{mm}		규칙	새 제안	화면 파일 글		20	http://localhost:5200/#/task/default/open	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Nov 13, 2:00 PM · main D-LOCALE과 함께 정함
-날짜-23	날짜 · 숫자	날짜 · 숫자	2 of 7	{n} of {n}	{n} / {n}	{n} / {n}		규칙	새 제안	화면 파일 글		18	http://localhost:5200/#/ideas/default/search	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 1 of 7 → 1 / 7(안내 진행 "2 / 5"와 같은 꼴, 11-20) 예: 0 of 7 · 1 of 7 · 1 of 2 · main D-LOCALE과 함께 정함
-날짜-24	날짜 · 숫자	날짜 · 숫자	5 tasks	할 일 {n}	할 일 {n}개	할 일 {n}개		규칙	새 제안	화면 파일 글		18	http://localhost:5200/#/archive/default/grid	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 할 일 5 · 할 일 4 · 할 일 3 · main D-LOCALE과 함께 정함
-날짜-25	날짜 · 숫자	날짜 · 숫자		Yesterday, {n}:{n} · {n} day ago	어제 {h}:{mm} · {n}일 전	어제 {h}:{mm} · {n}일 전		규칙	새 제안	화면 파일 글		18	http://localhost:5200/#/trash/default/menu-key	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Yesterday, 18:20 · 1 day ago · main D-LOCALE과 함께 정함
-날짜-26	날짜 · 숫자	날짜 · 숫자	Today	오늘	오늘	오늘		규칙	새 제안	화면 파일 글		12	http://localhost:5200/#/calendar/default/create	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · main D-LOCALE과 함께 정함
-날짜-27	날짜 · 숫자	날짜 · 숫자	Steps 2	단계 {n}	단계 {n}개	단계 {n}개		규칙	새 제안	이름 바꾸기 층(rename.ts)		12	http://localhost:5200/#/trash/default/soon	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 단계 2 · 단계 3 · main D-LOCALE과 함께 정함
-날짜-28	날짜 · 숫자	날짜 · 숫자	Nov 1	{n}월 {n}일	{n}월 {n}일	{n}월 {n}일		규칙	새 제안	화면 파일 글		10	http://localhost:5200/#/archive/default/read	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 11월 1일 · 11월 5일 · 11월 15일 · main D-LOCALE과 함께 정함
-날짜-29	날짜 · 숫자	날짜 · 숫자		{월이름} {n}	{yyyy}년 {m}월	{yyyy}년 {m}월		규칙	새 제안	화면 파일 글		8	http://localhost:5200/#/task/default/deadline	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: November 2026 → 2026년 11월 예: November 2026 · main D-LOCALE과 함께 정함
-날짜-30	날짜 · 숫자	날짜 · 숫자		+{n} more	+{n}개 더	+{n}		사용자	새 제안	화면 파일 글		8	http://localhost:5200/#/calendar/default/month	사용자 Round ③(12-06) "+1개 더" → "+1" · 월간 날짜 칸(53-F) 예: +2 more · +1 more · main D-LOCALE과 함께 정함
-날짜-31	날짜 · 숫자	날짜 · 숫자		Today, {n}:{n} · {n} hours ago	오늘 {h}:{mm} · {n}시간 전	오늘 {h}:{mm} · {n}시간 전		규칙	새 제안	화면 파일 글		8	http://localhost:5200/#/trash/default/scratch	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Today, 9:40 · 3 hours ago · main D-LOCALE과 함께 정함
-날짜-32	날짜 · 숫자	날짜 · 숫자	Breakdown 4	줄 {n}	줄 {n}개	줄 {n}개		규칙	새 제안	이름 바꾸기 층(rename.ts)		8	http://localhost:5200/#/trash/default/scratch	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · "개"가 빠진 곳과 맞춤 예: 줄 4 · main D-LOCALE과 함께 정함
-날짜-33	날짜 · 숫자	날짜 · 숫자	Nov 156/6	{n}월 {n}일{n}/{n}	{n}월 {n}일 · {n}/{n}	{n}월 {n}일{n}/{n}		규칙	새 제안	화면 파일 글		6	http://localhost:5200/#/archive/default/read	날짜와 진행 숫자는 화면에서 따로 — 뽑은 글이 붙은 것(지금 글 그대로) · 날짜 + 진행(붙어 보이는 것은 뽑은 글이 이어진 것) 예: 11월 15일6/6 · 11월 8일2/2 · 11월 9일3/3 · main D-LOCALE과 함께 정함
-날짜-34	날짜 · 숫자	날짜 · 숫자		{월} {n}, {n}	{yyyy}년 {m}월 {n}일	{yyyy}년 {m}월 {n}일		규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/task/default/conflict	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Nov 18, 2026 예: Nov 18, 2026 · Nov 15, 2026 · main D-LOCALE과 함께 정함
-날짜-35	날짜 · 숫자	날짜 · 숫자		{월} {n}, {n}:{n} AM	{m}월 {n}일 오전 {h}:{mm}	{m}월 {n}일 오전 {h}:{mm}		규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/task/default/long	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Nov 14, 10:00 AM · Nov 27, 10:00 AM · main D-LOCALE과 함께 정함
-날짜-36	날짜 · 숫자	날짜 · 숫자		{요일} {n}	{n}일 ({요일})	{n}일 ({요일})		규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/from-calendar	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Mon 16 → 16일 (월). 캘린더 주간 머리 예: Mon 16 · Tue 17 · Wed 18 · main D-LOCALE과 함께 정함
-날짜-37	날짜 · 숫자	날짜 · 숫자	7 shortcuts	{n}개	{n}개	{n}개		규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/calendar/default/month-more	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 4개 · 7개 · main D-LOCALE과 함께 정함
-날짜-38	날짜 · 숫자	날짜 · 숫자		Due {월} {n}	마감 {m}월 {n}일	마감 {m}월 {n}일		규칙	새 제안	화면 파일 글		2	http://localhost:5200/#/grid/default/project-crumb	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Due Nov 15 · main D-LOCALE과 함께 정함
-날짜-39	날짜 · 숫자	날짜 · 숫자		Done {n}m ago · added {n}d ago	{n}분 전 완료 · {n}일 전 추가	{n}분 전 완료 · {n}일 전 추가		규칙	새 제안	화면 파일 글		2	http://localhost:5200/#/ideas/default/done-selected	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Done 2m ago · added 2d ago · main D-LOCALE과 함께 정함
-날짜-40	날짜 · 숫자	날짜 · 숫자		{월} {n}, {n}, {n}:{n} AM	{yyyy}년 {m}월 {n}일 오전 {h}:{mm}	{yyyy}년 {m}월 {n}일 오전 {h}:{mm}		규칙	새 제안	화면 파일 글		2	http://localhost:5200/#/account/default/rs-list	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 백업 시각 예: Nov 16, 2026, 3:12 AM · Nov 15, 2026, 3:12 AM · Nov 14, 2026, 3:12 AM · main D-LOCALE과 함께 정함
-날짜-41	날짜 · 숫자	날짜 · 숫자	5 steps	{n}단계	단계 {n}개	단계 {n}개		규칙	새 제안	화면 파일 글		2	http://localhost:5200/#/guide/default/welcome/guide-list	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 5단계 · main D-LOCALE과 함께 정함
-날짜-42	날짜 · 숫자	날짜 · 숫자		{m}월 {n}일 ({요일}) 오전 {h}:{mm}	{m}월 {n}일 ({요일}) 오전 {h}:{mm}	{m}월 {n}일 ({요일}) 오전 {h}:{mm}		세션 손 고침	정해짐	시안 세션 손 고침(복원 목록 줄 날짜)		2	http://localhost:5200/#/account/default/rs-list	오후도 같은 꼴 · 예: 11월 14일 (토) 오후 9:41 · 11월 16일 (월) 오전 3:12 · main D-LOCALE과 함께 정함
-날짜-43	날짜 · 숫자	날짜 · 숫자		오늘 {h}:{mm} · {n}분 전	오늘 {h}:{mm} · {n}분 전	오늘 {h}:{mm} · {n}분 전		정해짐(②-가 9)	정해짐	②-가 9 꼴(날짜-20 "…시간 전"의 분 판)		2	http://localhost:5200/#/trash/default/rest	예: 오늘 11:40 · 20분 전 · main D-LOCALE과 함께 정함
+날짜-1	날짜 · 숫자	날짜 · 숫자	Date	{월} {n}	{m}월 {n}일	{m}월 {n}일	{month} {day}	규칙	새 제안	화면 파일 글		742	http://localhost:5200/#/grid/default/home	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Nov 28 → 11월 28일. 카드 꼬리표 폭(Ink 1칸)에 "11월 28일"이 들어가는지 확인 필요 — 좁으면 "11.28" 예: Dec 4 · Nov 28 · Nov 15 · main D-LOCALE과 함께 정함
+날짜-2	날짜 · 숫자	날짜 · 숫자	D-2	D-{n}	D-{n}	D-{n}	D-{n}	규칙	새 제안	화면 파일 글		612	http://localhost:5200/#/grid/default/home	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 마감 임박 표시 — 한국에서도 그대로 읽힘(그대로 제안) 예: D-5 · D-1 · D-2 · main D-LOCALE과 함께 정함
+날짜-3	날짜 · 숫자	날짜 · 숫자		LATE	마감지남	마감지남	Overdue	규칙	새 제안	화면 파일 글		380	http://localhost:5200/#/sidebar/default/drawer-open	②-가 1 · Ink 할 일 꼬리표(대문자 영문) — Default 프로젝트 카드의 "마감지남"(정해짐)과 같게 · main D-LOCALE과 함께 정함
+날짜-4	날짜 · 숫자	날짜 · 숫자	D-1	D-DAY	D-DAY	D-DAY	D-DAY	규칙	새 제안	화면 파일 글		236	http://localhost:5200/#/grid/default/project	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 제안(한글 "오늘 마감"은 꼬리표 폭에 김) · main D-LOCALE과 함께 정함
+날짜-5	날짜 · 숫자	날짜 · 숫자		Added {n}d ago	{n}일 전 추가	{n}일 전 추가	Added {n} days ago (Added 1 day ago)	규칙	새 제안	화면 파일 글		146	http://localhost:5200/#/ideas/default/rest	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Added 2d ago · main D-LOCALE과 함께 정함
+날짜-6	날짜 · 숫자	날짜 · 숫자		{n}d	{n}일	{n}일	{n} days (1 day)	규칙	새 제안	화면 파일 글		142	http://localhost:5200/#/ideas/default/rest	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 아이디어 나이(2d) → 2일 예: 2d · 3d · 5d · main D-LOCALE과 함께 정함
+날짜-7	날짜 · 숫자	날짜 · 숫자		Today	오늘	오늘	Today	규칙	새 제안	화면 파일 글		124	http://localhost:5200/#/task/default/open	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · main D-LOCALE과 함께 정함
+날짜-8	날짜 · 숫자	날짜 · 숫자		{n}d left	{n}일 남음	{n}일 남음	{n} days left (1 day left)	규칙	새 제안	화면 파일 글		98	http://localhost:5200/#/trash/default/rest	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 휴지통 남은 날 예: 30d left · 29d left · 23d left · main D-LOCALE과 함께 정함
+날짜-9	날짜 · 숫자	날짜 · 숫자		In {n} days · {월} {n}	{n}일 뒤 · {m}월 {n}일	{n}일 뒤 · {m}월 {n}일	In {n} days · {month} {day} (In 1 day · {month} {day})	규칙	새 제안	화면 파일 글		98	http://localhost:5200/#/trash/default/rest	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: In 30 days · Dec 16 · In 29 days · Dec 15 · In 13 days · Nov 29 · main D-LOCALE과 함께 정함
+날짜-10	날짜 · 숫자	날짜 · 숫자	4 rows	줄 {n}개	줄 {n}개	줄 {n}개	{n} rows (1 row)	규칙	새 제안	이름 바꾸기 층(rename.ts)		90	http://localhost:5200/#/trash/default/rest	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 줄 4개 · main D-LOCALE과 함께 정함
+날짜-11	날짜 · 숫자	날짜 · 숫자	Tomorrow	내일	내일	내일	Tomorrow	규칙	새 제안	시험 번역 ko-ui.ts		86	http://localhost:5200/#/account/default/signed	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · main D-LOCALE과 함께 정함
+날짜-12	날짜 · 숫자	날짜 · 숫자		Late	늦음	마감지남	Overdue	규칙	새 제안	화면 파일 글		75	http://localhost:5200/#/sidebar/default/cur-home	②-가 1 · 마감 지난 표시 — 프로젝트 카드는 "마감지남"(정해짐, 11-19)과 하나로 할지 판단 · main D-LOCALE과 함께 정함
+날짜-13	날짜 · 숫자	날짜 · 숫자		{요일}	일 · 월 · 화 · 수 · 목 · 금 · 토	일 · 월 · 화 · 수 · 목 · 금 · 토	Sun · Mon · Tue · Wed · Thu · Fri · Sat	규칙	새 제안	화면 파일 글		72	http://localhost:5200/#/task/default/deadline	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 요일 머리(Su Mo …) — 주는 일요일부터(11-15) 예: Su · Mo · Tu · main D-LOCALE과 함께 정함
+날짜-14	날짜 · 숫자	날짜 · 숫자	Late	늦음	마감지남	마감지남	Overdue	규칙	새 제안	시험 번역 ko-ui.ts		69	http://localhost:5200/#/menu/default/node-point	②-가 1 · 시험 번역 "늦음"과 정해진 "마감지남"이 화면마다 섞임 — 하나로(판단: 정해진 "마감지남") · main D-LOCALE과 함께 정함
+날짜-15	날짜 · 숫자	날짜 · 숫자		{월이름}	{m}월	{m}월	{month}	규칙	새 제안	화면 파일 글		66	http://localhost:5200/#/calendar/default/week	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: November → 11월 예: November · main D-LOCALE과 함께 정함
+날짜-16	날짜 · 숫자	날짜 · 숫자		{n} AM	오전 {h}시	오전 {h}시	{h} AM	규칙	새 제안	화면 파일 글		60	http://localhost:5200/#/calendar/default/week	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 캘린더 시간 줄 예: 10 AM · main D-LOCALE과 함께 정함
+날짜-17	날짜 · 숫자	날짜 · 숫자		{n} PM	오후 {h}시	오후 {h}시	{h} PM	규칙	새 제안	화면 파일 글		60	http://localhost:5200/#/calendar/default/week	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 3 PM · 2 PM · main D-LOCALE과 함께 정함
+날짜-18	날짜 · 숫자	날짜 · 숫자		{n}:{n} PM	오후 {h}:{mm}	오후 {h}:{mm}	{h}:{mm} PM	규칙	새 제안	화면 파일 글		42	http://localhost:5200/#/task/default/open	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 5:00 PM → 오후 5:00 예: 5:00 PM · 2:00 PM · main D-LOCALE과 함께 정함
+날짜-19	날짜 · 숫자	날짜 · 숫자		{월} {n} · {n} days ago	{m}월 {n}일 · {n}일 전	{m}월 {n}일 · {n}일 전	{month} {day} · {n} days ago ({month} {day} · 1 day ago)	규칙	새 제안	화면 파일 글		40	http://localhost:5200/#/trash/default/soon	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Oct 17 · 30 days ago · Oct 30 · 17 days ago · Nov 9 · 7 days ago · main D-LOCALE과 함께 정함
+날짜-20	날짜 · 숫자	날짜 · 숫자		Today, {n}:{n} · {n} hour ago	오늘 {h}:{mm} · {n}시간 전	오늘 {h}:{mm} · {n}시간 전	Today, {h}:{mm} {ampm} · {n} hours ago (Today, {h}:{mm} {ampm} · 1 hour ago)	규칙	새 제안	화면 파일 글		34	http://localhost:5200/#/trash/default/rest	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Today, 11:02 · 1 hour ago · main D-LOCALE과 함께 정함
+날짜-21	날짜 · 숫자	날짜 · 숫자	Level 1	{n}층	{n}층	{n}층	Level {n}	규칙	새 제안	화면 파일 글		22	http://localhost:5200/#/archive/default/read	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · (아카이브 트리 층) — 아이디어 아래 지도 "Level 1"과 말을 맞출지 판단 예: 1층 · 2층 · 3층 · main D-LOCALE과 함께 정함
+날짜-22	날짜 · 숫자	날짜 · 숫자		{월} {n}, {n}:{n} PM	{m}월 {n}일 오후 {h}:{mm}	{m}월 {n}일 오후 {h}:{mm}	{month} {day}, {h}:{mm} PM	규칙	새 제안	화면 파일 글		20	http://localhost:5200/#/task/default/open	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Nov 13, 2:00 PM · main D-LOCALE과 함께 정함
+날짜-23	날짜 · 숫자	날짜 · 숫자	2 of 7	{n} of {n}	{n} / {n}	{n} / {n}	{n} / {n}	규칙	새 제안	화면 파일 글		18	http://localhost:5200/#/ideas/default/search	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 1 of 7 → 1 / 7(안내 진행 "2 / 5"와 같은 꼴, 11-20) 예: 0 of 7 · 1 of 7 · 1 of 2 · main D-LOCALE과 함께 정함
+날짜-24	날짜 · 숫자	날짜 · 숫자	5 tasks	할 일 {n}	할 일 {n}개	할 일 {n}개	{n} tasks (1 task)	규칙	새 제안	화면 파일 글		18	http://localhost:5200/#/archive/default/grid	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 할 일 5 · 할 일 4 · 할 일 3 · main D-LOCALE과 함께 정함
+날짜-25	날짜 · 숫자	날짜 · 숫자		Yesterday, {n}:{n} · {n} day ago	어제 {h}:{mm} · {n}일 전	어제 {h}:{mm} · {n}일 전	Yesterday, {h}:{mm} {ampm} · {n} days ago (Yesterday, {h}:{mm} {ampm} · 1 day ago)	규칙	새 제안	화면 파일 글		18	http://localhost:5200/#/trash/default/menu-key	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Yesterday, 18:20 · 1 day ago · main D-LOCALE과 함께 정함
+날짜-26	날짜 · 숫자	날짜 · 숫자	Today	오늘	오늘	오늘	Today	규칙	새 제안	화면 파일 글		12	http://localhost:5200/#/calendar/default/create	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · main D-LOCALE과 함께 정함
+날짜-27	날짜 · 숫자	날짜 · 숫자	Steps 2	단계 {n}	단계 {n}개	단계 {n}개	{n} steps (1 step)	규칙	새 제안	이름 바꾸기 층(rename.ts)		12	http://localhost:5200/#/trash/default/soon	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 단계 2 · 단계 3 · main D-LOCALE과 함께 정함
+날짜-28	날짜 · 숫자	날짜 · 숫자	Nov 1	{n}월 {n}일	{n}월 {n}일	{n}월 {n}일	{month} {day}	규칙	새 제안	화면 파일 글		10	http://localhost:5200/#/archive/default/read	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 11월 1일 · 11월 5일 · 11월 15일 · main D-LOCALE과 함께 정함
+날짜-29	날짜 · 숫자	날짜 · 숫자		{월이름} {n}	{yyyy}년 {m}월	{yyyy}년 {m}월	{month} {yyyy}	규칙	새 제안	화면 파일 글		8	http://localhost:5200/#/task/default/deadline	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: November 2026 → 2026년 11월 예: November 2026 · main D-LOCALE과 함께 정함
+날짜-30	날짜 · 숫자	날짜 · 숫자		+{n} more	+{n}개 더	+{n}	+{n}	사용자	새 제안	화면 파일 글		8	http://localhost:5200/#/calendar/default/month	사용자 Round ③(12-06) "+1개 더" → "+1" · 월간 날짜 칸(53-F) 예: +2 more · +1 more · main D-LOCALE과 함께 정함
+날짜-31	날짜 · 숫자	날짜 · 숫자		Today, {n}:{n} · {n} hours ago	오늘 {h}:{mm} · {n}시간 전	오늘 {h}:{mm} · {n}시간 전	Today, {h}:{mm} {ampm} · {n} hours ago (Today, {h}:{mm} {ampm} · 1 hour ago)	규칙	새 제안	화면 파일 글		8	http://localhost:5200/#/trash/default/scratch	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Today, 9:40 · 3 hours ago · main D-LOCALE과 함께 정함
+날짜-32	날짜 · 숫자	날짜 · 숫자	Breakdown 4	줄 {n}	줄 {n}개	줄 {n}개	{n} rows (1 row)	규칙	새 제안	이름 바꾸기 층(rename.ts)		8	http://localhost:5200/#/trash/default/scratch	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · "개"가 빠진 곳과 맞춤 예: 줄 4 · main D-LOCALE과 함께 정함
+날짜-33	날짜 · 숫자	날짜 · 숫자	Nov 156/6	{n}월 {n}일{n}/{n}	{n}월 {n}일 · {n}/{n}	{n}월 {n}일{n}/{n}	{month} {day}{n}/{n}	규칙	새 제안	화면 파일 글		6	http://localhost:5200/#/archive/default/read	날짜와 진행 숫자는 화면에서 따로 — 뽑은 글이 붙은 것(지금 글 그대로) · 날짜 + 진행(붙어 보이는 것은 뽑은 글이 이어진 것) 예: 11월 15일6/6 · 11월 8일2/2 · 11월 9일3/3 · main D-LOCALE과 함께 정함
+날짜-34	날짜 · 숫자	날짜 · 숫자		{월} {n}, {n}	{yyyy}년 {m}월 {n}일	{yyyy}년 {m}월 {n}일	{month} {day}, {yyyy}	규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/task/default/conflict	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Nov 18, 2026 예: Nov 18, 2026 · Nov 15, 2026 · main D-LOCALE과 함께 정함
+날짜-35	날짜 · 숫자	날짜 · 숫자		{월} {n}, {n}:{n} AM	{m}월 {n}일 오전 {h}:{mm}	{m}월 {n}일 오전 {h}:{mm}	{month} {day}, {h}:{mm} AM	규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/task/default/long	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Nov 14, 10:00 AM · Nov 27, 10:00 AM · main D-LOCALE과 함께 정함
+날짜-36	날짜 · 숫자	날짜 · 숫자		{요일} {n}	{n}일 ({요일})	{n}일 ({요일})	{weekday} {day}	규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/from-calendar	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Mon 16 → 16일 (월). 캘린더 주간 머리 예: Mon 16 · Tue 17 · Wed 18 · main D-LOCALE과 함께 정함
+날짜-37	날짜 · 숫자	날짜 · 숫자	7 shortcuts	{n}개	{n}개	{n}개	{n}	규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/calendar/default/month-more	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 4개 · 7개 · main D-LOCALE과 함께 정함
+날짜-38	날짜 · 숫자	날짜 · 숫자		Due {월} {n}	마감 {m}월 {n}일	마감 {m}월 {n}일	Due {month} {day}	규칙	새 제안	화면 파일 글		2	http://localhost:5200/#/grid/default/project-crumb	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Due Nov 15 · main D-LOCALE과 함께 정함
+날짜-39	날짜 · 숫자	날짜 · 숫자		Done {n}m ago · added {n}d ago	{n}분 전 완료 · {n}일 전 추가	{n}분 전 완료 · {n}일 전 추가	Done {n} minutes ago · Added {n} days ago (Done 1 minute ago · Added 1 day ago)	규칙	새 제안	화면 파일 글		2	http://localhost:5200/#/ideas/default/done-selected	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: Done 2m ago · added 2d ago · main D-LOCALE과 함께 정함
+날짜-40	날짜 · 숫자	날짜 · 숫자		{월} {n}, {n}, {n}:{n} AM	{yyyy}년 {m}월 {n}일 오전 {h}:{mm}	{yyyy}년 {m}월 {n}일 오전 {h}:{mm}	{month} {day}, {yyyy}, {h}:{mm} AM	규칙	새 제안	화면 파일 글		2	http://localhost:5200/#/account/default/rs-list	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 백업 시각 예: Nov 16, 2026, 3:12 AM · Nov 15, 2026, 3:12 AM · Nov 14, 2026, 3:12 AM · main D-LOCALE과 함께 정함
+날짜-41	날짜 · 숫자	날짜 · 숫자	5 steps	{n}단계	단계 {n}개	단계 {n}개	{n} steps (1 step)	규칙	새 제안	화면 파일 글		2	http://localhost:5200/#/guide/default/welcome/guide-list	②-가 9(제안대로, main D-LOCALE과 함께 마지막) · 예: 5단계 · main D-LOCALE과 함께 정함
+날짜-42	날짜 · 숫자	날짜 · 숫자		{m}월 {n}일 ({요일}) 오전 {h}:{mm}	{m}월 {n}일 ({요일}) 오전 {h}:{mm}	{m}월 {n}일 ({요일}) 오전 {h}:{mm}	{weekday}, {month} {day}, {h}:{mm} AM	세션 손 고침	정해짐	시안 세션 손 고침(복원 목록 줄 날짜)		2	http://localhost:5200/#/account/default/rs-list	오후도 같은 꼴 · 예: 11월 14일 (토) 오후 9:41 · 11월 16일 (월) 오전 3:12 · main D-LOCALE과 함께 정함
+날짜-43	날짜 · 숫자	날짜 · 숫자		오늘 {h}:{mm} · {n}분 전	오늘 {h}:{mm} · {n}분 전	오늘 {h}:{mm} · {n}분 전	Today, {h}:{mm} {ampm} · {n} minutes ago (Today, {h}:{mm} {ampm} · 1 minute ago)	정해짐(②-가 9)	정해짐	②-가 9 꼴(날짜-20 "…시간 전"의 분 판)		2	http://localhost:5200/#/trash/default/rest	예: 오늘 11:40 · 20분 전 · main D-LOCALE과 함께 정함

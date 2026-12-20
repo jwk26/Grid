@@ -51,6 +51,8 @@ describe("ScratchTrashDialog", () => {
     setup({ phase: "confirming", target });
     const dialog = screen.getByRole("alertdialog", { name: "Move Scratch to Trash?" });
     expect(dialog).toHaveClass("scratch-trash-dialog");
+    // Move to Trash can be undone from Trash: the caution tone (Task 281).
+    expect(dialog).toHaveAttribute("data-tone", "caution");
     expect(dialog).toHaveTextContent(
       '"Plan the week" moves to Trash. You can restore it from Trash for 30 days.',
     );

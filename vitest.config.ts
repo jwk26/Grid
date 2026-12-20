@@ -10,6 +10,8 @@ export default defineConfig({
       "scripts/backup-restore-check/**/*.test.ts",
       "scripts/backup-ops/**/*.test.ts",
       "scripts/backup-measure/**/*.test.ts",
+      "scripts/dev-fixtures/**/*.test.ts",
+      "scripts/visual-compare/**/*.test.ts",
     ],
     passWithNoTests: true,
   },

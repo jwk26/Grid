@@ -18,9 +18,20 @@ import { createScratchTitleBlockerHandle } from "./use-scratch-breakdowns";
 
 const getDataStoreMock = vi.hoisted(() => vi.fn());
 const liveReadMock = vi.hoisted(() => vi.fn());
+// The toast helper raises the toast part through `toast.custom()` (Task 282); this records the
+// part's text, tone and glyph with the sonner options.
 const toastWarning = vi.hoisted(() => vi.fn());
 
-vi.mock("sonner", () => ({ toast: { warning: toastWarning } }));
+vi.mock("sonner", () => ({
+  toast: {
+    custom: (jsx: (id: string) => { props: { text: string; tone: string; glyph?: string } }, options: { id: string }) => {
+      const { props } = jsx(options.id);
+      if (props.tone === "warning") toastWarning(props.text, { ...options, glyph: props.glyph });
+      return options.id;
+    },
+    dismiss: vi.fn(),
+  },
+}));
 
 vi.mock("@/lib/db/datastore", () => ({
   getDataStore: getDataStoreMock,
@@ -964,12 +975,12 @@ describe("useScratchBreakdowns", () => {
     expect(toastWarning).toHaveBeenNthCalledWith(
       1,
       "You're offline. Changes can't be saved right now.",
-      expect.objectContaining({ icon: expect.anything() }),
+      expect.objectContaining({ glyph: "wifi-off" }),
     );
     expect(toastWarning).toHaveBeenNthCalledWith(
       2,
       "You're offline. 2 changes weren't saved.",
-      expect.objectContaining({ id: toastWarning.mock.calls[0][1]?.id, icon: expect.anything() }),
+      expect.objectContaining({ id: toastWarning.mock.calls[0][1]?.id, glyph: "wifi-off" }),
     );
 
     act(() => getConnectionMonitor().setForced(null));

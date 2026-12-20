@@ -9,6 +9,7 @@ import { usePendingAction } from "@/hooks/use-pending-action";
 import { PENDING_SENTENCE } from "@/lib/copy/feedback";
 import { cn } from "@/lib/utils";
 import type { Chunk } from "@/types";
+import { isImeComposing } from "@/lib/locale/composition";
 
 type ChunkItemProps = {
   chunk: Chunk;
@@ -86,7 +87,7 @@ export function ChunkItem({ chunk, isDraggable, showConnector, onToggle, onEdit,
             onBlur={() => void handleBlur()}
             onChange={(event) => setEditValue(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter") {
+              if (event.key === "Enter" && !isImeComposing(event)) {
                 event.currentTarget.blur();
               }
               if (event.key === "Escape") {

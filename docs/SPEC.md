@@ -315,7 +315,7 @@ code keeps today's behavior.
 | `grid/` | `grid-view.tsx`, `grid-cell.tsx`, `node-card.tsx`, `bit-card.tsx`, `edit-mode-overlay.tsx`, `onboarding-hints.tsx` | Grid pages |
 | `bit-detail/` | `bit-detail-popup.tsx`, `chunk-pool.tsx`, `chunk-item.tsx` | Grid + Calendar (popup opens from both) |
 | `calendar/` | `calendar-view-header.tsx`, `node-pool.tsx`, `items-pool.tsx`, `day-column.tsx`, `compact-bit-item.tsx` | Both calendar views |
-| `layout/` | `sidebar.tsx`, `breadcrumbs.tsx`, `search-overlay.tsx`, `theme-toggle.tsx`, `color-theme-toggle.tsx`, `color-theme-provider.tsx` | All pages |
+| `layout/` | `sidebar.tsx`, `breadcrumbs.tsx`, `search-overlay.tsx`, `theme-toggle.tsx`, `color-theme-toggle.tsx`, `color-theme-provider.tsx`, `app-theme-provider.tsx` (from Task 278) | All pages |
 | `trash/` | `trash-list.tsx`, `trash-group.tsx` | Trash page only (but may move to shared if trash preview is added elsewhere) |
 | `quick-capture/` | `entry-surface.tsx`, `scratch-modal.tsx`, `command-palette.tsx` | Quick Capture `+` surface + Cmd+K palette (Batch 1) |
 | `triage/` | Current coordinators plus proposed `grid-explorer-search-results.tsx` and placement affordance bodies | Inbox/Triage workspace, system node `inbox`; `triage-workspace.tsx` coordinates composition and operation locks but does not own domain persistence |
@@ -1072,6 +1072,9 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   not blurred or clipped. These are projections of existing deadline/status,
   not new completion/dismiss commands or writes to `pastDeadlineDismissed`.
   Priority remains the actual stored metadata.
+  An all-day deadline (stored at local 00:00) passes at the end of its day:
+  during its due day it is not overdue (`normalizeDeadlineForComparison`;
+  user, 2026-12-19, Task 280 mi-6).
 - **Complete Bit urgency** (R11, Phase 55): a complete Bit has no urgency: its
   Grid card does not blink, shows no past-deadline `Done?` overlay (its
   question is already answered), and it does not count toward the Calendar
@@ -1859,8 +1862,14 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   hover, on focus and while the tab is hidden; failures and warnings have a
   close button. Every toast is polite.
 - **Form** (F14): what did not happen, then what the screen shows now.
-- **Owner:** one shared toast helper (`src/lib/feedback/toast.ts`) owns kinds,
-  grouping and timing; every call site uses it. Toast, app-state and blocking
+- **Owner:** one shared toast helper (`src/lib/feedback/toast.tsx`) owns kinds,
+  grouping and timing; every call site uses it. From Phase 57 (Task 282) it
+  raises each toast as the toast part (`toast-part.tsx`) through `sonner`'s
+  `toast.custom()`, so `sonner` keeps only the stack; `showToast` speaks
+  English, as today's screens do, and `showToastIn(language, …)` takes a
+  redrawn screen's language, kept with the toast for its updates; until the
+  feedback rows move into Korean resources, only the part's own string (the
+  close's name) follows it, and the toast text stays English. Toast, app-state and blocking
   copy live in `src/lib/copy/feedback.ts`.
 - **Existing calls** (F16): of today's 20 `toast(` calls, 17 are kept with
   their copy aligned to this form (below). The Node and Bit create dialogs no
@@ -2179,13 +2188,13 @@ translate user-authored content.
 
 ## Copy and Localization
 
-Core English Inbox/Triage system copy has one proposed owner:
+Core English Inbox/Triage system copy has one owner:
 `src/lib/copy/inbox-triage.ts`. Components consume typed entries for section
 identity, actions, validation, lifecycle reasons, statuses, live-region text,
-and accessible names instead of adding new distributed string literals. This
-module is a target absent from current production, not a claim of an existing
-file. It resolves `Q-NAME-04` and is included in File Organization and Key File
-Paths.
+and accessible names instead of adding new distributed string literals. The
+module exists in production (English only; it takes the Korean and English
+shape below in the phase that redraws the Ideas screen). It resolves
+`Q-NAME-04` and is included in File Organization and Key File Paths.
 
 The core owner does not choose exact wording where a `VQ-*` prerequisite below
 reserves it for the user. It may define keys and approved semantic roles while
@@ -2216,7 +2225,12 @@ the earlier deferral of shared locale state, EN/KR resources and the toggle.
   copy rule below. A screen's strings move into the resources in
   the phase that redraws it (Phase 57: the shared groups 공통 and 날짜 · 숫자, used
   only in the parts it restyles and in the parts catalog); until then a
-  screen keeps its English literals.
+  screen keeps its English literals. A shared part that reads the resources
+  shows the device language only inside a redrawn screen and English
+  elsewhere (the screen-language boundary `RedrawnScreen`,
+  `src/components/layout/redrawn-screen.tsx`; user, 2026-12-19, Task 280):
+  the parts catalog is the first redrawn screen, and each screen's phase
+  wraps its screen. `<html lang>` follows the device language everywhere.
   User-authored text is never a resource string and is never translated.
 - **English copy (Korean-first DECISION "English copy follows the Korean",
   user 2026-12-14).** English is written from the settled Korean's meaning,
@@ -2332,12 +2346,13 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | Path | Purpose |
 |------|---------|
 | `src/app/globals.css` | CSS custom properties, Tailwind v4 `@theme` bridge, dark mode variant — single source of truth for all design tokens |
-| `src/app/layout.tsx` | Root layout — font variables, color-theme no-flash init script (from Task 241 built from the one shared theme id list), ThemeProvider/DataStore provider shell |
+| `src/app/layout.tsx` | Root layout — font variables (from Task 279 Hanken Grotesk and the Pretendard stylesheets), color-theme no-flash init script (from Task 241 built from the one shared theme id list; from Task 278 it applies a stored id only when it is on the visible list), ThemeProvider/DataStore provider shell |
 | `src/app/(grid)/layout.tsx` | Route-group layout — renders GridRuntime for all grid pages |
-| `src/app/providers.tsx` | Client-side providers wrapper — ThemeProvider, ColorThemeProvider and, from Phase 45, the app frame around the app and its overlays. Zustand stores require no provider. |
+| `src/app/providers.tsx` | Client-side providers wrapper — the dark/light provider (`AppThemeProvider`, from Task 278), ColorThemeProvider and, from Phase 45, the app frame around the app and its overlays. Zustand stores require no provider. |
 | `src/components/layout/grid-runtime.tsx` | Client wrapper: route state, sidebar, breadcrumb, shared DnD boundary, add-flow orchestration |
 | `src/components/layout/add-flow-context.tsx` | Minimal React context — pages call `useAddFlow().openAddAtCell(x, y)` to trigger add-flow |
-| `src/components/layout/color-theme-provider.tsx` | Applies the persisted color theme to `<html data-color-theme="...">` |
+| `src/components/layout/app-theme-provider.tsx` | From Task 278: the `next-themes` provider and `LIGHT_ONLY`, the one switch for light only until the link (forced light, stored choice kept; the sidebar hides the dark switch while it is on) |
+| `src/components/layout/color-theme-provider.tsx` | Applies the applied color theme (the stored one when visible, otherwise the default; from Task 278) to `<html data-color-theme="...">` |
 | `src/components/layout/color-theme-toggle.tsx` | Color theme picker — the color themes (four from Task 241; from Phase 57 the visible themes only, the default labelled "Grid"), swatches, selected check |
 | `src/components/calendar/calendar-view-header.tsx` | Shared Calendar weekly/monthly header — title/subtitle, view switch, previous/today/next controls |
 | `src/lib/db/datastore.ts` | `DataStore` interface — the abstraction boundary between app code and storage |
@@ -2367,7 +2382,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/layout/app-frame.tsx` *(Phase 45)* | The app-level frame: loading, failure, session-expired, account-being-deleted, security-check and narrow-window screens |
 | `src/components/layout/account-button.tsx` *(Phase 47)*, `account-modal.tsx` *(Phase 48)* | Sidebar account icon with the connection badge; the guest and account modal |
 | `src/components/layout/backup-button.tsx`, `backup-dialog.tsx` *(Phase 52)*; `restoring-screen.tsx` *(Phase 53)*; `deletion-grace-dialog.tsx` *(Phase 54)* | The sidebar `Backup` button with its status dot and running motion, its guest and account dialog, the restoring screen, and the deletion-grace dialog ([Account backup](#account-backup)) |
-| `src/lib/feedback/toast.ts` *(Phase 47)* | Shared toast helper: kinds, counted bursts, timing (F13, F14) |
+| `src/lib/feedback/toast.tsx` *(Phase 47; `.tsx` from Phase 57)* | Shared toast helper: kinds, counted bursts, timing (F13, F14); raises the toast part through `sonner`'s `toast.custom()`, in the caller's language (`showToast` English, `showToastIn`) (Task 282) |
 | `src/lib/feedback/write-failure-toast.ts`, `create-refusal.ts`, `offline-write.ts` *(Phase 47)* | The rolled-back write toast; a create or edit dialog's inline refusal line; the offline write-attempt toast and `blockedWhileOffline()` for write entries outside `send()` (F18) |
 | `src/hooks/use-pending-action.ts`, `src/components/feedback/pending-loader.tsx` *(Phase 47)* | Group 3 controls: busy at once, a second press ignored, the F03 loader after `DISPLAY_DELAY_MS` |
 | `src/lib/auth/use-session-variant.ts` *(Phase 47)* | `guest` or `account` for the account icon, from the session |
@@ -2380,11 +2395,15 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/color-themes.ts` *(Phase 49)* | The one non-client list of color theme ids, the default and the storage key, read by the store and the no-flash script (F28, ISSUE-20-01); from Phase 57 also the visible list |
 | `src/hooks/use-toast-anchor.ts` *(Phase 49)* | The toast stack's offset from the breadcrumb and its drag translucency (F12) |
 | `src/stores/toast-anchor-store.ts` *(Phase 49)* | The bottom of the shown breadcrumb and whether a Grid drag is active, written by `grid-runtime.tsx` and read by `use-toast-anchor.ts`; reset when the Grid layout unmounts (F12) |
-| `src/components/feedback/app-toaster.tsx` *(Phase 49)* | The app's one `sonner` Toaster: top-left anchor, at most three visible, status-token kinds, a close control on warnings and failures (F12, F15) |
-| `src/components/feedback/toast-icons.tsx` *(Phase 49)* | The Toaster's ✓, `!` and `×` icons, and `offlineToastIcon` (Lucide `wifi-off`), which the offline write-attempt warning passes as its `icon` so Task 232's helper reuses it (F15, F18) |
+| `src/components/feedback/app-toaster.tsx` *(Phase 49)* | The app's one `sonner` Toaster, the stack only: top-left anchor, at most three visible, the stack as wide as `--toast-max-width` (F12, F15; Task 282) |
+| `src/components/feedback/toast-part.tsx` *(Phase 57)* | The toast part (`data-surface="toast"`, `data-tone="fail"` on failures, the ✓, `!` or Lucide `wifi-off` icon, the close part on warnings and failures, named in the toast's language) (F15, F18; Task 282; replaces Phase 49's `toast-icons.tsx`) |
 | `src/lib/dev/state-switch.ts`, `src/components/dev/state-switch-panel.tsx` *(Phase 49, development only)* | [Development state switch](#development-state-switch) (F30) |
 | `src/lib/locale/` *(Phase 57)* | Language ids, default and storage key read by the store and the no-flash script; the particle helper; the date and time formatter; the composition guard ([Copy and Localization](#copy-and-localization)) |
-| `src/app/dev/parts/` *(Phase 57, development only)* | The parts catalog ([Routes](#routes)) |
+| `src/stores/locale-store.ts`, `src/components/layout/language-provider.tsx`, `src/components/layout/redrawn-screen.tsx` *(Phase 57)* | The device language (`useLanguage`, Korean in the server render), `<html lang>` kept in step, and the screen-language boundary (`RedrawnScreen`, `useScreenLanguage`, `useScreenCopy`) ([Copy and Localization](#copy-and-localization)) |
+| `src/app/dev/parts/` *(Phase 57, development only)* | The parts catalog ([Routes](#routes)): `/dev/parts` (tokens, copy), `/dev/parts/actions` and `/dev/parts/overlays` (Task 281), `/dev/parts/menus` and `/dev/parts/status` (Task 282); each page is `page.dev.tsx`, an extension only `next dev` reads (`next.config.ts` `pageExtensions`), so a production build has no such route; the group links are a component, not a `layout.tsx` |
+| `src/app/parts.css` *(Phase 57)* | The shared parts' look, keyed by their fixed `data-*` slots and reading only role tokens, in `@layer components` (DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)) |
+| `src/app/fonts/pretendard-96.css`, `scripts/fonts/pretendard-96.mjs` *(Phase 57)* | The default theme's Korean face (Pretendard at 96 %), generated from the `pretendard` package (DESIGN_TOKENS [Font Loading](DESIGN_TOKENS.md#font-loading-1)) |
+| `public/licenses/` *(Phase 57)* | SIL OFL texts of the shipped fonts (Pretendard, Hanken Grotesk) |
 | `scripts/visual-compare/`, `scripts/dev-fixtures/board-data.js` *(Phase 57, development only)* | The board comparison tool and the board-data fixture (PLANNING_STANDARD §5.4); never part of the app bundle |
 | `src/components/layout/home-button.tsx`, `src/hooks/use-breadcrumb-reveal.ts` *(Phase 50)* | Sidebar Home button and the breadcrumb reveal state: triggers, hiding, `Esc`, drag (F21–F25) |
 | `src/components/layout/sidebar-icon-button.tsx` *(Phase 50)* | The sidebar rail's shared icon button, which `home-button.tsx` and the rail entries use |
@@ -2400,7 +2419,8 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `scripts/verify/` *(Phase 42)* | Hosted Supabase checks run locally with `--local` and then on production: the write-role proof, `pg_cron`, the API surface and the D8 measurement; production values live outside Git (README) |
 | `.env.local.example` *(Phase 42)* | Names of the public env vars; values live in git-ignored `.env.local` |
 | `src/lib/db/schema.ts` | Zod validation schemas and TypeScript types (from SCHEMA.md) |
-| `src/lib/copy/inbox-triage.ts` *(proposed; absent today)* | `InboxTriageCopy` core-English resource keys/values for visible copy, statuses, reasons, live regions, and accessible names; exact `VQ-*`-reserved wording stays blocked |
+| `src/lib/copy/resource.ts`, `common.ts`, `date-number.ts` *(Phase 57)* | The resource shape (one interface per module, a Korean and an English value per key, slots filled by name) and the moved 공통 and 날짜 · 숫자 groups of the copy table ([Copy and Localization](#copy-and-localization)) |
+| `src/lib/copy/inbox-triage.ts` *(English only until the Ideas screen phase)* | `InboxTriageCopy` core-English resource keys/values for visible copy, statuses, reasons, live regions, and accessible names; exact `VQ-*`-reserved wording stays blocked |
 | `src/lib/constants.ts` | Grid dimensions (18×9), aging thresholds (6/13 days: 0–6 / 7–13 / 14+), urgency thresholds (3/2/1 days), trash retention (30 days); `DISPLAY_DELAY_MS` (300, from Task 243), and from the SaaS phases `REQUEST_TIMEOUT_MS` (15000) and the 30-second connection probe interval; from Phase 52 `EDGE_REQUEST_TIMEOUT_MS` (160000) |
 | `src/lib/utils/bfs.ts` | BFS auto-placement algorithm — finds nearest empty cell from a starting position |
 | `src/lib/utils/aging.ts` | Aging state computation — Fresh/Stagnant/Neglected from each item's age (a Node's latest `mtime` over every live depth), with the deadline, completion and waiting pauses (SCHEMA Key Queries, Aging state) |

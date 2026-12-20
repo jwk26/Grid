@@ -31,6 +31,7 @@ import { toastCopy } from "@/lib/copy/feedback";
 import { dropReportedFailure, isReportedFailure } from "@/lib/db/write-failure";
 import { showToast } from "@/lib/feedback/toast";
 import type { Chunk } from "@/types";
+import { isImeComposing } from "@/lib/locale/composition";
 
 type ChunkPoolProps = {
   chunks: Chunk[];
@@ -125,7 +126,7 @@ export const ChunkPool = forwardRef<ChunkPoolHandle, ChunkPoolProps>(
 
     function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
       if (event.key === "Enter") {
-        if (isComposingRef.current || event.nativeEvent.isComposing) return;
+        if (isImeComposing(event, isComposingRef.current)) return;
         void handleAdd();
         return;
       }

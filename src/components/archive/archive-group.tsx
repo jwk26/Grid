@@ -128,7 +128,7 @@ function ItemRow({
         {item.title}
       </span>
       <time
-        className="flex-shrink-0 font-mono text-xs tabular-nums text-muted-foreground/70"
+        className="flex-shrink-0 font-mono text-xs tabular-nums text-muted-foreground"
         dateTime={new Date(item.archivedAt).toISOString()}
       >
         {formatArchivedDate(item.archivedAt)}

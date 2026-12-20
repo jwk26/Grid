@@ -26,4 +26,15 @@ describe("urgency utilities", () => {
     expect(isPastDeadline(now)).toBe(false);
     expect(isPastDeadline(now - 1)).toBe(true);
   });
+
+  it("reads an all-day deadline, stored at 00:00, as passing at the end of its day (mi-6)", () => {
+    const dueDay = new Date(2026, 2, 25).getTime();
+    vi.spyOn(Date, "now").mockReturnValue(new Date(2026, 2, 25, 12, 0).getTime());
+    expect(isPastDeadline(dueDay, true)).toBe(false);
+    expect(isPastDeadline(dueDay)).toBe(true);
+    vi.spyOn(Date, "now").mockReturnValue(new Date(2026, 2, 25, 23, 59).getTime());
+    expect(isPastDeadline(dueDay, true)).toBe(false);
+    vi.spyOn(Date, "now").mockReturnValue(new Date(2026, 2, 26, 0, 0, 1).getTime());
+    expect(isPastDeadline(dueDay, true)).toBe(true);
+  });
 });

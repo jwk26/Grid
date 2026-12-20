@@ -13,6 +13,7 @@ import {
 import { searchOverlayVariants } from "@/lib/animations/layout";
 import { cn } from "@/lib/utils";
 import { useSearchStore } from "@/stores/search-store";
+import { isImeComposing } from "@/lib/locale/composition";
 
 function getResultIcon(type: "node" | "bit" | "chunk") {
   if (type === "node") {
@@ -97,7 +98,7 @@ export function SearchOverlay() {
                 setSelection({ query: normalizedQuery, index: results.length === 0 ? -1 : selectedIndex <= 0 ? results.length - 1 : selectedIndex - 1 });
                 return;
               }
-              if (event.key === "Enter" && selectedIndex >= 0) {
+              if (event.key === "Enter" && selectedIndex >= 0 && !isImeComposing(event)) {
                 const result = results[selectedIndex];
                 if (!result) return;
                 navigateToResult(result);
@@ -110,7 +111,7 @@ export function SearchOverlay() {
               <Input
                 autoFocus
                 aria-activedescendant={selectedIndex >= 0 ? `result-${selectedIndex}` : undefined}
-                className="border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
+                className="border-0 bg-transparent px-0 shadow-none focus-visible:outline-hidden focus-visible:ring-0"
                 onChange={(event) => {
                   const value = event.target.value;
                   startTransition(() => {

@@ -23,6 +23,8 @@ describe("PendingLoader", () => {
       vi.advanceTimersByTime(1);
     });
     expect(screen.getByRole("img", { name: "Deleting…" })).toHaveAttribute("data-glyph", "loader");
+    // Task 282: the one loader is the loading part.
+    expect(screen.getByRole("img", { name: "Deleting…" })).toHaveAttribute("data-part", "loading");
   });
 
   it("shows nothing when not busy", () => {

@@ -89,6 +89,7 @@ import { useTriagePreferencesStore } from "@/stores/triage-preferences-store";
 import { useTriageStore } from "@/stores/triage-store";
 import type { Bit } from "@/types";
 import { scratchTrashDisabledCopy } from "./scratch-trash-dialog";
+import { isImeComposing } from "@/lib/locale/composition";
 
 type OpenEditorSnapshot = NonNullable<ConditionalEditorSnapshot>;
 
@@ -312,7 +313,7 @@ export function ArchiveOperationCard({
               data-triage-role="archive-cancel"
               disabled={operation === undefined && isLocked}
               type="button"
-              variant="outline"
+              variant="normal"
               onClick={onCancel}
             >
               {INBOX_TRIAGE_COPY.archive.actions.cancel}
@@ -528,6 +529,8 @@ function InlineEditor({
       // H17: a Scratch Trash entry keeps a dirty editor open and unsaved while
       // its dialog is up; confirm discards it, Cancel leaves it as it was.
       (nextTarget.closest("[data-scratch-trash-entry]") !== null ||
+        // A presentation toggle (theme, language): moving focus to it keeps the draft open and unsaved (AD17).
+        nextTarget.closest("[data-presentation-toggle]") !== null ||
         nextTarget.getAttribute("aria-label") === "Toggle theme" ||
         nextTarget.getAttribute("aria-label") === "Change color theme" ||
         (nextTarget.matches('button[aria-pressed]') &&
@@ -566,6 +569,9 @@ function InlineEditor({
     }
 
     if (event.key === "Enter") {
+      // The composition guard covers Enter (also Safari's keyCode 229 after compositionend);
+      // other keys keep the composition check above.
+      if (isImeComposing(event)) return;
       event.preventDefault();
       void onSave();
       return;
@@ -734,7 +740,7 @@ function InlineEditor({
               <Button
                 size="xs"
                 type="button"
-                variant="outline"
+                variant="normal"
                 onClick={editor.stayHere}
               >
                 {copy.actions.stayHere}
@@ -816,7 +822,7 @@ function InlineEditor({
                 <Button
                   size="xs"
                   type="button"
-                  variant="outline"
+                  variant="normal"
                   onClick={editor.useLatest}
                 >
                   {copy.conflict.useLatest}
@@ -842,7 +848,7 @@ function InlineEditor({
                     data-triage-role="inline-editor-check-again"
                     size="xs"
                     type="button"
-                    variant="outline"
+                    variant="normal"
                     onClick={() => {
                       if (snapshot.checking === true) return;
                       void editor.reconcile();
@@ -856,7 +862,7 @@ function InlineEditor({
                   disabled={snapshot.command !== null}
                   size="xs"
                   type="button"
-                  variant="outline"
+                  variant="normal"
                   onClick={() => editor.cancel()}
                 >
                   {copy.recovery.close}
@@ -2176,7 +2182,7 @@ export function BreakdownPanel({
 
   function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Enter") {
-      if (isComposingRef.current || event.nativeEvent.isComposing) return;
+      if (isImeComposing(event, isComposingRef.current)) return;
       event.preventDefault();
       void handleAdd({ keepInputOpen: true });
       return;
@@ -2190,7 +2196,9 @@ export function BreakdownPanel({
       return;
     }
 
-    // First-keystroke collapse: printable single characters only, no modifiers, not composing
+    // First-keystroke collapse: printable single characters only, no modifiers, not composing.
+    // Deliberately not `isImeComposing`: Chrome sends the keystroke that starts a Hangul composition
+    // with keyCode 229 before compositionstart, and that keystroke must still collapse the Pool.
     if (
       event.key.length === 1 &&
       !event.metaKey &&
@@ -2482,10 +2490,10 @@ export function BreakdownPanel({
                     }
                     size="sm"
                     type="button"
-                    variant="outline"
+                    variant="normal"
                     onClick={handleOpenScratchTitle}
                   >
-                    <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                    <Pencil aria-hidden="true" />
                     <span data-triage-role="context-edit-label">
                       {INBOX_TRIAGE_COPY.baseActions.edit}
                     </span>
@@ -2495,14 +2503,14 @@ export function BreakdownPanel({
                     disabled={operationLock.activeOperation !== null}
                     size="sm"
                     type="button"
-                    variant="outline"
+                    variant="normal"
                     onClick={() =>
                       setBreakdownCreatedAtSort(
                         breakdownCreatedAtSort === "DESC" ? "ASC" : "DESC",
                       )
                     }
                   >
-                    <ArrowDownUp aria-hidden="true" className="h-3.5 w-3.5" data-triage-role="context-sort-icon" />
+                    <ArrowDownUp aria-hidden="true" data-triage-role="context-sort-icon" />
                     <span data-triage-role="context-sort-current-label">
                       <span className="sr-only">
                         {breakdownCreatedAtSort === "DESC"
@@ -2617,7 +2625,7 @@ export function BreakdownPanel({
                   data-triage-role="archive-completion-reopen"
                   size="sm"
                   type="button"
-                  variant="outline"
+                  variant="normal"
                   onClick={reopenCompletion}
                   onFocus={() => {
                     completionHadFocusRef.current = true;
@@ -2900,6 +2908,7 @@ export function BreakdownPanel({
         }}
       >
         <AlertDialogContent
+          tone="stop"
           className="breakdown-delete-dialog"
           overlayClassName="breakdown-delete-dialog-overlay"
         >
@@ -2929,7 +2938,7 @@ export function BreakdownPanel({
             </AlertDialogCancel>
             <AlertDialogAction
               disabled={operationLock.activeOperation !== null}
-              variant="destructive"
+              variant="danger"
               onClick={() => void handleConfirmDelete()}
             >
               Delete

@@ -1,8 +1,9 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentPropsWithoutRef, PropsWithChildren } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
+import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import type { Node } from "@/types";
 
 type DivProps = PropsWithChildren<ComponentPropsWithoutRef<"div">>;
@@ -120,6 +121,8 @@ describe("EditNodeDialog", () => {
     expect(submit).toHaveAttribute("type", "submit");
     expect(submit.closest("form")).not.toBeNull();
     expect(region).toContainElement(screen.getByTestId("deadline-picker"));
+    // The dialog part is mocked here: the caller asks for the create kind (Task 281).
+    expect(document.querySelector("[kind=create]")).not.toBeNull();
   });
 
   it("omits the deadline section for level-0 nodes", () => {
@@ -204,5 +207,22 @@ describe("EditNodeDialog", () => {
       await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
       expect(screen.getByRole("alert")).toHaveTextContent("");
     });
+  });
+});
+
+describe("EditNodeDialog composition guard", () => {
+  it("Title: Enter during IME composition does nothing; the Enter after composition acts once", async () => {
+    updateNodeMock.mockResolvedValue(undefined);
+    render(<EditNodeDialog level={1} node={createNode({ level: 1, title: "Saved title" })} onOpenChange={vi.fn()} open={true} />);
+    const field = screen.getByLabelText("Title");
+    fireEvent.change(field, { target: { value: "Typed title" } });
+
+    for (const kind of ENTER_SEQUENCE) {
+      await act(async () => {
+        pressEnter(field, kind);
+        for (let i = 0; i < 10; i++) await Promise.resolve();
+      });
+      expect(updateNodeMock).toHaveBeenCalledTimes(kind === "plain" ? 1 : 0);
+    }
   });
 });

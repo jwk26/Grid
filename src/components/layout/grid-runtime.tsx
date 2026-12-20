@@ -649,7 +649,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
                   <Button
                     onClick={handleNodeMoveCancel}
                     type="button"
-                    variant="outline"
+                    variant="normal"
                   >
                     Cancel
                   </Button>
@@ -687,7 +687,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
                   <Button
                     onClick={handleAncestorMoveCancel}
                     type="button"
-                    variant="outline"
+                    variant="normal"
                   >
                     Cancel
                   </Button>

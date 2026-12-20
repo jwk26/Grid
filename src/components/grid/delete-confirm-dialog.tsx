@@ -43,7 +43,7 @@ export function DeleteConfirmDialog({
         }
       }}
     >
-      <AlertDialogContent>
+      <AlertDialogContent tone="caution">
         <AlertDialogHeader>
           <AlertDialogTitle>
             {pendingDelete ? `Delete '${pendingDelete.title}'?` : "Delete item?"}
@@ -52,7 +52,7 @@ export function DeleteConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={onCancel}>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm} variant="destructive">
+          <AlertDialogAction onClick={onConfirm} variant="danger">
             Delete
           </AlertDialogAction>
         </AlertDialogFooter>

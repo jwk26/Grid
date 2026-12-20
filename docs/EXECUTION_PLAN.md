@@ -55,7 +55,8 @@ Execution plan mode: scaled
 > Phase 59 with Task 276 only for an applying high or critical Next.js
 > advisory), from the visual stage
 > [promotion map](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md),
-> which plans the rest of the stage one bundle at a time. See
+> which plans the rest of the stage one bundle at a time. Phase 58 closed on
+> 2026-12-19 and Phase 57 on 2026-12-20; Phase 59 was not created. See
 > [Visual Stage Bundle 1 — Phases 57–58](#visual-stage-bundle-1--phases-5758).
 > **Phase 41 hotfix (2026-10-15):** Scratch Trash and post-Phase-34 Inbox
 > corrections, Tasks 209–212, from
@@ -170,7 +171,7 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Execution lifecycle | Phases 48, 50, 51, 52 and 53 closed | The Phase 31 publication/sync result is in Final_Close_Phase_31.json. Phase 34 closed through `/end-phase 34` (2026-10-15); Phase 41 (hotfix) closed through `/end-phase 41` (2026-10-16); Phase 35 closed through `/end-phase 35` (2026-10-20); Phase 49 (feedback lane, part 1) closed through `/end-phase 49` (2026-10-24); Phase 42 (SaaS lane, part 1) closed through `/end-phase 42` (2026-10-25); Phase 43 (SaaS lane, part 2) closed through `/end-phase 43` (2026-10-25); Phase 44 (SaaS lane, part 3) closed through `/end-phase 44` (2026-10-26); Phase 45 (SaaS lane, part 4) closed through `/end-phase 45` (2026-10-29); Phase 46 (SaaS lane, part 5) closed through `/end-phase 46` (2026-10-30); Phase 47 (SaaS lane, part 6) closed through `/end-phase 47` (2026-10-30); Phase 50 (feedback lane, part 2) closed through `/end-phase 50` (2026-10-31); Phase 48 (SaaS lane, part 7) closed through `/end-phase 48` (2026-11-02); Phase 51 (stabilization) closed through `/end-phase 51` (2026-11-05); Phase 52 (account backup) closed through `/end-phase 52` (2026-11-07); Phase 53 (account restore) closed through `/end-phase 53` (2026-11-09). The SaaS and feedback lanes are finished. Phases 36–40 are retired (feedback F28). MI-13 and ISSUE-20-01 were resolved in Task 241; Phase 49 mi-1, mi-2 and mi-3 closed in Task 248, MI-14 in Task 250 and MI-21 in Tasks 245–246; MI-19 closed in Task 229 and MI-23 in Task 234; Phase 45 MI-24 goes to the theme stage; its mi-1 closed in Task 245, mi-2 in Task 246 and mi-3 in Task 249. |
 | SaaS conversion | `COMPLETED` | Phases 42 (Tasks 213–218) and 43 (Tasks 219–220) closed and archived (2026-10-25), Phase 44 (Tasks 221–224) on 2026-10-26, Phase 45 (Tasks 225–229) on 2026-10-29, Phase 46 (Task 230) and Phase 47 (Tasks 231–234) on 2026-10-30, Phase 48 (Tasks 235–240 and 238A) on 2026-11-02; every migration is on production; Dexie is removed; MI-8 is closed. The URL is announced after the production smoke (Phase 48 ledger). |
 | Real-use basket and DB side line | `COMPLETED` (2026-12-13) | Phase 55 (Tasks 267–272, app lane) and Phase 56 (Tasks 274–275, db lane; Task 273 removed 2026-12-12) closed and archived (2026-12-13). |
-| Visual stage bundle 1 | `PLANNED` (2026-12-14) | Phase 57 (Tasks 277–282, app lane) beside Phase 58 (Tasks 283–284, db lane); Phase 59 (Task 276) only for an applying high or critical Next.js advisory applies. Phase 58 closed and archived (2026-12-19). The rest of the visual stage is in the [promotion map](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md), planned one bundle at a time. |
+| Visual stage bundle 1 | `COMPLETED` (2026-12-20) | Phase 57 (Tasks 277–282, app lane) closed and archived (2026-12-20) beside Phase 58 (Tasks 283–284, db lane), closed and archived (2026-12-19); Phase 59 (Task 276) was not created (the Next.js advisory did not apply). The rest of the visual stage is in the [promotion map](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md), planned one bundle at a time. |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
 | Data foundations | `COMPLETED` | Tasks 101–105A and authoritative command Tasks 120–126 are accepted and recorded in their phase archives. |
@@ -259,9 +260,9 @@ Real-use basket (app lane) and DB side line (db lane), side by side:
   274→275  Phase 56 (completed 2026-12-13; Task 273 removed 2026-12-12)
 
 Visual stage bundle 1, side by side:
-  277→278→279→280→281→282  Phase 57 (app lane)
+  277→278→279→280→281→282  Phase 57 (app lane; completed 2026-12-20)
   283→284  Phase 58 (db lane; completed 2026-12-19)
-  276  Phase 59 (only for an applying high or critical Next.js advisory; waits for none, merges first)
+  276  Phase 59 (not created; only for a later applying high or critical Next.js advisory)
 
 Retired Tasks 164/165 and 180–208 are not dependency nodes.
 Cross-phase arrows also require the preceding phase's actual Final Close/main
@@ -306,9 +307,9 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 54 | db | Completed | [Account deletion grace period and cancel](execution-plan/archive/phase-54.md) | 265–266 | Accepted and archived (2026-11-09); one migration on production at the close, after the manual dump and the `internal.dispatch_backups()` rehearsal; mi-1, mi-2 and mi-3 closed; nothing new deferred. |
 | Phase 55 | app | Completed | [Real-use basket: create outside a Grid, test timing and Next.js, dialog fit, half-Grid placement, complete-Bit urgency and Promote, aging rules](execution-plan/archive/phase-55.md) | 267–272 | Accepted and archived (2026-12-13); no migration; Phase 51 mi-3 and Phase 53 mi-5 closed; mi-1, mi-2, mi-3, mi-4, mi-6 and mi-7 carried in `Issues_Deferred.md`. Workflow trial #8 is judged in the post-55/56 review session, which also does the post-merge production check (user, 2026-12-13). |
 | Phase 56 | db | Completed | [Favorites storage, restore list by date; first close without the manual dump](execution-plan/archive/phase-56.md) | 274–275 (273 removed) | Accepted and archived (2026-12-13); one migration and the function at the close, the first without the manual dump (ledger, Close); Phase 53 mi-3 closed; mi-1 and mi-2 carried in `Issues_Deferred.md`. |
-| Phase 57 | app | Planned | [Visual stage bundle 1: tokens, parts catalog, Korean groundwork, comparison tool](#phase-57--foundation-tokens-parts-catalog-korean-groundwork-comparison-tool) | 277–282 | Waits for none (Phases 55–56 closed); runs beside Phase 58. Trials #8, #11, #3 ([Workflow trials](#workflow-trials-ledger-header-lines-that-run-phase-writes)). |
+| Phase 57 | app | Completed | [Visual stage bundle 1: tokens, parts catalog, Korean groundwork, comparison tool](execution-plan/archive/phase-57.md) | 277–282 | Accepted and archived (2026-12-20); no migration; mi-3 and mi-6 closed; mi-1, mi-2, mi-4, mi-5, mi-7, mi-8 (a), mi-9 and mi-10 deferred. Trials #8, #11, #3, #10 and #1 judged in the ledger's Close. |
 | Phase 58 | db | Completed | [The Change staged type command](execution-plan/archive/phase-58.md) | 283–284 | Accepted on the phase digest and archived (2026-12-19); one migration on production at the close; MI-1 and MI-2 closed; nothing deferred. Trial #8 data for Phase 57's close in the ledger. |
-| Phase 59 | app | Only if needed | [Next.js security release](#phase-59--nextjs-security-release-only-if-needed) | 276 | Exists only for an applying high or critical advisory (read at `/run-phase 57`); Waits for: none; starts even while Phase 57 is open and merges first. |
+| Phase 59 | app | Only if needed | [Next.js security release](#phase-59--nextjs-security-release-only-if-needed) | 276 | Not created: the advisory read at `/run-phase 57` (2026-12-18) did not apply (Phase 57 ledger header); it exists only for a later applying high or critical advisory. |
 
 ## Theme Realization Task Sets
 
@@ -1142,368 +1143,19 @@ these lines are the rules.
 - **#10 test (this plan).** Every check in PLANNING_STANDARD §5.2's Phase 57
   and Phase 58 rows appears in a task's Verification below.
 
-## Phase 57 — Foundation: tokens, parts catalog, Korean groundwork, comparison tool
+## Phase 57 — Completed / Archived
 
-App lane, branch `phase-57/visual-foundation`. The new default theme becomes
-the only theme on screen; today's screens keep their structure on the new
-values ("mixed, not broken"); the copy resources, particles, dates and the
-composition guard arrive; the comparison tool and the board-data fixture
-serve every later visual task. No scenes of its own (PROMOTION_MAP §5).
-
-**Task order:** 277 → 278 → 279 → 280 → 281 → 282, each waiting for the one
-before (277's tool serves
-279–282; 278 must make the hidden themes unreachable before 279 switches the
-values; 279's fonts come before 280's Korean strings; 281–282 restyle parts
-on 279's tokens and 280's resources; all of them touch `globals.css` or
-`layout.tsx`).
-
-### Shared rules for every Phase 57 task
-
-- **Gates:** the CLAUDE.md gate without `pnpm test:db` and `pnpm check:edge`
-  on every task; the close runs both once under the Local Supabase rule,
-  after merging `main`.
-- **Database:** no task edits `supabase/`; the board-data fixture writes
-  through the app's own functions; a task seeds again after a DB-lane reset.
-  A task that finds it needs SQL stops and reports to the user.
-- **Look:** Default (`griddo`) light only (PLANNING_STANDARD §5.2, §5.4);
-  the hidden themes and dark mode are not checked. Visual tasks name their
-  answer key with the multiplied total (§5.4 "Task format") and run the
-  comparison tool before every user stage. Mixed, not broken: after the
-  switch, a finding that blocks use (clipped text, a control out of reach,
-  body text below the contrast minimum) is fixed in that task with the
-  smallest change; one that only looks awkward goes to the ledger, handed to
-  the phase that redraws the screen (DESIGN_TOKENS token rule 6); an old
-  screen is never redesigned here.
-- **Hidden themes:** Task 278 makes them unreachable first; Tasks 281–282
-  remove the hidden themes' CSS and the theme-only assertions of the tests
-  of the parts they rebuild, keeping behavior and role checks without a theme
-  (DECISION "Visual stage bundle 1" (B)).
-- **Copy:** a task moves only the strings it names into the resources.
-- **Checks:** the agent runs every functional check in the isolated
-  Playwright browser on local Supabase (`scripts/dev-fixtures/`); user visual
-  checks happen in the prepared window (CLAUDE.md Test data). The ledger
-  counts the user visual judgments and the first-judgment pass rate (§5.4).
-- **Review:** trial #8 above; an `expert` review of every task's finish
-  before acceptance.
-- **Production:** no migration, so the merge is the deploy. After the merge,
-  a short production check signed in: Home, a Grid, the Calendar and a Bit
-  popup load with the new values, Korean text renders in Pretendard, and no
-  console error appears; the session that merges records it.
-- **Daily-use findings:** a bug the user finds in real use during the phase
-  goes into the Phase 57 ledger; the user decides by its size whether it joins
-  this phase or is deferred.
-- **Next.js advisory:** `/run-phase 57` reads the Next.js security advisory
-  (when it is out) and writes one ledger line: applies or not, severity, why,
-  by the test in [Phase 59](#phase-59--nextjs-security-release-only-if-needed);
-  a later advisory is read when it comes. Only an applying high or critical
-  one creates Phase 59; Phase 57 itself holds no Next.js task.
-
-### Task 277: [ ] Comparison tool and board-data fixture
-
-**Files and actions:**
-- `scripts/visual-compare/` (standalone Node and Playwright, never in the app
-  bundle; the board is served from a local checkout of
-  `jwk26/grid-final-board` at `d32fc5f`, named by an environment variable,
-  not committed): a **screen mode** that renders a board scene and a `main`
-  URL 1:1 at one viewport and theme, and a **part mode** that compares one
-  element of a board scene with one element of a `main` page (a catalog part
-  against the same part in a scene). It applies the board traps of
-  PLANNING_STANDARD §5.4 (about:blank between scenes, 2.4 s wait, pointer
-  parked, fonts ready, scaled stages measured by `offsetWidth`), pairs
-  elements by their fixed `data-*` slots or a per-surface mapping file
-  (`scripts/visual-compare/maps/`), reports unpaired elements instead of
-  dropping them, and lists computed-style differences (colour, size,
-  spacing, border, radius, shadow, type) with side-by-side crops into a
-  git-ignored output folder. `playwright` becomes a development dependency
-  (`cross-lane`); for the `main` side the tool installs `board-data.js` and
-  reuses its signed-in session.
-- `scripts/dev-fixtures/board-data.js`: signs in a fresh local fixture user
-  (its own label, so the account holds only its system Nodes) and seeds the
-  board's Korean demo world through the app's own write functions: the guest
-  seed (`supabase/migrations/20261038000000_demo_seed.sql`, read, not
-  changed) with the Korean names and corrections of
-  `2026-11-17-korean-first/copy/ko-demo.tsv`; deadlines become dates
-  relative to the seed time; ages and "n일 전" (server `mtime` and
-  `createdAt`) cannot be backdated from the app lane, so the tool lists them
-  as data differences (PLANNING_STANDARD §5.4). A second run starts from an
-  empty account of the same label. It refuses non-local page and Supabase
-  URLs as `inbox-triage.js` does; usage in its header (install, seed, the ids
-  it returns).
-- `.gitignore`: the tool's output folder.
-
-**Dependencies:** Phase 57's lifecycle gate.
-
-**Authority:** real-use DECISION "Visual task size" 1; PLANNING_STANDARD
-§5.4 ("Comparison tool and task size", "Same data before comparing",
-"Measuring the board"); CLAUDE.md Test data and References.
-
-**Observable acceptance:** after the fixture seed, `main`'s Home shows the
-board's Home names in the board's cells; a screen-mode run of
-`#/grid/default/home` against `/` at 1920×960 lists its differences by
-category with crops, and names unpaired elements; a part-mode run compares the
-board's create-dialog title field with `main`'s; a second run gives the same
-list; the fixture refuses a non-local URL.
-
-**Verification:** gate; the agent's runs on 3 scenes (`#/grid/default/home`,
-`#/grid/default/project`, `#/task/default/open`) × Default × 2 widths
-(1920×960, 1024×768) = 6 screen comparisons plus 1 part comparison, with the
-difference counts per category in the ledger; a test or run that the fixture
-refuses a non-local URL.
-
-**Commit message:** `feat(dev): add the board comparison tool and the board-data fixture`.
-
-### Task 278: [ ] Five themes, the visible list and light only
-
-**Files and actions:**
-- `src/lib/color-themes.ts` and test: the five known ids (`griddo`, `ink`,
-  `retro-mac`, `neumorphism`, `claymorphism`), the visible list (`griddo`
-  only), the labels in one place ("Grid", "Ink", "Retro Mac", "New Morphism",
-  "3D Clay"), and the applied-theme rule: a stored id applies only when
-  visible, otherwise `griddo`, and storage is never rewritten by it;
-  `buildNoFlashScript()` follows the rule.
-- `src/stores/color-theme-store.ts`, `src/components/layout/color-theme-provider.tsx`
-  and tests: keep the stored value, apply the visible theme.
-- `src/components/layout/color-theme-toggle.tsx` and test: lists visible
-  themes only, labelled "Grid"; with a hidden theme stored, it marks the
-  applied theme (Grid) as current and focuses it on open, and choosing Grid
-  writes `griddo`.
-- `src/app/providers.tsx`, `src/components/layout/theme-toggle.tsx`,
-  `src/components/layout/sidebar.tsx` and tests: light only (a stored dark
-  choice and a system dark preference leave no `.dark`); the dark switch is
-  not rendered.
-- No CSS for `ink` yet (not visible).
-
-**Dependencies:** Task 277.
-
-**Authority:** DESIGN_TOKENS Visual Stage Contract "Theme set"; CLAUDE.md
-Rule 8; SPEC Architecture Decisions 10 and 17; real-use DECISION "Visual
-stage bundle 1" (theme ids).
-
-**Observable acceptance:** a device with `griddo-color-theme` set to
-`retro-mac` shows Grid and still holds `retro-mac`; a stored dark choice and
-an OS dark preference both show light; the sidebar has no dark switch; the
-theme picker offers only "Grid".
-
-**Verification:** gate; unit tests of the no-flash script and the store for a
-visible, a hidden and an unknown stored id (storage unchanged in each); a
-test that `.dark` is never applied; the agent's isolated-browser check of the
-stored-hidden, stored-dark and emulated-OS-dark cases at 1920×960.
-
-**Commit message:** `feat(theme): five known themes, a visible list and light only until the link`.
-
-### Task 279: [ ] The new default values and fonts (`DP-VIS-01`)
-
-**Files and actions:**
-- Stage 1, `DP-VIS-01`: a served sheet renders, side by side in `main`
-  parts, the measured candidates of each scattered Default role (token
-  inventory "Conflicts" 9–15 and 20: placeholder greys, search-field radii,
-  dialog radius and shadow, focus-ring shapes, secondary greys, veil blur,
-  toolbar button heights), each colour with its contrast on the surfaces it
-  sits on and the minimum its role needs (4.5:1 for body, secondary and
-  placeholder text; every measured placeholder candidate is below it, so the
-  sheet adds the nearest passing value beside them and the user chooses,
-  any exception recorded as the Ink contrast exception is); the user picks one per role; the picks are committed into
-  DESIGN_TOKENS (a `DP-VIS-01` record) and the ledger. A picked value that
-  fails its minimum goes back to the user, never changed silently
-  (PLANNING_STANDARD §2). Stage 2 starts only after that record is
-  committed.
-- Stage 2: `src/app/globals.css` default values by DESIGN_TOKENS token rules
-  1–5 (existing names keep their roles; `--selection-*` and the other new
-  roles added; the bridge only where utilities need it); `src/app/layout.tsx`
-  fonts: Hanken Grotesk through `next/font/google`, and Pretendard Variable
-  from the `pretendard` package's dynamic-subset files (split by
-  `unicode-range`, so every Hangul syllable a user types renders while only
-  the used chunks load; `package.json` and `pnpm-lock.yaml`, `cross-lane`;
-  its SIL OFL licence text kept with the files), the 96 % Grid-card face,
-  `keep-all`; the token table's Default rows written into DESIGN_TOKENS;
-  `src/app/dev/parts/` created, development only (absent from the production
-  build), with a token page (swatches, type scale, radius and shadow
-  samples).
-- Stage 3, the mixed-screen check below, with fixes only for findings that
-  block use.
-
-**Dependencies:** Task 278.
-
-**Authority:** DESIGN_TOKENS Visual Stage Contract (token rules 1–6, fonts,
-parts catalog); the token inventory; SPEC Routes (parts catalog).
-
-**Visual reference:** stage 2's token page against crops from
-`grid-final-board@d32fc5f` `#/grid/default/home`, `#/grid/default/project`,
-`#/task/default/open`, `#/create/default/bit-new`, `#/menu/default/node-point`,
-`#/toast/default/restored`, `#/ideas/default/rest`, `#/trash/default/rest`
-(Default; 1920×960) = 8 × 1 × 1 = 8 comparisons.
-
-**Observable acceptance:** the user's `DP-VIS-01` picks are in DESIGN_TOKENS;
-the app shows the new Default colours and fonts, Latin text in Hanken Grotesk
-and Korean in Pretendard (rendered faces, not only declared); the token page
-matches the board crops or each difference has its reason; no finding that
-blocks use remains on the 16 checked screens; `/dev/parts` answers not found
-in a production build.
-
-**Verification:** gate; the user's two judgments (the `DP-VIS-01` sheet; the
-token page against the 8 crops); the agent's mixed-screen check of 16 screens
-(Home Grid, a project Grid, the Bit popup, create Bit, create Node, edit
-Node, Calendar weekly, Calendar monthly, Trash, Archive, Inbox, the account
-dialog, the backup dialog, the search overlay, the command palette with the
-quick capture, the loading screen) × 2 widths (1920×960, 1024×768) = 32
-checks for overflow and contrast, findings counted by "blocks use" and
-"awkward" in the ledger; the rendered-font check (CDP platform fonts) on one
-Korean, one rare-syllable Korean (for example `똠똡`) and one Latin text
-node; a production-build check that `/dev/parts` answers not found and that a
-catalog-only marker string is absent from `.next/static` (as the state
-switch's `STATE_SWITCH_MARKER` check does).
-
-**Commit message:** `feat(theme): the new default values and fonts`.
-
-### Task 280: [ ] Korean groundwork
-
-**Files and actions:**
-- `src/lib/locale/` and tests: language ids (`ko`, `en`), default `ko`, the
-  storage key, the no-flash part that sets `<html lang>` before hydration; the
-  particle helper (을/를, 이/가, 은/는, 과/와 … from the last Hangul syllable;
-  the paired form after a Latin letter, digit or symbol); the date and time
-  formatter for both languages (SPEC Copy and Localization "Dates and
-  times"; the English forms are today's English outputs), wired only into
-  the restyled parts and the catalog (W5); the composition guard.
-- `src/stores/locale-store.ts` and test; `src/app/layout.tsx` (`lang`).
-- `src/lib/copy/`: the resource shape (one interface per module, a Korean
-  and an English value per key) and the shared groups 공통 and 날짜 · 숫자 of
-  `ko-copy.tsv`. A row moves only with a 확정 value; the task writes its
-  English into the table's 영문 확정 column by SPEC Copy and Localization
-  "English copy" (from the Korean's meaning, never the old 영문 원문; the
-  names on screen) and asks the user only about the rows that rule cannot
-  settle (Korean-first DECISION "English copy follows the Korean", user
-  2026-12-14); other rows wait for their screen's phase. They are used only in the parts Tasks 281–282 restyle and
-  in the catalog; today's screens keep their English until redrawn (W5,
-  user 2026-12-14).
-- The development language switch in the development state switch panel
-  (`src/components/dev/state-switch-panel.tsx`), development only.
-- The composition guard on every text field: the inventory at the task's
-  start (today 27 field elements in 18 files — `scratch-modal`,
-  `command-palette`, `items-pool`, `node-pool`, `archive-view`,
-  `bit-detail-popup` (2), `chunk-pool` (2), `chunk-item`, `search-overlay`,
-  `grid-explorer-search-results`, `hierarchy-explorer`, `breakdown-panel`
-  (2), `date-first-deadline-picker` (2), `scratch-pool`, `create-bit-dialog`
-  (5), `edit-node-dialog` (2), `create-node-dialog` (2) — and the implicit
-  form submits of the create and edit dialogs, the quick capture, the
-  Calendar layout and the Grid runtime) is listed in the work plan by field
-  and Enter action; every field whose Enter submits, commits, moves focus or
-  navigates gets the guard; a field with no Enter action is listed as not
-  applicable with its reason.
-
-**Dependencies:** Task 279.
-
-**Authority:** SPEC [Copy and Localization](SPEC.md#copy-and-localization)
-"Locale"; Korean-first DECISION (default language; round ②-가 4, 8, 9);
-real-use DECISION "Visual stage bundle 1" (language); SPEC Architecture
-Decision 17 (presentation preservation).
-
-**Observable acceptance:** a new device opens with `<html lang="ko">`; the
-resources hold the moved 공통 and 날짜 · 숫자 rows in Korean and English, shown from
-Task 281 in the restyled parts and the catalog while today's screens keep
-their English (W5, user 2026-12-14); the development switch shows English and back
-without losing an open draft or selection; `'캠핑'을`, `'세금 신고'를`,
-`'Grid'을(를)`, `'2025'을(를)` come from the helper; dates read `11월 28일`,
-`2일 전 추가`, `오후 5:00` in Korean and the English forms in English; in
-every listed field, Enter during Korean composition does nothing and the
-Enter after composition acts once.
-
-**Verification:** gate; unit tests for the helper's table (Hangul with and
-without a final consonant, Latin, digit, symbol endings), the formatter in
-both languages and the guard; one composition test per listed field (the
-count from the inventory, every field named) plus the implicit form submits;
-the agent's isolated-browser check of the language switch and draft
-preservation; Korean and English checked with the development switch for the
-strings this task moved; every moved row has its 영문 확정 value in the copy
-table (the count in the ledger), and the rows the rule could not settle are
-listed with the user's answers.
-
-**Commit message:** `feat(locale): Korean first, copy resources, particles, dates and the composition guard`.
-
-### Task 281: [ ] Parts catalog: action and overlay parts
-
-**Files and actions:**
-- `src/app/dev/parts/`: pages per part group, every state its slots allow,
-  Default light, the development language switch.
-- `src/components/ui/button.tsx`, `input.tsx`, `textarea.tsx`, `dialog.tsx`,
-  `alert-dialog.tsx`, `popover.tsx`, `tooltip.tsx` and tests: the new tokens
-  and the fixed slots of DESIGN_TOKENS (button: `data-part="button"`,
-  `data-variant` `normal`/`default`/`danger`, `data-small`, states; field
-  and reason; dialog and alert `data-surface`, `data-tone`, `data-kind`;
-  tooltip `data-surface="balloon"`, `data-tail`; the popover takes the new
-  tokens only, its surface name coming with its first composite user); the
-  strings they own from the resources.
-- The hidden themes' CSS and theme-only test assertions of these parts are
-  removed; behavior and role checks stay.
-
-**Dependencies:** Task 280.
-
-**Authority:** DESIGN_TOKENS Visual Stage Contract (fixed slots, parts
-catalog); real-use DECISION "Part inventory" (tier 1); PLANNING_STANDARD
-§5.4.
-
-**Visual reference:** stage 1 (actions: button, field, reason) — board parts
-in `#/create/default/bit-new`, `#/grid/default/home-qa-ask-esc`,
-`#/trash/default/empty-dlg`, `#/launcher/default/find` (Default; 1920×960,
-1024×768) = 4 × 1 × 2 = 8 comparisons; stage 2 (overlays: dialog, confirm,
-popover, tooltip) — `#/task/default/open`, `#/task/default/deadline`,
-`#/ideas/default/trash-confirm`, `#/account/default/signed`,
-`#/calendar/default/week` (its key tip) = 5 × 1 × 2 = 10 comparisons.
-
-**Observable acceptance:** the catalog shows each part in each state, and
-the comparison tool's part runs show no difference left without a reason;
-the parts carry their slots; today's screens that use them keep working.
-
-**Verification:** gate; the comparison tool on every catalog part page at
-1920×960 and 1024×768 (18 comparisons above); the user's two stage
-judgments; the slot tests; the agent's isolated-browser check of every
-catalog part page in Korean and English with the development switch (the
-strings these parts own); the production-build marker check of Task 279
-again; the mixed-screen check repeated on the screens
-that use these parts (create Bit, create Node, edit Node, the account
-dialog, the Bit popup) × 2 widths = 10 checks.
-
-**Commit message:** `feat(parts): the parts catalog with action and overlay parts`.
-
-### Task 282: [ ] Parts catalog: menu, toast, status and date picker
-
-**Files and actions:**
-- `src/components/ui/dropdown-menu.tsx`, `src/components/feedback/app-toaster.tsx`
-  (and the toast CSS), `status-icon.tsx`, `pending-loader.tsx`,
-  `src/components/ui/calendar.tsx`, `src/components/shared/date-first-deadline-picker.tsx`,
-  `src/components/ui/scroll-area.tsx` and tests: the new tokens and slots
-  (menu `data-surface="menu"`, `data-part` `item`/`reason`, `data-dim`;
-  toast `data-surface="toast"`, `data-tone`, `data-part` `close`; loader
-  `data-part="loading"`); the toast keeps its place and behavior (the line
-  timer and Undo come with the menus phase); catalog pages for each.
-- The hidden themes' CSS and theme-only test assertions of these parts are
-  removed; behavior and role checks stay.
-
-**Dependencies:** Task 281.
-
-**Authority:** as Task 281.
-
-**Visual reference:** stage 1 (menu, toast) — `#/menu/default/node-point`,
-`#/menu/default/bit-danger`, `#/toast/default/restored`,
-`#/toast/default/trash-one` = 4 × 1 × 2 = 8 comparisons; stage 2 (loader,
-date picker, overflow) — `#/states/default/loading`, `#/task/default/deadline`,
-`#/create/default/due-conflict`, `#/task/default/long` = 4 × 1 × 2 = 8
-comparisons.
-
-**Observable acceptance:** as Task 281 for these parts; a toast, a menu and
-the date picker on today's screens keep their behavior.
-
-**Verification:** gate; the comparison tool on every catalog part page at
-1920×960 and 1024×768 (16 comparisons above); the user's two stage
-judgments; the agent's isolated-browser check of every catalog part page in
-Korean and English with the development switch; the production-build marker
-check of Task 279 again; the mixed-screen check repeated on the screens that
-use these
-parts (Home Grid card menu, the Bit popup with its date picker, the create
-Bit dialog's date picker, a toast on Home, the loading screen) × 2 widths =
-10 checks.
-
-**Commit message:** `feat(parts): menu, toast, status and date picker parts`.
+Foundation Tasks 277–282 are accepted (2026-12-19 to 2026-12-20); their task
+contracts and completion-time scope are in
+[the Phase 57 archive](execution-plan/archive/phase-57.md). The board
+comparison tool and the board-data fixture serve every later visual task;
+`griddo` is the only visible theme, light only; the Default values, fonts and
+the development-only parts catalog are in place; Korean first, with the copy
+resources, particles, dates and the composition guard; the action, overlay,
+menu, toast, status, date picker and scroll parts sit on their fixed slots.
+No migration. Deferred: mi-1 (from PROMOTION_MAP phase 2), mi-2, mi-4, mi-5,
+mi-7, mi-8 (a), mi-9 and mi-10 (rows in `Issues_Deferred.md`). The Next.js
+advisory read at the start did not apply, so Phase 59 was not created.
 
 ## Phase 58 — Completed / Archived
 
@@ -1667,16 +1319,16 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** Phase 57 (app, Tasks 277–282; Phase 58 beside it closed 2026-12-19), planned 2026-12-14 ([Visual Stage Bundle 1 — Phases 57–58](#visual-stage-bundle-1--phases-5758)); Phase 59 holds Task 276 only for an applying high or critical Next.js advisory, otherwise both numbers stay unused.
+- **Next planned implementation phase/task:** none planned. Visual stage bundle 1 (Phases 57–58) closed on 2026-12-20; bundle 2 (from PROMOTION_MAP phase 2, Menus and Grid keyboard) is planned by its own `/craft-docs`. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
 - **Next unallocated numbers:** Phase 60 / Task 285. Phases 42–59 and
-  Tasks 213–284 are allocated (Phases 57 and 59 and Tasks 276–282 planned,
-  not accepted; Task 273 removed);
+  Tasks 213–284 are allocated (Phase 59 and Task 276 conditional, not
+  created; Task 273 removed);
   retired Phases 36–40 and Tasks 180–208 keep their numbers; none may be
   reused for another meaning.
-- Graph reconciliation: 151 accepted tasks (101–163 plus 105A, 166–172, 171A,
+- Graph reconciliation: 157 accepted tasks (101–163 plus 105A, 166–172, 171A,
   173–179 plus 176A and 179A, 209–212, 213–240 plus 238A, 241–244, 245–250
-  plus 245A, 251–254, 255–259, 260–264, 265–266, 267–272, 274–275 and
-  283–284), twenty-eight completed archives (Phases 23–31, 34, 35, 41–56 and 58), two historical unaccepted transfer records
+  plus 245A, 251–254, 255–259, 260–264, 265–266, 267–272, 274–275,
+  277–282 and 283–284), twenty-nine completed archives (Phases 23–31, 34, 35, 41–58), two historical unaccepted transfer records
   (164/165), 29 retired tasks (180–208) in retired Phases 36–40, and two reserved
   phases (32–33).
 - This amendment and C05/C06/flow review are accepted under their exact-artifact

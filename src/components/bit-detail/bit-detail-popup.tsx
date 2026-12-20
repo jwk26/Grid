@@ -50,6 +50,7 @@ import { usePendingAction } from "@/hooks/use-pending-action";
 import { PENDING_SENTENCE, toastCopy } from "@/lib/copy/feedback";
 import { showToast } from "@/lib/feedback/toast";
 import { dropReportedFailure, isReportedFailure } from "@/lib/db/write-failure";
+import { isImeComposing } from "@/lib/locale/composition";
 
 type Priority = Bit["priority"];
 const PRIORITY_CYCLE: Priority[] = ["high", "mid", "low", null];
@@ -99,7 +100,7 @@ function ParentDeadlineRow({
       onMouseLeave={() => setPos(null)}
     >
       <Calendar className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground/70" />
-      <span className="text-sm font-medium text-muted-foreground/80">{dateStr}</span>
+      <span className="text-sm font-medium text-muted-foreground">{dateStr}</span>
       {pos !== null && (
         <div
           className="pointer-events-none fixed z-50 whitespace-nowrap rounded-md bg-muted px-2.5 py-1 text-xs text-muted-foreground shadow-sm"
@@ -346,7 +347,7 @@ export function BitDetailPopup() {
                       onBlur={handleTitleBlur}
                       onChange={(event) => setLocalTitle(event.target.value)}
                       onKeyDown={(event) => {
-                        if (event.key === "Enter") {
+                        if (event.key === "Enter" && !isImeComposing(event)) {
                           event.currentTarget.blur();
                         }
                       }}
@@ -394,7 +395,7 @@ export function BitDetailPopup() {
                         {canPromote ? (
                           <>
                             <DropdownMenuItem onClick={handlePromoteToNode}>
-                              <ArrowUpCircle className="mr-2 h-4 w-4" />
+                              <ArrowUpCircle />
                               Promote to Node
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
@@ -402,10 +403,10 @@ export function BitDetailPopup() {
                         ) : null}
                         {canMoveToTrash ? (
                           <DropdownMenuItem
-                            className="text-destructive focus:text-destructive"
+                            variant="danger"
                             onClick={handleMoveToTrash}
                           >
-                            <Trash2 className="mr-2 h-4 w-4" />
+                            <Trash2 />
                             Move to trash
                           </DropdownMenuItem>
                         ) : null}

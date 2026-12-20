@@ -1958,7 +1958,7 @@ function PlacementAffordance({
                 data-triage-role="placement-cancel"
                 size="sm"
                 type="button"
-                variant="outline"
+                variant="normal"
                 onClick={cancelPlacement}
               >
                 {INBOX_TRIAGE_COPY.placementReliability.actions.cancel}
@@ -2058,7 +2058,7 @@ function PlacementAffordance({
             >
               {titleCopy.resultTitle.actions.continue}
             </Button>
-            <Button size="sm" type="button" variant="outline" onClick={onCancel}>
+            <Button size="sm" type="button" variant="normal" onClick={onCancel}>
               {titleCopy.resultTitle.actions.cancel}
             </Button>
           </div>
@@ -2110,7 +2110,7 @@ function PlacementAffordance({
               className="placement-direct-action placement-direct-cancel"
               size="sm"
               type="button"
-              variant="outline"
+              variant="normal"
               onClick={cancelPlacement}
             >
               {titleCopy.direct.actions.cancel}

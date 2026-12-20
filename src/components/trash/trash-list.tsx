@@ -88,19 +88,19 @@ export function TrashList({ items }: { items: TrashItems }) {
       <div className="flex items-center justify-end">
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button aria-busy={emptyAction.busy} disabled={emptyAction.busy} variant="destructive">
+            <Button aria-busy={emptyAction.busy} disabled={emptyAction.busy} variant="danger">
               Empty trash
               <PendingLoader busy={emptyAction.busy} sentence={PENDING_SENTENCE.emptyTrash} />
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent>
+          <AlertDialogContent tone="stop">
             <AlertDialogHeader>
               <AlertDialogTitle>Permanently delete all items?</AlertDialogTitle>
               <AlertDialogDescription>This cannot be undone.</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction variant="destructive" onClick={() => void handleEmptyTrash()}>
+              <AlertDialogAction variant="danger" onClick={() => void handleEmptyTrash()}>
                 Delete all
               </AlertDialogAction>
             </AlertDialogFooter>

@@ -82,6 +82,7 @@ function LoadingScreen() {
       aria-busy="true"
       className="triage-shell triage-shell--frame h-dvh w-full bg-background"
       data-app-role="app-frame-loading"
+      data-kind="loading"
       data-testid="app-frame-screen"
       data-triage-role="shell-background"
     >
@@ -93,7 +94,7 @@ function LoadingScreen() {
           aria-labelledby={titleId}
           presentation={{ status: "pending", glyph: "loader", emphasis: false }}
           sentence={LOADING.title}
-          style={{ "--status-icon-size": "28px" } as React.CSSProperties}
+          style={{ "--status-icon-size": "var(--loader-size)" } as React.CSSProperties}
         />
       </div>
     </main>
@@ -256,10 +257,10 @@ function FrameScreen({
           reason={SESSION_EXPIRED[state.variant].reason}
           actions={
             <>
-              <Button variant="outline" onClick={() => void controller?.signInWithOAuth("github")}>
+              <Button variant="normal" onClick={() => void controller?.signInWithOAuth("github")}>
                 {ACCOUNT_MODAL.guest.signInGithub}
               </Button>
-              <Button variant="outline" onClick={() => void controller?.signInWithOAuth("google")}>
+              <Button variant="normal" onClick={() => void controller?.signInWithOAuth("google")}>
                 {ACCOUNT_MODAL.guest.signInGoogle}
               </Button>
               <Button onClick={() => void controller?.continueAsGuest()}>{SESSION_EXPIRED.continueAsGuest}</Button>

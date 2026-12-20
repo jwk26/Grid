@@ -3,57 +3,75 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
+const parts = readFileSync(join(process.cwd(), "src/app/parts.css"), "utf8");
 const providers = readFileSync(join(process.cwd(), "src/app/providers.tsx"), "utf8");
 
-function rule(selectorPart: string): string {
-  const start = css.indexOf(selectorPart);
+function rule(source: string, selectorPart: string): string {
+  const start = source.indexOf(selectorPart);
   expect(start, `selector ${selectorPart}`).toBeGreaterThanOrEqual(0);
-  return css.slice(start, css.indexOf("}", start));
+  return source.slice(start, source.indexOf("}", start));
 }
 
-describe("toast stylesheet (DP-FB-01)", () => {
-  it.each(["success", "warning", "error"])(
-    "colours the %s toast through the status tokens",
-    (kind) => {
-      const block = rule(`[data-styled="true"][data-type="${kind}"] {`);
+// From Task 282 the toast is the toast part (look in parts.css) inside sonner's stack (globals.css).
+describe("toast stylesheet (DP-FB-01; the ink toast of Task 279 Q4 A; the toast part of Task 282)", () => {
+  it("draws every toast as the ink toast with the toast tokens", () => {
+    const block = rule(parts, '[data-surface="toast"] {');
 
-      expect(block).toContain(`--toast-kind: var(--status-${kind})`);
-      expect(block).toContain(`--toast-surface: var(--status-${kind}-surface)`);
-      expect(block).toContain(`--toast-foreground: var(--status-${kind}-foreground)`);
-      expect(block).toContain(`--toast-border: var(--status-${kind}-border)`);
-    },
-  );
-
-  it("draws every toast from those variables with the theme shadow and font", () => {
-    const block = rule('.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {');
-
-    expect(block).toContain("background: hsl(var(--toast-surface))");
+    expect(block).toContain("background-color: hsl(var(--toast-surface))");
     expect(block).toContain("color: hsl(var(--toast-foreground))");
     expect(block).toContain("border: 1px solid hsl(var(--toast-border))");
-    expect(block).toContain("border-radius: 12px");
-    expect(block).toContain("box-shadow: var(--theme-shadow)");
-    expect(block).toContain("font-family: var(--theme-font)");
+    expect(block).toContain("border-radius: var(--toast-radius)");
+    expect(block).toContain("box-shadow: var(--toast-shadow)");
+    expect(block).toContain("max-width: var(--toast-max-width)");
+    expect(block).toContain("padding: var(--toast-padding)");
+    expect(css).toContain("--toast-surface: var(--foreground);");
+    expect(css).toContain("--toast-foreground: var(--background);");
   });
 
-  it("squares the corners and offsets the shadow in retro-mac", () => {
-    const block = rule(':root[data-color-theme="retro-mac"] .toast-stack');
-
-    expect(block).toContain("border-radius: 0");
-    expect(block).toContain("box-shadow: 2px 2px 0 hsl(var(--foreground))");
+  it("sets the app font on the part itself, since sonner's stack carries a system font", () => {
+    expect(rule(parts, '[data-surface="toast"] {')).toContain("font-family: var(--theme-font)");
   });
 
-  it("hides the close control on success only", () => {
-    expect(rule('[data-type="success"] [data-close-button] {')).toContain("display: none");
+  it("shows the kind only in the icon colour, from the on-ink status tokens", () => {
+    expect(rule(parts, '[data-surface="toast"] [data-toast-icon] {')).toContain("hsl(var(--status-warning-on-ink))");
+    expect(rule(parts, '[data-surface="toast"] [data-toast-icon="check"] {')).toContain("hsl(var(--status-success-on-ink))");
+    expect(rule(parts, '[data-surface="toast"][data-tone="fail"] [data-toast-icon] {')).toContain("hsl(var(--status-error-on-ink))");
+  });
+
+  it("rings the close part in the inverse focus colour on the ink surface", () => {
+    expect(rule(parts, '[data-surface="toast"] [data-part="close"]:is(:focus-visible, [data-focus]) {')).toContain(
+      "outline: var(--focus-ring-width) solid hsl(var(--focus-ring-inverse))",
+    );
+  });
+
+  it("keeps the dialog's close look off the toast's close", () => {
+    expect(parts).not.toMatch(/^\s*\[data-surface\] \[data-part="close"\]/m);
+  });
+
+  it("hides the back toasts' content in a folded stack and clips them to the front toast's height", () => {
+    expect(rule(css, '[data-expanded="false"][data-front="false"] [data-surface="toast"] > * {')).toContain("opacity: 0");
+    expect(rule(css, '[data-sonner-toast][data-expanded="false"][data-front="false"] {')).toContain("overflow: hidden");
+  });
+
+  it("rings a focused toast with the parts' outline", () => {
+    const block = rule(css, ".toast-stack[data-sonner-toaster] [data-sonner-toast]:focus-visible {");
+    expect(block).toContain("outline: var(--focus-ring-width) solid hsl(var(--ring))");
+    expect(block).toContain("box-shadow: none");
+  });
+
+  it("leaves no rule for sonner's own styled toast and no hidden-theme toast rule", () => {
+    expect(css).not.toContain('[data-styled="true"]');
+    expect(css).not.toMatch(/data-color-theme="[a-z-]+"\][^{]*toast/);
   });
 
   it("makes the stack translucent and pointer-transparent during a drag", () => {
-    const block = rule(".toast-stack-dragging[data-sonner-toaster] {");
+    const block = rule(css, ".toast-stack-dragging[data-sonner-toaster] {");
 
     expect(block).toContain("opacity: 0.5");
     expect(block).toContain("pointer-events: none");
   });
 
-  it("keeps the toast block before the colour theme blocks", () => {
+  it("keeps the toast stack block before the colour theme blocks", () => {
     expect(css.indexOf(".toast-stack-dragging")).toBeLessThan(
       css.indexOf("/* ── Color Theme Overrides (Batch 2) ── */"),
     );

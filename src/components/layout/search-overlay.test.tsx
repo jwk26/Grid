@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import { useSearchStore } from "@/stores/search-store";
 import { SearchOverlay } from "./search-overlay";
 
@@ -123,4 +124,30 @@ describe("SearchOverlay", () => {
       expect(pushMock).toHaveBeenCalledWith("/grid/node-2");
     },
   );
+});
+
+describe("SearchOverlay composition guard", () => {
+  it("Search: Enter during IME composition does nothing; the Enter after composition acts once", () => {
+    searchState.results = [
+      { deadline: null, id: "node-2", parentPath: ["Home"], title: "Destination", type: "node" },
+    ];
+    departureState.requestDeparture.mockImplementation((destination) => {
+      departureState.destination = destination;
+      return "decision-required";
+    });
+    useSearchStore.setState({ isOpen: true, query: "destination" });
+    render(<SearchOverlay />);
+
+    const searchbox = screen.getByRole("textbox");
+    fireEvent.keyDown(searchbox, { key: "ArrowDown" });
+
+    for (const kind of ENTER_SEQUENCE) {
+      pressEnter(searchbox, kind);
+      expect(departureState.requestDeparture).toHaveBeenCalledTimes(kind === "plain" ? 1 : 0);
+      expect(useSearchStore.getState().isOpen).toBe(kind !== "plain");
+    }
+    departureState.destination?.perform();
+    expect(pushMock).toHaveBeenCalledOnce();
+    expect(pushMock).toHaveBeenCalledWith("/grid/node-2");
+  });
 });

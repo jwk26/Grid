@@ -66,6 +66,8 @@ describe("Trash toasts", () => {
     const confirm = async () => {
       fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[index]);
       const dialog = await screen.findByRole("alertdialog");
+      // A permanent delete cannot be undone: the stop tone (Task 281).
+      expect(dialog).toHaveAttribute("data-tone", "stop");
       fireEvent.click(within(dialog).getByRole("button", { name: "Delete permanently" }));
     };
 
@@ -178,6 +180,7 @@ describe("Trash controls wait for the answer (group 3)", () => {
       await act(async () => {
         fireEvent.click(screen.getByRole("button", { name: "Empty trash" }));
       });
+      expect(screen.getByRole("alertdialog")).toHaveAttribute("data-tone", "stop");
       await act(async () => {
         fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete all" }));
       });

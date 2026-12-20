@@ -4,7 +4,7 @@
 // Install: browser_run_code_unsafe with
 //   `async (page) => page.addScriptTag({ path: "scripts/dev-fixtures/inbox-triage.js" })`
 // Then: browser_evaluate with
-//   `() => window.griddoFixture.seed({ publishableKey, serviceKey, theme: "retro-mac" })`
+//   `() => window.griddoFixture.seed({ publishableKey, serviceKey, theme: "griddo" })`
 // (keys from `pnpm exec supabase status -o env`: PUBLISHABLE_KEY and SECRET_KEY; they are
 // arguments, never written in this file), and reload the page so the app reads the new
 // data (the app does not refetch before Task 233). Open the returned `inboxRoute`.

@@ -1,11 +1,14 @@
 import { toast } from "sonner";
-import { offlineToastIcon } from "@/components/feedback/toast-icons";
-import type { ToastRow, ToastTone } from "@/lib/copy/feedback";
+import { ToastPart } from "@/components/feedback/toast-part";
+import type { ToastRow } from "@/lib/copy/feedback";
+import type { Language } from "@/lib/locale/language";
 
 // The one toast helper (SPEC §Toasts, feedback F13, F14, F16). It owns kinds, bursts and time;
 // sonner only draws. Sonner pauses on stack hover and a hidden tab but not on focus, and an
 // update with the same id resumes the remaining time instead of restarting it, so every toast
-// goes to sonner with `duration: Infinity` and the helper dismisses it by id.
+// goes to sonner with `duration: Infinity` and the helper dismisses it by id. From Task 282 every
+// toast is the toast part (`toast-part.tsx`) raised through `toast.custom()`, since sonner passes no
+// `data-*` to its own toast; sonner keeps only the stack.
 
 const SUCCESS_MS = 4000;
 const LONG_MS = 6000;
@@ -21,6 +24,8 @@ type Entry = {
   remaining: number;
   startedAt: number | null;
   timer: ReturnType<typeof setTimeout> | null;
+  /** The caller's screen language; an update keeps the language the toast was raised in. */
+  language: Language;
 };
 
 // Insertion order is age order, so the first entry is the oldest.
@@ -28,12 +33,6 @@ const live = new Map<string, Entry>();
 const pausedBy = new Set<ToastPauseReason>();
 let sequence = 0;
 let listening = false;
-
-const publishers: Record<ToastTone, typeof toast.success> = {
-  success: toast.success,
-  failure: toast.error,
-  warning: toast.warning,
-};
 
 const isPaused = () => pausedBy.size > 0 || (typeof document !== "undefined" && document.hidden);
 
@@ -79,8 +78,22 @@ export function setToastPaused(reason: ToastPauseReason, paused: boolean) {
   syncPause();
 }
 
-/** Shows one toast of a copy row. A repeat of its key while visible updates that toast. */
+/**
+ * Shows one toast of a copy row. A repeat of its key while visible updates that toast. Raised
+ * outside rendering, a toast takes its language from its caller: `showToast` speaks English, as
+ * today's screens do (SPEC Copy and Localization "Resources"); a redrawn screen calls `showToastIn`
+ * with its screen language.
+ */
 export function showToast<Args extends unknown[]>(row: ToastRow<Args>, ...args: Args) {
+  raise(null, row, args);
+}
+
+/** `showToast` in the caller's screen language (`useScreenLanguage`). */
+export function showToastIn<Args extends unknown[]>(language: Language, row: ToastRow<Args>, ...args: Args) {
+  raise(language, row, args);
+}
+
+function raise<Args extends unknown[]>(language: Language | null, row: ToastRow<Args>, args: Args) {
   listen();
 
   let entry = live.get(row.key);
@@ -91,7 +104,15 @@ export function showToast<Args extends unknown[]>(row: ToastRow<Args>, ...args: 
   } else {
     while (live.size >= MAX_LIVE_TOASTS) close(live.keys().next().value as string);
     const duration = row.tone === "success" ? SUCCESS_MS : LONG_MS;
-    entry = { id: `toast-${(sequence += 1)}`, count: 1, duration, remaining: duration, startedAt: null, timer: null };
+    entry = {
+      id: `toast-${(sequence += 1)}`,
+      count: 1,
+      duration,
+      remaining: duration,
+      startedAt: null,
+      timer: null,
+      language: language ?? "en",
+    };
     live.set(row.key, entry);
   }
 
@@ -104,14 +125,16 @@ export function showToast<Args extends unknown[]>(row: ToastRow<Args>, ...args: 
     stop(current);
     live.delete(row.key);
   };
-  publishers[row.tone](text, {
-    id,
-    duration: Infinity,
-    closeButton: row.tone !== "success",
-    icon: row.glyph === "wifi-off" ? offlineToastIcon : undefined,
-    onDismiss: onGone,
-    onAutoClose: onGone,
-  });
+  const onClose = () => {
+    if (live.get(row.key)?.id === id) close(row.key);
+    else toast.dismiss(id);
+  };
+  const { tone, glyph } = row;
+  const toastLanguage = entry.language;
+  toast.custom(
+    () => <ToastPart glyph={glyph} language={toastLanguage} onClose={onClose} text={text} tone={tone} />,
+    { id, duration: Infinity, unstyled: true, onDismiss: onGone, onAutoClose: onGone },
+  );
   start(row.key, entry);
 }
 

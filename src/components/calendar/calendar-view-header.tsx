@@ -36,7 +36,7 @@ export function CalendarViewHeader({
     >
       <div className="flex min-w-0 items-baseline gap-2">
         <span className="truncate text-xl font-bold tracking-tight text-foreground">{title}</span>
-        <span className="text-lg font-medium text-muted-foreground/50">{subtitle}</span>
+        <span className="text-lg font-medium text-muted-foreground">{subtitle}</span>
       </div>
       <div className="flex items-center rounded-lg border border-border bg-muted/30 p-1">
         <Button
