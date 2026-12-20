@@ -82,6 +82,7 @@ function LoadingScreen() {
       aria-busy="true"
       className="triage-shell triage-shell--frame h-dvh w-full bg-background"
       data-app-role="app-frame-loading"
+      data-kind="loading"
       data-testid="app-frame-screen"
       data-triage-role="shell-background"
     >
@@ -93,7 +94,7 @@ function LoadingScreen() {
           aria-labelledby={titleId}
           presentation={{ status: "pending", glyph: "loader", emphasis: false }}
           sentence={LOADING.title}
-          style={{ "--status-icon-size": "28px" } as React.CSSProperties}
+          style={{ "--status-icon-size": "var(--loader-size)" } as React.CSSProperties}
         />
       </div>
     </main>

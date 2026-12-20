@@ -1,12 +1,21 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent } from "react";
-import { addDays, format, isSameDay, isToday, startOfDay, startOfToday } from "date-fns";
+import { addDays, isSameDay, isToday, startOfDay, startOfToday } from "date-fns";
 import { Calendar as CalendarIcon, Clock, X } from "lucide-react";
+import { useScreenLanguage } from "@/components/layout/redrawn-screen";
 import { Calendar } from "@/components/ui/calendar";
+import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { isImeComposing } from "@/lib/locale/composition";
+import { formatDayWord, formatMonthDay, formatTime } from "@/lib/locale/format-date";
+
+// The deadline chooser (Task 282): pills (`data-slot="deadline-pill"`, `data-selected` when on), icon
+// buttons (`data-slot="deadline-icon"`) and the calendar, drawn from tokens in `src/app/parts.css`.
+// Today, the date pill and the time pill come from the Task 280 formatter in the screen language.
+// Without a 확정 in the copy table, these stay English: Week (공통-31's action is undecided; Task 282
+// Q1), Pick date, Pick time, Hour, Minute, HH, MM, Clear deadline (공통-35).
 
 type DeadlineValue = {
   deadline: number | null;
@@ -19,18 +28,13 @@ interface DateFirstDeadlinePickerProps {
   onClear?: () => void;
 }
 
-const pillClasses = {
-  base:
-    "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-  inactive: "bg-secondary text-muted-foreground hover:bg-secondary/80",
-  active: "bg-primary text-primary-foreground",
-};
-
-const iconButtonClasses =
-  "inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
-
 const timeInputClasses =
-  "h-8 w-14 rounded-md border border-input bg-background px-2 text-center text-sm tabular-nums text-foreground outline-none transition-[box-shadow,border-color] focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
+  "w-14 text-center tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
+
+/** The deadline popovers: the date picker's surface, wider radius than a menu (Task 282 Q5). */
+const popoverClasses = "w-auto rounded-(--date-picker-radius)";
+
+const on = (value: boolean) => (value ? "" : undefined);
 
 function parseTimePart(value: string, max: number): number | null {
   if (!/^\d{1,2}$/.test(value)) {
@@ -75,6 +79,7 @@ export function DateFirstDeadlinePicker({
   const [hour, setHour] = useState("");
   const [minute, setMinute] = useState("");
   const hourInputRef = useRef<HTMLInputElement>(null);
+  const language = useScreenLanguage();
   const currentDate = value.deadline === null ? null : new Date(value.deadline);
   const todayDate = startOfToday();
   const weekDate = addDays(todayDate, 7);
@@ -86,8 +91,8 @@ export function DateFirstDeadlinePicker({
     isSameDay(currentDate, weekDate);
   const showDatePill = value.deadline !== null && !(isTodayShortcut || isWeekShortcut);
   const showTimePill = value.deadline !== null && !value.deadlineAllDay;
-  const formattedDate = currentDate ? format(currentDate, "MMM d") : null;
-  const formattedTime = showTimePill && currentDate ? format(currentDate, "h:mm a") : null;
+  const formattedDate = currentDate ? formatMonthDay(currentDate, language) : null;
+  const formattedTime = showTimePill && currentDate ? formatTime(currentDate, language) : null;
 
   function applyShortcut(offsetDays: number) {
     const date = addDays(startOfToday(), offsetDays);
@@ -153,22 +158,18 @@ export function DateFirstDeadlinePicker({
     <div className="flex items-center gap-1.5">
       <button
         aria-pressed={isTodayShortcut}
-        className={cn(
-          pillClasses.base,
-          isTodayShortcut ? pillClasses.active : pillClasses.inactive,
-        )}
+        data-selected={on(isTodayShortcut)}
+        data-slot="deadline-pill"
         onClick={() => applyShortcut(0)}
         type="button"
       >
-        Today
+        {formatDayWord("today", language)}
       </button>
 
       <button
         aria-pressed={isWeekShortcut}
-        className={cn(
-          pillClasses.base,
-          isWeekShortcut ? pillClasses.active : pillClasses.inactive,
-        )}
+        data-selected={on(isWeekShortcut)}
+        data-slot="deadline-pill"
         onClick={() => applyShortcut(7)}
         type="button"
       >
@@ -178,21 +179,18 @@ export function DateFirstDeadlinePicker({
       <Popover onOpenChange={setIsDateOpen} open={isDateOpen}>
         <PopoverTrigger asChild={true}>
           {showDatePill && formattedDate ? (
-            <button
-              className={cn(pillClasses.base, pillClasses.active)}
-              type="button"
-            >
+            <button data-selected="" data-slot="deadline-pill" type="button">
               {formattedDate}
             </button>
           ) : (
-            <button aria-label="Pick date" className={iconButtonClasses} type="button">
-              <CalendarIcon className="h-4 w-4" />
+            <button aria-label="Pick date" data-slot="deadline-icon" type="button">
+              <CalendarIcon />
             </button>
           )}
         </PopoverTrigger>
         <PopoverContent
           align="start"
-          className="w-auto rounded-xl border border-border p-0 shadow-xl"
+          className={cn(popoverClasses, "p-(--date-picker-padding)")}
         >
           <Calendar
             mode="single"
@@ -205,25 +203,19 @@ export function DateFirstDeadlinePicker({
       <Popover onOpenChange={handleTimeOpenChange} open={isTimeOpen}>
         <PopoverTrigger asChild={true}>
           {showTimePill && formattedTime ? (
-            <button
-              className={cn(pillClasses.base, pillClasses.active, "tabular-nums")}
-              type="button"
-            >
-              <Clock className="h-4 w-4" />
+            <button className="tabular-nums" data-selected="" data-slot="deadline-pill" type="button">
+              <Clock />
               {formattedTime}
             </button>
           ) : (
-            <button aria-label="Pick time" className={iconButtonClasses} type="button">
-              <Clock className="h-4 w-4" />
+            <button aria-label="Pick time" data-slot="deadline-icon" type="button">
+              <Clock />
             </button>
           )}
         </PopoverTrigger>
-        <PopoverContent
-          align="start"
-          className="w-auto rounded-xl border border-border p-3 shadow-xl"
-        >
+        <PopoverContent align="start" className={cn(popoverClasses, "p-(--date-picker-padding)")}>
           <div className="flex items-center gap-2" onKeyDown={handleTimeKeyDown}>
-            <input
+            <Input
               ref={hourInputRef}
               aria-label="Hour"
               autoComplete="off"
@@ -241,7 +233,7 @@ export function DateFirstDeadlinePicker({
               value={hour}
             />
             <span className="text-sm font-medium text-muted-foreground">:</span>
-            <input
+            <Input
               aria-label="Minute"
               autoComplete="off"
               className={timeInputClasses}
@@ -264,7 +256,8 @@ export function DateFirstDeadlinePicker({
       {value.deadline !== null ? (
         <button
           aria-label="Clear deadline"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground/50 transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          data-slot="deadline-icon"
+          data-variant="danger"
           onClick={() => {
             if (onClear) {
               onClear();
@@ -275,7 +268,7 @@ export function DateFirstDeadlinePicker({
           }}
           type="button"
         >
-          <X className="h-4 w-4" />
+          <X />
         </button>
       ) : null}
     </div>

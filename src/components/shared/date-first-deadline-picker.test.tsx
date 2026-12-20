@@ -162,3 +162,51 @@ describe("DateFirstDeadlinePicker composition guard", () => {
     },
   );
 });
+
+// Task 282: the pills' slots and the formatted pills in the screen language.
+const { RedrawnScreen } = await import("@/components/layout/redrawn-screen");
+const { useLocaleStore } = await import("@/stores/locale-store");
+
+describe("DateFirstDeadlinePicker slots and language", () => {
+  it("marks the shortcut that is on and leaves the other at rest", () => {
+    render(
+      <DateFirstDeadlinePicker
+        value={{ deadline: startOfToday().getTime(), deadlineAllDay: true }}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Today" })).toHaveAttribute("data-selected", "");
+    expect(screen.getByRole("button", { name: "Today" })).toHaveAttribute("data-slot", "deadline-pill");
+    expect(screen.getByRole("button", { name: "Week" })).not.toHaveAttribute("data-selected");
+    expect(screen.getByRole("button", { name: "Pick time" })).toHaveAttribute("data-slot", "deadline-icon");
+  });
+
+  it("shows the date and time pills in English outside a redrawn screen", () => {
+    useLocaleStore.setState({ language: "ko" });
+    render(
+      <DateFirstDeadlinePicker
+        value={{ deadline: new Date(2026, 3, 20, 17, 5).getTime(), deadlineAllDay: false }}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Apr 20" })).toHaveAttribute("data-selected", "");
+    expect(screen.getByRole("button", { name: "5:05 PM" })).toHaveAttribute("data-selected", "");
+    expect(screen.getByRole("button", { name: "Today" })).toBeInTheDocument();
+  });
+
+  it("shows them in the device language inside a redrawn screen", () => {
+    useLocaleStore.setState({ language: "ko" });
+    render(
+      <RedrawnScreen>
+        <DateFirstDeadlinePicker
+          value={{ deadline: new Date(2026, 3, 20, 17, 5).getTime(), deadlineAllDay: false }}
+          onChange={vi.fn()}
+        />
+      </RedrawnScreen>,
+    );
+    expect(screen.getByRole("button", { name: "4월 20일" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "오후 5:05" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "오늘" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Week" })).toBeInTheDocument();
+  });
+});

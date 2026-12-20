@@ -355,8 +355,23 @@
   --toast-border: var(--foreground);
   --tooltip-padding: 6px 10px;
   --day-size: 36px;
+  --day-gap: 2px; /* probe task/deadline (Task 282) */
+  --date-month-gap: 6px; /* header row to weekday heads; probe task/deadline (Task 282) */
+  --weekday-head-height: 26px; /* probe task/deadline (Task 282) */
+  /* The date picker's weekday heads: lighter than the Calendar screen's (user, 2026-12-20, Task 282 Q6 B) */
+  --date-weekday-size: 11px; --date-weekday-leading: 14.3px; --date-weekday-weight: 600; --date-weekday-tracking: 0; --date-weekday-case: none;
+  --date-picker-radius: 10px; /* probe task/deadline (Task 282; Q5) */
+  --date-picker-padding: 10px 12px 12px; /* probe task/deadline (Task 282) */
+  --date-nav-size: 28px; /* month arrows; probe task/deadline (Task 282) */
+  --date-caption-size: 13.5px; --date-caption-leading: 17.55px; --date-caption-weight: 800; /* probe task/deadline (Task 282) */
+  --pill-height: 28px; /* deadline pills; probe task/deadline (Task 282) */
+  --pill-padding-x: 11px;
+  --pill-gap: 5px;
+  --pill-icon-size: 14px;
+  --pill-text-size: 12px; --pill-text-leading: 15.6px; --pill-text-weight: 600;
+  --loader-stroke-width: 1.8; /* in the 24-unit icon box; probe states/loading (Task 282) */
   --day-outside-fg: 49.1 7.3% 70.4%; /* #b9b7ae, outside-month days (inactive) */
-  --loader-size: 39px;
+  --loader-size: 28px; /* the icon itself; 39px was the box of the turning icon (Task 282) */
   --loader-color: 60 3.6% 11%;
   --loader-cycle: 0.9s;
 
@@ -577,33 +592,10 @@
   font-weight: 800;
 }
 
-/* The one loader app-wide: rotates only after the display delay (see
-   use-display-delay), static under reduced motion. */
-[data-feedback-role="status-icon"][data-glyph="loader"] {
-  color: hsl(var(--muted-foreground));
-}
-
-/* Task 262: inside the restoring screen the loader is the step marker the eye must find, so it takes the
-   full text colour (the app's loader elsewhere stays muted). The pending circle beside it is lighter. */
-[data-app-role="restoring-screen"] [data-feedback-role="status-icon"][data-glyph="loader"] {
-  color: hsl(var(--foreground));
-}
-
-[data-feedback-role="status-icon"][data-glyph="loader"] svg {
-  width: 100%;
-  height: 100%;
-  animation: status-icon-spin 0.9s linear infinite;
-}
-
+/* The loader's look moved to parts.css (`[data-part="loading"]`, Task 282); its turn stays here. */
 @keyframes status-icon-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-feedback-role="status-icon"][data-glyph="loader"] svg {
-    animation: none;
   }
 }
 

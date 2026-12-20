@@ -28,8 +28,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         ghost: "hover:bg-accent hover:text-accent-foreground",
-        // Part variants take their look from the slots; listed so a caller that takes any
-        // button variant (`calendar.tsx`, Task 282) still type-checks.
+        // Part variants take their look from the slots; listed so the `variant` prop's type names them.
         default: "",
         normal: "",
         danger: "",
@@ -93,5 +92,5 @@ function Button({
   )
 }
 
-export { Button, buttonVariants }
+export { Button }
 export type { ButtonVariant, ButtonSize }

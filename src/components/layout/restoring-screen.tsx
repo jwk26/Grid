@@ -72,6 +72,7 @@ export function RestoringScreen({ restore: injected }: { restore?: UseRestore })
       ref={wrapperRef}
       className="scratch-trash-dialog-overlay pointer-events-auto fixed inset-0 z-[450] grid place-items-center bg-background/80 p-4 backdrop-blur-sm"
       data-app-role="restoring-screen"
+      data-kind="loading"
       data-restoring-mode={mode}
       onClick={stop}
       onMouseDown={stop}

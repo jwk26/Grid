@@ -250,6 +250,73 @@
       "boardWidths": [
         1920
       ]
+    },
+    "status-loading": {
+      "board": "#/states/default/loading",
+      "main": "/dev/parts/status",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "boardWidths": [
+        1920
+      ],
+      "entries": [
+        "loader-screen"
+      ]
+    },
+    "status-task-deadline": {
+      "board": "#/task/default/deadline",
+      "main": "/dev/parts/status",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "boardWidths": [
+        1920
+      ],
+      "entries": [
+        "date-calendar",
+        "date-caption",
+        "date-weekday",
+        "date-day-rest",
+        "date-day-today",
+        "date-day-selected",
+        "date-day-outside",
+        "date-arrow",
+        "date-pill-rest",
+        "date-pill-on",
+        "date-pill-time",
+        "date-clear"
+      ]
+    },
+    "status-due-conflict": {
+      "board": "#/create/default/due-conflict",
+      "main": "/dev/parts/status",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "create-pill-rest",
+        "create-pill-on",
+        "create-pill-time",
+        "create-clear"
+      ]
+    },
+    "status-task-long": {
+      "board": "#/task/default/long",
+      "main": "/dev/parts/status",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "boardWidths": [
+        1920
+      ],
+      "entries": [
+        "scroll-body"
+      ]
     }
   },
   "entries": [
@@ -815,6 +882,263 @@
         "limit": 1
       },
       "parent": "toast-fail"
+    },
+    {
+      "name": "loader-screen",
+      "kind": "chrome",
+      "board": {
+        "selector": "svg.lucide-loader-circle",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=loader-screen] [data-part=loading]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "date-calendar",
+      "kind": "chrome",
+      "board": {
+        "selector": ".bd-pop.bd-month",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=calendar]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "date-caption",
+      "kind": "chrome",
+      "board": {
+        "selector": ".bd-month-h strong",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": ".rdp-caption_label",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "date-calendar"
+    },
+    {
+      "name": "date-weekday",
+      "kind": "chrome",
+      "board": {
+        "selector": ".bd-wd",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "thead th",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "date-calendar"
+    },
+    {
+      "name": "date-day-rest",
+      "kind": "chrome",
+      "board": {
+        "selector": ".bd-month-grid > :nth-child(8)",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=day-states] > :first-child [data-slot=calendar-day]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "date-day-today",
+      "kind": "chrome",
+      "board": {
+        "selector": ".bd-month-grid > :nth-child(19)",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=calendar-day][data-today]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "date-calendar"
+    },
+    {
+      "name": "date-day-selected",
+      "kind": "chrome",
+      "board": {
+        "selector": ".bd-month-grid > :nth-child(20)",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=calendar-day][data-selected]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "date-calendar"
+    },
+    {
+      "name": "date-day-outside",
+      "kind": "chrome",
+      "board": {
+        "selector": ".bd-month-grid > :nth-child(38)",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=day-states] [data-slot=calendar-day][data-dim]:not([data-selected])",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "date-arrow",
+      "kind": "chrome",
+      "board": {
+        "selector": ".bd-month-h > button:first-child",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": ".rdp-button_previous",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "date-calendar"
+    },
+    {
+      "name": "date-pill-rest",
+      "kind": "chrome",
+      "board": {
+        "selector": ".bd-meta-row .bd-pill",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=deadline-empty] [data-slot=deadline-pill]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "date-pill-on",
+      "kind": "chrome",
+      "board": {
+        "selector": ".bd-anchor > .bd-pill",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=deadline-date] [data-slot=deadline-pill][data-selected]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "date-pill-time",
+      "kind": "chrome",
+      "board": {
+        "selector": ".bd-anchor ~ .bd-anchor > .bd-pill, .bd-meta-row .bd-pill:has(svg)",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=deadline-date-time] [data-slot=deadline-pill]:has(svg)",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "date-clear",
+      "kind": "chrome",
+      "board": {
+        "selector": ".bd-clear",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=deadline-date] [aria-label='Clear deadline']",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "create-pill-rest",
+      "kind": "chrome",
+      "board": {
+        "selector": ".cr-win .cr-pill",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=deadline-empty] [data-slot=deadline-pill]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "create-pill-on",
+      "kind": "chrome",
+      "board": {
+        "selector": ".cr-win .cr-pill:nth-of-type(3)",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=deadline-date] [data-slot=deadline-pill][data-selected]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "create-pill-time",
+      "kind": "chrome",
+      "board": {
+        "selector": ".cr-win .cr-pill:has(svg)",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=deadline-date-time] [data-slot=deadline-pill]:has(svg)",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "create-clear",
+      "kind": "chrome",
+      "board": {
+        "selector": ".cr-win .cr-clear",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=deadline-date] [aria-label='Clear deadline']",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "scroll-body",
+      "kind": "chrome",
+      "board": {
+        "selector": ".bd-body",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=scroll]",
+        "key": "fixed",
+        "limit": 1
+      }
     }
   ]
 }

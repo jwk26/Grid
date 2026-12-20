@@ -28,7 +28,8 @@ describe("part stylesheet (Task 281)", () => {
 
   it("selects parts only by their fixed slots", () => {
     for (const [selector] of all) {
-      expect(selector, selector).toMatch(/\[data-(part|surface)=/);
+      // The date picker's day cell and deadline pieces have no part name in the vocabulary (Task 282).
+      expect(selector, selector).toMatch(/\[data-(part|surface)=|\[data-slot="(calendar-day|calendar-nav|deadline-pill|deadline-icon)"\]/);
       expect(selector, selector).not.toMatch(/\.[a-z][\w-]*/i);
       expect(selector, selector).not.toContain("data-color-theme");
     }
@@ -40,7 +41,7 @@ describe("part stylesheet (Task 281)", () => {
       for (const decl of body.split(";").map((d) => d.trim()).filter(Boolean)) {
         const [prop] = decl.split(":");
         if (/^(color|background-color|border-color|font-size|line-height|font-weight|border-radius|height|min-height|padding|gap|width|max-width|box-shadow|letter-spacing)$/.test(prop.trim())) {
-          expect(decl, `${selector} ${decl}`).toMatch(/var\(--|^height: auto$|^padding: 0$|^width: (100%|max-content)$/);
+          expect(decl, `${selector} ${decl}`).toMatch(/var\(--|^height: auto$|^padding: 0$|^width: (100%|max-content)$|^height: 100%$/);
         }
       }
     }
@@ -78,6 +79,20 @@ describe("part stylesheet (Task 281)", () => {
   it("gives the board's menu width only to a menu of two rows or more (Task 282 Q4 C)", () => {
     expect(parts).toMatch(/\[data-surface="menu"\] \{[^}]*min-width: var\(--menu-width-one-row\)/);
     expect(parts).toMatch(/\[data-surface="menu"\]:has\(\[data-part="item"\] ~ \[data-part="item"\]\) \{[^}]*min-width: var\(--menu-width\)/);
+  });
+
+  it("draws a selected day of another month in the selected colours, not the dim grey (Task 282)", () => {
+    const dim = parts.indexOf('[data-slot="calendar-day"][data-dim] {');
+    const selected = parts.indexOf('[data-slot="calendar-day"][data-selected] {');
+    expect(dim).toBeGreaterThan(0);
+    expect(dim).toBeLessThan(selected);
+  });
+
+  it("keeps a loader inside a button at its host's size, and inks only a loading surface's loader (Task 282)", () => {
+    expect(parts).toContain('[data-part="button"] svg:not([class*="size-"]):not([data-part="loading"] svg) {');
+    expect(parts).toContain('[data-part="button"][data-small] svg:not([class*="size-"]):not([data-part="loading"] svg) {');
+    expect(parts).toMatch(/\[data-kind="loading"\] \[data-part="loading"\] \{[^}]*color: hsl\(var\(--loader-color\)\)/);
+    expect(parts).toMatch(/^  \[data-part="loading"\] \{[^}]*color: hsl\(var\(--muted-foreground\)\)/m);
   });
 
   it("fills danger only inside an alert", () => {

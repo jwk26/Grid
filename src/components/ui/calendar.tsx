@@ -1,177 +1,115 @@
 "use client"
 
 import * as React from "react"
-import {
-  ChevronDownIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-} from "lucide-react"
-import {
-  DayPicker,
-  getDefaultClassNames,
-  type DayButton,
-} from "react-day-picker"
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import { DayPicker, getDefaultClassNames, type DayButton } from "react-day-picker"
 
+import { useScreenLanguage } from "@/components/layout/redrawn-screen"
+import {
+  formatDayWord,
+  formatFullDate,
+  formatWeekdayShort,
+  formatYearMonth,
+  renderTogether,
+  weekdayLetters,
+} from "@/lib/locale/format-date"
 import { cn } from "@/lib/utils"
-import { Button, buttonVariants } from "@/components/ui/button"
+
+// The date picker's calendar (Task 282). Its day cells and arrows are its own quiet buttons, no longer
+// shadcn `ghost` buttons: a day cell is `data-slot="calendar-day"` with the vocabulary's state slots
+// (`data-selected`, `data-today`, `data-dim` for a day outside the month, `data-disabled`), drawn
+// from tokens in `src/app/parts.css`; the vocabulary names no part for a day cell, and the popover's
+// surface name comes with its first composite user (DESIGN_TOKENS Parts). The caption, weekday heads
+// and day names come from the Task 280 formatter in the screen language; the month arrows keep
+// react-day-picker's English names (공통-37, 38 have no 확정).
+
+// The calendar's layout from tokens (board `#/task/default/deadline`): a 28px header row with the
+// month arrows, the weekday heads, then 36px day cells 2px apart.
+const STYLES: React.ComponentProps<typeof DayPicker>["styles"] = {
+  month: { display: "flex", flexDirection: "column", gap: "var(--date-month-gap)" },
+  month_caption: { height: "var(--date-nav-size)" },
+  month_grid: { borderCollapse: "separate", borderSpacing: "var(--day-gap)", margin: "calc(-1 * var(--day-gap))" },
+  weekday: {
+    width: "var(--day-size)",
+    height: "var(--weekday-head-height)",
+    padding: 0,
+    color: "hsl(var(--muted-foreground))",
+    fontSize: "var(--date-weekday-size)",
+    lineHeight: "var(--date-weekday-leading)",
+    fontWeight: "var(--date-weekday-weight)",
+    letterSpacing: "var(--date-weekday-tracking)",
+    textTransform: "var(--date-weekday-case)" as React.CSSProperties["textTransform"],
+  },
+  day: { width: "var(--day-size)", height: "var(--day-size)", padding: 0 },
+}
 
 function Calendar({
   className,
   classNames,
+  styles,
   showOutsideDays = true,
-  captionLayout = "label",
-  buttonVariant = "ghost",
   formatters,
+  labels,
   components,
   ...props
-}: React.ComponentProps<typeof DayPicker> & {
-  buttonVariant?: React.ComponentProps<typeof Button>["variant"]
-}) {
+}: React.ComponentProps<typeof DayPicker>) {
+  const language = useScreenLanguage()
   const defaultClassNames = getDefaultClassNames()
 
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn(
-        "group/calendar bg-background p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
-        String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
-        String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
-        className
-      )}
-      captionLayout={captionLayout}
+      className={cn("w-fit", className)}
       formatters={{
-        formatMonthDropdown: (date) =>
-          date.toLocaleString("default", { month: "short" }),
+        formatCaption: (month) => formatYearMonth(month, language),
+        formatWeekdayName: (weekday) => weekdayLetters(language)[weekday.getDay()],
         ...formatters,
+      }}
+      labels={{
+        labelDayButton: (date, modifiers) => {
+          const name = formatFullDate(date, language)
+          return modifiers.today ? renderTogether(language, formatDayWord("today", language), name) : name
+        },
+        labelWeekday: (weekday) => formatWeekdayShort(weekday, language),
+        labelGrid: (month) => formatYearMonth(month, language),
+        ...labels,
       }}
       classNames={{
         root: cn("w-fit", defaultClassNames.root),
-        months: cn(
-          "relative flex flex-col gap-4 md:flex-row",
-          defaultClassNames.months
-        ),
-        month: cn("flex w-full flex-col gap-4", defaultClassNames.month),
-        nav: cn(
-          "absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1",
-          defaultClassNames.nav
-        ),
-        button_previous: cn(
-          buttonVariants({ variant: buttonVariant }),
-          "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
-          defaultClassNames.button_previous
-        ),
-        button_next: cn(
-          buttonVariants({ variant: buttonVariant }),
-          "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
-          defaultClassNames.button_next
-        ),
-        month_caption: cn(
-          "flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)",
-          defaultClassNames.month_caption
-        ),
-        dropdowns: cn(
-          "flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium",
-          defaultClassNames.dropdowns
-        ),
-        dropdown_root: cn(
-          "relative rounded-md border border-input shadow-xs has-focus:border-ring has-focus:ring-[3px] has-focus:ring-ring/50",
-          defaultClassNames.dropdown_root
-        ),
-        dropdown: cn(
-          "absolute inset-0 bg-popover opacity-0",
-          defaultClassNames.dropdown
-        ),
+        months: cn("relative flex flex-col", defaultClassNames.months),
+        month: cn("w-full", defaultClassNames.month),
+        nav: cn("absolute inset-x-0 top-0 flex w-full items-center justify-between", defaultClassNames.nav),
+        button_previous: cn(defaultClassNames.button_previous),
+        button_next: cn(defaultClassNames.button_next),
+        month_caption: cn("flex w-full items-center justify-center", defaultClassNames.month_caption),
+        // react-day-picker gives the label no style prop in the label layout, so its type is utilities.
         caption_label: cn(
-          "font-medium select-none",
-          captionLayout === "label"
-            ? "text-sm"
-            : "flex h-8 items-center gap-1 rounded-md pr-1 pl-2 text-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground",
+          "select-none text-(length:--date-caption-size) leading-(--date-caption-leading) font-(--date-caption-weight)",
           defaultClassNames.caption_label
         ),
-        table: "w-full border-collapse",
-        weekdays: cn("flex", defaultClassNames.weekdays),
-        weekday: cn(
-          "flex-1 rounded-md text-[0.8rem] font-normal text-muted-foreground select-none",
-          defaultClassNames.weekday
-        ),
-        week: cn("mt-2 flex w-full", defaultClassNames.week),
-        week_number_header: cn(
-          "w-(--cell-size) select-none",
-          defaultClassNames.week_number_header
-        ),
-        week_number: cn(
-          "text-[0.8rem] text-muted-foreground select-none",
-          defaultClassNames.week_number
-        ),
-        day: cn(
-          "group/day relative aspect-square h-full w-full p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-r-md",
-          props.showWeekNumber
-            ? "[&:nth-child(2)[data-selected=true]_button]:rounded-l-md"
-            : "[&:first-child[data-selected=true]_button]:rounded-l-md",
-          defaultClassNames.day
-        ),
-        range_start: cn(
-          "rounded-l-md bg-accent",
-          defaultClassNames.range_start
-        ),
-        range_middle: cn("rounded-none", defaultClassNames.range_middle),
-        range_end: cn("rounded-r-md bg-accent", defaultClassNames.range_end),
-        today: cn(
-          "rounded-md bg-accent text-accent-foreground data-[selected=true]:rounded-none",
-          defaultClassNames.today
-        ),
-        outside: cn(
-          "text-muted-foreground aria-selected:text-muted-foreground",
-          defaultClassNames.outside
-        ),
-        disabled: cn(
-          "text-muted-foreground opacity-50",
-          defaultClassNames.disabled
-        ),
+        month_grid: cn(defaultClassNames.month_grid),
+        weekdays: cn(defaultClassNames.weekdays),
+        weekday: cn("select-none", defaultClassNames.weekday),
+        week: cn(defaultClassNames.week),
+        day: cn("p-0 text-center select-none", defaultClassNames.day),
         hidden: cn("invisible", defaultClassNames.hidden),
         ...classNames,
       }}
+      styles={{ ...STYLES, ...styles }}
       components={{
         Root: ({ className, rootRef, ...props }) => {
-          return (
-            <div
-              data-slot="calendar"
-              ref={rootRef}
-              className={cn(className)}
-              {...props}
-            />
-          )
+          return <div data-slot="calendar" ref={rootRef} className={cn(className)} {...props} />
         },
-        Chevron: ({ className, orientation, ...props }) => {
-          if (orientation === "left") {
-            return (
-              <ChevronLeftIcon className={cn("size-4", className)} {...props} />
-            )
-          }
-
-          if (orientation === "right") {
-            return (
-              <ChevronRightIcon
-                className={cn("size-4", className)}
-                {...props}
-              />
-            )
-          }
-
-          return (
-            <ChevronDownIcon className={cn("size-4", className)} {...props} />
-          )
-        },
+        // The month arrows carry `data-slot="calendar-nav"`; their look is in parts.css.
+        PreviousMonthButton: (props) => <button data-slot="calendar-nav" {...props} />,
+        NextMonthButton: (props) => <button data-slot="calendar-nav" {...props} />,
+        Chevron: ({ className, orientation, ...props }) =>
+          orientation === "left" ? (
+            <ChevronLeftIcon className={className} {...props} />
+          ) : (
+            <ChevronRightIcon className={className} {...props} />
+          ),
         DayButton: CalendarDayButton,
-        WeekNumber: ({ children, ...props }) => {
-          return (
-            <td {...props}>
-              <div className="flex size-(--cell-size) items-center justify-center text-center">
-                {children}
-              </div>
-            </td>
-          )
-        },
         ...components,
       }}
       {...props}
@@ -185,33 +123,22 @@ function CalendarDayButton({
   modifiers,
   ...props
 }: React.ComponentProps<typeof DayButton>) {
-  const defaultClassNames = getDefaultClassNames()
-
   const ref = React.useRef<HTMLButtonElement>(null)
   React.useEffect(() => {
     if (modifiers.focused) ref.current?.focus()
   }, [modifiers.focused])
 
+  const on = (value: boolean | undefined) => (value ? "" : undefined)
   return (
-    <Button
+    <button
       ref={ref}
-      variant="ghost"
-      size="icon"
-      data-day={day.date.toLocaleDateString()}
-      data-selected-single={
-        modifiers.selected &&
-        !modifiers.range_start &&
-        !modifiers.range_end &&
-        !modifiers.range_middle
-      }
-      data-range-start={modifiers.range_start}
-      data-range-end={modifiers.range_end}
-      data-range-middle={modifiers.range_middle}
-      className={cn(
-        "flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:rounded-md data-[range-end=true]:rounded-r-md data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-accent data-[range-middle=true]:text-accent-foreground data-[range-start=true]:rounded-md data-[range-start=true]:rounded-l-md data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-accent-foreground [&>span]:text-xs [&>span]:opacity-70",
-        defaultClassNames.day,
-        className
-      )}
+      data-slot="calendar-day"
+      data-iso={day.isoDate}
+      data-selected={on(modifiers.selected)}
+      data-today={on(modifiers.today)}
+      data-dim={on(day.outside)}
+      data-disabled={on(modifiers.disabled)}
+      className={className}
       {...props}
     />
   )
