@@ -1479,7 +1479,7 @@ dialog, the Bit popup) × 2 widths = 10 checks.
 
 **Commit message:** `feat(parts): the parts catalog with action and overlay parts`.
 
-### Task 282: [ ] Parts catalog: menu, toast, status and date picker
+### Task 282: [x] Parts catalog: menu, toast, status and date picker
 
 **Files and actions:**
 - `src/components/ui/dropdown-menu.tsx`, `src/components/feedback/app-toaster.tsx`
