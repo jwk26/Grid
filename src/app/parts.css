@@ -204,4 +204,95 @@
   [data-part="reason"][data-invalid] {
     color: hsl(var(--destructive));
   }
+
+  /* ── Dialog and alert ── */
+  [data-surface="dialog"],
+  [data-surface="alert"] {
+    width: 100%;
+    max-width: min(var(--dialog-width), calc(100% - 2rem));
+    padding: var(--dialog-padding);
+    border: 1px solid hsl(var(--border-strong));
+    border-radius: var(--dialog-radius);
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    box-shadow: var(--dialog-shadow);
+  }
+
+  [data-surface="dialog"][data-kind="create"] {
+    max-width: min(var(--create-width), calc(100% - 2rem));
+  }
+
+  [data-surface="dialog"][data-kind="account"] {
+    max-width: min(var(--account-width), calc(100% - 2rem));
+    padding: var(--account-padding);
+  }
+
+  [data-surface="alert"] {
+    max-width: min(var(--confirm-width), calc(100% - 2rem));
+    padding: var(--confirm-padding);
+    box-shadow: var(--confirm-shadow);
+  }
+
+  [data-surface="dialog"] [data-part="title"] {
+    font-size: var(--dialog-title-size);
+    line-height: var(--dialog-title-leading);
+    font-weight: var(--dialog-title-weight);
+    letter-spacing: var(--dialog-title-tracking);
+  }
+
+  [data-surface="dialog"][data-kind="account"] [data-part="title"] {
+    font-size: var(--account-title-size);
+    line-height: var(--account-title-leading);
+    font-weight: var(--account-title-weight);
+    letter-spacing: var(--account-title-tracking);
+  }
+
+  [data-surface="alert"] [data-part="title"] {
+    font-size: var(--confirm-title-size);
+    line-height: var(--confirm-title-leading);
+    font-weight: var(--confirm-title-weight);
+  }
+
+  /* The close part: a quiet square at the window's top right. */
+  [data-surface] [data-part="close"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--close-size);
+    height: var(--close-size);
+    border-radius: var(--button-radius-small);
+    color: hsl(var(--muted-foreground));
+    cursor: pointer;
+    outline: var(--focus-ring-width) solid transparent;
+    outline-offset: var(--focus-ring-gap);
+    transition-property: background-color, color;
+    transition-duration: 150ms;
+  }
+
+  [data-surface] [data-part="close"] svg {
+    width: var(--button-icon-size);
+    height: var(--button-icon-size);
+    pointer-events: none;
+  }
+
+  [data-surface] [data-part="close"]:is(:hover, [data-hot]) {
+    background-color: hsl(var(--accent));
+    color: hsl(var(--foreground));
+  }
+
+  [data-surface] [data-part="close"]:is(:focus-visible, [data-focus]) {
+    outline-color: hsl(var(--ring));
+  }
+
+  /* ── Tooltip (balloon) ── */
+  [data-surface="balloon"] {
+    padding: var(--tooltip-padding);
+    text-align: center;
+    border-radius: var(--tooltip-radius);
+    background-color: hsl(var(--tooltip-bg));
+    color: hsl(var(--tooltip-fg));
+    font-size: var(--tooltip-text-size);
+    line-height: var(--tooltip-text-leading);
+    font-weight: var(--tooltip-text-weight);
+  }
 }

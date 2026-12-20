@@ -121,6 +121,8 @@ describe("EditNodeDialog", () => {
     expect(submit).toHaveAttribute("type", "submit");
     expect(submit.closest("form")).not.toBeNull();
     expect(region).toContainElement(screen.getByTestId("deadline-picker"));
+    // The dialog part is mocked here: the caller asks for the create kind (Task 281).
+    expect(document.querySelector("[kind=create]")).not.toBeNull();
   });
 
   it("omits the deadline section for level-0 nodes", () => {

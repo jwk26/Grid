@@ -152,7 +152,7 @@ export function EditNodeDialog({ level, node, open, onOpenChange }: EditNodeDial
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={DIALOG_FIT_CONTENT_CLASS}>
+      <DialogContent className={DIALOG_FIT_CONTENT_CLASS} kind="create">
         <DialogHeader>
           <DialogTitle>Edit Node</DialogTitle>
           <DialogDescription>Update properties for this node.</DialogDescription>

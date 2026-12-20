@@ -210,7 +210,7 @@ into the token table below.
    that redraws that screen (the promotion map names it); the old screen is
    not redesigned (user, 2026-12-14, advisory review 3).
 
-**Parts (Task 281).** The tier-1 parts' look lives in `src/app/parts.css`, keyed by the fixed slots below and reading only these tokens; the components carry slots, not look classes. The focus ring of every part is an outline of `--focus-ring-width` in `--ring`, offset by `--focus-ring-gap`, so the gap shows the surface really behind the part and forced-colours mode keeps the ring; `--focus-ring-gap-color` stays unread (the board draws the same picture as two box-shadows on white). A field has no hover look (the board draws none). A `danger` button is red text and edge, filled red inside `[data-surface="alert"]` (the board's confirms). The button keeps today's `data-size` attribute so an icon-only (`icon*`) button is square; `ghost` buttons stay outside the part with today's classes until their screens are redrawn (the date picker, Task 282; the Calendar header; the Inbox inline actions).
+**Parts (Task 281).** The tier-1 parts' look lives in `src/app/parts.css`, keyed by the fixed slots below and reading only these tokens; the components carry slots, not look classes. The focus ring of every part is an outline of `--focus-ring-width` in `--ring`, offset by `--focus-ring-gap`, so the gap shows the surface really behind the part and forced-colours mode keeps the ring; `--focus-ring-gap-color` stays unread (the board draws the same picture as two box-shadows on white). A field has no hover look (the board draws none). Dialogs carry `data-surface="dialog"` with `data-kind` (`create`, `account`; none for the rest); confirms `data-surface="alert"` with `data-tone` (`stop` for what cannot be undone, `caution` for what can, such as Move to Trash, `note`); a caller that uses the alert primitive as a window (the account and backup dialogs' main steps) asks for the dialog surface, step by step. A title is `data-part="title"` and the close `data-part="close"` (the create window's quiet 30px square; the board's account dialog draws a round 36px one, left to the account phase). The tooltip is `data-surface="balloon"` whose `data-tail` follows the side Radix actually placed it on. The popover and the veils have no fixed slot and read their tokens through utility classes; the popover keeps the menu's radius (8px) where the board's date picker draws 10px (Task 279 table: the popover is the menu's surface; Task 282 owns the date picker). A `danger` button is red text and edge, filled red inside `[data-surface="alert"]` (the board's confirms). The button keeps today's `data-size` attribute so an icon-only (`icon*`) button is square; `ghost` buttons stay outside the part with today's classes until their screens are redrawn (the date picker, Task 282; the Calendar header; the Inbox inline actions).
 
 **Token table (Default, light).** Written by Phase 57's token task, one row
 per role: name, role, Default value, where measured. It starts with
@@ -256,6 +256,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--muted`, `--secondary` | Muted fill; subtle surface (one value, as before) | `#eceae3` | inv. 5 | |
 | `--tooltip-bg`, `--tooltip-fg` | Tooltip | `#1d1d1b`, `#ffffff` | inv. 12; probe `calendar/week` | |
 | `--veil-bg`, `--veil-opacity`, `--veil-blur` | Veil behind windows and sheets | `#f4f3ee`, 0.72, 3px | `DP-VIS-01` 7 | |
+| `--alert-veil-bg`, `--alert-veil-opacity` | Veil behind a confirm (no blur) | `#1d1d1b`, 0.32 | probe `trash/empty-dlg`, `ideas/trash-confirm`, `grid/home-qa-ask-esc` (Task 281) | |
 | `--toast-surface`, `--toast-foreground`, `--toast-border` | Toast (part variables in the toast block) | `#1d1d1b`, `#ffffff`, `#1d1d1b` for every kind | inv. 8; probe `toast/restored`, `toast/trash-one` (Task 279 Q4 A) | |
 | **Text** | | | | |
 | `--foreground` | Primary text, ink | `#1d1d1b` | inv. 2 | |
@@ -314,7 +315,9 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--field-padding-x` | Field inset | 10px | probe `task/open` add step, `calendar/week` search (board 9, 10, 11, 12; user, 2026-12-20, Task 281 Q2) | |
 | `--textarea-min-height`, `--textarea-padding-y` | Multi-line field | 64px, 8px | today's, kept (Task 281) | |
 | `--field-height`, `--title-field-height` | Fields | 36px, 46px | inv. 7, 11 | |
-| `--confirm-padding`, `--account-padding` | Dialog padding per kind | 24px 24px 20px 24px; 24px 28px | inv. x3; probe `account/signed` | |
+| `--dialog-padding`, `--confirm-padding`, `--account-padding` | Dialog padding per kind | 24px (today's, kept; Task 281); 24px 24px 20px 24px; 24px 28px | inv. x3; probe `account/signed` | |
+| `--dialog-width` | A dialog with no kind | 512px (today's, kept; Task 281) | — | |
+| `--close-size` | A dialog's close part | 30px | probe `create/bit-new` (Task 281) | |
 | `--grid-confirm-width`, `--confirm-width`, `--create-width`, `--account-width` | Dialog widths (the task window keeps `--bit-detail-max-width` 40rem) | 420px, 480px, 520px, 560px | inv. x3, x4, 7, x6 | |
 | `--menu-width`, `--menu-padding`, `--menu-row-height`, `--menu-row-padding` | Menu | 260px, 6px, 36px, 7px 10px | inv. 5; probe `menu/node-point` | |
 | `--toast-max-width`, `--toast-padding`, `--tooltip-padding` | Toast, tooltip | 400px, 14px 12px 14px 16px, 6px 10px | inv. 8; probe `calendar/week` | |

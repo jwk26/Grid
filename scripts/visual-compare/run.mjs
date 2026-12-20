@@ -160,12 +160,15 @@ async function confirmGuest(page, supabase, userId) {
   if (stored !== userId) fail("the app did not open the seeded guest (its stored user id differs)");
 }
 
-async function settle(page, side, map, viewport, settleMs) {
+async function settle(page, side, map, viewport, settleMs, keepPointer = false) {
   const hide = map[side]?.hide ?? [];
   if (hide.length) await page.addStyleTag({ content: `${hide.join(", ")} { display: none !important; }` });
-  // Park the pointer off the Grid, or an empty cell shows its `+` (§5.4).
-  await page.mouse.move(viewport.width - 1, viewport.height - 1);
-  await page.mouse.move(-10, -10);
+  // Park the pointer off the Grid, or an empty cell shows its `+` (§5.4) — unless a `hover` step
+  // put it where the scene needs it (a tooltip shown on hover; Task 281).
+  if (!keepPointer) {
+    await page.mouse.move(viewport.width - 1, viewport.height - 1);
+    await page.mouse.move(-10, -10);
+  }
   await page.waitForTimeout(settleMs);
   const env = await page.evaluate(async () => {
     await document.fonts.ready;
@@ -188,6 +191,7 @@ async function runSteps(page, steps = [], where = "") {
   for (const step of steps) {
     try {
       if (step.click) await page.locator(step.click).first().click({ timeout: 10_000 });
+      else if (step.hover) await page.locator(step.hover).first().hover({ timeout: 10_000 });
       else if (step.press) await page.keyboard.press(step.press);
       else if (step.waitFor) await page.locator(step.waitFor).first().waitFor({ timeout: 10_000 });
       else if (step.wait) await page.waitForTimeout(step.wait);
@@ -250,7 +254,8 @@ async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene,
   await boardPage.goto("about:blank"); // a hash change does not reload the board (§5.4)
   await boardPage.goto(board.url);
   await runSteps(boardPage, scene.boardSteps, `${label} board`);
-  const boardEnv = await settle(boardPage, "board", map, board.viewport, BOARD_SETTLE_MS);
+  const hovers = (steps) => (steps ?? []).some((step) => step.hover);
+  const boardEnv = await settle(boardPage, "board", map, board.viewport, BOARD_SETTLE_MS, hovers(scene.boardSteps));
 
   const mainPage = await mainContext.newPage();
   await mainPage.setViewportSize(viewport);
@@ -261,7 +266,7 @@ async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene,
   if (scene.mainReady) await mainPage.locator(scene.mainReady).first().waitFor({ timeout: 20_000 });
   if (scene.mainSteps?.length) await mainPage.waitForTimeout(MAIN_SETTLE_MS);
   await runSteps(mainPage, scene.mainSteps, `${label} main`);
-  const mainEnv = await settle(mainPage, "main", map, viewport, MAIN_SETTLE_MS);
+  const mainEnv = await settle(mainPage, "main", map, viewport, MAIN_SETTLE_MS, hovers(scene.mainSteps));
 
   // A part compares its one element: no page-wide slot search (stage B review 6).
   const withSlots = !isPart && map.slots !== false;

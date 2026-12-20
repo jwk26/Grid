@@ -254,6 +254,8 @@
   --veil-bg: 50 21.4% 94.5%; /* #f4f3ee */
   --veil-opacity: 0.72;
   --veil-blur: 3px;
+  --alert-veil-bg: 60 3.6% 11%; /* behind a confirm: ink, no blur; probe trash/empty-dlg, ideas/trash-confirm, grid/home-qa-ask-esc (Task 281) */
+  --alert-veil-opacity: 0.32;
   /* Text */
   --body-fg: 50 4.5% 25.9%; /* #45443f */
   --placeholder-fg: 48 4.6% 42.4%; /* #716f67, DP-VIS-01 1 */
@@ -316,14 +318,17 @@
   --button-gap: 7px; /* icon to label, probe trash/rest (Task 281) */
   --button-gap-small: 5px; /* probe ideas/rest (Task 281 Q4) */
   --button-icon-size: 16px; /* probe trash/rest 복원 (Task 281) */
+  --close-size: 30px; /* dialog close, probe create/bit-new (Task 281) */
   --button-icon-size-small: 15px; /* probe ideas/rest, trash/rest (Task 281) */
   --field-padding-x: 10px; /* probe task/open add step, calendar/week search (Task 281 Q2) */
   --textarea-min-height: 64px; /* today's, kept (Task 281) */
   --textarea-padding-y: 8px; /* today's, kept (Task 281) */
   --field-height: 36px;
   --title-field-height: 46px;
+  --dialog-padding: 24px; /* today's, kept (Task 281) */
   --confirm-padding: 24px 24px 20px 24px;
   --account-padding: 24px 28px;
+  --dialog-width: 512px; /* today's, kept (Task 281) */
   --confirm-width: 480px;
   --grid-confirm-width: 420px;
   --create-width: 520px;
@@ -5639,100 +5644,6 @@
   color: var(--triage-context-surface);
 }
 
-/* Retro Mac: both portal dialogs take the Archive-alert family. They render outside .triage-shell, hence the class hooks. */
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog-overlay, .breakdown-delete-dialog-overlay) {
-  animation: none;
-  background: hsl(var(--background) / 0.7);
-  backdrop-filter: blur(1px);
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) {
-  animation: none;
-  background: hsl(var(--background));
-  border: 4px double hsl(var(--foreground));
-  border-radius: 0;
-  box-shadow: 6px 6px 0 hsl(var(--foreground));
-  color: hsl(var(--foreground));
-  column-gap: 16px;
-  font-family: var(--triage-context-font);
-  grid-template-columns: 40px minmax(0, 1fr);
-  max-inline-size: 24rem;
-  padding: 24px;
-  text-align: start;
-  transition: none;
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog__mark, .breakdown-delete-dialog__mark) {
-  align-self: start;
-  background: hsl(var(--background));
-  block-size: 40px;
-  border: 2px solid hsl(var(--foreground));
-  color: hsl(var(--foreground));
-  display: grid;
-  font-size: 20px;
-  font-weight: 700;
-  grid-column: 1;
-  grid-row: 1 / span 3;
-  inline-size: 40px;
-  place-items: center;
-}
-:root[data-color-theme="retro-mac"] .scratch-trash-dialog__content,
-:root[data-color-theme="retro-mac"] .breakdown-delete-dialog > :is([data-slot="alert-dialog-header"], [data-slot="alert-dialog-footer"]) {
-  grid-column: 2;
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) [data-slot="alert-dialog-title"] {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  line-height: 16px;
-  text-transform: uppercase;
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) [data-slot="alert-dialog-description"] {
-  color: hsl(var(--foreground));
-  font-size: 12px;
-  line-height: 16px;
-}
-:root[data-color-theme="retro-mac"] .scratch-trash-dialog__state {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) [data-slot="alert-dialog-footer"] {
-  gap: 12px;
-  justify-content: flex-end;
-  padding-block-start: 8px;
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button {
-  background: hsl(var(--background));
-  border: 1px solid hsl(var(--foreground));
-  border-radius: 0;
-  box-shadow: none;
-  color: hsl(var(--foreground));
-  font-family: var(--triage-context-font);
-  font-size: 12px;
-  font-weight: 700;
-  height: auto;
-  letter-spacing: 0.05em;
-  line-height: 16px;
-  padding: 6px 16px;
-  text-transform: uppercase;
-}
-/* Cancel is the default action: the default-button outline. */
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) [data-slot="alert-dialog-cancel"] {
-  border-width: 2px;
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button:hover:not(:disabled),
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button:focus-visible {
-  background: hsl(var(--foreground));
-  color: hsl(var(--background));
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button:focus-visible {
-  outline: 2px solid hsl(var(--foreground));
-  outline-offset: 2px;
-}
-:root[data-color-theme="retro-mac"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
 
 /* Neumorphism L1 (Task 173): common frame and Scratch Pool. Values come from the
    alias block in the neumorphism root; these rules only shape elements the shared
@@ -6157,54 +6068,6 @@
 :root[data-color-theme="neumorphism"] .scratch-pool__row.scratch-pool__row--with-trash { padding-inline-end: 48px; }
 :root[data-color-theme="neumorphism"] .scratch-pool__trash { right: 10px; }
 
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog-overlay, .breakdown-delete-dialog-overlay) {
-  background: hsl(var(--background) / 0.7);
-  backdrop-filter: blur(2px);
-}
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) {
-  background: var(--page-bg);
-  border: 0;
-  border-radius: var(--theme-radius);
-  box-shadow: var(--theme-shadow);
-  font-family: var(--theme-font);
-  padding: 28px;
-}
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) [data-slot="alert-dialog-title"] {
-  color: hsl(var(--foreground) / 0.85);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) [data-slot="alert-dialog-description"] {
-  color: hsl(var(--foreground) / 0.7);
-}
-:root[data-color-theme="neumorphism"] .scratch-trash-dialog__state:not(:empty) {
-  border-radius: 999px;
-  box-shadow: var(--theme-shadow-inset-sm);
-  padding: 6px 16px;
-}
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button {
-  background: var(--page-bg);
-  border: 0;
-  border-radius: 999px;
-  box-shadow: var(--theme-shadow-card);
-  color: hsl(var(--foreground) / 0.8);
-  font-weight: 600;
-}
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button[data-variant="destructive"],
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button.bg-destructive {
-  color: var(--triage-pool-destructive-ink);
-}
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button:not(:disabled):active { box-shadow: var(--theme-shadow-inset-sm); }
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button:focus-visible {
-  box-shadow: var(--theme-shadow-card), 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--foreground) / 0.45);
-  outline: none;
-}
-:root[data-color-theme="neumorphism"] :is(.scratch-trash-dialog, .breakdown-delete-dialog) button:disabled {
-  box-shadow: none;
-  opacity: 0.5;
-}
 
 /* Neumorphism L2 (Task 174): Selected Scratch Context. Fixed 104px plate (the source's
    110px/py-7 is not adopted); the working-dot pulse is not adopted. */
@@ -7894,20 +7757,6 @@
   }
 }
 
-/* Tooltip (Explorer title and every Undo slot state): a small raised plate above the item. */
-:root[data-color-theme="neumorphism"] .explorer-title-tooltip {
-  background: var(--page-bg);
-  border: 0;
-  border-radius: 12px;
-  box-shadow: var(--theme-shadow-card-xs);
-  color: hsl(var(--foreground));
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 10px;
-}
-:root[data-color-theme="neumorphism"] .explorer-title-tooltip svg {
-  visibility: hidden;
-}
 
 /* Neumorphism L6 (Task 178): Breakdown-scoped completion and Archive card. Information is inset
    (status mark, status line), actions are raised; state is carried by depth, tint and text, never

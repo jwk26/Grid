@@ -24,7 +24,7 @@ export function CreateItemChooser({
 }: CreateItemChooserProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xs">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Add item</DialogTitle>
         </DialogHeader>

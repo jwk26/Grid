@@ -93,7 +93,7 @@ export function TrashList({ items }: { items: TrashItems }) {
               <PendingLoader busy={emptyAction.busy} sentence={PENDING_SENTENCE.emptyTrash} />
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent>
+          <AlertDialogContent tone="stop">
             <AlertDialogHeader>
               <AlertDialogTitle>Permanently delete all items?</AlertDialogTitle>
               <AlertDialogDescription>This cannot be undone.</AlertDialogDescription>

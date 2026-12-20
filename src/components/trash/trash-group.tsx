@@ -190,7 +190,7 @@ function NodeTrashGroup({
                 <PendingLoader busy={deleteAction.busy} sentence={PENDING_SENTENCE.permanentDelete} />
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent>
+            <AlertDialogContent tone="stop">
               <AlertDialogHeader>
                 <AlertDialogTitle>Delete permanently?</AlertDialogTitle>
                 <AlertDialogDescription>
@@ -337,7 +337,7 @@ function StandaloneBitTrashGroup({ bit }: { bit: Bit }) {
                 <PendingLoader busy={deleteAction.busy} sentence={PENDING_SENTENCE.permanentDelete} />
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent>
+            <AlertDialogContent tone="stop">
               <AlertDialogHeader>
                 <AlertDialogTitle>Delete permanently?</AlertDialogTitle>
                 <AlertDialogDescription>

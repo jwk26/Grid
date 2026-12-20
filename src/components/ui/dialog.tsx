@@ -6,6 +6,19 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { useScreenCopy } from "@/components/layout/redrawn-screen"
+import { COMMON_COPY } from "@/lib/copy/common"
+
+// The dialog part (Task 281): fixed slots of DESIGN_TOKENS Visual Stage Contract
+// (`data-surface="dialog"`, `data-kind`; the title `data-part="title"`, the close
+// `data-part="close"`). Its look lives in `src/app/parts.css`; the component keeps only placement
+// and motion utilities. The veil has no fixed slot, so it reads its tokens through utilities.
+
+type DialogKind = "create" | "account"
+
+/** The veil behind windows and sheets (`DP-VIS-01` 7). */
+const WINDOW_VEIL =
+  "bg-[hsl(var(--veil-bg)/var(--veil-opacity))] [backdrop-filter:blur(var(--veil-blur))]"
 
 function Dialog({
   ...props
@@ -39,7 +52,8 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
+        "fixed inset-0 z-50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
+        WINDOW_VEIL,
         className
       )}
       {...props}
@@ -51,17 +65,22 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  kind,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  kind?: DialogKind
 }) {
+  const copy = useScreenCopy(COMMON_COPY)
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        data-surface="dialog"
+        data-kind={kind}
         className={cn(
-          "fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-lg",
+          "fixed top-[50%] left-[50%] z-50 grid translate-x-[-50%] translate-y-[-50%] gap-4 duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
           className
         )}
         {...props}
@@ -70,10 +89,11 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            data-part="close"
+            className="absolute top-4 right-4"
           >
-            <XIcon />
-            <span className="sr-only">Close</span>
+            <XIcon aria-hidden="true" />
+            <span className="sr-only">{copy.close}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>
@@ -99,6 +119,7 @@ function DialogFooter({
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean
 }) {
+  const copy = useScreenCopy(COMMON_COPY)
   return (
     <div
       data-slot="dialog-footer"
@@ -111,7 +132,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="normal">Close</Button>
+          <Button variant="normal">{copy.close}</Button>
         </DialogPrimitive.Close>
       )}
     </div>
@@ -125,11 +146,16 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg leading-none font-semibold", className)}
+      data-part="title"
+      className={cn(className)}
       {...props}
     />
   )
 }
+
+/** Body text of a dialog or alert: the body role (`--body-*`, `--body-fg`). */
+const DIALOG_BODY =
+  "text-[length:var(--body-size)] leading-[var(--body-leading)] font-[number:var(--body-weight)] text-[hsl(var(--body-fg))]"
 
 function DialogDescription({
   className,
@@ -138,7 +164,7 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn(DIALOG_BODY, className)}
       {...props}
     />
   )
@@ -155,4 +181,7 @@ export {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
+  DIALOG_BODY,
+  WINDOW_VEIL,
 }
+export type { DialogKind }

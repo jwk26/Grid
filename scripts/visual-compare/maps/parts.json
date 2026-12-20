@@ -69,6 +69,121 @@
       "boardWidths": [
         1920
       ]
+    },
+    "overlays-task-open": {
+      "board": "#/task/default/open",
+      "main": "/dev/parts/overlays",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "task-window",
+        "task-window-title"
+      ],
+      "mainSteps": [
+        {
+          "click": "[data-specimen-open=dialog-none]"
+        },
+        {
+          "waitFor": "[data-specimen=dialog-none]"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "boardWidths": [
+        1920
+      ]
+    },
+    "overlays-task-deadline": {
+      "board": "#/task/default/deadline",
+      "main": "/dev/parts/overlays",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "date-popover"
+      ],
+      "boardWidths": [
+        1920
+      ]
+    },
+    "overlays-trash-confirm": {
+      "board": "#/ideas/default/trash-confirm",
+      "main": "/dev/parts/overlays",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "confirm",
+        "confirm-title",
+        "confirm-body",
+        "confirm-cancel",
+        "confirm-danger"
+      ],
+      "mainSteps": [
+        {
+          "click": "[data-specimen-open=alert-caution]"
+        },
+        {
+          "waitFor": "[data-specimen=alert-caution]"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "boardWidths": [
+        1920
+      ]
+    },
+    "overlays-account": {
+      "board": "#/account/default/signed",
+      "main": "/dev/parts/overlays",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "account",
+        "account-title",
+        "account-close"
+      ],
+      "mainSteps": [
+        {
+          "click": "[data-specimen-open=dialog-account]"
+        },
+        {
+          "waitFor": "[data-specimen=dialog-account]"
+        },
+        {
+          "wait": 400
+        }
+      ]
+    },
+    "overlays-key-tip": {
+      "board": "#/calendar/default/week",
+      "main": "/dev/parts/overlays",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "key-tip"
+      ],
+      "boardSteps": [
+        {
+          "hover": "[data-c52-seg=week]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "boardWidths": [
+        1920
+      ]
     }
   },
   "entries": [
@@ -250,6 +365,181 @@
       },
       "main": {
         "selector": "[data-specimen=reason-plain] [data-part=reason]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "task-window",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog].bd-win",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=dialog-none]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "task-window-title",
+      "kind": "chrome",
+      "board": {
+        "selector": ".bd-title",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=title]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "task-window"
+    },
+    {
+      "name": "date-popover",
+      "kind": "chrome",
+      "board": {
+        "selector": ".bd-pop",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=popover]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "confirm",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=alertdialog].mn-dlg",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=alert-caution]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "confirm-title",
+      "kind": "chrome",
+      "board": {
+        "selector": "h2",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=title]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "confirm"
+    },
+    {
+      "name": "confirm-body",
+      "kind": "chrome",
+      "board": {
+        "selector": "p",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=alert-dialog-description]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "confirm"
+    },
+    {
+      "name": "confirm-cancel",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-btn:first-of-type",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=alert-dialog-cancel]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "confirm"
+    },
+    {
+      "name": "confirm-danger",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-btn:last-of-type",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=alert-dialog-action]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "confirm"
+    },
+    {
+      "name": "account",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog].acc-dlg",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=dialog-account]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "account-title",
+      "kind": "chrome",
+      "board": {
+        "selector": "h2",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=title]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "account"
+    },
+    {
+      "name": "account-close",
+      "kind": "chrome",
+      "board": {
+        "selector": "button.acc-x",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=close]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "account"
+    },
+    {
+      "name": "key-tip",
+      "kind": "chrome",
+      "board": {
+        "selector": ".c52-kt",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=balloon-bottom]",
         "key": "fixed",
         "limit": 1
       }

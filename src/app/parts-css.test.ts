@@ -39,7 +39,7 @@ describe("part stylesheet (Task 281)", () => {
       expect(body, selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
       for (const decl of body.split(";").map((d) => d.trim()).filter(Boolean)) {
         const [prop] = decl.split(":");
-        if (/^(color|background-color|border-color|font-size|line-height|font-weight|border-radius|height|min-height|padding|gap|width)$/.test(prop.trim())) {
+        if (/^(color|background-color|border-color|font-size|line-height|font-weight|border-radius|height|min-height|padding|gap|width|max-width|box-shadow|letter-spacing)$/.test(prop.trim())) {
           expect(decl, `${selector} ${decl}`).toMatch(/var\(--|^height: auto$|^padding: 0$|^width: 100%$/);
         }
       }
@@ -65,7 +65,13 @@ describe("part stylesheet (Task 281)", () => {
     expect(parts).toContain("outline: var(--focus-ring-width) solid transparent;");
     expect(parts).toContain("outline-offset: var(--focus-ring-gap);");
     expect(parts).toContain("outline-color: hsl(var(--ring));");
-    expect(parts).not.toContain("box-shadow");
+    for (const [selector, body] of all.filter(([sel]) => /:focus-visible/.test(sel))) expect(body, selector).not.toContain("box-shadow");
+  });
+
+  it("gives the alert the confirm shadow and padding, and each surface its title type", () => {
+    expect(parts).toMatch(/\[data-surface="alert"\] \{[^}]*box-shadow: var\(--confirm-shadow\)/);
+    expect(parts).toMatch(/\[data-surface="alert"\] \[data-part="title"\] \{[^}]*var\(--confirm-title-size\)/);
+    expect(parts).toMatch(/\[data-surface="dialog"\]\[data-kind="account"\] \[data-part="title"\] \{[^}]*var\(--account-title-size\)/);
   });
 
   it("fills danger only inside an alert", () => {

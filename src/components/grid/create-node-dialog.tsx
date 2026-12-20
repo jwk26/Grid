@@ -102,7 +102,7 @@ export function CreateNodeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={DIALOG_FIT_CONTENT_CLASS}>
+      <DialogContent className={DIALOG_FIT_CONTENT_CLASS} kind="create">
         <DialogHeader>
           <DialogTitle>Create Node</DialogTitle>
           <DialogDescription>

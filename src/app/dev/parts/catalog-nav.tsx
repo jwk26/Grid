@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 const GROUPS = [
   { href: "/dev/parts", label: "Tokens" },
   { href: "/dev/parts/actions", label: "Actions" },
+  { href: "/dev/parts/overlays", label: "Overlays" },
 ] as const;
 
 export function CatalogNav() {

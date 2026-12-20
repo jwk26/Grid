@@ -106,6 +106,7 @@ export function ScratchTrashDialog({
       }}
     >
       <AlertDialogContent
+        tone="caution"
         className="scratch-trash-dialog"
         data-triage-role="scratch-trash-dialog"
         data-triage-state={phase}

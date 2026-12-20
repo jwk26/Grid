@@ -150,6 +150,8 @@ describe("CreateBitDialog", () => {
     );
 
     expect(screen.getByLabelText("Title")).toBeInTheDocument();
+    // The dialog part is mocked here: the caller asks for the create kind (Task 281).
+    expect(document.querySelector("[kind=create]")).not.toBeNull();
   });
 
   it("shows the deadline section when requireParent is not set", () => {

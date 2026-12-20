@@ -106,6 +106,8 @@ describe("CreateNodeDialog", () => {
     expect(
       screen.getByText("Add a new node. It takes the first empty cell from the left."),
     ).toBeInTheDocument();
+    // The dialog part is mocked here: the caller asks for the create kind (Task 281).
+    expect(document.querySelector("[kind=create]")).not.toBeNull();
   });
 
   it("keeps the title, the error line and the buttons outside the scrolling fields (R24)", () => {

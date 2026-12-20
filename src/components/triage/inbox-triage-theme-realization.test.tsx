@@ -333,8 +333,8 @@ describe("Neumorphism L1 frame and Pool (Task 173)", () => {
 
   it("Task174 Stage 3 realizes the editors, reliability lines, departure sheet and Delete dialog from the shared shadow family", () => {
     const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
-    expect(css).toMatch(/color-theme="neumorphism"\] :is\(\.scratch-trash-dialog, \.breakdown-delete-dialog\) \{/);
-    expect(css).toMatch(/color-theme="neumorphism"\] :is\(\.scratch-trash-dialog-overlay, \.breakdown-delete-dialog-overlay\) \{/);
+    // The Delete dialog's neumorphism CSS went with the alert part's rebuild (Task 281, DECISION
+    // "Visual stage bundle 1" (B)).
     expect(css).toMatch(/color-theme="neumorphism"\] \.triage-inline-editor__field \{[^}]*border-radius: 999px;[^}]*box-shadow: var\(--theme-shadow-inset-sm\);/);
     expect(css).toMatch(/color-theme="neumorphism"\] \.breakdown-reliability__action \{[^}]*box-shadow: var\(--theme-shadow-card-xs\);/);
     expect(css).toMatch(/color-theme="neumorphism"\] \.breakdown-departure-sheet \{[^}]*box-shadow: var\(--theme-shadow-inset-sm\);/);
@@ -721,27 +721,8 @@ describe("Phase 41 Scratch Trash realization (Task 210)", () => {
     );
   });
 
-  it("realizes the Retro Mac Archive-alert family for both portal dialogs without motion", () => {
-    expect(phase41).toMatch(/:is\(\.scratch-trash-dialog-overlay, \.breakdown-delete-dialog-overlay\) \{[^}]*animation: none;[^}]*hsl\(var\(--background\) \/ 0\.7\)[^}]*blur\(1px\)/);
-    const card = phase41.match(/:is\(\.scratch-trash-dialog, \.breakdown-delete-dialog\) \{([^}]*)\}/)?.[1] ?? "";
-    expect(card).toContain("border: 4px double hsl(var(--foreground))");
-    expect(card).toContain("border-radius: 0");
-    expect(card).toContain("box-shadow: 6px 6px 0 hsl(var(--foreground))");
-    expect(card).toContain("padding: 24px");
-    expect(card).toContain("grid-template-columns: 40px");
-    expect(card).toContain("animation: none");
-    const mark = phase41.match(/__mark, \.breakdown-delete-dialog__mark\) \{([^}]*)\}/)?.[1] ?? "";
-    expect(mark).toContain("inline-size: 40px");
-    expect(mark).toContain("border: 2px solid hsl(var(--foreground))");
-    expect(phase41).toMatch(/\[data-slot="alert-dialog-cancel"\] \{\s*border-width: 2px/);
-  });
-
-  it("scopes the dialog theming to the two classes so other app dialogs keep their look", () => {
-    const selectors = phase41.match(/^:root\[data-color-theme="retro-mac"\] :is\([^)]*\)/gm) ?? [];
-    for (const selector of selectors) {
-      expect(selector).toMatch(/scratch-trash-dialog|breakdown-delete-dialog/);
-    }
-  });
+  // The Retro Mac Archive-alert family of both portal dialogs went with the alert part's rebuild
+  // (Task 281, DECISION "Visual stage bundle 1" (B)); their behaviour tests stay.
 
   it("styles the Pool Trash control with the Breakdown row action treatment in Retro Mac", () => {
     expect(phase41).toMatch(/pool-row-trash-action"\] \{[^}]*border-radius: 0[^}]*var\(--triage-breakdown-control-size\)/);
@@ -1195,14 +1176,10 @@ describe("Explorer truncated-title plate (Task 179A)", () => {
     expect(css).toMatch(/\.explorer-title-tooltip, \.explorer-title-tooltip \* \{\s*animation: none !important;\s*transition: none !important;/);
   });
 
-  it("extends only the Neumorphism Undo plate, with no other themed explorer-title rule", () => {
+  it("keeps no themed explorer-title rule (the hidden themes' tooltip CSS went with Task 281)", () => {
     const rules = css.match(/^[^{}\n]*\.explorer-title-tooltip[^{}]*\{/gm) ?? [];
-    const themed = rules.filter((rule) => rule.includes("data-color-theme"));
-    expect(themed.length).toBeGreaterThan(0);
-    for (const rule of themed) expect(rule).toContain('[data-color-theme="neumorphism"]');
-    const plate = css.indexOf(':root[data-color-theme="neumorphism"] .explorer-title-tooltip');
-    expect(plate).toBeGreaterThan(l1);
-    expect(plate).toBeLessThan(css.indexOf("/* Neumorphism L6 (Task 178"));
+    expect(rules.length).toBeGreaterThan(0);
+    expect(rules.filter((rule) => rule.includes("data-color-theme"))).toEqual([]);
   });
 });
 

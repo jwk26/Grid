@@ -2908,6 +2908,7 @@ export function BreakdownPanel({
         }}
       >
         <AlertDialogContent
+          tone="stop"
           className="breakdown-delete-dialog"
           overlayClassName="breakdown-delete-dialog-overlay"
         >
