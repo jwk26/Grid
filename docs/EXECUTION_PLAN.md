@@ -1432,7 +1432,7 @@ listed with the user's answers.
 
 **Commit message:** `feat(locale): Korean first, copy resources, particles, dates and the composition guard`.
 
-### Task 281: [ ] Parts catalog: action and overlay parts
+### Task 281: [x] Parts catalog: action and overlay parts
 
 **Files and actions:**
 - `src/app/dev/parts/`: pages per part group, every state its slots allow,
