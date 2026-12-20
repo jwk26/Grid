@@ -202,7 +202,7 @@ export function CreateBitDialog({
                 type="text"
                 value={title}
               />
-              <FieldReason id={titleErrorId} invalid className="min-h-[1rem]">
+              <FieldReason id={titleErrorId} invalid={titleError} className="min-h-[1rem]">
                 {titleError ? "Title is required." : ""}
               </FieldReason>
             </div>

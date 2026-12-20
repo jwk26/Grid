@@ -62,9 +62,10 @@ describe("part stylesheet (Task 281)", () => {
   });
 
   it("draws the focus ring as an offset outline, so the gap shows the surface behind (DP-VIS-01 5)", () => {
-    expect(parts).toContain("outline: var(--focus-ring-width) solid transparent;");
+    // No resting outline: forced-colours mode would repaint a transparent one (finish review 1).
+    expect(parts).not.toContain("solid transparent");
     expect(parts).toContain("outline-offset: var(--focus-ring-gap);");
-    expect(parts).toContain("outline-color: hsl(var(--ring));");
+    expect(parts).toContain("outline: var(--focus-ring-width) solid hsl(var(--ring));");
     for (const [selector, body] of all.filter(([sel]) => /:focus-visible/.test(sel))) expect(body, selector).not.toContain("box-shadow");
   });
 

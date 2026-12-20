@@ -143,8 +143,9 @@ export function BackupDialog({ variant, open, onOpenChange, backup, controller: 
         data-app-role="backup-dialog"
         data-account-variant={variant}
         overlayClassName="scratch-trash-dialog-overlay"
-        // The restore confirmation is an alert (board `account` confirm-restore); the rest is a window.
-        {...(view.name === "confirm" ? { surface: "alert" as const, tone: "caution" as const } : { surface: "dialog" as const })}
+        // The restore confirmation is an alert (board `account` confirm-restore); the rest is the account
+        // window (the board draws the backup inside it), as wide as the account dialog.
+        {...(view.name === "confirm" ? { surface: "alert" as const, tone: "caution" as const } : { surface: "dialog" as const, kind: "account" as const })}
       >
         <span aria-hidden="true" className="scratch-trash-dialog__mark">
           <CloudUpload className="h-5 w-5" />

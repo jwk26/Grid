@@ -208,6 +208,7 @@ describe("BackupDialog, restore", () => {
   it("choosing an entry asks for confirmation; Cancel returns to the list; Restore starts it with the file and etag", () => {
     const { r } = mount("account", backup({}, { backups: [daily, pre] }));
     expect(screen.getByRole("alertdialog")).toHaveAttribute("data-surface", "dialog");
+    expect(screen.getByRole("alertdialog")).toHaveAttribute("data-kind", "account");
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
     fireEvent.click(screen.getByRole("button", { name: formatBackupDate(daily.name) }));
     expect(screen.getByText(BACKUP_COPY.restore.confirm(formatBackupDate(daily.name)))).toBeInTheDocument();

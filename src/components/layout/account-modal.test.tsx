@@ -83,9 +83,9 @@ describe("AccountModal, account", () => {
     fireEvent.click(screen.getByRole("button", { name: ACCOUNT_MODAL.account.deleteAccount }));
     const dialog = screen.getByRole("alertdialog");
     expect(dialog).toHaveAccessibleName(ACCOUNT_MODAL.confirm.title);
-    // The delete confirm is an alert that cannot be undone; the account step a window (Task 281).
+    // The delete confirm is an alert; the grace period lets it be undone, so caution (Task 281).
     expect(dialog).toHaveAttribute("data-surface", "alert");
-    expect(dialog).toHaveAttribute("data-tone", "stop");
+    expect(dialog).toHaveAttribute("data-tone", "caution");
     expect(within(dialog).getByText(ACCOUNT_MODAL.confirm.body)).toBeInTheDocument();
     expect(c.requestAccountDeletion).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: ACCOUNT_MODAL.confirm.cancel }));

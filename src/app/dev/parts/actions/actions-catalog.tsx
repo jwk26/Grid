@@ -31,6 +31,7 @@ const FIELD_STATES = [
   { id: "filled", label: "Filled", props: { defaultValue: "사이트 개편" } },
   { id: "focus", label: "Focus", props: { "data-focus": "" } },
   { id: "invalid", label: "Invalid", props: { "aria-invalid": true } },
+  { id: "invalid-focus", label: "Invalid · focus", props: { "aria-invalid": true, "data-focus": "" } },
   { id: "disabled", label: "Disabled", props: { disabled: true } },
 ] as const;
 
@@ -152,7 +153,7 @@ export function ActionsCatalog() {
         </Section>
 
         <Section title="Field · no hover look (the board draws none)">
-          <div className="grid grid-cols-[repeat(5,minmax(0,1fr))] gap-6 rounded-[10px] bg-white p-6">
+          <div className="grid grid-cols-[repeat(6,minmax(0,1fr))] gap-6 rounded-[10px] bg-white p-6">
             {FIELD_STATES.map((state) => (
               <Specimen key={state.id} id={`field-${state.id}`} caption={`field · ${state.label}`}>
                 <Input aria-label={`${copy.searchProjects} ${state.label}`} placeholder={copy.searchProjects} {...state.props} />

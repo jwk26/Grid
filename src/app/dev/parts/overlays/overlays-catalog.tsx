@@ -35,7 +35,7 @@ import { COMMON_COPY } from "@/lib/copy/common";
 import { PARTS_CATALOG_MARKER } from "../catalog";
 import { CatalogNav } from "../catalog-nav";
 
-type Open = { type: "dialog"; kind: DialogKind | "none" } | { type: "alert"; tone: AlertTone } | null;
+type Open = { type: "dialog"; kind: DialogKind | "none" } | { type: "alert"; tone: AlertTone } | { type: "alert-window" } | null;
 
 const DIALOG_KINDS = ["none", "create", "account"] as const;
 const TONES = ["stop", "caution", "note"] as const satisfies readonly AlertTone[];
@@ -81,6 +81,9 @@ export function OverlaysCatalog() {
                 alert · {tone}
               </Button>
             ))}
+            <Button variant="normal" data-specimen-open="alert-window" onClick={() => setOpen({ type: "alert-window" })}>
+              alert as the account window
+            </Button>
           </div>
         </Section>
 
@@ -164,6 +167,22 @@ export function OverlaysCatalog() {
           </DialogContent>
         ) : null}
       </Dialog>
+
+      {/* The alert primitive used as a window, as the account and backup dialogs' main steps are. */}
+      <AlertDialog open={open?.type === "alert-window"} onOpenChange={(next) => !next && close()}>
+        {open?.type === "alert-window" ? (
+          <AlertDialogContent surface="dialog" kind="account" data-specimen="alert-window">
+            <AlertDialogHeader>
+              <AlertDialogTitle>{copy.home}</AlertDialogTitle>
+              <AlertDialogDescription>{copy.alreadyDeepest}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <Button variant="danger">{copy.moveToTrash}</Button>
+              <AlertDialogCancel>{copy.cancel}</AlertDialogCancel>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        ) : null}
+      </AlertDialog>
 
       <AlertDialog open={open?.type === "alert"} onOpenChange={(next) => !next && close()}>
         {open?.type === "alert" ? (
