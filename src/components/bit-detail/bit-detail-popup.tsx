@@ -395,7 +395,7 @@ export function BitDetailPopup() {
                         {canPromote ? (
                           <>
                             <DropdownMenuItem onClick={handlePromoteToNode}>
-                              <ArrowUpCircle className="mr-2 h-4 w-4" />
+                              <ArrowUpCircle />
                               Promote to Node
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
@@ -403,10 +403,10 @@ export function BitDetailPopup() {
                         ) : null}
                         {canMoveToTrash ? (
                           <DropdownMenuItem
-                            className="text-destructive focus:text-destructive"
+                            variant="danger"
                             onClick={handleMoveToTrash}
                           >
-                            <Trash2 className="mr-2 h-4 w-4" />
+                            <Trash2 />
                             Move to trash
                           </DropdownMenuItem>
                         ) : null}

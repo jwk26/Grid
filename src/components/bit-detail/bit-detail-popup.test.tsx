@@ -262,6 +262,8 @@ describe("BitDetailPopup", () => {
     render(<BitDetailPopup />);
 
     expect(screen.getByText("Move to trash")).toBeInTheDocument();
+    // The menu is mocked, so the item's own props reach the DOM: the danger item part (Task 282).
+    expect(screen.getByText("Move to trash").closest("button")).toHaveAttribute("variant", "danger");
   });
 
   it("renders nothing for an unavailable Bit (ST31)", () => {

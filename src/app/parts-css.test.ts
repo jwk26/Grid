@@ -40,7 +40,7 @@ describe("part stylesheet (Task 281)", () => {
       for (const decl of body.split(";").map((d) => d.trim()).filter(Boolean)) {
         const [prop] = decl.split(":");
         if (/^(color|background-color|border-color|font-size|line-height|font-weight|border-radius|height|min-height|padding|gap|width|max-width|box-shadow|letter-spacing)$/.test(prop.trim())) {
-          expect(decl, `${selector} ${decl}`).toMatch(/var\(--|^height: auto$|^padding: 0$|^width: 100%$/);
+          expect(decl, `${selector} ${decl}`).toMatch(/var\(--|^height: auto$|^padding: 0$|^width: (100%|max-content)$/);
         }
       }
     }
@@ -73,6 +73,11 @@ describe("part stylesheet (Task 281)", () => {
     expect(parts).toMatch(/\[data-surface="alert"\] \{[^}]*box-shadow: var\(--confirm-shadow\)/);
     expect(parts).toMatch(/\[data-surface="alert"\] \[data-part="title"\] \{[^}]*var\(--confirm-title-size\)/);
     expect(parts).toMatch(/\[data-surface="dialog"\]\[data-kind="account"\] \[data-part="title"\] \{[^}]*var\(--account-title-size\)/);
+  });
+
+  it("gives the board's menu width only to a menu of two rows or more (Task 282 Q4 C)", () => {
+    expect(parts).toMatch(/\[data-surface="menu"\] \{[^}]*min-width: var\(--menu-width-one-row\)/);
+    expect(parts).toMatch(/\[data-surface="menu"\]:has\(\[data-part="item"\] ~ \[data-part="item"\]\) \{[^}]*min-width: var\(--menu-width\)/);
   });
 
   it("fills danger only inside an alert", () => {

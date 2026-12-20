@@ -1862,8 +1862,14 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   hover, on focus and while the tab is hidden; failures and warnings have a
   close button. Every toast is polite.
 - **Form** (F14): what did not happen, then what the screen shows now.
-- **Owner:** one shared toast helper (`src/lib/feedback/toast.ts`) owns kinds,
-  grouping and timing; every call site uses it. Toast, app-state and blocking
+- **Owner:** one shared toast helper (`src/lib/feedback/toast.tsx`) owns kinds,
+  grouping and timing; every call site uses it. From Phase 57 (Task 282) it
+  raises each toast as the toast part (`toast-part.tsx`) through `sonner`'s
+  `toast.custom()`, so `sonner` keeps only the stack; `showToast` speaks
+  English, as today's screens do, and `showToastIn(language, …)` takes a
+  redrawn screen's language, kept with the toast for its updates; until the
+  feedback rows move into Korean resources, only the part's own string (the
+  close's name) follows it, and the toast text stays English. Toast, app-state and blocking
   copy live in `src/lib/copy/feedback.ts`.
 - **Existing calls** (F16): of today's 20 `toast(` calls, 17 are kept with
   their copy aligned to this form (below). The Node and Bit create dialogs no
@@ -2373,7 +2379,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/layout/app-frame.tsx` *(Phase 45)* | The app-level frame: loading, failure, session-expired, account-being-deleted, security-check and narrow-window screens |
 | `src/components/layout/account-button.tsx` *(Phase 47)*, `account-modal.tsx` *(Phase 48)* | Sidebar account icon with the connection badge; the guest and account modal |
 | `src/components/layout/backup-button.tsx`, `backup-dialog.tsx` *(Phase 52)*; `restoring-screen.tsx` *(Phase 53)*; `deletion-grace-dialog.tsx` *(Phase 54)* | The sidebar `Backup` button with its status dot and running motion, its guest and account dialog, the restoring screen, and the deletion-grace dialog ([Account backup](#account-backup)) |
-| `src/lib/feedback/toast.ts` *(Phase 47)* | Shared toast helper: kinds, counted bursts, timing (F13, F14) |
+| `src/lib/feedback/toast.tsx` *(Phase 47; `.tsx` from Phase 57)* | Shared toast helper: kinds, counted bursts, timing (F13, F14); raises the toast part through `sonner`'s `toast.custom()`, in the caller's language (`showToast` English, `showToastIn`) (Task 282) |
 | `src/lib/feedback/write-failure-toast.ts`, `create-refusal.ts`, `offline-write.ts` *(Phase 47)* | The rolled-back write toast; a create or edit dialog's inline refusal line; the offline write-attempt toast and `blockedWhileOffline()` for write entries outside `send()` (F18) |
 | `src/hooks/use-pending-action.ts`, `src/components/feedback/pending-loader.tsx` *(Phase 47)* | Group 3 controls: busy at once, a second press ignored, the F03 loader after `DISPLAY_DELAY_MS` |
 | `src/lib/auth/use-session-variant.ts` *(Phase 47)* | `guest` or `account` for the account icon, from the session |
@@ -2386,12 +2392,12 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/color-themes.ts` *(Phase 49)* | The one non-client list of color theme ids, the default and the storage key, read by the store and the no-flash script (F28, ISSUE-20-01); from Phase 57 also the visible list |
 | `src/hooks/use-toast-anchor.ts` *(Phase 49)* | The toast stack's offset from the breadcrumb and its drag translucency (F12) |
 | `src/stores/toast-anchor-store.ts` *(Phase 49)* | The bottom of the shown breadcrumb and whether a Grid drag is active, written by `grid-runtime.tsx` and read by `use-toast-anchor.ts`; reset when the Grid layout unmounts (F12) |
-| `src/components/feedback/app-toaster.tsx` *(Phase 49)* | The app's one `sonner` Toaster: top-left anchor, at most three visible, status-token kinds, a close control on warnings and failures (F12, F15) |
-| `src/components/feedback/toast-icons.tsx` *(Phase 49)* | The Toaster's ✓, `!` and `×` icons, and `offlineToastIcon` (Lucide `wifi-off`), which the offline write-attempt warning passes as its `icon` so Task 232's helper reuses it (F15, F18) |
+| `src/components/feedback/app-toaster.tsx` *(Phase 49)* | The app's one `sonner` Toaster, the stack only: top-left anchor, at most three visible, the stack as wide as `--toast-max-width` (F12, F15; Task 282) |
+| `src/components/feedback/toast-part.tsx` *(Phase 57)* | The toast part (`data-surface="toast"`, `data-tone="fail"` on failures, the ✓, `!` or Lucide `wifi-off` icon, the close part on warnings and failures, named in the toast's language) (F15, F18; Task 282; replaces Phase 49's `toast-icons.tsx`) |
 | `src/lib/dev/state-switch.ts`, `src/components/dev/state-switch-panel.tsx` *(Phase 49, development only)* | [Development state switch](#development-state-switch) (F30) |
 | `src/lib/locale/` *(Phase 57)* | Language ids, default and storage key read by the store and the no-flash script; the particle helper; the date and time formatter; the composition guard ([Copy and Localization](#copy-and-localization)) |
 | `src/stores/locale-store.ts`, `src/components/layout/language-provider.tsx`, `src/components/layout/redrawn-screen.tsx` *(Phase 57)* | The device language (`useLanguage`, Korean in the server render), `<html lang>` kept in step, and the screen-language boundary (`RedrawnScreen`, `useScreenLanguage`, `useScreenCopy`) ([Copy and Localization](#copy-and-localization)) |
-| `src/app/dev/parts/` *(Phase 57, development only)* | The parts catalog ([Routes](#routes)): `/dev/parts` (tokens, copy), `/dev/parts/actions` and `/dev/parts/overlays` (Task 281); each page is `page.dev.tsx`, an extension only `next dev` reads (`next.config.ts` `pageExtensions`), so a production build has no such route; the group links are a component, not a `layout.tsx` |
+| `src/app/dev/parts/` *(Phase 57, development only)* | The parts catalog ([Routes](#routes)): `/dev/parts` (tokens, copy), `/dev/parts/actions` and `/dev/parts/overlays` (Task 281), `/dev/parts/menus` (Task 282); each page is `page.dev.tsx`, an extension only `next dev` reads (`next.config.ts` `pageExtensions`), so a production build has no such route; the group links are a component, not a `layout.tsx` |
 | `src/app/parts.css` *(Phase 57)* | The shared parts' look, keyed by their fixed `data-*` slots and reading only role tokens, in `@layer components` (DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)) |
 | `src/app/fonts/pretendard-96.css`, `scripts/fonts/pretendard-96.mjs` *(Phase 57)* | The default theme's Korean face (Pretendard at 96 %), generated from the `pretendard` package (DESIGN_TOKENS [Font Loading](DESIGN_TOKENS.md#font-loading-1)) |
 | `public/licenses/` *(Phase 57)* | SIL OFL texts of the shipped fonts (Pretendard, Hanken Grotesk) |

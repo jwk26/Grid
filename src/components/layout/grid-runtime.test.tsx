@@ -56,7 +56,12 @@ const createBitMock = vi.hoisted(() => vi.fn());
 const softDeleteNodeMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const softDeleteBitMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const toastErrorMock = vi.hoisted(() => vi.fn());
-const toastMock = vi.hoisted(() => Object.assign(vi.fn(), { error: toastErrorMock }));
+// The toast helper raises every toast through `toast.custom()` (Task 282): a custom call counts as
+// a toast here, so the "no toast" checks can fail.
+const toastMock = vi.hoisted(() => {
+  const toast = vi.fn();
+  return Object.assign(toast, { error: toastErrorMock, custom: vi.fn((...args: unknown[]) => toast(...args)), dismiss: vi.fn() });
+});
 // The composition-guard test renders the real Create Node dialog; the other tests keep the stub.
 const realCreateNodeDialog = vi.hoisted(() => ({ on: false }));
 const createNodeDialogSubmission = vi.hoisted(() => ({

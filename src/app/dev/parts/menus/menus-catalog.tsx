@@ -1,0 +1,191 @@
+"use client";
+
+// The menu and toast parts (Task 282). Menus are held open (`modal={false}`, so the page and the State
+// switch stay usable), one per state; keyboard focus on an item is Radix's `data-highlighted`, the same
+// look as the pointer's hot row. Toasts are drawn as static parts per kind, and the buttons below raise
+// real ones through the toast helper into the app's stack, in the screen language. Default light. Each
+// specimen names itself in `data-specimen` for the comparison map.
+
+import type { ReactNode } from "react";
+import { ArrowUpCircle, ArrowUpRight, CheckCircle2, Pencil, Star, Trash2 } from "lucide-react";
+import { ToastPart } from "@/components/feedback/toast-part";
+import { useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { COMMON_COPY } from "@/lib/copy/common";
+import { toastCopy } from "@/lib/copy/feedback";
+import { showToastIn } from "@/lib/feedback/toast";
+import { PARTS_CATALOG_MARKER } from "../catalog";
+import { CatalogNav } from "../catalog-nav";
+
+type MenuState = "rest" | "hot" | "danger-hot" | "dim";
+
+const MENU_STATES: { state: MenuState; label: string }[] = [
+  { state: "rest", label: "rest" },
+  { state: "hot", label: "hot (pointer or keyboard)" },
+  { state: "danger-hot", label: "danger, hot" },
+  { state: "dim", label: "dim with reason, disabled" },
+];
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mb-10">
+      <h2 className="mb-4 text-[18px] leading-[23.4px] font-extrabold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Caption({ children }: { children: ReactNode }) {
+  return (
+    <div className="mb-2 text-[11px] leading-[14px] font-bold tracking-[0.66px] uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>
+      {children}
+    </div>
+  );
+}
+
+function MenuSpecimen({ state }: { state: MenuState }) {
+  const copy = useScreenCopy(COMMON_COPY);
+  const hot = (on: boolean) => (on ? { "data-hot": "" } : {});
+  return (
+    <DropdownMenu open modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button variant="normal" size="sm" data-specimen={`menu-trigger-${state}`}>
+          ⋯
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        data-specimen={`menu-${state}`}
+        onCloseAutoFocus={(event) => event.preventDefault()}
+      >
+        <DropdownMenuItem data-specimen={`menu-${state}-open`}>
+          <ArrowUpRight />
+          {copy.open}
+        </DropdownMenuItem>
+        <DropdownMenuItem data-specimen={`menu-${state}-edit`} {...hot(state === "hot")}>
+          <Pencil />
+          {copy.edit}
+        </DropdownMenuItem>
+        {state === "dim" ? (
+          <>
+            <DropdownMenuItem dim reason={copy.alreadyDeepest} data-specimen="menu-dim-item">
+              <ArrowUpCircle />
+              {copy.turnIntoProject}
+            </DropdownMenuItem>
+            <DropdownMenuItem disabled data-specimen="menu-disabled-item">
+              <CheckCircle2 />
+              {copy.markDone}
+            </DropdownMenuItem>
+          </>
+        ) : (
+          <DropdownMenuItem data-specimen={`menu-${state}-favorite`}>
+            <Star />
+            {copy.addToFavorites}
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuSeparator data-specimen={`menu-${state}-separator`} />
+        <DropdownMenuItem variant="danger" data-specimen={`menu-${state}-danger`} {...hot(state === "danger-hot")}>
+          <Trash2 />
+          {copy.moveToTrash}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+const RAISE: { label: string; raise: (language: "ko" | "en") => void }[] = [
+  { label: "success", raise: (language) => showToastIn(language, toastCopy.restoreSucceeded, "Event page") },
+  { label: "warning (offline)", raise: (language) => showToastIn(language, toastCopy.offlineWrite) },
+  { label: "failure", raise: (language) => showToastIn(language, toastCopy.rolledBackMove, "Event page") },
+  {
+    label: "three, mixed length",
+    raise: (language) => {
+      showToastIn(language, toastCopy.restoreSucceeded, "Event page");
+      showToastIn(language, toastCopy.targetGridFull, "Collect last year's numbers and draft the plan", "Site renewal");
+      showToastIn(language, toastCopy.offlineWrite);
+    },
+  },
+];
+
+export function MenusCatalog() {
+  const copy = useScreenCopy(COMMON_COPY);
+  const language = useScreenLanguage();
+
+  return (
+    <div className="h-screen overflow-auto" data-parts-catalog={PARTS_CATALOG_MARKER} style={{ background: "var(--page-bg)" }}>
+      <div className="mx-auto max-w-[1400px] px-10 py-8">
+        <h1 className="mb-1 text-[26px] leading-[33.8px] font-extrabold tracking-[-0.26px]">Parts catalog · Menus</h1>
+        <p className="mb-4 text-[13.5px]" style={{ color: "hsl(var(--body-fg))" }}>
+          Menu and toast — Default theme, light. Menus are held open; toasts are drawn as parts, and the buttons raise real ones
+          into the stack at the top left.
+        </p>
+        <CatalogNav />
+
+        <Section title="Menu · by state">
+          <div className="grid grid-cols-4 gap-6 rounded-[10px] bg-white p-6 pb-[300px]">
+            {MENU_STATES.map(({ state, label }) => (
+              <div key={state}>
+                <Caption>{label}</Caption>
+                <MenuSpecimen state={state} />
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Toast · by kind (drawn as parts)">
+          <div className="flex flex-col items-start gap-4 rounded-[10px] bg-white p-6">
+            <div data-specimen="toast-success">
+              <Caption>success</Caption>
+              <ToastPart tone="success" text={copy.restore} language={language} />
+            </div>
+            <div data-specimen="toast-warning">
+              <Caption>warning</Caption>
+              <ToastPart tone="warning" text={copy.moreBelow} language={language} />
+            </div>
+            <div data-specimen="toast-offline">
+              <Caption>warning, offline</Caption>
+              <ToastPart tone="warning" glyph="wifi-off" text={copy.moreBelow} language={language} />
+            </div>
+            <div data-specimen="toast-fail">
+              <Caption>failure</Caption>
+              <ToastPart tone="failure" text={copy.alreadyDeepest} language={language} />
+            </div>
+            <div data-specimen="toast-long">
+              <Caption>failure, long (wraps at the toast width)</Caption>
+              <ToastPart
+                tone="failure"
+                text={`${copy.alreadyDeepest} · ${copy.turnIntoProject} · ${copy.addToFavorites} · ${copy.moveToTrash} · ${copy.alreadyDeepest}`}
+                language={language}
+              />
+            </div>
+            <div className="flex gap-4">
+              {(["hot", "focus"] as const).map((state) => (
+                <div key={state} data-specimen={`toast-close-${state}`}>
+                  <Caption>close, {state}</Caption>
+                  <ToastPart tone="failure" text={copy.alreadyDeepest} language={language} closeProps={{ [`data-${state}`]: "" }} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </Section>
+
+        <Section title="Toast · raised into the stack (the helper, in the screen language)">
+          <div className="flex flex-wrap gap-3 rounded-[10px] bg-white p-6">
+            {RAISE.map(({ label, raise }) => (
+              <Button key={label} variant="normal" data-specimen-raise={label} onClick={() => raise(language)}>
+                {label}
+              </Button>
+            ))}
+          </div>
+        </Section>
+      </div>
+    </div>
+  );
+}

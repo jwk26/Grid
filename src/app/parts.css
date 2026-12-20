@@ -255,8 +255,9 @@
     font-weight: var(--confirm-title-weight);
   }
 
-  /* The close part: a quiet square at the window's top right. */
-  [data-surface] [data-part="close"] {
+  /* The close part of a dialog or alert: a quiet square at the window's top right (the toast's close
+     is its own, below). */
+  [data-surface]:is([data-surface="dialog"], [data-surface="alert"]) [data-part="close"] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -271,18 +272,18 @@
     transition-duration: 150ms;
   }
 
-  [data-surface] [data-part="close"] svg {
+  [data-surface]:is([data-surface="dialog"], [data-surface="alert"]) [data-part="close"] svg {
     width: var(--button-icon-size);
     height: var(--button-icon-size);
     pointer-events: none;
   }
 
-  [data-surface] [data-part="close"]:is(:hover, [data-hot]) {
+  [data-surface]:is([data-surface="dialog"], [data-surface="alert"]) [data-part="close"]:is(:hover, [data-hot]) {
     background-color: hsl(var(--accent));
     color: hsl(var(--foreground));
   }
 
-  [data-surface] [data-part="close"]:is(:focus-visible, [data-focus]) {
+  [data-surface]:is([data-surface="dialog"], [data-surface="alert"]) [data-part="close"]:is(:focus-visible, [data-focus]) {
     outline: var(--focus-ring-width) solid hsl(var(--ring));
   }
 
@@ -296,5 +297,180 @@
     font-size: var(--tooltip-text-size);
     line-height: var(--tooltip-text-leading);
     font-weight: var(--tooltip-text-weight);
+  }
+
+  /* ── Menu (Task 282) ── */
+  [data-surface="menu"] {
+    min-width: var(--menu-width-one-row);
+    padding: var(--menu-padding);
+    border: 1px solid hsl(var(--border-strong));
+    border-radius: var(--menu-radius);
+    background-color: hsl(var(--popover));
+    color: hsl(var(--popover-foreground));
+    box-shadow: var(--menu-shadow);
+  }
+
+  /* The board's 260px minimum for a menu of two rows or more; today's one-row menus keep their old
+     width until the menus phase gives them more rows (user, 2026-12-20, Task 282 Q4 C). */
+  [data-surface="menu"]:has([data-part="item"] ~ [data-part="item"]) {
+    min-width: var(--menu-width);
+  }
+
+  [data-surface="menu"] [data-part="item"] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--menu-icon-gap);
+    min-height: var(--menu-row-height);
+    padding: var(--menu-row-padding);
+    border-radius: var(--menu-row-radius);
+    font-size: var(--menu-item-size);
+    line-height: var(--menu-item-leading);
+    font-weight: var(--menu-item-weight);
+    cursor: default;
+    user-select: none;
+    outline: none;
+  }
+
+  [data-surface="menu"] [data-part="item"] svg {
+    flex-shrink: 0;
+    width: var(--menu-icon-size);
+    height: var(--menu-icon-size);
+    pointer-events: none;
+  }
+
+  /* Hot: the pointer over it or the keyboard on it (Radix's `data-highlighted`). */
+  [data-surface="menu"] [data-part="item"]:is(:hover, [data-highlighted], [data-hot]) {
+    background-color: hsl(var(--accent));
+  }
+
+  [data-surface="menu"] [data-part="item"][data-variant="danger"] {
+    color: hsl(var(--destructive));
+  }
+
+  [data-surface="menu"] [data-part="item"][data-variant="danger"]:is(:hover, [data-highlighted], [data-hot]) {
+    background-color: var(--menu-danger-hot-bg);
+  }
+
+  [data-surface="menu"] [data-part="item"][data-disabled] {
+    opacity: var(--disabled-opacity);
+    pointer-events: none;
+  }
+
+  /* A dim item: its label and icon at the disabled strength, drawn by colour so the reason under
+     them keeps its own (board menu/promote-deep). */
+  [data-surface="menu"] [data-part="item"][data-dim] {
+    color: hsl(var(--popover-foreground) / var(--disabled-opacity));
+  }
+
+  [data-surface="menu"] [data-part="item"][data-variant="danger"][data-dim] {
+    color: hsl(var(--destructive) / var(--disabled-opacity));
+  }
+
+  /* Forced-colours mode replaces the hot background, so the keyboard's row takes an outline there. */
+  @media (forced-colors: active) {
+    [data-surface="menu"] [data-part="item"]:is([data-highlighted], [data-hot]) {
+      outline: var(--focus-ring-width) solid hsl(var(--ring));
+    }
+  }
+
+  /* The reason sits on its own line under the label: a grid, so the menu's width counts the longer
+     of the two lines, not both on one (an icon column when there is an icon). */
+  [data-surface="menu"] [data-part="item"]:has(> [data-part="reason"]) {
+    display: grid;
+    grid-template-columns: auto;
+    justify-content: start;
+    row-gap: 0;
+  }
+
+  [data-surface="menu"] [data-part="item"]:has(> svg):has(> [data-part="reason"]) {
+    grid-template-columns: var(--menu-icon-size) auto;
+  }
+
+  [data-surface="menu"] [data-part="item"]:has(> svg) > [data-part="reason"] {
+    grid-column: 2;
+  }
+
+  [data-surface="menu"] [role="separator"] {
+    margin: var(--menu-separator-margin);
+    border-top: 1px solid hsl(var(--border));
+  }
+
+  /* ── Toast (Task 282) ── */
+  [data-surface="toast"] {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--toast-gap);
+    width: max-content;
+    max-width: var(--toast-max-width);
+    padding: var(--toast-padding);
+    border: 1px solid hsl(var(--toast-border));
+    border-radius: var(--toast-radius);
+    background-color: hsl(var(--toast-surface));
+    color: hsl(var(--toast-foreground));
+    box-shadow: var(--toast-shadow);
+    /* Set here: sonner's run-time stylesheet gives its stack a system font (stage 1 review 1). */
+    font-family: var(--theme-font);
+    font-size: var(--toast-text-size);
+    line-height: var(--toast-text-leading);
+    font-weight: var(--toast-text-weight);
+  }
+
+  /* The kind shows only in the icon colour (Task 279 Q4 A): a check is a success, `!` and the
+     crossed Wi-Fi a warning, any icon of a failure (`data-tone="fail"`) an error. */
+  [data-surface="toast"] [data-toast-icon] {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--toast-icon-size);
+    height: var(--toast-text-leading);
+    color: hsl(var(--status-warning-on-ink));
+    font-size: var(--toast-text-size);
+    font-weight: var(--toast-mark-weight);
+  }
+
+  [data-surface="toast"] [data-toast-icon] svg {
+    width: var(--toast-icon-size);
+    height: var(--toast-icon-size);
+  }
+
+  [data-surface="toast"] [data-toast-icon="check"] {
+    color: hsl(var(--status-success-on-ink));
+  }
+
+  [data-surface="toast"][data-tone="fail"] [data-toast-icon] {
+    color: hsl(var(--status-error-on-ink));
+  }
+
+  [data-surface="toast"] [data-part="close"] {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    height: var(--toast-text-leading);
+    margin-left: auto;
+    color: hsl(var(--toast-foreground));
+    opacity: var(--toast-close-opacity);
+    cursor: pointer;
+    outline: none;
+    outline-offset: var(--focus-ring-gap);
+    transition-property: opacity;
+    transition-duration: 150ms;
+  }
+
+  [data-surface="toast"] [data-part="close"] svg {
+    width: var(--toast-close-size);
+    height: var(--toast-close-size);
+    pointer-events: none;
+  }
+
+  [data-surface="toast"] [data-part="close"]:is(:hover, [data-hot]) {
+    opacity: 1;
+  }
+
+  [data-surface="toast"] [data-part="close"]:is(:focus-visible, [data-focus]) {
+    opacity: 1;
+    outline: var(--focus-ring-width) solid hsl(var(--focus-ring-inverse));
   }
 }

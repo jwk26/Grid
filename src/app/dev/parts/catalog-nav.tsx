@@ -10,6 +10,7 @@ const GROUPS = [
   { href: "/dev/parts", label: "Tokens" },
   { href: "/dev/parts/actions", label: "Actions" },
   { href: "/dev/parts/overlays", label: "Overlays" },
+  { href: "/dev/parts/menus", label: "Menus" },
 ] as const;
 
 export function CatalogNav() {

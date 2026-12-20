@@ -337,8 +337,22 @@
   --menu-padding: 6px;
   --menu-row-height: 36px;
   --menu-row-padding: 7px 10px;
+  --menu-width-one-row: 8rem; /* a one-row menu's minimum, today's (user, 2026-12-20, Task 282 Q4 C) */
+  --menu-icon-size: 16px; /* probe menu/node-point (Task 282) */
+  --menu-icon-gap: 12px; /* icon to label; probe menu/node-point (Task 282) */
+  --menu-separator-margin: 5px 2px; /* probe menu/bit-danger (Task 282) */
+  --menu-danger-hot-bg: color-mix(in srgb, hsl(var(--destructive)) 9%, hsl(var(--popover))); /* probe menu/bit-danger (Task 282) */
   --toast-max-width: 400px;
   --toast-padding: 14px 12px 14px 16px;
+  --toast-gap: 10px; /* probe toast/restored, toast/trash-one (Task 282) */
+  --toast-icon-size: 17px; /* probe toast/restored (Task 282) */
+  --toast-close-size: 14px; /* probe toast/restored (Task 282) */
+  --toast-close-opacity: 0.7; /* probe toast/restored (Task 282) */
+  --toast-mark-weight: 800; /* the `!` icon of a warning or failure, today's (Task 282) */
+  /* The ink toast for every kind (Task 279 Q4 A); read by the toast part (Task 282). */
+  --toast-surface: var(--foreground);
+  --toast-foreground: var(--background);
+  --toast-border: var(--foreground);
   --tooltip-padding: 6px 10px;
   --day-size: 36px;
   --day-outside-fg: 49.1 7.3% 70.4%; /* #b9b7ae, outside-month days (inactive) */
@@ -758,109 +772,30 @@
   );
 }
 
-/* ── Toasts (DP-FB-01, Task 244) ──
-   The sonner DOM stays. `.toast-stack` is the `toast-stack` role and
-   `[data-sonner-toast][data-type]` the `toast` role: sonner takes no data-*
-   props, so its own `data-type` (success, warning, error) stands in for
-   `data-toast-kind`. Values are the recorded contract in DESIGN_TOKENS
-   §Approved status surface realization (Toast surface, Drag translucency);
-   width 356px, 16px padding and 13px text are sonner's own and the gap between
-   toasts (8px) is a Toaster prop. Selectors carry `.toast-stack` to outrank the
-   stylesheet sonner injects at run time. */
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
-  /* Every kind takes the board's ink toast; the kind shows in the icon colour (Task 279 Q4 A,
-     replacing DP-FB-01's tinted surfaces). Default, info and loading toasts use the plain ink. */
-  --toast-kind: var(--toast-foreground);
-  --toast-surface: var(--foreground);
-  --toast-foreground: var(--background);
-  --toast-border: var(--foreground);
-  background: hsl(var(--toast-surface));
-  color: hsl(var(--toast-foreground));
-  border: 1px solid hsl(var(--toast-border));
+/* ── Toast stack (DP-FB-01, Tasks 244 and 282) ──
+   From Task 282 every toast is the toast part (`toast-part.tsx`; its look in parts.css), raised by
+   the toast helper through sonner's `toast.custom()`, so sonner draws no toast of its own
+   (`data-styled="false"`) and keeps only the stack: `.toast-stack` is the `toast-stack` role; place,
+   gap (a Toaster prop), at most three, swipe. These rules are outside the components layer because
+   they must beat the stylesheet sonner injects at run time. */
+
+/* sonner hides the back toasts' content in a folded stack only for its styled toasts; here the
+   back parts take the front toast's height and show no content, as the styled stack did. */
+.toast-stack[data-sonner-toaster] [data-sonner-toast][data-expanded="false"][data-front="false"] {
+  overflow: hidden;
   border-radius: var(--toast-radius);
-  box-shadow: var(--toast-shadow);
-  font-family: var(--theme-font);
 }
 
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="success"] {
-  --toast-kind: var(--status-success-on-ink);
+.toast-stack[data-sonner-toaster] [data-sonner-toast][data-expanded="false"][data-front="false"] [data-surface="toast"] > * {
+  opacity: 0;
 }
 
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="warning"] {
-  --toast-kind: var(--status-warning-on-ink);
-}
-
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="error"] {
-  --toast-kind: var(--status-error-on-ink);
-}
-
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"]:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
-  box-shadow: var(--toast-shadow);
-}
-
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-description] {
-  color: inherit;
-}
-
-/* The icon: 16px in an 18px box, in the kind's colour. */
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-icon] {
-  color: hsl(var(--toast-kind));
-}
-
-.toast-icon-box {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 18px;
-  height: 18px;
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.toast-icon-box svg {
-  width: 16px;
-  height: 16px;
-}
-
-/* The close control: a plain × at the right end of the row, on warnings and
-   failures only. It is first in the DOM, so `order` puts it last. */
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button] {
-  position: static;
-  order: 1;
-  flex: none;
-  width: auto;
-  height: auto;
-  margin-left: auto;
-  padding: 0 0 0 8px;
-  transform: none;
-  background: none;
-  border: none;
-  border-radius: 0;
-  color: inherit;
-  font-size: 14px;
-  line-height: 1;
-  opacity: 0.7;
-}
-
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button]:hover {
-  background: none;
-  border: none;
-  opacity: 1;
-}
-
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button]:focus-visible {
-  outline: 2px solid hsl(var(--focus-ring-inverse));
-  outline-offset: 2px;
+/* A toast is in the Tab order; its ring is the parts' outline (DP-VIS-01 5), not sonner's shadow. */
+.toast-stack[data-sonner-toaster] [data-sonner-toast]:focus-visible {
+  outline: var(--focus-ring-width) solid hsl(var(--ring));
+  outline-offset: var(--focus-ring-gap);
+  border-radius: var(--toast-radius);
   box-shadow: none;
-  opacity: 1;
-}
-
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="success"] [data-close-button] {
-  display: none;
 }
 
 /* Backup button and dialog (Task 258; DESIGN_TOKENS DP-BACKUP-01 BK-2 to BK-4). */
@@ -909,11 +844,6 @@
   .backup-running-dot {
     display: block;
   }
-}
-
-:root[data-color-theme="retro-mac"] .toast-stack[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
-  border-radius: 0;
-  box-shadow: 2px 2px 0 hsl(var(--foreground));
 }
 
 /* During a Node or Bit drag the stack turns translucent and lets the pointer

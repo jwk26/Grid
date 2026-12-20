@@ -184,6 +184,72 @@
       "boardWidths": [
         1920
       ]
+    },
+    "menus-node-point": {
+      "board": "#/menu/default/node-point",
+      "main": "/dev/parts/menus",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "menu",
+        "menu-item-rest",
+        "menu-item-hot",
+        "menu-separator",
+        "menu-danger"
+      ],
+      "boardWidths": [
+        1920
+      ]
+    },
+    "menus-bit-danger": {
+      "board": "#/menu/default/bit-danger",
+      "main": "/dev/parts/menus",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "menu-danger-hot"
+      ],
+      "boardWidths": [
+        1920
+      ]
+    },
+    "toast-restored": {
+      "board": "#/toast/default/restored",
+      "main": "/dev/parts/menus",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "toast-success",
+        "toast-success-icon",
+        "toast-success-text",
+        "toast-success-close"
+      ],
+      "boardWidths": [
+        1920
+      ]
+    },
+    "toast-trash-one": {
+      "board": "#/toast/default/trash-one",
+      "main": "/dev/parts/menus",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "toast-fail",
+        "toast-fail-icon",
+        "toast-fail-text",
+        "toast-fail-close"
+      ],
+      "boardWidths": [
+        1920
+      ]
     }
   },
   "entries": [
@@ -543,6 +609,212 @@
         "key": "fixed",
         "limit": 1
       }
+    },
+    {
+      "name": "menu",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-menu",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=menu-hot]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "menu-item-rest",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-mi:nth-of-type(1)",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=menu-hot-open]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "menu"
+    },
+    {
+      "name": "menu-item-hot",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-mi:nth-of-type(2)",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=menu-hot-edit]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "menu"
+    },
+    {
+      "name": "menu-separator",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-msep",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=menu-hot-separator]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "menu"
+    },
+    {
+      "name": "menu-danger",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-mi:last-of-type",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=menu-hot-danger]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "menu"
+    },
+    {
+      "name": "menu-danger-hot",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-menu .mn-mi:last-of-type",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=menu-danger-hot-danger]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "toast-success",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=toast-success] [data-surface=toast]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "toast-success-icon",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-ic",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-toast-icon]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-success"
+    },
+    {
+      "name": "toast-success-text",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-msg",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=toast-text]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-success"
+    },
+    {
+      "name": "toast-success-close",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-x",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=close]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-success"
+    },
+    {
+      "name": "toast-fail",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=toast-fail] [data-surface=toast]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "toast-fail-icon",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-ic",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-toast-icon]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-fail"
+    },
+    {
+      "name": "toast-fail-text",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-msg",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=toast-text]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-fail"
+    },
+    {
+      "name": "toast-fail-close",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-x",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=close]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-fail"
     }
   ]
 }

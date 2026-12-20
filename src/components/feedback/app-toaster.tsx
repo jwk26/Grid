@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type CSSProperties } from "react";
 import { Toaster } from "sonner";
-import { toastIcons } from "@/components/feedback/toast-icons";
 import { useToastAnchor } from "@/hooks/use-toast-anchor";
 import { MAX_LIVE_TOASTS, setToastPaused } from "@/lib/feedback/toast";
 import { cn } from "@/lib/utils";
@@ -58,10 +57,13 @@ function useStackPauseReports() {
   }, []);
 }
 
+// sonner sizes its stack list by `--width` (356px); the toast part may grow to `--toast-max-width`.
+const STACK_STYLE = { "--width": "var(--toast-max-width)" } as CSSProperties;
+
 /**
- * The app's one Toaster (feedback F12, F15): top-left of the work area, kinds
- * coloured by the status tokens in globals.css, never `richColors`. The
- * `toast-stack` look and the drag translucency are in globals.css too.
+ * The app's one Toaster (feedback F12, F15): top-left of the work area. Every toast is the toast
+ * part (`toast-part.tsx`, look in parts.css), raised by the toast helper; sonner keeps the stack.
+ * The stack rules (`toast-stack`, the drag translucency, the folded stack) are in globals.css.
  */
 export function AppToaster() {
   const { offset, dragActive } = useToastAnchor();
@@ -70,12 +72,11 @@ export function AppToaster() {
   return (
     <Toaster
       className={cn("toast-stack", dragActive && "toast-stack-dragging")}
-      closeButton
       gap={TOAST_GAP}
-      icons={toastIcons}
       mobileOffset={offset}
       offset={offset}
       position="top-left"
+      style={STACK_STYLE}
       visibleToasts={MAX_LIVE_TOASTS}
     />
   );
