@@ -221,7 +221,7 @@ task lands, the code keeps today's behavior.
 | Fonts | Hanken Grotesk, Pretendard Variable (default theme, from Phase 57) | — | Latin and Korean UI text; SIL Open Font License; per-theme faces in DESIGN_TOKENS |
 | Dates | date-fns | 4.x | Date arithmetic — aging, urgency, calendar rendering; display goes through the locale date formatter ([Copy and Localization](#copy-and-localization)) |
 | State Management | Zustand | 5.x | Lightweight client state — sidebar, drag state, calendar view (edit mode retired in Phase 60) |
-| Animation | Motion (Framer Motion) | latest | Jiggle mode, sinking effects, floating animation, vignette, magnet snap |
+| Animation | Motion (Framer Motion) | latest | Jiggle mode (edit mode until Phase 60; the sidebar's delete target keeps the jiggle), sinking effects, floating animation, vignette, magnet snap |
 | Drag & Drop | @dnd-kit/core + @dnd-kit/sortable | latest | Grid reordering, calendar scheduling, timeline ordering |
 | Package Manager | pnpm | latest | Fast, disk-efficient dependency management |
 
@@ -446,8 +446,13 @@ the user.
   Bits the Edit Bit dialog (user, 2026-12-21).
 - **Mark as complete / Mark as active:** the completion toggle
   ([Write feel](#write-feel) group 1).
-- **Promote to Node:** server-confirmed as today (group 3; SCHEMA Hook 9).
-  Dimmed with its reason when the title is over the Node limit (메뉴-16
+- **Promote to Node:** server-confirmed (group 3; SCHEMA Hook 9): the menu
+  closes at once and the `…` of the card or window that opened it shows the
+  loader, staying visible while the loader runs; the card is busy until the
+  answer (its menu does not open again, `Delete` and `Backspace` do nothing
+  on it, and it does not start a drag); success turns the Bit into a Node in
+  the same cell, as today. The card menu and the task window behave alike (user, 2026-12-21,
+  D1). Dimmed with its reason when the title is over the Node limit (메뉴-16
   "제목을 {n}자 이하로 줄여 주세요", `{n}` = 100) or the parent is a level 2
   Node (공통-34 "이미 가장 깊은 층이에요"). Server refusals (an account limit,
   `grid_full`) report through the failure toast.
@@ -474,7 +479,9 @@ the user.
   not move with the card's lift; moving the pointer from the card to the `…`
   keeps the card's pointer state, so the entry does not flicker. The menu
   hangs under the `…`, its right edge at the `…`'s right edge, and the `…`
-  shows pressed while it is open (ISSUE-19-01 closes here).
+  shows pressed while the menu it opened is open (a menu opened by
+  right-click or the keyboard leaves it unpressed, as the board draws;
+  ISSUE-19-01 closes here).
 - **Keyboard:** on a focused card or empty cell, the context-menu key or
   `Shift+F10` opens the menu under the card or cell, left edges aligned, with
   focus on its first row.
@@ -494,9 +501,7 @@ the user.
   `Esc` closes it, returning focus to what opened it; the menu part keeps its
   own keys. Open shows a faint `↵` and Move to Trash a faint `⌫`: they name
   the Grid shortcuts, and inside a menu `⌫` does nothing. One menu is open at
-  a time; the cell whose
-  menu is open shows the open-cell look, and the card whose menu is open
-  counts as selected.
+  a time, and the cell whose menu is open shows the open-cell look.
 
 **Grid keyboard** (P2-4, shared rule 2).
 - An ordinary Grid (Home or a Node's Grid) is one Tab stop. The arrow keys
@@ -546,7 +551,9 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
   delete" target (shown only while a card is dragged, in the Search button's
   place; its look, shake included, stays until the sidebar phase), and the
   task window's menu. The item hides at once ([Write feel](#write-feel) group
-  2). Confirmations stay only for Delete permanently and Empty Trash. The
+  2). While a built-in card is dragged the target does not appear, and the
+  Move to Trash path refuses a built-in Node before any write (user,
+  2026-12-21, D2). Confirmations stay only for Delete permanently and Empty Trash. The
   Scratch exception of the task window stays.
 - **The toast** appears when the server confirms the move (a failure brings
   the item back with the rolled-back failure toast and no Undo toast). After
@@ -560,17 +567,29 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
   items inside, where `{n}` counts the live Nodes and Bits at every depth that
   go to Trash with it (Chunks, and items already in Trash or Archive, are not
   counted); action 되돌리기 (알림-1). It runs the 6-second line timer
-  ([Toasts](#toasts)); every Move to Trash has its own toast.
+  ([Toasts](#toasts)); every Move to Trash has its own toast. Keyboard users
+  reach the stack with `sonner`'s hotkey (`Alt+T`, the Toaster's default),
+  and focus stops the timer; the toast is announced politely with its
+  action.
 - **Undo** is a restore of that item (`restore_node` / `restore_bit`,
-  server-confirmed, group 3). The toast shows "되돌리는 중…" (알림-4) with the
-  loader and no buttons, its timer stopped. On success the toast closes and
+  server-confirmed, group 3). The toast switches at once to "되돌리는 중…"
+  (알림-4) with no buttons and its timer stopped; its loader appears after
+  `DISPLAY_DELAY_MS`, as every server-confirmed loader does. On success the toast closes and
   the item is back in its cell; if the cell was taken meanwhile it is in the
   nearest free cell (the server's rule) and a toast says so (wording set in
   Phase 60 with the user, after 휴지통-7). Items trashed earlier on their own
   stay in Trash, as with Restore. Failures: no empty cell, 휴지통-11, with no
-  Retry; another failure, 휴지통-4 with 재시도 (상태-2) and the line timer; an
-  unknown outcome follows Write feel (refetch, never resent). Undo works from
-  any page while its toast shows; after it, Restore in Trash does the same.
+  Retry; another failure, 휴지통-4 with 재시도 (상태-2) and the line timer.
+  With no answer the toast stays "되돌리는 중…" until the snapshot refetch
+  settles: the item back closes it (with the nearest-free-cell toast if its
+  cell changed); the item still in Trash shows 휴지통-4 with 재시도; a refetch
+  that settles nothing (it failed, or it answered while the request was still
+  open) closes it with nothing (the connection display speaks for the
+  connection; the user can check Trash). Offline, the offline toast shows and
+  the Undo toast returns to its Undo button with its timer running. Nothing
+  is ever resent: 재시도 is the user's press after the refetch settled that
+  the restore did not apply (user, 2026-12-21, D3). Undo works from any page
+  while its toast shows; after it, Restore in Trash does the same.
 
 ### Breadcrumb reveal and Home button
 
@@ -726,8 +745,8 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 - **Restore behavior:** Returns to original parent grid. BFS nearest-empty-cell if original position occupied. Auto-restores parent chain if parent was also trashed.
 - **From Phase 60:** the Delete permanently and Empty trash confirmations keep
   focus on Cancel and fill their danger button red (the alert part), with
-  their copy from the resources (메뉴-15, 17, 18, 19, 20; a body the table
-  lacks is set with the user). The Trash item menu (Restore ─ Delete
+  their copy from the resources (the body 메뉴-15 for a Node, 휴지통-12 for a
+  Bit, 휴지통-13 for a Scratch; 메뉴-17, 18, 19, 20). The Trash item menu (Restore ─ Delete
   permanently) is built in Phase 60 and mounted by the Trash screen phase.
 
 ### Search Overlay (Modal — not a route)
@@ -2454,8 +2473,11 @@ the earlier deferral of shared locale state, EN/KR resources and the toggle.
   device language even over a screen not yet redrawn, so an English Grid can
   show a Korean menu until the card family phase (real-use DECISION "Visual
   stage bundle 2"); an overlay renders only when opened, so no server-rendered
-  Korean shows first (Phase 57 mi-5 does not arise). `<html lang>` follows the
-  device language everywhere.
+  Korean shows first (Phase 57 mi-5 does not arise). Accessible names and
+  tooltips on cards and cells (a card's `…`, an empty cell's place) are not
+  overlays: they follow the screen language, English until the card family
+  phase wraps the Grid, with their Korean rows written in Phase 60 (user,
+  2026-12-21, D4). `<html lang>` follows the device language everywhere.
   User-authored text is never a resource string and is never translated.
 - **English copy (Korean-first DECISION "English copy follows the Korean",
   user 2026-12-14).** English is written from the settled Korean's meaning,

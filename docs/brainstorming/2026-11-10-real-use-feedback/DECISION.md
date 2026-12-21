@@ -1133,8 +1133,34 @@ recommendation):**
   its own stop and a focused stop draws its ring above neighbouring cards;
   after an unknown outcome the refetch decides: kept, the Undo toast; not
   kept, the rolled-back failure toast as for a failure; unsettled, no toast,
-  and the app never restores the item itself (Restore in Trash does); the menu's `↵` and `⌫` only name the Grid
-  shortcuts (`⌫` does nothing inside a menu).
+  and the app never restores the item itself (Restore in Trash does); the
+  menu's `↵` and `⌫` only name the Grid shortcuts (`⌫` does nothing inside a
+  menu).
+- **Flow review answers (user, 2026-12-21, "D1–D4 권장대로" with the advisory
+  session's review 2):**
+  - D1 — Promote from a menu: the menu closes at once and the `…` of the card
+    or window that opened it shows the loader, staying visible while the
+    loader runs; the card is busy until the answer (its menu does not open
+    again, `Delete` and `Backspace` do nothing on it, and it does not start a
+    drag: the flow review's N2, shown to the user with the plan); success turns the Bit
+    into a Node in the same cell, a failure shows the failure toast. The card
+    menu and the task window behave alike (shared rule 1).
+  - D2 — While a built-in card is dragged, the "Drop here to delete" target
+    does not appear (a built-in Node never goes to Trash: P2 "Unavailable
+    actions"); the Move to Trash owner also refuses a built-in Node before any
+    write.
+  - D3 — Undo with no answer: the toast stays "되돌리는 중…" until the
+    snapshot refetch settles; the item back closes it (with the
+    nearest-free-cell toast if its cell changed), the item still in Trash
+    shows 휴지통-4 with 재시도, a refetch that settles nothing closes it with
+    nothing. Undo
+    while offline: the offline toast, and the Undo toast returns to its Undo
+    button with its timer running. Never resent. The store's restore waits for
+    that refetch on an unknown outcome (no new `DataStore` method); the Trash
+    screen's own restore keeps today's behaviour until the Trash phase.
+  - D4 — Accessible names and tooltips on cards and cells (the `…`, an empty
+    cell's place) follow the screen language: English until the card family
+    phase wraps the Grid; their Korean rows are written in Phase 60.
 
 ## Gaps closed after the audit (user, 2026-11-11)
 

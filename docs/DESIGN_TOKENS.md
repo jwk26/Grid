@@ -229,8 +229,10 @@ probe), as Task 282 did; nothing here is guessed ahead of the measurement.
   `--menu-width-one-row` (Q4 C); the reason line stays the reason part's
   type (Q3 A).
 - **The card's `…` entry:** `data-part="more"` on Node and Bit cards, a
-  24×24px hit area, hidden at rest, shown on pointer, focus and while its
-  menu is open, pressed (ink, inverted) while open (probes `menu/open-dots`,
+  24×24px hit area, hidden at rest, shown on pointer, focus, while its
+  menu is open and while its loader runs (a Promote waiting for its answer;
+  the loader takes the `…`'s place), pressed (ink, inverted) while the menu
+  it opened is open (probes `menu/open-dots`,
   `menu/span-s1-dots`). It reads no theme presentation setting; whether
   retro-mac shows it without pointer response belongs to retro-mac's
   read-only check ("Pointer response" below).
@@ -2436,7 +2438,7 @@ The following CSS variables are consumed via `var()` in component styles or Java
 
 | Animation | Method | File |
 |-----------|--------|------|
-| Jiggle (edit mode) | CSS `animate-jiggle` | `@theme inline` keyframe |
+| Jiggle (edit mode until Phase 60; the sidebar's delete target keeps it) | CSS `animate-jiggle` | `@theme inline` keyframe |
 | Urgency blink | CSS `animate-urgency-blink-{1,2,3}` | `@theme inline` keyframe |
 | Floating idle | CSS `animate-float` | `@theme inline` keyframe |
 | Sinking (completion) | Motion `AnimatePresence` + exit variant | `src/lib/animations/grid.ts` |
@@ -2458,7 +2460,7 @@ griddo source extraction targets:
 |-------------|-----------------|---------------|
 | Node hover | `whileHover={{ scale: 1.05, zIndex: 40 }}` | `motionScale.nodeHover = 1.05`, `motionZIndex.nodeHover = 40` |
 | Node drag lift | `whileDrag={{ scale: 1.1, zIndex: 50 }}` | `motionScale.nodeDrag = 1.1`, `motionZIndex.nodeDrag = 50` |
-| Sidebar pencil drag target | `animate={{ scale: 1.2, boxShadow: "0 0 20px var(--accent-muted)" }}` | `motionScale.sidebarDragTarget = 1.2`, `motionShadow.sidebarDragTarget = 0 0 20px hsl(var(--primary) / 0.45)` |
+| Sidebar pencil drag target (gone with the Pencil in Phase 60) | `animate={{ scale: 1.2, boxShadow: "0 0 20px var(--accent-muted)" }}` | `motionScale.sidebarDragTarget = 1.2`, `motionShadow.sidebarDragTarget = 0 0 20px hsl(var(--primary) / 0.45)` |
 | Dark mode transition | `background-color 0.3s, color 0.3s` | `--motion-duration-theme: 300ms`, `motionDuration.theme = 0.3` |
 
 Runtime motion values live in `src/lib/animations/motion-language.ts`. Component and domain animation files must import named tokens from that file instead of defining raw duration, scale, spring, shadow, or z-index values inline.
@@ -2663,7 +2665,7 @@ Two-row layout: top row has content, bottom row has progress (only when chunks e
   <HomeButton />                                   {/* feedback F21 (Phase 50): top-most on every route; reveals the breadcrumb */}
   <AccountButton />                                {/* SaaS S23 (Phase 47): below Home; top-most until Home lands */}
   <SidebarButton icon={Plus} label="New" />        {/* triggers add-flow */}
-  <SidebarButton icon={Pencil} label="Edit" />     {/* edit mode toggle */}
+  <SidebarButton icon={Pencil} label="Edit" />     {/* edit mode toggle, until Phase 60 */}
   <SidebarButton icon={Search} label="Search" />
   <div className="relative">
     <SidebarButton icon={Calendar} label="Calendar" />
