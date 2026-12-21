@@ -1029,6 +1029,14 @@ text-fit QA are deferred as `D-LOCALE` (`DESIGN_TOKENS.md`, SPEC).
     settle (the session reads every row and asks only judgment lines). Rows of
     screens a later phase redraws are not written early.
 
+- **알림-2 corrected (user, 2026-12-21, bundle 2 `/craft-docs`):** its 확정
+  "휴지통으로 옮겼어요" came from the board's drawing, which shows no name,
+  against `2026-11-10-default-theme-concept` "Menus and toasts, bundle 4"
+  (2026-11-13: a single item sent to Trash is named). The 확정 becomes
+  "'{이름}'을(를) 휴지통으로 옮겼어요", the same form as 아이디어-22; the row's
+  memo records the change (`2026-11-10-real-use-feedback` "Visual stage
+  bundle 2").
+
 ## Open questions
 
 - ~~Default UI language~~ — settled 2026-12-03 (above): Korean, English switch.

@@ -214,6 +214,57 @@ into the token table below.
 
 **Parts (Task 282).** The menu is `data-surface="menu"` (white, ink edge, `--menu-radius`, `--menu-shadow`, at least `--menu-width` with two rows or more, `--menu-width-one-row` with one; user, 2026-12-20, Q4 C); a row is `data-part="item"`, hot on the pointer or the keyboard (Radix's `data-highlighted`) on `--accent`; a danger row `data-variant="danger"` (red text and icon, `--menu-danger-hot-bg` when hot); a row shown but unavailable is `data-dim` (label and icon at `--disabled-opacity` drawn by colour, focusable, runs nothing) with an optional `data-part="reason"` line under the label, in the reason part's one type (`--reason-text-*`, 12px; the board's 11px menu reason not taken: user, 2026-12-20, Q3 A); a disabled row is Radix's `data-disabled`. The board's key chips (↵, ⌫) and an icon on every row come with the menus phase. The toast is the toast part inside `sonner`'s stack (§Feedback Status Surfaces, `toast` role): the ink surface, `--toast-max-width` wide at most (the stack is as wide), the kind in the icon colour (✓ `--status-success-on-ink`, `!` and `wifi-off` `--status-warning-on-ink`, any icon under `data-tone="fail"` `--status-error-on-ink`), the close a 14px × at 0.7 strength with the `--focus-ring-inverse` ring. In a folded stack the back toasts show their surface at the front toast's height and no content, as `sonner`'s styled toasts did, but each at its own width (a wider one shows its edge to the right of the front; handed to the menus phase, Phase 57 mi-10); a focused toast takes the parts' outline. The board's success close, its lime Undo button and an icon per action come with the menus phase (toast timer and Undo); the dialog close rule reaches only `[data-surface="dialog"]` and `[data-surface="alert"]`. The loader is `data-part="loading"` (the `status-icon` loader glyph): `--loader-cycle`; inline loaders keep `--muted-foreground` (`DP-FB-01` FB-1, FB-2) and their hosts' sizes (inside a part button too), a loading surface's (`data-kind="loading"`: the loading screen, the restoring screen) takes `--loader-color` (ink), and the loading screen's `--loader-size` and `--loader-stroke-width` (user, 2026-12-20, Task 282 Q2 A); its order on the loading screen (title above the loader) stays for the state screens phase. The date picker has no part name in the vocabulary: its day cell is `data-slot="calendar-day"` with `data-selected` (`--selection-bg`, the ink inset edge, weight 800), `data-today` (the ink inset edge, weight 800), `data-dim` (a day outside the month, `--day-outside-fg`) and `data-disabled`; a selected day outside the month keeps the selected colours; its deadline pills are `data-slot="deadline-pill"` (a `--border` edge and `--muted-foreground` text at rest, `--selection-bg` with the ink edge when `data-selected`, ringed while their popover is open), its icon buttons `data-slot="deadline-icon"` quiet round buttons (Clear deadline, `data-variant="danger"`, turns red when hot, as before), its month arrows `data-slot="calendar-nav"` quiet squares; its popovers take `--date-picker-radius` (10px; the menu keeps 8px; user, 2026-12-20, Task 282 Q5 A). Its caption, weekday heads and day names come from the Task 280 formatter in the screen language (the weekday heads in the date picker's own lighter type, `--date-weekday-*`; the Calendar screen keeps `--weekday-head-*`: user, 2026-12-20, Task 282 Q6 B); the "Week" pill and the screen-reader names without a 확정 stay English (the button's action and label are the task window phase's: user, 2026-12-20, Task 282 Q1 A). The scroll part is `data-part="scroll"` (its thumb `--border`, shown on hover as Radix does; the board's "아래에 더 있어요" cue under a long list belongs to the task window phase).
 
+**Parts (Phase 60, menus and Grid keyboard).** Phase 60 completes the menu
+and the toast and gives the card and the empty cell their menu entry and
+focus look (SPEC [Item menus and Grid keyboard](SPEC.md#item-menus-and-grid-keyboard-from-phase-60),
+[Move to Trash and Undo](SPEC.md#move-to-trash-and-undo-from-phase-60)). The
+task that builds each one measures its values on the named board scenes and
+writes them as rows of the token table below (name, role, Default value,
+probe), as Task 282 did; nothing here is guessed ahead of the measurement.
+- **Menu rows:** an icon on every row and the faint key chips `↵` (Open) and
+  `⌫` (Move to Trash) (`data-part="item"`; probes `menu/node-point`,
+  `menu/bit-danger`); the gap between the opener and the menu (6px under the
+  `…`, 8px under a card or cell opened by keyboard, as the board's notes say;
+  probes `menu/open-dots`, `menu/open-keys`). Widths stay `--menu-width` and
+  `--menu-width-one-row` (Q4 C); the reason line stays the reason part's
+  type (Q3 A).
+- **The card's `…` entry:** `data-part="more"` on Node and Bit cards, a
+  24×24px hit area, hidden at rest, shown on pointer, focus, while its
+  menu is open and while its loader runs (a Promote waiting for its answer;
+  the loader takes the `…`'s place), pressed (ink, inverted) while the menu
+  it opened is open (probes `menu/open-dots`,
+  `menu/span-s1-dots`). It reads no theme presentation setting; whether
+  retro-mac shows it without pointer response belongs to retro-mac's
+  read-only check ("Pointer response" below).
+- **The open cell and the focused stop:** an empty cell whose menu is open
+  shows a faint face with a faint `+` (probes `menu/cell-l0-point`,
+  `menu/cell-l1-keys`); a focused card or empty cell takes the focus ring
+  tokens (the ink double ring; probes `grid/home-cell-focus`,
+  `grid/home-node-focus`, `grid/project-bit-focus`, `grid/project-cell-focus`,
+  `grid/project-node-focus`), shown in forced-colours mode too.
+- **The toast with an action:** the action button inside the toast (the
+  board's lime Undo; `data-part="button"` inside `[data-surface="toast"]`),
+  the Undoing state with the loader and no buttons, and the line timer,
+  `data-part="timer"`: one shared part, Default a rounded 3px line in the
+  colour of the text where it sits, shrinking over 6 seconds, still under
+  reduced motion (mockup DECISION "Inbox changes to main"; probes
+  `toast/trash-one`, `toast/trash-many`, `toast/undoing`). A toast that only
+  informs keeps its close and no timer.
+- **The folded stack** (Phase 57 mi-10): Phase 60 settles with the user, on a
+  rendered stack, how back toasts of another width show (for example cut to
+  the front toast's width); the board draws no stack, so the real stack is
+  checked, `sonner`'s own styles included.
+- **Confirms:** Delete permanently and Empty Trash use the alert part
+  (`data-tone="stop"`, the danger button filled red, focus on Cancel; probes
+  `menu/confirm-delete`, `menu/confirm-empty`). The Grid's Move to Trash
+  confirm leaves with Phase 60; which of the remaining Grid confirms (the two
+  move confirms, the deadline conflict) become alerts and read
+  `--grid-confirm-width` is the card family and task window phases' (Phase 57
+  mi-9).
+- **Toast place:** Phase 60 writes the Default value of the "Toast place"
+  setting below (top-left of the working area); retro-mac's waits for its
+  skin phase.
+
 **Token table (Default, light).** Written by Phase 57's token task, one row
 per role: name, role, Default value, where measured. It starts with
 `DP-VIS-01`: Default's scattered values (placeholder greys, search-field
@@ -347,7 +398,7 @@ owner phase writes its values here.
 
 | Setting | Values | Differs in | Owner phase |
 |---|---|---|---|
-| Toast place | top-left of the working area / bottom-centre notice window | retro-mac | the menus phase (the toast part); retro-mac's value in its skin phase |
+| Toast place | top-left of the working area / bottom-centre notice window | retro-mac | the menus phase (Phase 60) writes the Default value, top-left of the working area; retro-mac's value in its skin phase |
 | Path presentation | breadcrumb bar / stack of parent windows whose title bars take breadcrumb drops | retro-mac | the breadcrumb (state screens) phase; retro-mac's value in its skin phase |
 | Navigation shell | icon rail / labelled sidebar / desktop with a menu bar | Ink, retro-mac | the sidebar phase; retro-mac's menu bar needs the read-only one-component-tree check before its skin phase is planned |
 | Favorites overflow | drawer / folder | retro-mac | the sidebar phase; retro-mac's value in its skin phase |
@@ -381,7 +432,7 @@ reason, dialog and alert, menu (item, reason), toast (close), tooltip
 comes with its first composite user. Check, radio and count have no shared part in the
 code; each gets its slots when its first user builds it (the create dialog,
 card and sidebar phases), and the toast's `timer` slot comes with the line
-timer in the menus phase. The Inbox `data-triage-role` and
+timer in the menus phase (Phase 60), with the card's `more` slot. The Inbox `data-triage-role` and
 `data-triage-state` bindings stay until the 아이디어 phase maps them.
 
 ### Fonts (default theme)
@@ -2387,7 +2438,7 @@ The following CSS variables are consumed via `var()` in component styles or Java
 
 | Animation | Method | File |
 |-----------|--------|------|
-| Jiggle (edit mode) | CSS `animate-jiggle` | `@theme inline` keyframe |
+| Jiggle (edit mode until Phase 60; the sidebar's delete target keeps it) | CSS `animate-jiggle` | `@theme inline` keyframe |
 | Urgency blink | CSS `animate-urgency-blink-{1,2,3}` | `@theme inline` keyframe |
 | Floating idle | CSS `animate-float` | `@theme inline` keyframe |
 | Sinking (completion) | Motion `AnimatePresence` + exit variant | `src/lib/animations/grid.ts` |
@@ -2409,7 +2460,7 @@ griddo source extraction targets:
 |-------------|-----------------|---------------|
 | Node hover | `whileHover={{ scale: 1.05, zIndex: 40 }}` | `motionScale.nodeHover = 1.05`, `motionZIndex.nodeHover = 40` |
 | Node drag lift | `whileDrag={{ scale: 1.1, zIndex: 50 }}` | `motionScale.nodeDrag = 1.1`, `motionZIndex.nodeDrag = 50` |
-| Sidebar pencil drag target | `animate={{ scale: 1.2, boxShadow: "0 0 20px var(--accent-muted)" }}` | `motionScale.sidebarDragTarget = 1.2`, `motionShadow.sidebarDragTarget = 0 0 20px hsl(var(--primary) / 0.45)` |
+| Sidebar pencil drag target (gone with the Pencil in Phase 60) | `animate={{ scale: 1.2, boxShadow: "0 0 20px var(--accent-muted)" }}` | `motionScale.sidebarDragTarget = 1.2`, `motionShadow.sidebarDragTarget = 0 0 20px hsl(var(--primary) / 0.45)` |
 | Dark mode transition | `background-color 0.3s, color 0.3s` | `--motion-duration-theme: 300ms`, `motionDuration.theme = 0.3` |
 
 Runtime motion values live in `src/lib/animations/motion-language.ts`. Component and domain animation files must import named tokens from that file instead of defining raw duration, scale, spring, shadow, or z-index values inline.
@@ -2614,7 +2665,7 @@ Two-row layout: top row has content, bottom row has progress (only when chunks e
   <HomeButton />                                   {/* feedback F21 (Phase 50): top-most on every route; reveals the breadcrumb */}
   <AccountButton />                                {/* SaaS S23 (Phase 47): below Home; top-most until Home lands */}
   <SidebarButton icon={Plus} label="New" />        {/* triggers add-flow */}
-  <SidebarButton icon={Pencil} label="Edit" />     {/* edit mode toggle */}
+  <SidebarButton icon={Pencil} label="Edit" />     {/* edit mode toggle, until Phase 60 */}
   <SidebarButton icon={Search} label="Search" />
   <div className="relative">
     <SidebarButton icon={Calendar} label="Calendar" />

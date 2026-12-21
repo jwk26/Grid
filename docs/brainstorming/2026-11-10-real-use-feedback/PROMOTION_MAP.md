@@ -96,11 +96,11 @@ a pair in the retro-mac, neumorphism and claymorphism boards).
 | # | App phase | Scenes | DB work it needs (window in §4) | Must come first |
 |---|---|---:|---|---|
 | 1 | **Foundation**: tokens, parts catalog, Korean groundwork, comparison tool and fixture (Phase 57) | 0 | none; Phase 58 beside it: the one-step staging type change command (user, 2026-12-14) | Phases 55–56 ✓; workflow #3 applied (claude-workflow `967055e`, 2026-12-13), confirmed in Phases 57–58 |
-| 2 | Menus and Grid keyboard: option menu, roving focus, edit mode removed, Move to Trash with Undo | 45 | none | 1 |
+| 2 | Menus and Grid keyboard: option menu, roving focus, edit mode removed, Move to Trash with Undo (Phase 60) | 43 | none (user, 2026-12-21: no DB phase beside it) | 1 |
 | 3 | Launcher and quick add | 40 | Bit span (interim rule until it lands) | 2 |
 | 4 | Create and edit dialog (with the quick idea window) | 17 | none | 3 |
 | 5 | Card family and task window (aging look, two urgency levels, icons) | 19 | built-in Nodes off the Grid before it; Bit span measured here | 2, 4 |
-| 6 | Sidebar, Favorites and Appearance | 51 | Calendar Node after it (client learns the role first) | 5 |
+| 6 | Sidebar, Favorites and Appearance | 53 | Calendar Node after it (client learns the role first) | 5 |
 | 7 | Calendar screen | 30 | Calendar Node before it if its route moves | 4, 6 |
 | 8 | Archive screen | 20 | Bit-only archive retired before it | 2, 5 |
 | 9 | Trash screen | 53 | restore beside an archived parent before it | 8 (Archive first, user 2026-12-14) |
@@ -198,6 +198,9 @@ tasks).
 
 ### 3.2 Menus and Grid keyboard
 
+- **Planned (2026-12-21):** Phase 60, app, Tasks 285–290 (execution plan
+  "Visual Stage Bundle 2 — Phase 60"); 43 scenes; no DB phase beside it.
+
 - **Decisions:** DECISION P2 (one menu per item kind; shared rules 1–2),
   P2-1 (edit mode retired), R9; DTC "Card menu entry, R9", "Menus and toasts,
   bundle 4", Move to Trash in danger red without a confirmation and with Undo,
@@ -254,7 +257,9 @@ tasks).
 - **Decisions:** DECISION R1, R4, R5, R6, P5, "Sidebar zone B"; DTC "Sidebar,
   Appearance and built-in cards, bundle 3" (five Favorites then the drawer,
   backup inside Account, the current-place mark, badge tones, the Appearance
-  dialog, "Grid"), `+` menu groups and a `+` never disabled.
+  dialog, "Grid"), `+` menu groups and a `+` never disabled (with the `menu/full-*` scenes,
+  moved from phase 2, user 2026-12-21); Add to Favorites joins the Node
+  menu here (hidden until then, shared rule 4).
 - **DB:** Favorites storage exists (Phase 56); `set_favorite` gets its first
   caller here (Phase 56 mi-1). The client learns the `calendar` role here; a
   DB phase creates the Calendar Node after it.
@@ -358,7 +363,7 @@ patch of the time (user, 2026-12-14).
 | Restore beside an archived parent (`parent_inactive` today) | weak: today's Trash restore would succeed, but the item stays out of sight until the Archive phase | before Trash (9) | restore placement details checked against DTC "Trash, bundle 9" | not chosen |
 | Skip a pre-restore save that equals a kept backup (Edge Function) | now: server only | before the link | none (KF 12-04) | not chosen |
 | Keep as done / Reopen write path | now: Phase 58 reads and records today's behaviour only | before 아이디어 (10) | N8, settled by phase 10 | record only |
-| Built-in Nodes off the Grid (`hiddenFromGrid` always true; `ensure_account()` stops placing them) | after phase 2 removes Move to Grid / Show on Grid and the app ignores `false` | before Card family (5) | the `x`/`y` of a Node off the Grid | no |
+| Built-in Nodes off the Grid (`hiddenFromGrid` always true; `ensure_account()` stops placing them) | after phase 2 removes Move to Grid / Show on Grid (the cards stay on the Grid until then, menu Open only; user 2026-12-21); planned with bundle 3, with the pre-restore skip | before Card family (5) | the `x`/`y` of a Node off the Grid | no |
 | Calendar Node (R5) | after Sidebar (6) | before Calendar (7) | N7 | no |
 | Bit span (R10) | after Card family (5) | — (quick add's interim rule until then) | the span rule | no |
 | Retire Bit-only archive (contract) | after Menus (2) | before Archive (8) | N13 | no |
@@ -376,7 +381,7 @@ Rows are assigned by screen; a screen split across phases lists its exceptions.
 
 | Screen (rows) | Phase |
 |---|---|
-| `menu/*` (34) | 2 |
+| `menu/*` (34) | 6: `full-point`, `full-keys` (2; the `+` menu, user 2026-12-21) · 2: the other 32 |
 | `grid/*` (44) | 2: `home-cell-focus`, `home-node-focus`, `project-bit-focus`, `project-cell-focus`, `project-node-focus` (5) · 3: `*-cell-hover`, `project-deep-tip`, `*-qa-*` (24) · 11: `home-w2560`, `project-w2560`, `project-crumb`, `project-crumb-drag` (4) · 5: the other 11 |
 | `task/*` (11) | 2: `menu`, `promote-long`, `promote-deep` (3) · 5: the other 8 |
 | `toast/*` (6) | 2: `trash-one`, `trash-many`, `undoing` · 3: `created`, `created-in` · 9: `restored` |
@@ -391,7 +396,7 @@ Rows are assigned by screen; a screen split across phases lists its exceptions.
 | `account/*` (36), `states/*` (27), `narrow/*` (12) | 11 |
 | `guide/*` (57) | 12: `welcome/*` (31), `shortcuts` (1) · 13: `ideas/*`, `calendar/*`, `archive/*`, `launcher/*` (25) |
 
-Per phase: 2 = 45, 3 = 40, 4 = 17, 5 = 19, 6 = 51, 7 = 30, 8 = 20, 9 = 53,
+Per phase: 2 = 43, 3 = 40, 4 = 17, 5 = 19, 6 = 53, 7 = 30, 8 = 20, 9 = 53,
 10 = 65, 11 = 79, 12 = 35, 13 = 29; after the link 2; board only 1; total 486.
 
 Rows only the skin boards have: retro-mac's menu bar (`grid/menu-grid`,
@@ -429,10 +434,11 @@ Every active row of `Issues_Deferred.md` on 2026-12-14:
 | 1 | decided (user, 2026-12-14): N4 the language is a device preference, Korean first; its switch lives in the account dialog (drawn in phase 11), with a development switch in the catalog until then; N5 `griddo` stays the id of "Grid", Ink is `ink`, the other three keep their ids; (A)–(F) of the canonical draft (DECISION "Visual stage bundle 1"). Open for Phase 57's token task: Default's scattered values (`DP-VIS-01`; token inventory "Conflicts" 9–15, 20) |
 | 3 | the Bit span interim rule |
 | 4 | N10 stored value of the 2×2 default icon; Phase 55 mi-3 wording |
-| 5 | N9 stored description and icon of existing Bits; a time tick for aging (Phase 55 mi-7); the Node badge hook (mi-4) |
-| 6 | Favorites of a trashed or archived Node; the `set_favorite` lock order |
+| 5 | the keyboard drag's spoken instructions and look (today's keyboard drag stays, started by `Space` from Phase 60; user 2026-12-21); N9 stored description and icon of existing Bits; a time tick for aging (Phase 55 mi-7); the Node badge hook (mi-4) |
+| 6 | Favorites of a trashed or archived Node; the `set_favorite` lock order; the `+` menu labels (the user's 2026-11-26 line drops 추가; the copy table's 공통-9, 12, 13 and the board keep "… 추가") |
 | 7 | N7 Calendar Node route and role name; N3 where "완료 보기" is remembered |
 | 8 | N6 reading-view address; N13 existing archived Bits; where the suggestion toast remembers it was shown |
+| 9 | the Trash screen's restore with an unknown outcome: today it shows "Couldn't restore" (휴지통-4) even when the refetch settles that the item came back; after Phase 60 Task 286's store change the toast comes only after the refetch, at the moment the row leaves the list, so the wrong message overlaps the item's return (user, 2026-12-21; the Trash phase reads `WriteOutcomeUnknownError.kept` as Task 286's Undo does) |
 | 10 | N1 Retry reuses the operation id (proposal: yes); N8 Keep as done command form (Phase 58 reading: today a Scratch's status changes through `update_bit`, last write wins with no expected version, and through its Chunk writes, which recompute it under Hook 3 (`internal.settle_bit`); either moves the Scratch `version` + 1, so a pending Add Breakdown, Save Scratch title, Archive or Trash Scratch at the old version ends in `conflict`; rows and candidates untouched, no Inbox command reads the status; Phase 58 ledger, Task 283); N12 retiring `reconcile_*` |
 | 11 | N15 the "untouched" test and its function; N16 guest seed changes; the privacy policy form; where the language switch is drawn, if not in 1 |
 | 12–13 | N2 guide "seen" storage; N14 demo Archive cover; check that a reader who cannot read Korean finds the English switch (Grid is a portfolio; Korean first with no browser detection stays, KF 12-03) (user, 2026-12-14) |
@@ -474,3 +480,14 @@ Every active row of `Issues_Deferred.md` on 2026-12-14:
   dialog Appearance), the English rule, the copy table's new 영문 확정
   column written by the phase that moves each row (Korean-first DECISION
   "English copy follows the Korean").
+- 2026-12-21 — bundle 2 `/craft-docs` (Phase 60, app; user's answers in the
+  real-use DECISION "Visual stage bundle 2"): no DB phase beside it, the next
+  DB phase (with bundle 3) taking the built-in Nodes off the Grid and the
+  pre-restore skip; `menu/full-point` and `menu/full-keys` moved to phase 6
+  (2 = 43, 6 = 53); Add to Favorites hidden until phase 6; the `+` menu
+  labels and moving cards by keyboard added to §7.
+- 2026-12-21 — bundle 2 plan: Phase 60, Tasks 285–290 in six tasks (N = 6
+  for trial #8); flow review two passes, Gap 0
+  (`docs/reviews/phase-60-flow-review.md`); the user's D1–D4 (Promote
+  pending, no delete target for built-in cards, Undo with no answer, names on
+  cards and cells in the screen language) in the real-use DECISION.

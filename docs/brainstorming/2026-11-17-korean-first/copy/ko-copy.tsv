@@ -210,7 +210,7 @@ Grid-27	Grid 화면	창 글	Splitting things too finely makes them harder to sta
 메뉴-66	메뉴 · 확인 창	메뉴	New Node here	여기에 새 프로젝트	여기에 새 프로젝트	여기에 새 프로젝트		정해짐	정해짐	default-theme DECISION — Settled (user, 2026-11-26)		8	http://localhost:5200/#/menu/default/cell-l0-point	
 메뉴-67	메뉴 · 확인 창	메뉴	New Bit here	여기에 새 할 일	여기에 새 할 일	여기에 새 할 일		정해짐	정해짐	default-theme DECISION — Settled (user, 2026-11-26)		8	http://localhost:5200/#/menu/default/cell-l1-point	
 알림-1	알림(toast)	알림	Undo	되돌리기	되돌리기	되돌리기		제안	시험 번역	시험 번역 ko-ui.ts		8	http://localhost:5200/#/toast/default/trash-one	
-알림-2	알림(toast)	알림	Moved to Trash	휴지통으로 옮김	휴지통으로 옮겼어요	휴지통으로 옮겼어요		제안	시험 번역	시험 번역 ko-ui.ts		2	http://localhost:5200/#/toast/default/trash-one	알림은 해요체 문장
+알림-2	알림(toast)	알림	Moved to Trash	휴지통으로 옮김	휴지통으로 옮겼어요	'{이름}'을(를) 휴지통으로 옮겼어요		사용자	시험 번역	시험 번역 ko-ui.ts		2	http://localhost:5200/#/toast/default/trash-one	알림은 해요체 문장 · 확정 고침(user, 2026-12-21, bundle 2 /craft-docs): 한 항목도 이름을 넣음 — default-theme DECISION "Menus and toasts, bundle 4"(11-13), 아이디어-22와 같은 꼴. 옛 확정 '휴지통으로 옮겼어요'는 보드 그림(이름 없음)을 옮긴 것
 알림-3	알림(toast)	알림	Moved “법무” and 3 items to Trash	이동함 “{이름}” 외 {n}개를 휴지통으로 옮겼어요	'{이름}' 외 {n}개를 휴지통으로 옮겼어요	'{이름}' 외 {n}개를 휴지통으로 옮겼어요		규칙	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/toast/default/trash-many	②-가 4(외 뒤 조사) · 앞의 "이동함"이 겹쳐 남은 것(시험 번역 두 조각이 붙음) 예: 이동함 “법무” 외 3개를 휴지통으로 옮겼어요
 알림-4	알림(toast)	알림	Undoing…	되돌리는 중…	되돌리는 중…	되돌리는 중…		제안	시험 번역	시험 번역 ko-ui.ts		2	http://localhost:5200/#/toast/default/undoing	
 알림-5	알림(toast)	글	New	새로	새로	NEW		퍼뜨림	시험 번역	시험 번역 ko-ui.ts		2	http://localhost:5200/#/toast/default/created	퍼뜨림: 아이디어-51(사용자: 한글에서도 NEW)
