@@ -426,7 +426,8 @@
      no press: a tap at the corner of a card on a touch screen opens the card. */
   [data-part="more"] {
     position: absolute;
-    z-index: 50;
+    /* Over a hot card (40) and under the revealed breadcrumb (45). */
+    z-index: 44;
     top: var(--more-inset);
     right: var(--more-inset);
     display: grid;

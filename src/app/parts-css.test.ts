@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { motionZIndex } from "@/lib/animations/motion-language";
 
 // Task 281: the part stylesheet (`parts.css`) is keyed by the fixed slots and reads only role tokens.
 const parts = readFileSync(join(process.cwd(), "src/app/parts.css"), "utf8");
@@ -55,6 +56,14 @@ describe("part stylesheet (Task 281)", () => {
     for (const [selector, body] of stateRules) {
       expect(body, selector).not.toMatch(/(^|[;\s])(width|height|padding[\w-]*|margin[\w-]*|border-width|border(?!-color)[\w-]*-width|font[\w-]*|line-height|gap)\s*:/);
     }
+  });
+
+  it("draws a card's … over a hot card and under the revealed breadcrumb (SPEC Layering)", () => {
+    const more = Number(all.find(([selector]) => selector.trim() === '[data-part="more"]')?.[1].match(/z-index: (\d+)/)?.[1]);
+    const sidebar = readFileSync(join(process.cwd(), "src/components/layout/sidebar.tsx"), "utf8");
+    const breadcrumb = Number(sidebar.match(/<aside className="[^"]*z-\[(\d+)\]/)?.[1]);
+    expect(more).toBeGreaterThan(motionZIndex.nodeHover);
+    expect(more).toBeLessThan(breadcrumb);
   });
 
   it("styles each forced catalog state like its pseudo-class", () => {
