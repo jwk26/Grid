@@ -1636,7 +1636,7 @@ development switch for every moved row.
 
 **Commit message:** `feat(trash): Move to Trash without a confirmation, with Undo`.
 
-### Task 287: [ ] Card menus opened by pointer
+### Task 287: [x] Card menus opened by pointer
 
 **Files and actions:**
 - A pure menu model (for example `src/lib/menus/item-menu.ts`) and tests: the

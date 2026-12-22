@@ -157,8 +157,8 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 ## Task 287 — Card menus opened by pointer
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 287 acceptance
+- Status: Accepted
+- Next: none (Task 288 follows)
 - Open: mi-4 (Task 290), mi-8 (Task 289), mi-10, mi-11 and mi-12 (Task 288); mi-6 and mi-9 deferred
 
 ### Log
@@ -218,6 +218,7 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 - User check: touch, and a Mac's `Ctrl`+click on a card, both good (user, 2026-12-23).
 - mi-12 [Open]: `Cmd+K` with a menu open shows the palette and the menu together, the focus stays in the menu, and `Enter` runs its row behind the palette — cause: the palette opens without closing an open menu; older than this task, by reading — fix: Task 288 (user, 2026-12-23). Recheck in Task 288.
 - Task 288 note: the keyboard drag needs its own coordinates for the 18×9 cells, since today's getter returns nothing (mi-10); test that the focus stays on the cell after Move to Trash and Archive run from a card's menu too, not only after `Delete` (mi-11); every key that opens a menu calls `dropKeyRepeats`; mi-12.
+- Decision: Task 287 accepted (user, 2026-12-23).
 
 ### Checkpoint
 - Stage 1 — Changed: the menu model, the shared menu part with the context menu, the card menu and its `…`, the promotion owner and its toast (알림-12), the store's verdict on a promotion with no answer, the title-focus wish, the Grid's touch and mouse sensors, the drop cell of a wide Bit, the Edit Node dialog's focus return, the comparison maps, the menus catalog, SPEC, DESIGN_TOKENS and the plan's Database rule.
