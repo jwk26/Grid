@@ -140,4 +140,17 @@ describe("ToastPart with an action", () => {
     fireEvent.click(button, { detail });
     expect(document.activeElement).toBe(kept ? screen.getByTestId("toast") : document.body);
   });
+
+  it.each(["its close", "the toast itself"])("a pointer press lets focus leave from %s too", (where) => {
+    render(
+      <ol>
+        <li data-sonner-toast="" data-testid="toast" tabIndex={0}>
+          <ToastPart tone="success" text="Moved" language="en" action={{ label: "Undo", onPress: vi.fn() }} timer={timer} />
+        </li>
+      </ol>,
+    );
+    (where === "its close" ? screen.getByRole("button", { name: "Close" }) : screen.getByTestId("toast")).focus();
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }), { detail: 1 });
+    expect(document.activeElement).toBe(document.body);
+  });
 });

@@ -30,9 +30,9 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 ## Task 285 — The toast with Undo and the line timer
 
 ### Current state
-- Status: In Progress
-- Next: finish — the full gate with the build, then the `expert` finish review
-- Open: none
+- Status: Implemented, awaiting acceptance
+- Next: Task 285 acceptance (first the task-finish advisory review, `/advise 285` in a fresh session; trial #8)
+- Open: mi-1, mi-2 (both proposed to be deferred as they are)
 
 ### Log
 - Work plan (revised after the work-plan review): one stage, since the plan gives this task one visual judgment. Learnings: React Patterns, CSS / Tailwind (style `sonner` through its own attributes; global rules above the theme sections; the reduced-motion rule and unlayered rules beat the parts layer), Visual Verification (check library-rendered parts in the real container), Accessibility (forced colours), Testing (count after enough ticks; mutation-check guards). Carried: Phase 57 mi-10 closes here; mi-1 not triggered (no string of today's screens moves).
@@ -62,6 +62,10 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 - R4 pictures: `scripts/visual-compare/out/t285/before/` and `after/` (git-ignored), served at the sheet's URL, kept until task acceptance.
 - Question (#14, on the sheet): the folded stack's back toasts, A at the front toast's width (recommended, built) or B each at its own width (today). A gives an even edge whatever the lengths; its cost is that a back toast's length no longer shows before the stack opens.
 - Decision: Stage 1 accepted (user visual judgment 1 of 1; first judgment: passed); the folded stack is A, back toasts at the front toast's width (user, 2026-12-22). Closes Phase 57 mi-10. Reflected in DESIGN_TOKENS "The folded stack", in the stage commit.
+- Finish review (`expert`, 2026-12-22): 4 findings (1 medium, 3 low), all fixed. The fixes had three short reviews of their own (R1), since each fix opened or showed one more focus path; what is left is mi-1 and mi-2.
+- mi-1 [Open]: a mouse swipe does not close a toast while text is selected inside a focused field — cause: `sonner` does not swipe while any text is selected, and clearing it would disturb what the user is typing — fix: none proposed; the × and the timer still work.
+- mi-2 [Open]: with keyboard focus on a toast, a menu opened by touch loses focus to the element focused before the toast — cause: `sonner` gives focus back on the blur, and a menu trigger's touch sends no `mousedown` — fix: none proposed; it needs a keyboard and a touchscreen together.
+- Trial #8: expert at work plan, stage 1, finish (and three short reviews of the finish fixes) · workers 0 (the one spec-complete piece, the map entries, was a short script; the rest was settled while measuring the real stack) · visual rounds: rebuilt 0 / shown or explained 1.
 
 ### Checkpoint
 - Stage 1 — Changed: the toast helper (`toast.tsx`, `toast-pause.ts`), the part and its line timer (`toast-part.tsx`, `line-timer.tsx`), the toaster and `use-toast-place.ts`, `parts.css` and `globals.css`, 알림-1 and 알림-4, the menus catalog, `maps/parts.json`, DESIGN_TOKENS and SPEC rows.
@@ -70,3 +74,9 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 - Unresolved: none.
 - Lesson: a CSS animation paused while its tab is hidden never pauses, because no frame is drawn, and comes back ahead by the hidden time → put it where the clock is on each pause and resume, and check with a hidden tab, not only with the pointer.
 - Review: work plan 1–16 → applied; stage 1 1 line runs on in a hidden tab (medium, high, marked) → fixed; stage 1 2 focused action hidden by a new toast (medium, high, marked) → fixed; stage 1 3 folded-stack entry missing (low, high, marked) → fixed; stage 1 4–7 (low, unmarked) → fixed.
+- Finish — Changed since stage 1: `toast.tsx`, `toast-part.tsx`, `app-toaster.tsx` (focus: a closing toast gives it back, a pointer press takes none, a press outside releases it), one forced-colours rule in `parts.css`, the folded-stack wording in DESIGN_TOKENS, Phase 57 mi-10 closed in both issue files. No change to the accepted look.
+- Verified: full gate without `test:db` and `check:edge` (phase rule): `git diff --check` from the merge base, `pnpm test` 3670 passed, lint 0 errors / 9 warnings (baseline), typecheck, build with no catalog marker in it; the 3 comparisons again on the final code; headless browser: closing by ×, by keyboard Undo and by swipe, a click on a toast's text, on a field and on a card's menu with a toast focused, the start of a card drag, hot and focused in forced colours.
+- Please check: nothing new to look at; accept or defer mi-1 and mi-2.
+- Unresolved: mi-1, mi-2.
+- Lesson: `sonner` remembers the element focused before its stack and gives focus back only on a blur → whatever removes a toast or its focused button must blur first, or focus later jumps out of a field; check with two toasts and a text field in the browser, since jsdom passes without it.
+- Review: finish 1 focus pulled out of a field (medium, high, marked) → fixed; finish 2 click stops every toast's time (low, high, marked) → fixed; finish 3 forced-colours ring (low, high, marked) → fixed; finish 4 step-back scale (low, medium, unmarked) → fixed; fix review 1: 1 mouse Undo with focus on the × (medium, high, marked) → fixed, 2 swipe with a page selection (low, high, marked) → fixed, 3 click on a field (low, high, marked) → fixed; fix review 2: 1 menu trigger by mouse (low, high, marked) → fixed, 2 swipe with a field selection (low, high, marked) → open (mi-1); fix review 3: 1 menu trigger by touch (low, high, marked) → open (mi-2).

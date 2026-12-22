@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Trash2, WifiOff, X } from "lucide-react";
-import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
+import type { HTMLAttributes, MouseEvent, ReactNode, Ref } from "react";
 import { LineTimer } from "@/components/feedback/line-timer";
 import { StatusIcon } from "@/components/feedback/status-icon";
 import { COMMON_COPY } from "@/lib/copy/common";
@@ -42,16 +42,18 @@ export type ToastPartProps = {
   undoing?: boolean;
   /** Forced catalog states (`data-hot`, `data-focus`). */
   closeProps?: ForcedStateProps;
+  ref?: Ref<HTMLDivElement>;
   actionProps?: ForcedStateProps;
 };
 
 // The pressed button leaves with the next drawing. After a key press (`detail` 0) focus stays in the
-// toast, so the keyboard user can reach what comes next; after a pointer press it leaves the stack,
-// or focus alone would keep every toast's time standing still.
+// toast, so the keyboard user can reach what comes next; after a pointer press it leaves the toast,
+// wherever in it it was, or focus alone would keep every toast's time standing still.
 function handOverFocus(event: MouseEvent<HTMLButtonElement>) {
-  const button = event.currentTarget;
-  if (event.detail === 0) button.closest<HTMLElement>("[data-sonner-toast]")?.focus();
-  else button.blur();
+  const item = event.currentTarget.closest<HTMLElement>("[data-sonner-toast]");
+  const focused = document.activeElement;
+  if (event.detail === 0) item?.focus();
+  else if (focused instanceof HTMLElement && item?.contains(focused)) focused.blur();
 }
 
 export function ToastPart({
@@ -65,6 +67,7 @@ export function ToastPart({
   undoing = false,
   closeProps,
   actionProps,
+  ref,
 }: ToastPartProps) {
   const paused = useToastPaused();
   const { close } = pickCopy(COMMON_COPY, language);
@@ -72,7 +75,7 @@ export function ToastPart({
 
   if (undoing) {
     return (
-      <div data-surface="toast">
+      <div data-surface="toast" ref={ref}>
         <span aria-hidden="true" data-slot="toast-icon" data-toast-icon="loader">
           <StatusIcon sentence={undoingText} status="pending" />
         </span>
@@ -83,7 +86,7 @@ export function ToastPart({
 
   const icon: ToastGlyph = glyph ?? (tone === "success" ? "check" : "exclamation");
   return (
-    <div data-surface="toast" data-tone={tone === "failure" ? "fail" : undefined}>
+    <div data-surface="toast" data-tone={tone === "failure" ? "fail" : undefined} ref={ref}>
       <span aria-hidden="true" data-slot="toast-icon" data-toast-icon={icon}>
         {ICONS[icon]}
       </span>

@@ -1,10 +1,10 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { toast } from "sonner";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppToaster } from "@/components/feedback/app-toaster";
 import { toastCopy, type ToastRow } from "@/lib/copy/feedback";
-import { resetToasts, showToast, showToastIn } from "@/lib/feedback/toast";
+import { closeToast, resetToasts, showActionToast, showToast, showToastIn } from "@/lib/feedback/toast";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 
 // The app's Toaster with the real toast helper: from Task 282 every toast is the toast part inside
@@ -160,6 +160,92 @@ describe("AppToaster", () => {
 
     act(() => (document.activeElement as HTMLElement).blur());
     await waitFor(() => expect(item).toHaveAttribute("data-expanded", "false"));
+  });
+
+  // sonner returns focus only on a blur, and keeps the old element for later when a focused toast is
+  // simply removed; the last toast to go would then pull focus out of the field the user is in by then.
+  it.each([
+    ["its close part", '[data-part="close"]'],
+    ["the toast itself, as after Undo by keyboard", null],
+  ])("gives focus back at once when a toast closes with focus on %s", async (_label, selector) => {
+    render(
+      <>
+        <button type="button">opener</button>
+        <input aria-label="field" />
+        <AppToaster />
+      </>,
+    );
+    const opener = document.querySelector<HTMLElement>("button")!;
+    const field = document.querySelector("input")!;
+    let id = "";
+    await show(() => {
+      showToast(rowOf("stays"));
+      id = showActionToast({ language: "en", row: rowOf("goes"), args: [], action: { label: "Undo", onPress: () => {} } });
+    }, 2);
+    opener.focus();
+    const item = partWith("goes text")!.closest<HTMLElement>("[data-sonner-toast]")!;
+    act(() => (selector ? item.querySelector<HTMLElement>(selector)! : item).focus());
+    act(() => closeToast(id));
+    expect(opener).toHaveFocus();
+
+    field.focus();
+    act(() => toast.dismiss());
+    await waitFor(() => expect(document.querySelector("[data-sonner-toast]")).toBeNull());
+    expect(field).toHaveFocus();
+  });
+
+  it("takes no focus from a pointer press", async () => {
+    render(<AppToaster />);
+    await show(() => showToast(rowOf("f", "failure")));
+    // An unprevented mouse press focuses what is under it.
+    expect(fireEvent.mouseDown(parts()[0].querySelector('[data-slot="toast-text"]')!)).toBe(false);
+    expect(fireEvent.mouseDown(parts()[0].querySelector('[data-part="close"]')!)).toBe(false);
+    expect(fireEvent.mouseDown(document.body)).toBe(true);
+  });
+
+  it("clears a text selection on a press, which would stop sonner's swipe, but not a field's", async () => {
+    render(
+      <>
+        <p>some text</p>
+        <input aria-label="field" />
+        <AppToaster />
+      </>,
+    );
+    await show(() => showToast(rowOf("f", "failure")));
+    const select = () => window.getSelection()!.selectAllChildren(document.querySelector("p")!);
+    select();
+    fireEvent.mouseDown(parts()[0]);
+    expect(window.getSelection()!.toString()).toBe("");
+
+    select();
+    document.querySelector("input")!.focus();
+    const clear = vi.spyOn(Selection.prototype, "removeAllRanges");
+    fireEvent.mouseDown(parts()[0]);
+    expect(clear).not.toHaveBeenCalled();
+    clear.mockRestore();
+  });
+
+  // A menu trigger prevents the default of its `pointerdown`, and then no `mousedown` follows.
+  it.each([
+    ["pointerdown", () => new MouseEvent("pointerdown", { bubbles: true, cancelable: true })],
+    ["mousedown", () => new MouseEvent("mousedown", { bubbles: true, cancelable: true })],
+  ])("lets a %s outside the stack take focus from a toast, not sonner's return of it", async (_label, press) => {
+    render(
+      <>
+        <button type="button">opener</button>
+        <input aria-label="field" />
+        <AppToaster />
+      </>,
+    );
+    await show(() => showToast(rowOf("f", "failure")));
+    document.querySelector<HTMLElement>("button")!.focus();
+    act(() => parts()[0].querySelector<HTMLElement>('[data-part="close"]')!.focus());
+    const field = document.querySelector("input")!;
+    // The press itself makes sonner give focus back; what was pressed can then take it.
+    fireEvent(field, press());
+    expect(document.querySelector("button")).toHaveFocus();
+    act(() => field.focus());
+    expect(field).toHaveFocus();
   });
 
   it("shows at most three toasts", async () => {

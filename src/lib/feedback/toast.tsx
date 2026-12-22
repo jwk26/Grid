@@ -53,6 +53,8 @@ type Entry = {
   /** Undoing: the clock stands still until the caller closes or replaces the toast. */
   held: boolean;
   content: Content;
+  /** The part on screen. */
+  element: HTMLElement | null;
 };
 
 // Insertion order is age order, so the first entry is the oldest.
@@ -76,10 +78,18 @@ function start(key: string, entry: Entry) {
   entry.timer = setTimeout(() => close(key), Math.max(entry.remaining, 0));
 }
 
+// sonner gives focus back to where it was only on a blur. A focused toast that just goes leaves that
+// record behind, and the last toast to go would pull focus out of whatever the user is in by then.
+function releaseFocus({ element }: Entry) {
+  const focused = document.activeElement;
+  if (focused instanceof HTMLElement && element?.closest("[data-sonner-toast]")?.contains(focused)) focused.blur();
+}
+
 // Removes the entry first, so the dismiss callbacks sonner raises find nothing left to remove.
 function close(key: string) {
   const entry = live.get(key);
   if (!entry) return;
+  releaseFocus(entry);
   stop(entry);
   live.delete(key);
   toast.dismiss(entry.sonnerId);
@@ -171,6 +181,7 @@ function put(key: string, duration: number, count: number, content: Content) {
       timer: null,
       held: false,
       content,
+      element: null,
     };
     live.set(key, entry);
   }
@@ -185,6 +196,7 @@ function draw(key: string, entry: Entry) {
   const isCurrent = () => live.get(key)?.sonnerId === sonnerId;
   const onGone = () => {
     if (!isCurrent()) return;
+    releaseFocus(entry);
     stop(entry);
     live.delete(key);
   };
@@ -207,6 +219,9 @@ function draw(key: string, entry: Entry) {
         glyph={glyph}
         language={language}
         onClose={onClose}
+        ref={(element) => {
+          entry.element = element;
+        }}
         text={text}
         timer={action && !held ? { duration, run, remaining } : undefined}
         tone={tone}

@@ -39,18 +39,39 @@ function useStackPauseReports() {
     const focusOut = (event: FocusEvent) => {
       if (inStack(event.target) && !inStack(event.relatedTarget)) setToastPaused("focus", false);
     };
+    // A press outside lets focus leave a toast first, or sonner would take it back from what was
+    // pressed. A menu trigger prevents its `pointerdown`, so no `mousedown` follows. A touch waits for
+    // its `mousedown`, since it may still become a scroll, so a menu opened by touch is not covered.
+    const releaseOutside = (event: PointerEvent | MouseEvent) => {
+      if (inStack(event.target) || ("pointerType" in event && event.pointerType === "touch")) return;
+      const focused = document.activeElement;
+      if (inStack(focused) && focused instanceof HTMLElement) focused.blur();
+    };
+    // A pointer press takes no focus, so the user stays where they were typing, and focus alone never
+    // keeps every toast's time standing still after the pointer has left. The press then no longer
+    // clears a text selection either, and sonner does not swipe while there is one.
+    const mouseDown = (event: MouseEvent) => {
+      if (inStack(event.target)) {
+        event.preventDefault();
+        if (!document.activeElement?.matches("input, textarea, [contenteditable]")) window.getSelection()?.removeAllRanges();
+      } else releaseOutside(event);
+    };
     const observer = new MutationObserver((records) => {
       if (records.some((record) => record.removedNodes.length > 0)) recheck();
     });
     observer.observe(document.body, { childList: true, subtree: true });
     document.addEventListener("pointerover", pointerOver);
     document.addEventListener("pointerout", pointerOut);
+    document.addEventListener("pointerdown", releaseOutside, true);
+    document.addEventListener("mousedown", mouseDown, true);
     document.addEventListener("focusin", focusIn);
     document.addEventListener("focusout", focusOut);
     return () => {
       observer.disconnect();
       document.removeEventListener("pointerover", pointerOver);
       document.removeEventListener("pointerout", pointerOut);
+      document.removeEventListener("pointerdown", releaseOutside, true);
+      document.removeEventListener("mousedown", mouseDown, true);
       document.removeEventListener("focusin", focusIn);
       document.removeEventListener("focusout", focusOut);
       setToastPaused("pointer", false);

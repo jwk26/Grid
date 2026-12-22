@@ -515,6 +515,8 @@
       border-color: Highlight;
       background-color: Highlight;
       color: HighlightText;
+      /* The ring of a button both hot and focused is no longer adjusted either. */
+      outline-color: CanvasText;
     }
   }
 
