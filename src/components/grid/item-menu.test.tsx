@@ -220,6 +220,48 @@ describe("rows", () => {
     expect(more()).not.toHaveAttribute("aria-busy");
   });
 
+  it("runs no row by the release of the press that opened the menu", async () => {
+    const card = nodeCard();
+    const row = () => screen.getByRole("menuitem", { name: "휴지통으로 이동" });
+    rightClick(card);
+    await act(async () => void fireEvent.pointerUp(row(), { button: 2 }));
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    pressMore();
+    await act(async () => void fireEvent.pointerUp(row(), { button: 0 }));
+    expect(moveToTrash).not.toHaveBeenCalled();
+  });
+
+  it("gives a held key one effect: it opens the menu, or runs one row, and its repeats do nothing", async () => {
+    nodeCard();
+    more().focus();
+    const key = (type: "keyDown" | "keyUp", repeat = false) =>
+      act(async () => void fireEvent[type](document.activeElement!, { key: "Enter", repeat }));
+    await key("keyDown");
+    const [first] = screen.getAllByRole("menuitem");
+    act(() => first.focus());
+    await key("keyDown", true);
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    await key("keyUp");
+
+    act(() => screen.getByRole("menuitem", { name: "아카이브로 이동" }).focus());
+    await key("keyDown");
+    expect(store.archiveNode).toHaveBeenCalledOnce();
+    await waitFor(() => expect(more()).toHaveFocus());
+    await key("keyDown", true);
+    expect(screen.queryByRole("menu")).toBeNull();
+    await key("keyUp");
+    await key("keyDown");
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+  });
+
+  it("lets the … take no press under a menu opened at the pointer", () => {
+    rightClick(nodeCard());
+    expect(more().style.pointerEvents).toBe("none");
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    expect(more().style.pointerEvents).toBe("");
+  });
+
   it("lets no event of an open menu reach the card or the Grid behind it", async () => {
     pressMoreOn(bitCard());
     vi.clearAllMocks();

@@ -42,7 +42,7 @@ function ContextMenuContent({ className, ...props }: React.ComponentProps<typeof
         className={cn(
           "max-h-(--radix-context-menu-content-available-height) origin-(--radix-context-menu-content-transform-origin)",
           // Radix places it 2px from the pointer; SPEC puts its corner at the pointer.
-          "data-[side=left]:ml-0.5 data-[side=right]:-ml-0.5",
+          "data-[side=left]:-mr-0.5 data-[side=right]:-ml-0.5",
           MENU_CONTENT_CLASS,
           className,
         )}

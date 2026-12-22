@@ -36,6 +36,31 @@ export const KEEP_INSIDE_MENU = {
   onTouchStart: stop,
 } as const;
 
+const isRunKey = (key: string) => key === "Enter" || key === " ";
+
+/**
+ * One press of `Enter` or `Space` does one thing. Held, the key repeats: the repeats of the press that
+ * opened a menu would run its first row, and those of the press that ran a row would press whatever got
+ * the focus back. Call it with the press; its repeats are dropped until the key is up.
+ */
+export function dropKeyRepeats({ key, repeat }: { key: string; repeat: boolean }) {
+  if (!isRunKey(key) || repeat) return;
+  const until = new AbortController();
+  const end = () => until.abort();
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (!event.repeat) return end();
+      if (!isRunKey(event.key)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },
+    { capture: true, signal: until.signal },
+  );
+  window.addEventListener("keyup", end, { capture: true, signal: until.signal });
+  window.addEventListener("blur", end, { signal: until.signal });
+}
+
 export type MenuItemOwnProps = {
   variant?: "danger";
   /** Shown but not available: dimmed, focusable, and it runs nothing. */
@@ -51,6 +76,8 @@ type PrimitiveItemProps = {
   children?: React.ReactNode;
   onSelect?: (event: Event) => void;
   onClick?: React.MouseEventHandler<HTMLDivElement>;
+  onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
+  onPointerUp?: React.PointerEventHandler<HTMLDivElement>;
 };
 
 /** The menu part's row on a Radix menu's `Item`. */
@@ -86,6 +113,11 @@ export function createMenuItem<Props extends PrimitiveItemProps>(Item: React.Com
         if (dim) return;
         onClick?.(event);
       },
+      onKeyDown: dropKeyRepeats,
+      // Only a click made in the menu runs a row. Radix also runs the row that a press begun elsewhere is
+      // released on: near the window's edge the menu moves under the pointer, and the release of the very
+      // right-click that opened it then moved the item to Trash.
+      onPointerUp: (event: React.PointerEvent<HTMLDivElement>) => event.preventDefault(),
       ...props,
     } as unknown as Props;
     return (

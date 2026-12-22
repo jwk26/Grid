@@ -438,6 +438,20 @@
     opacity: 0;
     pointer-events: none;
     cursor: default;
+    transition: opacity 120ms ease-out;
+  }
+
+  /* Today's Bit card has its text and priority where the `…` stands: while it shows, the priority steps
+     aside and the end of a title fades into the colour of the card under the pointer. Default's own Bit
+     card keeps that corner free, so both rules go with it (user, 2026-12-23; card family phase). */
+  [data-item-shell="bit"] > [data-part="more"]:not([data-pressed]) {
+    background-color: hsl(var(--accent));
+    box-shadow: -6px 0 6px hsl(var(--accent));
+  }
+
+  [data-item-shell="bit"]:not([data-dragging]):is([data-hot], :has(:focus-visible), :has(> [data-part="more"][aria-busy]))
+    [data-triage-role="explorer-card-priority"] {
+    opacity: 0;
   }
 
   [data-item-shell][data-hot] > [data-part="more"],
@@ -459,17 +473,22 @@
     stroke-width: 2.4;
   }
 
-  [data-part="more"]:hover {
+  [data-item-shell] > [data-part="more"]:hover:not([data-pressed]) {
     background-color: hsl(var(--accent));
+    box-shadow: inset 0 0 0 1px hsl(var(--border-strong));
   }
 
-  [data-part="more"][data-pressed] {
+  [data-item-shell] > [data-part="more"][data-pressed] {
     background-color: hsl(var(--foreground));
     color: hsl(var(--background));
   }
 
   @media (forced-colors: active) {
-    [data-part="more"][data-pressed] {
+    [data-item-shell] > [data-part="more"]:hover {
+      outline: var(--focus-ring-width) solid hsl(var(--ring));
+    }
+
+    [data-item-shell] > [data-part="more"][data-pressed] {
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;

@@ -178,7 +178,7 @@ export function ItemMenu({ menu, onOpen, disabled = false, dragging = false, cla
           <div
             ref={shellRef}
             className={cn("item-shell relative", className)}
-            data-item-shell=""
+            data-item-shell={node ? "node" : "bit"}
             data-hot={pointed || open !== null ? "" : undefined}
             data-dragging={dragging ? "" : undefined}
             onPointerEnter={point(true)}
@@ -198,6 +198,8 @@ export function ItemMenu({ menu, onOpen, disabled = false, dragging = false, cla
                   // A press here is never the start of a drag.
                   onMouseDown={(event) => event.stopPropagation()}
                   onTouchStart={(event) => event.stopPropagation()}
+                  // Under a menu opened at the pointer, a press here closes that one, as anywhere else.
+                  style={open === "pointer" ? { pointerEvents: "none" } : undefined}
                   type="button"
                 >
                   <Ellipsis aria-hidden="true" />

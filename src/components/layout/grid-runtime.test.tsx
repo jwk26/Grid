@@ -13,6 +13,7 @@ import type { Bit, Node } from "@/types";
 import * as nodeGridPage from "@/app/(grid)/grid/[nodeId]/page";
 import { NodeGridBody } from "./node-grid-body";
 import { useAddFlow } from "./add-flow-context";
+import { ItemMenu } from "@/components/grid/item-menu";
 import { GridRuntime } from "./grid-runtime";
 
 function fullGrid(): Set<string> {
@@ -2280,6 +2281,23 @@ describe("GridRuntime", () => {
       beforeEach(() => {
         useParamsMock.mockReturnValue({ nodeId: "n1" });
         useNodeMock.mockReturnValue(valid);
+      });
+
+      it("leaves no menu of a card open, and the screen takes the focus", async () => {
+        const Page = ({ children }: { children?: React.ReactNode }) => <GridRuntime>{children}</GridRuntime>;
+        const page = (
+          <ItemMenu menu={{ node: createNode({ id: "child", title: "Child" }), onEdit: vi.fn() }} onOpen={vi.fn()}>
+            {() => <button type="button">Child</button>}
+          </ItemMenu>
+        );
+        const { rerender } = render(<Page>{page}</Page>);
+        fireEvent.contextMenu(screen.getByRole("button", { name: "Child" }));
+        expect(screen.getByRole("menu")).toBeInTheDocument();
+
+        useNodeMock.mockReturnValue(trashed);
+        rerender(<Page>{page}</Page>);
+        expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+        await waitFor(() => expect(screen.getByRole("button", { name: "Go to Home" })).toHaveFocus());
       });
 
       it("closes the + entry surface but not the Scratch capture modal", () => {

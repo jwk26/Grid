@@ -502,6 +502,8 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   hover (`hover: none`), which changes the card's look.
 - A menu that would leave the window moves inside it. A menu keeps one width
   whatever the Bit's span (the menu part's widths).
+- A row runs by a click made in the menu or by its own key press, never by the
+  release or the key repeat of the press that opened the menu: near the window's edge the menu moves under the pointer (Task 287).
 - Inside a menu `↑`/`↓` move (dimmed rows included), `Enter` runs the row and
   `Esc` closes it, returning focus to what opened it; the menu part keeps its
   own keys. Open shows a faint `↵` and Move to Trash a faint `⌫`: they name

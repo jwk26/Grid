@@ -4,7 +4,7 @@ import * as React from "react"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
-import { createMenuItem, KEEP_INSIDE_MENU, MENU_CONTENT_CLASS, MENU_EDGE } from "./menu-part"
+import { createMenuItem, dropKeyRepeats, KEEP_INSIDE_MENU, MENU_CONTENT_CLASS, MENU_EDGE } from "./menu-part"
 
 // The menu part opened by a button (`menu-part.tsx` holds what it shares with the context menu).
 // The checkbox, radio, label, shortcut and sub-menu exports of the shadcn file had no caller and went
@@ -17,11 +17,16 @@ function DropdownMenu({
 }
 
 function DropdownMenuTrigger({
+  onKeyDown,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
   return (
     <DropdownMenuPrimitive.Trigger
       data-slot="dropdown-menu-trigger"
+      onKeyDown={(event) => {
+        dropKeyRepeats(event)
+        onKeyDown?.(event)
+      }}
       {...props}
     />
   )
