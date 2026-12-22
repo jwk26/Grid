@@ -1676,8 +1676,8 @@ development switch for every moved row.
 - Copy: 공통-2, 5, 6, 42, 4 (in `common.ts` since Phase 57), 메뉴-10,
   메뉴-16, 공통-34; the Node menu's Archive label and the `…`'s accessible name
   (공통-17 has no 확정) set with the user; `ko-copy.tsv` 영문 확정 for the rows
-  moved here; `grid.json` where the card menu's old labels were pairing keys
-  (`More options`).
+  moved here. The card menu's old label (`{title} options`) is no pairing key
+  in `grid.json`; `More options` there is the task window's `…` (Task 290).
 - Catalog specimens of each menu kind; `parts.json` entries.
 
 **Dependencies:** Task 286.
@@ -1845,8 +1845,9 @@ stage judgments.
   and `grid-runtime.tsx` (the Phase 55 disables of `use-breadcrumb-reveal.ts`
   lie outside that code and stay), and their tests' edit-mode cases. The sidebar's
   "Drop here to delete" target keeps its look (the sidebar phase's).
-- Copy: 메뉴-66, 메뉴-67 (`ko-copy.tsv` 영문 확정); `grid.json` where
-  `Add item` or the Pencil's label were pairing keys.
+- Copy: 메뉴-66, 메뉴-67 (`ko-copy.tsv` 영문 확정). `grid.json` needs no fix
+  here: its `Add item` is the sidebar's `+`, which stays, and the Pencil is
+  not in it.
 
 **Dependencies:** Task 288.
 
@@ -1910,7 +1911,8 @@ with the development switch; the 6 R4 pictures; the user's stage judgment.
   (`data-tone="stop"`, the danger button filled red, focus on Cancel), copy
   from the resources (메뉴-9, the body 메뉴-15 for a Node, 휴지통-12 for a Bit,
   휴지통-13 for a Scratch, 메뉴-17, 18, 19, 20, 공통-27 취소); `ko-copy.tsv`
-  영문 확정; `grid.json` where these labels were pairing keys.
+  영문 확정; `grid.json` where these labels were pairing keys, and its
+  `More options` (the window's `…`) if this task changes that name.
 
 **Dependencies:** Task 289.
 
@@ -2055,7 +2057,7 @@ This register covers every implementation/test path declared by two or more task
 | `cross-lane` | `package.json`; `pnpm-lock.yaml`; `src/lib/constants.ts` | Phase 55: 268 (Next.js), 272 (aging thresholds) (Phase 56's 273, the CLI, removed 2026-12-12); earlier: 213, 217, 230, 239 (`APP_NAME`) and the feedback lane (243 `DISPLAY_DELAY_MS`, 248 `APP_NAME` and breadcrumb timings), which may run at the same time. Mutex rule 1 cannot serialize two worktrees; the lane that merges second resolves the conflict when it merges `main`; Phase 59: 276 (Next.js, only if needed); Phase 57: 277 (`playwright`), 279 (`pretendard`) |
 | `feedback-status` | `src/components/feedback/*`; `src/hooks/use-display-delay.ts` and tests | 243 creates; 232 (group-3 loader), 245–248 consume |
 | `color-theme` | `src/lib/color-themes.ts`; `src/stores/color-theme-store.ts` and test; `src/components/layout/color-theme-toggle.tsx`; `src/app/layout.tsx` | 241; 239 (`layout.tsx` metadata); Phase 57: 278 (with `color-theme-provider.tsx`, `src/app/providers.tsx`, `theme-toggle.tsx`, `sidebar.tsx`), 279 and 280 (`layout.tsx`: fonts, `lang`) |
-| `grid-shell` | `src/components/layout/grid-runtime.tsx`; `src/components/layout/breadcrumbs.tsx`; `src/components/layout/breadcrumb-deadline.tsx`; `src/components/grid/grid-view.tsx`; `src/hooks/use-grid-actions.ts`; `src/lib/grid-dnd.ts` and their tests | 244 (`grid-runtime.tsx`), 248, 249, and any SaaS task that names one of them; Phase 51: 251 (`grid-view.tsx`), 252 (`grid-runtime.tsx`, `breadcrumbs.tsx` conditional), 253 (`grid-runtime.tsx`); Phase 55: 267, 270 (`grid-runtime.tsx`), 272 (`grid-view.tsx`); Phase 60: 286 (`grid-runtime.tsx`, `use-grid-actions.ts`, `grid-view.tsx` drag data), 287, 288 (`grid-view.tsx`, `grid-cell.tsx`), 289 (`grid-runtime.tsx`, `grid-cell.tsx`; edit mode removed with `edit-mode-store.ts`, `edit-mode-overlay.tsx`, `use-breadcrumb-reveal.ts`, `use-escape-layers.ts`) |
+| `grid-shell` | `src/components/layout/grid-runtime.tsx`; `src/components/layout/breadcrumbs.tsx`; `src/components/layout/breadcrumb-deadline.tsx`; `src/components/grid/grid-view.tsx`; `src/hooks/use-grid-actions.ts`; `src/lib/grid-dnd.ts` and their tests | 244 (`grid-runtime.tsx`), 248, 249, and any SaaS task that names one of them; Phase 51: 251 (`grid-view.tsx`), 252 (`grid-runtime.tsx`, `breadcrumbs.tsx` conditional), 253 (`grid-runtime.tsx`); Phase 55: 267, 270 (`grid-runtime.tsx`), 272 (`grid-view.tsx`); Phase 60: 286 (`grid-runtime.tsx`, `use-grid-actions.ts`, `grid-view.tsx` drag data), 287, 288 (`grid-view.tsx`, `grid-cell.tsx`), 289 (`grid-runtime.tsx`, `grid-cell.tsx`; edit mode removed with `edit-mode-store.ts`, `edit-mode-overlay.tsx`, `use-breadcrumb-reveal.ts`) |
 | `toast-anchor` | `src/hooks/use-toast-anchor.ts` and test; `src/stores/toast-anchor-store.ts` | 244 creates; 248 extends; Phase 60: 285 (the Toast place setting) |
 | `toast-helper` | `src/lib/feedback/toast.tsx`, `src/lib/feedback/write-failure-toast.ts` and tests | Phase 57: 282; Phase 60: 285 (action rows, timer), 286 (the Move to Trash rows, the rolled-back trash toast's language and key) |
 | `item-menus` | the menu model (`src/lib/menus/*`), the card menu component, `src/components/ui/context-menu.tsx` and tests | Phase 60: 287 creates; 288, 289, 290 extend |
