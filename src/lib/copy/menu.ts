@@ -1,0 +1,54 @@
+// The 메뉴 rows of the copy table that the item menus use (Phase 60; `ko-copy.tsv`), beside the 공통 rows
+// in `common.ts`. Shown in the device language, since a menu is a redrawn overlay (SPEC §Copy and
+// Localization "Language").
+
+import { COMMON_COPY } from "./common";
+import { defineCopy, fill, pickCopy } from "./resource";
+import type { Language } from "@/lib/locale/language";
+import { NODE_TITLE_MAX_LENGTH } from "@/lib/constants";
+import type { DimReason, MenuAction } from "@/lib/menus/item-menu";
+
+export interface MenuCopy {
+  markNotDone: string;
+  shortenTitle: string;
+  moveToArchive: string;
+}
+
+export const MENU_COPY = defineCopy<MenuCopy>({
+  markNotDone: { ko: "완료 취소", en: "Mark as not done" },
+  shortenTitle: { ko: "제목을 {n}자 이하로 줄여 주세요", en: "Shorten the title to {n} characters" },
+  moveToArchive: { ko: "아카이브로 이동", en: "Move to Archive" },
+});
+
+/** Each moved 메뉴 row and its key. */
+export const MENU_ROWS: Readonly<Record<string, keyof MenuCopy>> = {
+  "메뉴-10": "markNotDone",
+  "메뉴-16": "shortenTitle",
+  "메뉴-68": "moveToArchive",
+};
+
+/** The labels of the card menus' rows; the other kinds' rows move with the tasks that draw them. */
+export type CardMenuAction = Exclude<MenuAction, "new-node" | "new-bit" | "restore" | "delete">;
+
+export function menuText(language: Language): {
+  labels: Readonly<Record<CardMenuAction, string>>;
+  reasons: Readonly<Record<DimReason, string>>;
+} {
+  const common = pickCopy(COMMON_COPY, language);
+  const menu = pickCopy(MENU_COPY, language);
+  return {
+    labels: {
+      open: common.open,
+      edit: common.edit,
+      complete: common.markDone,
+      reopen: menu.markNotDone,
+      promote: common.turnIntoProject,
+      archive: menu.moveToArchive,
+      trash: common.moveToTrash,
+    },
+    reasons: {
+      deepest: common.alreadyDeepest,
+      "title-too-long": fill(menu.shortenTitle, { n: NODE_TITLE_MAX_LENGTH }),
+    },
+  };
+}

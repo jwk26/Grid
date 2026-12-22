@@ -59,7 +59,9 @@ vi.mock("@dnd-kit/core", () => ({
   useSensors: (...sensors: unknown[]) => sensors,
   useSensor: useSensorMock,
   useDroppable: vi.fn(() => ({ setNodeRef: vi.fn() })),
-  MouseSensor: class {},
+  MouseSensor: class {
+    static activators = [];
+  },
   TouchSensor: class {},
 }));
 

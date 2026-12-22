@@ -435,8 +435,8 @@ Scratch and Chunks have no menu; an Inbox-parented Bit never shows one.
 Labels come from the copy table (공통-2 열기, 공통-5 수정, 공통-6 완료로 표시,
 메뉴-10 완료 취소, 공통-42 프로젝트로 올리기, 공통-4 휴지통으로 이동, 메뉴-66
 여기에 새 프로젝트, 메뉴-67 여기에 새 할 일, 공통-10 복원, 메뉴-9 영구 삭제);
-the Node menu's Archive row has no row in the table and Phase 60 sets it with
-the user.
+the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `…` is named
+"'{이름}' 메뉴" (공통-17; user, 2026-12-23).
 
 **What each row does.**
 - **Open:** a Node's Grid, a Bit's task window (`?bit=`), a built-in Node's
@@ -454,8 +454,11 @@ the user.
   the same cell, as today. The card menu and the task window behave alike (user, 2026-12-21,
   D1). Dimmed with its reason when the title is over the Node limit (메뉴-16
   "제목을 {n}자 이하로 줄여 주세요", `{n}` = 100) or the parent is a level 2
-  Node (공통-34 "이미 가장 깊은 층이에요"). Server refusals (an account limit,
-  `grid_full`) report through the failure toast.
+  Node (공통-34 "이미 가장 깊은 층이에요", which shows when both hold; user,
+  2026-12-23). Server refusals (an account limit,
+  `grid_full`) report through the failure toast (알림-12). With no answer the Bit
+  stays busy until the snapshot refetch settles: still a Bit, the failure
+  toast; gone, or not settled, nothing (user, 2026-12-22).
 - **Archive:** the Node archive, an immediate hide (group 2).
 - **Move to Trash:** [Move to Trash and Undo](#move-to-trash-and-undo-from-phase-60).
 - **New Node here / New Bit here:** the create dialog of that kind, placed in
@@ -490,7 +493,9 @@ the user.
   opens the menu at the press, and moving drags. "Without having moved" means
   the finger never went past the drag's 5px tolerance while pressed: a card
   lifted, moved and brought back to its own cell before the release is a
-  cancelled drag, not a menu. On an empty cell, where nothing can be dragged,
+  cancelled drag, not a menu. Either way nothing is written, as with any drop on
+  the item's own cell; a Bit card wider than its cell lands by its first cell
+  (from Phase 60). On an empty cell, where nothing can be dragged,
   a long press opens the menu. If the drag and menu primitives cannot be made
   to share the gesture (checked first in Phase 60), the user decides; the
   fallback on record is showing the `…` at all times where the device has no
@@ -2167,7 +2172,7 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Permanent delete failed (kept, Node and Bit) | `Couldn't delete “{title}”. It's still in Trash.` | — |
 | Empty Trash succeeded (kept, `trash-list.tsx`) | `Trash emptied.` | — |
 | Empty Trash failed (kept) | `Couldn't empty Trash. Nothing was deleted.` | — |
-| Promotion failed (Bit to Node; user, 2026-10-30) | `Couldn't promote “{title}”. It's still a Bit.` | — |
+| Promotion failed (Bit to Node; user, 2026-10-30; from Phase 60 in the device language, 알림-12) | "'{이름}'을(를) 프로젝트로 올리지 못했어요." / `Couldn't turn '{name}' into a project.` | — |
 | Step delete failed (user, 2026-10-30) | `Couldn't delete “{title}”. It's still there.` | — |
 | Archive restore failed (Node and Bit; user, 2026-10-30) | `Couldn't restore “{title}”. It's still in Archive.` | — |
 | Account deleted | `Your account and its data were deleted.` (fallback: `Your account will be deleted within 24 hours.`; from Phase 54: `Your account will be deleted after 24 hours. Sign in again to cancel.`) | — |
@@ -2663,6 +2668,12 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/feedback/forced-item-status.ts` *(Phase 49)* | Production-safe read seam of the [development state switch](#development-state-switch): `useForcedItemStatus(itemKey)` returns `null` unless the development panel registered, and the item key scheme the panel and the Inbox surfaces share (F30) |
 | `src/lib/color-themes.ts` *(Phase 49)* | The one non-client list of color theme ids, the default and the storage key, read by the store and the no-flash script (F28, ISSUE-20-01); from Phase 57 also the visible list |
 | `src/hooks/use-toast-anchor.ts` *(Phase 49)* | The toast stack's offset from the breadcrumb and its drag translucency (F12) |
+| `src/lib/menus/item-menu.ts` *(Phase 60)* | The rows of every item menu by kind and state, with the dimmed rows and their reasons; pure (Task 287) |
+| `src/components/grid/item-menu.tsx` *(Phase 60)* | A card with its menu: the shell, the `…`, the right-click and what each row does (Task 287) |
+| `src/components/ui/menu-part.tsx`, `context-menu.tsx`, `dropdown-menu.tsx` | The menu part and the two ways to open it (Tasks 282 and 287) |
+| `src/hooks/use-promote-bit.ts` *(Phase 60)* | The one owner of Promote to Node: the Bit is busy on every surface until the answer (Task 287) |
+| `src/lib/bit-title-focus.ts` *(Phase 60)* | The one-shot wish that a Bit's window opens with focus in its title, from the menu's Edit (Task 287) |
+| `src/lib/dnd-sensors.ts` *(Phase 60)* | The Grid's mouse and touch sensors: a lifted press released in place cancels the drag and opens the menu (Task 287) |
 | `src/hooks/use-move-to-trash.ts` *(Phase 60)* | The one owner of every Move to Trash and its Undo: hides the item, raises the toast after the confirmation and settles each outcome; plain functions behind the hook, so Undo works from any page (Task 286) |
 | `src/hooks/use-toast-place.ts` *(Phase 60)* | The "Toast place" theme presentation setting (`--toast-place`), read again when the theme changes (Task 285) |
 | `src/stores/toast-anchor-store.ts` *(Phase 49)* | The bottom of the shown breadcrumb and whether a Grid drag is active, written by `grid-runtime.tsx` and read by `use-toast-anchor.ts`; reset when the Grid layout unmounts (F12) |

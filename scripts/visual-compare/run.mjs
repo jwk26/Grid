@@ -14,7 +14,7 @@
 // follow the moment the guest is made; user, 2026-12-18).
 //
 // Usage (from the repository root):
-//   GRID_BOARD_DIR=<dir> node scripts/visual-compare/run.mjs screen --map grid [--scene home] [--width 1920x960] [--main <url>] [--out <name>]
+//   GRID_BOARD_DIR=<dir> node scripts/visual-compare/run.mjs screen --map grid [--scene home[,project]] [--width 1920x960] [--main <url>] [--out <name>]
 //   GRID_BOARD_DIR=<dir> node scripts/visual-compare/run.mjs part --map grid --part create-title-field [...]
 //   GRID_BOARD_DIR=<dir> node scripts/visual-compare/run.mjs outline --map grid --scene home --side board|main [--width ...] [--root <selector>]
 //   node scripts/visual-compare/run.mjs serve [--out <name>] [--port 8278]
@@ -192,6 +192,8 @@ async function runSteps(page, steps = [], where = "") {
     try {
       if (step.click) await page.locator(step.click).first().click({ timeout: 10_000 });
       else if (step.hover) await page.locator(step.hover).first().hover({ timeout: 10_000 });
+      else if (step.rightClick) await page.locator(step.rightClick).first().click({ button: "right", timeout: 10_000 });
+      else if (step.fill) await page.locator(step.fill).first().fill(step.value, { timeout: 10_000 });
       else if (step.press) await page.keyboard.press(step.press);
       else if (step.waitFor) await page.locator(step.waitFor).first().waitFor({ timeout: 10_000 });
       else if (step.wait) await page.waitForTimeout(step.wait);
@@ -387,7 +389,7 @@ async function screenOrPart() {
     const part = map.parts?.[args.part] ?? fail(`map ${mapName} has no part ${args.part}`);
     jobs = sceneWidths(part, args.width).map((width) => ({ scene: part, width, label: `part-${args.part}@${width}` }));
   } else {
-    const names = args.scene ? [args.scene] : Object.keys(map.scenes);
+    const names = args.scene ? args.scene.split(",") : Object.keys(map.scenes);
     jobs = names.flatMap((name) => {
       const scene = map.scenes[name] ?? fail(`map ${mapName} has no scene ${name}`);
       return sceneWidths(scene, args.width).map((width) => ({ scene, width, label: `${name}@${width}` }));

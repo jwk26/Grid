@@ -3,22 +3,16 @@
 import type { ComponentPropsWithoutRef, Ref } from "react";
 import { forwardRef } from "react";
 import { format } from "date-fns";
-import { Check, MoreHorizontal, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { NODE_ICON_MAP } from "@/lib/constants/node-icons";
 import { cn } from "@/lib/utils";
 import { getAgingFilter } from "@/lib/utils/aging";
 import { getUrgencyLevel, isPastDeadline } from "@/lib/utils/urgency";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useArchiveActions } from "@/hooks/use-archive";
 import { useEditModeStore } from "@/stores/edit-mode-store";
 import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
 import { statusEmphasisProps, useStatusPresentation } from "@/components/feedback/status-icon";
 import { ExplorerTitle, useExplorerCardTooltips } from "./explorer-title-tooltip";
+import { ItemMenu } from "./item-menu";
 import { NewlyUndoSlot, type NewlyUndoSlotModel } from "./newly-undo-slot";
 import type { AgingState, Bit } from "@/types";
 
@@ -34,6 +28,8 @@ type BitCardProps = {
   isNewlyPlaced?: boolean;
   undoActionRef?: Ref<HTMLButtonElement>;
   undo?: NewlyUndoSlotModel;
+  /** The card's menu, on an ordinary Grid only: the Explorer's cards have none. */
+  menu?: { onEdit: () => void; parentLevel: number };
 } & Omit<ComponentPropsWithoutRef<"div">, "children" | "onClick">;
 
 export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard(
@@ -49,6 +45,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
     isNewlyPlaced = false,
     undoActionRef,
     undo,
+    menu,
     className,
     onBlur,
     onFocus,
@@ -72,7 +69,6 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
   const blinks = !isExplorer && !isComplete;
   const isEditMode = useEditModeStore((state) => state.isEditMode);
   const Icon = NODE_ICON_MAP[bit.icon] ?? NODE_ICON_MAP.Box;
-  const { archive } = useArchiveActions();
   const bitTitleClass = cn(
     "truncate text-[13px] font-medium text-foreground",
     (isComplete || (!isExplorer && pastDeadline)) && "line-through text-muted-foreground",
@@ -81,7 +77,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
 
   const undoPresentation = useStatusPresentation(undo?.status ?? null, undo?.phaseKey);
 
-  return (
+  const card = (hot: boolean) => (
     <div
       {...divProps}
       data-card-presentation={presentation}
@@ -89,10 +85,11 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
       data-card-has-undo={undo !== undefined ? "true" : undefined}
       data-card-muted={isComplete || (!isExplorer && pastDeadline) ? "true" : undefined}
       data-card-state={isComplete ? "completed" : pastDeadline ? "overdue" : "active"}
+      data-hot={hot ? "" : undefined}
       data-newly-placed={isNewlyPlaced ? "true" : undefined}
       {...statusEmphasisProps(undoPresentation)}
       className={cn(
-        "group/bit relative z-10 inline-flex shrink-0 select-none items-stretch rounded-[10px] border border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.05)] transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+        "group/bit relative z-10 inline-flex shrink-0 select-none items-stretch rounded-[10px] border border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.05)] transition-colors hover:bg-accent/50 data-hot:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
         isExplorer ? "cursor-default" : "cursor-grab active:cursor-grabbing",
         !isExplorer && isDragging && "z-20 cursor-grabbing",
         blinks && urgencyLevel === 1 && "animate-urgency-blink-1",
@@ -271,27 +268,20 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
           <X className="h-3.5 w-3.5" />
         </button>
       ) : null}
-
-      {!isExplorer && !isEditMode ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              data-triage-role="explorer-card-menu"
-              type="button"
-              aria-label={`${bit.title} options`}
-              className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/bit:opacity-60"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <MoreHorizontal className="h-3 w-3" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" side="bottom" sideOffset={4}>
-            <DropdownMenuItem onClick={() => void archive("bit", bit.id)}>
-              Archive
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ) : null}
     </div>
+  );
+
+  return menu !== undefined && !isExplorer ? (
+    <ItemMenu
+      className="inline-flex shrink-0"
+      disabled={isEditMode}
+      dragging={isDragging}
+      menu={{ bit, onEdit: menu.onEdit, parentLevel: menu.parentLevel }}
+      onOpen={onClick}
+    >
+      {card}
+    </ItemMenu>
+  ) : (
+    card(false)
   );
 });

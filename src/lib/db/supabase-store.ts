@@ -568,8 +568,8 @@ export function createSupabaseStore(
   // is a command and the view waits for the answer (group 3). The chain `key` is the same either way.
   // `failure` names what to tell the feedback layer when the shown change is rolled back: once,
   // here, so no caller reports it again. A deadline conflict is not reported (its dialog shows it).
-  // `isKept` gives a command with nothing shown its own verdict after an unknown outcome (a restore,
-  // Phase 60); a command without one throws at once.
+  // `isKept` gives a command with nothing shown its own verdict after an unknown outcome (a restore
+  // or a promotion, Phase 60); a command without one throws at once.
   const send = async (
     key: string,
     call: (client: GriddoSupabaseClient) => Promise<Envelope>,
@@ -873,7 +873,15 @@ export function createSupabaseStore(
       await send(`nodes:${nodeId}`, (c) => callSetFavorite(c, nodeId, parsedPosition), nodeAbout(nodeId));
     },
     promoteBitToNode: async (bitId) => {
-      const envelope = await send(`bits:${bitId}`, (c) => callById(c, "promote_bit_to_node", bitId), bitAbout(bitId));
+      const envelope = await send(
+        `bits:${bitId}`,
+        (c) => callById(c, "promote_bit_to_node", bitId),
+        bitAbout(bitId),
+        [],
+        null,
+        // Promoted, the Bit's row is gone.
+        (current) => !current.bits.has(bitId),
+      );
       const nodeId = (envelope.result as { id?: string } | null)?.id;
       if (!nodeId) throw new Error("promote_bit_to_node returned no Node id");
       return nodeFromRow(upserted(envelope, "nodes", nodeId) as never);

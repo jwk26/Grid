@@ -2,7 +2,7 @@
 // Task 280. Korean values are the table's 확정 column, English its 영문 확정 column, written from the
 // Korean's meaning with the names on screen (Project, Task, Step, Idea, Home, Trash; SPEC Copy and
 // Localization "English copy"). Rows with the same value share a key; `COMMON_ROWS` names each moved
-// row's key. 공통-16 (Close) moved in Task 281 (user, 2026-12-20, Q1). Not moved: 공통-17, 18, 35–38 (no 확정 yet) and 공통-41 (the Calendar guide's demo
+// row's key. 공통-16 (Close) moved in Task 281 (user, 2026-12-20, Q1). 공통-17 (a card's `…`) moved in Task 287 (user, 2026-12-23). Not moved: 공통-18, 35–38 (no 확정 yet) and 공통-41 (the Calendar guide's demo
 // step, owned by the guide phase; user, 2026-12-19). Shown from Task 281 in the restyled parts and the
 // parts catalog, through the screen language (`useScreenCopy`).
 
@@ -38,6 +38,7 @@ export interface CommonCopy {
   project: string;
   turnIntoProject: string;
   close: string;
+  menuOf: string;
 }
 
 export const COMMON_COPY = defineCopy<CommonCopy>({
@@ -70,6 +71,7 @@ export const COMMON_COPY = defineCopy<CommonCopy>({
   project: { ko: "프로젝트", en: "Project" },
   turnIntoProject: { ko: "프로젝트로 올리기", en: "Turn into project" },
   close: { ko: "닫기", en: "Close" },
+  menuOf: { ko: "'{이름}' 메뉴", en: "Menu for '{name}'" },
 });
 
 /** Each moved 공통 row and its key. */
@@ -90,6 +92,7 @@ export const COMMON_ROWS: Readonly<Record<string, keyof CommonCopy>> = {
   "공통-14": "dueDate",
   "공통-15": "addToFavorites",
   "공통-16": "close",
+  "공통-17": "menuOf",
   "공통-19": "newestFirst",
   "공통-20": "home",
   "공통-21": "itemCount",

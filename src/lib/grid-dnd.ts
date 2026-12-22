@@ -108,6 +108,15 @@ export function getGridDeleteDropId(): string {
   return "grid-delete-drop";
 }
 
+// A Bit card can be wider than its cell and starts at the cell's left edge, so the cell it lands in is
+// the one under its first cell's width; its own centre lies over the next cell.
+function firstCellOf({ collisionRect, droppableContainers, droppableRects }: Parameters<CollisionDetection>[0]) {
+  const cell = droppableContainers.find(({ id }) => String(id).startsWith("grid-cell:"));
+  const cellWidth = cell && droppableRects.get(cell.id)?.width;
+  if (!cellWidth || collisionRect.width <= cellWidth) return collisionRect;
+  return { ...collisionRect, width: cellWidth, right: collisionRect.left + cellWidth };
+}
+
 export const gridCollisionDetection: CollisionDetection = (args) => {
   const pointerCandidates = pointerWithin(args).filter(
     (candidate) =>
@@ -126,7 +135,7 @@ export const gridCollisionDetection: CollisionDetection = (args) => {
     ];
   }
 
-  return closestCenter(args).filter(
+  return closestCenter({ ...args, collisionRect: firstCellOf(args) }).filter(
     (candidate) =>
       typeof candidate.id === "string" && candidate.id.startsWith("grid-cell:"),
   );

@@ -116,7 +116,7 @@ export function captureInPage(spec) {
       for (const parent of byName.get(entry.parent) ?? []) {
         const inside = [...parent.el.querySelectorAll(entry.selector)].filter(visible);
         inside.forEach((el, i) =>
-          found.push({ el, key: inside.length > 1 ? `${parent.key}#${i}` : parent.key, parentEl: parent.el }),
+          found.push({ el, key: inside.length > 1 ? `${parent.key}#${entry.keyMap?.[i] ?? i}` : parent.key, parentEl: parent.el }),
         );
       }
     } else {

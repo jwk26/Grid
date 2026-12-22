@@ -1,7 +1,6 @@
 "use client";
 
 import { getConnectionMonitor } from "@/lib/db/connection";
-import { WriteOfflineError } from "@/lib/db/write-errors";
 import {
   useEffect,
   useRef,
@@ -46,10 +45,10 @@ import { NODE_ICON_MAP, NODE_ICON_NAMES } from "@/lib/constants/node-icons";
 import { cn } from "@/lib/utils";
 import type { Bit } from "@/types";
 import { PendingLoader } from "@/components/feedback/pending-loader";
-import { usePendingAction } from "@/hooks/use-pending-action";
-import { PENDING_SENTENCE, toastCopy } from "@/lib/copy/feedback";
-import { showToast } from "@/lib/feedback/toast";
-import { dropReportedFailure, isReportedFailure } from "@/lib/db/write-failure";
+import { promoteBit, useIsPromoting } from "@/hooks/use-promote-bit";
+import { takeTitleFocus } from "@/lib/bit-title-focus";
+import { PENDING_SENTENCE } from "@/lib/copy/feedback";
+import { dropReportedFailure } from "@/lib/db/write-failure";
 import { isImeComposing } from "@/lib/locale/composition";
 
 type Priority = Bit["priority"];
@@ -114,8 +113,7 @@ function ParentDeadlineRow({
 }
 
 export function BitDetailPopup() {
-  const { updateBit, moveToTrash, promoteBitToNode } = useBitDetailActions();
-  const promoteAction = usePendingAction();
+  const { updateBit, moveToTrash } = useBitDetailActions();
   const { bit, chunks, parentNode, isOpen, unavailable, close } = useBitDetail();
   const [localTitle, setLocalTitle] = useState("");
   const [localDescription, setLocalDescription] = useState("");
@@ -125,10 +123,12 @@ export function BitDetailPopup() {
     useState<PendingDeadlineConflict | null>(null);
   const chunkPoolRef = useRef<ChunkPoolHandle>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
 
   // The local fields fill when a Bit opens. The id goes back to null with the Bit, since the popup
   // stays mounted: the same Bit opened again shows its saved text, not what was typed before.
   const bitId = bit?.id ?? null;
+  const promoting = useIsPromoting(bitId);
   const [filledFor, setFilledFor] = useState<string | null>(null);
   if (bitId !== filledFor) {
     setFilledFor(bitId);
@@ -139,6 +139,11 @@ export function BitDetailPopup() {
       setPendingDeadlineConflict(null);
     }
   }
+
+  // Opened by a menu's Edit: the title field takes the focus once the Bit is read.
+  useEffect(() => {
+    if ((bitId !== null || unavailable) && takeTitleFocus(bitId)) titleRef.current?.focus();
+  }, [bitId, unavailable]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -248,17 +253,9 @@ export function BitDetailPopup() {
 
   async function handlePromoteToNode() {
     if (!bit) return;
-    let promoted = false;
-    await promoteAction.run(async () => {
-      try {
-        await promoteBitToNode(bit.id);
-        promoted = true;
-      } catch (error) {
-        if (error instanceof WriteOfflineError || isReportedFailure(error)) return;
-        showToast(toastCopy.promoteFailed, bit.title);
-      }
-    });
-    if (promoted) close();
+    // The window closes with its Bit (`useBitDetail`). Closing it here, after the wait, could close
+    // another Bit's window or go back to the Grid this one was opened in.
+    await promoteBit(bit);
   }
 
   const Icon = bit ? (NODE_ICON_MAP[bit.icon] ?? NODE_ICON_MAP.Box) : null;
@@ -345,6 +342,7 @@ export function BitDetailPopup() {
                       </PopoverContent>
                     </Popover>
                     <input
+                      ref={titleRef}
                       aria-label="Bit title"
                       className="min-w-0 flex-1 truncate bg-transparent text-lg font-semibold text-foreground placeholder:text-muted-foreground focus:outline-none"
                       maxLength={200}
@@ -387,12 +385,12 @@ export function BitDetailPopup() {
                         <button
                           type="button"
                           aria-label="More options"
-                          aria-busy={promoteAction.busy}
-                          disabled={promoteAction.busy}
+                          aria-busy={promoting}
+                          disabled={promoting}
                           className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                         >
                           <MoreHorizontal className="h-4 w-4" />
-                          <PendingLoader busy={promoteAction.busy} sentence={PENDING_SENTENCE.promote} />
+                          <PendingLoader busy={promoting} sentence={PENDING_SENTENCE.promote} />
                         </button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">

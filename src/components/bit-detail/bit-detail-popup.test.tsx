@@ -1,4 +1,3 @@
-import { toastCopy } from "@/lib/copy/feedback";
 import { WriteRejectedError } from "@/lib/db/write-errors";
 import { getConnectionMonitor } from "@/lib/db/connection";
 import { markReported } from "@/lib/db/write-failure";
@@ -8,11 +7,13 @@ import { startOfDay, startOfToday } from "date-fns";
 import type { ComponentPropsWithoutRef, PropsWithChildren } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
+import { promoteBit } from "@/hooks/use-promote-bit";
+import { takeTitleFocus, wantTitleFocus } from "@/lib/bit-title-focus";
 import type { Bit, Chunk, Node } from "@/types";
 
 const closeMock = vi.hoisted(() => vi.fn());
 const showToastMock = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/feedback/toast", () => ({ showToast: showToastMock }));
+vi.mock("@/lib/feedback/toast", () => ({ showToastIn: showToastMock }));
 const useBitDetailMock = vi.hoisted(() => vi.fn());
 const updateBitMock = vi.hoisted(() => vi.fn(async () => undefined));
 const updateNodeMock = vi.hoisted(() => vi.fn(async () => undefined));
@@ -54,8 +55,11 @@ vi.mock("@/hooks/use-bit-detail-actions", () => ({
     updateBit: updateBitMock,
     updateNode: updateNodeMock,
     moveToTrash: moveToTrashMock,
-    promoteBitToNode: promoteBitToNodeMock,
   }),
+}));
+
+vi.mock("@/lib/db/datastore", () => ({
+  getDataStore: async () => ({ promoteBitToNode: promoteBitToNodeMock }),
 }));
 
 vi.mock("@/components/shared/deadline-conflict-modal", () => ({
@@ -172,7 +176,7 @@ function createNode(overrides: Partial<Node> = {}): Node {
   };
 }
 
-function mockBitDetail(bit: Bit, chunks: Chunk[] = [], parentNode: Node | null = null) {
+function mockBitDetail(bit: Bit | null, chunks: Chunk[] = [], parentNode: Node | null = null) {
   useBitDetailMock.mockReturnValue({
     bit,
     chunks,
@@ -340,7 +344,7 @@ describe("BitDetailPopup", () => {
     ).toBeInTheDocument();
   });
 
-  it("Promote to Node waits for the answer: busy at once, the loader after 300 ms, the popup closes at the answer (group 3)", async () => {
+  it("Promote to Node waits for the answer: busy at once, the loader after 300 ms (group 3)", async () => {
     vi.useFakeTimers();
     try {
       mockBitDetail(createBit(), [createChunk()], createNode({ level: 1 }));
@@ -370,7 +374,9 @@ describe("BitDetailPopup", () => {
       await act(async () => {
         release();
       });
-      expect(closeMock).toHaveBeenCalledTimes(1);
+      // The window goes with its Bit, never by itself: by now it may show another one.
+      expect(trigger).toBeEnabled();
+      expect(closeMock).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
     }
@@ -387,8 +393,54 @@ describe("BitDetailPopup", () => {
       fireEvent.click(screen.getByRole("button", { name: "Promote to Node" }));
     });
 
-    expect(showToastMock).toHaveBeenCalledWith(toastCopy.promoteFailed, "Plan");
+    expect(showToastMock).toHaveBeenCalledWith("ko", expect.objectContaining({ key: "promote-failed" }), "Plan");
     expect(closeMock).not.toHaveBeenCalled();
+  });
+
+  it("shows a promotion that the Bit's card started as busy, and does not send it again", async () => {
+    const bit = createBit();
+    mockBitDetail(bit, [createChunk()], createNode({ level: 1 }));
+    let release!: () => void;
+    promoteBitToNodeMock.mockClear();
+    promoteBitToNodeMock.mockImplementationOnce(() => new Promise<undefined>((resolve) => (release = () => resolve(undefined))));
+    render(<BitDetailPopup />);
+
+    let promoted!: Promise<boolean>;
+    await act(async () => void (promoted = promoteBit(bit)));
+    expect(screen.getByRole("button", { name: "More options" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Promote to Node" }));
+    await act(async () => {
+      release();
+      await promoted;
+    });
+    expect(promoteBitToNodeMock).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "More options" })).toBeEnabled();
+  });
+
+  describe("opened by a menu's Edit", () => {
+    const focusedTitle = () => document.activeElement === screen.queryByLabelText("Bit title");
+
+    it("focuses the title once the Bit is read, and only that time", () => {
+      const bit = createBit();
+      wantTitleFocus(bit.id);
+      mockBitDetail(null, [], null);
+      const view = render(<BitDetailPopup />);
+      mockBitDetail(bit, [], createNode({}));
+      view.rerender(<BitDetailPopup />);
+      expect(focusedTitle()).toBe(true);
+      view.unmount();
+      render(<BitDetailPopup />);
+      expect(focusedTitle()).toBe(false);
+    });
+
+    it("leaves the title of another Bit alone, and forgets the wish", () => {
+      const bit = createBit({ id: "other" });
+      wantTitleFocus("wanted");
+      mockBitDetail(bit, [], createNode({}));
+      render(<BitDetailPopup />);
+      expect(focusedTitle()).toBe(false);
+      expect(takeTitleFocus("wanted")).toBe(false);
+    });
   });
 
   it("does not offer Promote to Node for a Bit whose title is over the Node limit", () => {

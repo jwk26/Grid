@@ -1365,7 +1365,7 @@ judgments planned (285: 1, 287: 2, 288: 2, 289: 1, 290: 2), 48 comparisons.
   after merging `main`.
 - **Database:** no task edits `supabase/` or adds a `DataStore` method (Task
   286 changes only how the store reports an existing restore's unknown
-  outcome); every write is an existing one (`softDeleteNode`/`Bit`, `restoreNode`/`Bit`,
+  outcome; Task 287 does the same for the promotion, user, 2026-12-22); every write is an existing one (`softDeleteNode`/`Bit`, `restoreNode`/`Bit`,
   `archiveNode`, the completion toggle, `promoteBitToNode`, the create
   dialogs). A task that finds it needs SQL stops and reports to the user.
 - **Look:** Default (`griddo`) light only (PLANNING_STANDARD §5.2, §5.4); the

@@ -43,7 +43,7 @@ describe("part stylesheet (Task 281)", () => {
         if (/^(color|background-color|border-color|font-size|line-height|font-weight|border-radius|height|min-height|padding|gap|width|max-width|box-shadow|letter-spacing)$/.test(prop.trim())) {
           // The line timer takes the colour of the text where it sits, and forced-colours
           // mode takes system colours (Task 285): neither is a literal colour.
-          expect(decl, `${selector} ${decl}`).toMatch(/var\(--|: (currentColor|CanvasText|Highlight|HighlightText)$|^height: auto$|^padding: 0$|^width: (100%|max-content)$|^height: 100%$/);
+          expect(decl, `${selector} ${decl}`).toMatch(/var\(--|: (currentColor|CanvasText|GrayText|Highlight|HighlightText)$|^height: auto$|^padding: 0$|^width: (100%|max-content)$|^height: 100%$/);
         }
       }
     }

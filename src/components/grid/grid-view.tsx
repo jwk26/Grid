@@ -13,6 +13,8 @@ import { getGridCellDropId, getGridNodeDropId, isGridBreadcrumbDropId } from "@/
 import { cn } from "@/lib/utils";
 import { useAgingInputs } from "@/hooks/use-aging-inputs";
 import { useGridData } from "@/hooks/use-grid-data";
+import { useIsPromoting } from "@/hooks/use-promote-bit";
+import { wantTitleFocus } from "@/lib/bit-title-focus";
 import { useEditModeStore } from "@/stores/edit-mode-store";
 import { resolveAgingState } from "@/lib/utils/aging";
 import type { AgingState, Bit, Node } from "@/types";
@@ -78,11 +80,13 @@ function DraggableNodeCard({
   node,
   onClick,
   onDelete,
+  onEdit,
 }: {
   agingState: AgingState;
   isEditMode: boolean;
   node: Node;
   onClick: () => void;
+  onEdit: () => void;
   onDelete?: () => void;
 }) {
   const { attributes, isDragging, listeners, setNodeRef: setDragNodeRef, transform } = useDraggable({
@@ -125,6 +129,7 @@ function DraggableNodeCard({
         agingState={agingState}
         isEditMode={isEditMode}
         isDragging={isDragging}
+        menu={{ onEdit }}
         node={node}
         onClick={onClick}
         onDelete={onDelete}
@@ -138,16 +143,23 @@ function DraggableBitCard({
   bit,
   onClick,
   onDelete,
+  onEdit,
   parentColor,
+  parentLevel,
 }: {
   agingState: AgingState;
   bit: Bit;
   onClick: () => void;
+  onEdit: () => void;
+  parentLevel: number;
   onDelete?: () => void;
   parentColor: string;
 }) {
+  // A Bit whose promotion waits for its answer stays in its cell.
+  const busy = useIsPromoting(bit.id);
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
     id: `draggable-${bit.id}`,
+    disabled: busy,
     data: {
       id: bit.id,
       type: "bit",
@@ -167,6 +179,7 @@ function DraggableBitCard({
         data-drag-active={isDragging ? "true" : undefined}
         data-grid-item="true"
         isDragging={isDragging}
+        menu={{ onEdit, parentLevel }}
         onClick={onClick}
         onDelete={onDelete}
         parentColor={parentColor}
@@ -255,6 +268,7 @@ export function GridView({
                       onDelete={() =>
                         onDelete?.({ id: item.id, type: "node" })
                       }
+                      onEdit={() => onNodeEditClick?.(item)}
                     />
                   </motion.div>
                 ) : null}
@@ -274,7 +288,12 @@ export function GridView({
                       onDelete={() =>
                         onDelete?.({ id: item.id, type: "bit" })
                       }
+                      onEdit={() => {
+                        wantTitleFocus(item.id);
+                        router.push(`${pathname}?bit=${item.id}`);
+                      }}
                       parentColor={parentColor}
+                      parentLevel={level - 1}
                     />
                   </motion.div>
                 ) : null}

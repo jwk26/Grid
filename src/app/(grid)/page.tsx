@@ -13,6 +13,8 @@ export default function HomePage() {
   const { openAddAtCell } = useAddFlow();
   const { moveToTrash } = useGridActions();
   const [editingNode, setEditingNode] = useState<Node | null>(null);
+  // Kept after the dialog closes, which is when it takes the focus back.
+  const [editOpener, setEditOpener] = useState<HTMLElement | null>(null);
 
   return (
     <>
@@ -21,7 +23,10 @@ export default function HomePage() {
         level={0}
         onAddAtCell={openAddAtCell}
         onDelete={(item) => void moveToTrash(item)}
-        onNodeEditClick={setEditingNode}
+        onNodeEditClick={(node) => {
+          setEditOpener(document.activeElement as HTMLElement | null);
+          setEditingNode(node);
+        }}
         parentId={null}
       />
       <OnboardingHints />
@@ -32,6 +37,7 @@ export default function HomePage() {
           if (!open) setEditingNode(null);
         }}
         open={editingNode !== null}
+        opener={editOpener}
       />
     </>
   );

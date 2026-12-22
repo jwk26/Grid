@@ -30,9 +30,9 @@ export class WriteRejectedError extends Error {
 /**
  * The call got no answer within the request timeout (or the connection failed before a
  * response), so the write may have committed. It is never resent; the snapshot is refetched.
- * `kept` says what that refetch showed for a write that was shown at once, or for a restore: `true`
- * the change is on the server, `false` it is not (the view is rolled back; a restored item is still
- * in Trash or gone), `null` not known (the refetch settled nothing, or the write is another command,
+ * `kept` says what that refetch showed for a write that was shown at once, for a restore or for a
+ * promotion: `true` the change is on the server, `false` it is not (the view is rolled back; a restored
+ * item is still in Trash or gone; a promoted Bit is still a Bit), `null` not known (the refetch settled nothing, or the write is another command,
  * which does not wait for it).
  */
 export class WriteOutcomeUnknownError extends Error {

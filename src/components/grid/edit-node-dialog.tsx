@@ -86,10 +86,12 @@ type EditNodeDialogProps = {
   level?: number;
   node: Node | null;
   open: boolean;
+  /** What had the focus when it opened, which gets it back: the dialog has no trigger of its own. */
+  opener?: HTMLElement | null;
   onOpenChange: (open: boolean) => void;
 };
 
-export function EditNodeDialog({ level, node, open, onOpenChange }: EditNodeDialogProps) {
+export function EditNodeDialog({ level, node, open, opener, onOpenChange }: EditNodeDialogProps) {
   const { updateNode } = useNodeActions();
   const titleId = useId();
   const titleErrorId = useId();
@@ -152,7 +154,11 @@ export function EditNodeDialog({ level, node, open, onOpenChange }: EditNodeDial
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={DIALOG_FIT_CONTENT_CLASS} kind="create">
+      <DialogContent
+        className={DIALOG_FIT_CONTENT_CLASS}
+        kind="create"
+        onCloseAutoFocus={() => opener?.focus({ preventScroll: true })}
+      >
         <DialogHeader>
           <DialogTitle>Edit Node</DialogTitle>
           <DialogDescription>Update properties for this node.</DialogDescription>

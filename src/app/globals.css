@@ -340,6 +340,13 @@
   --menu-width-one-row: 8rem; /* a one-row menu's minimum, today's (user, 2026-12-20, Task 282 Q4 C) */
   --menu-icon-size: 16px; /* probe menu/node-point (Task 282) */
   --menu-icon-gap: 12px; /* icon to label; probe menu/node-point (Task 282) */
+  --menu-key-size: 10.5px; --menu-key-leading: 16px; --menu-key-weight: 500; /* key chip; probe menu/node-point (Task 287) */
+  --menu-key-padding: 0 5px;
+  --menu-key-radius: 4px;
+  --more-size: 24px; /* the card's `…`; probes menu/open-dots, menu/span-s1-dots (Task 287) */
+  --more-inset: 3px;
+  --more-radius: 6px;
+  --more-icon-size: 16px;
   --menu-separator-margin: 5px 2px; /* probe menu/bit-danger (Task 282) */
   --menu-danger-hot-bg: color-mix(in srgb, hsl(var(--destructive)) 9%, hsl(var(--popover))); /* probe menu/bit-danger (Task 282) */
   --toast-max-width: 400px;
@@ -502,7 +509,8 @@
     font-family: var(--theme-font);
   }
 
-  .theme-node-card:hover {
+  .theme-node-card:hover,
+  .theme-node-card[data-hot] {
     box-shadow: var(--theme-shadow-hover);
   }
 

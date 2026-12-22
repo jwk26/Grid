@@ -263,6 +263,37 @@ describe("ordinary writes: an unknown outcome", () => {
 
 // Task 286: a restore with no answer waits for the refetch, as the writes shown at once do, and says
 // whether the item came back. Judged from the base row; never resent.
+describe("promotion: an unknown outcome says whether the Bit became a Node", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it.each([
+    ["gone", true],
+    ["still there", false],
+    ["unread", null],
+  ] as const)("the Bit %s: kept %s", async (state, kept) => {
+    const rows = (bits: boolean) => ({
+      nodes: [nodeToRow({ ...baseEntities.node, id: NODE }, USER)],
+      bits: bits ? [bitToRow({ ...baseEntities.bit, id: BIT, parentId: NODE } as never, USER)] : [],
+      chunks: [],
+      scratch_breakdowns: [],
+      staged_candidates: [],
+    });
+    const t = setup(() => ({ data: null, error: { message: "Failed to fetch" }, status: 0 }));
+    t.fetchSnapshot.mockImplementation(async () => rows(true) as never);
+    await t.snapshot.load();
+    if (state === "unread") t.fetchSnapshot.mockRejectedValue(new Error("offline"));
+    else t.fetchSnapshot.mockImplementation(async () => rows(state === "still there") as never);
+
+    const settled = t.store.promoteBitToNode(BIT).then(() => null, (e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(0);
+    const error = await settled;
+    expect((error as WriteOutcomeUnknownError).kept).toBe(kept);
+    expect(isReportedFailure(error)).toBe(false);
+    expect(t.rpc).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("restore: an unknown outcome says whether the item came back", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());

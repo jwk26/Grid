@@ -1,0 +1,228 @@
+"use client";
+
+import {
+  Archive,
+  ArrowUpRight,
+  Circle,
+  CircleArrowUp,
+  CircleCheck,
+  Ellipsis,
+  Pencil,
+  Trash2,
+  type LucideIcon,
+} from "lucide-react";
+import { Fragment, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { PendingLoader } from "@/components/feedback/pending-loader";
+import { RedrawnScreen, useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useArchiveActions } from "@/hooks/use-archive";
+import { useBitDetailActions } from "@/hooks/use-bit-detail-actions";
+import { promoteBit, useIsPromoting } from "@/hooks/use-promote-bit";
+import { COMMON_COPY } from "@/lib/copy/common";
+import { PENDING_SENTENCE } from "@/lib/copy/feedback";
+import { menuText, type CardMenuAction } from "@/lib/copy/menu";
+import { fillName } from "@/lib/copy/resource";
+import { dropReportedFailure } from "@/lib/db/write-failure";
+import { menuRows, type MenuRow, type MenuSubject } from "@/lib/menus/item-menu";
+import { cn } from "@/lib/utils";
+import type { Bit, Node } from "@/types";
+
+const ICONS: Readonly<Record<CardMenuAction, LucideIcon>> = {
+  open: ArrowUpRight,
+  edit: Pencil,
+  complete: CircleCheck,
+  reopen: Circle,
+  promote: CircleArrowUp,
+  archive: Archive,
+  trash: Trash2,
+};
+
+/** The Grid's keys for the same thing (SPEC); inside the menu they do nothing. */
+const SHORTCUTS: Partial<Readonly<Record<CardMenuAction, string>>> = { open: "↵", trash: "⌫" };
+
+type MenuParts = {
+  Item: typeof ContextMenuItem | typeof DropdownMenuItem;
+  Separator: typeof ContextMenuSeparator | typeof DropdownMenuSeparator;
+};
+
+/** The rows of a card's menu, in the language of the screen around them. */
+export function ItemMenuRows({
+  subject,
+  onRun,
+  Item,
+  Separator,
+}: MenuParts & { subject: MenuSubject; onRun: (action: CardMenuAction) => void }) {
+  const { labels, reasons } = menuText(useScreenLanguage());
+  return menuRows(subject).map(({ action, separated, dim }: MenuRow) => {
+    const row = action as CardMenuAction;
+    const Icon = ICONS[row];
+    return (
+      <Fragment key={row}>
+        {separated ? <Separator /> : null}
+        <Item
+          dim={dim !== undefined}
+          onSelect={() => onRun(row)}
+          reason={dim && reasons[dim]}
+          shortcut={SHORTCUTS[row]}
+          variant={row === "trash" ? "danger" : undefined}
+        >
+          <Icon />
+          {labels[row]}
+        </Item>
+      </Fragment>
+    );
+  });
+}
+
+/** What a card gives its menu: `onEdit` opens the item's editor, wherever the host draws it. */
+export type CardMenu = { onEdit: () => void } & (
+  | { node: Node; bit?: never; parentLevel?: never }
+  | { bit: Bit; parentLevel: number; node?: never }
+);
+
+type ItemMenuProps = {
+  menu: CardMenu;
+  /** The same as a click on the card. */
+  onOpen: () => void;
+  /** Edit mode shows no menu (until Task 289 retires it). */
+  disabled?: boolean;
+  dragging?: boolean;
+  className?: string;
+  /** The card. `hot`: the pointer is over the card or its `…`, or its menu is open. */
+  children: (hot: boolean) => ReactNode;
+};
+
+/**
+ * A card with its menu: the same rows by right-click, at the pointer, and by the `…` at its corner. The
+ * shell is as large as the card and does not lift, fade or blink with it.
+ */
+export function ItemMenu({ menu, onOpen, disabled = false, dragging = false, className, children }: ItemMenuProps) {
+  const { node, bit } = menu;
+  const shellRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLButtonElement>(null);
+  const [pointed, setPointed] = useState(false);
+  const [open, setOpen] = useState<"pointer" | "more" | null>(null);
+  const busy = useIsPromoting(bit?.id ?? null);
+  const { archive } = useArchiveActions();
+  const { updateBit, moveToTrash } = useBitDetailActions();
+  // The `…` is part of the card, so its name follows the screen language, not the device's (D4).
+  const moreName = fillName(useScreenCopy(COMMON_COPY).menuOf, (node ?? menu.bit).title);
+  // A row that opens something runs once the menu has closed and focus is back on the card, so what
+  // opens can take the focus, and gives it back to the card when it closes.
+  const afterClose = useRef<(() => void) | null>(null);
+
+  const subject: MenuSubject = node
+    ? { kind: "node", builtIn: node.systemRole !== null }
+    : { kind: "bit", complete: menu.bit.status === "complete", title: menu.bit.title, parentLevel: menu.parentLevel };
+
+  function run(action: CardMenuAction) {
+    switch (action) {
+      case "open":
+        afterClose.current = onOpen;
+        return;
+      case "edit":
+        afterClose.current = menu.onEdit;
+        return;
+      case "complete":
+      case "reopen":
+        if (bit) {
+          void updateBit(bit.id, { status: action === "complete" ? "complete" : "active" }).catch(dropReportedFailure);
+        }
+        return;
+      case "promote":
+        if (bit) void promoteBit(bit);
+        return;
+      case "archive":
+        if (node) void archive("node", node.id);
+        return;
+      case "trash":
+        void moveToTrash(node ? { id: node.id, type: "node" } : { id: menu.bit.id, type: "bit" });
+    }
+  }
+
+  function closed(event: Event, opener: HTMLElement | null | undefined) {
+    event.preventDefault();
+    opener?.focus({ preventScroll: true });
+    const then = afterClose.current;
+    afterClose.current = null;
+    then?.();
+  }
+  // A touch leaves no pointer behind, so it never makes a card hot.
+  const point = (over: boolean) => (event: PointerEvent) => event.pointerType !== "touch" && setPointed(over);
+  const rows = { subject, onRun: run };
+
+  return (
+    <DropdownMenu open={open === "more"} onOpenChange={(next) => setOpen(next && !busy ? "more" : null)}>
+      <ContextMenu onOpenChange={(next) => setOpen(next ? "pointer" : null)}>
+        <ContextMenuTrigger
+          disabled={disabled}
+          onContextMenu={(event) => {
+            // Busy: neither this menu nor the browser's.
+            if (busy) event.preventDefault();
+          }}
+          touchHold={false}
+        >
+          <div
+            ref={shellRef}
+            className={cn("item-shell relative", className)}
+            data-item-shell=""
+            data-hot={pointed || open !== null ? "" : undefined}
+            data-dragging={dragging ? "" : undefined}
+            onPointerEnter={point(true)}
+            onPointerLeave={point(false)}
+          >
+            {children(pointed || open !== null)}
+            {disabled ? null : (
+              <DropdownMenuTrigger asChild>
+                <button
+                  ref={moreRef}
+                  aria-busy={busy || undefined}
+                  aria-disabled={busy || undefined}
+                  aria-label={moreName}
+                  data-part="more"
+                  data-pressed={open === "more" ? "" : undefined}
+                  onClick={(event) => event.stopPropagation()}
+                  // A press here is never the start of a drag.
+                  onMouseDown={(event) => event.stopPropagation()}
+                  onTouchStart={(event) => event.stopPropagation()}
+                  type="button"
+                >
+                  <Ellipsis aria-hidden="true" />
+                  <PendingLoader busy={busy} sentence={PENDING_SENTENCE.promote} />
+                </button>
+              </DropdownMenuTrigger>
+            )}
+          </div>
+        </ContextMenuTrigger>
+        <ContextMenuContent onCloseAutoFocus={(event) => closed(event, shellRef.current?.firstElementChild as HTMLElement | null)}>
+          <RedrawnScreen>
+            <ItemMenuRows {...rows} Item={ContextMenuItem} Separator={ContextMenuSeparator} />
+          </RedrawnScreen>
+        </ContextMenuContent>
+      </ContextMenu>
+      <DropdownMenuContent
+        align="end"
+        onCloseAutoFocus={(event) => closed(event, moreRef.current)}
+        side="bottom"
+        sideOffset={6}
+      >
+        <RedrawnScreen>
+          <ItemMenuRows {...rows} Item={DropdownMenuItem} Separator={DropdownMenuSeparator} />
+        </RedrawnScreen>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

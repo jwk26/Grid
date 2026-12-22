@@ -31,6 +31,8 @@ function StandardNodeGrid({
   const { openAddAtCell } = useAddFlow();
   const { moveToTrash } = useGridActions();
   const [editingNode, setEditingNode] = useState<Node | null>(null);
+  // Kept after the dialog closes, which is when it takes the focus back.
+  const [editOpener, setEditOpener] = useState<HTMLElement | null>(null);
   const displayLevel = (node?.level ?? 0) + 1;
 
   return (
@@ -40,7 +42,10 @@ function StandardNodeGrid({
         level={displayLevel}
         onAddAtCell={openAddAtCell}
         onDelete={(item) => void moveToTrash(item)}
-        onNodeEditClick={setEditingNode}
+        onNodeEditClick={(node) => {
+          setEditOpener(document.activeElement as HTMLElement | null);
+          setEditingNode(node);
+        }}
         parentColor={node?.color}
         parentId={nodeId}
       />
@@ -53,6 +58,7 @@ function StandardNodeGrid({
           }
         }}
         open={editingNode !== null}
+        opener={editOpener}
       />
     </>
   );

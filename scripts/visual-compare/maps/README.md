@@ -17,7 +17,8 @@ with slots once both sides carry them.
                                                  //   another width keeps the board at 1920 ("board at 1920")
       "main": "/grid/{사이트 개편}",               // main path; {title path} takes the fixture's id
       "widths": ["1920x960", "1024x768"],        // optional, this is the default
-      "boardSteps": [], "mainSteps": [],         // optional: { "click" | "hover" | "press" | "waitFor": …, "wait": ms };
+      "boardSteps": [], "mainSteps": [],         // optional: { "click" | "rightClick" | "hover" | "press" | "waitFor": …, "wait": ms }
+                                                 //   or { "fill": <field>, "value": <text> };
                                                  //   a "hover" keeps the pointer there for the capture
       "mainReady": "…",                          // optional: an element that proves main drew its data
       "origin": { "board": "…", "main": "…" },   // optional: top-left of this element is (0, 0) for

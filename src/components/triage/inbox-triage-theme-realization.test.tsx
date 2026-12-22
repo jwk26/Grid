@@ -81,9 +81,9 @@ it("keeps actual Finder and ordinary card identities across shared theme rerende
   const bit = scratch("finder-bit", "Finder Bit", 2000);
   const activate = vi.fn();
   const tree = <><NodeCard node={node} onClick={activate} presentation="inbox-explorer" />
-    <NodeCard node={{ ...node, id: "ordinary", title: "Ordinary Identity" }} onClick={activate} />
+    <NodeCard node={{ ...node, id: "ordinary", title: "Ordinary Identity" }} menu={{ onEdit: activate }} onClick={activate} />
     <BitCard bit={bit} parentColor="red" chunkStats={{ completed: 0, total: 0 }} onClick={activate} presentation="inbox-explorer" />
-    <BitCard aria-label="Ordinary Bit" bit={{ ...bit, id: "ordinary-bit", title: "Ordinary Bit", priority: "high" }} parentColor="red" chunkStats={{ completed: 1, total: 4 }} onClick={activate} /></>;
+    <BitCard aria-label="Ordinary Bit" bit={{ ...bit, id: "ordinary-bit", title: "Ordinary Bit", priority: "high" }} parentColor="red" chunkStats={{ completed: 1, total: 4 }} menu={{ onEdit: activate, parentLevel: 0 }} onClick={activate} /></>;
   const view = render(tree);
   const finder = screen.getByRole("button", { name: "Finder Identity" });
   const ordinary = screen.getByRole("button", { name: "Ordinary Identity" });
@@ -95,10 +95,9 @@ it("keeps actual Finder and ordinary card identities across shared theme rerende
     expect(screen.getByRole("button", { name: "Finder Identity" })).toBe(finder);
     expect(finder).toHaveAttribute("data-card-presentation", "inbox-explorer");
     expect(finder).toHaveClass("cursor-pointer");
-    expect(screen.queryByLabelText("Finder Identity options")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Ordinary Identity options")).toBeInTheDocument();
+    // Only the two ordinary cards have a menu.
+    expect(screen.getAllByRole("button", { name: /^Menu for/ })).toHaveLength(2);
     expect(actualBit).toHaveClass("cursor-default");
-    expect(screen.queryByLabelText("Finder Bit options")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Ordinary Identity" })).toBe(ordinary);
     expect(ordinary).toHaveAttribute("data-card-presentation", "default");
     expect(screen.getByText("Finder Bit").closest('[role="button"]')).toBe(actualBit);
@@ -107,7 +106,6 @@ it("keeps actual Finder and ordinary card identities across shared theme rerende
     expect(ordinaryBit).toHaveClass("cursor-grab");
     expect(within(ordinaryBit).getByText("high")).toBeInTheDocument();
     expect(within(ordinaryBit).getByText("1/4")).toBeInTheDocument();
-    expect(screen.getByLabelText("Ordinary Bit options")).toBeInTheDocument();
   }
   fireEvent.click(finder);
   expect(activate).toHaveBeenCalledOnce();

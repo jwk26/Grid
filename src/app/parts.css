@@ -364,6 +364,12 @@
     color: hsl(var(--popover-foreground) / var(--disabled-opacity));
   }
 
+  /* Under the pointer it stays flat, as the board draws it; reached by keyboard it still shows, also
+     with the pointer resting on it. */
+  [data-surface="menu"] [data-part="item"][data-dim]:hover:not(:focus-visible) {
+    background-color: hsl(var(--popover));
+  }
+
   [data-surface="menu"] [data-part="item"][data-variant="danger"][data-dim] {
     color: hsl(var(--destructive) / var(--disabled-opacity));
   }
@@ -372,6 +378,10 @@
   @media (forced-colors: active) {
     [data-surface="menu"] [data-part="item"]:is([data-highlighted], [data-hot]) {
       outline: var(--focus-ring-width) solid hsl(var(--ring));
+    }
+
+    [data-surface="menu"] [data-part="item"][data-dim] {
+      color: GrayText;
     }
   }
 
@@ -392,9 +402,88 @@
     grid-column: 2;
   }
 
+  /* The key chip: which key does the same on the Grid. */
+  [data-surface="menu"] [data-part="item"] > kbd {
+    margin-left: auto;
+    padding: var(--menu-key-padding);
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--menu-key-radius);
+    background-color: hsl(var(--popover));
+    color: hsl(var(--muted-foreground));
+    font-family: inherit;
+    font-size: var(--menu-key-size);
+    line-height: var(--menu-key-leading);
+    font-weight: var(--menu-key-weight);
+  }
+
   [data-surface="menu"] [role="separator"] {
     margin: var(--menu-separator-margin);
     border-top: 1px solid hsl(var(--border));
+  }
+
+  /* ── A card's menu entry, the `…` (Task 287) ──
+     In a shell as large as the card, so it neither lifts nor fades with it. At rest it is hidden and takes
+     no press: a tap at the corner of a card on a touch screen opens the card. */
+  [data-part="more"] {
+    position: absolute;
+    z-index: 50;
+    top: var(--more-inset);
+    right: var(--more-inset);
+    display: grid;
+    place-items: center;
+    width: var(--more-size);
+    height: var(--more-size);
+    border-radius: var(--more-radius);
+    color: hsl(var(--foreground));
+    opacity: 0;
+    pointer-events: none;
+    cursor: default;
+  }
+
+  [data-item-shell][data-hot] > [data-part="more"],
+  [data-item-shell]:has(:focus-visible) > [data-part="more"],
+  [data-grid-item]:focus-visible [data-part="more"],
+  [data-part="more"]:is([data-pressed], [aria-busy]) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  [data-item-shell][data-dragging] > [data-part="more"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  [data-part="more"] > svg {
+    width: var(--more-icon-size);
+    height: var(--more-icon-size);
+    stroke-width: 2.4;
+  }
+
+  [data-part="more"]:hover {
+    background-color: hsl(var(--accent));
+  }
+
+  [data-part="more"][data-pressed] {
+    background-color: hsl(var(--foreground));
+    color: hsl(var(--background));
+  }
+
+  @media (forced-colors: active) {
+    [data-part="more"][data-pressed] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  /* Waiting for a promotion: the loader takes the place of the `…` once it is due. */
+  [data-part="more"]:has([data-part="loading"]) > svg {
+    display: none;
+  }
+
+  [data-part="more"]:focus-visible {
+    outline: var(--focus-ring-width) solid hsl(var(--ring));
+    outline-offset: var(--focus-ring-gap);
   }
 
   /* ── Toast (Task 282) ── */

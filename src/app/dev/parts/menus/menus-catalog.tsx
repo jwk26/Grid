@@ -8,6 +8,7 @@
 
 import type { ReactNode } from "react";
 import { ArrowUpCircle, ArrowUpRight, CheckCircle2, Pencil, Star, Trash2 } from "lucide-react";
+import { ItemMenuRows } from "@/components/grid/item-menu";
 import { ToastPart } from "@/components/feedback/toast-part";
 import { useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
 import { Button } from "@/components/ui/button";
@@ -30,8 +31,18 @@ import {
   type ActionToast,
 } from "@/lib/feedback/toast";
 import type { Language } from "@/lib/locale/language";
+import type { MenuSubject } from "@/lib/menus/item-menu";
 import { PARTS_CATALOG_MARKER } from "../catalog";
 import { CatalogNav } from "../catalog-nav";
+
+const ITEM_MENUS: { id: string; label: string; subject: MenuSubject }[] = [
+  { id: "node", label: "Node", subject: { kind: "node", builtIn: false } },
+  { id: "built-in", label: "built-in Node", subject: { kind: "node", builtIn: true } },
+  { id: "bit", label: "Bit", subject: { kind: "bit", complete: false, title: "", parentLevel: 0 } },
+  { id: "bit-done", label: "Bit, complete", subject: { kind: "bit", complete: true, title: "", parentLevel: 0 } },
+  { id: "bit-long", label: "Bit, title over 100", subject: { kind: "bit", complete: false, title: "a".repeat(101), parentLevel: 0 } },
+  { id: "bit-deep", label: "Bit in a level 2 Node", subject: { kind: "bit", complete: false, title: "", parentLevel: 2 } },
+];
 
 type MenuState = "rest" | "hot" | "danger-hot" | "dim";
 
@@ -108,6 +119,27 @@ function MenuSpecimen({ state }: { state: MenuState }) {
           <Trash2 />
           {copy.moveToTrash}
         </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** A card's own menu, as `ItemMenu` draws it, held open. */
+function ItemMenuSpecimen({ id, subject }: { id: string; subject: MenuSubject }) {
+  return (
+    <DropdownMenu open modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button variant="normal" size="sm">
+          ⋯
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        avoidCollisions={false}
+        data-specimen={`item-menu-${id}`}
+        onCloseAutoFocus={(event) => event.preventDefault()}
+      >
+        <ItemMenuRows Item={DropdownMenuItem} Separator={DropdownMenuSeparator} onRun={() => {}} subject={subject} />
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -244,6 +276,19 @@ export function MenusCatalog() {
               </div>
             ))}
           </div>
+        </Section>
+
+        <Section title="Item menus · by kind and state">
+          {[ITEM_MENUS.slice(0, 3), ITEM_MENUS.slice(3)].map((row, index) => (
+            <div key={index} className="grid grid-cols-3 gap-6 bg-white p-6 pb-[270px]">
+              {row.map(({ id, label, subject }) => (
+                <div key={id}>
+                  <Caption>{label}</Caption>
+                  <ItemMenuSpecimen id={id} subject={subject} />
+                </div>
+              ))}
+            </div>
+          ))}
         </Section>
 
         <Section title="Toast · by kind (drawn as parts)">

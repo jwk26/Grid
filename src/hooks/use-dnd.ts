@@ -19,6 +19,7 @@ import { toastCopy } from "@/lib/copy/feedback";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { showToast } from "@/lib/feedback/toast";
 import { isCalendarDropData } from "@/lib/calendar-dnd";
+import { GridMouseSensor, HoldTouchSensor, TOUCH_HOLD } from "@/lib/dnd-sensors";
 import {
   getDataStore,
   type DataStore,
@@ -1050,11 +1051,11 @@ export function useDnd(): {
   const [pendingAncestorMove, setPendingAncestorMove] = useState<PendingAncestorMove>(null);
 
   const sensors = useSensors(
-    useSensor(MouseSensor, {
+    useSensor(GridMouseSensor, {
       activationConstraint: { distance: 8 },
     }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: 250, tolerance: 5 },
+    useSensor(HoldTouchSensor, {
+      activationConstraint: TOUCH_HOLD,
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
@@ -1151,6 +1152,15 @@ export function useDnd(): {
         if ((dragItem.parentId ?? null) !== dropData.parentId) {
           return;
         }
+
+        // Back in its own cell: nothing moved, so nothing is written.
+        const current =
+          dragItem.type === "node"
+            ? await dataStore.getNode(dragItem.id)
+            : dragItem.type === "bit"
+              ? await dataStore.getBit(dragItem.id)
+              : undefined;
+        if (current?.x === dropData.x && current.y === dropData.y) return;
 
         if (dragItem.type === "node") {
           await dataStore.updateNode(dragItem.id, {

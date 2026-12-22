@@ -380,11 +380,6 @@ export const toastCopy = {
     tone: "failure",
     single: () => "Couldn't empty Trash. Nothing was deleted.",
   },
-  promoteFailed: {
-    key: "promote-failed",
-    tone: "failure",
-    single: (title: string) => `Couldn't promote “${title}”. It's still a Bit.`,
-  },
   stepDeleteFailed: {
     key: "step-delete-failed",
     tone: "failure",
@@ -477,4 +472,23 @@ export function trashToastRows(language: Language) {
     restoreFailed: { key: "undo-failed", tone: "failure", single: (title: string) => fillName(copy.restoreFailed, title) },
     gridFull: { key: "undo-grid-full", tone: "failure", single: (title: string) => fillName(copy.gridFull, title) },
   } satisfies Record<string, ToastRow<never[]>>;
+}
+
+interface PromoteToastCopy {
+  failed: string;
+}
+
+export const PROMOTE_TOAST_COPY = defineCopy<PromoteToastCopy>({
+  failed: {
+    ko: "'{이름}'을(를) 프로젝트로 올리지 못했어요.",
+    en: "Couldn't turn '{name}' into a project.",
+  },
+});
+
+export const PROMOTE_TOAST_ROWS: Readonly<Record<string, keyof PromoteToastCopy>> = { "알림-12": "failed" };
+
+/** The toast of a promotion that failed, raised by an item's menu in the device language. */
+export function promoteFailedRow(language: Language) {
+  const { failed } = pickCopy(PROMOTE_TOAST_COPY, language);
+  return { key: "promote-failed", tone: "failure", single: (title: string) => fillName(failed, title) } satisfies ToastRow<[string]>;
 }
