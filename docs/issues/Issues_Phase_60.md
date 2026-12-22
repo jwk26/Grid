@@ -96,8 +96,8 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 ## Task 286 — Move to Trash with Undo
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 286 acceptance (the advisory review's one Apply item is done)
+- Status: Accepted
+- Next: none (Task 287 follows)
 - Open: none
 
 ### Log
@@ -137,6 +137,7 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 - Decision: Phase 51 mi-1 is reopened and fixed in this task, in the test file only (user, 2026-12-22).
 - Decision: Undo on a Bit keeps bringing back its trashed parent Node, as Restore in Trash does (user, 2026-12-22).
 - Advisory finding 1 fixed, in the test file only: the fake store is put back before every test, so no test loads the real one (the last test 3 ms); Phase 51 mi-1's row in `Issues_Deferred.md` moved to the resolved ones, its cause marked likely, not proven.
+- Decision: Task 286 accepted (user, 2026-12-22).
 
 ### Checkpoint
 - Stage 1 — Changed: the owner `use-move-to-trash.ts`; `supabase-store.ts` (a restore's unknown outcome; nothing told once the account was left) and `snapshot-store.ts` (`getEpoch`); `count-inside.ts`; the trash rows in `feedback.ts`, `fillName`, `settleParticle`, `ko-copy.tsv`; `grid-runtime.tsx`, `bit-detail-popup.tsx`, `sidebar.tsx`, `grid-view.tsx`, `use-dnd.ts`, both Grid pages; `delete-confirm-dialog.tsx` removed; the state switch; the menus catalog; SPEC and the plan's Task 286.

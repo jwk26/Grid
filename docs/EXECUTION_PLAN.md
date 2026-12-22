@@ -1517,7 +1517,7 @@ timer; the 6 R4 pictures; the user's stage judgment (1).
 
 **Commit message:** `feat(toast): the Undo toast with the line timer`.
 
-### Task 286: [ ] Move to Trash with Undo
+### Task 286: [x] Move to Trash with Undo
 
 **Files and actions:**
 - One owner for every Move to Trash (a hook such as
