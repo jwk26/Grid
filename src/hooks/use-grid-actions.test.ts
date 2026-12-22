@@ -53,8 +53,6 @@ describe("useGridActions", () => {
     createNode: vi.fn(),
     createBit: vi.fn(),
     getGridOccupancy: vi.fn(),
-    softDeleteNode: vi.fn(),
-    softDeleteBit: vi.fn(),
   } as unknown as DataStore;
 
   beforeEach(() => {

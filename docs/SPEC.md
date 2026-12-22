@@ -576,8 +576,9 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
   (알림-4) with no buttons and its timer stopped; its loader appears after
   `DISPLAY_DELAY_MS`, as every server-confirmed loader does. On success the toast closes and
   the item is back in its cell; if the cell was taken meanwhile it is in the
-  nearest free cell (the server's rule) and a toast says so (wording set in
-  Phase 60 with the user, after 휴지통-7). Items trashed earlier on their own
+  nearest free cell (the server's rule) and the toast turns into one that says
+  so (알림-11, after 휴지통-7: a success, 4 seconds, no action). The item's cell
+  is read from its row in Trash when Undo is pressed, since a trash keeps it. Items trashed earlier on their own
   stay in Trash, as with Restore. Failures: no empty cell, 휴지통-11, with no
   Retry; another failure, 휴지통-4 with 재시도 (상태-2) and the line timer.
   With no answer the toast stays "되돌리는 중…" until the snapshot refetch
@@ -586,8 +587,11 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
   that settles nothing (it failed, or it answered while the request was still
   open) closes it with nothing (the connection display speaks for the
   connection; the user can check Trash). Offline, the offline toast shows and
-  the Undo toast returns to its Undo button and starts a new 6 seconds, the
-  line timer with it (user, 2026-12-22). Nothing
+  the toast returns to the button that was pressed, Undo or 재시도, and starts a
+  new 6 seconds, the line timer with it (user, 2026-12-22). An item no longer
+  in the snapshot (deleted for good, or the account was left) sends nothing
+  and closes the toast; the same holds after an answer, so no toast names an
+  item of an account that was left (user, 2026-12-22). Nothing
   is ever resent: 재시도 is the user's press after the refetch settled that
   the restore did not apply (user, 2026-12-21, D3). Undo works from any page
   while its toast shows; after it, Restore in Trash does the same.
@@ -2143,7 +2147,7 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Rolled-back deadline extension (kept call) | `Couldn't change the deadlines. The previous ones are back.` | same |
 | Rolled-back completion | `Couldn't update “{title}”. It's back as it was.` | same |
 | Rolled-back create | `Couldn't create “{title}”. It was removed.` | same |
-| Rolled-back trash | `Couldn't move “{title}” to Trash. It's back in place.` | same |
+| Rolled-back trash (from Phase 60: Korean and English, under its own key) | 알림-9 | 알림-10 |
 | Rolled-back archive | `Couldn't archive “{title}”. It's back in place.` | same |
 | Account limit | `Couldn't create “{title}”. This account has reached its limit of {limit} {items}.` | `Couldn't create {count} items. This account has reached its limit.` |
 | Offline write attempt | `You're offline. Changes can't be saved right now.` | `You're offline. {count} changes weren't saved.` |
@@ -2164,7 +2168,11 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 
 A counted form reuses the kind's single form when the count is one. The
 rolled-back kinds share one kind for grouping, so a burst of different failed
-writes shows one counted toast (S28).
+writes shows one counted toast (S28); the rolled-back trash is apart from
+Phase 60, since its words are the copy table's. The rows named by number are
+`ko-copy.tsv`'s, as are the Undo toasts' ([Move to Trash and
+Undo](#move-to-trash-and-undo-from-phase-60)); the restore rows above stay the
+Trash screen's own until the Trash phase.
 
 **Dialogs and shell** (promotion ②)
 
@@ -2290,7 +2298,8 @@ step and its way-out, and from Phase 54 the deletion-grace dialog with its
 countdown near and at zero. Change staged type (Phase 58), which has no
 reconcile function, is injected below the store at the Supabase client, as the
 ordinary writes are (Task 231), so a forced unknown outcome runs the store's own
-refetch and classification.
+refetch and classification. From Phase 60 a restore can be refused with `not_found`
+as well as with a full Grid.
 
 ## Environments And Hosting
 
@@ -2648,6 +2657,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/feedback/forced-item-status.ts` *(Phase 49)* | Production-safe read seam of the [development state switch](#development-state-switch): `useForcedItemStatus(itemKey)` returns `null` unless the development panel registered, and the item key scheme the panel and the Inbox surfaces share (F30) |
 | `src/lib/color-themes.ts` *(Phase 49)* | The one non-client list of color theme ids, the default and the storage key, read by the store and the no-flash script (F28, ISSUE-20-01); from Phase 57 also the visible list |
 | `src/hooks/use-toast-anchor.ts` *(Phase 49)* | The toast stack's offset from the breadcrumb and its drag translucency (F12) |
+| `src/hooks/use-move-to-trash.ts` *(Phase 60)* | The one owner of every Move to Trash and its Undo: hides the item, raises the toast after the confirmation and settles each outcome; plain functions behind the hook, so Undo works from any page (Task 286) |
 | `src/hooks/use-toast-place.ts` *(Phase 60)* | The "Toast place" theme presentation setting (`--toast-place`), read again when the theme changes (Task 285) |
 | `src/stores/toast-anchor-store.ts` *(Phase 49)* | The bottom of the shown breadcrumb and whether a Grid drag is active, written by `grid-runtime.tsx` and read by `use-toast-anchor.ts`; reset when the Grid layout unmounts (F12) |
 | `src/components/feedback/app-toaster.tsx` *(Phase 49)* | The app's one `sonner` Toaster, the stack only: top-left anchor, at most three visible, the stack as wide as `--toast-max-width` (F12, F15; Task 282) |

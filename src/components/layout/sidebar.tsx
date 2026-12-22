@@ -285,6 +285,7 @@ export function Sidebar({
   const isCalendarRoute = pathname.startsWith("/calendar/");
   const isTrashRoute = pathname === "/trash";
   const isGridItemDrag = dragActiveItem?.type === "node" || dragActiveItem?.type === "bit";
+  const showsTrashTarget = isGridItemDrag && !dragActiveItem?.builtIn;
 
   function navigate(href: string) {
     if (href === pathname) {
@@ -406,7 +407,7 @@ export function Sidebar({
           isActive={isEditMode}
         />
       )}
-      {dragActiveItem?.type === "node" || dragActiveItem?.type === "bit" ? (
+      {showsTrashTarget ? (
         <DeleteDropTarget />
       ) : (
         <>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countText, defineCopy, fill, pickCopy } from "./resource";
+import { countText, defineCopy, fill, fillName, pickCopy } from "./resource";
 
 describe("fill", () => {
   it("fills slots by name, in any order", () => {
@@ -43,5 +43,29 @@ describe("pickCopy", () => {
     });
     expect(pickCopy(copy, "ko")).toEqual({ cancel: "취소", tasks: "할 일 {n}개" });
     expect(pickCopy(copy, "en")).toEqual({ cancel: "Cancel", tasks: { one: "1 task", other: "{n} tasks" } });
+  });
+});
+
+describe("fillName", () => {
+  it("chooses the particle from the name and keeps the quotes", () => {
+    const template = "'{이름}'을(를) 휴지통으로 옮겼어요";
+    expect(fillName(template, "보고서")).toBe("'보고서'를 휴지통으로 옮겼어요");
+    expect(fillName(template, "캠핑")).toBe("'캠핑'을 휴지통으로 옮겼어요");
+    expect(fillName(template, "Grid")).toBe("'Grid'을(를) 휴지통으로 옮겼어요");
+    expect(fillName("'{이름}'이(가) 휴지통으로 가요", "캠핑")).toBe("'캠핑'이 휴지통으로 가요");
+    expect(fillName("'{이름}'(으)로 옮겼어요", "서울")).toBe("'서울'로 옮겼어요");
+  });
+
+  it("fills the English slot and the count", () => {
+    expect(fillName("Moved '{name}' and {n} more to Trash", "Report", { n: 1 })).toBe("Moved 'Report' and 1 more to Trash");
+    expect(fillName("'{이름}' 외 {n}개를 휴지통으로 옮겼어요", "개발", { n: 3 })).toBe("'개발' 외 3개를 휴지통으로 옮겼어요");
+  });
+
+  it("leaves a title that looks like a slot, a particle or a replacement pattern as it is", () => {
+    const many = "'{이름}' 외 {n}개를 휴지통으로 옮겼어요";
+    expect(fillName(many, "{n}", { n: 3 })).toBe("'{n}' 외 3개를 휴지통으로 옮겼어요");
+    const one = "'{이름}'을(를) 옮겼어요";
+    expect(fillName(one, "$&")).toBe("'$&'을(를) 옮겼어요");
+    expect(fillName(one, "'{이름}'이(가)")).toBe("''{이름}'이(가)'을(를) 옮겼어요");
   });
 });

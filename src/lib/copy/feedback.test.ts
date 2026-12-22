@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { ACCOUNT_DELETED, ACCOUNT_MODAL, createDialogNoEmptyCell, DELETION_GRACE, toastCopy } from "./feedback";
+import {
+  ACCOUNT_DELETED,
+  ACCOUNT_MODAL,
+  createDialogNoEmptyCell,
+  DELETION_GRACE,
+  toastCopy,
+  trashToastRows,
+} from "./feedback";
 
 describe("createDialogNoEmptyCell", () => {
   it("names the target Node in the SPEC create-dialog sentence", () => {
@@ -29,7 +36,6 @@ describe("toastCopy", () => {
     );
     expect(toastCopy.rolledBackCompletion.single("A")).toBe("Couldn't update “A”. It's back as it was.");
     expect(toastCopy.rolledBackCreate.single("A")).toBe("Couldn't create “A”. It was removed.");
-    expect(toastCopy.rolledBackTrash.single("A")).toBe("Couldn't move “A” to Trash. It's back in place.");
     expect(toastCopy.rolledBackArchive.single("A")).toBe("Couldn't archive “A”. It's back in place.");
     expect(toastCopy.accountLimit.single("A", 100, "Nodes")).toBe(
       "Couldn't create “A”. This account has reached its limit of 100 Nodes.",
@@ -85,6 +91,36 @@ describe("toastCopy", () => {
     expect(toastCopy.restoreSucceeded.tone).toBe("success");
     expect(toastCopy.offlineWrite.tone).toBe("warning");
     expect(toastCopy.rolledBackMove.tone).toBe("failure");
+  });
+});
+
+describe("trashToastRows (Phase 60, Task 286)", () => {
+  it("renders every row in both languages, the particle from the name", () => {
+    const ko = trashToastRows("ko");
+    const en = trashToastRows("en");
+    expect(ko.moved.single("보고서", 0)).toBe("'보고서'를 휴지통으로 옮겼어요");
+    expect(ko.moved.single("보고서", 3)).toBe("'보고서' 외 3개를 휴지통으로 옮겼어요");
+    expect(en.moved.single("Report", 0)).toBe("Moved 'Report' to Trash");
+    expect(en.moved.single("Report", 1)).toBe("Moved 'Report' and 1 more to Trash");
+    expect(ko.restoreFailed.single("캠핑")).toBe("'캠핑'을 복원하지 못했어요. 아직 휴지통에 있어요.");
+    expect(ko.gridFull.single("캠핑")).toBe("'캠핑'을 복원하지 못했어요. 그 자리에 빈 칸이 없어요.");
+    expect(ko.nearestCell.single("보고서")).toMatch(/^'보고서'를 /);
+    expect(ko.rolledBack.single("보고서")).toMatch(/^'보고서'를 /);
+    expect(ko.rolledBack.counted?.(2)).toMatch(/^2개를 /);
+    expect(en.rolledBack.counted?.(2)).toMatch(/2 items/);
+  });
+
+  it("gives the rolled-back trash its own key, apart from today's English rolled-back rows", () => {
+    const { rolledBack } = trashToastRows("ko");
+    expect(Object.values(toastCopy).map((row) => row.key as string)).not.toContain(rolledBack.key);
+    expect(rolledBack.tone).toBe("failure");
+  });
+
+  it("marks the move with the trash icon and the failures as failures", () => {
+    const rows = trashToastRows("en");
+    expect(rows.moved).toMatchObject({ tone: "success", glyph: "trash" });
+    expect(rows.nearestCell.tone).toBe("success");
+    expect([rows.restoreFailed.tone, rows.gridFull.tone]).toEqual(["failure", "failure"]);
   });
 });
 

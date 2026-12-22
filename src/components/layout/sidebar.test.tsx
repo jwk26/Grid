@@ -568,6 +568,16 @@ describe("Sidebar", () => {
     expect(editButton).toHaveClass("border-primary/60");
   });
 
+  it("shows the Trash target in the Search button's place while a card is dragged, but not for a built-in card", () => {
+    const { rerender } = render(<Sidebar dragActiveItem={{ id: "n", title: "Node", type: "node", builtIn: false }} />);
+    expect(screen.getByLabelText("Drop here to delete")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Search" })).not.toBeInTheDocument();
+
+    rerender(<Sidebar dragActiveItem={{ id: "inbox", title: "Inbox", type: "node", builtIn: true }} />);
+    expect(screen.queryByLabelText("Drop here to delete")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Search" })).toBeInTheDocument();
+  });
+
   it("keeps the Search button wired to open Search", () => {
     render(<Sidebar />);
 

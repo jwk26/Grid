@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TrashList } from "@/components/trash/trash-list";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { toastCopy } from "@/lib/copy/feedback";
-import { WriteOfflineError } from "@/lib/db/write-errors";
+import { WriteOfflineError, WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import { markReported } from "@/lib/db/write-failure";
 
 // The kept Trash toasts move to the helper with their SPEC copy (Task 232).
@@ -139,6 +139,26 @@ describe("Trash controls wait for the answer (group 3)", () => {
     }));
     return () => release();
   }
+
+  // The Trash screen reads nothing of the store's verdict until its own phase (Task 286).
+  it.each([[true, 0, "restoreNode", "Old node"], [false, 1, "restoreBit", "Old bit"]] as const)(
+    "a restore with no answer (kept: %s) stays busy until it settles, then shows today's failure",
+    async (kept, index, method, title) => {
+      let settle!: () => void;
+      actions[method].mockImplementation(
+        () => new Promise((_resolve, reject) => { settle = () => reject(new WriteOutcomeUnknownError(kept)); }),
+      );
+      renderList();
+      const restore = screen.getAllByRole("button", { name: /Restore/ })[index];
+      await act(async () => { fireEvent.click(restore); });
+      expect(restore).toHaveAttribute("aria-busy", "true");
+      expect(showToast).not.toHaveBeenCalled();
+
+      await act(async () => settle());
+      expect(restore).not.toBeDisabled();
+      expect(showToast.mock.calls).toEqual([[toastCopy.restoreFailed, title]]);
+    },
+  );
 
   it("Restore is busy at once, shows the loader only after 300 ms and frees at the answer", async () => {
     vi.useFakeTimers();

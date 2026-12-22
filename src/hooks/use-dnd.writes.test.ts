@@ -132,6 +132,18 @@ describe("useDnd write failures", () => {
   });
 });
 
+describe("useDnd drag start", () => {
+  it.each([[true, true], [undefined, false]])("keeps a card's built-in flag (%s)", (builtIn, kept) => {
+    const { result } = renderHook(() => useDnd());
+    act(() =>
+      result.current.handleDragStart({
+        active: { data: { current: { id: "n1", type: "node", title: "Inbox", builtIn } } },
+      } as never),
+    );
+    expect(result.current.activeItem).toMatchObject({ id: "n1", builtIn: kept });
+  });
+});
+
 describe("useDnd drag cancel", () => {
   it("clears the active item and the over target without a write", () => {
     const { result } = renderHook(() => useDnd());

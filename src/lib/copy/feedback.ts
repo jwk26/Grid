@@ -1,5 +1,6 @@
 import { APP_NAME } from "@/lib/constants";
-import { defineCopy } from "./resource";
+import type { Language } from "@/lib/locale/language";
+import { defineCopy, fill, fillName, pickCopy } from "./resource";
 
 // Toast, app-state and blocking copy (SPEC §Feedback copy). Later tasks add
 // their sentences here.
@@ -305,12 +306,6 @@ export const toastCopy = {
     single: (title: string) => `Couldn't create “${title}”. It was removed.`,
     counted: rolledBackCounted,
   },
-  rolledBackTrash: {
-    key: ROLLED_BACK,
-    tone: "failure",
-    single: (title: string) => `Couldn't move “${title}” to Trash. It's back in place.`,
-    counted: rolledBackCounted,
-  },
   rolledBackArchive: {
     key: ROLLED_BACK,
     tone: "failure",
@@ -406,3 +401,80 @@ export const toastCopy = {
     single: () => "Your account will be deleted after 24 hours. Sign in again to cancel.",
   },
 } as const satisfies Record<string, ToastRow<never[]>>;
+
+// Move to Trash and its Undo (Phase 60, Task 286; SPEC §Move to Trash and Undo): rows of the copy
+// table in both languages, raised in the device language even over a screen not yet redrawn. The
+// Trash screen's own restore keeps today's English rows above until the Trash phase.
+export interface TrashToastCopy {
+  moved: string;
+  movedMany: string;
+  rolledBack: string;
+  rolledBackMany: string;
+  nearestCell: string;
+  restoreFailed: string;
+  gridFull: string;
+  retry: string;
+}
+
+export const TRASH_TOAST_COPY = defineCopy<TrashToastCopy>({
+  moved: { ko: "'{이름}'을(를) 휴지통으로 옮겼어요", en: "Moved '{name}' to Trash" },
+  movedMany: { ko: "'{이름}' 외 {n}개를 휴지통으로 옮겼어요", en: "Moved '{name}' and {n} more to Trash" },
+  rolledBack: {
+    ko: "'{이름}'을(를) 휴지통으로 옮기지 못했어요. 원래 자리로 돌아왔어요.",
+    en: "Couldn't move '{name}' to Trash. It's back in place.",
+  },
+  rolledBackMany: {
+    ko: "{n}개를 휴지통으로 옮기지 못했어요. 모두 원래 자리로 돌아왔어요.",
+    en: "Couldn't move {n} items to Trash. They're back in place.",
+  },
+  nearestCell: {
+    ko: "'{이름}'을(를) 복원했어요. 원래 칸이 차 있어 가장 가까운 빈 칸에 배치했어요.",
+    en: "Restored '{name}'. Its old cell was taken, so it's in the nearest free one.",
+  },
+  restoreFailed: {
+    ko: "'{이름}'을(를) 복원하지 못했어요. 아직 휴지통에 있어요.",
+    en: "Couldn't restore '{name}'. It's still in Trash.",
+  },
+  gridFull: {
+    ko: "'{이름}'을(를) 복원하지 못했어요. 그 자리에 빈 칸이 없어요.",
+    en: "Couldn't restore '{name}'. There's no empty cell there.",
+  },
+  retry: { ko: "재시도", en: "Retry" },
+});
+
+/** The copy table's row of each key (`copy-table.test.ts`). */
+export const TRASH_TOAST_ROWS: Record<string, keyof TrashToastCopy> = {
+  "알림-2": "moved",
+  "알림-3": "movedMany",
+  "알림-9": "rolledBack",
+  "알림-10": "rolledBackMany",
+  "알림-11": "nearestCell",
+  "휴지통-4": "restoreFailed",
+  "휴지통-11": "gridFull",
+  "상태-2": "retry",
+};
+
+/** The toast rows of Move to Trash and its Undo in one language. */
+export function trashToastRows(language: Language) {
+  const copy = pickCopy(TRASH_TOAST_COPY, language);
+  return {
+    /** `inside`: the live items that went with a Node. */
+    moved: {
+      key: "trash-moved",
+      tone: "success",
+      glyph: "trash",
+      single: (title: string, inside: number) =>
+        inside > 0 ? fillName(copy.movedMany, title, { n: inside }) : fillName(copy.moved, title),
+    },
+    /** Its own key, so a Korean row never merges with today's English rolled-back rows. */
+    rolledBack: {
+      key: "rolled-back-trash",
+      tone: "failure",
+      single: (title: string) => fillName(copy.rolledBack, title),
+      counted: (count: number) => fill(copy.rolledBackMany, { n: count }),
+    },
+    nearestCell: { key: "undo-nearest-cell", tone: "success", single: (title: string) => fillName(copy.nearestCell, title) },
+    restoreFailed: { key: "undo-failed", tone: "failure", single: (title: string) => fillName(copy.restoreFailed, title) },
+    gridFull: { key: "undo-grid-full", tone: "failure", single: (title: string) => fillName(copy.gridFull, title) },
+  } satisfies Record<string, ToastRow<never[]>>;
+}

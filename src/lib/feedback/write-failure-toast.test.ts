@@ -1,12 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toastCopy } from "@/lib/copy/feedback";
 
 const showToast = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/feedback/toast", () => ({ showToast }));
+const showToastIn = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/feedback/toast", () => ({ showToast, showToastIn }));
 
+import { useLocaleStore } from "@/stores/locale-store";
 import { reportWriteFailure } from "./write-failure-toast";
 
-beforeEach(() => showToast.mockClear());
+beforeEach(() => {
+  showToast.mockClear();
+  showToastIn.mockClear();
+});
+afterEach(() => useLocaleStore.setState({ language: "ko" }));
 
 describe("reportWriteFailure", () => {
   it.each([
@@ -15,11 +21,23 @@ describe("reportWriteFailure", () => {
     ["deadline", toastCopy.rolledBackDeadline],
     ["completion", toastCopy.rolledBackCompletion],
     ["create", toastCopy.rolledBackCreate],
-    ["trash", toastCopy.rolledBackTrash],
     ["archive", toastCopy.rolledBackArchive],
   ] as const)("shows the %s row with the title", (kind, row) => {
     reportWriteFailure({ kind, title: "A" });
     expect(showToast).toHaveBeenCalledWith(row, "A");
+  });
+
+  it.each([
+    ["ko", "'보고서'를 휴지통으로"],
+    ["en", "Couldn't move '보고서' to Trash."],
+  ] as const)("shows a rolled-back trash in the device language, %s, under its own key", (language, start) => {
+    useLocaleStore.setState({ language });
+    reportWriteFailure({ kind: "trash", title: "보고서" });
+    expect(showToast).not.toHaveBeenCalled();
+    const [raisedIn, row, title] = showToastIn.mock.calls[0];
+    expect(raisedIn).toBe(language);
+    expect(row.key).toBe("rolled-back-trash");
+    expect(row.single(title)).toContain(start);
   });
 
   it("shows the deadline extension row without a title", () => {

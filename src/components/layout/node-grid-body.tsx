@@ -4,7 +4,7 @@ import { useState } from "react";
 import { EditNodeDialog } from "@/components/grid/edit-node-dialog";
 import { GridView } from "@/components/grid/grid-view";
 import { useAddFlow } from "@/components/layout/add-flow-context";
-import { useDeleteFlow } from "@/components/layout/grid-runtime";
+import { useGridActions } from "@/hooks/use-grid-actions";
 import type { Node } from "@/types";
 
 export function NodeGridBody({
@@ -29,7 +29,7 @@ function StandardNodeGrid({
   nodeId: string;
 }) {
   const { openAddAtCell } = useAddFlow();
-  const { requestDelete } = useDeleteFlow();
+  const { moveToTrash } = useGridActions();
   const [editingNode, setEditingNode] = useState<Node | null>(null);
   const displayLevel = (node?.level ?? 0) + 1;
 
@@ -39,7 +39,7 @@ function StandardNodeGrid({
       <GridView
         level={displayLevel}
         onAddAtCell={openAddAtCell}
-        onDelete={requestDelete}
+        onDelete={(item) => void moveToTrash(item)}
         onNodeEditClick={setEditingNode}
         parentColor={node?.color}
         parentId={nodeId}

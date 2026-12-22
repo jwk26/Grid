@@ -1,5 +1,7 @@
 import "@testing-library/jest-dom/vitest";
+import { DndContext, useDndContext } from "@dnd-kit/core";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { useEditModeStore } from "@/stores/edit-mode-store";
@@ -151,6 +153,32 @@ describe("GridView", () => {
     });
   });
 
+  it("tells the drag which Node is built in", () => {
+    vi.mocked(useGridData).mockReturnValue({
+      nodes: [createNode({ id: "node-1" }), createNode({ id: "inbox-1", systemRole: "inbox", x: 1 })],
+      bits: [],
+      isLoading: false,
+    });
+    let builtIn: Record<string, unknown> = {};
+    function DragDataProbe() {
+      const { draggableNodes } = useDndContext();
+      useEffect(() => {
+        builtIn = Object.fromEntries([...draggableNodes].map(([id, entry]) => [id, entry?.data.current?.builtIn]));
+      });
+      return null;
+    }
+    const grid = () => (
+      <DndContext>
+        <GridView level={0} parentId={null} />
+        <DragDataProbe />
+      </DndContext>
+    );
+    const { rerender } = render(grid());
+    rerender(grid());
+
+    expect(builtIn).toEqual({ "draggable-node-1": false, "draggable-inbox-1": true });
+  });
+
   it("routes delete requests from node and bit cards", () => {
     useEditModeStore.setState({ isEditMode: true });
     const handleDelete = vi.fn();
@@ -187,12 +215,10 @@ describe("GridView", () => {
     expect(handleDelete).toHaveBeenNthCalledWith(1, {
       id: "node-1",
       type: "node",
-      title: "Roadmap",
     });
     expect(handleDelete).toHaveBeenNthCalledWith(2, {
       id: "bit-1",
       type: "bit",
-      title: "Ship Phase 4",
     });
   });
 

@@ -1532,16 +1532,17 @@ timer; the 6 R4 pictures; the user's stage judgment (1).
   (`true` the Undo toast, `false` the rolled-back failure toast, unsettled no
   toast and no restore by the app). Undo calls `restoreNode`/`restoreBit`,
   switches the toast to Undoing, closes it on success, and compares the
-  restored row's cell with the item's cell before the move to raise the
+  restored row's cell with the cell the item kept in Trash to raise the
   "went to the nearest free cell" toast; failures: `grid_full` 휴지통-11 with
   no Retry, another failure 휴지통-4 with 재시도 (상태-2) and the line timer,
   with no answer the toast stays Undoing until the snapshot refetch settles
   (back: closed, with the nearest-free-cell toast if the cell changed; still
   in Trash: 휴지통-4 with 재시도; a refetch that settles nothing, failed or
   answered while the request was still open: closed with nothing);
-  offline, the offline toast and the Undo toast back to its Undo button,
+  offline, the offline toast and the toast back to the button that was pressed (Undo or 재시도),
   starting a new 6 seconds with its line timer (user, 2026-12-22); never
-  resent (D3). The owner refuses a built-in Node
+  resent (D3); an item no longer in the snapshot sends nothing and closes the
+  toast (user, 2026-12-22). The owner refuses a built-in Node
   before any write (D2).
 - `src/lib/db/supabase-store.ts` and tests: a restore (a group 3 command)
   with an unknown outcome waits for the snapshot refetch, as group 2 writes

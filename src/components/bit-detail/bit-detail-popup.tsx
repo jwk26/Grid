@@ -114,7 +114,7 @@ function ParentDeadlineRow({
 }
 
 export function BitDetailPopup() {
-  const { updateBit, softDeleteBit, promoteBitToNode } = useBitDetailActions();
+  const { updateBit, moveToTrash, promoteBitToNode } = useBitDetailActions();
   const promoteAction = usePendingAction();
   const { bit, chunks, parentNode, isOpen, unavailable, close } = useBitDetail();
   const [localTitle, setLocalTitle] = useState("");
@@ -126,15 +126,19 @@ export function BitDetailPopup() {
   const chunkPoolRef = useRef<ChunkPoolHandle>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => {
-    if (!bit) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- fills the local fields from the Bit when another Bit opens; newly reported by eslint-plugin-react-hooks 7.1 (Next.js 16.5 upgrade); behaviour unchanged
-    setLocalTitle(bit.title);
-    setLocalDescription(bit.description);
-    setIsDescriptionOpen(!!bit.description);
-    setPendingDeadlineConflict(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bit?.id]);
+  // The local fields fill when a Bit opens. The id goes back to null with the Bit, since the popup
+  // stays mounted: the same Bit opened again shows its saved text, not what was typed before.
+  const bitId = bit?.id ?? null;
+  const [filledFor, setFilledFor] = useState<string | null>(null);
+  if (bitId !== filledFor) {
+    setFilledFor(bitId);
+    if (bit) {
+      setLocalTitle(bit.title);
+      setLocalDescription(bit.description);
+      setIsDescriptionOpen(!!bit.description);
+      setPendingDeadlineConflict(null);
+    }
+  }
 
   useEffect(() => {
     if (!isOpen) return;
@@ -230,9 +234,9 @@ export function BitDetailPopup() {
     // instead of showing "Loading…" for the round trip.
     // Offline, the gate stops the write and shows its toast: nothing changes, so the popup stays.
     const offline = getConnectionMonitor().isOffline();
-    const trashed = softDeleteBit(bit.id).catch(dropReportedFailure);
+    const moved = moveToTrash({ id: bit.id, type: "bit" });
     if (!offline) close();
-    await trashed;
+    await moved;
   }
 
   async function handleStatusToggle() {
@@ -577,8 +581,8 @@ export function BitDetailPopup() {
         <DeadlineConflictModal
           open={pendingDeadlineConflict !== null}
           parentDeadline={
-            // eslint-disable-next-line react-hooks/purity -- only while the conflict modal is closed (no parent deadline, no pending conflict), so the value is never shown; newly reported by eslint-plugin-react-hooks 7.1 (Next.js 16.5 upgrade); behaviour unchanged
-            parentNode?.deadline ?? pendingDeadlineConflict?.deadline ?? Date.now()
+            // The last value stands only while the modal is closed, so it is never shown.
+            parentNode?.deadline ?? pendingDeadlineConflict?.deadline ?? 0
           }
           parentDeadlineAllDay={parentNode?.deadlineAllDay ?? false}
           onKeepChild={() => setPendingDeadlineConflict(null)}

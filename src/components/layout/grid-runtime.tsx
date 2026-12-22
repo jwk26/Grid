@@ -2,14 +2,10 @@
 
 import { DndContext } from "@dnd-kit/core";
 import { useParams, useSearchParams } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CreateBitDialog } from "@/components/grid/create-bit-dialog";
 import { CreateItemChooser } from "@/components/grid/create-item-chooser";
 import { CreateNodeDialog } from "@/components/grid/create-node-dialog";
-import {
-  DeleteConfirmDialog,
-  type PendingDelete,
-} from "@/components/grid/delete-confirm-dialog";
 import { EditModeOverlay } from "@/components/grid/edit-mode-overlay";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { GridUnavailable } from "@/components/layout/grid-unavailable";
@@ -43,7 +39,6 @@ import { findCreateCell } from "@/lib/utils/create-placement";
 import { createTargetFor } from "@/lib/utils/create-target";
 import { isDeadlineAfter } from "@/lib/utils/deadline";
 import { classifyCreateRefusal } from "@/lib/feedback/create-refusal";
-import { dropReportedFailure } from "@/lib/db/write-failure";
 import { useEditModeStore } from "@/stores/edit-mode-store";
 import { useSearchStore } from "@/stores/search-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
@@ -57,7 +52,6 @@ type PlacementContext =
 type OpenDialogType = "node" | "bit" | null;
 // The create-dialog target for a Node created at L0 (SPEC §Feedback copy).
 const HOME_TARGET = "Home";
-type DeleteRequest = NonNullable<PendingDelete>;
 
 // A layer above the breadcrumb in the Escape order (SPEC §Breadcrumb reveal and Home
 // button): the dialog layer (a dialog, the Bit popup, the palette, the Search overlay, the
@@ -72,22 +66,6 @@ function isDialogLayerOpen(): boolean {
       '[role="dialog"]:not([data-state="closed"]), [role="alertdialog"]:not([data-state="closed"]), [role="menu"]:not([data-state="closed"])',
     ) !== null
   );
-}
-
-type DeleteFlowContextValue = {
-  requestDelete: (item: DeleteRequest) => void;
-};
-
-const DeleteFlowContext = createContext<DeleteFlowContextValue | null>(null);
-
-export function useDeleteFlow(): DeleteFlowContextValue {
-  const context = useContext(DeleteFlowContext);
-
-  if (!context) {
-    throw new Error("useDeleteFlow must be used within GridRuntime");
-  }
-
-  return context;
 }
 
 export function GridRouteBody({
@@ -166,15 +144,13 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     createBit,
     createNode,
     getGridOccupancy,
-    softDeleteBit,
-    softDeleteNode,
+    moveToTrash,
   } = useGridActions();
   const [placementContext, setPlacementContext] = useState<PlacementContext>({
     mode: "auto",
   });
   const [openDialogType, setOpenDialogType] = useState<OpenDialogType>(null);
   const [chooserOpen, setChooserOpen] = useState(false);
-  const [pendingDelete, setPendingDelete] = useState<PendingDelete>(null);
   const [error, setError] = useState<string | undefined>(undefined);
   const [breadcrumbHeld, setBreadcrumbHeld] = useState(false);
   const clusterRef = useRef<HTMLDivElement>(null);
@@ -260,22 +236,26 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
 
   // When the screen appears, every create and confirm surface this component hosts closes: no
   // write starts from it (ST16, ST30, ST38). Not `closeAll`, which would also close the Scratch
-  // capture modal; that one writes to the Inbox and stays. Move confirmations close through their
-  // cancel handlers so the drag state rolls back.
+  // capture modal; that one writes to the Inbox and stays. This component's own state changes
+  // while it renders; the overlay store and the drag state are other owners', so an effect asks them.
+  const [closedFor, setClosedFor] = useState(false);
+  if (closedFor !== unavailable) {
+    setClosedFor(unavailable);
+    if (unavailable) {
+      setChooserOpen(false);
+      setOpenDialogType(null);
+      setError(undefined);
+    }
+  }
+  useEffect(() => {
+    if (unavailable && activeOverlay === "entry") setActiveOverlay(null);
+  }, [unavailable, activeOverlay, setActiveOverlay]);
+  // Move confirmations close through their cancel handlers so the drag state rolls back.
   useEffect(() => {
     if (!unavailable) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- closes every create and confirm surface when the unavailable screen appears (ST16, ST30, ST38); newly reported by eslint-plugin-react-hooks 7.1 (Next.js 16.5 upgrade); behaviour unchanged
-    setChooserOpen(false);
-    setOpenDialogType(null);
-    setPendingDelete(null);
-    setError(undefined);
-    if (useQuickCaptureStore.getState().activeOverlay === "entry") {
-      useQuickCaptureStore.getState().setActiveOverlay(null);
-    }
     if (pendingNodeMove !== null) handleNodeMoveCancel();
     if (pendingAncestorMove !== null) handleAncestorMoveCancel();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [unavailable]);
+  }, [unavailable, pendingNodeMove, pendingAncestorMove, handleNodeMoveCancel, handleAncestorMoveCancel]);
 
   function openAdd(context: PlacementContext) {
     setPlacementContext(context);
@@ -477,29 +457,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     }
   }
 
-  async function handleDeleteConfirm() {
-    if (!pendingDelete) {
-      return;
-    }
-
-    if (pendingDelete.type === "node") {
-      await softDeleteNode(pendingDelete.id).catch(dropReportedFailure);
-    } else {
-      await softDeleteBit(pendingDelete.id).catch(dropReportedFailure);
-    }
-
-    setPendingDelete(null);
-  }
-
-  const deleteFlowValue = useMemo<DeleteFlowContextValue>(
-    () => ({
-      requestDelete: (item) => setPendingDelete(item),
-    }),
-    [],
-  );
-
   return (
-    <DeleteFlowContext.Provider value={deleteFlowValue}>
       <DndContext
         collisionDetection={gridCollisionDetection}
         // The toast stack turns translucent and lets the pointer through while a
@@ -511,10 +469,8 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
         }}
         onDragEnd={async (event) => {
           setToastDragActive(false);
-          const deleteRequest = await handleDragEnd(event);
-          if (deleteRequest) {
-            setPendingDelete(deleteRequest);
-          }
+          const dropped = await handleDragEnd(event);
+          if (dropped) await moveToTrash(dropped);
         }}
         onDragOver={handleDragOver}
         onDragStart={(event) => {
@@ -619,11 +575,6 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
               requireParent={createTarget?.requireParent ?? false}
               defaultParentId={createTarget?.parentId ?? null}
             />
-            <DeleteConfirmDialog
-              onCancel={() => setPendingDelete(null)}
-              onConfirm={handleDeleteConfirm}
-              pendingDelete={pendingDelete}
-            />
             <Dialog
               open={pendingNodeMove !== null}
               onOpenChange={(open) => {
@@ -703,6 +654,5 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
         </main>
       </div>
       </DndContext>
-    </DeleteFlowContext.Provider>
   );
 }

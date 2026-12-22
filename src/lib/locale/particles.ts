@@ -34,3 +34,19 @@ export function particle(name: string, kind: ParticleKind): string {
 export function quoted(name: string, kind: ParticleKind): string {
   return `'${name}'${particle(name, kind)}`;
 }
+
+const KINDS = Object.keys(FORMS) as ParticleKind[];
+const NAME_SLOT = "'{이름}'";
+
+/**
+ * Settles the particle a copy template writes in its paired form after the quoted name slot
+ * (`'{이름}'을(를)`), for the name that will fill the slot. The slot itself stays.
+ */
+export function settleParticle(template: string, name: string): string {
+  const at = template.indexOf(NAME_SLOT);
+  if (at === -1) return template;
+  const end = at + NAME_SLOT.length;
+  const kind = KINDS.find((candidate) => template.startsWith(FORMS[candidate][2], end));
+  if (kind === undefined) return template;
+  return template.slice(0, end) + particle(name, kind) + template.slice(end + FORMS[kind][2].length);
+}

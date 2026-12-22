@@ -523,6 +523,8 @@ describe("ordinary writes (Task 231)", () => {
         "unknown-before-send",
         "unknown-after-commit",
         "rejected",
+        // A restore's refusal other than the full Grid (Phase 60, Task 286).
+        ...(method === "restoreNode" || method === "restoreBit" ? ["rejected-not-found"] : []),
       ]);
     }
   });
@@ -568,6 +570,17 @@ describe("ordinary writes (Task 231)", () => {
       const trashed = (await client.rpc("soft_delete_bit" as never, {} as never)) as unknown as { data: unknown };
       expect(moved.data).toMatchObject({ status: "rejected", changes: {}, rejection: { code: "cell_taken" } });
       expect(trashed.data).toMatchObject({ rejection: { code: "not_found" } });
+      expect(rpc).not.toHaveBeenCalled();
+    });
+
+    it("a restore answers grid_full or, forced as another reason, not_found", async () => {
+      const { rpc, client } = setup();
+      queue("restoreNode", "rejected");
+      queue("restoreBit", "rejected-not-found");
+      const full = (await client.rpc("restore_node" as never, {} as never)) as unknown as { data: unknown };
+      const other = (await client.rpc("restore_bit" as never, {} as never)) as unknown as { data: unknown };
+      expect(full.data).toMatchObject({ status: "rejected", rejection: { code: "grid_full" } });
+      expect(other.data).toMatchObject({ status: "rejected", rejection: { code: "not_found" } });
       expect(rpc).not.toHaveBeenCalled();
     });
 

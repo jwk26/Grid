@@ -46,6 +46,8 @@ export type DragActiveItem = {
   type: "node" | "bit" | "chunk";
   parentId?: string;
   title: string;
+  /** A built-in Node (Inbox, Archive): it never goes to Trash, so the sidebar shows no target for it. */
+  builtIn?: boolean;
 } | null;
 
 export type TriageDragKind =
@@ -1026,7 +1028,7 @@ export function useTriageDnd(
 export function useDnd(): {
   sensors: ReturnType<typeof useSensors>;
   handleDragStart: (event: DragStartEvent) => void;
-  handleDragEnd: (event: DragEndEvent) => Promise<{ id: string; type: "node" | "bit"; title: string } | undefined>;
+  handleDragEnd: (event: DragEndEvent) => Promise<{ id: string; type: "node" | "bit" } | undefined>;
   handleDragCancel: () => void;
   handleDragOver: (event: DragOverEvent) => void;
   handleConflictUpdateParent: () => Promise<void>;
@@ -1072,6 +1074,7 @@ export function useDnd(): {
       type: current.type,
       parentId: current.parentId,
       title: current.title ?? "",
+      builtIn: current.builtIn === true,
     });
   };
 
@@ -1201,7 +1204,7 @@ export function useDnd(): {
       if (dropData.kind === "grid-delete-drop") {
         if (!dragItem) return undefined;
         if (dragItem.type === "node" || dragItem.type === "bit") {
-          return { id: dragItem.id, type: dragItem.type, title: dragItem.title };
+          return { id: dragItem.id, type: dragItem.type };
         }
         return undefined;
       }

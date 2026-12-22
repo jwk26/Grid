@@ -293,6 +293,9 @@ export class SnapshotStore {
   /** The rows the server last answered with, without any pending write shown on top. */
   getBase = (): AccountView => this.base;
 
+  /** Goes up at each reset: an account was left, and answers to its requests no longer count. */
+  getEpoch = (): number => this.epoch;
+
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);

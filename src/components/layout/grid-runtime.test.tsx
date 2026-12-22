@@ -13,7 +13,7 @@ import type { Bit, Node } from "@/types";
 import * as nodeGridPage from "@/app/(grid)/grid/[nodeId]/page";
 import { NodeGridBody } from "./node-grid-body";
 import { useAddFlow } from "./add-flow-context";
-import { GridRuntime, useDeleteFlow } from "./grid-runtime";
+import { GridRuntime } from "./grid-runtime";
 
 function fullGrid(): Set<string> {
   const keys = new Set<string>();
@@ -53,8 +53,7 @@ const getDataStoreMock = vi.hoisted(() => vi.fn());
 const getGridOccupancyMock = vi.hoisted(() => vi.fn());
 const createNodeMock = vi.hoisted(() => vi.fn());
 const createBitMock = vi.hoisted(() => vi.fn());
-const softDeleteNodeMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
-const softDeleteBitMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const moveToTrashMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const toastErrorMock = vi.hoisted(() => vi.fn());
 // The toast helper raises every toast through `toast.custom()` (Task 282): a custom call counts as
 // a toast here, so the "no toast" checks can fail.
@@ -162,8 +161,7 @@ vi.mock("@/hooks/use-grid-actions", () => ({
     getGridOccupancy: getGridOccupancyMock,
     createNode: createNodeMock,
     createBit: createBitMock,
-    softDeleteNode: softDeleteNodeMock,
-    softDeleteBit: softDeleteBitMock,
+    moveToTrash: moveToTrashMock,
   }),
 }));
 
@@ -473,7 +471,6 @@ function createNode(overrides: Partial<Node>): Node {
 
 function RuntimeProbe() {
   const { openAddAtCell } = useAddFlow();
-  const { requestDelete } = useDeleteFlow();
 
   return (
     <div>
@@ -490,20 +487,6 @@ function RuntimeProbe() {
         type="button"
       >
         Add at top-left cell
-      </button>
-      <button
-        aria-label="request-bit-delete"
-        onClick={() => requestDelete({ id: "bit-1", type: "bit", title: "Ship launch" })}
-        type="button"
-      >
-        Delete bit
-      </button>
-      <button
-        aria-label="request-node-delete"
-        onClick={() => requestDelete({ id: "node-1", type: "node", title: "Roadmap" })}
-        type="button"
-      >
-        Delete node
       </button>
     </div>
   );
@@ -639,7 +622,7 @@ describe("GridRuntime", () => {
     vi.unstubAllGlobals();
   });
 
-  it("creates a root node from sidebar add and confirms bit deletion through context", async () => {
+  it("creates a root node from sidebar add", async () => {
     const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
 
     useParamsMock.mockReturnValue({});
@@ -688,35 +671,33 @@ describe("GridRuntime", () => {
     });
     expect(getGridOccupancyMock).toHaveBeenCalledWith(null);
     expect(vi.mocked(findNearestEmptyCell)).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByLabelText("request-bit-delete"));
-    expect(
-      screen.getByText("This action cannot be undone."),
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
-
-    await waitFor(() => {
-      expect(softDeleteBitMock).toHaveBeenCalledWith("bit-1");
-    });
   });
 
-  it("closes the delete confirmation at once, before the server answers (Task 231)", async () => {
-    softDeleteBitMock.mockImplementationOnce(() => new Promise<void>(() => undefined));
+  it("moves a card dropped on the sidebar's target to Trash at once, with no dialog (Phase 60)", async () => {
     useParamsMock.mockReturnValue({});
     useNodeMock.mockReturnValue(null);
+    const item = { id: "bit-1", type: "bit" };
+    useDndMock.mockReturnValue({
+      sensors: [],
+      activeItem: null,
+      handleDragStart: vi.fn(),
+      handleDragEnd: vi.fn(async () => item),
+      handleDragOver: vi.fn(),
+      pendingNodeMove: null,
+      pendingAncestorMove: null,
+    });
     render(
       <GridRuntime>
         <RuntimeProbe />
       </GridRuntime>,
     );
 
-    fireEvent.click(screen.getByLabelText("request-bit-delete"));
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
-
-    await waitFor(() => {
-      expect(screen.queryByText("This action cannot be undone.")).not.toBeInTheDocument();
+    await act(async () => {
+      await dndContextProps.current?.onDragEnd?.({ active: { id: "draggable-bit-1" } });
     });
-    expect(softDeleteBitMock).toHaveBeenCalledWith("bit-1");
+
+    expect(moveToTrashMock).toHaveBeenCalledWith(item);
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("renders TriageWorkspace for Inbox system nodes without escaping the shell", () => {
@@ -2351,14 +2332,6 @@ describe("GridRuntime", () => {
           </GridRuntime>,
         );
         expect(screen.queryByTestId("create-item-chooser")).not.toBeInTheDocument();
-      });
-
-      it("closes the delete confirmation", () => {
-        const { rerender } = renderRuntime();
-        fireEvent.click(screen.getByLabelText("request-node-delete"));
-        expect(screen.getByRole("alertdialog")).toBeInTheDocument();
-        flip(rerender);
-        expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
       });
 
       it("closes both move confirmations through their cancel handlers so the drag rolls back", () => {

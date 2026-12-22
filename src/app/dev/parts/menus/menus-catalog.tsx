@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { pickCopy } from "@/lib/copy/resource";
-import { TOAST_PART_COPY, toastCopy, type ToastRow } from "@/lib/copy/feedback";
+import { TOAST_PART_COPY, toastCopy, trashToastRows, TRASH_TOAST_COPY, type ToastRow } from "@/lib/copy/feedback";
 import {
   closeToast,
   replaceToast,
@@ -113,29 +113,30 @@ function MenuSpecimen({ state }: { state: MenuState }) {
   );
 }
 
-// Sample sentences of the toasts with an action, from the copy table's 확정 (알림-2, 알림-3, 휴지통-4,
-// 상태-2). Task 286 moves these rows into the resources; the specimens read them from there then.
-const SAMPLE: Record<Language, { one: string; many: string; failed: string; retry: string }> = {
-  ko: {
-    one: "'보고서'를 휴지통으로 옮겼어요",
-    many: "'개발' 외 3개를 휴지통으로 옮겼어요",
-    failed: "'보고서'를 복원하지 못했어요. 아직 휴지통에 있어요.",
-    retry: "재시도",
-  },
-  en: {
-    one: "Moved 'Report' to Trash",
-    many: "Moved 'Development' and 3 more to Trash",
-    failed: "Couldn't restore 'Report'. It's still in Trash.",
-    retry: "Retry",
-  },
+// The items the specimens name; their sentences are the copy table's rows, from the resources.
+const SAMPLE: Record<Language, { one: string; many: string }> = {
+  ko: { one: "보고서", many: "개발" },
+  en: { one: "Report", many: "Development" },
 };
+const SAMPLE_INSIDE = 3;
+
+function sampleTexts(language: Language) {
+  const rows = trashToastRows(language);
+  const { one, many } = SAMPLE[language];
+  return {
+    one: rows.moved.single(one, 0),
+    many: rows.moved.single(many, SAMPLE_INSIDE),
+    failed: rows.restoreFailed.single(one),
+    retry: pickCopy(TRASH_TOAST_COPY, language).retry,
+  };
+}
 
 const SPECIMEN_TIMER = { duration: 6000, run: 0, value: 0.6 };
 const UNDOING_MS = 1500;
 
 /** An Undo toast on the real stack. Pressed, it undoes for a moment, then closes, fails or stays. */
 function raiseUndo(language: Language, text: "one" | "many", end: "closes" | "fails" | "stays" = "closes") {
-  const sample = SAMPLE[language];
+  const sample = sampleTexts(language);
   const row = (key: "one" | "many" | "failed"): ToastRow => ({
     key: "catalog-sample",
     tone: key === "failed" ? "failure" : "success",
@@ -169,6 +170,18 @@ const RAISE: { label: string; raise: (language: Language) => void }[] = [
   { label: "undo", raise: (language) => raiseUndo(language, "one") },
   { label: "undo, many", raise: (language) => raiseUndo(language, "many") },
   { label: "undo that fails, then retry", raise: (language) => raiseUndo(language, "one", "fails") },
+  {
+    label: "undone into the nearest cell",
+    raise: (language) => showToastIn(language, trashToastRows(language).nearestCell, SAMPLE[language].one),
+  },
+  {
+    label: "undo into a full grid",
+    raise: (language) => showToastIn(language, trashToastRows(language).gridFull, SAMPLE[language].one),
+  },
+  {
+    label: "move to Trash failed (press twice to count)",
+    raise: (language) => showToastIn(language, trashToastRows(language).rolledBack, SAMPLE[language].one),
+  },
   {
     label: "stack: wide behind narrow",
     raise: (language) => {
@@ -210,6 +223,7 @@ export function MenusCatalog() {
   const copy = useScreenCopy(COMMON_COPY);
   const language = useScreenLanguage();
   const part = pickCopy(TOAST_PART_COPY, language);
+  const sample = sampleTexts(language);
 
   return (
     <div className="h-screen overflow-auto" data-parts-catalog={PARTS_CATALOG_MARKER} style={{ background: "var(--page-bg)" }}>
@@ -243,7 +257,7 @@ export function MenusCatalog() {
               <ToastPart
                 tone="success"
                 glyph="trash"
-                text={SAMPLE[language].one}
+                text={sample.one}
                 language={language}
                 action={{ label: part.undo, onPress: () => {} }}
                 timer={SPECIMEN_TIMER}
@@ -254,7 +268,7 @@ export function MenusCatalog() {
               <ToastPart
                 tone="success"
                 glyph="trash"
-                text={SAMPLE[language].many}
+                text={sample.many}
                 language={language}
                 action={{ label: part.undo, onPress: () => {} }}
                 timer={SPECIMEN_TIMER}
@@ -267,7 +281,7 @@ export function MenusCatalog() {
                   <ToastPart
                     tone="success"
                     glyph="trash"
-                    text={SAMPLE[language].one}
+                    text={sample.one}
                     language={language}
                     action={{ label: part.undo, onPress: () => {} }}
                     actionProps={{ [`data-${state}`]: "" }}
@@ -284,9 +298,9 @@ export function MenusCatalog() {
               <Caption>failure with Retry</Caption>
               <ToastPart
                 tone="failure"
-                text={SAMPLE[language].failed}
+                text={sample.failed}
                 language={language}
-                action={{ label: SAMPLE[language].retry, onPress: () => {} }}
+                action={{ label: sample.retry, onPress: () => {} }}
                 timer={SPECIMEN_TIMER}
               />
             </div>

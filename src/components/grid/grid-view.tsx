@@ -92,6 +92,7 @@ function DraggableNodeCard({
       type: "node",
       parentId: node.parentId ?? undefined,
       title: node.title,
+      builtIn: node.systemRole !== null,
     },
   });
   const { setNodeRef: setDropNodeRef } = useDroppable({
@@ -188,7 +189,7 @@ export function GridView({
   level: number;
   parentColor?: string;
   onAddAtCell?: (x: number, y: number) => void;
-  onDelete?: (item: { id: string; type: "node" | "bit"; title: string }) => void;
+  onDelete?: (item: { id: string; type: "node" | "bit" }) => void;
   onNodeEditClick?: (node: Node) => void;
 }) {
   const pathname = usePathname();
@@ -252,7 +253,7 @@ export function GridView({
                           : () => router.push(`/grid/${item.id}`)
                       }
                       onDelete={() =>
-                        onDelete?.({ id: item.id, type: "node", title: item.title })
+                        onDelete?.({ id: item.id, type: "node" })
                       }
                     />
                   </motion.div>
@@ -271,7 +272,7 @@ export function GridView({
                       bit={item}
                       onClick={() => router.push(`${pathname}?bit=${item.id}`)}
                       onDelete={() =>
-                        onDelete?.({ id: item.id, type: "bit", title: item.title })
+                        onDelete?.({ id: item.id, type: "bit" })
                       }
                       parentColor={parentColor}
                     />

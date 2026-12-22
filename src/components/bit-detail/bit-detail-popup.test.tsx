@@ -1,5 +1,5 @@
 import { toastCopy } from "@/lib/copy/feedback";
-import { WriteOfflineError, WriteRejectedError } from "@/lib/db/write-errors";
+import { WriteRejectedError } from "@/lib/db/write-errors";
 import { getConnectionMonitor } from "@/lib/db/connection";
 import { markReported } from "@/lib/db/write-failure";
 import "@testing-library/jest-dom/vitest";
@@ -16,7 +16,7 @@ vi.mock("@/lib/feedback/toast", () => ({ showToast: showToastMock }));
 const useBitDetailMock = vi.hoisted(() => vi.fn());
 const updateBitMock = vi.hoisted(() => vi.fn(async () => undefined));
 const updateNodeMock = vi.hoisted(() => vi.fn(async () => undefined));
-const softDeleteBitMock = vi.hoisted(() => vi.fn(async () => undefined));
+const moveToTrashMock = vi.hoisted(() => vi.fn(async () => undefined));
 const promoteBitToNodeMock = vi.hoisted(() => vi.fn(async () => undefined));
 
 type DivProps = PropsWithChildren<ComponentPropsWithoutRef<"div">>;
@@ -53,7 +53,7 @@ vi.mock("@/hooks/use-bit-detail-actions", () => ({
   useBitDetailActions: () => ({
     updateBit: updateBitMock,
     updateNode: updateNodeMock,
-    softDeleteBit: softDeleteBitMock,
+    moveToTrash: moveToTrashMock,
     promoteBitToNode: promoteBitToNodeMock,
   }),
 }));
@@ -281,9 +281,32 @@ describe("BitDetailPopup", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("shows the saved text when the same Bit is opened again, not what was typed before", () => {
+    mockBitDetail(createBit({ title: "Saved" }), [], createNode({ level: 1 }));
+    const { rerender } = render(<BitDetailPopup />);
+    const title = () => screen.getByLabelText<HTMLInputElement>("Bit title");
+    fireEvent.change(title(), { target: { value: "Typed, then rolled back" } });
+
+    useBitDetailMock.mockReturnValue({ bit: null, chunks: [], parentNode: null, isOpen: false, unavailable: false, close: closeMock });
+    rerender(<BitDetailPopup />);
+    mockBitDetail(createBit({ title: "Saved" }), [], createNode({ level: 1 }));
+    rerender(<BitDetailPopup />);
+
+    expect(title().value).toBe("Saved");
+  });
+
+  it("keeps what is typed while the same Bit's other fields change", () => {
+    mockBitDetail(createBit({ title: "Saved" }), [], createNode({ level: 1 }));
+    const { rerender } = render(<BitDetailPopup />);
+    fireEvent.change(screen.getByLabelText("Bit title"), { target: { value: "Typing" } });
+    mockBitDetail(createBit({ title: "Saved", priority: "high" }), [], createNode({ level: 1 }));
+    rerender(<BitDetailPopup />);
+    expect(screen.getByLabelText<HTMLInputElement>("Bit title").value).toBe("Typing");
+  });
+
   it("closes at once on Move to trash, before the server answers (Task 231)", async () => {
     mockBitDetail(createBit(), [], createNode({ level: 1 }));
-    softDeleteBitMock.mockImplementationOnce(() => new Promise<undefined>(() => undefined));
+    moveToTrashMock.mockImplementationOnce(() => new Promise<undefined>(() => undefined));
     closeMock.mockClear();
 
     render(<BitDetailPopup />);
@@ -294,14 +317,13 @@ describe("BitDetailPopup", () => {
 
   it("stays open on Move to trash while offline: the gate stops the write, nothing changes", async () => {
     mockBitDetail(createBit(), [], createNode({ level: 1 }));
-    softDeleteBitMock.mockRejectedValueOnce(markReported(new WriteOfflineError()));
     closeMock.mockClear();
     getConnectionMonitor().setForced("offline");
     try {
       render(<BitDetailPopup />);
       fireEvent.click(screen.getByText("Move to trash"));
       await act(async () => {});
-      expect(softDeleteBitMock).toHaveBeenCalled();
+      expect(moveToTrashMock).toHaveBeenCalled();
       expect(closeMock).not.toHaveBeenCalled();
     } finally {
       getConnectionMonitor().setForced(null);
