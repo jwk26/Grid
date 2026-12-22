@@ -30,8 +30,8 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 ## Task 285 — The toast with Undo and the line timer
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 285 acceptance (the advisory review's items are applied)
+- Status: Accepted
+- Next: none (Task 286 follows)
 - Open: none
 
 ### Log
@@ -75,6 +75,7 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 - Task 286 note: in the real app, press Undo with the create dialog open and with a card's `⋯` menu open: Undo runs and the dialog keeps its typed text.
 - Advisory finding 1 fixed: the stack takes the pointer over a modal layer (not during a drag) and is a branch of Radix's layers, one place for dialog, alert, menu and popover; `entry-surface.tsx`, which closes on its own outside press, had the same defect and is fixed too. Finding 2 is mi-3. Short `expert` review (R1): 2 low findings.
 - Decision: SPEC Toasts says that every toast has a × except while undoing; Task 288 checks where the focus goes after an Undo by keyboard (user, 2026-12-22). Reflected in the commit of this entry.
+- Decision: Task 285 accepted (user, 2026-12-22).
 
 ### Checkpoint
 - Stage 1 — Changed: the toast helper (`toast.tsx`, `toast-pause.ts`), the part and its line timer (`toast-part.tsx`, `line-timer.tsx`), the toaster and `use-toast-place.ts`, `parts.css` and `globals.css`, 알림-1 and 알림-4, the menus catalog, `maps/parts.json`, DESIGN_TOKENS and SPEC rows.

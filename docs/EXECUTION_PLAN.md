@@ -1448,7 +1448,7 @@ judgments planned (285: 1, 287: 2, 288: 2, 289: 1, 290: 2), 48 comparisons.
   is open is read when it comes and recorded in one ledger line by the test
   in [Phase 59](#phase-59--nextjs-security-release-only-if-needed).
 
-### Task 285: [ ] The toast with Undo and the line timer
+### Task 285: [x] The toast with Undo and the line timer
 
 **Files and actions:**
 - `src/components/feedback/toast-part.tsx`, `app-toaster.tsx`, the toast CSS
