@@ -583,12 +583,15 @@ export function createSupabaseStore(
       throw markReported(new WriteOfflineError());
     }
     const sendRequest = () => call(client());
+    // An answer that comes after the account was left is told to nobody, here or in a caller: no
+    // toast names an item of it.
     const account = snapshot.getEpoch();
-    // Tells the feedback layer once and marks the error, so a caller can drop it. Once the account
-    // was left, nothing is told: no toast names an item of it.
+    const dropIfLeft = () => {
+      if (snapshot.getEpoch() !== account) throw markReported(new Error("The account was left before the answer"));
+    };
+    // Tells the feedback layer once and marks the error, so a caller can drop it.
     const report = <E extends Error>(error: E, extra?: Partial<WriteFailure>): E => {
       if (!failure) return error;
-      if (snapshot.getEpoch() !== account) return markReported(error);
       const { conflictDialog: _own, ...told } = failure;
       void _own;
       storeOptions.reportFailure?.({ ...told, ...extra });
@@ -598,6 +601,7 @@ export function createSupabaseStore(
       effects.length > 0
         ? await snapshot.write({ key, effects, send: sendRequest })
         : await snapshot.command({ key, send: sendRequest });
+    dropIfLeft();
     switch (outcome.outcome) {
       case "applied":
         return outcome.envelope as Envelope;
@@ -622,6 +626,7 @@ export function createSupabaseStore(
       case "unknown": {
         if (isKept === null) throw new WriteOutcomeUnknownError();
         const kept = await keptAfterRefetch(isKept, outcome.refetched);
+        dropIfLeft();
         const unknown = new WriteOutcomeUnknownError(kept);
         throw kept === false ? report(unknown) : unknown;
       }

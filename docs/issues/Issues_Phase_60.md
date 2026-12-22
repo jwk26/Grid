@@ -96,8 +96,8 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 ## Task 286 — Move to Trash with Undo
 
 ### Current state
-- Status: In Progress
-- Next: finish: full gate, then the `expert` finish review
+- Status: Implemented, awaiting acceptance
+- Next: Task 286 acceptance (first the advisory review, `/advise 286` in a fresh session)
 - Open: none
 
 ### Log
@@ -127,6 +127,10 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 - Side effect outside the task: Docker Desktop was closed by the user by mistake during the browser checks and opened again; local Supabase came back healthy, with no reset.
 - Question (#14, on the sheet): the wording of 알림-9 and 알림-10 (a move to Trash that failed) and of 알림-11 (undone into another cell), Korean and English, each A (recommended, built) or B. 알림-11 A repeats 휴지통-7's words and is longer than B.
 - Decision: Stage 1 accepted, with wording A for 알림-9, 알림-10 and 알림-11 in Korean and English (user, 2026-12-22). Reflected in `ko-copy.tsv`, the resources and SPEC, in the stage commit.
+- Finish review (`expert`, 2026-12-22): 5 findings (1 medium, 4 low), all fixed: 1 and 2 by closing every toast and telling nobody a late answer once the account was left; 3 and 4, the two known effects of the work plan, are now written in SPEC; 5 with a test over the real toast helper. The fixes had a short review (R1): 4 low findings, all fixed, and a recheck of those with no finding on them.
+- Phase 51 mi-1 seen again: `datastore.live-read.test.ts` "callers that ask before the account is ready share one store" failed once in the reviewer's own run, while the full gate ran beside it, and passed 8 of 8 times after; the message was not captured. Every gate run of this task passed. Neither the test nor `datastore.ts` is changed here. Its deferred row says a new failure reopens it: the user decides.
+- Trial #8: expert at work plan, stage 1, finish (and one short review of the finish fixes with a recheck) · workers 0 (the pure function and the copy rows were a few lines each; the rest was one coupled change) · visual rounds: rebuilt 0 / shown or explained 1.
+- Trial #14: followed (the wording was asked with pictures at a URL and what to look at).
 
 ### Checkpoint
 - Stage 1 — Changed: the owner `use-move-to-trash.ts`; `supabase-store.ts` (a restore's unknown outcome; nothing told once the account was left) and `snapshot-store.ts` (`getEpoch`); `count-inside.ts`; the trash rows in `feedback.ts`, `fillName`, `settleParticle`, `ko-copy.tsv`; `grid-runtime.tsx`, `bit-detail-popup.tsx`, `sidebar.tsx`, `grid-view.tsx`, `use-dnd.ts`, both Grid pages; `delete-confirm-dialog.tsx` removed; the state switch; the menus catalog; SPEC and the plan's Task 286.
@@ -135,3 +139,9 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 - Unresolved: none.
 - Lesson: a check that reads a toast right after the press can read it one frame early, before `sonner` redraws → wait for the next text, or read the request count, before calling it a defect.
 - Review: work plan 1–12 → applied (7, 8 as known effects); stage 1 1 left account's title in a failure toast (low, high, marked) → fixed; 2 Trash regression test missing (low, high, marked) → fixed; 3 two guards untested (low, high, marked) → fixed; 4 archived elsewhere announced as trashed (low, medium, marked) → fixed; 5 English of 휴지통-11 (low, medium, marked) → fixed; 6 `GridRuntime` not compiled (low, high, unmarked) → recorded; 7 plan text behind (low, high, unmarked) → fixed.
+- Finish — Changed since stage 1: `toast.tsx` (`closeAllToasts`), `snapshot-store.ts` (`onReset`), `session.ts`, `supabase-store.ts` (`dropIfLeft`), `use-trash-auto-cleanup.ts`, their tests, SPEC "Move to Trash and Undo". No change to the accepted wording or look.
+- Verified: full gate without `test:db` and `check:edge` (phase rule): `git diff --check` from the merge base, `pnpm test` 3757 passed, lint 0 errors / 9 warnings (baseline), typecheck, build with no development marker in it. Headless browser: the toast closes on a sign-out in this tab and in another one; after a request to delete the account only that request's own toast stays; the Undo flows again.
+- Please check: nothing new to look at.
+- Unresolved: none of this task; the Phase 51 mi-1 sighting above is the user's to judge.
+- Lesson: the Toaster sits outside the account's frame, so a toast that names an item outlives a sign-out → whatever raises a titled toast is checked against leaving the account both while it shows and while its answer is open.
+- Review: finish 1 shown toast outlives the account (medium, high, marked) → fixed; 2 late toasts of other callers (low, high, marked) → fixed; 3 deleted for good elsewhere (low, high, marked) → written in SPEC; 4 the 5-second restore window (low, high, marked) → written in SPEC; 5 no test with the real helper (low, medium, unmarked) → fixed; fix review 1 wiring untested (low, high, marked) → fixed; 2 cleanup's unhandled rejection (low, high, marked) → fixed; 3 and 4 SPEC wording (low, unmarked) → fixed; recheck 1 the Phase 51 mi-1 test failed once (low, low, unmarked) → recorded.

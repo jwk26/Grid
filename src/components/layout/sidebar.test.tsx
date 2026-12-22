@@ -275,7 +275,7 @@ vi.mock("@/lib/utils/bfs", () => ({
   findNearestEmptyCell: findNearestEmptyCellMock,
 }));
 
-vi.mock("@/lib/feedback/toast", () => ({ showToast: showToastMock }));
+vi.mock("@/lib/feedback/toast", () => ({ showToast: showToastMock, closeAllToasts: vi.fn() }));
 
 vi.mock("@/stores/edit-mode-store", () => ({
   useEditModeStore: (

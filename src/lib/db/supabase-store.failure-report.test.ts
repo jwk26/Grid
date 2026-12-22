@@ -219,6 +219,30 @@ describe("a write whose account was left before its answer tells nothing", () =>
     }
   });
 
+  it("a restore, whose caller shows its own toast: applied, refused, lost and not settled", async () => {
+    const answers = [ok({ status: "applied", result: null, changes: {} }), ok(rejected("grid_full")), NO_ANSWER];
+    for (const answer of answers) {
+      let end!: (result: RpcResult) => void;
+      const s = setup(() => new Promise<RpcResult>((resolve) => { end = resolve; }));
+      await s.snapshot.load();
+      const settled = settle(s.store.restoreBit(BIT));
+      s.snapshot.reset();
+      end(answer);
+      expect(isReportedFailure(await settled)).toBe(true);
+    }
+
+    // Left while the refetch after a lost answer is still open.
+    const s = setup(() => NO_ANSWER);
+    await s.snapshot.load();
+    let read!: () => void;
+    s.fetchSnapshot.mockImplementation(() => new Promise((resolve) => { read = () => resolve(s.rows()); }));
+    const settled = settle(s.store.restoreBit(BIT));
+    await vi.waitFor(() => expect(s.fetchSnapshot).toHaveBeenCalledTimes(2));
+    s.snapshot.reset();
+    read();
+    expect(isReportedFailure(await settled)).toBe(true);
+  });
+
   it("a write still queued behind another at the reset, never sent", async () => {
     let end!: (result: RpcResult) => void;
     const s = setup(() => new Promise<RpcResult>((resolve) => { end = resolve; }));

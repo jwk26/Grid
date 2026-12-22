@@ -229,6 +229,8 @@ export type SnapshotStoreOptions = {
    * (`account_deleting`). Not told for a store that was reset meanwhile.
    */
   onAccountRejection?: (code: AccountRejectionCode) => void;
+  /** Told at each reset: the account the store held was left. */
+  onReset?: () => void;
 };
 
 export type AccountRejectionCode = "account_missing" | "account_deleting";
@@ -265,6 +267,7 @@ export class SnapshotStore {
   private readonly requestTimeoutMs: number;
   private readonly onRequestResult: ((result: RequestResult) => void) | undefined;
   private readonly onAccountRejection: ((code: AccountRejectionCode) => void) | undefined;
+  private readonly onReset: (() => void) | undefined;
   private base: AccountView = emptyView();
   private status: StoreStatus = { phase: "empty" };
   private pending: PendingEntry[] = [];
@@ -284,6 +287,7 @@ export class SnapshotStore {
     this.requestTimeoutMs = options.requestTimeoutMs ?? REQUEST_TIMEOUT_MS;
     this.onRequestResult = options.onRequestResult;
     this.onAccountRejection = options.onAccountRejection;
+    this.onReset = options.onReset;
     this.state = this.computeState();
   }
 
@@ -538,6 +542,7 @@ export class SnapshotStore {
     this.inflight = null;
     this.backup.reset();
     this.publish();
+    this.onReset?.();
   }
 
   private setStatus(status: StoreStatus): void {

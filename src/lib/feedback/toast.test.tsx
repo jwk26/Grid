@@ -31,6 +31,7 @@ const sonner = vi.hoisted(() => {
 vi.mock("sonner", () => ({ toast: sonner.toast }));
 
 import {
+  closeAllToasts,
   closeToast,
   replaceToast,
   resetToasts,
@@ -457,5 +458,20 @@ describe("showActionToast", () => {
     showActionToast(undo("A"));
     partOf(last()).onClose?.();
     expect(dismissed()).toEqual([last().options.id]);
+  });
+});
+
+describe("closeAllToasts (Phase 60, Task 286)", () => {
+  it("closes every toast, one held on Undoing included, and a later answer to it raises nothing by itself", () => {
+    showToast(toastCopy.restoreSucceeded, "A");
+    const id = showActionToast({ language: "ko", row: rowOf("undo"), args: [], action: { label: "되돌리기", onPress: vi.fn() } });
+    setToastUndoing(id);
+    const raised = sonner.calls.length;
+
+    closeAllToasts();
+    expect(new Set(dismissed())).toEqual(new Set(sonner.calls.map((call) => call.options.id)));
+    closeToast(id);
+    vi.advanceTimersByTime(10_000);
+    expect(sonner.calls).toHaveLength(raised);
   });
 });

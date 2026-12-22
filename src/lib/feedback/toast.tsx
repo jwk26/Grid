@@ -162,6 +162,11 @@ export function closeToast(id: string) {
   close(id);
 }
 
+/** Closes every toast: the account they speak of was left, or is read again from the start. */
+export function closeAllToasts() {
+  for (const key of [...live.keys()]) close(key);
+}
+
 // Puts content into a key's toast and starts its clock over, raising the toast if it is not live.
 function put(key: string, duration: number, count: number, content: Content) {
   listen();

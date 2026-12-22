@@ -6,6 +6,7 @@ import { callCancelAccountDeletion, callDeleteMyAccount, callEnsureAccount } fro
 import { deletionFieldsOf, type DeletionClock } from "@/lib/auth/deletion-grace";
 import type { RestoreChannel } from "@/lib/backup/restore-channel";
 import { createRestoreChannel } from "@/lib/backup/restore-channel";
+import { closeAllToasts } from "@/lib/feedback/toast";
 import { getSupabaseClient, type GriddoSupabaseClient } from "@/lib/db/supabase-client";
 import { SnapshotStore, UnknownOutcomeError, type AccountRejectionCode, type Rejection } from "@/lib/db/snapshot-store";
 import { resetAppForUserChange } from "@/lib/auth/user-change";
@@ -90,6 +91,11 @@ export type SessionControllerOptions = {
    * app keeps for the old user's session starts over, e.g. the Inbox selection.
    */
   onUserChange?: () => void;
+  /**
+   * Told whenever the account's data is dropped: every user change, and an account screen (deleted,
+   * being deleted) too. The toasts naming its items close (SPEC §Move to Trash and Undo).
+   */
+  onAccountLeft?: () => void;
   /** Turnstile for the anonymous sign-in; none means no check (tests, and a local app without a site key). */
   captcha?: CaptchaProvider | null;
   /** The address bar, read and cleaned at entry; tests inject one. */
@@ -194,6 +200,7 @@ export function createSessionController(options: SessionControllerOptions) {
     },
     onRequestResult: (result) => options.connection?.report(result),
     onAccountRejection: (code) => showAccountState(code),
+    onReset: () => options.onAccountLeft?.(),
   });
 
   let state: EntryState = { phase: "entering" };
@@ -770,6 +777,7 @@ export function getSessionController(): SessionController {
       captcha: getAppTurnstile(),
       channel: createRestoreChannel(),
       onUserChange: resetAppForUserChange,
+      onAccountLeft: closeAllToasts,
     });
     const created = controller;
     bindConnectionEntry({ refetch: () => created.store.refetch(), isReady: () => created.getState().phase === "ready" });

@@ -70,6 +70,7 @@ function setup(
   const client = { auth, rpc } as never;
   const storage = memoryStorage();
   const onUserChange = vi.fn();
+  const onAccountLeft = vi.fn();
   const posted: ChannelMessage[] = [];
   let channelListener: ((m: ChannelMessage) => void) | null = null;
   const channel = {
@@ -83,6 +84,7 @@ function setup(
     getClient: () => client,
     storage,
     onUserChange,
+    onAccountLeft,
     channel,
     runExclusive: (_name, task) => task(),
     // Tests drive auth events directly, so the handler runs in the same tick.
@@ -92,6 +94,7 @@ function setup(
     auth,
     rpc,
     onUserChange,
+    onAccountLeft,
     posted,
     receive: (m: ChannelMessage) => channelListener?.(m),
     storage,
@@ -614,6 +617,23 @@ describe("sign-out and account deletion (Task 235)", () => {
     expect(t.controller.getVariant()).toBe("guest");
     expect(t.controller.getState()).toEqual({ phase: "ready" });
     expect(t.onUserChange).toHaveBeenCalled();
+  });
+
+  // Task 286: the toasts of an account go with it (SPEC Move to Trash and Undo).
+  it.each([
+    ["a sign-out", (t: ReturnType<typeof setup>) => void t.controller.signOut()],
+    ["an expiry", (t: ReturnType<typeof setup>) => t.emit("SIGNED_OUT", null)],
+    ["another user in another tab", (t: ReturnType<typeof setup>) => t.emit("SIGNED_IN", { id: "other", is_anonymous: false })],
+    ["a restore that replaced the account", (t: ReturnType<typeof setup>) => t.controller.reenter()],
+    ["an account found deleted by a write", (t: ReturnType<typeof setup>) =>
+      void t.store.command({ key: "account", send: async () => ({ status: "rejected", result: null, changes: {}, rejection: { code: "account_missing" } }) })],
+  ])("tells that the account was left on %s", async (_name, leave) => {
+    const t = setup({ session: { id: "oauth", anon: false } });
+    await t.controller.start();
+    t.onAccountLeft.mockClear();
+    leave(t);
+    await settle();
+    expect(t.onAccountLeft).toHaveBeenCalled();
   });
 
   it("an app-session reset happens on every user change: expiry, another tab's other user, another tab's sign-out", async () => {

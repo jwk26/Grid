@@ -578,8 +578,10 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
   the item is back in its cell; if the cell was taken meanwhile it is in the
   nearest free cell (the server's rule) and the toast turns into one that says
   so (알림-11, after 휴지통-7: a success, 4 seconds, no action). The item's cell
-  is read from its row in Trash when Undo is pressed, since a trash keeps it. Items trashed earlier on their own
-  stay in Trash, as with Restore. Failures: no empty cell, 휴지통-11, with no
+  is read from its row in Trash when Undo is pressed, since a trash keeps it. Items trashed
+  more than 5 seconds earlier on their own stay in Trash, as with Restore; what
+  is inside a Node and went to Trash within 5 seconds of it comes back with it (the server's
+  restore window). Failures: no empty cell, 휴지통-11, with no
   Retry; another failure, 휴지통-4 with 재시도 (상태-2) and the line timer.
   With no answer the toast stays "되돌리는 중…" until the snapshot refetch
   settles: the item back closes it (with the nearest-free-cell toast if its
@@ -590,8 +592,12 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
   the toast returns to the button that was pressed, Undo or 재시도, and starts a
   new 6 seconds, the line timer with it (user, 2026-12-22). An item no longer
   in the snapshot (deleted for good, or the account was left) sends nothing
-  and closes the toast; the same holds after an answer, so no toast names an
-  item of an account that was left (user, 2026-12-22). Nothing
+  and closes the toast (user, 2026-12-22); if it was deleted for good in
+  another tab and this one has not read that yet, 휴지통-4 shows once. When an
+  account is left or read again from the start (a sign-out, an expiry, another
+  user, an account screen, a restore that replaced it, a cancelled deletion),
+  every toast closes and an answer that comes later is told to nobody, so no
+  toast names an item of it. Nothing
   is ever resent: 재시도 is the user's press after the refetch settled that
   the restore did not apply (user, 2026-12-21, D3). Undo works from any page
   while its toast shows; after it, Restore in Trash does the same.
