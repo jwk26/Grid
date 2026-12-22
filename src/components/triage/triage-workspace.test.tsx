@@ -1738,10 +1738,16 @@ describe("TriageWorkspace", () => {
 
   it("hides the heading icons by default and shows them for neumorphism only", () => {
     expect(globalsCss).toMatch(/\.triage-shell__heading-icon \{ display: none; \}/);
-    const shown = globalsCss.match(/[^\n]*\n?[^\n{]*\[data-triage-role="breakdown-heading-icon"\][^{]*\{[^}]*display: block;/g) ?? [];
+    // Rule by rule: one expression over the whole file takes seconds on a busy machine (Phase 60 mi-5).
+    const rules = globalsCss.split("}").map((rule) => rule.split("{").slice(-2));
+    const shown = rules.filter(
+      ([selector, body]) => selector.includes('[data-triage-role="breakdown-heading-icon"]') && body?.includes("display: block;"),
+    );
     expect(shown).toHaveLength(1);
-    expect(shown[0]).toContain(':root[data-color-theme="neumorphism"]');
-    expect(globalsCss).not.toMatch(/color-theme="(?!neumorphism)[a-z-]+"\][^{]*heading-icon/);
+    expect(shown[0][0]).toContain(':root[data-color-theme="neumorphism"]');
+    for (const [selector] of rules.filter(([selector]) => selector.includes("heading-icon"))) {
+      expect(selector).not.toMatch(/color-theme="(?!neumorphism)[a-z-]+"\]/);
+    }
   });
 
   it("lays Node cards in an auto-fill grid of at least one card, at most two columns, in a column that never drops below one card", () => {

@@ -140,9 +140,17 @@ export function BitDetailPopup() {
     }
   }
 
-  // Opened by a menu's Edit: the title field takes the focus once the Bit is read.
+  // Opened by a menu's Edit: the title field takes the focus once the Bit is read,
+  // and the card gets it back when the window closes.
   useEffect(() => {
-    if ((bitId !== null || unavailable) && takeTitleFocus(bitId)) titleRef.current?.focus();
+    const wish = bitId !== null || unavailable ? takeTitleFocus(bitId) : null;
+    if (!wish) return;
+    titleRef.current?.focus();
+    return () => {
+      // The window may close by itself while the user is already somewhere else.
+      const isFree = document.activeElement === null || document.activeElement === document.body;
+      if (isFree && wish.opener instanceof HTMLElement) wish.opener.focus({ preventScroll: true });
+    };
   }, [bitId, unavailable]);
 
   useEffect(() => {

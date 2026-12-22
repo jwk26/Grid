@@ -53,10 +53,10 @@ it("opens a Bit's window by Edit with the wish to focus its title, and by Open w
   show();
   await choose(bitCard(), "수정");
   await waitFor(() => expect(push).toHaveBeenCalledWith("/grid/p?bit=b1"));
-  expect(takeTitleFocus("b1")).toBe(true);
+  expect(takeTitleFocus("b1")?.opener).toBe(bitCard());
   await choose(bitCard(), "열기");
   await waitFor(() => expect(push).toHaveBeenCalledTimes(2));
-  expect(takeTitleFocus("b1")).toBe(false);
+  expect(takeTitleFocus("b1")).toBeNull();
 });
 
 it("does not drag a Bit whose promotion waits for its answer", async () => {

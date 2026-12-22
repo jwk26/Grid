@@ -1107,10 +1107,13 @@ describe("External-removal panel long title and narrow Context (Task 179 Stage 4
   const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
 
   it("keeps an unbreakable destination title inside the panel in every theme (MI-4, shared rule)", () => {
-    const columnRules = [...css.matchAll(/([^{}]*\.external-removal-panel[^{}]*)\{([^{}]*)\}/g)].filter(([, , body]) => /grid-template-columns/.test(body));
+    // Rule by rule: one expression over the whole file takes seconds on a busy machine (Phase 60 mi-5).
+    const rules = css.split("}").map((rule) => rule.split("{").slice(-2));
+    const columnRules = rules.filter(([selector, body]) => selector.includes(".external-removal-panel") && body?.includes("grid-template-columns"));
     expect(columnRules.length, "only the shared panel rule sets its columns").toBe(1);
-    const wrapRules = [...css.matchAll(/([^{}]*\.external-removal-panel__(?:title|destination)[^{}]*)\{([^{}]*)\}/g)].filter(([, , body]) => /overflow-wrap/.test(body));
-    for (const [, , body] of wrapRules) expect(body).toContain("overflow-wrap: anywhere;");
+    const wrapRules = rules.filter(([selector, body]) => /\.external-removal-panel__(?:title|destination)/.test(selector) && body?.includes("overflow-wrap"));
+    expect(wrapRules).not.toHaveLength(0);
+    for (const [, body] of wrapRules) expect(body).toContain("overflow-wrap: anywhere;");
     expect(css).toMatch(/^\.external-removal-panel \{\s*grid-template-columns: minmax\(0, 1fr\);\s*\}/m);
     expect(css).toMatch(/^\.external-removal-panel__title,\s*\.external-removal-panel__destination \{\s*min-inline-size: 0;\s*overflow-wrap: anywhere;\s*\}/m);
   });

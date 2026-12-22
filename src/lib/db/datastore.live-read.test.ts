@@ -15,6 +15,9 @@ vi.mock("@/lib/feedback/offline-write", () => ({ reportOfflineWrite: () => undef
 vi.mock("@/lib/feedback/write-failure-toast", () => ({ reportWriteFailure: () => undefined }));
 vi.mock("@/lib/db/supabase-store", fakeSupabaseStore);
 
+// The default second runs out when the whole suite shares the machine (Phase 60 mi-7); a test has 5.
+const UNDER_LOAD = { timeout: 4000 };
+
 describe("liveRead helper", () => {
   beforeEach(() => {
     vi.resetModules();
@@ -38,7 +41,7 @@ describe("liveRead helper", () => {
     const observer = { next: vi.fn(), error: vi.fn() };
 
     liveRead(read).subscribe(observer);
-    await vi.waitFor(() => expect(innerSubscribe).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(innerSubscribe).toHaveBeenCalledTimes(1), UNDER_LOAD);
 
     expect(storeLiveRead).toHaveBeenCalledWith(read);
     expect(innerSubscribe).toHaveBeenCalledWith(observer);
@@ -59,7 +62,7 @@ describe("liveRead helper", () => {
     const { liveRead } = await import("@/lib/db/datastore");
 
     const subscription = liveRead(async () => 1).subscribe({ next: vi.fn() });
-    await vi.waitFor(() => expect(innerSubscribe).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(innerSubscribe).toHaveBeenCalledTimes(1), UNDER_LOAD);
     subscription.unsubscribe();
     subscription.unsubscribe();
 
@@ -76,7 +79,7 @@ describe("liveRead helper", () => {
     const observer = { next: vi.fn(), error: vi.fn() };
 
     liveRead(async () => 1).subscribe(observer);
-    await vi.waitFor(() => expect(observer.error).toHaveBeenCalledWith(failure));
+    await vi.waitFor(() => expect(observer.error).toHaveBeenCalledWith(failure), UNDER_LOAD);
     expect(observer.next).not.toHaveBeenCalled();
   });
 
@@ -88,7 +91,7 @@ describe("liveRead helper", () => {
     const { liveRead } = await import("@/lib/db/datastore");
     const observer = { next: vi.fn(), error: vi.fn() };
     liveRead(async () => 1).subscribe(observer);
-    await vi.waitFor(() => expect(observer.error).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(observer.error).toHaveBeenCalledTimes(1), UNDER_LOAD);
     expect(observer.next).not.toHaveBeenCalled();
 
     const closed = { next: vi.fn(), error: vi.fn() };

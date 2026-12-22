@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentPropsWithoutRef, PropsWithChildren } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { toastCopy } from "@/lib/copy/feedback";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import type { Node } from "@/types";
@@ -33,6 +34,8 @@ vi.mock("@/components/shared/date-first-deadline-picker", () => ({
 }));
 
 const updateNodeMock = vi.hoisted(() => vi.fn());
+const showToastMock = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/feedback/toast", () => ({ showToast: showToastMock }));
 
 vi.mock("@/hooks/use-node-actions", () => ({
   useNodeActions: () => ({
@@ -173,6 +176,43 @@ describe("EditNodeDialog", () => {
       const onOpenChange = save();
       await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
       expect(updateNodeMock.mock.calls[0][2]).toEqual({ report: false });
+    });
+
+    it("leaves the next Node's dialog alone when an earlier save is answered late", async () => {
+      let answer!: () => void;
+      updateNodeMock.mockReturnValueOnce(new Promise<void>((resolve) => (answer = resolve)));
+      const onOpenChange = vi.fn();
+      const dialog = (id: string, open: boolean) => (
+        <EditNodeDialog level={1} node={createNode({ id, level: 1, title: id })} onOpenChange={onOpenChange} open={open} />
+      );
+      const { rerender } = render(dialog("A", true));
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+      rerender(dialog("A", false));
+      rerender(dialog("B", true));
+      fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Typed for B" } });
+      expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+
+      await act(async () => answer());
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(screen.getByLabelText("Title")).toHaveValue("Typed for B");
+    });
+
+    it.each([
+      ["a refusal", "closed", new WriteRejectedError("rejected", { code: "rejected" }), 1],
+      ["a refusal", "left with its page", new WriteRejectedError("rejected", { code: "rejected" }), 1],
+      ["an outcome nobody knows", "closed", new WriteOutcomeUnknownError(null), 0],
+    ])("tells %s of a save whose dialog was %s by a toast, or not at all", async (_, end, error, toasts) => {
+      let refuse!: (error: Error) => void;
+      updateNodeMock.mockReturnValueOnce(new Promise<void>((_resolve, reject) => (refuse = reject)));
+      const dialog = (open: boolean) => <EditNodeDialog level={0} node={createNode({ title: "A" })} onOpenChange={vi.fn()} open={open} />;
+      const { rerender, unmount } = render(dialog(true));
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+      if (end === "closed") rerender(dialog(false));
+      else unmount();
+      showToastMock.mockClear();
+      await act(async () => refuse(error));
+      expect(showToastMock).toHaveBeenCalledTimes(toasts);
+      if (toasts) expect(showToastMock).toHaveBeenCalledWith(toastCopy.rolledBackEdit, "A");
     });
 
     it("shows the saved title inline and keeps the typed values", async () => {

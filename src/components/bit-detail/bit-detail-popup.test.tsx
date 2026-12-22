@@ -433,13 +433,54 @@ describe("BitDetailPopup", () => {
       expect(focusedTitle()).toBe(false);
     });
 
+    it("gives the focus back to what had it when the window closes", () => {
+      const bit = createBit();
+      const popup = () => (
+        <>
+          <button type="button">card</button>
+          <BitDetailPopup />
+        </>
+      );
+      mockBitDetail(null, [], null);
+      const { rerender } = render(popup());
+      screen.getByRole("button", { name: "card" }).focus();
+      wantTitleFocus(bit.id);
+      mockBitDetail(bit, [], createNode({}));
+      rerender(popup());
+      expect(focusedTitle()).toBe(true);
+      mockBitDetail(null, [], null);
+      rerender(popup());
+      expect(screen.getByRole("button", { name: "card" })).toHaveFocus();
+    });
+
+    it("leaves the focus where the user has moved it when the window closes by itself", () => {
+      const bit = createBit();
+      const page = () => (
+        <>
+          <button type="button">card</button>
+          <input aria-label="search" />
+          <BitDetailPopup />
+        </>
+      );
+      mockBitDetail(null, [], null);
+      const { rerender } = render(page());
+      screen.getByRole("button", { name: "card" }).focus();
+      wantTitleFocus(bit.id);
+      mockBitDetail(bit, [], createNode({}));
+      rerender(page());
+      screen.getByLabelText("search").focus();
+      mockBitDetail(null, [], null);
+      rerender(page());
+      expect(screen.getByLabelText("search")).toHaveFocus();
+    });
+
     it("leaves the title of another Bit alone, and forgets the wish", () => {
       const bit = createBit({ id: "other" });
       wantTitleFocus("wanted");
       mockBitDetail(bit, [], createNode({}));
       render(<BitDetailPopup />);
       expect(focusedTitle()).toBe(false);
-      expect(takeTitleFocus("wanted")).toBe(false);
+      expect(takeTitleFocus("wanted")).toBeNull();
     });
   });
 
