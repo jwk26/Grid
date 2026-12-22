@@ -787,6 +787,12 @@
    gap (a Toaster prop), at most three, swipe. These rules are outside the components layer because
    they must beat the stylesheet sonner injects at run time. */
 
+/* A modal window or menu turns the pointer off on `body`; the stack above it keeps its own, or a press
+   on Undo would fall through to the veil (a drag turns it off below). */
+.toast-stack[data-sonner-toaster] {
+  pointer-events: auto;
+}
+
 /* A folded stack is as wide as its front toast (Phase 57 mi-10, Task 285): the front one gives the
    list its width, and the back ones' boxes fill it on the toast surface, so a wider or narrower back
    toast shows an even edge. The part inside keeps its own width, since sonner measures there the

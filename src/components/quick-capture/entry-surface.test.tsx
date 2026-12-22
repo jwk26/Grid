@@ -95,4 +95,27 @@ describe("EntrySurface", () => {
 
     expect(onClose).toHaveBeenCalledTimes(2);
   });
+
+  it("stays open on a press in the toast stack above it", () => {
+    const onClose = vi.fn();
+    render(
+      <>
+        <EntrySurface
+          canCreateNode={true}
+          onClose={onClose}
+          onCreateBit={vi.fn()}
+          onCreateNode={vi.fn()}
+          onScratch={vi.fn()}
+          open={true}
+        />
+        <ol data-sonner-toaster="">
+          <li>
+            <button type="button">Undo</button>
+          </li>
+        </ol>
+      </>,
+    );
+    fireEvent.mouseDown(screen.getByRole("button", { name: "Undo" }));
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });

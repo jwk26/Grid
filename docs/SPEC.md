@@ -2095,7 +2095,11 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   changes to main", user 2026-11-16: one shared part, only where something
   can no longer be done when time runs out), which stops while the toast is
   paused and does not move under reduced motion; a toast that only informs
-  has a close button and no line timer. The look of a folded stack is
+  has no line timer. Every toast has a close button, one with Undo or Retry
+  included; only "되돌리는 중…" has none (user, 2026-12-22). The stack lies
+  above every open window and menu and can be pressed there, and a press on it
+  closes none of them; under a blocking full-window screen (the narrow-window
+  notice, the restoring screen, the deletion-grace dialog) it is inert. The look of a folded stack is
   DESIGN_TOKENS' (Phase 57 mi-10).
 - **Form** (F14): what did not happen, then what the screen shows now.
 - **Owner:** one shared toast helper (`src/lib/feedback/toast.tsx`) owns kinds,
@@ -2631,6 +2635,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/layout/account-button.tsx` *(Phase 47)*, `account-modal.tsx` *(Phase 48)* | Sidebar account icon with the connection badge; the guest and account modal |
 | `src/components/layout/backup-button.tsx`, `backup-dialog.tsx` *(Phase 52)*; `restoring-screen.tsx` *(Phase 53)*; `deletion-grace-dialog.tsx` *(Phase 54)* | The sidebar `Backup` button with its status dot and running motion, its guest and account dialog, the restoring screen, and the deletion-grace dialog ([Account backup](#account-backup)) |
 | `src/lib/feedback/toast.tsx` *(Phase 47; `.tsx` from Phase 57)* | Shared toast helper: kinds, counted bursts, timing (F13, F14); raises the toast part through `sonner`'s `toast.custom()`, in the caller's language (`showToast` English, `showToastIn`) (Task 282); toasts with an action, followed by one id through Undoing, replacement and close (`showActionToast`, `setToastUndoing`, `replaceToast`, `closeToast`; Task 285) |
+| `src/lib/feedback/toast-stack.ts` *(Phase 60)* | Whether an event's target is in the toast stack, for a surface that closes on a press outside itself (Task 285) |
 | `src/lib/feedback/toast-pause.ts` *(Phase 60)* | Whether the toasts' time stands still (pointer, focus, hidden tab), read by the helper's clock and the line timer (F14; Task 285) |
 | `src/lib/feedback/write-failure-toast.ts`, `create-refusal.ts`, `offline-write.ts` *(Phase 47)* | The rolled-back write toast; a create or edit dialog's inline refusal line; the offline write-attempt toast and `blockedWhileOffline()` for write entries outside `send()` (F18) |
 | `src/hooks/use-pending-action.ts`, `src/components/feedback/pending-loader.tsx` *(Phase 47)* | Group 3 controls: busy at once, a second press ignored, the F03 loader after `DISPLAY_DELAY_MS` |

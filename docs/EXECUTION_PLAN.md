@@ -1624,7 +1624,9 @@ after the refetch, its Restore button busy until then; the target absent while a
 dragged; the agent's isolated-browser checks of
 each observable line on local Supabase, with the development state
 switch's injections on `softDeleteNode`/`Bit` and `restoreNode`/`Bit` (armed
-last), Undo pressed after navigating to another page, Move to Trash from a
+last), Undo pressed after navigating to another page, Undo pressed with the
+create dialog open and with a card's `⋯` menu open (Undo runs, both stay open
+and the dialog keeps its typed text; Task 285's advisory review), Move to Trash from a
 window opened on the Calendar with Undo putting the Bit back in its Grid,
 and the Scratch exception in a Scratch's window; the browser check of `grid-runtime.tsx` and
 the Bit popup after their Phase 55 mi-1 disables are removed (Grid create,
@@ -1817,8 +1819,11 @@ edges, memory, first entry) and of the hook (one `tabIndex` 0, the drag's
 paths in the agent's isolated-browser checks (Tab, the four arrows, the
 context-menu key, `Shift+F10`, `Enter`, `Delete`, `Backspace`, `Esc`, a
 `Space` keyboard drag and its edge with the roving focus, `Esc` during the
-drag); `Delete` and `Backspace` doing nothing on a card whose Promote is
-waiting; Tab passing the Grid in one press on Home and on a Node's Grid that
+drag); where the focus goes after an Undo by keyboard: `Delete` on a card,
+`Alt+T`, Tab to Undo, `Enter`, checked while undoing, once the card is back
+(in its cell, and in another cell when its own was taken) and with a second
+toast still showing (user, 2026-12-22); `Delete` and `Backspace` doing nothing
+on a card whose Promote is waiting; Tab passing the Grid in one press on Home and on a Node's Grid that
 holds an overdue Bit and a Newly card; the focus ring of a cell partly
 covered by a wide Bit card, checked visible above the card; the comparison
 tool on the 17 comparisons and `main` at 1024×768 for the board-at-1920

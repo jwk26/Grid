@@ -1,19 +1,16 @@
 "use client";
 
+import { DismissableLayer } from "radix-ui/internal";
 import { useEffect, type CSSProperties } from "react";
 import { Toaster } from "sonner";
 import { useToastAnchor } from "@/hooks/use-toast-anchor";
 import { useToastPlace } from "@/hooks/use-toast-place";
 import { MAX_LIVE_TOASTS, setToastPaused } from "@/lib/feedback/toast";
 import { useToastFocusInside } from "@/lib/feedback/toast-pause";
+import { isInToastStack, TOAST_STACK_SELECTOR } from "@/lib/feedback/toast-stack";
 import { cn } from "@/lib/utils";
 
 const TOAST_GAP = 8;
-
-const STACK_SELECTOR = "[data-sonner-toaster]";
-
-const inStack = (node: EventTarget | null) =>
-  node instanceof Element && node.closest(STACK_SELECTOR) !== null;
 
 // The toast helper owns the time and pauses it while the pointer is over the stack or focus is
 // inside it (feedback F14). Document listeners keep sonner's own markup untouched.
@@ -22,36 +19,36 @@ function useStackPauseReports() {
     // A toast removed under the pointer or the focus often sends no `pointerout` or `focusout`,
     // so an event outside the stack, or a removal from it, checks where both really are.
     const recheck = () => {
-      const stack = document.querySelector(STACK_SELECTOR);
+      const stack = document.querySelector(TOAST_STACK_SELECTOR);
       setToastPaused("pointer", stack?.matches(":hover") ?? false);
-      setToastPaused("focus", inStack(document.activeElement));
+      setToastPaused("focus", isInToastStack(document.activeElement));
     };
     const pointerOver = (event: PointerEvent) => {
-      if (inStack(event.target)) setToastPaused("pointer", true);
+      if (isInToastStack(event.target)) setToastPaused("pointer", true);
       else setToastPaused("pointer", false);
     };
     const pointerOut = (event: PointerEvent) => {
-      if (inStack(event.target) && !inStack(event.relatedTarget)) setToastPaused("pointer", false);
+      if (isInToastStack(event.target) && !isInToastStack(event.relatedTarget)) setToastPaused("pointer", false);
     };
     const focusIn = (event: FocusEvent) => {
-      setToastPaused("focus", inStack(event.target));
+      setToastPaused("focus", isInToastStack(event.target));
     };
     const focusOut = (event: FocusEvent) => {
-      if (inStack(event.target) && !inStack(event.relatedTarget)) setToastPaused("focus", false);
+      if (isInToastStack(event.target) && !isInToastStack(event.relatedTarget)) setToastPaused("focus", false);
     };
     // A press outside lets focus leave a toast first, or sonner would take it back from what was
     // pressed. A menu trigger prevents its `pointerdown`, so no `mousedown` follows. A touch waits for
     // its `mousedown`, since it may still become a scroll, so a menu opened by touch is not covered.
     const releaseOutside = (event: PointerEvent | MouseEvent) => {
-      if (inStack(event.target) || ("pointerType" in event && event.pointerType === "touch")) return;
+      if (isInToastStack(event.target) || ("pointerType" in event && event.pointerType === "touch")) return;
       const focused = document.activeElement;
-      if (inStack(focused) && focused instanceof HTMLElement) focused.blur();
+      if (isInToastStack(focused) && focused instanceof HTMLElement) focused.blur();
     };
     // A pointer press takes no focus, so the user stays where they were typing, and focus alone never
     // keeps every toast's time standing still after the pointer has left. The press then no longer
     // clears a text selection either, and sonner does not swipe while there is one.
     const mouseDown = (event: MouseEvent) => {
-      if (inStack(event.target)) {
+      if (isInToastStack(event.target)) {
         event.preventDefault();
         if (!document.activeElement?.matches("input, textarea, [contenteditable]")) window.getSelection()?.removeAllRanges();
       } else releaseOutside(event);
@@ -94,18 +91,23 @@ export function AppToaster() {
   const focusInside = useToastFocusInside();
   useStackPauseReports();
 
+  // The stack is above every open window and menu, and its toasts can still be pressed there. As a
+  // branch it counts as inside each Radix layer, so a press on it closes none (Radix's own toast does
+  // the same).
   return (
-    <Toaster
-      className={cn("toast-stack", dragActive && "toast-stack-dragging")}
-      // sonner opens the stack for focus that arrives, but folds it over a focused toast when another
-      // one is raised in front of it.
-      expand={focusInside}
-      gap={TOAST_GAP}
-      mobileOffset={offset}
-      offset={offset}
-      position={place}
-      style={STACK_STYLE}
-      visibleToasts={MAX_LIVE_TOASTS}
-    />
+    <DismissableLayer.Branch asChild>
+      <Toaster
+        className={cn("toast-stack", dragActive && "toast-stack-dragging")}
+        // sonner opens the stack for focus that arrives, but folds it over a focused toast when another
+        // one is raised in front of it.
+        expand={focusInside}
+        gap={TOAST_GAP}
+        mobileOffset={offset}
+        offset={offset}
+        position={place}
+        style={STACK_STYLE}
+        visibleToasts={MAX_LIVE_TOASTS}
+      />
+    </DismissableLayer.Branch>
   );
 }

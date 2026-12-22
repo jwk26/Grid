@@ -95,6 +95,12 @@ describe("toast stylesheet (DP-FB-01; the ink toast of Task 279 Q4 A; the toast 
     expect(css).not.toMatch(/data-color-theme="[a-z-]+"\][^{]*toast/);
   });
 
+  it("takes the pointer over an open modal layer, and still not during a drag", () => {
+    const stack = ".toast-stack[data-sonner-toaster] {";
+    expect(rule(css, stack)).toContain("pointer-events: auto");
+    expect(css.indexOf(stack)).toBeLessThan(css.indexOf(".toast-stack-dragging[data-sonner-toaster] {"));
+  });
+
   it("makes the stack translucent and pointer-transparent during a drag", () => {
     const block = rule(css, ".toast-stack-dragging[data-sonner-toaster] {");
 

@@ -12,6 +12,7 @@ import {
   motionDuration,
   motionSpring,
 } from "@/lib/animations/motion-language";
+import { isInToastStack } from "@/lib/feedback/toast-stack";
 
 type EntrySurfaceProps = {
   open: boolean;
@@ -63,7 +64,8 @@ export function EntrySurface({
       if (
         target instanceof Node &&
         panelRef.current &&
-        !panelRef.current.contains(target)
+        !panelRef.current.contains(target) &&
+        !isInToastStack(target)
       ) {
         onClose();
       }

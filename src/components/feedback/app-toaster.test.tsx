@@ -3,6 +3,9 @@ import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppToaster } from "@/components/feedback/app-toaster";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toastCopy, type ToastRow } from "@/lib/copy/feedback";
 import { closeToast, resetToasts, showActionToast, showToast, showToastIn } from "@/lib/feedback/toast";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
@@ -13,6 +16,8 @@ import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 beforeEach(() => {
   useToastAnchorStore.getState().reset();
   resetToasts();
+  // jsdom has no pointer capture, which sonner takes on a press.
+  HTMLElement.prototype.setPointerCapture ??= () => {};
 });
 
 afterEach(() => {
@@ -246,6 +251,64 @@ describe("AppToaster", () => {
     expect(document.querySelector("button")).toHaveFocus();
     act(() => field.focus());
     expect(field).toHaveFocus();
+  });
+
+  // Radix counts a press outside an open layer as its dismissal.
+  it.each([
+    [
+      "dialog",
+      <Dialog defaultOpen key="dialog">
+        <DialogContent aria-describedby={undefined}>
+          <DialogTitle>Create</DialogTitle>
+          <input aria-label="title" defaultValue="typed" />
+        </DialogContent>
+      </Dialog>,
+    ],
+    [
+      "menu",
+      <DropdownMenu defaultOpen key="menu">
+        <DropdownMenuTrigger>open</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Edit</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    ],
+    [
+      "popover",
+      <Popover defaultOpen key="popover">
+        <PopoverTrigger>open</PopoverTrigger>
+        <PopoverContent aria-label="picker">date</PopoverContent>
+      </Popover>,
+    ],
+  ])("runs the action over an open %s and leaves it open", async (role, layer) => {
+    const onPress = vi.fn();
+    render(
+      <>
+        {layer}
+        <AppToaster />
+      </>,
+    );
+    await show(() => {
+      showActionToast({ language: "en", row: rowOf("moved", "success"), args: [], action: { label: "Undo", onPress } });
+    });
+    // Radix listens for the press from the next task on.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    const open = () => document.querySelector(role === "menu" ? '[role="menu"]' : '[role="dialog"]');
+    const undo = parts()[0].querySelector<HTMLElement>('[data-part="button"]')!;
+    expect(open()).toBeInTheDocument();
+    act(() => {
+      fireEvent.pointerDown(undo);
+      fireEvent.mouseDown(undo);
+      fireEvent.click(undo, { detail: 1 });
+    });
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(open()).toBeInTheDocument();
+
+    act(() => {
+      fireEvent.pointerDown(document.body);
+      fireEvent.click(document.body);
+    });
+    await waitFor(() => expect(open()).toBeNull());
   });
 
   it("shows at most three toasts", async () => {
