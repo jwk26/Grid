@@ -586,7 +586,8 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
   that settles nothing (it failed, or it answered while the request was still
   open) closes it with nothing (the connection display speaks for the
   connection; the user can check Trash). Offline, the offline toast shows and
-  the Undo toast returns to its Undo button with its timer running. Nothing
+  the Undo toast returns to its Undo button and starts a new 6 seconds, the
+  line timer with it (user, 2026-12-22). Nothing
   is ever resent: 재시도 is the user's press after the refetch settled that
   the restore did not apply (user, 2026-12-21, D3). Undo works from any page
   while its toast shows; after it, Restore in Trash does the same.

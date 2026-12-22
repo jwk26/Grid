@@ -1266,6 +1266,11 @@ rules.
     uses one fixed form the session only fills in (task, stop); (c) a `marked`
     finding (code path, trigger and consequence) is applied by default
     whatever its severity, and the session may not drop it alone.
+  - **Work plan review** (user, 2026-12-22; Phase 57's rule, which this plan
+    had not carried over): in every task (285–290) an `expert` reviews the
+    work plan before the user's go-ahead and before any code; the session
+    applies its findings under safeguard (c) and shows the user the revised
+    plan.
   - **R1 Review coverage.** Every commit that changes logic (run-task §5's
     list) has an `expert` review of that change before it is committed; the
     session never decides alone that a logic change needs none. A fix made
@@ -1419,8 +1424,9 @@ judgments planned (285: 1, 287: 2, 288: 2, 289: 1, 290: 2), 48 comparisons.
   armed last. User visual checks happen in the prepared window (CLAUDE.md Test
   data). The ledger counts the user visual judgments and the first-judgment
   pass rate (§5.4).
-- **Review:** trial #8 above; an `expert` review of every logic stage and of
-  every task's finish before acceptance.
+- **Review:** trial #8 above; an `expert` review of every task's work plan
+  before the go-ahead, of every logic stage and of every task's finish before
+  acceptance.
 - **Production:** no migration, so the merge is the deploy. After the merge,
   a short production check signed in, without writing: Home and a Grid load,
   a card's menu opens by right-click and by `…` and closes with `Esc`, the
@@ -1533,8 +1539,9 @@ timer; the 6 R4 pictures; the user's stage judgment (1).
   (back: closed, with the nearest-free-cell toast if the cell changed; still
   in Trash: 휴지통-4 with 재시도; a refetch that settles nothing, failed or
   answered while the request was still open: closed with nothing);
-  offline, the offline toast and the Undo toast back to its Undo button with
-  its timer running; never resent (D3). The owner refuses a built-in Node
+  offline, the offline toast and the Undo toast back to its Undo button,
+  starting a new 6 seconds with its line timer (user, 2026-12-22); never
+  resent (D3). The owner refuses a built-in Node
   before any write (D2).
 - `src/lib/db/supabase-store.ts` and tests: a restore (a group 3 command)
   with an unknown outcome waits for the snapshot refetch, as group 2 writes
@@ -1597,7 +1604,7 @@ shown as not kept brings the card back with the failure toast, and an
 unsettled one shows nothing and the app restores nothing; an Undo with no
 answer stays "되돌리는 중…" until the refetch, then closes (card back) or
 shows 휴지통-4 with 재시도 (still in Trash); Undo while offline shows the
-offline toast and the Undo button again; dragging the 아이디어 card shows no
+offline toast and the Undo button again with a new 6 seconds; dragging the 아이디어 card shows no
 "Drop here to delete" target.
 
 **Verification:** gate; unit tests of the counting function (nested Nodes,
@@ -1608,7 +1615,8 @@ the old cell and in another cell; `grid_full`; another failure with Retry;
 Undo never resent; the Undo toast not merged; an offline Move to Trash shows
 only the offline toast, the item staying and no Undo toast; the particle
 helper's choice in both toast rows; Undo with no answer settled by the
-refetch as back, still in Trash and unsettled; Undo offline; a built-in Node
+refetch as back, still in Trash and unsettled; Undo offline, with the new 6
+seconds; a built-in Node
 refused before any write); store tests of the restore's unknown outcome
 (`kept` true, false and null; never resent); a regression check that the
 Trash screen's restore with an unknown outcome shows the same toast as today,
