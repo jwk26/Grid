@@ -1,4 +1,5 @@
 import { APP_NAME } from "@/lib/constants";
+import { defineCopy } from "./resource";
 
 // Toast, app-state and blocking copy (SPEC §Feedback copy). Later tasks add
 // their sentences here.
@@ -233,16 +234,32 @@ export const RESTORING_COPY = {
   stepsLabel: "Restore steps",
 } as const;
 
+// The toast part's own strings (Phase 60, Task 285): 알림-1 and 알림-4 of the copy table, in the
+// language the toast was raised in.
+export interface ToastPartCopy {
+  undo: string;
+  undoing: string;
+}
+
+export const TOAST_PART_COPY = defineCopy<ToastPartCopy>({
+  undo: { ko: "되돌리기", en: "Undo" },
+  undoing: { ko: "되돌리는 중…", en: "Undoing…" },
+});
+
+/** The copy table's row of each key (`copy-table.test.ts`). */
+export const TOAST_PART_ROWS: Record<string, keyof ToastPartCopy> = { "알림-1": "undo", "알림-4": "undoing" };
+
 // Toasts (SPEC §Feedback copy, Toasts). A row is one kind of toast: `key` is what the toast helper
 // groups by (a repeat of a key while it is visible updates the one toast), `tone` belongs to the
 // key. `counted` is the form for a count above one; a row without it shows the latest single text.
 export type ToastTone = "success" | "failure" | "warning";
+export type ToastRowGlyph = "wifi-off" | "trash";
 
 export type ToastRow<Args extends unknown[] = []> = {
   key: string;
   tone: ToastTone;
   /** The icon the toast carries instead of its tone's default. */
-  glyph?: "wifi-off";
+  glyph?: ToastRowGlyph;
   single: (...args: Args) => string;
   counted?: (count: number) => string;
 };

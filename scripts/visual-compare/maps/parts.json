@@ -242,10 +242,45 @@
         "main": "self"
       },
       "entries": [
-        "toast-fail",
-        "toast-fail-icon",
-        "toast-fail-text",
-        "toast-fail-close"
+        "toast-undo",
+        "toast-undo-icon",
+        "toast-undo-text",
+        "toast-undo-action",
+        "toast-undo-close"
+      ],
+      "boardWidths": [
+        1920
+      ]
+    },
+    "toast-trash-many": {
+      "board": "#/toast/default/trash-many",
+      "main": "/dev/parts/menus",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "toast-undo-many",
+        "toast-undo-many-icon",
+        "toast-undo-many-text",
+        "toast-undo-many-action",
+        "toast-undo-many-close"
+      ],
+      "boardWidths": [
+        1920
+      ]
+    },
+    "toast-undoing": {
+      "board": "#/toast/default/undoing",
+      "main": "/dev/parts/menus",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "toast-undoing",
+        "toast-undoing-icon",
+        "toast-undoing-text"
       ],
       "boardWidths": [
         1920
@@ -825,65 +860,6 @@
       "parent": "toast-success"
     },
     {
-      "name": "toast-fail",
-      "kind": "chrome",
-      "board": {
-        "selector": ".mn-toast",
-        "key": "fixed",
-        "limit": 1
-      },
-      "main": {
-        "selector": "[data-specimen=toast-fail] [data-surface=toast]",
-        "key": "fixed",
-        "limit": 1
-      }
-    },
-    {
-      "name": "toast-fail-icon",
-      "kind": "chrome",
-      "board": {
-        "selector": ".mn-toast-ic",
-        "key": "fixed",
-        "limit": 1
-      },
-      "main": {
-        "selector": "[data-toast-icon]",
-        "key": "fixed",
-        "limit": 1
-      },
-      "parent": "toast-fail"
-    },
-    {
-      "name": "toast-fail-text",
-      "kind": "chrome",
-      "board": {
-        "selector": ".mn-toast-msg",
-        "key": "fixed",
-        "limit": 1
-      },
-      "main": {
-        "selector": "[data-slot=toast-text]",
-        "key": "fixed",
-        "limit": 1
-      },
-      "parent": "toast-fail"
-    },
-    {
-      "name": "toast-fail-close",
-      "kind": "chrome",
-      "board": {
-        "selector": ".mn-toast-x",
-        "key": "fixed",
-        "limit": 1
-      },
-      "main": {
-        "selector": "[data-part=close]",
-        "key": "fixed",
-        "limit": 1
-      },
-      "parent": "toast-fail"
-    },
-    {
       "name": "loader-screen",
       "kind": "chrome",
       "board": {
@@ -1139,6 +1115,198 @@
         "key": "fixed",
         "limit": 1
       }
+    },
+    {
+      "name": "toast-undo",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=toast-undo] [data-surface=toast]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "toast-undo-icon",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-ic",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-toast-icon]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-undo"
+    },
+    {
+      "name": "toast-undo-text",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-msg",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=toast-text]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-undo"
+    },
+    {
+      "name": "toast-undo-action",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-act",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=button]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-undo"
+    },
+    {
+      "name": "toast-undo-close",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-x",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=close]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-undo"
+    },
+    {
+      "name": "toast-undo-many",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=toast-undo-many] [data-surface=toast]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "toast-undo-many-icon",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-ic",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-toast-icon]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-undo-many"
+    },
+    {
+      "name": "toast-undo-many-text",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-msg",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=toast-text]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-undo-many"
+    },
+    {
+      "name": "toast-undo-many-action",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-act",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=button]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-undo-many"
+    },
+    {
+      "name": "toast-undo-many-close",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-x",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=close]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-undo-many"
+    },
+    {
+      "name": "toast-undoing",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=toast-undoing] [data-surface=toast]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "toast-undoing-icon",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-ic",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-toast-icon]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-undoing"
+    },
+    {
+      "name": "toast-undoing-text",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-msg",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=toast-text]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-undoing"
     }
   ]
 }

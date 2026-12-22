@@ -31,7 +31,7 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: the R4 "before" pictures, then step 1 (the helper, failing tests first)
+- Next: finish — the full gate with the build, then the `expert` finish review
 - Open: none
 
 ### Log
@@ -57,5 +57,16 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 - Decision: an `expert` reviews every Phase 60 task's work plan before the go-ahead, as in Phase 57; written into the plan (Workflow trials #8, shared rule "Review") and this ledger's #8 line (user, 2026-12-22).
 - Decision: go-ahead on the revised work plan (user, 2026-12-22).
 - Decision: an Undo toast that returns to its Undo button after an offline press starts a new 6 seconds, not the rest of the old ones (user, 2026-12-22). Reflected in SPEC "Move to Trash and Undo" and Task 286, in the commit of this entry.
+- Stage 1 review (`expert`, 2026-12-22, before the commit): 7 findings (2 medium, 5 low). Fixed: 1, 2, 5, 6, 7, and 4 as a note in the token row; 3 (DESIGN_TOKENS' folded stack) is written with the user's choice, before the commit. None disputed.
+- Found by the session and fixed: a toast raised behind a narrower one was measured squeezed, so it opened too high; the back toast's box is cut now, not its content.
+- R4 pictures: `scripts/visual-compare/out/t285/before/` and `after/` (git-ignored), served at the sheet's URL, kept until task acceptance.
+- Question (#14, on the sheet): the folded stack's back toasts, A at the front toast's width (recommended, built) or B each at its own width (today). A gives an even edge whatever the lengths; its cost is that a back toast's length no longer shows before the stack opens.
+- Decision: Stage 1 accepted (user visual judgment 1 of 1; first judgment: passed); the folded stack is A, back toasts at the front toast's width (user, 2026-12-22). Closes Phase 57 mi-10. Reflected in DESIGN_TOKENS "The folded stack", in the stage commit.
 
 ### Checkpoint
+- Stage 1 — Changed: the toast helper (`toast.tsx`, `toast-pause.ts`), the part and its line timer (`toast-part.tsx`, `line-timer.tsx`), the toaster and `use-toast-place.ts`, `parts.css` and `globals.css`, 알림-1 and 알림-4, the menus catalog, `maps/parts.json`, DESIGN_TOKENS and SPEC rows.
+- Verified: `git diff --check`, `pnpm test` 3662 passed, lint 0 errors / 9 warnings (baseline), typecheck; the build runs at the finish. 3 comparisons at 1920×960, every element paired; differences left: the name in the one-item sentence, the Korean face at 96 %, the icon's and the close's inner boxes (same place), no × in Undoing. Headless browser: the real stack, Undo by mouse and by keyboard, `Alt+T`, the line paused by pointer and after a hidden tab, reduced motion, forced colours, Korean and English, no overflow at 1024×768, 6 R4 pictures before and after.
+- Please check: on the sheet, the folded stack (A or B), the lime button, the trash icon and the × against the board, and the × new on the success toast; in the window, press "undo" and "undo that fails, then retry", and hold the pointer on a toast to see the line stop.
+- Unresolved: none.
+- Lesson: a CSS animation paused while its tab is hidden never pauses, because no frame is drawn, and comes back ahead by the hidden time → put it where the clock is on each pause and resume, and check with a hidden tab, not only with the pointer.
+- Review: work plan 1–16 → applied; stage 1 1 line runs on in a hidden tab (medium, high, marked) → fixed; stage 1 2 focused action hidden by a new toast (medium, high, marked) → fixed; stage 1 3 folded-stack entry missing (low, high, marked) → fixed; stage 1 4–7 (low, unmarked) → fixed.

@@ -348,6 +348,15 @@
   --toast-icon-size: 17px; /* probe toast/restored (Task 282) */
   --toast-close-size: 14px; /* probe toast/restored (Task 282) */
   --toast-close-opacity: 0.7; /* probe toast/restored (Task 282) */
+  --toast-action-padding: 4px 10px; /* Undo, Retry; probe toast/trash-one, toast/trash-many (Task 285) */
+  --toast-action-radius: 6px; /* probe toast/trash-one (Task 285) */
+  --toast-action-text-size: 12px; --toast-action-text-leading: 16.8px; --toast-action-text-weight: 700; /* probe toast/trash-one (Task 285) */
+  --toast-action-bg: var(--selection-bg); --toast-action-fg: var(--selection-fg); /* the lime button; probe toast/trash-one (Task 285) */
+  --timer-height: 3px; /* the line timer; probe trash/restored (Task 285) */
+  --timer-radius: var(--pill-radius); /* probe trash/restored (Task 285) */
+  --timer-track-opacity: 16%; /* the track, in the text colour; probe trash/restored (Task 285) */
+  /* Theme presentation setting "Toast place" (DESIGN_TOKENS; Task 285), read by use-toast-place.ts. */
+  --toast-place: top-left;
   --toast-mark-weight: 800; /* the `!` icon of a warning or failure, today's (Task 282) */
   /* The ink toast for every kind (Task 279 Q4 A); read by the toast part (Task 282). */
   --toast-surface: var(--foreground);
@@ -599,6 +608,13 @@
   }
 }
 
+/* The line timer's run (`[data-part="timer"]`, parts.css; Task 285). */
+@keyframes line-timer-run {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
 /* Breadcrumb reveal (feedback F22-F25; DESIGN_TOKENS FB-10 to FB-13). The row stays
    mounted; `data-phase` hides it by clip and opacity only, so it stays in the
    accessibility tree and in Tab order. Clip and slide run on `.breadcrumb-reveal`,
@@ -771,15 +787,37 @@
    gap (a Toaster prop), at most three, swipe. These rules are outside the components layer because
    they must beat the stylesheet sonner injects at run time. */
 
+/* A folded stack is as wide as its front toast (Phase 57 mi-10, Task 285): the front one gives the
+   list its width, and the back ones' boxes fill it on the toast surface, so a wider or narrower back
+   toast shows an even edge. The part inside keeps its own width, since sonner measures there the
+   height the toast takes when the stack opens. */
+.toast-stack[data-sonner-toaster]:not(:has([data-expanded="true"])) {
+  width: max-content;
+}
+
+.toast-stack[data-sonner-toaster] [data-sonner-toast][data-expanded="false"][data-front="true"] {
+  position: relative;
+}
+
 /* sonner hides the back toasts' content in a folded stack only for its styled toasts; here the
-   back parts take the front toast's height and show no content, as the styled stack did. */
+   back toasts take the front one's height and show no content, as the styled stack did. */
 .toast-stack[data-sonner-toaster] [data-sonner-toast][data-expanded="false"][data-front="false"] {
+  right: 0;
   overflow: hidden;
+  background-color: hsl(var(--toast-surface));
   border-radius: var(--toast-radius);
 }
 
 .toast-stack[data-sonner-toaster] [data-sonner-toast][data-expanded="false"][data-front="false"] [data-surface="toast"] > * {
   opacity: 0;
+}
+
+/* Forced-colours mode drops the surface, which alone draws a back toast's edge. */
+@media (forced-colors: active) {
+  .toast-stack[data-sonner-toaster] [data-sonner-toast][data-expanded="false"][data-front="false"] {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
 }
 
 /* A toast is in the Tab order; its ring is the parts' outline (DP-VIS-01 5), not sonner's shadow. */

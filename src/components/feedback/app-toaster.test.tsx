@@ -119,7 +119,7 @@ describe("AppToaster", () => {
     expect(parts()[0].querySelector("[data-toast-icon] svg")).toBeInTheDocument();
   });
 
-  it("gives warnings and failures a close part named in English on today's screens", async () => {
+  it("gives every kind a close part named in English on today's screens", async () => {
     render(<AppToaster />);
     await show(() => {
       showToast(rowOf("s", "success"));
@@ -127,7 +127,7 @@ describe("AppToaster", () => {
       showToast(rowOf("f", "failure"));
     }, 3);
 
-    expect(partWith("s text")?.querySelector('[data-part="close"]')).toBeNull();
+    expect(partWith("s text")?.querySelector('[data-part="close"]')).toHaveAttribute("aria-label", "Close");
     expect(partWith("w text")?.querySelector('[data-part="close"]')).toHaveAttribute("aria-label", "Close");
     expect(partWith("f text")?.querySelector('[data-part="close"]')).toHaveAttribute("aria-label", "Close");
   });
@@ -147,6 +147,19 @@ describe("AppToaster", () => {
     await waitFor(() => {
       expect(document.querySelector('[data-sonner-toast]:not([data-removed="true"])')).toBeNull();
     });
+  });
+
+  it("keeps the stack open over a focused toast when another is raised in front", async () => {
+    render(<AppToaster />);
+    await show(() => showToast(rowOf("f", "failure")));
+    act(() => partWith("f text")?.querySelector<HTMLElement>('[data-part="close"]')?.focus());
+    await show(() => showToast(rowOf("w", "warning")), 2);
+    const item = partWith("f text")?.closest("[data-sonner-toast]");
+    expect(item).toHaveAttribute("data-front", "false");
+    expect(item).toHaveAttribute("data-expanded", "true");
+
+    act(() => (document.activeElement as HTMLElement).blur());
+    await waitFor(() => expect(item).toHaveAttribute("data-expanded", "false"));
   });
 
   it("shows at most three toasts", async () => {

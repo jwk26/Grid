@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DATE_NUMBER_ROWS } from "@/lib/locale/format-date-rows";
 import { COMMON_COPY, COMMON_ROWS } from "./common";
+import { TOAST_PART_COPY, TOAST_PART_ROWS } from "./feedback";
 import { countText } from "./resource";
 
 // The copy table is the source of the resources' values (SPEC Copy and Localization "Resources"):
@@ -94,6 +95,15 @@ describe("copy table: 공통", () => {
       expect(englishCell(value(en), typeof en === "string" ? en : countText(en, 1))).toBe(english);
     },
   );
+});
+
+describe("copy table: 알림(toast)", () => {
+  it.each(Object.entries(TOAST_PART_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(TOAST_PART_COPY[key].ko).toBe(row?.settled);
+    expect(row?.english).not.toBe("");
+    expect(TOAST_PART_COPY[key].en).toBe(row?.english);
+  });
 });
 
 describe("English counts agree with their number", () => {

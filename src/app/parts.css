@@ -399,11 +399,14 @@
 
   /* ── Toast (Task 282) ── */
   [data-surface="toast"] {
+    position: relative;
     display: flex;
     align-items: flex-start;
     gap: var(--toast-gap);
     width: max-content;
     max-width: var(--toast-max-width);
+    /* Rounds the line timer's ends with the toast's corners. */
+    overflow: hidden;
     padding: var(--toast-padding);
     border: 1px solid hsl(var(--toast-border));
     border-radius: var(--toast-radius);
@@ -436,7 +439,8 @@
     height: var(--toast-icon-size);
   }
 
-  [data-surface="toast"] [data-toast-icon="check"] {
+  [data-surface="toast"] [data-toast-icon]:is([data-toast-icon="check"], [data-toast-icon="trash"]),
+  [data-surface="toast"] [data-part="loading"] {
     color: hsl(var(--status-success-on-ink));
   }
 
@@ -473,6 +477,90 @@
   [data-surface="toast"] [data-part="close"]:is(:focus-visible, [data-focus]) {
     opacity: 1;
     outline: var(--focus-ring-width) solid hsl(var(--focus-ring-inverse));
+  }
+
+  /* The action (Undo, Retry): the board's lime button, drawn up beside the text line (Task 285). */
+  [data-surface="toast"] [data-part="button"] {
+    height: auto;
+    margin-top: -4px;
+    padding: var(--toast-action-padding);
+    border-color: hsl(var(--toast-action-bg));
+    border-radius: var(--toast-action-radius);
+    background-color: hsl(var(--toast-action-bg));
+    color: hsl(var(--toast-action-fg));
+    font-size: var(--toast-action-text-size);
+    line-height: var(--toast-action-text-leading);
+    font-weight: var(--toast-action-text-weight);
+  }
+
+  [data-surface="toast"] [data-part="button"]:is(:hover, [data-hot]) {
+    border-color: color-mix(in srgb, hsl(var(--toast-action-bg)) 86%, hsl(var(--toast-surface)));
+    background-color: color-mix(in srgb, hsl(var(--toast-action-bg)) 86%, hsl(var(--toast-surface)));
+  }
+
+  [data-surface="toast"] [data-part="button"]:is(:active, [data-pressed]) {
+    border-color: color-mix(in srgb, hsl(var(--toast-action-bg)) 76%, hsl(var(--toast-surface)));
+    background-color: color-mix(in srgb, hsl(var(--toast-action-bg)) 76%, hsl(var(--toast-surface)));
+  }
+
+  [data-surface="toast"] [data-part="button"]:is(:focus-visible, [data-focus]) {
+    outline: var(--focus-ring-width) solid hsl(var(--focus-ring-inverse));
+  }
+
+  /* Forced-colours mode replaces the hot background, so the hot button takes the system's there; the
+     outline stays the focus's alone. */
+  @media (forced-colors: active) {
+    [data-surface="toast"] [data-part="button"]:is(:hover, [data-hot]) {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  /* ── Line timer (Task 285) ──
+     In the colour of the text where it sits, on a faint track of the same colour; its run
+     (`line-timer-run`) is in globals.css. */
+  [data-part="timer"] {
+    display: block;
+    height: var(--timer-height);
+    overflow: hidden;
+    background-color: color-mix(in srgb, currentColor var(--timer-track-opacity), transparent);
+  }
+
+  [data-part="timer"] [data-slot="timer-line"] {
+    display: block;
+    height: 100%;
+    border-radius: var(--timer-radius);
+    background-color: currentColor;
+    animation: line-timer-run linear forwards;
+  }
+
+  [data-part="timer"][data-paused] [data-slot="timer-line"] {
+    animation-play-state: paused;
+  }
+
+  /* On a toast it lies along the bottom edge. */
+  [data-surface="toast"] [data-part="timer"] {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+
+  /* Still and full; the global rule would only shorten the run and empty the line at once. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-part="timer"] [data-slot="timer-line"] {
+      animation: none;
+    }
+  }
+
+  /* Forced-colours mode replaces both backgrounds with the page's, which would hide the line. */
+  @media (forced-colors: active) {
+    [data-part="timer"] [data-slot="timer-line"] {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
   }
 
   /* ── Date picker (Task 282) ──

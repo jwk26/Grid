@@ -1,56 +1,113 @@
 "use client";
 
-import { Check, WifiOff, X } from "lucide-react";
-import type { HTMLAttributes, ReactNode } from "react";
+import { Check, Trash2, WifiOff, X } from "lucide-react";
+import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
+import { LineTimer } from "@/components/feedback/line-timer";
+import { StatusIcon } from "@/components/feedback/status-icon";
 import { COMMON_COPY } from "@/lib/copy/common";
-import type { ToastTone } from "@/lib/copy/feedback";
+import { TOAST_PART_COPY, type ToastRowGlyph, type ToastTone } from "@/lib/copy/feedback";
 import { pickCopy } from "@/lib/copy/resource";
+import { useToastPaused } from "@/lib/feedback/toast-pause";
 import type { Language } from "@/lib/locale/language";
 
-// The toast part (DESIGN_TOKENS Visual Stage Contract "Fixed `data-*` slots"; Task 282). sonner
-// passes no `data-*` to its own toast, so the toast helper raises every toast as this part through
-// `toast.custom()`; sonner keeps the stack (place, gap, at most three, swipe). `data-tone="fail"`
-// marks a failure, the only toast tone of the slot vocabulary; the kind shows in the icon colour
-// (`parts.css`). Warnings and failures carry the close part, as before (DP-FB-01 FB-9).
+// The toast part (DESIGN_TOKENS Visual Stage Contract "Fixed `data-*` slots"; Tasks 282 and 285).
+// sonner passes no `data-*` to its own toast, so the toast helper raises every toast as this part
+// through `toast.custom()`; sonner keeps the stack (place, gap, at most three, swipe).
+// `data-tone="fail"` marks a failure, the only toast tone of the slot vocabulary; the kind shows in
+// the icon colour (`parts.css`). Every toast carries the close part, except while it undoes; one
+// with an action (Undo, Retry) also carries the button and the line timer.
 
-export type ToastGlyph = "check" | "exclamation" | "wifi-off";
-
-function glyphOf(tone: ToastTone, glyph: "wifi-off" | undefined): ToastGlyph {
-  if (glyph === "wifi-off") return "wifi-off";
-  return tone === "success" ? "check" : "exclamation";
-}
+export type ToastGlyph = "check" | "exclamation" | "wifi-off" | "trash";
 
 const ICONS: Record<ToastGlyph, ReactNode> = {
   check: <Check strokeWidth={3} />,
   exclamation: "!",
   "wifi-off": <WifiOff strokeWidth={2.2} />,
+  trash: <Trash2 />,
 };
+
+type ForcedStateProps = HTMLAttributes<HTMLButtonElement> & Record<`data-${string}`, string | undefined>;
 
 export type ToastPartProps = {
   tone: ToastTone;
   text: string;
-  glyph?: "wifi-off";
+  glyph?: ToastRowGlyph;
   /** The language the toast was raised in: its caller's screen language. */
   language: Language;
   onClose?: () => void;
-  /** Forced catalog states for the close part (`data-hot`, `data-focus`). */
-  closeProps?: HTMLAttributes<HTMLButtonElement> & Record<`data-${string}`, string | undefined>;
+  action?: { label: string; onPress: () => void };
+  /** The line timer; `run` changes when the clock starts over, `value` holds it still (catalog). */
+  timer?: { duration: number; run: number; remaining?: () => number; value?: number };
+  /** The restore is on its way: the loader and "Undoing…", nothing to press, no line. */
+  undoing?: boolean;
+  /** Forced catalog states (`data-hot`, `data-focus`). */
+  closeProps?: ForcedStateProps;
+  actionProps?: ForcedStateProps;
 };
 
-export function ToastPart({ tone, text, glyph, language, onClose, closeProps }: ToastPartProps) {
-  const icon = glyphOf(tone, glyph);
-  const copy = pickCopy(COMMON_COPY, language);
+// The pressed button leaves with the next drawing. After a key press (`detail` 0) focus stays in the
+// toast, so the keyboard user can reach what comes next; after a pointer press it leaves the stack,
+// or focus alone would keep every toast's time standing still.
+function handOverFocus(event: MouseEvent<HTMLButtonElement>) {
+  const button = event.currentTarget;
+  if (event.detail === 0) button.closest<HTMLElement>("[data-sonner-toast]")?.focus();
+  else button.blur();
+}
+
+export function ToastPart({
+  tone,
+  text,
+  glyph,
+  language,
+  onClose,
+  action,
+  timer,
+  undoing = false,
+  closeProps,
+  actionProps,
+}: ToastPartProps) {
+  const paused = useToastPaused();
+  const { close } = pickCopy(COMMON_COPY, language);
+  const { undoing: undoingText } = pickCopy(TOAST_PART_COPY, language);
+
+  if (undoing) {
+    return (
+      <div data-surface="toast">
+        <span aria-hidden="true" data-slot="toast-icon" data-toast-icon="loader">
+          <StatusIcon sentence={undoingText} status="pending" />
+        </span>
+        <span data-slot="toast-text">{undoingText}</span>
+      </div>
+    );
+  }
+
+  const icon: ToastGlyph = glyph ?? (tone === "success" ? "check" : "exclamation");
   return (
     <div data-surface="toast" data-tone={tone === "failure" ? "fail" : undefined}>
       <span aria-hidden="true" data-slot="toast-icon" data-toast-icon={icon}>
         {ICONS[icon]}
       </span>
       <span data-slot="toast-text">{text}</span>
-      {tone === "success" ? null : (
-        <button aria-label={copy.close} data-part="close" onClick={onClose} type="button" {...closeProps}>
-          <X aria-hidden="true" />
+      {action ? (
+        <button
+          data-part="button"
+          data-variant="default"
+          onClick={(event) => {
+            handOverFocus(event);
+            action.onPress();
+          }}
+          type="button"
+          {...actionProps}
+        >
+          {action.label}
         </button>
-      )}
+      ) : null}
+      <button aria-label={close} data-part="close" onClick={onClose} type="button" {...closeProps}>
+        <X aria-hidden="true" />
+      </button>
+      {timer ? (
+        <LineTimer key={timer.run} duration={timer.duration} paused={paused} remaining={timer.remaining} value={timer.value} />
+      ) : null}
     </div>
   );
 }
