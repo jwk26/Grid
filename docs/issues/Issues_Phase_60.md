@@ -4,7 +4,7 @@ Branch: phase-60/menus-grid-keyboard · Started: 2026-12-22
 Carried over (`Issues_Deferred.md` and the Phase 57 ledger):
 - Closes here: ISSUE-19-01 (Task 287), Phase 57 mi-10 (Task 285), Phase 57 mi-5 (Task 287, with SPEC's reason). In part: Phase 57 mi-9 (the Grid's Move to Trash confirm leaves in Task 286; its row in `Issues_Deferred.md` is updated at the close).
 - Standing rules (plan, Shared rules): Phase 57 mi-1 (a task that moves a string of today's screens fixes `scripts/visual-compare/maps/grid.json` in the same commit); Phase 55 mi-1 (a task that rewrites code carrying a Phase 55 React Compiler lint disable removes it and checks that component in the browser).
-- Phase 51 mi-1, gate watch: the load-dependent `datastore.live-read.test.ts` failure ("callers that ask before the account is ready share one store"). Every `pnpm test` run saves its output to a file; a failure is matched against it by test name before anything else.
+- Phase 51 mi-1, gate watch: the load-dependent `datastore.live-read.test.ts` failure ("callers that ask before the account is ready share one store"). Every `pnpm test` run saves its output to a file; a failure is matched against it by test name before anything else. Fixed in Task 286 (2026-12-22): a failure of it from then on is a new item.
 - Phase 48 mi-3 (`next dev` shows a blank page after a browser Back): browser checks that use Back run on the production build.
 - Phase 48 mi-5 and Phase 55 mi-6 (a Bit card can be wider than its cell and cover part of the next one): not fixed here; the pointer, menu and focus-ring checks of Tasks 287 and 288 take it into account.
 - Phase 55 mi-3 stays deferred (the empty-cell create still opens the dialog that says "first empty cell").
@@ -97,7 +97,7 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 286 acceptance (first the advisory review, `/advise 286` in a fresh session)
+- Next: Task 286 acceptance (the advisory review's one Apply item is done)
 - Open: none
 
 ### Log
@@ -131,6 +131,12 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 - Phase 51 mi-1 seen again: `datastore.live-read.test.ts` "callers that ask before the account is ready share one store" failed once in the reviewer's own run, while the full gate ran beside it, and passed 8 of 8 times after; the message was not captured. Every gate run of this task passed. Neither the test nor `datastore.ts` is changed here. Its deferred row says a new failure reopens it: the user decides.
 - Trial #8: expert at work plan, stage 1, finish (and one short review of the finish fixes with a recheck) · workers 0 (the pure function and the copy rows were a few lines each; the rest was one coupled change) · visual rounds: rebuilt 0 / shown or explained 1.
 - Trial #14: followed (the wording was asked with pictures at a URL and what to look at).
+- Review (advisory, 2026-12-22, task finish): approve. Apply: (1, low, test only) Phase 51 mi-1: the test before the failing one ends with `vi.doUnmock("@/lib/db/supabase-store")`, so the last test alone loads the real store (611 ms against 21–74 ms) and can pass the 5-second limit under load (6.4 s in the Phase 51 record; this run's message was not captured, so the cause is likely, not proven); put the mock back with `vi.doMock` instead (4 ms in a scratch copy), and update the row in `Issues_Deferred.md`. Not applied: (2, low) Undo on a Bit whose parent Node was trashed after it brings back the Node and what went with it (SCHEMA Hook 5); work-plan finding 8 said so, but the user was told only of the 5-second window; told now, and it stays.
+- Trial #8 (advisory): findings 2 (high 0 / medium 0 / low 2) · fixed 1 (once finding 1 is applied) · deferred by the user 0 · judged not a defect 1.
+- Trial #14 (advisory): followed for the wording; the missing-row proposal at the work plan was asked in text only (its result is that the toast closes with nothing).
+- Decision: Phase 51 mi-1 is reopened and fixed in this task, in the test file only (user, 2026-12-22).
+- Decision: Undo on a Bit keeps bringing back its trashed parent Node, as Restore in Trash does (user, 2026-12-22).
+- Advisory finding 1 fixed, in the test file only: the fake store is put back before every test, so no test loads the real one (the last test 3 ms); Phase 51 mi-1's row in `Issues_Deferred.md` moved to the resolved ones, its cause marked likely, not proven.
 
 ### Checkpoint
 - Stage 1 — Changed: the owner `use-move-to-trash.ts`; `supabase-store.ts` (a restore's unknown outcome; nothing told once the account was left) and `snapshot-store.ts` (`getEpoch`); `count-inside.ts`; the trash rows in `feedback.ts`, `fillName`, `settleParticle`, `ko-copy.tsv`; `grid-runtime.tsx`, `bit-detail-popup.tsx`, `sidebar.tsx`, `grid-view.tsx`, `use-dnd.ts`, both Grid pages; `delete-confirm-dialog.tsx` removed; the state switch; the menus catalog; SPEC and the plan's Task 286.
@@ -145,3 +151,4 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 - Unresolved: none of this task; the Phase 51 mi-1 sighting above is the user's to judge.
 - Lesson: the Toaster sits outside the account's frame, so a toast that names an item outlives a sign-out → whatever raises a titled toast is checked against leaving the account both while it shows and while its answer is open.
 - Review: finish 1 shown toast outlives the account (medium, high, marked) → fixed; 2 late toasts of other callers (low, high, marked) → fixed; 3 deleted for good elsewhere (low, high, marked) → written in SPEC; 4 the 5-second restore window (low, high, marked) → written in SPEC; 5 no test with the real helper (low, medium, unmarked) → fixed; fix review 1 wiring untested (low, high, marked) → fixed; 2 cleanup's unhandled rejection (low, high, marked) → fixed; 3 and 4 SPEC wording (low, unmarked) → fixed; recheck 1 the Phase 51 mi-1 test failed once (low, low, unmarked) → recorded.
+- After the advisory review — Changed: `datastore.live-read.test.ts`, `Issues_Deferred.md`, this ledger's gate-watch line. No application code. Verified: full gate again (3757 tests passed, lint 0 errors / 9 warnings, typecheck, build).
