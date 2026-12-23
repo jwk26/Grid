@@ -2,8 +2,9 @@ import "@testing-library/jest-dom/vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Profiler, StrictMode } from "react";
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useOpenIdea } from "@/hooks/use-open-idea";
 import { useTriageStore } from "@/stores/triage-store";
 import type {
   TriageDragItem,
@@ -158,6 +159,7 @@ vi.mock("@/hooks/use-inbox", () => ({
   useInbox: useInboxMock,
 }));
 
+vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/db/datastore", () => ({
   getDataStore: getDataStoreMock,
   // The mocked stores never change under a subscriber, so one run per subscription is the whole
@@ -1872,6 +1874,113 @@ describe("TriageWorkspace", () => {
     expect(screen.getByRole("region", { name: "Breakdown" })).not.toHaveAttribute(
       "inert",
     );
+  });
+
+  describe("an idea opened by its toast or the launcher", () => {
+    const INBOX = createNode({ id: "inbox-1", systemRole: "inbox" });
+    const ideas = { nodes: [INBOX], bits: {} as Record<string, { deletedAt: number | null }> };
+    beforeEach(() => {
+      getDataStoreMock.mockImplementation(async () => ({
+        getAllActiveNodes: async () => ideas.nodes,
+        getAllActiveBits: async () => [],
+        getBit: async (id: string) => ideas.bits[id] && { archivedAt: null, parentId: INBOX.id, ...ideas.bits[id] },
+      }));
+    });
+    const state = () => useTriageStore.getState();
+    const arrive = async (id: string, active = ["scratch-1", "scratch-2"]) => {
+      useTriageStore.setState({ selectedScratchId: "scratch-1", scratchPoolActiveIds: active });
+      state().requestIdea(id, "/");
+      const view = render(<StrictMode><TriageWorkspace node={INBOX} /></StrictMode>);
+      await act(async () => {
+        for (let tick = 0; tick < 10; tick += 1) await Promise.resolve();
+      });
+      return view;
+    };
+    const open = async (id: string) => {
+      let went: string | undefined;
+      const { result } = renderHook(() => useOpenIdea());
+      await act(async () => void (went = await result.current(id)));
+      return went;
+    };
+    const setup = async () => {
+      window.history.pushState(null, "", `/grid/${INBOX.id}`);
+      await arrive("scratch-1");
+      state().clearScratchReveal();
+    };
+    const edit = (phase: string) => {
+      const editor = document.createElement("div");
+      editor.className = "triage-inline-editor";
+      editor.dataset.triageEditorState = phase;
+      editor.dataset.testEditor = "";
+      const field = editor.appendChild(document.createElement("input"));
+      document.body.append(editor);
+      field.focus();
+      return field;
+    };
+
+    afterEach(() => {
+      window.history.pushState(null, "", "/");
+      document.querySelectorAll("[data-test-editor]").forEach((el) => el.remove());
+      ideas.bits = {};
+      useTriageStore.setState({ ideaRequest: null, externalScratchRemoval: null, scratchPoolActiveIds: [], selectedScratchId: null });
+      state().clearScratchReveal();
+    });
+
+    it("is selected on arrival, instead of the restored selection, and its row is to take the focus", async () => {
+      await arrive("scratch-2");
+      expect(state()).toMatchObject({ selectedScratchId: "scratch-2", scratchRevealId: "scratch-2", scratchRevealFocus: true, ideaRequest: null });
+    });
+
+    it("takes the place of a removal that waited for the page", async () => {
+      useTriageStore.setState({
+        externalScratchRemoval: { scratchId: "scratch-1", lifecycle: "delete", destinationId: null, destinationKind: "inbox-empty", removalOrder: [] },
+      });
+      await arrive("scratch-2");
+      expect(state()).toMatchObject({ selectedScratchId: "scratch-2", externalScratchRemoval: null });
+    });
+
+    it("ends when the idea went to Trash meanwhile, and waits for one the Pool has not shown yet", async () => {
+      ideas.bits = { gone: { deletedAt: 1 }, late: { deletedAt: null } };
+      const view = await arrive("gone");
+      expect(state()).toMatchObject({ selectedScratchId: "scratch-1", ideaRequest: null });
+      view.unmount();
+      await arrive("late");
+      expect(state().ideaRequest).not.toBeNull();
+      act(() => useTriageStore.setState({ scratchPoolActiveIds: ["scratch-1", "late"] }));
+      expect(state()).toMatchObject({ selectedScratchId: "late", ideaRequest: null });
+    });
+
+    it("on the page itself selects it at once", async () => {
+      await setup();
+      expect(await open("scratch-2")).toBe("performed");
+      expect(state()).toMatchObject({ selectedScratchId: "scratch-2", scratchRevealFocus: true, ideaRequest: null });
+    });
+
+    it("asks about an Add draft, and is refused while something is running or being removed", async () => {
+      await setup();
+      act(() => departureControllerState.controller?.setAddDraft("draft"));
+      expect(await open("scratch-2")).toBe("decision-required");
+      expect(await open("scratch-2")).toBe("blocked");
+      expect(state().selectedScratchId).toBe("scratch-1");
+      act(() => void departureControllerState.controller?.discardAndMove());
+      expect(state().selectedScratchId).toBe("scratch-2");
+      const lock = useArchiveScratchMock.mock.calls.at(-1)?.[0].operationLock;
+      act(() => lock.acquire("archive", "op-1"));
+      expect(await open("scratch-1")).toBe("blocked");
+      expect(state().selectedScratchId).toBe("scratch-2");
+    });
+
+    it("leaves an open editor first, which saves it, and stays while there is a typed text", async () => {
+      await setup();
+      const field = edit("dirty");
+      const saved = vi.fn();
+      field.addEventListener("blur", saved);
+      expect(await open("scratch-2")).toBe("blocked");
+      expect(saved).toHaveBeenCalledOnce();
+      expect(state().selectedScratchId).toBe("scratch-1");
+      field.parentElement!.dataset.triageEditorState = "pristine";
+      expect(await open("scratch-2")).toBe("performed");
+    });
   });
 
   describe("requested Scratch selection after capture", () => {

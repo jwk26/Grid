@@ -128,10 +128,21 @@ interface TriageState {
   triageWorkspaceMounted: boolean;
   requestedScratchSelectionId: string | null;
   scratchRevealId: string | null;
+  /** The revealed row also takes the focus, or the Selected Scratch Context when the row is hidden. */
+  scratchRevealFocus: boolean;
+  /**
+   * An idea to open on the Ideas page, asked for on the page `from` (보기, a launcher result). Unlike the
+   * capture's request it waits for the navigation; any other page ends it (`useIdeaRequestEnd`).
+   */
+  ideaRequest: { id: string; from: string } | null;
+  requestIdea: (id: string, from: string) => void;
+  clearIdeaRequest: () => void;
+  /** An idea opened on arrival takes the place of a removal that was waiting for the page. */
+  dropExternalScratchRemoval: () => void;
   setTriageWorkspaceMounted: (mounted: boolean) => void;
   requestScratchSelection: (id: string) => void;
   clearRequestedScratchSelection: () => void;
-  setScratchReveal: (id: string) => void;
+  setScratchReveal: (id: string, focus?: boolean) => void;
   clearScratchReveal: () => void;
   selectScratch: (id: string) => void;
   clearSelection: () => void;
@@ -219,6 +230,11 @@ export const useTriageStore = create<TriageState>((set) => ({
   triageWorkspaceMounted: false,
   requestedScratchSelectionId: null,
   scratchRevealId: null,
+  scratchRevealFocus: false,
+  ideaRequest: null,
+  requestIdea: (id, from) => set({ ideaRequest: { id, from } }),
+  clearIdeaRequest: () => set({ ideaRequest: null }),
+  dropExternalScratchRemoval: () => set({ externalScratchRemoval: null }),
   setTriageWorkspaceMounted: (mounted) =>
     set(
       mounted
@@ -227,6 +243,7 @@ export const useTriageStore = create<TriageState>((set) => ({
             triageWorkspaceMounted: false,
             requestedScratchSelectionId: null,
             scratchRevealId: null,
+            scratchRevealFocus: false,
           },
     ),
   requestScratchSelection: (id) =>
@@ -234,8 +251,8 @@ export const useTriageStore = create<TriageState>((set) => ({
       state.triageWorkspaceMounted ? { requestedScratchSelectionId: id } : state,
     ),
   clearRequestedScratchSelection: () => set({ requestedScratchSelectionId: null }),
-  setScratchReveal: (id) => set({ scratchRevealId: id }),
-  clearScratchReveal: () => set({ scratchRevealId: null }),
+  setScratchReveal: (id, focus = false) => set({ scratchRevealId: id, scratchRevealFocus: focus }),
+  clearScratchReveal: () => set({ scratchRevealId: null, scratchRevealFocus: false }),
   registerOwnTrash: (scratchId, expectedVersion) =>
     set((state) =>
       state.ownTrashMarkers[scratchId]?.expectedVersion === expectedVersion
@@ -288,6 +305,8 @@ export const useTriageStore = create<TriageState>((set) => ({
       ownTrashMarkers: {},
       requestedScratchSelectionId: null,
       scratchRevealId: null,
+      scratchRevealFocus: false,
+      ideaRequest: null,
     }),
   setScratchPoolExpanded: (expanded) =>
     set(

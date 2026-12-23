@@ -28,7 +28,7 @@ export function showCreatedToast({ title, place, ...item }: CreatedItem, push: P
 }
 
 /** An idea made in the launcher; `open` opens the Ideas page on it and tells whether it went. */
-export function showIdeaToast(title: string, open: () => Went): void {
+export function showIdeaToast(title: string, open: () => Went | Promise<Went>): void {
   const { language } = useLocaleStore.getState();
   showOpening(createToastRows(language).ideaAdded, [title], pickCopy(CREATE_TOAST_COPY, language).viewIdea, open);
 }

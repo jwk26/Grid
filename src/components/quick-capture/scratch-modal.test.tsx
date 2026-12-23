@@ -3,12 +3,12 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { toastCopy } from "@/lib/copy/feedback";
+import { createToastRows } from "@/lib/copy/feedback";
 import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import { ScratchModal } from "./scratch-modal";
 
 const pushMock = vi.hoisted(() => vi.fn());
-const showToast = vi.hoisted(() => vi.fn());
+const showToastIn = vi.hoisted(() => vi.fn());
 const presence = vi.hoisted(() => ({ isPresent: true }));
 
 type MotionDivProps = ComponentProps<"div"> & {
@@ -22,7 +22,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock }),
 }));
 
-vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), showToast }));
+vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), showToastIn }));
 
 vi.mock("motion/react", () => ({
   useIsPresent: () => presence.isPresent,
@@ -422,7 +422,7 @@ describe("ScratchModal", () => {
 
       it.each([["gone", gone], ["closing", closing]])("tells the refusal in a toast (%s)", async (_state, leave) => {
         await refusedLate(new WriteRejectedError("rejected", { code: "rejected" }), leave);
-        expect(showToast).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackCreate, "Idea");
+        expect(showToastIn.mock.calls.map(([language, row, title]) => [language, row.key, title])).toEqual([["ko", createToastRows("ko").failed.key, "Idea"]]);
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
       });
 
@@ -432,7 +432,7 @@ describe("ScratchModal", () => {
           presence.isPresent = true;
           rerender(<ScratchModal onClose={vi.fn()} onSubmit={vi.fn()} open={true} />);
         });
-        expect(showToast).not.toHaveBeenCalled();
+        expect(showToastIn).not.toHaveBeenCalled();
         expect(screen.getByRole("alert")).toBeInTheDocument();
       });
 
@@ -448,12 +448,12 @@ describe("ScratchModal", () => {
 
       it("tells nothing about a capture that was kept", async () => {
         await refusedLate(new WriteOutcomeUnknownError(true), gone);
-        expect(showToast).not.toHaveBeenCalled();
+        expect(showToastIn).not.toHaveBeenCalled();
       });
 
       it("shows the line, not a toast, while the window is open", async () => {
         await refusedLate(new WriteRejectedError("rejected", { code: "rejected" }), () => undefined);
-        expect(showToast).not.toHaveBeenCalled();
+        expect(showToastIn).not.toHaveBeenCalled();
         expect(screen.getByRole("alert")).toBeInTheDocument();
       });
     });

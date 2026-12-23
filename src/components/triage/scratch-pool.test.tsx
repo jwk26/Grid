@@ -239,6 +239,13 @@ describe("ScratchPool", () => {
       expect(document.activeElement).toBe(before);
     });
 
+    it("gives the row the focus when asked to", () => {
+      useTriageStore.setState({ selectedScratchId: "b", scratchRevealId: "b", scratchRevealFocus: true });
+      render(<ScratchPool />);
+      expect(document.activeElement).toHaveTextContent("Beta");
+      expect(useTriageStore.getState().scratchRevealFocus).toBe(false);
+    });
+
     it("never scrolls for a row click or ordinary selection", () => {
       render(<ScratchPool />);
       fireEvent.click(screen.getByRole("button", { name: /Beta/ }));

@@ -34,7 +34,7 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 
 ### Current state
 - Status: In Progress
-- Next: stage 4 (the idea request) is written and not committed; run its tests and the whole suite, then the browser checks, the review of stages 2 to 4 and Finish
+- Next: the review of stages 2 to 4, the browser checks, then Finish
 - Open: none
 
 ### Log
@@ -47,6 +47,7 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 - Review (`expert`, work plan): 6 fix now (2 high: 열기 on the Ideas page dropped an Add draft, 보기 an open edit; 4 medium), all taken into the plan above; its notes too.
 - Decision: go-ahead on the work plan (user, 2026-12-24).
 - Decision: stage 1 accepted at the first look, with 알림-13 to 알림-15 and the English of the moved rows (user, 2026-12-24).
+- Stages 2 to 4 are committed one by one; their review runs once over the three, since the session that began it was closed by mistake. The session runs at high from here (user, 2026-12-24).
 
 ### Checkpoint
 - Changed (stage 1): the toast helper (a button without the line timer), the create rows in both languages, the copy table (three new rows, 알림-13 to 알림-15), the parts catalog and its comparison map.

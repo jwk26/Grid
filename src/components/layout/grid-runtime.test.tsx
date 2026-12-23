@@ -54,6 +54,8 @@ const NEXT_APP_PAGE_EXPORT_NAMES = new Set([
 
 const useParamsMock = vi.hoisted(() => vi.fn());
 const useNodeMock = vi.hoisted(() => vi.fn());
+/** What the page reads, for code that is no hook. */
+const routedNode = (id: string) => (useNodeMock as (id: string) => Node | null | undefined)(id);
 const useRoutedNodeMock = vi.hoisted(() => vi.fn());
 const searchParamsMock = vi.hoisted(() => ({ current: new URLSearchParams() }));
 const useDndMock = vi.hoisted(() => vi.fn());
@@ -524,7 +526,7 @@ describe("GridRuntime", () => {
       getAllActiveBits: vi.fn().mockResolvedValue([]),
       // The owner reads the target live: the page's Node, or the parent chosen in the dialog.
       getNode: async (id: string) => {
-        const node = useNodeMock(id) as Node | null | undefined;
+        const node = routedNode(id);
         if (node?.id === id) return node;
         const { parentId, parentTitle } = createBitDialogSubmission.current;
         return id === parentId && parentTitle ? createNode({ id, title: parentTitle }) : undefined;

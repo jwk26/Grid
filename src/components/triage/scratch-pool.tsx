@@ -387,6 +387,7 @@ export function ScratchPool() {
   ]);
 
   const scratchRevealId = useTriageStore((state) => state.scratchRevealId);
+  const scratchRevealFocus = useTriageStore((state) => state.scratchRevealFocus);
   const clearScratchReveal = useTriageStore((state) => state.clearScratchReveal);
 
   // One-shot reveal of a capture-requested selection. A row click, a lifecycle
@@ -407,6 +408,9 @@ export function ScratchPool() {
           );
       if (element === null || element === undefined) return;
       element.scrollIntoView?.({ block: "nearest" });
+      if (scratchRevealFocus) element.focus({ preventScroll: true });
+    } else if (scratchRevealFocus) {
+      document.querySelector<HTMLElement>('[data-testid="selected-scratch-context"]')?.focus();
     }
     clearScratchReveal();
   }, [
@@ -414,6 +418,7 @@ export function ScratchPool() {
     clearScratchReveal,
     orderedBits,
     scratchPoolExpanded,
+    scratchRevealFocus,
     scratchRevealId,
     sortedFilteredBits,
   ]);
