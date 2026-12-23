@@ -1,5 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
@@ -150,4 +152,29 @@ describe("SearchOverlay composition guard", () => {
     expect(pushMock).toHaveBeenCalledOnce();
     expect(pushMock).toHaveBeenCalledWith("/grid/node-2");
   });
+});
+
+describe("Esc", () => {
+  it("closes Search wherever the focus is, and takes the press from a task window under it", () => {
+    useSearchStore.getState().open();
+    render(<SearchOverlay />);
+    expect(fireEvent.keyDown(document.body, { key: "Escape" })).toBe(false);
+    expect(useSearchStore.getState().isOpen).toBe(false);
+    expect(fireEvent.keyDown(document.body, { key: "Escape" })).toBe(true);
+  });
+
+  it("leaves a press that a layer over it took", () => {
+    useSearchStore.getState().open();
+    render(<SearchOverlay />);
+    const take = (event: Event) => event.preventDefault();
+    window.addEventListener("keydown", take, true);
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    window.removeEventListener("keydown", take, true);
+    expect(useSearchStore.getState().isOpen).toBe(true);
+  });
+});
+
+it("is drawn after the task window, so over it", () => {
+  const providers = readFileSync(join(process.cwd(), "src/app/providers.tsx"), "utf8");
+  expect(providers.indexOf("<SearchOverlay />")).toBeGreaterThan(providers.indexOf("<BitDetailPopup />"));
 });

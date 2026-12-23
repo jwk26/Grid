@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, type FocusEvent, type KeyboardEvent, type RefObject, type SyntheticEvent } from "react";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
+import { isMenuKey, refuseBrowserMenu, usePressedByPointer } from "@/hooks/use-menu-key";
 import { isDialogLayerOpen } from "@/lib/dialog-layer";
 import { dropGridEntry, takeGridEntry } from "@/lib/grid-stop";
 import { isArrowKey, stepCell, type Cell } from "@/lib/utils/grid-roving";
@@ -34,23 +35,6 @@ function isFocusShown(element: Element): boolean {
   }
 }
 
-/** Some browsers show their own menu for the context-menu key only as it comes up. */
-function refuseBrowserMenu() {
-  const until = new AbortController();
-  const options = { capture: true, signal: until.signal };
-  window.addEventListener("contextmenu", (event) => event.preventDefault(), options);
-  const end = () => setTimeout(() => until.abort());
-  window.addEventListener("keyup", end, options);
-  window.addEventListener("blur", end, { signal: until.signal });
-}
-
-/**
- * The context-menu key, `Shift+F10`, and `Ctrl+Enter`, macOS's own key for it: a Mac has no context-menu
- * key, and its `F10` is often taken (user, 2026-12-23).
- */
-const isMenuKey = ({ key, shiftKey, ctrlKey, metaKey, altKey }: KeyboardEvent) =>
-  key === "ContextMenu" || (key === "F10" && shiftKey) || (key === "Enter" && ctrlKey && !shiftKey && !metaKey && !altKey);
-
 type GridKeys<Item extends { id: string; x: number; y: number }> = {
   parentId: string | null;
   itemAt: (cell: Cell) => Item | undefined;
@@ -77,23 +61,7 @@ export function useGridRovingFocus<Item extends { id: string; x: number; y: numb
   // Whether the focus showed before the key that is being pressed: the browser shows the focus that a
   // pointer left behind with the next key, before the key is heard here.
   const focusShown = useRef(false);
-  // Whether the last press was a pointer's: a `contextmenu` event does not say it everywhere. Heard on the
-  // window, since a press that closes a menu never reaches the card under it.
-  const byPointer = useRef(false);
-  useEffect(() => {
-    const options = { capture: true };
-    const pointer = () => void (byPointer.current = true);
-    // Not a repeat: a modifier may be held through a right-click.
-    const key = (event: globalThis.KeyboardEvent) => {
-      if (!event.repeat) byPointer.current = false;
-    };
-    window.addEventListener("pointerdown", pointer, options);
-    window.addEventListener("keydown", key, options);
-    return () => {
-      window.removeEventListener("pointerdown", pointer, options);
-      window.removeEventListener("keydown", key, options);
-    };
-  }, []);
+  const byPointer = usePressedByPointer();
 
   function stopOf(cell: Cell): HTMLElement | null {
     const box = gridRef.current?.querySelector<HTMLElement>(`[data-grid-cell="${cell.x},${cell.y}"]`) ?? null;

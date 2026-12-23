@@ -126,7 +126,7 @@ describe("CommandPalette", () => {
     render(
       <>
         <ContextMenu>
-          <ContextMenuTrigger data-testid="card" tabIndex={0}>card</ContextMenuTrigger>
+          <ContextMenuTrigger data-testid="card" tabIndex={0}><div>card</div></ContextMenuTrigger>
           <ContextMenuContent onCloseAutoFocus={() => screen.getByTestId("card").focus()}>
             <ContextMenuItem onSelect={row}>Open</ContextMenuItem>
           </ContextMenuContent>
@@ -173,7 +173,7 @@ describe("CommandPalette", () => {
     render(
       <>
         <ContextMenu>
-          <ContextMenuTrigger data-testid="card">card</ContextMenuTrigger>
+          <ContextMenuTrigger data-testid="card"><div>card</div></ContextMenuTrigger>
           <ContextMenuContent>
             <ContextMenuItem>Open</ContextMenuItem>
           </ContextMenuContent>

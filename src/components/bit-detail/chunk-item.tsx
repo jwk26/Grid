@@ -23,7 +23,8 @@ type ChunkItemProps = {
 export function ChunkItem({ chunk, isDraggable, showConnector, onToggle, onEdit, onDelete }: ChunkItemProps) {
   const [isEditing, setIsEditing] = useState(false);
   const deleteAction = usePendingAction();
-  const [editValue, setEditValue] = useState(chunk.title);
+  // What was typed; `null` while nothing was, so leaving the field then writes no older title back.
+  const [editValue, setEditValue] = useState<string | null>(null);
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: chunk.id, disabled: !isDraggable });
@@ -42,10 +43,8 @@ export function ChunkItem({ chunk, isDraggable, showConnector, onToggle, onEdit,
     : null;
 
   async function handleBlur() {
-    const trimmed = editValue.trim();
-    if (!trimmed) {
-      setEditValue(chunk.title);
-    } else if (trimmed !== chunk.title) {
+    const trimmed = editValue?.trim();
+    if (trimmed && trimmed !== chunk.title) {
       await onEdit(chunk.id, trimmed);
     }
     setIsEditing(false);
@@ -91,11 +90,11 @@ export function ChunkItem({ chunk, isDraggable, showConnector, onToggle, onEdit,
                 event.currentTarget.blur();
               }
               if (event.key === "Escape") {
-                setEditValue(chunk.title);
+                event.preventDefault();
                 setIsEditing(false);
               }
             }}
-            value={editValue}
+            value={editValue ?? chunk.title}
           />
         ) : (
           <p
@@ -104,7 +103,7 @@ export function ChunkItem({ chunk, isDraggable, showConnector, onToggle, onEdit,
               isComplete ? "line-through text-muted-foreground" : "text-foreground",
             )}
             onClick={() => {
-              setEditValue(chunk.title);
+              setEditValue(null);
               setIsEditing(true);
             }}
           >

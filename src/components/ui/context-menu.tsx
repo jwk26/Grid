@@ -16,18 +16,14 @@ function WithoutHold({ onPointerDown: _hold, ...props }: React.ComponentProps<ty
 }
 
 /**
- * The area whose right-click opens the menu. Radix would also open it after a finger or a pen was held
- * for 700 ms; a card shares its press with the drag, so its own sensor decides instead
- * (`dnd-sensors.ts`) and `touchHold` is off there. Then it needs one child to draw the area.
+ * The area whose right-click opens the menu; its one child draws it. Radix would also open it after a finger
+ * or a pen was held for 700 ms, and give up on the first move; every area here has its own hold instead
+ * (`dnd-sensors.ts`, `touch-hold.ts`).
  */
-function ContextMenuTrigger({
-  touchHold = true,
-  children,
-  ...props
-}: React.ComponentProps<typeof ContextMenuPrimitive.Trigger> & { touchHold?: boolean }) {
+function ContextMenuTrigger({ children, ...props }: Omit<React.ComponentProps<typeof ContextMenuPrimitive.Trigger>, "asChild">) {
   return (
-    <ContextMenuPrimitive.Trigger {...props} asChild={!touchHold || props.asChild}>
-      {touchHold ? children : <WithoutHold>{children}</WithoutHold>}
+    <ContextMenuPrimitive.Trigger {...props} asChild>
+      <WithoutHold>{children}</WithoutHold>
     </ContextMenuPrimitive.Trigger>
   );
 }

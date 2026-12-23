@@ -381,7 +381,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--close-size` | A dialog's close part | 30px | probe `create/bit-new` (Task 281) | |
 | `--grid-confirm-width`, `--confirm-width`, `--create-width`, `--account-width` | Dialog widths (the task window keeps `--bit-detail-max-width` 40rem) | 420px, 480px, 520px, 560px | inv. x3, x4, 7, x6 | |
 | `--menu-width`, `--menu-padding`, `--menu-row-height`, `--menu-row-padding` | Menu | 260px, 6px, 36px, 7px 10px | inv. 5; probe `menu/node-point` | |
-| `--menu-width-one-row` | A one-row menu's minimum (`--menu-width` is the minimum of a menu of two rows or more) | 8rem (128px, today's) | user, 2026-12-20, Task 282 Q4 C: today's one-row menus (the Home Grid card's, the sidebar Inbox/Archive menu) keep their width until the menus phase gives them more rows; every board menu has several | |
+| `--menu-width-one-row` | A one-row menu's minimum (`--menu-width` is the minimum of a menu of two rows or more) | 8rem (128px, today's) | user, 2026-12-20, Task 282 Q4 C: today's one-row menus keep their width; from Phase 60 those are a built-in Node's (Open), on a Grid or in the sidebar, and an empty cell's with one row | |
 | `--menu-icon-size`, `--menu-icon-gap`, `--menu-separator-margin` | Menu item icon, icon to label, separator | 16px, 12px, 5px 2px | probe `menu/node-point`, `menu/bit-danger` (Task 282) | |
 | `--menu-danger-hot-bg` | Hot row of a danger item | `--destructive` at 9 % on `--popover` | probe `menu/bit-danger` (Task 282) | |
 | `--menu-key-*` | Key chip of a menu row (`kbd`): text, padding, radius; edge `--border`, text `--muted-foreground` | 10.5 / 16 / 500, 0 5px, 4px | probe `menu/node-point` (Task 287; the board's `#6f6e67` is the one secondary grey, `DP-VIS-01` 6) | |
@@ -2952,7 +2952,7 @@ Right group: flex items-center gap-1 flex-shrink-0
     Complete: CheckCircle2 icon, text-primary
 
   More menu: h-7 w-7 flex-shrink-0 rounded-md, MoreHorizontal icon
-    Contains: Promote to Node (conditional), Move to trash
+    Contains: the item menu's Promote to Node (dimmed with its reason when unavailable) and Move to Trash, 6px under the button, right edges aligned (Task 290)
 
 Note: Progress ring is no longer in the header. See Steps Header Row.
 ```

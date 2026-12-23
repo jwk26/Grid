@@ -53,6 +53,7 @@ export const ChunkPool = forwardRef<ChunkPoolHandle, ChunkPoolProps>(
     );
     const [isAdding, setIsAdding] = useState(false);
     const [newTitle, setNewTitle] = useState("");
+    const [isDragging, setIsDragging] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
     const isSubmittingRef = useRef(false);
     const isComposingRef = useRef(false);
@@ -68,6 +69,14 @@ export const ChunkPool = forwardRef<ChunkPoolHandle, ChunkPoolProps>(
       if (!isAdding) return;
       inputRef.current?.focus();
     }, [isAdding]);
+
+    // `Esc` during a drag is the drag's, which takes the key only when it was begun by key.
+    useEffect(() => {
+      if (!isDragging) return;
+      const take = (event: globalThis.KeyboardEvent) => event.key === "Escape" && event.preventDefault();
+      window.addEventListener("keydown", take, true);
+      return () => window.removeEventListener("keydown", take, true);
+    }, [isDragging]);
 
     const composerRowProps =
       allChunks.length === 0 && !isAdding
@@ -132,6 +141,7 @@ export const ChunkPool = forwardRef<ChunkPoolHandle, ChunkPoolProps>(
       }
 
       if (event.key === "Escape") {
+        event.preventDefault();
         setNewTitle("");
         setIsAdding(false);
       }
@@ -157,6 +167,7 @@ export const ChunkPool = forwardRef<ChunkPoolHandle, ChunkPoolProps>(
     }
 
     async function handleDragEnd(event: DragEndEvent) {
+      setIsDragging(false);
       const { active, over } = event;
       if (!over || active.id === over.id) return;
 
@@ -233,6 +244,8 @@ export const ChunkPool = forwardRef<ChunkPoolHandle, ChunkPoolProps>(
           <DndContext
             sensors={sensors}
             collisionDetection={closestCenter}
+            onDragStart={() => setIsDragging(true)}
+            onDragCancel={() => setIsDragging(false)}
             onDragEnd={handleDragEnd}
           >
             <SortableContext

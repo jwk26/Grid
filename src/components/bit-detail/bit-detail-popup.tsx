@@ -5,23 +5,24 @@ import {
   useEffect,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { format } from "date-fns";
 import {
-  ArrowUpCircle,
   Calendar,
   CheckCircle2,
   Circle,
   Clock,
   MoreHorizontal,
   Plus,
-  Trash2,
 } from "lucide-react";
 import {
   ChunkPool,
   type ChunkPoolHandle,
 } from "@/components/bit-detail/chunk-pool";
+import { ItemMenuRows } from "@/components/grid/item-menu";
+import { RedrawnScreen } from "@/components/layout/redrawn-screen";
 import { DateFirstDeadlinePicker } from "@/components/shared/date-first-deadline-picker";
 import {
   DropdownMenu,
@@ -35,12 +36,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { dropKeyRepeats } from "@/components/ui/menu-part";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { DeadlineConflictModal } from "@/components/shared/deadline-conflict-modal";
 import { useBitDetailActions } from "@/hooks/use-bit-detail-actions";
 import { useBitDetail } from "@/hooks/use-bit-detail";
 import { bitDetailPopupVariants } from "@/lib/animations/layout";
-import { NODE_TITLE_MAX_LENGTH } from "@/lib/constants";
 import { NODE_ICON_MAP, NODE_ICON_NAMES } from "@/lib/constants/node-icons";
 import { cn } from "@/lib/utils";
 import type { Bit } from "@/types";
@@ -121,6 +122,7 @@ export function BitDetailPopup() {
   const [localTitle, setLocalTitle] = useState("");
   const [localDescription, setLocalDescription] = useState("");
   const [iconPickerOpen, setIconPickerOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
   const [pendingDeadlineConflict, setPendingDeadlineConflict] =
     useState<PendingDeadlineConflict | null>(null);
@@ -147,6 +149,26 @@ export function BitDetailPopup() {
     }
   }
 
+  // What is typed in the title or the description and not saved yet: a field saves when it loses the focus,
+  // which the window's closing does not count as. It is saved then, unless the Bit itself went away.
+  const draft = useRef<{ bit: Bit; title?: string; description?: string } | null>(null);
+  const drafted = (field: "title" | "description") => (draft.current?.bit.id === bit?.id ? draft.current?.[field] : undefined);
+  function keepDraft(typed: { title?: string; description?: string }) {
+    if (bit) draft.current = { ...(draft.current?.bit.id === bit.id ? draft.current : undefined), bit, ...typed };
+  }
+  useEffect(() => {
+    if (unavailable) draft.current = null;
+    const left = draft.current;
+    if (left === null || left.bit.id === bitId) return;
+    draft.current = null;
+    const title = left.title?.trim();
+    const changes = {
+      ...(title && title !== left.bit.title ? { title } : undefined),
+      ...(left.description !== undefined && left.description !== left.bit.description ? { description: left.description } : undefined),
+    };
+    if (Object.keys(changes).length > 0) void updateBit(left.bit.id, changes).catch(dropReportedFailure);
+  }, [bitId, unavailable, updateBit]);
+
   // Opened by a menu's Edit, the title field takes the focus once the Bit is read; opened by `Enter` on
   // its card, the window does. The card gets it back when the window closes.
   useEffect(() => {
@@ -159,14 +181,26 @@ export function BitDetailPopup() {
     };
   }, [bitId, unavailable]);
 
+  // One `Esc` closes one layer. The window is the last to hear the key, after every listener on the
+  // document, and leaves a press that a layer over it or a field in it has taken. A new one of either takes
+  // its `Esc` with `preventDefault`.
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !iconPickerOpen) close();
+      if (event.key !== "Escape" || event.repeat) return;
+      if (!event.defaultPrevented) return close();
+      // What took it may have gone with the focus, such as the field of a new step.
+      setTimeout(() => isFocusFree() && windowRef.current?.focus());
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [isOpen, close, iconPickerOpen]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, close]);
+
+  // One press of `Enter` or `Space` does one thing (mi-15): held, it would press a button again and again,
+  // one write each. In a field the same keys type.
+  function handleKeyDownCapture(event: ReactKeyboardEvent<HTMLElement>) {
+    if (!(event.target as Element).matches("input, textarea")) dropKeyRepeats(event);
+  }
 
   // An unavailable Bit never shows: the hook is already taking `?bit=` out of the URL (ST31).
   if (!isOpen || unavailable) return null;
@@ -198,6 +232,9 @@ export function BitDetailPopup() {
 
   async function handleTitleBlur() {
     if (!bit) return;
+    // Nothing typed: what the field shows may be older than the title that another tab gave it since.
+    if (drafted("title") === undefined) return setLocalTitle(bit.title);
+    keepDraft({ title: undefined });
     const trimmed = localTitle.trim();
     if (!trimmed) {
       setLocalTitle(bit.title);
@@ -210,10 +247,13 @@ export function BitDetailPopup() {
 
   async function handleDescriptionBlur() {
     if (!bit) return;
-    if (localDescription !== bit.description) {
-      await updateBit(bit.id, { description: localDescription }).catch(dropReportedFailure);
+    const typed = drafted("description");
+    keepDraft({ description: undefined });
+    if (typed === undefined) setLocalDescription(bit.description);
+    else if (typed !== bit.description) {
+      await updateBit(bit.id, { description: typed }).catch(dropReportedFailure);
     }
-    if (!localDescription.trim()) {
+    if (!(typed ?? bit.description).trim()) {
       setIsDescriptionOpen(false);
     }
   }
@@ -278,14 +318,8 @@ export function BitDetailPopup() {
   }
 
   const Icon = bit ? (NODE_ICON_MAP[bit.icon] ?? NODE_ICON_MAP.Box) : null;
-  const canPromote =
-    bit !== null &&
-    bit.title.length <= NODE_TITLE_MAX_LENGTH &&
-    parentNode !== null &&
-    parentNode.systemRole !== "inbox" &&
-    parentNode.level < 2;
-  // H21: a Scratch is trashed only through Pool Trash or the Retro Mac [X].
-  const canMoveToTrash = parentNode?.systemRole !== "inbox";
+  // H21: a Scratch has no menu; it is trashed only through Pool Trash or the Retro Mac [X].
+  const menuLevel = parentNode !== null && parentNode.systemRole !== "inbox" ? parentNode.level : null;
   const completedCount = chunks.filter(
     (chunk) => chunk.status === "complete",
   ).length;
@@ -314,6 +348,7 @@ export function BitDetailPopup() {
           className="outline-none relative z-10 flex w-full max-w-bit-detail flex-col overflow-hidden rounded-xl border border-border bg-popover shadow-xl"
           style={{ maxHeight: "85vh" }}
           variants={bitDetailPopupVariants}
+          onKeyDownCapture={handleKeyDownCapture}
           initial="hidden"
           animate="visible"
           exit="exit"
@@ -368,7 +403,10 @@ export function BitDetailPopup() {
                       className="min-w-0 flex-1 truncate bg-transparent text-lg font-semibold text-foreground placeholder:text-muted-foreground focus:outline-none"
                       maxLength={200}
                       onBlur={handleTitleBlur}
-                      onChange={(event) => setLocalTitle(event.target.value)}
+                      onChange={(event) => {
+                        setLocalTitle(event.target.value);
+                        keepDraft({ title: event.target.value });
+                      }}
                       onKeyDown={(event) => {
                         if (event.key === "Enter" && !isImeComposing(event)) {
                           event.currentTarget.blur();
@@ -401,40 +439,39 @@ export function BitDetailPopup() {
                         <Circle className="h-4 w-4" />
                       )}
                     </button>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <button
-                          type="button"
-                          aria-label="More options"
-                          aria-busy={promoting}
-                          disabled={promoting}
-                          className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                          <PendingLoader busy={promoting} sentence={PENDING_SENTENCE.promote} />
-                        </button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        {canPromote ? (
-                          <>
-                            <DropdownMenuItem onClick={handlePromoteToNode}>
-                              <ArrowUpCircle />
-                              Promote to Node
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                          </>
-                        ) : null}
-                        {canMoveToTrash ? (
-                          <DropdownMenuItem
-                            variant="danger"
-                            onClick={handleMoveToTrash}
+                    {menuLevel === null ? null : (
+                      <DropdownMenu open={menuOpen} onOpenChange={(next) => setMenuOpen(next && !promoting)}>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label="More options"
+                            aria-busy={promoting}
+                            // Not `disabled`: the focus that the menu gives back stays here.
+                            aria-disabled={promoting || undefined}
+                            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                           >
-                            <Trash2 />
-                            Move to trash
-                          </DropdownMenuItem>
-                        ) : null}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                            <MoreHorizontal className="h-4 w-4" />
+                            <PendingLoader busy={promoting} sentence={PENDING_SENTENCE.promote} />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" side="bottom" sideOffset={6}>
+                          <RedrawnScreen>
+                            <ItemMenuRows
+                              Item={DropdownMenuItem}
+                              Separator={DropdownMenuSeparator}
+                              onRun={(action) => void (action === "promote" ? handlePromoteToNode() : handleMoveToTrash())}
+                              subject={{
+                                kind: "bit",
+                                complete: bit.status === "complete",
+                                title: bit.title,
+                                parentLevel: menuLevel,
+                                inWindow: true,
+                              }}
+                            />
+                          </RedrawnScreen>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
                   </div>
                 </div>
 
@@ -475,11 +512,13 @@ export function BitDetailPopup() {
                       <textarea
                         ref={descriptionRef}
                         aria-label="Description"
+                        maxLength={1000}
                         className="absolute inset-0 block min-h-[60px] w-full appearance-none resize-none border-0 bg-transparent p-0 text-sm leading-5 text-foreground placeholder:text-muted-foreground focus:outline-none"
                         onBlur={() => void handleDescriptionBlur()}
-                        onChange={(event) =>
-                          setLocalDescription(event.target.value)
-                        }
+                        onChange={(event) => {
+                          setLocalDescription(event.target.value);
+                          keepDraft({ description: event.target.value });
+                        }}
                         placeholder="Add a description"
                         value={localDescription}
                       />

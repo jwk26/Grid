@@ -1228,6 +1228,117 @@
         "menu-row",
         "menu-icon"
       ]
+    },
+    "task-menu": {
+      "board": "#/task/default/menu",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}?bit={사이트 개편 › 홈페이지 문구 쓰기}",
+      "mainReady": "[role=dialog] [aria-label='Bit title']",
+      "mainSteps": [
+        {
+          "click": "[role=dialog] button[aria-label='More options']"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "origin": {
+        "board": ".bd-more",
+        "main": "[role=dialog] button[aria-label='More options']"
+      },
+      "entries": [
+        "window-menu",
+        "window-menu-row",
+        "window-menu-icon",
+        "window-menu-key",
+        "window-menu-separator"
+      ]
+    },
+    "task-promote-long": {
+      "board": "#/task/default/promote-long",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}?bit={사이트 개편 › 홈페이지 문구 쓰기}",
+      "mainReady": "[role=dialog] [aria-label='Bit title']",
+      "mainSteps": [
+        {
+          "fill": "[aria-label='Bit title']",
+          "value": "홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": "[role=dialog] button[aria-label='More options']"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "origin": {
+        "board": ".bd-more",
+        "main": "[role=dialog] button[aria-label='More options']"
+      },
+      "entries": [
+        "window-menu",
+        "window-menu-row",
+        "window-menu-icon",
+        "window-menu-key",
+        "window-menu-separator",
+        "window-menu-reason"
+      ]
+    },
+    "task-promote-deep": {
+      "board": "#/task/default/promote-deep",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편 › 개발 › Frontend}?bit={사이트 개편 › 개발 › Frontend › Build the header}",
+      "mainReady": "[role=dialog] [aria-label='Bit title']",
+      "mainSteps": [
+        {
+          "click": "[role=dialog] button[aria-label='More options']"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "origin": {
+        "board": ".bd-more",
+        "main": "[role=dialog] button[aria-label='More options']"
+      },
+      "entries": [
+        "window-menu",
+        "window-menu-row",
+        "window-menu-icon",
+        "window-menu-key",
+        "window-menu-separator",
+        "window-menu-reason"
+      ]
     }
   },
   "entries": [
@@ -1803,6 +1914,99 @@
       "main": {
         "selector": "[data-grid-cell][data-menu-open] [data-slot=cell-focus-mark]",
         "key": "fixed"
+      }
+    },
+    {
+      "name": "window-menu",
+      "kind": "chrome",
+      "board": {
+        "selector": ".bd-menu",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[role=menu]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "window-menu-row",
+      "kind": "chrome",
+      "parent": "window-menu",
+      "board": {
+        "selector": ".bd-mi",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[role=menuitem]",
+        "key": "order",
+        "keyMap": {
+          "0": "3",
+          "1": "4"
+        }
+      }
+    },
+    {
+      "name": "window-menu-icon",
+      "kind": "chrome",
+      "parent": "window-menu",
+      "board": {
+        "selector": ".bd-mi:nth-of-type(4) > svg",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[role=menuitem]:first-of-type > svg",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "window-menu-key",
+      "kind": "chrome",
+      "parent": "window-menu",
+      "compareText": true,
+      "board": {
+        "selector": ".bd-mi:last-of-type kbd",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[role=menuitem]:last-of-type kbd",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "window-menu-separator",
+      "kind": "chrome",
+      "parent": "window-menu",
+      "board": {
+        "selector": ".bd-msep",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[role=separator]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "window-menu-reason",
+      "kind": "chrome",
+      "parent": "window-menu",
+      "compareText": true,
+      "board": {
+        "selector": ".bd-mi:nth-of-type(4) .bd-mi-why",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=reason]",
+        "key": "fixed",
+        "limit": 1
       }
     }
   ],

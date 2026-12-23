@@ -158,7 +158,10 @@ function ScratchModalContent({
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
+      // Not one that a layer over this one took, nor one more while this one fades out.
+      if (event.key === "Escape" && !event.defaultPrevented && isPresent) {
+        // Taken: a task window under this one stays.
+        event.preventDefault();
         handleClose();
       }
     }
@@ -168,7 +171,7 @@ function ScratchModalContent({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [handleClose]);
+  }, [handleClose, isPresent]);
 
   const backdropVariants: Variants = {
     hidden: { opacity: 0 },

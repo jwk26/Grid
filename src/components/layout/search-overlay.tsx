@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { CheckSquare, Folder, ListChecks, Search } from "lucide-react";
-import { startTransition, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { useSearch, type SearchResult } from "@/hooks/use-search";
@@ -53,6 +53,18 @@ export function SearchOverlay() {
   const [selection, setSelection] = useState({ query: "", index: -1 });
   const selectedIndex = selection.query === normalizedQuery && isOpen ? selection.index : -1;
 
+  // Heard wherever the focus is, and taken, so a task window under it stays.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      close();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isOpen, close]);
+
   function navigateToResult(result: SearchResult) {
     const href = getResultHref(result);
     if (href === null) return;
@@ -83,11 +95,6 @@ export function SearchOverlay() {
             initial="hidden"
             onClick={(event) => event.stopPropagation()}
             onKeyDown={(event) => {
-              if (event.key === "Escape") {
-                event.stopPropagation();
-                close();
-                return;
-              }
               if (event.key === "ArrowDown") {
                 event.preventDefault();
                 setSelection({ query: normalizedQuery, index: results.length === 0 ? -1 : (selectedIndex + 1) % results.length });

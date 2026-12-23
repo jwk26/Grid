@@ -86,3 +86,16 @@ describe("ChunkItem composition guard", () => {
     }
   });
 });
+
+it("leaves a step's title alone when nothing was typed, though it has changed since", () => {
+  const onEdit = vi.fn(async () => undefined);
+  const chunk = { ...baseEntities.chunk, id: "c1", title: "Step one" };
+  const item = (title: string) => (
+    <ChunkItem chunk={{ ...chunk, title } as never} isDraggable={false} onDelete={vi.fn()} onEdit={onEdit} onToggle={vi.fn()} showConnector={false} />
+  );
+  const { rerender } = render(item("Step one"));
+  fireEvent.click(screen.getByText("Step one"));
+  rerender(item("Newer"));
+  fireEvent.blur(screen.getByDisplayValue("Newer"));
+  expect(onEdit).not.toHaveBeenCalled();
+});

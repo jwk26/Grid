@@ -89,7 +89,14 @@ describe("EntrySurface", () => {
       </div>,
     );
 
+    // One that a layer over it took is not its own.
+    const take = (event: Event) => event.preventDefault();
+    window.addEventListener("keydown", take, true);
     fireEvent.keyDown(document, { key: "Escape" });
+    window.removeEventListener("keydown", take, true);
+    expect(onClose).not.toHaveBeenCalled();
+    // Taken, so a task window under it stays.
+    expect(fireEvent.keyDown(document, { key: "Escape" })).toBe(false);
     fireEvent.mouseDown(screen.getByRole("button", { name: "Outside" }));
     fireEvent.mouseDown(screen.getByRole("button", { name: "New Bit" }));
 

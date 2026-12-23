@@ -57,10 +57,11 @@ export default function Providers({
               <QuickCaptureOverlays />
             </Suspense>
             <Suspense>
-              <SearchOverlay />
-            </Suspense>
-            <Suspense>
               <BitDetailPopup />
+            </Suspense>
+            {/* After the task window, which it can be opened over. */}
+            <Suspense>
+              <SearchOverlay />
             </Suspense>
           </AppFrame>
           <AppToaster />

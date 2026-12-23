@@ -19,10 +19,10 @@ const useBitDetailMock = vi.hoisted(() => vi.fn());
 const updateBitMock = vi.hoisted(() => vi.fn(async () => undefined));
 const updateNodeMock = vi.hoisted(() => vi.fn(async () => undefined));
 const moveToTrashMock = vi.hoisted(() => vi.fn(async () => undefined));
+const updateChunkMock = vi.hoisted(() => vi.fn(async () => undefined));
 const promoteBitToNodeMock = vi.hoisted(() => vi.fn(async () => undefined));
 
 type DivProps = PropsWithChildren<ComponentPropsWithoutRef<"div">>;
-type ButtonProps = PropsWithChildren<ComponentPropsWithoutRef<"button">>;
 
 function MockFragment({ children }: PropsWithChildren) {
   return <>{children}</>;
@@ -30,14 +30,6 @@ function MockFragment({ children }: PropsWithChildren) {
 
 function MockDiv({ children, ...props }: DivProps) {
   return <div {...props}>{children}</div>;
-}
-
-function MockButton({ children, type = "button", ...props }: ButtonProps) {
-  return (
-    <button type={type} {...props}>
-      {children}
-    </button>
-  );
 }
 
 vi.mock("motion/react", () => ({
@@ -58,6 +50,8 @@ vi.mock("@/hooks/use-bit-detail-actions", () => ({
     moveToTrash: moveToTrashMock,
   }),
 }));
+
+vi.mock("@/hooks/use-chunk-actions", () => ({ useChunkActions: () => ({ updateChunk: updateChunkMock }) }));
 
 vi.mock("@/lib/db/datastore", () => ({
   getDataStore: async () => ({ promoteBitToNode: promoteBitToNodeMock }),
@@ -83,14 +77,6 @@ vi.mock("@/components/shared/deadline-conflict-modal", () => ({
         </button>
       </div>
     ) : null,
-}));
-
-vi.mock("@/components/ui/dropdown-menu", () => ({
-  DropdownMenu: MockFragment,
-  DropdownMenuTrigger: MockFragment,
-  DropdownMenuContent: MockDiv,
-  DropdownMenuItem: MockButton,
-  DropdownMenuSeparator: MockDiv,
 }));
 
 vi.mock("@/components/ui/popover", () => ({
@@ -199,76 +185,51 @@ beforeEach(() => {
 });
 
 describe("BitDetailPopup", () => {
-  it("does not offer Promote to Node for an Inbox-parented Scratch with defensive Chunks", () => {
-    mockBitDetail(
-      createBit({ parentId: "inbox-node" }),
-      [createChunk()],
-      createNode({ id: "inbox-node", systemRole: "inbox", level: 0 }),
-    );
+  const more = () => screen.getByRole("button", { name: "More options", hidden: true });
+  const openMenu = () => fireEvent.pointerDown(more(), { button: 0, ctrlKey: false, pointerType: "mouse" });
+  const row = (name: RegExp) => screen.getByRole("menuitem", { name });
+  const promoteRow = () => row(/^프로젝트로 올리기/);
+  const trashRow = () => row(/^휴지통으로 이동/);
+  const reason = () => document.querySelector('[data-part="reason"]')?.textContent;
 
-    render(<BitDetailPopup />);
+  describe("the window's …", () => {
+    it.each([[[createChunk()]], [[]]])("is not there for an Inbox-parented Scratch (H21)", (chunks) => {
+      mockBitDetail(createBit({ parentId: "inbox-node" }), chunks, createNode({ id: "inbox-node", systemRole: "inbox", level: 0 }));
+      render(<BitDetailPopup />);
+      expect(screen.queryByRole("button", { name: "More options" })).not.toBeInTheDocument();
+    });
 
-    expect(
-      screen.queryByRole("button", { name: "Promote to Node" }),
-    ).not.toBeInTheDocument();
-  });
+    it("waits for the parent, which says what the Bit is", () => {
+      mockBitDetail(createBit({ parentId: "unresolved-parent" }), [createChunk()]);
+      render(<BitDetailPopup />);
+      expect(screen.queryByRole("button", { name: "More options" })).not.toBeInTheDocument();
+    });
 
-  it("does not offer Promote to Node for an Inbox-parented Scratch with no Chunks", () => {
-    mockBitDetail(
-      createBit({ parentId: "inbox-node" }),
-      [],
-      createNode({ id: "inbox-node", systemRole: "inbox", level: 0 }),
-    );
+    it.each([
+      [0, "a"],
+      [1, "x".repeat(100)],
+    ])("holds Promote and Move to Trash, in the device language (level %i)", (level, title) => {
+      mockBitDetail(createBit({ title }), [], createNode({ level }));
+      render(<BitDetailPopup />);
+      openMenu();
+      expect(screen.getAllByRole("menuitem")).toEqual([promoteRow(), trashRow()]);
+      expect(promoteRow()).not.toHaveAttribute("aria-disabled");
+      expect(trashRow()).toHaveAttribute("data-variant", "danger");
+      expect(screen.getAllByRole("separator")).toHaveLength(1);
+    });
 
-    render(<BitDetailPopup />);
-
-    expect(screen.queryByRole("button", { name: "Promote to Node" })).not.toBeInTheDocument();
-  });
-
-  it.each([0, 1])("offers Promote to Node for a Bit with no Chunks under a level-%i Node (P2)", (level) => {
-    mockBitDetail(createBit(), [], createNode({ level }));
-
-    render(<BitDetailPopup />);
-
-    expect(screen.getByRole("button", { name: "Promote to Node" })).toBeInTheDocument();
-  });
-
-  it("does not offer Promote to Node for a Bit with no Chunks under a level-2 Node", () => {
-    mockBitDetail(createBit(), [], createNode({ level: 2 }));
-
-    render(<BitDetailPopup />);
-
-    expect(screen.queryByRole("button", { name: "Promote to Node" })).not.toBeInTheDocument();
-  });
-
-  it("does not offer Promote to Node for a Bit with no Chunks and a 101-character title", () => {
-    mockBitDetail(createBit({ title: "x".repeat(101) }), [], createNode({ level: 0 }));
-
-    render(<BitDetailPopup />);
-
-    expect(screen.queryByRole("button", { name: "Promote to Node" })).not.toBeInTheDocument();
-  });
-
-  it("hides Move to trash for an Inbox-parented Scratch (H21)", () => {
-    mockBitDetail(
-      createBit({ parentId: "inbox-node" }),
-      [],
-      createNode({ id: "inbox-node", systemRole: "inbox", level: 0 }),
-    );
-
-    render(<BitDetailPopup />);
-
-    expect(screen.queryByText("Move to trash")).not.toBeInTheDocument();
-  });
-
-  it("still offers Move to trash for an ordinary Bit", () => {
-    mockBitDetail(createBit(), [], createNode({ level: 1 }));
-
-    render(<BitDetailPopup />);
-
-    expect(screen.getByText("Move to trash")).toBeInTheDocument();
-    // The menu is mocked, so the item's own props reach the DOM: the danger item part (Task 282).
-    expect(screen.getByText("Move to trash").closest("button")).toHaveAttribute("variant", "danger");
+    it.each([
+      ["a title over the limit", "x".repeat(101), 1, "제목을 100자 이하로 줄여 주세요"],
+      ["a level 2 parent", "a", 2, "이미 가장 깊은 층이에요"],
+    ])("dims Promote with its reason for %s, and runs nothing", async (_case, title, level, why) => {
+      mockBitDetail(createBit({ title }), [], createNode({ level }));
+      render(<BitDetailPopup />);
+      openMenu();
+      expect(promoteRow()).toHaveAttribute("aria-disabled", "true");
+      expect(reason()).toBe(why);
+      await act(async () => void fireEvent.click(promoteRow()));
+      expect(promoteBitToNodeMock).not.toHaveBeenCalled();
+    });
   });
 
   it("renders nothing for an unavailable Bit (ST31)", () => {
@@ -315,7 +276,8 @@ describe("BitDetailPopup", () => {
     closeMock.mockClear();
 
     render(<BitDetailPopup />);
-    fireEvent.click(screen.getByText("Move to trash"));
+    openMenu();
+    fireEvent.click(trashRow());
 
     expect(closeMock).toHaveBeenCalledTimes(1);
   });
@@ -326,23 +288,14 @@ describe("BitDetailPopup", () => {
     getConnectionMonitor().setForced("offline");
     try {
       render(<BitDetailPopup />);
-      fireEvent.click(screen.getByText("Move to trash"));
+      openMenu();
+    fireEvent.click(trashRow());
       await act(async () => {});
       expect(moveToTrashMock).toHaveBeenCalled();
       expect(closeMock).not.toHaveBeenCalled();
     } finally {
       getConnectionMonitor().setForced(null);
     }
-  });
-
-  it("continues to offer Promote to Node for an ordinary eligible Bit with Chunks", () => {
-    mockBitDetail(createBit(), [createChunk()], createNode({ level: 1 }));
-
-    render(<BitDetailPopup />);
-
-    expect(
-      screen.getByRole("button", { name: "Promote to Node" }),
-    ).toBeInTheDocument();
   });
 
   it("Promote to Node waits for the answer: busy at once, the loader after 300 ms (group 3)", async () => {
@@ -358,11 +311,12 @@ describe("BitDetailPopup", () => {
       closeMock.mockClear();
 
       render(<BitDetailPopup />);
+      openMenu();
       await act(async () => {
-        fireEvent.click(screen.getByRole("button", { name: "Promote to Node" }));
+        fireEvent.click(promoteRow());
       });
 
-      const trigger = screen.getByRole("button", { name: "More options" });
+      const trigger = more();
       expect(trigger).toHaveAttribute("aria-busy", "true");
       expect(closeMock).not.toHaveBeenCalled();
       expect(within(trigger).queryByRole("img")).not.toBeInTheDocument();
@@ -376,7 +330,7 @@ describe("BitDetailPopup", () => {
         release();
       });
       // The window goes with its Bit, never by itself: by now it may show another one.
-      expect(trigger).toBeEnabled();
+      expect(trigger).not.toHaveAttribute("aria-disabled");
       expect(closeMock).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
@@ -390,8 +344,9 @@ describe("BitDetailPopup", () => {
     showToastMock.mockClear();
 
     render(<BitDetailPopup />);
+    openMenu();
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Promote to Node" }));
+      fireEvent.click(promoteRow());
     });
 
     expect(showToastMock).toHaveBeenCalledWith("ko", expect.objectContaining({ key: "promote-failed" }), "Plan");
@@ -408,14 +363,20 @@ describe("BitDetailPopup", () => {
 
     let promoted!: Promise<boolean>;
     await act(async () => void (promoted = promoteBit(bit)));
-    expect(screen.getByRole("button", { name: "More options" })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Promote to Node" }));
+    // Busy, but still where the focus can be; it opens no menu.
+    expect(more()).toBeEnabled();
+    expect(more()).toHaveAttribute("aria-disabled", "true");
+    openMenu();
+    expect(screen.queryByRole("menu")).toBeNull();
+    fireEvent.keyDown(more(), { key: "Enter" });
+    expect(screen.queryByRole("menu")).toBeNull();
     await act(async () => {
       release();
       await promoted;
     });
     expect(promoteBitToNodeMock).toHaveBeenCalledOnce();
-    expect(screen.getByRole("button", { name: "More options" })).toBeEnabled();
+    openMenu();
+    expect(screen.getByRole("menu")).toBeInTheDocument();
   });
 
   describe("opened by a menu's Edit", () => {
@@ -505,38 +466,171 @@ describe("BitDetailPopup", () => {
     });
   });
 
-  it("does not offer Promote to Node for a Bit whose title is over the Node limit", () => {
-    mockBitDetail(
-      createBit({ title: "x".repeat(101) }),
-      [createChunk()],
-      createNode({ level: 1 }),
-    );
+  describe("Esc closes one thing (mi-4)", () => {
+    const escape = (from: Element = screen.getByRole("dialog"), init = {}) => fireEvent.keyDown(from, { key: "Escape", ...init });
 
-    render(<BitDetailPopup />);
+    beforeEach(() => mockBitDetail(createBit(), [createChunk({ title: "Step one" })], createNode({ level: 1 })));
 
-    expect(screen.queryByRole("button", { name: "Promote to Node" })).not.toBeInTheDocument();
+    it("closes the window, but not again and again while the key is held", () => {
+      render(<BitDetailPopup />);
+      escape(undefined, { repeat: true });
+      expect(closeMock).not.toHaveBeenCalled();
+      escape();
+      expect(closeMock).toHaveBeenCalledOnce();
+    });
+
+    it("closes the open menu alone", () => {
+      render(<BitDetailPopup />);
+      openMenu();
+      escape(screen.getByRole("menu"));
+      expect(screen.queryByRole("menu")).toBeNull();
+      expect(closeMock).not.toHaveBeenCalled();
+      escape();
+      expect(closeMock).toHaveBeenCalledOnce();
+    });
+
+    it("leaves a press that something over the window took, whenever it listens", () => {
+      render(<BitDetailPopup />);
+      const take = (event: Event) => event.preventDefault();
+      document.addEventListener("keydown", take);
+      escape();
+      document.removeEventListener("keydown", take);
+      expect(closeMock).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["the Add step field", () => fireEvent.click(screen.getByRole("button", { name: "New" })), () => screen.getByPlaceholderText("Step name...")],
+      ["a step's title edit", () => fireEvent.click(screen.getByText("Step one")), () => screen.getByDisplayValue("Step one")],
+    ])("ends %s alone, saves nothing and puts the focus on the window", (_name, begin, field) => {
+      render(<BitDetailPopup />);
+      begin();
+      const input = field();
+      fireEvent.change(input, { target: { value: "typed" } });
+      escape(input);
+      expect(screen.queryByDisplayValue("typed")).toBeNull();
+      expect(closeMock).not.toHaveBeenCalled();
+      act(() => void vi.advanceTimersByTime(10));
+      expect(screen.getByRole("dialog")).toHaveFocus();
+    });
+
+    it("cancels a step's drag by mouse alone", async () => {
+      render(<BitDetailPopup />);
+      const handle = screen.getByRole("button", { name: "Drag to reorder" });
+      await act(async () => {
+        fireEvent.pointerDown(handle, { button: 0, isPrimary: true, clientX: 5, clientY: 5 });
+        fireEvent.pointerMove(document, { clientX: 5, clientY: 40 });
+        vi.advanceTimersByTime(50);
+      });
+      escape(document.body, { code: "Escape" });
+      expect(closeMock).not.toHaveBeenCalled();
+      await act(async () => void vi.advanceTimersByTime(50));
+      escape(document.body, { code: "Escape" });
+      expect(closeMock).toHaveBeenCalledOnce();
+    });
   });
 
-  it("offers Promote to Node for a Bit whose title is exactly at the Node limit", () => {
-    mockBitDetail(
-      createBit({ title: "x".repeat(100) }),
-      [createChunk()],
-      createNode({ level: 1 }),
-    );
+  describe("what is being typed when the window closes (mi-27)", () => {
+    const saved = createBit({ title: "Saved", description: "Old" });
+    const gone = (over = {}) => useBitDetailMock.mockReturnValue({ bit: null, chunks: [], parentNode: null, isOpen: false, unavailable: false, close: closeMock, ...over });
+    const typed = () => {
+      mockBitDetail(saved, [], createNode({ level: 1 }));
+      const view = render(<BitDetailPopup />);
+      fireEvent.change(screen.getByLabelText("Bit title"), { target: { value: " Typed " } });
+      return view;
+    };
 
-    render(<BitDetailPopup />);
+    it("is saved however it closed, once", () => {
+      const { rerender } = typed();
+      fireEvent.change(screen.getByLabelText("Description"), { target: { value: "New" } });
+      gone();
+      rerender(<BitDetailPopup />);
+      rerender(<BitDetailPopup />);
+      expect(updateBitMock).toHaveBeenCalledExactlyOnceWith(saved.id, { title: "Typed", description: "New" });
+    });
 
-    expect(screen.getByRole("button", { name: "Promote to Node" })).toBeInTheDocument();
+    it("is saved to its own Bit when another one opens", () => {
+      const { rerender } = typed();
+      mockBitDetail(createBit({ id: "other", title: "Other" }), [], createNode({ level: 1 }));
+      rerender(<BitDetailPopup />);
+      expect(updateBitMock).toHaveBeenCalledExactlyOnceWith(saved.id, { title: "Typed" });
+    });
+
+    it("is not saved again after the field was left", () => {
+      const { rerender } = typed();
+      fireEvent.blur(screen.getByLabelText("Bit title"));
+      expect(updateBitMock).toHaveBeenCalledOnce();
+      gone();
+      rerender(<BitDetailPopup />);
+      expect(updateBitMock).toHaveBeenCalledOnce();
+    });
+
+    it("is not saved again after the description was left", () => {
+      const { rerender } = typed();
+      const field = screen.getByLabelText("Description");
+      fireEvent.change(field, { target: { value: "New" } });
+      fireEvent.blur(field);
+      fireEvent.blur(screen.getByLabelText("Bit title"));
+      updateBitMock.mockClear();
+      gone();
+      rerender(<BitDetailPopup />);
+      expect(updateBitMock).not.toHaveBeenCalled();
+    });
+
+    it("writes nothing for a field that was left as it was, though the Bit has changed since", () => {
+      mockBitDetail(saved, [], createNode({ level: 1 }));
+      const { rerender } = render(<BitDetailPopup />);
+      mockBitDetail({ ...saved, title: "Newer", description: "Newer text" }, [], createNode({ level: 1 }));
+      rerender(<BitDetailPopup />);
+      fireEvent.blur(screen.getByLabelText("Bit title"));
+      fireEvent.blur(screen.getByLabelText("Description"));
+      expect(updateBitMock).not.toHaveBeenCalled();
+      expect(screen.getByLabelText("Bit title")).toHaveValue("Newer");
+      expect(screen.getByLabelText("Description")).toHaveValue("Newer text");
+    });
+
+    it("cannot be a description too long to save", () => {
+      typed();
+      expect(screen.getByLabelText("Description")).toHaveAttribute("maxlength", "1000");
+    });
+
+    it.each([["", "an empty title"], ["Saved", "the saved title"]])("sends nothing for %j, %s", (value) => {
+      const { rerender } = typed();
+      fireEvent.change(screen.getByLabelText("Bit title"), { target: { value } });
+      gone();
+      rerender(<BitDetailPopup />);
+      expect(updateBitMock).not.toHaveBeenCalled();
+    });
+
+    it("sends nothing for a Bit that went away under it", () => {
+      const { rerender } = typed();
+      gone({ isOpen: true, unavailable: true });
+      rerender(<BitDetailPopup />);
+      gone();
+      rerender(<BitDetailPopup />);
+      expect(updateBitMock).not.toHaveBeenCalled();
+    });
   });
 
-  it("waits for a confirmed ordinary parent identity before offering Promote to Node", () => {
-    mockBitDetail(createBit({ parentId: "unresolved-parent" }), [createChunk()]);
-
+  it("acts once for a held key on any of its buttons, but not in its fields (mi-15)", () => {
+    mockBitDetail(createBit(), [createChunk({ title: "Step one" })], createNode({ level: 1 }));
     render(<BitDetailPopup />);
-
-    expect(
-      screen.queryByRole("button", { name: "Promote to Node" }),
-    ).not.toBeInTheDocument();
+    const isTaken = (element: Element, key: string) => {
+      fireEvent.keyDown(element, { key });
+      const taken = !fireEvent.keyDown(element, { key, repeat: true });
+      fireEvent.keyUp(element, { key });
+      return taken;
+    };
+    // The checkbox handles the key itself, so count what it does.
+    const step = screen.getByRole("checkbox");
+    fireEvent.keyDown(step, { key: " " });
+    fireEvent.keyDown(step, { key: " ", repeat: true });
+    fireEvent.keyDown(step, { key: " ", repeat: true });
+    fireEvent.keyUp(step, { key: " " });
+    expect(updateChunkMock).toHaveBeenCalledOnce();
+    expect(isTaken(screen.getByLabelText("Bit title"), " ")).toBe(false);
+    for (const name of [/^Mark as complete/, /^Priority/, "Today", "New", "More options"]) {
+      expect(isTaken(screen.getByRole("button", { name }), "Enter")).toBe(true);
+    }
   });
 
   it("keeps a stable description shell while the description is edited", () => {

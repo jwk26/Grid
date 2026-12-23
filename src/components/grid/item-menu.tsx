@@ -185,7 +185,6 @@ export function ItemMenu({ menu, onOpen, dragging = false, className, children }
             // Busy: neither this menu nor the browser's.
             if (busy) event.preventDefault();
           }}
-          touchHold={false}
         >
           <div
             ref={shellRef}

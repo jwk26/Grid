@@ -43,7 +43,6 @@ describe("toastCopy", () => {
     expect(toastCopy.offlineWrite.single()).toBe("You're offline. Changes can't be saved right now.");
     expect(toastCopy.targetGridFull.single("A", "B")).toBe("Couldn't move “A”. “B” has no empty cell.");
     expect(toastCopy.moveIntoDescendant.single("A")).toBe("Couldn't move “A” into a Node inside it.");
-    expect(toastCopy.homeFull.single("A")).toBe("Couldn't show “A” on Home. Home has no empty cell.");
     expect(toastCopy.restoreSucceeded.single("A")).toBe("Restored “A”.");
     expect(toastCopy.restoreBlocked.single("A")).toBe("Couldn't restore “A”. Its Grid has no empty cell.");
     expect(toastCopy.restoreFailed.single("A")).toBe("Couldn't restore “A”. It's still in Trash.");

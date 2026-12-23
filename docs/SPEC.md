@@ -255,7 +255,7 @@ task lands, the code keeps today's behavior.
 
 13. **Motion for all animations** — The PRD specifies jiggle mode, sinking effects, floating animation, vignette transitions, magnet snap, and task-tossing. Motion (Framer Motion) handles all of these declaratively. CSS-only would be insufficient for the interaction-driven animations griddo requires. Animation variants defined per domain in `src/lib/animations/`.
 
-14. **Pure utility functions for algorithms** — BFS auto-placement (drag moves, Show on Grid until Phase 60, Inbox placement, the create from the empty-cell menu) and dialog create placement (`create-placement.ts`), aging state computation, urgency level computation, and Node completion check are pure functions in `src/lib/utils/`. No side effects, independently testable.
+14. **Pure utility functions for algorithms** — BFS auto-placement (drag moves, Inbox placement, the create from the empty-cell menu) and dialog create placement (`create-placement.ts`), aging state computation, urgency level computation, and Node completion check are pure functions in `src/lib/utils/`. No side effects, independently testable.
 
 15. **System Nodes retain route identity and lifecycle** — Every account has two system Nodes (`systemRole: 'inbox' | 'archive_view'`), created and normalized by `ensure_account()` at session start (S13; SCHEMA §Account preparation; defaults in SCHEMA § Default System Nodes). They use `/grid/[nodeId]`; `GridRuntime` dispatches Inbox to the Triage workspace and Archive View to its existing surface. The Inbox amendment adds no route and does not replace this owner. System Nodes cannot be archived or trashed; `hiddenFromGrid` controls L0 visibility and the sidebar still exposes them. From Phase 60 the app writes no change to `hiddenFromGrid` ("Remove from L0 Grid" and "Show on L0 Grid" leave the sidebar menu); a later DB-lane phase takes the built-in Nodes off the Grid (PROMOTION_MAP §4), and until then a built-in card on a Grid has a menu with Open only. Direct Archive and Archive View restore remain separate from Scratch completion. Completion never auto-archives.
 
@@ -406,8 +406,7 @@ stage bundle 2"; mockup DECISION "Card menu entry, R9", "Menus and toasts,
 bundle 4", "Archive, R18", "Grid screens and Bit detail" and "Built-in Nodes
 in the sidebar only". Looks: DESIGN_TOKENS
 [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)
-(the menu part, Task 282, and the Phase 60 additions). Until Phase 60 lands,
-the sidebar system-Node menu stays.
+(the menu part, Task 282, and the Phase 60 additions).
 
 **One menu per kind and state** (shared rule 1, P2-2). The item's kind and
 state choose its menu, never the surface; frequent rows first, the
@@ -492,6 +491,13 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   `contextmenu` event that no pointer made opens the same menu, since the system
   may keep the key and send the page only that. Its Open
   takes the focus along, as `Enter` on the card does.
+- **A built-in entry of the sidebar** opens its menu by the same keys and by a
+  `contextmenu` event that no pointer made, beside the entry (8px to its right, tops
+  aligned, so it covers no other entry; user, 2026-12-23), and by a press held
+  half a second (the empty cell's hold); the release does not open the page
+  (user, 2026-12-23). A click and `Enter` go to the page, once for a held key.
+  Open runs once the menu has closed, as a click on the entry does, so the
+  Ideas screen's leave question comes first.
 - **Touch** at 1024px or wider: on a card, pressing and holding lifts it as
   today's touch drag does (250 ms); lifting the finger without having moved
   opens the menu at the press, and moving drags. "Without having moved" means
@@ -650,7 +656,10 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   first: the dialog layer (a dialog, the Bit popup, the palette, the Search
   overlay, the `+` entry surface, the Scratch modal and, from Phase 60, an
   open item or empty-cell menu), then the deadline picker, then the
-  breadcrumb (user, 2026-10-22).
+  breadcrumb (user, 2026-10-22). In the dialog layer the Bit popup is the
+  lowest: a menu, a popover, the deadline question, the Add step field, a
+  step's title edit and a step's drag, each over it or in it, take the press
+  first, and a held `Esc` closes one of them (Phase 60).
   During a drag `Esc`
   only cancels the drag. On the Inbox the Triage drag is such a drag, and the
   explorer search, an open Breakdown editor, the Breakdown Add field, the
@@ -717,15 +726,21 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 - **Empty state:** Timeline structure visible (vertical line, dot placeholder) + "Add a step" CTA button.
 - **Timeline behavior:** Order-based by default. Chunks with `time` sort by time within the timeline; chunks without `time` follow user-defined `order`.
 - **Close:** Click outside, press ESC, or browser back (removes `?bit` param).
-- **Scratch exception (Phase 41, H21):** for an Inbox-parented Bit the popup
-  does not offer "Move to trash" (from Phase 60 the window's `…` menu is not
-  shown for it). Scratch Trash goes only through the Inbox
+- **Keys** (Phase 60): `Enter` or `Space` held on a button or a step's checkbox
+  acts once. `Esc` in the Add step field or in a step's title drops what was
+  typed there and leaves the focus on the window. The window's title or
+  description being typed is saved however the window closes (`Esc`, a click
+  outside, Back), as when the field loses the focus; not when the Bit went away
+  meanwhile (user, 2026-12-23). A half-typed step is not. When that save is refused,
+  offline included, its toast says so and the text is gone with the window. A field
+  that is left as it was writes nothing.
+- **Scratch exception (Phase 41, H21):** for an Inbox-parented Bit the window's
+  `…` menu is not shown, nor before the parent is read. Scratch Trash goes only through the Inbox
   Trash Scratch flow.
-- **Promote to Node** (P2, Phase 55): offered for an ordinary Bit whose title
+- **Promote to Node** (P2, Phase 55): runs for an ordinary Bit whose title
   fits the Node limit (100) and whose parent is below level 2, with or
   without Chunks; a Bit without Chunks becomes an empty Node in the same cell
-  (SCHEMA Hook 9). The client condition "the Bit has Chunks" is dropped. From
-  Phase 60 the window's `…` menu holds Promote to Node ─ Move to Trash, and
+  (SCHEMA Hook 9). The client condition "the Bit has Chunks" is dropped. The window's `…` menu holds Promote to Node ─ Move to Trash, and
   Promote shows dimmed with its reason instead of hidden
   ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60));
   Move to Trash follows [Move to Trash and Undo](#move-to-trash-and-undo-from-phase-60).
@@ -789,7 +804,7 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 
 ### Search Overlay (Modal — not a route)
 
-- **Trigger:** Sidebar Search button or keyboard shortcut.
+- **Trigger:** Sidebar Search button or keyboard shortcut. Opened from a task window it lies over it, and one `Esc`, wherever the focus is, closes Search alone (Phase 60).
 - **Structure:** Centered overlay on blurred background. Search input at top with real-time filtering.
 - **Results:** Each result shows: item name, type icon (Node/Bit/Chunk), parent path (e.g., "Work > Project A > Frontend"), deadline if present.
 - **Action:** Click result → navigate to item's grid location. Search overlay closes.
@@ -805,7 +820,7 @@ Both system Nodes use `/grid/[nodeId]`. `GridRuntime` reads the Node's `systemRo
 | `'inbox'` | Triage workspace (below) |
 | `'archive_view'` | Archive View surface (below) |
 
-System Nodes always appear in the sidebar (queried by `systemRole !== null`) regardless of `hiddenFromGrid`. They cannot be archived or trashed; until Phase 60 "remove from grid" sets `hiddenFromGrid = true` (retains `x/y`; "Show on Grid" reverses it, BFS-placing if the original cell is occupied). Phase 60 removes both rows: the built-in menu is Open only, and a built-in card stays where it is until a later DB-lane phase takes the built-in Nodes off the Grid.
+System Nodes always appear in the sidebar (queried by `systemRole !== null`) regardless of `hiddenFromGrid`. They cannot be archived or trashed. Their menu is Open only (from Phase 60, which removed "Remove from L0 Grid" and "Show on L0 Grid"), and a built-in card stays where it is until a later DB-lane phase takes the built-in Nodes off the Grid.
 
 `GridRuntime` remains the present route/dispatch owner. The proposed Inbox
 architecture replaces only the body rendered for `'inbox'`; it does not add a
@@ -2187,7 +2202,6 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Offline write attempt | `You're offline. Changes can't be saved right now.` | `You're offline. {count} changes weren't saved.` |
 | Target Grid full (kept, `use-dnd.ts`) | `Couldn't move “{title}”. “{target}” has no empty cell.` | `Couldn't move {count} items. Their target has no empty cell.` |
 | Move into descendant (kept, `use-dnd.ts`) | `Couldn't move “{title}” into a Node inside it.` | — |
-| Home full on Show on Grid (kept, `sidebar.tsx`; gone with the row in Phase 60) | `Couldn't show “{title}” on Home. Home has no empty cell.` | — |
 | Restore succeeded (kept, `trash-group.tsx`, Node and Bit) | `Restored “{title}”.` | `Restored {count} items.` |
 | Restore blocked, parent full (kept, Node and Bit) | `Couldn't restore “{title}”. Its Grid has no empty cell.` | — |
 | Restore failed (kept, Node and Bit) | `Couldn't restore “{title}”. It's still in Trash.` | — |
@@ -2697,8 +2711,9 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/ui/menu-part.tsx`, `context-menu.tsx`, `dropdown-menu.tsx` | The menu part and the two ways to open it (Tasks 282 and 287) |
 | `src/hooks/use-promote-bit.ts` *(Phase 60)* | The one owner of Promote to Node: the Bit is busy on every surface until the answer (Task 287) |
 | `src/lib/bit-window-focus.ts` *(Phase 60)* | The one-shot wish that a Bit's window takes the focus: in its title, from the menu's Edit (Task 287), or on the window, from `Enter` on the card (Task 288) |
-| `src/components/grid/cell-menu.tsx`, `src/stores/cell-menu-store.ts`, `src/lib/touch-hold.ts` *(Phase 60)* | The empty cell's menu, one by pointer and one by key for the whole Grid (one for each cell drew the Grid 40 % slower), and the create it starts; the cell whose menu is open; the long press that opens it (Task 289) |
+| `src/components/grid/cell-menu.tsx`, `src/stores/cell-menu-store.ts`, `src/lib/touch-hold.ts` *(Phase 60)* | The empty cell's menu, one by pointer and one by key for the whole Grid (one for each cell drew the Grid 40 % slower), and the create it starts; the cell whose menu is open; the long press that opens it (Task 289), a sidebar built-in entry's too |
 | `src/hooks/use-opening.ts` *(Phase 60)* | Whether an answer still belongs to the dialog that asked, so a late one leaves the dialog shown by then alone (Task 289) |
+| `src/hooks/use-menu-key.ts` *(Phase 60)* | The keys that open an item's menu, and whether the last press was a pointer's; shared by the Grid and the sidebar's built-in entries (Task 290) |
 | `src/hooks/use-grid-roving-focus.ts`, `src/lib/utils/grid-roving.ts`, `src/stores/grid-focus-store.ts` *(Phase 60)* | The Grid as one Tab stop: its keys and where the focus goes; the pure step over the cells; the cell remembered per page (Task 288) |
 | `src/lib/grid-stop.ts`, `src/lib/dialog-layer.ts` *(Phase 60)* | Giving the focus back to the Grid's stop, and a Node opened by `Enter`; whether a dialog layer or menu is open, read by the `Esc` order and the Grid's keys (Task 288) |
 | `src/lib/dnd-sensors.ts` *(Phase 60)* | The Grid's mouse and touch sensors: a lifted press released in place cancels the drag and opens the menu (Task 287) |

@@ -5,7 +5,8 @@ import type { LucideIcon } from "lucide-react";
 import { Calendar, Inbox, Layers, Plus, Search, Trash2, X, Zap } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState, type ReactNode } from "react";
+import { Suspense, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { ItemMenuRows } from "@/components/grid/item-menu";
 import { AccountButton } from "@/components/layout/account-button";
 import { BackupButton } from "@/components/layout/backup-button";
 import type { RevealHandlers } from "@/hooks/use-breadcrumb-reveal";
@@ -13,13 +14,23 @@ import { HomeButton } from "@/components/layout/home-button";
 import { SidebarIconButton } from "@/components/layout/sidebar-icon-button";
 import { LIGHT_ONLY } from "@/components/layout/app-theme-provider";
 import { ColorThemeToggle } from "@/components/layout/color-theme-toggle";
+import { RedrawnScreen } from "@/components/layout/redrawn-screen";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { dropKeyRepeats } from "@/components/ui/menu-part";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Tooltip,
@@ -27,11 +38,10 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useGridActions } from "@/hooks/use-grid-actions";
 import { useGlobalUrgency } from "@/hooks/use-global-urgency";
 import type { DragActiveItem } from "@/hooks/use-dnd";
 import { useInbox } from "@/hooks/use-inbox";
-import { useNodeActions } from "@/hooks/use-node-actions";
+import { isMenuKey, refuseBrowserMenu, usePressedByPointer } from "@/hooks/use-menu-key";
 import {
   captureTriageRouteFocus,
   requestActiveTriageDeparture,
@@ -41,15 +51,14 @@ import {
   INBOX_BADGE_HIGH_THRESHOLD,
   INBOX_BADGE_WARM_THRESHOLD,
 } from "@/lib/constants";
+import { isDialogLayerOpen } from "@/lib/dialog-layer";
 import { getGridDeleteDropId } from "@/lib/grid-dnd";
+import { returnFocus } from "@/lib/grid-stop";
+import { holdToOpenMenu } from "@/lib/touch-hold";
 import { cn } from "@/lib/utils";
 import { useSessionVariant } from "@/lib/auth/use-session-variant";
-import { findNearestEmptyCell } from "@/lib/utils/bfs";
 import { useSearchStore } from "@/stores/search-store";
 import type { Node } from "@/types";
-import { toastCopy } from "@/lib/copy/feedback";
-import { dropReportedFailure } from "@/lib/db/write-failure";
-import { showToast } from "@/lib/feedback/toast";
 
 function DeleteDropTarget() {
   const { isOver, setNodeRef } = useDroppable({
@@ -138,6 +147,10 @@ function InboxBadge({ count }: { count: number }) {
   );
 }
 
+/**
+ * A built-in entry: a click or `Enter` goes to its page, and its menu, Open alone, opens as a card's does
+ * (SPEC §Item menus and Grid keyboard): by right-click or a long press at the press, by key beside the entry.
+ */
 function SystemNodeItem({
   node,
   pathname,
@@ -149,37 +162,37 @@ function SystemNodeItem({
   scratchCount: number;
   onNavigate: (href: string) => void;
 }) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const entryRef = useRef<HTMLButtonElement>(null);
+  const [isKeyMenuOpen, setIsKeyMenuOpen] = useState(false);
+  const chosen = useRef(false);
+  const byPointer = usePressedByPointer();
   const shouldReduceMotion = useReducedMotion();
-  const { getGridOccupancy } = useGridActions();
-  const { updateNode } = useNodeActions();
   const label = getSystemNodeLabel(node);
   const Icon = getSystemNodeIcon(node);
   const isActive = pathname === `/grid/${node.id}`;
+  const open = () => onNavigate(`/grid/${node.id}`);
 
-  async function handleGridVisibilityToggle() {
-    if (!node.hiddenFromGrid) {
-      await updateNode(node.id, { hiddenFromGrid: true }).catch(dropReportedFailure);
-      return;
-    }
-
-    const occupied = await getGridOccupancy(null);
-    const cell = findNearestEmptyCell(occupied, 0, 0);
-
-    if (cell === null) {
-      showToast(toastCopy.homeFull, label);
-      return;
-    }
-
-    await updateNode(node.id, {
-      hiddenFromGrid: false,
-      x: cell.x,
-      y: cell.y,
-    }).catch(dropReportedFailure);
+  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    dropKeyRepeats(event);
+    if (!isMenuKey(event)) return;
+    event.preventDefault();
+    refuseBrowserMenu();
+    if (!event.repeat && !isDialogLayerOpen()) setIsKeyMenuOpen(true);
   }
 
+  // Open runs once the menu has closed and the entry has the focus back, as a click on the entry does.
+  function closed(event: Event) {
+    event.preventDefault();
+    returnFocus(entryRef.current);
+    if (!chosen.current) return;
+    chosen.current = false;
+    open();
+  }
+
+  const rows = { subject: { kind: "node", builtIn: true } as const, onRun: () => void (chosen.current = true) };
+
   return (
-    <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+    <ContextMenu>
       <div className="group/system-node relative flex h-10 w-12 items-center justify-center">
         <span
           aria-hidden="true"
@@ -192,9 +205,17 @@ function SystemNodeItem({
           )}
         />
         <Tooltip>
-          <TooltipTrigger asChild>
-            <DropdownMenuTrigger asChild>
+          <ContextMenuTrigger
+            onContextMenu={(event) => {
+              if (byPointer.current) return;
+              // The system kept the menu key and sent only this.
+              event.preventDefault();
+              if (!isDialogLayerOpen()) setIsKeyMenuOpen(true);
+            }}
+          >
+            <TooltipTrigger asChild>
               <SidebarIconButton
+                ref={entryRef}
                 className={cn(
                   "group relative text-muted-foreground/80 hover:text-foreground",
                   isActive && "bg-muted/50 text-foreground",
@@ -203,16 +224,9 @@ function SystemNodeItem({
                 icon={Icon}
                 isActive={isActive}
                 label={label}
-                onClick={() => onNavigate(`/grid/${node.id}`)}
-                onContextMenu={(event) => {
-                  event.preventDefault();
-                  setIsMenuOpen(true);
-                }}
-                onPointerDown={(event) => {
-                  if (event.button !== 2) {
-                    event.preventDefault();
-                  }
-                }}
+                onClick={open}
+                onKeyDown={handleKeyDown}
+                onPointerDown={(event) => holdToOpenMenu(event.nativeEvent)}
                 title="Right-click for options"
               >
                 {node.systemRole === "inbox" ? <InboxBadge count={scratchCount} /> : null}
@@ -227,19 +241,30 @@ function SystemNodeItem({
                   />
                 ) : null}
               </SidebarIconButton>
-            </DropdownMenuTrigger>
-          </TooltipTrigger>
+            </TooltipTrigger>
+          </ContextMenuTrigger>
           <TooltipContent side="right" sideOffset={8}>
             Right-click for options
           </TooltipContent>
         </Tooltip>
+        <DropdownMenu open={isKeyMenuOpen} onOpenChange={setIsKeyMenuOpen}>
+          <DropdownMenuTrigger asChild>
+            {/* As large as the entry, so the menu hangs from the entry and not from its icon. */}
+            <span aria-hidden="true" aria-label={label} className="pointer-events-none absolute inset-y-0 left-1 w-10" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" onCloseAutoFocus={closed} openedByKey side="right" sideOffset={8}>
+            <RedrawnScreen>
+              <ItemMenuRows {...rows} Item={DropdownMenuItem} Separator={DropdownMenuSeparator} />
+            </RedrawnScreen>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
-      <DropdownMenuContent align="start" side="right" sideOffset={8}>
-        <DropdownMenuItem onClick={() => void handleGridVisibilityToggle()}>
-          {node.hiddenFromGrid ? "Show on L0 Grid" : "Remove from L0 Grid"}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      <ContextMenuContent onCloseAutoFocus={closed}>
+        <RedrawnScreen>
+          <ItemMenuRows {...rows} Item={ContextMenuItem} Separator={ContextMenuSeparator} />
+        </RedrawnScreen>
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 

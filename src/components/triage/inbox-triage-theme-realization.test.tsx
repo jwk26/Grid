@@ -120,7 +120,8 @@ it("keeps actual Finder and ordinary card identities across shared theme rerende
       expect(rule).not.toContain("--grid-node-size:");
     }
   }
-});
+  // The file's first test also pays for its first drawing (mi-31).
+}, 20_000);
 
 describe("Inbox/Triage shared theme realization — L1", () => {
   it.each(["griddo", "neumorphism", "claymorphism", "retro-mac"])("retains a single semantic Pool tree under %s", theme => {

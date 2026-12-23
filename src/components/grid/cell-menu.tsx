@@ -72,7 +72,9 @@ export function CellPointerMenu({ ref, ...props }: CellMenuProps & { ref: Ref<HT
         else if (open !== null) opened(open);
       }}
     >
-      <ContextMenuTrigger ref={ref} aria-hidden="true" className="hidden" />
+      <ContextMenuTrigger ref={ref} aria-hidden="true" className="hidden">
+        <span />
+      </ContextMenuTrigger>
       <ContextMenuContent onCloseAutoFocus={closed}>
         <RedrawnScreen>
           <ItemMenuRows {...rows} Item={ContextMenuItem} Separator={ContextMenuSeparator} />

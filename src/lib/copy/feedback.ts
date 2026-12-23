@@ -338,11 +338,6 @@ export const toastCopy = {
     tone: "failure",
     single: (title: string) => `Couldn't move “${title}” into a Node inside it.`,
   },
-  homeFull: {
-    key: "home-full",
-    tone: "failure",
-    single: (title: string) => `Couldn't show “${title}” on Home. Home has no empty cell.`,
-  },
   restoreSucceeded: {
     key: "restore-succeeded",
     tone: "success",

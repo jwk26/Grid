@@ -256,7 +256,14 @@ describe("ScratchModal", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Scratch title" }), {
       target: { value: "Do not save" },
     });
+    // One that a layer over it took is not its own.
+    const take = (event: Event) => event.preventDefault();
+    window.addEventListener("keydown", take, true);
     fireEvent.keyDown(document, { key: "Escape" });
+    window.removeEventListener("keydown", take, true);
+    expect(onClose).not.toHaveBeenCalled();
+    // Taken, so a task window under it stays.
+    expect(fireEvent.keyDown(document, { key: "Escape" })).toBe(false);
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onSubmit).not.toHaveBeenCalled();
@@ -451,6 +458,15 @@ describe("ScratchModal", () => {
       });
     });
   });
+});
+
+it("leaves an `Esc` pressed while it fades out to what is under it", () => {
+  const onClose = vi.fn();
+  presence.isPresent = false;
+  render(<ScratchModal inboxNodeId="inbox-1" onClose={onClose} onSubmit={vi.fn()} open={true} />);
+  expect(fireEvent.keyDown(document, { key: "Escape" })).toBe(true);
+  presence.isPresent = true;
+  expect(onClose).not.toHaveBeenCalled();
 });
 
 describe("ScratchModal composition guard", () => {

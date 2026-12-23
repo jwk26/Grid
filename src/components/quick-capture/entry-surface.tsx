@@ -84,7 +84,9 @@ export function EntrySurface({
     }
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        // Taken: a task window under this one stays.
+        event.preventDefault();
         onClose();
       }
     }
