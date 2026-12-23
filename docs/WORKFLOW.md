@@ -28,11 +28,11 @@
 ### Current division of authority
 
 - The global skills own procedure. `CLAUDE.md` §Workflow holds the project facts they read: gates, ledger, merge method and archive paths. This document holds project direction, issue rules and document roles. It does not define a second procedure.
-- Phase start, phase close, `/craft-docs` and requirement-changing decisions run in a fresh Opus session. Each task runs in its own Sonnet working session through `/run-task`.
+- Phase start, phase close and `/craft-docs` each run in a fresh Opus session. Each task runs in its own Opus working session through `/run-task`, which calls the `expert` subagent for independent reviews. `/advise` is an optional second opinion in a separate session.
 - Sessions share state only through the plan, the phase ledger and Git.
 - Approval is the user's explicit statement in the conversation. The commit that follows records it. No receipt, hash or approval file is written.
-- A requirement-changing decision is settled in an Opus session, written into the plan and canonical documents, committed after the user approves the diff, and noted in the ledger.
-- Visible changes are checked in the running app with test data. Screenshots are shown in the conversation and never committed.
+- A requirement-changing decision is settled with the user in the session where it comes up, written into the plan and canonical documents, committed after the user approves the diff, and noted in the ledger.
+- Visible changes are checked in the running app with test data. Screenshots are shown to the user at a URL they can open and never committed.
 - Prototype and reference source or assets are never copied, adapted or merged into production. [DESIGN_TOKENS](DESIGN_TOKENS.md), the execution plan and [PLANNING_STANDARD §5](PLANNING_STANDARD.md#51-regional-first-submission-quality) own the adopted appearance and behavior boundary.
 
 ### Historical records
@@ -222,7 +222,7 @@ Role:
 Translate the finalized execution plan into code:
 
 - **`/run-phase`** (Opus session): checks readiness and drift against the code, creates the phase branch and worktree from `origin/main`, runs the baseline gate and opens the phase ledger. A phase is ready when the phases its plan entry lists as waits are closed and synced to `main`. A phase that waits for none says so; a phase that states nothing waits for every phase before it in plan order. Another phase may be open at the same time in a second lane; the kickoff then reports the files both phases change.
-- **`/run-task`** (Sonnet working session, one per task): shows a short work plan and waits for the go-ahead, implements, iterates on visual feedback directly with the user, runs the full gate, asks the `expert` subagent to review logic changes, and writes the checkpoint into the ledger. Fully specified work may go to the `worker` subagent.
+- **`/run-task`** (Opus working session, one per task): writes a short work plan, has the `expert` subagent review it and waits for the go-ahead; implements, and stops at a stage only when the user has something to look at or decide; then runs the full gate, gets the Finish review, fixes what it finds and writes the checkpoint into the ledger. The user accepts the task once, at the end.
 
 Verification matches risk. Data, state, persistence, async and drag-and-drop logic get a failing test first. Layout, styling and copy are verified in the browser.
 
@@ -640,8 +640,8 @@ During active-phase execution:
   - What changed
   - What was verified (the full gate from `CLAUDE.md`, plus browser checks)
   - What the user should look at
-  - Unresolved items
-  - Every review finding and its disposition (fixed, or disputed with the reason)
+  - What was decided without asking, and how to undo it
+  - Each review finding that was not fixed, in the reviewer's words, and each proposed deferral (the fixed ones are in the ledger)
 - Wait for explicit user approval
 - Only after that approval may the relevant task status be updated to `[x]`
 
@@ -817,13 +817,13 @@ The skills are global (`~/.claude/skills`, sourced from `/Users/jwk/Documents/cl
 | ------------- | --------------------------------------------- | ------- | ---------------------------------------------------- |
 | `/craft-docs` | 4–5. System Rules → Planning; 2.5 promotion   | Opus    | "PRD is ready", "promote this topic into the plan"  |
 | `/run-phase`  | 6. Implementation kickoff                     | Opus    | "start phase N", "is phase N ready?"                 |
-| `/run-task`   | 6. Implementation, one task                   | Sonnet  | `/run-task N`, resuming a task in progress           |
+| `/run-task`   | 6. Implementation, one task                   | Opus    | `/run-task N`, resuming a task in progress           |
+| `/advise`     | 6. A second opinion on one stop of a task     | Opus    | when the user wants one                              |
 | `/end-phase`  | 7–8. Closing → Integration                    | Opus    | "phase done", "close phase"                          |
 
 | Subagent | Model           | Use                                                                    |
 | -------- | --------------- | ---------------------------------------------------------------------- |
-| `expert` | Opus, high      | Task review, diagnosis after repeated failure, hard logic, flow review |
-| `worker` | Sonnet, medium  | Fully specified implementation, mechanical edits, searches             |
+| `expert` | Opus; the caller sets the effort, high by default | Work plan and task review, diagnosis after repeated failure, flow review |
 
 Stages 1–2 are user-driven (no skill).
 Stage 2.5 interviews happen in an Opus conversation. The result follows `docs/brainstorming/readme.md`.

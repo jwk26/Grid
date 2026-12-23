@@ -47,6 +47,15 @@ For GridDO project-local runnable references, use:
 - remote: `origin/prototype/future-ideas`
 - stable pointer format: branch + commit + route
 
+## References And Options
+
+- "Reinterpret X for our service" borrows X's logic, not its look. Before
+  drawing, write down the logic to borrow and the visual traits that make X
+  recognizable, then compose only from Grid's own parts. A reader must not
+  think "this is X", and user-facing copy never names it. (User, 2026-11-26.)
+- When an option redraws an existing surface, start from the CSS the theme
+  really gives that surface, not from the base component. (User, 2026-10-21.)
+
 ## Entry Structure
 
 Each future idea lives in its own dated folder:

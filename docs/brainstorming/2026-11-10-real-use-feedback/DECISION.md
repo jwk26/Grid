@@ -963,6 +963,9 @@ from these notes (`Issues_Deferred.md` row).
   dynamic render path; one only about middleware, image optimization or
   server actions does not. The site is reachable on the internet before the
   link is published, so high and critical do not wait.
+  **Amended (user, 2026-12-24):** an advisory about middleware, image
+  optimization or server actions is judged by its own preconditions, not by
+  its kind, as the Phase 57 start already did for the two `/_next/image` ones.
 - **Workflow findings:** not urgent now. Both trials run as ledger-header
   trial lines, so no skill changes first; this session comments on #8 and
   files the two-track trial as a finding. The user opens a workflow session
