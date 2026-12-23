@@ -22,11 +22,13 @@ Local config: `.env.local` copied from the integration worktree (values not prin
 
 Baseline gate (2026-12-24, `origin/main` `638d0e3d`): `git diff --check` pass; `pnpm test` 4047 passed (233 files, run as two shards); `pnpm lint` 0 errors, 9 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1207 passed (51 files; no hold file before the reset).
 
+Overnight run (user, 2026-12-24): while the user sleeps, a new session runs Task 297 without waiting at its stops. Every stop still gets its record; what the user has not decided is built as recommended and marked [proposal]. Nothing is accepted, pushed, merged or applied to production; the task ends at "Implemented, awaiting acceptance", in its own commits. Still a real stop: the probe finds that Storage or R2 drops the fingerprint metadata. Phase 61 also runs tonight on the same local database: its hold file still blocks every reset, so run `pnpm test:db` early, and if the file stays, finish everything else and record that the full run is owed.
+
 ## Task 296 — The built-in Nodes leave the Grid
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 296 acceptance. two Playwright windows at 1920×960, both http://localhost:3062/: the seeded test user's Home in front, the empty Home of a new signed-in user behind it; no forced state
+- Status: Accepted
+- Next: none; Task 297 in its own session
 - Open: none
 
 ### Log
@@ -45,6 +47,7 @@ Baseline gate (2026-12-24, `origin/main` `638d0e3d`): `git diff --check` pass; `
 - Review (`expert`, stage 1): no Fix now. Four low notes fixed: a test for a hidden, archived Node; the lock order with a capture into a still visible Inbox written into the migration header and SCHEMA §Locks; a test title; the checklist's test names.
 - Stage 2 built: the built-in entries carry no class of their own, so the button's computed look equals Search and Trash, at rest and as the current page; the bar at the left edge and the hover dot, both from Phase 17, stay. The browser checks of every acceptance line hold on the new code, without a console error.
 - Review (`expert`, Finish): no Fix now; three low notes, in the Checkpoint.
+- Decision: Task 296 accepted (user, 2026-12-24).
 
 ### Checkpoint
 - Changed: `ensure_account()` (migration `20261048000000`), the local fixture seed, five database suites, the sidebar's built-in entries, SCHEMA §Locks, SPEC System Node Routing, one line of DESIGN_TOKENS.

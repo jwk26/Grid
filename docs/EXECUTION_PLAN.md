@@ -1877,7 +1877,7 @@ and one Edge Function deploy, at the close.
   strength, both pages open, no console error. The ledger records each step's
   time, counts and result.
 
-### Task 296: [ ] The built-in Nodes leave the Grid
+### Task 296: [x] The built-in Nodes leave the Grid
 
 **Files and actions:**
 - A new migration: `ensure_account()` (its latest body, in
