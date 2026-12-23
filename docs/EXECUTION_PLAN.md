@@ -1835,7 +1835,7 @@ stage judgments.
 
 **Commit message:** `feat(grid): the Grid as one Tab stop with arrow keys`.
 
-### Task 289: [ ] Empty-cell menus and edit mode retired
+### Task 289: [x] Empty-cell menus and edit mode retired
 
 **Files and actions:**
 - `src/components/grid/grid-cell.tsx`, `grid-view.tsx` and tests: an empty

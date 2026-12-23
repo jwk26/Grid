@@ -336,9 +336,9 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 ## Task 289 — Empty-cell menus and edit mode retired
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 289 acceptance
-- Open: mi-23 (Task 290), mi-25 (fixed, for the user to close), mi-26 (for the user's word); mi-24 deferred
+- Status: Accepted
+- Next: none (Task 290 follows)
+- Open: mi-23 (Task 290); mi-24 and mi-26 deferred
 
 ### Log
 - Work plan (revised after the work-plan review): one stage, as the plan's one visual judgment. Learnings: React Patterns (the `Esc` registry), Radix UI (portal events bubble through React), dnd-kit (a refused target stays droppable), CSS / Tailwind (global rules before the theme sections, dev build cache), Visual Verification, Accessibility (forced colours), Testing (`:focus-visible` in jsdom, mutation checks, deferred answers). Closes mi-8. The 6 "before" pictures (R4) are taken before any code.
@@ -378,10 +378,12 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 - Trial #14: followed.
 - Decision: the Scratch window's late refusal is fixed in this task (user, 2026-12-23).
 - Decision: mi-8, mi-19, mi-20, mi-21 and mi-22 are closed; mi-24 is deferred to the phase that redraws these dialogs (user, 2026-12-23).
-- mi-25 [Open]: a Scratch capture refused after its window was closed told nothing, and the typed text was gone — cause: the window showed the refusal in itself only; older than this task — fix: once it is closing or gone, the rolled-back create toast names it (`scratch-modal.tsx`; the commit after the advisory review).
+- mi-25 [Closed]: a Scratch capture refused after its window was closed told nothing, and the typed text was gone — cause: the window showed the refusal in itself only; older than this task — fix: once it is closing or gone, the rolled-back create toast names it (`scratch-modal.tsx`; the commit after the advisory review).
 - Review of the mi-25 fix (`expert`, 2026-12-23, R1, before its commit): 4 findings, all low. Fixed: 1, 3 and 4; 2 is mi-26. A recheck of those fixes: no finding.
-- mi-26 [Open]: a Scratch title over 200 characters is not captured and nothing says so; the text stays in the window — cause: the field has no limit, and the window has no line for a value the client itself refuses (`scratch-modal.tsx`); older than this task — fix: a limit on the field, or a line, whose words the user sets. Proposed: the create dialog phase, which redraws this window.
+- mi-26 [Deferred]: a Scratch title over 200 characters is not captured and nothing says so; the text stays in the window — cause: the field has no limit, and the window has no line for a value the client itself refuses (`scratch-modal.tsx`); older than this task — fix: a limit on the field, or a line, whose words the user sets. Deferred to the create dialog phase, which redraws this window (user, 2026-12-23); row in `Issues_Deferred.md`.
 - Task 290 note: the sidebar's built-in entry opens its menu by key too, so its content takes `openedByKey` (`dropdown-menu.tsx`), or the focus is on the menu and not on its first row; check it in the browser after the first key, since jsdom does not show it.
+- Decision: mi-25 is closed; mi-26 is deferred to the create dialog phase (user, 2026-12-23).
+- Decision: Task 289 accepted (user, 2026-12-23).
 
 ### Checkpoint
 - Stage 1 — Changed: edit mode and both Pencils gone with their store, overlay and motion; the empty cell's menu (`cell-menu.tsx`, its store, `touch-hold.ts`), its keys in the Grid's hook, the open-cell look; the create by kind with the focus given back; late answers on the Grid pages and the Calendar (mi-8, `use-opening.ts`); the chooser removed; 6 scenes in `maps/grid.json`; SPEC, DESIGN_TOKENS, PLANNING_STANDARD, CLAUDE.md, `ko-copy.tsv`.
