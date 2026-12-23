@@ -1,7 +1,7 @@
 import { WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
-import type { ComponentProps } from "react";
+import { act, cleanup, fireEvent, render as baseRender, renderHook, screen, waitFor } from "@testing-library/react";
+import type { ComponentProps, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
@@ -13,7 +13,15 @@ import * as nodeGridPage from "@/app/(grid)/grid/[nodeId]/page";
 import { NodeGridBody } from "./node-grid-body";
 import { useAddFlow } from "./add-flow-context";
 import { ItemMenu } from "@/components/grid/item-menu";
+import { CreateDialogs } from "@/components/grid/create-dialogs";
 import { GridRuntime } from "./grid-runtime";
+
+// The create dialogs live in the one host beside every page (Task 291).
+const withHost = (ui: ReactNode) => <>{ui}<CreateDialogs /></>;
+function render(ui: ReactNode) {
+  const view = baseRender(withHost(ui));
+  return { ...view, rerender: (next: ReactNode) => view.rerender(withHost(next)) };
+}
 
 function fullGrid(): Set<string> {
   const keys = new Set<string>();
@@ -87,6 +95,10 @@ const createBitDialogSubmission = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({
   useParams: useParamsMock,
+  usePathname: () => {
+    const id = (useParamsMock() as { nodeId?: string } | undefined)?.nodeId;
+    return id ? `/grid/${id}` : "/";
+  },
   useSearchParams: () => searchParamsMock.current,
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
@@ -501,7 +513,7 @@ describe("GridRuntime", () => {
   beforeEach(() => {
     useRoutedNodeMock.mockReset();
     searchParamsMock.current = new URLSearchParams();
-    useQuickCaptureStore.setState({ activeOverlay: null });
+    useQuickCaptureStore.setState({ activeOverlay: null, createDialog: null });
     getDataStoreMock.mockResolvedValue({
       getArchivedItems: vi.fn().mockResolvedValue({ nodes: [], bits: [] }),
       getAllActiveNodes: vi
@@ -510,6 +522,13 @@ describe("GridRuntime", () => {
           createNode({ id: "inbox-node", title: "Inbox", systemRole: "inbox", hiddenFromGrid: true }),
         ]),
       getAllActiveBits: vi.fn().mockResolvedValue([]),
+      // The owner reads the target live: the page's Node, or the parent chosen in the dialog.
+      getNode: async (id: string) => {
+        const node = useNodeMock(id) as Node | null | undefined;
+        if (node?.id === id) return node;
+        const { parentId, parentTitle } = createBitDialogSubmission.current;
+        return id === parentId && parentTitle ? createNode({ id, title: parentTitle }) : undefined;
+      },
     });
     createNodeDialogSubmission.current = {
       title: "  New node  ",
@@ -637,7 +656,7 @@ describe("GridRuntime", () => {
         level: 0,
         x: 1,
         y: 0,
-      }, { report: false });
+      }, expect.objectContaining({ report: false }));
     });
     expect(getGridOccupancyMock).toHaveBeenCalledWith(null);
     expect(vi.mocked(findNearestEmptyCell)).not.toHaveBeenCalled();
@@ -844,7 +863,7 @@ describe("GridRuntime", () => {
         await waitFor(() => {
           expect(createNodeMock).toHaveBeenCalledWith(
             expect.objectContaining({ title: "New node", parentId: null, level: 0, x: 1, y: 0 }),
-            { report: false },
+            expect.objectContaining({ report: false }),
           );
         });
         expect(getGridOccupancyMock).toHaveBeenCalledWith(null);
@@ -895,7 +914,7 @@ describe("GridRuntime", () => {
         await waitFor(() => {
           expect(createBitMock).toHaveBeenCalledWith(
             expect.objectContaining({ title: "New bit", parentId: "work", x: 9, y: 0 }),
-            { report: false },
+            expect.objectContaining({ report: false }),
           );
         });
         expect(getGridOccupancyMock).toHaveBeenCalledWith("work");
@@ -1008,7 +1027,7 @@ describe("GridRuntime", () => {
         level: 1,
         x: 5,
         y: 6,
-      }, { report: false });
+      }, expect.objectContaining({ report: false }));
     });
     expect(vi.mocked(findNearestEmptyCell)).toHaveBeenCalledWith(
       new Set(["1,1"]),
@@ -1039,7 +1058,7 @@ describe("GridRuntime", () => {
     await waitFor(() => {
       expect(createBitMock).toHaveBeenCalledWith(
         expect.objectContaining({ parentId: "leaf-node", x: 5, y: 6 }),
-        { report: false },
+        expect.objectContaining({ report: false }),
       );
     });
     expect(vi.mocked(findNearestEmptyCell)).toHaveBeenCalledWith(
@@ -1092,7 +1111,7 @@ describe("GridRuntime", () => {
         level: 1,
         x: 6,
         y: 4,
-      }, { report: false });
+      }, expect.objectContaining({ report: false }));
     });
   });
 
@@ -1125,7 +1144,7 @@ describe("GridRuntime", () => {
 
     expect(createNodeMock).not.toHaveBeenCalled();
     expect(getGridOccupancyMock).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert")).toHaveTextContent(
+    expect(await screen.findByRole("alert")).toHaveTextContent(
       "Node deadline cannot exceed parent deadline.",
     );
   });
@@ -1182,7 +1201,7 @@ describe("GridRuntime", () => {
         parentId: leafNode.id,
         x: 11,
         y: 0,
-      }, { report: false });
+      }, expect.objectContaining({ report: false }));
     });
     expect(vi.mocked(findNearestEmptyCell)).not.toHaveBeenCalled();
   });
@@ -1199,7 +1218,7 @@ describe("GridRuntime", () => {
       priority: "mid",
       description: "Root bit description",
       parentId: "selected-parent",
-      parentTitle: undefined,
+      parentTitle: "Selected",
     };
     createBitMock.mockResolvedValue({
       id: "created-root-bit",
@@ -1249,7 +1268,7 @@ describe("GridRuntime", () => {
         parentId: "selected-parent",
         x: 10,
         y: 0,
-      }, { report: false });
+      }, expect.objectContaining({ report: false }));
     });
     expect(getGridOccupancyMock).toHaveBeenCalledWith("selected-parent");
     const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
@@ -1581,7 +1600,7 @@ describe("GridRuntime", () => {
       });
       expect(createNodeMock).toHaveBeenCalledWith(
         expect.objectContaining({ x: 0, y: 0 }),
-        { report: false },
+        expect.objectContaining({ report: false }),
       );
       await waitFor(() => {
         expect(screen.queryByLabelText("submit-node")).not.toBeInTheDocument();
@@ -1663,7 +1682,7 @@ describe("GridRuntime", () => {
       await createVia("node", 1);
       expect(createNodeMock).toHaveBeenCalledWith(
         expect.objectContaining({ x: 9, y: 0 }),
-        { report: false },
+        expect.objectContaining({ report: false }),
       );
     });
 
@@ -1802,7 +1821,7 @@ describe("GridRuntime", () => {
       press();
 
       expect(phase()).toBe("shown");
-      useQuickCaptureStore.setState({ activeOverlay: null });
+      useQuickCaptureStore.setState({ activeOverlay: null, createDialog: null });
     });
 
     it("Esc leaves the breadcrumb alone while the command palette is open", () => {
@@ -1812,7 +1831,7 @@ describe("GridRuntime", () => {
       press();
 
       expect(phase()).toBe("shown");
-      useQuickCaptureStore.setState({ activeOverlay: null });
+      useQuickCaptureStore.setState({ activeOverlay: null, createDialog: null });
     });
 
     it("Esc leaves the breadcrumb alone while an Inbox layer is open, even with focus outside it", () => {
@@ -2365,7 +2384,7 @@ describe("GridRuntime", () => {
       }
       expect(createNodeMock).toHaveBeenCalledWith(
         expect.objectContaining({ title: "Composed node", parentId: null, level: 0 }),
-        { report: false },
+        expect.objectContaining({ report: false }),
       );
     } finally {
       realCreateNodeDialog.on = false;

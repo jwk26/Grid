@@ -1,12 +1,21 @@
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render as baseRender, screen, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
-import { toastCopy } from "@/lib/copy/feedback";
+import { createToastRows } from "@/lib/copy/feedback";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useAddFlow } from "./add-flow-context";
+import { CreateDialogs } from "@/components/grid/create-dialogs";
 import { GridRuntime } from "./grid-runtime";
+
+// The create dialogs live in the one host beside every page (Task 291).
+const withHost = (ui: ReactNode) => <>{ui}<CreateDialogs /></>;
+function render(ui: ReactNode) {
+  const view = baseRender(withHost(ui));
+  return { ...view, rerender: (next: ReactNode) => view.rerender(withHost(next)) };
+}
 
 // The create that an empty cell's menu starts, with the real dialogs: where the focus goes afterwards, and
 // an answer that comes after its dialog was closed (Phase 60 mi-8).
@@ -16,19 +25,25 @@ const create = vi.hoisted(() => vi.fn<(input: unknown) => Promise<void>>(() => n
 const occupied = vi.hoisted(() => ({ cells: new Set<string>() }));
 const page = vi.hoisted(() => ({ id: "p" }));
 const move = vi.hoisted(() => ({ pending: null as object | null }));
-const showToast = vi.hoisted(() => vi.fn());
+const toasts = vi.hoisted(() => ({ showToastIn: vi.fn(), showActionToast: vi.fn(() => "t") }));
+const failed = createToastRows("ko").failed.key;
+/** The refusals told, each by its title. */
+const refusals = () => toasts.showToastIn.mock.calls.filter(([, row]) => row.key === failed).map(([, , title]) => title);
+const created = () => [...toasts.showToastIn.mock.calls.filter(([, row]) => row.key !== failed), ...toasts.showActionToast.mock.calls].length;
 const parent = { ...baseEntities.node, id: "p", title: "Plans", level: 0, deadline: null };
 
 vi.mock("next/navigation", () => ({
   useParams: () => ({ nodeId: page.id }),
+  usePathname: () => `/grid/${page.id}`,
   useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
-vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), showToast }));
+vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), ...toasts }));
 vi.mock("@/hooks/use-node", async (original) => ({
   ...(await original<object>()),
   useRoutedNode: () => ({ status: "found", node: { ...parent, id: page.id } }),
 }));
+vi.mock("@/lib/db/datastore", () => ({ getDataStore: async () => ({ getNode: async (id: string) => ({ ...parent, id }) }) }));
 vi.mock("@/hooks/use-calendar-data", () => ({ useCalendarData: () => ({ nodes: [parent] }) }));
 vi.mock("@/hooks/use-grid-actions", () => ({
   useGridActions: () => ({ createNode: create, createBit: create, moveToTrash: vi.fn(), getGridOccupancy: () => Promise.resolve(occupied.cells) }),
@@ -143,7 +158,7 @@ describe.each(["Node", "Bit"])("a %s made from an empty cell", (kind) => {
     expect(submit()).toBeDisabled();
     await settle(() => answers[1].resolve());
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(showToast).not.toHaveBeenCalled();
+    expect(refusals()).toEqual([]);
   });
 
   it("tells a late refusal in a toast, and a full Grid found late too", async () => {
@@ -151,7 +166,7 @@ describe.each(["Node", "Bit"])("a %s made from an empty cell", (kind) => {
     escape();
     open();
     await settle(() => answers[0].reject(new WriteRejectedError("refused", { code: "invalid_target" })));
-    expect(showToast).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackCreate, "first");
+    expect(refusals()).toEqual(["first"]);
     expect(screen.getByRole("alert")).toBeEmptyDOMElement();
 
     occupied.cells = new Set(Array.from({ length: 162 }, (_, i) => `${i % 18},${Math.floor(i / 18)}`));
@@ -160,7 +175,7 @@ describe.each(["Node", "Bit"])("a %s made from an empty cell", (kind) => {
       fireEvent.click(submit());
       escape();
     });
-    expect(showToast).toHaveBeenLastCalledWith(toastCopy.rolledBackCreate, "third");
+    expect(refusals().at(-1)).toBe("third");
   });
 
   it("does not send the focus to a cell when the dialog came from the `+`", async () => {

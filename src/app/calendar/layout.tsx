@@ -3,41 +3,23 @@
 import { DndContext, closestCorners } from "@dnd-kit/core";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { ItemsPool } from "@/components/calendar/items-pool";
 import { NodePool } from "@/components/calendar/node-pool";
-import { CreateBitDialog } from "@/components/grid/create-bit-dialog";
-import type { CreateBitDialogValues } from "@/components/grid/create-bit-dialog";
-import { CreateNodeDialog } from "@/components/grid/create-node-dialog";
 import { Sidebar } from "@/components/layout/sidebar";
 import { DeadlineConflictModal } from "@/components/shared/deadline-conflict-modal";
 import { useDnd } from "@/hooks/use-dnd";
-import { useGridActions } from "@/hooks/use-grid-actions";
-import { useOpening } from "@/hooks/use-opening";
-import { createDialogNoEmptyCell, toastCopy } from "@/lib/copy/feedback";
-import { findCreateCell } from "@/lib/utils/create-placement";
-import { classifyCreateRefusal, reportLateCreateRefusal } from "@/lib/feedback/create-refusal";
-import { showToast } from "@/lib/feedback/toast";
-import { hexToHsl } from "@/lib/utils/color";
 import { cn } from "@/lib/utils";
 import { useCalendarStore } from "@/stores/calendar-store";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
-
-// The create-dialog target for a Node created at L0 (SPEC §Feedback copy).
-const HOME_TARGET = "Home";
 
 export default function CalendarLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const [isNodeDialogOpen, setIsNodeDialogOpen] = useState(false);
-  const [createError, setCreateError] = useState<string | undefined>(undefined);
-  const [isBitDialogOpen, setIsBitDialogOpen] = useState(false);
-  const [bitCreateError, setBitCreateError] = useState<string | undefined>(undefined);
-  const beginNodeAnswer = useOpening(isNodeDialogOpen);
-  const beginBitAnswer = useOpening(isBitDialogOpen);
-  const { getGridOccupancy, createNode, createBit } = useGridActions();
+  const openCreateDialog = useQuickCaptureStore((state) => state.openCreateDialog);
   const {
     conflictState,
     handleConflictKeepChild,
@@ -61,138 +43,11 @@ export default function CalendarLayout({
   // dragged (F12); leaving the Calendar must not keep the flag.
   useEffect(() => resetToastAnchor, [resetToastAnchor]);
 
-  async function handleCalendarNodeSubmit({
-    title,
-    icon,
-    colorHex,
-    deadline: _deadline,
-    deadlineAllDay: _deadlineAllDay,
-  }: {
-    title: string;
-    icon: string;
-    colorHex: string;
-    deadline: number | null;
-    deadlineAllDay: boolean;
-  }) {
-    setCreateError(undefined);
-    const isCurrent = beginNodeAnswer();
-
-    try {
-      const occupied = await getGridOccupancy(null);
-      const cell = findCreateCell(occupied, "node");
-
-      if (cell === null) {
-        if (isCurrent()) setCreateError(createDialogNoEmptyCell(HOME_TARGET));
-        else showToast(toastCopy.rolledBackCreate, title.trim());
-        return;
-      }
-
-      await createNode({
-        title: title.trim(),
-        color: hexToHsl(colorHex),
-        icon,
-        deadline: null,
-        deadlineAllDay: false,
-        parentId: null,
-        level: 0,
-        x: cell.x,
-        y: cell.y,
-      }, { report: false });
-      if (isCurrent()) setIsNodeDialogOpen(false);
-    } catch (err) {
-      if (!isCurrent()) return reportLateCreateRefusal(err, title.trim());
-      const refusal = classifyCreateRefusal(err, {
-        title: title.trim(),
-        target: HOME_TARGET,
-        kind: "node",
-      });
-      if (refusal.outcome === "kept") {
-        setIsNodeDialogOpen(false);
-      } else if (refusal.outcome === "line") {
-        setCreateError(refusal.text);
-      } else if (refusal.outcome === "stay") {
-        // Offline: the toast was shown; the dialog keeps its input.
-      } else {
-        setCreateError(err instanceof Error ? err.message : "Unable to create node.");
-      }
-    }
-  }
-
-  async function handleCalendarBitSubmit({
-    title,
-    description,
-    icon,
-    priority,
-    parentId,
-    parentTitle,
-    deadline: _deadline,
-    deadlineAllDay: _deadlineAllDay,
-  }: CreateBitDialogValues) {
-    setBitCreateError(undefined);
-    const isCurrent = beginBitAnswer();
-
-    try {
-      if (!parentId) {
-        setBitCreateError("A parent node is required.");
-        return;
-      }
-
-      const occupied = await getGridOccupancy(parentId);
-      const cell = findCreateCell(occupied, "bit");
-
-      if (cell === null) {
-        if (!isCurrent()) {
-          showToast(toastCopy.rolledBackCreate, title.trim());
-          return;
-        }
-        setBitCreateError(
-          parentTitle ? createDialogNoEmptyCell(parentTitle) : "Unable to find parent node.",
-        );
-        return;
-      }
-
-      await createBit({
-        title: title.trim(),
-        description: description.trim(),
-        icon,
-        priority,
-        parentId,
-        deadline: null,
-        deadlineAllDay: false,
-        x: cell.x,
-        y: cell.y,
-      }, { report: false });
-      if (isCurrent()) setIsBitDialogOpen(false);
-    } catch (err) {
-      if (!isCurrent()) return reportLateCreateRefusal(err, title.trim());
-      const refusal = classifyCreateRefusal(err, {
-        title: title.trim(),
-        target: parentTitle ?? null,
-        kind: "bit",
-      });
-      if (refusal.outcome === "kept") {
-        setIsBitDialogOpen(false);
-      } else if (refusal.outcome === "line") {
-        setBitCreateError(refusal.text);
-      } else if (refusal.outcome === "stay") {
-        // Offline: the toast was shown; the dialog keeps its input.
-      } else {
-        setBitCreateError(err instanceof Error ? err.message : "Unable to create bit.");
-      }
-    }
-  }
-
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       <Sidebar
-        onNodeCreate={() => {
-          setCreateError(undefined);
-          setIsNodeDialogOpen(true);
-        }}
-        onBitCreate={() => {
-          setBitCreateError(undefined);
-          setIsBitDialogOpen(true);
-        }}
+        onNodeCreate={() => openCreateDialog({ kind: "node", parentId: null, level: 0 })}
+        onBitCreate={() => openCreateDialog({ kind: "bit", parentId: "ask", defaultParentId })}
       />
       <main className="ml-12 flex min-w-0 flex-1 flex-col overflow-hidden">
         <DndContext
@@ -297,31 +152,6 @@ export default function CalendarLayout({
           onUpdateParent={handleConflictUpdateParent}
         />
       </main>
-      <CreateNodeDialog
-        open={isNodeDialogOpen}
-        onOpenChange={(open) => {
-          if (!open) {
-            setCreateError(undefined);
-            setIsNodeDialogOpen(false);
-          }
-        }}
-        level={0}
-        error={createError}
-        onSubmit={handleCalendarNodeSubmit}
-      />
-      <CreateBitDialog
-        open={isBitDialogOpen}
-        onOpenChange={(open) => {
-          if (!open) {
-            setBitCreateError(undefined);
-            setIsBitDialogOpen(false);
-          }
-        }}
-        requireParent={true}
-        defaultParentId={defaultParentId}
-        error={bitCreateError}
-        onSubmit={handleCalendarBitSubmit}
-      />
     </div>
   );
 }

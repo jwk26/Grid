@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { Suspense, useEffect } from "react";
 import type { ReactNode } from "react";
 import { BitDetailPopup } from "@/components/bit-detail/bit-detail-popup";
+import { CreateDialogs } from "@/components/grid/create-dialogs";
 import { AppToaster } from "@/components/feedback/app-toaster";
 import { AppFrame } from "@/components/layout/app-frame";
 import { AppThemeProvider } from "@/components/layout/app-theme-provider";
@@ -55,6 +56,9 @@ export default function Providers({
             {children}
             <Suspense>
               <QuickCaptureOverlays />
+            </Suspense>
+            <Suspense>
+              <CreateDialogs />
             </Suspense>
             <Suspense>
               <BitDetailPopup />

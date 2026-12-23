@@ -34,7 +34,7 @@ export type CreateOutcome =
   | { outcome: "created"; id: string; cell: GridPosition }
   /** The target Grid has no empty cell. */
   | { outcome: "full"; place: string | null }
-  /** The target Node is not in the account. Nothing was sent. */
+  /** The target Node is not in the account, or is a built-in one. Nothing was sent. */
   | { outcome: "no-target" }
   | { outcome: "refused"; error: unknown; place: string | null };
 
@@ -51,7 +51,8 @@ export function useCreateItem(): (request: CreateRequest) => Promise<CreateOutco
       try {
         const store = await getDataStore();
         const parent = parentId === null ? null : await store.getNode(parentId);
-        if (parent === undefined) return { outcome: "no-target" };
+        // The built-in Nodes hold no project and no task of the user's.
+        if (parent === undefined || (parent !== null && parent.systemRole !== null)) return { outcome: "no-target" };
         place = parent?.title ?? null;
         if (
           request.kind === "node" &&

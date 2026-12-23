@@ -143,3 +143,6 @@ export const DEFAULT_ICON = "Folder";
 // Lucide's `LayoutGrid` until the card family phase brings the board's drawing.
 export const DEFAULT_PROJECT_ICON = "Cells";
 export const DEFAULT_TASK_ICON = "ListTodo";
+
+/** The create dialog's own default. */
+export const getRandomIcon = (): string => NODE_ICON_NAMES[Math.floor(Math.random() * NODE_ICON_NAMES.length)] ?? DEFAULT_ICON;

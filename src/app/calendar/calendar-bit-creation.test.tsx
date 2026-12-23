@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render as baseRender, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
@@ -20,6 +20,16 @@ const capturedBitDialogProps = vi.hoisted(() => ({
 // The composition-guard test renders the real dialog; every other test keeps the capturing stub.
 const realDialog = vi.hoisted(() => ({ on: false }));
 
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/calendar/weekly",
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push: vi.fn() }),
+}));
+vi.mock("@/hooks/use-node", async (original) => ({ ...(await original<object>()), useRoutedNode: () => ({ status: "pending", node: null }) }));
+vi.mock("@/lib/db/datastore", () => ({
+  getDataStore: async () => ({ getNode: async (id: string) => ({ ...baseEntities.node, id, title: "Plans", deadline: null }) }),
+  liveRead: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
+}));
 vi.mock("@/hooks/use-calendar-data", () => ({
   useCalendarData: () => ({
     nodes: [{ ...baseEntities.node, id: "parent-123", title: "Plans" }],
@@ -100,6 +110,14 @@ vi.mock("@/components/shared/deadline-conflict-modal", () => ({ DeadlineConflict
 vi.mock("@/components/grid/create-node-dialog", () => ({ CreateNodeDialog: () => null }));
 
 const { default: CalendarLayout } = await import("@/app/calendar/layout");
+const { CreateDialogs } = await import("@/components/grid/create-dialogs");
+
+// The create dialogs live in the one host beside every page (Task 291).
+const withHost = (ui: ReactNode) => <>{ui}<CreateDialogs /></>;
+function render(ui: ReactNode) {
+  const view = baseRender(withHost(ui));
+  return { ...view, rerender: (next: ReactNode) => view.rerender(withHost(next)) };
+}
 
 describe("CalendarLayout bit creation", () => {
   beforeEach(() => {
@@ -205,7 +223,7 @@ describe("CalendarLayout bit creation", () => {
 
     await waitFor(() => {
       expect(createBitMock).toHaveBeenCalledWith(
-        expect.objectContaining({ parentId: "parent-123", deadline: null }), { report: false });
+        expect.objectContaining({ parentId: "parent-123", deadline: null }), expect.objectContaining({ report: false }));
     });
   });
 
@@ -302,7 +320,7 @@ describe("CalendarLayout bit creation", () => {
     await submitBitUnder("parent-123");
 
     expect(createBitMock).toHaveBeenCalledWith(
-      expect.objectContaining({ parentId: "parent-123", x: 9, y: 0 }), { report: false });
+      expect.objectContaining({ parentId: "parent-123", x: 9, y: 0 }), expect.objectContaining({ report: false }));
   });
 
   it("creates a Bit in the left half when the right half is full", async () => {
@@ -314,7 +332,7 @@ describe("CalendarLayout bit creation", () => {
     await submitBitUnder("parent-123");
 
     expect(createBitMock).toHaveBeenCalledWith(
-      expect.objectContaining({ parentId: "parent-123", x: 0, y: 0 }), { report: false });
+      expect.objectContaining({ parentId: "parent-123", x: 0, y: 0 }), expect.objectContaining({ report: false }));
   });
 
   it("closes dialog after successful bit create", async () => {
@@ -370,7 +388,7 @@ describe("CalendarLayout bit creation", () => {
     }
     expect(createBitMock).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Test Bit", parentId: "parent-123" }),
-      { report: false },
+      expect.objectContaining({ report: false }),
     );
   });
 });

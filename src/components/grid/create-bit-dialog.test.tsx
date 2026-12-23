@@ -266,7 +266,7 @@ describe("CreateBitDialog", () => {
       );
     });
   });
-  it("submits the selected parent's title with its id", async () => {
+  it("submits the selected parent's id", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     calendarData.nodes = [parentNode("node-w", "Other"), parentNode("node-x", "Projects")];
 
@@ -289,7 +289,7 @@ describe("CreateBitDialog", () => {
 
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ parentId: "node-x", parentTitle: "Projects" }),
+        expect.objectContaining({ parentId: "node-x" }),
       );
     });
   });
