@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { format } from "date-fns";
 import { ArrowUpDown, Trash2 } from "lucide-react";
@@ -16,7 +16,8 @@ type ChunkItemProps = {
   isDraggable: boolean;
   showConnector: boolean;
   onToggle: (chunk: Chunk) => void;
-  onEdit: (chunkId: string, title: string) => Promise<void>;
+  /** `false`: refused, so what was typed stays in the field. */
+  onEdit: (chunkId: string, title: string) => Promise<boolean>;
   onDelete: (chunkId: string) => Promise<void>;
 };
 
@@ -25,6 +26,14 @@ export function ChunkItem({ chunk, isDraggable, showConnector, onToggle, onEdit,
   const deleteAction = usePendingAction();
   // What was typed; `null` while nothing was, so leaving the field then writes no older title back.
   const [editValue, setEditValue] = useState<string | null>(null);
+  const typedRef = useRef<string | null>(null);
+  const savingRef = useRef<string | null>(null);
+  /** What the field held when it was last left. */
+  const leftRef = useRef<string | null>(null);
+  function setTyped(value: string | null) {
+    typedRef.current = value;
+    setEditValue(value);
+  }
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: chunk.id, disabled: !isDraggable });
@@ -43,9 +52,17 @@ export function ChunkItem({ chunk, isDraggable, showConnector, onToggle, onEdit,
     : null;
 
   async function handleBlur() {
-    const trimmed = editValue?.trim();
+    const typed = typedRef.current;
+    const trimmed = typed?.trim();
+    leftRef.current = typed;
+    // On its way: its answer closes the field, or leaves the text here.
+    if (trimmed && trimmed === savingRef.current) return;
     if (trimmed && trimmed !== chunk.title) {
-      await onEdit(chunk.id, trimmed);
+      savingRef.current = trimmed;
+      const isKept = await onEdit(chunk.id, trimmed);
+      if (savingRef.current === trimmed) savingRef.current = null;
+      const now = typedRef.current;
+      if (!isKept || now !== leftRef.current || now?.trim() !== trimmed) return;
     }
     setIsEditing(false);
   }
@@ -84,7 +101,7 @@ export function ChunkItem({ chunk, isDraggable, showConnector, onToggle, onEdit,
             className="w-full appearance-none bg-transparent text-sm leading-5 text-foreground focus:outline-none"
             maxLength={200}
             onBlur={() => void handleBlur()}
-            onChange={(event) => setEditValue(event.target.value)}
+            onChange={(event) => setTyped(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !isImeComposing(event)) {
                 event.currentTarget.blur();
@@ -103,7 +120,7 @@ export function ChunkItem({ chunk, isDraggable, showConnector, onToggle, onEdit,
               isComplete ? "line-through text-muted-foreground" : "text-foreground",
             )}
             onClick={() => {
-              setEditValue(null);
+              setTyped(null);
               setIsEditing(true);
             }}
           >
@@ -130,8 +147,9 @@ export function ChunkItem({ chunk, isDraggable, showConnector, onToggle, onEdit,
           type="button"
           aria-label={`Delete "${chunk.title}"`}
           aria-busy={deleteAction.busy}
-          className="flex h-5 w-5 items-center justify-center rounded text-muted-foreground/50 transition-colors hover:text-destructive disabled:cursor-not-allowed"
-          disabled={deleteAction.busy}
+          // Not `disabled`, which would drop the focus: a refusal leaves it here. `run` ignores another press.
+          aria-disabled={deleteAction.busy || undefined}
+          className="flex h-5 w-5 items-center justify-center rounded text-muted-foreground/50 transition-colors hover:text-destructive aria-disabled:cursor-not-allowed"
           onClick={() => void deleteAction.run(() => onDelete(chunk.id))}
         >
           <Trash2 className="h-3.5 w-3.5" />

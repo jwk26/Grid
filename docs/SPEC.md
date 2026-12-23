@@ -731,9 +731,12 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   typed there and leaves the focus on the window. The window's title or
   description being typed is saved however the window closes (`Esc`, a click
   outside, Back), as when the field loses the focus; not when the Bit went away
-  meanwhile (user, 2026-12-23). A half-typed step is not. When that save is refused,
-  offline included, its toast says so and the text is gone with the window. A field
-  that is left as it was writes nothing.
+  meanwhile (user, 2026-12-23). A half-typed step is not. A refused save, offline
+  included, leaves the text in the open window, a step's title too, to be sent when
+  the field is left again (the title and the description also when the window
+  closes); refused as it closes, its toast says so and the text is gone. A save
+  with an unknown outcome is not sent again. A field that is left as it was writes nothing. A description takes
+  1000 characters, as in the create dialog.
 - **Scratch exception (Phase 41, H21):** for an Inbox-parented Bit the window's
   `…` menu is not shown, nor before the parent is read. Scratch Trash goes only through the Inbox
   Trash Scratch flow.

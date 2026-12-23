@@ -49,7 +49,7 @@ import {
 import type { ItemStatus } from "@/lib/feedback/item-status";
 import { escapeLayerCount, isTriageDragActive, useEscapeLayer } from "@/hooks/use-escape-layers";
 import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
-import { isLayerDrawn } from "@/lib/dialog-layer";
+import { isDialogLayerOpen } from "@/lib/dialog-layer";
 import { cn } from "@/lib/utils";
 import {
   type ExplorerPathStatusState,
@@ -1000,7 +1000,7 @@ export function HierarchyExplorer({
       const focusInExplorer = explorerRef.current?.contains(document.activeElement) ?? false;
       if (
         !focusInExplorer &&
-        (escapeLayerCount() > 1 || isLayerDrawn())
+        (escapeLayerCount() > 1 || isDialogLayerOpen())
       ) {
         return;
       }

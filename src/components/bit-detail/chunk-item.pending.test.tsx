@@ -34,7 +34,9 @@ describe("ChunkItem delete (group 3)", () => {
       fireEvent.click(button);
     });
     expect(button).toHaveAttribute("aria-busy", "true");
-    expect(button).toBeDisabled();
+    // Not `disabled`, which would drop the focus.
+    expect(button).toBeEnabled();
+    expect(button).toHaveAttribute("aria-disabled", "true");
     expect(within(button).queryByRole("img")).not.toBeInTheDocument();
 
     fireEvent.click(button);
@@ -48,13 +50,13 @@ describe("ChunkItem delete (group 3)", () => {
     await act(async () => {
       release();
     });
-    expect(button).not.toBeDisabled();
+    expect(button).not.toHaveAttribute("aria-disabled");
   });
 });
 
 describe("ChunkItem composition guard", () => {
   it("Step title edit: Enter during IME composition does nothing; the Enter after composition acts once", async () => {
-    const onEdit = vi.fn(async () => undefined);
+    const onEdit = vi.fn(async () => true);
     const chunk = { ...baseEntities.chunk, id: "c1", title: "Step one" };
     render(
       <ChunkItem
@@ -88,7 +90,7 @@ describe("ChunkItem composition guard", () => {
 });
 
 it("leaves a step's title alone when nothing was typed, though it has changed since", () => {
-  const onEdit = vi.fn(async () => undefined);
+  const onEdit = vi.fn(async () => true);
   const chunk = { ...baseEntities.chunk, id: "c1", title: "Step one" };
   const item = (title: string) => (
     <ChunkItem chunk={{ ...chunk, title } as never} isDraggable={false} onDelete={vi.fn()} onEdit={onEdit} onToggle={vi.fn()} showConnector={false} />
@@ -98,4 +100,60 @@ it("leaves a step's title alone when nothing was typed, though it has changed si
   rerender(item("Newer"));
   fireEvent.blur(screen.getByDisplayValue("Newer"));
   expect(onEdit).not.toHaveBeenCalled();
+});
+
+it("keeps what was typed in a step's title when its save is refused", async () => {
+  const onEdit = vi.fn(async () => false);
+  render(
+    <ChunkItem chunk={{ ...baseEntities.chunk, id: "c1", title: "Step one" } as never} isDraggable={false} onDelete={vi.fn()} onEdit={onEdit} onToggle={vi.fn()} showConnector={false} />,
+  );
+  fireEvent.click(screen.getByText("Step one"));
+  const field = screen.getByDisplayValue("Step one");
+  fireEvent.change(field, { target: { value: "Typed" } });
+  await act(async () => void fireEvent.blur(field));
+  expect(screen.getByDisplayValue("Typed")).toBeInTheDocument();
+  await act(async () => void fireEvent.blur(screen.getByDisplayValue("Typed")));
+  expect(onEdit).toHaveBeenCalledTimes(2);
+});
+
+it("loses no step title that was typed or left again while an earlier save was on its way", async () => {
+  const answers: ((kept: boolean) => void)[] = [];
+  const onEdit = vi.fn(() => new Promise<boolean>((resolve) => answers.push(resolve)));
+  const item = (title: string) => (
+    <ChunkItem chunk={{ ...baseEntities.chunk, id: "c1", title } as never} isDraggable={false} onDelete={vi.fn()} onEdit={onEdit} onToggle={vi.fn()} showConnector={false} />
+  );
+  const { rerender } = render(item("Step one"));
+  fireEvent.click(screen.getByText("Step one"));
+  const field = screen.getByDisplayValue("Step one");
+  fireEvent.change(field, { target: { value: "Typed" } });
+  fireEvent.blur(field);
+  rerender(item("Typed"));
+  fireEvent.blur(field);
+  expect(onEdit).toHaveBeenCalledOnce();
+  expect(screen.getByDisplayValue("Typed")).toBeInTheDocument();
+
+  fireEvent.change(field, { target: { value: "Newer" } });
+  fireEvent.blur(field);
+  await act(async () => answers[0](true));
+  expect(screen.getByDisplayValue("Newer")).toBeInTheDocument();
+  fireEvent.change(field, { target: { value: "Newer " } });
+  fireEvent.blur(field);
+  expect(onEdit).toHaveBeenCalledTimes(2);
+  await act(async () => answers[1](true));
+  expect(onEdit).toHaveBeenLastCalledWith("c1", "Newer");
+  expect(screen.queryByDisplayValue("Newer")).toBeNull();
+});
+
+it("does not close a step's title under the user, who has only typed a space so far", async () => {
+  let answer!: (kept: boolean) => void;
+  render(
+    <ChunkItem chunk={{ ...baseEntities.chunk, id: "c1", title: "Step one" } as never} isDraggable={false} onDelete={vi.fn()} onEdit={() => new Promise<boolean>((resolve) => (answer = resolve))} onToggle={vi.fn()} showConnector={false} />,
+  );
+  fireEvent.click(screen.getByText("Step one"));
+  const field = screen.getByDisplayValue("Step one");
+  fireEvent.change(field, { target: { value: "Typed" } });
+  fireEvent.blur(field);
+  fireEvent.change(field, { target: { value: "Typed " } });
+  await act(async () => answer(true));
+  expect(field).toBeInTheDocument();
 });

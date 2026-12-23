@@ -2,6 +2,7 @@
 
 import { getConnectionMonitor } from "@/lib/db/connection";
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -52,6 +53,7 @@ import { takeWindowFocus } from "@/lib/bit-window-focus";
 import { showToast } from "@/lib/feedback/toast";
 import { isFocusFree, returnFocus } from "@/lib/grid-stop";
 import { PENDING_SENTENCE, toastCopy } from "@/lib/copy/feedback";
+import { WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { isImeComposing } from "@/lib/locale/composition";
 
@@ -65,10 +67,23 @@ const PRIORITY_LABELS: Record<NonNullable<Priority>, string> = {
 const RING_RADIUS = 16;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
+type DraftField = "title" | "description";
+/** `sending`: the text of the same field that is on its way, this one or an earlier one. */
+type TypedText = { text: string; isSent: boolean; sending?: TypedText };
+/** `bit`: as last read. */
+type Draft = { bit: Bit } & Partial<Record<DraftField, TypedText>>;
+
 type PendingDeadlineConflict = {
   deadline: number;
   deadlineAllDay: boolean;
 };
+
+/** Drops what was typed. An earlier text that is on its way is still to be answered. */
+function forget(from: Draft, field: DraftField) {
+  const typed = from[field];
+  if (typed?.sending && typed.sending !== typed) from[field] = typed.sending;
+  else if (typed && !typed.isSent) delete from[field];
+}
 
 function nextPriority(current: Priority): Priority {
   const idx = PRIORITY_CYCLE.indexOf(current);
@@ -141,33 +156,69 @@ export function BitDetailPopup() {
   const [filledFor, setFilledFor] = useState<string | null>(null);
   if (bitId !== filledFor) {
     setFilledFor(bitId);
+    // A window that went away with one of these open does not hand it on to the next one.
+    setPendingDeadlineConflict(null);
+    setMenuOpen(false);
+    setIconPickerOpen(false);
     if (bit) {
       setLocalTitle(bit.title);
       setLocalDescription(bit.description);
       setIsDescriptionOpen(!!bit.description);
-      setPendingDeadlineConflict(null);
     }
   }
 
-  // What is typed in the title or the description and not saved yet: a field saves when it loses the focus,
-  // which the window's closing does not count as. It is saved then, unless the Bit itself went away.
-  const draft = useRef<{ bit: Bit; title?: string; description?: string } | null>(null);
-  const drafted = (field: "title" | "description") => (draft.current?.bit.id === bit?.id ? draft.current?.[field] : undefined);
-  function keepDraft(typed: { title?: string; description?: string }) {
-    if (bit) draft.current = { ...(draft.current?.bit.id === bit.id ? draft.current : undefined), bit, ...typed };
+  // What was typed in the title and the description and is not known to be saved. A field saves when it loses
+  // the focus, which the window's closing does not count as: what is unsent then is sent then, unless the
+  // Bit itself went away.
+  const draft = useRef<Draft | null>(null);
+  const typedIn = (field: DraftField): TypedText | undefined => (draft.current?.bit.id === bitId ? draft.current?.[field] : undefined);
+  function keepTyped(field: DraftField, text: string) {
+    if (!bit) return;
+    if (draft.current?.bit.id !== bit.id) draft.current = { bit };
+    // Typed back to what is on its way: that one's answer is this one's too.
+    const { sending } = draft.current[field] ?? {};
+    // Typed back to what is saved: nothing was changed here.
+    if (sending === undefined && text === bit[field]) return forget(draft.current, field);
+    draft.current[field] = sending?.text === text ? sending : { text, isSent: false, sending };
   }
+
+  /** Sends what was typed. A refusal leaves it to be sent again; any other answer, an unknown one too, ends it. */
+  const send = useCallback(
+    async (from: Draft, field: DraftField) => {
+      const typed = from[field];
+      if (typed === undefined || typed.isSent) return;
+      const value = field === "title" ? typed.text.trim() : typed.text;
+      // Another text on its way may still arrive, so the one it stands against is sent.
+      const isSettled = !typed.sending || typed.sending.text.trim() === value.trim();
+      if (value === from.bit[field] && isSettled) return forget(from, field);
+      typed.isSent = true;
+      typed.sending = typed;
+      try {
+        await updateBit(from.bit.id, { [field]: value });
+        if (from[field] === typed) delete from[field];
+      } catch (error) {
+        if (!(error instanceof WriteOutcomeUnknownError) || error.kept === false) typed.isSent = false;
+        else if (from[field] === typed) delete from[field];
+        dropReportedFailure(error);
+      } finally {
+        if (from[field]?.sending === typed) from[field].sending = undefined;
+      }
+    },
+    [updateBit],
+  );
   useEffect(() => {
     if (unavailable) draft.current = null;
-    const left = draft.current;
-    if (left === null || left.bit.id === bitId) return;
+    const from = draft.current;
+    if (from === null) return;
+    if (bit && from.bit.id === bit.id) {
+      from.bit = bit;
+      return;
+    }
     draft.current = null;
-    const title = left.title?.trim();
-    const changes = {
-      ...(title && title !== left.bit.title ? { title } : undefined),
-      ...(left.description !== undefined && left.description !== left.bit.description ? { description: left.description } : undefined),
-    };
-    if (Object.keys(changes).length > 0) void updateBit(left.bit.id, changes).catch(dropReportedFailure);
-  }, [bitId, unavailable, updateBit]);
+    if (from.title?.text.trim() === "") delete from.title;
+    void send(from, "title");
+    void send(from, "description");
+  }, [bit, unavailable, send]);
 
   // Opened by a menu's Edit, the title field takes the focus once the Bit is read; opened by `Enter` on
   // its card, the window does. The card gets it back when the window closes.
@@ -232,30 +283,21 @@ export function BitDetailPopup() {
 
   async function handleTitleBlur() {
     if (!bit) return;
+    const typed = typedIn("title");
     // Nothing typed: what the field shows may be older than the title that another tab gave it since.
-    if (drafted("title") === undefined) return setLocalTitle(bit.title);
-    keepDraft({ title: undefined });
-    const trimmed = localTitle.trim();
-    if (!trimmed) {
-      setLocalTitle(bit.title);
-      return;
+    if (typed === undefined || !typed.text.trim()) {
+      if (draft.current) forget(draft.current, "title");
+      return setLocalTitle(bit.title);
     }
-    if (trimmed !== bit.title) {
-      await updateBit(bit.id, { title: trimmed }).catch(dropReportedFailure);
-    }
+    if (draft.current) await send(draft.current, "title");
   }
 
   async function handleDescriptionBlur() {
     if (!bit) return;
-    const typed = drafted("description");
-    keepDraft({ description: undefined });
+    const typed = typedIn("description");
     if (typed === undefined) setLocalDescription(bit.description);
-    else if (typed !== bit.description) {
-      await updateBit(bit.id, { description: typed }).catch(dropReportedFailure);
-    }
-    if (!(typed ?? bit.description).trim()) {
-      setIsDescriptionOpen(false);
-    }
+    if (!(typed?.text ?? bit.description).trim()) setIsDescriptionOpen(false);
+    if (draft.current) await send(draft.current, "description");
   }
 
   async function handlePriorityToggle() {
@@ -299,7 +341,11 @@ export function BitDetailPopup() {
     // Offline, the gate stops the write and shows its toast: nothing changes, so the popup stays.
     const offline = getConnectionMonitor().isOffline();
     const moved = moveToTrash({ id: bit.id, type: "bit" });
-    if (!offline) close();
+    if (!offline) {
+      // Not saved to a Bit in Trash as the window closes.
+      draft.current = null;
+      close();
+    }
     await moved;
   }
 
@@ -405,7 +451,7 @@ export function BitDetailPopup() {
                       onBlur={handleTitleBlur}
                       onChange={(event) => {
                         setLocalTitle(event.target.value);
-                        keepDraft({ title: event.target.value });
+                        keepTyped("title", event.target.value);
                       }}
                       onKeyDown={(event) => {
                         if (event.key === "Enter" && !isImeComposing(event)) {
@@ -517,7 +563,7 @@ export function BitDetailPopup() {
                         onBlur={() => void handleDescriptionBlur()}
                         onChange={(event) => {
                           setLocalDescription(event.target.value);
-                          keepDraft({ description: event.target.value });
+                          keepTyped("description", event.target.value);
                         }}
                         placeholder="Add a description"
                         value={localDescription}

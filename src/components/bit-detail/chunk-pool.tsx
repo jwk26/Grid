@@ -1,6 +1,6 @@
 "use client";
 
-import { WriteOfflineError } from "@/lib/db/write-errors";
+import { WriteOfflineError, WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import {
   forwardRef,
   useEffect,
@@ -70,13 +70,15 @@ export const ChunkPool = forwardRef<ChunkPoolHandle, ChunkPoolProps>(
       inputRef.current?.focus();
     }, [isAdding]);
 
+    // Without steps there is no drag left to end, and nothing tells of its end.
+    const hasSteps = allChunks.length > 0;
     // `Esc` during a drag is the drag's, which takes the key only when it was begun by key.
     useEffect(() => {
-      if (!isDragging) return;
+      if (!isDragging || !hasSteps) return;
       const take = (event: globalThis.KeyboardEvent) => event.key === "Escape" && event.preventDefault();
       window.addEventListener("keydown", take, true);
       return () => window.removeEventListener("keydown", take, true);
-    }, [isDragging]);
+    }, [isDragging, hasSteps]);
 
     const composerRowProps =
       allChunks.length === 0 && !isAdding
@@ -154,7 +156,13 @@ export const ChunkPool = forwardRef<ChunkPoolHandle, ChunkPoolProps>(
     }
 
     async function handleEdit(chunkId: string, title: string) {
-      await updateChunk(chunkId, { title }).catch(dropReportedFailure);
+      try {
+        await updateChunk(chunkId, { title });
+        return true;
+      } catch (error) {
+        dropReportedFailure(error);
+        return error instanceof WriteOutcomeUnknownError && error.kept !== false;
+      }
     }
 
     async function handleDelete(chunkId: string) {

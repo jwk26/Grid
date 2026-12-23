@@ -1,4 +1,4 @@
-import { WriteRejectedError } from "@/lib/db/write-errors";
+import { WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { getConnectionMonitor } from "@/lib/db/connection";
 import { toastCopy } from "@/lib/copy/feedback";
 import { markReported } from "@/lib/db/write-failure";
@@ -193,6 +193,45 @@ describe("BitDetailPopup", () => {
   const reason = () => document.querySelector('[data-part="reason"]')?.textContent;
 
   describe("the window's …", () => {
+    it("does not hand an open deadline question on to the next window", async () => {
+      mockBitDetail(createBit(), [], createNode({ level: 1, deadline: 1 }));
+      updateBitMock.mockRejectedValueOnce(Object.assign(new Error("late"), { name: "DeadlineConflictError" }));
+      const { rerender } = render(<BitDetailPopup />);
+      await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Today" })));
+      expect(screen.getByTestId("deadline-conflict-modal")).toBeInTheDocument();
+      useBitDetailMock.mockReturnValue({ bit: null, chunks: [], parentNode: null, isOpen: true, unavailable: false, close: closeMock });
+      rerender(<BitDetailPopup />);
+      expect(screen.queryByTestId("deadline-conflict-modal")).toBeNull();
+    });
+
+    it.each([
+      ["refused", new WriteRejectedError("rejected", { code: "rejected" }), true],
+      ["unknown and not kept", new WriteOutcomeUnknownError(false), true],
+      ["unknown", new WriteOutcomeUnknownError(null), false],
+    ])("keeps a step's title in its field when its save is %s", async (_name, error, stays) => {
+      mockBitDetail(createBit(), [createChunk({ title: "Step one" })], createNode({ level: 1 }));
+      updateChunkMock.mockRejectedValueOnce(markReported(error));
+      render(<BitDetailPopup />);
+      fireEvent.click(screen.getByText("Step one"));
+      const field = screen.getByDisplayValue("Step one");
+      fireEvent.change(field, { target: { value: "Typed" } });
+      await act(async () => void fireEvent.blur(field));
+      expect(screen.queryByDisplayValue("Typed") !== null).toBe(stays);
+    });
+
+    it("does not stay open for the next Bit when its window went away", () => {
+      mockBitDetail(createBit(), [], createNode({ level: 1 }));
+      const { rerender } = render(<BitDetailPopup />);
+      openMenu();
+      expect(screen.getByRole("menu")).toBeInTheDocument();
+      useBitDetailMock.mockReturnValue({ bit: null, chunks: [], parentNode: null, isOpen: false, unavailable: false, close: closeMock });
+      rerender(<BitDetailPopup />);
+      mockBitDetail(createBit({ id: "other" }), [], createNode({ level: 1 }));
+      rerender(<BitDetailPopup />);
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
+
     it.each([[[createChunk()]], [[]]])("is not there for an Inbox-parented Scratch (H21)", (chunks) => {
       mockBitDetail(createBit({ parentId: "inbox-node" }), chunks, createNode({ id: "inbox-node", systemRole: "inbox", level: 0 }));
       render(<BitDetailPopup />);
@@ -513,6 +552,19 @@ describe("BitDetailPopup", () => {
       expect(screen.getByRole("dialog")).toHaveFocus();
     });
 
+    it("closes the window after the steps vanished under a drag", async () => {
+      const { rerender } = render(<BitDetailPopup />);
+      await act(async () => {
+        fireEvent.pointerDown(screen.getByRole("button", { name: "Drag to reorder" }), { button: 0, isPrimary: true, clientX: 5, clientY: 5 });
+        fireEvent.pointerMove(document, { clientX: 5, clientY: 40 });
+        vi.advanceTimersByTime(50);
+      });
+      mockBitDetail(createBit(), [], createNode({ level: 1 }));
+      rerender(<BitDetailPopup />);
+      escape(document.body, { code: "Escape" });
+      expect(closeMock).toHaveBeenCalledOnce();
+    });
+
     it("cancels a step's drag by mouse alone", async () => {
       render(<BitDetailPopup />);
       const handle = screen.getByRole("button", { name: "Drag to reorder" });
@@ -545,7 +597,7 @@ describe("BitDetailPopup", () => {
       gone();
       rerender(<BitDetailPopup />);
       rerender(<BitDetailPopup />);
-      expect(updateBitMock).toHaveBeenCalledExactlyOnceWith(saved.id, { title: "Typed", description: "New" });
+      expect(updateBitMock.mock.calls).toEqual([[saved.id, { title: "Typed" }], [saved.id, { description: "New" }]]);
     });
 
     it("is saved to its own Bit when another one opens", () => {
@@ -586,6 +638,205 @@ describe("BitDetailPopup", () => {
       expect(updateBitMock).not.toHaveBeenCalled();
       expect(screen.getByLabelText("Bit title")).toHaveValue("Newer");
       expect(screen.getByLabelText("Description")).toHaveValue("Newer text");
+    });
+
+    it.each([["Bit title", "Typed"], ["Description", "Typed text"]])("is still to be saved after its save was refused (%s)", async (label, value) => {
+      mockBitDetail(saved, [], createNode({ level: 1 }));
+      const { rerender } = render(<BitDetailPopup />);
+      const field = screen.getByLabelText(label);
+      updateBitMock.mockRejectedValueOnce(markReported(new Error("refused")));
+      fireEvent.change(field, { target: { value } });
+      await act(async () => void fireEvent.blur(field));
+      expect(field).toHaveValue(value);
+      updateBitMock.mockClear();
+      updateBitMock.mockRejectedValueOnce(markReported(new Error("refused again")));
+      await act(async () => void fireEvent.blur(field));
+      expect(field).toHaveValue(value);
+      expect(updateBitMock).toHaveBeenCalledOnce();
+      updateBitMock.mockClear();
+      gone();
+      rerender(<BitDetailPopup />);
+      expect(updateBitMock).toHaveBeenCalledOnce();
+    });
+
+    describe("while a save is on its way", () => {
+      const answers: { resolve: () => void; reject: (error: Error) => void }[] = [];
+      const title = () => screen.getByLabelText("Bit title");
+      const type = (value: string) => fireEvent.change(title(), { target: { value } });
+      // As the store does: the new title shows at once, and the old one comes back with a refusal.
+      const shows = (view: { rerender: (ui: React.ReactElement) => void }, over: Partial<Bit>) => {
+        mockBitDetail({ ...saved, ...over }, [], createNode({ level: 1 }));
+        view.rerender(<BitDetailPopup />);
+      };
+      const refused = () => markReported(new Error("refused"));
+      const sent = () => updateBitMock.mock.calls.map((call) => (call as unknown[])[1]);
+      const close = (view: { rerender: (ui: React.ReactElement) => void }) => {
+        gone();
+        view.rerender(<BitDetailPopup />);
+      };
+      beforeEach(() => {
+        answers.length = 0;
+        updateBitMock.mockImplementation(() => new Promise<undefined>((resolve, reject) => answers.push({ resolve: () => resolve(undefined), reject })));
+      });
+      afterEach(() => void updateBitMock.mockImplementation(async () => undefined));
+
+      it("sends nothing twice when the field is left again or the window closes", () => {
+        const view = typed();
+        fireEvent.blur(title());
+        shows(view, { title: "Typed" });
+        fireEvent.blur(title());
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }]);
+      });
+
+      it("forgets an earlier text that is refused after a newer one was typed", async () => {
+        const view = typed();
+        fireEvent.blur(title());
+        shows(view, { title: "Typed" });
+        type("Newer");
+        fireEvent.blur(title());
+        shows(view, { title: "Newer" });
+        await act(async () => answers[0].reject(refused()));
+        await act(async () => answers[1].resolve());
+        expect(title()).toHaveValue("Newer");
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }, { title: "Newer" }]);
+      });
+
+      it("keeps a refused text that was typed away and back meanwhile", async () => {
+        const view = typed();
+        fireEvent.blur(title());
+        shows(view, { title: "Typed" });
+        type(" Typedx");
+        type(" Typed ");
+        fireEvent.blur(title());
+        await act(async () => answers[0].reject(refused()));
+        shows(view, { title: "Saved" });
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }, { title: "Typed" }]);
+      });
+
+      it.each([["without its space", "Typed"], ["emptied", ""]])("keeps a refused text that was edited meanwhile with nothing new to save (%s)", async (_case, value) => {
+        const view = typed();
+        fireEvent.blur(title());
+        shows(view, { title: "Typed" });
+        type(value);
+        fireEvent.blur(title());
+        await act(async () => answers[0].reject(refused()));
+        shows(view, { title: "Saved" });
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }, { title: "Typed" }]);
+      });
+
+      it("sends the first title when it is typed again after another was saved", async () => {
+        const view = typed();
+        fireEvent.blur(title());
+        shows(view, { title: "Typed" });
+        await act(async () => answers[0].resolve());
+        type("Saved");
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }, { title: "Saved" }]);
+      });
+
+      it("sends the title typed back while an earlier text may still arrive", async () => {
+        const view = typed();
+        fireEvent.blur(title());
+        // The store shows the old title again while it finds out.
+        shows(view, { title: "Saved" });
+        type("Saved");
+        fireEvent.blur(title());
+        await act(async () => answers[0].reject(markReported(new WriteOutcomeUnknownError(false))));
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }, { title: "Saved" }]);
+      });
+
+      it.each([
+        ["after", false],
+        ["before", true],
+      ])("sends nothing for the old title typed back %s a refusal of another", async (_when, early) => {
+        const view = typed();
+        fireEvent.blur(title());
+        if (early) type("Other");
+        await act(async () => answers[0].reject(refused()));
+        if (!early) type("Other");
+        type("Saved");
+        fireEvent.blur(title());
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }]);
+      });
+
+      it("writes nothing over a newer title when what was typed was undone", () => {
+        const view = typed();
+        type("Saved");
+        shows(view, { title: "Newer" });
+        close(view);
+        expect(sent()).toEqual([]);
+      });
+
+      it.each([
+        ["saved", () => answers[0].resolve()],
+        ["unknown", () => answers[0].reject(markReported(new WriteOutcomeUnknownError(null)))],
+      ])("ends with the answer: what is %s is an untouched field again", async (_answer, give) => {
+        const view = typed();
+        fireEvent.blur(title());
+        shows(view, { title: "Typed" });
+        await act(async () => give());
+        shows(view, { title: "Newer" });
+        fireEvent.blur(title());
+        expect(title()).toHaveValue("Newer");
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }]);
+      });
+
+      it("sends nothing to a Bit that its own menu moves to Trash", async () => {
+        const view = typed();
+        openMenu();
+        await act(async () => void fireEvent.click(trashRow()));
+        close(view);
+        expect(moveToTrashMock).toHaveBeenCalledOnce();
+        expect(sent()).toEqual([]);
+      });
+
+      it.each([true, null])("never sends an unknown outcome again (kept: %s)", async (kept) => {
+        const view = typed();
+        fireEvent.blur(title());
+        await act(async () => answers[0].reject(markReported(new WriteOutcomeUnknownError(kept))));
+        fireEvent.blur(title());
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }]);
+      });
+
+      it("sends a text that did not arrive when it is left again (kept: false)", async () => {
+        typed();
+        fireEvent.blur(title());
+        await act(async () => answers[0].reject(markReported(new WriteOutcomeUnknownError(false))));
+        fireEvent.blur(title());
+        expect(sent()).toHaveLength(2);
+      });
+
+      it("closes an emptied description at once, not under what is typed there later", async () => {
+        typed();
+        fireEvent.change(screen.getByLabelText("Description"), { target: { value: "" } });
+        fireEvent.blur(screen.getByLabelText("Description"));
+        fireEvent.click(screen.getByRole("button", { name: "Add description" }));
+        fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Again" } });
+        await act(async () => answers.at(-1)!.resolve());
+        expect(screen.getByLabelText("Description")).toHaveValue("Again");
+      });
+    });
+
+    it("does not come back to another Bit's window when its save is refused late", async () => {
+      const { rerender } = typed();
+      let refuse!: (error: Error) => void;
+      updateBitMock.mockImplementationOnce(() => new Promise((_resolve, reject) => (refuse = reject)));
+      fireEvent.blur(screen.getByLabelText("Bit title"));
+      mockBitDetail(createBit({ id: "other", title: "Other" }), [], createNode({ level: 1 }));
+      rerender(<BitDetailPopup />);
+      await act(async () => refuse(markReported(new Error("refused"))));
+      updateBitMock.mockClear();
+      gone();
+      rerender(<BitDetailPopup />);
+      expect(updateBitMock).not.toHaveBeenCalled();
     });
 
     it("cannot be a description too long to save", () => {
