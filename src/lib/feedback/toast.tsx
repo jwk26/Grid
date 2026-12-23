@@ -31,6 +31,8 @@ export type ActionToast<Args extends unknown[]> = {
   row: ToastRow<Args>;
   args: Args;
   action?: ToastAction;
+  /** The line timer: only where something can no longer be done when the time runs out. */
+  hasTimer?: boolean;
 };
 
 type Content = Pick<ToastRow, "tone" | "glyph"> & {
@@ -38,6 +40,7 @@ type Content = Pick<ToastRow, "tone" | "glyph"> & {
   /** The caller's screen language; a merged update keeps the language the toast was raised in. */
   language: Language;
   action?: ToastAction;
+  hasTimer?: boolean;
 };
 
 type Entry = {
@@ -135,7 +138,7 @@ function raise<Args extends unknown[]>(language: Language | null, row: ToastRow<
 }
 
 /**
- * Shows a toast with an action for 6 seconds, with the line timer. It never merges. The returned id
+ * Shows a toast with an action for 6 seconds, with the line timer unless told not to. It never merges. The returned id
  * is valid for `setToastUndoing`, `replaceToast` and `closeToast` through all of its changes.
  */
 export function showActionToast<Args extends unknown[]>(content: ActionToast<Args>): string {
@@ -145,8 +148,11 @@ export function showActionToast<Args extends unknown[]>(content: ActionToast<Arg
 }
 
 /** Shows other content in the toast and starts its time over; raises it again if it was pushed out. */
-export function replaceToast<Args extends unknown[]>(id: string, { language, row, args, action }: ActionToast<Args>) {
-  put(id, action ? LONG_MS : durationOf(row.tone), 1, { tone: row.tone, glyph: row.glyph, text: row.single(...args), language, action });
+export function replaceToast<Args extends unknown[]>(
+  id: string,
+  { language, row, args, action, hasTimer = action !== undefined }: ActionToast<Args>,
+) {
+  put(id, action ? LONG_MS : durationOf(row.tone), 1, { tone: row.tone, glyph: row.glyph, text: row.single(...args), language, action, hasTimer });
 }
 
 /** Switches the toast to "Undoing…", which stays until the caller closes or replaces it. */
@@ -196,7 +202,7 @@ function put(key: string, duration: number, count: number, content: Content) {
 
 function draw(key: string, entry: Entry) {
   const { sonnerId, run, duration, held } = entry;
-  const { tone, glyph, text, language, action } = entry.content;
+  const { tone, glyph, text, language, action, hasTimer } = entry.content;
   // The key may already show a newer toast; only the one that left is forgotten.
   const isCurrent = () => live.get(key)?.sonnerId === sonnerId;
   const onGone = () => {
@@ -228,7 +234,7 @@ function draw(key: string, entry: Entry) {
           entry.element = element;
         }}
         text={text}
-        timer={action && !held ? { duration, run, remaining } : undefined}
+        timer={hasTimer && !held ? { duration, run, remaining } : undefined}
         tone={tone}
         undoing={held}
       />

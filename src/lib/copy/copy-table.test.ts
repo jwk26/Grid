@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DATE_NUMBER_ROWS } from "@/lib/locale/format-date-rows";
 import { COMMON_COPY, COMMON_ROWS } from "./common";
-import { PROMOTE_TOAST_COPY, PROMOTE_TOAST_ROWS, TOAST_PART_COPY, TOAST_PART_ROWS, TRASH_TOAST_COPY, TRASH_TOAST_ROWS } from "./feedback";
+import { CREATE_TOAST_COPY, CREATE_TOAST_ROWS, PROMOTE_TOAST_COPY, PROMOTE_TOAST_ROWS, TOAST_PART_COPY, TOAST_PART_ROWS, TRASH_TOAST_COPY, TRASH_TOAST_ROWS } from "./feedback";
 import { GRID_COPY, GRID_COPY_ROWS } from "./grid";
 import { MENU_COPY, MENU_ROWS } from "./menu";
 import { countText } from "./resource";
@@ -134,6 +134,11 @@ describe("copy table: 알림(toast)", () => {
   it.each(Object.entries(PROMOTE_TOAST_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
     const row = table.find((candidate) => candidate.id === id);
     expect(PROMOTE_TOAST_COPY[key]).toEqual({ ko: row?.settled, en: row?.english });
+  });
+
+  it.each(Object.entries(CREATE_TOAST_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(CREATE_TOAST_COPY[key]).toEqual({ ko: row?.settled, en: row?.english });
   });
 
   // Phase 60, Task 286: Move to Trash and its Undo.

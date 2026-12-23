@@ -30,7 +30,7 @@ Baseline gate (2026-12-24, `origin/main` `638d0e3d`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 1, the toasts and their words
+- Next: stage 2, the owner
 - Open: none
 
 ### Log
@@ -42,3 +42,9 @@ Baseline gate (2026-12-24, `origin/main` `638d0e3d`, app lane): `git diff --chec
   Verification: a failing test first in stages 2 to 4, the review's six cases among them; both real dialogs in the host, with a Node list that arrives late; then the plan's browser list and the full gate. Back with a dialog opened on Trash is a host test here, since Trash's `+` is off until the launcher (Task 292 checks it in the browser). Learnings: React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
 - Review (`expert`, work plan): 6 fix now (2 high: 열기 on the Ideas page dropped an Add draft, 보기 an open edit; 4 medium), all taken into the plan above; its notes too.
 - Decision: go-ahead on the work plan (user, 2026-12-24).
+- Decision: stage 1 accepted at the first look, with 알림-13 to 알림-15 and the English of the moved rows (user, 2026-12-24).
+
+### Checkpoint
+- Changed (stage 1): the toast helper (a button without the line timer), the create rows in both languages, the copy table (three new rows, 알림-13 to 알림-15), the parts catalog and its comparison map.
+- Verified: tests of the copy table, rows and helper; typecheck; lint; the 2 comparisons (left: the Undo that is not built, font names and 1px differences every toast has); 1024 wide without overflow; forced colours with the button focused.
+- Please check: the look of the create toasts and the sentences ① create failed, ② several failed, ③ project limit; the English of all.
