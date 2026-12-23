@@ -99,8 +99,8 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 
 ### Current state
 - Status: In Progress
-- Next: the full gate and the Finish review
-- Open: none
+- Next: Task 294 acceptance (Please check below); no window is prepared, since the next session works on: it is prepared when the user asks
+- Open: mi-2, mi-3 (both for Task 295)
 
 ### Log
 - Work plan: two stages; every file is one the plan names unless marked (+). It runs before Task 293 under the Overnight run (header).
@@ -113,3 +113,16 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 - Decision: the work plan goes ahead under the Overnight run (header); the user has not seen it.
 - The two stages are committed together, with one review over both, as in Task 292.
 - Review (`expert`, both stages): 1 fix now (medium), fixed: a press in the field beside its text (a double click on the cell, the `↵`) took the focus to nothing, and typing, `Enter` and `Esc` did nothing. Of its 5 notes four are fixed (`Esc` with the focus on a toast; a screen reader's click with a field open; a second `Enter` before the card is there; the missing tests); the fifth, the placeholder cut in one cell, is as on the board and in the Checkpoint.
+- Review (`expert`, Finish): 1 fix now (medium), fixed: at 1024×768 a project's title could not be seen while it was typed, since the `↵` left it 4px. Of its 6 notes four are fixed (the comparison map's hover entry, a cell held until the answer came, a SPEC sentence, two catalog specimens); two are mi-2 and mi-3.
+- mi-2 [Open] (low; for Task 295, which edits `use-breadcrumb-reveal.ts` [proposal]): a field opened in a top-left cell within the 3 seconds that a project shows its breadcrumb lies under it — cause: the field is at 44, the breadcrumb at 45, as SPEC has it over the cells — fix: fold the breadcrumb when a field opens.
+- mi-3 [Open] (low, a suspicion; for Task 295): `Tab` in the middle of a syllable is left to the browser and may move the focus from the field, not from the cell — fix: add `Tab` to that task's checks with real composition.
+- Review (`expert`, the fixes after the Finish review): no fix now. Of its 5 notes three are fixed; the width a task's field takes at 1024 and the hover `+` that no comparison reads are in the Checkpoint.
+
+### Checkpoint
+- Changed: the field and what opens it (`quick-add-field.tsx`, `quick-add-store.ts`, `quick-add-width.ts`, `use-grid-roving-focus.ts`, `grid-view.tsx`), its look and the hover look (`parts.css`, `globals.css`), the cell told before a create (`use-create-item.ts`), Grid-5 and Grid-6; the hints of an empty Home are gone; SPEC, DESIGN_TOKENS, catalog specimens and the comparison map, whose focus scenes now close the field that their click opens.
+- Verified: diff check, 4249 tests, lint (0 errors), typecheck, build; `test:db` and `check:edge` wait for the close by rule. The 23 comparisons: left are today's cells and cards (rounded dashed cells with a gap, a Bit card over the next cell), fonts, the one placeholder grey (`DP-VIS-01` 1) and the `↵` left out at 1024; the hover `+` is drawn by CSS, so it was compared by eye. In the browser: mouse, keys, touch (tap, long press, a card's drag), a menu, the task window, the launcher and the `+` surface closed by the first press, composition events, a covered cell, the centre of an empty Home, a level 2 Grid, offline, a narrowed window, Back and Forward on the production build, forced colours, reduced motion, 1024×768. Drawing a Grid takes as long as before (about 42 ms, production build); Home at rest is the same to the pixel.
+- Please check: http://localhost:3061 at 1920×960 (ask any session of this phase to start the server and prepare the window): (1) point at an empty cell on Home: a faint face and `+`; click: the field, whose name reads 프로젝트 이 with its end cut, as on the board; (2) type 여름 휴가, `Enter`: the project in that cell with the focus, and its toast; a second one gets another colour; (3) in 사이트 개편, click an empty cell and type a long title: 1 to 4 cells, and it stops before a card; (4) at 1024×768 both again: a project's title on Home shows about two syllables at a time. All states stand still at `/dev/parts/menus#quick-add`.
+- Decided without asking [proposal]: a one-cell field narrower than about 77px (a window under about 1570px, so most laptops) leaves out the `↵`, which the board keeps — undo: the `@container quickadd` rule in `parts.css`. No cell shows the hover look while a field is open — undo: `:has(…)` in `globals.css`. English: Project name, Task name — undo: the table and `grid.ts`. Until Task 295: a press outside, `Tab` or `Esc` drops the text, and `Enter` on too long a title does nothing, with no line — so 295 comes before the merge.
+- Unresolved, low: a task's field at 1024 opens two cells wide when the next is free, as on the board, where SPEC says it grows with its text; a second `Enter` right after a create opens the new project or task, whose card has the focus by then. Not checked: a real macOS Hangul keyboard, a real touch screen, a screen reader, Firefox and Safari.
+- Lesson: a field smaller than the box it is drawn in loses the focus to a press beside its text → press every part of such a box, and double-click what opens it. A one-cell part is checked with text in it at the smallest window, not only empty.
+- Review: work plan 4 fix now (medium) → in the plan; stages 1 press beside the text (medium, fix now) → fixed; Finish 1 text unseen at 1024 (medium, fix now) → fixed.

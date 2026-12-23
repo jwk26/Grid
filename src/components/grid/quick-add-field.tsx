@@ -111,6 +111,10 @@ export function QuickAdd({ parentId, isTaken }: QuickAddProps) {
     },
     [pathname],
   );
+  // The card is there: the cell is the Grid's again, whatever the answer waits for.
+  useEffect(() => {
+    if (arriving !== null && arriving.page === page && isTaken(arriving.x, arriving.y)) arriving = null;
+  });
   const createItem = useCreateItem();
 
   function create(title: string, cell: PageCell) {

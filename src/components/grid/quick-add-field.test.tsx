@@ -256,6 +256,11 @@ describe("creating from the field", () => {
     state.bits = [bit({ id: "new", x: 5, y: 1 })];
     rerender(view("p"));
     expect(document.querySelector('[data-grid-stop="new"]')).toHaveFocus();
+    // Moved away before the answer: its old cell takes a field again.
+    state.bits = [bit({ id: "new", x: 9, y: 1 })];
+    rerender(view("p"));
+    press(cell(5, 1));
+    expect(input()).toHaveFocus();
   });
 
   it("the focus follows an item whose cell was taken, unless the focus has gone elsewhere", () => {

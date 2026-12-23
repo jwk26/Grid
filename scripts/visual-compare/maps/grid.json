@@ -1788,8 +1788,7 @@
         }
       ],
       "entries": [
-        "hot-cell",
-        "hot-cell-mark"
+        "hot-cell"
       ]
     },
     "project-cell-hover": {
@@ -1808,8 +1807,7 @@
         }
       ],
       "entries": [
-        "hot-cell",
-        "hot-cell-mark"
+        "hot-cell"
       ]
     },
     "home-qa-point": {
@@ -1828,8 +1826,7 @@
         }
       ],
       "entries": [
-        "hot-cell",
-        "hot-cell-mark"
+        "hot-cell"
       ]
     },
     "project-qa-point": {
@@ -1848,8 +1845,7 @@
         }
       ],
       "entries": [
-        "hot-cell",
-        "hot-cell-mark"
+        "hot-cell"
       ]
     },
     "home-qa-empty": {
@@ -3276,20 +3272,6 @@
       "kind": "chrome",
       "board": {
         "selector": ".scr-cell-aff[data-kind=hover]",
-        "key": "fixed",
-        "limit": 1
-      },
-      "main": {
-        "selector": "[data-grid-cell][data-grid-stop=\"\"]:hover",
-        "key": "fixed",
-        "limit": 1
-      }
-    },
-    {
-      "name": "hot-cell-mark",
-      "kind": "chrome",
-      "board": {
-        "selector": ".scr-cell-aff[data-kind=hover] > svg:first-child",
         "key": "fixed",
         "limit": 1
       },

@@ -315,7 +315,7 @@ today's behavior.
 
 **Launcher (from Phase 61):** Not a route. One window for finding, opening and creating, opened by `Cmd+K` (`Ctrl+K`) or the sidebar's magnifier button on any page ([Launcher](#launcher-modal--not-a-route-from-phase-61)). It replaced the Search overlay and the command palette.
 
-**Edit mode:** retired in Phase 60 (real-use DECISION P2-1): Edit and Move to Trash are in the item menus, and creating in an empty cell is in the empty-cell menu ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)).
+**Edit mode:** retired in Phase 60 (real-use DECISION P2-1): Edit and Move to Trash are in the item menus, and creating in an empty cell is quick add ([Quick add](#quick-add-on-an-empty-cell-from-phase-61), Phase 61) and the empty-cell menu ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)).
 
 **Parts catalog (development only, from Phase 57):** `/dev/parts` renders every real shared part in the visible themes, light only, in the states its slots allow, with the development language switch (DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)). In a production build the route answers not found and its code is not in the bundle, as with the [development state switch](#development-state-switch).
 
@@ -622,7 +622,8 @@ a Node's Grid).
   family phase brings the board's drawing. The create dialog keeps its own
   defaults until its phase.
 - **The field.** It shows 프로젝트 이름 or 할 일 이름 (Grid-5, Grid-6) while
-  empty and a small `↵` at its right end. A project's field stays one cell; a
+  empty and a small `↵` at its right end, left out where one cell is too narrow
+  for both ([proposal], Task 294: in a window under about 1570px). A project's field stays one cell; a
   task's grows with its text, cell by cell, to 4 cells at most, and shrinks
   again. It stops before a cell that holds an item and at the Grid's edge; more
   text scrolls inside it. **Until Bits span cells** only the field is wide: the
