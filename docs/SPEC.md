@@ -357,7 +357,7 @@ today's behavior.
 
 | Domain | Contents | Used by |
 |--------|----------|---------|
-| `grid/` | `grid-view.tsx`, `grid-cell.tsx`, `node-card.tsx`, `bit-card.tsx`, `cell-menu.tsx`, `item-menu.tsx`, `onboarding-hints.tsx` | Grid pages |
+| `grid/` | `grid-view.tsx`, `grid-cell.tsx`, `node-card.tsx`, `bit-card.tsx`, `cell-menu.tsx`, `item-menu.tsx`, `onboarding-hints.tsx`; `create-node-dialog.tsx`, `create-bit-dialog.tsx` and their one host `create-dialogs.tsx` (Phase 61) | Grid pages; the dialogs, all pages |
 | `bit-detail/` | `bit-detail-popup.tsx`, `chunk-pool.tsx`, `chunk-item.tsx` | Grid + Calendar (popup opens from both) |
 | `calendar/` | `calendar-view-header.tsx`, `node-pool.tsx`, `items-pool.tsx`, `day-column.tsx`, `compact-bit-item.tsx` | Both calendar views |
 | `layout/` | `sidebar.tsx`, `breadcrumbs.tsx`, `search-overlay.tsx` (until Phase 61), `theme-toggle.tsx`, `color-theme-toggle.tsx`, `color-theme-provider.tsx`, `app-theme-provider.tsx` (from Task 278) | All pages |
@@ -2973,6 +2973,9 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/grid-stop.ts`, `src/lib/dialog-layer.ts` *(Phase 60)* | Giving the focus back to the Grid's stop, and a Node opened by `Enter`; whether a dialog layer or menu is open, read by the `Esc` order and the Grid's keys (Task 288) |
 | `src/lib/dnd-sensors.ts` *(Phase 60)* | The Grid's mouse, touch and keyboard sensors: a lifted press released in place cancels the drag and opens the menu (Task 287); a drag by key ends when the user goes on otherwise (Task 288) |
 | `src/hooks/use-move-to-trash.ts` *(Phase 60)* | The one owner of every Move to Trash and its Undo: hides the item, raises the toast after the confirmation and settles each outcome; plain functions behind the hook, so Undo works from any page (Task 286) |
+| `src/hooks/use-create-item.ts`, `src/lib/feedback/create-toast.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The one owner of every Node and Bit create: the cell, the one write and the create toast; a refusal goes back to its caller (`create-refusal.ts`). The three create toasts; the next colour of a project made without a dialog (Task 291) |
+| `src/components/grid/create-dialogs.tsx`, `src/stores/quick-capture-store.ts` *(Phase 61)* | The one host of the create dialogs, mounted in `providers.tsx`, and the request a page makes to it (Task 291) |
+| `src/lib/open-item.ts`, `src/hooks/use-open-idea.ts` *(Phase 61)* | Opening a project, a task or an idea from any page, through the Ideas page's leave question (Task 291) |
 | `src/lib/utils/count-inside.ts` *(Phase 60)* | How many live Nodes and Bits lie inside a Node at every depth, for the count in the Move to Trash toast; pure (Task 286) |
 | `src/hooks/use-toast-place.ts` *(Phase 60)* | The "Toast place" theme presentation setting (`--toast-place`), read again when the theme changes (Task 285) |
 | `src/stores/toast-anchor-store.ts` *(Phase 49)* | The bottom of the shown breadcrumb and whether a Grid drag is active, written by `grid-runtime.tsx` and read by `use-toast-anchor.ts`; reset when the Grid layout unmounts (F12) |
