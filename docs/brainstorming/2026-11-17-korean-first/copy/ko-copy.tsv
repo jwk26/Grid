@@ -77,8 +77,8 @@ Grid-1	Grid 화면	머리글	Discard what you’ve written?	쓰던 글을 지울
 Grid-2	Grid 화면	창 글	Once discarded, it can’t be brought back.	지우면 다시 볼 수 없어요.	지우면 되돌릴 수 없어요.	지우면 되돌릴 수 없어요		제안	시험 번역	화면 파일 글		4	http://localhost:5200/#/grid/default/home-qa-ask-esc	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌 · "다시 볼 수 없어요"보다 뜻이 분명하게. 다른 확인 창의 "되돌릴 수 없어요."와 같은 말
 Grid-3	Grid 화면	알림	Created “Send the NDA”	Created “{이름}”	'{이름}' 할 일을 만들었어요	'{이름}'을(를) 만들었어요		규칙	시험 번역	화면 파일 글		2	http://localhost:5200/#/grid/default/project-newly	②-가 4 — 이름 뒤 조사(받침으로 고름, 로마자 · 숫자 끝은 을(를)), 종류 낱말 없음, 한 문장 알림은 온점 없음 · 사용자가 친 이름 뒤 조사 없음(11-24) — 조사는 "할 일"에. 프로젝트면 "'{이름}' 프로젝트를 만들었어요" 예: Created “첫 글 초안”
 Grid-4	Grid 화면	단추	OK	확인	확인	확인		제안	시험 번역	화면 파일 글		2	http://localhost:5200/#/grid/default/project-deep-tip	(가장 깊은 단계 창의 단추)
-Grid-5	Grid 화면	읽기 글(aria)	Project name	프로젝트 이름	프로젝트 이름				시험 번역	화면 파일 글		4	http://localhost:5200/#/grid/default/home-qa-live	(빠른 추가 칸)
-Grid-6	Grid 화면	읽기 글(aria)	Task name	할 일 이름	할 일 이름				시험 번역	화면 파일 글		4	http://localhost:5200/#/grid/default/project-qa-live	
+Grid-5	Grid 화면	읽기 글(aria)	Project name	프로젝트 이름	프로젝트 이름	프로젝트 이름		보드 그림	시험 번역	화면 파일 글		4	http://localhost:5200/#/grid/default/home-qa-live	(빠른 추가 칸) · 확정 = 입력 칸에 그려진 글(qa-live), bundle 3 /craft-docs 2026-12-24
+Grid-6	Grid 화면	읽기 글(aria)	Task name	할 일 이름	할 일 이름	할 일 이름		보드 그림	시험 번역	화면 파일 글		4	http://localhost:5200/#/grid/default/project-qa-live	확정 = 입력 칸에 그려진 글(qa-live), bundle 3 /craft-docs 2026-12-24
 Grid-7	Grid 화면	데모 이름	Check the press kit	보도 자료 확인	보도 자료 확인	보도 자료 확인		데모	데모	화면 파일 글		82	http://localhost:5200/#/grid/default/project	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
 Grid-8	Grid 화면	데모 이름	Consent copy for privacy	개인정보 동의 문구	개인정보 동의 문구	개인정보 동의 문구		데모	데모	화면 파일 글		80	http://localhost:5200/#/grid/default/project	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
 Grid-9	Grid 화면	데모 이름	Polish the intro	소개 글 다듬기	소개 글 다듬기	소개 글 다듬기		데모	데모	화면 파일 글		80	http://localhost:5200/#/grid/default/project	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜

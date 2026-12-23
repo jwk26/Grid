@@ -4,7 +4,7 @@
 > Structural baseline: `docs/brainstorming/2026-04-28-quick-capture-entry-surface/DECISION.md` (palette **function**: key 1 = Scratch, key 2 = Search)
 > Recipe-source designation: `docs/brainstorming/2026-05-18-quick-capture-palette/DECISION.md` (visual/interaction only)
 > Date: 2026-06-02
-> Status: Draft
+> Status: Draft; replaced by the launcher in Phase 61 (SPEC §Launcher), history from then on
 >
 > Scope: surface-specific **visual/interaction shell** of the Cmd+K Command Palette. The palette's command content and key mapping come from the quick-capture DECISION, **not** from the prototype's command rows. Does not replace DESIGN_TOKENS.md.
 

@@ -75,7 +75,9 @@
 ## Grid screens and Bit detail (user, 2026-11-12)
 
 - A card just created or placed on the Grid keeps the NEW mark; it has no Undo
-  of its own. Undo is in the toast ("Created 'Send the NDA' · Undo").
+  of its own. ~~Undo is in the toast ("Created 'Send the NDA' · Undo").~~
+  The "Created" toast has no Undo (user, 2026-12-24,
+  `2026-11-10-real-use-feedback` "Visual stage bundle 3").
   A Node with nothing inside shows no progress number.
 - The Bit detail `…` menu is the same Bit menu as everywhere (P2).
 - Bit detail holds the title and the Chunks only:
@@ -3032,7 +3034,9 @@ except the items under "In discussion" below.
     accidents; the user comes back soon; no guide is needed) and leaned to
     database drafts; the session's proposal was accepted instead: a click
     outside with text in the quick-add field **creates the item** (optimistic,
-    with the usual Undo toast); Esc with text asks first ([취소] · [지우기]); a
+    ~~with the usual Undo toast~~ its toast without Undo: user, 2026-12-24,
+    `2026-11-10-real-use-feedback` "Visual stage bundle 3"); Esc with text
+    asks first ([취소] · [지우기]); a
     failed save keeps the text in the field (offline reaches no database
     either way). This **removes** the draft decisions — the in-session draft,
     look ⓐ, its trash button, the drop confirmation, the first-draft tip and the
@@ -3210,7 +3214,9 @@ except the items under "In discussion" below.
 - Changes to earlier decisions made today: the Bit fields of P4 (no description,
   no icon); Move to Trash in danger red (the 2nd handoff §4.9 proposal of red for
   Delete permanently only is not taken; P2-5, no confirmation, is unchanged); creating on the
-  current Grid now also shows a toast with Undo (P4 had the NEW mark only).
+  current Grid now also shows a toast (P4 had the NEW mark only), without Undo
+  since 2026-12-24 (user, `2026-11-10-real-use-feedback` "Visual stage bundle
+  3").
 - Urgency levels change (user, 2026-11-13): two levels, D-7 to D-4 and D-3 to
   D-DAY, counted in local calendar days like the card text (today
   `getUrgencyLevel` rounds up the milliseconds left, `src/lib/utils/urgency.ts`,
@@ -3293,8 +3299,8 @@ except the items under "In discussion" below.
   dialog…" changes); its count lines read 배치하지 않은 줄 · 프로젝트 후보 · 할 일
   후보 N개가 사라져요.
 - Quick add draft (user, 2026-11-22) — **superseded 2026-11-24**: no draft
-  state; a click outside with text creates the item (Undo toast), Esc with text
-  asks first (app lane).
+  state; a click outside with text creates the item (its toast has no Undo:
+  user, 2026-12-24), Esc with text asks first (app lane).
 - ⌘K / Search renamed 런처 / Launcher on screen (user, 2026-11-23): the sidebar
   button, its name bubble, Cmd+K copy that names the feature, guides (app lane).
 - Project default icon (user, 2026-11-24): a new 2×2 cells glyph and rotating

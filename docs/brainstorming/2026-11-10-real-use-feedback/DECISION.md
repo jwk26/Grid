@@ -13,7 +13,7 @@ R7 and changes zone C).
 ## Metadata
 
 - Created: 2026-11-10
-- Updated: 2026-11-11 (control tower discussion closed: shared rules, publish line, P1–P5, P7–P8, Trash, phases); 2026-12-12 (Phases: after the mockup; Phases 55 and 56 promoted; Supabase CLI v3 out of Phase 56)
+- Updated: 2026-11-11 (control tower discussion closed: shared rules, publish line, P1–P5, P7–P8, Trash, phases); 2026-12-12 (Phases: after the mockup; Phases 55 and 56 promoted; Supabase CLI v3 out of Phase 56); 2026-12-14, 2026-12-21 and 2026-12-24 (visual stage bundles 1 to 3)
 - Readiness: draft
 - Category: planning index
 - Source project: GridDO
@@ -1164,6 +1164,89 @@ recommendation):**
   - D4 — Accessible names and tooltips on cards and cells (the `…`, an empty
     cell's place) follow the screen language: English until the card family
     phase wraps the Grid; their Korean rows are written in Phase 60.
+
+**Visual stage bundle 3 (user, 2026-12-24, at the bundle 3 `/craft-docs`,
+on the session's six questions: "만들었어요 에는 되돌리기가 불필요해. 보드에
+있지만 없애자", the rest "모두 권장 대로"):**
+
+- **Two phases side by side:** the launcher and quick add (app), and the DB
+  phase that bundle 2 named: the built-in Nodes off the Grid with the
+  duplicate pre-restore save skipped.
+- **The "만들었어요" toast has no Undo**, although the board draws one
+  (`toast/created`). This replaces "Undo is in the toast" (2026-11-12),
+  "optimistic, with the usual Undo toast" (2026-11-24) and "creating on the
+  current Grid now also shows a toast with Undo" in
+  `2026-11-10-default-theme-concept`. An item made by mistake goes to Trash
+  like any other (its menu, or `Delete`). The toast for an item made in
+  another place keeps 열기, and the one for an idea keeps 보기. An item that
+  appears on the screen in view has its toast too, though it says what the eye
+  sees (user, same day, against the session's proposal to leave that one out).
+- **A press on another empty cell while the quick-add field is open only
+  finishes that field:** with text it creates the item, without text it
+  closes, and no new field opens in the pressed cell. Almost all of a Grid is
+  empty cells, so otherwise no press could simply close the field.
+- **The quick-add field of a task grows up to 4 cells now**, before Bits can
+  span cells (R10). The task is still stored in the one clicked cell and its
+  card is drawn as today (135 to 210px). This is the interim rule that the
+  promotion map asked of this bundle.
+- **The launcher's 단축키 보기 stays hidden until the first-visit guide and
+  help phase** builds the shortcuts window it opens (shared rule 4), and so
+  does the guide command (P5-1). The board scene `launcher/command` moves to
+  that phase.
+- **The deepest-level notice shows once per device.** The mark is kept in the
+  browser (`CLAUDE.md` Rule 1 names it); no database work. Where the guides
+  keep "seen" (N2) stays open.
+- **A new project's default icon and rotating colours start with quick add**,
+  not with the create dialog phase, since quick add makes projects first: the
+  stored icon value and the colour order are settled now, the icon is drawn
+  with a similar icon the app has, and the card family phase brings the board's
+  drawing.
+- **Settled by the session and told to the user in the same round:**
+  - The launcher's 최근 lists projects, tasks and ideas, not steps: the board
+    draws a step there, but a step stores no edit time (SCHEMA chunks). An
+    edited step brings up its task.
+  - On an action row `Enter` opens the window that the same row of the `+`
+    menu opens, and `Tab` creates inside the launcher (P3-6).
+  - A title over the limit is never cut: one line says why, as the user
+    decided for the idea window (Phase 60 mi-26).
+  - The "만들었어요" toast also follows a create from today's create dialogs.
+  - The parent list is built here, since the launcher uses it first; the
+    create dialog phase mounts it in its dialog.
+  - Phase 60 mi-14 (all but the idea window), mi-17 and the `+` part of mi-29
+    are fixed here.
+  - `ensure_account()` keeps the built-in Nodes off the Grid at every entry,
+    so a restored old backup is put right too. The sidebar's dimmed look for a
+    hidden built-in entry goes in the same phase; between the migration and
+    the deploy of its close the entries can look dimmed for a few minutes.
+  - The pre-restore skip works from the backups written after it: older files
+    carry no fingerprint of their own to compare, so a save is made as today.
+    A match with today's daily file does not count, since the next run of the
+    day overwrites it, and the account fingerprint leaves `version` out, since
+    a restore raises it on every row (`2026-11-17-korean-first`, the same
+    entry; both found while writing SCHEMA). The release therefore backs up
+    every account once.
+  - On the Calendar the launcher always asks for a task's parent, whatever the
+    Pool shows (`2026-11-10-default-theme-concept` "Calendar card menu and
+    creating from Calendar", 2026-11-15, which is later than "Calendar create"
+    above).
+  - On an unavailable Grid the launcher dims its project and task rows
+    (상태-40), as no write starts there (stabilization ST30). The built-in
+    pages are no search results: their stored titles are not their names on
+    screen.
+
+- **Flow review answers (user, 2026-12-24, "ok" to the two questions shown with
+  the plan; each the recommendation):**
+  - **The quick-add field holds text that cannot be created** (a title over the
+    limit, or offline): `Enter`, a press outside (a card or a button too), `Tab`
+    and `Cmd+K` only show the reason, and the page does not change. `Esc` asks
+    before it drops the text; a step back in the browser is not stopped, and the
+    text goes with it.
+  - **A failed quick add gives only its toast while another window is open** (a
+    dialog, a menu, the launcher, a task window) or something is dragged: a field
+    that came back would take the cursor from it. Otherwise the field returns
+    with its text.
+  - Told in the same round: the task dialog's title takes 200 characters (P4-3;
+    the code stopped at 100), and a quick-added task gets one fixed list icon.
 
 ## Gaps closed after the audit (user, 2026-11-11)
 

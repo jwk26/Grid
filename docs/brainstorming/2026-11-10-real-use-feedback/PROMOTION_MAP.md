@@ -97,16 +97,16 @@ a pair in the retro-mac, neumorphism and claymorphism boards).
 |---|---|---:|---|---|
 | 1 | **Foundation**: tokens, parts catalog, Korean groundwork, comparison tool and fixture (Phase 57) | 0 | none; Phase 58 beside it: the one-step staging type change command (user, 2026-12-14) | Phases 55–56 ✓; workflow #3 applied (claude-workflow `967055e`, 2026-12-13), confirmed in Phases 57–58 |
 | 2 | Menus and Grid keyboard: option menu, roving focus, edit mode removed, Move to Trash with Undo (Phase 60) | 43 | none (user, 2026-12-21: no DB phase beside it) | 1 |
-| 3 | Launcher and quick add | 40 | Bit span (interim rule until it lands) | 2 |
+| 3 | Launcher and quick add (Phase 61) | 39 | Phase 62 beside it: built-in Nodes off the Grid and the pre-restore skip; the Bit span comes later (interim rule, user 2026-12-24) | 2 |
 | 4 | Create and edit dialog (with the quick idea window) | 17 | none | 3 |
-| 5 | Card family and task window (aging look, two urgency levels, icons) | 19 | built-in Nodes off the Grid before it; Bit span measured here | 2, 4 |
+| 5 | Card family and task window (aging look, two urgency levels, icons) | 19 | built-in Nodes off the Grid before it (Phase 62); Bit span measured here | 2, 4 |
 | 6 | Sidebar, Favorites and Appearance | 53 | Calendar Node after it (client learns the role first) | 5 |
 | 7 | Calendar screen | 30 | Calendar Node before it if its route moves | 4, 6 |
 | 8 | Archive screen | 20 | Bit-only archive retired before it | 2, 5 |
 | 9 | Trash screen | 53 | restore beside an archived parent before it | 8 (Archive first, user 2026-12-14) |
 | 10 | 아이디어 screen (may become two phases) | 65 | type change command before it; Scratch Archive and `reconcile_*` retired after it | 3, 5 |
-| 11 | State screens, account, narrow window, breadcrumb (may split) | 79 | guest items into the account; duplicate pre-restore save skipped | 6 |
-| 12 | First-visit guide and help | 35 | demo data checks; guide "seen" storage if it is account data | 2–11 (what it teaches) |
+| 11 | State screens, account, narrow window, breadcrumb (may split) | 79 | guest items into the account | 6 |
+| 12 | First-visit guide and help | 36 | demo data checks; guide "seen" storage if it is account data | 2–11 (what it teaches) |
 | 13 | Feature guides (아이디어 · 캘린더 · 아카이브 · 런처) and first-entry invites | 29 | demo Archive cover | 12, 7–10 |
 | 14 | Ink skin | 483 pairs | none | 13 (parts frozen) |
 | 15 | retro-mac skin | 483 + 11 own | none | 14; its Rule 8 settings check |
@@ -213,17 +213,39 @@ tasks).
   window.
 - **DB:** none (`archive_bit` stays until its contract, §4).
 
-### 3.3 Launcher and quick add
+### 3.3 Launcher and quick add (bundle 3: Phase 61, app)
 
-- **Decisions:** DECISION P3 (R21, Tab chips); DTC "Command input, parent
-  picker and create dialog, bundle 5", "⌘K / Search renamed" (런처), left-click
-  quick add (11-20, 11-22, 11-24), the deepest-level notice, the create toast
-  with Undo.
+- **Decisions:** DECISION P3 (R21, Tab chips) and "Visual stage bundle 3"
+  (user, 2026-12-24); DTC "Command input, parent picker and create dialog,
+  bundle 5", "⌘K / Search renamed" (런처), left-click quick add (11-20, 11-22,
+  11-24), the deepest-level notice, the create toast (without Undo, user
+  2026-12-24).
 - **First built here:** the launcher input and its result row (reused by the
-  아이디어 Explorer search, DTC "Explorer search").
-- **Order problem:** quick add creates Bits before the Bit span exists (DTC
-  "Bit span and the countdown text": span stored at write time). This phase's
-  `/craft-docs` sets an interim rule or moves the span earlier.
+  아이디어 Explorer search, DTC "Explorer search"); the parent list
+  (`launcher/chip-parent`; the create dialog phase mounts it); the overflow
+  cue 아래에 더 있어요 (`launcher/typing`); the default icon's stored value and
+  the colour order of new projects (N10; the drawing comes in phase 5).
+- **Interim Bit span rule (user, 2026-12-24):** the quick-add field of a task
+  grows up to 4 cells, but the task is stored in the clicked cell alone and
+  its card is drawn as today; the span phase gives existing Bits their span.
+- **Not here:** 단축키 보기 and the guide command (phase 12, with
+  `launcher/command`); the `+` menu's redraw (6); the create and edit dialogs
+  and the idea window (4); the NEW mark (5).
+
+### 3.3a Phase 62 (db): built-in Nodes off the Grid, and the pre-restore skip
+
+- **Decisions:** DTC "Built-in Nodes in the sidebar only" (user, 2026-11-22);
+  KF "Restore: skip a pre-restore save that equals an existing backup" (user,
+  2026-12-04); DECISION "Visual stage bundle 2" (one DB phase for both) and
+  "Visual stage bundle 3".
+- **Found at the bundle 3 `/craft-docs`:** the skip needs the account
+  fingerprint without `version` (a restore raises it on every row) and never
+  counts today's daily file, which the next run of the day overwrites (SCHEMA
+  §Account backup).
+- **Client part:** the sidebar's dimmed and dashed look for a hidden built-in
+  entry goes in the same phase, since every entry is hidden from then on. The
+  built-in card, its menu row and its drag flag have nothing left to draw; the
+  card family phase removes their code (contract).
 
 ### 3.4 Create and edit dialog
 
@@ -232,8 +254,8 @@ tasks).
   the dialog, a Bit without description and icon, 37 icons and the 2×2
   default glyph (board drawings as assets), the quick idea window in the
   launcher's place.
-- **First built here:** segmented toggle, searchable select (parent picker),
-  icon picker.
+- **First built here:** segmented toggle, icon picker, the Parent field
+  around the parent list that Phase 61 builds.
 - **Boundary scenes:** `create/from-calendar` and `create/size-1024-calendar`
   are drawn here and wired by the Calendar screen.
 
@@ -312,8 +334,8 @@ tasks).
   account copy, restore list, guest privacy info, guest items move into the
   account on the first sign-up (12-04, A'), the duplicate pre-restore save
   skipped (12-04).
-- **DB:** guest items into the account (SQL; the identity link is app work),
-  the pre-restore skip (Edge Function), unless Phase 58 takes it.
+- **DB:** guest items into the account (SQL; the identity link is app work).
+  The pre-restore skip is Phase 62's.
 - **Size:** 79 scenes, mostly restyles (account 36, states 27, narrow 12,
   breadcrumb and wide window 4); its `/craft-docs` may split it.
 
@@ -321,7 +343,9 @@ tasks).
 
 - **Decisions:** DTC bundle 10 first visit (guide v17), the demo reveal, the
   Guide button, the shortcuts sheet; DECISION "System Nodes in the first-run
-  guide", "Gaps closed" (keyboard-first flow).
+  guide", "Gaps closed" (keyboard-first flow), P5-1 (단축키 보기 and the guide
+  as launcher actions, `?`), which the launcher shows from here
+  (`launcher/command`, moved from phase 3, user 2026-12-24).
 - **DB:** the guide's demo Nodes exist in the seed (verify); the "seen" state
   (§7 N2).
 
@@ -362,9 +386,9 @@ and pen devices (Phase 60 mi-41; user, 2026-12-23).
 |---|---|---|---|---|
 | One-step staging type change command (new, revision-checked, own operation id) | now: no caller | before 아이디어 (10) | none (DTC "Staging type change") | **chosen** (user, 2026-12-14) |
 | Restore beside an archived parent (`parent_inactive` today) | weak: today's Trash restore would succeed, but the item stays out of sight until the Archive phase | before Trash (9) | restore placement details checked against DTC "Trash, bundle 9" | not chosen |
-| Skip a pre-restore save that equals a kept backup (Edge Function) | now: server only | before the link | none (KF 12-04) | not chosen |
+| Skip a pre-restore save that equals a kept backup (Edge Function) | now: server only | **Phase 62** (bundle 3) | none (KF 12-04) | not chosen |
 | Keep as done / Reopen write path | now: Phase 58 reads and records today's behaviour only | before 아이디어 (10) | N8, settled by phase 10 | record only |
-| Built-in Nodes off the Grid (`hiddenFromGrid` always true; `ensure_account()` stops placing them) | after phase 2 removes Move to Grid / Show on Grid (the cards stay on the Grid until then, menu Open only; user 2026-12-21); planned with bundle 3, with the pre-restore skip | before Card family (5) | the `x`/`y` of a Node off the Grid | no |
+| Built-in Nodes off the Grid (`hiddenFromGrid` always true; `ensure_account()` stops placing them) | after phase 2 removes Move to Grid / Show on Grid (the cards stay on the Grid until then, menu Open only; user 2026-12-21); planned with bundle 3, with the pre-restore skip | **Phase 62** (bundle 3), before Card family (5) | none: a built-in Node's `x` and `y` mean nothing, a new one gets 0, 0 | no |
 | Calendar Node (R5) | after Sidebar (6) | before Calendar (7) | N7 | no |
 | Bit span (R10) | after Card family (5) | — (quick add's interim rule until then) | the span rule | no |
 | Retire Bit-only archive (contract) | after Menus (2) | before Archive (8) | N13 | no |
@@ -386,7 +410,7 @@ Rows are assigned by screen; a screen split across phases lists its exceptions.
 | `grid/*` (44) | 2: `home-cell-focus`, `home-node-focus`, `project-bit-focus`, `project-cell-focus`, `project-node-focus` (5) · 3: `*-cell-hover`, `project-deep-tip`, `*-qa-*` (24) · 11: `home-w2560`, `project-w2560`, `project-crumb`, `project-crumb-drag` (4) · 5: the other 11 |
 | `task/*` (11) | 2: `menu`, `promote-long`, `promote-deep` (3) · 5: the other 8 |
 | `toast/*` (6) | 2: `trash-one`, `trash-many`, `undoing` · 3: `created`, `created-in` · 9: `restored` |
-| `launcher/*` (14) | 3 |
+| `launcher/*` (14) | 12: `command` (1; user 2026-12-24) · 3: the other 13 |
 | `create/*` (17) | 4 |
 | `sidebar/*` (48) | 12: `guide`, `guide-focus`, `guide-hover` (3) · 6: the other 45 |
 | `theme/*` (8) | after the link: `dark`, `system` (2) · 6: the other 6 |
@@ -397,8 +421,8 @@ Rows are assigned by screen; a screen split across phases lists its exceptions.
 | `account/*` (36), `states/*` (27), `narrow/*` (12) | 11 |
 | `guide/*` (57) | 12: `welcome/*` (31), `shortcuts` (1) · 13: `ideas/*`, `calendar/*`, `archive/*`, `launcher/*` (25) |
 
-Per phase: 2 = 43, 3 = 40, 4 = 17, 5 = 19, 6 = 53, 7 = 30, 8 = 20, 9 = 53,
-10 = 65, 11 = 79, 12 = 35, 13 = 29; after the link 2; board only 1; total 486.
+Per phase: 2 = 43, 3 = 39, 4 = 17, 5 = 19, 6 = 53, 7 = 30, 8 = 20, 9 = 53,
+10 = 65, 11 = 79, 12 = 36, 13 = 29; after the link 2; board only 1; total 486.
 
 Rows only the skin boards have: retro-mac's menu bar (`grid/menu-grid`,
 `menu-file`, `menu-file-deep`, `menu-go`, `menu-special`) → 15; the narrow
@@ -426,15 +450,33 @@ Every active row of `Issues_Deferred.md` on 2026-12-14:
 | Phase 50 mi-7 | 16 |
 | Phase 14 `toSorted()` note | after the link (DECISION "Publish line") |
 | Phase 48 mi-6 (free-plan pause) | risk check before the link |
-| ISSUE-18-22, Phase 48 mi-3, Phase 50 mi-10, Phase 51 mi-1, Phase 53 mi-4, Phase 56 Task 273 | no phase (their own conditions) |
+| ISSUE-18-22, Phase 48 mi-3, Phase 50 mi-10, Phase 53 mi-4, Phase 56 Task 273 | no phase (their own conditions) |
+
+Added 2026-12-24 (bundle 3), the rows of Phases 57 and 60. ISSUE-19-01 and
+Phase 51 mi-1 closed in Phase 60.
+
+| Row | Phase |
+|---|---|
+| Phase 60 mi-14 (all but the idea window), mi-17, mi-29 (the `+`) | 3 (Phase 61) |
+| Phase 60 mi-14 (the idea window), mi-26, mi-34 (create and edit dialogs), mi-35 | 4 |
+| Phase 57 mi-4 (cards, task window), mi-7, mi-9; Phase 60 mi-6, mi-18, mi-24, mi-33, mi-37, mi-38, mi-39 | 5 |
+| Phase 60 mi-40 | 6 |
+| Phase 57 mi-4 (Calendar); Phase 60 mi-9, mi-16 | 7 |
+| Phase 57 mi-2 | the first of 8, 9 and 10, each for its own screen |
+| Phase 60 mi-29 (Show children), mi-32 | 9 |
+| Phase 57 mi-4 (아이디어), mi-8 (a); Phase 60 mi-29 (the Inbox's delete questions) | 10 |
+| Phase 60 mi-34 (account and backup dialogs) | 11 |
+| Phase 57 mi-1 (the map rule) | every phase that moves a string |
+| Phase 60 mi-41 | risk check before the link (§3.15) |
+| Phase 60 mi-1, mi-2, mi-3 | none: kept as they are (user, 2026-12-22) |
 
 ## 7. Open decisions, by the phase that settles them
 
 | Phase | Open (06 §7 numbers where they exist) |
 |---|---|
 | 1 | decided (user, 2026-12-14): N4 the language is a device preference, Korean first; its switch lives in the account dialog (drawn in phase 11), with a development switch in the catalog until then; N5 `griddo` stays the id of "Grid", Ink is `ink`, the other three keep their ids; (A)–(F) of the canonical draft (DECISION "Visual stage bundle 1"). Open for Phase 57's token task: Default's scattered values (`DP-VIS-01`; token inventory "Conflicts" 9–15, 20) |
-| 3 | the Bit span interim rule |
-| 4 | N10 stored value of the 2×2 default icon; Phase 55 mi-3 wording |
+| 3 | decided (user, 2026-12-24): the Bit span interim rule (§3.3); N10, the default icon's stored value is `Cells` |
+| 4 | Phase 55 mi-3 wording |
 | 5 | the keyboard drag's spoken instructions and look (today's keyboard drag stays, started by `Space` from Phase 60; user 2026-12-21); N9 stored description and icon of existing Bits; a time tick for aging (Phase 55 mi-7); the Node badge hook (mi-4) |
 | 6 | Favorites of a trashed or archived Node; the `set_favorite` lock order; the `+` menu labels (the user's 2026-11-26 line drops 추가; the copy table's 공통-9, 12, 13 and the board keep "… 추가") |
 | 7 | N7 Calendar Node route and role name; N3 where "완료 보기" is remembered |
@@ -495,3 +537,13 @@ Every active row of `Issues_Deferred.md` on 2026-12-14:
 - 2026-12-23 — Phase 60 closed. No scene moved. Its deferred rows name the
   phase of each in `Issues_Deferred.md`; bundle 3's `/craft-docs` carries them
   into §6. 아카이브-21 added to §7 for phase 8.
+- 2026-12-24 — bundle 3 `/craft-docs` (Phase 61, app, and Phase 62, db, side
+  by side; user's answers in the real-use DECISION "Visual stage bundle 3"):
+  the "만들었어요" toast without Undo; `launcher/command` moved to phase 12
+  (3 = 39, 12 = 36); the parent list, the overflow cue and the default icon's
+  value moved here from phases 4 and 5; the interim Bit span rule; Phase 57
+  and 60 deferred rows added to §6. The bundle was planned after Phase 60
+  closed, not beside it.
+- 2026-12-24 — bundle 3 plan: Phase 61, Tasks 291–295, and Phase 62, Tasks
+  296–297; flow review two passes, Gap 0
+  (`docs/reviews/phase-61-62-flow-review.md`).

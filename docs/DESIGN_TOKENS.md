@@ -275,6 +275,43 @@ probe), as Task 282 did; nothing here is guessed ahead of the measurement.
   setting below (top-left of the working area); retro-mac's waits for its
   skin phase.
 
+**Parts (Phase 61, launcher and quick add).** SPEC
+[Launcher](SPEC.md#launcher-modal--not-a-route-from-phase-61),
+[Quick add](SPEC.md#quick-add-on-an-empty-cell-from-phase-61),
+[Deepest-level notice](SPEC.md#deepest-level-notice-from-phase-61),
+[Toasts](SPEC.md#toasts) (Create toasts). As in Phase 60, the task that builds
+each part measures its values on the named board scenes and writes them as rows
+of the token table below; nothing is guessed ahead of the measurement.
+- **The launcher window:** `data-surface="window"` with
+  `data-kind="launcher"`, 640px wide near the top, no veil; the input line, the
+  `Esc` key chip, group headings and the footer's key hints (probes
+  `launcher/open`, `launcher/find`). Its radius and shadow are the window's
+  (`DP-VIS-01` 3 and 4).
+- **The result row:** `data-part="row"`, icon, title and path at the right end;
+  the selected one `data-selected` (a light face with an ink ring), a dimmed one
+  `data-dim` with its reason at the right end (`launcher/dim-deep`; menus put it
+  under the label), the matched letters `--search-mark-bg`
+  (`launcher/typing`). A project's row carries `data-c`. The parent list and,
+  later, the Ideas page's Explorer search use the same row.
+- **The chips:** `data-part="chip"` with `data-kind` `action` (selected
+  colours), `title` or `field` (probes `launcher/chip`,
+  `launcher/chip-parent`).
+- **The overflow cue:** `data-more` on the scroll part: the fade and the pill
+  아래에 더 있어요 at the lower edge while more lies below (probe
+  `launcher/typing`). One shared part; later lists reuse it.
+- **The empty cell under the pointer** (`data-hot`: a faint face and a `+`;
+  probes `grid/home-cell-hover`, `grid/project-cell-hover`) and the quick-add
+  field, `data-part="quickadd"`: the cell-high field with its ring and the small
+  `↵`, 1 to 4 cells wide (probes `grid/home-qa-*`, `grid/project-qa-*`).
+- **The two dialogs:** the `Esc` question is an alert (`data-tone="stop"`,
+  focus on 취소; probe `grid/project-qa-ask-esc`); the deepest-level notice an
+  alert (`data-tone="note"`) over a blurred veil (probe
+  `grid/project-deep-tip`).
+- **The create toast:** the toast part. `toast/created` draws an Undo button
+  that is not built (user, 2026-12-24); 열기 and 보기 take the action button's
+  look with no line timer, and the idea toast has the ✓ and the close like every
+  toast, though `launcher/made` draws neither.
+
 **Token table (Default, light).** Written by Phase 57's token task, one row
 per role: name, role, Default value, where measured. It starts with
 `DP-VIS-01`: Default's scattered values (placeholder greys, search-field
@@ -437,10 +474,10 @@ the "Toast place" setting), `switch` is `data-part="seg"` (user, 2026-12-14,
 | Slot | Values |
 |---|---|
 | `data-surface` | `pane` `dialog` `alert` `window` `menu` `toast` `balloon` |
-| `data-part` | `button` `field` `reason` `check` `radio` `seg` `row` `list` `more` `tag` `count` `due` `timer` `loading` `bar` `item` `popup` `head` `scroll` `title` `close` `zoom` `info` `drop` `well` `sidebar` `signal` `quitbar` `quickadd` `choice` `candidate` `spot` `backup` `band`; the Archive card's name (`cover` or `drawer`) is settled by the Archive phase |
+| `data-part` | `button` `field` `reason` `check` `radio` `seg` `row` `list` `more` `tag` `count` `due` `timer` `loading` `bar` `item` `popup` `head` `scroll` `title` `close` `zoom` `info` `drop` `well` `sidebar` `signal` `quitbar` `quickadd` `chip` `choice` `candidate` `spot` `backup` `band`; the Archive card's name (`cover` or `drawer`) is settled by the Archive phase |
 | `data-variant` | `normal` `default` `danger` |
 | `data-tone` | `stop` `caution` `note` (alert); `fail` (toast) |
-| `data-kind` | surfaces `launcher` `create` `task` `layer` `calendar` `calendar-list` `tour` `theme` `guide` `account` `place` `loading`; tags `node` `bit` `new`; wells `node` `bit`; `tree` |
+| `data-kind` | surfaces `launcher` `create` `task` `layer` `calendar` `calendar-list` `tour` `theme` `guide` `account` `place` `loading`; tags `node` `bit` `new`; wells `node` `bit`; chips `action` `title` `field`; `tree` |
 | States (present = on) | `data-hot` `data-pressed` `data-focus` `data-disabled` `data-busy` `data-invalid` `data-checked` `data-selected` `data-dim` `data-staged` `data-small` `data-more` `data-done` `data-new` `data-dragging` `data-active` (the focused pane) `data-today` `data-on` `data-paused` (the line timer) |
 | Others | `data-urgency` (values set by the card family phase), `data-tail` (`left` `up` `down` `right`), `data-s` (`ok` `warn` `fail`), `data-sidebar-zone` (`a` `b` `c`), `data-sidebar-key`, `data-sort`, `data-c` (Node colour index) |
 
@@ -2466,7 +2503,7 @@ The following CSS variables are consumed via `var()` in component styles or Java
 | Task tossing (drag into Node) | Motion spring transition | `src/lib/animations/grid.ts` |
 | Magnet snap (grid/calendar) | Motion spring with damping | `src/lib/animations/grid.ts` |
 | Day column expand (calendar) | Motion layout animation with vignette effect (column expands vertically, adjacent columns hidden) | `src/lib/animations/calendar.ts` |
-| Search overlay open/close | Motion fade + scale | `src/lib/animations/layout.ts` |
+| Search overlay open/close (until Phase 61; then the launcher's) | Motion fade + scale | `src/lib/animations/layout.ts` |
 | Bit detail popup | Motion fade + slide-up | `src/lib/animations/layout.ts` |
 
 ---
@@ -2677,7 +2714,7 @@ Two-row layout: top row has content, bottom row has progress (only when chunks e
   <HomeButton />                                   {/* feedback F21 (Phase 50): top-most on every route; reveals the breadcrumb */}
   <AccountButton />                                {/* SaaS S23 (Phase 47): below Home; top-most until Home lands */}
   <SidebarButton icon={Plus} label="New" />        {/* triggers add-flow */}
-  <SidebarButton icon={Search} label="Search" />
+  <SidebarButton icon={Search} label="Search" />    {/* from Phase 61 "Launcher", opens the launcher */}
   <div className="relative">
     <SidebarButton icon={Calendar} label="Calendar" />
     {urgencyLevel && (
@@ -2699,6 +2736,8 @@ Two-row layout: top row has content, bottom row has progress (only when chunks e
 ```
 
 ### Search Overlay
+
+> Until Phase 61, when the launcher replaces it ([Visual Stage Contract](#visual-stage-contract-from-phase-57), "Parts (Phase 61)").
 
 ```tsx
 {/* Search — centered overlay on blurred background */}
@@ -2890,6 +2929,8 @@ unverified.
 
 ### Command Palette (Cmd+K)
 
+> Until Phase 61, when the launcher replaces it ([Visual Stage Contract](#visual-stage-contract-from-phase-57), "Parts (Phase 61)"); the recipe is history from then on.
+>
 > Recipe file: `docs/recipes/command-palette-visual-recipe.md`
 > Source: `prototype/future-ideas` @ `e662163` (palette variant).
 > Scope: Cmd+K command-palette visual shell. Command set/keys are a product rule (SPEC § Command Palette), not part of this visual recipe. Geometric detail lives in the recipe file.
