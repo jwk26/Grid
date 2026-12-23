@@ -34,7 +34,7 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 
 ### Current state
 - Status: In Progress
-- Next: the review of stages 2 to 4, the browser checks, then Finish
+- Next: the Finish review, then the checkpoint
 - Open: none
 
 ### Log
@@ -48,6 +48,7 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 - Decision: go-ahead on the work plan (user, 2026-12-24).
 - Decision: stage 1 accepted at the first look, with 알림-13 to 알림-15 and the English of the moved rows (user, 2026-12-24).
 - Stages 2 to 4 are committed one by one; their review runs once over the three, since the session that began it was closed by mistake. The session runs at high from here (user, 2026-12-24).
+- Review (`expert`, stages 2 to 4): 2 fix now, both fixed: 열기 on the Ideas page dropped a half-typed edit (high); 보기 there opened an idea already in Trash (medium). Of its 5 notes three are fixed too: a held `Enter` sent a refused create again (older), the focus after 열기's window closes is on the task's card, a Calendar task's description is trimmed as before.
 
 ### Checkpoint
 - Changed (stage 1): the toast helper (a button without the line timer), the create rows in both languages, the copy table (three new rows, 알림-13 to 알림-15), the parts catalog and its comparison map.
