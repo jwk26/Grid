@@ -19,6 +19,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useInbox } from "@/hooks/use-inbox";
+import { useOpenIdea } from "@/hooks/use-open-idea";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { pickCopy } from "@/lib/copy/resource";
 import { CREATE_TOAST_COPY, createToastRows, TOAST_PART_COPY, toastCopy, trashToastRows, TRASH_TOAST_COPY, type ToastRow, type ToastRowGlyph, type ToastTone } from "@/lib/copy/feedback";
@@ -30,6 +32,7 @@ import {
   showToastIn,
   type ActionToast,
 } from "@/lib/feedback/toast";
+import { showIdeaToast } from "@/lib/feedback/create-toast";
 import type { Language } from "@/lib/locale/language";
 import type { MenuSubject } from "@/lib/menus/item-menu";
 import { PARTS_CATALOG_MARKER } from "../catalog";
@@ -205,15 +208,10 @@ const CREATED = {
   en: { task: "Send the NDA", project: "Site renewal", other: "Book flights", place: "Travel 2027", idea: "Get moving boxes" },
 };
 
-const raiseCreated = (language: Language, kind: "createdIn" | "ideaAdded") => {
-  const rows = createToastRows(language);
-  const name = CREATED[language];
-  const action = (label: string) => ({ label, onPress: () => {} });
-  if (kind === "createdIn") {
-    showActionToast({ language, row: rows.createdIn, args: [name.other, name.place], action: action(pickCopy(COMMON_COPY, language).open), hasTimer: false });
-  } else {
-    showActionToast({ language, row: rows.ideaAdded, args: [name.idea], action: action(pickCopy(CREATE_TOAST_COPY, language).viewIdea), hasTimer: false });
-  }
+const raiseCreatedIn = (language: Language) => {
+  const { other, place } = CREATED[language];
+  const action = { label: pickCopy(COMMON_COPY, language).open, onPress: () => {} };
+  showActionToast({ language, row: createToastRows(language).createdIn, args: [other, place], action, hasTimer: false });
 };
 
 /** Every create toast in one language, held still. */
@@ -236,8 +234,7 @@ function createSpecimens(language: Language): { id: string; label: string; tone:
 
 const RAISE_CREATE: { label: string; raise: (language: Language) => void }[] = [
   { label: "created here", raise: (language) => showToastIn(language, createToastRows(language).created, CREATED[language].task) },
-  { label: "created in another Grid", raise: (language) => raiseCreated(language, "createdIn") },
-  { label: "idea", raise: (language) => raiseCreated(language, "ideaAdded") },
+  { label: "created in another Grid", raise: raiseCreatedIn },
   { label: "create failed (press twice to count)", raise: (language) => showToastIn(language, createToastRows(language).failed, CREATED[language].task) },
   { label: "task limit", raise: (language) => showToastIn(language, createToastRows(language).accountLimit, CREATED[language].task, 2500, "bit") },
   { label: "project limit", raise: (language) => showToastIn(language, createToastRows(language).accountLimit, CREATED[language].project, 500, "node") },
@@ -302,6 +299,9 @@ export function MenusCatalog() {
   const language = useScreenLanguage();
   const part = pickCopy(TOAST_PART_COPY, language);
   const sample = sampleTexts(language);
+  // The one toast that works from here: its button opens the account's newest idea, from any page.
+  const { activeScratchBits: [newestIdea] } = useInbox();
+  const openIdea = useOpenIdea();
 
   return (
     <div className="h-screen overflow-auto" data-parts-catalog={PARTS_CATALOG_MARKER} style={{ background: "var(--page-bg)" }}>
@@ -446,6 +446,11 @@ export function MenusCatalog() {
             ))}
           </div>
           <div className="flex flex-wrap gap-3 rounded-[10px] bg-white p-6">
+            {newestIdea ? (
+              <Button variant="normal" data-specimen-raise="idea" onClick={() => showIdeaToast(newestIdea.title, () => openIdea(newestIdea.id))}>
+                idea (the newest one, opens it)
+              </Button>
+            ) : null}
             {RAISE_CREATE.map(({ label, raise }) => (
               <Button key={label} variant="normal" data-specimen-raise={label} onClick={() => raise(language)}>
                 {label}
