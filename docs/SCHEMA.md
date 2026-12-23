@@ -1372,7 +1372,7 @@ catalog test lists them by name.
 | Function | Does |
 |---|---|
 | `export_account(p_user_id)` | `set statement_timeout = '30s'` (applied by REST as a hoisted setting). One statement builds one JSON value with every row of the five tables, as `get_snapshot()` (active, trashed and archived), and the account fingerprint, so both describe one point in time and no API row limit cuts it |
-| `backup_fingerprint(p_user_id)` | The account fingerprint, read before the export so the function can skip an unchanged account without parsing the stream; the run records this value, so a write that lands between the two costs at most one extra file the next day |
+| `backup_fingerprint(p_user_id)` | The account fingerprint, read before the export so the function can skip an unchanged account without parsing the stream; a write that lands between the two is in the file, and the run records the fingerprint of the file itself (from Phase 62; until then, and still when the file's own key cannot be read, it records this value). From Phase 62 a restore reads it too (Restore step 3) |
 | `backup_begin(p_user_id, p_kind, p_run_id)` | Locks the account's `backup_status` row (creating it) and records a start older than the `interrupted` threshold with no result as `interrupted`. A run already in progress refuses the new one with `already_running` (a scheduled run records nothing; flow review W3). For `p_kind = 'manual'` it refuses a second `Back Up Now` within 5 minutes with `rate_limited`, and otherwise records `manual_run_id` (the client's id) and `last_backup_now_at`; every accepted run records `run_started_at` and returns it as the `run_token`, with `last_fingerprint` (the latest file's fingerprint, or null), so the function can skip an unchanged account after `backup_fingerprint()` (Task 257). Checks run in this order: the stale start is recorded as `interrupted` (also the manual run's own `manual_result`, when that run was the stale one), then `already_running`, then `rate_limited`; an account with no `accounts` row or with a deletion request is `rejected` (`account_missing`, `account_deleting`) |
 | `backup_finish(p_user_id, p_run_token, p_result, …)` | With the run's `run_token` (any other value changes nothing and answers `not_applied`, so a late finish never clears another run), sets `last_finished_at` and records the run's result: `written` (fingerprint, file time, size, `stored_bytes`), `unchanged` (check time only) or `failed` (reason, `failing_since`); for a manual run also `manual_result` and `manual_finished_at`; clears `run_started_at`. `abandoned` is not a result: the run met a deletion request, or a rejected export, before it wrote anything, so it only clears `run_started_at` (the start is never later recorded as `interrupted`) and leaves `last_finished_at`, `last_result`, `last_checked_at` and the failure state as they were; a manual run's own `manual_result` becomes `abandoned` |
 | `backup_read_status(p_user_id, p_run_id, p_restore_id)` | One signature from Phase 52 on (`p_restore_id` ignored until Task 260 replaces the body), so the deployed function's call keeps working across the Phase 53 migrations. The status row and `server_now`, after recording a stale start as `interrupted`. With a run id or restore id it also returns that operation's verdict, judged on the server clock (flow review G1): `verdict` for the run id and `restore_verdict` for the restore id (each null when its id is not given); the `backup` object also holds `restore_started_at` (Task 260). A restore id it judges `not_started` is closed: it inserts a staging row for it with `result = 'not_applied'` and `reason = 'not_started'` (only when the `accounts` row exists; `on conflict (id) do nothing`, and when nothing was inserted it reads once more, never in a loop), so a begin that arrives later cannot use the id (Phase 52 mi-2; user, 2026-11-07). See [Account backup](#account-backup) |
@@ -1767,8 +1767,9 @@ rule changes every fingerprint once, as an added column does.
 - **Fingerprint on the file** (from Phase 62). Every file the function writes,
   dated and pre-restore alike, carries its own `fingerprint` key as object
   metadata (`x-amz-meta-fingerprint`), so a restore can tell which kept files
-  hold the current state without reading them. An older file has none and never
-  matches; its own `fingerprint` key follows the older rule, so it could not
+  hold the current state without reading them. A daily export whose key cannot
+  be read is still written, without the metadata, and so never matches. An older
+  file has none and never matches; its own `fingerprint` key follows the older rule, so it could not
   match either. After a recovery into a new project no copied file matches,
   since every row then has a new `user_id`: a save is made.
 
@@ -1823,14 +1824,18 @@ rule changes every fingerprint once, as an added column does.
    it first compares the account's fingerprint (`backup_fingerprint()`) with
    the fingerprints on the account's kept files and writes no pre-restore file
    when one of them holds the same state (user, 2026-12-04): trying several
-   backups in a row then never pushes the true "before" state out of the 5
-   pre-restore files. **A file in the current UTC date's slot never counts**,
+   backups in a row then never pushes a "before" state that was just saved out
+   of the 5 pre-restore files. **A file in the current UTC date's slot never counts**,
    since the next run of that day overwrites it and the state would be lost,
    **nor does an older daily file that the next prune would remove**: it counts
    only if `planPrune` still keeps it with today's and tomorrow's dates added,
    since today's file may be there already (all found at the bundle 3
-   `/craft-docs`, 2026-12-24). When a listing or a metadata read fails,
-   or no file matches, the save is made as before. The skip is a saving, not a
+   `/craft-docs`, 2026-12-24). When the fingerprint, the listing or a metadata
+   read fails, when the comparison has no answer after 10 s (so that slow
+   storage cannot use up the 140 s of step 5), or when no file matches, the save
+   is made as before. [proposal] A matched file keeps its own age: a state
+   that only the oldest pre-restore file holds is not saved again, so the next
+   save can remove it (Phase 62 MI-1, for the user to decide). The skip is a saving, not a
    promise: whatever changes the account between two restores (the trash cleanup
    of items over 30 days old, a system Node hidden at the first entry after an
    old file) makes the next one save, which errs on the safe side.

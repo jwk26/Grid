@@ -89,6 +89,19 @@ export async function putObject(key: string, body: string | Uint8Array = "x"): P
   if (error) throw new Error(`upload failed: ${error.message}`);
 }
 
+/** The fingerprint an object carries as metadata, as the function wrote it; undefined when it has none. */
+export async function fileFingerprint(key: string): Promise<string | undefined> {
+  const { data, error } = await bucket().info(key);
+  if (error || !data) throw new Error(`info failed: ${error?.message}`);
+  return (data.metadata as Record<string, string> | undefined)?.fingerprint;
+}
+
+/** Copies an object with its metadata: a file the function wrote today becomes an earlier day's. */
+export async function copyObject(from: string, to: string): Promise<void> {
+  const { error } = await bucket().copy(from, to);
+  if (error) throw new Error(`copy failed: ${error.message}`);
+}
+
 export async function removeObjects(keys: string[]): Promise<void> {
   if (keys.length > 0) await bucket().remove(keys);
 }

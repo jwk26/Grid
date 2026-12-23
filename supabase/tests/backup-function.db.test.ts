@@ -3,7 +3,7 @@ import type { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { backupRow } from "./helpers/backup";
 import {
-  asBearer, callFunction, createOAuthUser, listFiles, putObject, readExport, readObject,
+  asBearer, callFunction, createOAuthUser, fileFingerprint, listFiles, putObject, readExport, readObject,
   removeAccountObjects, removeObjects, type OAuthUser,
 } from "./helpers/backup-function";
 import { sharedSecret } from "./helpers/backup-function";
@@ -56,6 +56,9 @@ describe("manual", () => {
     expect(row).toMatchObject({ last_result: "written", run_started_at: null, manual_result: "written" });
     expect(Number(row.stored_bytes)).toBeGreaterThan(0);
     expect(row.last_fingerprint).toBe(exported.fingerprint);
+    // Task 297: the file carries its own fingerprint as metadata; identity.json carries none.
+    expect(await fileFingerprint(`accounts/${a.id}/${today}.json.gz`)).toBe(exported.fingerprint);
+    expect(await fileFingerprint(`accounts/${a.id}/identity.json`)).toBeUndefined();
   });
 
   it("writes identity.json with the providers and provider user ids, and no email", async () => {
@@ -170,7 +173,10 @@ describe("scheduled", () => {
     await db.query("update app.bits set title = title || 'x' where user_id = $1", [a.id]);
     const r = await scheduled(a.id);
     expect(r.json.result.result).toBe("written");
-    expect((await backupRow(db, a.id))!.last_fingerprint).not.toBe(fp1);
+    const row = (await backupRow(db, a.id))!;
+    expect(row.last_fingerprint).not.toBe(fp1);
+    // The day's file was overwritten, and its metadata with it.
+    expect(await fileFingerprint(`accounts/${a.id}/${new Date().toISOString().slice(0, 10)}.json.gz`)).toBe(row.last_fingerprint);
   });
 
   it("keeps the 7 latest files and the latest of each of 4 earlier ISO weeks, over 14 days in 8 weeks", async () => {

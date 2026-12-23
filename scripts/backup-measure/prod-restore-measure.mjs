@@ -274,7 +274,9 @@ try {
     // timestamp between runs, through the owner connection. Nothing else about the rule is bypassed.
     await db.query("update app.backup_status set restore_started_at = null where user_id = $1", [userId]);
     // A change since the backup, so the restore has something to undo and the fingerprint is current.
-    await db.query("update app.chunks set description = description || ' x' where id = (select id from app.chunks where user_id = $1 order by id limit 1)", [userId]);
+    // Another text in every run: a state that an earlier run's pre-restore file holds is not saved
+    // again (Task 297), and that run would then measure no export and no upload.
+    await db.query("update app.chunks set description = description || $2 where id = (select id from app.chunks where user_id = $1 order by id limit 1)", [userId, ` x${i}`]);
     const listed = await (await call({ mode: "status" })).json();
     const entry = listed?.result?.backups?.find((e) => e.name === today);
     if (!entry) throw new Error("the backup is not in the list");

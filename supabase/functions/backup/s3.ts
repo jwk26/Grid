@@ -4,16 +4,21 @@ import type { ListedObject } from "../_shared/run.ts";
 import { SafeError } from "../_shared/safe-error.ts";
 
 // S3-compatible object storage: Cloudflare R2 in production, local Supabase Storage in the gates.
-// Only the five calls the function needs. A name of an error is logged, never a URL or a key.
+// Only the six calls the function needs. A name of an error is logged, never a URL or a key.
 
 export type ObjectStore = {
-  put(key: string, body: Uint8Array | string, contentType: string): Promise<void>;
+  /** `fingerprint` is kept on the object as metadata (`x-amz-meta-fingerprint`); none when null or left out. */
+  put(key: string, body: Uint8Array | string, contentType: string, fingerprint?: string | null): Promise<void>;
+  /** The fingerprint the object carries as metadata, or null when it has none; throws on any answer but 200. */
+  fileFingerprint(key: string): Promise<string | null>;
   getText(key: string): Promise<string | null>;
   /** The object bytes with the ETag of that very response, or null when it does not exist. */
   getBytes(key: string): Promise<{ bytes: Uint8Array; etag: string | null } | null>;
   list(prefix: string): Promise<ListedObject[]>;
   remove(keys: string[]): Promise<void>;
 };
+
+const FINGERPRINT_HEADER = "x-amz-meta-fingerprint";
 
 function env(name: string): string {
   const value = Deno.env.get(name);
@@ -27,12 +32,15 @@ function env(name: string): string {
 export function createObjectStore(): ObjectStore {
   const endpoint = env("BACKUP_S3_ENDPOINT").replace(/\/$/, "");
   const bucket = env("BACKUP_S3_BUCKET");
-  const aws = new AwsClient({
+  const settings = {
     accessKeyId: env("BACKUP_S3_ACCESS_KEY_ID"),
     secretAccessKey: env("BACKUP_S3_SECRET_ACCESS_KEY"),
     region: env("BACKUP_S3_REGION"),
     service: "s3",
-  });
+  };
+  const aws = new AwsClient(settings);
+  // The metadata reads give up after one retry (the default is ten): the restore then saves.
+  const awsBrief = new AwsClient({ ...settings, retries: 1 });
   const base = `${endpoint}/${bucket}`;
   // aws4fetch's own typings do not carry `method` under Deno's lib; the call is the standard fetch.
   const send = (url: string, init: { method: string; body: Uint8Array | string; headers: Record<string, string> }) =>
@@ -40,10 +48,18 @@ export function createObjectStore(): ObjectStore {
   const objectUrl = (key: string) => `${base}/${key.split("/").map(encodeURIComponent).join("/")}`;
 
   return {
-    async put(key, body, contentType) {
-      const res = await send(objectUrl(key), { method: "PUT", body, headers: { "content-type": contentType } });
+    async put(key, body, contentType, fingerprint) {
+      const headers: Record<string, string> = { "content-type": contentType };
+      if (fingerprint) headers[FINGERPRINT_HEADER] = fingerprint;
+      const res = await send(objectUrl(key), { method: "PUT", body, headers });
       await res.arrayBuffer();
       if (!res.ok) throw new SafeError(`put_${res.status}`);
+    },
+
+    async fileFingerprint(key) {
+      const res = await awsBrief.fetch(objectUrl(key), { method: "HEAD" } as never);
+      if (!res.ok) throw new SafeError(`head_${res.status}`);
+      return res.headers.get(FINGERPRINT_HEADER);
     },
 
     async getText(key) {

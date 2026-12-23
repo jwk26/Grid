@@ -62,8 +62,8 @@ Overnight run (user, 2026-12-24): while the user sleeps, a new session runs Task
 
 ### Current state
 - Status: In Progress
-- Next: stage 2, the function
-- Open: none
+- Next: the Finish review and the full gate
+- Open: MI-1
 
 ### Log
 - A Sonnet 5.6 session started this task on 2026-12-24 and its work was discarded (user); the metadata probe passed on local Supabase Storage and the development R2 bucket.
@@ -79,3 +79,7 @@ Overnight run (user, 2026-12-24): while the user sleeps, a new session runs Task
 - The new fingerprint takes 40 ms at the account limits (old 17 ms) and 81 ms at twice the limits (old 33 ms), local database.
 - Stage 1 built: the migration, a test that every column but `version` counts, and a restore that leaves the file's fingerprint.
 - Review (`expert`, stage 1): no Fix now. Four notes (1 medium: a test that only raised a `version`; 3 low: the old function's window in the migration header, a test over every column, the measuring script's copy of the rule), all fixed.
+- Stage 2 built: the skip, the metadata, the 10 s deadline and the texts. In the running app the first restore added one `Before restore` entry, the next two added none and that entry brought the changed state back; the network log shows one `restore` call each. `check:restore` passes against a local backup, and a backup run at twice the limits takes 0.6 s with the scan.
+- Seen in the app: a backup that still holds trash older than 30 days is cleaned at the first entry after its restore, so the next restore saves once more, as SCHEMA says.
+- Review (`expert`, stage 2): 1 fix now (medium), MI-1 below: its text part is fixed, its rule is the user's. Seven low notes: five fixed (the production measuring script restored a state its first run had saved, two texts, a test that proved nothing, two stop codes without a test), two in the Checkpoint.
+- MI-1 [Open]: a "before" state that only the oldest of the 5 pre-restore files holds can be lost at the next save — cause: the user's rule (2026-12-04) saves nothing when any kept file holds the state, and a matched file keeps its age; example: restore the oldest `Before restore` entry, then today's backup (nothing saved), then another one (today's file never counts, so a save is made and removes the oldest) — fix: [proposal] keep the rule as built, since the case is rare and counting fewer files loses more often; the alternative is to save again as the newest entry and remove the old one with the same state.

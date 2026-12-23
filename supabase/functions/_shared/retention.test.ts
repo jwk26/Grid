@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isoWeek, planPreRestorePrune, planPrune } from "./retention.ts";
+import { isoWeek, keysThatHoldAState, planPreRestorePrune, planPrune } from "./retention.ts";
 
 const ID = "3f2b8c1e-5a47-4d0e-9b6a-1c2d3e4f5a6b";
 const key = (d: string) => `accounts/${ID}/${d}.json.gz`;
@@ -121,5 +121,54 @@ describe("planPreRestorePrune", () => {
       pre("2026-11-01T10-00-00Z"),
     ];
     expect(planPreRestorePrune(ID, keys, null)).toEqual({ keep: [pre("2026-11-01T10-00-00Z")], remove: [] });
+  });
+});
+
+describe("keysThatHoldAState (the files a restore may rely on instead of a save)", () => {
+  const now = new Date("2026-11-10T12:00:00Z");
+  const pre = (t: string) => `accounts/${ID}/pre-restore/${t}.json.gz`;
+
+  it("counts every pre-restore file and the earlier daily files, never today's slot, a later date or a stranger", () => {
+    const listed = [
+      ...keys(["2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11"]),
+      pre("2026-11-01T10-00-00Z"),
+      pre("2026-11-10T11-00-00Z"),
+      `accounts/${ID}/identity.json`,
+      "accounts/00000000-0000-4000-8000-000000000000/2026-11-08.json.gz",
+    ];
+    expect(keysThatHoldAState(ID, listed, now).sort()).toEqual(
+      [...keys(["2026-11-08", "2026-11-09"]), pre("2026-11-01T10-00-00Z"), pre("2026-11-10T11-00-00Z")].sort(),
+    );
+  });
+
+  // 11-03 (Tue) to 11-09 (Mon) are the 7 latest. 11-02 and the days before it are older.
+  const seven = ["03", "04", "05", "06", "07", "08", "09"].map((d) => `2026-11-${d}`);
+
+  it("leaves out an older daily file that the next prunes would remove, before and after today's file exists", () => {
+    // Adding 11-10 and 11-11 moves the 7th latest to 11-05 (W45): 11-04 and 11-03 lie in its own week.
+    for (const today of [[], ["2026-11-10"]]) {
+      expect(dates(keysThatHoldAState(ID, keys([...seven, ...today]), now)).sort()).toEqual(seven.slice(2));
+    }
+  });
+
+  it("counts an older daily file that stays as the latest of its week", () => {
+    // 10-30 is the latest file of W44; 10-28 is not.
+    const listed = keys([...seven, "2026-10-28", "2026-10-30"]);
+    expect(dates(keysThatHoldAState(ID, listed, now)).sort()).toEqual(["2026-10-30", ...seven.slice(2)]);
+  });
+
+  it("only counts files that both the next prune of today and of tomorrow leave in place", () => {
+    const listed = keys([...seven, "2026-10-28", "2026-10-30", "2026-10-20", "2026-10-13", "2026-10-06", "2026-09-29"]);
+    const counted = keysThatHoldAState(ID, listed, now);
+    const afterToday = planPrune(ID, [...listed, key("2026-11-10")]).keep;
+    const afterTomorrow = planPrune(ID, [...afterToday, key("2026-11-11")]).keep;
+    for (const k of counted) expect(afterTomorrow, k).toContain(k);
+    expect(counted.length).toBeGreaterThan(0);
+  });
+
+  it("takes the date in UTC", () => {
+    const listed = keys(["2026-11-09", "2026-11-10"]);
+    expect(dates(keysThatHoldAState(ID, listed, new Date("2026-11-10T23:59:59Z")))).toEqual(["2026-11-09"]);
+    expect(dates(keysThatHoldAState(ID, listed, new Date("2026-11-11T00:00:00Z"))).sort()).toEqual(["2026-11-09", "2026-11-10"]);
   });
 });

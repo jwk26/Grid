@@ -4,11 +4,11 @@ import { createClient } from "@supabase/supabase-js";
 import type { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
-  asBearer, callFunction, callRestore, createOAuthUser, listFiles, putObject, readExport, readObject,
-  removeAccountObjects, type OAuthUser,
+  asBearer, callFunction, callRestore, copyObject, createOAuthUser, fileFingerprint, listFiles, putObject, readExport, readObject,
+  removeAccountObjects, removeObjects, sharedSecret, type OAuthUser,
 } from "./helpers/backup-function";
 import { connect } from "./helpers/db";
-import { ageRestore, stagingRow } from "./helpers/restore";
+import { ageRestore, fingerprintOf, stagingRow } from "./helpers/restore";
 
 // Task 261, stage 4: the restore mode against the served function and local Storage as R2 (SCHEMA
 // §Account backup, Restore). Each scenario uses its own user: a restore, aborted ones included,
@@ -83,6 +83,79 @@ describe("backup list order (Phase 53 mi-3)", () => {
       ["2026-11-05", "daily", Date.parse("2026-11-05T00:00:00Z")],
     ]);
   });
+});
+
+// Task 297: the restore saves the current state only when no kept file holds it already.
+describe("a pre-restore save that a kept file already holds", () => {
+  const DAY = 86_400_000;
+  const daysAgo = (n: number) => new Date(Date.now() - n * DAY).toISOString().slice(0, 10);
+  const retitle = (u: OAuthUser, title: string) => db.query("update app.bits set title = $2 where user_id = $1", [u.id, title]);
+  const pres = (u: OAuthUser) => listFiles(u.id, "/pre-restore");
+
+  // The current state as the function's own file of `date`: written today, copied with its metadata.
+  async function backupOn(u: OAuthUser, date: string) {
+    const r = await callFunction({ body: { mode: "scheduled", user_id: u.id }, headers: { "x-backup-secret": sharedSecret() } });
+    expect(r.json.result.result).toBe("written");
+    await copyObject(`accounts/${u.id}/${today}.json.gz`, `accounts/${u.id}/${date}.json.gz`);
+  }
+  // One restore, with the 10 minute limit moved back afterwards.
+  async function restoreFile(u: OAuthUser, file: string) {
+    const id = randomUUID();
+    const r = await rest(u, { restore_id: id, file });
+    expect(stepsOf(r.events)).toEqual(["saving", "getting", "applying"]);
+    expect(resultOf(r.events)).toEqual([{ status: "applied" }]);
+    await ageRestore(u.id, id, 11 * 60_000);
+    await new Promise((done) => setTimeout(done, 1100)); // pre-restore names have a one second resolution
+  }
+
+  it("saves the changed state once, then nothing for the restores that follow, and the first entry brings it back", async () => {
+    const u = await newUser("rsf-skip");
+    await retitle(u, "older");
+    await backupOn(u, daysAgo(2));
+    await retitle(u, "newer");
+    await backupOn(u, daysAgo(1));
+    await change(u); // changed since its last backup
+
+    await restoreFile(u, daysAgo(2));
+    expect(await titles(u)).toEqual(["older"]);
+    const saved = await pres(u);
+    expect(saved).toHaveLength(1);
+    const savedKey = `accounts/${u.id}/pre-restore/${saved[0]}`;
+    expect(await fileFingerprint(savedKey)).toBe((await readExport(savedKey)).fingerprint);
+    expect(await fingerprintOf(u.id)).toBe(await fileFingerprint(`accounts/${u.id}/${daysAgo(2)}.json.gz`));
+
+    await restoreFile(u, daysAgo(1)); // the state is the older daily file's
+    expect(await titles(u)).toEqual(["newer"]);
+    expect(await pres(u)).toEqual(saved);
+
+    await restoreFile(u, `pre-restore/${saved[0].replace(".json.gz", "")}`);
+    expect(await titles(u)).toEqual([CHANGED]);
+    expect(await pres(u)).toEqual(saved);
+
+    await restoreFile(u, daysAgo(2)); // the state is the pre-restore file's
+    expect(await titles(u)).toEqual(["older"]);
+    expect(await pres(u)).toEqual(saved);
+  }, 60_000);
+
+  it("saves a state that only today's file holds, and one that a file without metadata holds", async () => {
+    const u = await newUser("rsf-today");
+    await retitle(u, "older");
+    await backupOn(u, daysAgo(2));
+    await retitle(u, "newer");
+    const r = await callFunction({ body: { mode: "manual", run_id: randomUUID() }, headers: asBearer(u.jwt) });
+    expect(r.json.result.result).toBe("written");
+    expect(await fileFingerprint(`accounts/${u.id}/${today}.json.gz`)).toBe(await fingerprintOf(u.id));
+    await restoreFile(u, daysAgo(2));
+    expect(await pres(u)).toHaveLength(1);
+
+    // A backup made before this task: the same bytes, no metadata.
+    const old = await readObject(`accounts/${u.id}/${daysAgo(2)}.json.gz`);
+    await removeObjects([`accounts/${u.id}/${daysAgo(2)}.json.gz`]);
+    await putObject(`accounts/${u.id}/${daysAgo(2)}.json.gz`, old);
+    expect(await fileFingerprint(`accounts/${u.id}/${daysAgo(2)}.json.gz`)).toBeUndefined();
+    await restoreFile(u, daysAgo(2));
+    expect(await pres(u)).toHaveLength(2);
+  }, 60_000);
 });
 
 describe("restore", () => {
