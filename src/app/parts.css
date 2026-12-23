@@ -992,6 +992,85 @@
     font-weight: var(--key-weight);
   }
 
+  /* ── Quick-add field (Task 294) ── over one cell of the Grid, or over as many as its text needs. Above the
+     hot card (40) and the focus ring (43), under the revealed breadcrumb (45). */
+  [data-part="quickadd"] {
+    --quickadd-cell-width: calc((100% - (var(--grid-cols) - 1) * var(--grid-gap)) / var(--grid-cols));
+    --quickadd-cell-height: calc((100% - (var(--grid-rows) - 1) * var(--grid-gap)) / var(--grid-rows));
+    position: absolute;
+    z-index: 44;
+    top: calc(var(--quickadd-y) * (var(--quickadd-cell-height) + var(--grid-gap)));
+    left: calc(var(--quickadd-x) * (var(--quickadd-cell-width) + var(--grid-gap)));
+    display: flex;
+    align-items: center;
+    gap: var(--quickadd-gap);
+    width: calc(var(--quickadd-cells) * (var(--quickadd-cell-width) + var(--grid-gap)) - var(--grid-gap));
+    height: var(--quickadd-cell-height);
+    padding: var(--quickadd-padding);
+    border-radius: var(--quickadd-radius);
+    background-color: hsl(var(--background));
+    box-shadow: var(--quickadd-ring);
+    color: hsl(var(--foreground));
+    font-size: var(--quickadd-text-size);
+    line-height: var(--quickadd-text-leading);
+    font-weight: var(--quickadd-text-weight);
+  }
+
+  [data-part="quickadd"] > input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    font: inherit;
+    outline: none;
+  }
+
+  [data-part="quickadd"] > input::placeholder {
+    color: hsl(var(--placeholder-fg));
+    font-weight: var(--quickadd-placeholder-weight);
+  }
+
+  /* The text that has gone out at the left fades. */
+  [data-part="quickadd"] > input[data-scrolled] {
+    mask-image: linear-gradient(to right, transparent 0, black var(--quickadd-fade));
+  }
+
+  [data-part="quickadd"] > kbd {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--quickadd-key-width);
+    height: var(--quickadd-key-height);
+    border: 1px solid hsl(var(--foreground) / 0.35);
+    border-radius: var(--quickadd-key-radius);
+    background-color: color-mix(in srgb, hsl(var(--foreground)) 5%, hsl(var(--background)));
+    color: color-mix(in srgb, hsl(var(--foreground)) 62%, hsl(var(--background)));
+    font-family: inherit;
+    font-size: var(--quickadd-key-size);
+    line-height: var(--quickadd-key-leading);
+    font-weight: var(--quickadd-key-weight);
+  }
+
+  /* A copy of the text, whose width is read; clipped, so a long one widens no scroll area. */
+  [data-part="quickadd"] > [data-slot="quickadd-measure"] {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: pre;
+  }
+
+  [data-part="quickadd"] > [data-slot="quickadd-measure"] > span {
+    display: inline-block;
+  }
+
+  /* A shadow is not painted there. */
+  @media (forced-colors: active) {
+    [data-part="quickadd"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
   /* ── Result row (Task 292) ── one line: icon, title, and the path, place or reason at the right end. */
   [data-part="row"] {
     display: flex;

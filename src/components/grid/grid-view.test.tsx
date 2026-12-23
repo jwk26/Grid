@@ -10,7 +10,7 @@ import { GridView } from "./grid-view";
 const push = vi.fn();
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/grid/parent-node",
+  usePathname: () => "/grid/parent-node", useSearchParams: () => new URLSearchParams(window.location.search),
   useRouter: () => ({ push }),
 }));
 

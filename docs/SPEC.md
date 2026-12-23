@@ -357,7 +357,7 @@ today's behavior.
 
 | Domain | Contents | Used by |
 |--------|----------|---------|
-| `grid/` | `grid-view.tsx`, `grid-cell.tsx`, `node-card.tsx`, `bit-card.tsx`, `cell-menu.tsx`, `item-menu.tsx`, `onboarding-hints.tsx`; `create-node-dialog.tsx`, `create-bit-dialog.tsx` and their one host `create-dialogs.tsx` (Phase 61) | Grid pages; the dialogs, all pages |
+| `grid/` | `grid-view.tsx`, `grid-cell.tsx`, `node-card.tsx`, `bit-card.tsx`, `cell-menu.tsx`, `item-menu.tsx`, `quick-add-field.tsx` (Phase 61); `create-node-dialog.tsx`, `create-bit-dialog.tsx` and their one host `create-dialogs.tsx` (Phase 61) | Grid pages; the dialogs, all pages |
 | `bit-detail/` | `bit-detail-popup.tsx`, `chunk-pool.tsx`, `chunk-item.tsx` | Grid + Calendar (popup opens from both) |
 | `calendar/` | `calendar-view-header.tsx`, `node-pool.tsx`, `items-pool.tsx`, `day-column.tsx`, `compact-bit-item.tsx` | Both calendar views |
 | `layout/` | `sidebar.tsx`, `breadcrumbs.tsx`, `theme-toggle.tsx`, `color-theme-toggle.tsx`, `color-theme-provider.tsx`, `app-theme-provider.tsx` (from Task 278) | All pages |
@@ -376,7 +376,7 @@ today's behavior.
 - **Structure:** Full-width 18x9 grid occupying the main content area. Fixed icon-rail sidebar (always visible, `w-12`). The breadcrumb is not revealed on L0; the sidebar Home button shows the current page ([Breadcrumb reveal and Home button](#breadcrumb-reveal-and-home-button); until Phase 50 a fixed breadcrumb shows the "Home" root-only state).
 - **Content:** Nodes only. No Bits at Level 0.
 - **Sidebar:** Permanent narrow icon rail, always visible, identical across all levels. Icons: Home (top-most, on every route; feedback F21, Phase 50), account icon (right below Home, S23; [Account icon and modal](#account-icon-and-modal-sidebar-not-a-route)), from Phase 52 `Backup` (right below the account icon; [Account backup](#account-backup)), + (add), Search (from Phase 61 the launcher, in the same place with the same icon), Calendar (top); Trash, dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle (bottom). Phase 47 adds the account icon and Phase 50 the every-route Home button; whichever lands second keeps the order Home, account icon, `+` (F33). Until Phase 50, Home shows only on Calendar and system-Node routes, as today. No fold/unfold mechanism.
-- **Empty Home:** a Home with no Node is an empty Grid (user, 2026-12-24; until Task 294 removes them it shows the ghost hints Work, Personal, Hobbies). The first-visit guide phase brings the guide.
+- **Empty Home:** a Home with no Node is an empty Grid (user, 2026-12-24). The first-visit guide phase brings the guide.
 - **Interactions:** Click Node → navigate to `/grid/[nodeId]`. Dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle, the launcher, the item menus and the Grid keyboard ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)), quick add on an empty cell ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)). DnD enabled.
 - **Visual:** Level 0 background color (`--grid-bg-l0`). Standard grid line density. No depth effects at Level 0.
 
@@ -567,8 +567,8 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   down acts once, arrows aside; a key with a modifier is not the Grid's, but for the menu keys. No key
   of the Grid acts while a dialog layer is open over it. On a focused empty
   cell: the same menu keys open the empty-cell menu (Mac keyboards have no
-  context-menu key: `Ctrl+Enter`), and `Enter` opens the quick-add field from
-  Phase 61 (until then the menu too).
+  context-menu key: `Ctrl+Enter`), and `Enter` opens the quick-add field
+  (Phase 61).
 - The focus look is the ink ring of the focus ring tokens, one line after a gap
   (`DP-VIS-01` 5), on a card or inside an empty cell, which also shows a `+`;
   the focused card shows its `…`. Each stop has an accessible name (a
@@ -3021,7 +3021,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/utils/create-target.ts` *(Phase 55)* | Where a dialog create, and from Phase 61 a launcher create, goes per route (L0 and the system Node pages are outside a Grid) and the parent selector's rule (live ordinary Nodes, levels 0–2, never below a left-out one; R23) |
 | `src/lib/utils/create-placement.ts` *(Phase 55)* | Where a dialog create in auto placement lands: the first empty cell of the kind's half (Node columns 0–8, Bit columns 9–17) in reading order, then of the other half (P4-5) |
 | `src/components/launcher/`, `src/lib/utils/launcher-results.ts`, `src/lib/copy/launcher.ts` *(Phase 61; the parent list from Task 293)* | The launcher window and its parent list; the pure grouping, order and first selection of its rows, the recently edited query and where a new item goes; the 런처 rows of the copy table ([Launcher](#launcher-modal--not-a-route-from-phase-61)) |
-| `src/components/grid/quick-add-field.tsx`, `src/lib/utils/default-project-look.ts` *(Phase 61; proposed names)* | The title field in an empty cell; the default icon and the next colour of a new project, pure ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)) |
+| `src/components/grid/quick-add-field.tsx`, `src/stores/quick-add-store.ts`, `src/lib/utils/quick-add-width.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The title field in an empty cell, one for the Grid; the cell it is open in; how many cells it takes, pure; the default icon and the next colour of a new project, pure ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)) |
 | `src/lib/feedback/create-toast.ts` *(Phase 61; proposed name)* | The one owner of the create toasts, for quick add, the launcher and the create dialogs ([Toasts](#toasts)) |
 | `src/stores/calendar-store.ts` | Calendar drill-down navigation, pool state |
 | `src/stores/color-theme-store.ts` | Color theme id, validation, and persistence (`griddo-color-theme`) |

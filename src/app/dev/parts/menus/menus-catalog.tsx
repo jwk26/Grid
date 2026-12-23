@@ -38,6 +38,7 @@ import type { MenuSubject } from "@/lib/menus/item-menu";
 import { PARTS_CATALOG_MARKER } from "../catalog";
 import { CatalogNav } from "../catalog-nav";
 import { LauncherSpecimens } from "./launcher-specimens";
+import { QuickAddSpecimens } from "./quick-add-specimens";
 
 const ITEM_MENUS: { id: string; label: string; subject: MenuSubject }[] = [
   { id: "node", label: "Node", subject: { kind: "node", builtIn: false } },
@@ -458,6 +459,10 @@ export function MenusCatalog() {
               </Button>
             ))}
           </div>
+        </Section>
+
+        <Section id="quick-add" title="Quick add · the cell under the pointer and the field, held still">
+          <QuickAddSpecimens language={language} />
         </Section>
 
         <Section id="launcher" title="Launcher · rows, footer and the overflow cue, held still">

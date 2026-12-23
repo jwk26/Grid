@@ -12,7 +12,7 @@ import { NodeGridBody } from "./node-grid-body";
 const push = vi.hoisted(() => vi.fn());
 const grid = vi.hoisted(() => ({ nodes: [] as unknown[], bits: [] as unknown[], isLoading: false }));
 const store = vi.hoisted(() => ({ promoteBitToNode: vi.fn() }));
-vi.mock("next/navigation", () => ({ usePathname: () => "/grid/p", useRouter: () => ({ push }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/grid/p", useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ push }) }));
 vi.mock("@/hooks/use-grid-data", () => ({ useGridData: () => grid }));
 vi.mock("@/hooks/use-aging-inputs", () => ({ useAgingInputs: () => new Map() }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve(store) }));

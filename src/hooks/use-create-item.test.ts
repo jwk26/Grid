@@ -66,6 +66,19 @@ describe("useCreateItem", () => {
     );
   });
 
+  it("tells the cell before the item appears in it, and none when nothing is sent", async () => {
+    store.getGridOccupancy.mockResolvedValue(new Set(["3,3"]));
+    const onPlaced = vi.fn(() => expect(store.createNode).not.toHaveBeenCalled());
+    const { result } = renderHook(() => useCreateItem());
+    await act(async () => void (await result.current(node({ cell: { x: 3, y: 3 } }), onPlaced)));
+    const { x, y } = store.createNode.mock.calls[0][0];
+    expect(onPlaced).toHaveBeenCalledExactlyOnceWith({ x, y });
+    expect([x, y]).not.toEqual([3, 3]);
+    store.getGridOccupancy.mockResolvedValue(full);
+    await act(async () => void (await result.current(node(), onPlaced)));
+    expect(onPlaced).toHaveBeenCalledOnce();
+  });
+
   it("creates a task in the right half of its Grid, and in a given cell or the nearest free one", async () => {
     await create(bit());
     expect(store.createBit.mock.calls[0][0]).toMatchObject({ icon: "ListTodo", description: "", priority: null, parentId: "work", x: 9, y: 0 });

@@ -38,12 +38,13 @@ export type CreateOutcome =
   | { outcome: "no-target" }
   | { outcome: "refused"; error: unknown; place: string | null };
 
-export function useCreateItem(): (request: CreateRequest) => Promise<CreateOutcome> {
+/** `onPlaced` hears the cell just before the item appears in it. */
+export function useCreateItem(): (request: CreateRequest, onPlaced?: (cell: GridPosition) => void) => Promise<CreateOutcome> {
   const router = useRouter();
   const { createNode, createBit, getGridOccupancy } = useGridActions();
 
   return useCallback(
-    async (request) => {
+    async (request, onPlaced) => {
       const title = request.title.trim();
       const { parentId, deadline = null, deadlineAllDay = false } = request;
       // `null` is Home.
@@ -71,6 +72,7 @@ export function useCreateItem(): (request: CreateRequest) => Promise<CreateOutco
           ? findNearestEmptyCell(occupied, request.cell.x, request.cell.y)
           : findCreateCell(occupied, request.kind);
         if (cell === null) return { outcome: "full", place };
+        onPlaced?.(cell);
 
         // Made here, so the item can be named when only a refetch finds it.
         const id = crypto.randomUUID();

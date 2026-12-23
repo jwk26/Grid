@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { EditNodeDialog } from "@/components/grid/edit-node-dialog";
 import { GridView } from "@/components/grid/grid-view";
-import { OnboardingHints } from "@/components/grid/onboarding-hints";
 import { useAddFlow } from "@/components/layout/add-flow-context";
 import { useGridActions } from "@/hooks/use-grid-actions";
 import { APP_NAME } from "@/lib/constants";
@@ -30,7 +29,6 @@ export default function HomePage() {
         }}
         parentId={null}
       />
-      <OnboardingHints />
       <EditNodeDialog
         level={editingNode?.level ?? 0}
         node={editingNode}
