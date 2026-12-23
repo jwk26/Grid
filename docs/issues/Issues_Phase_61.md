@@ -25,3 +25,20 @@ Drift check (2026-12-24, `origin/main` `638d0e3d`): apart from those, the files,
 Local config: `.env.local` copied from the integration worktree (values not printed). Against `.env.local.example` it lacks `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, both optional, as in the integration worktree.
 
 Baseline gate (2026-12-24, `origin/main` `638d0e3d`, app lane): `git diff --check` pass; `pnpm test` 4047 passed (233 files); `pnpm lint` 0 errors, 9 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files). `pnpm test:db` left out: Phase 62 owns the local database and is open, and the app lane runs it only at its close (CLAUDE.md, Local Supabase).
+
+## Task 291 — One owner for creates, with its toasts
+
+### Current state
+- Status: In Progress
+- Next: stage 1, the toasts and their words
+- Open: none
+
+### Log
+- Work plan (revised after its `expert` review): four stages; every file is one the plan names unless marked (+).
+  1. **Toasts and words.** The button without the line timer (`toast.tsx`), the copy rows and their 영문 확정, catalog specimens, `parts.json`; the 2 comparisons. User looks at or decides: the toasts, rendered, and three sentences the table lacks: the rolled-back create, its counted form, and a project's account limit (상태-42 speaks only of tasks).
+  2. **The owner.** `use-create-item.ts` over plain functions, since an answer outlives its page: it returns an outcome, raises the create toast itself and leaves a refusal to its caller (a dialog's line, else a toast). `create-toast.ts`, `default-project-look.ts`, `Cells` (it joins the icon picker), the offline toast's language through `ReportOption` (the idea window's create too). (+) `createNode` takes an optional client-made `id`, as `createBit` does, for 열기 after an outcome found kept; `use-grid-actions.ts` passes it. (+) One function opens an item, for Task 292 too: through the Ideas page's leave question, the focus wish set only when it goes, with no opener when nothing had the focus; a press that did not go leaves the button usable. User looks at or decides: none.
+  3. **The host.** `create-dialogs.tsx` in `providers.tsx`, fed by a request in `quick-capture-store.ts` (kind, title, a parent or "ask" with a preselected one, cell, the page it was made on). It closes when the path or `?bit=` changes or the target Node is unavailable (a read still pending is not), and an account change or its unmount clears the request; the same reset closes the idea window, which reopens over another account today. The forms mount per request, which removes their two lint disables (Phase 55 mi-1); the Node list stays read outside them, so a preselected parent is not lost. The task title takes 200. User looks at or decides: none (same look, compared before and after).
+  4. **The idea request.** Its own field in `triage-store.ts`, ended by any other path (watched by an always-mounted component) and by an account change; dropped when the idea's own row is no longer live. On the Ideas page it acts as a press in the list does: a lock or a removal in progress skips it, an open editor saves first and stays, an Add draft asks. On arrival it replaces a waiting removal. The idea's row takes the focus, or its context when the row is hidden. User looks at or decides: none.
+  Verification: a failing test first in stages 2 to 4, the review's six cases among them; both real dialogs in the host, with a Node list that arrives late; then the plan's browser list and the full gate. Back with a dialog opened on Trash is a host test here, since Trash's `+` is off until the launcher (Task 292 checks it in the browser). Learnings: React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
+- Review (`expert`, work plan): 6 fix now (2 high: 열기 on the Ideas page dropped an Add draft, 보기 an open edit; 4 medium), all taken into the plan above; its notes too.
+- Decision: go-ahead on the work plan (user, 2026-12-24).
