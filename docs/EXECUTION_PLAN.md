@@ -61,6 +61,10 @@ Execution plan mode: scaled
 > Bundle 2 (2026-12-21) is Phase 60 (Tasks 285–290, app lane, no DB phase
 > beside it): menus and the Grid keyboard, closed on 2026-12-23. See
 > [Visual Stage Bundle 2 — Phase 60](#visual-stage-bundle-2--phase-60).
+> Bundle 3 (2026-12-24) is Phases 61 (Tasks 291–295, app lane: the launcher and
+> quick add) and 62 (Tasks 296–297, db lane: the built-in Nodes off the Grid and
+> the pre-restore skip), side by side. See
+> [Visual Stage Bundle 3 — Phases 61–62](#visual-stage-bundle-3--phases-6162).
 > **Phase 41 hotfix (2026-10-15):** Scratch Trash and post-Phase-34 Inbox
 > corrections, Tasks 209–212, from
 > [DECISION](brainstorming/2026-10-15-scratch-trash-hotfix/DECISION.md). It
@@ -175,7 +179,8 @@ do not rebuild eight isolated production trees. No new storage is required.
 | SaaS conversion | `COMPLETED` | Phases 42 (Tasks 213–218) and 43 (Tasks 219–220) closed and archived (2026-10-25), Phase 44 (Tasks 221–224) on 2026-10-26, Phase 45 (Tasks 225–229) on 2026-10-29, Phase 46 (Task 230) and Phase 47 (Tasks 231–234) on 2026-10-30, Phase 48 (Tasks 235–240 and 238A) on 2026-11-02; every migration is on production; Dexie is removed; MI-8 is closed. The URL is announced after the production smoke (Phase 48 ledger). |
 | Real-use basket and DB side line | `COMPLETED` (2026-12-13) | Phase 55 (Tasks 267–272, app lane) and Phase 56 (Tasks 274–275, db lane; Task 273 removed 2026-12-12) closed and archived (2026-12-13). |
 | Visual stage bundle 1 | `COMPLETED` (2026-12-20) | Phase 57 (Tasks 277–282, app lane) closed and archived (2026-12-20) beside Phase 58 (Tasks 283–284, db lane), closed and archived (2026-12-19); Phase 59 (Task 276) was not created (the Next.js advisory did not apply). The rest of the visual stage is in the [promotion map](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md), planned one bundle at a time. |
-| Visual stage bundle 2 | `COMPLETED` (2026-12-23) | Phase 60 (Tasks 285–290, app lane, no DB phase beside it) closed and archived (2026-12-23); no migration. The next bundle, with the DB-lane phase that takes the built-in Nodes off the Grid, is planned by its own `/craft-docs`. |
+| Visual stage bundle 2 | `COMPLETED` (2026-12-23) | Phase 60 (Tasks 285–290, app lane, no DB phase beside it) closed and archived (2026-12-23); no migration. |
+| Visual stage bundle 3 | `PLANNED` (2026-12-24) | Phase 61 (Tasks 291–295, app lane) and Phase 62 (Tasks 296–297, db lane) may both start; neither waits. The next bundle is planned by its own `/craft-docs`. |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
 | Data foundations | `COMPLETED` | Tasks 101–105A and authoritative command Tasks 120–126 are accepted and recorded in their phase archives. |
@@ -271,6 +276,10 @@ Visual stage bundle 1, side by side:
 Visual stage bundle 2 (app lane):
   285→286→287→288→289→290  Phase 60 (completed 2026-12-23)
 
+Visual stage bundle 3, side by side:
+  291→292→293→294→295  Phase 61 (app lane)
+  296→297  Phase 62 (db lane)
+
 Retired Tasks 164/165 and 180–208 are not dependency nodes.
 Cross-phase arrows also require the preceding phase's actual Final Close/main
 sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
@@ -318,6 +327,8 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 58 | db | Completed | [The Change staged type command](execution-plan/archive/phase-58.md) | 283–284 | Accepted on the phase digest and archived (2026-12-19); one migration on production at the close; MI-1 and MI-2 closed; nothing deferred. Trial #8 data for Phase 57's close in the ledger. |
 | Phase 59 | app | Only if needed | [Next.js security release](#phase-59--nextjs-security-release-only-if-needed) | 276 | Not created: the advisory read at `/run-phase 57` (2026-12-18) did not apply (Phase 57 ledger header); it exists only for a later applying high or critical advisory. |
 | Phase 60 | app | Completed | [Visual stage bundle 2: menus, the Grid keyboard, Move to Trash with Undo, edit mode retired](execution-plan/archive/phase-60.md) | 285–290 | Accepted and archived (2026-12-23); no migration; ISSUE-19-01, Phase 51 mi-1, Phase 57 mi-5 and mi-10 closed; mi-1 to mi-3, mi-6, mi-9, mi-14, mi-16 to mi-18, mi-24, mi-26, mi-29, mi-32 to mi-35 and mi-37 to mi-41 carried in `Issues_Deferred.md`. Trial #8 adopted (user, 2026-12-23); #13 and #14 in the ledger's Close. |
+| Phase 61 | app | Planned | [Visual stage bundle 3: the launcher, quick add, create toasts, the deepest-level notice](#phase-61--launcher-and-quick-add) | 291–295 | Waits for none; may start now, beside Phase 62. No migration. |
+| Phase 62 | db | Planned | [Built-in Nodes off the Grid, and the pre-restore skip](#phase-62--built-in-nodes-off-the-grid-and-the-pre-restore-skip) | 296–297 | Waits for none; may start now, beside Phase 61. Two migrations and the backup function at the close. |
 
 ## Theme Realization Task Sets
 
@@ -1362,6 +1373,608 @@ mi-26, mi-29, mi-32 to mi-35 and mi-37 to mi-41 (rows in
 `Issues_Deferred.md`). The Next.js
 advisories read at the start did not apply, so Phase 59 was not created.
 
+## Visual Stage Bundle 3 — Phases 61–62
+
+Authority: the visual stage
+[PROMOTION_MAP](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md)
+§2, §3.3, §3.3a, §4 and §5; the real-use
+[DECISION](brainstorming/2026-11-10-real-use-feedback/DECISION.md) P3 (P3-1 to
+P3-6), P4-4, P4-5, P4-6, shared rules 2 to 4 and "Visual stage bundle 3"
+(user, 2026-12-24); the mockup
+[DECISION](brainstorming/2026-11-10-default-theme-concept/DECISION.md)
+("Command input, parent picker and create dialog, bundle 5", "Left-click quick
+add", "Quick add details", "No draft state", "Built-in Nodes in the sidebar
+only"); the Korean-first
+[DECISION](brainstorming/2026-11-17-korean-first/DECISION.md) (round ③, the
+pre-restore skip) with `copy/ko-copy.tsv`; CLAUDE.md Architecture Rules 1, 6,
+7, 8 and 10 and §Workflow; SPEC
+[Visual Stage Amendment — Bundle 3](SPEC.md#visual-stage-amendment--bundle-3-2026-12-24),
+[Launcher](SPEC.md#launcher-modal--not-a-route-from-phase-61),
+[Quick add](SPEC.md#quick-add-on-an-empty-cell-from-phase-61),
+[Deepest-level notice](SPEC.md#deepest-level-notice-from-phase-61),
+[Toasts](SPEC.md#toasts), [Write feel](SPEC.md#write-feel),
+[Account backup](SPEC.md#account-backup), Architecture Decision 15; SCHEMA
+[Account preparation](SCHEMA.md#account-preparation),
+[Account backup](SCHEMA.md#account-backup), Key Queries (Text search, Recently
+edited); DESIGN_TOKENS
+[Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)
+("Parts (Phase 61, launcher and quick add)"); PLANNING_STANDARD §5.2 (Phases 61
+and 62 rows), §5.4 and §6.
+
+Flow review: [Phases 61–62 flow review](reviews/phase-61-62-flow-review.md)
+covers both phases.
+
+### Lanes and phase waits
+
+| Phase | Lane | Waits for |
+|---|---|---|
+| 61 | app | None (Phase 60 is closed). Runs beside Phase 62 |
+| 62 | db | None (Phase 60, which it needs, is closed). Runs beside Phase 61 |
+| 59 (only if needed) | app | As written in its section: it exists only for an applying high or critical Next.js advisory, starts even while these are open and merges first; the open phases then take `main` |
+
+- **Shared files** (Shared-File Writer Register): `src/components/layout/sidebar.tsx`
+  (Task 292 the launcher button, Task 296 the built-in entries) and
+  `scripts/visual-compare/maps/grid.json`. The phase that merges second takes
+  `main`, runs `pnpm install`, fixes what the other side's change asks of its
+  own files and runs its full gate again.
+- **Home on the shared database:** Phase 62's first `pnpm test:db`, not its
+  merge, takes the two built-in cards off the local Home. Before it they stand in
+  Phase 61's comparisons; after it Phase 61's sidebar draws both entries dimmed
+  until it takes `main`. Both are kept differences.
+- **An empty Home** comes with Phase 62 and the quick-add field with Phase 61: the
+  phase that merges second checks a field opened in a centre cell of an empty
+  Home.
+- **One local Supabase.** Phase 61 prepares windows on it for its user stages.
+  Since the two ledgers live in different worktrees, a hold file on the machine
+  (`/tmp/griddo-local-supabase.hold`, outside Git) carries the signal, as in
+  Phases 57 and 58: Phase 61 writes it (phase, task, time) when it hands a
+  prepared window to the user and deletes it after the user's judgment; Phase
+  62 checks for it before every `pnpm test:db` (a reset) and waits while it
+  exists, reporting to the user a file older than 12 hours; Phase 61 seeds
+  again and prepares its window again right before handing it over.
+- The next bundle (PROMOTION_MAP phase 4, the create and edit dialog) is planned
+  by its own `/craft-docs`, which may run while these are built.
+
+**Way of working.** The rules that Phase 60's plan carried as trial #8 and #14
+are in the skills since 2026-12-24 (the work-plan review, the review of every
+logic stage and of the Finish, a fix's own review, the reviewer's words, today's
+screens before and after a shared part changes, options rendered at a URL), so
+this plan repeats none and drops none. Phase 60's advisory session at each task
+finish is now optional (`/advise`). Trial #13 (bundles guided by a map) is judged
+at the later close of these two; `/run-phase` reads the other open findings.
+
+## Phase 61 — Launcher and quick add
+
+App lane, branch `phase-61/launcher-quick-add`. One launcher in place of the
+command palette and the Search overlay; a title field in an empty cell; a toast
+after every create; the deepest-level notice. 39 scenes (PROMOTION_MAP §5:
+`launcher/*` without `command` 13, `grid/*-cell-hover`, `*-qa-*` and
+`project-deep-tip` 24, `toast/created` and `created-in` 2). No migration.
+
+**Task order:** 291 → 292 → 293 → 294 → 295, each waiting for the one before:
+291's create owner and toasts serve every create of the others; 293's chips
+stand in 292's window; 294's field uses 291's default project look; 295
+finishes the ways out of 294's field. Five tasks, seven user visual judgments
+planned (291: 1, 292: 2, 293: 1, 294: 2, 295: 1), 44 comparisons.
+
+### Shared rules for every Phase 61 task
+
+- **Gates:** the CLAUDE.md gate without `pnpm test:db` and `pnpm check:edge` on
+  every task; the close runs both once under the Local Supabase rule, after
+  merging `main`.
+- **Database:** no task edits `supabase/` or adds a `DataStore` method;
+  `searchAll()` changes its result (Task 292). Every create is `createNode` or
+  `createBit`, one call for one action, never resent. A task that finds it needs
+  SQL stops and reports to the user.
+- **Look:** Default (`griddo`) light only (PLANNING_STANDARD §5.2, §5.4); the
+  hidden themes and dark mode are not checked. Each visual task names its answer
+  key (`grid-final-board@d32fc5f`) with the multiplied total and runs the
+  comparison tool on the stage's scenes before every user stage. Scenes drawn at
+  1920 only are compared there, and `main` is checked at 1024×768 for overflow.
+  Every new part is also checked in the real screen and in forced-colours mode
+  for its hot, selected, dimmed and focus states, and under reduced motion.
+- **Kept differences**, known before the first comparison: no Undo in
+  `toast/created`; a check icon and a close in `launcher/made`; no 단축키 보기 in
+  `launcher/typing`; no step in 최근 (`launcher/open`, `reopen`, `dim-deep`,
+  `outside`); the page behind the launcher; the new project's icon in
+  `home-qa-made`; the made task's card width in `project-qa-made`.
+- **Copy:** a task moves only the rows it names into the resources (Korean from
+  확정, English from 영문 확정, which the task writes into `ko-copy.tsv` by the
+  English copy rule). A row the table lacks is set with the user, rendered. A
+  task that moves or renames a pairing label fixes
+  `scripts/visual-compare/maps/grid.json` in the same commit (Phase 57 mi-1).
+- **Language:** the launcher, the quick-add field with its question, the notice
+  and the toasts speak the device language (`RedrawnScreen`, `showToastIn`) over
+  screens not yet redrawn; the sidebar button's name keeps the screen language.
+  Korean and English are checked with the development switch.
+- **Checks:** the isolated Playwright browser on local Supabase, seeded by
+  `scripts/dev-fixtures/` (`board-data.js` for comparisons, `inbox-triage.js` for
+  flows); failures, unknown outcomes and offline forced with the development
+  state switch, armed last (it has injections for `createNode` and `createBit`).
+- **Production:** no migration, so the merge is the deploy. After it, a short
+  check signed in: `Cmd+K` opens the launcher and finds an item, a click on an
+  empty cell opens and `Esc` closes the field, and no console error appears; the
+  session that merges records it.
+- **Deferred items it owns:** Phase 60 mi-14 (all but the idea window), mi-17
+  and mi-29 (the `+`) close in Task 292.
+
+### Task 291: [ ] One owner for creates, with its toasts
+
+**Files and actions:**
+- One hook (for example `src/hooks/use-create-item.ts`) and tests: it takes a
+  kind, a target and the values, picks the cell (`findCreateCell`, or
+  `findNearestEmptyCell` for a given cell), writes, and reports the outcome
+  (`classifyCreateRefusal`). `src/components/layout/grid-runtime.tsx` and
+  `src/app/calendar/layout.tsx`, which hold two copies of this today, use it; the
+  dialogs behave as today, the Calendar's without a deadline field included.
+- One host for the create dialogs that any page can open with a kind, a title
+  and a parent filled in (for example `src/components/grid/create-dialogs.tsx`,
+  mounted beside the quick-capture overlays): the Trash page mounts none today,
+  and the launcher opens them everywhere (Task 292). With a parent filled in, the
+  task dialog is the one of that parent's Grid, deadline field included. The host
+  keeps what the pages do today: a dialog closes, creating nothing, when the page
+  under it changes and when its Grid becomes unavailable. The task dialog's title
+  takes 200 characters (`create-bit-dialog.tsx` stops at 100 today).
+- `src/stores/triage-store.ts`, `src/components/triage/triage-workspace.tsx` and
+  tests: a request of its own to open an idea, for 보기 and the launcher, that
+  outlives the navigation to the Ideas page and ends if the user goes to another
+  page first. On the page itself it does what pressing that idea in the list does.
+  `requestScratchSelection`, which the idea window sends after every capture,
+  keeps its rule (nothing unless the page is mounted: SPEC Scratch Pool, New
+  capture), so an idea captured on Home does not take the selection of a later
+  visit.
+- `src/lib/feedback/offline-write.ts` and the store's `ReportOption`
+  (`datastore.ts`, `supabase-store.ts`): the store raises the offline toast
+  itself, in English, whatever `report` says; a create now asks for the device
+  language, and exactly one toast shows.
+- `src/lib/feedback/create-toast.ts` and tests: the three create toasts of SPEC
+  Toasts, raised after the server confirms or a refetch that finds the item
+  (`kept` true), none for an unsettled outcome; the Grid on screen judged when
+  the toast is raised; 열기 opens the item (a project's Grid, a task's window)
+  and 보기 the Ideas page with that idea selected, through the Ideas page's leave
+  question, from any page.
+- `src/lib/feedback/toast.tsx`, `toast-part.tsx` and tests: a toast with a
+  button and no line timer (6 seconds, never merged); an inform-only create toast
+  whose repeat shows the newest name.
+- `src/lib/copy/feedback.ts`: 알림-6, 알림-7, 공통-32, 런처-8, 런처-9, 상태-42 and
+  two rows the table lacks, set with the user, rendered: the rolled-back create
+  (proposal "'{이름}'을(를) 만들지 못했어요.") and the offline write attempt
+  (proposal "오프라인이에요. 지금은 저장할 수 없어요."). The device language, under
+  their own keys, for what the create owner raises.
+- `src/lib/constants/node-icons.ts`: `Cells`, drawn with Lucide's `LayoutGrid`;
+  `src/lib/utils/default-project-look.ts` and tests: the default icon and the
+  next colour, and a task's icon (SPEC Quick add, Default look).
+- Catalog specimens of the two toasts; `maps/parts.json`.
+
+**Dependencies:** Phase 61's lifecycle gate.
+
+**Authority:** SPEC Toasts (Create toasts), Feedback copy, Write feel, Quick add
+(Default look), Quick Capture (Placement, One host for the create dialogs); real-use DECISION P4-5 and
+"Visual stage bundle 3".
+
+**Visual reference:** stage 1 — `#/toast/default/created`, `created-in`
+(Default; board at 1920) = 2 × 1 × 1 = 2 comparisons.
+Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC
+Toasts.
+
+**Observable acceptance:** creating 우유 사기 with the dialog in the Grid on
+screen shows "'우유 사기'를 만들었어요" with no button, gone after 4 seconds; the
+same from the Calendar into 장보기 shows "'우유 사기'를 장보기에 만들었어요" with
+열기, which opens its window over 장보기's Grid; a refused create shows the dialog
+line as today and no create toast; 보기, pressed on Home, opens the Ideas page
+with that idea selected; a create dialog opened on the Calendar is gone after a
+step back; one offline attempt gives one toast, in Korean.
+
+**Verification:** gate; tests of the owner (both kinds, `auto` and a given cell,
+full Grid, each refusal class, an answer after the dialog closed, `kept` true,
+false and unsettled) and of the toasts (which of the three, the button's action
+from another page, no merge with a button, the newest name without one, the
+particle helper, English); tests of the default look (palette order, wrap-around,
+no Node yet, system Nodes left out, a colour outside the palette), of the host (the
+page changed, an unavailable Grid, an answer after it closed) and of the idea
+request (from another page; a capture on Home and then a visit, which keeps the
+restored selection; another page visited first; on the page with an open editor, an Add draft and a
+held lock; an idea trashed meanwhile), and of the account-limit toast, which the
+state switch cannot force; the agent's isolated-browser checks of
+creates from Home, a Node's Grid, the Ideas page and the Calendar, with a forced
+refusal, a forced unknown outcome and offline, and of each repaired path above
+(Back with a dialog open from Trash, the Calendar and a Grid; 보기 from Home and
+on the Ideas page with an open editor); the comparison tool on the 2
+comparisons; a create toast over an open dialog and under the revealed
+breadcrumb; today's create dialogs on Home and on the Calendar before and after;
+Korean and English; the user's stage judgment.
+
+**Commit message:** `feat(create): one owner for creates, with its toasts`.
+
+### Task 292: [ ] The launcher: find, open and create
+
+**Files and actions:**
+- `src/lib/utils/launcher-results.ts` and tests, pure: the groups in order with
+  5 rows and 더 보기, the first selection, the recently edited query, the
+  shortened path, the dimmed rows with their reasons, and the targets of the
+  table "Where a new item goes".
+- `src/lib/db/supabase-store.ts`, `datastore.ts` (`searchAll()`),
+  `src/hooks/use-search.ts` and tests: a Scratch as its own type, system Nodes
+  left out, and the fields the order and the rows need (icon, colour, `mtime`).
+  The Ideas page's Explorer search stays apart (PLANNING_STANDARD §6).
+- `src/components/launcher/` and tests: the window (dialog, combobox, list), its
+  rows, footer, overflow cue (one shared part) and keys; a hook for the page it
+  was opened on (the routed Node, an unavailable Grid, full target Grids); opening a result;
+  `Enter` on an action (the idea window or Task 291's dialogs, on the Calendar
+  with no parent); the add rows (an idea through `createScratchBit` in
+  `use-inbox.ts`, which registers its id, so that the Ideas page does not take it
+  for one from elsewhere; a project, and a task inside a Grid, through Task 291's
+  owner; a task outside one waits for Task 293 and until then opens the create
+  dialog with its title). It closes when the page under it changes or its Grid
+  becomes unavailable.
+- `src/lib/bit-window-focus.ts`, `src/lib/grid-stop.ts` and the task window: a
+  wish for one step, and the focus when what is chosen is already on screen (the
+  window reads a wish only when its Bit changes today, and a Grid entered from
+  itself reads none).
+- Replaced and removed: `command-palette.tsx`, `search-overlay.tsx`,
+  `search-store.ts`, their tests, their animation variants and hidden-theme CSS;
+  `quick-capture-store.ts`, `quick-capture-overlays.tsx`,
+  `src/lib/dialog-layer.ts` and `grid-runtime.tsx` follow.
+- `src/components/layout/sidebar.tsx`: the magnifier button opens the launcher,
+  named Launcher (사이드바-27); `maps/grid.json`'s `Search` key in the same commit.
+- `Cmd+K` by SPEC Launcher, Opening and closing (mi-17): `src/lib/dialog-layer.ts`
+  tells a modal dialog or a blocking screen from a task window and a small popover
+  (`isLayerDrawn()` counts all of them alike today), and a drag on the Ideas page
+  counts (`isTriageDragActive()`). Closed without a choice, the launcher and the
+  `+`, the Calendar's popover included, give the focus back (mi-14); an `Enter`
+  held on either opens it once (mi-29, `dropKeyRepeats`). The `+` surface's footer
+  names the launcher, not "Command palette".
+- `src/lib/copy/launcher.ts`: 런처-1 to 런처-5, 런처-7, 런처-17, 런처-34, 런처-35,
+  런처-37, 런처-38, 안내-3, 안내-4, 안내-5, 안내-73; 메뉴-14, 메뉴-16, 공통-34 and 상태-40 as
+  reasons; the accessible names the table lacks set with the user.
+- Catalog specimens of the rows and the overflow cue; `maps/grid.json` scenes.
+
+**Dependencies:** Task 291.
+
+**Authority:** SPEC Launcher, Toasts, Quick Capture (Focus and held keys);
+SCHEMA Key Queries (Text search, Recently edited); DESIGN_TOKENS "Parts (Phase
+61)"; real-use DECISION P3-1 to P3-5, P4-5, P4-6.
+
+**Visual reference:** stage 1 (the empty input) — `#/launcher/default/open`,
+`reopen`, `dim-deep`, `outside` (Default; board at 1920) = 4 × 1 × 1 = 4; stage 2
+(typing and creating) — `#/launcher/default/find`, `create`, `typing`, `made`
+(Default; board at 1920) = 4 × 1 × 1 = 4. `inside`, `opened` and `pack` are
+checked as steps of the flow, not compared.
+Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC
+Launcher.
+
+**Observable acceptance:** `Cmd+K` on 사이트 개편's Grid opens the window with
+아이디어 추가 selected and five recent items, none a step; typing 정리 lists the
+matching tasks with the letters marked, and `Enter` opens the first in its own
+Grid with its window; typing a name nothing has shows 찾는 항목이 없어요 and the
+three add rows; `Enter` on the project row closes the launcher and the project
+stands in the Grid with its toast; the idea row gives the toast with 보기; in a
+level 2 Node's Grid 프로젝트 추가 is dimmed with 이미 가장 깊은 층이에요 and `↓`
+passes it; `Esc` gives the focus back to the card that had it; with a create
+dialog open `Cmd+K` does nothing; a step back in the history closes the launcher
+and makes nothing; an idea chosen on Home opens the Ideas page on that idea; `1`
+typed in the launcher is a 1.
+
+**Verification:** gate; tests of the pure functions (every group, order and tie,
+each target of the table, full Grids, long titles, equal `mtime`, a Scratch, a
+step under a trashed Bit, Hangul), of `searchAll()` and of the window (keys,
+dimmed rows skipped, chosen by pointer, composition, `Esc` and a press outside,
+focus given back, accessible names); the agent's isolated-browser checks:
+`Cmd+K` from a card, an empty cell, a task window, an open menu, the `+` surface,
+the Calendar's `+`, the breadcrumb's date picker, each modal dialog and blocking
+screen, and during a drag on a Grid, the Calendar and the Ideas page; every result
+kind opened from Home, a Node's Grid, the Ideas page with an unsaved draft, the
+Calendar and Trash; a step of the window open under the launcher, and the Grid in
+view, chosen as results; Back and a toast's 열기 with the launcher open, over a task window too; `Enter`
+pressed at once after typing and held through to the window it opens; Hangul typed
+with real composition events, its `Enter` and its arrows; creates of
+each kind from each page, with a forced refusal, a forced unknown outcome and
+offline; the toast stack and the revealed breadcrumb beside the open launcher;
+an unavailable Grid; a long list at 1024×768; the `+` surface's focus and a held
+`Enter`; forced-colours mode and reduced motion; Korean and English; the
+comparison tool on the 8 comparisons; the sidebar and the `+` surface before and
+after; no reference left to the removed files; the user's two stage judgments.
+
+**Commit message:** `feat(launcher): one launcher in place of search and the palette`.
+
+### Task 293: [ ] Launcher chips and the parent list
+
+**Files and actions:**
+- `src/components/launcher/` and tests: the chips (action, title, field), `Tab`
+  on an action row, the preview row, 자세히 설정… with `⌘Enter` into Task 291's
+  dialogs with the title and the parent filled in, `Backspace` and `Esc` on an
+  empty input, the task outside a Grid from its chip and from its add row (Task
+  292's stopgap goes).
+- The parent list as its own component and pure model, with tests: the 3 recent
+  projects, 둘러보기, `→` and `←`, search at every level, full Grids dimmed; the
+  rule of what may be a parent stays `selectableParentIds`. It takes no launcher
+  state, so the create dialog phase can mount it.
+- `src/lib/copy/launcher.ts`: 런처-10 to 런처-16, 만들기-24 (둘러보기 · 홈), 공통-11.
+
+**Dependencies:** Task 292.
+
+**Authority:** SPEC Launcher (Actions, Parent list); real-use DECISION P3-6,
+P4-4; mockup DECISION "Command input, parent picker and create dialog, bundle 5".
+
+**Visual reference:** stage 1 — `#/launcher/default/chip`, `chip-parent`
+(Default; board at 1920) = 2 × 1 × 1 = 2 comparisons.
+Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC
+Launcher.
+
+**Observable acceptance:** on 사이트 개편's Grid, `↓` to 할 일 추가, `Tab`, a title
+and `Enter` make the task there; on Home the same `Enter` turns the title into a
+chip and lists projects, `→` goes into 사이트 개편, `←` comes back to it, and
+`Enter` makes the task in the chosen project with the toast and 열기; `Backspace`
+on the empty input brings the title back; `⌘Enter` opens the create dialog with
+the title and the project filled in.
+
+**Verification:** gate; tests of the chips (every path in and out, composition)
+and of the parent list (levels 0 to 2, system, trashed and archived Nodes and
+those below them left out, a full Grid, no project at all, the selection after
+`←`); the agent's isolated-browser checks from Home, the Ideas page, the Calendar
+(with its Pool in a Node too: the parent is asked all the same) and Trash; a project deleted in another tab
+while it is chosen; a chip create with a forced refusal, a forced unknown outcome
+and offline; `⌘Enter` held through to the dialog it opens; Hangul typed with real
+composition events in the title and the search; forced-colours mode; Korean and English; the comparison tool
+on the 2 comparisons and `main` at 1024×768; the user's stage judgment.
+
+**Commit message:** `feat(launcher): action chips and the parent list`.
+
+### Task 294: [ ] Quick add: the field in an empty cell
+
+**Files and actions:**
+- `src/components/grid/quick-add-field.tsx`, `grid-view.tsx`, `grid-cell.tsx` and
+  tests: a click, a tap and `Enter` on an empty cell open the field; one field
+  for the whole Grid, not one for each of its 162 cells (Phase 60: a menu in each
+  cell drew the Grid 40 % slower); the hover look by CSS, for a device with hover
+  and not during a drag; the long press, the right-click and the menu keys keep
+  the menu; the press that closes a menu or dialog opens nothing.
+- `src/hooks/use-grid-roving-focus.ts`: `Enter` on an empty cell opens the field.
+- `src/lib/utils/quick-add-width.ts` and tests, pure: how many cells the field
+  takes from its text's width, the cells to its right and the edge.
+- Creating through Task 291's owner in that cell: the card at once, the focus on
+  it, the toast after the confirmation; a new project and a new task with their
+  default look. Until Task 295 a press outside closes the field and makes nothing.
+- `src/components/grid/onboarding-hints.tsx`: hidden while a field is open.
+- Copy: Grid-5, Grid-6.
+
+**Dependencies:** Task 293.
+
+**Authority:** SPEC Quick add (Opening, What it makes, The field, `Enter`), Item
+menus and Grid keyboard; DESIGN_TOKENS "Parts (Phase 61)"; real-use DECISION
+"Visual stage bundle 3" (the interim width).
+
+**Visual reference:** stage 1 (opening) — `#/grid/default/home-cell-hover`,
+`project-cell-hover`, `home-qa-point`, `project-qa-point`, `home-qa-empty`,
+`project-qa-empty`, `home-qa-live`, `project-qa-live` (Default; 1920×960) =
+8 × 1 × 1 = 8; stage 2 (typing) — `#/grid/default/home-qa-typing`,
+`project-qa-typing`, `home-qa-long`, `project-qa-long`, `home-qa-proj`,
+`project-qa-w1`, `project-qa-w2`, `project-qa-w4`, `project-qa-block` (Default;
+1920×960) = 9 × 1 × 1 = 9, and `home-qa-typing`, `home-qa-long`, `project-qa-w1`,
+`-w2`, `-w4`, `-block` at 1024×768 = 6; 23 comparisons.
+Copy: Grid-5, Grid-6 · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior:
+SPEC Quick add.
+
+**Observable acceptance:** pointing at an empty cell on Home shows a faint `+`;
+a click opens a field with 프로젝트 이름; 여름 휴가 and `Enter` put a project with
+the default icon in that cell, and the next one gets another colour; inside a
+project the field reads 할 일 이름, widens from 1 to 4 cells while typing a long
+title, stops at 2 before a card two cells away, and `Enter` makes one task in the
+clicked cell; a right-click and a long press still open the menu; arrows to an
+empty cell and `Enter` do the same by keyboard.
+
+**Verification:** gate; tests of the width function (1 to 4 cells, a taken cell,
+the right edge, shrinking) and of the field (each opening, composition's `Enter`,
+an empty `Enter`, the cell taken meanwhile, a level 2 Node's Grid); the agent's
+isolated-browser checks: mouse, keyboard and touch emulation (a tap opens, a long
+press opens the menu, a card's drag ending on a cell opens nothing); the first
+press with a menu, a task window and the launcher open; a cell partly covered by a
+wide Bit card; a centre cell of an empty Home; Hangul typed with real composition
+events; the time to draw a full Grid before and after; forced-colours mode
+and reduced motion; Korean and English; the comparison tool on the 23
+comparisons; Home and a Node's Grid at rest before and after; the user's two stage
+judgments.
+
+**Commit message:** `feat(grid): quick add in an empty cell`.
+
+### Task 295: [ ] Quick add: the ways out, and the deepest-level notice
+
+**Files and actions:**
+- `src/components/grid/quick-add-field.tsx` and tests: leaving the field (a press
+  outside, `Tab`, `Cmd+K`, a step back in the history) creates once or closes; a
+  press on another empty cell only finishes; `Esc` with text asks (the alert part,
+  focus on 취소); while nothing can be created (too long a title, offline) the
+  field holds: every way out but `Esc` and a step back shows the reason, keeps the
+  focus and does nothing else, a press on a toast excepted; a rolled-back create puts the field back with its
+  text, or only its toast when a condition of SPEC Failure does not hold.
+- `src/hooks/use-breadcrumb-reveal.ts`: the field in the `Esc` order; the
+  unavailable Grid closes it with nothing created.
+- The deepest-level notice (for example `src/components/grid/deepest-notice.tsx`)
+  and its device mark (`localStorage`, one key, read and written in one module)
+  with tests, mounted by the Grid shell; closed, it gives the focus to the Grid's
+  stop.
+- Copy: Grid-1, Grid-2, Grid-25, Grid-26, Grid-27, Grid-4, 공통-27, 메뉴-16.
+
+**Dependencies:** Task 294.
+
+**Authority:** SPEC Quick add (`Esc`, Leaving, Too long a title, Failure),
+Deepest-level notice, Breadcrumb reveal (the `Esc` order); CLAUDE.md Rule 1;
+PLANNING_STANDARD §6 (a late answer keeps to what it was asked about).
+
+**Visual reference:** stage 1 — `#/grid/default/home-qa-made`, `project-qa-made`,
+`home-qa-esc`, `project-qa-esc`, `home-qa-ask-esc`, `project-qa-ask-esc`,
+`project-deep-tip` (Default; 1920×960) = 7 × 1 × 1 = 7, and `project-qa-ask-esc`
+and `project-deep-tip` at 1024×768 = 2; 9 comparisons. The line under a field with
+too long a title has no scene: shown as a proposal.
+Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC
+Quick add, Deepest-level notice.
+
+**Observable acceptance:** with 치과 typed, a press on another empty cell makes the
+task and opens no field there; a press on a card makes it and opens that card; an
+empty field closes and leaves nothing; `Esc` with text asks, 취소 returns to the
+text and 지우기 leaves nothing; a project title of 101 letters shows 제목을 100자
+이하로 줄여 주세요, and a press on the sidebar's Home then leaves the field, its
+text and the page as they are; a forced refusal brings the field back with
+its text; the first visit to a level 2 Node's Grid shows the notice once, and not
+again after a reload or with another account on that device.
+
+**Verification:** gate; tests of each way out, valid, too long and offline
+(`Enter`, a press on a cell, a card, a button and a toast, `Tab`, `Cmd+K`, Back),
+of an empty field offline, of one
+item from an `Enter` followed by the field's own blur, of the failure paths
+(refused, `cell_taken`, unknown with `kept` true, false and unsettled, the page
+changed, another field, a dialog, a task window or the launcher open, a card
+dragged) and of the mark (once, storage blocked, waiting for a
+dialog or a task window); the agent's isolated-browser checks of each observable
+line, of a forced refusal, a forced unknown outcome and offline, of a press outside and
+`Cmd+K` in the middle of a syllable (real composition events), of `Cmd+K` and
+browser Back with text (Back on the production build, Phase
+48 mi-3), of another browser tab chosen and left, and of the notice reached
+through a launcher result with a task window; the `Esc` order with the breadcrumb
+shown; forced-colours mode; Korean and English; the comparison tool on the 9
+comparisons; the user's stage judgment.
+
+**Commit message:** `feat(grid): quick add's ways out and the deepest-level notice`.
+
+## Phase 62 — Built-in Nodes off the Grid, and the pre-restore skip
+
+DB lane, branch `phase-62/built-in-off-grid`, beside Phase 61. The Inbox and
+Archive Nodes leave every Grid and live in the sidebar only; a restore writes no
+pre-restore file that a kept backup already holds. One migration for each task
+and one Edge Function deploy, at the close.
+
+**Task order:** 296 → 297 (independent; one production close carries both).
+
+### Shared rules for every Phase 62 task
+
+- **Gates:** the full CLAUDE.md gate, `pnpm test:db` and `pnpm check:edge`
+  included, on every task.
+- **SQL and Edge Function:** the SQL function checklist (PLANNING_STANDARD §6),
+  cross-account and concurrency tests, refusal tests that send the refused
+  request, and an `expert` review before acceptance. Both tasks replace function
+  bodies only; signatures, owners and grants stay.
+- **Expand:** the code on `main` before this phase, open tabs and a rollback run
+  on the new schema: they already leave hidden system Nodes off the Grid; their
+  sidebar draws those entries dimmed until the new code is there.
+- **Local Supabase:** the CLAUDE.md rules and the hold file above.
+- **Checks:** one user look (PLANNING_STANDARD §5.2), in Task 296.
+- **Production close** (CLAUDE.md §Workflow Production and Backup; the steps of
+  the Phase 56 and 58 closes): after the user's approval, between 00:00 and 16:30
+  UTC, early in that window: (1) confirm the previous 17:00 UTC run succeeded for
+  every backup target and record the kept date; (2) run
+  `internal.dispatch_backups()` once and confirm every target succeeded; (3) the
+  migrations (`db push --skip-vault`), then the Security Advisor read (no new
+  result expected); (4) the backup function (`secrets list` names and digests
+  unchanged); (5) `internal.dispatch_backups()` once more: every target succeeds
+  and gets a new file of today's date, since the fingerprint rule changed, and a
+  `HEAD` with the read-only token shows the fingerprint on it; if not, the
+  previous function is deployed again and the close stops for the user; then the
+  merge, without delay, since the sidebar entries look dimmed until it deploys.
+  The changed restore path itself is not run on production: a failed metadata
+  read falls back to a save, and the ledger records that it was not. After the
+  merge, a
+  short check signed in: Home without the two cards, the sidebar entries at full
+  strength, both pages open, no console error. The ledger records each step's
+  time, counts and result.
+
+### Task 296: [ ] The built-in Nodes leave the Grid
+
+**Files and actions:**
+- A new migration: `ensure_account()` (its latest body, in
+  `20261046000000_favorites.sql`) by SCHEMA Account preparation step 2, "From
+  Phase 62"; no cell picked for a system Node, the seed step and the locks as
+  they are.
+- `supabase/tests/`: `ensure-account.db.test.ts` (a new account; an existing one
+  with both cards on the Grid, hidden with `version` + 1, `x`, `y` and `mtime`
+  kept; one hidden already, nothing written; a trashed and an archived system
+  Node, active and hidden after one write; a full L0 Grid, where both are still created; a second call; two
+  concurrent calls; another account untouched), `demo-seed.db.test.ts` (every
+  seed row in its own cell), `dev-seed.db.test.ts`, and a restore of a file with
+  visible system Nodes followed by `ensure_account()`; a create into a freed cell.
+- `supabase/seed.sql`: `dev.seed_fixture()` hides the system Nodes; the
+  `scripts/dev-fixtures/` headers where they name the cards.
+- `src/components/layout/sidebar.tsx` and test: a built-in entry has one look,
+  without the dimming and the dashed edge.
+- `scripts/visual-compare/maps/grid.json` where it expects the two cards on Home.
+
+**Dependencies:** this phase's lifecycle gate.
+
+**Authority:** SCHEMA nodes (`hiddenFromGrid`, Default System Nodes), Account
+preparation, Hook 4, Hook 8; SPEC Architecture Decision 15, System Node Routing;
+mockup DECISION "Built-in Nodes in the sidebar only" (user, 2026-11-22).
+
+**Visual reference:** none on the board to compare (the sidebar's redraw is its
+own phase). The user looks at two screens at 1920×960: Home with its projects and
+no built-in card, and Home of a new signed-in account, which is empty from now on
+and therefore shows the old hint Work · Personal · Hobbies for the first time (SPEC
+Route `/`, Onboarding; the first-visit guide phase rewrites it). Proposal: leave
+the hint until that phase; the user decides at this stop.
+
+**Observable acceptance:** after signing in, Home shows no Inbox or Archive card
+and their two cells take a drop or a create; both sidebar entries look like the
+others and open their pages; the same after a reload, for a new guest (the demo
+projects in their own cells) and after restoring a backup made while the cards
+were on the Grid.
+
+**Verification:** gate; the database tests above; the sidebar test; the previous
+`main` run once against the migrated local database (Home loads without the
+cards, both pages open, a drop into a freed cell works); the agent's
+isolated-browser checks of each observable line, of the Ideas page's Explorer and
+placement on Home, and of an open tab whose snapshot still holds the cards (a drag
+of one, then a refetch); the user's look.
+
+**Commit message:** `feat(db): keep the built-in Nodes off the Grid`.
+
+### Task 297: [ ] Skip a pre-restore save that a backup already holds
+
+**Files and actions:**
+- First, a probe: a `PUT` with `x-amz-meta-fingerprint` and a `HEAD` that returns
+  it, on local Supabase Storage and on the development R2 bucket. If either drops
+  it, stop and report; the fallback on record is one small index object beside
+  `identity.json`.
+- A new migration: `internal.account_fingerprint()` without each row's `version`
+  (SCHEMA Account backup, Fingerprint); its grants and callers unchanged. Its time
+  is measured at the account limits against the old one.
+- `supabase/functions/_shared/`: a pure rule for "a kept file holds this state"
+  (pre-restore files, and daily files of an earlier UTC date that `planPrune`
+  still keeps with today's and tomorrow's dates added), `run.ts` (the
+  export's own fingerprint goes with the file) and `restore-run.ts` (compare
+  first; on a match no export, no upload and no prune, the expected fingerprint
+  being the one that matched; `saving` still sent; any failed read means save),
+  with tests.
+- `supabase/functions/backup/s3.ts` and `index.ts`: metadata on `put`, and a
+  metadata read of the account's listed files, at most 17 (7 daily, 4 weekly, 5
+  pre-restore and the chosen file).
+- `supabase/tests/`: the fingerprint (a restored account equals its file's; a
+  `version`-only difference does not count; each kind of content change does;
+  other accounts), `restore-function.db.test.ts` and `backup-function.db.test.ts`
+  through the local function.
+
+**Dependencies:** Task 296.
+
+**Authority:** SCHEMA Account backup (Fingerprint, Retention, Restore step 3, the
+function's restore call); SPEC Account backup (Restore, from Phase 62);
+Korean-first DECISION "Restore: skip a pre-restore save" with its two notes of
+2026-12-24.
+
+**Observable acceptance:** on local Supabase, an account changed since its last
+backup is restored from an older daily file: the list gains one `Before restore`
+entry; restoring another file next (the check moves the 10-minute limit back, as
+`restore-function.db.test.ts` does) adds none, and choosing the first entry
+brings the changed state back; an account whose state equals today's file still
+gets its entry; a backup made before this task, without metadata, leads to a save
+as before.
+
+**Verification:** gate, `pnpm check:edge` included; the unit tests (a match with a
+pre-restore file, with an earlier daily file, with today's file, with an older
+daily file that the next prune removes, before and after today's file exists, no
+metadata, a failed listing, a failed metadata read, a write between the comparison and the
+restore ending in `account_changed`); the database tests above; two restores in a
+row through the running app with the network log read; `pnpm check:restore`'s
+comparison run against a local backup; the `expert` review.
+
+**Commit message:** `feat(backup): skip a pre-restore save that a backup already holds`.
+
 ## Phases 36–40 — Retired
 
 Retired as superseded by feedback F28 (user, 2026-10-20/22): the theme set
@@ -1402,13 +2015,13 @@ This register covers every implementation/test path declared by two or more task
 | `db-breakdown-regression` | `src/lib/db/scratch-breakdowns.test.ts` | 101, 103, 105, 120 |
 | `db-command-harness` | `src/lib/db/inbox-operations.test.ts` | 120 creates; 121, 123, 124, 209 extend |
 | `copy` | `src/lib/copy/inbox-triage.ts`; `src/lib/copy/inbox-triage.test.ts` | 128, 138, 140, 141, 143, 144, 147, 148, 150, 151, 153, 154, 157, 160, 162, 210 |
-| `global-theme` | `src/app/globals.css` | 129, 138, 140, 141, 143, 144, 147, 148, 150, 151, 153, 154, 157, 160, 162, 176A, 179A, 210, 211; THEMES; feedback lane 241, 243–248; 258 (R3 loop, BK-4 lamp); Phase 57: 279, 281, 282 |
-| `triage-state` | `src/stores/triage-store.ts`; `src/stores/triage-store.test.ts` | 127, 130, 134, 141, 150, 161, 163, 209, 212, 250 |
+| `global-theme` | `src/app/globals.css` | 129, 138, 140, 141, 143, 144, 147, 148, 150, 151, 153, 154, 157, 160, 162, 176A, 179A, 210, 211; THEMES; feedback lane 241, 243–248; 258 (R3 loop, BK-4 lamp); Phase 57: 279, 281, 282; Phase 61: 292 (the removed windows' hidden-theme CSS), 294 (the empty cell under the pointer) |
+| `triage-state` | `src/stores/triage-store.ts`; `src/stores/triage-store.test.ts` | 127, 130, 134, 141, 150, 161, 163, 209, 212, 250; Phase 61: 291 (the idea request) |
 | `triage-preferences` | `src/stores/triage-preferences-store.ts`; `src/stores/triage-preferences-store.test.ts` | 127, 130, 132, 250 |
 | `breakdown-component` | `src/components/triage/breakdown-panel.tsx` | 132, 136, 137, 138, 139, 140, 142, 143, 145, 147, 148, 159, 160, 161, 162, 176A, 179A, 210, 211 (conditional); BREAKDOWN, ARCHIVE, 245, 233 (offline source); Phase 51: 253, 254 |
 | `breakdown-component-test` | `src/components/triage/breakdown-panel.test.tsx` | 101 plus every `breakdown-component` writer; Phase 51: 253, 254 |
-| `workspace-component` | `src/components/triage/triage-workspace.tsx` | 129, 136, 137, 139, 140, 141, 145, 149, 152, 155, 159, 160, 161, 163, 171A, 176A, 179A, 209 (handoff extraction), 210, 212; POOL, BREAKDOWN, STAGING, PLACE, ARCHIVE; 230 (orphan path), 245, 246; Phase 51: 253 (conditional), 254 |
-| `workspace-component-test` | `src/components/triage/triage-workspace.test.tsx` | 101 plus every `workspace-component` writer; 230, 245, 246; Phase 51: 253 (conditional), 254; Phase 55: 272 |
+| `workspace-component` | `src/components/triage/triage-workspace.tsx` | 129, 136, 137, 139, 140, 141, 145, 149, 152, 155, 159, 160, 161, 163, 171A, 176A, 179A, 209 (handoff extraction), 210, 212; POOL, BREAKDOWN, STAGING, PLACE, ARCHIVE; 230 (orphan path), 245, 246; Phase 51: 253 (conditional), 254; Phase 61: 291 (the idea request) |
+| `workspace-component-test` | `src/components/triage/triage-workspace.test.tsx` | 101 plus every `workspace-component` writer; 230, 245, 246; Phase 51: 253 (conditional), 254; Phase 55: 272; Phase 61: 291 |
 | `pool-component` | `src/components/triage/scratch-pool.tsx` | 130, 136, 141, 144, 161, 210, 212 (conditional); POOL |
 | `pool-component-test` | `src/components/triage/scratch-pool.test.tsx` | 101 plus every `pool-component` writer |
 | `staging-component` | `src/components/triage/staging-zone.tsx`; `src/components/triage/staging-zone.test.tsx` | 133, 142, 145, 146, 147, 148, 176A; STAGING, 246 |
@@ -1437,50 +2050,54 @@ This register covers every implementation/test path declared by two or more task
 | `completion-hook-test` | `src/hooks/use-can-archive-scratch.test.ts` | 101, 159, 160 |
 | `archive-coordinator` | `src/hooks/use-archive-scratch.ts`; `src/hooks/use-archive-scratch.test.ts` | 161, 162, 171A |
 | `runtime-fixture-test` | `src/components/layout/grid-runtime.test.tsx` | 101, 163; proposed P31-R01 only after Q03 repair approval; 244, 248, 249; Phase 51: 252, 253 (conditional) |
-| `saas-db-tests` | `supabase/tests/helpers/*`; `supabase/tests/coverage.db.test.ts` | 213, 216, then every task that adds a database function; Phases 52–54: 256, 257, 260, 261, 265; Phase 58: 283 |
+| `saas-db-tests` | `supabase/tests/helpers/*`; `supabase/tests/coverage.db.test.ts` | 213, 216, then every task that adds a database function; Phases 52–54: 256, 257, 260, 261, 265; Phase 58: 283; Phase 62: 296, 297 |
 | `saas-zod` | `src/lib/db/schema.ts`; `src/lib/db/schema.test.ts`; `src/lib/db/boundary-cases.ts`; `src/lib/db/command-schemas.ts` (Inbox command schemas) | 214; 274; Phase 58: 284 |
 | `saas-snapshot` | `src/lib/db/snapshot-store.ts` and test | 217, 226, 227, 231, 233; 256 (parser test), 258 (`backup` value) |
-| `saas-store` | `src/lib/db/supabase-store.ts` and test | 226, 227, 231, 232, 233, 249 (no-op removal); 274; Phase 58: 284; Phase 60: 286 (a restore's unknown outcome waits for the refetch) |
-| `saas-datastore` | `src/lib/db/datastore.ts` | 226, 227, 228, 230; 249, 243 (development-only injection wrapper); 274; Phase 58: 284 |
+| `saas-store` | `src/lib/db/supabase-store.ts` and test | 226, 227, 231, 232, 233, 249 (no-op removal); 274; Phase 58: 284; Phase 60: 286 (a restore's unknown outcome waits for the refetch); Phase 61: 291 (the offline toast's language), 292 (`searchAll()`) |
+| `saas-datastore` | `src/lib/db/datastore.ts` | 226, 227, 228, 230; 249, 243 (development-only injection wrapper); 274; Phase 58: 284; Phase 61: 291 (`ReportOption`), 292 (the `searchAll()` result) |
 | `saas-dexie` | `src/lib/db/indexeddb.ts` | 226, 227, 230; 249 if Phase 46 has not removed the file |
 | `saas-dnd` | `src/hooks/use-dnd.ts` | 227, 232; 248, 249; Phase 60: 286 (the built-in flag in `DragActiveItem`), 287 (no drag from a busy card), 288 (keyboard drag by `Space`) |
-| `saas-bit-detail` | `src/components/bit-detail/bit-detail-popup.tsx` | 227, 232; Phase 51: 252 (unavailable Bit); Phase 55: 271; Phase 60: 286 (Move to Trash), 287 (the title-focus intent), 290 (the window menu) |
+| `saas-bit-detail` | `src/components/bit-detail/bit-detail-popup.tsx` | 227, 232; Phase 51: 252 (unavailable Bit); Phase 55: 271; Phase 60: 286 (Move to Trash), 287 (the title-focus intent), 290 (the window menu); Phase 61: 292 (focus on one step) |
 | `saas-env-example` | `.env.local.example` | 213, 217, 236; 255 |
 | `saas-session` | `src/lib/auth/session.ts` | 228, 235, 236, 238; 249 (stops passing the reserved block); 266 (cancel) |
 | `saas-frame` | `src/components/layout/app-frame.tsx` and test | 228, 234, 235, 236, 238; Phase 51: 252 (shared screen block); 262 (restoring screen mount), 266 (deletion-grace dialog) |
-| `saas-sidebar` | `src/components/layout/sidebar.tsx`; `src/components/layout/account-button.tsx` | 232 (kept toast in `sidebar.tsx`), 234, 235; 248 (Home button and order); Phase 51: 252 (disabled `+`); Phase 52: 258 (`Backup` button; app lane in parallel, so 258 merges `main` when it starts and the lane that merges second resolves the conflict); Phase 60: 286 (no delete target while a built-in card is dragged), 289 (the Pencil removed), 290 (the built-in menu) |
-| `saas-providers` | `src/app/providers.tsx` | 228, 232; 244 (Toaster position, colour, stack limit) |
+| `saas-sidebar` | `src/components/layout/sidebar.tsx`; `src/components/layout/account-button.tsx` | 232 (kept toast in `sidebar.tsx`), 234, 235; 248 (Home button and order); Phase 51: 252 (disabled `+`); Phase 52: 258 (`Backup` button; app lane in parallel, so 258 merges `main` when it starts and the lane that merges second resolves the conflict); Phase 60: 286 (no delete target while a built-in card is dragged), 289 (the Pencil removed), 290 (the built-in menu); Phase 61: 292 (the launcher button, the `+`'s focus and held `Enter`); Phase 62: 296 (one look for the built-in entries) |
+| `saas-providers` | `src/app/providers.tsx` | 228, 232; 244 (Toaster position, colour, stack limit); Phase 61: 291 (the create dialogs' host), 292 (the launcher) |
 | `aging-and-cards` | `src/components/grid/bit-card.tsx`, `node-card.tsx` and tests; `src/lib/utils/aging.ts`, `completion.ts` | Phase 55: 271, 272 |
 | `node-type` | `src/lib/db/schema.ts` (`Node`) and every `Node` test factory | Phase 56: 274 adds `favoriteOrder`; Phase 55 tasks that add factories carry it after merging `main` |
-| `feedback-copy` | `src/lib/copy/feedback.ts` | 228, 232, 235, 236, 238; 244 (creates it if first), 245; Phase 51: 252; 258, 262, 266; Phase 55: 267; Phase 56: 275 (if the daily entry line lives there); Phase 60: 285, 286, 290 |
+| `feedback-copy` | `src/lib/copy/feedback.ts` | 228, 232, 235, 236, 238; 244 (creates it if first), 245; Phase 51: 252; 258, 262, 266; Phase 55: 267; Phase 56: 275 (if the daily entry line lives there); Phase 60: 285, 286, 290; Phase 61: 291, 295 |
 | `saas-db-types` | `src/lib/db/database.types.ts` (generated) | 214 and every task that adds a migration; 256, 260, 265; 274; Phase 58: 283 |
-| `saas-supabase-config` | `supabase/config.toml`; `supabase/seed.sql` | 213, 229, 236; 255 (Vault and edge secrets from `.env.local`); 256 (`[db.vault]` removed, Vault entries by a local script) |
+| `saas-supabase-config` | `supabase/config.toml`; `supabase/seed.sql` | 213, 229, 236; 255 (Vault and edge secrets from `.env.local`); 256 (`[db.vault]` removed, Vault entries by a local script); Phase 62: 296 (`seed.sql`) |
 | `inbox-copy-saas` | `src/lib/copy/inbox-triage.ts` | 227, 230 (orphan copy); 245, 246, 247 |
 | `saas-hooks` | the 17 hook files of Task 226 | 226, 227, 230; 245 (`use-scratch-breakdowns.ts`), 246 (`use-staged-candidates.ts`), after Phase 45; Phase 55: 271 (`use-global-urgency.ts`), 272 (the aging hook) |
 | `state-switch` | the development state switch (feedback F30) | 243 creates it; 231, 233 extend it; 245–247 consume it; 258, 262, 266 extend it; Phase 57: 280 (the language switch in the panel); Phase 58: 284 (the injection wrapper); Phase 60: 286 (a `not_found` answer for the restore injections) |
 | `cross-lane` | `package.json`; `pnpm-lock.yaml`; `src/lib/constants.ts` | Phase 55: 268 (Next.js), 272 (aging thresholds) (Phase 56's 273, the CLI, removed 2026-12-12); earlier: 213, 217, 230, 239 (`APP_NAME`) and the feedback lane (243 `DISPLAY_DELAY_MS`, 248 `APP_NAME` and breadcrumb timings), which may run at the same time. Mutex rule 1 cannot serialize two worktrees; the lane that merges second resolves the conflict when it merges `main`; Phase 59: 276 (Next.js, only if needed); Phase 57: 277 (`playwright`), 279 (`pretendard`) |
 | `feedback-status` | `src/components/feedback/*`; `src/hooks/use-display-delay.ts` and tests | 243 creates; 232 (group-3 loader), 245–248 consume |
 | `color-theme` | `src/lib/color-themes.ts`; `src/stores/color-theme-store.ts` and test; `src/components/layout/color-theme-toggle.tsx`; `src/app/layout.tsx` | 241; 239 (`layout.tsx` metadata); Phase 57: 278 (with `color-theme-provider.tsx`, `src/app/providers.tsx`, `theme-toggle.tsx`, `sidebar.tsx`), 279 and 280 (`layout.tsx`: fonts, `lang`) |
-| `grid-shell` | `src/components/layout/grid-runtime.tsx`; `src/components/layout/breadcrumbs.tsx`; `src/components/layout/breadcrumb-deadline.tsx`; `src/components/grid/grid-view.tsx`; `src/hooks/use-grid-actions.ts`; `src/lib/grid-dnd.ts` and their tests | 244 (`grid-runtime.tsx`), 248, 249, and any SaaS task that names one of them; Phase 51: 251 (`grid-view.tsx`), 252 (`grid-runtime.tsx`, `breadcrumbs.tsx` conditional), 253 (`grid-runtime.tsx`); Phase 55: 267, 270 (`grid-runtime.tsx`), 272 (`grid-view.tsx`); Phase 60: 286 (`grid-runtime.tsx`, `use-grid-actions.ts`, `grid-view.tsx` drag data), 287, 288 (`grid-view.tsx`, `grid-cell.tsx`), 289 (`grid-runtime.tsx`, `grid-cell.tsx`; edit mode removed with `edit-mode-store.ts`, `edit-mode-overlay.tsx`, `use-breadcrumb-reveal.ts`) |
+| `grid-shell` | `src/components/layout/grid-runtime.tsx`; `src/components/layout/breadcrumbs.tsx`; `src/components/layout/breadcrumb-deadline.tsx`; `src/components/grid/grid-view.tsx`; `src/hooks/use-grid-actions.ts`; `src/lib/grid-dnd.ts` and their tests | 244 (`grid-runtime.tsx`), 248, 249, and any SaaS task that names one of them; Phase 51: 251 (`grid-view.tsx`), 252 (`grid-runtime.tsx`, `breadcrumbs.tsx` conditional), 253 (`grid-runtime.tsx`); Phase 55: 267, 270 (`grid-runtime.tsx`), 272 (`grid-view.tsx`); Phase 60: 286 (`grid-runtime.tsx`, `use-grid-actions.ts`, `grid-view.tsx` drag data), 287, 288 (`grid-view.tsx`, `grid-cell.tsx`), 289 (`grid-runtime.tsx`, `grid-cell.tsx`; edit mode removed with `edit-mode-store.ts`, `edit-mode-overlay.tsx`, `use-breadcrumb-reveal.ts`); Phase 61: 291 (`grid-runtime.tsx`, creates through the owner), 292 (`grid-runtime.tsx`), 294, 295 (`grid-view.tsx`, `grid-cell.tsx`, `use-breadcrumb-reveal.ts`) |
 | `toast-anchor` | `src/hooks/use-toast-anchor.ts` and test; `src/stores/toast-anchor-store.ts` | 244 creates; 248 extends; Phase 60: 285 (the Toast place setting) |
-| `toast-helper` | `src/lib/feedback/toast.tsx`, `src/lib/feedback/write-failure-toast.ts` and tests | Phase 57: 282; Phase 60: 285 (action rows, timer), 286 (the Move to Trash rows, the rolled-back trash toast's language and key) |
+| `toast-helper` | `src/lib/feedback/toast.tsx`, `src/lib/feedback/write-failure-toast.ts` and tests | Phase 57: 282; Phase 60: 285 (action rows, timer), 286 (the Move to Trash rows, the rolled-back trash toast's language and key); Phase 61: 291 (create toasts, a button without the timer) |
 | `item-menus` | the menu model (`src/lib/menus/*`), the card menu component, `src/components/ui/context-menu.tsx` and tests | Phase 60: 287 creates; 288, 289, 290 extend |
-| `visual-compare-maps` | `scripts/visual-compare/maps/grid.json`, `parts.json`; `scripts/visual-compare/run.mjs` | Phase 57: 277 creates; 281, 282; Phase 60: every task that moves a pairing label, adds a part or adds its scenes (Phase 57 mi-1); 287 adds the right-click step to `run.mjs` |
-| `grid-page-hosts` | `src/app/(grid)/page.tsx`; `src/components/layout/node-grid-body.tsx`; `src/components/layout/add-flow-context.tsx` | Phase 60: 287 (the Edit Node dialog fed by the menu), 289 (the empty-cell create by kind; edit mode removed) |
+| `visual-compare-maps` | `scripts/visual-compare/maps/grid.json`, `parts.json`; `scripts/visual-compare/run.mjs` | Phase 57: 277 creates; 281, 282; Phase 60: every task that moves a pairing label, adds a part or adds its scenes (Phase 57 mi-1); 287 adds the right-click step to `run.mjs`; Phase 61: 291 to 295; Phase 62: 296 (Home without the built-in cards) |
+| `grid-page-hosts` | `src/app/(grid)/page.tsx`; `src/components/layout/node-grid-body.tsx`; `src/components/layout/add-flow-context.tsx` | Phase 60: 287 (the Edit Node dialog fed by the menu), 289 (the empty-cell create by kind; edit mode removed); Phase 61: 291 (`add-flow-context.tsx`, if the owner needs it), 294 |
 | `cross-lane-tooling` | `tsconfig.json`; `vitest.config.ts`; the ESLint config; `package.json` scripts and the Deno pin | 255. The app lane may also touch these; the lane that merges second resolves the conflict when it merges `main` |
-| `backup-edge` | `supabase/functions/backup/*`; `supabase/functions/_shared/*` and tests | 255 creates; 257, 261; 275 |
+| `backup-edge` | `supabase/functions/backup/*`; `supabase/functions/_shared/*` and tests | 255 creates; 257, 261; 275; Phase 62: 297 |
 | `backup-client` | `src/lib/backup/backup-client.ts`; `src/hooks/use-backup.ts`; `src/components/layout/backup-button.tsx`; `src/components/layout/backup-dialog.tsx` and tests | 258 creates; 262 extends; 275 |
 | `backup-constants` | `EDGE_REQUEST_TIMEOUT_MS` in `src/lib/constants.ts` (the `cross-lane` row) | 258 |
 | `privacy-page` | `public/privacy.html` | 240; 258 (backup paragraph) |
-| `ui-parts` | `src/components/ui/*`; `src/components/feedback/app-toaster.tsx`, `toast-part.tsx`, `status-icon.tsx`, `pending-loader.tsx`; `src/components/shared/date-first-deadline-picker.tsx`; `src/app/dev/parts/*`; `src/app/parts.css` and their tests | Phase 57: 279 creates the catalog route; 281, 282; Phase 60: 285 (toast), 287 (context menu, menu rows), 290 (Trash item menu specimen, confirms) |
+| `ui-parts` | `src/components/ui/*`; `src/components/feedback/app-toaster.tsx`, `toast-part.tsx`, `status-icon.tsx`, `pending-loader.tsx`; `src/components/shared/date-first-deadline-picker.tsx`; `src/app/dev/parts/*`; `src/app/parts.css` and their tests | Phase 57: 279 creates the catalog route; 281, 282; Phase 60: 285 (toast), 287 (context menu, menu rows), 290 (Trash item menu specimen, confirms); Phase 61: 291 (toast), 292 (the overflow cue), 295 (the question and the notice) |
 | `locale` | `src/lib/locale/*`; `src/stores/locale-store.ts`; the resource shape in `src/lib/copy/*` and their tests | Phase 57: 280 creates; 281, 282 use the resources |
+| `quick-capture` | `src/components/quick-capture/*`; `src/stores/quick-capture-store.ts`; `src/lib/dialog-layer.ts` | Phase 61: 291 (the dialogs' host), 292 (the palette removed) |
+| `launcher` | `src/components/launcher/*`; `src/lib/utils/launcher-results.ts`; `src/lib/copy/launcher.ts`; `src/hooks/use-search.ts` | Phase 61: 292 creates; 293 |
+| `quick-add` | `src/components/grid/quick-add-field.tsx`; `src/hooks/use-grid-roving-focus.ts`; `src/components/grid/onboarding-hints.tsx` | Phase 61: 294 creates the field; 295 |
+| `create-owner` | the create hook, the dialogs' host and `src/app/calendar/layout.tsx` | Phase 61: 291 creates; 292, 293, 294 use it |
 | `reserved-cells` | `BREADCRUMB_RESERVED_CELLS` in `src/lib/db/supabase-calls.ts` (the static top-left block) | 227, 228 read it; 249 deleted it and stopped passing it |
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** none planned. Visual stage bundle 2 (Phase 60) closed on 2026-12-23; bundle 3 (from PROMOTION_MAP phase 3, Launcher and quick add, with the DB-lane phase of its §4) is planned by its own `/craft-docs`. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
-- **Next unallocated numbers:** Phase 61 / Task 291. Phases 42–60 and
-  Tasks 213–290 are allocated (Phase 59 and Task 276 conditional, not
+- **Next planned implementation phase/task:** Phase 61 / Task 291 (app lane) and Phase 62 / Task 296 (db lane), side by side. Bundle 4 (from PROMOTION_MAP phase 4, the create and edit dialog) is planned by its own `/craft-docs`. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
+- **Next unallocated numbers:** Phase 63 / Task 298. Phases 42–62 and
+  Tasks 213–297 are allocated (Phase 59 and Task 276 conditional, not
   created; Task 273 removed);
   retired Phases 36–40 and Tasks 180–208 keep their numbers; none may be
   reused for another meaning.

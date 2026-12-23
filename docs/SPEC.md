@@ -613,11 +613,13 @@ a Node's Grid).
 - **What it makes.** Always the kind the Grid takes by default, whichever half
   the cell is in: a project on Home, a task inside a project. It lands in that
   cell; if something took it meanwhile, in the nearest empty one. No deadline
-  and no priority; a task has the create dialog's default icon.
-- **Default project look** (mockup DECISION, user 2026-11-24): icon `Cells`,
-  and the palette colour after the one of the account's most recently created
-  ordinary Node, the first colour when there is none. The launcher uses the
-  same. The icon is drawn with a similar icon of the app's set until the card
+  and no priority.
+- **Default look** (mockup DECISION, user 2026-11-24): a project gets the icon
+  `Cells` and the palette colour after the one of the account's most recently
+  created ordinary Node, the first colour when there is none or when that colour
+  is not in the palette (the demo projects' are not). A task gets the icon
+  `ListTodo`, until the card family phase takes task icons off the screen. The
+  launcher uses the same. The icon is drawn with a similar icon of the app's set until the card
   family phase brings the board's drawing. The create dialog keeps its own
   defaults until its phase.
 - **The field.** It shows 프로젝트 이름 or 할 일 이름 (Grid-5, Grid-6) while
@@ -628,7 +630,8 @@ a Node's Grid).
   task is stored in its one cell and its card is drawn as today (interim rule,
   user 2026-12-24).
 - **`Enter`** creates; on an empty field it does nothing, and during Hangul
-  composition it only ends the composition. The focus goes to the new card.
+  composition it only ends the composition. The focus goes to the new card. One
+  field makes one item, whatever follows its `Enter`.
 - **`Esc`** closes an empty field and leaves nothing. With text it asks 쓰던
   글을 지울까요? (Grid-1, Grid-2) with 취소, which has the focus and goes back to
   the field, and 지우기.
@@ -636,16 +639,26 @@ a Node's Grid).
   step back in the history) creates the item when there is text and closes the
   field when there is none. A press on a card or a button also does its own
   action; a press on another empty cell does nothing more, so no new field
-  opens there (user, 2026-12-24). Another browser tab or window is not
-  leaving. Nothing is kept as a draft.
+  opens there (user, 2026-12-24). A syllable still being composed is taken with
+  the rest. Another browser tab or window is not leaving. Nothing is kept as a
+  draft.
 - **Too long a title** (project 100, task 200) is never cut: a line under the
-  field says why (메뉴-16), `Enter` creates nothing, and a press outside only
-  shows the line.
+  field says why (메뉴-16).
+- **When nothing can be created** from the text in the field (too long a title,
+  or offline; an empty field closes as always) the field holds
+  its text: `Enter`, a press outside, `Tab` and `Cmd+K` show the reason (the line,
+  or the offline toast), leave the focus in the field and do nothing else. A
+  press on a card or a button does not act either; only the toasts can still be
+  pressed (Undo, 열기, their close), and the field stays as it is, unless what was
+  pressed leaves the page. `Esc` asks as above. A step
+  back in the history still leaves the page, and the text goes with it.
 - **Failure.** The card appears at once ([Write feel](#write-feel) group 1). A
   create that is rolled back puts the field back in its cell with its text,
-  when that Grid is still shown, the cell is still empty and no other field is
-  open; its toast shows either way. Offline nothing is sent: the field stays
-  open with its text and the offline toast shows.
+  when that Grid is still shown, the cell is still empty, no other field is
+  open, no dialog, menu, launcher or task window is open and nothing is dragged;
+  otherwise only its toast shows, which names the title. The toast shows either
+  way.
+- While a field is open the first-visit hints of an empty Home are hidden.
 - When the Grid becomes unavailable the field closes with the other create
   surfaces and creates nothing (ST30).
 
@@ -655,7 +668,8 @@ Mockup DECISION "Quick add details" (user, 2026-11-22). The first time a device
 shows the Grid of a level 2 Node, a dialog over the blurred screen says 더 이상
 하위 프로젝트를 만들 수 없어요 (Grid-26) with one line on focusing on tasks
 (Grid-27) and 확인 (Grid-4), which has the focus. It waits while a dialog, a
-task window or a menu is open. Closing it in any way marks it as seen in
+task window or a menu is open. Closing it in any way gives the focus to the
+Grid's stop and marks it as seen in
 `localStorage` (a device mark, no domain data: `CLAUDE.md` Rule 1), so it shows
 once per device, whatever the account (user, 2026-12-24). Without storage it
 shows once per page load.
@@ -911,10 +925,13 @@ Search), which stay until it lands.
 
 **Opening and closing.**
 - `Cmd+K` (`Ctrl+K`) on any page, or the sidebar's magnifier button. An open
-  menu closes first; the `+` surface closes too. While a card is dragged, or a
-  modal dialog is open (a create, edit, account or backup dialog, a question,
-  the idea window), `Cmd+K` does nothing (Phase 60 mi-17). Over a task window
-  it opens above it.
+  menu or small popover closes first (an item's menu, the `+` surface, the
+  Calendar's `+`, a date picker). `Cmd+K` does nothing while something is
+  dragged, on the Ideas page too, or while a modal dialog or a blocking screen
+  is open: a create, edit, account or backup dialog, a question, the idea
+  window, the restoring and narrow-window screens, the deletion-grace dialog
+  (Phase 60 mi-17). A task window is not one of them: the launcher opens above
+  it.
 - It stands near the top of the window, centred, 640px wide, with no veil: the
   page behind stays visible. The input has the focus.
 - `Esc` closes it, and so does a press outside, which does nothing else. With
@@ -922,6 +939,12 @@ Search), which stay until it lands.
   instead (P3-6). What was typed is not kept and nothing is asked. Closed
   without opening anything, it gives the focus back to what had it, the task
   window under it included (Phase 60 mi-14).
+- Its targets belong to the page it was opened on, so it closes, making nothing,
+  when that page changes under it (a step back in the history, 열기 on a toast)
+  or its Grid becomes unavailable. A change of the path or of `?bit=` counts, so
+  a step back that takes away the task window under it closes it too.
+- A held key acts once, `↑` and `↓` aside, and the `Enter` that opened a window
+  never submits it.
 - The digits are text; `1` and `2` are no shortcuts any more (P3-5).
 
 **Empty input** (P3-1): the group 동작 with 아이디어 추가 (selected),
@@ -933,7 +956,8 @@ in it: they store no edit time (user, 2026-12-24).
 each with up to 5 rows and then "{종류} {n}개 더 보기" (런처-37), which shows the
 rest of that group in place; order inside a group: SCHEMA Key Queries, Text
 search. An action joins 동작 when its name contains the query. The matched
-letters are marked. After the results always come three rows: "'{이름}'
+letters are marked. The rows always belong to the text in the input: `Enter`
+acts on nothing that was found for an earlier text. After the results always come three rows: "'{이름}'
 아이디어로 추가", "… 프로젝트로 추가", "… 할 일로 추가" (안내-3 to 안내-5),
 the query being the title; with no result, 찾는 항목이 없어요 (안내-73) stands
 above them. Selected at first: the first result, otherwise the first action
@@ -951,14 +975,18 @@ stays in the input, and a dimmed row's reason is part of its name.
 **Opening a result** (P3-4; `Enter` or a click): a project opens its Grid; a
 task its Grid with its task window; a step the task window with the focus on
 that step (the ordinary focus ring; no new look); an idea the Ideas page with
-that idea selected. What opens takes the focus, as `Enter` on a card does. The
-Ideas page's leave question comes first where it applies.
+that idea selected, from any page. What opens takes the focus, as `Enter` on a
+card does, and so does what was already on screen (the Grid in view, the open
+task window). Leaving the Ideas page asks its leave question first; on the Ideas
+page an idea does what pressing it in the list does, questions and locks
+included.
 
 **Actions** (P3-6; P4-6; user, 2026-12-24). At the right end each says where
-the item goes: "{이름}에 추가" with the name bold (런처-7), 홈 with its icon, or
-상위 프로젝트 고르기 with `Tab` (런처-38).
+the item goes: "{이름}에 추가" with the name bold (런처-7), 홈에 추가 with the
+home icon before it, or 상위 프로젝트 고르기 with `Tab` (런처-38).
 - `Enter` on an action opens the window that the same row of the `+` surface
-  opens: the idea window, or the create dialog.
+  opens: the idea window, or the create dialog. On the Calendar the task dialog
+  opens with no parent chosen, whatever the Pool shows.
 - `Tab` on an action puts it before the input as a chip and the typed text
   becomes the title. On any other row `Tab` does nothing.
 - With a chip the list shows what `Enter` will make, and under it 자세히
@@ -985,13 +1013,13 @@ mounts the same list in its Parent field.
 | Home | Home | asks for a parent |
 | A level 0 or 1 Node's Grid | that Grid | that Grid |
 | A level 2 Node's Grid | dimmed: 이미 가장 깊은 층이에요 (공통-34) | that Grid |
-| Ideas, Archive, Trash | Home | asks for a parent |
-| Calendar | Home | the Node its Pool is drilled into, when the parent selector offers it; otherwise asks |
+| Ideas, Archive, Trash, Calendar | Home | asks for a parent; on the Calendar whatever its Pool shows (user, 2026-11-15: creating is separate from the Pool) |
 | An unavailable Grid | dimmed: 이 프로젝트는 열 수 없어요 (상태-40), since no write starts there (ST30) | the same |
 
 An idea always goes to Ideas. A target Grid with no empty cell dims its row
 with 빈 칸이 없어요 (P4-5), and a title over the kind's limit (project 100,
-task and idea 200) dims it with 제목을 {n}자 이하로 줄여 주세요 (메뉴-16); it is
+task and idea 200; the task dialog's title field takes 200 from Phase 61 too, as
+P4-3 says, not 100) dims it with 제목을 {n}자 이하로 줄여 주세요 (메뉴-16); it is
 never cut. The cell is the dialog creates' ([Quick
 Capture](#quick-capture--entry-surface-modal--not-a-route), Placement).
 
@@ -1027,10 +1055,11 @@ the Explorer search navigate to the general Grid route.
 
 - **Trigger:** Sidebar `+` button. Anchored popover that slides/fades in next to the `+` (not a centered modal). Visual realization: `docs/recipes/quick-capture-entry-surface-visual-recipe.md`.
 - **Structure:** Two intent groups — **Ideas** (Scratch) and **Create** (Node, Bit). Scratch is the primary action by position. The surface may show an optional surface-level `Cmd+K` launcher hint; the Scratch row itself carries no per-row shortcut.
-- **Focus and held keys (from Phase 61):** closed without choosing a row, the surface gives the focus back to the `+` (Phase 60 mi-14), and an `Enter` held on the `+` opens it once (mi-29). Its redraw belongs to the sidebar phase.
+- **Focus and held keys (from Phase 61):** closed without choosing a row, the surface gives the focus back to the `+` (Phase 60 mi-14), and an `Enter` held on the `+` opens it once (mi-29); the Calendar's `+` does the same. Its redraw belongs to the sidebar phase; its footer names the launcher.
+- **One host for the create dialogs (from Phase 61).** The dialogs open over any page, with a kind and, from the launcher, a title and a parent filled in; with a parent filled in the task dialog is that of its Grid, deadline field included. They close, creating nothing, when the page under them changes (a step back in the history; the path or `?bit=`) and when its Grid becomes unavailable, as each page's own do until then.
 - **Scratch:** Opens a centered one-line capture modal ("Capture your ideas..."). Captured Scratch is a Bit parented to the Inbox Node (icon `"sparkles"`, `x=0,y=0` sentinel); routed to Inbox regardless of current location; no parent/cell selection in fast capture. Capture never navigates. After a capture succeeds the modal closes by itself after a short delay; the delay waits while the pointer is over the panel and starts when it leaves, also when the pointer was already over the panel as the success state began (stabilization ST10, ISSUE-16-03). If the Inbox workspace is mounted, the new Scratch becomes selected after the capture surface closes; see [Scratch Pool](#scratch-pool) New capture.
 - **Create (Node/Bit):** Open the **existing** create dialogs (`create-node-dialog.tsx` / `create-bit-dialog.tsx`; create-modal redesign is out of scope). Context rules: L0/global `Bit` opens a parent selector (no direct L0 Bit); inside a Node, `Bit` uses the current Node; Level 3 is Bit-only.
-  - **Outside a Grid** (R23, Phase 55): L0, the Inbox and Archive pages (`/grid/<id>` of a system Node) and the Calendar routes are outside an ordinary Grid. There a new Node goes to L0 (Home), with L0's rules (its level, its Grid and the no-empty-cell `{target}` `Home`), and a Bit needs a parent: the Calendar uses the Node its Pool is drilled into when that Node passes the parent selector's rule (below), otherwise the parent selector opens with no parent. A system Node is never the parent of a dialog create (a Scratch is made only by Scratch capture).
+  - **Outside a Grid** (R23, Phase 55): L0, the Inbox and Archive pages (`/grid/<id>` of a system Node) and the Calendar routes are outside an ordinary Grid. There a new Node goes to L0 (Home), with L0's rules (its level, its Grid and the no-empty-cell `{target}` `Home`), and a Bit needs a parent: the Calendar uses the Node its Pool is drilled into when that Node passes the parent selector's rule (below), otherwise the parent selector opens with no parent. A system Node is never the parent of a dialog create (a Scratch is made only by Scratch capture and, from Phase 61, by the launcher).
   - **Parent selector** (R23): lists only live ordinary Nodes, levels 0–2: system Nodes and trashed or archived Nodes (and the Nodes below them) are left out.
   - **Placement** (P4-5, Phase 55): the Grid is read as two halves of 9 columns. A new Node takes the first empty cell of the left half (columns 0–8) in reading order (row by row from the top, left to right in a row); a new Bit, of the right half (columns 9–17). Only when its half is full does it take the first empty cell of the other half in the same order; when both are full the dialog shows the no-empty-cell line. This holds for every dialog create (`+`, the Calendar) and every launcher create (from Phase 61); a create from the empty-cell menu, New Node here / New Bit here, and quick add keep their cell, and server placement (restore, unarchive, promotion, system Nodes, Inbox placement) is unchanged. The toast after a create comes in Phase 61 ([Toasts](#toasts), Create toasts), the NEW mark of a new card with the card family phase, and the `+` surface's dimmed rows on a full Grid with the sidebar phase.
   - **Fit** (R24 interim, Phase 55): the Node and Bit create and edit dialogs keep their title and their buttons in view at 1024px wide and in a 968px-tall content area (1920×1080); when the fields are taller, only the fields between them scroll, with the scrollbar chrome hidden. The redesign of these dialogs waits for the P4 phase.
@@ -2349,7 +2378,8 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   keeps its own item, so it never merges, and stays 6 seconds with no line
   timer, since nothing is lost when it goes. The idea window keeps its own
   success line until its phase. The Inbox placements, promotion and the demo
-  seed raise none.
+  seed raise none. A create attempt while offline raises one offline toast, never two.
+  Every toast a create raises, from a dialog too, is in the device language.
 - **Bursts** (F13): one toast per kind. A repeat of the same kind while it is
   visible updates its text to the counted form and restarts its time;
   different kinds stack, at most three. There is no separate grouping window.

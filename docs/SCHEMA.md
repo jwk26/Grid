@@ -1595,8 +1595,10 @@ simply be repeated. In one transaction it:
      user 2026-11-22): system Nodes are never on a Grid. A missing one is
      created with `hidden_from_grid` true at `x = 0`, `y = 0`; an existing one
      whose `hidden_from_grid` is false is set to true, keeping its `x` and
-     `y`, with `version + 1` and no `mtime` change (a system Node has no age);
-     when nothing needs changing nothing is written. No cell is picked, so a
+     `y`; a trashed or archived one returns to active and is hidden in the same
+     write. Each is one write with `version + 1`; `mtime` changes only when the
+     Node returns to active, as today. When nothing needs changing nothing is
+     written. No cell is picked, so a
      full L0 Grid no longer skips a system Node. The rule runs at every entry,
      so it reaches accounts made before it and an account just replaced by
      `restore_account()` from an older file (the app enters again after a
@@ -1765,7 +1767,8 @@ rule changes every fingerprint once, as an added column does.
   metadata (`x-amz-meta-fingerprint`), so a restore can tell which kept files
   hold the current state without reading them. An older file has none and never
   matches; its own `fingerprint` key follows the older rule, so it could not
-  match either. `scripts/backup-ops/copy-account.mjs` carries it to the new key.
+  match either. After a recovery into a new project no copied file matches,
+  since every row then has a new `user_id`: a save is made.
 
 **Status** (`backup_status`):
 
@@ -1820,9 +1823,15 @@ rule changes every fingerprint once, as an added column does.
    when one of them holds the same state (user, 2026-12-04): trying several
    backups in a row then never pushes the true "before" state out of the 5
    pre-restore files. **A file in the current UTC date's slot never counts**,
-   since the next run of that day overwrites it and the state would be lost
-   (found at the bundle 3 `/craft-docs`, 2026-12-24). When a listing or a
-   metadata read fails, or no file matches, the save is made as before.
+   since the next run of that day overwrites it and the state would be lost,
+   **nor does an older daily file that the next prune would remove**: it counts
+   only if `planPrune` still keeps it with today's and tomorrow's dates added,
+   since today's file may be there already (all found at the bundle 3
+   `/craft-docs`, 2026-12-24). When a listing or a metadata read fails,
+   or no file matches, the save is made as before. The skip is a saving, not a
+   promise: whatever changes the account between two restores (the trash cleanup
+   of items over 30 days old, a system Node hidden at the first entry after an
+   old file) makes the next one save, which errs on the safe side.
 4. It fetches and unzips the chosen backup and sets it with
    `restore_stage()`.
 5. It calls `restore_account(p_restore_id, p_expected_fingerprint)` with the

@@ -544,3 +544,6 @@ Phase 51 mi-1 closed in Phase 60.
   value moved here from phases 4 and 5; the interim Bit span rule; Phase 57
   and 60 deferred rows added to §6. The bundle was planned after Phase 60
   closed, not beside it.
+- 2026-12-24 — bundle 3 plan: Phase 61, Tasks 291–295, and Phase 62, Tasks
+  296–297; flow review two passes, Gap 0
+  (`docs/reviews/phase-61-62-flow-review.md`).

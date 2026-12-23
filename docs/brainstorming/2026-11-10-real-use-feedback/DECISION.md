@@ -1223,12 +1223,30 @@ on the session's six questions: "만들었어요 에는 되돌리기가 불필�
     A match with today's daily file does not count, since the next run of the
     day overwrites it, and the account fingerprint leaves `version` out, since
     a restore raises it on every row (`2026-11-17-korean-first`, the same
-    entry; both found while writing SCHEMA). The first night after the release
-    therefore backs up every account once.
+    entry; both found while writing SCHEMA). The release therefore backs up
+    every account once.
+  - On the Calendar the launcher always asks for a task's parent, whatever the
+    Pool shows (`2026-11-10-default-theme-concept` "Calendar card menu and
+    creating from Calendar", 2026-11-15, which is later than "Calendar create"
+    above).
   - On an unavailable Grid the launcher dims its project and task rows
     (상태-40), as no write starts there (stabilization ST30). The built-in
     pages are no search results: their stored titles are not their names on
     screen.
+
+- **Flow review answers (user, 2026-12-24, "ok" to the two questions shown with
+  the plan; each the recommendation):**
+  - **The quick-add field holds text that cannot be created** (a title over the
+    limit, or offline): `Enter`, a press outside (a card or a button too), `Tab`
+    and `Cmd+K` only show the reason, and the page does not change. `Esc` asks
+    before it drops the text; a step back in the browser is not stopped, and the
+    text goes with it.
+  - **A failed quick add gives only its toast while another window is open** (a
+    dialog, a menu, the launcher, a task window) or something is dragged: a field
+    that came back would take the cursor from it. Otherwise the field returns
+    with its text.
+  - Told in the same round: the task dialog's title takes 200 characters (P4-3;
+    the code stopped at 100), and a quick-added task gets one fixed list icon.
 
 ## Gaps closed after the audit (user, 2026-11-11)
 
