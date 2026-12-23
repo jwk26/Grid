@@ -6,10 +6,12 @@ import { accountToRow, nodeToRow } from "@/lib/db/row-mapping";
 import type { Node } from "@/lib/db/schema";
 import { connect, becomeActor, expectDbError, insertRow, withActor } from "./helpers/db";
 import { createClient } from "@supabase/supabase-js";
+import { assertChangeSet } from "./helpers/change-set";
 import { adminClient, createTestUser, signedInClient, type TestUser } from "./helpers/users";
 
-// Ported from src/lib/db/system-nodes.test.ts (the answer key), plus the account row, the
-// cell picking of feedback F34, concurrency (S30) and the deleted-auth-user case.
+// Ported from src/lib/db/system-nodes.test.ts (the answer key), plus the account row,
+// concurrency (S30) and the deleted-auth-user case. From Phase 62 (Task 296) the system Nodes are
+// never on a Grid: created hidden, hidden when found visible, and given no cell.
 
 type Role = "inbox" | "archive_view";
 type Envelope = {
@@ -62,15 +64,12 @@ async function systemNodes(db: Client, role: Role, userId = user.id) {
   return rows;
 }
 
-const cell = (row: { x: number; y: number }) => `${row.x},${row.y}`;
-
-async function fillL0(db: Client, skip: Array<[number, number]> = []) {
+async function fillL0(db: Client) {
   await db.query(
     `insert into app.nodes (id, user_id, title, color, icon, mtime, created_at, level, x, y)
      select gen_random_uuid(), $1, 'User ' || x || ',' || y, 'hsl(210, 80%, 55%)', 'folder', 1, 1, 0, x, y
-       from generate_series(0, 17) x, generate_series(0, 8) y
-      where not ((x, y) in (select (v ->> 0)::int, (v ->> 1)::int from jsonb_array_elements($2::jsonb) v))`,
-    [user.id, JSON.stringify(skip)],
+       from generate_series(0, 17) x, generate_series(0, 8) y`,
+    [user.id],
   );
 }
 
@@ -92,7 +91,9 @@ describe("ensure_account: fresh account", () => {
           system_role: role,
           level: 0,
           parent_id: null,
-          hidden_from_grid: false,
+          hidden_from_grid: true,
+          x: 0,
+          y: 0,
           archived_at: null,
           deleted_at: null,
           deadline: null,
@@ -119,15 +120,6 @@ describe("ensure_account: fresh account", () => {
       const byId = (l: Record<string, unknown>, r: Record<string, unknown>) => String(l.id).localeCompare(String(r.id));
       expect(stored).toHaveLength(2);
       expect([...upserted].sort(byId)).toEqual([...stored].sort(byId));
-    });
-  });
-
-  it("puts the two roles in non-colliding L0 cells, row-major from 0,0", async () => {
-    await withActor(authed(), async (db) => {
-      await ensure(db);
-      const [inbox] = await systemNodes(db, "inbox");
-      const [archive] = await systemNodes(db, "archive_view");
-      expect([cell(inbox), cell(archive)]).toEqual(["0,0", "1,0"]);
     });
   });
 
@@ -162,7 +154,7 @@ describe("ensure_account: existing Nodes", () => {
   it("creates only the Archive when the Inbox exists, and leaves the Inbox untouched", async () => {
     await withActor(authed(), async (db, owner) => {
       await owner(() =>
-        addNode(db, { title: "Custom Inbox", icon: "tray", systemRole: "inbox", x: 4, y: 1, version: 3 }),
+        addNode(db, { title: "Custom Inbox", icon: "tray", systemRole: "inbox", hiddenFromGrid: true, x: 4, y: 1, version: 3 }),
       );
       const before = await systemNodes(db, "inbox");
       await ensure(db);
@@ -173,7 +165,7 @@ describe("ensure_account: existing Nodes", () => {
 
   it("creates only the Inbox when the Archive exists", async () => {
     await withActor(authed(), async (db, owner) => {
-      await owner(() => addNode(db, { title: "Custom Archive", icon: "archive", systemRole: "archive_view", x: 3, y: 2 }));
+      await owner(() => addNode(db, { title: "Custom Archive", icon: "archive", systemRole: "archive_view", hiddenFromGrid: true, x: 3, y: 2 }));
       const before = await systemNodes(db, "archive_view");
       await ensure(db);
       expect(await systemNodes(db, "archive_view")).toEqual(before);
@@ -181,15 +173,13 @@ describe("ensure_account: existing Nodes", () => {
     });
   });
 
-  it("does not disturb user L0 Nodes and avoids their cells", async () => {
+  it("does not disturb a user L0 Node, whichever cell it holds", async () => {
     await withActor(authed(), async (db, owner) => {
       const id = await owner(() => addNode(db, { title: "User Node", x: 0, y: 0 }));
       const before = (await db.query("select * from app.nodes where id = $1", [id])).rows;
       await ensure(db);
       expect((await db.query("select * from app.nodes where id = $1", [id])).rows).toEqual(before);
-      const [inbox] = await systemNodes(db, "inbox");
-      const [archive] = await systemNodes(db, "archive_view");
-      expect([cell(inbox), cell(archive)]).toEqual(["1,0", "2,0"]);
+      expect((await nodes(db)).filter((n) => n.hidden_from_grid).map((n) => n.system_role).sort()).toEqual(["archive_view", "inbox"]);
     });
   });
 
@@ -200,7 +190,7 @@ describe("ensure_account: existing Nodes", () => {
       );
       await ensure(db);
       const [inbox] = await systemNodes(db, "inbox");
-      expect(inbox).toMatchObject({ title: "My Work", icon: "star", color: "hsl(0,0%,50%)", hidden_from_grid: true, x: 7, y: 3 });
+      expect(inbox).toMatchObject({ title: "My Work", icon: "star", color: "hsl(0,0%,50%)", hidden_from_grid: true, x: 7, y: 3, version: 1, mtime: String(baseEntities.node.mtime) });
     });
   });
 
@@ -211,6 +201,7 @@ describe("ensure_account: existing Nodes", () => {
         await insertRow(db, "accounts", accountToRow({ userId: stranger.id, createdAt: 1, lastVisitAt: 1, seededAt: null, deletionRequestedAt: null }));
         await addNode(db, { x: 0, y: 0 }, stranger.id);
         await addNode(db, { title: "Inbox", systemRole: "inbox", deletedAt: 5, x: 5, y: 5 }, stranger.id);
+        await addNode(db, { title: "Archive", systemRole: "archive_view", x: 6, y: 5 }, stranger.id);
       });
       const strangerRows = () =>
         owner(async () => ({
@@ -218,19 +209,70 @@ describe("ensure_account: existing Nodes", () => {
           nodes: await nodes(db, stranger.id),
         }));
       const before = await strangerRows();
-      expect(before.nodes).toHaveLength(2);
+      expect(before.nodes).toHaveLength(3);
       await ensure(db);
       expect(await strangerRows()).toEqual(before);
     });
   });
 
-  it("ignores another account's Nodes and cells", async () => {
+  it("ignores another account's system Nodes", async () => {
     await withActor(authed(), async (db, owner) => {
       const stranger = await owner(() => createTestUser("ex"));
-      await owner(() => addNode(db, { x: 0, y: 0 }, stranger.id));
+      await owner(() => addNode(db, { systemRole: "inbox", hiddenFromGrid: true }, stranger.id));
       await ensure(db);
-      const [inbox] = await systemNodes(db, "inbox");
-      expect(cell(inbox)).toBe("0,0");
+      expect(await systemNodes(db, "inbox")).toHaveLength(1);
+      expect(await systemNodes(db, "archive_view")).toHaveLength(1);
+    });
+  });
+});
+
+describe("ensure_account: system Nodes on the Grid (Phase 62)", () => {
+  // An account made before Phase 62: both cards on Home, with old modification times.
+  async function cards(db: Client) {
+    await insertRow(db, "accounts", accountToRow({ userId: user.id, createdAt: 1, lastVisitAt: 1, seededAt: null, deletionRequestedAt: null }));
+    return {
+      inbox: await addNode(db, { title: "My ideas", systemRole: "inbox", x: 0, y: 0, version: 3, mtime: 1000 }),
+      archive: await addNode(db, { title: "Archive", systemRole: "archive_view", x: 1, y: 0, version: 1, mtime: 2000 }),
+    };
+  }
+
+  it("hides both with version +1, keeps every other column, and returns them in changes; a second call writes nothing", async () => {
+    await withActor(authed(), async (db, owner) => {
+      await owner(() => cards(db));
+      const before = await nodes(db);
+      const envelope = await assertChangeSet(db, user.id, (c) => ensure(c) as never);
+      expect(envelope.changes.nodes?.upserted).toHaveLength(2);
+      const after = await nodes(db);
+      expect(after).toEqual(before.map((n) => ({ ...n, hidden_from_grid: true, version: n.version + 1 })));
+
+      const second = await ensure(db);
+      expect(second.changes).toEqual({});
+      expect(await nodes(db)).toEqual(after);
+    });
+  });
+
+  it("hides one and leaves the other, already hidden, as it is", async () => {
+    await withActor(authed(), async (db, owner) => {
+      const { archive } = await owner(() => cards(db));
+      await owner(() => db.query("update app.nodes set hidden_from_grid = true where id = $1", [archive]));
+      const envelope = await ensure(db);
+      expect(envelope.changes.nodes?.upserted.map((n) => n.system_role)).toEqual(["inbox"]);
+      expect((await systemNodes(db, "archive_view"))[0]).toMatchObject({ version: 1, mtime: "2000", x: 1, y: 0 });
+    });
+  });
+
+  it("frees both cells: a create into each is applied", async () => {
+    await withActor(authed(), async (db, owner) => {
+      await owner(() => cards(db));
+      const create = async (x: number) =>
+        (await db.query("select public.create_node($1::uuid, $2::jsonb) as e", [
+          randomUUID(),
+          JSON.stringify({ title: "Project", color: "hsl(210, 80%, 55%)", icon: "Folder", parent_id: null, x, y: 0 }),
+        ])).rows[0].e as Envelope;
+      await ensure(db);
+      expect((await create(0)).status).toBe("applied");
+      expect((await create(1)).status).toBe("applied");
+      expect((await create(1)).rejection?.code).toBe("cell_taken");
     });
   });
 });
@@ -244,7 +286,7 @@ describe("ensure_account: lifecycle drift", () => {
       const envelope = await ensure(db);
       const [inbox, ...rest] = await systemNodes(db, "inbox");
       expect(rest).toEqual([]);
-      expect(inbox).toMatchObject({ deleted_at: null, archived_at: null, title: "My Work", icon: "star", color: "hsl(0,0%,50%)", version: 4, x: 0, y: 0 });
+      expect(inbox).toMatchObject({ deleted_at: null, archived_at: null, title: "My Work", icon: "star", color: "hsl(0,0%,50%)", version: 4, x: 0, y: 0, hidden_from_grid: true });
       expect(Number(inbox.mtime)).toBeGreaterThan(1_700_000_100_000);
       expect(envelope.changes.nodes?.upserted.map((row) => row.id)).toContain(inbox.id);
 
@@ -256,18 +298,19 @@ describe("ensure_account: lifecycle drift", () => {
   it("normalizes an archived Archive and leaves a clean Inbox unchanged", async () => {
     await withActor(authed(), async (db, owner) => {
       await owner(async () => {
-        await addNode(db, { systemRole: "inbox", x: 1, y: 0, version: 5 });
+        await addNode(db, { systemRole: "inbox", hiddenFromGrid: true, x: 1, y: 0, version: 5 });
         await addNode(db, { systemRole: "archive_view", archivedAt: 1_700_000_100_000, x: 2, y: 0, version: 7 });
       });
       const inboxBefore = await systemNodes(db, "inbox");
       await ensure(db);
       expect(await systemNodes(db, "inbox")).toEqual(inboxBefore);
       const [archive] = await systemNodes(db, "archive_view");
-      expect(archive).toMatchObject({ archived_at: null, deleted_at: null, version: 8, x: 2, y: 0 });
+      expect(archive).toMatchObject({ archived_at: null, deleted_at: null, version: 8, x: 2, y: 0, hidden_from_grid: true });
+      expect(Number(archive.mtime)).toBeGreaterThan(1_700_000_100_000);
     });
   });
 
-  it("relocates a drifted system Node when its previous cell is now occupied", async () => {
+  it("returns a trashed system Node to active and hides it in one write, whoever holds its cell", async () => {
     await withActor(authed(), async (db, owner) => {
       await owner(async () => {
         await addNode(db, { systemRole: "inbox", deletedAt: 1_700_000_100_000, x: 0, y: 0, version: 11 });
@@ -275,86 +318,61 @@ describe("ensure_account: lifecycle drift", () => {
       });
       await ensure(db);
       const [inbox] = await systemNodes(db, "inbox");
-      expect(cell(inbox)).not.toBe("0,0");
-      expect(inbox).toMatchObject({ deleted_at: null, archived_at: null, version: 12 });
-      const active = (await nodes(db)).filter((n) => n.deleted_at === null && n.archived_at === null && !n.hidden_from_grid);
-      expect(new Set(active.map(cell)).size).toBe(active.length);
+      expect(inbox).toMatchObject({ deleted_at: null, archived_at: null, hidden_from_grid: true, x: 0, y: 0, version: 12 });
     });
   });
 
-  it("brings a hidden trashed system Node back without moving it", async () => {
+  it.each([
+    ["trashed", { deletedAt: 5 }],
+    ["archived", { archivedAt: 5 }],
+  ])("brings a hidden %s system Node back without moving it", async (_label, state) => {
     await withActor(authed(), async (db, owner) => {
-      await owner(() => addNode(db, { systemRole: "inbox", hiddenFromGrid: true, deletedAt: 5, x: 0, y: 0 }));
+      await owner(() => addNode(db, { systemRole: "inbox", hiddenFromGrid: true, mtime: 1000, x: 0, y: 0, ...state }));
       await owner(() => addNode(db, { x: 0, y: 0, title: "Occupant" }));
       await ensure(db);
       const [inbox] = await systemNodes(db, "inbox");
-      expect(inbox).toMatchObject({ deleted_at: null, hidden_from_grid: true, x: 0, y: 0, version: 2 });
+      expect(inbox).toMatchObject({ deleted_at: null, archived_at: null, hidden_from_grid: true, x: 0, y: 0, version: 2 });
+      expect(Number(inbox.mtime)).toBeGreaterThan(1000);
     });
   });
 });
 
 describe("ensure_account: a full L0", () => {
-  it("skips both Nodes, still applies the rest and reports applied", async () => {
+  it("creates both, hidden, since they take no cell", async () => {
     await withActor(authed(), async (db, owner) => {
       await owner(() => fillL0(db));
       const envelope = await ensure(db);
       expect(envelope.status).toBe("applied");
-      expect(envelope.changes).toEqual({});
-      expect(await nodes(db)).toHaveLength(162);
-      expect(await systemNodes(db, "inbox")).toEqual([]);
-      const account = await db.query("select 1 from app.accounts");
-      expect(account.rowCount).toBe(1);
+      expect(envelope.changes.nodes?.upserted).toHaveLength(2);
+      expect(await nodes(db)).toHaveLength(164);
+      for (const role of ["inbox", "archive_view"] as const) {
+        expect((await systemNodes(db, role))[0]).toMatchObject({ hidden_from_grid: true, x: 0, y: 0 });
+      }
     });
   });
 
-  it("gives the last free cell to the Inbox and skips the Archive", async () => {
-    await withActor(authed(), async (db, owner) => {
-      await owner(() => fillL0(db, [[17, 8]]));
-      await ensure(db);
-      const [inbox] = await systemNodes(db, "inbox");
-      expect(cell(inbox)).toBe("17,8");
-      expect(await systemNodes(db, "archive_view")).toEqual([]);
-    });
-  });
-
-  it("leaves a trashed system Node trashed when no cell is free", async () => {
+  it("returns a trashed and an archived system Node to active", async () => {
     await withActor(authed(), async (db, owner) => {
       await owner(async () => {
         await fillL0(db);
-        await addNode(db, { systemRole: "inbox", deletedAt: 5, x: 0, y: 0, parentId: null, level: 0 });
+        await addNode(db, { systemRole: "inbox", deletedAt: 5, x: 0, y: 0 });
+        await addNode(db, { systemRole: "archive_view", archivedAt: 5, x: 1, y: 0 });
       });
       await ensure(db);
-      expect((await systemNodes(db, "inbox"))[0]).toMatchObject({ deleted_at: "5", version: 1 });
+      for (const role of ["inbox", "archive_view"] as const) {
+        expect((await systemNodes(db, role))[0]).toMatchObject({ deleted_at: null, archived_at: null, hidden_from_grid: true, version: 2 });
+      }
     });
   });
 });
 
-describe("ensure_account: cell picking with reserved cells (F34)", () => {
-  it("skips the passed reserved cells", async () => {
-    await withActor(authed(), async (db) => {
-      await ensure(db, [{ x: 0, y: 0 }, { x: 1, y: 0 }]);
-      const [inbox] = await systemNodes(db, "inbox");
-      const [archive] = await systemNodes(db, "archive_view");
-      expect([cell(inbox), cell(archive)]).toEqual(["2,0", "3,0"]);
-    });
-  });
-
-  it("behaves as before with the default and with an empty list", async () => {
-    await withActor(authed(), async (db) => {
-      await ensure(db, []);
-      expect(cell((await systemNodes(db, "inbox"))[0])).toBe("0,0");
-    });
-  });
-
-  it("relocates a non-hidden trashed system Node whose own cell is reserved, and keeps a hidden one", async () => {
+describe("ensure_account: reserved cells", () => {
+  it("accepts a list, which moves no system Node", async () => {
     await withActor(authed(), async (db, owner) => {
-      await owner(async () => {
-        await addNode(db, { systemRole: "inbox", deletedAt: 5, x: 0, y: 0 });
-        await addNode(db, { systemRole: "archive_view", deletedAt: 5, hiddenFromGrid: true, x: 1, y: 0 });
-      });
-      await ensure(db, [{ x: 0, y: 0 }, { x: 1, y: 0 }]);
-      expect(cell((await systemNodes(db, "inbox"))[0])).toBe("2,0");
-      expect(cell((await systemNodes(db, "archive_view"))[0])).toBe("1,0");
+      await owner(() => addNode(db, { systemRole: "inbox", deletedAt: 5, x: 1, y: 0 }));
+      expect((await ensure(db, [{ x: 0, y: 0 }, { x: 1, y: 0 }])).status).toBe("applied");
+      expect((await systemNodes(db, "inbox"))[0]).toMatchObject({ x: 1, y: 0, hidden_from_grid: true });
+      expect((await systemNodes(db, "archive_view"))[0]).toMatchObject({ x: 0, y: 0, hidden_from_grid: true });
     });
   });
 
@@ -466,12 +484,20 @@ describe("ensure_account: through the API", () => {
 });
 
 describe("ensure_account: concurrency (S30)", () => {
-  it("two calls on a new account create one Inbox and one Archive", async () => {
+  it.each([
+    ["on a new account create one Inbox and one Archive", false],
+    ["on an account with both cards on the Grid hide each once", true],
+  ])("two calls %s", async (_label, withCards) => {
     const fresh = await createTestUser("cc");
     const first = await connect();
     const second = await connect();
     const watcher = await connect();
     try {
+      if (withCards) {
+        await insertRow(watcher, "accounts", accountToRow({ userId: fresh.id, createdAt: 1, lastVisitAt: 1, seededAt: null, deletionRequestedAt: null }));
+        await addNode(watcher, { systemRole: "inbox", x: 0, y: 0 }, fresh.id);
+        await addNode(watcher, { systemRole: "archive_view", x: 1, y: 0 }, fresh.id);
+      }
       await first.query("begin");
       await becomeActor(first, authed(fresh));
       const firstEnvelope = await ensure(first);
@@ -497,10 +523,14 @@ describe("ensure_account: concurrency (S30)", () => {
       await second.query("commit");
 
       const { rows } = await watcher.query(
-        "select system_role, count(*)::int as n from app.nodes where user_id = $1 group by system_role order by system_role",
+        "select system_role, hidden_from_grid, version from app.nodes where user_id = $1 order by system_role",
         [fresh.id],
       );
-      expect(rows).toEqual([{ system_role: "archive_view", n: 1 }, { system_role: "inbox", n: 1 }]);
+      const version = withCards ? 2 : 1;
+      expect(rows).toEqual([
+        { system_role: "archive_view", hidden_from_grid: true, version },
+        { system_role: "inbox", hidden_from_grid: true, version },
+      ]);
     } finally {
       await first.query("rollback").catch(() => undefined);
       await second.query("rollback").catch(() => undefined);

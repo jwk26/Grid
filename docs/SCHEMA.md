@@ -1498,8 +1498,9 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   lock. A new guest creates its Inbox and its seed in one uncommitted
   transaction, so no other tab can contend; only a guest made before the seed
   existed, with its Inbox committed, can meet `restore_node()` of its Inbox in
-  the opposite hash order, and Postgres then aborts one call, whose retry
-  succeeds (`expert` review, 2026-10-31).
+  the opposite hash order or, while that Inbox is still visible (Phase 62 hides
+  it in the same call), a capture into it, and Postgres then aborts one call,
+  whose retry succeeds (`expert` reviews, 2026-10-31 and 2026-12-24).
 - **Order.** A function that needs several locks takes the advisory lock first,
   then row locks in a fixed order (Nodes ordered by id, then Bits, then
   Chunks), so two functions cannot deadlock.
