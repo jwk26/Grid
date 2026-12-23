@@ -63,6 +63,7 @@ It is **not** the source of truth for issue details. The source remains each `do
 | `Issues_Phase_60.md` | mi-16 | Calendar drag / keyboard | On the Calendar `Space` pressed twice, or held, lifts an item and drops it where it is, which can set a timed deadline to the start of its day: the drop target is the day, and only the Grid drops a key's repeats (by reading). | The Calendar phase, beside mi-9 (user, 2026-12-23). |
 | `Issues_Phase_60.md` | mi-17 | Command palette / dialogs | `Cmd+K` with a dialog open opens the palette behind it (seen over "Move into …?", Edit Node and Empty trash); over Edit Node the hidden palette also takes the focus and the typing. | The launcher phase, for example `Cmd+K` does nothing over a modal dialog, as during a drag (user, 2026-12-23). |
 | `Issues_Phase_60.md` | mi-18 | Grid drag / screen reader | During a card's keyboard drag a screen reader hears internal ids ("Draggable item draggable-<uuid> was moved over …"), the drag library's default announcements. | The card family phase, with its own copy (title and place), when the cards' names follow the screen language (user, 2026-12-23). |
+| `Issues_Phase_60.md` | mi-24 | Dialogs / motion | A deadline or move question changes its text while it fades out, about 0.2 seconds ("1 January 1970", "Move item?"), since its values are cleared as it closes; nothing is written wrongly; older than Phase 60 (by reading). | The phase that redraws these dialogs: draw the last values while it closes (user, 2026-12-23). |
 
 ## Resolved Historical Deferrals
 
