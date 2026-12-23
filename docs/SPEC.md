@@ -376,7 +376,7 @@ today's behavior.
 - **Structure:** Full-width 18x9 grid occupying the main content area. Fixed icon-rail sidebar (always visible, `w-12`). The breadcrumb is not revealed on L0; the sidebar Home button shows the current page ([Breadcrumb reveal and Home button](#breadcrumb-reveal-and-home-button); until Phase 50 a fixed breadcrumb shows the "Home" root-only state).
 - **Content:** Nodes only. No Bits at Level 0.
 - **Sidebar:** Permanent narrow icon rail, always visible, identical across all levels. Icons: Home (top-most, on every route; feedback F21, Phase 50), account icon (right below Home, S23; [Account icon and modal](#account-icon-and-modal-sidebar-not-a-route)), from Phase 52 `Backup` (right below the account icon; [Account backup](#account-backup)), + (add), Search (from Phase 61 the launcher, in the same place with the same icon), Calendar (top); Trash, dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle (bottom). Phase 47 adds the account icon and Phase 50 the every-route Home button; whichever lands second keeps the order Home, account icon, `+` (F33). Until Phase 50, Home shows only on Calendar and system-Node routes, as today. No fold/unfold mechanism.
-- **Onboarding:** On first visit (no Nodes exist), show ghost placeholder Nodes with dashed outlines and hint labels ("Try: Work, Personal, Hobbies"). Disappear after first Node creation.
+- **Empty Home:** a Home with no Node is an empty Grid (user, 2026-12-24; until Task 294 removes them it shows the ghost hints Work, Personal, Hobbies). The first-visit guide phase brings the guide.
 - **Interactions:** Click Node → navigate to `/grid/[nodeId]`. Dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle, the launcher, the item menus and the Grid keyboard ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)), quick add on an empty cell ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)). DnD enabled.
 - **Visual:** Level 0 background color (`--grid-bg-l0`). Standard grid line density. No depth effects at Level 0.
 
@@ -418,7 +418,6 @@ today's behavior.
   acted on (ST32). The write functions already refuse a
   parent in Trash or Archive (`parent_inactive`); the screen replaces a Grid
   that looked writable and rolled each write back.
-- **Onboarding (Level 1, first visit):** Ghost hints for 2-way split ("Nodes here" on left, "Bits here" on right). Disappear after first item creation.
 - **Sidebar:** Trash icon visible on all levels. "+" context-aware: Level 1-2 shows Node/Bit chooser, Level 3 creates Bit directly.
 - **Depth visual effects:**
   - Grid line density increases with level (thinner, denser lines).
@@ -658,7 +657,6 @@ a Node's Grid).
   open, no dialog, menu, launcher or task window is open and nothing is dragged;
   otherwise only its toast shows, which names the title. The toast shows either
   way.
-- While a field is open the first-visit hints of an empty Home are hidden.
 - When the Grid becomes unavailable the field closes with the other create
   surfaces and creates nothing (ST30).
 

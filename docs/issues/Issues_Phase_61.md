@@ -26,13 +26,15 @@ Local config: `.env.local` copied from the integration worktree (values not prin
 
 Baseline gate (2026-12-24, `origin/main` `638d0e3d`, app lane): `git diff --check` pass; `pnpm test` 4047 passed (233 files); `pnpm lint` 0 errors, 9 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files). `pnpm test:db` left out: Phase 62 owns the local database and is open, and the app lane runs it only at its close (CLAUDE.md, Local Supabase).
 
-Overnight run (user, 2026-12-24): while the user sleeps this session goes on with Tasks 291, 292 and 294, in that order, without waiting at their stops: 294 moves before 293, whose chips stand in 292's unseen window. Every stop still gets its record; looks and words the user has not decided are built as recommended and marked [proposal]. Nothing is accepted, pushed or merged; each task ends at "Implemented, awaiting acceptance", in its own commits. The user asked for a session per task: sessions named `task-292` and `task-294`, opened by the user, wait for a message. The session that ends a task leaves a clean tree, stops its dev server, closes its browser and then messages the next one; if that session is not there, it goes on itself. The unaccepted task before is no reason to stop.
+Overnight run (user, 2026-12-24): while the user sleeps this session goes on with Tasks 291, 292 and 294, in that order, without waiting at their stops: 294 moves before 293, whose chips stand in 292's unseen window. Every stop still gets its record; looks and words the user has not decided are built as recommended and marked [proposal]. Nothing is accepted, pushed or merged; each task ends at "Implemented, awaiting acceptance", in its own commits. The user asked for a session per task: the sessions "Task 292 야간 실행" (or `task-292`) and "Task 294 대기 및 /run-task 292 실행" (or `task-294`; it does 294 in spite of its name), opened by the user, wait for a message. The session that ends a task leaves a clean tree, stops its dev server, closes its browser and then messages the next one; if that session is not there, it goes on itself. The unaccepted task before is no reason to stop.
+
+Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays until the guide phase"): the hint Work · Personal · Hobbies on an empty Home goes; Task 294 removes its code. SPEC and the plan say so already. SPEC's hint for an empty project ("Nodes here", "Bits here"), which the code never had, went with it.
 
 ## Task 291 — One owner for creates, with its toasts
 
 ### Current state
 - Status: In Progress
-- Next: stage 2, the owner
+- Next: stage 4 (the idea request) is written and not committed; run its tests and the whole suite, then the browser checks, the review of stages 2 to 4 and Finish
 - Open: none
 
 ### Log

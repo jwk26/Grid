@@ -1738,7 +1738,11 @@ on the 2 comparisons and `main` at 1024×768; the user's stage judgment.
 - Creating through Task 291's owner in that cell: the card at once, the focus on
   it, the toast after the confirmation; a new project and a new task with their
   default look. Until Task 295 a press outside closes the field and makes nothing.
-- `src/components/grid/onboarding-hints.tsx`: hidden while a field is open.
+- `src/components/grid/onboarding-hints.tsx`: removed with its use on Home and its
+  mock in `grid-page-trash.test.tsx` (user, 2026-12-24: the drawing Work · Personal ·
+  Hobbies says nothing to a reader and would lie under the field; an empty Home is an
+  empty Grid until the first-visit guide phase); SPEC Route `/` (Empty Home) and File
+  Organization follow.
 - Copy: Grid-5, Grid-6.
 
 **Dependencies:** Task 293.
