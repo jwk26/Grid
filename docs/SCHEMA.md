@@ -76,6 +76,23 @@
 > revision-checked change of a staged candidate's `resultType`, with no
 > production caller until the 아이디어 screen phase. No table or column
 > changes. Until a task lands, the database keeps today's behavior.
+> **Visual stage bundle 3 amendment (Phases 61–62):** 2026-12-24, from the
+> real-use
+> [`DECISION.md`](brainstorming/2026-11-10-real-use-feedback/DECISION.md)
+> "Visual stage bundle 3", with
+> [`DECISION.md`](brainstorming/2026-11-10-default-theme-concept/DECISION.md)
+> "Built-in Nodes in the sidebar only" (2026-11-22) and
+> [`DECISION.md`](brainstorming/2026-11-17-korean-first/DECISION.md) "Restore:
+> skip a pre-restore save that equals an existing backup" (2026-12-04).
+> Phase 62: `ensure_account()` keeps the system Nodes off the Grid
+> ([Account preparation](#account-preparation)), and a restore skips a
+> pre-restore file that would repeat a kept backup, for which the account
+> fingerprint leaves `version` out
+> ([Account backup](#account-backup)). Phase 61: the global text search tells
+> a Scratch from a Bit and leaves system Nodes out, and a "recently edited"
+> query joins it (Key Queries), with no database change. No table, column or
+> function signature changes. Until a task lands, the database keeps today's
+> behavior.
 > **Promotion provenance:** selected topic
 > [`DECISION.md`](brainstorming/2026-06-25-inbox-triage-theme-surface-redesign/DECISION.md),
 > approved [`PROMOTION_MAP.md`](brainstorming/2026-06-25-inbox-triage-theme-surface-redesign/PROMOTION_MAP.md),
@@ -304,7 +321,7 @@ Category/container items displayed as mobile app-style icons on the grid. Nodes 
 | `deletedAt` | `number \| null` | — | `null` | Soft-delete timestamp. `null` = active. Non-null = trashed |
 | `archivedAt` | `number \| null` | — | `null` | Archive timestamp. `null` = active (on grid). Non-null = archived (hidden from grid, shown in Archive View). Mirrors `deletedAt` semantics |
 | `systemRole` | `string \| null` | enum: `"inbox"`, `"archive_view"` | `null` | System Node role. `null` = regular user Node. Immutable after creation; non-null uniqueness per account enforced by a partial unique index (S30) |
-| `hiddenFromGrid` | `boolean` | — | `false` | When `true`, the (system) Node is not rendered on the L0 grid but remains in the sidebar. Only applicable to system nodes (`systemRole !== null`) |
+| `hiddenFromGrid` | `boolean` | — | `false` | When `true`, the (system) Node is not rendered on the L0 grid but remains in the sidebar. Only applicable to system nodes (`systemRole !== null`). From Phase 62 `ensure_account()` keeps it `true` for every system Node, whose `x` and `y` then mean nothing (user, 2026-11-22) |
 | `pastDeadlineDismissed` | `boolean` | — | `false` | When `true`, the past-deadline "Done?" overlay is permanently dismissed. Set when user clicks ✗ on the overlay. |
 | `favoriteOrder` | `number \| null` | integer ≥ 0; unique per account when set; null for a system Node | `null` | Phase 56 (R6): the Node's place in the account's Favorites, from 0; `null` = not a Favorite. A Favorite is a shortcut: the Node stays in its Grid. Written only by `set_favorite()` ([Favorites](#favorites)) and by `restore_account()` from a backup file; no other function, cascade or restore of the item changes it. `updateNodeSchema` omits it |
 
@@ -336,6 +353,8 @@ Category/container items displayed as mobile app-style icons on the grid. Nodes 
 | `color` | `hsl(221, 83%, 53%)` | `hsl(240, 4%, 46%)` |
 | `parentId` | `null` | `null` |
 | `level` | `0` | `0` |
+| `hiddenFromGrid` (from Phase 62) | `true` | `true` |
+| `x`, `y` (from Phase 62; before it, the first free L0 cell) | `0`, `0` | `0`, `0` |
 
 `systemRole` is immutable after creation; `title` / `icon` / `color` remain user-customizable. Non-null `systemRole` is unique per account through a partial unique index on `(user_id, system_role)` (S30); the Dexie store enforces it in application code, since Dexie cannot apply a unique constraint where many rows share `null`. If no Node with a required `systemRole` exists, it is recreated (in the target by `ensure_account()`, S13). Scratch Bits (Bits parented to the Inbox Node) default to the `"sparkles"` icon.
 
@@ -1308,7 +1327,7 @@ free cell in row-major order for a system Node and for a new item without an
 original cell (a Bit made from a Chunk at promotion), otherwise the nearest
 free cell from the item's original cell (BFS, as `findNearestEmptyCell` does). It treats
 each reserved cell as taken, so an item whose original cell is reserved is
-relocated as if that cell were occupied. The callers are `ensure_account()` (the system Nodes and the demo seed copy, which places each active seed row at its original cell through `internal.copy_demo_seed()`),
+relocated as if that cell were occupied. The callers are `ensure_account()` (the demo seed copy, which places each active seed row at its original cell through `internal.copy_demo_seed()`; until Phase 62 also the system Nodes, which take no cell from then on),
 `update_node()` when it shows a hidden system Node, `restore_node()`,
 `restore_bit()`, `unarchive_node()`, `unarchive_bit()` and
 `promote_bit_to_node()`. Each takes `p_reserved_cells jsonb default '[]'`: an
@@ -1570,17 +1589,26 @@ simply be repeated. In one transaction it:
 
 1. inserts or updates the `accounts` row, setting `last_visit_at` to now;
 2. creates a missing Inbox or Archive system Node with the
-   [default properties](#nodes) in the first free L0 cell outside the reserved
-   cells (`internal.pick_free_cell`, [Internal functions](#internal-functions)),
-   and returns a
-   trashed or archived system Node to active in place (in its own cell if that
-   is free, otherwise in the first free cell; a hidden one stays where it is),
-   as `ensureSystemNodes()` does today. When no L0 cell is free, that Node is
-   skipped and the rest of the call still applies, so entry is never blocked
-   (user, 2026-10-22). Today `ensureSystemNodes()` throws and writes nothing,
-   and the app still loads only because its caller ignores the error; the
-   visible outcome is the same, and the ported test changes from "throws" to
-   "skips";
+   [default properties](#nodes) and returns a trashed or archived system Node
+   to active.
+   - **From Phase 62** (mockup DECISION "Built-in Nodes in the sidebar only",
+     user 2026-11-22): system Nodes are never on a Grid. A missing one is
+     created with `hidden_from_grid` true at `x = 0`, `y = 0`; an existing one
+     whose `hidden_from_grid` is false is set to true, keeping its `x` and
+     `y`, with `version + 1` and no `mtime` change (a system Node has no age);
+     when nothing needs changing nothing is written. No cell is picked, so a
+     full L0 Grid no longer skips a system Node. The rule runs at every entry,
+     so it reaches accounts made before it and an account just replaced by
+     `restore_account()` from an older file (the app enters again after a
+     restore), with no data migration. The two cells the cards held are free
+     from then on. `p_reserved_cells` stays accepted and serves the demo seed
+     copy only.
+   - **Until Phase 62:** it takes the first free L0 cell outside the reserved
+     cells (`internal.pick_free_cell`, [Internal functions](#internal-functions));
+     a trashed or archived one returns to its own cell if that is free,
+     otherwise to the first free cell, and a hidden one stays where it is. When
+     no L0 cell is free, that Node is skipped and the rest of the call still
+     applies, so entry is never blocked (user, 2026-10-22);
 3. for a guest whose `seeded_at` is null and which holds no row besides its
    system Nodes, copies the demo seed and sets `seeded_at` (Phase 48). Every
    copied row gets a new id, parent and candidate-to-source references are
@@ -1709,6 +1737,14 @@ combined by md5. `accounts` and `backup_status` are left out. Every write
 changes it with no audit of what each write touches, Chunk edits included. An
 expand migration that adds a column changes every fingerprint, so the next
 scheduled run backs up every account once; this is expected.
+**From Phase 62 each row is hashed without its `version`**
+(`(to_jsonb(t) - 'version')::text`). `restore_account()` raises the `version`
+of every row it writes above both the file's and the replaced row's, so with
+`version` in it a restored account never has the fingerprint of the file it
+came from, and the pre-restore skip below could never recognize it. Every
+logical change still shows in another column; a change taken back leaves the
+same content, which needs no new file and makes no restore wrong. The change of
+rule changes every fingerprint once, as an added column does.
 
 **Retention** (no R2 lifecycle rule for account backups):
 
@@ -1724,6 +1760,12 @@ scheduled run backs up every account once; this is expected.
   in that 7th file's own week is not kept; Task 257 review, 2026-11-06). An unchanged
   account never prunes, and at least one file always stays.
 - Pre-restore files keep the 5 latest per account, outside the date slots.
+- **Fingerprint on the file** (from Phase 62). Every file the function writes,
+  dated and pre-restore alike, carries its own `fingerprint` key as object
+  metadata (`x-amz-meta-fingerprint`), so a restore can tell which kept files
+  hold the current state without reading them. An older file has none and never
+  matches; its own `fingerprint` key follows the older rule, so it could not
+  match either. `scripts/backup-ops/copy-account.mjs` carries it to the new key.
 
 **Status** (`backup_status`):
 
@@ -1772,7 +1814,15 @@ scheduled run backs up every account once; this is expected.
 2. `restore_begin()` checks the rate limit and creates the staging row, so a
    refused restore uploads nothing and prunes nothing.
 3. It exports the current account to a pre-restore file; if that upload
-   fails, `restore_abort()` records it and the restore stops.
+   fails, `restore_abort()` records it and the restore stops. **From Phase 62**
+   it first compares the account's fingerprint (`backup_fingerprint()`) with
+   the fingerprints on the account's kept files and writes no pre-restore file
+   when one of them holds the same state (user, 2026-12-04): trying several
+   backups in a row then never pushes the true "before" state out of the 5
+   pre-restore files. **A file in the current UTC date's slot never counts**,
+   since the next run of that day overwrites it and the state would be lost
+   (found at the bundle 3 `/craft-docs`, 2026-12-24). When a listing or a
+   metadata read fails, or no file matches, the save is made as before.
 4. It fetches and unzips the chosen backup and sets it with
    `restore_stage()`.
 5. It calls `restore_account(p_restore_id, p_expected_fingerprint)` with the
@@ -1830,7 +1880,10 @@ scheduled run backs up every account once; this is expected.
   verdict once and reports it (a call that still committed reports `applied`).
   `restore_account()` is retried once on SQLSTATE `40P01` and never on another
   error. The expected fingerprint is the `fingerprint` key of the very export
-  uploaded as the pre-restore file, read while the bytes stream by.
+  uploaded as the pre-restore file, read while the bytes stream by; when the
+  save was skipped (from Phase 62), it is the `backup_fingerprint()` value that
+  matched, so a write that lands in between still ends in `account_changed`.
+  The `saving` step event goes out either way.
 - The pre-restore file is `accounts/<user_id>/pre-restore/<UTC time>.json.gz`;
   after the upload the function keeps the 5 latest and the file this restore
   reads, even when that one is the oldest.
@@ -2040,7 +2093,7 @@ a hand-completed Bit to `"active"`; this replaces that behavior):
 
 ### 4. Cascade Soft-Delete (Trash)
 
-System nodes (`systemRole !== null` — Inbox and Archive View) **cannot be soft-deleted / trashed**; the UI must not offer Trash for them. "Remove from grid" uses `hiddenFromGrid = true` instead. From Phase 60 the app offers neither "Remove from grid" nor "Show on Grid" and writes no `hiddenFromGrid` change; a later DB-lane phase makes it always true and stops `ensure_account()` placing system Nodes (visual stage PROMOTION_MAP §4). No schema change in Phase 60. (Because hard-delete only happens from Trash, Hook 6 is therefore unreachable for system nodes. This mirrors the archive exclusion in Hook 10.)
+System nodes (`systemRole !== null` — Inbox and Archive View) **cannot be soft-deleted / trashed**; the UI must not offer Trash for them. "Remove from grid" uses `hiddenFromGrid = true` instead. From Phase 60 the app offers neither "Remove from grid" nor "Show on Grid" and writes no `hiddenFromGrid` change; from Phase 62 `ensure_account()` keeps it true for every system Node and gives none a cell ([Account preparation](#account-preparation)). (Because hard-delete only happens from Trash, Hook 6 is therefore unreachable for system nodes. This mirrors the archive exclusion in Hook 10.)
 
 When a **Node** is soft-deleted (`deletedAt = Date.now()`):
 1. Recursively find all descendant Nodes (children, grandchildren, etc.).
@@ -2130,7 +2183,10 @@ that behavior):
 - Showing a hidden system Node (`hidden_from_grid` to false) ignores any `x`
   and `y` in the changes and picks the cell with `internal.pick_free_cell`
   (first free L0 cell in row-major order outside the reserved cells); with no
-  free cell it returns `rejected` with `grid_full`.
+  free cell it returns `rejected` with `grid_full`. No current client sends it
+  (Phase 60); the function keeps accepting it for a tab opened before that
+  release, and `ensure_account()` hides the Node again at the next entry (from
+  Phase 62). A later contract removes this case.
 
 ### 9. Bit-to-Node Promotion
 
@@ -2303,7 +2359,8 @@ functions.
 | Trashed items | Trash zone | `nodes`, `bits` | Filter `deletedAt != null`. Group by top-level trashed Node (the Node whose parent is NOT trashed). Show child counts |
 | Badge computation | Node badge overlay | `bits`, `nodes` | For a given Node, find direct child Bits/Nodes (`deletedAt = null` AND `archivedAt = null`) with deadlines, leaving out complete Bits (R11). Compute urgency level for each. Return the most urgent state |
 | Global urgency | Calendar icon notification dot | `bits`, `nodes` | Scan all active items (`deletedAt = null` AND `archivedAt = null`) with deadlines across all stores, leaving out complete Bits (R11, Phase 55: a complete Bit has no urgency anywhere). Find the most urgent item. Return its urgency level |
-| Text search | Search overlay | `nodes`, `bits`, `chunks` | Client-side filter: iterate all active items (`deletedAt = null` AND `archivedAt = null`; Chunks via non-deleted, non-archived parents), match `title` against search term (case-insensitive substring). Return with type, parent path, deadline |
+| Text search | Search overlay; from Phase 61 the launcher | `nodes`, `bits`, `chunks` | Client-side filter: iterate all active items (`deletedAt = null` AND `archivedAt = null`; Chunks via non-deleted, non-archived parents), match `title` against search term (case-insensitive substring). Return with type, parent path, deadline. From Phase 61 (P3-2, P3-4) system Nodes are left out (their stored titles, `Inbox` and `Archive`, are not their names on screen) and a Scratch (an active Bit whose parent is the Inbox Node) is its own type, not a Bit as until then; each group sorts the titles that start with the term first, then the rest, ties by the latest `mtime` (a Chunk by its Bit's `mtime`, then its `order`) |
+| Recently edited | The launcher's empty input and its parent list (Phase 61) | `nodes`, `bits` | Active ordinary Nodes, Bits and Scratch by `mtime` DESC, the first 5; the parent list, active Nodes a new item may go into, the first 3. On equal `mtime` the item inside comes before the Node or Bit it touched (Hook 1), then `id`. Chunks are left out: they store no `mtime`, and an edited Chunk brings up its Bit |
 | Grid occupancy | BFS auto-placement and dialog create placement (`create-placement.ts`) | `nodes`, `bits` | Filter both stores by `parentId = X` AND `deletedAt = null` AND `archivedAt = null`. Collect all `(x, y)` pairs into an occupied-cells set |
 | Aging state | Grid cards, and the Inbox Explorer cards that reuse them as today (not Calendar, search or Trash; P1-1 rule e) | `nodes`, `bits` (snapshot) | Operates on grid-visible items only (`deletedAt = null` AND `archivedAt = null`; L0 also `hiddenFromGrid = false`). No aging state (shown fresh) for: a system Node (`systemRole !== null`; stabilization ST09); an item with its own `deadline`, ahead or past (the deadline signal takes over; P1-1 rule c and the 2026-11-19 aging pause); a complete Bit or a complete Node (Node completion check above; rule b); a Node without its own deadline whose live open items directly in its Grid are at least one and all have their own deadline ahead (waiting, not forgotten; complete items are not open, an empty child Node is left out, a child Node waits only by its own deadline; user, 2026-12-12). Otherwise the age is the Bit's `mtime`, or for a Node the latest `mtime` of the Node and every live Node and Bit inside it at any depth (rule a). Compute whole days, `floor((Date.now() - age) / 86400000)`. Apply: 0–6 = Fresh, 7–13 = Stagnant, 14+ = Neglected (rule d; was 0–5 / 6–11 / 12+). Moving or opening an item never changes its age (rule e) |
 | Trash auto-cleanup | App startup / periodic | `nodes`, `bits` | Filter `deletedAt != null` AND `deletedAt < Date.now() - (30 * 86400000)`. Permanently delete matches (Hook 6); in the target, inside `cleanup_expired_trash()` |

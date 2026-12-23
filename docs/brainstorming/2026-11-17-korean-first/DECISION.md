@@ -269,6 +269,14 @@ text-fit QA are deferred as `D-LOCALE` (`DESIGN_TOKENS.md`, SPEC).
     from pre-restore saves, and single-item mistakes are covered by Undo and
     the 30-day 휴지통; a read-only backup preview waits until after launch).
     For the control tower (`2026-11-01-account-backup`, DB lane).
+    **One exception (session, 2026-12-24, at the bundle 3 `/craft-docs`, shown
+    to the user with the canonical diff):** a match with today's daily file
+    (its UTC date) does not count, and the state is saved. The next run of
+    that day overwrites that file, so the skipped state would be lost.
+    **What it needs (session, same day):** the account fingerprint leaves each
+    row's `version` out from then on. A restore raises every `version`, so a
+    restored account would never match the backup it came from, which is the
+    very case this entry is about.
 
 - **Round ②-다, second part (user, 2026-12-05, "Q1 안 3 · Q2 좋아요 · Q3
   좋아요" on board order 53-KB's results):**
