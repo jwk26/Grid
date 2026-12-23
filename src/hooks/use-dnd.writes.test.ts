@@ -1,11 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
-import { KeyboardSensor, type DragEndEvent } from "@dnd-kit/core";
+import { type DragEndEvent } from "@dnd-kit/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toastCopy } from "@/lib/copy/feedback";
 import { WriteRejectedError } from "@/lib/db/write-errors";
 import { markReported } from "@/lib/db/write-failure";
 import { gridKeyboardCoordinates } from "@/lib/grid-dnd";
-import { GridMouseSensor, HoldTouchSensor } from "@/lib/dnd-sensors";
+import { GridKeyboardSensor, GridMouseSensor, HoldTouchSensor } from "@/lib/dnd-sensors";
 import { useDnd } from "@/hooks/use-dnd";
 
 // Task 232: the grid drag handler leaves a refused write to the store's toast, and its own
@@ -182,7 +182,7 @@ describe("useDnd drag cancel", () => {
 
 it("drags with the sensors that share a press with the item menu", () => {
   const { result } = renderHook(() => useDnd());
-  expect(result.current.sensors.map(({ sensor }) => sensor)).toEqual([GridMouseSensor, HoldTouchSensor, KeyboardSensor]);
+  expect(result.current.sensors.map(({ sensor }) => sensor)).toEqual([GridMouseSensor, HoldTouchSensor, GridKeyboardSensor]);
   // `Enter` opens an item, on the Grid and on the Calendar (user, 2026-12-23).
   expect(result.current.sensors[2].options).toMatchObject({ keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space", "Enter", "Tab"] } });
   expect((result.current.sensors[2].options as { coordinateGetter: unknown }).coordinateGetter).toBe(gridKeyboardCoordinates);

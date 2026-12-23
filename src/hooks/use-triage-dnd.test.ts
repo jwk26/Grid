@@ -62,6 +62,7 @@ vi.mock("@dnd-kit/core", () => ({
   MouseSensor: class {
     static activators = [];
   },
+  KeyboardSensor: class {},
   TouchSensor: class {},
 }));
 

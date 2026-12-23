@@ -1,4 +1,4 @@
-import { MouseSensor, TouchSensor, type SensorProps, type TouchSensorOptions } from "@dnd-kit/core";
+import { KeyboardSensor, MouseSensor, TouchSensor, type KeyboardSensorOptions, type SensorProps, type TouchSensorOptions } from "@dnd-kit/core";
 
 // The Grid's drag sensors (SPEC §Item menus and Grid keyboard, "Touch"; Phase 60, Task 287). A press
 // is shared by the drag and the item menu, so the sensor decides once which of the two it was.
@@ -74,4 +74,33 @@ export class GridMouseSensor extends MouseSensor {
     eventName,
     handler: ((event, options) => !opensMenu(event.nativeEvent) && handler(event, options)) as typeof handler,
   }));
+}
+
+/**
+ * The keyboard drag. The library's own goes on until one of its keys, whatever else the user does: a
+ * window opened by mouse would then open over a lifted card, and a `Space` typed in it would drop the card.
+ * Here a press by pointer, the focus going elsewhere or a step back in the history cancels the drag, and
+ * goes on itself.
+ */
+export class GridKeyboardSensor extends KeyboardSensor {
+  constructor(props: SensorProps<KeyboardSensorOptions>) {
+    const drag = new AbortController();
+    super({
+      ...props,
+      onCancel: () => {
+        drag.abort();
+        props.onCancel();
+      },
+      onEnd: () => {
+        drag.abort();
+        props.onEnd();
+      },
+    });
+    // The library's handler, private in its types; it also prevents the event it is given, so not the press.
+    const cancel = () => (this as unknown as { handleCancel: (event: Event) => void }).handleCancel(new Event("cancel"));
+    const during = { capture: true, signal: drag.signal };
+    for (const type of ["pointerdown", "popstate"]) window.addEventListener(type, cancel, during);
+    const card = props.activeNode.node.current;
+    window.addEventListener("focusin", (event) => !card?.contains(event.target as Node) && cancel(), during);
+  }
 }

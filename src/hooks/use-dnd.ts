@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
 import {
   KeyboardCode,
-  KeyboardSensor,
   MouseSensor,
   TouchSensor,
   pointerWithin,
@@ -19,7 +18,7 @@ import { toastCopy } from "@/lib/copy/feedback";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { showToast } from "@/lib/feedback/toast";
 import { isCalendarDropData } from "@/lib/calendar-dnd";
-import { GridMouseSensor, HoldTouchSensor, TOUCH_HOLD } from "@/lib/dnd-sensors";
+import { GridKeyboardSensor, GridMouseSensor, HoldTouchSensor, TOUCH_HOLD } from "@/lib/dnd-sensors";
 import {
   getDataStore,
   type DataStore,
@@ -1058,7 +1057,7 @@ export function useDnd(): {
     useSensor(HoldTouchSensor, {
       activationConstraint: TOUCH_HOLD,
     }),
-    useSensor(KeyboardSensor, {
+    useSensor(GridKeyboardSensor, {
       // `Enter` opens the focused card, so only `Space` lifts it (SPEC Architecture Decision 12).
       keyboardCodes: {
         start: [KeyboardCode.Space],

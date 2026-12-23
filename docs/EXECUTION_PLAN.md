@@ -1766,11 +1766,11 @@ the 12 R4 pictures; the user's two stage judgments.
   the card's inner button, its `…`, the overdue overlay's buttons and the
   Newly Undo slot take `tabIndex` −1 (the `…` is reached by `Shift+F10` or the
   pointer); each stop has an accessible name (a card its title; an empty
-  cell its place, wording set with the user); the focus ring (the ink double
-  ring) on a card or a cell, drawn above neighbouring cards, the focused card
+  cell its place, wording set with the user); the focus ring (one ink
+  line after a gap) on a card or a cell, drawn above neighbouring cards, the focused card
   showing its `…`; the focus staying on the cell when its card leaves.
 - Keys on a focused card: `Enter` opens it (the Bit card's own handler is no
-  longer swallowed); the context-menu key or `Shift+F10` opens its menu under
+  longer swallowed); the context-menu key, `Shift+F10` or `Ctrl+Enter` (user, 2026-12-23) opens its menu under
   the card, left edges aligned, focus on the first row; `Delete` or
   `Backspace` moves it to Trash through Task 286's owner (nothing on a
   built-in card or on a busy card, a Promote waiting: D1). On a focused empty cell the keys arrive with Task 289.
@@ -1805,10 +1805,10 @@ widths (1920×960, 1024×768) = 10 pictures before and after.
 
 **Observable acceptance:** on Home one Tab from the last sidebar control (on
 a Node's Grid, after the breadcrumb's segments) puts the focus on the Grid's
-top-left cell with the ink double ring; the arrow keys move it cell
+top-left cell with the ink ring; the arrow keys move it cell
 by cell over empty cells and cards and stop at the edges; Tab out and back
 returns to the same cell; `Enter` on a Node card opens its Grid and on a Bit
-card its window; `Shift+F10` on a card opens its menu under it with the
+card its window; `Shift+F10` or `Ctrl+Enter` on a card opens its menu under it with the
 first row focused; `Delete` or `Backspace` on a Bit card sends it to Trash
 with the Undo toast; `Space` starts a keyboard drag, the arrows move it,
 `Space` drops it and the focus is on the moved card, `Esc` cancels it; a
@@ -1818,7 +1818,7 @@ cell partly under a wide Bit card is still a stop and its ring shows.
 edges, memory, first entry) and of the hook (one `tabIndex` 0, the drag's
 `tabIndex` overridden, focus kept on the cell after a card leaves); keyboard
 paths in the agent's isolated-browser checks (Tab, the four arrows, the
-context-menu key, `Shift+F10`, `Enter`, `Delete`, `Backspace`, `Esc`, a
+context-menu key, `Shift+F10`, `Ctrl+Enter`, `Enter`, `Delete`, `Backspace`, `Esc`, a
 `Space` keyboard drag and its edge with the roving focus, `Esc` during the
 drag); where the focus goes after an Undo by keyboard: `Delete` on a card,
 `Alt+T`, Tab to Undo, `Enter`, checked while undoing, once the card is back
@@ -1883,7 +1883,7 @@ before and after.
 **Observable acceptance:** right-clicking an empty cell on Home shows only
 여기에 새 프로젝트, and in a level 2 Node's Grid only 여기에 새 할 일; choosing
 it opens the create dialog and the new item lands in that cell; on a focused
-empty cell `Enter` or `Shift+F10` opens the same menu; no Pencil shows on any
+empty cell `Enter`, `Shift+F10` or `Ctrl+Enter` opens the same menu; no Pencil shows on any
 page, cards never jiggle, and `Esc` no longer has an edit-mode step; Edit and
 Move to Trash are reached from the card menus.
 

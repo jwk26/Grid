@@ -529,7 +529,7 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
 - On a focused card: `Enter` opens it, a menu key ("Opening", above) opens
   its menu, and `Delete` or `Backspace` moves it to Trash (nothing on a
   built-in card, and nothing while the focus does not show: after a press or a
-  drag by mouse the first key only shows it; user, 2026-12-23). What `Enter`
+  drag by mouse the first key only shows it, in Firefox the first arrow; user, 2026-12-23). What `Enter`
   opens takes the focus: a Bit's task window, which gives it back to the card
   when it closes, and a Node's Grid, on its stop (user, 2026-12-23). A key held
   down acts once, arrows aside; a key with a modifier is not the Grid's, but for the menu keys. No key
@@ -551,7 +551,11 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   card is dragged the arrow keys move the drag, one cell for a press and never
   past an edge, and the roving focus stands aside; `Space` drops, as `Enter`
   and `Tab` do; a drop on a taken cell does what it does by mouse, a Node asking
-  "Move into …?" and a Bit's cell refusing the move (user, 2026-12-23); `Esc` cancels the drag only; after the drop the focus is on the moved
+  "Move into …?" and a Bit's cell refusing the move (user, 2026-12-23); `Esc`
+  cancels the drag only, and so do a press by pointer, which then does what it
+  does (a toast lets it through, as during any drag), the focus going to another
+  element (`Alt+T`; it then comes back to the card, and a second `Alt+T` reaches
+  the toasts) and a step back in the history; the Calendar's drag by key ends the same way; after the drop the focus is on the moved
   card. The drag library's own `tabIndex` on each card gives way to the
   roving `tabIndex` (one stop at 0, the rest −1). Its spoken instructions and
   look stay as today until the card family phase designs them (PROMOTION_MAP
@@ -822,7 +826,7 @@ the Explorer search navigate to the general Grid route.
 ### Command Palette (Cmd+K) (Modal — not a route)
 
 - **Trigger:** `Cmd+K`. Visual/interaction realization: `docs/recipes/command-palette-visual-recipe.md`.
-- **With a menu open, or a card lifted (Phase 60, Task 288):** `Cmd+K` closes the menu first; closing the palette gives the focus back to what had it. While a card is dragged it does nothing.
+- **With a menu open, or a card lifted (Phase 60, Task 288):** `Cmd+K` closes the menu first; closing the palette by `Esc` or its backdrop gives the focus back to what had it (its commands do not yet: `Issues_Deferred.md`, Phase 60 mi-14). While a card is dragged it does nothing.
 - **Commands (fixed):** key `1` = Scratch capture; key `2` = open the existing Search overlay. No Search redesign — the palette's prompt input is visual-shell only, not an app-wide search/filter.
 
 ### Inbox / Triage Workspace (rendered for `systemRole: 'inbox'`)

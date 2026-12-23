@@ -161,6 +161,8 @@ describe("keys", () => {
     render(view());
     shown = false;
     focusCell(0, 0);
+    // A modifier alone does not show it.
+    press("Meta", { metaKey: true });
     // The browser shows the focus with the first key, before the key is heard.
     shown = true;
     press("Backspace");

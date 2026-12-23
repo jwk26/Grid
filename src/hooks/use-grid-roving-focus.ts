@@ -182,7 +182,7 @@ export function useGridRovingFocus<Item extends { id: string; x: number; y: numb
     if (!cell || (!onStop && !target.matches('[data-part="more"]'))) return;
     dropped.current = null;
     const wasShown = focusShown.current;
-    focusShown.current = true;
+    focusShown.current = isFocusShown(target);
 
     const { key } = event;
     const take = () => {
