@@ -317,7 +317,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 57 | app | Completed | [Visual stage bundle 1: tokens, parts catalog, Korean groundwork, comparison tool](execution-plan/archive/phase-57.md) | 277–282 | Accepted and archived (2026-12-20); no migration; mi-3 and mi-6 closed; mi-1, mi-2, mi-4, mi-5, mi-7, mi-8 (a), mi-9 and mi-10 deferred. Trials #8, #11, #3, #10 and #1 judged in the ledger's Close. |
 | Phase 58 | db | Completed | [The Change staged type command](execution-plan/archive/phase-58.md) | 283–284 | Accepted on the phase digest and archived (2026-12-19); one migration on production at the close; MI-1 and MI-2 closed; nothing deferred. Trial #8 data for Phase 57's close in the ledger. |
 | Phase 59 | app | Only if needed | [Next.js security release](#phase-59--nextjs-security-release-only-if-needed) | 276 | Not created: the advisory read at `/run-phase 57` (2026-12-18) did not apply (Phase 57 ledger header); it exists only for a later applying high or critical advisory. |
-| Phase 60 | app | Completed | [Visual stage bundle 2: menus, the Grid keyboard, Move to Trash with Undo, edit mode retired](execution-plan/archive/phase-60.md) | 285–290 | Accepted and archived (2026-12-23); no migration; ISSUE-19-01, Phase 51 mi-1, Phase 57 mi-5 and mi-10 closed; mi-1 to mi-3, mi-6, mi-9, mi-14, mi-16 to mi-18, mi-24, mi-26, mi-29 and mi-32 to mi-35 carried in `Issues_Deferred.md`. Trials #8, #13 and #14 in the ledger's Close. |
+| Phase 60 | app | Completed | [Visual stage bundle 2: menus, the Grid keyboard, Move to Trash with Undo, edit mode retired](execution-plan/archive/phase-60.md) | 285–290 | Accepted and archived (2026-12-23); no migration; ISSUE-19-01, Phase 51 mi-1, Phase 57 mi-5 and mi-10 closed; mi-1 to mi-3, mi-6, mi-9, mi-14, mi-16 to mi-18, mi-24, mi-26, mi-29, mi-32 to mi-35 and mi-37 to mi-41 carried in `Issues_Deferred.md`. Trial #8 adopted (user, 2026-12-23); #13 and #14 in the ledger's Close. |
 
 ## Theme Realization Task Sets
 
@@ -1261,6 +1261,9 @@ From claude-workflow #8 (the next-trial design, user 2026-12-20,
 issuecomment-7886954223) and #14. Skills stay unchanged; these lines are the
 rules.
 
+**Result of #8 (user, 2026-12-23):** adopted, with no further trial phase; what
+is still open is in the Phase 60 ledger's Close.
+
 - **#8 continued (Phase 60).**
   - **Working session** (`by: working session`): one Opus (effort high)
     `/run-task` session per task, with single-use Sonnet `worker` and `expert`
@@ -1354,7 +1357,8 @@ the Grid is one Tab stop with arrow keys; edit mode is gone; Move to Trash
 asks nothing and shows an Undo toast; menus, toasts and the Trash
 confirmations speak the device language over screens not yet redrawn. No
 migration. Deferred: mi-1 to mi-3, mi-6, mi-9, mi-14, mi-16 to mi-18, mi-24,
-mi-26, mi-29 and mi-32 to mi-35 (rows in `Issues_Deferred.md`). The Next.js
+mi-26, mi-29, mi-32 to mi-35 and mi-37 to mi-41 (rows in
+`Issues_Deferred.md`). The Next.js
 advisories read at the start did not apply, so Phase 59 was not created.
 
 ## Phases 36–40 — Retired

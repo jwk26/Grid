@@ -349,8 +349,9 @@ tasks).
 
 R22 (sign-in branding) comes last (DECISION "Publish line"). Before the link:
 the free-plan pause (Phase 48 mi-6) and the growth of never-cleaned Archive
-data and backups are checked with the user, and Next.js moves to the latest
-patch of the time (user, 2026-12-14).
+data and backups are checked with the user, Next.js moves to the latest
+patch of the time (user, 2026-12-14), and the menus are tried on real touch
+and pen devices (Phase 60 mi-41; user, 2026-12-23).
 
 ## 4. DB work windows
 

@@ -21,8 +21,8 @@ built-in entries' Open menu without "Remove from L0 Grid", and the Trash
 confirmations in the device language (290). Eight user visual judgments, as
 planned (four passed at the first judgment), and 48 comparisons. Deferred:
 mi-1 to mi-3 (toast stack, kept as they are), mi-6, mi-9, mi-14, mi-16,
-mi-17, mi-18, mi-24, mi-26, mi-29 and mi-32 to mi-35; rows, each with its
-phase, in `Issues_Deferred.md`. Workflow trials: ledger, Close.
+mi-17, mi-18, mi-24, mi-26, mi-29, mi-32 to mi-35 and mi-37 to mi-41; rows,
+each with its phase, in `Issues_Deferred.md`. Workflow trials: ledger, Close.
 
 ## Task contracts at close
 
