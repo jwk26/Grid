@@ -1536,10 +1536,11 @@ planned (291: 1, 292: 2, 293: 1, 294: 2, 295: 1), 44 comparisons.
 - `src/lib/feedback/toast.tsx`, `toast-part.tsx` and tests: a toast with a
   button and no line timer (6 seconds, never merged); an inform-only create toast
   whose repeat shows the newest name.
-- `src/lib/copy/feedback.ts`: 알림-6, 알림-7, 공통-32, 런처-8, 런처-9, 상태-42 and
-  two rows the table lacks, set with the user, rendered: the rolled-back create
-  (proposal "'{이름}'을(를) 만들지 못했어요.") and the offline write attempt
-  (proposal "오프라인이에요. 지금은 저장할 수 없어요."). The device language, under
+- `src/lib/copy/feedback.ts`: 알림-6, 알림-7, 런처-8, 런처-9, 상태-42,
+  상태-41 for the offline write attempt ("네트워크가 연결되어 있지 않아 내용을
+  저장할 수 없어요") and one row the table lacks, set with the user, rendered: the
+  rolled-back create (proposal "'{이름}'을(를) 만들지 못했어요."). 공통-32 (열기) is
+  in `common.ts` since Phase 60 and is used from there. The device language, under
   their own keys, for what the create owner raises.
 - `src/lib/constants/node-icons.ts`: `Cells`, drawn with Lucide's `LayoutGrid`;
   `src/lib/utils/default-project-look.ts` and tests: the default icon and the
@@ -1612,7 +1613,9 @@ Korean and English; the user's stage judgment.
   window reads a wish only when its Bit changes today, and a Grid entered from
   itself reads none).
 - Replaced and removed: `command-palette.tsx`, `search-overlay.tsx`,
-  `search-store.ts`, their tests, their animation variants and hidden-theme CSS;
+  `search-store.ts`, their tests, their animation variants and their width token
+  (`--search-overlay-width` and `--container-search-overlay` in `globals.css` and
+  DESIGN_TOKENS; no theme has CSS of its own for them);
   `quick-capture-store.ts`, `quick-capture-overlays.tsx`,
   `src/lib/dialog-layer.ts` and `grid-runtime.tsx` follow.
 - `src/components/layout/sidebar.tsx`: the magnifier button opens the launcher,
@@ -2015,7 +2018,7 @@ This register covers every implementation/test path declared by two or more task
 | `db-breakdown-regression` | `src/lib/db/scratch-breakdowns.test.ts` | 101, 103, 105, 120 |
 | `db-command-harness` | `src/lib/db/inbox-operations.test.ts` | 120 creates; 121, 123, 124, 209 extend |
 | `copy` | `src/lib/copy/inbox-triage.ts`; `src/lib/copy/inbox-triage.test.ts` | 128, 138, 140, 141, 143, 144, 147, 148, 150, 151, 153, 154, 157, 160, 162, 210 |
-| `global-theme` | `src/app/globals.css` | 129, 138, 140, 141, 143, 144, 147, 148, 150, 151, 153, 154, 157, 160, 162, 176A, 179A, 210, 211; THEMES; feedback lane 241, 243–248; 258 (R3 loop, BK-4 lamp); Phase 57: 279, 281, 282; Phase 61: 292 (the removed windows' hidden-theme CSS), 294 (the empty cell under the pointer) |
+| `global-theme` | `src/app/globals.css` | 129, 138, 140, 141, 143, 144, 147, 148, 150, 151, 153, 154, 157, 160, 162, 176A, 179A, 210, 211; THEMES; feedback lane 241, 243–248; 258 (R3 loop, BK-4 lamp); Phase 57: 279, 281, 282; Phase 61: 292 (the removed windows' width token), 294 (the empty cell under the pointer) |
 | `triage-state` | `src/stores/triage-store.ts`; `src/stores/triage-store.test.ts` | 127, 130, 134, 141, 150, 161, 163, 209, 212, 250; Phase 61: 291 (the idea request) |
 | `triage-preferences` | `src/stores/triage-preferences-store.ts`; `src/stores/triage-preferences-store.test.ts` | 127, 130, 132, 250 |
 | `breakdown-component` | `src/components/triage/breakdown-panel.tsx` | 132, 136, 137, 138, 139, 140, 142, 143, 145, 147, 148, 159, 160, 161, 162, 176A, 179A, 210, 211 (conditional); BREAKDOWN, ARCHIVE, 245, 233 (offline source); Phase 51: 253, 254 |
