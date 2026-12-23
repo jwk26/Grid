@@ -32,11 +32,24 @@ function DropdownMenuTrigger({
   )
 }
 
+/**
+ * Puts the focus on the first row. Radix does so only when it has heard a key, and in the app, whose root is
+ * the document, the Grid hears the key first: its menu was open before Radix knew. Radix takes the handler,
+ * though its types leave it out.
+ */
+const FOCUS_FIRST_ROW = {
+  onOpenAutoFocus: (event: Event) => {
+    event.preventDefault()
+    ;(event.currentTarget as HTMLElement).querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true })
+  },
+} as object
+
 function DropdownMenuContent({
   className,
   sideOffset = 4,
+  openedByKey = false,
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Content> & { openedByKey?: boolean }) {
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
@@ -50,6 +63,7 @@ function DropdownMenuContent({
           className
         )}
         {...KEEP_INSIDE_MENU}
+        {...(openedByKey ? FOCUS_FIRST_ROW : undefined)}
         {...props}
       />
     </DropdownMenuPrimitive.Portal>

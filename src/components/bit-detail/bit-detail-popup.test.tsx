@@ -538,7 +538,7 @@ describe("BitDetailPopup", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("keeps a stable description shell when entering edit mode", () => {
+  it("keeps a stable description shell while the description is edited", () => {
     mockBitDetail(createBit({ description: "" }));
 
     render(<BitDetailPopup />);

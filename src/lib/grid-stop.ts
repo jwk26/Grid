@@ -6,6 +6,13 @@ export const GRID_STOP = "[data-grid-stop]";
 /** The heading that names the Grid of a page. */
 export const GRID_TITLE_ID = "grid-title";
 
+/** A cell of a Grid page (`gridPage`). */
+export type PageCell = { page: string; x: number; y: number };
+
+/** The cell, whatever it holds, or `null` once another page is shown; given the focus, it passes it to its card. */
+export const gridCell = ({ page, x, y }: PageCell): Element | null =>
+  document.querySelector(`[data-grid-page="${page}"] [data-grid-cell="${x},${y}"]`);
+
 /** Gives the focus back to what opened a window, or to the Grid's stop when that is gone. */
 export function returnFocus(opener: Element | null): void {
   const target = opener?.isConnected ? opener : document.querySelector(`${GRID_STOP}[tabindex="0"]`);

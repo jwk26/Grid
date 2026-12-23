@@ -220,8 +220,8 @@ task lands, the code keeps today's behavior.
 | Theming | next-themes | latest | Dark/Light mode; until the link is published the app shows light only (Decision 10) |
 | Fonts | Hanken Grotesk, Pretendard Variable (default theme, from Phase 57) | — | Latin and Korean UI text; SIL Open Font License; per-theme faces in DESIGN_TOKENS |
 | Dates | date-fns | 4.x | Date arithmetic — aging, urgency, calendar rendering; display goes through the locale date formatter ([Copy and Localization](#copy-and-localization)) |
-| State Management | Zustand | 5.x | Lightweight client state — sidebar, drag state, calendar view (edit mode retired in Phase 60) |
-| Animation | Motion (Framer Motion) | latest | Jiggle mode (edit mode until Phase 60; the sidebar's delete target keeps the jiggle), sinking effects, floating animation, vignette, magnet snap |
+| State Management | Zustand | 5.x | Lightweight client state — sidebar, drag state, calendar view |
+| Animation | Motion (Framer Motion) | latest | The jiggle of the sidebar's delete target, sinking effects, floating animation, vignette, magnet snap |
 | Drag & Drop | @dnd-kit/core + @dnd-kit/sortable | latest | Grid reordering, calendar scheduling, timeline ordering |
 | Package Manager | pnpm | latest | Fast, disk-efficient dependency management |
 
@@ -255,7 +255,7 @@ task lands, the code keeps today's behavior.
 
 13. **Motion for all animations** — The PRD specifies jiggle mode, sinking effects, floating animation, vignette transitions, magnet snap, and task-tossing. Motion (Framer Motion) handles all of these declaratively. CSS-only would be insufficient for the interaction-driven animations griddo requires. Animation variants defined per domain in `src/lib/animations/`.
 
-14. **Pure utility functions for algorithms** — BFS auto-placement (drag moves, Show on Grid until Phase 60, Inbox placement, the empty-cell create: the edit-mode `+` until Phase 60, then the empty-cell menu) and dialog create placement (`create-placement.ts`), aging state computation, urgency level computation, and Node completion check are pure functions in `src/lib/utils/`. No side effects, independently testable.
+14. **Pure utility functions for algorithms** — BFS auto-placement (drag moves, Show on Grid until Phase 60, Inbox placement, the create from the empty-cell menu) and dialog create placement (`create-placement.ts`), aging state computation, urgency level computation, and Node completion check are pure functions in `src/lib/utils/`. No side effects, independently testable.
 
 15. **System Nodes retain route identity and lifecycle** — Every account has two system Nodes (`systemRole: 'inbox' | 'archive_view'`), created and normalized by `ensure_account()` at session start (S13; SCHEMA §Account preparation; defaults in SCHEMA § Default System Nodes). They use `/grid/[nodeId]`; `GridRuntime` dispatches Inbox to the Triage workspace and Archive View to its existing surface. The Inbox amendment adds no route and does not replace this owner. System Nodes cannot be archived or trashed; `hiddenFromGrid` controls L0 visibility and the sidebar still exposes them. From Phase 60 the app writes no change to `hiddenFromGrid` ("Remove from L0 Grid" and "Show on L0 Grid" leave the sidebar menu); a later DB-lane phase takes the built-in Nodes off the Grid (PROMOTION_MAP §4), and until then a built-in card on a Grid has a menu with Open only. Direct Archive and Archive View restore remain separate from Scratch completion. Completion never auto-archives.
 
@@ -291,7 +291,7 @@ task lands, the code keeps today's behavior.
 
 **Search overlay:** Not a route. Triggered by sidebar Search button or keyboard shortcut. Rendered as a portal overlay on any page.
 
-**Edit mode:** retired in Phase 60 (real-use DECISION P2-1): Edit and Move to Trash are in the item menus, and creating in an empty cell is in the empty-cell menu ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)). Until Phase 60 lands: not a route, toggled via the sidebar Pencil, a visual overlay on the current grid page.
+**Edit mode:** retired in Phase 60 (real-use DECISION P2-1): Edit and Move to Trash are in the item menus, and creating in an empty cell is in the empty-cell menu ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)).
 
 **Parts catalog (development only, from Phase 57):** `/dev/parts` renders every real shared part in the visible themes, light only, in the states its slots allow, with the development language switch (DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)). In a production build the route answers not found and its code is not in the bundle, as with the [development state switch](#development-state-switch).
 
@@ -333,7 +333,7 @@ task lands, the code keeps today's behavior.
 
 | Domain | Contents | Used by |
 |--------|----------|---------|
-| `grid/` | `grid-view.tsx`, `grid-cell.tsx`, `node-card.tsx`, `bit-card.tsx`, `onboarding-hints.tsx` (`edit-mode-overlay.tsx` until Phase 60) | Grid pages |
+| `grid/` | `grid-view.tsx`, `grid-cell.tsx`, `node-card.tsx`, `bit-card.tsx`, `cell-menu.tsx`, `item-menu.tsx`, `onboarding-hints.tsx` | Grid pages |
 | `bit-detail/` | `bit-detail-popup.tsx`, `chunk-pool.tsx`, `chunk-item.tsx` | Grid + Calendar (popup opens from both) |
 | `calendar/` | `calendar-view-header.tsx`, `node-pool.tsx`, `items-pool.tsx`, `day-column.tsx`, `compact-bit-item.tsx` | Both calendar views |
 | `layout/` | `sidebar.tsx`, `breadcrumbs.tsx`, `search-overlay.tsx`, `theme-toggle.tsx`, `color-theme-toggle.tsx`, `color-theme-provider.tsx`, `app-theme-provider.tsx` (from Task 278) | All pages |
@@ -350,9 +350,9 @@ task lands, the code keeps today's behavior.
 
 - **Structure:** Full-width 18x9 grid occupying the main content area. Fixed icon-rail sidebar (always visible, `w-12`). The breadcrumb is not revealed on L0; the sidebar Home button shows the current page ([Breadcrumb reveal and Home button](#breadcrumb-reveal-and-home-button); until Phase 50 a fixed breadcrumb shows the "Home" root-only state).
 - **Content:** Nodes only. No Bits at Level 0.
-- **Sidebar:** Permanent narrow icon rail, always visible, identical across all levels. Icons: Home (top-most, on every route; feedback F21, Phase 50), account icon (right below Home, S23; [Account icon and modal](#account-icon-and-modal-sidebar-not-a-route)), from Phase 52 `Backup` (right below the account icon; [Account backup](#account-backup)), + (add), Pencil (edit toggle; gone from Phase 60), Search, Calendar (top); Trash, dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle (bottom). Phase 47 adds the account icon and Phase 50 the every-route Home button; whichever lands second keeps the order Home, account icon, `+` (F33). Until Phase 50, Home shows only on Calendar and system-Node routes, as today. No fold/unfold mechanism.
+- **Sidebar:** Permanent narrow icon rail, always visible, identical across all levels. Icons: Home (top-most, on every route; feedback F21, Phase 50), account icon (right below Home, S23; [Account icon and modal](#account-icon-and-modal-sidebar-not-a-route)), from Phase 52 `Backup` (right below the account icon; [Account backup](#account-backup)), + (add), Search, Calendar (top); Trash, dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle (bottom). Phase 47 adds the account icon and Phase 50 the every-route Home button; whichever lands second keeps the order Home, account icon, `+` (F33). Until Phase 50, Home shows only on Calendar and system-Node routes, as today. No fold/unfold mechanism.
 - **Onboarding:** On first visit (no Nodes exist), show ghost placeholder Nodes with dashed outlines and hint labels ("Try: Work, Personal, Hobbies"). Disappear after first Node creation.
-- **Interactions:** Click Node → navigate to `/grid/[nodeId]`. Dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle, search overlay, the item menus and the Grid keyboard ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60); edit mode until Phase 60). DnD enabled.
+- **Interactions:** Click Node → navigate to `/grid/[nodeId]`. Dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle, search overlay, the item menus and the Grid keyboard ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)). DnD enabled.
 - **Visual:** Level 0 background color (`--grid-bg-l0`). Standard grid line density. No depth effects at Level 0.
 
 ### Route: `/grid/[nodeId]` (Level 1-3 Grid)
@@ -378,17 +378,16 @@ task lands, the code keeps today's behavior.
   [Feedback copy](#feedback-copy), Dialogs and shell); focus moves to
   `Go to Home` when it appears (ST36), which navigates to `/`. No write starts
   from it: the sidebar `+` is disabled (a real `disabled` button, dimmed, the
-  reason as its wrapper's `title`, as the Calendar's edit-mode pencil was
-  until Phase 60), and
+  reason as its wrapper's `title`), and
   when the screen appears every create and confirm surface of the Grid shell
-  closes (the `+` menu, the cell-opened chooser, the Node and Bit create
-  dialogs however opened, an open item or empty-cell menu (from Phase 60;
-  before it the delete confirmation) and the move confirmations); the
+  closes (the `+` menu, the Node and Bit create
+  dialogs however opened, an open item or empty-cell menu and the move
+  confirmations); the
   Scratch capture modal stays (ST30). Focus moves to
   `Go to Home` only after those close (and after a Bit popup that closes on
   the same read) and only when no dialog layer is open;
-  an open layer, such as the Scratch modal, keeps its focus. Drops (and edit
-  mode until Phase 60) need no change, since nothing on the screen can be
+  an open layer, such as the Scratch modal, keeps its focus. Drops
+  need no change, since nothing on the screen can be
   acted on (ST32). The write functions already refuse a
   parent in Trash or Archive (`parent_inactive`); the screen replaces a Grid
   that looked writable and rolled each write back.
@@ -397,9 +396,8 @@ task lands, the code keeps today's behavior.
 - **Depth visual effects:**
   - Grid line density increases with level (thinner, denser lines).
   - Background color changes per level (`--grid-bg-l1` through `--grid-bg-l3`) — progressively cooler/darker.
-- **DnD:** Grid repositioning and drag-to-child enabled (outside edit mode until Phase 60). Breadcrumb ancestor drops also work in any mode, as the code has since Phase 9 (`breadcrumbs.tsx`; a Bit cannot drop on Home); the earlier edit-mode-only wording was never implemented (corrected 2026-10-22). Drag onto node shows confirmation dialog. Cycle prevention blocks moving a node into its own descendant.
+- **DnD:** Grid repositioning and drag-to-child enabled. Breadcrumb ancestor drops work too (`breadcrumbs.tsx`; a Bit cannot drop on Home). Drag onto node shows confirmation dialog. Cycle prevention blocks moving a node into its own descendant.
 - **Bit detail:** Click a Bit → URL updates to `?bit=[bitId]` → popup opens (see Bit Detail Popup below).
-- **Edit mode (until Phase 60):** Toggle via sidebar Pencil → jiggle animation, dashed cell outlines, "+" on empty cells (square affordance, centered), drag-to-reposition, delete buttons with confirmation dialog. Phase 60 retires it ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)).
 
 ### Item menus and Grid keyboard (from Phase 60)
 
@@ -409,8 +407,7 @@ bundle 4", "Archive, R18", "Grid screens and Bit detail" and "Built-in Nodes
 in the sidebar only". Looks: DESIGN_TOKENS
 [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)
 (the menu part, Task 282, and the Phase 60 additions). Until Phase 60 lands,
-today's card `…` (Archive only), the sidebar system-Node menu and edit mode
-stay.
+the sidebar system-Node menu stays.
 
 **One menu per kind and state** (shared rule 1, P2-2). The item's kind and
 state choose its menu, never the surface; frequent rows first, the
@@ -462,9 +459,12 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
 - **Archive:** the Node archive, an immediate hide (group 2).
 - **Move to Trash:** [Move to Trash and Undo](#move-to-trash-and-undo-from-phase-60).
 - **New Node here / New Bit here:** the create dialog of that kind, placed in
-  that cell (it keeps its cell, as the edit-mode empty-cell create did; the
-  dialog's wording about the first empty cell is Phase 55 mi-3, for the
-  create and edit dialog phase). Left-click quick add on an empty cell is the
+  that cell (it keeps its cell; when something took it meanwhile, the nearest
+  empty one). The dialog gives the focus back: on cancel to that cell, after a
+  create to the cell the item landed in, so to the new card (user,
+  2026-12-23). A step back in the history closes a create dialog, however it
+  was opened, since its item would land on the page shown by then. (The dialog's wording about the first empty cell is Phase 55 mi-3, for the
+  create and edit dialog phase.) Left-click quick add on an empty cell is the
   launcher phase's.
 - **Restore, Delete permanently:** as the Trash screen does today
   ([Route: `/trash`](#route-trash-trash-zone)).
@@ -500,7 +500,7 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   cancelled drag, not a menu. Either way nothing is written, as with any drop on
   the item's own cell; a Bit card wider than its cell lands by its first cell
   (from Phase 60). On an empty cell, where nothing can be dragged,
-  a long press opens the menu. If the drag and menu primitives cannot be made
+  a long press opens the menu, half a second with the same 5px. If the drag and menu primitives cannot be made
   to share the gesture (checked first in Phase 60), the user decides; the
   fallback on record is showing the `…` at all times where the device has no
   hover (`hover: none`), which changes the card's look.
@@ -650,12 +650,12 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   first: the dialog layer (a dialog, the Bit popup, the palette, the Search
   overlay, the `+` entry surface, the Scratch modal and, from Phase 60, an
   open item or empty-cell menu), then the deadline picker, then the
-  breadcrumb, then edit mode until Phase 60 retires it (user, 2026-10-22).
+  breadcrumb (user, 2026-10-22).
   During a drag `Esc`
   only cancels the drag. On the Inbox the Triage drag is such a drag, and the
   explorer search, an open Breakdown editor, the Breakdown Add field, the
   Placement affordance and the Archive completion area are layers below the
-  dialog layer (and above edit mode until Phase 60), so one press closes only
+  dialog layer, so one press closes only
   that layer. An open Inbox layer that refuses `Esc` while locked still counts
   as the top layer: the press does nothing (stabilization ST20,
   ST35, Phase 50 mi-8). After `Esc` hides it,
@@ -820,7 +820,7 @@ the Explorer search navigate to the general Grid route.
 - **Create (Node/Bit):** Open the **existing** create dialogs (`create-node-dialog.tsx` / `create-bit-dialog.tsx`; create-modal redesign is out of scope). Context rules: L0/global `Bit` opens a parent selector (no direct L0 Bit); inside a Node, `Bit` uses the current Node; Level 3 is Bit-only.
   - **Outside a Grid** (R23, Phase 55): L0, the Inbox and Archive pages (`/grid/<id>` of a system Node) and the Calendar routes are outside an ordinary Grid. There a new Node goes to L0 (Home), with L0's rules (its level, its Grid and the no-empty-cell `{target}` `Home`), and a Bit needs a parent: the Calendar uses the Node its Pool is drilled into when that Node passes the parent selector's rule (below), otherwise the parent selector opens with no parent. A system Node is never the parent of a dialog create (a Scratch is made only by Scratch capture).
   - **Parent selector** (R23): lists only live ordinary Nodes, levels 0–2: system Nodes and trashed or archived Nodes (and the Nodes below them) are left out.
-  - **Placement** (P4-5, Phase 55): the Grid is read as two halves of 9 columns. A new Node takes the first empty cell of the left half (columns 0–8) in reading order (row by row from the top, left to right in a row); a new Bit, of the right half (columns 9–17). Only when its half is full does it take the first empty cell of the other half in the same order; when both are full the dialog shows the no-empty-cell line. This holds for every dialog create (`+`, Cmd+K, the Calendar); a create on an edit-mode empty cell keeps its cell (from Phase 60 a create from the empty-cell menu, New Node here / New Bit here, in its place), and server placement (restore, unarchive, promotion, system Nodes, Inbox placement) is unchanged. The new-card mark, the toast for a create elsewhere and dimmed Add entries on a full Grid come with the P4 dialog phase.
+  - **Placement** (P4-5, Phase 55): the Grid is read as two halves of 9 columns. A new Node takes the first empty cell of the left half (columns 0–8) in reading order (row by row from the top, left to right in a row); a new Bit, of the right half (columns 9–17). Only when its half is full does it take the first empty cell of the other half in the same order; when both are full the dialog shows the no-empty-cell line. This holds for every dialog create (`+`, Cmd+K, the Calendar); a create from the empty-cell menu, New Node here / New Bit here, keeps its cell, and server placement (restore, unarchive, promotion, system Nodes, Inbox placement) is unchanged. The new-card mark, the toast for a create elsewhere and dimmed Add entries on a full Grid come with the P4 dialog phase.
   - **Fit** (R24 interim, Phase 55): the Node and Bit create and edit dialogs keep their title and their buttons in view at 1024px wide and in a 968px-tall content area (1920×1080); when the fields are taller, only the fields between them scroll, with the scrollbar chrome hidden. The redesign of these dialogs waits for the P4 phase.
 
 ### Command Palette (Cmd+K) (Modal — not a route)
@@ -2214,6 +2214,7 @@ Trash screen's own until the Trash phase.
 |---|---|
 | Create dialog, no empty cell (Node or Bit, every level; inline error, typed title kept) | `“{target}” has no empty cell. Move or delete an item to make room.` (`{target}` is the Node whose Grid receives the item: the current Node, the chosen parent for a Bit created outside a Grid, or `Home` for a Node created outside a Grid) |
 | Create refused by the server inside a dialog, account limit (Node or Bit create dialog, Scratch capture modal; inline error, typed title kept, no toast; user, 2026-10-30) | `This account has reached its limit of {limit} {items}.` |
+| Create refused after its Node or Bit dialog was closed (no line, since the dialog is gone or another is open; user, 2026-12-23) | the rolled-back create toast above; nothing for a kept or unsettled outcome, nor offline, whose toast was shown |
 | Create refused by the server inside a dialog, a reason a retry can change (same dialogs and rules: `cell_taken`, `account_missing`, a failed or unknown request) | `Couldn't create “{title}”. Try again.` |
 | Create refused by the server inside a dialog, a reason a retry cannot change (`invalid_target`, `parent_inactive`, `not_found`; R23, Phase 55) | `Couldn't create “{title}”. “{target}” can't hold it.` (`{target}` as in the no-empty-cell line; the Scratch capture modal, which has no `{target}`, keeps the try-again line; user, 2026-12-12) |
 | Create refused by the server inside a dialog, deadline after the parent's (`deadline_exceeds_parent`; Phase 55) | The dialog's existing local line: `Node deadline cannot exceed parent deadline.`; for a Bit ★ `Bit deadline cannot exceed parent deadline.` (until the P4 dialog brings the deadline-conflict dialog) |
@@ -2645,7 +2646,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/app/(grid)/layout.tsx` | Route-group layout — renders GridRuntime for all grid pages |
 | `src/app/providers.tsx` | Client-side providers wrapper — the dark/light provider (`AppThemeProvider`, from Task 278), ColorThemeProvider and, from Phase 45, the app frame around the app and its overlays. Zustand stores require no provider. |
 | `src/components/layout/grid-runtime.tsx` | Client wrapper: route state, sidebar, breadcrumb, shared DnD boundary, add-flow orchestration |
-| `src/components/layout/add-flow-context.tsx` | Minimal React context — pages call `useAddFlow().openAddAtCell(x, y)` to trigger add-flow |
+| `src/components/layout/add-flow-context.tsx` | Minimal React context — pages call `useAddFlow().openAddAtCell(kind, x, y)` to open the create dialog of that kind for an empty cell |
 | `src/components/layout/app-theme-provider.tsx` | From Task 278: the `next-themes` provider and `LIGHT_ONLY`, the one switch for light only until the link (forced light, stored choice kept; the sidebar hides the dark switch while it is on) |
 | `src/components/layout/color-theme-provider.tsx` | Applies the applied color theme (the stored one when visible, otherwise the default; from Task 278) to `<html data-color-theme="...">` |
 | `src/components/layout/color-theme-toggle.tsx` | Color theme picker — the color themes (four from Task 241; from Phase 57 the visible themes only, the default labelled "Grid"), swatches, selected check |
@@ -2696,6 +2697,8 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/ui/menu-part.tsx`, `context-menu.tsx`, `dropdown-menu.tsx` | The menu part and the two ways to open it (Tasks 282 and 287) |
 | `src/hooks/use-promote-bit.ts` *(Phase 60)* | The one owner of Promote to Node: the Bit is busy on every surface until the answer (Task 287) |
 | `src/lib/bit-window-focus.ts` *(Phase 60)* | The one-shot wish that a Bit's window takes the focus: in its title, from the menu's Edit (Task 287), or on the window, from `Enter` on the card (Task 288) |
+| `src/components/grid/cell-menu.tsx`, `src/stores/cell-menu-store.ts`, `src/lib/touch-hold.ts` *(Phase 60)* | The empty cell's menu, one by pointer and one by key for the whole Grid (one for each cell drew the Grid 40 % slower), and the create it starts; the cell whose menu is open; the long press that opens it (Task 289) |
+| `src/hooks/use-opening.ts` *(Phase 60)* | Whether an answer still belongs to the dialog that asked, so a late one leaves the dialog shown by then alone (Task 289) |
 | `src/hooks/use-grid-roving-focus.ts`, `src/lib/utils/grid-roving.ts`, `src/stores/grid-focus-store.ts` *(Phase 60)* | The Grid as one Tab stop: its keys and where the focus goes; the pure step over the cells; the cell remembered per page (Task 288) |
 | `src/lib/grid-stop.ts`, `src/lib/dialog-layer.ts` *(Phase 60)* | Giving the focus back to the Grid's stop, and a Node opened by `Enter`; whether a dialog layer or menu is open, read by the `Esc` order and the Grid's keys (Task 288) |
 | `src/lib/dnd-sensors.ts` *(Phase 60)* | The Grid's mouse and touch sensors: a lifted press released in place cancels the drag and opens the menu (Task 287) |
@@ -2737,13 +2740,12 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/utils/color.ts` | Shared `hexToHsl` utility (extracted from shell components) |
 | `src/lib/utils/create-target.ts` *(Phase 55)* | Where a dialog create goes per route (L0 and the system Node pages are outside a Grid) and the parent selector's rule (live ordinary Nodes, levels 0–2, never below a left-out one; R23) |
 | `src/lib/utils/create-placement.ts` *(Phase 55)* | Where a dialog create in auto placement lands: the first empty cell of the kind's half (Node columns 0–8, Bit columns 9–17) in reading order, then of the other half (P4-5) |
-| `src/stores/edit-mode-store.ts` | Edit mode toggle, jiggle state; removed in Phase 60 |
 | `src/stores/search-store.ts` | Search query, open/closed state |
 | `src/stores/calendar-store.ts` | Calendar drill-down navigation, pool state |
 | `src/stores/color-theme-store.ts` | Color theme id, validation, and persistence (`griddo-color-theme`) |
 | `src/stores/triage-store.ts` | Present: selection/Pool UI plus obsolete UI candidates. Proposed: app-session selection, Pool/query/scroll, and Explorer path/column state only, plus the shared mounted-page state named in the lifetime table; no durable candidates or Newly Placed records |
 | `src/stores/triage-preferences-store.ts` *(proposed; absent today)* | Validated device-local persistence for Pool sort and Breakdown sort, and from Phase 50 the last selected Scratch (F27) |
-| `src/lib/animations/grid.ts` | Grid animation variants — jiggle, sinking, creation/deletion, depth transitions |
+| `src/lib/animations/grid.ts` | Grid animation variants — sinking, creation/deletion, depth transitions |
 | `src/lib/animations/calendar.ts` | Calendar animation variants — vignette expand, magnet snap |
 | `src/lib/grid-dnd.ts` | Grid DnD utilities — `gridCollisionDetection` (prioritizes node-drop over cell) |
 | `src/lib/utils/grid-explorer-search.ts` *(proposed; absent today)* | Pure Inbox Grid Explorer hierarchy traversal, exclusions, AND-token matching, relevance, duplicate disambiguation inputs, and stable result ordering; never global `searchAll()` |

@@ -56,8 +56,11 @@ beforeEach(() => {
   useLocaleStore.setState({ language: "ko" });
   put({});
 });
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // The key that opened a menu is let go: until then the browser's own menu is refused.
+  fireEvent.keyUp(window);
+  await new Promise((done) => setTimeout(done));
   Element.prototype.matches = matches;
   useQuickCaptureStore.setState({ activeOverlay: null });
   window.history.replaceState(null, "", "/");
@@ -303,7 +306,7 @@ describe("the menu by key", () => {
       focusCell(x, 0);
       press("Control", { ctrlKey: true });
       expect(fireEvent.contextMenu(stop(id))).toBe(false);
-      expect(document.querySelector('[data-menu-anchor][data-state="open"]')).not.toBeNull();
+      await waitFor(() => expect(document.querySelector('[data-menu-anchor][data-state="open"]')).not.toBeNull());
       await waitFor(() => expect(screen.getAllByRole("menuitem")[0]).toHaveFocus());
       press("Escape");
       await waitFor(() => expect(stop(id)).toHaveFocus());
@@ -321,17 +324,16 @@ describe("the menu by key", () => {
     render(view());
     focusCell(0, 0);
     press("ContextMenu");
-    expect(fireEvent.contextMenu(stop("n1"))).toBe(false);
+    const outside = screen.getByText("before");
+    expect(fireEvent.contextMenu(outside)).toBe(false);
     fireEvent.keyUp(window, { key: "ContextMenu" });
     await act(() => new Promise((resolve) => setTimeout(resolve, 5)));
-    expect(fireEvent.contextMenu(cell(5, 5))).toBe(true);
+    expect(fireEvent.contextMenu(outside)).toBe(true);
   });
 
-  it("opens none on an empty cell, for a held key, or with F10 alone", () => {
+  it("opens none for a held key, or with F10 alone", () => {
     put(items);
     render(view());
-    focusCell(4, 4);
-    expect(press("ContextMenu")).toBe(true);
     focusCell(0, 0);
     press("F10");
     press("ContextMenu", { repeat: true });

@@ -43,10 +43,10 @@ afterEach(() => {
 it.each([
   [1, null],
   [2, "이미 가장 깊은 층이에요"],
-])("offers Promote by the level of the Node whose Grid it is: %i", (level, reason) => {
+])("offers Promote by the level of the Node whose Grid it is: %i", async (level, reason) => {
   show(level);
   fireEvent.contextMenu(bitCard());
-  const row = screen.getByRole("menuitem", { name: "프로젝트로 올리기" });
+  const row = await screen.findByRole("menuitem", { name: "프로젝트로 올리기" });
   if (reason === null) expect(row).not.toHaveAttribute("data-dim");
   else expect(row).toHaveAccessibleDescription(reason);
 });

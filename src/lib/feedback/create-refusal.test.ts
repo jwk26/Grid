@@ -6,7 +6,12 @@ import { SnapshotStore, type Envelope } from "@/lib/db/snapshot-store";
 import type { GriddoSupabaseClient } from "@/lib/db/supabase-client";
 import { createSupabaseStore } from "@/lib/db/supabase-store";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
-import { classifyCreateRefusal } from "./create-refusal";
+import { toastCopy } from "@/lib/copy/feedback";
+import { markReported } from "@/lib/db/write-failure";
+import { classifyCreateRefusal, reportLateCreateRefusal } from "./create-refusal";
+
+const showToast = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), showToast }));
 
 const NODE_CREATE = { title: "A", target: "Home", kind: "node" } as const;
 const BIT_CREATE = { title: "A", target: "Work", kind: "bit" } as const;
@@ -138,5 +143,21 @@ describe("classifyCreateRefusal", () => {
   it("leaves a validation error to the caller", () => {
     const error = new ZodError([]);
     expect(classifyCreateRefusal(error, NODE_CREATE)).toEqual({ outcome: "other", error });
+  });
+});
+
+describe("a refusal after the dialog was closed", () => {
+  it.each([
+    ["a refusal", new WriteRejectedError("refused", { code: "invalid_target" }), true],
+    ["an outcome that was rolled back", new WriteOutcomeUnknownError(false), true],
+    ["one that was kept", new WriteOutcomeUnknownError(true), false],
+    ["one that did not settle", new WriteOutcomeUnknownError(), false],
+    ["offline", new WriteOfflineError(), false],
+    ["a failure that was told", markReported(new Error("told")), false],
+  ])("%s", (_name, error, told) => {
+    showToast.mockClear();
+    reportLateCreateRefusal(error, "A");
+    if (told) expect(showToast).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackCreate, "A");
+    else expect(showToast).not.toHaveBeenCalled();
   });
 });

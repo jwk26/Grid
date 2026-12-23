@@ -2,7 +2,6 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useEditModeStore } from "@/stores/edit-mode-store";
 import { useLocaleStore } from "@/stores/locale-store";
 import type { Bit, Node } from "@/types";
 import { BitCard } from "./bit-card";
@@ -23,10 +22,10 @@ const onClick = vi.fn();
 const onEdit = vi.fn();
 const outer = { onClick: vi.fn(), onMouseDown: vi.fn(), onTouchStart: vi.fn(), onKeyDown: vi.fn(), onContextMenu: vi.fn() };
 
-function nodeCard(over: Partial<Node> = {}, props: { isEditMode?: boolean } = {}) {
+function nodeCard(over: Partial<Node> = {}) {
   render(
     <div {...outer}>
-      <NodeCard menu={{ onEdit }} node={{ ...node, ...over }} onClick={onClick} {...props} />
+      <NodeCard menu={{ onEdit }} node={{ ...node, ...over }} onClick={onClick} />
     </div>,
   );
   return screen.getByRole("button", { name: over.title ?? "개발" });
@@ -55,7 +54,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
-  useEditModeStore.setState({ isEditMode: false });
 });
 
 describe("opening", () => {
@@ -87,13 +85,6 @@ describe("opening", () => {
     act(() => useLocaleStore.setState({ language: "en" }));
     pressMore();
     expect(rows()).toEqual(["Open", "Edit", "Move to Archive", "Move to Trash"]);
-  });
-
-  it("shows no menu and no … in edit mode", () => {
-    const card = nodeCard({}, { isEditMode: true });
-    expect(screen.queryByRole("button", { name: /^Menu for/ })).toBeNull();
-    rightClick(card);
-    expect(screen.queryByRole("menu")).toBeNull();
   });
 
   it.each(["touch", "pen"])("does not open by Radix's own hold of a %s", (pointerType) => {

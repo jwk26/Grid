@@ -1006,6 +1006,228 @@
         "menu-key",
         "menu-separator"
       ]
+    },
+    "menu-cell-l0-point": {
+      "board": "#/menu/default/cell-l0-point",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "[data-item-shell]",
+      "mainSteps": [
+        {
+          "rightClick": "[data-grid-cell=\"8,4\"]"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "hover": "[role=menu] [role=menuitem] >> nth=0"
+        }
+      ],
+      "origin": {
+        "board": "[data-mn-target]",
+        "main": "[data-grid-cell][data-menu-open]"
+      },
+      "entries": [
+        "open-cell",
+        "open-cell-mark",
+        "menu",
+        "menu-row",
+        "menu-icon"
+      ]
+    },
+    "menu-cell-l0-keys": {
+      "board": "#/menu/default/cell-l0-keys",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "[data-item-shell]",
+      "mainSteps": [
+        {
+          "focus": "[data-grid-cell=\"8,4\"]"
+        },
+        {
+          "press": "Shift+F10"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "origin": {
+        "board": "[data-mn-target]",
+        "main": "[data-grid-cell][data-menu-open]"
+      },
+      "entries": [
+        "open-cell",
+        "open-cell-mark",
+        "menu",
+        "menu-row",
+        "menu-icon"
+      ]
+    },
+    "menu-cell-l1-point": {
+      "board": "#/menu/default/cell-l1-point",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-item-shell]",
+      "mainSteps": [
+        {
+          "rightClick": "[data-grid-cell=\"6,3\"]"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "hover": "[role=menu] [role=menuitem] >> nth=1"
+        }
+      ],
+      "origin": {
+        "board": "[data-mn-target]",
+        "main": "[data-grid-cell][data-menu-open]"
+      },
+      "entries": [
+        "open-cell",
+        "open-cell-mark",
+        "menu",
+        "menu-row",
+        "menu-icon"
+      ]
+    },
+    "menu-cell-l1-keys": {
+      "board": "#/menu/default/cell-l1-keys",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-item-shell]",
+      "mainSteps": [
+        {
+          "focus": "[data-grid-cell=\"6,3\"]"
+        },
+        {
+          "press": "Shift+F10"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 80
+        }
+      ],
+      "origin": {
+        "board": "[data-mn-target]",
+        "main": "[data-grid-cell][data-menu-open]"
+      },
+      "entries": [
+        "open-cell",
+        "open-cell-mark",
+        "menu",
+        "menu-row",
+        "menu-icon"
+      ]
+    },
+    "menu-cell-l2-point": {
+      "board": "#/menu/default/cell-l2-point",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편 › 개발 › Frontend}",
+      "mainReady": "[data-item-shell]",
+      "mainSteps": [
+        {
+          "rightClick": "[data-grid-cell=\"5,3\"]"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "hover": "[role=menu] [role=menuitem] >> nth=0"
+        }
+      ],
+      "origin": {
+        "board": "[data-mn-target]",
+        "main": "[data-grid-cell][data-menu-open]"
+      },
+      "entries": [
+        "open-cell",
+        "open-cell-mark",
+        "menu",
+        "menu-row",
+        "menu-icon"
+      ]
+    },
+    "menu-cell-l2-keys": {
+      "board": "#/menu/default/cell-l2-keys",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편 › 개발 › Frontend}",
+      "mainReady": "[data-item-shell]",
+      "mainSteps": [
+        {
+          "focus": "[data-grid-cell=\"5,3\"]"
+        },
+        {
+          "press": "Shift+F10"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "origin": {
+        "board": "[data-mn-target]",
+        "main": "[data-grid-cell][data-menu-open]"
+      },
+      "entries": [
+        "open-cell",
+        "open-cell-mark",
+        "menu",
+        "menu-row",
+        "menu-icon"
+      ]
     }
   },
   "entries": [
@@ -1556,6 +1778,30 @@
       },
       "main": {
         "selector": "[data-item-shell]:is([data-grid-stop]:focus *), [data-item-shell]:has(> [data-grid-stop]:focus)",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "open-cell",
+      "kind": "chrome",
+      "board": {
+        "selector": "[data-mn-target]",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-grid-cell][data-menu-open] > .theme-grid-line",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "open-cell-mark",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-cell-plus svg",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-grid-cell][data-menu-open] [data-slot=cell-focus-mark]",
         "key": "fixed"
       }
     }

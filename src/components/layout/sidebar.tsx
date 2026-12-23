@@ -2,7 +2,7 @@
 
 import { useDroppable } from "@dnd-kit/core";
 import type { LucideIcon } from "lucide-react";
-import { Calendar, Inbox, Layers, Pencil, Plus, Search, Trash2, X, Zap } from "lucide-react";
+import { Calendar, Inbox, Layers, Plus, Search, Trash2, X, Zap } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
@@ -38,11 +38,6 @@ import {
   useTriageRouteFocusHandoff,
 } from "@/hooks/use-triage-departure";
 import {
-  sidebarDragTargetActive,
-  sidebarDragTargetRest,
-  sidebarDragTargetTransition,
-} from "@/lib/animations/layout";
-import {
   INBOX_BADGE_HIGH_THRESHOLD,
   INBOX_BADGE_WARM_THRESHOLD,
 } from "@/lib/constants";
@@ -50,7 +45,6 @@ import { getGridDeleteDropId } from "@/lib/grid-dnd";
 import { cn } from "@/lib/utils";
 import { useSessionVariant } from "@/lib/auth/use-session-variant";
 import { findNearestEmptyCell } from "@/lib/utils/bfs";
-import { useEditModeStore } from "@/stores/edit-mode-store";
 import { useSearchStore } from "@/stores/search-store";
 import type { Node } from "@/types";
 import { toastCopy } from "@/lib/copy/feedback";
@@ -260,8 +254,8 @@ export function Sidebar({
   breadcrumbSlot,
   addDisabledReason,
 }: {
-  // While set, the `+` is a real disabled button with this reason as its wrapper's title, as the
-  // Calendar's edit-mode pencil is (the unavailable Grid, ST30).
+  // While set, the `+` is a real disabled button with this reason as its wrapper's title (the
+  // unavailable Grid, ST30).
   addDisabledReason?: string;
   onAddClick?: () => void;
   dragActiveItem?: DragActiveItem;
@@ -280,8 +274,6 @@ export function Sidebar({
   const sessionVariant = useSessionVariant();
   const globalUrgency = useGlobalUrgency();
   const { systemNodes, scratchCount } = useInbox();
-  const isEditMode = useEditModeStore((state) => state.isEditMode);
-  const toggleEditMode = useEditModeStore((state) => state.toggle);
   const isCalendarRoute = pathname.startsWith("/calendar/");
   const isTrashRoute = pathname === "/trash";
   const isGridItemDrag = dragActiveItem?.type === "node" || dragActiveItem?.type === "bit";
@@ -380,32 +372,6 @@ export function Sidebar({
             onClick={onAddClick ?? noop}
           />
         </div>
-      )}
-      {isCalendarRoute ? (
-        <div className="cursor-not-allowed" title="Editing restricted in Calendar view">
-          <SidebarIconButton
-            className="opacity-40 pointer-events-none"
-            disabled={true}
-            icon={Pencil}
-            isActive={false}
-            label="Toggle edit mode"
-            onClick={toggleEditMode}
-            title={null}
-          />
-        </div>
-      ) : (
-        <SidebarIconButton
-          className={cn(isGridItemDrag && "border-primary/60")}
-          icon={Pencil}
-          label="Toggle edit mode"
-          motionProps={{
-            initial: false,
-            animate: isGridItemDrag ? sidebarDragTargetActive : sidebarDragTargetRest,
-            transition: sidebarDragTargetTransition,
-          }}
-          onClick={toggleEditMode}
-          isActive={isEditMode}
-        />
       )}
       {showsTrashTarget ? (
         <DeleteDropTarget />

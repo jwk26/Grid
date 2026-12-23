@@ -1,9 +1,10 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import type { CreateKind } from "@/components/grid/cell-menu";
 
 type AddFlowContextValue = {
-  openAddAtCell: (x: number, y: number) => void;
+  openAddAtCell: (kind: CreateKind, x: number, y: number) => void;
 };
 
 const AddFlowContext = createContext<AddFlowContextValue | null>(null);
@@ -13,7 +14,7 @@ export function AddFlowProvider({
   openAddAtCell,
 }: {
   children: React.ReactNode;
-  openAddAtCell: (x: number, y: number) => void;
+  openAddAtCell: (kind: CreateKind, x: number, y: number) => void;
 }) {
   return (
     <AddFlowContext.Provider value={{ openAddAtCell }}>

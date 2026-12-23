@@ -4,6 +4,8 @@ reference: references/dotted.png, references/dotted2.png
 approved: 2026-04-07
 ---
 
+> The delete badge and the jiggle below were edit mode's, retired in Phase 60 (Task 289).
+
 # Node Card Recipe
 
 ## Reference Facts (from dotted.png / dotted2.png)

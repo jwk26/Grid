@@ -4,6 +4,7 @@ import {
   createDialogAccountLimit,
   createDialogCannotHold,
   createDialogFailed,
+  toastCopy,
 } from "@/lib/copy/feedback";
 import {
   DeadlineConflictError,
@@ -11,7 +12,8 @@ import {
   WriteOutcomeUnknownError,
   WriteRejectedError,
 } from "@/lib/db/write-errors";
-import { limitItemsOf } from "@/lib/db/write-failure";
+import { isReportedFailure, limitItemsOf } from "@/lib/db/write-failure";
+import { showToast } from "@/lib/feedback/toast";
 
 export type CreateRefusal =
   | { outcome: "kept" }
@@ -67,4 +69,14 @@ export function classifyCreateRefusal(
   // the retry line (never the raw API message).
   if (error instanceof ZodError) return { outcome: "other", error };
   return { outcome: "line", text: createDialogFailed(title) };
+}
+
+/**
+ * A create refused after its dialog was closed: told as any rolled back create is (user, 2026-12-23). An
+ * unknown outcome that is kept, or not settled, has nothing to tell; the offline toast was shown.
+ */
+export function reportLateCreateRefusal(error: unknown, title: string): void {
+  if (error instanceof WriteOutcomeUnknownError && error.kept !== false) return;
+  if (error instanceof WriteOfflineError || isReportedFailure(error)) return;
+  showToast(toastCopy.rolledBackCreate, title);
 }

@@ -347,7 +347,7 @@ Reduce false completion by making "done" concretely verifiable for user-facing t
 
 **Good (observable):**
 - "Click + at Level 1-2 → Node/Bit chooser popover appears with two options"
-- "In edit mode, click a Node → EditNodeDialog opens with pre-populated title, icon, color"
+- "Right-click a Node, choose Edit → EditNodeDialog opens with pre-populated title, icon, color"
 - "When the schema-owned grid capacity is exhausted, click + → the approved full-grid feedback appears"
 - "Calendar button displays a colored dot when any active item has a deadline within 3 days"
 

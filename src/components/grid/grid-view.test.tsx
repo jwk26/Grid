@@ -4,7 +4,6 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
-import { useEditModeStore } from "@/stores/edit-mode-store";
 import type { Bit, Node } from "@/types";
 import { GridView } from "./grid-view";
 
@@ -121,7 +120,6 @@ function createNode(overrides: Partial<Node>): Node {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
-  useEditModeStore.setState({ isEditMode: false });
 });
 
 describe("GridView", () => {
@@ -180,49 +178,6 @@ describe("GridView", () => {
     expect(builtIn).toEqual({ "draggable-node-1": false, "draggable-inbox-1": true });
   });
 
-  it("routes delete requests from node and bit cards", () => {
-    useEditModeStore.setState({ isEditMode: true });
-    const handleDelete = vi.fn();
-    const node = createNode({
-      id: "node-1",
-      title: "Roadmap",
-      level: 1,
-    });
-    const bit = createBit({
-      id: "bit-1",
-      title: "Ship Phase 4",
-      x: 1,
-    });
-
-    vi.mocked(useGridData).mockReturnValue({
-      nodes: [node],
-      bits: [bit],
-      isLoading: false,
-    });
-
-    render(
-      <GridView
-        level={1}
-        onAddAtCell={vi.fn()}
-        onDelete={handleDelete}
-        parentColor="hsl(12, 78%, 55%)"
-        parentId="parent-node"
-      />,
-    );
-
-    fireEvent.click(screen.getByLabelText("Delete Roadmap"));
-    fireEvent.click(screen.getByLabelText("Delete Ship Phase 4"));
-
-    expect(handleDelete).toHaveBeenNthCalledWith(1, {
-      id: "node-1",
-      type: "node",
-    });
-    expect(handleDelete).toHaveBeenNthCalledWith(2, {
-      id: "bit-1",
-      type: "bit",
-    });
-  });
-
   it("renders grid-cell-container class on every cell wrapper", () => {
     vi.mocked(useGridData).mockReturnValue({
       nodes: [],
@@ -268,26 +223,5 @@ describe("GridView", () => {
     expect(bitCard).not.toBeNull();
     expect(bitCard).toHaveAttribute("data-grid-item", "true");
     expect(bitCard).toHaveClass("cursor-grab", "active:cursor-grabbing", "select-none");
-  });
-
-  it("offers the + affordance and calls onAddAtCell on the top-left cells", () => {
-    useEditModeStore.setState({ isEditMode: true });
-    vi.mocked(useGridData).mockReturnValue({
-      nodes: [],
-      bits: [],
-      isLoading: false,
-    });
-    const onAddAtCell = vi.fn();
-
-    const { container } = render(
-      <GridView level={0} onAddAtCell={onAddAtCell} parentId={null} />,
-    );
-
-    const topLeft = container.querySelector('[data-position="0,0"]');
-    const addButton = topLeft?.querySelector('button[aria-label="Add item"]');
-
-    expect(addButton).not.toBeNull();
-    fireEvent.click(addButton as Element);
-    expect(onAddAtCell).toHaveBeenCalledWith(0, 0);
   });
 });

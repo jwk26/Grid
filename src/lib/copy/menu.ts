@@ -12,26 +12,32 @@ export interface MenuCopy {
   markNotDone: string;
   shortenTitle: string;
   moveToArchive: string;
+  newProjectHere: string;
+  newTaskHere: string;
 }
 
 export const MENU_COPY = defineCopy<MenuCopy>({
   markNotDone: { ko: "완료 취소", en: "Mark as not done" },
   shortenTitle: { ko: "제목을 {n}자 이하로 줄여 주세요", en: "Shorten the title to {n} characters" },
   moveToArchive: { ko: "아카이브로 이동", en: "Move to Archive" },
+  newProjectHere: { ko: "여기에 새 프로젝트", en: "New project here" },
+  newTaskHere: { ko: "여기에 새 할 일", en: "New task here" },
 });
 
 /** Each moved 메뉴 row and its key. */
 export const MENU_ROWS: Readonly<Record<string, keyof MenuCopy>> = {
   "메뉴-10": "markNotDone",
   "메뉴-16": "shortenTitle",
+  "메뉴-66": "newProjectHere",
+  "메뉴-67": "newTaskHere",
   "메뉴-68": "moveToArchive",
 };
 
-/** The labels of the card menus' rows; the other kinds' rows move with the tasks that draw them. */
-export type CardMenuAction = Exclude<MenuAction, "new-node" | "new-bit" | "restore" | "delete">;
+/** The rows of the menus on a Grid, of a card or an empty cell; the trashed item's move with the task that draws them. */
+export type GridMenuAction = Exclude<MenuAction, "restore" | "delete">;
 
 export function menuText(language: Language): {
-  labels: Readonly<Record<CardMenuAction, string>>;
+  labels: Readonly<Record<GridMenuAction, string>>;
   reasons: Readonly<Record<DimReason, string>>;
 } {
   const common = pickCopy(COMMON_COPY, language);
@@ -45,6 +51,8 @@ export function menuText(language: Language): {
       promote: common.turnIntoProject,
       archive: menu.moveToArchive,
       trash: common.moveToTrash,
+      "new-node": menu.newProjectHere,
+      "new-bit": menu.newTaskHere,
     },
     reasons: {
       deepest: common.alreadyDeepest,

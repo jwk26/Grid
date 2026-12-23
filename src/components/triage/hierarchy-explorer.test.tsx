@@ -3176,7 +3176,7 @@ describe("HierarchyExplorer Task 151 dedicated search and reveal", () => {
     const placing = render(
       <HierarchyExplorer {...defaultProps} placementSnapshot={placementSnapshot({ phase: "pending", resultType: "node" })} />,
     );
-    // A locked placement still counts, so a press does nothing and edit mode stays (ST35).
+    // A locked placement still counts, so a press does nothing (ST35).
     expect(isEscapeLayerOpen()).toBe(true);
     placing.unmount();
     expect(isEscapeLayerOpen()).toBe(false);

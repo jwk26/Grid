@@ -20,6 +20,7 @@ import {
 import { FieldReason, Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useCalendarData } from "@/hooks/use-calendar-data";
+import { useOpening } from "@/hooks/use-opening";
 import { DEFAULT_ICON, NODE_ICON_MAP, NODE_ICON_NAMES } from "@/lib/constants/node-icons";
 import { cn } from "@/lib/utils";
 import { selectableParentIds } from "@/lib/utils/create-target";
@@ -45,6 +46,8 @@ export type CreateBitDialogValues = {
 type CreateBitDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Gives the focus back once it has closed, when a cell's menu opened it. */
+  onCloseAutoFocus?: () => void;
   onSubmit: (values: CreateBitDialogValues) => Promise<void>;
   error?: string;
   requireParent?: boolean;
@@ -54,6 +57,7 @@ type CreateBitDialogProps = {
 export function CreateBitDialog({
   open,
   onOpenChange,
+  onCloseAutoFocus,
   onSubmit,
   error,
   requireParent = false,
@@ -81,6 +85,7 @@ export function CreateBitDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [titleError, setTitleError] = useState(false);
   const prevOpenRef = useRef(false);
+  const beginAnswer = useOpening(open);
   const chosenParentId =
     selectedParentId !== null && selectableIds.has(selectedParentId) ? selectedParentId : null;
 
@@ -141,6 +146,7 @@ export function CreateBitDialog({
 
     setTitleError(false);
     setIsSubmitting(true);
+    const isCurrent = beginAnswer();
 
     try {
       const { deadline, deadlineAllDay } = buildDeadline();
@@ -160,13 +166,14 @@ export function CreateBitDialog({
           : {}),
       });
     } finally {
-      setIsSubmitting(false);
+      // A late answer must not let the create of a later opening be sent twice.
+      if (isCurrent()) setIsSubmitting(false);
     }
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={DIALOG_FIT_CONTENT_CLASS} kind="create">
+      <DialogContent className={DIALOG_FIT_CONTENT_CLASS} kind="create" onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>Create Bit</DialogTitle>
           <DialogDescription>

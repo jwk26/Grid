@@ -1,7 +1,7 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
-import { motion, type HTMLMotionProps, type MotionProps } from "motion/react";
+import { motion, type HTMLMotionProps } from "motion/react";
 import { forwardRef } from "react";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +11,6 @@ export type SidebarIconButtonProps = {
   icon: LucideIcon;
   title?: string | null;
   label: string;
-  motionProps?: Pick<MotionProps, "animate" | "initial" | "transition">;
   onClick?: () => void;
   isActive?: boolean;
   children?: React.ReactNode;
@@ -27,7 +26,6 @@ export const SidebarIconButton = forwardRef<
     icon: Icon,
     title,
     label,
-    motionProps,
     onClick,
     isActive = false,
     children,
@@ -51,10 +49,7 @@ export const SidebarIconButton = forwardRef<
           : "text-muted-foreground hover:bg-accent hover:text-foreground",
         className,
       )}
-      initial={motionProps?.initial}
-      animate={motionProps?.animate}
       onClick={onClick}
-      transition={motionProps?.transition}
       {...rest}
     >
       <span className="relative flex h-5 w-5 items-center justify-center">

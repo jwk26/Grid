@@ -243,18 +243,10 @@ describe("NodeCard", () => {
     );
   });
 
-  it("keeps short titles visible and retains the edit-mode delete button", () => {
-    const onDelete = vi.fn();
-    const node = createNode({ title: "Mail" });
-
-    render(
-      <NodeCard isEditMode={true} node={node} onClick={vi.fn()} onDelete={onDelete} />,
-    );
+  it("keeps short titles visible", () => {
+    render(<NodeCard node={createNode({ title: "Mail" })} onClick={vi.fn()} />);
 
     expect(screen.getByText("Mail")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByLabelText("Delete Mail"));
-    expect(onDelete).toHaveBeenCalledTimes(1);
   });
 
   it("uses grab cursors by default and a darker grabbing state while dragging", () => {

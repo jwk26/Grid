@@ -8,7 +8,6 @@ import { NODE_ICON_MAP } from "@/lib/constants/node-icons";
 import { cn } from "@/lib/utils";
 import { getAgingFilter } from "@/lib/utils/aging";
 import { getUrgencyLevel, isPastDeadline } from "@/lib/utils/urgency";
-import { useEditModeStore } from "@/stores/edit-mode-store";
 import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
 import { statusEmphasisProps, useStatusPresentation } from "@/components/feedback/status-icon";
 import { ExplorerTitle, useExplorerCardTooltips } from "./explorer-title-tooltip";
@@ -23,7 +22,6 @@ type BitCardProps = {
   parentColor: string;
   chunkStats: { completed: number; total: number };
   onClick: () => void;
-  onDelete?: () => void;
   isDragging?: boolean;
   isNewlyPlaced?: boolean;
   undoActionRef?: Ref<HTMLButtonElement>;
@@ -40,7 +38,6 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
     parentColor,
     chunkStats,
     onClick,
-    onDelete,
     isDragging = false,
     isNewlyPlaced = false,
     undoActionRef,
@@ -69,7 +66,6 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
   // Explorer rows are static; the deadline text carries urgency (SPEC "Explorer urgency").
   // A complete Bit has no urgency (SPEC "Complete Bit urgency").
   const blinks = !isExplorer && !isComplete;
-  const isEditMode = useEditModeStore((state) => state.isEditMode);
   const Icon = NODE_ICON_MAP[bit.icon] ?? NODE_ICON_MAP.Box;
   const bitTitleClass = cn(
     "truncate text-[13px] font-medium text-foreground",
@@ -98,7 +94,6 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
         blinks && urgencyLevel === 1 && "animate-urgency-blink-1",
         blinks && urgencyLevel === 2 && "animate-urgency-blink-2",
         blinks && urgencyLevel === 3 && "animate-urgency-blink-3",
-        !isStaticExplorerState && isEditMode && "motion-safe:animate-jiggle",
         !isExplorer && isComplete && "opacity-50",
         className,
       )}
@@ -258,29 +253,12 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
           </button>
         </div>
       ) : null}
-
-      {/* Edit mode delete overlay */}
-      {isEditMode ? (
-        <button
-          data-triage-role="explorer-card-delete"
-          type="button"
-          aria-label={`Delete ${bit.title}`}
-          className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground"
-          onClick={(event) => {
-            event.stopPropagation();
-            onDelete?.();
-          }}
-        >
-          <X className="h-3.5 w-3.5" />
-        </button>
-      ) : null}
     </div>
   );
 
   return onGrid ? (
     <ItemMenu
       className="inline-flex shrink-0"
-      disabled={isEditMode}
       dragging={isDragging}
       menu={{ bit, ...menu }}
       onOpen={onClick}

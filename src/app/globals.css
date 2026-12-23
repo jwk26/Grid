@@ -349,6 +349,8 @@
   --more-icon-size: 16px;
   --cell-mark-size: 26px; /* the `+` of a focused empty cell; probes grid/home-cell-focus, grid/project-cell-focus (Task 288) */
   --cell-mark: 53 3.8% 46.5%; /* #7b7a72 */
+  --cell-open-bg: hsl(var(--foreground) / 0.035); /* an empty cell whose menu is open; probes menu/cell-l0-point, menu/cell-l1-keys (Task 289) */
+  --cell-open-mark: hsl(52.5 3.7% 42% / 0.7); /* its `+`, #6f6e67 at 0.7 */
   --menu-separator-margin: 5px 2px; /* probe menu/bit-danger (Task 282) */
   --menu-danger-hot-bg: color-mix(in srgb, hsl(var(--destructive)) 9%, hsl(var(--popover))); /* probe menu/bit-danger (Task 282) */
   --toast-max-width: 400px;
@@ -623,7 +625,12 @@
   display: none;
 }
 
-[data-grid-cell][data-grid-stop]:focus-visible [data-slot="cell-focus-mark"] {
+/* The empty cell whose menu is open: the focus is in the menu, so no ring. */
+[data-grid-cell][data-menu-open] > .theme-grid-line {
+  background-color: var(--cell-open-bg);
+}
+
+[data-grid-cell][data-grid-stop]:is(:focus-visible, [data-menu-open]) [data-slot="cell-focus-mark"] {
   position: absolute;
   inset: 0;
   display: block;
@@ -632,6 +639,10 @@
   margin: auto;
   color: hsl(var(--cell-mark));
   stroke-width: 1.5;
+}
+
+[data-grid-cell][data-grid-stop][data-menu-open] [data-slot="cell-focus-mark"] {
+  color: var(--cell-open-mark);
 }
 
 /* ── Drag focus hierarchy ── */

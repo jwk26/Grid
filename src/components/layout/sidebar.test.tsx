@@ -7,7 +7,6 @@ import type { Node } from "@/types";
 
 const pushMock = vi.hoisted(() => vi.fn());
 const usePathnameMock = vi.hoisted(() => vi.fn());
-const toggleEditModeMock = vi.hoisted(() => vi.fn());
 const openSearchMock = vi.hoisted(() => vi.fn());
 const setColorThemeMock = vi.hoisted(() => vi.fn());
 const useInboxMock = vi.hoisted(() => vi.fn());
@@ -277,12 +276,6 @@ vi.mock("@/lib/utils/bfs", () => ({
 
 vi.mock("@/lib/feedback/toast", () => ({ showToast: showToastMock, closeAllToasts: vi.fn() }));
 
-vi.mock("@/stores/edit-mode-store", () => ({
-  useEditModeStore: (
-    selector: (state: { isEditMode: boolean; toggle: typeof toggleEditModeMock }) => unknown,
-  ) => selector({ isEditMode: false, toggle: toggleEditModeMock }),
-}));
-
 vi.mock("@/stores/search-store", () => ({
   useSearchStore: {
     getState: () => ({ open: openSearchMock }),
@@ -516,21 +509,10 @@ describe("Sidebar", () => {
     expect(screen.queryByRole("button", { name: "Node" })).not.toBeInTheDocument();
   });
 
-  it("disables edit mode in calendar view and keeps the tooltip on the wrapper", () => {
-    usePathnameMock.mockReturnValue("/calendar/monthly");
-
+  it.each(["/", "/calendar/weekly"])("has no pencil button on %s", (pathname) => {
+    usePathnameMock.mockReturnValue(pathname);
     render(<Sidebar />);
-
-    const editButton = screen.getByRole("button", { name: "Toggle edit mode" });
-
-    expect(editButton).toBeDisabled();
-    expect(editButton).toHaveClass("opacity-40");
-    expect(editButton).not.toHaveAttribute("title");
-    expect(editButton.parentElement).toHaveAttribute("title", "Editing restricted in Calendar view");
-
-    fireEvent.click(editButton);
-
-    expect(toggleEditModeMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Toggle edit mode" })).not.toBeInTheDocument();
   });
 
   it("disables the + with its reason on the wrapper while the unavailable Grid shows (ST30)", () => {
@@ -551,21 +533,6 @@ describe("Sidebar", () => {
   it("keeps the + enabled without a reason", () => {
     render(<Sidebar onAddClick={() => undefined} />);
     expect(screen.getByRole("button", { name: "Add item" })).toBeEnabled();
-  });
-
-  it("expands the pencil target while a grid item is being dragged", () => {
-    render(
-      <Sidebar
-        dragActiveItem={{ id: "node-1", title: "Node", type: "node" }}
-      />,
-    );
-
-    const editButton = screen.getByRole("button", { name: "Toggle edit mode" });
-
-    expect(editButton).toHaveAttribute("data-motion-animate", expect.stringContaining('"scale":1.2'));
-    expect(editButton).toHaveAttribute("data-motion-animate", expect.stringContaining('"boxShadow":"0 0 20px hsl(var(--primary) / 0.45)"'));
-    expect(editButton).not.toHaveAttribute("data-motion-animate", expect.stringContaining("borderColor"));
-    expect(editButton).toHaveClass("border-primary/60");
   });
 
   it("shows the Trash target in the Search button's place while a card is dragged, but not for a built-in card", () => {
@@ -785,7 +752,6 @@ describe("Sidebar", () => {
 
     it("renders existing sidebar buttons alongside the color theme toggle", () => {
       render(<Sidebar />);
-      expect(screen.getByRole("button", { name: "Toggle edit mode" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Search" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Trash" })).toBeInTheDocument();
     });

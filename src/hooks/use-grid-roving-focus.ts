@@ -39,7 +39,9 @@ function refuseBrowserMenu() {
   const until = new AbortController();
   const options = { capture: true, signal: until.signal };
   window.addEventListener("contextmenu", (event) => event.preventDefault(), options);
-  for (const end of ["keyup", "blur"]) window.addEventListener(end, () => setTimeout(() => until.abort()), options);
+  const end = () => setTimeout(() => until.abort());
+  window.addEventListener("keyup", end, options);
+  window.addEventListener("blur", end, { signal: until.signal });
 }
 
 /**
@@ -55,19 +57,17 @@ type GridKeys<Item extends { id: string; x: number; y: number }> = {
   /** The same as a click on the card. */
   onOpen: (item: Item) => void;
   onTrash: (item: Item) => void;
-  /** Opens the card's menu under the card; a busy card opens none. */
-  onMenu: (item: Item) => void;
+  /** Opens the menu of the card, or of the empty cell, under it; a busy card opens none. */
+  onMenu: (cell: Cell, item: Item | undefined) => void;
   /** A card that takes no key but `Enter`, such as one that waits for its promotion. */
   isBusy: (item: Item) => boolean;
   /** The item being dragged: its keys are the drag's. */
   draggedId: string | null;
-  /** The buttons that edit mode draws in the cells keep their focus (until Task 289 retires it). */
-  isEditMode: boolean;
 };
 
 export function useGridRovingFocus<Item extends { id: string; x: number; y: number }>(
   gridRef: RefObject<HTMLElement | null>,
-  { parentId, itemAt, onOpen, onTrash, onMenu, isBusy, draggedId, isEditMode }: GridKeys<Item>,
+  { parentId, itemAt, onOpen, onTrash, onMenu, isBusy, draggedId }: GridKeys<Item>,
 ) {
   const page = gridPage(parentId);
   // The card that was dropped last, the cell it came from and the cell the focus is on for it: the focus
@@ -154,7 +154,6 @@ export function useGridRovingFocus<Item extends { id: string; x: number; y: numb
     if (!cell) return;
     rememberCell(page, cell);
     focusShown.current = isFocusShown(target);
-    if (isEditMode && target.closest("button")) return;
     const stop = stopOf(cell);
     if (!stop || stop === target) return;
     // The `…` keeps the focus that its menu gives back, while its card is there.
@@ -190,13 +189,11 @@ export function useGridRovingFocus<Item extends { id: string; x: number; y: numb
       event.stopPropagation();
     };
     if (isMenuKey(event)) {
-      const item = itemAt(cell);
-      if (item === undefined || isEditMode) return;
       take();
       refuseBrowserMenu();
       // A held `Ctrl+Enter` would run the menu's first row.
       dropKeyRepeats(event);
-      if (!event.repeat && !isDialogLayerOpen()) onMenu(item);
+      if (!event.repeat && !isDialogLayerOpen()) onMenu(cell, itemAt(cell));
       return;
     }
     const isGridKey = isArrowKey(key) || key === "Enter" || key === " " || key === "Delete" || key === "Backspace";
@@ -222,11 +219,13 @@ export function useGridRovingFocus<Item extends { id: string; x: number; y: numb
       return;
     }
     take();
-    if (item === undefined || event.repeat) return;
+    if (event.repeat) return;
     if (key === "Enter") {
       dropKeyRepeats(event);
-      onOpen(item);
-    } else if (!isBusy(item) && wasShown) {
+      // On an empty cell until the launcher phase gives it quick add.
+      if (item === undefined) onMenu(cell, item);
+      else onOpen(item);
+    } else if (item !== undefined && !isBusy(item) && wasShown) {
       // After a press by pointer the card has the focus without a sign of it: the first key shows it
       // (user, 2026-12-23).
       onTrash(item);
@@ -243,13 +242,12 @@ export function useGridRovingFocus<Item extends { id: string; x: number; y: numb
     const target = event.target as HTMLElement;
     if (!gridRef.current?.contains(target)) return;
     const cell = cellOf(target);
-    const item = cell && itemAt(cell);
     // The system may take the key for itself and send only this event: it opens the menu that the key does.
-    const byKey = !byPointer.current && !isEditMode && item;
+    const byKey = !byPointer.current && cell !== null;
     if (draggedId === null && !byKey) return;
     event.preventDefault();
     event.stopPropagation();
-    if (draggedId === null && item && !isDialogLayerOpen()) onMenu(item);
+    if (draggedId === null && cell && !isDialogLayerOpen()) onMenu(cell, itemAt(cell));
   }
 
   return { onFocus, onKeyDownCapture, onPointerDownCapture, onContextMenuCapture };

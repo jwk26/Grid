@@ -308,23 +308,21 @@ export function useBreadcrumbReveal({
   return { phase, instant, landing, homeHandlers, barHandlers, setHeld, dismiss };
 }
 
-export type EscapeAction = "none" | "hide-breadcrumb" | "exit-edit-mode";
+export type EscapeAction = "none" | "hide-breadcrumb";
 
 /**
  * One `Esc` press closes one layer, top-most first (SPEC §Breadcrumb reveal and Home
  * button): during a drag nothing (the drag cancels itself); an open dialog layer or
- * deadline picker nothing (it closes itself); then the breadcrumb; then edit mode.
+ * deadline picker nothing (it closes itself); then the breadcrumb.
  */
 export function resolveEscape(state: {
   dragging: boolean;
   layerOpen: boolean;
   held: boolean;
   breadcrumbShown: boolean;
-  editMode: boolean;
 }): EscapeAction {
   if (state.dragging || state.layerOpen || state.held) return "none";
   if (state.breadcrumbShown) return "hide-breadcrumb";
-  if (state.editMode) return "exit-edit-mode";
   return "none";
 }
 
@@ -332,7 +330,7 @@ export function resolveEscape(state: {
  * The one `Esc` owner. It listens on `window` in the capture phase, so a drag the pointer sensor
  * is about to cancel, and an Inbox layer about to close, still count as open. An Inbox layer or
  * Triage drag registered with `useEscapeLayer` means the press does nothing: the layer closes
- * itself, or refuses while locked, and edit mode stays.
+ * itself, or refuses while locked.
  */
 export function useEscapeOrder({
   dragging,
@@ -340,9 +338,7 @@ export function useEscapeOrder({
   isInboxLayerOpen = isEscapeLayerOpen,
   held,
   breadcrumbShown,
-  editMode,
   hideBreadcrumb,
-  exitEditMode,
   focusHome,
 }: {
   dragging: boolean;
@@ -351,14 +347,12 @@ export function useEscapeOrder({
   isInboxLayerOpen?: () => boolean;
   held: boolean;
   breadcrumbShown: boolean;
-  editMode: boolean;
   hideBreadcrumb: () => void;
-  exitEditMode: () => void;
   focusHome: () => void;
 }) {
-  const latest = useRef({ dragging, isLayerOpen, isInboxLayerOpen, held, breadcrumbShown, editMode, hideBreadcrumb, exitEditMode, focusHome });
+  const latest = useRef({ dragging, isLayerOpen, isInboxLayerOpen, held, breadcrumbShown, hideBreadcrumb, focusHome });
   useEffect(() => {
-    latest.current = { dragging, isLayerOpen, isInboxLayerOpen, held, breadcrumbShown, editMode, hideBreadcrumb, exitEditMode, focusHome };
+    latest.current = { dragging, isLayerOpen, isInboxLayerOpen, held, breadcrumbShown, hideBreadcrumb, focusHome };
   });
 
   useEffect(() => {
@@ -370,14 +364,11 @@ export function useEscapeOrder({
         layerOpen: s.isLayerOpen() || s.isInboxLayerOpen(),
         held: s.held,
         breadcrumbShown: s.breadcrumbShown,
-        editMode: s.editMode,
       });
       if (action === "hide-breadcrumb") {
         // A focused element is never hidden: focus moves to Home first.
         s.focusHome();
         s.hideBreadcrumb();
-      } else if (action === "exit-edit-mode") {
-        s.exitEditMode();
       }
     }
 

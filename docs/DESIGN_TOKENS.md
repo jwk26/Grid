@@ -237,7 +237,8 @@ probe), as Task 282 did; nothing here is guessed ahead of the measurement.
   retro-mac shows it without pointer response belongs to retro-mac's
   read-only check ("Pointer response" below).
 - **The open cell and the focused stop:** an empty cell whose menu is open
-  shows a faint face with a faint `+` (probes `menu/cell-l0-point`,
+  shows a faint face with a faint `+`, by pointer and by key alike
+  (`data-menu-open`, `--cell-open-*`; probes `menu/cell-l0-point`,
   `menu/cell-l1-keys`); a focused card or empty cell takes the focus ring
   tokens (one ink line after a gap, `DP-VIS-01` 5; the board draws two lines;
   probes `grid/home-cell-focus`, `grid/home-node-focus`,
@@ -386,6 +387,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--menu-key-*` | Key chip of a menu row (`kbd`): text, padding, radius; edge `--border`, text `--muted-foreground` | 10.5 / 16 / 500, 0 5px, 4px | probe `menu/node-point` (Task 287; the board's `#6f6e67` is the one secondary grey, `DP-VIS-01` 6) | |
 | `--more-size`, `--more-inset`, `--more-radius`, `--more-icon-size` | A card's `…` (`data-part="more"`): hit area, distance from the card's corner, radius, icon (stroke 2.4). On today's Bit card, whose priority and title end stand in that corner, the priority hides while the `…` shows and the `…` has `--accent` under it, close to the hot card's look (user, 2026-12-23; both go with the card family phase, whose card keeps the corner free); hot `--accent` with a 1px `--border-strong` inset edge; pressed `--foreground` inverted; it fades in and out over 120ms | 24px, 3px, 6px, 16px | probe `menu/open-dots`, `menu/span-s1-dots`; hot and fade from the board's `#/r9` candidate ⓑ2 (Task 287) | |
 | `--cell-mark-size`, `--cell-mark` | The `+` of a focused empty cell (stroke 1.5) | 26px, `#7b7a72` | probe `grid/home-cell-focus`, `grid/project-cell-focus` (Task 288) | |
+| `--cell-open-bg`, `--cell-open-mark` | An empty cell whose menu is open: its face, its `+` (26px, stroke 1.5) | `--foreground` at 3.5 %, `#6f6e67` at 70 % | probe `menu/cell-l0-point`, `menu/cell-l1-keys` (Task 289) | |
 | `--toast-gap`, `--toast-icon-size`, `--toast-close-size`, `--toast-close-opacity` | Toast icon, text and close | 10px, 17px, 14px, 0.7 (1 when hot or focused) | probe `toast/restored`, `toast/trash-one` (Task 282) | |
 | `--toast-action-bg`, `--toast-action-fg` | The toast's action (Undo, Retry); hot and pressed mix it with `--toast-surface` at 86 % and 76 % | `--selection-bg`, `--selection-fg` (`#c6f04d`, `#1d1d1b`) | probe `toast/trash-one`, `toast/trash-many` (Task 285); hot and pressed derived from the default button, not drawn. The board's red failure toast (`trash/fail-other`) has a white Retry; on the ink toast of Task 279 Q4 A Retry takes the lime action | |
 | `--toast-action-padding`, `--toast-action-radius`, `--toast-action-text-*` | The action's box and label, drawn 4px up beside the text line | 4px 10px, 6px, 12 / 16.8 / 700 | probe `toast/trash-one`, `toast/trash-many` (Task 285) | |
@@ -2453,7 +2455,7 @@ The following CSS variables are consumed via `var()` in component styles or Java
 
 | Animation | Method | File |
 |-----------|--------|------|
-| Jiggle (edit mode until Phase 60; the sidebar's delete target keeps it) | CSS `animate-jiggle` | `@theme inline` keyframe |
+| Jiggle (the sidebar's delete target) | CSS `animate-jiggle` | `@theme inline` keyframe |
 | Urgency blink | CSS `animate-urgency-blink-{1,2,3}` | `@theme inline` keyframe |
 | Floating idle | CSS `animate-float` | `@theme inline` keyframe |
 | Sinking (completion) | Motion `AnimatePresence` + exit variant | `src/lib/animations/grid.ts` |
@@ -2475,7 +2477,6 @@ griddo source extraction targets:
 |-------------|-----------------|---------------|
 | Node hover | `whileHover={{ scale: 1.05, zIndex: 40 }}` | `motionScale.nodeHover = 1.05`, `motionZIndex.nodeHover = 40` |
 | Node drag lift | `whileDrag={{ scale: 1.1, zIndex: 50 }}` | `motionScale.nodeDrag = 1.1`, `motionZIndex.nodeDrag = 50` |
-| Sidebar pencil drag target (gone with the Pencil in Phase 60) | `animate={{ scale: 1.2, boxShadow: "0 0 20px var(--accent-muted)" }}` | `motionScale.sidebarDragTarget = 1.2`, `motionShadow.sidebarDragTarget = 0 0 20px hsl(var(--primary) / 0.45)` |
 | Dark mode transition | `background-color 0.3s, color 0.3s` | `--motion-duration-theme: 300ms`, `motionDuration.theme = 0.3` |
 
 Runtime motion values live in `src/lib/animations/motion-language.ts`. Component and domain animation files must import named tokens from that file instead of defining raw duration, scale, spring, shadow, or z-index values inline.
@@ -2500,7 +2501,6 @@ Runtime motion values live in `src/lib/animations/motion-language.ts`. Component
 | Item exit y-offset | `motionDistance.itemExitY` | `8px` |
 | Node hover scale | `motionScale.nodeHover` | `1.05` |
 | Node drag scale | `motionScale.nodeDrag` | `1.1` |
-| Sidebar drag target scale | `motionScale.sidebarDragTarget` | `1.2` |
 | Motion scale spring | `motionSpring.scale` | `type: "spring"`, `stiffness: 550`, `damping: 30`, `restSpeed: 10` |
 | Creation spring | `motionSpring.creation` | `type: "spring"`, `stiffness: 400`, `damping: 25` |
 | Grid snap spring | `motionSpring.gridSnap` | `type: "spring"`, `stiffness: 200`, `damping: 15` |
@@ -2659,15 +2659,10 @@ Two-row layout: top row has content, bottom row has progress (only when chunks e
 ```tsx
 {/* Grid cell — aspect ratio adapts to grid, theme-aware line treatment */}
 <div className={cn(
-  "theme-grid-line relative rounded-md transition-all",
-  isEditMode && "border-2 border-dashed border-muted-foreground/30",
-  isEmpty && isEditMode && "flex items-center justify-center",
+  "theme-grid-line relative h-full transition-all",
 )}>
-  {isEmpty && isEditMode && (
-    <button className="text-muted-foreground/50 hover:text-muted-foreground transition-colors">
-      <PlusIcon className="w-5 h-5" />
-    </button>
-  )}
+  {/* its `+` shows while the cell has the focus or its menu is open (`--cell-mark`, `--cell-open-*`) */}
+  {isMarked && <PlusIcon aria-hidden data-slot="cell-focus-mark" />}
 </div>
 ```
 
@@ -2680,7 +2675,6 @@ Two-row layout: top row has content, bottom row has progress (only when chunks e
   <HomeButton />                                   {/* feedback F21 (Phase 50): top-most on every route; reveals the breadcrumb */}
   <AccountButton />                                {/* SaaS S23 (Phase 47): below Home; top-most until Home lands */}
   <SidebarButton icon={Plus} label="New" />        {/* triggers add-flow */}
-  <SidebarButton icon={Pencil} label="Edit" />     {/* edit mode toggle, until Phase 60 */}
   <SidebarButton icon={Search} label="Search" />
   <div className="relative">
     <SidebarButton icon={Calendar} label="Calendar" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, X } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { motion, type HTMLMotionProps } from "motion/react";
 import type { Ref } from "react";
 import { NODE_ICON_MAP } from "@/lib/constants/node-icons";
@@ -22,8 +22,6 @@ type NodeCardProps = {
   node: Node;
   agingState?: AgingState;
   onClick: () => void;
-  onDelete?: () => void;
-  isEditMode?: boolean;
   isDragging?: boolean;
   isNewlyPlaced?: boolean;
   undoActionRef?: Ref<HTMLButtonElement>;
@@ -50,8 +48,6 @@ export function NodeCard({
   node,
   agingState,
   onClick,
-  onDelete,
-  isEditMode = false,
   isDragging = false,
   isNewlyPlaced = false,
   undoActionRef,
@@ -89,7 +85,6 @@ export function NodeCard({
         "theme-node-card relative grid h-[var(--grid-node-size)] w-[var(--grid-node-size)] max-h-full max-w-full grid-rows-[1fr_var(--grid-node-title-height)] justify-items-center px-[var(--grid-node-padding-x)] pb-[var(--grid-node-padding-bottom)] pt-[var(--grid-node-padding-top)] hover:bg-muted/40 data-hot:bg-muted/40 active:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         isExplorer ? "cursor-pointer transition-colors" : "cursor-grab active:cursor-grabbing transition-[box-shadow,background-color]",
         !isExplorer && isDragging && "cursor-grabbing bg-muted/60 [box-shadow:var(--theme-shadow-hover)]",
-        isEditMode && "motion-safe:animate-jiggle",
         className,
       )}
       data-hot={hot ? "" : undefined}
@@ -145,11 +140,11 @@ export function NodeCard({
       className="group/card relative flex h-full items-center justify-center"
       data-card-presentation={presentation}
       data-triage-role="explorer-card-node-shell"
-      data-card-has-actions={undo !== undefined || isEditMode || withMenu ? "true" : undefined}
+      data-card-has-actions={undo !== undefined || withMenu ? "true" : undefined}
       data-newly-placed={isNewlyPlaced ? "true" : undefined}
     >
       {withMenu ? (
-        <ItemMenu disabled={isEditMode} dragging={isDragging} menu={{ node, ...menu }} onOpen={onClick}>
+        <ItemMenu dragging={isDragging} menu={{ node, ...menu }} onOpen={onClick}>
           {card}
         </ItemMenu>
       ) : (
@@ -167,21 +162,6 @@ export function NodeCard({
           presentation={undoPresentation}
           role="explorer-card-undo"
         />
-      ) : null}
-
-      {isEditMode ? (
-        <button
-          data-triage-role="explorer-card-delete"
-          type="button"
-          aria-label={`Delete ${node.title}`}
-          className="absolute right-1 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground"
-          onClick={(event) => {
-            event.stopPropagation();
-            onDelete?.();
-          }}
-        >
-          <X className="h-3.5 w-3.5" />
-        </button>
       ) : null}
     </div>
   );

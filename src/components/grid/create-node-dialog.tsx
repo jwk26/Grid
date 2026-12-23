@@ -18,6 +18,7 @@ import {
   DIALOG_FIT_FORM_CLASS,
 } from "@/components/grid/dialog-fit";
 import { FieldReason, Input } from "@/components/ui/input";
+import { useOpening } from "@/hooks/use-opening";
 import { getRandomColor } from "@/lib/constants/color-palette";
 import { DEFAULT_ICON, NODE_ICON_MAP, NODE_ICON_NAMES } from "@/lib/constants/node-icons";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,8 @@ type CreateNodeDialogProps = {
   level?: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Gives the focus back once it has closed, when a cell's menu opened it. */
+  onCloseAutoFocus?: () => void;
   onSubmit: (values: {
     title: string;
     icon: string;
@@ -41,6 +44,7 @@ export function CreateNodeDialog({
   level,
   open,
   onOpenChange,
+  onCloseAutoFocus,
   onSubmit,
   error,
 }: CreateNodeDialogProps) {
@@ -56,6 +60,7 @@ export function CreateNodeDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [titleError, setTitleError] = useState(false);
   const prevOpenRef = useRef(false);
+  const beginAnswer = useOpening(open);
 
   useEffect(() => {
     if (open && !prevOpenRef.current) {
@@ -92,17 +97,19 @@ export function CreateNodeDialog({
 
     setTitleError(false);
     setIsSubmitting(true);
+    const isCurrent = beginAnswer();
 
     try {
       await onSubmit({ title, icon, colorHex, deadline, deadlineAllDay });
     } finally {
-      setIsSubmitting(false);
+      // A late answer must not let the create of a later opening be sent twice.
+      if (isCurrent()) setIsSubmitting(false);
     }
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={DIALOG_FIT_CONTENT_CLASS} kind="create">
+      <DialogContent className={DIALOG_FIT_CONTENT_CLASS} kind="create" onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>Create Node</DialogTitle>
           <DialogDescription>

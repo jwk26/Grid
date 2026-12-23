@@ -2,7 +2,6 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { format } from "date-fns";
-import { useEditModeStore } from "@/stores/edit-mode-store";
 import type { Bit } from "@/types";
 import { BitCard } from "./bit-card";
 
@@ -52,7 +51,6 @@ function createBit(overrides: Partial<Bit>): Bit {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-03-25T00:00:00.000Z"));
-  useEditModeStore.setState({ isEditMode: false });
 });
 
 afterEach(() => {
@@ -60,7 +58,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
   vi.useRealTimers();
-  useEditModeStore.setState({ isEditMode: false });
 });
 
 describe("BitCard urgency blink", () => {
@@ -293,25 +290,6 @@ describe("BitCard", () => {
     expect(screen.getByText("Done?")).toBeInTheDocument();
     expect(screen.getByLabelText("Mark as done")).toBeInTheDocument();
     expect(screen.getByLabelText("Dismiss")).toBeInTheDocument();
-  });
-
-  it("shows delete overlay in edit mode", () => {
-    useEditModeStore.setState({ isEditMode: true });
-    const bit = createBit({ title: "Active bit" });
-    render(
-      <BitCard
-        bit={bit}
-        chunkStats={{ completed: 0, total: 0 }}
-        onClick={vi.fn()}
-        parentColor="hsl(221, 83%, 53%)"
-      />,
-    );
-
-    const card = screen.getByText("Active bit").closest('[role="button"]');
-
-    expect(card).not.toBeNull();
-    expect(card).toHaveClass("motion-safe:animate-jiggle");
-    expect(screen.getByLabelText("Delete Active bit")).toBeInTheDocument();
   });
 
   it("keeps the card-root drag cursor contract without forcing full-cell sizing", () => {
