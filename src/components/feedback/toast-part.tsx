@@ -46,14 +46,15 @@ export type ToastPartProps = {
   actionProps?: ForcedStateProps;
 };
 
-// The pressed button leaves with the next drawing. After a key press (`detail` 0) focus stays in the
-// toast, so the keyboard user can reach what comes next; after a pointer press it leaves the toast,
-// wherever in it it was, or focus alone would keep every toast's time standing still.
+// The pressed button leaves with the next drawing, so the focus goes back to where it was before the
+// toast: `sonner` puts it there on the blur. After a Move to Trash by key that is the Grid's cell, which
+// hands it to the card that comes back. When that place is gone, a key press keeps the focus in the
+// toast; a pointer press does not, or the focus alone would keep every toast's time standing still.
 function handOverFocus(event: MouseEvent<HTMLButtonElement>) {
   const item = event.currentTarget.closest<HTMLElement>("[data-sonner-toast]");
   const focused = document.activeElement;
-  if (event.detail === 0) item?.focus();
-  else if (focused instanceof HTMLElement && item?.contains(focused)) focused.blur();
+  if (focused instanceof HTMLElement && item?.contains(focused)) focused.blur();
+  if (event.detail === 0 && (document.activeElement === null || document.activeElement === document.body)) item?.focus();
 }
 
 export function ToastPart({

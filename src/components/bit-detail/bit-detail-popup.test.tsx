@@ -8,7 +8,7 @@ import type { ComponentPropsWithoutRef, PropsWithChildren } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import { promoteBit } from "@/hooks/use-promote-bit";
-import { takeTitleFocus, wantTitleFocus } from "@/lib/bit-title-focus";
+import { takeWindowFocus, wantWindowFocus } from "@/lib/bit-window-focus";
 import type { Bit, Chunk, Node } from "@/types";
 
 const closeMock = vi.hoisted(() => vi.fn());
@@ -422,7 +422,7 @@ describe("BitDetailPopup", () => {
 
     it("focuses the title once the Bit is read, and only that time", () => {
       const bit = createBit();
-      wantTitleFocus(bit.id);
+      wantWindowFocus(bit.id, "title");
       mockBitDetail(null, [], null);
       const view = render(<BitDetailPopup />);
       mockBitDetail(bit, [], createNode({}));
@@ -444,13 +444,33 @@ describe("BitDetailPopup", () => {
       mockBitDetail(null, [], null);
       const { rerender } = render(popup());
       screen.getByRole("button", { name: "card" }).focus();
-      wantTitleFocus(bit.id);
+      wantWindowFocus(bit.id, "title");
       mockBitDetail(bit, [], createNode({}));
       rerender(popup());
       expect(focusedTitle()).toBe(true);
       mockBitDetail(null, [], null);
       rerender(popup());
       expect(screen.getByRole("button", { name: "card" })).toHaveFocus();
+    });
+
+    it("takes the focus itself when it was opened by Enter, and gives it to the Grid's stop when the card is gone", () => {
+      const bit = createBit();
+      const page = (card: boolean) => (
+        <>
+          {card ? <button type="button">card</button> : <div data-grid-stop="" data-testid="cell" tabIndex={0} />}
+          <BitDetailPopup />
+        </>
+      );
+      mockBitDetail(null, [], null);
+      const { rerender } = render(page(true));
+      screen.getByRole("button", { name: "card" }).focus();
+      wantWindowFocus(bit.id, "window");
+      mockBitDetail(bit, [], createNode({}));
+      rerender(page(true));
+      expect(screen.getByRole("dialog")).toHaveFocus();
+      useBitDetailMock.mockReturnValue({ bit: null, chunks: [], parentNode: null, isOpen: false, close: closeMock });
+      rerender(page(false));
+      expect(screen.getByTestId("cell")).toHaveFocus();
     });
 
     it("leaves the focus where the user has moved it when the window closes by itself", () => {
@@ -465,7 +485,7 @@ describe("BitDetailPopup", () => {
       mockBitDetail(null, [], null);
       const { rerender } = render(page());
       screen.getByRole("button", { name: "card" }).focus();
-      wantTitleFocus(bit.id);
+      wantWindowFocus(bit.id, "title");
       mockBitDetail(bit, [], createNode({}));
       rerender(page());
       screen.getByLabelText("search").focus();
@@ -476,11 +496,11 @@ describe("BitDetailPopup", () => {
 
     it("leaves the title of another Bit alone, and forgets the wish", () => {
       const bit = createBit({ id: "other" });
-      wantTitleFocus("wanted");
+      wantWindowFocus("wanted", "title");
       mockBitDetail(bit, [], createNode({}));
       render(<BitDetailPopup />);
       expect(focusedTitle()).toBe(false);
-      expect(takeTitleFocus("wanted")).toBeNull();
+      expect(takeWindowFocus("wanted")).toBeNull();
     });
   });
 

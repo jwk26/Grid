@@ -239,9 +239,13 @@ probe), as Task 282 did; nothing here is guessed ahead of the measurement.
 - **The open cell and the focused stop:** an empty cell whose menu is open
   shows a faint face with a faint `+` (probes `menu/cell-l0-point`,
   `menu/cell-l1-keys`); a focused card or empty cell takes the focus ring
-  tokens (the ink double ring; probes `grid/home-cell-focus`,
-  `grid/home-node-focus`, `grid/project-bit-focus`, `grid/project-cell-focus`,
-  `grid/project-node-focus`), shown in forced-colours mode too.
+  tokens (one ink line after a gap, `DP-VIS-01` 5; the board draws two lines;
+  probes `grid/home-cell-focus`, `grid/home-node-focus`,
+  `grid/project-bit-focus`, `grid/project-cell-focus`,
+  `grid/project-node-focus`), shown in forced-colours mode too. The ring is on
+  the card's shell, so it neither fades nor blinks with the card, and inside the
+  dashed edge of an empty cell, with a `+` (`--cell-mark-*`); it lies over a hot
+  card and under the revealed breadcrumb (rules in `globals.css`, Task 288).
 - **The toast with an action:** the action button inside the toast (the
   board's lime Undo; `data-part="button"` inside `[data-surface="toast"]`),
   the Undoing state with the loader and no buttons, and the line timer,
@@ -381,6 +385,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--menu-danger-hot-bg` | Hot row of a danger item | `--destructive` at 9 % on `--popover` | probe `menu/bit-danger` (Task 282) | |
 | `--menu-key-*` | Key chip of a menu row (`kbd`): text, padding, radius; edge `--border`, text `--muted-foreground` | 10.5 / 16 / 500, 0 5px, 4px | probe `menu/node-point` (Task 287; the board's `#6f6e67` is the one secondary grey, `DP-VIS-01` 6) | |
 | `--more-size`, `--more-inset`, `--more-radius`, `--more-icon-size` | A card's `…` (`data-part="more"`): hit area, distance from the card's corner, radius, icon (stroke 2.4). On today's Bit card, whose priority and title end stand in that corner, the priority hides while the `…` shows and the `…` has `--accent` under it, close to the hot card's look (user, 2026-12-23; both go with the card family phase, whose card keeps the corner free); hot `--accent` with a 1px `--border-strong` inset edge; pressed `--foreground` inverted; it fades in and out over 120ms | 24px, 3px, 6px, 16px | probe `menu/open-dots`, `menu/span-s1-dots`; hot and fade from the board's `#/r9` candidate ⓑ2 (Task 287) | |
+| `--cell-mark-size`, `--cell-mark` | The `+` of a focused empty cell (stroke 1.5) | 26px, `#7b7a72` | probe `grid/home-cell-focus`, `grid/project-cell-focus` (Task 288) | |
 | `--toast-gap`, `--toast-icon-size`, `--toast-close-size`, `--toast-close-opacity` | Toast icon, text and close | 10px, 17px, 14px, 0.7 (1 when hot or focused) | probe `toast/restored`, `toast/trash-one` (Task 282) | |
 | `--toast-action-bg`, `--toast-action-fg` | The toast's action (Undo, Retry); hot and pressed mix it with `--toast-surface` at 86 % and 76 % | `--selection-bg`, `--selection-fg` (`#c6f04d`, `#1d1d1b`) | probe `toast/trash-one`, `toast/trash-many` (Task 285); hot and pressed derived from the default button, not drawn. The board's red failure toast (`trash/fail-other`) has a white Retry; on the ink toast of Task 279 Q4 A Retry takes the lime action | |
 | `--toast-action-padding`, `--toast-action-radius`, `--toast-action-text-*` | The action's box and label, drawn 4px up beside the text line | 4px 10px, 6px, 12 / 16.8 / 700 | probe `toast/trash-one`, `toast/trash-many` (Task 285) | |

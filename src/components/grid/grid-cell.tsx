@@ -8,6 +8,8 @@ type GridCellProps = {
   isEditMode: boolean;
   isEmpty: boolean;
   isDragOver?: boolean;
+  /** The Grid's Tab stop: its `+` shows with the focus ring (`globals.css`). */
+  isStop?: boolean;
   onAddClick?: () => void;
   children?: ReactNode;
 };
@@ -18,6 +20,7 @@ export function GridCell({
   isEditMode,
   isEmpty,
   isDragOver = false,
+  isStop = false,
   onAddClick,
   children,
 }: GridCellProps) {
@@ -34,6 +37,7 @@ export function GridCell({
       data-position={`${x},${y}`}
     >
       {children}
+      {isStop && !showEmptyAffordance ? <Plus aria-hidden="true" data-slot="cell-focus-mark" /> : null}
       {showEditModeAddButton ? (
         <button
           type="button"

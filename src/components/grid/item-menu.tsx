@@ -36,6 +36,7 @@ import { PENDING_SENTENCE } from "@/lib/copy/feedback";
 import { menuText, type CardMenuAction } from "@/lib/copy/menu";
 import { fillName } from "@/lib/copy/resource";
 import { dropReportedFailure } from "@/lib/db/write-failure";
+import { returnFocus } from "@/lib/grid-stop";
 import { menuRows, type MenuRow, type MenuSubject } from "@/lib/menus/item-menu";
 import { cn } from "@/lib/utils";
 import type { Bit, Node } from "@/types";
@@ -155,7 +156,7 @@ export function ItemMenu({ menu, onOpen, disabled = false, dragging = false, cla
 
   function closed(event: Event, opener: HTMLElement | null | undefined) {
     event.preventDefault();
-    opener?.focus({ preventScroll: true });
+    returnFocus(opener ?? null);
     const then = afterClose.current;
     afterClose.current = null;
     then?.();
@@ -178,6 +179,7 @@ export function ItemMenu({ menu, onOpen, disabled = false, dragging = false, cla
           <div
             ref={shellRef}
             className={cn("item-shell relative", className)}
+            data-item-id={(node ?? menu.bit).id}
             data-item-shell={node ? "node" : "bit"}
             data-hot={pointed || open !== null ? "" : undefined}
             data-dragging={dragging ? "" : undefined}
@@ -193,6 +195,8 @@ export function ItemMenu({ menu, onOpen, disabled = false, dragging = false, cla
                   aria-disabled={busy || undefined}
                   aria-label={moreName}
                   data-part="more"
+                  // Reached by the pointer; the keyboard opens the menu on the card itself.
+                  tabIndex={-1}
                   data-pressed={open === "more" ? "" : undefined}
                   onClick={(event) => event.stopPropagation()}
                   // A press here is never the start of a drag.

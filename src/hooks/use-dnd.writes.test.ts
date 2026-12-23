@@ -182,4 +182,6 @@ describe("useDnd drag cancel", () => {
 it("drags with the sensors that share a press with the item menu", () => {
   const { result } = renderHook(() => useDnd());
   expect(result.current.sensors.map(({ sensor }) => sensor)).toEqual([GridMouseSensor, HoldTouchSensor, KeyboardSensor]);
+  // `Enter` opens an item, on the Grid and on the Calendar (user, 2026-12-23).
+  expect(result.current.sensors[2].options).toMatchObject({ keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space", "Enter", "Tab"] } });
 });

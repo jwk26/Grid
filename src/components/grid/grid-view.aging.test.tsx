@@ -36,6 +36,7 @@ vi.mock("motion/react", () => {
   const strip = (props: Record<string, unknown>) =>
     Object.fromEntries(Object.entries(props).filter(([key]) => !MOTION_PROPS.includes(key)));
   return {
+    useIsPresent: () => true,
     AnimatePresence: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
     motion: {
       button: ({ children, ...props }: { children?: React.ReactNode }) => (

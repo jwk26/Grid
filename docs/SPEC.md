@@ -251,7 +251,7 @@ task lands, the code keeps today's behavior.
 
 11. **Authoritative Inbox/Triage commands; write feel by group** — Ordinary writes follow the four groups in [Write feel](#write-feel) (S15): optimistic with rollback, immediate hide, or server-confirmed, last-write-wins, never resent after an unknown outcome. Inbox/Triage Add, Save, Delete, Stage, Unstage, Change staged type (Phase 58), placement, Undo, Scratch Archive, and Trash Scratch follow SCHEMA's atomic command/result contract. Pending source truth remains visible and locked until `applied`/`already_applied`, `not_applied`, `rejected`, or `conflict` is authoritative. An unknown transport outcome retains the same operation ID and reconciles (Change staged type, Phase 58: by the snapshot refetch and its matrix rule, with no reconcile function); it is never treated as success, blindly resent, or compensated one side at a time. These flows require meaningful pending, failure, conflict, and recovery states. No general operation log, journal, outbox, or offline mutation queue is introduced; the pending-write layer (Decision 19) lives only in memory, and a pending write is never persisted or resent.
 
-12. **@dnd-kit with domain-specific input contracts** — Grid, calendar, timeline, and Inbox/Triage use the shared library while preserving domain-specific rules. General Grid DnD retains its existing keyboard support (from Phase 60 a keyboard drag starts with `Space` only, since `Enter` opens the focused card: [Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)). Inbox placement entry is deliberately Mouse/Touch pointer DnD only in this promotion: Mouse starts after 8px; Touch uses 250ms delay with 5px tolerance. Breakdown rows remain grip-only, while a staged candidate's whole card/row is the activator and uses the pointer-centered `TriageDragToken`. No placement button, keyboard drag mode, destination picker, hidden shortcut, or unfinished alternative is added; keyboard/drag-alternative placement remains deferred.
+12. **@dnd-kit with domain-specific input contracts** — Grid, calendar, timeline, and Inbox/Triage use the shared library while preserving domain-specific rules. General Grid DnD retains its existing keyboard support (from Phase 60 a keyboard drag starts with `Space` only, since `Enter` opens the focused card: [Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60); the Calendar shares the sensors, so `Enter` on an item's title opens it there too; user, 2026-12-23). Inbox placement entry is deliberately Mouse/Touch pointer DnD only in this promotion: Mouse starts after 8px; Touch uses 250ms delay with 5px tolerance. Breakdown rows remain grip-only, while a staged candidate's whole card/row is the activator and uses the pointer-centered `TriageDragToken`. No placement button, keyboard drag mode, destination picker, hidden shortcut, or unfinished alternative is added; keyboard/drag-alternative placement remains deferred.
 
 13. **Motion for all animations** — The PRD specifies jiggle mode, sinking effects, floating animation, vignette transitions, magnet snap, and task-tossing. Motion (Framer Motion) handles all of these declaratively. CSS-only would be insufficient for the interaction-driven animations griddo requires. Animation variants defined per domain in `src/lib/animations/`.
 
@@ -519,19 +519,29 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   the focus stays. Until then a Bit card can be wider than its cell and cover
   part of the next cell (Phase 48 mi-5, Phase 55 mi-6): that cell, empty or
   holding a card, stays its own stop, and a focused stop (card or cell) draws
-  its focus ring above the neighbouring cards. Tab into the Grid returns to the cell last focused on that page,
-  otherwise the top-left cell.
+  its focus ring above the neighbouring cards. Tab into the Grid returns to the cell last focused on that page
+  (Home or a Node's Grid, remembered for as long as the tab lives), otherwise
+  the top-left cell. To assistive technology it is a `grid` of rows and cells.
 - On a focused card: `Enter` opens it, the context-menu key or `Shift+F10`
   opens its menu, and `Delete` or `Backspace` moves it to Trash (nothing on a
-  built-in card). On a focused empty cell: the context-menu key or
+  built-in card, and nothing while the focus does not show: after a press or a
+  drag by mouse the first key only shows it; user, 2026-12-23). What `Enter`
+  opens takes the focus: a Bit's task window, which gives it back to the card
+  when it closes, and a Node's Grid, on its stop (user, 2026-12-23). A key held
+  down acts once, arrows aside; a key with a modifier is not the Grid's. No key
+  of the Grid acts while a dialog layer is open over it. On a focused empty cell: the context-menu key or
   `Shift+F10` opens the empty-cell menu, and `Enter` does the same until the
   launcher phase gives `Enter` quick add (Mac keyboards have no context-menu
   key).
-- The focus look is the ink double ring of the focus ring tokens, on a card or
-  a cell; the focused card shows its `…`. Each stop has an accessible name (a
-  card its title, an empty cell its place; the empty cell's wording is set in
-  Phase 60 with the user). When the focused card leaves its cell (Trash, a
-  move), the focus stays on that cell.
+- The focus look is the ink ring of the focus ring tokens, one line after a gap
+  (`DP-VIS-01` 5), on a card or inside an empty cell, which also shows a `+`;
+  the focused card shows its `…`. Each stop has an accessible name (a
+  card its title, an empty cell its place, "빈 칸, 6행 4열": Grid-28; user,
+  2026-12-23). When the focused card leaves its cell (Trash, a
+  move), the focus stays on that cell, and a card that arrives there takes it: an item
+  brought back by Undo, or the Node that a Bit became. Pressing Undo by key gives
+  the focus back to where it was before the toast. After a drop the focus
+  follows the card, back too when the move is refused.
 - **Keyboard drag** (Architecture Decision 12; user, 2026-12-21): today's
   keyboard drag stays and starts with `Space` only (`Enter` opens). While a
   card is dragged the arrow keys move the drag and the roving focus stands
@@ -2674,7 +2684,9 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/grid/item-menu.tsx` *(Phase 60)* | A card with its menu: the shell, the `…`, the right-click and what each row does (Task 287) |
 | `src/components/ui/menu-part.tsx`, `context-menu.tsx`, `dropdown-menu.tsx` | The menu part and the two ways to open it (Tasks 282 and 287) |
 | `src/hooks/use-promote-bit.ts` *(Phase 60)* | The one owner of Promote to Node: the Bit is busy on every surface until the answer (Task 287) |
-| `src/lib/bit-title-focus.ts` *(Phase 60)* | The one-shot wish that a Bit's window opens with focus in its title, from the menu's Edit (Task 287) |
+| `src/lib/bit-window-focus.ts` *(Phase 60)* | The one-shot wish that a Bit's window takes the focus: in its title, from the menu's Edit (Task 287), or on the window, from `Enter` on the card (Task 288) |
+| `src/hooks/use-grid-roving-focus.ts`, `src/lib/utils/grid-roving.ts`, `src/stores/grid-focus-store.ts` *(Phase 60)* | The Grid as one Tab stop: its keys and where the focus goes; the pure step over the cells; the cell remembered per page (Task 288) |
+| `src/lib/grid-stop.ts`, `src/lib/dialog-layer.ts` *(Phase 60)* | Giving the focus back to the Grid's stop, and a Node opened by `Enter`; whether a dialog layer or menu is open, read by the `Esc` order and the Grid's keys (Task 288) |
 | `src/lib/dnd-sensors.ts` *(Phase 60)* | The Grid's mouse and touch sensors: a lifted press released in place cancels the drag and opens the menu (Task 287) |
 | `src/hooks/use-move-to-trash.ts` *(Phase 60)* | The one owner of every Move to Trash and its Undo: hides the item, raises the toast after the confirmation and settles each outcome; plain functions behind the hook, so Undo works from any page (Task 286) |
 | `src/hooks/use-toast-place.ts` *(Phase 60)* | The "Toast place" theme presentation setting (`--toast-place`), read again when the theme changes (Task 285) |

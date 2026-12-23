@@ -1,9 +1,9 @@
 "use client";
 
 import { useDndContext, useDraggable, useDroppable } from "@dnd-kit/core";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { BitCard } from "@/components/grid/bit-card";
 import { GridCell } from "@/components/grid/grid-cell";
 import { NodeCard } from "@/components/grid/node-card";
@@ -12,9 +12,15 @@ import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { getGridCellDropId, getGridNodeDropId, isGridBreadcrumbDropId } from "@/lib/grid-dnd";
 import { cn } from "@/lib/utils";
 import { useAgingInputs } from "@/hooks/use-aging-inputs";
+import { useScreenCopy } from "@/components/layout/redrawn-screen";
 import { useGridData } from "@/hooks/use-grid-data";
-import { useIsPromoting } from "@/hooks/use-promote-bit";
-import { wantTitleFocus } from "@/lib/bit-title-focus";
+import { useGridRovingFocus } from "@/hooks/use-grid-roving-focus";
+import { isPromoting, useIsPromoting } from "@/hooks/use-promote-bit";
+import { wantWindowFocus } from "@/lib/bit-window-focus";
+import { GRID_COPY } from "@/lib/copy/grid";
+import { fill } from "@/lib/copy/resource";
+import { enterGrid, GRID_TITLE_ID } from "@/lib/grid-stop";
+import { gridPage, useIsStopCell } from "@/stores/grid-focus-store";
 import { useEditModeStore } from "@/stores/edit-mode-store";
 import { resolveAgingState } from "@/lib/utils/aging";
 import type { AgingState, Bit, Node } from "@/types";
@@ -31,6 +37,13 @@ function toTranslateStyle(transform: { x: number; y: number } | null | undefined
   }
 
   return { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` };
+}
+
+/** The `tabIndex` of a card's stop: 0 on the page's one Tab stop; a card that is fading out is none. */
+function useStopTabIndex({ parentId, x, y }: { parentId: string | null; x: number; y: number }): 0 | -1 {
+  const isStop = useIsStopCell(gridPage(parentId), x, y);
+  const isPresent = useIsPresent();
+  return isStop && isPresent ? 0 : -1;
 }
 
 function GridDropCell({
@@ -54,16 +67,26 @@ function GridDropCell({
     id: getGridCellDropId(parentId, x, y),
     data: { kind: "grid-cell", parentId, x, y },
   });
+  const isStop = useIsStopCell(gridPage(parentId), x, y);
+  const { emptyCell } = useScreenCopy(GRID_COPY);
 
   return (
     <div
       ref={setNodeRef}
-      className="grid-cell-container h-full rounded-md"
+      className="grid-cell-container relative h-full rounded-md"
+      data-grid-cell={`${x},${y}`}
+      role="gridcell"
+      // Empty, the cell itself is the stop; otherwise its card is. The cell can hold the focus all the
+      // same: when a card arrives in a focused cell, the browser would drop the focus before it is passed on.
+      aria-label={isEmpty ? fill(emptyCell, { r: y + 1, c: x + 1 }) : undefined}
+      data-grid-stop={isEmpty ? "" : undefined}
+      tabIndex={isEmpty && isStop ? 0 : -1}
     >
       <GridCell
         isDragOver={isOver}
         isEditMode={isEditMode}
         isEmpty={isEmpty}
+        isStop={isEmpty && isStop}
         onAddClick={onAddClick}
         x={x}
         y={y}
@@ -89,6 +112,7 @@ function DraggableNodeCard({
   onEdit: () => void;
   onDelete?: () => void;
 }) {
+  const tabIndex = useStopTabIndex(node);
   const { attributes, isDragging, listeners, setNodeRef: setDragNodeRef, transform } = useDraggable({
     id: `draggable-${node.id}`,
     data: {
@@ -117,13 +141,16 @@ function DraggableNodeCard({
     <div
       ref={setNodeRef}
       className={cn(
-        "h-full cursor-grab rounded-xl active:cursor-grabbing",
+        "h-full cursor-grab rounded-xl outline-none active:cursor-grabbing",
       )}
       data-grid-item="true"
+      data-grid-stop={node.id}
       data-drag-active={isDragging ? "true" : undefined}
       style={toTranslateStyle(transform)}
       {...attributes}
       {...listeners}
+      aria-label={node.title}
+      tabIndex={tabIndex}
     >
       <NodeCard
         agingState={agingState}
@@ -157,6 +184,7 @@ function DraggableBitCard({
 }) {
   // A Bit whose promotion waits for its answer stays in its cell.
   const busy = useIsPromoting(bit.id);
+  const tabIndex = useStopTabIndex(bit);
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
     id: `draggable-${bit.id}`,
     disabled: busy,
@@ -174,10 +202,12 @@ function DraggableBitCard({
         {...attributes}
         {...listeners}
         agingState={agingState}
+        aria-label={bit.title}
         bit={bit}
         chunkStats={{ completed: 0, total: 0 }}
         data-drag-active={isDragging ? "true" : undefined}
         data-grid-item="true"
+        data-grid-stop={bit.id}
         isDragging={isDragging}
         menu={{ onEdit, parentLevel }}
         onClick={onClick}
@@ -185,6 +215,7 @@ function DraggableBitCard({
         parentColor={parentColor}
         ref={setNodeRef}
         style={toTranslateStyle(transform)}
+        tabIndex={tabIndex}
       />
     </div>
   );
@@ -226,6 +257,28 @@ export function GridView({
     itemsByPosition.set(`${item.x},${item.y}`, item);
   }
 
+  const gridRef = useRef<HTMLDivElement>(null);
+  const openItem = (item: GridItem) => {
+    if (!isNodeItem(item)) router.push(`${pathname}?bit=${item.id}`);
+    else if (isEditMode && onNodeEditClick) onNodeEditClick(item);
+    else router.push(`/grid/${item.id}`);
+  };
+  const trashItem = (item: GridItem) => onDelete?.({ id: item.id, type: isNodeItem(item) ? "node" : "bit" });
+  const gridKeys = useGridRovingFocus<GridItem>(gridRef, {
+    parentId,
+    itemAt: ({ x, y }) => itemsByPosition.get(`${x},${y}`),
+    onOpen: (item) => {
+      // Opened by key, what opens takes the focus.
+      if (!isNodeItem(item)) wantWindowFocus(item.id, "window");
+      else if (item.systemRole === null && !isEditMode) enterGrid(parentId, item.id);
+      openItem(item);
+    },
+    onTrash: trashItem,
+    isBusy: (item) => isPromoting(item.id),
+    draggedId: (active?.data?.current as { id?: string } | undefined)?.id ?? null,
+    isEditMode,
+  });
+
   return (
     <div
       className="relative h-full w-full"
@@ -234,87 +287,86 @@ export function GridView({
       style={{ backgroundColor: `hsl(var(--grid-bg-l${Math.min(level, 3)}))` }}
     >
       <div
+        ref={gridRef}
         className="grid h-full w-full gap-[var(--grid-gap)]"
         data-level={level}
+        role="grid"
+        // The page's own heading, which both Grid pages draw.
+        aria-labelledby={GRID_TITLE_ID}
+        {...gridKeys}
         style={{
           gridTemplateColumns: `repeat(${GRID_COLS}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${GRID_ROWS}, minmax(0, 1fr))`,
         }}
       >
-        {Array.from({ length: GRID_ROWS }, (_, y) =>
-          Array.from({ length: GRID_COLS }, (_, x) => {
-            const positionKey = `${x},${y}`;
-            const item = itemsByPosition.get(positionKey);
-            const content = (
-              <AnimatePresence initial={false}>
-                {item !== undefined && isNodeItem(item) ? (
-                  <motion.div
-                    key={item.id}
-                    animate="animate"
-                    className="h-full"
-                    exit="exit"
-                    initial="initial"
-                    variants={creationVariants}
-                  >
-                    <DraggableNodeCard
-                      agingState={resolveAgingState(agingInputs.get(item.id))}
-                      isEditMode={isEditMode}
-                      node={item}
-                      onClick={
-                        isEditMode && onNodeEditClick
-                          ? () => onNodeEditClick(item)
-                          : () => router.push(`/grid/${item.id}`)
-                      }
-                      onDelete={() =>
-                        onDelete?.({ id: item.id, type: "node" })
-                      }
-                      onEdit={() => onNodeEditClick?.(item)}
-                    />
-                  </motion.div>
-                ) : null}
-                {item !== undefined && !isNodeItem(item) ? (
-                  <motion.div
-                    key={item.id}
-                    animate="animate"
-                    className="h-full"
-                    exit="exit"
-                    initial="initial"
-                    variants={creationVariants}
-                  >
-                    <DraggableBitCard
-                      agingState={resolveAgingState(agingInputs.get(item.id))}
-                      bit={item}
-                      onClick={() => router.push(`${pathname}?bit=${item.id}`)}
-                      onDelete={() =>
-                        onDelete?.({ id: item.id, type: "bit" })
-                      }
-                      onEdit={() => {
-                        wantTitleFocus(item.id);
-                        router.push(`${pathname}?bit=${item.id}`);
-                      }}
-                      parentColor={parentColor}
-                      parentLevel={level - 1}
-                    />
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
-            );
+        {Array.from({ length: GRID_ROWS }, (_, y) => (
+          <div key={y} className="contents" role="row">
+            {Array.from({ length: GRID_COLS }, (_, x) => {
+              const positionKey = `${x},${y}`;
+              const item = itemsByPosition.get(positionKey);
+              const content = (
+                <AnimatePresence initial={false}>
+                  {item !== undefined && isNodeItem(item) ? (
+                    <motion.div
+                      key={item.id}
+                      animate="animate"
+                      className="h-full"
+                      exit="exit"
+                      initial="initial"
+                      variants={creationVariants}
+                    >
+                      <DraggableNodeCard
+                        agingState={resolveAgingState(agingInputs.get(item.id))}
+                        isEditMode={isEditMode}
+                        node={item}
+                        onClick={() => openItem(item)}
+                        onDelete={() => trashItem(item)}
+                        onEdit={() => onNodeEditClick?.(item)}
+                      />
+                    </motion.div>
+                  ) : null}
+                  {item !== undefined && !isNodeItem(item) ? (
+                    <motion.div
+                      key={item.id}
+                      animate="animate"
+                      className="h-full"
+                      exit="exit"
+                      initial="initial"
+                      variants={creationVariants}
+                    >
+                      <DraggableBitCard
+                        agingState={resolveAgingState(agingInputs.get(item.id))}
+                        bit={item}
+                        onClick={() => openItem(item)}
+                        onDelete={() => trashItem(item)}
+                        onEdit={() => {
+                          wantWindowFocus(item.id, "title");
+                          router.push(`${pathname}?bit=${item.id}`);
+                        }}
+                        parentColor={parentColor}
+                        parentLevel={level - 1}
+                      />
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              );
 
-            return (
-              <GridDropCell
-                key={positionKey}
-                isEditMode={isEditMode}
-                isEmpty={item === undefined}
-                onAddClick={onAddAtCell ? () => onAddAtCell(x, y) : undefined}
-                parentId={parentId}
-                x={x}
-                y={y}
-              >
-                {content}
-              </GridDropCell>
-            );
-          }),
-        )}
+              return (
+                <GridDropCell
+                  key={positionKey}
+                  isEditMode={isEditMode}
+                  isEmpty={item === undefined}
+                  onAddClick={onAddAtCell ? () => onAddAtCell(x, y) : undefined}
+                  parentId={parentId}
+                  x={x}
+                  y={y}
+                >
+                  {content}
+                </GridDropCell>
+              );
+            })}
+          </div>
+        ))}
       </div>
     </div>
   );

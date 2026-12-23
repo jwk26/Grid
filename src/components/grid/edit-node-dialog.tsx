@@ -29,6 +29,7 @@ import { isReportedFailure } from "@/lib/db/write-failure";
 import { showToast } from "@/lib/feedback/toast";
 import { ZodError } from "zod";
 import { WriteOfflineError, WriteOutcomeUnknownError } from "@/lib/db/write-errors";
+import { returnFocus } from "@/lib/grid-stop";
 import { cn } from "@/lib/utils";
 import type { Node } from "@/types";
 import { preventComposingEnter } from "@/lib/locale/composition";
@@ -177,7 +178,7 @@ export function EditNodeDialog({ level, node, open, opener, onOpenChange }: Edit
       <DialogContent
         className={DIALOG_FIT_CONTENT_CLASS}
         kind="create"
-        onCloseAutoFocus={() => opener?.focus({ preventScroll: true })}
+        onCloseAutoFocus={() => opener && returnFocus(opener)}
       >
         <DialogHeader>
           <DialogTitle>Edit Node</DialogTitle>

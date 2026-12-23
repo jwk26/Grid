@@ -2,7 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { promoteBit } from "@/hooks/use-promote-bit";
-import { takeTitleFocus } from "@/lib/bit-title-focus";
+import { takeWindowFocus } from "@/lib/bit-window-focus";
 import { useLocaleStore } from "@/stores/locale-store";
 import type { Bit, Node } from "@/types";
 import { NodeGridBody } from "./node-grid-body";
@@ -53,10 +53,10 @@ it("opens a Bit's window by Edit with the wish to focus its title, and by Open w
   show();
   await choose(bitCard(), "수정");
   await waitFor(() => expect(push).toHaveBeenCalledWith("/grid/p?bit=b1"));
-  expect(takeTitleFocus("b1")?.opener).toBe(bitCard());
+  expect(takeWindowFocus("b1")?.opener).toBe(bitCard());
   await choose(bitCard(), "열기");
   await waitFor(() => expect(push).toHaveBeenCalledTimes(2));
-  expect(takeTitleFocus("b1")).toBeNull();
+  expect(takeWindowFocus("b1")).toBeNull();
 });
 
 it("does not drag a Bit whose promotion waits for its answer", async () => {
@@ -79,5 +79,5 @@ it("gives the focus back to the Node's card when its dialog closes", async () =>
   const card = document.querySelector<HTMLElement>("[data-triage-role=explorer-card-node]")!;
   await choose(card, "수정");
   fireEvent.keyDown(await screen.findByRole("dialog"), { key: "Escape" });
-  await waitFor(() => expect(card).toHaveFocus());
+  await waitFor(() => expect(card.closest("[data-grid-stop]")).toHaveFocus());
 });

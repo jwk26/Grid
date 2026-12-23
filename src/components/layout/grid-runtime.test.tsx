@@ -1441,6 +1441,31 @@ describe("GridRuntime", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(handleNodeMoveCancel).toHaveBeenCalledTimes(1);
   });
+
+  it.each(["pendingNodeMove", "pendingAncestorMove"])("gives the focus to the Grid's stop when the moved card is gone: %s", async (pending) => {
+    const dnd = {
+      sensors: [], activeItem: null, handleDragStart: vi.fn(), handleDragEnd: vi.fn(), handleDragOver: vi.fn(), handleNodeMoveConfirm: vi.fn(),
+      handleNodeMoveCancel: vi.fn(), handleAncestorMoveConfirm: vi.fn(), handleAncestorMoveCancel: vi.fn(), pendingNodeMove: null, pendingAncestorMove: null,
+    };
+    const page = (card: boolean) => (
+      <GridRuntime>
+        {card ? <button type="button">card</button> : null}
+        <div data-grid-stop="" data-testid="cell" tabIndex={0} />
+      </GridRuntime>
+    );
+    useDndMock.mockReturnValue(dnd);
+    const { rerender } = render(page(true));
+    act(() => screen.getByRole("button", { name: "card" }).focus());
+    await act(async () => void (await dndContextProps.current?.onDragEnd?.({})));
+    useDndMock.mockReturnValue({ ...dnd, [pending]: { itemTitle: "A", targetNodeTitle: "B" } });
+    rerender(page(true));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    rerender(page(false));
+    useDndMock.mockReturnValue(dnd);
+    rerender(page(false));
+    await waitFor(() => expect(screen.getByTestId("cell")).toHaveFocus());
+  });
+
   describe("full-Grid create", () => {
     async function mockFullGrid() {
       const { findNearestEmptyCell } = await import("@/lib/utils/bfs");

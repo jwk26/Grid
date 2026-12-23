@@ -596,6 +596,103 @@
         "menu-separator",
         "more"
       ]
+    },
+    "home-cell-focus": {
+      "board": "#/grid/default/home-cell-focus",
+      "main": "/",
+      "mainReady": "[data-item-shell]",
+      "mainSteps": [
+        {
+          "click": "[data-grid-cell=\"3,1\"]"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "focused-cell",
+        "focused-cell-mark"
+      ]
+    },
+    "home-node-focus": {
+      "board": "#/grid/default/home-node-focus",
+      "main": "/",
+      "mainReady": "[data-item-shell]",
+      "mainSteps": [
+        {
+          "click": "[data-grid-cell=\"6,1\"]"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "focused-card"
+      ]
+    },
+    "project-cell-focus": {
+      "board": "#/grid/default/project-cell-focus",
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-item-shell]",
+      "mainSteps": [
+        {
+          "click": "[data-grid-cell=\"3,4\"]"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "focused-cell",
+        "focused-cell-mark"
+      ]
+    },
+    "project-node-focus": {
+      "board": "#/grid/default/project-node-focus",
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-item-shell]",
+      "mainSteps": [
+        {
+          "click": "[data-grid-cell=\"4,1\"]"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "focused-card"
+      ]
+    },
+    "project-bit-focus": {
+      "board": "#/grid/default/project-bit-focus",
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-item-shell]",
+      "mainSteps": [
+        {
+          "click": "[data-grid-cell=\"9,0\"]"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "focused-card"
+      ]
     }
   },
   "entries": [
@@ -1112,6 +1209,41 @@
         "selector": "[data-part=more][data-pressed]",
         "key": "fixed",
         "limit": 1
+      }
+    },
+    {
+      "name": "focused-cell",
+      "kind": "chrome",
+      "board": {
+        "selector": ".scr-cell-aff",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-grid-cell]:focus",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "focused-cell-mark",
+      "kind": "chrome",
+      "parent": "focused-cell",
+      "board": {
+        "selector": "svg"
+      },
+      "main": {
+        "selector": "[data-slot=cell-focus-mark]"
+      }
+    },
+    {
+      "name": "focused-card",
+      "kind": "chrome",
+      "board": {
+        "selector": ".scr-ring",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-item-shell]:is([data-grid-stop]:focus *), [data-item-shell]:has(> [data-grid-stop]:focus)",
+        "key": "fixed"
       }
     }
   ],

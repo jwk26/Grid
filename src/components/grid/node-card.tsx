@@ -81,6 +81,8 @@ export function NodeCard({
       data-triage-role="explorer-card-node"
       ref={ref}
       type="button"
+      // On an ordinary Grid the stop is the element around the card (`grid-view.tsx`).
+      tabIndex={withMenu ? -1 : buttonProps.tabIndex}
       aria-label={buttonProps["aria-label"] ?? node.title}
       animate={!isExplorer && isDragging ? "dragging" : hot ? "hover" : "rest"}
       className={cn(

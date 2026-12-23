@@ -63,6 +63,8 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
   const pastDeadline = isPastDeadline(bit.deadline, bit.deadlineAllDay);
   const isComplete = bit.status === "complete";
   const isExplorer = presentation === "inbox-explorer";
+  // On an ordinary Grid the card is the stop and nothing inside it is one; its ring is on its shell.
+  const onGrid = menu !== undefined && !isExplorer;
   const isStaticExplorerState = isExplorer && (pastDeadline || isComplete);
   // Explorer rows are static; the deadline text carries urgency (SPEC "Explorer urgency").
   // A complete Bit has no urgency (SPEC "Complete Bit urgency").
@@ -89,7 +91,8 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
       data-newly-placed={isNewlyPlaced ? "true" : undefined}
       {...statusEmphasisProps(undoPresentation)}
       className={cn(
-        "group/bit relative z-10 inline-flex shrink-0 select-none items-stretch rounded-[10px] border border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.05)] transition-colors hover:bg-accent/50 data-hot:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+        "group/bit relative z-10 inline-flex shrink-0 select-none items-stretch rounded-[10px] border border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.05)] transition-colors hover:bg-accent/50 data-hot:bg-accent/50 focus-visible:outline-none",
+        !onGrid && "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
         isExplorer ? "cursor-default" : "cursor-grab active:cursor-grabbing",
         !isExplorer && isDragging && "z-20 cursor-grabbing",
         blinks && urgencyLevel === 1 && "animate-urgency-blink-1",
@@ -233,6 +236,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
           <button
             type="button"
             aria-label="Mark as done"
+            tabIndex={onGrid ? -1 : undefined}
             className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground"
             onClick={(event) => {
               event.stopPropagation();
@@ -243,6 +247,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
           <button
             type="button"
             aria-label="Dismiss"
+            tabIndex={onGrid ? -1 : undefined}
             className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary text-secondary-foreground"
             onClick={(event) => {
               event.stopPropagation();
@@ -271,7 +276,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
     </div>
   );
 
-  return menu !== undefined && !isExplorer ? (
+  return onGrid ? (
     <ItemMenu
       className="inline-flex shrink-0"
       disabled={isEditMode}

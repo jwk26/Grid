@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
 import {
+  KeyboardCode,
   KeyboardSensor,
   MouseSensor,
   TouchSensor,
@@ -1058,6 +1059,12 @@ export function useDnd(): {
       activationConstraint: TOUCH_HOLD,
     }),
     useSensor(KeyboardSensor, {
+      // `Enter` opens the focused card, so only `Space` lifts it (SPEC Architecture Decision 12).
+      keyboardCodes: {
+        start: [KeyboardCode.Space],
+        cancel: [KeyboardCode.Esc],
+        end: [KeyboardCode.Space, KeyboardCode.Enter, KeyboardCode.Tab],
+      },
       coordinateGetter: sortableKeyboardCoordinates,
     }),
   );

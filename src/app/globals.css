@@ -347,6 +347,8 @@
   --more-inset: 3px;
   --more-radius: 6px;
   --more-icon-size: 16px;
+  --cell-mark-size: 26px; /* the `+` of a focused empty cell; probes grid/home-cell-focus, grid/project-cell-focus (Task 288) */
+  --cell-mark: 53 3.8% 46.5%; /* #7b7a72 */
   --menu-separator-margin: 5px 2px; /* probe menu/bit-danger (Task 282) */
   --menu-danger-hot-bg: color-mix(in srgb, hsl(var(--destructive)) 9%, hsl(var(--popover))); /* probe menu/bit-danger (Task 282) */
   --toast-max-width: 400px;
@@ -574,6 +576,62 @@
 [data-over-breadcrumb="true"] [data-drag-active="true"] {
   opacity: 0.5;
   animation: none;
+}
+
+/* ── The Grid's focused stop (Task 288) ──
+   Drawn on the card's shell, which neither fades nor blinks with the card, and inside an empty cell.
+   Over a hot neighbour (40) and a wide Bit, under the revealed breadcrumb (45); it takes no press. */
+[data-grid-cell][data-grid-stop] {
+  outline: none;
+}
+
+[data-grid-cell][data-grid-stop]:focus-visible::after,
+[data-item-shell="node"]:is([data-grid-stop]:focus-visible *)::after,
+[data-item-shell="bit"]:not([data-dragging]):has(> [data-grid-stop]:focus-visible)::after {
+  content: "";
+  position: absolute;
+  z-index: 43;
+  inset: 0;
+  pointer-events: none;
+  border-radius: var(--theme-radius);
+  outline: var(--focus-ring-width) solid hsl(var(--ring));
+  outline-offset: var(--focus-ring-gap);
+}
+
+/* Today's Bit card has a corner of its own. */
+[data-item-shell="bit"]:not([data-dragging]):has(> [data-grid-stop]:focus-visible)::after {
+  border-radius: 10px;
+}
+
+/* The cell's own edge is dashed and shared by nobody: the ring lies inside it. */
+[data-grid-cell][data-grid-stop]:focus-visible::after {
+  outline-offset: calc(-1 * (var(--focus-ring-gap) + var(--focus-ring-width)) - 1px);
+}
+
+/* A Bit starts at its cell's edge, which in the first column is the edge of the screen's scroll area. */
+[data-grid-cell^="0,"] [data-item-shell="bit"]:not([data-dragging]):has(> [data-grid-stop]:focus-visible)::after {
+  left: calc(var(--focus-ring-gap) + var(--focus-ring-width));
+}
+
+/* A lifted Bit leaves its shell behind, so it carries the ring itself. */
+[data-drag-active="true"][data-triage-role="explorer-card-bit"]:focus-visible {
+  outline: var(--focus-ring-width) solid hsl(var(--ring));
+  outline-offset: var(--focus-ring-gap);
+}
+
+[data-slot="cell-focus-mark"] {
+  display: none;
+}
+
+[data-grid-cell][data-grid-stop]:focus-visible [data-slot="cell-focus-mark"] {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: var(--cell-mark-size);
+  height: var(--cell-mark-size);
+  margin: auto;
+  color: hsl(var(--cell-mark));
+  stroke-width: 1.5;
 }
 
 /* ── Drag focus hierarchy ── */

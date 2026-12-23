@@ -218,8 +218,9 @@ describe("EditNodeDialog", () => {
     it("shows the saved title inline and keeps the typed values", async () => {
       updateNodeMock.mockRejectedValue(new WriteRejectedError("rejected", { code: "rejected" }));
       const onOpenChange = save();
-      expect(await screen.findByRole("alert")).toHaveTextContent(
-        "Couldn't save the changes to “Saved title”. Try again.",
+      // The line is there from the start, empty.
+      await waitFor(() =>
+        expect(screen.getByRole("alert")).toHaveTextContent("Couldn't save the changes to “Saved title”. Try again."),
       );
       expect(screen.getByLabelText("Title")).toHaveValue("Typed title");
       expect(onOpenChange).not.toHaveBeenCalled();
@@ -228,7 +229,7 @@ describe("EditNodeDialog", () => {
     it("shows the line when the unknown outcome was rolled back", async () => {
       updateNodeMock.mockRejectedValue(new WriteOutcomeUnknownError(false));
       save();
-      expect(await screen.findByRole("alert")).toHaveTextContent("Try again.");
+      await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Try again."));
     });
 
     it("stays open with the typed values and no line when the write was stopped offline", async () => {

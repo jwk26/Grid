@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { DATE_NUMBER_ROWS } from "@/lib/locale/format-date-rows";
 import { COMMON_COPY, COMMON_ROWS } from "./common";
 import { PROMOTE_TOAST_COPY, PROMOTE_TOAST_ROWS, TOAST_PART_COPY, TOAST_PART_ROWS, TRASH_TOAST_COPY, TRASH_TOAST_ROWS } from "./feedback";
+import { GRID_COPY, GRID_COPY_ROWS } from "./grid";
 import { MENU_COPY, MENU_ROWS } from "./menu";
 import { countText } from "./resource";
 
@@ -104,6 +105,13 @@ describe("copy table: 메뉴", () => {
     expect(MENU_COPY[key].ko).toBe(row?.settled);
     expect(row?.english).not.toBe("");
     expect(MENU_COPY[key].en).toBe(row?.english);
+  });
+});
+
+describe("copy table: Grid 화면", () => {
+  it.each(Object.entries(GRID_COPY_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(GRID_COPY[key]).toEqual({ ko: row?.settled, en: row?.english });
   });
 });
 

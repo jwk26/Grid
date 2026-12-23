@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toastCopy, type ToastRow } from "@/lib/copy/feedback";
-import { closeToast, resetToasts, showActionToast, showToast, showToastIn } from "@/lib/feedback/toast";
+import { closeToast, resetToasts, setToastUndoing, showActionToast, showToast, showToastIn } from "@/lib/feedback/toast";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 
 // The app's Toaster with the real toast helper: from Task 282 every toast is the toast part inside
@@ -309,6 +309,28 @@ describe("AppToaster", () => {
       fireEvent.click(document.body);
     });
     await waitFor(() => expect(open()).toBeNull());
+  });
+
+  it.each([
+    ["the place it had before the toast", true],
+    ["the toast, when that place is gone", false],
+  ])("gives the focus of an action pressed by key to %s", async (_label, stays) => {
+    render(
+      <>
+        <button type="button">cell</button>
+        <AppToaster />
+      </>,
+    );
+    await show(() => {
+      const id = showActionToast({ language: "en", row: rowOf("moved", "success"), args: [], action: { label: "Undo", onPress: () => setToastUndoing(id) } });
+    });
+    const cell = [...document.querySelectorAll("button")].find((button) => button.textContent === "cell")!;
+    cell.focus();
+    const undo = parts()[0].querySelector<HTMLElement>('[data-part="button"]')!;
+    act(() => undo.focus());
+    if (!stays) cell.disabled = true;
+    act(() => void fireEvent.click(undo, { detail: 0 }));
+    expect(stays ? cell : document.querySelector("[data-sonner-toast]")).toHaveFocus();
   });
 
   it("shows at most three toasts", async () => {

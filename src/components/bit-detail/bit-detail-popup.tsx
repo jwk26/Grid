@@ -46,7 +46,8 @@ import { cn } from "@/lib/utils";
 import type { Bit } from "@/types";
 import { PendingLoader } from "@/components/feedback/pending-loader";
 import { promoteBit, useIsPromoting } from "@/hooks/use-promote-bit";
-import { takeTitleFocus } from "@/lib/bit-title-focus";
+import { takeWindowFocus } from "@/lib/bit-window-focus";
+import { returnFocus } from "@/lib/grid-stop";
 import { PENDING_SENTENCE } from "@/lib/copy/feedback";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { isImeComposing } from "@/lib/locale/composition";
@@ -124,6 +125,7 @@ export function BitDetailPopup() {
   const chunkPoolRef = useRef<ChunkPoolHandle>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
+  const windowRef = useRef<HTMLDivElement>(null);
 
   // The local fields fill when a Bit opens. The id goes back to null with the Bit, since the popup
   // stays mounted: the same Bit opened again shows its saved text, not what was typed before.
@@ -140,16 +142,16 @@ export function BitDetailPopup() {
     }
   }
 
-  // Opened by a menu's Edit: the title field takes the focus once the Bit is read,
-  // and the card gets it back when the window closes.
+  // Opened by a menu's Edit, the title field takes the focus once the Bit is read; opened by `Enter` on
+  // its card, the window does. The card gets it back when the window closes.
   useEffect(() => {
-    const wish = bitId !== null || unavailable ? takeTitleFocus(bitId) : null;
+    const wish = bitId !== null || unavailable ? takeWindowFocus(bitId) : null;
     if (!wish) return;
-    titleRef.current?.focus();
+    (wish.at === "title" ? titleRef : windowRef).current?.focus();
     return () => {
       // The window may close by itself while the user is already somewhere else.
       const isFree = document.activeElement === null || document.activeElement === document.body;
-      if (isFree && wish.opener instanceof HTMLElement) wish.opener.focus({ preventScroll: true });
+      if (isFree) returnFocus(wish.opener);
     };
   }, [bitId, unavailable]);
 
@@ -295,10 +297,12 @@ export function BitDetailPopup() {
           onClick={close}
         />
         <motion.div
+          ref={windowRef}
           role="dialog"
           aria-modal="true"
           aria-label={bit?.title ?? "Bit detail"}
-          className="relative z-10 flex w-full max-w-bit-detail flex-col overflow-hidden rounded-xl border border-border bg-popover shadow-xl"
+          tabIndex={-1}
+          className="outline-none relative z-10 flex w-full max-w-bit-detail flex-col overflow-hidden rounded-xl border border-border bg-popover shadow-xl"
           style={{ maxHeight: "85vh" }}
           variants={bitDetailPopupVariants}
           initial="hidden"

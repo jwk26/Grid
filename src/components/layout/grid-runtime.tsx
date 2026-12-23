@@ -31,7 +31,9 @@ import {
   createDialogNoEmptyCell,
   GRID_UNAVAILABLE,
 } from "@/lib/copy/feedback";
+import { isDialogLayerOpen } from "@/lib/dialog-layer";
 import { gridCollisionDetection } from "@/lib/grid-dnd";
+import { returnFocus } from "@/lib/grid-stop";
 import { cn } from "@/lib/utils";
 import { hexToHsl } from "@/lib/utils/color";
 import { findNearestEmptyCell } from "@/lib/utils/bfs";
@@ -52,21 +54,6 @@ type PlacementContext =
 type OpenDialogType = "node" | "bit" | null;
 // The create-dialog target for a Node created at L0 (SPEC §Feedback copy).
 const HOME_TARGET = "Home";
-
-// A layer above the breadcrumb in the Escape order (SPEC §Breadcrumb reveal and Home
-// button): the dialog layer (a dialog, the Bit popup, the palette, the Search overlay, the
-// `+` entry surface, the Scratch modal) or an open menu. Radix layers are in the DOM
-// while open; the others are read from their stores and the URL.
-function isDialogLayerOpen(): boolean {
-  if (useQuickCaptureStore.getState().activeOverlay !== null) return true;
-  if (useSearchStore.getState().isOpen) return true;
-  if (new URLSearchParams(window.location.search).has("bit")) return true;
-  return (
-    document.querySelector(
-      '[role="dialog"]:not([data-state="closed"]), [role="alertdialog"]:not([data-state="closed"]), [role="menu"]:not([data-state="closed"])',
-    ) !== null
-  );
-}
 
 export function GridRouteBody({
   children,
@@ -154,6 +141,8 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | undefined>(undefined);
   const [breadcrumbHeld, setBreadcrumbHeld] = useState(false);
   const clusterRef = useRef<HTMLDivElement>(null);
+  // The card dropped on a Node or a breadcrumb segment, which asks before it moves.
+  const moveOpener = useRef<Element | null>(null);
   const activeOverlay = useQuickCaptureStore((state) => state.activeOverlay);
   const setActiveOverlay = useQuickCaptureStore((state) => state.setActiveOverlay);
   const closeAll = useQuickCaptureStore((state) => state.closeAll);
@@ -256,6 +245,12 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     if (pendingNodeMove !== null) handleNodeMoveCancel();
     if (pendingAncestorMove !== null) handleAncestorMoveCancel();
   }, [unavailable, pendingNodeMove, pendingAncestorMove, handleNodeMoveCancel, handleAncestorMoveCancel]);
+
+  // A confirmed move takes the card away while its question is still open, so what had the focus may be gone.
+  function returnToGrid(event: Event) {
+    event.preventDefault();
+    returnFocus(moveOpener.current);
+  }
 
   function openAdd(context: PlacementContext) {
     setPlacementContext(context);
@@ -469,6 +464,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
         }}
         onDragEnd={async (event) => {
           setToastDragActive(false);
+          moveOpener.current = document.activeElement;
           const dropped = await handleDragEnd(event);
           if (dropped) await moveToTrash(dropped);
         }}
@@ -583,7 +579,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
                 }
               }}
             >
-              <DialogContent showCloseButton={false}>
+              <DialogContent onCloseAutoFocus={returnToGrid} showCloseButton={false}>
                 <DialogHeader>
                   <DialogTitle>
                     {pendingNodeMove
@@ -621,7 +617,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
                 }
               }}
             >
-              <DialogContent showCloseButton={false}>
+              <DialogContent onCloseAutoFocus={returnToGrid} showCloseButton={false}>
                 <DialogHeader>
                   <DialogTitle>
                     {pendingAncestorMove
