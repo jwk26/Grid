@@ -128,4 +128,15 @@ describe("openLauncher", () => {
     expect(opener()).toBe(screen.getByText("Edit"));
     expect(isOpen()).toBe(true);
   });
+
+  it("keeps what had the focus while it is there, unless it is in the part that is replaced", () => {
+    render(<><input aria-label="search" /><input aria-label="title" /><button type="button">Check again</button></>);
+    screen.getByLabelText("search").focus();
+    openLauncher();
+    passLauncherOpener(screen.getByText("Check again"), screen.getByLabelText("title"));
+    expect(opener()).toBe(screen.getByLabelText("search"));
+    useQuickCaptureStore.setState({ launcher: { opening: 1, opener: screen.getByLabelText("title") } });
+    passLauncherOpener(screen.getByText("Check again"), screen.getByLabelText("title"));
+    expect(opener()).toBe(screen.getByText("Check again"));
+  });
 });

@@ -57,6 +57,9 @@ export function enterGrid(from: string | null, to: string): void {
   entry = { from, to };
 }
 
+/** Whether a Grid is on its way that will take the focus. */
+export const isGridEntryWanted = (): boolean => entry !== null;
+
 /** Whether the Grid being drawn was opened with `Enter`; the wish ends with any Grid but the one it began on. */
 export function takeGridEntry(parentId: string | null): boolean {
   if (entry === null || parentId === entry.from) return false;

@@ -66,9 +66,9 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 ## Task 292 — The launcher: find, open and create
 
 ### Current state
-- Status: In Progress
-- Next: the full gate and the Finish review
-- Open: mi-1 (Task 291), fixed here
+- Status: Implemented, awaiting acceptance
+- Next: Task 292 acceptance (Please check and the question at the end of the Log); no window is prepared, since the next session works on: it is prepared when the user asks
+- Open: mi-1 (Task 291's section), fixed here, for the user to close
 
 ### Log
 - Work plan (revised after its `expert` review): two stages; every file is one the plan names unless marked (+).
@@ -80,3 +80,17 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 - Decision: the work plan goes ahead under the Overnight run (header); the user has not seen it.
 - The two stages are committed together, with one review over both: no stop lies between them this night, and the window of the first is the one the second fills.
 - Review (`expert`, both stages): 2 fix now (both medium), both fixed: an answer that came late on the Ideas page took the focus from the open launcher, and typing went on there; an `Esc` that ends a Hangul syllable closed the task window under the launcher (older in the window's own title). Of its 4 notes, the lost focus after a create dialog over a task window is fixed and the missing tests are added; two are in the Checkpoint.
+- Review (`expert`, Finish): 1 fix now (medium), fixed: a question of the page that came while the launcher was open lay under it, and the next key answered it unseen. Its 3 notes are fixed too.
+- Review (`expert`, the fix of the Finish finding): 1 fix now (medium), fixed: a key typed just as the question appeared still answered it. Of its 6 notes all are fixed.
+- Review (`expert`, second and last on the fixes; by reading and existing tests only, after one that waited on a command it could not run was stopped): 1 fix now (medium), fixed: the panel that tells an idea was removed elsewhere had no guard against the next key. Three of its 4 notes are fixed.
+- Question (the skill stops here, since the second review of the fixes still had a fix now item): is that last fix accepted without a third review? Built as recommended [proposal]: yes. It is small (`yieldToQuestion` on both ways the panel closes the launcher, `passLauncherOpener`), has a test, and an idea trashed in a second tab was tried in the browser. The other way is one more `expert` review before acceptance.
+
+### Checkpoint
+- Changed: the launcher (`src/components/launcher/`, `launcher-results.ts`, `launcher-open.ts`, `use-launcher-page.ts`, `use-search.ts`) in place of the palette and Search, which are gone with their store and width token; `searchAll()`; what is on screen already takes the focus (`open-item.ts`, the task window); the `+` surfaces' focus and held keys; the copy table, tokens, catalog specimens, comparison map, SPEC, SCHEMA and DESIGN_TOKENS.
+- Verified: diff check, 4208 tests, lint (0 errors), typecheck, build; `test:db` and `check:edge` wait for the close by rule. The 8 comparisons: left are the kept differences of the plan, the one secondary grey and placeholder grey (`DP-VIS-01`), the arrows' font and other data. In the browser: `Cmd+K` from every place the plan names but the restoring, narrow and deletion screens (tests); 16 openings from four pages; creates, refused, unknown and offline; drafts and editors on the Ideas page; composition events; Back on the production build; forced colours, reduced motion, 1024×768, Korean and English; the sidebar and the `+` surface before and after.
+- Please check: http://localhost:3061 at 1920×960 (ask any session of this phase to start the server and prepare the window): (1) on 사이트 개편, `Cmd+K`: the window against `launcher/open`; (2) type 기: the marks, 할 일 … 더 보기 and 아래에 더 있어요; (3) type a name nothing has, `↓`, `Enter`: the project and its toast; (4) 후기, `Enter`: the task window with the focus on that step; (5) in English, the new rows. All states stand still at `/dev/parts/menus#launcher`.
+- Decided without asking [proposal]: the English of 21 rows (런처-1 to 런처-5, 런처-7, 런처-17, 런처-34, 런처-35, 런처-37, 런처-38, 안내-3 to 안내-5, 안내-18, 안내-73, 메뉴-14, 상태-40, 사이드바-25 to 사이드바-27) and a new row 런처-39, 결과 / Results, the list's name for a screen reader, as on the board — undo: the table and `launcher.ts`. The arrows go around the ends of the list — undo: `moveSelection`. Keys that would answer a question do nothing for its first half second when it closes the launcher — undo: `yieldToQuestion`. A project's tile takes its colour at 35 % — undo: `parts.css`.
+- Unresolved, all low, in the reviewers' words: "Choosing an idea that was removed meanwhile closes the launcher with no message and no focus"; "`Esc` pressed while a result is still being opened does not cancel it"; "A question raised by the launcher's own Enter has no guard" (it answers Continue writing, nothing is lost). Not checked: a real macOS Hangul keyboard, a real screen reader, Firefox and Safari. `Tab` on an action, which the footer names, does nothing until Task 293, so 293 comes before the merge.
+- For the user to close in `Issues_Deferred.md`: Phase 60 mi-14 (all but the idea window), mi-17, and mi-29 for the `+`.
+- Lesson: a layer drawn above the page must yield when the page opens a question of its own, or the next key answers it unseen → test each new overlay with a late answer that asks. (skill) A reviewer that is told only "read only" may still write to the database: name the limits (no database, no new scripts) in the request.
+- Review: work plan 7 fix now (medium) → in the plan; stages 1 late answer took the typing (medium, fix now) → fixed, 2 composing `Esc` closed the task window (medium, fix now, partly older) → fixed; Finish 1 question under the launcher (medium, fix now) → fixed; its fix 1 key at once (medium, fix now) → fixed; second 1 removal panel (medium, fix now) → fixed, not reviewed again.

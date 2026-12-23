@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { ComponentProps, ReactNode } from "react";
+import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { baseEntities } from "@/lib/db/boundary-cases";
@@ -114,6 +114,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  document.body.innerHTML = "";
   // The key that a test pressed is let go.
   fireEvent.keyUp(window, { key: "Enter" });
   vi.clearAllMocks();
@@ -225,9 +226,69 @@ describe("closing", () => {
     expect(input()).not.toHaveFocus();
     input().focus();
     press("Escape");
+    // What had it is there still.
+    expect(screen.getByText("card")).toHaveFocus();
+    fireEvent.keyUp(document.body, { key: "Escape" });
+    const row = document.createElement("button");
+    document.body.append(row);
+    row.focus();
+    fireEvent.keyDown(document.body, { key: "k", metaKey: true });
+    await flush();
+    row.remove();
+    field.focus();
+    press("Escape");
     expect(field).toHaveFocus();
-    field.remove();
-    toaster.remove();
+  });
+
+  it("goes away for a question of the page, which would lie under it, and gives the focus back after it", async () => {
+    await openOn();
+    await type("정리");
+    const question = document.createElement("div");
+    question.setAttribute("role", "alertdialog");
+    question.innerHTML = "<button>Cancel change</button>";
+    document.body.append(question);
+    question.querySelector("button")!.focus();
+    expect(isOpen()).toBe(false);
+    expect(question.querySelector("button")).toHaveFocus();
+    // `false`: a key of the typing does not answer it unseen.
+    for (const key of ["Enter", " ", "Escape"]) expect(fireEvent.keyDown(question.querySelector("button")!, { key })).toBe(false);
+    await new Promise((done) => setTimeout(done, 550));
+    expect(fireEvent.keyDown(question.querySelector("button")!, { key: "Enter" })).toBe(true);
+    question.remove();
+    await waitFor(() => expect(screen.getByText("card")).toHaveFocus());
+  });
+
+  it("goes away for a removal told on the Ideas page once its panel is drawn, which no key answers at once", async () => {
+    await openOn("/grid/inbox");
+    const removal = { scratchId: "i1", lifecycle: null } as unknown as NonNullable<ReturnType<typeof useTriageStore.getState>["externalScratchRemoval"]>;
+    act(() => useTriageStore.setState({ externalScratchRemoval: removal }));
+    expect(isOpen()).toBe(true);
+    function Panel() {
+      const lifecycle = useTriageStore((state) => state.externalScratchRemoval?.lifecycle);
+      const ref = useRef<HTMLButtonElement>(null);
+      useLayoutEffect(() => ref.current?.focus(), [lifecycle]);
+      return lifecycle ? <div role="alertdialog"><button ref={ref} type="button">Pause</button></div> : null;
+    }
+    render(<Panel />);
+    act(() => useTriageStore.setState({ externalScratchRemoval: { ...removal, lifecycle: "delete" } }));
+    expect(isOpen()).toBe(false);
+    expect(screen.getByText("Pause")).toHaveFocus();
+    expect(fireEvent.keyDown(screen.getByText("Pause"), { key: "Enter" })).toBe(false);
+    expect(fireEvent.keyDown(screen.getByText("Pause"), { key: "Enter", repeat: true })).toBe(false);
+    fireEvent.keyUp(document.body, { key: "Enter" });
+    await new Promise((done) => setTimeout(done, 550));
+  });
+
+  it("keeps its text under a restoring screen, which lies above it", async () => {
+    await openOn();
+    await type("정리");
+    const screenAbove = document.createElement("div");
+    screenAbove.setAttribute("data-app-role", "restoring-screen");
+    screenAbove.innerHTML = '<div role="alertdialog" tabindex="-1"></div>';
+    document.body.append(screenAbove);
+    screenAbove.querySelector<HTMLElement>("[role]")!.focus();
+    expect(isOpen()).toBe(true);
+    expect(input()).toHaveValue("정리");
   });
 
   it("does nothing more while it fades out", async () => {

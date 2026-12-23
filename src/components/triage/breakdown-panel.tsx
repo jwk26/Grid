@@ -414,7 +414,7 @@ function InlineEditor({
       return;
     }
     // Saved because the launcher took the focus: the launcher keeps it.
-    if (passLauncherOpener(field)) return;
+    if (passLauncherOpener(field, field.closest(".triage-inline-editor"))) return;
     field.focus();
     if (snapshot.focusIntent === "field-end") {
       const end = field.value.length;
@@ -426,6 +426,7 @@ function InlineEditor({
   // rather than leave it on the page body.
   useEffect(() => {
     if (snapshot.phase !== "unknown") return;
+    if (passLauncherOpener(checkAgainRef.current, fieldRef.current)) return;
     if (
       document.activeElement === null ||
       document.activeElement === document.body
@@ -442,6 +443,7 @@ function InlineEditor({
       heldCommandRef.current &&
       !held &&
       snapshot.phase === "invalidated" &&
+      !passLauncherOpener(closeRef.current) &&
       (document.activeElement === null || document.activeElement === document.body)
     ) {
       closeRef.current?.focus();

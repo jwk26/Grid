@@ -28,7 +28,7 @@ import { showIdeaToast } from "@/lib/feedback/create-toast";
 import { reportOfflineWrite } from "@/lib/feedback/offline-write";
 import { isInToastStack } from "@/lib/feedback/toast-stack";
 import { isFocusFree, returnFocus, TASK_WINDOW } from "@/lib/grid-stop";
-import { openLauncher, passLauncherOpener } from "@/lib/launcher-open";
+import { giveFocusBack, openLauncher, passLauncherOpener, yieldToQuestion } from "@/lib/launcher-open";
 import { isImeComposing } from "@/lib/locale/composition";
 import { openItem } from "@/lib/open-item";
 import {
@@ -144,9 +144,9 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
   /** Closed with nothing opened: the focus goes back to what had it. */
   function close() {
     const opener = openerNow();
-    // A task window under it takes the focus even when nothing had it.
-    if (hide() && (opener !== null || document.querySelector(TASK_WINDOW) !== null)) returnFocus(opener);
-    else leave();
+    if (hide()) giveFocusBack(opener);
+    // Nothing had it: the field that fades out lets it go.
+    leave();
   }
 
   // The page under it changed, or its Grid cannot be opened any more, or a removal is told over it.
@@ -154,10 +154,18 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
   const isPageGone = pathname !== openedOn.pathname || openBitId !== openedOn.openBitId;
   const [wasAvailable, setWasAvailable] = useState<boolean | null>(null);
   if (wasAvailable === null && page !== null && !isPageGone) setWasAvailable(page.isAvailable);
-  const isRemovalTold = useTriageStore((state) => state.externalScratchRemoval !== null);
+  // Told, and its panel drawn, once its lifecycle is known.
+  const isRemovalTold = useTriageStore(({ externalScratchRemoval }) => externalScratchRemoval !== null && externalScratchRemoval.lifecycle !== null);
   const isOver = isPresent && (isPageGone || isRemovalTold || (wasAvailable === true && page?.isAvailable === false));
   useEffect(() => {
     if (!isOver) return;
+    // The panel's focus may have closed it already (the focus rule below); whichever is first, it is a question.
+    const { activeOverlay } = useQuickCaptureStore.getState();
+    if (isRemovalTold && activeOverlay === "launcher") {
+      const opener = openerNow();
+      leave();
+      return yieldToQuestion(opener);
+    }
     leave();
     // What the page itself does with the focus comes first.
     setTimeout(() => {
@@ -190,12 +198,20 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
     if (!isPresent) return;
     const onFocusIn = ({ target }: FocusEvent) => {
       if (!(target instanceof HTMLElement) || windowRef.current?.contains(target)) return;
-      // Not what the launcher itself opens, a toast, or a question that closes it.
-      if (isBusy.current || isInToastStack(target) || target.closest("[data-inert-exempt]") || isBlockingLayerOpen()) return;
+      // Not what the launcher itself opens, a toast, or a screen above it, which leaves the text as it is.
+      const above = '[data-inert-exempt], [data-app-role="restoring-screen"]';
+      if (isBusy.current || isInToastStack(target) || target.closest(above)) return;
+      // A question of the page (a late answer, a toast's 열기) would lie under the launcher, answered unseen.
+      if (isBlockingLayerOpen()) {
+        const opener = openerNow();
+        if (hide()) yieldToQuestion(opener);
+        return;
+      }
       if (passLauncherOpener(target)) inputRef.current?.focus();
     };
     document.addEventListener("focusin", onFocusIn);
     return () => document.removeEventListener("focusin", onFocusIn);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `hide` reads the store as it is then
   }, [isPresent]);
 
   // A new text starts at the top; a selection moved by key is brought into view.
