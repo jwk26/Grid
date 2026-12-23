@@ -11,6 +11,9 @@ import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import type { Bit, Node } from "@/types";
 import { GridView } from "./grid-view";
 
+// Each test draws the 162 cells several times: 0.2 s alone, over 5 s once with the whole suite and lint beside it.
+vi.setConfig({ testTimeout: 20_000 });
+
 const push = vi.fn();
 const store = vi.hoisted(() => ({ promoteBitToNode: vi.fn(), getNode: vi.fn(), getBit: vi.fn(), archiveNode: vi.fn(() => Promise.resolve()) }));
 const grid = vi.hoisted(() => ({ nodes: [] as unknown[], bits: [] as unknown[] }));

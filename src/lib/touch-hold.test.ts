@@ -85,5 +85,9 @@ describe("a long press on an empty cell", () => {
     vi.advanceTimersByTime(500);
     expect(release()).toBe(true);
     expect(release()).toBe(false);
+    press("touch");
+    vi.advanceTimersByTime(500);
+    at("pointerdown", 40, 50);
+    expect(release()).toBe(false);
   });
 });

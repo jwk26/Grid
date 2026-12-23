@@ -33,7 +33,7 @@ import {
 } from "@/lib/copy/feedback";
 import { isDialogLayerOpen } from "@/lib/dialog-layer";
 import { gridCollisionDetection } from "@/lib/grid-dnd";
-import { gridCell, returnFocus, type PageCell } from "@/lib/grid-stop";
+import { gridCell, isFocusFree, returnFocus, type PageCell } from "@/lib/grid-stop";
 import { cn } from "@/lib/utils";
 import { hexToHsl } from "@/lib/utils/color";
 import { findNearestEmptyCell } from "@/lib/utils/bfs";
@@ -256,7 +256,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   // A confirmed move takes the card away while its question is still open, so what had the focus may be gone.
   function returnToGrid(event: Event) {
     event.preventDefault();
-    returnFocus(moveOpener.current);
+    if (isFocusFree()) returnFocus(moveOpener.current);
   }
 
   function openCreate(kind: "node" | "bit", context: PlacementContext) {
@@ -274,7 +274,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
 
   function returnToCell() {
     const cell = returnCell.current;
-    if (cell !== null) returnFocus(gridCell(cell));
+    if (cell !== null && isFocusFree()) returnFocus(gridCell(cell));
   }
 
   function handleDialogOpenChange(open: boolean, type: OpenDialogType) {

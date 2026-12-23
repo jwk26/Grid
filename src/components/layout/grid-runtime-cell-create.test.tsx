@@ -15,6 +15,7 @@ const answers = vi.hoisted(() => [] as { resolve: () => void; reject: (error: un
 const create = vi.hoisted(() => vi.fn<(input: unknown) => Promise<void>>(() => new Promise<void>((resolve, reject) => answers.push({ resolve, reject }))));
 const occupied = vi.hoisted(() => ({ cells: new Set<string>() }));
 const page = vi.hoisted(() => ({ id: "p" }));
+const move = vi.hoisted(() => ({ pending: null as object | null }));
 const showToast = vi.hoisted(() => vi.fn());
 const parent = { ...baseEntities.node, id: "p", title: "Plans", level: 0, deadline: null };
 
@@ -33,7 +34,7 @@ vi.mock("@/hooks/use-grid-actions", () => ({
   useGridActions: () => ({ createNode: create, createBit: create, moveToTrash: vi.fn(), getGridOccupancy: () => Promise.resolve(occupied.cells) }),
 }));
 vi.mock("@/hooks/use-dnd", () => ({
-  useDnd: () => ({ activeItem: null, pendingNodeMove: null, pendingAncestorMove: null, sensors: [] }),
+  useDnd: () => ({ activeItem: null, pendingNodeMove: move.pending, pendingAncestorMove: null, sensors: [] }),
 }));
 vi.mock("@/components/layout/sidebar", () => ({ Sidebar: () => null }));
 
@@ -63,6 +64,7 @@ let rerender: ReturnType<typeof render>["rerender"];
 beforeEach(() => {
   occupied.cells = new Set();
   page.id = "p";
+  move.pending = null;
   ({ rerender } = render(<GridRuntime><Page /></GridRuntime>));
 });
 afterEach(async () => {
@@ -114,6 +116,15 @@ describe.each(["Node", "Bit"])("a %s made from an empty cell", (kind) => {
     await waitFor(() => expect(cell("4,3")).toHaveFocus());
   });
 
+  it("leaves the focus where the user has gone by the time it has closed", async () => {
+    open();
+    escape();
+    const elsewhere = screen.getByRole("button", { name: "Node here" });
+    act(() => elsewhere.focus());
+    await act(() => new Promise((done) => setTimeout(done, 20)));
+    expect(elsewhere).toHaveFocus();
+  });
+
   it("closes when another page is shown, and creates nothing there", async () => {
     open();
     page.id = "q";
@@ -163,4 +174,23 @@ describe.each(["Node", "Bit"])("a %s made from an empty cell", (kind) => {
     await act(() => new Promise((done) => setTimeout(done, 30)));
     expect(document.activeElement?.closest("[data-grid-cell]") ?? null).toBeNull();
   });
+});
+
+it("a move's question gives the focus back only when nothing else has it", async () => {
+  const ask = (pending: object | null) => {
+    move.pending = pending;
+    rerender(<GridRuntime><Page /></GridRuntime>);
+  };
+  const settle = () => act(() => new Promise((done) => setTimeout(done, 20)));
+  const question = { targetNodeTitle: "Target", itemTitle: "Card" };
+  ask(question);
+  ask(null);
+  await settle();
+  expect(cell("0,0")).toHaveFocus();
+  ask(question);
+  ask(null);
+  const elsewhere = screen.getByRole("button", { name: "Bit here" });
+  act(() => elsewhere.focus());
+  await settle();
+  expect(elsewhere).toHaveFocus();
 });

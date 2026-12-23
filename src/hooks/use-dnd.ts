@@ -1049,6 +1049,8 @@ export function useDnd(): {
   const [conflictState, setConflictState] = useState<ConflictState>(CLOSED_CONFLICT_STATE);
   const [pendingNodeMove, setPendingNodeMove] = useState<PendingNodeMove>(null);
   const [pendingAncestorMove, setPendingAncestorMove] = useState<PendingAncestorMove>(null);
+  // The question whose answer is on its way: it is sent once, and closes no question but its own.
+  const answered = useRef<object | null>(null);
 
   const sensors = useSensors(
     useSensor(GridMouseSensor, {
@@ -1323,9 +1325,11 @@ export function useDnd(): {
       setConflictState(CLOSED_CONFLICT_STATE);
       return;
     }
+    if (answered.current === conflictState) return;
+    answered.current = conflictState;
 
-    const dataStore = await getDataStore();
     try {
+      const dataStore = await getDataStore();
       await dataStore.updateChunk(
         conflictState.pendingChunkId,
         { time: conflictState.pendingTimestamp },
@@ -1335,7 +1339,7 @@ export function useDnd(): {
       // The store reported a refused or rolled-back extension. The dialog closes either way.
       dropReportedFailure(error);
     } finally {
-      setConflictState(CLOSED_CONFLICT_STATE);
+      setConflictState((now) => (now === conflictState ? CLOSED_CONFLICT_STATE : now));
     }
   };
 
@@ -1344,9 +1348,8 @@ export function useDnd(): {
   };
 
   const handleNodeMoveConfirm = async () => {
-    if (!pendingNodeMove) {
-      return;
-    }
+    if (!pendingNodeMove || answered.current === pendingNodeMove) return;
+    answered.current = pendingNodeMove;
 
     const item: NonNullable<DragActiveItem> = {
       id: pendingNodeMove.itemId,
@@ -1359,7 +1362,7 @@ export function useDnd(): {
     } catch (error) {
       dropReportedFailure(error);
     } finally {
-      setPendingNodeMove(null);
+      setPendingNodeMove((now) => (now === pendingNodeMove ? null : now));
     }
   };
 
@@ -1368,7 +1371,8 @@ export function useDnd(): {
   };
 
   const handleAncestorMoveConfirm = async () => {
-    if (!pendingAncestorMove) return;
+    if (!pendingAncestorMove || answered.current === pendingAncestorMove) return;
+    answered.current = pendingAncestorMove;
     const item: NonNullable<DragActiveItem> = {
       id: pendingAncestorMove.itemId,
       type: pendingAncestorMove.itemType,
@@ -1379,7 +1383,7 @@ export function useDnd(): {
     } catch (error) {
       dropReportedFailure(error);
     } finally {
-      setPendingAncestorMove(null);
+      setPendingAncestorMove((now) => (now === pendingAncestorMove ? null : now));
     }
   };
 

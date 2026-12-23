@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { DndContext } from "@dnd-kit/core";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, configure, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useGridFocusStore } from "@/stores/grid-focus-store";
 import { useLocaleStore } from "@/stores/locale-store";
@@ -16,6 +16,9 @@ vi.mock("@/hooks/use-grid-data", () => ({ useGridData: () => ({ ...grid, isLoadi
 
 const bit = { ...baseEntities.bit, id: "b1", title: "Arrived", parentId: "p", x: 3, y: 2, deletedAt: null } as Bit;
 const onAddAtCell = vi.fn();
+// Each test draws the 162 cells, which takes long with the whole suite beside it.
+vi.setConfig({ testTimeout: 20_000 });
+configure({ asyncUtilTimeout: 4_000 });
 const view = (parentId: string | null = "p", level = 1) => (
   <DndContext>
     <GridView level={level} onAddAtCell={onAddAtCell} parentId={parentId} />

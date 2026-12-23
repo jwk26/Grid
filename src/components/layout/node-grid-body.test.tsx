@@ -83,3 +83,14 @@ it("gives the focus back to the Node's card when its dialog closes", async () =>
   fireEvent.keyDown(await screen.findByRole("dialog"), { key: "Escape" });
   await waitFor(() => expect(card.closest("[data-grid-stop]")).toHaveFocus());
 });
+
+it("leaves the focus where the user has gone by the time that dialog has closed", async () => {
+  render(<button type="button">elsewhere</button>);
+  show();
+  await choose(document.querySelector<HTMLElement>("[data-triage-role=explorer-card-node]")!, "수정");
+  fireEvent.keyDown(await screen.findByRole("dialog"), { key: "Escape" });
+  const elsewhere = screen.getByText("elsewhere");
+  act(() => elsewhere.focus());
+  await act(() => new Promise((done) => setTimeout(done, 20)));
+  expect(elsewhere).toHaveFocus();
+});

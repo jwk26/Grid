@@ -14,6 +14,7 @@ import { useDnd } from "@/hooks/use-dnd";
 const store = vi.hoisted(() => ({
   updateNode: vi.fn(),
   updateBit: vi.fn(),
+  updateChunk: vi.fn(),
   getNode: vi.fn(),
   getBit: vi.fn(),
   getGridOccupancy: vi.fn(),
@@ -145,6 +146,63 @@ describe("useDnd write failures", () => {
 
     expect(showToast).toHaveBeenCalledWith(toastCopy.targetGridFull, "Dragged", "Home");
   });
+});
+
+describe("a move that asks first", () => {
+  it.each([
+    ["grid-node-drop", "pendingNodeMove", "handleNodeMoveConfirm", "handleNodeMoveCancel"],
+    ["grid-breadcrumb-drop", "pendingAncestorMove", "handleAncestorMoveConfirm", "handleAncestorMoveCancel"],
+  ] as const)("%s: is sent once, and its late answer closes no later question", async (kind, pending, confirm, cancel) => {
+    let answer!: () => void;
+    store.getNode.mockResolvedValue({ id: "t", title: "Target", parentId: null });
+    store.getGridOccupancy.mockResolvedValue(new Set());
+    store.updateBit.mockReset().mockReturnValue(new Promise<void>((resolve) => (answer = resolve)));
+    const { result } = renderHook(() => useDnd());
+    const ask = (id: string) =>
+      act(async () => {
+        await result.current.handleDragEnd(dragEnd({ ...node, id, type: "bit" }, { kind, targetNodeId: "t", targetNodeTitle: "Target" }));
+      });
+    const settle = (run: () => void) =>
+      act(async () => {
+        run();
+        for (let tick = 0; tick < 10; tick += 1) await Promise.resolve();
+      });
+
+    await ask("b1");
+    await settle(() => void result.current[confirm]());
+    await settle(() => void result.current[confirm]());
+    expect(store.updateBit).toHaveBeenCalledTimes(1);
+    act(() => result.current[cancel]());
+    await ask("b2");
+    await settle(() => answer());
+    expect(result.current[pending]).toMatchObject({ itemId: "b2" });
+    await settle(() => void result.current[confirm]());
+    expect(store.updateBit).toHaveBeenCalledTimes(2);
+    await settle(() => answer());
+    expect(result.current[pending]).toBeNull();
+  });
+});
+
+it("sends the Calendar's deadline answer once, and its late answer closes no later question", async () => {
+  let answer!: () => void;
+  store.getBit.mockResolvedValue({ id: "b1", deadline: 1, deadlineAllDay: false });
+  store.updateChunk.mockReturnValue(new Promise<void>((resolve) => (answer = resolve)));
+  const { result } = renderHook(() => useDnd());
+  const ask = (id: string) =>
+    act(async () => {
+      await result.current.handleDragEnd(dragEnd({ ...node, id, type: "chunk", parentId: "b1" }, { kind: "calendar-date", timestamp: 2, dateKey: "d" }));
+    });
+  await ask("c1");
+  await act(async () => {
+    void result.current.handleConflictUpdateParent();
+    void result.current.handleConflictUpdateParent();
+    await new Promise((done) => setTimeout(done));
+  });
+  expect(store.updateChunk).toHaveBeenCalledTimes(1);
+  act(() => result.current.handleConflictKeepChild());
+  await ask("c2");
+  await act(async () => answer());
+  expect(result.current.conflictState).toMatchObject({ open: true, pendingChunkId: "c2" });
 });
 
 describe("useDnd drag start", () => {

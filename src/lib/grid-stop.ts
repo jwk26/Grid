@@ -13,6 +13,9 @@ export type PageCell = { page: string; x: number; y: number };
 export const gridCell = ({ page, x, y }: PageCell): Element | null =>
   document.querySelector(`[data-grid-page="${page}"] [data-grid-cell="${x},${y}"]`);
 
+/** Whether nothing has the focus: a window that closes with motion gives it back late, when another may have it. */
+export const isFocusFree = (): boolean => document.activeElement === null || document.activeElement === document.body;
+
 /** Gives the focus back to what opened a window, or to the Grid's stop when that is gone. */
 export function returnFocus(opener: Element | null): void {
   const target = opener?.isConnected ? opener : document.querySelector(`${GRID_STOP}[tabindex="0"]`);

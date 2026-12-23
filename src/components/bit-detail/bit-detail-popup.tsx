@@ -45,10 +45,12 @@ import { NODE_ICON_MAP, NODE_ICON_NAMES } from "@/lib/constants/node-icons";
 import { cn } from "@/lib/utils";
 import type { Bit } from "@/types";
 import { PendingLoader } from "@/components/feedback/pending-loader";
+import { useOpening } from "@/hooks/use-opening";
 import { promoteBit, useIsPromoting } from "@/hooks/use-promote-bit";
 import { takeWindowFocus } from "@/lib/bit-window-focus";
-import { returnFocus } from "@/lib/grid-stop";
-import { PENDING_SENTENCE } from "@/lib/copy/feedback";
+import { showToast } from "@/lib/feedback/toast";
+import { isFocusFree, returnFocus } from "@/lib/grid-stop";
+import { PENDING_SENTENCE, toastCopy } from "@/lib/copy/feedback";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { isImeComposing } from "@/lib/locale/composition";
 
@@ -131,6 +133,9 @@ export function BitDetailPopup() {
   // stays mounted: the same Bit opened again shows its saved text, not what was typed before.
   const bitId = bit?.id ?? null;
   const promoting = useIsPromoting(bitId);
+  const beginAnswer = useOpening(bitId);
+  // The deadline question whose answer is on its way.
+  const answered = useRef<PendingDeadlineConflict | null>(null);
   const [filledFor, setFilledFor] = useState<string | null>(null);
   if (bitId !== filledFor) {
     setFilledFor(bitId);
@@ -150,8 +155,7 @@ export function BitDetailPopup() {
     (wish.at === "title" ? titleRef : windowRef).current?.focus();
     return () => {
       // The window may close by itself while the user is already somewhere else.
-      const isFree = document.activeElement === null || document.activeElement === document.body;
-      if (isFree) returnFocus(wish.opener);
+      if (isFocusFree()) returnFocus(wish.opener);
     };
   }, [bitId, unavailable]);
 
@@ -175,11 +179,14 @@ export function BitDetailPopup() {
 
   async function attemptDeadlineUpdate(deadline: number | null, deadlineAllDay: boolean) {
     if (!bit) return;
+    const isCurrent = beginAnswer();
 
     try {
       await updateBit(bit.id, { deadline, deadlineAllDay }, { conflictDialog: true });
     } catch (error) {
       if (deadline !== null && parentNode && isDeadlineConflictError(error)) {
+        // The question is this Bit's: over another one it would write the deadline there.
+        if (!isCurrent()) return showToast(toastCopy.rolledBackDeadline, bit.title);
         setPendingDeadlineConflict({ deadline, deadlineAllDay });
         return;
       }
@@ -225,7 +232,8 @@ export function BitDetailPopup() {
   }
 
   async function handleDeadlineConflictUpdateParent() {
-    if (!bit || !parentNode || !pendingDeadlineConflict) return;
+    if (!bit || !parentNode || !pendingDeadlineConflict || answered.current === pendingDeadlineConflict) return;
+    answered.current = pendingDeadlineConflict;
 
     try {
       await updateBit(
@@ -236,9 +244,10 @@ export function BitDetailPopup() {
         },
         { extendParent: true },
       );
-      setPendingDeadlineConflict(null);
+      setPendingDeadlineConflict((now) => (now === pendingDeadlineConflict ? null : now));
     } catch (error) {
-      // The store reported the refused extension; the conflict dialog stays open.
+      // The store reported the refused extension; the conflict dialog stays open, to be answered again.
+      if (answered.current === pendingDeadlineConflict) answered.current = null;
       dropReportedFailure(error);
     }
   }

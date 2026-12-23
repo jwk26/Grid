@@ -18,7 +18,8 @@ export function holdToOpenMenu({ pointerType, target, clientX, clientY }: Pointe
     // No click follows the hold: it could land on the menu's first row.
     const release = new AbortController();
     const until = { capture: true, passive: false, signal: release.signal };
-    window.addEventListener("touchcancel", () => release.abort(), until);
+    // The next press too: the end of a touch whose element has gone reaches no one here.
+    for (const type of ["touchcancel", "pointerdown"]) window.addEventListener(type, () => release.abort(), until);
     window.addEventListener(
       "touchend",
       (event) => {

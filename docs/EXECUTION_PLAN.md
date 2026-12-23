@@ -1917,7 +1917,9 @@ with the development switch; the 6 R4 pictures; the user's stage judgment.
   entry; "Remove from L0 Grid",
   "Show on L0 Grid" and `handleGridVisibilityToggle` go, with the Home-full
   toast row in `src/lib/copy/feedback.ts`; a built-in card still on a Grid
-  shows the same Open-only menu.
+  shows the same Open-only menu. The context menu part's `touchHold` default
+  (`context-menu.tsx`), which nothing pressed uses after Task 289, is settled
+  here: kept if the entry takes it, otherwise removed (Phase 60 mi-23).
 - The Trash item menu (Restore ─ Delete permanently) in the menu model and
   as a catalog specimen, for the Trash screen phase to mount.
 - `src/components/trash/trash-group.tsx`, `trash-list.tsx` and tests: the

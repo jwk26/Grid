@@ -1,5 +1,6 @@
 import { WriteRejectedError } from "@/lib/db/write-errors";
 import { getConnectionMonitor } from "@/lib/db/connection";
+import { toastCopy } from "@/lib/copy/feedback";
 import { markReported } from "@/lib/db/write-failure";
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -13,7 +14,7 @@ import type { Bit, Chunk, Node } from "@/types";
 
 const closeMock = vi.hoisted(() => vi.fn());
 const showToastMock = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/feedback/toast", () => ({ showToastIn: showToastMock }));
+vi.mock("@/lib/feedback/toast", () => ({ showToast: showToastMock, showToastIn: showToastMock }));
 const useBitDetailMock = vi.hoisted(() => vi.fn());
 const updateBitMock = vi.hoisted(() => vi.fn(async () => undefined));
 const updateNodeMock = vi.hoisted(() => vi.fn(async () => undefined));
@@ -693,6 +694,74 @@ describe("BitDetailPopup", () => {
       { deadline: nextDeadline, deadlineAllDay: true },
       { extendParent: true },
     );
+  });
+
+  it("does not ask about a late refusal over another Bit, and tells it in a toast", async () => {
+    let refuse!: (error: Error) => void;
+    updateBitMock.mockReturnValueOnce(new Promise<undefined>((_resolve, reject) => (refuse = reject)));
+    const parent = createNode({ deadline: new Date(2026, 3, 12, 9, 30).getTime() });
+    const deadline = new Date(2026, 3, 10, 9, 30).getTime();
+    mockBitDetail(createBit({ title: "First", deadline }), [], parent);
+    const { rerender } = render(<BitDetailPopup />);
+    fireEvent.click(screen.getByRole("button", { name: "Choose April 13" }));
+    mockBitDetail(createBit({ id: "bit-2", title: "Second", deadline }), [], parent);
+    rerender(<BitDetailPopup />);
+    await act(async () => refuse(Object.assign(new Error("Deadline conflict"), { name: "DeadlineConflictError" })));
+
+    expect(screen.queryByTestId("deadline-conflict-modal")).not.toBeInTheDocument();
+    expect(showToastMock).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackDeadline, "First");
+  });
+
+  it("sends the answer to its deadline question once, again after a refusal, and closes no later question", async () => {
+    const conflict = () => Object.assign(new Error("Deadline conflict"), { name: "DeadlineConflictError" });
+    const parent = createNode({ deadline: new Date(2026, 3, 12, 9, 30).getTime() });
+    mockBitDetail(createBit({ deadline: new Date(2026, 3, 10, 9, 30).getTime() }), [], parent);
+    render(<BitDetailPopup />);
+    const ask = async () => {
+      updateBitMock.mockRejectedValueOnce(conflict());
+      await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Choose April 13" })));
+      updateBitMock.mockClear();
+    };
+    const update = () => fireEvent.click(screen.getByRole("button", { name: "Update parent" }));
+
+    await ask();
+    updateBitMock.mockRejectedValueOnce(markReported(new WriteRejectedError("rejected", { code: "rejected" })));
+    await act(async () => void update());
+    let answer!: () => void;
+    updateBitMock.mockReturnValueOnce(new Promise<undefined>((resolve) => (answer = () => resolve(undefined))));
+    update();
+    update();
+    expect(updateBitMock).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel change" }));
+    await ask();
+    await act(async () => answer());
+    expect(screen.getByTestId("deadline-conflict-modal")).toBeInTheDocument();
+  });
+
+  it("lets an earlier Bit's refusal send the answer about this one no second time", async () => {
+    const parent = createNode({ deadline: new Date(2026, 3, 12, 9, 30).getTime() });
+    const deadline = new Date(2026, 3, 10, 9, 30).getTime();
+    const update = () => fireEvent.click(screen.getByRole("button", { name: "Update parent" }));
+    const ask = async () => {
+      updateBitMock.mockRejectedValueOnce(Object.assign(new Error("Deadline conflict"), { name: "DeadlineConflictError" }));
+      await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Choose April 13" })));
+    };
+    mockBitDetail(createBit({ deadline }), [], parent);
+    const { rerender } = render(<BitDetailPopup />);
+    await ask();
+    let refuse!: (error: Error) => void;
+    updateBitMock.mockReturnValueOnce(new Promise<undefined>((_resolve, reject) => (refuse = reject)));
+    update();
+    mockBitDetail(createBit({ id: "bit-2", deadline }), [], parent);
+    rerender(<BitDetailPopup />);
+    await ask();
+    updateBitMock.mockClear();
+    updateBitMock.mockReturnValue(new Promise<undefined>(() => undefined));
+    update();
+    await act(async () => refuse(markReported(new WriteRejectedError("rejected", { code: "rejected" }))));
+    update();
+    expect(updateBitMock).toHaveBeenCalledTimes(1);
+    updateBitMock.mockReset().mockResolvedValue(undefined);
   });
 
   it("leaves a refused deadline change to the store's toast: no conflict modal, no unhandled rejection", async () => {

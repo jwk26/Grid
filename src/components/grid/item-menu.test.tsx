@@ -145,10 +145,12 @@ describe("closing", () => {
 describe("rows", () => {
   it("runs Open and Edit once focus is back on the card, so what opens can take it", async () => {
     const card = nodeCard();
-    onEdit.mockImplementationOnce(() => expect(card).toHaveFocus());
+    let focused: Element | null = null;
+    onEdit.mockImplementationOnce(() => void (focused = document.activeElement));
     rightClick(card);
     await press("수정");
     await waitFor(() => expect(onEdit).toHaveBeenCalledOnce());
+    expect(focused).toBe(card);
     rightClick(card);
     await press("열기");
     await waitFor(() => expect(onClick).toHaveBeenCalledOnce());
