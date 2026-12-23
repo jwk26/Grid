@@ -29,7 +29,7 @@ type NodeCardProps = {
   undoActionRef?: Ref<HTMLButtonElement>;
   undo?: NewlyUndoSlotModel;
   /** The card's menu, on an ordinary Grid only: the Explorer's cards have none. */
-  menu?: Pick<CardMenu, "onEdit">;
+  menu?: Pick<CardMenu, "onEdit" | "onEnter">;
   ref?: Ref<HTMLButtonElement>;
 } & Omit<
   HTMLMotionProps<"button">,
@@ -149,7 +149,7 @@ export function NodeCard({
       data-newly-placed={isNewlyPlaced ? "true" : undefined}
     >
       {withMenu ? (
-        <ItemMenu disabled={isEditMode} dragging={isDragging} menu={{ node, onEdit: menu.onEdit }} onOpen={onClick}>
+        <ItemMenu disabled={isEditMode} dragging={isDragging} menu={{ node, ...menu }} onOpen={onClick}>
           {card}
         </ItemMenu>
       ) : (

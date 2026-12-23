@@ -12,7 +12,7 @@ import type { Bit, Node } from "@/types";
 import { GridView } from "./grid-view";
 
 const push = vi.fn();
-const store = vi.hoisted(() => ({ promoteBitToNode: vi.fn() }));
+const store = vi.hoisted(() => ({ promoteBitToNode: vi.fn(), getNode: vi.fn(), getBit: vi.fn(), archiveNode: vi.fn(() => Promise.resolve()) }));
 const grid = vi.hoisted(() => ({ nodes: [] as unknown[], bits: [] as unknown[] }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/grid/p", useRouter: () => ({ push }) }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve(store) }));
@@ -138,7 +138,9 @@ describe("keys", () => {
     press("ArrowRight");
     press("Enter");
     expect(push).toHaveBeenLastCalledWith("/grid/p?bit=b1");
-    expect(takeWindowFocus("b1")).toEqual({ bitId: "b1", at: "window", opener: stop("b1") });
+    const wish = takeWindowFocus("b1");
+    expect(wish?.at).toBe("window");
+    expect(wish?.opener).toBe(stop("b1"));
   });
 
   it("moves to Trash with Delete and Backspace, once for a held key", () => {
@@ -191,7 +193,9 @@ describe("keys", () => {
     put({ bits: [bit({ id: "b1" })] });
     render(view());
     focusCell(0, 0);
-    for (const key of ["ArrowRight", "Enter", "Delete", "Backspace", " "]) press(key, modifier);
+    for (const key of ["ArrowRight", "Delete", "Backspace", " "]) press(key, modifier);
+    // `Ctrl+Enter` opens the menu.
+    if (!("ctrlKey" in modifier)) press("Enter", modifier);
     expect(stop("b1")).toHaveFocus();
     expect(onDelete).not.toHaveBeenCalled();
     expect(push).not.toHaveBeenCalled();
@@ -223,6 +227,12 @@ describe("keys", () => {
     fireEvent.keyUp(window, { key: "Enter" });
     press(" ");
     await waitFor(() => expect(stop("b1")).toHaveAttribute("data-drag-active", "true"));
+    // The drag hears no repeat of the press that lifted the card, or it would drop it.
+    const heard = vi.fn();
+    document.addEventListener("keydown", heard);
+    press(" ", { repeat: true });
+    expect(heard).not.toHaveBeenCalled();
+    fireEvent.keyUp(window, { key: " " });
     press("ArrowRight");
     press("Delete");
     expect(stop("b1")).toHaveFocus();
@@ -231,6 +241,7 @@ describe("keys", () => {
     await waitFor(() => expect(stop("b1")).not.toHaveAttribute("data-drag-active"));
     expect(stop("b1")).toHaveFocus();
     expect(push).not.toHaveBeenCalled();
+    document.removeEventListener("keydown", heard);
   });
 
   it("moves from the … of a card, whose own arrow would open the menu", () => {
@@ -242,6 +253,133 @@ describe("keys", () => {
     press("ArrowDown");
     expect(cell(0, 1)).toHaveFocus();
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+});
+
+describe("the menu by key", () => {
+  const items = { nodes: [node({ id: "n1", title: "디자인" })], bits: [bit({ id: "b1", title: "보고서", x: 1 })] };
+  const rows = () => screen.queryAllByRole("menuitem").map((row) => row.firstChild?.nextSibling?.textContent);
+
+  it.each([
+    ["ContextMenu", {}],
+    ["F10", { shiftKey: true }],
+    ["Enter", { ctrlKey: true }],
+  ])("opens with %s, the focus on its first row, and gives the focus back", async (key, init) => {
+    put(items);
+    render(view());
+    for (const [x, id, count] of [[0, "n1", 4], [1, "b1", 5]] as const) {
+      focusCell(x, 0);
+      expect(press(key, init)).toBe(false);
+      await waitFor(() => expect(rows()).toHaveLength(count));
+      await waitFor(() => expect(screen.getAllByRole("menuitem")[0]).toHaveFocus());
+      // The `…` of that card is pressed, as the board draws it (user, 2026-12-23).
+      expect([...document.querySelectorAll("[data-pressed]")]).toEqual([stop(id).closest("[data-grid-cell]")!.querySelector("[data-part=more]")]);
+      // A press on it closes this menu and opens no other.
+      expect(document.querySelector<HTMLElement>("[data-pressed]")!.style.pointerEvents).toBe("none");
+      press("Escape");
+      await waitFor(() => expect(stop(id)).toHaveFocus());
+      expect(screen.queryByRole("menu")).toBeNull();
+    }
+  });
+
+  it("runs no row with the repeats of a held Ctrl+Enter", async () => {
+    put(items);
+    render(view());
+    focusCell(1, 0);
+    press("Enter", { ctrlKey: true });
+    await waitFor(() => expect(screen.getAllByRole("menuitem")[0]).toHaveFocus());
+    press("Enter", { ctrlKey: true, repeat: true });
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  // macOS may keep `Ctrl+Enter` for itself and send the page only a `contextmenu` for what has the focus.
+  it("takes a contextmenu that came from no pointer as the key, and one from a pointer as a right-click", async () => {
+    put(items);
+    render(view());
+    for (const [x, id] of [[0, "n1"], [1, "b1"]] as const) {
+      focusCell(x, 0);
+      press("Control", { ctrlKey: true });
+      expect(fireEvent.contextMenu(stop(id))).toBe(false);
+      expect(document.querySelector('[data-menu-anchor][data-state="open"]')).not.toBeNull();
+      await waitFor(() => expect(screen.getAllByRole("menuitem")[0]).toHaveFocus());
+      press("Escape");
+      await waitFor(() => expect(stop(id)).toHaveFocus());
+    }
+    // As when the press only closed another menu, and did not reach the card; `Shift` is held through it.
+    fireEvent.pointerDown(document.body, { button: 2 });
+    fireEvent.keyDown(document.body, { key: "Shift", repeat: true });
+    fireEvent.contextMenu(stop("b1"));
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    expect(document.querySelector('[data-menu-anchor][data-state="open"]')).toBeNull();
+  });
+
+  it("refuses the browser's own menu until the key is up", async () => {
+    put(items);
+    render(view());
+    focusCell(0, 0);
+    press("ContextMenu");
+    expect(fireEvent.contextMenu(stop("n1"))).toBe(false);
+    fireEvent.keyUp(window, { key: "ContextMenu" });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 5)));
+    expect(fireEvent.contextMenu(cell(5, 5))).toBe(true);
+  });
+
+  it("opens none on an empty cell, for a held key, or with F10 alone", () => {
+    put(items);
+    render(view());
+    focusCell(4, 4);
+    expect(press("ContextMenu")).toBe(true);
+    focusCell(0, 0);
+    press("F10");
+    press("ContextMenu", { repeat: true });
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it.each([
+    ["Move to Trash of a Bit", 1, "휴지통으로 이동"],
+    ["Archive of a Node", 0, "아카이브로 이동"],
+  ])("leaves the focus on the cell after %s", async (_row, x, name) => {
+    put(items);
+    const { rerender } = render(view());
+    focusCell(x, 0);
+    press("ContextMenu");
+    fireEvent.click(await screen.findByRole("menuitem", { name }));
+    put({});
+    rerender(view());
+    await waitFor(() => expect(cell(x, 0)).toHaveFocus());
+  });
+
+  it("opens none over a lifted card, by key, right-click or another card's …", async () => {
+    put(items);
+    render(view());
+    focusCell(1, 0);
+    press(" ");
+    await waitFor(() => expect(stop("b1")).toHaveAttribute("data-drag-active", "true"));
+    const heard = vi.fn();
+    document.addEventListener("keydown", heard);
+    expect(press("Enter", { ctrlKey: true })).toBe(false);
+    expect(press("ContextMenu")).toBe(false);
+    document.removeEventListener("keydown", heard);
+    expect(heard).not.toHaveBeenCalled();
+    fireEvent.keyUp(window, { key: "ContextMenu" });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 5)));
+    expect(fireEvent.contextMenu(stop("n1").querySelector("[data-item-shell]")!)).toBe(false);
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Menu for '디자인'" }), { button: 0, ctrlKey: false });
+    expect(screen.queryByRole("menu")).toBeNull();
+    press("Escape");
+  });
+
+  it("lets Open take the focus along, as Enter does", async () => {
+    put(items);
+    render(view());
+    focusCell(1, 0);
+    press("ContextMenu");
+    fireEvent.click((await screen.findAllByRole("menuitem"))[0]);
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/grid/p?bit=b1"));
+    const wish = takeWindowFocus("b1");
+    expect(wish?.at).toBe("window");
+    expect(wish?.opener).toBe(stop("b1"));
   });
 });
 
@@ -311,6 +449,12 @@ describe("the focus stays with the cell", () => {
       fireEvent.keyUp(window, { key: " " });
       press(" ");
       await waitFor(() => expect(document.querySelector("[data-drag-active]")).toBeNull());
+      const heard = vi.fn();
+      document.addEventListener("keydown", heard);
+      press("Enter", { repeat: true });
+      document.removeEventListener("keydown", heard);
+      expect(heard).not.toHaveBeenCalled();
+      expect(push).not.toHaveBeenCalled();
       return (next: { nodes?: Node[]; bits?: Bit[] }) => {
         put(next);
         rerender(view());
@@ -335,6 +479,14 @@ describe("the focus stays with the cell", () => {
       await waitFor(() => expect(stop("d")).toHaveFocus());
     });
 
+    it("follows no longer once the focus went to another cell by itself", async () => {
+      const show = await drop({ bits: [bit({ id: "d" })] });
+      show({ bits: [bit({ id: "d", x: 4 })] });
+      focusCell(7, 7);
+      show({ bits: [bit({ id: "d", x: 4, version: 2 })] });
+      expect(cell(7, 7)).toHaveFocus();
+    });
+
     it("follows no longer once a key was pressed", async () => {
       const show = await drop({ bits: [bit({ id: "d" })] });
       show({ bits: [bit({ id: "d", x: 4 })] });
@@ -345,10 +497,33 @@ describe("the focus stays with the cell", () => {
   });
 });
 
-it("puts the focus on the Grid of a Node opened with Enter, and on no Grid opened otherwise", () => {
+it("does not take the focus from a field, or late, for a Node opened with Enter", () => {
   put({ nodes: [node({ id: "n1" })] });
   const { rerender } = render(view());
-  focusCell(0, 0);
+  const enter = () => {
+    focusCell(0, 0);
+    press("Enter");
+    fireEvent.keyUp(window, { key: "Enter" });
+  };
+  const after = screen.getByRole("button", { name: "after" });
+  enter();
+  act(() => after.focus());
+  rerender(view("n1"));
+  expect(after).toHaveFocus();
+
+  // The Node's Grid was never drawn: the user is back where it began, and opens it by mouse later.
+  rerender(view());
+  enter();
+  cleanup();
+  const again = render(view());
+  again.rerender(view("n1"));
+  expect(document.body).toHaveFocus();
+});
+
+it("puts the focus on the Grid of a Node opened with Enter, and on no Grid opened otherwise", () => {
+  put({ nodes: [node({ id: "n1", x: 2 })] });
+  const { rerender } = render(view());
+  focusCell(2, 0);
   press("Enter");
   put({});
   rerender(view("n1"));

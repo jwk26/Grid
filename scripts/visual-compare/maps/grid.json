@@ -693,6 +693,319 @@
       "entries": [
         "focused-card"
       ]
+    },
+    "menu-node-keys": {
+      "board": "#/menu/default/node-keys",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-triage-role=explorer-card-bit]",
+      "mainSteps": [
+        {
+          "focus": "[data-grid-stop]:has-text(\"개발\")"
+        },
+        {
+          "press": "Shift+F10"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 80
+        }
+      ],
+      "origin": {
+        "board": "[data-mn-hot]",
+        "main": "[data-item-shell]:has([data-menu-anchor][data-state=open])"
+      },
+      "entries": [
+        "menu",
+        "menu-node-row",
+        "menu-icon",
+        "menu-key",
+        "menu-separator"
+      ]
+    },
+    "menu-bit-keys": {
+      "board": "#/menu/default/bit-keys",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-triage-role=explorer-card-bit]",
+      "mainSteps": [
+        {
+          "focus": "[data-grid-stop]:has-text(\"접근성 점검\")"
+        },
+        {
+          "press": "Shift+F10"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 80
+        }
+      ],
+      "origin": {
+        "board": "[data-mn-hot]",
+        "main": "[data-item-shell]:has([data-menu-anchor][data-state=open])"
+      },
+      "entries": [
+        "menu",
+        "menu-row",
+        "menu-icon",
+        "menu-key",
+        "menu-separator"
+      ]
+    },
+    "menu-bit-done-keys": {
+      "board": "#/menu/default/bit-done-keys",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-triage-role=explorer-card-bit]",
+      "mainSteps": [
+        {
+          "focus": "[data-grid-stop]:has-text(\"색상 팔레트 정하기\")"
+        },
+        {
+          "press": "Shift+F10"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 80
+        }
+      ],
+      "origin": {
+        "board": "[data-mn-hot]",
+        "main": "[data-item-shell]:has([data-menu-anchor][data-state=open])"
+      },
+      "entries": [
+        "menu",
+        "menu-row",
+        "menu-icon",
+        "menu-key",
+        "menu-separator"
+      ]
+    },
+    "menu-promote-keys": {
+      "board": "#/menu/default/promote-keys",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편 › 개발 › Frontend}",
+      "mainReady": "[data-triage-role=explorer-card-bit]",
+      "mainSteps": [
+        {
+          "focus": "[data-grid-stop]:has-text(\"Build the header\")"
+        },
+        {
+          "press": "Shift+F10"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 80
+        }
+      ],
+      "origin": {
+        "board": "[data-mn-hot]",
+        "main": "[data-item-shell]:has([data-menu-anchor][data-state=open])"
+      },
+      "entries": [
+        "menu",
+        "menu-row",
+        "menu-icon",
+        "menu-key",
+        "menu-separator",
+        "menu-reason"
+      ]
+    },
+    "menu-open-keys": {
+      "board": "#/menu/default/open-keys",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-triage-role=explorer-card-bit]",
+      "mainSteps": [
+        {
+          "focus": "[data-grid-stop]:has-text(\"접근성 점검\")"
+        },
+        {
+          "press": "Shift+F10"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "origin": {
+        "board": "[data-mn-hot]",
+        "main": "[data-item-shell]:has([data-menu-anchor][data-state=open])"
+      },
+      "entries": [
+        "menu",
+        "menu-row",
+        "menu-icon",
+        "menu-key",
+        "menu-separator"
+      ]
+    },
+    "menu-span-s1-keys": {
+      "board": "#/menu/default/span-s1-keys",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-triage-role=explorer-card-bit]",
+      "mainSteps": [
+        {
+          "focus": "[data-grid-stop]:has-text(\"푸터 링크 정리\")"
+        },
+        {
+          "press": "Shift+F10"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "origin": {
+        "board": "[data-mn-hot]",
+        "main": "[data-item-shell]:has([data-menu-anchor][data-state=open])"
+      },
+      "entries": [
+        "menu",
+        "menu-row",
+        "menu-icon",
+        "menu-key",
+        "menu-separator"
+      ]
+    },
+    "menu-span-s4-keys": {
+      "board": "#/menu/default/span-s4-keys",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-triage-role=explorer-card-bit]",
+      "mainSteps": [
+        {
+          "focus": "[data-grid-stop]:has-text(\"홈페이지 문구 쓰기\")"
+        },
+        {
+          "press": "Shift+F10"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "origin": {
+        "board": "[data-mn-hot]",
+        "main": "[data-item-shell]:has([data-menu-anchor][data-state=open])"
+      },
+      "entries": [
+        "menu",
+        "menu-row",
+        "menu-icon",
+        "menu-key",
+        "menu-separator"
+      ]
     }
   },
   "entries": [

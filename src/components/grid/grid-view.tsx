@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useRef, type ReactNode } from "react";
 import { BitCard } from "@/components/grid/bit-card";
 import { GridCell } from "@/components/grid/grid-cell";
+import { openMenuByKey } from "@/components/grid/item-menu";
 import { NodeCard } from "@/components/grid/node-card";
 import { creationVariants } from "@/lib/animations/grid";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
@@ -104,12 +105,14 @@ function DraggableNodeCard({
   onClick,
   onDelete,
   onEdit,
+  onEnter,
 }: {
   agingState: AgingState;
   isEditMode: boolean;
   node: Node;
   onClick: () => void;
   onEdit: () => void;
+  onEnter: () => void;
   onDelete?: () => void;
 }) {
   const tabIndex = useStopTabIndex(node);
@@ -156,7 +159,7 @@ function DraggableNodeCard({
         agingState={agingState}
         isEditMode={isEditMode}
         isDragging={isDragging}
-        menu={{ onEdit }}
+        menu={{ onEdit, onEnter }}
         node={node}
         onClick={onClick}
         onDelete={onDelete}
@@ -171,6 +174,7 @@ function DraggableBitCard({
   onClick,
   onDelete,
   onEdit,
+  onEnter,
   parentColor,
   parentLevel,
 }: {
@@ -178,6 +182,7 @@ function DraggableBitCard({
   bit: Bit;
   onClick: () => void;
   onEdit: () => void;
+  onEnter: () => void;
   parentLevel: number;
   onDelete?: () => void;
   parentColor: string;
@@ -209,7 +214,7 @@ function DraggableBitCard({
         data-grid-item="true"
         data-grid-stop={bit.id}
         isDragging={isDragging}
-        menu={{ onEdit, parentLevel }}
+        menu={{ onEdit, onEnter, parentLevel }}
         onClick={onClick}
         onDelete={onDelete}
         parentColor={parentColor}
@@ -263,16 +268,18 @@ export function GridView({
     else if (isEditMode && onNodeEditClick) onNodeEditClick(item);
     else router.push(`/grid/${item.id}`);
   };
+  // Opened by key, what opens takes the focus.
+  const enterItem = (item: GridItem) => {
+    if (!isNodeItem(item)) wantWindowFocus(item.id, "window");
+    else if (item.systemRole === null && !isEditMode) enterGrid(parentId, item.id);
+    openItem(item);
+  };
   const trashItem = (item: GridItem) => onDelete?.({ id: item.id, type: isNodeItem(item) ? "node" : "bit" });
   const gridKeys = useGridRovingFocus<GridItem>(gridRef, {
     parentId,
     itemAt: ({ x, y }) => itemsByPosition.get(`${x},${y}`),
-    onOpen: (item) => {
-      // Opened by key, what opens takes the focus.
-      if (!isNodeItem(item)) wantWindowFocus(item.id, "window");
-      else if (item.systemRole === null && !isEditMode) enterGrid(parentId, item.id);
-      openItem(item);
-    },
+    onOpen: enterItem,
+    onMenu: (item) => openMenuByKey(gridRef.current?.querySelector(`[data-item-id="${item.id}"]`) ?? null),
     onTrash: trashItem,
     isBusy: (item) => isPromoting(item.id),
     draggedId: (active?.data?.current as { id?: string } | undefined)?.id ?? null,
@@ -320,6 +327,7 @@ export function GridView({
                         isEditMode={isEditMode}
                         node={item}
                         onClick={() => openItem(item)}
+                        onEnter={() => enterItem(item)}
                         onDelete={() => trashItem(item)}
                         onEdit={() => onNodeEditClick?.(item)}
                       />
@@ -338,6 +346,7 @@ export function GridView({
                         agingState={resolveAgingState(agingInputs.get(item.id))}
                         bit={item}
                         onClick={() => openItem(item)}
+                        onEnter={() => enterItem(item)}
                         onDelete={() => trashItem(item)}
                         onEdit={() => {
                           wantWindowFocus(item.id, "title");

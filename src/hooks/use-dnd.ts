@@ -15,7 +15,6 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { toastCopy } from "@/lib/copy/feedback";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { showToast } from "@/lib/feedback/toast";
@@ -30,6 +29,7 @@ import {
   type UnstageCandidateResult,
 } from "@/lib/db/datastore";
 import {
+  gridKeyboardCoordinates,
   getTriageBitZoneDropId,
   getTriageNodeZoneDropId,
   getTriageRemoveDropId,
@@ -1065,7 +1065,7 @@ export function useDnd(): {
         cancel: [KeyboardCode.Esc],
         end: [KeyboardCode.Space, KeyboardCode.Enter, KeyboardCode.Tab],
       },
-      coordinateGetter: sortableKeyboardCoordinates,
+      coordinateGetter: gridKeyboardCoordinates,
     }),
   );
 

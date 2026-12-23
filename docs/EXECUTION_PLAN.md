@@ -1840,7 +1840,7 @@ stage judgments.
 **Files and actions:**
 - `src/components/grid/grid-cell.tsx`, `grid-view.tsx` and tests: an empty
   cell's menu by right-click (at the pointer), the context-menu key,
-  `Shift+F10` and `Enter` on the focused cell (under the cell, left edges
+  `Shift+F10`, `Ctrl+Enter` (Task 288) and `Enter` on the focused cell (under the cell, left edges
   aligned) and a long press on touch: 여기에 새 프로젝트 on Home, both rows in
   a level 0 or 1 Node's Grid, 여기에 새 할 일 in a level 2 Node's Grid; the
   open-cell look (a faint face with a faint `+`) while its menu is open.
@@ -1911,7 +1911,7 @@ with the development switch; the 6 R4 pictures; the user's stage judgment.
   Trash goes through Task 286's owner; no menu for an Inbox-parented Bit.
   The Phase 55 mi-1 disables of the code this task rewrites go.
 - `src/components/layout/sidebar.tsx` and tests: the built-in entry's
-  right-click, the context-menu key and `Shift+F10` open the shared menu with
+  right-click, the context-menu key, `Shift+F10` and `Ctrl+Enter` (Task 288) open the shared menu with
   열기 only, and `Enter` navigates as today; its hidden-state look and its
   "Right-click for options" tooltip stay until the sidebar phase redraws the
   entry; "Remove from L0 Grid",

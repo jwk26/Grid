@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toastCopy } from "@/lib/copy/feedback";
 import { WriteRejectedError } from "@/lib/db/write-errors";
 import { markReported } from "@/lib/db/write-failure";
+import { gridKeyboardCoordinates } from "@/lib/grid-dnd";
 import { GridMouseSensor, HoldTouchSensor } from "@/lib/dnd-sensors";
 import { useDnd } from "@/hooks/use-dnd";
 
@@ -184,4 +185,5 @@ it("drags with the sensors that share a press with the item menu", () => {
   expect(result.current.sensors.map(({ sensor }) => sensor)).toEqual([GridMouseSensor, HoldTouchSensor, KeyboardSensor]);
   // `Enter` opens an item, on the Grid and on the Calendar (user, 2026-12-23).
   expect(result.current.sensors[2].options).toMatchObject({ keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space", "Enter", "Tab"] } });
+  expect((result.current.sensors[2].options as { coordinateGetter: unknown }).coordinateGetter).toBe(gridKeyboardCoordinates);
 });

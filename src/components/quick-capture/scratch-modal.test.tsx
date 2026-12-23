@@ -20,6 +20,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("motion/react", () => ({
+  useIsPresent: () => true,
   AnimatePresence: ({ children }: { children: ReactNode }) => <>{children}</>,
   motion: {
     div: ({ animate, exit, initial, transition, ...props }: MotionDivProps) => (

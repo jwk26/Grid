@@ -88,8 +88,11 @@ export function ItemMenuRows({
   });
 }
 
-/** What a card gives its menu: `onEdit` opens the item's editor, wherever the host draws it. */
-export type CardMenu = { onEdit: () => void } & (
+/**
+ * What a card gives its menu: `onEdit` opens the item's editor, wherever the host draws it; `onEnter` is
+ * the card's `Enter`, for Open in a menu that was opened by key.
+ */
+export type CardMenu = { onEdit: () => void; onEnter?: () => void } & (
   | { node: Node; bit?: never; parentLevel?: never }
   | { bit: Bit; parentLevel: number; node?: never }
 );
@@ -106,16 +109,21 @@ type ItemMenuProps = {
   children: (hot: boolean) => ReactNode;
 };
 
+/** Opens a card's menu under the card, as the Grid's context-menu key does. */
+export function openMenuByKey(shell: Element | null) {
+  shell?.querySelector<HTMLElement>("[data-menu-anchor]")?.click();
+}
+
 /**
- * A card with its menu: the same rows by right-click, at the pointer, and by the `…` at its corner. The
- * shell is as large as the card and does not lift, fade or blink with it.
+ * A card with its menu: the same rows by right-click, at the pointer, by the `…` at its corner, and by
+ * key, under the card. The shell is as large as the card and does not lift, fade or blink with it.
  */
 export function ItemMenu({ menu, onOpen, disabled = false, dragging = false, className, children }: ItemMenuProps) {
   const { node, bit } = menu;
   const shellRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
   const [pointed, setPointed] = useState(false);
-  const [open, setOpen] = useState<"pointer" | "more" | null>(null);
+  const [open, setOpen] = useState<"pointer" | "more" | "keys" | null>(null);
   const busy = useIsPromoting(bit?.id ?? null);
   const { archive } = useArchiveActions();
   const { updateBit, moveToTrash } = useBitDetailActions();
@@ -132,7 +140,7 @@ export function ItemMenu({ menu, onOpen, disabled = false, dragging = false, cla
   function run(action: CardMenuAction) {
     switch (action) {
       case "open":
-        afterClose.current = onOpen;
+        afterClose.current = (open === "keys" && menu.onEnter) || onOpen;
         return;
       case "edit":
         afterClose.current = menu.onEdit;
@@ -161,6 +169,8 @@ export function ItemMenu({ menu, onOpen, disabled = false, dragging = false, cla
     afterClose.current = null;
     then?.();
   }
+  // On a Grid the card's stop; for a Node that is the element around this shell.
+  const card = () => (shellRef.current?.closest("[data-grid-stop]") ?? shellRef.current?.firstElementChild) as HTMLElement | null;
   // A touch leaves no pointer behind, so it never makes a card hot.
   const point = (over: boolean) => (event: PointerEvent) => event.pointerType !== "touch" && setPointed(over);
   const rows = { subject, onRun: run };
@@ -197,13 +207,13 @@ export function ItemMenu({ menu, onOpen, disabled = false, dragging = false, cla
                   data-part="more"
                   // Reached by the pointer; the keyboard opens the menu on the card itself.
                   tabIndex={-1}
-                  data-pressed={open === "more" ? "" : undefined}
+                  data-pressed={open === "more" || open === "keys" ? "" : undefined}
                   onClick={(event) => event.stopPropagation()}
                   // A press here is never the start of a drag.
                   onMouseDown={(event) => event.stopPropagation()}
                   onTouchStart={(event) => event.stopPropagation()}
-                  // Under a menu opened at the pointer, a press here closes that one, as anywhere else.
-                  style={open === "pointer" ? { pointerEvents: "none" } : undefined}
+                  // Under a menu that it did not open, a press here closes that one, as anywhere else.
+                  style={open === "pointer" || open === "keys" ? { pointerEvents: "none" } : undefined}
                   type="button"
                 >
                   <Ellipsis aria-hidden="true" />
@@ -211,9 +221,31 @@ export function ItemMenu({ menu, onOpen, disabled = false, dragging = false, cla
                 </button>
               </DropdownMenuTrigger>
             )}
+            {disabled ? null : (
+              <DropdownMenu open={open === "keys"} onOpenChange={(next) => setOpen(next && !busy ? "keys" : null)}>
+                <DropdownMenuTrigger asChild>
+                  {/* As large as the card, so the menu hangs from the card and not from its `…`. */}
+                  <span
+                    aria-hidden="true"
+                    aria-label={moreName}
+                    className="pointer-events-none absolute inset-0"
+                    data-menu-anchor=""
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (!busy) setOpen("keys");
+                    }}
+                  />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" onCloseAutoFocus={(event) => closed(event, card())} side="bottom" sideOffset={8}>
+                  <RedrawnScreen>
+                    <ItemMenuRows {...rows} Item={DropdownMenuItem} Separator={DropdownMenuSeparator} />
+                  </RedrawnScreen>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </div>
         </ContextMenuTrigger>
-        <ContextMenuContent onCloseAutoFocus={(event) => closed(event, shellRef.current?.firstElementChild as HTMLElement | null)}>
+        <ContextMenuContent onCloseAutoFocus={(event) => closed(event, card())}>
           <RedrawnScreen>
             <ItemMenuRows {...rows} Item={ContextMenuItem} Separator={ContextMenuSeparator} />
           </RedrawnScreen>

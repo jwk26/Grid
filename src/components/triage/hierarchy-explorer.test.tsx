@@ -3143,6 +3143,21 @@ describe("HierarchyExplorer Task 151 dedicated search and reveal", () => {
     },
   );
 
+  it("leaves Esc to a menu open outside the Explorer, and the search open", () => {
+    explorerSearchState.mode = "active";
+    explorerSearchState.activeQuery = "projects";
+    render(
+      <>
+        <HierarchyExplorer {...defaultProps} />
+        <div role="menu" tabIndex={-1} />
+      </>,
+    );
+    const menu = screen.getByRole("menu");
+    menu.focus();
+    expect(fireEvent.keyDown(menu, { key: "Escape" })).toBe(true);
+    expect(explorerSearchState.closeSearch).not.toHaveBeenCalled();
+  });
+
   it("registers an open search and the Placement affordance as Esc layers, and nothing when both are closed", () => {
     const view = render(<HierarchyExplorer {...defaultProps} />);
     expect(isEscapeLayerOpen()).toBe(false);

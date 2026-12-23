@@ -12,7 +12,7 @@ import { useEditModeStore } from "@/stores/edit-mode-store";
 import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
 import { statusEmphasisProps, useStatusPresentation } from "@/components/feedback/status-icon";
 import { ExplorerTitle, useExplorerCardTooltips } from "./explorer-title-tooltip";
-import { ItemMenu } from "./item-menu";
+import { ItemMenu, type CardMenu } from "./item-menu";
 import { NewlyUndoSlot, type NewlyUndoSlotModel } from "./newly-undo-slot";
 import type { AgingState, Bit } from "@/types";
 
@@ -29,7 +29,7 @@ type BitCardProps = {
   undoActionRef?: Ref<HTMLButtonElement>;
   undo?: NewlyUndoSlotModel;
   /** The card's menu, on an ordinary Grid only: the Explorer's cards have none. */
-  menu?: { onEdit: () => void; parentLevel: number };
+  menu?: Pick<CardMenu, "onEdit" | "onEnter"> & { parentLevel: number };
 } & Omit<ComponentPropsWithoutRef<"div">, "children" | "onClick">;
 
 export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard(
@@ -114,7 +114,8 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
       onClick={onClick}
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented) {
+        // On an ordinary Grid the keys are the Grid's: the `Space` that drops the card would open it here.
+        if (event.defaultPrevented || onGrid) {
           return;
         }
         if (event.key === "Enter" || event.key === " ") {
@@ -281,7 +282,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
       className="inline-flex shrink-0"
       disabled={isEditMode}
       dragging={isDragging}
-      menu={{ bit, onEdit: menu.onEdit, parentLevel: menu.parentLevel }}
+      menu={{ bit, ...menu }}
       onOpen={onClick}
     >
       {card}

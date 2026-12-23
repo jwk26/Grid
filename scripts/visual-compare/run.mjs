@@ -193,6 +193,7 @@ async function runSteps(page, steps = [], where = "") {
       if (step.click) await page.locator(step.click).first().click({ timeout: 10_000 });
       else if (step.hover) await page.locator(step.hover).first().hover({ timeout: 10_000 });
       else if (step.rightClick) await page.locator(step.rightClick).first().click({ button: "right", timeout: 10_000 });
+      else if (step.focus) await page.locator(step.focus).first().focus({ timeout: 10_000 });
       else if (step.fill) await page.locator(step.fill).first().fill(step.value, { timeout: 10_000 });
       else if (step.press) await page.keyboard.press(step.press);
       else if (step.waitFor) await page.locator(step.waitFor).first().waitFor({ timeout: 10_000 });

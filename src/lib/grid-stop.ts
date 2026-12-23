@@ -28,3 +28,8 @@ export function takeGridEntry(parentId: string | null): boolean {
   entry = null;
   return mine;
 }
+
+/** The Grid that a wish began on is shown again: the Node's own Grid was never drawn. */
+export function dropGridEntry(parentId: string | null): void {
+  if (entry?.from === parentId) entry = null;
+}

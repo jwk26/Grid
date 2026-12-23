@@ -5,7 +5,8 @@ import * as React from "react";
 // What the dropdown and the context menu share: one menu part, whichever Radix primitive opened it
 // (DESIGN_TOKENS Visual Stage Contract "Parts (Task 282)" and "Parts (Phase 60)"). The content is
 // `data-surface="menu"`, each row `data-part="item"` with `data-variant="danger"`, `data-dim` (with an
-// optional `data-part="reason"` line) and Radix's own `data-disabled` and `data-highlighted`. The look
+// optional `data-part="reason"` line) and Radix's own `data-disabled` and `data-highlighted`;
+// `data-pointing` on the content while the pointer moved last (Task 288). The look
 // lives in `src/app/parts.css`, keyed by these slots; the classes are layout and motion only.
 
 /**
@@ -32,6 +33,12 @@ export const KEEP_INSIDE_MENU = {
     event.stopPropagation();
   },
   onKeyDown: stop,
+  // The row under the pointer has the focus as well; only the keyboard's row shows it (`parts.css`). A menu
+  // that opens under a still pointer gets moves of nothing.
+  onKeyDownCapture: (event: React.KeyboardEvent<HTMLElement>) => event.currentTarget.removeAttribute("data-pointing"),
+  onPointerMoveCapture: (event: React.PointerEvent<HTMLElement>) => {
+    if (event.movementX !== 0 || event.movementY !== 0) event.currentTarget.setAttribute("data-pointing", "");
+  },
   onMouseDown: stop,
   onTouchStart: stop,
 } as const;
@@ -42,16 +49,17 @@ const isRunKey = (key: string) => key === "Enter" || key === " ";
  * One press of `Enter` or `Space` does one thing. Held, the key repeats: the repeats of the press that
  * opened a menu would run its first row, and those of the press that ran a row would press whatever got
  * the focus back. Call it with the press; its repeats are dropped until the key is up.
+ * `isKey` names other keys that act so where it is called.
  */
-export function dropKeyRepeats({ key, repeat }: { key: string; repeat: boolean }) {
-  if (!isRunKey(key) || repeat) return;
+export function dropKeyRepeats({ key, repeat }: { key: string; repeat: boolean }, isKey: (key: string) => boolean = isRunKey) {
+  if (!isKey(key) || repeat) return;
   const until = new AbortController();
   const end = () => until.abort();
   window.addEventListener(
     "keydown",
     (event) => {
       if (!event.repeat) return end();
-      if (!isRunKey(event.key)) return;
+      if (!isKey(event.key)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
     },
@@ -59,6 +67,25 @@ export function dropKeyRepeats({ key, repeat }: { key: string; repeat: boolean }
   );
   window.addEventListener("keyup", end, { capture: true, signal: until.signal });
   window.addEventListener("blur", end, { signal: until.signal });
+}
+
+/**
+ * Closes the open menu, if there is one, and goes on once it has given the focus back, which Radix does
+ * a moment after the menu is gone. A context menu can only be closed from inside, so it gets the `Esc`
+ * it listens for, and the window whose menu it is does not hear that key. When the menu stays, so does
+ * everything else.
+ */
+export function afterMenuCloses(then: () => void) {
+  const isOpen = () => document.querySelector('[data-surface="menu"][data-state="open"]') !== null;
+  if (!isOpen()) return then();
+  document.addEventListener("keydown", (event) => event.stopImmediatePropagation(), { capture: true, once: true });
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  let tries = 0;
+  const wait = () => {
+    if (!isOpen()) setTimeout(then);
+    else if ((tries += 1) < 20) setTimeout(wait);
+  };
+  setTimeout(wait);
 }
 
 export type MenuItemOwnProps = {

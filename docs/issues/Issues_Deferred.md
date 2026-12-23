@@ -59,6 +59,7 @@ It is **not** the source of truth for issue details. The source remains each `do
 | `Issues_Phase_60.md` | mi-3 | Toast stack / keyboard | With a modal window open, `Alt+T` does not reach the toast stack, since the modal takes focus back; the pointer does reach it. | Kept as it is (user, 2026-12-22): `Alt+T` works once the window closes, and Restore in Trash does the same as Undo. |
 | `Issues_Phase_60.md` | mi-6 | Card look | Today's Bit card hides its priority and fades its title's end while its `…` shows, since both stand in that corner (`parts.css`, two rules); at 1024px a Node card is about 40px wide, so its 24px `…` covers half of the icon. | The card family phase: remove the two rules with the new Bit card, and place the `…` on the small Node card. |
 | `Issues_Phase_60.md` | mi-9 | Calendar drag | On the monthly Calendar an item dragged from the pool lands on the next day when it was grabbed near its left end: the target is measured from the dragged row's own box, which is wider than a day (`closestCorners` in `src/app/calendar/layout.tsx`); older than Phase 60. | The Calendar phase: measure from the pointer (user, 2026-12-23). |
+| `Issues_Phase_60.md` | mi-14 | Command palette / focus | Leaving the palette by `1` (Scratch) or `2` (Search) never gives the focus back to what had it before the palette; only `Esc` and the backdrop do. | The launcher phase, which rebuilds this entry (user, 2026-12-23). |
 
 ## Resolved Historical Deferrals
 

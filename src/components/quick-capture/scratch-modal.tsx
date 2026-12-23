@@ -5,6 +5,7 @@ import { Check, CornerDownLeft, Loader2, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   AnimatePresence,
+  useIsPresent,
   motion,
   useReducedMotion,
   type Variants,
@@ -66,6 +67,7 @@ function ScratchModalContent({
 }: Omit<ScratchModalProps, "open">) {
   const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
+  const isPresent = useIsPresent();
   const inputRef = useRef<HTMLInputElement>(null);
   const autoCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // True while a mouse or pen pointer is over the panel; a touch tap never counts (ST10).
@@ -341,6 +343,7 @@ function ScratchModalContent({
           onPointerEnter={handlePanelPointerEnter}
           onPointerLeave={handlePanelPointerLeave}
           role="dialog"
+          data-state={isPresent ? "open" : "closed"}
           variants={panelVariants}
         >
           <AnimatePresence mode="wait" initial={false}>

@@ -4,18 +4,22 @@ import { Search, Zap } from "lucide-react";
 import {
   AnimatePresence,
   motion,
+  useIsPresent,
   useReducedMotion,
   type Variants,
 } from "motion/react";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import { afterMenuCloses } from "@/components/ui/menu-part";
 import {
   motionDuration,
   motionScale,
   motionSpring,
 } from "@/lib/animations/motion-language";
+import { returnFocus } from "@/lib/grid-stop";
 import { cn } from "@/lib/utils";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useSearchStore } from "@/stores/search-store";
+import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 
 const rowTransitionStyle = {
   transitionDuration: `${motionDuration.affordance}s`,
@@ -27,6 +31,15 @@ const keyFeedbackTransition = {
 
 const shortcutClassName =
   "inline-flex min-w-[16px] h-4 items-center justify-center rounded border border-border bg-secondary px-1.5 font-mono text-[10px] font-medium text-muted-foreground shadow-sm select-none";
+
+/** The palette and its backdrop; `closed` while they only fade out, so the Grid has its keys back. */
+function PaletteLayer({ children }: { children: ReactNode }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh]" data-state={useIsPresent() ? "open" : "closed"}>
+      {children}
+    </div>
+  );
+}
 
 export function CommandPalette() {
   const activeOverlay = useQuickCaptureStore((state) => state.activeOverlay);
@@ -86,15 +99,16 @@ export function CommandPalette() {
     const previousFocus = previousFocusRef.current;
     previousFocusRef.current = null;
 
-    if (previousFocus && document.contains(previousFocus)) {
-      previousFocus.focus();
-    }
+    if (previousFocus) returnFocus(previousFocus);
   }, []);
 
   const openPalette = useCallback(() => {
-    rememberFocusedElement();
-    useSearchStore.getState().close();
-    setActiveOverlay("palette");
+    // An open menu closes first and gives the focus back, which the palette then remembers.
+    afterMenuCloses(() => {
+      rememberFocusedElement();
+      useSearchStore.getState().close();
+      setActiveOverlay("palette");
+    });
   }, [rememberFocusedElement, setActiveOverlay]);
 
   const closePalette = useCallback(() => {
@@ -115,7 +129,10 @@ export function CommandPalette() {
     function handleGlobalKeyDown(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        openPalette();
+        // Open already, it would remember its own field as what had the focus.
+        if (event.repeat || activeOverlay === "palette") return;
+        // The keys of a lifted card would still reach the drag behind the palette.
+        if (!useToastAnchorStore.getState().dragActive) openPalette();
         return;
       }
 
@@ -149,7 +166,7 @@ export function CommandPalette() {
   return (
     <AnimatePresence>
       {isOpen ? (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh]">
+        <PaletteLayer>
           <motion.div
             animate="visible"
             aria-hidden="true"
@@ -257,7 +274,7 @@ export function CommandPalette() {
               </motion.button>
             </div>
           </motion.div>
-        </div>
+        </PaletteLayer>
       ) : null}
     </AnimatePresence>
   );

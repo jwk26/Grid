@@ -482,12 +482,16 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   not move with the card's lift; moving the pointer from the card to the `…`
   keeps the card's pointer state, so the entry does not flicker. The menu
   hangs under the `…`, its right edge at the `…`'s right edge, and the `…`
-  shows pressed while the menu it opened is open (a menu opened by
-  right-click or the keyboard leaves it unpressed, as the board draws;
-  ISSUE-19-01 closes here).
-- **Keyboard:** on a focused card or empty cell, the context-menu key or
-  `Shift+F10` opens the menu under the card or cell, left edges aligned, with
-  focus on its first row.
+  shows pressed while the menu it opened, or one opened by key, is open (a menu
+  opened by right-click leaves it unpressed; as the board draws both; user,
+  2026-12-23; ISSUE-19-01 closes here).
+- **Keyboard:** on a focused card or empty cell, the context-menu key,
+  `Shift+F10` or `Ctrl+Enter` (macOS's own key for it, since a Mac has no
+  context-menu key and its `F10` is often taken; user, 2026-12-23) opens the menu under the card or cell, left edges aligned, with
+  focus on its first row; with no room below, it stands above the card. A
+  `contextmenu` event that no pointer made opens the same menu, since the system
+  may keep the key and send the page only that. Its Open
+  takes the focus along, as `Enter` on the card does.
 - **Touch** at 1024px or wider: on a card, pressing and holding lifts it as
   today's touch drag does (250 ms); lifting the finger without having moved
   opens the menu at the press, and moving drags. "Without having moved" means
@@ -522,17 +526,17 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   its focus ring above the neighbouring cards. Tab into the Grid returns to the cell last focused on that page
   (Home or a Node's Grid, remembered for as long as the tab lives), otherwise
   the top-left cell. To assistive technology it is a `grid` of rows and cells.
-- On a focused card: `Enter` opens it, the context-menu key or `Shift+F10`
-  opens its menu, and `Delete` or `Backspace` moves it to Trash (nothing on a
+- On a focused card: `Enter` opens it, a menu key ("Opening", above) opens
+  its menu, and `Delete` or `Backspace` moves it to Trash (nothing on a
   built-in card, and nothing while the focus does not show: after a press or a
   drag by mouse the first key only shows it; user, 2026-12-23). What `Enter`
   opens takes the focus: a Bit's task window, which gives it back to the card
   when it closes, and a Node's Grid, on its stop (user, 2026-12-23). A key held
-  down acts once, arrows aside; a key with a modifier is not the Grid's. No key
-  of the Grid acts while a dialog layer is open over it. On a focused empty cell: the context-menu key or
-  `Shift+F10` opens the empty-cell menu, and `Enter` does the same until the
+  down acts once, arrows aside; a key with a modifier is not the Grid's, but for the menu keys. No key
+  of the Grid acts while a dialog layer is open over it. On a focused empty
+  cell: the same menu keys open the empty-cell menu, and `Enter` does the same until the
   launcher phase gives `Enter` quick add (Mac keyboards have no context-menu
-  key).
+  key: `Ctrl+Enter`).
 - The focus look is the ink ring of the focus ring tokens, one line after a gap
   (`DP-VIS-01` 5), on a card or inside an empty cell, which also shows a `+`;
   the focused card shows its `…`. Each stop has an accessible name (a
@@ -544,8 +548,10 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   follows the card, back too when the move is refused.
 - **Keyboard drag** (Architecture Decision 12; user, 2026-12-21): today's
   keyboard drag stays and starts with `Space` only (`Enter` opens). While a
-  card is dragged the arrow keys move the drag and the roving focus stands
-  aside; `Esc` cancels the drag only; after the drop the focus is on the moved
+  card is dragged the arrow keys move the drag, one cell for a press and never
+  past an edge, and the roving focus stands aside; `Space` drops, as `Enter`
+  and `Tab` do; a drop on a taken cell does what it does by mouse, a Node asking
+  "Move into …?" and a Bit's cell refusing the move (user, 2026-12-23); `Esc` cancels the drag only; after the drop the focus is on the moved
   card. The drag library's own `tabIndex` on each card gives way to the
   roving `tabIndex` (one stop at 0, the rest −1). Its spoken instructions and
   look stay as today until the card family phase designs them (PROMOTION_MAP
@@ -816,6 +822,7 @@ the Explorer search navigate to the general Grid route.
 ### Command Palette (Cmd+K) (Modal — not a route)
 
 - **Trigger:** `Cmd+K`. Visual/interaction realization: `docs/recipes/command-palette-visual-recipe.md`.
+- **With a menu open, or a card lifted (Phase 60, Task 288):** `Cmd+K` closes the menu first; closing the palette gives the focus back to what had it. While a card is dragged it does nothing.
 - **Commands (fixed):** key `1` = Scratch capture; key `2` = open the existing Search overlay. No Search redesign — the palette's prompt input is visual-shell only, not an app-wide search/filter.
 
 ### Inbox / Triage Workspace (rendered for `systemRole: 'inbox'`)

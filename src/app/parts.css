@@ -366,12 +366,20 @@
 
   /* Under the pointer it stays flat, as the board draws it; reached by keyboard it still shows, also
      with the pointer resting on it. */
-  [data-surface="menu"] [data-part="item"][data-dim]:hover:not(:focus-visible) {
+  [data-surface="menu"] [data-part="item"][data-dim]:hover:not(:focus-visible),
+  [data-surface="menu"][data-pointing] [data-part="item"][data-dim]:hover {
     background-color: hsl(var(--popover));
   }
 
   [data-surface="menu"] [data-part="item"][data-variant="danger"][data-dim] {
     color: hsl(var(--destructive) / var(--disabled-opacity));
+  }
+
+  /* The keyboard's row: the hot face and the ring, at the row's own edge, since the rows lie side by side
+     (user, 2026-12-23, Task 288; the board draws its two lines and no face). */
+  [data-surface="menu"]:not([data-pointing]) [data-part="item"]:is(:focus-visible, [data-focus]) {
+    outline: var(--focus-ring-width) solid hsl(var(--ring));
+    outline-offset: calc(-1 * var(--focus-ring-width));
   }
 
   /* Forced-colours mode replaces the hot background, so the keyboard's row takes an outline there. */

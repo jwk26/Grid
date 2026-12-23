@@ -25,6 +25,8 @@ const bit = { ...base, id: "b1", title: "보고서", description: "", priority: 
 const show = (level = 0) => render(<NodeGridBody node={node({ level })} nodeId="p" />);
 const bitCard = () => screen.getByText("보고서").closest<HTMLElement>("[data-grid-item]")!;
 const choose = async (card: HTMLElement, name: string) => {
+  // Without the press, a `contextmenu` is the keyboard's.
+  fireEvent.pointerDown(card, { button: 2 });
   fireEvent.contextMenu(card);
   await act(async () => void fireEvent.click(screen.getByRole("menuitem", { name })));
 };
