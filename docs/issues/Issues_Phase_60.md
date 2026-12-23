@@ -159,7 +159,7 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 ### Current state
 - Status: Accepted
 - Next: none (Task 288 follows)
-- Open: mi-4 (Task 290), mi-8 (Task 289), mi-10, mi-11 and mi-12 (Task 288); mi-6 and mi-9 deferred
+- Open: mi-4 (Task 290), mi-8 (Task 289); mi-10, mi-11 and mi-12 closed in Task 288; mi-6 and mi-9 deferred
 
 ### Log
 - Work plan (revised after the work-plan review): two stages, as the plan's two visual judgments. Learnings: React Patterns (Esc registry, server render), Radix UI (portal events bubble through React), dnd-kit (drag flag cleared on cancel), CSS / Tailwind (layers, hover rules change colours only), Visual Verification (real container, dev build cache), Accessibility (forced colours), Testing (`:focus-visible` in jsdom, mutation checks, injections against the real server). Closes ISSUE-19-01 and Phase 57 mi-5. The 12 "before" pictures (R4) are taken before any code.
@@ -203,8 +203,8 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 - mi-7 [Closed]: `datastore.live-read.test.ts` "reports a rejected getDataStore() through error, and not after an unsubscribe" failed once in the finish gate, and passed on the shard's rerun and 3 of 3 times alone (75 ms) — cause: its `waitFor` stops after 1 second and the run was under load, likely — fix: 4 seconds in the file's four waits, test only (the finish commit). Another test of the file than Phase 51 mi-1's.
 - mi-8 [Open]: a create answered late closes the create dialog opened since, with what was typed in it — cause: `grid-runtime.tsx` and, by reading, `calendar/layout.tsx` close whatever dialog is open after the answer; older than this task — fix: as in the Edit Node dialog here, an answer of an earlier opening is ignored. Recheck in Task 289, which opens these dialogs from the empty-cell menu.
 - mi-9 [Deferred]: on the monthly Calendar an item dragged from the pool lands on the next day when it was grabbed near its left end — cause: the target is measured from the dragged row's own box, wider than a day; older than this task — fix: measure from the pointer in the Calendar phase; row in `Issues_Deferred.md`.
-- mi-10 [Open]: a keyboard drag lifts a Grid card but the arrow keys do not move it — cause: `sortableKeyboardCoordinates` needs the dragged id to be a drop target; older than this task — fix: Task 288 writes its own coordinates for the 18×9 cells, which its plan does not name. Recheck in Task 288.
-- mi-11 [Open]: after Move to Trash or Archive from a card's menu the focus is on the page — cause: it goes back to the card that leaves — fix: Task 288's rule that the focus stays on the cell, tested from the menu too. Recheck in Task 288.
+- mi-10 [Closed]: a keyboard drag lifts a Grid card but the arrow keys do not move it — cause: `sortableKeyboardCoordinates` needs the dragged id to be a drop target; older than this task — fix: Task 288 writes its own coordinates for the 18×9 cells, which its plan does not name. Recheck in Task 288.
+- mi-11 [Closed]: after Move to Trash or Archive from a card's menu the focus is on the page — cause: it goes back to the card that leaves — fix: Task 288's rule that the focus stays on the cell, tested from the menu too. Recheck in Task 288.
 - Finish review (`expert`, 2026-12-23): 10 findings (4 medium, 6 low; none high). Fixed: 1, 3, 6, 9, 10; 2 is mi-8, 4 is mi-9, 5 widens mi-4, 7 is mi-10, 8 is mi-11. None disputed.
 - Closed here: ISSUE-19-01 and Phase 57 mi-5, in both issue files.
 - Review of the finish fixes (`expert`, 2026-12-23, R1): 3 findings (1 medium, 2 low), all fixed, and a recheck of those fixes: 1 low finding, fixed.
@@ -216,7 +216,7 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 - Decision: mi-9 is deferred to the Calendar phase; its row goes into `Issues_Deferred.md` (user, 2026-12-23).
 - Decision: mi-12 is fixed in Task 288; mi-5 and mi-7 are closed (user, 2026-12-23).
 - User check: touch, and a Mac's `Ctrl`+click on a card, both good (user, 2026-12-23).
-- mi-12 [Open]: `Cmd+K` with a menu open shows the palette and the menu together, the focus stays in the menu, and `Enter` runs its row behind the palette — cause: the palette opens without closing an open menu; older than this task, by reading — fix: Task 288 (user, 2026-12-23). Recheck in Task 288.
+- mi-12 [Closed]: `Cmd+K` with a menu open shows the palette and the menu together, the focus stays in the menu, and `Enter` runs its row behind the palette — cause: the palette opens without closing an open menu; older than this task, by reading — fix: Task 288 (user, 2026-12-23). Recheck in Task 288.
 - Task 288 note: the keyboard drag needs its own coordinates for the 18×9 cells, since today's getter returns nothing (mi-10); test that the focus stays on the cell after Move to Trash and Archive run from a card's menu too, not only after `Delete` (mi-11); every key that opens a menu calls `dropKeyRepeats`; mi-12.
 - Decision: Task 287 accepted (user, 2026-12-23).
 
@@ -244,9 +244,9 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 ## Task 288 — The Grid keyboard
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 288 acceptance
-- Open: mi-10, mi-11, mi-12 and mi-13 (fixed, closed by the user at acceptance), mi-15 (Task 290); mi-14, mi-16, mi-17 and mi-18 deferred
+- Status: Accepted
+- Next: none (Task 289 follows)
+- Open: mi-15 (Task 290); mi-14, mi-16, mi-17 and mi-18 deferred
 
 ### Log
 - Work plan (revised after the work-plan review): two stages, as the plan's two visual judgments. Learnings: React Patterns (measuring effects keyed to what mounts, the `Esc` registry), Radix UI (portal events bubble through React), dnd-kit (drag flag cleared on cancel), CSS / Tailwind (layers, hover and focus rules change colours only, dev build cache), Visual Verification, Accessibility (forced colours), Testing (`:focus-visible` in jsdom, mutation checks, enough ticks). Closes mi-10, mi-11 and mi-12. The 10 "before" pictures (R4) are taken before any code.
@@ -274,7 +274,7 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 - Work-plan review (`expert`, 2026-12-23): 18 findings (1 high, 8 medium, 9 low), all applied above; 15, 16 and 18 as proposals (b), (c) and (d). None disputed or open.
 - Decision: go-ahead on the revised work plan, with proposals (a) to (d) (user, 2026-12-23).
 - Found by the session in stage 1 and settled: Chrome shows a focus left by the mouse with the next key press, before the page hears that key, so "acts only while the focus shows" is judged by how it was before the key: the first key shows the focus, the second acts.
-- mi-13 [Open]: `edit-node-dialog.test.tsx` "shows the saved title inline and keeps the typed values" failed once under load and passed 3 of 3 times alone — cause: the line is in the page from the start, empty, and the test read it before the answer — fix: it waits for the text, in two tests, test only (the stage 1 commit).
+- mi-13 [Closed]: `edit-node-dialog.test.tsx` "shows the saved title inline and keeps the typed values" failed once under load and passed 3 of 3 times alone — cause: the line is in the page from the start, empty, and the test read it before the answer — fix: it waits for the text, in two tests, test only (the stage 1 commit).
 - R4 pictures: `scripts/visual-compare/out/t288/before/` and `after1/` (git-ignored), served on the stage sheet, kept until task acceptance.
 - Stage 1 review (`expert`, 2026-12-23, before the commit): 8 findings (2 medium, 6 low), none disputed. Fixed: 1, 2, 3, 6, 7 and 8; 5 (the copy row and its test) comes with the user's wording, in the stage commit; 4 (the first key after the palette closes is swallowed for about 150 ms) is fixed in stage 2 with mi-12, as the reviewer allowed.
 - Question (#14, on the sheet): the empty cell's name, A "빈 칸, {r}행 {c}열" / "Empty cell, row {r}, column {c}" (built, recommended) or B "빈 칸" / "Empty cell". A tells the place in every screen reader; its cost is that one which reads row and column by itself says the place twice.
@@ -307,6 +307,8 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 - mi-17 [Deferred]: `Cmd+K` with a dialog open opens the palette behind it (seen over "Move into …?", Edit Node and Empty trash) — cause: only an open menu or a lifted card is looked at first; over Edit Node the hidden palette also takes the focus and the typing; older than this task — fix: the launcher phase, for example `Cmd+K` does nothing over a modal dialog, as during a drag (user, 2026-12-23).
 - mi-18 [Deferred]: during a card's keyboard drag a screen reader hears internal ids ("Draggable item draggable-<uuid> was moved over …") — cause: `DndContext` has the library's default announcements; heard now that the arrows move the card — fix: the card family phase, with its own copy (title and place), when the cards' names follow the screen language (user, 2026-12-23).
 - Task 289 note: the plan does not say where the focus goes after the create dialog of an empty cell's menu: on cancel back to that cell, after a create to the new card in it; the create dialogs return no focus of their own today, so check it in the browser. `useGridRovingFocus` does nothing on an empty cell for the menu keys, for `Enter` and for a `contextmenu` without a pointer: all three open the empty-cell menu there, with the repeats dropped. Its `isEditMode` branches go with edit mode.
+- Decision: mi-10, mi-11, mi-12 and mi-13 are closed (user, 2026-12-23).
+- Decision: Task 288 accepted (user, 2026-12-23).
 
 ### Checkpoint
 - Stage 1 — Changed: the movement function, the roving-focus hook and its store, the Grid's cells, cards and ring, `Space` only for the keyboard drag (the Calendar too), the task window's and toast's focus, the focus after a move is confirmed, 5 scenes in `maps/grid.json`, SPEC, DESIGN_TOKENS.

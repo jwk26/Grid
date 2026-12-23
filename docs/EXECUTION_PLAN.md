@@ -1749,7 +1749,7 @@ the 12 R4 pictures; the user's two stage judgments.
 
 **Commit message:** `feat(menus): card menus by right-click and the card's … entry`.
 
-### Task 288: [ ] The Grid keyboard
+### Task 288: [x] The Grid keyboard
 
 **Files and actions:**
 - A pure movement function (for example `src/lib/utils/grid-roving.ts`) and
