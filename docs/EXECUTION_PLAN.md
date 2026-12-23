@@ -162,7 +162,7 @@ do not rebuild eight isolated production trees. No new storage is required.
 - **Verification matches risk:** data, state, persistence, async and drag-and-drop logic get a focused failing test first; observe the intended failure, implement the smallest slice, rerun focused tests, then run the broader checks. Layout, styling and copy are verified in the running app.
 - **Authoritative results:** pending or unknown transport outcome is not success. Source truth remains visible until a complete repository postcondition is proven.
 - **Narrow commits:** a task's commits contain only its implementation, tests, and plan/ledger updates. Shared-file writers obey the mutex register below.
-- **Running-app checks near the change:** every user-visible task is checked in the running app with test data. Screenshots are shown in the conversation and never committed; there is no per-task evidence report or assets directory. The ledger checkpoint records what was compared, retained differences, and the user's first judgment separately from the final disposition ([PLANNING_STANDARD §5.3](PLANNING_STANDARD.md#53-visual-checks-and-independent-dispositions)). Theme conformance Tasks 172 and 179 aggregated rather than substituted for regional checks; Tasks 186–208 are retired (feedback F28).
+- **Running-app checks near the change:** every user-visible task is checked in the running app with test data. Screenshots are shown to the user at a URL they can open and never committed; there is no per-task evidence report or assets directory. The ledger checkpoint records what was compared, retained differences, and the user's first judgment separately from the final disposition ([PLANNING_STANDARD §5.3](PLANNING_STANDARD.md#53-visual-checks-and-independent-dispositions)). Theme conformance Tasks 172 and 179 aggregated rather than substituted for regional checks; Tasks 186–208 are retired (feedback F28).
 - **Source/render separation:** recipe declarations are source authority. A task checkpoint records rendered/interaction checks and never changes recipe authority.
 - **Preserve unrelated behavior:** ordinary Grid routing/DnD, Calendar, Trash, Quick Capture, global Search, Bit Detail, Direct Archive, Archive View restore, and system-node lifecycle change only where an explicit task names a compatibility assertion.
 
@@ -1183,8 +1183,9 @@ applies to this app **and** is high or critical (real-use DECISION "After
 Phases 55 and 56", replaced 2026-12-14). An advisory applies when it reaches
 App Router or React Server Components request handling or a dynamic render
 path (`/grid/[nodeId]` is dynamic, so on Vercel Next.js handles its
-requests); one only about middleware, image optimization or server actions
-does not. Otherwise this phase is not created, the number stays unused, and
+requests). One about middleware, image optimization or server actions is
+judged by its own preconditions, not by its kind (user, 2026-12-24; LEARNINGS,
+Workflow / Process). Otherwise this phase is not created, the number stays unused, and
 "Next.js to the latest patch of the time" waits for the checks before the
 link (PROMOTION_MAP §3.15). Waits for: none. It starts even while Phase 57 is
 open, merges first, and Phase 57 then takes `main` (lanes paragraph above);

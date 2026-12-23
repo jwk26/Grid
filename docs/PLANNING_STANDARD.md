@@ -466,7 +466,7 @@ Check visual work in the running app with test data, never the user's own data
 or the production database. The app runs on local Supabase,
 signed in as a local test user seeded by the fixture script (`CLAUDE.md` Test
 data).
-Screenshots and browser output are shown to the user in the conversation and
+Screenshots and browser output are shown to the user at a URL they can open and
 are not committed. There is no per-task evidence report, assets directory or
 capture count. The task's ledger checkpoint states briefly what was compared
 (theme, region, state, comparison partner), the differences retained and why,
@@ -524,7 +524,8 @@ board scene and the same `main` screen 1:1 with the same data and window
 size, pairs elements by their fixed `data-*` slots (a per-surface mapping
 where the board has none), and lists the computed-style differences (colour,
 size, spacing, border, radius, shadow, type) with side-by-side crops. The
-working session runs it before every user stage and either closes each
+working session runs it before every user stage, and again before Finish if a
+later fix changed the look, and either closes each
 difference or states why it stays; the user judges what remains and the
 feel. A task is one surface; a stage is 5–10 scenes; a surface's first stage
 is its resting scene. A stage whose first judgment fails twice stops the task
@@ -535,8 +536,8 @@ low, tasks go back to a smaller size.
 **User visual judgments.** One user visual judgment is one stage in which the
 user judges a rendered result against the board (a group of catalog parts, a
 render check of the token table, a stage of a surface). The ledger counts
-them per phase (workflow trial #8 is judged at Phase 57's close, which
-reports the count; user, 2026-12-14).
+them per phase. The task's last stage is judged at its Finish stop, after the
+reviews and the full gate (user, 2026-12-24).
 
 **Coverage.** The promotion map assigns every row of the board's scene table
 (`src/final/table.ts`, 486 rows) and every theme-only row of the retro-mac,
@@ -595,7 +596,7 @@ removes the rest before it draws (user, 2026-12-14, (B)).
 (route × theme × width, with the total), the differences kept with their
 reasons (a later DECISION, out of scope, data difference, not fixable here),
 and the user's first judgment apart from the final disposition. Screenshots
-are shown in the conversation, never committed.
+are shown at a URL the user can open, never committed.
 
 ---
 
