@@ -25,7 +25,7 @@ describe("gridCollisionDetection", () => {
   });
 
   it("returns node-drop targets when the pointer is inside one", () => {
-    const args = { collisionRect: null } as never;
+    const args = { collisionRect: null, droppableContainers: [] } as never;
     const nodeTarget = { id: "grid-node-drop:target-node" };
     const cellTarget = { id: "grid-cell:root:1:1" };
 
@@ -36,7 +36,7 @@ describe("gridCollisionDetection", () => {
   });
 
   it("falls back to closestCenter and keeps only grid cells when pointerWithin is empty", () => {
-    const args = { collisionRect: null } as never;
+    const args = { collisionRect: null, droppableContainers: [] } as never;
     const cellTarget = { id: "grid-cell:root:1:1" };
     const nodeTarget = { id: "grid-node-drop:adjacent-node" };
 
@@ -46,8 +46,24 @@ describe("gridCollisionDetection", () => {
     expect(gridCollisionDetection(args)).toEqual([cellTarget]);
   });
 
+  it("measures a card wider than its cell by its first cell, not by its own centre", () => {
+    const id = "grid-cell:root:1:1";
+    const at = (width: number) => ({
+      collisionRect: { left: 100, right: 100 + width, width, top: 0, bottom: 60, height: 60 },
+      droppableContainers: [{ id: "grid-node-drop:n" }, { id }],
+      droppableRects: new Map([[id, { width: 54 }]]),
+    });
+    pointerWithinMock.mockReturnValue([]);
+    closestCenterMock.mockReturnValue([]);
+
+    gridCollisionDetection(at(205) as never);
+    expect(closestCenterMock.mock.lastCall?.[0].collisionRect).toMatchObject({ left: 100, width: 54, right: 154 });
+    gridCollisionDetection(at(45) as never);
+    expect(closestCenterMock.mock.lastCall?.[0].collisionRect).toMatchObject({ left: 100, width: 45, right: 145 });
+  });
+
   it("ignores pointerWithin grid cells and uses the closestCenter fallback", () => {
-    const args = { collisionRect: null } as never;
+    const args = { collisionRect: null, droppableContainers: [] } as never;
     const pointerCellTarget = { id: "grid-cell:root:9:9" };
     const fallbackCellTarget = { id: "grid-cell:root:2:2" };
     const fallbackNodeTarget = { id: "grid-node-drop:adjacent-node" };
@@ -59,7 +75,7 @@ describe("gridCollisionDetection", () => {
   });
 
   it("keeps cell reposition targets in the adjacent-cell scenario", () => {
-    const args = { collisionRect: null } as never;
+    const args = { collisionRect: null, droppableContainers: [] } as never;
     const adjacentNodeTarget = { id: "grid-node-drop:neighbor-node" };
     const currentCellTarget = { id: "grid-cell:root:4:3" };
 
@@ -70,7 +86,7 @@ describe("gridCollisionDetection", () => {
   });
 
   it("returns breadcrumb targets when the pointer is inside one", () => {
-    const args = { collisionRect: null } as never;
+    const args = { collisionRect: null, droppableContainers: [] } as never;
     const breadcrumbTarget = { id: "grid-breadcrumb:parent-node" };
     const cellTarget = { id: "grid-cell:root:1:1" };
 
@@ -81,7 +97,7 @@ describe("gridCollisionDetection", () => {
   });
 
   it("puts the breadcrumb target first when a Node card sits under the segment", () => {
-    const args = { collisionRect: null } as never;
+    const args = { collisionRect: null, droppableContainers: [] } as never;
     const nodeTarget = { id: "grid-node-drop:card-under-the-bar" };
     const breadcrumbTarget = { id: "grid-breadcrumb:parent-node" };
 
@@ -91,7 +107,7 @@ describe("gridCollisionDetection", () => {
   });
 
   it("keeps a top-left grid cell as a drop target", () => {
-    const args = { collisionRect: null } as never;
+    const args = { collisionRect: null, droppableContainers: [] } as never;
     const topLeft = { id: "grid-cell:root:0:0" };
 
     pointerWithinMock.mockReturnValue([]);
@@ -112,7 +128,7 @@ describe("triage dnd helpers", () => {
   });
 
   it("keeps the remove-from-staging target in pointer collision results", () => {
-    const args = { collisionRect: null } as never;
+    const args = { collisionRect: null, droppableContainers: [] } as never;
     const removeTarget = { id: "triage-remove-drop" };
     const unrelatedTarget = { id: "grid-delete-drop" };
 

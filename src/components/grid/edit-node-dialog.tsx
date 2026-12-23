@@ -1,7 +1,7 @@
 "use client";
 
 import type { FormEvent } from "react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { DateFirstDeadlinePicker } from "@/components/shared/date-first-deadline-picker";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,9 +24,12 @@ import {
   NODE_ICON_NAMES,
 } from "@/lib/constants/node-icons";
 import { useNodeActions } from "@/hooks/use-node-actions";
-import { editDialogFailed } from "@/lib/copy/feedback";
+import { editDialogFailed, toastCopy } from "@/lib/copy/feedback";
+import { isReportedFailure } from "@/lib/db/write-failure";
+import { showToast } from "@/lib/feedback/toast";
 import { ZodError } from "zod";
 import { WriteOfflineError, WriteOutcomeUnknownError } from "@/lib/db/write-errors";
+import { isFocusFree, returnFocus } from "@/lib/grid-stop";
 import { cn } from "@/lib/utils";
 import type { Node } from "@/types";
 import { preventComposingEnter } from "@/lib/locale/composition";
@@ -86,10 +89,12 @@ type EditNodeDialogProps = {
   level?: number;
   node: Node | null;
   open: boolean;
+  /** What had the focus when it opened, which gets it back: the dialog has no trigger of its own. */
+  opener?: HTMLElement | null;
   onOpenChange: (open: boolean) => void;
 };
 
-export function EditNodeDialog({ level, node, open, onOpenChange }: EditNodeDialogProps) {
+export function EditNodeDialog({ level, node, open, opener, onOpenChange }: EditNodeDialogProps) {
   const { updateNode } = useNodeActions();
   const titleId = useId();
   const titleErrorId = useId();
@@ -102,6 +107,15 @@ export function EditNodeDialog({ level, node, open, onOpenChange }: EditNodeDial
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [titleError, setTitleError] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
+  // Counts each end of a shown dialog (closed, another Node, the page left), so an answer that comes later
+  // is not taken for the dialog shown by then.
+  const openingRef = useRef(0);
+  useEffect(
+    () => () => {
+      openingRef.current += 1;
+    },
+    [open, node?.id],
+  );
 
   // Pre-populate when node changes or dialog opens
   useEffect(() => {
@@ -114,6 +128,7 @@ export function EditNodeDialog({ level, node, open, onOpenChange }: EditNodeDial
     setDeadlineAllDay(node.deadlineAllDay);
     setTitleError(false);
     setError(undefined);
+    setIsSubmitting(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, node?.id]);
 
@@ -125,6 +140,8 @@ export function EditNodeDialog({ level, node, open, onOpenChange }: EditNodeDial
     setTitleError(false);
     setError(undefined);
     setIsSubmitting(true);
+    const opening = openingRef.current;
+    const isCurrent = () => openingRef.current === opening;
     try {
       await updateNode(node.id, {
         title: title.trim(),
@@ -133,8 +150,14 @@ export function EditNodeDialog({ level, node, open, onOpenChange }: EditNodeDial
         deadline,
         deadlineAllDay,
       }, { report: false });
-      onOpenChange(false);
+      if (isCurrent()) onOpenChange(false);
     } catch (err) {
+      if (!isCurrent()) {
+        // Its dialog is gone, so a refused save is told as any rolled back edit is.
+        const isUnsettled = err instanceof WriteOutcomeUnknownError && err.kept !== false;
+        if (!isUnsettled && !isReportedFailure(err)) showToast(toastCopy.rolledBackEdit, node.title);
+        return;
+      }
       // The dialog shows a refusal itself and keeps the typed values; a kept unknown outcome closes it.
       if (err instanceof WriteOutcomeUnknownError && err.kept === true) {
         onOpenChange(false);
@@ -146,13 +169,17 @@ export function EditNodeDialog({ level, node, open, onOpenChange }: EditNodeDial
         setError(editDialogFailed(node.title));
       }
     } finally {
-      setIsSubmitting(false);
+      if (isCurrent()) setIsSubmitting(false);
     }
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={DIALOG_FIT_CONTENT_CLASS} kind="create">
+      <DialogContent
+        className={DIALOG_FIT_CONTENT_CLASS}
+        kind="create"
+        onCloseAutoFocus={() => opener && isFocusFree() && returnFocus(opener)}
+      >
         <DialogHeader>
           <DialogTitle>Edit Node</DialogTitle>
           <DialogDescription>Update properties for this node.</DialogDescription>

@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { getDataStore, type ExtendParentOption } from "@/lib/db/datastore";
 import type { UpdateBit, UpdateNode } from "@/lib/db/schema";
-import type { Node } from "@/types";
+import { useMoveToTrash } from "@/hooks/use-move-to-trash";
 
 export function useBitDetailActions() {
   const updateBit = useCallback(
@@ -19,15 +19,7 @@ export function useBitDetailActions() {
     await dataStore.updateNode(id, data);
   }, []);
 
-  const softDeleteBit = useCallback(async (id: string): Promise<void> => {
-    const dataStore = await getDataStore();
-    await dataStore.softDeleteBit(id);
-  }, []);
+  const moveToTrash = useMoveToTrash();
 
-  const promoteBitToNode = useCallback(async (bitId: string): Promise<Node> => {
-    const dataStore = await getDataStore();
-    return dataStore.promoteBitToNode(bitId);
-  }, []);
-
-  return { updateBit, updateNode, softDeleteBit, promoteBitToNode };
+  return { updateBit, updateNode, moveToTrash };
 }

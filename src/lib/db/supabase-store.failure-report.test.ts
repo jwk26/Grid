@@ -9,7 +9,7 @@ import {
   WriteOutcomeUnknownError,
   WriteRejectedError,
 } from "@/lib/db/write-errors";
-import { dropReportedFailure, type WriteFailure } from "@/lib/db/write-failure";
+import { dropReportedFailure, isReportedFailure, type WriteFailure } from "@/lib/db/write-failure";
 
 // Task 232 Stage 2: the store alone reports a rolled-back ordinary write, once, with the kind
 // and the title the toast copy needs. Groups 3 and 4 and dialog creates report nothing.
@@ -198,6 +198,62 @@ describe("a rolled-back write is reported once, with its kind and title", () => 
         { report: false },
       ),
     ).rejects.toBeInstanceOf(WriteRejectedError);
+    expect(s.reportFailure).not.toHaveBeenCalled();
+  });
+});
+
+// Task 286: no toast names an item of an account that was left.
+describe("a write whose account was left before its answer tells nothing", () => {
+  const settle = (run: Promise<unknown>) => run.then(() => null, (error: unknown) => error);
+
+  it("a sent write that is refused, or fails, after the reset", async () => {
+    for (const answer of [ok(rejected("not_found")), { data: null, error: { message: "boom" }, status: 500 }]) {
+      let end!: (result: RpcResult) => void;
+      const s = setup(() => new Promise<RpcResult>((resolve) => { end = resolve; }));
+      await s.snapshot.load();
+      const settled = settle(s.store.softDeleteBit(BIT));
+      s.snapshot.reset();
+      end(answer);
+      expect(isReportedFailure(await settled)).toBe(true);
+      expect(s.reportFailure).not.toHaveBeenCalled();
+    }
+  });
+
+  it("a restore, whose caller shows its own toast: applied, refused, lost and not settled", async () => {
+    const answers = [ok({ status: "applied", result: null, changes: {} }), ok(rejected("grid_full")), NO_ANSWER];
+    for (const answer of answers) {
+      let end!: (result: RpcResult) => void;
+      const s = setup(() => new Promise<RpcResult>((resolve) => { end = resolve; }));
+      await s.snapshot.load();
+      const settled = settle(s.store.restoreBit(BIT));
+      s.snapshot.reset();
+      end(answer);
+      expect(isReportedFailure(await settled)).toBe(true);
+    }
+
+    // Left while the refetch after a lost answer is still open.
+    const s = setup(() => NO_ANSWER);
+    await s.snapshot.load();
+    let read!: () => void;
+    s.fetchSnapshot.mockImplementation(() => new Promise((resolve) => { read = () => resolve(s.rows()); }));
+    const settled = settle(s.store.restoreBit(BIT));
+    await vi.waitFor(() => expect(s.fetchSnapshot).toHaveBeenCalledTimes(2));
+    s.snapshot.reset();
+    read();
+    expect(isReportedFailure(await settled)).toBe(true);
+  });
+
+  it("a write still queued behind another at the reset, never sent", async () => {
+    let end!: (result: RpcResult) => void;
+    const s = setup(() => new Promise<RpcResult>((resolve) => { end = resolve; }));
+    await s.snapshot.load();
+    const titled = settle(s.store.updateBit(BIT, { title: "Typed" }));
+    const trashed = settle(s.store.softDeleteBit(BIT));
+    s.snapshot.reset();
+    end(ok({ status: "applied", result: null, changes: {} }));
+    await titled;
+    expect(isReportedFailure(await trashed)).toBe(true);
+    expect(s.rpc).toHaveBeenCalledTimes(1);
     expect(s.reportFailure).not.toHaveBeenCalled();
   });
 });

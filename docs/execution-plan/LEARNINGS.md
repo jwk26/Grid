@@ -2,7 +2,7 @@
 
 > Situational lessons that recur across phases. A lesson that must always hold
 > is a rule: it lives in `CLAUDE.md`, `PLANNING_STANDARD.md` §6 or a canonical
-> document. A workflow or skill defect goes to the workflow's `FINDINGS.md`.
+> document. A workflow or skill defect becomes an issue in the workflow repository.
 > On 2026-11-04 the lessons that had become rules moved to those documents with
 > their provenance, obsolete Dexie and Codex entries were removed, and
 > `docs/tips/Tips.md` was merged here; see this file's Git history.
@@ -48,11 +48,15 @@
 
 **A routed read must say which route it read.** A hook that keeps its previous value across a route change lets a caller judge the new id by the old record (an unavailable screen, a breadcrumb). Return a read state tied to the id (`pending` until that subscription's first emission, cleared in its cleanup, so a → b → a is pending again). *(Phase 51, Task 252)*
 
-**A shared `Esc` decision needs a registry and an earlier phase, not `defaultPrevented`.** An owner on `document` capture lost to child listeners registered first (children's effects run before the parent's), so it read a layer as open or closed depending on order. Layers register while open (`useEscapeLayer`, a layout effect) and the owner listens on `window` capture; a new `Esc`-handling surface registers and gets a test that fails when its registration is removed. *(Phase 51, Task 253)*
+**A shared `Esc` decision needs a registry and an earlier phase, not `defaultPrevented`, unless its owner hears the key last.** An owner on `document` capture lost to child listeners registered first (children's effects run before the parent's), so it read a layer as open or closed depending on order. Layers register while open (`useEscapeLayer`, a layout effect) and the owner listens on `window` capture; a new `Esc`-handling surface registers and gets a test that fails when its registration is removed. *(Phase 51, Task 253)* The task window is the other way round: it listens on `window` without capture, after every `document` listener, and leaves a press with `defaultPrevented`. Then every layer over it must take its `Esc` with `preventDefault` wherever the focus is; Search heard it only inside its panel, so no key closed anything. *(Phase 60, Task 290)*
 
 **A client module that reads `window` must not run during the server render.** `AppFrame` called `useRestore()`, whose session controller read `window`, and `/` answered HTTP 500; jsdom tests have a `window` and passed. Load the route in a real browser before the first checkpoint, and test a server-guarded hook with `window` stubbed away. *(Phase 53, Task 262 MI-1)*
 
 **A key block that lets keys inside a layer through also lets global shortcuts through.** With focus inside the restoring screen, Cmd+K reached the command palette's `window` capture listener; block modifier keys and Esc there too. *(Phase 53, Task 262 MI-2)*
+
+**What is drawn outside the account's frame outlives the account.** The Toaster is one, so a toast naming an item stayed after a sign-out, and a late answer raised another → check whatever raises a titled toast against leaving the account, both while it shows and while its answer is open. *(Phase 60, Task 286)*
+
+**A field that saves when it is left has three more ends:** its window closing, a refusal, and a newer text typed while the answer is open. A half-typed title was lost on `Esc`, and an older text came back over a newer one → keep what was typed, with whether it was sent, until the answer comes, and test two saves that overlap. *(Phase 60, Task 290)*
 
 ---
 
@@ -65,6 +69,12 @@
 **Whole-cell click + controlled Popover.** When an outer `div` is clickable to open a popup, add `onClick={(e) => e.stopPropagation()}` to the inner `PopoverTrigger` button to prevent the cell handler from double-firing. *(Phase 14)*
 
 **A focus-opened Radix Tooltip needs controlled state.** Radix Tooltip closes on any ancestor scroll, and keyboard focus itself scrolls the trigger into view, so a tooltip opened on focus closes at once. Hold it open in controlled state until Esc or blur, and hide it with `hideWhenDetached` when the trigger scrolls out of view. *(Phase 35, Task 179A)*
+
+**Radix gives the focus back only to a trigger it knows.** A dialog opened from a menu row left the focus on the page, and a field with `autoFocus` takes it before Radix can remember the opener → hand the opener to the dialog, and check where the focus is after closing, in the browser. *(Phase 60, Task 287)*
+
+**A Radix menu can run a row by itself.** It runs the row that a press begun elsewhere is released on, and a held key's repeat runs the first row; near the window's bottom edge the right-click that opened a menu moved a card to Trash → check a new menu with one quick right-click at that edge and with a held `Enter`, and read which requests were sent. *(Phase 60, Task 287)*
+
+**In the app React hears a key before a library's own document listeners, and in jsdom it does not.** The app's root is the document, so a menu opened by the first key counted as opened by pointer and its first row had no focus → check the focus after the first key, not the second, in the browser. *(Phase 60, Task 289)*
 
 ---
 
@@ -81,6 +91,8 @@
 **Derive a drag-active flag from the `DndContext` events, cancel included.** Escape ends a dnd-kit drag through `onDragCancel`, not `onDragEnd`, so state cleared only in `handleDragEnd` (`useDnd`'s `activeItem`) stays set after a cancelled drag: the grid stayed dimmed and the toast stack stayed pointer-transparent. Clear drag state in `onDragStart`/`onDragEnd`/`onDragCancel` alike, and test the Escape path. *(Phase 49, Task 244; mi-3)*
 
 **A `disabled` droppable is not a refusal, it is a hole.** Home was `disabled` for Bits, so `pointerWithin` skipped it and the card under the revealed bar took the drop. A target that must refuse stays droppable and refuses in `endDrag`; the same holds for any overlay that sits above live targets. *(Phase 50, mi-9)*
+
+**A keyboard drag shares its keys with the card and ends only on its own.** The `Space` that dropped a Bit also opened its window, and a lifted card stayed lifted while the user went on by mouse → after a drop by key read the URL and what has the focus, end the drag on a press, on the focus leaving and on a history step, and run a timing-bound browser check several times. *(Phase 60, Task 288)*
 
 ---
 
@@ -114,6 +126,8 @@
 
 **A rule moved into `@layer components` loses to every unlayered rule and to later rules of equal specificity.** The loader's colour, a part button's icon size and the dim day's grey took over other parts after the move → list the selectors that can reach the same element and test their order; a part a library renders outside our markup (sonner's toast, react-day-picker's nav) needs its own wrapper or slot. *(Phase 57, Task 282)*
 
+**A CSS animation paused while its tab is hidden does not pause.** No frame is drawn there, so the line timer came back ahead by the hidden time → put the animation where the clock is on each pause and resume, and check with a hidden tab, not only with the pointer. *(Phase 60, Task 285)*
+
 ---
 
 ## Visual Verification
@@ -132,7 +146,7 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **Trash a test Node by SQL with the current time.** TrashAutoCleanup purges Nodes in Trash older than `TRASH_RETENTION_DAYS` on the next load, so a past `deleted_at` permanently deleted test Nodes and their Bits mid-check and looked like another process replacing the seed. *(Phase 51, Task 252)*
 
-**Open a Grid card by its left edge or by `?bit=`, and leave a keyboard drag with Escape.** In a dense seeded row a click at a Bit card's centre landed on the neighbour's `Done?` overlay, and Enter on a focused Grid card starts a dnd-kit keyboard drag instead of opening the card. *(Phase 55, Task 271)*
+**Open a Grid card by its left edge, by `Enter` on it or by `?bit=`.** In a dense seeded row a click at a Bit card's centre landed on the neighbour's `Done?` overlay. From Phase 60 `Enter` opens the focused card and only `Space` lifts it; `Escape` ends that drag. *(Phase 55, Task 271; Phase 60, Task 288)*
 
 **After moving Playwright's clock, wait for the Grid's entrance animation before a screenshot.** Under the installed clock the motion entrance held the card wrappers at opacity 0, so a screenshot right after load showed an empty Grid while computed styles were already right. Read state from computed styles, wait for the wrappers' opacity, and confirm "missing" content once in a context without the clock. *(Phase 55, Task 272)*
 
@@ -146,6 +160,9 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **A contrast scan that reads only `rgb()` misses every Tailwind v4 opacity colour.** `text-*/N` computes to `oklab(… / a)`, so the scan reported a clean screen → convert computed colours through a canvas pixel and assert the converter on one `oklab()` sample before trusting a zero count. *(Phase 57, Task 279)*
 
 **A catalog specimen drawn outside a library's container does not prove the real one.** The toast specimen looked right while sonner's own stack changed its font and width → check each library-rendered part once in its real container. *(Phase 57, Task 282)*
+
+**A toast read right after the press can be read one frame early, before `sonner` redraws.** → wait for the next text, or read the request count, before calling it a defect. *(Phase 60, Task 286)*
+
 ---
 
 ## Accessibility
@@ -156,6 +173,11 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 
 **Forced-colours mode repaints even a transparent outline.** A resting `outline: … transparent` made every part look focused there → no outline at rest, draw the whole outline on focus, and check with Playwright `emulateMedia({ forcedColors: "active" })`. *(Phase 57, Task 281)*
+
+**`sonner` remembers what was focused before its stack and gives the focus back only on a blur.** A toast that simply went pulled the focus out of a field later → whatever removes a toast or its focused button blurs first; check in the browser with two toasts and a text field, since jsdom passes without it. *(Phase 60, Task 285)*
+
+**A focused element that loses its `tabIndex` drops the focus before a layout effect can pass it on.** → keep the old place focusable (−1) until the new one has the focus, and check in the browser; jsdom keeps the focus. *(Phase 60, Task 288)*
+
 ---
 
 ## Testing (Vitest)
@@ -186,6 +208,11 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **Under Node 26 jsdom, next-themes and zustand storage see `localStorage` as undefined and swallow it.** A "stored dark stays light" test passed with no force at all → stub storage and `matchMedia` (with `addListener`), and add a control that fails without the code under test. *(Phase 57, Task 278)*
 
 **A CDP `rawKeyDown` Enter carries no character, so Chrome neither fires keypress nor submits the form.** A "plain Enter" sent that way read as the composition guard blocking a real submit → send `keyDown` with `text: "\r"`; jsdom never submits a form from a scripted Enter, so emulate it in the test helper. *(Phase 57, Task 280)*
+
+**A test run can say every test passed and still fail.** An error thrown outside a test leaves the count green and the exit code 1 → judge a run by its exit code, not by its last lines. *(Phase 60, Task 289)*
+
+**A test that passes alone in milliseconds can pass its time limit when shards, typecheck and lint run together.** Five did in Phase 60: a slow expression over the whole of `globals.css`, a `waitFor` of 1 second, a line read before the answer came, a Grid of 162 cells drawn several times, and the first drawing of a file → find what is slow or early before raising a limit, and give a file that draws the whole Grid 20 seconds. *(Phase 60, mi-5, mi-7, mi-13, mi-19, mi-31)*
+
 ---
 
 ## Supabase / Postgres

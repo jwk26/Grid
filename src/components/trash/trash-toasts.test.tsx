@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TrashList } from "@/components/trash/trash-list";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { toastCopy } from "@/lib/copy/feedback";
-import { WriteOfflineError } from "@/lib/db/write-errors";
+import { WriteOfflineError, WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import { markReported } from "@/lib/db/write-failure";
 
 // The kept Trash toasts move to the helper with their SPEC copy (Task 232).
@@ -25,7 +25,7 @@ const node = { ...baseEntities.node, id: "n1", title: "Old node", parentId: null
 const bit = { ...baseEntities.bit, id: "b1", title: "Old bit", parentId: "elsewhere", deletedAt: 9 };
 
 function renderList() {
-  render(<TrashList items={{ nodes: [node as never], bits: [bit as never] }} />);
+  render(<TrashList inboxId="inbox" items={{ nodes: [node as never], bits: [bit as never] }} />);
 }
 
 
@@ -68,7 +68,7 @@ describe("Trash toasts", () => {
       const dialog = await screen.findByRole("alertdialog");
       // A permanent delete cannot be undone: the stop tone (Task 281).
       expect(dialog).toHaveAttribute("data-tone", "stop");
-      fireEvent.click(within(dialog).getByRole("button", { name: "Delete permanently" }));
+      fireEvent.click(within(dialog).getByRole("button", { name: "영구 삭제" }));
     };
 
     await confirm();
@@ -89,7 +89,7 @@ describe("Trash toasts", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Restore" })[1]);
     await waitFor(() => expect(actions.restoreBit).toHaveBeenCalled());
     fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[0]);
-    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete permanently" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "영구 삭제" }));
     await waitFor(() => expect(actions.hardDeleteNode).toHaveBeenCalled());
     await act(async () => {});
     expect(showToast).not.toHaveBeenCalled();
@@ -100,7 +100,7 @@ describe("Trash toasts", () => {
     const empty = async () => {
       fireEvent.click(screen.getByRole("button", { name: "Empty trash" }));
       const dialog = await screen.findByRole("alertdialog");
-      fireEvent.click(within(dialog).getByRole("button", { name: "Delete all" }));
+      fireEvent.click(within(dialog).getByRole("button", { name: "비우기" }));
     };
 
     await empty();
@@ -124,7 +124,7 @@ describe("Trash toasts stay silent over the account screen (Task 235)", () => {
     await waitFor(() => expect(actions.restoreBit).toHaveBeenCalled());
     fireEvent.click(screen.getByRole("button", { name: "Empty trash" }));
     const dialog = await screen.findByRole("alertdialog");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Delete all" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "비우기" }));
     await waitFor(() => expect(actions.emptyTrash).toHaveBeenCalled());
     await act(async () => undefined);
     expect(showToast).not.toHaveBeenCalled();
@@ -140,6 +140,26 @@ describe("Trash controls wait for the answer (group 3)", () => {
     return () => release();
   }
 
+  // The Trash screen reads nothing of the store's verdict until its own phase (Task 286).
+  it.each([[true, 0, "restoreNode", "Old node"], [false, 1, "restoreBit", "Old bit"]] as const)(
+    "a restore with no answer (kept: %s) stays busy until it settles, then shows today's failure",
+    async (kept, index, method, title) => {
+      let settle!: () => void;
+      actions[method].mockImplementation(
+        () => new Promise((_resolve, reject) => { settle = () => reject(new WriteOutcomeUnknownError(kept)); }),
+      );
+      renderList();
+      const restore = screen.getAllByRole("button", { name: /Restore/ })[index];
+      await act(async () => { fireEvent.click(restore); });
+      expect(restore).toHaveAttribute("aria-busy", "true");
+      expect(showToast).not.toHaveBeenCalled();
+
+      await act(async () => settle());
+      expect(restore).not.toHaveAttribute("aria-disabled");
+      expect(showToast.mock.calls).toEqual([[toastCopy.restoreFailed, title]]);
+    },
+  );
+
   it("Restore is busy at once, shows the loader only after 300 ms and frees at the answer", async () => {
     vi.useFakeTimers();
     try {
@@ -151,7 +171,8 @@ describe("Trash controls wait for the answer (group 3)", () => {
       });
 
       expect(restore).toHaveAttribute("aria-busy", "true");
-      expect(restore).toBeDisabled();
+      // Not `disabled`, which would drop the focus.
+      expect(restore).toHaveAttribute("aria-disabled", "true");
       // The Delete control of the same row waits too.
       expect(screen.getAllByRole("button", { name: /Delete/ })[0]).toBeDisabled();
       expect(within(restore).queryByRole("img")).not.toBeInTheDocument();
@@ -164,7 +185,7 @@ describe("Trash controls wait for the answer (group 3)", () => {
       await act(async () => {
         release();
       });
-      expect(restore).not.toBeDisabled();
+      expect(restore).not.toHaveAttribute("aria-disabled");
       expect(within(restore).queryByRole("img")).not.toBeInTheDocument();
       expect(showToast).toHaveBeenCalledWith(toastCopy.restoreSucceeded, "Old node");
     } finally {
@@ -182,7 +203,7 @@ describe("Trash controls wait for the answer (group 3)", () => {
       });
       expect(screen.getByRole("alertdialog")).toHaveAttribute("data-tone", "stop");
       await act(async () => {
-        fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete all" }));
+        fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "비우기" }));
       });
 
       const empty = screen.getByRole("button", { name: /Empty trash/ });
@@ -195,7 +216,7 @@ describe("Trash controls wait for the answer (group 3)", () => {
       await act(async () => {
         release();
       });
-      expect(empty).not.toBeDisabled();
+      expect(empty).not.toHaveAttribute("aria-disabled");
     } finally {
       vi.useRealTimers();
     }
@@ -210,7 +231,7 @@ describe("Trash controls wait for the answer (group 3)", () => {
         fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[1]);
       });
       await act(async () => {
-        fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete permanently" }));
+        fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "영구 삭제" }));
       });
       const del = screen.getAllByRole("button", { name: /Delete/ })[1];
       expect(del).toHaveAttribute("aria-busy", "true");

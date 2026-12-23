@@ -12,6 +12,7 @@ import {
   WriteOutcomeUnknownError,
   WriteRejectedError,
 } from "@/lib/db/write-errors";
+import { isReportedFailure } from "@/lib/db/write-failure";
 
 // The ordinary writes of the Supabase store against a fake client (Task 227 Stage 2): the request
 // each method sends, how an answer reaches the caller, and the unknown outcome. The real
@@ -257,6 +258,120 @@ describe("ordinary writes: an unknown outcome", () => {
     await vi.advanceTimersByTimeAsync(1_000);
     expect(await run).toBeInstanceOf(WriteOutcomeUnknownError);
     expect(rpc).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Task 286: a restore with no answer waits for the refetch, as the writes shown at once do, and says
+// whether the item came back. Judged from the base row; never resent.
+describe("promotion: an unknown outcome says whether the Bit became a Node", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it.each([
+    ["gone", true],
+    ["still there", false],
+    ["unread", null],
+  ] as const)("the Bit %s: kept %s", async (state, kept) => {
+    const rows = (bits: boolean) => ({
+      nodes: [nodeToRow({ ...baseEntities.node, id: NODE }, USER)],
+      bits: bits ? [bitToRow({ ...baseEntities.bit, id: BIT, parentId: NODE } as never, USER)] : [],
+      chunks: [],
+      scratch_breakdowns: [],
+      staged_candidates: [],
+    });
+    const t = setup(() => ({ data: null, error: { message: "Failed to fetch" }, status: 0 }));
+    t.fetchSnapshot.mockImplementation(async () => rows(true) as never);
+    await t.snapshot.load();
+    if (state === "unread") t.fetchSnapshot.mockRejectedValue(new Error("offline"));
+    else t.fetchSnapshot.mockImplementation(async () => rows(state === "still there") as never);
+
+    const settled = t.store.promoteBitToNode(BIT).then(() => null, (e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(0);
+    const error = await settled;
+    expect((error as WriteOutcomeUnknownError).kept).toBe(kept);
+    expect(isReportedFailure(error)).toBe(false);
+    expect(t.rpc).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("restore: an unknown outcome says whether the item came back", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  type Kind = "node" | "bit";
+  const rowsWith = (kind: Kind, state: "trashed" | "live" | "gone") => {
+    const deletedAt = state === "trashed" ? 5 : null;
+    const nodes = [nodeToRow({ ...baseEntities.node, id: NODE, deletedAt: kind === "node" ? deletedAt : null }, USER)];
+    const bits = [bitToRow({ ...baseEntities.bit, id: BIT, parentId: NODE, deletedAt: kind === "bit" ? deletedAt : null } as never, USER)];
+    return {
+      nodes: kind === "node" && state === "gone" ? [] : nodes,
+      bits: kind === "bit" && state === "gone" ? [] : bits,
+      chunks: [],
+      scratch_breakdowns: [],
+      staged_candidates: [],
+    };
+  };
+
+  async function restoring(kind: Kind, answer: () => Promise<RpcResult> | RpcResult) {
+    const t = setup(answer);
+    t.fetchSnapshot.mockImplementation(async () => rowsWith(kind, "trashed") as never);
+    await t.snapshot.load();
+    const run = () => (kind === "node" ? t.store.restoreNode(NODE) : t.store.restoreBit(BIT));
+    return { ...t, run: () => run().then(() => null, (e: unknown) => e) };
+  }
+  const NO_ANSWER: RpcResult = { data: null, error: { message: "Failed to fetch" }, status: 0 };
+
+  it.each([
+    ["node", "live", true],
+    ["node", "trashed", false],
+    ["node", "gone", false],
+    ["bit", "live", true],
+    ["bit", "trashed", false],
+    ["bit", "gone", false],
+  ] as const)("a %s the refetch shows %s: kept %s", async (kind, state, kept) => {
+    const t = await restoring(kind, () => NO_ANSWER);
+    t.fetchSnapshot.mockImplementation(async () => rowsWith(kind, state) as never);
+    const settled = t.run();
+    await vi.advanceTimersByTimeAsync(0);
+    const error = await settled;
+    expect(error).toBeInstanceOf(WriteOutcomeUnknownError);
+    expect((error as WriteOutcomeUnknownError).kept).toBe(kept);
+    // The Trash screen shows its own message, so the store does not mark it as told.
+    expect(isReportedFailure(error)).toBe(false);
+    expect(t.rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["node", "bit"] as const)("a %s whose refetch failed is not known", async (kind) => {
+    const t = await restoring(kind, () => NO_ANSWER);
+    t.fetchSnapshot.mockRejectedValue(new Error("offline"));
+    const settled = t.run();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(((await settled) as WriteOutcomeUnknownError).kept).toBeNull();
+    expect(t.rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("a refetch answered while the request is still open settles nothing", async () => {
+    const t = await restoring("bit", () => new Promise<RpcResult>(() => undefined));
+    t.fetchSnapshot.mockImplementation(async () => rowsWith("bit", "live") as never);
+    const settled = t.run();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(((await settled) as WriteOutcomeUnknownError).kept).toBeNull();
+    expect(t.rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not settle before the refetch has answered", async () => {
+    const t = await restoring("bit", () => NO_ANSWER);
+    let answer!: () => void;
+    t.fetchSnapshot.mockImplementation(
+      () => new Promise((resolve) => { answer = () => resolve(rowsWith("bit", "live") as never); }),
+    );
+    let done = false;
+    const settled = t.run().then((error) => { done = true; return error; });
+    await vi.advanceTimersByTimeAsync(500);
+    expect(done).toBe(false);
+    answer();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(((await settled) as WriteOutcomeUnknownError).kept).toBe(true);
   });
 });
 

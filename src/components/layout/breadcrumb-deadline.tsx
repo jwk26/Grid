@@ -2,7 +2,7 @@
 
 import { format } from "date-fns";
 import { Calendar } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DateFirstDeadlinePicker } from "@/components/shared/date-first-deadline-picker";
 import { DeadlineConflictModal } from "@/components/shared/deadline-conflict-modal";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -26,10 +26,11 @@ export function BreadcrumbDeadline({
   const { updateNode, getChildDeadlineConflicts } = useNodeActions();
   const [isOpen, setIsOpen] = useState(false);
   const [pendingValue, setPendingValue] = useState<PendingDeadlineValue | null>(null);
-  const [conflictModalOpen, setConflictModalOpen] = useState(false);
+  // The question whose answer is on its way: it is sent once, and closes no question but its own.
+  const answered = useRef<PendingDeadlineValue | null>(null);
 
   // The picker and its conflict dialog keep the breadcrumb shown while open.
-  const held = isOpen || conflictModalOpen;
+  const held = node?.deadline != null && (isOpen || pendingValue !== null);
   useEffect(() => {
     onHeldChange?.(held);
     return () => onHeldChange?.(false);
@@ -58,7 +59,6 @@ export function BreadcrumbDeadline({
 
     if (conflicts.length > 0) {
       setPendingValue({ deadline: value.deadline, deadlineAllDay: value.deadlineAllDay });
-      setConflictModalOpen(true);
       return;
     }
 
@@ -74,17 +74,14 @@ export function BreadcrumbDeadline({
   }
 
   async function handleUpdateParent() {
-    if (pendingValue) {
-      await updateNode(nodeId, pendingValue).catch(dropReportedFailure);
-    }
-
-    setPendingValue(null);
-    setConflictModalOpen(false);
+    if (!pendingValue || answered.current === pendingValue) return;
+    answered.current = pendingValue;
+    await updateNode(nodeId, pendingValue).catch(dropReportedFailure);
+    setPendingValue((now) => (now === pendingValue ? null : now));
   }
 
   function handleKeepChild() {
     setPendingValue(null);
-    setConflictModalOpen(false);
   }
 
   return (
@@ -115,7 +112,7 @@ export function BreadcrumbDeadline({
         </PopoverContent>
       </Popover>
       <DeadlineConflictModal
-        open={conflictModalOpen}
+        open={pendingValue !== null}
         onKeepChild={handleKeepChild}
         onUpdateParent={() => void handleUpdateParent()}
         parentDeadline={pendingValue?.deadline ?? 0}

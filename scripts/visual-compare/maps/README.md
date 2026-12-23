@@ -17,8 +17,10 @@ with slots once both sides carry them.
                                                  //   another width keeps the board at 1920 ("board at 1920")
       "main": "/grid/{사이트 개편}",               // main path; {title path} takes the fixture's id
       "widths": ["1920x960", "1024x768"],        // optional, this is the default
-      "boardSteps": [], "mainSteps": [],         // optional: { "click" | "hover" | "press" | "waitFor": …, "wait": ms };
+      "boardSteps": [], "mainSteps": [],         // optional: { "click" | "rightClick" | "hover" | "focus" | "press" | "waitFor": …, "wait": ms }
+                                                 //   or { "fill": <field>, "value": <text> };
                                                  //   a "hover" keeps the pointer there for the capture
+      "ready": "…",                              // optional: waited for instead of the map's `main.ready`
       "mainReady": "…",                          // optional: an element that proves main drew its data
       "origin": { "board": "…", "main": "…" },   // optional: top-left of this element is (0, 0) for
                                                  //   top-level entries (a window; a part itself);
@@ -54,6 +56,9 @@ its English `aria-label`s and button text (`Add item`, `New Bit`, `Bit title` �
 those strings into the Korean resources (Task 280 and later) updates this map in the same commit;
 an entry selector that matches nothing is warned ("no element for …"), and a step that cannot click
 stops the run with the step's text, so either shows where.
+
+One guest serves a whole run, so a scene whose steps write (`trash-confirm-delete` moves a Node to
+Trash) has one width and stands after every scene that needs what it changes.
 
 Keys: `fixed` (one element), `order` (index), `text`, `text:<selector>`, `attr:<name>`. Chrome is keyed
 by role or order, data items by their text (Task 277 review finding 12): UI copy changes with the

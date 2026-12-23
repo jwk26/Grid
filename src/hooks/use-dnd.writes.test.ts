@@ -1,9 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
-import type { DragEndEvent } from "@dnd-kit/core";
+import { type DragEndEvent } from "@dnd-kit/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toastCopy } from "@/lib/copy/feedback";
 import { WriteRejectedError } from "@/lib/db/write-errors";
 import { markReported } from "@/lib/db/write-failure";
+import { gridKeyboardCoordinates } from "@/lib/grid-dnd";
+import { GridKeyboardSensor, GridMouseSensor, HoldTouchSensor } from "@/lib/dnd-sensors";
 import { useDnd } from "@/hooks/use-dnd";
 
 // Task 232: the grid drag handler leaves a refused write to the store's toast, and its own
@@ -12,7 +14,9 @@ import { useDnd } from "@/hooks/use-dnd";
 const store = vi.hoisted(() => ({
   updateNode: vi.fn(),
   updateBit: vi.fn(),
+  updateChunk: vi.fn(),
   getNode: vi.fn(),
+  getBit: vi.fn(),
   getGridOccupancy: vi.fn(),
 }));
 const showToast = vi.hoisted(() => vi.fn());
@@ -54,6 +58,18 @@ describe("useDnd write failures", () => {
       node.id,
       expect.objectContaining({ x: 0, y: 0 }),
     );
+  });
+
+  it.each(["node", "bit"] as const)("writes nothing when a %s is dropped on its own cell", async (type) => {
+    (type === "node" ? store.getNode : store.getBit).mockResolvedValueOnce({ id: "n1", x: 3, y: 3 });
+    const { result } = renderHook(() => useDnd());
+
+    await act(async () => {
+      await result.current.handleDragEnd(dragEnd({ ...node, type }, cellDrop));
+    });
+
+    expect(store.updateNode).not.toHaveBeenCalled();
+    expect(store.updateBit).not.toHaveBeenCalled();
   });
 
   it("still throws an error nobody reported", async () => {
@@ -132,6 +148,75 @@ describe("useDnd write failures", () => {
   });
 });
 
+describe("a move that asks first", () => {
+  it.each([
+    ["grid-node-drop", "pendingNodeMove", "handleNodeMoveConfirm", "handleNodeMoveCancel"],
+    ["grid-breadcrumb-drop", "pendingAncestorMove", "handleAncestorMoveConfirm", "handleAncestorMoveCancel"],
+  ] as const)("%s: is sent once, and its late answer closes no later question", async (kind, pending, confirm, cancel) => {
+    let answer!: () => void;
+    store.getNode.mockResolvedValue({ id: "t", title: "Target", parentId: null });
+    store.getGridOccupancy.mockResolvedValue(new Set());
+    store.updateBit.mockReset().mockReturnValue(new Promise<void>((resolve) => (answer = resolve)));
+    const { result } = renderHook(() => useDnd());
+    const ask = (id: string) =>
+      act(async () => {
+        await result.current.handleDragEnd(dragEnd({ ...node, id, type: "bit" }, { kind, targetNodeId: "t", targetNodeTitle: "Target" }));
+      });
+    const settle = (run: () => void) =>
+      act(async () => {
+        run();
+        for (let tick = 0; tick < 10; tick += 1) await Promise.resolve();
+      });
+
+    await ask("b1");
+    await settle(() => void result.current[confirm]());
+    await settle(() => void result.current[confirm]());
+    expect(store.updateBit).toHaveBeenCalledTimes(1);
+    act(() => result.current[cancel]());
+    await ask("b2");
+    await settle(() => answer());
+    expect(result.current[pending]).toMatchObject({ itemId: "b2" });
+    await settle(() => void result.current[confirm]());
+    expect(store.updateBit).toHaveBeenCalledTimes(2);
+    await settle(() => answer());
+    expect(result.current[pending]).toBeNull();
+  });
+});
+
+it("sends the Calendar's deadline answer once, and its late answer closes no later question", async () => {
+  let answer!: () => void;
+  store.getBit.mockResolvedValue({ id: "b1", deadline: 1, deadlineAllDay: false });
+  store.updateChunk.mockReturnValue(new Promise<void>((resolve) => (answer = resolve)));
+  const { result } = renderHook(() => useDnd());
+  const ask = (id: string) =>
+    act(async () => {
+      await result.current.handleDragEnd(dragEnd({ ...node, id, type: "chunk", parentId: "b1" }, { kind: "calendar-date", timestamp: 2, dateKey: "d" }));
+    });
+  await ask("c1");
+  await act(async () => {
+    void result.current.handleConflictUpdateParent();
+    void result.current.handleConflictUpdateParent();
+    await new Promise((done) => setTimeout(done));
+  });
+  expect(store.updateChunk).toHaveBeenCalledTimes(1);
+  act(() => result.current.handleConflictKeepChild());
+  await ask("c2");
+  await act(async () => answer());
+  expect(result.current.conflictState).toMatchObject({ open: true, pendingChunkId: "c2" });
+});
+
+describe("useDnd drag start", () => {
+  it.each([[true, true], [undefined, false]])("keeps a card's built-in flag (%s)", (builtIn, kept) => {
+    const { result } = renderHook(() => useDnd());
+    act(() =>
+      result.current.handleDragStart({
+        active: { data: { current: { id: "n1", type: "node", title: "Inbox", builtIn } } },
+      } as never),
+    );
+    expect(result.current.activeItem).toMatchObject({ id: "n1", builtIn: kept });
+  });
+});
+
 describe("useDnd drag cancel", () => {
   it("clears the active item and the over target without a write", () => {
     const { result } = renderHook(() => useDnd());
@@ -151,4 +236,12 @@ describe("useDnd drag cancel", () => {
     expect(store.updateNode).not.toHaveBeenCalled();
     expect(store.updateBit).not.toHaveBeenCalled();
   });
+});
+
+it("drags with the sensors that share a press with the item menu", () => {
+  const { result } = renderHook(() => useDnd());
+  expect(result.current.sensors.map(({ sensor }) => sensor)).toEqual([GridMouseSensor, HoldTouchSensor, GridKeyboardSensor]);
+  // `Enter` opens an item, on the Grid and on the Calendar (user, 2026-12-23).
+  expect(result.current.sensors[2].options).toMatchObject({ keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space", "Enter", "Tab"] } });
+  expect((result.current.sensors[2].options as { coordinateGetter: unknown }).coordinateGetter).toBe(gridKeyboardCoordinates);
 });

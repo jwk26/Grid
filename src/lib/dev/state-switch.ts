@@ -92,6 +92,7 @@ export type InjectionOutcome =
   | "unknown-after-commit"
   | "not_applied"
   | "rejected"
+  | "rejected-not-found"
   | "conflict";
 
 export const INJECTION_OUTCOME_LABELS: Record<InjectionOutcome, string> = {
@@ -100,6 +101,7 @@ export const INJECTION_OUTCOME_LABELS: Record<InjectionOutcome, string> = {
   "unknown-after-commit": "Unknown — answer lost, committed",
   not_applied: "Not applied",
   rejected: "Rejected",
+  "rejected-not-found": "Rejected — another reason (not_found)",
   conflict: "Conflict",
 };
 
@@ -155,6 +157,9 @@ const WRITE_OUTCOMES = [
   "rejected",
 ] as const;
 
+// A restore answers a full Grid with `rejected`; any other refusal is forced on its own (Phase 60).
+const RESTORE_OUTCOMES = [...WRITE_OUTCOMES, "rejected-not-found"] as const;
+
 // Change staged type answers applied, already_applied, rejected or conflict, or no answer; with no
 // reconcile twin, a forced unknown outcome runs the store's own refetch and classification.
 const CLIENT_COMMAND_OUTCOMES = [
@@ -170,12 +175,12 @@ const CLIENT_COMMAND_OUTCOMES = [
 // state-dependent, so the store refetches once after them, as it does after a real refusal.
 type WriteRejectionCode = "cell_taken" | "grid_full" | "not_found";
 
-const writeSpec = (label: string): InjectableMethodSpec => ({
+const writeSpec = (label: string, outcomes: readonly InjectionOutcome[] = WRITE_OUTCOMES): InjectableMethodSpec => ({
   label,
   kind: "write",
   injectedAt: "client",
   recordsFrom: null,
-  outcomes: WRITE_OUTCOMES,
+  outcomes,
 });
 
 const WRITE_REJECTION: Partial<Record<InjectableMethod, WriteRejectionCode>> = {
@@ -258,14 +263,14 @@ const SPECS: Record<InjectableMethod, InjectableMethodSpec> = {
   updateNode: writeSpec("Edit or move Node"),
   softDeleteNode: writeSpec("Trash Node"),
   archiveNode: writeSpec("Archive Node"),
-  restoreNode: writeSpec("Restore Node"),
+  restoreNode: writeSpec("Restore Node", RESTORE_OUTCOMES),
   unarchiveNode: writeSpec("Unarchive Node"),
   hardDeleteNode: writeSpec("Delete Node for good"),
   createBit: writeSpec("Create Bit"),
   updateBit: writeSpec("Edit or move Bit"),
   softDeleteBit: writeSpec("Trash Bit"),
   archiveBit: writeSpec("Archive Bit"),
-  restoreBit: writeSpec("Restore Bit"),
+  restoreBit: writeSpec("Restore Bit", RESTORE_OUTCOMES),
   unarchiveBit: writeSpec("Unarchive Bit"),
   hardDeleteBit: writeSpec("Delete Bit for good"),
   promoteBitToNode: writeSpec("Promote Bit to Node"),
@@ -465,6 +470,8 @@ async function runWithInjection(
     case "unknown-after-commit":
       await real.call(store, command);
       throw new Error(`${STATE_SWITCH_MARKER}: injected unknown outcome (${method}, answer lost)`);
+    case "rejected-not-found":
+      throw new Error(`${STATE_SWITCH_MARKER}: ${injection.outcome} is forced at the client only`);
     default:
       return injectedResult(store, method, command, injection.outcome);
   }
@@ -519,12 +526,13 @@ async function injectedRpc(real: RpcCall, name: string, args: Record<string, unk
       await real(name, args);
       return LOST;
     case "rejected":
+    case "rejected-not-found":
       return {
         data: {
           status: "rejected",
           result: null,
           changes: {},
-          rejection: { code: WRITE_REJECTION[method] ?? "not_found" },
+          rejection: { code: injection.outcome === "rejected" ? (WRITE_REJECTION[method] ?? "not_found") : "not_found" },
         },
         error: null,
         status: 200,

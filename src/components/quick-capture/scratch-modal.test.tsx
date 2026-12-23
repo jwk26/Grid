@@ -3,10 +3,13 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { toastCopy } from "@/lib/copy/feedback";
 import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import { ScratchModal } from "./scratch-modal";
 
 const pushMock = vi.hoisted(() => vi.fn());
+const showToast = vi.hoisted(() => vi.fn());
+const presence = vi.hoisted(() => ({ isPresent: true }));
 
 type MotionDivProps = ComponentProps<"div"> & {
   animate?: unknown;
@@ -19,7 +22,10 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock }),
 }));
 
+vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), showToast }));
+
 vi.mock("motion/react", () => ({
+  useIsPresent: () => presence.isPresent,
   AnimatePresence: ({ children }: { children: ReactNode }) => <>{children}</>,
   motion: {
     div: ({ animate, exit, initial, transition, ...props }: MotionDivProps) => (
@@ -37,6 +43,7 @@ vi.mock("motion/react", () => ({
 
 afterEach(() => {
   cleanup();
+  presence.isPresent = true;
   vi.clearAllMocks();
   vi.useRealTimers();
 });
@@ -249,7 +256,14 @@ describe("ScratchModal", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Scratch title" }), {
       target: { value: "Do not save" },
     });
+    // One that a layer over it took is not its own.
+    const take = (event: Event) => event.preventDefault();
+    window.addEventListener("keydown", take, true);
     fireEvent.keyDown(document, { key: "Escape" });
+    window.removeEventListener("keydown", take, true);
+    expect(onClose).not.toHaveBeenCalled();
+    // Taken, so a task window under it stays.
+    expect(fireEvent.keyDown(document, { key: "Escape" })).toBe(false);
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onSubmit).not.toHaveBeenCalled();
@@ -388,7 +402,71 @@ describe("ScratchModal", () => {
       expect(screen.getByText("Idea captured!")).toBeInTheDocument();
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
+
+    describe("after the window was closed", () => {
+      async function refusedLate(error: unknown, leave: (rerender: ReturnType<typeof render>["rerender"]) => void) {
+        let refuse!: (error: unknown) => void;
+        const onSubmit = vi.fn(() => new Promise<string>((_resolve, reject) => (refuse = reject)));
+        const { rerender } = render(<ScratchModal onClose={vi.fn()} onSubmit={onSubmit} open={true} />);
+        fireEvent.change(screen.getByRole("textbox", { name: "Scratch title" }), { target: { value: " Idea " } });
+        await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Capture scratch" })));
+        leave(rerender);
+        await act(async () => refuse(error));
+      }
+      const gone = (rerender: ReturnType<typeof render>["rerender"]) =>
+        rerender(<ScratchModal onClose={vi.fn()} onSubmit={vi.fn()} open={false} />);
+      const closing = (rerender: ReturnType<typeof render>["rerender"]) => {
+        presence.isPresent = false;
+        rerender(<ScratchModal onClose={vi.fn()} onSubmit={vi.fn()} open={true} />);
+      };
+
+      it.each([["gone", gone], ["closing", closing]])("tells the refusal in a toast (%s)", async (_state, leave) => {
+        await refusedLate(new WriteRejectedError("rejected", { code: "rejected" }), leave);
+        expect(showToast).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackCreate, "Idea");
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      });
+
+      it("shows the line, not a toast, in a window opened again while it was closing", async () => {
+        await refusedLate(new WriteRejectedError("rejected", { code: "rejected" }), (rerender) => {
+          closing(rerender);
+          presence.isPresent = true;
+          rerender(<ScratchModal onClose={vi.fn()} onSubmit={vi.fn()} open={true} />);
+        });
+        expect(showToast).not.toHaveBeenCalled();
+        expect(screen.getByRole("alert")).toBeInTheDocument();
+      });
+
+      it("does not take the focus while it is closing", async () => {
+        const elsewhere = document.body.appendChild(document.createElement("input"));
+        await refusedLate(new WriteRejectedError("rejected", { code: "rejected" }), (rerender) => {
+          closing(rerender);
+          elsewhere.focus();
+        });
+        expect(elsewhere).toHaveFocus();
+        elsewhere.remove();
+      });
+
+      it("tells nothing about a capture that was kept", async () => {
+        await refusedLate(new WriteOutcomeUnknownError(true), gone);
+        expect(showToast).not.toHaveBeenCalled();
+      });
+
+      it("shows the line, not a toast, while the window is open", async () => {
+        await refusedLate(new WriteRejectedError("rejected", { code: "rejected" }), () => undefined);
+        expect(showToast).not.toHaveBeenCalled();
+        expect(screen.getByRole("alert")).toBeInTheDocument();
+      });
+    });
   });
+});
+
+it("leaves an `Esc` pressed while it fades out to what is under it", () => {
+  const onClose = vi.fn();
+  presence.isPresent = false;
+  render(<ScratchModal inboxNodeId="inbox-1" onClose={onClose} onSubmit={vi.fn()} open={true} />);
+  expect(fireEvent.keyDown(document, { key: "Escape" })).toBe(true);
+  presence.isPresent = true;
+  expect(onClose).not.toHaveBeenCalled();
 });
 
 describe("ScratchModal composition guard", () => {

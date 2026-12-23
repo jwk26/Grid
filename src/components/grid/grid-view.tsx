@@ -1,19 +1,30 @@
 "use client";
 
 import { useDndContext, useDraggable, useDroppable } from "@dnd-kit/core";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useRef, type MouseEvent, type ReactNode } from "react";
 import { BitCard } from "@/components/grid/bit-card";
+import { CellKeyMenu, CellPointerMenu, openCellMenuAt, type CreateKind } from "@/components/grid/cell-menu";
 import { GridCell } from "@/components/grid/grid-cell";
+import { openMenuByKey } from "@/components/grid/item-menu";
 import { NodeCard } from "@/components/grid/node-card";
 import { creationVariants } from "@/lib/animations/grid";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { getGridCellDropId, getGridNodeDropId, isGridBreadcrumbDropId } from "@/lib/grid-dnd";
 import { cn } from "@/lib/utils";
 import { useAgingInputs } from "@/hooks/use-aging-inputs";
+import { useScreenCopy } from "@/components/layout/redrawn-screen";
 import { useGridData } from "@/hooks/use-grid-data";
-import { useEditModeStore } from "@/stores/edit-mode-store";
+import { useGridRovingFocus } from "@/hooks/use-grid-roving-focus";
+import { isPromoting, useIsPromoting } from "@/hooks/use-promote-bit";
+import { wantWindowFocus } from "@/lib/bit-window-focus";
+import { GRID_COPY } from "@/lib/copy/grid";
+import { fill } from "@/lib/copy/resource";
+import { enterGrid, GRID_TITLE_ID } from "@/lib/grid-stop";
+import { holdToOpenMenu } from "@/lib/touch-hold";
+import { useCellMenu } from "@/stores/cell-menu-store";
+import { gridPage, useIsStopCell } from "@/stores/grid-focus-store";
 import { resolveAgingState } from "@/lib/utils/aging";
 import type { AgingState, Bit, Node } from "@/types";
 
@@ -31,20 +42,30 @@ function toTranslateStyle(transform: { x: number; y: number } | null | undefined
   return { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` };
 }
 
+/** The `tabIndex` of a card's stop: 0 on the page's one Tab stop; a card that is fading out is none. */
+function useStopTabIndex({ parentId, x, y }: { parentId: string | null; x: number; y: number }): 0 | -1 {
+  const isStop = useIsStopCell(gridPage(parentId), x, y);
+  const isPresent = useIsPresent();
+  return isStop && isPresent ? 0 : -1;
+}
+
 function GridDropCell({
   children,
-  isEditMode,
   isEmpty,
-  onAddClick,
+  onCreate,
+  onPointerMenu,
   parentId,
+  parentLevel,
   x,
   y,
 }: {
   children: ReactNode;
-  isEditMode: boolean;
   isEmpty: boolean;
-  onAddClick?: () => void;
+  onCreate: (kind: CreateKind, x: number, y: number) => void;
+  /** A right-click or a long press on the empty cell. */
+  onPointerMenu: (cell: { x: number; y: number }, at: MouseEvent) => void;
   parentId: string | null;
+  parentLevel: number | null;
   x: number;
   y: number;
 }) {
@@ -52,39 +73,57 @@ function GridDropCell({
     id: getGridCellDropId(parentId, x, y),
     data: { kind: "grid-cell", parentId, x, y },
   });
+  const isStop = useIsStopCell(gridPage(parentId), x, y);
+  const openBy = useCellMenu(x, y);
+  const name = fill(useScreenCopy(GRID_COPY).emptyCell, { r: y + 1, c: x + 1 });
 
   return (
     <div
       ref={setNodeRef}
-      className="grid-cell-container h-full rounded-md"
+      className="grid-cell-container relative h-full rounded-md"
+      data-grid-cell={`${x},${y}`}
+      role="gridcell"
+      // Empty, the cell itself is the stop; otherwise its card is. The cell can hold the focus all the
+      // same: when a card arrives in a focused cell, the browser would drop the focus before it is passed on.
+      aria-label={isEmpty ? name : undefined}
+      data-grid-stop={isEmpty ? "" : undefined}
+      data-menu-open={isEmpty && openBy !== null ? "" : undefined}
+      onContextMenu={(event) => {
+        // A card that is fading out has opened its own.
+        if (!isEmpty || event.defaultPrevented) return;
+        event.preventDefault();
+        onPointerMenu({ x, y }, event);
+      }}
+      onPointerDown={(event) => {
+        // Not a press in the menu, whose events bubble through React.
+        if (isEmpty && event.currentTarget.contains(event.target as Element)) holdToOpenMenu(event.nativeEvent);
+      }}
+      tabIndex={isEmpty && isStop ? 0 : -1}
     >
-      <GridCell
-        isDragOver={isOver}
-        isEditMode={isEditMode}
-        isEmpty={isEmpty}
-        onAddClick={onAddClick}
-        x={x}
-        y={y}
-      >
+      <GridCell isDragOver={isOver} isEmpty={isEmpty} isMarked={isEmpty && (isStop || openBy !== null)} x={x} y={y}>
         {children}
       </GridCell>
+      {(isEmpty && isStop) || openBy === "keys" ? (
+        <CellKeyMenu name={name} onCreate={onCreate} page={gridPage(parentId)} parentLevel={parentLevel} x={x} y={y} />
+      ) : null}
     </div>
   );
 }
 
 function DraggableNodeCard({
   agingState,
-  isEditMode,
   node,
   onClick,
-  onDelete,
+  onEdit,
+  onEnter,
 }: {
   agingState: AgingState;
-  isEditMode: boolean;
   node: Node;
   onClick: () => void;
-  onDelete?: () => void;
+  onEdit: () => void;
+  onEnter: () => void;
 }) {
+  const tabIndex = useStopTabIndex(node);
   const { attributes, isDragging, listeners, setNodeRef: setDragNodeRef, transform } = useDraggable({
     id: `draggable-${node.id}`,
     data: {
@@ -92,6 +131,7 @@ function DraggableNodeCard({
       type: "node",
       parentId: node.parentId ?? undefined,
       title: node.title,
+      builtIn: node.systemRole !== null,
     },
   });
   const { setNodeRef: setDropNodeRef } = useDroppable({
@@ -112,21 +152,23 @@ function DraggableNodeCard({
     <div
       ref={setNodeRef}
       className={cn(
-        "h-full cursor-grab rounded-xl active:cursor-grabbing",
+        "h-full cursor-grab rounded-xl outline-none active:cursor-grabbing",
       )}
       data-grid-item="true"
+      data-grid-stop={node.id}
       data-drag-active={isDragging ? "true" : undefined}
       style={toTranslateStyle(transform)}
       {...attributes}
       {...listeners}
+      aria-label={node.title}
+      tabIndex={tabIndex}
     >
       <NodeCard
         agingState={agingState}
-        isEditMode={isEditMode}
         isDragging={isDragging}
+        menu={{ onEdit, onEnter }}
         node={node}
         onClick={onClick}
-        onDelete={onDelete}
       />
     </div>
   );
@@ -136,17 +178,25 @@ function DraggableBitCard({
   agingState,
   bit,
   onClick,
-  onDelete,
+  onEdit,
+  onEnter,
   parentColor,
+  parentLevel,
 }: {
   agingState: AgingState;
   bit: Bit;
   onClick: () => void;
-  onDelete?: () => void;
+  onEdit: () => void;
+  onEnter: () => void;
+  parentLevel: number;
   parentColor: string;
 }) {
+  // A Bit whose promotion waits for its answer stays in its cell.
+  const busy = useIsPromoting(bit.id);
+  const tabIndex = useStopTabIndex(bit);
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
     id: `draggable-${bit.id}`,
+    disabled: busy,
     data: {
       id: bit.id,
       type: "bit",
@@ -161,16 +211,19 @@ function DraggableBitCard({
         {...attributes}
         {...listeners}
         agingState={agingState}
+        aria-label={bit.title}
         bit={bit}
         chunkStats={{ completed: 0, total: 0 }}
         data-drag-active={isDragging ? "true" : undefined}
         data-grid-item="true"
+        data-grid-stop={bit.id}
         isDragging={isDragging}
+        menu={{ onEdit, onEnter, parentLevel }}
         onClick={onClick}
-        onDelete={onDelete}
         parentColor={parentColor}
         ref={setNodeRef}
         style={toTranslateStyle(transform)}
+        tabIndex={tabIndex}
       />
     </div>
   );
@@ -187,15 +240,15 @@ export function GridView({
   parentId: string | null;
   level: number;
   parentColor?: string;
-  onAddAtCell?: (x: number, y: number) => void;
-  onDelete?: (item: { id: string; type: "node" | "bit"; title: string }) => void;
+  /** Opens the create dialog of that kind for an empty cell, from the cell's menu. */
+  onAddAtCell?: (kind: CreateKind, x: number, y: number) => void;
+  onDelete?: (item: { id: string; type: "node" | "bit" }) => void;
   onNodeEditClick?: (node: Node) => void;
 }) {
   const pathname = usePathname();
   const router = useRouter();
   const { nodes, bits } = useGridData(parentId);
   const agingInputs = useAgingInputs();
-  const isEditMode = useEditModeStore((state) => state.isEditMode);
   const { active, over } = useDndContext();
   // A Bit over Home is refused, so the grid is not marked for it either.
   const bitOverHome =
@@ -212,6 +265,32 @@ export function GridView({
     itemsByPosition.set(`${item.x},${item.y}`, item);
   }
 
+  const gridRef = useRef<HTMLDivElement>(null);
+  const pointerMenuRef = useRef<HTMLSpanElement>(null);
+  const parentLevel = parentId === null ? null : level - 1;
+  const createAt = (kind: CreateKind, x: number, y: number) => onAddAtCell?.(kind, x, y);
+  const openItem = (item: GridItem) => {
+    if (!isNodeItem(item)) router.push(`${pathname}?bit=${item.id}`);
+    else router.push(`/grid/${item.id}`);
+  };
+  // Opened by key, what opens takes the focus.
+  const enterItem = (item: GridItem) => {
+    if (!isNodeItem(item)) wantWindowFocus(item.id, "window");
+    else if (item.systemRole === null) enterGrid(parentId, item.id);
+    openItem(item);
+  };
+  const trashItem = (item: GridItem) => onDelete?.({ id: item.id, type: isNodeItem(item) ? "node" : "bit" });
+  const gridKeys = useGridRovingFocus<GridItem>(gridRef, {
+    parentId,
+    itemAt: ({ x, y }) => itemsByPosition.get(`${x},${y}`),
+    onOpen: enterItem,
+    onMenu: ({ x, y }, item) =>
+      openMenuByKey(gridRef.current?.querySelector(item ? `[data-item-id="${item.id}"]` : `[data-grid-cell="${x},${y}"]`) ?? null),
+    onTrash: trashItem,
+    isBusy: (item) => isPromoting(item.id),
+    draggedId: (active?.data?.current as { id?: string } | undefined)?.id ?? null,
+  });
+
   return (
     <div
       className="relative h-full w-full"
@@ -220,82 +299,89 @@ export function GridView({
       style={{ backgroundColor: `hsl(var(--grid-bg-l${Math.min(level, 3)}))` }}
     >
       <div
+        ref={gridRef}
         className="grid h-full w-full gap-[var(--grid-gap)]"
+        data-grid-page={gridPage(parentId)}
         data-level={level}
+        role="grid"
+        // The page's own heading, which both Grid pages draw.
+        aria-labelledby={GRID_TITLE_ID}
+        {...gridKeys}
         style={{
           gridTemplateColumns: `repeat(${GRID_COLS}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${GRID_ROWS}, minmax(0, 1fr))`,
         }}
       >
-        {Array.from({ length: GRID_ROWS }, (_, y) =>
-          Array.from({ length: GRID_COLS }, (_, x) => {
-            const positionKey = `${x},${y}`;
-            const item = itemsByPosition.get(positionKey);
-            const content = (
-              <AnimatePresence initial={false}>
-                {item !== undefined && isNodeItem(item) ? (
-                  <motion.div
-                    key={item.id}
-                    animate="animate"
-                    className="h-full"
-                    exit="exit"
-                    initial="initial"
-                    variants={creationVariants}
-                  >
-                    <DraggableNodeCard
-                      agingState={resolveAgingState(agingInputs.get(item.id))}
-                      isEditMode={isEditMode}
-                      node={item}
-                      onClick={
-                        isEditMode && onNodeEditClick
-                          ? () => onNodeEditClick(item)
-                          : () => router.push(`/grid/${item.id}`)
-                      }
-                      onDelete={() =>
-                        onDelete?.({ id: item.id, type: "node", title: item.title })
-                      }
-                    />
-                  </motion.div>
-                ) : null}
-                {item !== undefined && !isNodeItem(item) ? (
-                  <motion.div
-                    key={item.id}
-                    animate="animate"
-                    className="h-full"
-                    exit="exit"
-                    initial="initial"
-                    variants={creationVariants}
-                  >
-                    <DraggableBitCard
-                      agingState={resolveAgingState(agingInputs.get(item.id))}
-                      bit={item}
-                      onClick={() => router.push(`${pathname}?bit=${item.id}`)}
-                      onDelete={() =>
-                        onDelete?.({ id: item.id, type: "bit", title: item.title })
-                      }
-                      parentColor={parentColor}
-                    />
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
-            );
+        {Array.from({ length: GRID_ROWS }, (_, y) => (
+          <div key={y} className="contents" role="row">
+            {Array.from({ length: GRID_COLS }, (_, x) => {
+              const positionKey = `${x},${y}`;
+              const item = itemsByPosition.get(positionKey);
+              const content = (
+                <AnimatePresence initial={false}>
+                  {item !== undefined && isNodeItem(item) ? (
+                    <motion.div
+                      key={item.id}
+                      animate="animate"
+                      className="h-full"
+                      exit="exit"
+                      initial="initial"
+                      variants={creationVariants}
+                    >
+                      <DraggableNodeCard
+                        agingState={resolveAgingState(agingInputs.get(item.id))}
+                        node={item}
+                        onClick={() => openItem(item)}
+                        onEnter={() => enterItem(item)}
+                        onEdit={() => onNodeEditClick?.(item)}
+                      />
+                    </motion.div>
+                  ) : null}
+                  {item !== undefined && !isNodeItem(item) ? (
+                    <motion.div
+                      key={item.id}
+                      animate="animate"
+                      className="h-full"
+                      exit="exit"
+                      initial="initial"
+                      variants={creationVariants}
+                    >
+                      <DraggableBitCard
+                        agingState={resolveAgingState(agingInputs.get(item.id))}
+                        bit={item}
+                        onClick={() => openItem(item)}
+                        onEnter={() => enterItem(item)}
+                        onEdit={() => {
+                          wantWindowFocus(item.id, "title");
+                          router.push(`${pathname}?bit=${item.id}`);
+                        }}
+                        parentColor={parentColor}
+                        parentLevel={level - 1}
+                      />
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              );
 
-            return (
-              <GridDropCell
-                key={positionKey}
-                isEditMode={isEditMode}
-                isEmpty={item === undefined}
-                onAddClick={onAddAtCell ? () => onAddAtCell(x, y) : undefined}
-                parentId={parentId}
-                x={x}
-                y={y}
-              >
-                {content}
-              </GridDropCell>
-            );
-          }),
-        )}
+              return (
+                <GridDropCell
+                  key={positionKey}
+                  isEmpty={item === undefined}
+                  onCreate={createAt}
+                  onPointerMenu={(cell, at) => openCellMenuAt(pointerMenuRef.current, { ...cell, page: gridPage(parentId) }, at)}
+                  parentId={parentId}
+                  parentLevel={parentLevel}
+                  x={x}
+                  y={y}
+                >
+                  {content}
+                </GridDropCell>
+              );
+            })}
+          </div>
+        ))}
       </div>
+      <CellPointerMenu key={gridPage(parentId)} ref={pointerMenuRef} onCreate={createAt} page={gridPage(parentId)} parentLevel={parentLevel} />
     </div>
   );
 }

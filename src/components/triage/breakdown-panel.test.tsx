@@ -1262,7 +1262,7 @@ describe("BreakdownPanel", () => {
     expect(screen.queryByText("2h ago")).not.toBeInTheDocument();
   });
 
-  it("keeps permanent fixed Context and Breakdown slots in view and edit modes", () => {
+  it("keeps permanent fixed Context and Breakdown slots while viewing and editing", () => {
     triageStoreState.selectedScratchId = "scratch-1";
     hookState.breakdownsByScratch["scratch-1"] = [
       createScratchBreakdown({ id: "row-1", content: "Fixed geometry row" }),

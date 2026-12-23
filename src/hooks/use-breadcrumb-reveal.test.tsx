@@ -280,34 +280,34 @@ describe("useBreadcrumbReveal", () => {
 });
 
 describe("resolveEscape", () => {
-  const base = { dragging: false, layerOpen: false, held: false, breadcrumbShown: false, editMode: false };
+  const base = { dragging: false, layerOpen: false, held: false, breadcrumbShown: false };
 
   it("follows the layer order, top-most first", () => {
-    const all = { ...base, layerOpen: true, held: true, breadcrumbShown: true, editMode: true };
+    const all = { ...base, layerOpen: true, held: true, breadcrumbShown: true };
     expect(resolveEscape(all)).toBe("none");
     expect(resolveEscape({ ...all, layerOpen: false })).toBe("none");
     expect(resolveEscape({ ...all, layerOpen: false, held: false })).toBe("hide-breadcrumb");
-    expect(resolveEscape({ ...base, editMode: true })).toBe("exit-edit-mode");
+  });
+
+  it("resolves to none with no layer open and no breadcrumb", () => {
     expect(resolveEscape(base)).toBe("none");
   });
 
-  it("only cancels the drag during a drag, edit mode and breadcrumb included", () => {
-    expect(resolveEscape({ ...base, dragging: true, breadcrumbShown: true, editMode: true })).toBe("none");
+  it("only cancels the drag during a drag, breadcrumb included", () => {
+    expect(resolveEscape({ ...base, dragging: true, breadcrumbShown: true })).toBe("none");
   });
 });
 
 describe("useEscapeOrder", () => {
   function mount(overrides: Partial<Parameters<typeof useEscapeOrder>[0]> = {}) {
-    const calls = { hide: vi.fn(), exit: vi.fn(), focusHome: vi.fn() };
+    const calls = { hide: vi.fn(), focusHome: vi.fn() };
     renderHook(() =>
       useEscapeOrder({
         dragging: false,
         isLayerOpen: () => false,
         held: false,
         breadcrumbShown: true,
-        editMode: true,
         hideBreadcrumb: calls.hide,
-        exitEditMode: calls.exit,
         focusHome: calls.focusHome,
         ...overrides,
       }),
@@ -317,32 +317,12 @@ describe("useEscapeOrder", () => {
 
   const press = (key = "Escape") => document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
 
-  it("hides the breadcrumb first (focus to Home first), then exits edit mode on the next press", () => {
-    let shown = true;
-    const calls = { hide: vi.fn(() => (shown = false)), exit: vi.fn(), focusHome: vi.fn() };
-    const { rerender } = renderHook(
-      (props: { shown: boolean }) =>
-        useEscapeOrder({
-          dragging: false,
-          isLayerOpen: () => false,
-          held: false,
-          breadcrumbShown: props.shown,
-          editMode: true,
-          hideBreadcrumb: calls.hide,
-          exitEditMode: calls.exit,
-          focusHome: calls.focusHome,
-        }),
-      { initialProps: { shown } },
-    );
-
+  it("hides the breadcrumb, focus to Home first", () => {
+    const calls = mount();
     press();
     expect(calls.focusHome).toHaveBeenCalledOnce();
     expect(calls.hide).toHaveBeenCalledOnce();
-    expect(calls.exit).not.toHaveBeenCalled();
-
-    rerender({ shown });
-    press();
-    expect(calls.exit).toHaveBeenCalledOnce();
+    expect(calls.focusHome.mock.invocationCallOrder[0]).toBeLessThan(calls.hide.mock.invocationCallOrder[0]);
   });
 
   it("does nothing while a dialog layer is open, during a drag or while the picker is held", () => {
@@ -350,7 +330,6 @@ describe("useEscapeOrder", () => {
       const calls = mount(overrides);
       press();
       expect(calls.hide).not.toHaveBeenCalled();
-      expect(calls.exit).not.toHaveBeenCalled();
     }
   });
 
@@ -358,7 +337,6 @@ describe("useEscapeOrder", () => {
     const calls = mount();
     press("Enter");
     expect(calls.hide).not.toHaveBeenCalled();
-    expect(calls.exit).not.toHaveBeenCalled();
   });
 
   it("does nothing while an Inbox layer is registered, even when the layer closed itself first on the same press", () => {
@@ -368,41 +346,33 @@ describe("useEscapeOrder", () => {
     document.addEventListener("keydown", closeOnEscape, true);
     const layer = renderHook(() => useEscapeLayer(true));
     const unregister = () => layer.unmount();
-    const calls = mount({ breadcrumbShown: false });
+    const calls = mount();
     press();
     document.removeEventListener("keydown", closeOnEscape, true);
     expect(isEscapeLayerOpen()).toBe(false);
-    expect(calls.exit).not.toHaveBeenCalled();
-    // The layer is gone: the next press exits edit mode.
-    press();
-    expect(calls.exit).toHaveBeenCalledOnce();
-  });
-
-  it("a locked layer that refuses the press still counts: edit mode stays", () => {
-    const layer = renderHook(() => useEscapeLayer(true));
-    const calls = mount({ breadcrumbShown: false });
-    press();
-    press();
-    expect(calls.exit).not.toHaveBeenCalled();
-    layer.unmount();
-  });
-
-  it("a Triage drag is a layer: the press does not hide the breadcrumb or exit edit mode", () => {
-    const drag = renderHook(() => useEscapeLayer(true, "triage-drag"));
-    const calls = mount();
-    press();
     expect(calls.hide).not.toHaveBeenCalled();
-    expect(calls.exit).not.toHaveBeenCalled();
-    drag.unmount();
+    // The layer is gone: the next press hides the breadcrumb.
     press();
     expect(calls.hide).toHaveBeenCalledOnce();
   });
 
-  it("exits edit mode on a page without a breadcrumb", () => {
-    const calls = mount({ breadcrumbShown: false });
+  it("a locked layer that refuses the press still counts: the breadcrumb stays", () => {
+    const layer = renderHook(() => useEscapeLayer(true));
+    const calls = mount();
     press();
-    expect(calls.exit).toHaveBeenCalledOnce();
+    press();
     expect(calls.hide).not.toHaveBeenCalled();
+    layer.unmount();
+  });
+
+  it("a Triage drag is a layer: the press does not hide the breadcrumb", () => {
+    const drag = renderHook(() => useEscapeLayer(true, "triage-drag"));
+    const calls = mount();
+    press();
+    expect(calls.hide).not.toHaveBeenCalled();
+    drag.unmount();
+    press();
+    expect(calls.hide).toHaveBeenCalledOnce();
   });
 });
 

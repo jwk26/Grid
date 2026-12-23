@@ -13,9 +13,11 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { DeadlineConflictModal } from "@/components/shared/deadline-conflict-modal";
 import { useDnd } from "@/hooks/use-dnd";
 import { useGridActions } from "@/hooks/use-grid-actions";
-import { createDialogNoEmptyCell } from "@/lib/copy/feedback";
+import { useOpening } from "@/hooks/use-opening";
+import { createDialogNoEmptyCell, toastCopy } from "@/lib/copy/feedback";
 import { findCreateCell } from "@/lib/utils/create-placement";
-import { classifyCreateRefusal } from "@/lib/feedback/create-refusal";
+import { classifyCreateRefusal, reportLateCreateRefusal } from "@/lib/feedback/create-refusal";
+import { showToast } from "@/lib/feedback/toast";
 import { hexToHsl } from "@/lib/utils/color";
 import { cn } from "@/lib/utils";
 import { useCalendarStore } from "@/stores/calendar-store";
@@ -33,6 +35,8 @@ export default function CalendarLayout({
   const [createError, setCreateError] = useState<string | undefined>(undefined);
   const [isBitDialogOpen, setIsBitDialogOpen] = useState(false);
   const [bitCreateError, setBitCreateError] = useState<string | undefined>(undefined);
+  const beginNodeAnswer = useOpening(isNodeDialogOpen);
+  const beginBitAnswer = useOpening(isBitDialogOpen);
   const { getGridOccupancy, createNode, createBit } = useGridActions();
   const {
     conflictState,
@@ -71,13 +75,15 @@ export default function CalendarLayout({
     deadlineAllDay: boolean;
   }) {
     setCreateError(undefined);
+    const isCurrent = beginNodeAnswer();
 
     try {
       const occupied = await getGridOccupancy(null);
       const cell = findCreateCell(occupied, "node");
 
       if (cell === null) {
-        setCreateError(createDialogNoEmptyCell(HOME_TARGET));
+        if (isCurrent()) setCreateError(createDialogNoEmptyCell(HOME_TARGET));
+        else showToast(toastCopy.rolledBackCreate, title.trim());
         return;
       }
 
@@ -92,8 +98,9 @@ export default function CalendarLayout({
         x: cell.x,
         y: cell.y,
       }, { report: false });
-      setIsNodeDialogOpen(false);
+      if (isCurrent()) setIsNodeDialogOpen(false);
     } catch (err) {
+      if (!isCurrent()) return reportLateCreateRefusal(err, title.trim());
       const refusal = classifyCreateRefusal(err, {
         title: title.trim(),
         target: HOME_TARGET,
@@ -122,6 +129,7 @@ export default function CalendarLayout({
     deadlineAllDay: _deadlineAllDay,
   }: CreateBitDialogValues) {
     setBitCreateError(undefined);
+    const isCurrent = beginBitAnswer();
 
     try {
       if (!parentId) {
@@ -133,6 +141,10 @@ export default function CalendarLayout({
       const cell = findCreateCell(occupied, "bit");
 
       if (cell === null) {
+        if (!isCurrent()) {
+          showToast(toastCopy.rolledBackCreate, title.trim());
+          return;
+        }
         setBitCreateError(
           parentTitle ? createDialogNoEmptyCell(parentTitle) : "Unable to find parent node.",
         );
@@ -150,8 +162,9 @@ export default function CalendarLayout({
         x: cell.x,
         y: cell.y,
       }, { report: false });
-      setIsBitDialogOpen(false);
+      if (isCurrent()) setIsBitDialogOpen(false);
     } catch (err) {
+      if (!isCurrent()) return reportLateCreateRefusal(err, title.trim());
       const refusal = classifyCreateRefusal(err, {
         title: title.trim(),
         target: parentTitle ?? null,

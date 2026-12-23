@@ -5,7 +5,6 @@ import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
-import { useEditModeStore } from "@/stores/edit-mode-store";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
@@ -13,7 +12,8 @@ import type { Bit, Node } from "@/types";
 import * as nodeGridPage from "@/app/(grid)/grid/[nodeId]/page";
 import { NodeGridBody } from "./node-grid-body";
 import { useAddFlow } from "./add-flow-context";
-import { GridRuntime, useDeleteFlow } from "./grid-runtime";
+import { ItemMenu } from "@/components/grid/item-menu";
+import { GridRuntime } from "./grid-runtime";
 
 function fullGrid(): Set<string> {
   const keys = new Set<string>();
@@ -53,8 +53,7 @@ const getDataStoreMock = vi.hoisted(() => vi.fn());
 const getGridOccupancyMock = vi.hoisted(() => vi.fn());
 const createNodeMock = vi.hoisted(() => vi.fn());
 const createBitMock = vi.hoisted(() => vi.fn());
-const softDeleteNodeMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
-const softDeleteBitMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const moveToTrashMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const toastErrorMock = vi.hoisted(() => vi.fn());
 // The toast helper raises every toast through `toast.custom()` (Task 282): a custom call counts as
 // a toast here, so the "no toast" checks can fail.
@@ -162,8 +161,7 @@ vi.mock("@/hooks/use-grid-actions", () => ({
     getGridOccupancy: getGridOccupancyMock,
     createNode: createNodeMock,
     createBit: createBitMock,
-    softDeleteNode: softDeleteNodeMock,
-    softDeleteBit: softDeleteBitMock,
+    moveToTrash: moveToTrashMock,
   }),
 }));
 
@@ -329,28 +327,6 @@ vi.mock("@/components/layout/breadcrumbs", async () => {
   };
 });
 
-vi.mock("@/components/grid/create-item-chooser", () => ({
-  CreateItemChooser: ({
-    open,
-    onChooseBit,
-    onChooseNode,
-  }: {
-    open: boolean;
-    onChooseNode: () => void;
-    onChooseBit: () => void;
-  }) =>
-    open ? (
-      <div data-testid="create-item-chooser">
-        <button aria-label="choose-node" onClick={onChooseNode} type="button">
-          Choose node
-        </button>
-        <button aria-label="choose-bit" onClick={onChooseBit} type="button">
-          Choose bit
-        </button>
-      </div>
-    ) : null,
-}));
-
 vi.mock("@/components/grid/create-node-dialog", async () => {
   const actual = await vi.importActual<typeof import("@/components/grid/create-node-dialog")>(
     "@/components/grid/create-node-dialog",
@@ -423,10 +399,6 @@ vi.mock("@/components/grid/create-bit-dialog", () => ({
     ) : null,
 }));
 
-vi.mock("@/components/grid/edit-mode-overlay", () => ({
-  EditModeOverlay: () => <div data-testid="edit-mode-overlay" />,
-}));
-
 vi.mock("@/components/grid/grid-view", () => ({
   GridView: ({ level, parentId }: { level: number; parentId: string }) => (
     <div data-level={level} data-parent-id={parentId} data-testid="grid-view" />
@@ -473,38 +445,19 @@ function createNode(overrides: Partial<Node>): Node {
 
 function RuntimeProbe() {
   const { openAddAtCell } = useAddFlow();
-  const { requestDelete } = useDeleteFlow();
 
   return (
     <div>
       <button
         aria-label="add-at-cell"
-        onClick={() => openAddAtCell(4, 3)}
+        onClick={() => openAddAtCell("node", 4, 3)}
         type="button"
       >
         Add at cell
       </button>
-      <button
-        aria-label="add-at-top-left-cell"
-        onClick={() => openAddAtCell(0, 0)}
-        type="button"
-      >
-        Add at top-left cell
-      </button>
-      <button
-        aria-label="request-bit-delete"
-        onClick={() => requestDelete({ id: "bit-1", type: "bit", title: "Ship launch" })}
-        type="button"
-      >
-        Delete bit
-      </button>
-      <button
-        aria-label="request-node-delete"
-        onClick={() => requestDelete({ id: "node-1", type: "node", title: "Roadmap" })}
-        type="button"
-      >
-        Delete node
-      </button>
+      <button aria-label="add-bit-at-cell" onClick={() => openAddAtCell("bit", 4, 3)} type="button" />
+      <div data-grid-cell="4,3" tabIndex={-1} />
+      <div data-grid-cell="5,6" tabIndex={-1} />
     </div>
   );
 }
@@ -639,7 +592,7 @@ describe("GridRuntime", () => {
     vi.unstubAllGlobals();
   });
 
-  it("creates a root node from sidebar add and confirms bit deletion through context", async () => {
+  it("creates a root node from sidebar add", async () => {
     const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
 
     useParamsMock.mockReturnValue({});
@@ -688,35 +641,33 @@ describe("GridRuntime", () => {
     });
     expect(getGridOccupancyMock).toHaveBeenCalledWith(null);
     expect(vi.mocked(findNearestEmptyCell)).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByLabelText("request-bit-delete"));
-    expect(
-      screen.getByText("This action cannot be undone."),
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
-
-    await waitFor(() => {
-      expect(softDeleteBitMock).toHaveBeenCalledWith("bit-1");
-    });
   });
 
-  it("closes the delete confirmation at once, before the server answers (Task 231)", async () => {
-    softDeleteBitMock.mockImplementationOnce(() => new Promise<void>(() => undefined));
+  it("moves a card dropped on the sidebar's target to Trash at once, with no dialog (Phase 60)", async () => {
     useParamsMock.mockReturnValue({});
     useNodeMock.mockReturnValue(null);
+    const item = { id: "bit-1", type: "bit" };
+    useDndMock.mockReturnValue({
+      sensors: [],
+      activeItem: null,
+      handleDragStart: vi.fn(),
+      handleDragEnd: vi.fn(async () => item),
+      handleDragOver: vi.fn(),
+      pendingNodeMove: null,
+      pendingAncestorMove: null,
+    });
     render(
       <GridRuntime>
         <RuntimeProbe />
       </GridRuntime>,
     );
 
-    fireEvent.click(screen.getByLabelText("request-bit-delete"));
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
-
-    await waitFor(() => {
-      expect(screen.queryByText("This action cannot be undone.")).not.toBeInTheDocument();
+    await act(async () => {
+      await dndContextProps.current?.onDragEnd?.({ active: { id: "draggable-bit-1" } });
     });
-    expect(softDeleteBitMock).toHaveBeenCalledWith("bit-1");
+
+    expect(moveToTrashMock).toHaveBeenCalledWith(item);
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("renders TriageWorkspace for Inbox system nodes without escaping the shell", () => {
@@ -735,7 +686,6 @@ describe("GridRuntime", () => {
     expect(screen.queryByTestId("standard-children")).not.toBeInTheDocument();
     expect(screen.getByLabelText("sidebar-add")).toBeInTheDocument();
     expect(screen.queryByTestId("breadcrumbs")).not.toBeInTheDocument();
-    expect(screen.getByTestId("edit-mode-overlay")).toBeInTheDocument();
   });
 
   it.each(["inbox", "archive_view"] as const)(
@@ -767,7 +717,6 @@ describe("GridRuntime", () => {
     expect(screen.getByTestId("standard-children")).toBeInTheDocument();
     expect(screen.getByLabelText("sidebar-add")).toBeInTheDocument();
     expect(screen.getByTestId("breadcrumbs")).toBeInTheDocument();
-    expect(screen.getByTestId("edit-mode-overlay")).toBeInTheDocument();
   });
 
   it("dispatches archive_view system nodes to ArchiveView surface", () => {
@@ -1022,7 +971,7 @@ describe("GridRuntime", () => {
     });
   });
 
-  it("uses chooser and cell placement when creating a child node inside a non-leaf grid", async () => {
+  it("opens the Node dialog with no chooser and uses the cell when creating a child node inside a non-leaf grid", async () => {
     const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
     const parentNode = createNode({
       id: "parent-node",
@@ -1046,7 +995,6 @@ describe("GridRuntime", () => {
     expect(screen.getByTestId("breadcrumbs")).toHaveTextContent(parentNode.id);
 
     fireEvent.click(screen.getByLabelText("add-at-cell"));
-    fireEvent.click(screen.getByLabelText("choose-node"));
     fireEvent.click(screen.getByLabelText("submit-node"));
 
     await waitFor(() => {
@@ -1069,7 +1017,7 @@ describe("GridRuntime", () => {
     );
   });
 
-  it("keeps the clicked cell for a Bit created from an edit-mode empty cell on a leaf grid", async () => {
+  it("keeps the clicked cell for a Bit created from an empty cell on a leaf grid", async () => {
     const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
     const leafNode = createNode({ id: "leaf-node", level: 2 });
 
@@ -1085,7 +1033,7 @@ describe("GridRuntime", () => {
       </GridRuntime>,
     );
 
-    fireEvent.click(screen.getByLabelText("add-at-cell"));
+    fireEvent.click(screen.getByLabelText("add-bit-at-cell"));
     fireEvent.click(screen.getByLabelText("submit-bit"));
 
     await waitFor(() => {
@@ -1131,7 +1079,6 @@ describe("GridRuntime", () => {
     );
 
     fireEvent.click(screen.getByLabelText("add-at-cell"));
-    fireEvent.click(screen.getByLabelText("choose-node"));
     fireEvent.click(screen.getByLabelText("submit-node"));
 
     await waitFor(() => {
@@ -1174,7 +1121,6 @@ describe("GridRuntime", () => {
     );
 
     fireEvent.click(screen.getByLabelText("add-at-cell"));
-    fireEvent.click(screen.getByLabelText("choose-node"));
     fireEvent.click(screen.getByLabelText("submit-node"));
 
     expect(createNodeMock).not.toHaveBeenCalled();
@@ -1389,23 +1335,6 @@ describe("GridRuntime", () => {
     expect(scrollWrapper).not.toHaveClass("overflow-y-auto");
   });
 
-  it("opens the Add flow for a top-left cell like any other cell", () => {
-    useParamsMock.mockReturnValue({});
-    useNodeMock.mockReturnValue(null);
-
-    render(
-      <GridRuntime>
-        <RuntimeProbe />
-      </GridRuntime>,
-    );
-
-    fireEvent.click(screen.getByLabelText("add-at-top-left-cell"));
-
-    expect(
-      screen.queryByLabelText("submit-node") ?? screen.queryByTestId("create-item-chooser"),
-    ).toBeInTheDocument();
-  });
-
   it("shows a move confirmation dialog when a pending node move exists", () => {
     useParamsMock.mockReturnValue({});
     useNodeMock.mockReturnValue(null);
@@ -1459,6 +1388,31 @@ describe("GridRuntime", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(handleNodeMoveCancel).toHaveBeenCalledTimes(1);
   });
+
+  it.each(["pendingNodeMove", "pendingAncestorMove"])("gives the focus to the Grid's stop when the moved card is gone: %s", async (pending) => {
+    const dnd = {
+      sensors: [], activeItem: null, handleDragStart: vi.fn(), handleDragEnd: vi.fn(), handleDragOver: vi.fn(), handleNodeMoveConfirm: vi.fn(),
+      handleNodeMoveCancel: vi.fn(), handleAncestorMoveConfirm: vi.fn(), handleAncestorMoveCancel: vi.fn(), pendingNodeMove: null, pendingAncestorMove: null,
+    };
+    const page = (card: boolean) => (
+      <GridRuntime>
+        {card ? <button type="button">card</button> : null}
+        <div data-grid-stop="" data-testid="cell" tabIndex={0} />
+      </GridRuntime>
+    );
+    useDndMock.mockReturnValue(dnd);
+    const { rerender } = render(page(true));
+    act(() => screen.getByRole("button", { name: "card" }).focus());
+    await act(async () => void (await dndContextProps.current?.onDragEnd?.({})));
+    useDndMock.mockReturnValue({ ...dnd, [pending]: { itemTitle: "A", targetNodeTitle: "B" } });
+    rerender(page(true));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    rerender(page(false));
+    useDndMock.mockReturnValue(dnd);
+    rerender(page(false));
+    await waitFor(() => expect(screen.getByTestId("cell")).toHaveFocus());
+  });
+
   describe("full-Grid create", () => {
     async function mockFullGrid() {
       const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
@@ -1506,7 +1460,6 @@ describe("GridRuntime", () => {
       );
 
       fireEvent.click(screen.getByLabelText("add-at-cell"));
-      fireEvent.click(screen.getByLabelText("choose-node"));
       fireEvent.click(screen.getByLabelText("submit-node"));
 
       expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -1750,12 +1703,10 @@ describe("GridRuntime", () => {
 
     beforeEach(() => {
       vi.useFakeTimers();
-      useEditModeStore.setState({ isEditMode: false });
     });
 
     afterEach(() => {
       vi.useRealTimers();
-      useEditModeStore.setState({ isEditMode: false });
     });
 
     it("renders the breadcrumb right after Home in the sidebar, shown for the entry", () => {
@@ -1826,17 +1777,12 @@ describe("GridRuntime", () => {
       expect(phase()).toBe("shown");
     });
 
-    it("Esc hides the breadcrumb first and exits edit mode on the next press", () => {
-      useEditModeStore.setState({ isEditMode: true });
+    it("Esc hides the breadcrumb", () => {
       renderNodeGrid();
       expect(phase()).toBe("shown");
 
       press();
-      expect(useEditModeStore.getState().isEditMode).toBe(true);
       expect(phase()).toBe("folding");
-
-      press();
-      expect(useEditModeStore.getState().isEditMode).toBe(false);
     });
 
     it("Esc on a segment moves focus to Home", () => {
@@ -1849,39 +1795,33 @@ describe("GridRuntime", () => {
       expect(phase()).toBe("folding");
     });
 
-    it("Esc leaves the breadcrumb and edit mode alone while a dialog layer is open", () => {
-      useEditModeStore.setState({ isEditMode: true });
+    it("Esc leaves the breadcrumb alone while a dialog layer is open", () => {
       renderNodeGrid();
       useQuickCaptureStore.setState({ activeOverlay: "scratch" });
 
       press();
 
       expect(phase()).toBe("shown");
-      expect(useEditModeStore.getState().isEditMode).toBe(true);
       useQuickCaptureStore.setState({ activeOverlay: null });
     });
 
-    it("Esc leaves the breadcrumb and edit mode alone while the command palette is open", () => {
-      useEditModeStore.setState({ isEditMode: true });
+    it("Esc leaves the breadcrumb alone while the command palette is open", () => {
       renderNodeGrid();
       useQuickCaptureStore.setState({ activeOverlay: "palette" });
 
       press();
 
       expect(phase()).toBe("shown");
-      expect(useEditModeStore.getState().isEditMode).toBe(true);
       useQuickCaptureStore.setState({ activeOverlay: null });
     });
 
-    it("Esc leaves the breadcrumb and edit mode alone while an Inbox layer is open, even with focus outside it", () => {
-      useEditModeStore.setState({ isEditMode: true });
+    it("Esc leaves the breadcrumb alone while an Inbox layer is open, even with focus outside it", () => {
       renderNodeGrid();
       const layer = renderHook(() => useEscapeLayer(true));
       (document.activeElement as HTMLElement | null)?.blur();
 
       press();
       expect(phase()).toBe("shown");
-      expect(useEditModeStore.getState().isEditMode).toBe(true);
 
       layer.unmount();
       press();
@@ -1889,13 +1829,11 @@ describe("GridRuntime", () => {
     });
 
     it("Esc leaves everything alone while the deadline picker holds the breadcrumb", () => {
-      useEditModeStore.setState({ isEditMode: true });
       renderNodeGrid();
       fireEvent.click(screen.getByLabelText("hold"));
 
       press();
       expect(phase()).toBe("shown");
-      expect(useEditModeStore.getState().isEditMode).toBe(true);
 
       fireEvent.click(screen.getByLabelText("release"));
       press();
@@ -1903,7 +1841,6 @@ describe("GridRuntime", () => {
     });
 
     it("Esc during a drag changes nothing but the drag", () => {
-      useEditModeStore.setState({ isEditMode: true });
       useDndMock.mockReturnValue({
         ...useDndMock(),
         activeItem: { id: "n1", type: "node", title: "Plans" },
@@ -1913,22 +1850,6 @@ describe("GridRuntime", () => {
       press();
 
       expect(phase()).toBe("shown");
-      expect(useEditModeStore.getState().isEditMode).toBe(true);
-    });
-
-    it("exits edit mode with Esc on L0, where there is no breadcrumb", () => {
-      useEditModeStore.setState({ isEditMode: true });
-      useParamsMock.mockReturnValue({});
-      useNodeMock.mockReturnValue(null);
-      render(
-        <GridRuntime>
-          <RuntimeProbe />
-        </GridRuntime>,
-      );
-
-      press();
-
-      expect(useEditModeStore.getState().isEditMode).toBe(false);
     });
   });
 
@@ -2301,6 +2222,23 @@ describe("GridRuntime", () => {
         useNodeMock.mockReturnValue(valid);
       });
 
+      it("leaves no menu of a card open, and the screen takes the focus", async () => {
+        const Page = ({ children }: { children?: React.ReactNode }) => <GridRuntime>{children}</GridRuntime>;
+        const page = (
+          <ItemMenu menu={{ node: createNode({ id: "child", title: "Child" }), onEdit: vi.fn() }} onOpen={vi.fn()}>
+            {() => <button type="button">Child</button>}
+          </ItemMenu>
+        );
+        const { rerender } = render(<Page>{page}</Page>);
+        fireEvent.contextMenu(screen.getByRole("button", { name: "Child" }));
+        expect(screen.getByRole("menu")).toBeInTheDocument();
+
+        useNodeMock.mockReturnValue(trashed);
+        rerender(<Page>{page}</Page>);
+        expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+        await waitFor(() => expect(screen.getByRole("button", { name: "Go to Home" })).toHaveFocus());
+      });
+
       it("closes the + entry surface but not the Scratch capture modal", () => {
         const { rerender } = renderRuntime();
         fireEvent.click(screen.getByLabelText("sidebar-add"));
@@ -2320,45 +2258,19 @@ describe("GridRuntime", () => {
         expect(useQuickCaptureStore.getState().activeOverlay).toBe("scratch");
       });
 
-      it("closes the cell-opened chooser, and a create dialog opened from it", () => {
+      it.each([["add-at-cell", "submit-node"], ["add-bit-at-cell", "submit-bit"]])("closes the create dialog that a cell's menu opened (%s), for good", (add, submit) => {
         const { rerender } = renderRuntime();
-        fireEvent.click(screen.getByLabelText("add-at-cell"));
-        expect(screen.getByTestId("create-item-chooser")).toBeInTheDocument();
+        fireEvent.click(screen.getByLabelText(add));
+        expect(screen.getByLabelText(submit)).toBeInTheDocument();
         flip(rerender);
-        expect(screen.queryByTestId("create-item-chooser")).not.toBeInTheDocument();
-
+        expect(screen.queryByLabelText(submit)).not.toBeInTheDocument();
         useNodeMock.mockReturnValue(valid);
         rerender(
           <GridRuntime>
             <RuntimeProbe />
           </GridRuntime>,
         );
-        fireEvent.click(screen.getByLabelText("add-at-cell"));
-        fireEvent.click(screen.getByLabelText("choose-node"));
-        expect(screen.getByLabelText("submit-node")).toBeInTheDocument();
-        flip(rerender);
-        expect(screen.queryByLabelText("submit-node")).not.toBeInTheDocument();
-      });
-
-      it("does not bring a closed surface back when the Node is restored", () => {
-        const { rerender } = renderRuntime();
-        fireEvent.click(screen.getByLabelText("add-at-cell"));
-        flip(rerender);
-        useNodeMock.mockReturnValue(valid);
-        rerender(
-          <GridRuntime>
-            <RuntimeProbe />
-          </GridRuntime>,
-        );
-        expect(screen.queryByTestId("create-item-chooser")).not.toBeInTheDocument();
-      });
-
-      it("closes the delete confirmation", () => {
-        const { rerender } = renderRuntime();
-        fireEvent.click(screen.getByLabelText("request-node-delete"));
-        expect(screen.getByRole("alertdialog")).toBeInTheDocument();
-        flip(rerender);
-        expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+        expect(screen.queryByLabelText(submit)).not.toBeInTheDocument();
       });
 
       it("closes both move confirmations through their cancel handlers so the drag rolls back", () => {

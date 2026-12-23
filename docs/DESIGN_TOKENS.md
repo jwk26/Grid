@@ -212,7 +212,7 @@ into the token table below.
 
 **Parts (Task 281).** The tier-1 parts' look lives in `src/app/parts.css`, keyed by the fixed slots below and reading only these tokens; the components carry slots, not look classes. The focus ring of every part is an outline of `--focus-ring-width` in `--ring`, offset by `--focus-ring-gap`, so the gap shows the surface really behind the part and forced-colours mode keeps the ring; `--focus-ring-gap-color` stays unread (the board draws the same picture as two box-shadows on white). A field has no hover look (the board draws none). Dialogs carry `data-surface="dialog"` with `data-kind` (`create`, `account`; none for the rest); confirms `data-surface="alert"` with `data-tone` (`stop` for what cannot be undone, `caution` for what can, such as Move to Trash, `note`); a caller that uses the alert primitive as a window (the account and backup dialogs' main steps) asks for the dialog surface, step by step. A title is `data-part="title"` and the close `data-part="close"` (the create window's quiet 30px square; the board's account dialog draws a round 36px one, left to the account phase). The tooltip is `data-surface="balloon"` whose `data-tail` follows the side Radix actually placed it on. The popover and the veils have no fixed slot and read their tokens through utility classes; the popover keeps the menu's radius (8px) where the board's date picker draws 10px (Task 279 table: the popover is the menu's surface; Task 282 owns the date picker). A `danger` button is red text and edge, filled red inside `[data-surface="alert"]` (the board's confirms). The button keeps today's `data-size` attribute so an icon-only (`icon*`) button is square; `ghost` buttons stay outside the part with today's classes until their screens are redrawn (the date picker, Task 282; the Calendar header; the Inbox inline actions).
 
-**Parts (Task 282).** The menu is `data-surface="menu"` (white, ink edge, `--menu-radius`, `--menu-shadow`, at least `--menu-width` with two rows or more, `--menu-width-one-row` with one; user, 2026-12-20, Q4 C); a row is `data-part="item"`, hot on the pointer or the keyboard (Radix's `data-highlighted`) on `--accent`; a danger row `data-variant="danger"` (red text and icon, `--menu-danger-hot-bg` when hot); a row shown but unavailable is `data-dim` (label and icon at `--disabled-opacity` drawn by colour, focusable, runs nothing) with an optional `data-part="reason"` line under the label, in the reason part's one type (`--reason-text-*`, 12px; the board's 11px menu reason not taken: user, 2026-12-20, Q3 A); a disabled row is Radix's `data-disabled`. The board's key chips (↵, ⌫) and an icon on every row come with the menus phase. The toast is the toast part inside `sonner`'s stack (§Feedback Status Surfaces, `toast` role): the ink surface, `--toast-max-width` wide at most (the stack is as wide), the kind in the icon colour (✓ `--status-success-on-ink`, `!` and `wifi-off` `--status-warning-on-ink`, any icon under `data-tone="fail"` `--status-error-on-ink`), the close a 14px × at 0.7 strength with the `--focus-ring-inverse` ring. In a folded stack the back toasts show their surface at the front toast's height and no content, as `sonner`'s styled toasts did, but each at its own width (a wider one shows its edge to the right of the front; handed to the menus phase, Phase 57 mi-10); a focused toast takes the parts' outline. The board's success close, its lime Undo button and an icon per action come with the menus phase (toast timer and Undo); the dialog close rule reaches only `[data-surface="dialog"]` and `[data-surface="alert"]`. The loader is `data-part="loading"` (the `status-icon` loader glyph): `--loader-cycle`; inline loaders keep `--muted-foreground` (`DP-FB-01` FB-1, FB-2) and their hosts' sizes (inside a part button too), a loading surface's (`data-kind="loading"`: the loading screen, the restoring screen) takes `--loader-color` (ink), and the loading screen's `--loader-size` and `--loader-stroke-width` (user, 2026-12-20, Task 282 Q2 A); its order on the loading screen (title above the loader) stays for the state screens phase. The date picker has no part name in the vocabulary: its day cell is `data-slot="calendar-day"` with `data-selected` (`--selection-bg`, the ink inset edge, weight 800), `data-today` (the ink inset edge, weight 800), `data-dim` (a day outside the month, `--day-outside-fg`) and `data-disabled`; a selected day outside the month keeps the selected colours; its deadline pills are `data-slot="deadline-pill"` (a `--border` edge and `--muted-foreground` text at rest, `--selection-bg` with the ink edge when `data-selected`, ringed while their popover is open), its icon buttons `data-slot="deadline-icon"` quiet round buttons (Clear deadline, `data-variant="danger"`, turns red when hot, as before), its month arrows `data-slot="calendar-nav"` quiet squares; its popovers take `--date-picker-radius` (10px; the menu keeps 8px; user, 2026-12-20, Task 282 Q5 A). Its caption, weekday heads and day names come from the Task 280 formatter in the screen language (the weekday heads in the date picker's own lighter type, `--date-weekday-*`; the Calendar screen keeps `--weekday-head-*`: user, 2026-12-20, Task 282 Q6 B); the "Week" pill and the screen-reader names without a 확정 stay English (the button's action and label are the task window phase's: user, 2026-12-20, Task 282 Q1 A). The scroll part is `data-part="scroll"` (its thumb `--border`, shown on hover as Radix does; the board's "아래에 더 있어요" cue under a long list belongs to the task window phase).
+**Parts (Task 282).** The menu is `data-surface="menu"` (white, ink edge, `--menu-radius`, `--menu-shadow`, at least `--menu-width` with two rows or more, `--menu-width-one-row` with one; user, 2026-12-20, Q4 C); a row is `data-part="item"`, hot on the pointer or the keyboard (Radix's `data-highlighted`) on `--accent`, the keyboard's row with the focus ring at its own edge as well (user, 2026-12-23, Task 288), told from the pointer's by `data-pointing` on the menu, which the last pointer move sets and the next key clears; a danger row `data-variant="danger"` (red text and icon, `--menu-danger-hot-bg` when hot); a row shown but unavailable is `data-dim` (label and icon at `--disabled-opacity` drawn by colour, focusable, runs nothing) with an optional `data-part="reason"` line under the label, in the reason part's one type (`--reason-text-*`, 12px; the board's 11px menu reason not taken: user, 2026-12-20, Q3 A); a disabled row is Radix's `data-disabled`. The board's key chips (↵, ⌫) and an icon on every row come with the menus phase. The toast is the toast part inside `sonner`'s stack (§Feedback Status Surfaces, `toast` role): the ink surface, `--toast-max-width` wide at most (the stack is as wide), the kind in the icon colour (✓ `--status-success-on-ink`, `!` and `wifi-off` `--status-warning-on-ink`, any icon under `data-tone="fail"` `--status-error-on-ink`), the close a 14px × at 0.7 strength with the `--focus-ring-inverse` ring. In a folded stack the back toasts show their surface at the front toast's height and no content, as `sonner`'s styled toasts did, each cut to the front one's width from Task 285 ("The folded stack" below); a focused toast takes the parts' outline. The board's success close, its lime Undo button and its trash icon came with the menus phase (Task 285); a restore toast keeps the ✓ until the Trash phase, which draws `toast/restored`; the dialog close rule reaches only `[data-surface="dialog"]` and `[data-surface="alert"]`. The loader is `data-part="loading"` (the `status-icon` loader glyph): `--loader-cycle`; inline loaders keep `--muted-foreground` (`DP-FB-01` FB-1, FB-2) and their hosts' sizes (inside a part button too), a loading surface's (`data-kind="loading"`: the loading screen, the restoring screen) takes `--loader-color` (ink), and the loading screen's `--loader-size` and `--loader-stroke-width` (user, 2026-12-20, Task 282 Q2 A); its order on the loading screen (title above the loader) stays for the state screens phase. The date picker has no part name in the vocabulary: its day cell is `data-slot="calendar-day"` with `data-selected` (`--selection-bg`, the ink inset edge, weight 800), `data-today` (the ink inset edge, weight 800), `data-dim` (a day outside the month, `--day-outside-fg`) and `data-disabled`; a selected day outside the month keeps the selected colours; its deadline pills are `data-slot="deadline-pill"` (a `--border` edge and `--muted-foreground` text at rest, `--selection-bg` with the ink edge when `data-selected`, ringed while their popover is open), its icon buttons `data-slot="deadline-icon"` quiet round buttons (Clear deadline, `data-variant="danger"`, turns red when hot, as before), its month arrows `data-slot="calendar-nav"` quiet squares; its popovers take `--date-picker-radius` (10px; the menu keeps 8px; user, 2026-12-20, Task 282 Q5 A). Its caption, weekday heads and day names come from the Task 280 formatter in the screen language (the weekday heads in the date picker's own lighter type, `--date-weekday-*`; the Calendar screen keeps `--weekday-head-*`: user, 2026-12-20, Task 282 Q6 B); the "Week" pill and the screen-reader names without a 확정 stay English (the button's action and label are the task window phase's: user, 2026-12-20, Task 282 Q1 A). The scroll part is `data-part="scroll"` (its thumb `--border`, shown on hover as Radix does; the board's "아래에 더 있어요" cue under a long list belongs to the task window phase).
 
 **Parts (Phase 60, menus and Grid keyboard).** Phase 60 completes the menu
 and the toast and gives the card and the empty cell their menu entry and
@@ -232,16 +232,21 @@ probe), as Task 282 did; nothing here is guessed ahead of the measurement.
   24×24px hit area, hidden at rest, shown on pointer, focus, while its
   menu is open and while its loader runs (a Promote waiting for its answer;
   the loader takes the `…`'s place), pressed (ink, inverted) while the menu
-  it opened is open (probes `menu/open-dots`,
+  it opened, or one opened by key, is open, not after a right-click (probes `menu/open-dots`,
   `menu/span-s1-dots`). It reads no theme presentation setting; whether
   retro-mac shows it without pointer response belongs to retro-mac's
   read-only check ("Pointer response" below).
 - **The open cell and the focused stop:** an empty cell whose menu is open
-  shows a faint face with a faint `+` (probes `menu/cell-l0-point`,
+  shows a faint face with a faint `+`, by pointer and by key alike
+  (`data-menu-open`, `--cell-open-*`; probes `menu/cell-l0-point`,
   `menu/cell-l1-keys`); a focused card or empty cell takes the focus ring
-  tokens (the ink double ring; probes `grid/home-cell-focus`,
-  `grid/home-node-focus`, `grid/project-bit-focus`, `grid/project-cell-focus`,
-  `grid/project-node-focus`), shown in forced-colours mode too.
+  tokens (one ink line after a gap, `DP-VIS-01` 5; the board draws two lines;
+  probes `grid/home-cell-focus`, `grid/home-node-focus`,
+  `grid/project-bit-focus`, `grid/project-cell-focus`,
+  `grid/project-node-focus`), shown in forced-colours mode too. The ring is on
+  the card's shell, so it neither fades nor blinks with the card, and inside the
+  dashed edge of an empty cell, with a `+` (`--cell-mark-*`); it lies over a hot
+  card and under the revealed breadcrumb (rules in `globals.css`, Task 288).
 - **The toast with an action:** the action button inside the toast (the
   board's lime Undo; `data-part="button"` inside `[data-surface="toast"]`),
   the Undoing state with the loader and no buttons, and the line timer,
@@ -250,12 +255,17 @@ probe), as Task 282 did; nothing here is guessed ahead of the measurement.
   reduced motion (mockup DECISION "Inbox changes to main"; probes
   `toast/trash-one`, `toast/trash-many`, `toast/undoing`). A toast that only
   informs keeps its close and no timer.
-- **The folded stack** (Phase 57 mi-10): Phase 60 settles with the user, on a
-  rendered stack, how back toasts of another width show (for example cut to
-  the front toast's width); the board draws no stack, so the real stack is
-  checked, `sonner`'s own styles included.
+- **The folded stack** (Phase 57 mi-10; user, 2026-12-22, Task 285, on a
+  rendered stack, since the board draws none): the back toasts are as wide as
+  the front one, whatever their own text, and show only the toast surface
+  (`--toast-surface`) at the front one's height, with no content; `sonner` then
+  draws each step back 5 % smaller, so the edges step in evenly. The box is
+  cut, not the toast inside it, so each opens at its own width and height. A
+  stack that holds focus stays open.
 - **Confirms:** Delete permanently and Empty Trash use the alert part
-  (`data-tone="stop"`, the danger button filled red, focus on Cancel; probes
+  (`data-tone="stop"`, the danger button filled red, focus on Cancel, the words for
+  what goes at weight 700 in the body's own colour, which the board does not draw
+  (user, 2026-12-23); probes
   `menu/confirm-delete`, `menu/confirm-empty`). The Grid's Move to Trash
   confirm leaves with Phase 60; which of the remaining Grid confirms (the two
   move confirms, the deadline conflict) become alerts and read
@@ -373,10 +383,18 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--close-size` | A dialog's close part | 30px | probe `create/bit-new` (Task 281) | |
 | `--grid-confirm-width`, `--confirm-width`, `--create-width`, `--account-width` | Dialog widths (the task window keeps `--bit-detail-max-width` 40rem) | 420px, 480px, 520px, 560px | inv. x3, x4, 7, x6 | |
 | `--menu-width`, `--menu-padding`, `--menu-row-height`, `--menu-row-padding` | Menu | 260px, 6px, 36px, 7px 10px | inv. 5; probe `menu/node-point` | |
-| `--menu-width-one-row` | A one-row menu's minimum (`--menu-width` is the minimum of a menu of two rows or more) | 8rem (128px, today's) | user, 2026-12-20, Task 282 Q4 C: today's one-row menus (the Home Grid card's, the sidebar Inbox/Archive menu) keep their width until the menus phase gives them more rows; every board menu has several | |
+| `--menu-width-one-row` | A one-row menu's minimum (`--menu-width` is the minimum of a menu of two rows or more) | 8rem (128px, today's) | user, 2026-12-20, Task 282 Q4 C: today's one-row menus keep their width; from Phase 60 those are a built-in Node's (Open), on a Grid or in the sidebar, and an empty cell's with one row | |
 | `--menu-icon-size`, `--menu-icon-gap`, `--menu-separator-margin` | Menu item icon, icon to label, separator | 16px, 12px, 5px 2px | probe `menu/node-point`, `menu/bit-danger` (Task 282) | |
 | `--menu-danger-hot-bg` | Hot row of a danger item | `--destructive` at 9 % on `--popover` | probe `menu/bit-danger` (Task 282) | |
+| `--menu-key-*` | Key chip of a menu row (`kbd`): text, padding, radius; edge `--border`, text `--muted-foreground` | 10.5 / 16 / 500, 0 5px, 4px | probe `menu/node-point` (Task 287; the board's `#6f6e67` is the one secondary grey, `DP-VIS-01` 6) | |
+| `--more-size`, `--more-inset`, `--more-radius`, `--more-icon-size` | A card's `…` (`data-part="more"`): hit area, distance from the card's corner, radius, icon (stroke 2.4). On today's Bit card, whose priority and title end stand in that corner, the priority hides while the `…` shows and the `…` has `--accent` under it, close to the hot card's look (user, 2026-12-23; both go with the card family phase, whose card keeps the corner free); hot `--accent` with a 1px `--border-strong` inset edge; pressed `--foreground` inverted; it fades in and out over 120ms | 24px, 3px, 6px, 16px | probe `menu/open-dots`, `menu/span-s1-dots`; hot and fade from the board's `#/r9` candidate ⓑ2 (Task 287) | |
+| `--cell-mark-size`, `--cell-mark` | The `+` of a focused empty cell (stroke 1.5) | 26px, `#7b7a72` | probe `grid/home-cell-focus`, `grid/project-cell-focus` (Task 288) | |
+| `--cell-open-bg`, `--cell-open-mark` | An empty cell whose menu is open: its face, its `+` (26px, stroke 1.5) | `--foreground` at 3.5 %, `#6f6e67` at 70 % | probe `menu/cell-l0-point`, `menu/cell-l1-keys` (Task 289) | |
 | `--toast-gap`, `--toast-icon-size`, `--toast-close-size`, `--toast-close-opacity` | Toast icon, text and close | 10px, 17px, 14px, 0.7 (1 when hot or focused) | probe `toast/restored`, `toast/trash-one` (Task 282) | |
+| `--toast-action-bg`, `--toast-action-fg` | The toast's action (Undo, Retry); hot and pressed mix it with `--toast-surface` at 86 % and 76 % | `--selection-bg`, `--selection-fg` (`#c6f04d`, `#1d1d1b`) | probe `toast/trash-one`, `toast/trash-many` (Task 285); hot and pressed derived from the default button, not drawn. The board's red failure toast (`trash/fail-other`) has a white Retry; on the ink toast of Task 279 Q4 A Retry takes the lime action | |
+| `--toast-action-padding`, `--toast-action-radius`, `--toast-action-text-*` | The action's box and label, drawn 4px up beside the text line | 4px 10px, 6px, 12 / 16.8 / 700 | probe `toast/trash-one`, `toast/trash-many` (Task 285) | |
+| `--timer-height`, `--timer-radius`, `--timer-track-opacity` | The line timer, in the text colour of where it sits, on a track of the same colour | 3px, 99px, 16 % | probe `trash/restored` (Task 285; the `toast/*` scenes draw no line) | |
+| Folded stack (no token of its own) | Back toasts behind the front one | the front toast's width and height, before `sonner`'s 5 % per step back, `--toast-surface`, `--toast-radius`, no content | user, 2026-12-22 (Task 285); the real `sonner` stack, not drawn on the board | |
 | `--toast-mark-weight` | The `!` icon of a warning or failure | 800 | today's, kept (Task 282) | |
 | `--toast-max-width`, `--toast-padding`, `--tooltip-padding` | Toast, tooltip | 400px, 14px 12px 14px 16px, 6px 10px | inv. 8; probe `calendar/week` | |
 | `--day-size` | Date picker day cell | 36px | probe `task/deadline` | |
@@ -398,7 +416,7 @@ owner phase writes its values here.
 
 | Setting | Values | Differs in | Owner phase |
 |---|---|---|---|
-| Toast place | top-left of the working area / bottom-centre notice window | retro-mac | the menus phase (Phase 60) writes the Default value, top-left of the working area; retro-mac's value in its skin phase |
+| Toast place | top-left of the working area / bottom-centre notice window | retro-mac | `--toast-place`: Default `top-left` (Task 285), read by `use-toast-place.ts` when the theme changes; a missing or unknown value is Default's. retro-mac's value in its skin phase |
 | Path presentation | breadcrumb bar / stack of parent windows whose title bars take breadcrumb drops | retro-mac | the breadcrumb (state screens) phase; retro-mac's value in its skin phase |
 | Navigation shell | icon rail / labelled sidebar / desktop with a menu bar | Ink, retro-mac | the sidebar phase; retro-mac's menu bar needs the read-only one-component-tree check before its skin phase is planned |
 | Favorites overflow | drawer / folder | retro-mac | the sidebar phase; retro-mac's value in its skin phase |
@@ -423,7 +441,7 @@ the "Toast place" setting), `switch` is `data-part="seg"` (user, 2026-12-14,
 | `data-variant` | `normal` `default` `danger` |
 | `data-tone` | `stop` `caution` `note` (alert); `fail` (toast) |
 | `data-kind` | surfaces `launcher` `create` `task` `layer` `calendar` `calendar-list` `tour` `theme` `guide` `account` `place` `loading`; tags `node` `bit` `new`; wells `node` `bit`; `tree` |
-| States (present = on) | `data-hot` `data-pressed` `data-focus` `data-disabled` `data-busy` `data-invalid` `data-checked` `data-selected` `data-dim` `data-staged` `data-small` `data-more` `data-done` `data-new` `data-dragging` `data-active` (the focused pane) `data-today` `data-on` |
+| States (present = on) | `data-hot` `data-pressed` `data-focus` `data-disabled` `data-busy` `data-invalid` `data-checked` `data-selected` `data-dim` `data-staged` `data-small` `data-more` `data-done` `data-new` `data-dragging` `data-active` (the focused pane) `data-today` `data-on` `data-paused` (the line timer) |
 | Others | `data-urgency` (values set by the card family phase), `data-tail` (`left` `up` `down` `right`), `data-s` (`ok` `warn` `fail`), `data-sidebar-zone` (`a` `b` `c`), `data-sidebar-key`, `data-sort`, `data-c` (Node colour index) |
 
 Phase 57 gives the tier-1 parts it restyles their slots: button, field and
@@ -1975,7 +1993,8 @@ The SaaS phases change what toasts say and how long they stay, not where they
 are or what colour they use (S28):
 
 - Success 4 seconds; failure and warning 6 seconds; paused on hover, focus and
-  a hidden tab; failures and warnings have a close button (F14).
+  a hidden tab; failures and warnings have a close button (F14), and from Task
+  285 every toast except one that is undoing.
 - A repeat of the same kind updates its text to the counted form and restarts
   its time; at most three different kinds stack (F13).
 - The offline write-attempt toast is a warning with Lucide `wifi-off` (F18).
@@ -2116,7 +2135,7 @@ Shared elements carry `data-feedback-role`:
 | `status-slot` | Breakdown row status slot | 22px, before the action cluster, always reserved so the title never shifts; replaces the 160px success slot (MI-21) |
 | `status-slot-button` | Explorer Newly Undo slot in a `?` or `!` state | Keeps the Undo slot's width and focus target; an action-less `!` (like an unavailable `↶`) is an unavailable, focusable button with `aria-disabled="true"`, never `disabled`, so its reason tooltip shows on keyboard focus and hover |
 | `toast-stack` | The `sonner` stack | Top-left of the work area, right of the `3rem` sidebar, at the breadcrumb row; below the breadcrumb while it is shown; at most three toasts; translucent and pointer-transparent during a Node or Bit drag (F12) |
-| `toast` | One toast, `data-toast-kind="success|warning|error"` | The status tokens above; icon ✓, `!` or Lucide `wifi-off` (offline). `sonner` takes no `data-*` props, so `data-toast-kind` is realized by `sonner`'s own `data-type` (same values) on `[data-sonner-toast]`, and `toast-stack` by the `.toast-stack` class on its list (Task 244). **From Task 282** the toast is the toast part (`toast-part.tsx`) inside `sonner`'s stack, raised through `toast.custom()`: `data-surface="toast"`, `data-tone="fail"` on a failure (no tone on a success or warning), the kind shown by the icon (`data-toast-icon` `check`, `exclamation`, `wifi-off`), the close `data-part="close"`; `sonner`'s `data-type` is gone |
+| `toast` | One toast, `data-toast-kind="success|warning|error"` | The status tokens above; icon ✓, `!` or Lucide `wifi-off` (offline). `sonner` takes no `data-*` props, so `data-toast-kind` is realized by `sonner`'s own `data-type` (same values) on `[data-sonner-toast]`, and `toast-stack` by the `.toast-stack` class on its list (Task 244). **From Task 282** the toast is the toast part (`toast-part.tsx`) inside `sonner`'s stack, raised through `toast.custom()`: `data-surface="toast"`, `data-tone="fail"` on a failure (no tone on a success or warning), the kind shown by the icon (`data-toast-icon` `check`, `exclamation`, `wifi-off`), the close `data-part="close"`; `sonner`'s `data-type` is gone. **From Task 285** every toast has the close; one with an action also has `data-part="button"` and the line timer `data-part="timer"` along its bottom edge; the icon can be `trash`; while undoing it shows the loader (`loader`) and "Undoing…" with nothing to press and no line |
 | `home-button` | Sidebar Home button (F21) | Sidebar icon-button size and focus ring of its neighbours, top-most; `aria-current="page"` on L0; briefly emphasized when the breadcrumb folds into it (F23) |
 | `breadcrumb-reveal` | The revealed breadcrumb surface over the grid's top-left (F22–F25) | Segments and the deadline chip in one row; only segments and the chip take the pointer; above cards, below the drag overlay, popovers, dialogs, the Bit popup and the palette; its resting look during a drag (no added transparency) with the chip hidden |
 | `breadcrumb-drop-target` | The ancestor segment under the pointer during a drag (F24) | A light hover-level signal on that segment only; other ancestors are not marked |
@@ -2140,7 +2159,7 @@ size and theme CSS. The option sheet is scratch and not committed.
 | Placement and slots (FB-5) | Breakdown row: the third grid column of `.triage-fixed-breakdown-row` (`10rem`, the old success slot) becomes `22px`; `.breakdown-success-slot` loses its inline padding and centres the icon; the column is always reserved. Staging Node card: the icon sits at `top: 4px; right: 4px` inside the card. Staging Bit row: `right: 8px`, vertically centred. Add field: inside the field at `right: 8px`, vertically centred, with `padding-inline-end: 30px` on the field. |
 | Explorer Newly Undo slot (FB-6) | The existing `.newly-undo-action` button keeps its shape, minimum size and theme CSS (width and focus target unchanged); only its content changes: the `Undo2` icon, then the 12px loader, `?` (enabled, Check again) or `!` (`aria-disabled="true"`, focusable, never `disabled`). |
 | Inline editors (FB-7) | The icon is the first child of `.triage-inline-editor__actions` in a 22px box, where the progress sentence sits today. Loader: Save and Cancel are `disabled`. `!`: the editor field takes the emphasis above and Save stays enabled. No text for unsaved changes. |
-| Toast surface (FB-9) | **Amended (user, 2026-12-19, Task 279 Q4 A):** every kind takes the board's ink toast — `--toast-surface` `--foreground`, `--toast-foreground` `--background`, `--toast-border` `--foreground`, `border-radius: var(--toast-radius)` (8px), `box-shadow: var(--toast-shadow)` — and the kind shows only in the icon colour `--status-{kind}-on-ink`; the close control takes the `--focus-ring-inverse` outline. The board draws a lime action (Undo) button; no toast has an action yet, so its look comes with the first one (the menus phase). The rest of this row stands (DOM, icon shapes, close control, gap, position); width 356px and 16px padding stay until Task 282 restyles the toast with the token table's `--toast-max-width` and `--toast-padding`. **Task 282:** the DOM is now the toast part inside `sonner`'s stack (the `toast` role above): as wide as its text up to `--toast-max-width` (400px), `--toast-padding`, the icon 17px (`--toast-icon-size`), the close a 14px Lucide × (`--toast-close-size`); the icon shapes, the close only on warnings and failures, the 8px gap between toasts and the position stand. Original 2026-10-23 text: `sonner` DOM kept, restyled through `data-type`: `background: hsl(var(--status-{kind}-surface))`, `color: hsl(var(--status-{kind}-foreground))`, `border: 1px solid hsl(var(--status-{kind}-border))`, `border-radius: 12px`, `box-shadow: var(--theme-shadow)`, `--theme-font`. `retro-mac` shows `border-radius: 0` and `box-shadow: 2px 2px 0 hsl(var(--foreground))`; per-theme finishing otherwise belongs to the theme stage. Width 356px, 8px between toasts, 16px padding, 13px text. The icon is 16px in an 18px box in `hsl(var(--status-{kind}))`: a check (stroke 3) for success, `!` for failure and for a warning that is not offline, Lucide `wifi-off` for the offline write-attempt warning. Warning and failure toasts carry a `×` close control. The stack position is F12. |
+| Toast surface (FB-9) | **Amended (user, 2026-12-19, Task 279 Q4 A):** every kind takes the board's ink toast — `--toast-surface` `--foreground`, `--toast-foreground` `--background`, `--toast-border` `--foreground`, `border-radius: var(--toast-radius)` (8px), `box-shadow: var(--toast-shadow)` — and the kind shows only in the icon colour `--status-{kind}-on-ink`; the close control takes the `--focus-ring-inverse` outline. The board draws a lime action (Undo) button; no toast has an action yet, so its look comes with the first one (the menus phase). The rest of this row stands (DOM, icon shapes, close control, gap, position); width 356px and 16px padding stay until Task 282 restyles the toast with the token table's `--toast-max-width` and `--toast-padding`. **Task 282:** the DOM is now the toast part inside `sonner`'s stack (the `toast` role above): as wide as its text up to `--toast-max-width` (400px), `--toast-padding`, the icon 17px (`--toast-icon-size`), the close a 14px Lucide × (`--toast-close-size`); the icon shapes, the close only on warnings and failures, the 8px gap between toasts and the position stand. **Task 285:** the close is on every toast except one that is undoing, and the lime action has its look (token table, `--toast-action-*`), ringed with `--focus-ring-inverse`. Original 2026-10-23 text: `sonner` DOM kept, restyled through `data-type`: `background: hsl(var(--status-{kind}-surface))`, `color: hsl(var(--status-{kind}-foreground))`, `border: 1px solid hsl(var(--status-{kind}-border))`, `border-radius: 12px`, `box-shadow: var(--theme-shadow)`, `--theme-font`. `retro-mac` shows `border-radius: 0` and `box-shadow: 2px 2px 0 hsl(var(--foreground))`; per-theme finishing otherwise belongs to the theme stage. Width 356px, 8px between toasts, 16px padding, 13px text. The icon is 16px in an 18px box in `hsl(var(--status-{kind}))`: a check (stroke 3) for success, `!` for failure and for a warning that is not offline, Lucide `wifi-off` for the offline write-attempt warning. Warning and failure toasts carry a `×` close control. The stack position is F12. |
 | Home landing emphasis (FB-10) | When the breadcrumb folds into Home (F23), the Home button runs once, starting when the fold ends (0.35s after the fold starts), 0.6s ease-out: `box-shadow` from `0 0 0 0 hsl(var(--primary) / 0.7)` to `0 0 0 10px hsl(var(--primary) / 0)` and `background-color` from `hsl(var(--primary) / 0.14)` to transparent. No size change. Reduced motion: no movement, a static `0 0 0 2px hsl(var(--primary))` ring with `hsl(var(--primary) / 0.12)` background for the same 0.6s. |
 | Breadcrumb reveal surface (FB-11) | The surface is unchanged from today: `h-8 rounded-lg border border-border/40 bg-background/80 shadow-sm backdrop-blur-md`. Structure (checked by the user on the option sheet, in the user's browser, 2026-10-23): `clip-path` and the `translateX` run on a wrapper element around the breadcrumb surface, and the opacity runs on the surface itself. They must not run on the element that has `backdrop-filter`: there the user saw a finished card fade in and out at 0.25× speed instead of unfolding from the left edge. Unfold from Home: 0.26s `cubic-bezier(0.2, 0.7, 0.2, 1)`, `clip-path: inset(0 100% 0 0)` to `inset(0)`, opacity 0.2 to 1 and `translateX(-8px)` to 0, from the left edge. Fold into Home (F23): the exact reverse of the unfold, 0.35s with the same `cubic-bezier(0.2, 0.7, 0.2, 1)`: `clip-path: inset(0)` to `inset(0 100% 0 0)` and `translateX(0)` to `translateX(-8px)`, towards the left edge; opacity goes 1 to 0 linearly and reaches 0 at 0.3s, inside the fold, so the fade is part of it and not a separate step. The Home landing emphasis below starts when the fold ends, 0.35s after the fold starts. Reduced motion: no movement; the breadcrumb appears and disappears in place (SPEC §Breadcrumb reveal and Home button). |
 | Drag translucency (FB-12) | During a Node or Bit drag the toast stack is at `opacity: 0.5`; the breadcrumb surface keeps full opacity, since `opacity` on the surface also halved the segment drop signal (FB-13) (user, 2026-10-31, Task 248). Both pass the pointer through, except the breadcrumb segments (drop targets); the deadline chip is hidden. |
@@ -2438,7 +2457,7 @@ The following CSS variables are consumed via `var()` in component styles or Java
 
 | Animation | Method | File |
 |-----------|--------|------|
-| Jiggle (edit mode until Phase 60; the sidebar's delete target keeps it) | CSS `animate-jiggle` | `@theme inline` keyframe |
+| Jiggle (the sidebar's delete target) | CSS `animate-jiggle` | `@theme inline` keyframe |
 | Urgency blink | CSS `animate-urgency-blink-{1,2,3}` | `@theme inline` keyframe |
 | Floating idle | CSS `animate-float` | `@theme inline` keyframe |
 | Sinking (completion) | Motion `AnimatePresence` + exit variant | `src/lib/animations/grid.ts` |
@@ -2460,7 +2479,6 @@ griddo source extraction targets:
 |-------------|-----------------|---------------|
 | Node hover | `whileHover={{ scale: 1.05, zIndex: 40 }}` | `motionScale.nodeHover = 1.05`, `motionZIndex.nodeHover = 40` |
 | Node drag lift | `whileDrag={{ scale: 1.1, zIndex: 50 }}` | `motionScale.nodeDrag = 1.1`, `motionZIndex.nodeDrag = 50` |
-| Sidebar pencil drag target (gone with the Pencil in Phase 60) | `animate={{ scale: 1.2, boxShadow: "0 0 20px var(--accent-muted)" }}` | `motionScale.sidebarDragTarget = 1.2`, `motionShadow.sidebarDragTarget = 0 0 20px hsl(var(--primary) / 0.45)` |
 | Dark mode transition | `background-color 0.3s, color 0.3s` | `--motion-duration-theme: 300ms`, `motionDuration.theme = 0.3` |
 
 Runtime motion values live in `src/lib/animations/motion-language.ts`. Component and domain animation files must import named tokens from that file instead of defining raw duration, scale, spring, shadow, or z-index values inline.
@@ -2485,7 +2503,6 @@ Runtime motion values live in `src/lib/animations/motion-language.ts`. Component
 | Item exit y-offset | `motionDistance.itemExitY` | `8px` |
 | Node hover scale | `motionScale.nodeHover` | `1.05` |
 | Node drag scale | `motionScale.nodeDrag` | `1.1` |
-| Sidebar drag target scale | `motionScale.sidebarDragTarget` | `1.2` |
 | Motion scale spring | `motionSpring.scale` | `type: "spring"`, `stiffness: 550`, `damping: 30`, `restSpeed: 10` |
 | Creation spring | `motionSpring.creation` | `type: "spring"`, `stiffness: 400`, `damping: 25` |
 | Grid snap spring | `motionSpring.gridSnap` | `type: "spring"`, `stiffness: 200`, `damping: 15` |
@@ -2644,15 +2661,10 @@ Two-row layout: top row has content, bottom row has progress (only when chunks e
 ```tsx
 {/* Grid cell — aspect ratio adapts to grid, theme-aware line treatment */}
 <div className={cn(
-  "theme-grid-line relative rounded-md transition-all",
-  isEditMode && "border-2 border-dashed border-muted-foreground/30",
-  isEmpty && isEditMode && "flex items-center justify-center",
+  "theme-grid-line relative h-full transition-all",
 )}>
-  {isEmpty && isEditMode && (
-    <button className="text-muted-foreground/50 hover:text-muted-foreground transition-colors">
-      <PlusIcon className="w-5 h-5" />
-    </button>
-  )}
+  {/* its `+` shows while the cell has the focus or its menu is open (`--cell-mark`, `--cell-open-*`) */}
+  {isMarked && <PlusIcon aria-hidden data-slot="cell-focus-mark" />}
 </div>
 ```
 
@@ -2665,7 +2677,6 @@ Two-row layout: top row has content, bottom row has progress (only when chunks e
   <HomeButton />                                   {/* feedback F21 (Phase 50): top-most on every route; reveals the breadcrumb */}
   <AccountButton />                                {/* SaaS S23 (Phase 47): below Home; top-most until Home lands */}
   <SidebarButton icon={Plus} label="New" />        {/* triggers add-flow */}
-  <SidebarButton icon={Pencil} label="Edit" />     {/* edit mode toggle, until Phase 60 */}
   <SidebarButton icon={Search} label="Search" />
   <div className="relative">
     <SidebarButton icon={Calendar} label="Calendar" />
@@ -2943,7 +2954,7 @@ Right group: flex items-center gap-1 flex-shrink-0
     Complete: CheckCircle2 icon, text-primary
 
   More menu: h-7 w-7 flex-shrink-0 rounded-md, MoreHorizontal icon
-    Contains: Promote to Node (conditional), Move to trash
+    Contains: the item menu's Promote to Node (dimmed with its reason when unavailable) and Move to Trash, 6px under the button, right edges aligned (Task 290)
 
 Note: Progress ring is no longer in the header. See Steps Header Row.
 ```

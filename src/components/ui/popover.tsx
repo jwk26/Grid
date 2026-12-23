@@ -4,6 +4,7 @@ import * as React from "react"
 import { Popover as PopoverPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { dropKeyRepeats } from "./menu-part"
 
 function Popover({
   ...props
@@ -12,9 +13,20 @@ function Popover({
 }
 
 function PopoverTrigger({
+  onKeyDown,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
-  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
+  return (
+    <PopoverPrimitive.Trigger
+      data-slot="popover-trigger"
+      onKeyDown={(event) => {
+        // A held key opens it, and does not go on to press what it holds.
+        dropKeyRepeats(event)
+        onKeyDown?.(event)
+      }}
+      {...props}
+    />
+  )
 }
 
 function PopoverContent({

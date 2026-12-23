@@ -1,4 +1,3 @@
-import { toastCopy } from "@/lib/copy/feedback";
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentProps } from "react";
@@ -7,14 +6,9 @@ import type { Node } from "@/types";
 
 const pushMock = vi.hoisted(() => vi.fn());
 const usePathnameMock = vi.hoisted(() => vi.fn());
-const toggleEditModeMock = vi.hoisted(() => vi.fn());
 const openSearchMock = vi.hoisted(() => vi.fn());
 const setColorThemeMock = vi.hoisted(() => vi.fn());
 const useInboxMock = vi.hoisted(() => vi.fn());
-const updateNodeMock = vi.hoisted(() => vi.fn());
-const getGridOccupancyMock = vi.hoisted(() => vi.fn());
-const findNearestEmptyCellMock = vi.hoisted(() => vi.fn());
-const showToastMock = vi.hoisted(() => vi.fn());
 const departureState = vi.hoisted(() => ({
   focus: vi.fn(),
   destination: null as null | {
@@ -38,7 +32,8 @@ vi.mock("@/hooks/use-triage-departure", () => ({
   useTriageRouteFocusHandoff: vi.fn(),
 }));
 
-vi.mock("@dnd-kit/core", () => ({
+vi.mock("@dnd-kit/core", async (original) => ({
+  ...(await original<object>()),
   useDroppable: () => ({ isOver: false, setNodeRef: vi.fn() }),
 }));
 
@@ -160,90 +155,6 @@ vi.mock("@/components/ui/popover", async () => {
   return { Popover, PopoverContent, PopoverTrigger };
 });
 
-vi.mock("@/components/ui/dropdown-menu", async () => {
-  const React = await import("react");
-
-  const DropdownContext = React.createContext<{
-    open: boolean;
-    setOpen: (open: boolean) => void;
-  } | null>(null);
-
-  function DropdownMenu({ children }: { children: React.ReactNode }) {
-    const [open, setOpen] = React.useState(false);
-    return (
-      <DropdownContext.Provider value={{ open, setOpen }}>
-        {children}
-      </DropdownContext.Provider>
-    );
-  }
-
-  function DropdownMenuTrigger({
-    children,
-  }: {
-    children: React.ReactElement<{
-      onContextMenu?: (event: React.MouseEvent) => void;
-    }>;
-  }) {
-    const context = React.useContext(DropdownContext);
-
-    if (!context) {
-      return children;
-    }
-
-    return React.cloneElement(children, {
-      onContextMenu: (event: React.MouseEvent) => {
-        children.props.onContextMenu?.(event);
-        event.preventDefault();
-        context.setOpen(true);
-      },
-    });
-  }
-
-  function DropdownMenuContent(props: React.ComponentProps<"div">) {
-    const context = React.useContext(DropdownContext);
-
-    if (!context?.open) {
-      return null;
-    }
-
-    return <div role="menu" {...props} />;
-  }
-
-  function DropdownMenuItem({
-    children,
-    onClick,
-    ...props
-  }: React.ComponentProps<"button">) {
-    const context = React.useContext(DropdownContext);
-
-    return (
-      <button
-        role="menuitem"
-        type="button"
-        onClick={(event) => {
-          onClick?.(event);
-          context?.setOpen(false);
-        }}
-        {...props}
-      >
-        {children}
-      </button>
-    );
-  }
-
-  function DropdownMenuSeparator(props: React.ComponentProps<"div">) {
-    return <div {...props} />;
-  }
-
-  return {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-  };
-});
-
 vi.mock("@/components/ui/tooltip", () => ({
   Tooltip: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   TooltipContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -257,30 +168,6 @@ vi.mock("@/hooks/use-global-urgency", () => ({
 
 vi.mock("@/hooks/use-inbox", () => ({
   useInbox: useInboxMock,
-}));
-
-vi.mock("@/hooks/use-grid-actions", () => ({
-  useGridActions: () => ({
-    getGridOccupancy: getGridOccupancyMock,
-  }),
-}));
-
-vi.mock("@/hooks/use-node-actions", () => ({
-  useNodeActions: () => ({
-    updateNode: updateNodeMock,
-  }),
-}));
-
-vi.mock("@/lib/utils/bfs", () => ({
-  findNearestEmptyCell: findNearestEmptyCellMock,
-}));
-
-vi.mock("@/lib/feedback/toast", () => ({ showToast: showToastMock }));
-
-vi.mock("@/stores/edit-mode-store", () => ({
-  useEditModeStore: (
-    selector: (state: { isEditMode: boolean; toggle: typeof toggleEditModeMock }) => unknown,
-  ) => selector({ isEditMode: false, toggle: toggleEditModeMock }),
 }));
 
 vi.mock("@/stores/search-store", () => ({
@@ -335,9 +222,6 @@ beforeEach(() => {
     scratchCount: 0,
     systemNodes: [],
   });
-  getGridOccupancyMock.mockResolvedValue(new Set<string>());
-  updateNodeMock.mockResolvedValue(undefined);
-  findNearestEmptyCellMock.mockReturnValue(null);
   departureState.destination = null;
   departureState.requestDeparture.mockReset();
   departureState.requestDeparture.mockImplementation((destination) => {
@@ -516,21 +400,10 @@ describe("Sidebar", () => {
     expect(screen.queryByRole("button", { name: "Node" })).not.toBeInTheDocument();
   });
 
-  it("disables edit mode in calendar view and keeps the tooltip on the wrapper", () => {
-    usePathnameMock.mockReturnValue("/calendar/monthly");
-
+  it.each(["/", "/calendar/weekly"])("has no pencil button on %s", (pathname) => {
+    usePathnameMock.mockReturnValue(pathname);
     render(<Sidebar />);
-
-    const editButton = screen.getByRole("button", { name: "Toggle edit mode" });
-
-    expect(editButton).toBeDisabled();
-    expect(editButton).toHaveClass("opacity-40");
-    expect(editButton).not.toHaveAttribute("title");
-    expect(editButton.parentElement).toHaveAttribute("title", "Editing restricted in Calendar view");
-
-    fireEvent.click(editButton);
-
-    expect(toggleEditModeMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Toggle edit mode" })).not.toBeInTheDocument();
   });
 
   it("disables the + with its reason on the wrapper while the unavailable Grid shows (ST30)", () => {
@@ -553,19 +426,14 @@ describe("Sidebar", () => {
     expect(screen.getByRole("button", { name: "Add item" })).toBeEnabled();
   });
 
-  it("expands the pencil target while a grid item is being dragged", () => {
-    render(
-      <Sidebar
-        dragActiveItem={{ id: "node-1", title: "Node", type: "node" }}
-      />,
-    );
+  it("shows the Trash target in the Search button's place while a card is dragged, but not for a built-in card", () => {
+    const { rerender } = render(<Sidebar dragActiveItem={{ id: "n", title: "Node", type: "node", builtIn: false }} />);
+    expect(screen.getByLabelText("Drop here to delete")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Search" })).not.toBeInTheDocument();
 
-    const editButton = screen.getByRole("button", { name: "Toggle edit mode" });
-
-    expect(editButton).toHaveAttribute("data-motion-animate", expect.stringContaining('"scale":1.2'));
-    expect(editButton).toHaveAttribute("data-motion-animate", expect.stringContaining('"boxShadow":"0 0 20px hsl(var(--primary) / 0.45)"'));
-    expect(editButton).not.toHaveAttribute("data-motion-animate", expect.stringContaining("borderColor"));
-    expect(editButton).toHaveClass("border-primary/60");
+    rerender(<Sidebar dragActiveItem={{ id: "inbox", title: "Inbox", type: "node", builtIn: true }} />);
+    expect(screen.queryByLabelText("Drop here to delete")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Search" })).toBeInTheDocument();
   });
 
   it("keeps the Search button wired to open Search", () => {
@@ -601,98 +469,6 @@ describe("Sidebar", () => {
     expect(screen.getByRole("button", { name: "Inbox" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Archive View" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Archive View" })).toHaveClass("opacity-40");
-  });
-
-  it("removes a system node from the L0 grid without extra effects", async () => {
-    const inbox = createNode({
-      id: "inbox-node",
-      title: "Inbox",
-      systemRole: "inbox",
-      hiddenFromGrid: false,
-    });
-    useInboxMock.mockReturnValue({
-      inboxNodeId: inbox.id,
-      createScratchBit: vi.fn(),
-      scratchCount: 0,
-      systemNodes: [inbox],
-    });
-
-    render(<Sidebar />);
-
-    fireEvent.contextMenu(screen.getByRole("button", { name: "Inbox" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Remove from L0 Grid" }));
-
-    await waitFor(() => {
-      expect(updateNodeMock).toHaveBeenCalledWith(inbox.id, {
-        hiddenFromGrid: true,
-      });
-    });
-    expect(getGridOccupancyMock).not.toHaveBeenCalled();
-    expect(findNearestEmptyCellMock).not.toHaveBeenCalled();
-  });
-
-  it("shows a hidden system node on the L0 grid using BFS placement", async () => {
-    const archive = createNode({
-      id: "archive-node",
-      title: "Archive View",
-      systemRole: "archive_view",
-      hiddenFromGrid: true,
-    });
-    const occupied = new Set(["0,0", "1,0"]);
-    getGridOccupancyMock.mockResolvedValue(occupied);
-    findNearestEmptyCellMock.mockReturnValue({ x: 2, y: 0 });
-    useInboxMock.mockReturnValue({
-      inboxNodeId: undefined,
-      createScratchBit: vi.fn(),
-      scratchCount: 0,
-      systemNodes: [archive],
-    });
-
-    render(<Sidebar />);
-
-    fireEvent.contextMenu(screen.getByRole("button", { name: "Archive View" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Show on L0 Grid" }));
-
-    await waitFor(() => {
-      expect(updateNodeMock).toHaveBeenCalledWith(archive.id, {
-        hiddenFromGrid: false,
-        x: 2,
-        y: 0,
-      });
-    });
-    expect(getGridOccupancyMock).toHaveBeenCalledWith(null);
-    expect(findNearestEmptyCellMock).toHaveBeenCalledWith(
-      occupied,
-      0,
-      0,
-    );
-  });
-
-  it("shows an error and skips updateNode when the L0 grid is full", async () => {
-    const inbox = createNode({
-      id: "inbox-node",
-      title: "Inbox",
-      systemRole: "inbox",
-      hiddenFromGrid: true,
-    });
-    getGridOccupancyMock.mockResolvedValue(new Set(["0,0"]));
-    findNearestEmptyCellMock.mockReturnValue(null);
-    useInboxMock.mockReturnValue({
-      inboxNodeId: inbox.id,
-      createScratchBit: vi.fn(),
-      scratchCount: 0,
-      systemNodes: [inbox],
-    });
-
-    render(<Sidebar />);
-
-    fireEvent.contextMenu(screen.getByRole("button", { name: "Inbox" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Show on L0 Grid" }));
-
-    await waitFor(() => {
-      expect(showToastMock).toHaveBeenCalledWith(toastCopy.homeFull, "Inbox");
-    });
-    expect(updateNodeMock).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -775,7 +551,6 @@ describe("Sidebar", () => {
 
     it("renders existing sidebar buttons alongside the color theme toggle", () => {
       render(<Sidebar />);
-      expect(screen.getByRole("button", { name: "Toggle edit mode" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Search" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Trash" })).toBeInTheDocument();
     });

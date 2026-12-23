@@ -8,6 +8,7 @@
 
 import type { ReactNode } from "react";
 import { ArrowUpCircle, ArrowUpRight, CheckCircle2, Pencil, Star, Trash2 } from "lucide-react";
+import { ItemMenuRows } from "@/components/grid/item-menu";
 import { ToastPart } from "@/components/feedback/toast-part";
 import { useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
 import { Button } from "@/components/ui/button";
@@ -19,10 +20,30 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { COMMON_COPY } from "@/lib/copy/common";
-import { toastCopy } from "@/lib/copy/feedback";
-import { showToastIn } from "@/lib/feedback/toast";
+import { pickCopy } from "@/lib/copy/resource";
+import { TOAST_PART_COPY, toastCopy, trashToastRows, TRASH_TOAST_COPY, type ToastRow } from "@/lib/copy/feedback";
+import {
+  closeToast,
+  replaceToast,
+  setToastUndoing,
+  showActionToast,
+  showToastIn,
+  type ActionToast,
+} from "@/lib/feedback/toast";
+import type { Language } from "@/lib/locale/language";
+import type { MenuSubject } from "@/lib/menus/item-menu";
 import { PARTS_CATALOG_MARKER } from "../catalog";
 import { CatalogNav } from "../catalog-nav";
+
+const ITEM_MENUS: { id: string; label: string; subject: MenuSubject }[] = [
+  { id: "node", label: "Node", subject: { kind: "node", builtIn: false } },
+  { id: "built-in", label: "built-in Node", subject: { kind: "node", builtIn: true } },
+  { id: "bit", label: "Bit", subject: { kind: "bit", complete: false, title: "", parentLevel: 0 } },
+  { id: "bit-done", label: "Bit, complete", subject: { kind: "bit", complete: true, title: "", parentLevel: 0 } },
+  { id: "bit-long", label: "Bit, title over 100", subject: { kind: "bit", complete: false, title: "a".repeat(101), parentLevel: 0 } },
+  { id: "bit-deep", label: "Bit in a level 2 Node", subject: { kind: "bit", complete: false, title: "", parentLevel: 2 } },
+  { id: "trashed", label: "trashed item", subject: { kind: "trashed" } },
+];
 
 type MenuState = "rest" | "hot" | "danger-hot" | "dim";
 
@@ -104,7 +125,120 @@ function MenuSpecimen({ state }: { state: MenuState }) {
   );
 }
 
-const RAISE: { label: string; raise: (language: "ko" | "en") => void }[] = [
+/** A card's own menu, as `ItemMenu` draws it, held open. */
+function ItemMenuSpecimen({ id, subject }: { id: string; subject: MenuSubject }) {
+  return (
+    <DropdownMenu open modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button variant="normal" size="sm" data-specimen={`item-menu-trigger-${id}`}>
+          ⋯
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        avoidCollisions={false}
+        data-specimen={`item-menu-${id}`}
+        onCloseAutoFocus={(event) => event.preventDefault()}
+      >
+        <ItemMenuRows Item={DropdownMenuItem} Separator={DropdownMenuSeparator} onRun={() => {}} subject={subject} />
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+// The items the specimens name; their sentences are the copy table's rows, from the resources.
+const SAMPLE: Record<Language, { one: string; many: string }> = {
+  ko: { one: "보고서", many: "개발" },
+  en: { one: "Report", many: "Development" },
+};
+const SAMPLE_INSIDE = 3;
+
+function sampleTexts(language: Language) {
+  const rows = trashToastRows(language);
+  const { one, many } = SAMPLE[language];
+  return {
+    one: rows.moved.single(one, 0),
+    many: rows.moved.single(many, SAMPLE_INSIDE),
+    failed: rows.restoreFailed.single(one),
+    retry: pickCopy(TRASH_TOAST_COPY, language).retry,
+  };
+}
+
+const SPECIMEN_TIMER = { duration: 6000, run: 0, value: 0.6 };
+const UNDOING_MS = 1500;
+
+/** An Undo toast on the real stack. Pressed, it undoes for a moment, then closes, fails or stays. */
+function raiseUndo(language: Language, text: "one" | "many", end: "closes" | "fails" | "stays" = "closes") {
+  const sample = sampleTexts(language);
+  const row = (key: "one" | "many" | "failed"): ToastRow => ({
+    key: "catalog-sample",
+    tone: key === "failed" ? "failure" : "success",
+    glyph: key === "failed" ? undefined : "trash",
+    single: () => sample[key],
+  });
+  const undoThen = (finish: () => void) => () => {
+    setToastUndoing(id);
+    if (end !== "stays") setTimeout(finish, UNDOING_MS);
+  };
+  const close = () => closeToast(id);
+  const failed: ActionToast<[]> = {
+    language,
+    row: row("failed"),
+    args: [],
+    action: { label: sample.retry, onPress: undoThen(close) },
+  };
+  const id: string = showActionToast({
+    language,
+    row: row(text),
+    args: [],
+    action: {
+      label: pickCopy(TOAST_PART_COPY, language).undo,
+      onPress: undoThen(end === "fails" ? () => replaceToast(id, failed) : close),
+    },
+  });
+  return id;
+}
+
+const RAISE: { label: string; raise: (language: Language) => void }[] = [
+  { label: "undo", raise: (language) => raiseUndo(language, "one") },
+  { label: "undo, many", raise: (language) => raiseUndo(language, "many") },
+  { label: "undo that fails, then retry", raise: (language) => raiseUndo(language, "one", "fails") },
+  {
+    label: "undone into the nearest cell",
+    raise: (language) => showToastIn(language, trashToastRows(language).nearestCell, SAMPLE[language].one),
+  },
+  {
+    label: "undo into a full grid",
+    raise: (language) => showToastIn(language, trashToastRows(language).gridFull, SAMPLE[language].one),
+  },
+  {
+    label: "move to Trash failed (press twice to count)",
+    raise: (language) => showToastIn(language, trashToastRows(language).rolledBack, SAMPLE[language].one),
+  },
+  {
+    label: "stack: wide behind narrow",
+    raise: (language) => {
+      showToastIn(language, toastCopy.targetGridFull, "Collect last year's numbers and draft the plan", "Site renewal");
+      raiseUndo(language, "many");
+      raiseUndo(language, "one");
+    },
+  },
+  {
+    label: "stack: narrow behind wide",
+    raise: (language) => {
+      showToastIn(language, toastCopy.restoreSucceeded, "Event page");
+      raiseUndo(language, "one");
+      raiseUndo(language, "many");
+    },
+  },
+  {
+    label: "stack: Undoing in front",
+    raise: (language) => {
+      raiseUndo(language, "many");
+      raiseUndo(language, "one");
+      setToastUndoing(raiseUndo(language, "one", "stays"));
+    },
+  },
   { label: "success", raise: (language) => showToastIn(language, toastCopy.restoreSucceeded, "Event page") },
   { label: "warning (offline)", raise: (language) => showToastIn(language, toastCopy.offlineWrite) },
   { label: "failure", raise: (language) => showToastIn(language, toastCopy.rolledBackMove, "Event page") },
@@ -121,6 +255,8 @@ const RAISE: { label: string; raise: (language: "ko" | "en") => void }[] = [
 export function MenusCatalog() {
   const copy = useScreenCopy(COMMON_COPY);
   const language = useScreenLanguage();
+  const part = pickCopy(TOAST_PART_COPY, language);
+  const sample = sampleTexts(language);
 
   return (
     <div className="h-screen overflow-auto" data-parts-catalog={PARTS_CATALOG_MARKER} style={{ background: "var(--page-bg)" }}>
@@ -143,11 +279,76 @@ export function MenusCatalog() {
           </div>
         </Section>
 
+        <Section title="Item menus · by kind and state">
+          {[ITEM_MENUS.slice(0, 3), ITEM_MENUS.slice(3, 6), ITEM_MENUS.slice(6)].map((row, index) => (
+            <div key={index} className="grid grid-cols-3 gap-6 bg-white p-6 pb-[270px]">
+              {row.map(({ id, label, subject }) => (
+                <div key={id}>
+                  <Caption>{label}</Caption>
+                  <ItemMenuSpecimen id={id} subject={subject} />
+                </div>
+              ))}
+            </div>
+          ))}
+        </Section>
+
         <Section title="Toast · by kind (drawn as parts)">
           <div className="flex flex-col items-start gap-4 rounded-[10px] bg-white p-6">
             <div data-specimen="toast-success">
               <Caption>success</Caption>
               <ToastPart tone="success" text={copy.restore} language={language} />
+            </div>
+            <div data-specimen="toast-undo">
+              <Caption>Undo, one item</Caption>
+              <ToastPart
+                tone="success"
+                glyph="trash"
+                text={sample.one}
+                language={language}
+                action={{ label: part.undo, onPress: () => {} }}
+                timer={SPECIMEN_TIMER}
+              />
+            </div>
+            <div data-specimen="toast-undo-many">
+              <Caption>Undo, many items</Caption>
+              <ToastPart
+                tone="success"
+                glyph="trash"
+                text={sample.many}
+                language={language}
+                action={{ label: part.undo, onPress: () => {} }}
+                timer={SPECIMEN_TIMER}
+              />
+            </div>
+            <div className="flex gap-4">
+              {(["hot", "focus"] as const).map((state) => (
+                <div key={state} data-specimen={`toast-undo-${state}`}>
+                  <Caption>Undo, {state}</Caption>
+                  <ToastPart
+                    tone="success"
+                    glyph="trash"
+                    text={sample.one}
+                    language={language}
+                    action={{ label: part.undo, onPress: () => {} }}
+                    actionProps={{ [`data-${state}`]: "" }}
+                    timer={SPECIMEN_TIMER}
+                  />
+                </div>
+              ))}
+            </div>
+            <div data-specimen="toast-undoing">
+              <Caption>Undoing (the loader after the display delay)</Caption>
+              <ToastPart tone="success" text="" language={language} undoing />
+            </div>
+            <div data-specimen="toast-retry">
+              <Caption>failure with Retry</Caption>
+              <ToastPart
+                tone="failure"
+                text={sample.failed}
+                language={language}
+                action={{ label: sample.retry, onPress: () => {} }}
+                timer={SPECIMEN_TIMER}
+              />
             </div>
             <div data-specimen="toast-warning">
               <Caption>warning</Caption>

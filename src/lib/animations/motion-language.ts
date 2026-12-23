@@ -20,7 +20,6 @@ export const motionDuration = {
 export const motionScale = {
   nodeHover: 1.05,
   nodeDrag: 1.1,
-  sidebarDragTarget: 1.2,
   taskToss: 1.05,
   overlayInitial: 0.95,
   creationInitial: 0.85,
@@ -45,11 +44,6 @@ export const motionOpacity = {
   visible: 1,
   sinkingExit: 0.5,
   dayColumnCollapsed: 0.7,
-} as const;
-
-export const motionShadow = {
-  sidebarDragTarget: "0 0 20px hsl(var(--primary) / 0.45)",
-  none: "0 0 0px hsl(var(--primary) / 0)",
 } as const;
 
 const scaleSpring = {

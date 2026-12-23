@@ -5,6 +5,7 @@
 // An English count that agrees with its number is a `Plural`.
 
 import type { Language } from "@/lib/locale/language";
+import { settleParticle } from "@/lib/locale/particles";
 
 export interface Plural {
   one: string;
@@ -50,6 +51,15 @@ export function fill(template: string, values: Readonly<Record<string, SlotValue
     const item = value[index];
     return item === undefined ? slot : String(item);
   });
+}
+
+/**
+ * Fills a template that names an item: `{이름}` in Korean, with the particle after it chosen from the
+ * name, and `{name}` in English. The particle is settled in the template first and everything is
+ * filled in one pass, so a title that looks like a slot stays a title.
+ */
+export function fillName(template: string, name: string, values: Readonly<Record<string, SlotValue>> = {}): string {
+  return fill(settleParticle(template, name), { ...values, 이름: name, name });
 }
 
 /**

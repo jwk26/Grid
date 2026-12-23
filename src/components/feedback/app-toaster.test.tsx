@@ -1,10 +1,13 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { toast } from "sonner";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppToaster } from "@/components/feedback/app-toaster";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toastCopy, type ToastRow } from "@/lib/copy/feedback";
-import { resetToasts, showToast, showToastIn } from "@/lib/feedback/toast";
+import { closeToast, resetToasts, setToastUndoing, showActionToast, showToast, showToastIn } from "@/lib/feedback/toast";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 
 // The app's Toaster with the real toast helper: from Task 282 every toast is the toast part inside
@@ -13,6 +16,8 @@ import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 beforeEach(() => {
   useToastAnchorStore.getState().reset();
   resetToasts();
+  // jsdom has no pointer capture, which sonner takes on a press.
+  HTMLElement.prototype.setPointerCapture ??= () => {};
 });
 
 afterEach(() => {
@@ -119,7 +124,7 @@ describe("AppToaster", () => {
     expect(parts()[0].querySelector("[data-toast-icon] svg")).toBeInTheDocument();
   });
 
-  it("gives warnings and failures a close part named in English on today's screens", async () => {
+  it("gives every kind a close part named in English on today's screens", async () => {
     render(<AppToaster />);
     await show(() => {
       showToast(rowOf("s", "success"));
@@ -127,7 +132,7 @@ describe("AppToaster", () => {
       showToast(rowOf("f", "failure"));
     }, 3);
 
-    expect(partWith("s text")?.querySelector('[data-part="close"]')).toBeNull();
+    expect(partWith("s text")?.querySelector('[data-part="close"]')).toHaveAttribute("aria-label", "Close");
     expect(partWith("w text")?.querySelector('[data-part="close"]')).toHaveAttribute("aria-label", "Close");
     expect(partWith("f text")?.querySelector('[data-part="close"]')).toHaveAttribute("aria-label", "Close");
   });
@@ -147,6 +152,185 @@ describe("AppToaster", () => {
     await waitFor(() => {
       expect(document.querySelector('[data-sonner-toast]:not([data-removed="true"])')).toBeNull();
     });
+  });
+
+  it("keeps the stack open over a focused toast when another is raised in front", async () => {
+    render(<AppToaster />);
+    await show(() => showToast(rowOf("f", "failure")));
+    act(() => partWith("f text")?.querySelector<HTMLElement>('[data-part="close"]')?.focus());
+    await show(() => showToast(rowOf("w", "warning")), 2);
+    const item = partWith("f text")?.closest("[data-sonner-toast]");
+    expect(item).toHaveAttribute("data-front", "false");
+    expect(item).toHaveAttribute("data-expanded", "true");
+
+    act(() => (document.activeElement as HTMLElement).blur());
+    await waitFor(() => expect(item).toHaveAttribute("data-expanded", "false"));
+  });
+
+  // sonner returns focus only on a blur, and keeps the old element for later when a focused toast is
+  // simply removed; the last toast to go would then pull focus out of the field the user is in by then.
+  it.each([
+    ["its close part", '[data-part="close"]'],
+    ["the toast itself, as after Undo by keyboard", null],
+  ])("gives focus back at once when a toast closes with focus on %s", async (_label, selector) => {
+    render(
+      <>
+        <button type="button">opener</button>
+        <input aria-label="field" />
+        <AppToaster />
+      </>,
+    );
+    const opener = document.querySelector<HTMLElement>("button")!;
+    const field = document.querySelector("input")!;
+    let id = "";
+    await show(() => {
+      showToast(rowOf("stays"));
+      id = showActionToast({ language: "en", row: rowOf("goes"), args: [], action: { label: "Undo", onPress: () => {} } });
+    }, 2);
+    opener.focus();
+    const item = partWith("goes text")!.closest<HTMLElement>("[data-sonner-toast]")!;
+    act(() => (selector ? item.querySelector<HTMLElement>(selector)! : item).focus());
+    act(() => closeToast(id));
+    expect(opener).toHaveFocus();
+
+    field.focus();
+    act(() => toast.dismiss());
+    await waitFor(() => expect(document.querySelector("[data-sonner-toast]")).toBeNull());
+    expect(field).toHaveFocus();
+  });
+
+  it("takes no focus from a pointer press", async () => {
+    render(<AppToaster />);
+    await show(() => showToast(rowOf("f", "failure")));
+    // An unprevented mouse press focuses what is under it.
+    expect(fireEvent.mouseDown(parts()[0].querySelector('[data-slot="toast-text"]')!)).toBe(false);
+    expect(fireEvent.mouseDown(parts()[0].querySelector('[data-part="close"]')!)).toBe(false);
+    expect(fireEvent.mouseDown(document.body)).toBe(true);
+  });
+
+  it("clears a text selection on a press, which would stop sonner's swipe, but not a field's", async () => {
+    render(
+      <>
+        <p>some text</p>
+        <input aria-label="field" />
+        <AppToaster />
+      </>,
+    );
+    await show(() => showToast(rowOf("f", "failure")));
+    const select = () => window.getSelection()!.selectAllChildren(document.querySelector("p")!);
+    select();
+    fireEvent.mouseDown(parts()[0]);
+    expect(window.getSelection()!.toString()).toBe("");
+
+    select();
+    document.querySelector("input")!.focus();
+    const clear = vi.spyOn(Selection.prototype, "removeAllRanges");
+    fireEvent.mouseDown(parts()[0]);
+    expect(clear).not.toHaveBeenCalled();
+    clear.mockRestore();
+  });
+
+  // A menu trigger prevents the default of its `pointerdown`, and then no `mousedown` follows.
+  it.each([
+    ["pointerdown", () => new MouseEvent("pointerdown", { bubbles: true, cancelable: true })],
+    ["mousedown", () => new MouseEvent("mousedown", { bubbles: true, cancelable: true })],
+  ])("lets a %s outside the stack take focus from a toast, not sonner's return of it", async (_label, press) => {
+    render(
+      <>
+        <button type="button">opener</button>
+        <input aria-label="field" />
+        <AppToaster />
+      </>,
+    );
+    await show(() => showToast(rowOf("f", "failure")));
+    document.querySelector<HTMLElement>("button")!.focus();
+    act(() => parts()[0].querySelector<HTMLElement>('[data-part="close"]')!.focus());
+    const field = document.querySelector("input")!;
+    // The press itself makes sonner give focus back; what was pressed can then take it.
+    fireEvent(field, press());
+    expect(document.querySelector("button")).toHaveFocus();
+    act(() => field.focus());
+    expect(field).toHaveFocus();
+  });
+
+  // Radix counts a press outside an open layer as its dismissal.
+  it.each([
+    [
+      "dialog",
+      <Dialog defaultOpen key="dialog">
+        <DialogContent aria-describedby={undefined}>
+          <DialogTitle>Create</DialogTitle>
+          <input aria-label="title" defaultValue="typed" />
+        </DialogContent>
+      </Dialog>,
+    ],
+    [
+      "menu",
+      <DropdownMenu defaultOpen key="menu">
+        <DropdownMenuTrigger>open</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Edit</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    ],
+    [
+      "popover",
+      <Popover defaultOpen key="popover">
+        <PopoverTrigger>open</PopoverTrigger>
+        <PopoverContent aria-label="picker">date</PopoverContent>
+      </Popover>,
+    ],
+  ])("runs the action over an open %s and leaves it open", async (role, layer) => {
+    const onPress = vi.fn();
+    render(
+      <>
+        {layer}
+        <AppToaster />
+      </>,
+    );
+    await show(() => {
+      showActionToast({ language: "en", row: rowOf("moved", "success"), args: [], action: { label: "Undo", onPress } });
+    });
+    // Radix listens for the press from the next task on.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    const open = () => document.querySelector(role === "menu" ? '[role="menu"]' : '[role="dialog"]');
+    const undo = parts()[0].querySelector<HTMLElement>('[data-part="button"]')!;
+    expect(open()).toBeInTheDocument();
+    act(() => {
+      fireEvent.pointerDown(undo);
+      fireEvent.mouseDown(undo);
+      fireEvent.click(undo, { detail: 1 });
+    });
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(open()).toBeInTheDocument();
+
+    act(() => {
+      fireEvent.pointerDown(document.body);
+      fireEvent.click(document.body);
+    });
+    await waitFor(() => expect(open()).toBeNull());
+  });
+
+  it.each([
+    ["the place it had before the toast", true],
+    ["the toast, when that place is gone", false],
+  ])("gives the focus of an action pressed by key to %s", async (_label, stays) => {
+    render(
+      <>
+        <button type="button">cell</button>
+        <AppToaster />
+      </>,
+    );
+    await show(() => {
+      const id = showActionToast({ language: "en", row: rowOf("moved", "success"), args: [], action: { label: "Undo", onPress: () => setToastUndoing(id) } });
+    });
+    const cell = [...document.querySelectorAll("button")].find((button) => button.textContent === "cell")!;
+    cell.focus();
+    const undo = parts()[0].querySelector<HTMLElement>('[data-part="button"]')!;
+    act(() => undo.focus());
+    if (!stays) cell.disabled = true;
+    act(() => void fireEvent.click(undo, { detail: 0 }));
+    expect(stays ? cell : document.querySelector("[data-sonner-toast]")).toHaveFocus();
   });
 
   it("shows at most three toasts", async () => {

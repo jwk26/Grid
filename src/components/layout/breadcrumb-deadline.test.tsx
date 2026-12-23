@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import {
   Children,
   cloneElement,
@@ -284,6 +284,17 @@ describe("BreadcrumbDeadline", () => {
     expect(onHeldChange).toHaveBeenLastCalledWith(false);
   });
 
+  it("holds nothing once the Node has no deadline any more", async () => {
+    useNodeMock.mockReturnValue(createNode());
+    const onHeldChange = vi.fn();
+    const { rerender } = render(<BreadcrumbDeadline nodeId="node-1" onHeldChange={onHeldChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "Due Apr 15, 3:00 PM" }));
+    expect(onHeldChange).toHaveBeenLastCalledWith(true);
+    useNodeMock.mockReturnValue(createNode({ deadline: null }));
+    rerender(<BreadcrumbDeadline nodeId="node-1" onHeldChange={onHeldChange} />);
+    expect(onHeldChange).toHaveBeenLastCalledWith(false);
+  });
+
   it("puts the chip in the reveal row with its own surface", () => {
     useNodeMock.mockReturnValue(createNode());
 
@@ -317,6 +328,31 @@ describe("BreadcrumbDeadline", () => {
         deadlineAllDay: true,
       });
     });
+  });
+
+  it("sends an answer once, and its late answer closes no later question", async () => {
+    useNodeMock.mockReturnValue(createNode());
+    getChildDeadlineConflictsMock.mockResolvedValue([{ id: "bit-1" }]);
+    let answer!: () => void;
+    updateNodeMock.mockReturnValueOnce(new Promise<undefined>((resolve) => (answer = () => resolve(undefined))));
+    render(<BreadcrumbDeadline nodeId="node-1" />);
+    const ask = async (name: string) => {
+      fireEvent.click(screen.getByRole("button", { name: "Due Apr 15, 3:00 PM" }));
+      fireEvent.click(screen.getByRole("button", { name }));
+      return screen.findByTestId("deadline-conflict-modal");
+    };
+
+    await ask("Set all-day deadline");
+    fireEvent.click(screen.getByRole("button", { name: "Update parent" }));
+    fireEvent.click(screen.getByRole("button", { name: "Update parent" }));
+    expect(updateNodeMock).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel change" }));
+    await ask("Set timed deadline");
+    await act(async () => answer());
+    expect(screen.getByTestId("deadline-conflict-modal")).toHaveAttribute("data-all-day", "false");
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Update parent" })));
+    expect(updateNodeMock).toHaveBeenCalledTimes(2);
+    expect(screen.queryByTestId("deadline-conflict-modal")).not.toBeInTheDocument();
   });
 
   it("opens the conflict modal when the new deadline conflicts with child bits", async () => {

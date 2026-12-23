@@ -220,8 +220,8 @@ task lands, the code keeps today's behavior.
 | Theming | next-themes | latest | Dark/Light mode; until the link is published the app shows light only (Decision 10) |
 | Fonts | Hanken Grotesk, Pretendard Variable (default theme, from Phase 57) | — | Latin and Korean UI text; SIL Open Font License; per-theme faces in DESIGN_TOKENS |
 | Dates | date-fns | 4.x | Date arithmetic — aging, urgency, calendar rendering; display goes through the locale date formatter ([Copy and Localization](#copy-and-localization)) |
-| State Management | Zustand | 5.x | Lightweight client state — sidebar, drag state, calendar view (edit mode retired in Phase 60) |
-| Animation | Motion (Framer Motion) | latest | Jiggle mode (edit mode until Phase 60; the sidebar's delete target keeps the jiggle), sinking effects, floating animation, vignette, magnet snap |
+| State Management | Zustand | 5.x | Lightweight client state — sidebar, drag state, calendar view |
+| Animation | Motion (Framer Motion) | latest | The jiggle of the sidebar's delete target, sinking effects, floating animation, vignette, magnet snap |
 | Drag & Drop | @dnd-kit/core + @dnd-kit/sortable | latest | Grid reordering, calendar scheduling, timeline ordering |
 | Package Manager | pnpm | latest | Fast, disk-efficient dependency management |
 
@@ -251,11 +251,11 @@ task lands, the code keeps today's behavior.
 
 11. **Authoritative Inbox/Triage commands; write feel by group** — Ordinary writes follow the four groups in [Write feel](#write-feel) (S15): optimistic with rollback, immediate hide, or server-confirmed, last-write-wins, never resent after an unknown outcome. Inbox/Triage Add, Save, Delete, Stage, Unstage, Change staged type (Phase 58), placement, Undo, Scratch Archive, and Trash Scratch follow SCHEMA's atomic command/result contract. Pending source truth remains visible and locked until `applied`/`already_applied`, `not_applied`, `rejected`, or `conflict` is authoritative. An unknown transport outcome retains the same operation ID and reconciles (Change staged type, Phase 58: by the snapshot refetch and its matrix rule, with no reconcile function); it is never treated as success, blindly resent, or compensated one side at a time. These flows require meaningful pending, failure, conflict, and recovery states. No general operation log, journal, outbox, or offline mutation queue is introduced; the pending-write layer (Decision 19) lives only in memory, and a pending write is never persisted or resent.
 
-12. **@dnd-kit with domain-specific input contracts** — Grid, calendar, timeline, and Inbox/Triage use the shared library while preserving domain-specific rules. General Grid DnD retains its existing keyboard support (from Phase 60 a keyboard drag starts with `Space` only, since `Enter` opens the focused card: [Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)). Inbox placement entry is deliberately Mouse/Touch pointer DnD only in this promotion: Mouse starts after 8px; Touch uses 250ms delay with 5px tolerance. Breakdown rows remain grip-only, while a staged candidate's whole card/row is the activator and uses the pointer-centered `TriageDragToken`. No placement button, keyboard drag mode, destination picker, hidden shortcut, or unfinished alternative is added; keyboard/drag-alternative placement remains deferred.
+12. **@dnd-kit with domain-specific input contracts** — Grid, calendar, timeline, and Inbox/Triage use the shared library while preserving domain-specific rules. General Grid DnD retains its existing keyboard support (from Phase 60 a keyboard drag starts with `Space` only, since `Enter` opens the focused card: [Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60); the Calendar shares the sensors, so `Enter` on an item's title opens it there too; user, 2026-12-23). Inbox placement entry is deliberately Mouse/Touch pointer DnD only in this promotion: Mouse starts after 8px; Touch uses 250ms delay with 5px tolerance. Breakdown rows remain grip-only, while a staged candidate's whole card/row is the activator and uses the pointer-centered `TriageDragToken`. No placement button, keyboard drag mode, destination picker, hidden shortcut, or unfinished alternative is added; keyboard/drag-alternative placement remains deferred.
 
 13. **Motion for all animations** — The PRD specifies jiggle mode, sinking effects, floating animation, vignette transitions, magnet snap, and task-tossing. Motion (Framer Motion) handles all of these declaratively. CSS-only would be insufficient for the interaction-driven animations griddo requires. Animation variants defined per domain in `src/lib/animations/`.
 
-14. **Pure utility functions for algorithms** — BFS auto-placement (drag moves, Show on Grid until Phase 60, Inbox placement, the empty-cell create: the edit-mode `+` until Phase 60, then the empty-cell menu) and dialog create placement (`create-placement.ts`), aging state computation, urgency level computation, and Node completion check are pure functions in `src/lib/utils/`. No side effects, independently testable.
+14. **Pure utility functions for algorithms** — BFS auto-placement (drag moves, Inbox placement, the create from the empty-cell menu) and dialog create placement (`create-placement.ts`), aging state computation, urgency level computation, and Node completion check are pure functions in `src/lib/utils/`. No side effects, independently testable.
 
 15. **System Nodes retain route identity and lifecycle** — Every account has two system Nodes (`systemRole: 'inbox' | 'archive_view'`), created and normalized by `ensure_account()` at session start (S13; SCHEMA §Account preparation; defaults in SCHEMA § Default System Nodes). They use `/grid/[nodeId]`; `GridRuntime` dispatches Inbox to the Triage workspace and Archive View to its existing surface. The Inbox amendment adds no route and does not replace this owner. System Nodes cannot be archived or trashed; `hiddenFromGrid` controls L0 visibility and the sidebar still exposes them. From Phase 60 the app writes no change to `hiddenFromGrid` ("Remove from L0 Grid" and "Show on L0 Grid" leave the sidebar menu); a later DB-lane phase takes the built-in Nodes off the Grid (PROMOTION_MAP §4), and until then a built-in card on a Grid has a menu with Open only. Direct Archive and Archive View restore remain separate from Scratch completion. Completion never auto-archives.
 
@@ -291,7 +291,7 @@ task lands, the code keeps today's behavior.
 
 **Search overlay:** Not a route. Triggered by sidebar Search button or keyboard shortcut. Rendered as a portal overlay on any page.
 
-**Edit mode:** retired in Phase 60 (real-use DECISION P2-1): Edit and Move to Trash are in the item menus, and creating in an empty cell is in the empty-cell menu ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)). Until Phase 60 lands: not a route, toggled via the sidebar Pencil, a visual overlay on the current grid page.
+**Edit mode:** retired in Phase 60 (real-use DECISION P2-1): Edit and Move to Trash are in the item menus, and creating in an empty cell is in the empty-cell menu ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)).
 
 **Parts catalog (development only, from Phase 57):** `/dev/parts` renders every real shared part in the visible themes, light only, in the states its slots allow, with the development language switch (DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)). In a production build the route answers not found and its code is not in the bundle, as with the [development state switch](#development-state-switch).
 
@@ -333,11 +333,11 @@ task lands, the code keeps today's behavior.
 
 | Domain | Contents | Used by |
 |--------|----------|---------|
-| `grid/` | `grid-view.tsx`, `grid-cell.tsx`, `node-card.tsx`, `bit-card.tsx`, `onboarding-hints.tsx` (`edit-mode-overlay.tsx` until Phase 60) | Grid pages |
+| `grid/` | `grid-view.tsx`, `grid-cell.tsx`, `node-card.tsx`, `bit-card.tsx`, `cell-menu.tsx`, `item-menu.tsx`, `onboarding-hints.tsx` | Grid pages |
 | `bit-detail/` | `bit-detail-popup.tsx`, `chunk-pool.tsx`, `chunk-item.tsx` | Grid + Calendar (popup opens from both) |
 | `calendar/` | `calendar-view-header.tsx`, `node-pool.tsx`, `items-pool.tsx`, `day-column.tsx`, `compact-bit-item.tsx` | Both calendar views |
 | `layout/` | `sidebar.tsx`, `breadcrumbs.tsx`, `search-overlay.tsx`, `theme-toggle.tsx`, `color-theme-toggle.tsx`, `color-theme-provider.tsx`, `app-theme-provider.tsx` (from Task 278) | All pages |
-| `trash/` | `trash-list.tsx`, `trash-group.tsx` | Trash page only (but may move to shared if trash preview is added elsewhere) |
+| `trash/` | `trash-list.tsx`, `trash-group.tsx`, `trash-confirm.tsx` | Trash page only (but may move to shared if trash preview is added elsewhere) |
 | `quick-capture/` | `entry-surface.tsx`, `scratch-modal.tsx`, `command-palette.tsx` | Quick Capture `+` surface + Cmd+K palette (Batch 1) |
 | `triage/` | Current coordinators plus proposed `grid-explorer-search-results.tsx` and placement affordance bodies | Inbox/Triage workspace, system node `inbox`; `triage-workspace.tsx` coordinates composition and operation locks but does not own domain persistence |
 | `archive/` | `archive-view.tsx`, `archive-group.tsx` | Archive View surface, system node `archive_view` (Batch 1) |
@@ -350,9 +350,9 @@ task lands, the code keeps today's behavior.
 
 - **Structure:** Full-width 18x9 grid occupying the main content area. Fixed icon-rail sidebar (always visible, `w-12`). The breadcrumb is not revealed on L0; the sidebar Home button shows the current page ([Breadcrumb reveal and Home button](#breadcrumb-reveal-and-home-button); until Phase 50 a fixed breadcrumb shows the "Home" root-only state).
 - **Content:** Nodes only. No Bits at Level 0.
-- **Sidebar:** Permanent narrow icon rail, always visible, identical across all levels. Icons: Home (top-most, on every route; feedback F21, Phase 50), account icon (right below Home, S23; [Account icon and modal](#account-icon-and-modal-sidebar-not-a-route)), from Phase 52 `Backup` (right below the account icon; [Account backup](#account-backup)), + (add), Pencil (edit toggle; gone from Phase 60), Search, Calendar (top); Trash, dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle (bottom). Phase 47 adds the account icon and Phase 50 the every-route Home button; whichever lands second keeps the order Home, account icon, `+` (F33). Until Phase 50, Home shows only on Calendar and system-Node routes, as today. No fold/unfold mechanism.
+- **Sidebar:** Permanent narrow icon rail, always visible, identical across all levels. Icons: Home (top-most, on every route; feedback F21, Phase 50), account icon (right below Home, S23; [Account icon and modal](#account-icon-and-modal-sidebar-not-a-route)), from Phase 52 `Backup` (right below the account icon; [Account backup](#account-backup)), + (add), Search, Calendar (top); Trash, dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle (bottom). Phase 47 adds the account icon and Phase 50 the every-route Home button; whichever lands second keeps the order Home, account icon, `+` (F33). Until Phase 50, Home shows only on Calendar and system-Node routes, as today. No fold/unfold mechanism.
 - **Onboarding:** On first visit (no Nodes exist), show ghost placeholder Nodes with dashed outlines and hint labels ("Try: Work, Personal, Hobbies"). Disappear after first Node creation.
-- **Interactions:** Click Node → navigate to `/grid/[nodeId]`. Dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle, search overlay, the item menus and the Grid keyboard ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60); edit mode until Phase 60). DnD enabled.
+- **Interactions:** Click Node → navigate to `/grid/[nodeId]`. Dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle, search overlay, the item menus and the Grid keyboard ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)). DnD enabled.
 - **Visual:** Level 0 background color (`--grid-bg-l0`). Standard grid line density. No depth effects at Level 0.
 
 ### Route: `/grid/[nodeId]` (Level 1-3 Grid)
@@ -378,17 +378,16 @@ task lands, the code keeps today's behavior.
   [Feedback copy](#feedback-copy), Dialogs and shell); focus moves to
   `Go to Home` when it appears (ST36), which navigates to `/`. No write starts
   from it: the sidebar `+` is disabled (a real `disabled` button, dimmed, the
-  reason as its wrapper's `title`, as the Calendar's edit-mode pencil was
-  until Phase 60), and
+  reason as its wrapper's `title`), and
   when the screen appears every create and confirm surface of the Grid shell
-  closes (the `+` menu, the cell-opened chooser, the Node and Bit create
-  dialogs however opened, an open item or empty-cell menu (from Phase 60;
-  before it the delete confirmation) and the move confirmations); the
+  closes (the `+` menu, the Node and Bit create
+  dialogs however opened, an open item or empty-cell menu and the move
+  confirmations); the
   Scratch capture modal stays (ST30). Focus moves to
   `Go to Home` only after those close (and after a Bit popup that closes on
   the same read) and only when no dialog layer is open;
-  an open layer, such as the Scratch modal, keeps its focus. Drops (and edit
-  mode until Phase 60) need no change, since nothing on the screen can be
+  an open layer, such as the Scratch modal, keeps its focus. Drops
+  need no change, since nothing on the screen can be
   acted on (ST32). The write functions already refuse a
   parent in Trash or Archive (`parent_inactive`); the screen replaces a Grid
   that looked writable and rolled each write back.
@@ -397,9 +396,8 @@ task lands, the code keeps today's behavior.
 - **Depth visual effects:**
   - Grid line density increases with level (thinner, denser lines).
   - Background color changes per level (`--grid-bg-l1` through `--grid-bg-l3`) — progressively cooler/darker.
-- **DnD:** Grid repositioning and drag-to-child enabled (outside edit mode until Phase 60). Breadcrumb ancestor drops also work in any mode, as the code has since Phase 9 (`breadcrumbs.tsx`; a Bit cannot drop on Home); the earlier edit-mode-only wording was never implemented (corrected 2026-10-22). Drag onto node shows confirmation dialog. Cycle prevention blocks moving a node into its own descendant.
+- **DnD:** Grid repositioning and drag-to-child enabled. Breadcrumb ancestor drops work too (`breadcrumbs.tsx`; a Bit cannot drop on Home). Drag onto node shows confirmation dialog. Cycle prevention blocks moving a node into its own descendant.
 - **Bit detail:** Click a Bit → URL updates to `?bit=[bitId]` → popup opens (see Bit Detail Popup below).
-- **Edit mode (until Phase 60):** Toggle via sidebar Pencil → jiggle animation, dashed cell outlines, "+" on empty cells (square affordance, centered), drag-to-reposition, delete buttons with confirmation dialog. Phase 60 retires it ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)).
 
 ### Item menus and Grid keyboard (from Phase 60)
 
@@ -408,9 +406,7 @@ stage bundle 2"; mockup DECISION "Card menu entry, R9", "Menus and toasts,
 bundle 4", "Archive, R18", "Grid screens and Bit detail" and "Built-in Nodes
 in the sidebar only". Looks: DESIGN_TOKENS
 [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)
-(the menu part, Task 282, and the Phase 60 additions). Until Phase 60 lands,
-today's card `…` (Archive only), the sidebar system-Node menu and edit mode
-stay.
+(the menu part, Task 282, and the Phase 60 additions).
 
 **One menu per kind and state** (shared rule 1, P2-2). The item's kind and
 state choose its menu, never the surface; frequent rows first, the
@@ -435,8 +431,8 @@ Scratch and Chunks have no menu; an Inbox-parented Bit never shows one.
 Labels come from the copy table (공통-2 열기, 공통-5 수정, 공통-6 완료로 표시,
 메뉴-10 완료 취소, 공통-42 프로젝트로 올리기, 공통-4 휴지통으로 이동, 메뉴-66
 여기에 새 프로젝트, 메뉴-67 여기에 새 할 일, 공통-10 복원, 메뉴-9 영구 삭제);
-the Node menu's Archive row has no row in the table and Phase 60 sets it with
-the user.
+the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `…` is named
+"'{이름}' 메뉴" (공통-17; user, 2026-12-23).
 
 **What each row does.**
 - **Open:** a Node's Grid, a Bit's task window (`?bit=`), a built-in Node's
@@ -454,14 +450,20 @@ the user.
   the same cell, as today. The card menu and the task window behave alike (user, 2026-12-21,
   D1). Dimmed with its reason when the title is over the Node limit (메뉴-16
   "제목을 {n}자 이하로 줄여 주세요", `{n}` = 100) or the parent is a level 2
-  Node (공통-34 "이미 가장 깊은 층이에요"). Server refusals (an account limit,
-  `grid_full`) report through the failure toast.
+  Node (공통-34 "이미 가장 깊은 층이에요", which shows when both hold; user,
+  2026-12-23). Server refusals (an account limit,
+  `grid_full`) report through the failure toast (알림-12). With no answer the Bit
+  stays busy until the snapshot refetch settles: still a Bit, the failure
+  toast; gone, or not settled, nothing (user, 2026-12-22).
 - **Archive:** the Node archive, an immediate hide (group 2).
 - **Move to Trash:** [Move to Trash and Undo](#move-to-trash-and-undo-from-phase-60).
 - **New Node here / New Bit here:** the create dialog of that kind, placed in
-  that cell (it keeps its cell, as the edit-mode empty-cell create did; the
-  dialog's wording about the first empty cell is Phase 55 mi-3, for the
-  create and edit dialog phase). Left-click quick add on an empty cell is the
+  that cell (it keeps its cell; when something took it meanwhile, the nearest
+  empty one). The dialog gives the focus back: on cancel to that cell, after a
+  create to the cell the item landed in, so to the new card (user,
+  2026-12-23). A step back in the history closes a create dialog, however it
+  was opened, since its item would land on the page shown by then. (The dialog's wording about the first empty cell is Phase 55 mi-3, for the
+  create and edit dialog phase.) Left-click quick add on an empty cell is the
   launcher phase's.
 - **Restore, Delete permanently:** as the Trash screen does today
   ([Route: `/trash`](#route-trash-trash-zone)).
@@ -479,24 +481,39 @@ the user.
   not move with the card's lift; moving the pointer from the card to the `…`
   keeps the card's pointer state, so the entry does not flicker. The menu
   hangs under the `…`, its right edge at the `…`'s right edge, and the `…`
-  shows pressed while the menu it opened is open (a menu opened by
-  right-click or the keyboard leaves it unpressed, as the board draws;
-  ISSUE-19-01 closes here).
-- **Keyboard:** on a focused card or empty cell, the context-menu key or
-  `Shift+F10` opens the menu under the card or cell, left edges aligned, with
-  focus on its first row.
+  shows pressed while the menu it opened, or one opened by key, is open (a menu
+  opened by right-click leaves it unpressed; as the board draws both; user,
+  2026-12-23; ISSUE-19-01 closes here).
+- **Keyboard:** on a focused card or empty cell, the context-menu key,
+  `Shift+F10` or `Ctrl+Enter` (macOS's own key for it, since a Mac has no
+  context-menu key and its `F10` is often taken; user, 2026-12-23) opens the menu under the card or cell, left edges aligned, with
+  focus on its first row; with no room below, it stands above the card. A
+  `contextmenu` event that no pointer made opens the same menu, since the system
+  may keep the key and send the page only that. Its Open
+  takes the focus along, as `Enter` on the card does.
+- **A built-in entry of the sidebar** opens its menu by the same keys and by a
+  `contextmenu` event that no pointer made, beside the entry (8px to its right, tops
+  aligned, so it covers no other entry; user, 2026-12-23), and by a press held
+  half a second (the empty cell's hold); the release does not open the page
+  (user, 2026-12-23). A click and `Enter` go to the page, once for a held key.
+  Open runs once the menu has closed, as a click on the entry does, so the
+  Ideas screen's leave question comes first.
 - **Touch** at 1024px or wider: on a card, pressing and holding lifts it as
   today's touch drag does (250 ms); lifting the finger without having moved
   opens the menu at the press, and moving drags. "Without having moved" means
   the finger never went past the drag's 5px tolerance while pressed: a card
   lifted, moved and brought back to its own cell before the release is a
-  cancelled drag, not a menu. On an empty cell, where nothing can be dragged,
-  a long press opens the menu. If the drag and menu primitives cannot be made
+  cancelled drag, not a menu. Either way nothing is written, as with any drop on
+  the item's own cell; a Bit card wider than its cell lands by its first cell
+  (from Phase 60). On an empty cell, where nothing can be dragged,
+  a long press opens the menu, half a second with the same 5px. If the drag and menu primitives cannot be made
   to share the gesture (checked first in Phase 60), the user decides; the
   fallback on record is showing the `…` at all times where the device has no
   hover (`hover: none`), which changes the card's look.
 - A menu that would leave the window moves inside it. A menu keeps one width
   whatever the Bit's span (the menu part's widths).
+- A row runs by a click made in the menu or by its own key press, never by the
+  release or the key repeat of the press that opened the menu: near the window's edge the menu moves under the pointer (Task 287).
 - Inside a menu `↑`/`↓` move (dimmed rows included), `Enter` runs the row and
   `Esc` closes it, returning focus to what opened it; the menu part keeps its
   own keys. Open shows a faint `↵` and Move to Trash a faint `⌫`: they name
@@ -512,23 +529,39 @@ the user.
   the focus stays. Until then a Bit card can be wider than its cell and cover
   part of the next cell (Phase 48 mi-5, Phase 55 mi-6): that cell, empty or
   holding a card, stays its own stop, and a focused stop (card or cell) draws
-  its focus ring above the neighbouring cards. Tab into the Grid returns to the cell last focused on that page,
-  otherwise the top-left cell.
-- On a focused card: `Enter` opens it, the context-menu key or `Shift+F10`
-  opens its menu, and `Delete` or `Backspace` moves it to Trash (nothing on a
-  built-in card). On a focused empty cell: the context-menu key or
-  `Shift+F10` opens the empty-cell menu, and `Enter` does the same until the
+  its focus ring above the neighbouring cards. Tab into the Grid returns to the cell last focused on that page
+  (Home or a Node's Grid, remembered for as long as the tab lives), otherwise
+  the top-left cell. To assistive technology it is a `grid` of rows and cells.
+- On a focused card: `Enter` opens it, a menu key ("Opening", above) opens
+  its menu, and `Delete` or `Backspace` moves it to Trash (nothing on a
+  built-in card, and nothing while the focus does not show: after a press or a
+  drag by mouse the first key only shows it, in Firefox the first arrow; user, 2026-12-23). What `Enter`
+  opens takes the focus: a Bit's task window, which gives it back to the card
+  when it closes, and a Node's Grid, on its stop (user, 2026-12-23). A key held
+  down acts once, arrows aside; a key with a modifier is not the Grid's, but for the menu keys. No key
+  of the Grid acts while a dialog layer is open over it. On a focused empty
+  cell: the same menu keys open the empty-cell menu, and `Enter` does the same until the
   launcher phase gives `Enter` quick add (Mac keyboards have no context-menu
-  key).
-- The focus look is the ink double ring of the focus ring tokens, on a card or
-  a cell; the focused card shows its `…`. Each stop has an accessible name (a
-  card its title, an empty cell its place; the empty cell's wording is set in
-  Phase 60 with the user). When the focused card leaves its cell (Trash, a
-  move), the focus stays on that cell.
+  key: `Ctrl+Enter`).
+- The focus look is the ink ring of the focus ring tokens, one line after a gap
+  (`DP-VIS-01` 5), on a card or inside an empty cell, which also shows a `+`;
+  the focused card shows its `…`. Each stop has an accessible name (a
+  card its title, an empty cell its place, "빈 칸, 6행 4열": Grid-28; user,
+  2026-12-23). When the focused card leaves its cell (Trash, a
+  move), the focus stays on that cell, and a card that arrives there takes it: an item
+  brought back by Undo, or the Node that a Bit became. Pressing Undo by key gives
+  the focus back to where it was before the toast. After a drop the focus
+  follows the card, back too when the move is refused.
 - **Keyboard drag** (Architecture Decision 12; user, 2026-12-21): today's
   keyboard drag stays and starts with `Space` only (`Enter` opens). While a
-  card is dragged the arrow keys move the drag and the roving focus stands
-  aside; `Esc` cancels the drag only; after the drop the focus is on the moved
+  card is dragged the arrow keys move the drag, one cell for a press and never
+  past an edge, and the roving focus stands aside; `Space` drops, as `Enter`
+  and `Tab` do; a drop on a taken cell does what it does by mouse, a Node asking
+  "Move into …?" and a Bit's cell refusing the move (user, 2026-12-23); `Esc`
+  cancels the drag only, and so do a press by pointer, which then does what it
+  does (a toast lets it through, as during any drag), the focus going to another
+  element (`Alt+T`; it then comes back to the card, and a second `Alt+T` reaches
+  the toasts) and a step back in the history; the Calendar's drag by key ends the same way; after the drop the focus is on the moved
   card. The drag library's own `tabIndex` on each card gives way to the
   roving `tabIndex` (one stop at 0, the rest −1). Its spoken instructions and
   look stay as today until the card family phase designs them (PROMOTION_MAP
@@ -576,9 +609,12 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
   (알림-4) with no buttons and its timer stopped; its loader appears after
   `DISPLAY_DELAY_MS`, as every server-confirmed loader does. On success the toast closes and
   the item is back in its cell; if the cell was taken meanwhile it is in the
-  nearest free cell (the server's rule) and a toast says so (wording set in
-  Phase 60 with the user, after 휴지통-7). Items trashed earlier on their own
-  stay in Trash, as with Restore. Failures: no empty cell, 휴지통-11, with no
+  nearest free cell (the server's rule) and the toast turns into one that says
+  so (알림-11, after 휴지통-7: a success, 4 seconds, no action). The item's cell
+  is read from its row in Trash when Undo is pressed, since a trash keeps it. Items trashed
+  more than 5 seconds earlier on their own stay in Trash, as with Restore; what
+  is inside a Node and went to Trash within 5 seconds of it comes back with it (the server's
+  restore window). Failures: no empty cell, 휴지통-11, with no
   Retry; another failure, 휴지통-4 with 재시도 (상태-2) and the line timer.
   With no answer the toast stays "되돌리는 중…" until the snapshot refetch
   settles: the item back closes it (with the nearest-free-cell toast if its
@@ -586,7 +622,15 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
   that settles nothing (it failed, or it answered while the request was still
   open) closes it with nothing (the connection display speaks for the
   connection; the user can check Trash). Offline, the offline toast shows and
-  the Undo toast returns to its Undo button with its timer running. Nothing
+  the toast returns to the button that was pressed, Undo or 재시도, and starts a
+  new 6 seconds, the line timer with it (user, 2026-12-22). An item no longer
+  in the snapshot (deleted for good, or the account was left) sends nothing
+  and closes the toast (user, 2026-12-22); if it was deleted for good in
+  another tab and this one has not read that yet, 휴지통-4 shows once. When an
+  account is left or read again from the start (a sign-out, an expiry, another
+  user, an account screen, a restore that replaced it, a cancelled deletion),
+  every toast closes and an answer that comes later is told to nobody, so no
+  toast names an item of it. Nothing
   is ever resent: 재시도 is the user's press after the refetch settled that
   the restore did not apply (user, 2026-12-21, D3). Undo works from any page
   while its toast shows; after it, Restore in Trash does the same.
@@ -612,12 +656,15 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   first: the dialog layer (a dialog, the Bit popup, the palette, the Search
   overlay, the `+` entry surface, the Scratch modal and, from Phase 60, an
   open item or empty-cell menu), then the deadline picker, then the
-  breadcrumb, then edit mode until Phase 60 retires it (user, 2026-10-22).
+  breadcrumb (user, 2026-10-22). In the dialog layer the Bit popup is the
+  lowest: a menu, a popover, the deadline question, the Add step field, a
+  step's title edit and a step's drag, each over it or in it, take the press
+  first, and a held `Esc` closes one of them (Phase 60).
   During a drag `Esc`
   only cancels the drag. On the Inbox the Triage drag is such a drag, and the
   explorer search, an open Breakdown editor, the Breakdown Add field, the
   Placement affordance and the Archive completion area are layers below the
-  dialog layer (and above edit mode until Phase 60), so one press closes only
+  dialog layer, so one press closes only
   that layer. An open Inbox layer that refuses `Esc` while locked still counts
   as the top layer: the press does nothing (stabilization ST20,
   ST35, Phase 50 mi-8). After `Esc` hides it,
@@ -679,15 +726,24 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 - **Empty state:** Timeline structure visible (vertical line, dot placeholder) + "Add a step" CTA button.
 - **Timeline behavior:** Order-based by default. Chunks with `time` sort by time within the timeline; chunks without `time` follow user-defined `order`.
 - **Close:** Click outside, press ESC, or browser back (removes `?bit` param).
-- **Scratch exception (Phase 41, H21):** for an Inbox-parented Bit the popup
-  does not offer "Move to trash" (from Phase 60 the window's `…` menu is not
-  shown for it). Scratch Trash goes only through the Inbox
+- **Keys** (Phase 60): `Enter` or `Space` held on a button or a step's checkbox
+  acts once. `Esc` in the Add step field or in a step's title drops what was
+  typed there and leaves the focus on the window. The window's title or
+  description being typed is saved however the window closes (`Esc`, a click
+  outside, Back), as when the field loses the focus; not when the Bit went away
+  meanwhile (user, 2026-12-23). A half-typed step is not. A refused save, offline
+  included, leaves the text in the open window, a step's title too, to be sent when
+  the field is left again (the title and the description also when the window
+  closes); refused as it closes, its toast says so and the text is gone. A save
+  with an unknown outcome is not sent again. A field that is left as it was writes nothing. A description takes
+  1000 characters, as in the create dialog.
+- **Scratch exception (Phase 41, H21):** for an Inbox-parented Bit the window's
+  `…` menu is not shown, nor before the parent is read. Scratch Trash goes only through the Inbox
   Trash Scratch flow.
-- **Promote to Node** (P2, Phase 55): offered for an ordinary Bit whose title
+- **Promote to Node** (P2, Phase 55): runs for an ordinary Bit whose title
   fits the Node limit (100) and whose parent is below level 2, with or
   without Chunks; a Bit without Chunks becomes an empty Node in the same cell
-  (SCHEMA Hook 9). The client condition "the Bit has Chunks" is dropped. From
-  Phase 60 the window's `…` menu holds Promote to Node ─ Move to Trash, and
+  (SCHEMA Hook 9). The client condition "the Bit has Chunks" is dropped. The window's `…` menu holds Promote to Node ─ Move to Trash, and
   Promote shows dimmed with its reason instead of hidden
   ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60));
   Move to Trash follows [Move to Trash and Undo](#move-to-trash-and-undo-from-phase-60).
@@ -746,12 +802,17 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 - **From Phase 60:** the Delete permanently and Empty trash confirmations keep
   focus on Cancel and fill their danger button red (the alert part), with
   their copy from the resources (the body 메뉴-15 for a Node, 휴지통-12 for a
-  Bit, 휴지통-13 for a Scratch; 메뉴-17, 18, 19, 20). The Trash item menu (Restore ─ Delete
+  Bit, 휴지통-13 for a Scratch, which its parent, the Inbox Node, tells from a
+  Bit; 메뉴-17, 18, 19, 20). A body shows the words for what goes in bold:
+  프로젝트; 할 일 and 단계; 아이디어 and 줄 (project; task and steps; idea and
+  rows; user, 2026-12-23). They speak the device's language, while the buttons that
+  open them stay English until the screen is redrawn; the `Enter` that opened one
+  answers nothing while it is held. The Trash item menu (Restore ─ Delete
   permanently) is built in Phase 60 and mounted by the Trash screen phase.
 
 ### Search Overlay (Modal — not a route)
 
-- **Trigger:** Sidebar Search button or keyboard shortcut.
+- **Trigger:** Sidebar Search button or keyboard shortcut. Opened from a task window it lies over it, and one `Esc`, wherever the focus is, closes Search alone (Phase 60).
 - **Structure:** Centered overlay on blurred background. Search input at top with real-time filtering.
 - **Results:** Each result shows: item name, type icon (Node/Bit/Chunk), parent path (e.g., "Work > Project A > Frontend"), deadline if present.
 - **Action:** Click result → navigate to item's grid location. Search overlay closes.
@@ -767,7 +828,7 @@ Both system Nodes use `/grid/[nodeId]`. `GridRuntime` reads the Node's `systemRo
 | `'inbox'` | Triage workspace (below) |
 | `'archive_view'` | Archive View surface (below) |
 
-System Nodes always appear in the sidebar (queried by `systemRole !== null`) regardless of `hiddenFromGrid`. They cannot be archived or trashed; until Phase 60 "remove from grid" sets `hiddenFromGrid = true` (retains `x/y`; "Show on Grid" reverses it, BFS-placing if the original cell is occupied). Phase 60 removes both rows: the built-in menu is Open only, and a built-in card stays where it is until a later DB-lane phase takes the built-in Nodes off the Grid.
+System Nodes always appear in the sidebar (queried by `systemRole !== null`) regardless of `hiddenFromGrid`. They cannot be archived or trashed. Their menu is Open only (from Phase 60, which removed "Remove from L0 Grid" and "Show on L0 Grid"), and a built-in card stays where it is until a later DB-lane phase takes the built-in Nodes off the Grid.
 
 `GridRuntime` remains the present route/dispatch owner. The proposed Inbox
 architecture replaces only the body rendered for `'inbox'`; it does not add a
@@ -782,12 +843,13 @@ the Explorer search navigate to the general Grid route.
 - **Create (Node/Bit):** Open the **existing** create dialogs (`create-node-dialog.tsx` / `create-bit-dialog.tsx`; create-modal redesign is out of scope). Context rules: L0/global `Bit` opens a parent selector (no direct L0 Bit); inside a Node, `Bit` uses the current Node; Level 3 is Bit-only.
   - **Outside a Grid** (R23, Phase 55): L0, the Inbox and Archive pages (`/grid/<id>` of a system Node) and the Calendar routes are outside an ordinary Grid. There a new Node goes to L0 (Home), with L0's rules (its level, its Grid and the no-empty-cell `{target}` `Home`), and a Bit needs a parent: the Calendar uses the Node its Pool is drilled into when that Node passes the parent selector's rule (below), otherwise the parent selector opens with no parent. A system Node is never the parent of a dialog create (a Scratch is made only by Scratch capture).
   - **Parent selector** (R23): lists only live ordinary Nodes, levels 0–2: system Nodes and trashed or archived Nodes (and the Nodes below them) are left out.
-  - **Placement** (P4-5, Phase 55): the Grid is read as two halves of 9 columns. A new Node takes the first empty cell of the left half (columns 0–8) in reading order (row by row from the top, left to right in a row); a new Bit, of the right half (columns 9–17). Only when its half is full does it take the first empty cell of the other half in the same order; when both are full the dialog shows the no-empty-cell line. This holds for every dialog create (`+`, Cmd+K, the Calendar); a create on an edit-mode empty cell keeps its cell (from Phase 60 a create from the empty-cell menu, New Node here / New Bit here, in its place), and server placement (restore, unarchive, promotion, system Nodes, Inbox placement) is unchanged. The new-card mark, the toast for a create elsewhere and dimmed Add entries on a full Grid come with the P4 dialog phase.
+  - **Placement** (P4-5, Phase 55): the Grid is read as two halves of 9 columns. A new Node takes the first empty cell of the left half (columns 0–8) in reading order (row by row from the top, left to right in a row); a new Bit, of the right half (columns 9–17). Only when its half is full does it take the first empty cell of the other half in the same order; when both are full the dialog shows the no-empty-cell line. This holds for every dialog create (`+`, Cmd+K, the Calendar); a create from the empty-cell menu, New Node here / New Bit here, keeps its cell, and server placement (restore, unarchive, promotion, system Nodes, Inbox placement) is unchanged. The new-card mark, the toast for a create elsewhere and dimmed Add entries on a full Grid come with the P4 dialog phase.
   - **Fit** (R24 interim, Phase 55): the Node and Bit create and edit dialogs keep their title and their buttons in view at 1024px wide and in a 968px-tall content area (1920×1080); when the fields are taller, only the fields between them scroll, with the scrollbar chrome hidden. The redesign of these dialogs waits for the P4 phase.
 
 ### Command Palette (Cmd+K) (Modal — not a route)
 
 - **Trigger:** `Cmd+K`. Visual/interaction realization: `docs/recipes/command-palette-visual-recipe.md`.
+- **With a menu open, or a card lifted (Phase 60, Task 288):** `Cmd+K` closes the menu first; closing the palette by `Esc` or its backdrop gives the focus back to what had it (its commands do not yet: `Issues_Deferred.md`, Phase 60 mi-14). While a card is dragged it does nothing.
 - **Commands (fixed):** key `1` = Scratch capture; key `2` = open the existing Search overlay. No Search redesign — the palette's prompt input is visual-shell only, not an app-wide search/filter.
 
 ### Inbox / Triage Workspace (rendered for `systemRole: 'inbox'`)
@@ -2094,7 +2156,11 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   changes to main", user 2026-11-16: one shared part, only where something
   can no longer be done when time runs out), which stops while the toast is
   paused and does not move under reduced motion; a toast that only informs
-  has a close button and no line timer. The look of a folded stack is
+  has no line timer. Every toast has a close button, one with Undo or Retry
+  included; only "되돌리는 중…" has none (user, 2026-12-22). The stack lies
+  above every open window and menu and can be pressed there, and a press on it
+  closes none of them; under a blocking full-window screen (the narrow-window
+  notice, the restoring screen, the deletion-grace dialog) it is inert. The look of a folded stack is
   DESIGN_TOKENS' (Phase 57 mi-10).
 - **Form** (F14): what did not happen, then what the screen shows now.
 - **Owner:** one shared toast helper (`src/lib/feedback/toast.tsx`) owns kinds,
@@ -2138,13 +2204,12 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Rolled-back deadline extension (kept call) | `Couldn't change the deadlines. The previous ones are back.` | same |
 | Rolled-back completion | `Couldn't update “{title}”. It's back as it was.` | same |
 | Rolled-back create | `Couldn't create “{title}”. It was removed.` | same |
-| Rolled-back trash | `Couldn't move “{title}” to Trash. It's back in place.` | same |
+| Rolled-back trash (from Phase 60: Korean and English, under its own key) | 알림-9 | 알림-10 |
 | Rolled-back archive | `Couldn't archive “{title}”. It's back in place.` | same |
 | Account limit | `Couldn't create “{title}”. This account has reached its limit of {limit} {items}.` | `Couldn't create {count} items. This account has reached its limit.` |
 | Offline write attempt | `You're offline. Changes can't be saved right now.` | `You're offline. {count} changes weren't saved.` |
 | Target Grid full (kept, `use-dnd.ts`) | `Couldn't move “{title}”. “{target}” has no empty cell.` | `Couldn't move {count} items. Their target has no empty cell.` |
 | Move into descendant (kept, `use-dnd.ts`) | `Couldn't move “{title}” into a Node inside it.` | — |
-| Home full on Show on Grid (kept, `sidebar.tsx`; gone with the row in Phase 60) | `Couldn't show “{title}” on Home. Home has no empty cell.` | — |
 | Restore succeeded (kept, `trash-group.tsx`, Node and Bit) | `Restored “{title}”.` | `Restored {count} items.` |
 | Restore blocked, parent full (kept, Node and Bit) | `Couldn't restore “{title}”. Its Grid has no empty cell.` | — |
 | Restore failed (kept, Node and Bit) | `Couldn't restore “{title}”. It's still in Trash.` | — |
@@ -2152,14 +2217,18 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Permanent delete failed (kept, Node and Bit) | `Couldn't delete “{title}”. It's still in Trash.` | — |
 | Empty Trash succeeded (kept, `trash-list.tsx`) | `Trash emptied.` | — |
 | Empty Trash failed (kept) | `Couldn't empty Trash. Nothing was deleted.` | — |
-| Promotion failed (Bit to Node; user, 2026-10-30) | `Couldn't promote “{title}”. It's still a Bit.` | — |
+| Promotion failed (Bit to Node; user, 2026-10-30; from Phase 60 in the device language, 알림-12) | "'{이름}'을(를) 프로젝트로 올리지 못했어요." / `Couldn't turn '{name}' into a project.` | — |
 | Step delete failed (user, 2026-10-30) | `Couldn't delete “{title}”. It's still there.` | — |
 | Archive restore failed (Node and Bit; user, 2026-10-30) | `Couldn't restore “{title}”. It's still in Archive.` | — |
 | Account deleted | `Your account and its data were deleted.` (fallback: `Your account will be deleted within 24 hours.`; from Phase 54: `Your account will be deleted after 24 hours. Sign in again to cancel.`) | — |
 
 A counted form reuses the kind's single form when the count is one. The
 rolled-back kinds share one kind for grouping, so a burst of different failed
-writes shows one counted toast (S28).
+writes shows one counted toast (S28); the rolled-back trash is apart from
+Phase 60, since its words are the copy table's. The rows named by number are
+`ko-copy.tsv`'s, as are the Undo toasts' ([Move to Trash and
+Undo](#move-to-trash-and-undo-from-phase-60)); the restore rows above stay the
+Trash screen's own until the Trash phase.
 
 **Dialogs and shell** (promotion ②)
 
@@ -2167,6 +2236,7 @@ writes shows one counted toast (S28).
 |---|---|
 | Create dialog, no empty cell (Node or Bit, every level; inline error, typed title kept) | `“{target}” has no empty cell. Move or delete an item to make room.` (`{target}` is the Node whose Grid receives the item: the current Node, the chosen parent for a Bit created outside a Grid, or `Home` for a Node created outside a Grid) |
 | Create refused by the server inside a dialog, account limit (Node or Bit create dialog, Scratch capture modal; inline error, typed title kept, no toast; user, 2026-10-30) | `This account has reached its limit of {limit} {items}.` |
+| Create refused after its window was closed: a Node or Bit dialog or the Scratch capture modal (no line, since the window is gone or another is open; user, 2026-12-23) | the rolled-back create toast above; nothing for a kept or unsettled outcome, nor offline, whose toast was shown |
 | Create refused by the server inside a dialog, a reason a retry can change (same dialogs and rules: `cell_taken`, `account_missing`, a failed or unknown request) | `Couldn't create “{title}”. Try again.` |
 | Create refused by the server inside a dialog, a reason a retry cannot change (`invalid_target`, `parent_inactive`, `not_found`; R23, Phase 55) | `Couldn't create “{title}”. “{target}” can't hold it.` (`{target}` as in the no-empty-cell line; the Scratch capture modal, which has no `{target}`, keeps the try-again line; user, 2026-12-12) |
 | Create refused by the server inside a dialog, deadline after the parent's (`deadline_exceeds_parent`; Phase 55) | The dialog's existing local line: `Node deadline cannot exceed parent deadline.`; for a Bit ★ `Bit deadline cannot exceed parent deadline.` (until the P4 dialog brings the deadline-conflict dialog) |
@@ -2285,7 +2355,8 @@ step and its way-out, and from Phase 54 the deletion-grace dialog with its
 countdown near and at zero. Change staged type (Phase 58), which has no
 reconcile function, is injected below the store at the Supabase client, as the
 ordinary writes are (Task 231), so a forced unknown outcome runs the store's own
-refetch and classification.
+refetch and classification. From Phase 60 a restore can be refused with `not_found`
+as well as with a full Grid.
 
 ## Environments And Hosting
 
@@ -2597,7 +2668,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/app/(grid)/layout.tsx` | Route-group layout — renders GridRuntime for all grid pages |
 | `src/app/providers.tsx` | Client-side providers wrapper — the dark/light provider (`AppThemeProvider`, from Task 278), ColorThemeProvider and, from Phase 45, the app frame around the app and its overlays. Zustand stores require no provider. |
 | `src/components/layout/grid-runtime.tsx` | Client wrapper: route state, sidebar, breadcrumb, shared DnD boundary, add-flow orchestration |
-| `src/components/layout/add-flow-context.tsx` | Minimal React context — pages call `useAddFlow().openAddAtCell(x, y)` to trigger add-flow |
+| `src/components/layout/add-flow-context.tsx` | Minimal React context — pages call `useAddFlow().openAddAtCell(kind, x, y)` to open the create dialog of that kind for an empty cell |
 | `src/components/layout/app-theme-provider.tsx` | From Task 278: the `next-themes` provider and `LIGHT_ONLY`, the one switch for light only until the link (forced light, stored choice kept; the sidebar hides the dark switch while it is on) |
 | `src/components/layout/color-theme-provider.tsx` | Applies the applied color theme (the stored one when visible, otherwise the default; from Task 278) to `<html data-color-theme="...">` |
 | `src/components/layout/color-theme-toggle.tsx` | Color theme picker — the color themes (four from Task 241; from Phase 57 the visible themes only, the default labelled "Grid"), swatches, selected check |
@@ -2629,7 +2700,9 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/layout/app-frame.tsx` *(Phase 45)* | The app-level frame: loading, failure, session-expired, account-being-deleted, security-check and narrow-window screens |
 | `src/components/layout/account-button.tsx` *(Phase 47)*, `account-modal.tsx` *(Phase 48)* | Sidebar account icon with the connection badge; the guest and account modal |
 | `src/components/layout/backup-button.tsx`, `backup-dialog.tsx` *(Phase 52)*; `restoring-screen.tsx` *(Phase 53)*; `deletion-grace-dialog.tsx` *(Phase 54)* | The sidebar `Backup` button with its status dot and running motion, its guest and account dialog, the restoring screen, and the deletion-grace dialog ([Account backup](#account-backup)) |
-| `src/lib/feedback/toast.tsx` *(Phase 47; `.tsx` from Phase 57)* | Shared toast helper: kinds, counted bursts, timing (F13, F14); raises the toast part through `sonner`'s `toast.custom()`, in the caller's language (`showToast` English, `showToastIn`) (Task 282) |
+| `src/lib/feedback/toast.tsx` *(Phase 47; `.tsx` from Phase 57)* | Shared toast helper: kinds, counted bursts, timing (F13, F14); raises the toast part through `sonner`'s `toast.custom()`, in the caller's language (`showToast` English, `showToastIn`) (Task 282); toasts with an action, followed by one id through Undoing, replacement and close (`showActionToast`, `setToastUndoing`, `replaceToast`, `closeToast`; Task 285) |
+| `src/lib/feedback/toast-stack.ts` *(Phase 60)* | Whether an event's target is in the toast stack, for a surface that closes on a press outside itself (Task 285) |
+| `src/lib/feedback/toast-pause.ts` *(Phase 60)* | Whether the toasts' time stands still (pointer, focus, hidden tab), read by the helper's clock and the line timer (F14; Task 285) |
 | `src/lib/feedback/write-failure-toast.ts`, `create-refusal.ts`, `offline-write.ts` *(Phase 47)* | The rolled-back write toast; a create or edit dialog's inline refusal line; the offline write-attempt toast and `blockedWhileOffline()` for write entries outside `send()` (F18) |
 | `src/hooks/use-pending-action.ts`, `src/components/feedback/pending-loader.tsx` *(Phase 47)* | Group 3 controls: busy at once, a second press ignored, the F03 loader after `DISPLAY_DELAY_MS` |
 | `src/lib/auth/use-session-variant.ts` *(Phase 47)* | `guest` or `account` for the account icon, from the session |
@@ -2641,9 +2714,26 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/feedback/forced-item-status.ts` *(Phase 49)* | Production-safe read seam of the [development state switch](#development-state-switch): `useForcedItemStatus(itemKey)` returns `null` unless the development panel registered, and the item key scheme the panel and the Inbox surfaces share (F30) |
 | `src/lib/color-themes.ts` *(Phase 49)* | The one non-client list of color theme ids, the default and the storage key, read by the store and the no-flash script (F28, ISSUE-20-01); from Phase 57 also the visible list |
 | `src/hooks/use-toast-anchor.ts` *(Phase 49)* | The toast stack's offset from the breadcrumb and its drag translucency (F12) |
+| `src/lib/menus/item-menu.ts` *(Phase 60)* | The rows of every item menu by kind and state, with the dimmed rows and their reasons; pure (Task 287) |
+| `src/components/grid/item-menu.tsx` *(Phase 60)* | A card with its menu: the shell, the `…`, the right-click and what each row does (Task 287) |
+| `src/components/ui/menu-part.tsx`, `context-menu.tsx`, `dropdown-menu.tsx` | The menu part and the two ways to open it (Tasks 282 and 287) |
+| `src/lib/copy/menu.ts`, `src/lib/copy/grid.ts` *(Phase 60)* | The 메뉴 rows of the item menus, and the name of an empty cell (Tasks 287 to 290) |
+| `src/hooks/use-promote-bit.ts` *(Phase 60)* | The one owner of Promote to Node: the Bit is busy on every surface until the answer (Task 287) |
+| `src/lib/bit-window-focus.ts` *(Phase 60)* | The one-shot wish that a Bit's window takes the focus: in its title, from the menu's Edit (Task 287), or on the window, from `Enter` on the card (Task 288) |
+| `src/components/grid/cell-menu.tsx`, `src/stores/cell-menu-store.ts`, `src/lib/touch-hold.ts` *(Phase 60)* | The empty cell's menu, one by pointer and one by key for the whole Grid (one for each cell drew the Grid 40 % slower), and the create it starts; the cell whose menu is open; the long press that opens it (Task 289), a sidebar built-in entry's too |
+| `src/hooks/use-opening.ts` *(Phase 60)* | Whether an answer still belongs to the dialog that asked, so a late one leaves the dialog shown by then alone (Task 289) |
+| `src/components/trash/trash-confirm.tsx`, `src/lib/copy/trash.ts` *(Phase 60)* | The confirmations of Delete permanently and Empty trash, and their copy (Task 290) |
+| `src/hooks/use-menu-key.ts` *(Phase 60)* | The keys that open an item's menu, and whether the last press was a pointer's; shared by the Grid and the sidebar's built-in entries (Task 290) |
+| `src/hooks/use-grid-roving-focus.ts`, `src/lib/utils/grid-roving.ts`, `src/stores/grid-focus-store.ts` *(Phase 60)* | The Grid as one Tab stop: its keys and where the focus goes; the pure step over the cells; the cell remembered per page (Task 288) |
+| `src/lib/grid-stop.ts`, `src/lib/dialog-layer.ts` *(Phase 60)* | Giving the focus back to the Grid's stop, and a Node opened by `Enter`; whether a dialog layer or menu is open, read by the `Esc` order and the Grid's keys (Task 288) |
+| `src/lib/dnd-sensors.ts` *(Phase 60)* | The Grid's mouse, touch and keyboard sensors: a lifted press released in place cancels the drag and opens the menu (Task 287); a drag by key ends when the user goes on otherwise (Task 288) |
+| `src/hooks/use-move-to-trash.ts` *(Phase 60)* | The one owner of every Move to Trash and its Undo: hides the item, raises the toast after the confirmation and settles each outcome; plain functions behind the hook, so Undo works from any page (Task 286) |
+| `src/lib/utils/count-inside.ts` *(Phase 60)* | How many live Nodes and Bits lie inside a Node at every depth, for the count in the Move to Trash toast; pure (Task 286) |
+| `src/hooks/use-toast-place.ts` *(Phase 60)* | The "Toast place" theme presentation setting (`--toast-place`), read again when the theme changes (Task 285) |
 | `src/stores/toast-anchor-store.ts` *(Phase 49)* | The bottom of the shown breadcrumb and whether a Grid drag is active, written by `grid-runtime.tsx` and read by `use-toast-anchor.ts`; reset when the Grid layout unmounts (F12) |
 | `src/components/feedback/app-toaster.tsx` *(Phase 49)* | The app's one `sonner` Toaster, the stack only: top-left anchor, at most three visible, the stack as wide as `--toast-max-width` (F12, F15; Task 282) |
-| `src/components/feedback/toast-part.tsx` *(Phase 57)* | The toast part (`data-surface="toast"`, `data-tone="fail"` on failures, the ✓, `!` or Lucide `wifi-off` icon, the close part on warnings and failures, named in the toast's language) (F15, F18; Task 282; replaces Phase 49's `toast-icons.tsx`) |
+| `src/components/feedback/toast-part.tsx` *(Phase 57)* | The toast part (`data-surface="toast"`, `data-tone="fail"` on failures, the ✓, `!`, trash or Lucide `wifi-off` icon, the close part, named in the toast's language; with an action the button and the line timer; the Undoing state) (F15, F18; Tasks 282 and 285; replaces Phase 49's `toast-icons.tsx`) |
+| `src/components/feedback/line-timer.tsx` *(Phase 60)* | The line timer (`data-part="timer"`), one shared part; its caller owns the clock (Task 285) |
 | `src/lib/dev/state-switch.ts`, `src/components/dev/state-switch-panel.tsx` *(Phase 49, development only)* | [Development state switch](#development-state-switch) (F30) |
 | `src/lib/locale/` *(Phase 57)* | Language ids, default and storage key read by the store and the no-flash script; the particle helper; the date and time formatter; the composition guard ([Copy and Localization](#copy-and-localization)) |
 | `src/stores/locale-store.ts`, `src/components/layout/language-provider.tsx`, `src/components/layout/redrawn-screen.tsx` *(Phase 57)* | The device language (`useLanguage`, Korean in the server render), `<html lang>` kept in step, and the screen-language boundary (`RedrawnScreen`, `useScreenLanguage`, `useScreenCopy`) ([Copy and Localization](#copy-and-localization)) |
@@ -2676,13 +2766,12 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/utils/color.ts` | Shared `hexToHsl` utility (extracted from shell components) |
 | `src/lib/utils/create-target.ts` *(Phase 55)* | Where a dialog create goes per route (L0 and the system Node pages are outside a Grid) and the parent selector's rule (live ordinary Nodes, levels 0–2, never below a left-out one; R23) |
 | `src/lib/utils/create-placement.ts` *(Phase 55)* | Where a dialog create in auto placement lands: the first empty cell of the kind's half (Node columns 0–8, Bit columns 9–17) in reading order, then of the other half (P4-5) |
-| `src/stores/edit-mode-store.ts` | Edit mode toggle, jiggle state; removed in Phase 60 |
 | `src/stores/search-store.ts` | Search query, open/closed state |
 | `src/stores/calendar-store.ts` | Calendar drill-down navigation, pool state |
 | `src/stores/color-theme-store.ts` | Color theme id, validation, and persistence (`griddo-color-theme`) |
 | `src/stores/triage-store.ts` | Present: selection/Pool UI plus obsolete UI candidates. Proposed: app-session selection, Pool/query/scroll, and Explorer path/column state only, plus the shared mounted-page state named in the lifetime table; no durable candidates or Newly Placed records |
 | `src/stores/triage-preferences-store.ts` *(proposed; absent today)* | Validated device-local persistence for Pool sort and Breakdown sort, and from Phase 50 the last selected Scratch (F27) |
-| `src/lib/animations/grid.ts` | Grid animation variants — jiggle, sinking, creation/deletion, depth transitions |
+| `src/lib/animations/grid.ts` | Grid animation variants — sinking, creation/deletion, depth transitions |
 | `src/lib/animations/calendar.ts` | Calendar animation variants — vignette expand, magnet snap |
 | `src/lib/grid-dnd.ts` | Grid DnD utilities — `gridCollisionDetection` (prioritizes node-drop over cell) |
 | `src/lib/utils/grid-explorer-search.ts` *(proposed; absent today)* | Pure Inbox Grid Explorer hierarchy traversal, exclusions, AND-token matching, relevance, duplicate disambiguation inputs, and stable result ordering; never global `searchAll()` |

@@ -3,20 +3,10 @@
 import { WriteOfflineError } from "@/lib/db/write-errors";
 import { isReportedFailure } from "@/lib/db/write-failure";
 import { PendingLoader } from "@/components/feedback/pending-loader";
-import { usePendingAction } from "@/hooks/use-pending-action";
+import { pendingButton, usePendingAction } from "@/hooks/use-pending-action";
 import { PENDING_SENTENCE, toastCopy } from "@/lib/copy/feedback";
 import { showToast } from "@/lib/feedback/toast";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { TrashConfirm } from "@/components/trash/trash-confirm";
 import { Button } from "@/components/ui/button";
 import { useTrashActions } from "@/hooks/use-trash-actions";
 import { TrashGroup } from "@/components/trash/trash-group";
@@ -24,7 +14,7 @@ import type { Bit, Node } from "@/types";
 
 type TrashItems = { nodes: Node[]; bits: Bit[] };
 
-export function TrashList({ items }: { items: TrashItems }) {
+export function TrashList({ items, inboxId }: { items: TrashItems; inboxId: string | null }) {
   const { emptyTrash } = useTrashActions();
   const emptyAction = usePendingAction();
   const deletedNodeIds = new Set(items.nodes.map((node) => node.id));
@@ -86,26 +76,12 @@ export function TrashList({ items }: { items: TrashItems }) {
   return (
     <div className="flex flex-1 flex-col gap-4">
       <div className="flex items-center justify-end">
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button aria-busy={emptyAction.busy} disabled={emptyAction.busy} variant="danger">
-              Empty trash
-              <PendingLoader busy={emptyAction.busy} sentence={PENDING_SENTENCE.emptyTrash} />
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent tone="stop">
-            <AlertDialogHeader>
-              <AlertDialogTitle>Permanently delete all items?</AlertDialogTitle>
-              <AlertDialogDescription>This cannot be undone.</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction variant="danger" onClick={() => void handleEmptyTrash()}>
-                Delete all
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <TrashConfirm busy={emptyAction.busy} onConfirm={() => void handleEmptyTrash()} what="all">
+          <Button {...pendingButton(emptyAction.busy)} variant="danger">
+            Empty trash
+            <PendingLoader busy={emptyAction.busy} sentence={PENDING_SENTENCE.emptyTrash} />
+          </Button>
+        </TrashConfirm>
       </div>
 
       <div className="space-y-3">
@@ -123,7 +99,7 @@ export function TrashList({ items }: { items: TrashItems }) {
           />
         ))}
         {sortedStandaloneBits.map((bit) => (
-          <TrashGroup key={bit.id} bit={bit} kind="bit" />
+          <TrashGroup key={bit.id} bit={bit} isScratch={bit.parentId === inboxId} kind="bit" />
         ))}
       </div>
     </div>

@@ -4,8 +4,6 @@ import {
   motionDuration,
   motionOpacity,
   motionScale,
-  motionShadow,
-  motionSpring,
 } from "@/lib/animations/motion-language";
 
 export const searchOverlayVariants: Variants = {
@@ -35,15 +33,3 @@ export const bitDetailPopupVariants: Variants = {
     transition: { duration: motionDuration.modalExit, ease: "easeIn" },
   },
 };
-
-export const sidebarDragTargetRest = {
-  scale: 1,
-  boxShadow: motionShadow.none,
-} as const;
-
-export const sidebarDragTargetActive = {
-  scale: motionScale.sidebarDragTarget,
-  boxShadow: motionShadow.sidebarDragTarget,
-} as const;
-
-export const sidebarDragTargetTransition = motionSpring.scale;

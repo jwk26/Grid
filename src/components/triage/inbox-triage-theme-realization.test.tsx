@@ -81,9 +81,9 @@ it("keeps actual Finder and ordinary card identities across shared theme rerende
   const bit = scratch("finder-bit", "Finder Bit", 2000);
   const activate = vi.fn();
   const tree = <><NodeCard node={node} onClick={activate} presentation="inbox-explorer" />
-    <NodeCard node={{ ...node, id: "ordinary", title: "Ordinary Identity" }} onClick={activate} />
+    <NodeCard node={{ ...node, id: "ordinary", title: "Ordinary Identity" }} menu={{ onEdit: activate }} onClick={activate} />
     <BitCard bit={bit} parentColor="red" chunkStats={{ completed: 0, total: 0 }} onClick={activate} presentation="inbox-explorer" />
-    <BitCard aria-label="Ordinary Bit" bit={{ ...bit, id: "ordinary-bit", title: "Ordinary Bit", priority: "high" }} parentColor="red" chunkStats={{ completed: 1, total: 4 }} onClick={activate} /></>;
+    <BitCard aria-label="Ordinary Bit" bit={{ ...bit, id: "ordinary-bit", title: "Ordinary Bit", priority: "high" }} parentColor="red" chunkStats={{ completed: 1, total: 4 }} menu={{ onEdit: activate, parentLevel: 0 }} onClick={activate} /></>;
   const view = render(tree);
   const finder = screen.getByRole("button", { name: "Finder Identity" });
   const ordinary = screen.getByRole("button", { name: "Ordinary Identity" });
@@ -95,10 +95,9 @@ it("keeps actual Finder and ordinary card identities across shared theme rerende
     expect(screen.getByRole("button", { name: "Finder Identity" })).toBe(finder);
     expect(finder).toHaveAttribute("data-card-presentation", "inbox-explorer");
     expect(finder).toHaveClass("cursor-pointer");
-    expect(screen.queryByLabelText("Finder Identity options")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Ordinary Identity options")).toBeInTheDocument();
+    // Only the two ordinary cards have a menu.
+    expect(screen.getAllByRole("button", { name: /^Menu for/ })).toHaveLength(2);
     expect(actualBit).toHaveClass("cursor-default");
-    expect(screen.queryByLabelText("Finder Bit options")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Ordinary Identity" })).toBe(ordinary);
     expect(ordinary).toHaveAttribute("data-card-presentation", "default");
     expect(screen.getByText("Finder Bit").closest('[role="button"]')).toBe(actualBit);
@@ -107,7 +106,6 @@ it("keeps actual Finder and ordinary card identities across shared theme rerende
     expect(ordinaryBit).toHaveClass("cursor-grab");
     expect(within(ordinaryBit).getByText("high")).toBeInTheDocument();
     expect(within(ordinaryBit).getByText("1/4")).toBeInTheDocument();
-    expect(screen.getByLabelText("Ordinary Bit options")).toBeInTheDocument();
   }
   fireEvent.click(finder);
   expect(activate).toHaveBeenCalledOnce();
@@ -122,7 +120,8 @@ it("keeps actual Finder and ordinary card identities across shared theme rerende
       expect(rule).not.toContain("--grid-node-size:");
     }
   }
-});
+  // The file's first test also pays for its first drawing (mi-31).
+}, 20_000);
 
 describe("Inbox/Triage shared theme realization — L1", () => {
   it.each(["griddo", "neumorphism", "claymorphism", "retro-mac"])("retains a single semantic Pool tree under %s", theme => {
@@ -1109,10 +1108,13 @@ describe("External-removal panel long title and narrow Context (Task 179 Stage 4
   const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
 
   it("keeps an unbreakable destination title inside the panel in every theme (MI-4, shared rule)", () => {
-    const columnRules = [...css.matchAll(/([^{}]*\.external-removal-panel[^{}]*)\{([^{}]*)\}/g)].filter(([, , body]) => /grid-template-columns/.test(body));
+    // Rule by rule: one expression over the whole file takes seconds on a busy machine (Phase 60 mi-5).
+    const rules = css.split("}").map((rule) => rule.split("{").slice(-2));
+    const columnRules = rules.filter(([selector, body]) => selector.includes(".external-removal-panel") && body?.includes("grid-template-columns"));
     expect(columnRules.length, "only the shared panel rule sets its columns").toBe(1);
-    const wrapRules = [...css.matchAll(/([^{}]*\.external-removal-panel__(?:title|destination)[^{}]*)\{([^{}]*)\}/g)].filter(([, , body]) => /overflow-wrap/.test(body));
-    for (const [, , body] of wrapRules) expect(body).toContain("overflow-wrap: anywhere;");
+    const wrapRules = rules.filter(([selector, body]) => /\.external-removal-panel__(?:title|destination)/.test(selector) && body?.includes("overflow-wrap"));
+    expect(wrapRules).not.toHaveLength(0);
+    for (const [, body] of wrapRules) expect(body).toContain("overflow-wrap: anywhere;");
     expect(css).toMatch(/^\.external-removal-panel \{\s*grid-template-columns: minmax\(0, 1fr\);\s*\}/m);
     expect(css).toMatch(/^\.external-removal-panel__title,\s*\.external-removal-panel__destination \{\s*min-inline-size: 0;\s*overflow-wrap: anywhere;\s*\}/m);
   });

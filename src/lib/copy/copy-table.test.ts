@@ -3,7 +3,11 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DATE_NUMBER_ROWS } from "@/lib/locale/format-date-rows";
 import { COMMON_COPY, COMMON_ROWS } from "./common";
+import { PROMOTE_TOAST_COPY, PROMOTE_TOAST_ROWS, TOAST_PART_COPY, TOAST_PART_ROWS, TRASH_TOAST_COPY, TRASH_TOAST_ROWS } from "./feedback";
+import { GRID_COPY, GRID_COPY_ROWS } from "./grid";
+import { MENU_COPY, MENU_ROWS } from "./menu";
 import { countText } from "./resource";
+import { TRASH_COPY, TRASH_ROWS } from "./trash";
 
 // The copy table is the source of the resources' values (SPEC Copy and Localization "Resources"):
 // every moved row must render, from the resources, as the table writes it. Slot names inside `{…}`
@@ -69,11 +73,11 @@ describe("copy table: 날짜 · 숫자", () => {
 describe("copy table: 공통", () => {
   const rows = table.filter((row) => row.group === "공통");
   // Kept out: no 확정 yet, or the guide's demo step (user, 2026-12-19, Task 280 Q1).
-  const KEPT_OUT = ["공통-17", "공통-18", "공통-35", "공통-36", "공통-37", "공통-38", "공통-41"];
+  const KEPT_OUT = ["공통-18", "공통-35", "공통-36", "공통-37", "공통-38", "공통-41"];
 
   it("moves every row with a settled Korean value except the guide's demo step", () => {
     const moved = rows.filter((row) => row.settled !== "" && !KEPT_OUT.includes(row.id)).map((row) => row.id);
-    expect(moved).toHaveLength(36);
+    expect(moved).toHaveLength(37);
     expect(Object.keys(COMMON_ROWS).sort()).toEqual([...moved].sort());
     expect(rows.filter((row) => row.settled === "").map((row) => row.id)).toEqual(KEPT_OUT.filter((id) => id !== "공통-41"));
   });
@@ -94,6 +98,57 @@ describe("copy table: 공통", () => {
       expect(englishCell(value(en), typeof en === "string" ? en : countText(en, 1))).toBe(english);
     },
   );
+});
+
+describe("copy table: 메뉴", () => {
+  it.each(Object.entries(MENU_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(MENU_COPY[key].ko).toBe(row?.settled);
+    expect(row?.english).not.toBe("");
+    expect(MENU_COPY[key].en).toBe(row?.english);
+  });
+});
+
+describe("copy table: the Trash confirmations", () => {
+  it.each(Object.entries(TRASH_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(TRASH_COPY[key]).toEqual({ ko: row?.settled, en: row?.english });
+  });
+});
+
+describe("copy table: Grid 화면", () => {
+  it.each(Object.entries(GRID_COPY_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(GRID_COPY[key]).toEqual({ ko: row?.settled, en: row?.english });
+  });
+});
+
+describe("copy table: 알림(toast)", () => {
+  it.each(Object.entries(TOAST_PART_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(TOAST_PART_COPY[key].ko).toBe(row?.settled);
+    expect(row?.english).not.toBe("");
+    expect(TOAST_PART_COPY[key].en).toBe(row?.english);
+  });
+
+  it.each(Object.entries(PROMOTE_TOAST_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(PROMOTE_TOAST_COPY[key]).toEqual({ ko: row?.settled, en: row?.english });
+  });
+
+  // Phase 60, Task 286: Move to Trash and its Undo.
+  it("moves the rows Move to Trash and its Undo raise", () => {
+    expect(Object.keys(TRASH_TOAST_ROWS)).toEqual([
+      "알림-2", "알림-3", "알림-9", "알림-10", "알림-11", "휴지통-4", "휴지통-11", "상태-2",
+    ]);
+  });
+
+  it.each(Object.entries(TRASH_TOAST_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(TRASH_TOAST_COPY[key].ko).toBe(row?.settled);
+    expect(row?.english).not.toBe("");
+    expect(TRASH_TOAST_COPY[key].en).toBe(row?.english);
+  });
 });
 
 describe("English counts agree with their number", () => {

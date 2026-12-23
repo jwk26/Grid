@@ -27,7 +27,6 @@ describe("useBitDetailActions", () => {
   const dataStore = {
     updateBit: vi.fn().mockResolvedValue(undefined),
     updateNode: vi.fn().mockResolvedValue(undefined),
-    softDeleteBit: vi.fn().mockResolvedValue(undefined),
     promoteBitToNode: vi.fn(),
   } as unknown as DataStore;
 

@@ -1,6 +1,6 @@
-import { toastCopy } from "@/lib/copy/feedback";
-import { WriteOfflineError, WriteRejectedError } from "@/lib/db/write-errors";
+import { WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { getConnectionMonitor } from "@/lib/db/connection";
+import { toastCopy } from "@/lib/copy/feedback";
 import { markReported } from "@/lib/db/write-failure";
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -8,19 +8,21 @@ import { startOfDay, startOfToday } from "date-fns";
 import type { ComponentPropsWithoutRef, PropsWithChildren } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
+import { promoteBit } from "@/hooks/use-promote-bit";
+import { takeWindowFocus, wantWindowFocus } from "@/lib/bit-window-focus";
 import type { Bit, Chunk, Node } from "@/types";
 
 const closeMock = vi.hoisted(() => vi.fn());
 const showToastMock = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/feedback/toast", () => ({ showToast: showToastMock }));
+vi.mock("@/lib/feedback/toast", () => ({ showToast: showToastMock, showToastIn: showToastMock }));
 const useBitDetailMock = vi.hoisted(() => vi.fn());
 const updateBitMock = vi.hoisted(() => vi.fn(async () => undefined));
 const updateNodeMock = vi.hoisted(() => vi.fn(async () => undefined));
-const softDeleteBitMock = vi.hoisted(() => vi.fn(async () => undefined));
+const moveToTrashMock = vi.hoisted(() => vi.fn(async () => undefined));
+const updateChunkMock = vi.hoisted(() => vi.fn(async () => undefined));
 const promoteBitToNodeMock = vi.hoisted(() => vi.fn(async () => undefined));
 
 type DivProps = PropsWithChildren<ComponentPropsWithoutRef<"div">>;
-type ButtonProps = PropsWithChildren<ComponentPropsWithoutRef<"button">>;
 
 function MockFragment({ children }: PropsWithChildren) {
   return <>{children}</>;
@@ -28,14 +30,6 @@ function MockFragment({ children }: PropsWithChildren) {
 
 function MockDiv({ children, ...props }: DivProps) {
   return <div {...props}>{children}</div>;
-}
-
-function MockButton({ children, type = "button", ...props }: ButtonProps) {
-  return (
-    <button type={type} {...props}>
-      {children}
-    </button>
-  );
 }
 
 vi.mock("motion/react", () => ({
@@ -53,9 +47,14 @@ vi.mock("@/hooks/use-bit-detail-actions", () => ({
   useBitDetailActions: () => ({
     updateBit: updateBitMock,
     updateNode: updateNodeMock,
-    softDeleteBit: softDeleteBitMock,
-    promoteBitToNode: promoteBitToNodeMock,
+    moveToTrash: moveToTrashMock,
   }),
+}));
+
+vi.mock("@/hooks/use-chunk-actions", () => ({ useChunkActions: () => ({ updateChunk: updateChunkMock }) }));
+
+vi.mock("@/lib/db/datastore", () => ({
+  getDataStore: async () => ({ promoteBitToNode: promoteBitToNodeMock }),
 }));
 
 vi.mock("@/components/shared/deadline-conflict-modal", () => ({
@@ -78,14 +77,6 @@ vi.mock("@/components/shared/deadline-conflict-modal", () => ({
         </button>
       </div>
     ) : null,
-}));
-
-vi.mock("@/components/ui/dropdown-menu", () => ({
-  DropdownMenu: MockFragment,
-  DropdownMenuTrigger: MockFragment,
-  DropdownMenuContent: MockDiv,
-  DropdownMenuItem: MockButton,
-  DropdownMenuSeparator: MockDiv,
 }));
 
 vi.mock("@/components/ui/popover", () => ({
@@ -172,7 +163,7 @@ function createNode(overrides: Partial<Node> = {}): Node {
   };
 }
 
-function mockBitDetail(bit: Bit, chunks: Chunk[] = [], parentNode: Node | null = null) {
+function mockBitDetail(bit: Bit | null, chunks: Chunk[] = [], parentNode: Node | null = null) {
   useBitDetailMock.mockReturnValue({
     bit,
     chunks,
@@ -194,76 +185,90 @@ beforeEach(() => {
 });
 
 describe("BitDetailPopup", () => {
-  it("does not offer Promote to Node for an Inbox-parented Scratch with defensive Chunks", () => {
-    mockBitDetail(
-      createBit({ parentId: "inbox-node" }),
-      [createChunk()],
-      createNode({ id: "inbox-node", systemRole: "inbox", level: 0 }),
-    );
+  const more = () => screen.getByRole("button", { name: "More options", hidden: true });
+  const openMenu = () => fireEvent.pointerDown(more(), { button: 0, ctrlKey: false, pointerType: "mouse" });
+  const row = (name: RegExp) => screen.getByRole("menuitem", { name });
+  const promoteRow = () => row(/^프로젝트로 올리기/);
+  const trashRow = () => row(/^휴지통으로 이동/);
+  const reason = () => document.querySelector('[data-part="reason"]')?.textContent;
 
-    render(<BitDetailPopup />);
+  describe("the window's …", () => {
+    it("does not hand an open deadline question on to the next window", async () => {
+      mockBitDetail(createBit(), [], createNode({ level: 1, deadline: 1 }));
+      updateBitMock.mockRejectedValueOnce(Object.assign(new Error("late"), { name: "DeadlineConflictError" }));
+      const { rerender } = render(<BitDetailPopup />);
+      await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Today" })));
+      expect(screen.getByTestId("deadline-conflict-modal")).toBeInTheDocument();
+      useBitDetailMock.mockReturnValue({ bit: null, chunks: [], parentNode: null, isOpen: true, unavailable: false, close: closeMock });
+      rerender(<BitDetailPopup />);
+      expect(screen.queryByTestId("deadline-conflict-modal")).toBeNull();
+    });
 
-    expect(
-      screen.queryByRole("button", { name: "Promote to Node" }),
-    ).not.toBeInTheDocument();
-  });
+    it.each([
+      ["refused", new WriteRejectedError("rejected", { code: "rejected" }), true],
+      ["unknown and not kept", new WriteOutcomeUnknownError(false), true],
+      ["unknown", new WriteOutcomeUnknownError(null), false],
+    ])("keeps a step's title in its field when its save is %s", async (_name, error, stays) => {
+      mockBitDetail(createBit(), [createChunk({ title: "Step one" })], createNode({ level: 1 }));
+      updateChunkMock.mockRejectedValueOnce(markReported(error));
+      render(<BitDetailPopup />);
+      fireEvent.click(screen.getByText("Step one"));
+      const field = screen.getByDisplayValue("Step one");
+      fireEvent.change(field, { target: { value: "Typed" } });
+      await act(async () => void fireEvent.blur(field));
+      expect(screen.queryByDisplayValue("Typed") !== null).toBe(stays);
+    });
 
-  it("does not offer Promote to Node for an Inbox-parented Scratch with no Chunks", () => {
-    mockBitDetail(
-      createBit({ parentId: "inbox-node" }),
-      [],
-      createNode({ id: "inbox-node", systemRole: "inbox", level: 0 }),
-    );
+    it("does not stay open for the next Bit when its window went away", () => {
+      mockBitDetail(createBit(), [], createNode({ level: 1 }));
+      const { rerender } = render(<BitDetailPopup />);
+      openMenu();
+      expect(screen.getByRole("menu")).toBeInTheDocument();
+      useBitDetailMock.mockReturnValue({ bit: null, chunks: [], parentNode: null, isOpen: false, unavailable: false, close: closeMock });
+      rerender(<BitDetailPopup />);
+      mockBitDetail(createBit({ id: "other" }), [], createNode({ level: 1 }));
+      rerender(<BitDetailPopup />);
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
 
-    render(<BitDetailPopup />);
+    it.each([[[createChunk()]], [[]]])("is not there for an Inbox-parented Scratch (H21)", (chunks) => {
+      mockBitDetail(createBit({ parentId: "inbox-node" }), chunks, createNode({ id: "inbox-node", systemRole: "inbox", level: 0 }));
+      render(<BitDetailPopup />);
+      expect(screen.queryByRole("button", { name: "More options" })).not.toBeInTheDocument();
+    });
 
-    expect(screen.queryByRole("button", { name: "Promote to Node" })).not.toBeInTheDocument();
-  });
+    it("waits for the parent, which says what the Bit is", () => {
+      mockBitDetail(createBit({ parentId: "unresolved-parent" }), [createChunk()]);
+      render(<BitDetailPopup />);
+      expect(screen.queryByRole("button", { name: "More options" })).not.toBeInTheDocument();
+    });
 
-  it.each([0, 1])("offers Promote to Node for a Bit with no Chunks under a level-%i Node (P2)", (level) => {
-    mockBitDetail(createBit(), [], createNode({ level }));
+    it.each([
+      [0, "a"],
+      [1, "x".repeat(100)],
+    ])("holds Promote and Move to Trash, in the device language (level %i)", (level, title) => {
+      mockBitDetail(createBit({ title }), [], createNode({ level }));
+      render(<BitDetailPopup />);
+      openMenu();
+      expect(screen.getAllByRole("menuitem")).toEqual([promoteRow(), trashRow()]);
+      expect(promoteRow()).not.toHaveAttribute("aria-disabled");
+      expect(trashRow()).toHaveAttribute("data-variant", "danger");
+      expect(screen.getAllByRole("separator")).toHaveLength(1);
+    });
 
-    render(<BitDetailPopup />);
-
-    expect(screen.getByRole("button", { name: "Promote to Node" })).toBeInTheDocument();
-  });
-
-  it("does not offer Promote to Node for a Bit with no Chunks under a level-2 Node", () => {
-    mockBitDetail(createBit(), [], createNode({ level: 2 }));
-
-    render(<BitDetailPopup />);
-
-    expect(screen.queryByRole("button", { name: "Promote to Node" })).not.toBeInTheDocument();
-  });
-
-  it("does not offer Promote to Node for a Bit with no Chunks and a 101-character title", () => {
-    mockBitDetail(createBit({ title: "x".repeat(101) }), [], createNode({ level: 0 }));
-
-    render(<BitDetailPopup />);
-
-    expect(screen.queryByRole("button", { name: "Promote to Node" })).not.toBeInTheDocument();
-  });
-
-  it("hides Move to trash for an Inbox-parented Scratch (H21)", () => {
-    mockBitDetail(
-      createBit({ parentId: "inbox-node" }),
-      [],
-      createNode({ id: "inbox-node", systemRole: "inbox", level: 0 }),
-    );
-
-    render(<BitDetailPopup />);
-
-    expect(screen.queryByText("Move to trash")).not.toBeInTheDocument();
-  });
-
-  it("still offers Move to trash for an ordinary Bit", () => {
-    mockBitDetail(createBit(), [], createNode({ level: 1 }));
-
-    render(<BitDetailPopup />);
-
-    expect(screen.getByText("Move to trash")).toBeInTheDocument();
-    // The menu is mocked, so the item's own props reach the DOM: the danger item part (Task 282).
-    expect(screen.getByText("Move to trash").closest("button")).toHaveAttribute("variant", "danger");
+    it.each([
+      ["a title over the limit", "x".repeat(101), 1, "제목을 100자 이하로 줄여 주세요"],
+      ["a level 2 parent", "a", 2, "이미 가장 깊은 층이에요"],
+    ])("dims Promote with its reason for %s, and runs nothing", async (_case, title, level, why) => {
+      mockBitDetail(createBit({ title }), [], createNode({ level }));
+      render(<BitDetailPopup />);
+      openMenu();
+      expect(promoteRow()).toHaveAttribute("aria-disabled", "true");
+      expect(reason()).toBe(why);
+      await act(async () => void fireEvent.click(promoteRow()));
+      expect(promoteBitToNodeMock).not.toHaveBeenCalled();
+    });
   });
 
   it("renders nothing for an unavailable Bit (ST31)", () => {
@@ -281,44 +286,58 @@ describe("BitDetailPopup", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("shows the saved text when the same Bit is opened again, not what was typed before", () => {
+    mockBitDetail(createBit({ title: "Saved" }), [], createNode({ level: 1 }));
+    const { rerender } = render(<BitDetailPopup />);
+    const title = () => screen.getByLabelText<HTMLInputElement>("Bit title");
+    fireEvent.change(title(), { target: { value: "Typed, then rolled back" } });
+
+    useBitDetailMock.mockReturnValue({ bit: null, chunks: [], parentNode: null, isOpen: false, unavailable: false, close: closeMock });
+    rerender(<BitDetailPopup />);
+    mockBitDetail(createBit({ title: "Saved" }), [], createNode({ level: 1 }));
+    rerender(<BitDetailPopup />);
+
+    expect(title().value).toBe("Saved");
+  });
+
+  it("keeps what is typed while the same Bit's other fields change", () => {
+    mockBitDetail(createBit({ title: "Saved" }), [], createNode({ level: 1 }));
+    const { rerender } = render(<BitDetailPopup />);
+    fireEvent.change(screen.getByLabelText("Bit title"), { target: { value: "Typing" } });
+    mockBitDetail(createBit({ title: "Saved", priority: "high" }), [], createNode({ level: 1 }));
+    rerender(<BitDetailPopup />);
+    expect(screen.getByLabelText<HTMLInputElement>("Bit title").value).toBe("Typing");
+  });
+
   it("closes at once on Move to trash, before the server answers (Task 231)", async () => {
     mockBitDetail(createBit(), [], createNode({ level: 1 }));
-    softDeleteBitMock.mockImplementationOnce(() => new Promise<undefined>(() => undefined));
+    moveToTrashMock.mockImplementationOnce(() => new Promise<undefined>(() => undefined));
     closeMock.mockClear();
 
     render(<BitDetailPopup />);
-    fireEvent.click(screen.getByText("Move to trash"));
+    openMenu();
+    fireEvent.click(trashRow());
 
     expect(closeMock).toHaveBeenCalledTimes(1);
   });
 
   it("stays open on Move to trash while offline: the gate stops the write, nothing changes", async () => {
     mockBitDetail(createBit(), [], createNode({ level: 1 }));
-    softDeleteBitMock.mockRejectedValueOnce(markReported(new WriteOfflineError()));
     closeMock.mockClear();
     getConnectionMonitor().setForced("offline");
     try {
       render(<BitDetailPopup />);
-      fireEvent.click(screen.getByText("Move to trash"));
+      openMenu();
+    fireEvent.click(trashRow());
       await act(async () => {});
-      expect(softDeleteBitMock).toHaveBeenCalled();
+      expect(moveToTrashMock).toHaveBeenCalled();
       expect(closeMock).not.toHaveBeenCalled();
     } finally {
       getConnectionMonitor().setForced(null);
     }
   });
 
-  it("continues to offer Promote to Node for an ordinary eligible Bit with Chunks", () => {
-    mockBitDetail(createBit(), [createChunk()], createNode({ level: 1 }));
-
-    render(<BitDetailPopup />);
-
-    expect(
-      screen.getByRole("button", { name: "Promote to Node" }),
-    ).toBeInTheDocument();
-  });
-
-  it("Promote to Node waits for the answer: busy at once, the loader after 300 ms, the popup closes at the answer (group 3)", async () => {
+  it("Promote to Node waits for the answer: busy at once, the loader after 300 ms (group 3)", async () => {
     vi.useFakeTimers();
     try {
       mockBitDetail(createBit(), [createChunk()], createNode({ level: 1 }));
@@ -331,11 +350,12 @@ describe("BitDetailPopup", () => {
       closeMock.mockClear();
 
       render(<BitDetailPopup />);
+      openMenu();
       await act(async () => {
-        fireEvent.click(screen.getByRole("button", { name: "Promote to Node" }));
+        fireEvent.click(promoteRow());
       });
 
-      const trigger = screen.getByRole("button", { name: "More options" });
+      const trigger = more();
       expect(trigger).toHaveAttribute("aria-busy", "true");
       expect(closeMock).not.toHaveBeenCalled();
       expect(within(trigger).queryByRole("img")).not.toBeInTheDocument();
@@ -348,7 +368,9 @@ describe("BitDetailPopup", () => {
       await act(async () => {
         release();
       });
-      expect(closeMock).toHaveBeenCalledTimes(1);
+      // The window goes with its Bit, never by itself: by now it may show another one.
+      expect(trigger).not.toHaveAttribute("aria-disabled");
+      expect(closeMock).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
     }
@@ -361,49 +383,508 @@ describe("BitDetailPopup", () => {
     showToastMock.mockClear();
 
     render(<BitDetailPopup />);
+    openMenu();
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Promote to Node" }));
+      fireEvent.click(promoteRow());
     });
 
-    expect(showToastMock).toHaveBeenCalledWith(toastCopy.promoteFailed, "Plan");
+    expect(showToastMock).toHaveBeenCalledWith("ko", expect.objectContaining({ key: "promote-failed" }), "Plan");
     expect(closeMock).not.toHaveBeenCalled();
   });
 
-  it("does not offer Promote to Node for a Bit whose title is over the Node limit", () => {
-    mockBitDetail(
-      createBit({ title: "x".repeat(101) }),
-      [createChunk()],
-      createNode({ level: 1 }),
-    );
-
+  it("shows a promotion that the Bit's card started as busy, and does not send it again", async () => {
+    const bit = createBit();
+    mockBitDetail(bit, [createChunk()], createNode({ level: 1 }));
+    let release!: () => void;
+    promoteBitToNodeMock.mockClear();
+    promoteBitToNodeMock.mockImplementationOnce(() => new Promise<undefined>((resolve) => (release = () => resolve(undefined))));
     render(<BitDetailPopup />);
 
-    expect(screen.queryByRole("button", { name: "Promote to Node" })).not.toBeInTheDocument();
+    let promoted!: Promise<boolean>;
+    await act(async () => void (promoted = promoteBit(bit)));
+    // Busy, but still where the focus can be; it opens no menu.
+    expect(more()).toBeEnabled();
+    expect(more()).toHaveAttribute("aria-disabled", "true");
+    openMenu();
+    expect(screen.queryByRole("menu")).toBeNull();
+    fireEvent.keyDown(more(), { key: "Enter" });
+    expect(screen.queryByRole("menu")).toBeNull();
+    await act(async () => {
+      release();
+      await promoted;
+    });
+    expect(promoteBitToNodeMock).toHaveBeenCalledOnce();
+    openMenu();
+    expect(screen.getByRole("menu")).toBeInTheDocument();
   });
 
-  it("offers Promote to Node for a Bit whose title is exactly at the Node limit", () => {
-    mockBitDetail(
-      createBit({ title: "x".repeat(100) }),
-      [createChunk()],
-      createNode({ level: 1 }),
-    );
+  describe("opened by a menu's Edit", () => {
+    const focusedTitle = () => document.activeElement === screen.queryByLabelText("Bit title");
 
+    it("focuses the title once the Bit is read, and only that time", () => {
+      const bit = createBit();
+      wantWindowFocus(bit.id, "title");
+      mockBitDetail(null, [], null);
+      const view = render(<BitDetailPopup />);
+      mockBitDetail(bit, [], createNode({}));
+      view.rerender(<BitDetailPopup />);
+      expect(focusedTitle()).toBe(true);
+      view.unmount();
+      render(<BitDetailPopup />);
+      expect(focusedTitle()).toBe(false);
+    });
+
+    it("gives the focus back to what had it when the window closes", () => {
+      const bit = createBit();
+      const popup = () => (
+        <>
+          <button type="button">card</button>
+          <BitDetailPopup />
+        </>
+      );
+      mockBitDetail(null, [], null);
+      const { rerender } = render(popup());
+      screen.getByRole("button", { name: "card" }).focus();
+      wantWindowFocus(bit.id, "title");
+      mockBitDetail(bit, [], createNode({}));
+      rerender(popup());
+      expect(focusedTitle()).toBe(true);
+      mockBitDetail(null, [], null);
+      rerender(popup());
+      expect(screen.getByRole("button", { name: "card" })).toHaveFocus();
+    });
+
+    it("takes the focus itself when it was opened by Enter, and gives it to the Grid's stop when the card is gone", () => {
+      const bit = createBit();
+      const page = (card: boolean) => (
+        <>
+          {card ? <button type="button">card</button> : <div data-grid-stop="" data-testid="cell" tabIndex={0} />}
+          <BitDetailPopup />
+        </>
+      );
+      mockBitDetail(null, [], null);
+      const { rerender } = render(page(true));
+      screen.getByRole("button", { name: "card" }).focus();
+      wantWindowFocus(bit.id, "window");
+      mockBitDetail(bit, [], createNode({}));
+      rerender(page(true));
+      expect(screen.getByRole("dialog")).toHaveFocus();
+      useBitDetailMock.mockReturnValue({ bit: null, chunks: [], parentNode: null, isOpen: false, close: closeMock });
+      rerender(page(false));
+      expect(screen.getByTestId("cell")).toHaveFocus();
+    });
+
+    it("leaves the focus where the user has moved it when the window closes by itself", () => {
+      const bit = createBit();
+      const page = () => (
+        <>
+          <button type="button">card</button>
+          <input aria-label="search" />
+          <BitDetailPopup />
+        </>
+      );
+      mockBitDetail(null, [], null);
+      const { rerender } = render(page());
+      screen.getByRole("button", { name: "card" }).focus();
+      wantWindowFocus(bit.id, "title");
+      mockBitDetail(bit, [], createNode({}));
+      rerender(page());
+      screen.getByLabelText("search").focus();
+      mockBitDetail(null, [], null);
+      rerender(page());
+      expect(screen.getByLabelText("search")).toHaveFocus();
+    });
+
+    it("leaves the title of another Bit alone, and forgets the wish", () => {
+      const bit = createBit({ id: "other" });
+      wantWindowFocus("wanted", "title");
+      mockBitDetail(bit, [], createNode({}));
+      render(<BitDetailPopup />);
+      expect(focusedTitle()).toBe(false);
+      expect(takeWindowFocus("wanted")).toBeNull();
+    });
+  });
+
+  describe("Esc closes one thing (mi-4)", () => {
+    const escape = (from: Element = screen.getByRole("dialog"), init = {}) => fireEvent.keyDown(from, { key: "Escape", ...init });
+
+    beforeEach(() => mockBitDetail(createBit(), [createChunk({ title: "Step one" })], createNode({ level: 1 })));
+
+    it("closes the window, but not again and again while the key is held", () => {
+      render(<BitDetailPopup />);
+      escape(undefined, { repeat: true });
+      expect(closeMock).not.toHaveBeenCalled();
+      escape();
+      expect(closeMock).toHaveBeenCalledOnce();
+    });
+
+    it("closes the open menu alone", () => {
+      render(<BitDetailPopup />);
+      openMenu();
+      escape(screen.getByRole("menu"));
+      expect(screen.queryByRole("menu")).toBeNull();
+      expect(closeMock).not.toHaveBeenCalled();
+      escape();
+      expect(closeMock).toHaveBeenCalledOnce();
+    });
+
+    it("leaves a press that something over the window took, whenever it listens", () => {
+      render(<BitDetailPopup />);
+      const take = (event: Event) => event.preventDefault();
+      document.addEventListener("keydown", take);
+      escape();
+      document.removeEventListener("keydown", take);
+      expect(closeMock).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["the Add step field", () => fireEvent.click(screen.getByRole("button", { name: "New" })), () => screen.getByPlaceholderText("Step name...")],
+      ["a step's title edit", () => fireEvent.click(screen.getByText("Step one")), () => screen.getByDisplayValue("Step one")],
+    ])("ends %s alone, saves nothing and puts the focus on the window", (_name, begin, field) => {
+      render(<BitDetailPopup />);
+      begin();
+      const input = field();
+      fireEvent.change(input, { target: { value: "typed" } });
+      escape(input);
+      expect(screen.queryByDisplayValue("typed")).toBeNull();
+      expect(closeMock).not.toHaveBeenCalled();
+      act(() => void vi.advanceTimersByTime(10));
+      expect(screen.getByRole("dialog")).toHaveFocus();
+    });
+
+    it("closes the window after the steps vanished under a drag", async () => {
+      const { rerender } = render(<BitDetailPopup />);
+      await act(async () => {
+        fireEvent.pointerDown(screen.getByRole("button", { name: "Drag to reorder" }), { button: 0, isPrimary: true, clientX: 5, clientY: 5 });
+        fireEvent.pointerMove(document, { clientX: 5, clientY: 40 });
+        vi.advanceTimersByTime(50);
+      });
+      mockBitDetail(createBit(), [], createNode({ level: 1 }));
+      rerender(<BitDetailPopup />);
+      escape(document.body, { code: "Escape" });
+      expect(closeMock).toHaveBeenCalledOnce();
+    });
+
+    it("cancels a step's drag by mouse alone", async () => {
+      render(<BitDetailPopup />);
+      const handle = screen.getByRole("button", { name: "Drag to reorder" });
+      await act(async () => {
+        fireEvent.pointerDown(handle, { button: 0, isPrimary: true, clientX: 5, clientY: 5 });
+        fireEvent.pointerMove(document, { clientX: 5, clientY: 40 });
+        vi.advanceTimersByTime(50);
+      });
+      escape(document.body, { code: "Escape" });
+      expect(closeMock).not.toHaveBeenCalled();
+      await act(async () => void vi.advanceTimersByTime(50));
+      escape(document.body, { code: "Escape" });
+      expect(closeMock).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("what is being typed when the window closes (mi-27)", () => {
+    const saved = createBit({ title: "Saved", description: "Old" });
+    const gone = (over = {}) => useBitDetailMock.mockReturnValue({ bit: null, chunks: [], parentNode: null, isOpen: false, unavailable: false, close: closeMock, ...over });
+    const typed = () => {
+      mockBitDetail(saved, [], createNode({ level: 1 }));
+      const view = render(<BitDetailPopup />);
+      fireEvent.change(screen.getByLabelText("Bit title"), { target: { value: " Typed " } });
+      return view;
+    };
+
+    it("is saved however it closed, once", () => {
+      const { rerender } = typed();
+      fireEvent.change(screen.getByLabelText("Description"), { target: { value: "New" } });
+      gone();
+      rerender(<BitDetailPopup />);
+      rerender(<BitDetailPopup />);
+      expect(updateBitMock.mock.calls).toEqual([[saved.id, { title: "Typed" }], [saved.id, { description: "New" }]]);
+    });
+
+    it("is saved to its own Bit when another one opens", () => {
+      const { rerender } = typed();
+      mockBitDetail(createBit({ id: "other", title: "Other" }), [], createNode({ level: 1 }));
+      rerender(<BitDetailPopup />);
+      expect(updateBitMock).toHaveBeenCalledExactlyOnceWith(saved.id, { title: "Typed" });
+    });
+
+    it("is not saved again after the field was left", () => {
+      const { rerender } = typed();
+      fireEvent.blur(screen.getByLabelText("Bit title"));
+      expect(updateBitMock).toHaveBeenCalledOnce();
+      gone();
+      rerender(<BitDetailPopup />);
+      expect(updateBitMock).toHaveBeenCalledOnce();
+    });
+
+    it("is not saved again after the description was left", () => {
+      const { rerender } = typed();
+      const field = screen.getByLabelText("Description");
+      fireEvent.change(field, { target: { value: "New" } });
+      fireEvent.blur(field);
+      fireEvent.blur(screen.getByLabelText("Bit title"));
+      updateBitMock.mockClear();
+      gone();
+      rerender(<BitDetailPopup />);
+      expect(updateBitMock).not.toHaveBeenCalled();
+    });
+
+    it("writes nothing for a field that was left as it was, though the Bit has changed since", () => {
+      mockBitDetail(saved, [], createNode({ level: 1 }));
+      const { rerender } = render(<BitDetailPopup />);
+      mockBitDetail({ ...saved, title: "Newer", description: "Newer text" }, [], createNode({ level: 1 }));
+      rerender(<BitDetailPopup />);
+      fireEvent.blur(screen.getByLabelText("Bit title"));
+      fireEvent.blur(screen.getByLabelText("Description"));
+      expect(updateBitMock).not.toHaveBeenCalled();
+      expect(screen.getByLabelText("Bit title")).toHaveValue("Newer");
+      expect(screen.getByLabelText("Description")).toHaveValue("Newer text");
+    });
+
+    it.each([["Bit title", "Typed"], ["Description", "Typed text"]])("is still to be saved after its save was refused (%s)", async (label, value) => {
+      mockBitDetail(saved, [], createNode({ level: 1 }));
+      const { rerender } = render(<BitDetailPopup />);
+      const field = screen.getByLabelText(label);
+      updateBitMock.mockRejectedValueOnce(markReported(new Error("refused")));
+      fireEvent.change(field, { target: { value } });
+      await act(async () => void fireEvent.blur(field));
+      expect(field).toHaveValue(value);
+      updateBitMock.mockClear();
+      updateBitMock.mockRejectedValueOnce(markReported(new Error("refused again")));
+      await act(async () => void fireEvent.blur(field));
+      expect(field).toHaveValue(value);
+      expect(updateBitMock).toHaveBeenCalledOnce();
+      updateBitMock.mockClear();
+      gone();
+      rerender(<BitDetailPopup />);
+      expect(updateBitMock).toHaveBeenCalledOnce();
+    });
+
+    describe("while a save is on its way", () => {
+      const answers: { resolve: () => void; reject: (error: Error) => void }[] = [];
+      const title = () => screen.getByLabelText("Bit title");
+      const type = (value: string) => fireEvent.change(title(), { target: { value } });
+      // As the store does: the new title shows at once, and the old one comes back with a refusal.
+      const shows = (view: { rerender: (ui: React.ReactElement) => void }, over: Partial<Bit>) => {
+        mockBitDetail({ ...saved, ...over }, [], createNode({ level: 1 }));
+        view.rerender(<BitDetailPopup />);
+      };
+      const refused = () => markReported(new Error("refused"));
+      const sent = () => updateBitMock.mock.calls.map((call) => (call as unknown[])[1]);
+      const close = (view: { rerender: (ui: React.ReactElement) => void }) => {
+        gone();
+        view.rerender(<BitDetailPopup />);
+      };
+      beforeEach(() => {
+        answers.length = 0;
+        updateBitMock.mockImplementation(() => new Promise<undefined>((resolve, reject) => answers.push({ resolve: () => resolve(undefined), reject })));
+      });
+      afterEach(() => void updateBitMock.mockImplementation(async () => undefined));
+
+      it("sends nothing twice when the field is left again or the window closes", () => {
+        const view = typed();
+        fireEvent.blur(title());
+        shows(view, { title: "Typed" });
+        fireEvent.blur(title());
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }]);
+      });
+
+      it("forgets an earlier text that is refused after a newer one was typed", async () => {
+        const view = typed();
+        fireEvent.blur(title());
+        shows(view, { title: "Typed" });
+        type("Newer");
+        fireEvent.blur(title());
+        shows(view, { title: "Newer" });
+        await act(async () => answers[0].reject(refused()));
+        await act(async () => answers[1].resolve());
+        expect(title()).toHaveValue("Newer");
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }, { title: "Newer" }]);
+      });
+
+      it("keeps a refused text that was typed away and back meanwhile", async () => {
+        const view = typed();
+        fireEvent.blur(title());
+        shows(view, { title: "Typed" });
+        type(" Typedx");
+        type(" Typed ");
+        fireEvent.blur(title());
+        await act(async () => answers[0].reject(refused()));
+        shows(view, { title: "Saved" });
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }, { title: "Typed" }]);
+      });
+
+      it.each([["without its space", "Typed"], ["emptied", ""]])("keeps a refused text that was edited meanwhile with nothing new to save (%s)", async (_case, value) => {
+        const view = typed();
+        fireEvent.blur(title());
+        shows(view, { title: "Typed" });
+        type(value);
+        fireEvent.blur(title());
+        await act(async () => answers[0].reject(refused()));
+        shows(view, { title: "Saved" });
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }, { title: "Typed" }]);
+      });
+
+      it("sends the first title when it is typed again after another was saved", async () => {
+        const view = typed();
+        fireEvent.blur(title());
+        shows(view, { title: "Typed" });
+        await act(async () => answers[0].resolve());
+        type("Saved");
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }, { title: "Saved" }]);
+      });
+
+      it("sends the title typed back while an earlier text may still arrive", async () => {
+        const view = typed();
+        fireEvent.blur(title());
+        // The store shows the old title again while it finds out.
+        shows(view, { title: "Saved" });
+        type("Saved");
+        fireEvent.blur(title());
+        await act(async () => answers[0].reject(markReported(new WriteOutcomeUnknownError(false))));
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }, { title: "Saved" }]);
+      });
+
+      it.each([
+        ["after", false],
+        ["before", true],
+      ])("sends nothing for the old title typed back %s a refusal of another", async (_when, early) => {
+        const view = typed();
+        fireEvent.blur(title());
+        if (early) type("Other");
+        await act(async () => answers[0].reject(refused()));
+        if (!early) type("Other");
+        type("Saved");
+        fireEvent.blur(title());
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }]);
+      });
+
+      it("writes nothing over a newer title when what was typed was undone", () => {
+        const view = typed();
+        type("Saved");
+        shows(view, { title: "Newer" });
+        close(view);
+        expect(sent()).toEqual([]);
+      });
+
+      it.each([
+        ["saved", () => answers[0].resolve()],
+        ["unknown", () => answers[0].reject(markReported(new WriteOutcomeUnknownError(null)))],
+      ])("ends with the answer: what is %s is an untouched field again", async (_answer, give) => {
+        const view = typed();
+        fireEvent.blur(title());
+        shows(view, { title: "Typed" });
+        await act(async () => give());
+        shows(view, { title: "Newer" });
+        fireEvent.blur(title());
+        expect(title()).toHaveValue("Newer");
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }]);
+      });
+
+      it("sends nothing to a Bit that its own menu moves to Trash", async () => {
+        const view = typed();
+        openMenu();
+        await act(async () => void fireEvent.click(trashRow()));
+        close(view);
+        expect(moveToTrashMock).toHaveBeenCalledOnce();
+        expect(sent()).toEqual([]);
+      });
+
+      it.each([true, null])("never sends an unknown outcome again (kept: %s)", async (kept) => {
+        const view = typed();
+        fireEvent.blur(title());
+        await act(async () => answers[0].reject(markReported(new WriteOutcomeUnknownError(kept))));
+        fireEvent.blur(title());
+        close(view);
+        expect(sent()).toEqual([{ title: "Typed" }]);
+      });
+
+      it("sends a text that did not arrive when it is left again (kept: false)", async () => {
+        typed();
+        fireEvent.blur(title());
+        await act(async () => answers[0].reject(markReported(new WriteOutcomeUnknownError(false))));
+        fireEvent.blur(title());
+        expect(sent()).toHaveLength(2);
+      });
+
+      it("closes an emptied description at once, not under what is typed there later", async () => {
+        typed();
+        fireEvent.change(screen.getByLabelText("Description"), { target: { value: "" } });
+        fireEvent.blur(screen.getByLabelText("Description"));
+        fireEvent.click(screen.getByRole("button", { name: "Add description" }));
+        fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Again" } });
+        await act(async () => answers.at(-1)!.resolve());
+        expect(screen.getByLabelText("Description")).toHaveValue("Again");
+      });
+    });
+
+    it("does not come back to another Bit's window when its save is refused late", async () => {
+      const { rerender } = typed();
+      let refuse!: (error: Error) => void;
+      updateBitMock.mockImplementationOnce(() => new Promise((_resolve, reject) => (refuse = reject)));
+      fireEvent.blur(screen.getByLabelText("Bit title"));
+      mockBitDetail(createBit({ id: "other", title: "Other" }), [], createNode({ level: 1 }));
+      rerender(<BitDetailPopup />);
+      await act(async () => refuse(markReported(new Error("refused"))));
+      updateBitMock.mockClear();
+      gone();
+      rerender(<BitDetailPopup />);
+      expect(updateBitMock).not.toHaveBeenCalled();
+    });
+
+    it("cannot be a description too long to save", () => {
+      typed();
+      expect(screen.getByLabelText("Description")).toHaveAttribute("maxlength", "1000");
+    });
+
+    it.each([["", "an empty title"], ["Saved", "the saved title"]])("sends nothing for %j, %s", (value) => {
+      const { rerender } = typed();
+      fireEvent.change(screen.getByLabelText("Bit title"), { target: { value } });
+      gone();
+      rerender(<BitDetailPopup />);
+      expect(updateBitMock).not.toHaveBeenCalled();
+    });
+
+    it("sends nothing for a Bit that went away under it", () => {
+      const { rerender } = typed();
+      gone({ isOpen: true, unavailable: true });
+      rerender(<BitDetailPopup />);
+      gone();
+      rerender(<BitDetailPopup />);
+      expect(updateBitMock).not.toHaveBeenCalled();
+    });
+  });
+
+  it("acts once for a held key on any of its buttons, but not in its fields (mi-15)", () => {
+    mockBitDetail(createBit(), [createChunk({ title: "Step one" })], createNode({ level: 1 }));
     render(<BitDetailPopup />);
-
-    expect(screen.getByRole("button", { name: "Promote to Node" })).toBeInTheDocument();
+    const isTaken = (element: Element, key: string) => {
+      fireEvent.keyDown(element, { key });
+      const taken = !fireEvent.keyDown(element, { key, repeat: true });
+      fireEvent.keyUp(element, { key });
+      return taken;
+    };
+    // The checkbox handles the key itself, so count what it does.
+    const step = screen.getByRole("checkbox");
+    fireEvent.keyDown(step, { key: " " });
+    fireEvent.keyDown(step, { key: " ", repeat: true });
+    fireEvent.keyDown(step, { key: " ", repeat: true });
+    fireEvent.keyUp(step, { key: " " });
+    expect(updateChunkMock).toHaveBeenCalledOnce();
+    expect(isTaken(screen.getByLabelText("Bit title"), " ")).toBe(false);
+    for (const name of [/^Mark as complete/, /^Priority/, "Today", "New", "More options"]) {
+      expect(isTaken(screen.getByRole("button", { name }), "Enter")).toBe(true);
+    }
   });
 
-  it("waits for a confirmed ordinary parent identity before offering Promote to Node", () => {
-    mockBitDetail(createBit({ parentId: "unresolved-parent" }), [createChunk()]);
-
-    render(<BitDetailPopup />);
-
-    expect(
-      screen.queryByRole("button", { name: "Promote to Node" }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("keeps a stable description shell when entering edit mode", () => {
+  it("keeps a stable description shell while the description is edited", () => {
     mockBitDetail(createBit({ description: "" }));
 
     render(<BitDetailPopup />);
@@ -558,6 +1039,74 @@ describe("BitDetailPopup", () => {
       { deadline: nextDeadline, deadlineAllDay: true },
       { extendParent: true },
     );
+  });
+
+  it("does not ask about a late refusal over another Bit, and tells it in a toast", async () => {
+    let refuse!: (error: Error) => void;
+    updateBitMock.mockReturnValueOnce(new Promise<undefined>((_resolve, reject) => (refuse = reject)));
+    const parent = createNode({ deadline: new Date(2026, 3, 12, 9, 30).getTime() });
+    const deadline = new Date(2026, 3, 10, 9, 30).getTime();
+    mockBitDetail(createBit({ title: "First", deadline }), [], parent);
+    const { rerender } = render(<BitDetailPopup />);
+    fireEvent.click(screen.getByRole("button", { name: "Choose April 13" }));
+    mockBitDetail(createBit({ id: "bit-2", title: "Second", deadline }), [], parent);
+    rerender(<BitDetailPopup />);
+    await act(async () => refuse(Object.assign(new Error("Deadline conflict"), { name: "DeadlineConflictError" })));
+
+    expect(screen.queryByTestId("deadline-conflict-modal")).not.toBeInTheDocument();
+    expect(showToastMock).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackDeadline, "First");
+  });
+
+  it("sends the answer to its deadline question once, again after a refusal, and closes no later question", async () => {
+    const conflict = () => Object.assign(new Error("Deadline conflict"), { name: "DeadlineConflictError" });
+    const parent = createNode({ deadline: new Date(2026, 3, 12, 9, 30).getTime() });
+    mockBitDetail(createBit({ deadline: new Date(2026, 3, 10, 9, 30).getTime() }), [], parent);
+    render(<BitDetailPopup />);
+    const ask = async () => {
+      updateBitMock.mockRejectedValueOnce(conflict());
+      await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Choose April 13" })));
+      updateBitMock.mockClear();
+    };
+    const update = () => fireEvent.click(screen.getByRole("button", { name: "Update parent" }));
+
+    await ask();
+    updateBitMock.mockRejectedValueOnce(markReported(new WriteRejectedError("rejected", { code: "rejected" })));
+    await act(async () => void update());
+    let answer!: () => void;
+    updateBitMock.mockReturnValueOnce(new Promise<undefined>((resolve) => (answer = () => resolve(undefined))));
+    update();
+    update();
+    expect(updateBitMock).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel change" }));
+    await ask();
+    await act(async () => answer());
+    expect(screen.getByTestId("deadline-conflict-modal")).toBeInTheDocument();
+  });
+
+  it("lets an earlier Bit's refusal send the answer about this one no second time", async () => {
+    const parent = createNode({ deadline: new Date(2026, 3, 12, 9, 30).getTime() });
+    const deadline = new Date(2026, 3, 10, 9, 30).getTime();
+    const update = () => fireEvent.click(screen.getByRole("button", { name: "Update parent" }));
+    const ask = async () => {
+      updateBitMock.mockRejectedValueOnce(Object.assign(new Error("Deadline conflict"), { name: "DeadlineConflictError" }));
+      await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Choose April 13" })));
+    };
+    mockBitDetail(createBit({ deadline }), [], parent);
+    const { rerender } = render(<BitDetailPopup />);
+    await ask();
+    let refuse!: (error: Error) => void;
+    updateBitMock.mockReturnValueOnce(new Promise<undefined>((_resolve, reject) => (refuse = reject)));
+    update();
+    mockBitDetail(createBit({ id: "bit-2", deadline }), [], parent);
+    rerender(<BitDetailPopup />);
+    await ask();
+    updateBitMock.mockClear();
+    updateBitMock.mockReturnValue(new Promise<undefined>(() => undefined));
+    update();
+    await act(async () => refuse(markReported(new WriteRejectedError("rejected", { code: "rejected" }))));
+    update();
+    expect(updateBitMock).toHaveBeenCalledTimes(1);
+    updateBitMock.mockReset().mockResolvedValue(undefined);
   });
 
   it("leaves a refused deadline change to the store's toast: no conflict modal, no unhandled rejection", async () => {

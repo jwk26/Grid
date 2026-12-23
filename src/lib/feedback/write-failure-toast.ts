@@ -1,6 +1,7 @@
-import { toastCopy } from "@/lib/copy/feedback";
+import { toastCopy, trashToastRows } from "@/lib/copy/feedback";
 import type { WriteFailure } from "@/lib/db/write-failure";
-import { showToast } from "@/lib/feedback/toast";
+import { showToast, showToastIn } from "@/lib/feedback/toast";
+import { useLocaleStore } from "@/stores/locale-store";
 
 /**
  * The toast for an ordinary write the store rolled back (SPEC §Toasts, Use (1); §Feedback copy).
@@ -25,8 +26,11 @@ export function reportWriteFailure(failure: WriteFailure): void {
       return showToast(toastCopy.rolledBackCompletion, title);
     case "create":
       return showToast(toastCopy.rolledBackCreate, title);
-    case "trash":
-      return showToast(toastCopy.rolledBackTrash, title);
+    case "trash": {
+      // In the device language and under its own key (SPEC §Copy and Localization "Language").
+      const { language } = useLocaleStore.getState();
+      return showToastIn(language, trashToastRows(language).rolledBack, title);
+    }
     case "archive":
       return showToast(toastCopy.rolledBackArchive, title);
   }

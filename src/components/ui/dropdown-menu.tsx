@@ -4,13 +4,11 @@ import * as React from "react"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { createMenuItem, dropKeyRepeats, KEEP_INSIDE_MENU, MENU_CONTENT_CLASS, MENU_EDGE } from "./menu-part"
 
-// The menu part (DESIGN_TOKENS Visual Stage Contract "Fixed `data-*` slots"; Task 282): the content
-// is `data-surface="menu"`, each row `data-part="item"` with `data-variant="danger"`, `data-dim`
-// (with an optional `data-part="reason"` line) and Radix's own `data-disabled` and
-// `data-highlighted`. The look lives in `src/app/parts.css`, keyed by these slots; the classes left
-// here are Radix layout and motion only. The checkbox, radio, label, shortcut and sub-menu exports
-// of the shadcn file had no caller and went with Task 282.
+// The menu part opened by a button (`menu-part.tsx` holds what it shares with the context menu).
+// The checkbox, radio, label, shortcut and sub-menu exports of the shadcn file had no caller and went
+// with Task 282.
 
 function DropdownMenu({
   ...props
@@ -19,97 +17,63 @@ function DropdownMenu({
 }
 
 function DropdownMenuTrigger({
+  onKeyDown,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
   return (
     <DropdownMenuPrimitive.Trigger
       data-slot="dropdown-menu-trigger"
+      onKeyDown={(event) => {
+        dropKeyRepeats(event)
+        onKeyDown?.(event)
+      }}
       {...props}
     />
   )
 }
 
+/**
+ * Puts the focus on the first row. Radix does so only when it has heard a key, and in the app, whose root is
+ * the document, the Grid hears the key first: its menu was open before Radix knew. Radix takes the handler,
+ * though its types leave it out.
+ */
+const FOCUS_FIRST_ROW = {
+  onOpenAutoFocus: (event: Event) => {
+    event.preventDefault()
+    ;(event.currentTarget as HTMLElement).querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true })
+  },
+} as object
+
 function DropdownMenuContent({
   className,
   sideOffset = 4,
+  openedByKey = false,
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Content> & { openedByKey?: boolean }) {
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         data-slot="dropdown-menu-content"
         data-surface="menu"
         sideOffset={sideOffset}
+        collisionPadding={MENU_EDGE}
         className={cn(
-          "z-50 max-h-(--radix-dropdown-menu-content-available-height) origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          "max-h-(--radix-dropdown-menu-content-available-height) origin-(--radix-dropdown-menu-content-transform-origin)",
+          MENU_CONTENT_CLASS,
           className
         )}
+        {...KEEP_INSIDE_MENU}
+        {...(openedByKey ? FOCUS_FIRST_ROW : undefined)}
         {...props}
       />
     </DropdownMenuPrimitive.Portal>
   )
 }
 
-type DropdownMenuItemProps = React.ComponentProps<typeof DropdownMenuPrimitive.Item> & {
-  variant?: "danger"
-  /** Shown but not available: dimmed, focusable, and it runs nothing. */
-  dim?: boolean
-  /** A line under the label that says why (the `reason` part). */
-  reason?: React.ReactNode
-}
+const DropdownMenuItem = createMenuItem(DropdownMenuPrimitive.Item, "dropdown-menu-item")
 
-function DropdownMenuItem({
-  className,
-  variant,
-  dim = false,
-  reason,
-  children,
-  onSelect,
-  onClick,
-  ...props
-}: DropdownMenuItemProps) {
-  // The reason describes the row; it is not part of its name (stage 1 review 9).
-  const reasonId = React.useId()
-  return (
-    <DropdownMenuPrimitive.Item
-      data-slot="dropdown-menu-item"
-      data-part="item"
-      data-variant={variant}
-      data-dim={dim ? "" : undefined}
-      aria-disabled={dim ? true : undefined}
-      aria-describedby={reason === undefined ? undefined : reasonId}
-      className={className}
-      onSelect={(event) => {
-        if (dim) {
-          // A dim item keeps the menu open and runs nothing (Task 282 work-plan review 8).
-          event.preventDefault()
-          return
-        }
-        onSelect?.(event)
-      }}
-      onClick={(event) => {
-        if (dim) return
-        onClick?.(event)
-      }}
-      {...props}
-    >
-      {children}
-      {reason === undefined ? null : <span id={reasonId} aria-hidden="true" data-part="reason">{reason}</span>}
-    </DropdownMenuPrimitive.Item>
-  )
-}
-
-function DropdownMenuSeparator({
-  className,
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
-  return (
-    <DropdownMenuPrimitive.Separator
-      data-slot="dropdown-menu-separator"
-      className={className}
-      {...props}
-    />
-  )
+function DropdownMenuSeparator(props: React.ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
+  return <DropdownMenuPrimitive.Separator data-slot="dropdown-menu-separator" {...props} />
 }
 
 export {

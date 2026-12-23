@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, MoreHorizontal, X } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { motion, type HTMLMotionProps } from "motion/react";
 import type { Ref } from "react";
 import { NODE_ICON_MAP } from "@/lib/constants/node-icons";
@@ -10,16 +10,10 @@ import {
 } from "@/lib/animations/grid";
 import { getAgingFilter } from "@/lib/utils/aging";
 import { cn } from "@/lib/utils";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useArchiveActions } from "@/hooks/use-archive";
 import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
 import { statusEmphasisProps, useStatusPresentation } from "@/components/feedback/status-icon";
 import { ExplorerTitle, useExplorerCardTooltips } from "./explorer-title-tooltip";
+import { ItemMenu, type CardMenu } from "./item-menu";
 import { NewlyUndoSlot, type NewlyUndoSlotModel } from "./newly-undo-slot";
 import type { AgingState, Node } from "@/types";
 
@@ -28,12 +22,12 @@ type NodeCardProps = {
   node: Node;
   agingState?: AgingState;
   onClick: () => void;
-  onDelete?: () => void;
-  isEditMode?: boolean;
   isDragging?: boolean;
   isNewlyPlaced?: boolean;
   undoActionRef?: Ref<HTMLButtonElement>;
   undo?: NewlyUndoSlotModel;
+  /** The card's menu, on an ordinary Grid only: the Explorer's cards have none. */
+  menu?: Pick<CardMenu, "onEdit" | "onEnter">;
   ref?: Ref<HTMLButtonElement>;
 } & Omit<
   HTMLMotionProps<"button">,
@@ -54,12 +48,11 @@ export function NodeCard({
   node,
   agingState,
   onClick,
-  onDelete,
-  isEditMode = false,
   isDragging = false,
   isNewlyPlaced = false,
   undoActionRef,
   undo,
+  menu,
   className,
   ref,
   style,
@@ -72,81 +65,91 @@ export function NodeCard({
   // System Nodes (Inbox, Archive) never age (ST09).
   const agingFilter =
     node.systemRole === null ? getAgingFilter(agingState ?? "fresh") : undefined;
-  const { archive } = useArchiveActions();
   const isExplorer = presentation === "inbox-explorer";
-  const hasOptions = !isExplorer && !isEditMode && node.systemRole === null;
+  const withMenu = menu !== undefined && !isExplorer;
 
   const undoPresentation = useStatusPresentation(undo?.status ?? null, undo?.phaseKey);
+
+  const card = (hot: boolean) => (
+    <motion.button
+      {...buttonProps}
+      data-card-presentation={presentation}
+      data-triage-role="explorer-card-node"
+      ref={ref}
+      type="button"
+      // On an ordinary Grid the stop is the element around the card (`grid-view.tsx`).
+      tabIndex={withMenu ? -1 : buttonProps.tabIndex}
+      aria-label={buttonProps["aria-label"] ?? node.title}
+      animate={!isExplorer && isDragging ? "dragging" : hot ? "hover" : "rest"}
+      className={cn(
+        "theme-node-card relative grid h-[var(--grid-node-size)] w-[var(--grid-node-size)] max-h-full max-w-full grid-rows-[1fr_var(--grid-node-title-height)] justify-items-center px-[var(--grid-node-padding-x)] pb-[var(--grid-node-padding-bottom)] pt-[var(--grid-node-padding-top)] hover:bg-muted/40 data-hot:bg-muted/40 active:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        isExplorer ? "cursor-pointer transition-colors" : "cursor-grab active:cursor-grabbing transition-[box-shadow,background-color]",
+        !isExplorer && isDragging && "cursor-grabbing bg-muted/60 [box-shadow:var(--theme-shadow-hover)]",
+        className,
+      )}
+      data-hot={hot ? "" : undefined}
+      data-newly-placed={isNewlyPlaced ? "true" : undefined}
+      {...statusEmphasisProps(undoPresentation)}
+      initial={false}
+      onBlur={(event) => {
+        onBlur?.(event);
+        if (isExplorer) tooltips.onCardBlur(event);
+      }}
+      onFocus={(event) => {
+        onFocus?.(event);
+        if (isExplorer) tooltips.onCardFocus(event);
+      }}
+      onClick={onClick}
+      style={agingFilter === undefined ? style : { ...style, filter: agingFilter }}
+      transition={nodeCardTransition}
+      variants={nodeCardVariants}
+    >
+      {isNewlyPlaced ? (
+        <span
+          data-triage-role="explorer-card-marker"
+          className="newly-marker absolute left-0 top-0 z-20 text-[10px] font-semibold"
+          data-card-marker="newly-placed"
+        >
+          {INBOX_TRIAGE_COPY.newlyPlacedUndo.marker}
+        </span>
+      ) : null}
+      {/* Fixed icon slot so title length never shifts or scales the icon */}
+      <div data-triage-role="explorer-card-icon-slot" className="flex min-h-0 items-center justify-center self-center pb-[var(--grid-node-icon-lift)]">
+        <Icon
+          data-triage-role="explorer-card-icon"
+          className="h-[var(--grid-node-icon-size)] w-[var(--grid-node-icon-size)] shrink-0"
+          style={{ color: "var(--triage-explorer-card-icon-color, " + node.color + ")" }}
+        />
+      </div>
+      {/* Fixed title slot so short titles remain visible and long ones ellipsize */}
+      <div data-triage-role="explorer-card-title-slot" className="h-[var(--grid-node-title-height)] w-full overflow-hidden self-start">
+        {isExplorer ? (
+          <ExplorerTitle tooltips={tooltips} title={node.title} className={nodeTitleClass} />
+        ) : (
+          <p data-triage-role="explorer-card-title" className={nodeTitleClass}>
+            {node.title}
+          </p>
+        )}
+      </div>
+      <ChevronRight aria-hidden="true" data-triage-role="explorer-card-chevron" className="hidden pointer-events-none shrink-0" />
+    </motion.button>
+  );
 
   return (
     <div
       className="group/card relative flex h-full items-center justify-center"
       data-card-presentation={presentation}
       data-triage-role="explorer-card-node-shell"
-      data-card-has-actions={undo !== undefined || isEditMode || hasOptions ? "true" : undefined}
+      data-card-has-actions={undo !== undefined || withMenu ? "true" : undefined}
       data-newly-placed={isNewlyPlaced ? "true" : undefined}
     >
-      <motion.button
-        {...buttonProps}
-        data-card-presentation={presentation}
-        data-triage-role="explorer-card-node"
-        ref={ref}
-        type="button"
-        aria-label={buttonProps["aria-label"] ?? node.title}
-        animate={!isExplorer && isDragging ? "dragging" : "rest"}
-        className={cn(
-          "theme-node-card relative grid h-[var(--grid-node-size)] w-[var(--grid-node-size)] max-h-full max-w-full grid-rows-[1fr_var(--grid-node-title-height)] justify-items-center px-[var(--grid-node-padding-x)] pb-[var(--grid-node-padding-bottom)] pt-[var(--grid-node-padding-top)] hover:bg-muted/40 active:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          isExplorer ? "cursor-pointer transition-colors" : "cursor-grab active:cursor-grabbing transition-[box-shadow,background-color]",
-          !isExplorer && isDragging && "cursor-grabbing bg-muted/60 [box-shadow:var(--theme-shadow-hover)]",
-          isEditMode && "motion-safe:animate-jiggle",
-          className,
-        )}
-        data-newly-placed={isNewlyPlaced ? "true" : undefined}
-        {...statusEmphasisProps(undoPresentation)}
-        initial={false}
-        onBlur={(event) => {
-          onBlur?.(event);
-          if (isExplorer) tooltips.onCardBlur(event);
-        }}
-        onFocus={(event) => {
-          onFocus?.(event);
-          if (isExplorer) tooltips.onCardFocus(event);
-        }}
-        onClick={onClick}
-        style={agingFilter === undefined ? style : { ...style, filter: agingFilter }}
-        transition={nodeCardTransition}
-        variants={nodeCardVariants}
-        whileHover={isExplorer || isDragging ? undefined : "hover"}
-      >
-        {isNewlyPlaced ? (
-          <span
-            data-triage-role="explorer-card-marker"
-            className="newly-marker absolute left-0 top-0 z-20 text-[10px] font-semibold"
-            data-card-marker="newly-placed"
-          >
-            {INBOX_TRIAGE_COPY.newlyPlacedUndo.marker}
-          </span>
-        ) : null}
-        {/* Fixed icon slot so title length never shifts or scales the icon */}
-        <div data-triage-role="explorer-card-icon-slot" className="flex min-h-0 items-center justify-center self-center pb-[var(--grid-node-icon-lift)]">
-          <Icon
-            data-triage-role="explorer-card-icon"
-            className="h-[var(--grid-node-icon-size)] w-[var(--grid-node-icon-size)] shrink-0"
-            style={{ color: "var(--triage-explorer-card-icon-color, " + node.color + ")" }}
-          />
-        </div>
-        {/* Fixed title slot so short titles remain visible and long ones ellipsize */}
-        <div data-triage-role="explorer-card-title-slot" className="h-[var(--grid-node-title-height)] w-full overflow-hidden self-start">
-          {isExplorer ? (
-            <ExplorerTitle tooltips={tooltips} title={node.title} className={nodeTitleClass} />
-          ) : (
-            <p data-triage-role="explorer-card-title" className={nodeTitleClass}>
-              {node.title}
-            </p>
-          )}
-        </div>
-        <ChevronRight aria-hidden="true" data-triage-role="explorer-card-chevron" className="hidden pointer-events-none shrink-0" />
-      </motion.button>
+      {withMenu ? (
+        <ItemMenu dragging={isDragging} menu={{ node, ...menu }} onOpen={onClick}>
+          {card}
+        </ItemMenu>
+      ) : (
+        card(false)
+      )}
 
       {undo !== undefined ? (
         <NewlyUndoSlot
@@ -159,42 +162,6 @@ export function NodeCard({
           presentation={undoPresentation}
           role="explorer-card-undo"
         />
-      ) : null}
-
-      {isEditMode ? (
-        <button
-          data-triage-role="explorer-card-delete"
-          type="button"
-          aria-label={`Delete ${node.title}`}
-          className="absolute right-1 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground"
-          onClick={(event) => {
-            event.stopPropagation();
-            onDelete?.();
-          }}
-        >
-          <X className="h-3.5 w-3.5" />
-        </button>
-      ) : null}
-
-      {hasOptions ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              data-triage-role="explorer-card-menu"
-              type="button"
-              aria-label={`${node.title} options`}
-              className="absolute right-1 top-0 flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/card:opacity-60"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <MoreHorizontal className="h-3 w-3" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" side="bottom" sideOffset={4}>
-            <DropdownMenuItem onClick={() => void archive("node", node.id)}>
-              Archive
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
       ) : null}
     </div>
   );

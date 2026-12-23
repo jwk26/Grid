@@ -2,15 +2,9 @@
 
 import { DndContext } from "@dnd-kit/core";
 import { useParams, useSearchParams } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CreateBitDialog } from "@/components/grid/create-bit-dialog";
-import { CreateItemChooser } from "@/components/grid/create-item-chooser";
 import { CreateNodeDialog } from "@/components/grid/create-node-dialog";
-import {
-  DeleteConfirmDialog,
-  type PendingDelete,
-} from "@/components/grid/delete-confirm-dialog";
-import { EditModeOverlay } from "@/components/grid/edit-mode-overlay";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { GridUnavailable } from "@/components/layout/grid-unavailable";
 import { Sidebar } from "@/components/layout/sidebar";
@@ -29,23 +23,27 @@ import { useBreadcrumbReveal, useEscapeOrder } from "@/hooks/use-breadcrumb-reve
 import { useDnd } from "@/hooks/use-dnd";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { useGridActions } from "@/hooks/use-grid-actions";
+import { useOpening } from "@/hooks/use-opening";
 import { isNodeAvailable, useRoutedNode } from "@/hooks/use-node";
 import {
   CREATE_DIALOG_DEADLINE_EXCEEDS_PARENT,
   createDialogNoEmptyCell,
   GRID_UNAVAILABLE,
+  toastCopy,
 } from "@/lib/copy/feedback";
+import { isDialogLayerOpen } from "@/lib/dialog-layer";
 import { gridCollisionDetection } from "@/lib/grid-dnd";
+import { gridCell, isFocusFree, returnFocus, type PageCell } from "@/lib/grid-stop";
 import { cn } from "@/lib/utils";
 import { hexToHsl } from "@/lib/utils/color";
 import { findNearestEmptyCell } from "@/lib/utils/bfs";
 import { findCreateCell } from "@/lib/utils/create-placement";
 import { createTargetFor } from "@/lib/utils/create-target";
 import { isDeadlineAfter } from "@/lib/utils/deadline";
-import { classifyCreateRefusal } from "@/lib/feedback/create-refusal";
-import { dropReportedFailure } from "@/lib/db/write-failure";
-import { useEditModeStore } from "@/stores/edit-mode-store";
+import { classifyCreateRefusal, reportLateCreateRefusal } from "@/lib/feedback/create-refusal";
+import { showToast } from "@/lib/feedback/toast";
 import { useSearchStore } from "@/stores/search-store";
+import { gridPage } from "@/stores/grid-focus-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 import type { Node } from "@/types";
@@ -57,38 +55,6 @@ type PlacementContext =
 type OpenDialogType = "node" | "bit" | null;
 // The create-dialog target for a Node created at L0 (SPEC §Feedback copy).
 const HOME_TARGET = "Home";
-type DeleteRequest = NonNullable<PendingDelete>;
-
-// A layer above the breadcrumb in the Escape order (SPEC §Breadcrumb reveal and Home
-// button): the dialog layer (a dialog, the Bit popup, the palette, the Search overlay, the
-// `+` entry surface, the Scratch modal) or an open menu. Radix layers are in the DOM
-// while open; the others are read from their stores and the URL.
-function isDialogLayerOpen(): boolean {
-  if (useQuickCaptureStore.getState().activeOverlay !== null) return true;
-  if (useSearchStore.getState().isOpen) return true;
-  if (new URLSearchParams(window.location.search).has("bit")) return true;
-  return (
-    document.querySelector(
-      '[role="dialog"]:not([data-state="closed"]), [role="alertdialog"]:not([data-state="closed"]), [role="menu"]:not([data-state="closed"])',
-    ) !== null
-  );
-}
-
-type DeleteFlowContextValue = {
-  requestDelete: (item: DeleteRequest) => void;
-};
-
-const DeleteFlowContext = createContext<DeleteFlowContextValue | null>(null);
-
-export function useDeleteFlow(): DeleteFlowContextValue {
-  const context = useContext(DeleteFlowContext);
-
-  if (!context) {
-    throw new Error("useDeleteFlow must be used within GridRuntime");
-  }
-
-  return context;
-}
 
 export function GridRouteBody({
   children,
@@ -166,18 +132,21 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     createBit,
     createNode,
     getGridOccupancy,
-    softDeleteBit,
-    softDeleteNode,
+    moveToTrash,
   } = useGridActions();
   const [placementContext, setPlacementContext] = useState<PlacementContext>({
     mode: "auto",
   });
   const [openDialogType, setOpenDialogType] = useState<OpenDialogType>(null);
-  const [chooserOpen, setChooserOpen] = useState(false);
-  const [pendingDelete, setPendingDelete] = useState<PendingDelete>(null);
+  const beginCreateAnswer = useOpening(openDialogType);
+  // The cell that gets the focus when the dialog closes: the one whose menu opened it, or, after a create,
+  // the one the item landed in. `null` for a dialog opened elsewhere.
+  const returnCell = useRef<PageCell | null>(null);
   const [error, setError] = useState<string | undefined>(undefined);
   const [breadcrumbHeld, setBreadcrumbHeld] = useState(false);
   const clusterRef = useRef<HTMLDivElement>(null);
+  // The card dropped on a Node or a breadcrumb segment, which asks before it moves.
+  const moveOpener = useRef<Element | null>(null);
   const activeOverlay = useQuickCaptureStore((state) => state.activeOverlay);
   const setActiveOverlay = useQuickCaptureStore((state) => state.setActiveOverlay);
   const closeAll = useQuickCaptureStore((state) => state.closeAll);
@@ -193,8 +162,6 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   // focus rule again when one of them changes.
   const layerKey = `${activeOverlay ?? ""}|${searchOpen}|${searchParams.has("bit")}`;
 
-  const isEditMode = useEditModeStore((state) => state.isEditMode);
-  const disableEditMode = useEditModeStore((state) => state.disable);
   const reveal = useBreadcrumbReveal({
     enabled: showsBreadcrumb,
     nodeId,
@@ -214,9 +181,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     isLayerOpen: isDialogLayerOpen,
     held: breadcrumbHeld,
     breadcrumbShown: reveal.phase === "shown",
-    editMode: isEditMode,
     hideBreadcrumb: dismissBreadcrumb,
-    exitEditMode: disableEditMode,
     focusHome: () => {
       const focused = document.activeElement;
       if (focused && clusterRef.current?.contains(focused)) {
@@ -260,38 +225,56 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
 
   // When the screen appears, every create and confirm surface this component hosts closes: no
   // write starts from it (ST16, ST30, ST38). Not `closeAll`, which would also close the Scratch
-  // capture modal; that one writes to the Inbox and stays. Move confirmations close through their
-  // cancel handlers so the drag state rolls back.
+  // capture modal; that one writes to the Inbox and stays. This component's own state changes
+  // while it renders; the overlay store and the drag state are other owners', so an effect asks them.
+  const [closedFor, setClosedFor] = useState(false);
+  // A create dialog belongs to the page it was opened on: left open over another, by a step back in the
+  // history, it would put its item there.
+  const [dialogPage, setDialogPage] = useState(nodeId);
+  if (dialogPage !== nodeId) {
+    setDialogPage(nodeId);
+    setOpenDialogType(null);
+    setError(undefined);
+  }
+  if (closedFor !== unavailable) {
+    setClosedFor(unavailable);
+    if (unavailable) {
+      setOpenDialogType(null);
+      setError(undefined);
+    }
+  }
+  useEffect(() => {
+    if (unavailable && activeOverlay === "entry") setActiveOverlay(null);
+  }, [unavailable, activeOverlay, setActiveOverlay]);
+  // Move confirmations close through their cancel handlers so the drag state rolls back.
   useEffect(() => {
     if (!unavailable) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- closes every create and confirm surface when the unavailable screen appears (ST16, ST30, ST38); newly reported by eslint-plugin-react-hooks 7.1 (Next.js 16.5 upgrade); behaviour unchanged
-    setChooserOpen(false);
-    setOpenDialogType(null);
-    setPendingDelete(null);
-    setError(undefined);
-    if (useQuickCaptureStore.getState().activeOverlay === "entry") {
-      useQuickCaptureStore.getState().setActiveOverlay(null);
-    }
     if (pendingNodeMove !== null) handleNodeMoveCancel();
     if (pendingAncestorMove !== null) handleAncestorMoveCancel();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [unavailable]);
+  }, [unavailable, pendingNodeMove, pendingAncestorMove, handleNodeMoveCancel, handleAncestorMoveCancel]);
 
-  function openAdd(context: PlacementContext) {
+  // A confirmed move takes the card away while its question is still open, so what had the focus may be gone.
+  function returnToGrid(event: Event) {
+    event.preventDefault();
+    if (isFocusFree()) returnFocus(moveOpener.current);
+  }
+
+  function openCreate(kind: "node" | "bit", context: PlacementContext) {
+    returnCell.current = context.mode === "cell" ? { page: gridPage(nodeId), x: context.x, y: context.y } : null;
     setPlacementContext(context);
     setError(undefined);
+    setOpenDialogType(kind);
+  }
 
-    if (isLeafLevel) {
-      setOpenDialogType("bit");
-      return;
-    }
+  /** The item is in `cell`, which another item may have made another than the one asked for. */
+  function closeCreated(cell: { x: number; y: number } | null) {
+    if (returnCell.current !== null && cell !== null) returnCell.current = { ...returnCell.current, ...cell };
+    setOpenDialogType(null);
+  }
 
-    if (nodeId === null) {
-      setOpenDialogType("node");
-      return;
-    }
-
-    setChooserOpen(true);
+  function returnToCell() {
+    const cell = returnCell.current;
+    if (cell !== null && isFocusFree()) returnFocus(gridCell(cell));
   }
 
   function handleDialogOpenChange(open: boolean, type: OpenDialogType) {
@@ -325,6 +308,8 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     // The Node whose Grid receives the new Node: the current Node, or Home.
     const targetTitle = parentNode?.title ?? HOME_TARGET;
     setError(undefined);
+    const isCurrent = beginCreateAnswer();
+    let cell: { x: number; y: number } | null = null;
 
     try {
       if (
@@ -339,14 +324,15 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
 
       const occupied = await getGridOccupancy(parentId);
       // Auto placement starts in the kind's half (SPEC Quick Capture Create, Placement);
-      // an edit-mode empty-cell create keeps its cell.
-      const cell =
+      // an empty-cell create keeps its cell.
+      cell =
         placementContext.mode === "auto"
           ? findCreateCell(occupied, "node")
           : findNearestEmptyCell(occupied, placementContext.x, placementContext.y);
 
       if (cell === null) {
-        setError(createDialogNoEmptyCell(targetTitle));
+        if (isCurrent()) setError(createDialogNoEmptyCell(targetTitle));
+        else showToast(toastCopy.rolledBackCreate, title.trim());
         return;
       }
 
@@ -361,15 +347,17 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
         x: cell.x,
         y: cell.y,
       }, { report: false });
-      setOpenDialogType(null);
+      if (!isCurrent()) return;
+      closeCreated(cell);
     } catch (submissionError) {
+      if (!isCurrent()) return reportLateCreateRefusal(submissionError, title.trim());
       const refusal = classifyCreateRefusal(submissionError, {
         title: title.trim(),
         target: targetTitle,
         kind: "node",
       });
       if (refusal.outcome === "kept") {
-        setOpenDialogType(null);
+        closeCreated(cell);
       } else if (refusal.outcome === "line") {
         setError(refusal.text);
       } else if (refusal.outcome === "stay") {
@@ -424,17 +412,23 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     }
 
     setError(undefined);
+    const isCurrent = beginCreateAnswer();
+    let cell: { x: number; y: number } | null = null;
 
     try {
       const occupied = await getGridOccupancy(effectiveParentId);
       // Auto placement starts in the kind's half (SPEC Quick Capture Create, Placement);
-      // an edit-mode empty-cell create keeps its cell.
-      const cell =
+      // an empty-cell create keeps its cell.
+      cell =
         placementContext.mode === "auto"
           ? findCreateCell(occupied, "bit")
           : findNearestEmptyCell(occupied, placementContext.x, placementContext.y);
 
       if (cell === null) {
+        if (!isCurrent()) {
+          showToast(toastCopy.rolledBackCreate, title.trim());
+          return;
+        }
         setError(
           targetTitle === null
             ? "Unable to find parent node."
@@ -454,15 +448,17 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
         x: cell.x,
         y: cell.y,
       }, { report: false });
-      setOpenDialogType(null);
+      if (!isCurrent()) return;
+      closeCreated(cell);
     } catch (submissionError) {
+      if (!isCurrent()) return reportLateCreateRefusal(submissionError, title.trim());
       const refusal = classifyCreateRefusal(submissionError, {
         title: title.trim(),
         target: targetTitle,
         kind: "bit",
       });
       if (refusal.outcome === "kept") {
-        setOpenDialogType(null);
+        closeCreated(cell);
       } else if (refusal.outcome === "line") {
         setError(refusal.text);
       } else if (refusal.outcome === "stay") {
@@ -477,29 +473,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     }
   }
 
-  async function handleDeleteConfirm() {
-    if (!pendingDelete) {
-      return;
-    }
-
-    if (pendingDelete.type === "node") {
-      await softDeleteNode(pendingDelete.id).catch(dropReportedFailure);
-    } else {
-      await softDeleteBit(pendingDelete.id).catch(dropReportedFailure);
-    }
-
-    setPendingDelete(null);
-  }
-
-  const deleteFlowValue = useMemo<DeleteFlowContextValue>(
-    () => ({
-      requestDelete: (item) => setPendingDelete(item),
-    }),
-    [],
-  );
-
   return (
-    <DeleteFlowContext.Provider value={deleteFlowValue}>
       <DndContext
         collisionDetection={gridCollisionDetection}
         // The toast stack turns translucent and lets the pointer through while a
@@ -511,10 +485,9 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
         }}
         onDragEnd={async (event) => {
           setToastDragActive(false);
-          const deleteRequest = await handleDragEnd(event);
-          if (deleteRequest) {
-            setPendingDelete(deleteRequest);
-          }
+          moveOpener.current = document.activeElement;
+          const dropped = await handleDragEnd(event);
+          if (dropped) await moveToTrash(dropped);
         }}
         onDragOver={handleDragOver}
         onDragStart={(event) => {
@@ -555,15 +528,11 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
             onScratch={() => setActiveOverlay("scratch")}
             onCreateNode={() => {
               closeAll();
-              setError(undefined);
-              setPlacementContext({ mode: "auto" });
-              setOpenDialogType("node");
+              openCreate("node", { mode: "auto" });
             }}
             onCreateBit={() => {
               closeAll();
-              setError(undefined);
-              setPlacementContext({ mode: "auto" });
-              setOpenDialogType("bit");
+              openCreate("bit", { mode: "auto" });
             }}
           />
           <main
@@ -572,7 +541,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
             data-testid="display-level"
           >
             <AddFlowProvider
-              openAddAtCell={(x, y) => openAdd({ mode: "cell", x, y })}
+              openAddAtCell={(kind, x, y) => openCreate(kind, { mode: "cell", x, y })}
             >
               <div
                 className={cn(
@@ -591,38 +560,22 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
                 </GridRouteBody>
               </div>
             </AddFlowProvider>
-            <EditModeOverlay />
-            <CreateItemChooser
-              onChooseBit={() => setOpenDialogType("bit")}
-              onChooseNode={() => setOpenDialogType("node")}
-              onOpenChange={(open) => {
-                if (!open) {
-                  setError(undefined);
-                }
-
-                setChooserOpen(open);
-              }}
-              open={chooserOpen && !unavailable}
-            />
             <CreateNodeDialog
               error={openDialogType === "node" ? error : undefined}
               level={createTarget?.level ?? displayLevel}
+              onCloseAutoFocus={returnToCell}
               onOpenChange={(open) => handleDialogOpenChange(open, "node")}
               onSubmit={handleNodeSubmit}
               open={openDialogType === "node" && !unavailable}
             />
             <CreateBitDialog
               error={openDialogType === "bit" ? error : undefined}
+              onCloseAutoFocus={returnToCell}
               onOpenChange={(open) => handleDialogOpenChange(open, "bit")}
               onSubmit={handleBitSubmit}
               open={openDialogType === "bit" && !unavailable}
               requireParent={createTarget?.requireParent ?? false}
               defaultParentId={createTarget?.parentId ?? null}
-            />
-            <DeleteConfirmDialog
-              onCancel={() => setPendingDelete(null)}
-              onConfirm={handleDeleteConfirm}
-              pendingDelete={pendingDelete}
             />
             <Dialog
               open={pendingNodeMove !== null}
@@ -632,7 +585,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
                 }
               }}
             >
-              <DialogContent showCloseButton={false}>
+              <DialogContent onCloseAutoFocus={returnToGrid} showCloseButton={false}>
                 <DialogHeader>
                   <DialogTitle>
                     {pendingNodeMove
@@ -670,7 +623,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
                 }
               }}
             >
-              <DialogContent showCloseButton={false}>
+              <DialogContent onCloseAutoFocus={returnToGrid} showCloseButton={false}>
                 <DialogHeader>
                   <DialogTitle>
                     {pendingAncestorMove
@@ -703,6 +656,5 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
         </main>
       </div>
       </DndContext>
-    </DeleteFlowContext.Provider>
   );
 }

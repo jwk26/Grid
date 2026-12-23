@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
 import {
-  KeyboardSensor,
+  KeyboardCode,
   MouseSensor,
   TouchSensor,
   pointerWithin,
@@ -14,11 +14,11 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { toastCopy } from "@/lib/copy/feedback";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { showToast } from "@/lib/feedback/toast";
 import { isCalendarDropData } from "@/lib/calendar-dnd";
+import { GridKeyboardSensor, GridMouseSensor, HoldTouchSensor, TOUCH_HOLD } from "@/lib/dnd-sensors";
 import {
   getDataStore,
   type DataStore,
@@ -28,6 +28,7 @@ import {
   type UnstageCandidateResult,
 } from "@/lib/db/datastore";
 import {
+  gridKeyboardCoordinates,
   getTriageBitZoneDropId,
   getTriageNodeZoneDropId,
   getTriageRemoveDropId,
@@ -46,6 +47,8 @@ export type DragActiveItem = {
   type: "node" | "bit" | "chunk";
   parentId?: string;
   title: string;
+  /** A built-in Node (Inbox, Archive): it never goes to Trash, so the sidebar shows no target for it. */
+  builtIn?: boolean;
 } | null;
 
 export type TriageDragKind =
@@ -1026,7 +1029,7 @@ export function useTriageDnd(
 export function useDnd(): {
   sensors: ReturnType<typeof useSensors>;
   handleDragStart: (event: DragStartEvent) => void;
-  handleDragEnd: (event: DragEndEvent) => Promise<{ id: string; type: "node" | "bit"; title: string } | undefined>;
+  handleDragEnd: (event: DragEndEvent) => Promise<{ id: string; type: "node" | "bit" } | undefined>;
   handleDragCancel: () => void;
   handleDragOver: (event: DragOverEvent) => void;
   handleConflictUpdateParent: () => Promise<void>;
@@ -1046,16 +1049,24 @@ export function useDnd(): {
   const [conflictState, setConflictState] = useState<ConflictState>(CLOSED_CONFLICT_STATE);
   const [pendingNodeMove, setPendingNodeMove] = useState<PendingNodeMove>(null);
   const [pendingAncestorMove, setPendingAncestorMove] = useState<PendingAncestorMove>(null);
+  // The question whose answer is on its way: it is sent once, and closes no question but its own.
+  const answered = useRef<object | null>(null);
 
   const sensors = useSensors(
-    useSensor(MouseSensor, {
+    useSensor(GridMouseSensor, {
       activationConstraint: { distance: 8 },
     }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: 250, tolerance: 5 },
+    useSensor(HoldTouchSensor, {
+      activationConstraint: TOUCH_HOLD,
     }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
+    useSensor(GridKeyboardSensor, {
+      // `Enter` opens the focused card, so only `Space` lifts it (SPEC Architecture Decision 12).
+      keyboardCodes: {
+        start: [KeyboardCode.Space],
+        cancel: [KeyboardCode.Esc],
+        end: [KeyboardCode.Space, KeyboardCode.Enter, KeyboardCode.Tab],
+      },
+      coordinateGetter: gridKeyboardCoordinates,
     }),
   );
 
@@ -1072,6 +1083,7 @@ export function useDnd(): {
       type: current.type,
       parentId: current.parentId,
       title: current.title ?? "",
+      builtIn: current.builtIn === true,
     });
   };
 
@@ -1149,6 +1161,15 @@ export function useDnd(): {
           return;
         }
 
+        // Back in its own cell: nothing moved, so nothing is written.
+        const current =
+          dragItem.type === "node"
+            ? await dataStore.getNode(dragItem.id)
+            : dragItem.type === "bit"
+              ? await dataStore.getBit(dragItem.id)
+              : undefined;
+        if (current?.x === dropData.x && current.y === dropData.y) return;
+
         if (dragItem.type === "node") {
           await dataStore.updateNode(dragItem.id, {
             x: dropData.x,
@@ -1201,7 +1222,7 @@ export function useDnd(): {
       if (dropData.kind === "grid-delete-drop") {
         if (!dragItem) return undefined;
         if (dragItem.type === "node" || dragItem.type === "bit") {
-          return { id: dragItem.id, type: dragItem.type, title: dragItem.title };
+          return { id: dragItem.id, type: dragItem.type };
         }
         return undefined;
       }
@@ -1304,9 +1325,11 @@ export function useDnd(): {
       setConflictState(CLOSED_CONFLICT_STATE);
       return;
     }
+    if (answered.current === conflictState) return;
+    answered.current = conflictState;
 
-    const dataStore = await getDataStore();
     try {
+      const dataStore = await getDataStore();
       await dataStore.updateChunk(
         conflictState.pendingChunkId,
         { time: conflictState.pendingTimestamp },
@@ -1316,7 +1339,7 @@ export function useDnd(): {
       // The store reported a refused or rolled-back extension. The dialog closes either way.
       dropReportedFailure(error);
     } finally {
-      setConflictState(CLOSED_CONFLICT_STATE);
+      setConflictState((now) => (now === conflictState ? CLOSED_CONFLICT_STATE : now));
     }
   };
 
@@ -1325,9 +1348,8 @@ export function useDnd(): {
   };
 
   const handleNodeMoveConfirm = async () => {
-    if (!pendingNodeMove) {
-      return;
-    }
+    if (!pendingNodeMove || answered.current === pendingNodeMove) return;
+    answered.current = pendingNodeMove;
 
     const item: NonNullable<DragActiveItem> = {
       id: pendingNodeMove.itemId,
@@ -1340,7 +1362,7 @@ export function useDnd(): {
     } catch (error) {
       dropReportedFailure(error);
     } finally {
-      setPendingNodeMove(null);
+      setPendingNodeMove((now) => (now === pendingNodeMove ? null : now));
     }
   };
 
@@ -1349,7 +1371,8 @@ export function useDnd(): {
   };
 
   const handleAncestorMoveConfirm = async () => {
-    if (!pendingAncestorMove) return;
+    if (!pendingAncestorMove || answered.current === pendingAncestorMove) return;
+    answered.current = pendingAncestorMove;
     const item: NonNullable<DragActiveItem> = {
       id: pendingAncestorMove.itemId,
       type: pendingAncestorMove.itemType,
@@ -1360,7 +1383,7 @@ export function useDnd(): {
     } catch (error) {
       dropReportedFailure(error);
     } finally {
-      setPendingAncestorMove(null);
+      setPendingAncestorMove((now) => (now === pendingAncestorMove ? null : now));
     }
   };
 

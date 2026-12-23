@@ -1,7 +1,10 @@
 import { toast } from "sonner";
 import { ToastPart } from "@/components/feedback/toast-part";
 import type { ToastRow } from "@/lib/copy/feedback";
+import { isToastPaused, resetToastPause, subscribeToastPause } from "@/lib/feedback/toast-pause";
 import type { Language } from "@/lib/locale/language";
+
+export { setToastPaused, type ToastPauseReason } from "@/lib/feedback/toast-pause";
 
 // The one toast helper (SPEC §Toasts, feedback F13, F14, F16). It owns kinds, bursts and time;
 // sonner only draws. Sonner pauses on stack hover and a hidden tab but not on focus, and an
@@ -9,32 +12,55 @@ import type { Language } from "@/lib/locale/language";
 // goes to sonner with `duration: Infinity` and the helper dismisses it by id. From Task 282 every
 // toast is the toast part (`toast-part.tsx`) raised through `toast.custom()`, since sonner passes no
 // `data-*` to its own toast; sonner keeps only the stack.
+//
+// From Phase 60 (Task 285) a toast may carry an action (Undo, Retry). It never merges, so each has
+// its own key, and that key is the id its caller follows: it stays the same when the toast switches
+// to Undoing, is replaced, or was pushed out and has to be raised again.
 
 const SUCCESS_MS = 4000;
 const LONG_MS = 6000;
+const durationOf = (tone: ToastRow["tone"]) => (tone === "success" ? SUCCESS_MS : LONG_MS);
 /** Also the Toaster's `visibleToasts`. */
 export const MAX_LIVE_TOASTS = 3;
 
-export type ToastPauseReason = "pointer" | "focus";
+export type ToastAction = { label: string; onPress: () => void };
+
+/** What an action toast shows. Without `action` it only informs: a close, no line timer. */
+export type ActionToast<Args extends unknown[]> = {
+  language: Language;
+  row: ToastRow<Args>;
+  args: Args;
+  action?: ToastAction;
+};
+
+type Content = Pick<ToastRow, "tone" | "glyph"> & {
+  text: string;
+  /** The caller's screen language; a merged update keeps the language the toast was raised in. */
+  language: Language;
+  action?: ToastAction;
+};
 
 type Entry = {
-  id: string;
+  /** sonner's id. A toast raised again takes a new one: sonner drops an update to one that is leaving. */
+  sonnerId: string;
   count: number;
+  /** Goes up each time the clock starts over; the line timer restarts with it. */
+  run: number;
   duration: number;
   remaining: number;
   startedAt: number | null;
   timer: ReturnType<typeof setTimeout> | null;
-  /** The caller's screen language; an update keeps the language the toast was raised in. */
-  language: Language;
+  /** Undoing: the clock stands still until the caller closes or replaces the toast. */
+  held: boolean;
+  content: Content;
+  /** The part on screen. */
+  element: HTMLElement | null;
 };
 
 // Insertion order is age order, so the first entry is the oldest.
 const live = new Map<string, Entry>();
-const pausedBy = new Set<ToastPauseReason>();
 let sequence = 0;
 let listening = false;
-
-const isPaused = () => pausedBy.size > 0 || (typeof document !== "undefined" && document.hidden);
 
 function stop(entry: Entry) {
   if (entry.timer !== null) clearTimeout(entry.timer);
@@ -43,24 +69,35 @@ function stop(entry: Entry) {
   entry.startedAt = null;
 }
 
+const timeLeft = (entry: Entry) =>
+  Math.max(entry.remaining - (entry.startedAt === null ? 0 : Date.now() - entry.startedAt), 0);
+
 function start(key: string, entry: Entry) {
-  if (isPaused()) return;
+  if (entry.held || isToastPaused()) return;
   entry.startedAt = Date.now();
   entry.timer = setTimeout(() => close(key), Math.max(entry.remaining, 0));
+}
+
+// sonner gives focus back to where it was only on a blur. A focused toast that just goes leaves that
+// record behind, and the last toast to go would pull focus out of whatever the user is in by then.
+function releaseFocus({ element }: Entry) {
+  const focused = document.activeElement;
+  if (focused instanceof HTMLElement && element?.closest("[data-sonner-toast]")?.contains(focused)) focused.blur();
 }
 
 // Removes the entry first, so the dismiss callbacks sonner raises find nothing left to remove.
 function close(key: string) {
   const entry = live.get(key);
   if (!entry) return;
+  releaseFocus(entry);
   stop(entry);
   live.delete(key);
-  toast.dismiss(entry.id);
+  toast.dismiss(entry.sonnerId);
 }
 
 function syncPause() {
   for (const [key, entry] of live) {
-    if (isPaused()) stop(entry);
+    if (isToastPaused()) stop(entry);
     else if (entry.timer === null) start(key, entry);
   }
 }
@@ -68,14 +105,7 @@ function syncPause() {
 function listen() {
   if (listening || typeof document === "undefined") return;
   listening = true;
-  document.addEventListener("visibilitychange", syncPause);
-}
-
-/** The Toaster reports the pointer over the stack and focus inside it. */
-export function setToastPaused(reason: ToastPauseReason, paused: boolean) {
-  if (paused) pausedBy.add(reason);
-  else pausedBy.delete(reason);
-  syncPause();
+  subscribeToastPause(syncPause);
 }
 
 /**
@@ -94,53 +124,122 @@ export function showToastIn<Args extends unknown[]>(language: Language, row: Toa
 }
 
 function raise<Args extends unknown[]>(language: Language | null, row: ToastRow<Args>, args: Args) {
-  listen();
+  const current = live.get(row.key);
+  const count = (current?.count ?? 0) + 1;
+  put(row.key, durationOf(row.tone), count, {
+    tone: row.tone,
+    glyph: row.glyph,
+    text: count > 1 && row.counted ? row.counted(count) : row.single(...args),
+    language: current?.content.language ?? language ?? "en",
+  });
+}
 
-  let entry = live.get(row.key);
+/**
+ * Shows a toast with an action for 6 seconds, with the line timer. It never merges. The returned id
+ * is valid for `setToastUndoing`, `replaceToast` and `closeToast` through all of its changes.
+ */
+export function showActionToast<Args extends unknown[]>(content: ActionToast<Args>): string {
+  const id = `action-${(sequence += 1)}`;
+  replaceToast(id, content);
+  return id;
+}
+
+/** Shows other content in the toast and starts its time over; raises it again if it was pushed out. */
+export function replaceToast<Args extends unknown[]>(id: string, { language, row, args, action }: ActionToast<Args>) {
+  put(id, action ? LONG_MS : durationOf(row.tone), 1, { tone: row.tone, glyph: row.glyph, text: row.single(...args), language, action });
+}
+
+/** Switches the toast to "Undoing…", which stays until the caller closes or replaces it. */
+export function setToastUndoing(id: string) {
+  const entry = live.get(id);
+  if (!entry) return;
+  stop(entry);
+  entry.held = true;
+  draw(id, entry);
+}
+
+export function closeToast(id: string) {
+  close(id);
+}
+
+/** Closes every toast: the account they speak of was left, or is read again from the start. */
+export function closeAllToasts() {
+  for (const key of [...live.keys()]) close(key);
+}
+
+// Puts content into a key's toast and starts its clock over, raising the toast if it is not live.
+function put(key: string, duration: number, count: number, content: Content) {
+  listen();
+  let entry = live.get(key);
   if (entry) {
     stop(entry);
-    entry.count += 1;
-    entry.remaining = entry.duration;
+    Object.assign(entry, { count, duration, remaining: duration, held: false, content, run: entry.run + 1 });
   } else {
     while (live.size >= MAX_LIVE_TOASTS) close(live.keys().next().value as string);
-    const duration = row.tone === "success" ? SUCCESS_MS : LONG_MS;
     entry = {
-      id: `toast-${(sequence += 1)}`,
-      count: 1,
+      sonnerId: `toast-${(sequence += 1)}`,
+      count,
+      run: 0,
       duration,
       remaining: duration,
       startedAt: null,
       timer: null,
-      language: language ?? "en",
+      held: false,
+      content,
+      element: null,
     };
-    live.set(row.key, entry);
+    live.set(key, entry);
   }
+  draw(key, entry);
+  start(key, entry);
+}
 
-  const text = entry.count > 1 && row.counted ? row.counted(entry.count) : row.single(...args);
-  const { id } = entry;
+function draw(key: string, entry: Entry) {
+  const { sonnerId, run, duration, held } = entry;
+  const { tone, glyph, text, language, action } = entry.content;
+  // The key may already show a newer toast; only the one that left is forgotten.
+  const isCurrent = () => live.get(key)?.sonnerId === sonnerId;
   const onGone = () => {
-    // The key may already show a newer toast; only the one that left is forgotten.
-    const current = live.get(row.key);
-    if (current?.id !== id) return;
-    stop(current);
-    live.delete(row.key);
+    if (!isCurrent()) return;
+    releaseFocus(entry);
+    stop(entry);
+    live.delete(key);
   };
   const onClose = () => {
-    if (live.get(row.key)?.id === id) close(row.key);
-    else toast.dismiss(id);
+    if (isCurrent()) close(key);
+    else toast.dismiss(sonnerId);
   };
-  const { tone, glyph } = row;
-  const toastLanguage = entry.language;
+  const remaining = () => timeLeft(entry);
+  // sonner keeps a leaving toast on screen for a moment, and a second press can beat the redraw.
+  let pressed = false;
+  const onPress = () => {
+    if (pressed || !isCurrent() || entry.run !== run) return;
+    pressed = true;
+    action?.onPress();
+  };
   toast.custom(
-    () => <ToastPart glyph={glyph} language={toastLanguage} onClose={onClose} text={text} tone={tone} />,
-    { id, duration: Infinity, unstyled: true, onDismiss: onGone, onAutoClose: onGone },
+    () => (
+      <ToastPart
+        action={action && !held ? { label: action.label, onPress } : undefined}
+        glyph={glyph}
+        language={language}
+        onClose={onClose}
+        ref={(element) => {
+          entry.element = element;
+        }}
+        text={text}
+        timer={action && !held ? { duration, run, remaining } : undefined}
+        tone={tone}
+        undoing={held}
+      />
+    ),
+    { id: sonnerId, duration: Infinity, unstyled: true, dismissible: !held, onDismiss: onGone, onAutoClose: onGone },
   );
-  start(row.key, entry);
 }
 
 /** Forgets every toast and pause (tests). */
 export function resetToasts() {
   for (const entry of live.values()) stop(entry);
   live.clear();
-  pausedBy.clear();
+  resetToastPause();
 }

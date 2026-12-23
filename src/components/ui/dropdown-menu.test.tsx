@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DropdownMenu,
@@ -119,6 +119,27 @@ describe("Menu slots", () => {
       </Menu>,
     );
     expect(screen.getByRole("menuitem", { name: "Edit" })).toHaveAttribute("data-hot", "");
+  });
+
+  it("tells the pointer's row from the keyboard's, whichever moved last", () => {
+    render(
+      <Menu>
+        <DropdownMenuItem>Edit</DropdownMenuItem>
+      </Menu>,
+    );
+    const menu = screen.getByRole("menu");
+    const move = (x: number) => {
+      const event = createEvent.pointerMove(screen.getByRole("menuitem"));
+      Object.defineProperties(event, { movementX: { value: x }, movementY: { value: 0 } });
+      fireEvent(screen.getByRole("menuitem"), event);
+    };
+    // A menu that opens under a still pointer.
+    move(0);
+    expect(menu).not.toHaveAttribute("data-pointing");
+    move(4);
+    expect(menu).toHaveAttribute("data-pointing");
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(menu).not.toHaveAttribute("data-pointing");
   });
 
   it("keeps the separator a separator", () => {

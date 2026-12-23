@@ -1,10 +1,11 @@
 "use client";
 
-import { classifyCreateRefusal } from "@/lib/feedback/create-refusal";
+import { classifyCreateRefusal, reportLateCreateRefusal } from "@/lib/feedback/create-refusal";
 import { Check, CornerDownLeft, Loader2, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   AnimatePresence,
+  useIsPresent,
   motion,
   useReducedMotion,
   type Variants,
@@ -66,6 +67,15 @@ function ScratchModalContent({
 }: Omit<ScratchModalProps, "open">) {
   const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
+  const isPresent = useIsPresent();
+  // Whether the window is still shown when an answer comes: not once it is closing or gone.
+  const isShownRef = useRef(true);
+  useEffect(() => {
+    isShownRef.current = isPresent;
+    return () => {
+      isShownRef.current = false;
+    };
+  }, [isPresent]);
   const inputRef = useRef<HTMLInputElement>(null);
   const autoCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // True while a mouse or pen pointer is over the panel; a touch tap never counts (ST10).
@@ -124,12 +134,13 @@ function ScratchModalContent({
   }, [clearAutoCloseTimer, handleClose]);
 
   useEffect(() => {
-    if (submissionState !== "idle") {
+    // A window that is closing must not take the focus from what is open by then.
+    if (submissionState !== "idle" || !isPresent) {
       return;
     }
 
     inputRef.current?.focus();
-  }, [submissionState]);
+  }, [submissionState, isPresent]);
 
   useEffect(() => {
     if (!isSuccess) {
@@ -147,7 +158,10 @@ function ScratchModalContent({
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
+      // Not one that a layer over this one took, nor one more while this one fades out.
+      if (event.key === "Escape" && !event.defaultPrevented && isPresent) {
+        // Taken: a task window under this one stays.
+        event.preventDefault();
         handleClose();
       }
     }
@@ -157,7 +171,7 @@ function ScratchModalContent({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [handleClose]);
+  }, [handleClose, isPresent]);
 
   const backdropVariants: Variants = {
     hidden: { opacity: 0 },
@@ -275,7 +289,8 @@ function ScratchModalContent({
         setSubmissionState("success");
         return;
       }
-      if (refusal.outcome === "line") setSubmitError(refusal.text);
+      if (!isShownRef.current) reportLateCreateRefusal(error, trimmedTitle);
+      else if (refusal.outcome === "line") setSubmitError(refusal.text);
       setSubmissionState("idle");
     }
   }
@@ -341,6 +356,7 @@ function ScratchModalContent({
           onPointerEnter={handlePanelPointerEnter}
           onPointerLeave={handlePanelPointerLeave}
           role="dialog"
+          data-state={isPresent ? "open" : "closed"}
           variants={panelVariants}
         >
           <AnimatePresence mode="wait" initial={false}>

@@ -201,7 +201,7 @@ The deferred item `Issues_Phase_15.md` Phase-local Q6` was synced at Phase 19 ki
 
 - **Category:** UX follow-up
 - **Severity:** Medium
-- **Status:** Deferred — user wants to rethink the interaction before implementation
+- **Status:** Closed — Phase 60 Task 287: the card's `…` (R9) is 24×24px and opens the item's whole menu, as a right-click does
 
 **Description:**
 B2b smoke confirmed direct archive works functionally, but the `⋯` trigger on NodeCard / BitCard is too subtle on hover and hard to click. Since this is the main entry point for Direct Archive, the affordance needs design reconsideration before it can be considered production-ready.

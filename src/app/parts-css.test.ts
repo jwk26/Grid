@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { motionZIndex } from "@/lib/animations/motion-language";
 
 // Task 281: the part stylesheet (`parts.css`) is keyed by the fixed slots and reads only role tokens.
 const parts = readFileSync(join(process.cwd(), "src/app/parts.css"), "utf8");
@@ -41,7 +42,9 @@ describe("part stylesheet (Task 281)", () => {
       for (const decl of body.split(";").map((d) => d.trim()).filter(Boolean)) {
         const [prop] = decl.split(":");
         if (/^(color|background-color|border-color|font-size|line-height|font-weight|border-radius|height|min-height|padding|gap|width|max-width|box-shadow|letter-spacing)$/.test(prop.trim())) {
-          expect(decl, `${selector} ${decl}`).toMatch(/var\(--|^height: auto$|^padding: 0$|^width: (100%|max-content)$|^height: 100%$/);
+          // The line timer takes the colour of the text where it sits, and forced-colours
+          // mode takes system colours (Task 285): neither is a literal colour.
+          expect(decl, `${selector} ${decl}`).toMatch(/var\(--|: (currentColor|CanvasText|GrayText|Highlight|HighlightText)$|^height: auto$|^padding: 0$|^width: (100%|max-content)$|^height: 100%$/);
         }
       }
     }
@@ -53,6 +56,14 @@ describe("part stylesheet (Task 281)", () => {
     for (const [selector, body] of stateRules) {
       expect(body, selector).not.toMatch(/(^|[;\s])(width|height|padding[\w-]*|margin[\w-]*|border-width|border(?!-color)[\w-]*-width|font[\w-]*|line-height|gap)\s*:/);
     }
+  });
+
+  it("draws a card's … over a hot card and under the revealed breadcrumb (SPEC Layering)", () => {
+    const more = Number(all.find(([selector]) => selector.trim() === '[data-part="more"]')?.[1].match(/z-index: (\d+)/)?.[1]);
+    const sidebar = readFileSync(join(process.cwd(), "src/components/layout/sidebar.tsx"), "utf8");
+    const breadcrumb = Number(sidebar.match(/<aside className="[^"]*z-\[(\d+)\]/)?.[1]);
+    expect(more).toBeGreaterThan(motionZIndex.nodeHover);
+    expect(more).toBeLessThan(breadcrumb);
   });
 
   it("styles each forced catalog state like its pseudo-class", () => {

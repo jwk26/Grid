@@ -120,6 +120,14 @@ describe("Breadcrumbs", () => {
     expect(useBreadcrumbChainMock).toHaveBeenCalledWith(current.id);
   });
 
+  it("starts the deadline chip anew for another Node, so none of its windows stays open over it", () => {
+    useBreadcrumbChainMock.mockReturnValue([root, current]);
+    const { rerender } = renderBreadcrumbs();
+    const chip = screen.getByTestId("breadcrumb-deadline");
+    rerender(<Breadcrumbs handlers={handlers} instant={false} nodeId="child-node" onHeldChange={vi.fn()} phase="shown" />);
+    expect(screen.getByTestId("breadcrumb-deadline")).not.toBe(chip);
+  });
+
   it("stays mounted and in the accessibility tree while hidden, with no positive tabindex", () => {
     useBreadcrumbChainMock.mockReturnValue([root, current]);
 

@@ -6,6 +6,7 @@ type Options = {
   id: string;
   duration: number;
   unstyled?: boolean;
+  dismissible?: boolean;
   onDismiss: () => void;
   onAutoClose: () => void;
 };
@@ -29,7 +30,18 @@ const sonner = vi.hoisted(() => {
 
 vi.mock("sonner", () => ({ toast: sonner.toast }));
 
-import { resetToasts, setToastPaused, showToast, showToastIn } from "./toast";
+import {
+  closeAllToasts,
+  closeToast,
+  replaceToast,
+  resetToasts,
+  setToastPaused,
+  setToastUndoing,
+  showActionToast,
+  showToast,
+  showToastIn,
+  type ActionToast,
+} from "./toast";
 
 const last = () => sonner.calls[sonner.calls.length - 1];
 const partOf = (call: (typeof sonner.calls)[number]) => call.props as unknown as ToastPartProps;
@@ -257,5 +269,209 @@ describe("showToast timing", () => {
     setHidden(false);
     vi.advanceTimersByTime(6000);
     expect(sonner.toast.dismiss).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Phase 60 (Task 285): a toast with an action (Undo, Retry). Its id is the helper's own and outlives
+// sonner's, so a caller follows one Move to Trash from Undo to its end.
+describe("showActionToast", () => {
+  const moved: ToastRow<[string]> = { key: "moved", tone: "success", glyph: "trash", single: (title) => `Moved ${title}` };
+  const failed: ToastRow<[string]> = { key: "restore-failed", tone: "failure", single: (title) => `Failed ${title}` };
+  const undo = (title: string, onPress: () => void = () => {}): ActionToast<[string]> => ({
+    language: "ko",
+    row: moved,
+    args: [title],
+    action: { label: "Undo", onPress },
+  });
+  const retry = (title: string, onPress: () => void = () => {}): ActionToast<[string]> => ({
+    language: "ko",
+    row: failed,
+    args: [title],
+    action: { label: "Retry", onPress },
+  });
+
+  it("draws the row with its action, its glyph and a running line", () => {
+    showActionToast(undo("A"));
+    expect(last().text).toBe("Moved A");
+    expect(partOf(last()).language).toBe("ko");
+    expect(partOf(last()).glyph).toBe("trash");
+    expect(partOf(last()).action?.label).toBe("Undo");
+    expect(partOf(last()).timer?.duration).toBe(6000);
+  });
+
+  it("draws no action and no line on a toast that only informs", () => {
+    showToast(toastCopy.rolledBackMove, "A");
+    expect(partOf(last()).action).toBeUndefined();
+    expect(partOf(last()).timer).toBeUndefined();
+  });
+
+  it("stays 6 seconds whatever its tone", () => {
+    showActionToast(undo("A"));
+    vi.advanceTimersByTime(5999);
+    expect(sonner.toast.dismiss).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(dismissed()).toEqual([last().options.id]);
+  });
+
+  it("never merges with a toast of the same row", () => {
+    const first = showActionToast(undo("A"));
+    const second = showActionToast(undo("B"));
+    expect(first).not.toBe(second);
+    expect(sonner.calls[0].options.id).not.toBe(sonner.calls[1].options.id);
+    expect(sonner.calls.map((call) => call.text)).toEqual(["Moved A", "Moved B"]);
+  });
+
+  it("pushes the oldest out for a fourth", () => {
+    for (const title of ["A", "B", "C", "D"]) showActionToast(undo(title));
+    expect(dismissed()).toEqual([sonner.calls[0].options.id]);
+  });
+
+  it("switches to Undoing in the same toast, with no action, no line and no swipe", () => {
+    const id = showActionToast(undo("A"));
+    setToastUndoing(id);
+    expect(last().options.id).toBe(sonner.calls[0].options.id);
+    expect(partOf(last()).undoing).toBe(true);
+    expect(partOf(last()).action).toBeUndefined();
+    expect(partOf(last()).timer).toBeUndefined();
+    expect(last().options.dismissible).toBe(false);
+  });
+
+  it.each([
+    ["the pointer leaves", () => (setToastPaused("pointer", true), setToastPaused("pointer", false))],
+    ["focus leaves", () => (setToastPaused("focus", true), setToastPaused("focus", false))],
+    ["the tab returns", () => (setHidden(true), setHidden(false))],
+  ])("holds Undoing open when %s", (_label, change) => {
+    const id = showActionToast(undo("A"));
+    vi.advanceTimersByTime(3000);
+    setToastUndoing(id);
+    change();
+    vi.advanceTimersByTime(60_000);
+    expect(sonner.toast.dismiss).not.toHaveBeenCalled();
+  });
+
+  it("replaces Undoing with a new row that runs a fresh 6 seconds on a new line", () => {
+    const id = showActionToast(undo("A"));
+    const firstRun = partOf(last()).timer?.run;
+    vi.advanceTimersByTime(5000);
+    setToastUndoing(id);
+    replaceToast(id, retry("A"));
+
+    expect(last().options.id).toBe(sonner.calls[0].options.id);
+    expect(last().text).toBe("Failed A");
+    expect(partOf(last()).undoing).toBeFalsy();
+    expect(last().options.dismissible).toBe(true);
+    expect(partOf(last()).timer?.run).not.toBe(firstRun);
+    vi.advanceTimersByTime(5999);
+    expect(sonner.toast.dismiss).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(sonner.toast.dismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("restarts the line when a toast is replaced without an Undoing between", () => {
+    const id = showActionToast(undo("A"));
+    const firstRun = partOf(last()).timer?.run;
+    replaceToast(id, undo("A"));
+    expect(partOf(last()).timer?.run).not.toBe(firstRun);
+  });
+
+  it("replaces with a row that only informs: no action, no line, still 6 seconds", () => {
+    const id = showActionToast(undo("A"));
+    setToastUndoing(id);
+    replaceToast(id, { language: "ko", row: failed, args: ["A"] });
+    expect(partOf(last()).action).toBeUndefined();
+    expect(partOf(last()).timer).toBeUndefined();
+    vi.advanceTimersByTime(6000);
+    expect(sonner.toast.dismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives a success that only informs its 4 seconds", () => {
+    const id = showActionToast(undo("A"));
+    replaceToast(id, { language: "ko", row: moved, args: ["A"] });
+    vi.advanceTimersByTime(4000);
+    expect(sonner.toast.dismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("tells the line what its clock has left, a hidden tab's time not counted", () => {
+    showActionToast(undo("A"));
+    const remaining = partOf(last()).timer!.remaining!;
+    vi.advanceTimersByTime(1500);
+    expect(remaining()).toBe(4500);
+    setHidden(true);
+    vi.advanceTimersByTime(4000);
+    expect(remaining()).toBe(4500);
+    setHidden(false);
+    vi.advanceTimersByTime(500);
+    expect(remaining()).toBe(4000);
+  });
+
+  it("raises a pushed-out toast again under the same id, and still follows it", () => {
+    const id = showActionToast(undo("A"));
+    setToastUndoing(id);
+    for (const key of ["a", "b", "c"]) showToast(rowOf(key));
+    const old = sonner.calls[0].options.id;
+    expect(dismissed()).toEqual([old]);
+
+    replaceToast(id, retry("A"));
+    const raised = last().options.id;
+    expect(raised).not.toBe(old);
+    expect(last().text).toBe("Failed A");
+
+    setToastUndoing(id);
+    expect(last().options.id).toBe(raised);
+    expect(partOf(last()).undoing).toBe(true);
+    closeToast(id);
+    expect(dismissed()).toContain(raised);
+  });
+
+  it("ignores Undoing and close for a toast that has left", () => {
+    const id = showActionToast(undo("A"));
+    closeToast(id);
+    const drawn = sonner.calls.length;
+    setToastUndoing(id);
+    closeToast(id);
+    expect(sonner.calls).toHaveLength(drawn);
+    expect(sonner.toast.dismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("runs the action once per run, and only while the toast is live", () => {
+    const onPress = vi.fn();
+    const id = showActionToast(undo("A", onPress));
+    const press = partOf(last()).action!.onPress;
+    press();
+    press();
+    expect(onPress).toHaveBeenCalledTimes(1);
+
+    replaceToast(id, undo("A", onPress));
+    press();
+    expect(onPress).toHaveBeenCalledTimes(1);
+    partOf(last()).action!.onPress();
+    expect(onPress).toHaveBeenCalledTimes(2);
+
+    replaceToast(id, undo("A", onPress));
+    const leaving = partOf(last()).action!.onPress;
+    closeToast(id);
+    leaving();
+    expect(onPress).toHaveBeenCalledTimes(2);
+  });
+
+  it("closes from its close part", () => {
+    showActionToast(undo("A"));
+    partOf(last()).onClose?.();
+    expect(dismissed()).toEqual([last().options.id]);
+  });
+});
+
+describe("closeAllToasts (Phase 60, Task 286)", () => {
+  it("closes every toast, one held on Undoing included, and a later answer to it raises nothing by itself", () => {
+    showToast(toastCopy.restoreSucceeded, "A");
+    const id = showActionToast({ language: "ko", row: rowOf("undo"), args: [], action: { label: "되돌리기", onPress: vi.fn() } });
+    setToastUndoing(id);
+    const raised = sonner.calls.length;
+
+    closeAllToasts();
+    expect(new Set(dismissed())).toEqual(new Set(sonner.calls.map((call) => call.options.id)));
+    closeToast(id);
+    vi.advanceTimersByTime(10_000);
+    expect(sonner.calls).toHaveLength(raised);
   });
 });

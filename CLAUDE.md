@@ -23,7 +23,7 @@
 - `src/lib/utils/`: Pure functions (BFS, Aging, Urgency) - Side-effect free
 - `src/lib/copy/`, `src/lib/locale/`: Korean and English copy resources; language, particles, dates, IME composition guard (from Phase 57)
 - `src/hooks/`: Reactive data boundary (`useGridData`, `useBitDetail`) - Main API for UI
-- `src/stores/`: Zustand (UI state: Sidebar, Search; Edit-mode until Phase 60)
+- `src/stores/`: Zustand (UI state: Sidebar, Search)
 - `src/lib/constants.ts`: Grid dims, thresholds, retention
 
 ## Architecture Rules

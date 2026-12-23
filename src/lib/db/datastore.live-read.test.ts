@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const innerSubscribe = vi.hoisted(() => vi.fn());
 const innerUnsubscribe = vi.hoisted(() => vi.fn());
 const storeLiveRead = vi.hoisted(() => vi.fn());
+const fakeSupabaseStore = vi.hoisted(() => () => ({
+  createSupabaseStore: () => ({ liveRead: storeLiveRead }),
+}));
 
 vi.mock("@/lib/auth/session", () => ({
   getSessionController: () => ({ whenReady: async () => undefined, store: {} }),
@@ -10,13 +13,17 @@ vi.mock("@/lib/auth/session", () => ({
 vi.mock("@/lib/db/connection", () => ({ getConnectionMonitor: () => ({ isOffline: () => false }) }));
 vi.mock("@/lib/feedback/offline-write", () => ({ reportOfflineWrite: () => undefined }));
 vi.mock("@/lib/feedback/write-failure-toast", () => ({ reportWriteFailure: () => undefined }));
-vi.mock("@/lib/db/supabase-store", () => ({
-  createSupabaseStore: () => ({ liveRead: storeLiveRead }),
-}));
+vi.mock("@/lib/db/supabase-store", fakeSupabaseStore);
+
+// The default second runs out when the whole suite shares the machine (Phase 60 mi-7); a test has 5.
+const UNDER_LOAD = { timeout: 4000 };
 
 describe("liveRead helper", () => {
   beforeEach(() => {
     vi.resetModules();
+    // A test may replace the fake. Put it back rather than unmock it: loading the real store takes
+    // most of a second, and under full-suite load it passed the time limit (Phase 51 mi-1).
+    vi.doMock("@/lib/db/supabase-store", fakeSupabaseStore);
     innerSubscribe.mockReset();
     innerUnsubscribe.mockReset();
     innerSubscribe.mockReturnValue({ unsubscribe: innerUnsubscribe });
@@ -34,7 +41,7 @@ describe("liveRead helper", () => {
     const observer = { next: vi.fn(), error: vi.fn() };
 
     liveRead(read).subscribe(observer);
-    await vi.waitFor(() => expect(innerSubscribe).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(innerSubscribe).toHaveBeenCalledTimes(1), UNDER_LOAD);
 
     expect(storeLiveRead).toHaveBeenCalledWith(read);
     expect(innerSubscribe).toHaveBeenCalledWith(observer);
@@ -55,7 +62,7 @@ describe("liveRead helper", () => {
     const { liveRead } = await import("@/lib/db/datastore");
 
     const subscription = liveRead(async () => 1).subscribe({ next: vi.fn() });
-    await vi.waitFor(() => expect(innerSubscribe).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(innerSubscribe).toHaveBeenCalledTimes(1), UNDER_LOAD);
     subscription.unsubscribe();
     subscription.unsubscribe();
 
@@ -72,7 +79,7 @@ describe("liveRead helper", () => {
     const observer = { next: vi.fn(), error: vi.fn() };
 
     liveRead(async () => 1).subscribe(observer);
-    await vi.waitFor(() => expect(observer.error).toHaveBeenCalledWith(failure));
+    await vi.waitFor(() => expect(observer.error).toHaveBeenCalledWith(failure), UNDER_LOAD);
     expect(observer.next).not.toHaveBeenCalled();
   });
 
@@ -84,14 +91,13 @@ describe("liveRead helper", () => {
     const { liveRead } = await import("@/lib/db/datastore");
     const observer = { next: vi.fn(), error: vi.fn() };
     liveRead(async () => 1).subscribe(observer);
-    await vi.waitFor(() => expect(observer.error).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(observer.error).toHaveBeenCalledTimes(1), UNDER_LOAD);
     expect(observer.next).not.toHaveBeenCalled();
 
     const closed = { next: vi.fn(), error: vi.fn() };
     liveRead(async () => 1).subscribe(closed).unsubscribe();
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(closed.error).not.toHaveBeenCalled();
-    vi.doUnmock("@/lib/db/supabase-store");
   });
 
   it("callers that ask before the account is ready share one store", async () => {

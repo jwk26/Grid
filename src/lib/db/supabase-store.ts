@@ -528,16 +528,19 @@ export function createSupabaseStore(
     }
   };
 
-  // Whether a change shown at once is on the server, read from the view after a refetch: `null`
-  // when the refetch failed (nothing is known).
+  // Whether a write is on the server, judged from the rows after a refetch: `null` when the refetch
+  // settled nothing.
   const keptAfterRefetch = async (
-    effects: readonly PendingEffect[],
+    isKept: (rows: AccountView) => boolean,
     refetched: Promise<RefetchResult | "unsettled"> | undefined,
   ): Promise<boolean | null> => {
     if ((await refetched) !== "applied") return null;
     // The base, not the view: the view also carries later writes that are still pending.
-    const current = snapshot.getBase();
-    return effects.every((effect) => {
+    return isKept(snapshot.getBase());
+  };
+
+  const effectsKept = (effects: readonly PendingEffect[]) => (current: AccountView): boolean =>
+    effects.every((effect) => {
       const row = current[effect.table].get(effect.kind === "create" ? effect.record.id : effect.id) as
         | Record<string, unknown>
         | undefined;
@@ -553,7 +556,10 @@ export function createSupabaseStore(
           );
       }
     });
-  };
+
+  // A restore came back when its row is no longer in Trash.
+  const restored = (table: "nodes" | "bits", id: string) => (current: AccountView): boolean =>
+    current[table].get(id)?.deletedAt === null;
 
   // Sends one call and returns its envelope when it was applied. A rejection, an error or an
   // unknown outcome throws; an unknown outcome is never resent, the snapshot store refetches
@@ -562,18 +568,27 @@ export function createSupabaseStore(
   // is a command and the view waits for the answer (group 3). The chain `key` is the same either way.
   // `failure` names what to tell the feedback layer when the shown change is rolled back: once,
   // here, so no caller reports it again. A deadline conflict is not reported (its dialog shows it).
+  // `isKept` gives a command with nothing shown its own verdict after an unknown outcome (a restore
+  // or a promotion, Phase 60); a command without one throws at once.
   const send = async (
     key: string,
     call: (client: GriddoSupabaseClient) => Promise<Envelope>,
     about: Rejected,
     effects: readonly PendingEffect[] = [],
     failure: WriteFailure | null = null,
+    isKept: ((rows: AccountView) => boolean) | null = effects.length > 0 ? effectsKept(effects) : null,
   ): Promise<Envelope> => {
     if (storeOptions.isOffline?.()) {
       storeOptions.reportOffline?.();
       throw markReported(new WriteOfflineError());
     }
     const sendRequest = () => call(client());
+    // An answer that comes after the account was left is told to nobody, here or in a caller: no
+    // toast names an item of it.
+    const account = snapshot.getEpoch();
+    const dropIfLeft = () => {
+      if (snapshot.getEpoch() !== account) throw markReported(new Error("The account was left before the answer"));
+    };
     // Tells the feedback layer once and marks the error, so a caller can drop it.
     const report = <E extends Error>(error: E, extra?: Partial<WriteFailure>): E => {
       if (!failure) return error;
@@ -586,6 +601,7 @@ export function createSupabaseStore(
       effects.length > 0
         ? await snapshot.write({ key, effects, send: sendRequest })
         : await snapshot.command({ key, send: sendRequest });
+    dropIfLeft();
     switch (outcome.outcome) {
       case "applied":
         return outcome.envelope as Envelope;
@@ -608,8 +624,9 @@ export function createSupabaseStore(
       case "error":
         throw report(outcome.error instanceof Error ? outcome.error : new Error(String(outcome.error)));
       case "unknown": {
-        if (effects.length === 0) throw new WriteOutcomeUnknownError();
-        const kept = await keptAfterRefetch(effects, outcome.refetched);
+        if (isKept === null) throw new WriteOutcomeUnknownError();
+        const kept = await keptAfterRefetch(isKept, outcome.refetched);
+        dropIfLeft();
         const unknown = new WriteOutcomeUnknownError(kept);
         throw kept === false ? report(unknown) : unknown;
       }
@@ -708,7 +725,7 @@ export function createSupabaseStore(
       );
     },
     restoreNode: async (id) => {
-      await send(`nodes:${id}`, (c) => callById(c, "restore_node", id), nodeAbout(id));
+      await send(`nodes:${id}`, (c) => callById(c, "restore_node", id), nodeAbout(id), [], null, restored("nodes", id));
     },
     hardDeleteNode: async (id) => {
       await send(`nodes:${id}`, (c) => callById(c, "hard_delete_node", id), nodeAbout(id));
@@ -791,7 +808,7 @@ export function createSupabaseStore(
       );
     },
     restoreBit: async (id) => {
-      await send(`bits:${id}`, (c) => callById(c, "restore_bit", id), bitAbout(id));
+      await send(`bits:${id}`, (c) => callById(c, "restore_bit", id), bitAbout(id), [], null, restored("bits", id));
     },
     hardDeleteBit: async (id) => {
       await send(`bits:${id}`, (c) => callById(c, "hard_delete_bit", id), bitAbout(id));
@@ -856,7 +873,15 @@ export function createSupabaseStore(
       await send(`nodes:${nodeId}`, (c) => callSetFavorite(c, nodeId, parsedPosition), nodeAbout(nodeId));
     },
     promoteBitToNode: async (bitId) => {
-      const envelope = await send(`bits:${bitId}`, (c) => callById(c, "promote_bit_to_node", bitId), bitAbout(bitId));
+      const envelope = await send(
+        `bits:${bitId}`,
+        (c) => callById(c, "promote_bit_to_node", bitId),
+        bitAbout(bitId),
+        [],
+        null,
+        // Promoted, the Bit's row is gone.
+        (current) => !current.bits.has(bitId),
+      );
       const nodeId = (envelope.result as { id?: string } | null)?.id;
       if (!nodeId) throw new Error("promote_bit_to_node returned no Node id");
       return nodeFromRow(upserted(envelope, "nodes", nodeId) as never);

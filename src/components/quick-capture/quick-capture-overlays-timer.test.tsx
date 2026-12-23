@@ -13,6 +13,7 @@ type MotionDivProps = ComponentProps<"div"> & {
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("motion/react", () => ({
+  useIsPresent: () => true,
   AnimatePresence: ({ children }: { children: ReactNode }) => <>{children}</>,
   motion: {
     div: ({ animate, exit, initial, ...props }: MotionDivProps) => {

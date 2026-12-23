@@ -1,28 +1,29 @@
 "use client";
 
 import { getConnectionMonitor } from "@/lib/db/connection";
-import { WriteOfflineError } from "@/lib/db/write-errors";
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { format } from "date-fns";
 import {
-  ArrowUpCircle,
   Calendar,
   CheckCircle2,
   Circle,
   Clock,
   MoreHorizontal,
   Plus,
-  Trash2,
 } from "lucide-react";
 import {
   ChunkPool,
   type ChunkPoolHandle,
 } from "@/components/bit-detail/chunk-pool";
+import { ItemMenuRows } from "@/components/grid/item-menu";
+import { RedrawnScreen } from "@/components/layout/redrawn-screen";
 import { DateFirstDeadlinePicker } from "@/components/shared/date-first-deadline-picker";
 import {
   DropdownMenu,
@@ -36,20 +37,24 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { dropKeyRepeats } from "@/components/ui/menu-part";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { DeadlineConflictModal } from "@/components/shared/deadline-conflict-modal";
 import { useBitDetailActions } from "@/hooks/use-bit-detail-actions";
 import { useBitDetail } from "@/hooks/use-bit-detail";
 import { bitDetailPopupVariants } from "@/lib/animations/layout";
-import { NODE_TITLE_MAX_LENGTH } from "@/lib/constants";
 import { NODE_ICON_MAP, NODE_ICON_NAMES } from "@/lib/constants/node-icons";
 import { cn } from "@/lib/utils";
 import type { Bit } from "@/types";
 import { PendingLoader } from "@/components/feedback/pending-loader";
-import { usePendingAction } from "@/hooks/use-pending-action";
-import { PENDING_SENTENCE, toastCopy } from "@/lib/copy/feedback";
+import { useOpening } from "@/hooks/use-opening";
+import { promoteBit, useIsPromoting } from "@/hooks/use-promote-bit";
+import { takeWindowFocus } from "@/lib/bit-window-focus";
 import { showToast } from "@/lib/feedback/toast";
-import { dropReportedFailure, isReportedFailure } from "@/lib/db/write-failure";
+import { isFocusFree, returnFocus } from "@/lib/grid-stop";
+import { PENDING_SENTENCE, toastCopy } from "@/lib/copy/feedback";
+import { WriteOutcomeUnknownError } from "@/lib/db/write-errors";
+import { dropReportedFailure } from "@/lib/db/write-failure";
 import { isImeComposing } from "@/lib/locale/composition";
 
 type Priority = Bit["priority"];
@@ -62,10 +67,23 @@ const PRIORITY_LABELS: Record<NonNullable<Priority>, string> = {
 const RING_RADIUS = 16;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
+type DraftField = "title" | "description";
+/** `sending`: the text of the same field that is on its way, this one or an earlier one. */
+type TypedText = { text: string; isSent: boolean; sending?: TypedText };
+/** `bit`: as last read. */
+type Draft = { bit: Bit } & Partial<Record<DraftField, TypedText>>;
+
 type PendingDeadlineConflict = {
   deadline: number;
   deadlineAllDay: boolean;
 };
+
+/** Drops what was typed. An earlier text that is on its way is still to be answered. */
+function forget(from: Draft, field: DraftField) {
+  const typed = from[field];
+  if (typed?.sending && typed.sending !== typed) from[field] = typed.sending;
+  else if (typed && !typed.isSent) delete from[field];
+}
 
 function nextPriority(current: Priority): Priority {
   const idx = PRIORITY_CYCLE.indexOf(current);
@@ -114,36 +132,126 @@ function ParentDeadlineRow({
 }
 
 export function BitDetailPopup() {
-  const { updateBit, softDeleteBit, promoteBitToNode } = useBitDetailActions();
-  const promoteAction = usePendingAction();
+  const { updateBit, moveToTrash } = useBitDetailActions();
   const { bit, chunks, parentNode, isOpen, unavailable, close } = useBitDetail();
   const [localTitle, setLocalTitle] = useState("");
   const [localDescription, setLocalDescription] = useState("");
   const [iconPickerOpen, setIconPickerOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
   const [pendingDeadlineConflict, setPendingDeadlineConflict] =
     useState<PendingDeadlineConflict | null>(null);
   const chunkPoolRef = useRef<ChunkPoolHandle>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const windowRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!bit) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- fills the local fields from the Bit when another Bit opens; newly reported by eslint-plugin-react-hooks 7.1 (Next.js 16.5 upgrade); behaviour unchanged
-    setLocalTitle(bit.title);
-    setLocalDescription(bit.description);
-    setIsDescriptionOpen(!!bit.description);
+  // The local fields fill when a Bit opens. The id goes back to null with the Bit, since the popup
+  // stays mounted: the same Bit opened again shows its saved text, not what was typed before.
+  const bitId = bit?.id ?? null;
+  const promoting = useIsPromoting(bitId);
+  const beginAnswer = useOpening(bitId);
+  // The deadline question whose answer is on its way.
+  const answered = useRef<PendingDeadlineConflict | null>(null);
+  const [filledFor, setFilledFor] = useState<string | null>(null);
+  if (bitId !== filledFor) {
+    setFilledFor(bitId);
+    // A window that went away with one of these open does not hand it on to the next one.
     setPendingDeadlineConflict(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bit?.id]);
+    setMenuOpen(false);
+    setIconPickerOpen(false);
+    if (bit) {
+      setLocalTitle(bit.title);
+      setLocalDescription(bit.description);
+      setIsDescriptionOpen(!!bit.description);
+    }
+  }
 
+  // What was typed in the title and the description and is not known to be saved. A field saves when it loses
+  // the focus, which the window's closing does not count as: what is unsent then is sent then, unless the
+  // Bit itself went away.
+  const draft = useRef<Draft | null>(null);
+  const typedIn = (field: DraftField): TypedText | undefined => (draft.current?.bit.id === bitId ? draft.current?.[field] : undefined);
+  function keepTyped(field: DraftField, text: string) {
+    if (!bit) return;
+    if (draft.current?.bit.id !== bit.id) draft.current = { bit };
+    // Typed back to what is on its way: that one's answer is this one's too.
+    const { sending } = draft.current[field] ?? {};
+    // Typed back to what is saved: nothing was changed here.
+    if (sending === undefined && text === bit[field]) return forget(draft.current, field);
+    draft.current[field] = sending?.text === text ? sending : { text, isSent: false, sending };
+  }
+
+  /** Sends what was typed. A refusal leaves it to be sent again; any other answer, an unknown one too, ends it. */
+  const send = useCallback(
+    async (from: Draft, field: DraftField) => {
+      const typed = from[field];
+      if (typed === undefined || typed.isSent) return;
+      const value = field === "title" ? typed.text.trim() : typed.text;
+      // Another text on its way may still arrive, so the one it stands against is sent.
+      const isSettled = !typed.sending || typed.sending.text.trim() === value.trim();
+      if (value === from.bit[field] && isSettled) return forget(from, field);
+      typed.isSent = true;
+      typed.sending = typed;
+      try {
+        await updateBit(from.bit.id, { [field]: value });
+        if (from[field] === typed) delete from[field];
+      } catch (error) {
+        if (!(error instanceof WriteOutcomeUnknownError) || error.kept === false) typed.isSent = false;
+        else if (from[field] === typed) delete from[field];
+        dropReportedFailure(error);
+      } finally {
+        if (from[field]?.sending === typed) from[field].sending = undefined;
+      }
+    },
+    [updateBit],
+  );
+  useEffect(() => {
+    if (unavailable) draft.current = null;
+    const from = draft.current;
+    if (from === null) return;
+    if (bit && from.bit.id === bit.id) {
+      from.bit = bit;
+      return;
+    }
+    draft.current = null;
+    if (from.title?.text.trim() === "") delete from.title;
+    void send(from, "title");
+    void send(from, "description");
+  }, [bit, unavailable, send]);
+
+  // Opened by a menu's Edit, the title field takes the focus once the Bit is read; opened by `Enter` on
+  // its card, the window does. The card gets it back when the window closes.
+  useEffect(() => {
+    const wish = bitId !== null || unavailable ? takeWindowFocus(bitId) : null;
+    if (!wish) return;
+    (wish.at === "title" ? titleRef : windowRef).current?.focus();
+    return () => {
+      // The window may close by itself while the user is already somewhere else.
+      if (isFocusFree()) returnFocus(wish.opener);
+    };
+  }, [bitId, unavailable]);
+
+  // One `Esc` closes one layer. The window is the last to hear the key, after every listener on the
+  // document, and leaves a press that a layer over it or a field in it has taken. A new one of either takes
+  // its `Esc` with `preventDefault`.
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !iconPickerOpen) close();
+      if (event.key !== "Escape" || event.repeat) return;
+      if (!event.defaultPrevented) return close();
+      // What took it may have gone with the focus, such as the field of a new step.
+      setTimeout(() => isFocusFree() && windowRef.current?.focus());
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [isOpen, close, iconPickerOpen]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, close]);
+
+  // One press of `Enter` or `Space` does one thing (mi-15): held, it would press a button again and again,
+  // one write each. In a field the same keys type.
+  function handleKeyDownCapture(event: ReactKeyboardEvent<HTMLElement>) {
+    if (!(event.target as Element).matches("input, textarea")) dropKeyRepeats(event);
+  }
 
   // An unavailable Bit never shows: the hook is already taking `?bit=` out of the URL (ST31).
   if (!isOpen || unavailable) return null;
@@ -156,11 +264,14 @@ export function BitDetailPopup() {
 
   async function attemptDeadlineUpdate(deadline: number | null, deadlineAllDay: boolean) {
     if (!bit) return;
+    const isCurrent = beginAnswer();
 
     try {
       await updateBit(bit.id, { deadline, deadlineAllDay }, { conflictDialog: true });
     } catch (error) {
       if (deadline !== null && parentNode && isDeadlineConflictError(error)) {
+        // The question is this Bit's: over another one it would write the deadline there.
+        if (!isCurrent()) return showToast(toastCopy.rolledBackDeadline, bit.title);
         setPendingDeadlineConflict({ deadline, deadlineAllDay });
         return;
       }
@@ -172,24 +283,21 @@ export function BitDetailPopup() {
 
   async function handleTitleBlur() {
     if (!bit) return;
-    const trimmed = localTitle.trim();
-    if (!trimmed) {
-      setLocalTitle(bit.title);
-      return;
+    const typed = typedIn("title");
+    // Nothing typed: what the field shows may be older than the title that another tab gave it since.
+    if (typed === undefined || !typed.text.trim()) {
+      if (draft.current) forget(draft.current, "title");
+      return setLocalTitle(bit.title);
     }
-    if (trimmed !== bit.title) {
-      await updateBit(bit.id, { title: trimmed }).catch(dropReportedFailure);
-    }
+    if (draft.current) await send(draft.current, "title");
   }
 
   async function handleDescriptionBlur() {
     if (!bit) return;
-    if (localDescription !== bit.description) {
-      await updateBit(bit.id, { description: localDescription }).catch(dropReportedFailure);
-    }
-    if (!localDescription.trim()) {
-      setIsDescriptionOpen(false);
-    }
+    const typed = typedIn("description");
+    if (typed === undefined) setLocalDescription(bit.description);
+    if (!(typed?.text ?? bit.description).trim()) setIsDescriptionOpen(false);
+    if (draft.current) await send(draft.current, "description");
   }
 
   async function handlePriorityToggle() {
@@ -206,7 +314,8 @@ export function BitDetailPopup() {
   }
 
   async function handleDeadlineConflictUpdateParent() {
-    if (!bit || !parentNode || !pendingDeadlineConflict) return;
+    if (!bit || !parentNode || !pendingDeadlineConflict || answered.current === pendingDeadlineConflict) return;
+    answered.current = pendingDeadlineConflict;
 
     try {
       await updateBit(
@@ -217,9 +326,10 @@ export function BitDetailPopup() {
         },
         { extendParent: true },
       );
-      setPendingDeadlineConflict(null);
+      setPendingDeadlineConflict((now) => (now === pendingDeadlineConflict ? null : now));
     } catch (error) {
-      // The store reported the refused extension; the conflict dialog stays open.
+      // The store reported the refused extension; the conflict dialog stays open, to be answered again.
+      if (answered.current === pendingDeadlineConflict) answered.current = null;
       dropReportedFailure(error);
     }
   }
@@ -230,9 +340,13 @@ export function BitDetailPopup() {
     // instead of showing "Loading…" for the round trip.
     // Offline, the gate stops the write and shows its toast: nothing changes, so the popup stays.
     const offline = getConnectionMonitor().isOffline();
-    const trashed = softDeleteBit(bit.id).catch(dropReportedFailure);
-    if (!offline) close();
-    await trashed;
+    const moved = moveToTrash({ id: bit.id, type: "bit" });
+    if (!offline) {
+      // Not saved to a Bit in Trash as the window closes.
+      draft.current = null;
+      close();
+    }
+    await moved;
   }
 
   async function handleStatusToggle() {
@@ -244,28 +358,14 @@ export function BitDetailPopup() {
 
   async function handlePromoteToNode() {
     if (!bit) return;
-    let promoted = false;
-    await promoteAction.run(async () => {
-      try {
-        await promoteBitToNode(bit.id);
-        promoted = true;
-      } catch (error) {
-        if (error instanceof WriteOfflineError || isReportedFailure(error)) return;
-        showToast(toastCopy.promoteFailed, bit.title);
-      }
-    });
-    if (promoted) close();
+    // The window closes with its Bit (`useBitDetail`). Closing it here, after the wait, could close
+    // another Bit's window or go back to the Grid this one was opened in.
+    await promoteBit(bit);
   }
 
   const Icon = bit ? (NODE_ICON_MAP[bit.icon] ?? NODE_ICON_MAP.Box) : null;
-  const canPromote =
-    bit !== null &&
-    bit.title.length <= NODE_TITLE_MAX_LENGTH &&
-    parentNode !== null &&
-    parentNode.systemRole !== "inbox" &&
-    parentNode.level < 2;
-  // H21: a Scratch is trashed only through Pool Trash or the Retro Mac [X].
-  const canMoveToTrash = parentNode?.systemRole !== "inbox";
+  // H21: a Scratch has no menu; it is trashed only through Pool Trash or the Retro Mac [X].
+  const menuLevel = parentNode !== null && parentNode.systemRole !== "inbox" ? parentNode.level : null;
   const completedCount = chunks.filter(
     (chunk) => chunk.status === "complete",
   ).length;
@@ -286,12 +386,15 @@ export function BitDetailPopup() {
           onClick={close}
         />
         <motion.div
+          ref={windowRef}
           role="dialog"
           aria-modal="true"
           aria-label={bit?.title ?? "Bit detail"}
-          className="relative z-10 flex w-full max-w-bit-detail flex-col overflow-hidden rounded-xl border border-border bg-popover shadow-xl"
+          tabIndex={-1}
+          className="outline-none relative z-10 flex w-full max-w-bit-detail flex-col overflow-hidden rounded-xl border border-border bg-popover shadow-xl"
           style={{ maxHeight: "85vh" }}
           variants={bitDetailPopupVariants}
+          onKeyDownCapture={handleKeyDownCapture}
           initial="hidden"
           animate="visible"
           exit="exit"
@@ -341,11 +444,15 @@ export function BitDetailPopup() {
                       </PopoverContent>
                     </Popover>
                     <input
+                      ref={titleRef}
                       aria-label="Bit title"
                       className="min-w-0 flex-1 truncate bg-transparent text-lg font-semibold text-foreground placeholder:text-muted-foreground focus:outline-none"
                       maxLength={200}
                       onBlur={handleTitleBlur}
-                      onChange={(event) => setLocalTitle(event.target.value)}
+                      onChange={(event) => {
+                        setLocalTitle(event.target.value);
+                        keepTyped("title", event.target.value);
+                      }}
                       onKeyDown={(event) => {
                         if (event.key === "Enter" && !isImeComposing(event)) {
                           event.currentTarget.blur();
@@ -378,40 +485,39 @@ export function BitDetailPopup() {
                         <Circle className="h-4 w-4" />
                       )}
                     </button>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <button
-                          type="button"
-                          aria-label="More options"
-                          aria-busy={promoteAction.busy}
-                          disabled={promoteAction.busy}
-                          className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                          <PendingLoader busy={promoteAction.busy} sentence={PENDING_SENTENCE.promote} />
-                        </button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        {canPromote ? (
-                          <>
-                            <DropdownMenuItem onClick={handlePromoteToNode}>
-                              <ArrowUpCircle />
-                              Promote to Node
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                          </>
-                        ) : null}
-                        {canMoveToTrash ? (
-                          <DropdownMenuItem
-                            variant="danger"
-                            onClick={handleMoveToTrash}
+                    {menuLevel === null ? null : (
+                      <DropdownMenu open={menuOpen} onOpenChange={(next) => setMenuOpen(next && !promoting)}>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label="More options"
+                            aria-busy={promoting}
+                            // Not `disabled`: the focus that the menu gives back stays here.
+                            aria-disabled={promoting || undefined}
+                            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                           >
-                            <Trash2 />
-                            Move to trash
-                          </DropdownMenuItem>
-                        ) : null}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                            <MoreHorizontal className="h-4 w-4" />
+                            <PendingLoader busy={promoting} sentence={PENDING_SENTENCE.promote} />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" side="bottom" sideOffset={6}>
+                          <RedrawnScreen>
+                            <ItemMenuRows
+                              Item={DropdownMenuItem}
+                              Separator={DropdownMenuSeparator}
+                              onRun={(action) => void (action === "promote" ? handlePromoteToNode() : handleMoveToTrash())}
+                              subject={{
+                                kind: "bit",
+                                complete: bit.status === "complete",
+                                title: bit.title,
+                                parentLevel: menuLevel,
+                                inWindow: true,
+                              }}
+                            />
+                          </RedrawnScreen>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
                   </div>
                 </div>
 
@@ -452,11 +558,13 @@ export function BitDetailPopup() {
                       <textarea
                         ref={descriptionRef}
                         aria-label="Description"
+                        maxLength={1000}
                         className="absolute inset-0 block min-h-[60px] w-full appearance-none resize-none border-0 bg-transparent p-0 text-sm leading-5 text-foreground placeholder:text-muted-foreground focus:outline-none"
                         onBlur={() => void handleDescriptionBlur()}
-                        onChange={(event) =>
-                          setLocalDescription(event.target.value)
-                        }
+                        onChange={(event) => {
+                          setLocalDescription(event.target.value);
+                          keepTyped("description", event.target.value);
+                        }}
                         placeholder="Add a description"
                         value={localDescription}
                       />
@@ -577,8 +685,8 @@ export function BitDetailPopup() {
         <DeadlineConflictModal
           open={pendingDeadlineConflict !== null}
           parentDeadline={
-            // eslint-disable-next-line react-hooks/purity -- only while the conflict modal is closed (no parent deadline, no pending conflict), so the value is never shown; newly reported by eslint-plugin-react-hooks 7.1 (Next.js 16.5 upgrade); behaviour unchanged
-            parentNode?.deadline ?? pendingDeadlineConflict?.deadline ?? Date.now()
+            // The last value stands only while the modal is closed, so it is never shown.
+            parentNode?.deadline ?? pendingDeadlineConflict?.deadline ?? 0
           }
           parentDeadlineAllDay={parentNode?.deadlineAllDay ?? false}
           onKeepChild={() => setPendingDeadlineConflict(null)}

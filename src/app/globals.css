@@ -340,6 +340,17 @@
   --menu-width-one-row: 8rem; /* a one-row menu's minimum, today's (user, 2026-12-20, Task 282 Q4 C) */
   --menu-icon-size: 16px; /* probe menu/node-point (Task 282) */
   --menu-icon-gap: 12px; /* icon to label; probe menu/node-point (Task 282) */
+  --menu-key-size: 10.5px; --menu-key-leading: 16px; --menu-key-weight: 500; /* key chip; probe menu/node-point (Task 287) */
+  --menu-key-padding: 0 5px;
+  --menu-key-radius: 4px;
+  --more-size: 24px; /* the card's `…`; probes menu/open-dots, menu/span-s1-dots (Task 287) */
+  --more-inset: 3px;
+  --more-radius: 6px;
+  --more-icon-size: 16px;
+  --cell-mark-size: 26px; /* the `+` of a focused empty cell; probes grid/home-cell-focus, grid/project-cell-focus (Task 288) */
+  --cell-mark: 53 3.8% 46.5%; /* #7b7a72 */
+  --cell-open-bg: hsl(var(--foreground) / 0.035); /* an empty cell whose menu is open; probes menu/cell-l0-point, menu/cell-l1-keys (Task 289) */
+  --cell-open-mark: hsl(52.5 3.7% 42% / 0.7); /* its `+`, #6f6e67 at 0.7 */
   --menu-separator-margin: 5px 2px; /* probe menu/bit-danger (Task 282) */
   --menu-danger-hot-bg: color-mix(in srgb, hsl(var(--destructive)) 9%, hsl(var(--popover))); /* probe menu/bit-danger (Task 282) */
   --toast-max-width: 400px;
@@ -348,6 +359,15 @@
   --toast-icon-size: 17px; /* probe toast/restored (Task 282) */
   --toast-close-size: 14px; /* probe toast/restored (Task 282) */
   --toast-close-opacity: 0.7; /* probe toast/restored (Task 282) */
+  --toast-action-padding: 4px 10px; /* Undo, Retry; probe toast/trash-one, toast/trash-many (Task 285) */
+  --toast-action-radius: 6px; /* probe toast/trash-one (Task 285) */
+  --toast-action-text-size: 12px; --toast-action-text-leading: 16.8px; --toast-action-text-weight: 700; /* probe toast/trash-one (Task 285) */
+  --toast-action-bg: var(--selection-bg); --toast-action-fg: var(--selection-fg); /* the lime button; probe toast/trash-one (Task 285) */
+  --timer-height: 3px; /* the line timer; probe trash/restored (Task 285) */
+  --timer-radius: var(--pill-radius); /* probe trash/restored (Task 285) */
+  --timer-track-opacity: 16%; /* the track, in the text colour; probe trash/restored (Task 285) */
+  /* Theme presentation setting "Toast place" (DESIGN_TOKENS; Task 285), read by use-toast-place.ts. */
+  --toast-place: top-left;
   --toast-mark-weight: 800; /* the `!` icon of a warning or failure, today's (Task 282) */
   /* The ink toast for every kind (Task 279 Q4 A); read by the toast part (Task 282). */
   --toast-surface: var(--foreground);
@@ -493,7 +513,8 @@
     font-family: var(--theme-font);
   }
 
-  .theme-node-card:hover {
+  .theme-node-card:hover,
+  .theme-node-card[data-hot] {
     box-shadow: var(--theme-shadow-hover);
   }
 
@@ -559,6 +580,71 @@
   animation: none;
 }
 
+/* ── The Grid's focused stop (Task 288) ──
+   Drawn on the card's shell, which neither fades nor blinks with the card, and inside an empty cell.
+   Over a hot neighbour (40) and a wide Bit, under the revealed breadcrumb (45); it takes no press. */
+[data-grid-cell][data-grid-stop] {
+  outline: none;
+}
+
+[data-grid-cell][data-grid-stop]:focus-visible::after,
+[data-item-shell="node"]:is([data-grid-stop]:focus-visible *)::after,
+[data-item-shell="bit"]:not([data-dragging]):has(> [data-grid-stop]:focus-visible)::after {
+  content: "";
+  position: absolute;
+  z-index: 43;
+  inset: 0;
+  pointer-events: none;
+  border-radius: var(--theme-radius);
+  outline: var(--focus-ring-width) solid hsl(var(--ring));
+  outline-offset: var(--focus-ring-gap);
+}
+
+/* Today's Bit card has a corner of its own. */
+[data-item-shell="bit"]:not([data-dragging]):has(> [data-grid-stop]:focus-visible)::after {
+  border-radius: 10px;
+}
+
+/* The cell's own edge is dashed and shared by nobody: the ring lies inside it. */
+[data-grid-cell][data-grid-stop]:focus-visible::after {
+  outline-offset: calc(-1 * (var(--focus-ring-gap) + var(--focus-ring-width)) - 1px);
+}
+
+/* A Bit starts at its cell's edge, which in the first column is the edge of the screen's scroll area. */
+[data-grid-cell^="0,"] [data-item-shell="bit"]:not([data-dragging]):has(> [data-grid-stop]:focus-visible)::after {
+  left: calc(var(--focus-ring-gap) + var(--focus-ring-width));
+}
+
+/* A lifted Bit leaves its shell behind, so it carries the ring itself. */
+[data-drag-active="true"][data-triage-role="explorer-card-bit"]:focus-visible {
+  outline: var(--focus-ring-width) solid hsl(var(--ring));
+  outline-offset: var(--focus-ring-gap);
+}
+
+[data-slot="cell-focus-mark"] {
+  display: none;
+}
+
+/* The empty cell whose menu is open: the focus is in the menu, so no ring. */
+[data-grid-cell][data-menu-open] > .theme-grid-line {
+  background-color: var(--cell-open-bg);
+}
+
+[data-grid-cell][data-grid-stop]:is(:focus-visible, [data-menu-open]) [data-slot="cell-focus-mark"] {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: var(--cell-mark-size);
+  height: var(--cell-mark-size);
+  margin: auto;
+  color: hsl(var(--cell-mark));
+  stroke-width: 1.5;
+}
+
+[data-grid-cell][data-grid-stop][data-menu-open] [data-slot="cell-focus-mark"] {
+  color: var(--cell-open-mark);
+}
+
 /* ── Drag focus hierarchy ── */
 [data-dragging="true"] [data-grid-item]:not([data-drag-active="true"]) {
   opacity: 0.4;
@@ -596,6 +682,13 @@
 @keyframes status-icon-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* The line timer's run (`[data-part="timer"]`, parts.css; Task 285). */
+@keyframes line-timer-run {
+  to {
+    transform: translateX(-100%);
   }
 }
 
@@ -771,15 +864,43 @@
    gap (a Toaster prop), at most three, swipe. These rules are outside the components layer because
    they must beat the stylesheet sonner injects at run time. */
 
+/* A modal window or menu turns the pointer off on `body`; the stack above it keeps its own, or a press
+   on Undo would fall through to the veil (a drag turns it off below). */
+.toast-stack[data-sonner-toaster] {
+  pointer-events: auto;
+}
+
+/* A folded stack is as wide as its front toast (Phase 57 mi-10, Task 285): the front one gives the
+   list its width, and the back ones' boxes fill it on the toast surface, so a wider or narrower back
+   toast shows an even edge. The part inside keeps its own width, since sonner measures there the
+   height the toast takes when the stack opens. */
+.toast-stack[data-sonner-toaster]:not(:has([data-expanded="true"])) {
+  width: max-content;
+}
+
+.toast-stack[data-sonner-toaster] [data-sonner-toast][data-expanded="false"][data-front="true"] {
+  position: relative;
+}
+
 /* sonner hides the back toasts' content in a folded stack only for its styled toasts; here the
-   back parts take the front toast's height and show no content, as the styled stack did. */
+   back toasts take the front one's height and show no content, as the styled stack did. */
 .toast-stack[data-sonner-toaster] [data-sonner-toast][data-expanded="false"][data-front="false"] {
+  right: 0;
   overflow: hidden;
+  background-color: hsl(var(--toast-surface));
   border-radius: var(--toast-radius);
 }
 
 .toast-stack[data-sonner-toaster] [data-sonner-toast][data-expanded="false"][data-front="false"] [data-surface="toast"] > * {
   opacity: 0;
+}
+
+/* Forced-colours mode drops the surface, which alone draws a back toast's edge. */
+@media (forced-colors: active) {
+  .toast-stack[data-sonner-toaster] [data-sonner-toast][data-expanded="false"][data-front="false"] {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
 }
 
 /* A toast is in the Tab order; its ring is the parts' outline (DP-VIS-01 5), not sonner's shadow. */

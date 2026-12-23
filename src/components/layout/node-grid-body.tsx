@@ -4,7 +4,8 @@ import { useState } from "react";
 import { EditNodeDialog } from "@/components/grid/edit-node-dialog";
 import { GridView } from "@/components/grid/grid-view";
 import { useAddFlow } from "@/components/layout/add-flow-context";
-import { useDeleteFlow } from "@/components/layout/grid-runtime";
+import { useGridActions } from "@/hooks/use-grid-actions";
+import { GRID_TITLE_ID } from "@/lib/grid-stop";
 import type { Node } from "@/types";
 
 export function NodeGridBody({
@@ -29,18 +30,23 @@ function StandardNodeGrid({
   nodeId: string;
 }) {
   const { openAddAtCell } = useAddFlow();
-  const { requestDelete } = useDeleteFlow();
+  const { moveToTrash } = useGridActions();
   const [editingNode, setEditingNode] = useState<Node | null>(null);
+  // Kept after the dialog closes, which is when it takes the focus back.
+  const [editOpener, setEditOpener] = useState<HTMLElement | null>(null);
   const displayLevel = (node?.level ?? 0) + 1;
 
   return (
     <>
-      <h1 className="sr-only">{node?.title ?? "Grid"}</h1>
+      <h1 id={GRID_TITLE_ID} className="sr-only">{node?.title ?? "Grid"}</h1>
       <GridView
         level={displayLevel}
         onAddAtCell={openAddAtCell}
-        onDelete={requestDelete}
-        onNodeEditClick={setEditingNode}
+        onDelete={(item) => void moveToTrash(item)}
+        onNodeEditClick={(node) => {
+          setEditOpener(document.activeElement as HTMLElement | null);
+          setEditingNode(node);
+        }}
         parentColor={node?.color}
         parentId={nodeId}
       />
@@ -53,6 +59,7 @@ function StandardNodeGrid({
           }
         }}
         open={editingNode !== null}
+        opener={editOpener}
       />
     </>
   );

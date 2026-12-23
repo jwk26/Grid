@@ -3,20 +3,17 @@ import {
   motionDistance,
   motionDuration,
   motionScale,
-  motionShadow,
   motionSpring,
   motionZIndex,
 } from "./motion-language";
 
 describe("motion language", () => {
-  it("captures the extracted griddo node and sidebar affordance values", () => {
+  it("captures the extracted griddo node affordance values", () => {
     expect(motionScale.nodeHover).toBe(1.05);
     expect(motionScale.nodeDrag).toBe(1.1);
-    expect(motionScale.sidebarDragTarget).toBe(1.2);
     expect(motionZIndex.nodeHover).toBe(40);
     expect(motionZIndex.nodeDrag).toBe(50);
     expect("nodeRest" in motionZIndex).toBe(false);
-    expect(motionShadow.sidebarDragTarget).toBe("0 0 20px hsl(var(--primary) / 0.45)");
   });
 
   it("keeps shared durations and springs named for domain recipes", () => {

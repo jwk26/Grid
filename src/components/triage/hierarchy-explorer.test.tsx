@@ -1,5 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { isEscapeLayerOpen, useEscapeLayer } from "@/hooks/use-escape-layers";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
+import { useSearchStore } from "@/stores/search-store";
 import {
   act,
   cleanup,
@@ -3143,6 +3145,44 @@ describe("HierarchyExplorer Task 151 dedicated search and reveal", () => {
     },
   );
 
+  it("leaves Esc to a menu open outside the Explorer, and the search open", () => {
+    explorerSearchState.mode = "active";
+    explorerSearchState.activeQuery = "projects";
+    render(
+      <>
+        <HierarchyExplorer {...defaultProps} />
+        <div role="menu" tabIndex={-1} />
+      </>,
+    );
+    const menu = screen.getByRole("menu");
+    menu.focus();
+    expect(fireEvent.keyDown(menu, { key: "Escape" })).toBe(true);
+    expect(explorerSearchState.closeSearch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["Search", () => useSearchStore.getState().open(), () => useSearchStore.getState().close()],
+    ["the + surface", () => useQuickCaptureStore.setState({ activeOverlay: "entry" }), () => useQuickCaptureStore.setState({ activeOverlay: null })],
+  ])("leaves Esc to %s, which has no dialog role, and its own search open", (_name, open, close) => {
+    explorerSearchState.mode = "active";
+    explorerSearchState.activeQuery = "projects";
+    render(
+      <>
+        <HierarchyExplorer {...defaultProps} />
+        <input aria-label="over it" />
+      </>,
+    );
+    open();
+    const field = screen.getByLabelText("over it");
+    field.focus();
+    const passed = fireEvent.keyDown(field, { key: "Escape" });
+    const calls = explorerSearchState.closeSearch.mock.calls.length;
+    close();
+    expect([passed, calls]).toEqual([true, 0]);
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(explorerSearchState.closeSearch).toHaveBeenCalledOnce();
+  });
+
   it("registers an open search and the Placement affordance as Esc layers, and nothing when both are closed", () => {
     const view = render(<HierarchyExplorer {...defaultProps} />);
     expect(isEscapeLayerOpen()).toBe(false);
@@ -3161,7 +3201,7 @@ describe("HierarchyExplorer Task 151 dedicated search and reveal", () => {
     const placing = render(
       <HierarchyExplorer {...defaultProps} placementSnapshot={placementSnapshot({ phase: "pending", resultType: "node" })} />,
     );
-    // A locked placement still counts, so a press does nothing and edit mode stays (ST35).
+    // A locked placement still counts, so a press does nothing (ST35).
     expect(isEscapeLayerOpen()).toBe(true);
     placing.unmount();
     expect(isEscapeLayerOpen()).toBe(false);

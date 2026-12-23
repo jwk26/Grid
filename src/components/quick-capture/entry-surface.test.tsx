@@ -89,10 +89,40 @@ describe("EntrySurface", () => {
       </div>,
     );
 
+    // One that a layer over it took is not its own.
+    const take = (event: Event) => event.preventDefault();
+    window.addEventListener("keydown", take, true);
     fireEvent.keyDown(document, { key: "Escape" });
+    window.removeEventListener("keydown", take, true);
+    expect(onClose).not.toHaveBeenCalled();
+    // Taken, so a task window under it stays.
+    expect(fireEvent.keyDown(document, { key: "Escape" })).toBe(false);
     fireEvent.mouseDown(screen.getByRole("button", { name: "Outside" }));
     fireEvent.mouseDown(screen.getByRole("button", { name: "New Bit" }));
 
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("stays open on a press in the toast stack above it", () => {
+    const onClose = vi.fn();
+    render(
+      <>
+        <EntrySurface
+          canCreateNode={true}
+          onClose={onClose}
+          onCreateBit={vi.fn()}
+          onCreateNode={vi.fn()}
+          onScratch={vi.fn()}
+          open={true}
+        />
+        <ol data-sonner-toaster="">
+          <li>
+            <button type="button">Undo</button>
+          </li>
+        </ol>
+      </>,
+    );
+    fireEvent.mouseDown(screen.getByRole("button", { name: "Undo" }));
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

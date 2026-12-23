@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { getDataStore, type ReportOption } from "@/lib/db/datastore";
 import type { CreateBit, CreateNode } from "@/lib/db/schema";
+import { useMoveToTrash } from "@/hooks/use-move-to-trash";
 import type { Bit, Node } from "@/types";
 
 export function useGridActions() {
@@ -21,21 +22,12 @@ export function useGridActions() {
     return dataStore.createBit(data, options);
   }, []);
 
-  const softDeleteNode = useCallback(async (id: string): Promise<void> => {
-    const dataStore = await getDataStore();
-    return dataStore.softDeleteNode(id);
-  }, []);
-
-  const softDeleteBit = useCallback(async (id: string): Promise<void> => {
-    const dataStore = await getDataStore();
-    return dataStore.softDeleteBit(id);
-  }, []);
+  const moveToTrash = useMoveToTrash();
 
   return {
     getGridOccupancy,
     createNode,
     createBit,
-    softDeleteNode,
-    softDeleteBit,
+    moveToTrash,
   };
 }
