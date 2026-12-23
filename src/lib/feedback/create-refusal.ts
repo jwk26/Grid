@@ -4,7 +4,7 @@ import {
   createDialogAccountLimit,
   createDialogCannotHold,
   createDialogFailed,
-  toastCopy,
+  createToastRows,
 } from "@/lib/copy/feedback";
 import {
   DeadlineConflictError,
@@ -13,7 +13,8 @@ import {
   WriteRejectedError,
 } from "@/lib/db/write-errors";
 import { isReportedFailure, limitItemsOf } from "@/lib/db/write-failure";
-import { showToast } from "@/lib/feedback/toast";
+import { showToastIn } from "@/lib/feedback/toast";
+import { useLocaleStore } from "@/stores/locale-store";
 
 export type CreateRefusal =
   | { outcome: "kept" }
@@ -76,7 +77,30 @@ export function classifyCreateRefusal(
  * unknown outcome that is kept, or not settled, has nothing to tell; the offline toast was shown.
  */
 export function reportLateCreateRefusal(error: unknown, title: string): void {
-  if (error instanceof WriteOutcomeUnknownError && error.kept !== false) return;
-  if (error instanceof WriteOfflineError || isReportedFailure(error)) return;
-  showToast(toastCopy.rolledBackCreate, title);
+  if (isToldElsewhere(error)) return;
+  showCreateFailed(title);
+}
+
+const isToldElsewhere = (error: unknown): boolean =>
+  (error instanceof WriteOutcomeUnknownError && error.kept !== false) ||
+  error instanceof WriteOfflineError ||
+  isReportedFailure(error);
+
+/** The rolled-back create toast, in the device language. */
+export function showCreateFailed(title: string): void {
+  const { language } = useLocaleStore.getState();
+  showToastIn(language, createToastRows(language).failed, title);
+}
+
+/** A refused create that has no window to tell it in (the launcher, quick add): the account limit says why. */
+export function reportCreateRefusal(error: unknown, title: string): void {
+  if (isToldElsewhere(error)) return;
+  if (error instanceof WriteRejectedError) {
+    const { code, table, limit } = error.rejection;
+    if (code === "account_limit" && limit !== undefined && (table === "nodes" || table === "bits")) {
+      const { language } = useLocaleStore.getState();
+      return showToastIn(language, createToastRows(language).accountLimit, title, limit, table === "nodes" ? "node" : "bit");
+    }
+  }
+  showCreateFailed(title);
 }

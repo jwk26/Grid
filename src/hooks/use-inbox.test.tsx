@@ -151,7 +151,7 @@ describe("useInbox", () => {
         deadlineAllDay: false,
         priority: null,
       },
-      { id: expect.any(String), report: false },
+      { id: expect.any(String), report: false, language: "ko" },
     );
   });
 

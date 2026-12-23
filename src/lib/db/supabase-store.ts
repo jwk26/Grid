@@ -1,3 +1,4 @@
+import type { Language } from "@/lib/locale/language";
 import {
   addBreakdownCommandSchema,
   archiveScratchCommandSchema,
@@ -268,7 +269,7 @@ export type SupabaseStoreOptions = Readonly<{
   /** True while the connection state is offline: ordinary writes are then not sent (F18). */
   isOffline?: () => boolean;
   /** Told once for each write attempt that the offline gate stopped. */
-  reportOffline?: () => void;
+  reportOffline?: (language?: Language) => void;
 }>;
 
 export function createSupabaseStore(
@@ -577,9 +578,10 @@ export function createSupabaseStore(
     effects: readonly PendingEffect[] = [],
     failure: WriteFailure | null = null,
     isKept: ((rows: AccountView) => boolean) | null = effects.length > 0 ? effectsKept(effects) : null,
+    offlineLanguage?: Language,
   ): Promise<Envelope> => {
     if (storeOptions.isOffline?.()) {
-      storeOptions.reportOffline?.();
+      storeOptions.reportOffline?.(offlineLanguage);
       throw markReported(new WriteOfflineError());
     }
     const sendRequest = () => call(client());
@@ -678,7 +680,7 @@ export function createSupabaseStore(
   const ordinary: Pick<DataStore, OrdinaryWriteKey> = {
     createNode: async (data, options) => {
       const parsed = createNodeSchema.parse(data);
-      const id = crypto.randomUUID();
+      const id = options?.id ?? crypto.randomUUID();
       const now = Date.now();
       const record: Node = {
         ...parsed,
@@ -700,6 +702,8 @@ export function createSupabaseStore(
         nodeAbout(id),
         [{ kind: "create", table: "nodes", record }],
         createFailure(parsed.title, options),
+        undefined,
+        options?.language,
       );
       return nodeFromRow(upserted(envelope, "nodes", id) as never);
     },
@@ -782,6 +786,8 @@ export function createSupabaseStore(
         bitAbout(id),
         [{ kind: "create", table: "bits", record }],
         createFailure(parsed.title, options),
+        undefined,
+        options?.language,
       );
       return bitFromRow(upserted(envelope, "bits", id) as never);
     },

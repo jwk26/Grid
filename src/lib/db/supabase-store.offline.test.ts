@@ -73,6 +73,14 @@ describe("the offline write gate", () => {
     expect(s.snapshot.getState().view.nodes.size).toBe(1);
   });
 
+  it("asks for the offline toast once, in the language a create names", async () => {
+    const s = await setup(true);
+    await expect(s.store.createNode(newNode, { report: false, language: "ko" })).rejects.toBeInstanceOf(WriteOfflineError);
+    expect(s.reportOffline.mock.calls).toEqual([["ko"]]);
+    await expect(s.store.updateNode(NODE, { x: 3, y: 3 })).rejects.toBeInstanceOf(WriteOfflineError);
+    expect(s.reportOffline.mock.calls).toEqual([["ko"], [undefined]]);
+  });
+
   it("the hourly Trash cleanup skips silently", async () => {
     const s = await setup(true);
     await expect(s.store.cleanupExpiredTrash()).resolves.toBeDefined();

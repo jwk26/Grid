@@ -6,12 +6,15 @@ import { SnapshotStore, type Envelope } from "@/lib/db/snapshot-store";
 import type { GriddoSupabaseClient } from "@/lib/db/supabase-client";
 import { createSupabaseStore } from "@/lib/db/supabase-store";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
-import { toastCopy } from "@/lib/copy/feedback";
+import { createToastRows } from "@/lib/copy/feedback";
 import { markReported } from "@/lib/db/write-failure";
-import { classifyCreateRefusal, reportLateCreateRefusal } from "./create-refusal";
+import { classifyCreateRefusal, reportCreateRefusal, reportLateCreateRefusal } from "./create-refusal";
 
-const showToast = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), showToast }));
+const showToastIn = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), showToastIn }));
+/** The sentences raised, each with its language. */
+const told = () => showToastIn.mock.calls.map(([language, row, ...args]) => [language, row.key, row.single(...args)]);
+const FAILED = ["ko", createToastRows("ko").failed.key, "'A'을(를) 만들지 못했어요."];
 
 const NODE_CREATE = { title: "A", target: "Home", kind: "node" } as const;
 const BIT_CREATE = { title: "A", target: "Work", kind: "bit" } as const;
@@ -154,10 +157,20 @@ describe("a refusal after the dialog was closed", () => {
     ["one that did not settle", new WriteOutcomeUnknownError(), false],
     ["offline", new WriteOfflineError(), false],
     ["a failure that was told", markReported(new Error("told")), false],
-  ])("%s", (_name, error, told) => {
-    showToast.mockClear();
-    reportLateCreateRefusal(error, "A");
-    if (told) expect(showToast).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackCreate, "A");
-    else expect(showToast).not.toHaveBeenCalled();
+  ])("%s", (_name, error, isTold) => {
+    for (const report of [reportLateCreateRefusal, reportCreateRefusal]) {
+      showToastIn.mockClear();
+      report(error, "A");
+      expect(told()).toEqual(isTold ? [FAILED] : []);
+    }
+  });
+
+  it.each([
+    ["nodes", 500, "'A'을(를) 만들지 못했어요. 프로젝트는 500개까지 만들 수 있어요."],
+    ["bits", 2500, "'A'을(를) 만들지 못했어요. 할 일은 2500개까지 만들 수 있어요."],
+  ])("names the limit of %s where no window is left to say it", (table, limit, sentence) => {
+    showToastIn.mockClear();
+    reportCreateRefusal(new WriteRejectedError("account_limit", { code: "account_limit", table, limit }), "A");
+    expect(told()).toEqual([["ko", "create-limit", sentence]]);
   });
 });

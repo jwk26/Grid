@@ -26,6 +26,8 @@ Local config: `.env.local` copied from the integration worktree (values not prin
 
 Baseline gate (2026-12-24, `origin/main` `638d0e3d`, app lane): `git diff --check` pass; `pnpm test` 4047 passed (233 files); `pnpm lint` 0 errors, 9 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files). `pnpm test:db` left out: Phase 62 owns the local database and is open, and the app lane runs it only at its close (CLAUDE.md, Local Supabase).
 
+Overnight run (user, 2026-12-24): while the user sleeps this session goes on with Tasks 291, 292 and 294, in that order, without waiting at their stops: 294 moves before 293, whose chips stand in 292's unseen window. Every stop still gets its record; looks and words the user has not decided are built as recommended and marked [proposal]. Nothing is accepted, pushed or merged; each task ends at "Implemented, awaiting acceptance", in its own commits.
+
 ## Task 291 — One owner for creates, with its toasts
 
 ### Current state
