@@ -264,7 +264,8 @@ async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene,
   await mainPage.setViewportSize(viewport);
   await mainPage.goto("about:blank");
   await mainPage.goto(`${mainUrl}${mainPath}`);
-  if (map.main?.ready) await mainPage.locator(map.main.ready).first().waitFor({ timeout: 20_000 });
+  const ready = scene.ready ?? map.main?.ready;
+  if (ready) await mainPage.locator(ready).first().waitFor({ timeout: 20_000 });
   // The shell appears before the account's rows; a scene names what proves its data is drawn.
   if (scene.mainReady) await mainPage.locator(scene.mainReady).first().waitFor({ timeout: 20_000 });
   if (scene.mainSteps?.length) await mainPage.waitForTimeout(MAIN_SETTLE_MS);
@@ -443,7 +444,8 @@ async function outline() {
       page = await mainContext.newPage();
       await page.setViewportSize(viewport);
       await page.goto(`${mainUrl}${expandMainPath(scene.main, ids)}`);
-      if (map.main?.ready) await page.locator(map.main.ready).first().waitFor({ timeout: 20_000 });
+      const ready = scene.ready ?? map.main?.ready;
+      if (ready) await page.locator(ready).first().waitFor({ timeout: 20_000 });
       await page.waitForTimeout(MAIN_SETTLE_MS);
       await runSteps(page, scene.mainSteps, "outline main");
     }

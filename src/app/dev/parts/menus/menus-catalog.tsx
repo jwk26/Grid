@@ -42,6 +42,7 @@ const ITEM_MENUS: { id: string; label: string; subject: MenuSubject }[] = [
   { id: "bit-done", label: "Bit, complete", subject: { kind: "bit", complete: true, title: "", parentLevel: 0 } },
   { id: "bit-long", label: "Bit, title over 100", subject: { kind: "bit", complete: false, title: "a".repeat(101), parentLevel: 0 } },
   { id: "bit-deep", label: "Bit in a level 2 Node", subject: { kind: "bit", complete: false, title: "", parentLevel: 2 } },
+  { id: "trashed", label: "trashed item", subject: { kind: "trashed" } },
 ];
 
 type MenuState = "rest" | "hot" | "danger-hot" | "dim";
@@ -129,7 +130,7 @@ function ItemMenuSpecimen({ id, subject }: { id: string; subject: MenuSubject })
   return (
     <DropdownMenu open modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="normal" size="sm">
+        <Button variant="normal" size="sm" data-specimen={`item-menu-trigger-${id}`}>
           ⋯
         </Button>
       </DropdownMenuTrigger>
@@ -279,7 +280,7 @@ export function MenusCatalog() {
         </Section>
 
         <Section title="Item menus · by kind and state">
-          {[ITEM_MENUS.slice(0, 3), ITEM_MENUS.slice(3)].map((row, index) => (
+          {[ITEM_MENUS.slice(0, 3), ITEM_MENUS.slice(3, 6), ITEM_MENUS.slice(6)].map((row, index) => (
             <div key={index} className="grid grid-cols-3 gap-6 bg-white p-6 pb-[270px]">
               {row.map(({ id, label, subject }) => (
                 <div key={id}>

@@ -3,6 +3,14 @@
 import { useCallback, useRef, useState } from "react";
 
 /**
+ * The button of a pending action. While its own action runs it looks disabled and `run` ignores its press, but
+ * it can hold the focus, which a `disabled` button drops to the page: a refusal then leaves it here.
+ * `blocked`: another action holds it.
+ */
+export const pendingButton = (busy: boolean, blocked = false) =>
+  busy ? ({ "aria-busy": true, "aria-disabled": true, "data-disabled": "" } as const) : { "aria-busy": false, disabled: blocked };
+
+/**
  * A server-confirmed action (SPEC §Write feel, group 3): the control that started it is busy
  * until the function answers, and a second press while it runs does nothing. The busy state is
  * immediate; the loader inside it waits for `DISPLAY_DELAY_MS` (`PendingLoader`).

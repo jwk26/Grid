@@ -7,6 +7,7 @@ import { PROMOTE_TOAST_COPY, PROMOTE_TOAST_ROWS, TOAST_PART_COPY, TOAST_PART_ROW
 import { GRID_COPY, GRID_COPY_ROWS } from "./grid";
 import { MENU_COPY, MENU_ROWS } from "./menu";
 import { countText } from "./resource";
+import { TRASH_COPY, TRASH_ROWS } from "./trash";
 
 // The copy table is the source of the resources' values (SPEC Copy and Localization "Resources"):
 // every moved row must render, from the resources, as the table writes it. Slot names inside `{…}`
@@ -105,6 +106,13 @@ describe("copy table: 메뉴", () => {
     expect(MENU_COPY[key].ko).toBe(row?.settled);
     expect(row?.english).not.toBe("");
     expect(MENU_COPY[key].en).toBe(row?.english);
+  });
+});
+
+describe("copy table: the Trash confirmations", () => {
+  it.each(Object.entries(TRASH_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(TRASH_COPY[key]).toEqual({ ko: row?.settled, en: row?.english });
   });
 });
 

@@ -263,7 +263,9 @@ probe), as Task 282 did; nothing here is guessed ahead of the measurement.
   cut, not the toast inside it, so each opens at its own width and height. A
   stack that holds focus stays open.
 - **Confirms:** Delete permanently and Empty Trash use the alert part
-  (`data-tone="stop"`, the danger button filled red, focus on Cancel; probes
+  (`data-tone="stop"`, the danger button filled red, focus on Cancel, the words for
+  what goes at weight 700 in the body's own colour, which the board does not draw
+  (user, 2026-12-23); probes
   `menu/confirm-delete`, `menu/confirm-empty`). The Grid's Move to Trash
   confirm leaves with Phase 60; which of the remaining Grid confirms (the two
   move confirms, the deadline conflict) become alerts and read

@@ -1339,6 +1339,89 @@
         "window-menu-separator",
         "window-menu-reason"
       ]
+    },
+    "trash-confirm-delete": {
+      "board": "#/menu/default/confirm-delete",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-item-shell]",
+      "mainSteps": [
+        {
+          "focus": "[data-grid-stop]:has-text(\"마케팅\")"
+        },
+        {
+          "press": "Delete"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "click": "aside button[aria-label=Trash]"
+        },
+        {
+          "waitFor": "main button:has-text('Empty trash')"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "focus": "main button:text-is('Delete') >> nth=0"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "waitFor": "[role=alertdialog]"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "entries": [
+        "confirm",
+        "confirm-title",
+        "confirm-body",
+        "confirm-cancel",
+        "confirm-danger"
+      ]
+    },
+    "trash-confirm-empty": {
+      "board": "#/menu/default/confirm-empty",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/trash",
+      "ready": "main",
+      "mainReady": "main button:has-text('Empty trash')",
+      "mainSteps": [
+        {
+          "focus": "main button:has-text('Empty trash')"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "waitFor": "[role=alertdialog]"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "entries": [
+        "confirm",
+        "confirm-title",
+        "confirm-body",
+        "confirm-cancel",
+        "confirm-danger"
+      ]
     }
   },
   "entries": [
@@ -2005,6 +2088,84 @@
       },
       "main": {
         "selector": "[data-part=reason]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "confirm",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=alertdialog]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[role=alertdialog]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "confirm-title",
+      "kind": "chrome",
+      "parent": "confirm",
+      "compareText": true,
+      "board": {
+        "selector": "h2",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=title]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "confirm-body",
+      "kind": "chrome",
+      "parent": "confirm",
+      "compareText": true,
+      "board": {
+        "selector": "p",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=alert-dialog-description]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "confirm-cancel",
+      "kind": "chrome",
+      "parent": "confirm",
+      "compareText": true,
+      "board": {
+        "selector": ".mn-btn:first-of-type",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=alert-dialog-cancel]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "confirm-danger",
+      "kind": "chrome",
+      "parent": "confirm",
+      "compareText": true,
+      "board": {
+        "selector": ".mn-btn:last-of-type",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=alert-dialog-action]",
         "key": "fixed",
         "limit": 1
       }

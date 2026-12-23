@@ -17,8 +17,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { GridMenuAction } from "@/lib/copy/menu";
 import { gridCell, returnFocus, type PageCell } from "@/lib/grid-stop";
+import type { MenuAction } from "@/lib/menus/item-menu";
 import type { Cell } from "@/lib/utils/grid-roving";
 import { setCellMenu, useCellMenu, useCellMenuStore } from "@/stores/cell-menu-store";
 
@@ -46,7 +46,7 @@ function useCellRows({ page, parentLevel, onCreate }: CellMenuProps) {
     opened: (cell: PageCell) => void (at.current = cell),
     rows: {
       subject: { kind: "cell", parentLevel } as const,
-      onRun: (action: GridMenuAction) => void (chosen.current = action === "new-node" ? "node" : "bit"),
+      onRun: (action: MenuAction) => void (chosen.current = action === "new-node" ? "node" : "bit"),
     },
     closed(event: Event) {
       event.preventDefault();

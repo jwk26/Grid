@@ -25,7 +25,7 @@ const node = { ...baseEntities.node, id: "n1", title: "Old node", parentId: null
 const bit = { ...baseEntities.bit, id: "b1", title: "Old bit", parentId: "elsewhere", deletedAt: 9 };
 
 function renderList() {
-  render(<TrashList items={{ nodes: [node as never], bits: [bit as never] }} />);
+  render(<TrashList inboxId="inbox" items={{ nodes: [node as never], bits: [bit as never] }} />);
 }
 
 
@@ -68,7 +68,7 @@ describe("Trash toasts", () => {
       const dialog = await screen.findByRole("alertdialog");
       // A permanent delete cannot be undone: the stop tone (Task 281).
       expect(dialog).toHaveAttribute("data-tone", "stop");
-      fireEvent.click(within(dialog).getByRole("button", { name: "Delete permanently" }));
+      fireEvent.click(within(dialog).getByRole("button", { name: "영구 삭제" }));
     };
 
     await confirm();
@@ -89,7 +89,7 @@ describe("Trash toasts", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Restore" })[1]);
     await waitFor(() => expect(actions.restoreBit).toHaveBeenCalled());
     fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[0]);
-    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete permanently" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "영구 삭제" }));
     await waitFor(() => expect(actions.hardDeleteNode).toHaveBeenCalled());
     await act(async () => {});
     expect(showToast).not.toHaveBeenCalled();
@@ -100,7 +100,7 @@ describe("Trash toasts", () => {
     const empty = async () => {
       fireEvent.click(screen.getByRole("button", { name: "Empty trash" }));
       const dialog = await screen.findByRole("alertdialog");
-      fireEvent.click(within(dialog).getByRole("button", { name: "Delete all" }));
+      fireEvent.click(within(dialog).getByRole("button", { name: "비우기" }));
     };
 
     await empty();
@@ -124,7 +124,7 @@ describe("Trash toasts stay silent over the account screen (Task 235)", () => {
     await waitFor(() => expect(actions.restoreBit).toHaveBeenCalled());
     fireEvent.click(screen.getByRole("button", { name: "Empty trash" }));
     const dialog = await screen.findByRole("alertdialog");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Delete all" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "비우기" }));
     await waitFor(() => expect(actions.emptyTrash).toHaveBeenCalled());
     await act(async () => undefined);
     expect(showToast).not.toHaveBeenCalled();
@@ -155,7 +155,7 @@ describe("Trash controls wait for the answer (group 3)", () => {
       expect(showToast).not.toHaveBeenCalled();
 
       await act(async () => settle());
-      expect(restore).not.toBeDisabled();
+      expect(restore).not.toHaveAttribute("aria-disabled");
       expect(showToast.mock.calls).toEqual([[toastCopy.restoreFailed, title]]);
     },
   );
@@ -171,7 +171,8 @@ describe("Trash controls wait for the answer (group 3)", () => {
       });
 
       expect(restore).toHaveAttribute("aria-busy", "true");
-      expect(restore).toBeDisabled();
+      // Not `disabled`, which would drop the focus.
+      expect(restore).toHaveAttribute("aria-disabled", "true");
       // The Delete control of the same row waits too.
       expect(screen.getAllByRole("button", { name: /Delete/ })[0]).toBeDisabled();
       expect(within(restore).queryByRole("img")).not.toBeInTheDocument();
@@ -184,7 +185,7 @@ describe("Trash controls wait for the answer (group 3)", () => {
       await act(async () => {
         release();
       });
-      expect(restore).not.toBeDisabled();
+      expect(restore).not.toHaveAttribute("aria-disabled");
       expect(within(restore).queryByRole("img")).not.toBeInTheDocument();
       expect(showToast).toHaveBeenCalledWith(toastCopy.restoreSucceeded, "Old node");
     } finally {
@@ -202,7 +203,7 @@ describe("Trash controls wait for the answer (group 3)", () => {
       });
       expect(screen.getByRole("alertdialog")).toHaveAttribute("data-tone", "stop");
       await act(async () => {
-        fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete all" }));
+        fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "비우기" }));
       });
 
       const empty = screen.getByRole("button", { name: /Empty trash/ });
@@ -215,7 +216,7 @@ describe("Trash controls wait for the answer (group 3)", () => {
       await act(async () => {
         release();
       });
-      expect(empty).not.toBeDisabled();
+      expect(empty).not.toHaveAttribute("aria-disabled");
     } finally {
       vi.useRealTimers();
     }
@@ -230,7 +231,7 @@ describe("Trash controls wait for the answer (group 3)", () => {
         fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[1]);
       });
       await act(async () => {
-        fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete permanently" }));
+        fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "영구 삭제" }));
       });
       const del = screen.getAllByRole("button", { name: /Delete/ })[1];
       expect(del).toHaveAttribute("aria-busy", "true");

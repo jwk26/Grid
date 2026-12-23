@@ -2,10 +2,19 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { RedrawnScreen } from "@/components/layout/redrawn-screen";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useLocaleStore } from "@/stores/locale-store";
 import type { Bit, Node } from "@/types";
 import { BitCard } from "./bit-card";
 import { EditNodeDialog } from "./edit-node-dialog";
+import { ItemMenuRows } from "./item-menu";
 import { NodeCard } from "./node-card";
 
 const store = vi.hoisted(() => ({ archiveNode: vi.fn(), updateBit: vi.fn(), promoteBitToNode: vi.fn() }));
@@ -299,4 +308,20 @@ it("gives the focus back to the card when the Edit Node dialog closes", async ()
   await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
   fireEvent.keyDown(dialog, { key: "Escape" });
   await waitFor(() => expect(card).toHaveFocus());
+});
+
+it("draws a trashed item's rows, Delete permanently in danger red, without a Grid key", () => {
+  render(
+    <DropdownMenu open>
+      <DropdownMenuTrigger>…</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <RedrawnScreen>
+          <ItemMenuRows Item={DropdownMenuItem} Separator={DropdownMenuSeparator} onRun={vi.fn()} subject={{ kind: "trashed" }} />
+        </RedrawnScreen>
+      </DropdownMenuContent>
+    </DropdownMenu>,
+  );
+  const drawn = screen.getAllByRole("menuitem");
+  expect(drawn.map((row) => [row.textContent, row.dataset.variant])).toEqual([["복원", undefined], ["영구 삭제", "danger"]]);
+  expect(screen.getAllByRole("separator")).toHaveLength(1);
 });

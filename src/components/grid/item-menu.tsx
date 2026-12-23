@@ -7,8 +7,10 @@ import {
   CircleArrowUp,
   CircleCheck,
   CirclePlus,
+  CircleX,
   Ellipsis,
   Pencil,
+  RotateCcw,
   SquarePlus,
   Trash2,
   type LucideIcon,
@@ -35,15 +37,15 @@ import { useBitDetailActions } from "@/hooks/use-bit-detail-actions";
 import { promoteBit, useIsPromoting } from "@/hooks/use-promote-bit";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { PENDING_SENTENCE } from "@/lib/copy/feedback";
-import { menuText, type GridMenuAction } from "@/lib/copy/menu";
+import { menuText } from "@/lib/copy/menu";
 import { fillName } from "@/lib/copy/resource";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { returnFocus } from "@/lib/grid-stop";
-import { menuRows, type MenuRow, type MenuSubject } from "@/lib/menus/item-menu";
+import { menuRows, type MenuAction, type MenuRow, type MenuSubject } from "@/lib/menus/item-menu";
 import { cn } from "@/lib/utils";
 import type { Bit, Node } from "@/types";
 
-const ICONS: Readonly<Record<GridMenuAction, LucideIcon>> = {
+const ICONS: Readonly<Record<MenuAction, LucideIcon>> = {
   open: ArrowUpRight,
   edit: Pencil,
   complete: CircleCheck,
@@ -53,26 +55,27 @@ const ICONS: Readonly<Record<GridMenuAction, LucideIcon>> = {
   trash: Trash2,
   "new-node": SquarePlus,
   "new-bit": CirclePlus,
+  restore: RotateCcw,
+  delete: CircleX,
 };
 
 /** The Grid's keys for the same thing (SPEC); inside the menu they do nothing. */
-const SHORTCUTS: Partial<Readonly<Record<GridMenuAction, string>>> = { open: "↵", trash: "⌫" };
+const SHORTCUTS: Partial<Readonly<Record<MenuAction, string>>> = { open: "↵", trash: "⌫" };
 
 type MenuParts = {
   Item: typeof ContextMenuItem | typeof DropdownMenuItem;
   Separator: typeof ContextMenuSeparator | typeof DropdownMenuSeparator;
 };
 
-/** The rows of a menu on the Grid, in the language of the screen around them. */
+/** The rows of an item's menu, in the language of the screen around them. */
 export function ItemMenuRows({
   subject,
   onRun,
   Item,
   Separator,
-}: MenuParts & { subject: MenuSubject; onRun: (action: GridMenuAction) => void }) {
+}: MenuParts & { subject: MenuSubject; onRun: (action: MenuAction) => void }) {
   const { labels, reasons } = menuText(useScreenLanguage());
-  return menuRows(subject).map(({ action, separated, dim }: MenuRow) => {
-    const row = action as GridMenuAction;
+  return menuRows(subject).map(({ action: row, separated, dim }: MenuRow) => {
     const Icon = ICONS[row];
     return (
       <Fragment key={row}>
@@ -82,7 +85,7 @@ export function ItemMenuRows({
           onSelect={() => onRun(row)}
           reason={dim && reasons[dim]}
           shortcut={SHORTCUTS[row]}
-          variant={row === "trash" ? "danger" : undefined}
+          variant={row === "trash" || row === "delete" ? "danger" : undefined}
         >
           <Icon />
           {labels[row]}
@@ -139,7 +142,7 @@ export function ItemMenu({ menu, onOpen, dragging = false, className, children }
     ? { kind: "node", builtIn: node.systemRole !== null }
     : { kind: "bit", complete: menu.bit.status === "complete", title: menu.bit.title, parentLevel: menu.parentLevel };
 
-  function run(action: GridMenuAction) {
+  function run(action: MenuAction) {
     switch (action) {
       case "open":
         afterClose.current = (open === "keys" && menu.onEnter) || onOpen;

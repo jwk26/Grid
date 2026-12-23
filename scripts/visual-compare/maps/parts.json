@@ -368,6 +368,111 @@
       "boardWidths": [
         1920
       ]
+    },
+    "menus-trash-point": {
+      "board": "#/menu/default/trash-point",
+      "main": "/dev/parts/menus",
+      "mainSteps": [
+        {
+          "focus": "[data-specimen=item-menu-trigger-trashed]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "hover": "[data-specimen=item-menu-trigger-trashed]"
+        },
+        {
+          "hover": "[data-specimen=item-menu-trashed] [role=menuitem] >> nth=0"
+        }
+      ],
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "trash-menu",
+        "trash-menu-row",
+        "trash-menu-icon",
+        "trash-menu-separator"
+      ],
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ]
+    },
+    "menus-trash-danger": {
+      "board": "#/menu/default/trash-danger",
+      "main": "/dev/parts/menus",
+      "mainSteps": [
+        {
+          "focus": "[data-specimen=item-menu-trigger-trashed]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "hover": "[data-specimen=item-menu-trigger-trashed]"
+        },
+        {
+          "hover": "[data-specimen=item-menu-trashed] [role=menuitem] >> nth=1"
+        }
+      ],
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "trash-menu",
+        "trash-menu-row",
+        "trash-menu-icon",
+        "trash-menu-separator"
+      ],
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ]
+    },
+    "menus-trash-keys": {
+      "board": "#/menu/default/trash-keys",
+      "main": "/dev/parts/menus",
+      "mainSteps": [
+        {
+          "focus": "[data-specimen=item-menu-trigger-trashed]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "focus": "[data-specimen=item-menu-trashed] [role=menuitem] >> nth=0"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 100
+        }
+      ],
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "trash-menu",
+        "trash-menu-row",
+        "trash-menu-icon",
+        "trash-menu-separator"
+      ],
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ]
     }
   },
   "entries": [
@@ -1363,6 +1468,62 @@
       "main": {
         "selector": "kbd",
         "key": "order"
+      }
+    },
+    {
+      "name": "trash-menu",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-menu",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=item-menu-trashed]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "trash-menu-row",
+      "kind": "chrome",
+      "parent": "trash-menu",
+      "compareText": true,
+      "board": {
+        "selector": ".mn-mi",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[role=menuitem]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "trash-menu-icon",
+      "kind": "chrome",
+      "parent": "trash-menu",
+      "board": {
+        "selector": ".mn-mi > svg",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[role=menuitem] > svg",
+        "key": "order"
+      }
+    },
+    {
+      "name": "trash-menu-separator",
+      "kind": "chrome",
+      "parent": "trash-menu",
+      "board": {
+        "selector": ".mn-msep",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[role=separator]",
+        "key": "fixed",
+        "limit": 1
       }
     }
   ]

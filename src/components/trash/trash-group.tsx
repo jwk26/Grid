@@ -6,20 +6,10 @@ import { useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { ChevronDown, ChevronRight, RotateCcw, Trash2 } from "lucide-react";
 import { PendingLoader } from "@/components/feedback/pending-loader";
-import { usePendingAction } from "@/hooks/use-pending-action";
+import { pendingButton, usePendingAction } from "@/hooks/use-pending-action";
 import { PENDING_SENTENCE, toastCopy } from "@/lib/copy/feedback";
 import { showToast } from "@/lib/feedback/toast";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { TrashConfirm } from "@/components/trash/trash-confirm";
 import { Button } from "@/components/ui/button";
 import { useTrashActions } from "@/hooks/use-trash-actions";
 import { TRASH_RETENTION_DAYS } from "@/lib/constants";
@@ -37,6 +27,8 @@ type TrashGroupProps =
   | {
       kind: "bit";
       bit: Bit;
+      /** A Bit that was in the Inbox: an idea, with rows instead of steps. */
+      isScratch: boolean;
     };
 
 function getDaysRemaining(deletedAt: number | null): number {
@@ -165,8 +157,7 @@ function NodeTrashGroup({
       actions={(
         <>
           <Button
-            aria-busy={restoreAction.busy}
-            disabled={anyBusy}
+            {...pendingButton(restoreAction.busy, anyBusy)}
             size="sm"
             variant="normal"
             onClick={() => void handleRestore()}
@@ -176,35 +167,18 @@ function NodeTrashGroup({
             Restore
             <PendingLoader busy={restoreAction.busy} sentence={PENDING_SENTENCE.restore} />
           </Button>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                aria-busy={deleteAction.busy}
-                disabled={anyBusy}
-                size="sm"
-                variant="danger"
-                type="button"
-              >
-                <Trash2 />
-                Delete
-                <PendingLoader busy={deleteAction.busy} sentence={PENDING_SENTENCE.permanentDelete} />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent tone="stop">
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete permanently?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This will permanently delete this node and its trashed descendants.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction variant="danger" onClick={() => void handlePermanentDelete()}>
-                  Delete permanently
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <TrashConfirm busy={deleteAction.busy} onConfirm={() => void handlePermanentDelete()} what="node">
+            <Button
+              {...pendingButton(deleteAction.busy, anyBusy)}
+              size="sm"
+              variant="danger"
+              type="button"
+            >
+              <Trash2 />
+              Delete
+              <PendingLoader busy={deleteAction.busy} sentence={PENDING_SENTENCE.permanentDelete} />
+            </Button>
+          </TrashConfirm>
         </>
       )}
       color={node.color}
@@ -268,7 +242,7 @@ function NodeTrashGroup({
   );
 }
 
-function StandaloneBitTrashGroup({ bit }: { bit: Bit }) {
+function StandaloneBitTrashGroup({ bit, isScratch }: { bit: Bit; isScratch: boolean }) {
   const { restoreBit, hardDeleteBit } = useTrashActions();
   const restoreAction = usePendingAction();
   const deleteAction = usePendingAction();
@@ -312,8 +286,7 @@ function StandaloneBitTrashGroup({ bit }: { bit: Bit }) {
       actions={(
         <>
           <Button
-            aria-busy={restoreAction.busy}
-            disabled={anyBusy}
+            {...pendingButton(restoreAction.busy, anyBusy)}
             size="sm"
             variant="normal"
             onClick={() => void handleRestore()}
@@ -323,35 +296,18 @@ function StandaloneBitTrashGroup({ bit }: { bit: Bit }) {
             Restore
             <PendingLoader busy={restoreAction.busy} sentence={PENDING_SENTENCE.restore} />
           </Button>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                aria-busy={deleteAction.busy}
-                disabled={anyBusy}
-                size="sm"
-                variant="danger"
-                type="button"
-              >
-                <Trash2 />
-                Delete
-                <PendingLoader busy={deleteAction.busy} sentence={PENDING_SENTENCE.permanentDelete} />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent tone="stop">
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete permanently?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This will permanently delete this bit and its steps.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction variant="danger" onClick={() => void handlePermanentDelete()}>
-                  Delete permanently
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <TrashConfirm busy={deleteAction.busy} onConfirm={() => void handlePermanentDelete()} what={isScratch ? "scratch" : "bit"}>
+            <Button
+              {...pendingButton(deleteAction.busy, anyBusy)}
+              size="sm"
+              variant="danger"
+              type="button"
+            >
+              <Trash2 />
+              Delete
+              <PendingLoader busy={deleteAction.busy} sentence={PENDING_SENTENCE.permanentDelete} />
+            </Button>
+          </TrashConfirm>
         </>
       )}
       color="hsl(var(--border))"
@@ -367,5 +323,5 @@ export function TrashGroup(props: TrashGroupProps) {
     return <NodeTrashGroup childBits={props.childBits} childNodes={props.childNodes} node={props.node} />;
   }
 
-  return <StandaloneBitTrashGroup bit={props.bit} />;
+  return <StandaloneBitTrashGroup bit={props.bit} isScratch={props.isScratch} />;
 }

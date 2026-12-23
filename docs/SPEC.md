@@ -337,7 +337,7 @@ task lands, the code keeps today's behavior.
 | `bit-detail/` | `bit-detail-popup.tsx`, `chunk-pool.tsx`, `chunk-item.tsx` | Grid + Calendar (popup opens from both) |
 | `calendar/` | `calendar-view-header.tsx`, `node-pool.tsx`, `items-pool.tsx`, `day-column.tsx`, `compact-bit-item.tsx` | Both calendar views |
 | `layout/` | `sidebar.tsx`, `breadcrumbs.tsx`, `search-overlay.tsx`, `theme-toggle.tsx`, `color-theme-toggle.tsx`, `color-theme-provider.tsx`, `app-theme-provider.tsx` (from Task 278) | All pages |
-| `trash/` | `trash-list.tsx`, `trash-group.tsx` | Trash page only (but may move to shared if trash preview is added elsewhere) |
+| `trash/` | `trash-list.tsx`, `trash-group.tsx`, `trash-confirm.tsx` | Trash page only (but may move to shared if trash preview is added elsewhere) |
 | `quick-capture/` | `entry-surface.tsx`, `scratch-modal.tsx`, `command-palette.tsx` | Quick Capture `+` surface + Cmd+K palette (Batch 1) |
 | `triage/` | Current coordinators plus proposed `grid-explorer-search-results.tsx` and placement affordance bodies | Inbox/Triage workspace, system node `inbox`; `triage-workspace.tsx` coordinates composition and operation locks but does not own domain persistence |
 | `archive/` | `archive-view.tsx`, `archive-group.tsx` | Archive View surface, system node `archive_view` (Batch 1) |
@@ -799,7 +799,12 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 - **From Phase 60:** the Delete permanently and Empty trash confirmations keep
   focus on Cancel and fill their danger button red (the alert part), with
   their copy from the resources (the body 메뉴-15 for a Node, 휴지통-12 for a
-  Bit, 휴지통-13 for a Scratch; 메뉴-17, 18, 19, 20). The Trash item menu (Restore ─ Delete
+  Bit, 휴지통-13 for a Scratch, which its parent, the Inbox Node, tells from a
+  Bit; 메뉴-17, 18, 19, 20). A body shows the words for what goes in bold:
+  프로젝트; 할 일 and 단계; 아이디어 and 줄 (project; task and steps; idea and
+  rows; user, 2026-12-23). They speak the device's language, while the buttons that
+  open them stay English until the screen is redrawn; the `Enter` that opened one
+  answers nothing while it is held. The Trash item menu (Restore ─ Delete
   permanently) is built in Phase 60 and mounted by the Trash screen phase.
 
 ### Search Overlay (Modal — not a route)
@@ -2713,6 +2718,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/bit-window-focus.ts` *(Phase 60)* | The one-shot wish that a Bit's window takes the focus: in its title, from the menu's Edit (Task 287), or on the window, from `Enter` on the card (Task 288) |
 | `src/components/grid/cell-menu.tsx`, `src/stores/cell-menu-store.ts`, `src/lib/touch-hold.ts` *(Phase 60)* | The empty cell's menu, one by pointer and one by key for the whole Grid (one for each cell drew the Grid 40 % slower), and the create it starts; the cell whose menu is open; the long press that opens it (Task 289), a sidebar built-in entry's too |
 | `src/hooks/use-opening.ts` *(Phase 60)* | Whether an answer still belongs to the dialog that asked, so a late one leaves the dialog shown by then alone (Task 289) |
+| `src/components/trash/trash-confirm.tsx`, `src/lib/copy/trash.ts` *(Phase 60)* | The confirmations of Delete permanently and Empty trash, and their copy (Task 290) |
 | `src/hooks/use-menu-key.ts` *(Phase 60)* | The keys that open an item's menu, and whether the last press was a pointer's; shared by the Grid and the sidebar's built-in entries (Task 290) |
 | `src/hooks/use-grid-roving-focus.ts`, `src/lib/utils/grid-roving.ts`, `src/stores/grid-focus-store.ts` *(Phase 60)* | The Grid as one Tab stop: its keys and where the focus goes; the pure step over the cells; the cell remembered per page (Task 288) |
 | `src/lib/grid-stop.ts`, `src/lib/dialog-layer.ts` *(Phase 60)* | Giving the focus back to the Grid's stop, and a Node opened by `Enter`; whether a dialog layer or menu is open, read by the `Esc` order and the Grid's keys (Task 288) |
