@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { connect, withActor } from "./helpers/db";
 import {
-  TABLE_KEYS, abortRestore, authedUser, beginRestore, commitAs, exportOf, fingerprintOf, owner, restoreAs, stageRestore, stagingRow, verdictOf,
+  TABLE_KEYS, abortRestore, ageRestore, authedUser, beginRestore, commitAs, exportOf, fingerprintOf, owner, restoreAs, stageRestore, stagingRow, verdictOf,
 } from "./helpers/restore";
 import { seedAccount, type SeededAccount } from "./helpers/seed";
 import { createTestUser, signedInClient, type TestUser } from "./helpers/users";
@@ -39,6 +39,21 @@ const tables = (e: Payload) => Object.fromEntries(TABLE_KEYS.map((k) => [k, e[k]
 const live = async (userId: string) => tables(await exportOf(userId));
 
 describe("restore_account()", () => {
+  // Task 297: what lets the next restore see that the file it came from already holds this state.
+  it("leaves the account with the fingerprint of the file it came from, also twice in a row", async () => {
+    const { u, seed } = await freshUser("ra-same-fp");
+    const first = await exportOf(u.id);
+    await owner("update app.bits set title = 'Changed' where id = $1", [seed.bitId]);
+    const second = await exportOf(u.id);
+    expect(second.fingerprint).not.toBe(first.fingerprint);
+    for (const file of [first, second]) {
+      const id = await stageFor(u, file);
+      expect((await restoreAs(u, id, await fingerprintOf(u.id))).status).toBe("applied");
+      expect(await fingerprintOf(u.id)).toBe(file.fingerprint);
+      await ageRestore(u.id, id, 11 * 60_000);
+    }
+  });
+
   it("replaces the account: a re-export equals the backup except version, and versions are greatest + 1", async () => {
     const { u, seed } = await freshUser("ra-apply");
     const backup = await exportOf(u.id);

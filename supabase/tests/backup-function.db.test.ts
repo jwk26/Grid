@@ -167,7 +167,7 @@ describe("scheduled", () => {
     const a = await newUser("bkf-changed");
     await scheduled(a.id);
     const fp1 = (await backupRow(db, a.id))!.last_fingerprint;
-    await db.query("update app.bits set version = version + 1 where user_id = $1", [a.id]);
+    await db.query("update app.bits set title = title || 'x' where user_id = $1", [a.id]);
     const r = await scheduled(a.id);
     expect(r.json.result.result).toBe("written");
     expect((await backupRow(db, a.id))!.last_fingerprint).not.toBe(fp1);

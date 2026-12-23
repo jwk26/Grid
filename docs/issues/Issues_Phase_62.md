@@ -57,3 +57,25 @@ Overnight run (user, 2026-12-24): while the user sleeps, a new session runs Task
 - Unresolved: none.
 - Lesson: a seed that writes the new state itself hides whether the rule under test works → make the old state with the old function, apply only the new migration (`supabase migration up`), then check.
 - Review: 1 the bar and the hover dot of a built-in entry differ from Trash and Calendar, against three texts (low, note) → texts narrowed, the bar shown to the user | 2 a store comment described the old behavior (low, note) → fixed; the matching `GRID_FULL` branch in `supabase-store.ts`, unreachable before this task too → open, for the card family phase | 3 two canonical sentences out of date (low, note) → fixed
+
+## Task 297 — Skip a pre-restore save that a backup already holds
+
+### Current state
+- Status: In Progress
+- Next: stage 2, the function
+- Open: none
+
+### Log
+- A Sonnet 5.6 session started this task on 2026-12-24 and its work was discarded (user); the metadata probe passed on local Supabase Storage and the development R2 bucket.
+- Workflow note: `/run-task` ran on Sonnet against the header's Opus and only said so in one line; a session whose model differs from the Model Use Rule should stop before it writes anything.
+- Probe run again (2026-12-24, before this plan): local Storage and the development R2 bucket both return the metadata on a `HEAD`, and an overwrite replaces it or, without the header, drops it. No stop.
+- Work plan:
+  - **Stage 1, database** (`User looks at or decides: none`): tests first in `backup-export.db.test.ts` (a `version`-only difference does not count; a content change in each of the five tables does; another account's does not) and `restore-account.db.test.ts` (a restored account has its file's fingerprint); then a migration that replaces only the body of `internal.account_fingerprint()`. Its time against the old body at 1 and 2 times the real account limits, from a script outside the repository.
+  - **Stage 2, function** (`User looks at or decides: none`): `retention.ts` gets the pure rule for the files that count, as the plan words it; `restore-run.ts` compares first (fingerprint, listing, metadata reads in parallel), under one 10 s deadline over the whole comparison, so that slow storage cannot use up the restore's 140 s; a failed read or the deadline means save, and a match goes straight to `getting`. `run.ts` and the restore pass the export's own fingerprint to `put`, and a run also records it as the latest file's (`last_fingerprint`), since without `version` a move there and back during the export could otherwise read as unchanged. An export whose fingerprint cannot be read is still uploaded by a backup run, without metadata. Only 32 hex characters ever match.
+  - Tests: the plan's unit cases, a chain of six restores that must keep the first state, a listing that never answers; through the local function: the plan's acceptance lines and the metadata on both kinds of file, the older daily file being a storage copy of one the function wrote. A catalog check keeps the fingerprint `stable` with an empty `search_path`. `backup-function.db.test.ts` "writes a new file when the account changed" changes a title, since a raised `version` no longer counts. `s3-check.mjs` keeps the probe as a step.
+  - Verify: two restores in a row in the running app with the network log; `check:restore` against a local backup, its ping sent to a local server; `close-measure.mjs --local` for the scan every backup run now pays; full gate; Finish review. Every `pnpm test:db` first checks the hold file, and that no other worktree serves the function.
+  - Learnings: Testing, Supabase / Postgres, Edge Functions and Monitoring.
+- Review (`expert`, work plan): 2 fix now (medium), both taken into the plan: a rule that only the 5 latest pre-restore files count would have lost the true "before" state in a chain of six restores, so the user's rule stays as written; a time limit on each `HEAD` did not bound the comparison. Its notes too.
+- The new fingerprint takes 40 ms at the account limits (old 17 ms) and 81 ms at twice the limits (old 33 ms), local database.
+- Stage 1 built: the migration, a test that every column but `version` counts, and a restore that leaves the file's fingerprint.
+- Review (`expert`, stage 1): no Fix now. Four notes (1 medium: a test that only raised a `version`; 3 low: the old function's window in the migration header, a test over every column, the measuring script's copy of the rule), all fixed.
