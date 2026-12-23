@@ -484,4 +484,12 @@ describe("ScratchModal composition guard", () => {
       expect(onSubmit).toHaveBeenCalledTimes(kind === "plain" ? 1 : 0);
     }
   });
+
+  it("does not capture again on an Enter that is still held", () => {
+    render(<ScratchModal inboxNodeId="inbox-1" onClose={vi.fn()} onSubmit={vi.fn()} open={true} />);
+    const field = screen.getByRole("textbox", { name: "Scratch title" });
+    // `false`: the browser's own submit is cancelled.
+    expect(fireEvent.keyDown(field, { key: "Enter" })).toBe(true);
+    expect(fireEvent.keyDown(field, { key: "Enter", repeat: true })).toBe(false);
+  });
 });

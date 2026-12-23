@@ -81,9 +81,12 @@ describe("showCreatedToast", () => {
     expect(push).not.toHaveBeenCalled();
     expect(toast.replaceToast).toHaveBeenCalledOnce();
     toast.replaceToast.mockClear();
-    field.parentElement!.dataset.triageEditorState = "pristine";
-    await press();
-    expect(push).toHaveBeenCalledOnce();
+    for (const [index, state] of ["pristine", "validation"].entries()) {
+      toast.closeToast.mockClear();
+      field.parentElement!.dataset.triageEditorState = state;
+      await press();
+      expect(push).toHaveBeenCalledTimes(index + 1);
+    }
     document.body.innerHTML = "";
   });
 

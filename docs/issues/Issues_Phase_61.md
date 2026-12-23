@@ -33,9 +33,9 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 ## Task 291 — One owner for creates, with its toasts
 
 ### Current state
-- Status: In Progress
-- Next: the Finish review, then the checkpoint
-- Open: none
+- Status: Implemented, awaiting acceptance
+- Next: Task 291 acceptance (Please check below); no window is prepared, since the next session works on: it is prepared when the user asks
+- Open: mi-1
 
 ### Log
 - Work plan (revised after its `expert` review): four stages; every file is one the plan names unless marked (+).
@@ -49,8 +49,16 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 - Decision: stage 1 accepted at the first look, with 알림-13 to 알림-15 and the English of the moved rows (user, 2026-12-24).
 - Stages 2 to 4 are committed one by one; their review runs once over the three, since the session that began it was closed by mistake. The session runs at high from here (user, 2026-12-24).
 - Review (`expert`, stages 2 to 4): 2 fix now, both fixed: 열기 on the Ideas page dropped a half-typed edit (high); 보기 there opened an idea already in Trash (medium). Of its 5 notes three are fixed too: a held `Enter` sent a refused create again (older), the focus after 열기's window closes is on the task's card, a Calendar task's description is trimmed as before.
+- Review (`expert`, Finish): no fix now. Two of its five notes are fixed: the held `Enter` in the idea window and the project edit dialog (medium, older, the same defect as in the create dialogs), and an emptied title that held 열기 up.
+
+- Review (`expert`, the two fixes after the Finish review): no fix now; its one medium note is mi-1.
+- mi-1 [Open] (medium, older; for Task 292, which owns the held keys [proposal]): holding `Enter` in the idea window opens the Ideas page unasked — cause: after a capture "Open Inbox" takes the focus outside the form, and the next repeat presses it — fix: drop repeated `Enter` and `Space` on the confirmation row (`dropKeyRepeats`).
 
 ### Checkpoint
-- Changed (stage 1): the toast helper (a button without the line timer), the create rows in both languages, the copy table (three new rows, 알림-13 to 알림-15), the parts catalog and its comparison map.
-- Verified: tests of the copy table, rows and helper; typecheck; lint; the 2 comparisons (left: the Undo that is not built, font names and 1px differences every toast has); 1024 wide without overflow; forced colours with the button focused.
-- Please check: the look of the create toasts and the sentences ① create failed, ② several failed, ③ project limit; the English of all.
+- Changed: one owner of every project and task create (`use-create-item.ts`) and its toasts; one host of the create dialogs over every page (`create-dialogs.tsx`), which the Grid pages and the Calendar only ask; opening a project, a task or an idea from any page (`open-item.ts`, `use-open-idea.ts`); the default look for quick add and the launcher; the words in both languages; SPEC and the copy table follow.
+- Verified: diff check, 4128 tests, lint (0 errors), typecheck, build; `test:db` and `check:edge` wait for the close by rule. The 2 comparisons. In the browser: creates from Home, a project, the Ideas page, the Calendar and a cell's menu; refused, late, unknown and offline; 열기 and 보기 with a draft and with an open edit; Back with a dialog open, on the production build too; Korean and English; 1024×768; the toast under the breadcrumb.
+- Please check: http://localhost:3061 at 1920×960 (ask any session of this phase to start the server and prepare the window): (1) `+` on Home, New Node, a title, `Enter`: the card, and "만들었어요" for 4 seconds with no button; (2) on the Calendar `+`, Bit, a project, a title: the toast names the project and 열기 opens the task's window there. 보기 has no place to press before Task 292, other than `/dev/parts/menus#create-toasts`.
+- Decided without asking: `Cells` joins the icon list of the create and edit dialogs, and the random default can pick it — undo: leave it out of `NODE_ICON_NAMES`. An account change closes the idea window too — undo: `user-change.ts`. A task window opened by 열기 gives the focus to the task's card when it closes — undo: `rememberCell` in `open-item.ts`.
+- Unresolved, all low, in the reviewer's words: "열기 for a project, pressed over an open create dialog, loses the focus"; "a held `Enter` answers the leave question and adds the half-typed draft as a step" (older); "an unsettled create says “Couldn't create” although the item exists" (older; SPEC allows the line); "열기 pressed while another create dialog is open closes that dialog and drops its typed title" (as SPEC says); "the toast stays after “Discard and move”"; an idea request whose navigation never lands waits until the next page. The look of the dialogs before and after was compared by their markup, not by pictures.
+- Lesson: a press on a toast takes no focus, so nothing it opens may count on a field's blur to save → whatever a toast opens leaves the open editor first (`leaveInlineEditor`).
+- Review: 1 열기 dropped a half-typed edit on the Ideas page (high, fix now) → fixed (8210e04c); 2 보기 opened an idea in Trash (medium, fix now) → fixed (8210e04c); 3 held `Enter` in two sibling windows (medium, older, note) → fixed.

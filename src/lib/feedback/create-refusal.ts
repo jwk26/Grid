@@ -39,8 +39,8 @@ const TARGET_CANNOT_HOLD = new Set(["invalid_target", "parent_inactive", "not_fo
 /**
  * What a create dialog does with a failed create (SPEC §Feedback copy, Dialogs and shell). The
  * dialog passes `report: false` to the store, shows its inline line, keeps the typed title and
- * raises no toast. An unknown outcome shows the line only if the refetch rolled the create back;
- * a kept create closes the dialog like a success.
+ * raises no toast. An unknown outcome shows the line when the refetch rolled the create back or did
+ * not settle it; a kept create closes the dialog like a success.
  */
 export function classifyCreateRefusal(
   error: unknown,

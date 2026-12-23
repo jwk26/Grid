@@ -266,4 +266,11 @@ describe("EditNodeDialog composition guard", () => {
       expect(updateNodeMock).toHaveBeenCalledTimes(kind === "plain" ? 1 : 0);
     }
   });
+
+  it("does not save again on an Enter that is still held", () => {
+    render(<EditNodeDialog level={1} node={createNode({ level: 1, title: "Saved title" })} onOpenChange={vi.fn()} open={true} />);
+    // `false`: the browser's own submit is cancelled.
+    expect(fireEvent.keyDown(screen.getByLabelText("Title"), { key: "Enter" })).toBe(true);
+    expect(fireEvent.keyDown(screen.getByLabelText("Title"), { key: "Enter", repeat: true })).toBe(false);
+  });
 });
