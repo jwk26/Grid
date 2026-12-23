@@ -28,7 +28,6 @@ import { gridCollisionDetection } from "@/lib/grid-dnd";
 import { isFocusFree, returnFocus } from "@/lib/grid-stop";
 import { cn } from "@/lib/utils";
 import { createTargetFor } from "@/lib/utils/create-target";
-import { useSearchStore } from "@/stores/search-store";
 import { gridPage } from "@/stores/grid-focus-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
@@ -123,10 +122,9 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   const resetToastAnchor = useToastAnchorStore((state) => state.reset);
 
   const searchParams = useSearchParams();
-  const searchOpen = useSearchStore((state) => state.isOpen);
   // Everything `isDialogLayerOpen` reads that is not in the DOM: the unavailable screen asks its
   // focus rule again when one of them changes.
-  const layerKey = `${activeOverlay ?? ""}|${searchOpen}|${searchParams.has("bit")}`;
+  const layerKey = `${activeOverlay ?? ""}|${searchParams.has("bit")}`;
 
   const reveal = useBreadcrumbReveal({
     enabled: showsBreadcrumb,

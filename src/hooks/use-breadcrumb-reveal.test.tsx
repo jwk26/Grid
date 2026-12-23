@@ -325,6 +325,12 @@ describe("useEscapeOrder", () => {
     expect(calls.focusHome.mock.invocationCallOrder[0]).toBeLessThan(calls.hide.mock.invocationCallOrder[0]);
   });
 
+  it("does not go on with a held key, which may have closed a layer", () => {
+    const calls = mount();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, repeat: true }));
+    expect(calls.hide).not.toHaveBeenCalled();
+  });
+
   it("does nothing while a dialog layer is open, during a drag or while the picker is held", () => {
     for (const overrides of [{ isLayerOpen: () => true }, { dragging: true }, { held: true }]) {
       const calls = mount(overrides);

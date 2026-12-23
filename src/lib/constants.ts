@@ -50,3 +50,5 @@ export const OFFLINE_AFTER_FAILURES = 3;
 
 // The Node title limit (the column check and `nodeSchema`); a Bit with a longer title cannot be promoted.
 export const NODE_TITLE_MAX_LENGTH = 100;
+// The Bit title limit, a Scratch's too (`bitSchema`).
+export const BIT_TITLE_MAX_LENGTH = 200;

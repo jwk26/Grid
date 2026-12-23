@@ -27,6 +27,7 @@ import {
 import { ArrowUpDown, Trash2 } from "lucide-react";
 import { ChunkItem } from "@/components/bit-detail/chunk-item";
 import { useChunkActions } from "@/hooks/use-chunk-actions";
+import { useEscapeLayer } from "@/hooks/use-escape-layers";
 import { toastCopy } from "@/lib/copy/feedback";
 import { dropReportedFailure, isReportedFailure } from "@/lib/db/write-failure";
 import { showToast } from "@/lib/feedback/toast";
@@ -72,6 +73,7 @@ export const ChunkPool = forwardRef<ChunkPoolHandle, ChunkPoolProps>(
 
     // Without steps there is no drag left to end, and nothing tells of its end.
     const hasSteps = allChunks.length > 0;
+    useEscapeLayer(isDragging && hasSteps, "step-drag");
     // `Esc` during a drag is the drag's, which takes the key only when it was begun by key.
     useEffect(() => {
       if (!isDragging || !hasSteps) return;

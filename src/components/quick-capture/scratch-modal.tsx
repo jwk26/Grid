@@ -23,6 +23,7 @@ import {
   motionSpring,
 } from "@/lib/animations/motion-language";
 import { cn } from "@/lib/utils";
+import { dropKeyRepeats } from "@/components/ui/menu-part";
 import { guardSubmitEnter } from "@/lib/locale/composition";
 
 type ScratchModalProps = {
@@ -411,7 +412,11 @@ function ScratchModalContent({
                     "flex min-h-11 items-center gap-3",
                     isSubmitting && "opacity-50",
                   )}
-                  onKeyDown={guardSubmitEnter}
+                  onKeyDown={(event) => {
+                    guardSubmitEnter(event);
+                    // Held, it would press "Open Inbox", which takes the focus after the capture.
+                    dropKeyRepeats(event, (key) => key === "Enter");
+                  }}
                   onSubmit={handleSubmit}
                 >
                   <Zap className="w-5 h-5 shrink-0 text-primary fill-primary" />

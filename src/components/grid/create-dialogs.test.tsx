@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CreateOutcome, CreateRequest } from "@/hooks/use-create-item";
@@ -53,6 +53,29 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   useQuickCaptureStore.setState({ activeOverlay: null, createDialog: null });
+});
+
+describe("asked for by the launcher", () => {
+  const closeWith = async (opener: Element | null) => {
+    ask({ ...home, opener });
+    fireEvent.keyDown(title(), { key: "Escape" });
+    await waitFor(() => expect(dialog()).toBeNull());
+  };
+
+  it("gives the focus to what had it before the launcher, or to the task window under it", async () => {
+    const card = document.createElement("button");
+    const task = document.createElement("div");
+    task.tabIndex = -1;
+    task.setAttribute("data-app-role", "task-window");
+    document.body.append(card);
+    await closeWith(card);
+    await waitFor(() => expect(card).toHaveFocus());
+    card.remove();
+    document.body.append(task);
+    await closeWith(null);
+    await waitFor(() => expect(task).toHaveFocus());
+    task.remove();
+  });
 });
 
 describe("what a request fills in", () => {

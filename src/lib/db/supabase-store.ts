@@ -396,16 +396,18 @@ export function createSupabaseStore(
     const results: SearchResult[] = [];
 
     for (const node of allNodes) {
-      if (isActive(node) && node.title.toLowerCase().includes(normalized)) {
-        results.push({ type: "node", item: node, parentPath: buildNodeTitlePath(node.parentId, nodesById) });
+      if (isActive(node) && node.systemRole === null && node.title.toLowerCase().includes(normalized)) {
+        results.push({ type: "node", item: node, mtime: node.mtime, parentPath: buildNodeTitlePath(node.parentId, nodesById) });
       }
     }
     for (const bit of allBits) {
       if (isActive(bit) && bit.title.toLowerCase().includes(normalized)) {
+        const isScratch = nodesById.get(bit.parentId)?.systemRole === "inbox";
         results.push({
-          type: "bit",
+          type: isScratch ? "scratch" : "bit",
           item: bit,
-          parentPath: buildNodeTitlePath(bit.parentId, nodesById),
+          mtime: bit.mtime,
+          parentPath: isScratch ? [] : buildNodeTitlePath(bit.parentId, nodesById),
           parentNodeId: bit.parentId,
         });
       }
@@ -416,6 +418,7 @@ export function createSupabaseStore(
       results.push({
         type: "chunk",
         item: chunk,
+        mtime: parentBit?.mtime ?? 0,
         parentPath: parentBit ? [...buildNodeTitlePath(parentBit.parentId, nodesById), parentBit.title] : [],
         parentBitId: chunk.parentId,
         grandparentNodeId: parentBit?.parentId,

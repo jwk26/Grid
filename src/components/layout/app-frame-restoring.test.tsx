@@ -34,7 +34,7 @@ function Listeners({ onEscape, onPalette }: { onEscape: () => void; onPalette: (
     const escape = (event: KeyboardEvent) => event.key === "Escape" && onEscape();
     const palette = (event: KeyboardEvent) => event.key === "k" && event.metaKey && onPalette();
     document.addEventListener("keydown", escape);
-    // Registered after the frame's own listener, as the command palette's is.
+    // Registered after the frame's own listener, as the launcher's is.
     window.addEventListener("keydown", palette, { capture: true });
     return () => {
       document.removeEventListener("keydown", escape);

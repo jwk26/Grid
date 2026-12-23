@@ -166,7 +166,7 @@ quick add", "Quick add details", "Deepest-level notice", "No draft state",
 "Built-in Nodes in the sidebar only") and the Korean-first
 [`DECISION.md`](brainstorming/2026-11-17-korean-first/DECISION.md) (round ③,
 the launcher's hints; the pre-restore skip). Phase 61 (app): one launcher
-replaces the Search overlay and the command palette
+replaced the Search overlay and the command palette
 ([Launcher](#launcher-modal--not-a-route-from-phase-61)); a click or `Enter`
 on an empty cell opens a title field in it
 ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)); a create says so in
@@ -360,9 +360,9 @@ today's behavior.
 | `grid/` | `grid-view.tsx`, `grid-cell.tsx`, `node-card.tsx`, `bit-card.tsx`, `cell-menu.tsx`, `item-menu.tsx`, `onboarding-hints.tsx`; `create-node-dialog.tsx`, `create-bit-dialog.tsx` and their one host `create-dialogs.tsx` (Phase 61) | Grid pages; the dialogs, all pages |
 | `bit-detail/` | `bit-detail-popup.tsx`, `chunk-pool.tsx`, `chunk-item.tsx` | Grid + Calendar (popup opens from both) |
 | `calendar/` | `calendar-view-header.tsx`, `node-pool.tsx`, `items-pool.tsx`, `day-column.tsx`, `compact-bit-item.tsx` | Both calendar views |
-| `layout/` | `sidebar.tsx`, `breadcrumbs.tsx`, `search-overlay.tsx` (until Phase 61), `theme-toggle.tsx`, `color-theme-toggle.tsx`, `color-theme-provider.tsx`, `app-theme-provider.tsx` (from Task 278) | All pages |
+| `layout/` | `sidebar.tsx`, `breadcrumbs.tsx`, `theme-toggle.tsx`, `color-theme-toggle.tsx`, `color-theme-provider.tsx`, `app-theme-provider.tsx` (from Task 278) | All pages |
 | `trash/` | `trash-list.tsx`, `trash-group.tsx`, `trash-confirm.tsx` | Trash page only (but may move to shared if trash preview is added elsewhere) |
-| `quick-capture/` | `entry-surface.tsx`, `scratch-modal.tsx`, `command-palette.tsx` (until Phase 61) | Quick Capture `+` surface (Batch 1) |
+| `quick-capture/` | `entry-surface.tsx`, `scratch-modal.tsx`, `quick-capture-overlays.tsx`, which mounts the idea window and the launcher over every page | Quick Capture `+` surface (Batch 1) |
 | `launcher/` (from Phase 61) | The launcher window, its rows and the parent list | All pages; the parent list also in the create dialogs from their phase |
 | `triage/` | Current coordinators plus proposed `grid-explorer-search-results.tsx` and placement affordance bodies | Inbox/Triage workspace, system node `inbox`; `triage-workspace.tsx` coordinates composition and operation locks but does not own domain persistence |
 | `archive/` | `archive-view.tsx`, `archive-group.tsx` | Archive View surface, system node `archive_view` (Batch 1) |
@@ -752,8 +752,8 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   stays while hovered, focused or while its deadline picker is open. The entry
   reveal ends after 3 seconds unless hovered or focused. `Esc` hides it at once
   when nothing above it is open. `Esc` closes one layer per press, top-most
-  first: the dialog layer (a dialog, the Bit popup, the launcher (until Phase
-  61 the palette and the Search overlay), the `+` entry surface, the Scratch
+  first: the dialog layer (a dialog, the Bit popup, the launcher, the
+  `+` entry surface, the Scratch
   modal and, from Phase 60, an open item or empty-cell menu), then a quick-add
   field (from Phase 61), then the deadline picker, then the
   breadcrumb (user, 2026-10-22). In the dialog layer the Bit popup is the
@@ -917,9 +917,8 @@ DECISION "Command input, parent picker and create dialog, bundle 5" and "⌘K /
 Search renamed"; Korean-first DECISION round ③ (the hints). Looks:
 DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)
 "Parts (Phase 61)". One window finds, opens and creates; on screen it is
-런처 / Launcher. It replaces the Search overlay (vanilla text search over live
-Nodes, Bits and Chunks) and the command palette (`1` Scratch capture, `2`
-Search), which stay until it lands.
+런처 / Launcher. It replaced the Search overlay and the command palette
+(Task 292).
 
 **Opening and closing.**
 - `Cmd+K` (`Ctrl+K`) on any page, or the sidebar's magnifier button. An open
@@ -966,7 +965,8 @@ scrolls inside with the cue 아래에 더 있어요 (공통-23).
 without the item itself: 홈 for a project on Home, 아이디어 for an idea, a
 step's path ending in its task; from four levels on, "… › " and the last two.
 `↑` and `↓` move the selection over the rows, a dimmed row being skipped;
-the pointer selects the row it is on. A footer names what the keys do for the
+the pointer selects the row it moves over, not one that is drawn under it
+while it rests. A footer names what the keys do for the
 selected row. The window is a dialog with one combobox and its list; the focus
 stays in the input, and a dimmed row's reason is part of its name.
 
@@ -3014,8 +3014,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/utils/color.ts` | Shared `hexToHsl` utility (extracted from shell components) |
 | `src/lib/utils/create-target.ts` *(Phase 55)* | Where a dialog create, and from Phase 61 a launcher create, goes per route (L0 and the system Node pages are outside a Grid) and the parent selector's rule (live ordinary Nodes, levels 0–2, never below a left-out one; R23) |
 | `src/lib/utils/create-placement.ts` *(Phase 55)* | Where a dialog create in auto placement lands: the first empty cell of the kind's half (Node columns 0–8, Bit columns 9–17) in reading order, then of the other half (P4-5) |
-| `src/stores/search-store.ts` *(until Phase 61)* | Search query, open/closed state |
-| `src/components/launcher/`, `src/lib/utils/launcher-results.ts`, `src/lib/copy/launcher.ts` *(Phase 61; proposed names)* | The launcher window and its parent list; the pure grouping, order and first selection of its rows, and the recently edited query; the 런처 rows of the copy table ([Launcher](#launcher-modal--not-a-route-from-phase-61)) |
+| `src/components/launcher/`, `src/lib/utils/launcher-results.ts`, `src/lib/copy/launcher.ts` *(Phase 61; the parent list from Task 293)* | The launcher window and its parent list; the pure grouping, order and first selection of its rows, the recently edited query and where a new item goes; the 런처 rows of the copy table ([Launcher](#launcher-modal--not-a-route-from-phase-61)) |
 | `src/components/grid/quick-add-field.tsx`, `src/lib/utils/default-project-look.ts` *(Phase 61; proposed names)* | The title field in an empty cell; the default icon and the next colour of a new project, pure ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)) |
 | `src/lib/feedback/create-toast.ts` *(Phase 61; proposed name)* | The one owner of the create toasts, for quick add, the launcher and the create dialogs ([Toasts](#toasts)) |
 | `src/stores/calendar-store.ts` | Calendar drill-down navigation, pool state |
@@ -3029,7 +3028,9 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/constants/color-palette.ts` | Curated 10-color palette for node creation randomization |
 | `src/hooks/use-grid-data.ts` | Reactive hook — subscribes to Nodes + Bits for a given parentId (reads the account snapshot) |
 | `src/hooks/use-bit-detail.ts` | Bit detail popup state — reads `?bit` param, fetches Bit + Chunks |
-| `src/hooks/use-search.ts` | Search state — query string, filtered results across all stores; from Phase 61 read by the launcher only |
+| `src/hooks/use-search.ts` | The launcher's reads, live: what the titles of the account hold for a text (`searchAll()`), and the recently edited items |
+| `src/hooks/use-launcher-page.ts` *(Phase 61)* | The page under the launcher: where its new items go, whether that Grid is full, Home included, and whether the routed Node can be opened |
+| `src/lib/launcher-open.ts` *(Phase 61)* | The one way into the launcher, for `Cmd+K` and the sidebar: nothing during a drag or over a blocking layer (`src/lib/dialog-layer.ts`), small layers closed first, and what had the focus remembered |
 | `src/hooks/use-calendar-data.ts` | Calendar data — all items with deadlines, pool items, drill-down state |
 | `src/hooks/use-dnd.ts` | Current shared DnD plus combined triage placement/sequential writes. Proposed triage role: Mouse/Touch sensors, drag snapshot, release-time drop intent, and feedback coordination only; general Grid/Calendar behavior stays separate |
 | `src/hooks/use-staged-candidates.ts` | Reactive `StagedCandidate` query and authoritative Breakdown-source join plus Stage and Unstage command dispatch/reconciliation (the confirmed-orphan dispatch was removed in Phase 46); pending UI is a projection, and unresolved source miss is never a card/orphan proof |

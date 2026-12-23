@@ -1340,6 +1340,340 @@
         "window-menu-reason"
       ]
     },
+    "launcher-open": {
+      "board": "#/launcher/default/open",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "press": "Meta+k"
+        },
+        {
+          "waitFor": "[data-kind=launcher] [role=option]"
+        }
+      ],
+      "origin": {
+        "board": ".ck-win",
+        "main": "[data-kind=launcher]"
+      },
+      "entries": [
+        "launcher",
+        "launcher-input",
+        "launcher-search",
+        "launcher-placeholder",
+        "launcher-esc",
+        "launcher-heading",
+        "launcher-row",
+        "launcher-row-icon",
+        "launcher-row-title",
+        "launcher-row-end",
+        "launcher-footer",
+        "launcher-footer-hint",
+        "launcher-footer-key"
+      ]
+    },
+    "launcher-reopen": {
+      "board": "#/launcher/default/reopen",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편 › 콘텐츠}",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "press": "Meta+k"
+        },
+        {
+          "waitFor": "[data-kind=launcher] [role=option]"
+        }
+      ],
+      "origin": {
+        "board": ".ck-win",
+        "main": "[data-kind=launcher]"
+      },
+      "entries": [
+        "launcher",
+        "launcher-input",
+        "launcher-search",
+        "launcher-placeholder",
+        "launcher-esc",
+        "launcher-heading",
+        "launcher-row",
+        "launcher-row-icon",
+        "launcher-row-title",
+        "launcher-row-end",
+        "launcher-footer",
+        "launcher-footer-hint",
+        "launcher-footer-key"
+      ]
+    },
+    "launcher-dim-deep": {
+      "board": "#/launcher/default/dim-deep",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편 › 콘텐츠 › 블로그}",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "press": "Meta+k"
+        },
+        {
+          "waitFor": "[data-kind=launcher] [role=option]"
+        }
+      ],
+      "origin": {
+        "board": ".ck-win",
+        "main": "[data-kind=launcher]"
+      },
+      "entries": [
+        "launcher",
+        "launcher-input",
+        "launcher-search",
+        "launcher-placeholder",
+        "launcher-esc",
+        "launcher-heading",
+        "launcher-row",
+        "launcher-row-icon",
+        "launcher-row-title",
+        "launcher-row-end",
+        "launcher-footer",
+        "launcher-footer-hint",
+        "launcher-footer-key"
+      ]
+    },
+    "launcher-outside": {
+      "board": "#/launcher/default/outside",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{Inbox}",
+      "mainSteps": [
+        {
+          "press": "Meta+k"
+        },
+        {
+          "waitFor": "[data-kind=launcher] [role=option]"
+        }
+      ],
+      "origin": {
+        "board": ".ck-win",
+        "main": "[data-kind=launcher]"
+      },
+      "entries": [
+        "launcher",
+        "launcher-input",
+        "launcher-search",
+        "launcher-placeholder",
+        "launcher-esc",
+        "launcher-heading",
+        "launcher-row",
+        "launcher-row-icon",
+        "launcher-row-title",
+        "launcher-row-end",
+        "launcher-footer",
+        "launcher-footer-hint",
+        "launcher-footer-key"
+      ]
+    },
+    "launcher-find": {
+      "board": "#/launcher/default/find",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "press": "Meta+k"
+        },
+        {
+          "waitFor": "[data-kind=launcher] [role=option]"
+        },
+        {
+          "fill": "[data-kind=launcher] input",
+          "value": "정리"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "origin": {
+        "board": ".ck-win",
+        "main": "[data-kind=launcher]"
+      },
+      "entries": [
+        "launcher",
+        "launcher-input",
+        "launcher-search",
+        "launcher-text",
+        "launcher-esc",
+        "launcher-heading",
+        "launcher-row",
+        "launcher-row-icon",
+        "launcher-row-title",
+        "launcher-row-end",
+        "launcher-footer",
+        "launcher-footer-hint",
+        "launcher-footer-key",
+        "launcher-mark"
+      ]
+    },
+    "launcher-create": {
+      "board": "#/launcher/default/create",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "press": "Meta+k"
+        },
+        {
+          "waitFor": "[data-kind=launcher] [role=option]"
+        },
+        {
+          "fill": "[data-kind=launcher] input",
+          "value": "배너 시안 만들기"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "origin": {
+        "board": ".ck-win",
+        "main": "[data-kind=launcher]"
+      },
+      "entries": [
+        "launcher",
+        "launcher-input",
+        "launcher-search",
+        "launcher-text",
+        "launcher-esc",
+        "launcher-heading",
+        "launcher-row",
+        "launcher-row-icon",
+        "launcher-row-title",
+        "launcher-row-end",
+        "launcher-footer",
+        "launcher-footer-hint",
+        "launcher-footer-key",
+        "launcher-empty"
+      ]
+    },
+    "launcher-typing": {
+      "board": "#/launcher/default/typing",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "press": "Meta+k"
+        },
+        {
+          "waitFor": "[data-kind=launcher] [role=option]"
+        },
+        {
+          "fill": "[data-kind=launcher] input",
+          "value": "기"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "origin": {
+        "board": ".ck-win",
+        "main": "[data-kind=launcher]"
+      },
+      "entries": [
+        "launcher",
+        "launcher-input",
+        "launcher-search",
+        "launcher-text",
+        "launcher-esc",
+        "launcher-heading",
+        "launcher-row",
+        "launcher-row-icon",
+        "launcher-row-title",
+        "launcher-row-end",
+        "launcher-footer",
+        "launcher-footer-hint",
+        "launcher-footer-key",
+        "launcher-mark",
+        "launcher-cue"
+      ]
+    },
+    "launcher-made": {
+      "board": "#/launcher/default/made",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편 › 콘텐츠}",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "press": "Meta+k"
+        },
+        {
+          "waitFor": "[data-kind=launcher] [role=option]"
+        },
+        {
+          "fill": "[data-kind=launcher] input",
+          "value": "배너 시안 만들기"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "waitFor": "[data-surface=toast] [data-part=button]"
+        },
+        {
+          "hover": "[data-surface=toast]"
+        }
+      ],
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "launcher-toast",
+        "launcher-toast-text",
+        "launcher-toast-action"
+      ]
+    },
     "trash-confirm-delete": {
       "board": "#/menu/default/confirm-delete",
       "boardWidths": [
@@ -1450,7 +1784,7 @@
         "keyMap": {
           "Home": "home",
           "Add item": "add",
-          "Search": "search",
+          "Launcher": "search",
           "Inbox": "inbox",
           "Calendar": "calendar",
           "Archive View": "archive",
@@ -2166,6 +2500,296 @@
       },
       "main": {
         "selector": "[data-slot=alert-dialog-action]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "launcher",
+      "kind": "chrome",
+      "board": {
+        "selector": ".ck-win",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-kind=launcher]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "launcher-input",
+      "kind": "chrome",
+      "parent": "launcher",
+      "board": {
+        "selector": ".ck-input",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=launcher-input]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "launcher-search",
+      "kind": "chrome",
+      "parent": "launcher",
+      "board": {
+        "selector": ".ck-search",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=launcher-input] > svg",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "launcher-placeholder",
+      "kind": "chrome",
+      "parent": "launcher",
+      "board": {
+        "selector": ".ck-ph",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=launcher-input] > input",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "launcher-text",
+      "kind": "chrome",
+      "parent": "launcher",
+      "board": {
+        "selector": ".ck-text",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=launcher-input] > input",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "launcher-esc",
+      "kind": "chrome",
+      "parent": "launcher",
+      "compareText": true,
+      "board": {
+        "selector": ".ck-esc",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=launcher-input] > kbd",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "launcher-heading",
+      "kind": "chrome",
+      "parent": "launcher",
+      "board": {
+        "selector": ".ck-cap",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=launcher-heading]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "launcher-row",
+      "kind": "chrome",
+      "parent": "launcher",
+      "board": {
+        "selector": ".ck-row",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-part=row]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "launcher-row-icon",
+      "kind": "chrome",
+      "parent": "launcher",
+      "board": {
+        "selector": ".ck-ic",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=row-icon]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "launcher-row-title",
+      "kind": "chrome",
+      "parent": "launcher",
+      "text": "data",
+      "board": {
+        "selector": ".ck-title",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=row-title]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "launcher-row-end",
+      "kind": "chrome",
+      "parent": "launcher",
+      "text": "data",
+      "board": {
+        "selector": ".ck-hint, .ck-path",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=row-place], [data-slot=row-path]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "launcher-mark",
+      "kind": "chrome",
+      "parent": "launcher",
+      "board": {
+        "selector": ".ck-mark",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-part=row] mark",
+        "key": "order"
+      }
+    },
+    {
+      "name": "launcher-empty",
+      "kind": "chrome",
+      "parent": "launcher",
+      "compareText": true,
+      "board": {
+        "selector": ".ck-empty",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=launcher-empty]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "launcher-cue",
+      "kind": "chrome",
+      "parent": "launcher",
+      "board": {
+        "selector": ".ck-cue-below > span",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=more-cue] > span",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "launcher-footer",
+      "kind": "chrome",
+      "parent": "launcher",
+      "board": {
+        "selector": ".ck-foot",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=launcher-footer]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "launcher-footer-hint",
+      "kind": "chrome",
+      "parent": "launcher",
+      "compareText": true,
+      "board": {
+        "selector": ".ck-fk",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=launcher-footer] > span",
+        "key": "order"
+      }
+    },
+    {
+      "name": "launcher-footer-key",
+      "kind": "chrome",
+      "parent": "launcher",
+      "compareText": true,
+      "board": {
+        "selector": ".ck-foot kbd",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=launcher-footer] kbd",
+        "key": "order"
+      }
+    },
+    {
+      "name": "launcher-toast",
+      "kind": "chrome",
+      "board": {
+        "selector": ".k52-toast",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-surface=toast]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "launcher-toast-text",
+      "kind": "chrome",
+      "parent": "launcher-toast",
+      "compareText": true,
+      "board": {
+        "selector": ":scope > span",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=toast-text]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "launcher-toast-action",
+      "kind": "chrome",
+      "parent": "launcher-toast",
+      "compareText": true,
+      "board": {
+        "selector": "button",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=button]",
         "key": "fixed",
         "limit": 1
       }

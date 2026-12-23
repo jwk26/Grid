@@ -6,7 +6,7 @@ import type { Node } from "@/types";
 
 const pushMock = vi.hoisted(() => vi.fn());
 const usePathnameMock = vi.hoisted(() => vi.fn());
-const openSearchMock = vi.hoisted(() => vi.fn());
+const openLauncherMock = vi.hoisted(() => vi.fn());
 const setColorThemeMock = vi.hoisted(() => vi.fn());
 const useInboxMock = vi.hoisted(() => vi.fn());
 const departureState = vi.hoisted(() => ({
@@ -170,11 +170,7 @@ vi.mock("@/hooks/use-inbox", () => ({
   useInbox: useInboxMock,
 }));
 
-vi.mock("@/stores/search-store", () => ({
-  useSearchStore: {
-    getState: () => ({ open: openSearchMock }),
-  },
-}));
+vi.mock("@/lib/launcher-open", () => ({ openLauncher: openLauncherMock }));
 
 vi.mock("@/stores/color-theme-store", () => ({
   useColorThemeStore: (
@@ -426,22 +422,34 @@ describe("Sidebar", () => {
     expect(screen.getByRole("button", { name: "Add item" })).toBeEnabled();
   });
 
-  it("shows the Trash target in the Search button's place while a card is dragged, but not for a built-in card", () => {
+  it("shows the Trash target in the launcher button's place while a card is dragged, but not for a built-in card", () => {
     const { rerender } = render(<Sidebar dragActiveItem={{ id: "n", title: "Node", type: "node", builtIn: false }} />);
     expect(screen.getByLabelText("Drop here to delete")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Search" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Launcher" })).not.toBeInTheDocument();
 
     rerender(<Sidebar dragActiveItem={{ id: "inbox", title: "Inbox", type: "node", builtIn: true }} />);
     expect(screen.queryByLabelText("Drop here to delete")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Search" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Launcher" })).toBeInTheDocument();
   });
 
-  it("keeps the Search button wired to open Search", () => {
+  it("opens the launcher once under a held key, by the magnifier", () => {
     render(<Sidebar />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    const button = screen.getByRole("button", { name: "Launcher" });
+    fireEvent.click(button);
+    expect(openLauncherMock).toHaveBeenCalledOnce();
 
-    expect(openSearchMock).toHaveBeenCalledOnce();
+    fireEvent.keyDown(button, { key: "Enter" });
+    expect(fireEvent.keyDown(document.body, { key: "Enter", repeat: true })).toBe(false);
+    fireEvent.keyUp(document.body, { key: "Enter" });
+  });
+
+  it("opens the + surface once under a held key", () => {
+    render(<Sidebar onAddClick={vi.fn()} />);
+    const button = screen.getByRole("button", { name: "Add item" });
+    fireEvent.keyDown(button, { key: "Enter" });
+    expect(fireEvent.keyDown(button, { key: "Enter", repeat: true })).toBe(false);
+    fireEvent.keyUp(button, { key: "Enter" });
   });
 
   it("renders system nodes even when hidden from the L0 grid", () => {
@@ -551,7 +559,7 @@ describe("Sidebar", () => {
 
     it("renders existing sidebar buttons alongside the color theme toggle", () => {
       render(<Sidebar />);
-      expect(screen.getByRole("button", { name: "Search" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Launcher" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Trash" })).toBeInTheDocument();
     });
 

@@ -6,7 +6,7 @@ import {
   motionScale,
 } from "@/lib/animations/motion-language";
 
-export const searchOverlayVariants: Variants = {
+export const launcherVariants: Variants = {
   hidden: { opacity: motionOpacity.hidden, scale: motionScale.overlayInitial },
   visible: {
     opacity: motionOpacity.visible,

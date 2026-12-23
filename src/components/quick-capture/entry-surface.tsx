@@ -7,12 +7,15 @@ import {
   useReducedMotion,
   type Variants,
 } from "motion/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
+import { dropKeyRepeats } from "@/components/ui/menu-part";
 import {
   motionDuration,
   motionSpring,
 } from "@/lib/animations/motion-language";
+import { LAUNCHER_COPY } from "@/lib/copy/launcher";
 import { isInToastStack } from "@/lib/feedback/toast-stack";
+import { ADD_BUTTON, focusAddButton, isFocusFree } from "@/lib/grid-stop";
 
 type EntrySurfaceProps = {
   open: boolean;
@@ -33,6 +36,15 @@ export function EntrySurface({
 }: EntrySurfaceProps) {
   const shouldReduceMotion = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
+
+  // Closed without a choice, it gives the focus back to the `+`, unless a press outside took it elsewhere.
+  const leave = useEffectEvent(() => {
+    const panel = panelRef.current;
+    onClose();
+    setTimeout(() => {
+      if (isFocusFree() || panel?.contains(document.activeElement)) focusAddButton();
+    });
+  });
 
   const panelVariants: Variants = {
     hidden: { opacity: 0, x: shouldReduceMotion ? 0 : -20 },
@@ -65,9 +77,11 @@ export function EntrySurface({
         target instanceof Node &&
         panelRef.current &&
         !panelRef.current.contains(target) &&
-        !isInToastStack(target)
+        !isInToastStack(target) &&
+        // The `+` closes it itself.
+        !(target instanceof Element && target.closest(ADD_BUTTON))
       ) {
-        onClose();
+        leave();
       }
     }
 
@@ -76,7 +90,7 @@ export function EntrySurface({
     return () => {
       document.removeEventListener("mousedown", handleMouseDown);
     };
-  }, [onClose, open]);
+  }, [open]);
 
   useEffect(() => {
     if (!open) {
@@ -87,7 +101,8 @@ export function EntrySurface({
       if (event.key === "Escape" && !event.defaultPrevented) {
         // Taken: a task window under this one stays.
         event.preventDefault();
-        onClose();
+        dropKeyRepeats(event, (key) => key === "Escape");
+        leave();
       }
     }
 
@@ -96,7 +111,7 @@ export function EntrySurface({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose, open]);
+  }, [open]);
 
   return (
     <AnimatePresence>
@@ -107,6 +122,7 @@ export function EntrySurface({
           animate="visible"
           exit="exit"
           className="fixed left-[60px] top-[56px] z-[100] w-56 bg-popover border border-border rounded-xl shadow-2xl overflow-hidden p-1.5"
+          onKeyDown={dropKeyRepeats}
           ref={panelRef}
         >
           <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -160,7 +176,7 @@ export function EntrySurface({
             aria-hidden="true"
             className="flex items-center justify-between px-3 py-1 text-[10px] text-muted-foreground/60 select-none"
           >
-            <span>Command palette</span>
+            <span>{LAUNCHER_COPY.launcher.en}</span>
             <kbd className="font-sans bg-muted text-muted-foreground/80 px-1.5 py-0.5 rounded border border-border/50">
               ⌘K
             </kbd>

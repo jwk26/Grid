@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { isRegisteredDragActive } from "@/hooks/use-escape-layers";
 import { toastCopy } from "@/lib/copy/feedback";
 import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import type { Chunk } from "@/types";
@@ -40,6 +41,16 @@ function createChunk(overrides: Partial<Chunk> = {}): Chunk {
 }
 
 describe("ChunkPool", () => {
+  it("counts as a drag while a step is dragged, so nothing opens over it", async () => {
+    render(<ChunkPool chunks={[createChunk({ title: "One" }), createChunk({ title: "Two", order: 1 })]} bitId="bit-1" />);
+    const [handle] = screen.getAllByRole("button", { name: "Drag to reorder" });
+    expect(isRegisteredDragActive()).toBe(false);
+    fireEvent.keyDown(handle, { key: " ", code: "Space" });
+    await waitFor(() => expect(isRegisteredDragActive()).toBe(true));
+    fireEvent.keyDown(document, { key: "Escape", code: "Escape" });
+    await waitFor(() => expect(isRegisteredDragActive()).toBe(false));
+  });
+
   it("keeps the step composer row mounted when entering add mode", async () => {
     render(<ChunkPool chunks={[]} bitId="bit-1" />);
 

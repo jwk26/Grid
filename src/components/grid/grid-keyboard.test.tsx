@@ -211,7 +211,7 @@ describe("keys", () => {
   });
 
   it.each([
-    ["the palette", () => useQuickCaptureStore.setState({ activeOverlay: "palette" })],
+    ["the launcher", () => useQuickCaptureStore.setState({ activeOverlay: "launcher" })],
     ["a Bit's task window, which does not hold the focus", () => window.history.replaceState(null, "", "?bit=b1")],
   ])("does nothing while a layer is open over the Grid: %s", (_layer, open) => {
     put({ bits: [bit({ id: "b1" })] });

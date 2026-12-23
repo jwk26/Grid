@@ -37,6 +37,7 @@ import type { Language } from "@/lib/locale/language";
 import type { MenuSubject } from "@/lib/menus/item-menu";
 import { PARTS_CATALOG_MARKER } from "../catalog";
 import { CatalogNav } from "../catalog-nav";
+import { LauncherSpecimens } from "./launcher-specimens";
 
 const ITEM_MENUS: { id: string; label: string; subject: MenuSubject }[] = [
   { id: "node", label: "Node", subject: { kind: "node", builtIn: false } },
@@ -457,6 +458,10 @@ export function MenusCatalog() {
               </Button>
             ))}
           </div>
+        </Section>
+
+        <Section id="launcher" title="Launcher · rows, footer and the overflow cue, held still">
+          <LauncherSpecimens language={language} />
         </Section>
 
         <Section title="Toast · raised into the stack (the helper, in the screen language)">

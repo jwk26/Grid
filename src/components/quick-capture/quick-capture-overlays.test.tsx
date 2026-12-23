@@ -14,9 +14,7 @@ vi.mock("@/hooks/use-inbox", () => ({
   }),
 }));
 
-vi.mock("@/components/quick-capture/command-palette", () => ({
-  CommandPalette: () => <div data-testid="command-palette" />,
-}));
+vi.mock("@/components/launcher/launcher", () => ({ Launcher: () => <div data-testid="launcher" /> }));
 
 vi.mock("@/components/quick-capture/scratch-modal", () => ({
   ScratchModal: ({
@@ -74,13 +72,13 @@ afterEach(() => {
 });
 
 describe("QuickCaptureOverlays", () => {
-  it("mounts the command palette and global Scratch modal", async () => {
+  it("mounts the launcher and global Scratch modal", async () => {
     createScratchBitMock.mockResolvedValue(undefined);
     useQuickCaptureStore.setState({ activeOverlay: "scratch" });
 
     render(<QuickCaptureOverlays />);
 
-    expect(screen.getByTestId("command-palette")).toBeInTheDocument();
+    expect(screen.getByTestId("launcher")).toBeInTheDocument();
     expect(screen.getByTestId("scratch-modal")).toHaveAttribute(
       "data-inbox-node-id",
       "inbox-1",

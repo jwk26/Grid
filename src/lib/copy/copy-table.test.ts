@@ -5,6 +5,7 @@ import { DATE_NUMBER_ROWS } from "@/lib/locale/format-date-rows";
 import { COMMON_COPY, COMMON_ROWS } from "./common";
 import { CREATE_TOAST_COPY, CREATE_TOAST_ROWS, PROMOTE_TOAST_COPY, PROMOTE_TOAST_ROWS, TOAST_PART_COPY, TOAST_PART_ROWS, TRASH_TOAST_COPY, TRASH_TOAST_ROWS } from "./feedback";
 import { GRID_COPY, GRID_COPY_ROWS } from "./grid";
+import { LAUNCHER_COPY, LAUNCHER_ROWS } from "./launcher";
 import { MENU_COPY, MENU_ROWS } from "./menu";
 import { countText } from "./resource";
 import { TRASH_COPY, TRASH_ROWS } from "./trash";
@@ -106,6 +107,19 @@ describe("copy table: 메뉴", () => {
     expect(MENU_COPY[key].ko).toBe(row?.settled);
     expect(row?.english).not.toBe("");
     expect(MENU_COPY[key].en).toBe(row?.english);
+  });
+});
+
+describe("copy table: 런처", () => {
+  it.each(Object.entries(LAUNCHER_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    const { ko, en } = LAUNCHER_COPY[key];
+    expect(ko).toBe(row?.settled);
+    expect(typeof en === "string" ? en : `${en.other} (${en.one})`).toBe(row?.english);
+  });
+
+  it("names every string in the table", () => {
+    expect(new Set(Object.values(LAUNCHER_ROWS))).toEqual(new Set(Object.keys(LAUNCHER_COPY)));
   });
 });
 

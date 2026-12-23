@@ -49,9 +49,9 @@ import type { Bit } from "@/types";
 import { PendingLoader } from "@/components/feedback/pending-loader";
 import { useOpening } from "@/hooks/use-opening";
 import { promoteBit, useIsPromoting } from "@/hooks/use-promote-bit";
-import { takeWindowFocus } from "@/lib/bit-window-focus";
+import { isWindowFocusWanted, registerBitWindow, takeWindowFocus, wantWindowFocus, type WindowPlace } from "@/lib/bit-window-focus";
 import { showToast } from "@/lib/feedback/toast";
-import { isFocusFree, returnFocus } from "@/lib/grid-stop";
+import { isFocusFree, returnFocus, takeGridAfterWindow } from "@/lib/grid-stop";
 import { PENDING_SENTENCE, toastCopy } from "@/lib/copy/feedback";
 import { WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import { dropReportedFailure } from "@/lib/db/write-failure";
@@ -221,16 +221,31 @@ export function BitDetailPopup() {
   }, [bit, unavailable, send]);
 
   // Opened by a menu's Edit, the title field takes the focus once the Bit is read; opened by `Enter` on
-  // its card, the window does. The card gets it back when the window closes.
+  // its card, the window does; for a step found in the launcher, that step. The card gets it back when the
+  // window closes.
+  useEffect(() => {
+    if (bitId === null || unavailable) return;
+    const focusAt = (at: WindowPlace) => {
+      const step = typeof at === "object" ? windowRef.current?.querySelector<HTMLElement>(`[data-step-id="${at.stepId}"]`) : null;
+      step?.scrollIntoView?.({ block: "center" });
+      // A step that went away meanwhile leaves the window.
+      (step ?? (at === "title" ? titleRef : windowRef).current)?.focus({ preventScroll: true });
+    };
+    return registerBitWindow(bitId, focusAt);
+  }, [bitId, unavailable]);
   useEffect(() => {
     const wish = bitId !== null || unavailable ? takeWindowFocus(bitId) : null;
     if (!wish) return;
-    (wish.at === "title" ? titleRef : windowRef).current?.focus();
+    if (bitId !== null) wantWindowFocus(bitId, wish.at);
     return () => {
-      // The window may close by itself while the user is already somewhere else.
-      if (isFocusFree()) returnFocus(wish.opener);
+      // The window may close by itself while the user is already somewhere else, or for another window.
+      if (isFocusFree() && !isWindowFocusWanted()) returnFocus(wish.opener);
     };
   }, [bitId, unavailable]);
+  // The project under the window was chosen in the launcher.
+  useEffect(() => {
+    if (!isOpen && takeGridAfterWindow()) returnFocus(null);
+  }, [isOpen]);
 
   // One `Esc` closes one layer. The window is the last to hear the key, after every listener on the
   // document, and leaves a press that a layer over it or a field in it has taken. A new one of either takes
@@ -238,7 +253,8 @@ export function BitDetailPopup() {
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.repeat) return;
+      // One that ends a composition is the text's, in a field here or over it.
+      if (event.key !== "Escape" || event.repeat || isImeComposing(event)) return;
       if (!event.defaultPrevented) return close();
       // What took it may have gone with the focus, such as the field of a new step.
       setTimeout(() => isFocusFree() && windowRef.current?.focus());
@@ -388,6 +404,7 @@ export function BitDetailPopup() {
         <motion.div
           ref={windowRef}
           role="dialog"
+          data-app-role="task-window"
           aria-modal="true"
           aria-label={bit?.title ?? "Bit detail"}
           tabIndex={-1}

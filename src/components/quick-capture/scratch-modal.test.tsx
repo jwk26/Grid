@@ -491,5 +491,20 @@ describe("ScratchModal composition guard", () => {
     // `false`: the browser's own submit is cancelled.
     expect(fireEvent.keyDown(field, { key: "Enter" })).toBe(true);
     expect(fireEvent.keyDown(field, { key: "Enter", repeat: true })).toBe(false);
+    fireEvent.keyUp(field, { key: "Enter" });
+  });
+
+  it("does not press Open Inbox with the Enter that captured, still held", async () => {
+    render(<ScratchModal inboxNodeId="inbox-1" onClose={vi.fn()} onSubmit={vi.fn(async () => "s-1")} open={true} />);
+    const field = screen.getByRole("textbox", { name: "Scratch title" });
+    fireEvent.change(field, { target: { value: "Idea" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    fireEvent.submit(field.closest("form")!);
+    const open = await screen.findByRole("button", { name: "Open Inbox" });
+    // `false`: the browser does not press the button.
+    expect(fireEvent.keyDown(open, { key: "Enter", repeat: true })).toBe(false);
+    fireEvent.keyUp(open, { key: "Enter" });
+    expect(fireEvent.keyDown(open, { key: "Enter" })).toBe(true);
+    fireEvent.keyUp(open, { key: "Enter" });
   });
 });

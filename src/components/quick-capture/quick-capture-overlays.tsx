@@ -1,6 +1,6 @@
 "use client";
 
-import { CommandPalette } from "@/components/quick-capture/command-palette";
+import { Launcher } from "@/components/launcher/launcher";
 import { ScratchModal } from "@/components/quick-capture/scratch-modal";
 import { useIdeaRequestEnd } from "@/hooks/use-open-idea";
 import { useInbox } from "@/hooks/use-inbox";
@@ -18,7 +18,7 @@ export function QuickCaptureOverlays() {
 
   return (
     <>
-      <CommandPalette />
+      <Launcher onCreateIdea={createScratchBit} />
       <ScratchModal
         open={activeOverlay === "scratch"}
         onCaptured={requestScratchSelection}

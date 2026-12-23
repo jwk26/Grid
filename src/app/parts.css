@@ -876,6 +876,316 @@
     }
   }
 
+  /* ── Launcher (Task 292) ── */
+  [data-surface="window"][data-kind="launcher"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--launcher-width);
+    max-height: min(var(--launcher-max-height), calc(100dvh - var(--launcher-top) - 16px));
+    overflow: hidden;
+    border: 1px solid hsl(var(--border-strong));
+    border-radius: var(--dialog-radius);
+    background-color: hsl(var(--background));
+    box-shadow: var(--dialog-shadow);
+    color: hsl(var(--foreground));
+  }
+
+  [data-surface="window"] [data-slot="launcher-input"] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--row-gap);
+    height: var(--launcher-input-height);
+    padding: var(--launcher-input-padding);
+    border-bottom: 1px solid hsl(var(--border));
+  }
+
+  [data-surface="window"] [data-slot="launcher-input"] > svg {
+    flex: none;
+    width: var(--row-icon-size);
+    height: var(--row-icon-size);
+    color: hsl(var(--muted-foreground));
+  }
+
+  [data-surface="window"] [data-slot="launcher-input"] > input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    font-size: var(--launcher-input-size);
+    line-height: var(--launcher-input-leading);
+    font-weight: var(--launcher-input-weight);
+    outline: none;
+  }
+
+  [data-surface="window"] [data-slot="launcher-input"] > input::placeholder {
+    color: hsl(var(--placeholder-fg));
+  }
+
+  [data-surface="window"] [data-slot="scroll-viewport"] {
+    padding: var(--menu-padding);
+  }
+
+  [data-surface="window"] [data-slot="launcher-heading"] {
+    padding: var(--launcher-heading-padding);
+    color: hsl(var(--muted-foreground));
+    font-size: var(--caption-size);
+    line-height: var(--caption-leading);
+    font-weight: var(--caption-weight);
+    letter-spacing: var(--caption-tracking);
+    text-transform: var(--caption-case);
+  }
+
+  [data-surface="window"] [data-slot="launcher-list"] > [role="group"] + [role="group"] {
+    margin-top: 2px;
+  }
+
+  [data-surface="window"] [data-slot="launcher-list"] > [role="group"] + [data-section="add"] {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid hsl(var(--border));
+  }
+
+  [data-surface="window"] [data-slot="launcher-empty"][data-shown] {
+    padding: var(--launcher-empty-padding);
+    color: hsl(var(--muted-foreground));
+    font-size: var(--reason-text-size);
+    line-height: var(--reason-text-leading);
+    font-weight: var(--key-weight);
+  }
+
+  [data-surface="window"] [data-slot="launcher-footer"] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--launcher-footer-gap);
+    height: var(--launcher-footer-height);
+    padding: var(--launcher-footer-padding);
+    border-top: 1px solid hsl(var(--border));
+    color: hsl(var(--muted-foreground));
+    font-size: var(--reason-text-size);
+    line-height: var(--reason-text-leading);
+    font-weight: var(--reason-text-weight);
+  }
+
+  [data-surface="window"] [data-slot="launcher-footer"] > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--menu-padding);
+  }
+
+  /* A key named on screen: the launcher's `Esc`, `Tab` and its footer. */
+  [data-part="key"] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: var(--key-height);
+    padding: var(--key-padding);
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--key-radius);
+    background-color: hsl(var(--background));
+    color: hsl(var(--muted-foreground));
+    font-family: inherit;
+    font-size: var(--key-size);
+    line-height: var(--key-size);
+    font-weight: var(--key-weight);
+  }
+
+  /* ── Result row (Task 292) ── one line: icon, title, and the path, place or reason at the right end. */
+  [data-part="row"] {
+    display: flex;
+    align-items: center;
+    gap: var(--row-gap);
+    height: var(--row-height);
+    padding: 0 var(--row-padding-x);
+    border-radius: var(--row-radius);
+    /* Moved to by key, it clears the cue and the heading above it. */
+    scroll-margin: var(--cue-height) 0;
+    cursor: pointer;
+  }
+
+  /* The rest of a group. */
+  [data-part="row"][data-row="more"] {
+    height: var(--row-more-height);
+    color: hsl(var(--muted-foreground));
+  }
+
+  [data-part="row"][data-row="more"] > [data-slot="row-title"] {
+    font-size: var(--row-more-size);
+    line-height: var(--row-more-leading);
+    font-weight: var(--row-more-weight);
+  }
+
+  [data-part="row"][data-selected] {
+    background-color: hsl(var(--accent));
+    box-shadow: inset 0 0 0 var(--selection-edge-width) hsl(var(--selection-edge));
+  }
+
+  [data-part="row"][data-dim] {
+    cursor: default;
+  }
+
+  [data-part="row"][data-dim] > :is([data-slot="row-icon"], [data-slot="row-title"]) {
+    opacity: var(--disabled-opacity);
+  }
+
+  [data-part="row"] > [data-slot="row-icon"] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--row-tile-size);
+    height: var(--row-tile-size);
+  }
+
+  [data-part="row"] > [data-slot="row-icon"] svg {
+    width: var(--row-icon-size);
+    height: var(--row-icon-size);
+  }
+
+  [data-part="row"] [data-slot="row-tile"] {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 1px solid hsl(var(--border-strong));
+    border-radius: var(--row-tile-radius);
+    background-color: color-mix(in oklab, var(--row-color, hsl(var(--muted))) 35%, hsl(var(--background)));
+  }
+
+  [data-part="row"] > [data-slot="row-title"] {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: var(--field-text-size);
+    line-height: var(--field-text-leading);
+    font-weight: var(--field-text-weight);
+    white-space: pre;
+  }
+
+  [data-part="row"] [data-slot="row-title"] > span {
+    flex: none;
+  }
+
+  [data-part="row"] [data-slot="row-title"] > [data-slot="row-name"] {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-part="row"] [data-slot="row-title"] strong {
+    font-weight: var(--row-strong-weight);
+  }
+
+  [data-part="row"] [data-slot="row-title"] mark {
+    border-radius: var(--search-mark-radius);
+    background-color: hsl(var(--search-mark-bg));
+    box-shadow: 0 0 0 var(--search-mark-spread) hsl(var(--search-mark-bg));
+    color: hsl(var(--selection-fg));
+  }
+
+  [data-part="row"] > :is([data-slot="row-path"], [data-slot="row-place"]) {
+    display: flex;
+    /* A long title is cut before the place or the reason is. */
+    flex: none;
+    align-items: center;
+    min-width: 0;
+    max-width: var(--row-end-max-width);
+    color: hsl(var(--reason-fg));
+    font-size: var(--reason-text-size);
+    line-height: var(--reason-text-leading);
+    font-weight: var(--reason-text-weight);
+    white-space: pre;
+  }
+
+  [data-part="row"] > [data-slot="row-path"] {
+    font-weight: var(--row-path-weight);
+  }
+
+  [data-part="row"] [data-slot="row-path"] > span,
+  [data-part="row"] [data-slot="row-place"] > b {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-part="row"] [data-slot="row-path"] > i {
+    flex: none;
+    margin: 0 5px;
+    font-style: normal;
+    opacity: 0.8;
+  }
+
+  [data-part="row"] [data-slot="row-place"] > b {
+    color: hsl(var(--foreground));
+    font-weight: var(--row-strong-weight);
+  }
+
+  [data-part="row"] [data-slot="row-place"] > span {
+    flex: none;
+  }
+
+  [data-part="row"] [data-slot="row-place"] > svg {
+    flex: none;
+    width: var(--row-place-icon-size);
+    height: var(--row-place-icon-size);
+    margin-right: 3px;
+    color: hsl(var(--foreground));
+  }
+
+  /* Forced-colours mode replaces the faces of the selected row and of a match. */
+  @media (forced-colors: active) {
+    [data-part="row"][data-selected] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    [data-part="row"][data-dim] > :is([data-slot="row-icon"], [data-slot="row-title"]) {
+      color: GrayText;
+      opacity: 1;
+    }
+
+    [data-part="row"] [data-slot="row-title"] mark {
+      forced-color-adjust: none;
+      background: Mark;
+      box-shadow: 0 0 0 var(--search-mark-spread) Mark;
+      color: CanvasText;
+    }
+  }
+
+  /* ── Overflow cue (Task 292) ── the fade and the pill at the lower edge while more lies below. */
+  [data-part="scroll"] [data-slot="more-cue"] {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: var(--cue-height);
+    padding-bottom: 4px;
+    background-image: linear-gradient(transparent, hsl(var(--background)) 70%);
+    pointer-events: none;
+  }
+
+  [data-part="scroll"] [data-slot="more-cue"] > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cue-gap);
+    padding: var(--cue-padding);
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--background));
+    color: hsl(var(--muted-foreground));
+    font-size: var(--cue-text-size);
+    line-height: var(--cue-text-leading);
+    font-weight: var(--cue-text-weight);
+  }
+
+  [data-part="scroll"] [data-slot="more-cue"] svg {
+    width: var(--cue-text-size);
+    height: var(--cue-text-size);
+  }
+
   /* ── Scroll (Task 282) ── */
   [data-part="scroll"] [data-slot="scroll-area-viewport"]:focus-visible {
     outline: var(--focus-ring-width) solid hsl(var(--ring));

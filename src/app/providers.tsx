@@ -10,7 +10,6 @@ import { AppFrame } from "@/components/layout/app-frame";
 import { AppThemeProvider } from "@/components/layout/app-theme-provider";
 import { ColorThemeProvider } from "@/components/layout/color-theme-provider";
 import { LanguageProvider } from "@/components/layout/language-provider";
-import { SearchOverlay } from "@/components/layout/search-overlay";
 import { QuickCaptureOverlays } from "@/components/quick-capture/quick-capture-overlays";
 import { getConnectionMonitor } from "@/lib/db/connection";
 import { useTrashAutoCleanup } from "@/hooks/use-trash-auto-cleanup";
@@ -62,10 +61,6 @@ export default function Providers({
             </Suspense>
             <Suspense>
               <BitDetailPopup />
-            </Suspense>
-            {/* After the task window, which it can be opened over. */}
-            <Suspense>
-              <SearchOverlay />
             </Suspense>
           </AppFrame>
           <AppToaster />

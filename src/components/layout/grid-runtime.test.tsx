@@ -1826,9 +1826,9 @@ describe("GridRuntime", () => {
       useQuickCaptureStore.setState({ activeOverlay: null, createDialog: null });
     });
 
-    it("Esc leaves the breadcrumb alone while the command palette is open", () => {
+    it("Esc leaves the breadcrumb alone while the launcher is open", () => {
       renderNodeGrid();
-      useQuickCaptureStore.setState({ activeOverlay: "palette" });
+      useQuickCaptureStore.setState({ activeOverlay: "launcher" });
 
       press();
 

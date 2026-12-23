@@ -357,7 +357,8 @@ export function useEscapeOrder({
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
+      // Held, the key that closed a layer must not go on to the breadcrumb.
+      if (event.key !== "Escape" || event.repeat) return;
       const s = latest.current;
       const action = resolveEscape({
         dragging: s.dragging,

@@ -409,8 +409,11 @@ export interface DataStore {
   getTrashedItems(): Promise<{ nodes: Node[]; bits: Bit[] }>;
   getArchivedItems(): Promise<{ nodes: Node[]; bits: Bit[] }>;
   searchAll(query: string): Promise<Array<{
-    type: "node" | "bit" | "chunk";
+    /** A Scratch is its own type, not a Bit; the system Nodes are left out. */
+    type: "node" | "bit" | "chunk" | "scratch";
     item: Node | Bit | Chunk;
+    /** A Chunk's is its Bit's. */
+    mtime: number;
     parentPath: string[];
     parentNodeId?: string;
     parentBitId?: string;

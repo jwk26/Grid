@@ -9,7 +9,7 @@ import { isNodeAvailable, useRoutedNode } from "@/hooks/use-node";
 import { useOpening } from "@/hooks/use-opening";
 import { createDialogNoEmptyCell, HOME_BUTTON_LABEL } from "@/lib/copy/feedback";
 import { classifyCreateRefusal, reportLateCreateRefusal, showCreateFailed } from "@/lib/feedback/create-refusal";
-import { gridCell, isFocusFree, returnFocus, type PageCell } from "@/lib/grid-stop";
+import { gridCell, isFocusFree, returnFocus, TASK_WINDOW, type PageCell } from "@/lib/grid-stop";
 import { hexToHsl } from "@/lib/utils/color";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 
@@ -50,7 +50,10 @@ export function CreateDialogs() {
   function returnToCell() {
     const last = shown?.request;
     const cell = landed.current?.opening === last?.opening ? landed.current?.cell : last?.returnTo;
-    if (cell && isFocusFree()) returnFocus(gridCell(cell));
+    if (!isFocusFree()) return;
+    if (cell) returnFocus(gridCell(cell));
+    // From the launcher: `null` when nothing had the focus, which a task window under it takes then.
+    else if (last?.opener || (last?.opener === null && document.querySelector(TASK_WINDOW))) returnFocus(last.opener);
   }
 
   async function submit(values: CreateRequest) {

@@ -25,9 +25,7 @@ vi.mock("motion/react", () => ({
   },
   useReducedMotion: () => false,
 }));
-vi.mock("@/components/quick-capture/command-palette", () => ({
-  CommandPalette: () => null,
-}));
+vi.mock("@/components/launcher/launcher", () => ({ Launcher: () => null }));
 vi.mock("@/hooks/use-inbox", () => ({
   useInbox: () => ({
     inboxNodeId: "inbox-1",

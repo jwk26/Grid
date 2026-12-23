@@ -1,88 +1,53 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getDataStore } from "@/lib/db/datastore";
+import { liveRead, type DataStore } from "@/lib/db/datastore";
+import { recentItems, type LauncherItem } from "@/lib/utils/launcher-results";
+import type { Bit, Chunk, Node } from "@/types";
 
-export type SearchResult = {
-  id: string;
-  type: "node" | "bit" | "chunk";
-  title: string;
-  parentPath: string[];
-  deadline: number | null;
-  parentNodeId?: string;
-  parentBitId?: string;
-  grandparentNodeId?: string;
-};
+type Hit = Awaited<ReturnType<DataStore["searchAll"]>>[number];
 
-type SearchState = {
-  query: string;
-  results: SearchResult[];
-};
+function toItem({ type, item, mtime, parentPath, parentNodeId, parentBitId, grandparentNodeId }: Hit): LauncherItem {
+  const common = { id: item.id, title: item.title, path: parentPath, mtime };
+  switch (type) {
+    case "node": {
+      const { parentId, icon, color } = item as Node;
+      return { ...common, kind: "node", parentId, icon, color };
+    }
+    case "chunk":
+      return { ...common, kind: "chunk", parentId: grandparentNodeId ?? null, bitId: parentBitId, order: (item as Chunk).order };
+    default:
+      return { ...common, kind: type === "scratch" ? "idea" : "bit", parentId: parentNodeId ?? (item as Bit).parentId };
+  }
+}
 
-export function useSearch(query: string): {
-  results: SearchResult[];
-  isLoading: boolean;
-} {
-  const [state, setState] = useState<SearchState>({
-    query: "",
-    results: [],
-  });
-  const normalizedQuery = query.trim();
+/** What the titles of the account hold for the text, live; `null` until it is read for this text. */
+export function useSearch(text: string): readonly LauncherItem[] | null {
+  const query = text.trim();
+  const [state, setState] = useState<{ query: string; items: readonly LauncherItem[] }>({ query: "", items: [] });
 
   useEffect(() => {
-    if (!normalizedQuery) {
-      return;
-    }
-
-    let isCancelled = false;
-
-    void getDataStore().then((dataStore) => dataStore.searchAll(normalizedQuery)).then((value) => {
-      if (isCancelled) {
-        return;
-      }
-
-      setState({
-        query: normalizedQuery,
-        results: value.map((result) => ({
-          id: result.item.id,
-          type: result.type,
-          title: result.item.title,
-          parentPath: result.parentPath,
-          parentNodeId: result.parentNodeId,
-          parentBitId: result.parentBitId,
-          grandparentNodeId: result.grandparentNodeId,
-          deadline:
-            "deadline" in result.item
-              ? result.item.deadline
-              : "time" in result.item
-                ? result.item.time
-                : null,
-        })),
-      });
-    }).catch((error) => {
-      if (isCancelled) {
-        return;
-      }
-
-      console.error("search error:", error);
-      setState({
-        query: normalizedQuery,
-        results: [],
-      });
+    if (query === "") return;
+    const subscription = liveRead((store) => store.searchAll(query)).subscribe({
+      next: (hits) => setState({ query, items: hits.map(toItem) }),
+      error: (error) => console.error("search error:", error),
     });
+    return () => subscription.unsubscribe();
+  }, [query]);
 
-    return () => {
-      isCancelled = true;
-    };
-  }, [normalizedQuery]);
+  if (query === "") return [];
+  return state.query === query ? state.items : null;
+}
 
-  if (!normalizedQuery) {
-    return { results: [], isLoading: false };
-  }
-
-  if (state.query !== normalizedQuery) {
-    return { results: state.results, isLoading: true };
-  }
-
-  return { results: state.results, isLoading: false };
+/** The most recently edited projects, tasks and ideas, live; `null` until they are read. */
+export function useRecentItems(): readonly LauncherItem[] | null {
+  const [items, setItems] = useState<readonly LauncherItem[] | null>(null);
+  useEffect(() => {
+    const subscription = liveRead((store) => Promise.all([store.getAllActiveNodes(), store.getAllActiveBits()])).subscribe({
+      next: ([nodes, bits]) => setItems(recentItems(nodes, bits)),
+      error: (error) => console.error("recent items error:", error),
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+  return items;
 }
