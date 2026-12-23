@@ -25,8 +25,8 @@ Baseline gate (2026-12-24, `origin/main` `638d0e3d`): `git diff --check` pass; `
 ## Task 296 — The built-in Nodes leave the Grid
 
 ### Current state
-- Status: In Progress
-- Next: Finish: the full gate (`pnpm test:db` waits for Phase 61's hold file, written 2026-12-24 03:14), the Finish review, then the user's look
+- Status: Implemented, awaiting acceptance
+- Next: Task 296 acceptance. two Playwright windows at 1920×960, both http://localhost:3062/: the seeded test user's Home in front, the empty Home of a new signed-in user behind it; no forced state
 - Open: none
 
 ### Log
@@ -43,4 +43,14 @@ Baseline gate (2026-12-24, `origin/main` `638d0e3d`): `git diff --check` pass; `
 - Decision: the old hint on an empty Home (Work · Personal · Hobbies) stays until the first-visit guide phase (user, 2026-12-24).
 - Stage 1 built: the migration, `supabase/seed.sql` and the tests. On real old data under the previous `main`, the open tab, the reload, a drop into a freed cell, both pages and the restore of a backup made with the cards visible all hold.
 - Review (`expert`, stage 1): no Fix now. Four low notes fixed: a test for a hidden, archived Node; the lock order with a capture into a still visible Inbox written into the migration header and SCHEMA §Locks; a test title; the checklist's test names.
-- Stage 2 built: the built-in entries carry no class of their own, so their computed look equals Search and Trash, at rest and as the current page. The browser checks of every acceptance line hold on the new code, without a console error.
+- Stage 2 built: the built-in entries carry no class of their own, so the button's computed look equals Search and Trash, at rest and as the current page; the bar at the left edge and the hover dot, both from Phase 17, stay. The browser checks of every acceptance line hold on the new code, without a console error.
+- Review (`expert`, Finish): no Fix now; three low notes, in the Checkpoint.
+
+### Checkpoint
+- Changed: `ensure_account()` (migration `20261048000000`), the local fixture seed, five database suites, the sidebar's built-in entries, SCHEMA §Locks, SPEC System Node Routing, one line of DESIGN_TOKENS.
+- Verified: the full gate (unit tests 4047, database tests 1209, lint 0 errors, typecheck, build, `check:edge`, `git diff --check`); in the browser every acceptance line, on real old data under the previous `main` and again on the new code.
+- Please check: (1) Home without the two cards, the sidebar's two entries as strong as the others; (2) the empty Home of a new account with the old hint, which stays (decided).
+- Decided without asking: the two built-in entries also lose their paler colour, so that the button equals Search and Trash — undo: the removed `className` in `sidebar.tsx` (`748017ba`).
+- Unresolved: none.
+- Lesson: a seed that writes the new state itself hides whether the rule under test works → make the old state with the old function, apply only the new migration (`supabase migration up`), then check.
+- Review: 1 the bar and the hover dot of a built-in entry differ from Trash and Calendar, against three texts (low, note) → texts narrowed, the bar shown to the user | 2 a store comment described the old behavior (low, note) → fixed; the matching `GRID_FULL` branch in `supabase-store.ts`, unreachable before this task too → open, for the card family phase | 3 two canonical sentences out of date (low, note) → fixed

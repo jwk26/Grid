@@ -1483,10 +1483,11 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   rules of Hook 8 on the locked rows, so two moves that would together form a
   cycle or a Node below level 2 cannot both pass (user, 2026-10-23).
 - **Cells.** Cell writes (create, move, restore with relocation, placement,
-  promotion, system-Node normalization) also take a transaction-scoped advisory
+  promotion) also take a transaction-scoped advisory
   lock per target Grid: account plus parent, with L0 as its own key; at L0,
   where there is no parent row to lock, it alone keeps two creates out of one
-  cell.
+  cell. `ensure_account()` takes the L0 lock too, for its seed step and so that
+  entries run one after another.
 - **Inbox.** Inbox commands lock their Scratch Bit row `for update`.
   `change_staged_type()` (Phase 58) finds the Scratch through the source,
   as `unstage_candidate()` does, then locks the source row and reads the

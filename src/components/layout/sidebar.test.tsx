@@ -444,7 +444,7 @@ describe("Sidebar", () => {
     expect(openSearchMock).toHaveBeenCalledOnce();
   });
 
-  it("draws a built-in entry as the other entries, whatever hiddenFromGrid says", () => {
+  it("gives a built-in entry the same button as the other entries, whatever hiddenFromGrid says", () => {
     const inbox = createNode({
       id: "inbox-node",
       title: "Inbox",
