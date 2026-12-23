@@ -1,7 +1,8 @@
-import { requestActiveTriageDeparture, type TriageDepartureRequestResult } from "@/hooks/use-triage-departure";
+import { leaveInlineEditor, requestActiveTriageDeparture, type TriageDepartureRequestResult } from "@/hooks/use-triage-departure";
 import { wantWindowFocus } from "@/lib/bit-window-focus";
 import { getDataStore } from "@/lib/db/datastore";
 import { enterGrid } from "@/lib/grid-stop";
+import { gridPage, rememberCell } from "@/stores/grid-focus-store";
 
 /** Opens a page of the app: the router's `push`. */
 export type Push = (href: string) => void;
@@ -23,15 +24,20 @@ export async function openItem(
   push: Push,
 ): Promise<TriageDepartureRequestResult> {
   // A task moved since is opened where it is now.
-  const place = kind === "bit" ? ((await (await getDataStore()).getBit(id))?.parentId ?? parentId) : null;
+  const bit = kind === "bit" ? await (await getDataStore()).getBit(id) : undefined;
+  const place = bit?.parentId ?? parentId;
   const href = kind === "node" ? `/grid/${id}` : `${place === null ? "/" : `/grid/${place}`}?bit=${id}`;
+  if (!leaveInlineEditor()) return "blocked";
   return requestActiveTriageDeparture({
     id: href,
     kind: "route",
     perform: () => {
       const from = gridOnScreen();
-      if (kind === "bit") wantWindowFocus(id, "window");
-      else if (from !== id) enterGrid(from ?? null, id);
+      if (kind === "bit") {
+        // Closed, the window gives the focus to the Grid's stop: the task's card.
+        if (bit) rememberCell(gridPage(bit.parentId), bit);
+        wantWindowFocus(id, "window");
+      } else if (from !== id) enterGrid(from ?? null, id);
       push(href);
     },
   });

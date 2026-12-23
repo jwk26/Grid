@@ -1903,6 +1903,7 @@ describe("TriageWorkspace", () => {
       return went;
     };
     const setup = async () => {
+      ideas.bits = { "scratch-1": { deletedAt: null }, "scratch-2": { deletedAt: null } };
       window.history.pushState(null, "", `/grid/${INBOX.id}`);
       await arrive("scratch-1");
       state().clearScratchReveal();
@@ -1954,6 +1955,15 @@ describe("TriageWorkspace", () => {
       await setup();
       expect(await open("scratch-2")).toBe("performed");
       expect(state()).toMatchObject({ selectedScratchId: "scratch-2", scratchRevealFocus: true, ideaRequest: null });
+    });
+
+    it("changes nothing on the page for an idea that went to Trash, an Add draft included", async () => {
+      await setup();
+      ideas.bits["scratch-2"] = { deletedAt: 1 };
+      act(() => departureControllerState.controller?.setAddDraft("draft"));
+      expect(await open("scratch-2")).toBe("performed");
+      expect(departureControllerState.controller?.pendingDestination).toBeNull();
+      expect(state()).toMatchObject({ selectedScratchId: "scratch-1", scratchRevealId: null });
     });
 
     it("asks about an Add draft, and is refused while something is running or being removed", async () => {

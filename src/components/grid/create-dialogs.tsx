@@ -96,7 +96,7 @@ export function CreateDialogs() {
     // Outside a Grid the parent chosen in the dialog, which offers only live ordinary Nodes.
     const into = asked.parentId === "ask" ? chosen : asked.parentId;
     if (!into) return setError("A parent node is required to create a bit.");
-    await submit({ ...values, kind: "bit", parentId: into, cell: asked.cell });
+    await submit({ ...values, description: values.description.trim(), kind: "bit", parentId: into, cell: asked.cell });
   }
 
   const common = {

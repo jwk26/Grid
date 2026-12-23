@@ -24,7 +24,7 @@ import { getRandomIcon, NODE_ICON_MAP, NODE_ICON_NAMES } from "@/lib/constants/n
 import { cn } from "@/lib/utils";
 import { selectableParentIds } from "@/lib/utils/create-target";
 import type { Bit, Node } from "@/types";
-import { preventComposingEnter } from "@/lib/locale/composition";
+import { guardSubmitEnter } from "@/lib/locale/composition";
 
 type Priority = Bit["priority"];
 const PRIORITY_OPTIONS: Priority[] = ["high", "mid", "low", null];
@@ -187,7 +187,7 @@ function CreateBitForm({
         </DialogDescription>
       </DialogHeader>
 
-      <form className={DIALOG_FIT_FORM_CLASS} onKeyDown={preventComposingEnter} onSubmit={handleSubmit}>
+      <form className={DIALOG_FIT_FORM_CLASS} onKeyDown={guardSubmitEnter} onSubmit={handleSubmit}>
         <div className={DIALOG_FIT_FIELDS_CLASS} data-dialog-region="fields">
           {requireParent ? (
             <ParentNodeSelector

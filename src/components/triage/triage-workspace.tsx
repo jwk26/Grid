@@ -55,6 +55,7 @@ import {
 import { isIdeaLive, registerIdeaOpener } from "@/hooks/use-open-idea";
 import { useInbox } from "@/hooks/use-inbox";
 import {
+  leaveInlineEditor,
   registerActiveTriageDeparture,
   TriageDepartureContext,
   useTriageDeparture,
@@ -936,14 +937,10 @@ export function TriageWorkspace({ node }: { node: Node }) {
     setScratchReveal,
   ]);
 
-  // An idea opened by 보기 or the launcher: what a press on its row does. That press takes the focus from
-  // an open editor, which saves; a press on a toast does not, so the editor is left here first.
+  // An idea opened by 보기 or the launcher: what a press on its row does.
   const openIdea = useCallback(
     (id: string) => {
-      const editor = document.querySelector<HTMLElement>(".triage-inline-editor[data-triage-editor-state]");
-      const isTyped = editor !== null && editor.dataset.triageEditorState !== "pristine";
-      if (editor?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
-      if (isTyped || operationLock.isLocked() || departure.pendingDestination !== null) return "blocked";
+      if (!leaveInlineEditor() || operationLock.isLocked() || departure.pendingDestination !== null) return "blocked";
       // While a removal is told the Pool is inert.
       if (useTriageStore.getState().externalScratchRemoval !== null) return "blocked";
       const show = () => {

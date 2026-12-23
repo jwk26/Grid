@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ActionToast } from "@/lib/feedback/toast";
 import { useLocaleStore } from "@/stores/locale-store";
 import { registerActiveTriageDeparture, type TriageDepartureController } from "@/hooks/use-triage-departure";
+import { gridPage, lastCell } from "@/stores/grid-focus-store";
 import { showCreatedToast, showIdeaToast } from "./create-toast";
 
 const toast = vi.hoisted(() => ({ showToastIn: vi.fn(), showActionToast: vi.fn(() => "t1"), replaceToast: vi.fn(), closeToast: vi.fn() }));
@@ -59,11 +60,31 @@ describe("showCreatedToast", () => {
 
   it("opens a task's window over its Grid, where the task is by then", async () => {
     showCreatedToast(task, push);
-    getBit.mockResolvedValue({ parentId: "g9" });
+    getBit.mockResolvedValue({ parentId: "g9", x: 11, y: 4 });
     await press();
     expect(push).toHaveBeenCalledExactlyOnceWith("/grid/g9?bit=b1");
     expect(wantWindowFocus).toHaveBeenCalledExactlyOnceWith("b1", "window");
     expect(toast.closeToast).toHaveBeenCalledExactlyOnceWith("t1");
+    // Closed, the window gives the focus to the task's card.
+    expect(lastCell(gridPage("g9"))).toMatchObject({ x: 11, y: 4 });
+  });
+
+  it("leaves an open editor first, which saves it, and stays while it holds typed text", async () => {
+    document.body.innerHTML = '<div class="triage-inline-editor" data-triage-editor-state="dirty"><input /></div>';
+    const field = document.querySelector("input")!;
+    const saved = vi.fn();
+    field.addEventListener("blur", saved);
+    field.focus();
+    showCreatedToast(task, push);
+    await press();
+    expect(saved).toHaveBeenCalledOnce();
+    expect(push).not.toHaveBeenCalled();
+    expect(toast.replaceToast).toHaveBeenCalledOnce();
+    toast.replaceToast.mockClear();
+    field.parentElement!.dataset.triageEditorState = "pristine";
+    await press();
+    expect(push).toHaveBeenCalledOnce();
+    document.body.innerHTML = "";
   });
 
   it("opens a project's Grid", async () => {

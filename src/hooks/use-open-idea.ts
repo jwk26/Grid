@@ -35,7 +35,10 @@ export function useOpenIdea(): (id: string) => Promise<TriageDepartureRequestRes
       const nodes = await (await getDataStore()).getAllActiveNodes();
       const inbox = nodes.find((node) => node.systemRole === "inbox");
       if (inbox === undefined) return "blocked";
-      if (gridOnScreen() === inbox.id && opener !== null) return opener(id);
+      if (gridOnScreen() === inbox.id && opener !== null) {
+        // Gone to Trash since: nothing to open, and nothing on the page changes.
+        return (await isIdeaLive(id, inbox.id)) ? opener(id) : "performed";
+      }
       const href = `/grid/${inbox.id}`;
       return requestActiveTriageDeparture({
         id: href,

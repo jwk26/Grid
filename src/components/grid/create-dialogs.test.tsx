@@ -183,6 +183,15 @@ describe("a refusal", () => {
     expect(createItem).toHaveBeenCalledTimes(2);
   });
 
+  it("is not sent again by an Enter that is still held", async () => {
+    ask({ ...home, title: "여행" });
+    const press = (repeat: boolean) => fireEvent.keyDown(title(), { key: "Enter", repeat });
+    // `false`: the browser's own submit is cancelled.
+    expect(press(false)).toBe(true);
+    expect(press(true)).toBe(false);
+    expect(fireEvent.keyDown(screen.getByRole("button", { name: "Create Node" }), { key: "Enter", repeat: true })).toBe(false);
+  });
+
   it("does not follow into the next dialog", async () => {
     refuse({ outcome: "no-target" });
     await send();
