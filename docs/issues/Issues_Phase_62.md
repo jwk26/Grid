@@ -26,7 +26,7 @@ Baseline gate (2026-12-24, `origin/main` `638d0e3d`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: Stage 2 (sidebar), then the full gate; `pnpm test:db` waits for Phase 61's hold file (written 2026-12-24 03:14)
+- Next: Finish: the full gate (`pnpm test:db` waits for Phase 61's hold file, written 2026-12-24 03:14), the Finish review, then the user's look
 - Open: none
 
 ### Log
@@ -43,3 +43,4 @@ Baseline gate (2026-12-24, `origin/main` `638d0e3d`): `git diff --check` pass; `
 - Decision: the old hint on an empty Home (Work · Personal · Hobbies) stays until the first-visit guide phase (user, 2026-12-24).
 - Stage 1 built: the migration, `supabase/seed.sql` and the tests. On real old data under the previous `main`, the open tab, the reload, a drop into a freed cell, both pages and the restore of a backup made with the cards visible all hold.
 - Review (`expert`, stage 1): no Fix now. Four low notes fixed: a test for a hidden, archived Node; the lock order with a capture into a still visible Inbox written into the migration header and SCHEMA §Locks; a test title; the checklist's test names.
+- Stage 2 built: the built-in entries carry no class of their own, so their computed look equals Search and Trash, at rest and as the current page. The browser checks of every acceptance line hold on the new code, without a console error.
