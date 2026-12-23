@@ -1413,8 +1413,8 @@ covers both phases.
 | 59 (only if needed) | app | As written in its section: it exists only for an applying high or critical Next.js advisory, starts even while these are open and merges first; the open phases then take `main` |
 
 - **Shared files** (Shared-File Writer Register): `src/components/layout/sidebar.tsx`
-  (Task 292 the launcher button, Task 296 the built-in entries) and
-  `scripts/visual-compare/maps/grid.json`. The phase that merges second takes
+  and its test (Task 292 the launcher button, Task 296 the built-in entries). The
+  phase that merges second takes
   `main`, runs `pnpm install`, fixes what the other side's change asks of its
   own files and runs its full gate again.
 - **Home on the shared database:** Phase 62's first `pnpm test:db`, not its
@@ -1890,12 +1890,13 @@ and one Edge Function deploy, at the close.
   Node, active and hidden after one write; a full L0 Grid, where both are still created; a second call; two
   concurrent calls; another account untouched), `demo-seed.db.test.ts` (every
   seed row in its own cell), `dev-seed.db.test.ts`, and a restore of a file with
-  visible system Nodes followed by `ensure_account()`; a create into a freed cell.
+  visible system Nodes followed by `ensure_account()`; a create into a freed cell;
+  `update-node.db.test.ts` ("showing a hidden system Node" expects the Archive at
+  1,0, which is free from now on).
 - `supabase/seed.sql`: `dev.seed_fixture()` hides the system Nodes; the
   `scripts/dev-fixtures/` headers where they name the cards.
 - `src/components/layout/sidebar.tsx` and test: a built-in entry has one look,
   without the dimming and the dashed edge.
-- `scripts/visual-compare/maps/grid.json` where it expects the two cards on Home.
 
 **Dependencies:** this phase's lifecycle gate.
 
@@ -2078,7 +2079,7 @@ This register covers every implementation/test path declared by two or more task
 | `toast-anchor` | `src/hooks/use-toast-anchor.ts` and test; `src/stores/toast-anchor-store.ts` | 244 creates; 248 extends; Phase 60: 285 (the Toast place setting) |
 | `toast-helper` | `src/lib/feedback/toast.tsx`, `src/lib/feedback/write-failure-toast.ts` and tests | Phase 57: 282; Phase 60: 285 (action rows, timer), 286 (the Move to Trash rows, the rolled-back trash toast's language and key); Phase 61: 291 (create toasts, a button without the timer) |
 | `item-menus` | the menu model (`src/lib/menus/*`), the card menu component, `src/components/ui/context-menu.tsx` and tests | Phase 60: 287 creates; 288, 289, 290 extend |
-| `visual-compare-maps` | `scripts/visual-compare/maps/grid.json`, `parts.json`; `scripts/visual-compare/run.mjs` | Phase 57: 277 creates; 281, 282; Phase 60: every task that moves a pairing label, adds a part or adds its scenes (Phase 57 mi-1); 287 adds the right-click step to `run.mjs`; Phase 61: 291 to 295; Phase 62: 296 (Home without the built-in cards) |
+| `visual-compare-maps` | `scripts/visual-compare/maps/grid.json`, `parts.json`; `scripts/visual-compare/run.mjs` | Phase 57: 277 creates; 281, 282; Phase 60: every task that moves a pairing label, adds a part or adds its scenes (Phase 57 mi-1); 287 adds the right-click step to `run.mjs`; Phase 61: 291 to 295 |
 | `grid-page-hosts` | `src/app/(grid)/page.tsx`; `src/components/layout/node-grid-body.tsx`; `src/components/layout/add-flow-context.tsx` | Phase 60: 287 (the Edit Node dialog fed by the menu), 289 (the empty-cell create by kind; edit mode removed); Phase 61: 291 (`add-flow-context.tsx`, if the owner needs it), 294 |
 | `cross-lane-tooling` | `tsconfig.json`; `vitest.config.ts`; the ESLint config; `package.json` scripts and the Deno pin | 255. The app lane may also touch these; the lane that merges second resolves the conflict when it merges `main` |
 | `backup-edge` | `supabase/functions/backup/*`; `supabase/functions/_shared/*` and tests | 255 creates; 257, 261; 275; Phase 62: 297 |
