@@ -1824,8 +1824,9 @@ rule changes every fingerprint once, as an added column does.
    it first compares the account's fingerprint (`backup_fingerprint()`) with
    the fingerprints on the account's kept files and writes no pre-restore file
    when one of them holds the same state (user, 2026-12-04): trying several
-   backups in a row then never pushes a "before" state that was just saved out
-   of the 5 pre-restore files. **A file in the current UTC date's slot never counts**,
+   backups in a row then does not push a "before" state that was just saved out
+   of the 5 pre-restore files, as long as the files tried carry the metadata and
+   nothing changes the account between the restores. **A file in the current UTC date's slot never counts**,
    since the next run of that day overwrites it and the state would be lost,
    **nor does an older daily file that the next prune would remove**: it counts
    only if `planPrune` still keeps it with today's and tomorrow's dates added,
@@ -1834,11 +1835,13 @@ rule changes every fingerprint once, as an added column does.
    read fails, when the comparison has no answer after 10 s (so that slow
    storage cannot use up the 140 s of step 5), or when no file matches, the save
    is made as before. [proposal] A matched file keeps its own age: a state
-   that only the oldest pre-restore file holds is not saved again, so the next
-   save can remove it (Phase 62 MI-1, for the user to decide). The skip is a saving, not a
+   that only the oldest pre-restore file holds can go at the next save, and one
+   that only a daily file holds goes when the daily retention removes that file
+   (Phase 62 MI-1, for the user to decide). The skip is a saving, not a
    promise: whatever changes the account between two restores (the trash cleanup
    of items over 30 days old, a system Node hidden at the first entry after an
-   old file) makes the next one save, which errs on the safe side.
+   old file) makes the next one save: the current state is always held, but each such save
+   takes one of the 5 places.
 4. It fetches and unzips the chosen backup and sets it with
    `restore_stage()`.
 5. It calls `restore_account(p_restore_id, p_expected_fingerprint)` with the

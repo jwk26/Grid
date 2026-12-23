@@ -1867,7 +1867,10 @@ and one Edge Function deploy, at the close.
   result expected); (4) the backup function (`secrets list` names and digests
   unchanged); (5) `internal.dispatch_backups()` once more: every target succeeds
   and gets a new file of today's date, since the fingerprint rule changed, and a
-  `HEAD` with the read-only token shows the fingerprint on it; if not, the
+  `HEAD` with the read-only token shows the fingerprint on it ([proposal] the
+  command is prepared before the window from the `Metadata` step of
+  `s3-check.mjs`; a target that answers `unchanged`, because a backup ran between
+  steps 3 and 4, first gets a small edit and a second dispatch); if not, the
   previous function is deployed again and the close stops for the user; then the
   merge, without delay, since the sidebar entries look dimmed until it deploys.
   The changed restore path itself is not run on production: a failed metadata
