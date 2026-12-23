@@ -404,8 +404,8 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 ## Task 290 — Task window, built-in and Trash item menus, and the two confirms
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 290 acceptance; the advisory review is applied
+- Status: Accepted
+- Next: none (the phase close, `/end-phase`, follows)
 - Open: none; mi-29, mi-32, mi-33, mi-34 and mi-35 deferred
 
 ### Log
@@ -462,6 +462,7 @@ Baseline gate (2026-12-22, `origin/main` `8c59575a`, app lane): `git diff --chec
 - Trial #14 (advisory): followed.
 - Decision: the bold words in the Trash confirmations are right as built (`sheet/bold-node.png`, `bold-bit.png`, `bold-scratch.png`) (user, 2026-12-23).
 - Decision: mi-33 is deferred to the phase that redraws the task window (card family), mi-34 to the phases that redraw each dialog (account, create and edit), mi-35 to the create and edit dialog phase; mi-36 stays as it is; mi-4, mi-15, mi-23, mi-27, mi-28, mi-30 and mi-31 are closed (user, 2026-12-23).
+- Decision: Task 290 accepted (user, 2026-12-23).
 
 ### Checkpoint
 - Stage 1 — Changed: the task window's `…` menu, its `Esc` and held keys (`bit-detail-popup.tsx`, `chunk-pool.tsx`, `chunk-item.tsx`); the sidebar's built-in entries and their menu (`sidebar.tsx`, `use-menu-key.ts`); `touchHold` gone (`context-menu.tsx`, `cell-menu.tsx`); `Esc` of the Scratch window, the `+` surface and Search, and Search drawn over the window; the Home-full toast row; 3 scenes in `maps/grid.json`; SPEC, DESIGN_TOKENS, PLANNING_STANDARD, LEARNINGS.

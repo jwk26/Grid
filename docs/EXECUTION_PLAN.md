@@ -1901,7 +1901,7 @@ with the development switch; the 6 R4 pictures; the user's stage judgment.
 
 **Commit message:** `feat(grid): empty-cell menus replace edit mode`.
 
-### Task 290: [ ] Task window, built-in and Trash item menus, and the two confirms
+### Task 290: [x] Task window, built-in and Trash item menus, and the two confirms
 
 **Files and actions:**
 - `src/components/bit-detail/bit-detail-popup.tsx` and tests: the window's
