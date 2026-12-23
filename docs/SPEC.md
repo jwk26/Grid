@@ -2717,6 +2717,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/menus/item-menu.ts` *(Phase 60)* | The rows of every item menu by kind and state, with the dimmed rows and their reasons; pure (Task 287) |
 | `src/components/grid/item-menu.tsx` *(Phase 60)* | A card with its menu: the shell, the `…`, the right-click and what each row does (Task 287) |
 | `src/components/ui/menu-part.tsx`, `context-menu.tsx`, `dropdown-menu.tsx` | The menu part and the two ways to open it (Tasks 282 and 287) |
+| `src/lib/copy/menu.ts`, `src/lib/copy/grid.ts` *(Phase 60)* | The 메뉴 rows of the item menus, and the name of an empty cell (Tasks 287 to 290) |
 | `src/hooks/use-promote-bit.ts` *(Phase 60)* | The one owner of Promote to Node: the Bit is busy on every surface until the answer (Task 287) |
 | `src/lib/bit-window-focus.ts` *(Phase 60)* | The one-shot wish that a Bit's window takes the focus: in its title, from the menu's Edit (Task 287), or on the window, from `Enter` on the card (Task 288) |
 | `src/components/grid/cell-menu.tsx`, `src/stores/cell-menu-store.ts`, `src/lib/touch-hold.ts` *(Phase 60)* | The empty cell's menu, one by pointer and one by key for the whole Grid (one for each cell drew the Grid 40 % slower), and the create it starts; the cell whose menu is open; the long press that opens it (Task 289), a sidebar built-in entry's too |
@@ -2725,8 +2726,9 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-menu-key.ts` *(Phase 60)* | The keys that open an item's menu, and whether the last press was a pointer's; shared by the Grid and the sidebar's built-in entries (Task 290) |
 | `src/hooks/use-grid-roving-focus.ts`, `src/lib/utils/grid-roving.ts`, `src/stores/grid-focus-store.ts` *(Phase 60)* | The Grid as one Tab stop: its keys and where the focus goes; the pure step over the cells; the cell remembered per page (Task 288) |
 | `src/lib/grid-stop.ts`, `src/lib/dialog-layer.ts` *(Phase 60)* | Giving the focus back to the Grid's stop, and a Node opened by `Enter`; whether a dialog layer or menu is open, read by the `Esc` order and the Grid's keys (Task 288) |
-| `src/lib/dnd-sensors.ts` *(Phase 60)* | The Grid's mouse and touch sensors: a lifted press released in place cancels the drag and opens the menu (Task 287) |
+| `src/lib/dnd-sensors.ts` *(Phase 60)* | The Grid's mouse, touch and keyboard sensors: a lifted press released in place cancels the drag and opens the menu (Task 287); a drag by key ends when the user goes on otherwise (Task 288) |
 | `src/hooks/use-move-to-trash.ts` *(Phase 60)* | The one owner of every Move to Trash and its Undo: hides the item, raises the toast after the confirmation and settles each outcome; plain functions behind the hook, so Undo works from any page (Task 286) |
+| `src/lib/utils/count-inside.ts` *(Phase 60)* | How many live Nodes and Bits lie inside a Node at every depth, for the count in the Move to Trash toast; pure (Task 286) |
 | `src/hooks/use-toast-place.ts` *(Phase 60)* | The "Toast place" theme presentation setting (`--toast-place`), read again when the theme changes (Task 285) |
 | `src/stores/toast-anchor-store.ts` *(Phase 49)* | The bottom of the shown breadcrumb and whether a Grid drag is active, written by `grid-runtime.tsx` and read by `use-toast-anchor.ts`; reset when the Grid layout unmounts (F12) |
 | `src/components/feedback/app-toaster.tsx` *(Phase 49)* | The app's one `sonner` Toaster, the stack only: top-left anchor, at most three visible, the stack as wide as `--toast-max-width` (F12, F15; Task 282) |

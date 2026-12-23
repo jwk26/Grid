@@ -198,7 +198,7 @@ tasks).
 
 ### 3.2 Menus and Grid keyboard
 
-- **Planned (2026-12-21):** Phase 60, app, Tasks 285–290 (execution plan
+- **Done (2026-12-23):** Phase 60, app, Tasks 285–290 (execution plan
   "Visual Stage Bundle 2 — Phase 60"); 43 scenes; no DB phase beside it.
 
 - **Decisions:** DECISION P2 (one menu per item kind; shared rules 1–2),
@@ -437,7 +437,7 @@ Every active row of `Issues_Deferred.md` on 2026-12-14:
 | 5 | the keyboard drag's spoken instructions and look (today's keyboard drag stays, started by `Space` from Phase 60; user 2026-12-21); N9 stored description and icon of existing Bits; a time tick for aging (Phase 55 mi-7); the Node badge hook (mi-4) |
 | 6 | Favorites of a trashed or archived Node; the `set_favorite` lock order; the `+` menu labels (the user's 2026-11-26 line drops 추가; the copy table's 공통-9, 12, 13 and the board keep "… 추가") |
 | 7 | N7 Calendar Node route and role name; N3 where "완료 보기" is remembered |
-| 8 | N6 reading-view address; N13 existing archived Bits; where the suggestion toast remembers it was shown |
+| 8 | N6 reading-view address; N13 existing archived Bits; where the suggestion toast remembers it was shown; the copy row 아카이브-21 ("메뉴에서 아카이브를 선택해 주세요") against the menu row it points to, 아카이브로 이동 since Phase 60 (메뉴-68, user 2026-12-23) |
 | 9 | the Trash screen's restore with an unknown outcome: today it shows "Couldn't restore" (휴지통-4) even when the refetch settles that the item came back; after Phase 60 Task 286's store change the toast comes only after the refetch, at the moment the row leaves the list, so the wrong message overlaps the item's return (user, 2026-12-21; the Trash phase reads `WriteOutcomeUnknownError.kept` as Task 286's Undo does) |
 | 10 | N1 Retry reuses the operation id (proposal: yes); N8 Keep as done command form (Phase 58 reading: today a Scratch's status changes through `update_bit`, last write wins with no expected version, and through its Chunk writes, which recompute it under Hook 3 (`internal.settle_bit`); either moves the Scratch `version` + 1, so a pending Add Breakdown, Save Scratch title, Archive or Trash Scratch at the old version ends in `conflict`; rows and candidates untouched, no Inbox command reads the status; Phase 58 ledger, Task 283); N12 retiring `reconcile_*` |
 | 11 | N15 the "untouched" test and its function; N16 guest seed changes; the privacy policy form; where the language switch is drawn, if not in 1 |
@@ -491,3 +491,6 @@ Every active row of `Issues_Deferred.md` on 2026-12-14:
   (`docs/reviews/phase-60-flow-review.md`); the user's D1–D4 (Promote
   pending, no delete target for built-in cards, Undo with no answer, names on
   cards and cells in the screen language) in the real-use DECISION.
+- 2026-12-23 — Phase 60 closed. No scene moved. Its deferred rows name the
+  phase of each in `Issues_Deferred.md`; bundle 3's `/craft-docs` carries them
+  into §6. 아카이브-21 added to §7 for phase 8.
