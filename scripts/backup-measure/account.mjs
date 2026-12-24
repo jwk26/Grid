@@ -84,11 +84,11 @@ if (cmd === "down") {
       create or replace function public.measure_fingerprint(p_user_id uuid) returns text
       language sql security definer set search_path = '' as $$
         select md5(concat_ws(',',
-          (select md5(coalesce(string_agg(t::text, ',' order by t.id), '')) from app.nodes t where t.user_id = p_user_id),
-          (select md5(coalesce(string_agg(t::text, ',' order by t.id), '')) from app.bits t where t.user_id = p_user_id),
-          (select md5(coalesce(string_agg(t::text, ',' order by t.id), '')) from app.chunks t where t.user_id = p_user_id),
-          (select md5(coalesce(string_agg(t::text, ',' order by t.id), '')) from app.scratch_breakdowns t where t.user_id = p_user_id),
-          (select md5(coalesce(string_agg(t::text, ',' order by t.id), '')) from app.staged_candidates t where t.user_id = p_user_id))) $$;
+          (select md5(coalesce(string_agg((to_jsonb(t) - 'version')::text, ',' order by t.id), '')) from app.nodes t where t.user_id = p_user_id),
+          (select md5(coalesce(string_agg((to_jsonb(t) - 'version')::text, ',' order by t.id), '')) from app.bits t where t.user_id = p_user_id),
+          (select md5(coalesce(string_agg((to_jsonb(t) - 'version')::text, ',' order by t.id), '')) from app.chunks t where t.user_id = p_user_id),
+          (select md5(coalesce(string_agg((to_jsonb(t) - 'version')::text, ',' order by t.id), '')) from app.scratch_breakdowns t where t.user_id = p_user_id),
+          (select md5(coalesce(string_agg((to_jsonb(t) - 'version')::text, ',' order by t.id), '')) from app.staged_candidates t where t.user_id = p_user_id))) $$;
       revoke all on function public.measure_fingerprint(uuid) from public;
       grant execute on function public.measure_fingerprint(uuid) to service_role;`);
     await client.query("commit");

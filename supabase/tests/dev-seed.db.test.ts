@@ -212,13 +212,13 @@ describe("dev.seed_fixture: the scenario", () => {
     expect(system.find((row) => row.system_role === "inbox")?.id).toBe(result.ids.inbox);
     expect(system.find((row) => row.system_role === "archive_view")?.id).toBe(result.ids.archive);
     for (const row of system) {
-      expect(row).toMatchObject({ hidden_from_grid: false, deleted_at: null, archived_at: null, parent_id: null });
+      expect(row).toMatchObject({ hidden_from_grid: true, deleted_at: null, archived_at: null, parent_id: null });
     }
   });
 
   it("uses no cell with x < 3 and y < 2 at any level (feedback F34)", async () => {
     const used = await rows(
-      `select 'node' as kind, id, x, y from app.nodes where user_id = $1
+      `select 'node' as kind, id, x, y from app.nodes where user_id = $1 and not hidden_from_grid
        union all select 'bit', id, x, y from app.bits where user_id = $1`,
       [user.id],
     );
@@ -229,7 +229,7 @@ describe("dev.seed_fixture: the scenario", () => {
   it("gives every active Grid cell one item", async () => {
     const dupes = await rows(
       `select parent_id, x, y, count(*)::int as n from (
-         select parent_id, x, y from app.nodes where user_id = $1 and deleted_at is null and archived_at is null
+         select parent_id, x, y from app.nodes where user_id = $1 and deleted_at is null and archived_at is null and not hidden_from_grid
          union all select parent_id, x, y from app.bits where user_id = $1 and deleted_at is null and archived_at is null
        ) c group by parent_id, x, y having count(*) > 1`,
       [user.id],
@@ -324,12 +324,12 @@ describe("dev.seed_fixture: reruns and isolation", () => {
     expect(stray).toEqual([]);
   });
 
-  it("restores a system Node that was trashed, archived or hidden", async () => {
+  it("brings back a system Node that was trashed, archived or shown on the Grid, hidden", async () => {
     const lone = await fixtureUser("system");
     const first = await seedAsService(lone.id);
     const db = await connect();
     try {
-      await db.query("update app.nodes set deleted_at = 5, x = 0, y = 0 where id = $1", [first.ids.inbox]);
+      await db.query("update app.nodes set hidden_from_grid = false, deleted_at = 5, x = 4, y = 4 where id = $1", [first.ids.inbox]);
       await db.query("update app.nodes set hidden_from_grid = true, archived_at = 5, x = 1, y = 1 where id = $1", [first.ids.archive]);
     } finally {
       await db.end();
@@ -337,15 +337,14 @@ describe("dev.seed_fixture: reruns and isolation", () => {
     const second = await seedAsService(lone.id);
     expect(second.ids.inbox).toBe(first.ids.inbox);
     const system = await rows(
-      "select x, y, hidden_from_grid, deleted_at, archived_at from app.nodes where user_id = $1 and system_role is not null",
+      "select hidden_from_grid, deleted_at, archived_at from app.nodes where user_id = $1 and system_role is not null",
       [lone.id],
     );
     expect(system).toHaveLength(2);
     for (const row of system) {
-      expect(row.hidden_from_grid).toBe(false);
+      expect(row.hidden_from_grid).toBe(true);
       expect(row.deleted_at).toBeNull();
       expect(row.archived_at).toBeNull();
-      expect(row.x < 3 && row.y < 2).toBe(false);
     }
   });
 
@@ -388,7 +387,7 @@ describe("dev.seed_fixture: reruns and isolation", () => {
     await seedAsService(lone.id, { overflow: true });
     const over = await counts(lone.id);
     expect(over.nodes - plain.nodes).toBe(40);
-    const reserved = await rows("select 1 from app.nodes where user_id = $1 and x < 3 and y < 2", [lone.id]);
+    const reserved = await rows("select 1 from app.nodes where user_id = $1 and not hidden_from_grid and x < 3 and y < 2", [lone.id]);
     expect(reserved).toEqual([]);
   });
 
@@ -402,7 +401,7 @@ describe("dev.seed_fixture: reruns and isolation", () => {
     const system = await rows("select 1 from app.nodes where user_id = $1 and system_role is not null", [lone.id]);
     expect(system).toHaveLength(2);
     const dupes = await rows(
-      `select 1 from (select parent_id, x, y from app.nodes where user_id = $1 and deleted_at is null and archived_at is null
+      `select 1 from (select parent_id, x, y from app.nodes where user_id = $1 and deleted_at is null and archived_at is null and not hidden_from_grid
           union all select parent_id, x, y from app.bits where user_id = $1 and deleted_at is null and archived_at is null) c
         group by parent_id, x, y having count(*) > 1`,
       [lone.id],

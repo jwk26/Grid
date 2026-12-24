@@ -1,7 +1,7 @@
 // Retention and pruning (SCHEMA §Account backup, Retention). Pure: it plans from a list of keys and
 // touches nothing. Pruning runs only right after a new file is written and counts files, not days.
 
-import { parseBackupKey, parsePreRestoreKey } from "./object-key.ts";
+import { backupObjectKey, parseBackupKey, parsePreRestoreKey } from "./object-key.ts";
 
 export const KEEP_LATEST_FILES = 7;
 export const KEEP_EARLIER_WEEKS = 4;
@@ -69,4 +69,20 @@ export function planPreRestorePrune(userId: string, keys: string[], chosenKey: s
     keep: files.filter((f) => keep.has(f.key)).map((f) => f.key),
     remove: files.filter((f) => !keep.has(f.key)).map((f) => f.key),
   };
+}
+
+const DAY_MS = 86_400_000;
+
+/**
+ * The files a restore may rely on instead of a new pre-restore save when one of them holds the
+ * current state (SCHEMA §Account backup, Restore step 3): every pre-restore file, and a daily file
+ * of an earlier UTC date that `planPrune` still keeps with today's and tomorrow's dates added.
+ * Today's slot never counts, since the next run of the day overwrites it.
+ */
+export function keysThatHoldAState(userId: string, keys: string[], now: Date): string[] {
+  const today = backupObjectKey(userId, now);
+  const tomorrow = backupObjectKey(userId, new Date(now.getTime() + DAY_MS));
+  const todayDate = parseBackupKey(userId, today)!;
+  const daily = planPrune(userId, [...keys, today, tomorrow]).keep.filter((key) => parseBackupKey(userId, key)! < todayDate);
+  return [...keys.filter((key) => parsePreRestoreKey(userId, key) !== null), ...daily];
 }

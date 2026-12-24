@@ -100,6 +100,56 @@ describe("account fingerprint", () => {
     }
   });
 
+  // Task 297: a restore raises every `version`, so it stays out; everything else counts.
+  it("leaves `version` out, and changes on a content change in each of the five tables", async () => {
+    const rows: [string, string, string][] = [
+      ["nodes", seedA.nodeId, "x = x + 1"], // a move, which touches neither mtime nor a text
+      ["bits", seedA.bitId, "description = description || 'x'"],
+      ["chunks", seedA.chunkId, "status = case status when 'complete' then 'incomplete' else 'complete' end"],
+      ["scratch_breakdowns", seedA.breakdownId, "content = content || 'x'"],
+      ["staged_candidates", seedA.candidateId, "updated_at = updated_at + 1"],
+    ];
+    await withActor(service, async (db, owner) => {
+      const read = async () => (await db.query("select public.backup_fingerprint($1) as f", [a.id])).rows[0].f as string;
+      let last = await read();
+      expect(last).toMatch(/^[0-9a-f]{32}$/);
+      for (const [table, id, change] of rows) {
+        if (table !== "chunks") { // a Chunk has no version
+          expect((await owner(() => db.query(`update app.${table} set version = version + 1 where id = $1`, [id]))).rowCount).toBe(1);
+          expect(await read(), `${table}.version`).toBe(last);
+        }
+        expect((await owner(() => db.query(`update app.${table} set ${change} where id = $1`, [id]))).rowCount).toBe(1);
+        const now = await read();
+        expect(now, table).not.toBe(last);
+        last = now;
+      }
+    });
+  });
+
+  it("covers every column of the five tables but `version`", async () => {
+    const db = await connect();
+    try {
+      const table = (t: string) =>
+        `(select md5(string_agg((to_jsonb(t) - 'version')::text, ',' order by t.id)) from app.${t} t where t.user_id = $1)`;
+      const { rows } = await db.query(`select md5(${["nodes", "bits", "chunks", "scratch_breakdowns", "staged_candidates"].map(table).join(" || ")}) as f`, [a.id]);
+      expect(await fingerprint(a.id)).toBe(rows[0].f);
+    } finally {
+      await db.end();
+    }
+  });
+
+  it("is a stable function with an empty search_path, so an export reads it at its own point in time", async () => {
+    const db = await connect();
+    try {
+      const { rows } = await db.query(
+        "select provolatile, prosecdef, proconfig from pg_proc where oid = 'internal.account_fingerprint(uuid)'::regprocedure",
+      );
+      expect(rows).toEqual([{ provolatile: "s", prosecdef: false, proconfig: ['search_path=""'] }]);
+    } finally {
+      await db.end();
+    }
+  });
+
   it("differs between accounts and is unaffected by another account's write", async () => {
     const fa = await fingerprint(a.id);
     const fb = await fingerprint(b.id);

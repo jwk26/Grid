@@ -213,6 +213,10 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **A test that passes alone in milliseconds can pass its time limit when shards, typecheck and lint run together.** Five did in Phase 60: a slow expression over the whole of `globals.css`, a `waitFor` of 1 second, a line read before the answer came, a Grid of 162 cells drawn several times, and the first drawing of a file → find what is slow or early before raising a limit, and give a file that draws the whole Grid 20 seconds. *(Phase 60, mi-5, mi-7, mi-13, mi-19, mi-31)*
 
+**A seed that writes the new state itself hides whether the rule under test works.** Once the fixture hid the built-in Nodes, a green check no longer showed that `ensure_account()` hides them → make the old state with the old function, apply only the new migration (`supabase migration up`, no reset), then check. *(Phase 62, Task 296)*
+
+**Run a "skip" rule over chains of steps before writing "never".** The document called the skipped pre-restore save safe three times, and each review found a chain of restores where the saved state was lost → drive the real rule through several steps in a row with a fake store, the prune and the change of day included. *(Phase 62, Task 297)*
+
 ---
 
 ## Supabase / Postgres

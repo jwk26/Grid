@@ -315,9 +315,8 @@ export interface DataStore {
   // --- System Node Seeding ---
   /**
    * Idempotently ensures the Inbox and Archive View system nodes exist.
-   * Creates only missing roles; existing nodes are never overwritten.
-   * Normalizes lifecycle-drifted system nodes (deletedAt/archivedAt → null).
-   * Throws "GRID_FULL: ..." if no L0 cell is available for a required node.
+   * Creates a missing role hidden from the Grid; an existing one that is trashed, archived or
+   * on the Grid becomes active and hidden (Phase 62). None takes a cell.
    */
   ensureSystemNodes(): Promise<void>;
 

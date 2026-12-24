@@ -9,10 +9,10 @@
 import { classifyExportHead, EXPORT_HEAD_BYTES } from "./export-head.ts";
 import { accountPrefix, preRestoreKey } from "./object-key.ts";
 import { resolveBackupName } from "./backup-list.ts";
-import { planPreRestorePrune } from "./retention.ts";
+import { keysThatHoldAState, planPreRestorePrune } from "./retention.ts";
 import type { ExportAnswer, ListedObject } from "./run.ts";
 import type { RestoreEvent, RestoreResult } from "./sse.ts";
-import { logCode } from "./safe-error.ts";
+import { logCode, SafeError } from "./safe-error.ts";
 
 export type RestoreBeginAnswer = { status: "applied" } | { status: "rejected"; code: string };
 
@@ -24,9 +24,13 @@ export type RestoreAccountAnswer =
 export type RestoreDeps = {
   now(): Date;
   begin(userId: string, restoreId: string): Promise<RestoreBeginAnswer>;
+  /** `backup_fingerprint()`: the account's current fingerprint. */
+  fingerprint(userId: string): Promise<string>;
+  /** The fingerprint the file carries as metadata, or null when it has none; throws when it cannot be read. */
+  fileFingerprint(key: string): Promise<string | null>;
   exportGzip(userId: string): Promise<ExportAnswer>;
   accountCheck(userId: string): Promise<string>;
-  put(key: string, body: Uint8Array, contentType: string): Promise<void>;
+  put(key: string, body: Uint8Array, contentType: string, fingerprint: string): Promise<void>;
   /** The object bytes with the ETag of that very response, or null when it does not exist. */
   getBytes(key: string): Promise<{ bytes: Uint8Array; etag: string | null } | null>;
   list(prefix: string): Promise<ListedObject[]>;
@@ -49,6 +53,39 @@ export type RestoreInput = { userId: string; restoreId: string; file: string; et
 
 const REASON = /^[a-z][a-z0-9_]{0,63}$/;
 const DEADLOCK = "40P01";
+const FINGERPRINT = /^[0-9a-f]{32}$/;
+
+/**
+ * The most the comparison below may take. The skip is a saving, never a reason for a restore to
+ * fail: slow storage must not use up the 140 s after which `restore_account()` answers `too_late`.
+ */
+export const COMPARE_DEADLINE_MS = 10_000;
+
+/**
+ * The account's fingerprint when a kept file already holds this very state, so that no pre-restore
+ * save is needed; null means save. A failed read or the deadline means save, a match elsewhere or not.
+ */
+async function savedFingerprint(deps: RestoreDeps, userId: string): Promise<string | null> {
+  const compare = async (): Promise<string | null> => {
+    const current = await deps.fingerprint(userId);
+    if (typeof current !== "string" || !FINGERPRINT.test(current)) return null;
+    const listed = (await deps.list(accountPrefix(userId))).map((o) => o.key);
+    const held = await Promise.all(keysThatHoldAState(userId, listed, deps.now()).map((key) => deps.fileFingerprint(key)));
+    return held.includes(current) ? current : null;
+  };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new SafeError("compare_timeout")), COMPARE_DEADLINE_MS);
+  });
+  try {
+    return await Promise.race([compare(), deadline]);
+  } catch (error) {
+    deps.log(`saved-state comparison failed: ${logCode(error)}`);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /** The first step: refused here, nothing is staged, uploaded or pruned. A thrown error means the begin's outcome is unknown. */
 export function beginRestore(deps: RestoreDeps, input: { userId: string; restoreId: string }): Promise<RestoreBeginAnswer> {
@@ -112,41 +149,54 @@ export async function runRestore(
     }
   };
 
-  send({ type: "step", step: "saving" });
-  try {
-    const key = resolveBackupName(userId, input.file);
-    if (key === null) return await stop("bad_file");
-
-    // 1. The pre-restore export. Its own `fingerprint` key is the expected fingerprint.
+  // The pre-restore file: the export of the current account, whose own `fingerprint` key is the
+  // expected fingerprint. `stop` is the reason the restore ends here.
+  const save = async (chosenKey: string): Promise<{ fingerprint: string } | { stop: string }> => {
     const exported = await deps.exportGzip(userId);
-    if (exported.kind === "rejection") return await stop("account_unavailable");
-    if (exported.kind === "failed") return await stop(exported.reason);
+    if (exported.kind === "rejection") return { stop: "account_unavailable" };
+    if (exported.kind === "failed") return { stop: exported.reason };
     const fingerprint = exported.fingerprint;
-    if (typeof fingerprint !== "string" || !/^[0-9a-f]{32}$/.test(fingerprint)) return await stop("fingerprint_missing");
+    if (typeof fingerprint !== "string" || !FINGERPRINT.test(fingerprint)) return { stop: "fingerprint_missing" };
 
     let check: string;
     try {
       check = await deps.accountCheck(userId);
     } catch (error) {
       deps.log(`account check failed: ${logCode(error)}`);
-      return await stop("account_check_failed");
+      return { stop: "account_check_failed" };
     }
-    if (check !== "ok") return await stop("account_unavailable");
+    if (check !== "ok") return { stop: "account_unavailable" };
 
     const preKey = preRestoreKey(userId, deps.now());
     try {
-      await deps.put(preKey, exported.body, "application/gzip");
+      await deps.put(preKey, exported.body, "application/gzip", fingerprint);
     } catch (error) {
       deps.log(`pre-restore upload failed: ${logCode(error)}`);
-      return await stop("upload_failed");
+      return { stop: "upload_failed" };
     }
     // Prune right after the write; the chosen file stays even when it is the oldest. A failure here
     // leaves extra files until the next restore and never stops this one.
     try {
-      const plan = planPreRestorePrune(userId, (await deps.list(accountPrefix(userId))).map((o) => o.key), key);
+      const plan = planPreRestorePrune(userId, (await deps.list(accountPrefix(userId))).map((o) => o.key), chosenKey);
       if (plan.remove.length > 0) await deps.remove(plan.remove);
     } catch (error) {
       deps.log(`pre-restore prune failed: ${logCode(error)}`);
+    }
+    return { fingerprint };
+  };
+
+  send({ type: "step", step: "saving" });
+  try {
+    const key = resolveBackupName(userId, input.file);
+    if (key === null) return await stop("bad_file");
+
+    // 1. The current state is saved: a kept file already holds it, or it goes to a new pre-restore
+    // file now. The fingerprint is what `restore_account()` must still find.
+    let fingerprint = await savedFingerprint(deps, userId);
+    if (fingerprint === null) {
+      const saved = await save(key);
+      if ("stop" in saved) return await stop(saved.stop);
+      fingerprint = saved.fingerprint;
     }
 
     // 2. The chosen backup, set as the staged payload.

@@ -362,8 +362,8 @@ describe("update_node: showing a hidden system Node", () => {
       const inbox = await hiddenInbox(db, owner);
       const envelope = await update(db, inbox, { hidden_from_grid: false, x: 9, y: 9 }, [{ x: 0, y: 0 }, { x: 2, y: 0 }]);
       expect(envelope.status).toBe("applied");
-      // The Archive holds 1,0; the reserved cells 0,0 and 2,0 count as taken.
-      expect(await node(db, inbox)).toMatchObject({ hidden_from_grid: false, x: 3, y: 0, version: 2 });
+      // The reserved cells 0,0 and 2,0 count as taken; the Archive, hidden, holds none.
+      expect(await node(db, inbox)).toMatchObject({ hidden_from_grid: false, x: 1, y: 0, version: 2 });
     });
   });
 

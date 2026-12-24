@@ -2,7 +2,8 @@
 // parsing it (Task 261 advisory note: the expected fingerprint of a restore is the very value
 // uploaded as the pre-restore file). A string value of the export escapes its quotes, so an
 // unescaped `"fingerprint": "<32 hex>"` can only be the top-level key. Exactly one match is
-// accepted; none, or more than one, is a failure and the restore stops.
+// accepted; with none, or more than one, a restore stops, and a backup run writes its file without the
+// fingerprint metadata (Task 297).
 
 const PATTERN = /"fingerprint"\s{0,4}:\s{0,4}"([0-9a-f]{32})"/g;
 /** Longer than the longest match (13 + 4 + 1 + 4 + 34), so a key split across chunks is still seen whole. */

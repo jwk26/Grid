@@ -2,14 +2,15 @@
 -- [db.seed]) and is never a migration, so production never gets the `dev` schema.
 --
 -- dev.seed_fixture(user_id, scenario) gives one fixture test user (email domain
--- @griddo.test) a known account: it runs ensure_account() with the top-left 3x2 block
--- reserved (feedback F34), clears every row except the accounts row and the system Nodes,
--- and inserts the scenario with times relative to now. The function is SECURITY DEFINER
--- and owned by griddo_writer like every write function, so RLS still applies inside it;
--- EXECUTE goes to service_role alone. SQL checklist (PLANNING_STANDARD §6): account row
--- locked FOR UPDATE; no envelope, change set or account limit check (it is not a client
--- write function; the scenario stays under even the guest limits); schema `dev` USAGE for
--- service_role and the owner only; checked by supabase/tests/dev-seed.db.test.ts.
+-- @griddo.test) a known account: it runs ensure_account(), clears every row except the
+-- accounts row and the system Nodes (hidden, as every entry keeps them from Phase 62), and
+-- inserts the scenario outside the top-left 3x2 block (feedback F34) with times relative to
+-- now. The function is SECURITY DEFINER and owned by griddo_writer like every write function,
+-- so RLS still applies inside it; EXECUTE goes to service_role alone. SQL checklist
+-- (PLANNING_STANDARD §6): account row locked FOR UPDATE; no envelope, change set or account
+-- limit check (it is not a client write function; the scenario stays under even the guest
+-- limits); schema `dev` USAGE for service_role and the owner only; checked by
+-- supabase/tests/dev-seed.db.test.ts.
 
 create schema dev;
 revoke all on schema dev from public;
@@ -197,12 +198,12 @@ begin
   delete from app.bits where user_id = p_user_id;
   delete from app.nodes where user_id = p_user_id and system_role is null;
 
-  -- The system Nodes come back to the first two cells outside the reserved block.
-  update app.nodes set deleted_at = null, archived_at = null, hidden_from_grid = false,
-         x = 3, y = 0, mtime = v_now
+  -- The system Nodes are off the Grid (Phase 62) and take no cell.
+  update app.nodes set deleted_at = null, archived_at = null, hidden_from_grid = true,
+         x = 0, y = 0, mtime = v_now
    where user_id = p_user_id and system_role = 'inbox' returning id into v_inbox;
-  update app.nodes set deleted_at = null, archived_at = null, hidden_from_grid = false,
-         x = 4, y = 0, mtime = v_now
+  update app.nodes set deleted_at = null, archived_at = null, hidden_from_grid = true,
+         x = 0, y = 0, mtime = v_now
    where user_id = p_user_id and system_role = 'archive_view' returning id into v_archive;
   if v_inbox is null or v_archive is null then
     raise exception 'the system Nodes are missing';
