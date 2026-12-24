@@ -124,7 +124,7 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 1 (names, colours, the default look)
+- Next: stage 2 (drawings, picker, launcher tile), then the Finish
 - Open: none
 
 ### Log
@@ -144,3 +144,4 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
   - Verify: focused tests, typecheck; the plan's test list; CSS tokens equal the constants; the 37 drawings compared with the board's by script. Holding the hold file, seeded: the 3 comparisons; the plan's browser checks (cards with the new names are made through the app's own store call); today's screens that paint a project's colour, in the eight, for what blocks use. `expert`: stages at medium, the Finish at high, stage 2 and the Finish on screen (trial #23).
   - Learnings: React Patterns, CSS / Tailwind, Visual Verification, Accessibility, Testing (Vitest).
 - Decision: go-ahead on the work plan (user, 2026-12-24). How much lightness counts in the nearest colour is decided on the sheet at the Finish; until then it is built as documented.
+- Review (`expert`, stage 1, medium): nothing to fix now, 3 notes. White icons on the eight colours have a contrast of 1.73 to 2.62 on today's Calendar and parent selector (medium): looked at on screen in stage 2. No test holds the tie rule (low). The old #6366f1 is all but as near to 5 as to 3, so the whole table of the test is reckoned again if the weight of lightness changes (low).
