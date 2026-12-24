@@ -34,7 +34,7 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 291 acceptance (Please check below); no window is prepared, since the next session works on: it is prepared when the user asks
+- Next: Task 291 acceptance, in the prepared Playwright window of the Task 291 session: `http://localhost:3061/` (Home, a new guest with the demo data) at 1920×960, language Korean, no forced state
 - Open: mi-1
 
 ### Log
