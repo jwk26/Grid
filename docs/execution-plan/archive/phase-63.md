@@ -32,7 +32,8 @@ changes and no production caller until Phase 65.
 ### Shared rules for every Phase 63 task
 
 - **Gates:** the full CLAUDE.md gate, `pnpm test:db` and `pnpm check:edge`
-  included, on every task, under the hold file above.
+  included, on every task, under the hold file (`EXECUTION_PLAN.md`, bundle 4,
+  "Lanes and phase waits").
 - **SQL:** the SQL function checklist (PLANNING_STANDARD §6), cross-account,
   concurrency and change-set tests, refusal tests that send the refused request, and
   an `expert` review before acceptance.
