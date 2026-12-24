@@ -1561,7 +1561,8 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   or durable draft recovery is introduced.
 - Add draft and one Scratch/row Edit draft are independent page-session state
   and may coexist. Same-Scratch work remains usable. Leaving the Scratch/route
-  first resolves a dirty inline Save, then applies the `VQ-03` continue-writing
+  first resolves a dirty inline Save (Leaving an open editor, below), then
+  applies the `VQ-03` continue-writing
   versus discard-and-move decision; no navigation-intent queue accumulates.
   Browser reload/tab close with dirty text uses the native unload guard.
 - **Inline editing:** Context Edit changes only Scratch title; row Edit changes
@@ -1611,6 +1612,20 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   editor; Save/Cancel returns to source Edit when it survives; conflict and
   validation retain editor focus; invalidated row removal selects next row or
   the Add input.
+- **Leaving an open editor** (Phase 64, Task 306; user, 2026-12-24): another
+  Scratch, 열기 or 보기 on a toast, a launcher result and the sidebar leave an
+  open title or row editor in the same way, wherever the focus is. Unchanged
+  text closes the editor, and emptied text (spaces only too) is dropped; the
+  press goes on at once. Typed text is saved first and the same press then goes
+  on by itself; a newer press replaces the one that waits. `Stay here`, a press
+  on the Scratch or page on screen, and a dialog or launcher opened meanwhile and
+  still open cancel it, and a move to another Scratch takes no focus from a field
+  typed in by then. When the text cannot be saved, the page and the text stay and
+  nothing goes on later by itself: offline shows the offline toast, a save that
+  was not applied is sent again by the next press, and a conflict, or a recovery
+  view with typed text, takes the focus.
+  While the panel tells of a Scratch removed elsewhere, no editor holds anyone,
+  once a save on its way is answered.
 - **Row lifecycle and Delete:** Active rows permit Edit/Delete/drag. Candidate
   existence derives staged state; staged rows remain visible, de-emphasized,
   action-disabled, and not struck through. Consumed rows leave the active list

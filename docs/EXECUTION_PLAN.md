@@ -1759,10 +1759,11 @@ number is the next free one, not its place.
   that the compiled app makes one for each idea.
 - mi-2: `src/hooks/use-triage-departure.ts` and what the ways out need
   (`breakdown-panel.tsx`, `scratch-pool.tsx`, `sidebar.tsx`), with tests: an open title or
-  row editor is left in the same way wherever the focus is, as today when the focus is
-  inside it: typed text is saved first. Four ways out: another idea, 열기 on a toast, a
-  launcher result, the sidebar. The work plan says what a refused save and a conflict do;
-  a behavior that SPEC does not have is a decision request. Not changed: the theme and
+  row editor is left in the same way wherever the focus is: typed text is saved first, and
+  the same press then goes on by itself. Four ways out: another idea, 열기 on a toast, a
+  launcher result, the sidebar. When the text cannot be saved, the page and the text stay
+  (SPEC "Leaving an open editor"; user, 2026-12-24). (+) A reload or a closed tab with
+  typed text in an editor asks first, as SPEC says. Not changed: the theme and
   language buttons and an idea's Move to Trash keep the editor open and unsaved.
 - `CLAUDE.md` (Gates) and PLANNING_STANDARD: `pnpm test` runs the code as the React
   Compiler compiles it.
