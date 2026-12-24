@@ -270,6 +270,9 @@ tasks).
   Bit detail").
 - **First built here:** the card family (Grid card, wide Explorer card,
   Staging card).
+- **A cut title can be read in full** (user, 2026-12-24; DECISION "Two wishes
+  from the look at quick add"): a tooltip on the card, projects and tasks alike,
+  only when the title is cut, on the pointer and on keyboard focus.
 - **DB:** `grid/home` draws no built-in cards, so the built-in Nodes leave
   the Grid before or with this phase (§4); the Bit span is measured on these
   cards and lands after.
@@ -547,3 +550,6 @@ Phase 51 mi-1 closed in Phase 60.
 - 2026-12-24 — bundle 3 plan: Phase 61, Tasks 291–295, and Phase 62, Tasks
   296–297; flow review two passes, Gap 0
   (`docs/reviews/phase-61-62-flow-review.md`).
+- 2026-12-24 — at the acceptance of Phase 61 Task 294: the tooltip of a cut
+  title joins phase 5 (§3.5), and the right-click between two cells (Phase 60
+  mi-37), which waited for phase 5, is fixed in Phase 61.

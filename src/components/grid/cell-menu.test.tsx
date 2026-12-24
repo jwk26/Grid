@@ -153,6 +153,15 @@ describe("an empty cell's menu", () => {
     expect(screen.getByRole("menu")).toContainElement(document.activeElement as HTMLElement);
   });
 
+  it("keeps the browser's menu off the space between the cells, where no menu of ours opens", () => {
+    render(view());
+    const between = document.querySelector<HTMLElement>("[data-grid-page]")!;
+    fireEvent.pointerDown(between, { button: 2, pointerType: "mouse" });
+    // `false`: the browser's own menu is refused.
+    expect(fireEvent.contextMenu(between)).toBe(false);
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
   it("leaves a card that is fading out its own", () => {
     Object.assign(grid, { bits: [bit] });
     const { rerender } = render(view());

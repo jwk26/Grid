@@ -500,7 +500,9 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
 - A click opens the item, as today.
 - **Right-click** on a Node or Bit card, an empty cell or a sidebar built-in
   entry opens its menu with its top-left corner at the pointer; the browser's
-  own menu does not show there.
+  own menu does not show there, nor in the space between two cells, where no
+  menu opens (user, 2026-12-24). A text field, the quick-add field included,
+  keeps the browser's menu.
 - **The `…` entry** sits at a Node or Bit card's top-right: a 24×24px hit
   area, hidden at rest, shown while the pointer is over the card, while the
   card has keyboard focus and while its menu is open, on a layer that does

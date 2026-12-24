@@ -120,6 +120,7 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 - mi-3 [Open] (low, a suspicion; for Task 295): `Tab` in the middle of a syllable is left to the browser and may move the focus from the field, not from the cell — fix: add `Tab` to that task's checks with real composition.
 - Review (`expert`, the fixes after the Finish review): no fix now. Of its 5 notes three are fixed; the width a task's field takes at 1024 and the hover `+` that no comparison reads are in the Checkpoint.
 - Decision: Task 294 accepted at the first look (both stages in one judgment), nothing to fix, with its proposals (user, 2026-12-24).
+- Decision: at the acceptance the user asked for two more things: no browser menu on a right-click between two cells, fixed here (Phase 60 mi-37 closed), and a tooltip for a cut title, for the card family phase (user, 2026-12-24; real-use DECISION).
 
 ### Checkpoint
 - Changed: the field and what opens it (`quick-add-field.tsx`, `quick-add-store.ts`, `quick-add-width.ts`, `use-grid-roving-focus.ts`, `grid-view.tsx`), its look and the hover look (`parts.css`, `globals.css`), the cell told before a create (`use-create-item.ts`), Grid-5 and Grid-6; the hints of an empty Home are gone; SPEC, DESIGN_TOKENS, catalog specimens and the comparison map, whose focus scenes now close the field that their click opens.

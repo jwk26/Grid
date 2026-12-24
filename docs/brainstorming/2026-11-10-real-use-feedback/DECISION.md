@@ -1248,6 +1248,17 @@ on the session's six questions: "만들었어요 에는 되돌리기가 불필�
   - Told in the same round: the task dialog's title takes 200 characters (P4-3;
     the code stopped at 100), and a quick-added task gets one fixed list icon.
 
+- **Two wishes from the look at quick add (user, 2026-12-24, "ok" to the
+  session's proposal):**
+  - **A cut title can be read in full.** A project's or a task's card on the Grid
+    whose title is cut shows it whole in a tooltip (the tooltip part), on the
+    pointer and on keyboard focus, never while something is dragged or a menu is
+    open. The Ideas page's Explorer cards do this already. It is built with the
+    card family phase, which redraws the cards and their ellipsis.
+  - **A right-click between two cells opens nothing**, the browser's menu
+    included (Phase 60 mi-37, brought forward to Phase 61). The rest of the app
+    keeps the browser's menu, so text fields keep Paste.
+
 ## Gaps closed after the audit (user, 2026-11-11)
 
 An audit of this discussion against this entry found three points that were

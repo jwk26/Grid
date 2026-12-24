@@ -312,6 +312,9 @@ export function GridView({
         aria-labelledby={GRID_TITLE_ID}
         {...gridKeys}
         onClick={onCellClick}
+        // The cells and cards open menus of their own; between them there is none to open, and the browser's
+        // stays away. The quick-add field lies outside this element and keeps it, for its Paste.
+        onContextMenu={(event) => event.preventDefault()}
         style={{
           gridTemplateColumns: `repeat(${GRID_COLS}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${GRID_ROWS}, minmax(0, 1fr))`,
