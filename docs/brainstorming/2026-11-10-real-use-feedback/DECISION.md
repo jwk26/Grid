@@ -1265,6 +1265,10 @@ on the session's six questions: "만들었어요 에는 되돌리기가 불필�
   - **A right-click between two cells opens nothing**, the browser's menu
     included (Phase 60 mi-37, brought forward to Phase 61). The rest of the app
     keeps the browser's menu, so text fields keep Paste.
+- **The quick-add field's words are shorter (user, 2026-12-24, after Phase 61).**
+  While empty it shows 프로젝트 or 할 일, without 이름, which was cut in one cell
+  even at 1920px. The `↵` stays as Task 294 has it, left out only where one cell
+  is too narrow; a field without it was tried and put back (user, 2026-12-24).
 
 ## Gaps closed after the audit (user, 2026-11-11)
 

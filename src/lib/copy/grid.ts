@@ -18,8 +18,8 @@ export interface GridCopy {
 
 export const GRID_COPY = defineCopy<GridCopy>({
   emptyCell: { ko: "빈 칸, {r}행 {c}열", en: "Empty cell, row {r}, column {c}" },
-  projectName: { ko: "프로젝트 이름", en: "Project name" },
-  taskName: { ko: "할 일 이름", en: "Task name" },
+  projectName: { ko: "프로젝트", en: "Project" },
+  taskName: { ko: "할 일", en: "Task" },
   discardTitle: { ko: "쓰던 글을 지울까요?", en: "Discard your text?" },
   discardBody: { ko: "지우면 되돌릴 수 없어요", en: "This can't be undone" },
   discard: { ko: "지우기", en: "Discard" },
