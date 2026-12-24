@@ -61,9 +61,9 @@ Overnight run (user, 2026-12-24): while the user sleeps, a new session runs Task
 ## Task 297 — Skip a pre-restore save that a backup already holds
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 297 acceptance, with the decision on MI-1
-- Open: MI-1
+- Status: Accepted
+- Next: none; the phase close (`/end-phase`)
+- Open: none
 
 ### Log
 - A Sonnet 5.6 session started this task on 2026-12-24 and its work was discarded (user); the metadata probe passed on local Supabase Storage and the development R2 bucket.
@@ -82,14 +82,16 @@ Overnight run (user, 2026-12-24): while the user sleeps, a new session runs Task
 - Stage 2 built: the skip, the metadata, the 10 s deadline and the texts. In the running app the first restore added one `Before restore` entry, the next two added none and that entry brought the changed state back; the network log shows one `restore` call each. `check:restore` passes against a local backup, and a backup run at twice the limits takes 0.6 s with the scan.
 - Seen in the app: a backup that still holds trash older than 30 days is cleaned at the first entry after its restore, so the next restore saves once more, as SCHEMA says.
 - Review (`expert`, stage 2): 1 fix now (medium), MI-1 below: its text part is fixed, its rule is the user's. Seven low notes: five fixed (the production measuring script restored a state its first run had saved, two texts, a test that proved nothing, two stop codes without a test), two in the Checkpoint.
-- MI-1 [Open]: a "before" state can go sooner than the user may expect — cause: the user's rule (2026-12-04) saves nothing when a kept file holds the state, and that file keeps its own age. Three cases: (1) only the oldest of the 5 pre-restore files holds it, and the next save removes that file; (2) only a daily file holds it, the common case of an account unchanged since yesterday's backup: no `Before restore` entry appears, and the state goes with that file, after about a week of daily changes; (3) six different backups tried in a row still save each time when those files are older than this release, or when the entry after a restore changes the account (old trash cleaned), as before this task — fix: [proposal] keep the rule as built, since the state is in the list at the time of the restore and counting fewer files loses the saved state in other chains; the alternative for (1) is to save again as the newest entry and remove the old one with the same state.
+- MI-1 [Closed by the user, 2026-12-24: the rule stays as built]: a "before" state can go sooner than the user may expect — cause: the user's rule (2026-12-04) saves nothing when a kept file holds the state, and that file keeps its own age. Three cases: (1) only the oldest of the 5 pre-restore files holds it, and the next save removes that file; (2) only a daily file holds it, the common case of an account unchanged since yesterday's backup: no `Before restore` entry appears, and the state goes with that file, after about a week of daily changes; (3) six different backups tried in a row still save each time when those files are older than this release, or when the entry after a restore changes the account (old trash cleaned), as before this task — fix: [proposal] keep the rule as built, since the state is in the list at the time of the restore and counting fewer files loses the saved state in other chains; the alternative for (1) is to save again as the newest entry and remove the old one with the same state.
 - Review (`expert`, Finish): 1 fix now (medium): SCHEMA still promised too much and MI-1 lacked cases 2 and 3, both corrected. Four low notes, in the Checkpoint.
+- Decision: MI-1, the rule stays as built: a matched file keeps its own age (user, 2026-12-24). SCHEMA says so.
+- Decision: Task 297 accepted (user, 2026-12-24).
 
 ### Checkpoint
 - Changed: `internal.account_fingerprint()` (migration `20261049000000`), the backup function (`retention.ts`, `restore-run.ts`, `run.ts`, `s3.ts`, `export.ts`), their tests, two measuring scripts, SCHEMA Account backup, two hints in the plan's production close.
 - Verified: the full gate (unit tests 4065, database tests 1215, lint 0 errors, typecheck, build, `check:edge`, `git diff --check`); three restores in a row in the running app with the network log; the probe on local Storage and the development R2 bucket; `check:restore` against a local backup. Not run: anything on production.
 - Please check: MI-1, keep the rule or save again; nothing on screen changed.
 - Decided without asking: (1) [proposal] the comparison gives up after 10 s and saves — undo: `COMPARE_DEADLINE_MS`; (2) a run records the fingerprint of the file itself instead of the one read before the export — undo: `own ?? fingerprint` in `run.ts`; (3) [proposal] the two hints in the plan's close step 5 — undo: that sentence.
-- Unresolved: MI-1. Notes left, in the reviewers' words: "A backup run that fails after its upload can later read as `unchanged`" (low; a card position until the next change; the fix is a database change); "The abandoned comparison is not cancelled" (low; reads only); "The new database tests build file dates from the current UTC day, so a run across 00:00 UTC could fail" (low).
+- Unresolved: none. Notes left, in the reviewers' words: "A backup run that fails after its upload can later read as `unchanged`" (low; a card position until the next change; the fix is a database change); "The abandoned comparison is not cancelled" (low; reads only); "The new database tests build file dates from the current UTC day, so a run across 00:00 UTC could fail" (low).
 - Lesson: a rule that skips a save was called safe in the document three times, and each review found a chain where it was not → run the real rule over chains of steps with a fake store before writing "never".
 - Review: work plan 2 (medium, fix now) → fixed | stage 1 none | stage 2 1 (medium, fix now) → text fixed, rule open as MI-1 | Finish 1 (medium, fix now) → fixed (text)

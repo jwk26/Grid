@@ -1834,10 +1834,10 @@ rule changes every fingerprint once, as an added column does.
    `/craft-docs`, 2026-12-24). When the fingerprint, the listing or a metadata
    read fails, when the comparison has no answer after 10 s (so that slow
    storage cannot use up the 140 s of step 5), or when no file matches, the save
-   is made as before. [proposal] A matched file keeps its own age: a state
+   is made as before. A matched file keeps its own age: a state
    that only the oldest pre-restore file holds can go at the next save, and one
    that only a daily file holds goes when the daily retention removes that file
-   (Phase 62 MI-1, for the user to decide). The skip is a saving, not a
+   (user, 2026-12-24). The skip is a saving, not a
    promise: whatever changes the account between two restores (the trash cleanup
    of items over 30 days old, a system Node hidden at the first entry after an
    old file) makes the next one save: the current state is always held, but each such save

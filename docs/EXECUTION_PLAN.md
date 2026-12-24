@@ -1867,7 +1867,7 @@ and one Edge Function deploy, at the close.
   result expected); (4) the backup function (`secrets list` names and digests
   unchanged); (5) `internal.dispatch_backups()` once more: every target succeeds
   and gets a new file of today's date, since the fingerprint rule changed, and a
-  `HEAD` with the read-only token shows the fingerprint on it ([proposal] the
+  `HEAD` with the read-only token shows the fingerprint on it (the
   command is prepared before the window from the `Metadata` step of
   `s3-check.mjs`; a target that answers `unchanged`, because a backup ran between
   steps 3 and 4, first gets a small edit and a second dispatch); if not, the
@@ -1929,7 +1929,7 @@ of one, then a refetch); the user's look.
 
 **Commit message:** `feat(db): keep the built-in Nodes off the Grid`.
 
-### Task 297: [ ] Skip a pre-restore save that a backup already holds
+### Task 297: [x] Skip a pre-restore save that a backup already holds
 
 **Files and actions:**
 - First, a probe: a `PUT` with `x-amz-meta-fingerprint` and a `HEAD` that returns
