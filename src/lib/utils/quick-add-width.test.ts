@@ -7,7 +7,7 @@ const at = (textWidth: number, more: Partial<Parameters<typeof quickAddCells>[0]
 
 describe("quickAddCells", () => {
   it("takes as few cells as the text needs, and shrinks again with it", () => {
-    expect([0, 74, 75, 175, 176, 276, 277, 5000].map((width) => at(width))).toEqual([1, 1, 2, 2, 3, 3, 4, 4]);
+    expect([0, 48, 49, 149, 150, 250, 251, 5000].map((width) => at(width))).toEqual([1, 1, 2, 2, 3, 3, 4, 4]);
     expect(at(30)).toBe(1);
   });
 
@@ -23,7 +23,7 @@ describe("quickAddCells", () => {
   });
 
   it("counts in the cells of a small window", () => {
-    expect(at(0, { cellWidth: 46 })).toBe(1);
-    expect(at(60, { cellWidth: 46 })).toBe(2);
+    expect(at(0, { cellWidth: 54 })).toBe(1);
+    expect(at(60, { cellWidth: 54 })).toBe(3);
   });
 });

@@ -34,6 +34,7 @@ export function QuickAddSpecimens({ language }: { language: Language }) {
             style={{ "--quickadd-x": 0, "--quickadd-y": 0, "--quickadd-cells": cells, "--grid-cols": cells, "--grid-rows": 1 } as CSSProperties}
           >
             <input aria-label={name} data-scrolled={scrolled ? "" : undefined} ref={(input) => void (scrolled && input && (input.scrollLeft = input.scrollWidth))} placeholder={name} readOnly type="text" value={text} />
+            <kbd aria-hidden="true">↵</kbd>
             {reason ? <span data-slot="quickadd-reason">{reason}</span> : null}
           </div>
         </div>

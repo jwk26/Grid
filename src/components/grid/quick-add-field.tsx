@@ -422,7 +422,7 @@ function QuickAddField({ field: cell, isTaken }: QuickAddFieldProps) {
     if (!isImeComposing(event)) dropKeyRepeats(event, (key) => key === "Enter");
   }
 
-  // Beside the line of text (the rest of the cell) a press would take the focus to nothing.
+  // Beside the line of text (the rest of the cell, the `↵`) a press would take the focus to nothing.
   function onMouseDown(event: MouseEvent<HTMLElement>) {
     if (event.target === inputRef.current) return;
     event.preventDefault();
@@ -455,6 +455,7 @@ function QuickAddField({ field: cell, isTaken }: QuickAddFieldProps) {
         type="text"
         value={text}
       />
+      <kbd aria-hidden="true">↵</kbd>
       <span aria-hidden="true" data-slot="quickadd-measure">
         <span ref={measureRef}>{text}</span>
       </span>
