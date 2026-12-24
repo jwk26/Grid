@@ -6,6 +6,7 @@ import { COMMON_COPY, COMMON_ROWS } from "./common";
 import { CREATE_TOAST_COPY, CREATE_TOAST_ROWS, PROMOTE_TOAST_COPY, PROMOTE_TOAST_ROWS, TOAST_PART_COPY, TOAST_PART_ROWS, TRASH_TOAST_COPY, TRASH_TOAST_ROWS } from "./feedback";
 import { GRID_COPY, GRID_COPY_ROWS } from "./grid";
 import { ICON_NAME_COPY, ICON_NAME_ROWS } from "./icon-names";
+import { ITEM_WINDOW_COPY, ITEM_WINDOW_ROWS } from "./item-window";
 import { LAUNCHER_COPY, LAUNCHER_ROWS } from "./launcher";
 import { MENU_COPY, MENU_ROWS } from "./menu";
 import { countText } from "./resource";
@@ -21,6 +22,7 @@ interface TableRow {
   id: string;
   group: string;
   settled: string;
+  proposed: string;
   english: string;
 }
 
@@ -32,10 +34,10 @@ function readTable(): TableRow[] {
     if (index === -1) throw new Error(`no column ${name}`);
     return index;
   };
-  const [id, group, settled, english] = [at("번호"), at("화면"), at("확정"), at("영문 확정")];
+  const [id, group, settled, proposed, english] = [at("번호"), at("화면"), at("확정"), at("제안 한글"), at("영문 확정")];
   return lines.map((line) => {
     const cells = line.split("\t");
-    return { id: cells[id], group: cells[group], settled: cells[settled], english: cells[english] ?? "" };
+    return { id: cells[id], group: cells[group], settled: cells[settled], proposed: cells[proposed], english: cells[english] ?? "" };
   });
 }
 
@@ -139,6 +141,20 @@ describe("copy table: the Trash confirmations", () => {
   it.each(Object.entries(TRASH_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
     const row = table.find((candidate) => candidate.id === id);
     expect(TRASH_COPY[key]).toEqual({ ko: row?.settled, en: row?.english });
+  });
+});
+
+describe("copy table: 만들기 창", () => {
+  // Shown to the user at Task 302's Finish; until then the table has them as proposals.
+  const PROPOSED = ["만들기-104", "만들기-105"];
+
+  it.each(Object.entries(ITEM_WINDOW_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(ITEM_WINDOW_COPY[key]).toEqual({ ko: PROPOSED.includes(id) ? row?.proposed : row?.settled, en: row?.english });
+  });
+
+  it("names every string in the table", () => {
+    expect(Object.values(ITEM_WINDOW_ROWS).sort()).toEqual(Object.keys(ITEM_WINDOW_COPY).sort());
   });
 });
 

@@ -168,7 +168,7 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 1, the parts and the words
+- Next: stage 2, the window
 - Open: mi-5, mi-6
 
 ### Log
@@ -189,3 +189,4 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 - mi-5 [Open] (low, `expert`, work plan; older than this task): today's create dialogs hold the focus in the same way as the idea window will: when the page behind takes the focus, they take it back with the whole typed title selected, so the next key replaces it, and `passLauncherOpener()` does not count them. Seen with Radix alone, not in the app — fix: proposed for Phase 65, which replaces these dialogs, with what this task builds.
 - mi-6 [Open] (low, `expert`, work plan; older than this task): the Ideas page's panel for an idea removed elsewhere and another window that holds the focus, such as the account window, take it from each other without end on `Tab` ("Maximum call stack size exceeded"). Seen on a test page only — fix: proposed for the Ideas page's phase.
 - Decision: go-ahead on the work plan (user, 2026-12-24).
+- Review (`expert`, stage 1, medium, on screen too): nothing to fix now, 6 notes, all handled. One is an older defect of quick add (medium): a slow double click on 취소 (260 ms apart) left the field and saved the unfinished text; the shared question now swallows the second press for every user of it.

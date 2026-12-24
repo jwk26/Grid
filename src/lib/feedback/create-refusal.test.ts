@@ -8,7 +8,7 @@ import { createSupabaseStore } from "@/lib/db/supabase-store";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { createToastRows } from "@/lib/copy/feedback";
 import { markReported } from "@/lib/db/write-failure";
-import { classifyCreateRefusal, reportCreateRefusal, reportLateCreateRefusal } from "./create-refusal";
+import { classifyCreateRefusal, ideaRefusalLine, reportCreateRefusal, reportLateCreateRefusal } from "./create-refusal";
 
 const showToastIn = vi.hoisted(() => vi.fn());
 const showActionToast = vi.hoisted(() => vi.fn());
@@ -189,5 +189,20 @@ describe("a refusal after the dialog was closed", () => {
     showToastIn.mockClear();
     reportCreateRefusal(new WriteRejectedError("account_limit", { code: "account_limit", table, limit }), "A");
     expect(told()).toEqual([["ko", "create-limit", sentence]]);
+  });
+});
+
+describe("ideaRefusalLine", () => {
+  const LIMIT = new WriteRejectedError("account_limit", { code: "account_limit", table: "bits", limit: 2500 });
+  it.each([
+    ["the account limit", LIMIT, "할 일과 아이디어가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요.", "You're out of room for tasks and ideas. Delete some and empty the Trash."],
+    ["an outcome that did not settle", new WriteOutcomeUnknownError(null), "'독서 모임'이 저장됐는지 확인하지 못했어요.", "Couldn't confirm that '독서 모임' was saved."],
+    ["one that was rolled back", new WriteOutcomeUnknownError(false), "저장하지 못했어요. 다시 시도해 주세요.", "Couldn't save it. Try again."],
+    ["any other refusal", new WriteRejectedError("refused", { code: "not_found" }), "저장하지 못했어요. 다시 시도해 주세요.", "Couldn't save it. Try again."],
+    ["a failure without an answer", new Error("Inbox not found"), "저장하지 못했어요. 다시 시도해 주세요.", "Couldn't save it. Try again."],
+    ["offline, told by its toast", new WriteOfflineError(), null, null],
+  ])("%s", (_, error, ko, en) => {
+    expect(ideaRefusalLine(error, "독서 모임", "ko")).toBe(ko);
+    expect(ideaRefusalLine(error, "독서 모임", "en")).toBe(en);
   });
 });

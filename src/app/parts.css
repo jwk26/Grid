@@ -208,6 +208,29 @@
     color: hsl(var(--destructive));
   }
 
+  /* The refusal line (Task 302): why nothing was saved. */
+  [data-part="reason"][data-tone="fail"] {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--reason-line-gap);
+    color: hsl(var(--destructive));
+    font-size: var(--reason-line-size);
+    line-height: var(--reason-line-leading);
+    font-weight: var(--reason-line-weight);
+  }
+
+  [data-part="reason"][data-tone="fail"] > svg {
+    flex: none;
+    width: var(--reason-line-icon-size);
+    height: var(--reason-line-icon-size);
+    margin-top: 1px;
+  }
+
+  [data-part="reason"][data-tone="fail"] > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   /* ── Dialog and alert ── */
   [data-surface="dialog"],
   [data-surface="alert"] {

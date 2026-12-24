@@ -6,6 +6,8 @@ import {
   createDialogFailed,
   createToastRows,
 } from "@/lib/copy/feedback";
+import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
+import { pickCopy } from "@/lib/copy/resource";
 import {
   DeadlineConflictError,
   WriteOfflineError,
@@ -14,6 +16,7 @@ import {
 } from "@/lib/db/write-errors";
 import { isReportedFailure, limitItemsOf } from "@/lib/db/write-failure";
 import { showActionToast, showToastIn } from "@/lib/feedback/toast";
+import type { Language } from "@/lib/locale/language";
 import { useLocaleStore } from "@/stores/locale-store";
 
 export type CreateRefusal =
@@ -70,6 +73,15 @@ export function classifyCreateRefusal(
   // the retry line (never the raw API message).
   if (error instanceof ZodError) return { outcome: "other", error };
   return { outcome: "line", text: createDialogFailed(title) };
+}
+
+/** Why the open idea window's save failed, or `null` when a toast said it already (offline). */
+export function ideaRefusalLine(error: unknown, title: string, language: Language): string | null {
+  if (error instanceof WriteOfflineError) return null;
+  // The idea may be there: "try again" could make it twice. One known to be kept is the caller's success.
+  if (error instanceof WriteOutcomeUnknownError && error.kept !== false) return createToastRows(language).unsettled.single(title);
+  const copy = pickCopy(ITEM_WINDOW_COPY, language);
+  return error instanceof WriteRejectedError && error.rejection.code === "account_limit" ? copy.ideaLimit : copy.notSaved;
 }
 
 /**

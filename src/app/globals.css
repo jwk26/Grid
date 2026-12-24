@@ -354,6 +354,13 @@
   --launcher-footer-height: 40px;
   --launcher-footer-padding: 0 18px;
   --launcher-footer-gap: 16px;
+  --idea-footer-height: 38px; /* probe create/scratch (Task 302) */
+  /* The refusal line; proposals create/refused, create/refused-idea (Task 302) */
+  --reason-line-size: 13px; --reason-line-leading: 18.85px; --reason-line-weight: 600;
+  --reason-line-icon-size: 16px;
+  --reason-line-gap: 7px;
+  --idea-reason-gap: 11px;
+  --idea-reason-padding: 10px 18px;
   --row-height: 38px;
   --row-padding-x: 10px;
   --row-radius: 6px;

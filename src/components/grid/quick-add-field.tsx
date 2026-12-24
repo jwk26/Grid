@@ -13,16 +13,7 @@ import {
   type MouseEvent,
 } from "react";
 import { RedrawnScreen, useScreenCopy } from "@/components/layout/redrawn-screen";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { DiscardQuestion } from "@/components/ui/discard-question";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
 import { useCreateItem, type CreateOutcome } from "@/hooks/use-create-item";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
@@ -266,13 +257,13 @@ export function QuickAdd({ parentId, isTaken }: QuickAddProps) {
   return (
     <RedrawnScreen>
       {isHere ? <QuickAddField key={open.opening} field={open} isTaken={(x) => isTaken(x, open.y)} /> : null}
-      <DiscardQuestion cell={isHere && open.isAsking ? open : null} />
+      <QuickAddQuestion cell={isHere && open.isAsking ? open : null} />
     </RedrawnScreen>
   );
 }
 
 /** `Esc` with text in the field. It stands beside the field, so that it can fade out when both go. */
-function DiscardQuestion({ cell }: { cell: PageCell | null }) {
+function QuickAddQuestion({ cell }: { cell: PageCell | null }) {
   const grid = useScreenCopy(GRID_COPY);
   const common = useScreenCopy(COMMON_COPY);
   const asked = useRef<PageCell | null>(null);
@@ -288,36 +279,20 @@ function DiscardQuestion({ cell }: { cell: PageCell | null }) {
   }, [cell]);
 
   return (
-    <AlertDialog open={cell !== null} onOpenChange={(isOpen) => !isOpen && changeQuickAdd({ isAsking: false })}>
-      <AlertDialogContent
-        className="gap-5"
-        data-width="grid"
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          if (isFocusFree()) document.querySelector<HTMLElement>(`${QUICK_ADD} > input`)?.focus({ preventScroll: true });
-        }}
-        onKeyDown={dropAnswerRepeats}
-        // The second press of a double click on 취소 would take the focus back out of the text.
-        onMouseDown={(event) => cell === null && event.preventDefault()}
-        tone="stop"
-      >
-        <AlertDialogHeader>
-          <AlertDialogTitle>{grid.discardTitle}</AlertDialogTitle>
-          <AlertDialogDescription>{grid.discardBody}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{common.cancel}</AlertDialogCancel>
-          <AlertDialogAction variant="danger" onClick={closeQuickAdd}>
-            {grid.discard}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <DiscardQuestion
+      body={grid.discardBody}
+      discard={grid.discard}
+      onDiscard={closeQuickAdd}
+      onGone={() => {
+        if (isFocusFree()) document.querySelector<HTMLElement>(`${QUICK_ADD} > input`)?.focus({ preventScroll: true });
+      }}
+      onStay={() => changeQuickAdd({ isAsking: false })}
+      open={cell !== null}
+      stay={common.cancel}
+      title={grid.discardTitle}
+    />
   );
 }
-
-/** Held on, the key that answered would act on what gets the focus. */
-const dropAnswerRepeats = (event: KeyboardEvent) => dropKeyRepeats(event, (key) => key === "Enter" || key === " " || key === "Escape");
 
 type QuickAddFieldProps = {
   field: OpenField;

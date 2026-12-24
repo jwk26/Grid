@@ -6,7 +6,7 @@
 
 import { useState, type ReactNode } from "react";
 import { XIcon } from "lucide-react";
-import { useScreenCopy } from "@/components/layout/redrawn-screen";
+import { useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,14 +28,19 @@ import {
   DialogTitle,
   type DialogKind,
 } from "@/components/ui/dialog";
+import { DiscardQuestion } from "@/components/ui/discard-question";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ReasonLine } from "@/components/ui/reason-line";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { COMMON_COPY } from "@/lib/copy/common";
+import { createToastRows } from "@/lib/copy/feedback";
+import { GRID_COPY } from "@/lib/copy/grid";
+import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
 import { PARTS_CATALOG_MARKER } from "../catalog";
 import { CatalogNav } from "../catalog-nav";
 
-type Open = { type: "dialog"; kind: DialogKind | "none" } | { type: "alert"; tone: AlertTone } | { type: "alert-window" } | null;
+type Open = { type: "dialog"; kind: DialogKind | "none" } | { type: "alert"; tone: AlertTone } | { type: "alert-window" } | { type: "discard" } | null;
 
 const DIALOG_KINDS = ["none", "create", "account"] as const;
 const TONES = ["stop", "caution", "note"] as const satisfies readonly AlertTone[];
@@ -52,7 +57,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export function OverlaysCatalog() {
   const copy = useScreenCopy(COMMON_COPY);
+  const item = useScreenCopy(ITEM_WINDOW_COPY);
+  const grid = useScreenCopy(GRID_COPY);
   const [open, setOpen] = useState<Open>(null);
+  const unsettled = createToastRows(useScreenLanguage()).unsettled.single("세탁소에서 옷 찾아오면서 우산도 같이 맡기고 오는 길에 우체국 들르기, 돌아와서 영수증 정리하기");
+  // Kept while its question fades out.
+  const [from, setFrom] = useState<"idea" | "quick-add">("idea");
   const close = () => setOpen(null);
 
   return (
@@ -84,6 +94,29 @@ export function OverlaysCatalog() {
             <Button variant="normal" data-specimen-open="alert-window" onClick={() => setOpen({ type: "alert-window" })}>
               alert as the account window
             </Button>
+            {(["idea", "quick-add"] as const).map((name) => (
+              <Button
+                key={name}
+                variant="normal"
+                data-specimen-open={`discard-${name}`}
+                onClick={() => {
+                  setFrom(name);
+                  setOpen({ type: "discard" });
+                }}
+              >
+                question before text is lost · {name}
+              </Button>
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Refusal line">
+          <div className="grid w-[640px] gap-4 rounded-[10px] bg-white p-6">
+            {([["limit", item.ideaLimit], ["not-saved", item.notSaved], ["unsettled", unsettled]] as const).map(([id, reason]) => (
+              <div key={id} data-specimen={`reason-line-${id}`}>
+                <ReasonLine>{reason}</ReasonLine>
+              </div>
+            ))}
           </div>
         </Section>
 
@@ -200,6 +233,17 @@ export function OverlaysCatalog() {
           </AlertDialogContent>
         ) : null}
       </AlertDialog>
+
+      <DiscardQuestion
+        {...(from === "quick-add"
+          ? { title: grid.discardTitle, body: grid.discardBody, discard: grid.discard }
+          : { title: item.discardIdea, body: item.discardBody, discard: item.discard })}
+        onDiscard={close}
+        onGone={() => {}}
+        onStay={close}
+        open={open?.type === "discard"}
+        stay={copy.cancel}
+      />
     </div>
   );
 }
