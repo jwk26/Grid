@@ -26,12 +26,12 @@ import {
 import { dropKeyRepeats } from "@/components/ui/menu-part";
 import { useCreateItem, type CreateOutcome } from "@/hooks/use-create-item";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
+import { useGridActions } from "@/hooks/use-grid-actions";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { GRID_COPY } from "@/lib/copy/grid";
 import { MENU_COPY } from "@/lib/copy/menu";
 import { fill } from "@/lib/copy/resource";
-import { getDataStore } from "@/lib/db/datastore";
 import { WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import { isDialogLayerOpen, isDragActive } from "@/lib/dialog-layer";
 import { reportCreateRefusal, showCreateFailed } from "@/lib/feedback/create-refusal";
@@ -154,21 +154,23 @@ export function openQuickAddAt(cell: PageCell): void {
 /** Longer than the Grid takes to draw a create that was rolled back. */
 const REDRAW_MS = 500;
 
+type ReadOccupancy = ReturnType<typeof useGridActions>["getGridOccupancy"];
+
 /** Whether the cell holds nothing, in the store and on the screen, which draws a rolled-back create a moment later. */
-async function isCellFree(cell: PageCell): Promise<boolean> {
+async function isCellFree(cell: PageCell, readOccupancy: ReadOccupancy): Promise<boolean> {
   for (const until = Date.now() + REDRAW_MS; Date.now() < until; await new Promise((resolve) => setTimeout(resolve, 10))) {
     const drawn = gridCell(cell);
     if (drawn === null) return false;
     if (drawn.getAttribute("data-grid-stop") !== "") continue;
-    const taken = await (await getDataStore()).getGridOccupancy(quickAddParent(cell));
+    const taken = await readOccupancy(quickAddParent(cell));
     return !taken.has(`${cell.x},${cell.y}`);
   }
   return false;
 }
 
 /** The rolled-back create's field, with its text (SPEC §Quick add, "Failure"). */
-async function returnField(cell: PageCell, title: string, madeIn: number): Promise<void> {
-  if (!(await isCellFree(cell))) return;
+async function returnField(cell: PageCell, title: string, madeIn: number, readOccupancy: ReadOccupancy): Promise<void> {
+  if (!(await isCellFree(cell, readOccupancy))) return;
   // The press that left the field would leave this one too with its click.
   await whenPressEnds(() => isPressed);
   const isFree =
@@ -209,6 +211,7 @@ export function QuickAdd({ parentId, isTaken }: QuickAddProps) {
   const bit = useSearchParams().get("bit");
   const isHere = open !== null && open.page === page && open.bit === bit;
   const createItem = useCreateItem();
+  const { getGridOccupancy } = useGridActions();
 
   // Stays when the Grid goes: a step back in the history makes the item from the next page.
   useEffect(() => {
@@ -226,10 +229,10 @@ export function QuickAdd({ parentId, isTaken }: QuickAddProps) {
       const request = parentId === null ? ({ ...at, kind: "node", parentId } as const) : ({ ...at, kind: "bit", parentId } as const);
       void createItem(request, onPlaced).then((result) => {
         if (arriving === cell) arriving = null;
-        if (result.outcome !== "created" && tellFailure(result, title)) void returnField(cell, title, madeIn);
+        if (result.outcome !== "created" && tellFailure(result, title)) void returnField(cell, title, madeIn, getGridOccupancy);
       });
     });
-  }, [createItem]);
+  }, [createItem, getGridOccupancy]);
 
   useEffect(() => {
     if (open !== null && !isHere) endQuickAdd();
