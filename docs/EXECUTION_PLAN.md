@@ -1664,7 +1664,8 @@ user visual judgments planned (303: 2, 304: 1, 305: 1), 16 comparisons.
   캘린더-3 and the date rows they need; 만들기-89 (시간), 만들기-90 (시간 지우기), the refusals
   만들기-92, 만들기-93, 만들기-95 and 만들기-96, and 공통-20 (홈; 만들기-2 and 만들기-4 are the bare
   name); the project title's placeholder and the reason when the Grid a project goes into is
-  full, which the table lacks. 만들기-41 to 만들기-46 have no 확정: the user reads their 제안 at the stage, and they
+  full, which the table lacks; 공통-35 (마감 지우기, the accessible name of the deadline row's `×`).
+  만들기-41 to 만들기-46 and 공통-35 have no 확정: the user reads their 제안 at the stage, and they
   get one. 만들기-12 is in place since Phase 61.
 - Closes Phase 3 Issue 5 (the icon picker's keys) and Phase 55 mi-2 (an empty title gives an
   answer in view: the button is dimmed and the foot never scrolls away).
@@ -1732,6 +1733,8 @@ have the way).
   (times, or 종일, when the day is the same), what 취소
   takes back, when an agreement lapses, a server refusal that brings it. `use-create-item.ts`
   passes `extendParent`, and its own check of a project's deadline gives way to the question.
+  It draws its last values while it closes (Phase 60 mi-24, for this question only; the older ones
+  keep their row).
 - Task 303's two stopgaps go: every task is made in the window, and the toggle works
   everywhere but in a level 2 Node's Grid.
 - With another parent the cell of the empty-cell menu is dropped, and after the create the
