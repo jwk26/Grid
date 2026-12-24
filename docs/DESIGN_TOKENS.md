@@ -350,6 +350,9 @@ measurement.
   `create/node-icon`, whose chosen Folder stands where the default is now), shown in
   the parts catalog; no screen of the product has it before Phase 65, which builds
   the button that opens it and its place in the window.
+- **Where a project goes:** the parent field's line without 변경, its label included, with
+  the home icon for Home; only when that Grid is not the one behind the window. The board
+  draws no such line; it takes the look of `create/bit-new`'s.
 - **The parent field:** the project's tile and name with 변경, and in its place the
   launcher's search field and parent list, whose rows it reuses (probes
   `create/from-calendar`, `create/parent-change`).

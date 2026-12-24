@@ -523,7 +523,7 @@ mi-17 and mi-37.
 | 1 | decided (user, 2026-12-14): N4 the language is a device preference, Korean first; its switch lives in the account dialog (drawn in phase 11), with a development switch in the catalog until then; N5 `griddo` stays the id of "Grid", Ink is `ink`, the other three keep their ids; (A)–(F) of the canonical draft (DECISION "Visual stage bundle 1"). Open for Phase 57's token task: Default's scattered values (`DP-VIS-01`; token inventory "Conflicts" 9–15, 20) |
 | 3 | decided (user, 2026-12-24): the Bit span interim rule (§3.3); N10, the default icon's stored value is `Cells` |
 | 4 | decided (user, 2026-12-24): DECISION "Visual stage bundle 4"; Phase 55 mi-3 has nothing left to word. Open, chosen on rendered proposals before or at their stage: the 2×2 default glyph, a project's edit window, the lines for a refusal and the words that the copy table lacks |
-| 5 | the keyboard drag's spoken instructions and look (today's keyboard drag stays, started by `Space` from Phase 60; user 2026-12-21); N9 stored description and icon of existing Bits; a time tick for aging (Phase 55 mi-7); the Node badge hook (mi-4) |
+| 5 | the keyboard drag's spoken instructions and look (today's keyboard drag stays, started by `Space` from Phase 60; user 2026-12-21); N9 stored description and icon of existing Bits; a time tick for aging (Phase 55 mi-7); the Node badge hook (mi-4); whether and how an item whose deadline is later than its project's is marked on the cards (SCHEMA Hook 2, scenario 2, describes a mark that no screen draws; the unused `deadline-conflict-overlay.tsx` goes or gets its use then; user, 2026-12-24) |
 | 6 | Favorites of a trashed or archived Node; the `set_favorite` lock order; the `+` menu labels (the user's 2026-11-26 line drops 추가; the copy table's 공통-9, 12, 13 and the board keep "… 추가") |
 | 7 | N7 Calendar Node route and role name; N3 where "완료 보기" is remembered |
 | 8 | N6 reading-view address; N13 existing archived Bits; where the suggestion toast remembers it was shown; the copy row 아카이브-21 ("메뉴에서 아카이브를 선택해 주세요") against the menu row it points to, 아카이브로 이동 since Phase 60 (메뉴-68, user 2026-12-23) |
@@ -609,3 +609,6 @@ mi-17 and mi-37.
   rows that §6 gives to phase 4 are Phase 64's (Phase 60 mi-14 and mi-26, Phase 61
   mi-14, ISSUE-16-02, the idea window's part of Phase 61 mi-5 and mi-6) and Phase
   65's (the others).
+- 2026-12-24 — bundle 4 plan: Phase 63, Tasks 298–299, Phase 64, Tasks 300–302, and
+  Phase 65, Tasks 303–305; flow review three passes, Gap 0
+  (`docs/reviews/phase-63-65-flow-review.md`).

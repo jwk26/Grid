@@ -1305,6 +1305,10 @@ answer to that review; "ok"):**
     nothing asks about that.
   - An item that is already later than its parent is asked about only when its
     date or its parent is changed, never when only its title is.
+  - A project's date moved before those of tasks inside it is saved in its edit window
+    without a question, as today; the breadcrumb's date goes on asking. No screen marks
+    the tasks that are then late against their project, though SCHEMA Hook 2 describes
+    a mark: the card family phase settles it.
 - **The deadline button that adds seven days is called 일주일 뒤 / In a week**
   (it was "Week", and 이번 주 in the copy table). What it does stays. 이번 주 토요일
   was not chosen: on a Saturday it would be 오늘.
@@ -1322,9 +1326,18 @@ answer to that review; "ok"):**
 - **Leaving a window asks when something that could have been saved would be
   lost.** In a create window and the idea window that is a title; in an edit
   window any change, a date or a colour too. `Esc`, `×`, 취소, a press outside and
-  열기 or 보기 on a toast ask alike. A step back in the browser is not stopped, as
-  for quick add: a create or edit window goes with its text, and the idea window,
-  which belongs to no page, stays.
+  열기 or 보기 on a toast ask alike.
+  - **A step back in the browser keeps the window** when there is something to lose, by
+    the same measure: the page behind it goes back and the window stays with its text, as
+    the idea window does; with nothing to lose it closes. (The session had proposed that
+    the text goes; its first question had also said wrongly that quick add drops its text
+    then, while it makes its item.) The item still goes where it was going when the window
+    was opened.
+  - **A project's window says where it goes whenever that is not the Grid behind it**, in
+    one read-only line like a task's parent: 홈에 when it is opened on the Calendar, Trash,
+    the Ideas page or Archive, and the project's name after a step back. The session had
+    proposed it for a step back only (user, 2026-12-24).
+  - While a save runs, closing the window asks nothing, and a toast tells the outcome.
 - **The parent of a task can be changed in its edit window**, and saving then moves
   the task: it takes a free cell there as a new one does and leaves the Grid in
   view, so a toast says where it went, with 열기.

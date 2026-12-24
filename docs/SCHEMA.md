@@ -2084,7 +2084,7 @@ Hard rule: **a child's deadline/time cannot exceed its parent's deadline.** Enfo
      | `update_bit()` (since Phase 43) | the same, when the call changes the deadline or the parent | the Bit is changed and its Node, the new one when it moves, gets its deadline |
      | `update_node()` | left out (`null`): the parent's deadline is not looked at, as before (the breadcrumb's date, a move by drag); `false`: `rejected` with `deadline_exceeds_parent` when the call changes the deadline or the parent | the Node is changed and its parent Node, the new one when it moves, gets its deadline |
 
-   - The extension sets the parent's `deadline` and `deadline_all_day` to the child's, raises the parent's `version` by one, and its complete row is in `changes`. With `true` and a deadline that fits, the parent is left alone but for Hook 1. A Node on Home has no parent and the argument does nothing there. `update_node()`, whose field edit locks only its own row, locks the parent with it when the argument is given and the deadline changes, in one statement ordered by id ([Locks](#locks)).
+   - The extension sets the parent's `deadline` and `deadline_all_day` to the child's, raises the parent's `version` by one, and its complete row is in `changes`. With `true` and a deadline that fits, the parent is left alone but for Hook 1. A Node on Home has no parent and the argument does nothing there. `update_node()`, whose field edit locks only its own row, locks the parent with it when the argument is given and the deadline changes, in one statement ordered by id ([Locks](#locks)); a Node that moved while the call waited has its lock set settled again, as in `update_bit()`. A refusal with `deadline_exceeds_parent` returns the parent's present row in `changes`, for a field edit too, since the question names its date. A trashed or archived parent of an item that stays in it is extended like any other, as `update_bit()` does.
    - Only the direct parent is extended. When that makes it later than its own parent, nothing is refused and nothing asks: that parent is not read (user, 2026-12-24).
    - **Nodes** (user, 2026-12-24): a Node's deadline is held to its parent Node's when it is created, as before, and from Phase 65 when it is edited in its window. The breadcrumb's date and a move do not check it.
    - The Calendar answer (`update_chunk()` extending the Bit) sets the Bit's `deadline_all_day` to the Chunk's `time_all_day` together with `deadline`. An extension that does not fit the Bit's Node is `rejected` with `deadline_exceeds_parent` (`table: "nodes"`), and nothing is written (user, 2026-10-25).
@@ -2092,6 +2092,7 @@ Hard rule: **a child's deadline/time cannot exceed its parent's deadline.** Enfo
 2. **Parent deadline shortened** → Find all children whose deadline/time exceeds the new parent deadline. Mark each as conflicting. Surface per-item: blur + "Modify timeline" overlay with check/x icon buttons.
    - Check → Open item for date editing.
    - X → Keep conflicting date (item remains in conflict state visually).
+   - No screen draws this today: `deadline-conflict-overlay.tsx` has no caller, and a parent's date moved earlier leaves the later items as they are without a mark. Whether they get one, and which, is settled with the card family phase (PROMOTION_MAP §7; user, 2026-12-24).
 
 ### 3. Bit Auto-Completion
 
