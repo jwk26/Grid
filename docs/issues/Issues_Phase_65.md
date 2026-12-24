@@ -89,7 +89,7 @@ Finish (2026-12-25)
 
 ### Current state
 - Status: In Progress
-- Next: stage 2, the deadline question (its rule, its part and the time fields are built; the host is not wired)
+- Next: the reviews of stages 2 and 3 (both built and committed), their fixes, then Finish
 - Open: mi-2
 
 ### Log
