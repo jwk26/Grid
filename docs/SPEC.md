@@ -1167,11 +1167,13 @@ description stays in the task window until the phase that redraws it.
   over any page that a step back brought; it comes and goes with the page and the kind,
   and is absent when the project goes into the Grid in view, and in an edit.
 - **Priority.** One Tab stop with arrow keys.
-- **Deadline.** 오늘 · 일주일 뒤 · the date · the time · clear, in a create and an edit
+- **Deadline.** 오늘 · 일주일 뒤 · the date · the time, in a create and an edit
   alike. There is no 종일 button (user, 2026-12-24): a date chosen alone is all day. Once
   there is a date, 시간 stands beside it and opens a small window for the time; closed with
-  none given, the day stays all day. 시간 지우기 in that window keeps the date and makes it all
-  day again. 일주일 뒤 (공통-31) is seven days from today. The date picker opens under its
+  none given, the day stays all day. The date and the time each carry their own `×` (user,
+  2026-12-25): the date's clears both, the time's keeps the date and makes it all day again.
+  The date stands there after 오늘 and 일주일 뒤 too. Another day keeps a time that was given
+  (user, 2026-12-25); the task window and the breadcrumb drop it until their phases. 일주일 뒤 (공통-31) is seven days from today. The date picker opens under its
   button or, with no room there, beside the window, never over the title or the
   parent; its weeks start on Sunday.
 

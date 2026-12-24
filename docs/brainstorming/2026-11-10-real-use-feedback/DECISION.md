@@ -1413,7 +1413,9 @@ answer to that review; "ok"):**
     `2026-11-10-default-theme-concept` "Create and edit dialog layout"). A date alone is
     all day. Once a date is chosen a 시간 pill appears, and 시간 지우기 in its small window
     keeps the date and makes it all day again; in the create and the edit windows alike
-    (`#/create/default/edit-node-time`). The word 종일 that the deadline question shows when
+    (`#/create/default/edit-node-time`). (From 2026-12-25, user, at Task 303: a `×` stands on
+    the date and one on the time, in place of the row's last `×` and of 시간 지우기 in the
+    small window; another day keeps a time that was given.) The word 종일 that the deadline question shows when
     both dates are the same day is not a button and stays.
   - **The parent line drops 에:** "{이름} · 변경" (`#/create/default/parent-full`). The line
     that says where a project goes drops it too: "{이름}", or 홈.

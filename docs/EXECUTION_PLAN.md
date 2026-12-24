@@ -1642,8 +1642,8 @@ user visual judgments planned (303: 2, 304: 1, 305: 1), 16 comparisons.
   with catalog specimens.
 - `src/components/shared/date-first-deadline-picker.tsx` and tests: 일주일 뒤 (공통-31:
   the table's row, `COMMON_COPY` and `copy-table.test.ts` in one commit; 캘린더-4 with
-  it), the date button with its word, the 시간 pill that comes with a date, 시간 지우기 in the
-  time window (the date stays, all day again; there is no 종일 button), and the calendar beside
+  it), the date button with its word, the 시간 pill that comes with a date, a `×` on the
+  date and one on the time (user, 2026-12-25; the time's keeps the date, all day again; there is no 종일 button), and the calendar beside
   the window when there is no room below, with 28px cells in a low window. The task window and the breadcrumb
   use the same picker: they get the button's new name and nothing else.
 - `src/components/grid/create-dialogs.tsx` (the host), `quick-capture-store.ts`,
@@ -1695,7 +1695,7 @@ back again the priority is still 높음; in a level 2 Node's Grid the project si
 with its reason; 208 letters show 8자를 줄이면 만들 수 있어요 and nothing is cut; a forced
 refusal leaves everything typed with a line above the buttons; on Home a project has no
 deadline field; `+` → 프로젝트 on the Calendar shows 홈 where a task has its parent, and on 사이트
-개편 no such line; a date alone has 시간 beside it and is all day, and after a time 시간 지우기 leaves
+개편 no such line; a date alone has 시간 beside it and is all day, and after a time its `×` leaves
 the date.
 
 **Verification:** gate; tests of the form (both kinds, what a switch keeps, the dimmed side, the line of a project's
@@ -1728,7 +1728,7 @@ have the way).
   `parent-list.tsx` and `use-parent-list.ts` gain only what the field needs (the mark, the
   words); the launcher's list looks as before.
 - The deadline question as an alert part, and its rule as a pure function with tests: when
-  it comes (a date or a parent chosen, a time cleared with 시간 지우기, a time once its small window closes, which
+  it comes (a date or a parent chosen, a time cleared with its `×`, a time once its small window closes, which
   `date-first-deadline-picker.tsx` now reports; what is still uncovered at 만들기), what it shows
   (times, or 종일, when the day is the same), what 취소
   takes back, when an agreement lapses, a server refusal that brings it. `use-create-item.ts`
