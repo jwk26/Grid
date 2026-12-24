@@ -123,8 +123,8 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 ## Task 301 — Project icons, the icon picker as a part, the eight colours
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: the acceptance commit (the user has accepted)
+- Status: Accepted
+- Next: Task 302 (plan)
 - Open: none
 
 ### Log
