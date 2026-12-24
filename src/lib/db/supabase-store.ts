@@ -1,3 +1,4 @@
+import { comparable } from "@/lib/utils/text-match";
 import type { Language } from "@/lib/locale/language";
 import {
   addBreakdownCommandSchema,
@@ -386,8 +387,9 @@ export function createSupabaseStore(
   };
 
   const searchAll = async (query: string): Promise<SearchResult[]> => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) return [];
+    const sought = comparable(query);
+    if (sought === "") return [];
+    const matches = ({ title }: { title: string }) => comparable(title).includes(sought);
     const allNodes = nodes();
     const allBits = bits();
     const activeBitIds = new Set(allBits.filter(isActive).map((bit) => bit.id));
@@ -396,12 +398,12 @@ export function createSupabaseStore(
     const results: SearchResult[] = [];
 
     for (const node of allNodes) {
-      if (isActive(node) && node.systemRole === null && node.title.toLowerCase().includes(normalized)) {
+      if (isActive(node) && node.systemRole === null && matches(node)) {
         results.push({ type: "node", item: node, mtime: node.mtime, parentPath: buildNodeTitlePath(node.parentId, nodesById) });
       }
     }
     for (const bit of allBits) {
-      if (isActive(bit) && bit.title.toLowerCase().includes(normalized)) {
+      if (isActive(bit) && matches(bit)) {
         const isScratch = nodesById.get(bit.parentId)?.systemRole === "inbox";
         results.push({
           type: isScratch ? "scratch" : "bit",
@@ -413,7 +415,7 @@ export function createSupabaseStore(
       }
     }
     for (const chunk of chunks()) {
-      if (!activeBitIds.has(chunk.parentId) || !chunk.title.toLowerCase().includes(normalized)) continue;
+      if (!activeBitIds.has(chunk.parentId) || !matches(chunk)) continue;
       const parentBit = bitsById.get(chunk.parentId);
       results.push({
         type: "chunk",

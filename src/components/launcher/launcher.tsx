@@ -474,7 +474,7 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
     },
   });
 
-  const placeholder = step === null ? text.copy.placeholder : isAskingParent ? text.common.searchProjects : text.copy.title;
+  const placeholder = step === null ? text.copy.placeholder : isAskingParent ? text.copy.whichProject : text.copy.title;
   const parentRow = parents.selected;
   const activeRowId = isAskingParent ? parentRow && parentRowId(`${id}-list`, parentRow) : selected && rowId(selected.key);
   const hints =

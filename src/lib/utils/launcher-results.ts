@@ -1,4 +1,5 @@
 import type { CreateTarget } from "@/lib/utils/create-target";
+import { comparable } from "@/lib/utils/text-match";
 import type { Bit, Node } from "@/types";
 
 // What the launcher lists (SPEC §Launcher), pure: the groups in their order, the first selection, the
@@ -36,7 +37,8 @@ export const GROUPS: readonly LauncherKind[] = ["node", "bit", "chunk", "idea"];
 const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 export function sortResults<Item extends LauncherItem>(items: readonly Item[], query: string): Item[] {
-  const starts = (item: Item) => (item.title.toLowerCase().startsWith(query) ? 0 : 1);
+  const sought = comparable(query);
+  const starts = (item: Item) => (comparable(item.title).startsWith(sought) ? 0 : 1);
   return items.toSorted(
     (a, b) => starts(a) - starts(b) || b.mtime - a.mtime || (a.order ?? 0) - (b.order ?? 0) || byId(a, b),
   );
@@ -86,17 +88,22 @@ export function rowPath({ kind, path }: Pick<LauncherItem, "kind" | "path">): Ro
   return { at: "path", titles: isCut ? path.slice(-2) : path, isCut };
 }
 
-/** The title in pieces, the letters that match the query apart. */
+/** The title in pieces, the letters that match the query apart, spaces aside. */
 export function markMatches(title: string, query: string): { text: string; isMatch: boolean }[] {
   const lower = title.toLowerCase();
   // A letter that changes its length in lower case would shift every mark.
-  if (query === "" || lower.length !== title.length) return [{ text: title, isMatch: false }];
+  const sought = comparable(query);
+  if (sought === "" || lower.length !== title.length) return [{ text: title, isMatch: false }];
+  // Where each letter that is compared stands in the title.
+  const places = Array.from({ length: title.length }, (_, at) => at).filter((at) => !/\s/.test(title[at]));
+  const compared = places.map((at) => lower[at]).join("");
   const pieces: { text: string; isMatch: boolean }[] = [];
   let from = 0;
-  for (let at = lower.indexOf(query); at !== -1; at = lower.indexOf(query, from)) {
-    if (at > from) pieces.push({ text: title.slice(from, at), isMatch: false });
-    from = at + query.length;
-    pieces.push({ text: title.slice(at, from), isMatch: true });
+  for (let at = compared.indexOf(sought); at !== -1; at = compared.indexOf(sought, at + sought.length)) {
+    const start = places[at];
+    if (start > from) pieces.push({ text: title.slice(from, start), isMatch: false });
+    from = places[at + sought.length - 1] + 1;
+    pieces.push({ text: title.slice(start, from), isMatch: true });
   }
   if (from < title.length) pieces.push({ text: title.slice(from), isMatch: false });
   return pieces;
@@ -183,7 +190,7 @@ export function launcherSections({
   const targetOf = (kind: CreateKind) => (kind === "idea" ? null : targets[kind]);
   const itemRow = (item: LauncherItem): LauncherRow => ({ type: "item", key: `${item.kind}:${item.id}`, item });
 
-  const actions = CREATE_KINDS.filter((kind) => actionNames[kind].toLowerCase().includes(query)).map((kind): LauncherRow => {
+  const actions = CREATE_KINDS.filter((kind) => comparable(actionNames[kind]).includes(comparable(query))).map((kind): LauncherRow => {
     const target = targetOf(kind);
     return { type: "action", key: `action:${kind}`, kind, target, dim: target?.dim ?? null };
   });

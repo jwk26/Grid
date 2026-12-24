@@ -54,6 +54,13 @@ describe("the empty input", () => {
 describe("typing", () => {
   const add = ["add", ["add:idea", "add:node", "add:bit"]];
 
+  it("finds an action with the spaces of its name left out or put in", () => {
+    const actions = (text: string) => keys({ text }).find(([key]) => key === "actions")?.[1];
+    for (const text of ["할일", "할 일", "할일추가", "일추"]) expect(actions(text)).toEqual(["action:bit"]);
+    expect(actions("프로젝 트")).toEqual(["action:node"]);
+    expect(actions("일할")).toBeUndefined();
+  });
+
   it("groups actions, projects, tasks, steps and ideas, and always ends with the add rows", () => {
     const results = [item("idea", "추i"), item("chunk", "추c"), item("bit", "추b"), item("node", "추n")];
     expect(keys({ text: "추", results })).toEqual([
@@ -163,7 +170,10 @@ describe("a row's text", () => {
     expect(markMatches("Tea, tea", "tea")).toEqual([
       { text: "Tea", isMatch: true }, { text: ", ", isMatch: false }, { text: "tea", isMatch: true },
     ]);
-    expect(markMatches("정리", "")).toEqual([{ text: "정리", isMatch: false }]);
+    for (const query of ["", " "]) expect(markMatches("정리", query)).toEqual([{ text: "정리", isMatch: false }]);
+    // With the spaces left out or put in.
+    const marked = [{ text: "할 일", isMatch: true }, { text: " 추가", isMatch: false }];
+    for (const query of ["할일", "할 일"]) expect(markMatches("할 일 추가", query)).toEqual(marked);
     expect(markMatches("İstanbul s", "s")).toEqual([{ text: "İstanbul s", isMatch: false }]);
   });
 });

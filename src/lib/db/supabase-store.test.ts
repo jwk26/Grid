@@ -199,6 +199,9 @@ describe("snapshot store reads over the fixture", () => {
     expect((await supabase.searchAll("  PLAN ")).map((hit) => hit.item.id)).toEqual(ns(70));
     expect((await supabase.searchAll("chunk")).map((hit) => hit.item.id)).toEqual(ns(45, 46, 85));
     expect((await supabase.searchAll("task")).map((hit) => hit.item.id)).toEqual(ns(40, 95));
+    // Spaces do not count, in the title or in the text.
+    expect((await supabase.searchAll("alphatask")).map((hit) => hit.item.id)).toEqual(ns(95));
+    expect((await supabase.searchAll("ta sk")).map((hit) => hit.item.id)).toEqual(ns(40, 95));
     expect(await supabase.searchAll("   ")).toEqual([]);
   });
 

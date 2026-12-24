@@ -1684,7 +1684,7 @@ after; no reference left to the removed files; the user's two stage judgments.
 ### Task 293: [ ] Launcher chips and the parent list
 
 **Files and actions:**
-- `src/components/launcher/` and tests: the chips (action, title, field), `Tab`
+- `src/components/launcher/` and tests: the chips (action, title; the third is gone, user, 2026-12-24), `Tab`
   on an action row, the preview row, 자세히 설정… with `⌘Enter` into Task 291's
   dialogs with the title and the parent filled in, `Backspace` and `Esc` on an
   empty input, the task outside a Grid from its chip and from its add row (Task
@@ -1693,7 +1693,8 @@ after; no reference left to the removed files; the user's two stage judgments.
   projects, 둘러보기, `→` and `←`, search at every level, full Grids dimmed; the
   rule of what may be a parent stays `selectableParentIds`. It takes no launcher
   state, so the create dialog phase can mount it.
-- `src/lib/copy/launcher.ts`: 런처-10 to 런처-16, 만들기-24 (둘러보기 · 홈), 공통-11.
+- `src/lib/copy/launcher.ts`: 런처-10 to 런처-16 but 런처-14, 런처-23,
+  런처-40, 런처-41 (in place of 런처-14 and 공통-11), 만들기-12, 만들기-24 (둘러보기 · 홈), 만들기-27.
 
 **Dependencies:** Task 292.
 

@@ -267,7 +267,7 @@ export function LauncherRowPart({
   return <RowPart {...props} {...rowParts(row, query, text)} isDim={isDim(row)} isSelected={isSelected} type={row.type} />;
 }
 
-/** The step before the input: the action, then a task's title and what is asked for (`data-part="chip"`). */
+/** What is answered already, before the input that asks for the next: the action, then a task's title (`data-part="chip"`). */
 export function LauncherChips({ id, step, text }: { id: string; step: ChipStep; text: LauncherText }) {
   const Icon = ACTION_ICONS[step.kind];
   return (
@@ -277,14 +277,9 @@ export function LauncherChips({ id, step, text }: { id: string; step: ChipStep; 
         <span>{text.actionNames[step.kind]}</span>
       </span>
       {step.title === null ? null : (
-        <>
-          <span data-kind="title" data-part="chip">
-            <span>{step.title}</span>
-          </span>
-          <span data-kind="field" data-part="chip">
-            <span>{text.copy.parentProject}</span>
-          </span>
-        </>
+        <span data-kind="title" data-part="chip">
+          <span>{step.title}</span>
+        </span>
       )}
     </span>
   );

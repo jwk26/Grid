@@ -968,7 +968,7 @@ in it: they store no edit time (user, 2026-12-24).
 **Typing** (P3-2, P3-3): the groups 동작 → 프로젝트 → 할 일 → 단계 → 아이디어,
 each with up to 5 rows and then "{종류} {n}개 더 보기" (런처-37), which shows the
 rest of that group in place; order inside a group: SCHEMA Key Queries, Text
-search. An action joins 동작 when its name contains the query. The matched
+search. An action joins 동작 when its name contains the query. Spaces do not count, in titles and in names: 할일 finds 할 일 추가 and 우유사기 finds 우유 사기 (user, 2026-12-24). The matched
 letters are marked. The rows always belong to the text in the input: `Enter`
 acts on nothing that was found for an earlier text. After the results always come three rows: "'{이름}'
 아이디어로 추가", "… 프로젝트로 추가", "… 할 일로 추가" (안내-3 to 안내-5),
@@ -1012,8 +1012,9 @@ home icon before it, or 상위 프로젝트 고르기 with `Tab` (런처-38).
   the parent list; with none the dialog asks. `Tab` and `⌘↵` pressed in the
   middle of a Hangul syllable act once it has ended (Task 293).
 - A task made outside a Grid needs a parent (R21): after its title, `Enter`
-  turns the title into a chip and the chip 상위 프로젝트 follows, over the
-  parent list. An add row for a task does the same with the query as its title.
+  turns the title into a chip, and the empty input asks 어느 프로젝트에
+  만들까요? (런처-41) over the parent list. A chip is a finished answer and the
+  input what is asked now, so there is no third chip (user, 2026-12-24). An add row for a task does the same with the query as its title.
 
 **Parent list** (P4-4). It lists what the create dialogs may offer as a parent
 ([Quick Capture](#quick-capture--entry-surface-modal--not-a-route), Parent

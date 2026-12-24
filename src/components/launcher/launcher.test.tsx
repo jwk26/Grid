@@ -475,7 +475,8 @@ describe("creating", () => {
     await type("우유 사기");
     fireEvent.click(addRow("할 일"));
     await flush();
-    expect(chips()).toEqual(["할 일 추가", "우유 사기", "상위 프로젝트"]);
+    expect(chips()).toEqual(["할 일 추가", "우유 사기"]);
+    expect(input()).toHaveAttribute("placeholder", "어느 프로젝트에 만들까요?");
     expect(input()).toHaveValue("");
     expect(fake.createItem).not.toHaveBeenCalled();
     expect(useQuickCaptureStore.getState().createDialog).toBeNull();
@@ -583,10 +584,10 @@ describe("a chip", () => {
     await type("우유");
     tap("Enter");
     await flush();
-    expect(chips()).toHaveLength(3);
+    expect(chips()).toHaveLength(2);
     // Held since the text it cleared: no further.
     expect(press(key, { repeat: true })).toBe(false);
-    expect(chips()).toHaveLength(3);
+    expect(chips()).toHaveLength(2);
     expect(tap(key)).toBe(false);
     await flush();
     expect(chips()).toEqual(["할 일 추가"]);
@@ -718,7 +719,7 @@ describe("the parent list", () => {
 
   it.each([["/"], ["/calendar/weekly"], ["/grid/inbox"], ["/trash"]])("follows the title of a task on %s, and makes it in the project chosen", async (pathname) => {
     await askOn(pathname);
-    expect(screen.getByRole("combobox", { name: "프로젝트 검색" })).toHaveFocus();
+    expect(screen.getByRole("combobox", { name: "어느 프로젝트에 만들까요?" })).toHaveFocus();
     expect(names()).toEqual(FIRST);
     expect(selected()).toEqual([FIRST[0]]);
     expect(input()).toHaveAttribute("aria-activedescendant", screen.getByRole("option", { selected: true }).id);
@@ -902,7 +903,7 @@ describe("the parent list", () => {
     fake.isOffline.mockReturnValue(true);
     await askOn();
     tap("Enter");
-    expect(chips()).toHaveLength(3);
+    expect(chips()).toHaveLength(2);
     expect(fake.offline).toHaveBeenCalledExactlyOnceWith("ko");
     fake.isOffline.mockReturnValue(false);
     fake.createItem.mockResolvedValueOnce({ outcome: "no-target" });

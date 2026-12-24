@@ -450,7 +450,10 @@ sidebar Search button open it.
   searched and picked. `⌘Enter` from any chip opens the P4 dialog with the
   title filled. P3-3 and P3-6 both stay (text first, or action first).
   "The typed text" is what is typed after `Tab`: the text that found the
-  action goes (user, 2026-12-24, Task 293).
+  action goes (user, 2026-12-24, Task 293). The second chip "Parent:" is
+  gone too: a chip is a finished answer, so the empty input asks 어느
+  프로젝트에 만들까요? instead (user, 2026-12-24, Task 293). The launcher's
+  search leaves spaces out of account (user, the same day).
 
 ## P4 Add/Edit dialog
 
@@ -506,7 +509,8 @@ sidebar Search button open it.
   system Nodes and trashed or archived Nodes are left out (kind), a Node whose
   Grid is full is dimmed with "Grid is full" (now). Keys: `↑↓`, `Enter`, `→`
   into a Node, `←` back out. The dialog's Parent field and the Cmd+K
-  "Parent:" chip are the same part. Hidden scrollbar with the overflow cue
+  "Parent:" chip are the same part (the chip itself is gone, P3-6; the list
+  stays the same part). Hidden scrollbar with the overflow cue
   (R16).
 - **Dialogs fit the window (user, 2026-11-10; R24):** every dialog keeps its
   title and buttons visible at 1024px wide and on a short laptop height; when

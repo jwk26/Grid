@@ -1053,11 +1053,6 @@
     font-weight: var(--chip-title-weight);
   }
 
-  [data-part="chip"][data-kind="field"] {
-    border-color: hsl(var(--border-strong));
-    background-color: hsl(var(--background));
-  }
-
   /* Inside a project, the parent list's way back. */
   [data-surface="window"] [data-slot="parent-place"] {
     display: flex;

@@ -1784,7 +1784,7 @@
           "press": "Enter"
         },
         {
-          "waitFor": "[data-part=chip][data-kind=field]"
+          "waitFor": "[data-part=chip][data-kind=title]"
         },
         {
           "wait": 300

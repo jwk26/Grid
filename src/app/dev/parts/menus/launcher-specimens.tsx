@@ -112,7 +112,7 @@ export function LauncherSpecimens({ language }: { language: Language }) {
         <div key={index} data-surface="window" className={box} data-specimen={`parent-list-${index}`}>
           <div data-slot="launcher-input">
             <LauncherChips id={`specimen-parent-${index}`} step={{ kind: "bit", title: "배너 시안 만들기" }} text={text} />
-            <input aria-label={text.common.searchProjects} placeholder={text.common.searchProjects} readOnly tabIndex={-1} value="" />
+            <input aria-label={text.copy.whichProject} placeholder={text.copy.whichProject} readOnly tabIndex={-1} value="" />
           </div>
           <div className="p-[6px]">
             <ParentList id={`parent-specimen-${index}`} list={list} onChoose={NOOP} query="" text={text} />

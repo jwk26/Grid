@@ -294,8 +294,9 @@ of the token table below; nothing is guessed ahead of the measurement.
   (`launcher/typing`). A project's row carries `data-c`. The parent list and,
   later, the Ideas page's Explorer search use the same row.
 - **The chips:** `data-part="chip"` with `data-kind` `action` (selected
-  colours), `title` or `field` (probes `launcher/chip`,
-  `launcher/chip-parent`), in `launcher-chips` before the input. The parent
+  colours) or `title` (probes `launcher/chip`, `launcher/chip-parent`), in
+  `launcher-chips` before the input. A chip is a finished answer: the board's
+  third one, 상위 프로젝트, is not built (user, 2026-12-24). The parent
   list's row has `row-into` (the `›`, pressed to go in); inside a project the
   line `parent-place` stands over the list.
 - **The overflow cue:** `data-more` on the scroll part: the fade and the pill
@@ -498,7 +499,7 @@ the "Toast place" setting), `switch` is `data-part="seg"` (user, 2026-12-14,
 | `data-part` | `button` `field` `reason` `check` `radio` `seg` `row` `list` `more` `tag` `count` `due` `timer` `loading` `bar` `item` `popup` `head` `scroll` `title` `close` `zoom` `info` `drop` `well` `sidebar` `signal` `quitbar` `quickadd` `chip` `choice` `candidate` `spot` `backup` `band`; the Archive card's name (`cover` or `drawer`) is settled by the Archive phase |
 | `data-variant` | `normal` `default` `danger` |
 | `data-tone` | `stop` `caution` `note` (alert); `fail` (toast) |
-| `data-kind` | surfaces `launcher` `create` `task` `layer` `calendar` `calendar-list` `tour` `theme` `guide` `account` `place` `loading`; tags `node` `bit` `new`; wells `node` `bit`; chips `action` `title` `field`; `tree` |
+| `data-kind` | surfaces `launcher` `create` `task` `layer` `calendar` `calendar-list` `tour` `theme` `guide` `account` `place` `loading`; tags `node` `bit` `new`; wells `node` `bit`; chips `action` `title`; `tree` |
 | States (present = on) | `data-hot` `data-pressed` `data-focus` `data-disabled` `data-busy` `data-invalid` `data-checked` `data-selected` `data-dim` `data-staged` `data-small` `data-more` `data-done` `data-new` `data-dragging` `data-active` (the focused pane) `data-today` `data-on` `data-paused` (the line timer) |
 | Others | `data-urgency` (values set by the card family phase), `data-tail` (`left` `up` `down` `right`), `data-s` (`ok` `warn` `fail`), `data-sidebar-zone` (`a` `b` `c`), `data-sidebar-key`, `data-sort`, `data-c` (Node colour index) |
 

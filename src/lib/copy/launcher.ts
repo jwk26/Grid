@@ -33,8 +33,8 @@ export interface LauncherCopy {
   deadlineAndPriority: string;
   createKindIn: string;
   removeAction: string;
-  /** The chip that asks for one. */
-  parentProject: string;
+  /** The empty input, once the title is a chip. */
+  whichProject: string;
   createIn: string;
   backToTitle: string;
   title: string;
@@ -71,7 +71,7 @@ export const LAUNCHER_COPY = defineCopy<LauncherCopy>({
   deadlineAndPriority: { ko: "마감 · 중요도", en: "Due date · Priority" },
   createKindIn: { ko: "{이름}에 {종류} 만들기", en: "Create {kind} in {name}" },
   removeAction: { ko: "{이름} 빼기", en: "Remove action" },
-  parentProject: { ko: "상위 프로젝트", en: "Parent project" },
+  whichProject: { ko: "어느 프로젝트에 만들까요?", en: "Which project?" },
   createIn: { ko: "{이름}에 만들기", en: "Create in {name}" },
   backToTitle: { ko: "제목으로", en: "Back to title" },
   title: { ko: "제목", en: "Title" },
@@ -93,7 +93,6 @@ export const LAUNCHER_ROWS: Readonly<Record<string, keyof LauncherCopy>> = {
   "런처-11": "deadlineAndPriority",
   "런처-12": "createKindIn",
   "런처-13": "removeAction",
-  "런처-14": "parentProject",
   "런처-15": "createIn",
   "런처-16": "backToTitle",
   "런처-17": "addTo",
@@ -104,6 +103,7 @@ export const LAUNCHER_ROWS: Readonly<Record<string, keyof LauncherCopy>> = {
   "런처-38": "chooseParent",
   "런처-39": "results",
   "런처-40": "noProjects",
+  "런처-41": "whichProject",
   "만들기-12": "title",
   "만들기-24": "browseHome",
   "만들기-27": "back",

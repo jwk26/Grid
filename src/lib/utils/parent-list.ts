@@ -1,5 +1,6 @@
 import { findCreateCell } from "@/lib/utils/create-placement";
 import { selectableParentIds } from "@/lib/utils/create-target";
+import { comparable } from "@/lib/utils/text-match";
 import { recentItems, sortResults, toQuery, type LauncherItem } from "@/lib/utils/launcher-results";
 import type { Bit, Node } from "@/types";
 
@@ -52,7 +53,7 @@ export function parentSections({ edited, placed }: Parents, place: string | null
   });
   const sections =
     query !== ""
-      ? [section("found", sortResults(edited.filter(({ title }) => title.toLowerCase().includes(query)), query))]
+      ? [section("found", sortResults(edited.filter(({ title }) => comparable(title).includes(comparable(query))), query))]
       : [
           ...(place === null ? [section("recent", edited.slice(0, RECENT_PARENTS))] : []),
           section("browse", placed.filter(({ parentId }) => parentId === place)),

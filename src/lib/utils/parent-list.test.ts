@@ -38,6 +38,7 @@ describe("the parent list", () => {
     expect(list("work", " SITE ")).toEqual([["found", ["found:site", "found:blog"]]]);
     const [{ rows }] = parentSections(readParents(nodes, []), null, "blog");
     expect(rows[0]).toMatchObject({ hasPath: true, project: { path: ["work", "site"] } });
+    expect(list(null, "my siteblog")).toEqual([["found", ["found:blog"]]]);
     expect(list(null, "nothing")).toEqual([]);
   });
 
