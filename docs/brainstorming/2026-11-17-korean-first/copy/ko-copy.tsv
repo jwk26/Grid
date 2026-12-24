@@ -331,8 +331,8 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 만들기-101	만들기 창	창 글			프로젝트는 바꾸기 전 그대로 남아요	프로젝트는 바꾸기 전 그대로 남아요		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node-esc	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 없음 · 확정(user, 2026-12-24)
 만들기-102	만들기 창	창 글			할 일은 바꾸기 전 그대로 남아요	할 일은 바꾸기 전 그대로 남아요		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/options/b4-discard	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 없음 · 확정(user, 2026-12-24)
 만들기-103	만들기 창	단추			버리기	버리기		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node-esc	수정 창에서만 · 만들기 · 아이디어 창은 지우기(만들기-40) · 확정(user, 2026-12-24)
-만들기-104	만들기 창	입력 칸 글			떠오른 생각을 적어 보세요		Jot down a thought		새 제안	Phase 64 Task 302				아이디어 창의 빈 입력 칸 · 후보, 사용자 확정 전
-만들기-105	만들기 창	상태			저장 중…		Saving…		새 제안	Phase 64 Task 302				아이디어 창의 저장 표시(화면 낭독기) · 후보, 사용자 확정 전
+만들기-104	만들기 창	입력 칸 글			떠오른 생각을 적어 보세요	떠오른 생각을 적어 보세요	Jot down a thought	사용자	새 제안	Phase 64 Task 302				아이디어 창의 빈 입력 칸 · 확정(user, 2026-12-24)
+만들기-105	만들기 창	상태			저장 중…	저장 중…	Saving…	사용자	새 제안	Phase 64 Task 302				아이디어 창의 저장 표시(화면 낭독기) · 확정(user, 2026-12-24)
 테마-1	테마 화면	단추		Light	밝게	밝게		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	모드 단추 셋
 테마-2	테마 화면	단추		Dark	어둡게	어둡게		제안	새 제안	화면 파일 글	폭: 지금보다 약 7px 김(자리 88px)	16	http://localhost:5200/#/theme/default/modal	
 테마-3	테마 화면	단추		System	시스템	시스템		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	

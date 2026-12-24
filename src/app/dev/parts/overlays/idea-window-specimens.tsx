@@ -16,8 +16,6 @@ export function IdeaWindowSpecimens() {
   const copy = useScreenCopy(ITEM_WINDOW_COPY);
   const windows = [
     { id: "empty", placeholder: copy.ideaPlaceholder },
-    { id: "b", placeholder: "떠오르는 생각 한 줄" },
-    { id: "c", placeholder: "적어 두기" },
     { id: "refused", placeholder: copy.ideaPlaceholder, text: "세탁소에서 옷 찾아오기", reason: copy.ideaLimit },
   ];
   return (
