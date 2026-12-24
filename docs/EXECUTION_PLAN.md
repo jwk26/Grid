@@ -66,7 +66,7 @@ Execution plan mode: scaled
 > the pre-restore skip), side by side, both closed on 2026-12-24. See
 > [Visual Stage Bundle 3 — Phases 61–62](#visual-stage-bundle-3--phases-6162).
 > Bundle 4 (2026-12-24) is Phases 63 (Tasks 298–299, db lane: the parent's
-> deadline in the same save) and 64 (Tasks 300–302, app lane: project icons and
+> deadline in the same save) and 64 (Tasks 300–302 and 306, app lane: project icons and
 > colours, the idea window), side by side, then 65 (Tasks 303–305, app lane: the
 > create and edit windows); three phases as an exception (user). See
 > [Visual Stage Bundle 4 — Phases 63–65](#visual-stage-bundle-4--phases-6365).
@@ -186,7 +186,7 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Visual stage bundle 1 | `COMPLETED` (2026-12-20) | Phase 57 (Tasks 277–282, app lane) closed and archived (2026-12-20) beside Phase 58 (Tasks 283–284, db lane), closed and archived (2026-12-19); Phase 59 (Task 276) was not created (the Next.js advisory did not apply). The rest of the visual stage is in the [promotion map](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md), planned one bundle at a time. |
 | Visual stage bundle 2 | `COMPLETED` (2026-12-23) | Phase 60 (Tasks 285–290, app lane, no DB phase beside it) closed and archived (2026-12-23); no migration. |
 | Visual stage bundle 3 | `COMPLETED` (2026-12-24) | Phase 61 (Tasks 291–295, app lane; no migration) beside Phase 62 (Tasks 296–297, db lane), both closed and archived (2026-12-24). Bundle 4 follows. |
-| Visual stage bundle 4 | Planned (2026-12-24) | Phase 63 (Tasks 298–299, db lane) and Phase 64 (Tasks 300–302, app lane) wait for nothing and run side by side; Phase 65 (Tasks 303–305, app lane) waits for both. |
+| Visual stage bundle 4 | Planned (2026-12-24) | Phase 63 (Tasks 298–299, db lane) and Phase 64 (Tasks 300–302 and 306, app lane) wait for nothing and run side by side; Phase 65 (Tasks 303–305, app lane) waits for both. |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
 | Data foundations | `COMPLETED` | Tasks 101–105A and authoritative command Tasks 120–126 are accepted and recorded in their phase archives. |
@@ -288,7 +288,7 @@ Visual stage bundle 3, side by side:
 
 Visual stage bundle 4, 63 and 64 side by side, then 65:
   298→299  Phase 63 (db lane)
-  300→301→302  Phase 64 (app lane)
+  300→306→301→302  Phase 64 (app lane)
   →303→304→305  Phase 65 (app lane; after 63 and 64)
 
 Retired Tasks 164/165 and 180–208 are not dependency nodes.
@@ -341,7 +341,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 61 | app | Completed | [Visual stage bundle 3: the launcher, quick add, create toasts, the deepest-level notice](execution-plan/archive/phase-61.md) | 291–295 | Accepted and archived (2026-12-24); no migration; Phase 60 mi-17 and mi-37 closed, mi-14 but for the idea window, mi-29 for the `+`; mi-5, mi-6 and mi-8 to mi-14 carried in `Issues_Deferred.md`. |
 | Phase 62 | db | Completed | [Built-in Nodes off the Grid, and the pre-restore skip](execution-plan/archive/phase-62.md) | 296–297 | Accepted and archived (2026-12-24); two migrations and the backup function on production at the close; MI-1 closed; mi-1 to mi-3 carried in `Issues_Deferred.md`. |
 | Phase 63 | db | Planned | [Visual stage bundle 4: the parent's deadline in the same save](#phase-63--the-parents-deadline-in-the-same-save) | 298–299 | Waits for none; runs beside Phase 64. One migration on production at the close. |
-| Phase 64 | app | Planned | [Visual stage bundle 4: a lint rule, project icons and colours, the idea window](#phase-64--project-icons-and-colours-the-idea-window) | 300–302 | Waits for none; runs beside Phase 63. No migration. |
+| Phase 64 | app | Planned | [Visual stage bundle 4: a lint rule, project icons and colours, the idea window](#phase-64--project-icons-and-colours-the-idea-window) | 300–302, 306 | Waits for none; runs beside Phase 63. No migration. |
 | Phase 65 | app | Planned | [Visual stage bundle 4: the create and edit windows](#phase-65--create-and-edit-windows) | 303–305 | Waits for Phases 63 and 64. No migration. |
 
 ## Theme Realization Task Sets
@@ -1669,8 +1669,8 @@ board's project icons with the picker as a part, the eight project colours, and 
 idea window, with the refusal line and the question before text is lost as parts that
 Phase 65 reuses. 1 scene (`create/scratch`). No migration.
 
-**Task order:** 300 → 301 → 302. Only the order; none needs the code of the one
-before. Three tasks, two user visual judgments planned (301: 1, 302: 1), 4
+**Task order:** 300 → 306 → 301 → 302. Only the order, but for 306, which follows from
+300. Four tasks, two user visual judgments planned (301: 1, 302: 1), 4
 comparisons.
 
 ### Shared rules for every Phase 64 task
@@ -1739,6 +1739,56 @@ run's numbers in the ledger; PLANNING_STANDARD §6's line names the rule.
 
 **Commit message:** `chore(lint): components import only types from the DataStore`.
 
+### Task 306: [ ] Tests on compiled code, the open editor on the Ideas page
+
+Added on 2026-12-24 (user), from the trial of Task 300. It runs before Task 301; its
+number is the next free one, not its place.
+
+**Files and actions:**
+- `vitest.config.ts`, `package.json` and the lockfile: `pnpm test` compiles the app's own
+  files in `src/`, not the tests, with the React Compiler and the options that Next.js
+  gives it, in place of the uncompiled run. Babel is a pinned development dependency of
+  the project, not the copy inside Next.js. (+) One test that fails when the code it runs
+  was not compiled.
+- The 17 tests whose fakes differ from the real hooks (ledger, Task 300):
+  `hierarchy-explorer`, `launcher`, `triage-workspace`, `breakdown-panel` and
+  `status-announcement`. A fake tells React of its change, or gives a new object, as the
+  real hook does; no check is dropped or weakened.
+- MI-1: `src/hooks/use-scratch-breakdowns.ts`, `src/components/triage/triage-workspace.tsx`
+  and tests: the holder of the "being edited" state takes the idea's id and keeps it, so
+  that the compiled app makes one for each idea.
+- mi-2: `src/hooks/use-triage-departure.ts` and what the ways out need
+  (`breakdown-panel.tsx`, `scratch-pool.tsx`, `sidebar.tsx`), with tests: an open title or
+  row editor is left in the same way wherever the focus is, as today when the focus is
+  inside it: typed text is saved first. Four ways out: another idea, 열기 on a toast, a
+  launcher result, the sidebar. The work plan says what a refused save and a conflict do;
+  a behavior that SPEC does not have is a decision request. Not changed: the theme and
+  language buttons and an idea's Move to Trash keep the editor open and unsaved.
+- `CLAUDE.md` (Gates) and PLANNING_STANDARD: `pnpm test` runs the code as the React
+  Compiler compiles it.
+
+**Dependencies:** Task 300.
+
+**Authority:** the user's decisions of 2026-12-24 and the advisory review (ledger, Task
+300); Phase 61 mi-14 (tests on compiled code); PLANNING_STANDARD §6 "A late answer keeps
+to what it was asked about"; SPEC's Inbox and Triage section.
+
+**Visual reference:** none; no look changes.
+
+**Observable acceptance:** on the Ideas page, after a title or a row is emptied and
+another idea is pressed, a complete idea shows that it is complete, and Undo of a placed
+item works; a title typed before a press on the theme button is not lost by any of the
+four ways out; `pnpm test` passes on compiled code, and fails when Phase 61 MI-1's or this
+MI-1's defect is put back, or when the compiling is taken out.
+
+**Verification:** gate; the three failures above shown once each and taken back; tests of
+each way out with the focus inside the editor and outside it, with typed, emptied and
+unchanged text, a refused save, a conflict and offline; the agent's isolated-browser check
+of MI-1 (title and row) and of mi-2 by the four ways; the time of `pnpm test` before and
+after in the ledger, with the functions that the compiler skips.
+
+**Commit message:** `test: run the unit tests on compiled code; fix(triage): one edit state per idea, no lost title`.
+
 ### Task 301: [ ] Project icons, the icon picker as a part, the eight colours
 
 **Files and actions:**
@@ -1778,7 +1828,7 @@ run's numbers in the ledger; PLANNING_STANDARD §6's line names the rule.
   own name (폴더), which the table gives to the default.
 - Catalog specimens of the icons and the picker; `maps/parts.json`.
 
-**Dependencies:** Task 300.
+**Dependencies:** Task 306.
 
 **Authority:** DESIGN_TOKENS "Project icons", "Parts (Phases 64 and 65)" (the icon
 picker), Theme presentation settings; SCHEMA `nodes` (`color`); SPEC Quick add (Default
@@ -2189,16 +2239,16 @@ This register covers every implementation/test path declared by two or more task
 | `global-theme` | `src/app/globals.css` | 129, 138, 140, 141, 143, 144, 147, 148, 150, 151, 153, 154, 157, 160, 162, 176A, 179A, 210, 211; THEMES; feedback lane 241, 243–248; 258 (R3 loop, BK-4 lamp); Phase 57: 279, 281, 282; Phase 61: 292 (the removed windows' width token), 294 (the empty cell under the pointer); Phase 64: 301, 302; Phase 65: 303, 304 (their tokens) |
 | `triage-state` | `src/stores/triage-store.ts`; `src/stores/triage-store.test.ts` | 127, 130, 134, 141, 150, 161, 163, 209, 212, 250; Phase 61: 291 (the idea request) |
 | `triage-preferences` | `src/stores/triage-preferences-store.ts`; `src/stores/triage-preferences-store.test.ts` | 127, 130, 132, 250 |
-| `breakdown-component` | `src/components/triage/breakdown-panel.tsx` | 132, 136, 137, 138, 139, 140, 142, 143, 145, 147, 148, 159, 160, 161, 162, 176A, 179A, 210, 211 (conditional); BREAKDOWN, ARCHIVE, 245, 233 (offline source); Phase 51: 253, 254 |
-| `breakdown-component-test` | `src/components/triage/breakdown-panel.test.tsx` | 101 plus every `breakdown-component` writer; Phase 51: 253, 254 |
-| `workspace-component` | `src/components/triage/triage-workspace.tsx` | 129, 136, 137, 139, 140, 141, 145, 149, 152, 155, 159, 160, 161, 163, 171A, 176A, 179A, 209 (handoff extraction), 210, 212; POOL, BREAKDOWN, STAGING, PLACE, ARCHIVE; 230 (orphan path), 245, 246; Phase 51: 253 (conditional), 254; Phase 61: 291 (the idea request); Phase 64: 302 (the removal panel under an open window) |
-| `workspace-component-test` | `src/components/triage/triage-workspace.test.tsx` | 101 plus every `workspace-component` writer; 230, 245, 246; Phase 51: 253 (conditional), 254; Phase 55: 272; Phase 61: 291; Phase 64: 302 |
+| `breakdown-component` | `src/components/triage/breakdown-panel.tsx` | 132, 136, 137, 138, 139, 140, 142, 143, 145, 147, 148, 159, 160, 161, 162, 176A, 179A, 210, 211 (conditional); BREAKDOWN, ARCHIVE, 245, 233 (offline source); Phase 51: 253, 254; Phase 64: 306 |
+| `breakdown-component-test` | `src/components/triage/breakdown-panel.test.tsx` | 101 plus every `breakdown-component` writer; Phase 51: 253, 254; Phase 64: 306 |
+| `workspace-component` | `src/components/triage/triage-workspace.tsx` | 129, 136, 137, 139, 140, 141, 145, 149, 152, 155, 159, 160, 161, 163, 171A, 176A, 179A, 209 (handoff extraction), 210, 212; POOL, BREAKDOWN, STAGING, PLACE, ARCHIVE; 230 (orphan path), 245, 246; Phase 51: 253 (conditional), 254; Phase 61: 291 (the idea request); Phase 64: 306, 302 (the removal panel under an open window) |
+| `workspace-component-test` | `src/components/triage/triage-workspace.test.tsx` | 101 plus every `workspace-component` writer; 230, 245, 246; Phase 51: 253 (conditional), 254; Phase 55: 272; Phase 61: 291; Phase 64: 306, 302 |
 | `pool-component` | `src/components/triage/scratch-pool.tsx` | 130, 136, 141, 144, 161, 210, 212 (conditional); POOL |
 | `pool-component-test` | `src/components/triage/scratch-pool.test.tsx` | 101 plus every `pool-component` writer |
 | `staging-component` | `src/components/triage/staging-zone.tsx`; `src/components/triage/staging-zone.test.tsx` | 133, 142, 145, 146, 147, 148, 176A; STAGING, 246 |
 | `drag-token` | `src/components/triage/triage-drag-token.tsx`; `src/components/triage/triage-drag-token.test.tsx` | 133, 142; STAGING |
 | `explorer-component` | `src/components/triage/hierarchy-explorer.tsx` | 134, 149–158, 210; EXPLORER, PLACE, 247; Phase 51: 253; Phase 55: 272 |
-| `explorer-component-test` | `src/components/triage/hierarchy-explorer.test.tsx` | 101, 134, 149–158, 210; EXPLORER, PLACE, 247; Phase 51: 253; Phase 55: 272 |
+| `explorer-component-test` | `src/components/triage/hierarchy-explorer.test.tsx` | 101, 134, 149–158, 210; EXPLORER, PLACE, 247; Phase 51: 253; Phase 55: 272; Phase 64: 306 |
 | `explorer-results` | `src/components/triage/grid-explorer-search-results.tsx`; `src/components/triage/grid-explorer-search-results.test.tsx` | 151, 158, 171A (conditional); EXPLORER, PLACE, 247 |
 | `actual-node-card` | `src/components/grid/node-card.tsx` | 155, 156, 157, 179A; EXPLORER, PLACE only after their exact Q01 approval; 247 (Undo slot); Phase 51: 251; Phase 55: 272; Phase 60: 287, 288, 289 |
 | `actual-node-card-test` | `src/components/grid/node-card.test.tsx` | 101, 155, 156, 157, 179A; EXPLORER, PLACE only after their exact Q01 approval; 247 (Undo slot); Phase 51: 251; Phase 60: 287, 288, 289 |
@@ -2206,8 +2256,8 @@ This register covers every implementation/test path declared by two or more task
 | `actual-bit-card-test` | `src/components/grid/bit-card.test.tsx` | 101, 155, 156, 157, 176, 179A; EXPLORER, PLACE only after their exact Q01 approval; 247 (Undo slot); Phase 60: 287, 288, 289 |
 | `theme-realization-test` | `src/components/triage/inbox-triage-theme-realization.test.tsx` | THEMES, 176A, 179A, 210, 211; 166 creates, later writers extend while preserving earlier assertions; 241, 245–247; Phase 57: 281, 282 remove the theme-only assertions of the parts they rebuild |
 | `theme-transition-test` | `src/app/theme-transition.test.ts` | CONFORM, 241; Phase 57: 278 |
-| `breakdown-hook` | `src/hooks/use-scratch-breakdowns.ts` | 132, 136, 137, 245, 232, 233; Phase 51: 254 |
-| `breakdown-hook-test` | `src/hooks/use-scratch-breakdowns.test.tsx` | 101, 132, 136, 137, 245, 232, 233; Phase 51: 254 |
+| `breakdown-hook` | `src/hooks/use-scratch-breakdowns.ts` | 132, 136, 137, 245, 232, 233; Phase 51: 254; Phase 64: 306 |
+| `breakdown-hook-test` | `src/hooks/use-scratch-breakdowns.test.tsx` | 101, 132, 136, 137, 245, 232, 233; Phase 51: 254; Phase 64: 306 |
 | `operation-lock` | `src/hooks/use-triage-operation-lock.ts` | 209; Phase 51: 254 |
 | `operation-lock-test` | `src/hooks/use-triage-operation-lock.test.tsx` | 136, 137, 139, 145, 152, 156, 161, 209; Phase 51: 254 |
 | `inbox-hook` | `src/hooks/use-inbox.ts` | 209, 212 |
@@ -2251,7 +2301,7 @@ This register covers every implementation/test path declared by two or more task
 | `item-menus` | the menu model (`src/lib/menus/*`), the card menu component, `src/components/ui/context-menu.tsx` and tests | Phase 60: 287 creates; 288, 289, 290 extend |
 | `visual-compare-maps` | `scripts/visual-compare/maps/grid.json`, `parts.json`; `scripts/visual-compare/run.mjs` | Phase 57: 277 creates; 281, 282; Phase 60: every task that moves a pairing label, adds a part or adds its scenes (Phase 57 mi-1); 287 adds the right-click step to `run.mjs`; Phase 61: 291 to 295; Phase 64: 301, 302; Phase 65: 303, 304, 305 |
 | `grid-page-hosts` | `src/app/(grid)/page.tsx`; `src/components/layout/node-grid-body.tsx`; `src/components/layout/add-flow-context.tsx` | Phase 60: 287 (the Edit Node dialog fed by the menu), 289 (the empty-cell create by kind; edit mode removed); Phase 61: 291 (`add-flow-context.tsx`, if the owner needs it), 294; Phase 65: 305 (the edit request) |
-| `cross-lane-tooling` | `tsconfig.json`; `vitest.config.ts`; the ESLint config; `package.json` scripts and the Deno pin | 255. The app lane may also touch these; the lane that merges second resolves the conflict when it merges `main`; Phase 64: 300 (the ESLint config) |
+| `cross-lane-tooling` | `tsconfig.json`; `vitest.config.ts`; the ESLint config; `package.json` scripts and the Deno pin | 255. The app lane may also touch these; the lane that merges second resolves the conflict when it merges `main`; Phase 64: 300 (the ESLint config), 306 (`vitest.config.ts`, `package.json`) |
 | `backup-edge` | `supabase/functions/backup/*`; `supabase/functions/_shared/*` and tests | 255 creates; 257, 261; 275; Phase 62: 297 |
 | `backup-client` | `src/lib/backup/backup-client.ts`; `src/hooks/use-backup.ts`; `src/components/layout/backup-button.tsx`; `src/components/layout/backup-dialog.tsx` and tests | 258 creates; 262 extends; 275 |
 | `backup-constants` | `EDGE_REQUEST_TIMEOUT_MS` in `src/lib/constants.ts` (the `cross-lane` row) | 258 |
@@ -2268,9 +2318,9 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** Phases 63 (Task 298) and 64 (Task 300), side by side; then Phase 65 (Task 303). Bundle 5 (from PROMOTION_MAP phase 5, the card family and the task window) is planned by its own `/craft-docs` once this bundle has closed. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
-- **Next unallocated numbers:** Phase 66 / Task 306. Phases 42–65 and
-  Tasks 213–305 are allocated (Phase 59 and Task 276 conditional, not
+- **Next planned implementation phase/task:** Phases 63 (Task 298) and 64 (Task 306), side by side; then Phase 65 (Task 303). Bundle 5 (from PROMOTION_MAP phase 5, the card family and the task window) is planned by its own `/craft-docs` once this bundle has closed. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
+- **Next unallocated numbers:** Phase 66 / Task 307. Phases 42–65 and
+  Tasks 213–306 are allocated (Phase 59 and Task 276 conditional, not
   created; Task 273 removed);
   retired Phases 36–40 and Tasks 180–208 keep their numbers; none may be
   reused for another meaning.

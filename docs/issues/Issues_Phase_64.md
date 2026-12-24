@@ -27,8 +27,8 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 
 ### Current state
 - Status: Accepted
-- Next: the plan entry of the new task before Task 301, for the user's approval
-- Open: MI-1, mi-1, mi-2 (all three for the new task)
+- Next: Task 306 (plan), before Task 301
+- Open: MI-1, mi-1, mi-2 (all three for Task 306)
 
 ### Log
 - Work plan (reviewed by `expert`; its 5 fix-now items are in it):
@@ -60,6 +60,7 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 - Decision: Task 300 accepted (user, 2026-12-24).
 - Decision: one small task before Task 301 takes MI-1, mi-2 and mi-1 (user, 2026-12-24).
 - Decision: `pnpm test` runs on compiled code in place of the uncompiled run, once the 17 tests and MI-1 are fixed in that task (user, 2026-12-24).
+- Decision: the plan entry of that task, Task 306, approved (user, 2026-12-24).
 
 ### Checkpoint
 - Changed: `eslint.config.mjs` (the rule); `use-open-item.ts` (new), `open-item.ts`, `create-toast.ts`, `use-create-item.ts`, `launcher.tsx` and their tests; PLANNING_STANDARD §6, SPEC's file table. No look or behavior changes.
