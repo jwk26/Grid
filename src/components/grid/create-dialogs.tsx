@@ -4,6 +4,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { onGone, startForm, targetOf, type ItemForm, type ItemValues } from "@/components/item-window/item-form";
 import { ItemWindow } from "@/components/item-window/item-window";
+import { RedrawnScreen } from "@/components/layout/redrawn-screen";
+import { DeadlineQuestion } from "@/components/ui/deadline-question";
 import { useCreateItem, type CreateRequest } from "@/hooks/use-create-item";
 import { isNodeAvailable, useRoutedNode, type RoutedNode } from "@/hooks/use-node";
 import { useOpening } from "@/hooks/use-opening";
@@ -11,10 +13,12 @@ import { COMMON_COPY } from "@/lib/copy/common";
 import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
 import { fill, pickCopy } from "@/lib/copy/resource";
 import { getConnectionMonitor } from "@/lib/db/connection";
+import { DeadlineConflictError } from "@/lib/db/write-errors";
 import { reportLateCreateRefusal, showCreateFailed, windowRefusal, type WindowRefusal } from "@/lib/feedback/create-refusal";
 import { reportOfflineWrite } from "@/lib/feedback/offline-write";
 import { gridCell, isFocusFree, returnFocus, type PageCell } from "@/lib/grid-stop";
-import { giveFocusBack } from "@/lib/launcher-open";
+import { dropUnseenAnswers, giveFocusBack } from "@/lib/launcher-open";
+import { afterChoice, agree, extendsParent, mustAsk, sameDue, type Agreement } from "@/lib/utils/deadline-question";
 import { useLocaleStore } from "@/stores/locale-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import type { Node } from "@/types";
@@ -32,6 +36,11 @@ export function CreateDialogs() {
   useEffect(() => close, [close]);
   return shown === null ? null : <CreateWindow key={shown.opening} close={close} isAsked={request === shown} request={shown} />;
 }
+
+/** What a choice changes, as it stood before. */
+type Chosen = Pick<ItemForm, "deadline" | "deadlineAllDay" | "parentId">;
+/** Why it is asked: a choice, which 취소 takes back, or a save, which 상위 마감일 늦추기 goes on with. */
+type Question = { by: "choice"; before: Chosen } | { by: "save"; values: ItemValues; parentId: string | null };
 
 const isGone = (routed: RoutedNode) => routed.status === "missing" || (routed.status === "found" && !isNodeAvailable(routed.node));
 
@@ -61,6 +70,20 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
   const [sentTo, setSentTo] = useState<Node | null>(null);
 
   const isOpen = isAsked && page === openedOn && fate !== "close";
+
+  // The question about the parent's deadline reads the dates as they are now; a chosen parent is read first.
+  const [question, setQuestion] = useState<Question | null>(null);
+  const [agreement, setAgreement] = useState<Agreement | null>(null);
+  const isLater = mustAsk(form, target, agreement);
+  if (question?.by === "choice" && !isLater && (targetId === null || target !== null)) {
+    setQuestion(null);
+    setAgreement(afterChoice(form, target, agreement));
+  }
+  const isAsking = isOpen && !isSaving && question !== null && isLater;
+  // Nobody answers it unseen: the user may still be typing.
+  useEffect(() => {
+    if (isAsking) dropUnseenAnswers();
+  }, [isAsking]);
   const onOver = useEffectEvent(() => {
     // The refusal came with the news that its Grid is gone, so no window is left to read it in.
     if (fate === "close" && refusal?.isTargetGone) showCreateFailed(form.title.trim());
@@ -101,8 +124,27 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
     return result;
   }
 
-  async function submit(values: ItemValues, parentId: string | null) {
+  function change(next: Partial<ItemForm>) {
+    setForm((before) => ({ ...before, ...next }));
+    // Something was changed, so what was refused is no longer what stands here.
+    setRefusal(null);
+    setQuestion(null);
+  }
+  function takeBack() {
+    setQuestion(null);
+    setRefusal(null);
+    if (question?.by === "choice") setForm((now) => ({ ...now, ...question.before }));
+  }
+  function extend() {
+    setAgreement(agree(form, target));
+    setQuestion(null);
+    if (question?.by === "save") void submit(question.values, question.parentId, true);
+  }
+
+  async function submit(values: ItemValues, parentId: string | null, isAgreed = false) {
     if (!isOpen || isSending.current) return;
+    if (!isAgreed && mustAsk(values, target, agreement)) return setQuestion({ by: "save", values, parentId });
+    const extendParent = isAgreed || extendsParent(values, target, agreement);
     const { language } = useLocaleStore.getState();
     if (getConnectionMonitor().isOffline()) return reportOfflineWrite(language);
     // The menu's cell is one of the Grid it was opened on.
@@ -111,7 +153,9 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
     setSaving(true);
     setSentTo(target);
     setRefusal(null);
-    const result = await send(values.kind === "node" ? { ...values, parentId, cell } : { ...values, parentId: parentId ?? "", cell });
+    const result = await send(
+      values.kind === "node" ? { ...values, parentId, cell, extendParent } : { ...values, parentId: parentId ?? "", cell, extendParent },
+    );
     isSending.current = false;
     if (result === null) return;
     setSaving(false);
@@ -123,6 +167,11 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
       return setRefusal({ text: fill(copy.gridFull, { 이름: name, name }), isUnsettled: false });
     }
     if (result.outcome === "no-target") return setRefusal({ text: values.kind === "node" ? copy.noProjectHere : copy.parentGone, isUnsettled: false, isTargetGone: true });
+    if (result.error instanceof DeadlineConflictError) {
+      // The parent's date was changed meanwhile: it is asked with the new one, which can come after the refusal.
+      setAgreement(null);
+      setQuestion({ by: "save", values, parentId });
+    }
     const next = windowRefusal(result.error, values, language);
     if (next?.isUnsettled) setUnsettled({ title: values.title, text: next.text });
     // Its own first item can hold the cell: "try again" would make it twice.
@@ -131,23 +180,39 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
   }
 
   return (
-    <ItemWindow
-      form={form}
-      // Moved in another tab, it can be a level deeper by now.
-      grid={{ id: gridId, level: opened.node === null ? request.grid.level : opened.node.level + 1 }}
-      isGridGone={isGridGone}
-      isOpen={isOpen}
-      isSaving={isSaving}
-      onChange={(next) => {
-        setForm((before) => ({ ...before, ...next }));
-        // Something was changed, so what was refused is no longer what stands here.
-        setRefusal(null);
-      }}
-      onClose={close}
-      onClosed={returnToCell}
-      onSubmit={submit}
-      refusal={refusal?.text ?? null}
-      target={isSaving ? (target ?? sentTo) : target}
-    />
+    <RedrawnScreen>
+      <ItemWindow
+        form={form}
+        // Moved in another tab, it can be a level deeper by now.
+        grid={{ id: gridId, level: opened.node === null ? request.grid.level : opened.node.level + 1 }}
+        isGridGone={isGridGone}
+        isOpen={isOpen}
+        isSaving={isSaving}
+        isAsking={isAsking}
+        onChange={change}
+        onChoose={(next) => {
+          change(next);
+          setQuestion({ by: "choice", before: { deadline: form.deadline, deadlineAllDay: form.deadlineAllDay, parentId: form.parentId } });
+        }}
+        onTimeDone={(before) => {
+          if (sameDue(before, form)) return;
+          // 만들기 may have asked already.
+          setQuestion((now) => now ?? { by: "choice", before: { deadline: before.deadline, deadlineAllDay: before.deadlineAllDay, parentId: form.parentId } });
+        }}
+        onClose={close}
+        onClosed={returnToCell}
+        onSubmit={submit}
+        refusal={isAsking ? null : (refusal?.text ?? null)}
+        target={isSaving ? (target ?? sentTo) : target}
+      />
+      <DeadlineQuestion
+        item={form.deadline === null ? null : { deadline: form.deadline, deadlineAllDay: form.deadlineAllDay }}
+        kind={form.kind}
+        onExtend={extend}
+        onStay={takeBack}
+        open={isAsking}
+        parent={target === null || target.deadline === null ? null : { title: target.title, deadline: target.deadline, deadlineAllDay: target.deadlineAllDay }}
+      />
+    </RedrawnScreen>
   );
 }

@@ -2,7 +2,6 @@ import { createToastRows } from "@/lib/copy/feedback";
 import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
 import { pickCopy } from "@/lib/copy/resource";
 import {
-  DeadlineConflictError,
   WriteOfflineError,
   WriteOutcomeUnknownError,
   WriteRejectedError,
@@ -24,12 +23,6 @@ export function ideaRefusalLine(error: unknown, title: string, language: Languag
   return error instanceof WriteRejectedError && error.rejection.code === "account_limit" ? copy.ideaLimit : copy.notSaved;
 }
 
-/** Until the question about the parent's deadline comes (Task 304). */
-const DEADLINE_STOPGAP = {
-  ko: "상위 프로젝트의 마감일보다 늦어요. 날짜를 바꿔 주세요.",
-  en: "It's due after its parent project. Change the date.",
-} as const;
-
 export type WindowRefusal = {
   text: string;
   /** The item may be there after all. */
@@ -46,7 +39,6 @@ export function windowRefusal(error: unknown, { title, kind }: { title: string; 
   }
   const copy = pickCopy(ITEM_WINDOW_COPY, language);
   const line = (text: string) => ({ text, isUnsettled: false });
-  if (error instanceof DeadlineConflictError) return line(DEADLINE_STOPGAP[language]);
   if (error instanceof WriteRejectedError) {
     const { code } = error.rejection;
     if (code === "account_limit") return line(kind === "node" ? copy.projectLimit : copy.taskLimit);

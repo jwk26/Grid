@@ -25,7 +25,8 @@ import { LAUNCHER_COPY } from "@/lib/copy/launcher";
 import { fill, pickCopy } from "@/lib/copy/resource";
 import { isFocusFree } from "@/lib/grid-stop";
 import { isImeComposing } from "@/lib/locale/composition";
-import { swallowSecondPress } from "@/lib/press";
+import { PRESS_ENDS, swallowSecondPress, whenPressEnds } from "@/lib/press";
+import type { Due } from "@/lib/utils/deadline-question";
 import { projectColorNumber } from "@/lib/utils/project-color";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/stores/locale-store";
@@ -55,11 +56,17 @@ export type ItemWindowProps = {
   /** Once it has closed. */
   onClosed: () => void;
   onChange: (next: Partial<ItemForm>) => void;
+  /** A date, a finished `×` or a parent: what can make the item later than its parent. */
+  onChoose: (next: Partial<ItemForm>) => void;
+  /** The small window for a time closed; `before` is what stood when it opened. */
+  onTimeDone: (before: Due) => void;
+  /** A question of its own lies over it, and holds the focus. */
+  isAsking: boolean;
   onSubmit: (values: ItemValues, parentId: string | null) => void;
 };
 
 /** The create window (SPEC Create and edit windows): one form for a project and a task, over any page. */
-export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, refusal, onClose, onClosed, onChange, onSubmit }: ItemWindowProps) {
+export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, refusal, onClose, onClosed, onChange, onChoose, onTimeDone, isAsking, onSubmit }: ItemWindowProps) {
   const language = useLanguage();
   const common = pickCopy(COMMON_COPY, language);
   const copy = pickCopy(ITEM_WINDOW_COPY, language);
@@ -88,6 +95,8 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
   const windowRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const lastFocused = useRef<HTMLElement | null>(null);
+  /** The same, but nothing of a small window, which is gone by the time a question is answered. */
+  const lastInside = useRef<HTMLElement | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const changeRef = useRef<HTMLButtonElement>(null);
   const [isChanging, setChanging] = useState(false);
@@ -98,8 +107,22 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
 
   function change(next: Partial<ItemForm>) {
     // While it saves, what was sent is what stands here.
-    if (isSaving || !isOpen) return;
-    onChange(next);
+    if (!isSaving && isOpen) onChange(next);
+  }
+  function choose(next: Partial<ItemForm>) {
+    if (!isSaving && isOpen) onChoose(next);
+  }
+  // A press on 만들기 closes the small window first: what the press does comes before the question of a choice.
+  const isPressed = useRef(false);
+  useEffect(() => {
+    const until = new AbortController();
+    const hear = { capture: true, signal: until.signal };
+    window.addEventListener("pointerdown", () => (isPressed.current = true), hear);
+    for (const type of PRESS_ENDS) window.addEventListener(type, () => (isPressed.current = false), hear);
+    return () => until.abort();
+  }, []);
+  function timeDone(before: Due) {
+    void whenPressEnds(() => isPressed.current).then(() => onTimeDone(before));
   }
   function openList() {
     if (isSaving || !isOpen) return;
@@ -113,7 +136,7 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
     if (document.activeElement?.closest('[data-slot="parent-picker"]')) focusNext.current = "change";
   }
   function chooseParent(id: string) {
-    change({ parentId: id });
+    choose({ parentId: id });
     setSearch("");
     setChanging(false);
     focusNext.current = "title";
@@ -145,10 +168,22 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
   }
 
   useHoldFocus({
-    isActive: isOpen,
+    isActive: isOpen && !isAsking,
     windowRef,
     takeBack: () => (lastFocused.current?.isConnected ? lastFocused.current : titleRef.current)?.focus({ preventScroll: true }),
   });
+
+  // Answered, the question leaves the focus where it was, or on what a choice that was taken back leaves open.
+  const askedOver = useRef<{ parentId: string | null } | null>(null);
+  useEffect(() => {
+    const before = askedOver.current;
+    askedOver.current = isAsking ? { parentId } : null;
+    if (isAsking || before === null || !isOpen) return;
+    const last = lastInside.current;
+    if (before.parentId !== parentId) (isListOpen ? searchRef : changeRef).current?.focus();
+    else (last?.isConnected ? last : titleRef.current)?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as it comes and goes
+  }, [isAsking]);
 
   const wasOpen = useRef(false);
   useEffect(() => {
@@ -227,6 +262,7 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
             onEscapeKeyDown={handleEscape}
             onFocus={(event) => {
               lastFocused.current = event.target;
+              if (windowRef.current?.contains(event.target)) lastInside.current = event.target;
             }}
             onKeyDownCapture={handleKeyDown}
             onMouseDown={keepFocus}
@@ -343,7 +379,8 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
                         readOnly={isSaving}
                         variant="window"
                         value={{ deadline: form.deadline, deadlineAllDay: form.deadlineAllDay }}
-                        onChange={change}
+                        onChange={(due, isTyping) => (isTyping ? change(due) : choose(due))}
+                        onTimeDone={timeDone}
                       />
                     </div>
                   </Field>
