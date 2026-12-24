@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
+import { redraw, useRedraw } from "@/hooks/redraw-test-utils";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 import type { ItemWindowProps } from "@/components/item-window/item-window";
@@ -22,7 +23,7 @@ import { GridRuntime } from "./grid-runtime";
 const withHost = (ui: ReactNode) => <>{ui}<CreateDialogs /></>;
 function render(ui: ReactNode) {
   const view = baseRender(withHost(ui));
-  return { ...view, rerender: (next: ReactNode) => view.rerender(withHost(next)) };
+  return { ...view, rerender: (next: ReactNode) => (view.rerender(withHost(next)), redraw()) };
 }
 
 function fullGrid(): Set<string> {
@@ -103,6 +104,7 @@ vi.mock("@/components/grid/deepest-notice", () => ({
 vi.mock("next/navigation", () => ({
   useParams: useParamsMock,
   usePathname: () => {
+    useRedraw();
     const id = (useParamsMock() as { nodeId?: string } | undefined)?.nodeId;
     return id ? `/grid/${id}` : "/";
   },
@@ -150,6 +152,7 @@ vi.mock("@/hooks/use-node", async (importOriginal) => {
     ...actual,
     useNode: useNodeMock,
     useRoutedNode: (id: string) => {
+      useRedraw();
       const forced = useRoutedNodeMock(id);
       const value = useNodeMock(id) as Node | null | undefined;
       if (forced) return forced;
@@ -352,13 +355,13 @@ vi.mock("@/components/item-window/item-window", async () => {
   return {
     ItemWindow: (props: ItemWindowProps) => {
       if (realWindow.on) return <actual.ItemWindow {...props} />;
-      const { isOpen, onSubmit, refusal, request } = props;
+      const { form, grid, isOpen, onSubmit, refusal } = props;
       if (!isOpen) return null;
-      if (request.kind === "bit") {
-        const { title, priority, deadline, deadlineAllDay } = createBitDialogSubmission.current;
+      if (form.kind === "bit") {
+        const { title, priority, deadline, deadlineAllDay, parentId } = createBitDialogSubmission.current;
         const values = { kind: "bit", title: title.trim(), priority, deadline, deadlineAllDay } as const;
         return (
-          <button aria-label="submit-bit" data-error={refusal ?? ""} data-window="" onClick={() => onSubmit(values, request.parentId)} type="button">
+          <button aria-label="submit-bit" data-error={refusal ?? ""} data-parent={form.parentId ?? ""} onClick={() => onSubmit(values, parentId ?? form.parentId)} type="button">
             Submit bit
           </button>
         );
@@ -366,8 +369,8 @@ vi.mock("@/components/item-window/item-window", async () => {
       const { colorHex, title, ...rest } = createNodeDialogSubmission.current;
       const values = { ...rest, kind: "node", title: title.trim(), color: hexToHsl(colorHex) } as const;
       return (
-        <div data-testid="create-node-dialog" data-level={request.grid.level}>
-          <button aria-label="submit-node" onClick={() => onSubmit(values, request.grid.id)} type="button">
+        <div data-testid="create-node-dialog" data-level={grid.level}>
+          <button aria-label="submit-node" onClick={() => onSubmit(values, grid.id)} type="button">
             Submit node
           </button>
           {refusal ? <div role="alert">{refusal}</div> : null}
@@ -376,43 +379,6 @@ vi.mock("@/components/item-window/item-window", async () => {
     },
   };
 });
-
-vi.mock("@/components/grid/create-bit-dialog", () => ({
-  CreateBitDialog: ({
-    defaultParentId,
-    open,
-    onSubmit,
-    requireParent,
-    error,
-  }: {
-    defaultParentId?: string | null;
-    open: boolean;
-    onSubmit: (values: {
-      title: string;
-      icon: string;
-      deadline: number | null;
-      deadlineAllDay: boolean;
-      priority: Bit["priority"];
-      description: string;
-      parentId?: string | null;
-      parentTitle?: string | null;
-    }) => Promise<void>;
-    requireParent?: boolean;
-    error?: string;
-  }) =>
-    open ? (
-      <button
-        aria-label="submit-bit"
-        data-default-parent-id={defaultParentId ?? ""}
-        data-error={error ?? ""}
-        data-require-parent={requireParent ? "true" : "false"}
-        onClick={() => void onSubmit(createBitDialogSubmission.current)}
-        type="button"
-      >
-        Submit bit
-      </button>
-    ) : null,
-}));
 
 vi.mock("@/components/grid/grid-view", () => ({
   GridView: ({ level, parentId }: { level: number; parentId: string }) => (
@@ -922,8 +888,7 @@ describe("GridRuntime", () => {
         fireEvent.click(screen.getByLabelText("entry-create-bit"));
 
         const dialog = screen.getByLabelText("submit-bit");
-        expect(dialog).toHaveAttribute("data-require-parent", "true");
-        expect(dialog).toHaveAttribute("data-default-parent-id", "");
+        expect(dialog).toHaveAttribute("data-parent", "");
         fireEvent.click(dialog);
 
         await waitFor(() => {
@@ -945,7 +910,7 @@ describe("GridRuntime", () => {
       await waitFor(() => {
         expect(screen.getByLabelText("submit-bit")).toHaveAttribute(
           "data-error",
-          "A parent node is required to create a bit.",
+          "이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요.",
         );
       });
       expect(createBitMock).not.toHaveBeenCalled();
@@ -961,12 +926,9 @@ describe("GridRuntime", () => {
       fireEvent.click(screen.getByLabelText("entry-create-bit"));
       fireEvent.click(screen.getByLabelText("submit-bit"));
 
-      await waitFor(() => {
-        expect(screen.getByLabelText("submit-bit")).toHaveAttribute(
-          "data-error",
-          "“Work” has no empty cell. Move or delete an item to make room.",
-        );
-      });
+      // The parent field says it.
+        await waitFor(() => expect(getGridOccupancyMock).toHaveBeenCalled());
+        expect(screen.getByLabelText("submit-bit")).toHaveAttribute("data-error", "");
 
       getGridOccupancyMock.mockResolvedValue(new Set());
       createBitMock.mockRejectedValue(new WriteRejectedError("parent_inactive", { code: "parent_inactive" }));
@@ -975,7 +937,7 @@ describe("GridRuntime", () => {
       await waitFor(() => {
         expect(screen.getByLabelText("submit-bit")).toHaveAttribute(
           "data-error",
-          "Couldn't create “New bit”. “Work” can't hold it.",
+          "이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요.",
         );
       });
     });
@@ -993,7 +955,6 @@ describe("GridRuntime", () => {
       fireEvent.click(screen.getByLabelText("entry-create-bit"));
 
       const dialog = screen.getByLabelText("submit-bit");
-      expect(dialog).toHaveAttribute("data-window");
       fireEvent.click(dialog);
 
       await waitFor(() => {
@@ -1129,40 +1090,6 @@ describe("GridRuntime", () => {
     });
   });
 
-  it("blocks child node creation when the deadline exceeds the parent deadline", async () => {
-    const parentNode = createNode({
-      id: "parent-node",
-      level: 0,
-      deadline: new Date(2026, 3, 20, 0, 0).getTime(),
-      deadlineAllDay: true,
-    });
-
-    createNodeDialogSubmission.current = {
-      title: "  New node  ",
-      icon: "Folder",
-      colorHex: "#ff0000",
-      deadline: new Date(2026, 3, 21, 10, 0).getTime(),
-      deadlineAllDay: false,
-    };
-    useParamsMock.mockReturnValue({ nodeId: parentNode.id });
-    useNodeMock.mockReturnValue(parentNode);
-
-    render(
-      <GridRuntime>
-        <RuntimeProbe />
-      </GridRuntime>,
-    );
-
-    fireEvent.click(screen.getByLabelText("add-at-cell"));
-    fireEvent.click(screen.getByLabelText("submit-node"));
-
-    expect(createNodeMock).not.toHaveBeenCalled();
-    expect(getGridOccupancyMock).not.toHaveBeenCalled();
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "상위 프로젝트의 마감일보다 늦어요. 날짜를 바꿔 주세요.",
-    );
-  });
-
   it("creates a bit directly on leaf grids in the right half", async () => {
     const { findNearestEmptyCell } = await import("@/lib/utils/bfs");
     const leafNode = createNode({ id: "leaf-node", level: 2 });
@@ -1260,22 +1187,15 @@ describe("GridRuntime", () => {
     fireEvent.click(screen.getByLabelText("sidebar-add"));
     fireEvent.click(screen.getByLabelText("entry-create-bit"));
 
-    expect(screen.getByLabelText("submit-bit")).toHaveAttribute(
-      "data-require-parent",
-      "true",
-    );
-    expect(screen.getByLabelText("submit-bit")).toHaveAttribute(
-      "data-default-parent-id",
-      "",
-    );
+    expect(screen.getByLabelText("submit-bit")).toHaveAttribute("data-parent", "");
 
     fireEvent.click(screen.getByLabelText("submit-bit"));
 
     await waitFor(() => {
       expect(createBitMock).toHaveBeenCalledWith({
         title: "Root bit",
-        description: "Root bit description",
-        icon: "Box",
+        description: "",
+        icon: "ListTodo",
         deadline: null,
         deadlineAllDay: false,
         priority: "mid",
@@ -1519,12 +1439,9 @@ describe("GridRuntime", () => {
       fireEvent.click(screen.getByLabelText("entry-create-bit"));
       fireEvent.click(screen.getByLabelText("submit-bit"));
 
-      await waitFor(() => {
-        expect(screen.getByLabelText("submit-bit")).toHaveAttribute(
-          "data-error",
-          "Sprint 4에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요.",
-        );
-      });
+      // The parent field says it.
+        await waitFor(() => expect(getGridOccupancyMock).toHaveBeenCalled());
+        expect(screen.getByLabelText("submit-bit")).toHaveAttribute("data-error", "");
       expect(createBitMock).not.toHaveBeenCalled();
       expect(toastErrorMock).not.toHaveBeenCalled();
     });
@@ -1549,12 +1466,9 @@ describe("GridRuntime", () => {
       fireEvent.click(screen.getByLabelText("entry-create-bit"));
       fireEvent.click(screen.getByLabelText("submit-bit"));
 
-      await waitFor(() => {
-        expect(screen.getByLabelText("submit-bit")).toHaveAttribute(
-          "data-error",
-          `“Projects” has no empty cell. ${NO_ROOM}`,
-        );
-      });
+      // The parent field says it.
+        await waitFor(() => expect(getGridOccupancyMock).toHaveBeenCalled());
+        expect(screen.getByLabelText("submit-bit")).toHaveAttribute("data-error", "");
       expect(getGridOccupancyMock).toHaveBeenCalledWith("selected-parent");
       expect(createBitMock).not.toHaveBeenCalled();
       expect(toastErrorMock).not.toHaveBeenCalled();
@@ -1583,7 +1497,7 @@ describe("GridRuntime", () => {
       await waitFor(() => {
         expect(screen.getByLabelText("submit-bit")).toHaveAttribute(
           "data-error",
-          "Unable to find parent node.",
+          "이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요.",
         );
       });
       expect(toastErrorMock).not.toHaveBeenCalled();

@@ -5,7 +5,8 @@
 
 import { LauncherChips, launcherText, LauncherRowPart } from "@/components/launcher/launcher-row";
 import { ParentList } from "@/components/launcher/parent-list";
-import { chipHints, LauncherFooter, LauncherList, parentHints, rowHints } from "@/components/launcher/launcher";
+import { LauncherFooter } from "@/components/launcher/launcher-footer";
+import { chipHints, LauncherList, parentHints, rowHints } from "@/components/launcher/launcher";
 import { ScrollWithCue } from "@/components/ui/overflow-cue";
 import type { ParentListState } from "@/hooks/use-parent-list";
 import type { Language } from "@/lib/locale/language";

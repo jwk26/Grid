@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import { addDays, isSameDay, isToday, startOfDay, startOfToday } from "date-fns";
 import { Calendar as CalendarIcon, Clock, X } from "lucide-react";
 import { useScreenLanguage } from "@/components/layout/redrawn-screen";
@@ -30,8 +30,11 @@ type DeadlineValue = {
 
 interface DateFirstDeadlinePickerProps {
   value: DeadlineValue;
-  onChange: (value: DeadlineValue) => void;
+  /** `isTyping`: a digit of a time, not a finished choice. */
+  onChange: (value: DeadlineValue, isTyping?: boolean) => void;
   onClear?: () => void;
+  /** The window: a time is given to `onChange` as it is typed, and this hears once that its small window closed. */
+  onTimeDone?: (before: DeadlineValue) => void;
   variant?: "window";
   readOnly?: boolean;
 }
@@ -44,6 +47,9 @@ const popoverClasses = "w-auto rounded-(--date-picker-radius)";
 
 /** Held on, the key that chose a day would press what gets the focus: the button, which opens it again. */
 const dropAnswerRepeats = (event: KeyboardEvent) => dropKeyRepeats(event, (key) => key === "Enter" || key === " " || key === "Escape");
+
+/** The window's time fields take digits alone. */
+const digitsOf = (text: string) => text.replace(/\D/g, "").slice(0, 2);
 
 const on = (value: boolean) => (value ? "" : undefined);
 
@@ -107,6 +113,7 @@ export function DateFirstDeadlinePicker({
   value,
   onChange,
   onClear,
+  onTimeDone,
   variant,
   readOnly = false,
 }: DateFirstDeadlinePickerProps) {
@@ -114,6 +121,7 @@ export function DateFirstDeadlinePicker({
   const [isTimeOpen, setIsTimeOpen] = useState(false);
   const [hour, setHour] = useState("");
   const [minute, setMinute] = useState("");
+  const [beforeTime, setBeforeTime] = useState(value);
   const dateButtonRef = useRef<HTMLButtonElement>(null);
   const timeButtonRef = useRef<HTMLButtonElement>(null);
   const [place, setPlace] = useState<CalendarPlace>({ isBeside: false, isCompact: false, top: 0 });
@@ -176,6 +184,25 @@ export function DateFirstDeadlinePicker({
     setIsDateOpen(false);
   }
 
+  /** The window's time: the fields always say what stands. Without an hour there is none; one alone is on the hour. */
+  function typeTime(nextHour: string, nextMinute: string) {
+    if (readOnly) return;
+    const isTime = nextHour !== "";
+    const minutes = isTime ? nextMinute : "";
+    // What would be no time is not taken, nor a minute before its hour.
+    if (Number(nextHour) > 23 || Number(minutes) > 59) return;
+    setHour(nextHour);
+    setMinute(minutes);
+    const day = getDeadlineDate(value);
+    const deadline = isTime ? new Date(day).setHours(Number(nextHour), Number(minutes), 0, 0) : startOfDay(day).getTime();
+    if (deadline !== value.deadline || value.deadlineAllDay === isTime) onChange({ deadline, deadlineAllDay: !isTime }, true);
+  }
+  function closeTime() {
+    if (!isTimeOpen) return;
+    setIsTimeOpen(false);
+    onTimeDone?.(beforeTime);
+  }
+
   function applyTime(nextHour: string, nextMinute: string): boolean {
     const parsedHour = parseTimePart(nextHour, 23);
     const parsedMinute = parseTimePart(nextMinute, 59);
@@ -205,7 +232,7 @@ export function DateFirstDeadlinePicker({
     if (readOnly) return;
     timeButtonRef.current?.focus({ preventScroll: true });
     onChange({ deadline: startOfDay(getDeadlineDate(value)).getTime(), deadlineAllDay: true });
-    setIsTimeOpen(false);
+    closeTime();
   }
 
   function handleTimeKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -214,23 +241,26 @@ export function DateFirstDeadlinePicker({
     }
 
     event.preventDefault();
+    if (isWindow) return closeTime();
     applyTime(hour, minute);
     setIsTimeOpen(false);
   }
 
   function handleTimeOpenChange(open: boolean) {
     if (open && readOnly) return;
-    setIsTimeOpen(open);
-
-    if (!open) {
-      return;
-    }
+    if (!open) return closeTime();
+    setIsTimeOpen(true);
+    setBeforeTime(value);
 
     const draft = getTimeDraft(value);
     setHour(draft.hour);
     setMinute(draft.minute);
     queueMicrotask(() => hourInputRef.current?.focus());
   }
+
+  /** The window: typing takes the place of what stands there. */
+  const selectAll = isWindow ? (event: FocusEvent<HTMLInputElement>) => event.currentTarget.select() : undefined;
+  const timeInputType = isWindow ? "text" : "number";
 
   const dateTrigger = (
     <PopoverTrigger asChild={true}>
@@ -349,14 +379,16 @@ export function DateFirstDeadlinePicker({
                 inputMode="numeric"
                 max={23}
                 min={0}
+                onFocus={selectAll}
                 onChange={(event) => {
+                  if (isWindow) return typeTime(digitsOf(event.target.value), minute);
                   const nextHour = event.target.value.slice(0, 2);
                   setHour(nextHour);
                   applyTime(nextHour, minute);
                 }}
                 readOnly={readOnly}
                 placeholder="HH"
-                type="number"
+                type={timeInputType}
                 value={hour}
               />
               <span className="text-sm font-medium text-muted-foreground">:</span>
@@ -367,14 +399,16 @@ export function DateFirstDeadlinePicker({
                 inputMode="numeric"
                 max={59}
                 min={0}
+                onFocus={selectAll}
                 onChange={(event) => {
+                  if (isWindow) return typeTime(hour, digitsOf(event.target.value));
                   const nextMinute = event.target.value.slice(0, 2);
                   setMinute(nextMinute);
                   applyTime(hour, nextMinute);
                 }}
                 readOnly={readOnly}
                 placeholder="MM"
-                type="number"
+                type={timeInputType}
                 value={minute}
               />
             </div>

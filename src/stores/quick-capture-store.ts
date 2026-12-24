@@ -12,7 +12,9 @@ export type CreateGrid = { id: string | null; /** Of a project made there. */ le
 /** What a page asks of the one host of the create window (`create-dialogs.tsx`). */
 export type CreateDialogRequest = {
   title?: string;
-  /** The cell that takes the item; without one the owner picks it. */
+  /** Filled in at first; no page sends one before the Calendar's redraw. */
+  due?: { deadline: number; deadlineAllDay: boolean };
+  /** The cell of `grid` that takes the item, as long as it goes there; without one the owner picks it. */
   cell?: GridPosition;
   /** The cell that gets the focus when the window closes; after a create, the one the item landed in. */
   returnTo?: PageCell;
@@ -20,8 +22,8 @@ export type CreateDialogRequest = {
   grid: CreateGrid;
 } & (
   | { kind: "node" }
-  /** `ask`: no parent is known yet. */
-  | { kind: "bit"; parentId: string | "ask"; defaultParentId?: string | null }
+  /** `null`: no parent is known yet, and the window's list asks for one. */
+  | { kind: "bit"; parentId: string | null }
 );
 
 interface QuickCaptureState {

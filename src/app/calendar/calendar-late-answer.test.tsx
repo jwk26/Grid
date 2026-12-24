@@ -63,14 +63,10 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe.each([
-  ["Node", "onNodeCreate"],
-  ["Bit", "onBitCreate"],
-] as const)("a late answer to a %s create", (kind, opener) => {
-  // A task without a parent still has the Create Bit dialog (Task 304).
-  const isWindow = kind === "Node";
-  const title = () => screen.getByLabelText<HTMLInputElement>(isWindow ? "제목" : "Title");
-  const submit = () => screen.getByRole("button", { name: isWindow ? "프로젝트 만들기" : "Create Bit" });
+describe("a late answer to a create", () => {
+  const opener = "onNodeCreate";
+  const title = () => screen.getByLabelText<HTMLInputElement>("제목");
+  const submit = () => screen.getByRole("button", { name: "프로젝트 만들기" });
   const settle = (act_: () => void) =>
     act(async () => {
       act_();
@@ -81,17 +77,17 @@ describe.each([
     fireEvent.change(title(), { target: { value: text } });
     return settle(() => fireEvent.click(submit()));
   };
-  const close = () => fireEvent.click(screen.getByRole("button", { name: isWindow ? "닫기" : "Close" }));
+  const close = () => fireEvent.click(screen.getByRole("button", { name: "닫기" }));
 
   it("leaves the later dialog open, with what was typed, and its own create waiting", async () => {
     render(<CalendarLayout><div /></CalendarLayout>);
     await send("first");
     close();
     await send("second");
-    expect(isWindow ? submit().ariaBusy ?? submit().getAttribute("aria-busy") : String((submit() as HTMLButtonElement).disabled)).toBe("true");
+    expect(submit()).toHaveAttribute("aria-busy", "true");
     await settle(() => answers[0].resolve());
     expect(title()).toHaveValue("second");
-    expect(isWindow ? submit().ariaBusy ?? submit().getAttribute("aria-busy") : String((submit() as HTMLButtonElement).disabled)).toBe("true");
+    expect(submit()).toHaveAttribute("aria-busy", "true");
     await settle(() => answers[1].resolve());
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(refusals()).toEqual([]);

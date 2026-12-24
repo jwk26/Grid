@@ -105,6 +105,7 @@ export const LAUNCHER_ROWS: Readonly<Record<string, keyof LauncherCopy>> = {
   "런처-40": "noProjects",
   "런처-41": "whichProject",
   "만들기-12": "title",
+  "만들기-23": "recent",
   "만들기-24": "browseHome",
   "만들기-27": "back",
   "메뉴-14": "noEmptyCell",

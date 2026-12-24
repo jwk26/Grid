@@ -8,6 +8,7 @@ import { baseEntities } from "@/lib/db/boundary-cases";
 import { PROJECT_COLORS } from "@/lib/constants/color-palette";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { useQuickCaptureStore, type CreateDialogRequest } from "@/stores/quick-capture-store";
+import { onRedraw, redraw, useRedraw } from "@/hooks/redraw-test-utils";
 import { useLocaleStore } from "@/stores/locale-store";
 import type { Node } from "@/types";
 import { CreateDialogs } from "./create-dialogs";
@@ -15,31 +16,43 @@ import { CreateDialogs } from "./create-dialogs";
 // The one host of the create window with the real window, in Korean, the device's language here; the pages that ask are tested beside them.
 
 const page = vi.hoisted(() => ({ path: "/", search: "" }));
-const routed = vi.hoisted(() => ({ current: { status: "pending", node: null } as { status: string; node: unknown } }));
-const nodes = vi.hoisted(() => ({ list: [] as unknown[] }));
+/** The account: every Node by its id, `null` for one that is still being read. */
+const world = vi.hoisted(() => ({ nodes: {} as Record<string, unknown> }));
 const createItem = vi.hoisted(() => vi.fn());
 const refusal = vi.hoisted(() => ({ reportLateCreateRefusal: vi.fn(), showCreateFailed: vi.fn() }));
-vi.mock("next/navigation", () => ({ usePathname: () => page.path, useSearchParams: () => new URLSearchParams(page.search) }));
+vi.mock("next/navigation", () => ({ usePathname: () => (useRedraw(), page.path), useSearchParams: () => (useRedraw(), new URLSearchParams(page.search)) }));
 vi.mock("@/hooks/use-node", async (original) => ({
   ...(await original<object>()),
-  useRoutedNode: (id: string) => (id === "" ? { status: "missing", node: null } : routed.current),
+  useRoutedNode: (id: string) => {
+    useRedraw();
+    const node = world.nodes[id];
+    return node === undefined ? { status: "missing", node: null } : node === null ? { status: "pending", node: null } : { status: "found", node };
+  },
 }));
-const grid = vi.hoisted(() => ({ isFull: false, color: "hsl(16, 65%, 65%)" as string | null }));
-vi.mock("@/hooks/use-grid-full", () => ({ useIsGridFull: () => grid.isFull }));
+vi.mock("@/lib/db/datastore", () => ({
+  liveRead: (read: (store: object) => Promise<unknown>) => ({
+    subscribe: ({ next }: { next: (value: unknown) => void }) => {
+      const isLive = (node: unknown) => node != null && (node as Node).deletedAt === null && (node as Node).archivedAt === null;
+      const run = () => void read({ getAllActiveNodes: async () => Object.values(world.nodes).filter(isLive), getAllActiveBits: async () => [] }).then(next);
+      run();
+      return { unsubscribe: onRedraw(run) };
+    },
+  }),
+}));
+const grid = vi.hoisted(() => ({ full: "" as string | null, color: "hsl(16, 65%, 65%)" as string | null }));
+vi.mock("@/hooks/use-grid-full", () => ({ useIsGridFull: (id: string | null | undefined) => (useRedraw(), id === grid.full) }));
 vi.mock("@/hooks/use-first-color", () => ({ useFirstColor: () => grid.color }));
-vi.mock("@/hooks/use-calendar-data", () => ({ useCalendarData: () => ({ nodes: nodes.list }) }));
-vi.mock("@/hooks/use-breadcrumb-chain", () => ({ useBreadcrumbChain: () => [] }));
 vi.mock("@/hooks/use-create-item", () => ({ useCreateItem: () => createItem }));
 vi.mock("@/lib/feedback/create-refusal", async (original) => ({ ...(await original<object>()), ...refusal }));
 
-const work: Node = { ...baseEntities.node, id: "work", title: "Work", level: 1 };
+const work: Node = { ...baseEntities.node, id: "work", title: "Work", level: 1, deadline: null };
+const trip: Node = { ...work, id: "trip", title: "여행", level: 0, x: 3 };
 const ui = <StrictMode><CreateDialogs /></StrictMode>;
 let view: ReturnType<typeof render>;
 const ask = (request: CreateDialogRequest, opener: Element | null = null) => act(() => useQuickCaptureStore.getState().openCreateDialog(request, opener));
-const again = () => view.rerender(<StrictMode><CreateDialogs /></StrictMode>);
+const again = redraw;
 const dialog = () => screen.queryByRole("dialog");
 const title = () => screen.getByLabelText<HTMLTextAreaElement>("제목");
-const oldTitle = () => screen.getByLabelText<HTMLInputElement>("Title");
 const button = (name: string) => screen.getByRole("button", { name });
 const type = (value: string) => fireEvent.change(title(), { target: { value } });
 const enter = (init: object = {}) => settle(() => void fireEvent.keyDown(title(), { key: "Enter", ...init }));
@@ -57,9 +70,8 @@ const task: CreateDialogRequest = { kind: "bit", grid: inWork, parentId: "work" 
 beforeEach(() => {
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   Object.assign(page, { path: "/trash", search: "" });
-  routed.current = { status: "found", node: work };
-  nodes.list = [work];
-  Object.assign(grid, { isFull: false, color: "hsl(16, 65%, 65%)" });
+  world.nodes = { work, trip };
+  Object.assign(grid, { full: "" as string | null, color: "hsl(16, 65%, 65%)" });
   useLocaleStore.setState({ language: "ko" });
   createItem.mockResolvedValue({ outcome: "created", id: "x", cell: { x: 0, y: 0 } } satisfies CreateOutcome);
   view = render(ui);
@@ -112,21 +124,6 @@ describe("what a request fills in", () => {
     expect(requests()).toMatchObject([{ kind: "bit", title: "우유", parentId: "work", priority: null }]);
   });
 
-  it("asks for a parent in the old dialog, the default chosen, while none is known", () => {
-    ask({ kind: "bit", grid: HOME, parentId: "ask", defaultParentId: "work" });
-    expect(oldTitle()).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Change" })).toBeInTheDocument();
-  });
-
-  it("keeps the default parent when the Nodes came only after the page was drawn", () => {
-    nodes.list = [];
-    again();
-    nodes.list = [work];
-    again();
-    ask({ kind: "bit", grid: HOME, parentId: "ask", defaultParentId: "work" });
-    expect(screen.getByRole("button", { name: "Change" })).toBeInTheDocument();
-  });
-
   it("starts empty for a second request like the first", () => {
     ask(home);
     type("typed");
@@ -165,6 +162,7 @@ describe("the two kinds", () => {
   });
 
   it("dim the project side at the deepest level with its reason, and the arrows pass over it", () => {
+    world.nodes.work = { ...work, level: 2 };
     ask({ kind: "bit", grid: { id: "work", level: 3 }, parentId: "work" });
     expect(side("프로젝트")).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByRole("radiogroup", { name: "종류" })).toHaveAccessibleDescription("이미 가장 깊은 층이에요");
@@ -220,12 +218,12 @@ describe("what 만들기 does", () => {
     createItem.mockReturnValue(new Promise<CreateOutcome>((resolve) => (answer = resolve)));
     ask({ ...task, title: "우유" });
     await enter();
-    grid.isFull = true;
+    grid.full = "work";
     again();
     expect(screen.queryByText(/빈 칸이 없어요/)).toBeNull();
     await settle(() => answer({ outcome: "refused", place: "Work", error: new Error("x") }));
     act(() => type("우유 둘"));
-    expect(screen.getByRole("alert")).toHaveTextContent("Work에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요.");
+    expect(screen.getByRole("alert")).toHaveTextContent("빈 칸이 없어요. 다른 프로젝트를 골라 주세요.");
     expect(make()).toHaveAttribute("aria-disabled", "true");
   });
 
@@ -277,19 +275,19 @@ describe("closing without creating", () => {
   });
 
   it.each([
-    ["is missing", { status: "missing", node: null }],
-    ["is in Trash", { status: "found", node: { ...work, deletedAt: 1 } }],
-    ["is archived", { status: "found", node: { ...work, archivedAt: 1 } }],
+    ["is missing", undefined],
+    ["is in Trash", { ...work, deletedAt: 1 }],
+    ["is archived", { ...work, archivedAt: 1 }],
   ])("closes when the Node it would create in %s", (_label, state) => {
     ask({ kind: "node", grid: inWork });
     expect(dialog()).not.toBeNull();
-    routed.current = state;
+    world.nodes.work = state;
     again();
     expect(dialog()).toBeNull();
   });
 
   it("stays open while that Node is still being read", () => {
-    routed.current = { status: "pending", node: null };
+    world.nodes.work = null;
     ask({ kind: "node", grid: inWork });
     expect(dialog()).not.toBeNull();
   });
@@ -325,7 +323,6 @@ describe("a refusal", () => {
   const UNSETTLED = "'우유'가 저장됐는지 확인하지 못했어요.";
 
   it.each<[string, CreateOutcome, string]>([
-    ["a full Grid", { outcome: "full", place: "Work" }, "Work에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요."],
     ["a Node that is gone", { outcome: "no-target" }, "이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요."],
     ["a target that cannot hold it", rejected("parent_inactive"), "이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요."],
     ["the task limit", rejected("account_limit", "bits"), "할 일이 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요."],
@@ -431,8 +428,187 @@ it.each(["취소", "닫기"])("a held Enter on %s closes it and presses nothing 
   opener.remove();
 });
 
-it("says that the Grid is full before anything is typed", () => {
-  grid.isFull = true;
+it("says that the Grid is full before anything is typed, each kind in its own place", () => {
+  grid.full = "work";
   ask(task);
-  expect(screen.getByRole("alert")).toHaveTextContent("Work에 빈 칸이 없어요.");
+  expect(screen.getByRole("alert")).toHaveTextContent("빈 칸이 없어요. 다른 프로젝트를 골라 주세요.");
+  fireEvent.click(screen.getByRole("radio", { name: "프로젝트" }));
+  expect(screen.getAllByRole("alert").map(({ textContent }) => textContent)).toEqual(["Work에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요."]);
+});
+
+describe("the parent field", () => {
+  const search = () => screen.queryByRole<HTMLInputElement>("combobox", { name: "프로젝트 검색" });
+  const rows = () => screen.getAllByRole("option").map((row) => row.getAttribute("aria-label"));
+  const press = (key: string, init: object = {}) => settle(() => void fireEvent.keyDown(document.activeElement!, { key, ...init }));
+  const open = (request: CreateDialogRequest) => settle(() => useQuickCaptureStore.getState().openCreateDialog(request));
+  const noParent: CreateDialogRequest = { kind: "bit", grid: HOME, parentId: null };
+
+  it("is the open list without a parent, the title first, and on the Calendar its search", async () => {
+    await open(noParent);
+    expect(title()).toHaveFocus();
+    expect(search()).toBeInTheDocument();
+    act(() => useQuickCaptureStore.getState().closeCreateDialog());
+    page.path = "/calendar/weekly";
+    again();
+    await open({ ...noParent, title: "우유" });
+    expect(search()).toHaveFocus();
+    act(() => useQuickCaptureStore.getState().closeCreateDialog());
+    await open({ kind: "bit", grid: HOME, parentId: "work" });
+    expect(title()).toHaveFocus();
+  });
+
+  it("takes a title and three presses of Enter to make one task", async () => {
+    await open(noParent);
+    type("우유");
+    await press("Enter");
+    expect(search()).toHaveFocus();
+    await press("Enter");
+    expect(title()).toHaveFocus();
+    expect(title().selectionStart).toBe(2);
+    await press("Enter", { repeat: true });
+    expect(createItem).not.toHaveBeenCalled();
+    fireEvent.keyUp(document.activeElement!, { key: "Enter" });
+    await press("Enter");
+    expect(requests()).toHaveLength(1);
+    expect(requests()[0]).toMatchObject({ kind: "bit", title: "우유", parentId: expect.stringMatching(/work|trip/) });
+  });
+
+  it("changes the parent, marks the present one in both groups, and drops the menu's cell, not the focus's", async () => {
+    const cell = document.body.appendChild(document.createElement("div"));
+    cell.dataset.gridPage = "work";
+    cell.innerHTML = '<div data-grid-cell="4,3" tabindex="-1"></div>';
+    page.path = "/grid/work";
+    again();
+    const at = { cell: { x: 4, y: 3 }, returnTo: { page: "work", x: 4, y: 3 } };
+    await open({ ...task, title: "우유", ...at });
+    await settle(() => fireEvent.click(button("변경")));
+    expect(search()).toHaveFocus();
+    expect(rows().filter((name) => name?.includes("현재"))).toHaveLength(2);
+    await settle(() => fireEvent.click(screen.getAllByRole("option", { name: /^여행/ })[0]));
+    expect(search()).toBeNull();
+    expect(title()).toHaveFocus();
+    await enter();
+    expect(requests()).toMatchObject([{ parentId: "trip", cell: undefined }]);
+    await waitFor(() => expect(cell.firstElementChild).toHaveFocus());
+    cell.remove();
+  });
+
+  it("gives the cell back with the first parent, and to a project", async () => {
+    const at = { cell: { x: 4, y: 3 } };
+    for (const kind of ["할 일", "프로젝트"]) {
+      await open({ ...task, title: "우유", ...at });
+      await settle(() => fireEvent.click(button("변경")));
+      await settle(() => fireEvent.click(screen.getAllByRole("option", { name: /^여행/ })[0]));
+      if (kind === "할 일") {
+        await settle(() => fireEvent.click(button("변경")));
+        await settle(() => fireEvent.click(screen.getAllByRole("option", { name: /^Work/ })[0]));
+      } else fireEvent.click(screen.getByRole("radio", { name: kind }));
+      await enter();
+      expect(requests().at(-1)).toMatchObject({ parentId: "work", ...at });
+    }
+  });
+
+  it("closes only its list with Esc, and without a parent the window", async () => {
+    await open(task);
+    await settle(() => fireEvent.click(button("변경")));
+    await press("Escape");
+    expect(search()).toBeNull();
+    expect(button("변경")).toHaveFocus();
+    act(() => useQuickCaptureStore.getState().closeCreateDialog());
+    await open(noParent);
+    act(() => search()!.focus());
+    await press("Escape");
+    expect(dialog()).toBeNull();
+  });
+
+  it("reads a chosen parent that went away as none, and asks again with the title kept", async () => {
+    await open({ kind: "bit", grid: HOME, parentId: "work", title: "우유" });
+    act(() => button("변경").focus());
+    world.nodes.work = { ...work, deletedAt: 1 };
+    await settle(again);
+    expect(title()).toHaveValue("우유");
+    expect(search()).toHaveFocus();
+    expect(rows().every((name) => name?.startsWith("여행"))).toBe(true);
+    world.nodes.work = work;
+    await settle(again);
+    expect(search()).toBeInTheDocument();
+  });
+
+  it("stands as it was sent while a save runs", async () => {
+    let answer = (() => {}) as (outcome: CreateOutcome) => void;
+    createItem.mockReturnValue(new Promise<CreateOutcome>((resolve) => (answer = resolve)));
+    await open({ kind: "bit", grid: HOME, parentId: "work", title: "우유" });
+    await enter();
+    world.nodes.work = undefined;
+    await settle(again);
+    expect(search()).toBeNull();
+    expect(screen.getByText("Work")).toBeInTheDocument();
+    await settle(() => answer({ outcome: "no-target" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요.");
+    expect(search()).toBeInTheDocument();
+  });
+
+  it("stays when the opened Grid goes away while the task goes elsewhere, its project side dimmed", async () => {
+    await open({ ...task, title: "우유", parentId: "trip" });
+    world.nodes.work = { ...work, archivedAt: 1 };
+    await settle(again);
+    expect(title()).toHaveValue("우유");
+    expect(screen.getByRole("radio", { name: "프로젝트" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("radiogroup", { name: "종류" })).toHaveAccessibleDescription("이 프로젝트는 열 수 없어요");
+  });
+
+  it("tells a refusal by its toast when it finds the opened Grid gone", async () => {
+    createItem.mockResolvedValue({ outcome: "no-target" });
+    await open({ ...task, title: "우유" });
+    await enter();
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    world.nodes.work = undefined;
+    await settle(again);
+    expect(dialog()).toBeNull();
+    expect(refusal.showCreateFailed).toHaveBeenCalledExactlyOnceWith("우유");
+  });
+
+  it("does not tell a save that could not be confirmed as failed when the Grid goes away after it", async () => {
+    createItem.mockResolvedValue({ outcome: "refused", place: "Work", error: new WriteOutcomeUnknownError(null) });
+    await open({ ...task, title: "우유" });
+    await enter();
+    world.nodes.work = undefined;
+    await settle(again);
+    expect(dialog()).toBeNull();
+    expect(refusal.showCreateFailed).not.toHaveBeenCalled();
+  });
+
+  it("tells a parent that filled up once, by its field, after a refusal too", async () => {
+    createItem.mockResolvedValue({ outcome: "refused", place: "Work", error: new WriteRejectedError("x", { code: "cell_taken" }) });
+    await open({ ...task, title: "우유" });
+    await enter();
+    grid.full = "work";
+    await settle(again);
+    expect(screen.getAllByRole("alert").map(({ textContent }) => textContent)).toEqual(["빈 칸이 없어요. 다른 프로젝트를 골라 주세요."]);
+  });
+
+  it("gives 변경 the focus when Esc closes the list from anywhere in it", async () => {
+    await open(task);
+    await settle(() => fireEvent.click(button("변경")));
+    act(() => document.querySelector<HTMLElement>('[data-slot="parent-box"] [data-slot="scroll-viewport"]')!.focus());
+    await press("Escape");
+    expect(button("변경")).toHaveFocus();
+  });
+
+  it("makes nothing in the present parent while another is searched for", async () => {
+    await open({ ...task, title: "우유" });
+    await settle(() => fireEvent.click(button("변경")));
+    fireEvent.change(search()!, { target: { value: "여행" } });
+    await enter({ metaKey: true });
+    expect(createItem).not.toHaveBeenCalled();
+    expect(search()).toHaveFocus();
+  });
+
+  it("closes the list of 변경 with the kind", async () => {
+    await open(task);
+    await settle(() => fireEvent.click(button("변경")));
+    fireEvent.click(screen.getByRole("radio", { name: "프로젝트" }));
+    fireEvent.click(screen.getByRole("radio", { name: "할 일" }));
+    expect(search()).toBeNull();
+  });
 });

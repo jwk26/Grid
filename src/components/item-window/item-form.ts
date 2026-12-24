@@ -13,6 +13,8 @@ export type Priority = Bit["priority"];
 export type ItemForm = {
   kind: ItemKind;
   title: string;
+  /** The project of a task, kept apart from the Grid a project goes into; `null` until one is chosen. */
+  parentId: string | null;
   icon: string;
   /** As stored; `null` until one is chosen or the first is known. */
   color: string | null;
@@ -21,17 +23,50 @@ export type ItemForm = {
   deadlineAllDay: boolean;
 };
 
-export const startForm = ({ kind, title = "", color = null }: { kind: ItemKind; title?: string; color?: string | null }): ItemForm => ({
+export type StartValues = {
+  kind: ItemKind;
+  title?: string;
+  parentId?: string | null;
+  color?: string | null;
+  due?: { deadline: number; deadlineAllDay: boolean };
+};
+
+export const startForm = ({ kind, title = "", parentId = null, color = null, due }: StartValues): ItemForm => ({
   kind,
   title: oneLine(title),
+  parentId,
   icon: DEFAULT_PROJECT_ICON,
   color,
   priority: null,
-  deadline: null,
-  deadlineAllDay: false,
+  deadline: due?.deadline ?? null,
+  deadlineAllDay: due?.deadlineAllDay ?? false,
 });
 
 export const switchKind = (form: ItemForm, kind: ItemKind): ItemForm => ({ ...form, kind });
+
+/** Where the item goes: a task into its parent, a project into the Grid the window was opened on; `null` is Home. */
+export const targetOf = ({ kind, parentId }: Pick<ItemForm, "kind" | "parentId">, gridId: string | null): string | null =>
+  kind === "node" ? gridId : parentId;
+
+type GoneInput = {
+  form: Pick<ItemForm, "kind" | "parentId">;
+  gridId: string | null;
+  /** The Grid it was opened on cannot be opened any more. */
+  isGridGone: boolean;
+  isParentGone: boolean;
+  isSaving: boolean;
+};
+
+/**
+ * What a Grid that went away does to the window (SPEC Closing): it closes when its item would go there; a chosen
+ * parent reads as none, but stands as it was sent while a save runs.
+ */
+export function onGone({ form, gridId, isGridGone, isParentGone, isSaving }: GoneInput): "stay" | "close" | "no-parent" {
+  // The two are read apart, also when they are one project.
+  const isOpenedGone = isGridGone || (isParentGone && gridId !== null && form.parentId === gridId);
+  if (isOpenedGone && targetOf(form, gridId) === gridId) return "close";
+  return isParentGone && form.parentId !== null && !isSaving ? "no-parent" : "stay";
+}
 
 /** A line break never enters a title; a pasted one is a space. */
 export const oneLine = (text: string): string => text.replace(/[\r\n]+/g, " ");

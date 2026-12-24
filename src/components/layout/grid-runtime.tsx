@@ -213,7 +213,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     const at = cell && { cell, returnTo: { page: gridPage(nodeId), ...cell } };
     const target = createTarget ?? { parentId: nodeId, level: displayLevel, requireParent: false };
     const grid = { id: target.parentId, level: target.level };
-    const parentId = target.requireParent || target.parentId === null ? "ask" : target.parentId;
+    const parentId = target.requireParent ? null : target.parentId;
     openCreateDialog(kind === "node" ? { kind, grid, ...at } : { kind, grid, parentId, ...at }, cell ? null : document.querySelector(ADD_BUTTON));
   }
 

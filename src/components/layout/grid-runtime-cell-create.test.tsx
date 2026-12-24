@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { createToastRows } from "@/lib/copy/feedback";
+import { redraw, useRedraw } from "@/hooks/redraw-test-utils";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useAddFlow } from "./add-flow-context";
 import { CreateDialogs } from "@/components/grid/create-dialogs";
@@ -14,7 +15,7 @@ import { GridRuntime } from "./grid-runtime";
 const withHost = (ui: ReactNode) => <>{ui}<CreateDialogs /></>;
 function render(ui: ReactNode) {
   const view = baseRender(withHost(ui));
-  return { ...view, rerender: (next: ReactNode) => view.rerender(withHost(next)) };
+  return { ...view, rerender: (next: ReactNode) => (view.rerender(withHost(next)), redraw()) };
 }
 
 // The create that an empty cell's menu starts, with the real window: where the focus goes afterwards, and
@@ -33,7 +34,7 @@ const parent = { ...baseEntities.node, id: "p", title: "Plans", level: 0, deadli
 
 vi.mock("next/navigation", () => ({
   useParams: () => ({ nodeId: page.id }),
-  usePathname: () => `/grid/${page.id}`,
+  usePathname: () => (useRedraw(), `/grid/${page.id}`),
   useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));

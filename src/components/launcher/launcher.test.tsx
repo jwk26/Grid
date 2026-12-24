@@ -216,7 +216,7 @@ describe("the launcher, empty", () => {
     press("ArrowDown");
     press("ArrowDown");
     press("Enter");
-    expect(useQuickCaptureStore.getState().createDialog).toMatchObject({ kind: "bit", parentId: "ask" });
+    expect(useQuickCaptureStore.getState().createDialog).toMatchObject({ kind: "bit", parentId: null });
     expect(useQuickCaptureStore.getState().createDialog).not.toHaveProperty("defaultParentId");
   });
 });
@@ -650,7 +650,7 @@ describe("a chip", () => {
     await chipOn("/trash");
     await type("배너");
     tap("Enter", { ctrlKey: true });
-    expect(dialog()).toMatchObject({ kind: "bit", parentId: "ask", title: "배너", grid: { id: null, level: 0 } });
+    expect(dialog()).toMatchObject({ kind: "bit", parentId: null, title: "배너", grid: { id: null, level: 0 } });
     expect(fake.createItem).not.toHaveBeenCalled();
   });
 
@@ -857,7 +857,7 @@ describe("the parent list", () => {
     await askOn();
     expect(screen.getByRole("status")).toHaveTextContent("아직 프로젝트가 없어요");
     tap("Enter", { metaKey: true });
-    expect(dialog()).toMatchObject({ kind: "bit", parentId: "ask", title: "우유" });
+    expect(dialog()).toMatchObject({ kind: "bit", parentId: null, title: "우유" });
   });
 
   it("lets the second press of a double click that made the task reach nothing behind it, nor one on what opened it", async () => {

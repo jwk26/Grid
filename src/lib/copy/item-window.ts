@@ -47,6 +47,20 @@ export interface ItemWindowCopy {
   gridFull: string;
   hour: string;
   minute: string;
+  change: string;
+  move: string;
+  choose: string;
+  current: string;
+  parentFull: string;
+  allDay: string;
+  dueConflict: string;
+  laterThanParent: string;
+  thisTask: string;
+  thisProject: string;
+  parentNamed: string;
+  askExtend: string;
+  keepParentDue: string;
+  extendParentDue: string;
 }
 
 export const ITEM_WINDOW_COPY = defineCopy<ItemWindowCopy>({
@@ -100,6 +114,21 @@ export const ITEM_WINDOW_COPY = defineCopy<ItemWindowCopy>({
   gridFull: { ko: "{이름}에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요.", en: "No empty cells in {name}. Move or delete an item." },
   hour: { ko: "시", en: "Hour" },
   minute: { ko: "분", en: "Minute" },
+  change: { ko: "변경", en: "Change" },
+  move: COMMON_COPY.move,
+  choose: { ko: "선택", en: "Choose" },
+  current: { ko: "현재", en: "Current" },
+  parentFull: { ko: "빈 칸이 없어요. 다른 프로젝트를 골라 주세요.", en: "No empty cells. Choose another project." },
+  allDay: { ko: "종일", en: "All day" },
+  dueConflict: { ko: "마감일 충돌", en: "Due date conflict" },
+  /** The date stands out, so its slot is drawn apart; on the same day it has its time. */
+  laterThanParent: { ko: "마감일이 상위 프로젝트의 마감({날짜})보다 늦게 설정되어 있어요", en: "This is due after its parent project ({date})" },
+  thisTask: { ko: "이 할 일", en: "This task" },
+  thisProject: { ko: "이 프로젝트", en: "This project" },
+  parentNamed: { ko: "{이름} (상위)", en: "{name} (parent)" },
+  askExtend: { ko: "상위 프로젝트의 마감일도 함께 늦출까요?", en: "Move the parent project's due date too?" },
+  keepParentDue: COMMON_COPY.cancel,
+  extendParentDue: { ko: "상위 마감일 늦추기", en: "Move parent's due date" },
 });
 
 /** Each moved row and its key. */
@@ -146,4 +175,19 @@ export const ITEM_WINDOW_ROWS: Readonly<Record<string, keyof ItemWindowCopy>> = 
   "만들기-108": "hour",
   "만들기-109": "minute",
   "만들기-110": "noProjectHere",
+  "만들기-21": "change",
+  "만들기-25": "move",
+  "만들기-26": "choose",
+  "만들기-29": "current",
+  "만들기-91": "parentFull",
+  "만들기-20": "allDay",
+  "만들기-37": "parentNamed",
+  "만들기-111": "thisProject",
+  "할일창-1": "laterThanParent",
+  "할일창-2": "thisTask",
+  "할일창-3": "parentNamed",
+  "할일창-10": "dueConflict",
+  "할일창-11": "askExtend",
+  "할일창-12": "keepParentDue",
+  "할일창-13": "extendParentDue",
 };

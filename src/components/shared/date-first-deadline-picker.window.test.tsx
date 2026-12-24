@@ -110,4 +110,69 @@ describe("the deadline row of the window", () => {
     expect(last()).toEqual({ deadline: today().getTime(), deadlineAllDay: true });
     expect(button("시간")).toBeInTheDocument();
   });
+
+  describe("the small window for a time", () => {
+    const done = vi.fn();
+    const open = async (start: Value) => {
+      function Timed() {
+        const [value, setValue] = useState(start);
+        return (
+          <RedrawnScreen>
+            <DateFirstDeadlinePicker variant="window" value={value} onTimeDone={done} onChange={(next, isTyping) => { changes(next, isTyping); setValue(next); }} />
+          </RedrawnScreen>
+        );
+      }
+      done.mockClear();
+      render(<Timed />);
+      fireEvent.click(button(start.deadlineAllDay ? "시간" : /오전|오후/));
+      await screen.findByLabelText("시");
+    };
+    const field = (name: string) => screen.getByLabelText<HTMLInputElement>(name);
+    const type = (name: string, value: string) => fireEvent.change(field(name), { target: { value } });
+    const day = (): Value => ({ deadline: today().getTime(), deadlineAllDay: true });
+    const timed = (hour: number, minute = 0): Value => ({ deadline: today().setHours(hour, minute), deadlineAllDay: false });
+
+    it("takes an hour alone as on the hour, and says each digit as typing", async () => {
+      await open(day());
+      type("시", "9");
+      expect(changes).toHaveBeenLastCalledWith(timed(9), true);
+      type("분", "3");
+      type("분", "30");
+      expect(last()).toEqual(timed(9, 30));
+    });
+
+    it("takes no minute before its hour, no 25, no 75 and no letter", async () => {
+      await open(day());
+      type("분", "3");
+      expect(field("분")).toHaveValue("");
+      type("시", "2");
+      type("시", "25");
+      expect(field("시")).toHaveValue("2");
+      type("분", "7");
+      type("분", "75");
+      expect(field("분")).toHaveValue("7");
+      type("시", "1e");
+      expect(field("시")).toHaveValue("1");
+      expect(last()).toEqual(timed(1, 7));
+    });
+
+    it("has no time once the hour is emptied, all day again", async () => {
+      await open(timed(17, 30));
+      type("시", "");
+      expect(field("분")).toHaveValue("");
+      expect(last()).toEqual(day());
+    });
+
+    it.each([
+      ["Enter", () => fireEvent.keyDown(field("시"), { key: "Enter" })],
+      ["Esc", () => fireEvent.keyDown(field("시"), { key: "Escape" })],
+      ["its ×", () => fireEvent.click(button("시간 지우기"))],
+    ])("says once that it closed, by %s, with what stood before", async (_label, close) => {
+      await open(timed(17, 30));
+      type("시", "18");
+      close();
+      await waitFor(() => expect(screen.queryByLabelText("시")).toBeNull());
+      expect(done).toHaveBeenCalledExactlyOnceWith(timed(17, 30));
+    });
+  });
 });

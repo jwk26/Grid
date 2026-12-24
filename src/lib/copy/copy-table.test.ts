@@ -158,7 +158,8 @@ describe("copy table: 만들기 창", () => {
   });
 
   it("names every string in the table", () => {
-    expect(Object.values(ITEM_WINDOW_ROWS).sort()).toEqual(Object.keys(ITEM_WINDOW_COPY).sort());
+    // A few strings stand in two rows, one of each window.
+    expect([...new Set(Object.values(ITEM_WINDOW_ROWS))].sort()).toEqual(Object.keys(ITEM_WINDOW_COPY).sort());
   });
 });
 

@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { baseEntities } from "@/lib/db/boundary-cases";
-import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError, DeadlineConflictError } from "@/lib/db/write-errors";
+import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { hexToHsl } from "@/lib/utils/color";
 import { COLOR_PALETTE } from "@/lib/constants/color-palette";
 import { useLocaleStore } from "@/stores/locale-store";
@@ -111,11 +111,15 @@ describe("useCreateItem", () => {
     expect(showCreatedToast).not.toHaveBeenCalled();
   });
 
-  it("refuses a project past its parent's deadline before sending it", async () => {
+  it("moves the parent's deadline in the one call only when asked to, and leaves a later one to the server", async () => {
     store.getNode.mockResolvedValue({ ...parent, deadline: 1_000, deadlineAllDay: false });
-    const outcome = await create(node({ parentId: "work", deadline: 2_000 }));
-    expect(outcome).toMatchObject({ outcome: "refused", error: expect.any(DeadlineConflictError), place: "Work" });
-    expect(store.createNode).not.toHaveBeenCalled();
+    for (const [make, call] of [[node, store.createNode], [bit, store.createBit]] as const) {
+      await create(make({ parentId: "work", deadline: 2_000 }));
+      expect(call.mock.lastCall?.[1]).not.toHaveProperty("extendParent");
+      await create(make({ parentId: "work", deadline: 2_000, extendParent: true }));
+      expect(call.mock.lastCall?.[1]).toMatchObject({ extendParent: true });
+      expect(call).toHaveBeenCalledTimes(2);
+    }
   });
 
   it("takes an unknown outcome that a refetch found as created, with its own id", async () => {

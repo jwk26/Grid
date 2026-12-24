@@ -12,6 +12,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
 } from "react";
+import { LauncherFooter, type Hint } from "@/components/launcher/launcher-footer";
 import { dropSecondClick, LauncherChips, launcherText, LauncherRowPart, TITLE_LIMITS, type LauncherText } from "@/components/launcher/launcher-row";
 import { ParentList, parentRowId } from "@/components/launcher/parent-list";
 import { RedrawnScreen } from "@/components/layout/redrawn-screen";
@@ -344,7 +345,7 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
     if (page === null) return;
     const { parentId: id, level } = page.targets.node;
     const grid = { id, level };
-    const parentId = into ?? page.targets.bit.parentId ?? "ask";
+    const parentId = into ?? page.targets.bit.parentId;
     const opener = openerNow();
     leave();
     useQuickCaptureStore
@@ -617,8 +618,6 @@ export function LauncherList({
   );
 }
 
-type Hint = readonly [key: string, does: string];
-
 /** What the keys do for the selected row. */
 export function rowHints(selected: LauncherRow | undefined, { common, copy }: LauncherText): Hint[] {
   const enter = selected && { item: common.open, add: copy.add, action: copy.run, more: copy.run, preview: null, options: null }[selected.type];
@@ -657,17 +656,4 @@ export function parentHints({ selected, canGoBack }: Pick<ParentListState, "sele
     ["⌘↵", copy.moreOptions],
     ["⌫", copy.backToTitle],
   ];
-}
-
-export function LauncherFooter({ hints }: { hints: readonly Hint[] }) {
-  return (
-    <footer aria-hidden="true" data-slot="launcher-footer">
-      {hints.map(([key, does]) => (
-        <span key={key}>
-          <kbd data-part="key">{key}</kbd>
-          <span data-slot="hint">{does}</span>
-        </span>
-      ))}
-    </footer>
-  );
 }

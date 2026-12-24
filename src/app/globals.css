@@ -383,6 +383,16 @@
   --item-tile-size: 28px;
   --item-tile-radius: 6px;
   --item-tile-icon-size: 20px;
+  /* The parent field (Task 304; probes create/from-calendar, parent-change, proposals parent-full, b4-current) */
+  --item-parent-full-padding: 8px 9px;
+  --parent-search-height: 42px;
+  --parent-search-padding: 0 12px;
+  --parent-search-size: 15px;
+  --parent-box-height: 297px;
+  --parent-box-padding: 4px;
+  --parent-foot-height: 33px;
+  --due-box-margin: 12px; --due-box-padding: 10px 12px; /* probe create/due-conflict (Task 304) */
+  --tag-height: 19px; --tag-padding: 0 6px;
   --icon-button-height: 40px;
   --icon-button-gap: 9px;
   --icon-button-padding: 0 10px 0 4px;

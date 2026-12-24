@@ -954,11 +954,11 @@
     color: hsl(var(--placeholder-fg));
   }
 
-  [data-surface="window"] [data-slot="scroll-viewport"] {
+  :is([data-surface="window"], [data-slot="parent-box"]) [data-slot="scroll-viewport"] {
     padding: var(--menu-padding);
   }
 
-  [data-surface="window"] [data-slot="launcher-heading"] {
+  :is([data-surface="window"], [data-slot="parent-box"]) [data-slot="launcher-heading"] {
     padding: var(--launcher-heading-padding);
     color: hsl(var(--muted-foreground));
     font-size: var(--caption-size);
@@ -968,17 +968,17 @@
     text-transform: var(--caption-case);
   }
 
-  [data-surface="window"] [data-slot="launcher-list"] > [role="group"] + [role="group"] {
+  :is([data-surface="window"], [data-slot="parent-box"]) [data-slot="launcher-list"] > [role="group"] + [role="group"] {
     margin-top: 2px;
   }
 
-  [data-surface="window"] [data-slot="launcher-list"] > [role="group"] + [data-section="add"] {
+  :is([data-surface="window"], [data-slot="parent-box"]) [data-slot="launcher-list"] > [role="group"] + [data-section="add"] {
     margin-top: 6px;
     padding-top: 6px;
     border-top: 1px solid hsl(var(--border));
   }
 
-  [data-surface="window"] [data-slot="launcher-empty"][data-shown] {
+  :is([data-surface="window"], [data-slot="parent-box"]) [data-slot="launcher-empty"][data-shown] {
     padding: var(--launcher-empty-padding);
     color: hsl(var(--muted-foreground));
     font-size: var(--reason-text-size);
@@ -986,7 +986,7 @@
     font-weight: var(--key-weight);
   }
 
-  [data-surface="window"] [data-slot="launcher-footer"] {
+  :is([data-surface="window"], [data-slot="parent-box"]) [data-slot="launcher-footer"] {
     display: flex;
     flex: none;
     align-items: center;
@@ -1000,7 +1000,7 @@
     font-weight: var(--reason-text-weight);
   }
 
-  [data-surface="window"] [data-slot="launcher-footer"] > span {
+  :is([data-surface="window"], [data-slot="parent-box"]) [data-slot="launcher-footer"] > span {
     display: inline-flex;
     align-items: center;
     gap: var(--menu-padding);
@@ -1021,15 +1021,15 @@
   }
 
   /* A long name in the first hint is cut, not the hints after it. */
-  [data-surface="window"] [data-slot="launcher-footer"] > span:first-child {
+  :is([data-surface="window"], [data-slot="parent-box"]) [data-slot="launcher-footer"] > span:first-child {
     min-width: 0;
   }
 
-  [data-surface="window"] [data-slot="launcher-footer"] > span:not(:first-child) {
+  :is([data-surface="window"], [data-slot="parent-box"]) [data-slot="launcher-footer"] > span:not(:first-child) {
     flex: none;
   }
 
-  [data-surface="window"] [data-slot="launcher-footer"] [data-slot="hint"] {
+  :is([data-surface="window"], [data-slot="parent-box"]) [data-slot="launcher-footer"] [data-slot="hint"] {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1094,7 +1094,7 @@
   }
 
   /* Inside a project, the parent list's way back. */
-  [data-surface="window"] [data-slot="parent-place"] {
+  :is([data-surface="window"], [data-slot="parent-box"]) [data-slot="parent-place"] {
     display: flex;
     align-items: center;
     gap: var(--place-gap);
@@ -1108,23 +1108,23 @@
     white-space: nowrap;
   }
 
-  [data-surface="window"] [data-slot="parent-place"]:hover {
+  :is([data-surface="window"], [data-slot="parent-box"]) [data-slot="parent-place"]:hover {
     background-color: hsl(var(--accent));
   }
 
-  [data-surface="window"] [data-slot="parent-place"] > svg {
+  :is([data-surface="window"], [data-slot="parent-box"]) [data-slot="parent-place"] > svg {
     flex: none;
     width: var(--chip-icon-size);
     height: var(--chip-icon-size);
     margin-right: var(--place-gap);
   }
 
-  [data-surface="window"] [data-slot="parent-place"] > :is(span, strong) {
+  :is([data-surface="window"], [data-slot="parent-box"]) [data-slot="parent-place"] > :is(span, strong) {
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  [data-surface="window"] [data-slot="parent-place"] > strong {
+  :is([data-surface="window"], [data-slot="parent-box"]) [data-slot="parent-place"] > strong {
     color: hsl(var(--foreground));
     font-weight: var(--row-strong-weight);
   }
@@ -1663,6 +1663,152 @@
     gap: var(--item-gap);
     width: 100%;
     min-height: var(--item-parent-height);
+  }
+
+  /* A full parent: the edge of a title over its limit. */
+  [data-slot="item-parent"][data-invalid] {
+    padding: var(--item-parent-full-padding);
+    border: 1px solid hsl(var(--destructive));
+    border-radius: var(--field-radius);
+    box-shadow: var(--item-title-ring) hsl(var(--destructive) / 0.14);
+  }
+
+  [data-slot="parent-dot"] {
+    color: hsl(var(--muted-foreground));
+  }
+
+  [data-slot="parent-change"] {
+    flex: none;
+    border-radius: var(--key-radius);
+    font-weight: var(--item-key-weight);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    outline: none;
+    outline-offset: var(--focus-ring-gap);
+  }
+
+  [data-slot="parent-change"]:focus-visible {
+    outline: var(--focus-ring-width) solid hsl(var(--ring));
+  }
+
+  [data-slot="parent-picker"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--place-gap);
+    width: 100%;
+  }
+
+  [data-slot="parent-search"] {
+    display: flex;
+    align-items: center;
+    gap: var(--item-head-gap);
+    height: var(--parent-search-height);
+    padding: var(--parent-search-padding);
+    border: 1px solid hsl(var(--input));
+    border-radius: var(--field-radius);
+  }
+
+  [data-slot="parent-search"]:focus-within {
+    border-color: hsl(var(--border-strong));
+    box-shadow: var(--item-title-ring) hsl(var(--foreground) / 0.08);
+  }
+
+  [data-slot="parent-search"] > svg {
+    flex: none;
+    width: var(--row-icon-size);
+    height: var(--row-icon-size);
+    color: hsl(var(--muted-foreground));
+  }
+
+  [data-slot="parent-search"] > input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    font-size: var(--parent-search-size);
+    line-height: var(--item-title-leading);
+    outline: none;
+  }
+
+  [data-slot="parent-search"] > input::placeholder {
+    color: hsl(var(--placeholder-fg));
+  }
+
+  /* The launcher's list, a little lower in its rows. */
+  [data-slot="parent-box"] {
+    --row-height: 34px;
+    --launcher-heading-padding: 6px 10px 3px;
+    --launcher-footer-gap: var(--item-head-gap);
+    display: flex;
+    flex-direction: column;
+    max-height: var(--parent-box-height);
+    overflow: hidden;
+    border: 1px solid hsl(var(--input));
+    border-radius: var(--field-radius);
+  }
+
+  [data-slot="parent-box"] [data-slot="scroll-viewport"] {
+    padding: var(--parent-box-padding);
+  }
+
+  [data-slot="parent-box"] [data-slot="launcher-footer"] {
+    height: var(--parent-foot-height);
+    padding: var(--parent-search-padding);
+  }
+
+  /* The deadline question: both dates in a box, the parent's marked (Task 304). */
+  [data-part="due-question"] > dl {
+    display: grid;
+    gap: var(--place-gap);
+    margin: var(--due-box-margin) 0;
+    padding: var(--due-box-padding);
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--field-radius);
+  }
+
+  [data-part="due-question"] > dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--item-gap);
+  }
+
+  [data-part="due-question"] dt {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-part="due-question"] :is(dd, strong) {
+    color: hsl(var(--foreground));
+    font-weight: var(--seg-weight);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-part="due-question"] dd {
+    flex: none;
+  }
+
+  [data-part="due-question"] [data-kind="parent"] > dd {
+    text-decoration: underline dashed 1px;
+    text-underline-offset: 3px;
+  }
+
+  [data-part="tag"] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    align-self: center;
+    height: var(--tag-height);
+    margin-left: var(--item-gap);
+    padding: var(--tag-padding);
+    border: 1px solid hsl(var(--selection-edge));
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--selection-bg));
+    color: hsl(var(--selection-fg));
+    font-size: var(--item-enter-size);
+    line-height: var(--radio-leading);
+    font-weight: var(--seg-weight);
   }
 
   [data-slot="item-parent"] > strong {

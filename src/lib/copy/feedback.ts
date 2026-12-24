@@ -6,38 +6,6 @@ import { defineCopy, fill, fillName, pickCopy } from "./resource";
 // Toast, app-state and blocking copy (SPEC §Feedback copy). Later tasks add
 // their sentences here.
 
-/**
- * `target` is the Node whose Grid receives the item: the current Node, the
- * parent chosen for a Bit created from L0, or `Home` for a Node created at L0.
- */
-export function createDialogNoEmptyCell(target: string): string {
-  return `“${target}” has no empty cell. Move or delete an item to make room.`;
-}
-
-/** A create the server refused inside a dialog, for the account limit (inline, no toast). */
-export function createDialogAccountLimit(limit: number, items: string): string {
-  return `This account has reached its limit of ${limit} ${items}.`;
-}
-
-/** A create the server refused inside a dialog, for any other reason (inline, no toast). */
-export function createDialogFailed(title: string): string {
-  return `Couldn't create “${title}”. Try again.`;
-}
-
-/**
- * A create the server refused inside a Node or Bit dialog for a reason a retry cannot change
- * (`invalid_target`, `parent_inactive`, `not_found`; R23). `target` as in the no-empty-cell line.
- */
-export function createDialogCannotHold(title: string, target: string): string {
-  return `Couldn't create “${title}”. “${target}” can't hold it.`;
-}
-
-/** A create past its parent's deadline: the dialog's local check and the server's refusal alike. */
-export const CREATE_DIALOG_DEADLINE_EXCEEDS_PARENT = {
-  node: "Node deadline cannot exceed parent deadline.",
-  bit: "Bit deadline cannot exceed parent deadline.",
-} as const;
-
 /** A Node edit the server refused inside the edit dialog (inline, no toast). `title` is the saved title. */
 export function editDialogFailed(title: string): string {
   return `Couldn't save the changes to “${title}”. Try again.`;

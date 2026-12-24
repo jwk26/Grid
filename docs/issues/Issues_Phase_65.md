@@ -27,6 +27,7 @@ Unattended run (user, 2026-12-25): Task 304 only; Task 305 follows in its own fo
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
+| 304 | `⌘Enter` or 만들기 while another project is searched for under 변경 makes nothing: the focus goes to the search | 변경, type a name, `⌘Enter` | `item-window.tsx`, `submit()` |
 
 ## Task 303 — The create window
 
@@ -88,7 +89,7 @@ Finish (2026-12-25)
 
 ### Current state
 - Status: In Progress
-- Next: stage 1, the parent field
+- Next: stage 2, the deadline question (its rule, its part and the time fields are built; the host is not wired)
 - Open: mi-2
 
 ### Log
@@ -108,6 +109,8 @@ Finish (2026-12-25)
 - Decision: go-ahead on the work plan, unattended to the end of Task 304 (user, 2026-12-25).
 - Decision: when the deadline question comes at 만들기 or 저장 itself, 상위 마감일 늦추기 goes on with the save, and 취소 only returns to the window (user, 2026-12-25). Reflected in SPEC, A deadline later than the parent's.
 - Trial #21 (hold): followed `unattended.md`; one task in the night.
+- Standstill: a usage limit stopped the run from 02:58 to 04:15 (2026-12-25), in stage 1.
+- Review (stage 1): 1 a full parent told twice, once with "try again" (medium, fix now) → fixed; 2 a save that could not be confirmed told as failed when its Grid went away (medium, fix now) → fixed; 3 `Esc` from the list itself lost the focus (medium, fix now) → fixed; notes: `⌘Enter` during a search [proposal], the list across the kinds, the order of two reads → fixed; "After a refusal because the chosen parent went away, the list opens but the focus stays in the title" (low) → open.
 
 ## Quick add check (2026-12-25)
 

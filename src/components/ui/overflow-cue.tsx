@@ -15,8 +15,9 @@ export function ScrollWithCue({
   children,
   className,
   viewportRef,
+  viewportTabIndex,
   ...props
-}: HTMLAttributes<HTMLDivElement> & { viewportRef?: Ref<HTMLDivElement> }) {
+}: HTMLAttributes<HTMLDivElement> & { viewportRef?: Ref<HTMLDivElement>; /** `-1`: the keys of a field over it move the list, so it is no stop of its own. */ viewportTabIndex?: number }) {
   const copy = useScreenCopy(COMMON_COPY);
   const contentRef = useRef<HTMLDivElement>(null);
   const [hasMore, setHasMore] = useState(false);
@@ -38,7 +39,7 @@ export function ScrollWithCue({
 
   return (
     <div {...props} className={cn("relative flex min-h-0 flex-col", className)} data-part="scroll" data-more={hasMore ? "" : undefined}>
-      <div ref={viewportRef} data-slot="scroll-viewport" className="min-h-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div ref={viewportRef} tabIndex={viewportTabIndex} data-slot="scroll-viewport" className="min-h-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div ref={contentRef}>{children}</div>
       </div>
       {hasMore ? (
