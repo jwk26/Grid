@@ -122,8 +122,9 @@ describe("an idea opened after an editor was left emptied", () => {
     await openWorkspace();
     await openEditor(kind);
     fireEvent.change(field()!, { target: { value: "" } });
-    await press(pool("Collect feedback"));
-    expect(useTriageStore.getState().selectedScratchId).toBe("done");
+    // Not by a press, which closes the editor first: whatever changes the idea under an open editor.
+    act(() => useTriageStore.getState().selectScratch("done"));
+    await settle();
     expect(field()).toBeNull();
     // Complete: every row of it was placed.
     expect(role("archive-completion-reopen")).not.toBeNull();
@@ -312,6 +313,8 @@ describe("a way out that waits for the save", () => {
     focusOutside();
     await ways["another idea"]().go();
     expect(phase()).toBe("saving");
+    // It comes with the loader, so that it does not flash at a fast save.
+    expect(screen.queryByRole("button", { name: "Stay here" })).not.toBeInTheDocument();
     return answer;
   }
 
