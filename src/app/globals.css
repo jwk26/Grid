@@ -361,6 +361,48 @@
   --reason-line-gap: 7px;
   --idea-reason-gap: 11px;
   --idea-reason-padding: 10px 18px;
+  /* The create window (Task 303; probes create/bit-new, bit-filled, node-new, too-long, deep) */
+  --item-text-size: 14px; --item-text-leading: 18.2px; --item-quiet-weight: 500;
+  --item-head-padding: 18px 16px 0 24px;
+  --item-head-gap: 12px;
+  --item-close-icon-size: 18px;
+  --item-gap: 8px;
+  --item-parent-height: 32px;
+  --item-enter-padding: 0 6px; --item-enter-size: 10.5px;
+  --item-key-size: 11px; --item-key-leading: 18px; --item-key-weight: 600; --item-key-height: 20px; --item-key-padding: 0 4px; --item-key-gap: 4px;
+  --item-body-padding: 18px 24px 22px;
+  --item-foot-padding: 14px 18px 18px 24px;
+  --item-foot-refused-padding: 12px 18px 18px 24px; /* proposal create/refused */
+  --item-reason-padding: 12px 24px 0; /* proposal create/refused */
+  --item-field-gap: 18px;
+  --item-label-gap: 7px;
+  --item-title-padding: 10px 12px;
+  --item-title-size: 17px; --item-title-leading: 24px; --item-title-weight: 600;
+  --item-title-ring: 0 0 0 3px;
+  --item-count-size: 12px; --item-count-leading: 15.6px; --item-count-weight: 600;
+  --item-tile-size: 28px;
+  --item-tile-radius: 6px;
+  --item-tile-icon-size: 20px;
+  --icon-button-height: 40px;
+  --icon-button-gap: 9px;
+  --icon-button-padding: 0 10px 0 4px;
+  --icon-button-tile-size: 30px;
+  --icon-button-icon-size: 22px;
+  --seg-padding: 2px;
+  --seg-height: 30px;
+  --seg-gap: 6px;
+  --seg-item-padding: 0 14px 0 11px;
+  --seg-size: 13.5px; --seg-leading: 17.55px; --seg-weight: 700;
+  --radio-height: 28px;
+  --radio-gap: 4px;
+  --radio-padding: 0 10px;
+  --radio-size: 10.5px; --radio-leading: 13.65px; --radio-weight: 800; --radio-tracking: 0.63px;
+  --swatch-size: 24px;
+  --swatch-row-height: 40px;
+  --swatch-gap: 7px;
+  --swatch-mark-width: 10px; --swatch-mark-height: 6px;
+  --time-clear-size: 12.5px; --time-clear-leading: 21px;
+  --time-window-padding: 12px; /* proposal create/edit-node-time */
   --row-height: 38px;
   --row-padding-x: 10px;
   --row-radius: 6px;

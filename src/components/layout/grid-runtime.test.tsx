@@ -1,13 +1,15 @@
 import { WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render as baseRender, renderHook, screen, waitFor } from "@testing-library/react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
+import type { ItemWindowProps } from "@/components/item-window/item-window";
+import { hexToHsl } from "@/lib/utils/color";
 import type { Bit, Node } from "@/types";
 import * as nodeGridPage from "@/app/(grid)/grid/[nodeId]/page";
 import { NodeGridBody } from "./node-grid-body";
@@ -71,8 +73,8 @@ const toastMock = vi.hoisted(() => {
   const toast = vi.fn();
   return Object.assign(toast, { error: toastErrorMock, custom: vi.fn((...args: unknown[]) => toast(...args)), dismiss: vi.fn() });
 });
-// The composition-guard test renders the real Create Node dialog; the other tests keep the stub.
-const realCreateNodeDialog = vi.hoisted(() => ({ on: false }));
+// The composition-guard test renders the real create window; the other tests keep the stub.
+const realWindow = vi.hoisted(() => ({ on: false }));
 const createNodeDialogSubmission = vi.hoisted(() => ({
   current: {
     title: "  New node  ",
@@ -158,6 +160,7 @@ vi.mock("@/hooks/use-node", async (importOriginal) => {
   };
 });
 
+vi.mock("@/hooks/use-first-color", () => ({ useFirstColor: () => "hsl(16, 65%, 65%)" }));
 vi.mock("@/hooks/use-dnd", () => ({
   useDnd: useDndMock,
   useTriageDnd: () => ({
@@ -344,37 +347,32 @@ vi.mock("@/components/layout/breadcrumbs", async () => {
   };
 });
 
-vi.mock("@/components/grid/create-node-dialog", async () => {
-  const actual = await vi.importActual<typeof import("@/components/grid/create-node-dialog")>(
-    "@/components/grid/create-node-dialog",
-  );
+vi.mock("@/components/item-window/item-window", async () => {
+  const actual = await vi.importActual<typeof import("@/components/item-window/item-window")>("@/components/item-window/item-window");
   return {
-    CreateNodeDialog: (props: {
-      level?: number;
-      open: boolean;
-      onSubmit: (values: {
-        title: string;
-        icon: string;
-        colorHex: string;
-        deadline: number | null;
-        deadlineAllDay: boolean;
-      }) => Promise<void>;
-      error?: string;
-    }) => {
-      if (realCreateNodeDialog.on) return <actual.CreateNodeDialog {...(props as ComponentProps<typeof actual.CreateNodeDialog>)} />;
-      const { open, onSubmit, error, level } = props;
-      return open ? (
-        <div data-testid="create-node-dialog" data-level={level ?? ""}>
-          <button
-            aria-label="submit-node"
-            onClick={() => void onSubmit(createNodeDialogSubmission.current)}
-            type="button"
-          >
+    ItemWindow: (props: ItemWindowProps) => {
+      if (realWindow.on) return <actual.ItemWindow {...props} />;
+      const { isOpen, onSubmit, refusal, request } = props;
+      if (!isOpen) return null;
+      if (request.kind === "bit") {
+        const { title, priority, deadline, deadlineAllDay } = createBitDialogSubmission.current;
+        const values = { kind: "bit", title: title.trim(), priority, deadline, deadlineAllDay } as const;
+        return (
+          <button aria-label="submit-bit" data-error={refusal ?? ""} data-window="" onClick={() => onSubmit(values, request.parentId)} type="button">
+            Submit bit
+          </button>
+        );
+      }
+      const { colorHex, title, ...rest } = createNodeDialogSubmission.current;
+      const values = { ...rest, kind: "node", title: title.trim(), color: hexToHsl(colorHex) } as const;
+      return (
+        <div data-testid="create-node-dialog" data-level={request.grid.level}>
+          <button aria-label="submit-node" onClick={() => onSubmit(values, request.grid.id)} type="button">
             Submit node
           </button>
-          {error ? <div role="alert">{error}</div> : null}
+          {refusal ? <div role="alert">{refusal}</div> : null}
         </div>
-      ) : null;
+      );
     },
   };
 });
@@ -823,13 +821,13 @@ describe("GridRuntime", () => {
         new WriteRejectedError("account_limit", { code: "account_limit", table: "nodes", limit: 100 }),
       );
       await openNodeDialogAndSubmit();
-      expect(await screen.findByRole("alert")).toHaveTextContent("This account has reached its limit of 100 Nodes.");
+      expect(await screen.findByRole("alert")).toHaveTextContent("프로젝트가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요.");
     });
 
     it("gives any other refusal the try-again line with the typed title", async () => {
       createNodeMock.mockRejectedValue(new WriteRejectedError("cell_taken", { code: "cell_taken" }));
       await openNodeDialogAndSubmit();
-      expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't create “New node”. Try again.");
+      expect(await screen.findByRole("alert")).toHaveTextContent("만들지 못했어요. 다시 시도해 주세요.");
     });
 
     it("closes the dialog when an unknown outcome turns out to have been kept", async () => {
@@ -842,7 +840,7 @@ describe("GridRuntime", () => {
     it("shows the line when the unknown outcome was rolled back", async () => {
       createNodeMock.mockRejectedValue(new WriteOutcomeUnknownError(false));
       await openNodeDialogAndSubmit();
-      expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't create “New node”. Try again.");
+      expect(await screen.findByRole("alert")).toHaveTextContent("만들지 못했어요. 다시 시도해 주세요.");
     });
   });
 
@@ -896,7 +894,7 @@ describe("GridRuntime", () => {
         fireEvent.click(screen.getByLabelText("submit-node"));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-          "“Home” has no empty cell. Move or delete an item to make room.",
+          "홈에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요.",
         );
         expect(createNodeMock).not.toHaveBeenCalled();
       },
@@ -908,7 +906,7 @@ describe("GridRuntime", () => {
       fireEvent.click(screen.getByLabelText("entry-create-node"));
       fireEvent.click(screen.getByLabelText("submit-node"));
 
-      expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't create “New node”. “Home” can't hold it.");
+      expect(await screen.findByRole("alert")).toHaveTextContent("이곳에는 프로젝트를 만들 수 없어요.");
     });
 
     it.each(["inbox", "archive_view"] as const)(
@@ -995,12 +993,11 @@ describe("GridRuntime", () => {
       fireEvent.click(screen.getByLabelText("entry-create-bit"));
 
       const dialog = screen.getByLabelText("submit-bit");
-      expect(dialog).toHaveAttribute("data-require-parent", "false");
-      expect(dialog).toHaveAttribute("data-default-parent-id", "");
+      expect(dialog).toHaveAttribute("data-window");
       fireEvent.click(dialog);
 
       await waitFor(() => {
-        expect(screen.getByLabelText("submit-bit")).toHaveAttribute("data-error", "Unable to find parent node.");
+        expect(screen.getByLabelText("submit-bit")).toHaveAttribute("data-error", "이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요.");
       });
       expect(createBitMock).not.toHaveBeenCalled();
       expect(getGridOccupancyMock).not.toHaveBeenCalled();
@@ -1162,7 +1159,7 @@ describe("GridRuntime", () => {
     expect(createNodeMock).not.toHaveBeenCalled();
     expect(getGridOccupancyMock).not.toHaveBeenCalled();
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Node deadline cannot exceed parent deadline.",
+      "상위 프로젝트의 마감일보다 늦어요. 날짜를 바꿔 주세요.",
     );
   });
 
@@ -1210,8 +1207,8 @@ describe("GridRuntime", () => {
     await waitFor(() => {
       expect(createBitMock).toHaveBeenCalledWith({
         title: "New bit",
-        description: "Bit description",
-        icon: "Box",
+        description: "",
+        icon: "ListTodo",
         deadline: null,
         deadlineAllDay: false,
         priority: "high",
@@ -1319,7 +1316,7 @@ describe("GridRuntime", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("submit-bit")).toHaveAttribute(
         "data-error",
-        "Unable to find parent node.",
+        "이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요.",
       );
     });
     expect(createBitMock).not.toHaveBeenCalled();
@@ -1475,7 +1472,7 @@ describe("GridRuntime", () => {
       fireEvent.click(screen.getByLabelText("submit-node"));
 
       expect(await screen.findByRole("alert")).toHaveTextContent(
-        `“Home” has no empty cell. ${NO_ROOM}`,
+        "홈에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요.",
       );
       expect(screen.getByLabelText("submit-node")).toBeInTheDocument();
       expect(createNodeMock).not.toHaveBeenCalled();
@@ -1499,7 +1496,7 @@ describe("GridRuntime", () => {
       fireEvent.click(screen.getByLabelText("submit-node"));
 
       expect(await screen.findByRole("alert")).toHaveTextContent(
-        `“Roadmap” has no empty cell. ${NO_ROOM}`,
+        "Roadmap에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요.",
       );
       expect(screen.getByLabelText("submit-node")).toBeInTheDocument();
       expect(createNodeMock).not.toHaveBeenCalled();
@@ -1525,7 +1522,7 @@ describe("GridRuntime", () => {
       await waitFor(() => {
         expect(screen.getByLabelText("submit-bit")).toHaveAttribute(
           "data-error",
-          `“Sprint 4” has no empty cell. ${NO_ROOM}`,
+          "Sprint 4에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요.",
         );
       });
       expect(createBitMock).not.toHaveBeenCalled();
@@ -1712,7 +1709,7 @@ describe("GridRuntime", () => {
       fireEvent.click(screen.getByLabelText("submit-node"));
 
       expect(await screen.findByRole("alert")).toHaveTextContent(
-        "“Work” has no empty cell. Move or delete an item to make room.",
+        "Work에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요.",
       );
       expect(createNodeMock).not.toHaveBeenCalled();
       expect(screen.getByLabelText("submit-node")).toBeInTheDocument();
@@ -2373,10 +2370,8 @@ describe("GridRuntime", () => {
     });
   });
 
-  // The Create Bit dialog needs a chosen parent and the calendar data hook; the Create Node dialog
-  // opens from the same runtime path, so the host check uses it.
-  it("Create Node title (real dialog): Enter during IME composition does nothing; the Enter after composition acts once", async () => {
-    realCreateNodeDialog.on = true;
+  it("the title of the create window (the real one): Enter during IME composition does nothing; the Enter after composition acts once", async () => {
+    realWindow.on = true;
     try {
       useParamsMock.mockReturnValue({});
       useNodeMock.mockReturnValue(null);
@@ -2389,7 +2384,7 @@ describe("GridRuntime", () => {
       );
       fireEvent.click(screen.getByLabelText("sidebar-add"));
       fireEvent.click(screen.getByLabelText("entry-create-node"));
-      const field = await screen.findByLabelText("Title");
+      const field = await screen.findByLabelText("제목");
       fireEvent.change(field, { target: { value: "Composed node" } });
 
       for (const kind of ENTER_SEQUENCE) {
@@ -2404,7 +2399,7 @@ describe("GridRuntime", () => {
         expect.objectContaining({ report: false }),
       );
     } finally {
-      realCreateNodeDialog.on = false;
+      realWindow.on = false;
     }
   });
 });

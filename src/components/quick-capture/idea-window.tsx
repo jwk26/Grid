@@ -9,6 +9,7 @@ import { WINDOW_VEIL } from "@/components/ui/dialog";
 import { DiscardQuestion } from "@/components/ui/discard-question";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
 import { ReasonLine } from "@/components/ui/reason-line";
+import { useHoldFocus } from "@/hooks/use-hold-focus";
 import { useOpenIdea } from "@/hooks/use-open-idea";
 import { isWindowFocusWanted } from "@/lib/bit-window-focus";
 import { BIT_TITLE_MAX_LENGTH } from "@/lib/constants";
@@ -21,9 +22,8 @@ import { getConnectionMonitor } from "@/lib/db/connection";
 import { ideaRefusalLine, reportLateCreateRefusal } from "@/lib/feedback/create-refusal";
 import { showIdeaToast } from "@/lib/feedback/create-toast";
 import { reportOfflineWrite } from "@/lib/feedback/offline-write";
-import { isInToastStack } from "@/lib/feedback/toast-stack";
 import { isFocusFree, isGridEntryWanted } from "@/lib/grid-stop";
-import { dropUnseenAnswers, giveFocusBack, passLauncherOpener } from "@/lib/launcher-open";
+import { giveFocusBack } from "@/lib/launcher-open";
 import { isImeComposing } from "@/lib/locale/composition";
 import { registerOpenWindow, type GiveFocusBack } from "@/lib/open-window";
 import { swallowSecondPress } from "@/lib/press";
@@ -46,13 +46,6 @@ export function IdeaWindow(props: IdeaWindowProps) {
   // Each opening starts anew; the last one stays while it fades out.
   return <OpenedWindow key={opening} {...props} isOpen={isOpen} opening={opening} />;
 }
-
-/** A question of the page that a late answer opens over the window; it has a hold on the focus of its own. */
-const QUESTION = '[data-slot="alert-dialog-content"], [data-slot="dialog-content"]';
-/** A screen over the whole app, which gives the focus back as it goes. */
-const COVER = '[data-inert-exempt], [data-app-role="restoring-screen"]';
-/** How often it looks whether the question has gone. */
-const QUESTION_CHECK_MS = 100;
 
 /** What the toast's action opened may still be on its way, and takes the focus as it comes. */
 const TAKEN_MS = 100;
@@ -128,43 +121,8 @@ function OpenedWindow({ isOpen, opening, onCreateIdea, onCaptured }: IdeaWindowP
   });
   useEffect(() => (isOpen ? registerOpenWindow(() => onAsked()) : undefined), [isOpen]);
 
-  // The page behind it can take the focus as an answer comes. Radix would take it back with the whole text
-  // selected, for the next key to replace: this hears it first, and the field keeps its caret. What asked for the
-  // focus gets it when the window closes, if what had it is gone.
-  useEffect(() => {
-    if (!isOpen || isAsking) return;
-    const until = new AbortController();
-    const first = { capture: true, signal: until.signal };
-    const isBehind = (target: EventTarget | null) =>
-      target instanceof Element && !windowRef.current?.contains(target) && target.closest(QUESTION) === null;
-    let question: Element | null = null;
-    const backFromQuestion = () => {
-      if (until.signal.aborted) return;
-      if (question?.isConnected) return void setTimeout(backFromQuestion, QUESTION_CHECK_MS);
-      question = null;
-      if (isFocusFree()) inputRef.current?.focus({ preventScroll: true });
-    };
-    window.addEventListener("focusout", (event) => isBehind(event.relatedTarget) && event.stopImmediatePropagation(), first);
-    window.addEventListener(
-      "focusin",
-      (event) => {
-        const target = event.target as Element;
-        const asking = windowRef.current?.contains(target) ? null : target.closest(QUESTION);
-        if (asking !== null && question === null) {
-          question = asking;
-          dropUnseenAnswers();
-          backFromQuestion();
-        }
-        if (!isBehind(target)) return;
-        event.stopImmediatePropagation();
-        if (target.closest(COVER) !== null) return;
-        if (!isInToastStack(target)) passLauncherOpener(target);
-        inputRef.current?.focus({ preventScroll: true });
-      },
-      first,
-    );
-    return () => until.abort();
-  }, [isOpen, isAsking]);
+  const focusText = () => inputRef.current?.focus({ preventScroll: true });
+  useHoldFocus({ isActive: isOpen && !isAsking, windowRef, takeBack: focusText });
 
   // 취소: back in the text at once, while the question still fades out.
   const wasAsking = useRef(false);

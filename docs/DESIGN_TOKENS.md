@@ -528,6 +528,14 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--picker-padding`, `--picker-foot-gap`, `--picker-foot-padding`, `--picker-foot-size`, `-leading`, `-weight`, `--picker-key-gap` | The picker around its cells, and its foot with the name and the key chips | 10px, 8px, 8px 2px 0, 12.5 / 16.25 / 700, 3px | probe `create/node-icon` (Task 301) | |
 | `--idea-footer-height`, `--idea-reason-gap`, `--idea-reason-padding` | The idea window (`data-kind="idea"`): the launcher's frame, line and foot, the foot 2px lower; its refusal line between them | 38px, 11px, 10px 18px | probe `create/scratch`, proposal `create/refused-idea` (Task 302) | |
 | `--reason-line-size`, `-leading`, `-weight`, `--reason-line-icon-size`, `--reason-line-gap` | The refusal line (`data-part="reason"` with `data-tone="fail"`), in `--destructive` | 13 / 18.85 / 600, 16px, 7px | proposals `create/refused`, `options/b4-refusal` A (Task 302) | |
+| `--item-*` (head, body, foot, their gaps and labels) | The create window (`data-kind="create"`): its head, fields and foot; the fields between them scroll | `18px 16px 0 24px`, `18px 24px 22px`, `14px 18px 18px 24px`; fields 18px, label 7px | probes `create/bit-new`, `create/node-new` (Task 303) | |
+| `--item-title-*`, `--item-count-*` | The title field, growing with its lines; its count | 17 / 24 / 600, `10px 12px`, a 3px ring; 12 / 15.6 / 600 | probes `create/bit-filled`, `create/too-long` (Task 303) | |
+| `--item-foot-refused-padding`, `--item-reason-padding` | The refusal line above the buttons | `12px 18px 18px 24px`, `12px 24px 0` | proposal `create/refused` (Task 303) | |
+| `--item-tile-*`, `--icon-button-*` | The parent's tile; the icon button and its tile | 28px, 6px, 20px; 40px high, tile 30px, drawing 22px | probes `create/bit-new`, `create/node-new` (Task 303) | |
+| `--seg-*` | The kind toggle (`data-part="seg"`) | 30px in a 36px box, 13.5 / 17.55 / 700 | probe `create/bit-new` (Task 303) | |
+| `--radio-*` | The priority row (`data-part="radio"`) | 28px, `0 10px`, 10.5 / 13.65 / 800, 0.63px | probe `create/bit-filled` (Task 303) | |
+| `--swatch-size`, `--swatch-row-height` | The colour swatches (`data-part="swatch"`) | 24px, 40px | probe `create/node-new` (Task 303) | |
+| `--time-window-padding` | The small window for a time | 12px | proposal `create/edit-node-time` (Task 303) | |
 | `--row-path-weight`, `--row-strong-weight`, `--row-place-icon-size` | The path's weight; a place's name and the kind in an add row; the home icon | 400, 700, 12px | probe `launcher/find`, `launcher/outside` | |
 | `--row-more-height`, `--row-more-size`, `-leading`, `-weight` | The row that shows the rest of a group, in `--muted-foreground` | 32px, 13 / 16.9 / 600 | probe `launcher/typing` | |
 | `--search-mark-radius`, `--search-mark-spread` | A match's corners, and how far its colour goes past the letters | 2px, 1px | probe `launcher/find` | |

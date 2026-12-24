@@ -84,6 +84,35 @@ export function ideaRefusalLine(error: unknown, title: string, language: Languag
   return error instanceof WriteRejectedError && error.rejection.code === "account_limit" ? copy.ideaLimit : copy.notSaved;
 }
 
+/** Until the question about the parent's deadline comes (Task 304). */
+const DEADLINE_STOPGAP = {
+  ko: "상위 프로젝트의 마감일보다 늦어요. 날짜를 바꿔 주세요.",
+  en: "It's due after its parent project. Change the date.",
+} as const;
+
+export type WindowRefusal = {
+  text: string;
+  /** The item may be there after all. */
+  isUnsettled: boolean;
+};
+
+/** Why the open create window's create failed, or `null` when a toast said it already (offline). */
+export function windowRefusal(error: unknown, { title, kind }: { title: string; kind: "node" | "bit" }, language: Language): WindowRefusal | null {
+  if (error instanceof WriteOfflineError) return null;
+  if (error instanceof WriteOutcomeUnknownError && error.kept !== false) {
+    return { text: createToastRows(language).unsettled.single(title), isUnsettled: true };
+  }
+  const copy = pickCopy(ITEM_WINDOW_COPY, language);
+  const line = (text: string) => ({ text, isUnsettled: false });
+  if (error instanceof DeadlineConflictError) return line(DEADLINE_STOPGAP[language]);
+  if (error instanceof WriteRejectedError) {
+    const { code } = error.rejection;
+    if (code === "account_limit") return line(kind === "node" ? copy.projectLimit : copy.taskLimit);
+    if (TARGET_CANNOT_HOLD.has(code)) return line(kind === "node" ? copy.noProjectHere : copy.parentGone);
+  }
+  return line(copy.notCreated);
+}
+
 /**
  * A create refused after its dialog was closed: told as any rolled back create is (user, 2026-12-23). An
  * unknown outcome that is kept has nothing to tell; the offline toast was shown.

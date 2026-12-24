@@ -16,7 +16,6 @@ const toasts = vi.hoisted(() => ({ showToastIn: vi.fn(), showActionToast: vi.fn(
 const failed = createToastRows("ko").failed.key;
 /** The refusals told, each by its title. */
 const refusals = () => toasts.showToastIn.mock.calls.filter(([, row]) => row.key === failed).map(([, , title]) => title);
-const created = () => [...toasts.showToastIn.mock.calls.filter(([, row]) => row.key !== failed), ...toasts.showActionToast.mock.calls].length;
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/calendar/weekly",
@@ -30,6 +29,7 @@ vi.mock("@/lib/db/datastore", () => ({
 }));
 vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), ...toasts }));
 vi.mock("@/components/layout/sidebar", () => ({ Sidebar: (props: object) => (Object.assign(sidebar, props), null) }));
+vi.mock("@/hooks/use-first-color", () => ({ useFirstColor: () => "hsl(16, 65%, 65%)" }));
 vi.mock("@/hooks/use-calendar-data", () => ({
   useCalendarData: () => ({ nodes: [{ ...baseEntities.node, id: "parent-123", title: "Plans" }] }),
 }));
@@ -53,7 +53,10 @@ function render(ui: ReactNode) {
   return { ...view, rerender: (next: ReactNode) => view.rerender(withHost(next)) };
 }
 
-beforeEach(() => useCalendarStore.setState({ isPoolCollapsed: false, drillDownPath: ["parent-123"] }));
+beforeEach(() => {
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  useCalendarStore.setState({ isPoolCollapsed: false, drillDownPath: ["parent-123"] });
+});
 afterEach(() => {
   cleanup();
   answers.length = 0;
@@ -64,8 +67,10 @@ describe.each([
   ["Node", "onNodeCreate"],
   ["Bit", "onBitCreate"],
 ] as const)("a late answer to a %s create", (kind, opener) => {
-  const title = () => screen.getByLabelText<HTMLInputElement>("Title");
-  const submit = () => screen.getByRole("button", { name: `Create ${kind}` });
+  // A task without a parent still has the Create Bit dialog (Task 304).
+  const isWindow = kind === "Node";
+  const title = () => screen.getByLabelText<HTMLInputElement>(isWindow ? "제목" : "Title");
+  const submit = () => screen.getByRole("button", { name: isWindow ? "프로젝트 만들기" : "Create Bit" });
   const settle = (act_: () => void) =>
     act(async () => {
       act_();
@@ -76,17 +81,17 @@ describe.each([
     fireEvent.change(title(), { target: { value: text } });
     return settle(() => fireEvent.click(submit()));
   };
-  const close = () => fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  const close = () => fireEvent.click(screen.getByRole("button", { name: isWindow ? "닫기" : "Close" }));
 
   it("leaves the later dialog open, with what was typed, and its own create waiting", async () => {
     render(<CalendarLayout><div /></CalendarLayout>);
     await send("first");
     close();
     await send("second");
-    expect(submit()).toBeDisabled();
+    expect(isWindow ? submit().ariaBusy ?? submit().getAttribute("aria-busy") : String((submit() as HTMLButtonElement).disabled)).toBe("true");
     await settle(() => answers[0].resolve());
     expect(title()).toHaveValue("second");
-    expect(submit()).toBeDisabled();
+    expect(isWindow ? submit().ariaBusy ?? submit().getAttribute("aria-busy") : String((submit() as HTMLButtonElement).disabled)).toBe("true");
     await settle(() => answers[1].resolve());
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(refusals()).toEqual([]);
@@ -99,7 +104,7 @@ describe.each([
     act(() => sidebar[opener]?.());
     await settle(() => answers[0].reject(new WriteRejectedError("refused", { code: "invalid_target" })));
     expect(refusals()).toEqual(["first"]);
-    expect(screen.getByRole("alert")).toBeEmptyDOMElement();
+    expect(screen.queryByRole("alert")?.textContent ?? "").toBe("");
   });
 
   it("tells nothing about a late unknown outcome that was kept", async () => {

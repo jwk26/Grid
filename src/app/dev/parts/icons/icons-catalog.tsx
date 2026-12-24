@@ -5,6 +5,7 @@
 
 import { useState, type ReactNode } from "react";
 import { ProjectIcon } from "@/components/icons/project-icons";
+import { ChoiceGroup } from "@/components/ui/choice";
 import { IconPicker } from "@/components/ui/icon-picker";
 import { COLOR_PALETTE, PROJECT_COLORS } from "@/lib/constants/color-palette";
 import { PROJECT_ICON_NAMES } from "@/lib/constants/node-icons";
@@ -79,7 +80,7 @@ export function IconsCatalog() {
   return (
     <div className="h-screen overflow-auto bg-[var(--page-bg)] p-8" data-parts-catalog={PARTS_CATALOG_MARKER}>
       <CatalogNav />
-      <Section id="picker" title="Icon picker · a part; its window and button come with Phase 65">
+      <Section id="picker" title="Icon picker · the create window has its button">
         <div className="flex flex-wrap gap-6">
           {Object.entries(PICKED).map(([id, value]) => (
             <PickerSpecimen key={id} id={id} value={value} />
@@ -96,6 +97,10 @@ export function IconsCatalog() {
           </div>
         </div>
       </Section>
+      <Section id="choices" title="One of a few · the kind toggle, the priority row, the colour swatches">
+        <ChoiceSpecimens />
+      </Section>
+
       <Section id="names" title="The 38 icons · Korean and English names, the stored name last">
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2">
           {PROJECT_ICON_NAMES.map((name, index) => (
@@ -148,6 +153,20 @@ export function IconsCatalog() {
           </tbody>
         </table>
       </Section>
+    </div>
+  );
+}
+
+function ChoiceSpecimens() {
+  const [kind, setKind] = useState("bit");
+  const [priority, setPriority] = useState("high");
+  const [color, setColor] = useState(2);
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <ChoiceGroup part="seg" aria-label="Type" options={[{ value: "node", content: "프로젝트" }, { value: "bit", content: "할 일" }]} value={kind} onChoose={setKind} />
+      <ChoiceGroup part="seg" aria-label="Type, a side dimmed" options={[{ value: "node", content: "프로젝트", isDim: true }, { value: "bit", content: "할 일" }]} value="bit" onChoose={() => {}} />
+      <ChoiceGroup part="radio" aria-label="Priority" options={["high", "mid", "low", "none"].map((value) => ({ value, content: value }))} value={priority} onChoose={setPriority} />
+      <ChoiceGroup part="swatch" aria-label="Color" options={[1, 2, 3, 4, 5, 6, 7, 8].map((value) => ({ value, color: value, name: `Color ${value}` }))} value={color} onChoose={setColor} />
     </div>
   );
 }

@@ -154,7 +154,7 @@ export function OverlaysCatalog() {
                   <div className="text-[13.5px] font-bold">{copy.dueDate}</div>
                   <div className="flex gap-2">
                     <Button variant="normal" size="sm">
-                      {copy.thisWeek}
+                      {copy.inAWeek}
                     </Button>
                     <Button variant="normal" size="sm">
                       {copy.cancel}
@@ -178,7 +178,7 @@ export function OverlaysCatalog() {
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent side={side} data-specimen={`balloon-${side}`}>
-                      {copy.thisWeek} <kbd className="ml-1 font-sans">W</kbd>
+                      {copy.inAWeek} <kbd className="ml-1 font-sans">W</kbd>
                     </TooltipContent>
                   </Tooltip>
                 </div>

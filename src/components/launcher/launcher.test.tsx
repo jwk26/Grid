@@ -203,7 +203,7 @@ describe("the launcher, empty", () => {
     await openOn("/grid/site");
     press("ArrowDown");
     expect(press("Enter")).toBe(false);
-    expect(useQuickCaptureStore.getState().createDialog).toMatchObject({ kind: "node", parentId: "site", level: 1, opener: screen.getByText("card") });
+    expect(useQuickCaptureStore.getState()).toMatchObject({ createDialog: { kind: "node", grid: { id: "site", level: 1 } }, createOpener: screen.getByText("card") });
     expect(isOpen()).toBe(false);
     // Held, it reaches nothing that opened.
     expect(fireEvent.keyDown(document.body, { key: "Enter", repeat: true })).toBe(false);
@@ -637,19 +637,20 @@ describe("a chip", () => {
     await chipOn("/grid/site");
     await type("배너");
     expect(press("Enter", { metaKey: true })).toBe(false);
-    expect(dialog()).toMatchObject({ kind: "bit", parentId: "site", title: "배너", opener: screen.getByText("card") });
+    expect(dialog()).toMatchObject({ kind: "bit", parentId: "site", title: "배너", grid: { id: "site", level: 1 } });
+    expect(useQuickCaptureStore.getState().createOpener).toBe(screen.getByText("card"));
     expect(fireEvent.keyDown(document.body, { key: "Enter", metaKey: true, repeat: true })).toBe(false);
     fireEvent.keyUp(document.body, { key: "Enter" });
     cleanup();
     useQuickCaptureStore.setState({ createDialog: null });
     await chipOn("/grid/site", "프로젝트");
     fireEvent.click(screen.getByRole("option", { name: "자세히 설정…" }));
-    expect(dialog()).toMatchObject({ kind: "node", parentId: "site", level: 1, title: undefined });
+    expect(dialog()).toMatchObject({ kind: "node", grid: { id: "site", level: 1 }, title: undefined });
     cleanup();
     await chipOn("/trash");
     await type("배너");
     tap("Enter", { ctrlKey: true });
-    expect(dialog()).toMatchObject({ kind: "bit", parentId: "ask", title: "배너" });
+    expect(dialog()).toMatchObject({ kind: "bit", parentId: "ask", title: "배너", grid: { id: null, level: 0 } });
     expect(fake.createItem).not.toHaveBeenCalled();
   });
 

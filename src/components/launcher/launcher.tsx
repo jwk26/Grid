@@ -342,12 +342,14 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
   /** `into`: the project chosen for it, else where the page puts it. */
   function openDialog(kind: "node" | "bit", title?: string, into?: string) {
     if (page === null) return;
-    const { parentId = null, level } = { ...page.targets[kind], ...(into === undefined ? {} : { parentId: into }) };
+    const { parentId: id, level } = page.targets.node;
+    const grid = { id, level };
+    const parentId = into ?? page.targets.bit.parentId ?? "ask";
     const opener = openerNow();
     leave();
     useQuickCaptureStore
       .getState()
-      .openCreateDialog(kind === "node" ? { kind, parentId, level, title, opener } : { kind, parentId: parentId ?? "ask", title, opener });
+      .openCreateDialog(kind === "node" ? { kind, grid, title } : { kind, grid, parentId, title }, opener);
   }
 
   function openIdeaWindow() {

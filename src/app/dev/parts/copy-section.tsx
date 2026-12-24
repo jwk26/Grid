@@ -82,10 +82,9 @@ function Rows({ rows }: { rows: Array<[string, string, string?]> }) {
 
 /** The date picker's own strings that stay English until their rows get a 확정 (Task 282). */
 const ENGLISH_ONLY: Array<[string, string]> = [
-  ["Week (공통-31, action undecided: Q1 A)", "Week"],
   ["Pick date · Pick time (no row)", "Pick date · Pick time"],
   ["Hour · Minute · HH · MM (no row)", "Hour · Minute · HH · MM"],
-  ["Clear deadline (공통-35)", "Clear deadline"],
+  ["Clear deadline (공통-35, in the create window)", "Clear deadline"],
   ["Previous / Next month (공통-37, 38; react-day-picker)", "Go to the Previous Month · Go to the Next Month"],
   ["a selected day's name suffix (no row)", ", selected"],
 ];

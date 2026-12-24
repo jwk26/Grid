@@ -1,7 +1,8 @@
-// The 만들기 창 rows of the copy table that the idea window uses (Phase 64, Task 302; `ko-copy.tsv`). The
-// create and edit windows add theirs (Phase 65).
+// The 만들기 창 rows of the copy table that the idea window (Phase 64, Task 302) and the create window (Phase
+// 65, Task 303) use (`ko-copy.tsv`). 만들기-36, a weekday head, comes from the date formatter.
 
-import { defineCopy } from "./resource";
+import { COMMON_COPY } from "./common";
+import { defineCopy, type CopyText } from "./resource";
 
 export interface ItemWindowCopy {
   saveToIdeas: string;
@@ -13,6 +14,39 @@ export interface ItemWindowCopy {
   discard: string;
   ideaLimit: string;
   notSaved: string;
+  createTask: string;
+  createProject: string;
+  priorityHigh: string;
+  dueDate: string;
+  createClose: string;
+  parentProject: string;
+  priority: string;
+  priorityMedium: string;
+  priorityLow: string;
+  priorityNone: string;
+  date: string;
+  enterCreates: string;
+  icon: string;
+  color: string;
+  tooLong: CopyText;
+  create: string;
+  kind: string;
+  iconNamed: string;
+  colorNumber: string;
+  chooseDate: string;
+  chooseIcon: string;
+  time: string;
+  clearTime: string;
+  taskLimit: string;
+  projectLimit: string;
+  parentGone: string;
+  noProjectHere: string;
+  notCreated: string;
+  taskTitle: string;
+  projectTitle: string;
+  gridFull: string;
+  hour: string;
+  minute: string;
 }
 
 export const ITEM_WINDOW_COPY = defineCopy<ItemWindowCopy>({
@@ -29,6 +63,43 @@ export const ITEM_WINDOW_COPY = defineCopy<ItemWindowCopy>({
     en: "You're out of room for tasks and ideas. Delete some and empty the Trash.",
   },
   notSaved: { ko: "저장하지 못했어요. 다시 시도해 주세요.", en: "Couldn't save it. Try again." },
+  createTask: { ko: "할 일 만들기", en: "Create task" },
+  createProject: { ko: "프로젝트 만들기", en: "Create project" },
+  priorityHigh: COMMON_COPY.priorityHigh,
+  dueDate: { ko: "마감일", en: "Due date" },
+  /** The two hints of the foot, drawn apart. */
+  createClose: { ko: "만들기 닫기", en: "Create Close" },
+  parentProject: { ko: "상위 프로젝트", en: "Parent project" },
+  priority: { ko: "중요도", en: "Priority" },
+  priorityMedium: COMMON_COPY.priorityMedium,
+  priorityLow: COMMON_COPY.priorityLow,
+  priorityNone: { ko: "없음", en: "None" },
+  date: { ko: "날짜", en: "Date" },
+  enterCreates: { ko: "↵ 만들기", en: "↵ Create" },
+  icon: { ko: "아이콘", en: "Icon" },
+  color: { ko: "색", en: "Color" },
+  tooLong: {
+    ko: "{n}자를 줄이면 만들 수 있어요",
+    en: { one: "Remove 1 character to create it", other: "Remove {n} characters to create it" },
+  },
+  create: { ko: "만들기", en: "Create" },
+  kind: { ko: "종류", en: "Type" },
+  iconNamed: { ko: "아이콘: {이름}", en: "Icon: {name}" },
+  colorNumber: { ko: "색 {n}", en: "Color {n}" },
+  chooseDate: { ko: "날짜 고르기", en: "Choose a date" },
+  chooseIcon: { ko: "아이콘 고르기", en: "Choose an icon" },
+  time: { ko: "시간", en: "Time" },
+  clearTime: { ko: "시간 지우기", en: "Clear time" },
+  taskLimit: { ko: "할 일이 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요.", en: "You're out of room for tasks. Delete some and empty the Trash." },
+  projectLimit: { ko: "프로젝트가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요.", en: "You're out of room for projects. Delete some and empty the Trash." },
+  parentGone: { ko: "이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요.", en: "You can't add to this project. Choose another one." },
+  noProjectHere: { ko: "이곳에는 프로젝트를 만들 수 없어요.", en: "You can't create a project here." },
+  notCreated: { ko: "만들지 못했어요. 다시 시도해 주세요.", en: "Couldn't create it. Try again." },
+  taskTitle: { ko: "할 일 제목", en: "Task title" },
+  projectTitle: { ko: "프로젝트 제목", en: "Project title" },
+  gridFull: { ko: "{이름}에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요.", en: "No empty cells in {name}. Move or delete an item." },
+  hour: { ko: "시", en: "Hour" },
+  minute: { ko: "분", en: "Minute" },
 });
 
 /** Each moved row and its key. */
@@ -42,4 +113,37 @@ export const ITEM_WINDOW_ROWS: Readonly<Record<string, keyof ItemWindowCopy>> = 
   "만들기-99": "discardIdea",
   "만들기-104": "ideaPlaceholder",
   "만들기-105": "saving",
+  "만들기-1": "createTask",
+  "만들기-3": "createProject",
+  "만들기-11": "priorityHigh",
+  "만들기-13": "dueDate",
+  "만들기-14": "createClose",
+  "만들기-15": "parentProject",
+  "만들기-16": "priority",
+  "만들기-17": "priorityMedium",
+  "만들기-18": "priorityLow",
+  "만들기-19": "priorityNone",
+  "만들기-22": "date",
+  "만들기-28": "enterCreates",
+  "만들기-30": "icon",
+  "만들기-32": "color",
+  "만들기-34": "tooLong",
+  "만들기-41": "create",
+  "만들기-42": "kind",
+  "만들기-43": "iconNamed",
+  "만들기-44": "colorNumber",
+  "만들기-45": "chooseDate",
+  "만들기-46": "chooseIcon",
+  "만들기-89": "time",
+  "만들기-90": "clearTime",
+  "만들기-92": "taskLimit",
+  "만들기-93": "projectLimit",
+  "만들기-95": "parentGone",
+  "만들기-96": "notCreated",
+  "캘린더-3": "taskTitle",
+  "만들기-106": "projectTitle",
+  "만들기-107": "gridFull",
+  "만들기-108": "hour",
+  "만들기-109": "minute",
+  "만들기-110": "noProjectHere",
 };

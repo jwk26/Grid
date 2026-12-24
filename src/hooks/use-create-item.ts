@@ -100,7 +100,8 @@ export function useCreateItem(): (request: CreateRequest, onPlaced?: (cell: Grid
   );
 }
 
-async function defaultColor(store: Awaited<ReturnType<typeof getDataStore>>): Promise<string> {
+/** The colour of the next project (SPEC Quick add, Default look). */
+export async function defaultColor(store: Awaited<ReturnType<typeof getDataStore>>): Promise<string> {
   const [live, trashed, archived] = await Promise.all([store.getAllActiveNodes(), store.getTrashedItems(), store.getArchivedItems()]);
   return nextProjectColor([...live, ...trashed.nodes, ...archived.nodes]);
 }

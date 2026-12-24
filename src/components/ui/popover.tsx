@@ -4,6 +4,7 @@ import * as React from "react"
 import { Popover as PopoverPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { isFocusFree } from "@/lib/grid-stop"
 import { dropKeyRepeats } from "./menu-part"
 
 function Popover({
@@ -53,6 +54,16 @@ function PopoverContent({
   )
 }
 
+/**
+ * For a small window opened from a larger one, as its `onCloseAutoFocus`: its button gets the focus only when
+ * nothing else has it and the larger window is still open. Radix would take it from the field pressed meanwhile
+ * or, after the larger one closed, from what got it back.
+ */
+function giveBackToTrigger(event: Event, trigger: HTMLElement | null) {
+  event.preventDefault()
+  if (isFocusFree() && trigger?.closest('[data-state="closed"][role="dialog"]') === null) trigger.focus({ preventScroll: true })
+}
+
 function PopoverAnchor({
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Anchor>) {
@@ -96,6 +107,7 @@ export {
   Popover,
   PopoverTrigger,
   PopoverContent,
+  giveBackToTrigger,
   PopoverAnchor,
   PopoverHeader,
   PopoverTitle,

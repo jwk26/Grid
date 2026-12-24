@@ -29,6 +29,7 @@ vi.mock("@/components/layout/sidebar", () => ({
   },
 }));
 
+vi.mock("@/hooks/use-first-color", () => ({ useFirstColor: () => "hsl(16, 65%, 65%)" }));
 vi.mock("@/hooks/use-grid-actions", () => ({
   useGridActions: () => ({ createNode: createNodeMock, getGridOccupancy: getGridOccupancyMock }),
 }));
@@ -80,6 +81,7 @@ function render(ui: ReactNode) {
 
 describe("CalendarLayout node creation", () => {
   beforeEach(() => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
     useCalendarStore.setState({ isPoolCollapsed: false });
     capturedCallbacks.onNodeCreate = undefined;
   });
@@ -89,7 +91,7 @@ describe("CalendarLayout node creation", () => {
     vi.clearAllMocks();
   });
 
-  it("opens CreateNodeDialog when onNodeCreate callback is invoked", async () => {
+  it("opens the create window when onNodeCreate callback is invoked", async () => {
     render(
       <CalendarLayout>
         <div />
@@ -101,7 +103,7 @@ describe("CalendarLayout node creation", () => {
     });
 
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Create Node" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "만들기" })).toBeInTheDocument();
   });
 
   it("calls createNode with parentId null, level 0, deadline null on submit", async () => {
@@ -117,8 +119,8 @@ describe("CalendarLayout node creation", () => {
 
     await screen.findByRole("dialog");
 
-    fireEvent.change(screen.getByLabelText(/title/i), { target: { value: "Test Node" } });
-    fireEvent.click(screen.getByRole("button", { name: "Create Node" }));
+    fireEvent.change(screen.getByLabelText("제목"), { target: { value: "Test Node" } });
+    fireEvent.click(screen.getByRole("button", { name: "프로젝트 만들기" }));
 
     await waitFor(() => {
       expect(createNodeMock).toHaveBeenCalledWith(
@@ -141,11 +143,11 @@ describe("CalendarLayout node creation", () => {
     });
 
     await screen.findByRole("dialog");
-    fireEvent.change(screen.getByLabelText(/title/i), { target: { value: "Full" } });
-    fireEvent.click(screen.getByRole("button", { name: "Create Node" }));
+    fireEvent.change(screen.getByLabelText("제목"), { target: { value: "Full" } });
+    fireEvent.click(screen.getByRole("button", { name: "프로젝트 만들기" }));
 
     expect(
-      await screen.findByText("“Home” has no empty cell. Move or delete an item to make room."),
+      await screen.findByText("홈에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요."),
     ).toBeInTheDocument();
     expect(createNodeMock).not.toHaveBeenCalled();
   });
@@ -160,8 +162,8 @@ describe("CalendarLayout node creation", () => {
       capturedCallbacks.onNodeCreate?.();
     });
     await screen.findByRole("dialog");
-    fireEvent.change(screen.getByLabelText(/title/i), { target: { value: "First" } });
-    fireEvent.click(screen.getByRole("button", { name: "Create Node" }));
+    fireEvent.change(screen.getByLabelText("제목"), { target: { value: "First" } });
+    fireEvent.click(screen.getByRole("button", { name: "프로젝트 만들기" }));
 
     await waitFor(() => {
       expect(createNodeMock).toHaveBeenCalledWith(
@@ -184,8 +186,8 @@ describe("CalendarLayout node creation", () => {
       capturedCallbacks.onNodeCreate?.();
     });
     await screen.findByRole("dialog");
-    fireEvent.change(screen.getByLabelText(/title/i), { target: { value: "Overflow" } });
-    fireEvent.click(screen.getByRole("button", { name: "Create Node" }));
+    fireEvent.change(screen.getByLabelText("제목"), { target: { value: "Overflow" } });
+    fireEvent.click(screen.getByRole("button", { name: "프로젝트 만들기" }));
 
     await waitFor(() => {
       expect(createNodeMock).toHaveBeenCalledWith(
@@ -206,8 +208,8 @@ describe("CalendarLayout node creation", () => {
 
     await screen.findByRole("dialog");
 
-    fireEvent.change(screen.getByLabelText(/title/i), { target: { value: "My Node" } });
-    fireEvent.click(screen.getByRole("button", { name: "Create Node" }));
+    fireEvent.change(screen.getByLabelText("제목"), { target: { value: "My Node" } });
+    fireEvent.click(screen.getByRole("button", { name: "프로젝트 만들기" }));
 
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

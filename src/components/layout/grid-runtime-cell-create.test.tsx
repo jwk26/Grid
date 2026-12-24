@@ -17,7 +17,7 @@ function render(ui: ReactNode) {
   return { ...view, rerender: (next: ReactNode) => view.rerender(withHost(next)) };
 }
 
-// The create that an empty cell's menu starts, with the real dialogs: where the focus goes afterwards, and
+// The create that an empty cell's menu starts, with the real window: where the focus goes afterwards, and
 // an answer that comes after its dialog was closed (Phase 60 mi-8).
 
 const answers = vi.hoisted(() => [] as { resolve: () => void; reject: (error: unknown) => void }[]);
@@ -29,7 +29,6 @@ const toasts = vi.hoisted(() => ({ showToastIn: vi.fn(), showActionToast: vi.fn(
 const failed = createToastRows("ko").failed.key;
 /** The refusals told, each by its title. */
 const refusals = () => toasts.showToastIn.mock.calls.filter(([, row]) => row.key === failed).map(([, , title]) => title);
-const created = () => [...toasts.showToastIn.mock.calls.filter(([, row]) => row.key !== failed), ...toasts.showActionToast.mock.calls].length;
 const parent = { ...baseEntities.node, id: "p", title: "Plans", level: 0, deadline: null };
 
 vi.mock("next/navigation", () => ({
@@ -43,7 +42,8 @@ vi.mock("@/hooks/use-node", async (original) => ({
   ...(await original<object>()),
   useRoutedNode: () => ({ status: "found", node: { ...parent, id: page.id } }),
 }));
-vi.mock("@/lib/db/datastore", () => ({ getDataStore: async () => ({ getNode: async (id: string) => ({ ...parent, id }) }) }));
+vi.mock("@/lib/db/datastore", () => ({ liveRead: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }), getDataStore: async () => ({ getNode: async (id: string) => ({ ...parent, id }) }) }));
+vi.mock("@/hooks/use-first-color", () => ({ useFirstColor: () => "hsl(16, 65%, 65%)" }));
 vi.mock("@/hooks/use-calendar-data", () => ({ useCalendarData: () => ({ nodes: [parent] }) }));
 vi.mock("@/hooks/use-grid-actions", () => ({
   useGridActions: () => ({ createNode: create, createBit: create, moveToTrash: vi.fn(), getGridOccupancy: () => Promise.resolve(occupied.cells) }),
@@ -77,6 +77,7 @@ const settle = (run: () => void) =>
 
 let rerender: ReturnType<typeof render>["rerender"];
 beforeEach(() => {
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   occupied.cells = new Set();
   page.id = "p";
   move.pending = null;
@@ -93,15 +94,14 @@ afterEach(async () => {
 
 describe.each(["Node", "Bit"])("a %s made from an empty cell", (kind) => {
   const open = () => fireEvent.click(screen.getByRole("button", { name: `${kind} here`, hidden: true }));
-  const title = () => screen.getByLabelText<HTMLInputElement>("Title");
-  const submit = () => screen.getByRole("button", { name: `Create ${kind}` });
+  const title = () => screen.getByLabelText<HTMLTextAreaElement>("제목");
+  const submit = () => screen.getByRole("button", { name: kind === "Node" ? "프로젝트 만들기" : "할 일 만들기" });
   const send = (text: string) => {
     open();
     fireEvent.change(title(), { target: { value: text } });
     return settle(() => fireEvent.click(submit()));
   };
-  const cancel = () => fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-  // `Cancel` is disabled while the create waits.
+  const cancel = () => fireEvent.click(screen.getByRole("button", { name: "취소" }));
   const escape = () => fireEvent.keyDown(title(), { key: "Escape" });
 
   it("lands in that cell and gives it the focus", async () => {
@@ -155,7 +155,7 @@ describe.each(["Node", "Bit"])("a %s made from an empty cell", (kind) => {
     await send("second");
     await settle(() => answers[0].resolve());
     expect(title()).toHaveValue("second");
-    expect(submit()).toBeDisabled();
+    expect(submit()).toHaveAttribute("aria-busy", "true");
     await settle(() => answers[1].resolve());
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(refusals()).toEqual([]);
@@ -167,7 +167,7 @@ describe.each(["Node", "Bit"])("a %s made from an empty cell", (kind) => {
     open();
     await settle(() => answers[0].reject(new WriteRejectedError("refused", { code: "invalid_target" })));
     expect(refusals()).toEqual(["first"]);
-    expect(screen.getByRole("alert")).toBeEmptyDOMElement();
+    expect(screen.queryByRole("alert")).toBeNull();
 
     occupied.cells = new Set(Array.from({ length: 162 }, (_, i) => `${i % 18},${Math.floor(i / 18)}`));
     fireEvent.change(title(), { target: { value: "third" } });

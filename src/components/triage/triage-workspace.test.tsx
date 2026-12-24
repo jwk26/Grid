@@ -2317,7 +2317,7 @@ describe("TriageWorkspace", () => {
 
   it.each([
     ["the idea window", () => useQuickCaptureStore.getState().openIdeaWindow(null), () => useQuickCaptureStore.getState().closeAll()],
-    ["a create dialog", () => useQuickCaptureStore.getState().openCreateDialog({ kind: "node", parentId: null, level: 0 }), () => useQuickCaptureStore.getState().closeCreateDialog()],
+    ["a create dialog", () => useQuickCaptureStore.getState().openCreateDialog({ kind: "node", grid: { id: null, level: 0 } }), () => useQuickCaptureStore.getState().closeCreateDialog()],
   ])("waits under %s: it takes no focus and its time stands still, and both start once that is closed", (_, open, close) => {
     vi.useFakeTimers();
     render(<><input aria-label="window" /><TriageWorkspace node={createNode()} /></>);

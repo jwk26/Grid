@@ -6,18 +6,21 @@ import type { GridPosition } from "@/types";
 
 type Overlay = "entry" | "launcher" | "scratch" | null;
 
-/** What a page asks of the one host of the create dialogs (`create-dialogs.tsx`). */
+/** The Grid the window was opened on, which a project goes into; Home for every page that is no Grid. */
+export type CreateGrid = { id: string | null; /** Of a project made there. */ level: number };
+
+/** What a page asks of the one host of the create window (`create-dialogs.tsx`). */
 export type CreateDialogRequest = {
   title?: string;
   /** The cell that takes the item; without one the owner picks it. */
   cell?: GridPosition;
-  /** What gets the focus when the dialog closes, when no cell does. */
-  opener?: Element | null;
-  /** The cell that gets the focus when the dialog closes; after a create, the one the item landed in. */
+  /** The cell that gets the focus when the window closes; after a create, the one the item landed in. */
   returnTo?: PageCell;
+  /** Kept apart from the parent of a task, which can be another project (`⌘Enter`). */
+  grid: CreateGrid;
 } & (
-  | { kind: "node"; parentId: string | null; level: number }
-  /** `ask`: the dialog asks for the parent, and has no deadline field. */
+  | { kind: "node" }
+  /** `ask`: no parent is known yet. */
   | { kind: "bit"; parentId: string | "ask"; defaultParentId?: string | null }
 );
 
@@ -33,7 +36,9 @@ interface QuickCaptureState {
   openIdeaWindow: (opener: Element | null) => void;
   /** `opening` is new with each request, so two alike are still two dialogs. */
   createDialog: (CreateDialogRequest & { opening: number }) | null;
-  openCreateDialog: (request: CreateDialogRequest) => void;
+  /** What gets the focus when the window closes, when no cell does. Not in the request: a new one of those is a new window. */
+  createOpener: Element | null;
+  openCreateDialog: (request: CreateDialogRequest, opener?: Element | null) => void;
   closeCreateDialog: () => void;
 }
 
@@ -48,6 +53,7 @@ export const useQuickCaptureStore = create<QuickCaptureState>((set) => ({
   idea: { opening: 0, opener: null },
   openIdeaWindow: (opener) => set({ activeOverlay: "scratch", idea: { opening: (opening += 1), opener } }),
   createDialog: null,
-  openCreateDialog: (request) => set({ createDialog: { ...request, opening: (opening += 1) } }),
+  createOpener: null,
+  openCreateDialog: (request, opener = null) => set({ createDialog: { ...request, opening: (opening += 1) }, createOpener: opener }),
   closeCreateDialog: () => set({ createDialog: null }),
 }));

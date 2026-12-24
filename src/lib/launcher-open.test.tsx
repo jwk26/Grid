@@ -139,4 +139,19 @@ describe("openLauncher", () => {
     passLauncherOpener(screen.getByText("Check again"), screen.getByLabelText("title"));
     expect(opener()).toBe(screen.getByText("Check again"));
   });
+
+  it("keeps another element for the create window beside its request, which stays the same one", () => {
+    const { rerender } = render(<><button key="a" type="button">plus</button><button key="b" type="button">row</button></>);
+    const store = useQuickCaptureStore.getState();
+    store.openCreateDialog({ kind: "node", grid: { id: null, level: 0 } }, screen.getByText("plus"));
+    const request = useQuickCaptureStore.getState().createDialog;
+    expect(passLauncherOpener(screen.getByText("row"))).toBe(true);
+    expect(useQuickCaptureStore.getState().createOpener).toBe(screen.getByText("plus"));
+    rerender(<><button key="b" type="button">row</button></>);
+    passLauncherOpener(screen.getByText("row"));
+    expect(useQuickCaptureStore.getState().createOpener).toBe(screen.getByText("row"));
+    expect(useQuickCaptureStore.getState().createDialog).toBe(request);
+    store.closeCreateDialog();
+    expect(passLauncherOpener(screen.getByText("row"))).toBe(false);
+  });
 });

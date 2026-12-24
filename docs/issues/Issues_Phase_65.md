@@ -22,3 +22,35 @@ Drift check (2026-12-24, `origin/main` `72a05caf`): the main files, functions, c
 Local config: `.env.local` copied from the integration worktree (values not printed). Against `.env.local.example` it lacks `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, both optional, as in the integration worktree.
 
 Baseline gate (2026-12-24, `origin/main` `72a05caf`, app lane): `git diff --check` pass; `pnpm test` 4733 passed (253 files); `pnpm lint` 0 errors, 8 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files). `pnpm test:db` left out: the app lane runs it only at its close (CLAUDE.md, Local Supabase).
+
+## Task 303 — The create window
+
+### Current state
+- Status: In Progress
+- Next: stage 2, the date picker
+- Open: none
+
+### Log
+- Work plan:
+  - **Files.** New `src/components/item-window/` and its model as pure functions: limits, what blocks 만들기, what each kind keeps and sends (a project to Home sends no deadline), the line of a project's target. New parts `seg`, `radio`, `swatch` with catalog specimens; `parts.css`, `globals.css` and token rows. `create-dialogs.tsx` shows the window but for a task without a parent. `quick-capture-store.ts` requests carry `grid` (id or Home, level) apart from the parent, from `grid-runtime.tsx`, `calendar/layout.tsx` and `launcher.tsx`; both `+` buttons become openers, which send none today. `use-pending-action.ts`: a dimmed state that keeps the focus. `create-refusal.ts`: the window's lines; the old dialog keeps its own. The full-Grid read and the first colour become hooks. `date-first-deadline-picker.tsx`: the window's form behind a prop, so the task window, the breadcrumb and Edit Node change only Week. Copy resources, table and `copy-table.test.ts` together.
+  - **Focus (Phase 64 mi-5).** The hold of `idea-window.tsx` becomes a shared hook: the focus goes back to what had it in the window, a field with its caret; the window's popovers count as inside. The opener is kept beside `createDialog`, since a new request object reads as a new window.
+  - **Saving.** The fields are read-only; the full-Grid line and the first colour stand still, since the pending item is in view at once. A refusal line goes with the next change. Each press makes a new id; once an outcome did not settle, a later refusal in that window keeps 알림-16's line, since the first item can hold the cell.
+  - **Title.** A textarea needs its own `Enter` guard; `guardSubmitEnter` leaves it alone.
+  - **Stage 1, the window at rest:** failing tests first; then parts, window, icon popover, host, a working deadline row with 일주일 뒤 (its other callers before and after), `maps/grid.json` (`create-title-field` too); 6 comparisons, `refused` by eye; `expert` review (high). User looks at or decides: the scenes, the refusal line, 홈 on the Calendar, and words the table lacks: 프로젝트 제목 (placeholder), {이름}에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요. (full Grid), 만들기-41 to 만들기-46, 공통-35, the English.
+  - **Stage 2, the date picker:** 시간 only with a date, 시간 지우기, the calendar beside the window, 28px cells; 3 comparisons, `edit-node-time` by eye; `expert` review (medium). User looks at or decides, at Finish: these, and whether another date keeps the time (proposed: yes; today it is dropped).
+  - **Until Task 304, on this branch only:** closing works as today, without a question; no 변경; a task in a full Grid gets the project's sentence; 할 일 is dimmed without a reason where no parent is known; a deadline past the parent's gets a temporary line in the device language. The Create Bit dialog keeps its part of Phase 61 mi-5 and mi-6, Phase 55 mi-2 and Phase 3 Issue 5 until it goes.
+  - **Verify.** The plan's tests and browser list, and: an unsettled create, then `cell_taken`; the last free cell; a deadline set, then 프로젝트 on Home; a late Ideas row with the focus on 취소 and in a popover; a double click on the `+` menu's row. Safari's icon button: the user, at Finish. App-lane gate; `expert` at Finish (high).
+  - Learnings: React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
+- Decision: go-ahead on the work plan (user, 2026-12-24).
+- Question: the words of stage 1. Recommended: the new rows as they stand in the window (만들기-41 to 만들기-46, 만들기-106 to 만들기-109, 공통-35, and the English); and for a project whose target went away, 이곳에는 프로젝트를 만들 수 없어요. in place of 만들기-95, which says to choose another project though a project's window has nothing to choose. Accepted: stage 1 and its words, the recommended ones (user, 2026-12-25). Reflected in the commit of stage 1.
+- Fixed on the way: the date picker's small windows drop the repeats of a held `Enter`, in the task window, the breadcrumb and the Edit Node dialog too, which share the code.
+
+### Checkpoint
+Stage 1 (accepted by the user, 2026-12-25, at the first judgment)
+- Changed: the create window and its parts, its host and requests, the refusal lines, the shared focus hook, the deadline row, copy, tokens, map.
+- Verified: typecheck; lint 0 errors; tests of the plan's list for this stage; 6 comparisons at 1920×960; own browser checks from `+`, the empty-cell menu and `⌘Enter`, on Home, Grids, the Calendar, Trash and the Ideas page, with refused, unsettled, slow and offline answers, 1024×768, forced colours, English and Hangul.
+- Differences kept: the font and the secondary grey (`DP-VIS-01`), focus rings as outlines, no 변경 (Task 304), no 종일, 일주일 뒤, the 2×2 icon, dates and colours of the data.
+- Please check: the 6 scenes, the refusal line, 홈 on the Calendar, the words above.
+- Review: 1 focus taken from the title after the icon picker (medium, fix now) → fixed; 2 focus lost when the window closes over a small window (medium, fix now) → fixed; 3 a held `Enter` on 취소 or `×` presses the `+` (medium, fix now) → fixed; 4 a held `Enter` on a day reopens the calendar (medium, fix now) → fixed; notes on the unsettled title, 마감 지우기, the full Grid before a title, a pasted title, pickers while saving, the task window → fixed.
+- Review, open (low): "`useHoldFocus` counts every popover on the page as the window's own"; "The focus ring of 시간 지우기 is a square box over the separator line" (stage 2).
+- Not checked: Safari; touch; "a parent's date changed in a second tab"; a project's window on Archive; `pnpm build` (Finish).
