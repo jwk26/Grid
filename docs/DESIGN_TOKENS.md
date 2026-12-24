@@ -315,6 +315,74 @@ of the token table below; nothing is guessed ahead of the measurement.
   look with no line timer, and the idea toast has the ✓ and the close like every
   toast, though `launcher/made` draws neither.
 
+**Parts (Phases 64 and 65, idea window, create and edit windows).** SPEC
+[Create and edit windows](SPEC.md#create-and-edit-windows-modal--not-a-route-from-phase-65)
+and the idea window ([Quick
+Capture](SPEC.md#quick-capture--entry-surface-modal--not-a-route)). Phase 64 builds
+the idea window, the refusal line, the question before text is lost and the icon
+picker; Phase 65 the rest. As before, the
+task that builds each part measures its values on the named board scenes and
+writes them as rows of the token table below; nothing is guessed ahead of the
+measurement.
+- **The window:** `data-surface="dialog"` with `data-kind="create"`
+  (`--create-width`, the launcher's distance from the top measured on its own
+  scenes), its head, its fields with their labels (the caption type), its foot with
+  the key hints and two buttons, and the overflow cue of Phase 61 over the fields
+  (probes `create/bit-new`, `create/bit-filled`, `create/node-new`, `create/low`,
+  `create/low-end`).
+- **The kind toggle:** `data-part="seg"`, the chosen side in the selection colours,
+  a dimmed side `data-dim` with its reason beside it (probes `create/bit-new`,
+  `create/deep`).
+- **The title field:** the title field's type and height, growing with its lines;
+  the `↵ 만들기` key at its end; the count and, over the limit, `data-invalid` with
+  the reason under it (probes `create/bit-filled`, `create/too-long`).
+- **The priority row:** `data-part="radio"`, one box for each value, the chosen one
+  `data-checked` in the selection colours. **종일:** `data-part="check"`. Both are
+  first built here.
+- **The colour swatches:** `data-part="swatch"` with `data-c`, the chosen one
+  `data-checked`; the eight `--node-color-1` to `--node-color-8` in the order of
+  `create/node-new` (measured, token inventory "Node colours": `#e08a6c`,
+  `#6fae7c`, `#b79ad0`, `#e3c256`, `#6aa9c7`, `#e39ab4`, `#e2a25c`, `#9ab868`).
+  `data-c` is the number of the nearest of the eight wherever a project's row or,
+  later, card carries it, so no project is without one.
+- **The icon picker** (Phase 64): the small window alone, eight in a row, the cell
+  `data-part="glyph"`, the chosen one `data-checked`, the name under them (probe
+  `create/node-icon`, whose chosen Folder stands where the default is now), shown in
+  the parts catalog; no screen of the product has it before Phase 65, which builds
+  the button that opens it and its place in the window.
+- **Where a project goes:** the parent field's line without 변경, its label included, with
+  the home icon for Home; only when that Grid is not the one behind the window. The board
+  draws no such line; it takes the look of `create/bit-new`'s.
+- **The parent field:** the project's tile and name with 변경, and in its place the
+  launcher's search field and parent list, whose rows it reuses (probes
+  `create/from-calendar`, `create/parent-change`).
+- **The deadline row:** the date picker part of Task 282 with 종일; its calendar
+  beside the window where there is no room below, with 28px day cells in a window
+  640px high (probes `create/calendar`, `create/size-1024-calendar`).
+- **The refusal line** (Phase 64): one part, `data-part="reason"` with
+  `data-tone="fail"`, announced when it comes; under the input of the idea window,
+  above the buttons of the create and edit windows. The board has no drawing of it.
+- **The two questions:** the question before text is lost (Phase 64) is an alert
+  (`data-tone="stop"`; probe `create/esc-confirm`), one part whose words its window
+  gives, quick add's own question included; the deadline question (Phase 65) an alert
+  (`data-tone="caution"`, 480px, a box with both dates; probe `create/due-conflict`). The
+  task window, the Calendar and the breadcrumb keep today's deadline question
+  until their phases (Phase 57 mi-9).
+- **The idea window:** `data-surface="window"` in the launcher's place and width,
+  with a veil, which the launcher does not have (probe `create/scratch`).
+- Not drawn on the board: a project's edit window, the refusal line, a full parent
+  and the 2×2 default icon. They follow the proposals that the user chooses in the
+  board repository (PLANNING_STANDARD §5.4, "Proposals for what the board lacks").
+
+**Project icons (from Phase 64).** The default theme draws its own 37 icons, taken
+from the board as assets (`CLAUDE.md` References; mockup DECISION "Node icons"), and
+the 2×2 default (`Cells`), which the phase draws and the user chooses on a rendered
+sheet. One component draws a project's icon from its stored name: a line in
+`currentColor`, a face in the project's colour; a name that has no drawing shows
+Folder. The launcher and the parent list use it from Phase 64, the create and edit
+windows from Phase 65; the cards take it in the card family phase and the other
+screens in theirs, and until then they draw Lucide icons, of the nine new names too.
+
 **Token table (Default, light).** Written by Phase 57's token task, one row
 per role: name, role, Default value, where measured. It starts with
 `DP-VIS-01`: Default's scattered values (placeholder greys, search-field
@@ -476,6 +544,7 @@ owner phase writes its values here.
 | Setting | Values | Differs in | Owner phase |
 |---|---|---|---|
 | Toast place | top-left of the working area / bottom-centre notice window | retro-mac | `--toast-place`: Default `top-left` (Task 285), read by `use-toast-place.ts` when the theme changes; a missing or unknown value is Default's. retro-mac's value in its skin phase |
+| Project icon set | the theme's own drawings / Lucide's icons in the theme's strokes / its own pixel drawings | Ink, neumorphism, claymorphism (Lucide), retro-mac (pixel) | Phase 64 writes Default's (its own drawings) with the icon component; each skin phase its theme's |
 | Path presentation | breadcrumb bar / stack of parent windows whose title bars take breadcrumb drops | retro-mac | the breadcrumb (state screens) phase; retro-mac's value in its skin phase |
 | Navigation shell | icon rail / labelled sidebar / desktop with a menu bar | Ink, retro-mac | the sidebar phase; retro-mac's menu bar needs the read-only one-component-tree check before its skin phase is planned |
 | Favorites overflow | drawer / folder | retro-mac | the sidebar phase; retro-mac's value in its skin phase |
@@ -496,9 +565,9 @@ the "Toast place" setting), `switch` is `data-part="seg"` (user, 2026-12-14,
 | Slot | Values |
 |---|---|
 | `data-surface` | `pane` `dialog` `alert` `window` `menu` `toast` `balloon` |
-| `data-part` | `button` `field` `reason` `check` `radio` `seg` `row` `list` `more` `tag` `count` `due` `timer` `loading` `bar` `item` `popup` `head` `scroll` `title` `close` `zoom` `info` `drop` `well` `sidebar` `signal` `quitbar` `quickadd` `chip` `choice` `candidate` `spot` `backup` `band`; the Archive card's name (`cover` or `drawer`) is settled by the Archive phase |
+| `data-part` | `button` `field` `reason` `check` `radio` `seg` `row` `list` `more` `tag` `count` `due` `timer` `loading` `bar` `item` `popup` `head` `scroll` `title` `close` `zoom` `info` `drop` `well` `sidebar` `signal` `quitbar` `quickadd` `chip` `swatch` `glyph` `choice` `candidate` `spot` `backup` `band`; the Archive card's name (`cover` or `drawer`) is settled by the Archive phase |
 | `data-variant` | `normal` `default` `danger` |
-| `data-tone` | `stop` `caution` `note` (alert); `fail` (toast) |
+| `data-tone` | `stop` `caution` `note` (alert); `fail` (toast, and from Phase 64 the reason line of a refusal) |
 | `data-kind` | surfaces `launcher` `create` `task` `layer` `calendar` `calendar-list` `tour` `theme` `guide` `account` `place` `loading`; tags `node` `bit` `new`; wells `node` `bit`; chips `action` `title`; `tree` |
 | States (present = on) | `data-hot` `data-pressed` `data-focus` `data-disabled` `data-busy` `data-invalid` `data-checked` `data-selected` `data-dim` `data-staged` `data-small` `data-more` `data-done` `data-new` `data-dragging` `data-active` (the focused pane) `data-today` `data-on` `data-paused` (the line timer) |
 | Others | `data-urgency` (values set by the card family phase), `data-tail` (`left` `up` `down` `right`), `data-s` (`ok` `warn` `fail`), `data-sidebar-zone` (`a` `b` `c`), `data-sidebar-key`, `data-sort`, `data-c` (Node colour index) |
@@ -507,8 +576,9 @@ Phase 57 gives the tier-1 parts it restyles their slots: button, field and
 reason, dialog and alert, menu (item, reason), toast (close), tooltip
 (balloon), loader. The popover takes the new tokens only; its surface name
 comes with its first composite user. Check, radio and count have no shared part in the
-code; each gets its slots when its first user builds it (the create dialog,
-card and sidebar phases), and the toast's `timer` slot comes with the line
+code; each gets its slots when its first user builds it (check and radio the create
+and edit windows of Phase 65, count the sidebar phase), `glyph` and `swatch`, which
+the kits left unnamed, come with Phases 64 and 65, and the toast's `timer` slot comes with the line
 timer in the menus phase (Phase 60), with the card's `more` slot. The Inbox `data-triage-role` and
 `data-triage-state` bindings stay until the 아이디어 phase maps them.
 
@@ -2900,7 +2970,7 @@ unverified.
 
 > Recipe file: `docs/recipes/quick-capture-entry-surface-visual-recipe.md`
 > Source: `prototype/future-ideas` @ `e662163` (`surface(main)` variant).
-> Scope: anchored `+` entry-surface popover + Scratch capture modal. Geometric detail (classes, spacing, motion) lives in the recipe file; product behavior is in SPEC § Quick Capture `+` Entry Surface.
+> Scope: anchored `+` entry-surface popover + Scratch capture modal. Geometric detail (classes, spacing, motion) lives in the recipe file; product behavior is in SPEC § Quick Capture `+` Entry Surface. From Phase 64 the capture modal's part of the recipe is history: the idea window follows the [Visual Stage Contract](#visual-stage-contract-from-phase-57), "Parts (Phases 64 and 65)".
 
 ### Command Palette (Cmd+K)
 

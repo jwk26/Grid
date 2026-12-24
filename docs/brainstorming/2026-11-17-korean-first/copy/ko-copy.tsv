@@ -29,7 +29,7 @@
 공통-28	공통	단축키 표시		esc	Esc	Esc	Esc	제안	새 제안	화면 파일 글		74	http://localhost:5200/#/create/default/scratch	키 이름은 그대로(대문자로 맞춤)
 공통-29	공통	단축키 표시		Esc	Esc	Esc	Esc	제안	새 제안	화면 파일 글		70	http://localhost:5200/#/grid/default/home-qa-esc	키 이름은 그대로
 공통-30	공통	꼬리표		{n} item	{n}개	항목 {n}개	{n} items (1 item)	되물음	새 제안	화면 파일 글		60	http://localhost:5200/#/calendar/default/week	되물음 답 "counts as 항목 3개" · 예: 1 item
-공통-31	공통	단추		Week	이번 주	이번 주	This week	제안	새 제안	화면 파일 글	폭: 지금보다 약 10px 김(자리 56px)	56	http://localhost:5200/#/task/default/open	마감 빠른 고르기 알약(오늘 · 이번 주) — 캘린더 만들기 창(52번)의 "이번 주"와 같게. 7일 뒤를 넣는 단추면 "일주일 뒤"(main에 이 단추가 없음 — 하는 일은 판단)
+공통-31	공통	단추		Week	이번 주	이번 주	This week	제안	새 제안	화면 파일 글	폭: 지금보다 약 10px 김(자리 56px)	56	http://localhost:5200/#/task/default/open	마감 빠른 고르기 알약(오늘 · 이번 주) — 캘린더 만들기 창(52번)의 "이번 주"와 같게. 7일 뒤를 넣는 단추면 "일주일 뒤"(main에 이 단추가 없음 — 하는 일은 판단) · 바뀜(user, 2026-12-24): 7일 뒤를 넣는 단추라 확정은 "일주일 뒤", 영문 확정은 "In a week" — 값은 Phase 65가 코드 리소스와 함께 바꿈(copy-table 테스트가 둘을 비교)
 공통-32	공통	알림		Open	열기	열기	Open	제안	새 제안	화면 파일 글		26	http://localhost:5200/#/task/default/menu	
 공통-33	공통	알림		Undo	되돌리기	되돌리기	Undo	제안	새 제안	화면 파일 글		14	http://localhost:5200/#/grid/default/project-newly	알림 단추(시험 번역과 같음)
 공통-34	공통	흐린 이유		Already at the deepest level	이미 가장 깊은 단계예요	이미 가장 깊은 층이에요	Already at the deepest level	사용자	새 제안	화면 파일 글		8	http://localhost:5200/#/task/default/promote-deep	사용자 공통-34(맞춤법: 층이에요) · 흐린 이유(11-14 규칙: 짧게, 온점 없음). 시험 번역과 같게
@@ -484,7 +484,7 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 캘린더-1	캘린더	머리글	Search projects, tasks and steps	프로젝트 · 할 일 · 단계 검색	프로젝트 · 할 일 · 단계 검색	프로젝트 · 할 일 · 단계 검색		제안	시험 번역	화면 파일 글		58	http://localhost:5200/#/calendar/default/week	(왼쪽 목록 검색 칸)
 캘린더-2	캘린더	글	All day	종일	하루 종일	종일		되물음	시험 번역	화면 파일 글		58	http://localhost:5200/#/calendar/default/week	되물음 "All day is 종일 everywhere"(지금 글 그대로) · 만들기 창의 "All day"와 같은 말로(종일 · 하루 종일 중 하나 — 판단)
 캘린더-3	캘린더	머리글	Task title	할 일 제목	할 일 제목	할 일 제목		제안	시험 번역	화면 파일 글		16	http://localhost:5200/#/create/default/bit-new	(빈 제목 칸의 흐린 글)
-캘린더-4	캘린더	단추	Week	이번 주	이번 주	이번 주		제안	시험 번역	화면 파일 글		12	http://localhost:5200/#/calendar/default/create	— 기본 만들기 · 할 일 창의 "Week"도 이것으로
+캘린더-4	캘린더	단추	Week	이번 주	이번 주	이번 주		제안	시험 번역	화면 파일 글		12	http://localhost:5200/#/calendar/default/create	— 기본 만들기 · 할 일 창의 "Week"도 이것으로 · 공통-31과 같은 단추: "일주일 뒤"(user, 2026-12-24)
 캘린더-5	캘린더	꼬리표	Title	제목	제목	제목		제안	시험 번역	화면 파일 글		10	http://localhost:5200/#/calendar/default/create	(캘린더 만들기 창)
 캘린더-6	캘린더	꼬리표	Parent	상위 프로젝트	상위 프로젝트	상위 프로젝트		제안	시험 번역	화면 파일 글		10	http://localhost:5200/#/calendar/default/create	— 기본 만들기 창의 "Parent"도 이것으로(꼬리표 폭 확인)
 캘린더-7	캘린더	글	Choose	고르기	고르기	선택		퍼뜨림	시험 번역	화면 파일 글		10	http://localhost:5200/#/calendar/default/create	퍼뜨림: 아이디어-45(고른 → 선택한) · 만들기-26과 같은 키 안내

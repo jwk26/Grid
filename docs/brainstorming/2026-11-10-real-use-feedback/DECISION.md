@@ -13,7 +13,7 @@ R7 and changes zone C).
 ## Metadata
 
 - Created: 2026-11-10
-- Updated: 2026-11-11 (control tower discussion closed: shared rules, publish line, P1–P5, P7–P8, Trash, phases); 2026-12-12 (Phases: after the mockup; Phases 55 and 56 promoted; Supabase CLI v3 out of Phase 56); 2026-12-14, 2026-12-21 and 2026-12-24 (visual stage bundles 1 to 3)
+- Updated: 2026-11-11 (control tower discussion closed: shared rules, publish line, P1–P5, P7–P8, Trash, phases); 2026-12-12 (Phases: after the mockup; Phases 55 and 56 promoted; Supabase CLI v3 out of Phase 56); 2026-12-14, 2026-12-21 and 2026-12-24 (visual stage bundles 1 to 4)
 - Readiness: draft
 - Category: planning index
 - Source project: GridDO
@@ -473,7 +473,9 @@ sidebar Search button open it.
   the deepest level". A title too long for the chosen type (Node 100, Bit 200)
   is never cut: a count warning shows and Create stays disabled until it fits.
   Editing opens the same dialog as "Edit Node" / "Edit Bit" without the toggle
-  (the only type change is Promote, Bit to Node). The toggle is one Tab stop
+  (the only type change is Promote, Bit to Node). (A Bit has no icon and no
+  description here, `2026-11-10-default-theme-concept`; the parent changed in
+  Edit Bit moves the Bit: "Visual stage bundle 4".) The toggle is one Tab stop
   with `←→` (radio-group behavior), the same rule as the icon picker, which
   closes deferred P3 Issue 5.
 
@@ -486,7 +488,8 @@ sidebar Search button open it.
   at once (the quick path is P3-6). No status field (a new Bit starts active)
   and no Chunks (added in the Bit detail). Keys: focus starts in the title;
   `Enter` in the title creates; `⌘Enter` creates from anywhere; `Esc` closes,
-  asking first only when something was typed (an irreversible loss). Layout and
+  asking first only when something was typed (an irreversible loss; which ways
+  out ask, and what counts in an edit: "Visual stage bundle 4"). Layout and
   look: concept/mockup session.
 
 - **Calendar create (user, 2026-11-10):** the Calendar uses the same `+` menu
@@ -539,6 +542,7 @@ sidebar Search button open it.
 - **P4-6 Scratch (user, 2026-11-10):** the quick Scratch window (title only)
   stays; `+` → Scratch and Cmd+K → Add Scratch open it, and the P3-6 chip
   creates without it. ISSUE-16-02 (its focus trap) closes when it is rebuilt.
+  What it does after `Enter`: "Visual stage bundle 4".
 - **Small-fix basket now (user, 2026-11-10):** R23 and R24 go first in the
   small-fix basket, and the basket phase (app lane) may open now, without
   waiting for the rest of this discussion. R23 is fixed in the decided
@@ -923,8 +927,10 @@ from these notes (`Issues_Deferred.md` row).
   every phase bundle with its decisions, board scenes, carried deferred items,
   DB needs and what must come before it; no tasks), the overall direction,
   and (2) the canonical documents and the execution plan for the first
-  bundle only: the first visual phase and one DB phase beside it. The next
-  bundle is planned while the first is built, and so on. Why: past phases had
+  bundle only: the first visual phase and one DB phase beside it. ~~The next
+  bundle is planned while the first is built, and so on.~~ (Replaced, user,
+  2026-12-24: a bundle is planned once the one before it has closed, as all
+  three so far were.) Why: past phases had
   to be changed or removed when a decision moved mid-phase (the 2026-11-11
   order changed within a month: R14 and P51 mi-6 dropped, Korean groundwork
   and an Ink skin phase added, the old-themes rule, Task 273 removed at its
@@ -1269,6 +1275,92 @@ on the session's six questions: "만들었어요 에는 되돌리기가 불필�
   While empty it shows 프로젝트 or 할 일, without 이름, which was cut in one cell
   even at 1920px. The `↵` stays as Task 294 has it, left out only where one cell
   is too narrow; a field without it was tried and put back (user, 2026-12-24).
+
+**Visual stage bundle 4 (user, 2026-12-24, at the bundle 4 `/craft-docs`, on the
+session's six questions, a workflow session's review of them and the session's
+answer to that review; "ok"):**
+
+- **Three phases, two of them side by side:** a small DB phase (Phase 63), beside
+  it an app phase with what needs no database (Phase 64: a lint rule, the project
+  icons and the eight colours, the idea window), and after both the create and edit
+  windows (Phase 65). An open phase takes `main` only at its own close, so the
+  windows, which need the database part, cannot be in a phase that runs beside it.
+  - **A bundle of three phases is an exception, for this bundle only** (user,
+    2026-12-24): the rule stays one or two. It splits the same scope so that part of
+    it can run beside the DB phase; it adds no scope.
+  - The refusal line and the question before text is lost are built in Phase 64, for
+    the idea window, and reused in Phase 65 (user, 2026-12-24). The icon picker is
+    built in Phase 64 as a part, seen in the parts catalog only; its button and its
+    place in a window come with Phase 65.
+  - The one local Supabase is held not only while a window waits for the user but
+    also during Phase 64's own browser checks and its reviews (user, 2026-12-24).
+- **A deadline later than the parent's is one question and one save.** The
+  windows ask 상위 프로젝트의 마감일도 함께 늦출까요?, and the item and its parent's
+  deadline are saved together or not at all. Not chosen: two requests, whose
+  second can fail and leave only the parent changed.
+  - The question also comes for a project, made or edited in these windows; until
+    now an edited project could be later than its parent without a word. The
+    breadcrumb's date and a move by drag stay as they are.
+  - Only the parent itself is moved. Its own parent may then be the earlier one;
+    nothing asks about that.
+  - An item that is already later than its parent is asked about only when its
+    date or its parent is changed, never when only its title is.
+  - A project's date moved before those of tasks inside it is saved in its edit window
+    without a question, as today; the breadcrumb's date goes on asking. No screen marks
+    the tasks that are then late against their project, though SCHEMA Hook 2 describes
+    a mark: the card family phase settles it.
+- **The deadline button that adds seven days is called 일주일 뒤 / In a week**
+  (it was "Week", and 이번 주 in the copy table). What it does stays. 이번 주 토요일
+  was not chosen: on a Saturday it would be 오늘.
+- **A project has one of eight colours**, the board's; the free colour field goes.
+  Every theme paints a project by its colour number, and a free colour has none.
+  - The colours given by themselves (quick add, the launcher, a new window) come
+    from the same eight.
+  - A colour stored before, whatever it is, counts as the nearest of the eight,
+    and the stored value is not changed. A table from today's ten colours to the
+    eight would not do: the demo projects alone hold 68 others. Colours that
+    differ today can look alike from the card family phase on.
+- **The idea window closes once the idea is saved**, and the launcher's toast says
+  so with 보기. Refused or offline, the window and its text stay. The line "Idea
+  captured!" and its two buttons, Capture another included, go.
+- **Leaving a window asks when something that could have been saved would be
+  lost.** In a create window and the idea window that is a title; in an edit
+  window any change, a date or a colour too. `Esc`, `×`, 취소, a press outside and
+  열기 or 보기 on a toast ask alike.
+  - **A step back in the browser keeps the window** when there is something to lose, by
+    the same measure: the page behind it goes back and the window stays with its text, as
+    the idea window does; with nothing to lose it closes. (The session had proposed that
+    the text goes; its first question had also said wrongly that quick add drops its text
+    then, while it makes its item.) The item still goes where it was going when the window
+    was opened.
+  - **A project's window says where it goes whenever that is not the Grid behind it**, in
+    one read-only line like a task's parent: 홈에 when it is opened on the Calendar, Trash,
+    the Ideas page or Archive, and the project's name after a step back. The session had
+    proposed it for a step back only (user, 2026-12-24).
+  - While a save runs, closing the window asks nothing, and a toast tells the outcome.
+- **The parent of a task can be changed in its edit window**, and saving then moves
+  the task: it takes a free cell there as a new one does and leaves the Grid in
+  view, so a toast says where it went, with 열기.
+- **Settled by the session and told to the user in the same rounds:**
+  - The board's 37 icon drawings are used in these windows, the parent list and the
+    launcher; the cards take them in the card family phase, so until then a card
+    and its window draw the same icon in two styles. The 2×2 default icon has no
+    drawing on the board: the phase draws candidates and shows them.
+  - 수정 in a task's menu opens the edit window, no longer the task window.
+  - A task's description is not in these windows. One written before stays in the
+    task window until the phase that redraws it.
+  - A project on Home has no deadline field, as since Phase 10.
+  - The question about the parent comes when the date or the parent is chosen;
+    nothing is saved before 만들기 or 저장.
+  - The Calendar's `+` asks for a task's parent, as the launcher does there
+    (`2026-11-10-default-theme-concept`, 2026-11-15), whatever the Pool shows.
+  - The windows have no description line, so Phase 55 mi-3 has nothing left to
+    word.
+  - The project's edit window and the lines for a refusal are not drawn on the
+    board: each is shown as a proposal at its stage, with the words that the copy
+    table lacks. These, the 2×2 icon and a full parent may be chosen before the
+    phases need them, on proposals drawn in the board repository beside this
+    planning (user, 2026-12-24); what is chosen is recorded here.
 
 ## Gaps closed after the audit (user, 2026-11-11)
 

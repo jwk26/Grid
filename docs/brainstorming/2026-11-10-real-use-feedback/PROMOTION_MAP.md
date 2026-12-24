@@ -83,8 +83,8 @@
   change that today's screens do not know runs early, beside an app phase; a
   change the screens must learn first waits for that app phase; removals
   (contract) come after the last caller is gone.
-- **One bundle at a time:** the next bundle is planned while the current one
-  is built; every `/craft-docs` updates this map (§9).
+- **One bundle at a time:** a bundle is planned once the one before it has
+  closed (user, 2026-12-24); every `/craft-docs` updates this map (§9).
 
 ## 2. Phase order
 
@@ -98,7 +98,7 @@ a pair in the retro-mac, neumorphism and claymorphism boards).
 | 1 | **Foundation**: tokens, parts catalog, Korean groundwork, comparison tool and fixture (Phase 57) | 0 | none; Phase 58 beside it: the one-step staging type change command (user, 2026-12-14) | Phases 55–56 ✓; workflow #3 applied (claude-workflow `967055e`, 2026-12-13), confirmed in Phases 57–58 |
 | 2 | Menus and Grid keyboard: option menu, roving focus, edit mode removed, Move to Trash with Undo (Phase 60) | 43 | none (user, 2026-12-21: no DB phase beside it) | 1 |
 | 3 | Launcher and quick add (Phase 61) | 39 | Phase 62 beside it: built-in Nodes off the Grid and the pre-restore skip; the Bit span comes later (interim rule, user 2026-12-24) | 2 |
-| 4 | Create and edit dialog (with the quick idea window) | 17 | none | 3 |
+| 4 | Create and edit dialog, in two phases: the idea window, icons and colours (Phase 64), then the windows (Phase 65) | 17 | Phase 63 beside 64 and before 65: the parent's deadline extended in the same save | 3 |
 | 5 | Card family and task window (aging look, two urgency levels, icons) | 19 | built-in Nodes off the Grid before it (Phase 62); Bit span measured here | 2, 4 |
 | 6 | Sidebar, Favorites and Appearance | 53 | Calendar Node after it (client learns the role first) | 5 |
 | 7 | Calendar screen | 30 | Calendar Node before it if its route moves | 4, 6 |
@@ -224,7 +224,8 @@ tasks).
   아이디어 Explorer search, DTC "Explorer search"); the parent list
   (`launcher/chip-parent`; the create dialog phase mounts it); the overflow
   cue 아래에 더 있어요 (`launcher/typing`); the default icon's stored value and
-  the colour order of new projects (N10; the drawing comes in phase 5).
+  the colour order of new projects (N10; the drawing comes in phase 4, on the
+  cards in phase 5).
 - **Interim Bit span rule (user, 2026-12-24):** the quick-add field of a task
   grows up to 4 cells, but the task is stored in the clicked cell alone and
   its card is drawn as today; the span phase gives existing Bits their span.
@@ -247,17 +248,44 @@ tasks).
   built-in card, its menu row and its drag flag have nothing left to draw; the
   card family phase removes their code (contract).
 
-### 3.4 Create and edit dialog
+### 3.4 Create and edit dialog (bundle 4: Phases 64 and 65, app)
 
-- **Decisions:** DECISION P4 (P4-2 to P4-5, R24); DTC "Create and edit dialog
-  layout", the parent picker (bundle 5), Esc confirmation, date picker beside
-  the dialog, a Bit without description and icon, 37 icons and the 2×2
-  default glyph (board drawings as assets), the quick idea window in the
-  launcher's place.
-- **First built here:** segmented toggle, icon picker, the Parent field
-  around the parent list that Phase 61 builds.
-- **Boundary scenes:** `create/from-calendar` and `create/size-1024-calendar`
-  are drawn here and wired by the Calendar screen.
+- **Decisions:** DECISION P4 (P4-2 to P4-6, R24) and "Visual stage bundle 4"
+  (user, 2026-12-24); DTC "Create and edit dialog layout", "Command input,
+  parent picker and create dialog, bundle 5", "Node icons" (37 icons and the 2×2
+  default glyph), "Calendar card menu and creating from Calendar" (the `+` asks
+  for the parent); a Bit without description and icon; the quick idea window in
+  the launcher's place.
+- **Phase 64, beside Phase 63:** a lint rule for the hook boundary (Phase 61
+  mi-14), the project icons with the picker as a part, the eight colours, the idea
+  window with the refusal line and the question before text is lost.
+- **Phase 65, after both:** the create window, the Parent field and the deadline
+  question, the edit windows.
+- **A bundle of three phases** is this bundle's exception (user, 2026-12-24).
+- **First built here:** icon picker, refusal line, the question before text is lost
+  (64); segmented toggle, choice row, check (종일),
+  colour swatches, the Parent field around the parent list of Phase 61, the
+  deadline question as an alert (the task window, the Calendar and the
+  breadcrumb take it with their phases).
+- **Icons:** the board's 37 drawings come in as assets and are used in these
+  windows, the parent list and the launcher; the cards and the other screens take
+  them with their phases, the cards in phase 5. The board has no drawing of the
+  2×2 glyph: candidates are drawn and shown.
+- **Scenes:** all 17: `create/scratch` in Phase 64, the other 16 in Phase 65; the
+  picker of `create/node-icon` is compared as a part in Phase 64 already. `create/from-calendar` needs the Calendar's `+` and a date
+  chosen by hand here; the day cell that fills the date is the Calendar phase's.
+  `create/size-1024-calendar` is the date picker at 1024×640, not the Calendar
+  screen, and is finished here.
+
+### 3.4a Phase 63 (db): the parent's deadline in the same save
+
+- **Decisions:** DECISION "Visual stage bundle 4" (user, 2026-12-24).
+- **Found at the bundle 4 `/craft-docs`:** the map said "none", but only
+  `update_bit()` can extend the parent; `create_bit()` and `create_node()` only
+  refuse, and `update_node()` does not look at the parent's deadline at all.
+- **Closes before Phase 65 starts,** and runs beside Phase 64: an open phase takes
+  `main` only at its own close.
+- No screen changes; the store's options have no caller until Phase 65.
 
 ### 3.5 Card family and task window
 
@@ -393,6 +421,7 @@ launcher, with a real Hangul keyboard, a screen reader, Firefox and Safari
 | Restore beside an archived parent (`parent_inactive` today) | weak: today's Trash restore would succeed, but the item stays out of sight until the Archive phase | before Trash (9) | restore placement details checked against DTC "Trash, bundle 9" | not chosen |
 | Skip a pre-restore save that equals a kept backup (Edge Function) | now: server only | **Phase 62** (bundle 3) | none (KF 12-04) | not chosen |
 | Keep as done / Reopen write path | now: Phase 58 reads and records today's behaviour only | before 아이디어 (10) | N8, settled by phase 10 | record only |
+| The parent's deadline extended by a create or a project's edit (`create_bit()`, `create_node()`, `update_node()`) | now: today's calls behave as before | **Phase 63** (bundle 4), before Create and edit dialog (4) | none (user, 2026-12-24) | no |
 | Built-in Nodes off the Grid (`hiddenFromGrid` always true; `ensure_account()` stops placing them) | after phase 2 removes Move to Grid / Show on Grid (the cards stay on the Grid until then, menu Open only; user 2026-12-21); planned with bundle 3, with the pre-restore skip | **Phase 62** (bundle 3), before Card family (5) | none: a built-in Node's `x` and `y` mean nothing, a new one gets 0, 0 | no |
 | Calendar Node (R5) | after Sidebar (6) | before Calendar (7) | N7 | no |
 | Bit span (R10) | after Card family (5) | — (quick add's interim rule until then) | the span rule | no |
@@ -493,8 +522,8 @@ mi-17 and mi-37.
 |---|---|
 | 1 | decided (user, 2026-12-14): N4 the language is a device preference, Korean first; its switch lives in the account dialog (drawn in phase 11), with a development switch in the catalog until then; N5 `griddo` stays the id of "Grid", Ink is `ink`, the other three keep their ids; (A)–(F) of the canonical draft (DECISION "Visual stage bundle 1"). Open for Phase 57's token task: Default's scattered values (`DP-VIS-01`; token inventory "Conflicts" 9–15, 20) |
 | 3 | decided (user, 2026-12-24): the Bit span interim rule (§3.3); N10, the default icon's stored value is `Cells` |
-| 4 | Phase 55 mi-3 wording |
-| 5 | the keyboard drag's spoken instructions and look (today's keyboard drag stays, started by `Space` from Phase 60; user 2026-12-21); N9 stored description and icon of existing Bits; a time tick for aging (Phase 55 mi-7); the Node badge hook (mi-4) |
+| 4 | decided (user, 2026-12-24): DECISION "Visual stage bundle 4"; Phase 55 mi-3 has nothing left to word. Open, chosen on rendered proposals before or at their stage: the 2×2 default glyph, a project's edit window, the lines for a refusal and the words that the copy table lacks |
+| 5 | the keyboard drag's spoken instructions and look (today's keyboard drag stays, started by `Space` from Phase 60; user 2026-12-21); N9 stored description and icon of existing Bits; a time tick for aging (Phase 55 mi-7); the Node badge hook (mi-4); whether and how an item whose deadline is later than its project's is marked on the cards (SCHEMA Hook 2, scenario 2, describes a mark that no screen draws; the unused `deadline-conflict-overlay.tsx` goes or gets its use then; user, 2026-12-24) |
 | 6 | Favorites of a trashed or archived Node; the `set_favorite` lock order; the `+` menu labels (the user's 2026-11-26 line drops 추가; the copy table's 공통-9, 12, 13 and the board keep "… 추가") |
 | 7 | N7 Calendar Node route and role name; N3 where "완료 보기" is remembered |
 | 8 | N6 reading-view address; N13 existing archived Bits; where the suggestion toast remembers it was shown; the copy row 아카이브-21 ("메뉴에서 아카이브를 선택해 주세요") against the menu row it points to, 아카이브로 이동 since Phase 60 (메뉴-68, user 2026-12-23) |
@@ -570,3 +599,16 @@ mi-17 and mi-37.
 - 2026-12-24 — Phases 61 and 62 closed. No scene moved; the board's third chip
   in `launcher/chip-parent` is replaced by a question in the input (user, Task
   293). Their deferred rows are in §6.
+- 2026-12-24 — bundle 4 `/craft-docs` (Phase 63, db, beside Phase 64, app, then
+  Phase 65, app: three phases as an exception; user's
+  answers in the real-use DECISION "Visual stage bundle 4"): phase 4 needs a DB
+  phase before it, against the map's "none"; `create/size-1024-calendar` is
+  finished in phase 4; the 37 drawings come in with phase 4 and reach the cards
+  in phase 5; a bundle is planned after the one before it has closed. The 17
+  scenes of phase 4 were counted against `table.ts`; none moved. The deferred
+  rows that §6 gives to phase 4 are Phase 64's (Phase 60 mi-14 and mi-26, Phase 61
+  mi-14, ISSUE-16-02, the idea window's part of Phase 61 mi-5 and mi-6) and Phase
+  65's (the others).
+- 2026-12-24 — bundle 4 plan: Phase 63, Tasks 298–299, Phase 64, Tasks 300–302, and
+  Phase 65, Tasks 303–305; flow review three passes, Gap 0
+  (`docs/reviews/phase-63-65-flow-review.md`).

@@ -265,7 +265,7 @@ Final gate before integration. Confirms that every task is `[x]` and that no led
 
 If another phase merged into `main` while this one was open, the close first merges the latest `origin/main` with a merge commit (never a rebase), reruns the full gate and reviews against `origin/main...HEAD`.
 
-Then: archives the phase, records cross-phase learnings, commits the close documents, reruns the full gate, and asks once for approval to push, open the PR and merge.
+Then, in the order `/end-phase` sets: the close documents, a close review by the `expert` when the phase changed logic, the full gate, and one approval for the push, the PR, the merge and the workflow findings.
 
 Key Questions:
 
@@ -529,7 +529,7 @@ The workflow distinguishes three failure modes. Each is caught by a different me
 | ------------------------ | ------------------------------- | --------------------- | ----------------------------- |
 | Plan Omission            | Flow Ownership Review           | 5. Execution Planning | `/craft-docs` (`expert` flow review) |
 | False Completion         | User-Visible Verification       | 6. Implementation     | `/run-task` (user acceptance per task), confirmed by `/end-phase` |
-| Implementation Deviation | Architecture Conformance Review | 7. Closing            | `/end-phase` conformance review |
+| Implementation Deviation | Architecture Conformance Review | 7. Closing            | `/end-phase` conformance review and close review |
 
 **Plan Omission:** A user-visible flow exists in PRD/SPEC but no task owns it clearly enough. Caught by the reviewer subagent tracing flows end-to-end.
 
@@ -560,7 +560,8 @@ The ledger is a **live execution record** and the **handoff between sessions**, 
 - Each task section starts with a **Current state** block: status, next step and open items. Overwrite it so that it is always current.
 - Below it, decisions, issues, checkpoints and review findings are **append-only**.
 - Keep evidence out: no command output, logs, pinned SHAs, file hashes, screenshot lists, restated plan text or receipt formats. When evidence is needed, point to one commit.
-- There is no line cap. A new session reads the Current state block and its own task section, plus the Open items of other tasks.
+- Entries are short; `/run-task` sets the limits: a word limit for the work plan, and one or two sentences per item in a review or stage record. Reasons go into the commit message.
+- A new session reads the ledger header, its own task section and the Open items of other tasks.
 - Only the user closes or defers an item.
 - Ledgers from the 2nd generation (Phases 23–34 Task 170) keep their own format as history. Do not rewrite them.
 
@@ -641,7 +642,7 @@ During active-phase execution:
   - What was verified (the full gate from `CLAUDE.md`, plus browser checks)
   - What the user should look at
   - What was decided without asking, and how to undo it
-  - Each review finding that was not fixed, in the reviewer's words, and each proposed deferral (the fixed ones are in the ledger)
+  - Each review finding that was not fixed and what no review could check, in the reviewers' words, and each proposed deferral (the fixed ones are in the ledger)
 - Wait for explicit user approval
 - Only after that approval may the relevant task status be updated to `[x]`
 
@@ -823,7 +824,7 @@ The skills are global (`~/.claude/skills`, sourced from `/Users/jwk/Documents/cl
 
 | Subagent | Model           | Use                                                                    |
 | -------- | --------------- | ---------------------------------------------------------------------- |
-| `expert` | Opus; the caller sets the effort, high by default | Work plan and task review, diagnosis after repeated failure, flow review |
+| `expert` | Opus; the caller sets the effort, high by default | Work plan, stage, Finish and fix review, close review, diagnosis after repeated failure, flow review |
 
 Stages 1–2 are user-driven (no skill).
 Stage 2.5 interviews happen in an Opus conversation. The result follows `docs/brainstorming/readme.md`.
