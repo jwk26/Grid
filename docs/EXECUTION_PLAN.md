@@ -1681,7 +1681,7 @@ after; no reference left to the removed files; the user's two stage judgments.
 
 **Commit message:** `feat(launcher): one launcher in place of search and the palette`.
 
-### Task 293: [ ] Launcher chips and the parent list
+### Task 293: [x] Launcher chips and the parent list
 
 **Files and actions:**
 - `src/components/launcher/` and tests: the chips (action, title; the third is gone, user, 2026-12-24), `Tab`
