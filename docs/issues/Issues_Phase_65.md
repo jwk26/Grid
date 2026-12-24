@@ -23,7 +23,7 @@ Local config: `.env.local` copied from the integration worktree (values not prin
 
 Baseline gate (2026-12-24, `origin/main` `72a05caf`, app lane): `git diff --check` pass; `pnpm test` 4733 passed (253 files); `pnpm lint` 0 errors, 8 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files). `pnpm test:db` left out: the app lane runs it only at its close (CLAUDE.md, Local Supabase).
 
-Unattended run (user, 2026-12-25): Task 304 only; Task 305 is not started.
+Unattended run (user, 2026-12-25): Task 304 only; Task 305 follows in its own folder and branch, discardable (user, 2026-12-25). When Task 304 is finished, its session messages the session `task-305`.
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
