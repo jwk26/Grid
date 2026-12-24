@@ -1627,7 +1627,7 @@ its old arguments, answers as before, and that each name has one signature; and 
 
 **Commit message:** `feat(db): a create and a project's edit can extend the parent's deadline`.
 
-### Task 299: [ ] The store's side of it
+### Task 299: [x] The store's side of it
 
 **Files and actions:**
 - `src/lib/db/datastore.ts`: `createNode` and `createBit` take `extendParent`;

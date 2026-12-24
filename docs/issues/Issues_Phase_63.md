@@ -71,8 +71,8 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`): `git diff --check` pass; `
 ## Task 299 — The store's side of it
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 299 acceptance
+- Status: Accepted
+- Next: none; the phase close (`/end-phase`) in its own session
 - Open: none
 
 ### Log
@@ -104,6 +104,7 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`): `git diff --check` pass; `
 - Built: the four options, their tests (40 failed first) and the database test. The cases of an extension have their own file, `supabase-store.extend-parent.test.ts`, whose fake server commits and answers in separate steps. Fifteen mutations, the five planned kinds among them, each make a test fail; one of them, a new Bit's offline language, had no test before.
 - Review (`expert`, stage): no Fix now; five low notes, all fixed: three wordings of the new lines in Phase 65's plan (a second tab alone does not bring a server's refusal; only a project's edit window names `parentDeadline`; the switch forces more than one outcome), a fake server and a database test nearer to the SQL (the item's present row in a refusal, an all-day date), and two comments.
 - Review (`expert`, Finish): no Fix now; four low notes. Two fixed (a comment that is true only from Phase 65; the fake server counts the all-day flag as a change); two belong to the older findings and are in the Checkpoint.
+- Decision: Task 299 accepted; the five low findings stay recorded in the Checkpoint, with no item (user, 2026-12-24).
 
 ### Checkpoint
 - Changed: `datastore.ts` (the options), `supabase-calls.ts`, `supabase-store.ts` and their tests, a new `supabase-store.extend-parent.test.ts`, `supabase-store.db.test.ts`, one comment in `offline-write.ts`, one bullet in Phase 65's shared rules of the plan. No SQL, hook or component.
