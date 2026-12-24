@@ -67,8 +67,8 @@ Execution plan mode: scaled
 > [Visual Stage Bundle 3 — Phases 61–62](#visual-stage-bundle-3--phases-6162).
 > Bundle 4 (2026-12-24) is Phases 63 (Tasks 298–299, db lane: the parent's
 > deadline in the same save) and 64 (Tasks 300–302 and 306, app lane: project icons and
-> colours, the idea window), side by side, then 65 (Tasks 303–305, app lane: the
-> create and edit windows); three phases as an exception (user). See
+> colours, the idea window), side by side, both closed on 2026-12-24, then 65 (Tasks
+> 303–305, app lane: the create and edit windows); three phases as an exception (user). See
 > [Visual Stage Bundle 4 — Phases 63–65](#visual-stage-bundle-4--phases-6365).
 > **Phase 41 hotfix (2026-10-15):** Scratch Trash and post-Phase-34 Inbox
 > corrections, Tasks 209–212, from
@@ -186,7 +186,7 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Visual stage bundle 1 | `COMPLETED` (2026-12-20) | Phase 57 (Tasks 277–282, app lane) closed and archived (2026-12-20) beside Phase 58 (Tasks 283–284, db lane), closed and archived (2026-12-19); Phase 59 (Task 276) was not created (the Next.js advisory did not apply). The rest of the visual stage is in the [promotion map](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md), planned one bundle at a time. |
 | Visual stage bundle 2 | `COMPLETED` (2026-12-23) | Phase 60 (Tasks 285–290, app lane, no DB phase beside it) closed and archived (2026-12-23); no migration. |
 | Visual stage bundle 3 | `COMPLETED` (2026-12-24) | Phase 61 (Tasks 291–295, app lane; no migration) beside Phase 62 (Tasks 296–297, db lane), both closed and archived (2026-12-24). Bundle 4 follows. |
-| Visual stage bundle 4 | Planned (2026-12-24) | Phase 63 (Tasks 298–299, db lane) and Phase 64 (Tasks 300–302 and 306, app lane) wait for nothing and run side by side; Phase 65 (Tasks 303–305, app lane) waits for both. Phases 63 and 64 closed and archived (2026-12-24). |
+| Visual stage bundle 4 | Planned (2026-12-24) | Phase 63 (Tasks 298–299, db lane) and Phase 64 (Tasks 300–302 and 306, app lane) ran side by side, both closed and archived (2026-12-24); Phase 65 (Tasks 303–305, app lane), which waited for both, is next. |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
 | Data foundations | `COMPLETED` | Tasks 101–105A and authoritative command Tasks 120–126 are accepted and recorded in their phase archives. |

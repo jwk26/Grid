@@ -7,7 +7,8 @@ order 300, 306, 301, 302. App lane, on branch `phase-64/icons-idea-window`, besi
 the DB lane's Phase 63, which merged first. No migration.
 
 300: `pnpm lint` lets nothing in `src/` outside `src/hooks` import more than types
-from the DataStore and its stores; opening an item is a hook (`use-open-item.ts`).
+from the DataStore and its stores, but for tests, `src/lib/db/`, `session.ts` and
+`state-switch.ts`; opening an item is a hook (`use-open-item.ts`).
 
 306, added on 2026-12-24 from a trial in Task 300: `pnpm test` runs the code of
 `src/` as the React Compiler compiles it; each idea has its own edit state; an open
