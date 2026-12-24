@@ -998,7 +998,7 @@ describe("concurrency (S30)", () => {
         const [first, second] = await race(s.u, s.extend(a, 1), s.extend(b, 2, randomUUID()), fn);
         expect([first.status, second.status]).toEqual(["applied", "applied"]);
         expect(await s.read()).toMatchObject({ deadline: D20, version });
-        // The waiting call answers with the parent as the first one left it, not as it was before.
+        // The waiting call answers with the parent as it is now, not as it was before the wait.
         expect(second.changes.nodes?.upserted).toContainEqual(await s.read());
       } finally {
         await s.owner.end();

@@ -243,7 +243,8 @@ $function$;
 -- parent of a move): false is `rejected` with deadline_exceeds_parent, with the Node and the parent
 -- in `changes`; true gives the parent the Node's deadline and all-day flag. Checked after the cell,
 -- as in update_bit(). A trashed or archived parent of a Node that stays in it is extended too.
--- Locks: a position call locks what it did before, the target parent's chain included. A field
+-- Locks: a position call locks what it did before, the target parent's chain included, and now
+-- checks that it really holds each of those rows, since it may write the parent's deadline. A field
 -- edit with the argument and a deadline key locks the Node and its parent; any other field edit
 -- still locks its own row only.
 drop function public.update_node(uuid, jsonb, jsonb);
@@ -270,6 +271,7 @@ declare
   v_target uuid;
   v_ids uuid[];
   v_ids_after uuid[];
+  v_ids_locked uuid[];
   v_attempt integer;
   v_cur uuid;
   v_wanted integer;
@@ -325,9 +327,10 @@ begin
   -- Node's place in the tree, so it waits for a concurrent move and then applies on top of it.
   -- Row locks of a position call, in one statement ordered by id: the moved subtree, the target
   -- parent's ancestor chain and the old parent. The set is computed again once the locks are
-  -- held; a set that grew meanwhile is locked again.
-  -- With p_extend_parent and a deadline key it also locks the parent, whose deadline it judges and
-  -- may write: both rows in one statement ordered by id. The Node may have moved while the call
+  -- held, and locked again while one of its rows is not locked: the set grew meanwhile, or a row
+  -- was deleted and inserted again (restore_account), which the wait does not lock.
+  -- A field edit with p_extend_parent and a deadline key also locks the parent, whose deadline it
+  -- judges and may write: both rows in one statement ordered by id. The Node may have moved while the call
   -- waited, and a row deleted and inserted again (restore_account) is not locked by the wait, so
   -- the set is settled only when every row was locked and the parent is still the same. Otherwise
   -- the block is rolled back by a private SQLSTATE, which lets its row locks go, before the next
@@ -372,7 +375,7 @@ begin
     select coalesce(array_agg(id order by id), '{}') into v_ids from (
       select id from sub union select id from chain union select v_old.parent_id where v_old.parent_id is not null
     ) s;
-    perform 1 from (
+    select coalesce(array_agg(id), '{}') into v_ids_locked from (
       select n.id from app.nodes n where n.user_id = v_user and n.id = any (v_ids) order by n.id for update
     ) locked;
     with recursive sub as (
@@ -387,7 +390,9 @@ begin
     select coalesce(array_agg(id order by id), '{}') into v_ids_after from (
       select id from sub union select id from chain union select v_old.parent_id where v_old.parent_id is not null
     ) s;
-    exit when v_ids_after <@ v_ids;
+    exit when not exists (
+      select 1 from app.nodes n where n.user_id = v_user and n.id = any (v_ids_after) and n.id <> all (v_ids_locked)
+    );
     if v_attempt = 3 then
       raise exception 'update_node could not settle its lock set' using errcode = '40001';
     end if;

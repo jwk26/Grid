@@ -1098,7 +1098,37 @@ describe("update_node: concurrency (S30)", () => {
       }
     }, 30_000);
 
-    it("holds both rows when they were deleted and inserted again while it waited (a restore)", async () => {
+    it.each([
+      ["a field edit", { deadline: D18 }],
+      ["a call with a cell", { deadline: D18, x: 5, y: 5 }],
+    ])("%s answers not_found when the Node and its parent were deleted while it waited", async (_name, changes) => {
+      const s = await scene("un-gone");
+      try {
+        const caller = await open(s.u);
+        try {
+          const callerPid = await pidOf(caller);
+          await withSessions(2, async ([deleter, watcher]) => {
+            await deleter.query("begin");
+            await deleter.query("delete from app.nodes where parent_id = $1", [s.p]);
+            await deleter.query("delete from app.nodes where id = $1", [s.p]);
+            const pending = updateWith(caller, s.m, changes, true);
+            await waitForBlocked(watcher, callerPid, await pidOf(deleter));
+            await deleter.query("commit");
+            expect(await pending).toMatchObject({ status: "rejected", rejection: { code: "not_found" } });
+          });
+        } finally {
+          await caller.query("rollback").catch(() => undefined);
+          await caller.end();
+        }
+      } finally {
+        await s.owner.end();
+      }
+    }, 30_000);
+
+    it.each([
+      ["a field edit", { deadline: D15 }],
+      ["a call with a cell", { deadline: D15, x: 5, y: 5 }],
+    ])("%s holds both rows when they were deleted and inserted again while it waited (a restore)", async (_name, changes) => {
       const c = await committedAccount("un-again");
       try {
         const p = await c.add({ x: 3, y: 3, deadline: D15 });
@@ -1112,7 +1142,7 @@ describe("update_node: concurrency (S30)", () => {
             await restorer.query("delete from app.nodes where id = $1", [p]);
             await addNode(restorer, { id: p, x: 3, y: 3, deadline: D15 }, c.u.id);
             await addNode(restorer, { id: m, parentId: p, level: 1, x: 0, y: 0 }, c.u.id);
-            const pending = updateWith(caller, m, { deadline: D15 }, true);
+            const pending = updateWith(caller, m, changes, true);
             await waitForBlocked(other, callerPid, await pidOf(restorer));
             await restorer.query("commit");
             expect((await pending).status).toBe("applied");

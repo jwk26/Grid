@@ -24,9 +24,9 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`): `git diff --check` pass; `
 ## Task 298 — The database functions extend the parent
 
 ### Current state
-- Status: In Progress
-- Next: Finish: the full gate, then the `expert` review
-- Open: none
+- Status: Implemented, awaiting acceptance
+- Next: Task 298 acceptance (user)
+- Open: mi-1
 
 ### Log
 - Work plan:
@@ -52,4 +52,17 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`): `git diff --check` pass; `
 - Review (`expert`, stage 1): no Fix now. Four low notes: a race test now also checks the waiting call's `changes`; the test evidence is recorded here; the migration's first line names `update_node()` too, true once Stage 2 lands; `git diff --check` runs again with the new file added.
 - Stage 2 built: `update_node()`, its part of the migration and the types; SCHEMA Hook 2, §Locks and the plan's Task 298 say that the first locks are let go. 38 of the new tests failed first; eight mutations each made a test fail, and with the first locks kept the three-session case ends in a real deadlock.
 - Review (`expert`, stage 2): no Fix now. Four low notes: three about tests are fixed (only its own row is locked without the argument; the three-session case no longer depends on who wakes first; a race for a move that extends); the fourth stays with Phase 56 mi-1.
-- Phase 56 mi-1, this task's answer: no deadlock of two calls was found between the new edit and a production function. One of three calls becomes possible for a project's edit with the argument (a move of the project, a trash of the parent, this edit), as today for a task's move; it needs a second pass of `lock_tree()` or of a position call, which this task does not change. Beside it, both older than this task: a position call that waited on the Node's own move can write to a parent it never locked, and one that waited on a restore can hold no lock, in which case a move with `true` could set back a parent's later date.
+- Phase 56 mi-1, this task's answer: no deadlock of two calls was found between the new edit and a production function. One of three calls becomes possible for a project's edit with the argument (a move of the project, a trash of the parent, this edit), as today for a task's move; it needs a second pass of `lock_tree()` or of a position call, which this task does not change. `set_favorite` was read too: it and the new edit lock by id, with no two-call deadlock found, so the argument does not make that item worse. Older than this task and left with it: a position call that waited on the Node's own move can write to a parent it never locked.
+- Review (`expert`, Finish): no Fix now; six low notes. Fixed: a position call now goes on only when it holds every row of its set (its test failed first), since it may write the parent's deadline and Phase 65, an app-lane phase, could not change SQL; three wordings in SCHEMA, this ledger and a test comment; Stage 2's mutations are named: first locks kept, locked rows not counted, reverse lock order, parent not locked, the parent's row left out of `changes`, keys compared instead of values, version kept, parent locked without the argument.
+- Review (`expert`, the fix after Finish): no Fix now; five low notes. Two fixed (a test with the rows deleted during the wait; the SCHEMA wording), one was already recorded above, two are mi-1.
+- mi-1 [Open]: a call that waits while a restore replaces the account's rows can go on without its Node locks, so in theory a parent's later deadline could be set back (low, older than this phase; three calls must overlap) — cause: `update_bit()` (deployed since Phase 43), `internal.lock_tree()` and `internal.lock_purge()` do not check which rows they really locked; in `update_node()` only a gap of a few statements is left, when the rows return after its check — fix: count the locked rows, as `update_node()` does now. Proposal: defer, beside Phase 56 mi-1, to the next DB-lane phase that changes these functions.
+
+### Checkpoint
+- Changed: migration `20261050000000_extend_parent.sql` (`create_node()`, `create_bit()`, `update_node()`), the generated types, three database suites, SCHEMA Hook 2 and §Locks, one sentence of the plan's Task 298.
+- Verified: `pnpm test:db` 1316 passed (51 files) after a reset; two more cases added after it pass in their suite (`update-node`, 88 tests). `pnpm test` 4399, build and `check:edge` passed before the last SQL, test and document changes, which touch nothing in `src/`; lint (0 errors), typecheck and `git diff --check` again after them. Fourteen mutations, each caught by a test.
+- Please check: nothing on screen changes. The three sentences changed in SCHEMA (Hook 2, §Locks) and the one in the plan.
+- Decided without asking: the first locks are let go before a retry, unlike `update_bit()` (in the approved work plan) — undo: replace the block with a plain loop; a position call checks the rows it holds, which adds a retry only after a restore — undo: the old `v_ids_after <@ v_ids`.
+- Unresolved: mi-1, proposed for deferral.
+- Not checked: "Three tries, then `40001`" has no test; "No test runs the real `restore_account()` against a position call with `p_extend_parent`"; no test for a move that extends "in the other order, or against the new parent's trash", a move into Archive with the argument, or `anon` through REST; the migration has not run on production.
+- Lesson: a `for update` that waited on a row deleted and inserted again with the same id locks nothing and says nothing → take the ids that the lock statement returns, not the ids asked for. Several calls in one test transaction are not several requests: the second write of a row checks its foreign key again and locks the parent.
+- Review: all findings are in the Log.
