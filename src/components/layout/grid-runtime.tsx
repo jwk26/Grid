@@ -126,7 +126,8 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   const searchParams = useSearchParams();
   // Everything `isDialogLayerOpen` reads that is not in the DOM: the unavailable screen asks its
   // focus rule again when one of them changes.
-  const layerKey = `${activeOverlay ?? ""}|${searchParams.has("bit")}`;
+  const isCreateOpen = useQuickCaptureStore((state) => state.createDialog !== null);
+  const layerKey = `${activeOverlay ?? ""}|${searchParams.has("bit")}|${isCreateOpen}`;
 
   const reveal = useBreadcrumbReveal({
     enabled: showsBreadcrumb,

@@ -3,7 +3,7 @@
 import { CirclePlus, House, SquarePlus, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { PendingLoader } from "@/components/feedback/pending-loader";
 import { ProjectIcon } from "@/components/icons/project-icons";
 import { RedrawnScreen } from "@/components/layout/redrawn-screen";
@@ -52,9 +52,9 @@ export type ItemWindowProps = {
   isOpen: boolean;
   isSaving: boolean;
   refusal: string | null;
-  onClose: () => void;
-  /** Once it has closed. */
-  onClosed: () => void;
+  windowRef: RefObject<HTMLDivElement | null>;
+  /** Any way out. */
+  onLeave: () => void;
   onChange: (next: Partial<ItemForm>) => void;
   /** A date, a finished `×` or a parent: what can make the item later than its parent. */
   onChoose: (next: Partial<ItemForm>) => void;
@@ -66,7 +66,7 @@ export type ItemWindowProps = {
 };
 
 /** The create window (SPEC Create and edit windows): one form for a project and a task, over any page. */
-export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, refusal, onClose, onClosed, onChange, onChoose, onTimeDone, isAsking, onSubmit }: ItemWindowProps) {
+export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, refusal, windowRef, onLeave, onChange, onChoose, onTimeDone, isAsking, onSubmit }: ItemWindowProps) {
   const language = useLanguage();
   const common = pickCopy(COMMON_COPY, language);
   const copy = pickCopy(ITEM_WINDOW_COPY, language);
@@ -92,7 +92,6 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
   const told = kind === "bit" && isFull && refusal === copy.notCreated ? null : refusal;
   const line = told ?? (kind === "node" && isFull && block !== "deepest" ? fill(copy.gridFull, placeName(parentId === null ? common.home : (target?.title ?? ""))) : null);
 
-  const windowRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const lastFocused = useRef<HTMLElement | null>(null);
   /** The same, but nothing of a small window, which is gone by the time a question is answered. */
@@ -185,19 +184,6 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as it comes and goes
   }, [isAsking]);
 
-  const wasOpen = useRef(false);
-  useEffect(() => {
-    if (wasOpen.current && !isOpen) {
-      // It only fades out; what gets the focus next takes it from nothing.
-      const focused = document.activeElement;
-      const isOwn = windowRef.current?.contains(focused) || focused?.closest('[data-slot="popover-content"]');
-      if (focused instanceof HTMLElement && isOwn) focused.blur();
-      onClosed();
-    }
-    wasOpen.current = isOpen;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as it closes
-  }, [isOpen]);
-
   /** `⌘Enter` anywhere, a small window of its own included. */
   function handleKeyDown(event: KeyboardEvent) {
     if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey) || isImeComposing(event)) return;
@@ -217,7 +203,7 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
     if (isImeComposing(event) || event.repeat) return;
     dropKeyRepeats(event, (key) => key === "Escape");
     if (isListOpen && isChanging && parentId !== null) closeList();
-    else onClose();
+    else onLeave();
   }
 
   const projectDim = isGridGone ? pickCopy(LAUNCHER_COPY, language).cannotOpen : isDeepest ? common.alreadyDeepest : null;
@@ -244,7 +230,7 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
             onClick={(event) => {
               swallowSecondPress(event);
               // Not the second press of a double click on what opened it, nor one that closed a small window.
-              if (event.detail < 2 && !isPopoverPressed.current) onClose();
+              if (event.detail < 2 && !isPopoverPressed.current) onLeave();
             }}
             onMouseDown={(event) => event.preventDefault()}
             onPointerDownCapture={() => {
@@ -262,7 +248,8 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
             onEscapeKeyDown={handleEscape}
             onFocus={(event) => {
               lastFocused.current = event.target;
-              if (windowRef.current?.contains(event.target)) lastInside.current = event.target;
+              // A way out had it only to ask.
+              if (windowRef.current?.contains(event.target) && event.target.dataset.out === undefined) lastInside.current = event.target;
             }}
             onKeyDownCapture={handleKeyDown}
             onMouseDown={keepFocus}
@@ -295,7 +282,7 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
                   {projectDim}
                 </span>
               ) : null}
-              <button type="button" aria-label={common.close} data-part="close" onClick={onClose} onKeyDown={(event) => dropKeyRepeats(event)}>
+              <button type="button" aria-label={common.close} data-out="" data-part="close" onClick={onLeave} onKeyDown={(event) => dropKeyRepeats(event)}>
                 <X aria-hidden="true" />
               </button>
             </header>
@@ -400,7 +387,7 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
                   {closes}
                 </span>
               </span>
-              <Button onClick={onClose} onKeyDown={(event) => dropKeyRepeats(event)} type="button" variant="normal">
+              <Button data-out="" onClick={onLeave} onKeyDown={(event) => dropKeyRepeats(event)} type="button" variant="normal">
                 {common.cancel}
               </Button>
               <Button

@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, fireEvent, render as baseRender, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render as baseRender, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
@@ -102,8 +102,19 @@ describe.each(["Node", "Bit"])("a %s made from an empty cell", (kind) => {
     fireEvent.change(title(), { target: { value: text } });
     return settle(() => fireEvent.click(submit()));
   };
-  const cancel = () => fireEvent.click(screen.getByRole("button", { name: "취소" }));
-  const escape = () => fireEvent.keyDown(title(), { key: "Escape" });
+  /** With text it asks first. */
+  const discard = () => {
+    const question = screen.queryByRole("alertdialog");
+    if (question) fireEvent.click(within(question).getByRole("button", { name: "지우기" }));
+  };
+  const cancel = () => {
+    fireEvent.click(screen.getByRole("button", { name: "취소" }));
+    discard();
+  };
+  const escape = () => {
+    fireEvent.keyDown(title(), { key: "Escape" });
+    discard();
+  };
 
   it("lands in that cell and gives it the focus", async () => {
     await send("first");

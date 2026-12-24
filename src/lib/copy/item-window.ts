@@ -61,6 +61,8 @@ export interface ItemWindowCopy {
   askExtend: string;
   keepParentDue: string;
   extendParentDue: string;
+  discardTask: string;
+  discardProject: string;
 }
 
 export const ITEM_WINDOW_COPY = defineCopy<ItemWindowCopy>({
@@ -129,6 +131,8 @@ export const ITEM_WINDOW_COPY = defineCopy<ItemWindowCopy>({
   askExtend: { ko: "상위 프로젝트의 마감일도 함께 늦출까요?", en: "Move the parent project's due date too?" },
   keepParentDue: COMMON_COPY.cancel,
   extendParentDue: { ko: "상위 마감일 늦추기", en: "Move parent's due date" },
+  discardTask: { ko: "이 할 일을 버릴까요?", en: "Discard this task?" },
+  discardProject: { ko: "이 프로젝트를 버릴까요?", en: "Discard this project?" },
 });
 
 /** Each moved row and its key. */
@@ -180,6 +184,8 @@ export const ITEM_WINDOW_ROWS: Readonly<Record<string, keyof ItemWindowCopy>> = 
   "만들기-26": "choose",
   "만들기-29": "current",
   "만들기-91": "parentFull",
+  "만들기-6": "discardTask",
+  "만들기-98": "discardProject",
   "만들기-20": "allDay",
   "만들기-37": "parentNamed",
   "만들기-111": "thisProject",

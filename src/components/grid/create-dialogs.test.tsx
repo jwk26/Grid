@@ -1,8 +1,9 @@
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CreateOutcome, CreateRequest } from "@/hooks/use-create-item";
+import { leaveOpenWindow } from "@/lib/open-window";
 import { resetAppForUserChange, takeHomeReturn } from "@/lib/auth/user-change";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { PROJECT_COLORS } from "@/lib/constants/color-palette";
@@ -387,14 +388,173 @@ describe("a refusal", () => {
   it.each<[string, CreateOutcome, keyof typeof refusal]>([
     ["refused", { outcome: "refused", place: null, error: new Error("x") }, "reportLateCreateRefusal"],
     ["full", { outcome: "full", place: null }, "showCreateFailed"],
-  ])("that comes after the page changed is told in a toast (%s)", async (_label, outcome, told) => {
+  ])("that comes after it was closed is told in a toast (%s)", async (_label, outcome, told) => {
     let answer = (() => {}) as (outcome: CreateOutcome) => void;
     createItem.mockReturnValue(new Promise<CreateOutcome>((resolve) => (answer = resolve)));
     await send({ ...home, title: "여행" });
-    page.path = "/";
-    again();
+    // What was typed has been sent, so nothing is asked.
+    await settle(() => void fireEvent.keyDown(title(), { key: "Escape" }));
+    expect(dialog()).toBeNull();
     await settle(() => answer(outcome));
     expect(refusal[told]).toHaveBeenCalledOnce();
+  });
+});
+
+describe("the ways out", () => {
+  const question = () => screen.queryByRole("alertdialog");
+  const answer = (name: string) => settle(() => void fireEvent.click(within(question()!).getByRole("button", { name })));
+  const ways: [string, () => void][] = [
+    ["Esc", () => fireEvent.keyDown(title(), { key: "Escape" })],
+    ["×", () => fireEvent.click(button("닫기"))],
+    ["취소", () => fireEvent.click(button("취소"))],
+    ["a press outside", () => fireEvent.click(document.querySelector('[data-slot="item-veil"]')!)],
+  ];
+
+  it.each(ways)("%s asks with a title, and 취소 returns to it", async (_label, leave) => {
+    ask({ ...task, title: "우유" });
+    await settle(leave);
+    expect(question()).toHaveAccessibleName("이 할 일을 버릴까요?");
+    expect(question()).toHaveTextContent("적은 내용은 사라져요");
+    await answer("취소");
+    expect(question()).toBeNull();
+    expect(title()).toHaveValue("우유");
+    expect(title()).toHaveFocus();
+    await settle(leave);
+    await answer("지우기");
+    expect(document.querySelector('[data-slot="item-window"]')).toBeNull();
+    expect(createItem).not.toHaveBeenCalled();
+  });
+
+  it.each(ways)("%s closes at once without one, whatever else was chosen", async (_label, leave) => {
+    ask({ ...task, title: "  " });
+    fireEvent.click(screen.getByRole("radio", { name: "높음" }));
+    await settle(leave);
+    expect(dialog()).toBeNull();
+    expect(question()).toBeNull();
+  });
+
+  it("names a project by its own words", async () => {
+    ask({ ...home, title: "여행" });
+    await settle(ways[0][1]);
+    expect(question()).toHaveAccessibleName("이 프로젝트를 버릴까요?");
+  });
+
+  it("a toast's 열기 asks the same, and goes or stays", async () => {
+    const opener = document.body.appendChild(document.createElement("button"));
+    ask({ ...task, title: "우유" }, opener);
+    let left: unknown = "waits";
+    const go = () => settle(() => void leaveOpenWindow().then((answer) => (left = answer)));
+    await go();
+    expect(left).toBe("waits");
+    await answer("취소");
+    expect(left).toBeNull();
+    left = "waits";
+    await go();
+    await answer("지우기");
+    expect(left).toBeInstanceOf(Function);
+    // The focus waits for what the toast opens.
+    expect(opener).not.toHaveFocus();
+    act(() => useQuickCaptureStore.getState().closeCreateDialog());
+    expect(await leaveOpenWindow()).toBeInstanceOf(Function);
+    opener.remove();
+  });
+});
+
+describe("the page changes under it", () => {
+  const go = (path: string, search = "") => {
+    Object.assign(page, { path, search });
+    return settle(again);
+  };
+  const window_ = () => document.querySelector('[data-slot="item-window"]');
+  const project = () => fireEvent.click(screen.getByRole("radio", { name: "프로젝트" }));
+
+  it("stays with a title, twice and forward again, and its task goes where it was going, the menu's cell included", async () => {
+    await go("/grid/work", "bit=b");
+    ask({ ...task, title: "우유", cell: { x: 4, y: 3 } });
+    await go("/grid/work");
+    await go("/");
+    await go("/calendar/weekly");
+    await go("/grid/work");
+    await go("/trash");
+    expect(title()).toHaveValue("우유");
+    expect(title()).toHaveFocus();
+    await enter();
+    expect(requests()).toMatchObject([{ kind: "bit", parentId: "work", cell: { x: 4, y: 3 } }]);
+    expect(window_()).toBeNull();
+  });
+
+  it("closes without a title, whatever else was chosen", async () => {
+    ask(task);
+    fireEvent.click(screen.getByRole("radio", { name: "높음" }));
+    await go("/");
+    expect(window_()).toBeNull();
+  });
+
+  it("stays with its list, a small window or a question open", async () => {
+    ask({ kind: "bit", grid: HOME, parentId: null, title: "우유" });
+    await go("/");
+    expect(screen.getByRole("combobox")).toBeInTheDocument();
+    await settle(() => void fireEvent.keyDown(title(), { key: "Escape" }));
+    await go("/calendar/weekly");
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+  });
+
+  it("says where a project goes, and a switch goes into the Grid it was opened on, not the task's parent", async () => {
+    await go("/grid/work");
+    ask({ ...task, title: "우유" });
+    project();
+    expect(screen.queryByText("상위 프로젝트")).toBeNull();
+    await go("/");
+    expect(screen.getByText("Work")).toBeInTheDocument();
+    await enter();
+    expect(requests()).toMatchObject([{ kind: "node", parentId: "work" }]);
+    await go("/");
+    ask({ kind: "bit", grid: HOME, parentId: "trip", title: "우유" });
+    await go("/trash");
+    project();
+    expect(screen.getByText("홈")).toBeInTheDocument();
+    await enter();
+    expect(requests().at(-1)).toMatchObject({ kind: "node", parentId: null });
+  });
+
+  it("stays over a Grid in Trash, and closes when its own Grid goes there, wherever it is", async () => {
+    await go("/grid/work");
+    ask({ ...task, title: "우유" });
+    world.nodes.trip = { ...trip, deletedAt: 1 };
+    await go("/grid/trip");
+    expect(title()).toHaveValue("우유");
+    world.nodes.work = { ...work, deletedAt: 1 };
+    await settle(again);
+    expect(window_()).toBeNull();
+  });
+
+  it("stays while its save runs, and a refusal that comes then is told in it", async () => {
+    let answer = (() => {}) as (outcome: CreateOutcome) => void;
+    createItem.mockReturnValue(new Promise<CreateOutcome>((resolve) => (answer = resolve)));
+    ask({ ...task, title: "우유" });
+    await enter();
+    await go("/");
+    expect(button("할 일 만들기")).toHaveAttribute("aria-busy", "true");
+    await settle(() => answer({ outcome: "refused", place: "Work", error: new WriteRejectedError("x", { code: "cell_taken" }) }));
+    expect(screen.getByRole("alert")).toHaveTextContent("만들지 못했어요.");
+    expect(button("할 일 만들기")).toHaveAttribute("aria-busy", "false");
+    expect(refusal.reportLateCreateRefusal).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the stop of the Grid in view", '<div data-grid-stop="a" tabindex="0" id="next"></div><button data-app-role="add-button"></button>'],
+    ["the task window there", '<div data-app-role="task-window" tabindex="-1" id="next"></div><div data-grid-stop="a" tabindex="0"></div>'],
+    ["the + of a page without a Grid", '<button data-app-role="add-button" id="next"></button>'],
+  ])("closed later gives the focus to %s, not to what opened it", async (_label, html) => {
+    const opener = document.body.appendChild(document.createElement("button"));
+    ask({ ...task, title: "우유" }, opener);
+    const next = document.body.appendChild(document.createElement("div"));
+    next.innerHTML = html;
+    await go("/");
+    await enter();
+    expect(next.querySelector("#next")).toHaveFocus();
+    opener.remove();
+    next.remove();
   });
 });
 

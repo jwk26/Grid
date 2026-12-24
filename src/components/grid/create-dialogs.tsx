@@ -2,12 +2,14 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { onGone, startForm, targetOf, type ItemForm, type ItemValues } from "@/components/item-window/item-form";
+import { hasToLose, onGone, startForm, targetOf, type ItemForm, type ItemValues } from "@/components/item-window/item-form";
 import { ItemWindow } from "@/components/item-window/item-window";
 import { RedrawnScreen } from "@/components/layout/redrawn-screen";
+import { DiscardQuestion } from "@/components/ui/discard-question";
 import { DeadlineQuestion } from "@/components/ui/deadline-question";
 import { useCreateItem, type CreateRequest } from "@/hooks/use-create-item";
 import { isNodeAvailable, useRoutedNode, type RoutedNode } from "@/hooks/use-node";
+import { useLeaveWindow } from "@/hooks/use-leave-window";
 import { useOpening } from "@/hooks/use-opening";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
@@ -16,10 +18,10 @@ import { getConnectionMonitor } from "@/lib/db/connection";
 import { DeadlineConflictError } from "@/lib/db/write-errors";
 import { reportLateCreateRefusal, showCreateFailed, windowRefusal, type WindowRefusal } from "@/lib/feedback/create-refusal";
 import { reportOfflineWrite } from "@/lib/feedback/offline-write";
-import { gridCell, isFocusFree, returnFocus, type PageCell } from "@/lib/grid-stop";
+import { focusAddButton, gridCell, isFocusFree, returnFocus, type PageCell } from "@/lib/grid-stop";
 import { dropUnseenAnswers, giveFocusBack } from "@/lib/launcher-open";
 import { afterChoice, agree, extendsParent, mustAsk, sameDue, type Agreement } from "@/lib/utils/deadline-question";
-import { useLocaleStore } from "@/stores/locale-store";
+import { useLanguage, useLocaleStore } from "@/stores/locale-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import type { Node } from "@/types";
 
@@ -46,8 +48,8 @@ const isGone = (routed: RoutedNode) => routed.status === "missing" || (routed.st
 
 /** One opening of the window: what is typed, where it goes, and its answer. */
 function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: boolean; close: () => void }) {
-  const page = `${usePathname()}?${useSearchParams().get("bit") ?? ""}`;
-  const [openedOn] = useState(page);
+  const pageNow = `${usePathname()}?${useSearchParams().get("bit") ?? ""}`;
+  const [page, setPage] = useState(pageNow);
   const [form, setForm] = useState<ItemForm>(() =>
     startForm({ ...request, parentId: request.kind === "bit" ? request.parentId : request.grid.id }),
   );
@@ -56,6 +58,8 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
   /** Told once in this window: the item may be there, so a later refusal is not told as one. */
   const [unsettled, setUnsettled] = useState<{ title: string; text: string } | null>(null);
   const createItem = useCreateItem();
+  const language = useLanguage();
+  const words = pickCopy(ITEM_WINDOW_COPY, language);
 
   const gridId = request.grid.id;
   const opened = useRoutedNode(gridId ?? "");
@@ -69,7 +73,12 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
   // Gone while its save runs, it still has its name.
   const [sentTo, setSentTo] = useState<Node | null>(null);
 
-  const isOpen = isAsked && page === openedOn && fate !== "close";
+  // Another page under it (a step back, a task window that went): with something to lose, or a save on its way,
+  // the window takes it as its own, in this drawing, so no answer finds it closed.
+  const isPageNew = page !== pageNow;
+  const isKept = isSaving || hasToLose(form);
+  if (isAsked && isPageNew && isKept) setPage(pageNow);
+  const isOpen = isAsked && (!isPageNew || isKept) && fate !== "close";
 
   // The question about the parent's deadline reads the dates as they are now; a chosen parent is read first.
   const [question, setQuestion] = useState<Question | null>(null);
@@ -98,12 +107,23 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
   const isSending = useRef(false);
   const landed = useRef<PageCell | null>(null);
 
-  function returnToCell() {
-    if (!isFocusFree()) return;
+  // What opened it belongs to the page it was opened on.
+  const [openedOn] = useState(page);
+  const isMoved = page !== openedOn;
+  useEffect(() => {
+    if (isMoved) useQuickCaptureStore.setState({ createOpener: null });
+  }, [isMoved]);
+  function giveBack() {
     const cell = landed.current ?? request.returnTo;
+    const { createOpener } = useQuickCaptureStore.getState();
     if (cell) returnFocus(gridCell(cell));
-    else giveFocusBack(useQuickCaptureStore.getState().createOpener);
+    else if (createOpener === null && isMoved) returnFocus(null);
+    else giveFocusBack(createOpener);
+    // A page without a Grid or a task window.
+    if (isMoved && isFocusFree()) focusAddButton();
   }
+  const windowRef = useRef<HTMLDivElement>(null);
+  const leaving = useLeaveWindow({ isOpen, windowRef, hasToLose: () => !isSending.current && hasToLose(form), close, giveBack, onAsked: () => isAsking && takeBack() });
 
   /** `null` once another window is shown, or none: the answer was told by its toast. */
   async function send(values: CreateRequest) {
@@ -188,7 +208,7 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
         isGridGone={isGridGone}
         isOpen={isOpen}
         isSaving={isSaving}
-        isAsking={isAsking}
+        isAsking={isAsking || leaving.isAsking}
         onChange={change}
         onChoose={(next) => {
           change(next);
@@ -199,11 +219,11 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
           // 만들기 may have asked already.
           setQuestion((now) => now ?? { by: "choice", before: { deadline: before.deadline, deadlineAllDay: before.deadlineAllDay, parentId: form.parentId } });
         }}
-        onClose={close}
-        onClosed={returnToCell}
+        onLeave={leaving.leave}
         onSubmit={submit}
         refusal={isAsking ? null : (refusal?.text ?? null)}
         target={isSaving ? (target ?? sentTo) : target}
+        windowRef={windowRef}
       />
       <DeadlineQuestion
         item={form.deadline === null ? null : { deadline: form.deadline, deadlineAllDay: form.deadlineAllDay }}
@@ -212,6 +232,17 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
         onStay={takeBack}
         open={isAsking}
         parent={target === null || target.deadline === null ? null : { title: target.title, deadline: target.deadline, deadlineAllDay: target.deadlineAllDay }}
+      />
+      <DiscardQuestion
+        body={words.discardBody}
+        discard={words.discard}
+        onDiscard={leaving.discard}
+        // The window gives the focus back itself, as the question goes.
+        onGone={() => {}}
+        onStay={leaving.stay}
+        open={leaving.isAsking}
+        stay={pickCopy(COMMON_COPY, language).cancel}
+        title={form.kind === "node" ? words.discardProject : words.discardTask}
       />
     </RedrawnScreen>
   );

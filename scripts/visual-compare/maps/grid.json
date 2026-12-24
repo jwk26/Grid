@@ -3714,10 +3714,10 @@
           "wait": 300
         },
         {
-          "hover": "[data-slot=item-window] [data-slot=item-label] >> nth=0"
+          "focus": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=0"
         },
         {
-          "wait": 100
+          "wait": 300
         }
       ],
       "origin": {
@@ -3754,6 +3754,187 @@
         "parent-foot",
         "parent-foot-hint",
         "parent-foot-key"
+      ]
+    },
+    "create-due-conflict": {
+      "board": "#/create/default/due-conflict",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "click": "aside button[aria-label='Add item']"
+        },
+        {
+          "click": "text=New Bit"
+        },
+        {
+          "waitFor": "[data-slot=item-window]"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "fill": "[data-slot=item-window] textarea",
+          "value": "저작권 표기 확인"
+        },
+        {
+          "click": "[data-slot=item-window] [data-part=radio] >> nth=0"
+        },
+        {
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+        },
+        {
+          "click": "[data-slot=popover-content] [data-slot=calendar-nav] >> nth=1"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "click": "[data-slot=popover-content] [data-slot=calendar-day] >> nth=20"
+        },
+        {
+          "waitFor": "[data-part=due-question]"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "origin": {
+        "board": ".cr-win",
+        "main": "[data-slot=item-window]"
+      },
+      "entries": [
+        "item-window",
+        "item-head",
+        "item-seg",
+        "item-seg-side",
+        "item-seg-icon",
+        "item-close",
+        "item-body",
+        "item-label",
+        "item-title",
+        "item-title-text",
+        "item-foot",
+        "item-key",
+        "item-button",
+        "item-pill",
+        "item-priority",
+        "item-parent-tile",
+        "item-parent-drawing",
+        "item-parent-name",
+        "parent-change",
+        "ask",
+        "ask-title",
+        "ask-text",
+        "ask-box",
+        "ask-name",
+        "ask-date",
+        "ask-button"
+      ]
+    },
+    "create-esc-confirm": {
+      "board": "#/create/default/esc-confirm",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "click": "aside button[aria-label='Add item']"
+        },
+        {
+          "click": "text=New Bit"
+        },
+        {
+          "waitFor": "[data-slot=item-window]"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "fill": "[data-slot=item-window] textarea",
+          "value": "저작권 표기 확인"
+        },
+        {
+          "click": "[data-slot=item-window] [data-part=radio] >> nth=0"
+        },
+        {
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+        },
+        {
+          "click": "[data-iso='2026-12-29']"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=3"
+        },
+        {
+          "fill": "[data-slot=popover-content] input >> nth=0",
+          "value": "17"
+        },
+        {
+          "fill": "[data-slot=popover-content] input >> nth=1",
+          "value": "00"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "focus": "[data-slot=item-window] textarea"
+        },
+        {
+          "press": "Escape"
+        },
+        {
+          "waitFor": "[role=alertdialog]"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "origin": {
+        "board": ".cr-win",
+        "main": "[data-slot=item-window]"
+      },
+      "entries": [
+        "item-window",
+        "item-head",
+        "item-seg",
+        "item-seg-side",
+        "item-seg-icon",
+        "item-close",
+        "item-body",
+        "item-label",
+        "item-title",
+        "item-title-text",
+        "item-foot",
+        "item-key",
+        "item-button",
+        "item-pill",
+        "item-priority",
+        "item-parent-tile",
+        "item-parent-drawing",
+        "item-parent-name",
+        "parent-change",
+        "ask",
+        "ask-title",
+        "ask-text",
+        "ask-button"
       ]
     }
   },
@@ -5680,6 +5861,94 @@
         "selector": "[data-slot=item-window] [data-slot=item-scroll] > [data-slot=more-cue] > span",
         "key": "fixed",
         "limit": 1
+      }
+    },
+    {
+      "name": "ask",
+      "kind": "chrome",
+      "board": {
+        "selector": ".cr-dlg",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[role=alertdialog]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "ask-title",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": ".cr-dlg h2",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[role=alertdialog] [data-part=title]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "ask-text",
+      "kind": "chrome",
+      "board": {
+        "selector": ".cr-dlg > p",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[role=alertdialog] p",
+        "key": "order"
+      }
+    },
+    {
+      "name": "ask-box",
+      "kind": "chrome",
+      "board": {
+        "selector": ".cr-dc-dates",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[role=alertdialog] dl",
+        "key": "order"
+      }
+    },
+    {
+      "name": "ask-name",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": ".cr-dc-dates dt",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[role=alertdialog] dt",
+        "key": "order"
+      }
+    },
+    {
+      "name": "ask-date",
+      "kind": "chrome",
+      "text": "data",
+      "board": {
+        "selector": ".cr-dc-dates dd",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[role=alertdialog] dd",
+        "key": "order"
+      }
+    },
+    {
+      "name": "ask-button",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": ".cr-dlg .mn-btn",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[role=alertdialog] [data-part=button]",
+        "key": "order"
       }
     }
   ],

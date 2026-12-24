@@ -2,7 +2,7 @@
 
 import { NotebookPen } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { useEffect, useEffectEvent, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { PendingLoader } from "@/components/feedback/pending-loader";
 import { RedrawnScreen } from "@/components/layout/redrawn-screen";
 import { WINDOW_VEIL } from "@/components/ui/dialog";
@@ -10,8 +10,8 @@ import { DiscardQuestion } from "@/components/ui/discard-question";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
 import { ReasonLine } from "@/components/ui/reason-line";
 import { useHoldFocus } from "@/hooks/use-hold-focus";
+import { useLeaveWindow } from "@/hooks/use-leave-window";
 import { useOpenIdea } from "@/hooks/use-open-idea";
-import { isWindowFocusWanted } from "@/lib/bit-window-focus";
 import { BIT_TITLE_MAX_LENGTH } from "@/lib/constants";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
@@ -22,15 +22,13 @@ import { getConnectionMonitor } from "@/lib/db/connection";
 import { ideaRefusalLine, reportLateCreateRefusal } from "@/lib/feedback/create-refusal";
 import { showIdeaToast } from "@/lib/feedback/create-toast";
 import { reportOfflineWrite } from "@/lib/feedback/offline-write";
-import { isFocusFree, isGridEntryWanted } from "@/lib/grid-stop";
+import { isFocusFree } from "@/lib/grid-stop";
 import { giveFocusBack } from "@/lib/launcher-open";
 import { isImeComposing } from "@/lib/locale/composition";
-import { registerOpenWindow, type GiveFocusBack } from "@/lib/open-window";
 import { swallowSecondPress } from "@/lib/press";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/stores/locale-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
-import { useTriageStore } from "@/stores/triage-store";
 
 type IdeaWindowProps = {
   /** Makes an idea and gives its id; it registers it, so the Ideas page knows it for its own. */
@@ -47,17 +45,12 @@ export function IdeaWindow(props: IdeaWindowProps) {
   return <OpenedWindow key={opening} {...props} isOpen={isOpen} opening={opening} />;
 }
 
-/** What the toast's action opened may still be on its way, and takes the focus as it comes. */
-const TAKEN_MS = 100;
-const isFocusWanted = () => isGridEntryWanted() || isWindowFocusWanted() || useTriageStore.getState().ideaRequest !== null;
-
 function OpenedWindow({ isOpen, opening, onCreateIdea, onCaptured }: IdeaWindowProps & { isOpen: boolean; opening: number }) {
   const language = useLanguage();
   const common = pickCopy(COMMON_COPY, language);
   const copy = pickCopy(ITEM_WINDOW_COPY, language);
   const openIdea = useOpenIdea();
   const [text, setText] = useState("");
-  const [isAsking, setAsking] = useState(false);
   const [isSaving, setSaving] = useState(false);
   const [refusal, setRefusal] = useState<{ error: unknown; title: string } | null>(null);
   const windowRef = useRef<HTMLDivElement>(null);
@@ -65,8 +58,6 @@ function OpenedWindow({ isOpen, opening, onCreateIdea, onCaptured }: IdeaWindowP
   // Before the first drawing with it, a second `Enter` would save again.
   const saving = useRef(false);
   const captured = useRef<string | null>(null);
-  /** A toast's action that waits for the window to be left. */
-  const waiting = useRef<((left: GiveFocusBack | null) => void) | null>(null);
   const id = useId();
 
   const title = text.trim();
@@ -83,43 +74,14 @@ function OpenedWindow({ isOpen, opening, onCreateIdea, onCaptured }: IdeaWindowP
   function close() {
     if (isShown()) useQuickCaptureStore.getState().closeAll();
   }
-  /** Any way out: text that nothing saves is asked about. */
-  function leave() {
-    if (title === "" || saving.current) close();
-    else setAsking(true);
-  }
-  function answerWaiting(left: GiveFocusBack | null) {
-    waiting.current?.(left);
-    waiting.current = null;
-  }
-
-  // Closed: Radix no longer holds the focus, since its effects end before this one runs. The field only fades
-  // out, so the focus leaves it now, and what a toast opens can take it.
-  const onClosed = useEffectEvent(() => {
-    const focused = document.activeElement;
-    const question = focused?.closest('[data-slot="alert-dialog-content"]');
-    if (focused instanceof HTMLElement && (question || windowRef.current?.contains(focused))) focused.blur();
-    const { opener } = useQuickCaptureStore.getState().idea;
-    if (waiting.current) {
-      answerWaiting(() => setTimeout(() => isFocusFree() && !isFocusWanted() && giveFocusBack(opener), TAKEN_MS));
-    } else if (isFocusFree()) giveFocusBack(opener);
-    if (captured.current !== null) onCaptured(captured.current);
+  const { isAsking, leave, stay, discard } = useLeaveWindow({
+    isOpen,
+    windowRef,
+    hasToLose: () => title !== "" && !saving.current,
+    close,
+    giveBack: () => giveFocusBack(useQuickCaptureStore.getState().idea.opener),
+    onClosed: () => captured.current !== null && onCaptured(captured.current),
   });
-  const wasOpen = useRef(false);
-  useEffect(() => {
-    if (wasOpen.current && !isOpen) onClosed();
-    wasOpen.current = isOpen;
-  }, [isOpen]);
-
-  const onAsked = useEffectEvent(() => {
-    // The newest press is the one that goes on.
-    answerWaiting(null);
-    return new Promise<GiveFocusBack | null>((resolve) => {
-      waiting.current = resolve;
-      leave();
-    });
-  });
-  useEffect(() => (isOpen ? registerOpenWindow(() => onAsked()) : undefined), [isOpen]);
 
   const focusText = () => inputRef.current?.focus({ preventScroll: true });
   useHoldFocus({ isActive: isOpen && !isAsking, windowRef, takeBack: focusText });
@@ -242,18 +204,12 @@ function OpenedWindow({ isOpen, opening, onCreateIdea, onCaptured }: IdeaWindowP
       <DiscardQuestion
         body={copy.discardBody}
         discard={copy.discard}
-        onDiscard={() => {
-          setAsking(false);
-          close();
-        }}
+        onDiscard={discard}
         onGone={() => {
           if (isShown() && isFocusFree()) inputRef.current?.focus({ preventScroll: true });
         }}
-        onStay={() => {
-          setAsking(false);
-          answerWaiting(null);
-        }}
-        open={isOpen && isAsking}
+        onStay={stay}
+        open={isAsking}
         stay={common.cancel}
         title={copy.discardIdea}
       />

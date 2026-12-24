@@ -48,6 +48,9 @@ export const switchKind = (form: ItemForm, kind: ItemKind): ItemForm => ({ ...fo
 export const targetOf = ({ kind, parentId }: Pick<ItemForm, "kind" | "parentId">, gridId: string | null): string | null =>
   kind === "node" ? gridId : parentId;
 
+/** Whether closing a create would lose something that could have been saved. */
+export const hasToLose = ({ kind, title }: Pick<ItemForm, "kind" | "title">): boolean => titleState(kind, title).length > 0;
+
 type GoneInput = {
   form: Pick<ItemForm, "kind" | "parentId">;
   gridId: string | null;
