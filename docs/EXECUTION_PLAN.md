@@ -1784,7 +1784,7 @@ judgments.
 
 **Commit message:** `feat(grid): quick add in an empty cell`.
 
-### Task 295: [ ] Quick add: the ways out, and the deepest-level notice
+### Task 295: [x] Quick add: the ways out, and the deepest-level notice
 
 **Files and actions:**
 - `src/components/grid/quick-add-field.tsx` and tests: leaving the field (a press

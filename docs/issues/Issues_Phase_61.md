@@ -102,7 +102,7 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 ### Current state
 - Status: Accepted (user, 2026-12-24)
 - Next: none
-- Open: mi-2, mi-3 (both for Task 295)
+- Open: none
 
 ### Log
 - Work plan: two stages; every file is one the plan names unless marked (+). It runs before Task 293 under the Overnight run (header).
@@ -116,8 +116,8 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 - The two stages are committed together, with one review over both, as in Task 292.
 - Review (`expert`, both stages): 1 fix now (medium), fixed: a press in the field beside its text (a double click on the cell, the `↵`) took the focus to nothing, and typing, `Enter` and `Esc` did nothing. Of its 5 notes four are fixed (`Esc` with the focus on a toast; a screen reader's click with a field open; a second `Enter` before the card is there; the missing tests); the fifth, the placeholder cut in one cell, is as on the board and in the Checkpoint.
 - Review (`expert`, Finish): 1 fix now (medium), fixed: at 1024×768 a project's title could not be seen while it was typed, since the `↵` left it 4px. Of its 6 notes four are fixed (the comparison map's hover entry, a cell held until the answer came, a SPEC sentence, two catalog specimens); two are mi-2 and mi-3.
-- mi-2 [Open] (low; for Task 295, which edits `use-breadcrumb-reveal.ts` [proposal]): a field opened in a top-left cell within the 3 seconds that a project shows its breadcrumb lies under it — cause: the field is at 44, the breadcrumb at 45, as SPEC has it over the cells — fix: fold the breadcrumb when a field opens.
-- mi-3 [Open] (low, a suspicion; for Task 295): `Tab` in the middle of a syllable is left to the browser and may move the focus from the field, not from the cell — fix: add `Tab` to that task's checks with real composition.
+- mi-2 [Closed (user, 2026-12-24), fixed in Task 295] (low; for Task 295, which edits `use-breadcrumb-reveal.ts` [proposal]): a field opened in a top-left cell within the 3 seconds that a project shows its breadcrumb lies under it — cause: the field is at 44, the breadcrumb at 45, as SPEC has it over the cells — fix: fold the breadcrumb when a field opens.
+- mi-3 [Closed (user, 2026-12-24), fixed in Task 295] (low, a suspicion; for Task 295): `Tab` in the middle of a syllable is left to the browser and may move the focus from the field, not from the cell — fix: add `Tab` to that task's checks with real composition.
 - Review (`expert`, the fixes after the Finish review): no fix now. Of its 5 notes three are fixed; the width a task's field takes at 1024 and the hover `+` that no comparison reads are in the Checkpoint.
 - Decision: Task 294 accepted at the first look (both stages in one judgment), nothing to fix, with its proposals (user, 2026-12-24).
 - Decision: at the acceptance the user asked for two more things: no browser menu on a right-click between two cells, fixed here (Phase 60 mi-37 closed), and a tooltip for a cut title, for the card family phase (user, 2026-12-24; real-use DECISION).
@@ -134,9 +134,9 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 ## Task 295 — Quick add: the ways out, and the deepest-level notice
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 295 acceptance (Please check below) and the answer on mi-4, in the prepared Playwright window of the Task 291 session: Home of a new guest at `http://localhost:3061/`, 1920×960, language Korean, no forced state
-- Open: mi-2, mi-3 (Task 294's section), both fixed here, for the user to close; mi-4
+- Status: Accepted (user, 2026-12-24)
+- Next: the toast of mi-4: its words and the SPEC diff go to the user before the commit
+- Open: mi-4
 
 ### Log
 - Work plan: two stages; every file is one the plan names unless marked (+). The plan's one judgment covers both.
@@ -152,6 +152,7 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 - Review (`expert`, both stages): 2 fix now (both medium), both fixed: the notice left by a step back came again on the way forward in the same page load; a field that had come back while a page change was on its way sent its text a second time by itself. Of its 6 notes four are fixed (what ends a held press, two; the button that counts as a press; the missing tests), one is a SPEC sentence (a press on a toast is not leaving) and one, on the create dialog's focus, does not hold: `returnToCell` asks `isFocusFree()` first.
 - Review (`expert`, Finish): 2 fix now (both medium), both fixed: a returned text was sent again when a project opened by key took the focus; the comparison tool stopped at the second level 2 scene of a run, whose notice the first had marked. Of its 5 notes four are fixed (what ends a press, two; two SPEC sentences); the fifth is in the Checkpoint.
 - Review (`expert`, the fixes after the Finish review): no fix now. Of its 4 notes the missing test of a typed text is added; the rest, all low, are in the Checkpoint.
+- Decision: Task 295 accepted at the first look, with its proposals; mi-2 and mi-3 are closed. mi-4 gets a toast that names the title and says the save could not be confirmed; the text does not come back to the field (user, 2026-12-24).
 
 ### Checkpoint
 - Changed: every way out of the quick-add field (`quick-add-leave.ts`, `press.ts`, `quick-add-field.tsx`, `quick-add-store.ts`, `launcher-open.ts`, `user-change.ts`), its `Esc` question, the line for too long a title, the field that comes back; the deepest-level notice and its mark (`deepest-notice.tsx`, `deepest-notice-mark.ts`, `grid-runtime.tsx`); the breadcrumb folds when a field opens (mi-2); six copy rows; SPEC, DESIGN_TOKENS, the catalog and the comparison map, whose level 2 scenes now close the notice first.
