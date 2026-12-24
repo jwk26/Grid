@@ -23,6 +23,11 @@ Local config: `.env.local` copied from the integration worktree (values not prin
 
 Baseline gate (2026-12-24, `origin/main` `72a05caf`, app lane): `git diff --check` pass; `pnpm test` 4733 passed (253 files); `pnpm lint` 0 errors, 8 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files). `pnpm test:db` left out: the app lane runs it only at its close (CLAUDE.md, Local Supabase).
 
+Unattended run (user, 2026-12-25): Task 304 only; Task 305 is not started.
+
+| Task | Choice | Where to see it | Undo |
+|---|---|---|---|
+
 ## Task 303 — The create window
 
 ### Current state
@@ -78,6 +83,31 @@ Finish (2026-12-25)
 - Lesson: a layout that changes with the focus or with the content loses the press that caused it → press, with a real mouse and a pause between down and up, right after typing; and page a calendar from one place.
 - Change asked for at Finish (2026-12-25): the two `×`; 시간 지우기 left the small window; the date shows after 오늘 and 일주일 뒤 too. Gate again: 4816 tests, then the focused ones after the last lines, lint, typecheck, build. Review: nothing to fix now; notes: the `×` answers up to the pill's end, a test for read-only → fixed; "a date in another year shows no year" (low, older) → mi-4.
 - mi-4 [Deferred, user, 2026-12-25]: a date in another year shows no year on its button (low, older) — fix: with the date formatter's next change.
+
+## Task 304 — The parent field, the deadline question and the ways out
+
+### Current state
+- Status: In Progress
+- Next: stage 1, the parent field
+- Open: mi-2
+
+### Log
+- Work plan:
+  - **Files.** `item-form.ts`: the task's parent in the form; pure rules for "something to lose" and for whether the window stays, closes or reads its parent as none. New: `src/lib/utils/deadline-question.ts` (when it asks, what 취소 restores, when an agreement lapses), `parent-field.tsx`, `src/components/ui/deadline-question.tsx` with a specimen, on `DiscardQuestion`'s guards, drawing its last values while it closes (Phase 60 mi-24). `parent-list.tsx`: the 현재 mark. `date-first-deadline-picker.tsx`: the window form. `use-create-item.ts`, `use-grid-actions.ts`: `extendParent`. The host, the request, the Calendar layout, the launcher's row. The idea window's way of being left becomes a hook for both windows. Removed: the plan's three components, their tests and lines, and what SPEC says of them. Copy with its table and test; `maps/grid.json`; `parts.css`, token rows.
+  - **Agreement.** It names a parent and the latest date agreed, and lapses when a finished choice fits again, clears the date or takes another parent; 취소 restores all that stood before, the agreement too. `extendParent` goes only with an item that is later and covered. The question reads live dates, since a refusal carries none, and only one is open; a toast's 열기 counts as 취소 first. One that opens by itself or after a key ignores answers for half a second.
+  - **Time (mi-2; new in SPEC).** No hour, no time; an hour alone is on the hour; no minute without an hour; digits only, and one that makes 25 or 75 is not taken. Every way of closing the small window reports once. A press on 만들기 with it open asks as 만들기 does.
+  - **Page change.** With a title or a running save the window takes the new page in the same render; only the opener is dropped. The menu's cell counts whenever the item goes into the opened Grid. Closed later, the focus goes to the task window, the Grid's stop, or the `+`.
+  - **A Grid that goes away.** The opened one closes the window if the item goes there, and a refusal that finds it gone is told by the toast; a chosen one reads as none and the list opens, but stands as sent while a save runs; the opened one gone while the task goes elsewhere dims 프로젝트 (상태-40). Its level is read live.
+  - **Stage 1, the parent field:** every task in the window, a Grid that goes away, focus on the Calendar (from the launcher too), a full parent told once, the old dialogs out. `expert` (medium). User looks at or decides: none.
+  - **Stage 2, the deadline question** and the time. `expert` (high: it writes a second record). User looks at or decides: none.
+  - **Stage 3, the ways out:** the question before text is lost, a toast's 열기, the page change; 6 comparisons, the proposals by eye. `expert` (medium). User looks at or decides, at Finish: the 6 scenes, the full parent, the 현재 tag, 이 프로젝트 in the question, the new English.
+  - **To decide now:** when the question comes at 만들기 itself, 상위 마감일 늦추기 goes on with the create (저장 the same in Task 305), and 취소 only returns to the window. Recommended, since 만들기 was already pressed; it changes SPEC's "Nothing is written then".
+  - **Verify.** Failing tests first; the plan's lists of tests and browser checks; also Back during a save that is then refused, and a refusal that arrives before the parent's new date; Back on the production build; the launcher's list and the idea window before and after. App-lane gate; `expert` at Finish (high).
+  - Learnings: React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
+
+- Decision: go-ahead on the work plan, unattended to the end of Task 304 (user, 2026-12-25).
+- Decision: when the deadline question comes at 만들기 or 저장 itself, 상위 마감일 늦추기 goes on with the save, and 취소 only returns to the window (user, 2026-12-25). Reflected in SPEC, A deadline later than the parent's.
+- Trial #21 (hold): followed `unattended.md`; one task in the night.
 
 ## Quick add check (2026-12-25)
 

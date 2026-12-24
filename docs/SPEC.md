@@ -1170,7 +1170,9 @@ description stays in the task window until the phase that redraws it.
 - **Deadline.** 오늘 · 일주일 뒤 · the date · the time, in a create and an edit
   alike. There is no 종일 button (user, 2026-12-24): a date chosen alone is all day. Once
   there is a date, 시간 stands beside it and opens a small window for the time; closed with
-  none given, the day stays all day. The date and the time each carry their own `×` (user,
+  none given, the day stays all day. An hour alone is on the hour; without an hour there is no
+  time, so a minute is not taken before one, nor a digit that would make 25 or 75 (user,
+  2026-12-25). The date and the time each carry their own `×` (user,
   2026-12-25): the date's clears both, the time's keeps the date and makes it all day again.
   The date stands there after 오늘 and 일주일 뒤 too. Another day keeps a time that was given
   (user, 2026-12-25); the task window and the breadcrumb drop it until their phases. 일주일 뒤 (공통-31) is seven days from today. The date picker opens under its
@@ -1181,7 +1183,9 @@ description stays in the task window until the phase that redraws it.
 parent is chosen, or a time cleared, that makes the item later than its parent, a question names both
 dates, with their times (or 종일) when the day is the same, and asks 상위 프로젝트의 마감일도 함께 늦출까요?. 취소, which has the focus, takes
 back what was just chosen; 상위 마감일 늦추기 keeps it. Nothing is written then:
-만들기 or 저장 writes the item and the parent's deadline in one call. A time asks once it is
+만들기 or 저장 writes the item and the parent's deadline in one call. When the question
+comes at 만들기 or 저장 itself, 상위 마감일 늦추기 goes on with that save, and 취소 only
+returns to the window (user, 2026-12-25). A time asks once it is
 finished, when its small window closes, not while it is typed. If the choice
 changes so that it fits, the parent is left alone; if it goes further, the question
 comes again. What the question has not covered yet (the kind was switched, or the
