@@ -10,6 +10,7 @@ Carried over (`Issues_Deferred.md`; the Phase 61 and 62 ledgers have no gate wat
 
 Phase 63 (db) may open beside this one; it was not open at the start. No shared file in `src/` or `supabase/`; the phase that merges second takes `main`, runs `pnpm install` and reruns its full gate.
 Local Supabase: `/tmp/griddo-local-supabase.hold` is taken for every use of the local database and let go right after it; this phase seeds each time it takes the file (plan, "One local Supabase, one hold file").
+Task 306, `expert` reviews (user, 2026-12-24): each review of its code, by stage and at the Finish, also checks the change on screen in the reviewer's own browser. If the hold file is taken, the review waits until it is free; it is not sent without the screen part. The hold file is taken first, and the review is sent only after the take succeeded. The work plan's review has nothing on screen and does not wait.
 Not chosen yet (no record in the DECISION at the start): the 2×2 icon (Task 301), the refusal line and the words that the copy table lacks (Task 302). What is still not recorded when its task starts is shown at that task's stage.
 Next.js: no advisory published since 2026-12-15 (read 2026-12-24), so Phase 59 is not created.
 
