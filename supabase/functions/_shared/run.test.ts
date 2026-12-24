@@ -22,6 +22,7 @@ type Opts = {
 function fake(o: Opts = {}) {
   const calls: string[] = [];
   const puts: string[] = [];
+  const fingerprints: (string | null | undefined)[] = []; // beside `puts`: the metadata each one carries
   const removed: string[] = [];
   const finishes: { result: FinishResult; args?: FinishArgs }[] = [];
   const fn = <T>(v: T | (() => Promise<T>)) => (typeof v === "function" ? (v as () => Promise<T>)() : Promise.resolve(v));
@@ -31,9 +32,10 @@ function fake(o: Opts = {}) {
     fingerprint: () => (calls.push("fingerprint"), fn(o.fingerprint ?? "new")),
     exportGzip: () => (calls.push("export"), fn(o.exported ?? { kind: "ok", body })),
     accountCheck: () => (calls.push("check"), fn(o.check ?? "ok")),
-    put: async (key) => {
+    put: async (key, _body, _type, fingerprint) => {
       calls.push("put");
       puts.push(key);
+      fingerprints.push(fingerprint);
       await o.put?.(key);
     },
     getText: () => (calls.push("get"), Promise.resolve(o.stored === undefined ? JSON.stringify(identity) : o.stored)),
@@ -51,7 +53,7 @@ function fake(o: Opts = {}) {
     },
     log: (m) => o.log?.(m),
   };
-  return { deps, calls, puts, removed, finishes };
+  return { deps, calls, puts, fingerprints, removed, finishes };
 }
 const input = { userId: ID, kind: "scheduled" as const, runId: null, identity };
 
@@ -66,6 +68,24 @@ describe("runBackup", () => {
       result: "written",
       args: { fingerprint: "new", fileAt: Date.parse("2026-11-06T03:00:00Z"), fileBytes: 4, storedBytes: 84 },
     });
+  });
+
+  it("puts the export's own fingerprint on the dated file only, and records it as the latest file's", async () => {
+    // A write between the first read ("new") and the export: the file holds what the export says.
+    const own = "0123456789abcdef0123456789abcdef";
+    const f = fake({ exported: { kind: "ok", body, fingerprint: own } });
+    expect(await runBackup(f.deps, input)).toMatchObject({ result: "written", confirmed: true });
+    expect(f.fingerprints).toEqual([own, undefined]);
+    expect(f.finishes[0].args?.fingerprint).toBe(own);
+  });
+
+  it("still writes an export whose fingerprint could not be read, without the metadata", async () => {
+    const lines: string[] = [];
+    const f = fake({ exported: { kind: "ok", body, fingerprint: null }, log: (m) => lines.push(m) });
+    expect(await runBackup(f.deps, input)).toMatchObject({ result: "written", confirmed: true });
+    expect(f.fingerprints).toEqual([null, undefined]);
+    expect(f.finishes[0].args?.fingerprint).toBe("new");
+    expect(lines).toEqual(["export fingerprint not found"]);
   });
 
   it("returns a rejection from begin and does nothing else", async () => {
@@ -159,7 +179,8 @@ describe("runBackup", () => {
 
   it("logs the code of a SafeError or the name of another error, never a message", async () => {
     const lines: string[] = [];
-    const a = fake({ put: () => Promise.reject(new SafeError("put_403")), log: (m) => lines.push(m) });
+    const exported: ExportAnswer = { kind: "ok", body, fingerprint: "0123456789abcdef0123456789abcdef" };
+    const a = fake({ exported, put: () => Promise.reject(new SafeError("put_403")), log: (m) => lines.push(m) });
     await runBackup(a.deps, input);
     const b = fake({ check: () => Promise.reject(new Error("https://r2.example/secret-key")), log: (m) => lines.push(m) });
     await runBackup(b.deps, input);

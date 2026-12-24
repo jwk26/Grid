@@ -1,4 +1,5 @@
 // Task 255 items 4 and 5: PutObject, GetObject, ListObjectsV2, DeleteObjects, CopyObject.
+// Task 297: the fingerprint metadata of a PutObject comes back on a HeadObject.
 // Usage: node scripts/backup-measure/s3-check.mjs local|r2
 // local: BACKUP_S3_* (the host.docker.internal endpoint is rewritten to 127.0.0.1).
 // r2:    R2_DEV_* (the development bucket only).
@@ -77,6 +78,13 @@ await step("CopyObject", async () => {
     }),
   );
   return `status ${r.status}`;
+});
+await step("Metadata", async () => {
+  const fingerprint = "0123456789abcdef0123456789abcdef";
+  must(await s3.fetch(`${base}/${keys[1]}`, { method: "PUT", body, headers: { "x-amz-meta-fingerprint": fingerprint } }));
+  const got = must(await s3.fetch(`${base}/${keys[1]}`, { method: "HEAD" })).headers.get("x-amz-meta-fingerprint");
+  if (got !== fingerprint) throw new Error("the metadata did not come back");
+  return "returned by HEAD";
 });
 await step("ListObjectsV2", async () => {
   const r = must(await s3.fetch(`${base}?list-type=2&prefix=${encodeURIComponent(prefix)}`));

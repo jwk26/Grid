@@ -1,6 +1,6 @@
 // deno-lint-ignore-file require-await
-import { describe, expect, it } from "vitest";
-import { beginRestore, resultFromVerdict, runRestore, type RestoreAccountAnswer, type RestoreDeps } from "./restore-run.ts";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { beginRestore, COMPARE_DEADLINE_MS, resultFromVerdict, runRestore, type RestoreAccountAnswer, type RestoreDeps } from "./restore-run.ts";
 import type { RestoreEvent } from "./sse.ts";
 import type { ExportAnswer } from "./run.ts";
 
@@ -14,9 +14,12 @@ const payload = new TextEncoder().encode('{"bits": [], "nodes": []}');
 
 type Opts = {
   exported?: ExportAnswer;
-  check?: string;
+  check?: string | Error;
   put?: () => Promise<void>;
   keys?: string[];
+  current?: string | null | Error; // backup_fingerprint(); by default no file matches it
+  held?: Record<string, string | null | Error>; // key -> the fingerprint on the file (none by default)
+  list?: () => Promise<{ key: string; size: number }[]>;
   remove?: () => Promise<void>;
   bytes?: { bytes: Uint8Array; etag: string | null } | null | Error;
   gunzip?: Uint8Array | null | Error;
@@ -29,6 +32,8 @@ type Opts = {
 function fake(o: Opts = {}) {
   const calls: string[] = [];
   const puts: string[] = [];
+  const fingerprints: (string | null | undefined)[] = [];
+  const read: string[] = []; // the files whose metadata was read
   const removed: string[][] = [];
   const aborts: string[] = [];
   const logs: string[] = [];
@@ -41,14 +46,17 @@ function fake(o: Opts = {}) {
     now: () => new Date("2026-11-07T12:30:05Z"),
     begin: () => (calls.push("begin"), Promise.resolve({ status: "applied" })),
     exportGzip: () => (calls.push("export"), Promise.resolve(o.exported ?? { kind: "ok", body: new Uint8Array([9]), fingerprint: FP })),
-    accountCheck: () => (calls.push("check"), Promise.resolve(o.check ?? "ok")),
-    put: async (key) => {
+    accountCheck: () => (calls.push("check"), Promise.resolve().then(() => val(o.check ?? "ok"))),
+    fingerprint: async () => (calls.push("fingerprint"), val(o.current === undefined ? FP : o.current) as string),
+    fileFingerprint: async (key) => (read.push(key), val(o.held?.[key] ?? null)),
+    put: async (key, _body, _type, fingerprint) => {
       calls.push("put");
       puts.push(key);
+      fingerprints.push(fingerprint);
       await (o.put ? o.put() : Promise.resolve());
     },
     getBytes: async () => (calls.push("get"), val(o.bytes === undefined ? { bytes: new Uint8Array([1]), etag: ETAG } : o.bytes)),
-    list: async () => (calls.push("list"), (o.keys ?? [`${P}pre-restore/2026-11-07T12-30-05Z.json.gz`]).map((key) => ({ key, size: 1 }))),
+    list: async () => (calls.push("list"), o.list ? await o.list() : (o.keys ?? [`${P}pre-restore/2026-11-07T12-30-05Z.json.gz`]).map((key) => ({ key, size: 1 }))),
     remove: async (keys) => {
       calls.push("remove");
       removed.push(keys);
@@ -68,7 +76,7 @@ function fake(o: Opts = {}) {
     verdict: async () => (calls.push("verdict"), val(o.verdict === undefined ? "not_applied" : o.verdict)),
     log: (m) => logs.push(m),
   };
-  return { deps, calls, puts, removed, aborts, logs };
+  return { deps, calls, puts, fingerprints, read, removed, aborts, logs };
 }
 
 async function run(o: Opts = {}, emit?: (e: RestoreEvent) => void) {
@@ -81,7 +89,7 @@ async function run(o: Opts = {}, emit?: (e: RestoreEvent) => void) {
 describe("runRestore", () => {
   it("runs begin's successor steps in SCHEMA's order and emits the three steps, then the result", async () => {
     const r = await run();
-    expect(r.calls).toEqual(["export", "check", "put", "list", "get", "gunzip", "stage", `restore:${FP}`]);
+    expect(r.calls).toEqual(["fingerprint", "list", "export", "check", "put", "list", "get", "gunzip", "stage", `restore:${FP}`]);
     expect(r.events).toEqual([
       { type: "step", step: "saving" },
       { type: "step", step: "getting" },
@@ -90,6 +98,7 @@ describe("runRestore", () => {
     ]);
     expect(r.result).toEqual({ status: "applied" });
     expect(r.puts).toEqual([`${P}pre-restore/2026-11-07T12-30-05Z.json.gz`]);
+    expect(r.fingerprints).toEqual([FP]); // the file carries its own fingerprint
     expect(r.aborts).toEqual([]);
   });
 
@@ -111,7 +120,7 @@ describe("runRestore", () => {
 
   it("a failed pre-restore upload stops with nothing staged or restored and a recorded not-applied result", async () => {
     const r = await run({ put: () => Promise.reject(new Error("put_500")) });
-    expect(r.calls).toEqual(["export", "check", "put", "abort"]);
+    expect(r.calls).toEqual(["fingerprint", "list", "export", "check", "put", "abort"]);
     expect(r.aborts).toEqual(["upload_failed"]);
     expect(r.result).toEqual({ status: "not_applied", reason: "upload_failed" });
     expect(r.events.at(-1)).toEqual({ type: "result", result: { status: "not_applied", reason: "upload_failed" } });
@@ -135,6 +144,14 @@ describe("runRestore", () => {
       expect(r.aborts).toEqual(["account_unavailable"]);
       expect(r.puts).toEqual([]);
     }
+  });
+
+  it("stops with its own code when the account check fails or the file name is not one", async () => {
+    expect((await run({ check: new Error("rpc") })).aborts).toEqual(["account_check_failed"]);
+    const f = fake();
+    await runRestore(f.deps, { ...input, file: "../identity" }, () => {});
+    expect(f.calls).toEqual(["abort"]);
+    expect(f.aborts).toEqual(["bad_file"]);
   });
 
   it("prunes pre-restore files to the 5 latest and never removes the chosen one", async () => {
@@ -270,6 +287,128 @@ describe("runRestore", () => {
     };
     const result = await runRestore(f.deps, input, () => {});
     expect(result).toEqual({ status: "not_applied", reason: "internal_error" });
+  });
+});
+
+describe("runRestore: a kept file already holds the current state", () => {
+  // `now` of the fake is 2026-11-07T12:30:05Z.
+  const day = (d: string) => `${P}2026-11-${d}.json.gz`;
+  const pre = `${P}pre-restore/2026-11-06T10-00-00Z.json.gz`;
+  const OTHER = "ffffffffffffffffffffffffffffffff";
+  const SKIPPED = ["fingerprint", "list", "get", "gunzip", "stage", `restore:${FP}`];
+  const saved = (r: { puts: string[] }) => r.puts.length === 1;
+  afterEach(() => vi.useRealTimers());
+
+  it("a pre-restore file or an earlier daily file: no export, no upload, no prune, the matched fingerprint expected", async () => {
+    for (const key of [pre, day("06")]) {
+      const r = await run({ keys: [day("05"), day("06"), day("07"), pre], held: { [day("05")]: OTHER, [key]: FP } });
+      expect(r.calls, key).toEqual(SKIPPED);
+      expect(r.puts).toEqual([]);
+      expect(r.removed).toEqual([]);
+      expect(r.result).toEqual({ status: "applied" });
+      expect(r.events.map((e) => (e.type === "step" ? e.step : "result"))).toEqual(["saving", "getting", "applying", "result"]);
+    }
+  });
+
+  it("today's file never counts and is not even read: the state is saved", async () => {
+    const r = await run({ keys: [day("06"), day("07")], held: { [day("07")]: FP } });
+    expect(saved(r)).toBe(true);
+    expect(r.read).toEqual([day("06")]);
+    expect(r.result).toEqual({ status: "applied" });
+  });
+
+  it("an older daily file that the next prune removes does not count, before and after today's file exists", async () => {
+    // Adding 11-07 and 11-08 makes 11-02 the 7th latest; 10-31 is then its week's latest and stays, 10-30 goes.
+    const older = [`${P}2026-10-30.json.gz`, `${P}2026-10-31.json.gz`];
+    const days = ["01", "02", "03", "04", "05", "06"].map(day);
+    for (const today of [[], [day("07")]]) {
+      expect(saved(await run({ keys: [...older, ...days, ...today], held: { [older[0]]: FP } }))).toBe(true);
+      expect(saved(await run({ keys: [...older, ...days, ...today], held: { [day("06")]: FP } }))).toBe(false);
+    }
+  });
+
+  it("no metadata, another state, or nothing listed means a save", async () => {
+    expect(saved(await run({ keys: [day("06"), pre] }))).toBe(true);
+    expect(saved(await run({ keys: [day("06"), pre], held: { [day("06")]: OTHER, [pre]: OTHER } }))).toBe(true);
+    expect(saved(await run({ keys: [] }))).toBe(true);
+  });
+
+  it("a value that is not a fingerprint never matches, not even its equal", async () => {
+    for (const odd of ["", "null", "ABC", null]) {
+      const r = await run({ keys: [pre], current: odd, held: { [pre]: odd } });
+      expect(saved(r), JSON.stringify(odd)).toBe(true);
+      expect(r.result).toEqual({ status: "applied" });
+    }
+  });
+
+  it("a failed fingerprint, listing or metadata read means a save, also when another file matches", async () => {
+    let lists = 0;
+    const failing: Opts[] = [
+      { keys: [pre], held: { [pre]: FP }, current: new Error("rpc") },
+      { held: { [pre]: FP }, list: () => (++lists === 1 ? Promise.reject(new Error("list_500")) : Promise.resolve([{ key: pre, size: 1 }])) },
+      { keys: [day("06"), pre], held: { [pre]: FP, [day("06")]: new Error("head_500") } },
+    ];
+    for (const o of failing) {
+      const r = await run(o);
+      expect(saved(r)).toBe(true);
+      expect(r.result).toEqual({ status: "applied" });
+      expect(r.logs.some((l) => l.startsWith("saved-state comparison failed"))).toBe(true);
+    }
+  });
+
+  it("a comparison that never answers ends at its deadline and the state is saved", async () => {
+    vi.useFakeTimers();
+    let lists = 0;
+    const f = fake({ list: () => (++lists === 1 ? new Promise(() => {}) : Promise.resolve([])) });
+    const done = runRestore(f.deps, input, () => {});
+    await vi.advanceTimersByTimeAsync(COMPARE_DEADLINE_MS - 1);
+    expect(f.calls).not.toContain("export");
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await done).toEqual({ status: "applied" });
+    expect(f.puts).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("leaves no timer behind when the comparison answers in time", async () => {
+    vi.useFakeTimers();
+    await runRestore(fake({ keys: [pre], held: { [pre]: FP } }).deps, input, () => {});
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("a write between the comparison and the restore ends in account_changed", async () => {
+    const r = await run({
+      keys: [pre], held: { [pre]: FP }, restore: [{ kind: "answer", status: "rejected", code: "account_changed" }],
+    });
+    expect(r.calls).toEqual(SKIPPED);
+    expect(r.result).toEqual({ status: "rejected", rejection: { code: "account_changed" } });
+    expect(r.aborts).toEqual([]);
+  });
+
+  it("six restores in a row, oldest file first, never push the first state out (user, 2026-12-04)", async () => {
+    // Five pre-restore files, and a state S0 that none of them holds. Each restore leaves the account
+    // with the state of the file it read.
+    const time = (n: number) => `2026-11-0${n}T10-00-00Z`;
+    const state = (n: number) => String(n).repeat(32);
+    const files = new Map([1, 2, 3, 4, 5].map((n) => [`${P}pre-restore/${time(n)}.json.gz`, state(n)]));
+    let account = state(9);
+    let clock = Date.parse("2026-11-07T12:30:05Z");
+    const f = fake();
+    f.deps.now = () => new Date(clock);
+    f.deps.fingerprint = async () => account;
+    f.deps.fileFingerprint = async (key) => files.get(key) ?? null;
+    f.deps.exportGzip = async () => ({ kind: "ok", body: new Uint8Array([9]), fingerprint: account });
+    f.deps.put = async (key, _b, _t, fp) => void files.set(key, fp as string);
+    f.deps.list = async () => [...files.keys()].map((key) => ({ key, size: 1 }));
+    f.deps.remove = async (keys) => keys.forEach((k) => files.delete(k));
+    for (const n of [1, 2, 3, 4, 5, 2]) {
+      const key = `${P}pre-restore/${time(n)}.json.gz`;
+      const target = files.get(key)!;
+      expect(await runRestore(f.deps, { ...input, file: `pre-restore/${time(n)}` }, () => {})).toEqual({ status: "applied" });
+      account = target;
+      clock += 11 * 60_000;
+      expect([...files.values()], `after restore ${n}`).toContain(state(9));
+    }
+    expect(files.size).toBe(6); // the five and the one save of S0
   });
 });
 

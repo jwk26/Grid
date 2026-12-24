@@ -452,7 +452,7 @@ describe("Sidebar", () => {
     fireEvent.keyUp(button, { key: "Enter" });
   });
 
-  it("renders system nodes even when hidden from the L0 grid", () => {
+  it("gives a built-in entry the same button as the other entries, whatever hiddenFromGrid says", () => {
     const inbox = createNode({
       id: "inbox-node",
       title: "Inbox",
@@ -472,11 +472,23 @@ describe("Sidebar", () => {
       systemNodes: [inbox, archive],
     });
 
+    const look = (name: string) => screen.getByRole("button", { name }).className;
     render(<Sidebar />);
+    expect(look("Inbox")).toBe(look("Trash"));
+    expect(look("Archive View")).toBe(look("Trash"));
+    expect(document.querySelector(".border-dashed")).toBeNull();
 
-    expect(screen.getByRole("button", { name: "Inbox" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Archive View" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Archive View" })).toHaveClass("opacity-40");
+    // The current page's entry too.
+    cleanup();
+    usePathnameMock.mockReturnValue("/trash");
+    render(<Sidebar />);
+    const currentLook = look("Trash");
+    for (const [node, name] of [[inbox, "Inbox"], [archive, "Archive View"]] as const) {
+      cleanup();
+      usePathnameMock.mockReturnValue(`/grid/${node.id}`);
+      render(<Sidebar />);
+      expect(look(name)).toBe(currentLook);
+    }
   });
 
   it.each([

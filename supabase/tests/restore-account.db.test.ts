@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { connect, withActor } from "./helpers/db";
 import {
-  TABLE_KEYS, abortRestore, beginRestore, exportOf, fingerprintOf, owner, restoreAs, stageRestore, stagingRow, verdictOf,
+  TABLE_KEYS, abortRestore, ageRestore, authedUser, beginRestore, commitAs, exportOf, fingerprintOf, owner, restoreAs, stageRestore, stagingRow, verdictOf,
 } from "./helpers/restore";
 import { seedAccount, type SeededAccount } from "./helpers/seed";
 import { createTestUser, signedInClient, type TestUser } from "./helpers/users";
@@ -39,6 +39,21 @@ const tables = (e: Payload) => Object.fromEntries(TABLE_KEYS.map((k) => [k, e[k]
 const live = async (userId: string) => tables(await exportOf(userId));
 
 describe("restore_account()", () => {
+  // Task 297: what lets the next restore see that the file it came from already holds this state.
+  it("leaves the account with the fingerprint of the file it came from, also twice in a row", async () => {
+    const { u, seed } = await freshUser("ra-same-fp");
+    const first = await exportOf(u.id);
+    await owner("update app.bits set title = 'Changed' where id = $1", [seed.bitId]);
+    const second = await exportOf(u.id);
+    expect(second.fingerprint).not.toBe(first.fingerprint);
+    for (const file of [first, second]) {
+      const id = await stageFor(u, file);
+      expect((await restoreAs(u, id, await fingerprintOf(u.id))).status).toBe("applied");
+      expect(await fingerprintOf(u.id)).toBe(file.fingerprint);
+      await ageRestore(u.id, id, 11 * 60_000);
+    }
+  });
+
   it("replaces the account: a re-export equals the backup except version, and versions are greatest + 1", async () => {
     const { u, seed } = await freshUser("ra-apply");
     const backup = await exportOf(u.id);
@@ -247,6 +262,33 @@ describe("restore_account()", () => {
     const id = await stageFor(u, payload);
     expect((await restoreAs(u, id, await fingerprintOf(u.id))).status).toBe("applied");
     expect((await live(u.id)).nodes.map((n: Payload) => n.favorite_order)).toEqual([null]);
+  });
+
+  it("brings back a file from before Phase 62 with its built-in cards, which the next entry hides", async () => {
+    const { u } = await freshUser("ra-cards");
+    await owner(
+      `insert into app.nodes (id, user_id, title, color, icon, mtime, created_at, level, x, y, system_role)
+       values ($1, $3, 'Inbox', 'hsl(221, 83%, 53%)', 'inbox', 1, 1, 0, 7, 0, 'inbox'),
+              ($2, $3, 'Archive', 'hsl(240, 4%, 46%)', 'layers', 1, 1, 0, 8, 0, 'archive_view')`,
+      [randomUUID(), randomUUID(), u.id],
+    );
+    const payload: Payload = JSON.parse(JSON.stringify(await exportOf(u.id)));
+    const enter = () => commitAs(authedUser(u), async (db) => (await db.query("select public.ensure_account() as r")).rows[0].r);
+    const system = async () => (await live(u.id)).nodes.filter((n: Payload) => n.system_role !== null);
+    await enter();
+    expect((await system()).map((n: Payload) => n.hidden_from_grid)).toEqual([true, true]);
+
+    const id = await stageFor(u, payload);
+    expect((await restoreAs(u, id, await fingerprintOf(u.id))).status).toBe("applied");
+    const restored = await system();
+    expect(restored.map((n: Payload) => n.hidden_from_grid)).toEqual([false, false]);
+
+    expect((await enter()).changes.nodes.upserted).toHaveLength(2);
+    const byId = (rows: Payload[]) => [...rows].sort((x, y) => String(x.id).localeCompare(String(y.id)));
+    expect(byId(await system())).toEqual(
+      byId(restored.map((n: Payload) => ({ ...n, hidden_from_grid: true, version: n.version + 1 }))),
+    );
+    expect((await enter()).changes).toEqual({});
   });
 
   it("ends with an error and the account unchanged when a file holds one Favorite place twice", async () => {

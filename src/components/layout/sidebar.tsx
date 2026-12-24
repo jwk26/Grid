@@ -217,11 +217,6 @@ function SystemNodeItem({
             <TooltipTrigger asChild>
               <SidebarIconButton
                 ref={entryRef}
-                className={cn(
-                  "group relative text-muted-foreground/80 hover:text-foreground",
-                  isActive && "bg-muted/50 text-foreground",
-                  node.hiddenFromGrid && "opacity-40",
-                )}
                 icon={Icon}
                 isActive={isActive}
                 label={label}
@@ -235,12 +230,6 @@ function SystemNodeItem({
                   aria-hidden="true"
                   className="pointer-events-none absolute -right-0.5 -bottom-0.5 h-1 w-1 rounded-full bg-muted-foreground/40 opacity-0 transition-opacity duration-150 group-hover/system-node:opacity-100"
                 />
-                {node.hiddenFromGrid ? (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-1 rounded border border-dashed border-border"
-                  />
-                ) : null}
               </SidebarIconButton>
             </TooltipTrigger>
           </ContextMenuTrigger>

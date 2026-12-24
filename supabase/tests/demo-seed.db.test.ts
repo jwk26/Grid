@@ -111,9 +111,9 @@ describe("demo seed: the copied rows", () => {
   it.each([
     ["with the reserved block", BLOCK],
     ["with the default []", []],
-  ])("leaves the reserved block and the system Node cells free %s", async (_label, reserved) => {
+  ])("puts every Home seed Node in its own cell and leaves the reserved block free, with the system Nodes hidden %s", async (_label, reserved) => {
     const u = await createTestUser("dsrb");
-    await inGuest(u, async (db) => {
+    await inGuest(u, async (db, owner) => {
       await ensure(db, reserved);
       const s = await snapshot(db);
       const system = s.nodes.filter((n) => n.system_role !== null);
@@ -121,12 +121,15 @@ describe("demo seed: the copied rows", () => {
       const inReserved = (r: { x: number; y: number }) => r.x < 3 && r.y < 2;
       expect(seedNodes.filter(inReserved)).toEqual([]);
       expect(s.bits.filter(inReserved)).toEqual([]);
-      // Inbox and Archive land in the first free cells; no seed item shares an L0 cell with them.
-      const l0 = s.nodes.filter((n) => n.parent_id === null);
-      const cells = l0.map((n) => `${n.x},${n.y}`);
-      expect(new Set(cells).size).toBe(cells.length);
-      const wanted = reserved.length > 0 ? ["3,0", "4,0"] : ["0,0", "1,0"];
-      expect(system.map((n) => `${n.x},${n.y}`).sort()).toEqual(wanted);
+      expect(system.map((n) => [n.hidden_from_grid, n.x, n.y])).toEqual([[true, 0, 0], [true, 0, 0]]);
+      // Every Home seed Node stands at the cell the seed names, so none was moved for another.
+      const seed = (await owner(() => db.query("select internal.demo_seed() as s"))).rows[0].s as {
+        nodes: Array<{ title: string; parent: string | null; x: number; y: number }>;
+      };
+      const wanted = seed.nodes.filter((n) => n.parent === null).map((n) => `${n.title} ${n.x},${n.y}`).sort();
+      const l0 = seedNodes.filter((n) => n.parent_id === null).map((n) => `${n.title} ${n.x},${n.y}`).sort();
+      expect(l0).toEqual(wanted);
+      expect(new Set(seedNodes.filter((n) => n.parent_id === null).map((n) => `${n.x},${n.y}`)).size).toBe(l0.length);
     });
   });
 
@@ -137,7 +140,7 @@ describe("demo seed: the copied rows", () => {
       const s = await snapshot(db);
       const web = s.nodes.find((n) => n.title === "사이트 개편")!;
       expect(`${web.x},${web.y}`).not.toBe("5,2");
-      const l0 = s.nodes.filter((n) => n.parent_id === null).map((n) => `${n.x},${n.y}`);
+      const l0 = s.nodes.filter((n) => n.parent_id === null && !n.hidden_from_grid).map((n) => `${n.x},${n.y}`);
       expect(new Set(l0).size).toBe(l0.length);
       const other = s.nodes.find((n) => n.title === "팀 워크숍")!;
       expect(`${other.x},${other.y}`).toBe("6,2");
@@ -156,7 +159,7 @@ describe("demo seed: the copied rows", () => {
 
       // Cell uniqueness across Nodes and Bits per Grid (no constraint holds it).
       const active = [
-        ...s.nodes.filter((n) => n.deleted_at === null && n.archived_at === null).map((n) => ({ p: n.parent_id, x: n.x, y: n.y })),
+        ...s.nodes.filter((n) => n.deleted_at === null && n.archived_at === null && !n.hidden_from_grid).map((n) => ({ p: n.parent_id, x: n.x, y: n.y })),
         ...s.bits.filter((b) => b.deleted_at === null && b.archived_at === null).map((b) => ({ p: b.parent_id, x: b.x, y: b.y })),
       ].map((c) => `${c.p}:${c.x},${c.y}`);
       expect(new Set(active).size).toBe(active.length);
@@ -327,7 +330,7 @@ describe("demo seed: the copied rows", () => {
       }
 
       // L0: the Nodes stand in four blocks of neighbours, each Node next to another one of its block,
-      // clear of the reserved block and the system Node cells.
+      // clear of the reserved block and of the two cells the built-in cards held until Phase 62.
       const cells = new Set(l0.map((n) => `${n.x},${n.y}`));
       for (const n of l0) {
         expect(n.x < 3 && n.y < 2).toBe(false);
@@ -605,14 +608,17 @@ describe("demo seed: a guest whose Inbox already exists", () => {
     await withActor({ role: "authenticated", userId: u.id }, async (db, owner) => {
       await asAccount(db, u);
       await ensure(db);
-      await owner(() => db.query("update app.nodes set mtime = 1000, created_at = 1000 where user_id = $1", [u.id]));
+      // As an account from before Phase 62 had them: on the Grid.
+      await owner(() => db.query("update app.nodes set mtime = 1000, created_at = 1000, hidden_from_grid = false where user_id = $1", [u.id]));
       await asGuest(db, u);
       const envelope = await assertChangeSet(db, u.id, (c) => ensure(c));
       const inbox = (await snapshot(db)).nodes.find((n) => n.system_role === "inbox")!;
       const newest = Math.max(...(await snapshot(db)).bits.filter((b) => b.parent_id === inbox.id).map((b) => b.mtime));
       expect(inbox.mtime).toBeGreaterThanOrEqual(newest);
-      expect(inbox.version).toBe(1);
-      expect(envelope.changes.nodes?.upserted.some((n) => n.id === inbox.id)).toBe(true);
+      expect(inbox).toMatchObject({ version: 2, hidden_from_grid: true });
+      // Hiding and the seed step may each return it; the client keeps the last row.
+      const returned = envelope.changes.nodes?.upserted.filter((n) => n.id === inbox.id) ?? [];
+      expect(returned.at(-1)).toMatchObject({ version: 2, hidden_from_grid: true, mtime: inbox.mtime });
     });
   });
 

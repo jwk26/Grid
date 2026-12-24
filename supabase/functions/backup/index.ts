@@ -79,7 +79,9 @@ function restoreDeps(token: string): RestoreDeps {
   return {
     now: () => new Date(),
     begin: db.restoreBegin,
-    exportGzip: (id) => exportGzip(id, { scanFingerprint: true }),
+    fingerprint: db.fingerprint,
+    fileFingerprint: store.fileFingerprint,
+    exportGzip,
     accountCheck: db.accountCheck,
     put: store.put,
     getBytes: store.getBytes,

@@ -1069,7 +1069,7 @@ Both system Nodes use `/grid/[nodeId]`. `GridRuntime` reads the Node's `systemRo
 | `'inbox'` | Triage workspace (below) |
 | `'archive_view'` | Archive View surface (below) |
 
-System Nodes always appear in the sidebar (queried by `systemRole !== null`) regardless of `hiddenFromGrid`. They cannot be archived or trashed. Their menu is Open only (from Phase 60, which removed "Remove from L0 Grid" and "Show on L0 Grid"), and from Phase 62 they are never on a Grid (Architecture Decision 15). A built-in entry in the sidebar looks the same whatever `hiddenFromGrid` says: the dimmed and dashed look of a hidden one goes in Phase 62, when every one is hidden.
+System Nodes always appear in the sidebar (queried by `systemRole !== null`) regardless of `hiddenFromGrid`. They cannot be archived or trashed. Their menu is Open only (from Phase 60, which removed "Remove from L0 Grid" and "Show on L0 Grid"), and from Phase 62 they are never on a Grid (Architecture Decision 15). A built-in entry in the sidebar is the same button as the other entries, whatever `hiddenFromGrid` says (from Phase 62; before it a hidden one was dimmed with a dashed edge); it keeps its bar at the left edge (on hover and on its own page) and its hover dot.
 
 `GridRuntime` remains the present route/dispatch owner. The proposed Inbox
 architecture replaces only the body rendered for `'inbox'`; it does not add a

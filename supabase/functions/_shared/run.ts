@@ -36,7 +36,8 @@ export type RunDeps = {
   fingerprint(userId: string): Promise<string>;
   exportGzip(userId: string): Promise<ExportAnswer>;
   accountCheck(userId: string): Promise<string>;
-  put(key: string, body: Uint8Array | string, contentType: string): Promise<void>;
+  /** `fingerprint`: the file's own, kept on the object as metadata; none when null or left out. */
+  put(key: string, body: Uint8Array | string, contentType: string, fingerprint?: string | null): Promise<void>;
   /** The object text, or null when it does not exist. */
   getText(key: string): Promise<string | null>;
   list(prefix: string): Promise<ListedObject[]>;
@@ -124,11 +125,15 @@ export async function runBackup(deps: RunDeps, input: RunInput): Promise<RunOutc
     if (check === "account_missing" || check === "account_deleting") return await end("abandoned");
     if (check !== "ok") return await fail("account_check_unexpected");
 
-    // 4. The dated file, then identity.json (providers and provider ids only).
+    // 4. The dated file with the export's own fingerprint as its metadata, then identity.json
+    // (providers and provider ids only). An export whose fingerprint was not found is still a good
+    // backup: it goes up without the metadata, so no restore ever takes it for the current state.
+    const own = exported.fingerprint ?? null;
+    if (own === null) deps.log("export fingerprint not found");
     const at = deps.now();
     const key = backupObjectKey(userId, at);
     try {
-      await deps.put(key, exported.body, "application/gzip");
+      await deps.put(key, exported.body, "application/gzip", own);
       await deps.put(identityKey(userId), JSON.stringify(identity), "application/json");
     } catch (error) {
       deps.log(`upload failed: ${logCode(error)}`);
@@ -156,8 +161,10 @@ export async function runBackup(deps: RunDeps, input: RunInput): Promise<RunOutc
       return await fail("list_failed");
     }
 
+    // The file's own fingerprint, not the one read before the export: a move made and taken back
+    // around the export changes no `mtime`, so the next run could take a file without it for current.
     return await end("written", {
-      fingerprint,
+      fingerprint: own ?? fingerprint,
       fileAt: at.getTime(),
       fileBytes: exported.body.byteLength,
       storedBytes: stored,
