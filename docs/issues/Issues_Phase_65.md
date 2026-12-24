@@ -133,6 +133,30 @@ Finish (2026-12-25)
 - Lesson: a small window that reports as it closes comes after the press that closed it → test every way out with it open. A question that opens while the last one fades out gets no focus from Radix → give it on each opening.
 - Review: stages 1 to 3 in the Log. Finish: 1 만들기 made the task in the old project while the list showed another one it had gone into (medium, fix now) → fixed; notes: a typed time taken back with the parent, leftover words, two tests → fixed. Review of those fixes: nothing to fix now; a single space counted as a search (low) → fixed.
 
+## Task 305 — The edit windows
+
+### Current state
+- Status: In Progress
+- Next: the code of the one stage
+- Open: none
+
+### Log
+- Decision: runs overnight on 304 before its acceptance, on its own branch, discardable (user, 2026-12-25). Its work plan is reviewed by an `expert` in place of the user's go-ahead; what the user would have been asked is built as recommended and marked [proposal] (user, 2026-12-25).
+- Work plan:
+  - **Files.** `item-form.ts`: an edit's start values, its changes against them, "something to lose", what blocks 저장, when a deadline is asked about. New `use-edited-item.ts` (the item, live) and `use-edit-item.ts` (the one owner of the save). `use-node-actions.ts`, `use-bit-detail-actions.ts`: wider options. `quick-capture-store.ts`: a request to edit in the same slot as one to create, so there is one window and a user change ends both. `create-dialogs.tsx`, `item-window.tsx`, `title-field.tsx`: the edit form. `use-parent-list.ts`, `lib/utils/parent-list.ts`: the item's own project is never full. `create-refusal.ts`, `create-toast.ts`, copy with its table and tests. `grid-view.tsx` asks for the window for both cards; the two pages lose their dialog. Removed: `edit-node-dialog.tsx`, `dialog-fit`, their tests and copy, the `"title"` wish. SPEC, DESIGN_TOKENS, SCHEMA, `maps/grid.json`, the deferred rows.
+  - **What is sent.** Only fields that differ from the opening, titles compared trimmed; the date and all-day go together; a project on Home sends no date. Icon and description of a task are never sent. The shown icon or colour chosen again is no change. Nothing changed: it closes, offline too.
+  - **The parent** follows the item, which another tab can move, until one is chosen here; a move is a chosen parent that is not the item's own now. Choosing the item's own clears the choice; a chosen one that goes away reads as none, and the list opens. A move goes with its cell (`findCreateCell`) in the one `updateBit`.
+  - **The deadline question** comes only when the date or the parent changes here; with the date unchanged it reads the item's date as it is now. A project always names `parentDeadline`; both go with `report: false`.
+  - **While it saves** the item is already shown as changed, so its parent and the full Grid stand as they were sent.
+  - **Outcomes** as for a create; one kept closes the window. A late refusal: the rolled-back edit toast; a late unsettled one: 알림-16. After an unsettled save, once the live item holds what was sent, nothing is left to lose and 저장 ends as done, the moved toast included. That toast comes only when the item, read again, is there; both its names get their particle (`particles.ts`).
+  - **Ways out.** The question for any change; the item trashed, archived or deleted closes the window without one; a page change keeps it only with a change or a save.
+  - **Focus** goes back to the item's card, found by its id, and after a move to the cell it left, read before the write; with neither, to the Grid's stop.
+  - **One stage:** all of it. `expert` (high: it writes user data), then Finish. User looks at or decides, at Finish: the scene, a project's window, its question, the moved toast, the words below.
+  - **[proposal]** {n}자를 줄이면 저장할 수 있어요; 이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요.; the English of the new rows; 만들기-10; the late refusal toast stays English; no `↵` hint in an edit's title, as the board draws it.
+  - **Verify.** Failing tests first, for the plan's list; the app-lane gate; own browser checks on port 3005 with the label `task305`; Back on the production build; 1 comparison, the proposals by eye; `expert` at Finish (high). No database reset, no `pnpm test:db`.
+  - Learnings: React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
+- Review (work plan, `expert`, xhigh): no blocker; four gaps (a chosen project that goes away, an unsettled save, the own project chosen again, the particle of the second name) are in the plan now, and the notes are followed. Accepted as it is: a project moved to extends to the item's stored date, which another device can have made later meanwhile (low).
+
 ## Quick add check (2026-12-25)
 
 An `expert` checked quick add on `main` `72a05caf` in its own browser, since the reviews of Tasks 294 and 295 (Phase 61) had hardly seen the screen; its report is the user's `2026-12-25-quick-add-review.md`, outside the repository. Older than Phase 65, and nothing was fixed. All seven are deferred to the card family phase (user, 2026-12-25).
