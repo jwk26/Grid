@@ -1577,7 +1577,7 @@ changes and no production caller until Phase 65.
   signed in: a create by quick add, a project's title edited, a card moved, no console
   error. The ledger records each step's time, counts and result.
 
-### Task 298: [ ] The database functions extend the parent
+### Task 298: [x] The database functions extend the parent
 
 **Files and actions:**
 - A new migration: `create_bit()`, `create_node()` and `update_node()` by SCHEMA
