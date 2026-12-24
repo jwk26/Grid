@@ -63,7 +63,8 @@ function setup(requestTimeoutMs = 1_000) {
     const item = { ...(old ?? base), ...(args.p_values ?? args.p_changes) } as ServerRow;
     item.version = ((old?.version as number | undefined) ?? 0) + 1;
     const parent = nodes.get(item.parent_id as string);
-    const changed = !old || old.deadline !== item.deadline || old.parent_id !== item.parent_id;
+    const changed =
+      !old || old.deadline !== item.deadline || old.deadline_all_day !== item.deadline_all_day || old.parent_id !== item.parent_id;
     const looks = name !== "update_node" || args.p_extend_parent !== undefined;
     const past =
       parent !== undefined && item.deadline !== null && parent.deadline !== null && changed && looks &&

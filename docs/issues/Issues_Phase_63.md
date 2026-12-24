@@ -71,8 +71,8 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`): `git diff --check` pass; `
 ## Task 299 — The store's side of it
 
 ### Current state
-- Status: In Progress
-- Next: Finish (the browser check, the full gate, the last review)
+- Status: Implemented, awaiting acceptance
+- Next: Task 299 acceptance
 - Open: none
 
 ### Log
@@ -103,3 +103,19 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`): `git diff --check` pass; `
 - Decision: go-ahead on the work plan (user, 2026-12-24).
 - Built: the four options, their tests (40 failed first) and the database test. The cases of an extension have their own file, `supabase-store.extend-parent.test.ts`, whose fake server commits and answers in separate steps. Fifteen mutations, the five planned kinds among them, each make a test fail; one of them, a new Bit's offline language, had no test before.
 - Review (`expert`, stage): no Fix now; five low notes, all fixed: three wordings of the new lines in Phase 65's plan (a second tab alone does not bring a server's refusal; only a project's edit window names `parentDeadline`; the switch forces more than one outcome), a fake server and a database test nearer to the SQL (the item's present row in a refusal, an all-day date), and two comments.
+- Review (`expert`, Finish): no Fix now; four low notes. Two fixed (a comment that is true only from Phase 65; the fake server counts the all-day flag as a change); two belong to the older findings and are in the Checkpoint.
+
+### Checkpoint
+- Changed: `datastore.ts` (the options), `supabase-calls.ts`, `supabase-store.ts` and their tests, a new `supabase-store.extend-parent.test.ts`, `supabase-store.db.test.ts`, one comment in `offline-write.ts`, one bullet in Phase 65's shared rules of the plan. No SQL, hook or component.
+- Verified: `pnpm test` 4476, `pnpm test:db` 1319 after a reset, lint (0 errors), typecheck, build, `check:edge`, `git diff --check`. Fifteen mutations, each caught by a test. In the browser on local Supabase: a project made, its date set past its parent's in the breadcrumb, a later project dragged into an earlier one; all three saved, the parent's date unchanged, no `p_extend_parent` in the requests, no console error.
+- Please check: nothing on screen changes. The new bullet "The store's options" in Phase 65's shared rules.
+- Decided without asking: `createChunk` passes its `language` to the offline toast, as it already accepted one — undo: remove the argument; no caller gives one today. The extension's cases have their own test file.
+- Unresolved, all low, none with an item:
+  - "If another device already gave the project the same date, the server answers `applied` with no rows": the item falls back to its old date until the next refetch, and an agreed extension leaves the parent at its earlier date.
+  - "A false 'rolled back'": an extension's answer is lost and a second edit of the same date answers before the refetch.
+  - "A false 'kept'": another device wrote exactly the same values while this write was lost.
+  - "A deleted parent can come back" by a late answer, until the next refetch.
+  - "A parent's own unanswered edit can undo the extension", since the two wait in separate queues.
+- Not checked: the new options through a hook or a window, which Phase 65 brings; "how PostgREST reports the functions' `40001`".
+- Lesson: a fake server with a fixed answer passes though the argument was never sent → let the fake decide by the argument it gets, and keep its commit and its answer apart.
+- Review: all findings are in the Log.

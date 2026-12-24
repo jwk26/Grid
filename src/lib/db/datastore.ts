@@ -268,10 +268,10 @@ export type CreateItemOption = ReportOption & Pick<ExtendParentOption, "extendPa
 
 /**
  * What a Node's update does about its parent Node's deadline. Left out, it is not looked at (the
- * breadcrumb's date, a move by drag), so an edit window always passes one of the two. `refuse`: a
- * `DeadlineConflictError`, for a window that asks, with `report: false`. `extend`: the parent gets
- * the Node's deadline in the same call. Either counts only when the call changes the deadline or
- * the parent, so a Node that is already later can still be renamed.
+ * breadcrumb's date, a move by drag), so from Phase 65 an edit window always passes one of the
+ * two. `refuse`: a `DeadlineConflictError`, for a window that asks, with `report: false`.
+ * `extend`: the parent gets the Node's deadline in the same call. Either counts only when the call
+ * changes the deadline or the parent, so a Node that is already later can still be renamed.
  */
 export type UpdateNodeOption = ReportOption & Readonly<{ parentDeadline?: "refuse" | "extend" }>;
 
