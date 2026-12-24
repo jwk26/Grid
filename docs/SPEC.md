@@ -968,7 +968,7 @@ in it: they store no edit time (user, 2026-12-24).
 **Typing** (P3-2, P3-3): the groups 동작 → 프로젝트 → 할 일 → 단계 → 아이디어,
 each with up to 5 rows and then "{종류} {n}개 더 보기" (런처-37), which shows the
 rest of that group in place; order inside a group: SCHEMA Key Queries, Text
-search. An action joins 동작 when its name contains the query. Spaces do not count, in titles and in names: 할일 finds 할 일 추가 and 우유사기 finds 우유 사기 (user, 2026-12-24). The matched
+search. An action joins 동작 when its name contains the query. Spaces do not count, in titles and in names: 할일 finds 할 일 추가 and 우유사기 finds 우유 사기; in each group the titles that hold the text as it was typed come first (user, 2026-12-24). The matched
 letters are marked. The rows always belong to the text in the input: `Enter`
 acts on nothing that was found for an earlier text. After the results always come three rows: "'{이름}'
 아이디어로 추가", "… 프로젝트로 추가", "… 할 일로 추가" (안내-3 to 안내-5),

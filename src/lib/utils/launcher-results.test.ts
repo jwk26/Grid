@@ -54,6 +54,14 @@ describe("the empty input", () => {
 describe("typing", () => {
   const add = ["add", ["add:idea", "add:node", "add:bit"]];
 
+  it("puts titles that hold the text as it was typed first, then those that do with their spaces aside", () => {
+    const at = (title: string, mtime: number) => item("bit", title, { mtime });
+    const results = [at("휴가 지원", 9), at("가 지", 8), at("구운 가지", 2), at("가지", 1)];
+    const tasks = (text: string) => keys({ text, results }).find(([key]) => key === "bit")?.[1];
+    expect(tasks("가지")).toEqual(["bit:가지", "bit:구운 가지", "bit:가 지", "bit:휴가 지원"]);
+    expect(tasks("가 지")).toEqual(["bit:가 지", "bit:휴가 지원", "bit:가지", "bit:구운 가지"]);
+  });
+
   it("finds an action with the spaces of its name left out or put in", () => {
     const actions = (text: string) => keys({ text }).find(([key]) => key === "actions")?.[1];
     for (const text of ["할일", "할 일", "할일추가", "일추"]) expect(actions(text)).toEqual(["action:bit"]);

@@ -38,9 +38,14 @@ const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : a.id 
 
 export function sortResults<Item extends LauncherItem>(items: readonly Item[], query: string): Item[] {
   const sought = comparable(query);
-  const starts = (item: Item) => (comparable(item.title).startsWith(sought) ? 0 : 1);
+  // As typed before spaces aside, and in both a title that starts with the text before one that holds it.
+  const rank = ({ title }: Item) => {
+    const lower = title.toLowerCase();
+    if (lower.includes(query)) return lower.startsWith(query) ? 0 : 1;
+    return comparable(title).startsWith(sought) ? 2 : 3;
+  };
   return items.toSorted(
-    (a, b) => starts(a) - starts(b) || b.mtime - a.mtime || (a.order ?? 0) - (b.order ?? 0) || byId(a, b),
+    (a, b) => rank(a) - rank(b) || b.mtime - a.mtime || (a.order ?? 0) - (b.order ?? 0) || byId(a, b),
   );
 }
 

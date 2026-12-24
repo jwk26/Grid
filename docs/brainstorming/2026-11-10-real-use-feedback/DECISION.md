@@ -453,7 +453,8 @@ sidebar Search button open it.
   action goes (user, 2026-12-24, Task 293). The second chip "Parent:" is
   gone too: a chip is a finished answer, so the empty input asks 어느
   프로젝트에 만들까요? instead (user, 2026-12-24, Task 293). The launcher's
-  search leaves spaces out of account (user, the same day).
+  search leaves spaces out of account, and shows the titles that hold the
+  text as it was typed first, which changes P3-2's order (user, the same day).
 
 ## P4 Add/Edit dialog
 

@@ -39,6 +39,8 @@ describe("the parent list", () => {
     const [{ rows }] = parentSections(readParents(nodes, []), null, "blog");
     expect(rows[0]).toMatchObject({ hasPath: true, project: { path: ["work", "site"] } });
     expect(list(null, "my siteblog")).toEqual([["found", ["found:blog"]]]);
+    const spaced = [node("loose", { title: "휴가 지원", mtime: 9 }), node("typed", { title: "구운 가지" })];
+    expect(list(null, "가지", spaced)).toEqual([["found", ["found:typed", "found:loose"]]]);
     expect(list(null, "nothing")).toEqual([]);
   });
 
