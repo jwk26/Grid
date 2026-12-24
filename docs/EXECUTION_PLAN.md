@@ -186,7 +186,7 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Visual stage bundle 1 | `COMPLETED` (2026-12-20) | Phase 57 (Tasks 277–282, app lane) closed and archived (2026-12-20) beside Phase 58 (Tasks 283–284, db lane), closed and archived (2026-12-19); Phase 59 (Task 276) was not created (the Next.js advisory did not apply). The rest of the visual stage is in the [promotion map](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md), planned one bundle at a time. |
 | Visual stage bundle 2 | `COMPLETED` (2026-12-23) | Phase 60 (Tasks 285–290, app lane, no DB phase beside it) closed and archived (2026-12-23); no migration. |
 | Visual stage bundle 3 | `COMPLETED` (2026-12-24) | Phase 61 (Tasks 291–295, app lane; no migration) beside Phase 62 (Tasks 296–297, db lane), both closed and archived (2026-12-24). Bundle 4 follows. |
-| Visual stage bundle 4 | Planned (2026-12-24) | Phase 63 (Tasks 298–299, db lane) and Phase 64 (Tasks 300–302, app lane) wait for nothing and run side by side; Phase 65 (Tasks 303–305, app lane) waits for both. |
+| Visual stage bundle 4 | Planned (2026-12-24) | Phase 63 (Tasks 298–299, db lane) and Phase 64 (Tasks 300–302, app lane) wait for nothing and run side by side; Phase 65 (Tasks 303–305, app lane) waits for both. Phase 63 closed and archived (2026-12-24). |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
 | Data foundations | `COMPLETED` | Tasks 101–105A and authoritative command Tasks 120–126 are accepted and recorded in their phase archives. |
@@ -287,7 +287,7 @@ Visual stage bundle 3, side by side:
   296→297  Phase 62 (db lane; completed 2026-12-24)
 
 Visual stage bundle 4, 63 and 64 side by side, then 65:
-  298→299  Phase 63 (db lane)
+  298→299  Phase 63 (db lane; completed 2026-12-24)
   300→301→302  Phase 64 (app lane)
   →303→304→305  Phase 65 (app lane; after 63 and 64)
 
@@ -340,7 +340,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 60 | app | Completed | [Visual stage bundle 2: menus, the Grid keyboard, Move to Trash with Undo, edit mode retired](execution-plan/archive/phase-60.md) | 285–290 | Accepted and archived (2026-12-23); no migration; ISSUE-19-01, Phase 51 mi-1, Phase 57 mi-5 and mi-10 closed; mi-1 to mi-3, mi-6, mi-9, mi-14, mi-16 to mi-18, mi-24, mi-26, mi-29, mi-32 to mi-35 and mi-37 to mi-41 carried in `Issues_Deferred.md`. Trial #8 adopted (user, 2026-12-23); #13 and #14 in the ledger's Close. |
 | Phase 61 | app | Completed | [Visual stage bundle 3: the launcher, quick add, create toasts, the deepest-level notice](execution-plan/archive/phase-61.md) | 291–295 | Accepted and archived (2026-12-24); no migration; Phase 60 mi-17 and mi-37 closed, mi-14 but for the idea window, mi-29 for the `+`; mi-5, mi-6 and mi-8 to mi-14 carried in `Issues_Deferred.md`. |
 | Phase 62 | db | Completed | [Built-in Nodes off the Grid, and the pre-restore skip](execution-plan/archive/phase-62.md) | 296–297 | Accepted and archived (2026-12-24); two migrations and the backup function on production at the close; MI-1 closed; mi-1 to mi-3 carried in `Issues_Deferred.md`. |
-| Phase 63 | db | Planned | [Visual stage bundle 4: the parent's deadline in the same save](#phase-63--the-parents-deadline-in-the-same-save) | 298–299 | Waits for none; runs beside Phase 64. One migration on production at the close. |
+| Phase 63 | db | Completed | [Visual stage bundle 4: the parent's deadline in the same save](execution-plan/archive/phase-63.md) | 298–299 | Accepted and archived (2026-12-24); one migration on production at the close; mi-1 carried in `Issues_Deferred.md`. |
 | Phase 64 | app | Planned | [Visual stage bundle 4: a lint rule, project icons and colours, the idea window](#phase-64--project-icons-and-colours-the-idea-window) | 300–302 | Waits for none; runs beside Phase 63. No migration. |
 | Phase 65 | app | Planned | [Visual stage bundle 4: the create and edit windows](#phase-65--create-and-edit-windows) | 303–305 | Waits for Phases 63 and 64. No migration. |
 
@@ -1550,117 +1550,14 @@ same scope, split so that part of the app work runs beside the DB phase.
   A choice not recorded in the DECISION when its task starts is shown at that task's
   stage instead; no task waits for it.
 
-## Phase 63 — The parent's deadline in the same save
+## Phase 63 — Completed / Archived
 
-DB lane, branch `phase-63/extend-parent-deadline`, beside Phase 64. A create, and
-the edit of a project, can move the parent's deadline in the same call. No screen
-changes and no production caller until Phase 65.
-
-**Task order:** 298 → 299.
-
-### Shared rules for every Phase 63 task
-
-- **Gates:** the full CLAUDE.md gate, `pnpm test:db` and `pnpm check:edge`
-  included, on every task, under the hold file above.
-- **SQL:** the SQL function checklist (PLANNING_STANDARD §6), cross-account,
-  concurrency and change-set tests, refusal tests that send the refused request, and
-  an `expert` review before acceptance.
-- **Expand:** the code on `main`, open tabs and a rollback call these functions
-  without the new argument; every such call gives today's answer.
-- **Production close** (CLAUDE.md §Workflow Production and Backup; the steps of the
-  Phase 58 close): after the user's approval, between 00:00 and 16:30 UTC, early in
-  that window: (1) confirm that the previous 17:00 UTC run succeeded for every backup
-  target and record the kept date; (2) run `internal.dispatch_backups()` once and
-  confirm every target; (3) the migration (`db push --skip-vault`), then the Security
-  Advisor read (the three functions keep their class; no new result expected); (4)
-  the merge. No Edge Function and no secret changes. After the merge, a short check
-  signed in: a create by quick add, a project's title edited, a card moved, no console
-  error. The ledger records each step's time, counts and result.
-
-### Task 298: [x] The database functions extend the parent
-
-**Files and actions:**
-- A new migration: `create_bit()`, `create_node()` and `update_node()` by SCHEMA
-  Hook 2, "From Phase 63". Each body is taken from `pg_get_functiondef()` after a
-  reset (the latest text is in `20261037000000_delete_my_account.sql`), changed, and
-  created with the new last argument after the old signature is dropped in the same
-  migration, so that a call by name with the old arguments finds one function; owner,
-  revokes and grants written again for the new signatures.
-  - `create_bit()`, `create_node()`: `p_extend_parent boolean default false`.
-  - `update_node()`: `p_extend_parent boolean default null`, `null` being today's
-    behaviour. Given, and with the deadline or the parent changed, it locks the
-    parent Node with the Node, in one statement ordered by id, reads both again under
-    the lock, and settles the set again when the Node moved meanwhile, as
-    `update_bit()` does (three tries, then `40001`), but lets its first locks go before
-    the next try, so that it never takes the new parent while it holds the Node. A refusal returns the parent's
-    present row, for a field edit too.
-- `supabase/tests/node-bit-writes.db.test.ts`, `update-node.db.test.ts`,
-  `change-set.db.test.ts`, `coverage.db.test.ts` and `helpers/`: the cases of
-  PLANNING_STANDARD §5.2, Phase 63.
-- `src/lib/db/database.types.ts` (generated).
-
-**Dependencies:** this phase's lifecycle gate.
-
-**Authority:** SCHEMA Hook 2, Hook 1, Hook 8, Locks, Database Functions; real-use
-DECISION "Visual stage bundle 4".
-
-**Observable acceptance:** in a project due on the 15th, `create_bit()` for the 18th
-is refused without the argument and, with it, makes the task and moves the project to
-the 18th in one answer that holds both rows; the same for a project inside it, and
-for `update_node()`; a project's edit without the argument saves as today; a project
-moved past its own parent by the extension is not refused.
-
-**Verification:** the full gate; tests, for each of the three functions, of the
-argument left out, `false` and `true`, each with a deadline that fits, one that does
-not and none; of a parent with no deadline, of Home as the parent, of a trashed, an
-archived and a built-in parent and one of another account; of all-day against timed on
-the same day, both ways; of a move together with the extension, where the new parent
-is the one extended; of the parent's `version` raised once, its `mtime`, and both rows
-in `changes` (the change-set test, proven once by leaving a row out); of a full Grid,
-a taken cell and the account limit with the argument given, where nothing is written;
-of two extensions of one parent at once, and an extension against the parent's own
-edit, its move and its trash and against the item's own move, in both orders, with no
-deadlock; of the parent's row in every refusal for the deadline; of the locks taken in
-id order; that every call the deployed client makes, through the REST endpoint with
-its old arguments, answers as before, and that each name has one signature; and that
-`anon` and `service_role` cannot execute them. An `expert` review of the SQL.
-
-**Commit message:** `feat(db): a create and a project's edit can extend the parent's deadline`.
-
-### Task 299: [x] The store's side of it
-
-**Files and actions:**
-- `src/lib/db/datastore.ts`: `createNode` and `createBit` take `extendParent`;
-  `updateNode` takes what to do about the parent's deadline (left out: not looked at;
-  refuse; extend). `updateBit` takes `ReportOption` too, which it lacks, and both
-  updates pass its `language` on to the offline toast: a window that tells a refusal
-  itself gets no toast beside it.
-- `src/lib/db/supabase-calls.ts`, `supabase-store.ts` and tests: the argument sent
-  only when it is given; `deadline_exceeds_parent` as `DeadlineConflictError`, as for
-  a Bit's update; the parent's new row taken from `changes` (as `updateBit` does, the
-  parent is not predicted before the answer); a failure told once, or not at all where
-  the caller asked for that; an unknown outcome settled for the item and the parent
-  together from the refetch, never resent.
-- `src/hooks/use-create-item.ts` is not changed: Phase 65 passes the option.
-
-**Dependencies:** Task 298.
-
-**Authority:** SCHEMA Hook 2; SPEC Write feel; CLAUDE.md Rules 2 and 6.
-
-**Observable acceptance:** a unit test creates a task past its parent's deadline with
-the option and finds both in the snapshot after one call; without it the same create
-is refused with the error that the windows will ask about; today's callers send exactly
-what they sent before.
-
-**Verification:** the full gate; unit tests of the request sent for each option and
-for none, of the rolled-back item with the parent untouched, of an unknown outcome
-kept, not kept and unsettled, of a refetch that arrives while the write waits, of a refused
-and an offline update of each kind with `report: false` (nothing told but the one offline
-toast, in the given language), and of the store on local Supabase (`supabase-store.db.test.ts`) for one create, one edit and
-one refusal; the app on this branch opened once in the agent's isolated browser: a
-create, a project's edit and a move as before, no console error. An `expert` review.
-
-**Commit message:** `feat(db): the store can extend the parent's deadline on a create and a project's edit`.
+Parent deadline Tasks 298–299 are accepted (2026-12-24); their task contracts and
+completion-time scope are in
+[the Phase 63 archive](execution-plan/archive/phase-63.md). A create, and the edit
+of a project, can move the parent's deadline in the same call; the store has the
+options, and Phase 65 is their first caller. One migration reaches production at the
+close (ledger, Close). Deferred: mi-1 (row in `Issues_Deferred.md`).
 
 ## Phase 64 — Project icons and colours, the idea window
 
@@ -2277,16 +2174,16 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** Phases 63 (Task 298) and 64 (Task 300), side by side; then Phase 65 (Task 303). Bundle 5 (from PROMOTION_MAP phase 5, the card family and the task window) is planned by its own `/craft-docs` once this bundle has closed. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
+- **Next planned implementation phase/task:** Phase 64 (app lane; Phase 63 beside it closed 2026-12-24); then Phase 65 (Task 303). Bundle 5 (from PROMOTION_MAP phase 5, the card family and the task window) is planned by its own `/craft-docs` once this bundle has closed. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
 - **Next unallocated numbers:** Phase 66 / Task 306. Phases 42–65 and
   Tasks 213–305 are allocated (Phase 59 and Task 276 conditional, not
   created; Task 273 removed);
   retired Phases 36–40 and Tasks 180–208 keep their numbers; none may be
   reused for another meaning.
-- Graph reconciliation: 170 accepted tasks (101–163 plus 105A, 166–172, 171A,
+- Graph reconciliation: 172 accepted tasks (101–163 plus 105A, 166–172, 171A,
   173–179 plus 176A and 179A, 209–212, 213–240 plus 238A, 241–244, 245–250
   plus 245A, 251–254, 255–259, 260–264, 265–266, 267–272, 274–275,
-  277–282, 283–284, 285–290 and 291–297), thirty-two completed archives (Phases 23–31, 34, 35, 41–58, 60–62), two historical unaccepted transfer records
+  277–282, 283–284, 285–290 and 291–299), thirty-three completed archives (Phases 23–31, 34, 35, 41–58, 60–63), two historical unaccepted transfer records
   (164/165), 29 retired tasks (180–208) in retired Phases 36–40, and two reserved
   phases (32–33).
 - This amendment and C05/C06/flow review are accepted under their exact-artifact

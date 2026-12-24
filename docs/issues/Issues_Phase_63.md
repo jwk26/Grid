@@ -120,3 +120,12 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`): `git diff --check` pass; `
 - Not checked: the new options through a hook or a window, which Phase 65 brings; "how PostgREST reports the functions' `40001`".
 - Lesson: a fake server with a fixed answer passes though the argument was never sent → let the fake decide by the argument it gets, and keep its commit and its answer apart.
 - Review: all findings are in the Log.
+
+## Close — 2026-12-24
+
+- Phase 63 closed through `/end-phase`. Tasks 298 and 299 accepted (user, 2026-12-24); the phase detail is in `docs/execution-plan/archive/phase-63.md`. `origin/main` stayed at the start's commit (`caaed44b`), so nothing was merged in. Phase 64 is still open and merges second: it takes `main`, and both sides changed the plan's rows for bundle 4 (Phase 64 added Task 306). Next.js: no advisory published since the start's reading (read again 2026-12-24).
+- Diff read against the plan and this ledger: no change without a reason in one of them. The three function bodies compared with the ones they replace: only the changes that the migration names. No difference found between the code and the plan or the canonical documents.
+- Conformance (PLANNING_STANDARD §6): no Blocking finding. The SQL checklist holds for the three functions (owner `griddo_writer`, empty `search_path`, EXECUTE for `authenticated` only, the Grid lock before the row locks, the limits still on both creates, complete `changes`, cross-account, concurrency and change-set tests, an `expert` review before each acceptance); no new table, function name or Edge Function; no caller of the new options in `src/hooks`, `src/components` or `src/app`. Advisory: none.
+- Items: mi-1 deferred (user, 2026-12-24), row in `Issues_Deferred.md`. The Phase 56 mi-1 row there now holds Task 298's answer. The five low findings of Task 299 stay in its Checkpoint, with no item (user, 2026-12-24).
+- Lessons: one entry in `LEARNINGS.md` under Supabase / Postgres (Task 298) and two under Testing (Tasks 298 and 299). No new rule for `CLAUDE.md` or the planning standard.
+- Workflow findings to file: none (no `Workflow note:` line, no `(skill)` lesson).
