@@ -93,6 +93,13 @@
 > query joins it (Key Queries), with no database change. No table, column or
 > function signature changes. Until a task lands, the database keeps today's
 > behavior.
+> **Visual stage bundle 4 amendment (Phases 63–65):** 2026-12-24, from the
+> real-use [`DECISION.md`](brainstorming/2026-11-10-real-use-feedback/DECISION.md)
+> ("Visual stage bundle 4"). `create_bit()`, `create_node()` and `update_node()`
+> can extend the parent's deadline in the same call
+> ([Hook 2](#2-deadline-hierarchy-constraint), Phase 63); a Node's stored
+> `color` counts as one of eight (`nodes`, Phase 64). No table, column or index
+> changes. Until a task lands, the code keeps today's behavior.
 > **Promotion provenance:** selected topic
 > [`DECISION.md`](brainstorming/2026-06-25-inbox-triage-theme-surface-redesign/DECISION.md),
 > approved [`PROMOTION_MAP.md`](brainstorming/2026-06-25-inbox-triage-theme-surface-redesign/PROMOTION_MAP.md),
@@ -307,7 +314,7 @@ Category/container items displayed as mobile app-style icons on the grid. Nodes 
 |--------|------|-------------|---------|-------------|
 | `id` | `string` | PK, UUID | `crypto.randomUUID()` | Unique identifier |
 | `title` | `string` | NOT NULL, min 1 char | — | Node name. Nouns preferred (e.g., "Workout", "Finance") |
-| `color` | `string` | NOT NULL | — | HSL color string (e.g., `"hsl(210, 80%, 55%)"`) for icon/accent. Propagates to child Bits at low saturation |
+| `color` | `string` | NOT NULL | — | HSL color string (e.g., `"hsl(210, 80%, 55%)"`) for icon/accent. Propagates to child Bits at low saturation. From Phase 64 a project that quick add or the launcher makes gets one of eight colours, from Phase 65 also one made or coloured in its window, and any other stored value (an older one, the demo's, the one that promotion or an Inbox placement gives) counts as the nearest of them: one pure function, by perceived distance, so that a grey has an answer too. The stored value is never rewritten for it (user, 2026-12-24), and the database takes any string, as before |
 | `icon` | `string` | NOT NULL, 1–64 chars | — | Lucide icon name (e.g., `"dumbbell"`, `"briefcase"`) |
 | `deadline` | `number \| null` | — | `null` | Unix timestamp (ms). Optional target date for the category |
 | `deadlineAllDay` | `boolean` | — | `false` | `true` = date-only ("on a day"), no specific time |
@@ -1229,7 +1236,8 @@ function (S31). Every function follows the SQL function checklist in
 - One user action is one call. An action that today calls several `DataStore`
   writes in a row becomes one function: Empty Trash (`empty_trash()`; today one
   `hardDelete*` call per item), the deadline-conflict answer that extends the
-  parent Node (today `updateNode`, then `updateBit`; Hook 2), the Calendar
+  parent Node (today `updateNode`, then `updateBit`; Hook 2; from Phase 63 also
+  for a create and for a Node's edit), the Calendar
   answer that extends a Chunk's parent Bit (today `updateBit`, then
   `updateChunk`; Hook 2), and the Chunk reorder in Bit detail
   (`reorder_chunks()`; today one `updateChunk` call per Chunk).
@@ -2054,11 +2062,12 @@ parent eligibility. Scratch/row CAS never compares `mtime`.
 
 ### 2. Deadline Hierarchy Constraint
 
-Hard rule: **a child's deadline/time cannot exceed its parent's deadline.** Enforced at two levels:
+Hard rule: **a child's deadline/time cannot exceed its parent's deadline.** Enforced at these levels:
 
 | Relationship | Constraint |
 |-------------|------------|
 | Node → Bit | `bit.deadline <= parentNode.deadline` (when both have deadlines) |
+| Node → Node | the same, but only where scenario 1 says a Node is checked |
 | Bit → Chunk | `chunk.time <= parentBit.deadline` (when both have values) |
 
 **Enforcement scenarios:**
@@ -2067,6 +2076,17 @@ Hard rule: **a child's deadline/time cannot exceed its parent's deadline.** Enfo
    - Yes → Extend parent deadline to accommodate child.
    - No → Cancel the action. Child retains previous value.
    - In the Postgres target, Yes is one write: the child's update function takes the parent extension and writes both in one transaction.
+   - From Phase 63 the functions that create take it too, and so does a Node's update. `p_extend_parent` is their last argument, and a call without it does what it did before, since the deployed code, open tabs and a rollback go on calling without it:
+
+     | Function | Without it, or `false` | `true` |
+     |---|---|---|
+     | `create_bit()`, `create_node()` | a deadline later than the parent Node's is `rejected` with `deadline_exceeds_parent`, as before | the item is created and the parent Node gets its deadline |
+     | `update_bit()` (since Phase 43) | the same, when the call changes the deadline or the parent | the Bit is changed and its Node, the new one when it moves, gets its deadline |
+     | `update_node()` | left out (`null`): the parent's deadline is not looked at, as before (the breadcrumb's date, a move by drag); `false`: `rejected` with `deadline_exceeds_parent` when the call changes the deadline or the parent | the Node is changed and its parent Node, the new one when it moves, gets its deadline |
+
+   - The extension sets the parent's `deadline` and `deadline_all_day` to the child's, raises the parent's `version` by one, and its complete row is in `changes`. With `true` and a deadline that fits, the parent is left alone but for Hook 1. A Node on Home has no parent and the argument does nothing there. `update_node()`, whose field edit locks only its own row, locks the parent with it when the argument is given and the deadline changes, in one statement ordered by id ([Locks](#locks)).
+   - Only the direct parent is extended. When that makes it later than its own parent, nothing is refused and nothing asks: that parent is not read (user, 2026-12-24).
+   - **Nodes** (user, 2026-12-24): a Node's deadline is held to its parent Node's when it is created, as before, and from Phase 65 when it is edited in its window. The breadcrumb's date and a move do not check it.
    - The Calendar answer (`update_chunk()` extending the Bit) sets the Bit's `deadline_all_day` to the Chunk's `time_all_day` together with `deadline`. An extension that does not fit the Bit's Node is `rejected` with `deadline_exceeds_parent` (`table: "nodes"`), and nothing is written (user, 2026-10-25).
 
 2. **Parent deadline shortened** → Find all children whose deadline/time exceeds the new parent deadline. Mark each as conflicting. Surface per-item: blur + "Modify timeline" overlay with check/x icon buttons.
@@ -2184,7 +2204,7 @@ Before inserting or moving a Node/Bit to `(parentId, x, y)`:
 2. If occupied → reject the operation (or trigger BFS auto-placement).
 3. **Exception:** Bits whose `parentId` is the Inbox system Node ("Scratch") are exempt — they use the `x = 0, y = 0` sentinel and are not subject to cell uniqueness. The Triage layout orders them by `createdAt`.
 
-In the Postgres target the write function runs this check after taking the Grid lock ([Locks](#locks), S30) and returns `rejected` with `cell_taken` for a taken cell. A parent-change move (a drop on a Node or a breadcrumb drop) picks its cell on the client from the snapshot, nearest empty cell first as `findNearestEmptyCell` does today, and the server refuses a taken one (S43 (3)).
+In the Postgres target the write function runs this check after taking the Grid lock ([Locks](#locks), S30) and returns `rejected` with `cell_taken` for a taken cell. A parent-change move (a drop on a Node or a breadcrumb drop) picks its cell on the client from the snapshot, nearest empty cell first as `findNearestEmptyCell` does today (a Bit moved in its edit window as a new one is placed: SPEC Quick Capture, Placement; Phase 65), and the server refuses a taken one (S43 (3)).
 
 Node structure rules in `update_node()` (user, 2026-10-23; today the client
 sends no `level` on a move and nothing guards system Nodes, so these replace

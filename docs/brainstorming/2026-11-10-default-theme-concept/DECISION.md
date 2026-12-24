@@ -125,7 +125,9 @@
   - new (not in `main`): Sprout, PenLine, PawPrint, Utensils, Languages, Bike,
     Baby, Shirt, Trees.
 - Folder stays the default for a new Node (`main` `DEFAULT_ICON` is already
-  "Folder"; Box is only the fallback for an unknown name).
+  "Folder"; Box is only the fallback for an unknown name). (Replaced 2026-11-24,
+  user: a new 2×2 cells glyph is the default, "Project default icon" below; it
+  joins the 37, and Folder keeps its place among them.)
 - Default draws its own version of each of the 37 (14 drawn on the board today,
   `src/icons/custom.tsx`). Similar pairs (Camera / Image / Video / Clapperboard,
   Music / Headphones, Sprout / Trees) must stay distinct at card size.
@@ -606,6 +608,8 @@ worker's choices, all approved:
 - **Create dialog:** opened from a Calendar day, the deadline is that day (all
   day) and focus is in the Parent field. Esc after typing asks "Discard this
   Bit? / What you typed will be lost." with Keep editing (focused) · Discard.
+  (Which other ways out ask, and an edit window: user, 2026-12-24,
+  `2026-11-10-real-use-feedback` "Visual stage bundle 4".)
   The quick Scratch window uses the Cmd+K window's place, width and input line,
   placeholder "Jot it down".
 - The deadline date picker opens beside the dialog when there is no room below
