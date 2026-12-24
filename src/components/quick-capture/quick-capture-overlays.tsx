@@ -1,7 +1,8 @@
 "use client";
 
-import { CommandPalette } from "@/components/quick-capture/command-palette";
+import { Launcher } from "@/components/launcher/launcher";
 import { ScratchModal } from "@/components/quick-capture/scratch-modal";
+import { useIdeaRequestEnd } from "@/hooks/use-open-idea";
 import { useInbox } from "@/hooks/use-inbox";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useTriageStore } from "@/stores/triage-store";
@@ -13,10 +14,11 @@ export function QuickCaptureOverlays() {
     (state) => state.requestScratchSelection,
   );
   const { inboxNodeId, createScratchBit } = useInbox();
+  useIdeaRequestEnd();
 
   return (
     <>
-      <CommandPalette />
+      <Launcher onCreateIdea={createScratchBit} />
       <ScratchModal
         open={activeOverlay === "scratch"}
         onCaptured={requestScratchSelection}

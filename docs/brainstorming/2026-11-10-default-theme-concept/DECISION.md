@@ -590,7 +590,8 @@ worker's choices, all approved:
   the title); ↑↓ skip dimmed rows.
 - Chips (P3-6): with a Grid, `[Add Bit]` + title + Enter creates at once.
   Outside a Grid the title becomes a chip and a `[Parent:]` chip follows, where
-  a Node is searched and picked (the parent picker's list). After a chip the list
+  a Node is searched and picked (the parent picker's list). (The `[Parent:]`
+  chip is replaced: the empty input asks, user, 2026-12-24, Task 293.) After a chip the list
   shows what Enter will do and "More options… ⌘↵".
 - "short", "?" and "guide" find Keyboard shortcuts and Show welcome guide, in
   the Actions group; "?" is shown as a key chip on its row.

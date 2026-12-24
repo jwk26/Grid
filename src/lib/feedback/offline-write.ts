@@ -1,10 +1,12 @@
-import { toastCopy } from "@/lib/copy/feedback";
+import { createToastRows, toastCopy } from "@/lib/copy/feedback";
 import { getConnectionMonitor } from "@/lib/db/connection";
-import { showToast } from "@/lib/feedback/toast";
+import { showToast, showToastIn } from "@/lib/feedback/toast";
+import type { Language } from "@/lib/locale/language";
 
-/** The offline write-attempt toast (SPEC §Connection states, F18): warning, crossed Wi-Fi, grouped. */
-export function reportOfflineWrite(): void {
-  showToast(toastCopy.offlineWrite);
+/** The offline write-attempt toast (SPEC §Connection states, F18): warning, crossed Wi-Fi, grouped. A create asks for its language. */
+export function reportOfflineWrite(language?: Language): void {
+  if (language) showToastIn(language, createToastRows(language).offline);
+  else showToast(toastCopy.offlineWrite);
 }
 
 /**

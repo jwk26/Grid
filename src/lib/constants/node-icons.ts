@@ -17,6 +17,7 @@ import {
   CalendarDays,
   Camera,
   Car,
+  LayoutGrid as Cells,
   Clapperboard,
   ClipboardList,
   Cloud,
@@ -85,6 +86,7 @@ export const NODE_ICON_MAP: Record<string, LucideIcon> = {
   CalendarDays,
   Camera,
   Car,
+  Cells,
   Clapperboard,
   ClipboardList,
   Cloud,
@@ -137,3 +139,10 @@ export const NODE_ICON_MAP: Record<string, LucideIcon> = {
 
 export const NODE_ICON_NAMES = Object.keys(NODE_ICON_MAP);
 export const DEFAULT_ICON = "Folder";
+// What quick add and the launcher give a new item (SPEC Quick add, Default look). `Cells` is drawn with
+// Lucide's `LayoutGrid` until the card family phase brings the board's drawing.
+export const DEFAULT_PROJECT_ICON = "Cells";
+export const DEFAULT_TASK_ICON = "ListTodo";
+
+/** The create dialog's own default. */
+export const getRandomIcon = (): string => NODE_ICON_NAMES[Math.floor(Math.random() * NODE_ICON_NAMES.length)] ?? DEFAULT_ICON;

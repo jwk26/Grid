@@ -3,6 +3,7 @@ import {
   ACCOUNT_DELETED,
   ACCOUNT_MODAL,
   createDialogNoEmptyCell,
+  createToastRows,
   DELETION_GRACE,
   toastCopy,
   trashToastRows,
@@ -142,5 +143,27 @@ describe("account-state screens", () => {
     expect(DELETION_GRACE.cancel).toBe("Cancel deletion");
     expect(DELETION_GRACE.continueAsGuest).toBe("Continue as guest");
     expect(DELETION_GRACE.cancelFailed).toBe("Couldn't cancel the deletion. Try again.");
+  });
+});
+
+describe("createToastRows", () => {
+  const ko = createToastRows("ko");
+  const en = createToastRows("en");
+
+  it("puts the item and its place each in its own slot, the particle after the item", () => {
+    expect(ko.createdIn.single("우유 사기", "장보기")).toBe("'우유 사기'를 장보기에 만들었어요");
+    expect(ko.createdIn.single("Milk", "홈")).toBe("'Milk'을(를) 홈에 만들었어요");
+    expect(en.createdIn.single("Milk", "Shopping")).toBe("Created 'Milk' in Shopping");
+    expect(ko.createdIn.single("{이름}", "장보기")).toBe("'{이름}'을(를) 장보기에 만들었어요");
+  });
+
+  it("names the kind whose limit was reached", () => {
+    expect(ko.accountLimit.single("치과", "bit")).toBe("'치과'를 만들지 못했어요. 할 일이 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.");
+    expect(en.accountLimit.single("Trip", "node")).toBe("Couldn't create 'Trip'. You're out of room for projects. Delete some and empty the Trash.");
+  });
+
+  it("counts failed creates apart from today's rolled-back rows", () => {
+    expect(ko.failed.counted(3)).toBe("3개를 만들지 못했어요.");
+    expect(ko.failed.key).not.toBe(toastCopy.rolledBackCreate.key);
   });
 });

@@ -449,6 +449,12 @@ sidebar Search button open it.
   under the current Node, or else after a second chip "Parent:" where a Node is
   searched and picked. `⌘Enter` from any chip opens the P4 dialog with the
   title filled. P3-3 and P3-6 both stay (text first, or action first).
+  "The typed text" is what is typed after `Tab`: the text that found the
+  action goes (user, 2026-12-24, Task 293). The second chip "Parent:" is
+  gone too: a chip is a finished answer, so the empty input asks 어느
+  프로젝트에 만들까요? instead (user, 2026-12-24, Task 293). The launcher's
+  search leaves spaces out of account, and shows the titles that hold the
+  text as it was typed first, which changes P3-2's order (user, the same day).
 
 ## P4 Add/Edit dialog
 
@@ -504,7 +510,8 @@ sidebar Search button open it.
   system Nodes and trashed or archived Nodes are left out (kind), a Node whose
   Grid is full is dimmed with "Grid is full" (now). Keys: `↑↓`, `Enter`, `→`
   into a Node, `←` back out. The dialog's Parent field and the Cmd+K
-  "Parent:" chip are the same part. Hidden scrollbar with the overflow cue
+  "Parent:" chip are the same part (the chip itself is gone, P3-6; the list
+  stays the same part). Hidden scrollbar with the overflow cue
   (R16).
 - **Dialogs fit the window (user, 2026-11-10; R24):** every dialog keeps its
   title and buttons visible at 1024px wide and on a short laptop height; when
@@ -1247,6 +1254,17 @@ on the session's six questions: "만들었어요 에는 되돌리기가 불필�
     with its text.
   - Told in the same round: the task dialog's title takes 200 characters (P4-3;
     the code stopped at 100), and a quick-added task gets one fixed list icon.
+
+- **Two wishes from the look at quick add (user, 2026-12-24, "ok" to the
+  session's proposal):**
+  - **A cut title can be read in full.** A project's or a task's card on the Grid
+    whose title is cut shows it whole in a tooltip (the tooltip part), on the
+    pointer and on keyboard focus, never while something is dragged or a menu is
+    open. The Ideas page's Explorer cards do this already. It is built with the
+    card family phase, which redraws the cards and their ellipsis.
+  - **A right-click between two cells opens nothing**, the browser's menu
+    included (Phase 60 mi-37, brought forward to Phase 61). The rest of the app
+    keeps the browser's menu, so text fields keep Paste.
 
 ## Gaps closed after the audit (user, 2026-11-11)
 

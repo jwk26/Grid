@@ -3,8 +3,7 @@
 import { DndContext } from "@dnd-kit/core";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CreateBitDialog } from "@/components/grid/create-bit-dialog";
-import { CreateNodeDialog } from "@/components/grid/create-node-dialog";
+import { DeepestNotice } from "@/components/grid/deepest-notice";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { GridUnavailable } from "@/components/layout/grid-unavailable";
 import { Sidebar } from "@/components/layout/sidebar";
@@ -23,38 +22,18 @@ import { useBreadcrumbReveal, useEscapeOrder } from "@/hooks/use-breadcrumb-reve
 import { useDnd } from "@/hooks/use-dnd";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { useGridActions } from "@/hooks/use-grid-actions";
-import { useOpening } from "@/hooks/use-opening";
 import { isNodeAvailable, useRoutedNode } from "@/hooks/use-node";
-import {
-  CREATE_DIALOG_DEADLINE_EXCEEDS_PARENT,
-  createDialogNoEmptyCell,
-  GRID_UNAVAILABLE,
-  toastCopy,
-} from "@/lib/copy/feedback";
+import { GRID_UNAVAILABLE } from "@/lib/copy/feedback";
 import { isDialogLayerOpen } from "@/lib/dialog-layer";
 import { gridCollisionDetection } from "@/lib/grid-dnd";
-import { gridCell, isFocusFree, returnFocus, type PageCell } from "@/lib/grid-stop";
+import { isFocusFree, returnFocus } from "@/lib/grid-stop";
 import { cn } from "@/lib/utils";
-import { hexToHsl } from "@/lib/utils/color";
-import { findNearestEmptyCell } from "@/lib/utils/bfs";
-import { findCreateCell } from "@/lib/utils/create-placement";
 import { createTargetFor } from "@/lib/utils/create-target";
-import { isDeadlineAfter } from "@/lib/utils/deadline";
-import { classifyCreateRefusal, reportLateCreateRefusal } from "@/lib/feedback/create-refusal";
-import { showToast } from "@/lib/feedback/toast";
-import { useSearchStore } from "@/stores/search-store";
 import { gridPage } from "@/stores/grid-focus-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 import type { Node } from "@/types";
 import { AddFlowProvider } from "./add-flow-context";
-
-type PlacementContext =
-  | { mode: "auto" }
-  | { mode: "cell"; x: number; y: number };
-type OpenDialogType = "node" | "bit" | null;
-// The create-dialog target for a Node created at L0 (SPEC §Feedback copy).
-const HOME_TARGET = "Home";
 
 export function GridRouteBody({
   children,
@@ -128,21 +107,8 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     pendingAncestorMove,
     sensors,
   } = useDnd();
-  const {
-    createBit,
-    createNode,
-    getGridOccupancy,
-    moveToTrash,
-  } = useGridActions();
-  const [placementContext, setPlacementContext] = useState<PlacementContext>({
-    mode: "auto",
-  });
-  const [openDialogType, setOpenDialogType] = useState<OpenDialogType>(null);
-  const beginCreateAnswer = useOpening(openDialogType);
-  // The cell that gets the focus when the dialog closes: the one whose menu opened it, or, after a create,
-  // the one the item landed in. `null` for a dialog opened elsewhere.
-  const returnCell = useRef<PageCell | null>(null);
-  const [error, setError] = useState<string | undefined>(undefined);
+  const { moveToTrash } = useGridActions();
+  const openCreateDialog = useQuickCaptureStore((state) => state.openCreateDialog);
   const [breadcrumbHeld, setBreadcrumbHeld] = useState(false);
   const clusterRef = useRef<HTMLDivElement>(null);
   // The card dropped on a Node or a breadcrumb segment, which asks before it moves.
@@ -157,10 +123,9 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   const resetToastAnchor = useToastAnchorStore((state) => state.reset);
 
   const searchParams = useSearchParams();
-  const searchOpen = useSearchStore((state) => state.isOpen);
   // Everything `isDialogLayerOpen` reads that is not in the DOM: the unavailable screen asks its
   // focus rule again when one of them changes.
-  const layerKey = `${activeOverlay ?? ""}|${searchOpen}|${searchParams.has("bit")}`;
+  const layerKey = `${activeOverlay ?? ""}|${searchParams.has("bit")}`;
 
   const reveal = useBreadcrumbReveal({
     enabled: showsBreadcrumb,
@@ -223,26 +188,9 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     };
   }, [reveal.phase, setToastBreadcrumbBottom, nodeId, showsBreadcrumb]);
 
-  // When the screen appears, every create and confirm surface this component hosts closes: no
-  // write starts from it (ST16, ST30, ST38). Not `closeAll`, which would also close the Scratch
-  // capture modal; that one writes to the Inbox and stays. This component's own state changes
-  // while it renders; the overlay store and the drag state are other owners', so an effect asks them.
-  const [closedFor, setClosedFor] = useState(false);
-  // A create dialog belongs to the page it was opened on: left open over another, by a step back in the
-  // history, it would put its item there.
-  const [dialogPage, setDialogPage] = useState(nodeId);
-  if (dialogPage !== nodeId) {
-    setDialogPage(nodeId);
-    setOpenDialogType(null);
-    setError(undefined);
-  }
-  if (closedFor !== unavailable) {
-    setClosedFor(unavailable);
-    if (unavailable) {
-      setOpenDialogType(null);
-      setError(undefined);
-    }
-  }
+  // When the screen appears, the `+` surface and the move confirmations close: no write starts from it
+  // (ST16, ST30, ST38); the create dialogs' host closes its own. Not `closeAll`, which would also close
+  // the Scratch capture modal; that one writes to the Inbox and stays.
   useEffect(() => {
     if (unavailable && activeOverlay === "entry") setActiveOverlay(null);
   }, [unavailable, activeOverlay, setActiveOverlay]);
@@ -259,218 +207,12 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     if (isFocusFree()) returnFocus(moveOpener.current);
   }
 
-  function openCreate(kind: "node" | "bit", context: PlacementContext) {
-    returnCell.current = context.mode === "cell" ? { page: gridPage(nodeId), x: context.x, y: context.y } : null;
-    setPlacementContext(context);
-    setError(undefined);
-    setOpenDialogType(kind);
-  }
-
-  /** The item is in `cell`, which another item may have made another than the one asked for. */
-  function closeCreated(cell: { x: number; y: number } | null) {
-    if (returnCell.current !== null && cell !== null) returnCell.current = { ...returnCell.current, ...cell };
-    setOpenDialogType(null);
-  }
-
-  function returnToCell() {
-    const cell = returnCell.current;
-    if (cell !== null && isFocusFree()) returnFocus(gridCell(cell));
-  }
-
-  function handleDialogOpenChange(open: boolean, type: OpenDialogType) {
-    if (!open) {
-      setError(undefined);
-      if (openDialogType === type) {
-        setOpenDialogType(null);
-      }
-    }
-  }
-
-  async function handleNodeSubmit({
-    title,
-    icon,
-    colorHex,
-    deadline,
-    deadlineAllDay,
-  }: {
-    title: string;
-    icon: string;
-    colorHex: string;
-    deadline: number | null;
-    deadlineAllDay: boolean;
-  }) {
-    if (createTarget === null) {
-      setError("Unable to find parent node.");
-      return;
-    }
-
-    const { parentId, parentNode, level } = createTarget;
-    // The Node whose Grid receives the new Node: the current Node, or Home.
-    const targetTitle = parentNode?.title ?? HOME_TARGET;
-    setError(undefined);
-    const isCurrent = beginCreateAnswer();
-    let cell: { x: number; y: number } | null = null;
-
-    try {
-      if (
-        deadline !== null &&
-        parentNode !== null &&
-        parentNode.deadline !== null &&
-        isDeadlineAfter(deadline, deadlineAllDay, parentNode.deadline, parentNode.deadlineAllDay)
-      ) {
-        setError(CREATE_DIALOG_DEADLINE_EXCEEDS_PARENT.node);
-        return;
-      }
-
-      const occupied = await getGridOccupancy(parentId);
-      // Auto placement starts in the kind's half (SPEC Quick Capture Create, Placement);
-      // an empty-cell create keeps its cell.
-      cell =
-        placementContext.mode === "auto"
-          ? findCreateCell(occupied, "node")
-          : findNearestEmptyCell(occupied, placementContext.x, placementContext.y);
-
-      if (cell === null) {
-        if (isCurrent()) setError(createDialogNoEmptyCell(targetTitle));
-        else showToast(toastCopy.rolledBackCreate, title.trim());
-        return;
-      }
-
-      await createNode({
-        title: title.trim(),
-        color: hexToHsl(colorHex),
-        icon,
-        deadline,
-        deadlineAllDay,
-        parentId,
-        level,
-        x: cell.x,
-        y: cell.y,
-      }, { report: false });
-      if (!isCurrent()) return;
-      closeCreated(cell);
-    } catch (submissionError) {
-      if (!isCurrent()) return reportLateCreateRefusal(submissionError, title.trim());
-      const refusal = classifyCreateRefusal(submissionError, {
-        title: title.trim(),
-        target: targetTitle,
-        kind: "node",
-      });
-      if (refusal.outcome === "kept") {
-        closeCreated(cell);
-      } else if (refusal.outcome === "line") {
-        setError(refusal.text);
-      } else if (refusal.outcome === "stay") {
-        // Offline: the toast was shown; the dialog keeps its input.
-      } else {
-        setError(
-          submissionError instanceof Error
-            ? submissionError.message
-            : "Unable to create node.",
-        );
-      }
-    }
-  }
-
-  async function handleBitSubmit({
-    title,
-    icon,
-    deadline,
-    deadlineAllDay,
-    priority,
-    description,
-    parentId: dialogParentId,
-    parentTitle: dialogParentTitle,
-  }: {
-    title: string;
-    icon: string;
-    deadline: number | null;
-    deadlineAllDay: boolean;
-    priority: "high" | "mid" | "low" | null;
-    description: string;
-    parentId?: string | null;
-    parentTitle?: string | null;
-  }) {
-    if (createTarget === null) {
-      setError("Unable to find parent node.");
-      return;
-    }
-
-    // Outside a Grid only the parent chosen in the dialog (which offers only live ordinary
-    // Nodes); inside one, the current Node.
-    const effectiveParentId = createTarget.requireParent
-      ? (dialogParentId ?? null)
-      : createTarget.parentId;
-    // The Node whose Grid receives the Bit: the current Node, or the chosen parent.
-    const targetTitle = createTarget.requireParent
-      ? (dialogParentTitle ?? null)
-      : (createTarget.parentNode?.title ?? null);
-
-    if (!effectiveParentId) {
-      setError("A parent node is required to create a bit.");
-      return;
-    }
-
-    setError(undefined);
-    const isCurrent = beginCreateAnswer();
-    let cell: { x: number; y: number } | null = null;
-
-    try {
-      const occupied = await getGridOccupancy(effectiveParentId);
-      // Auto placement starts in the kind's half (SPEC Quick Capture Create, Placement);
-      // an empty-cell create keeps its cell.
-      cell =
-        placementContext.mode === "auto"
-          ? findCreateCell(occupied, "bit")
-          : findNearestEmptyCell(occupied, placementContext.x, placementContext.y);
-
-      if (cell === null) {
-        if (!isCurrent()) {
-          showToast(toastCopy.rolledBackCreate, title.trim());
-          return;
-        }
-        setError(
-          targetTitle === null
-            ? "Unable to find parent node."
-            : createDialogNoEmptyCell(targetTitle),
-        );
-        return;
-      }
-
-      await createBit({
-        title: title.trim(),
-        description,
-        icon,
-        deadline,
-        deadlineAllDay,
-        priority,
-        parentId: effectiveParentId,
-        x: cell.x,
-        y: cell.y,
-      }, { report: false });
-      if (!isCurrent()) return;
-      closeCreated(cell);
-    } catch (submissionError) {
-      if (!isCurrent()) return reportLateCreateRefusal(submissionError, title.trim());
-      const refusal = classifyCreateRefusal(submissionError, {
-        title: title.trim(),
-        target: targetTitle,
-        kind: "bit",
-      });
-      if (refusal.outcome === "kept") {
-        closeCreated(cell);
-      } else if (refusal.outcome === "line") {
-        setError(refusal.text);
-      } else if (refusal.outcome === "stay") {
-        // Offline: the toast was shown; the dialog keeps its input.
-      } else {
-        setError(
-          submissionError instanceof Error
-            ? submissionError.message
-            : "Unable to create bit.",
-        );
-      }
-    }
+  // Until the routed Node is read the request names it, and the owner of the create judges it.
+  function openCreate(kind: "node" | "bit", cell?: { x: number; y: number }) {
+    const at = cell && { cell, returnTo: { page: gridPage(nodeId), ...cell } };
+    const target = createTarget ?? { parentId: nodeId, level: displayLevel, requireParent: false };
+    if (kind === "node") openCreateDialog({ kind, parentId: target.parentId, level: target.level, ...at });
+    else openCreateDialog({ kind, parentId: target.requireParent || target.parentId === null ? "ask" : target.parentId, ...at });
   }
 
   return (
@@ -528,11 +270,11 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
             onScratch={() => setActiveOverlay("scratch")}
             onCreateNode={() => {
               closeAll();
-              openCreate("node", { mode: "auto" });
+              openCreate("node");
             }}
             onCreateBit={() => {
               closeAll();
-              openCreate("bit", { mode: "auto" });
+              openCreate("bit");
             }}
           />
           <main
@@ -540,8 +282,9 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
             data-level={displayLevel}
             data-testid="display-level"
           >
+            <DeepestNotice nodeId={showsBreadcrumb && isLeafLevel ? nodeId : null} recheckKey={layerKey} />
             <AddFlowProvider
-              openAddAtCell={(kind, x, y) => openCreate(kind, { mode: "cell", x, y })}
+              openAddAtCell={(kind, x, y) => openCreate(kind, { x, y })}
             >
               <div
                 className={cn(
@@ -560,23 +303,6 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
                 </GridRouteBody>
               </div>
             </AddFlowProvider>
-            <CreateNodeDialog
-              error={openDialogType === "node" ? error : undefined}
-              level={createTarget?.level ?? displayLevel}
-              onCloseAutoFocus={returnToCell}
-              onOpenChange={(open) => handleDialogOpenChange(open, "node")}
-              onSubmit={handleNodeSubmit}
-              open={openDialogType === "node" && !unavailable}
-            />
-            <CreateBitDialog
-              error={openDialogType === "bit" ? error : undefined}
-              onCloseAutoFocus={returnToCell}
-              onOpenChange={(open) => handleDialogOpenChange(open, "bit")}
-              onSubmit={handleBitSubmit}
-              open={openDialogType === "bit" && !unavailable}
-              requireParent={createTarget?.requireParent ?? false}
-              defaultParentId={createTarget?.parentId ?? null}
-            />
             <Dialog
               open={pendingNodeMove !== null}
               onOpenChange={(open) => {

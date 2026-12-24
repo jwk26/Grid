@@ -1,3 +1,4 @@
+import type { Language } from "@/lib/locale/language";
 import type {
   Node,
   CreateNode,
@@ -251,7 +252,12 @@ export type ExtendParentOption = Readonly<{
   conflictDialog?: boolean;
 }>;
 
-export type ReportOption = Readonly<{ report?: boolean }>;
+export type ReportOption = Readonly<{
+  /** `false`: the caller tells a refusal itself. The offline toast is always the store's. */
+  report?: boolean;
+  /** The language of the offline toast; today's English without it. */
+  language?: Language;
+}>;
 
 export interface DataStore {
   /**
@@ -264,7 +270,7 @@ export interface DataStore {
   getNode(id: string): Promise<Node | undefined>;
   getNodes(parentId: string | null): Promise<Node[]>;
   /** `options.report: false`: the caller shows a refusal itself (a create dialog), so the store reports none. */
-  createNode(data: CreateNode, options?: ReportOption): Promise<Node>;
+  createNode(data: CreateNode, options?: ReportOption & { id?: string }): Promise<Node>;
   updateNode(id: string, data: UpdateNode, options?: ReportOption): Promise<void>;
   softDeleteNode(id: string): Promise<void>;
   restoreNode(id: string): Promise<void>;
@@ -402,8 +408,11 @@ export interface DataStore {
   getTrashedItems(): Promise<{ nodes: Node[]; bits: Bit[] }>;
   getArchivedItems(): Promise<{ nodes: Node[]; bits: Bit[] }>;
   searchAll(query: string): Promise<Array<{
-    type: "node" | "bit" | "chunk";
+    /** A Scratch is its own type, not a Bit; the system Nodes are left out. */
+    type: "node" | "bit" | "chunk" | "scratch";
     item: Node | Bit | Chunk;
+    /** A Chunk's is its Bit's. */
+    mtime: number;
     parentPath: string[];
     parentNodeId?: string;
     parentBitId?: string;

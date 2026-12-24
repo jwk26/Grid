@@ -262,6 +262,14 @@ async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene,
 
   const mainPage = await mainContext.newPage();
   await mainPage.setViewportSize(viewport);
+  // Scenes share the guest and its storage; each one of the deepest level meets the notice for the first time.
+  await mainPage.addInitScript(() => {
+    try {
+      localStorage.removeItem("griddo-deepest-notice-seen");
+    } catch {
+      // about:blank has no storage.
+    }
+  });
   await mainPage.goto("about:blank");
   await mainPage.goto(`${mainUrl}${mainPath}`);
   const ready = scene.ready ?? map.main?.ready;

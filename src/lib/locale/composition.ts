@@ -37,3 +37,12 @@ export function preventComposingEnter(event: ReactKeyboardEvent<HTMLElement>): v
   if (!(event.target instanceof HTMLInputElement)) return;
   if (isImeComposing(event)) event.preventDefault();
 }
+
+/**
+ * `preventComposingEnter` for a form that sends something: a held Enter does not send again, such as
+ * after a refusal that leaves the form open.
+ */
+export function guardSubmitEnter(event: ReactKeyboardEvent<HTMLElement>): void {
+  if (event.key === "Enter" && event.repeat && !(event.target instanceof HTMLTextAreaElement)) event.preventDefault();
+  else preventComposingEnter(event);
+}

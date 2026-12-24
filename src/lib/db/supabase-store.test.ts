@@ -199,7 +199,22 @@ describe("snapshot store reads over the fixture", () => {
     expect((await supabase.searchAll("  PLAN ")).map((hit) => hit.item.id)).toEqual(ns(70));
     expect((await supabase.searchAll("chunk")).map((hit) => hit.item.id)).toEqual(ns(45, 46, 85));
     expect((await supabase.searchAll("task")).map((hit) => hit.item.id)).toEqual(ns(40, 95));
+    // Spaces do not count, in the title or in the text.
+    expect((await supabase.searchAll("alphatask")).map((hit) => hit.item.id)).toEqual(ns(95));
+    expect((await supabase.searchAll("ta sk")).map((hit) => hit.item.id)).toEqual(ns(40, 95));
     expect(await supabase.searchAll("   ")).toEqual([]);
+  });
+
+  it("search tells a Scratch from a Bit, leaves the system Nodes out and dates a Chunk by its Bit", async () => {
+    expect(await supabase.searchAll("inbox")).toEqual([]);
+    const all = (await Promise.all(["a", "e", "o"].map((letter) => supabase.searchAll(letter)))).flat();
+    for (const hit of all) {
+      expect(hit.type === "scratch").toBe(hit.parentNodeId === INBOX);
+      if (hit.type === "scratch") expect(hit.parentPath).toEqual([]);
+      if (hit.type === "chunk") expect(hit.mtime).toBe((await supabase.getBit(hit.parentBitId!))!.mtime);
+      else expect(hit.mtime).toBe((hit.item as Bit).mtime);
+    }
+    expect(new Set(all.map((hit) => hit.type))).toEqual(new Set(["node", "bit", "chunk", "scratch"]));
   });
 
   it("child deadline conflicts", async () => {

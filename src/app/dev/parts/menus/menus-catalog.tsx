@@ -19,9 +19,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useInbox } from "@/hooks/use-inbox";
+import { useOpenIdea } from "@/hooks/use-open-idea";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { pickCopy } from "@/lib/copy/resource";
-import { TOAST_PART_COPY, toastCopy, trashToastRows, TRASH_TOAST_COPY, type ToastRow } from "@/lib/copy/feedback";
+import { CREATE_TOAST_COPY, createToastRows, TOAST_PART_COPY, toastCopy, trashToastRows, TRASH_TOAST_COPY, type ToastRow, type ToastRowGlyph, type ToastTone } from "@/lib/copy/feedback";
 import {
   closeToast,
   replaceToast,
@@ -30,10 +32,13 @@ import {
   showToastIn,
   type ActionToast,
 } from "@/lib/feedback/toast";
+import { showIdeaToast } from "@/lib/feedback/create-toast";
 import type { Language } from "@/lib/locale/language";
 import type { MenuSubject } from "@/lib/menus/item-menu";
 import { PARTS_CATALOG_MARKER } from "../catalog";
 import { CatalogNav } from "../catalog-nav";
+import { LauncherSpecimens } from "./launcher-specimens";
+import { QuickAddSpecimens } from "./quick-add-specimens";
 
 const ITEM_MENUS: { id: string; label: string; subject: MenuSubject }[] = [
   { id: "node", label: "Node", subject: { kind: "node", builtIn: false } },
@@ -54,9 +59,9 @@ const MENU_STATES: { state: MenuState; label: string }[] = [
   { state: "dim", label: "dim with reason, disabled, dim danger" },
 ];
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
-    <section className="mb-10">
+    <section className="mb-10" id={id}>
       <h2 className="mb-4 text-[18px] leading-[23.4px] font-extrabold">{title}</h2>
       {children}
     </section>
@@ -199,6 +204,46 @@ function raiseUndo(language: Language, text: "one" | "many", end: "closes" | "fa
   return id;
 }
 
+// The create toasts of Task 291: the names the board's two scenes draw, and the refusals.
+const CREATED = {
+  ko: { task: "첫 글 초안", project: "사이트 개편", other: "방문자 대시보드", place: "Travel", idea: "이삿짐 박스 구하기" },
+  en: { task: "Send the NDA", project: "Site renewal", other: "Book flights", place: "Travel 2027", idea: "Get moving boxes" },
+};
+
+const raiseCreatedIn = (language: Language) => {
+  const { other, place } = CREATED[language];
+  const action = { label: pickCopy(COMMON_COPY, language).open, onPress: () => {} };
+  showActionToast({ language, row: createToastRows(language).createdIn, args: [other, place], action, hasTimer: false });
+};
+
+/** Every create toast in one language, held still. */
+function createSpecimens(language: Language): { id: string; label: string; tone: ToastTone; glyph?: ToastRowGlyph; text: string; button?: string }[] {
+  const rows = createToastRows(language);
+  const name = CREATED[language];
+  const { open } = pickCopy(COMMON_COPY, language);
+  const { viewIdea } = pickCopy(CREATE_TOAST_COPY, language);
+  return [
+    { id: "created", label: "created, in the Grid on screen", tone: "success", text: rows.created.single(name.task) },
+    { id: "created-in", label: "created, in another Grid", tone: "success", text: rows.createdIn.single(name.other, name.place), button: open },
+    { id: "idea-added", label: "an idea made in the launcher", tone: "success", text: rows.ideaAdded.single(name.idea), button: viewIdea },
+    { id: "create-failed", label: "① create failed", tone: "failure", text: rows.failed.single(name.task) },
+    { id: "create-failed-many", label: "② more failed while ① shows", tone: "failure", text: rows.failed.counted(3) },
+    { id: "project-limit", label: "③ project limit", tone: "failure", text: rows.accountLimit.single(name.project, "node") },
+    { id: "create-unsettled", label: "④ saved or not, unknown", tone: "warning", text: rows.unsettled.single(name.task) },
+    { id: "task-limit", label: "task limit", tone: "failure", text: rows.accountLimit.single(name.task, "bit") },
+    { id: "create-offline", label: "create while offline", tone: "warning", glyph: "wifi-off", text: rows.offline.single() },
+  ];
+}
+
+const RAISE_CREATE: { label: string; raise: (language: Language) => void }[] = [
+  { label: "created here", raise: (language) => showToastIn(language, createToastRows(language).created, CREATED[language].task) },
+  { label: "created in another Grid", raise: raiseCreatedIn },
+  { label: "create failed (press twice to count)", raise: (language) => showToastIn(language, createToastRows(language).failed, CREATED[language].task) },
+  { label: "task limit", raise: (language) => showToastIn(language, createToastRows(language).accountLimit, CREATED[language].task, "bit") },
+  { label: "project limit", raise: (language) => showToastIn(language, createToastRows(language).accountLimit, CREATED[language].project, "node") },
+  { label: "create while offline", raise: (language) => showToastIn(language, createToastRows(language).offline) },
+];
+
 const RAISE: { label: string; raise: (language: Language) => void }[] = [
   { label: "undo", raise: (language) => raiseUndo(language, "one") },
   { label: "undo, many", raise: (language) => raiseUndo(language, "many") },
@@ -257,6 +302,9 @@ export function MenusCatalog() {
   const language = useScreenLanguage();
   const part = pickCopy(TOAST_PART_COPY, language);
   const sample = sampleTexts(language);
+  // The one toast that works from here: its button opens the account's newest idea, from any page.
+  const { activeScratchBits: [newestIdea] } = useInbox();
+  const openIdea = useOpenIdea();
 
   return (
     <div className="h-screen overflow-auto" data-parts-catalog={PARTS_CATALOG_MARKER} style={{ background: "var(--page-bg)" }}>
@@ -379,6 +427,47 @@ export function MenusCatalog() {
               ))}
             </div>
           </div>
+        </Section>
+
+        <Section id="create-toasts" title="Create toasts · Korean and English, held still; the buttons raise real ones">
+          <div className="mb-4 grid grid-cols-2 gap-x-6 bg-white p-6">
+            {([language, language === "ko" ? "en" : "ko"] as const).map((shown, column) => (
+              <div key={shown} className="flex flex-col items-start gap-4">
+                {createSpecimens(shown).map(({ id, label, tone, glyph, text, button }) => (
+                  <div key={id} data-specimen={column === 0 ? `toast-${id}` : undefined}>
+                    <Caption>{label}</Caption>
+                    <ToastPart
+                      tone={tone}
+                      glyph={glyph}
+                      text={text}
+                      language={shown}
+                      action={button === undefined ? undefined : { label: button, onPress: () => {} }}
+                    />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-3 rounded-[10px] bg-white p-6">
+            {newestIdea ? (
+              <Button variant="normal" data-specimen-raise="idea" onClick={() => showIdeaToast(newestIdea.title, () => openIdea(newestIdea.id))}>
+                idea (the newest one, opens it)
+              </Button>
+            ) : null}
+            {RAISE_CREATE.map(({ label, raise }) => (
+              <Button key={label} variant="normal" data-specimen-raise={label} onClick={() => raise(language)}>
+                {label}
+              </Button>
+            ))}
+          </div>
+        </Section>
+
+        <Section id="quick-add" title="Quick add · the cell under the pointer and the field, held still">
+          <QuickAddSpecimens language={language} />
+        </Section>
+
+        <Section id="launcher" title="Launcher · rows, footer and the overflow cue, held still">
+          <LauncherSpecimens language={language} />
         </Section>
 
         <Section title="Toast · raised into the stack (the helper, in the screen language)">

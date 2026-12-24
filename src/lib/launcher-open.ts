@@ -1,0 +1,91 @@
+import { afterSmallLayersClose, dropKeyRepeats } from "@/components/ui/menu-part";
+import { isWindowFocusWanted } from "@/lib/bit-window-focus";
+import { isBlockingLayerOpen, isDragActive } from "@/lib/dialog-layer";
+import { focusAddButton, isFocusFree, isGridEntryWanted, returnFocus, TASK_WINDOW } from "@/lib/grid-stop";
+import { leaveQuickAdd } from "@/lib/quick-add-leave";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
+
+// The one way into the launcher (SPEC §Launcher, Opening and closing), for `Cmd+K` and the sidebar.
+
+let isOpening = false;
+
+export function openLauncher(): void {
+  const { activeOverlay, closeAll } = useQuickCaptureStore.getState();
+  if (isOpening || activeOverlay === "launcher" || isDragActive() || isBlockingLayerOpen()) return;
+  // A quick-add field that holds its text says why; left, its cell gets the focus back from the launcher.
+  if (!leaveQuickAdd({ focus: true })) return;
+  if (activeOverlay === "entry") {
+    closeAll();
+    focusAddButton();
+  }
+  isOpening = true;
+  // Each small layer gives the focus back as it goes, and the launcher then remembers what has it.
+  afterSmallLayersClose((areGone) => {
+    isOpening = false;
+    if (!areGone || isDragActive() || isBlockingLayerOpen()) return;
+    useQuickCaptureStore.getState().openLauncher(isFocusFree() ? null : document.activeElement);
+  });
+}
+
+/** Whether the element can still get the focus back, and is not in the part that is replaced. */
+const keepsItsPlace = (opener: Element | null, replaced: Element | null): boolean =>
+  opener !== null && opener.isConnected && !opener.matches(":disabled") && opener.closest("[inert]") === null && !replaced?.contains(opener);
+
+/**
+ * For a part that would take the focus as it changes while the launcher is open (an editor that saved and
+ * closed): the launcher keeps the focus, and gives it to that part when it closes if what had it is gone.
+ * `replaced`: a part whose own elements no longer hold it, though they are there. False with no launcher.
+ * The editor asks before it takes the focus, since losing it again would send a
+ * refused text once more.
+ */
+export function passLauncherOpener(element: Element | null, replaced: Element | null = null): boolean {
+  const { activeOverlay, launcher } = useQuickCaptureStore.getState();
+  if (activeOverlay !== "launcher") return false;
+  if (element !== null && !keepsItsPlace(launcher.opener, replaced)) {
+    useQuickCaptureStore.setState({ launcher: { ...launcher, opener: element } });
+  }
+  return true;
+}
+
+/** The launcher fades out over a question that has the focus already, and the user is still typing. */
+const UNSEEN_MS = 500;
+/** Longer than a dialog takes to go with its motion. */
+const QUESTION_GONE_MS = 300;
+const ANSWERS = new Set(["Enter", " ", "Escape"]);
+
+/**
+ * A question of the page closed the launcher. The keys that would answer it do nothing until it can have been
+ * seen. It remembers the launcher's field, which is gone, as what had the focus: once it is answered, what
+ * had the focus before the launcher gets it, unless something else has or the page goes to another one.
+ */
+export function yieldToQuestion(opener: Element | null): void {
+  const unseen = new AbortController();
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (!ANSWERS.has(event.key)) return;
+      // Held on, it does not answer later either.
+      dropKeyRepeats(event, (key) => ANSWERS.has(key));
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },
+    { capture: true, signal: unseen.signal },
+  );
+  setTimeout(() => unseen.abort(), UNSEEN_MS);
+
+  const page = () => window.location.pathname + window.location.search;
+  const asked = page();
+  const wait = () => {
+    if (page() !== asked) return;
+    if (isBlockingLayerOpen()) return void setTimeout(wait, 100);
+    setTimeout(() => {
+      if (page() === asked && isFocusFree() && !isGridEntryWanted() && !isWindowFocusWanted()) giveFocusBack(opener);
+    }, QUESTION_GONE_MS);
+  };
+  wait();
+}
+
+/** What had the focus before the launcher gets it; a task window under it does even when nothing had it. */
+export function giveFocusBack(opener: Element | null): void {
+  if (opener !== null || document.querySelector(TASK_WINDOW) !== null) returnFocus(opener);
+}

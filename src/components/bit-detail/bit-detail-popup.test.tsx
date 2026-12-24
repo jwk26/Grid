@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import { promoteBit } from "@/hooks/use-promote-bit";
 import { takeWindowFocus, wantWindowFocus } from "@/lib/bit-window-focus";
+import { wantGridAfterWindow } from "@/lib/grid-stop";
 import type { Bit, Chunk, Node } from "@/types";
 
 const closeMock = vi.hoisted(() => vi.fn());
@@ -505,6 +506,59 @@ describe("BitDetailPopup", () => {
     });
   });
 
+  describe("opened from the launcher", () => {
+    const step = { ...createChunk({ id: "s1", title: "First" }) };
+
+    it("focuses the step that was found, or the window when that step is gone", () => {
+      const bit = createBit();
+      mockBitDetail(bit, [step], createNode({}));
+      wantWindowFocus(bit.id, { stepId: "s1" });
+      const { unmount } = render(<BitDetailPopup />);
+      expect(document.activeElement).toHaveAttribute("data-step-id", "s1");
+      unmount();
+      wantWindowFocus(bit.id, { stepId: "gone" });
+      render(<BitDetailPopup />);
+      expect(screen.getByRole("dialog")).toHaveFocus();
+    });
+
+    it("takes the focus again while it is open, and leaves no wish behind", () => {
+      const bit = createBit();
+      mockBitDetail(bit, [step], createNode({}));
+      render(<BitDetailPopup />);
+      wantWindowFocus(bit.id, "window");
+      expect(screen.getByRole("dialog")).toHaveFocus();
+      wantWindowFocus(bit.id, { stepId: "s1" });
+      expect(document.activeElement).toHaveAttribute("data-step-id", "s1");
+      expect(takeWindowFocus(bit.id)).toBeNull();
+    });
+
+    it("gives the focus to the Grid when it closes for the project under it, however it was opened", () => {
+      const page = () => (<><div data-grid-stop="" data-testid="cell" tabIndex={0} /><BitDetailPopup /></>);
+      mockBitDetail(createBit(), [], createNode({}));
+      const { rerender } = render(page());
+      wantGridAfterWindow();
+      useBitDetailMock.mockReturnValue({ bit: null, chunks: [], parentNode: null, isOpen: false, close: closeMock });
+      rerender(page());
+      expect(screen.getByTestId("cell")).toHaveFocus();
+    });
+
+    it("does not give the focus back when another window is on its way", () => {
+      const page = () => (<><button type="button">card</button><BitDetailPopup /></>);
+      mockBitDetail(null, [], null);
+      const { rerender } = render(page());
+      screen.getByRole("button", { name: "card" }).focus();
+      wantWindowFocus("first", "window");
+      mockBitDetail(createBit({ id: "first" }), [], createNode({}));
+      rerender(page());
+      screen.getByRole("dialog").blur();
+      wantWindowFocus("second", "window");
+      mockBitDetail(null, [], null);
+      rerender(page());
+      expect(screen.getByRole("button", { name: "card" })).not.toHaveFocus();
+      expect(takeWindowFocus("second")?.at).toBe("window");
+    });
+  });
+
   describe("Esc closes one thing (mi-4)", () => {
     const escape = (from: Element = screen.getByRole("dialog"), init = {}) => fireEvent.keyDown(from, { key: "Escape", ...init });
 
@@ -516,6 +570,13 @@ describe("BitDetailPopup", () => {
       expect(closeMock).not.toHaveBeenCalled();
       escape();
       expect(closeMock).toHaveBeenCalledOnce();
+    });
+
+    it("leaves one that ends a composition to the text, here or in the launcher over it", () => {
+      render(<BitDetailPopup />);
+      escape(screen.getByLabelText("Bit title"), { keyCode: 229, isComposing: true });
+      escape(document.body, { keyCode: 229, isComposing: true });
+      expect(closeMock).not.toHaveBeenCalled();
     });
 
     it("closes the open menu alone", () => {

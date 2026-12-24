@@ -9,6 +9,7 @@ import { CellKeyMenu, CellPointerMenu, openCellMenuAt, type CreateKind } from "@
 import { GridCell } from "@/components/grid/grid-cell";
 import { openMenuByKey } from "@/components/grid/item-menu";
 import { NodeCard } from "@/components/grid/node-card";
+import { openQuickAddAt, QuickAdd, useQuickAddPress } from "@/components/grid/quick-add-field";
 import { creationVariants } from "@/lib/animations/grid";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { getGridCellDropId, getGridNodeDropId, isGridBreadcrumbDropId } from "@/lib/grid-dnd";
@@ -279,6 +280,7 @@ export function GridView({
     else if (item.systemRole === null) enterGrid(parentId, item.id);
     openItem(item);
   };
+  const onCellClick = useQuickAddPress(gridPage(parentId));
   const trashItem = (item: GridItem) => onDelete?.({ id: item.id, type: isNodeItem(item) ? "node" : "bit" });
   const gridKeys = useGridRovingFocus<GridItem>(gridRef, {
     parentId,
@@ -286,6 +288,7 @@ export function GridView({
     onOpen: enterItem,
     onMenu: ({ x, y }, item) =>
       openMenuByKey(gridRef.current?.querySelector(item ? `[data-item-id="${item.id}"]` : `[data-grid-cell="${x},${y}"]`) ?? null),
+    onAdd: (cell) => openQuickAddAt({ ...cell, page: gridPage(parentId) }),
     onTrash: trashItem,
     isBusy: (item) => isPromoting(item.id),
     draggedId: (active?.data?.current as { id?: string } | undefined)?.id ?? null,
@@ -294,6 +297,7 @@ export function GridView({
   return (
     <div
       className="relative h-full w-full"
+      data-grid-host=""
       data-dragging={active ? "true" : undefined}
       data-over-breadcrumb={active && isOverBreadcrumb ? "true" : undefined}
       style={{ backgroundColor: `hsl(var(--grid-bg-l${Math.min(level, 3)}))` }}
@@ -307,6 +311,10 @@ export function GridView({
         // The page's own heading, which both Grid pages draw.
         aria-labelledby={GRID_TITLE_ID}
         {...gridKeys}
+        onClick={onCellClick}
+        // The cells and cards open menus of their own; between them there is none to open, and the browser's
+        // stays away. The quick-add field lies outside this element and keeps it, for its Paste.
+        onContextMenu={(event) => event.preventDefault()}
         style={{
           gridTemplateColumns: `repeat(${GRID_COLS}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${GRID_ROWS}, minmax(0, 1fr))`,
@@ -381,6 +389,7 @@ export function GridView({
           </div>
         ))}
       </div>
+      <QuickAdd isTaken={(x, y) => itemsByPosition.has(`${x},${y}`)} parentId={parentId} />
       <CellPointerMenu key={gridPage(parentId)} ref={pointerMenuRef} onCreate={createAt} page={gridPage(parentId)} parentLevel={parentLevel} />
     </div>
   );

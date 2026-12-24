@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render as baseRender, screen, waitFor } from "@testing-library/react";
+import { baseEntities } from "@/lib/db/boundary-cases";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useCalendarStore } from "@/stores/calendar-store";
@@ -11,6 +12,16 @@ const capturedCallbacks = vi.hoisted(() => ({
 const createNodeMock = vi.hoisted(() => vi.fn().mockResolvedValue({}));
 const getGridOccupancyMock = vi.hoisted(() => vi.fn().mockResolvedValue(new Set()));
 
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/calendar/weekly",
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push: vi.fn() }),
+}));
+vi.mock("@/hooks/use-node", async (original) => ({ ...(await original<object>()), useRoutedNode: () => ({ status: "pending", node: null }) }));
+vi.mock("@/lib/db/datastore", () => ({
+  getDataStore: async () => ({ getNode: async (id: string) => ({ ...baseEntities.node, id, title: "Plans", deadline: null }) }),
+  liveRead: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
+}));
 vi.mock("@/components/layout/sidebar", () => ({
   Sidebar: (props: { onNodeCreate?: () => void }) => {
     capturedCallbacks.onNodeCreate = props.onNodeCreate;
@@ -58,6 +69,14 @@ vi.mock("@/components/shared/deadline-conflict-modal", () => ({
 }));
 
 const { default: CalendarLayout } = await import("@/app/calendar/layout");
+const { CreateDialogs } = await import("@/components/grid/create-dialogs");
+
+// The create dialogs live in the one host beside every page (Task 291).
+const withHost = (ui: ReactNode) => <>{ui}<CreateDialogs /></>;
+function render(ui: ReactNode) {
+  const view = baseRender(withHost(ui));
+  return { ...view, rerender: (next: ReactNode) => view.rerender(withHost(next)) };
+}
 
 describe("CalendarLayout node creation", () => {
   beforeEach(() => {
@@ -103,7 +122,7 @@ describe("CalendarLayout node creation", () => {
 
     await waitFor(() => {
       expect(createNodeMock).toHaveBeenCalledWith(
-        expect.objectContaining({ parentId: null, level: 0, deadline: null }), { report: false });
+        expect.objectContaining({ parentId: null, level: 0, deadline: null }), expect.objectContaining({ report: false }));
     });
   });
 
@@ -146,7 +165,7 @@ describe("CalendarLayout node creation", () => {
 
     await waitFor(() => {
       expect(createNodeMock).toHaveBeenCalledWith(
-        expect.objectContaining({ x: 0, y: 0 }), { report: false });
+        expect.objectContaining({ x: 0, y: 0 }), expect.objectContaining({ report: false }));
     });
   });
 
@@ -170,7 +189,7 @@ describe("CalendarLayout node creation", () => {
 
     await waitFor(() => {
       expect(createNodeMock).toHaveBeenCalledWith(
-        expect.objectContaining({ x: 9, y: 0 }), { report: false });
+        expect.objectContaining({ x: 9, y: 0 }), expect.objectContaining({ report: false }));
     });
   });
 

@@ -67,6 +67,7 @@ import {
 import { useTriageDepartureContext } from "@/hooks/use-triage-departure";
 import { useTriageOperationLockContext } from "@/hooks/use-triage-operation-lock";
 import { isTriageDragActive, useEscapeLayer } from "@/hooks/use-escape-layers";
+import { passLauncherOpener } from "@/lib/launcher-open";
 import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
 import {
   forcedItemKeys,
@@ -412,6 +413,8 @@ function InlineEditor({
     if (snapshot.focusIntent !== "field" && snapshot.focusIntent !== "field-end") {
       return;
     }
+    // Saved because the launcher took the focus: the launcher keeps it.
+    if (passLauncherOpener(field, field.closest(".triage-inline-editor"))) return;
     field.focus();
     if (snapshot.focusIntent === "field-end") {
       const end = field.value.length;
@@ -423,6 +426,7 @@ function InlineEditor({
   // rather than leave it on the page body.
   useEffect(() => {
     if (snapshot.phase !== "unknown") return;
+    if (passLauncherOpener(checkAgainRef.current, fieldRef.current)) return;
     if (
       document.activeElement === null ||
       document.activeElement === document.body
@@ -439,6 +443,7 @@ function InlineEditor({
       heldCommandRef.current &&
       !held &&
       snapshot.phase === "invalidated" &&
+      !passLauncherOpener(closeRef.current) &&
       (document.activeElement === null || document.activeElement === document.body)
     ) {
       closeRef.current?.focus();
@@ -1834,16 +1839,19 @@ export function BreakdownPanel({
     }
     const lastTarget = lastEditorTargetRef.current;
     if (lastTarget === null) return;
+    // Left for the launcher, which has the focus by now, it gives the focus to it to be given back.
+    const focusOn = (element: HTMLElement | null | undefined) => {
+      if (!passLauncherOpener(element ?? null)) element?.focus();
+    };
     if (editor.focusIntent === "edit-trigger") {
-      if (lastTarget.kind === "scratch-title") contextEditRef.current?.focus();
-      else rowEditRefs.current.get(lastTarget.id)?.focus();
+      if (lastTarget.kind === "scratch-title") focusOn(contextEditRef.current);
+      else focusOn(rowEditRefs.current.get(lastTarget.id));
     } else if (editor.focusIntent === "active-scratch-fallback") {
-      if (lastTarget.kind === "scratch-title") contextRef.current?.focus();
+      if (lastTarget.kind === "scratch-title") focusOn(contextRef.current);
       else {
         const rowIndex = breakdowns.findIndex((row) => row.id === lastTarget.id);
         const nextRow = breakdowns[rowIndex + 1] ?? breakdowns[rowIndex - 1];
-        if (nextRow !== undefined) rowEditRefs.current.get(nextRow.id)?.focus();
-        else addEntryRef.current?.focus();
+        focusOn(nextRow === undefined ? addEntryRef.current : rowEditRefs.current.get(nextRow.id));
       }
     }
     lastEditorTargetRef.current = null;

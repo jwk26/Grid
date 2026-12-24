@@ -183,13 +183,13 @@ function NarrowNotice() {
 }
 
 // `inert` does not stop `document` and `window` listeners, so while the window is narrow no key
-// reaches the app: Esc would close the Bit popup and Cmd+K open the palette under the notice. It
-// is a layout effect so it is registered before any child's effect, the command palette's capture
+// reaches the app: Esc would close the Bit popup and Cmd+K open the launcher under the notice. It
+// is a layout effect so it is registered before any child's effect, the launcher's capture
 // listener on `window` included.
 function useNarrowKeyBlock(restoring: boolean) {
   // `restoring` also stands for the deletion-grace dialog, which blocks keys the same way.
   // The restoring screen blocks keys the same way (work-plan review item 3): it is the same early
-  // layout-effect listener, so it runs before the command palette's capture listener. Keys whose
+  // layout-effect listener, so it runs before the launcher's capture listener. Keys whose
   // target is inside the restoring screen itself still reach its `Check again` button; Esc does
   // nothing there.
   const restoringRef = useRef(restoring);

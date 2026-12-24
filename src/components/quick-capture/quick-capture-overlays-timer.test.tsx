@@ -11,7 +11,7 @@ type MotionDivProps = ComponentProps<"div"> & {
   initial?: unknown;
 };
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }));
 vi.mock("motion/react", () => ({
   useIsPresent: () => true,
   AnimatePresence: ({ children }: { children: ReactNode }) => <>{children}</>,
@@ -25,9 +25,7 @@ vi.mock("motion/react", () => ({
   },
   useReducedMotion: () => false,
 }));
-vi.mock("@/components/quick-capture/command-palette", () => ({
-  CommandPalette: () => null,
-}));
+vi.mock("@/components/launcher/launcher", () => ({ Launcher: () => null }));
 vi.mock("@/hooks/use-inbox", () => ({
   useInbox: () => ({
     inboxNodeId: "inbox-1",

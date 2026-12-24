@@ -14,7 +14,7 @@ vi.mock("@dnd-kit/core", async (importOriginal) => ({
 }));
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/grid/parent-node",
+  usePathname: () => "/grid/parent-node", useSearchParams: () => new URLSearchParams(window.location.search),
   useRouter: () => ({ push: vi.fn() }),
 }));
 

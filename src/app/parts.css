@@ -236,6 +236,11 @@
     box-shadow: var(--confirm-shadow);
   }
 
+  /* Over the Grid: the quick-add question and the deepest-level notice. */
+  [data-surface="alert"][data-width="grid"] {
+    max-width: min(var(--grid-confirm-width), calc(100% - 2rem));
+  }
+
   [data-surface="dialog"] [data-part="title"] {
     font-size: var(--dialog-title-size);
     line-height: var(--dialog-title-leading);
@@ -874,6 +879,565 @@
     [data-part="loading"] svg {
       animation: none;
     }
+  }
+
+  /* ── Launcher (Task 292) ── */
+  [data-surface="window"][data-kind="launcher"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--launcher-width);
+    max-height: min(var(--launcher-max-height), calc(100dvh - var(--launcher-top) - 16px));
+    overflow: hidden;
+    border: 1px solid hsl(var(--border-strong));
+    border-radius: var(--dialog-radius);
+    background-color: hsl(var(--background));
+    box-shadow: var(--dialog-shadow);
+    color: hsl(var(--foreground));
+  }
+
+  [data-surface="window"] [data-slot="launcher-input"] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--row-gap);
+    height: var(--launcher-input-height);
+    padding: var(--launcher-input-padding);
+    border-bottom: 1px solid hsl(var(--border));
+  }
+
+  [data-surface="window"] [data-slot="launcher-input"] > svg {
+    flex: none;
+    width: var(--row-icon-size);
+    height: var(--row-icon-size);
+    color: hsl(var(--muted-foreground));
+  }
+
+  [data-surface="window"] [data-slot="launcher-input"] > input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    font-size: var(--launcher-input-size);
+    line-height: var(--launcher-input-leading);
+    font-weight: var(--launcher-input-weight);
+    outline: none;
+  }
+
+  [data-surface="window"] [data-slot="launcher-input"] > input::placeholder {
+    color: hsl(var(--placeholder-fg));
+  }
+
+  [data-surface="window"] [data-slot="scroll-viewport"] {
+    padding: var(--menu-padding);
+  }
+
+  [data-surface="window"] [data-slot="launcher-heading"] {
+    padding: var(--launcher-heading-padding);
+    color: hsl(var(--muted-foreground));
+    font-size: var(--caption-size);
+    line-height: var(--caption-leading);
+    font-weight: var(--caption-weight);
+    letter-spacing: var(--caption-tracking);
+    text-transform: var(--caption-case);
+  }
+
+  [data-surface="window"] [data-slot="launcher-list"] > [role="group"] + [role="group"] {
+    margin-top: 2px;
+  }
+
+  [data-surface="window"] [data-slot="launcher-list"] > [role="group"] + [data-section="add"] {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid hsl(var(--border));
+  }
+
+  [data-surface="window"] [data-slot="launcher-empty"][data-shown] {
+    padding: var(--launcher-empty-padding);
+    color: hsl(var(--muted-foreground));
+    font-size: var(--reason-text-size);
+    line-height: var(--reason-text-leading);
+    font-weight: var(--key-weight);
+  }
+
+  [data-surface="window"] [data-slot="launcher-footer"] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--launcher-footer-gap);
+    height: var(--launcher-footer-height);
+    padding: var(--launcher-footer-padding);
+    border-top: 1px solid hsl(var(--border));
+    color: hsl(var(--muted-foreground));
+    font-size: var(--reason-text-size);
+    line-height: var(--reason-text-leading);
+    font-weight: var(--reason-text-weight);
+  }
+
+  [data-surface="window"] [data-slot="launcher-footer"] > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--menu-padding);
+  }
+
+  /* A long name in the first hint is cut, not the hints after it. */
+  [data-surface="window"] [data-slot="launcher-footer"] > span:first-child {
+    min-width: 0;
+  }
+
+  [data-surface="window"] [data-slot="launcher-footer"] > span:not(:first-child) {
+    flex: none;
+  }
+
+  [data-surface="window"] [data-slot="launcher-footer"] [data-slot="hint"] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── Chips (Task 293) ── the action, a title and what is asked for, before the launcher's input. */
+  [data-surface="window"] [data-slot="launcher-chips"] {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: var(--chip-gap);
+    /* The input's own gap is the row's. */
+    margin-right: calc(var(--chip-gap) - var(--row-gap));
+  }
+
+  /* A long title gives way to what is typed. */
+  [data-surface="window"] [data-slot="launcher-chips"] + input {
+    min-width: var(--chip-input-min-width);
+  }
+
+  [data-part="chip"] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--chip-icon-gap);
+    height: var(--chip-height);
+    max-width: var(--chip-max-width);
+    padding: var(--chip-padding);
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--key-radius);
+    background-color: hsl(var(--accent));
+    color: hsl(var(--foreground));
+    font-size: var(--chip-size);
+    line-height: var(--chip-leading);
+    font-weight: var(--chip-weight);
+    white-space: nowrap;
+  }
+
+  [data-part="chip"] > svg {
+    flex: none;
+    width: var(--chip-icon-size);
+    height: var(--chip-icon-size);
+  }
+
+  [data-part="chip"] > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-part="chip"][data-kind="action"] {
+    padding: var(--chip-action-padding);
+    border-color: hsl(var(--selection-edge));
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--selection-bg));
+    color: hsl(var(--selection-fg));
+  }
+
+  [data-part="chip"][data-kind="title"] {
+    flex: 0 1 auto;
+    min-width: 0;
+    font-weight: var(--chip-title-weight);
+  }
+
+  /* Inside a project, the parent list's way back. */
+  [data-surface="window"] [data-slot="parent-place"] {
+    display: flex;
+    align-items: center;
+    gap: var(--place-gap);
+    width: 100%;
+    height: var(--row-more-height);
+    padding: 0 var(--row-padding-x);
+    border-radius: var(--row-radius);
+    color: hsl(var(--muted-foreground));
+    font-size: var(--reason-text-size);
+    line-height: var(--reason-text-leading);
+    white-space: nowrap;
+  }
+
+  [data-surface="window"] [data-slot="parent-place"]:hover {
+    background-color: hsl(var(--accent));
+  }
+
+  [data-surface="window"] [data-slot="parent-place"] > svg {
+    flex: none;
+    width: var(--chip-icon-size);
+    height: var(--chip-icon-size);
+    margin-right: var(--place-gap);
+  }
+
+  [data-surface="window"] [data-slot="parent-place"] > :is(span, strong) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-surface="window"] [data-slot="parent-place"] > strong {
+    color: hsl(var(--foreground));
+    font-weight: var(--row-strong-weight);
+  }
+
+  /* A key named on screen: the launcher's `Esc`, `Tab` and its footer. */
+  [data-part="key"] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: var(--key-height);
+    padding: var(--key-padding);
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--key-radius);
+    background-color: hsl(var(--background));
+    color: hsl(var(--muted-foreground));
+    font-family: inherit;
+    font-size: var(--key-size);
+    line-height: var(--key-size);
+    font-weight: var(--key-weight);
+  }
+
+  /* ── Quick-add field (Task 294) ── over one cell of the Grid, or over as many as its text needs. Above the
+     hot card (40) and the focus ring (43), under the revealed breadcrumb (45). */
+  [data-part="quickadd"] {
+    container: quickadd / inline-size;
+    --quickadd-cell-width: calc((100% - (var(--grid-cols) - 1) * var(--grid-gap)) / var(--grid-cols));
+    --quickadd-cell-height: calc((100% - (var(--grid-rows) - 1) * var(--grid-gap)) / var(--grid-rows));
+    position: absolute;
+    z-index: 44;
+    top: calc(var(--quickadd-y) * (var(--quickadd-cell-height) + var(--grid-gap)));
+    left: calc(var(--quickadd-x) * (var(--quickadd-cell-width) + var(--grid-gap)));
+    display: flex;
+    align-items: center;
+    gap: var(--quickadd-gap);
+    width: calc(var(--quickadd-cells) * (var(--quickadd-cell-width) + var(--grid-gap)) - var(--grid-gap));
+    height: var(--quickadd-cell-height);
+    padding: var(--quickadd-padding);
+    border-radius: var(--quickadd-radius);
+    background-color: hsl(var(--background));
+    box-shadow: var(--quickadd-ring);
+    color: hsl(var(--foreground));
+    font-size: var(--quickadd-text-size);
+    line-height: var(--quickadd-text-leading);
+    font-weight: var(--quickadd-text-weight);
+  }
+
+  [data-part="quickadd"] > input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    font: inherit;
+    outline: none;
+  }
+
+  [data-part="quickadd"] > input::placeholder {
+    color: hsl(var(--placeholder-fg));
+    font-weight: var(--quickadd-placeholder-weight);
+  }
+
+  /* The text that has gone out at the left fades. */
+  [data-part="quickadd"] > input[data-scrolled] {
+    mask-image: linear-gradient(to right, transparent 0, black min(var(--quickadd-fade), 25%));
+  }
+
+  [data-part="quickadd"] > kbd {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--quickadd-key-width);
+    height: var(--quickadd-key-height);
+    border: 1px solid hsl(var(--foreground) / 0.35);
+    border-radius: var(--quickadd-key-radius);
+    background-color: color-mix(in srgb, hsl(var(--foreground)) 5%, hsl(var(--background)));
+    color: color-mix(in srgb, hsl(var(--foreground)) 62%, hsl(var(--background)));
+    font-family: inherit;
+    font-size: var(--quickadd-key-size);
+    line-height: var(--quickadd-key-leading);
+    font-weight: var(--quickadd-key-weight);
+  }
+
+  /* Why nothing can be made of the text: under the field, over the cells there; above it in the last row, and
+     from its right end in the right half. */
+  [data-part="quickadd"] > [data-slot="quickadd-reason"]:not(:empty) {
+    position: absolute;
+    top: calc(100% + var(--quickadd-reason-gap));
+    left: 0;
+    width: max-content;
+    padding: var(--quickadd-reason-padding);
+    border: 1px solid hsl(var(--destructive));
+    border-radius: var(--quickadd-reason-radius);
+    background-color: hsl(var(--background));
+    color: hsl(var(--destructive));
+    font-size: var(--quickadd-reason-size);
+    line-height: var(--quickadd-reason-leading);
+    font-weight: var(--quickadd-placeholder-weight);
+  }
+
+  [data-part="quickadd"] > [data-slot="quickadd-reason"][data-above] {
+    top: auto;
+    bottom: calc(100% + var(--quickadd-reason-gap));
+  }
+
+  [data-part="quickadd"] > [data-slot="quickadd-reason"][data-end] {
+    right: 0;
+    left: auto;
+  }
+
+  /* A copy of the text, whose width is read; clipped, so a long one widens no scroll area. */
+  [data-part="quickadd"] > [data-slot="quickadd-measure"] {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: pre;
+  }
+
+  [data-part="quickadd"] > [data-slot="quickadd-measure"] > span {
+    display: inline-block;
+  }
+
+  /* In one cell of a smaller window the `↵` takes the room of the text: at 1024px all of it. */
+  @container quickadd (max-width: 60px) {
+    [data-part="quickadd"] > kbd {
+      display: none;
+    }
+  }
+
+  /* A shadow is not painted there. */
+  @media (forced-colors: active) {
+    [data-part="quickadd"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
+  /* ── Result row (Task 292) ── one line: icon, title, and the path, place or reason at the right end. */
+  [data-part="row"] {
+    display: flex;
+    align-items: center;
+    gap: var(--row-gap);
+    height: var(--row-height);
+    padding: 0 var(--row-padding-x);
+    border-radius: var(--row-radius);
+    /* Moved to by key, it clears the cue and the heading above it. */
+    scroll-margin: var(--cue-height) 0;
+    cursor: pointer;
+  }
+
+  /* The rest of a group. */
+  [data-part="row"][data-row="more"] {
+    height: var(--row-more-height);
+    color: hsl(var(--muted-foreground));
+  }
+
+  [data-part="row"][data-row="more"] > [data-slot="row-title"] {
+    font-size: var(--row-more-size);
+    line-height: var(--row-more-leading);
+    font-weight: var(--row-more-weight);
+  }
+
+  [data-part="row"][data-selected] {
+    background-color: hsl(var(--accent));
+    box-shadow: inset 0 0 0 var(--selection-edge-width) hsl(var(--selection-edge));
+  }
+
+  [data-part="row"][data-dim] {
+    cursor: default;
+  }
+
+  [data-part="row"][data-dim] > :is([data-slot="row-icon"], [data-slot="row-title"]) {
+    opacity: var(--disabled-opacity);
+  }
+
+  [data-part="row"] > [data-slot="row-icon"] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--row-tile-size);
+    height: var(--row-tile-size);
+  }
+
+  [data-part="row"] > [data-slot="row-icon"] svg {
+    width: var(--row-icon-size);
+    height: var(--row-icon-size);
+  }
+
+  [data-part="row"] [data-slot="row-tile"] {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 1px solid hsl(var(--border-strong));
+    border-radius: var(--row-tile-radius);
+    background-color: color-mix(in oklab, var(--row-color, hsl(var(--muted))) 35%, hsl(var(--background)));
+  }
+
+  [data-part="row"] > [data-slot="row-title"] {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: var(--field-text-size);
+    line-height: var(--field-text-leading);
+    font-weight: var(--field-text-weight);
+    white-space: pre;
+  }
+
+  [data-part="row"] [data-slot="row-title"] > span {
+    flex: none;
+  }
+
+  [data-part="row"] [data-slot="row-title"] > [data-slot="row-name"] {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Nothing is typed yet. */
+  [data-part="row"] [data-slot="row-name"][data-empty] {
+    color: hsl(var(--placeholder-fg));
+  }
+
+  /* The project holds projects: pressed, it goes in. */
+  [data-part="row"] > [data-slot="row-into"] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    align-self: stretch;
+    width: calc(var(--row-into-size) + 2 * var(--row-padding-x));
+    margin: 0 calc(-1 * var(--row-padding-x));
+    color: hsl(var(--reason-fg));
+    cursor: pointer;
+  }
+
+  [data-part="row"] > [data-slot="row-into"] > svg {
+    width: var(--row-into-size);
+    height: var(--row-into-size);
+  }
+
+  [data-part="row"] > [data-slot="row-into"]:hover {
+    color: hsl(var(--foreground));
+  }
+
+  [data-part="row"] [data-slot="row-title"] strong {
+    font-weight: var(--row-strong-weight);
+  }
+
+  [data-part="row"] [data-slot="row-title"] mark {
+    border-radius: var(--search-mark-radius);
+    background-color: hsl(var(--search-mark-bg));
+    box-shadow: 0 0 0 var(--search-mark-spread) hsl(var(--search-mark-bg));
+    color: hsl(var(--selection-fg));
+  }
+
+  [data-part="row"] > :is([data-slot="row-path"], [data-slot="row-place"]) {
+    display: flex;
+    /* A long title is cut before the place or the reason is. */
+    flex: none;
+    align-items: center;
+    min-width: 0;
+    max-width: var(--row-end-max-width);
+    color: hsl(var(--reason-fg));
+    font-size: var(--reason-text-size);
+    line-height: var(--reason-text-leading);
+    font-weight: var(--reason-text-weight);
+    white-space: pre;
+  }
+
+  [data-part="row"] > [data-slot="row-path"] {
+    font-weight: var(--row-path-weight);
+  }
+
+  [data-part="row"] [data-slot="row-path"] > span,
+  [data-part="row"] [data-slot="row-place"] > b {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-part="row"] [data-slot="row-path"] > i {
+    flex: none;
+    margin: 0 5px;
+    font-style: normal;
+    opacity: 0.8;
+  }
+
+  [data-part="row"] [data-slot="row-place"] > b {
+    color: hsl(var(--foreground));
+    font-weight: var(--row-strong-weight);
+  }
+
+  [data-part="row"] [data-slot="row-place"] > span {
+    flex: none;
+  }
+
+  [data-part="row"] [data-slot="row-place"] > svg {
+    flex: none;
+    width: var(--row-place-icon-size);
+    height: var(--row-place-icon-size);
+    margin-right: 3px;
+    color: hsl(var(--foreground));
+  }
+
+  /* Forced-colours mode replaces the faces of the selected row and of a match. */
+  @media (forced-colors: active) {
+    [data-part="row"][data-selected] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    [data-part="row"][data-dim] > :is([data-slot="row-icon"], [data-slot="row-title"]) {
+      color: GrayText;
+      opacity: 1;
+    }
+
+    [data-part="row"] [data-slot="row-title"] mark {
+      forced-color-adjust: none;
+      background: Mark;
+      box-shadow: 0 0 0 var(--search-mark-spread) Mark;
+      color: CanvasText;
+    }
+  }
+
+  /* ── Overflow cue (Task 292) ── the fade and the pill at the lower edge while more lies below. */
+  [data-part="scroll"] [data-slot="more-cue"] {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: var(--cue-height);
+    padding-bottom: 4px;
+    background-image: linear-gradient(transparent, hsl(var(--background)) 70%);
+    pointer-events: none;
+  }
+
+  [data-part="scroll"] [data-slot="more-cue"] > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cue-gap);
+    padding: var(--cue-padding);
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--background));
+    color: hsl(var(--muted-foreground));
+    font-size: var(--cue-text-size);
+    line-height: var(--cue-text-leading);
+    font-weight: var(--cue-text-weight);
+  }
+
+  [data-part="scroll"] [data-slot="more-cue"] svg {
+    width: var(--cue-text-size);
+    height: var(--cue-text-size);
   }
 
   /* ── Scroll (Task 282) ── */

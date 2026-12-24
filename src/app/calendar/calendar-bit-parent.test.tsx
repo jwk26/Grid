@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render as baseRender, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
@@ -15,6 +15,16 @@ const capturedCallbacks = vi.hoisted(() => ({
 }));
 const calendarData = vi.hoisted(() => ({ nodes: [] as Node[] }));
 
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/calendar/weekly",
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push: vi.fn() }),
+}));
+vi.mock("@/hooks/use-node", async (original) => ({ ...(await original<object>()), useRoutedNode: () => ({ status: "pending", node: null }) }));
+vi.mock("@/lib/db/datastore", () => ({
+  getDataStore: async () => ({ getNode: async (id: string) => ({ ...baseEntities.node, id, title: "Plans", deadline: null }) }),
+  liveRead: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
+}));
 vi.mock("@/components/layout/sidebar", () => ({
   Sidebar: (props: { onBitCreate?: () => void }) => {
     capturedCallbacks.onBitCreate = props.onBitCreate;
@@ -54,6 +64,14 @@ vi.mock("@/components/shared/deadline-conflict-modal", () => ({ DeadlineConflict
 vi.mock("@/components/grid/create-node-dialog", () => ({ CreateNodeDialog: () => null }));
 
 const { default: CalendarLayout } = await import("@/app/calendar/layout");
+const { CreateDialogs } = await import("@/components/grid/create-dialogs");
+
+// The create dialogs live in the one host beside every page (Task 291).
+const withHost = (ui: ReactNode) => <>{ui}<CreateDialogs /></>;
+function render(ui: ReactNode) {
+  const view = baseRender(withHost(ui));
+  return { ...view, rerender: (next: ReactNode) => view.rerender(withHost(next)) };
+}
 
 function node(id: string, title: string, overrides: Partial<Node> = {}): Node {
   return { ...baseEntities.node, id, title, ...overrides };
@@ -64,14 +82,12 @@ const archive = node("archive", "Archive", { systemRole: "archive_view" });
 const work = node("work", "Work");
 
 function openAddBit() {
-  render(
-    <CalendarLayout>
-      <div />
-    </CalendarLayout>,
-  );
+  const page = <CalendarLayout><div /></CalendarLayout>;
+  const { rerender } = render(page);
   act(() => {
     capturedCallbacks.onBitCreate?.();
   });
+  return () => rerender(page);
 }
 
 describe("Calendar Add Bit default parent (R23)", () => {
@@ -110,14 +126,12 @@ describe("Calendar Add Bit default parent (R23)", () => {
 
   it("returns to browsing with Create Bit off when the chosen parent stops passing", () => {
     useCalendarStore.setState({ drillDownPath: [work.id] });
-    openAddBit();
+    const readAgain = openAddBit();
     expect(screen.getByRole("button", { name: "Change" })).toBeInTheDocument();
 
     // Work archived in another tab.
     calendarData.nodes = [inbox, archive];
-    act(() => {
-      useCalendarStore.setState({ isPoolCollapsed: true });
-    });
+    readAgain();
 
     expect(screen.getByText("Browse root nodes")).toBeInTheDocument();
     expect(screen.getByText("Select a parent node to enable creation.")).toBeInTheDocument();
@@ -128,14 +142,12 @@ describe("Calendar Add Bit default parent (R23)", () => {
     const old = node("old", "Old", { archivedAt: 5 });
     calendarData.nodes = [inbox, archive, work, old];
     useCalendarStore.setState({ drillDownPath: [old.id] });
-    openAddBit();
+    const readAgain = openAddBit();
     expect(screen.getByRole("button", { name: "Create Bit" })).toBeDisabled();
 
     // Unarchived in another tab while the dialog is open.
     calendarData.nodes = [inbox, archive, work, { ...old, archivedAt: null }];
-    act(() => {
-      useCalendarStore.setState({ isPoolCollapsed: true });
-    });
+    readAgain();
 
     expect(screen.getByText("Browse root nodes")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Create Bit" })).toBeDisabled();

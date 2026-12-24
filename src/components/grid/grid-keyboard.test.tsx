@@ -17,7 +17,7 @@ vi.setConfig({ testTimeout: 20_000 });
 const push = vi.fn();
 const store = vi.hoisted(() => ({ promoteBitToNode: vi.fn(), getNode: vi.fn(), getBit: vi.fn(), archiveNode: vi.fn(() => Promise.resolve()) }));
 const grid = vi.hoisted(() => ({ nodes: [] as unknown[], bits: [] as unknown[] }));
-vi.mock("next/navigation", () => ({ usePathname: () => "/grid/p", useRouter: () => ({ push }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/grid/p", useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ push }) }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve(store) }));
 vi.mock("@/hooks/use-aging-inputs", () => ({ useAgingInputs: () => new Map() }));
 vi.mock("@/hooks/use-grid-data", () => ({ useGridData: () => ({ ...grid, isLoading: false }) }));
@@ -211,7 +211,7 @@ describe("keys", () => {
   });
 
   it.each([
-    ["the palette", () => useQuickCaptureStore.setState({ activeOverlay: "palette" })],
+    ["the launcher", () => useQuickCaptureStore.setState({ activeOverlay: "launcher" })],
     ["a Bit's task window, which does not hold the focus", () => window.history.replaceState(null, "", "?bit=b1")],
   ])("does nothing while a layer is open over the Grid: %s", (_layer, open) => {
     put({ bits: [bit({ id: "b1" })] });

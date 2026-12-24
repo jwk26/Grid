@@ -51,13 +51,14 @@ import {
   INBOX_BADGE_HIGH_THRESHOLD,
   INBOX_BADGE_WARM_THRESHOLD,
 } from "@/lib/constants";
+import { LAUNCHER_COPY } from "@/lib/copy/launcher";
 import { isDialogLayerOpen } from "@/lib/dialog-layer";
 import { getGridDeleteDropId } from "@/lib/grid-dnd";
 import { returnFocus } from "@/lib/grid-stop";
+import { openLauncher } from "@/lib/launcher-open";
 import { holdToOpenMenu } from "@/lib/touch-hold";
 import { cn } from "@/lib/utils";
 import { useSessionVariant } from "@/lib/auth/use-session-variant";
-import { useSearchStore } from "@/stores/search-store";
 import type { Node } from "@/types";
 
 function DeleteDropTarget() {
@@ -285,6 +286,7 @@ export function Sidebar({
   const router = useRouter();
   const pathname = usePathname();
   const [isChooserOpen, setIsChooserOpen] = useState(false);
+  const isChosen = useRef(false);
   const sessionVariant = useSessionVariant();
   const globalUrgency = useGlobalUrgency();
   const { systemNodes, scratchCount } = useInbox();
@@ -336,8 +338,12 @@ export function Sidebar({
           <PopoverContent
             align="start"
             className="flex w-32 flex-col gap-0.5 rounded-lg border border-border bg-popover p-1 shadow-md"
-            onCloseAutoFocus={(e) => e.preventDefault()}
-            onEscapeKeyDown={() => { (document.activeElement as HTMLElement)?.blur(); }}
+            // Closed without a choice it gives the focus back to the `+`; a dialog that opens takes it.
+            onCloseAutoFocus={(event) => {
+              if (isChosen.current) event.preventDefault();
+              isChosen.current = false;
+            }}
+            onKeyDown={dropKeyRepeats}
             side="right"
             sideOffset={12}
           >
@@ -345,6 +351,7 @@ export function Sidebar({
               type="button"
               className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
               onClick={() => {
+                isChosen.current = true;
                 setIsChooserOpen(false);
                 onNodeCreate?.();
               }}
@@ -356,6 +363,7 @@ export function Sidebar({
               type="button"
               className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
               onClick={() => {
+                isChosen.current = true;
                 setIsChooserOpen(false);
                 onBitCreate?.();
               }}
@@ -381,9 +389,11 @@ export function Sidebar({
         <div className={cn(!onAddClick && "pointer-events-none opacity-40")}>
           <SidebarIconButton
             icon={Plus}
+            data-app-role="add-button"
             isActive={isAddActive}
             label="Add item"
             onClick={onAddClick ?? noop}
+            onKeyDown={dropKeyRepeats}
           />
         </div>
       )}
@@ -394,8 +404,9 @@ export function Sidebar({
           <div className={cn(dragActiveItem && "opacity-40 saturate-50 transition-all duration-150")}>
             <SidebarIconButton
               icon={Search}
-              label="Search"
-              onClick={() => useSearchStore.getState().open()}
+              label={LAUNCHER_COPY.launcher.en}
+              onClick={openLauncher}
+              onKeyDown={dropKeyRepeats}
             />
           </div>
           <div className={cn("relative", dragActiveItem && "opacity-40 saturate-50 transition-all duration-150")}>

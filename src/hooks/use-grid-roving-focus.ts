@@ -43,6 +43,8 @@ type GridKeys<Item extends { id: string; x: number; y: number }> = {
   onTrash: (item: Item) => void;
   /** Opens the menu of the card, or of the empty cell, under it; a busy card opens none. */
   onMenu: (cell: Cell, item: Item | undefined) => void;
+  /** Opens the quick-add field in an empty cell. */
+  onAdd: (cell: Cell) => void;
   /** A card that takes no key but `Enter`, such as one that waits for its promotion. */
   isBusy: (item: Item) => boolean;
   /** The item being dragged: its keys are the drag's. */
@@ -51,7 +53,7 @@ type GridKeys<Item extends { id: string; x: number; y: number }> = {
 
 export function useGridRovingFocus<Item extends { id: string; x: number; y: number }>(
   gridRef: RefObject<HTMLElement | null>,
-  { parentId, itemAt, onOpen, onTrash, onMenu, isBusy, draggedId }: GridKeys<Item>,
+  { parentId, itemAt, onOpen, onTrash, onMenu, onAdd, isBusy, draggedId }: GridKeys<Item>,
 ) {
   const page = gridPage(parentId);
   // The card that was dropped last, the cell it came from and the cell the focus is on for it: the focus
@@ -190,8 +192,7 @@ export function useGridRovingFocus<Item extends { id: string; x: number; y: numb
     if (event.repeat) return;
     if (key === "Enter") {
       dropKeyRepeats(event);
-      // On an empty cell until the launcher phase gives it quick add.
-      if (item === undefined) onMenu(cell, item);
+      if (item === undefined) onAdd(cell);
       else onOpen(item);
     } else if (item !== undefined && !isBusy(item) && wasShown) {
       // After a press by pointer the card has the focus without a sign of it: the first key shows it

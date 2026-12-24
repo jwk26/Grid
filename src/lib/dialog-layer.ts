@@ -1,20 +1,33 @@
+import { isRegisteredDragActive } from "@/hooks/use-escape-layers";
+import { TASK_WINDOW } from "@/lib/grid-stop";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
-import { useSearchStore } from "@/stores/search-store";
+import { useToastAnchorStore } from "@/stores/toast-anchor-store";
+
+const isShown = (layer: Element): boolean => layer.closest('[data-state="closed"]') === null;
 
 /** Whether a dialog or menu is in the page. One that only fades out is not: it, or what holds it, says `closed`. */
 export const isLayerDrawn = (): boolean =>
-  [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], [role="menu"]')].some(
-    (layer) => layer.closest('[data-state="closed"]') === null,
-  );
+  [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], [role="menu"]')].some(isShown);
 
 // A layer above the Grid and its breadcrumb (SPEC §Breadcrumb reveal and Home button, the Escape
-// order): the dialog layer (a dialog, the Bit popup, the palette, the Search overlay, the `+` entry
-// surface, the Scratch modal) or an open menu. Radix layers are in the DOM while open; the others are
-// read from their stores and the URL. While one is open the Grid's keys do nothing either: the Bit
-// popup does not hold the focus, so a key could reach a card behind it.
+// order): the dialog layer (a dialog, the Bit popup, the launcher, the `+` entry surface, the Scratch
+// modal) or an open menu. Radix layers are in the DOM while open; the others are read from their store
+// and the URL. While one is open the Grid's keys do nothing either: the Bit popup does not hold the
+// focus, so a key could reach a card behind it.
 export function isDialogLayerOpen(): boolean {
   if (useQuickCaptureStore.getState().activeOverlay !== null) return true;
-  if (useSearchStore.getState().isOpen) return true;
   if (new URLSearchParams(window.location.search).has("bit")) return true;
   return isLayerDrawn();
 }
+
+/** A popover is a dialog to a screen reader, and a task window has the launcher opened above it. */
+const OPENS_THE_LAUNCHER = `[data-slot="popover-content"], [data-kind="launcher"], ${TASK_WINDOW}`;
+
+/** A modal dialog, a question or a blocking screen, over which `Cmd+K` does nothing (SPEC §Launcher). */
+export const isBlockingLayerOpen = (): boolean =>
+  [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].some(
+    (layer) => isShown(layer) && !layer.matches(OPENS_THE_LAUNCHER),
+  );
+
+/** Whether something is being dragged, on a Grid, the Calendar, the Ideas page or in the task window. */
+export const isDragActive = (): boolean => useToastAnchorStore.getState().dragActive || isRegisteredDragActive();

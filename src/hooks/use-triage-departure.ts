@@ -123,6 +123,21 @@ export function requestActiveTriageDeparture(
   return "performed";
 }
 
+/**
+ * Leaves the inline editor of the Ideas page as a press elsewhere on the page does, which saves it; a
+ * press on a toast takes no focus, so whatever a toast opens calls this first. False while the editor
+ * holds typed text: the page then stays, and the next press finds it saved. An emptied title
+ * cannot be saved and has nothing to lose: once refused (`validation`), it holds nobody.
+ */
+export function leaveInlineEditor(): boolean {
+  const editor = document.querySelector<HTMLElement>(".triage-inline-editor[data-triage-editor-state]");
+  if (editor === null) return true;
+  const isTyped = !["pristine", "validation"].includes(editor.dataset.triageEditorState ?? "");
+  const focused = document.activeElement;
+  if (focused instanceof HTMLElement && editor.contains(focused)) focused.blur();
+  return !isTyped;
+}
+
 function isNonEmptyDraft(draft: string): boolean {
   return draft.length > 0;
 }

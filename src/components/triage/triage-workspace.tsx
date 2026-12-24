@@ -52,8 +52,10 @@ import {
   type CandidateCommandOutcome,
   type CandidateOperationProjection,
 } from "@/hooks/use-staged-candidates";
+import { isIdeaLive, registerIdeaOpener } from "@/hooks/use-open-idea";
 import { useInbox } from "@/hooks/use-inbox";
 import {
+  leaveInlineEditor,
   registerActiveTriageDeparture,
   TriageDepartureContext,
   useTriageDeparture,
@@ -934,6 +936,49 @@ export function TriageWorkspace({ node }: { node: Node }) {
     selectedScratchId,
     setScratchReveal,
   ]);
+
+  // An idea opened by 보기 or the launcher: what a press on its row does.
+  const openIdea = useCallback(
+    (id: string) => {
+      if (!leaveInlineEditor() || operationLock.isLocked() || departure.pendingDestination !== null) return "blocked";
+      // While a removal is told the Pool is inert.
+      if (useTriageStore.getState().externalScratchRemoval !== null) return "blocked";
+      const show = () => {
+        selectScratch(id);
+        setScratchReveal(id, true);
+      };
+      if (useTriageStore.getState().selectedScratchId !== id) {
+        return departure.requestDeparture({ id, kind: "scratch", perform: show });
+      }
+      setScratchReveal(id, true);
+      return "performed";
+    },
+    [departure, operationLock, selectScratch, setScratchReveal],
+  );
+  useEffect(() => registerIdeaOpener(openIdea), [openIdea]);
+
+  // The request that waited for this page.
+  const ideaRequest = useTriageStore((state) => state.ideaRequest);
+  useEffect(() => {
+    if (ideaRequest === null) return;
+    const { id } = ideaRequest;
+    const { clearIdeaRequest, dropExternalScratchRemoval } = useTriageStore.getState();
+    if (scratchPoolActiveIds.includes(id)) {
+      clearIdeaRequest();
+      if (operationLock.isLocked()) return;
+      // Another tab removed the last selected idea meanwhile: the asked one takes its place.
+      dropExternalScratchRemoval();
+      openIdea(id);
+      return;
+    }
+    let current = true;
+    void isIdeaLive(id, node.id).then((isLive) => {
+      if (current && !isLive) clearIdeaRequest();
+    });
+    return () => {
+      current = false;
+    };
+  }, [ideaRequest, node.id, openIdea, operationLock, scratchPoolActiveIds]);
 
   useEffect(() => {
     if (

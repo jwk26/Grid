@@ -1,3 +1,5 @@
+import { comparable } from "@/lib/utils/text-match";
+import type { Language } from "@/lib/locale/language";
 import {
   addBreakdownCommandSchema,
   archiveScratchCommandSchema,
@@ -268,7 +270,7 @@ export type SupabaseStoreOptions = Readonly<{
   /** True while the connection state is offline: ordinary writes are then not sent (F18). */
   isOffline?: () => boolean;
   /** Told once for each write attempt that the offline gate stopped. */
-  reportOffline?: () => void;
+  reportOffline?: (language?: Language) => void;
 }>;
 
 export function createSupabaseStore(
@@ -385,8 +387,9 @@ export function createSupabaseStore(
   };
 
   const searchAll = async (query: string): Promise<SearchResult[]> => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) return [];
+    const sought = comparable(query);
+    if (sought === "") return [];
+    const matches = ({ title }: { title: string }) => comparable(title).includes(sought);
     const allNodes = nodes();
     const allBits = bits();
     const activeBitIds = new Set(allBits.filter(isActive).map((bit) => bit.id));
@@ -395,26 +398,29 @@ export function createSupabaseStore(
     const results: SearchResult[] = [];
 
     for (const node of allNodes) {
-      if (isActive(node) && node.title.toLowerCase().includes(normalized)) {
-        results.push({ type: "node", item: node, parentPath: buildNodeTitlePath(node.parentId, nodesById) });
+      if (isActive(node) && node.systemRole === null && matches(node)) {
+        results.push({ type: "node", item: node, mtime: node.mtime, parentPath: buildNodeTitlePath(node.parentId, nodesById) });
       }
     }
     for (const bit of allBits) {
-      if (isActive(bit) && bit.title.toLowerCase().includes(normalized)) {
+      if (isActive(bit) && matches(bit)) {
+        const isScratch = nodesById.get(bit.parentId)?.systemRole === "inbox";
         results.push({
-          type: "bit",
+          type: isScratch ? "scratch" : "bit",
           item: bit,
-          parentPath: buildNodeTitlePath(bit.parentId, nodesById),
+          mtime: bit.mtime,
+          parentPath: isScratch ? [] : buildNodeTitlePath(bit.parentId, nodesById),
           parentNodeId: bit.parentId,
         });
       }
     }
     for (const chunk of chunks()) {
-      if (!activeBitIds.has(chunk.parentId) || !chunk.title.toLowerCase().includes(normalized)) continue;
+      if (!activeBitIds.has(chunk.parentId) || !matches(chunk)) continue;
       const parentBit = bitsById.get(chunk.parentId);
       results.push({
         type: "chunk",
         item: chunk,
+        mtime: parentBit?.mtime ?? 0,
         parentPath: parentBit ? [...buildNodeTitlePath(parentBit.parentId, nodesById), parentBit.title] : [],
         parentBitId: chunk.parentId,
         grandparentNodeId: parentBit?.parentId,
@@ -577,9 +583,10 @@ export function createSupabaseStore(
     effects: readonly PendingEffect[] = [],
     failure: WriteFailure | null = null,
     isKept: ((rows: AccountView) => boolean) | null = effects.length > 0 ? effectsKept(effects) : null,
+    offlineLanguage?: Language,
   ): Promise<Envelope> => {
     if (storeOptions.isOffline?.()) {
-      storeOptions.reportOffline?.();
+      storeOptions.reportOffline?.(offlineLanguage);
       throw markReported(new WriteOfflineError());
     }
     const sendRequest = () => call(client());
@@ -678,7 +685,7 @@ export function createSupabaseStore(
   const ordinary: Pick<DataStore, OrdinaryWriteKey> = {
     createNode: async (data, options) => {
       const parsed = createNodeSchema.parse(data);
-      const id = crypto.randomUUID();
+      const id = options?.id ?? crypto.randomUUID();
       const now = Date.now();
       const record: Node = {
         ...parsed,
@@ -700,6 +707,8 @@ export function createSupabaseStore(
         nodeAbout(id),
         [{ kind: "create", table: "nodes", record }],
         createFailure(parsed.title, options),
+        undefined,
+        options?.language,
       );
       return nodeFromRow(upserted(envelope, "nodes", id) as never);
     },
@@ -782,6 +791,8 @@ export function createSupabaseStore(
         bitAbout(id),
         [{ kind: "create", table: "bits", record }],
         createFailure(parsed.title, options),
+        undefined,
+        options?.language,
       );
       return bitFromRow(upserted(envelope, "bits", id) as never);
     },

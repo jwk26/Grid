@@ -1,7 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { isEscapeLayerOpen, useEscapeLayer } from "@/hooks/use-escape-layers";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
-import { useSearchStore } from "@/stores/search-store";
 import {
   act,
   cleanup,
@@ -3161,7 +3160,7 @@ describe("HierarchyExplorer Task 151 dedicated search and reveal", () => {
   });
 
   it.each([
-    ["Search", () => useSearchStore.getState().open(), () => useSearchStore.getState().close()],
+    ["the launcher", () => useQuickCaptureStore.getState().openLauncher(null), () => useQuickCaptureStore.getState().closeAll()],
     ["the + surface", () => useQuickCaptureStore.setState({ activeOverlay: "entry" }), () => useQuickCaptureStore.setState({ activeOverlay: null })],
   ])("leaves Esc to %s, which has no dialog role, and its own search open", (_name, open, close) => {
     explorerSearchState.mode = "active";

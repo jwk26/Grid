@@ -58,6 +58,16 @@
 
 **A field that saves when it is left has three more ends:** its window closing, a refusal, and a newer text typed while the answer is open. A half-typed title was lost on `Esc`, and an older text came back over a newer one → keep what was typed, with whether it was sent, until the answer comes, and test two saves that overlap. *(Phase 60, Task 290)*
 
+**A layer drawn above the page must yield when the page opens a question of its own.** A late answer on the Ideas page asked under the open launcher, and the next key answered it unseen → test each new overlay with a late answer that asks, and with a key typed just as the question appears. *(Phase 61, Task 292)*
+
+**A late answer that opens something meets whatever is on its way.** The quick-add field that came back after a refusal met a press in progress, a page change and a layer still fading out, and sent its text a second time by itself → test the answer arriving in the middle of each. *(Phase 61, Task 295)*
+
+**A press on a toast takes no focus, so nothing it opens may count on a field's blur to save.** 열기 dropped a half-typed edit on the Ideas page → whatever a toast opens leaves the open editor first (`leaveInlineEditor`). *(Phase 61, Task 291)*
+
+**A row or layer that goes at a click has the second press of a double click on its way.** It made a task in a project nobody chose, and opened the card behind the closed launcher → double-click every row of a new list, with a card and an empty cell behind it, and check that a double click in its field still selects a word. *(Phase 61, Task 293)*
+
+**Never keep a module's `let` in a `const` inside a component or hook for use after an `await`.** The React Compiler takes it for a constant and moves the read to where the value is used, so "still the same visit" was always true in the app, while every test, which runs uncompiled code, passed → read it by a call (`const currentVisit = () => visit`), and check such a guard in the browser or in the compiler's output. *(Phase 61, Task 295, found at the close)*
+
 ---
 
 ## Radix UI
@@ -162,6 +172,8 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **A catalog specimen drawn outside a library's container does not prove the real one.** The toast specimen looked right while sonner's own stack changed its font and width → check each library-rendered part once in its real container. *(Phase 57, Task 282)*
 
 **A toast read right after the press can be read one frame early, before `sonner` redraws.** → wait for the next text, or read the request count, before calling it a defect. *(Phase 60, Task 286)*
+
+**Press every part of a field's box, and check a small part with text in it.** A press beside the text of the quick-add field took the focus to nothing, and at 1024×768 its `↵` left a typed title 4px, which the empty field did not show → double-click what opens it, and look at it filled at the smallest window. *(Phase 61, Task 294)*
 
 ---
 

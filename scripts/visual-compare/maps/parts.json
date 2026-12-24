@@ -286,6 +286,41 @@
         1920
       ]
     },
+    "toast-created": {
+      "board": "#/toast/default/created",
+      "main": "/dev/parts/menus",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "toast-created",
+        "toast-created-icon",
+        "toast-created-text",
+        "toast-created-close"
+      ],
+      "boardWidths": [
+        1920
+      ]
+    },
+    "toast-created-in": {
+      "board": "#/toast/default/created-in",
+      "main": "/dev/parts/menus",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "toast-created-in",
+        "toast-created-in-icon",
+        "toast-created-in-text",
+        "toast-created-in-action",
+        "toast-created-in-close"
+      ],
+      "boardWidths": [
+        1920
+      ]
+    },
     "status-loading": {
       "board": "#/states/default/loading",
       "main": "/dev/parts/status",
@@ -1428,6 +1463,139 @@
         "limit": 1
       },
       "parent": "toast-undoing"
+    },
+    {
+      "name": "toast-created",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=toast-created] [data-surface=toast]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "toast-created-icon",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-ic",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-toast-icon]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-created"
+    },
+    {
+      "name": "toast-created-text",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-msg",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=toast-text]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-created"
+    },
+    {
+      "name": "toast-created-close",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-x",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=close]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-created"
+    },
+    {
+      "name": "toast-created-in",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=toast-created-in] [data-surface=toast]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "toast-created-in-icon",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-ic",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-toast-icon]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-created-in"
+    },
+    {
+      "name": "toast-created-in-text",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-msg",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=toast-text]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-created-in"
+    },
+    {
+      "name": "toast-created-in-action",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-act",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=button]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-created-in"
+    },
+    {
+      "name": "toast-created-in-close",
+      "kind": "chrome",
+      "board": {
+        "selector": ".mn-toast-x",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=close]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "parent": "toast-created-in"
     },
     {
       "name": "item-menu",

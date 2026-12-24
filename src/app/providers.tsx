@@ -4,12 +4,12 @@ import dynamic from "next/dynamic";
 import { Suspense, useEffect } from "react";
 import type { ReactNode } from "react";
 import { BitDetailPopup } from "@/components/bit-detail/bit-detail-popup";
+import { CreateDialogs } from "@/components/grid/create-dialogs";
 import { AppToaster } from "@/components/feedback/app-toaster";
 import { AppFrame } from "@/components/layout/app-frame";
 import { AppThemeProvider } from "@/components/layout/app-theme-provider";
 import { ColorThemeProvider } from "@/components/layout/color-theme-provider";
 import { LanguageProvider } from "@/components/layout/language-provider";
-import { SearchOverlay } from "@/components/layout/search-overlay";
 import { QuickCaptureOverlays } from "@/components/quick-capture/quick-capture-overlays";
 import { getConnectionMonitor } from "@/lib/db/connection";
 import { useTrashAutoCleanup } from "@/hooks/use-trash-auto-cleanup";
@@ -57,11 +57,10 @@ export default function Providers({
               <QuickCaptureOverlays />
             </Suspense>
             <Suspense>
-              <BitDetailPopup />
+              <CreateDialogs />
             </Suspense>
-            {/* After the task window, which it can be opened over. */}
             <Suspense>
-              <SearchOverlay />
+              <BitDetailPopup />
             </Suspense>
           </AppFrame>
           <AppToaster />

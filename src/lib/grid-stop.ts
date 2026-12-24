@@ -16,10 +16,36 @@ export const gridCell = ({ page, x, y }: PageCell): Element | null =>
 /** Whether nothing has the focus: a window that closes with motion gives it back late, when another may have it. */
 export const isFocusFree = (): boolean => document.activeElement === null || document.activeElement === document.body;
 
-/** Gives the focus back to what opened a window, or to the Grid's stop when that is gone. */
+/** The sidebar's `+`, which gets the focus back from its surface. */
+export const ADD_BUTTON = '[data-app-role="add-button"]';
+
+export function focusAddButton(): void {
+  document.querySelector<HTMLElement>(ADD_BUTTON)?.focus({ preventScroll: true });
+}
+
+export const TASK_WINDOW = '[data-app-role="task-window"]';
+
+/** Gives the focus back to what opened a window, or when that is gone to the open task window or the Grid's stop. */
 export function returnFocus(opener: Element | null): void {
-  const target = opener?.isConnected ? opener : document.querySelector(`${GRID_STOP}[tabindex="0"]`);
+  const target = opener?.isConnected
+    ? opener
+    : (document.querySelector(TASK_WINDOW) ?? document.querySelector(`${GRID_STOP}[tabindex="0"]`));
   if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+}
+
+// The project in view was chosen while a task window lay over its Grid: the window goes, and the Grid's stop
+// takes the focus then.
+let isGridWanted = false;
+
+export function wantGridAfterWindow(): void {
+  isGridWanted = true;
+}
+
+/** Whether the task window that closed was closed for the Grid under it. */
+export function takeGridAfterWindow(): boolean {
+  const mine = isGridWanted;
+  isGridWanted = false;
+  return mine;
 }
 
 // A Node opened with `Enter` puts the focus on its own Grid's stop, once, when that Grid is drawn
@@ -30,6 +56,9 @@ let entry: { from: string | null; to: string } | null = null;
 export function enterGrid(from: string | null, to: string): void {
   entry = { from, to };
 }
+
+/** Whether a Grid is on its way that will take the focus. */
+export const isGridEntryWanted = (): boolean => entry !== null;
 
 /** Whether the Grid being drawn was opened with `Enter`; the wish ends with any Grid but the one it began on. */
 export function takeGridEntry(parentId: string | null): boolean {

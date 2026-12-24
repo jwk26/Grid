@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EntrySurface } from "./entry-surface";
@@ -33,7 +33,7 @@ afterEach(() => {
 });
 
 describe("EntrySurface", () => {
-  it("renders scratch, create actions, and a non-interactive command palette hint", () => {
+  it("renders scratch, create actions, and a non-interactive launcher hint", () => {
     render(
       <EntrySurface
         canCreateNode={true}
@@ -48,12 +48,12 @@ describe("EntrySurface", () => {
     expect(screen.getByRole("button", { name: "New Scratch" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "New Node" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "New Bit" })).toBeInTheDocument();
-    expect(screen.getByText("Command palette").closest("div")).toHaveAttribute(
+    expect(screen.getByText("Launcher").closest("div")).toHaveAttribute(
       "aria-hidden",
       "true",
     );
     expect(screen.getByText("⌘K")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /command palette/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /launcher/i })).not.toBeInTheDocument();
   });
 
   it("omits the node row when node creation is unavailable", () => {
@@ -101,6 +101,31 @@ describe("EntrySurface", () => {
     fireEvent.mouseDown(screen.getByRole("button", { name: "New Bit" }));
 
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives the focus back to the + when it closes without a choice, unless a press took it elsewhere", async () => {
+    const props = { canCreateNode: true, onClose: vi.fn(), onCreateBit: vi.fn(), onCreateNode: vi.fn(), onScratch: vi.fn(), open: true };
+    render(
+      <>
+        <button data-app-role="add-button" type="button">Add item</button>
+        <button type="button">Outside</button>
+        <EntrySurface {...props} />
+      </>,
+    );
+    const add = screen.getByRole("button", { name: "Add item" });
+    screen.getByRole("button", { name: "New Bit" }).focus();
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => expect(add).toHaveFocus());
+
+    fireEvent.mouseDown(screen.getByRole("button", { name: "Outside" }));
+    screen.getByRole("button", { name: "Outside" }).focus();
+    await new Promise((done) => setTimeout(done, 5));
+    expect(screen.getByRole("button", { name: "Outside" })).toHaveFocus();
+
+    // Its own button closes it by its click.
+    props.onClose.mockClear();
+    fireEvent.mouseDown(add);
+    expect(props.onClose).not.toHaveBeenCalled();
   });
 
   it("stays open on a press in the toast stack above it", () => {

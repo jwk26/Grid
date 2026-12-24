@@ -53,7 +53,6 @@
 
   /* ── Container — generates max-w-* utilities ── */
   --container-bit-detail: var(--bit-detail-max-width);
-  --container-search-overlay: var(--search-overlay-width);
   --container-calendar-pool: var(--calendar-pool-width);
 
   /* ── Border Radius — generates rounded-* utilities ── */
@@ -186,7 +185,6 @@
   --sidebar-collapsed-width: 0rem;
   --bit-detail-max-width: 40rem;
   --bit-detail-max-height: 85vh;
-  --search-overlay-width: 36rem;
 
   /* Page Background (distinct from --background card surface) */
   --page-bg: #f4f3ee; /* a full colour: body, color-mix() and the bridge read it as one */
@@ -256,6 +254,7 @@
   --veil-blur: 3px;
   --alert-veil-bg: 60 3.6% 11%; /* behind a confirm: ink, no blur; probe trash/empty-dlg, ideas/trash-confirm, grid/home-qa-ask-esc (Task 281) */
   --alert-veil-opacity: 0.32;
+  --notice-veil-blur: 4px; /* behind the deepest-level notice; probe grid/project-deep-tip (Task 295) */
   /* Text */
   --body-fg: 50 4.5% 25.9%; /* #45443f */
   --placeholder-fg: 48 4.6% 42.4%; /* #716f67, DP-VIS-01 1 */
@@ -343,6 +342,48 @@
   --menu-key-size: 10.5px; --menu-key-leading: 16px; --menu-key-weight: 500; /* key chip; probe menu/node-point (Task 287) */
   --menu-key-padding: 0 5px;
   --menu-key-radius: 4px;
+  /* The launcher, its rows and the overflow cue (Task 292; probes launcher/open, launcher/find, launcher/typing) */
+  --launcher-width: 640px;
+  --launcher-top: 12vh;
+  --launcher-max-height: 560px;
+  --launcher-input-height: 56px;
+  --launcher-input-size: 17px; --launcher-input-leading: 24px; --launcher-input-weight: 500;
+  --launcher-input-padding: 0 14px 0 18px;
+  --launcher-heading-padding: 8px 10px 4px;
+  --launcher-empty-padding: 10px 16px 5px;
+  --launcher-footer-height: 40px;
+  --launcher-footer-padding: 0 18px;
+  --launcher-footer-gap: 16px;
+  --row-height: 38px;
+  --row-padding-x: 10px;
+  --row-radius: 6px;
+  --row-gap: 10px;
+  --row-icon-size: 18px;
+  --row-tile-size: 24px;
+  --row-tile-radius: 5px;
+  --row-path-weight: 400;
+  --row-end-max-width: 55%;
+  --row-more-height: 32px;
+  --row-more-size: 13px; --row-more-leading: 16.9px; --row-more-weight: 600;
+  --row-strong-weight: 700;
+  --row-place-icon-size: 12px;
+  --search-mark-radius: 2px;
+  --search-mark-spread: 1px;
+  --row-into-size: 16px; /* probe launcher/chip-parent (Task 293) */
+  --place-gap: 4px; /* the way back inside a project, over the parent list (Task 293) */
+  --chip-height: 26px; /* the launcher's chips; probes launcher/chip, launcher/chip-parent (Task 293) */
+  --chip-gap: 6px; --chip-icon-gap: 5px; --chip-icon-size: 14px;
+  --chip-max-width: 220px; --chip-input-min-width: 170px;
+  --chip-padding: 0 9px; --chip-action-padding: 0 8px 0 6px;
+  --chip-size: 12.5px; --chip-leading: 16.25px; --chip-weight: 700; --chip-title-weight: 600;
+  --key-size: 11px; --key-weight: 600;
+  --key-height: 20px;
+  --key-padding: 0 5px;
+  --key-radius: 4px;
+  --cue-height: 34px;
+  --cue-gap: 2px;
+  --cue-padding: 0 10px;
+  --cue-text-size: 11px; --cue-text-leading: 16px; --cue-text-weight: 700;
   --more-size: 24px; /* the card's `…`; probes menu/open-dots, menu/span-s1-dots (Task 287) */
   --more-inset: 3px;
   --more-radius: 6px;
@@ -351,6 +392,16 @@
   --cell-mark: 53 3.8% 46.5%; /* #7b7a72 */
   --cell-open-bg: hsl(var(--foreground) / 0.035); /* an empty cell whose menu is open; probes menu/cell-l0-point, menu/cell-l1-keys (Task 289) */
   --cell-open-mark: hsl(52.5 3.7% 42% / 0.7); /* its `+`, #6f6e67 at 0.7 */
+  --cell-hover-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M5 12h14M12 5v14'/%3E%3C/svg%3E"); /* the same `+`, for the cell under the pointer (Task 294) */
+  /* the quick-add field; probes grid/home-qa-*, grid/project-qa-* (Task 294) */
+  --quickadd-gap: 6px;
+  --quickadd-padding: 0 8px 0 9px;
+  --quickadd-radius: 8px;
+  --quickadd-ring: inset 0 0 0 1.5px hsl(var(--ring)), inset 0 0 0 4px hsl(var(--selection-bg));
+  --quickadd-text-size: 13px; --quickadd-text-leading: 20px; --quickadd-text-weight: 600; --quickadd-placeholder-weight: 500;
+  --quickadd-fade: 14px;
+  --quickadd-reason-gap: 4px; --quickadd-reason-padding: 5px 9px; --quickadd-reason-radius: 6px; --quickadd-reason-size: 12px; --quickadd-reason-leading: 16px;
+  --quickadd-key-width: 20px; --quickadd-key-height: 18px; --quickadd-key-size: 14px; --quickadd-key-leading: 18px; --quickadd-key-weight: 400; --quickadd-key-radius: 4px;
   --menu-separator-margin: 5px 2px; /* probe menu/bit-danger (Task 282) */
   --menu-danger-hot-bg: color-mix(in srgb, hsl(var(--destructive)) 9%, hsl(var(--popover))); /* probe menu/bit-danger (Task 282) */
   --toast-max-width: 400px;
@@ -628,6 +679,51 @@
 /* The empty cell whose menu is open: the focus is in the menu, so no ring. */
 [data-grid-cell][data-menu-open] > .theme-grid-line {
   background-color: var(--cell-open-bg);
+}
+
+/* The empty cell under a mouse (Task 294): the same face and `+`, by CSS alone, since an element for each of
+   the 162 cells makes the Grid slower to draw. Not in a drag, nor while a quick-add field is open, when a
+   press there only closes the field; the focused cell draws its own `+`. */
+[data-grid-cell][data-hot] > .theme-grid-line {
+  background-color: var(--cell-open-bg);
+}
+
+[data-grid-cell][data-hot]:not(:focus-visible, [data-menu-open]) > .theme-grid-line::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: var(--cell-mark-size);
+  height: var(--cell-mark-size);
+  margin: auto;
+  background-color: var(--cell-open-mark);
+  mask: var(--cell-hover-mark) center / contain no-repeat;
+}
+
+@media (hover: hover) {
+  [data-grid-host]:not([data-dragging], :has(> [data-part="quickadd"])) [data-grid-cell][data-grid-stop=""]:hover > .theme-grid-line {
+    background-color: var(--cell-open-bg);
+  }
+
+  [data-grid-host]:not([data-dragging], :has(> [data-part="quickadd"]))
+    [data-grid-cell][data-grid-stop=""]:hover:not(:focus-visible, [data-menu-open])
+    > .theme-grid-line::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: var(--cell-mark-size);
+    height: var(--cell-mark-size);
+    margin: auto;
+    background-color: var(--cell-open-mark);
+    mask: var(--cell-hover-mark) center / contain no-repeat;
+  }
+}
+
+/* A mask shows its background, which this mode paints in the page's colour. */
+@media (forced-colors: active) {
+  [data-grid-cell] > .theme-grid-line::before {
+    forced-color-adjust: none;
+    background-color: CanvasText !important;
+  }
 }
 
 [data-grid-cell][data-grid-stop]:is(:focus-visible, [data-menu-open]) [data-slot="cell-focus-mark"] {

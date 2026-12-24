@@ -7,7 +7,7 @@ import { useLayoutEffect } from "react";
 // waiting for a layer's own handler to call `preventDefault`: the owner decides before any
 // `document` listener has closed a layer, so an open layer always counts, locked or not.
 
-export type EscapeLayerKind = "layer" | "triage-drag";
+export type EscapeLayerKind = "layer" | "triage-drag" | "step-drag";
 
 const open = new Map<symbol, EscapeLayerKind>();
 
@@ -24,6 +24,12 @@ export function escapeLayerCount(): number {
 /** Whether a Triage drag is active. While it is, only the drag cancels: no other layer closes. */
 export function isTriageDragActive(): boolean {
   for (const kind of open.values()) if (kind === "triage-drag") return true;
+  return false;
+}
+
+/** Whether a drag that registers here is active: the Ideas page's, or a step's in the task window. */
+export function isRegisteredDragActive(): boolean {
+  for (const kind of open.values()) if (kind !== "layer") return true;
   return false;
 }
 

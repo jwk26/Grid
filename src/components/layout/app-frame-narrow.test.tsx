@@ -235,7 +235,7 @@ describe("the narrow-window notice", () => {
         const escape = (event: KeyboardEvent) => event.key === "Escape" && onEscape();
         const palette = (event: KeyboardEvent) => event.key === "k" && event.metaKey && onPalette();
         document.addEventListener("keydown", escape);
-        // Registered after AppFrame's own listener, as the command palette's is.
+        // Registered after AppFrame's own listener, as the launcher's is.
         window.addEventListener("keydown", palette, { capture: true });
         return () => {
           document.removeEventListener("keydown", escape);

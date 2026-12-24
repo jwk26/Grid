@@ -77,6 +77,7 @@ export function ChunkItem({ chunk, isDraggable, showConnector, onToggle, onEdit,
             isComplete ? "bg-primary" : "border-2 border-muted-foreground/40",
           )}
           role="checkbox"
+          data-step-id={chunk.id}
           aria-checked={isComplete}
           aria-label={`Mark "${chunk.title}" as ${isComplete ? "incomplete" : "complete"}`}
           tabIndex={0}

@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isEscapeLayerOpen, useEscapeLayer } from "@/hooks/use-escape-layers";
 import { resolveEscape, useBreadcrumbReveal, useEscapeOrder } from "@/hooks/use-breadcrumb-reveal";
+import { closeQuickAdd, openQuickAdd } from "@/stores/quick-add-store";
 
 type Props = { enabled: boolean; nodeId: string | null; dragging: boolean };
 
@@ -38,6 +39,13 @@ describe("useBreadcrumbReveal", () => {
     expect(result.current.landing).toBe(true);
     advance(600);
     expect(result.current.landing).toBe(false);
+  });
+
+  it("folds when a quick-add field opens, which could lie under it", () => {
+    const { result } = setup();
+    act(() => openQuickAdd({ page: "n1", x: 0, y: 0 }));
+    expect(result.current.phase).toBe("folding");
+    act(() => closeQuickAdd());
   });
 
   it("stays hidden where there is no breadcrumb", () => {
@@ -323,6 +331,12 @@ describe("useEscapeOrder", () => {
     expect(calls.focusHome).toHaveBeenCalledOnce();
     expect(calls.hide).toHaveBeenCalledOnce();
     expect(calls.focusHome.mock.invocationCallOrder[0]).toBeLessThan(calls.hide.mock.invocationCallOrder[0]);
+  });
+
+  it("does not go on with a held key, which may have closed a layer", () => {
+    const calls = mount();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, repeat: true }));
+    expect(calls.hide).not.toHaveBeenCalled();
   });
 
   it("does nothing while a dialog layer is open, during a drag or while the picker is held", () => {

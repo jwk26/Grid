@@ -1,5 +1,6 @@
 import { APP_NAME } from "@/lib/constants";
 import type { Language } from "@/lib/locale/language";
+import { settleParticle } from "@/lib/locale/particles";
 import { defineCopy, fill, fillName, pickCopy } from "./resource";
 
 // Toast, app-state and blocking copy (SPEC §Feedback copy). Later tasks add
@@ -486,4 +487,87 @@ export const PROMOTE_TOAST_ROWS: Readonly<Record<string, keyof PromoteToastCopy>
 export function promoteFailedRow(language: Language) {
   const { failed } = pickCopy(PROMOTE_TOAST_COPY, language);
   return { key: "promote-failed", tone: "failure", single: (title: string) => fillName(failed, title) } satisfies ToastRow<[string]>;
+}
+
+// What a create raises (Phase 61, Task 291; SPEC §Toasts, Create toasts), always in the device
+// language and under its own keys, so no row merges with today's English ones.
+export interface CreateToastCopy {
+  created: string;
+  createdIn: string;
+  ideaAdded: string;
+  viewIdea: string;
+  failed: string;
+  failedMany: string;
+  unsettled: string;
+  taskLimit: string;
+  projectLimit: string;
+  offline: string;
+}
+
+export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
+  created: { ko: "'{이름}'을(를) 만들었어요", en: "Created '{name}'" },
+  createdIn: { ko: "'{이름}'을(를) {이름}에 만들었어요", en: "Created '{name}' in {name}" },
+  ideaAdded: { ko: "'{이름}'을(를) 아이디어에 적었어요", en: "Added '{name}' to Ideas" },
+  viewIdea: { ko: "보기", en: "View" },
+  failed: { ko: "'{이름}'을(를) 만들지 못했어요.", en: "Couldn't create '{name}'." },
+  failedMany: { ko: "{n}개를 만들지 못했어요.", en: "Couldn't create {n} items." },
+  unsettled: { ko: "'{이름}'이(가) 저장됐는지 확인하지 못했어요.", en: "Couldn't confirm that '{name}' was saved." },
+  taskLimit: {
+    ko: "'{이름}'을(를) 만들지 못했어요. 할 일이 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.",
+    en: "Couldn't create '{name}'. You're out of room for tasks. Delete some and empty the Trash.",
+  },
+  projectLimit: {
+    ko: "'{이름}'을(를) 만들지 못했어요. 프로젝트가 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.",
+    en: "Couldn't create '{name}'. You're out of room for projects. Delete some and empty the Trash.",
+  },
+  offline: {
+    ko: "네트워크가 연결되어 있지 않아 내용을 저장할 수 없어요",
+    en: "You're offline, so your changes can't be saved",
+  },
+});
+
+/** The copy table's row of each key (`copy-table.test.ts`). */
+export const CREATE_TOAST_ROWS: Readonly<Record<string, keyof CreateToastCopy>> = {
+  "알림-6": "created",
+  "알림-7": "createdIn",
+  "런처-8": "ideaAdded",
+  "런처-9": "viewIdea",
+  "알림-13": "failed",
+  "알림-14": "failedMany",
+  "알림-16": "unsettled",
+  "상태-42": "taskLimit",
+  "알림-15": "projectLimit",
+  "상태-41": "offline",
+};
+
+/** The toast rows of a create in one language. */
+export function createToastRows(language: Language) {
+  const copy = pickCopy(CREATE_TOAST_COPY, language);
+  return {
+    /** The item is in the Grid on screen: a repeat shows the newest name. */
+    created: { key: "created", tone: "success", single: (title: string) => fillName(copy.created, title) },
+    /** `place`: the title of the Node whose Grid holds it, or Home. */
+    createdIn: {
+      key: "created-in",
+      tone: "success",
+      single: (title: string, place: string) =>
+        fill(settleParticle(copy.createdIn, title), { 이름: [title, place], name: [title, place] }),
+    },
+    ideaAdded: { key: "idea-added", tone: "success", single: (title: string) => fillName(copy.ideaAdded, title) },
+    failed: {
+      key: "create-failed",
+      tone: "failure",
+      single: (title: string) => fillName(copy.failed, title),
+      counted: (count: number) => fill(copy.failedMany, { n: count }),
+    },
+    /** Neither the answer nor the read after it came: the item may be there. */
+    unsettled: { key: "create-unsettled", tone: "warning", single: (title: string) => fillName(copy.unsettled, title) },
+    accountLimit: {
+      key: "create-limit",
+      tone: "failure",
+      // No number: the limits are far off and nobody plans by them; what helps is how to make room. Trash counts.
+      single: (title: string, kind: "node" | "bit") => fillName(kind === "node" ? copy.projectLimit : copy.taskLimit, title),
+    },
+    offline: { key: "create-offline", tone: "warning", glyph: "wifi-off", single: () => copy.offline },
+  } satisfies Record<string, ToastRow<never[]>>;
 }

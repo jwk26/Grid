@@ -294,11 +294,14 @@ of the token table below; nothing is guessed ahead of the measurement.
   (`launcher/typing`). A project's row carries `data-c`. The parent list and,
   later, the Ideas page's Explorer search use the same row.
 - **The chips:** `data-part="chip"` with `data-kind` `action` (selected
-  colours), `title` or `field` (probes `launcher/chip`,
-  `launcher/chip-parent`).
+  colours) or `title` (probes `launcher/chip`, `launcher/chip-parent`), in
+  `launcher-chips` before the input. A chip is a finished answer: the board's
+  third one, 상위 프로젝트, is not built (user, 2026-12-24). The parent
+  list's row has `row-into` (the `›`, pressed to go in); inside a project the
+  line `parent-place` stands over the list.
 - **The overflow cue:** `data-more` on the scroll part: the fade and the pill
   아래에 더 있어요 at the lower edge while more lies below (probe
-  `launcher/typing`). One shared part; later lists reuse it.
+  `launcher/typing`). One shared part (`ui/overflow-cue.tsx`); later lists reuse it.
 - **The empty cell under the pointer** (`data-hot`: a faint face and a `+`;
   probes `grid/home-cell-hover`, `grid/project-cell-hover`) and the quick-add
   field, `data-part="quickadd"`: the cell-high field with its ring and the small
@@ -418,7 +421,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--dialog-padding`, `--confirm-padding`, `--account-padding` | Dialog padding per kind | 24px (today's, kept; Task 281); 24px 24px 20px 24px; 24px 28px | inv. x3; probe `account/signed` | |
 | `--dialog-width` | A dialog with no kind | 512px (today's, kept; Task 281) | — | |
 | `--close-size` | A dialog's close part | 30px | probe `create/bit-new` (Task 281) | |
-| `--grid-confirm-width`, `--confirm-width`, `--create-width`, `--account-width` | Dialog widths (the task window keeps `--bit-detail-max-width` 40rem) | 420px, 480px, 520px, 560px | inv. x3, x4, 7, x6 | |
+| `--grid-confirm-width`, `--confirm-width`, `--create-width`, `--account-width` | Dialog widths (the task window keeps `--bit-detail-max-width` 40rem) | 420px, 480px, 520px, 560px; the first by `data-width="grid"` on an alert: the quick-add question and the deepest-level notice (Task 295) | inv. x3, x4, 7, x6 | |
 | `--menu-width`, `--menu-padding`, `--menu-row-height`, `--menu-row-padding` | Menu | 260px, 6px, 36px, 7px 10px | inv. 5; probe `menu/node-point` | |
 | `--menu-width-one-row` | A one-row menu's minimum (`--menu-width` is the minimum of a menu of two rows or more) | 8rem (128px, today's) | user, 2026-12-20, Task 282 Q4 C: today's one-row menus keep their width; from Phase 60 those are a built-in Node's (Open), in the sidebar (and on a Grid until Phase 62), and an empty cell's with one row | |
 | `--menu-icon-size`, `--menu-icon-gap`, `--menu-separator-margin` | Menu item icon, icon to label, separator | 16px, 12px, 5px 2px | probe `menu/node-point`, `menu/bit-danger` (Task 282) | |
@@ -427,6 +430,25 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--more-size`, `--more-inset`, `--more-radius`, `--more-icon-size` | A card's `…` (`data-part="more"`): hit area, distance from the card's corner, radius, icon (stroke 2.4). On today's Bit card, whose priority and title end stand in that corner, the priority hides while the `…` shows and the `…` has `--accent` under it, close to the hot card's look (user, 2026-12-23; both go with the card family phase, whose card keeps the corner free); hot `--accent` with a 1px `--border-strong` inset edge; pressed `--foreground` inverted; it fades in and out over 120ms | 24px, 3px, 6px, 16px | probe `menu/open-dots`, `menu/span-s1-dots`; hot and fade from the board's `#/r9` candidate ⓑ2 (Task 287) | |
 | `--cell-mark-size`, `--cell-mark` | The `+` of a focused empty cell (stroke 1.5) | 26px, `#7b7a72` | probe `grid/home-cell-focus`, `grid/project-cell-focus` (Task 288) | |
 | `--cell-open-bg`, `--cell-open-mark` | An empty cell whose menu is open: its face, its `+` (26px, stroke 1.5) | `--foreground` at 3.5 %, `#6f6e67` at 70 % | probe `menu/cell-l0-point`, `menu/cell-l1-keys` (Task 289) | |
+| `--cell-hover-mark` | The `+` of the empty cell under the pointer: a mask, drawn by CSS alone, in the face and colour of `--cell-open-*`. Not in a drag, nor while a quick-add field is open | the focused cell's `+` | probe `grid/home-cell-hover`, `grid/project-cell-hover` (Task 294) | |
+| `--quickadd-ring`, `--quickadd-radius`, `--quickadd-padding`, `--quickadd-gap`, `--quickadd-fade` | The quick-add field (`data-part="quickadd"`) over one to four cells: its ring, inside its edge (an outline in forced colours); its box; the fade of a text that has gone out at the left (a quarter of a narrow field at most). With under 60px inside it, as in one cell of a window under about 1570px, the field leaves out the `↵`, which the board draws there over the text (user, 2026-12-24) | 1.5px `--ring` and 2.5px `--selection-bg`, 8px, `0 8px 0 9px`, 6px, 14px | probe `grid/home-qa-live`, `grid/project-qa-w4` (Task 294) | |
+| `--quickadd-reason-*` | The line under a field whose title is too long (`data-slot="quickadd-reason"`): red text and edge on `--background`; above the field in the last row, from its right end in the right half | gap 4px, padding 5px 9px, radius 6px, 12 / 16 / 500 | not drawn on the board; accepted (user, 2026-12-24, Task 295) | |
+| `--notice-veil-blur` | The blur behind the deepest-level notice, over the alert's veil | 4px | probe `grid/project-deep-tip` (Task 295) | |
+| `--quickadd-text-*`, `--quickadd-placeholder-weight`, `--quickadd-key-*` | Its text (the placeholder in `--placeholder-fg`) and its `↵` | 13 / 20 / 600, 500; 20×18px, 14px, 4px | probe `grid/home-qa-typing`, `grid/project-qa-live` (Task 294; the board's `#8d8c85` placeholder is `DP-VIS-01` 1's) | |
+| `--launcher-width`, `--launcher-top`, `--launcher-max-height`, `--launcher-input-height`, `--launcher-footer-height`, `--launcher-*-padding`, `--launcher-footer-gap` | The launcher window: its box, its distance from the top, its tallest, and its three parts; radius and shadow are the dialog's | 640px, 12vh, 560px, 56px, 40px; input `0 14px 0 18px`, heading `8px 10px 4px`, the no-match line `10px 16px 5px`, footer `0 18px`, 16px | probe `launcher/open`, `launcher/typing`, `launcher/create` (Task 292) | |
+| `--launcher-input-size`, `-leading`, `-weight` | Its input text; the placeholder in `--placeholder-fg` | 17 / 24 / 500 | probe `launcher/open` (the board's `#a5a399` placeholder is `DP-VIS-01` 1's) | |
+| `--row-height`, `--row-padding-x`, `--row-radius`, `--row-gap`, `--row-icon-size`, `--row-end-max-width` | Result row (`data-part="row"`); its title is the field text, its place and reason the reason text; selected, `--accent` with the selection edge; the path, place or reason takes at most the last value, and a long title is cut first | 38px, 10px, 6px, 10px, 18px, 55% | probe `launcher/open`, `launcher/find`, `launcher/dim-deep`; the last not drawn | |
+| `--row-tile-size`, `--row-tile-radius` | A project's icon tile: its colour at 35 % on the surface, the ink edge | 24px, 5px | probe `launcher/open`; the share derived, since the board has its own project colours | |
+| `--row-path-weight`, `--row-strong-weight`, `--row-place-icon-size` | The path's weight; a place's name and the kind in an add row; the home icon | 400, 700, 12px | probe `launcher/find`, `launcher/outside` | |
+| `--row-more-height`, `--row-more-size`, `-leading`, `-weight` | The row that shows the rest of a group, in `--muted-foreground` | 32px, 13 / 16.9 / 600 | probe `launcher/typing` | |
+| `--search-mark-radius`, `--search-mark-spread` | A match's corners, and how far its colour goes past the letters | 2px, 1px | probe `launcher/find` | |
+| `--row-into-size` | The `›` of a project that holds projects | 16px | probe `launcher/chip-parent` (Task 293) | |
+| `--place-gap` | Between the parts of the way back inside a project (`parent-place`); the line takes the group row's height | 4px | the board's create dialog draws 2px and 6px; one value here (Task 293) | |
+| `--chip-height`, `--chip-gap`, `--chip-icon-gap`, `--chip-icon-size`, `--chip-max-width`, `--chip-padding`, `--chip-action-padding` | The launcher's chips (`data-part="chip"`), each with a 1px edge inside its box | 26px, 6px, 5px, 14px, 220px, 0 9px, 0 8px 0 6px | probe `launcher/chip`, `launcher/chip-parent` (Task 293) | |
+| `--chip-input-min-width` | What the input keeps behind chips; a long title is cut further for it | 170px | not drawn on the board (Task 293) | |
+| `--chip-size`, `--chip-leading`, `--chip-weight`, `--chip-title-weight` | Their text | 12.5 / 16.25 / 700, 600 | the same (Task 293) | |
+| `--key-size`, `--key-weight`, `--key-height`, `--key-padding`, `--key-radius` | A key named on screen (`data-part="key"`): the launcher's `Esc`, `Tab` and footer | 11px, 600, 20px, 0 5px, 4px | probe `launcher/open` (a menu row's chip keeps `--menu-key-*`) | |
+| `--cue-height`, `--cue-gap`, `--cue-padding`, `--cue-text-*` | The overflow cue: the fade, and its pill | 34px, 2px, 0 10px, 11 / 16 / 700 | probe `launcher/typing` | |
 | `--toast-gap`, `--toast-icon-size`, `--toast-close-size`, `--toast-close-opacity` | Toast icon, text and close | 10px, 17px, 14px, 0.7 (1 when hot or focused) | probe `toast/restored`, `toast/trash-one` (Task 282) | |
 | `--toast-action-bg`, `--toast-action-fg` | The toast's action (Undo, Retry); hot and pressed mix it with `--toast-surface` at 86 % and 76 % | `--selection-bg`, `--selection-fg` (`#c6f04d`, `#1d1d1b`) | probe `toast/trash-one`, `toast/trash-many` (Task 285); hot and pressed derived from the default button, not drawn. The board's red failure toast (`trash/fail-other`) has a white Retry; on the ink toast of Task 279 Q4 A Retry takes the lime action | |
 | `--toast-action-padding`, `--toast-action-radius`, `--toast-action-text-*` | The action's box and label, drawn 4px up beside the text line | 4px 10px, 6px, 12 / 16.8 / 700 | probe `toast/trash-one`, `toast/trash-many` (Task 285) | |
@@ -477,7 +499,7 @@ the "Toast place" setting), `switch` is `data-part="seg"` (user, 2026-12-14,
 | `data-part` | `button` `field` `reason` `check` `radio` `seg` `row` `list` `more` `tag` `count` `due` `timer` `loading` `bar` `item` `popup` `head` `scroll` `title` `close` `zoom` `info` `drop` `well` `sidebar` `signal` `quitbar` `quickadd` `chip` `choice` `candidate` `spot` `backup` `band`; the Archive card's name (`cover` or `drawer`) is settled by the Archive phase |
 | `data-variant` | `normal` `default` `danger` |
 | `data-tone` | `stop` `caution` `note` (alert); `fail` (toast) |
-| `data-kind` | surfaces `launcher` `create` `task` `layer` `calendar` `calendar-list` `tour` `theme` `guide` `account` `place` `loading`; tags `node` `bit` `new`; wells `node` `bit`; chips `action` `title` `field`; `tree` |
+| `data-kind` | surfaces `launcher` `create` `task` `layer` `calendar` `calendar-list` `tour` `theme` `guide` `account` `place` `loading`; tags `node` `bit` `new`; wells `node` `bit`; chips `action` `title`; `tree` |
 | States (present = on) | `data-hot` `data-pressed` `data-focus` `data-disabled` `data-busy` `data-invalid` `data-checked` `data-selected` `data-dim` `data-staged` `data-small` `data-more` `data-done` `data-new` `data-dragging` `data-active` (the focused pane) `data-today` `data-on` `data-paused` (the line timer) |
 | Others | `data-urgency` (values set by the card family phase), `data-tail` (`left` `up` `down` `right`), `data-s` (`ok` `warn` `fail`), `data-sidebar-zone` (`a` `b` `c`), `data-sidebar-key`, `data-sort`, `data-c` (Node colour index) |
 
@@ -620,7 +642,6 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     --breadcrumb-height: 3rem;             /* 48px */
     --bit-detail-max-width: 40rem;         /* 640px — Bit detail popup */
     --bit-detail-max-height: 85vh;
-    --search-overlay-width: 36rem;         /* 576px — search modal */
 
     /* Page Background (distinct from --background card surface) */
     --page-bg: #f4f3ee;                    /* a full colour (body, color-mix(), the bridge `var(--page-bg)`) */
@@ -2433,7 +2454,6 @@ Components consume `--grid-node-*` vars unchanged. No component edits are needed
 
   /* ── Container — generates max-w-* utilities ── */
   --container-bit-detail: var(--bit-detail-max-width);
-  --container-search-overlay: var(--search-overlay-width);
   --container-calendar-pool: var(--calendar-pool-width);
 
   /* ── Border Radius — generates rounded-* utilities ── */
@@ -2503,7 +2523,7 @@ The following CSS variables are consumed via `var()` in component styles or Java
 | Task tossing (drag into Node) | Motion spring transition | `src/lib/animations/grid.ts` |
 | Magnet snap (grid/calendar) | Motion spring with damping | `src/lib/animations/grid.ts` |
 | Day column expand (calendar) | Motion layout animation with vignette effect (column expands vertically, adjacent columns hidden) | `src/lib/animations/calendar.ts` |
-| Search overlay open/close (until Phase 61; then the launcher's) | Motion fade + scale | `src/lib/animations/layout.ts` |
+| Launcher open/close | Motion fade + scale (`launcherVariants`) | `src/lib/animations/layout.ts` |
 | Bit detail popup | Motion fade + slide-up | `src/lib/animations/layout.ts` |
 
 ---
@@ -2714,7 +2734,7 @@ Two-row layout: top row has content, bottom row has progress (only when chunks e
   <HomeButton />                                   {/* feedback F21 (Phase 50): top-most on every route; reveals the breadcrumb */}
   <AccountButton />                                {/* SaaS S23 (Phase 47): below Home; top-most until Home lands */}
   <SidebarButton icon={Plus} label="New" />        {/* triggers add-flow */}
-  <SidebarButton icon={Search} label="Search" />    {/* from Phase 61 "Launcher", opens the launcher */}
+  <SidebarButton icon={Search} label="Launcher" />  {/* opens the launcher (Phase 61; until then "Search") */}
   <div className="relative">
     <SidebarButton icon={Calendar} label="Calendar" />
     {urgencyLevel && (
@@ -2733,42 +2753,6 @@ Two-row layout: top row has content, bottom row has progress (only when chunks e
     <SidebarButton icon={theme === "dark" ? Sun : Moon} label="Theme" />
   </div>
 </nav>
-```
-
-### Search Overlay
-
-> Until Phase 61, when the launcher replaces it ([Visual Stage Contract](#visual-stage-contract-from-phase-57), "Parts (Phase 61)").
-
-```tsx
-{/* Search — centered overlay on blurred background */}
-<div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-start justify-center pt-[20vh]">
-  <div className="w-full max-w-search-overlay bg-popover rounded-xl border border-border shadow-2xl overflow-hidden">
-    {/* Search input */}
-    <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
-      <Search className="w-5 h-5 text-muted-foreground" />
-      <input
-        className="flex-1 bg-transparent text-foreground placeholder:text-muted-foreground outline-none text-base"
-        placeholder="Search nodes, bits, chunks..."
-        autoFocus
-      />
-    </div>
-    {/* Results */}
-    <div className="max-h-[50vh] overflow-y-auto py-2">
-      {results.map((item) => (
-        <div className="flex items-center gap-3 px-4 py-2.5 hover:bg-accent cursor-pointer transition-colors">
-          <TypeIcon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-foreground truncate">{item.title}</p>
-            <p className="text-xs text-muted-foreground truncate">{item.parentPath}</p>
-          </div>
-          {item.deadline && (
-            <span className="text-xs text-muted-foreground flex-shrink-0">{item.formattedDeadline}</span>
-          )}
-        </div>
-      ))}
-    </div>
-  </div>
-</div>
 ```
 
 ### Breadcrumbs
@@ -2795,15 +2779,6 @@ and Home button). The markup below is the segment row inside that surface.
     ))}
   </div>
 </nav>
-```
-
-### Ghost Placeholder (Onboarding)
-
-```tsx
-{/* Ghost placeholder — dashed outline, disappears after first item creation */}
-<div className="border-2 border-dashed border-muted-foreground/30 rounded-xl flex flex-col items-center justify-center gap-2 p-4">
-  <span className="text-sm text-muted-foreground/50">Try: Work</span>
-</div>
 ```
 
 ### Blur + Overlay Pattern (Past Deadline / Conflict)
@@ -2929,11 +2904,7 @@ unverified.
 
 ### Command Palette (Cmd+K)
 
-> Until Phase 61, when the launcher replaces it ([Visual Stage Contract](#visual-stage-contract-from-phase-57), "Parts (Phase 61)"); the recipe is history from then on.
->
-> Recipe file: `docs/recipes/command-palette-visual-recipe.md`
-> Source: `prototype/future-ideas` @ `e662163` (palette variant).
-> Scope: Cmd+K command-palette visual shell. Command set/keys are a product rule (SPEC § Command Palette), not part of this visual recipe. Geometric detail lives in the recipe file.
+> Replaced by the launcher in Phase 61 (Task 292; [Visual Stage Contract](#visual-stage-contract-from-phase-57), "Parts (Phase 61)"). Its recipe, `docs/recipes/command-palette-visual-recipe.md`, is history.
 
 ### Batch 2 Theme System + Grid
 

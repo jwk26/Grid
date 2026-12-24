@@ -166,7 +166,7 @@ quick add", "Quick add details", "Deepest-level notice", "No draft state",
 "Built-in Nodes in the sidebar only") and the Korean-first
 [`DECISION.md`](brainstorming/2026-11-17-korean-first/DECISION.md) (round ③,
 the launcher's hints; the pre-restore skip). Phase 61 (app): one launcher
-replaces the Search overlay and the command palette
+replaced the Search overlay and the command palette
 ([Launcher](#launcher-modal--not-a-route-from-phase-61)); a click or `Enter`
 on an empty cell opens a title field in it
 ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)); a create says so in
@@ -287,7 +287,7 @@ today's behavior.
 
 17. **Color themes share semantics; presentation changes preserve work** — Color theme remains a second visual axis over dark/light, with `<html data-color-theme="...">`. From Phase 57 the set is five: `griddo` (the new default theme, labelled "Grid"), `ink`, `retro-mac`, `neumorphism` and `claymorphism`; only themes on the visible list apply (from Phase 57 only `griddo`; each other theme joins when its skin phase closes), and a device whose stored theme is not visible keeps the stored value but shows the default (DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)). Product components consume semantic variables, fixed `data-*` slots, state attributes and theme realization components; they do not duplicate routes or branch on theme ID, and may read a listed theme presentation setting instead. A theme or locale change is presentation only: it preserves selected Scratch, Pool state/query, Add/Edit drafts, Explorer path/search/reveal, open Placement/Archive state, operation IDs and pending/reconciling flows, and Newly Placed/Undo. It neither saves, cancels, refetches, navigates, starts a duplicate mutation, nor translates user-authored text. Moving focus to the toggle is an explicit exception to inline-editor valid-blur save; the draft remains open and focus stays on the toggle.
 
-18. **Selected Inbox/Triage promotion supersedes the Phase 22 surface assumptions only in its declared scope** — The four-area ratios, system-node route dispatch, global Search Overlay, Archive View, Direct Archive, Calendar behavior, current card foundations, and unrelated responsive scope are retained. The selected topic supersedes invisible developer-only section labels, compact Selected Scratch Context, UI-only candidates, active-column Explorer search, the combined generic placement dialog, the simple archive bar/global confirmation, consumed-row strike-through, Add-on-blur creation, and the claim that Inbox mutations need no pending/error states. The Pool still auto-collapses only on the first printable Breakdown key and honors the per-Scratch manual-reopen exception. Visual behavior is constrained by [Inbox/Triage Visual Decision Prerequisites](#inboxtriage-visual-decision-prerequisites); source absence never deletes selected behavior or authorizes a nearby fallback.
+18. **Selected Inbox/Triage promotion supersedes the Phase 22 surface assumptions only in its declared scope** — The four-area ratios, system-node route dispatch, global search (the launcher's from Phase 61), Archive View, Direct Archive, Calendar behavior, current card foundations, and unrelated responsive scope are retained. The selected topic supersedes invisible developer-only section labels, compact Selected Scratch Context, UI-only candidates, active-column Explorer search, the combined generic placement dialog, the simple archive bar/global confirmation, consumed-row strike-through, Add-on-blur creation, and the claim that Inbox mutations need no pending/error states. The Pool still auto-collapses only on the first printable Breakdown key and honors the per-Scratch manual-reopen exception. Visual behavior is constrained by [Inbox/Triage Visual Decision Prerequisites](#inboxtriage-visual-decision-prerequisites); source absence never deletes selected behavior or authorizes a nearby fallback.
 
 19. **Account snapshot with a pending-write layer** — At session start the client loads the whole account with `get_snapshot()` into an in-memory snapshot; views, search and render-time compute run over it as today (S07, S19). The snapshot has two layers: the server-confirmed base and an ordered list of pending writes. The view is the base with the pending writes applied on top. Function results (SCHEMA §Result envelope) and refetches change only the base; a pending write leaves the list when it settles, applied or rolled back; writes to one record are sent in order (S31, S32). A refetch sent before a write settled is discarded and sent again, so an older read never overwrites a newer result. Results for different records can arrive out of commit order, so an envelope row whose `version` is lower than the base row's is ignored (tables with `version`; an equal version applies). A rejection whose reason depends on other rows (`not_found`, `cell_taken`, `parent_inactive`, `grid_full`, `invalid_target`) is followed by one refetch, since another device may have changed rows the envelope does not carry; `account_limit` and `invalid_input` are not (user, 2026-10-24). The snapshot is refetched when a tab becomes visible or focused and after reconnecting (S17), and dropped on reload and sign-out. It is not a per-query cache and not a sync engine; Realtime is deferred.
 
@@ -313,9 +313,9 @@ today's behavior.
 
 **Bit detail popup:** Not a route. Triggered by `?bit=[bitId]` query parameter on any grid or calendar page. The popup component reads the query param and renders accordingly.
 
-**Launcher (from Phase 61):** Not a route. One window for finding, opening and creating, opened by `Cmd+K` (`Ctrl+K`) or the sidebar's magnifier button on any page ([Launcher](#launcher-modal--not-a-route-from-phase-61)). It replaces the Search overlay and the command palette.
+**Launcher (from Phase 61):** Not a route. One window for finding, opening and creating, opened by `Cmd+K` (`Ctrl+K`) or the sidebar's magnifier button on any page ([Launcher](#launcher-modal--not-a-route-from-phase-61)). It replaced the Search overlay and the command palette.
 
-**Edit mode:** retired in Phase 60 (real-use DECISION P2-1): Edit and Move to Trash are in the item menus, and creating in an empty cell is in the empty-cell menu ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)).
+**Edit mode:** retired in Phase 60 (real-use DECISION P2-1): Edit and Move to Trash are in the item menus, and creating in an empty cell is quick add ([Quick add](#quick-add-on-an-empty-cell-from-phase-61), Phase 61) and the empty-cell menu ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)).
 
 **Parts catalog (development only, from Phase 57):** `/dev/parts` renders every real shared part in the visible themes, light only, in the states its slots allow, with the development language switch (DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)). In a production build the route answers not found and its code is not in the bundle, as with the [development state switch](#development-state-switch).
 
@@ -357,12 +357,12 @@ today's behavior.
 
 | Domain | Contents | Used by |
 |--------|----------|---------|
-| `grid/` | `grid-view.tsx`, `grid-cell.tsx`, `node-card.tsx`, `bit-card.tsx`, `cell-menu.tsx`, `item-menu.tsx`, `onboarding-hints.tsx` | Grid pages |
+| `grid/` | `grid-view.tsx`, `grid-cell.tsx`, `node-card.tsx`, `bit-card.tsx`, `cell-menu.tsx`, `item-menu.tsx`, `quick-add-field.tsx` (Phase 61); `create-node-dialog.tsx`, `create-bit-dialog.tsx` and their one host `create-dialogs.tsx` (Phase 61) | Grid pages; the dialogs, all pages |
 | `bit-detail/` | `bit-detail-popup.tsx`, `chunk-pool.tsx`, `chunk-item.tsx` | Grid + Calendar (popup opens from both) |
 | `calendar/` | `calendar-view-header.tsx`, `node-pool.tsx`, `items-pool.tsx`, `day-column.tsx`, `compact-bit-item.tsx` | Both calendar views |
-| `layout/` | `sidebar.tsx`, `breadcrumbs.tsx`, `search-overlay.tsx` (until Phase 61), `theme-toggle.tsx`, `color-theme-toggle.tsx`, `color-theme-provider.tsx`, `app-theme-provider.tsx` (from Task 278) | All pages |
+| `layout/` | `sidebar.tsx`, `breadcrumbs.tsx`, `theme-toggle.tsx`, `color-theme-toggle.tsx`, `color-theme-provider.tsx`, `app-theme-provider.tsx` (from Task 278) | All pages |
 | `trash/` | `trash-list.tsx`, `trash-group.tsx`, `trash-confirm.tsx` | Trash page only (but may move to shared if trash preview is added elsewhere) |
-| `quick-capture/` | `entry-surface.tsx`, `scratch-modal.tsx`, `command-palette.tsx` (until Phase 61) | Quick Capture `+` surface (Batch 1) |
+| `quick-capture/` | `entry-surface.tsx`, `scratch-modal.tsx`, `quick-capture-overlays.tsx`, which mounts the idea window and the launcher over every page | Quick Capture `+` surface (Batch 1) |
 | `launcher/` (from Phase 61) | The launcher window, its rows and the parent list | All pages; the parent list also in the create dialogs from their phase |
 | `triage/` | Current coordinators plus proposed `grid-explorer-search-results.tsx` and placement affordance bodies | Inbox/Triage workspace, system node `inbox`; `triage-workspace.tsx` coordinates composition and operation locks but does not own domain persistence |
 | `archive/` | `archive-view.tsx`, `archive-group.tsx` | Archive View surface, system node `archive_view` (Batch 1) |
@@ -376,7 +376,7 @@ today's behavior.
 - **Structure:** Full-width 18x9 grid occupying the main content area. Fixed icon-rail sidebar (always visible, `w-12`). The breadcrumb is not revealed on L0; the sidebar Home button shows the current page ([Breadcrumb reveal and Home button](#breadcrumb-reveal-and-home-button); until Phase 50 a fixed breadcrumb shows the "Home" root-only state).
 - **Content:** Nodes only. No Bits at Level 0.
 - **Sidebar:** Permanent narrow icon rail, always visible, identical across all levels. Icons: Home (top-most, on every route; feedback F21, Phase 50), account icon (right below Home, S23; [Account icon and modal](#account-icon-and-modal-sidebar-not-a-route)), from Phase 52 `Backup` (right below the account icon; [Account backup](#account-backup)), + (add), Search (from Phase 61 the launcher, in the same place with the same icon), Calendar (top); Trash, dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle (bottom). Phase 47 adds the account icon and Phase 50 the every-route Home button; whichever lands second keeps the order Home, account icon, `+` (F33). Until Phase 50, Home shows only on Calendar and system-Node routes, as today. No fold/unfold mechanism.
-- **Onboarding:** On first visit (no Nodes exist), show ghost placeholder Nodes with dashed outlines and hint labels ("Try: Work, Personal, Hobbies"). Disappear after first Node creation.
+- **Empty Home:** a Home with no Node is an empty Grid (user, 2026-12-24). The first-visit guide phase brings the guide.
 - **Interactions:** Click Node → navigate to `/grid/[nodeId]`. Dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle, the launcher, the item menus and the Grid keyboard ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)), quick add on an empty cell ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)). DnD enabled.
 - **Visual:** Level 0 background color (`--grid-bg-l0`). Standard grid line density. No depth effects at Level 0.
 
@@ -418,7 +418,6 @@ today's behavior.
   acted on (ST32). The write functions already refuse a
   parent in Trash or Archive (`parent_inactive`); the screen replaces a Grid
   that looked writable and rolled each write back.
-- **Onboarding (Level 1, first visit):** Ghost hints for 2-way split ("Nodes here" on left, "Bits here" on right). Disappear after first item creation.
 - **Sidebar:** Trash icon visible on all levels. "+" context-aware: Level 1-2 shows Node/Bit chooser, Level 3 creates Bit directly.
 - **Depth visual effects:**
   - Grid line density increases with level (thinner, denser lines).
@@ -501,7 +500,9 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
 - A click opens the item, as today.
 - **Right-click** on a Node or Bit card, an empty cell or a sidebar built-in
   entry opens its menu with its top-left corner at the pointer; the browser's
-  own menu does not show there.
+  own menu does not show there, nor in the space between two cells, where no
+  menu opens (user, 2026-12-24). A text field, the quick-add field included,
+  keeps the browser's menu.
 - **The `…` entry** sits at a Node or Bit card's top-right: a 24×24px hit
   area, hidden at rest, shown while the pointer is over the card, while the
   card has keyboard focus and while its menu is open, on a layer that does
@@ -568,8 +569,8 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   down acts once, arrows aside; a key with a modifier is not the Grid's, but for the menu keys. No key
   of the Grid acts while a dialog layer is open over it. On a focused empty
   cell: the same menu keys open the empty-cell menu (Mac keyboards have no
-  context-menu key: `Ctrl+Enter`), and `Enter` opens the quick-add field from
-  Phase 61 (until then the menu too).
+  context-menu key: `Ctrl+Enter`), and `Enter` opens the quick-add field
+  (Phase 61).
 - The focus look is the ink ring of the focus ring tokens, one line after a gap
   (`DP-VIS-01` 5), on a card or inside an empty cell, which also shows a `+`;
   the focused card shows its `…`. Each stop has an accessible name (a
@@ -623,9 +624,11 @@ a Node's Grid).
   family phase brings the board's drawing. The create dialog keeps its own
   defaults until its phase.
 - **The field.** It shows 프로젝트 이름 or 할 일 이름 (Grid-5, Grid-6) while
-  empty and a small `↵` at its right end. A project's field stays one cell; a
+  empty and a small `↵` at its right end, left out where one cell is too narrow
+  for both (in a window under about 1570px; user, 2026-12-24, Task 294). A project's field stays one cell; a
   task's grows with its text, cell by cell, to 4 cells at most, and shrinks
-  again. It stops before a cell that holds an item and at the Grid's edge; more
+  again; where one cell is narrower than what stands beside the text (a window
+  about 1024px wide) it opens two cells wide when the next one is free. It stops before a cell that holds an item and at the Grid's edge; more
   text scrolls inside it. **Until Bits span cells** only the field is wide: the
   task is stored in its one cell and its card is drawn as today (interim rule,
   user 2026-12-24).
@@ -639,11 +642,14 @@ a Node's Grid).
   step back in the history) creates the item when there is text and closes the
   field when there is none. A press on a card or a button also does its own
   action; a press on another empty cell does nothing more, so no new field
-  opens there (user, 2026-12-24). A syllable still being composed is taken with
-  the rest. Another browser tab or window is not leaving. Nothing is kept as a
+  opens there (user, 2026-12-24); a right-click or a long press there still opens
+  its menu. A syllable still being composed is taken with
+  the rest. Another browser tab or window is
+  not leaving, nor is a press on a toast. Nothing is kept as a
   draft.
 - **Too long a title** (project 100, task 200) is never cut: a line under the
-  field says why (메뉴-16).
+  field says why (메뉴-16), as soon as the title is over the limit (user,
+  2026-12-24, Task 295).
 - **When nothing can be created** from the text in the field (too long a title,
   or offline; an empty field closes as always) the field holds
   its text: `Enter`, a press outside, `Tab` and `Cmd+K` show the reason (the line,
@@ -657,8 +663,10 @@ a Node's Grid).
   when that Grid is still shown, the cell is still empty, no other field is
   open, no dialog, menu, launcher or task window is open and nothing is dragged;
   otherwise only its toast shows, which names the title. The toast shows either
-  way.
-- While a field is open the first-visit hints of an empty Home are hidden.
+  way. "Still shown" means the same visit of that Grid. The field comes back
+  after a press in progress has ended. While its text is untouched, a page
+  change does not send it again, and it closes if a card turns out to be in its
+  cell.
 - When the Grid becomes unavailable the field closes with the other create
   surfaces and creates nothing (ST30).
 
@@ -752,10 +760,11 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 - **Hiding** (F23). 1 second after the pointer and focus have left both Home
   and the breadcrumb's segments and deadline chip, with a 0.3 second fade. It
   stays while hovered, focused or while its deadline picker is open. The entry
-  reveal ends after 3 seconds unless hovered or focused. `Esc` hides it at once
+  reveal ends after 3 seconds unless hovered or focused. A quick-add field that
+  opens folds it at once, since it could lie under it (from Phase 61). `Esc` hides it at once
   when nothing above it is open. `Esc` closes one layer per press, top-most
-  first: the dialog layer (a dialog, the Bit popup, the launcher (until Phase
-  61 the palette and the Search overlay), the `+` entry surface, the Scratch
+  first: the dialog layer (a dialog, the Bit popup, the launcher, the
+  `+` entry surface, the Scratch
   modal and, from Phase 60, an open item or empty-cell menu), then a quick-add
   field (from Phase 61), then the deadline picker, then the
   breadcrumb (user, 2026-10-22). In the dialog layer the Bit popup is the
@@ -919,9 +928,8 @@ DECISION "Command input, parent picker and create dialog, bundle 5" and "⌘K /
 Search renamed"; Korean-first DECISION round ③ (the hints). Looks:
 DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)
 "Parts (Phase 61)". One window finds, opens and creates; on screen it is
-런처 / Launcher. It replaces the Search overlay (vanilla text search over live
-Nodes, Bits and Chunks) and the command palette (`1` Scratch capture, `2`
-Search), which stay until it lands.
+런처 / Launcher. It replaced the Search overlay and the command palette
+(Task 292).
 
 **Opening and closing.**
 - `Cmd+K` (`Ctrl+K`) on any page, or the sidebar's magnifier button. An open
@@ -938,7 +946,13 @@ Search), which stay until it lands.
   a chip and an empty input, `Esc` and `Backspace` remove the last chip
   instead (P3-6). What was typed is not kept and nothing is asked. Closed
   without opening anything, it gives the focus back to what had it, the task
-  window under it included (Phase 60 mi-14).
+  window under it included (Phase 60 mi-14). What the page itself would focus
+  while the launcher is open (a row that was added, an editor that closed) gets
+  it then when what had it is gone; the typing stays in the launcher.
+- A question of the page that comes while it is open (a deadline conflict after a
+  late answer, the leave question after 열기 on a toast, an idea removed
+  elsewhere) closes it, since it would lie under it; the keys that answer it
+  do nothing for the first half second. Once the question is answered, the focus goes back as above.
 - Its targets belong to the page it was opened on, so it closes, making nothing,
   when that page changes under it (a step back in the history, 열기 on a toast)
   or its Grid becomes unavailable. A change of the path or of `?bit=` counts, so
@@ -955,7 +969,7 @@ in it: they store no edit time (user, 2026-12-24).
 **Typing** (P3-2, P3-3): the groups 동작 → 프로젝트 → 할 일 → 단계 → 아이디어,
 each with up to 5 rows and then "{종류} {n}개 더 보기" (런처-37), which shows the
 rest of that group in place; order inside a group: SCHEMA Key Queries, Text
-search. An action joins 동작 when its name contains the query. The matched
+search. An action joins 동작 when its name contains the query. Spaces do not count, in titles and in names: 할일 finds 할 일 추가 and 우유사기 finds 우유 사기; in each group the titles that hold the text as it was typed come first (user, 2026-12-24). The matched
 letters are marked. The rows always belong to the text in the input: `Enter`
 acts on nothing that was found for an earlier text. After the results always come three rows: "'{이름}'
 아이디어로 추가", "… 프로젝트로 추가", "… 할 일로 추가" (안내-3 to 안내-5),
@@ -968,7 +982,8 @@ scrolls inside with the cue 아래에 더 있어요 (공통-23).
 without the item itself: 홈 for a project on Home, 아이디어 for an idea, a
 step's path ending in its task; from four levels on, "… › " and the last two.
 `↑` and `↓` move the selection over the rows, a dimmed row being skipped;
-the pointer selects the row it is on. A footer names what the keys do for the
+the pointer selects the row it moves over, not one that is drawn under it
+while it rests. A footer names what the keys do for the
 selected row. The window is a dialog with one combobox and its list; the focus
 stays in the input, and a dimmed row's reason is part of its name.
 
@@ -987,23 +1002,34 @@ home icon before it, or 상위 프로젝트 고르기 with `Tab` (런처-38).
 - `Enter` on an action opens the window that the same row of the `+` surface
   opens: the idea window, or the create dialog. On the Calendar the task dialog
   opens with no parent chosen, whatever the Pool shows.
-- `Tab` on an action puts it before the input as a chip and the typed text
-  becomes the title. On any other row `Tab` does nothing.
+- `Tab` on an action puts it before the input as a chip, and what is typed then
+  is the title. The input is emptied: the text until then only searched for the
+  action (user, 2026-12-24). On any other row `Tab` does nothing.
 - With a chip the list shows what `Enter` will make, and under it 자세히
   설정… (마감 · 중요도) with `⌘↵`, which opens the create dialog with the title
   and the chosen parent filled in; not for an idea, which has no more to set.
-  An empty title makes nothing.
+  An empty title makes nothing. A full target Grid or too long a title dims
+  both rows. The parent for `⌘↵` is the Grid in view or the project selected in
+  the parent list; with none the dialog asks. `Tab` and `⌘↵` pressed in the
+  middle of a Hangul syllable act once it has ended (Task 293).
 - A task made outside a Grid needs a parent (R21): after its title, `Enter`
-  turns the title into a chip and the chip 상위 프로젝트 follows, over the
-  parent list. An add row for a task does the same with the query as its title.
+  turns the title into a chip, and the empty input asks 어느 프로젝트에
+  만들까요? (런처-41) over the parent list. A chip is a finished answer and the
+  input what is asked now, so there is no third chip (user, 2026-12-24). An add row for a task does the same with the query as its title.
 
 **Parent list** (P4-4). It lists what the create dialogs may offer as a parent
 ([Quick Capture](#quick-capture--entry-surface-modal--not-a-route), Parent
 selector). An empty input shows the 3 most recently edited of them, then
 둘러보기 · 홈 with the projects on Home; `→` goes into a project that holds
 projects (›), `←` comes back with the selection on it; typing finds projects at
-every level, with their paths. A project whose Grid is full is dimmed with 빈
-칸이 없어요 (메뉴-14). `Enter` creates the task there. The create dialog phase
+every level, with their paths. `→` goes in with the caret at the end of the text, and
+`←` works in an empty input: it returns to the list that was left, text
+included. Inside a project the line `← 홈 › …` over the list says where it is
+and can be pressed, as can the `›`. A project whose Grid is full is dimmed with 빈
+칸이 없어요 (메뉴-14), in 최근 too; its `›` still goes in. The selection never
+moves to another project by itself: when the selected one goes away or fills
+up, nothing is selected until a key or the pointer chooses (Task 293). With no
+project at all the list says 아직 프로젝트가 없어요 (런처-40). `Enter` creates the task there. The create dialog phase
 mounts the same list in its Parent field.
 
 **Where a new item goes:**
@@ -1056,7 +1082,7 @@ the Explorer search navigate to the general Grid route.
 - **Trigger:** Sidebar `+` button. Anchored popover that slides/fades in next to the `+` (not a centered modal). Visual realization: `docs/recipes/quick-capture-entry-surface-visual-recipe.md`.
 - **Structure:** Two intent groups — **Ideas** (Scratch) and **Create** (Node, Bit). Scratch is the primary action by position. The surface may show an optional surface-level `Cmd+K` launcher hint; the Scratch row itself carries no per-row shortcut.
 - **Focus and held keys (from Phase 61):** closed without choosing a row, the surface gives the focus back to the `+` (Phase 60 mi-14), and an `Enter` held on the `+` opens it once (mi-29); the Calendar's `+` does the same. Its redraw belongs to the sidebar phase; its footer names the launcher.
-- **One host for the create dialogs (from Phase 61).** The dialogs open over any page, with a kind and, from the launcher, a title and a parent filled in; with a parent filled in the task dialog is that of its Grid, deadline field included. They close, creating nothing, when the page under them changes (a step back in the history; the path or `?bit=`) and when its Grid becomes unavailable, as each page's own do until then.
+- **One host for the create dialogs (from Phase 61).** The dialogs open over any page, with a kind and, from the launcher, a title and a parent filled in; with a parent filled in the task dialog is that of its Grid, deadline field included. A task dialog that asks for no parent names the project it creates in, in its description line (user, 2026-12-24). They close, creating nothing, when the page under them changes (a step back in the history; the path or `?bit=`) and when its Grid becomes unavailable, as each page's own do until then.
 - **Scratch:** Opens a centered one-line capture modal ("Capture your ideas..."). Captured Scratch is a Bit parented to the Inbox Node (icon `"sparkles"`, `x=0,y=0` sentinel); routed to Inbox regardless of current location; no parent/cell selection in fast capture. Capture never navigates. After a capture succeeds the modal closes by itself after a short delay; the delay waits while the pointer is over the panel and starts when it leaves, also when the pointer was already over the panel as the success state began (stabilization ST10, ISSUE-16-03). If the Inbox workspace is mounted, the new Scratch becomes selected after the capture surface closes; see [Scratch Pool](#scratch-pool) New capture.
 - **Create (Node/Bit):** Open the **existing** create dialogs (`create-node-dialog.tsx` / `create-bit-dialog.tsx`; create-modal redesign is out of scope). Context rules: L0/global `Bit` opens a parent selector (no direct L0 Bit); inside a Node, `Bit` uses the current Node; Level 3 is Bit-only.
   - **Outside a Grid** (R23, Phase 55): L0, the Inbox and Archive pages (`/grid/<id>` of a system Node) and the Calendar routes are outside an ordinary Grid. There a new Node goes to L0 (Home), with L0's rules (its level, its Grid and the no-empty-cell `{target}` `Home`), and a Bit needs a parent: the Calendar uses the Node its Pool is drilled into when that Node passes the parent selector's rule (below), otherwise the parent selector opens with no parent. A system Node is never the parent of a dialog create (a Scratch is made only by Scratch capture and, from Phase 61, by the launcher).
@@ -2238,7 +2264,8 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   server; a rollback shows the failure toast. The verdict comes only from a
   refetch sent after the request itself ended: a read sent at the timeout,
   while the request is still open, can show a slow commit as rolled back, so
-  the outcome stays unsettled (no toast, no retry) until then (Phase 47 MI-1).
+  the outcome stays unsettled (no toast, no retry) until then (Phase 47 MI-1); only a
+  create says that its save could not be confirmed ([Toasts](#toasts); user, 2026-12-24).
   The Inbox commands keep their own
   reconcile contract (S16, S26). The backup function's calls keep theirs
   ([Account backup](#account-backup)): a longer timeout, and a status read
@@ -2373,7 +2400,11 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
 
   It appears when the server confirms the create. After an unknown outcome the
   refetch decides (`WriteOutcomeUnknownError.kept`): `true`, this toast;
-  `false`, the rolled-back create toast; unsettled, none. The first kind
+  `false`, the rolled-back create toast; unsettled (the read after it
+  failed too, or could not decide), a warning that the save could not be
+  confirmed (알림-16), since the item may be there; what was typed does not come
+  back, which could make it twice, and each such toast is its own, so every title
+  can be read (user, 2026-12-24). The first kind
   informs only (4 seconds, a repeat shows the newest name). One with a button
   keeps its own item, so it never merges, and stays 6 seconds with no line
   timer, since nothing is lost when it goes. The idea window keeps its own
@@ -2446,6 +2477,10 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Rolled-back archive | `Couldn't archive “{title}”. It's back in place.` | same |
 | Account limit | `Couldn't create “{title}”. This account has reached its limit of {limit} {items}.` | `Couldn't create {count} items. This account has reached its limit.` |
 | Offline write attempt | `You're offline. Changes can't be saved right now.` | `You're offline. {count} changes weren't saved.` |
+| Rolled-back create (from Phase 61, in the device language, under its own key; user, 2026-12-24) | 알림-13 | 알림-14 |
+| Create whose outcome did not settle (from Phase 61, as above; user, 2026-12-24) | 알림-16 | — (never merged: each keeps its title) |
+| Account limit of a create (from Phase 61, as above) | 상태-42 for a task, 알림-15 for a project: no number, but how to make room, since Trash counts (user, 2026-12-24) | — (a repeat shows the newest name) |
+| Offline create attempt (from Phase 61, as above) | 상태-41 | — |
 | Target Grid full (kept, `use-dnd.ts`) | `Couldn't move “{title}”. “{target}” has no empty cell.` | `Couldn't move {count} items. Their target has no empty cell.` |
 | Move into descendant (kept, `use-dnd.ts`) | `Couldn't move “{title}” into a Node inside it.` | — |
 | Restore succeeded (kept, `trash-group.tsx`, Node and Bit) | `Restored “{title}”.` | `Restored {count} items.` |
@@ -2476,7 +2511,7 @@ Trash screen's own until the Trash phase.
 | Deepest-level notice (from Phase 61) | 더 이상 하위 프로젝트를 만들 수 없어요 (Grid-26); 너무 잘게 나누면 오히려 시작하기 어려워요. 이곳에서는 **할 일**에만 집중해 보세요. (Grid-27); 확인 (Grid-4) |
 | Create dialog, no empty cell (Node or Bit, every level; inline error, typed title kept) | `“{target}” has no empty cell. Move or delete an item to make room.` (`{target}` is the Node whose Grid receives the item: the current Node, the chosen parent for a Bit created outside a Grid, or `Home` for a Node created outside a Grid) |
 | Create refused by the server inside a dialog, account limit (Node or Bit create dialog, Scratch capture modal; inline error, typed title kept, no toast; user, 2026-10-30) | `This account has reached its limit of {limit} {items}.` |
-| Create refused after its window was closed: a Node or Bit dialog or the Scratch capture modal (no line, since the window is gone or another is open; user, 2026-12-23) | the rolled-back create toast above; nothing for a kept or unsettled outcome, nor offline, whose toast was shown |
+| Create refused after its window was closed: a Node or Bit dialog or the Scratch capture modal (no line, since the window is gone or another is open; user, 2026-12-23) | the rolled-back create toast above; the unsettled toast above for an unsettled outcome; nothing for a kept one, nor offline, whose toast was shown |
 | Create refused by the server inside a dialog, a reason a retry can change (same dialogs and rules: `cell_taken`, `account_missing`, a failed or unknown request) | `Couldn't create “{title}”. Try again.` |
 | Create refused by the server inside a dialog, a reason a retry cannot change (`invalid_target`, `parent_inactive`, `not_found`; R23, Phase 55) | `Couldn't create “{title}”. “{target}” can't hold it.` (`{target}` as in the no-empty-cell line; the Scratch capture modal, which has no `{target}`, keeps the try-again line; user, 2026-12-12) |
 | Create refused by the server inside a dialog, deadline after the parent's (`deadline_exceeds_parent`; Phase 55) | The dialog's existing local line: `Node deadline cannot exceed parent deadline.`; for a Bit ★ `Bit deadline cannot exceed parent deadline.` (until the P4 dialog brings the deadline-conflict dialog) |
@@ -2705,8 +2740,8 @@ is authoritative when a state might be mistaken for domain storage.
 |----------|-----------------|----------------|
 | Durable domain/integrity | Existing Node/Bit/Scratch Breakdown records and approved versions; `StagedCandidate`; archive/consumed lifecycle; the `accounts` row — in Postgres (SCHEMA §Postgres Target) | Repository lifecycle only. Candidate display joins its source; a snapshot miss is never orphan proof. No general operation log, journal, outbox, or offline queue |
 | App session (account) | `src/lib/db/snapshot-store.ts`: the account snapshot base and its in-memory pending writes (Decision 19); the Supabase session; `src/lib/db/connection-monitor.ts`: the connection state; the session-expired marker in `localStorage` ([Session expiry](#session-expiry)); the sign-in-started marker in this tab's `sessionStorage` ([Account icon and modal](#account-icon-and-modal-sidebar-not-a-route)) | Snapshot and pending writes are dropped on reload and sign-out; the session persists in the browser through supabase-js; the session-expired marker lasts until the visitor chooses an action, the sign-in-started marker until the tab returns from the provider. Never persisted as domain data |
-| App session (survives same-session Inbox route leave/re-entry, not reload) | `src/stores/triage-store.ts`: last active selected Scratch, Pool expanded/collapsed and per-Scratch manual-reopen exception, Pool query/result/scroll context, Explorer hierarchy path/open columns and column scroll | Validate against current data on re-entry; full reload/new session applies the fallback below. A user change (sign-out, expiry, another account in this or another tab) resets all of it, so the new account enters through the saved-Scratch or first-Scratch fallback, not the external-removal hold (Phase 50 mi-1, Task 235) |
-| Mounted Inbox page session | Add/Edit base snapshots and drafts; one pending intent; deleting/pending/reconciling presentation and operation IDs; Explorer active/interrupted search, result scroll and reveal; placement/type/Result Title state; remote-arrival counts; external-removal transition; Scratch Trash dialog, pending/result state and this page's own-Trash marker; the new-capture selection request and its one-shot Pool reveal; completion overlay/Cancel/reopen presentation; proposed `use-triage-newly-placed.ts` markers/pinning/Undo/dependencies. The items shared across component trees or Inbox instances (Explorer remote presentation, the external-removal transition, own-Trash markers, the new-capture request and reveal, and the workspace-mounted flag) are held non-persisted in `src/stores/triage-store.ts` | Scratch changes preserve only the states explicitly named in the behavior sections. Inbox route exit clears Explorer search/reveal and Newly Placed/Undo; reload clears all except the Archive recovery identity below |
+| App session (survives same-session Inbox route leave/re-entry, not reload) | `src/stores/triage-store.ts`: last active selected Scratch, Pool expanded/collapsed and per-Scratch manual-reopen exception, Pool query/result/scroll context, Explorer hierarchy path/open columns and column scroll; from Phase 61 the request to open one idea, which waits for the navigation to the Ideas page (보기, a launcher result) | Validate against current data on re-entry; full reload/new session applies the fallback below. A user change (sign-out, expiry, another account in this or another tab) resets all of it, so the new account enters through the saved-Scratch or first-Scratch fallback, not the external-removal hold (Phase 50 mi-1, Task 235). The idea request ends when the page takes it, when any other page is opened first, or when its idea is no longer live |
+| Mounted Inbox page session | Add/Edit base snapshots and drafts; one pending intent; deleting/pending/reconciling presentation and operation IDs; Explorer active/interrupted search, result scroll and reveal; placement/type/Result Title state; remote-arrival counts; external-removal transition; Scratch Trash dialog, pending/result state and this page's own-Trash marker; the new-capture selection request and its one-shot Pool reveal, with whether it takes the focus; completion overlay/Cancel/reopen presentation; proposed `use-triage-newly-placed.ts` markers/pinning/Undo/dependencies. The items shared across component trees or Inbox instances (Explorer remote presentation, the external-removal transition, own-Trash markers, the new-capture request and reveal, and the workspace-mounted flag) are held non-persisted in `src/stores/triage-store.ts` | Scratch changes preserve only the states explicitly named in the behavior sections. Inbox route exit clears Explorer search/reveal and Newly Placed/Undo; reload clears all except the Archive recovery identity below |
 | Forced-reload recovery identity | SCHEMA `PendingOperationRecovery` in current-tab `sessionStorage`, owned by the Archive operation coordinator | Archive only; written before dispatch, validated on read, cleared after terminal reconcile; no payload, draft, UI cache, mutation queue, or other workflow kind |
 | Device-local Inbox preference | Proposed `src/stores/triage-preferences-store.ts`, persisted and validated: Pool created-at sort and Breakdown created-at sort, and from Phase 50 the last selected Scratch id (feedback F27) | Survives route/reload/session; sorts default independently to DESC when missing/invalid; a saved Scratch id that no longer resolves to an active Scratch of this account (deleted, archived, another account) falls back as below; never enters content records or remote data |
 
@@ -2972,6 +3007,9 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/grid-stop.ts`, `src/lib/dialog-layer.ts` *(Phase 60)* | Giving the focus back to the Grid's stop, and a Node opened by `Enter`; whether a dialog layer or menu is open, read by the `Esc` order and the Grid's keys (Task 288) |
 | `src/lib/dnd-sensors.ts` *(Phase 60)* | The Grid's mouse, touch and keyboard sensors: a lifted press released in place cancels the drag and opens the menu (Task 287); a drag by key ends when the user goes on otherwise (Task 288) |
 | `src/hooks/use-move-to-trash.ts` *(Phase 60)* | The one owner of every Move to Trash and its Undo: hides the item, raises the toast after the confirmation and settles each outcome; plain functions behind the hook, so Undo works from any page (Task 286) |
+| `src/hooks/use-create-item.ts`, `src/lib/feedback/create-toast.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The one owner of every Node and Bit create: the cell, the one write and the create toast; a refusal goes back to its caller (`create-refusal.ts`). The three create toasts; the next colour of a project made without a dialog (Task 291) |
+| `src/components/grid/create-dialogs.tsx`, `src/stores/quick-capture-store.ts` *(Phase 61)* | The one host of the create dialogs, mounted in `providers.tsx`, and the request a page makes to it (Task 291) |
+| `src/lib/open-item.ts`, `src/hooks/use-open-idea.ts` *(Phase 61)* | Opening a project, a task or an idea from any page, through the Ideas page's leave question (Task 291) |
 | `src/lib/utils/count-inside.ts` *(Phase 60)* | How many live Nodes and Bits lie inside a Node at every depth, for the count in the Move to Trash toast; pure (Task 286) |
 | `src/hooks/use-toast-place.ts` *(Phase 60)* | The "Toast place" theme presentation setting (`--toast-place`), read again when the theme changes (Task 285) |
 | `src/stores/toast-anchor-store.ts` *(Phase 49)* | The bottom of the shown breadcrumb and whether a Grid drag is active, written by `grid-runtime.tsx` and read by `use-toast-anchor.ts`; reset when the Grid layout unmounts (F12) |
@@ -3010,10 +3048,11 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/utils/color.ts` | Shared `hexToHsl` utility (extracted from shell components) |
 | `src/lib/utils/create-target.ts` *(Phase 55)* | Where a dialog create, and from Phase 61 a launcher create, goes per route (L0 and the system Node pages are outside a Grid) and the parent selector's rule (live ordinary Nodes, levels 0–2, never below a left-out one; R23) |
 | `src/lib/utils/create-placement.ts` *(Phase 55)* | Where a dialog create in auto placement lands: the first empty cell of the kind's half (Node columns 0–8, Bit columns 9–17) in reading order, then of the other half (P4-5) |
-| `src/stores/search-store.ts` *(until Phase 61)* | Search query, open/closed state |
-| `src/components/launcher/`, `src/lib/utils/launcher-results.ts`, `src/lib/copy/launcher.ts` *(Phase 61; proposed names)* | The launcher window and its parent list; the pure grouping, order and first selection of its rows, and the recently edited query; the 런처 rows of the copy table ([Launcher](#launcher-modal--not-a-route-from-phase-61)) |
-| `src/components/grid/quick-add-field.tsx`, `src/lib/utils/default-project-look.ts` *(Phase 61; proposed names)* | The title field in an empty cell; the default icon and the next colour of a new project, pure ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)) |
-| `src/lib/feedback/create-toast.ts` *(Phase 61; proposed name)* | The one owner of the create toasts, for quick add, the launcher and the create dialogs ([Toasts](#toasts)) |
+| `src/components/launcher/`, `src/lib/utils/launcher-results.ts`, `src/lib/copy/launcher.ts` *(Phase 61; the parent list from Task 293)* | The launcher window and its parent list; the pure grouping, order and first selection of its rows, the recently edited query and where a new item goes; the 런처 rows of the copy table ([Launcher](#launcher-modal--not-a-route-from-phase-61)) |
+| `src/components/grid/quick-add-field.tsx`, `src/stores/quick-add-store.ts`, `src/lib/utils/quick-add-width.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The title field in an empty cell, one for the Grid; the cell it is open in; how many cells it takes, pure; the default icon and the next colour of a new project, pure ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)) |
+| `src/lib/quick-add-leave.ts`, `src/lib/press.ts` *(Phase 61)* | Every way out of the quick-add field but `Esc`: makes, closes or holds; a held press that the page does not hear, and the end of a press |
+| `src/components/grid/deepest-notice.tsx`, `src/lib/deepest-notice-mark.ts` *(Phase 61)* | The deepest-level notice and the one owner of its device mark ([Deepest-level notice](#deepest-level-notice-from-phase-61)) |
+| `src/lib/feedback/create-toast.ts` *(Phase 61)* | The one owner of the create toasts, for quick add, the launcher and the create dialogs ([Toasts](#toasts)) |
 | `src/stores/calendar-store.ts` | Calendar drill-down navigation, pool state |
 | `src/stores/color-theme-store.ts` | Color theme id, validation, and persistence (`griddo-color-theme`) |
 | `src/stores/triage-store.ts` | Present: selection/Pool UI plus obsolete UI candidates. Proposed: app-session selection, Pool/query/scroll, and Explorer path/column state only, plus the shared mounted-page state named in the lifetime table; no durable candidates or Newly Placed records |
@@ -3025,12 +3064,14 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/constants/color-palette.ts` | Curated 10-color palette for node creation randomization |
 | `src/hooks/use-grid-data.ts` | Reactive hook — subscribes to Nodes + Bits for a given parentId (reads the account snapshot) |
 | `src/hooks/use-bit-detail.ts` | Bit detail popup state — reads `?bit` param, fetches Bit + Chunks |
-| `src/hooks/use-search.ts` | Search state — query string, filtered results across all stores; from Phase 61 read by the launcher only |
+| `src/hooks/use-search.ts` | The launcher's reads, live: what the titles of the account hold for a text (`searchAll()`), and the recently edited items |
+| `src/hooks/use-launcher-page.ts` *(Phase 61)* | The page under the launcher: where its new items go, whether that Grid is full, Home included, and whether the routed Node can be opened |
+| `src/lib/launcher-open.ts` *(Phase 61)* | The one way into the launcher, for `Cmd+K` and the sidebar: nothing during a drag or over a blocking layer (`src/lib/dialog-layer.ts`), small layers closed first, and what had the focus remembered |
 | `src/hooks/use-calendar-data.ts` | Calendar data — all items with deadlines, pool items, drill-down state |
 | `src/hooks/use-dnd.ts` | Current shared DnD plus combined triage placement/sequential writes. Proposed triage role: Mouse/Touch sensors, drag snapshot, release-time drop intent, and feedback coordination only; general Grid/Calendar behavior stays separate |
 | `src/hooks/use-staged-candidates.ts` | Reactive `StagedCandidate` query and authoritative Breakdown-source join plus Stage and Unstage command dispatch/reconciliation (the confirmed-orphan dispatch was removed in Phase 46); pending UI is a projection, and unresolved source miss is never a card/orphan proof |
 | `src/hooks/use-grid-explorer-search.ts` *(proposed; absent today)* | Inbox-only full-hierarchy search subscription/request identity, cancellation, loading/error/stale result lifecycle |
-| `src/components/triage/grid-explorer-search-results.tsx` *(proposed; absent today)* | Dedicated Explorer search-mode result body; presentation only, with no global Search Overlay reuse |
+| `src/components/triage/grid-explorer-search-results.tsx` *(proposed; absent today)* | Dedicated Explorer search-mode result body; presentation only, with no reuse of the global search |
 | `src/hooks/use-triage-placement.ts` *(proposed; absent today)* | `Q-NAME-03` placement state machine: direct type, staged Result Title, target confirmation, pending/reconcile/failure, navigation locks, and atomic command dispatch |
 | `src/hooks/use-triage-newly-placed.ts` *(proposed; absent today)* | Mounted-page actual-card marker/pinning, operation provenance, dependency-aware Undo availability, and deterministic restoration projection |
 | `src/hooks/use-archive-scratch.ts` | Present: direct `archiveBit` call. Proposed: Archive operation coordinator for page-local blocker recheck, fail-closed `PendingOperationRecovery` descriptor storage, atomic command dispatch, reload reconciliation, and terminal focus/selection handoff |

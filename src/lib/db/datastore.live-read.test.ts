@@ -3,9 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const innerSubscribe = vi.hoisted(() => vi.fn());
 const innerUnsubscribe = vi.hoisted(() => vi.fn());
 const storeLiveRead = vi.hoisted(() => vi.fn());
-const fakeSupabaseStore = vi.hoisted(() => () => ({
-  createSupabaseStore: () => ({ liveRead: storeLiveRead }),
-}));
+const fakeStore = vi.hoisted(() => ({ isUnavailable: false }));
+const fakeSupabaseStore = vi.hoisted(() => () => {
+  if (fakeStore.isUnavailable) throw new Error("store unavailable");
+  return { createSupabaseStore: () => ({ liveRead: storeLiveRead }) };
+});
 
 vi.mock("@/lib/auth/session", () => ({
   getSessionController: () => ({ whenReady: async () => undefined, store: {} }),
@@ -21,8 +23,9 @@ const UNDER_LOAD = { timeout: 4000 };
 describe("liveRead helper", () => {
   beforeEach(() => {
     vi.resetModules();
-    // A test may replace the fake. Put it back rather than unmock it: loading the real store takes
-    // most of a second, and under full-suite load it passed the time limit (Phase 51 mi-1).
+    // Registered here only: a second one in a test sometimes lost to this one, so its store never failed
+    // (Phase 61 mi-7). Not unmocked either: the real store takes most of a second to load (Phase 51 mi-1).
+    fakeStore.isUnavailable = false;
     vi.doMock("@/lib/db/supabase-store", fakeSupabaseStore);
     innerSubscribe.mockReset();
     innerUnsubscribe.mockReset();
@@ -84,10 +87,7 @@ describe("liveRead helper", () => {
   });
 
   it("reports a rejected getDataStore() through error, and not after an unsubscribe", async () => {
-    vi.resetModules();
-    vi.doMock("@/lib/db/supabase-store", () => {
-      throw new Error("store unavailable");
-    });
+    fakeStore.isUnavailable = true;
     const { liveRead } = await import("@/lib/db/datastore");
     const observer = { next: vi.fn(), error: vi.fn() };
     liveRead(async () => 1).subscribe(observer);

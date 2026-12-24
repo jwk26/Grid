@@ -69,23 +69,39 @@ export function dropKeyRepeats({ key, repeat }: { key: string; repeat: boolean }
   window.addEventListener("blur", end, { signal: until.signal });
 }
 
+const SMALL_LAYER = '[data-surface="menu"][role="menu"], [data-slot="popover-content"]';
+/** A dialog that only fades out still gives its focus back at its end. */
+const GOING_LAYER = `${SMALL_LAYER}, [data-slot="dialog-content"][data-state="closed"], [data-slot="alert-dialog-content"][data-state="closed"]`;
+/** Longer than any of them takes to go with its motion. */
+const LAYER_WAIT_MS = 600;
+
 /**
- * Closes the open menu, if there is one, and goes on once it has given the focus back, which Radix does
- * a moment after the menu is gone. A context menu can only be closed from inside, so it gets the `Esc`
- * it listens for, and the window whose menu it is does not hear that key. When the menu stays, so does
- * everything else.
+ * Closes the open menus and popovers, if there are any, one after the other from the top, and goes on once
+ * the last has given the focus back, which Radix does a moment after its layer is gone. A context menu can
+ * only be closed from inside, so each gets the `Esc` it listens for, and the window whose layer it is does
+ * not hear that key. When one stays, `then` hears false.
  */
-export function afterMenuCloses(then: () => void) {
-  const isOpen = () => document.querySelector('[data-surface="menu"][data-state="open"]') !== null;
-  if (!isOpen()) return then();
-  document.addEventListener("keydown", (event) => event.stopImmediatePropagation(), { capture: true, once: true });
-  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
-  let tries = 0;
+export function afterSmallLayersClose(then: (areGone: boolean) => void) {
+  const countDrawn = () => document.querySelectorAll(GOING_LAYER).length;
+  const countOpen = () =>
+    [...document.querySelectorAll(SMALL_LAYER)].filter((layer) => layer.getAttribute("data-state") === "open").length;
+  if (countDrawn() === 0) return then(true);
+  let asked = Infinity;
+  let until = 0;
   const wait = () => {
-    if (!isOpen()) setTimeout(then);
-    else if ((tries += 1) < 20) setTimeout(wait);
+    const open = countOpen();
+    // One that fades out is still the top layer and takes the key: the next is asked once it is gone.
+    if (open > 0 && open < asked && open === countDrawn()) {
+      asked = open;
+      until = Date.now() + LAYER_WAIT_MS;
+      document.addEventListener("keydown", (event) => event.stopImmediatePropagation(), { capture: true, once: true });
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    } else if (until === 0) until = Date.now() + LAYER_WAIT_MS;
+    if (countDrawn() === 0) setTimeout(() => then(true));
+    else if (Date.now() < until) setTimeout(wait, 10);
+    else then(false);
   };
-  setTimeout(wait);
+  wait();
 }
 
 export type MenuItemOwnProps = {

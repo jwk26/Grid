@@ -270,6 +270,9 @@ tasks).
   Bit detail").
 - **First built here:** the card family (Grid card, wide Explorer card,
   Staging card).
+- **A cut title can be read in full** (user, 2026-12-24; DECISION "Two wishes
+  from the look at quick add"): a tooltip on the card, projects and tasks alike,
+  only when the title is cut, on the pointer and on keyboard focus.
 - **DB:** `grid/home` draws no built-in cards, so the built-in Nodes leave
   the Grid before or with this phase (§4); the Bit span is measured on these
   cards and lands after.
@@ -375,7 +378,9 @@ R22 (sign-in branding) comes last (DECISION "Publish line"). Before the link:
 the free-plan pause (Phase 48 mi-6) and the growth of never-cleaned Archive
 data and backups are checked with the user, Next.js moves to the latest
 patch of the time (user, 2026-12-14), and the menus are tried on real touch
-and pen devices (Phase 60 mi-41; user, 2026-12-23).
+and pen devices (Phase 60 mi-41; user, 2026-12-23), as are quick add and the
+launcher, with a real Hangul keyboard, a screen reader, Firefox and Safari
+(Phase 61 mi-12, mi-13).
 
 ## 4. DB work windows
 
@@ -470,6 +475,18 @@ Phase 51 mi-1 closed in Phase 60.
 | Phase 60 mi-41 | risk check before the link (§3.15) |
 | Phase 60 mi-1, mi-2, mi-3 | none: kept as they are (user, 2026-12-22) |
 
+Added 2026-12-24 (the Phase 61 close). Closed there: Phase 48 mi-4, Phase 60
+mi-17 and mi-37.
+
+| Row | Phase |
+|---|---|
+| Phase 61 mi-5, mi-6 (create dialogs, idea window), mi-8, mi-14 (a lint rule) | 4 |
+| Phase 61 mi-11; Phase 62 mi-1 | 5 |
+| Phase 61 mi-6 (Ideas page), mi-9 | 10 |
+| Phase 61 mi-10 | 12 |
+| Phase 61 mi-12, mi-13 | risk check before the link (§3.15) |
+| Phase 62 mi-2, mi-3 | the next DB phase that changes the backup function or these suites |
+
 ## 7. Open decisions, by the phase that settles them
 
 | Phase | Open (06 §7 numbers where they exist) |
@@ -547,3 +564,9 @@ Phase 51 mi-1 closed in Phase 60.
 - 2026-12-24 — bundle 3 plan: Phase 61, Tasks 291–295, and Phase 62, Tasks
   296–297; flow review two passes, Gap 0
   (`docs/reviews/phase-61-62-flow-review.md`).
+- 2026-12-24 — at the acceptance of Phase 61 Task 294: the tooltip of a cut
+  title joins phase 5 (§3.5), and the right-click between two cells (Phase 60
+  mi-37), which waited for phase 5, is fixed in Phase 61.
+- 2026-12-24 — Phases 61 and 62 closed. No scene moved; the board's third chip
+  in `launcher/chip-parent` is replaced by a question in the input (user, Task
+  293). Their deferred rows are in §6.

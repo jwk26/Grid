@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getDataStore, liveRead } from "@/lib/db/datastore";
 import { WriteOutcomeUnknownError } from "@/lib/db/write-errors";
+import { useLocaleStore } from "@/stores/locale-store";
 import { useTriagePreferencesStore } from "@/stores/triage-preferences-store";
 import { useTriageStore } from "@/stores/triage-store";
 import type { Bit, Node } from "@/types";
@@ -330,7 +331,7 @@ export function useInbox(): {
             deadlineAllDay: false,
             priority: null,
           },
-          { id, report: false },
+          { id, report: false, language: useLocaleStore.getState().language },
         )
         .catch((error: unknown) => {
           // An unknown outcome whose refetch found the Scratch is a created Scratch.

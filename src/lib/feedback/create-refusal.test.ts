@@ -6,12 +6,16 @@ import { SnapshotStore, type Envelope } from "@/lib/db/snapshot-store";
 import type { GriddoSupabaseClient } from "@/lib/db/supabase-client";
 import { createSupabaseStore } from "@/lib/db/supabase-store";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
-import { toastCopy } from "@/lib/copy/feedback";
+import { createToastRows } from "@/lib/copy/feedback";
 import { markReported } from "@/lib/db/write-failure";
-import { classifyCreateRefusal, reportLateCreateRefusal } from "./create-refusal";
+import { classifyCreateRefusal, reportCreateRefusal, reportLateCreateRefusal } from "./create-refusal";
 
-const showToast = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), showToast }));
+const showToastIn = vi.hoisted(() => vi.fn());
+const showActionToast = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), showToastIn, showActionToast }));
+/** The sentences raised, each with its language. */
+const told = () => showToastIn.mock.calls.map(([language, row, ...args]) => [language, row.key, row.single(...args)]);
+const FAILED = ["ko", createToastRows("ko").failed.key, "'A'을(를) 만들지 못했어요."];
 
 const NODE_CREATE = { title: "A", target: "Home", kind: "node" } as const;
 const BIT_CREATE = { title: "A", target: "Work", kind: "bit" } as const;
@@ -151,13 +155,39 @@ describe("a refusal after the dialog was closed", () => {
     ["a refusal", new WriteRejectedError("refused", { code: "invalid_target" }), true],
     ["an outcome that was rolled back", new WriteOutcomeUnknownError(false), true],
     ["one that was kept", new WriteOutcomeUnknownError(true), false],
-    ["one that did not settle", new WriteOutcomeUnknownError(), false],
     ["offline", new WriteOfflineError(), false],
     ["a failure that was told", markReported(new Error("told")), false],
-  ])("%s", (_name, error, told) => {
-    showToast.mockClear();
-    reportLateCreateRefusal(error, "A");
-    if (told) expect(showToast).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackCreate, "A");
-    else expect(showToast).not.toHaveBeenCalled();
+  ])("%s", (_name, error, isTold) => {
+    for (const report of [reportLateCreateRefusal, reportCreateRefusal]) {
+      showToastIn.mockClear();
+      report(error, "A");
+      expect(told()).toEqual(isTold ? [FAILED] : []);
+    }
+  });
+
+  it("says of each one that did not settle that its save could not be confirmed, not that it failed", () => {
+    for (const report of [reportLateCreateRefusal, reportCreateRefusal]) {
+      showToastIn.mockClear();
+      showActionToast.mockClear();
+      report(new WriteOutcomeUnknownError(null), "독서 모임");
+      report(new WriteOutcomeUnknownError(null), "치과");
+      // The account was left meanwhile: nobody is told.
+      report(markReported(new WriteOutcomeUnknownError(null)), "등산");
+      expect(told()).toEqual([]);
+      // Each a toast of its own, so none hides another's name.
+      expect(showActionToast.mock.calls.map(([{ language, row, args, action }]) => [language, row.single(...args), action])).toEqual([
+        ["ko", "'독서 모임'이 저장됐는지 확인하지 못했어요.", undefined],
+        ["ko", "'치과'가 저장됐는지 확인하지 못했어요.", undefined],
+      ]);
+    }
+  });
+
+  it.each([
+    ["nodes", 500, "'A'을(를) 만들지 못했어요. 프로젝트가 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요."],
+    ["bits", 2500, "'A'을(를) 만들지 못했어요. 할 일이 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요."],
+  ])("says how to make room for %s where no window is left to say it", (table, limit, sentence) => {
+    showToastIn.mockClear();
+    reportCreateRefusal(new WriteRejectedError("account_limit", { code: "account_limit", table, limit }), "A");
+    expect(told()).toEqual([["ko", "create-limit", sentence]]);
   });
 });

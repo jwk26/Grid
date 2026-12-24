@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { toastCopy, type ToastRow } from "@/lib/copy/feedback";
+import { createToastRows, toastCopy, type ToastRow } from "@/lib/copy/feedback";
 import type { ToastPartProps } from "@/components/feedback/toast-part";
 
 type Options = {
@@ -311,6 +311,24 @@ describe("showActionToast", () => {
     expect(sonner.toast.dismiss).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(dismissed()).toEqual([last().options.id]);
+  });
+
+  it("draws no line for a button that nothing is lost without, and still stays 6 seconds", () => {
+    showActionToast({ ...undo("A"), hasTimer: false });
+    expect(partOf(last()).action?.label).toBe("Undo");
+    expect(partOf(last()).timer).toBeUndefined();
+    vi.advanceTimersByTime(5999);
+    expect(sonner.toast.dismiss).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(dismissed()).toEqual([last().options.id]);
+  });
+
+  it("shows the newest name when a create toast repeats", () => {
+    const { created } = createToastRows("ko");
+    showToastIn("ko", created, "우유 사기");
+    showToastIn("ko", created, "치과");
+    expect(sonner.calls.map((call) => call.text)).toEqual(["'우유 사기'를 만들었어요", "'치과'를 만들었어요"]);
+    expect(sonner.calls[0].options.id).toBe(sonner.calls[1].options.id);
   });
 
   it("never merges with a toast of the same row", () => {
