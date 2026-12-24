@@ -233,3 +233,36 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 - Unresolved, all low, in the reviewers' words: with no title that holds 가지 as typed "휴가 지원 is still the first result, and `Enter` opens it", and a project found with spaces aside stands above a task found as typed, by the order of the groups; "`Ctrl`+click on a Mac is swallowed, unlike a right-click" (within half a second on the same spot); "Re-arming has no upper limit while the clicking goes on"; "The 500ms uses a timer, not the event times"; "two deliberate fast clicks at the same spot count as one"; with a title of only spaces `Esc` closes the launcher. Not checked: a real macOS Hangul keyboard, touch, a screen reader, Firefox and Safari; Back with a chip open on the production build (the launcher's closing is Task 292's, unchanged).
 - Lesson: a list that is redrawn, or a layer that closes, at a click has a second press of a double click on its way → double-click every row of a new list, with a card and an empty cell behind it.
 - Review: work plan 4 fix now (medium) → in the plan; stage 1 double click made a task elsewhere (medium, fix now) → fixed; 2 the footer's promise (medium, fix now) → fixed; Finish 1 the second press behind the launcher (medium, fix now) → fixed; its fix 1 no word selected (medium, fix now) → fixed.
+
+## Close — 2026-12-24
+
+- Phase 61 closed through `/end-phase`. Tasks 291 to 295 accepted (user, 2026-12-24); the phase detail is in `docs/execution-plan/archive/phase-61.md`. No migration and no change under `supabase/`, so the merge is the deploy.
+- `origin/main` had moved to `4d418466` (Phase 62) and was merged in. One conflict, the rows both phases added to `Issues_Deferred.md`: both kept. `sidebar.tsx` and its test merged by themselves: the launcher button from here, one look for the built-in entries from there. No package changed.
+- After the merge, in the browser on a new, empty signed-in account: Home has no card; the built-in entries' computed look equals Trash and the launcher's button; a quick-add field in a centre cell (9,4) stands exactly on its cell and makes the project; the freed first cell takes one too; a press on another empty cell only finishes; a forced refusal brings the field back with its text and the focus. No console error.
+- Diff read against the plan and this ledger: no change without a reason in one of them.
+- Conformance (PLANNING_STANDARD §6): one Blocking finding, fixed (`c53d3ee3`): `quick-add-field.tsx` read the DataStore itself to see whether the cell of a rolled-back create is empty, against "Hook API boundary"; it now reads it through `useGridActions`, with the same behaviour. Three reviews of Task 295 had not named it. Advisory: none.
+- Documents brought in line: SPEC (a task's field opens two cells wide where one cell is too narrow; the idea request and the reveal's focus in the state ownership table; accepted proposals no longer marked as such), DESIGN_TOKENS (the same marks), PROMOTION_MAP §3.15, §6 and §9.
+- Older rows of `Issues_Deferred.md`: Phase 48 mi-4 is resolved by Task 294 and moves to the resolved table [for the user to confirm]; Phase 55 mi-1 and Phase 60 mi-39 name only what is left.
+- Next.js: no advisory published since 2026-12-15 (read again 2026-12-24).
+- Low notes left in the Checkpoints get a number and a target [for the user to confirm at the approval]; rows in `Issues_Deferred.md`:
+  - mi-8 [Deferred]: 열기 over an open create dialog drops its title and, for a project, the focus (291) → the create and edit dialog phase.
+  - mi-9 [Deferred]: a held `Enter` answers the Ideas page's leave question; a toast stays after "Discard and move" (291) → the 아이디어 screen phase.
+  - mi-10 [Deferred]: three rare cases of the launcher (292) → the first-visit guide and help phase.
+  - mi-11 [Deferred]: quick add at the account limit, and texts that a step in the history drops (295) → the card family phase.
+  - mi-12 [Deferred]: rare timing of presses, and two missing tests (293, 294, 295) → the check on real devices before the link.
+  - mi-13 [Deferred]: not tried with a real Hangul keyboard, touch, a screen reader, Firefox or Safari (292 to 295) → the same check.
+  - mi-14 [Deferred]: a lint rule for the hook boundary (this close) → the create and edit dialog phase.
+  - Not carried: an idea request whose navigation never lands waits until the next page (291), without effect; the order of the groups with spaces aside, and `Esc` over a title of spaces (293), which are as decided.
+- Lessons: five go to `LEARNINGS.md` (React Patterns 4, Visual Verification 1). No new rule for `CLAUDE.md` or the planning standard.
+- Workflow findings to file:
+  - "run-task: the work plan's high effort ends with the first turn, so an interrupted or reviewed plan is written at medium" (needs-test).
+  - "run-task: rules for an unattended night run" (needs-test): two or three tasks at most, one that sets a new look; the work plans approved before; no phase that resets the shared database the same night; a check that notices a call that waits.
+  - "run-task: one list of the choices made while the user was away" (apply-now): it worked here, for 15 choices.
+  - "run-task/expert: a review request names its limits" (apply-now): "read only" did not keep a reviewer from a script that writes to the local database; a request that allowed reading and existing tests only worked.
+- Trial results to file:
+  - #8: worked. The Finish reviews found 5 medium `Fix now` of the tasks' own over five tasks (291: 0, 292: 1, 293: 1, 294: 1, 295: 2; none high), against 5 over six in Phase 60. No medium or high defect after acceptance; the close found the hook-boundary violation above, without effect for the user. Reviews of later fixes found 4 more medium ones (292: 2, 293: 1, 295: 1). Task 291 ran at high from its second stage. Proposal: close the issue.
+  - #16: worked. The task sections are 7.6, 9.4, 12.2, 8.6 and 10.4 KB, 9.6 KB on average, and no later task nor this close missed information. To `apply-now`.
+  - #13: worked over bundles 1 to 3, if the user finds the planning load acceptable [for the user to confirm at the approval]: no decision changed a planned later phase (the third chip and the cut-title tooltip touch only the map and unplanned bundles); all 486 scenes stay assigned; no rework in this phase came from something an earlier bundle settled (one small look in Phase 60). Planning the next bundle beside a running one was never tried. To `apply-now`.
+  - #1: runs after the merge and before the cleanup.
+  - Holds #9 and #18: not met.
+- Close gate (2026-12-24, on `docs: close Phase 61`; this line is a ledger-only amend): `git diff --check` pass; `pnpm lint` 0 errors, 8 warnings (baseline 9); `pnpm typecheck` pass; `pnpm test` 4399 passed (245 files, run as two shards); `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1215 passed (51 files; no hold file before the reset). The full gate also passed right after the merge of `main`.
