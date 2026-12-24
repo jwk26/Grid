@@ -1739,7 +1739,7 @@ run's numbers in the ledger; PLANNING_STANDARD §6's line names the rule.
 
 **Commit message:** `chore(lint): components import only types from the DataStore`.
 
-### Task 306: [ ] Tests on compiled code, the open editor on the Ideas page
+### Task 306: [x] Tests on compiled code, the open editor on the Ideas page
 
 Added on 2026-12-24 (user), from the trial of Task 300. It runs before Task 301; its
 number is the next free one, not its place.
@@ -2319,7 +2319,7 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** Phases 63 (Task 298) and 64 (Task 306), side by side; then Phase 65 (Task 303). Bundle 5 (from PROMOTION_MAP phase 5, the card family and the task window) is planned by its own `/craft-docs` once this bundle has closed. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
+- **Next planned implementation phase/task:** Phases 63 (Task 298) and 64 (Task 301), side by side; then Phase 65 (Task 303). Bundle 5 (from PROMOTION_MAP phase 5, the card family and the task window) is planned by its own `/craft-docs` once this bundle has closed. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
 - **Next unallocated numbers:** Phase 66 / Task 307. Phases 42–65 and
   Tasks 213–306 are allocated (Phase 59 and Task 276 conditional, not
   created; Task 273 removed);

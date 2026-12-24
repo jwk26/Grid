@@ -28,8 +28,8 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 
 ### Current state
 - Status: Accepted
-- Next: Task 306 (plan), before Task 301
-- Open: MI-1, mi-1, mi-2 (all three for Task 306)
+- Next: none (Task 306 is accepted)
+- Open: none
 
 ### Log
 - Work plan (reviewed by `expert`; its 5 fix-now items are in it):
@@ -53,9 +53,9 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
   - 16 are the tests' own (`hierarchy-explorer` 9, `launcher` 3, `triage-workspace` 3, `breakdown-panel` 1): a fake hook's value changes with nothing telling React, which the real hooks do. Once the fakes tell React, or give a new object as the real hooks do, all 16 pass (checked by the Finish review too).
   - 1 is a defect of the app (`triage-workspace`), MI-1.
   - 1 is a harmless fault of the compiler (`status-announcement`): `ref.current++` used as a value gives the new number, so the ids start at 2; the only such place.
-- MI-1 [Open] (medium): on the Ideas page, a title or a row emptied in its editor and left by a press on another idea leaves its "being edited" state behind. The idea opened then does not show that it is complete, although it is, and Undo of a placed item is off with "Save or cancel the current edit before undoing.", though no editor is open; both seen in the browser, against a clean run. A row whose save was refused or met a conflict does the same (the Finish review, in a test). It lasts until an editor is opened and closed, or the page is left or loaded again. Older than this task (`68404f72`) — cause: `triage-workspace.tsx` makes one holder of that state per idea with a `useMemo` whose dependency its body only voids; the React Compiler drops it, so all ideas share one holder, and nothing clears it when the editor goes — proposed fix: the idea's id given to `createScratchTitleBlockerHandle()` and kept on the holder, so that the compiler sees it (tried in the trial: the four test files pass compiled), with a test on compiled code, since the ordinary run passes with and without it. No other of the 249 memos in `src/` has a dependency that its body does not read.
-- mi-1 [Open]: whether the tests run on compiled code in the gate — see the Checkpoint's recommendation.
-- mi-2 [Open] (low): a title being edited on the Ideas page is lost without a word when the theme (or, by reading, the language) button is pressed and then another idea; a press on the idea alone saves it. Seen in the browser; older than this task — cause: the editor stays open and unsaved while the focus goes to that button, and the press on the idea then finds no focus to leave, which is what saves — fix: save the open editor wherever the focus is, on every way out (the advisory review; `leaveInlineEditor()`, proposed here first, saves only while the focus is inside the editor).
+- MI-1 [Closed, user, 2026-12-24; Task 306, `0351f671`] (medium): on the Ideas page, a title or a row emptied in its editor and left by a press on another idea leaves its "being edited" state behind. The idea opened then does not show that it is complete, although it is, and Undo of a placed item is off with "Save or cancel the current edit before undoing.", though no editor is open; both seen in the browser, against a clean run. A row whose save was refused or met a conflict does the same (the Finish review, in a test). It lasts until an editor is opened and closed, or the page is left or loaded again. Older than this task (`68404f72`) — cause: `triage-workspace.tsx` makes one holder of that state per idea with a `useMemo` whose dependency its body only voids; the React Compiler drops it, so all ideas share one holder, and nothing clears it when the editor goes — proposed fix: the idea's id given to `createScratchTitleBlockerHandle()` and kept on the holder, so that the compiler sees it (tried in the trial: the four test files pass compiled), with a test on compiled code, since the ordinary run passes with and without it. No other of the 249 memos in `src/` has a dependency that its body does not read.
+- mi-1 [Closed, user, 2026-12-24; Task 306, `0351f671`]: whether the tests run on compiled code in the gate — see the Checkpoint's recommendation.
+- mi-2 [Closed, user, 2026-12-24; Task 306, `ba799a71`] (low): a title being edited on the Ideas page is lost without a word when the theme (or, by reading, the language) button is pressed and then another idea; a press on the idea alone saves it. Seen in the browser; older than this task — cause: the editor stays open and unsaved while the focus goes to that button, and the press on the idea then finds no focus to leave, which is what saves — fix: save the open editor wherever the focus is, on every way out (the advisory review; `leaveInlineEditor()`, proposed here first, saves only while the focus is inside the editor).
 - Review (`expert`, Finish, high): nothing to fix in the code. Its one fix now, that MI-1's entry was too narrow, is done, and three of its checks on screen were made after it; it opened no browser, since Phase 63 had the database.
 - Review (advisory, 2026-12-24, Task 300 acceptance): approve; nothing to fix in the code. Apply, in the new task: (1) mi-2's proposed fix is wrong: `leaveInlineEditor()` saves only while the focus is inside the editor, and in mi-2 it is on the theme button, so it answers "blocked" at every press and never saves (three calls, no save, in a test outside the repository). Save the open editor wherever the focus is, and check all four ways out: another idea, 열기 on a toast and the launcher (both blocked without a word in this state today, by reading), and the sidebar (loses the text, by reading); the work plan says what a refused save and a conflict do. (2) The compiled run gets a test that fails when the code was not compiled, since the trial took Babel from inside Next.js (`next/dist/compiled/babel/core`) and an update could drop the compiling unseen. Not applied: none. Not checked: no browser (Phase 63 had the database), and the full gate was read from its log, not run again.
 - Decision: Task 300 accepted (user, 2026-12-24).
@@ -77,9 +77,9 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 ## Task 306 — Tests on compiled code, the open editor on the Ideas page
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 306 acceptance, with the user's approval of the SPEC and plan sentences, which are not committed
-- Open: MI-1, mi-1, mi-2 (in Task 300's Log)
+- Status: Accepted
+- Next: Task 301 (plan)
+- Open: none
 
 ### Log
 - Work plan (reviewed by `expert`; its 6 fix-now items are in it):
@@ -106,9 +106,11 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 - Review (`expert`, stage 2, high, on screen too): 3 to fix now, all in the time between a press and a late save, all fixed: a press on the idea or page on screen did not cancel the press that waits; a launcher opened again or a dialog of another owner did not stop it; after a row save the page moved behind the panel of a removal. Of its notes also fixed: `Stay here` flashed at a fast save (it now comes with the loader), a late way out took the focus from a field typed in meanwhile. The rest is in the Checkpoint.
 - MI-1, mi-1 and mi-2 (Task 300's Log) are fixed here: MI-1 and mi-1 in `0351f671`, mi-2 in `ba799a71`. The user closes them with the task.
 - Review (`expert`, Finish, high, on screen too): nothing to fix now, 8 low notes. Fixed after it: the SPEC words that said more than the app does, three tests that passed with their defect put back, the times in this ledger. The rest is in the Checkpoint.
+- Decision: the SPEC and plan sentences approved (user, 2026-12-24). Reflected in `d730f80a`.
+- Decision: Task 306 accepted; MI-1, mi-1 and mi-2 closed; the low notes of the Checkpoint stay as a record (user, 2026-12-24).
 
 ### Checkpoint
-- Changed: `vitest.config.ts`, `package.json` (`@babel/core`, `@types/babel__core`), the 17 tests and `fake-hook-test-utils.ts`; `use-scratch-breakdowns.ts`, `use-triage-departure.ts`, `use-open-item.ts`, `breakdown-panel.tsx`, `triage-workspace.tsx`, `scratch-pool.tsx`, `sidebar.tsx`, `dialog-layer.ts` and their tests; `leave-open-editor.test.tsx` (new); CLAUDE.md Gates, PLANNING_STANDARD §6, LEARNINGS; SPEC and the plan entry (waiting).
+- Changed: `vitest.config.ts`, `package.json` (`@babel/core`, `@types/babel__core`), the 17 tests and `fake-hook-test-utils.ts`; `use-scratch-breakdowns.ts`, `use-triage-departure.ts`, `use-open-item.ts`, `breakdown-panel.tsx`, `triage-workspace.tsx`, `scratch-pool.tsx`, `sidebar.tsx`, `dialog-layer.ts` and their tests; `leave-open-editor.test.tsx` (new); CLAUDE.md Gates, PLANNING_STANDARD §6, LEARNINGS; SPEC and the plan entry.
 - Verified: the gate without `test:db` and `check:edge`; `pnpm test` 50 s before (4401 tests), 48 s after (4483 tests, all compiled). The compiler compiles 341 functions and skips 26. Phase 61 MI-1's defect, MI-1's and the compiling taken out each fail. In the browser: MI-1 by title and row with Undo, the four ways with the focus inside and outside, a slow save, a conflict and a removal from a second tab, offline, a reload, the language button, 열기 on a project and a task toast.
 - Please check: nothing that must be seen. To try: a title edited on the Ideas page, then another idea, one press.
 - Decided without asking: a press on the idea or page on screen, or a dialog or launcher opened meanwhile, gives up the way out that waits — undo: `cancelWaiting` and `isLayerOpenedSince` in `use-triage-departure.ts`. `Stay here` comes with the loader, not at once — undo: the `presentation.glyph` condition in `breakdown-panel.tsx`.
