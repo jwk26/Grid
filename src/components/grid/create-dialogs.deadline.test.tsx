@@ -324,6 +324,22 @@ describe("while the question is open", () => {
     expect(button("오전 8:00")).toBeInTheDocument();
   });
 
+  it("keeps a time that was typed when the parent pressed over it is taken back", async () => {
+    await open({ parentId: null, due: day(18) });
+    await press("시간");
+    type("시", "11");
+    const row = screen.getAllByRole("option", { name: /^사이트/ })[0];
+    await settle(() => void fireEvent.pointerDown(row));
+    await settle(() => {
+      fireEvent.pointerUp(row);
+      fireEvent.click(row);
+    });
+    await act(() => new Promise((done) => setTimeout(done, 80)));
+    await answer("취소");
+    expect(screen.getByRole("combobox", { name: "프로젝트 검색" })).toBeInTheDocument();
+    expect(button("오전 11:00")).toBeInTheDocument();
+  });
+
   it("one of 만들기 goes for good when the parent's date moves later", async () => {
     await open();
     await press("오늘");

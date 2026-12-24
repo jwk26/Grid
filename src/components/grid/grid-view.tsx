@@ -241,7 +241,7 @@ export function GridView({
   parentId: string | null;
   level: number;
   parentColor?: string;
-  /** Opens the create dialog of that kind for an empty cell, from the cell's menu. */
+  /** Opens the create window for that kind for an empty cell, from the cell's menu. */
   onAddAtCell?: (kind: CreateKind, x: number, y: number) => void;
   onDelete?: (item: { id: string; type: "node" | "bit" }) => void;
   onNodeEditClick?: (node: Node) => void;

@@ -1158,7 +1158,7 @@ description stays in the task window until the phase that redraws it.
   under it, 빈 칸이 없어요. 다른 프로젝트를 골라 주세요.; the title's `↵ 만들기` is hidden then, and the
   button is dimmed (Creating and saving). In the list a full project is dimmed with 빈 칸이
   없어요 (메뉴-14) and cannot be chosen; its `›` still goes in. While a project is
-  searched for under 변경, 만들기 makes nothing and the focus goes to the search, since the present parent
+  searched for or gone into under 변경, 만들기 makes nothing and the focus goes to the search, since the present parent
   is out of sight ([proposal], 2026-12-25).
 - **Where a project goes** (user, 2026-12-24). A new project has no parent to choose, so
   whenever the Grid it goes into is not the one behind the window, the window says it in
@@ -3174,7 +3174,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/app/(grid)/layout.tsx` | Route-group layout — renders GridRuntime for all grid pages |
 | `src/app/providers.tsx` | Client-side providers wrapper — the dark/light provider (`AppThemeProvider`, from Task 278), ColorThemeProvider and, from Phase 45, the app frame around the app and its overlays. Zustand stores require no provider. |
 | `src/components/layout/grid-runtime.tsx` | Client wrapper: route state, sidebar, breadcrumb, shared DnD boundary, add-flow orchestration |
-| `src/components/layout/add-flow-context.tsx` | Minimal React context — pages call `useAddFlow().openAddAtCell(kind, x, y)` to open the create dialog of that kind for an empty cell |
+| `src/components/layout/add-flow-context.tsx` | Minimal React context — pages call `useAddFlow().openAddAtCell(kind, x, y)` to open the create window for that kind for an empty cell |
 | `src/components/layout/app-theme-provider.tsx` | From Task 278: the `next-themes` provider and `LIGHT_ONLY`, the one switch for light only until the link (forced light, stored choice kept; the sidebar hides the dark switch while it is on) |
 | `src/components/layout/color-theme-provider.tsx` | Applies the applied color theme (the stored one when visible, otherwise the default; from Task 278) to `<html data-color-theme="...">` |
 | `src/components/layout/color-theme-toggle.tsx` | Color theme picker — the color themes (four from Task 241; from Phase 57 the visible themes only, the default labelled "Grid"), swatches, selected check |
@@ -3285,7 +3285,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/grid/quick-add-field.tsx`, `src/stores/quick-add-store.ts`, `src/lib/utils/quick-add-width.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The title field in an empty cell, one for the Grid; the cell it is open in; how many cells it takes, pure; the default icon and the next colour of a new project, pure ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)) |
 | `src/lib/quick-add-leave.ts`, `src/lib/press.ts` *(Phase 61)* | Every way out of the quick-add field but `Esc`: makes, closes or holds; a held press that the page does not hear, and the end of a press |
 | `src/components/grid/deepest-notice.tsx`, `src/lib/deepest-notice-mark.ts` *(Phase 61)* | The deepest-level notice and the one owner of its device mark ([Deepest-level notice](#deepest-level-notice-from-phase-61)) |
-| `src/lib/feedback/create-toast.ts` *(Phase 61)* | The one owner of the create toasts, for quick add, the launcher and the create dialogs ([Toasts](#toasts)) |
+| `src/lib/feedback/create-toast.ts` *(Phase 61)* | The one owner of the create toasts, for quick add, the launcher and the create window ([Toasts](#toasts)) |
 | `src/stores/calendar-store.ts` | Calendar drill-down navigation, pool state |
 | `src/stores/color-theme-store.ts` | Color theme id, validation, and persistence (`griddo-color-theme`) |
 | `src/stores/triage-store.ts` | Present: selection/Pool UI plus obsolete UI candidates. Proposed: app-session selection, Pool/query/scroll, and Explorer path/column state only, plus the shared mounted-page state named in the lifetime table; no durable candidates or Newly Placed records |

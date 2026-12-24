@@ -98,6 +98,7 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
   const lastInside = useRef<HTMLElement | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const changeRef = useRef<HTMLButtonElement>(null);
+  const isElsewhereRef = useRef(false);
   const [isChanging, setChanging] = useState(false);
   const [search, setSearch] = useState("");
   const isListOpen = kind === "bit" && (parentId === null || isChanging);
@@ -159,8 +160,8 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
   function submit() {
     if (isSaving || isAsking || !isOpen) return;
     // Only the parent is missing: the list asks for it.
-    // A project searched for and not chosen yet is not where it would go.
-    if (block === "no-parent" || (isListOpen && search !== "")) return searchRef.current?.focus();
+    // A project searched for or gone into, and not chosen yet, is not where it would go.
+    if (block === "no-parent" || isElsewhereRef.current) return searchRef.current?.focus();
     if (isDimmed) return;
     setFullAsSent(isFull);
     onSubmit(valuesOf({ ...form, color }, parentId), parentId);
@@ -312,6 +313,7 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
                         copy={copy}
                         currentId={parentId}
                         inputRef={searchRef}
+                        isElsewhereRef={isElsewhereRef}
                         language={language}
                         onChoose={chooseParent}
                         onTextChange={setSearch}

@@ -157,7 +157,7 @@ export type LauncherRow =
   | { type: "add"; key: string; kind: CreateKind; title: string; target: LauncherTarget | null; dim: DimReason | null }
   /** What `Enter` makes behind a chip; `title` can be empty. */
   | { type: "preview"; key: string; kind: CreateKind; title: string; target: LauncherTarget | null; dim: DimReason | null }
-  /** The way to the create dialog. */
+  /** The way to the create window. */
   | { type: "options"; key: string; kind: CreateKind; target: LauncherTarget | null; dim: DimReason | null }
   | { type: "item"; key: string; item: LauncherItem }
   | { type: "more"; key: string; kind: LauncherKind; count: number };

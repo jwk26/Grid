@@ -2766,7 +2766,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-iso='2026-12-29']"
+          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
         },
         {
           "wait": 200
@@ -3051,7 +3051,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-iso='2026-12-29']"
+          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
         },
         {
           "wait": 200
@@ -3143,7 +3143,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-iso='2026-12-29']"
+          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
         },
         {
           "wait": 200
@@ -3247,7 +3247,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-iso='2026-12-29']"
+          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
         },
         {
           "wait": 200
@@ -3338,7 +3338,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-iso='2026-12-29']"
+          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
         },
         {
           "wait": 200
@@ -3579,7 +3579,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-iso='2026-12-29']"
+          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
         },
         {
           "wait": 200
@@ -3682,7 +3682,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-iso='2026-12-29']"
+          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
         },
         {
           "wait": 200
@@ -3872,7 +3872,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-iso='2026-12-29']"
+          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
         },
         {
           "wait": 200

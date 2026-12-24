@@ -14,7 +14,3 @@ export const COLOR_PALETTE = [
 
 /** The same eight as a project stores them. */
 export const PROJECT_COLORS: readonly string[] = COLOR_PALETTE.map(hexToHsl);
-
-export function getRandomColor(): string {
-  return COLOR_PALETTE[Math.floor(Math.random() * COLOR_PALETTE.length)];
-}

@@ -359,7 +359,7 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
     useQuickCaptureStore.getState().openIdeaWindow(opener);
   }
 
-  /** The title and the parent so far, in the create dialog (`⌘Enter`); an idea has no more to set. */
+  /** The title and the parent so far, in the create window (`⌘Enter`); an idea has no more to set. */
   function openMore() {
     if (step === null || step.kind === "idea") return;
     if (step.title !== null) return openDialog("bit", step.title, parents.selected?.project.id);

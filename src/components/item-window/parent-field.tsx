@@ -1,7 +1,7 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useId, useLayoutEffect, useRef, type KeyboardEvent, type Ref, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, type KeyboardEvent, type Ref, type RefObject } from "react";
 import { ProjectIcon } from "@/components/icons/project-icons";
 import { LauncherFooter } from "@/components/launcher/launcher-footer";
 import { launcherText } from "@/components/launcher/launcher-row";
@@ -65,11 +65,13 @@ type ParentPickerProps = {
   copy: ItemWindowCopy;
   language: Language;
   inputRef: RefObject<HTMLInputElement | null>;
+  /** Another project is looked at: one is searched for, or the list went into one. */
+  isElsewhereRef: RefObject<boolean>;
   onChoose: (id: string) => void;
 };
 
 /** The launcher's parent list in the field's place, under a search field that keeps the focus. */
-export function ParentPicker({ text, onTextChange, currentId, readOnly, copy, language, inputRef, onChoose }: ParentPickerProps) {
+export function ParentPicker({ text, onTextChange, currentId, readOnly, copy, language, inputRef, isElsewhereRef, onChoose }: ParentPickerProps) {
   const words = launcherText(language);
   const id = `${useId()}-list`;
   const isComposing = useRef(false);
@@ -87,6 +89,14 @@ export function ParentPicker({ text, onTextChange, currentId, readOnly, copy, la
     },
   });
   const activeRowId = list.selected && parentRowId(id, list.selected);
+
+  const isElsewhere = text.trim() !== "" || list.canGoBack;
+  useEffect(() => {
+    isElsewhereRef.current = isElsewhere;
+    return () => {
+      isElsewhereRef.current = false;
+    };
+  }, [isElsewhere, isElsewhereRef]);
 
   // A new list starts at its top; a selection moved by key is brought into view, in the window's fields too.
   useLayoutEffect(() => {

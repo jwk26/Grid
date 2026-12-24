@@ -285,7 +285,7 @@ export interface DataStore {
   // --- Nodes ---
   getNode(id: string): Promise<Node | undefined>;
   getNodes(parentId: string | null): Promise<Node[]>;
-  /** `options.report: false`: the caller shows a refusal itself (a create dialog), so the store reports none. */
+  /** `options.report: false`: the caller shows a refusal itself (the create window), so the store reports none. */
   createNode(data: CreateNode, options?: CreateItemOption): Promise<Node>;
   updateNode(id: string, data: UpdateNode, options?: UpdateNodeOption): Promise<void>;
   softDeleteNode(id: string): Promise<void>;

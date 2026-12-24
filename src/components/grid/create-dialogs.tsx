@@ -27,7 +27,7 @@ import type { Node } from "@/types";
 
 type Request = NonNullable<ReturnType<typeof useQuickCaptureStore.getState>["createDialog"]>;
 
-/** The one host of the create window (SPEC Quick Capture, "One host for the create dialogs"): any page asks for one through the store. */
+/** The one host of the create window (SPEC Quick Capture, "One host for the create window"): any page asks for one through the store. */
 export function CreateDialogs() {
   const request = useQuickCaptureStore((state) => state.createDialog);
   const close = useQuickCaptureStore((state) => state.closeCreateDialog);
@@ -46,7 +46,7 @@ const TOGETHER_MS = 1000;
 /** What a choice changes, as it stood before. */
 type Chosen = Pick<ItemForm, "deadline" | "deadlineAllDay" | "parentId">;
 /** Why it is asked: a choice, which 취소 takes back, or a save, which 상위 마감일 늦추기 goes on with. */
-type Question = { by: "choice"; before: Chosen } | { by: "save"; values: ItemValues; parentId: string | null; /** Refused: the parent's new date may still be on its way. */ isAwaited: boolean };
+type Question = { by: "choice"; before: Chosen; /** Of a parent, not of a date. */ isParent: boolean } | { by: "save"; values: ItemValues; parentId: string | null; /** Refused: the parent's new date may still be on its way. */ isAwaited: boolean };
 
 const isGone = (routed: RoutedNode) => routed.status === "missing" || (routed.status === "found" && !isNodeAvailable(routed.node));
 
@@ -228,15 +228,15 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
         onChange={change}
         onChoose={(next) => {
           change(next);
-          setQuestion({ by: "choice", before: { deadline: form.deadline, deadlineAllDay: form.deadlineAllDay, parentId: form.parentId } });
+          setQuestion({ by: "choice", before: { deadline: form.deadline, deadlineAllDay: form.deadlineAllDay, parentId: form.parentId }, isParent: next.parentId !== undefined });
         }}
         onTimeDone={(before) => {
           if (sameDue(before, form)) return;
           const old = { deadline: before.deadline, deadlineAllDay: before.deadlineAllDay };
           // 만들기 may have asked already; a date pressed over the open time takes the time back with it.
           setQuestion((now) => {
-            if (now === null) return { by: "choice", before: { ...old, parentId: form.parentId } };
-            return now.by === "choice" ? { ...now, before: { ...now.before, ...old } } : now;
+            if (now === null) return { by: "choice", before: { ...old, parentId: form.parentId }, isParent: false };
+            return now.by === "choice" && !now.isParent ? { ...now, before: { ...now.before, ...old } } : now;
           });
         }}
         onLeave={leaving.leave}

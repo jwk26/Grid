@@ -485,6 +485,7 @@ describe("the page changes under it", () => {
     await go("/grid/work");
     await go("/");
     await go("/calendar/weekly");
+    await go("/grid/inbox");
     await go("/grid/work");
     await go("/trash");
     expect(title()).toHaveValue("우유");
@@ -790,6 +791,29 @@ describe("the parent field", () => {
     await enter({ metaKey: true });
     expect(createItem).not.toHaveBeenCalled();
     expect(search()).toHaveFocus();
+  });
+
+  it("makes nothing in the present parent once the list went into another, until it is back", async () => {
+    world.nodes.inner = { ...trip, id: "inner", title: "안쪽", parentId: "trip", level: 1 };
+    await open({ ...task, title: "우유" });
+    await settle(() => fireEvent.click(button("변경")));
+    await settle(() => fireEvent.click(document.querySelectorAll('[data-slot="row-into"]')[0]));
+    expect(screen.getByRole("listbox", { name: "여행" })).toBeInTheDocument();
+    await enter({ metaKey: true });
+    expect(createItem).not.toHaveBeenCalled();
+    expect(search()).toHaveFocus();
+    await press("ArrowLeft");
+    await enter({ metaKey: true });
+    expect(requests()).toMatchObject([{ parentId: "work" }]);
+  });
+
+  it("keeps a chosen parent that was moved in another tab", async () => {
+    await open({ kind: "bit", grid: HOME, parentId: "work", title: "우유" });
+    world.nodes.work = { ...work, parentId: "trip", level: 1, title: "Work 2" };
+    await settle(again);
+    expect(screen.getByText("Work 2")).toBeInTheDocument();
+    await enter();
+    expect(requests()).toMatchObject([{ parentId: "work" }]);
   });
 
   it("closes the list of 변경 with the kind", async () => {

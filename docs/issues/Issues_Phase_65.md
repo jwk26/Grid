@@ -27,7 +27,12 @@ Unattended run (user, 2026-12-25): Task 304 only; Task 305 follows in its own fo
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
-| 304 | `⌘Enter` or 만들기 while another project is searched for under 변경 makes nothing: the focus goes to the search | 변경, type a name, `⌘Enter` | `item-window.tsx`, `submit()` |
+| 304 | `⌘Enter` or 만들기 while another project is searched for or gone into (`›`) under 변경 makes nothing: the focus goes to the search. A row only highlighted by key leaves the present parent in force. The button stays lit | 변경, type a name or press `›`, then `⌘Enter` | `isElsewhereRef` in `item-window.tsx`; SPEC, Parent |
+| 304 | The question's words for a project: 이 프로젝트 (만들기-111) | in a project's Grid, `+` → 프로젝트, a date after the project's | the copy table and `item-window.ts` |
+| 304 | The new English (Due date conflict, Move parent's due date, Current, Discard this task?) | the window in English | the same |
+| 304 | The question before text is lost stays 420px wide, as in the idea window; the board draws 480px | a title, `Esc` | `data-width` in `discard-question.tsx` |
+| 304 | After a step back, a window closed on a page without a Grid gives the focus to the `+` | a title, Back to the Calendar, `Esc`, 지우기 | `giveBack()` in `create-dialogs.tsx`; SPEC, Closing |
+| 304 | An older small fix: a press beside any question no longer takes the focus off its button | any question, press beside it, `Enter` | `alert-dialog.tsx`, the overlay |
 
 ## Task 303 — The create window
 
@@ -88,8 +93,8 @@ Finish (2026-12-25)
 ## Task 304 — The parent field, the deadline question and the ways out
 
 ### Current state
-- Status: In Progress
-- Next: the Finish review, its fixes, the checkpoint
+- Status: Implemented, awaiting acceptance
+- Next: Task 304 acceptance (the dev server is stopped and the browser closed: the session prepares the window for the visual check when the user is back)
 - Open: mi-2, mi-12
 
 ### Log
@@ -114,6 +119,19 @@ Finish (2026-12-25)
 - Review (stage 1): 1 a full parent told twice, once with "try again" (medium, fix now) → fixed; 2 a save that could not be confirmed told as failed when its Grid went away (medium, fix now) → fixed; 3 `Esc` from the list itself lost the focus (medium, fix now) → fixed; notes: `⌘Enter` during a search [proposal], the list across the kinds, the order of two reads → fixed; "After a refusal because the chosen parent went away, the list opens but the focus stays in the title" (low) → open.
 - Review (stage 2): 1 a long project name pushed both buttons of the question out of the card (high, fix now) → fixed; 2 a question opened again while the last one fades out left the keys to what lies behind (medium, fix now) → fixed, in the question before text is lost too; 3 a lost create whose Grid went away closed without a word (medium, fix now) → fixed; notes: a question that came back by itself, a typed time left by 취소 → fixed; "emptying the hour with `Backspace` also drops the minute" (low) → open, as planned.
 - Review (stage 3): 1 two questions stacked when the window was left with the time window open (medium, fix now) → fixed; 2 after Back and Forward the focus was nowhere once it closed (medium, fix now) → fixed; 3 a double click on `×` or 취소 acted on the page behind (medium, fix now) → fixed; notes: a press beside any question took the focus off its button (low, older) → fixed in the shared alert; the `+` in SPEC Closing → added; "A toast's 열기 may go on without an answer" when the Grid goes away meanwhile (low, from the code) → open.
+
+### Checkpoint
+- Changed: the parent field with the launcher's list; the deadline question and the one call for both; the window's time fields; the ways out, shared with the idea window (`use-leave-window.ts`); a page changed under the window; the host; the old create dialogs, the parent selector and what only they used are gone; SPEC, tokens, copy, map, a catalog specimen.
+- Verified: the app-lane gate (4833 tests, lint 0 errors, typecheck, build, `git diff --check`); 6 comparisons, the proposals by eye; own browser checks from Home, a Grid, the Calendar; Back and Forward on the production build; English, 1024×768, forced colours.
+- Differences kept: the ones known before the first comparison; the font and the greys (`DP-VIS-01`); the arrows of the key chips are icons, so the chips are wider; the question before text is lost is 420px.
+- Please check: the 6 scenes; a full parent; the tag 현재; the question for a task and for a project; and the list of the unattended run at the top of this file.
+- Decided without asking: a time that was typed and a date pressed over its open window are taken back together, a parent pressed over it leaves the time — undo: `isParent` in `create-dialogs.tsx`.
+- Closes with acceptance: mi-2; Phase 55 mi-3 and mi-2, Phase 61 mi-8, Phase 3 Issue 5, and the create part of Phase 61 mi-5 and mi-6; Phase 60 mi-24 for this question only.
+- Unresolved (all low): "A late time can stay without a question" after 취소 at another parent (만들기 asks); "emptying the hour with `Backspace` also drops the minute"; "the list opens but the focus stays in the title" after a refusal because the parent went away; "A toast's 열기 may go on without an answer" when the Grid goes away meanwhile; "the comparison map breaks again in January" (days picked by number); mi-12.
+- For Task 305 (Finish review, from the code): `valuesOf()` sends no date for a project on Home, so an edit would wipe one; `mustAsk()` has no "changed here" condition; `blockOf()`, the red edge and the list count the item's own full project as full; `hasToLose`, `onGone`, `targetOf`, `send()` and `windowRefusal()` need an edit's answer.
+- Not checked: "Safari, Firefox, touch, a real Hangul keyboard, a screen reader, and sign-out with the window open"; an offline extension on screen. (The `+` on Trash, which a reviewer could not press, has no action there, as before Phase 65.)
+- Lesson: a small window that reports as it closes comes after the press that closed it → test every way out with it open. A question that opens while the last one fades out gets no focus from Radix → give it on each opening.
+- Review: stages 1 to 3 in the Log. Finish: 1 만들기 made the task in the old project while the list showed another one it had gone into (medium, fix now) → fixed; notes: a typed time taken back with the parent, leftover words, two tests → fixed. Review of those fixes: nothing to fix now; a single space counted as a search (low) → fixed.
 
 ## Quick add check (2026-12-25)
 

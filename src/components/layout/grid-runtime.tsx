@@ -191,7 +191,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   }, [reveal.phase, setToastBreadcrumbBottom, nodeId, showsBreadcrumb]);
 
   // When the screen appears, the `+` surface and the move confirmations close: no write starts from it
-  // (ST16, ST30, ST38); the create dialogs' host closes its own. Not `closeAll`, which would also close
+  // (ST16, ST30, ST38); the create window's host closes its own. Not `closeAll`, which would also close
   // the idea window; that one writes to the Inbox and stays.
   useEffect(() => {
     if (unavailable && activeOverlay === "entry") setActiveOverlay(null);
