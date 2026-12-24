@@ -66,6 +66,8 @@
 
 **A row or layer that goes at a click has the second press of a double click on its way.** It made a task in a project nobody chose, and opened the card behind the closed launcher → double-click every row of a new list, with a card and an empty cell behind it, and check that a double click in its field still selects a word. *(Phase 61, Task 293)*
 
+**Never keep a module's `let` in a `const` inside a component or hook for use after an `await`.** The React Compiler takes it for a constant and moves the read to where the value is used, so "still the same visit" was always true in the app, while every test, which runs uncompiled code, passed → read it by a call (`const currentVisit = () => visit`), and check such a guard in the browser or in the compiler's output. *(Phase 61, Task 295, found at the close)*
+
 ---
 
 ## Radix UI
