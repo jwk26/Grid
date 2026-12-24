@@ -535,6 +535,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--seg-*` | The kind toggle (`data-part="seg"`) | 30px in a 36px box, 13.5 / 17.55 / 700 | probe `create/bit-new` (Task 303) | |
 | `--radio-*` | The priority row (`data-part="radio"`) | 28px, `0 10px`, 10.5 / 13.65 / 800, 0.63px | probe `create/bit-filled` (Task 303) | |
 | `--swatch-size`, `--swatch-row-height` | The colour swatches (`data-part="swatch"`) | 24px, 40px | probe `create/node-new` (Task 303) | |
+| `--day-size` and the other date values, in `[data-compact]` | The create window's calendar in a window 640px high or with too little room at its side | cells 28px, 12 / 15.6; heads 22px, 10.5 / 13.65; `8px 10px 10px`; 2px | probe `create/size-1024-calendar` (Task 303) | |
 | `--time-window-padding` | The small window for a time | 12px | proposal `create/edit-node-time` (Task 303) | |
 | `--row-path-weight`, `--row-strong-weight`, `--row-place-icon-size` | The path's weight; a place's name and the kind in an add row; the home icon | 400, 700, 12px | probe `launcher/find`, `launcher/outside` | |
 | `--row-more-height`, `--row-more-size`, `-leading`, `-weight` | The row that shows the rest of a group, in `--muted-foreground` | 32px, 13 / 16.9 / 600 | probe `launcher/typing` | |

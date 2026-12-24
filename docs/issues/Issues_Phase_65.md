@@ -27,7 +27,7 @@ Baseline gate (2026-12-24, `origin/main` `72a05caf`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 2, the date picker
+- Next: Finish: the `expert` review of the whole task
 - Open: none
 
 ### Log
@@ -54,3 +54,9 @@ Stage 1 (accepted by the user, 2026-12-25, at the first judgment)
 - Review: 1 focus taken from the title after the icon picker (medium, fix now) → fixed; 2 focus lost when the window closes over a small window (medium, fix now) → fixed; 3 a held `Enter` on 취소 or `×` presses the `+` (medium, fix now) → fixed; 4 a held `Enter` on a day reopens the calendar (medium, fix now) → fixed; notes on the unsettled title, 마감 지우기, the full Grid before a title, a pasted title, pickers while saving, the task window → fixed.
 - Review, open (low): "`useHoldFocus` counts every popover on the page as the window's own"; "The focus ring of 시간 지우기 is a square box over the separator line" (stage 2).
 - Not checked: Safari; touch; "a parent's date changed in a second tab"; a project's window on Archive; `pnpm build` (Finish).
+
+Stage 2 (2026-12-25)
+- Changed: the calendar's place (`date-picker-place.ts`), 28px cells, 시간 지우기, a new day keeps a time that was given (proposal, judged at Finish), map.
+- Verified: 3 comparisons (1920×960, 1024×640 twice), `edit-node-time` by eye, own browser checks at four sizes.
+- Review: 1 the calendar beside the window moved under the pointer at a month of six weeks (medium, fix now) → fixed; 2 the first press after a longer title was lost, the hint `↵ 만들기` changed the wrapping (medium, fix now, from stage 1) → fixed; pressing the chosen day closes the calendar, time fields read-only while saving (notes) → fixed.
+- Review, open (low): "emptying the time fields does not remove the time" (older); "an incomplete or invalid time is dropped without a word" (older); the calendar's place "is worked out only on opening", so a resize while it is open can flip it over the title; "The calendar does not follow scrolling"; at 1024×640 with a 200-letter title the time window touches the parent row's box "by about 4px, on an empty part", and the deadline row "sits under the bottom fade"; "a pasted tab stays in the title".

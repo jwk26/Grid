@@ -3108,6 +3108,305 @@
         "item-count-text",
         "item-clear"
       ]
+    },
+    "create-calendar": {
+      "board": "#/create/default/calendar",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "click": "aside button[aria-label='Add item']"
+        },
+        {
+          "click": "text=New Bit"
+        },
+        {
+          "waitFor": "[data-slot=item-window]"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "fill": "[data-slot=item-window] textarea",
+          "value": "저작권 표기 확인"
+        },
+        {
+          "click": "[data-slot=item-window] [data-part=radio] >> nth=0"
+        },
+        {
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+        },
+        {
+          "click": "[data-iso='2026-12-29']"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=3"
+        },
+        {
+          "fill": "[data-slot=popover-content] input >> nth=0",
+          "value": "17"
+        },
+        {
+          "fill": "[data-slot=popover-content] input >> nth=1",
+          "value": "00"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "focus": "[data-slot=item-window] textarea"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+        },
+        {
+          "waitFor": "[data-slot=popover-content]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "origin": {
+        "board": ".cr-win",
+        "main": "[data-slot=item-window]"
+      },
+      "entries": [
+        "item-window",
+        "item-head",
+        "item-seg",
+        "item-seg-side",
+        "item-seg-icon",
+        "item-close",
+        "item-close-icon",
+        "item-body",
+        "item-label",
+        "item-title",
+        "item-title-text",
+        "item-foot",
+        "item-key",
+        "item-button",
+        "item-pill",
+        "item-parent-tile",
+        "item-parent-drawing",
+        "item-parent-name",
+        "item-priority",
+        "item-clear",
+        "item-month",
+        "item-month-caption",
+        "item-month-nav",
+        "item-weekday",
+        "item-day"
+      ]
+    },
+    "create-size-1024": {
+      "board": "#/create/default/size-1024",
+      "boardWidths": [
+        1024
+      ],
+      "widths": [
+        "1024x640"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "click": "aside button[aria-label='Add item']"
+        },
+        {
+          "click": "text=New Bit"
+        },
+        {
+          "waitFor": "[data-slot=item-window]"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "fill": "[data-slot=item-window] textarea",
+          "value": "저작권 표기 확인"
+        },
+        {
+          "click": "[data-slot=item-window] [data-part=radio] >> nth=0"
+        },
+        {
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+        },
+        {
+          "click": "[data-iso='2026-12-29']"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=3"
+        },
+        {
+          "fill": "[data-slot=popover-content] input >> nth=0",
+          "value": "17"
+        },
+        {
+          "fill": "[data-slot=popover-content] input >> nth=1",
+          "value": "00"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "focus": "[data-slot=item-window] textarea"
+        },
+        {
+          "wait": 200
+        }
+      ],
+      "origin": {
+        "board": ".cr-win",
+        "main": "[data-slot=item-window]"
+      },
+      "entries": [
+        "item-window",
+        "item-head",
+        "item-seg",
+        "item-seg-side",
+        "item-seg-icon",
+        "item-close",
+        "item-close-icon",
+        "item-body",
+        "item-label",
+        "item-title",
+        "item-title-text",
+        "item-foot",
+        "item-key",
+        "item-button",
+        "item-pill",
+        "item-parent-tile",
+        "item-parent-drawing",
+        "item-parent-name",
+        "item-priority",
+        "item-title-enter",
+        "item-clear"
+      ]
+    },
+    "create-size-1024-calendar": {
+      "board": "#/create/default/size-1024-calendar",
+      "boardWidths": [
+        1024
+      ],
+      "widths": [
+        "1024x640"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "click": "aside button[aria-label='Add item']"
+        },
+        {
+          "click": "text=New Bit"
+        },
+        {
+          "waitFor": "[data-slot=item-window]"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "fill": "[data-slot=item-window] textarea",
+          "value": "저작권 표기 확인"
+        },
+        {
+          "click": "[data-slot=item-window] [data-part=radio] >> nth=0"
+        },
+        {
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+        },
+        {
+          "click": "[data-iso='2026-12-29']"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=3"
+        },
+        {
+          "fill": "[data-slot=popover-content] input >> nth=0",
+          "value": "17"
+        },
+        {
+          "fill": "[data-slot=popover-content] input >> nth=1",
+          "value": "00"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "focus": "[data-slot=item-window] textarea"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+        },
+        {
+          "waitFor": "[data-slot=popover-content]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "origin": {
+        "board": ".cr-win",
+        "main": "[data-slot=item-window]"
+      },
+      "entries": [
+        "item-window",
+        "item-head",
+        "item-seg",
+        "item-seg-side",
+        "item-seg-icon",
+        "item-close",
+        "item-close-icon",
+        "item-body",
+        "item-label",
+        "item-title",
+        "item-title-text",
+        "item-foot",
+        "item-key",
+        "item-button",
+        "item-pill",
+        "item-parent-tile",
+        "item-parent-drawing",
+        "item-parent-name",
+        "item-priority",
+        "item-clear",
+        "item-month",
+        "item-month-caption",
+        "item-month-nav",
+        "item-weekday",
+        "item-day"
+      ]
     }
   },
   "entries": [
@@ -4752,6 +5051,68 @@
       },
       "main": {
         "selector": "[data-part=glyph]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "item-month",
+      "kind": "chrome",
+      "board": {
+        "selector": ".cr-month",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=popover-content]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "item-month-caption",
+      "kind": "chrome",
+      "board": {
+        "selector": ".cr-month-h strong",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=popover-content] .rdp-caption_label",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "item-month-nav",
+      "kind": "chrome",
+      "board": {
+        "selector": ".cr-month-h button",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=popover-content] [data-slot=calendar-nav]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "item-weekday",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": ".cr-wd",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=popover-content] .rdp-weekday",
+        "key": "order"
+      }
+    },
+    {
+      "name": "item-day",
+      "kind": "chrome",
+      "text": "data",
+      "board": {
+        "selector": ".cr-day",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=popover-content] [data-slot=calendar-day]",
         "key": "order"
       }
     }

@@ -56,6 +56,22 @@ describe("the deadline row of the window", () => {
     expect(changes).not.toHaveBeenCalled();
   });
 
+  it("closes the calendar when the chosen day is pressed again", async () => {
+    render(<Row start={{ deadline: today().getTime(), deadlineAllDay: true }} />);
+    fireEvent.click(button("날짜"));
+    fireEvent.click((await screen.findByRole("dialog")).querySelector('[data-slot="calendar-day"][data-selected]')!);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(changes).not.toHaveBeenCalled();
+  });
+
+  it("keeps a time that was given when another day is chosen", async () => {
+    render(<Row start={{ deadline: today().setHours(17, 30), deadlineAllDay: false }} />);
+    fireEvent.click(button("일주일 뒤"));
+    const week = today();
+    week.setDate(week.getDate() + 7);
+    expect(last()).toEqual({ deadline: week.setHours(17, 30), deadlineAllDay: false });
+  });
+
   it("takes a time, and 시간 지우기 keeps the date, all day again", async () => {
     render(<Row start={{ deadline: today().getTime(), deadlineAllDay: true }} />);
     fireEvent.click(button("시간"));

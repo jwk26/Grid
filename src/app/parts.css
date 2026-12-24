@@ -1620,8 +1620,9 @@
     font-weight: var(--item-quiet-weight);
   }
 
+  /* It keeps its place without the focus: a title that wrapped anew under a press would move what is pressed. */
   [data-slot="title-enter"] {
-    display: none;
+    visibility: hidden;
     flex: none;
     align-self: flex-end;
     margin-bottom: 2px;
@@ -1636,7 +1637,7 @@
   }
 
   [data-slot="title-box"]:focus-within > [data-slot="title-enter"] {
-    display: block;
+    visibility: visible;
   }
 
   [data-slot="title-count"] {
@@ -1780,12 +1781,28 @@
     text-align: center;
   }
 
-  [data-slot="time-clear"] {
-    display: block;
-    width: 100%;
+  [data-slot="time-foot"] {
     margin-top: 10px;
     padding-top: 8px;
     border-top: 1px solid hsl(var(--border));
+  }
+
+  /* The calendar where there is little room (Task 303). */
+  [data-slot="popover-content"][data-compact] {
+    --date-picker-padding: 8px 10px 10px;
+    --day-size: 28px;
+    --day-text-size: 12px;
+    --day-text-leading: 15.6px;
+    --date-month-gap: 2px;
+    --date-weekday-height: 22px;
+    --date-weekday-size: 10.5px;
+    --date-weekday-leading: 13.65px;
+  }
+
+  [data-slot="time-clear"] {
+    display: block;
+    width: 100%;
+    border-radius: var(--menu-key-radius);
     color: hsl(var(--muted-foreground));
     font-size: var(--time-clear-size);
     line-height: var(--time-clear-leading);

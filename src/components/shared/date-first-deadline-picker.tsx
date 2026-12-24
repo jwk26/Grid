@@ -1,13 +1,14 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { addDays, isSameDay, isToday, startOfDay, startOfToday } from "date-fns";
 import { Calendar as CalendarIcon, Clock, X } from "lucide-react";
 import { useScreenLanguage } from "@/components/layout/redrawn-screen";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
-import { giveBackToTrigger, Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { calendarPlace, type CalendarPlace } from "@/components/shared/date-picker-place";
+import { giveBackToTrigger, Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
@@ -59,6 +60,15 @@ function parseTimePart(value: string, max: number): number | null {
   return parsed;
 }
 
+/** The window: another day keeps the time that was given. */
+function onDay(day: Date, { deadline, deadlineAllDay }: DeadlineValue): DeadlineValue {
+  if (deadline === null || deadlineAllDay) return { deadline: startOfDay(day).getTime(), deadlineAllDay: true };
+  const time = new Date(deadline);
+  return { deadline: new Date(day).setHours(time.getHours(), time.getMinutes(), 0, 0), deadlineAllDay: false };
+}
+
+const ownerOf = (button: HTMLElement | null) => button?.closest<HTMLElement>('[data-surface="dialog"]') ?? null;
+
 function getTimeDraft(value: DeadlineValue): { hour: string; minute: string } {
   if (value.deadline === null || value.deadlineAllDay) {
     return { hour: "", minute: "" };
@@ -92,11 +102,35 @@ export function DateFirstDeadlinePicker({
   const [minute, setMinute] = useState("");
   const dateButtonRef = useRef<HTMLButtonElement>(null);
   const timeButtonRef = useRef<HTMLButtonElement>(null);
+  const [place, setPlace] = useState<CalendarPlace>({ isBeside: false, isCompact: false, top: 0 });
   const hourInputRef = useRef<HTMLInputElement>(null);
   const language = useScreenLanguage();
   const common = pickCopy(COMMON_COPY, language);
   const copy = pickCopy(ITEM_WINDOW_COPY, language);
   const isWindow = variant === "window";
+  // Beside the window the calendar stands at its edge.
+  const anchor = useMemo(
+    () => ({
+      current: {
+        getBoundingClientRect: () => {
+          const button = dateButtonRef.current?.getBoundingClientRect() ?? new DOMRect();
+          const owner = place.isBeside ? ownerOf(dateButtonRef.current)?.getBoundingClientRect() : undefined;
+          return owner === undefined ? button : new DOMRect(owner.right, place.top, 0, 0);
+        },
+      },
+    }),
+    [place],
+  );
+
+  function handleDateOpenChange(open: boolean) {
+    if (open && readOnly) return;
+    const button = dateButtonRef.current;
+    const owner = ownerOf(button);
+    if (open && isWindow && button && owner) {
+      setPlace(calendarPlace(button.getBoundingClientRect(), owner.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight }));
+    }
+    setIsDateOpen(open);
+  }
   const currentDate = value.deadline === null ? null : new Date(value.deadline);
   const todayDate = startOfToday();
   const weekDate = addDays(todayDate, 7);
@@ -113,21 +147,17 @@ export function DateFirstDeadlinePicker({
 
   function applyShortcut(offsetDays: number) {
     const date = addDays(startOfToday(), offsetDays);
-    onChange({
-      deadline: date.getTime(),
-      deadlineAllDay: true,
-    });
+    onChange(isWindow ? onDay(date, value) : { deadline: date.getTime(), deadlineAllDay: true });
   }
 
   function handleDateSelect(selected: Date | undefined) {
     if (!selected) {
+      // The chosen day pressed again.
+      if (isWindow) setIsDateOpen(false);
       return;
     }
 
-    onChange({
-      deadline: startOfDay(selected).getTime(),
-      deadlineAllDay: true,
-    });
+    onChange(isWindow ? onDay(selected, value) : { deadline: startOfDay(selected).getTime(), deadlineAllDay: true });
     setIsDateOpen(false);
   }
 
@@ -200,7 +230,7 @@ export function DateFirstDeadlinePicker({
         {common.inAWeek}
       </button>
 
-      <Popover onOpenChange={(open) => setIsDateOpen(open && !readOnly)} open={isDateOpen}>
+      <Popover onOpenChange={handleDateOpenChange} open={isDateOpen}>
         <PopoverTrigger asChild={true}>
           {showDatePill && formattedDate ? (
             <button ref={dateButtonRef} data-selected="" data-slot="deadline-pill" type="button">
@@ -217,8 +247,13 @@ export function DateFirstDeadlinePicker({
             </button>
           )}
         </PopoverTrigger>
+        {/* After the button, which names itself first and is then drawn anew: the last one named counts. */}
+        {isWindow ? <PopoverAnchor virtualRef={anchor} /> : null}
         <PopoverContent
           align="start"
+          collisionPadding={isWindow ? 8 : undefined}
+          data-compact={place.isCompact ? "" : undefined}
+          side={place.isBeside ? "right" : "bottom"}
           aria-label={isWindow ? copy.chooseDate : undefined}
           className={cn(popoverClasses, "p-(--date-picker-padding)")}
           onCloseAutoFocus={isWindow ? (event) => giveBackToTrigger(event, dateButtonRef.current) : undefined}
@@ -274,7 +309,8 @@ export function DateFirstDeadlinePicker({
                   setHour(nextHour);
                   applyTime(nextHour, minute);
                 }}
-                placeholder="HH"
+                readOnly={readOnly}
+              placeholder="HH"
                 type="number"
                 value={hour}
               />
@@ -291,15 +327,16 @@ export function DateFirstDeadlinePicker({
                   setMinute(nextMinute);
                   applyTime(hour, nextMinute);
                 }}
-                placeholder="MM"
+                readOnly={readOnly}
+              placeholder="MM"
                 type="number"
                 value={minute}
               />
             </div>
             {isWindow && showTimePill ? (
-              <button data-slot="time-clear" onClick={clearTime} type="button">
+              <div data-slot="time-foot"><button data-slot="time-clear" onClick={clearTime} type="button">
                 {copy.clearTime}
-              </button>
+              </button></div>
             ) : null}
           </PopoverContent>
         </Popover>
