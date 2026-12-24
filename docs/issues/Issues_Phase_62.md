@@ -100,10 +100,10 @@ Overnight run (user, 2026-12-24): while the user sleeps, a new session runs Task
 - Phase 62 closed through `/end-phase`. Tasks 296 and 297 accepted (user, 2026-12-24); the phase detail is in `docs/execution-plan/archive/phase-62.md`. `origin/main` stayed at the start's commit (`638d0e3d`), so nothing was merged in. Phase 61 is still open and merges second. Next.js: no advisory published since the start's reading (read again 2026-12-24).
 - Diff read against the plan and this ledger: no change without a reason in one of them. No difference found between the code and the plan or the canonical documents.
 - Conformance (PLANNING_STANDARD §6): no Blocking finding. The SQL checklist stands in both migration headers and holds; signatures, owners and grants stay; no new table or function; an `expert` review before each acceptance; every check of the §5.2 Phase 62 row was run. Advisory: none beyond the items below.
-- Items: MI-1 closed (user). Three low review notes that were not applied get a number and a target; the user's yes at the approval defers them.
-  - mi-1 [Deferred, on that yes]: a branch for an answer the database can no longer give (`supabase-store.ts`, Task 296 Finish 2) → the card family phase.
-  - mi-2 [Deferred, on that yes]: "A backup run that fails after its upload can later read as `unchanged`" (Task 297) → the next DB-lane phase that changes the backup function.
-  - mi-3 [Deferred, on that yes]: "The new database tests build file dates from the current UTC day, so a run across 00:00 UTC could fail" (Task 297) → the next phase that changes these suites.
+- Items: MI-1 closed (user). Three low review notes that were not applied get a number and a target; the user deferred them at the approval (2026-12-24).
+  - mi-1 [Deferred]: a branch for an answer the database can no longer give (`supabase-store.ts`, Task 296 Finish 2) → the card family phase.
+  - mi-2 [Deferred]: "A backup run that fails after its upload can later read as `unchanged`" (Task 297) → the next DB-lane phase that changes the backup function.
+  - mi-3 [Deferred]: "The new database tests build file dates from the current UTC day, so a run across 00:00 UTC could fail" (Task 297) → the next phase that changes these suites.
   - Not carried: "The abandoned comparison is not cancelled" (Task 297): it only reads, and the function's end stops it.
 - Lessons: both go to `LEARNINGS.md` (Testing). No new rule for `CLAUDE.md` or the planning standard.
 - Workflow findings to file: none.
@@ -114,3 +114,10 @@ Overnight run (user, 2026-12-24): while the user sleeps, a new session runs Task
   - #1: runs after the merge and before the cleanup.
   - Holds #9 and #18: not met.
 - Close gate (2026-12-24, on `docs: close Phase 62`; this line is a ledger-only amend): `git diff --check` pass; `pnpm lint` 0 errors, 9 warnings (baseline); `pnpm typecheck` pass; `pnpm test` 4065 passed (233 files); `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1215 passed (51 files; no hold file before the reset).
+- Production close (user approval, 2026-12-24 "ok 운영 반영과 merge까지 진행해"; plan archive, Phase 62 Production close). The agent ran each step with the connection read from `~/.config/griddo/production.env` inside a subshell (CLI 2.121.0), printing counts, names, dates and statuses only:
+  1. Previous run (read-only, 01:11:28 UTC): the 2026-12-23 17:00 UTC run checked 1 of 1 backup target with result `written`; 0 failed, 0 not checked, 0 targets created since. Kept pre-migration backup: the target's file of 2026-12-23; today's writes go only to 2026-12-24.
+  2. `internal.dispatch_backups()` once (01:11:32 UTC): within 5 s 1 of 1 target `unchanged`, 0 failed.
+  3. Migrations (01:11:43–01:11:44 UTC): the dry run listed only `20261048000000` and `20261049000000`; `db push --skip-vault` applied both. Read-only check after: 29 versions, the latest `20261049000000`; `ensure_account()` and `internal.account_fingerprint()` have the new bodies with the same owners, grants, `search_path` and volatility as before; `griddo_writer` has no `create` on `public` or `internal`. Security Advisor (`--linked --type security --level info`, empty directory): 52 results, the same composition as at the Phase 58 close (39, 9, 1, 1, INFO 2).
+  4. Function (01:12:04–01:12:10 UTC): `backup` v6 → v7, `ACTIVE`, `verify_jwt` false (824 kB). `secrets list` before and after: 14 names, no name or digest changed. Hosted smoke before and after, the same: `OPTIONS` 204 with the CORS headers, `status` without a token 401 `invalid_token`, `scheduled` with a wrong secret 401 `invalid_secret`. The previous function was ready in a temporary directory; not needed.
+  5. `internal.dispatch_backups()` once more (01:12:17 UTC): within 5 s 1 of 1 target `written`, a new file of 2026-12-24, 0 failed. A `HEAD` with the read-only token: 1 of 1 file carries the fingerprint, equal to the recorded one.
+  6. The changed restore path was not run on production (plan). Then the merge deploys the client, below; the short check signed in after it is the user's.
