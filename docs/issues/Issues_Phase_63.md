@@ -131,7 +131,7 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`): `git diff --check` pass; `
 - Workflow findings to file: none (no `Workflow note:` line, no `(skill)` lesson).
 - Close review (`expert`, 2026-12-24, on `28802ec3`; #24): no Fix now, four low notes.
   - Part 1 (what the close changed): nothing found beyond the part 4 note.
-  - Part 2, low, reached by Task 299's option, older than the phase: "A create sent twice with the same id can tell the user it failed although the item exists" (`cell_taken`, or 409 / `23505` in another cell); the data stays right. Not reachable today: `use-create-item.ts` makes a new id for each request. It matters only if Phase 65 reuses an id for a retry. Not applied.
+  - Part 2, low, reached by Task 299's option, older than the phase: "A create sent twice with the same id can tell the user it failed although the item exists" (`cell_taken`, or 409 / `23505` in another cell); the data stays right. Not reachable today: `use-create-item.ts` makes a new id for each request. It matters only if Phase 65 reuses an id for a retry. Not applied here; one line in Phase 65's shared rules (user, 2026-12-24).
   - Part 2, low, `snapshot-store.ts`, older than the phase: "A parent's `mtime` can go back until the next refetch", when two answers of the same `version` arrive in the reverse order. Not applied.
   - Part 2, low, Task 299's option, older than the phase, the same as a task's edit today: "An extension that answers after a second tab trashed the parent leaves siblings on show" until the next refetch. Not applied.
   - Part 3 (Blocking rules): nothing found.

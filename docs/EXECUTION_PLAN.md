@@ -1810,6 +1810,9 @@ user visual judgments planned (303: 2, 304: 1, 305: 1), 16 comparisons.
   on these writes is `cell_taken`. For a deadline refused by the server, delay the write
   with the switch (5 seconds) and change the parent's date in a second tab meanwhile;
   coming back to a tab refetches, so the window would otherwise ask by itself.
+- **A create tried again:** with the same id, an item that was already made can look
+  like a failure (`cell_taken`, or `23505` in another cell), so a window that keeps the
+  id for a second try must not tell it as one (Phase 63 close review; user, 2026-12-24).
 - **Language:** the window, its questions and lines speak the device language over
   screens not yet redrawn.
 - **Kept differences**, known before the first comparison: `create/node-new` and
