@@ -137,7 +137,7 @@ Finish (2026-12-25)
 
 ### Current state
 - Status: In Progress
-- Next: the code of the one stage
+- Next: the `expert` review of the stage (all of it is built), then Finish
 - Open: none
 
 ### Log

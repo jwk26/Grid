@@ -26,7 +26,9 @@ type IconFieldProps = {
 export function IconField({ value, color, copy, language, readOnly, onChoose }: IconFieldProps) {
   const [isOpen, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
-  const name = pickCopy(ICON_NAME_COPY, language)[isProjectIconName(value) ? value : DEFAULT_ICON];
+  // A stored one that has no drawing shows as Folder, and stays until another is chosen.
+  const shown = isProjectIconName(value) ? value : DEFAULT_ICON;
+  const name = pickCopy(ICON_NAME_COPY, language)[shown];
   return (
     <Popover open={isOpen} onOpenChange={(open) => setOpen(open && !readOnly)}>
       <PopoverTrigger asChild>
@@ -50,7 +52,7 @@ export function IconField({ value, color, copy, language, readOnly, onChoose }: 
           aria-label={copy.chooseIcon}
           value={value}
           onChoose={(chosen) => {
-            onChoose(chosen);
+            if (chosen !== shown) onChoose(chosen);
             setOpen(false);
           }}
         />

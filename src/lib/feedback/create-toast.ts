@@ -6,7 +6,7 @@ import { gridOnScreen } from "@/lib/open-item";
 import { leaveOpenWindow } from "@/lib/open-window";
 import { useLocaleStore } from "@/stores/locale-store";
 
-// The toasts after a create (SPEC §Toasts, Create toasts), in the device language. Plain functions: the
+// The toasts after a create or a move by the edit window (SPEC §Toasts, Create toasts and Moved toast), in the device language. Plain functions: the
 // answer can come after the page that asked is gone.
 
 export type CreatedItem = {
@@ -25,6 +25,12 @@ export function showCreatedToast({ title, parentId, place }: CreatedItem, open: 
   if (gridOnScreen() === parentId) return showToastIn(language, rows.created, title);
   const common = pickCopy(COMMON_COPY, language);
   showOpening(rows.createdIn, [title, parentId === null ? common.home : place], common.open, open);
+}
+
+/** A task that its edit window moved, which is out of view now (SPEC §Toasts, Moved toast). */
+export function showMovedToast({ title, place }: CreatedItem, open: () => Went | Promise<Went>): void {
+  const { language } = useLocaleStore.getState();
+  showOpening(createToastRows(language).movedTo, [title, place], pickCopy(COMMON_COPY, language).open, open);
 }
 
 /** An idea made in the launcher; `open` opens the Ideas page on it and tells whether it went. */

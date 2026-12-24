@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import { EditNodeDialog } from "@/components/grid/edit-node-dialog";
 import { GridView } from "@/components/grid/grid-view";
 import { useAddFlow } from "@/components/layout/add-flow-context";
 import { useGridActions } from "@/hooks/use-grid-actions";
@@ -31,9 +29,6 @@ function StandardNodeGrid({
 }) {
   const { openAddAtCell } = useAddFlow();
   const { moveToTrash } = useGridActions();
-  const [editingNode, setEditingNode] = useState<Node | null>(null);
-  // Kept after the dialog closes, which is when it takes the focus back.
-  const [editOpener, setEditOpener] = useState<HTMLElement | null>(null);
   const displayLevel = (node?.level ?? 0) + 1;
 
   return (
@@ -43,23 +38,8 @@ function StandardNodeGrid({
         level={displayLevel}
         onAddAtCell={openAddAtCell}
         onDelete={(item) => void moveToTrash(item)}
-        onNodeEditClick={(node) => {
-          setEditOpener(document.activeElement as HTMLElement | null);
-          setEditingNode(node);
-        }}
         parentColor={node?.color}
         parentId={nodeId}
-      />
-      <EditNodeDialog
-        level={editingNode?.level ?? 0}
-        node={editingNode}
-        onOpenChange={(open) => {
-          if (!open) {
-            setEditingNode(null);
-          }
-        }}
-        open={editingNode !== null}
-        opener={editOpener}
       />
     </>
   );

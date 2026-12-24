@@ -5,13 +5,14 @@ import { SnapshotStore, type Envelope } from "@/lib/db/snapshot-store";
 import type { GriddoSupabaseClient } from "@/lib/db/supabase-client";
 import { createSupabaseStore } from "@/lib/db/supabase-store";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
-import { createToastRows } from "@/lib/copy/feedback";
+import { createToastRows, toastCopy } from "@/lib/copy/feedback";
 import { markReported } from "@/lib/db/write-failure";
-import { ideaRefusalLine, reportCreateRefusal, reportLateCreateRefusal, windowRefusal } from "./create-refusal";
+import { editRefusal, ideaRefusalLine, reportCreateRefusal, reportLateCreateRefusal, reportLateEditRefusal, windowRefusal } from "./create-refusal";
 
+const showToast = vi.hoisted(() => vi.fn());
 const showToastIn = vi.hoisted(() => vi.fn());
 const showActionToast = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), showToastIn, showActionToast }));
+vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), showToast, showToastIn, showActionToast }));
 /** The sentences raised, each with its language. */
 const told = () => showToastIn.mock.calls.map(([language, row, ...args]) => [language, row.key, row.single(...args)]);
 const FAILED = ["ko", createToastRows("ko").failed.key, "'A'을(를) 만들지 못했어요."];
@@ -120,5 +121,29 @@ describe("ideaRefusalLine", () => {
   ])("%s", (_, error, ko, en) => {
     expect(ideaRefusalLine(error, "독서 모임", "ko")).toBe(ko);
     expect(ideaRefusalLine(error, "독서 모임", "en")).toBe(en);
+  });
+});
+
+describe("editRefusal", () => {
+  const rejected = (code: string) => new WriteRejectedError("no", { code });
+  const line = (error: unknown, isMove = false) => editRefusal(error, { title: "우유", isMove }, "ko");
+  it("names the project only when the task was sent to it", () => {
+    expect(line(rejected("parent_inactive"), true)).toMatchObject({ text: "이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요.", isTargetGone: true });
+    expect(line(rejected("not_found"))).toMatchObject({ text: "저장하지 못했어요. 다시 시도해 주세요.", isTargetGone: false });
+    expect(line(rejected("cell_taken"), true)).toMatchObject({ text: "저장하지 못했어요. 다시 시도해 주세요.", isTargetGone: false });
+  });
+  it("does not say try again of a save that may be there, and nothing offline", () => {
+    expect(line(new WriteOutcomeUnknownError(null))).toMatchObject({ text: "'우유'가 저장됐는지 확인하지 못했어요.", isUnsettled: true });
+    expect(line(new WriteOfflineError())).toBeNull();
+  });
+  it("tells a late one by its toast, an unsettled one as such, and one that was told not again", () => {
+    showActionToast.mockClear();
+    showToast.mockClear();
+    reportLateEditRefusal(rejected("cell_taken"), "우유");
+    expect(showToast).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackEdit, "우유");
+    reportLateEditRefusal(new WriteOutcomeUnknownError(null), "우유");
+    reportLateEditRefusal(markReported(new Error("told")), "우유");
+    expect(showToast).toHaveBeenCalledOnce();
+    expect(showActionToast).toHaveBeenCalledOnce();
   });
 });

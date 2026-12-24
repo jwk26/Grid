@@ -1516,6 +1516,13 @@
     padding: var(--item-head-padding);
   }
 
+  [data-slot="item-name"] {
+    font-size: var(--item-name-size);
+    line-height: var(--item-name-leading);
+    font-weight: var(--item-name-weight);
+    letter-spacing: var(--item-name-tracking);
+  }
+
   [data-slot="item-head"] > [data-part="close"] {
     margin-left: auto;
   }

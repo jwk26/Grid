@@ -1,6 +1,5 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RedrawnScreen } from "@/components/layout/redrawn-screen";
 import {
@@ -13,7 +12,6 @@ import {
 import { useLocaleStore } from "@/stores/locale-store";
 import type { Bit, Node } from "@/types";
 import { BitCard } from "./bit-card";
-import { EditNodeDialog } from "./edit-node-dialog";
 import { ItemMenuRows } from "./item-menu";
 import { NodeCard } from "./node-card";
 
@@ -284,31 +282,6 @@ function pressMoreOn(card: HTMLElement) {
   pressMore();
   return card;
 }
-
-it("gives the focus back to the card when the Edit Node dialog closes", async () => {
-  function Host() {
-    const [open, setOpen] = useState(false);
-    const [opener, setOpener] = useState<HTMLElement | null>(null);
-    const edit = () => {
-      setOpener(document.activeElement as HTMLElement);
-      setOpen(true);
-    };
-    return (
-      <>
-        <NodeCard menu={{ onEdit: edit }} node={node} onClick={onClick} />
-        <EditNodeDialog level={0} node={node} onOpenChange={setOpen} open={open} opener={opener} />
-      </>
-    );
-  }
-  render(<Host />);
-  const card = screen.getByRole("button", { name: "개발" });
-  rightClick(card);
-  await press("수정");
-  const dialog = await screen.findByRole("dialog");
-  await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
-  fireEvent.keyDown(dialog, { key: "Escape" });
-  await waitFor(() => expect(card).toHaveFocus());
-});
 
 it("draws a trashed item's rows, Delete permanently in danger red, without a Grid key", () => {
   render(

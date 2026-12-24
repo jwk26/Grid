@@ -3936,6 +3936,60 @@
         "ask-text",
         "ask-button"
       ]
+    },
+    "create-edit-bit": {
+      "board": "#/create/default/edit-bit",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-triage-role=explorer-card-bit]",
+      "mainSteps": [
+        {
+          "hover": "[data-item-shell]:has-text(\"쿠키 안내 문구\")"
+        },
+        {
+          "click": "[data-item-shell]:has-text(\"쿠키 안내 문구\") > [data-part=more]"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "click": "[role=menu] [role=menuitem] >> nth=1"
+        },
+        {
+          "waitFor": "[data-slot=item-window]"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "origin": {
+        "board": ".cr-win",
+        "main": "[data-slot=item-window]"
+      },
+      "entries": [
+        "item-window",
+        "item-head",
+        "item-name",
+        "item-close",
+        "item-close-icon",
+        "item-body",
+        "item-label",
+        "item-title",
+        "item-title-text",
+        "item-foot",
+        "item-key",
+        "item-button",
+        "item-pill",
+        "item-parent-tile",
+        "item-parent-drawing",
+        "item-parent-name",
+        "item-priority"
+      ]
     }
   },
   "entries": [
@@ -5201,6 +5255,20 @@
       },
       "main": {
         "selector": "[data-slot=item-window] [data-slot=item-head]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "item-name",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": ".cr-h",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=item-window] [data-slot=item-name]",
         "key": "fixed",
         "limit": 1
       }

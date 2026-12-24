@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { resetAppForUserChange, takeHomeReturn } from "@/lib/auth/user-change";
+import { baseEntities } from "@/lib/db/boundary-cases";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useTriageStore } from "@/stores/triage-store";
 
 afterEach(() => {
@@ -12,6 +14,13 @@ describe("resetAppForUserChange", () => {
     useTriageStore.getState().selectScratch("scratch-of-the-old-user");
     resetAppForUserChange();
     expect(useTriageStore.getState().selectedScratchId).toBeNull();
+  });
+
+  it("ends a request to edit with the account, as one to create (flow review L11)", () => {
+    useQuickCaptureStore.getState().openEditWindow({ kind: "bit", ...baseEntities.bit });
+    expect(useQuickCaptureStore.getState().createDialog).not.toBeNull();
+    resetAppForUserChange();
+    expect(useQuickCaptureStore.getState().createDialog).toBeNull();
   });
 
   it("asks for one return to Home, taken once", () => {

@@ -419,20 +419,20 @@ describe("BitDetailPopup", () => {
     expect(screen.getByRole("menu")).toBeInTheDocument();
   });
 
-  describe("opened by a menu's Edit", () => {
-    const focusedTitle = () => document.activeElement === screen.queryByLabelText("Bit title");
+  describe("opened by `Enter` on its card", () => {
+    const isFocused = () => document.activeElement !== null && document.activeElement === screen.queryByRole("dialog");
 
-    it("focuses the title once the Bit is read, and only that time", () => {
+    it("takes the focus once the Bit is read, and only that time", () => {
       const bit = createBit();
-      wantWindowFocus(bit.id, "title");
+      wantWindowFocus(bit.id, "window");
       mockBitDetail(null, [], null);
       const view = render(<BitDetailPopup />);
       mockBitDetail(bit, [], createNode({}));
       view.rerender(<BitDetailPopup />);
-      expect(focusedTitle()).toBe(true);
+      expect(isFocused()).toBe(true);
       view.unmount();
       render(<BitDetailPopup />);
-      expect(focusedTitle()).toBe(false);
+      expect(isFocused()).toBe(false);
     });
 
     it("gives the focus back to what had it when the window closes", () => {
@@ -446,11 +446,11 @@ describe("BitDetailPopup", () => {
       mockBitDetail(null, [], null);
       const { rerender } = render(popup());
       screen.getByRole("button", { name: "card" }).focus();
-      wantWindowFocus(bit.id, "title");
+      wantWindowFocus(bit.id, "window");
       mockBitDetail(bit, [], createNode({}));
       rerender(popup());
-      expect(focusedTitle()).toBe(true);
-      mockBitDetail(null, [], null);
+      expect(isFocused()).toBe(true);
+      useBitDetailMock.mockReturnValue({ bit: null, chunks: [], parentNode: null, isOpen: false, close: closeMock });
       rerender(popup());
       expect(screen.getByRole("button", { name: "card" })).toHaveFocus();
     });
@@ -487,7 +487,7 @@ describe("BitDetailPopup", () => {
       mockBitDetail(null, [], null);
       const { rerender } = render(page());
       screen.getByRole("button", { name: "card" }).focus();
-      wantWindowFocus(bit.id, "title");
+      wantWindowFocus(bit.id, "window");
       mockBitDetail(bit, [], createNode({}));
       rerender(page());
       screen.getByLabelText("search").focus();
@@ -496,12 +496,12 @@ describe("BitDetailPopup", () => {
       expect(screen.getByLabelText("search")).toHaveFocus();
     });
 
-    it("leaves the title of another Bit alone, and forgets the wish", () => {
+    it("does not focus the window of another Bit, and forgets the wish", () => {
       const bit = createBit({ id: "other" });
-      wantWindowFocus("wanted", "title");
+      wantWindowFocus("wanted", "window");
       mockBitDetail(bit, [], createNode({}));
       render(<BitDetailPopup />);
-      expect(focusedTitle()).toBe(false);
+      expect(isFocused()).toBe(false);
       expect(takeWindowFocus("wanted")).toBeNull();
     });
   });

@@ -2,7 +2,7 @@
 
 import type { KeyboardEvent, Ref } from "react";
 import type { ItemWindowCopy } from "@/lib/copy/item-window";
-import { countText, fill } from "@/lib/copy/resource";
+import { countText, fill, type CopyText } from "@/lib/copy/resource";
 import { isImeComposing } from "@/lib/locale/composition";
 import { oneLine, titleState, type ItemKind } from "./item-form";
 
@@ -13,14 +13,16 @@ type TitleFieldProps = {
   value: string;
   label: string;
   copy: ItemWindowCopy;
-  /** `Enter` would create. */
+  /** What the line over the limit says. */
+  tooLong: CopyText;
+  /** `Enter` would create; an edit shows no hint. */
   isReady: boolean;
   readOnly: boolean;
   onChange: (value: string) => void;
   onEnter: (event: KeyboardEvent) => void;
 };
 
-export function TitleField({ ref, id, kind, value, label, copy, isReady, readOnly, onChange, onEnter }: TitleFieldProps) {
+export function TitleField({ ref, id, kind, value, label, copy, tooLong, isReady, readOnly, onChange, onEnter }: TitleFieldProps) {
   const { length, limit, over, isCounted } = titleState(kind, value);
   const reason = `${id}-count`;
   return (
@@ -65,7 +67,7 @@ export function TitleField({ ref, id, kind, value, label, copy, isReady, readOnl
       </div>
       {isCounted ? (
         <div id={reason} data-slot="title-count" data-invalid={over > 0 ? "" : undefined}>
-          <span role="status">{over > 0 ? fill(countText(copy.tooLong, over), { n: over }) : null}</span>
+          <span role="status">{over > 0 ? fill(countText(tooLong, over), { n: over }) : null}</span>
           <span>
             {length} / {limit}
           </span>

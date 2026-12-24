@@ -1,4 +1,4 @@
-import { createToastRows } from "@/lib/copy/feedback";
+import { createToastRows, toastCopy } from "@/lib/copy/feedback";
 import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
 import { pickCopy } from "@/lib/copy/resource";
 import {
@@ -7,7 +7,7 @@ import {
   WriteRejectedError,
 } from "@/lib/db/write-errors";
 import { isReportedFailure } from "@/lib/db/write-failure";
-import { showActionToast, showToastIn } from "@/lib/feedback/toast";
+import { showActionToast, showToast, showToastIn } from "@/lib/feedback/toast";
 import type { Language } from "@/lib/locale/language";
 import { useLocaleStore } from "@/stores/locale-store";
 
@@ -46,6 +46,26 @@ export function windowRefusal(error: unknown, { title, kind }: { title: string; 
   }
   return line(copy.notCreated);
 }
+
+/** Why the open edit window's save failed, or `null` when a toast said it already (offline). */
+export function editRefusal(error: unknown, { title, isMove }: { title: string; isMove: boolean }, language: Language): WindowRefusal | null {
+  if (error instanceof WriteOfflineError) return null;
+  if (error instanceof WriteOutcomeUnknownError && error.kept !== false) {
+    return { text: createToastRows(language).unsettled.single(title), isUnsettled: true };
+  }
+  const copy = pickCopy(ITEM_WINDOW_COPY, language);
+  // Without a move it is the item itself that is gone, and the window goes with it.
+  const isTargetGone = isMove && error instanceof WriteRejectedError && TARGET_CANNOT_HOLD.has(error.rejection.code);
+  return { text: isTargetGone ? copy.cannotMove : copy.notSaved, isUnsettled: false, isTargetGone };
+}
+
+/** An edit refused after its window was closed. `title` is the saved one. */
+export function reportLateEditRefusal(error: unknown, title: string): void {
+  if (!isToldAlready(error, title)) showEditFailed(title);
+}
+
+/** The rolled-back edit toast, in English until its row moves into the Korean copy. */
+export const showEditFailed = (title: string): void => showToast(toastCopy.rolledBackEdit, title);
 
 /**
  * A create refused after its dialog was closed: told as any rolled back create is (user, 2026-12-23). An

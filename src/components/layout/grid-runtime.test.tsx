@@ -390,16 +390,6 @@ vi.mock("@/components/triage/scratch-pool", () => ({
   ScratchPool: () => <div data-testid="scratch-pool" />,
 }));
 
-vi.mock("@/components/grid/edit-node-dialog", () => ({
-  EditNodeDialog: ({
-    open,
-    node,
-  }: {
-    open: boolean;
-    node: Node | null;
-  }) => (open ? <div data-testid="edit-node-dialog">{node?.id}</div> : null),
-}));
-
 function createNode(overrides: Partial<Node>): Node {
   return {
     id: overrides.id ?? crypto.randomUUID(),

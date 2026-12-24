@@ -44,6 +44,7 @@ const grid = vi.hoisted(() => ({ full: "" as string | null, color: "hsl(16, 65%,
 vi.mock("@/hooks/use-grid-full", () => ({ useIsGridFull: (id: string | null | undefined) => (useRedraw(), id === grid.full) }));
 vi.mock("@/hooks/use-first-color", () => ({ useFirstColor: () => grid.color }));
 vi.mock("@/hooks/use-create-item", () => ({ useCreateItem: () => createItem }));
+vi.mock("@/hooks/use-edit-item", () => ({ useEditItem: () => ({}) }));
 vi.mock("@/lib/feedback/create-refusal", async (original) => ({ ...(await original<object>()), ...refusal }));
 
 const work: Node = { ...baseEntities.node, id: "work", title: "Work", level: 1, deadline: null };

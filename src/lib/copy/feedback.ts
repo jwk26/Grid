@@ -1,15 +1,10 @@
 import { APP_NAME } from "@/lib/constants";
 import type { Language } from "@/lib/locale/language";
-import { settleParticle } from "@/lib/locale/particles";
+import { settleParticle, settlePlaceParticle } from "@/lib/locale/particles";
 import { defineCopy, fill, fillName, pickCopy } from "./resource";
 
 // Toast, app-state and blocking copy (SPEC §Feedback copy). Later tasks add
 // their sentences here.
-
-/** A Node edit the server refused inside the edit dialog (inline, no toast). `title` is the saved title. */
-export function editDialogFailed(title: string): string {
-  return `Couldn't save the changes to “${title}”. Try again.`;
-}
 
 // What a server-confirmed control's loader says while it waits (SPEC §Write feel, group 3).
 export const PENDING_SENTENCE = {
@@ -462,6 +457,7 @@ export function promoteFailedRow(language: Language) {
 export interface CreateToastCopy {
   created: string;
   createdIn: string;
+  movedTo: string;
   ideaAdded: string;
   viewIdea: string;
   failed: string;
@@ -475,6 +471,7 @@ export interface CreateToastCopy {
 export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
   created: { ko: "'{이름}'을(를) 만들었어요", en: "Created '{name}'" },
   createdIn: { ko: "'{이름}'을(를) {이름}에 만들었어요", en: "Created '{name}' in {name}" },
+  movedTo: { ko: "'{이름}'을(를) {이름}(으)로 옮겼어요", en: "Moved '{name}' to {name}" },
   ideaAdded: { ko: "'{이름}'을(를) 아이디어에 적었어요", en: "Added '{name}' to Ideas" },
   viewIdea: { ko: "보기", en: "View" },
   failed: { ko: "'{이름}'을(를) 만들지 못했어요.", en: "Couldn't create '{name}'." },
@@ -498,6 +495,7 @@ export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
 export const CREATE_TOAST_ROWS: Readonly<Record<string, keyof CreateToastCopy>> = {
   "알림-6": "created",
   "알림-7": "createdIn",
+  "알림-17": "movedTo",
   "런처-8": "ideaAdded",
   "런처-9": "viewIdea",
   "알림-13": "failed",
@@ -520,6 +518,13 @@ export function createToastRows(language: Language) {
       tone: "success",
       single: (title: string, place: string) =>
         fill(settleParticle(copy.createdIn, title), { 이름: [title, place], name: [title, place] }),
+    },
+    /** A task that its edit window moved. */
+    movedTo: {
+      key: "moved-to",
+      tone: "success",
+      single: (title: string, place: string) =>
+        fill(settlePlaceParticle(settleParticle(copy.movedTo, title), place), { 이름: [title, place], name: [title, place] }),
     },
     ideaAdded: { key: "idea-added", tone: "success", single: (title: string) => fillName(copy.ideaAdded, title) },
     failed: {

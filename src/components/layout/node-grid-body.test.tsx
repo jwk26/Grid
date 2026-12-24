@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { promoteBit } from "@/hooks/use-promote-bit";
 import { takeWindowFocus } from "@/lib/bit-window-focus";
 import { useLocaleStore } from "@/stores/locale-store";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import type { Bit, Node } from "@/types";
 import { NodeGridBody } from "./node-grid-body";
 
@@ -38,6 +39,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  useQuickCaptureStore.setState({ createDialog: null });
 });
 
 it.each([
@@ -51,13 +53,14 @@ it.each([
   else expect(row).toHaveAccessibleDescription(reason);
 });
 
-it("opens a Bit's window by Edit with the wish to focus its title, and by Open without it", async () => {
+it("asks for the edit window by Edit of a task and of a project, with what the card shows and its cell", async () => {
+  const asked = () => useQuickCaptureStore.getState().createDialog;
   show();
   await choose(bitCard(), "수정");
-  await waitFor(() => expect(push).toHaveBeenCalledWith("/grid/p?bit=b1"));
-  expect(takeWindowFocus("b1")?.opener).toBe(bitCard());
-  await choose(bitCard(), "열기");
-  await waitFor(() => expect(push).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(asked()).toMatchObject({ edit: { kind: "bit", ...bit }, returnTo: { page: "p", x: 5, y: 0 } }));
+  await choose(document.querySelector<HTMLElement>("[data-triage-role=explorer-card-node]")!, "수정");
+  await waitFor(() => expect(asked()).toMatchObject({ edit: { kind: "node", id: "n1", title: "디자인" }, returnTo: { page: "p", x: 0, y: 0 } }));
+  expect(push).not.toHaveBeenCalled();
   expect(takeWindowFocus("b1")).toBeNull();
 });
 
@@ -74,23 +77,4 @@ it("does not drag a Bit whose promotion waits for its answer", async () => {
     await promoted;
   });
   expect(bitCard()).toHaveAttribute("aria-disabled", "false");
-});
-
-it("gives the focus back to the Node's card when its dialog closes", async () => {
-  show();
-  const card = document.querySelector<HTMLElement>("[data-triage-role=explorer-card-node]")!;
-  await choose(card, "수정");
-  fireEvent.keyDown(await screen.findByRole("dialog"), { key: "Escape" });
-  await waitFor(() => expect(card.closest("[data-grid-stop]")).toHaveFocus());
-});
-
-it("leaves the focus where the user has gone by the time that dialog has closed", async () => {
-  render(<button type="button">elsewhere</button>);
-  show();
-  await choose(document.querySelector<HTMLElement>("[data-triage-role=explorer-card-node]")!, "수정");
-  fireEvent.keyDown(await screen.findByRole("dialog"), { key: "Escape" });
-  const elsewhere = screen.getByText("elsewhere");
-  act(() => elsewhere.focus());
-  await act(() => new Promise((done) => setTimeout(done, 20)));
-  expect(elsewhere).toHaveFocus();
 });

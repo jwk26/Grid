@@ -61,6 +61,8 @@ type ParentPickerProps = {
   onTextChange: (text: string) => void;
   /** Its row has the tag 현재. */
   currentId: string | null;
+  /** The project of a task that is edited, which can be chosen again though it is full. */
+  ownId: string | null;
   readOnly: boolean;
   copy: ItemWindowCopy;
   language: Language;
@@ -71,7 +73,7 @@ type ParentPickerProps = {
 };
 
 /** The launcher's parent list in the field's place, under a search field that keeps the focus. */
-export function ParentPicker({ text, onTextChange, currentId, readOnly, copy, language, inputRef, isElsewhereRef, onChoose }: ParentPickerProps) {
+export function ParentPicker({ text, onTextChange, currentId, ownId, readOnly, copy, language, inputRef, isElsewhereRef, onChoose }: ParentPickerProps) {
   const words = launcherText(language);
   const id = `${useId()}-list`;
   const isComposing = useRef(false);
@@ -79,6 +81,7 @@ export function ParentPicker({ text, onTextChange, currentId, readOnly, copy, la
   const list = useParentList({
     isOpen: true,
     text,
+    ownId,
     onTextChange: (next) => {
       // A syllable still open would come back into the text put in its place, so it ends first.
       if (isComposing.current) {

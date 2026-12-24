@@ -365,6 +365,10 @@
   --item-text-size: 14px; --item-text-leading: 18.2px; --item-quiet-weight: 500;
   --item-head-padding: 18px 16px 0 24px;
   --item-head-gap: 12px;
+  --item-name-size: 18px;
+  --item-name-leading: 23.4px;
+  --item-name-weight: 800;
+  --item-name-tracking: -0.09px;
   --item-close-icon-size: 18px;
   --item-gap: 8px;
   --item-parent-height: 32px;

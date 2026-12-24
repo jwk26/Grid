@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { blockOf, pageGridOf, projectPlaceOf, startForm, switchKind, titleState, valuesOf, type ItemForm } from "./item-form";
+import { baseEntities } from "@/lib/db/boundary-cases";
+import { blockOf, changesOf, editForm, followItem, holdsChanges, pageGridOf, projectPlaceOf, startForm, switchKind, titleState, valuesOf, type ItemForm } from "./item-form";
 
 const DAY = new Date(2026, 11, 28).getTime();
 const form = (change: Partial<ItemForm> = {}): ItemForm => ({ ...startForm({ kind: "bit", title: "우유", color: "c1" }), ...change });
@@ -66,5 +67,51 @@ describe("where a project goes", () => {
   });
   it("reads the Grid from the path alone", () => {
     expect([pageGridOf("/"), pageGridOf("/grid/a"), pageGridOf("/trash")]).toEqual([null, "a", undefined]);
+  });
+});
+
+describe("an edit", () => {
+  const bit = { kind: "bit" as const, ...baseEntities.bit, id: "b", title: "우유", parentId: "work", priority: "mid" as const, deadline: DAY, deadlineAllDay: true };
+  const node = { kind: "node" as const, ...baseEntities.node, id: "n", title: "여행", parentId: "work", icon: "OldIcon", color: "hsl(1, 2%, 3%)", deadline: null, deadlineAllDay: false };
+  const taskStart = editForm(bit);
+  const projectStart = editForm(node);
+
+  it("sends nothing while nothing differs from its opening, a field changed back included", () => {
+    expect(changesOf(taskStart, taskStart, bit)).toEqual({});
+    expect(changesOf({ ...taskStart, title: " 우유 " }, taskStart, bit)).toEqual({});
+    expect(changesOf(projectStart, projectStart, node)).toEqual({});
+  });
+  it("sends each changed field alone, the date with its all-day", () => {
+    const task = (next: Partial<ItemForm>) => changesOf({ ...taskStart, ...next }, taskStart, bit);
+    expect(task({ title: "두유 " })).toEqual({ title: "두유" });
+    expect(task({ priority: null })).toEqual({ priority: null });
+    expect(task({ deadlineAllDay: false })).toEqual({ deadline: DAY, deadlineAllDay: false });
+    expect(task({ deadline: null, deadlineAllDay: false })).toEqual({ deadline: null, deadlineAllDay: false });
+    expect(task({ parentId: "trip", isParentChosen: true })).toEqual({ parentId: "trip" });
+    const project = (next: Partial<ItemForm>) => changesOf({ ...projectStart, ...next }, projectStart, node);
+    expect(project({ icon: "Sprout" })).toEqual({ icon: "Sprout" });
+    expect(project({ color: "c4" })).toEqual({ color: "c4" });
+  });
+  it("counts an emptied title and a parent that went away as changes", () => {
+    expect(changesOf({ ...taskStart, title: " " }, taskStart, bit)).toEqual({ title: "" });
+    expect(changesOf({ ...taskStart, parentId: null, isParentChosen: true }, taskStart, bit)).toEqual({ parentId: null });
+  });
+  it("does not write back what another tab changed, nor send what the item has already", () => {
+    const elsewhere = { ...bit, title: "콩물", priority: "high" as const };
+    expect(changesOf({ ...taskStart, priority: "high" }, taskStart, elsewhere)).toEqual({});
+    expect(changesOf({ ...taskStart, priority: "low" }, taskStart, elsewhere)).toEqual({ priority: "low" });
+  });
+  it("sends no date for a project on Home", () => {
+    expect(changesOf({ ...projectStart, deadline: DAY }, projectStart, { ...node, parentId: null })).toEqual({});
+  });
+  it("follows the item to another project until one is chosen here", () => {
+    const moved = { ...bit, parentId: "trip" };
+    expect(followItem(taskStart, moved).parentId).toBe("trip");
+    expect(changesOf(followItem(taskStart, moved), taskStart, moved)).toEqual({});
+    expect(followItem({ ...taskStart, parentId: "work", isParentChosen: true }, moved).parentId).toBe("work");
+  });
+  it("knows when the item holds what was sent", () => {
+    expect(holdsChanges(bit, { title: "두유", parentId: "trip" })).toBe(false);
+    expect(holdsChanges({ ...bit, title: "두유", parentId: "trip" }, { title: "두유", parentId: "trip" })).toBe(true);
   });
 });

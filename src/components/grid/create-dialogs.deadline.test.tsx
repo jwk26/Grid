@@ -38,6 +38,7 @@ vi.mock("@/lib/launcher-open", async (original) => ({ ...(await original<object>
 vi.mock("@/hooks/use-grid-full", () => ({ useIsGridFull: () => false }));
 vi.mock("@/hooks/use-first-color", () => ({ useFirstColor: () => "hsl(16, 65%, 65%)" }));
 vi.mock("@/hooks/use-create-item", () => ({ useCreateItem: () => createItem }));
+vi.mock("@/hooks/use-edit-item", () => ({ useEditItem: () => ({}) }));
 
 const NOW = new Date(2026, 10, 14, 10);
 const day = (date: number, hour?: number) => ({ deadline: new Date(2026, 10, date, hour ?? 0).getTime(), deadlineAllDay: hour === undefined });

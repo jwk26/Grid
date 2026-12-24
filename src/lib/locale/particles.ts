@@ -38,6 +38,10 @@ export function quoted(name: string, kind: ParticleKind): string {
 const KINDS = Object.keys(FORMS) as ParticleKind[];
 const NAME_SLOT = "'{이름}'";
 
+/** Settles the (으)로 after a place's bare name (`{이름}(으)로`), the second name of a text. */
+export const settlePlaceParticle = (template: string, place: string): string =>
+  template.replace(`{이름}${FORMS["으로/로"][2]}`, `{이름}${particle(place, "으로/로")}`);
+
 /**
  * Settles the particle a copy template writes in its paired form after the quoted name slot
  * (`'{이름}'을(를)`), for the name that will fill the slot. The slot itself stays.

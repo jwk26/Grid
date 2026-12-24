@@ -19,7 +19,8 @@ export type Parents = {
   placed: readonly ParentProject[];
 };
 
-export function readParents(nodes: readonly Node[], bits: readonly Bit[]): Parents {
+/** `ownId`: the project of a task that is edited, which holds it already and so is never full for it. */
+export function readParents(nodes: readonly Node[], bits: readonly Bit[], ownId: string | null = null): Parents {
   const ids = selectableParentIds(nodes);
   const selectable = nodes.filter(({ id }) => ids.has(id));
   const holders = new Set(selectable.map(({ parentId }) => parentId));
@@ -30,7 +31,7 @@ export function readParents(nodes: readonly Node[], bits: readonly Bit[]): Paren
   }
   const edited = recentItems(selectable, [], Infinity).map((item): ParentProject => ({
     ...item,
-    isFull: findCreateCell(occupied.get(item.id) ?? new Set(), "bit") === null,
+    isFull: item.id !== ownId && findCreateCell(occupied.get(item.id) ?? new Set(), "bit") === null,
     holdsProjects: holders.has(item.id),
   }));
   const byId = new Map(edited.map((project) => [project.id, project]));

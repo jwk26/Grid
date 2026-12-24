@@ -43,6 +43,8 @@ const PRIORITIES: readonly Priority[] = ["high", "mid", "low", null];
 
 export type ItemWindowProps = {
   form: ItemForm;
+  /** An edit, with the project the item is in now; `undefined` for a create. */
+  edit?: { ownId: string | null };
   /** The Grid it was opened on, which a project goes into. */
   grid: CreateGrid;
   /** That Grid cannot be opened any more, and the item goes elsewhere. */
@@ -65,8 +67,8 @@ export type ItemWindowProps = {
   onSubmit: (values: ItemValues, parentId: string | null) => void;
 };
 
-/** The create window (SPEC Create and edit windows): one form for a project and a task, over any page. */
-export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, refusal, windowRef, onLeave, onChange, onChoose, onTimeDone, isAsking, onSubmit }: ItemWindowProps) {
+/** The create and edit window (SPEC Create and edit windows): one form for a project and a task, over any page. */
+export function ItemWindow({ form, edit, grid, isGridGone, target, isOpen, isSaving, refusal, windowRef, onLeave, onChange, onChoose, onTimeDone, isAsking, onSubmit }: ItemWindowProps) {
   const language = useLanguage();
   const common = pickCopy(COMMON_COPY, language);
   const copy = pickCopy(ITEM_WINDOW_COPY, language);
@@ -77,19 +79,21 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
   const { kind } = form;
 
   const parentId = targetOf(form, grid.id);
-  const isDeepest = grid.level > DEEPEST_PROJECT;
-  const isFullNow = useIsGridFull(kind === "bit" && parentId === null ? undefined : parentId) === true;
+  const isDeepest = !edit && grid.level > DEEPEST_PROJECT;
+  // An item that stays where it is needs no cell.
+  const needsNoCell = (kind === "bit" && parentId === null) || (edit !== undefined && parentId === edit.ownId);
+  const isFullNow = useIsGridFull(needsNoCell ? undefined : parentId) === true;
   // The item on its way is in view at once and can take the last cell: what stood here as it was sent stays.
   const [isFullAsSent, setFullAsSent] = useState(false);
   const isFull = isSaving ? isFullAsSent : isFullNow;
 
-  const place = projectPlaceOf(kind, grid.id, pathname);
+  const place = edit ? null : projectPlaceOf(kind, grid.id, pathname);
 
   const title = titleState(kind, form.title);
   const block = blockOf(kind, { isTitleSet: title.length > 0, isTooLong: title.over > 0, parentId, isFull, isDeepest });
   const isDimmed = block !== null;
   // The field says that the parent is full; "try again" beside it would be wrong.
-  const told = kind === "bit" && isFull && refusal === copy.notCreated ? null : refusal;
+  const told = kind === "bit" && isFull && (refusal === copy.notCreated || refusal === copy.notSaved) ? null : refusal;
   const line = told ?? (kind === "node" && isFull && block !== "deepest" ? fill(copy.gridFull, placeName(parentId === null ? common.home : (target?.title ?? ""))) : null);
 
   const titleRef = useRef<HTMLTextAreaElement>(null);
@@ -207,14 +211,15 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
     else onLeave();
   }
 
-  const projectDim = isGridGone ? pickCopy(LAUNCHER_COPY, language).cannotOpen : isDeepest ? common.alreadyDeepest : null;
+  const projectDim = edit ? null : isGridGone ? pickCopy(LAUNCHER_COPY, language).cannotOpen : isDeepest ? common.alreadyDeepest : null;
   /** × and 취소: the second press of a double click reaches nothing behind, nor the question that came. */
   function pressOut(event: MouseEvent) {
     if (event.detail > 0) swallowSecondPress(event);
     onLeave();
   }
   const isPopoverPressed = useRef(false);
-  const [creates, closes] = copy.createClose.split(" ");
+  const [creates, closes] = (edit ? copy.saveClose : copy.createClose).split(" ");
+  const editTitle = kind === "node" ? copy.editProject : copy.editTask;
   const kindName: Readonly<Record<ItemKind, ReactNode>> = {
     node: <><SquarePlus aria-hidden="true" />{common.project}</>,
     bit: <><CirclePlus aria-hidden="true" />{common.task}</>,
@@ -265,9 +270,9 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
               else focusTitle();
             }}
           >
-            <DialogPrimitive.Title className="sr-only">{copy.create}</DialogPrimitive.Title>
+            {edit ? null : <DialogPrimitive.Title className="sr-only">{copy.create}</DialogPrimitive.Title>}
             <header data-slot="item-head">
-              <ChoiceGroup
+              {edit ? <DialogPrimitive.Title data-slot="item-name">{editTitle}</DialogPrimitive.Title> : <ChoiceGroup
                 part="seg"
                 readOnly={isSaving}
                 aria-describedby={projectDim === null ? undefined : `${id}-deepest`}
@@ -282,7 +287,7 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
                   setChanging(false);
                   setSearch("");
                 }}
-              />
+              />}
               {projectDim !== null ? (
                 <span id={`${id}-deepest`} data-slot="item-why">
                   {projectDim}
@@ -298,7 +303,8 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
                   ref={titleRef}
                   id={`${id}-title`}
                   copy={copy}
-                  isReady={!isDimmed && !isSaving}
+                  isReady={!edit && !isDimmed && !isSaving}
+                  tooLong={edit ? copy.tooLongToSave : copy.tooLong}
                   kind={kind}
                   label={pickCopy(LAUNCHER_COPY, language).title}
                   onChange={(value) => change({ title: value })}
@@ -312,6 +318,7 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
                       <ParentPicker
                         copy={copy}
                         currentId={parentId}
+                        ownId={edit?.ownId ?? null}
                         inputRef={searchRef}
                         isElsewhereRef={isElsewhereRef}
                         language={language}
@@ -404,7 +411,7 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
                 {...pendingButton(isSaving, false, isDimmed)}
               >
                 <PendingLoader busy={isSaving} sentence={copy.saving} />
-                {kind === "node" ? copy.createProject : copy.createTask}
+                {edit ? copy.save : kind === "node" ? copy.createProject : copy.createTask}
               </Button>
             </footer>
           </DialogPrimitive.Content>

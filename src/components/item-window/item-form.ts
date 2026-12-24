@@ -2,9 +2,10 @@ import type { CreateRequest } from "@/hooks/use-create-item";
 import { BIT_TITLE_MAX_LENGTH, NODE_TITLE_MAX_LENGTH } from "@/lib/constants";
 import { DEFAULT_PROJECT_ICON } from "@/lib/constants/node-icons";
 import { nodeIdOf } from "@/lib/open-item";
-import type { Bit } from "@/types";
+import { sameDue } from "@/lib/utils/deadline-question";
+import type { Bit, Node } from "@/types";
 
-// The rules of the create window (SPEC Create and edit windows), apart from what draws them.
+// The rules of the create and edit window (SPEC Create and edit windows), apart from what draws them.
 
 export type ItemKind = "node" | "bit";
 export type Priority = Bit["priority"];
@@ -15,6 +16,8 @@ export type ItemForm = {
   title: string;
   /** The project of a task, kept apart from the Grid a project goes into; `null` until one is chosen. */
   parentId: string | null;
+  /** In an edit: another project than the item's own was chosen here. Until then the parent follows the item. */
+  isParentChosen?: boolean;
   icon: string;
   /** As stored; `null` until one is chosen or the first is known. */
   color: string | null;
@@ -41,6 +44,58 @@ export const startForm = ({ kind, title = "", parentId = null, color = null, due
   deadline: due?.deadline ?? null,
   deadlineAllDay: due?.deadlineAllDay ?? false,
 });
+
+/** The item an edit window is open for. */
+export type EditedItem = ({ kind: "node" } & Node) | ({ kind: "bit" } & Bit);
+
+/** An edit starts from the item as its card showed it. */
+export const editForm = (item: EditedItem): ItemForm => ({
+  kind: item.kind,
+  title: oneLine(item.title),
+  parentId: item.parentId,
+  isParentChosen: false,
+  icon: item.icon,
+  color: item.kind === "node" ? item.color : null,
+  priority: item.kind === "bit" ? item.priority : null,
+  deadline: item.deadline,
+  deadlineAllDay: item.deadlineAllDay,
+});
+
+/** Another tab can move the item while its window is open. */
+export const followItem = (form: ItemForm, { parentId }: Pick<EditedItem, "parentId">): ItemForm =>
+  form.isParentChosen || form.parentId === parentId ? form : { ...form, parentId };
+
+export type ItemChanges = Partial<
+  Pick<ItemForm, "title" | "icon" | "priority" | "deadline" | "deadlineAllDay"> & { color: string; /** Another project; `null` while none is chosen. */ parentId: string | null }
+>;
+
+/**
+ * What an edit changed: what differs from its opening, so a value changed in another tab is not written back
+ * (Phase 60 mi-35), and from the item as it is now, which can hold it already.
+ */
+export function changesOf(form: ItemForm, start: ItemForm, item: EditedItem): ItemChanges {
+  const changes: ItemChanges = {};
+  const { title } = titleState(form.kind, form.title);
+  if (title !== titleState(start.kind, start.title).title && title !== item.title) changes.title = title;
+  if (item.kind === "node") {
+    if (form.icon !== start.icon && form.icon !== item.icon) changes.icon = form.icon;
+    if (form.color !== null && form.color !== start.color && form.color !== item.color) changes.color = form.color;
+  } else {
+    if (form.priority !== start.priority && form.priority !== item.priority) changes.priority = form.priority;
+    if (form.isParentChosen && form.parentId !== item.parentId) changes.parentId = form.parentId;
+  }
+  if (hasDeadline(item.kind, item.parentId) && !sameDue(form, start) && !sameDue(form, item)) {
+    changes.deadline = form.deadline;
+    changes.deadlineAllDay = form.deadlineAllDay;
+  }
+  return changes;
+}
+
+export const hasChanges = (changes: ItemChanges): boolean => Object.keys(changes).length > 0;
+
+/** Whether the item has everything that was sent. */
+export const holdsChanges = (item: EditedItem, sent: ItemChanges): boolean =>
+  Object.entries(sent).every(([field, value]) => (item as Record<string, unknown>)[field] === value);
 
 export const switchKind = (form: ItemForm, kind: ItemKind): ItemForm => ({ ...form, kind });
 

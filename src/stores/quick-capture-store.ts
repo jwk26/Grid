@@ -1,7 +1,9 @@
 "use client";
 
 import { create } from "zustand";
+import type { EditedItem } from "@/components/item-window/item-form";
 import type { PageCell } from "@/lib/grid-stop";
+import { gridPage } from "@/stores/grid-focus-store";
 import type { GridPosition } from "@/types";
 
 type Overlay = "entry" | "launcher" | "scratch" | null;
@@ -11,6 +13,7 @@ export type CreateGrid = { id: string | null; /** Of a project made there. */ le
 
 /** What a page asks of the one host of the create window (`create-dialogs.tsx`). */
 export type CreateDialogRequest = {
+  edit?: undefined;
   title?: string;
   /** Filled in at first; no page sends one before the Calendar's redraw. */
   due?: { deadline: number; deadlineAllDay: boolean };
@@ -26,6 +29,9 @@ export type CreateDialogRequest = {
   | { kind: "bit"; parentId: string | null }
 );
 
+/** 수정 of a card: the item as the card showed it, and its cell, which gets the focus once the item has left it. */
+export type EditDialogRequest = { edit: EditedItem; returnTo: PageCell; grid?: undefined; cell?: undefined };
+
 interface QuickCaptureState {
   activeOverlay: Overlay;
   setActiveOverlay: (overlay: Overlay) => void;
@@ -37,10 +43,12 @@ interface QuickCaptureState {
   idea: { opening: number; opener: Element | null };
   openIdeaWindow: (opener: Element | null) => void;
   /** `opening` is new with each request, so two alike are still two dialogs. */
-  createDialog: (CreateDialogRequest & { opening: number }) | null;
+  /** One slot for a create and an edit, so only one window is open and both end with the account. */
+  createDialog: ((CreateDialogRequest | EditDialogRequest) & { opening: number }) | null;
   /** What gets the focus when the window closes, when no cell does. Not in the request: a new one of those is a new window. */
   createOpener: Element | null;
   openCreateDialog: (request: CreateDialogRequest, opener?: Element | null) => void;
+  openEditWindow: (item: EditedItem) => void;
   closeCreateDialog: () => void;
 }
 
@@ -57,5 +65,10 @@ export const useQuickCaptureStore = create<QuickCaptureState>((set) => ({
   createDialog: null,
   createOpener: null,
   openCreateDialog: (request, opener = null) => set({ createDialog: { ...request, opening: (opening += 1) }, createOpener: opener }),
+  openEditWindow: (item) =>
+    set({
+      createDialog: { edit: item, returnTo: { page: gridPage(item.parentId), x: item.x, y: item.y }, opening: (opening += 1) },
+      createOpener: null,
+    }),
   closeCreateDialog: () => set({ createDialog: null }),
 }));
