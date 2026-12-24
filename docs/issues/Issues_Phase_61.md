@@ -198,8 +198,8 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 ## Task 293 — Launcher chips and the parent list
 
 ### Current state
-- Status: Awaiting User Decision
-- Next: go-ahead on the work plan, with its two questions (the search word at `Tab`; the project named in the task dialog)
+- Status: In Progress
+- Next: the pure models of the parent list and the chips, tests first
 - Open: none
 
 ### Log
@@ -212,3 +212,4 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
   Added by the review: `Tab`, `Backspace`, `Esc`, `→` and `←` act only on a fresh press, which drops its repeats and never reaches the text that comes back; the tests hold a key from a field with text. The first selection is fixed by its key when a list or a search is first drawn, so a reorder does not move it either. `Tab` and `⌘Enter` in the middle of a syllable are taken and act once at its end, at once when the key comes after the end (Safari), and a second plain key of the same press does nothing. A project gone into that goes away falls back to the nearest living level. A preview is dimmed by its target's reason too (빈 칸이 없어요). Full is `findCreateCell() === null`; a full project is listed and dimmed in 최근 too, the keys pass it, and search still finds what is in it; back from one, nothing is selected. Row keys carry their group. The hook writes the text as well, reads only in the parent step and starts anew each time; the head stands outside the listbox, and neither it nor `›` is a tab stop. `⌘Enter` with an empty title opens the dialog; with an idea chip it does nothing. The input's name changes with the step. The footer's `Enter` is 추가 for an idea, 상위 프로젝트 고르기 for a task outside a Grid; a search with no match says 안내-73; `›` reads 안에 프로젝트 있음 (런처-23, its 확정 to be set).
   Verification: a failing test first for the two models, the hook's keys and the launcher's every way in and out; the plan's browser list; the 2 comparisons; 1024×768; the full gate. Learnings: React Patterns, CSS / Tailwind, Visual Verification, Accessibility, Testing.
 - Review (`expert`, work plan): 4 fix now (all medium) and 10 notes, all taken into the plan above; the fourth is question (b).
+- Decision: go-ahead on the work plan, with both proposals: the search word goes at `Tab`; the task dialog names its project (user, 2026-12-24). SPEC and P3-6 say so.

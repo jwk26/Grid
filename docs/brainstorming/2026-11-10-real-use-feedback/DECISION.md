@@ -449,6 +449,8 @@ sidebar Search button open it.
   under the current Node, or else after a second chip "Parent:" where a Node is
   searched and picked. `⌘Enter` from any chip opens the P4 dialog with the
   title filled. P3-3 and P3-6 both stay (text first, or action first).
+  "The typed text" is what is typed after `Tab`: the text that found the
+  action goes (user, 2026-12-24, Task 293).
 
 ## P4 Add/Edit dialog
 
