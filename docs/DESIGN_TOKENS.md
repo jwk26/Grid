@@ -295,7 +295,9 @@ of the token table below; nothing is guessed ahead of the measurement.
   later, the Ideas page's Explorer search use the same row.
 - **The chips:** `data-part="chip"` with `data-kind` `action` (selected
   colours), `title` or `field` (probes `launcher/chip`,
-  `launcher/chip-parent`).
+  `launcher/chip-parent`), in `launcher-chips` before the input. The parent
+  list's row has `row-into` (the `›`, pressed to go in); inside a project the
+  line `parent-place` stands over the list.
 - **The overflow cue:** `data-more` on the scroll part: the fade and the pill
   아래에 더 있어요 at the lower edge while more lies below (probe
   `launcher/typing`). One shared part (`ui/overflow-cue.tsx`); later lists reuse it.
@@ -439,6 +441,9 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--row-path-weight`, `--row-strong-weight`, `--row-place-icon-size` | The path's weight; a place's name and the kind in an add row; the home icon | 400, 700, 12px | probe `launcher/find`, `launcher/outside` | |
 | `--row-more-height`, `--row-more-size`, `-leading`, `-weight` | The row that shows the rest of a group, in `--muted-foreground` | 32px, 13 / 16.9 / 600 | probe `launcher/typing` | |
 | `--search-mark-radius`, `--search-mark-spread` | A match's corners, and how far its colour goes past the letters | 2px, 1px | probe `launcher/find` | |
+| `--row-into-size` | The `›` of a project that holds projects | 16px | probe `launcher/chip-parent` (Task 293) | |
+| `--chip-height`, `--chip-gap`, `--chip-icon-gap`, `--chip-icon-size`, `--chip-max-width`, `--chip-padding`, `--chip-action-padding` | The launcher's chips (`data-part="chip"`), each with a 1px edge inside its box | 26px, 6px, 5px, 14px, 220px, 0 9px, 0 8px 0 6px | probe `launcher/chip`, `launcher/chip-parent` (Task 293) | |
+| `--chip-size`, `--chip-leading`, `--chip-weight`, `--chip-title-weight` | Their text | 12.5 / 16.25 / 700, 600 | the same (Task 293) | |
 | `--key-size`, `--key-weight`, `--key-height`, `--key-padding`, `--key-radius` | A key named on screen (`data-part="key"`): the launcher's `Esc`, `Tab` and footer | 11px, 600, 20px, 0 5px, 4px | probe `launcher/open` (a menu row's chip keeps `--menu-key-*`) | |
 | `--cue-height`, `--cue-gap`, `--cue-padding`, `--cue-text-*` | The overflow cue: the fade, and its pill | 34px, 2px, 0 10px, 11 / 16 / 700 | probe `launcher/typing` | |
 | `--toast-gap`, `--toast-icon-size`, `--toast-close-size`, `--toast-close-opacity` | Toast icon, text and close | 10px, 17px, 14px, 0.7 (1 when hot or focused) | probe `toast/restored`, `toast/trash-one` (Task 282) | |

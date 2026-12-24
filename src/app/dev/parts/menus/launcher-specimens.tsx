@@ -3,11 +3,14 @@
 // The launcher's parts, held still: its rows in every state, the footer, and a list with the overflow cue
 // (Task 292). The window itself opens over any page with `Cmd+K`.
 
-import { launcherText, LauncherRowPart } from "@/components/launcher/launcher-row";
-import { LauncherFooter, LauncherList } from "@/components/launcher/launcher";
+import { LauncherChips, launcherText, LauncherRowPart } from "@/components/launcher/launcher-row";
+import { ParentList } from "@/components/launcher/parent-list";
+import { chipHints, LauncherFooter, LauncherList, parentHints, rowHints } from "@/components/launcher/launcher";
 import { ScrollWithCue } from "@/components/ui/overflow-cue";
+import type { ParentListState } from "@/hooks/use-parent-list";
 import type { Language } from "@/lib/locale/language";
 import { hexToHsl } from "@/lib/utils/color";
+import { chipSections, type ChipStep } from "@/lib/utils/launcher-chips";
 import { launcherSections, type LauncherItem, type LauncherTargets } from "@/lib/utils/launcher-results";
 
 const SITE = { at: "grid", title: "사이트 개편" } as const;
@@ -28,6 +31,36 @@ const ITEMS: LauncherItem[] = [
   { kind: "idea", id: "i", title: "사진 정리", path: [], parentId: "inbox", mtime: 1 },
 ];
 
+const project = (id: string, title: string, more: object = {}) => ({
+  kind: "node" as const, id, title, path: [], parentId: null, icon: "Box", color: hexToHsl("#3b82f6"), mtime: 1, isFull: false, holdsProjects: false, ...more,
+});
+const NOOP = () => undefined;
+const BARE: ParentListState = {
+  isRead: true, hasProjects: true, sections: [], place: [], canGoBack: false, listId: "", selected: undefined, isMovedByKey: false,
+  select: NOOP, goInto: NOOP, goBack: NOOP, onKeyDown: () => false,
+};
+const RECENT = { key: "recent:a", project: project("a", "사이트 개편", { holdsProjects: true }), hasPath: true };
+const FIRST: ParentListState = {
+  ...BARE,
+  selected: RECENT,
+  sections: [
+    { key: "recent", rows: [RECENT, { key: "recent:b", project: project("b", "콘텐츠", { path: ["사이트 개편"] }), hasPath: true }] },
+    { key: "browse", rows: [{ key: "browse:c", project: project("c", "집안일", { isFull: true, holdsProjects: true }), hasPath: false }] },
+  ],
+};
+const INSIDE: ParentListState = {
+  ...BARE,
+  place: ["사이트 개편", "콘텐츠"],
+  canGoBack: true,
+  sections: [{ key: "browse", rows: [{ key: "browse:d", project: project("d", "블로그"), hasPath: false }] }],
+};
+const CHIPS: { step: ChipStep; title: string }[] = [
+  { step: { kind: "bit", title: null }, title: "" },
+  { step: { kind: "bit", title: null }, title: "배너 시안 만들기" },
+  { step: { kind: "bit", title: null }, title: "긴 제목 ".repeat(50) },
+  { step: { kind: "idea", title: null }, title: "주말 여행" },
+];
+
 export function LauncherSpecimens({ language }: { language: Language }) {
   const text = launcherText(language);
   const input = { actionNames: text.actionNames, titleLimits: { idea: 200, node: 100, bit: 200 }, recent: [], expanded: new Set<never>() };
@@ -42,7 +75,7 @@ export function LauncherSpecimens({ language }: { language: Language }) {
             <LauncherRowPart key={index} isSelected={index === 0} query="" row={row} text={text} />
           ))}
         </div>
-        <LauncherFooter selected={actions(TARGETS)[0]} text={text} />
+        <LauncherFooter hints={rowHints(actions(TARGETS)[0], text)} />
       </div>
       <div data-surface="window" className={box} data-specimen="launcher-list">
         <ScrollWithCue className="h-[360px]">
@@ -55,8 +88,38 @@ export function LauncherSpecimens({ language }: { language: Language }) {
             text={text}
           />
         </ScrollWithCue>
-        <LauncherFooter selected={found[0].rows[0]} text={text} />
+        <LauncherFooter hints={rowHints(found[0].rows[0], text)} />
       </div>
+      {CHIPS.map(({ step, title }, index) => {
+        const target = step.kind === "idea" ? null : TARGETS.bit;
+        const { rows } = chipSections({ kind: step.kind, text: title, target, titleLimit: 200 })[0];
+        return (
+          <div key={index} data-surface="window" className={box} data-specimen={`launcher-chip-${index}`}>
+            <div data-slot="launcher-input">
+              <LauncherChips id={`specimen-chips-${index}`} step={step} text={text} />
+              <input aria-label={text.copy.title} placeholder={text.copy.title} readOnly tabIndex={-1} value={title} />
+            </div>
+            <div className="p-[6px]">
+              {rows.map((row) => (
+                <LauncherRowPart key={row.key} isSelected={row.type === "preview" && row.dim === null} query="" row={row} text={text} />
+              ))}
+            </div>
+            <LauncherFooter hints={chipHints(step.kind, target, text)} />
+          </div>
+        );
+      })}
+      {[FIRST, INSIDE, { ...BARE, hasProjects: false }].map((list, index) => (
+        <div key={index} data-surface="window" className={box} data-specimen={`parent-list-${index}`}>
+          <div data-slot="launcher-input">
+            <LauncherChips id={`specimen-parent-${index}`} step={{ kind: "bit", title: "배너 시안 만들기" }} text={text} />
+            <input aria-label={text.common.searchProjects} placeholder={text.common.searchProjects} readOnly tabIndex={-1} value="" />
+          </div>
+          <div className="p-[6px]">
+            <ParentList id={`parent-specimen-${index}`} list={list} onChoose={NOOP} query="" text={text} />
+          </div>
+          <LauncherFooter hints={parentHints(list, text)} />
+        </div>
+      ))}
     </div>
   );
 }

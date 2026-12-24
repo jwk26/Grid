@@ -49,6 +49,8 @@ type CreateBitDialogProps = {
   error?: string;
   requireParent?: boolean;
   defaultParentId?: string | null;
+  /** The Node it creates in, when no parent is asked for. */
+  parentTitle?: string;
   /** The title filled in at opening. */
   defaultTitle?: string;
   /** A new value starts an empty form, also while the last dialog still fades out. */
@@ -92,7 +94,7 @@ export function CreateBitDialog({
   );
 }
 
-type CreateBitFormProps = Pick<CreateBitDialogProps, "open" | "onSubmit" | "error" | "defaultTitle"> & {
+type CreateBitFormProps = Pick<CreateBitDialogProps, "open" | "onSubmit" | "error" | "defaultTitle" | "parentTitle"> & {
   onCancel: () => void;
   requireParent: boolean;
   nodes: Node[];
@@ -107,6 +109,7 @@ function CreateBitForm({
   onSubmit,
   error,
   defaultTitle = "",
+  parentTitle,
   requireParent,
   nodes,
   selectableIds,
@@ -183,7 +186,7 @@ function CreateBitForm({
       <DialogHeader>
         <DialogTitle>Create Bit</DialogTitle>
         <DialogDescription>
-          Add a new bit. It takes the first empty cell from the middle.
+          {requireParent || !parentTitle ? "Add a new bit." : `Add a new bit to ${parentTitle}.`} It takes the first empty cell from the middle.
         </DialogDescription>
       </DialogHeader>
 

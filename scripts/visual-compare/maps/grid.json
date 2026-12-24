@@ -1690,6 +1690,128 @@
         "launcher-cue"
       ]
     },
+    "launcher-chip": {
+      "board": "#/launcher/default/chip",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "press": "Meta+k"
+        },
+        {
+          "waitFor": "[data-kind=launcher] [role=option]"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "waitFor": "[data-part=chip]"
+        },
+        {
+          "fill": "[data-kind=launcher] input",
+          "value": "배너 시안 만들기"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "origin": {
+        "board": ".ck-win",
+        "main": "[data-kind=launcher]"
+      },
+      "entries": [
+        "launcher",
+        "launcher-input",
+        "launcher-search",
+        "launcher-chip",
+        "launcher-esc",
+        "launcher-row",
+        "launcher-row-icon",
+        "launcher-row-title",
+        "launcher-row-end",
+        "launcher-footer",
+        "launcher-footer-hint",
+        "launcher-footer-key",
+        "launcher-text"
+      ]
+    },
+    "launcher-chip-parent": {
+      "board": "#/launcher/default/chip-parent",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "press": "Meta+k"
+        },
+        {
+          "waitFor": "[data-kind=launcher] [role=option]"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "waitFor": "[data-part=chip]"
+        },
+        {
+          "fill": "[data-kind=launcher] input",
+          "value": "배너 시안 만들기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "waitFor": "[data-part=chip][data-kind=field]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "origin": {
+        "board": ".ck-win",
+        "main": "[data-kind=launcher]"
+      },
+      "entries": [
+        "launcher",
+        "launcher-input",
+        "launcher-search",
+        "launcher-chip",
+        "launcher-esc",
+        "launcher-heading",
+        "launcher-row",
+        "launcher-row-icon",
+        "launcher-row-title",
+        "launcher-row-end",
+        "launcher-row-into",
+        "launcher-footer",
+        "launcher-footer-hint",
+        "launcher-footer-key",
+        "launcher-placeholder"
+      ]
+    },
     "launcher-made": {
       "board": "#/launcher/default/made",
       "boardWidths": [
@@ -3399,6 +3521,32 @@
       },
       "main": {
         "selector": "[data-slot=row-place], [data-slot=row-path]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "launcher-chip",
+      "kind": "chrome",
+      "parent": "launcher",
+      "board": {
+        "selector": ".ck-chip",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-part=chip]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "launcher-row-into",
+      "kind": "chrome",
+      "parent": "launcher",
+      "board": {
+        "selector": ".ck-sub",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=row-into] > svg",
         "key": "order"
       }
     },

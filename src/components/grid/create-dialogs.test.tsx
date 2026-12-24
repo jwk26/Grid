@@ -92,12 +92,14 @@ describe("what a request fills in", () => {
     ask({ kind: "bit", parentId: "work", title: "우유" });
     expect(screen.getByText("Deadline")).toBeInTheDocument();
     expect(screen.queryByText("Browse root nodes")).toBeNull();
+    expect(screen.getByText("Add a new bit to Work. It takes the first empty cell from the middle.")).toBeInTheDocument();
     await settle(() => fireEvent.submit(title().form!));
     expect(requests()).toMatchObject([{ kind: "bit", title: "우유", parentId: "work" }]);
   });
 
   it("asks for a parent otherwise, with no deadline field, the default chosen", () => {
     ask({ kind: "bit", parentId: "ask", defaultParentId: "work" });
+    expect(screen.getByText("Add a new bit. It takes the first empty cell from the middle.")).toBeInTheDocument();
     expect(screen.queryByText("Deadline")).toBeNull();
     expect(screen.getByRole("button", { name: "Change" })).toBeInTheDocument();
   });

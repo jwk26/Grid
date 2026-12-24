@@ -1,4 +1,4 @@
-// The launcher's rows of the copy table (Phase 61, Task 292; `ko-copy.tsv`), beside the 공통 and 메뉴
+// The launcher's rows of the copy table (Phase 61, Tasks 292 and 293; `ko-copy.tsv`), beside the 공통 and 메뉴
 // rows it shares. Shown in the device language, since the launcher is a redrawn overlay (SPEC §Copy and
 // Localization "Language").
 
@@ -29,6 +29,20 @@ export interface LauncherCopy {
   nothingFound: string;
   noEmptyCell: string;
   cannotOpen: string;
+  moreOptionsRow: string;
+  deadlineAndPriority: string;
+  createKindIn: string;
+  removeAction: string;
+  /** The chip that asks for one. */
+  parentProject: string;
+  createIn: string;
+  backToTitle: string;
+  title: string;
+  browseHome: string;
+  back: string;
+  /** What a screen reader says of the `›`. */
+  holdsProjects: string;
+  noProjects: string;
 }
 
 export const LAUNCHER_COPY = defineCopy<LauncherCopy>({
@@ -53,6 +67,18 @@ export const LAUNCHER_COPY = defineCopy<LauncherCopy>({
   nothingFound: { ko: "찾는 항목이 없어요", en: "No matches" },
   noEmptyCell: { ko: "빈 칸이 없어요", en: "No empty cells" },
   cannotOpen: { ko: "이 프로젝트는 열 수 없어요", en: "This project can't be opened" },
+  moreOptionsRow: { ko: "자세히 설정…", en: "More options…" },
+  deadlineAndPriority: { ko: "마감 · 중요도", en: "Due date · Priority" },
+  createKindIn: { ko: "{이름}에 {종류} 만들기", en: "Create {kind} in {name}" },
+  removeAction: { ko: "{이름} 빼기", en: "Remove action" },
+  parentProject: { ko: "상위 프로젝트", en: "Parent project" },
+  createIn: { ko: "{이름}에 만들기", en: "Create in {name}" },
+  backToTitle: { ko: "제목으로", en: "Back to title" },
+  title: { ko: "제목", en: "Title" },
+  browseHome: { ko: "둘러보기 · 홈", en: "Browse · Home" },
+  back: { ko: "뒤로", en: "Back" },
+  holdsProjects: { ko: "안에 프로젝트 있음", en: "Contains projects" },
+  noProjects: { ko: "아직 프로젝트가 없어요", en: "No projects yet" },
 });
 
 /** Each moved row and its key. */
@@ -63,12 +89,24 @@ export const LAUNCHER_ROWS: Readonly<Record<string, keyof LauncherCopy>> = {
   "런처-4": "chooseAction",
   "런처-5": "moreOptions",
   "런처-7": "addTo",
+  "런처-10": "moreOptionsRow",
+  "런처-11": "deadlineAndPriority",
+  "런처-12": "createKindIn",
+  "런처-13": "removeAction",
+  "런처-14": "parentProject",
+  "런처-15": "createIn",
+  "런처-16": "backToTitle",
   "런처-17": "addTo",
+  "런처-23": "holdsProjects",
   "런처-34": "actions",
   "런처-35": "step",
   "런처-37": "showMore",
   "런처-38": "chooseParent",
   "런처-39": "results",
+  "런처-40": "noProjects",
+  "만들기-12": "title",
+  "만들기-24": "browseHome",
+  "만들기-27": "back",
   "메뉴-14": "noEmptyCell",
   "사이드바-25": "idea",
   "사이드바-26": "add",

@@ -33,7 +33,9 @@ export function CreateDialogs() {
     setError(undefined);
   }
 
-  const parentId = request === null || request.parentId === "ask" ? null : request.parentId;
+  // The last one's too, whose name stays while its dialog fades out.
+  const latest = request ?? shown?.request;
+  const parentId = latest === undefined || latest.parentId === "ask" ? null : latest.parentId;
   const parent = useRoutedNode(parentId ?? "");
   const isParentGone =
     parentId !== null && (parent.status === "missing" || (parent.status === "found" && !isNodeAvailable(parent.node)));
@@ -124,6 +126,7 @@ export function CreateDialogs() {
         {...common}
         defaultParentId={asked?.kind === "bit" ? (asked.defaultParentId ?? null) : null}
         onSubmit={submitBit}
+        parentTitle={parent.status === "found" ? parent.node?.title : undefined}
         open={isOpen && asked?.kind === "bit"}
         requireParent={asked?.kind === "bit" && asked.parentId === "ask"}
       />

@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Circle, CirclePlus, CornerDownRight, Ellipsis, House, NotebookPen, SquarePlus, StickyNote } from "lucide-react";
+import { Box, Circle, CirclePlus, CornerDownRight, Ellipsis, House, NotebookPen, SlidersHorizontal, SquarePlus, StickyNote } from "lucide-react";
 import { Fragment, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { LAUNCHER_COPY } from "@/lib/copy/launcher";
@@ -11,6 +11,7 @@ import { COLOR_PALETTE } from "@/lib/constants/color-palette";
 import { NODE_ICON_MAP } from "@/lib/constants/node-icons";
 import type { Language } from "@/lib/locale/language";
 import { hexToHsl } from "@/lib/utils/color";
+import type { ChipStep } from "@/lib/utils/launcher-chips";
 import {
   isDim,
   markMatches,
@@ -62,7 +63,7 @@ const ITEM_ICONS = { bit: Circle, chunk: CornerDownRight, idea: StickyNote } as 
 const PALETTE = COLOR_PALETTE.map(hexToHsl);
 const NAME_SLOT = /\{(?:이름|name)\}/;
 
-function ItemIcon({ kind, icon, color }: LauncherItem) {
+export function ItemIcon({ kind, icon, color }: LauncherItem) {
   if (kind !== "node") {
     const Icon = ITEM_ICONS[kind];
     return <Icon />;
@@ -72,6 +73,31 @@ function ItemIcon({ kind, icon, color }: LauncherItem) {
   return (
     <span data-slot="row-tile" data-c={index === -1 ? undefined : index} style={{ "--row-color": color } as CSSProperties}>
       <Icon />
+    </span>
+  );
+}
+
+/** The title with the letters that match marked. */
+export function MarkedTitle({ title, query }: { title: string; query: string }) {
+  return markMatches(title, query).map(({ text: piece, isMatch }, index) =>
+    isMatch ? <mark key={index}>{piece}</mark> : <Fragment key={index}>{piece}</Fragment>,
+  );
+}
+
+export function rowPathTitles(item: LauncherItem, { common, copy }: Pick<LauncherText, "common" | "copy">): string[] {
+  const path = rowPath(item);
+  return path.at === "path" ? [...(path.isCut ? ["…"] : []), ...path.titles] : [path.at === "home" ? common.home : copy.ideas];
+}
+
+export function PathPart({ titles }: { titles: readonly string[] }) {
+  return (
+    <span data-slot="row-path">
+      {titles.map((title, index) => (
+        <Fragment key={index}>
+          {index > 0 ? <i>›</i> : null}
+          <span>{title}</span>
+        </Fragment>
+      ))}
     </span>
   );
 }
@@ -111,27 +137,15 @@ type RowParts = { icon: ReactNode; title: ReactNode; end: ReactNode; name: strin
 function rowParts(row: LauncherRow, query: string, text: LauncherText): RowParts {
   const { common, copy } = text;
   if (row.type === "item") {
-    const path = rowPath(row.item);
-    const titles = path.at === "path" ? [...(path.isCut ? ["…"] : []), ...path.titles] : [path.at === "home" ? common.home : copy.ideas];
+    const titles = rowPathTitles(row.item, text);
     return {
       icon: <ItemIcon {...row.item} />,
       title: (
         <span data-slot="row-name">
-          {markMatches(row.item.title, query).map(({ text: piece, isMatch }, index) =>
-            isMatch ? <mark key={index}>{piece}</mark> : <Fragment key={index}>{piece}</Fragment>,
-          )}
+          <MarkedTitle query={query} title={row.item.title} />
         </span>
       ),
-      end: (
-        <span data-slot="row-path">
-          {titles.map((title, index) => (
-            <Fragment key={index}>
-              {index > 0 ? <i>›</i> : null}
-              <span>{title}</span>
-            </Fragment>
-          ))}
-        </span>
-      ),
+      end: <PathPart titles={titles} />,
       name: `${row.item.title}, ${titles.join(" › ")}`,
     };
   }
@@ -140,8 +154,43 @@ function rowParts(row: LauncherRow, query: string, text: LauncherText): RowParts
     const label = fill(countText(copy.showMore, row.count), { 종류: kind, kind: kind.toLowerCase() });
     return { icon: <Ellipsis />, title: <span data-slot="row-name">{label}</span>, end: null, name: label };
   }
+  if (row.type === "options") {
+    // What more there is to set; the dialog that asks for a parent has no deadline.
+    const more = row.kind === "bit" && row.target?.place.at !== "ask" ? copy.deadlineAndPriority : null;
+    return {
+      icon: <SlidersHorizontal />,
+      title: <span data-slot="row-name">{copy.moreOptionsRow}</span>,
+      end: (
+        <>
+          {more === null ? null : <span data-slot="row-place">{more}</span>}
+          <kbd data-part="key">⌘↵</kbd>
+        </>
+      ),
+      name: [copy.moreOptionsRow, more].filter(Boolean).join(", "),
+    };
+  }
   const { kind, target, dim } = row;
   const Icon = ACTION_ICONS[kind];
+  if (row.type === "preview") {
+    const place = target === null ? copy.ideas : target.place.at === "ask" ? copy.chooseParent : target.place.at === "home" ? common.home : target.place.title;
+    const end = dim === null ? place : text.reason(dim, kind);
+    const isEmpty = row.title === "";
+    return {
+      icon: <Icon />,
+      title: (
+        <span data-slot="row-name" data-empty={isEmpty ? "" : undefined}>
+          {isEmpty ? copy.title : row.title}
+        </span>
+      ),
+      end: (
+        <>
+          {dim === null ? <PathPart titles={[place]} /> : <span data-slot="row-place">{end}</span>}
+          <kbd data-part="key">↵</kbd>
+        </>
+      ),
+      name: `${isEmpty ? copy.title : row.title}, ${end}`,
+    };
+  }
   const kindName = { idea: copy.idea, node: common.project, bit: common.task }[kind];
   const label = row.type === "action" ? text.actionNames[kind] : fill(text.addAs[kind], { 이름: row.title, name: row.title });
   const place = target?.place;
@@ -153,9 +202,7 @@ function rowParts(row: LauncherRow, query: string, text: LauncherText): RowParts
     title:
       row.type === "action" ? (
         <span data-slot="row-name">
-          {markMatches(label, query).map(({ text: piece, isMatch }, index) =>
-            isMatch ? <mark key={index}>{piece}</mark> : <Fragment key={index}>{piece}</Fragment>,
-          )}
+          <MarkedTitle query={query} title={label} />
         </span>
       ) : (
         <AddLabel template={text.addAs[kind]} name={row.title} kind={text.language === "ko" ? kindName : kindName.toLowerCase()} />
@@ -175,15 +222,17 @@ function rowParts(row: LauncherRow, query: string, text: LauncherText): RowParts
   };
 }
 
-export function LauncherRowPart({
-  row,
-  query,
-  text,
+/** The row itself, of the launcher and of the parent list. */
+export function RowPart({
+  icon,
+  title,
+  end,
+  name,
+  type,
   isSelected,
+  isDim: isRowDim,
   ...props
-}: { row: LauncherRow; query: string; text: LauncherText; isSelected: boolean } & HTMLAttributes<HTMLDivElement>) {
-  const { icon, title, end, name } = rowParts(row, query, text);
-  const isRowDim = isDim(row);
+}: Omit<HTMLAttributes<HTMLDivElement>, "title"> & RowParts & { type: LauncherRow["type"] | "parent"; isSelected: boolean; isDim: boolean }) {
   return (
     <div
       {...props}
@@ -192,7 +241,7 @@ export function LauncherRowPart({
       aria-selected={isSelected}
       aria-disabled={isRowDim || undefined}
       data-part="row"
-      data-row={row.type}
+      data-row={type}
       data-selected={isSelected ? "" : undefined}
       data-dim={isRowDim ? "" : undefined}
     >
@@ -200,5 +249,38 @@ export function LauncherRowPart({
       <span data-slot="row-title">{title}</span>
       {end}
     </div>
+  );
+}
+
+export function LauncherRowPart({
+  row,
+  query,
+  text,
+  isSelected,
+  ...props
+}: { row: LauncherRow; query: string; text: LauncherText; isSelected: boolean } & Omit<HTMLAttributes<HTMLDivElement>, "title">) {
+  return <RowPart {...props} {...rowParts(row, query, text)} isDim={isDim(row)} isSelected={isSelected} type={row.type} />;
+}
+
+/** The step before the input: the action, then a task's title and what is asked for (`data-part="chip"`). */
+export function LauncherChips({ id, step, text }: { id: string; step: ChipStep; text: LauncherText }) {
+  const Icon = ACTION_ICONS[step.kind];
+  return (
+    <span data-slot="launcher-chips" id={id}>
+      <span data-kind="action" data-part="chip">
+        <Icon aria-hidden="true" />
+        <span>{text.actionNames[step.kind]}</span>
+      </span>
+      {step.title === null ? null : (
+        <>
+          <span data-kind="title" data-part="chip">
+            <span>{step.title}</span>
+          </span>
+          <span data-kind="field" data-part="chip">
+            <span>{text.copy.parentProject}</span>
+          </span>
+        </>
+      )}
+    </span>
   );
 }

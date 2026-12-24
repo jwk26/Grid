@@ -238,7 +238,7 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 만들기-9	만들기 창	읽기 글(aria)	Has Nodes inside	안에 프로젝트 있음	안에 프로젝트 있음				시험 번역	이름 바꾸기 층(rename.ts)		8	http://localhost:5200/#/create/default/from-calendar	
 만들기-10	만들기 창	읽기 글(aria)	Edit Bit	할 일 수정	할 일 수정				시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/create/default/edit-bit	
 만들기-11	만들기 창	단추		High	높음	높음		규칙	새 제안	화면 파일 글		50	http://localhost:5200/#/task/default/open	②-가 1 · 2 · 만들기 · 할 일 창의 중요도 단추
-만들기-12	만들기 창	꼬리표		Title	제목	제목		제안	새 제안	화면 파일 글		32	http://localhost:5200/#/create/default/bit-new	
+만들기-12	만들기 창	꼬리표		Title	제목	제목	Title	제안	새 제안	화면 파일 글		32	http://localhost:5200/#/create/default/bit-new	
 만들기-13	만들기 창	꼬리표		Deadline	마감	마감일		퍼뜨림	새 제안	화면 파일 글		32	http://localhost:5200/#/create/default/bit-new	퍼뜨림: 할일창-10 · 되물음 답(날짜 이름은 -일 꼴)
 만들기-14	만들기 창	글		Create Close	만들기 · 닫기	만들기 닫기		제안	새 제안	화면 파일 글		30	http://localhost:5200/#/create/default/bit-new	53-K 제안 "만들기 · 닫기" — 화면은 두 키 안내 사이에 구분선(cr-keys-sep)이 있어 가운뎃점 글은 넣지 않음 · 단축키 안내 줄(↵ · Esc 옆 글)
 만들기-15	만들기 창	꼬리표		Parent	상위 프로젝트	상위 프로젝트		제안	새 제안	화면 파일 글	폭: 지금보다 약 29px 김(자리 470px)	28	http://localhost:5200/#/create/default/bit-new	캘린더 만들기 창(52번)의 "상위 프로젝트"와 같게 — 꼬리표 폭 확인(판단)
@@ -250,10 +250,10 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 만들기-21	만들기 창	단추		Change	바꾸기	변경		사용자	새 제안	화면 파일 글		20	http://localhost:5200/#/create/default/bit-new	사용자 만들기-21
 만들기-22	만들기 창	단추		Date	날짜	날짜		제안	새 제안	화면 파일 글		10	http://localhost:5200/#/create/default/bit-new	
 만들기-23	만들기 창	머리글		Recent	최근	최근		제안	새 제안	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	
-만들기-24	만들기 창	머리글		Browse · Home	둘러보기 · 홈	둘러보기 · 홈		제안	새 제안	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	
+만들기-24	만들기 창	머리글		Browse · Home	둘러보기 · 홈	둘러보기 · 홈	Browse · Home	제안	새 제안	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	
 만들기-25	만들기 창	글		Move	이동	이동		제안	새 제안	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	키 안내(↑↓) — 캘린더 · 런처의 "이동"과 같게
 만들기-26	만들기 창	글		Choose	고르기	선택		퍼뜨림	새 제안	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	퍼뜨림: 아이디어-45(되물음 "선택한, not 고른, everywhere")
-만들기-27	만들기 창	글		Back	뒤로	뒤로		제안	새 제안	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	
+만들기-27	만들기 창	글		Back	뒤로	뒤로	Back	제안	새 제안	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	
 만들기-28	만들기 창	단축키 표시		↵ Create	↵ 만들기	↵ 만들기		제안	새 제안	화면 파일 글		6	http://localhost:5200/#/create/default/bit-filled	
 만들기-29	만들기 창	글		Current	지금	현재		사용자	새 제안	화면 파일 글		6	http://localhost:5200/#/create/default/parent-change	사용자 만들기-29 · 부모 고르기 목록의 지금 부모 표시
 만들기-30	만들기 창	꼬리표		Icon	아이콘	아이콘		제안	새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	
@@ -664,20 +664,20 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 런처-7	런처	글	in Packing	짐 정리에	짐 정리 안	{이름}에 추가	Add to {name}	사용자	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/reopen	사용자 Round ③(12-06) 둘째 답: 놓을 곳 힌트는 '{이름}에 추가', 이름 굵게(받침과 상관없이 '에'). 앞 확정 '짐 정리에'를 대신함 · 이름 바로 뒤 조사 없음(11-24) — 런처의 다른 부모 칩과 같은 꼴 스케치 글이지만 이름 바로 뒤 조사(11-24 규칙과 어긋남)
 런처-8	런처	알림	Wrote ‘Get moving boxes’ to Ideas	‘{이름}’ 아이디어에 적었어요	'{이름}' 아이디어에 적었어요	'{이름}'을(를) 아이디어에 적었어요	Added '{name}' to Ideas	규칙	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/made	②-가 4 · (따옴표 모양만 다른 화면과 맞춤 — 판단) 예: ‘이삿짐 박스 구하기’ 아이디어에 적었어요
 런처-9	런처	알림	View	보기	보기	보기	View	제안	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/made	
-런처-10	런처	머리글	More options…	자세히 설정…	자세히 설정…	자세히 설정…		제안	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/chip	
-런처-11	런처	글	Deadline, priority	마감 · 중요도	마감 · 중요도	마감 · 중요도		제안	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/chip	
-런처-12	런처	글		이사 준비에 할 일 만들기	이사 준비 안에 할 일 만들기	이사 준비에 할 일 만들기		규칙	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/chip	②-가 4 — 지금 글 그대로 · 이름 뒤 조사 없음
-런처-13	런처	글	Remove Add task	할 일 추가 빼기	할 일 추가 빼기	할 일 추가 빼기		제안	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/chip	
-런처-14	런처	글	Parent:	상위 프로젝트:	상위 프로젝트	상위 프로젝트		제안	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/chip-parent	쌍점 뺌
-런처-15	런처	글		이사 준비에 만들기	이사 준비 안에 만들기	이사 준비에 만들기		규칙	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/chip-parent	②-가 4 — 지금 글 그대로
-런처-16	런처	글	Back to title	제목으로	제목으로	제목으로		제안	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/chip-parent	
+런처-10	런처	머리글	More options…	자세히 설정…	자세히 설정…	자세히 설정…	More options…	제안	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/chip	
+런처-11	런처	글	Deadline, priority	마감 · 중요도	마감 · 중요도	마감 · 중요도	Due date · Priority	제안	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/chip	
+런처-12	런처	글		이사 준비에 할 일 만들기	이사 준비 안에 할 일 만들기	{이름}에 {종류} 만들기	Create {kind} in {name}	[proposal] Task 293 (2026-12-24)	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/chip	②-가 4 — 지금 글 그대로 · 이름 뒤 조사 없음
+런처-13	런처	글	Remove Add task	할 일 추가 빼기	할 일 추가 빼기	{이름} 빼기	Remove action	[proposal] Task 293 (2026-12-24)	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/chip	
+런처-14	런처	글	Parent:	상위 프로젝트:	상위 프로젝트	상위 프로젝트	Parent project	제안	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/chip-parent	쌍점 뺌
+런처-15	런처	글		이사 준비에 만들기	이사 준비 안에 만들기	{이름}에 만들기	Create in {name}	[proposal] Task 293 (2026-12-24)	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/chip-parent	②-가 4 — 지금 글 그대로
+런처-16	런처	글	Back to title	제목으로	제목으로	제목으로	Back to title	제안	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/chip-parent	
 런처-17	런처	글		정리에	정리 안	{이름}에 추가	Add to {name}	퍼뜨림	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/dim-deep	퍼뜨림: 런처-7 · Round ③(12-06) '{이름}에 추가', 이름 굵게 · 같은 이유
 런처-18	런처	읽기 글(aria)	Breadcrumb	경로	경로				시험 번역	화면 파일 글		34	http://localhost:5200/#/launcher/default/inside	
 런처-19	런처	풍선(title)	Packing’s deadline	짐 정리의 마감	상위 프로젝트 마감	상위 프로젝트의 마감일		퍼뜨림	시험 번역	화면 파일 글		2	http://localhost:5200/#/launcher/default/opened	퍼뜨림: 할일창-5 · 할 일 창과 같은 말로
 런처-20	런처	단축키 표시		Tab	Tab	Tab		제안	새 제안	화면 파일 글		8	http://localhost:5200/#/launcher/default/open	키 이름 그대로
 런처-21	런처	읽기 글(aria)		{n} of {n} steps complete	단계 {n}개 중 {n}개 완료				새 제안	화면 파일 글		4	http://localhost:5200/#/launcher/default/opened	할 일 창과 같은 글 예: 1 of 3 steps complete · 0 of 3 steps complete
 런처-22	런처	읽기 글(aria)		Priority: high	중요도: 높음				새 제안	화면 파일 글		2	http://localhost:5200/#/launcher/default/opened	
-런처-23	런처	읽기 글(aria)		Has Nodes inside	안에 프로젝트 있음				새 제안	화면 파일 글		2	http://localhost:5200/#/launcher/default/chip-parent	기본 만들기 창과 같은 글
+런처-23	런처	읽기 글(aria)		Has Nodes inside	안에 프로젝트 있음	안에 프로젝트 있음	Contains projects	[proposal] Task 293 (2026-12-24)	새 제안	화면 파일 글		2	http://localhost:5200/#/launcher/default/chip-parent	기본 만들기 창과 같은 글
 런처-24	런처	데모 이름	Get moving boxes	이삿짐 박스 구하기	이삿짐 박스 구하기	이삿짐 박스 구하기		데모	데모	화면 파일 글		10	http://localhost:5200/#/launcher/default/create	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
 런처-25	런처	데모 이름	Moving house›Get quotes from movers	이사 준비›이사 업체 견적 받기	이사 준비›이사 업체 견적 받기	이사 준비›이사 업체 견적 받기		데모	데모	화면 파일 글		6	http://localhost:5200/#/launcher/default/open	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
 런처-26	런처	데모 이름	Moving house›Report the move	이사 준비›짐 정리	이사 준비›짐 정리	이사 준비›짐 정리		데모	데모	화면 파일 글		4	http://localhost:5200/#/launcher/default/find	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
@@ -694,6 +694,7 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 런처-37	런처	단추		{종류} {n}개 더 보기	{종류} {n}개 더 보기	{종류} {n}개 더 보기	{n} more {kind}s (1 more {kind})	정해짐(53-L)	정해짐	53-L C 치는 중 묶음 끝 (옛 "7 more Bits")		2	http://localhost:5200/#/launcher/default/typing	예: 할 일 76개 더 보기 · 단계 52개 더 보기 · {종류} = 할 일 · 단계 …
 런처-38	런처	꼬리표		상위 프로젝트 고르기	상위 프로젝트 고르기	상위 프로젝트 고르기	Choose a parent project	정해짐(53-M)	정해짐	53-M 런처 힌트 (아이디어 화면에서 연 런처의 할 일 추가 + Tab, 옛 "pick a parent")		2	http://localhost:5200/#/launcher/default/outside	같은 줄 프로젝트 추가 힌트는 "홈에 추가"(런처-7 {이름}에 추가)
 런처-39	런처	읽기 글(aria)			결과	결과	Results	[proposal] Task 292 (2026-12-24)	새 제안	런처 목록의 읽는 이름. 보드의 읽기 글과 같음				
+런처-40	런처	글			아직 프로젝트가 없어요	아직 프로젝트가 없어요	No projects yet	[proposal] Task 293 (2026-12-24)	새 제안	상위 프로젝트 목록에 프로젝트가 하나도 없을 때				
 휴지통-1	휴지통	글	Node · 3 items inside	프로젝트 · {n} items inside	프로젝트 · 안에 {n}개	프로젝트 · 항목 {n}개		되물음	시험 번역	이름 바꾸기 층(rename.ts)		78	http://localhost:5200/#/trash/default/rest	되물음 "counts as 항목 3개"(사용자 휴지통-1 "프로젝트.3개 항목"을 대신함) · "items inside"가 영문으로 남음 예: 프로젝트 · 3 items inside · 프로젝트 · 4 items inside · 프로젝트 · 12 items inside
 휴지통-2	휴지통	글	Bit · 2 steps	할 일 · 단계 {n}개	할 일 · 단계 {n}개	할 일 · 단계 {n}개		제안	시험 번역	이름 바꾸기 층(rename.ts)		12	http://localhost:5200/#/trash/default/soon	예: 할 일 · 단계 2개 · 할 일 · 단계 3개
 휴지통-3	휴지통	글	Scratch · 4 rows	아이디어 · 줄 {n}개	아이디어 · 줄 {n}개	아이디어 · 줄 {n}개		제안	시험 번역	이름 바꾸기 층(rename.ts)		8	http://localhost:5200/#/trash/default/scratch	예: 아이디어 · 줄 4개

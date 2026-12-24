@@ -1007,7 +1007,10 @@ home icon before it, or 상위 프로젝트 고르기 with `Tab` (런처-38).
 - With a chip the list shows what `Enter` will make, and under it 자세히
   설정… (마감 · 중요도) with `⌘↵`, which opens the create dialog with the title
   and the chosen parent filled in; not for an idea, which has no more to set.
-  An empty title makes nothing.
+  An empty title makes nothing. A full target Grid or too long a title dims
+  both rows. The parent for `⌘↵` is the Grid in view or the project selected in
+  the parent list; with none the dialog asks. `Tab` and `⌘↵` pressed in the
+  middle of a Hangul syllable act once it has ended (Task 293).
 - A task made outside a Grid needs a parent (R21): after its title, `Enter`
   turns the title into a chip and the chip 상위 프로젝트 follows, over the
   parent list. An add row for a task does the same with the query as its title.
@@ -1017,8 +1020,14 @@ home icon before it, or 상위 프로젝트 고르기 with `Tab` (런처-38).
 selector). An empty input shows the 3 most recently edited of them, then
 둘러보기 · 홈 with the projects on Home; `→` goes into a project that holds
 projects (›), `←` comes back with the selection on it; typing finds projects at
-every level, with their paths. A project whose Grid is full is dimmed with 빈
-칸이 없어요 (메뉴-14). `Enter` creates the task there. The create dialog phase
+every level, with their paths. `→` goes in with the caret at the end of the text, and
+`←` works in an empty input: it returns to the list that was left, text
+included. Inside a project the line `← 홈 › …` over the list says where it is
+and can be pressed, as can the `›`. A project whose Grid is full is dimmed with 빈
+칸이 없어요 (메뉴-14), in 최근 too; its `›` still goes in. The selection never
+moves to another project by itself: when the selected one goes away or fills
+up, nothing is selected until a key or the pointer chooses (Task 293). With no
+project at all the list says 아직 프로젝트가 없어요 (런처-40). `Enter` creates the task there. The create dialog phase
 mounts the same list in its Parent field.
 
 **Where a new item goes:**

@@ -35,8 +35,8 @@ export const GROUPS: readonly LauncherKind[] = ["node", "bit", "chunk", "idea"];
 
 const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-function sortResults(items: readonly LauncherItem[], query: string): LauncherItem[] {
-  const starts = (item: LauncherItem) => (item.title.toLowerCase().startsWith(query) ? 0 : 1);
+export function sortResults<Item extends LauncherItem>(items: readonly Item[], query: string): Item[] {
+  const starts = (item: Item) => (item.title.toLowerCase().startsWith(query) ? 0 : 1);
   return items.toSorted(
     (a, b) => starts(a) - starts(b) || b.mtime - a.mtime || (a.order ?? 0) - (b.order ?? 0) || byId(a, b),
   );
@@ -46,7 +46,7 @@ type RecentNode = Pick<Node, "id" | "title" | "parentId" | "level" | "systemRole
 type RecentBit = Pick<Bit, "id" | "title" | "parentId" | "mtime">;
 
 /** The most recently edited projects, tasks and ideas of the active ones given. */
-export function recentItems(nodes: readonly RecentNode[], bits: readonly RecentBit[]): LauncherItem[] {
+export function recentItems(nodes: readonly RecentNode[], bits: readonly RecentBit[], limit = RECENT_LIMIT): LauncherItem[] {
   const nodesById = new Map(nodes.map((node) => [node.id, node]));
   const pathTo = (id: string | null): string[] => {
     const path: string[] = [];
@@ -72,7 +72,7 @@ export function recentItems(nodes: readonly RecentNode[], bits: readonly RecentB
   }
   return found
     .toSorted((a, b) => b.item.mtime - a.item.mtime || b.depth - a.depth || byId(a.item, b.item))
-    .slice(0, RECENT_LIMIT)
+    .slice(0, limit)
     .map(({ item }) => item);
 }
 
@@ -143,10 +143,14 @@ export function launcherTargets({
 export type LauncherRow =
   | { type: "action"; key: string; kind: CreateKind; target: LauncherTarget | null; dim: DimReason | null }
   | { type: "add"; key: string; kind: CreateKind; title: string; target: LauncherTarget | null; dim: DimReason | null }
+  /** What `Enter` makes behind a chip; `title` can be empty. */
+  | { type: "preview"; key: string; kind: CreateKind; title: string; target: LauncherTarget | null; dim: DimReason | null }
+  /** The way to the create dialog. */
+  | { type: "options"; key: string; kind: CreateKind; target: LauncherTarget | null; dim: DimReason | null }
   | { type: "item"; key: string; item: LauncherItem }
   | { type: "more"; key: string; kind: LauncherKind; count: number };
 
-export type LauncherSection = { key: "actions" | "recent" | LauncherKind | "add"; rows: LauncherRow[] };
+export type LauncherSection = { key: "actions" | "recent" | LauncherKind | "add" | "chip"; rows: LauncherRow[] };
 
 const CREATE_KINDS: readonly CreateKind[] = ["idea", "node", "bit"];
 
@@ -210,7 +214,7 @@ export function launcherSections({
   return sections.filter(({ rows }) => rows.length > 0);
 }
 
-export const isDim = (row: LauncherRow): boolean => (row.type === "action" || row.type === "add") && row.dim !== null;
+export const isDim = (row: LauncherRow): boolean => "dim" in row && row.dim !== null;
 
 /** The row selected at first: the first result, otherwise the first action, otherwise the first add row. */
 export function firstSelection(sections: readonly LauncherSection[]): string | null {
@@ -222,7 +226,11 @@ export function firstSelection(sections: readonly LauncherSection[]): string | n
 
 /** The next row up or down that is not dimmed, around the ends. */
 export function moveSelection(sections: readonly LauncherSection[], from: string | null, by: 1 | -1): string | null {
-  const keys = sections.flatMap((section) => section.rows).filter((row) => !isDim(row)).map(({ key }) => key);
+  return stepKey(sections.flatMap((section) => section.rows).filter((row) => !isDim(row)).map(({ key }) => key), from, by);
+}
+
+/** The next key up or down, around the ends. */
+export function stepKey(keys: readonly string[], from: string | null, by: 1 | -1): string | null {
   if (keys.length === 0) return null;
   const at = from === null ? -1 : keys.indexOf(from);
   if (at === -1) return by === 1 ? keys[0] : keys[keys.length - 1];

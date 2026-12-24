@@ -12,16 +12,19 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
 } from "react";
-import { launcherText, LauncherRowPart, TITLE_LIMITS, type LauncherText } from "@/components/launcher/launcher-row";
+import { LauncherChips, launcherText, LauncherRowPart, TITLE_LIMITS, type LauncherText } from "@/components/launcher/launcher-row";
+import { ParentList, parentRowId } from "@/components/launcher/parent-list";
 import { RedrawnScreen } from "@/components/layout/redrawn-screen";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
 import { ScrollWithCue } from "@/components/ui/overflow-cue";
 import { useCreateItem } from "@/hooks/use-create-item";
 import { useLauncherPage } from "@/hooks/use-launcher-page";
 import { useOpenIdea } from "@/hooks/use-open-idea";
+import { useParentList, type ParentListState } from "@/hooks/use-parent-list";
 import { useRecentItems, useSearch } from "@/hooks/use-search";
 import { launcherVariants } from "@/lib/animations/layout";
 import { getConnectionMonitor } from "@/lib/db/connection";
+import { fill } from "@/lib/copy/resource";
 import { isBlockingLayerOpen } from "@/lib/dialog-layer";
 import { reportCreateRefusal, showCreateFailed } from "@/lib/feedback/create-refusal";
 import { showIdeaToast } from "@/lib/feedback/create-toast";
@@ -31,6 +34,7 @@ import { isFocusFree, returnFocus, TASK_WINDOW } from "@/lib/grid-stop";
 import { giveFocusBack, openLauncher, passLauncherOpener, yieldToQuestion } from "@/lib/launcher-open";
 import { isImeComposing } from "@/lib/locale/composition";
 import { openItem } from "@/lib/open-item";
+import { chipSections, type ChipStep } from "@/lib/utils/launcher-chips";
 import {
   firstSelection,
   GROUP_LIMIT,
@@ -38,10 +42,12 @@ import {
   launcherSections,
   moveSelection,
   toQuery,
+  type CreateKind,
   type LauncherItem,
   type LauncherKind,
   type LauncherRow,
   type LauncherSection,
+  type LauncherTarget,
 } from "@/lib/utils/launcher-results";
 import { useLanguage } from "@/stores/locale-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
@@ -83,6 +89,23 @@ const NO_ITEMS: readonly LauncherItem[] = [];
 const NO_KINDS: ReadonlySet<LauncherKind> = new Set();
 type Selection = { text: string; key: string | null; byKey: boolean };
 
+/** Some browsers send a press that ended a composition a second time, plain: it does not reach what opened. */
+const SECOND_PRESS_MS = 300;
+function dropSecondPress(key: string) {
+  const until = new AbortController();
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== key) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },
+    { capture: true, signal: until.signal },
+  );
+  window.addEventListener("keyup", (event) => event.key === key && until.abort(), { capture: true, signal: until.signal });
+  setTimeout(() => until.abort(), SECOND_PRESS_MS);
+}
+
 /** What gets the focus back; it can change while the launcher is open (`passLauncherOpener`). */
 const openerNow = (): Element | null => useQuickCaptureStore.getState().launcher.opener;
 
@@ -101,12 +124,20 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
   const [selection, setSelection] = useState<Selection>({ text: "", key: null, byKey: false });
   const [expanded, setExpanded] = useState<{ text: string; kinds: ReadonlySet<LauncherKind> }>({ text: "", kinds: NO_KINDS });
   const query = toQuery(typed);
-  const results = useSearch(typed);
+  // Behind a chip the text is a title, and then the search of the parent list.
+  const [step, setStep] = useState<ChipStep | null>(null);
+  const isAskingParent = step !== null && step.title !== null;
+  const parents = useParentList({ isOpen: isAskingParent, text: typed, onTextChange: setTyped });
+  const results = useSearch(step === null ? typed : "");
 
   // No rows until everything is read for this text: `Enter` acts on nothing found for an earlier one.
   const isRead = page !== null && results !== null && (query !== "" || recent !== null);
-  const sections = isRead
-    ? launcherSections({
+  const targetOf = (kind: CreateKind): LauncherTarget | null => (kind === "idea" ? null : (page?.targets[kind] ?? null));
+  const sections = isAskingParent || !isRead
+    ? []
+    : step !== null
+      ? chipSections({ kind: step.kind, text: typed, target: targetOf(step.kind), titleLimit: TITLE_LIMITS[step.kind] })
+      : launcherSections({
         text: typed,
         actionNames: text.actionNames,
         titleLimits: TITLE_LIMITS,
@@ -114,8 +145,7 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
         results,
         recent: recent ?? NO_ITEMS,
         expanded: expanded.text === query ? expanded.kinds : NO_KINDS,
-      })
-    : [];
+      });
   const rows = sections.flatMap((section) => section.rows);
   const chosen = selection.text === query ? rows.find((row) => row.key === selection.key && !isDim(row)) : undefined;
   const selectedKey = chosen?.key ?? firstSelection(sections);
@@ -176,15 +206,17 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
   }, [isOver]);
 
   // Heard wherever the focus is, and taken, so a task window under it stays.
+  // With a chip and nothing typed it takes the last chip away.
   const onEscape = useRef(close);
   useEffect(() => {
-    onEscape.current = close;
+    onEscape.current = () => (step !== null && typed === "" ? stepBack() : close());
   });
   useEffect(() => {
     if (!isPresent) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || isImeComposing(event)) return;
       event.preventDefault();
+      if (event.repeat) return;
       dropKeyRepeats(event, (key) => key === "Escape");
       onEscape.current();
     };
@@ -217,13 +249,14 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
   // A new text starts at the top; a selection moved by key is brought into view.
   useLayoutEffect(() => {
     if (viewportRef.current) viewportRef.current.scrollTop = 0;
-  }, [query]);
-  const keyToShow = selection.byKey && selection.text === query ? selectedKey : null;
+  }, [query, step, parents.listId]);
+  const ownKeyToShow = selection.byKey && selection.text === query ? selectedKey : null;
+  const keyToShow = !isAskingParent ? ownKeyToShow : parents.isMovedByKey ? (parents.selected?.key ?? null) : null;
   useLayoutEffect(() => {
     if (keyToShow === null) return;
-    const row = document.getElementById(`${id}-${keyToShow}`);
+    const row = document.getElementById(`${id}${isAskingParent ? "-list" : ""}-${keyToShow}`);
     row?.scrollIntoView?.({ block: "nearest" });
-  }, [id, keyToShow]);
+  }, [id, isAskingParent, keyToShow, parents.listId]);
 
   async function open(item: LauncherItem) {
     if (isBusy.current) return;
@@ -245,6 +278,11 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
     }
   }
 
+  function makeIn(project: { id: string } | undefined) {
+    if (step === null || step.title === null || project === undefined || !isPresent) return;
+    make(step.kind, step.title, project.id);
+  }
+
   async function createIdea(title: string) {
     try {
       const ideaId = await onCreateIdea(title);
@@ -254,13 +292,20 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
     }
   }
 
-  function add(row: LauncherRow & { type: "add" }) {
-    const { kind, title, target } = row;
-    if (kind === "bit" && target?.place.at === "ask") return openDialog("bit", title);
+  /** A task made outside a Grid asks for its parent first. */
+  function add({ kind, title, target }: { kind: CreateKind; title: string; target: LauncherTarget | null }) {
+    if (title === "") return;
+    if (target?.place.at === "ask") {
+      setStep({ kind, title });
+      return setTyped("");
+    }
+    make(kind, title, target?.parentId ?? null);
+  }
+
+  function make(kind: CreateKind, title: string, parentId: string | null) {
     if (getConnectionMonitor().isOffline()) return reportOfflineWrite(text.language);
     close();
-    if (kind === "idea" || target === null) return void createIdea(title);
-    const { parentId } = target;
+    if (kind === "idea") return void createIdea(title);
     const request = kind === "node" ? ({ kind, title, parentId } as const) : ({ kind, title, parentId: parentId ?? "" } as const);
     void createItem(request).then((result) => {
       if (result.outcome === "refused") reportCreateRefusal(result.error, title);
@@ -269,14 +314,41 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
     });
   }
 
-  function openDialog(kind: "node" | "bit", title?: string) {
+  /** `into`: the project chosen for it, else where the page puts it. */
+  function openDialog(kind: "node" | "bit", title?: string, into?: string) {
     if (page === null) return;
-    const { parentId, level } = page.targets[kind];
+    const { parentId = null, level } = { ...page.targets[kind], ...(into === undefined ? {} : { parentId: into }) };
     const opener = openerNow();
     leave();
     useQuickCaptureStore
       .getState()
       .openCreateDialog(kind === "node" ? { kind, parentId, level, title, opener } : { kind, parentId: parentId ?? "ask", title, opener });
+  }
+
+  /** The title and the parent so far, in the create dialog (`⌘Enter`); an idea has no more to set. */
+  function openMore() {
+    if (step === null || step.kind === "idea") return;
+    if (step.title !== null) return openDialog("bit", step.title, parents.selected?.project.id);
+    const options = rows.find(({ type }) => type === "options");
+    if (options && !isDim(options)) openDialog(step.kind, typed.trim() || undefined);
+  }
+
+  /** `Tab`: the action becomes a chip. The text searched for the action, so it goes. */
+  function chooseAction() {
+    if (step !== null || selected?.type !== "action") return;
+    setStep({ kind: selected.kind, title: null });
+    setTyped("");
+  }
+
+  /** One chip back: the title returns to the input, and the action to the list. */
+  function stepBack() {
+    if (step === null) return;
+    if (step.title !== null) {
+      setTyped(step.title);
+      return setStep({ ...step, title: null });
+    }
+    setStep(null);
+    setSelection({ text: "", key: `action:${step.kind}`, byKey: true });
   }
 
   function showMore(kind: LauncherKind) {
@@ -304,7 +376,10 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
       case "more":
         return showMore(row.kind);
       case "add":
+      case "preview":
         return add(row);
+      case "options":
+        return openMore();
       case "action":
         if (row.kind !== "idea") return openDialog(row.kind);
         leave();
@@ -312,11 +387,51 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
     }
   }
 
+  // `Tab` and `⌘Enter` pressed in the middle of a syllable act once it has ended, on the whole text.
+  const awaited = useRef<"Tab" | "Enter" | null>(null);
+  const onAwaited = useRef<(key: "Tab" | "Enter") => void>(() => {});
+  useEffect(() => {
+    onAwaited.current = (key) => (key === "Tab" ? chooseAction() : openMore());
+  });
+  function handleCompositionEnd() {
+    if (awaited.current === null) return;
+    // After the last input event has been drawn.
+    setTimeout(() => {
+      const key = awaited.current;
+      awaited.current = null;
+      if (key === null || !isPresent) return;
+      dropSecondPress(key);
+      onAwaited.current(key);
+    });
+  }
+
   function handleKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
+    const isMore = event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey;
+    if (event.key === "Tab" || (isMore && step !== null)) {
+      event.preventDefault();
+      if (event.repeat || !isPresent) return;
+      dropKeyRepeats(event, (key) => key === event.key);
+      if (event.nativeEvent.isComposing) awaited.current = isMore ? "Enter" : "Tab";
+      else {
+        awaited.current = null;
+        if (isMore) openMore();
+        else if (!event.shiftKey) chooseAction();
+      }
+      return;
+    }
+    // Typed on instead.
+    awaited.current = null;
     if (isImeComposing(event)) return;
-    if (event.key === "Tab") return event.preventDefault();
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    if (event.key === "Backspace" && step !== null && event.currentTarget.value === "") {
+      // The press that emptied the input goes no further while it is held, nor does this one.
+      event.preventDefault();
+      if (event.repeat || !isPresent) return;
+      dropKeyRepeats(event, (key) => key === "Backspace");
+      return stepBack();
+    }
+    if (isAskingParent && parents.onKeyDown(event)) return;
+    if (!isAskingParent && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
       event.preventDefault();
       setSelection({ text: query, key: moveSelection(sections, selectedKey, event.key === "ArrowDown" ? 1 : -1), byKey: true });
     } else if (event.key === "Enter") {
@@ -324,7 +439,8 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
       event.preventDefault();
       if (event.repeat) return;
       dropKeyRepeats(event, (key) => key === "Enter");
-      if (selected) run(selected);
+      if (isAskingParent) makeIn(parents.selected?.project);
+      else if (selected) run(selected);
     }
   }
 
@@ -337,6 +453,16 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
       setSelection({ text: query, key: row.key, byKey: false });
     },
   });
+
+  const placeholder = step === null ? text.copy.placeholder : isAskingParent ? text.common.searchProjects : text.copy.title;
+  const parentRow = parents.selected;
+  const activeRowId = isAskingParent ? parentRow && parentRowId(`${id}-list`, parentRow) : selected && rowId(selected.key);
+  const hints =
+    step === null
+      ? rowHints(selected, text)
+      : isAskingParent
+        ? parentHints(parents, text)
+        : chipHints(step.kind, targetOf(step.kind), text);
 
   return (
     <RedrawnScreen>
@@ -361,18 +487,21 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
         >
           <div data-slot="launcher-input">
             <Search aria-hidden="true" />
+            {step === null ? null : <LauncherChips id={`${id}-chips`} step={step} text={text} />}
             <input
               ref={inputRef}
               autoFocus
-              aria-activedescendant={selected ? rowId(selected.key) : undefined}
+              aria-activedescendant={activeRowId}
               aria-autocomplete="list"
               aria-controls={`${id}-list`}
+              aria-describedby={step === null ? undefined : `${id}-chips`}
               aria-expanded="true"
-              aria-label={text.copy.placeholder}
+              aria-label={placeholder}
               autoComplete="off"
               onChange={(event) => setTyped(event.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={text.copy.placeholder}
+              onCompositionEnd={handleCompositionEnd}
+              placeholder={placeholder}
               role="combobox"
               spellCheck={false}
               type="text"
@@ -383,9 +512,13 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
             </kbd>
           </div>
           <ScrollWithCue viewportRef={viewportRef}>
-            <LauncherList id={`${id}-list`} query={query} rowProps={rowProps} sections={sections} selectedKey={selectedKey} text={text} />
+            {isAskingParent ? (
+              <ParentList id={`${id}-list`} list={parents} onChoose={makeIn} query={typed} text={text} />
+            ) : (
+              <LauncherList id={`${id}-list`} query={query} rowProps={rowProps} sections={sections} selectedKey={selectedKey} text={text} />
+            )}
           </ScrollWithCue>
-          <LauncherFooter selected={selected} text={text} />
+          <LauncherFooter hints={hints} />
         </motion.div>
       </div>
     </RedrawnScreen>
@@ -422,7 +555,7 @@ export function LauncherList({
       </p>
       <div id={id} aria-label={text.copy.results} data-slot="launcher-list" role="listbox">
         {sections.map(({ key, rows }) => {
-          const heading = key === "add" ? null : text.headings[key];
+          const heading = key === "add" || key === "chip" ? null : text.headings[key];
           const headingId = `${id}-${key}`;
           return (
             <div key={key} aria-labelledby={heading === null ? undefined : headingId} data-section={key} role="group">
@@ -442,28 +575,53 @@ export function LauncherList({
   );
 }
 
+type Hint = readonly [key: string, does: string];
+
 /** What the keys do for the selected row. */
-export function LauncherFooter({ selected, text }: { selected: LauncherRow | undefined; text: LauncherText }) {
-  const { common, copy } = text;
-  const enter = selected && { item: common.open, add: copy.add, action: copy.run, more: copy.run }[selected.type];
+export function rowHints(selected: LauncherRow | undefined, { common, copy }: LauncherText): Hint[] {
+  const enter = selected && { item: common.open, add: copy.add, action: copy.run, more: copy.run, preview: copy.add, options: copy.run }[selected.type];
+  return [
+    ["↑↓", common.move],
+    ...(enter ? [["↵", enter] as const] : []),
+    ...(selected?.type === "action" ? [["Tab", copy.chooseAction] as const] : []),
+  ];
+}
+
+/** Behind an action's chip. */
+export function chipHints(kind: CreateKind, target: LauncherTarget | null, { language, common, copy, actionNames }: LauncherText): Hint[] {
+  const clear: Hint = ["⌫", fill(copy.removeAction, { 이름: actionNames[kind] })];
+  if (kind === "idea" || target === null) return [["↵", copy.add], clear];
+  const { place } = target;
+  const name = place.at === "grid" ? place.title : common.home;
+  const kindName = kind === "node" ? common.project : common.task;
+  const enter =
+    place.at === "ask"
+      ? copy.chooseParent
+      : fill(copy.createKindIn, { 이름: name, name, 종류: kindName, kind: language === "ko" ? kindName : kindName.toLowerCase() });
+  return [["↵", enter], ["⌘↵", copy.moreOptions], clear];
+}
+
+/** Over the parent list. */
+export function parentHints({ selected, canGoBack }: Pick<ParentListState, "selected" | "canGoBack">, { common, copy }: LauncherText): Hint[] {
+  const project = selected?.project;
+  return [
+    ...(project ? [["↵", fill(copy.createIn, { 이름: project.title, name: project.title })] as const] : []),
+    ...(project?.holdsProjects ? [["→", common.open] as const] : []),
+    ...(canGoBack ? [["←", copy.back] as const] : []),
+    ["⌘↵", copy.moreOptions],
+    ["⌫", copy.backToTitle],
+  ];
+}
+
+export function LauncherFooter({ hints }: { hints: readonly Hint[] }) {
   return (
     <footer aria-hidden="true" data-slot="launcher-footer">
-      <span>
-        <kbd data-part="key">↑↓</kbd>
-        {common.move}
-      </span>
-      {enter ? (
-        <span>
-          <kbd data-part="key">↵</kbd>
-          {enter}
+      {hints.map(([key, does]) => (
+        <span key={key}>
+          <kbd data-part="key">{key}</kbd>
+          <span data-slot="hint">{does}</span>
         </span>
-      ) : null}
-      {selected?.type === "action" ? (
-        <span>
-          <kbd data-part="key">Tab</kbd>
-          {copy.chooseAction}
-        </span>
-      ) : null}
+      ))}
     </footer>
   );
 }

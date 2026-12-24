@@ -78,6 +78,12 @@ const flush = () => act(async () => void (await new Promise((done) => setTimeout
 const input = () => screen.getByRole("combobox");
 const names = () => screen.getAllByRole("option").map((row) => row.getAttribute("aria-label"));
 const selected = () => screen.queryAllByRole("option", { selected: true }).map((row) => row.getAttribute("aria-label"));
+const chips = () => Array.from(document.querySelectorAll('[data-part="chip"]'), (chip) => chip.textContent);
+const change = async (update: () => void) => {
+  update();
+  act(() => store.listeners.forEach((emit) => emit()));
+  await flush();
+};
 const isOpen = () => useQuickCaptureStore.getState().activeOverlay === "launcher";
 const press = (key: string, more = {}) => fireEvent.keyDown(input(), { key, ...more });
 const type = async (text: string) => {
@@ -116,7 +122,7 @@ afterEach(() => {
   cleanup();
   document.body.innerHTML = "";
   // The key that a test pressed is let go.
-  fireEvent.keyUp(window, { key: "Enter" });
+  for (const key of ["Enter", "Tab", "Backspace", "Escape", "ArrowRight", "ArrowLeft"]) fireEvent.keyUp(window, { key });
   vi.clearAllMocks();
   useTriageStore.setState({ externalScratchRemoval: null });
 });
@@ -464,12 +470,15 @@ describe("creating", () => {
     expect(fake.openIdea).toHaveBeenCalledWith("new-idea");
   });
 
-  it("opens the task dialog with the title outside a Grid", async () => {
+  it("asks for the parent of a task outside a Grid, the text its title", async () => {
     await openOn();
     await type("우유 사기");
     fireEvent.click(addRow("할 일"));
-    expect(useQuickCaptureStore.getState().createDialog).toMatchObject({ kind: "bit", parentId: "ask", title: "우유 사기" });
+    await flush();
+    expect(chips()).toEqual(["할 일 추가", "우유 사기", "상위 프로젝트"]);
+    expect(input()).toHaveValue("");
     expect(fake.createItem).not.toHaveBeenCalled();
+    expect(useQuickCaptureStore.getState().createDialog).toBeNull();
   });
 
   it("sends nothing offline and keeps the text", async () => {
@@ -501,5 +510,352 @@ describe("creating", () => {
     press("Enter");
     await waitFor(() => expect(fake.refusal).toHaveBeenLastCalledWith(error, "생각"));
     expect(fake.ideaToast).not.toHaveBeenCalled();
+  });
+});
+
+/** A press and its release. */
+const tap = (key: string, more = {}) => {
+  const went = press(key, more);
+  fireEvent.keyUp(document.activeElement ?? document.body, { key });
+  return went;
+};
+const dialog = () => useQuickCaptureStore.getState().createDialog;
+
+/** `Tab` on 할 일 추가, on the page given. */
+async function chipOn(pathname: string, kind: "아이디어" | "프로젝트" | "할 일" = "할 일") {
+  const view = await openOn(pathname);
+  for (let i = 0; i < ["아이디어", "프로젝트", "할 일"].indexOf(kind); i += 1) tap("ArrowDown");
+  expect(tap("Tab")).toBe(false);
+  await flush();
+  return view;
+}
+
+describe("a chip", () => {
+  it("takes the title and makes the task in the Grid in view", async () => {
+    await chipOn("/grid/site");
+    expect(chips()).toEqual(["할 일 추가"]);
+    expect(screen.getByRole("combobox", { name: "제목" })).toHaveFocus();
+    expect(names()).toEqual(["제목, 사이트 개편", "자세히 설정…, 마감 · 중요도"]);
+    tap("Enter");
+    tap("Tab");
+    expect(isOpen()).toBe(true);
+    await type(" 배너 ");
+    expect(names()[0]).toBe("배너, 사이트 개편");
+    tap("Enter");
+    expect(fake.createItem).toHaveBeenCalledExactlyOnceWith({ kind: "bit", title: "배너", parentId: "site" });
+    expect(isOpen()).toBe(false);
+    expect(screen.getByText("card")).toHaveFocus();
+  });
+
+  it("makes a project on Home and an idea, which has no more to set", async () => {
+    await chipOn("/", "프로젝트");
+    await type("이사");
+    expect(names()).toEqual(["이사, 홈", "자세히 설정…"]);
+    tap("Enter");
+    expect(fake.createItem).toHaveBeenCalledExactlyOnceWith({ kind: "node", title: "이사", parentId: null });
+    cleanup();
+    await chipOn("/", "아이디어");
+    await type("생각");
+    expect(names()).toEqual(["생각, 아이디어"]);
+    tap("Enter", { metaKey: true });
+    expect([dialog(), onCreateIdea.mock.calls]).toEqual([null, []]);
+    tap("Enter");
+    await flush();
+    expect(onCreateIdea).toHaveBeenCalledExactlyOnceWith("생각");
+  });
+
+  it("drops the text that found the action, and nothing on another row", async () => {
+    store.hits = [hit("할 일 목록")];
+    await openOn("/grid/site");
+    await type("할 일");
+    tap("Tab");
+    expect(chips()).toEqual([]);
+    expect(input()).toHaveValue("할 일");
+    tap("ArrowUp");
+    tap("Tab");
+    await flush();
+    expect(chips()).toEqual(["할 일 추가"]);
+    expect(input()).toHaveValue("");
+  });
+
+  it.each([["Backspace"], ["Escape"]])("goes with %s in an empty input, one a press, back to its action", async (key) => {
+    await chipOn("/");
+    await type("우유");
+    tap("Enter");
+    await flush();
+    expect(chips()).toHaveLength(3);
+    // Held since the text it cleared: no further.
+    expect(press(key, { repeat: true })).toBe(false);
+    expect(chips()).toHaveLength(3);
+    expect(tap(key)).toBe(false);
+    await flush();
+    expect(chips()).toEqual(["할 일 추가"]);
+    expect(input()).toHaveValue("우유");
+    await type("");
+    press(key);
+    expect(fireEvent.keyDown(input(), { key, repeat: true })).toBe(false);
+    fireEvent.keyUp(input(), { key });
+    await flush();
+    expect(chips()).toEqual([]);
+    expect(isOpen()).toBe(true);
+    expect(selected()).toEqual(["할 일 추가, 상위 프로젝트 고르기"]);
+  });
+
+  it("leaves a Backspace in a text to the text, and closes with Esc over one", async () => {
+    await chipOn("/grid/site");
+    await type("배너");
+    expect(tap("Backspace")).toBe(true);
+    expect(chips()).toEqual(["할 일 추가"]);
+    tap("Escape");
+    expect(isOpen()).toBe(false);
+  });
+
+  it("opens the create dialog with what there is, once, and its row does the same", async () => {
+    await chipOn("/grid/site");
+    await type("배너");
+    expect(press("Enter", { metaKey: true })).toBe(false);
+    expect(dialog()).toMatchObject({ kind: "bit", parentId: "site", title: "배너", opener: screen.getByText("card") });
+    expect(fireEvent.keyDown(document.body, { key: "Enter", metaKey: true, repeat: true })).toBe(false);
+    fireEvent.keyUp(document.body, { key: "Enter" });
+    cleanup();
+    useQuickCaptureStore.setState({ createDialog: null });
+    await chipOn("/grid/site", "프로젝트");
+    fireEvent.click(screen.getByRole("option", { name: "자세히 설정…" }));
+    expect(dialog()).toMatchObject({ kind: "node", parentId: "site", level: 1, title: undefined });
+    cleanup();
+    await chipOn("/trash");
+    await type("배너");
+    tap("Enter", { ctrlKey: true });
+    expect(dialog()).toMatchObject({ kind: "bit", parentId: "ask", title: "배너" });
+    expect(fake.createItem).not.toHaveBeenCalled();
+  });
+
+  it("stops at too long a title, and at a Grid that fills up", async () => {
+    await chipOn("/", "프로젝트");
+    await type("가".repeat(101));
+    expect(names()[0]).toContain("제목을 100자 이하로 줄여 주세요");
+    expect(selected()).toEqual([]);
+    tap("Enter");
+    tap("Enter", { metaKey: true });
+    expect(isOpen()).toBe(true);
+    await type("이사");
+    await change(() => { store.occupied = new Set(Array.from({ length: GRID_COLS * GRID_ROWS }, (_, i) => `${i % GRID_COLS},${Math.floor(i / GRID_COLS)}`)); });
+    expect(names()[0]).toBe("이사, 빈 칸이 없어요");
+    tap("Enter");
+    expect([isOpen(), fake.createItem.mock.calls]).toEqual([true, []]);
+  });
+
+  it.each([["Tab", {}], ["Enter", { metaKey: true }]])("does a %s in the middle of a syllable once it has ended, once", async (key, more) => {
+    await openOn("/grid/site");
+    if (key === "Enter") { tap("ArrowDown"); tap("ArrowDown"); tap("Tab"); await flush(); }
+    await type(key === "Tab" ? "할 일" : "배너");
+    expect(press(key, { ...more, keyCode: 229, isComposing: true })).toBe(false);
+    await flush();
+    expect(chips()).toEqual(key === "Tab" ? [] : ["할 일 추가"]);
+    fireEvent.compositionEnd(input());
+    await flush();
+    if (key === "Tab") return expect([chips(), (input() as HTMLInputElement).value]).toEqual([["할 일 추가"], ""]);
+    expect(dialog()).toMatchObject({ title: "배너", parentId: "site" });
+    // The same press sent again, plain, does not reach the dialog.
+    expect(fireEvent.keyDown(document.body, { key, ...more })).toBe(false);
+  });
+
+  it("does a Tab that comes after the end of the syllable at once", async () => {
+    await openOn("/grid/site");
+    await type("할 일");
+    fireEvent.compositionEnd(input());
+    tap("Tab", { keyCode: 229 });
+    await flush();
+    expect(chips()).toEqual(["할 일 추가"]);
+  });
+
+  it("sends nothing offline and keeps the title", async () => {
+    fake.isOffline.mockReturnValue(true);
+    await chipOn("/grid/site");
+    await type("배너");
+    tap("Enter");
+    expect(input()).toHaveValue("배너");
+    expect([fake.offline.mock.calls, fake.createItem.mock.calls]).toEqual([[["ko"]], []]);
+  });
+});
+
+describe("the parent list", () => {
+  const full = (parentId: string) =>
+    Array.from({ length: GRID_COLS * GRID_ROWS }, (_, i) => task(`f${i}`, `f${i}`, { parentId, x: i % GRID_COLS, y: Math.floor(i / GRID_COLS) }));
+  beforeEach(() => {
+    store.nodes = [
+      node("site", "사이트 개편", { mtime: 9, x: 0 }), node("content", "콘텐츠", { parentId: "site", level: 1, mtime: 8 }),
+      node("blog", "블로그", { parentId: "content", level: 2, mtime: 1 }), node("chores", "집안일", { mtime: 7, x: 1 }),
+      node("read", "독서", { mtime: 2, x: 2 }), node("inbox", "Inbox", { systemRole: "inbox" }),
+    ];
+    store.bits = [];
+  });
+  async function askOn(pathname = "/") {
+    const view = await chipOn(pathname);
+    await type("우유");
+    tap("Enter");
+    await flush();
+    return view;
+  }
+  const FIRST = [
+    "사이트 개편, 홈, 안에 프로젝트 있음", "콘텐츠, 사이트 개편, 안에 프로젝트 있음", "집안일, 홈",
+    "사이트 개편, 안에 프로젝트 있음", "집안일", "독서",
+  ];
+
+  it.each([["/"], ["/calendar/weekly"], ["/grid/inbox"], ["/trash"]])("follows the title of a task on %s, and makes it in the project chosen", async (pathname) => {
+    await askOn(pathname);
+    expect(screen.getByRole("combobox", { name: "프로젝트 검색" })).toHaveFocus();
+    expect(names()).toEqual(FIRST);
+    expect(selected()).toEqual([FIRST[0]]);
+    expect(input()).toHaveAttribute("aria-activedescendant", screen.getByRole("option", { selected: true }).id);
+    tap("ArrowDown");
+    tap("Enter");
+    expect(fake.createItem).toHaveBeenCalledExactlyOnceWith({ kind: "bit", title: "우유", parentId: "content" });
+    expect(isOpen()).toBe(false);
+  });
+
+  it("does not go on from the title to the first project with a held Enter", async () => {
+    await chipOn("/");
+    await type("우유");
+    press("Enter");
+    await flush();
+    press("Enter", { repeat: true });
+    expect(fake.createItem).not.toHaveBeenCalled();
+  });
+
+  it("goes into a project and back to the row it left", async () => {
+    await askOn();
+    for (let i = 0; i < 3; i += 1) tap("ArrowDown");
+    expect(tap("ArrowRight")).toBe(false);
+    await flush();
+    expect(names()).toEqual(["콘텐츠, 안에 프로젝트 있음"]);
+    press("ArrowRight");
+    // Held, it is taken before anything hears it.
+    expect(fireEvent.keyDown(input(), { key: "ArrowRight", repeat: true })).toBe(false);
+    fireEvent.keyUp(input(), { key: "ArrowRight" });
+    await flush();
+    expect(names()).toEqual(["블로그"]);
+    expect(document.querySelector('[data-slot="parent-place"]')).toHaveTextContent("홈›사이트 개편›콘텐츠");
+    expect(tap("ArrowRight")).toBe(true);
+    tap("ArrowLeft");
+    await flush();
+    expect(selected()).toEqual(["콘텐츠, 안에 프로젝트 있음"]);
+    fireEvent.click(document.querySelector('[data-slot="parent-place"]')!);
+    await flush();
+    expect(selected()).toEqual([FIRST[3]]);
+    expect(tap("ArrowLeft")).toBe(true);
+  });
+
+  it("finds projects at every level, and returns to the search from inside one", async () => {
+    await askOn();
+    await type("콘텐");
+    expect(names()).toEqual(["콘텐츠, 사이트 개편, 안에 프로젝트 있음"]);
+    const field = input() as HTMLInputElement;
+    field.setSelectionRange(0, 0);
+    expect(tap("ArrowRight")).toBe(true);
+    field.setSelectionRange(0, 2);
+    expect(tap("ArrowRight")).toBe(true);
+    field.setSelectionRange(2, 2);
+    // Held to the end of the text, it goes no further.
+    expect(press("ArrowRight", { repeat: true })).toBe(true);
+    expect(input()).toHaveValue("콘텐");
+    tap("ArrowRight");
+    await flush();
+    expect([field.value, names()]).toEqual(["", ["블로그"]]);
+    tap("ArrowLeft");
+    await flush();
+    expect([field.value, selected()]).toEqual(["콘텐", ["콘텐츠, 사이트 개편, 안에 프로젝트 있음"]]);
+    await type("없는 것");
+    expect(screen.getByRole("status")).toHaveTextContent("찾는 항목이 없어요");
+    tap("Enter");
+    expect(fake.createItem).not.toHaveBeenCalled();
+  });
+
+  it("passes a full project, whose arrow still goes in", async () => {
+    store.bits = full("site");
+    await askOn();
+    expect(names()[0]).toBe("사이트 개편, 빈 칸이 없어요, 안에 프로젝트 있음");
+    expect(selected()).toEqual([FIRST[1]]);
+    const row = screen.getAllByRole("option")[0];
+    fireEvent.click(row);
+    expect(isOpen()).toBe(true);
+    fireEvent.click(row.querySelector('[data-slot="row-into"]')!);
+    await flush();
+    expect(names()).toEqual(["콘텐츠, 안에 프로젝트 있음"]);
+    tap("ArrowLeft");
+    await flush();
+    // It cannot take the selection.
+    expect(selected()).toEqual([]);
+    tap("ArrowDown");
+    expect(selected()).toEqual([FIRST[1]]);
+  });
+
+  it("never moves the selection to another project by itself", async () => {
+    await askOn();
+    const nodes = store.nodes as Node[];
+    await change(() => { store.nodes = nodes.map((one) => (one.id === "read" ? { ...one, mtime: 99 } : one)); });
+    expect(names()[0]).toBe("독서, 홈");
+    expect(selected()).toEqual([FIRST[0]]);
+    await change(() => { store.nodes = nodes.filter(({ id }) => id !== "site"); });
+    expect(selected()).toEqual([]);
+    tap("Enter");
+    expect([isOpen(), fake.createItem.mock.calls]).toEqual([true, []]);
+    tap("ArrowDown");
+    tap("Enter");
+    expect(fake.createItem).toHaveBeenCalledExactlyOnceWith({ kind: "bit", title: "우유", parentId: "chores" });
+  });
+
+  it("falls back from a project that goes away, with nothing selected", async () => {
+    await askOn();
+    tap("ArrowRight");
+    await flush();
+    await change(() => { store.nodes = (store.nodes as Node[]).filter(({ id }) => id !== "site"); });
+    expect(names()).toEqual(["집안일, 홈", "독서, 홈", "집안일", "독서"]);
+    expect(selected()).toEqual([]);
+  });
+
+  it("says that there is no project, and still opens the dialog", async () => {
+    store.nodes = [node("inbox", "Inbox", { systemRole: "inbox" })];
+    await askOn();
+    expect(screen.getByRole("status")).toHaveTextContent("아직 프로젝트가 없어요");
+    tap("Enter", { metaKey: true });
+    expect(dialog()).toMatchObject({ kind: "bit", parentId: "ask", title: "우유" });
+  });
+
+  it("gives the dialog the project selected, and starts anew the next time", async () => {
+    await askOn();
+    tap("ArrowRight");
+    await flush();
+    tap("Backspace");
+    await flush();
+    expect(input()).toHaveValue("우유");
+    tap("Enter");
+    await flush();
+    expect(names()).toEqual(FIRST);
+    tap("Enter", { metaKey: true });
+    expect(dialog()).toMatchObject({ kind: "bit", parentId: "site", title: "우유" });
+  });
+
+  it("keeps the title offline, and tells a project that went away as it was chosen", async () => {
+    fake.isOffline.mockReturnValue(true);
+    await askOn();
+    tap("Enter");
+    expect(chips()).toHaveLength(3);
+    expect(fake.offline).toHaveBeenCalledExactlyOnceWith("ko");
+    fake.isOffline.mockReturnValue(false);
+    fake.createItem.mockResolvedValueOnce({ outcome: "no-target" });
+    tap("Enter");
+    await flush();
+    expect(fake.failed).toHaveBeenCalledExactlyOnceWith("우유");
+  });
+
+  it("says what the keys do, in English too", async () => {
+    useLocaleStore.setState({ language: "en" });
+    const keys = () => Array.from(document.querySelectorAll('[data-slot="launcher-footer"] > span'), (one) => one.textContent);
+    await chipOn("/grid/site");
+    expect(keys()).toEqual(["↵Create task in 사이트 개편", "⌘↵More options", "⌫Remove action"]);
+    cleanup();
+    await askOn();
+    expect(keys()).toEqual(["↵Create in 사이트 개편", "→Open", "⌘↵More options", "⌫Back to title"]);
   });
 });
