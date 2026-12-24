@@ -3241,7 +3241,11 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-open-item.ts` *(Phase 64)*, `src/hooks/use-open-idea.ts` *(Phase 61)* | Opening a project, a task or an idea from any page, through the Ideas page's leave question (Tasks 291, 300) |
 | `src/lib/open-item.ts` *(Phase 61)* | Which Grid the address shows; reads no data |
 | `src/lib/utils/count-inside.ts` *(Phase 60)* | How many live Nodes and Bits lie inside a Node at every depth, for the count in the Move to Trash toast; pure (Task 286) |
-| `src/hooks/use-toast-place.ts` *(Phase 60)* | The "Toast place" theme presentation setting (`--toast-place`), read again when the theme changes (Task 285) |
+| `src/hooks/use-theme-setting.ts` *(Phase 64)* | The theme presentation settings that code reads, "Toast place" (`--toast-place`, Task 285) and "Project icon set" (`--project-icon-set`): read once for every part that asks, and again when the theme changes (Task 301; replaces Phase 60's `use-toast-place.ts`) |
+| `src/components/icons/project-icons.tsx` *(Phase 64)* | The default theme's 38 project icons, drawn from a stored name and colour; a name without a drawing draws Folder (Task 301) |
+| `src/components/ui/icon-picker.tsx` *(Phase 64)* | The content of the small window that chooses a project's icon; opens and saves nothing (Task 301; its button and window from Phase 65) |
+| `src/lib/copy/icon-names.ts` *(Phase 64)* | The Korean and English names of the project icons (Task 301) |
+| `src/lib/utils/project-color.ts` *(Phase 64)* | Which of the eight project colours a stored colour counts as; pure (Task 301) |
 | `src/stores/toast-anchor-store.ts` *(Phase 49)* | The bottom of the shown breadcrumb and whether a Grid drag is active, written by `grid-runtime.tsx` and read by `use-toast-anchor.ts`; reset when the Grid layout unmounts (F12) |
 | `src/components/feedback/app-toaster.tsx` *(Phase 49)* | The app's one `sonner` Toaster, the stack only: top-left anchor, at most three visible, the stack as wide as `--toast-max-width` (F12, F15; Task 282) |
 | `src/components/feedback/toast-part.tsx` *(Phase 57)* | The toast part (`data-surface="toast"`, `data-tone="fail"` on failures, the ✓, `!`, trash or Lucide `wifi-off` icon, the close part, named in the toast's language; with an action the button and the line timer; the Undoing state) (F15, F18; Tasks 282 and 285; replaces Phase 49's `toast-icons.tsx`) |

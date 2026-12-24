@@ -29,8 +29,9 @@ describe("part stylesheet (Task 281)", () => {
 
   it("selects parts only by their fixed slots", () => {
     for (const [selector] of all) {
-      // The date picker's day cell and deadline pieces have no part name in the vocabulary (Task 282).
-      expect(selector, selector).toMatch(/\[data-(part|surface)=|\[data-slot="(calendar-day|calendar-nav|deadline-pill|deadline-icon)"\]/);
+      // The date picker's day cell and deadline pieces have no part name in the vocabulary (Task 282), nor
+      // have the project icon and the picker around the glyphs (Task 301); the colour number stands alone.
+      expect(selector, selector).toMatch(/\[data-(part|surface|c)=|\[data-slot="(calendar-day|calendar-nav|deadline-pill|deadline-icon|project-icon|icon-picker(-grid|-foot)?)"\]/);
       expect(selector, selector).not.toMatch(/\.[a-z][\w-]*/i);
       expect(selector, selector).not.toContain("data-color-theme");
     }

@@ -1,16 +1,14 @@
 "use client";
 
-import { Box, Circle, CirclePlus, CornerDownRight, Ellipsis, House, NotebookPen, SlidersHorizontal, SquarePlus, StickyNote } from "lucide-react";
-import { Fragment, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
+import { Circle, CirclePlus, CornerDownRight, Ellipsis, House, NotebookPen, SlidersHorizontal, SquarePlus, StickyNote } from "lucide-react";
+import { Fragment, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
+import { ProjectIcon } from "@/components/icons/project-icons";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { LAUNCHER_COPY } from "@/lib/copy/launcher";
 import { MENU_COPY } from "@/lib/copy/menu";
 import { countText, fill, pickCopy } from "@/lib/copy/resource";
 import { BIT_TITLE_MAX_LENGTH, NODE_TITLE_MAX_LENGTH } from "@/lib/constants";
-import { COLOR_PALETTE } from "@/lib/constants/color-palette";
-import { NODE_ICON_MAP } from "@/lib/constants/node-icons";
 import type { Language } from "@/lib/locale/language";
-import { hexToHsl } from "@/lib/utils/color";
 import type { ChipStep } from "@/lib/utils/launcher-chips";
 import {
   isDim,
@@ -22,6 +20,7 @@ import {
   type LauncherKind,
   type LauncherRow,
 } from "@/lib/utils/launcher-results";
+import { projectColorNumber } from "@/lib/utils/project-color";
 
 // One row of the launcher's list (`data-part="row"`; DESIGN_TOKENS "Parts (Phase 61)"): the icon, the title
 // with the matched letters marked, and at the right end the path, the place a new item goes, or why the row
@@ -60,7 +59,6 @@ export type LauncherText = ReturnType<typeof launcherText>;
 
 const ACTION_ICONS = { idea: NotebookPen, node: SquarePlus, bit: CirclePlus } as const;
 const ITEM_ICONS = { bit: Circle, chunk: CornerDownRight, idea: StickyNote } as const;
-const PALETTE = COLOR_PALETTE.map(hexToHsl);
 const NAME_SLOT = /\{(?:이름|name)\}/;
 
 export function ItemIcon({ kind, icon, color }: LauncherItem) {
@@ -68,11 +66,9 @@ export function ItemIcon({ kind, icon, color }: LauncherItem) {
     const Icon = ITEM_ICONS[kind];
     return <Icon />;
   }
-  const Icon = NODE_ICON_MAP[icon ?? ""] ?? Box;
-  const index = PALETTE.indexOf(color ?? "");
   return (
-    <span data-slot="row-tile" data-c={index === -1 ? undefined : index} style={{ "--row-color": color } as CSSProperties}>
-      <Icon />
+    <span data-slot="row-tile" data-c={projectColorNumber(color ?? "")}>
+      <ProjectIcon name={icon ?? ""} />
     </span>
   );
 }

@@ -124,8 +124,8 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 2 (drawings, picker, launcher tile), then the Finish
-- Open: none
+- Next: the Finish review (`expert`, high), then the Checkpoint
+- Open: mi-3, mi-4
 
 ### Log
 - Work plan (reviewed by `expert`; its 4 fix-now items are in it):
@@ -136,7 +136,7 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
      - `node-icons.ts`: the nine new names in Lucide's map, not in `NODE_ICON_NAMES`, which today's four pickers read; the picker's own list; both dialogs' random default from the 29 names that they show and that have a drawing.
   2. **Drawings, picker, launcher tile.** The last stage, so the user looks at the Finish (PLANNING_STANDARD §5.4): a sheet in the parts catalog with the icons, the picker and the 38 names in both languages; the launcher before and after. User decides (+): how much lightness counts in "nearest". Counted fully, as documented, none of the demo's 85 projects becomes yellow or pink and its golds become lime or orange; at a quarter they become yellow. The sheet shows both; built as documented.
      - `src/components/icons/project-icons.tsx`: the 38 drawings with Grid's own face slots, the fixed light stroke in Code on the paper slot, without the strokes that the board hides; one component by stored name and colour. `--project-icon-set` (Default `drawn`) is read once for all, by a reader shared with the toast place.
-     - `src/components/ui/icon-picker.tsx`: radios, one Tab stop. A value without a drawing marks Folder, which then has the stop; choosing it gives `Folder`. Arrows only move: `←` `→` in reading order, `↑` `↓` by column, into the short row's gap to the last icon; `Home` `End` first and last. `Enter`, `Space` or a click chooses, a held key does not. The foot names what moved last, at rest the chosen one. Its user gives the accessible name (Task 303).
+     - `src/components/ui/icon-picker.tsx`: radios, one Tab stop. A value without a drawing marks Folder, which then has the stop; choosing it gives `Folder`. Arrows only move: `←` `→` in reading order, `↑` `↓` by column, into the short row's gap to the last icon; `Home` `End` first and last. `Enter`, `Space` or a click chooses, the repeats of a held key do not. The foot names what moved last, at rest the chosen one. Its user gives the accessible name (Task 303).
      - `launcher-row.tsx`, `parts.css`, `globals.css`: `data-c` 1 to 8, always there; the tile at the board's 42 % (today's 35 % was derived).
      - Forced colours: faces in system colours, the chosen cell in `Highlight`, the outline for the focus alone.
      - `src/lib/copy/icon-names.ts`: 38 rows, English by the copy rule. A row without 확정 is tested against 제안 until the user accepts the names; then the table is filled and the test reads 확정 only.
@@ -145,3 +145,7 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
   - Learnings: React Patterns, CSS / Tailwind, Visual Verification, Accessibility, Testing (Vitest).
 - Decision: go-ahead on the work plan (user, 2026-12-24). How much lightness counts in the nearest colour is decided on the sheet at the Finish; until then it is built as documented.
 - Review (`expert`, stage 1, medium): nothing to fix now, 3 notes. White icons on the eight colours have a contrast of 1.73 to 2.62 on today's Calendar and parent selector (medium): looked at on screen in stage 2. No test holds the tie rule (low). The old #6366f1 is all but as near to 5 as to 3, so the whole table of the test is reckoned again if the weight of lightness changes (low).
+- Stage 2 (2026-12-24): built. The 196 shapes of the 38 drawings equal the board's, by script; a tile and an icon's faces have the board's very colours; 3 comparisons and the tile as a part. `launcher/open` shows no project among the demo's recent items, so its tile is compared in `chip-parent` and in the catalog.
+- Review (`expert`, stage 2, medium, on screen too): nothing to fix now, 6 low notes. Fixed: the picker's foot could name another icon than the focused one while the pointer rested; the settings' test could not fail on a wrong value; two gaps in the documents; the plan's word on a held key (a held `Space` chooses once, when it is let go). Task 303's entry in the plan takes the one for its button. Left: "In forced colours a hovered cell looks the same as one at rest."
+- mi-3 [Open] (medium, `expert`, stage 1): today's Calendar and parent selector draw a white icon right on a project's colour; on the new eight its contrast is 1.73 to 2.62 (five of the ten old colours were under 3 too, the lowest 2.15). Seen on the weekly Calendar's Node pool: fainter, still told apart. — cause: the board's colours are lighter than the old ones, and these screens keep their old look — fix: proposed for the Calendar phase, which redraws the pool with the drawn icons.
+- mi-4 [Open] (low, older than this task): the Calendar's Node pool shows the built-in Inbox and Archive as two box icons, first in the list — cause: `node-pool.tsx` lists every root Node without looking at `systemRole` — fix: proposed for the Calendar phase.

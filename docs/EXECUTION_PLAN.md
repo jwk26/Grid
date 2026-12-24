@@ -2013,6 +2013,9 @@ user visual judgments planned (303: 2, 304: 1, 305: 1), 16 comparisons.
 - Closes Phase 3 Issue 5 (the icon picker's keys) and Phase 55 mi-2 (an empty title gives an
   answer in view: the button is dimmed and the foot never scrolls away).
 - `maps/grid.json`: the stage's scenes.
+- The icon button's popover: the `Enter` that chooses closes it and gives the focus back to the
+  button, so the button drops the repeats of a key that is still held; the picker cannot (Task 301's
+  review). Tried in Safari too, which gives a clicked button no focus.
 
 **Dependencies:** Phase 65's lifecycle gate.
 

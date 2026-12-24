@@ -1422,6 +1422,8 @@
         "launcher-heading",
         "launcher-row",
         "launcher-row-icon",
+        "launcher-row-tile",
+        "launcher-row-drawing",
         "launcher-row-title",
         "launcher-row-end",
         "launcher-footer",
@@ -1460,6 +1462,8 @@
         "launcher-heading",
         "launcher-row",
         "launcher-row-icon",
+        "launcher-row-tile",
+        "launcher-row-drawing",
         "launcher-row-title",
         "launcher-row-end",
         "launcher-footer",
@@ -1507,6 +1511,8 @@
         "launcher-heading",
         "launcher-row",
         "launcher-row-icon",
+        "launcher-row-tile",
+        "launcher-row-drawing",
         "launcher-row-title",
         "launcher-row-end",
         "launcher-footer",
@@ -1544,6 +1550,8 @@
         "launcher-heading",
         "launcher-row",
         "launcher-row-icon",
+        "launcher-row-tile",
+        "launcher-row-drawing",
         "launcher-row-title",
         "launcher-row-end",
         "launcher-footer",
@@ -1589,6 +1597,8 @@
         "launcher-heading",
         "launcher-row",
         "launcher-row-icon",
+        "launcher-row-tile",
+        "launcher-row-drawing",
         "launcher-row-title",
         "launcher-row-end",
         "launcher-footer",
@@ -1635,6 +1645,8 @@
         "launcher-heading",
         "launcher-row",
         "launcher-row-icon",
+        "launcher-row-tile",
+        "launcher-row-drawing",
         "launcher-row-title",
         "launcher-row-end",
         "launcher-footer",
@@ -1681,6 +1693,8 @@
         "launcher-heading",
         "launcher-row",
         "launcher-row-icon",
+        "launcher-row-tile",
+        "launcher-row-drawing",
         "launcher-row-title",
         "launcher-row-end",
         "launcher-footer",
@@ -1739,6 +1753,8 @@
         "launcher-esc",
         "launcher-row",
         "launcher-row-icon",
+        "launcher-row-tile",
+        "launcher-row-drawing",
         "launcher-row-title",
         "launcher-row-end",
         "launcher-footer",
@@ -1803,6 +1819,8 @@
         "launcher-heading",
         "launcher-row",
         "launcher-row-icon",
+        "launcher-row-tile",
+        "launcher-row-drawing",
         "launcher-row-title",
         "launcher-row-end",
         "launcher-row-into",
@@ -3493,6 +3511,32 @@
       },
       "main": {
         "selector": "[data-slot=row-icon]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "launcher-row-tile",
+      "kind": "chrome",
+      "parent": "launcher",
+      "board": {
+        "selector": ".ck-tile",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=row-tile]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "launcher-row-drawing",
+      "kind": "chrome",
+      "parent": "launcher",
+      "board": {
+        "selector": ".ck-tile svg",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=project-icon]",
         "key": "order"
       }
     },

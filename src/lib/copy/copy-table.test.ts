@@ -5,6 +5,7 @@ import { DATE_NUMBER_ROWS } from "@/lib/locale/format-date-rows";
 import { COMMON_COPY, COMMON_ROWS } from "./common";
 import { CREATE_TOAST_COPY, CREATE_TOAST_ROWS, PROMOTE_TOAST_COPY, PROMOTE_TOAST_ROWS, TOAST_PART_COPY, TOAST_PART_ROWS, TRASH_TOAST_COPY, TRASH_TOAST_ROWS } from "./feedback";
 import { GRID_COPY, GRID_COPY_ROWS } from "./grid";
+import { ICON_NAME_COPY, ICON_NAME_ROWS } from "./icon-names";
 import { LAUNCHER_COPY, LAUNCHER_ROWS } from "./launcher";
 import { MENU_COPY, MENU_ROWS } from "./menu";
 import { countText } from "./resource";
@@ -19,6 +20,7 @@ const TABLE = path.resolve(__dirname, "../../../docs/brainstorming/2026-11-17-ko
 interface TableRow {
   id: string;
   group: string;
+  proposed: string;
   settled: string;
   english: string;
 }
@@ -31,10 +33,10 @@ function readTable(): TableRow[] {
     if (index === -1) throw new Error(`no column ${name}`);
     return index;
   };
-  const [id, group, settled, english] = [at("번호"), at("화면"), at("확정"), at("영문 확정")];
+  const [id, group, proposed, settled, english] = [at("번호"), at("화면"), at("제안 한글"), at("확정"), at("영문 확정")];
   return lines.map((line) => {
     const cells = line.split("\t");
-    return { id: cells[id], group: cells[group], settled: cells[settled], english: cells[english] ?? "" };
+    return { id: cells[id], group: cells[group], proposed: cells[proposed], settled: cells[settled], english: cells[english] ?? "" };
   });
 }
 
@@ -120,6 +122,18 @@ describe("copy table: 런처", () => {
 
   it("names every string in the table", () => {
     expect(new Set(Object.values(LAUNCHER_ROWS))).toEqual(new Set(Object.keys(LAUNCHER_COPY)));
+  });
+});
+
+describe("copy table: the project icons' names", () => {
+  // The user reads the names at Task 301's Finish; then each row has its 확정 and its English, and only those count.
+  it.each(Object.entries(ICON_NAME_ROWS))("%s: Korean is 확정, or 제안 until then", (id, name) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(ICON_NAME_COPY[name].ko).toBe(row?.settled || row?.proposed);
+  });
+
+  it("names each of the 38 in the table once", () => {
+    expect(Object.values(ICON_NAME_ROWS).sort()).toEqual(Object.keys(ICON_NAME_COPY).sort());
   });
 });
 

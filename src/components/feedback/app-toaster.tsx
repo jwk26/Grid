@@ -4,7 +4,7 @@ import { DismissableLayer } from "radix-ui/internal";
 import { useEffect, type CSSProperties } from "react";
 import { Toaster } from "sonner";
 import { useToastAnchor } from "@/hooks/use-toast-anchor";
-import { useToastPlace } from "@/hooks/use-toast-place";
+import { useToastPlace } from "@/hooks/use-theme-setting";
 import { MAX_LIVE_TOASTS, setToastPaused } from "@/lib/feedback/toast";
 import { useToastFocusInside } from "@/lib/feedback/toast-pause";
 import { isInToastStack, TOAST_STACK_SELECTOR } from "@/lib/feedback/toast-stack";
