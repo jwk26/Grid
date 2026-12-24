@@ -23,7 +23,7 @@ Local config: `.env.local` copied from the integration worktree (values not prin
 
 Baseline gate (2026-12-24, `origin/main` `72a05caf`, app lane): `git diff --check` pass; `pnpm test` 4733 passed (253 files); `pnpm lint` 0 errors, 8 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files). `pnpm test:db` left out: the app lane runs it only at its close (CLAUDE.md, Local Supabase).
 
-Unattended run (user, 2026-12-25): Task 304 only; Task 305 follows in its own folder and branch, discardable (user, 2026-12-25). When Task 304 is finished, its session messages the session `task-305`.
+Unattended run (user, 2026-12-25): Task 304 only; Task 305 follows in its own folder and branch, discardable (user, 2026-12-25), and is implemented there. When Task 304 is finished, its session messages the session `task-305`.
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
@@ -32,6 +32,11 @@ Unattended run (user, 2026-12-25): Task 304 only; Task 305 follows in its own fo
 | 304 | The new English (Due date conflict, Move parent's due date, Current, Discard this task?) | the window in English | the same |
 | 304 | The question before text is lost stays 420px wide, as in the idea window; the board draws 480px | a title, `Esc` | `data-width` in `discard-question.tsx` |
 | 304 | After a step back, a window closed on a page without a Grid gives the focus to the `+` | a title, Back to the Calendar, `Esc`, 지우기 | `giveBack()` in `create-dialogs.tsx`; SPEC, Closing |
+| 305 | {n}자를 줄이면 저장할 수 있어요 (만들기-112), the line over the limit in an edit | 수정 on a task, a title over 200 letters | the copy table and `item-window.ts` |
+| 305 | 이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요. (만들기-113), when the chosen project went away | 변경 to a project that is sent to Trash in another tab while 저장 runs | the same |
+| 305 | 할 일 수정 also as the name a screen reader says (만들기-10); the new English (Edit task, Edit project, Save, Discard your changes?, The task stays as it was, Moved '{name}' to {name}) | the window and its question in English | the same |
+| 305 | No `↵` key in the title of an edit, as the board draws it | 수정 on any card | `isReady` in `item-window.tsx` |
+| 305 | An edit refused after its window was closed is told by today's English toast | 저장, then `Esc` before a refusal | `showEditFailed` in `create-refusal.ts` |
 | 304 | An older small fix: a press beside any question no longer takes the focus off its button | any question, press beside it, `Enter` | `alert-dialog.tsx`, the overlay |
 
 ## Task 303 — The create window
@@ -136,8 +141,8 @@ Finish (2026-12-25)
 ## Task 305 — The edit windows
 
 ### Current state
-- Status: In Progress
-- Next: Finish (the full gate, its review)
+- Status: Implemented, awaiting acceptance
+- Next: Task 305 acceptance, after Task 304's (the server is stopped and the browser closed: the session prepares the window for the visual check when the user is back)
 - Open: none
 
 ### Log
@@ -157,6 +162,18 @@ Finish (2026-12-25)
   - Learnings: React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
 - Review (work plan, `expert`, xhigh): no blocker; four gaps (a chosen project that goes away, an unsettled save, the own project chosen again, the particle of the second name) are in the plan now, and the notes are followed. Accepted as it is: a project moved to extends to the item's stored date, which another device can have made later meanwhile (low).
 - Review (stage): 1 a move lost what was typed when the chosen project went to Trash while it was saved (medium, fix now) → fixed; 2 a colour changed and changed back counted as a change and replaced the stored one (medium, fix now) → fixed, for the icon too; 3 the second press of a double click on 저장 reached the Grid behind (medium, fix now) → fixed, for 만들기 too; notes: "an unsettled move that did land is never told if the window is left by `Esc`", two comments, the deferred rows → fixed; "the deadline question can name a date the window does not show" after another tab changed it (low) → open.
+
+### Checkpoint
+- Changed: the window's edit form and its host, one save owner (`use-edit-item.ts`), the item read live, 수정 of both cards, the moved toast, refusals, the task's own project in the list, copy, tokens, map; the Edit Node dialog, `dialog-fit` and the title-focus wish are gone; SPEC, DESIGN_TOKENS, PLANNING_STANDARD, the deferred index.
+- Verified: the app-lane gate (`git diff --check`, 4907 tests, lint 0 errors, typecheck, build); 1 comparison, the proposals by eye; own browser checks of a move, both questions, refusals, offline and a late refusal; Back, a double click and a Hangul syllable on the production build.
+- Differences kept: the ones known before the first comparison; the font (`DP-VIS-01`), which moves the heading and the buttons by up to 3px; the title's focus edge, which the scene draws without focus.
+- Please check: 할 일 수정; 프로젝트 수정 and its question; a move with its toast and 열기; the rows of Task 305 in the list at the top of this file.
+- Decided without asking: 저장 stays lit with nothing changed and closes the window — undo: `isDimmed` in `item-window.tsx`. A move always has its toast, also when its new project is in view — undo: `showMovedToast`.
+- Closes with acceptance: Phase 60 mi-35; the create and edit part of Phase 60 mi-34; the Edit Node part of Phase 55 mi-1 and of mi-1.
+- Unresolved (all low): "that move is not told when a step back closes the window", after a save that could not be confirmed; "할 일은 바꾸기 전 그대로 남아요, although the change may be saved" in the same state; "the deadline question can name a date the window does not show" after another tab changed it; a project moved to extends to the item's stored date, which another device can have made later.
+- Not checked: "an old icon without a drawing, a signed-in account, and touch"; "a real Hangul keyboard, a screen reader, Firefox and Safari"; "the first-visit notice of the deepest level appearing under an open edit window"; other tabs only by "synthetic focus events, not a real tab switch".
+- Lesson: an optimistic write changes the live item while its window still saves, so a rule that reads the item's place must stand still until the answer.
+- Review: the stage in the Log. Finish: nothing to fix now; notes: three missing tests, stale text → fixed; the rest under Unresolved.
 
 ## Quick add check (2026-12-25)
 

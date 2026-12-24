@@ -232,6 +232,13 @@ describe("an item that changes in another tab", () => {
     await press("저장");
     expect(sent()[0].changes).toEqual({ title: "두유" });
   });
+  it("closes the window when it is not there any more, as after its promotion", async () => {
+    await editTask();
+    type("두유");
+    await change(() => delete world.bits.milk);
+    expect(dialog()).toBeNull();
+    expect(question()).toBeNull();
+  });
   it.each([["Trash", { deletedAt: 1 }], ["Archive", { archivedAt: 1 }]])("closes the window without a question when it goes to %s", async (_place, gone) => {
     await editTask();
     type("두유");
@@ -268,6 +275,14 @@ describe("the parent's deadline", () => {
     await answer(LATER);
     await press("저장");
     expect(sent()).toEqual([{ kind: "bit", id: "milk", changes: { deadline: day(21).deadline, deadlineAllDay: true }, extendParent: true }]);
+  });
+  it("is not looked at for the tasks inside a project whose date moves before theirs", async () => {
+    world.bits.inside = { ...milk, id: "inside", parentId: "site", ...day(15) };
+    await editProject(day(16));
+    await press("오늘");
+    expect(question()).toBeNull();
+    await press("저장");
+    expect(sent()).toEqual([{ kind: "node", id: "site", changes: { deadline: day(14).deadline, deadlineAllDay: true }, extendParent: false }]);
   });
   it("is not asked about when only the title of a later item changes", async () => {
     await editProject(day(20));
@@ -472,6 +487,16 @@ describe("the ways out", () => {
     await leave();
     expect(question()).toBeNull();
     expect(dialog()).toBeNull();
+  });
+  it.each(ways)("ask nothing while a save runs: %s", async (_name, leave) => {
+    const give = held();
+    await editTask();
+    type("두유");
+    await press("저장");
+    await leave();
+    expect(question()).toBeNull();
+    expect(dialog()).toBeNull();
+    await give({ outcome: "saved" });
   });
   it("speak of the task, also when only its title was emptied", async () => {
     await editTask();

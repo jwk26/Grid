@@ -42,8 +42,10 @@ interface QuickCaptureState {
   /** The same for the idea window. */
   idea: { opening: number; opener: Element | null };
   openIdeaWindow: (opener: Element | null) => void;
-  /** `opening` is new with each request, so two alike are still two dialogs. */
-  /** One slot for a create and an edit, so only one window is open and both end with the account. */
+  /**
+   * One slot for a create and an edit, so only one window is open and both end with the account. `opening` is new
+   * with each request, so two alike are still two windows.
+   */
   createDialog: ((CreateDialogRequest | EditDialogRequest) & { opening: number }) | null;
   /** What gets the focus when the window closes, when no cell does. Not in the request: a new one of those is a new window. */
   createOpener: Element | null;
