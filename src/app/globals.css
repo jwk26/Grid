@@ -401,7 +401,7 @@
   --swatch-row-height: 40px;
   --swatch-gap: 7px;
   --swatch-mark-width: 10px; --swatch-mark-height: 6px;
-  --time-clear-size: 12.5px; --time-clear-leading: 21px;
+  --pill-clear-size: 20px; --pill-clear-padding: 0 28px 0 11px; /* the `×` on a date or a time (user, 2026-12-25) */
   --time-window-padding: 12px; /* proposal create/edit-node-time */
   --row-height: 38px;
   --row-padding-x: 10px;

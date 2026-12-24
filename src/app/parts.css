@@ -1781,12 +1781,6 @@
     text-align: center;
   }
 
-  [data-slot="time-foot"] {
-    margin-top: 10px;
-    padding-top: 8px;
-    border-top: 1px solid hsl(var(--border));
-  }
-
   /* The calendar where there is little room (Task 303). */
   [data-slot="popover-content"][data-compact] {
     --date-picker-padding: 8px 10px 10px;
@@ -1799,24 +1793,48 @@
     --date-weekday-leading: 13.65px;
   }
 
-  [data-slot="time-clear"] {
-    display: block;
-    width: 100%;
-    border-radius: var(--menu-key-radius);
-    color: hsl(var(--muted-foreground));
-    font-size: var(--time-clear-size);
-    line-height: var(--time-clear-leading);
-    font-weight: var(--item-key-weight);
+  /* A date or a time of the create window with its `×`, which lies on the pill and is a button of its own. */
+  [data-slot="deadline-chip"] {
+    position: relative;
+    display: inline-flex;
+  }
+
+  [data-slot="deadline-chip"]:has([data-slot="deadline-clear"]) > [data-slot="deadline-pill"] {
+    padding: var(--pill-clear-padding);
+  }
+
+  [data-slot="deadline-clear"] {
+    position: absolute;
+    top: 50%;
+    right: var(--pill-gap);
+    display: grid;
+    place-items: center;
+    width: var(--pill-clear-size);
+    height: var(--pill-clear-size);
+    border-radius: var(--pill-radius);
+    color: hsl(var(--selection-fg));
     cursor: pointer;
     outline: none;
-    outline-offset: var(--focus-ring-gap);
+    transform: translateY(-50%);
   }
 
-  [data-slot="time-clear"]:hover {
-    color: hsl(var(--foreground));
+  /* A press beside the drawing, up to the pill's end, is meant for it too. */
+  [data-slot="deadline-clear"]::before {
+    content: "";
+    position: absolute;
+    inset: -4px -6px -4px -2px;
   }
 
-  [data-slot="time-clear"]:focus-visible {
+  [data-slot="deadline-clear"] svg {
+    width: var(--pill-icon-size);
+    height: var(--pill-icon-size);
+  }
+
+  [data-slot="deadline-clear"]:hover {
+    background-color: hsl(var(--selection-fg) / 0.14);
+  }
+
+  [data-slot="deadline-clear"]:focus-visible {
     outline: var(--focus-ring-width) solid hsl(var(--ring));
   }
 
@@ -1925,6 +1943,17 @@
     border: solid hsl(var(--foreground));
     border-width: 0 0 2.4px 2.4px;
     transform: rotate(-45deg);
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="deadline-clear"] {
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+
+    [data-slot="deadline-clear"]:focus-visible {
+      outline-color: HighlightText;
+    }
   }
 
   /* Forced colours take the fills and the title's ring away; the chosen one keeps its mark, and a swatch its colour. */

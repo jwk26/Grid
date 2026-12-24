@@ -10,11 +10,11 @@ import { DateFirstDeadlinePicker } from "./date-first-deadline-picker";
 
 type Value = { deadline: number | null; deadlineAllDay: boolean };
 const changes = vi.fn();
-function Row({ start }: { start: Value }) {
+function Row({ start, readOnly = false }: { start: Value; readOnly?: boolean }) {
   const [value, setValue] = useState(start);
   return (
     <RedrawnScreen>
-      <DateFirstDeadlinePicker variant="window" value={value} onChange={(next) => { changes(next); setValue(next); }} />
+      <DateFirstDeadlinePicker variant="window" readOnly={readOnly} value={value} onChange={(next) => { changes(next); setValue(next); }} />
     </RedrawnScreen>
   );
 }
@@ -47,6 +47,28 @@ describe("the deadline row of the window", () => {
     expect(screen.queryByRole("button", { name: "시간" })).toBeNull();
   });
 
+  it("shows the date also for 오늘, and each × clears its own value and gives the button beside it the focus", () => {
+    render(<Row start={{ deadline: today().setHours(17, 30), deadlineAllDay: false }} />);
+    const date = `${today().getMonth() + 1}월 ${today().getDate()}일`;
+    expect(screen.getAllByRole("button").map((one) => one.getAttribute("aria-label") ?? one.textContent)).toEqual([
+      "오늘", "일주일 뒤", date, "마감 지우기", "오후 5:30", "시간 지우기",
+    ]);
+    fireEvent.click(button("시간 지우기"));
+    expect(last()).toEqual({ deadline: today().getTime(), deadlineAllDay: true });
+    expect(button("시간")).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "시간 지우기" })).toBeNull();
+    fireEvent.click(button("마감 지우기"));
+    expect(last()).toEqual(NONE);
+    expect(button("날짜")).toHaveFocus();
+  });
+
+  it("clears nothing while it is read-only", () => {
+    render(<Row readOnly start={{ deadline: today().setHours(17, 30), deadlineAllDay: false }} />);
+    fireEvent.click(button("시간 지우기"));
+    fireEvent.click(button("마감 지우기"));
+    expect(changes).not.toHaveBeenCalled();
+  });
+
   it("stays all day when the small window closes with no time given", async () => {
     render(<Row start={{ deadline: today().getTime(), deadlineAllDay: true }} />);
     fireEvent.click(button("시간"));
@@ -64,7 +86,7 @@ describe("the deadline row of the window", () => {
 
   it("closes the calendar when the chosen day is pressed again", async () => {
     render(<Row start={{ deadline: today().getTime(), deadlineAllDay: true }} />);
-    fireEvent.click(button("날짜"));
+    fireEvent.click(button(/\d+월 \d+일/));
     fireEvent.click((await screen.findByRole("dialog")).querySelector('[data-slot="calendar-day"][data-selected]')!);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(changes).not.toHaveBeenCalled();

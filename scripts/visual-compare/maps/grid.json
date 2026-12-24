@@ -4985,7 +4985,7 @@
         "key": "fixed"
       },
       "main": {
-        "selector": "[data-slot=item-window] [data-slot=deadline-icon]",
+        "selector": "[data-slot=item-window] [data-slot=deadline-clear]",
         "key": "fixed",
         "limit": 1
       }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { addDays, isSameDay, isToday, startOfDay, startOfToday } from "date-fns";
 import { Calendar as CalendarIcon, Clock, X } from "lucide-react";
 import { useScreenLanguage } from "@/components/layout/redrawn-screen";
@@ -89,6 +89,20 @@ function getDeadlineDate(value: DeadlineValue): Date {
   return new Date(value.deadline);
 }
 
+/** The window's date or time: its button and, once it holds a value, the `×` that clears that value alone. */
+function Chip({ clearLabel, onClear, children }: { clearLabel: string; onClear: (() => void) | null; children: ReactNode }) {
+  return (
+    <span data-slot="deadline-chip">
+      {children}
+      {onClear === null ? null : (
+        <button aria-label={clearLabel} data-slot="deadline-clear" onClick={onClear} onKeyDown={dropAnswerRepeats} type="button">
+          <X aria-hidden="true" />
+        </button>
+      )}
+    </span>
+  );
+}
+
 export function DateFirstDeadlinePicker({
   value,
   onChange,
@@ -140,7 +154,8 @@ export function DateFirstDeadlinePicker({
   const isWeekShortcut = value.deadline !== null &&
     currentDate !== null &&
     isSameDay(currentDate, weekDate);
-  const showDatePill = value.deadline !== null && !(isTodayShortcut || isWeekShortcut);
+  // The window always shows the date it holds, since the `×` that clears it stands on it.
+  const showDatePill = value.deadline !== null && (isWindow || !(isTodayShortcut || isWeekShortcut));
   const showTimePill = value.deadline !== null && !value.deadlineAllDay;
   const formattedDate = currentDate ? formatMonthDay(currentDate, language) : null;
   const formattedTime = showTimePill && currentDate ? formatTime(currentDate, language) : null;
@@ -178,8 +193,17 @@ export function DateFirstDeadlinePicker({
     return true;
   }
 
+  // The window's two: the `×` goes with what it clears, so the button beside it gets the focus.
+  function clearDate() {
+    if (readOnly) return;
+    dateButtonRef.current?.focus({ preventScroll: true });
+    onChange({ deadline: null, deadlineAllDay: false });
+  }
+
   /** The date stays, all day again. */
   function clearTime() {
+    if (readOnly) return;
+    timeButtonRef.current?.focus({ preventScroll: true });
     onChange({ deadline: startOfDay(getDeadlineDate(value)).getTime(), deadlineAllDay: true });
     setIsTimeOpen(false);
   }
@@ -208,6 +232,44 @@ export function DateFirstDeadlinePicker({
     queueMicrotask(() => hourInputRef.current?.focus());
   }
 
+  const dateTrigger = (
+    <PopoverTrigger asChild={true}>
+      {showDatePill && formattedDate ? (
+        <button ref={dateButtonRef} data-selected="" data-slot="deadline-pill" type="button">
+          {formattedDate}
+        </button>
+      ) : isWindow ? (
+        <button ref={dateButtonRef} data-slot="deadline-pill" type="button">
+          <CalendarIcon aria-hidden="true" />
+          {copy.date}
+        </button>
+      ) : (
+        <button aria-label="Pick date" data-slot="deadline-icon" type="button">
+          <CalendarIcon />
+        </button>
+      )}
+    </PopoverTrigger>
+  );
+  const timeTrigger = (
+    <PopoverTrigger asChild={true}>
+      {showTimePill && formattedTime ? (
+        <button ref={timeButtonRef} className="tabular-nums" data-selected="" data-slot="deadline-pill" type="button">
+          <Clock />
+          {formattedTime}
+        </button>
+      ) : isWindow ? (
+        <button ref={timeButtonRef} data-slot="deadline-pill" type="button">
+          <Clock aria-hidden="true" />
+          {copy.time}
+        </button>
+      ) : (
+        <button aria-label="Pick time" data-slot="deadline-icon" type="button">
+          <Clock />
+        </button>
+      )}
+    </PopoverTrigger>
+  );
+
   return (
     <div className="flex items-center gap-1.5">
       <button
@@ -231,22 +293,13 @@ export function DateFirstDeadlinePicker({
       </button>
 
       <Popover onOpenChange={handleDateOpenChange} open={isDateOpen}>
-        <PopoverTrigger asChild={true}>
-          {showDatePill && formattedDate ? (
-            <button ref={dateButtonRef} data-selected="" data-slot="deadline-pill" type="button">
-              {formattedDate}
-            </button>
-          ) : isWindow ? (
-            <button ref={dateButtonRef} data-slot="deadline-pill" type="button">
-              <CalendarIcon aria-hidden="true" />
-              {copy.date}
-            </button>
-          ) : (
-            <button aria-label="Pick date" data-slot="deadline-icon" type="button">
-              <CalendarIcon />
-            </button>
-          )}
-        </PopoverTrigger>
+        {isWindow ? (
+          <Chip clearLabel={common.clearDueDate} onClear={showDatePill ? clearDate : null}>
+            {dateTrigger}
+          </Chip>
+        ) : (
+          dateTrigger
+        )}
         {/* After the button, which names itself first and is then drawn anew: the last one named counts. */}
         {isWindow ? <PopoverAnchor virtualRef={anchor} /> : null}
         <PopoverContent
@@ -272,23 +325,13 @@ export function DateFirstDeadlinePicker({
 
       {isWindow && value.deadline === null ? null : (
         <Popover onOpenChange={handleTimeOpenChange} open={isTimeOpen}>
-          <PopoverTrigger asChild={true}>
-            {showTimePill && formattedTime ? (
-              <button ref={timeButtonRef} className="tabular-nums" data-selected="" data-slot="deadline-pill" type="button">
-                <Clock />
-                {formattedTime}
-              </button>
-            ) : isWindow ? (
-              <button ref={timeButtonRef} data-slot="deadline-pill" type="button">
-                <Clock aria-hidden="true" />
-                {copy.time}
-              </button>
-            ) : (
-              <button aria-label="Pick time" data-slot="deadline-icon" type="button">
-                <Clock />
-              </button>
-            )}
-          </PopoverTrigger>
+          {isWindow ? (
+            <Chip clearLabel={copy.clearTime} onClear={showTimePill ? clearTime : null}>
+              {timeTrigger}
+            </Chip>
+          ) : (
+            timeTrigger
+          )}
           <PopoverContent
             align="start"
             aria-label={isWindow ? copy.time : undefined}
@@ -335,23 +378,16 @@ export function DateFirstDeadlinePicker({
                 value={minute}
               />
             </div>
-            {isWindow && showTimePill ? (
-              <div data-slot="time-foot"><button data-slot="time-clear" onClick={clearTime} type="button">
-                {copy.clearTime}
-              </button></div>
-            ) : null}
           </PopoverContent>
         </Popover>
       )}
 
-      {value.deadline !== null ? (
+      {value.deadline !== null && !isWindow ? (
         <button
-          aria-label={isWindow ? common.clearDueDate : "Clear deadline"}
+          aria-label="Clear deadline"
           data-slot="deadline-icon"
           data-variant="danger"
           onClick={() => {
-            // The button goes with the date.
-            if (isWindow) dateButtonRef.current?.focus({ preventScroll: true });
             if (onClear) {
               onClear();
               return;

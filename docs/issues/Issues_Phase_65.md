@@ -27,8 +27,8 @@ Baseline gate (2026-12-24, `origin/main` `72a05caf`, app lane): `git diff --chec
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 303 acceptance. Prepared window (board-data guest, 1920×960): http://localhost:3000/grid/1196e5c6-a019-46b9-8604-db5e7a7b3018 (사이트 개편) with the task window open; a second tab at 1280×720 with the calendar beside the window; no forced state
-- Open: mi-1, mi-2, mi-3
+- Next: Task 303 acceptance: the `×` on the date and on the time, and the uncommitted diff of SPEC, DESIGN_TOKENS, the plan and the DECISION. Prepared window: http://localhost:3000 (사이트 개편), 1920×960, the task window with a date and a time; no forced state
+- Open: mi-1, mi-2, mi-3, mi-4
 
 ### Log
 - Work plan:
@@ -44,6 +44,8 @@ Baseline gate (2026-12-24, `origin/main` `72a05caf`, app lane): `git diff --chec
 - Decision: go-ahead on the work plan (user, 2026-12-24).
 - Question: the words of stage 1. Recommended: the new rows as they stand in the window (만들기-41 to 만들기-46, 만들기-106 to 만들기-109, 공통-35, and the English); and for a project whose target went away, 이곳에는 프로젝트를 만들 수 없어요. in place of 만들기-95, which says to choose another project though a project's window has nothing to choose. Accepted: stage 1 and its words, the recommended ones (user, 2026-12-25). Reflected in the commit of stage 1.
 - Fixed on the way: the date picker's small windows drop the repeats of a held `Enter`, in the task window, the breadcrumb and the Edit Node dialog too, which share the code.
+
+- Decision: accepted but for one change: a `×` on the date and one on the time, in place of the one at the row's end; the rest "모두 정상동작 확인했고 좋음", Safari, the kept time and the proposals for mi-1 to mi-3 included (user, 2026-12-25).
 
 ### Checkpoint
 Stage 1 (accepted by the user, 2026-12-25, at the first judgment)
@@ -73,3 +75,5 @@ Finish (2026-12-25)
 - Please check: the date picker (시간, 시간 지우기, the calendar beside the window), whether another day keeps the time, the icon button in Safari.
 - Not checked: "Safari"; "Sign-out with the window open: I only read the code".
 - Lesson: a layout that changes with the focus or with the content loses the press that caused it → press, with a real mouse and a pause between down and up, right after typing; and page a calendar from one place.
+- Change asked for at Finish (2026-12-25): the two `×`; 시간 지우기 left the small window; the date shows after 오늘 and 일주일 뒤 too. Gate again: 4816 tests, then the focused ones after the last lines, lint, typecheck, build. Review: nothing to fix now; notes: the `×` answers up to the pill's end, a test for read-only → fixed; "a date in another year shows no year" (low, older) → mi-4.
+- mi-4 [Open]: a date in another year shows no year on its button (low, older) — fix: with the date formatter's next change (proposed).
