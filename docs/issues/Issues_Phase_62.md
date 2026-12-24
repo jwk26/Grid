@@ -67,7 +67,6 @@ Overnight run (user, 2026-12-24): while the user sleeps, a new session runs Task
 
 ### Log
 - A Sonnet 5.6 session started this task on 2026-12-24 and its work was discarded (user); the metadata probe passed on local Supabase Storage and the development R2 bucket.
-- Workflow note: `/run-task` ran on Sonnet against the header's Opus and only said so in one line; a session whose model differs from the Model Use Rule should stop before it writes anything.
 - Probe run again (2026-12-24, before this plan): local Storage and the development R2 bucket both return the metadata on a `HEAD`, and an overwrite replaces it or, without the header, drops it. No stop.
 - Work plan:
   - **Stage 1, database** (`User looks at or decides: none`): tests first in `backup-export.db.test.ts` (a `version`-only difference does not count; a content change in each of the five tables does; another account's does not) and `restore-account.db.test.ts` (a restored account has its file's fingerprint); then a migration that replaces only the body of `internal.account_fingerprint()`. Its time against the old body at 1 and 2 times the real account limits, from a script outside the repository.
@@ -95,3 +94,23 @@ Overnight run (user, 2026-12-24): while the user sleeps, a new session runs Task
 - Unresolved: none. Notes left, in the reviewers' words: "A backup run that fails after its upload can later read as `unchanged`" (low; a card position until the next change; the fix is a database change); "The abandoned comparison is not cancelled" (low; reads only); "The new database tests build file dates from the current UTC day, so a run across 00:00 UTC could fail" (low).
 - Lesson: a rule that skips a save was called safe in the document three times, and each review found a chain where it was not → run the real rule over chains of steps with a fake store before writing "never".
 - Review: work plan 2 (medium, fix now) → fixed | stage 1 none | stage 2 1 (medium, fix now) → text fixed, rule open as MI-1 | Finish 1 (medium, fix now) → fixed (text)
+
+## Close — 2026-12-24
+
+- Phase 62 closed through `/end-phase`. Tasks 296 and 297 accepted (user, 2026-12-24); the phase detail is in `docs/execution-plan/archive/phase-62.md`. `origin/main` stayed at the start's commit (`638d0e3d`), so nothing was merged in. Phase 61 is still open and merges second. Next.js: no advisory published since the start's reading (read again 2026-12-24).
+- Diff read against the plan and this ledger: no change without a reason in one of them. No difference found between the code and the plan or the canonical documents.
+- Conformance (PLANNING_STANDARD §6): no Blocking finding. The SQL checklist stands in both migration headers and holds; signatures, owners and grants stay; no new table or function; an `expert` review before each acceptance; every check of the §5.2 Phase 62 row was run. Advisory: none beyond the items below.
+- Items: MI-1 closed (user). Three low review notes that were not applied get a number and a target; the user's yes at the approval defers them.
+  - mi-1 [Deferred, on that yes]: a branch for an answer the database can no longer give (`supabase-store.ts`, Task 296 Finish 2) → the card family phase.
+  - mi-2 [Deferred, on that yes]: "A backup run that fails after its upload can later read as `unchanged`" (Task 297) → the next DB-lane phase that changes the backup function.
+  - mi-3 [Deferred, on that yes]: "The new database tests build file dates from the current UTC day, so a run across 00:00 UTC could fail" (Task 297) → the next phase that changes these suites.
+  - Not carried: "The abandoned comparison is not cancelled" (Task 297): it only reads, and the function's end stops it.
+- Lessons: both go to `LEARNINGS.md` (Testing). No new rule for `CLAUDE.md` or the planning standard.
+- Workflow findings to file: none.
+- Trial results to file (#8 and #16 as comments that leave the issue open: user, 2026-12-24):
+  - #8: worked in this phase. The Finish reviews found 1 medium `Fix now` of the task's own over two tasks (296: 0; 297: 1, a SCHEMA text that promised too much), against 5 over six in Phase 60; no defect after acceptance so far. Both tasks ran at effort high, so writing the code at medium was not tried here. Comment only: Phase 61 runs the same trial over five tasks at medium, and its close decides on closing the issue.
+  - #16: worked in this phase. The task sections are 6.0 and 7.8 KB (Phase 60: 19.3 KB on average), and neither Task 297 nor this close missed information. Comment only, for the same reason.
+  - #13: this phase's part, since Phase 61 is open. No decision changed a planned later phase; MI-1 only clarified a rule. This phase has no board scene. No rework came from an earlier bundle; two file entries of Task 296 were corrected at the start (one test file added, one map file taken out). The final judgment is Phase 61's close.
+  - #1: runs after the merge and before the cleanup.
+  - Holds #9 and #18: not met.
+- Close gate (2026-12-24, on `docs: close Phase 62`; this line is a ledger-only amend): `git diff --check` pass; `pnpm lint` 0 errors, 9 warnings (baseline); `pnpm typecheck` pass; `pnpm test` 4065 passed (233 files); `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1215 passed (51 files; no hold file before the reset).

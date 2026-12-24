@@ -180,7 +180,7 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Real-use basket and DB side line | `COMPLETED` (2026-12-13) | Phase 55 (Tasks 267–272, app lane) and Phase 56 (Tasks 274–275, db lane; Task 273 removed 2026-12-12) closed and archived (2026-12-13). |
 | Visual stage bundle 1 | `COMPLETED` (2026-12-20) | Phase 57 (Tasks 277–282, app lane) closed and archived (2026-12-20) beside Phase 58 (Tasks 283–284, db lane), closed and archived (2026-12-19); Phase 59 (Task 276) was not created (the Next.js advisory did not apply). The rest of the visual stage is in the [promotion map](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md), planned one bundle at a time. |
 | Visual stage bundle 2 | `COMPLETED` (2026-12-23) | Phase 60 (Tasks 285–290, app lane, no DB phase beside it) closed and archived (2026-12-23); no migration. |
-| Visual stage bundle 3 | `PLANNED` (2026-12-24) | Phase 61 (Tasks 291–295, app lane) and Phase 62 (Tasks 296–297, db lane) may both start; neither waits. The next bundle is planned by its own `/craft-docs`. |
+| Visual stage bundle 3 | `PLANNED` (2026-12-24) | Phase 61 (Tasks 291–295, app lane) beside Phase 62 (Tasks 296–297, db lane); neither waits. Phase 62 closed and archived (2026-12-24). The next bundle is planned by its own `/craft-docs`. |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
 | Data foundations | `COMPLETED` | Tasks 101–105A and authoritative command Tasks 120–126 are accepted and recorded in their phase archives. |
@@ -278,7 +278,7 @@ Visual stage bundle 2 (app lane):
 
 Visual stage bundle 3, side by side:
   291→292→293→294→295  Phase 61 (app lane)
-  296→297  Phase 62 (db lane)
+  296→297  Phase 62 (db lane; completed 2026-12-24)
 
 Retired Tasks 164/165 and 180–208 are not dependency nodes.
 Cross-phase arrows also require the preceding phase's actual Final Close/main
@@ -328,7 +328,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 59 | app | Only if needed | [Next.js security release](#phase-59--nextjs-security-release-only-if-needed) | 276 | Not created: the advisory read at `/run-phase 57` (2026-12-18) did not apply (Phase 57 ledger header); it exists only for a later applying high or critical advisory. |
 | Phase 60 | app | Completed | [Visual stage bundle 2: menus, the Grid keyboard, Move to Trash with Undo, edit mode retired](execution-plan/archive/phase-60.md) | 285–290 | Accepted and archived (2026-12-23); no migration; ISSUE-19-01, Phase 51 mi-1, Phase 57 mi-5 and mi-10 closed; mi-1 to mi-3, mi-6, mi-9, mi-14, mi-16 to mi-18, mi-24, mi-26, mi-29, mi-32 to mi-35 and mi-37 to mi-41 carried in `Issues_Deferred.md`. Trial #8 adopted (user, 2026-12-23); #13 and #14 in the ledger's Close. |
 | Phase 61 | app | Planned | [Visual stage bundle 3: the launcher, quick add, create toasts, the deepest-level notice](#phase-61--launcher-and-quick-add) | 291–295 | Waits for none; may start now, beside Phase 62. No migration. |
-| Phase 62 | db | Planned | [Built-in Nodes off the Grid, and the pre-restore skip](#phase-62--built-in-nodes-off-the-grid-and-the-pre-restore-skip) | 296–297 | Waits for none; may start now, beside Phase 61. Two migrations and the backup function at the close. |
+| Phase 62 | db | Completed | [Built-in Nodes off the Grid, and the pre-restore skip](execution-plan/archive/phase-62.md) | 296–297 | Accepted and archived (2026-12-24); two migrations and the backup function on production at the close; MI-1 closed; mi-1 to mi-3 carried in `Issues_Deferred.md`. |
 
 ## Theme Realization Task Sets
 
@@ -1836,148 +1836,15 @@ comparisons; the user's stage judgment.
 
 **Commit message:** `feat(grid): quick add's ways out and the deepest-level notice`.
 
-## Phase 62 — Built-in Nodes off the Grid, and the pre-restore skip
+## Phase 62 — Completed / Archived
 
-DB lane, branch `phase-62/built-in-off-grid`, beside Phase 61. The Inbox and
-Archive Nodes leave every Grid and live in the sidebar only; a restore writes no
-pre-restore file that a kept backup already holds. One migration for each task
-and one Edge Function deploy, at the close.
-
-**Task order:** 296 → 297 (independent; one production close carries both).
-
-### Shared rules for every Phase 62 task
-
-- **Gates:** the full CLAUDE.md gate, `pnpm test:db` and `pnpm check:edge`
-  included, on every task.
-- **SQL and Edge Function:** the SQL function checklist (PLANNING_STANDARD §6),
-  cross-account and concurrency tests, refusal tests that send the refused
-  request, and an `expert` review before acceptance. Both tasks replace function
-  bodies only; signatures, owners and grants stay.
-- **Expand:** the code on `main` before this phase, open tabs and a rollback run
-  on the new schema: they already leave hidden system Nodes off the Grid; their
-  sidebar draws those entries dimmed until the new code is there.
-- **Local Supabase:** the CLAUDE.md rules and the hold file above.
-- **Checks:** one user look (PLANNING_STANDARD §5.2), in Task 296.
-- **Production close** (CLAUDE.md §Workflow Production and Backup; the steps of
-  the Phase 56 and 58 closes): after the user's approval, between 00:00 and 16:30
-  UTC, early in that window: (1) confirm the previous 17:00 UTC run succeeded for
-  every backup target and record the kept date; (2) run
-  `internal.dispatch_backups()` once and confirm every target succeeded; (3) the
-  migrations (`db push --skip-vault`), then the Security Advisor read (no new
-  result expected); (4) the backup function (`secrets list` names and digests
-  unchanged); (5) `internal.dispatch_backups()` once more: every target succeeds
-  and gets a new file of today's date, since the fingerprint rule changed, and a
-  `HEAD` with the read-only token shows the fingerprint on it (the
-  command is prepared before the window from the `Metadata` step of
-  `s3-check.mjs`; a target that answers `unchanged`, because a backup ran between
-  steps 3 and 4, first gets a small edit and a second dispatch); if not, the
-  previous function is deployed again and the close stops for the user; then the
-  merge, without delay, since the sidebar entries look dimmed until it deploys.
-  The changed restore path itself is not run on production: a failed metadata
-  read falls back to a save, and the ledger records that it was not. After the
-  merge, a
-  short check signed in: Home without the two cards, the sidebar entries at full
-  strength, both pages open, no console error. The ledger records each step's
-  time, counts and result.
-
-### Task 296: [x] The built-in Nodes leave the Grid
-
-**Files and actions:**
-- A new migration: `ensure_account()` (its latest body, in
-  `20261046000000_favorites.sql`) by SCHEMA Account preparation step 2, "From
-  Phase 62"; no cell picked for a system Node, the seed step and the locks as
-  they are.
-- `supabase/tests/`: `ensure-account.db.test.ts` (a new account; an existing one
-  with both cards on the Grid, hidden with `version` + 1, `x`, `y` and `mtime`
-  kept; one hidden already, nothing written; a trashed and an archived system
-  Node, active and hidden after one write; a full L0 Grid, where both are still created; a second call; two
-  concurrent calls; another account untouched), `demo-seed.db.test.ts` (every
-  seed row in its own cell), `dev-seed.db.test.ts`, and a restore of a file with
-  visible system Nodes followed by `ensure_account()`; a create into a freed cell;
-  `update-node.db.test.ts` ("showing a hidden system Node" expects the Archive at
-  1,0, which is free from now on).
-- `supabase/seed.sql`: `dev.seed_fixture()` hides the system Nodes; the
-  `scripts/dev-fixtures/` headers where they name the cards.
-- `src/components/layout/sidebar.tsx` and test: a built-in entry has one look,
-  without the dimming and the dashed edge.
-
-**Dependencies:** this phase's lifecycle gate.
-
-**Authority:** SCHEMA nodes (`hiddenFromGrid`, Default System Nodes), Account
-preparation, Hook 4, Hook 8; SPEC Architecture Decision 15, System Node Routing;
-mockup DECISION "Built-in Nodes in the sidebar only" (user, 2026-11-22).
-
-**Visual reference:** none on the board to compare (the sidebar's redraw is its
-own phase). The user looks at two screens at 1920×960: Home with its projects and
-no built-in card, and Home of a new signed-in account, which is empty from now on
-and therefore shows the old hint Work · Personal · Hobbies for the first time (SPEC
-Route `/`, Onboarding; the first-visit guide phase rewrites it). Proposal: leave
-the hint until that phase; the user decides at this stop.
-
-**Observable acceptance:** after signing in, Home shows no Inbox or Archive card
-and their two cells take a drop or a create; both sidebar entries look like the
-others and open their pages; the same after a reload, for a new guest (the demo
-projects in their own cells) and after restoring a backup made while the cards
-were on the Grid.
-
-**Verification:** gate; the database tests above; the sidebar test; the previous
-`main` run once against the migrated local database (Home loads without the
-cards, both pages open, a drop into a freed cell works); the agent's
-isolated-browser checks of each observable line, of the Ideas page's Explorer and
-placement on Home, and of an open tab whose snapshot still holds the cards (a drag
-of one, then a refetch); the user's look.
-
-**Commit message:** `feat(db): keep the built-in Nodes off the Grid`.
-
-### Task 297: [x] Skip a pre-restore save that a backup already holds
-
-**Files and actions:**
-- First, a probe: a `PUT` with `x-amz-meta-fingerprint` and a `HEAD` that returns
-  it, on local Supabase Storage and on the development R2 bucket. If either drops
-  it, stop and report; the fallback on record is one small index object beside
-  `identity.json`.
-- A new migration: `internal.account_fingerprint()` without each row's `version`
-  (SCHEMA Account backup, Fingerprint); its grants and callers unchanged. Its time
-  is measured at the account limits against the old one.
-- `supabase/functions/_shared/`: a pure rule for "a kept file holds this state"
-  (pre-restore files, and daily files of an earlier UTC date that `planPrune`
-  still keeps with today's and tomorrow's dates added), `run.ts` (the
-  export's own fingerprint goes with the file) and `restore-run.ts` (compare
-  first; on a match no export, no upload and no prune, the expected fingerprint
-  being the one that matched; `saving` still sent; any failed read means save),
-  with tests.
-- `supabase/functions/backup/s3.ts` and `index.ts`: metadata on `put`, and a
-  metadata read of the account's listed files, at most 17 (7 daily, 4 weekly, 5
-  pre-restore and the chosen file).
-- `supabase/tests/`: the fingerprint (a restored account equals its file's; a
-  `version`-only difference does not count; each kind of content change does;
-  other accounts), `restore-function.db.test.ts` and `backup-function.db.test.ts`
-  through the local function.
-
-**Dependencies:** Task 296.
-
-**Authority:** SCHEMA Account backup (Fingerprint, Retention, Restore step 3, the
-function's restore call); SPEC Account backup (Restore, from Phase 62);
-Korean-first DECISION "Restore: skip a pre-restore save" with its two notes of
-2026-12-24.
-
-**Observable acceptance:** on local Supabase, an account changed since its last
-backup is restored from an older daily file: the list gains one `Before restore`
-entry; restoring another file next (the check moves the 10-minute limit back, as
-`restore-function.db.test.ts` does) adds none, and choosing the first entry
-brings the changed state back; an account whose state equals today's file still
-gets its entry; a backup made before this task, without metadata, leads to a save
-as before.
-
-**Verification:** gate, `pnpm check:edge` included; the unit tests (a match with a
-pre-restore file, with an earlier daily file, with today's file, with an older
-daily file that the next prune removes, before and after today's file exists, no
-metadata, a failed listing, a failed metadata read, a write between the comparison and the
-restore ending in `account_changed`); the database tests above; two restores in a
-row through the running app with the network log read; `pnpm check:restore`'s
-comparison run against a local backup; the `expert` review.
-
-**Commit message:** `feat(backup): skip a pre-restore save that a backup already holds`.
+Built-in Nodes and pre-restore skip Tasks 296–297 are accepted (2026-12-24);
+their task contracts and completion-time scope are in
+[the Phase 62 archive](execution-plan/archive/phase-62.md). The Inbox and
+Archive Nodes are on no Grid and live in the sidebar only; a restore writes no
+pre-restore file when a kept backup already holds the same state. Two
+migrations and the backup function reach production at the close (ledger,
+Close). Deferred: mi-1 to mi-3 (rows in `Issues_Deferred.md`).
 
 ## Phases 36–40 — Retired
 
@@ -2099,16 +1966,16 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** Phase 61 / Task 291 (app lane) and Phase 62 / Task 296 (db lane), side by side. Bundle 4 (from PROMOTION_MAP phase 4, the create and edit dialog) is planned by its own `/craft-docs`. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
+- **Next planned implementation phase/task:** Phase 61 (app lane, Tasks 291–295; Phase 62 beside it closed 2026-12-24). Bundle 4 (from PROMOTION_MAP phase 4, the create and edit dialog) is planned by its own `/craft-docs`. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
 - **Next unallocated numbers:** Phase 63 / Task 298. Phases 42–62 and
   Tasks 213–297 are allocated (Phase 59 and Task 276 conditional, not
   created; Task 273 removed);
   retired Phases 36–40 and Tasks 180–208 keep their numbers; none may be
   reused for another meaning.
-- Graph reconciliation: 163 accepted tasks (101–163 plus 105A, 166–172, 171A,
+- Graph reconciliation: 165 accepted tasks (101–163 plus 105A, 166–172, 171A,
   173–179 plus 176A and 179A, 209–212, 213–240 plus 238A, 241–244, 245–250
   plus 245A, 251–254, 255–259, 260–264, 265–266, 267–272, 274–275,
-  277–282, 283–284 and 285–290), thirty completed archives (Phases 23–31, 34, 35, 41–58, 60), two historical unaccepted transfer records
+  277–282, 283–284, 285–290 and 296–297), thirty-one completed archives (Phases 23–31, 34, 35, 41–58, 60, 62), two historical unaccepted transfer records
   (164/165), 29 retired tasks (180–208) in retired Phases 36–40, and two reserved
   phases (32–33).
 - This amendment and C05/C06/flow review are accepted under their exact-artifact
