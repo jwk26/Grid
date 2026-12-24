@@ -1700,7 +1700,7 @@ comparisons.
   signed in: the launcher's rows show the new icons, an idea is saved and its toast's
   보기 opens it, no console error.
 
-### Task 300: [ ] A lint rule for the hook boundary
+### Task 300: [x] A lint rule for the hook boundary
 
 **Files and actions:**
 - `eslint.config.mjs`: `src/components`, `src/app` and `src/stores` may import only
