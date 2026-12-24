@@ -1374,7 +1374,6 @@ describe("GridRuntime", () => {
       vi.mocked(findNearestEmptyCell).mockReturnValue(null);
     }
 
-    const NO_ROOM = "Move or delete an item to make room.";
 
     it("keeps the Node dialog open with the reason for Home at L0, without a toast", async () => {
       await mockFullGrid();

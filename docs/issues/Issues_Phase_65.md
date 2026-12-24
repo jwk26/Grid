@@ -89,8 +89,8 @@ Finish (2026-12-25)
 
 ### Current state
 - Status: In Progress
-- Next: the reviews of stages 2 and 3 (both built and committed), their fixes, then Finish
-- Open: mi-2
+- Next: the Finish review, its fixes, the checkpoint
+- Open: mi-2, mi-12
 
 ### Log
 - Work plan:
@@ -110,6 +110,7 @@ Finish (2026-12-25)
 - Decision: when the deadline question comes at 만들기 or 저장 itself, 상위 마감일 늦추기 goes on with the save, and 취소 only returns to the window (user, 2026-12-25). Reflected in SPEC, A deadline later than the parent's.
 - Trial #21 (hold): followed `unattended.md`; one task in the night.
 - Standstill: a usage limit stopped the run from 02:58 to 04:15 (2026-12-25), in stage 1.
+- mi-12 [Open]: `deepest-notice.test.tsx` "shows on the Grid of a level 2 Node, with the focus on 확인" passed its 5 seconds once, while two test shards, lint and typecheck ran together; it passes alone and in the same shard run again (low, tests) — cause: the first import of the file under load (unconfirmed) — proposed: leave, and run it again when it happens.
 - Review (stage 1): 1 a full parent told twice, once with "try again" (medium, fix now) → fixed; 2 a save that could not be confirmed told as failed when its Grid went away (medium, fix now) → fixed; 3 `Esc` from the list itself lost the focus (medium, fix now) → fixed; notes: `⌘Enter` during a search [proposal], the list across the kinds, the order of two reads → fixed; "After a refusal because the chosen parent went away, the list opens but the focus stays in the title" (low) → open.
 - Review (stage 2): 1 a long project name pushed both buttons of the question out of the card (high, fix now) → fixed; 2 a question opened again while the last one fades out left the keys to what lies behind (medium, fix now) → fixed, in the question before text is lost too; 3 a lost create whose Grid went away closed without a word (medium, fix now) → fixed; notes: a question that came back by itself, a typed time left by 취소 → fixed; "emptying the hour with `Backspace` also drops the minute" (low) → open, as planned.
 - Review (stage 3): 1 two questions stacked when the window was left with the time window open (medium, fix now) → fixed; 2 after Back and Forward the focus was nowhere once it closed (medium, fix now) → fixed; 3 a double click on `×` or 취소 acted on the page behind (medium, fix now) → fixed; notes: a press beside any question took the focus off its button (low, older) → fixed in the shared alert; the `+` in SPEC Closing → added; "A toast's 열기 may go on without an answer" when the Grid goes away meanwhile (low, from the code) → open.
