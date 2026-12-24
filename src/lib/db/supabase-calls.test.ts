@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  callCreateBit,
+  callCreateNode,
   callEnsureAccount,
   callUpdateNode,
   fetchSnapshotValue,
@@ -20,6 +22,25 @@ describe("supabase calls", () => {
       p_id: "id-1",
       p_changes: { x: 3, deadline_all_day: true },
     });
+  });
+
+  it("p_extend_parent is a key only when it is given", async () => {
+    const { client, rpc } = clientWith({ data: { status: "applied", result: null, changes: {} }, error: null });
+    const values = {} as never;
+    await callUpdateNode(client, "id-1", { x: 3 });
+    await callUpdateNode(client, "id-1", { x: 3 }, false);
+    await callCreateNode(client, "id-1", values);
+    await callCreateNode(client, "id-1", values, true);
+    await callCreateBit(client, "id-1", values);
+    await callCreateBit(client, "id-1", values, true);
+    expect((rpc.mock.calls as unknown[][]).map(([name, args]) => [name, args])).toStrictEqual([
+      ["update_node", { p_id: "id-1", p_changes: { x: 3 } }],
+      ["update_node", { p_id: "id-1", p_changes: { x: 3 }, p_extend_parent: false }],
+      ["create_node", { p_id: "id-1", p_values: {} }],
+      ["create_node", { p_id: "id-1", p_values: {}, p_extend_parent: true }],
+      ["create_bit", { p_id: "id-1", p_values: {} }],
+      ["create_bit", { p_id: "id-1", p_values: {}, p_extend_parent: true }],
+    ]);
   });
 
   it("returns the envelope as sent by the server", async () => {

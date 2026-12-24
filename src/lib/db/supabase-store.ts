@@ -545,6 +545,8 @@ export function createSupabaseStore(
     return isKept(snapshot.getBase());
   };
 
+  // Only the item's own row counts. An extended parent (Hook 2) is not among the effects: it is
+  // written in the item's transaction, and somebody may have changed it again since.
   const effectsKept = (effects: readonly PendingEffect[]) => (current: AccountView): boolean =>
     effects.every((effect) => {
       const row = current[effect.table].get(effect.kind === "create" ? effect.record.id : effect.id) as
@@ -573,7 +575,8 @@ export function createSupabaseStore(
   // SPEC §Write feel) and the view returns to the base on a refusal or an error; without them it
   // is a command and the view waits for the answer (group 3). The chain `key` is the same either way.
   // `failure` names what to tell the feedback layer when the shown change is rolled back: once,
-  // here, so no caller reports it again. A deadline conflict is not reported (its dialog shows it).
+  // here, so no caller reports it again; without it (`report: false`) the caller tells everything. A
+  // deadline conflict is told like any refusal, unless the caller shows it (`conflictDialog`).
   // `isKept` gives a command with nothing shown its own verdict after an unknown outcome (a restore
   // or a promotion, Phase 60); a command without one throws at once.
   const send = async (
@@ -703,7 +706,7 @@ export function createSupabaseStore(
       };
       const envelope = await send(
         `nodes:${id}`,
-        (c) => callCreateNode(c, id, nodeCreateToRow(parsed)),
+        (c) => callCreateNode(c, id, nodeCreateToRow(parsed), options?.extendParent),
         nodeAbout(id),
         [{ kind: "create", table: "nodes", record }],
         createFailure(parsed.title, options),
@@ -716,12 +719,15 @@ export function createSupabaseStore(
       const parsed = updateNodeSchema.parse(data);
       // A moved Node's own level follows its new parent; its descendants' levels come with the answer.
       const shown = parsed.parentId === undefined ? parsed : { ...parsed, level: levelOfParent(parsed.parentId) };
+      const extend = options?.parentDeadline === undefined ? undefined : options.parentDeadline === "extend";
       await send(
         `nodes:${id}`,
-        (c) => callUpdateNode(c, id, parsed),
+        (c) => callUpdateNode(c, id, parsed, extend),
         nodeAbout(id),
         patchEffect("nodes", id, shown),
-        options?.report === false ? null : failureOf(editKind(parsed, false), "nodes", id),
+        options?.report === false ? null : failureOf(editKind(parsed, extend === true), "nodes", id),
+        undefined,
+        options?.language,
       );
     },
     softDeleteNode: async (id) => {
@@ -787,7 +793,7 @@ export function createSupabaseStore(
       };
       const envelope = await send(
         `bits:${id}`,
-        (c) => callCreateBit(c, id, bitCreateToRow(parsed)),
+        (c) => callCreateBit(c, id, bitCreateToRow(parsed), options?.extendParent),
         bitAbout(id),
         [{ kind: "create", table: "bits", record }],
         createFailure(parsed.title, options),
@@ -803,10 +809,14 @@ export function createSupabaseStore(
         (c) => callUpdateBit(c, id, bitPatchToRow(parsed), options?.extendParent === true),
         bitAbout(id),
         patchEffect("bits", id, parsed),
-        {
-          ...failureOf(editKind(parsed, options?.extendParent === true), "bits", id),
-          ...(options?.conflictDialog ? { conflictDialog: true } : {}),
-        },
+        options?.report === false
+          ? null
+          : {
+              ...failureOf(editKind(parsed, options?.extendParent === true), "bits", id),
+              ...(options?.conflictDialog ? { conflictDialog: true } : {}),
+            },
+        undefined,
+        options?.language,
       );
     },
     softDeleteBit: async (id) => {
@@ -847,6 +857,8 @@ export function createSupabaseStore(
         chunkAbout(id),
         [{ kind: "create", table: "chunks", record }],
         createFailure(parsed.title, options),
+        undefined,
+        options?.language,
       );
       return chunkFromRow(upserted(envelope, "chunks", id) as never);
     },

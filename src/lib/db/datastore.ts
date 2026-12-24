@@ -259,6 +259,22 @@ export type ReportOption = Readonly<{
   language?: Language;
 }>;
 
+/**
+ * A create (SCHEMA Hook 2, "From Phase 63"). `extendParent`: the parent Node gets the item's
+ * deadline when that is later, in the same call; without it such a create is refused with a
+ * `DeadlineConflictError`. `id`: the caller picks the id, so it can name the item before the answer.
+ */
+export type CreateItemOption = ReportOption & Pick<ExtendParentOption, "extendParent"> & Readonly<{ id?: string }>;
+
+/**
+ * What a Node's update does about its parent Node's deadline. Left out, it is not looked at (the
+ * breadcrumb's date, a move by drag), so from Phase 65 an edit window always passes one of the
+ * two. `refuse`: a `DeadlineConflictError`, for a window that asks, with `report: false`.
+ * `extend`: the parent gets the Node's deadline in the same call. Either counts only when the call
+ * changes the deadline or the parent, so a Node that is already later can still be renamed.
+ */
+export type UpdateNodeOption = ReportOption & Readonly<{ parentDeadline?: "refuse" | "extend" }>;
+
 export interface DataStore {
   /**
    * Re-runs `read` against this store on every data change and emits each
@@ -270,8 +286,8 @@ export interface DataStore {
   getNode(id: string): Promise<Node | undefined>;
   getNodes(parentId: string | null): Promise<Node[]>;
   /** `options.report: false`: the caller shows a refusal itself (a create dialog), so the store reports none. */
-  createNode(data: CreateNode, options?: ReportOption & { id?: string }): Promise<Node>;
-  updateNode(id: string, data: UpdateNode, options?: ReportOption): Promise<void>;
+  createNode(data: CreateNode, options?: CreateItemOption): Promise<Node>;
+  updateNode(id: string, data: UpdateNode, options?: UpdateNodeOption): Promise<void>;
   softDeleteNode(id: string): Promise<void>;
   restoreNode(id: string): Promise<void>;
   hardDeleteNode(id: string): Promise<AggregateHardDeleteResult>;
@@ -287,8 +303,8 @@ export interface DataStore {
   getBitsForNode(nodeId: string): Promise<Bit[]>;
   getAllActiveBits(): Promise<Bit[]>;
   /** `options.id`: the caller picks the id, so it can register it before the new Bit shows (Inbox capture). */
-  createBit(data: CreateBit, options?: ReportOption & { id?: string }): Promise<Bit>;
-  updateBit(id: string, data: UpdateBit, options?: ExtendParentOption): Promise<void>;
+  createBit(data: CreateBit, options?: CreateItemOption): Promise<Bit>;
+  updateBit(id: string, data: UpdateBit, options?: ExtendParentOption & ReportOption): Promise<void>;
   softDeleteBit(id: string): Promise<void>;
   restoreBit(id: string): Promise<void>;
   hardDeleteBit(id: string): Promise<AggregateHardDeleteResult>;

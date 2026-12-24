@@ -16,12 +16,15 @@ const NOW = Date.now();
 const GREEN = "hsl(120, 60%, 40%)";
 
 let client: GriddoSupabaseClient;
+// The same account in another tab: its calls are not counted and do not reach `snapshot`.
+let otherTab: GriddoSupabaseClient;
 let snapshot: SnapshotStore;
 let store: ReturnType<typeof createSupabaseStore>;
 const calls: string[] = [];
 
 beforeAll(async () => {
   const user = await createTestUser("store");
+  otherTab = (await signedInClient(user)) as unknown as GriddoSupabaseClient;
   const raw = await signedInClient(user);
   const original = raw.rpc.bind(raw);
   (raw as unknown as { rpc: unknown }).rpc = (name: string, args?: object) => {
@@ -141,6 +144,51 @@ describe("Supabase store: ordinary writes", () => {
     await store.updateNode(node.id, { deadline: null });
     await oneCall("updateChunk", () => store.updateChunk(chunk.id, { time: NOW + 5 * DAY }, { extendParent: true }));
     expect((await store.getBit(bit.id))?.deadline).toBe(NOW + 5 * DAY);
+  });
+
+  it("a create and a project's edit extend the parent in one request; without that they are refused (Task 299)", async () => {
+    const parent = await store.createNode(nodeData(13, { deadline: NOW + DAY }));
+    const parentOf = async () => (await store.getNode(parent.id))!;
+    const before = (await parentOf()).version;
+    // Extended, the parent has the item's date and one version more.
+    const task = await oneCall("createBit", () =>
+      store.createBit(bitData(parent.id, 0, { deadline: NOW + 2 * DAY }), { extendParent: true }),
+    );
+    expect(task.deadline).toBe(NOW + 2 * DAY);
+    expect(await parentOf()).toMatchObject({ deadline: NOW + 2 * DAY, version: before + 1 });
+    const inner = { parentId: parent.id, level: 1, y: 1 };
+    const project = await oneCall("createNode", () =>
+      store.createNode(nodeData(1, { ...inner, deadline: NOW + 3 * DAY }), { extendParent: true }),
+    );
+    expect(await parentOf()).toMatchObject({ deadline: NOW + 3 * DAY, version: before + 2 });
+    await oneCall("updateNode", () =>
+      store.updateNode(project.id, { deadline: NOW + 4 * DAY, deadlineAllDay: true }, { parentDeadline: "extend" }),
+    );
+    expect((await store.getNode(project.id))?.deadline).toBe(NOW + 4 * DAY);
+    expect(await parentOf()).toMatchObject({ deadline: NOW + 4 * DAY, deadlineAllDay: true, version: before + 3 });
+
+    // The parent's date is moved in another tab, which this snapshot does not know: each refusal
+    // brings its present row.
+    const elsewhere = async (deadline: number) => {
+      const { error } = await otherTab.rpc("update_node", { p_id: parent.id, p_changes: { deadline } });
+      expect(error).toBeNull();
+    };
+    const refusals: Array<[keyof typeof WRITE_FUNCTION, () => Promise<unknown>]> = [
+      ["createBit", () => store.createBit(bitData(parent.id, 1, { deadline: NOW + 9 * DAY }))],
+      ["createNode", () => store.createNode(nodeData(2, { ...inner, deadline: NOW + 9 * DAY }))],
+      ["updateNode", () => store.updateNode(project.id, { deadline: NOW + 9 * DAY }, { parentDeadline: "refuse" })],
+    ];
+    for (const [index, [method, run]] of refusals.entries()) {
+      const present = NOW + (5 + index) * DAY;
+      await elsewhere(present);
+      expect((await parentOf()).deadline).not.toBe(present);
+      await oneCall(method, () => expect(run()).rejects.toBeInstanceOf(DeadlineConflictError));
+      expect((await parentOf()).deadline).toBe(present);
+    }
+
+    // Left out, the parent's deadline is not looked at, as before.
+    await oneCall("updateNode", () => store.updateNode(project.id, { deadline: NOW + 9 * DAY }));
+    expect((await parentOf()).deadline).toBe(NOW + 7 * DAY);
   });
 
   it("lifecycle: trash, restore, archive, unarchive, hard delete, Empty Trash, cleanup", async () => {

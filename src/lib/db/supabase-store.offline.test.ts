@@ -12,6 +12,7 @@ import { dropReportedFailure } from "@/lib/db/write-failure";
 
 const USER = "00000000-0000-4000-8000-0000000000aa";
 const NODE = "00000000-0000-4000-8000-000000000001";
+const BIT = "00000000-0000-4000-8000-000000000002";
 
 async function setup(offline: boolean) {
   const rpc = vi.fn(async () => ({ data: null, error: null, status: 200 }));
@@ -79,6 +80,30 @@ describe("the offline write gate", () => {
     expect(s.reportOffline.mock.calls).toEqual([["ko"]]);
     await expect(s.store.updateNode(NODE, { x: 3, y: 3 })).rejects.toBeInstanceOf(WriteOfflineError);
     expect(s.reportOffline.mock.calls).toEqual([["ko"], [undefined]]);
+  });
+
+  it.each([
+    ["a Node's edit", (s: Awaited<ReturnType<typeof setup>>) => s.store.updateNode(NODE, { x: 3, y: 3 }, { report: false, language: "ko" })],
+    ["a Bit's edit", (s: Awaited<ReturnType<typeof setup>>) => s.store.updateBit(BIT, { x: 3, y: 3 }, { report: false, language: "ko" })],
+    [
+      "a new Bit",
+      (s: Awaited<ReturnType<typeof setup>>) =>
+        s.store.createBit(
+          { parentId: NODE, title: "B", description: "", icon: "Box", priority: null, deadline: null, deadlineAllDay: false, x: 1, y: 1 },
+          { report: false, language: "ko" },
+        ),
+    ],
+    [
+      "a new Chunk",
+      (s: Awaited<ReturnType<typeof setup>>) =>
+        s.store.createChunk({ parentId: BIT, title: "C", description: "", time: null, timeAllDay: false, order: 0 }, { report: false, language: "ko" }),
+    ],
+  ])("%s with report off asks for the one offline toast in its language", async (_name, run) => {
+    const s = await setup(true);
+    await expect(run(s)).rejects.toBeInstanceOf(WriteOfflineError);
+    expect(s.reportOffline.mock.calls).toEqual([["ko"]]);
+    expect(s.reportFailure).not.toHaveBeenCalled();
+    expect(s.rpc).not.toHaveBeenCalled();
   });
 
   it("the hourly Trash cleanup skips silently", async () => {

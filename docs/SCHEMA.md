@@ -1512,7 +1512,13 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   whose retry succeeds (`expert` reviews, 2026-10-31 and 2026-12-24).
 - **Order.** A function that needs several locks takes the advisory lock first,
   then row locks in a fixed order (Nodes ordered by id, then Bits, then
-  Chunks), so two functions cannot deadlock.
+  Chunks), so two functions cannot deadlock on their first pass; a function
+  that finds new rows after a wait and locks them beside the first ones, or
+  writes a row that it did not lock first, can in rare cases, and Postgres then
+  ends one call. A field edit of `update_node()`
+  that locks the parent too (Phase 63, Hook 2) keeps to it when the Node moved
+  meanwhile: it rolls back the block that took its first locks, which lets them
+  go, before it locks the Node with its new parent.
 - **Restore** (Phase 53). `restore_account()` takes the L0 advisory lock,
   then its staging row `for update`, then every Node of the account by id, then every Bit, and only then
   computes the fingerprint again ([Account backup](#account-backup)). Chunk
@@ -2084,7 +2090,7 @@ Hard rule: **a child's deadline/time cannot exceed its parent's deadline.** Enfo
      | `update_bit()` (since Phase 43) | the same, when the call changes the deadline or the parent | the Bit is changed and its Node, the new one when it moves, gets its deadline |
      | `update_node()` | left out (`null`): the parent's deadline is not looked at, as before (the breadcrumb's date, a move by drag); `false`: `rejected` with `deadline_exceeds_parent` when the call changes the deadline or the parent | the Node is changed and its parent Node, the new one when it moves, gets its deadline |
 
-   - The extension sets the parent's `deadline` and `deadline_all_day` to the child's, raises the parent's `version` by one, and its complete row is in `changes`. With `true` and a deadline that fits, the parent is left alone but for Hook 1. A Node on Home has no parent and the argument does nothing there. `update_node()`, whose field edit locks only its own row, locks the parent with it when the argument is given and the deadline changes, in one statement ordered by id ([Locks](#locks)); a Node that moved while the call waited has its lock set settled again, as in `update_bit()`. A refusal with `deadline_exceeds_parent` returns the parent's present row in `changes`, for a field edit too, since the question names its date. A trashed or archived parent of an item that stays in it is extended like any other, as `update_bit()` does.
+   - The extension sets the parent's `deadline` and `deadline_all_day` to the child's, raises the parent's `version` by one, and its complete row is in `changes`. With `true` and a deadline that fits, the parent is left alone but for Hook 1. A Node on Home has no parent and the argument does nothing there. `update_node()`, whose field edit locks only its own row, locks the parent with it when the argument is given with a `deadline` or `deadline_all_day` key, in one statement ordered by id ([Locks](#locks)); a Node that moved while the call waited has its lock set settled again, as in `update_bit()`, but the first locks are let go before the next try. A refusal with `deadline_exceeds_parent` returns the parent's present row in `changes`, for a field edit too, since the question names its date. A trashed or archived parent of an item that stays in it is extended like any other, as `update_bit()` does.
    - Only the direct parent is extended. When that makes it later than its own parent, nothing is refused and nothing asks: that parent is not read (user, 2026-12-24).
    - **Nodes** (user, 2026-12-24): a Node's deadline is held to its parent Node's when it is created, as before, and from Phase 65 when it is edited in its window. The breadcrumb's date and a move do not check it.
    - The Calendar answer (`update_chunk()` extending the Bit) sets the Bit's `deadline_all_day` to the Chunk's `time_all_day` together with `deadline`. An extension that does not fit the Bit's Node is `rejected` with `deadline_exceeds_parent` (`table: "nodes"`), and nothing is written (user, 2026-10-25).

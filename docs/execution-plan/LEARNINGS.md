@@ -229,6 +229,10 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **Run a "skip" rule over chains of steps before writing "never".** The document called the skipped pre-restore save safe three times, and each review found a chain of restores where the saved state was lost → drive the real rule through several steps in a row with a fake store, the prune and the change of day included. *(Phase 62, Task 297)*
 
+**A fake server that always gives the same answer passes though the argument was never sent.** Let the fake decide by the argument it really gets, and keep its commit and its answer as two steps, so that a refetch can come between them. *(Phase 63, Task 299)*
+
+**Several calls in one test transaction are not several requests.** The second write of a row in the same transaction checks its foreign key again and locks the parent, so a lock test saw a lock that no single call takes → give each call its own transaction when a test looks at locks. *(Phase 63, Task 298)*
+
 ---
 
 ## Supabase / Postgres
@@ -252,6 +256,8 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **`timestamp without time zone` read through `pg` in Node comes out in the Mac's local time.** `cron.job_run_details` times read 9 hours early (KST); compare cron windows in UTC. *(Phase 53, Task 264)*
 
 **A deferrable unique constraint breaks every bare `ON CONFLICT` on its table.** A bare `on conflict do nothing` takes all unique constraints as arbiters and fails with "ON CONFLICT does not support deferrable unique constraints"; `ensure_account()`'s System Node insert did, after `nodes.favorite_order` got its deferrable constraint. Search the catalog (`pg_proc.prosrc`) for `on conflict` before adding one, and name the conflict target. *(Phase 56, Task 274 MI-1)*
+
+**A `for update` that waited on a row deleted and inserted again with the same id locks nothing and says nothing.** `restore_account()` replaces rows that way, so a call that waited on it goes on without its lock → take the ids that the lock statement returns, not the ids asked for, and count them. *(Phase 63, Task 298)*
 
 ---
 
