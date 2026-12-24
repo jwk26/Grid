@@ -163,3 +163,29 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 - Not checked: "Safari and Firefox: ... the installed Playwright has no matching browsers"; "a real full project" dimmed in the parent list; "the new colours only in the Node pool, not on scheduled projects in the week or month view"; "the picker inside a real popover over a dialog" (Task 303).
 - Lesson: an entry of the comparison map that pairs only the outer box lets a wrong colour or drawing inside it pass → give the inner element its own entry before the first run.
 - Review: Finish 1 mi-3 leaves out the Home cards (medium, note) → entry widened | 2 mi-4 is more than two icons (low, note) → entry widened | 3 cyan rows in a headless picture (low, note) → open, above | fix 1 three lines of this Checkpoint were out of date (low, note) → fixed | fix 2 "strong greens now come out lime", 구독 and 후속 of the demo (low, note) → stays: it follows from the weight, and was on the user's sheet
+
+## Task 302 — The idea window
+
+### Current state
+- Status: In Progress
+- Next: stage 1, the parts and the words
+- Open: mi-5, mi-6
+
+### Log
+- Work plan (reviewed by `expert`; its 4 fix-now items are in it):
+  1. **The parts and the words.** User looks at or decides: none.
+     - `src/components/ui/reason-line.tsx` (the refusal line: `!` and the text in the danger colour, announced) and `discard-question.tsx` (the alert that quick add has today, with its words, its answers and its place for the focus given by the caller). `quick-add-field.tsx` uses it, with its own words and unchanged behavior. A specimen of each in the catalog.
+     - `create-refusal.ts`: the idea window's line in the device language: the account limit 만들기-94, unsettled 알림-16, any other 만들기-97. `copy/feedback.ts` and a new `copy/item-window.ts` hold the rows, English written into the table.
+  2. **The window.** The last stage, so the user looks at the Finish: the window empty, filled, saving, refused, too long, and its question; the wording of the placeholder, three candidates drawn (proposed: 떠오른 생각을 적어 보세요). The window's name is 아이디어 추가 (공통-12), the field's 제목 (만들기-12), both settled already.
+     - `idea-window.tsx` in place of `scratch-modal.tsx`, on Radix's dialog, which holds the focus and leaves toasts pressable (it selects the whole text when it takes the focus back, so the window does that itself and keeps the caret). The launcher's frame, input line and foot under a kind of its own, with the veil, at the level of the alerts. One save per press, guarded before the first redraw; while it runs the field is read-only and shows the shared loader after its delay. Too long (over 200, trimmed) shows the line at once, 메뉴-16, as quick add does.
+     - `quick-capture-store.ts`: the window opens with an opening number and what had the focus: from `+` that button, from the launcher what it remembered, over a task window that window. A late answer closes only its own opening. `passLauncherOpener()` counts this window too.
+     - Out: `Esc`, a press on the veil, read from its click (not the second of a double click, and its own second press reaches nothing: `swallowSecondPress`), a toast's 열기 or 보기. An `Esc` in an open syllable is the keyboard's. With text they ask, without it or while a save runs they do not. Closed, the focus goes back at once; what 열기 opens gets it instead.
+     - `src/lib/open-window.ts`: an open window registers how it is left; `create-toast.ts` asks it first and goes on once it is closed, its hold on the focus is gone and its field, still fading, is blurred. 취소 gives the action up. If nothing took the focus then, it goes back.
+     - `triage-workspace.tsx`: the removal panel reads from the store whether the idea window or a create dialog is open; meanwhile it takes no focus and its time stands still; it starts in an effect, after the window's hold ends.
+     - `quick-capture-overlays.tsx`: the toast after a save, and the selection on the Ideas page only when the window was still open as the answer came.
+     - Map `create/scratch`; SPEC (file table, what still names the old modal), DESIGN_TOKENS (measured rows).
+  - Verify: test first for all logic; the plan's list of tests, the focus and late-answer guards each shown failing once with the guard out. Holding the hold file, seeded: the 1 comparison; the plan's browser checks, on the production build for Back; on the Ideas page under the window, a refused editor, a row added late and an idea removed in a second tab. `expert`: stage 1 at medium, stage 2 and the Finish at high, all on screen (trial #23).
+  - Learnings: React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing (Vitest).
+- mi-5 [Open] (low, `expert`, work plan; older than this task): today's create dialogs hold the focus in the same way as the idea window will: when the page behind takes the focus, they take it back with the whole typed title selected, so the next key replaces it, and `passLauncherOpener()` does not count them. Seen with Radix alone, not in the app — fix: proposed for Phase 65, which replaces these dialogs, with what this task builds.
+- mi-6 [Open] (low, `expert`, work plan; older than this task): the Ideas page's panel for an idea removed elsewhere and another window that holds the focus, such as the account window, take it from each other without end on `Tab` ("Maximum call stack size exceeded"). Seen on a test page only — fix: proposed for the Ideas page's phase.
+- Decision: go-ahead on the work plan (user, 2026-12-24).
