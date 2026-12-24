@@ -2252,7 +2252,8 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   server; a rollback shows the failure toast. The verdict comes only from a
   refetch sent after the request itself ended: a read sent at the timeout,
   while the request is still open, can show a slow commit as rolled back, so
-  the outcome stays unsettled (no toast, no retry) until then (Phase 47 MI-1).
+  the outcome stays unsettled (no toast, no retry) until then (Phase 47 MI-1); only a
+  create says that its save could not be confirmed ([Toasts](#toasts); user, 2026-12-24).
   The Inbox commands keep their own
   reconcile contract (S16, S26). The backup function's calls keep theirs
   ([Account backup](#account-backup)): a longer timeout, and a status read
@@ -2387,7 +2388,11 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
 
   It appears when the server confirms the create. After an unknown outcome the
   refetch decides (`WriteOutcomeUnknownError.kept`): `true`, this toast;
-  `false`, the rolled-back create toast; unsettled, none. The first kind
+  `false`, the rolled-back create toast; unsettled (the read after it
+  failed too, or could not decide), a warning that the save could not be
+  confirmed (알림-16), since the item may be there; what was typed does not come
+  back, which could make it twice, and each such toast is its own, so every title
+  can be read (user, 2026-12-24). The first kind
   informs only (4 seconds, a repeat shows the newest name). One with a button
   keeps its own item, so it never merges, and stays 6 seconds with no line
   timer, since nothing is lost when it goes. The idea window keeps its own
@@ -2461,6 +2466,7 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Account limit | `Couldn't create “{title}”. This account has reached its limit of {limit} {items}.` | `Couldn't create {count} items. This account has reached its limit.` |
 | Offline write attempt | `You're offline. Changes can't be saved right now.` | `You're offline. {count} changes weren't saved.` |
 | Rolled-back create (from Phase 61, in the device language, under its own key; user, 2026-12-24) | 알림-13 | 알림-14 |
+| Create whose outcome did not settle (from Phase 61, as above; user, 2026-12-24) | 알림-16 | — (never merged: each keeps its title) |
 | Account limit of a create (from Phase 61, as above) | 상태-42 for a task, 알림-15 for a project | — (a repeat shows the newest name) |
 | Offline create attempt (from Phase 61, as above) | 상태-41 | — |
 | Target Grid full (kept, `use-dnd.ts`) | `Couldn't move “{title}”. “{target}” has no empty cell.` | `Couldn't move {count} items. Their target has no empty cell.` |
@@ -2493,7 +2499,7 @@ Trash screen's own until the Trash phase.
 | Deepest-level notice (from Phase 61) | 더 이상 하위 프로젝트를 만들 수 없어요 (Grid-26); 너무 잘게 나누면 오히려 시작하기 어려워요. 이곳에서는 **할 일**에만 집중해 보세요. (Grid-27); 확인 (Grid-4) |
 | Create dialog, no empty cell (Node or Bit, every level; inline error, typed title kept) | `“{target}” has no empty cell. Move or delete an item to make room.` (`{target}` is the Node whose Grid receives the item: the current Node, the chosen parent for a Bit created outside a Grid, or `Home` for a Node created outside a Grid) |
 | Create refused by the server inside a dialog, account limit (Node or Bit create dialog, Scratch capture modal; inline error, typed title kept, no toast; user, 2026-10-30) | `This account has reached its limit of {limit} {items}.` |
-| Create refused after its window was closed: a Node or Bit dialog or the Scratch capture modal (no line, since the window is gone or another is open; user, 2026-12-23) | the rolled-back create toast above; nothing for a kept or unsettled outcome, nor offline, whose toast was shown |
+| Create refused after its window was closed: a Node or Bit dialog or the Scratch capture modal (no line, since the window is gone or another is open; user, 2026-12-23) | the rolled-back create toast above; the unsettled toast above for an unsettled outcome; nothing for a kept one, nor offline, whose toast was shown |
 | Create refused by the server inside a dialog, a reason a retry can change (same dialogs and rules: `cell_taken`, `account_missing`, a failed or unknown request) | `Couldn't create “{title}”. Try again.` |
 | Create refused by the server inside a dialog, a reason a retry cannot change (`invalid_target`, `parent_inactive`, `not_found`; R23, Phase 55) | `Couldn't create “{title}”. “{target}” can't hold it.` (`{target}` as in the no-empty-cell line; the Scratch capture modal, which has no `{target}`, keeps the try-again line; user, 2026-12-12) |
 | Create refused by the server inside a dialog, deadline after the parent's (`deadline_exceeds_parent`; Phase 55) | The dialog's existing local line: `Node deadline cannot exceed parent deadline.`; for a Bit ★ `Bit deadline cannot exceed parent deadline.` (until the P4 dialog brings the deadline-conflict dialog) |

@@ -675,12 +675,13 @@ describe("a create that is rolled back", () => {
   });
 
   it.each([
-    ["made", { outcome: "created" }],
-    ["unsettled", refused(new WriteOutcomeUnknownError(null))],
-  ])("%s: no field", async (_, outcome) => {
+    ["made", { outcome: "created" }, 0],
+    ["unsettled", refused(new WriteOutcomeUnknownError(null)), 1],
+  ])("%s: no field", async (_, outcome, told) => {
     const { answer } = make();
     await answer(outcome);
     expect(field()).toBeNull();
+    expect(toasts.reportCreateRefusal).toHaveBeenCalledTimes(told);
   });
 
   it("only its toast when the cell is taken, a layer, another field or a drag is there", async () => {

@@ -1529,7 +1529,8 @@ planned (291: 1, 292: 2, 293: 1, 294: 2, 295: 1), 44 comparisons.
   language, and exactly one toast shows.
 - `src/lib/feedback/create-toast.ts` and tests: the three create toasts of SPEC
   Toasts, raised after the server confirms or a refetch that finds the item
-  (`kept` true), none for an unsettled outcome; the Grid on screen judged when
+  (`kept` true), none for an unsettled outcome (Task 295's mi-4 gave it a warning of
+  its own); the Grid on screen judged when
   the toast is raised; 열기 opens the item (a project's Grid, a task's window)
   and 보기 the Ideas page with that idea selected, through the Ideas page's leave
   question, from any page.

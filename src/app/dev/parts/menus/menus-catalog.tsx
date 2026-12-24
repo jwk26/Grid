@@ -229,6 +229,7 @@ function createSpecimens(language: Language): { id: string; label: string; tone:
     { id: "create-failed", label: "① create failed", tone: "failure", text: rows.failed.single(name.task) },
     { id: "create-failed-many", label: "② more failed while ① shows", tone: "failure", text: rows.failed.counted(3) },
     { id: "project-limit", label: "③ project limit", tone: "failure", text: rows.accountLimit.single(name.project, 500, "node") },
+    { id: "create-unsettled", label: "④ saved or not, unknown", tone: "warning", text: rows.unsettled.single(name.task) },
     { id: "task-limit", label: "task limit", tone: "failure", text: rows.accountLimit.single(name.task, 2500, "bit") },
     { id: "create-offline", label: "create while offline", tone: "warning", glyph: "wifi-off", text: rows.offline.single() },
   ];

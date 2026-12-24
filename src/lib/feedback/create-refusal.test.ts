@@ -11,7 +11,8 @@ import { markReported } from "@/lib/db/write-failure";
 import { classifyCreateRefusal, reportCreateRefusal, reportLateCreateRefusal } from "./create-refusal";
 
 const showToastIn = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), showToastIn }));
+const showActionToast = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), showToastIn, showActionToast }));
 /** The sentences raised, each with its language. */
 const told = () => showToastIn.mock.calls.map(([language, row, ...args]) => [language, row.key, row.single(...args)]);
 const FAILED = ["ko", createToastRows("ko").failed.key, "'A'을(를) 만들지 못했어요."];
@@ -154,7 +155,6 @@ describe("a refusal after the dialog was closed", () => {
     ["a refusal", new WriteRejectedError("refused", { code: "invalid_target" }), true],
     ["an outcome that was rolled back", new WriteOutcomeUnknownError(false), true],
     ["one that was kept", new WriteOutcomeUnknownError(true), false],
-    ["one that did not settle", new WriteOutcomeUnknownError(), false],
     ["offline", new WriteOfflineError(), false],
     ["a failure that was told", markReported(new Error("told")), false],
   ])("%s", (_name, error, isTold) => {
@@ -162,6 +162,23 @@ describe("a refusal after the dialog was closed", () => {
       showToastIn.mockClear();
       report(error, "A");
       expect(told()).toEqual(isTold ? [FAILED] : []);
+    }
+  });
+
+  it("says of each one that did not settle that its save could not be confirmed, not that it failed", () => {
+    for (const report of [reportLateCreateRefusal, reportCreateRefusal]) {
+      showToastIn.mockClear();
+      showActionToast.mockClear();
+      report(new WriteOutcomeUnknownError(null), "독서 모임");
+      report(new WriteOutcomeUnknownError(null), "치과");
+      // The account was left meanwhile: nobody is told.
+      report(markReported(new WriteOutcomeUnknownError(null)), "등산");
+      expect(told()).toEqual([]);
+      // Each a toast of its own, so none hides another's name.
+      expect(showActionToast.mock.calls.map(([{ language, row, args, action }]) => [language, row.single(...args), action])).toEqual([
+        ["ko", "'독서 모임'이 저장됐는지 확인하지 못했어요.", undefined],
+        ["ko", "'치과'가 저장됐는지 확인하지 못했어요.", undefined],
+      ]);
     }
   });
 

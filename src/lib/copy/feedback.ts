@@ -498,6 +498,7 @@ export interface CreateToastCopy {
   viewIdea: string;
   failed: string;
   failedMany: string;
+  unsettled: string;
   taskLimit: string;
   projectLimit: string;
   offline: string;
@@ -510,6 +511,7 @@ export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
   viewIdea: { ko: "보기", en: "View" },
   failed: { ko: "'{이름}'을(를) 만들지 못했어요.", en: "Couldn't create '{name}'." },
   failedMany: { ko: "{n}개를 만들지 못했어요.", en: "Couldn't create {n} items." },
+  unsettled: { ko: "'{이름}'이(가) 저장됐는지 확인하지 못했어요.", en: "Couldn't confirm that '{name}' was saved." },
   taskLimit: {
     ko: "'{이름}'을(를) 만들지 못했어요. 할 일은 {n}개까지 만들 수 있어요.",
     en: "Couldn't create '{name}'. You can have up to {n} tasks.",
@@ -532,6 +534,7 @@ export const CREATE_TOAST_ROWS: Readonly<Record<string, keyof CreateToastCopy>> 
   "런처-9": "viewIdea",
   "알림-13": "failed",
   "알림-14": "failedMany",
+  "알림-16": "unsettled",
   "상태-42": "taskLimit",
   "알림-15": "projectLimit",
   "상태-41": "offline",
@@ -557,6 +560,8 @@ export function createToastRows(language: Language) {
       single: (title: string) => fillName(copy.failed, title),
       counted: (count: number) => fill(copy.failedMany, { n: count }),
     },
+    /** Neither the answer nor the read after it came: the item may be there. */
+    unsettled: { key: "create-unsettled", tone: "warning", single: (title: string) => fillName(copy.unsettled, title) },
     accountLimit: {
       key: "create-limit",
       tone: "failure",

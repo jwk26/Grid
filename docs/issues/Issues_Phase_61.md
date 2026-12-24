@@ -135,8 +135,8 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 
 ### Current state
 - Status: Accepted (user, 2026-12-24)
-- Next: the toast of mi-4: its words and the SPEC diff go to the user before the commit
-- Open: mi-4
+- Next: none
+- Open: none; mi-5 deferred
 
 ### Log
 - Work plan: two stages; every file is one the plan names unless marked (+). The plan's one judgment covers both.
@@ -148,11 +148,13 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 - Review (`expert`, work plan): 5 fix now (all medium) and 11 notes, taken into the plan above but for mi-4 and the account limit (Checkpoint).
 - Decision: the work plan goes ahead under the Overnight run (header); the user has not seen it.
 - The two stages are committed together, with one review over both, as in Tasks 292 and 294.
-- mi-4 [Open] (medium, older rule; for the user): a create whose outcome stays unknown (the network goes as it is sent and the refetch fails too) takes the card and the typed text away with no word — cause: SPEC Toasts, "unsettled, none" — fix: a toast that names the title, without returning the field, which could make it twice [proposal; needs a SPEC change].
+- mi-4 [Closed (user, 2026-12-24)] (medium, older rule; for the user): a create whose outcome stays unknown (the network goes as it is sent and the refetch fails too) takes the card and the typed text away with no word — cause: SPEC Toasts, "unsettled, none" — fix: a toast that names the title, without returning the field, which could make it twice [proposal; needs a SPEC change].
 - Review (`expert`, both stages): 2 fix now (both medium), both fixed: the notice left by a step back came again on the way forward in the same page load; a field that had come back while a page change was on its way sent its text a second time by itself. Of its 6 notes four are fixed (what ends a held press, two; the button that counts as a press; the missing tests), one is a SPEC sentence (a press on a toast is not leaving) and one, on the create dialog's focus, does not hold: `returnToCell` asks `isFocusFree()` first.
 - Review (`expert`, Finish): 2 fix now (both medium), both fixed: a returned text was sent again when a project opened by key took the focus; the comparison tool stopped at the second level 2 scene of a run, whose notice the first had marked. Of its 5 notes four are fixed (what ends a press, two; two SPEC sentences); the fifth is in the Checkpoint.
 - Review (`expert`, the fixes after the Finish review): no fix now. Of its 4 notes the missing test of a typed text is added; the rest, all low, are in the Checkpoint.
 - Decision: Task 295 accepted at the first look, with its proposals; mi-2 and mi-3 are closed. mi-4 gets a toast that names the title and says the save could not be confirmed; the text does not come back to the field (user, 2026-12-24).
+- mi-4 is fixed: a warning toast, 알림-16, one for each create, never merged (words and SPEC diff approved by the user, 2026-12-24). Review (`expert`, medium): 1 fix now (medium), fixed: several creates that ended together left only the last name to read; the fix has a test and was tried in the browser with three creates, with no second review. Its notes are taken in, but for mi-5.
+- mi-5 [Deferred] (low, older): an open create dialog or idea window says "Couldn't create … Try again." for an outcome that did not settle, though the item may be there, so a retry can make it twice — cause: `classifyCreateRefusal` treats it as a refusal — fix: the sentence of 알림-16 in the window, with the create dialog phase (user, 2026-12-24); row in `Issues_Deferred.md`.
 
 ### Checkpoint
 - Changed: every way out of the quick-add field (`quick-add-leave.ts`, `press.ts`, `quick-add-field.tsx`, `quick-add-store.ts`, `launcher-open.ts`, `user-change.ts`), its `Esc` question, the line for too long a title, the field that comes back; the deepest-level notice and its mark (`deepest-notice.tsx`, `deepest-notice-mark.ts`, `grid-runtime.tsx`); the breadcrumb folds when a field opens (mi-2); six copy rows; SPEC, DESIGN_TOKENS, the catalog and the comparison map, whose level 2 scenes now close the notice first.

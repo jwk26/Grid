@@ -13,7 +13,7 @@ import {
   WriteRejectedError,
 } from "@/lib/db/write-errors";
 import { isReportedFailure, limitItemsOf } from "@/lib/db/write-failure";
-import { showToastIn } from "@/lib/feedback/toast";
+import { showActionToast, showToastIn } from "@/lib/feedback/toast";
 import { useLocaleStore } from "@/stores/locale-store";
 
 export type CreateRefusal =
@@ -74,17 +74,24 @@ export function classifyCreateRefusal(
 
 /**
  * A create refused after its dialog was closed: told as any rolled back create is (user, 2026-12-23). An
- * unknown outcome that is kept, or not settled, has nothing to tell; the offline toast was shown.
+ * unknown outcome that is kept has nothing to tell; the offline toast was shown.
  */
 export function reportLateCreateRefusal(error: unknown, title: string): void {
-  if (isToldElsewhere(error)) return;
+  if (isToldAlready(error, title)) return;
   showCreateFailed(title);
 }
 
-const isToldElsewhere = (error: unknown): boolean =>
-  (error instanceof WriteOutcomeUnknownError && error.kept !== false) ||
-  error instanceof WriteOfflineError ||
-  isReportedFailure(error);
+/** Nothing is left to tell, or it was an outcome that did not settle, told here: the item may be there. */
+function isToldAlready(error: unknown, title: string): boolean {
+  if (error instanceof WriteOfflineError || isReportedFailure(error)) return true;
+  if (!(error instanceof WriteOutcomeUnknownError) || error.kept === false) return false;
+  if (error.kept === null) {
+    const { language } = useLocaleStore.getState();
+    // Each its own toast: creates that end together would leave only the last name to read.
+    showActionToast({ language, row: createToastRows(language).unsettled, args: [title] });
+  }
+  return true;
+}
 
 /** The rolled-back create toast, in the device language. */
 export function showCreateFailed(title: string): void {
@@ -94,7 +101,7 @@ export function showCreateFailed(title: string): void {
 
 /** A refused create that has no window to tell it in (the launcher, quick add): the account limit says why. */
 export function reportCreateRefusal(error: unknown, title: string): void {
-  if (isToldElsewhere(error)) return;
+  if (isToldAlready(error, title)) return;
   if (error instanceof WriteRejectedError) {
     const { code, table, limit } = error.rejection;
     if (code === "account_limit" && limit !== undefined && (table === "nodes" || table === "bits")) {

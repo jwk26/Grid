@@ -226,6 +226,7 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 알림-13	알림(toast)	알림			'{이름}'을(를) 만들지 못했어요.	'{이름}'을(를) 만들지 못했어요.	Couldn't create '{name}'.	사용자	새 제안	Phase 61 Task 291				만들기가 실패해 되돌아옴 · 확정(user, 2026-12-24)
 알림-14	알림(toast)	알림			{n}개를 만들지 못했어요.	{n}개를 만들지 못했어요.	Couldn't create {n} items.	사용자	새 제안	Phase 61 Task 291				알림-13이 떠 있는 동안 또 실패하면 묶어서 셈 · 확정(user, 2026-12-24)
 알림-15	알림(toast)	알림			'{이름}'을(를) 만들지 못했어요. 프로젝트는 {n}개까지 만들 수 있어요.	'{이름}'을(를) 만들지 못했어요. 프로젝트는 {n}개까지 만들 수 있어요.	Couldn't create '{name}'. You can have up to {n} projects.	사용자	새 제안	Phase 61 Task 291				상태-42의 프로젝트 꼴 · 확정(user, 2026-12-24)
+알림-16	알림(toast)	알림			'{이름}'이(가) 저장됐는지 확인하지 못했어요.	'{이름}'이(가) 저장됐는지 확인하지 못했어요.	Couldn't confirm that '{name}' was saved.	사용자	새 제안	Phase 61 Task 295				만들기의 답도, 그 뒤의 확인도 오지 않음(저장됐을 수도 있음) · 확정(user, 2026-12-24)
 만들기-1	만들기 창	단추	Create Bit	할 일 만들기	할 일 만들기	할 일 만들기		제안	시험 번역	이름 바꾸기 층(rename.ts)		36	http://localhost:5200/#/create/default/bit-new	
 만들기-2	만들기 창	글	in Clients	in {이름}	{이름} 안	{이름}에		규칙	시험 번역	화면 파일 글		24	http://localhost:5200/#/create/default/bit-new	②-가 4 — 이름 뒤 조사(에)를 씀, 런처 칩 "짐 정리에"와 같은 꼴 · 부모 표시 "in Clients" — 이름 뒤 조사 없이 "안" 예: in 콘텐츠 · in 주말 여행 아이디어 · in 밑반찬
 만들기-3	만들기 창	단추	Create Node	프로젝트 만들기	프로젝트 만들기	프로젝트 만들기		제안	시험 번역	이름 바꾸기 층(rename.ts)		4	http://localhost:5200/#/create/default/node-new	
