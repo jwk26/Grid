@@ -127,7 +127,7 @@ function NotReadyTitle() {
 }
 
 // The narrow-window notice (SPEC §Account entry step 1; DESIGN_TOKENS SA-5): the SA-4 frame as an
-// opaque full-window layer, above every app layer (the highest is the launcher, `z-[110]`),
+// opaque full-window layer, above every app layer (the highest are at `z-[450]`),
 // with no action. The app is not replaced: every other child of `body` gets `inert` while the notice
 // shows, portalled dialogs and the Turnstile host included, so nothing under it can be used and
 // widening the window brings back the same screen. A portal added meanwhile is made inert by the

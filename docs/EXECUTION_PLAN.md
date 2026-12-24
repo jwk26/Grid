@@ -2055,6 +2055,9 @@ window; focus given back; Hangul typed with real composition events; the task wi
 the breadcrumb's picker before and after; `main` at 1024×768 in every state; forced-colours
 mode, reduced motion and touch emulation; Korean and English; the comparison tool on the 9
 comparisons; the user's two stage judgments.
+A row of the Ideas page that is added late, under the open window, leaves the typing and
+its caret in the window (Phase 64 mi-5; `idea-window.tsx` and `passLauncherOpener()`
+have the way).
 
 **Commit message:** `feat(create): one window for projects and tasks`.
 
