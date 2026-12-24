@@ -1723,7 +1723,7 @@ on the 2 comparisons and `main` at 1024×768; the user's stage judgment.
 
 **Commit message:** `feat(launcher): action chips and the parent list`.
 
-### Task 294: [ ] Quick add: the field in an empty cell
+### Task 294: [x] Quick add: the field in an empty cell
 
 **Files and actions:**
 - `src/components/grid/quick-add-field.tsx`, `grid-view.tsx`, `grid-cell.tsx` and

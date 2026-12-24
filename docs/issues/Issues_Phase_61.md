@@ -100,8 +100,8 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 ## Task 294 — Quick add: the field in an empty cell
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 294 acceptance (Please check below), in the prepared Playwright window of the Task 291 session: Home of a new guest at `http://localhost:3061/`, 1920×960, language Korean, no forced state
+- Status: Accepted (user, 2026-12-24)
+- Next: none
 - Open: mi-2, mi-3 (both for Task 295)
 
 ### Log
@@ -119,6 +119,7 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 - mi-2 [Open] (low; for Task 295, which edits `use-breadcrumb-reveal.ts` [proposal]): a field opened in a top-left cell within the 3 seconds that a project shows its breadcrumb lies under it — cause: the field is at 44, the breadcrumb at 45, as SPEC has it over the cells — fix: fold the breadcrumb when a field opens.
 - mi-3 [Open] (low, a suspicion; for Task 295): `Tab` in the middle of a syllable is left to the browser and may move the focus from the field, not from the cell — fix: add `Tab` to that task's checks with real composition.
 - Review (`expert`, the fixes after the Finish review): no fix now. Of its 5 notes three are fixed; the width a task's field takes at 1024 and the hover `+` that no comparison reads are in the Checkpoint.
+- Decision: Task 294 accepted at the first look (both stages in one judgment), nothing to fix, with its proposals (user, 2026-12-24).
 
 ### Checkpoint
 - Changed: the field and what opens it (`quick-add-field.tsx`, `quick-add-store.ts`, `quick-add-width.ts`, `use-grid-roving-focus.ts`, `grid-view.tsx`), its look and the hover look (`parts.css`, `globals.css`), the cell told before a create (`use-create-item.ts`), Grid-5 and Grid-6; the hints of an empty Home are gone; SPEC, DESIGN_TOKENS, catalog specimens and the comparison map, whose focus scenes now close the field that their click opens.
