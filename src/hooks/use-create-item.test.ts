@@ -9,7 +9,7 @@ import { useLocaleStore } from "@/stores/locale-store";
 import type { Node } from "@/types";
 import { useCreateItem, type CreateRequest } from "./use-create-item";
 
-const push = vi.hoisted(() => vi.fn());
+const openItem = vi.hoisted(() => vi.fn());
 const showCreatedToast = vi.hoisted(() => vi.fn());
 const store = vi.hoisted(() => ({
   getNode: vi.fn(),
@@ -20,7 +20,7 @@ const store = vi.hoisted(() => ({
   createNode: vi.fn(),
   createBit: vi.fn(),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("./use-open-item", () => ({ useOpenItem: () => openItem }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: async () => store }));
 vi.mock("@/lib/feedback/create-toast", () => ({ showCreatedToast }));
 
@@ -62,8 +62,10 @@ describe("useCreateItem", () => {
     expect(options).toEqual({ id: expect.any(String), report: false, language: "ko" });
     expect(outcome).toEqual({ outcome: "created", id: options.id, cell: { x: 0, y: 0 } });
     expect(showCreatedToast).toHaveBeenCalledExactlyOnceWith(
-      { kind: "node", id: options.id, title: "Trip", parentId: null, place: "" }, expect.any(Function),
+      { title: "Trip", parentId: null, place: "" }, expect.any(Function),
     );
+    showCreatedToast.mock.calls[0][1]();
+    expect(openItem).toHaveBeenCalledExactlyOnceWith({ kind: "node", id: options.id, parentId: null });
   });
 
   it("tells the cell before the item appears in it, and none when nothing is sent", async () => {
@@ -82,6 +84,8 @@ describe("useCreateItem", () => {
   it("creates a task in the right half of its Grid, and in a given cell or the nearest free one", async () => {
     await create(bit());
     expect(store.createBit.mock.calls[0][0]).toMatchObject({ icon: "ListTodo", description: "", priority: null, parentId: "work", x: 9, y: 0 });
+    showCreatedToast.mock.calls[0][1]();
+    expect(openItem).toHaveBeenCalledExactlyOnceWith({ kind: "bit", id: store.createBit.mock.calls[0][1].id, parentId: "work" });
     await create(bit({ cell: { x: 4, y: 4 } }));
     expect(store.createBit.mock.calls[1][0]).toMatchObject({ x: 4, y: 4 });
     store.getGridOccupancy.mockResolvedValue(new Set(["4,4"]));
@@ -119,7 +123,7 @@ describe("useCreateItem", () => {
     const outcome = await create(node());
     const { id } = store.createNode.mock.calls[0][1];
     expect(outcome).toMatchObject({ outcome: "created", id });
-    expect(showCreatedToast).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id }), expect.any(Function));
+    expect(showCreatedToast).toHaveBeenCalledOnce();
   });
 
   it.each([

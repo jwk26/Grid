@@ -1,21 +1,24 @@
+import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ActionToast } from "@/lib/feedback/toast";
 import { useLocaleStore } from "@/stores/locale-store";
+import { useOpenItem, type OpenItemRequest } from "@/hooks/use-open-item";
 import { registerActiveTriageDeparture, type TriageDepartureController } from "@/hooks/use-triage-departure";
 import { gridPage, lastCell } from "@/stores/grid-focus-store";
-import { showCreatedToast, showIdeaToast } from "./create-toast";
+import { showCreatedToast, showIdeaToast, type CreatedItem } from "./create-toast";
 
 const toast = vi.hoisted(() => ({ showToastIn: vi.fn(), showActionToast: vi.fn(() => "t1"), replaceToast: vi.fn(), closeToast: vi.fn() }));
 const wantWindowFocus = vi.hoisted(() => vi.fn());
 const enterGrid = vi.hoisted(() => vi.fn());
 const getBit = vi.hoisted(() => vi.fn());
+const push = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/lib/feedback/toast", () => toast);
 vi.mock("@/lib/bit-window-focus", () => ({ wantWindowFocus }));
 vi.mock("@/lib/grid-stop", async (original) => ({ ...(await original<object>()), enterGrid }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: async () => ({ getBit }) }));
 
 const at = (path: string) => window.history.pushState(null, "", path);
-const push = vi.fn();
 const raised = () => toast.showActionToast.mock.lastCall as unknown as [ActionToast<unknown[]>];
 const text = () => raised()[0].row.single(...raised()[0].args);
 const press = async () => {
@@ -24,6 +27,14 @@ const press = async () => {
 };
 const task = { kind: "bit", id: "b1", title: "우유 사기", parentId: "g1", place: "장보기" } as const;
 const project = { kind: "node", id: "n1", title: "여행", parentId: null, place: "" } as const;
+
+/** As the create owner raises it, its page gone by the time of the press. */
+const raise = (item: CreatedItem & OpenItemRequest) => {
+  const { result, unmount } = renderHook(() => useOpenItem());
+  unmount();
+  const { kind, id, parentId } = item;
+  showCreatedToast(item, () => result.current({ kind, id, parentId }));
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -34,16 +45,16 @@ beforeEach(() => {
 
 describe("showCreatedToast", () => {
   it("only informs when the item is in the Grid on screen, a task window over it or not", () => {
-    showCreatedToast(project, push);
+    raise(project);
     at("/grid/g1?bit=x");
-    showCreatedToast(task, push);
+    raise(task);
     expect(toast.showToastIn.mock.calls.map(([, row, title]) => row.single(title))).toEqual(["'여행'을 만들었어요", "'우유 사기'를 만들었어요"]);
     expect(toast.showActionToast).not.toHaveBeenCalled();
   });
 
   it.each(["/calendar/weekly", "/trash", "/", "/grid/g2"])("names the other Grid from %s, with a button and no line", (path) => {
     at(path);
-    showCreatedToast(task, push);
+    raise(task);
     expect(text()).toBe("'우유 사기'를 장보기에 만들었어요");
     expect(raised()[0]).toMatchObject({ language: "ko", hasTimer: false, action: { label: "열기" } });
     expect(toast.showToastIn).not.toHaveBeenCalled();
@@ -51,15 +62,15 @@ describe("showCreatedToast", () => {
 
   it("names Home in the device language", () => {
     at("/calendar/weekly");
-    showCreatedToast(project, push);
+    raise(project);
     expect(text()).toBe("'여행'을 홈에 만들었어요");
     useLocaleStore.setState({ language: "en" });
-    showCreatedToast({ ...project, title: "Trip" }, push);
+    raise({ ...project, title: "Trip" });
     expect(text()).toBe("Created 'Trip' in Home");
   });
 
   it("opens a task's window over its Grid, where the task is by then", async () => {
-    showCreatedToast(task, push);
+    raise(task);
     getBit.mockResolvedValue({ parentId: "g9", x: 11, y: 4 });
     await press();
     expect(push).toHaveBeenCalledExactlyOnceWith("/grid/g9?bit=b1");
@@ -75,7 +86,7 @@ describe("showCreatedToast", () => {
     const saved = vi.fn();
     field.addEventListener("blur", saved);
     field.focus();
-    showCreatedToast(task, push);
+    raise(task);
     await press();
     expect(saved).toHaveBeenCalledOnce();
     expect(push).not.toHaveBeenCalled();
@@ -92,7 +103,7 @@ describe("showCreatedToast", () => {
 
   it("opens a project's Grid", async () => {
     at("/calendar/weekly");
-    showCreatedToast(project, push);
+    raise(project);
     await press();
     expect(push).toHaveBeenCalledExactlyOnceWith("/grid/n1");
     expect(enterGrid).toHaveBeenCalledExactlyOnceWith(null, "n1");
@@ -101,7 +112,7 @@ describe("showCreatedToast", () => {
   it.each(["blocked", "decision-required"] as const)("keeps the button, and asks for no focus, when the Ideas page answers %s", async (answer) => {
     const requestDeparture = vi.fn(() => answer);
     const leave = registerActiveTriageDeparture({ requestDeparture } as unknown as TriageDepartureController);
-    showCreatedToast(task, push);
+    raise(task);
     await press();
     leave();
     expect(requestDeparture).toHaveBeenCalledOnce();

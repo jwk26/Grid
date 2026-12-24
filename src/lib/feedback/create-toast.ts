@@ -2,15 +2,13 @@ import { COMMON_COPY } from "@/lib/copy/common";
 import { CREATE_TOAST_COPY, createToastRows, type ToastRow } from "@/lib/copy/feedback";
 import { pickCopy } from "@/lib/copy/resource";
 import { closeToast, replaceToast, showActionToast, showToastIn, type ActionToast } from "@/lib/feedback/toast";
-import { gridOnScreen, openItem, type Push } from "@/lib/open-item";
+import { gridOnScreen } from "@/lib/open-item";
 import { useLocaleStore } from "@/stores/locale-store";
 
 // The toasts after a create (SPEC §Toasts, Create toasts), in the device language. Plain functions: the
 // answer can come after the page that asked is gone.
 
 export type CreatedItem = {
-  kind: "node" | "bit";
-  id: string;
   title: string;
   /** The Node whose Grid holds it, or `null` for Home. */
   parentId: string | null;
@@ -18,13 +16,14 @@ export type CreatedItem = {
   place: string;
 };
 
-export function showCreatedToast({ title, place, ...item }: CreatedItem, push: Push): void {
+/** `open` opens the item and tells whether it went. */
+export function showCreatedToast({ title, parentId, place }: CreatedItem, open: () => Went | Promise<Went>): void {
   const { language } = useLocaleStore.getState();
   const rows = createToastRows(language);
   // Judged now: the user may have gone to another page while the answer was on its way.
-  if (gridOnScreen() === item.parentId) return showToastIn(language, rows.created, title);
+  if (gridOnScreen() === parentId) return showToastIn(language, rows.created, title);
   const common = pickCopy(COMMON_COPY, language);
-  showOpening(rows.createdIn, [title, item.parentId === null ? common.home : place], common.open, () => openItem(item, push));
+  showOpening(rows.createdIn, [title, parentId === null ? common.home : place], common.open, open);
 }
 
 /** An idea made in the launcher; `open` opens the Ideas page on it and tells whether it went. */

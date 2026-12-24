@@ -33,7 +33,7 @@ const fake = vi.hoisted(() => ({
 }));
 vi.mock("@/hooks/use-create-item", () => ({ useCreateItem: () => fake.createItem }));
 vi.mock("@/hooks/use-open-idea", () => ({ useOpenIdea: () => fake.openIdea }));
-vi.mock("@/lib/open-item", async (original) => ({ ...(await original<object>()), openItem: fake.openItem }));
+vi.mock("@/hooks/use-open-item", () => ({ useOpenItem: () => fake.openItem }));
 vi.mock("@/lib/db/connection", () => ({ getConnectionMonitor: () => ({ isOffline: fake.isOffline }) }));
 vi.mock("@/lib/feedback/offline-write", () => ({ reportOfflineWrite: fake.offline }));
 vi.mock("@/lib/feedback/create-toast", () => ({ showIdeaToast: fake.ideaToast }));
@@ -423,7 +423,7 @@ describe("opening a result", () => {
     await type("찾기");
     press("Enter");
     await flush();
-    expect(fake.openItem).toHaveBeenCalledExactlyOnceWith(asked, expect.any(Function));
+    expect(fake.openItem).toHaveBeenCalledExactlyOnceWith(asked);
     expect(isOpen()).toBe(false);
     expect(document.body).toHaveFocus();
   });
