@@ -68,7 +68,7 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 292 acceptance (Please check and the question at the end of the Log); no window is prepared, since the next session works on: it is prepared when the user asks
+- Next: Task 292 acceptance (Please check and the question at the end of the Log), in the prepared Playwright window of the Task 291 session: the Grid of 사이트 개편 of a new guest at `http://localhost:3061` with the launcher open, 1920×960, language Korean, no forced state
 - Open: none
 
 ### Log
