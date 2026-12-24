@@ -130,6 +130,43 @@ describe("ordinary writes: the request each method sends", () => {
     ]);
   });
 
+  it("each way to ask about the parent's deadline is one argument, left out when it is not given", async () => {
+    const { rpc, store } = setup((name, args) => {
+      const isNode = name === "create_node";
+      const row = isNode
+        ? nodeToRow({ ...baseEntities.node, id: args.p_id as string }, USER)
+        : bitToRow({ ...baseEntities.bit, id: args.p_id as string } as never, USER);
+      return ok(name.startsWith("create") ? applied({ [isNode ? "nodes" : "bits"]: { upserted: [row], deleted: [] } }) : applied());
+    });
+    const node = { title: "N", color: "hsl(1, 1%, 1%)", icon: "Folder", deadline: 5, deadlineAllDay: false, parentId: NODE, level: 1, x: 0, y: 0 };
+    const bit = { title: "B", description: "", icon: "Box", priority: null, deadline: 5, deadlineAllDay: false, parentId: NODE, x: 1, y: 0 };
+    // The arguments beside the item itself, exactly: a key with `undefined` would show here.
+    const beside = async (run: () => Promise<unknown>) => {
+      rpc.mockClear();
+      await run();
+      expect(rpc).toHaveBeenCalledTimes(1);
+      const sent = Object.entries(rpc.mock.calls[0][1]);
+      return Object.fromEntries(sent.filter(([key]) => !["p_id", "p_values", "p_changes"].includes(key)));
+    };
+    for (const create of [
+      (o?: object) => store.createNode(node, o),
+      (o?: object) => store.createBit(bit, o),
+    ]) {
+      expect(await beside(() => create())).toStrictEqual({});
+      expect(await beside(() => create({ id: BIT, report: false, language: "ko" }))).toStrictEqual({});
+      expect(await beside(() => create({ extendParent: false }))).toStrictEqual({ p_extend_parent: false });
+      expect(await beside(() => create({ extendParent: true }))).toStrictEqual({ p_extend_parent: true });
+    }
+    const edit = (o?: Parameters<typeof store.updateNode>[2]) => beside(() => store.updateNode(NODE, { deadline: 5 }, o));
+    expect(await edit()).toStrictEqual({});
+    expect(await edit({ report: false })).toStrictEqual({});
+    expect(await edit({ parentDeadline: "refuse" })).toStrictEqual({ p_extend_parent: false });
+    expect(await edit({ parentDeadline: "extend" })).toStrictEqual({ p_extend_parent: true });
+    // A Bit's update has always sent it.
+    expect(await beside(() => store.updateBit(BIT, { deadline: 5 }, { report: false }))).toStrictEqual({ p_extend_parent: false });
+    expect(await beside(() => store.updateBit(BIT, { deadline: 5 }, { extendParent: true }))).toStrictEqual({ p_extend_parent: true });
+  });
+
   it("Empty Trash and the Chunk reorder are one request each", async () => {
     const { rpc, store } = setup(() => ok(applied()));
     await expect(store.emptyTrash()).resolves.toEqual({ status: "deleted" });

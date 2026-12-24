@@ -1905,6 +1905,14 @@ user visual judgments planned (303: 2, 304: 1, 305: 1), 16 comparisons.
   component and the colour function (Task 301); the parent list and its model
   (`use-parent-list.ts`, `parent-list.tsx`, Phase 61); `useCreateItem()`; the store's
   options (Task 299).
+- **The store's options** (`CreateItemOption`, `UpdateNodeOption` and `updateBit`'s in
+  `datastore.ts`): the task that first passes one widens the option type of its hook,
+  `use-grid-actions.ts` (304), `use-node-actions.ts` or `use-bit-detail-actions.ts` (305).
+  A project's edit window always names `parentDeadline`, with `report: false`; the
+  breadcrumb's date and a drag do not. The only refusal that the development switch forces
+  on these writes is `cell_taken`. For a deadline refused by the server, delay the write
+  with the switch (5 seconds) and change the parent's date in a second tab meanwhile;
+  coming back to a tab refetches, so the window would otherwise ask by itself.
 - **Language:** the window, its questions and lines speak the device language over
   screens not yet redrawn.
 - **Kept differences**, known before the first comparison: `create/node-new` and

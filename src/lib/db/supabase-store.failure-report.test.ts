@@ -188,6 +188,47 @@ describe("a rolled-back write is reported once, with its kind and title", () => 
     expect(s.reportFailure).not.toHaveBeenCalled();
   });
 
+  // Task 299: a window that tells a refusal itself gets no toast beside it.
+  describe.each([
+    ["a Node's", (s: ReturnType<typeof setup>) => s.store.updateNode(NODE, { deadline: 5 }, { report: false, parentDeadline: "refuse" })],
+    ["a Node's extending", (s: ReturnType<typeof setup>) => s.store.updateNode(NODE, { deadline: 5 }, { report: false, parentDeadline: "extend" })],
+    ["a Bit's", (s: ReturnType<typeof setup>) => s.store.updateBit(BIT, { deadline: 5 }, { report: false })],
+    ["a Bit's extending", (s: ReturnType<typeof setup>) => s.store.updateBit(BIT, { deadline: 5 }, { report: false, extendParent: true })],
+  ] as const)("%s update with report off", (_name, run) => {
+    it.each([
+      ["a deadline refusal", () => ok(rejected("deadline_exceeds_parent", { table: "nodes" })), DeadlineConflictError],
+      ["another refusal", () => ok(rejected("cell_taken")), WriteRejectedError],
+      ["an error", () => ({ data: null, error: { message: "boom" }, status: 500 }), Error],
+      ["a lost request that was not made", () => NO_ANSWER, WriteOutcomeUnknownError],
+    ])("tells nothing of %s, and the caller can still tell it", async (_kind, answer, type) => {
+      const s = setup(answer);
+      await s.snapshot.load();
+      const error = await run(s).then(() => null, (e: unknown) => e);
+      expect(error).toBeInstanceOf(type);
+      expect(isReportedFailure(error)).toBe(false);
+      expect(s.reportFailure).not.toHaveBeenCalled();
+    });
+
+    it("leaves an account rejection to the account screen", async () => {
+      const s = setup(refuse("account_deleting"));
+      await s.snapshot.load();
+      const error = await run(s).then(() => null, (e: unknown) => e);
+      expect(isReportedFailure(error)).toBe(true);
+      expect(s.reportFailure).not.toHaveBeenCalled();
+    });
+  });
+
+  it("tells a Node's extension that was rolled back as one, and its refusal as a deadline", async () => {
+    const s = setup(refuse());
+    await s.snapshot.load();
+    await expect(s.store.updateNode(NODE, { deadline: 5 }, { parentDeadline: "extend" })).rejects.toThrow();
+    await expect(s.store.updateNode(NODE, { deadline: 5 }, { parentDeadline: "refuse" })).rejects.toThrow();
+    expect(s.reportFailure.mock.calls).toEqual([
+      [{ kind: "deadline-extension", title: "Node A" }],
+      [{ kind: "deadline", title: "Node A" }],
+    ]);
+  });
+
   it("a create with report off (a dialog) reports nothing", async () => {
     const s = setup(refuse());
     await s.snapshot.load();

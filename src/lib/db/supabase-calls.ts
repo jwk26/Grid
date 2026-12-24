@@ -58,17 +58,46 @@ export const callCancelAccountDeletion = (client: GriddoSupabaseClient) =>
 
 export const callDeleteMyAccount = (client: GriddoSupabaseClient) => callWrite(client, "delete_my_account", {});
 
-export const callUpdateNode = (client: GriddoSupabaseClient, id: string, patch: NodePatch) =>
+// What to do about the parent's deadline, sent only when it is given: for `update_node` left out and
+// `false` differ (SCHEMA Hook 2).
+const extendArg = (extendParent: boolean | undefined) =>
+  extendParent === undefined ? {} : { p_extend_parent: extendParent };
+
+export const callUpdateNode = (
+  client: GriddoSupabaseClient,
+  id: string,
+  patch: NodePatch,
+  extendParent?: boolean,
+) =>
   callWrite(client, "update_node", {
     p_id: id,
     p_changes: nodePatchToRow(patch),
+    ...extendArg(extendParent),
   } satisfies Args<"update_node">);
 
-export const callCreateNode = (client: GriddoSupabaseClient, id: string, values: NodeCreateRow) =>
-  callWrite(client, "create_node", { p_id: id, p_values: values } satisfies Args<"create_node">);
+export const callCreateNode = (
+  client: GriddoSupabaseClient,
+  id: string,
+  values: NodeCreateRow,
+  extendParent?: boolean,
+) =>
+  callWrite(client, "create_node", {
+    p_id: id,
+    p_values: values,
+    ...extendArg(extendParent),
+  } satisfies Args<"create_node">);
 
-export const callCreateBit = (client: GriddoSupabaseClient, id: string, values: BitCreateRow) =>
-  callWrite(client, "create_bit", { p_id: id, p_values: values } satisfies Args<"create_bit">);
+export const callCreateBit = (
+  client: GriddoSupabaseClient,
+  id: string,
+  values: BitCreateRow,
+  extendParent?: boolean,
+) =>
+  callWrite(client, "create_bit", {
+    p_id: id,
+    p_values: values,
+    ...extendArg(extendParent),
+  } satisfies Args<"create_bit">);
 
 export const callUpdateBit = (
   client: GriddoSupabaseClient,

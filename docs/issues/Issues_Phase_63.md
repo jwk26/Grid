@@ -67,3 +67,39 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`): `git diff --check` pass; `
 - Not checked: "Three tries, then `40001`" has no test; "No test runs the real `restore_account()` against a position call with `p_extend_parent`"; no test for a move that extends "in the other order, or against the new parent's trash", a move into Archive with the argument, or `anon` through REST; the migration has not run on production.
 - Lesson: a `for update` that waited on a row deleted and inserted again with the same id locks nothing and says nothing → take the ids that the lock statement returns, not the ids asked for. Several calls in one test transaction are not several requests: the second write of a row checks its foreign key again and locks the parent.
 - Review: all findings are in the Log.
+
+## Task 299 — The store's side of it
+
+### Current state
+- Status: In Progress
+- Next: Finish (the browser check, the full gate, the last review)
+- Open: none
+
+### Log
+- Work plan:
+  - **One stage** (`User looks at or decides: none`): no screen changes and no production caller until Phase 65. No SQL, no migration, no hook and no component changes.
+  - `src/lib/db/datastore.ts`, the options:
+    - `createNode`, `createBit`: `extendParent?: boolean` beside `report`, `language` and `id`.
+    - `updateNode`: `parentDeadline?: "refuse" | "extend"` beside `ReportOption`; left out, the parent's deadline is not looked at. A word, not a boolean, since "left out" and "refuse" differ only here; its comment says that an edit window always passes one of the two.
+    - `updateBit`: `ReportOption` joins `extendParent` and `conflictDialog`; `updateChunk` keeps its options.
+  - `src/lib/db/supabase-calls.ts`: `callCreateNode`, `callCreateBit` and `callUpdateNode` take the argument as optional and leave the key `p_extend_parent` out when it is not given, so today's callers send the same body. `callUpdateBit` goes on sending `false`, as today.
+  - `src/lib/db/supabase-store.ts`:
+    - the four methods pass the argument on; `updateNode` maps `refuse` to `false` and `extend` to `true`;
+    - `updateBit` with `report: false` has no failure to tell; both updates pass `language` to the offline toast, and `createChunk`, which takes it and drops it, does too;
+    - an `updateNode` that extends and is rolled back is told as `deadline-extension`, as `updateBit` is; a create stays `create`;
+    - the parent is not predicted: its row comes from the answer's `changes`, on a refusal too. The verdict on an unknown outcome stays the item's own row, since both are one transaction and another device may change the parent later; the same refetch brings both.
+  - Tests first, seen failing where the behavior is new (`supabase-calls`, `supabase-store.writes`, `.failure-report`, `.offline`, `.immediate`):
+    - the exact request for each option and for none, through the store, for each of the four methods;
+    - a create, an edit and a move past the parent, on a fake that extends or refuses by the argument it gets: the item shows at once with the parent as it was, and one answer brings both; refused without the option as `DeadlineConflictError`, the item rolled back, and the parent, changed elsewhere before, taken from the refusal;
+    - an unknown outcome of a create, of both updates and of a move: kept (both new), not kept (both old), unsettled (nothing told, then the late answer's refetch brings both); one request each;
+    - a refetch that arrives while the write waits, read before and after the commit; an older parent row in a late answer does not replace a newer one;
+    - `report: false` for both updates: a refusal, an error and a rolled-back unknown outcome tell nothing and reach the caller unmarked (an account rejection stays marked); offline tells the one toast in the given language.
+  - `supabase/tests/supabase-store.db.test.ts`: one create, one project's edit and one refusal on the real functions, the snapshot equal to a fresh one after each; a second client changes the parent before the refusal.
+  - Mutation checks: the argument dropped, `refuse` sent as `true`, left out sent as `false`, `report` ignored, `language` dropped.
+  - Verify: the full gate; the app opened once in the agent's isolated browser (a create, a project's date set past its parent's in the breadcrumb, a late project moved, all saved as today; no console error). The hold file for each use of the database, after a reset. An `expert` review of the stage and at Finish (`high`).
+  - Documents: Phase 65's plan entry names the three hooks whose option types it widens, and that the development switch cannot force a deadline refusal. SCHEMA Hook 2 already fits.
+  - Learnings: Testing (Vitest), Supabase / Postgres.
+- Review (`expert`, work plan): approve with changes; two medium findings (left out sent as `false` was caught by no test; two tests could pass on wrong code) and five low notes are in the plan above. Four low notes are older than this task, all about an answer that crosses another write or device; they go into the Checkpoint.
+- Decision: go-ahead on the work plan (user, 2026-12-24).
+- Built: the four options, their tests (40 failed first) and the database test. The cases of an extension have their own file, `supabase-store.extend-parent.test.ts`, whose fake server commits and answers in separate steps. Fifteen mutations, the five planned kinds among them, each make a test fail; one of them, a new Bit's offline language, had no test before.
+- Review (`expert`, stage): no Fix now; five low notes, all fixed: three wordings of the new lines in Phase 65's plan (a second tab alone does not bring a server's refusal; only a project's edit window names `parentDeadline`; the switch forces more than one outcome), a fake server and a database test nearer to the SQL (the item's present row in a refusal, an all-day date), and two comments.
