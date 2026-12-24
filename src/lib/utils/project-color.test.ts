@@ -42,7 +42,7 @@ describe("projectColorNumber", () => {
     expect(PROJECT_COLORS.map(projectColorNumber)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
-  // The palette before Phase 64, which quick add and the dialogs have stored. #6366f1 is all but as near to 5.
+  // The palette before Phase 64, which quick add and the dialogs have stored.
   it.each([
     ["#3b82f6", 5], ["#ef4444", 1], ["#22c55e", 2], ["#f59e0b", 7], ["#8b5cf6", 3],
     ["#ec4899", 6], ["#06b6d4", 5], ["#f97316", 1], ["#6366f1", 3], ["#14b8a6", 2],
@@ -53,8 +53,10 @@ describe("projectColorNumber", () => {
     ["the demo's hue past 360", "hsl(364, 60%, 45%)", 1],
     ["a promoted task", "hsl(221, 83%, 53%)", 5],
     ["a placed project", "hsl(210, 80%, 55%)", 5],
-    ["white", "hsl(0, 0%, 100%)", 4],
-    ["black", "hsl(0, 0%, 0%)", 2],
+    ["the demo's 기획, a dark gold", "hsl(50, 60%, 45%)", 4],
+    ["the demo's 스페인어, a rose", "hsl(340, 60%, 45%)", 6],
+    ["white", "hsl(0, 0%, 100%)", 3],
+    ["black", "hsl(0, 0%, 0%)", 5],
     ["a grey", "hsl(240, 4%, 46%)", 5],
   ])("%s", (_, color, number) => expect(projectColorNumber(color)).toBe(number));
 

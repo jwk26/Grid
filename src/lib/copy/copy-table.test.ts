@@ -20,7 +20,6 @@ const TABLE = path.resolve(__dirname, "../../../docs/brainstorming/2026-11-17-ko
 interface TableRow {
   id: string;
   group: string;
-  proposed: string;
   settled: string;
   english: string;
 }
@@ -33,10 +32,10 @@ function readTable(): TableRow[] {
     if (index === -1) throw new Error(`no column ${name}`);
     return index;
   };
-  const [id, group, proposed, settled, english] = [at("번호"), at("화면"), at("제안 한글"), at("확정"), at("영문 확정")];
+  const [id, group, settled, english] = [at("번호"), at("화면"), at("확정"), at("영문 확정")];
   return lines.map((line) => {
     const cells = line.split("\t");
-    return { id: cells[id], group: cells[group], proposed: cells[proposed], settled: cells[settled], english: cells[english] ?? "" };
+    return { id: cells[id], group: cells[group], settled: cells[settled], english: cells[english] ?? "" };
   });
 }
 
@@ -126,10 +125,9 @@ describe("copy table: 런처", () => {
 });
 
 describe("copy table: the project icons' names", () => {
-  // The user reads the names at Task 301's Finish; then each row has its 확정 and its English, and only those count.
-  it.each(Object.entries(ICON_NAME_ROWS))("%s: Korean is 확정, or 제안 until then", (id, name) => {
+  it.each(Object.entries(ICON_NAME_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, name) => {
     const row = table.find((candidate) => candidate.id === id);
-    expect(ICON_NAME_COPY[name].ko).toBe(row?.settled || row?.proposed);
+    expect(ICON_NAME_COPY[name]).toEqual({ ko: row?.settled, en: row?.english });
   });
 
   it("names each of the 38 in the table once", () => {

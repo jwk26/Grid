@@ -1323,6 +1323,9 @@ answer to that review; "ok"):**
     and the stored value is not changed. A table from today's ten colours to the
     eight would not do: the demo projects alone hold 68 others. Colours that
     differ today can look alike from the card family phase on.
+    - Nearest by the look, with lightness counted at a quarter (user, 2026-12-24, Task
+      301, on a rendered table): the eight are all light, and counted fully a dark gold
+      came out lime and none of the demo's 85 projects yellow or pink.
 - **The idea window closes once the idea is saved**, and the launcher's toast says
   so with 보기. Refused or offline, the window and its text stay. The line "Idea
   captured!" and its two buttons, Capture another included, go.

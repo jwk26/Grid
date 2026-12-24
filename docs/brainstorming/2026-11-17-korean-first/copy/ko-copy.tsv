@@ -258,9 +258,9 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 만들기-28	만들기 창	단축키 표시		↵ Create	↵ 만들기	↵ 만들기		제안	새 제안	화면 파일 글		6	http://localhost:5200/#/create/default/bit-filled	
 만들기-29	만들기 창	글		Current	지금	현재		사용자	새 제안	화면 파일 글		6	http://localhost:5200/#/create/default/parent-change	사용자 만들기-29 · 부모 고르기 목록의 지금 부모 표시
 만들기-30	만들기 창	꼬리표		Icon	아이콘	아이콘		제안	새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	
-만들기-31	만들기 창	글		Folder	기본	기본		제안	새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	기본 아이콘 이름 — 11-24 결정으로 기본 아이콘이 2×2 칸 그림이 됨("Folder"에서 바뀜). 이름은 판단
+만들기-31	만들기 창	글		Folder	기본	기본	Default	사용자	새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	기본 아이콘 이름 — 11-24 결정으로 기본 아이콘이 2×2 칸 그림이 됨("Folder"에서 바뀜). 이름은 판단
 만들기-32	만들기 창	꼬리표		Color	색	색		제안	새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	
-만들기-33	만들기 창	글		Sprout	새싹	새싹		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(고르기 창 미리보기)
+만들기-33	만들기 창	글		Sprout	새싹	새싹	Sprout	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(고르기 창 미리보기)
 만들기-34	만들기 창	꼬리표		Remove {n} characters to create.	{n}자를 줄이면 만들 수 있어요	{n}자를 줄이면 만들 수 있어요		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/too-long	글자 수 넘침 안내 — 온점 없음(흐린 이유 규칙과 같게) 예: Remove 8 characters to create.
 만들기-35	만들기 창	글		Save Close	저장 · 닫기	저장 닫기		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/edit-bit	만들기-14와 같음(구분선)
 만들기-36	만들기 창	글		Month	월	월		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/from-calendar	날짜 고르기 창의 보기 이름
@@ -274,47 +274,47 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 만들기-44	만들기 창	읽기 글(aria)		Color {n}	색 {n}				새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	예: Color 1 · Color 2 · Color 3
 만들기-45	만들기 창	읽기 글(aria)		Choose a date	날짜 고르기				새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/calendar	
 만들기-46	만들기 창	읽기 글(aria)		Choose an icon	아이콘 고르기				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	
-만들기-47	만들기 창	읽기 글(aria)		Briefcase	서류 가방				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-48	만들기 창	읽기 글(aria)		Users	사람들				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-49	만들기 창	읽기 글(aria)		Code	코드				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-50	만들기 창	읽기 글(aria)		PenTool	펜				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-51	만들기 창	읽기 글(aria)		Rocket	로켓				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-52	만들기 창	읽기 글(aria)		Target	과녁				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-53	만들기 창	읽기 글(aria)		Heart	하트				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-54	만들기 창	읽기 글(aria)		Dumbbell	아령				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-55	만들기 창	읽기 글(aria)		Wallet	지갑				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-56	만들기 창	읽기 글(aria)		ShoppingCart	장바구니				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-57	만들기 창	읽기 글(aria)		Coffee	커피				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-58	만들기 창	읽기 글(aria)		Car	자동차				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-59	만들기 창	읽기 글(aria)		Plane	비행기				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-60	만들기 창	읽기 글(aria)		Gift	선물				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-61	만들기 창	읽기 글(aria)		BookOpen	책				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-62	만들기 창	읽기 글(aria)		Lightbulb	전구				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-63	만들기 창	읽기 글(aria)		Headphones	헤드폰				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-64	만들기 창	읽기 글(aria)		Camera	카메라				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-65	만들기 창	읽기 글(aria)		Video	비디오				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-66	만들기 창	읽기 글(aria)		Clapperboard	영화				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-67	만들기 창	읽기 글(aria)		Image	그림				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-68	만들기 창	읽기 글(aria)		Gamepad2	게임기				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-69	만들기 창	읽기 글(aria)		Globe	지구본				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-70	만들기 창	읽기 글(aria)		Star	별				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-71	만들기 창	읽기 글(aria)		Key	열쇠				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-72	만들기 창	읽기 글(aria)		PenLine	연필				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-73	만들기 창	읽기 글(aria)		PawPrint	발자국				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-74	만들기 창	읽기 글(aria)		Utensils	식기				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-75	만들기 창	읽기 글(aria)		Languages	언어				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-76	만들기 창	읽기 글(aria)		Bike	자전거				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-77	만들기 창	읽기 글(aria)		Baby	아기				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-78	만들기 창	읽기 글(aria)		Shirt	옷				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
-만들기-79	만들기 창	읽기 글(aria)		Trees	나무				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-47	만들기 창	읽기 글(aria)		Briefcase	서류 가방	서류 가방	Briefcase	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-48	만들기 창	읽기 글(aria)		Users	사람들	사람들	People	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-49	만들기 창	읽기 글(aria)		Code	코드	코드	Code	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-50	만들기 창	읽기 글(aria)		PenTool	펜	펜	Pen	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-51	만들기 창	읽기 글(aria)		Rocket	로켓	로켓	Rocket	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-52	만들기 창	읽기 글(aria)		Target	과녁	과녁	Target	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-53	만들기 창	읽기 글(aria)		Heart	하트	하트	Heart	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-54	만들기 창	읽기 글(aria)		Dumbbell	아령	아령	Dumbbell	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-55	만들기 창	읽기 글(aria)		Wallet	지갑	지갑	Wallet	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-56	만들기 창	읽기 글(aria)		ShoppingCart	장바구니	장바구니	Shopping cart	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-57	만들기 창	읽기 글(aria)		Coffee	커피	커피	Coffee	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-58	만들기 창	읽기 글(aria)		Car	자동차	자동차	Car	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-59	만들기 창	읽기 글(aria)		Plane	비행기	비행기	Plane	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-60	만들기 창	읽기 글(aria)		Gift	선물	선물	Gift	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-61	만들기 창	읽기 글(aria)		BookOpen	책	책	Book	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-62	만들기 창	읽기 글(aria)		Lightbulb	전구	전구	Light bulb	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-63	만들기 창	읽기 글(aria)		Headphones	헤드폰	헤드폰	Headphones	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-64	만들기 창	읽기 글(aria)		Camera	카메라	카메라	Camera	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-65	만들기 창	읽기 글(aria)		Video	비디오	비디오	Video	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-66	만들기 창	읽기 글(aria)		Clapperboard	영화	영화	Movies	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-67	만들기 창	읽기 글(aria)		Image	그림	그림	Picture	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-68	만들기 창	읽기 글(aria)		Gamepad2	게임기	게임기	Game controller	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-69	만들기 창	읽기 글(aria)		Globe	지구본	지구본	Globe	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-70	만들기 창	읽기 글(aria)		Star	별	별	Star	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-71	만들기 창	읽기 글(aria)		Key	열쇠	열쇠	Key	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-72	만들기 창	읽기 글(aria)		PenLine	연필	연필	Pencil	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-73	만들기 창	읽기 글(aria)		PawPrint	발자국	발자국	Paw print	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-74	만들기 창	읽기 글(aria)		Utensils	식기	식기	Cutlery	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-75	만들기 창	읽기 글(aria)		Languages	언어	언어	Languages	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-76	만들기 창	읽기 글(aria)		Bike	자전거	자전거	Bicycle	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-77	만들기 창	읽기 글(aria)		Baby	아기	아기	Baby	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-78	만들기 창	읽기 글(aria)		Shirt	옷	옷	Clothes	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
+만들기-79	만들기 창	읽기 글(aria)		Trees	나무	나무	Trees	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
 만들기-80	만들기 창	데모 이름	Send the NDA to Mina	저작권 표기 확인	저작권 표기 확인	저작권 표기 확인		데모	데모	데모 이름(ko-names.ts)		18	http://localhost:5200/#/create/default/bit-filled	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
 만들기-81	만들기 창	데모 이름	Work›Clients	사이트 개편›콘텐츠	사이트 개편›콘텐츠	사이트 개편›콘텐츠		데모	데모	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
 만들기-82	만들기 창	데모 이름		콘텐츠 킥오프에 쓸 회의실을 예약하고, 팀원 모두에게 안건을 보내고, 장소 담당자와 케이터링을 확정한 다음에, 월요일이 되기 전에 프로젝터와 마이크와 화상 회의 링크가 모두 제대로 작동하는지 하나하나 꼼꼼하게 점검해서 문제가 생기면 바로 고쳐 두고, 점검 결과와 바뀐 일정을 팀 채팅방에 정리해서 공유한 뒤 빠진 준비물이 없는지 한 번 더 확인해서 목록으로 따로 적어 두기	콘텐츠 킥오프에 쓸 회의실을 예약하고, 팀원 모두에게 안건을 보내고, 장소 담당자와 케이터링을 확정한 다음에, 월요일이 되기 전에 프로젝터와 마이크와 화상 회의 링크가 모두 제대로 작동하는지 하나하나 꼼꼼하게 점검해서 문제가 생기면 바로 고쳐 두고, 점검 결과와 바뀐 일정을 팀 채팅방에 정리해서 공유한 뒤 빠진 준비물이 없는지 한 번 더 확인해서 목록으로 따로 적어 두기	콘텐츠 킥오프에 쓸 회의실을 예약하고, 팀원 모두에게 안건을 보내고, 장소 담당자와 케이터링을 확정한 다음에, 월요일이 되기 전에 프로젝터와 마이크와 화상 회의 링크가 모두 제대로 작동하는지 하나하나 꼼꼼하게 점검해서 문제가 생기면 바로 고쳐 두고, 점검 결과와 바뀐 일정을 팀 채팅방에 정리해서 공유한 뒤 빠진 준비물이 없는지 한 번 더 확인해서 목록으로 따로 적어 두기		데모	데모	화면 파일 글		2	http://localhost:5200/#/create/default/too-long	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜 · 한글 데모(53-CL2): 보드 데이터를 이 글로 바꿈 — 영문 원문은 영문 칸
 만들기-83	만들기 창	데모 이름		세탁소에서 옷 찾아오기	세탁소에서 옷 찾아오기	세탁소에서 옷 찾아오기		데모	데모	화면 파일 글		2	http://localhost:5200/#/create/default/scratch	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜 · 한글 데모(53-CL2): 보드 데이터를 이 글로 바꿈 — 영문 원문은 영문 칸
 만들기-84	만들기 창	데모 이름	Work › Clients	사이트 개편 › 콘텐츠	사이트 개편 › 콘텐츠	사이트 개편 › 콘텐츠		데모	데모	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
-만들기-85	만들기 창	읽기 글(aria)		집	집				정해짐	53-CL3 화면 읽기 — 아이콘 고르기 창 Home 아이콘(보이는 글 없음)		2	http://localhost:5200/#/create/default/node-icon	화면 읽기 · 53-CL3 · 영문 Home · 표에 없던 아이콘 이름 둘 중 하나([제안])
-만들기-86	만들기 창	읽기 글(aria)		음악	음악				정해짐	53-CL3 화면 읽기 — 아이콘 고르기 창 Music 아이콘(보이는 글 없음)		2	http://localhost:5200/#/create/default/node-icon	화면 읽기 · 53-CL3 · 영문 Music · 표에 없던 아이콘 이름 둘 중 하나([제안])
-만들기-87	만들기 창	글			폴더	폴더		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/node-cells	Folder 아이콘의 이름 — 기본(만들기-31)은 2×2 아이콘의 이름 · 확정(user, 2026-12-24)
+만들기-85	만들기 창	읽기 글(aria)		집	집	집	House	사용자	정해짐	53-CL3 화면 읽기 — 아이콘 고르기 창 Home 아이콘(보이는 글 없음)		2	http://localhost:5200/#/create/default/node-icon	화면 읽기 · 53-CL3 · 영문 Home · 표에 없던 아이콘 이름 둘 중 하나([제안])
+만들기-86	만들기 창	읽기 글(aria)		음악	음악	음악	Music	사용자	정해짐	53-CL3 화면 읽기 — 아이콘 고르기 창 Music 아이콘(보이는 글 없음)		2	http://localhost:5200/#/create/default/node-icon	화면 읽기 · 53-CL3 · 영문 Music · 표에 없던 아이콘 이름 둘 중 하나([제안])
+만들기-87	만들기 창	글			폴더	폴더	Folder	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/node-cells	Folder 아이콘의 이름 — 기본(만들기-31)은 2×2 아이콘의 이름 · 확정(user, 2026-12-24)
 만들기-88	만들기 창	머리글			프로젝트 수정	프로젝트 수정		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node	확정(user, 2026-12-24)
 만들기-89	만들기 창	단추			시간	시간		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node	날짜를 고르면 나오는 알약 · 확정(user, 2026-12-24)
 만들기-90	만들기 창	단추			시간 지우기	시간 지우기		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node-time	시간 작은 창 · 날짜는 두고 다시 종일로 · 확정(user, 2026-12-24)

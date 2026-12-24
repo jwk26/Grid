@@ -9,7 +9,7 @@ import { IconPicker } from "@/components/ui/icon-picker";
 import { COLOR_PALETTE, PROJECT_COLORS } from "@/lib/constants/color-palette";
 import { PROJECT_ICON_NAMES } from "@/lib/constants/node-icons";
 import { ICON_NAME_COPY } from "@/lib/copy/icon-names";
-import { nearestOfEight } from "@/lib/utils/project-color";
+import { projectColorNumber } from "@/lib/utils/project-color";
 import { PARTS_CATALOG_MARKER } from "../catalog";
 import { CatalogNav } from "../catalog-nav";
 
@@ -59,8 +59,7 @@ const STATES = {
   "checked-focus": { "data-checked": "", "data-focus": "" },
 } as const;
 
-// Projects of the demo whose number depends on how much lightness counts (user, at Task 301's Finish).
-const WEIGHTS = [1, 0.25];
+// Projects of the demo, whose colours are none of the eight.
 const DEMO: readonly [title: string, icon: string, color: string][] = [
   ["사이트 개편", "Globe", "hsl(221, 60%, 45%)"],
   ["개발", "Code", "hsl(241, 60%, 45%)"],
@@ -131,8 +130,7 @@ export function IconsCatalog() {
             <tr>
               <th>Project of the demo</th>
               <th>Stored colour</th>
-              <th>A · lightness counted fully (in use)</th>
-              <th>B · lightness counted at a quarter</th>
+              <th>In the launcher</th>
             </tr>
           </thead>
           <tbody>
@@ -142,11 +140,9 @@ export function IconsCatalog() {
                 <td>
                   <span className="inline-block size-6 rounded-[5px]" style={{ background: color }} />
                 </td>
-                {WEIGHTS.map((weight) => (
-                  <td key={weight}>
-                    <Tile name={icon} number={nearestOfEight(color, weight)} />
-                  </td>
-                ))}
+                <td>
+                  <Tile name={icon} number={projectColorNumber(color)} />
+                </td>
               </tr>
             ))}
           </tbody>

@@ -1817,8 +1817,8 @@ after in the ledger, with the functions that the compiler skips.
   screen: Task 303.
 - `src/lib/constants/color-palette.ts`, a pure `src/lib/utils/project-color.ts` and
   tests: the eight colours in the board's order, stored as today's HSL strings, and the
-  nearest of them for any stored colour (perceived distance; a tie takes the lower
-  number).
+  nearest of them for any stored colour (perceived distance, lightness counted at a
+  quarter: user, 2026-12-24, at the Finish; a tie takes the lower number).
 - `src/lib/utils/default-project-look.ts` and tests: the next colour after the nearest
   of the last project's; `use-create-item.ts` as it is. Today's Create Node dialog takes
   its random colour from the eight.

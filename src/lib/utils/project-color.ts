@@ -1,10 +1,13 @@
 import { PROJECT_COLORS } from "@/lib/constants/color-palette";
 
 // Which of the eight project colours a stored colour counts as (SCHEMA `nodes`, `color`): the nearest by
-// distance in OKLab, where equal steps look about equally large. The stored value is never rewritten.
+// distance in OKLab, where equal steps look about equally large, with lightness counted at a quarter. The stored value is never rewritten.
 
-/** How much a difference in lightness counts beside one in hue and strength. */
-const LIGHTNESS_WEIGHT = 1;
+/**
+ * How much a difference in lightness counts beside one in hue and strength (user, 2026-12-24). The eight are
+ * all light: counted fully, a dark gold came out lime, and nothing of the demo came out yellow or pink.
+ */
+const LIGHTNESS_WEIGHT = 0.25;
 
 type Triple = readonly [number, number, number];
 
@@ -42,17 +45,14 @@ function toOklab(rgb: Triple): Triple {
 const EIGHT = PROJECT_COLORS.map((color) => toOklab(readHsl(color)!));
 
 /** 1 to 8. A tie takes the lower number; a string that is no stored colour is 1. */
-export const projectColorNumber = (color: string): number => nearestOfEight(color, LIGHTNESS_WEIGHT);
-
-/** Apart, so that the parts catalog can show another weight beside the one in use. */
-export function nearestOfEight(color: string, lightnessWeight: number): number {
+export function projectColorNumber(color: string): number {
   const rgb = readHsl(color);
   if (rgb === null) return 1;
   const [lightness, a, b] = toOklab(rgb);
   let nearest = 0;
   let least = Infinity;
   EIGHT.forEach((one, index) => {
-    const distance = Math.hypot(lightnessWeight * (one[0] - lightness), one[1] - a, one[2] - b);
+    const distance = Math.hypot(LIGHTNESS_WEIGHT * (one[0] - lightness), one[1] - a, one[2] - b);
     if (distance < least) {
       nearest = index;
       least = distance;
