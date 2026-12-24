@@ -227,13 +227,13 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "create_bit":
-{ Args: { "p_id": string,"p_values": Json }; Returns: Json
+{ Args: { "p_extend_parent"?: boolean,"p_id": string,"p_values": Json }; Returns: Json
                            },
 "create_chunk":
 { Args: { "p_id": string,"p_values": Json }; Returns: Json
                            },
 "create_node":
-{ Args: { "p_id": string,"p_values": Json }; Returns: Json
+{ Args: { "p_extend_parent"?: boolean,"p_id": string,"p_values": Json }; Returns: Json
                            },
 "delete_breakdown":
 { Args: { "p_expected_version": number,"p_id": string,"p_scratch_expected_version": number,"p_scratch_id": string }; Returns: Json
@@ -368,7 +368,7 @@ isOneToOne: false
 { Args: { "p_changes": Json,"p_extend_parent"?: boolean,"p_id": string }; Returns: Json
                            },
 "update_node":
-{ Args: { "p_changes": Json,"p_id": string,"p_reserved_cells"?: Json }; Returns: Json
+{ Args: { "p_changes": Json,"p_extend_parent"?: boolean,"p_id": string,"p_reserved_cells"?: Json }; Returns: Json
                            }
           }
           Enums: {

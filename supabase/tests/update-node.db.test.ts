@@ -6,7 +6,7 @@ import { accountToRow, bitToRow, nodeToRow } from "@/lib/db/row-mapping";
 import type { Bit, Node } from "@/lib/db/schema";
 import { assertChangeSet, type Envelope as ChangeEnvelope } from "./helpers/change-set";
 import { becomeActor, connect, expectDbError, insertRow, withActor } from "./helpers/db";
-import { createTestUser, type TestUser } from "./helpers/users";
+import { adminClient, createTestUser, signedInClient, type TestUser } from "./helpers/users";
 
 // update_node() (Task 217): the ordinary-write contract of SCHEMA §Database Functions with the
 // Node structure rules of Hook 8. Last write wins: there is no expected version (S15).
@@ -16,7 +16,7 @@ type Envelope = {
   status: string;
   result: unknown;
   changes: { nodes?: { upserted: Row[]; deleted: string[] } };
-  rejection?: { code: string };
+  rejection?: { code: string; table?: string };
 };
 
 let user: TestUser;
@@ -388,6 +388,257 @@ describe("update_node: showing a hidden system Node", () => {
   });
 });
 
+// Phase 63 (Task 298): the edit of a Node can move its parent's deadline in the same call (Hook 2).
+const DAY = 86_400_000;
+const HOUR = 3_600_000;
+const D15 = Date.UTC(2027, 0, 15);
+const D16 = D15 + DAY;
+const D18 = D15 + 3 * DAY;
+const D20 = D15 + 5 * DAY;
+type Extend = boolean | null | undefined;
+// By argument name, as PostgREST calls it; the argument is left out when `extend` is undefined.
+async function updateWith(db: Client, id: string, changes: unknown, extend: Extend): Promise<Envelope> {
+  const { rows } =
+    extend === undefined
+      ? await db.query("select public.update_node(p_id => $1, p_changes => $2::jsonb) as e", [id, JSON.stringify(changes)])
+      : await db.query("select public.update_node(p_id => $1, p_changes => $2::jsonb, p_extend_parent => $3) as e", [
+          id,
+          JSON.stringify(changes),
+          extend,
+        ]);
+  return rows[0].e as Envelope;
+}
+const byId = (rows: Row[] | undefined) => [...(rows ?? [])].sort((a, b) => (String(a.id) < String(b.id) ? -1 : 1));
+
+describe("update_node: p_extend_parent", () => {
+  type Owner = <R>(run: () => Promise<R>) => Promise<R>;
+  const due = (db: Client, id: string, deadline: number | null, allDay = false) =>
+    db.query("update app.nodes set deadline = $2, deadline_all_day = $3 where id = $1", [id, deadline, allDay]);
+  // The tree, with R due on the 15th.
+  async function dueTree(db: Client, owner: Owner) {
+    const ids = await tree(db, owner);
+    await owner(() => due(db, ids.r, D15));
+    return ids;
+  }
+
+  for (const extend of [undefined, null, false, true] as const) {
+    for (const [name, deadline] of [["fits", D15], ["is past the parent's", D18], ["is taken away", null]] as const) {
+      it(`argument ${extend === undefined ? "left out" : extend}, a deadline that ${name}`, async () => {
+        await withActor(authed(), async (db, owner) => {
+          const { r, c } = await dueTree(db, owner);
+          await owner(() => due(db, c, D15 - DAY));
+          const [item, parent] = [await stored(db, c), await stored(db, r)];
+          const envelope = await updateWith(db, c, { deadline }, extend);
+          if (deadline === D18 && extend === false) {
+            expect(envelope).toMatchObject({
+              status: "rejected", result: null, rejection: { code: "deadline_exceeds_parent", table: "nodes" },
+            });
+            expect(byId(envelope.changes.nodes?.upserted)).toEqual(byId([item, parent]));
+            expect(await stored(db, c)).toEqual(item);
+            expect(await stored(db, r)).toEqual(parent);
+            return;
+          }
+          expect(envelope.status).toBe("applied");
+          const after = await stored(db, c);
+          expect(after).toMatchObject({ deadline, version: 2 });
+          if (deadline === D18 && extend) {
+            expect(await stored(db, r)).toEqual({ ...parent, deadline: D18, mtime: after.mtime, version: 2 });
+            expect(byId(envelope.changes.nodes?.upserted)).toEqual(byId([after, await stored(db, r)]));
+          } else {
+            // The parent is neither written nor returned: an edit of a Node touches only that Node.
+            expect(await stored(db, r)).toEqual(parent);
+            expect(envelope.changes.nodes?.upserted).toEqual([after]);
+          }
+        });
+      });
+    }
+  }
+
+  it("compares an all-day date to the end of its day, and gives the parent both columns", async () => {
+    await withActor(authed(), async (db, owner) => {
+      const { r, c } = await dueTree(db, owner);
+      await owner(() => due(db, r, D15 + 10 * HOUR));
+      const allDay = { deadline: D15, deadline_all_day: true };
+      expect((await updateWith(db, c, allDay, false)).rejection?.code).toBe("deadline_exceeds_parent");
+      expect((await updateWith(db, c, allDay, true)).status).toBe("applied");
+      expect(await stored(db, r)).toMatchObject({ deadline: D15, deadline_all_day: true, version: 2 });
+      // Timed on the day of an all-day parent deadline: it fits.
+      expect((await updateWith(db, c, { deadline: D15 + 23 * HOUR, deadline_all_day: false }, true)).status).toBe("applied");
+      expect(await stored(db, r)).toMatchObject({ deadline: D15, deadline_all_day: true, version: 2 });
+      expect((await updateWith(db, c, { deadline: D16 }, true)).status).toBe("applied");
+      expect(await stored(db, r)).toMatchObject({ deadline: D16, deadline_all_day: false, version: 3 });
+      // The all-day flag alone makes a deadline later too.
+      expect((await updateWith(db, c, { deadline_all_day: true }, false)).rejection?.code).toBe("deadline_exceeds_parent");
+      expect((await updateWith(db, c, { deadline_all_day: true }, true)).status).toBe("applied");
+      expect(await stored(db, r)).toMatchObject({ deadline: D16, deadline_all_day: true, version: 4 });
+    });
+  });
+
+  it.each([false, true])("does nothing for a parent without a deadline, or on Home (argument %s)", async (extend) => {
+    await withActor(authed(), async (db, owner) => {
+      const { r, c, s } = await tree(db, owner);
+      const parent = await stored(db, r);
+      expect((await updateWith(db, c, { deadline: D18 }, extend)).status).toBe("applied");
+      expect(await stored(db, r)).toEqual(parent);
+      const envelope = await updateWith(db, s, { deadline: D18 }, extend);
+      expect(envelope.status).toBe("applied");
+      expect(envelope.changes.nodes?.upserted).toEqual([await stored(db, s)]);
+    });
+  });
+
+  it.each(["deleted_at", "archived_at"])("extends a parent the Node stays in when its %s is set, and refuses a move there", async (column) => {
+    await withActor(authed(), async (db, owner) => {
+      const { r, c, s } = await dueTree(db, owner);
+      await owner(() => db.query(`update app.nodes set ${column} = 5 where id = $1`, [r]));
+      expect((await updateWith(db, c, { deadline: D18 }, false)).rejection?.code).toBe("deadline_exceeds_parent");
+      expect((await updateWith(db, s, { deadline: D18, parent_id: r, x: 4, y: 4 }, true)).rejection).toEqual({ code: "parent_inactive" });
+      expect(await stored(db, r)).toMatchObject({ deadline: D15, version: 1 });
+      expect((await updateWith(db, c, { deadline: D18 }, true)).status).toBe("applied");
+      expect(await stored(db, r)).toMatchObject({ deadline: D18, version: 2, [column]: 5 });
+    });
+  });
+
+  it("refuses a move into a built-in Node or another account's as without it, and writes nothing there", async () => {
+    await withActor(authed(), async (db, owner) => {
+      const { s } = await dueTree(db, owner);
+      const [inbox, theirs] = await owner(async () => {
+        await account(db, stranger.id);
+        return [
+          await addNode(db, { x: 8, y: 0, systemRole: "inbox", deadline: D15 }),
+          await addNode(db, { x: 5, y: 5, deadline: D15 }, stranger.id),
+        ];
+      });
+      for (const [parent, code] of [[inbox, "invalid_target"], [theirs, "not_found"]] as const) {
+        expect((await updateWith(db, s, { deadline: D18, parent_id: parent, x: 1, y: 1 }, true)).rejection).toEqual({ code });
+      }
+      await owner(async () => {
+        for (const id of [inbox, theirs]) expect(await stored(db, id)).toMatchObject({ deadline: D15, version: 1, mtime: 1 });
+      });
+    });
+  });
+
+  it("extends only the direct parent, also past that one's own parent", async () => {
+    await withActor(authed(), async (db, owner) => {
+      const { r, c, g } = await dueTree(db, owner);
+      await owner(() => due(db, c, D15 - DAY));
+      const top = await stored(db, r);
+      expect((await updateWith(db, g, { deadline: D18 }, true)).status).toBe("applied");
+      expect(await stored(db, c)).toMatchObject({ deadline: D18, version: 2 });
+      expect(await stored(db, r)).toEqual(top);
+    });
+  });
+
+  it("a move extends the new parent, not the old one, and without the argument neither", async () => {
+    await withActor(authed(), async (db, owner) => {
+      const { r, c, g, s } = await dueTree(db, owner);
+      await owner(async () => {
+        await due(db, s, D15);
+        await due(db, c, D18);
+      });
+      const [item, target] = [await stored(db, c), await stored(db, s)];
+      const move = { parent_id: s, x: 1, y: 1 };
+      const refused = await updateWith(db, c, move, false);
+      expect(refused.rejection).toEqual({ code: "deadline_exceeds_parent", table: "nodes" });
+      expect(byId(refused.changes.nodes?.upserted)).toEqual(byId([item, target]));
+      const envelope = await updateWith(db, c, move, true);
+      expect(envelope.status).toBe("applied");
+      expect(await stored(db, c)).toMatchObject({ parent_id: s, deadline: D18, version: 2 });
+      expect(await stored(db, s)).toMatchObject({ deadline: D18, version: 2 });
+      expect(await stored(db, r)).toMatchObject({ deadline: D15, version: 1 });
+      expect(byId(envelope.changes.nodes?.upserted)).toEqual(byId([await stored(db, c), await stored(db, s), await stored(db, r)]));
+      // Back under R, due on the 15th, as a drag sends it: not looked at.
+      expect((await updateWith(db, c, { parent_id: r, x: 0, y: 0 }, undefined)).status).toBe("applied");
+      expect(await stored(db, r)).toMatchObject({ deadline: D15, version: 1 });
+      // A new deadline and a new parent in one call.
+      expect((await updateWith(db, c, { ...move, deadline: D20 }, true)).status).toBe("applied");
+      expect(await stored(db, s)).toMatchObject({ deadline: D20, version: 3 });
+      expect(await stored(db, g)).toMatchObject({ level: 2, version: 1 });
+    });
+  });
+
+  it("a cell and a deadline in one call, in the same Grid", async () => {
+    await withActor(authed(), async (db, owner) => {
+      const { r, c } = await dueTree(db, owner);
+      const [item, parent] = [await stored(db, c), await stored(db, r)];
+      const refused = await updateWith(db, c, { x: 6, y: 6, deadline: D18 }, false);
+      expect(refused.rejection?.code).toBe("deadline_exceeds_parent");
+      expect(byId(refused.changes.nodes?.upserted)).toEqual(byId([item, parent]));
+      expect((await updateWith(db, c, { x: 6, y: 6, deadline: D18 }, true)).status).toBe("applied");
+      const after = await stored(db, c);
+      expect(after).toMatchObject({ x: 6, y: 6, deadline: D18, version: 2 });
+      expect(await stored(db, r)).toEqual({ ...parent, deadline: D18, mtime: after.mtime, version: 2 });
+    });
+  });
+
+  it.each([false, true])("a Node already past its parent, saved with its date unchanged, is not refused (argument %s)", async (extend) => {
+    await withActor(authed(), async (db, owner) => {
+      const { r, c } = await dueTree(db, owner);
+      await owner(() => due(db, c, D18));
+      const parent = await stored(db, r);
+      const same = { title: "Renamed", deadline: D18, deadline_all_day: false };
+      expect((await updateWith(db, c, same, extend)).status).toBe("applied");
+      expect((await updateWith(db, c, { x: 7, y: 7 }, extend)).status).toBe("applied");
+      expect(await stored(db, c)).toMatchObject({ title: "Renamed", x: 7, version: 3 });
+      expect(await stored(db, r)).toEqual(parent);
+    });
+  });
+
+  it("writes nothing when the cell is taken or the target Grid is full", async () => {
+    await withActor(authed(), async (db, owner) => {
+      const { r, c, s } = await dueTree(db, owner);
+      await owner(() => due(db, s, D15));
+      await owner(() => addNode(db, { parentId: r, level: 1, x: 2, y: 2 }));
+      const [item, parent, target] = [await stored(db, c), await stored(db, r), await stored(db, s)];
+      const taken = await updateWith(db, c, { deadline: D18, x: 2, y: 2 }, true);
+      expect(taken.rejection).toEqual({ code: "cell_taken" });
+      expect(taken.changes.nodes?.upserted).toEqual([item]);
+      await owner(() =>
+        db.query(
+          `insert into app.bits (id, user_id, title, icon, mtime, created_at, parent_id, x, y)
+           select gen_random_uuid(), $1, 'f', 'i', 1, 1, $2, g.x, h.y from generate_series(0, 17) g(x), generate_series(0, 8) h(y)`,
+          [user.id, s],
+        ),
+      );
+      const full = await updateWith(db, c, { deadline: D18, parent_id: s, x: 17, y: 8 }, true);
+      expect(full.rejection).toEqual({ code: "cell_taken" });
+      expect([await stored(db, c), await stored(db, r), await stored(db, s)]).toEqual([item, parent, target]);
+    });
+  });
+
+  it("anon and service_role cannot execute it", async () => {
+    for (const role of ["anon", "service_role"] as const) {
+      await withActor({ role }, async (db) => {
+        expect(await expectDbError(() => updateWith(db, randomUUID(), { deadline: D18 }, true))).toBe("42501");
+      });
+    }
+  });
+
+  it("answers the deployed client's calls through REST, by their old arguments, as before", async () => {
+    const u = await createTestUser("un-rest");
+    const owner = await connect();
+    try {
+      await account(owner, u.id);
+      const p = await addNode(owner, { x: 3, y: 3, deadline: D15 }, u.id);
+      const m = await addNode(owner, { parentId: p, level: 1, x: 0, y: 0 }, u.id);
+      const client = await signedInClient(u);
+      const old = { p_id: m, p_changes: { deadline: D18 } };
+      const edited = await client.rpc("update_node", old);
+      expect(edited.error).toBeNull();
+      expect(edited.data).toMatchObject({ status: "applied" });
+      expect((await client.rpc("update_node", { p_id: m, p_changes: { x: 5, y: 5 }, p_reserved_cells: [] })).data).toMatchObject({ status: "applied" });
+      expect(await stored(owner, p)).toMatchObject({ deadline: D15, version: 1, mtime: 1 });
+      const refused = await client.rpc("update_node", { p_id: m, p_changes: { deadline: D20 }, p_extend_parent: false });
+      expect(refused.data).toMatchObject({ status: "rejected", rejection: { code: "deadline_exceeds_parent" } });
+      const extended = await client.rpc("update_node", { p_id: m, p_changes: { deadline: D20 }, p_extend_parent: true });
+      expect(extended.data).toMatchObject({ status: "applied" });
+      expect(await stored(owner, p)).toMatchObject({ deadline: D20, version: 2 });
+      expect((await adminClient().rpc("update_node", old)).error?.code).toBe("42501");
+    } finally {
+      await owner.end();
+    }
+  });
+});
+
 describe("update_node: cross-account", () => {
   it("leaves another account's Node untouched and sees nothing of it", async () => {
     await withActor(authed(), async (db, owner) => {
@@ -439,6 +690,27 @@ describe("update_node: change set (S31)", () => {
   });
 });
 
+describe("update_node: change set with p_extend_parent (S31)", () => {
+  it("before + changes equals after for an extension, a move with one, one that fits and a refusal", async () => {
+    await withActor(authed(), async (db, owner) => {
+      const { r, c, s } = await tree(db, owner);
+      await owner(() => db.query("update app.nodes set deadline = $1 where id in ($2, $3)", [D15, r, s]));
+      // One transaction shares one timestamp, so the mtimes are reset before every call.
+      const run = async (changes: unknown, extend: boolean) => {
+        await owner(() => db.query("update app.nodes set mtime = 1"));
+        const envelope = await assertChangeSet(db, user.id, (d) =>
+          updateWith(d, c, changes, extend) as unknown as Promise<ChangeEnvelope>);
+        return envelope.status;
+      };
+      expect(await run({ deadline: D18 }, false)).toBe("rejected");
+      expect(await run({ deadline: D18 }, true)).toBe("applied");
+      expect(await run({ deadline: D16 }, true)).toBe("applied"); // it fits
+      expect(await run({ parent_id: s, x: 1, y: 1 }, true)).toBe("applied");
+      expect(await stored(db, s)).toMatchObject({ deadline: D16, version: 2 });
+    });
+  });
+});
+
 describe("update_node: concurrency (S30)", () => {
   type Session = { db: Client; envelope?: Promise<Envelope> };
 
@@ -449,10 +721,11 @@ describe("update_node: concurrency (S30)", () => {
     return db;
   }
 
-  async function waitForLockWait(watcher: Client): Promise<void> {
+  async function waitForLockWait(watcher: Client, name = "update_node"): Promise<void> {
     for (let i = 0; i < 80; i += 1) {
       const { rows } = await watcher.query(
-        "select 1 from pg_stat_activity where wait_event_type = 'Lock' and state = 'active' and query like '%update_node%'",
+        "select 1 from pg_stat_activity where wait_event_type = 'Lock' and state = 'active' and query like $1",
+        [`%${name}%`],
       );
       if (rows.length > 0) return;
       await new Promise((resolve) => setTimeout(resolve, 100));
@@ -466,6 +739,7 @@ describe("update_node: concurrency (S30)", () => {
     u: TestUser,
     first: (db: Client) => Promise<Envelope>,
     second: (db: Client) => Promise<Envelope>,
+    waiting = "update_node",
   ): Promise<[Envelope, Envelope]> {
     const a: Session = { db: await open(u) };
     const b: Session = { db: await open(u) };
@@ -473,7 +747,7 @@ describe("update_node: concurrency (S30)", () => {
     try {
       const firstEnvelope = await first(a.db);
       const pending = second(b.db);
-      await waitForLockWait(watcher);
+      await waitForLockWait(watcher, waiting);
       await a.db.query("commit");
       const secondEnvelope = await pending;
       await b.db.query("commit");
@@ -611,4 +885,278 @@ describe("update_node: concurrency (S30)", () => {
       await owner.end();
     }
   }, 30_000);
+
+  // Phase 63: a field edit that extends P, due on the 15th, against another write of P or of the
+  // Node itself, in both orders. The second call always waits, and judges the rows as the first
+  // one left them.
+  describe("extending the parent", () => {
+    async function scene(label: string) {
+      const c = await committedAccount(label);
+      const p = await c.add({ x: 3, y: 3, deadline: D15 });
+      const q = await c.add({ x: 4, y: 4, deadline: D15 });
+      const m = await c.add({ parentId: p, level: 1, x: 0, y: 0 });
+      const n = await c.add({ parentId: p, level: 1, x: 1, y: 0 });
+      const extend = (id = m, deadline = D18) => (db: Client) => updateWith(db, id, { deadline }, true);
+      return { ...c, p, q, m, n, extend, read: (id: string) => stored(c.owner, id) };
+    }
+    const applied = (both: Envelope[]) => expect(both.map((e) => e.status)).toEqual(["applied", "applied"]);
+
+    it.each([[D18, D20, 3], [D20, D18, 2]])("two at once (%i, then %i): the parent ends at the later date", async (a, b, version) => {
+      const s = await scene("un-two");
+      try {
+        applied(await race(s.u, s.extend(s.m, a), s.extend(s.n, b)));
+        expect(await s.read(s.p)).toMatchObject({ deadline: D20, version });
+      } finally {
+        await s.owner.end();
+      }
+    }, 30_000);
+
+    it.each([true, false])("the parent's own edit (extension first: %s)", async (first) => {
+      const s = await scene("un-edit-p");
+      try {
+        const edit = (db: Client) => update(db, s.p, { deadline: D20 });
+        applied(first ? await race(s.u, s.extend(), edit) : await race(s.u, edit, s.extend()));
+        // The edit that came first already made room, so nothing was extended.
+        expect(await s.read(s.p)).toMatchObject({ deadline: D20, version: first ? 3 : 2 });
+      } finally {
+        await s.owner.end();
+      }
+    }, 30_000);
+
+    it.each([true, false])("the parent's move (extension first: %s)", async (first) => {
+      const s = await scene("un-move-p");
+      try {
+        const move = (db: Client) => update(db, s.p, { parent_id: s.q, x: 0, y: 0 });
+        applied(first ? await race(s.u, s.extend(), move) : await race(s.u, move, s.extend()));
+        expect(await s.read(s.p)).toMatchObject({ deadline: D18, parent_id: s.q, level: 1, version: 3 });
+        expect(await s.read(s.m)).toMatchObject({ deadline: D18, level: 2, version: 3 });
+      } finally {
+        await s.owner.end();
+      }
+    }, 30_000);
+
+    it.each([true, false])("the parent's trash (extension first: %s): both are applied", async (first) => {
+      const s = await scene("un-trash-p");
+      try {
+        const trash = async (db: Client) =>
+          (await db.query("select public.soft_delete_node($1) as e", [s.p])).rows[0].e as Envelope;
+        applied(first ? await race(s.u, s.extend(), trash, "soft_delete_node") : await race(s.u, trash, s.extend()));
+        const [parent, item] = [await s.read(s.p), await s.read(s.m)];
+        expect(parent).toMatchObject({ deadline: D18, version: 3 });
+        expect(parent.deleted_at).not.toBeNull();
+        expect(item).toMatchObject({ deadline: D18, deleted_at: parent.deleted_at });
+      } finally {
+        await s.owner.end();
+      }
+    }, 30_000);
+
+    it.each([true, false])("the Node's own move (extension first: %s): the parent it is in then is extended", async (first) => {
+      const s = await scene("un-move-m");
+      try {
+        const move = (db: Client) => update(db, s.m, { parent_id: s.q, x: 0, y: 0 });
+        applied(first ? await race(s.u, s.extend(), move) : await race(s.u, move, s.extend()));
+        expect(await s.read(s.m)).toMatchObject({ deadline: D18, parent_id: s.q, version: 3 });
+        expect(await s.read(s.p)).toMatchObject(first ? { deadline: D18, version: 2 } : { deadline: D15, version: 1 });
+        expect(await s.read(s.q)).toMatchObject(first ? { deadline: D15, version: 1 } : { deadline: D18, version: 2 });
+      } finally {
+        await s.owner.end();
+      }
+    }, 30_000);
+
+    // Two or three ids in ascending order, for the cases that depend on the lock order.
+    const ascending = (count: number) => Array.from({ length: count }, () => randomUUID()).sort();
+    const pidOf = async (db: Client) => (await db.query("select pg_backend_pid() as pid")).rows[0].pid as number;
+    // Waits until the session `pid` is blocked, by the session `by` when it is given.
+    async function waitForBlocked(watcher: Client, pid: number, by?: number): Promise<void> {
+      for (let i = 0; i < 160; i += 1) {
+        const { rows } = await watcher.query("select pg_blocking_pids($1) as by", [pid]);
+        const blockers = rows[0].by as number[];
+        if (by === undefined ? blockers.length > 0 : blockers.includes(by)) return;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      throw new Error(`session ${pid} was never blocked${by === undefined ? "" : ` by ${by}`}`);
+    }
+    // Sessions that are rolled back and closed whatever happens.
+    async function withSessions(count: number, run: (sessions: Client[]) => Promise<void>): Promise<void> {
+      const sessions = await Promise.all(Array.from({ length: count }, () => connect()));
+      try {
+        await run(sessions);
+      } finally {
+        for (const db of sessions) {
+          await db.query("rollback").catch(() => undefined);
+          await db.end();
+        }
+      }
+    }
+    const lock = "select id from app.nodes where id = $1 for update";
+
+    it.each(["parent", "Node"])("locks the Node and its parent in id order (the lower id is the %s)", async (lower) => {
+      const c = await committedAccount("un-order");
+      try {
+        const [low, high] = ascending(2);
+        const [p, m] = lower === "parent" ? [low, high] : [high, low];
+        await c.add({ id: p, x: 3, y: 3, deadline: D15 });
+        await c.add({ id: m, parentId: p, level: 1, x: 0, y: 0 });
+        const caller = await open(c.u);
+        try {
+          const callerPid = await pidOf(caller);
+          await withSessions(2, async ([holder, other]) => {
+            await holder.query("begin");
+            await holder.query(lock, [low]);
+            const pending = updateWith(caller, m, { deadline: D18 }, true);
+            await waitForBlocked(other, callerPid, await pidOf(holder));
+            await other.query("begin");
+            // The caller waits for the lower id and does not hold the higher one yet.
+            expect((await other.query(`${lock} nowait`, [high])).rows).toHaveLength(1);
+            await other.query("rollback");
+            await holder.query("rollback");
+            expect((await pending).status).toBe("applied");
+          });
+        } finally {
+          await caller.query("rollback").catch(() => undefined);
+          await caller.end();
+        }
+      } finally {
+        await c.owner.end();
+      }
+    }, 30_000);
+
+    it("locks only its own row without the argument, or without a deadline key", async () => {
+      const s = await scene("un-own-row");
+      try {
+        await withSessions(1, async ([holder]) => {
+          await holder.query("begin");
+          await holder.query(lock, [s.p]);
+          // One transaction for each call, as PostgREST makes them: a second write of one row in one
+          // transaction checks its foreign key again, which locks the parent.
+          for (const [changes, extend] of [[{ deadline: D18 }, undefined], [{ deadline: D20 }, null], [{ title: "T" }, true]] as const) {
+            const caller = await open(s.u);
+            try {
+              await caller.query("set local lock_timeout = '1s'");
+              expect((await updateWith(caller, s.m, changes, extend)).status).toBe("applied");
+            } finally {
+              await caller.query("rollback").catch(() => undefined);
+              await caller.end();
+            }
+          }
+        });
+      } finally {
+        await s.owner.end();
+      }
+    }, 30_000);
+
+    it("a move that extends judges the new parent as its own edit left it", async () => {
+      const s = await scene("un-move-ext");
+      try {
+        const move = (db: Client) => updateWith(db, s.m, { deadline: D18, parent_id: s.q, x: 0, y: 0 }, true);
+        applied(await race(s.u, (db) => update(db, s.q, { deadline: D20 }), move));
+        expect(await s.read(s.q)).toMatchObject({ deadline: D20, version: 2 });
+        expect(await s.read(s.m)).toMatchObject({ deadline: D18, parent_id: s.q });
+      } finally {
+        await s.owner.end();
+      }
+    }, 30_000);
+
+    it("lets its first locks go when the Node moved, so a third call that locks in id order cannot deadlock with it", async () => {
+      const c = await committedAccount("un-three");
+      try {
+        // The new parent's id is lower than the Node's: with the first locks kept, the caller would
+        // hold the Node and want the parent, against the id order.
+        const [q, m] = ascending(2);
+        const p = await c.add({ x: 3, y: 3, deadline: D15 });
+        await c.add({ id: q, x: 4, y: 4, deadline: D15 });
+        await c.add({ id: m, parentId: p, level: 1, x: 0, y: 0 });
+        const caller = await open(c.u);
+        try {
+          const callerPid = await pidOf(caller);
+          await withSessions(3, async ([mover, third, watcher]) => {
+            const [moverPid, thirdPid] = [await pidOf(mover), await pidOf(third)];
+            // The move as a bare write, which holds the Node and only a key share of its new parent,
+            // so that the third call has that parent before the caller starts.
+            await mover.query("begin");
+            await mover.query("update app.nodes set parent_id = $2 where id = $1", [m, q]);
+            await third.query("begin");
+            await third.query("select id from app.nodes where id = $1 for no key update", [q]);
+            const pending = updateWith(caller, m, { deadline: D18 }, true);
+            pending.catch(() => undefined);
+            await waitForBlocked(watcher, callerPid, moverPid);
+            await mover.query("commit");
+            await waitForBlocked(watcher, callerPid, thirdPid);
+            await third.query(lock, [m]);
+            await third.query("commit");
+            expect((await pending).status).toBe("applied");
+            await caller.query("commit");
+          });
+        } finally {
+          await caller.query("rollback").catch(() => undefined);
+          await caller.end();
+        }
+        expect(await stored(c.owner, q)).toMatchObject({ deadline: D18, version: 2 });
+        expect(await stored(c.owner, p)).toMatchObject({ deadline: D15, version: 1 });
+      } finally {
+        await c.owner.end();
+      }
+    }, 30_000);
+
+    it.each([
+      ["a field edit", { deadline: D18 }],
+      ["a call with a cell", { deadline: D18, x: 5, y: 5 }],
+    ])("%s answers not_found when the Node and its parent were deleted while it waited", async (_name, changes) => {
+      const s = await scene("un-gone");
+      try {
+        const caller = await open(s.u);
+        try {
+          const callerPid = await pidOf(caller);
+          await withSessions(2, async ([deleter, watcher]) => {
+            await deleter.query("begin");
+            await deleter.query("delete from app.nodes where parent_id = $1", [s.p]);
+            await deleter.query("delete from app.nodes where id = $1", [s.p]);
+            const pending = updateWith(caller, s.m, changes, true);
+            await waitForBlocked(watcher, callerPid, await pidOf(deleter));
+            await deleter.query("commit");
+            expect(await pending).toMatchObject({ status: "rejected", rejection: { code: "not_found" } });
+          });
+        } finally {
+          await caller.query("rollback").catch(() => undefined);
+          await caller.end();
+        }
+      } finally {
+        await s.owner.end();
+      }
+    }, 30_000);
+
+    it.each([
+      ["a field edit", { deadline: D15 }],
+      ["a call with a cell", { deadline: D15, x: 5, y: 5 }],
+    ])("%s holds both rows when they were deleted and inserted again while it waited (a restore)", async (_name, changes) => {
+      const c = await committedAccount("un-again");
+      try {
+        const p = await c.add({ x: 3, y: 3, deadline: D15 });
+        const m = await c.add({ parentId: p, level: 1, x: 0, y: 0 });
+        const caller = await open(c.u);
+        try {
+          const callerPid = await pidOf(caller);
+          await withSessions(2, async ([restorer, other]) => {
+            await restorer.query("begin");
+            await restorer.query("delete from app.nodes where id = $1", [m]);
+            await restorer.query("delete from app.nodes where id = $1", [p]);
+            await addNode(restorer, { id: p, x: 3, y: 3, deadline: D15 }, c.u.id);
+            await addNode(restorer, { id: m, parentId: p, level: 1, x: 0, y: 0 }, c.u.id);
+            const pending = updateWith(caller, m, changes, true);
+            await waitForBlocked(other, callerPid, await pidOf(restorer));
+            await restorer.query("commit");
+            expect((await pending).status).toBe("applied");
+            // The deadline fits, so the parent was only locked, not written.
+            await other.query("begin");
+            expect(await expectDbError(() => other.query(`${lock} nowait`, [p]))).toBe("55P03");
+          });
+        } finally {
+          await caller.query("rollback").catch(() => undefined);
+          await caller.end();
+        }
+      } finally {
+        await c.owner.end();
+      }
+    }, 30_000);
+  });
 });

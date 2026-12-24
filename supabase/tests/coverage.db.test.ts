@@ -41,6 +41,22 @@ describe("registered function cases", () => {
     expect(findMissingCases(functions, FUNCTION_CASES, readTestFile)).toEqual([]);
   });
 
+  // An argument added to a function drops the old signature in the same migration: with two, a
+  // call by the old arguments could match both (Phase 63).
+  it("every name in public has one signature", async () => {
+    const db = await connect();
+    try {
+      const { rows } = await db.query(
+        `select p.proname as name, count(*)::int as n from pg_proc p
+          where p.pronamespace = 'public'::regnamespace and ${EXTENSION_FREE}
+          group by p.proname having count(*) > 1`,
+      );
+      expect(rows).toEqual([]);
+    } finally {
+      await db.end();
+    }
+  });
+
   it("reports a function that has no registered cases", () => {
     const functions: CatalogFunction[] = [
       { name: "ensure_account", securityDefiner: true },
