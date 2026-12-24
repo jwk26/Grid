@@ -31,6 +31,30 @@ export function swallowPress(press: PointerEvent): void {
   window.addEventListener("keydown", () => !isDown && until.abort(), during);
 }
 
+/** How soon and how near the second press of a double click comes, by the usual setting of a system. */
+const DOUBLE_CLICK_MS = 500;
+const DOUBLE_CLICK_PX = 6;
+
+/**
+ * Call it with a click that may close what it was made in: the second press of a double click there reaches
+ * nothing that lies behind, nor does a third. A right-click is a press of its own.
+ */
+export function swallowSecondPress(click: { clientX: number; clientY: number }): void {
+  const until = new AbortController();
+  window.addEventListener(
+    "pointerdown",
+    (press) => {
+      until.abort();
+      const isNear = Math.hypot(press.clientX - click.clientX, press.clientY - click.clientY) <= DOUBLE_CLICK_PX;
+      if (!isNear || press.button !== 0) return;
+      swallowPress(press);
+      swallowSecondPress(click);
+    },
+    { capture: true, signal: until.signal },
+  );
+  setTimeout(() => until.abort(), DOUBLE_CLICK_MS);
+}
+
 /** A click follows its release at once by mouse, and a moment later by touch. */
 const CLICK_MS = 50;
 

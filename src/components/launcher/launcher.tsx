@@ -34,6 +34,7 @@ import { isFocusFree, returnFocus, TASK_WINDOW } from "@/lib/grid-stop";
 import { giveFocusBack, openLauncher, passLauncherOpener, yieldToQuestion } from "@/lib/launcher-open";
 import { isImeComposing } from "@/lib/locale/composition";
 import { openItem } from "@/lib/open-item";
+import { swallowSecondPress } from "@/lib/press";
 import { chipSections, type ChipStep } from "@/lib/utils/launcher-chips";
 import {
   firstSelection,
@@ -488,9 +489,22 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
       <div
         className="fixed inset-0 z-[110] flex items-start justify-center px-4 pt-[var(--launcher-top)] data-[state=closed]:pointer-events-none"
         data-state={isPresent ? "open" : "closed"}
+        onClick={(event) => {
+          // A double click in the field selects a word.
+          if (event.target !== inputRef.current) swallowSecondPress(event);
+        }}
       >
         {/* No veil: it only takes the press outside, which does nothing else. */}
-        <div aria-hidden="true" className="absolute inset-0" data-slot="launcher-backdrop" onClick={close} onMouseDown={keepFocus} />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          data-slot="launcher-backdrop"
+          onClick={(event) => {
+            // Not the second press of a double click on the button that opened it.
+            if (event.detail < 2) close();
+          }}
+          onMouseDown={keepFocus}
+        />
         <motion.div
           ref={windowRef}
           animate="visible"

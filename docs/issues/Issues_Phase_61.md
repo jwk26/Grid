@@ -198,9 +198,9 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 ## Task 293 — Launcher chips and the parent list
 
 ### Current state
-- Status: In Progress
-- Next: the Finish review
-- Open: none
+- Status: Implemented, awaiting acceptance
+- Next: Task 293 acceptance; the window stands at http://localhost:3061/ (Home, Korean, a new guest with the demo projects) at 1920×960, no control set
+- Open: mi-7
 
 ### Log
 - Work plan (revised after its `expert` review): one stage, since the plan has one judgment and the list is only seen behind the chips; every file is one the plan names unless marked (+).
@@ -214,3 +214,15 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 - Review (`expert`, work plan): 4 fix now (all medium) and 10 notes, all taken into the plan above; the fourth is question (b).
 - Decision: go-ahead on the work plan, with both proposals: the search word goes at `Tab`; the task dialog names its project (user, 2026-12-24). SPEC and P3-6 say so.
 - Review (`expert`, the stage): 2 fix now (both medium), both fixed: the second press of a double click made the task in a project nobody chose; the footer promised a create where `Enter` made none. Its 7 notes are fixed too, but for `Esc` over a title of spaces, which closes the launcher (SPEC: an empty input).
+- Review (`expert`, Finish): 1 fix now (medium), fixed: the second press of a double click on a row that creates opened the card or the empty cell behind the closed launcher (Task 292's add rows too, and a press outside). Of its 6 notes the double click on the sidebar's button, the `↵` beside an empty title, and the narrow input behind a long title are fixed.
+- Review (`expert`, that fix): 1 fix now (medium), fixed: a double click in the launcher's own field selected no word. Second and last review: no fix now; its notes are in the Checkpoint.
+- mi-7 [Open] (low, a test; for the user): `datastore.live-read.test.ts` "reports a rejected getDataStore() through error, and not after an unsubscribe" failed once in a full run beside lint and passed 5 times alone and in the next full run — cause: load, as Phase 51 mi-1 in the same file (not proven) — fix: defer as a gate watch [proposal].
+
+### Checkpoint
+- Changed: the chips and the parent list (`launcher.tsx`, `launcher-row.tsx`, `launcher-chips.ts`, `parent-list.tsx`, `use-parent-list.ts`, `parent-list.ts`); one press runs one row (`press.ts`); the task dialog's description names its project; copy rows, tokens, catalog specimens, comparison map, SPEC, DESIGN_TOKENS and P3-6.
+- Verified: diff check, 4379 tests, lint (0 errors), typecheck, build; `test:db` and `check:edge` wait for the close by rule. The 2 comparisons: left are fonts, the one secondary and placeholder grey (`DP-VIS-01`), the edge width, the demo's other projects, and the path without 홈 ›, as in the launcher's other rows. In the browser: the acceptance from Home and a Grid, the Ideas page, the Calendar and Trash; a refusal, an unknown outcome (told as rolled back) and offline; a project trashed in another tab while chosen; held `Backspace` and `⌘Enter`; composition events at `Tab`, `⌘Enter` and `›`; double clicks; 1024×768, forced colours, Korean and English.
+- Please check: in the window named in Next, without resizing it: (1) `Cmd+K`, `↓` twice, `Tab`, 우유 사기, `Enter`: the chips and the parent list, against `chip-parent` on the board; (2) `↓` to 사이트 개편 under 둘러보기, `→`, `←`, `Enter`: the toast names the project, 열기 opens the task; (3) in 사이트 개편 the same with a title and `⌘Enter`: the dialog names 사이트 개편; (4) with a real Hangul keyboard: 할 일, then `Tab`, and a Hangul title, then `⌘Enter`. All states, the empty title, too long a title and no project among them, stand still at `/dev/parts/menus#launcher`.
+- Decided without asking [proposal]: the English of 런처-10 to 런처-16, 만들기-12, 만들기-24 and 만들기-27; 런처-12, -13 and -15 as templates; 런처-23 안에 프로젝트 있음 and the new 런처-40 아직 프로젝트가 없어요 — undo: the table and `launcher.ts`. With an empty title the row shows 제목 in grey — undo: the preview row. Inside a project the line `← 홈 › …` of the board's create dialog — undo: `parent-list.tsx`. A project stands in 최근 and in 둘러보기 both. A long title's chip gives way so that the input keeps 170px — undo: `--chip-input-min-width`.
+- Unresolved, all low, in the reviewers' words: "`Ctrl`+click on a Mac is swallowed, unlike a right-click" (within half a second on the same spot); "Re-arming has no upper limit while the clicking goes on"; "The 500ms uses a timer, not the event times"; "two deliberate fast clicks at the same spot count as one"; with a title of only spaces `Esc` closes the launcher. Not checked: a real macOS Hangul keyboard, touch, a screen reader, Firefox and Safari; Back with a chip open on the production build (the launcher's closing is Task 292's, unchanged).
+- Lesson: a list that is redrawn, or a layer that closes, at a click has a second press of a double click on its way → double-click every row of a new list, with a card and an empty cell behind it.
+- Review: work plan 4 fix now (medium) → in the plan; stage 1 double click made a task elsewhere (medium, fix now) → fixed; 2 the footer's promise (medium, fix now) → fixed; Finish 1 the second press behind the launcher (medium, fix now) → fixed; its fix 1 no word selected (medium, fix now) → fixed.

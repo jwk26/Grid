@@ -444,6 +444,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--row-into-size` | The `›` of a project that holds projects | 16px | probe `launcher/chip-parent` (Task 293) | |
 | `--place-gap` | Between the parts of the way back inside a project (`parent-place`); the line takes the group row's height | 4px | the board's create dialog draws 2px and 6px; one value here (Task 293) | |
 | `--chip-height`, `--chip-gap`, `--chip-icon-gap`, `--chip-icon-size`, `--chip-max-width`, `--chip-padding`, `--chip-action-padding` | The launcher's chips (`data-part="chip"`), each with a 1px edge inside its box | 26px, 6px, 5px, 14px, 220px, 0 9px, 0 8px 0 6px | probe `launcher/chip`, `launcher/chip-parent` (Task 293) | |
+| `--chip-input-min-width` | What the input keeps behind chips; a long title is cut further for it | 170px | not drawn on the board (Task 293) | |
 | `--chip-size`, `--chip-leading`, `--chip-weight`, `--chip-title-weight` | Their text | 12.5 / 16.25 / 700, 600 | the same (Task 293) | |
 | `--key-size`, `--key-weight`, `--key-height`, `--key-padding`, `--key-radius` | A key named on screen (`data-part="key"`): the launcher's `Esc`, `Tab` and footer | 11px, 600, 20px, 0 5px, 4px | probe `launcher/open` (a menu row's chip keeps `--menu-key-*`) | |
 | `--cue-height`, `--cue-gap`, `--cue-padding`, `--cue-text-*` | The overflow cue: the fade, and its pill | 34px, 2px, 0 10px, 11 / 16 / 700 | probe `launcher/typing` | |

@@ -998,15 +998,21 @@
   /* ── Chips (Task 293) ── the action, a title and what is asked for, before the launcher's input. */
   [data-surface="window"] [data-slot="launcher-chips"] {
     display: flex;
-    flex: none;
+    min-width: 0;
     align-items: center;
     gap: var(--chip-gap);
     /* The input's own gap is the row's. */
     margin-right: calc(var(--chip-gap) - var(--row-gap));
   }
 
+  /* A long title gives way to what is typed. */
+  [data-surface="window"] [data-slot="launcher-chips"] + input {
+    min-width: var(--chip-input-min-width);
+  }
+
   [data-part="chip"] {
     display: inline-flex;
+    flex: none;
     align-items: center;
     gap: var(--chip-icon-gap);
     height: var(--chip-height);
@@ -1042,6 +1048,8 @@
   }
 
   [data-part="chip"][data-kind="title"] {
+    flex: 0 1 auto;
+    min-width: 0;
     font-weight: var(--chip-title-weight);
   }
 

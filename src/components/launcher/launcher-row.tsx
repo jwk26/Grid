@@ -185,7 +185,7 @@ function rowParts(row: LauncherRow, query: string, text: LauncherText): RowParts
       end: (
         <>
           {dim === null ? <PathPart titles={[place]} /> : <span data-slot="row-place">{end}</span>}
-          {dim === null ? <kbd data-part="key">↵</kbd> : null}
+          {dim === null && !isEmpty ? <kbd data-part="key">↵</kbd> : null}
         </>
       ),
       name: `${isEmpty ? copy.title : row.title}, ${end}`,

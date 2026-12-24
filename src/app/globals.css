@@ -373,7 +373,7 @@
   --place-gap: 4px; /* the way back inside a project, over the parent list (Task 293) */
   --chip-height: 26px; /* the launcher's chips; probes launcher/chip, launcher/chip-parent (Task 293) */
   --chip-gap: 6px; --chip-icon-gap: 5px; --chip-icon-size: 14px;
-  --chip-max-width: 220px;
+  --chip-max-width: 220px; --chip-input-min-width: 170px;
   --chip-padding: 0 9px; --chip-action-padding: 0 8px 0 6px;
   --chip-size: 12.5px; --chip-leading: 16.25px; --chip-weight: 700; --chip-title-weight: 600;
   --key-size: 11px; --key-weight: 600;

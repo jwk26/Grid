@@ -836,6 +836,54 @@ describe("the parent list", () => {
     expect(dialog()).toMatchObject({ kind: "bit", parentId: "ask", title: "우유" });
   });
 
+  it("lets the second press of a double click that made the task reach nothing behind it, nor one on what opened it", async () => {
+    await askOn();
+    const card = screen.getByText("card");
+    const heard = vi.fn();
+    card.addEventListener("pointerdown", heard);
+    card.addEventListener("click", heard);
+    fireEvent.click(document.querySelector('[data-slot="launcher-backdrop"]')!, { detail: 2 });
+    expect(isOpen()).toBe(true);
+    fireEvent.click(screen.getAllByRole("option")[1], { detail: 1, clientX: 40, clientY: 40 });
+    expect(isOpen()).toBe(false);
+    const pressAt = (clientX: number, more = {}) => {
+      fireEvent(card, new MouseEvent("pointerdown", { bubbles: true, cancelable: true, clientX, clientY: 40, ...more }));
+      fireEvent.click(card, { detail: 2, clientX, clientY: 40 });
+    };
+    pressAt(41);
+    pressAt(41);
+    expect(heard).not.toHaveBeenCalled();
+    // One elsewhere is the user's own, and so is what follows it.
+    pressAt(60);
+    pressAt(41);
+    expect(heard).toHaveBeenCalledTimes(4);
+    expect(fake.createItem).toHaveBeenCalledOnce();
+  });
+
+  it("leaves a right-click there, a later press, and a double click in the field to the user", async () => {
+    await askOn();
+    const heard = vi.fn();
+    const down = (target: Element, more = {}) =>
+      fireEvent(target, new MouseEvent("pointerdown", { bubbles: true, cancelable: true, clientX: 40, clientY: 40, ...more }));
+    fireEvent.click(input(), { detail: 1, clientX: 40, clientY: 40 });
+    down(input());
+    expect(fireEvent.mouseDown(input(), { detail: 2 })).toBe(true);
+    const card = screen.getByText("card");
+    card.addEventListener("pointerdown", heard);
+    const outside = () => fireEvent.click(document.querySelector('[data-slot="launcher-backdrop"]')!, { detail: 1, clientX: 40, clientY: 40 });
+    outside();
+    down(card, { button: 2 });
+    expect(heard).toHaveBeenCalledTimes(1);
+    cleanup();
+    await openOn();
+    const later = screen.getByText("card");
+    later.addEventListener("pointerdown", heard);
+    outside();
+    await new Promise((done) => setTimeout(done, 520));
+    down(later);
+    expect(heard).toHaveBeenCalledTimes(2);
+  });
+
   it("gives the dialog the project selected, and starts anew the next time", async () => {
     await askOn();
     tap("ArrowRight");
