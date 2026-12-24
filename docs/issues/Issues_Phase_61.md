@@ -67,8 +67,8 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 ## Task 292 — The launcher: find, open and create
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 292 acceptance (Please check and the question at the end of the Log), in the prepared Playwright window of the Task 291 session: the Grid of 사이트 개편 of a new guest at `http://localhost:3061` with the launcher open, 1920×960, language Korean, no forced state
+- Status: Accepted (user, 2026-12-24)
+- Next: none
 - Open: none
 
 ### Log
@@ -85,6 +85,7 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 - Review (`expert`, the fix of the Finish finding): 1 fix now (medium), fixed: a key typed just as the question appeared still answered it. Of its 6 notes all are fixed.
 - Review (`expert`, second and last on the fixes; by reading and existing tests only, after one that waited on a command it could not run was stopped): 1 fix now (medium), fixed: the panel that tells an idea was removed elsewhere had no guard against the next key. Three of its 4 notes are fixed.
 - Question (the skill stops here, since the second review of the fixes still had a fix now item): is that last fix accepted without a third review? Built as recommended [proposal]: yes. It is small (`yieldToQuestion` on both ways the panel closes the launcher, `passLauncherOpener`), has a test, and an idea trashed in a second tab was tried in the browser. The other way is one more `expert` review before acceptance.
+- Decision: Task 292 accepted at the first look (both stages in one judgment), with its proposals and with the last fix taken without a third review. Phase 60 mi-17 is closed; mi-14 is closed but for the idea window, mi-29 but for its three other places (user, 2026-12-24).
 
 ### Checkpoint
 - Changed: the launcher (`src/components/launcher/`, `launcher-results.ts`, `launcher-open.ts`, `use-launcher-page.ts`, `use-search.ts`) in place of the palette and Search, which are gone with their store and width token; `searchAll()`; what is on screen already takes the focus (`open-item.ts`, the task window); the `+` surfaces' focus and held keys; the copy table, tokens, catalog specimens, comparison map, SPEC, SCHEMA and DESIGN_TOKENS.

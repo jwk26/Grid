@@ -1587,7 +1587,7 @@ Korean and English; the user's stage judgment.
 
 **Commit message:** `feat(create): one owner for creates, with its toasts`.
 
-### Task 292: [ ] The launcher: find, open and create
+### Task 292: [x] The launcher: find, open and create
 
 **Files and actions:**
 - `src/lib/utils/launcher-results.ts` and tests, pure: the groups in order with
