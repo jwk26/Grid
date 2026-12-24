@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { Profiler, StrictMode } from "react";
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { tellFakeChange } from "@/hooks/fake-hook-test-utils";
 import { useOpenIdea } from "@/hooks/use-open-idea";
 import { useTriageStore } from "@/stores/triage-store";
 import type {
@@ -123,7 +124,14 @@ vi.mock("@/hooks/use-scratch-breakdowns", async (importOriginal) => {
   const actual = await importOriginal<
     typeof import("@/hooks/use-scratch-breakdowns")
   >();
-  return { ...actual, useScratchBreakdowns: useScratchBreakdownsMock };
+  const { useFakeChange } = await import("@/hooks/fake-hook-test-utils");
+  return {
+    ...actual,
+    useScratchBreakdowns: (...args: unknown[]) => {
+      useFakeChange();
+      return useScratchBreakdownsMock(...args);
+    },
+  };
 });
 
 vi.mock("@/hooks/use-can-archive-scratch", () => ({
@@ -138,9 +146,15 @@ vi.mock("@/hooks/use-aging-inputs", () => ({
   useAgingInputs: vi.fn(() => new Map()),
 }));
 
-vi.mock("@/hooks/use-grid-data", () => ({
-  useGridData: useGridDataMock,
-}));
+vi.mock("@/hooks/use-grid-data", async () => {
+  const { useFakeChange } = await import("@/hooks/fake-hook-test-utils");
+  return {
+    useGridData: (...args: unknown[]) => {
+      useFakeChange();
+      return useGridDataMock(...args);
+    },
+  };
+});
 
 vi.mock("@/hooks/use-explorer-remote-status", () => ({
   useExplorerRemoteStatus: useExplorerRemoteStatusMock,
@@ -241,6 +255,7 @@ vi.mock("@/components/triage/breakdown-panel", async () => {
   const { useTriageStore } = await import("@/stores/triage-store");
   const { TrashDraftRegistryContext } = await import("@/hooks/use-trash-scratch");
   const { useContext, useEffect } = await import("react");
+  const { useFakeChange } = await import("@/hooks/fake-hook-test-utils");
   return {
     ArchiveOperationCard: ({
       operation,
@@ -278,6 +293,7 @@ vi.mock("@/components/triage/breakdown-panel", async () => {
         rowId: string;
       } | null;
     }) => {
+      useFakeChange();
       titleBlockerHandleState.handle = useScratchTitleBlockerContext();
       departureControllerState.controller = useTriageDepartureContext();
       const registerTrashOwner = useContext(TrashDraftRegistryContext);
@@ -928,7 +944,7 @@ describe("TriageWorkspace", () => {
 
     completionState.completionBlockers = { addDraft: true, title: "dirty" };
     completionState.withdrawalReason = "active-breakdown";
-    useCanArchiveScratchMock.mockReturnValue(completionState);
+    useCanArchiveScratchMock.mockReturnValue({ ...completionState });
     act(() => titleBlockerHandleState.handle?.setSnapshot("dirty"));
     expect(screen.getByTestId("breakdown-panel")).toHaveAttribute(
       "data-add-completion-blocker",
@@ -2915,6 +2931,7 @@ describe("TriageWorkspace", () => {
     expect(await screen.findByRole("region", { name: "Placement" })).toBeInTheDocument();
 
     rootNodes = [];
+    act(tellFakeChange);
     view.rerender(<TriageWorkspace node={createNode()} />);
 
     await vi.waitFor(() => {
@@ -3250,6 +3267,7 @@ describe("TriageWorkspace", () => {
     expect(await screen.findByRole("textbox", { name: "Result title" })).toBeInTheDocument();
 
     rootNodes = [];
+    act(tellFakeChange);
     view.rerender(<TriageWorkspace node={createNode()} />);
 
     await waitFor(() =>
@@ -3349,6 +3367,7 @@ describe("TriageWorkspace", () => {
 
     breakdowns = [];
     breakdownSurfaceState.showSource = false;
+    act(tellFakeChange);
     view.rerender(<TriageWorkspace node={createNode()} />);
 
     await waitFor(() =>

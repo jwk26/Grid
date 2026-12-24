@@ -3226,7 +3226,7 @@ describe("BreakdownPanel", () => {
       phase: "reconciling",
     };
     view.rerender(
-      <CompletionHarness archive={archive} archiveOperation={archiveOperation} />,
+      <CompletionHarness archive={archive} archiveOperation={{ ...archiveOperation }} />,
     );
     const retained = screen.getByRole("button", { name: "Check again" });
     expect(retained).toHaveFocus();

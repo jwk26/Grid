@@ -78,7 +78,7 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 1 (one edit state per idea, the compiled run)
+- Next: stage 2 (leaving an open editor); the SPEC and plan sentences wait for the user's approval
 - Open: MI-1, mi-1, mi-2 (in Task 300's Log)
 
 ### Log
@@ -101,3 +101,5 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
   - Verify: focused tests and typecheck; the four ways × focus inside and outside × each state above, on the real controller, panel and hook, also with an Add draft; Phase 61 MI-1's defect, MI-1's and the compiling taken out, each shown failing once. `pnpm test` timed before and after, with the functions that the compiler skips. In the isolated browser, holding the hold file and seeded: MI-1 with Undo; the four ways after the theme button; a slow save; a conflict and a removal from a second tab; offline. Not possible there: an open syllable on a real Korean keyboard. `expert`: stage 1 at medium, stage 2 and the Finish at high, each on screen too.
   - Learnings: React Patterns, Testing (Vitest), Workflow / Process.
 - Decision: go-ahead on the work plan (user, 2026-12-24), with its three points: a press that leaves a typed editor saves and then goes on by itself; when the text cannot be saved, the page and the text stay and nothing goes on later by itself, which replaces the theme DECISION's waiting action after a failure or a conflict; a reload or a closed tab with typed text in an editor asks first. The SPEC and plan sentences for them wait for the user's approval of their diff.
+- Stage 1 (2026-12-24): all 4401 earlier tests pass compiled, with 4 new ones. Each defect put back once: Phase 61 MI-1's and this phase's MI-1 fail compiled and pass uncompiled; without the compiling only the probe fails. The compiler compiles 341 functions and skips 26, among them the 25 of the trial's kind. MI-1 seen fixed in the browser, title and row.
+- Review (`expert`, stage 1, medium): nothing to fix now; Undo of a placed item, a conflict from a second tab and a slow save were tried on screen. Of 4 low notes three are fixed: a probe for `.tsx` too, the compiler setting read from `next.config.ts`, the second trap in PLANNING_STANDARD §6. The other: no test asserts Undo after such a leave; it reads the same holder, and worked on screen.

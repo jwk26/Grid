@@ -676,11 +676,11 @@ export function TriageWorkspace({ node }: { node: Node }) {
     (state) => state.externalScratchRemoval,
   );
   const selectedScratchId = useTriageStore((state) => state.selectedScratchId);
-  const titleBlockerHandle = useMemo(() => {
-    // Scope the producer to the same selected-Scratch lifetime as BreakdownPanel.
-    void selectedScratchId;
-    return createScratchTitleBlockerHandle();
-  }, [selectedScratchId]);
+  // Scope the producer to the same selected-Scratch lifetime as BreakdownPanel.
+  const titleBlockerHandle = useMemo(
+    () => createScratchTitleBlockerHandle(selectedScratchId),
+    [selectedScratchId],
+  );
   const titleBlocker = useSyncExternalStore(
     titleBlockerHandle.subscribe,
     titleBlockerHandle.getSnapshot,

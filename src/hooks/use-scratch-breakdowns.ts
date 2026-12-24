@@ -70,16 +70,22 @@ export type ScratchTitleBlockerSnapshot =
   | "reconciling";
 
 export type ScratchTitleBlockerHandle = Readonly<{
+  scratchId: string | null;
   getSnapshot: () => ScratchTitleBlockerSnapshot | null;
   hasDirtyEditIntent: () => boolean;
   setSnapshot: (snapshot: ScratchTitleBlockerSnapshot | null) => void;
   subscribe: (listener: () => void) => () => void;
 }>;
 
-export function createScratchTitleBlockerHandle(): ScratchTitleBlockerHandle {
+/**
+ * One holder for each selected Scratch. It keeps the id because the React Compiler drops a `useMemo`
+ * dependency that the body does not use: all Scratches then shared the first holder (Phase 64 MI-1).
+ */
+export function createScratchTitleBlockerHandle(scratchId: string | null): ScratchTitleBlockerHandle {
   let current: ScratchTitleBlockerSnapshot | null = null;
   const listeners = new Set<() => void>();
   return {
+    scratchId,
     getSnapshot: () => current,
     hasDirtyEditIntent: () =>
       current === "dirty" || current === "conflicted",

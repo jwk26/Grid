@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { tellFakeChange } from "@/hooks/fake-hook-test-utils";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { useLocaleStore } from "@/stores/locale-store";
@@ -11,22 +12,37 @@ import type { Bit, Node } from "@/types";
 import { Launcher } from "./launcher";
 
 const route = vi.hoisted(() => ({ pathname: "/", bit: null as string | null, push: vi.fn() }));
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: route.push }),
-  usePathname: () => route.pathname,
-  useSearchParams: () => new URLSearchParams(route.bit === null ? "" : `bit=${route.bit}`),
-}));
-const presence = vi.hoisted(() => ({ isPresent: true }));
-vi.mock("motion/react", () => ({
-  AnimatePresence: ({ children }: { children: ReactNode }) => <>{children}</>,
-  motion: {
-    div: ({ animate, exit, initial, variants, ...props }: ComponentProps<"div"> & Record<string, unknown>) => {
-      void [animate, exit, initial, variants];
-      return <div {...props} />;
+vi.mock("next/navigation", async () => {
+  const { useFakeChange } = await import("@/hooks/fake-hook-test-utils");
+  return {
+    useRouter: () => ({ push: route.push }),
+    usePathname: () => {
+      useFakeChange();
+      return route.pathname;
     },
-  },
-  useIsPresent: () => presence.isPresent,
-}));
+    useSearchParams: () => {
+      useFakeChange();
+      return new URLSearchParams(route.bit === null ? "" : `bit=${route.bit}`);
+    },
+  };
+});
+const presence = vi.hoisted(() => ({ isPresent: true }));
+vi.mock("motion/react", async () => {
+  const { useFakeChange } = await import("@/hooks/fake-hook-test-utils");
+  return {
+    AnimatePresence: ({ children }: { children: ReactNode }) => <>{children}</>,
+    motion: {
+      div: ({ animate, exit, initial, variants, ...props }: ComponentProps<"div"> & Record<string, unknown>) => {
+        void [animate, exit, initial, variants];
+        return <div {...props} />;
+      },
+    },
+    useIsPresent: () => {
+      useFakeChange();
+      return presence.isPresent;
+    },
+  };
+});
 const fake = vi.hoisted(() => ({
   createItem: vi.fn(), openIdea: vi.fn(), openItem: vi.fn(), isOffline: vi.fn(() => false),
   offline: vi.fn(), ideaToast: vi.fn(), refusal: vi.fn(), failed: vi.fn(),
@@ -100,7 +116,13 @@ async function openOn(pathname = "/", more: { bit?: string; opener?: boolean } =
   if (more.opener !== false) screen.getByText("card").focus();
   fireEvent.keyDown(document.activeElement ?? document.body, { key: "k", metaKey: true });
   await flush();
-  return { redraw: async () => { rerender(view()); await flush(); } };
+  return {
+    redraw: async () => {
+      rerender(view());
+      act(tellFakeChange);
+      await flush();
+    },
+  };
 }
 
 beforeEach(() => {

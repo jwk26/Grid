@@ -39,9 +39,11 @@ describe("useStatusAnnouncement", () => {
     expect(result.current.announcement).toBeNull();
 
     act(() => result.current.announce("Added."));
-    expect(result.current.announcement).toEqual({ id: 1, text: "Added." });
+    const first = result.current.announcement;
+    expect(first).toEqual({ id: expect.any(Number), text: "Added." });
 
     act(() => result.current.announce("Added."));
-    expect(result.current.announcement).toEqual({ id: 2, text: "Added." });
+    expect(result.current.announcement).toEqual({ id: expect.any(Number), text: "Added." });
+    expect(result.current.announcement?.id).not.toBe(first?.id);
   });
 });
