@@ -143,6 +143,8 @@ export function useQuickAddPress(page: string) {
 let arriving: PageCell | null = null;
 /** One visit of a Grid page: a late answer brings its field back only in the one it was made in. */
 let visit = 0;
+/** Read by a call: the React Compiler moves a plain read of a module's `let` to where its value is used, after the answer. */
+const currentVisit = () => visit;
 
 /** Opens the field over an empty cell, which is the Grid's stop from then on. */
 export function openQuickAddAt(cell: PageCell): void {
@@ -219,7 +221,7 @@ export function QuickAdd({ parentId, isTaken }: QuickAddProps) {
       const { page, x, y } = field;
       const cell = { page, x, y };
       const parentId = quickAddParent(cell);
-      const madeIn = visit;
+      const madeIn = currentVisit();
       arriving = cell;
       const onPlaced = (at: { x: number; y: number }) => {
         // Something may have taken the cell: the focus goes with the item, unless it has left that cell.
