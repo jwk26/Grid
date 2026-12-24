@@ -1498,7 +1498,7 @@ planned (291: 1, 292: 2, 293: 1, 294: 2, 295: 1), 44 comparisons.
 - **Deferred items it owns:** Phase 60 mi-14 (all but the idea window), mi-17
   and mi-29 (the `+`) close in Task 292.
 
-### Task 291: [ ] One owner for creates, with its toasts
+### Task 291: [x] One owner for creates, with its toasts
 
 **Files and actions:**
 - One hook (for example `src/hooks/use-create-item.ts`) and tests: it takes a

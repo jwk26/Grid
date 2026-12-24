@@ -33,9 +33,9 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 ## Task 291 — One owner for creates, with its toasts
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 291 acceptance, in the prepared Playwright window of the Task 291 session: `http://localhost:3061/` (Home, a new guest with the demo data) at 1920×960, language Korean, no forced state
-- Open: mi-1
+- Status: Accepted (user, 2026-12-24)
+- Next: none
+- Open: none
 
 ### Log
 - Work plan (revised after its `expert` review): four stages; every file is one the plan names unless marked (+).
@@ -52,7 +52,8 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 - Review (`expert`, Finish): no fix now. Two of its five notes are fixed: the held `Enter` in the idea window and the project edit dialog (medium, older, the same defect as in the create dialogs), and an emptied title that held 열기 up.
 
 - Review (`expert`, the two fixes after the Finish review): no fix now; its one medium note is mi-1.
-- mi-1 [Open] (medium, older; for Task 292, which owns the held keys [proposal]): holding `Enter` in the idea window opens the Ideas page unasked — cause: after a capture "Open Inbox" takes the focus outside the form, and the next repeat presses it — fix: drop repeated `Enter` and `Space` on the confirmation row (`dropKeyRepeats`).
+- mi-1 [Closed (user, 2026-12-24), fixed in Task 292] (medium, older; for Task 292, which owns the held keys [proposal]): holding `Enter` in the idea window opens the Ideas page unasked — cause: after a capture "Open Inbox" takes the focus outside the form, and the next repeat presses it — fix: drop repeated `Enter` and `Space` on the confirmation row (`dropKeyRepeats`).
+- Decision: Task 291 accepted at the first look, with what was decided without asking (user, 2026-12-24).
 
 ### Checkpoint
 - Changed: one owner of every project and task create (`use-create-item.ts`) and its toasts; one host of the create dialogs over every page (`create-dialogs.tsx`), which the Grid pages and the Calendar only ask; opening a project, a task or an idea from any page (`open-item.ts`, `use-open-idea.ts`); the default look for quick add and the launcher; the words in both languages; SPEC and the copy table follow.
@@ -68,7 +69,7 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 ### Current state
 - Status: Implemented, awaiting acceptance
 - Next: Task 292 acceptance (Please check and the question at the end of the Log); no window is prepared, since the next session works on: it is prepared when the user asks
-- Open: mi-1 (Task 291's section), fixed here, for the user to close
+- Open: none
 
 ### Log
 - Work plan (revised after its `expert` review): two stages; every file is one the plan names unless marked (+).
