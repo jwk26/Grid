@@ -1629,7 +1629,7 @@ user visual judgments planned (303: 2, 304: 1, 305: 1), 16 comparisons.
   signed in: a task made and edited in the window, a project edited, the test items sent
   to Trash, no console error.
 
-### Task 303: [ ] The create window
+### Task 303: [x] The create window
 
 **Files and actions:**
 - The window (for example `src/components/item-window/`) and tests: the frame, the kind
@@ -2003,7 +2003,7 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** Phase 65 (Task 303; Phases 63 and 64 closed 2026-12-24). Bundle 5 (from PROMOTION_MAP phase 5, the card family and the task window) is planned by its own `/craft-docs` once this bundle has closed. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
+- **Next planned implementation phase/task:** Phase 65 (Task 304; Phases 63 and 64 closed 2026-12-24). Bundle 5 (from PROMOTION_MAP phase 5, the card family and the task window) is planned by its own `/craft-docs` once this bundle has closed. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
 - **Next unallocated numbers:** Phase 66 / Task 307. Phases 42–65 and
   Tasks 213–306 are allocated (Phase 59 and Task 276 conditional, not
   created; Task 273 removed);

@@ -26,9 +26,9 @@ Baseline gate (2026-12-24, `origin/main` `72a05caf`, app lane): `git diff --chec
 ## Task 303 — The create window
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 303 acceptance: the `×` on the date and on the time, and the uncommitted diff of SPEC, DESIGN_TOKENS, the plan and the DECISION. Prepared window: http://localhost:3000 (사이트 개편), 1920×960, the task window with a date and a time; no forced state
-- Open: mi-1, mi-2, mi-3, mi-4
+- Status: Accepted
+- Next: Task 304
+- Open: mi-1 (Task 305), mi-2 (Task 304)
 
 ### Log
 - Work plan:
@@ -46,6 +46,7 @@ Baseline gate (2026-12-24, `origin/main` `72a05caf`, app lane): `git diff --chec
 - Fixed on the way: the date picker's small windows drop the repeats of a held `Enter`, in the task window, the breadcrumb and the Edit Node dialog too, which share the code.
 
 - Decision: accepted but for one change: a `×` on the date and one on the time, in place of the one at the row's end; the rest "모두 정상동작 확인했고 좋음", Safari, the kept time and the proposals for mi-1 to mi-3 included (user, 2026-12-25).
+- Decision: Task 303 accepted, with the two `×` and the proposal for mi-4 (user, 2026-12-25).
 
 ### Checkpoint
 Stage 1 (accepted by the user, 2026-12-25, at the first judgment)
@@ -66,9 +67,9 @@ Stage 2 (2026-12-25)
 Finish (2026-12-25)
 - Verified: `git diff --check`, lint (0 errors, 5 warnings), typecheck, build, 4815 tests; the 9 comparisons again after the last fixes, no new difference.
 - Review: nothing to fix now; notes: the calendar opened on today's month (medium, older) → fixed in the window; the chosen date and the title's focus in forced colours, an arrow key while saving, document gaps → fixed.
-- mi-1 [Open]: the calendar opens on today's month, not the chosen date's, in the task window, the breadcrumb and the Edit Node dialog — cause: no `defaultMonth`; the plan gives these callers only the button's name — fix: Edit Node goes in Task 305; the others with the phase that redraws them (proposed).
-- mi-2 [Open]: emptied time fields keep the time, and an invalid or incomplete time vanishes without a word (low, older) — fix: Task 304, which reworks when the time window finishes (proposed).
-- mi-3 [Open]: the open calendar ignores a resize and scrolling; at 1024×640 with a 200-letter title the time window touches the parent row and the deadline row lies under the fade; a pasted tab stays in the title; `useHoldFocus` counts every popover as the window's own; while saving, `×` and a mouse press on another choice move the focus, though no value changes (low) — proposed: leave.
+- mi-1 [Open]: the calendar opens on today's month, not the chosen date's, in the task window, the breadcrumb and the Edit Node dialog — cause: no `defaultMonth`; the plan gives these callers only the button's name — fix: Edit Node goes in Task 305; the task window and the breadcrumb are deferred to the phases that redraw them (user, 2026-12-25).
+- mi-2 [Open]: emptied time fields keep the time, and an invalid or incomplete time vanishes without a word (low, older) — fix: Task 304, which reworks when the time window finishes (user, 2026-12-25).
+- mi-3 [Closed: left as it is, user, 2026-12-25]: the open calendar ignores a resize and scrolling; at 1024×640 with a 200-letter title the time window touches the parent row and the deadline row lies under the fade; a pasted tab stays in the title; `useHoldFocus` counts every popover as the window's own; while saving, `×` and a mouse press on another choice move the focus, though no value changes (low) — proposed: leave.
 - Review of the fixes: 1 the focus ring of a chosen button was dark on black in a dark forced-colours theme (medium, fix now) → fixed; the chosen date is filled in forced colours in the breadcrumb, the task window and Edit Node too, which share the button (kept). No automated test covers forced colours.
 - Unresolved until Task 304: "열기 on a toast closed a window with a typed title without asking"; Phase 61 mi-5 and mi-6, Phase 55 mi-2 and Phase 3 Issue 5 stay open for the Create Bit dialog and, but for mi-5 and mi-6's create part, the Edit Node dialog.
 - Decided without asking: the held `Enter` fix also in the other users of the picker — undo: drop `dropAnswerRepeats` there.
@@ -76,4 +77,4 @@ Finish (2026-12-25)
 - Not checked: "Safari"; "Sign-out with the window open: I only read the code".
 - Lesson: a layout that changes with the focus or with the content loses the press that caused it → press, with a real mouse and a pause between down and up, right after typing; and page a calendar from one place.
 - Change asked for at Finish (2026-12-25): the two `×`; 시간 지우기 left the small window; the date shows after 오늘 and 일주일 뒤 too. Gate again: 4816 tests, then the focused ones after the last lines, lint, typecheck, build. Review: nothing to fix now; notes: the `×` answers up to the pill's end, a test for read-only → fixed; "a date in another year shows no year" (low, older) → mi-4.
-- mi-4 [Open]: a date in another year shows no year on its button (low, older) — fix: with the date formatter's next change (proposed).
+- mi-4 [Deferred, user, 2026-12-25]: a date in another year shows no year on its button (low, older) — fix: with the date formatter's next change.
