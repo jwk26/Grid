@@ -98,7 +98,7 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 ## Task 294 — Quick add: the field in an empty cell
 
 ### Current state
-- Status: In Progress
+- Status: Implemented, awaiting acceptance
 - Next: Task 294 acceptance (Please check below); no window is prepared, since the next session works on: it is prepared when the user asks
 - Open: mi-2, mi-3 (both for Task 295)
 
