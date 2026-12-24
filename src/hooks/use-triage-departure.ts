@@ -149,8 +149,9 @@ export function requestActiveTriageDeparture(
 
 /** What lies over the page: a way out that waited does not go on under something opened since. */
 function layersNow() {
-  const { activeOverlay, createDialog, launcher } = useQuickCaptureStore.getState();
-  return { overlay: activeOverlay === "launcher" ? launcher.opening : activeOverlay, createDialog, dialogs: blockingLayers() };
+  const { activeOverlay, createDialog, launcher, idea } = useQuickCaptureStore.getState();
+  const openings = { launcher: launcher.opening, scratch: idea.opening, entry: "entry" };
+  return { overlay: activeOverlay && openings[activeOverlay], createDialog, dialogs: blockingLayers() };
 }
 
 function isLayerOpenedSince(before: ReturnType<typeof layersNow>): boolean {

@@ -907,6 +907,9 @@
   /* ── Launcher (Task 292) ── */
   [data-surface="window"][data-kind="launcher"] {
     position: relative;
+  }
+
+  [data-surface="window"]:is([data-kind="launcher"], [data-kind="idea"]) {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -1001,6 +1004,20 @@
     display: inline-flex;
     align-items: center;
     gap: var(--menu-padding);
+  }
+
+  /* The idea window (Task 302): the launcher's frame and line, over a veil. */
+  [data-surface="window"][data-kind="idea"] [data-slot="launcher-footer"] {
+    height: var(--idea-footer-height);
+  }
+
+  [data-surface="window"][data-kind="idea"] [data-slot="launcher-footer"] > :last-child {
+    margin-left: auto;
+  }
+
+  [data-surface="window"][data-kind="idea"] [data-part="reason"] {
+    gap: var(--idea-reason-gap);
+    padding: var(--idea-reason-padding);
   }
 
   /* A long name in the first hint is cut, not the hints after it. */

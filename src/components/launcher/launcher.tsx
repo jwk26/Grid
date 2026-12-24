@@ -350,6 +350,12 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
       .openCreateDialog(kind === "node" ? { kind, parentId, level, title, opener } : { kind, parentId: parentId ?? "ask", title, opener });
   }
 
+  function openIdeaWindow() {
+    const opener = openerNow();
+    leave();
+    useQuickCaptureStore.getState().openIdeaWindow(opener);
+  }
+
   /** The title and the parent so far, in the create dialog (`⌘Enter`); an idea has no more to set. */
   function openMore() {
     if (step === null || step.kind === "idea") return;
@@ -396,8 +402,7 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
         return openMore();
       case "action":
         if (row.kind !== "idea") return openDialog(row.kind);
-        leave();
-        return useQuickCaptureStore.getState().setActiveOverlay("scratch");
+        return openIdeaWindow();
     }
   }
 

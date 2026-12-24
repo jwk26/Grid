@@ -10,8 +10,8 @@ export const isLayerDrawn = (): boolean =>
   [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], [role="menu"]')].some(isShown);
 
 // A layer above the Grid and its breadcrumb (SPEC §Breadcrumb reveal and Home button, the Escape
-// order): the dialog layer (a dialog, the Bit popup, the launcher, the `+` entry surface, the Scratch
-// modal) or an open menu. Radix layers are in the DOM while open; the others are read from their store
+// order): the dialog layer (a dialog, the Bit popup, the launcher, the `+` entry surface, the idea
+// window) or an open menu. Radix layers are in the DOM while open; the others are read from their store
 // and the URL. While one is open the Grid's keys do nothing either: the Bit popup does not hold the
 // focus, so a key could reach a card behind it.
 export function isDialogLayerOpen(): boolean {

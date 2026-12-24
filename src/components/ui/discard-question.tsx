@@ -54,7 +54,14 @@ export function DiscardQuestion({ open, title, body, stay, discard, onStay, onDi
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{stay}</AlertDialogCancel>
-          <AlertDialogAction variant="danger" onClick={() => onDiscard()}>
+          <AlertDialogAction
+            variant="danger"
+            onClick={(event) => {
+              // Radix would close it by itself too, which here says that the text is kept.
+              event.preventDefault();
+              onDiscard();
+            }}
+          >
             {discard}
           </AlertDialogAction>
         </AlertDialogFooter>

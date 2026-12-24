@@ -168,7 +168,7 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 2, the window
+- Next: the Finish: the `expert` review, then the user's look
 - Open: mi-5, mi-6
 
 ### Log
@@ -190,3 +190,4 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 - mi-6 [Open] (low, `expert`, work plan; older than this task): the Ideas page's panel for an idea removed elsewhere and another window that holds the focus, such as the account window, take it from each other without end on `Tab` ("Maximum call stack size exceeded"). Seen on a test page only — fix: proposed for the Ideas page's phase.
 - Decision: go-ahead on the work plan (user, 2026-12-24).
 - Review (`expert`, stage 1, medium, on screen too): nothing to fix now, 6 notes, all handled. One is an older defect of quick add (medium): a slow double click on 취소 (260 ms apart) left the field and saved the unfinished text; the shared question now swallows the second press for every user of it.
+- Review (`expert`, stage 2, high, on screen too): 2 to fix now, both fixed: opened by a click on a card and closed over its task window, the window gave the focus to the card behind (the launcher did the same, and is fixed with it); the notice for a narrow window left the whole text selected. Of its 5 notes also fixed: a late question of the page left the window without the focus and could be answered by a key meant for the text; the old modal's name in the documents. The rest goes into the Checkpoint.

@@ -30,7 +30,7 @@ export type CreateRefusalContext = {
   title: string;
   /**
    * The Node whose Grid receives the item, as in the no-empty-cell line (`Home` for a Node at L0),
-   * or `null` when it is not known (the Scratch capture modal; a chosen parent no longer listed).
+   * or `null` when it is not known (a chosen parent no longer listed).
    */
   target: string | null;
   kind: "node" | "bit";

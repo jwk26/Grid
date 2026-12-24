@@ -26,6 +26,7 @@ it("tells each answer, `Esc` as the first button does", () => {
   expect(onDiscard).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "지우기" }));
   expect(onDiscard).toHaveBeenCalledOnce();
+  expect(onStay).toHaveBeenCalledTimes(2);
 });
 
 it("leaves the focus to its caller once it is gone", async () => {

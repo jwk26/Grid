@@ -6,6 +6,7 @@ import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { tellFakeChange } from "@/hooks/fake-hook-test-utils";
 import { useOpenIdea } from "@/hooks/use-open-idea";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useTriageStore } from "@/stores/triage-store";
 import type {
   TriageDragItem,
@@ -2311,6 +2312,48 @@ describe("TriageWorkspace", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(useTriageStore.getState().selectedScratchId).toBe("scratch-2");
     expect(screen.getByTestId("selected-scratch-context")).toHaveFocus();
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ["the idea window", () => useQuickCaptureStore.getState().openIdeaWindow(null), () => useQuickCaptureStore.getState().closeAll()],
+    ["a create dialog", () => useQuickCaptureStore.getState().openCreateDialog({ kind: "node", parentId: null, level: 0 }), () => useQuickCaptureStore.getState().closeCreateDialog()],
+  ])("waits under %s: it takes no focus and its time stands still, and both start once that is closed", (_, open, close) => {
+    vi.useFakeTimers();
+    render(<><input aria-label="window" /><TriageWorkspace node={createNode()} /></>);
+    const field = screen.getByLabelText("window");
+    const seconds = (n: number) =>
+      expect(document.querySelector('[data-triage-role="external-removal-destination"]')).toHaveTextContent(`in ${n} seconds.`);
+    act(open);
+    field.focus();
+    act(() => {
+      useTriageStore.setState({ externalScratchRemoval: {
+        scratchId: "scratch-1",
+        lifecycle: "archive",
+        destinationId: "scratch-2",
+        destinationKind: "scratch",
+        removalOrder: ["scratch-1", "scratch-2", "scratch-3"],
+      } });
+    });
+    expect(field).toHaveFocus();
+    act(() => vi.advanceTimersByTime(9000));
+    seconds(5);
+    field.blur();
+    field.focus();
+    expect(field).toHaveFocus();
+    act(close);
+    expect(screen.getByRole("button", { name: "Pause" })).toHaveFocus();
+    field.focus();
+    expect(screen.getByRole("button", { name: "Pause" })).toHaveFocus();
+    act(() => vi.advanceTimersByTime(2100));
+    seconds(3);
+    // Opened while it runs, the window stops it where it is.
+    act(open);
+    act(() => vi.advanceTimersByTime(9000));
+    seconds(3);
+    act(close);
+    act(() => vi.advanceTimersByTime(1000));
+    seconds(2);
     vi.useRealTimers();
   });
 

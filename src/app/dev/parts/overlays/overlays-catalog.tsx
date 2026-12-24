@@ -39,6 +39,7 @@ import { GRID_COPY } from "@/lib/copy/grid";
 import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
 import { PARTS_CATALOG_MARKER } from "../catalog";
 import { CatalogNav } from "../catalog-nav";
+import { IdeaWindowSpecimens } from "./idea-window-specimens";
 
 type Open = { type: "dialog"; kind: DialogKind | "none" } | { type: "alert"; tone: AlertTone } | { type: "alert-window" } | { type: "discard" } | null;
 
@@ -108,6 +109,10 @@ export function OverlaysCatalog() {
               </Button>
             ))}
           </div>
+        </Section>
+
+        <Section title="Idea window">
+          <IdeaWindowSpecimens />
         </Section>
 
         <Section title="Refusal line">

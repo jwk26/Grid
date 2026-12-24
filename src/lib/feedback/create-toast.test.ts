@@ -5,6 +5,7 @@ import { useLocaleStore } from "@/stores/locale-store";
 import { useOpenItem, type OpenItemRequest } from "@/hooks/use-open-item";
 import { registerActiveTriageDeparture, type TriageDepartureController } from "@/hooks/use-triage-departure";
 import { gridPage, lastCell } from "@/stores/grid-focus-store";
+import { registerOpenWindow } from "@/lib/open-window";
 import { showCreatedToast, showIdeaToast, type CreatedItem } from "./create-toast";
 
 const toast = vi.hoisted(() => ({ showToastIn: vi.fn(), showActionToast: vi.fn(() => "t1"), replaceToast: vi.fn(), closeToast: vi.fn() }));
@@ -98,6 +99,33 @@ describe("showCreatedToast", () => {
     expect(push).not.toHaveBeenCalled();
     expect(wantWindowFocus).not.toHaveBeenCalled();
     expect(toast.replaceToast).toHaveBeenCalledExactlyOnceWith("t1", raised()[0]);
+  });
+});
+
+describe("with a window open that can hold text", () => {
+  it("does nothing while its text is kept, and the button stays", async () => {
+    const open = vi.fn(() => "performed" as const);
+    const end = registerOpenWindow(async () => null);
+    showIdeaToast("이사", open);
+    await press();
+    end();
+    expect(open).not.toHaveBeenCalled();
+    expect(toast.replaceToast).toHaveBeenCalledExactlyOnceWith("t1", raised()[0]);
+  });
+
+  it.each([
+    ["performed", 1],
+    ["blocked", 1],
+    ["decision-required", 0],
+  ] as const)("goes on once it is left (%s), and the focus can go back unless the page asks", async (went, times) => {
+    const giveFocusBack = vi.fn();
+    const open = vi.fn(() => went);
+    const end = registerOpenWindow(async () => giveFocusBack);
+    showIdeaToast("이사", open);
+    await press();
+    end();
+    expect(open).toHaveBeenCalledOnce();
+    expect(giveFocusBack).toHaveBeenCalledTimes(times);
   });
 });
 

@@ -317,7 +317,7 @@ export function useInbox(): {
       const id = crypto.randomUUID();
       localCreatedScratchIds.add(id);
       unconfirmedLocalScratchIds.add(id);
-      // The capture modal shows a refusal as its own line, so the store reports none.
+      // The idea window shows a refusal as its own line, so the store reports none.
       const created = await dataStore
         .createBit(
           {

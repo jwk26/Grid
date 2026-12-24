@@ -1391,6 +1391,33 @@
         "window-menu-reason"
       ]
     },
+    "create-scratch": {
+      "board": "#/create/default/scratch",
+      "boardWidths": [1920],
+      "widths": ["1920x960"],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        { "press": "Meta+k" },
+        { "waitFor": "[data-kind=launcher] [role=option]" },
+        { "press": "Enter" },
+        { "waitFor": "[data-kind=idea]" },
+        { "fill": "[data-kind=idea] input", "value": "세탁소에서 옷 찾아오기" },
+        { "wait": 400 }
+      ],
+      "entries": [
+        "idea-veil",
+        "launcher",
+        "launcher-input",
+        "launcher-search",
+        "launcher-text",
+        "launcher-esc",
+        "launcher-footer",
+        "idea-save",
+        "idea-later",
+        "launcher-footer-key"
+      ]
+    },
     "launcher-open": {
       "board": "#/launcher/default/open",
       "boardWidths": [
@@ -3394,7 +3421,7 @@
         "limit": 1
       },
       "main": {
-        "selector": "[data-kind=launcher]",
+        "selector": "[data-kind=launcher], [data-kind=idea]",
         "key": "fixed",
         "limit": 1
       }
@@ -3681,6 +3708,9 @@
         "key": "order"
       }
     },
+    { "name": "idea-veil", "kind": "chrome", "board": { "selector": ".cr-back", "key": "fixed", "limit": 1 }, "main": { "selector": "[data-slot=idea-veil]", "key": "fixed", "limit": 1 } },
+    { "name": "idea-save", "kind": "chrome", "parent": "launcher", "compareText": true, "board": { "selector": ".ck-fk", "key": "fixed", "limit": 1 }, "main": { "selector": "[data-slot=launcher-footer] > span:first-child", "key": "fixed", "limit": 1 } },
+    { "name": "idea-later", "kind": "chrome", "parent": "launcher", "compareText": true, "board": { "selector": ".ck-foot-note", "key": "fixed", "limit": 1 }, "main": { "selector": "[data-slot=launcher-footer] > span:last-child", "key": "fixed", "limit": 1 } },
     {
       "name": "launcher-toast",
       "kind": "chrome",

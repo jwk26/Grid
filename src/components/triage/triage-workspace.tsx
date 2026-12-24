@@ -87,6 +87,7 @@ import {
 import type { RepositoryOperationStatus } from "@/lib/db/schema";
 import { cn } from "@/lib/utils";
 import { useTriagePreferencesStore } from "@/stores/triage-preferences-store";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useTriageStore } from "@/stores/triage-store";
 import type { ExternalScratchRemovalState } from "@/stores/triage-store";
 import type { Node } from "@/types";
@@ -330,14 +331,20 @@ function ExternalScratchRemovalTransition({
     });
   }, [onFinish]);
 
-  useLayoutEffect(() => {
+  // A window over the page (the idea window, a create dialog, a question of either) has the focus and hides the
+  // panel: until it is closed the panel takes nothing and its time stands still.
+  const isCovered = useQuickCaptureStore((state) => state.activeOverlay === "scratch" || state.createDialog !== null);
+
+  // An effect, after the one that ends the window's hold on the focus.
+  useEffect(() => {
+    if (isCovered) return;
     const initialFocus =
       drafts.length > 0
         ? copyRefs.current.get(drafts[0]!.id) ?? null
         : pauseRef.current;
     lastFocusedRef.current = initialFocus;
     initialFocus?.focus();
-  }, [drafts]);
+  }, [drafts, isCovered]);
 
   useEffect(() => {
     return useTriageStore.subscribe((state, previousState) => {
@@ -358,6 +365,7 @@ function ExternalScratchRemovalTransition({
   }, [removal.scratchId]);
 
   useEffect(() => {
+    if (isCovered) return;
     const containFocus = (event: globalThis.FocusEvent) => {
       if (
         !(event.target instanceof globalThis.Node) ||
@@ -369,7 +377,7 @@ function ExternalScratchRemovalTransition({
     };
     document.addEventListener("focusin", containFocus);
     return () => document.removeEventListener("focusin", containFocus);
-  }, []);
+  }, [isCovered]);
 
   useEffect(() => {
     if (destinationKeyRef.current === "") {
@@ -409,7 +417,7 @@ function ExternalScratchRemovalTransition({
   }, [destinationKey, destinationTitle, paused, removal]);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || isCovered) return;
     const startedAt = Date.now();
     const startingRemaining = remainingRef.current;
     runningStartedAtRef.current = startedAt;
@@ -427,7 +435,7 @@ function ExternalScratchRemovalTransition({
       window.clearInterval(timer);
       runningStartedAtRef.current = null;
     };
-  }, [destinationKey, paused, requestFinish]);
+  }, [destinationKey, isCovered, paused, requestFinish]);
 
   const handlePause = () => {
     if (!paused && runningStartedAtRef.current !== null) {

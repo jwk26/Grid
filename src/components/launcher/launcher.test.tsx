@@ -196,7 +196,7 @@ describe("the launcher, empty", () => {
   it("opens the windows of the + surface with Enter on an action, once", async () => {
     await openOn("/grid/site");
     press("Enter");
-    expect(useQuickCaptureStore.getState().activeOverlay).toBe("scratch");
+    expect(useQuickCaptureStore.getState()).toMatchObject({ activeOverlay: "scratch", idea: { opener: screen.getByText("card") } });
     cleanup();
     fireEvent.keyUp(window, { key: "Enter" });
     useQuickCaptureStore.getState().closeAll();
