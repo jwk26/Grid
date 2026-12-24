@@ -55,7 +55,6 @@ import {
 import { isIdeaLive, registerIdeaOpener } from "@/hooks/use-open-idea";
 import { useInbox } from "@/hooks/use-inbox";
 import {
-  leaveInlineEditor,
   registerActiveTriageDeparture,
   TriageDepartureContext,
   useTriageDeparture,
@@ -940,17 +939,27 @@ export function TriageWorkspace({ node }: { node: Node }) {
   // An idea opened by 보기 or the launcher: what a press on its row does.
   const openIdea = useCallback(
     (id: string) => {
-      if (!leaveInlineEditor() || operationLock.isLocked() || departure.pendingDestination !== null) return "blocked";
+      if (departure.pendingDestination !== null) return "blocked";
       // While a removal is told the Pool is inert.
       if (useTriageStore.getState().externalScratchRemoval !== null) return "blocked";
-      const show = () => {
+      const show = (options?: { keepsFocus: boolean }) => {
         selectScratch(id);
-        setScratchReveal(id, true);
+        setScratchReveal(id, options?.keepsFocus !== true);
       };
       if (useTriageStore.getState().selectedScratchId !== id) {
-        return departure.requestDeparture({ id, kind: "scratch", perform: show });
+        return departure.requestDeparture({
+          id,
+          isGone: () => !useTriageStore.getState().scratchPoolActiveIds.includes(id),
+          kind: "scratch",
+          perform: show,
+        });
       }
-      setScratchReveal(id, true);
+      // Here already: only the editor is left, and an Add draft stays as it is.
+      const reveal = () => setScratchReveal(id, true);
+      const left = departure.leaveOpenEditor(reveal);
+      if (left === "waiting" || left === "stopped") return "decision-required";
+      if (left === "held" || operationLock.isLocked()) return "blocked";
+      reveal();
       return "performed";
     },
     [departure, operationLock, selectScratch, setScratchReveal],

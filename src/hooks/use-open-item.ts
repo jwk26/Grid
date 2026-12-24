@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
-import { leaveInlineEditor, requestActiveTriageDeparture, type TriageDepartureRequestResult } from "@/hooks/use-triage-departure";
+import { requestActiveTriageDeparture, type TriageDepartureRequestResult } from "@/hooks/use-triage-departure";
 import { wantWindowFocus, type WindowPlace } from "@/lib/bit-window-focus";
 import { getDataStore } from "@/lib/db/datastore";
 import { enterGrid, returnFocus, wantGridAfterWindow } from "@/lib/grid-stop";
@@ -46,7 +46,6 @@ async function openItem(
   const bit = kind === "bit" ? await (await getDataStore()).getBit(id) : undefined;
   const place = bit?.parentId ?? parentId;
   const href = kind === "node" ? `/grid/${id}` : `${place === null ? "/" : `/grid/${place}`}?bit=${id}`;
-  if (!leaveInlineEditor()) return "blocked";
   return requestActiveTriageDeparture({
     id: href,
     kind: "route",

@@ -10,6 +10,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { blockingLayers } from "@/lib/dialog-layer";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
+import { useTriageStore } from "@/stores/triage-store";
 import type { TriageOperationLock } from "./use-triage-operation-lock";
 
 export type TriageDepartureKind = "scratch" | "path" | "route";
@@ -18,7 +21,10 @@ export type TriageDepartureDestination = Readonly<{
   id: string;
   focus?: () => void;
   kind: TriageDepartureKind;
-  perform: () => void;
+  /** `keepsFocus`: it waited for a save, and the user types somewhere else by now. */
+  perform: (options?: { keepsFocus: boolean }) => void;
+  /** Asked when a save held the way out back: what it leads to can be gone by then. */
+  isGone?: () => boolean;
 }>;
 
 export type PendingTriageDestination = Readonly<
@@ -35,13 +41,31 @@ type AddDraftOwner = Readonly<{
   focusDraft: () => void;
 }>;
 
+/**
+ * What an open editor says to a way out (SPEC "Leaving an open editor"). `free`: it is closed, or holds
+ * nobody. `waiting`: its text is being saved, and `then` runs once it is. `held`: the page and the text
+ * stay (offline, an outcome still unknown). `stopped`: they stay for an answer, and the editor takes the focus.
+ */
+export type EditorLeave = "free" | "waiting" | "held" | "stopped";
+
+type OpenEditorOwner = Readonly<{
+  cancelWaiting: () => void;
+  hasTypedText: () => boolean;
+  leave: (then: () => void) => EditorLeave;
+}>;
+
 export type TriageDepartureController = Readonly<{
+  /** Pressing what is on screen already: a way out that waits for a save is given up, as by `Stay here`. */
+  cancelWaiting: () => void;
   pendingDestination: PendingTriageDestination | null;
   continueWriting: () => boolean;
   discardAndMove: () => boolean;
   hasAddDraft: () => boolean;
   isExitBlocked: () => boolean;
   registerAddDraftOwner: (owner: AddDraftOwner) => () => void;
+  /** Leaves the open editor alone, for what stays on the same Scratch. */
+  leaveOpenEditor: (then: () => void) => EditorLeave;
+  registerOpenEditor: (owner: OpenEditorOwner) => () => void;
   requestDeparture: (
     destination: TriageDepartureDestination,
   ) => TriageDepartureRequestResult;
@@ -123,19 +147,34 @@ export function requestActiveTriageDeparture(
   return "performed";
 }
 
-/**
- * Leaves the inline editor of the Ideas page as a press elsewhere on the page does, which saves it; a
- * press on a toast takes no focus, so whatever a toast opens calls this first. False while the editor
- * holds typed text: the page then stays, and the next press finds it saved. An emptied title
- * cannot be saved and has nothing to lose: once refused (`validation`), it holds nobody.
- */
-export function leaveInlineEditor(): boolean {
-  const editor = document.querySelector<HTMLElement>(".triage-inline-editor[data-triage-editor-state]");
-  if (editor === null) return true;
-  const isTyped = !["pristine", "validation"].includes(editor.dataset.triageEditorState ?? "");
+/** What lies over the page: a way out that waited does not go on under something opened since. */
+function layersNow() {
+  const { activeOverlay, createDialog, launcher } = useQuickCaptureStore.getState();
+  return { overlay: activeOverlay === "launcher" ? launcher.opening : activeOverlay, createDialog, dialogs: blockingLayers() };
+}
+
+function isLayerOpenedSince(before: ReturnType<typeof layersNow>): boolean {
+  const now = layersNow();
+  return (
+    (now.overlay !== null && now.overlay !== before.overlay) ||
+    (now.createDialog !== null && now.createDialog !== before.createDialog) ||
+    now.dialogs.some((dialog) => !before.dialogs.includes(dialog))
+  );
+}
+
+/** Typing somewhere else than in the editor that was just saved. */
+function isTypingElsewhere(): boolean {
   const focused = document.activeElement;
-  if (focused instanceof HTMLElement && editor.contains(focused)) focused.blur();
-  return !isTyped;
+  return (
+    focused instanceof HTMLElement &&
+    focused.matches("input, textarea, [contenteditable]") &&
+    focused.dataset.triageRole !== "inline-editor-field"
+  );
+}
+
+/** For a press on the page that is on screen already. */
+export function cancelWaitingTriageDeparture(): void {
+  activeTriageDeparture?.cancelWaiting();
 }
 
 function isNonEmptyDraft(draft: string): boolean {
@@ -147,6 +186,7 @@ export function useTriageDeparture(
 ): TriageDepartureController {
   const addDraftRef = useRef("");
   const addDraftOwnerRef = useRef<AddDraftOwner | null>(null);
+  const openEditorRef = useRef<OpenEditorOwner | null>(null);
   const pendingDestinationRef =
     useRef<TriageDepartureDestination | null>(null);
   const pendingDestinationFocusRef = useRef<(() => void) | null>(null);
@@ -177,6 +217,25 @@ export function useTriageDeparture(
     };
   }, []);
 
+  const registerOpenEditor = useCallback((owner: OpenEditorOwner) => {
+    openEditorRef.current = owner;
+    return () => {
+      if (openEditorRef.current === owner) openEditorRef.current = null;
+    };
+  }, []);
+
+  const leaveOpenEditor = useCallback((then: () => void): EditorLeave => {
+    // The panel that tells of a removed Scratch has the text to copy.
+    if (openEditorRef.current === null || useTriageStore.getState().externalScratchRemoval !== null) return "free";
+    const layers = layersNow();
+    return openEditorRef.current.leave(() => {
+      // Told meanwhile, the removal owns the selection.
+      if (!isLayerOpenedSince(layers) && useTriageStore.getState().externalScratchRemoval === null) then();
+    });
+  }, []);
+
+  const cancelWaiting = useCallback(() => openEditorRef.current?.cancelWaiting(), []);
+
   const setAddDraft = useCallback(
     (draft: string) => {
       addDraftRef.current = draft;
@@ -187,7 +246,7 @@ export function useTriageDeparture(
     [clearPendingDestination],
   );
 
-  const requestDeparture = useCallback(
+  const askAndGo = useCallback(
     (
       destination: TriageDepartureDestination,
     ): TriageDepartureRequestResult => {
@@ -204,6 +263,29 @@ export function useTriageDeparture(
       return "decision-required";
     },
     [hasAddDraft, operationLock],
+  );
+
+  // The open editor first, then the question about an Add draft. A path in the Explorer closes no editor.
+  const requestDeparture = useCallback(
+    (
+      destination: TriageDepartureDestination,
+    ): TriageDepartureRequestResult => {
+      if (destination.kind !== "path") {
+        const left = leaveOpenEditor(() => {
+          if (destination.isGone?.() === true) return;
+          const keepsFocus = isTypingElsewhere();
+          askAndGo({
+            ...destination,
+            focus: keepsFocus ? undefined : destination.focus,
+            perform: () => destination.perform({ keepsFocus }),
+          });
+        });
+        if (left === "held") return "blocked";
+        if (left !== "free") return "decision-required";
+      }
+      return askAndGo(destination);
+    },
+    [askAndGo, leaveOpenEditor],
   );
 
   const continueWriting = useCallback(() => {
@@ -242,7 +324,7 @@ export function useTriageDeparture(
 
   useEffect(() => {
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (!isExitBlocked()) return;
+      if (!isExitBlocked() && openEditorRef.current?.hasTypedText() !== true) return;
       event.preventDefault();
       event.returnValue = "";
     };
@@ -255,22 +337,28 @@ export function useTriageDeparture(
 
   return useMemo(
     () => ({
+      cancelWaiting,
       pendingDestination,
       continueWriting,
       discardAndMove,
       hasAddDraft,
       isExitBlocked,
+      leaveOpenEditor,
       registerAddDraftOwner,
+      registerOpenEditor,
       requestDeparture,
       setAddDraft,
     }),
     [
+      cancelWaiting,
       continueWriting,
       discardAndMove,
       hasAddDraft,
       isExitBlocked,
+      leaveOpenEditor,
       pendingDestination,
       registerAddDraftOwner,
+      registerOpenEditor,
       requestDeparture,
       setAddDraft,
     ],

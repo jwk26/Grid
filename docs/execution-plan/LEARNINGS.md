@@ -62,7 +62,7 @@
 
 **A late answer that opens something meets whatever is on its way.** The quick-add field that came back after a refusal met a press in progress, a page change and a layer still fading out, and sent its text a second time by itself → test the answer arriving in the middle of each. *(Phase 61, Task 295)*
 
-**A press on a toast takes no focus, so nothing it opens may count on a field's blur to save.** 열기 dropped a half-typed edit on the Ideas page → whatever a toast opens leaves the open editor first (`leaveInlineEditor`). *(Phase 61, Task 291)*
+**A press on a toast takes no focus, so nothing it opens may count on a field's blur to save.** 열기 dropped a half-typed edit on the Ideas page → whatever a toast opens goes through the departure controller, which leaves the open editor first (`requestDeparture`, `leaveOpenEditor`). *(Phase 61, Task 291)*
 
 **A row or layer that goes at a click has the second press of a double click on its way.** It made a task in a project nobody chose, and opened the card behind the closed launcher → double-click every row of a new list, with a card and an empty cell behind it, and check that a double click in its field still selects a word. *(Phase 61, Task 293)*
 

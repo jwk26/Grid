@@ -1924,16 +1924,6 @@ describe("TriageWorkspace", () => {
       await arrive("scratch-1");
       state().clearScratchReveal();
     };
-    const edit = (phase: string) => {
-      const editor = document.createElement("div");
-      editor.className = "triage-inline-editor";
-      editor.dataset.triageEditorState = phase;
-      editor.dataset.testEditor = "";
-      const field = editor.appendChild(document.createElement("input"));
-      document.body.append(editor);
-      field.focus();
-      return field;
-    };
 
     afterEach(() => {
       window.history.pushState(null, "", "/");
@@ -1994,18 +1984,6 @@ describe("TriageWorkspace", () => {
       act(() => lock.acquire("archive", "op-1"));
       expect(await open("scratch-1")).toBe("blocked");
       expect(state().selectedScratchId).toBe("scratch-2");
-    });
-
-    it("leaves an open editor first, which saves it, and stays while there is a typed text", async () => {
-      await setup();
-      const field = edit("dirty");
-      const saved = vi.fn();
-      field.addEventListener("blur", saved);
-      expect(await open("scratch-2")).toBe("blocked");
-      expect(saved).toHaveBeenCalledOnce();
-      expect(state().selectedScratchId).toBe("scratch-1");
-      field.parentElement!.dataset.triageEditorState = "pristine";
-      expect(await open("scratch-2")).toBe("performed");
     });
   });
 

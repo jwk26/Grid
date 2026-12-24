@@ -26,6 +26,7 @@ const globalsCss = readFileSync(
 
 const useInboxMock = vi.hoisted(() => vi.fn());
 const departureState = vi.hoisted(() => ({
+  cancelWaiting: vi.fn(),
   destination: null as null | {
     id: string;
     focus?: () => void;
@@ -51,7 +52,10 @@ vi.mock("@/hooks/use-triage-operation-lock", () => ({
 
 vi.mock("@/hooks/use-triage-departure", () => ({
   useTriageDepartureContext: () => ({
-    requestDeparture: departureState.requestDeparture,
+    cancelWaiting: departureState.cancelWaiting,
+    // As the real one: a running command holds every way out.
+    requestDeparture: (destination: unknown) =>
+      operationLockState.activeOperation === null ? departureState.requestDeparture(destination) : "blocked",
   }),
 }));
 

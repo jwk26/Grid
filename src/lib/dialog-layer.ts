@@ -24,8 +24,10 @@ export function isDialogLayerOpen(): boolean {
 const OPENS_THE_LAUNCHER = `[data-slot="popover-content"], [data-kind="launcher"], ${TASK_WINDOW}`;
 
 /** A modal dialog, a question or a blocking screen, over which `Cmd+K` does nothing (SPEC §Launcher). */
-export const isBlockingLayerOpen = (): boolean =>
-  [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].some(
+export const isBlockingLayerOpen = (): boolean => blockingLayers().length > 0;
+
+export const blockingLayers = (): Element[] =>
+  [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].filter(
     (layer) => isShown(layer) && !layer.matches(OPENS_THE_LAUNCHER),
   );
 

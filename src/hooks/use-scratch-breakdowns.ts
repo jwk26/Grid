@@ -30,6 +30,7 @@ import type {
   UnknownRepositoryOperationOutcome,
 } from "@/lib/db/schema";
 import type { Bit } from "@/types";
+import type { EditorLeave } from "@/hooks/use-triage-departure";
 import type { TriageOperationLock } from "@/hooks/use-triage-operation-lock";
 import type { CreatedAtSortDirection } from "@/stores/triage-preferences-store";
 
@@ -40,6 +41,9 @@ type BreakdownSnapshot = Readonly<{
 }>;
 
 const EMPTY_BREAKDOWNS: ScratchBreakdown[] = [];
+
+/** An outage refusal told by the press's own blur is not told again by its click. */
+const SAME_PRESS_MS = 1000;
 
 // The editor's offline source is the connection monitor, not `navigator.onLine` (SPEC §Connection states).
 function isBrowserOnline(): boolean {
@@ -199,6 +203,10 @@ export type ConditionalEditor = Readonly<{
   openBreakdown: (row: ScratchBreakdown, isStaged: boolean) => boolean;
   changeDraft: (draft: string) => void;
   save: (beforeAction?: () => void) => Promise<boolean>;
+  /** A way out was pressed: closes the editor, or saves it and runs `then` once it is saved. */
+  leave: (then: () => void) => EditorLeave;
+  /** Text that is lost when the page goes. */
+  hasTypedText: () => boolean;
   reconcile: () => Promise<boolean>;
   useMine: () => Promise<boolean>;
   useLatest: () => boolean;
@@ -244,6 +252,7 @@ export function useScratchBreakdowns(
   >(null);
   const editorSnapshotRef = useRef<ConditionalEditorSnapshot>(null);
   const pendingIntentRef = useRef<(() => void) | null>(null);
+  const offlineToldAtRef = useRef(-Infinity);
 
   // The lock owner keeps a held command's read-only check, so the check outlives this hook
   // (stabilization ST24, ST33). This hook is the surface of an editor save, an Add and a Delete:
@@ -260,6 +269,8 @@ export function useScratchBreakdowns(
     const held = heldOperationIdsRef.current;
     return () => {
       unmountedRef.current = true;
+      // The page was left in another way: what waited for the save belongs to it.
+      pendingIntentRef.current = null;
       for (const operationId of held) lockRef.current?.surfaceGone?.(operationId);
     };
   }, []);
@@ -705,6 +716,7 @@ export function useScratchBreakdowns(
         // Offline write attempt (F05, F18): nothing changes on screen and the
         // draft stays; only the shared offline toast appears.
         reportOfflineWrite();
+        offlineToldAtRef.current = performance.now();
         return false;
       }
 
@@ -741,6 +753,39 @@ export function useScratchBreakdowns(
       );
     },
     [commitEditorSnapshot, dispatchEditorSave, editorOptions],
+  );
+
+  const hasTypedText = useCallback((): boolean => {
+    const current = editorSnapshotRef.current;
+    return current !== null && current.draft !== current.base.value && current.draft.trim().length > 0;
+  }, []);
+
+  const leave = useCallback(
+    (then: () => void): EditorLeave => {
+      const current = editorSnapshotRef.current;
+      if (current === null) return "free";
+      if (current.phase === "saving") {
+        // Sent already, by the blur of the same press or an earlier one.
+        pendingIntentRef.current = then;
+        commitEditorSnapshot({ ...current, pendingIntent: true });
+        return "waiting";
+      }
+      // An unconfirmed save, whose Check again never goes on to another place, or another command: the
+      // page stays, and so does the editor.
+      if (editorOptions.operationLock?.isLocked() === true) return "held";
+      if (!hasTypedText()) {
+        pendingIntentRef.current = null;
+        setEditorFocusIntent("pending-action");
+        commitEditorSnapshot(null);
+        return "free";
+      }
+      if (current.phase === "conflict" || current.phase === "invalidated") return "stopped";
+      if (!isBrowserOnline() && performance.now() - offlineToldAtRef.current < SAME_PRESS_MS) return "held";
+      void save(then);
+      // Sent, the editor is saving by now; refused at once (offline), it is as it was.
+      return (editorSnapshotRef.current as ConditionalEditorSnapshot)?.phase === "saving" ? "waiting" : "held";
+    },
+    [commitEditorSnapshot, editorOptions.operationLock, hasTypedText, save],
   );
 
   const reconcile = useCallback(async (): Promise<boolean> => {
@@ -845,6 +890,8 @@ export function useScratchBreakdowns(
       openBreakdown,
       changeDraft,
       save,
+      leave,
+      hasTypedText,
       reconcile,
       useMine,
       useLatest,
@@ -857,7 +904,9 @@ export function useScratchBreakdowns(
       changeDraft,
       editorSnapshot,
       editorFocusIntent,
+      hasTypedText,
       invalidate,
+      leave,
       openBreakdown,
       openScratchTitle,
       reconcile,

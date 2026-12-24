@@ -78,7 +78,7 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 2 (leaving an open editor); the SPEC and plan sentences wait for the user's approval
+- Next: the full gate and the `expert` review of the Finish; the SPEC and plan sentences wait for the user's approval
 - Open: MI-1, mi-1, mi-2 (in Task 300's Log)
 
 ### Log
@@ -103,3 +103,4 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 - Decision: go-ahead on the work plan (user, 2026-12-24), with its three points: a press that leaves a typed editor saves and then goes on by itself; when the text cannot be saved, the page and the text stay and nothing goes on later by itself, which replaces the theme DECISION's waiting action after a failure or a conflict; a reload or a closed tab with typed text in an editor asks first. The SPEC and plan sentences for them wait for the user's approval of their diff.
 - Stage 1 (2026-12-24): all 4401 earlier tests pass compiled, with 4 new ones. Each defect put back once: Phase 61 MI-1's and this phase's MI-1 fail compiled and pass uncompiled; without the compiling only the probe fails. The compiler compiles 341 functions and skips 26, among them the 25 of the trial's kind. MI-1 seen fixed in the browser, title and row.
 - Review (`expert`, stage 1, medium): nothing to fix now; Undo of a placed item, a conflict from a second tab and a slow save were tried on screen. Of 4 low notes three are fixed: a probe for `.tsx` too, the compiler setting read from `next.config.ts`, the second trap in PLANNING_STANDARD §6. The other: no test asserts Undo after such a leave; it reads the same holder, and worked on screen.
+- Review (`expert`, stage 2, high, on screen too): 3 to fix now, all in the time between a press and a late save, all fixed: a press on the idea or page on screen did not cancel the press that waits; a launcher opened again or a dialog of another owner did not stop it; after a row save the page moved behind the panel of a removal. Of its notes also fixed: `Stay here` flashed at a fast save (it now comes with the loader), a late way out took the focus from a field typed in meanwhile. The rest is in the Checkpoint.

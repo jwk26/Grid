@@ -23,7 +23,6 @@ import {
 } from "@/hooks/use-inbox";
 import { useTriageDepartureContext } from "@/hooks/use-triage-departure";
 import { useTrashScratchEntries } from "@/hooks/use-trash-scratch";
-import { useTriageOperationLockContext } from "@/hooks/use-triage-operation-lock";
 import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
 import { cn } from "@/lib/utils";
 import { formatRelativeTime } from "@/lib/utils/relative-time";
@@ -255,7 +254,6 @@ function getPoolActivityCopy(activity: PoolActivity): string | null {
 }
 
 export function ScratchPool() {
-  const { isLocked } = useTriageOperationLockContext();
   const departure = useTriageDepartureContext();
   const inbox = useInbox();
   const { activeScratchBits } = inbox;
@@ -425,16 +423,17 @@ export function ScratchPool() {
 
   const handleSelect = useCallback(
     (id: string, focus: () => void) => {
-      if (isLocked()) return;
-      if (id === selectedScratchId) return;
+      if (id === selectedScratchId) return departure.cancelWaiting();
+      // The departure knows the lock; an editor's own save lets this press wait for it.
       departure.requestDeparture({
         id,
         focus,
+        isGone: () => !useTriageStore.getState().scratchPoolActiveIds.includes(id),
         kind: "scratch",
         perform: () => selectScratch(id),
       });
     },
-    [departure, isLocked, selectScratch, selectedScratchId],
+    [departure, selectScratch, selectedScratchId],
   );
 
   const handleSortToggle = useCallback(

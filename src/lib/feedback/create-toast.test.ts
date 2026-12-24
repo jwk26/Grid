@@ -80,27 +80,6 @@ describe("showCreatedToast", () => {
     expect(lastCell(gridPage("g9"))).toMatchObject({ x: 11, y: 4 });
   });
 
-  it("leaves an open editor first, which saves it, and stays while it holds typed text", async () => {
-    document.body.innerHTML = '<div class="triage-inline-editor" data-triage-editor-state="dirty"><input /></div>';
-    const field = document.querySelector("input")!;
-    const saved = vi.fn();
-    field.addEventListener("blur", saved);
-    field.focus();
-    raise(task);
-    await press();
-    expect(saved).toHaveBeenCalledOnce();
-    expect(push).not.toHaveBeenCalled();
-    expect(toast.replaceToast).toHaveBeenCalledOnce();
-    toast.replaceToast.mockClear();
-    for (const [index, state] of ["pristine", "validation"].entries()) {
-      toast.closeToast.mockClear();
-      field.parentElement!.dataset.triageEditorState = state;
-      await press();
-      expect(push).toHaveBeenCalledTimes(index + 1);
-    }
-    document.body.innerHTML = "";
-  });
-
   it("opens a project's Grid", async () => {
     at("/calendar/weekly");
     raise(project);
