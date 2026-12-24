@@ -85,12 +85,16 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
   const opened = useRoutedNode(gridId ?? "");
   const parent = useRoutedNode(form.parentId ?? "");
   const isGridGone = gridId !== null && isGone(opened);
-  // An item goes to Trash with its Grid, so an edit asks only about the item and a project chosen here.
-  const fate = edited?.isGone
-    ? "close"
-    : item !== null && !form.isParentChosen
-      ? "stay"
-      : onGone({ form, gridId, isGridGone: item === null && isGridGone, isParentGone: isGone(parent), isSaving });
+  // Only its item closes an edit. While a move is saved the item shows in the chosen project already, so that
+  // project's end is no end of the item's own Grid.
+  const fate =
+    item === null
+      ? onGone({ form, gridId, isGridGone, isParentGone: isGone(parent), isSaving })
+      : edited?.isGone
+        ? "close"
+        : form.isParentChosen && form.parentId !== null && isGone(parent) && !isSaving
+          ? "no-parent"
+          : "stay";
   if (fate === "no-parent") setForm({ ...form, parentId: null });
 
   /** What an unsettled save sent: once the item holds it, it was saved after all. */
@@ -176,7 +180,7 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
     if (isMoved && isFocusFree()) focusAddButton();
   }
   const windowRef = useRef<HTMLDivElement>(null);
-  const leaving = useLeaveWindow({ isOpen, windowRef, hasToLose: () => !isSending.current && canLose, close, giveBack, onAsked: () => isDue && takeBack() });
+  const leaving = useLeaveWindow({ isOpen, windowRef, hasToLose: () => !isSending.current && canLose, close: finish, giveBack, onAsked: () => isDue && takeBack() });
   // One question at a time: one about a deadline waits until the user stays.
   const isAsking = isDue && !leaving.isAsking;
   // Nobody answers it unseen: the user may still be typing.
@@ -202,14 +206,16 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
     if (isDone) {
       // Another item may have taken the cell that was asked for.
       if (result.outcome === "created" && request.returnTo && cell) landed.current = { ...request.returnTo, ...result.cell };
-      finish();
+      // A move in this save has told itself.
+      if (changes?.parentId === undefined) finish();
+      else close();
       return null;
     }
     return result;
   }
   function finish() {
-    // A move that was not known to be saved, and no other one after it.
-    if (item !== null && isMoveUntold && changes?.parentId === undefined) void tellMoved(item.id);
+    // A move that was not known to be saved when it was sent.
+    if (item !== null && isMoveUntold) void tellMoved(item.id);
     close();
   }
 

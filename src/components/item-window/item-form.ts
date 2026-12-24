@@ -1,8 +1,9 @@
 import type { CreateRequest } from "@/hooks/use-create-item";
 import { BIT_TITLE_MAX_LENGTH, NODE_TITLE_MAX_LENGTH } from "@/lib/constants";
-import { DEFAULT_PROJECT_ICON } from "@/lib/constants/node-icons";
+import { DEFAULT_ICON, DEFAULT_PROJECT_ICON, isProjectIconName, type ProjectIconName } from "@/lib/constants/node-icons";
 import { nodeIdOf } from "@/lib/open-item";
 import { sameDue } from "@/lib/utils/deadline-question";
+import { projectColorNumber } from "@/lib/utils/project-color";
 import type { Bit, Node } from "@/types";
 
 // The rules of the create and edit window (SPEC Create and edit windows), apart from what draws them.
@@ -65,6 +66,9 @@ export const editForm = (item: EditedItem): ItemForm => ({
 export const followItem = (form: ItemForm, { parentId }: Pick<EditedItem, "parentId">): ItemForm =>
   form.isParentChosen || form.parentId === parentId ? form : { ...form, parentId };
 
+/** The icon that is drawn for a stored name: Folder for one without a drawing. */
+export const shownIcon = (name: string): ProjectIconName => (isProjectIconName(name) ? name : DEFAULT_ICON);
+
 export type ItemChanges = Partial<
   Pick<ItemForm, "title" | "icon" | "priority" | "deadline" | "deadlineAllDay"> & { color: string; /** Another project; `null` while none is chosen. */ parentId: string | null }
 >;
@@ -78,8 +82,11 @@ export function changesOf(form: ItemForm, start: ItemForm, item: EditedItem): It
   const { title } = titleState(form.kind, form.title);
   if (title !== titleState(start.kind, start.title).title && title !== item.title) changes.title = title;
   if (item.kind === "node") {
-    if (form.icon !== start.icon && form.icon !== item.icon) changes.icon = form.icon;
-    if (form.color !== null && form.color !== start.color && form.color !== item.color) changes.color = form.color;
+    // Compared as they show: a stored one that is not among those to choose from stays until another is chosen.
+    if (shownIcon(form.icon) !== shownIcon(start.icon) && form.icon !== item.icon) changes.icon = form.icon;
+    if (form.color !== null && start.color !== null && projectColorNumber(form.color) !== projectColorNumber(start.color) && form.color !== item.color) {
+      changes.color = form.color;
+    }
   } else {
     if (form.priority !== start.priority && form.priority !== item.priority) changes.priority = form.priority;
     if (form.isParentChosen && form.parentId !== item.parentId) changes.parentId = form.parentId;

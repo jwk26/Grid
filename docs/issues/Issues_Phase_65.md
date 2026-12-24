@@ -137,7 +137,7 @@ Finish (2026-12-25)
 
 ### Current state
 - Status: In Progress
-- Next: the `expert` review of the stage (all of it is built), then Finish
+- Next: Finish (the full gate, its review)
 - Open: none
 
 ### Log
@@ -156,6 +156,7 @@ Finish (2026-12-25)
   - **Verify.** Failing tests first, for the plan's list; the app-lane gate; own browser checks on port 3005 with the label `task305`; Back on the production build; 1 comparison, the proposals by eye; `expert` at Finish (high). No database reset, no `pnpm test:db`.
   - Learnings: React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
 - Review (work plan, `expert`, xhigh): no blocker; four gaps (a chosen project that goes away, an unsettled save, the own project chosen again, the particle of the second name) are in the plan now, and the notes are followed. Accepted as it is: a project moved to extends to the item's stored date, which another device can have made later meanwhile (low).
+- Review (stage): 1 a move lost what was typed when the chosen project went to Trash while it was saved (medium, fix now) → fixed; 2 a colour changed and changed back counted as a change and replaced the stored one (medium, fix now) → fixed, for the icon too; 3 the second press of a double click on 저장 reached the Grid behind (medium, fix now) → fixed, for 만들기 too; notes: "an unsettled move that did land is never told if the window is left by `Esc`", two comments, the deferred rows → fixed; "the deadline question can name a date the window does not show" after another tab changed it (low) → open.
 
 ## Quick add check (2026-12-25)
 

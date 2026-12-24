@@ -6,12 +6,13 @@ import { ProjectIcon } from "@/components/icons/project-icons";
 import { IconPicker } from "@/components/ui/icon-picker";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
 import { giveBackToTrigger, Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { DEFAULT_ICON, isProjectIconName, type ProjectIconName } from "@/lib/constants/node-icons";
+import type { ProjectIconName } from "@/lib/constants/node-icons";
 import { ICON_NAME_COPY } from "@/lib/copy/icon-names";
 import type { ItemWindowCopy } from "@/lib/copy/item-window";
 import { fill, pickCopy } from "@/lib/copy/resource";
 import type { Language } from "@/lib/locale/language";
 import { projectColorNumber } from "@/lib/utils/project-color";
+import { shownIcon } from "./item-form";
 
 type IconFieldProps = {
   value: string;
@@ -26,8 +27,7 @@ type IconFieldProps = {
 export function IconField({ value, color, copy, language, readOnly, onChoose }: IconFieldProps) {
   const [isOpen, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
-  // A stored one that has no drawing shows as Folder, and stays until another is chosen.
-  const shown = isProjectIconName(value) ? value : DEFAULT_ICON;
+  const shown = shownIcon(value);
   const name = pickCopy(ICON_NAME_COPY, language)[shown];
   return (
     <Popover open={isOpen} onOpenChange={(open) => setOpen(open && !readOnly)}>

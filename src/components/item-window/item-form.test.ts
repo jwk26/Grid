@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { PROJECT_COLORS } from "@/lib/constants/color-palette";
+import { projectColorNumber } from "@/lib/utils/project-color";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { blockOf, changesOf, editForm, followItem, holdsChanges, pageGridOf, projectPlaceOf, startForm, switchKind, titleState, valuesOf, type ItemForm } from "./item-form";
 
@@ -91,6 +93,13 @@ describe("an edit", () => {
     const project = (next: Partial<ItemForm>) => changesOf({ ...projectStart, ...next }, projectStart, node);
     expect(project({ icon: "Sprout" })).toEqual({ icon: "Sprout" });
     expect(project({ color: "c4" })).toEqual({ color: "c4" });
+  });
+  it("compares an icon and a colour as they show, so one chosen and taken back is no change", () => {
+    const project = { ...node, color: "hsl(199, 45%, 59%)" };
+    const start = editForm(project);
+    const near = PROJECT_COLORS[projectColorNumber(project.color) - 1];
+    expect(near).not.toBe(project.color);
+    expect(changesOf({ ...start, color: near, icon: "Folder" }, start, project)).toEqual({});
   });
   it("counts an emptied title and a parent that went away as changes", () => {
     expect(changesOf({ ...taskStart, title: " " }, taskStart, bit)).toEqual({ title: "" });

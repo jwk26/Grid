@@ -335,6 +335,46 @@ describe("the outcomes", () => {
     await press("저장");
     expect(sent()[1].changes).toEqual({ parentId: "trip" });
   });
+  it("keep what was typed when the chosen project goes away while the save runs", async () => {
+    const give = held();
+    await editTask();
+    type("두유");
+    await parentTo("여행");
+    await press("저장");
+    await change(() => {
+      world.bits.milk = { ...milk, title: "두유", parentId: "trip" };
+      world.nodes.trip = { ...trip, deletedAt: 1 };
+    });
+    expect(dialog()).not.toBeNull();
+    await give({ outcome: "refused", error: new WriteRejectedError("no", { code: "parent_inactive" }) });
+    await change(() => (world.bits.milk = milk));
+    expect(title()).toHaveValue("두유");
+    expect(screen.getByText("이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요.")).toBeInTheDocument();
+    expect(screen.getByRole("combobox")).toBeInTheDocument();
+    expect(late.reportLateEditRefusal).not.toHaveBeenCalled();
+  });
+  it("tell a move that was there after all also when the window is left", async () => {
+    refuse(new WriteOutcomeUnknownError(null));
+    await editTask();
+    await parentTo("여행");
+    await press("저장");
+    await change(() => (world.bits.milk = { ...milk, parentId: "trip" }));
+    await press("취소");
+    expect(dialog()).toBeNull();
+    expect(tellMoved).toHaveBeenCalledExactlyOnceWith("milk");
+  });
+  it("leave the second press of a double click on 저장 to nothing behind the window", async () => {
+    const behind = vi.fn();
+    document.body.addEventListener("click", behind);
+    await editTask();
+    await settle(() => void fireEvent.click(button("저장"), { detail: 1, clientX: 0, clientY: 0 }));
+    expect(dialog()).toBeNull();
+    behind.mockClear();
+    fireEvent(document.body, new MouseEvent("pointerdown", { bubbles: true, cancelable: true, button: 0, clientX: 0, clientY: 0 }));
+    fireEvent.click(document.body, { detail: 2 });
+    expect(behind).not.toHaveBeenCalled();
+    document.body.removeEventListener("click", behind);
+  });
   it("tell a full project once, by its field", async () => {
     save.mockResolvedValueOnce({ outcome: "full" });
     await editTask();

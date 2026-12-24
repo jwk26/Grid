@@ -405,7 +405,11 @@ export function ItemWindow({ form, edit, grid, isGridGone, target, isOpen, isSav
                 {common.cancel}
               </Button>
               <Button
-                onClick={submit}
+                onClick={(event) => {
+                  // The window can be gone by the second press of a double click.
+                  if (event.detail > 0) swallowSecondPress(event);
+                  submit();
+                }}
                 onKeyDown={(event) => dropKeyRepeats(event)}
                 type="button"
                 {...pendingButton(isSaving, false, isDimmed)}
