@@ -73,3 +73,31 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 - Not checked: "In the moved-task check I sent the first tab a `focus` event to make it read again; I did not switch windows for real." "I did not try 열기 while offline, during a running Ideas command, or with an inline editor open. The toast's test file covers the last one."
 - Lesson: the React Compiler drops a `useMemo` dependency that the body does not read, so "make it again for each X" must use X. Take the hold file and use the database in one command that stops when the file is taken: this session asked for a review in the browser beside a failed take (corrected before the reviewer opened one).
 - Review: 1 MI-1's entry misses triggers and a second effect (medium, fix now) → fixed in the ledger | 2 the test of MI-1's fix needs a compiled run (note) → in MI-1 | 3 the proof for the 16 tests was weak (low, note) → replaced | 4 the trial's reach (low, note) → named | 5 gaps in the rule (low, note) → open
+
+## Task 306 — Tests on compiled code, the open editor on the Ideas page
+
+### Current state
+- Status: In Progress
+- Next: stage 1 (one edit state per idea, the compiled run)
+- Open: MI-1, mi-1, mi-2 (in Task 300's Log)
+
+### Log
+- Work plan (reviewed by `expert`; its 6 fix-now items are in it):
+  1. **One edit state per idea (MI-1), and the compiled run (mi-1).** User looks at or decides: none.
+     - `createScratchTitleBlockerHandle(scratchId)` keeps the id on the holder; `triage-workspace.tsx` passes it in place of the `void`.
+     - `vitest.config.ts`: a plugin before Vite's own compiles every `.ts`/`.tsx` file of `src/` but the tests, with `@babel/core` (pinned, with its types) and the plugin options of Next's `getReactCompilerLoader()` for a production build. Turbopack sets its own inside its binary; they are equal today.
+     - (+) A probe hook that returns a new object, and its test: the object stays the same over two renders only when compiled.
+     - The 17 tests: a fake hook tells React of its change, or gives a new object; the checks stay word for word. One exception: `status-announcement` compares two ids instead of naming 1 and 2.
+     - MI-1's tests, title and row, run the real panel and hook.
+     - `CLAUDE.md` Gates and PLANNING_STANDARD §6.
+  2. **Leaving an open editor (mi-2).** User decides, with this go-ahead: the three points marked (user).
+     - The panel registers its open editor with the departure controller, as the Add field does. `requestDeparture()` leaves it first for another idea and a route, then asks about an Add draft. An Explorer path does not close it. `openIdea` on the selected idea leaves only the editor. `leaveInlineEditor()` goes, with its line in LEARNINGS.
+     - Unchanged text: closes, the way out goes on. Emptied (spaces too): goes at once.
+     - (user) Typed: saved, then the same press goes on by itself, also when the blur has started the save; `Stay here`, built and unused, cancels it. SPEC and the theme DECISION say so; the plan entry says "as today", where a press during a slow save is lost. One waiting way out at most; a newer press replaces it. The launcher closes and a toast stays while it waits.
+     - (user) Not saved, the text stays and so does the page, and nothing goes on later by itself. Offline: the offline toast. Not saved after `Check again`: the next press sends it again. Conflict, or a recovery view with typed text (a rejected save, a row gone): the focus goes to the field or to Copy draft, and the launcher closes for it. Unknown: locked, as today. While the panel tells of a removed idea, no editor holds anyone.
+     - (user) (+) A reload or a closed tab with typed text in an editor asks first, as SPEC says and as the Add field does.
+     - SPEC (Inline editing) gets these rules where it lacks them.
+     - Not touched: the theme and language buttons, Move to Trash, a new capture, Back.
+  - Verify: focused tests and typecheck; the four ways × focus inside and outside × each state above, on the real controller, panel and hook, also with an Add draft; Phase 61 MI-1's defect, MI-1's and the compiling taken out, each shown failing once. `pnpm test` timed before and after, with the functions that the compiler skips. In the isolated browser, holding the hold file and seeded: MI-1 with Undo; the four ways after the theme button; a slow save; a conflict and a removal from a second tab; offline. Not possible there: an open syllable on a real Korean keyboard. `expert`: stage 1 at medium, stage 2 and the Finish at high, each on screen too.
+  - Learnings: React Patterns, Testing (Vitest), Workflow / Process.
+- Decision: go-ahead on the work plan (user, 2026-12-24), with its three points: a press that leaves a typed editor saves and then goes on by itself; when the text cannot be saved, the page and the text stay and nothing goes on later by itself, which replaces the theme DECISION's waiting action after a failure or a conflict; a reload or a closed tab with typed text in an editor asks first. The SPEC and plan sentences for them wait for the user's approval of their diff.
