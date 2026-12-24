@@ -106,10 +106,10 @@ afterEach(async () => {
 
 describe("opening the quick-add field", () => {
   it.each([
-    [null, "ko", "프로젝트 이름"],
-    [null, "en", "Project name"],
-    ["p", "ko", "할 일 이름"],
-    ["p", "en", "Task name"],
+    [null, "ko", "프로젝트"],
+    [null, "en", "Project"],
+    ["p", "ko", "할 일"],
+    ["p", "en", "Task"],
   ] as const)("a click on an empty cell of %s names the field in %s", (parentId, language, name) => {
     useLocaleStore.setState({ language });
     openAt(5, 1, parentId);
