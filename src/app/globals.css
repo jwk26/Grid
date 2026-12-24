@@ -394,14 +394,12 @@
   --cell-open-mark: hsl(52.5 3.7% 42% / 0.7); /* its `+`, #6f6e67 at 0.7 */
   --cell-hover-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M5 12h14M12 5v14'/%3E%3C/svg%3E"); /* the same `+`, for the cell under the pointer (Task 294) */
   /* the quick-add field; probes grid/home-qa-*, grid/project-qa-* (Task 294) */
-  --quickadd-gap: 6px;
   --quickadd-padding: 0 8px 0 9px;
   --quickadd-radius: 8px;
   --quickadd-ring: inset 0 0 0 1.5px hsl(var(--ring)), inset 0 0 0 4px hsl(var(--selection-bg));
   --quickadd-text-size: 13px; --quickadd-text-leading: 20px; --quickadd-text-weight: 600; --quickadd-placeholder-weight: 500;
   --quickadd-fade: 14px;
   --quickadd-reason-gap: 4px; --quickadd-reason-padding: 5px 9px; --quickadd-reason-radius: 6px; --quickadd-reason-size: 12px; --quickadd-reason-leading: 16px;
-  --quickadd-key-width: 20px; --quickadd-key-height: 18px; --quickadd-key-size: 14px; --quickadd-key-leading: 18px; --quickadd-key-weight: 400; --quickadd-key-radius: 4px;
   --menu-separator-margin: 5px 2px; /* probe menu/bit-danger (Task 282) */
   --menu-danger-hot-bg: color-mix(in srgb, hsl(var(--destructive)) 9%, hsl(var(--popover))); /* probe menu/bit-danger (Task 282) */
   --toast-max-width: 400px;

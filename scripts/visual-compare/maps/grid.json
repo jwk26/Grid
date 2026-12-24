@@ -2032,8 +2032,7 @@
       ],
       "entries": [
         "quickadd",
-        "quickadd-text",
-        "quickadd-key"
+        "quickadd-text"
       ]
     },
     "home-qa-live": {
@@ -2053,8 +2052,7 @@
       ],
       "entries": [
         "quickadd",
-        "quickadd-text",
-        "quickadd-key"
+        "quickadd-text"
       ]
     },
     "project-qa-empty": {
@@ -2077,8 +2075,7 @@
       ],
       "entries": [
         "quickadd",
-        "quickadd-text",
-        "quickadd-key"
+        "quickadd-text"
       ]
     },
     "project-qa-live": {
@@ -2101,8 +2098,7 @@
       ],
       "entries": [
         "quickadd",
-        "quickadd-text",
-        "quickadd-key"
+        "quickadd-text"
       ]
     },
     "home-qa-typing": {
@@ -2130,8 +2126,7 @@
       ],
       "entries": [
         "quickadd",
-        "quickadd-text",
-        "quickadd-key"
+        "quickadd-text"
       ]
     },
     "project-qa-typing": {
@@ -2161,8 +2156,7 @@
       ],
       "entries": [
         "quickadd",
-        "quickadd-text",
-        "quickadd-key"
+        "quickadd-text"
       ]
     },
     "home-qa-long": {
@@ -2190,8 +2184,7 @@
       ],
       "entries": [
         "quickadd",
-        "quickadd-text",
-        "quickadd-key"
+        "quickadd-text"
       ]
     },
     "project-qa-long": {
@@ -2221,8 +2214,7 @@
       ],
       "entries": [
         "quickadd",
-        "quickadd-text",
-        "quickadd-key"
+        "quickadd-text"
       ]
     },
     "home-qa-proj": {
@@ -2249,8 +2241,7 @@
       ],
       "entries": [
         "quickadd",
-        "quickadd-text",
-        "quickadd-key"
+        "quickadd-text"
       ]
     },
     "project-qa-w1": {
@@ -2281,8 +2272,7 @@
       ],
       "entries": [
         "quickadd",
-        "quickadd-text",
-        "quickadd-key"
+        "quickadd-text"
       ]
     },
     "project-qa-w2": {
@@ -2313,8 +2303,7 @@
       ],
       "entries": [
         "quickadd",
-        "quickadd-text",
-        "quickadd-key"
+        "quickadd-text"
       ]
     },
     "project-qa-w4": {
@@ -2345,8 +2334,7 @@
       ],
       "entries": [
         "quickadd",
-        "quickadd-text",
-        "quickadd-key"
+        "quickadd-text"
       ]
     },
     "project-qa-block": {
@@ -2393,8 +2381,7 @@
       ],
       "entries": [
         "quickadd",
-        "quickadd-text",
-        "quickadd-key"
+        "quickadd-text"
       ]
     },
     "home-qa-esc": {
@@ -3722,21 +3709,6 @@
       },
       "main": {
         "selector": "[data-part=quickadd] > input",
-        "key": "fixed",
-        "limit": 1
-      }
-    },
-    {
-      "name": "quickadd-key",
-      "kind": "chrome",
-      "parent": "quickadd",
-      "board": {
-        "selector": ".scr-qa-ret",
-        "key": "fixed",
-        "limit": 1
-      },
-      "main": {
-        "selector": "[data-part=quickadd] > kbd",
         "key": "fixed",
         "limit": 1
       }

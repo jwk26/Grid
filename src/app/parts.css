@@ -1109,7 +1109,6 @@
   /* ── Quick-add field (Task 294) ── over one cell of the Grid, or over as many as its text needs. Above the
      hot card (40) and the focus ring (43), under the revealed breadcrumb (45). */
   [data-part="quickadd"] {
-    container: quickadd / inline-size;
     --quickadd-cell-width: calc((100% - (var(--grid-cols) - 1) * var(--grid-gap)) / var(--grid-cols));
     --quickadd-cell-height: calc((100% - (var(--grid-rows) - 1) * var(--grid-gap)) / var(--grid-rows));
     position: absolute;
@@ -1118,7 +1117,6 @@
     left: calc(var(--quickadd-x) * (var(--quickadd-cell-width) + var(--grid-gap)));
     display: flex;
     align-items: center;
-    gap: var(--quickadd-gap);
     width: calc(var(--quickadd-cells) * (var(--quickadd-cell-width) + var(--grid-gap)) - var(--grid-gap));
     height: var(--quickadd-cell-height);
     padding: var(--quickadd-padding);
@@ -1147,22 +1145,6 @@
   /* The text that has gone out at the left fades. */
   [data-part="quickadd"] > input[data-scrolled] {
     mask-image: linear-gradient(to right, transparent 0, black min(var(--quickadd-fade), 25%));
-  }
-
-  [data-part="quickadd"] > kbd {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: var(--quickadd-key-width);
-    height: var(--quickadd-key-height);
-    border: 1px solid hsl(var(--foreground) / 0.35);
-    border-radius: var(--quickadd-key-radius);
-    background-color: color-mix(in srgb, hsl(var(--foreground)) 5%, hsl(var(--background)));
-    color: color-mix(in srgb, hsl(var(--foreground)) 62%, hsl(var(--background)));
-    font-family: inherit;
-    font-size: var(--quickadd-key-size);
-    line-height: var(--quickadd-key-leading);
-    font-weight: var(--quickadd-key-weight);
   }
 
   /* Why nothing can be made of the text: under the field, over the cells there; above it in the last row, and
@@ -1203,13 +1185,6 @@
 
   [data-part="quickadd"] > [data-slot="quickadd-measure"] > span {
     display: inline-block;
-  }
-
-  /* In one cell of a smaller window the `↵` takes the room of the text: at 1024px all of it. */
-  @container quickadd (max-width: 60px) {
-    [data-part="quickadd"] > kbd {
-      display: none;
-    }
   }
 
   /* A shadow is not painted there. */

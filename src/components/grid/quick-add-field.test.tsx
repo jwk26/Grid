@@ -119,6 +119,11 @@ describe("opening the quick-add field", () => {
     expect(field()!.closest('[role="grid"]')).toBeNull();
   });
 
+  it("shows no key beside the text", () => {
+    openAt(5, 1);
+    expect(field()).not.toHaveTextContent("↵");
+  });
+
   it("a tap opens it, and Enter on the focused cell, once for a held key", () => {
     render(view());
     press(cell(2, 2), { pointerType: "touch" });
@@ -470,12 +475,10 @@ describe("leaving the field", () => {
 
   it("a press beside the text keeps the focus in it", () => {
     openAt(5, 1);
-    for (const target of [field()!, field()!.querySelector("kbd")!]) {
-      down(target);
-      // Not refused, the browser takes the focus to nothing.
-      expect(fireEvent.mouseDown(target)).toBe(false);
-      expect(input()).toHaveFocus();
-    }
+    down(field()!);
+    // Not refused, the browser takes the focus to nothing.
+    expect(fireEvent.mouseDown(field()!)).toBe(false);
+    expect(input()).toHaveFocus();
     expect(fireEvent.mouseDown(input())).toBe(true);
   });
 

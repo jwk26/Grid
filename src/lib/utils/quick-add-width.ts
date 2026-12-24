@@ -3,8 +3,8 @@ import { GRID_COLS } from "@/lib/constants";
 /** The most cells a task's field takes (SPEC §Quick add, The field). */
 export const QUICK_ADD_MAX_CELLS = 4;
 
-/** What stands beside the text: the field's padding, the gap, the `↵` and room for the caret (board, scene `project-qa-*`). */
-const BESIDE_TEXT = 52;
+/** What stands beside the text: the field's padding and room for the caret. */
+const BESIDE_TEXT = 26;
 
 type Measures = {
   textWidth: number;

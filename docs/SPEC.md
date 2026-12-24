@@ -624,11 +624,10 @@ a Node's Grid).
   family phase brings the board's drawing. The create dialog keeps its own
   defaults until its phase.
 - **The field.** It shows 프로젝트 or 할 일 (Grid-5, Grid-6; user,
-  2026-12-24) while empty and a small `↵` at its right end, left out where one cell is too narrow
-  for both (in a window under about 1570px; user, 2026-12-24, Task 294). A project's field stays one cell; a
+  2026-12-24) while empty, and no `↵` at any width (user, 2026-12-24, in
+  place of the mockup's). A project's field stays one cell; a
   task's grows with its text, cell by cell, to 4 cells at most, and shrinks
-  again; where one cell is narrower than what stands beside the text (a window
-  about 1024px wide) it opens two cells wide when the next one is free. It stops before a cell that holds an item and at the Grid's edge; more
+  again. It stops before a cell that holds an item and at the Grid's edge; more
   text scrolls inside it. **Until Bits span cells** only the field is wide: the
   task is stored in its one cell and its card is drawn as today (interim rule,
   user 2026-12-24).
