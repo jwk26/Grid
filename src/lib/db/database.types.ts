@@ -368,7 +368,7 @@ isOneToOne: false
 { Args: { "p_changes": Json,"p_extend_parent"?: boolean,"p_id": string }; Returns: Json
                            },
 "update_node":
-{ Args: { "p_changes": Json,"p_id": string,"p_reserved_cells"?: Json }; Returns: Json
+{ Args: { "p_changes": Json,"p_extend_parent"?: boolean,"p_id": string,"p_reserved_cells"?: Json }; Returns: Json
                            }
           }
           Enums: {

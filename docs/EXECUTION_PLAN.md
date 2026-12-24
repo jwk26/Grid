@@ -1591,7 +1591,8 @@ changes and no production caller until Phase 65.
     behaviour. Given, and with the deadline or the parent changed, it locks the
     parent Node with the Node, in one statement ordered by id, reads both again under
     the lock, and settles the set again when the Node moved meanwhile, as
-    `update_bit()` does (three tries, then `40001`). A refusal returns the parent's
+    `update_bit()` does (three tries, then `40001`), but lets its first locks go before
+    the next try, so that it never takes the new parent while it holds the Node. A refusal returns the parent's
     present row, for a field edit too.
 - `supabase/tests/node-bit-writes.db.test.ts`, `update-node.db.test.ts`,
   `change-set.db.test.ts`, `coverage.db.test.ts` and `helpers/`: the cases of

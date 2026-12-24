@@ -25,7 +25,7 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: Stage 2, `update_node()`: tests, then its part of the migration
+- Next: Finish: the full gate, then the `expert` review
 - Open: none
 
 ### Log
@@ -50,3 +50,6 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`): `git diff --check` pass; `
 - Decision: go-ahead on the work plan (user, 2026-12-24).
 - Stage 1 built: `create_node()` and `create_bit()` with their part of the migration and the generated types. The new tests failed first (50 of 125) and pass now; six mutations, the parent's row left out of `changes` among them, each made a test fail.
 - Review (`expert`, stage 1): no Fix now. Four low notes: a race test now also checks the waiting call's `changes`; the test evidence is recorded here; the migration's first line names `update_node()` too, true once Stage 2 lands; `git diff --check` runs again with the new file added.
+- Stage 2 built: `update_node()`, its part of the migration and the types; SCHEMA Hook 2, §Locks and the plan's Task 298 say that the first locks are let go. 38 of the new tests failed first; eight mutations each made a test fail, and with the first locks kept the three-session case ends in a real deadlock.
+- Review (`expert`, stage 2): no Fix now. Four low notes: three about tests are fixed (only its own row is locked without the argument; the three-session case no longer depends on who wakes first; a race for a move that extends); the fourth stays with Phase 56 mi-1.
+- Phase 56 mi-1, this task's answer: no deadlock of two calls was found between the new edit and a production function. One of three calls becomes possible for a project's edit with the argument (a move of the project, a trash of the parent, this edit), as today for a task's move; it needs a second pass of `lock_tree()` or of a position call, which this task does not change. Beside it, both older than this task: a position call that waited on the Node's own move can write to a parent it never locked, and one that waited on a restore can hold no lock, in which case a move with `true` could set back a parent's later date.
