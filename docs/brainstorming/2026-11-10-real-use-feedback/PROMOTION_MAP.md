@@ -525,7 +525,7 @@ and mi-26, Phase 61 mi-14, and the idea window's part of Phase 61 mi-5 and mi-6.
 | Row | Phase |
 |---|---|
 | Phase 64 mi-5 | 4 (Phase 65) |
-| Phase 64 mi-3 (cards) | 5 |
+| Phase 64 mi-3 (cards), mi-7, mi-8 | 5 |
 | Phase 64 mi-3 (Calendar), mi-4 | 7 |
 | Phase 64 mi-6 | 10 |
 | Phase 63 mi-1 | the next DB phase that changes these functions |

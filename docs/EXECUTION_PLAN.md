@@ -341,7 +341,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 61 | app | Completed | [Visual stage bundle 3: the launcher, quick add, create toasts, the deepest-level notice](execution-plan/archive/phase-61.md) | 291–295 | Accepted and archived (2026-12-24); no migration; Phase 60 mi-17 and mi-37 closed, mi-14 but for the idea window, mi-29 for the `+`; mi-5, mi-6 and mi-8 to mi-14 carried in `Issues_Deferred.md`. |
 | Phase 62 | db | Completed | [Built-in Nodes off the Grid, and the pre-restore skip](execution-plan/archive/phase-62.md) | 296–297 | Accepted and archived (2026-12-24); two migrations and the backup function on production at the close; MI-1 closed; mi-1 to mi-3 carried in `Issues_Deferred.md`. |
 | Phase 63 | db | Completed | [Visual stage bundle 4: the parent's deadline in the same save](execution-plan/archive/phase-63.md) | 298–299 | Accepted and archived (2026-12-24); one migration on production at the close; mi-1 carried in `Issues_Deferred.md`. |
-| Phase 64 | app | Completed | [Visual stage bundle 4: a lint rule, project icons and colours, the idea window](execution-plan/archive/phase-64.md) | 300–302, 306 | Accepted and archived (2026-12-24); no migration; Phase 61 mi-14, Phase 60 mi-14 and mi-26 and ISSUE-16-02 closed, Phase 61 mi-5 and mi-6 for the idea window; mi-3 to mi-6 carried in `Issues_Deferred.md`. |
+| Phase 64 | app | Completed | [Visual stage bundle 4: a lint rule, project icons and colours, the idea window](execution-plan/archive/phase-64.md) | 300–302, 306 | Accepted and archived (2026-12-24); no migration; Phase 61 mi-14, Phase 60 mi-14 and mi-26 and ISSUE-16-02 closed, Phase 61 mi-5 and mi-6 for the idea window; mi-3 to mi-8 carried in `Issues_Deferred.md`. |
 | Phase 65 | app | Planned | [Visual stage bundle 4: the create and edit windows](#phase-65--create-and-edit-windows) | 303–305 | Waits for Phases 63 and 64, both closed (2026-12-24). No migration. |
 
 ## Theme Realization Task Sets
@@ -1571,7 +1571,7 @@ and write of the data behind a hook; the unit tests run the code as the React
 Compiler compiles it; an open editor on the Ideas page is left without losing its
 text; the project icons, the icon picker's content, the eight colours, the idea
 window, the refusal line and the question before text is lost are what Phase 65
-builds on. No migration. Deferred: mi-3 to mi-6 (rows in `Issues_Deferred.md`).
+builds on. No migration. Deferred: mi-3 to mi-8 (rows in `Issues_Deferred.md`).
 
 ## Phase 65 — Create and edit windows
 

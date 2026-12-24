@@ -22,7 +22,7 @@ other stored colour counted as the nearest of them; the launcher's rows show bot
 302: the idea window in place of the Scratch capture modal, with the refusal line and
 the question before text is lost as shared parts; quick add asks with the same part.
 
-4 comparisons, two user visual judgments. mi-1, mi-2 and MI-1 closed; mi-3 to mi-6
+4 comparisons, two user visual judgments. mi-1, mi-2 and MI-1 closed; mi-3 to mi-8
 have their rows in `Issues_Deferred.md`. Workflow trials: ledger, Close.
 
 ## Task contracts at close
