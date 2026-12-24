@@ -337,4 +337,23 @@ describe("while the question is open", () => {
       expect(question()).toBeNull();
     }
   });
+
+  it("waits behind the question before text is lost, which comes first, and is asked once the user stays", async () => {
+    world.nodes.site = node("site", "사이트", day(14, 9));
+    await open({ due: day(14, 8) });
+    await press("오전 8:00");
+    type("시", "18");
+    const close = button("닫기");
+    await settle(() => void fireEvent.pointerDown(close));
+    await settle(() => {
+      fireEvent.pointerUp(close);
+      fireEvent.click(close);
+    });
+    await act(() => new Promise((done) => setTimeout(done, 80)));
+    expect(screen.getAllByRole("alertdialog", { hidden: true })).toHaveLength(1);
+    expect(question()).toHaveAccessibleName("이 할 일을 버릴까요?");
+    await answer("취소");
+    await settle();
+    expect(question()).toHaveAccessibleName("마감일 충돌");
+  });
 });

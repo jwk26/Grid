@@ -81,7 +81,12 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
   // the window takes it as its own, in this drawing, so no answer finds it closed.
   const isPageNew = page !== pageNow;
   const isKept = isSaving || hasToLose(form);
-  if (isAsked && isPageNew && isKept) setPage(pageNow);
+  // What opened it belongs to the page it was opened on, and a step forward does not bring it back.
+  const [isMoved, setMoved] = useState(false);
+  if (isAsked && isPageNew && isKept) {
+    setPage(pageNow);
+    setMoved(true);
+  }
   const isOpen = isAsked && (!isPageNew || isKept) && fate !== "close";
 
   // The question about the parent's deadline reads the dates as they are now; a chosen parent is read first.
@@ -94,11 +99,7 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
   }
   // One of a save goes for good when the parent's date moves out of its way, and does not come back by itself.
   if (question?.by === "save" && isLater === question.isAwaited) setQuestion(isLater ? { ...question, isAwaited: false } : null);
-  const isAsking = isOpen && !isSaving && question !== null && isLater;
-  // Nobody answers it unseen: the user may still be typing.
-  useEffect(() => {
-    if (isAsking) dropUnseenAnswers();
-  }, [isAsking]);
+  const isDue = isOpen && !isSaving && question !== null && isLater;
   const onOver = useEffectEvent(() => {
     // The refusal came with the news that its Grid is gone, so no window is left to read it in.
     if (fate === "close" && refusal !== null && (refusal.isTargetGone || Date.now() - refusal.at < TOGETHER_MS)) {
@@ -117,9 +118,6 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
   const isSending = useRef(false);
   const landed = useRef<PageCell | null>(null);
 
-  // What opened it belongs to the page it was opened on.
-  const [openedOn] = useState(page);
-  const isMoved = page !== openedOn;
   useEffect(() => {
     if (isMoved) useQuickCaptureStore.setState({ createOpener: null });
   }, [isMoved]);
@@ -133,7 +131,13 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
     if (isMoved && isFocusFree()) focusAddButton();
   }
   const windowRef = useRef<HTMLDivElement>(null);
-  const leaving = useLeaveWindow({ isOpen, windowRef, hasToLose: () => !isSending.current && hasToLose(form), close, giveBack, onAsked: () => isAsking && takeBack() });
+  const leaving = useLeaveWindow({ isOpen, windowRef, hasToLose: () => !isSending.current && hasToLose(form), close, giveBack, onAsked: () => isDue && takeBack() });
+  // One question at a time: one about a deadline waits until the user stays.
+  const isAsking = isDue && !leaving.isAsking;
+  // Nobody answers it unseen: the user may still be typing.
+  useEffect(() => {
+    if (isAsking) dropUnseenAnswers();
+  }, [isAsking]);
 
   /** `null` once another window is shown, or none: the answer was told by its toast. */
   async function send(values: CreateRequest) {

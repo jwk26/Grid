@@ -51,6 +51,8 @@ function AlertDialogOverlay({
         "fixed inset-0 z-50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
         className
       )}
+      // A press beside the question answers nothing, so its button keeps the focus.
+      onMouseDown={(event) => event.preventDefault()}
       {...props}
     />
   )

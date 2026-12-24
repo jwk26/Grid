@@ -1245,7 +1245,7 @@ itself stays (user, 2026-12-24).
   an edit into its item. A project's window then says where that is (Fields, Where a
   project goes). The create toast is then the one of another Grid; an edit has no toast, since the
   window's closing says it, as it does with the card in view. Closed later, it gives the focus to a task window open there or
-  to the stop of the Grid in view. Leaving the app altogether takes the window along and
+  to the stop of the Grid in view, or on a page without either to the sidebar's `+`. Leaving the app altogether takes the window along and
   asks nothing.
 - It closes, asking nothing, when the Grid it was opened on becomes unavailable while its
   item would still go there (ST30), or the item it edits does. A parent chosen in the

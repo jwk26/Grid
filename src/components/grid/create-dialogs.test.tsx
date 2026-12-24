@@ -433,6 +433,17 @@ describe("the ways out", () => {
     expect(question()).toBeNull();
   });
 
+  it.each(["닫기", "취소"])("a double click on %s reaches nothing behind", async (name) => {
+    ask(task);
+    const press = vi.fn();
+    document.addEventListener("pointerdown", press);
+    await settle(() => void fireEvent.click(button(name), { detail: 1, clientX: 5, clientY: 5 }));
+    fireEvent.pointerDown(document.body, { button: 0, clientX: 5, clientY: 5 });
+    expect(press).not.toHaveBeenCalled();
+    fireEvent.click(document.body, { detail: 2 });
+    document.removeEventListener("pointerdown", press);
+  });
+
   it("names a project by its own words", async () => {
     ask({ ...home, title: "여행" });
     await settle(ways[0][1]);
@@ -551,6 +562,8 @@ describe("the page changes under it", () => {
     const next = document.body.appendChild(document.createElement("div"));
     next.innerHTML = html;
     await go("/");
+    // Forward again, what opened it is not asked for either.
+    await go("/trash");
     await enter();
     expect(next.querySelector("#next")).toHaveFocus();
     opener.remove();

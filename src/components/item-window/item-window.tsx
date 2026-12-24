@@ -207,6 +207,11 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
   }
 
   const projectDim = isGridGone ? pickCopy(LAUNCHER_COPY, language).cannotOpen : isDeepest ? common.alreadyDeepest : null;
+  /** × and 취소: the second press of a double click reaches nothing behind, nor the question that came. */
+  function pressOut(event: MouseEvent) {
+    if (event.detail > 0) swallowSecondPress(event);
+    onLeave();
+  }
   const isPopoverPressed = useRef(false);
   const [creates, closes] = copy.createClose.split(" ");
   const kindName: Readonly<Record<ItemKind, ReactNode>> = {
@@ -282,7 +287,7 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
                   {projectDim}
                 </span>
               ) : null}
-              <button type="button" aria-label={common.close} data-out="" data-part="close" onClick={onLeave} onKeyDown={(event) => dropKeyRepeats(event)}>
+              <button type="button" aria-label={common.close} data-out="" data-part="close" onClick={pressOut} onKeyDown={(event) => dropKeyRepeats(event)}>
                 <X aria-hidden="true" />
               </button>
             </header>
@@ -387,7 +392,7 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
                   {closes}
                 </span>
               </span>
-              <Button data-out="" onClick={onLeave} onKeyDown={(event) => dropKeyRepeats(event)} type="button" variant="normal">
+              <Button data-out="" onClick={pressOut} onKeyDown={(event) => dropKeyRepeats(event)} type="button" variant="normal">
                 {common.cancel}
               </Button>
               <Button
