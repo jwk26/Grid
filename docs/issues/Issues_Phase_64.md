@@ -204,3 +204,17 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 - Not checked: "Safari and Firefox, a real screen reader, and a real Korean keyboard"; "Real sign-out and a second real account"; "The Archive page".
 - Lesson: a part that holds the focus must be tried with the page behind taking it, in the app and with text and a caret in it: Radix's own hold selects the whole text or lets go. And open a task by a click on its card, not only by `Enter`: the focus is elsewhere then.
 - Review: stage 2: 1 the focus on the card behind a task window (medium, fix now) → fixed | 2 the text selected after the narrow window (medium, fix now) → fixed | 3 a late question (low to medium, note) → fixed | 4, 5 (low, note) → open, above | 6 a toast comes back (low, note) → stays, above | 7 old names (low, note) → fixed || Finish: 1, 4 mi-5 and mi-6 described wrongly (medium, low, note) → corrected | 2, 3 (low, note) → open, above | 5, 6, 7 the documents (low, note) → fixed
+
+## Close — 2026-12-24
+
+- Phase 64 closed through `/end-phase`. Tasks 300, 306, 301 and 302 accepted (user, 2026-12-24); the phase detail is in `docs/execution-plan/archive/phase-64.md`. No migration and no change under `supabase/`, so the merge is the deploy.
+- `origin/main` had moved to `e031e174` (Phase 63) and was merged in (`1104140f`). Conflicts in the plan and `Issues_Deferred.md` only: both sides kept, Task 306 among the allocated numbers. No file of `src/` was changed by both. The full gate passed on the merge: `pnpm test` 4733 passed (253 files), `pnpm test:db` as in the line below.
+- Diff read against the plan and this ledger: no change without a reason in one of them.
+- Conformance (PLANNING_STANDARD §6): no Blocking finding. Advisory: none.
+- Items: mi-3 to mi-6 deferred (user, 2026-12-24), rows in `Issues_Deferred.md`. Closed with their accepted tasks, and moved to its resolved table: Phase 61 mi-14 (300, 306), Phase 60 mi-14 and mi-26 and ISSUE-16-02 (302); the rows of Phase 61 mi-5 and mi-6 name only what is left. The low notes of the four Checkpoints stay there, with no item.
+- Plan: Phase 65's shared rules now hold the text that pointed to this phase's, which is archived.
+- Lessons: four go to `LEARNINGS.md` (React Patterns, Radix UI, Visual Verification, Testing); one entry leaves it (a module's `let` after an `await`), since PLANNING_STANDARD §6 has the rule and the tests run compiled code. Dropped: the hold file taken in one command, which ends with the two phases side by side; the compiler and `useMemo`, in §6 already.
+- Workflow findings to file: none (no `Workflow note:` line, no `(skill)` lesson).
+- Trial results to file:
+  - #23: worked. Every review of a visible change in Tasks 301 and 302 used its own browser, none wrote to the database directly, and both Checkpoints name what was not checked. The issue is closed.
+  - Holds #21 and #18: not met (no unattended run; no trial of an earlier phase taken on).

@@ -519,6 +519,17 @@ mi-17 and mi-37.
 | Phase 61 mi-12, mi-13 | risk check before the link (§3.15) |
 | Phase 62 mi-2, mi-3 | the next DB phase that changes the backup function or these suites |
 
+Added 2026-12-24 (the Phase 64 close). Closed there: ISSUE-16-02, Phase 60 mi-14
+and mi-26, Phase 61 mi-14, and the idea window's part of Phase 61 mi-5 and mi-6.
+
+| Row | Phase |
+|---|---|
+| Phase 64 mi-5 | 4 (Phase 65) |
+| Phase 64 mi-3 (cards) | 5 |
+| Phase 64 mi-3 (Calendar), mi-4 | 7 |
+| Phase 64 mi-6 | 10 |
+| Phase 63 mi-1 | the next DB phase that changes these functions |
+
 ## 7. Open decisions, by the phase that settles them
 
 | Phase | Open (06 §7 numbers where they exist) |
@@ -619,3 +630,4 @@ mi-17 and mi-37.
   board does not draw, with its words. No 종일 button, so the check part is not first built
   in phase 4 but by its first user; 취소 in place of 이어서 작성; no 에 after a parent's name.
   No scene moved.
+- 2026-12-24 — Phases 63 and 64 closed. No scene moved. Their deferred rows are in §6.
