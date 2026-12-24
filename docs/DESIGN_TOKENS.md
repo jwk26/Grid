@@ -320,7 +320,9 @@ of the token table below; nothing is guessed ahead of the measurement.
 and the idea window ([Quick
 Capture](SPEC.md#quick-capture--entry-surface-modal--not-a-route)). Phase 64 builds
 the idea window, the refusal line, the question before text is lost and the icon
-picker; Phase 65 the rest. As before, the
+picker; Phase 65 the rest. What the board does not draw follows the proposals that the
+user chose (2026-12-24): `grid-final-board@956ef7a`, branch `proposals/bundle-4`, named
+"proposal" below. As before, the
 task that builds each part measures its values on the named board scenes and
 writes them as rows of the token table below; nothing is guessed ahead of the
 measurement.
@@ -337,8 +339,7 @@ measurement.
   the `↵ 만들기` key at its end; the count and, over the limit, `data-invalid` with
   the reason under it (probes `create/bit-filled`, `create/too-long`).
 - **The priority row:** `data-part="radio"`, one box for each value, the chosen one
-  `data-checked` in the selection colours. **종일:** `data-part="check"`. Both are
-  first built here.
+  `data-checked` in the selection colours. It is first built here.
 - **The colour swatches:** `data-part="swatch"` with `data-c`, the chosen one
   `data-checked`; the eight `--node-color-1` to `--node-color-8` in the order of
   `create/node-new` (measured, token inventory "Node colours": `#e08a6c`,
@@ -352,32 +353,45 @@ measurement.
   the button that opens it and its place in the window.
 - **Where a project goes:** the parent field's line without 변경, its label included, with
   the home icon for Home; only when that Grid is not the one behind the window. The board
-  draws no such line; it takes the look of `create/bit-new`'s.
+  draws no such line; it takes the look of `create/bit-new`'s, the name alone without 에.
 - **The parent field:** the project's tile and name with 변경, and in its place the
   launcher's search field and parent list, whose rows it reuses (probes
-  `create/from-calendar`, `create/parent-change`).
-- **The deadline row:** the date picker part of Task 282 with 종일; its calendar
+  `create/from-calendar`, `create/parent-change`). The line is the name alone, without 에.
+  A full parent: `data-invalid`, the edge of a title over its limit, and under it the `!`
+  icon with the reason in the danger colour; a full row of the list is dimmed with its
+  reason (proposal `create/parent-full`, `create/parent-full-list`). The present parent:
+  `data-part="tag"` beside its name, 현재 in the selection colours, and the right end of the
+  row keeps only the path and `›` (proposal `options/b4-current`, A).
+- **The deadline row:** the date picker part of Task 282 without a 종일 button: once there
+  is a date a 시간 pill with the clock, then the time in its place, and 시간 지우기 at the foot
+  of the small time window (proposal `create/edit-node`, `create/edit-node-time`); its calendar
   beside the window where there is no room below, with 28px day cells in a window
   640px high (probes `create/calendar`, `create/size-1024-calendar`).
 - **The refusal line** (Phase 64): one part, `data-part="reason"` with
-  `data-tone="fail"`, announced when it comes; under the input of the idea window,
-  above the buttons of the create and edit windows. The board has no drawing of it.
+  `data-tone="fail"`, announced when it comes: the `!` icon and the text in the danger
+  colour, no band, as the account window's failure line; right under the input of the idea
+  window, right above the buttons of the create and edit windows, outside the fields that
+  scroll (proposal `create/refused-idea`, `create/refused`).
 - **The two questions:** the question before text is lost (Phase 64) is an alert
   (`data-tone="stop"`; probe `create/esc-confirm`), one part whose words its window
-  gives, quick add's own question included; the deadline question (Phase 65) an alert
+  gives, quick add's own question included, the button that stays always 취소 (proposal
+  `options/b4-discard`, `create/edit-node-esc`); the deadline question (Phase 65) an alert
   (`data-tone="caution"`, 480px, a box with both dates; probe `create/due-conflict`). The
   task window, the Calendar and the breadcrumb keep today's deadline question
   until their phases (Phase 57 mi-9).
 - **The idea window:** `data-surface="window"` in the launcher's place and width,
   with a veil, which the launcher does not have (probe `create/scratch`).
-- Not drawn on the board: a project's edit window, the refusal line, a full parent
-  and the 2×2 default icon. They follow the proposals that the user chooses in the
-  board repository (PLANNING_STANDARD §5.4, "Proposals for what the board lacks").
+- **A project's edit window:** the create window's fields for a project in the same order,
+  프로젝트 수정 in place of the toggle (proposal `create/edit-node`).
+- **The moved toast:** the created toast's look (proposal `toast/moved`).
+- The proposals are compared by eye, not by the tool (PLANNING_STANDARD §5.4, "Proposals
+  for what the board lacks"). Where an older scene shows 종일 as a button, 이어서 작성, 에
+  after a parent's name or 현재 at the right end, the proposals win.
 
 **Project icons (from Phase 64).** The default theme draws its own 37 icons, taken
 from the board as assets (`CLAUDE.md` References; mockup DECISION "Node icons"), and
-the 2×2 default (`Cells`), which the phase draws and the user chooses on a rendered
-sheet. One component draws a project's icon from its stored name: a line in
+the 2×2 default (`Cells`): the proposal B, one board divided into four with one item in one
+cell (user, 2026-12-24; `b` in the proposals' `src/icons/cells-candidates.tsx`). One component draws a project's icon from its stored name: a line in
 `currentColor`, a face in the project's colour; a name that has no drawing shows
 Folder. The launcher and the parent list use it from Phase 64, the create and edit
 windows from Phase 65; the cards take it in the card family phase and the other
@@ -576,8 +590,9 @@ Phase 57 gives the tier-1 parts it restyles their slots: button, field and
 reason, dialog and alert, menu (item, reason), toast (close), tooltip
 (balloon), loader. The popover takes the new tokens only; its surface name
 comes with its first composite user. Check, radio and count have no shared part in the
-code; each gets its slots when its first user builds it (check and radio the create
-and edit windows of Phase 65, count the sidebar phase), `glyph` and `swatch`, which
+code; each gets its slots when its first user builds it (radio the create
+and edit windows of Phase 65, count the sidebar phase, check a later phase, since the
+windows have no 종일 button; user, 2026-12-24), `glyph` and `swatch`, which
 the kits left unnamed, come with Phases 64 and 65, and the toast's `timer` slot comes with the line
 timer in the menus phase (Phase 60), with the card's `more` slot. The Inbox `data-triage-role` and
 `data-triage-state` bindings stay until the 아이디어 phase maps them.

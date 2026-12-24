@@ -1543,12 +1543,15 @@ same scope, split so that part of the app work runs beside the DB phase.
   - Phase 59, if it is ever open beside them, follows the same rule.
 - **An unattended run** (`/run-task`, `unattended.md`) of Phase 64 starts only once
   Phase 63 is closed, since that phase resets the shared database.
-- **Proposals for what the board lacks** (PLANNING_STANDARD §5.4) are drawn in the
-  board repository beside this planning: the 2×2 icon, the refusal line, a full
-  parent, a project's edit window and the words that the copy table lacks. Task 301
-  needs the icon, Task 302 the refusal line and its words, Tasks 303 to 305 the rest.
-  A choice not recorded in the DECISION when its task starts is shown at that task's
-  stage instead; no task waits for it.
+- **Proposals for what the board lacks** (PLANNING_STANDARD §5.4) were drawn in the
+  board repository beside this planning and are chosen (user, 2026-12-24; DECISION
+  "Visual stage bundle 4", "Chosen on the proposals"): `grid-final-board@956ef7a`, branch
+  `proposals/bundle-4`, called "proposal" in the tasks below. The comparison tool does not
+  run on them, and the comparison counts do not hold them: each is compared by eye at its
+  stage. Where an older scene of the board shows something else, the proposal wins. What
+  is still not chosen (placeholders, accessible names, the deadline question's words for a
+  project, the line over the limit when saving, the reason when a project's Grid is full,
+  만들기-95 in an edit) is shown at its task's stage.
 
 ## Phase 63 — The parent's deadline in the same save
 
@@ -1795,8 +1798,8 @@ after in the ledger, with the functions that the compiler skips.
 **Files and actions:**
 - `src/components/icons/project-icons.tsx` (or a folder) and tests: the board's 37
   drawings (`grid-final-board@d32fc5f`, `src/icons/default-node-icons.tsx`) and the
-  2×2 default `Cells`, which the user chooses (the recorded proposal, or three to five
-  candidates on this task's sheet at 24, 20 and 18px). One component takes a stored name
+  2×2 default `Cells`, the chosen proposal B (`grid-final-board@956ef7a`,
+  `src/icons/cells-candidates.tsx`, `b`), taken in as they are. One component takes a stored name
   and a colour and draws; a name without a drawing draws Folder and changes nothing
   stored. It reads the "Project icon set" setting (DESIGN_TOKENS), never a theme id.
 - `src/lib/constants/node-icons.ts`: the picker's own list, `Cells` first and then the
@@ -1826,7 +1829,7 @@ after in the ledger, with the functions that the compiler skips.
   in DESIGN_TOKENS.
 - Copy: the icon names 만들기-31 (기본), 만들기-33, 만들기-47 to 만들기-79, 만들기-85 and
   만들기-86, whose 제안 the user reads on the sheet and which then get a 확정; Folder's
-  own name (폴더), which the table gives to the default.
+  own name 만들기-87 (폴더).
 - Catalog specimens of the icons and the picker; `maps/parts.json`.
 
 **Dependencies:** Task 306.
@@ -1839,7 +1842,8 @@ look), Launcher (Rows); mockup DECISION "Node icons" and the default icon of
 **Visual reference:** `grid-final-board@d32fc5f` — stage 1:
 `#/create/default/node-icon` (the picker as a part), `#/launcher/default/open`,
 `#/launcher/default/chip-parent` (Default; 1920×960) = 3 × 1 × 1 = 3 comparisons.
-The 2×2 icon: the chosen proposal (DECISION), or this task's sheet.
+The 2×2 icon and the picker with the default first: proposal `#/options/b4-cells` (B) and
+`#/create/default/node-cells`, by eye.
 Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC
 Launcher, Quick add.
 
@@ -1881,7 +1885,7 @@ judgment.
   and builds neither.
 - `src/lib/feedback/create-refusal.ts`, `src/lib/copy/feedback.ts` and tests: the lines
   that this window needs in the device language, under their own keys: the account limit
-  (as 상태-42), an outcome that did not settle (as 알림-16), any other refusal; today's
+  (만들기-94), an outcome that did not settle (as 알림-16), any other refusal (만들기-97); today's
   create dialogs keep their English lines until Phase 65.
 - A small module that lets an open window be asked before 열기 or 보기 on a toast goes
   on (`create-toast.ts` asks it): with text it asks the question first, without text the
@@ -1892,8 +1896,9 @@ judgment.
   window, a create or edit dialog, or a question of theirs, never the panel itself, which is an
   `alertdialog` too and would be counted by `isLayerDrawn()` (today it
   takes the focus back whenever it leaves the panel, and goes on after 5 seconds).
-- Copy: 만들기-7, 만들기-8, 공통-28; the placeholder, the question's words, the refusal
-  and the accessible names, which the table lacks.
+- Copy: 만들기-7, 만들기-8, 공통-28; the refusal 만들기-94, 만들기-97 and 알림-16; the question
+  만들기-99, 만들기-38, 만들기-40 and 공통-27 (취소); the placeholder and the accessible names,
+  which the table lacks.
 - `maps/grid.json`: `create/scratch`.
 
 **Dependencies:** Task 301.
@@ -1904,15 +1909,15 @@ what it was asked about); real-use DECISION P4-6 and "Visual stage bundle 4"; IS
 Phase 60 mi-14 and mi-26; Phase 61 mi-5 and mi-6.
 
 **Visual reference:** `grid-final-board@d32fc5f` — stage 1: `#/create/default/scratch`
-(Default; 1920×960) = 1 comparison. The refusal line and the question's words: the chosen
-proposal (DECISION), or proposals at the stage.
+(Default; 1920×960) = 1 comparison. The refusal line and the question: proposal
+`#/create/default/refused-idea`, `#/options/b4-refusal` (A) and `#/options/b4-discard`, by eye.
 Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC Quick
 Capture.
 
 **Observable acceptance:** `+` → 아이디어 opens a one-line window near the top; 세탁소에서 옷
 찾아오기 and `Enter` close it with "'세탁소에서 옷 찾아오기'를 아이디어에 적었어요" and 보기,
 which opens it on the Ideas page; a forced refusal leaves the window and the text with a
-line under it; `Esc` with text asks, 이어서 작성 returns to the text; 201 letters show why
+line under it; `Esc` with text asks 이 아이디어를 버릴까요?, 취소 returns to the text; 201 letters show why
 nothing is saved; opened over a task window and closed, the focus is on that window; a
 step back changes the page and leaves the window with its text; closed while the save
 runs, it asks nothing and the toast tells the outcome.
@@ -1959,7 +1964,9 @@ user visual judgments planned (303: 2, 304: 1, 305: 1), 16 comparisons.
   screens not yet redrawn.
 - **Kept differences**, known before the first comparison: `create/node-new` and
   `node-icon` show Folder as the default where it is the 2×2 icon now; the second
-  deadline button reads 일주일 뒤; the page behind the window.
+  deadline button reads 일주일 뒤; the scenes with a deadline row draw a 종일 button and no 시간
+  pill; a parent's name has 에 after it; `esc-confirm` has 이어서 작성 where it is 취소;
+  `parent-change` has 현재 at the right end; the page behind the window.
 - **One save for one press:** a create, an edit, a move and an extension are one call
   each; a task never sequences two.
 - **Production:** no migration, so the merge is the deploy. After it, a short check
@@ -1975,12 +1982,13 @@ user visual judgments planned (303: 2, 304: 1, 305: 1), 16 comparisons.
   both kinds that keeps what belongs to each; the buttons dimmed but focusable, for which
   `pendingButton()` (`use-pending-action.ts`), whose `blocked` is a real `disabled` today,
   gets a dimmed state that takes the focus (Phase 60 mi-34); its other callers stay.
-- New parts in `src/components/ui/`: the segmented toggle, the radio row, the check and
-  the swatches, with catalog specimens.
+- New parts in `src/components/ui/`: the segmented toggle, the radio row and the swatches,
+  with catalog specimens.
 - `src/components/shared/date-first-deadline-picker.tsx` and tests: 일주일 뒤 (공통-31:
   the table's row, `COMMON_COPY` and `copy-table.test.ts` in one commit; 캘린더-4 with
-  it), the date button with its word, 종일, and the calendar beside the window when there
-  is no room below, with 28px cells in a low window. The task window and the breadcrumb
+  it), the date button with its word, the 시간 pill that comes with a date, 시간 지우기 in the
+  time window (the date stays, all day again; there is no 종일 button), and the calendar beside
+  the window when there is no room below, with 28px cells in a low window. The task window and the breadcrumb
   use the same picker: they get the button's new name and nothing else.
 - `src/components/grid/create-dialogs.tsx` (the host), `quick-capture-store.ts`,
   `launcher.tsx` and `use-create-item.ts`: the host shows the window for a project and for
@@ -1995,10 +2003,12 @@ user visual judgments planned (303: 2, 304: 1, 305: 1), 16 comparisons.
 - `src/lib/feedback/create-refusal.ts`, `feedback.ts`: every line of SPEC Feedback copy
   that a create can get, in the device language, on the refusal line (Phase 61 mi-5 and
   mi-6, the create part).
-- Copy: 만들기-1 to 만들기-4, 만들기-11, 만들기-13 to 만들기-20, 만들기-22, 만들기-28, 만들기-30,
+- Copy: 만들기-1, 만들기-3, 만들기-11, 만들기-13 to 만들기-19, 만들기-22, 만들기-28, 만들기-30,
   만들기-32, 만들기-34, 만들기-36, 만들기-41 to 만들기-46, 공통-27, 공통-34, 공통-39, 공통-40,
-  캘린더-3 and the date rows they need; the project title's placeholder, which the table
-  lacks. 만들기-41 to 만들기-46 have no 확정: the user reads their 제안 at the stage, and they
+  캘린더-3 and the date rows they need; 만들기-89 (시간), 만들기-90 (시간 지우기), the refusals
+  만들기-92, 만들기-93, 만들기-95 and 만들기-96, and 공통-20 (홈; 만들기-2 and 만들기-4 are the bare
+  name); the project title's placeholder and the reason when the Grid a project goes into is
+  full, which the table lacks. 만들기-41 to 만들기-46 have no 확정: the user reads their 제안 at the stage, and they
   get one. 만들기-12 is in place since Phase 61.
 - Closes Phase 3 Issue 5 (the icon picker's keys) and Phase 55 mi-2 (an empty title gives an
   answer in view: the button is dimmed and the foot never scrolls away).
@@ -2013,7 +2023,8 @@ and saving), Quick Capture (Placement, One host), Feedback copy; DESIGN_TOKENS "
 **Visual reference:** `grid-final-board@d32fc5f` — stage 1 (at rest): `#/create/default/`
 `bit-new`, `bit-filled`, `node-new`, `node-icon`, `deep`, `too-long` (Default; 1920×960) =
 6; stage 2 (the date picker): `calendar` (1920×960), `size-1024`, `size-1024-calendar`
-(1024×640) = 3; 9 comparisons.
+(1024×640) = 3; 9 comparisons. By eye, proposal `#/create/default/`: `refused` (the refusal
+line above the buttons), `edit-node-time` (the time window).
 Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC Create and
 edit windows.
 
@@ -2023,16 +2034,17 @@ toast; the same window switched to 프로젝트 keeps the title and shows icon a
 back again the priority is still 높음; in a level 2 Node's Grid the project side is dimmed
 with its reason; 208 letters show 8자를 줄이면 만들 수 있어요 and nothing is cut; a forced
 refusal leaves everything typed with a line above the buttons; on Home a project has no
-deadline field; `+` → 프로젝트 on the Calendar shows 홈에 where a task has its parent, and on 사이트
-개편 no such line.
+deadline field; `+` → 프로젝트 on the Calendar shows 홈 where a task has its parent, and on 사이트
+개편 no such line; a date alone has 시간 beside it and is all day, and after a time 시간 지우기 leaves
+the date.
 
 **Verification:** gate; tests of the form (both kinds, what a switch keeps, the dimmed side, the line of a project's
 target on Home, in a Grid of each level, on the Calendar, Trash, the Ideas page and Archive, and gone
 with the kind, every limit,
 trimmed and pasted text with line breaks, composition's `Enter`, `Enter` in the title,
 `⌘Enter` from each field, held keys, an opener's `Enter` not submitting it, `Tab` to a dimmed button, which does nothing by key or by press), of the
-picker's button and popover, of the deadline row (each button, 종일 on and off, a time left
-out, clear) and of each outcome (made; every refusal class; unknown with `kept` true, false
+picker's button and popover, of the deadline row (each button, 시간 with and without a date, a time given, left
+out and cleared, clear) and of each outcome (made; every refusal class; unknown with `kept` true, false
 and unsettled; offline; an answer after it closed); the agent's isolated-browser checks from
 `+`, the empty-cell menu and `⌘Enter` in the launcher, and of a project's window on each of those
 pages; `Tab` and the arrows through the whole
@@ -2047,12 +2059,13 @@ comparisons; the user's two stage judgments.
 
 **Files and actions:**
 - The parent field and tests: the line with 변경, and in its place the launcher's search
-  field with `ParentList` and `useParentList` in the window's words; 현재 on the present
-  parent; a full parent; `Esc` closing the list only; the overflow cue over the fields.
+  field with `ParentList` and `useParentList` in the window's words; the tag 현재 beside the
+  present parent's name, in 최근 and 둘러보기 alike; a full parent (the danger edge, its line, the
+  title's `↵ 만들기` hidden); `Esc` closing the list only; the overflow cue over the fields.
   `parent-list.tsx` and `use-parent-list.ts` gain only what the field needs (the mark, the
   words); the launcher's list looks as before.
 - The deadline question as an alert part, and its rule as a pure function with tests: when
-  it comes (a date or a parent chosen, 종일 turned on or off, a time once its small window closes, which
+  it comes (a date or a parent chosen, a time cleared with 시간 지우기, a time once its small window closes, which
   `date-first-deadline-picker.tsx` now reports; what is still uncovered at 만들기), what it shows
   (times, or 종일, when the day is the same), what 취소
   takes back, when an agreement lapses, a server refusal that brings it. `use-create-item.ts`
@@ -2078,10 +2091,12 @@ comparisons; the user's two stage judgments.
   `src/components/calendar/parent-node-selector.tsx`, their tests, and what only they used.
 - Closes Phase 55 mi-3: the window has no line about the first empty cell, and its parent
   field says where a task goes.
-- Copy: 만들기-6, 만들기-21, 만들기-23, 만들기-25, 만들기-26, 만들기-29, 만들기-38 to 만들기-40,
-  공통-8, 공통-11, 공통-20 (만들기-24, 만들기-27 and 메뉴-14 are in place since Phase 61); for the deadline question 할일창-1 to 할일창-3, 할일창-10 to
-  할일창-13 and 날짜-34 (만들기-37 is 할일창-3's); for a project the words 이 프로젝트 and the
-  question before text is lost, which the table lacks. 만들기-9 is 런처-23, in place since
+- Copy: 만들기-6, 만들기-20 (the word in the deadline question only), 만들기-21, 만들기-23,
+  만들기-25, 만들기-26, 만들기-29, 만들기-91 (a full parent), 만들기-98 (the question for a
+  project), 공통-8, 공통-11, 공통-20 (만들기-24, 만들기-27 and 메뉴-14 are in place since Phase 61, 만들기-38 and 만들기-40 since Task
+  302; 만들기-39 is 공통-27 now); for the deadline question 할일창-1 to 할일창-3, 할일창-10 to
+  할일창-13 and 날짜-34 (만들기-37 is 할일창-3's); for a project the words 이 프로젝트,
+  which the table lacks. 만들기-9 is 런처-23, in place since
   Phase 61.
 - `maps/grid.json`: the stage's scenes.
 
@@ -2094,8 +2109,8 @@ late answer).
 
 **Visual reference:** `grid-final-board@d32fc5f` — stage 1: `#/create/default/`
 `from-calendar`, `parent-change`, `due-conflict`, `esc-confirm` (Default; 1920×960) = 4;
-`low`, `low-end` (1280×600) = 2; 6 comparisons. A full parent: the chosen proposal
-(DECISION), or a proposal at the stage.
+`low`, `low-end` (1280×600) = 2; 6 comparisons. By eye: proposal `#/create/default/parent-full`,
+`#/create/default/parent-full-list`, `#/options/b4-current` (A), `#/options/b4-discard`.
 Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC Create and
 edit windows.
 
@@ -2107,7 +2122,8 @@ as it was; `Esc` with a title asks, without one closes; 열기 on a toast asks a
 a step back from 사이트 개편 with a title typed shows Home behind the window, the title still
 there, and `Enter` makes the task in 사이트 개편 with the toast that names it, while without a
 title the window is gone; a
-project whose Grid is full is dimmed with 빈 칸이 없어요.
+project whose Grid is full is dimmed in the list with 빈 칸이 없어요, and one that fills up while it is
+the parent gets the red edge with 빈 칸이 없어요. 다른 프로젝트를 골라 주세요.
 
 **Verification:** gate; tests of the question's function (every order of choosing date, time
 and parent; a time typed digit by digit, asked about once; all-day against timed; a parent without a deadline; a kind switched; the parent's
@@ -2153,8 +2169,10 @@ removed files; the comparison tool on the 6 comparisons; the user's stage judgme
 - An item that stays where it is can be saved in a full Grid, and its own project chosen again
   (SPEC Creating and saving): `use-parent-list.ts`, which passes over every full project today,
   and `parent-list.tsx` except that one.
-- Copy: 만들기-5, 만들기-10 (no 확정: read at the stage), 만들기-35, 아이디어-52 (저장), 공통-5; the question for an edit, the
-  line over the limit when saving, a refused save and the moved toast, which the table lacks.
+- Copy: 만들기-5, 만들기-10 (no 확정: read at the stage), 만들기-35, 아이디어-52 (저장), 공통-5; 만들기-88 (프로젝트
+  수정), the question for an edit 만들기-100 to 만들기-103, the moved toast 알림-17 (만들기-97, a
+  refused save, is in place since Task 302); the line over the limit when saving and a refusal
+  because the new parent went away (만들기-95 says 만들 수 없어요), which the table lacks.
 - `maps/grid.json`: the stage's scene; the deferred rows this phase closes.
 
 **Dependencies:** Task 304.
@@ -2164,8 +2182,8 @@ removed files; the comparison tool on the 6 comparisons; the user's stage judgme
 P4-2 and "Visual stage bundle 4".
 
 **Visual reference:** `grid-final-board@d32fc5f` — stage 1: `#/create/default/edit-bit`
-(Default; 1920×960) = 1 comparison. A project's edit window: the chosen proposal (DECISION),
-or a proposal at the stage.
+(Default; 1920×960) = 1 comparison. By eye: proposal `#/create/default/edit-node`,
+`#/create/default/edit-node-esc`, `#/toast/default/moved`.
 Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC Create and edit
 windows.
 
@@ -2174,7 +2192,7 @@ windows.
 there, with a toast whose 열기 opens it; a project's colour changed here while its title is
 changed in another tab leaves the new title; a project given a date after its parent's asks,
 and one that is already later is not asked about when only its title changes; `Esc` after a
-colour was changed asks; a project's old icon stays until another is chosen.
+colour was changed asks 바꾼 내용을 버릴까요?, with 취소 and 버리기; a project's old icon stays until another is chosen.
 
 **Verification:** gate; tests of what is sent for each changed field and for none, of a field
 changed back, of a move alone and with every other change, of the full, taken and vanished

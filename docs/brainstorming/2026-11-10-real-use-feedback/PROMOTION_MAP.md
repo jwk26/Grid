@@ -263,14 +263,17 @@ tasks).
   question, the edit windows.
 - **A bundle of three phases** is this bundle's exception (user, 2026-12-24).
 - **First built here:** icon picker, refusal line, the question before text is lost
-  (64); segmented toggle, choice row, check (종일),
+  (64); segmented toggle, choice row,
   colour swatches, the Parent field around the parent list of Phase 61, the
   deadline question as an alert (the task window, the Calendar and the
   breadcrumb take it with their phases).
 - **Icons:** the board's 37 drawings come in as assets and are used in these
   windows, the parent list and the launcher; the cards and the other screens take
-  them with their phases, the cards in phase 5. The board has no drawing of the
-  2×2 glyph: candidates are drawn and shown.
+  them with their phases, the cards in phase 5. The 2×2 glyph, which the board does not
+  draw, is the chosen proposal B (user, 2026-12-24).
+- **Proposals:** what the board does not draw was chosen in `grid-final-board@956ef7a`,
+  branch `proposals/bundle-4` (DECISION "Visual stage bundle 4", "Chosen on the
+  proposals"). Its scenes are compared by eye and are not among the 17 below.
 - **Scenes:** all 17: `create/scratch` in Phase 64, the other 16 in Phase 65; the
   picker of `create/node-icon` is compared as a part in Phase 64 already. `create/from-calendar` needs the Calendar's `+` and a date
   chosen by hand here; the day cell that fills the date is the Calendar phase's.
@@ -522,7 +525,7 @@ mi-17 and mi-37.
 |---|---|
 | 1 | decided (user, 2026-12-14): N4 the language is a device preference, Korean first; its switch lives in the account dialog (drawn in phase 11), with a development switch in the catalog until then; N5 `griddo` stays the id of "Grid", Ink is `ink`, the other three keep their ids; (A)–(F) of the canonical draft (DECISION "Visual stage bundle 1"). Open for Phase 57's token task: Default's scattered values (`DP-VIS-01`; token inventory "Conflicts" 9–15, 20) |
 | 3 | decided (user, 2026-12-24): the Bit span interim rule (§3.3); N10, the default icon's stored value is `Cells` |
-| 4 | decided (user, 2026-12-24): DECISION "Visual stage bundle 4"; Phase 55 mi-3 has nothing left to word. Open, chosen on rendered proposals before or at their stage: the 2×2 default glyph, a project's edit window, the lines for a refusal and the words that the copy table lacks |
+| 4 | decided (user, 2026-12-24): DECISION "Visual stage bundle 4"; Phase 55 mi-3 has nothing left to word. The 2×2 default glyph, a project's edit window, a full parent, the lines for a refusal, the questions before text is lost and the moved toast are chosen too, on rendered proposals (user, 2026-12-24; same entry). Open, set at their stage: the placeholders, the accessible names, the deadline question's words for a project, the line over the limit when saving, the reason when a project's Grid is full and the refusal of an edit whose new parent went away |
 | 5 | the keyboard drag's spoken instructions and look (today's keyboard drag stays, started by `Space` from Phase 60; user 2026-12-21); N9 stored description and icon of existing Bits; a time tick for aging (Phase 55 mi-7); the Node badge hook (mi-4); whether and how an item whose deadline is later than its project's is marked on the cards (SCHEMA Hook 2, scenario 2, describes a mark that no screen draws; the unused `deadline-conflict-overlay.tsx` goes or gets its use then; user, 2026-12-24) |
 | 6 | Favorites of a trashed or archived Node; the `set_favorite` lock order; the `+` menu labels (the user's 2026-11-26 line drops 추가; the copy table's 공통-9, 12, 13 and the board keep "… 추가") |
 | 7 | N7 Calendar Node route and role name; N3 where "완료 보기" is remembered |
@@ -612,3 +615,7 @@ mi-17 and mi-37.
 - 2026-12-24 — bundle 4 plan: Phase 63, Tasks 298–299, Phase 64, Tasks 300–302, and
   Phase 65, Tasks 303–305; flow review three passes, Gap 0
   (`docs/reviews/phase-63-65-flow-review.md`).
+- 2026-12-24 — bundle 4 proposals chosen (user; `grid-final-board@956ef7a`): what the
+  board does not draw, with its words. No 종일 button, so the check part is not first built
+  in phase 4 but by its first user; 취소 in place of 이어서 작성; no 에 after a parent's name.
+  No scene moved.

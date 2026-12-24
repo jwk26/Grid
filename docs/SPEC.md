@@ -195,6 +195,8 @@ and the question before text is lost that the next windows reuse; a new project
 gets one of eight colours, and the project icons come in. Phase 65 (app, after
 both): one window creates and edits projects and tasks
 ([Create and edit windows](#create-and-edit-windows-modal--not-a-route-from-phase-65)).
+What the board does not draw, and its words, the user chose on proposals (2026-12-24;
+DECISION "Visual stage bundle 4", "Chosen on the proposals").
 Until a task lands, the code keeps today's behavior.
 
 ## Inbox/Triage SPEC Approval Receipt
@@ -1146,28 +1148,34 @@ description stays in the task window until the phase that redraws it.
   not among them shows as Folder and is kept until another is chosen.
 - **Colour.** Eight swatches, one Tab stop with arrow keys. A stored colour shows
   as the nearest of the eight and is kept until another is chosen.
-- **Parent.** With a parent the field is one line, "{이름}에 · 변경". 변경 opens the
-  parent list of the launcher in the field's place, the present parent marked 현재;
+- **Parent.** With a parent the field is one line, "{이름} · 변경". 변경 opens the
+  parent list of the launcher in the field's place, the present parent with a tag, 현재,
+  beside its name, in 최근 and in 둘러보기 alike;
   choosing closes it, and `Esc` closes it and changes nothing. After a choice the
   focus goes to the title, its caret at the end, and the key that chose does nothing more
   while it is held, so that a title, `Enter`, a project, `Enter` and `Enter` make the task. Without a parent the
-  list is open from the start and stays, so there `Esc` is the window's. A parent whose Grid is full says 빈 칸이 없어요
-  (메뉴-14).
+  list is open from the start and stays, so there `Esc` is the window's. A chosen parent whose Grid is full (not the one that an
+  edited task is already in) gives the field the danger edge of a title over its limit and one line
+  under it, 빈 칸이 없어요. 다른 프로젝트를 골라 주세요.; the title's `↵ 만들기` is hidden then, and the
+  button is dimmed (Creating and saving). In the list a full project is dimmed with 빈 칸이
+  없어요 (메뉴-14) and cannot be chosen; its `›` still goes in.
 - **Where a project goes** (user, 2026-12-24). A new project has no parent to choose, so
   whenever the Grid it goes into is not the one behind the window, the window says it in
-  one read-only line where a task has its parent: "{이름}에", or 홈에 for Home, without
-  변경. So it always stands on the Calendar, Trash, the Ideas page and Archive (홈에), and
+  one read-only line where a task has its parent: "{이름}", or 홈 for Home, without
+  변경. So it always stands on the Calendar, Trash, the Ideas page and Archive (홈), and
   over any page that a step back brought; it comes and goes with the page and the kind,
   and is absent when the project goes into the Grid in view, and in an edit.
 - **Priority.** One Tab stop with arrow keys.
-- **Deadline.** 오늘 · 일주일 뒤 · the date · the time · 종일 · clear. A date chosen
-  alone is all day. Turning 종일 off asks for the time, and with none given 종일 is on
-  again. 일주일 뒤 (공통-31) is seven days from today. The date picker opens under its
+- **Deadline.** 오늘 · 일주일 뒤 · the date · the time · clear, in a create and an edit
+  alike. There is no 종일 button (user, 2026-12-24): a date chosen alone is all day. Once
+  there is a date, 시간 stands beside it and opens a small window for the time; closed with
+  none given, the day stays all day. 시간 지우기 in that window keeps the date and makes it all
+  day again. 일주일 뒤 (공통-31) is seven days from today. The date picker opens under its
   button or, with no room there, beside the window, never over the title or the
   parent; its weeks start on Sunday.
 
 **A deadline later than the parent's** (SCHEMA Hook 2). When a date, a time or a
-parent is chosen that makes the item later than its parent, a question names both
+parent is chosen, or a time cleared, that makes the item later than its parent, a question names both
 dates, with their times (or 종일) when the day is the same, and asks 상위 프로젝트의 마감일도 함께 늦출까요?. 취소, which has the focus, takes
 back what was just chosen; 상위 마감일 늦추기 keeps it. Nothing is written then:
 만들기 or 저장 writes the item and the parent's deadline in one call. A time asks once it is
@@ -1194,14 +1202,16 @@ has been sent, and the answer is told by its toast, as today:
 - **Done:** it closes, and the focus goes back as [Item menus and Grid
   keyboard](#item-menus-and-grid-keyboard-from-phase-60) says. A create has its toast
   ([Toasts](#toasts)).
-- **Refused:** the refusal line, here above the buttons, says why, and everything typed stays
+- **Refused:** the refusal line, here right above the buttons and outside the fields that
+  scroll, says why, and everything typed stays
   ([Feedback copy](#feedback-copy)).
 - **No answer, and the refetch did not settle it:** the line says that it could not
   be confirmed whether it was saved (the words of 알림-16), never "try again", since
   the item may be there (Phase 61 mi-5).
 - **Offline:** nothing is sent, the offline toast shows and the window stays.
 
-**Editing.** Only what was changed here is sent, so a value changed in another tab
+**Editing.** A project's fields stand in the order of its create window: 제목 · 아이콘 · 색 ·
+마감일. Only what was changed here is sent, so a value changed in another tab
 meanwhile is not written back (Phase 60 mi-35); with nothing changed 저장 closes the
 window and writes nothing. A project's date moved before those of tasks inside it is
 saved without a question, as in the Edit Node dialog; the breadcrumb's date goes on
@@ -1214,9 +1224,9 @@ window's part), and `Esc` closes an open
 picker, question or parent list opened by 변경 first. It asks when something that could have been
 saved would be lost: in a create a title with text in it, one filled in by the
 launcher too; in an edit any value that differs from what it was at opening. The
-question (만들기-6 and 만들기-38 for a task; the words for a project and for an edit,
-where 버릴까요 could read as a deletion, are set with the user) has 이어서 작성, which
-has the focus, and 지우기.
+question says what is thrown away ([Feedback copy](#feedback-copy)) and has 취소, which
+has the focus and returns to the window, and 지우기, or 버리기 in an edit, where the item
+itself stays (user, 2026-12-24).
 
 - 열기 or 보기 pressed on a toast asks the same, then goes or stays (Phase 61 mi-8).
 - **The page under it changes** (a step back in the history, a task window under it
@@ -1264,8 +1274,8 @@ the Explorer search navigate to the general Grid route.
 - **Scratch:** Opens a centered one-line capture modal ("Capture your ideas..."). Captured Scratch is a Bit parented to the Inbox Node (icon `"sparkles"`, `x=0,y=0` sentinel); routed to Inbox regardless of current location; no parent/cell selection in fast capture. Capture never navigates. After a capture succeeds the modal closes by itself after a short delay; the delay waits while the pointer is over the panel and starts when it leaves, also when the pointer was already over the panel as the success state began (stabilization ST10, ISSUE-16-03). If the Inbox workspace is mounted, the new Scratch becomes selected after the capture surface closes; see [Scratch Pool](#scratch-pool) New capture.
 - **The idea window (from Phase 64)** replaces that modal. It stands in the launcher's place, 640px wide, with one input line and under it `↵` 아이디어에 저장 and 아이디어에서 나중에 배치 (만들기-7, 만들기-8); the page behind it is veiled and the focus stays in the window (ISSUE-16-02). What a captured Scratch is and where it goes do not change.
   - `Enter` saves. The window stays, its line pending, until the server answers; then it closes and the launcher's toast shows, "'{이름}'을(를) 아이디어에 적었어요" with 보기 ([Toasts](#toasts)). "Idea captured!", Open Inbox, Capture another and the delay before closing (ST10) go (user, 2026-12-24).
-  - Refused or unsettled, the text stays and the refusal line under the input says why: the account limit without its number but with how to make room, as 상태-42 (Phase 61 mi-6); that the save could not be confirmed, in the words of 알림-16, never "try again" (Phase 61 mi-5); otherwise that it was not saved. Offline nothing is sent, the offline toast shows and the window stays. Closed while its save runs it asks nothing, and the answer is told by its toast. A title over 200 is not cut, and a line says so (Phase 60 mi-26).
-  - `Esc` and a press outside ask before the text in it is lost, and so does 열기 or 보기 on a toast, which then closes it and goes. The question and the refusal line are shared parts, first built here; the create and edit windows use them with their own words (Phase 65). A step back in the history does not close it, since it belongs to no page. The panel that the Ideas page shows when an idea is removed elsewhere waits while a window lies over it: it takes no focus and its time does not run, and once the window is closed it does both; when 보기 leads away from the Ideas page's open editor, this window's question comes first and the page's after it.
+  - Refused or unsettled, the text stays and the refusal line right under the input says why ([Feedback copy](#feedback-copy)): the account limit, which ideas share with tasks, without its number but with how to make room (Phase 61 mi-6); that the save could not be confirmed, in the words of 알림-16, never "try again" (Phase 61 mi-5); otherwise that it was not saved. Offline nothing is sent, the offline toast shows and the window stays. Closed while its save runs it asks nothing, and the answer is told by its toast. A title over 200 is not cut, and a line says so (Phase 60 mi-26).
+  - `Esc` and a press outside ask before the text in it is lost, and so does 열기 or 보기 on a toast, which then closes it and goes. The question is 이 아이디어를 버릴까요? with 취소, which has the focus, and 지우기 (user, 2026-12-24). The question and the refusal line are shared parts, first built here; the create and edit windows use them with their own words (Phase 65). A step back in the history does not close it, since it belongs to no page. The panel that the Ideas page shows when an idea is removed elsewhere waits while a window lies over it: it takes no focus and its time does not run, and once the window is closed it does both; when 보기 leads away from the Ideas page's open editor, this window's question comes first and the page's after it.
   - Closed, it gives the focus back to what had it, a task window under it included (Phase 60 mi-14).
 - **Create (Node/Bit):** Open the **existing** create dialogs (`create-node-dialog.tsx` / `create-bit-dialog.tsx`; create-modal redesign is out of scope). Context rules: L0/global `Bit` opens a parent selector (no direct L0 Bit); inside a Node, `Bit` uses the current Node; Level 3 is Bit-only.
   - **Outside a Grid** (R23, Phase 55): L0, the Inbox and Archive pages (`/grid/<id>` of a system Node) and the Calendar routes are outside an ordinary Grid. There a new Node goes to L0 (Home), with L0's rules (its level, its Grid and the no-empty-cell `{target}` `Home`), and a Bit needs a parent: the Calendar uses the Node its Pool is drilled into when that Node passes the parent selector's rule (below), otherwise the parent selector opens with no parent. From Phase 65 the Calendar too opens with no parent, whatever its Pool shows, and with the focus in the parent field (user, 2026-11-15: creating is separate from the Pool). A system Node is never the parent of a dialog create (a Scratch is made only by Scratch capture and, from Phase 61, by the launcher).
@@ -2613,8 +2623,8 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   Every toast a create raises, from a dialog too, is in the device language.
 - **Moved toast** (from Phase 65): a task that its edit window moved to another
   project leaves the Grid in view, so a toast names it and the project, with 열기
-  like the create toast of another Grid (use 3, a result out of view; its words are
-  set with the user and added to the copy table).
+  like the create toast of another Grid and in its look (use 3, a result out of view):
+  "'{이름}'을(를) {이름}(으)로 옮겼어요" (알림-17; user, 2026-12-24).
 - **Bursts** (F13): one toast per kind. A repeat of the same kind while it is
   visible updates its text to the counted form and restarts its time;
   different kinds stack, at most three. There is no separate grouping window.
@@ -2710,14 +2720,22 @@ Trash screen's own until the Trash phase.
 **Dialogs and shell** (promotion ②)
 
 The lines below of the Scratch capture modal (from Phase 64) and of the create
-dialogs and the Node edit dialog (from Phase 65) are in the device language, by the copy table: the account
-limit without its number but with how to make room, as 상태-42 and 알림-15 (Phase 61
-mi-6); an unsettled outcome in the words of 알림-16; the others set with the user at
-their stage. The deadline line goes, since a question takes its place.
+dialogs and the Node edit dialog (from Phase 65) are in the device language, by the copy table: the
+rows "Refusal line" and "Question before text is lost" below (user, 2026-12-24) replace
+them. The account limit is told without its number but with how to make room (Phase 61
+mi-6). A full parent has its own line (만들기-91, [Create and edit
+windows](#create-and-edit-windows-modal--not-a-route-from-phase-65), Parent). Two lines are
+still set with the user at their stage: why a project cannot be made when the Grid it goes
+into is full, since a project has no parent field, and 만들기-95 in an edit, where 만들 수
+없어요 does not fit a task that is moved. The deadline line goes, since a question takes its place.
 
 | Element | Copy |
 |---|---|
 | Quick add, `Esc` with text (from Phase 61) | 쓰던 글을 지울까요? (Grid-1), 지우면 되돌릴 수 없어요 (Grid-2); 취소 (공통-27, has the focus), 지우기 (Grid-25) |
+| Refusal line, the account limit (idea window from Phase 64, create window from Phase 65; it does not repeat the title, which stands in its field) | a task: 할 일이 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-92); a project: 프로젝트가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-93); an idea: 할 일과 아이디어가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-94) |
+| Refusal line, the other reasons (the same windows and, from Phase 65, the edit window) | not known whether it was saved: 알림-16; the chosen parent went away meanwhile: 이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요. (만들기-95); any other failure: a create 만들지 못했어요. 다시 시도해 주세요. (만들기-96), an edit or an idea 저장하지 못했어요. 다시 시도해 주세요. (만들기-97) |
+| Question before text is lost, a create (idea window from Phase 64, create window from Phase 65) | 이 할 일을 버릴까요? (만들기-6), 이 프로젝트를 버릴까요? (만들기-98) or 이 아이디어를 버릴까요? (만들기-99); 적은 내용은 사라져요 (만들기-38); 취소 (공통-27, has the focus), 지우기 (만들기-40) |
+| Question before a change is lost, an edit (from Phase 65) | 바꾼 내용을 버릴까요? (만들기-100); 프로젝트는 바꾸기 전 그대로 남아요 (만들기-101) or 할 일은 바꾸기 전 그대로 남아요 (만들기-102); 취소 (공통-27, has the focus), 버리기 (만들기-103) |
 | Deepest-level notice (from Phase 61) | 더 이상 하위 프로젝트를 만들 수 없어요 (Grid-26); 너무 잘게 나누면 오히려 시작하기 어려워요. 이곳에서는 **할 일**에만 집중해 보세요. (Grid-27); 확인 (Grid-4) |
 | Create dialog, no empty cell (Node or Bit, every level; inline error, typed title kept) | `“{target}” has no empty cell. Move or delete an item to make room.` (`{target}` is the Node whose Grid receives the item: the current Node, the chosen parent for a Bit created outside a Grid, or `Home` for a Node created outside a Grid) |
 | Create refused by the server inside a dialog, account limit (Node or Bit create dialog, Scratch capture modal; inline error, typed title kept, no toast; user, 2026-10-30) | `This account has reached its limit of {limit} {items}.` |
