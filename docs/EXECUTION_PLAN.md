@@ -1866,7 +1866,7 @@ judgment.
 
 **Commit message:** `feat(icons): the board's project icons, the icon picker part and eight project colours`.
 
-### Task 302: [ ] The idea window
+### Task 302: [x] The idea window
 
 **Files and actions:**
 - `src/components/quick-capture/` (`scratch-modal.tsx` gives way to the idea window),
@@ -2343,7 +2343,7 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** Phases 63 (Task 298) and 64 (Task 302), side by side; then Phase 65 (Task 303). Bundle 5 (from PROMOTION_MAP phase 5, the card family and the task window) is planned by its own `/craft-docs` once this bundle has closed. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
+- **Next planned implementation phase/task:** the close of Phase 64 (its tasks are accepted), then Phase 65 (Task 303). Bundle 5 (from PROMOTION_MAP phase 5, the card family and the task window) is planned by its own `/craft-docs` once this bundle has closed. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
 - **Next unallocated numbers:** Phase 66 / Task 307. Phases 42–65 and
   Tasks 213–306 are allocated (Phase 59 and Task 276 conditional, not
   created; Task 273 removed);

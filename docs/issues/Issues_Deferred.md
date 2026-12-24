@@ -86,6 +86,8 @@ It is **not** the source of truth for issue details. The source remains each `do
 | `Issues_Phase_62.md` | mi-3 | Database tests | Task 297's new cases build their file dates from the current UTC day, so a run that crosses 00:00 UTC could fail; not seen. | The next phase that changes these suites; until then run the suite again when one fails around 00:00 UTC. |
 | `Issues_Phase_64.md` | mi-3 | Visual stage / contrast | The eight project colours are light, and today's screens draw with them directly: a project card's icon in the colour on white (Home, every Grid), a white icon on the colour in the Calendar and its parent selector; contrast 1.73 to 2.62. | The card family phase (cards) and the Calendar phase, which draw the project icons with an ink line. |
 | `Issues_Phase_64.md` | mi-4 | Calendar Node pool | The pool shows the built-in Inbox and Archive; the Inbox dragged onto a day gets a deadline that no day shows, and so does a project of Home. | The Calendar phase: leave the built-in Nodes out of the pool, and send no deadline that the Calendar cannot show. |
+| `Issues_Phase_64.md` | mi-5 | Create dialogs / focus | On the Ideas page a row added late under an open create dialog takes the focus out of it: the next letters go into the page's field behind, while the dialog stays open. | Phase 65, which replaces these dialogs; Task 303 has the check (user, 2026-12-24). |
+| `Issues_Phase_64.md` | mi-6 | Ideas page / focus | With the account window open and the idea on screen removed in another tab, one `Tab` puts the focus behind the account window, and the panel and the window take it from each other until an error ends it; over with the panel's 5 seconds. | The Ideas page's phase (user, 2026-12-24). |
 
 ## Resolved Historical Deferrals
 
