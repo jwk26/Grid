@@ -370,6 +370,7 @@
   --search-mark-radius: 2px;
   --search-mark-spread: 1px;
   --row-into-size: 16px; /* probe launcher/chip-parent (Task 293) */
+  --place-gap: 4px; /* the way back inside a project, over the parent list (Task 293) */
   --chip-height: 26px; /* the launcher's chips; probes launcher/chip, launcher/chip-parent (Task 293) */
   --chip-gap: 6px; --chip-icon-gap: 5px; --chip-icon-size: 14px;
   --chip-max-width: 220px;

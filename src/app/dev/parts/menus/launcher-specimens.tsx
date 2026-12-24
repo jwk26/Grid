@@ -11,7 +11,7 @@ import type { ParentListState } from "@/hooks/use-parent-list";
 import type { Language } from "@/lib/locale/language";
 import { hexToHsl } from "@/lib/utils/color";
 import { chipSections, type ChipStep } from "@/lib/utils/launcher-chips";
-import { launcherSections, type LauncherItem, type LauncherTargets } from "@/lib/utils/launcher-results";
+import { isDim, launcherSections, type LauncherItem, type LauncherTargets } from "@/lib/utils/launcher-results";
 
 const SITE = { at: "grid", title: "사이트 개편" } as const;
 const TARGETS: LauncherTargets = {
@@ -104,7 +104,7 @@ export function LauncherSpecimens({ language }: { language: Language }) {
                 <LauncherRowPart key={row.key} isSelected={row.type === "preview" && row.dim === null} query="" row={row} text={text} />
               ))}
             </div>
-            <LauncherFooter hints={chipHints(step.kind, target, text)} />
+            <LauncherFooter hints={chipHints(step.kind, rows.find((row) => !isDim(row)), text)} />
           </div>
         );
       })}

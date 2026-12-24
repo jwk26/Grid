@@ -660,6 +660,20 @@ describe("a chip", () => {
     expect(fireEvent.keyDown(document.body, { key, ...more })).toBe(false);
   });
 
+  it("ends a syllable that such a key leaves open, and leaves Shift+Tab alone", async () => {
+    await openOn("/grid/site");
+    fireEvent.compositionStart(input());
+    await type("할 일");
+    input().addEventListener("blur", () => fireEvent.compositionEnd(input()), { once: true });
+    expect(tap("Tab", { shiftKey: true, isComposing: true })).toBe(false);
+    await new Promise((done) => setTimeout(done, 130));
+    expect(chips()).toEqual([]);
+    tap("Tab", { isComposing: true });
+    await waitFor(() => expect(chips()).toEqual(["할 일 추가"]));
+    expect(input()).toHaveValue("");
+    expect(input()).toHaveFocus();
+  });
+
   it("does a Tab that comes after the end of the syllable at once", async () => {
     await openOn("/grid/site");
     await type("할 일");
@@ -853,9 +867,33 @@ describe("the parent list", () => {
     useLocaleStore.setState({ language: "en" });
     const keys = () => Array.from(document.querySelectorAll('[data-slot="launcher-footer"] > span'), (one) => one.textContent);
     await chipOn("/grid/site");
+    expect(keys()).toEqual(["⌘↵More options", "⌫Remove action"]);
+    await type("a".repeat(201));
+    expect(keys()).toEqual(["⌫Remove action"]);
+    await type("a");
+    tap("ArrowDown");
+    expect(keys()).toEqual(["↵Open", "⌘↵More options", "⌫Remove action"]);
+    tap("ArrowUp");
     expect(keys()).toEqual(["↵Create task in 사이트 개편", "⌘↵More options", "⌫Remove action"]);
     cleanup();
     await askOn();
     expect(keys()).toEqual(["↵Create in 사이트 개편", "→Open", "⌘↵More options", "⌫Back to title"]);
+    tap("ArrowRight");
+    await flush();
+    expect(keys()).toContain("←Back");
+    await type("집");
+    expect(keys()).not.toContain("←Back");
+  });
+
+  it("runs nothing with the second press of a double click, on whatever the first drew there", async () => {
+    await openOn();
+    await type("우유");
+    fireEvent.click(screen.getByRole("option", { name: /할 일로 추가/ }), { detail: 1 });
+    await flush();
+    fireEvent.click(screen.getAllByRole("option")[2], { detail: 2 });
+    fireEvent.click(document.querySelector('[data-slot="row-into"]')!, { detail: 2 });
+    await flush();
+    expect(names()).toEqual(FIRST);
+    expect([isOpen(), fake.createItem.mock.calls]).toEqual([true, []]);
   });
 });

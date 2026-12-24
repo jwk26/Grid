@@ -12,7 +12,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
 } from "react";
-import { LauncherChips, launcherText, LauncherRowPart, TITLE_LIMITS, type LauncherText } from "@/components/launcher/launcher-row";
+import { dropSecondClick, LauncherChips, launcherText, LauncherRowPart, TITLE_LIMITS, type LauncherText } from "@/components/launcher/launcher-row";
 import { ParentList, parentRowId } from "@/components/launcher/parent-list";
 import { RedrawnScreen } from "@/components/layout/redrawn-screen";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
@@ -91,6 +91,8 @@ type Selection = { text: string; key: string | null; byKey: boolean };
 
 /** Some browsers send a press that ended a composition a second time, plain: it does not reach what opened. */
 const SECOND_PRESS_MS = 300;
+/** How long a syllable may take to end by itself after such a press. */
+const AWAITED_MS = 100;
 function dropSecondPress(key: string) {
   const until = new AbortController();
   window.addEventListener(
@@ -124,10 +126,22 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
   const [selection, setSelection] = useState<Selection>({ text: "", key: null, byKey: false });
   const [expanded, setExpanded] = useState<{ text: string; kinds: ReadonlySet<LauncherKind> }>({ text: "", kinds: NO_KINDS });
   const query = toQuery(typed);
+  // A syllable still open would come back into the text put in its place, so it ends first.
+  const isComposing = useRef(false);
+  function endComposition() {
+    if (!isComposing.current) return;
+    inputRef.current?.blur();
+    inputRef.current?.focus();
+  }
+  function replaceText(value: string) {
+    endComposition();
+    setTyped(value);
+  }
+
   // Behind a chip the text is a title, and then the search of the parent list.
   const [step, setStep] = useState<ChipStep | null>(null);
   const isAskingParent = step !== null && step.title !== null;
-  const parents = useParentList({ isOpen: isAskingParent, text: typed, onTextChange: setTyped });
+  const parents = useParentList({ isOpen: isAskingParent, text: typed, onTextChange: replaceText });
   const results = useSearch(step === null ? typed : "");
 
   // No rows until everything is read for this text: `Enter` acts on nothing found for an earlier one.
@@ -204,6 +218,17 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when it is over
   }, [isOver]);
+
+  /** One chip back: the title returns to the input, and the action to the list. */
+  function stepBack() {
+    if (step === null) return;
+    if (step.title !== null) {
+      replaceText(step.title);
+      return setStep({ ...step, title: null });
+    }
+    setStep(null);
+    setSelection({ text: "", key: `action:${step.kind}`, byKey: true });
+  }
 
   // Heard wherever the focus is, and taken, so a task window under it stays.
   // With a chip and nothing typed it takes the last chip away.
@@ -297,7 +322,7 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
     if (title === "") return;
     if (target?.place.at === "ask") {
       setStep({ kind, title });
-      return setTyped("");
+      return replaceText("");
     }
     make(kind, title, target?.parentId ?? null);
   }
@@ -337,18 +362,7 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
   function chooseAction() {
     if (step !== null || selected?.type !== "action") return;
     setStep({ kind: selected.kind, title: null });
-    setTyped("");
-  }
-
-  /** One chip back: the title returns to the input, and the action to the list. */
-  function stepBack() {
-    if (step === null) return;
-    if (step.title !== null) {
-      setTyped(step.title);
-      return setStep({ ...step, title: null });
-    }
-    setStep(null);
-    setSelection({ text: "", key: `action:${step.kind}`, byKey: true });
+    replaceText("");
   }
 
   function showMore(kind: LauncherKind) {
@@ -394,6 +408,7 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
     onAwaited.current = (key) => (key === "Tab" ? chooseAction() : openMore());
   });
   function handleCompositionEnd() {
+    isComposing.current = false;
     if (awaited.current === null) return;
     // After the last input event has been drawn.
     setTimeout(() => {
@@ -411,11 +426,15 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
       event.preventDefault();
       if (event.repeat || !isPresent) return;
       dropKeyRepeats(event, (key) => key === event.key);
-      if (event.nativeEvent.isComposing) awaited.current = isMore ? "Enter" : "Tab";
-      else {
+      if (event.key === "Tab" && event.shiftKey) return;
+      if (event.nativeEvent.isComposing) {
+        awaited.current = isMore ? "Enter" : "Tab";
+        // Not every keyboard ends the syllable for such a key.
+        setTimeout(() => awaited.current !== null && endComposition(), AWAITED_MS);
+      } else {
         awaited.current = null;
         if (isMore) openMore();
-        else if (!event.shiftKey) chooseAction();
+        else chooseAction();
       }
       return;
     }
@@ -461,8 +480,8 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
     step === null
       ? rowHints(selected, text)
       : isAskingParent
-        ? parentHints(parents, text)
-        : chipHints(step.kind, targetOf(step.kind), text);
+        ? parentHints({ ...parents, canGoBack: parents.canGoBack && typed === "" }, text)
+        : chipHints(step.kind, selected, text);
 
   return (
     <RedrawnScreen>
@@ -501,6 +520,9 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
               onChange={(event) => setTyped(event.target.value)}
               onKeyDown={handleKeyDown}
               onCompositionEnd={handleCompositionEnd}
+              onCompositionStart={() => {
+                isComposing.current = true;
+              }}
               placeholder={placeholder}
               role="combobox"
               spellCheck={false}
@@ -553,7 +575,7 @@ export function LauncherList({
       <p data-shown={isNothingFound ? "" : undefined} data-slot="launcher-empty" role="status" className={isNothingFound ? undefined : "sr-only"}>
         {isNothingFound ? text.copy.nothingFound : null}
       </p>
-      <div id={id} aria-label={text.copy.results} data-slot="launcher-list" role="listbox">
+      <div id={id} aria-label={text.copy.results} data-slot="launcher-list" onClickCapture={dropSecondClick} role="listbox">
         {sections.map(({ key, rows }) => {
           const heading = key === "add" || key === "chip" ? null : text.headings[key];
           const headingId = `${id}-${key}`;
@@ -579,7 +601,7 @@ type Hint = readonly [key: string, does: string];
 
 /** What the keys do for the selected row. */
 export function rowHints(selected: LauncherRow | undefined, { common, copy }: LauncherText): Hint[] {
-  const enter = selected && { item: common.open, add: copy.add, action: copy.run, more: copy.run, preview: copy.add, options: copy.run }[selected.type];
+  const enter = selected && { item: common.open, add: copy.add, action: copy.run, more: copy.run, preview: null, options: null }[selected.type];
   return [
     ["↑↓", common.move],
     ...(enter ? [["↵", enter] as const] : []),
@@ -587,18 +609,22 @@ export function rowHints(selected: LauncherRow | undefined, { common, copy }: La
   ];
 }
 
-/** Behind an action's chip. */
-export function chipHints(kind: CreateKind, target: LauncherTarget | null, { language, common, copy, actionNames }: LauncherText): Hint[] {
+/** Behind an action's chip; with both rows dimmed nothing is made or opened. */
+export function chipHints(kind: CreateKind, selected: LauncherRow | undefined, { language, common, copy, actionNames }: LauncherText): Hint[] {
   const clear: Hint = ["⌫", fill(copy.removeAction, { 이름: actionNames[kind] })];
-  if (kind === "idea" || target === null) return [["↵", copy.add], clear];
-  const { place } = target;
+  if (selected?.type !== "preview" && selected?.type !== "options") return [clear];
+  const more: Hint[] = kind === "idea" ? [] : [["⌘↵", copy.moreOptions]];
+  if (selected.type === "options") return [["↵", common.open], ...more, clear];
+  if (selected.title === "") return [...more, clear];
+  const place = selected.target?.place;
+  if (place === undefined) return [["↵", copy.add], clear];
   const name = place.at === "grid" ? place.title : common.home;
   const kindName = kind === "node" ? common.project : common.task;
   const enter =
     place.at === "ask"
       ? copy.chooseParent
       : fill(copy.createKindIn, { 이름: name, name, 종류: kindName, kind: language === "ko" ? kindName : kindName.toLowerCase() });
-  return [["↵", enter], ["⌘↵", copy.moreOptions], clear];
+  return [["↵", enter], ...more, clear];
 }
 
 /** Over the parent list. */

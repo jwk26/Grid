@@ -1,7 +1,7 @@
 "use client";
 
 import { Box, Circle, CirclePlus, CornerDownRight, Ellipsis, House, NotebookPen, SlidersHorizontal, SquarePlus, StickyNote } from "lucide-react";
-import { Fragment, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
+import { Fragment, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { LAUNCHER_COPY } from "@/lib/copy/launcher";
 import { MENU_COPY } from "@/lib/copy/menu";
@@ -163,7 +163,7 @@ function rowParts(row: LauncherRow, query: string, text: LauncherText): RowParts
       end: (
         <>
           {more === null ? null : <span data-slot="row-place">{more}</span>}
-          <kbd data-part="key">⌘↵</kbd>
+          {row.dim === null ? <kbd data-part="key">⌘↵</kbd> : null}
         </>
       ),
       name: [copy.moreOptionsRow, more].filter(Boolean).join(", "),
@@ -185,7 +185,7 @@ function rowParts(row: LauncherRow, query: string, text: LauncherText): RowParts
       end: (
         <>
           {dim === null ? <PathPart titles={[place]} /> : <span data-slot="row-place">{end}</span>}
-          <kbd data-part="key">↵</kbd>
+          {dim === null ? <kbd data-part="key">↵</kbd> : null}
         </>
       ),
       name: `${isEmpty ? copy.title : row.title}, ${end}`,
@@ -220,6 +220,11 @@ function rowParts(row: LauncherRow, query: string, text: LauncherText): RowParts
       ),
     name: [label, reason ?? placeText].filter(Boolean).join(", "),
   };
+}
+
+/** A list changes under the pointer at a click, so the second press of a double click would run another row. */
+export function dropSecondClick(event: MouseEvent) {
+  if (event.detail > 1) event.stopPropagation();
 }
 
 /** The row itself, of the launcher and of the parent list. */

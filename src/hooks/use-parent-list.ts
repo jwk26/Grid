@@ -50,7 +50,11 @@ function useParents(isOpen: boolean): Parents | null {
       next: ([nodes, bits]) => setParents(readParents(nodes, bits)),
       error: (error) => console.error("parent list error:", error),
     });
-    return () => subscription.unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+      // The next opening waits for its own read.
+      setParents(null);
+    };
   }, [isOpen]);
   return isOpen ? parents : null;
 }
@@ -75,7 +79,7 @@ export function useParentList({
   if (!isOpen && trail !== NO_TRAIL) setTrail(NO_TRAIL);
   if (!isOpen && selection !== NO_SELECTION) setSelection(NO_SELECTION);
 
-  const listOf = (steps: readonly TrailStep[], of: string) => `${steps.map(({ id }) => id).join("/")}|${toQuery(of)}`;
+  const listOf = (steps: readonly TrailStep[], of: string) => `${steps.at(-1)?.id ?? ""}|${toQuery(of)}`;
   // A project gone into that is not there any more: the list before it, with nothing selected.
   const living = parents === null ? trail : livingTrail(parents, trail);
   const listId = listOf(living, text);
@@ -88,7 +92,7 @@ export function useParentList({
   // Fixed once a list is drawn: an edit elsewhere never moves the selection to another project by itself.
   if (living.length < trail.length) {
     setTrail(living);
-    setSelection({ list: listId, key: null, byKey: false });
+    if (living.at(-1)?.id !== trail.at(-1)?.id) setSelection({ list: listId, key: null, byKey: false });
   } else if (parents !== null && selection.list !== listId) {
     setSelection({ list: listId, key: open[0]?.key ?? null, byKey: false });
   }

@@ -199,7 +199,7 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 
 ### Current state
 - Status: In Progress
-- Next: the pure models of the parent list and the chips, tests first
+- Next: the Finish review
 - Open: none
 
 ### Log
@@ -213,3 +213,4 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
   Verification: a failing test first for the two models, the hook's keys and the launcher's every way in and out; the plan's browser list; the 2 comparisons; 1024×768; the full gate. Learnings: React Patterns, CSS / Tailwind, Visual Verification, Accessibility, Testing.
 - Review (`expert`, work plan): 4 fix now (all medium) and 10 notes, all taken into the plan above; the fourth is question (b).
 - Decision: go-ahead on the work plan, with both proposals: the search word goes at `Tab`; the task dialog names its project (user, 2026-12-24). SPEC and P3-6 say so.
+- Review (`expert`, the stage): 2 fix now (both medium), both fixed: the second press of a double click made the task in a project nobody chose; the footer promised a create where `Enter` made none. Its 7 notes are fixed too, but for `Esc` over a title of spaces, which closes the launcher (SPEC: an empty input).

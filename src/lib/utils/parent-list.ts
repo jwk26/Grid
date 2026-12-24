@@ -63,8 +63,8 @@ export function parentSections({ edited, placed }: Parents, place: string | null
 /** A project gone into, with the text and the selection of the list that was left. */
 export type TrailStep = { id: string; text: string; key: string | null };
 
-/** The trail up to the first project that is not there any more. */
+/** The trail without the projects that are not there any more: its end is the nearest list still there. */
 export function livingTrail({ byId }: Parents, trail: readonly TrailStep[]): readonly TrailStep[] {
-  const gone = trail.findIndex(({ id }) => !byId.has(id));
-  return gone === -1 ? trail : trail.slice(0, gone);
+  const living = trail.filter(({ id }) => byId.has(id));
+  return living.length === trail.length ? trail : living;
 }

@@ -442,6 +442,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--row-more-height`, `--row-more-size`, `-leading`, `-weight` | The row that shows the rest of a group, in `--muted-foreground` | 32px, 13 / 16.9 / 600 | probe `launcher/typing` | |
 | `--search-mark-radius`, `--search-mark-spread` | A match's corners, and how far its colour goes past the letters | 2px, 1px | probe `launcher/find` | |
 | `--row-into-size` | The `›` of a project that holds projects | 16px | probe `launcher/chip-parent` (Task 293) | |
+| `--place-gap` | Between the parts of the way back inside a project (`parent-place`); the line takes the group row's height | 4px | the board's create dialog draws 2px and 6px; one value here (Task 293) | |
 | `--chip-height`, `--chip-gap`, `--chip-icon-gap`, `--chip-icon-size`, `--chip-max-width`, `--chip-padding`, `--chip-action-padding` | The launcher's chips (`data-part="chip"`), each with a 1px edge inside its box | 26px, 6px, 5px, 14px, 220px, 0 9px, 0 8px 0 6px | probe `launcher/chip`, `launcher/chip-parent` (Task 293) | |
 | `--chip-size`, `--chip-leading`, `--chip-weight`, `--chip-title-weight` | Their text | 12.5 / 16.25 / 700, 600 | the same (Task 293) | |
 | `--key-size`, `--key-weight`, `--key-height`, `--key-padding`, `--key-radius` | A key named on screen (`data-part="key"`): the launcher's `Esc`, `Tab` and footer | 11px, 600, 20px, 0 5px, 4px | probe `launcher/open` (a menu row's chip keeps `--menu-key-*`) | |

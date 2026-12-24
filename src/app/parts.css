@@ -989,14 +989,14 @@
     flex: none;
   }
 
-  [data-slot="launcher-footer"] [data-slot="hint"] {
+  [data-surface="window"] [data-slot="launcher-footer"] [data-slot="hint"] {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   /* ── Chips (Task 293) ── the action, a title and what is asked for, before the launcher's input. */
-  [data-slot="launcher-chips"] {
+  [data-surface="window"] [data-slot="launcher-chips"] {
     display: flex;
     flex: none;
     align-items: center;
@@ -1051,10 +1051,10 @@
   }
 
   /* Inside a project, the parent list's way back. */
-  [data-slot="parent-place"] {
+  [data-surface="window"] [data-slot="parent-place"] {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--place-gap);
     width: 100%;
     height: var(--row-more-height);
     padding: 0 var(--row-padding-x);
@@ -1065,23 +1065,23 @@
     white-space: nowrap;
   }
 
-  [data-slot="parent-place"]:hover {
+  [data-surface="window"] [data-slot="parent-place"]:hover {
     background-color: hsl(var(--accent));
   }
 
-  [data-slot="parent-place"] > svg {
+  [data-surface="window"] [data-slot="parent-place"] > svg {
     flex: none;
     width: var(--chip-icon-size);
     height: var(--chip-icon-size);
-    margin-right: 4px;
+    margin-right: var(--place-gap);
   }
 
-  [data-slot="parent-place"] > :is(span, strong) {
+  [data-surface="window"] [data-slot="parent-place"] > :is(span, strong) {
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  [data-slot="parent-place"] > strong {
+  [data-surface="window"] [data-slot="parent-place"] > strong {
     color: hsl(var(--foreground));
     font-weight: var(--row-strong-weight);
   }

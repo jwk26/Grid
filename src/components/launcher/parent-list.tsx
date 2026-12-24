@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { Fragment, type MouseEvent } from "react";
-import { ItemIcon, MarkedTitle, PathPart, RowPart, rowPathTitles, type LauncherText } from "@/components/launcher/launcher-row";
+import { dropSecondClick, ItemIcon, MarkedTitle, PathPart, RowPart, rowPathTitles, type LauncherText } from "@/components/launcher/launcher-row";
 import type { ParentListState } from "@/hooks/use-parent-list";
 import { toQuery } from "@/lib/utils/launcher-results";
 import type { ParentProject, ParentRow } from "@/lib/utils/parent-list";
@@ -29,7 +29,7 @@ export function ParentList({ id, list, query, text, onChoose }: ParentListProps)
   const message = !list.isRead || list.sections.length > 0 ? null : list.hasProjects ? copy.nothingFound : copy.noProjects;
   const isInside = list.canGoBack && toQuery(query) === "";
   return (
-    <div onMouseDown={keepFocus}>
+    <div onClickCapture={dropSecondClick} onMouseDown={keepFocus}>
       {isInside ? (
         // Keys go back with `←`, so it is no stop of its own.
         <button data-slot="parent-place" onClick={list.goBack} tabIndex={-1} type="button">

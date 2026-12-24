@@ -66,5 +66,8 @@ describe("the parent list", () => {
     expect(livingTrail(readParents(nodes, []), trail)).toBe(trail);
     expect(livingTrail(readParents(nodes.filter(({ id }) => id !== "site"), []), trail)).toEqual([trail[0]]);
     expect(livingTrail(readParents([], []), trail)).toEqual([]);
+    // Gone into from a search, the last has nothing to do with the one before it.
+    const other = [step("home"), step("site")];
+    expect(livingTrail(readParents(nodes.filter(({ id }) => id !== "home"), []), other)).toEqual([other[1]]);
   });
 });
