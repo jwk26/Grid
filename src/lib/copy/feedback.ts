@@ -513,12 +513,12 @@ export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
   failedMany: { ko: "{n}개를 만들지 못했어요.", en: "Couldn't create {n} items." },
   unsettled: { ko: "'{이름}'이(가) 저장됐는지 확인하지 못했어요.", en: "Couldn't confirm that '{name}' was saved." },
   taskLimit: {
-    ko: "'{이름}'을(를) 만들지 못했어요. 할 일은 {n}개까지 만들 수 있어요.",
-    en: "Couldn't create '{name}'. You can have up to {n} tasks.",
+    ko: "'{이름}'을(를) 만들지 못했어요. 할 일이 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.",
+    en: "Couldn't create '{name}'. You're out of room for tasks. Delete some and empty the Trash.",
   },
   projectLimit: {
-    ko: "'{이름}'을(를) 만들지 못했어요. 프로젝트는 {n}개까지 만들 수 있어요.",
-    en: "Couldn't create '{name}'. You can have up to {n} projects.",
+    ko: "'{이름}'을(를) 만들지 못했어요. 프로젝트가 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.",
+    en: "Couldn't create '{name}'. You're out of room for projects. Delete some and empty the Trash.",
   },
   offline: {
     ko: "네트워크가 연결되어 있지 않아 내용을 저장할 수 없어요",
@@ -565,8 +565,8 @@ export function createToastRows(language: Language) {
     accountLimit: {
       key: "create-limit",
       tone: "failure",
-      single: (title: string, limit: number, kind: "node" | "bit") =>
-        fillName(kind === "node" ? copy.projectLimit : copy.taskLimit, title, { n: limit }),
+      // No number: the limits are far off and nobody plans by them; what helps is how to make room. Trash counts.
+      single: (title: string, kind: "node" | "bit") => fillName(kind === "node" ? copy.projectLimit : copy.taskLimit, title),
     },
     offline: { key: "create-offline", tone: "warning", glyph: "wifi-off", single: () => copy.offline },
   } satisfies Record<string, ToastRow<never[]>>;

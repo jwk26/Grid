@@ -2467,7 +2467,7 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Offline write attempt | `You're offline. Changes can't be saved right now.` | `You're offline. {count} changes weren't saved.` |
 | Rolled-back create (from Phase 61, in the device language, under its own key; user, 2026-12-24) | 알림-13 | 알림-14 |
 | Create whose outcome did not settle (from Phase 61, as above; user, 2026-12-24) | 알림-16 | — (never merged: each keeps its title) |
-| Account limit of a create (from Phase 61, as above) | 상태-42 for a task, 알림-15 for a project | — (a repeat shows the newest name) |
+| Account limit of a create (from Phase 61, as above) | 상태-42 for a task, 알림-15 for a project: no number, but how to make room, since Trash counts (user, 2026-12-24) | — (a repeat shows the newest name) |
 | Offline create attempt (from Phase 61, as above) | 상태-41 | — |
 | Target Grid full (kept, `use-dnd.ts`) | `Couldn't move “{title}”. “{target}” has no empty cell.` | `Couldn't move {count} items. Their target has no empty cell.` |
 | Move into descendant (kept, `use-dnd.ts`) | `Couldn't move “{title}” into a Node inside it.` | — |

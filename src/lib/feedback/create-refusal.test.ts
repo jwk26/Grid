@@ -183,9 +183,9 @@ describe("a refusal after the dialog was closed", () => {
   });
 
   it.each([
-    ["nodes", 500, "'A'을(를) 만들지 못했어요. 프로젝트는 500개까지 만들 수 있어요."],
-    ["bits", 2500, "'A'을(를) 만들지 못했어요. 할 일은 2500개까지 만들 수 있어요."],
-  ])("names the limit of %s where no window is left to say it", (table, limit, sentence) => {
+    ["nodes", 500, "'A'을(를) 만들지 못했어요. 프로젝트가 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요."],
+    ["bits", 2500, "'A'을(를) 만들지 못했어요. 할 일이 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요."],
+  ])("says how to make room for %s where no window is left to say it", (table, limit, sentence) => {
     showToastIn.mockClear();
     reportCreateRefusal(new WriteRejectedError("account_limit", { code: "account_limit", table, limit }), "A");
     expect(told()).toEqual([["ko", "create-limit", sentence]]);

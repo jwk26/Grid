@@ -228,9 +228,9 @@ function createSpecimens(language: Language): { id: string; label: string; tone:
     { id: "idea-added", label: "an idea made in the launcher", tone: "success", text: rows.ideaAdded.single(name.idea), button: viewIdea },
     { id: "create-failed", label: "① create failed", tone: "failure", text: rows.failed.single(name.task) },
     { id: "create-failed-many", label: "② more failed while ① shows", tone: "failure", text: rows.failed.counted(3) },
-    { id: "project-limit", label: "③ project limit", tone: "failure", text: rows.accountLimit.single(name.project, 500, "node") },
+    { id: "project-limit", label: "③ project limit", tone: "failure", text: rows.accountLimit.single(name.project, "node") },
     { id: "create-unsettled", label: "④ saved or not, unknown", tone: "warning", text: rows.unsettled.single(name.task) },
-    { id: "task-limit", label: "task limit", tone: "failure", text: rows.accountLimit.single(name.task, 2500, "bit") },
+    { id: "task-limit", label: "task limit", tone: "failure", text: rows.accountLimit.single(name.task, "bit") },
     { id: "create-offline", label: "create while offline", tone: "warning", glyph: "wifi-off", text: rows.offline.single() },
   ];
 }
@@ -239,8 +239,8 @@ const RAISE_CREATE: { label: string; raise: (language: Language) => void }[] = [
   { label: "created here", raise: (language) => showToastIn(language, createToastRows(language).created, CREATED[language].task) },
   { label: "created in another Grid", raise: raiseCreatedIn },
   { label: "create failed (press twice to count)", raise: (language) => showToastIn(language, createToastRows(language).failed, CREATED[language].task) },
-  { label: "task limit", raise: (language) => showToastIn(language, createToastRows(language).accountLimit, CREATED[language].task, 2500, "bit") },
-  { label: "project limit", raise: (language) => showToastIn(language, createToastRows(language).accountLimit, CREATED[language].project, 500, "node") },
+  { label: "task limit", raise: (language) => showToastIn(language, createToastRows(language).accountLimit, CREATED[language].task, "bit") },
+  { label: "project limit", raise: (language) => showToastIn(language, createToastRows(language).accountLimit, CREATED[language].project, "node") },
   { label: "create while offline", raise: (language) => showToastIn(language, createToastRows(language).offline) },
 ];
 

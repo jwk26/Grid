@@ -103,10 +103,10 @@ export function showCreateFailed(title: string): void {
 export function reportCreateRefusal(error: unknown, title: string): void {
   if (isToldAlready(error, title)) return;
   if (error instanceof WriteRejectedError) {
-    const { code, table, limit } = error.rejection;
-    if (code === "account_limit" && limit !== undefined && (table === "nodes" || table === "bits")) {
+    const { code, table } = error.rejection;
+    if (code === "account_limit" && (table === "nodes" || table === "bits")) {
       const { language } = useLocaleStore.getState();
-      return showToastIn(language, createToastRows(language).accountLimit, title, limit, table === "nodes" ? "node" : "bit");
+      return showToastIn(language, createToastRows(language).accountLimit, title, table === "nodes" ? "node" : "bit");
     }
   }
   showCreateFailed(title);

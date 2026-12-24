@@ -158,8 +158,8 @@ describe("createToastRows", () => {
   });
 
   it("names the kind whose limit was reached", () => {
-    expect(ko.accountLimit.single("치과", 2500, "bit")).toBe("'치과'를 만들지 못했어요. 할 일은 2500개까지 만들 수 있어요.");
-    expect(en.accountLimit.single("Trip", 500, "node")).toBe("Couldn't create 'Trip'. You can have up to 500 projects.");
+    expect(ko.accountLimit.single("치과", "bit")).toBe("'치과'를 만들지 못했어요. 할 일이 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.");
+    expect(en.accountLimit.single("Trip", "node")).toBe("Couldn't create 'Trip'. You're out of room for projects. Delete some and empty the Trash.");
   });
 
   it("counts failed creates apart from today's rolled-back rows", () => {

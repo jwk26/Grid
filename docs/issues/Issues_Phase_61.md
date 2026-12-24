@@ -27,6 +27,7 @@ Local config: `.env.local` copied from the integration worktree (values not prin
 Baseline gate (2026-12-24, `origin/main` `638d0e3d`, app lane): `git diff --check` pass; `pnpm test` 4047 passed (233 files); `pnpm lint` 0 errors, 9 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files). `pnpm test:db` left out: Phase 62 owns the local database and is open, and the app lane runs it only at its close (CLAUDE.md, Local Supabase).
 
 Overnight run (user, 2026-12-24): while the user sleeps this session goes on with Tasks 291, 292, 294 and 295 (added by the user the same night), in that order, without waiting at their stops: 294 moves before 293, whose chips stand in 292's unseen window. Every stop still gets its record; looks and words the user has not decided are built as recommended and marked [proposal]. Nothing is accepted, pushed or merged; each task ends at "Implemented, awaiting acceptance", in its own commits. The user asked for a session per task: the sessions "Task 292 야간 실행" (or `task-292`) and "Task 294 대기 및 /run-task 292 실행" (or `task-294`; it does 294 in spite of its name), opened by the user, wait for a message; for 295 it is a session named `task-295` (or whose name says Task 295), and without one the 294 session goes on with it. The session that ends a task leaves a clean tree, stops its dev server, closes its browser and then messages the next one; if that session is not there, it goes on itself. The unaccepted task before is no reason to stop.
+The overnight run is over (2026-12-24): Tasks 291, 292, 294 and 295 are accepted; Task 293 is left, with the ordinary stops, before the close.
 
 Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays until the guide phase"): the hint Work · Personal · Hobbies on an empty Home goes; Task 294 removes its code. SPEC and the plan say so already. SPEC's hint for an empty project ("Nodes here", "Bits here"), which the code never had, went with it.
 
@@ -136,7 +137,7 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 ### Current state
 - Status: Accepted (user, 2026-12-24)
 - Next: none
-- Open: none; mi-5 deferred
+- Open: none; mi-5 and mi-6 deferred
 
 ### Log
 - Work plan: two stages; every file is one the plan names unless marked (+). The plan's one judgment covers both.
@@ -155,6 +156,8 @@ Decision (user, 2026-12-24, on Phase 62's Task 296 stop, replacing its "stays un
 - Decision: Task 295 accepted at the first look, with its proposals; mi-2 and mi-3 are closed. mi-4 gets a toast that names the title and says the save could not be confirmed; the text does not come back to the field (user, 2026-12-24).
 - mi-4 is fixed: a warning toast, 알림-16, one for each create, never merged (words and SPEC diff approved by the user, 2026-12-24). Review (`expert`, medium): 1 fix now (medium), fixed: several creates that ended together left only the last name to read; the fix has a test and was tried in the browser with three creates, with no second review. Its notes are taken in, but for mi-5.
 - mi-5 [Deferred] (low, older): an open create dialog or idea window says "Couldn't create … Try again." for an outcome that did not settle, though the item may be there, so a retry can make it twice — cause: `classifyCreateRefusal` treats it as a refusal — fix: the sentence of 알림-16 in the window, with the create dialog phase (user, 2026-12-24); row in `Issues_Deferred.md`.
+- Decision: the account-limit toasts of a create (상태-42, 알림-15) name no number but say how to make room, since Trash counts towards the limit (user, 2026-12-24, on the words of other services; the limits are safety caps nobody plans by).
+- mi-6 [Deferred] (low, copy): the open create dialogs, the idea window and the Ideas page still name the limit's number in English ("This account has reached its limit of …") — fix: words like 상태-42 when each screen's copy moves (user, 2026-12-24); row in `Issues_Deferred.md`.
 
 ### Checkpoint
 - Changed: every way out of the quick-add field (`quick-add-leave.ts`, `press.ts`, `quick-add-field.tsx`, `quick-add-store.ts`, `launcher-open.ts`, `user-change.ts`), its `Esc` question, the line for too long a title, the field that comes back; the deepest-level notice and its mark (`deepest-notice.tsx`, `deepest-notice-mark.ts`, `grid-runtime.tsx`); the breadcrumb folds when a field opens (mi-2); six copy rows; SPEC, DESIGN_TOKENS, the catalog and the comparison map, whose level 2 scenes now close the notice first.
