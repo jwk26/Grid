@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   useEffect,
   useId,
@@ -20,6 +20,7 @@ import { ScrollWithCue } from "@/components/ui/overflow-cue";
 import { useCreateItem } from "@/hooks/use-create-item";
 import { useLauncherPage } from "@/hooks/use-launcher-page";
 import { useOpenIdea } from "@/hooks/use-open-idea";
+import { useOpenItem } from "@/hooks/use-open-item";
 import { useParentList, type ParentListState } from "@/hooks/use-parent-list";
 import { useRecentItems, useSearch } from "@/hooks/use-search";
 import { launcherVariants } from "@/lib/animations/layout";
@@ -33,7 +34,6 @@ import { isInToastStack } from "@/lib/feedback/toast-stack";
 import { isFocusFree, returnFocus, TASK_WINDOW } from "@/lib/grid-stop";
 import { giveFocusBack, openLauncher, passLauncherOpener, yieldToQuestion } from "@/lib/launcher-open";
 import { isImeComposing } from "@/lib/locale/composition";
-import { openItem } from "@/lib/open-item";
 import { swallowSecondPress } from "@/lib/press";
 import { chipSections, type ChipStep } from "@/lib/utils/launcher-chips";
 import {
@@ -114,7 +114,7 @@ const openerNow = (): Element | null => useQuickCaptureStore.getState().launcher
 
 function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: number }) {
   const isPresent = useIsPresent();
-  const router = useRouter();
+  const openItem = useOpenItem();
   const pathname = usePathname();
   const openBitId = useSearchParams().get("bit");
   const text = launcherText(useLanguage());
@@ -295,7 +295,6 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
               item.kind === "chunk"
                 ? { kind: "bit", id: item.bitId ?? "", parentId: item.parentId, stepId: item.id }
                 : { kind: item.kind, id: item.id, parentId: item.parentId },
-              (href) => router.push(href),
             );
       // The page stayed (a running command, an edit on its way): so does the launcher.
       if (went !== "blocked") leave();
@@ -351,6 +350,12 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
       .openCreateDialog(kind === "node" ? { kind, parentId, level, title, opener } : { kind, parentId: parentId ?? "ask", title, opener });
   }
 
+  function openIdeaWindow() {
+    const opener = openerNow();
+    leave();
+    useQuickCaptureStore.getState().openIdeaWindow(opener);
+  }
+
   /** The title and the parent so far, in the create dialog (`⌘Enter`); an idea has no more to set. */
   function openMore() {
     if (step === null || step.kind === "idea") return;
@@ -397,8 +402,7 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
         return openMore();
       case "action":
         if (row.kind !== "idea") return openDialog(row.kind);
-        leave();
-        return useQuickCaptureStore.getState().setActiveOverlay("scratch");
+        return openIdeaWindow();
     }
   }
 

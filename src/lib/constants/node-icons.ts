@@ -4,8 +4,10 @@ import {
   Anchor,
   Archive,
   Award,
+  Baby,
   Battery,
   Bell,
+  Bike,
   Book,
   Bookmark,
   BookOpen,
@@ -42,6 +44,7 @@ import {
   Home,
   Image,
   Key,
+  Languages,
   Layers,
   Lightbulb,
   ListTodo,
@@ -52,17 +55,23 @@ import {
   Moon,
   Music,
   Palette,
+  PawPrint,
+  PenLine,
   PenTool,
   Pin,
   Plane,
   Rocket,
   Settings,
+  Shirt,
   ShoppingCart,
+  Sprout,
   Star,
   Tag,
   Target,
   Timer,
+  Trees,
   Users,
+  Utensils,
   Video,
   Wallet,
   Zap,
@@ -73,8 +82,10 @@ export const NODE_ICON_MAP: Record<string, LucideIcon> = {
   Anchor,
   Archive,
   Award,
+  Baby,
   Battery,
   Bell,
+  Bike,
   Book,
   Bookmark,
   BookOpen,
@@ -111,6 +122,7 @@ export const NODE_ICON_MAP: Record<string, LucideIcon> = {
   Home,
   Image,
   Key,
+  Languages,
   Layers,
   Lightbulb,
   ListTodo,
@@ -121,28 +133,60 @@ export const NODE_ICON_MAP: Record<string, LucideIcon> = {
   Moon,
   Music,
   Palette,
+  PawPrint,
+  PenLine,
   PenTool,
   Pin,
   Plane,
   Rocket,
   Settings,
+  Shirt,
   ShoppingCart,
+  Sprout,
   Star,
   Tag,
   Target,
   Timer,
+  Trees,
   Users,
+  Utensils,
   Video,
   Wallet,
   Zap,
 };
 
-export const NODE_ICON_NAMES = Object.keys(NODE_ICON_MAP);
+/**
+ * What the icon picker offers (SPEC Create and edit windows, Icon): the default, then the 37 in the order of
+ * the DECISION "Node icons". These are the names that have a drawing (`components/icons/project-icons.tsx`).
+ */
+export const PROJECT_ICON_NAMES = [
+  "Cells",
+  "Briefcase", "Users", "Code", "PenTool", "Rocket", "Target",
+  "Home", "Heart", "Dumbbell", "Wallet", "ShoppingCart", "Coffee", "Car", "Plane", "Gift",
+  "BookOpen", "Lightbulb", "Music", "Headphones", "Camera", "Video", "Clapperboard", "Image", "Gamepad2", "Globe",
+  "Folder", "Star", "Key",
+  "Sprout", "PenLine", "PawPrint", "Utensils", "Languages", "Bike", "Baby", "Shirt", "Trees",
+] as const;
+export type ProjectIconName = (typeof PROJECT_ICON_NAMES)[number];
+
+/** Whether a stored name has a drawing. */
+export const isProjectIconName = (name: string): name is ProjectIconName => (PROJECT_ICON_NAMES as readonly string[]).includes(name);
+
+// In the map for the cards, which keep Lucide's icons until the card family phase; the pickers of today's
+// dialogs and of the task window, which go before it, do not offer them.
+const PICKER_ONLY: ReadonlySet<string> = new Set<ProjectIconName>([
+  "Sprout", "PenLine", "PawPrint", "Utensils", "Languages", "Bike", "Baby", "Shirt", "Trees",
+]);
+
+/** The names that today's dialogs and the task window offer. */
+export const NODE_ICON_NAMES = Object.keys(NODE_ICON_MAP).filter((name) => !PICKER_ONLY.has(name));
 export const DEFAULT_ICON = "Folder";
-// What quick add and the launcher give a new item (SPEC Quick add, Default look). `Cells` is drawn with
-// Lucide's `LayoutGrid` until the card family phase brings the board's drawing.
+// What quick add and the launcher give a new item (SPEC Quick add, Default look). The cards
+// draw `Cells` with Lucide's `LayoutGrid` until the card family phase brings its drawing to them.
 export const DEFAULT_PROJECT_ICON = "Cells";
 export const DEFAULT_TASK_ICON = "ListTodo";
 
-/** The create dialog's own default. */
-export const getRandomIcon = (): string => NODE_ICON_NAMES[Math.floor(Math.random() * NODE_ICON_NAMES.length)] ?? DEFAULT_ICON;
+const RANDOM_ICONS = NODE_ICON_NAMES.filter(isProjectIconName);
+
+/** The create dialogs' own default: one that they offer and that the launcher can draw. */
+export const getRandomIcon = (): string => RANDOM_ICONS[Math.floor(Math.random() * RANDOM_ICONS.length)] ?? DEFAULT_ICON;

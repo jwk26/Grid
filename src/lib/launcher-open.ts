@@ -32,17 +32,18 @@ const keepsItsPlace = (opener: Element | null, replaced: Element | null): boolea
   opener !== null && opener.isConnected && !opener.matches(":disabled") && opener.closest("[inert]") === null && !replaced?.contains(opener);
 
 /**
- * For a part that would take the focus as it changes while the launcher is open (an editor that saved and
- * closed): the launcher keeps the focus, and gives it to that part when it closes if what had it is gone.
- * `replaced`: a part whose own elements no longer hold it, though they are there. False with no launcher.
+ * For a part that would take the focus as it changes while the launcher or the idea window is open (an editor
+ * that saved and closed): that window keeps the focus, and gives it to that part when it closes if what had it is gone.
+ * `replaced`: a part whose own elements no longer hold it, though they are there. False with neither.
  * The editor asks before it takes the focus, since losing it again would send a
  * refused text once more.
  */
 export function passLauncherOpener(element: Element | null, replaced: Element | null = null): boolean {
-  const { activeOverlay, launcher } = useQuickCaptureStore.getState();
-  if (activeOverlay !== "launcher") return false;
-  if (element !== null && !keepsItsPlace(launcher.opener, replaced)) {
-    useQuickCaptureStore.setState({ launcher: { ...launcher, opener: element } });
+  const { activeOverlay, launcher, idea } = useQuickCaptureStore.getState();
+  if (activeOverlay !== "launcher" && activeOverlay !== "scratch") return false;
+  const isLauncher = activeOverlay === "launcher";
+  if (element !== null && !keepsItsPlace((isLauncher ? launcher : idea).opener, replaced)) {
+    useQuickCaptureStore.setState(isLauncher ? { launcher: { ...launcher, opener: element } } : { idea: { ...idea, opener: element } });
   }
   return true;
 }
@@ -59,6 +60,21 @@ const ANSWERS = new Set(["Enter", " ", "Escape"]);
  * had the focus before the launcher gets it, unless something else has or the page goes to another one.
  */
 export function yieldToQuestion(opener: Element | null): void {
+  dropUnseenAnswers();
+  const page = () => window.location.pathname + window.location.search;
+  const asked = page();
+  const wait = () => {
+    if (page() !== asked) return;
+    if (isBlockingLayerOpen()) return void setTimeout(wait, 100);
+    setTimeout(() => {
+      if (page() === asked && isFocusFree() && !isGridEntryWanted() && !isWindowFocusWanted()) giveFocusBack(opener);
+    }, QUESTION_GONE_MS);
+  };
+  wait();
+}
+
+/** The keys that would answer a question do nothing until it can have been seen: the user is still typing. */
+export function dropUnseenAnswers(): void {
   const unseen = new AbortController();
   window.addEventListener(
     "keydown",
@@ -72,20 +88,14 @@ export function yieldToQuestion(opener: Element | null): void {
     { capture: true, signal: unseen.signal },
   );
   setTimeout(() => unseen.abort(), UNSEEN_MS);
-
-  const page = () => window.location.pathname + window.location.search;
-  const asked = page();
-  const wait = () => {
-    if (page() !== asked) return;
-    if (isBlockingLayerOpen()) return void setTimeout(wait, 100);
-    setTimeout(() => {
-      if (page() === asked && isFocusFree() && !isGridEntryWanted() && !isWindowFocusWanted()) giveFocusBack(opener);
-    }, QUESTION_GONE_MS);
-  };
-  wait();
 }
 
-/** What had the focus before the launcher gets it; a task window under it does even when nothing had it. */
+/**
+ * What had the focus before the launcher or the idea window gets it. With a task window open that window does,
+ * unless it was something in it: a click on a card leaves the focus on the card, which lies behind.
+ */
 export function giveFocusBack(opener: Element | null): void {
-  if (opener !== null || document.querySelector(TASK_WINDOW) !== null) returnFocus(opener);
+  const taskWindow = document.querySelector(TASK_WINDOW);
+  if (taskWindow !== null) returnFocus(taskWindow.contains(opener) ? opener : taskWindow);
+  else if (opener !== null) returnFocus(opener);
 }

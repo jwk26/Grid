@@ -96,7 +96,7 @@ describe("the narrow-window notice", () => {
     expect(card).toHaveAttribute("aria-modal", "true");
     expect(card).toHaveAccessibleDescription(NARROW_WINDOW.reason);
     expect(notice()?.querySelectorAll("button, a, input")).toHaveLength(0);
-    // The Scratch modal is z-[400]; the notice sits above it.
+    // The highest app layers are at z-[450]; the notice sits above it.
     // `.triage-shell` sets `position: relative`, so the fixed full-window layer is the wrapper.
     expect(notice()).toHaveClass("fixed", "inset-0", "z-[500]");
     expect(card).not.toHaveClass("fixed");

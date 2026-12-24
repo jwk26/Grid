@@ -481,8 +481,11 @@ sidebar Search button open it.
 
 - **P4-3 fields (user, 2026-11-10):** Node: title (required, 100), icon,
   color, deadline with all-day. Bit: parent (required), title (required, 200),
-  description (multi-line), icon, priority, deadline with all-day. A parent
-  implied by the Grid shows as one line ("in Projects · Change"); otherwise the
+  description (multi-line), icon, priority, deadline with all-day. (There is no
+  all-day button: a date without a time is all day, user, 2026-12-24, "Visual
+  stage bundle 4".) A parent
+  implied by the Grid shows as one line ("in Projects · Change"; without "in",
+  user, 2026-12-24, same place); otherwise the
   selector is open. Icon and color have defaults. A deadline later than the
   parent Node's opens the existing deadline-conflict dialog. All fields show
   at once (the quick path is P3-6). No status field (a new Bit starts active)
@@ -1320,6 +1323,9 @@ answer to that review; "ok"):**
     and the stored value is not changed. A table from today's ten colours to the
     eight would not do: the demo projects alone hold 68 others. Colours that
     differ today can look alike from the card family phase on.
+    - Nearest by the look, with lightness counted at a quarter (user, 2026-12-24, Task
+      301, on a rendered table): the eight are all light, and counted fully a dark gold
+      came out lime and none of the demo's 85 projects yellow or pink.
 - **The idea window closes once the idea is saved**, and the launcher's toast says
   so with 보기. Refused or offline, the window and its text stay. The line "Idea
   captured!" and its two buttons, Capture another included, go.
@@ -1334,8 +1340,9 @@ answer to that review; "ok"):**
     then, while it makes its item.) The item still goes where it was going when the window
     was opened.
   - **A project's window says where it goes whenever that is not the Grid behind it**, in
-    one read-only line like a task's parent: 홈에 when it is opened on the Calendar, Trash,
-    the Ideas page or Archive, and the project's name after a step back. The session had
+    one read-only line like a task's parent: 홈 when it is opened on the Calendar, Trash,
+    the Ideas page or Archive, and the project's name after a step back (the line said
+    홈에 until the proposals below). The session had
     proposed it for a step back only (user, 2026-12-24).
   - While a save runs, closing the window asks nothing, and a toast tells the outcome.
 - **The parent of a task can be changed in its edit window**, and saving then moves
@@ -1361,6 +1368,66 @@ answer to that review; "ok"):**
     table lacks. These, the 2×2 icon and a full parent may be chosen before the
     phases need them, on proposals drawn in the board repository beside this
     planning (user, 2026-12-24); what is chosen is recorded here.
+- **Chosen on the proposals (user, 2026-12-24; Default, light mode only).** Drawn in
+  the board repository: `grid-final-board@956ef7a`, branch `proposals/bundle-4`, whose
+  `CHOICES.md` is the source of this list. Where an older scene of the board
+  (`create/esc-confirm`, `bit-filled`, `edit-bit`, `parent-change` and others) shows
+  something else, this list wins.
+  - **The 2×2 default icon is B, 격자판:** one board divided into four, with one item in
+    one cell (`#/options/b4-cells`; the drawing is `b` in `src/icons/cells-candidates.tsx`).
+    Not chosen: A four separate squares, C a drawer, D a cell inside a cell.
+  - **The icon window** has the default first and then the 37. Their names: 기본 for the
+    2×2 icon, 폴더 for Folder (`#/create/default/node-cells`).
+  - **The refusal line is text only:** the `!` icon and the text in the danger colour, as the
+    failure line of the account window (`#/options/b4-refusal`, A). Not chosen: B, a pale
+    band. In the create and edit windows it stands right above the buttons, outside the part
+    that scrolls (`#/create/default/refused`); in the idea window right under the input
+    (`#/create/default/refused-idea`). Its words:
+
+    | Case | Words |
+    |---|---|
+    | The task limit is reached | 할 일이 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. |
+    | The project limit is reached | 프로젝트가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. |
+    | The limit in the idea window (the same limit as the tasks') | 할 일과 아이디어가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. |
+    | Not known whether it was saved | '{이름}'이(가) 저장됐는지 확인하지 못했어요. (알림-16, unchanged) |
+    | The chosen parent went away meanwhile | 이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요. |
+    | Any other failure, a create | 만들지 못했어요. 다시 시도해 주세요. |
+    | Any other failure, an edit or an idea | 저장하지 못했어요. 다시 시도해 주세요. |
+
+  - **The question before text is lost says what is thrown away, and its left button is 취소
+    everywhere,** which has the focus. This replaces 이어서 작성 in these windows
+    (`#/options/b4-discard`, `#/create/default/edit-node-esc`). Not chosen: words like
+    작성을 그만둘까요?.
+
+    | Window | Heading | Body | Buttons |
+    |---|---|---|---|
+    | A new task | 이 할 일을 버릴까요? | 적은 내용은 사라져요 | 취소 · 지우기 |
+    | A new project | 이 프로젝트를 버릴까요? | 적은 내용은 사라져요 | 취소 · 지우기 |
+    | The idea window | 이 아이디어를 버릴까요? | 적은 내용은 사라져요 | 취소 · 지우기 |
+    | A project's edit | 바꾼 내용을 버릴까요? | 프로젝트는 바꾸기 전 그대로 남아요 | 취소 · 버리기 |
+    | A task's edit | 바꾼 내용을 버릴까요? | 할 일은 바꾸기 전 그대로 남아요 | 취소 · 버리기 |
+
+  - **A project's edit window** has the fields of its create window in the same order (제목 ·
+    아이콘 · 색 · 마감일) under the heading 프로젝트 수정 (`#/create/default/edit-node`).
+  - **There is no 종일 button** (replaces P4-3's all-day and "All day" in
+    `2026-11-10-default-theme-concept` "Create and edit dialog layout"). A date alone is
+    all day. Once a date is chosen a 시간 pill appears, and 시간 지우기 in its small window
+    keeps the date and makes it all day again; in the create and the edit windows alike
+    (`#/create/default/edit-node-time`). The word 종일 that the deadline question shows when
+    both dates are the same day is not a button and stays.
+  - **The parent line drops 에:** "{이름} · 변경" (`#/create/default/parent-full`). The line
+    that says where a project goes drops it too: "{이름}", or 홈.
+  - **A parent with no empty cell:** a red edge, as a title over its limit has, and one line
+    under it, 빈 칸이 없어요. 다른 프로젝트를 골라 주세요.; the create button is dimmed and the
+    title's `↵ 만들기` is hidden (`#/create/default/parent-full`). Not chosen: the line
+    without the edge (`#/create/default/parent-full-line`).
+  - **In the parent list the present parent has a tag, 현재, beside its name,** in lime; when it
+    is in both 최근 and 둘러보기, both have it. The right end keeps only the path and `›`
+    (`#/options/b4-current`, A). Not chosen: B the whole row in lime, C a group of its own at
+    the top. A full project is dimmed with 빈 칸이 없어요: it cannot be chosen, and its `›`
+    still goes in (`#/create/default/parent-full-list`).
+  - **The moved toast:** "'{이름}'을(를) {이름}(으)로 옮겼어요" with 열기, in the look of the
+    created toast (`#/toast/default/moved`).
 
 ## Gaps closed after the audit (user, 2026-11-11)
 

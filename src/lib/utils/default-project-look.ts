@@ -1,15 +1,13 @@
-import { COLOR_PALETTE } from "@/lib/constants/color-palette";
-import { hexToHsl } from "@/lib/utils/color";
+import { PROJECT_COLORS } from "@/lib/constants/color-palette";
+import { projectColorNumber } from "@/lib/utils/project-color";
 import type { Node } from "@/types";
 
 type Created = Pick<Node, "id" | "color" | "createdAt" | "systemRole">;
 
-const PALETTE = COLOR_PALETTE.map(hexToHsl);
-
 /**
- * The colour of a project made without a dialog (SPEC Quick add, Default look): the palette colour after
- * the one of the account's most recently created ordinary Node, wherever that Node is now; the first
- * colour when there is none or its colour is not in the palette.
+ * The colour of a project made without a dialog (SPEC Quick add, Default look): the one of the eight after
+ * the nearest to the account's most recently created ordinary Node, wherever that Node is now; the first
+ * when there is none.
  */
 export function nextProjectColor(nodes: readonly Created[]): string {
   let latest: Created | null = null;
@@ -19,6 +17,7 @@ export function nextProjectColor(nodes: readonly Created[]): string {
       latest = node;
     }
   }
-  const at = latest === null ? -1 : PALETTE.indexOf(latest.color);
-  return PALETTE[(at + 1) % PALETTE.length];
+  // The number counts from 1, so it is the index of the next.
+  const next = latest === null ? 0 : projectColorNumber(latest.color);
+  return PROJECT_COLORS[next % PROJECT_COLORS.length];
 }

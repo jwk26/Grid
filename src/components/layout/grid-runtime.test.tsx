@@ -2275,7 +2275,7 @@ describe("GridRuntime", () => {
         await waitFor(() => expect(screen.getByRole("button", { name: "Go to Home" })).toHaveFocus());
       });
 
-      it("closes the + entry surface but not the Scratch capture modal", () => {
+      it("closes the + entry surface but not the idea window", () => {
         const { rerender } = renderRuntime();
         fireEvent.click(screen.getByLabelText("sidebar-add"));
         expect(screen.getByTestId("entry-surface")).toBeInTheDocument();
@@ -2344,7 +2344,7 @@ describe("GridRuntime", () => {
         expect(screen.getByRole("button", { name: "Go to Home" })).toHaveFocus();
       });
 
-      it("leaves an open Scratch capture modal its focus, and takes it when that layer closes", () => {
+      it("leaves an open idea window its focus, and takes it when that layer closes", () => {
         useQuickCaptureStore.setState({ activeOverlay: "scratch" });
         renderRuntime();
         const button = screen.getByRole("button", { name: "Go to Home" });

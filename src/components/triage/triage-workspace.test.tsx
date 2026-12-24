@@ -4,7 +4,9 @@ import { join } from "node:path";
 import { Profiler, StrictMode } from "react";
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { tellFakeChange } from "@/hooks/fake-hook-test-utils";
 import { useOpenIdea } from "@/hooks/use-open-idea";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useTriageStore } from "@/stores/triage-store";
 import type {
   TriageDragItem,
@@ -123,7 +125,14 @@ vi.mock("@/hooks/use-scratch-breakdowns", async (importOriginal) => {
   const actual = await importOriginal<
     typeof import("@/hooks/use-scratch-breakdowns")
   >();
-  return { ...actual, useScratchBreakdowns: useScratchBreakdownsMock };
+  const { useFakeChange } = await import("@/hooks/fake-hook-test-utils");
+  return {
+    ...actual,
+    useScratchBreakdowns: (...args: unknown[]) => {
+      useFakeChange();
+      return useScratchBreakdownsMock(...args);
+    },
+  };
 });
 
 vi.mock("@/hooks/use-can-archive-scratch", () => ({
@@ -138,9 +147,15 @@ vi.mock("@/hooks/use-aging-inputs", () => ({
   useAgingInputs: vi.fn(() => new Map()),
 }));
 
-vi.mock("@/hooks/use-grid-data", () => ({
-  useGridData: useGridDataMock,
-}));
+vi.mock("@/hooks/use-grid-data", async () => {
+  const { useFakeChange } = await import("@/hooks/fake-hook-test-utils");
+  return {
+    useGridData: (...args: unknown[]) => {
+      useFakeChange();
+      return useGridDataMock(...args);
+    },
+  };
+});
 
 vi.mock("@/hooks/use-explorer-remote-status", () => ({
   useExplorerRemoteStatus: useExplorerRemoteStatusMock,
@@ -241,6 +256,7 @@ vi.mock("@/components/triage/breakdown-panel", async () => {
   const { useTriageStore } = await import("@/stores/triage-store");
   const { TrashDraftRegistryContext } = await import("@/hooks/use-trash-scratch");
   const { useContext, useEffect } = await import("react");
+  const { useFakeChange } = await import("@/hooks/fake-hook-test-utils");
   return {
     ArchiveOperationCard: ({
       operation,
@@ -278,6 +294,7 @@ vi.mock("@/components/triage/breakdown-panel", async () => {
         rowId: string;
       } | null;
     }) => {
+      useFakeChange();
       titleBlockerHandleState.handle = useScratchTitleBlockerContext();
       departureControllerState.controller = useTriageDepartureContext();
       const registerTrashOwner = useContext(TrashDraftRegistryContext);
@@ -928,7 +945,7 @@ describe("TriageWorkspace", () => {
 
     completionState.completionBlockers = { addDraft: true, title: "dirty" };
     completionState.withdrawalReason = "active-breakdown";
-    useCanArchiveScratchMock.mockReturnValue(completionState);
+    useCanArchiveScratchMock.mockReturnValue({ ...completionState });
     act(() => titleBlockerHandleState.handle?.setSnapshot("dirty"));
     expect(screen.getByTestId("breakdown-panel")).toHaveAttribute(
       "data-add-completion-blocker",
@@ -1908,16 +1925,6 @@ describe("TriageWorkspace", () => {
       await arrive("scratch-1");
       state().clearScratchReveal();
     };
-    const edit = (phase: string) => {
-      const editor = document.createElement("div");
-      editor.className = "triage-inline-editor";
-      editor.dataset.triageEditorState = phase;
-      editor.dataset.testEditor = "";
-      const field = editor.appendChild(document.createElement("input"));
-      document.body.append(editor);
-      field.focus();
-      return field;
-    };
 
     afterEach(() => {
       window.history.pushState(null, "", "/");
@@ -1978,18 +1985,6 @@ describe("TriageWorkspace", () => {
       act(() => lock.acquire("archive", "op-1"));
       expect(await open("scratch-1")).toBe("blocked");
       expect(state().selectedScratchId).toBe("scratch-2");
-    });
-
-    it("leaves an open editor first, which saves it, and stays while there is a typed text", async () => {
-      await setup();
-      const field = edit("dirty");
-      const saved = vi.fn();
-      field.addEventListener("blur", saved);
-      expect(await open("scratch-2")).toBe("blocked");
-      expect(saved).toHaveBeenCalledOnce();
-      expect(state().selectedScratchId).toBe("scratch-1");
-      field.parentElement!.dataset.triageEditorState = "pristine";
-      expect(await open("scratch-2")).toBe("performed");
     });
   });
 
@@ -2317,6 +2312,48 @@ describe("TriageWorkspace", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(useTriageStore.getState().selectedScratchId).toBe("scratch-2");
     expect(screen.getByTestId("selected-scratch-context")).toHaveFocus();
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ["the idea window", () => useQuickCaptureStore.getState().openIdeaWindow(null), () => useQuickCaptureStore.getState().closeAll()],
+    ["a create dialog", () => useQuickCaptureStore.getState().openCreateDialog({ kind: "node", parentId: null, level: 0 }), () => useQuickCaptureStore.getState().closeCreateDialog()],
+  ])("waits under %s: it takes no focus and its time stands still, and both start once that is closed", (_, open, close) => {
+    vi.useFakeTimers();
+    render(<><input aria-label="window" /><TriageWorkspace node={createNode()} /></>);
+    const field = screen.getByLabelText("window");
+    const seconds = (n: number) =>
+      expect(document.querySelector('[data-triage-role="external-removal-destination"]')).toHaveTextContent(`in ${n} seconds.`);
+    act(open);
+    field.focus();
+    act(() => {
+      useTriageStore.setState({ externalScratchRemoval: {
+        scratchId: "scratch-1",
+        lifecycle: "archive",
+        destinationId: "scratch-2",
+        destinationKind: "scratch",
+        removalOrder: ["scratch-1", "scratch-2", "scratch-3"],
+      } });
+    });
+    expect(field).toHaveFocus();
+    act(() => vi.advanceTimersByTime(9000));
+    seconds(5);
+    field.blur();
+    field.focus();
+    expect(field).toHaveFocus();
+    act(close);
+    expect(screen.getByRole("button", { name: "Pause" })).toHaveFocus();
+    field.focus();
+    expect(screen.getByRole("button", { name: "Pause" })).toHaveFocus();
+    act(() => vi.advanceTimersByTime(2100));
+    seconds(3);
+    // Opened while it runs, the window stops it where it is.
+    act(open);
+    act(() => vi.advanceTimersByTime(9000));
+    seconds(3);
+    act(close);
+    act(() => vi.advanceTimersByTime(1000));
+    seconds(2);
     vi.useRealTimers();
   });
 
@@ -2915,6 +2952,7 @@ describe("TriageWorkspace", () => {
     expect(await screen.findByRole("region", { name: "Placement" })).toBeInTheDocument();
 
     rootNodes = [];
+    act(tellFakeChange);
     view.rerender(<TriageWorkspace node={createNode()} />);
 
     await vi.waitFor(() => {
@@ -3250,6 +3288,7 @@ describe("TriageWorkspace", () => {
     expect(await screen.findByRole("textbox", { name: "Result title" })).toBeInTheDocument();
 
     rootNodes = [];
+    act(tellFakeChange);
     view.rerender(<TriageWorkspace node={createNode()} />);
 
     await waitFor(() =>
@@ -3349,6 +3388,7 @@ describe("TriageWorkspace", () => {
 
     breakdowns = [];
     breakdownSurfaceState.showSource = false;
+    act(tellFakeChange);
     view.rerender(<TriageWorkspace node={createNode()} />);
 
     await waitFor(() =>

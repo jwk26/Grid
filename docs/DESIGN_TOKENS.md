@@ -320,7 +320,9 @@ of the token table below; nothing is guessed ahead of the measurement.
 and the idea window ([Quick
 Capture](SPEC.md#quick-capture--entry-surface-modal--not-a-route)). Phase 64 builds
 the idea window, the refusal line, the question before text is lost and the icon
-picker; Phase 65 the rest. As before, the
+picker; Phase 65 the rest. What the board does not draw follows the proposals that the
+user chose (2026-12-24): `grid-final-board@956ef7a`, branch `proposals/bundle-4`, named
+"proposal" below. As before, the
 task that builds each part measures its values on the named board scenes and
 writes them as rows of the token table below; nothing is guessed ahead of the
 measurement.
@@ -337,8 +339,7 @@ measurement.
   the `↵ 만들기` key at its end; the count and, over the limit, `data-invalid` with
   the reason under it (probes `create/bit-filled`, `create/too-long`).
 - **The priority row:** `data-part="radio"`, one box for each value, the chosen one
-  `data-checked` in the selection colours. **종일:** `data-part="check"`. Both are
-  first built here.
+  `data-checked` in the selection colours. It is first built here.
 - **The colour swatches:** `data-part="swatch"` with `data-c`, the chosen one
   `data-checked`; the eight `--node-color-1` to `--node-color-8` in the order of
   `create/node-new` (measured, token inventory "Node colours": `#e08a6c`,
@@ -352,32 +353,45 @@ measurement.
   the button that opens it and its place in the window.
 - **Where a project goes:** the parent field's line without 변경, its label included, with
   the home icon for Home; only when that Grid is not the one behind the window. The board
-  draws no such line; it takes the look of `create/bit-new`'s.
+  draws no such line; it takes the look of `create/bit-new`'s, the name alone without 에.
 - **The parent field:** the project's tile and name with 변경, and in its place the
   launcher's search field and parent list, whose rows it reuses (probes
-  `create/from-calendar`, `create/parent-change`).
-- **The deadline row:** the date picker part of Task 282 with 종일; its calendar
+  `create/from-calendar`, `create/parent-change`). The line is the name alone, without 에.
+  A full parent: `data-invalid`, the edge of a title over its limit, and under it the `!`
+  icon with the reason in the danger colour; a full row of the list is dimmed with its
+  reason (proposal `create/parent-full`, `create/parent-full-list`). The present parent:
+  `data-part="tag"` beside its name, 현재 in the selection colours, and the right end of the
+  row keeps only the path and `›` (proposal `options/b4-current`, A).
+- **The deadline row:** the date picker part of Task 282 without a 종일 button: once there
+  is a date a 시간 pill with the clock, then the time in its place, and 시간 지우기 at the foot
+  of the small time window (proposal `create/edit-node`, `create/edit-node-time`); its calendar
   beside the window where there is no room below, with 28px day cells in a window
   640px high (probes `create/calendar`, `create/size-1024-calendar`).
 - **The refusal line** (Phase 64): one part, `data-part="reason"` with
-  `data-tone="fail"`, announced when it comes; under the input of the idea window,
-  above the buttons of the create and edit windows. The board has no drawing of it.
+  `data-tone="fail"`, announced when it comes: the `!` icon and the text in the danger
+  colour, no band, as the account window's failure line; right under the input of the idea
+  window, right above the buttons of the create and edit windows, outside the fields that
+  scroll (proposal `create/refused-idea`, `create/refused`).
 - **The two questions:** the question before text is lost (Phase 64) is an alert
   (`data-tone="stop"`; probe `create/esc-confirm`), one part whose words its window
-  gives, quick add's own question included; the deadline question (Phase 65) an alert
+  gives, quick add's own question included, the button that stays always 취소 (proposal
+  `options/b4-discard`, `create/edit-node-esc`); the deadline question (Phase 65) an alert
   (`data-tone="caution"`, 480px, a box with both dates; probe `create/due-conflict`). The
   task window, the Calendar and the breadcrumb keep today's deadline question
   until their phases (Phase 57 mi-9).
 - **The idea window:** `data-surface="window"` in the launcher's place and width,
   with a veil, which the launcher does not have (probe `create/scratch`).
-- Not drawn on the board: a project's edit window, the refusal line, a full parent
-  and the 2×2 default icon. They follow the proposals that the user chooses in the
-  board repository (PLANNING_STANDARD §5.4, "Proposals for what the board lacks").
+- **A project's edit window:** the create window's fields for a project in the same order,
+  프로젝트 수정 in place of the toggle (proposal `create/edit-node`).
+- **The moved toast:** the created toast's look (proposal `toast/moved`).
+- The proposals are compared by eye, not by the tool (PLANNING_STANDARD §5.4, "Proposals
+  for what the board lacks"). Where an older scene shows 종일 as a button, 이어서 작성, 에
+  after a parent's name or 현재 at the right end, the proposals win.
 
 **Project icons (from Phase 64).** The default theme draws its own 37 icons, taken
 from the board as assets (`CLAUDE.md` References; mockup DECISION "Node icons"), and
-the 2×2 default (`Cells`), which the phase draws and the user chooses on a rendered
-sheet. One component draws a project's icon from its stored name: a line in
+the 2×2 default (`Cells`): the proposal B, one board divided into four with one item in one
+cell (user, 2026-12-24; `b` in the proposals' `src/icons/cells-candidates.tsx`). One component draws a project's icon from its stored name: a line in
 `currentColor`, a face in the project's colour; a name that has no drawing shows
 Folder. The launcher and the parent list use it from Phase 64, the create and edit
 windows from Phase 65; the cards take it in the card family phase and the other
@@ -506,7 +520,14 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--launcher-width`, `--launcher-top`, `--launcher-max-height`, `--launcher-input-height`, `--launcher-footer-height`, `--launcher-*-padding`, `--launcher-footer-gap` | The launcher window: its box, its distance from the top, its tallest, and its three parts; radius and shadow are the dialog's | 640px, 12vh, 560px, 56px, 40px; input `0 14px 0 18px`, heading `8px 10px 4px`, the no-match line `10px 16px 5px`, footer `0 18px`, 16px | probe `launcher/open`, `launcher/typing`, `launcher/create` (Task 292) | |
 | `--launcher-input-size`, `-leading`, `-weight` | Its input text; the placeholder in `--placeholder-fg` | 17 / 24 / 500 | probe `launcher/open` (the board's `#a5a399` placeholder is `DP-VIS-01` 1's) | |
 | `--row-height`, `--row-padding-x`, `--row-radius`, `--row-gap`, `--row-icon-size`, `--row-end-max-width` | Result row (`data-part="row"`); its title is the field text, its place and reason the reason text; selected, `--accent` with the selection edge; the path, place or reason takes at most the last value, and a long title is cut first | 38px, 10px, 6px, 10px, 18px, 55% | probe `launcher/open`, `launcher/find`, `launcher/dim-deep`; the last not drawn | |
-| `--row-tile-size`, `--row-tile-radius` | A project's icon tile: its colour at 35 % on the surface, the ink edge | 24px, 5px | probe `launcher/open`; the share derived, since the board has its own project colours | |
+| `--row-tile-size`, `--row-tile-radius` | A project's icon tile: its colour at `--node-color-share` on the surface, the ink edge | 24px, 5px | probe `launcher/open` | |
+| `--node-color-1` to `--node-color-8` | The eight project colours; an element's `data-c` gives its number, and with it `--project-color` | `#e08a6c`, `#6fae7c`, `#b79ad0`, `#e3c256`, `#6aa9c7`, `#e39ab4`, `#e2a25c`, `#9ab868` | probe `create/node-new`; inventory "Node colours" (Task 301) | |
+| `--node-color-share` | A project's colour in a tile and in an icon's face (mixed in OKLab) | 42 % | probe `launcher/open` (Task 301; 35 % before, derived for the old colours) | |
+| `--icon-face`, `--icon-paper`, `--icon-dark` | An icon's three faces: under the project's colour, and alone where there is none, as in the picker; paper; dark. Its line is `currentColor` | `#dedad0`, `#fdfdfb`, `#4b4a45` | probe `create/node-icon` (Task 301) | |
+| `--glyph-size`, `--glyph-gap`, `--glyph-radius`, `--glyph-icon-size` | A cell of the icon picker (`data-part="glyph"`): hot on `--accent`, chosen in the selection colours with their edge | 38px, 4px, 6px, 24px | probe `create/node-icon` (Task 301) | |
+| `--picker-padding`, `--picker-foot-gap`, `--picker-foot-padding`, `--picker-foot-size`, `-leading`, `-weight`, `--picker-key-gap` | The picker around its cells, and its foot with the name and the key chips | 10px, 8px, 8px 2px 0, 12.5 / 16.25 / 700, 3px | probe `create/node-icon` (Task 301) | |
+| `--idea-footer-height`, `--idea-reason-gap`, `--idea-reason-padding` | The idea window (`data-kind="idea"`): the launcher's frame, line and foot, the foot 2px lower; its refusal line between them | 38px, 11px, 10px 18px | probe `create/scratch`, proposal `create/refused-idea` (Task 302) | |
+| `--reason-line-size`, `-leading`, `-weight`, `--reason-line-icon-size`, `--reason-line-gap` | The refusal line (`data-part="reason"` with `data-tone="fail"`), in `--destructive` | 13 / 18.85 / 600, 16px, 7px | proposals `create/refused`, `options/b4-refusal` A (Task 302) | |
 | `--row-path-weight`, `--row-strong-weight`, `--row-place-icon-size` | The path's weight; a place's name and the kind in an add row; the home icon | 400, 700, 12px | probe `launcher/find`, `launcher/outside` | |
 | `--row-more-height`, `--row-more-size`, `-leading`, `-weight` | The row that shows the rest of a group, in `--muted-foreground` | 32px, 13 / 16.9 / 600 | probe `launcher/typing` | |
 | `--search-mark-radius`, `--search-mark-spread` | A match's corners, and how far its colour goes past the letters | 2px, 1px | probe `launcher/find` | |
@@ -543,8 +564,8 @@ owner phase writes its values here.
 
 | Setting | Values | Differs in | Owner phase |
 |---|---|---|---|
-| Toast place | top-left of the working area / bottom-centre notice window | retro-mac | `--toast-place`: Default `top-left` (Task 285), read by `use-toast-place.ts` when the theme changes; a missing or unknown value is Default's. retro-mac's value in its skin phase |
-| Project icon set | the theme's own drawings / Lucide's icons in the theme's strokes / its own pixel drawings | Ink, neumorphism, claymorphism (Lucide), retro-mac (pixel) | Phase 64 writes Default's (its own drawings) with the icon component; each skin phase its theme's |
+| Toast place | top-left of the working area / bottom-centre notice window | retro-mac | `--toast-place`: Default `top-left` (Task 285), read by `use-theme-setting.ts` when the theme changes; a missing or unknown value is Default's. retro-mac's value in its skin phase |
+| Project icon set | the theme's own drawings / Lucide's icons in the theme's strokes / its own pixel drawings | Ink, neumorphism, claymorphism (Lucide), retro-mac (pixel) | `--project-icon-set`: Default `drawn` (Task 301), read by `use-theme-setting.ts` once for every icon and again when the theme changes; a missing or unknown value is Default's. Each skin phase writes its theme's |
 | Path presentation | breadcrumb bar / stack of parent windows whose title bars take breadcrumb drops | retro-mac | the breadcrumb (state screens) phase; retro-mac's value in its skin phase |
 | Navigation shell | icon rail / labelled sidebar / desktop with a menu bar | Ink, retro-mac | the sidebar phase; retro-mac's menu bar needs the read-only one-component-tree check before its skin phase is planned |
 | Favorites overflow | drawer / folder | retro-mac | the sidebar phase; retro-mac's value in its skin phase |
@@ -570,14 +591,15 @@ the "Toast place" setting), `switch` is `data-part="seg"` (user, 2026-12-14,
 | `data-tone` | `stop` `caution` `note` (alert); `fail` (toast, and from Phase 64 the reason line of a refusal) |
 | `data-kind` | surfaces `launcher` `create` `task` `layer` `calendar` `calendar-list` `tour` `theme` `guide` `account` `place` `loading`; tags `node` `bit` `new`; wells `node` `bit`; chips `action` `title`; `tree` |
 | States (present = on) | `data-hot` `data-pressed` `data-focus` `data-disabled` `data-busy` `data-invalid` `data-checked` `data-selected` `data-dim` `data-staged` `data-small` `data-more` `data-done` `data-new` `data-dragging` `data-active` (the focused pane) `data-today` `data-on` `data-paused` (the line timer) |
-| Others | `data-urgency` (values set by the card family phase), `data-tail` (`left` `up` `down` `right`), `data-s` (`ok` `warn` `fail`), `data-sidebar-zone` (`a` `b` `c`), `data-sidebar-key`, `data-sort`, `data-c` (Node colour index) |
+| Others | `data-urgency` (values set by the card family phase), `data-tail` (`left` `up` `down` `right`), `data-s` (`ok` `warn` `fail`), `data-sidebar-zone` (`a` `b` `c`), `data-sidebar-key`, `data-sort`, `data-c` (the number of a project's colour, 1 to 8), `data-face` (`color` `paper` `dark`) and `data-line` (`paper`) inside a project icon |
 
 Phase 57 gives the tier-1 parts it restyles their slots: button, field and
 reason, dialog and alert, menu (item, reason), toast (close), tooltip
 (balloon), loader. The popover takes the new tokens only; its surface name
 comes with its first composite user. Check, radio and count have no shared part in the
-code; each gets its slots when its first user builds it (check and radio the create
-and edit windows of Phase 65, count the sidebar phase), `glyph` and `swatch`, which
+code; each gets its slots when its first user builds it (radio the create
+and edit windows of Phase 65, count the sidebar phase, check a later phase, since the
+windows have no 종일 button; user, 2026-12-24), `glyph` and `swatch`, which
 the kits left unnamed, come with Phases 64 and 65, and the toast's `timer` slot comes with the line
 timer in the menus phase (Phase 60), with the card's `more` slot. The Inbox `data-triage-role` and
 `data-triage-state` bindings stay until the 아이디어 phase maps them.
@@ -2145,7 +2167,7 @@ were placeholders; implementation uses the providers' official marks.
 | Connection badge (SA-2) | `data-app-role="account-badge"` has the shape of the existing Inbox count badge: `absolute -top-1 -right-1 z-10 flex h-4 min-w-4 translate-x-[25%] -translate-y-[25%] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold leading-none ring-2 ring-background`. Unstable (`data-connection-state="unstable"`): the glyph `!`, `background: hsl(var(--status-warning-surface))`, `color: hsl(var(--status-warning))`, plus an inner 1px `hsl(var(--status-warning-border))` edge (an inset `box-shadow` kept beside the ring). Offline (`"offline"`): Lucide `wifi-off` at 10px with the same treatment in `--status-error-*`. No badge in the normal state. The sentence is a tooltip in the FB-4 look, to the right of the icon, 8px away. |
 | Loading screen (SA-3) | The frame (below) holds no card: on the shell background, centred, the title `Loading your grid…` at `text-xl font-semibold` with the app loader (`--status-icon-size: 28px`) 12px below it. The loader is named by that title (`aria-labelledby`) and the frame is exposed as busy. It covers the sidebar and appears after `DISPLAY_DELAY_MS`. |
 | App-level frame (SA-4) | Adjusted to option C, "text block on the background" (user, 2026-10-26, Task 225; Task 242 had chosen the confirmation-dialog card). The frame is the shell background (`data-triage-role="shell-background"`, so each theme's desktop or page surface shows) over the whole window, sidebar included, with no card, no overlay and no `!` mark: one centred block `grid gap-3 text-center` with `max-width: 440px` and `justify-items: center`, holding the title (`text-xl font-semibold`), the reason line (`text-sm text-muted-foreground`) and the actions (`flex flex-wrap justify-center gap-2 pt-1`) of the SPEC screen. It needs no per-theme surface work: each theme shows only its own shell background behind the text. Buttons use the existing button variants: `Retry` and `Continue as guest` are `default`; `Sign in with GitHub` and `Sign in with Google` are `outline`. The security-check screen holds the Turnstile widget, 300×65, centred below the title. The narrow-window notice (SA-5) takes this look, laid over the app; the guest and account modal (SA-6) keeps the Scratch Trash dialog card. |
-| Narrow-window notice (SA-5) | Laid over the mounted, `inert` app, above every app layer (the highest is the Scratch modal, `z-[400]`): the SA-4 frame as an opaque full-window surface, with the title and the SPEC sentence and no actions (user, 2026-11-01). `inert` covers every child of `body` except the notice, portalled dialogs and popovers and the Turnstile host included. The app stays mounted behind it and is not visible. |
+| Narrow-window notice (SA-5) | Laid over the mounted, `inert` app, above every app layer (the highest are the restoring screen and the deletion-grace dialog, `z-[450]`): the SA-4 frame as an opaque full-window surface, with the title and the SPEC sentence and no actions (user, 2026-11-01). `inert` covers every child of `body` except the notice, portalled dialogs and popovers and the Turnstile host included. The app stays mounted behind it and is not visible. |
 | Guest and account modal (SA-6) | The Scratch Trash dialog (`AlertDialogContent` with the app's confirmation classes and its overlay) as the frame. Guest: the title `You're browsing as a guest`; the two sentences as description paragraphs; then a `border-t pt-4` block with `Sign in with GitHub` and `Sign in with Google` as `outline` buttons side by side (`gap-2`, wrapping) and the privacy note below them in `text-xs text-muted-foreground` with line-height 1.5. The inline sign-in error is the dialog's existing state line (`role="status"`, `min-h-5 text-sm font-medium`). Account: the account name as the title; a `border-t pt-4` row with `Delete account` on the left (`outline` plus `border-destructive/50 text-destructive`) and `Sign out` on the right (`outline`). `Delete account` opens the existing confirmation pattern: `Cancel` (`outline`) and `Delete account` (`destructive`). |
 
 ### Decision prerequisite — `DP-SAAS-01`
@@ -2174,7 +2196,7 @@ reuses a realized shape, so no theme needs a new one.
 | Running motion (BK-3, R3) | The cloud path stays still; the arrow's two paths, drawn as one group, rise about 4px from below while fading in and fade out at the top, in a 1.5 s ease-in-out loop. No rotation; the button keeps its size and place. Under `prefers-reduced-motion` the loop stops and a still dot in `hsl(var(--primary))` shows in the BK-2 slot. A BK-2 dot wins over the motion |
 | Status lamp (BK-4) | In the dialog's status line (the restoring screen's step markers are BK-6's own, Task 262): a small dot in `hsl(var(--primary))` that slowly fades in and out while running (no spinner); still under reduced motion. Green, yellow, gray and red use the F15 status tokens ([Feedback Status Surfaces](#feedback-status-surfaces)) beside their text |
 | Dialog (BK-5) | `data-app-role="backup-dialog"` in the SA-6 frame (the Scratch Trash dialog card and overlay, which `retro-mac` and `neumorphism` already restyle). Guest: title, description paragraphs, the `border-t pt-4` sign-in block of SA-6. Account: the status line as the dialog's state line (`role="status"`, `min-h-5 text-sm font-medium`), then a `border-t pt-4` row with `Restore…` (`outline`, Phase 53) on the left and `Back Up Now` (`default`) on the right (this row's layout was proposed at promotion, 2026-11-05, and confirmed by the user at Task 258's check, 2026-11-06), the privacy note below in `text-xs text-muted-foreground` with line-height 1.5, and `Close`. The backup list and the restore confirmation replace the body inside the same card. Not a popover |
-| Restoring screen (BK-6) | The app stays mounted and `inert` behind the existing modal overlay (`bg-background/80 backdrop-blur-sm`, as the Bit popup and Scratch modal); over it the SA-6 card holds the title, the line and the three steps. One 16px marker slot serves every state (user's choice A on the option sheet, Task 262, 2026-11-08): an outline circle (2px, `currentColor` at 25% opacity) while pending, the F03 loader (`StatusIcon`, `--status-icon-size: 16px`, in `hsl(var(--foreground))` inside the restoring screen only, so it stands out from the pending circle; the one rotation DESIGN_TOKENS allows, still under reduced motion) while current, a check once reached. The way-out line uses the same slot: the loader while reading or finishing, the F-status problem icon on a failed read. The BK-4 lamp stays in the dialog's status line only. No progress bar or percentage |
+| Restoring screen (BK-6) | The app stays mounted and `inert` behind the existing modal overlay (`bg-background/80 backdrop-blur-sm`, as the Bit popup); over it the SA-6 card holds the title, the line and the three steps. One 16px marker slot serves every state (user's choice A on the option sheet, Task 262, 2026-11-08): an outline circle (2px, `currentColor` at 25% opacity) while pending, the F03 loader (`StatusIcon`, `--status-icon-size: 16px`, in `hsl(var(--foreground))` inside the restoring screen only, so it stands out from the pending circle; the one rotation DESIGN_TOKENS allows, still under reduced motion) while current, a check once reached. The way-out line uses the same slot: the loader while reading or finishing, the F-status problem icon on a failed read. The BK-4 lamp stays in the dialog's status line only. No progress bar or percentage |
 | Deletion-grace dialog (BK-7) | The BK-6 overlay over the empty app frame, with the SA-6 card: title, the deadline line, the countdown (`font-mono`, `aria-hidden`) with `left to cancel`, then `Cancel deletion` (`default`, first) and `Continue as guest` (`outline`) |
 
 | Field | Value |

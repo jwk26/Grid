@@ -10,6 +10,7 @@ const openLauncherMock = vi.hoisted(() => vi.fn());
 const setColorThemeMock = vi.hoisted(() => vi.fn());
 const useInboxMock = vi.hoisted(() => vi.fn());
 const departureState = vi.hoisted(() => ({
+  cancelWaiting: vi.fn(),
   focus: vi.fn(),
   destination: null as null | {
     focus?: () => void;
@@ -28,6 +29,7 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/hooks/use-triage-departure", () => ({
   captureTriageRouteFocus: vi.fn(() => departureState.focus),
+  cancelWaitingTriageDeparture: departureState.cancelWaiting,
   requestActiveTriageDeparture: departureState.requestDeparture,
   useTriageRouteFocusHandoff: vi.fn(),
 }));
@@ -258,6 +260,14 @@ describe("Sidebar", () => {
       expect(home.closest("aside")?.querySelector("button")).toBe(home);
       unmount();
     }
+  });
+
+  it("gives up a way out that waits, when the page on screen is pressed", () => {
+    usePathnameMock.mockReturnValue("/");
+    render(<Sidebar />);
+    fireEvent.click(screen.getByRole("button", { name: "Home" }));
+    expect(departureState.cancelWaiting).toHaveBeenCalledOnce();
+    expect(departureState.requestDeparture).not.toHaveBeenCalled();
   });
 
   it("marks Home as the current page only on L0", () => {

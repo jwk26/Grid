@@ -55,7 +55,6 @@ import {
 import { isIdeaLive, registerIdeaOpener } from "@/hooks/use-open-idea";
 import { useInbox } from "@/hooks/use-inbox";
 import {
-  leaveInlineEditor,
   registerActiveTriageDeparture,
   TriageDepartureContext,
   useTriageDeparture,
@@ -88,6 +87,7 @@ import {
 import type { RepositoryOperationStatus } from "@/lib/db/schema";
 import { cn } from "@/lib/utils";
 import { useTriagePreferencesStore } from "@/stores/triage-preferences-store";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useTriageStore } from "@/stores/triage-store";
 import type { ExternalScratchRemovalState } from "@/stores/triage-store";
 import type { Node } from "@/types";
@@ -331,14 +331,20 @@ function ExternalScratchRemovalTransition({
     });
   }, [onFinish]);
 
-  useLayoutEffect(() => {
+  // A window over the page (the idea window, a create dialog, a question of either) has the focus and hides the
+  // panel: until it is closed the panel takes nothing and its time stands still.
+  const isCovered = useQuickCaptureStore((state) => state.activeOverlay === "scratch" || state.createDialog !== null);
+
+  // An effect, after the one that ends the window's hold on the focus.
+  useEffect(() => {
+    if (isCovered) return;
     const initialFocus =
       drafts.length > 0
         ? copyRefs.current.get(drafts[0]!.id) ?? null
         : pauseRef.current;
     lastFocusedRef.current = initialFocus;
     initialFocus?.focus();
-  }, [drafts]);
+  }, [drafts, isCovered]);
 
   useEffect(() => {
     return useTriageStore.subscribe((state, previousState) => {
@@ -359,6 +365,7 @@ function ExternalScratchRemovalTransition({
   }, [removal.scratchId]);
 
   useEffect(() => {
+    if (isCovered) return;
     const containFocus = (event: globalThis.FocusEvent) => {
       if (
         !(event.target instanceof globalThis.Node) ||
@@ -370,7 +377,7 @@ function ExternalScratchRemovalTransition({
     };
     document.addEventListener("focusin", containFocus);
     return () => document.removeEventListener("focusin", containFocus);
-  }, []);
+  }, [isCovered]);
 
   useEffect(() => {
     if (destinationKeyRef.current === "") {
@@ -410,7 +417,7 @@ function ExternalScratchRemovalTransition({
   }, [destinationKey, destinationTitle, paused, removal]);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || isCovered) return;
     const startedAt = Date.now();
     const startingRemaining = remainingRef.current;
     runningStartedAtRef.current = startedAt;
@@ -428,7 +435,7 @@ function ExternalScratchRemovalTransition({
       window.clearInterval(timer);
       runningStartedAtRef.current = null;
     };
-  }, [destinationKey, paused, requestFinish]);
+  }, [destinationKey, isCovered, paused, requestFinish]);
 
   const handlePause = () => {
     if (!paused && runningStartedAtRef.current !== null) {
@@ -676,11 +683,11 @@ export function TriageWorkspace({ node }: { node: Node }) {
     (state) => state.externalScratchRemoval,
   );
   const selectedScratchId = useTriageStore((state) => state.selectedScratchId);
-  const titleBlockerHandle = useMemo(() => {
-    // Scope the producer to the same selected-Scratch lifetime as BreakdownPanel.
-    void selectedScratchId;
-    return createScratchTitleBlockerHandle();
-  }, [selectedScratchId]);
+  // Scope the producer to the same selected-Scratch lifetime as BreakdownPanel.
+  const titleBlockerHandle = useMemo(
+    () => createScratchTitleBlockerHandle(selectedScratchId),
+    [selectedScratchId],
+  );
   const titleBlocker = useSyncExternalStore(
     titleBlockerHandle.subscribe,
     titleBlockerHandle.getSnapshot,
@@ -940,17 +947,27 @@ export function TriageWorkspace({ node }: { node: Node }) {
   // An idea opened by 보기 or the launcher: what a press on its row does.
   const openIdea = useCallback(
     (id: string) => {
-      if (!leaveInlineEditor() || operationLock.isLocked() || departure.pendingDestination !== null) return "blocked";
+      if (departure.pendingDestination !== null) return "blocked";
       // While a removal is told the Pool is inert.
       if (useTriageStore.getState().externalScratchRemoval !== null) return "blocked";
-      const show = () => {
+      const show = (options?: { keepsFocus: boolean }) => {
         selectScratch(id);
-        setScratchReveal(id, true);
+        setScratchReveal(id, options?.keepsFocus !== true);
       };
       if (useTriageStore.getState().selectedScratchId !== id) {
-        return departure.requestDeparture({ id, kind: "scratch", perform: show });
+        return departure.requestDeparture({
+          id,
+          isGone: () => !useTriageStore.getState().scratchPoolActiveIds.includes(id),
+          kind: "scratch",
+          perform: show,
+        });
       }
-      setScratchReveal(id, true);
+      // Here already: only the editor is left, and an Add draft stays as it is.
+      const reveal = () => setScratchReveal(id, true);
+      const left = departure.leaveOpenEditor(reveal);
+      if (left === "waiting" || left === "stopped") return "decision-required";
+      if (left === "held" || operationLock.isLocked()) return "blocked";
+      reveal();
       return "performed";
     },
     [departure, operationLock, selectScratch, setScratchReveal],

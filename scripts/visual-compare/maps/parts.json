@@ -508,6 +508,46 @@
       "widths": [
         "1920x960"
       ]
+    },
+    "icons-picker": {
+      "board": "#/create/default/node-icon",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/dev/parts/icons",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "picker",
+        "picker-glyph",
+        "picker-drawing",
+        "picker-foot",
+        "picker-foot-name",
+        "picker-key"
+      ]
+    },
+    "icons-tile": {
+      "board": "#/launcher/default/open",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/dev/parts/icons",
+      "origin": {
+        "board": "self",
+        "main": "self"
+      },
+      "entries": [
+        "icon-tile",
+        "icon-tile-drawing"
+      ]
     }
   },
   "entries": [
@@ -1690,6 +1730,122 @@
       },
       "main": {
         "selector": "[role=separator]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "picker",
+      "kind": "chrome",
+      "board": {
+        "selector": ".cr-icons",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=icon-picker-chosen]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "picker-glyph",
+      "kind": "chrome",
+      "board": {
+        "selector": ".cr-icon",
+        "key": "attr:aria-label"
+      },
+      "main": {
+        "selector": "[data-specimen=icon-picker-chosen] [data-part=glyph]",
+        "key": "attr:aria-label",
+        "keyMap": {
+          "기본": "Cells",
+          "폴더": "기본"
+        }
+      }
+    },
+    {
+      "name": "picker-drawing",
+      "kind": "chrome",
+      "parent": "picker-glyph",
+      "board": {
+        "selector": "svg",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "svg",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "picker-foot",
+      "kind": "chrome",
+      "board": {
+        "selector": ".cr-icon-foot",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=icon-picker-chosen] [data-slot=icon-picker-foot]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "picker-foot-name",
+      "kind": "chrome",
+      "parent": "picker-foot",
+      "text": "data",
+      "board": {
+        "selector": ".cr-icon-foot > span",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=icon-picker-foot] > span",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "picker-key",
+      "kind": "chrome",
+      "parent": "picker-foot",
+      "compareText": true,
+      "board": {
+        "selector": ".cr-icon-keys kbd",
+        "key": "order"
+      },
+      "main": {
+        "selector": "kbd",
+        "key": "order"
+      }
+    },
+    {
+      "name": "icon-tile",
+      "kind": "chrome",
+      "board": {
+        "selector": ".ck-tile",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-specimen=color-7] [data-slot=row-tile]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "icon-tile-drawing",
+      "kind": "chrome",
+      "parent": "icon-tile",
+      "board": {
+        "selector": "svg",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "svg",
         "key": "fixed",
         "limit": 1
       }

@@ -354,6 +354,13 @@
   --launcher-footer-height: 40px;
   --launcher-footer-padding: 0 18px;
   --launcher-footer-gap: 16px;
+  --idea-footer-height: 38px; /* probe create/scratch (Task 302) */
+  /* The refusal line; proposals create/refused, create/refused-idea (Task 302) */
+  --reason-line-size: 13px; --reason-line-leading: 18.85px; --reason-line-weight: 600;
+  --reason-line-icon-size: 16px;
+  --reason-line-gap: 7px;
+  --idea-reason-gap: 11px;
+  --idea-reason-padding: 10px 18px;
   --row-height: 38px;
   --row-padding-x: 10px;
   --row-radius: 6px;
@@ -361,6 +368,29 @@
   --row-icon-size: 18px;
   --row-tile-size: 24px;
   --row-tile-radius: 5px;
+  /* The eight project colours, in the order of create/node-new (Task 301); the same as COLOR_PALETTE. */
+  --node-color-1: 15.5 65.2% 65.1%; /* #e08a6c */
+  --node-color-2: 132.4 28% 55.9%; /* #6fae7c */
+  --node-color-3: 272.2 36.5% 71%; /* #b79ad0 */
+  --node-color-4: 46 71.6% 61.4%; /* #e3c256 */
+  --node-color-5: 199.4 45.4% 59.8%; /* #6aa9c7 */
+  --node-color-6: 338.6 56.6% 74.7%; /* #e39ab4 */
+  --node-color-7: 31.3 69.8% 62.4%; /* #e2a25c */
+  --node-color-8: 82.5 36% 56.5%; /* #9ab868 */
+  --node-color-share: 42%; /* of a project's colour in a tile and in an icon's face; probe launcher/open (Task 301) */
+  --icon-face: 42.9 17.5% 84.3%; /* #dedad0, an icon's face without a colour; probe create/node-icon (Task 301) */
+  --icon-paper: 60 33.3% 98.8%; /* #fdfdfb */
+  --icon-dark: 50 4.2% 28.2%; /* #4b4a45 */
+  /* The icon picker; probe create/node-icon (Task 301) */
+  --glyph-size: 38px;
+  --glyph-gap: 4px;
+  --glyph-radius: 6px;
+  --glyph-icon-size: 24px;
+  --picker-padding: 10px;
+  --picker-foot-gap: 8px;
+  --picker-foot-padding: 8px 2px 0;
+  --picker-foot-size: 12.5px; --picker-foot-leading: 16.25px; --picker-foot-weight: 700;
+  --picker-key-gap: 3px;
   --row-path-weight: 400;
   --row-end-max-width: 55%;
   --row-more-height: 32px;
@@ -417,8 +447,10 @@
   --timer-height: 3px; /* the line timer; probe trash/restored (Task 285) */
   --timer-radius: var(--pill-radius); /* probe trash/restored (Task 285) */
   --timer-track-opacity: 16%; /* the track, in the text colour; probe trash/restored (Task 285) */
-  /* Theme presentation setting "Toast place" (DESIGN_TOKENS; Task 285), read by use-toast-place.ts. */
+  /* Theme presentation setting "Toast place" (DESIGN_TOKENS; Task 285), read by use-theme-setting.ts. */
   --toast-place: top-left;
+  /* Theme presentation setting "Project icon set" (DESIGN_TOKENS; Task 301), read by use-theme-setting.ts. */
+  --project-icon-set: drawn;
   --toast-mark-weight: 800; /* the `!` icon of a warning or failure, today's (Task 282) */
   /* The ink toast for every kind (Task 279 Q4 A); read by the toast part (Task 282). */
   --toast-surface: var(--foreground);

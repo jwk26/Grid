@@ -123,9 +123,10 @@ vi.mock("@/hooks/use-explorer-remote-status", () => ({
   useExplorerRemoteStatus: useExplorerRemoteStatusMock,
 }));
 
-vi.mock("@/hooks/use-grid-explorer-search", () => ({
-  useGridExplorerSearch: () => explorerSearchState,
-}));
+vi.mock("@/hooks/use-grid-explorer-search", async () => {
+  const { copyOnChange } = await import("@/hooks/fake-hook-test-utils");
+  return { useGridExplorerSearch: copyOnChange(explorerSearchState) };
+});
 
 const departureState = vi.hoisted(() => ({
   destination: null as null | {
@@ -1484,7 +1485,7 @@ describe("HierarchyExplorer Task 156 ordinary-card Undo", () => {
         return true;
       },
     };
-    const titleBlocker = createScratchTitleBlockerHandle();
+    const titleBlocker = createScratchTitleBlockerHandle("scratch-1");
     const view = render(
       <TriageOperationLockContext.Provider value={operationLock}>
         <ScratchTitleBlockerContext.Provider value={titleBlocker}>
@@ -1627,7 +1628,7 @@ describe("HierarchyExplorer Task 156 ordinary-card Undo", () => {
       explorerPathIds: [target.id],
       explorerOpenColumnIds: ["home", target.id],
     });
-    const titleBlocker = createScratchTitleBlockerHandle();
+    const titleBlocker = createScratchTitleBlockerHandle("scratch-1");
     titleBlocker.setSnapshot("conflicted");
     let activeOperation: { kind: "undo"; operationId: string } | null = null;
     const operationLock: TriageOperationLock = {

@@ -27,7 +27,7 @@ vi.mock("@/hooks/use-triage-operation-lock", () => ({
   useTriageOperationLockContext: () => ({ activeOperation: null, isLocked: () => false }),
 }));
 vi.mock("@/hooks/use-triage-departure", () => ({
-  useTriageDepartureContext: () => ({ pendingDestination: null, registerAddDraftOwner: () => () => {}, setAddDraft: vi.fn(), requestDeparture: (destination: {perform: () => void; focus?: () => void}) => { destination.perform(); destination.focus?.(); } }),
+  useTriageDepartureContext: () => ({ pendingDestination: null, registerAddDraftOwner: () => () => {}, registerOpenEditor: () => () => {}, setAddDraft: vi.fn(), requestDeparture: (destination: {perform: () => void; focus?: () => void}) => { destination.perform(); destination.focus?.(); } }),
 }));
 
 const l2 = vi.hoisted(() => ({ stagedIds: new Set<string>() }));

@@ -13,6 +13,7 @@ import {
   useTriageRouteFocusHandoff,
   useTriageDeparture,
 } from "./use-triage-departure";
+import { useTriageStore } from "@/stores/triage-store";
 import type { TriageDepartureController } from "./use-triage-departure";
 
 function renderDeparture() {
@@ -75,6 +76,31 @@ describe("useTriageDeparture", () => {
     expect(perform).toHaveBeenCalledOnce();
     expect(focus).toHaveBeenCalledOnce();
     expect(result.current.departure.pendingDestination).toBeNull();
+  });
+
+  it("does not go on after a save once a removal is told", () => {
+    const perform = vi.fn();
+    const { result } = renderDeparture();
+    let goOn = () => {};
+    act(() => {
+      result.current.departure.registerOpenEditor({
+        cancelWaiting: vi.fn(),
+        hasTypedText: () => true,
+        leave: (then) => {
+          goOn = then;
+          return "waiting";
+        },
+      });
+      expect(result.current.departure.requestDeparture({ id: "scratch-2", kind: "scratch", perform })).toBe("decision-required");
+    });
+    useTriageStore.setState({
+      externalScratchRemoval: { scratchId: "scratch-1", lifecycle: null, destinationId: null, destinationKind: "inbox-empty", removalOrder: [] },
+    });
+    act(() => goOn());
+    expect(perform).not.toHaveBeenCalled();
+    useTriageStore.setState({ externalScratchRemoval: null });
+    act(() => goOn());
+    expect(perform).toHaveBeenCalledOnce();
   });
 
   it("replaces a pending destination and discards only the Add draft before moving once", () => {

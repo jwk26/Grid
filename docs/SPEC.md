@@ -195,6 +195,8 @@ and the question before text is lost that the next windows reuse; a new project
 gets one of eight colours, and the project icons come in. Phase 65 (app, after
 both): one window creates and edits projects and tasks
 ([Create and edit windows](#create-and-edit-windows-modal--not-a-route-from-phase-65)).
+What the board does not draw, and its words, the user chose on proposals (2026-12-24;
+DECISION "Visual stage bundle 4", "Chosen on the proposals").
 Until a task lands, the code keeps today's behavior.
 
 ## Inbox/Triage SPEC Approval Receipt
@@ -341,7 +343,7 @@ Until a task lands, the code keeps today's behavior.
 
 **System Node surfaces:** Not new routes. The Inbox and Archive View system Nodes use `/grid/[nodeId]`; `GridRuntime` dispatches on `systemRole` to render the Triage workspace or Archive View surface instead of the standard grid.
 
-**Quick Capture entry surface:** Not a route. The `+` entry surface is an anchored popover from the sidebar `+` button, an overlay on the current page, as is the Scratch capture modal.
+**Quick Capture entry surface:** Not a route. The `+` entry surface is an anchored popover from the sidebar `+` button, an overlay on the current page, as is the idea window.
 
 **Create and edit windows:** Not a route. One window over any page, opened by a request ([Create and edit windows](#create-and-edit-windows-modal--not-a-route-from-phase-65)).
 
@@ -384,7 +386,7 @@ Until a task lands, the code keeps today's behavior.
 | `calendar/` | `calendar-view-header.tsx`, `node-pool.tsx`, `items-pool.tsx`, `day-column.tsx`, `compact-bit-item.tsx` | Both calendar views |
 | `layout/` | `sidebar.tsx`, `breadcrumbs.tsx`, `theme-toggle.tsx`, `color-theme-toggle.tsx`, `color-theme-provider.tsx`, `app-theme-provider.tsx` (from Task 278) | All pages |
 | `trash/` | `trash-list.tsx`, `trash-group.tsx`, `trash-confirm.tsx` | Trash page only (but may move to shared if trash preview is added elsewhere) |
-| `quick-capture/` | `entry-surface.tsx`, `scratch-modal.tsx`, `quick-capture-overlays.tsx`, which mounts the idea window and the launcher over every page | Quick Capture `+` surface (Batch 1) |
+| `quick-capture/` | `entry-surface.tsx`, `idea-window.tsx`, `quick-capture-overlays.tsx`, which mounts the idea window and the launcher over every page | Quick Capture `+` surface (Batch 1) |
 | `launcher/` (from Phase 61) | The launcher window, its rows and the parent list | All pages; the parent list also in the create and edit windows from Phase 65 |
 | `triage/` | Current coordinators plus proposed `grid-explorer-search-results.tsx` and placement affordance bodies | Inbox/Triage workspace, system node `inbox`; `triage-workspace.tsx` coordinates composition and operation locks but does not own domain persistence |
 | `archive/` | `archive-view.tsx`, `archive-group.tsx` | Archive View surface, system node `archive_view` (Batch 1) |
@@ -432,11 +434,11 @@ Until a task lands, the code keeps today's behavior.
   would go into that Grid, an open item
   or empty-cell menu, from Phase 61 a quick-add field, and the move
   confirmations); the
-  Scratch capture modal and, from Phase 61, the launcher stay (ST30).
+  idea window and, from Phase 61, the launcher stay (ST30).
   In the launcher the project and task rows are dimmed there. Focus moves to
   `Go to Home` only after those close (and after a Bit popup that closes on
   the same read) and only when no dialog layer is open;
-  an open layer, such as the Scratch modal, keeps its focus. Drops
+  an open layer, such as the idea window, keeps its focus. Drops
   need no change, since nothing on the screen can be
   acted on (ST32). The write functions already refuse a
   parent in Trash or Archive (`parent_inactive`); the screen replaces a Grid
@@ -1146,28 +1148,34 @@ description stays in the task window until the phase that redraws it.
   not among them shows as Folder and is kept until another is chosen.
 - **Colour.** Eight swatches, one Tab stop with arrow keys. A stored colour shows
   as the nearest of the eight and is kept until another is chosen.
-- **Parent.** With a parent the field is one line, "{이름}에 · 변경". 변경 opens the
-  parent list of the launcher in the field's place, the present parent marked 현재;
+- **Parent.** With a parent the field is one line, "{이름} · 변경". 변경 opens the
+  parent list of the launcher in the field's place, the present parent with a tag, 현재,
+  beside its name, in 최근 and in 둘러보기 alike;
   choosing closes it, and `Esc` closes it and changes nothing. After a choice the
   focus goes to the title, its caret at the end, and the key that chose does nothing more
   while it is held, so that a title, `Enter`, a project, `Enter` and `Enter` make the task. Without a parent the
-  list is open from the start and stays, so there `Esc` is the window's. A parent whose Grid is full says 빈 칸이 없어요
-  (메뉴-14).
+  list is open from the start and stays, so there `Esc` is the window's. A chosen parent whose Grid is full (not the one that an
+  edited task is already in) gives the field the danger edge of a title over its limit and one line
+  under it, 빈 칸이 없어요. 다른 프로젝트를 골라 주세요.; the title's `↵ 만들기` is hidden then, and the
+  button is dimmed (Creating and saving). In the list a full project is dimmed with 빈 칸이
+  없어요 (메뉴-14) and cannot be chosen; its `›` still goes in.
 - **Where a project goes** (user, 2026-12-24). A new project has no parent to choose, so
   whenever the Grid it goes into is not the one behind the window, the window says it in
-  one read-only line where a task has its parent: "{이름}에", or 홈에 for Home, without
-  변경. So it always stands on the Calendar, Trash, the Ideas page and Archive (홈에), and
+  one read-only line where a task has its parent: "{이름}", or 홈 for Home, without
+  변경. So it always stands on the Calendar, Trash, the Ideas page and Archive (홈), and
   over any page that a step back brought; it comes and goes with the page and the kind,
   and is absent when the project goes into the Grid in view, and in an edit.
 - **Priority.** One Tab stop with arrow keys.
-- **Deadline.** 오늘 · 일주일 뒤 · the date · the time · 종일 · clear. A date chosen
-  alone is all day. Turning 종일 off asks for the time, and with none given 종일 is on
-  again. 일주일 뒤 (공통-31) is seven days from today. The date picker opens under its
+- **Deadline.** 오늘 · 일주일 뒤 · the date · the time · clear, in a create and an edit
+  alike. There is no 종일 button (user, 2026-12-24): a date chosen alone is all day. Once
+  there is a date, 시간 stands beside it and opens a small window for the time; closed with
+  none given, the day stays all day. 시간 지우기 in that window keeps the date and makes it all
+  day again. 일주일 뒤 (공통-31) is seven days from today. The date picker opens under its
   button or, with no room there, beside the window, never over the title or the
   parent; its weeks start on Sunday.
 
 **A deadline later than the parent's** (SCHEMA Hook 2). When a date, a time or a
-parent is chosen that makes the item later than its parent, a question names both
+parent is chosen, or a time cleared, that makes the item later than its parent, a question names both
 dates, with their times (or 종일) when the day is the same, and asks 상위 프로젝트의 마감일도 함께 늦출까요?. 취소, which has the focus, takes
 back what was just chosen; 상위 마감일 늦추기 keeps it. Nothing is written then:
 만들기 or 저장 writes the item and the parent's deadline in one call. A time asks once it is
@@ -1194,14 +1202,16 @@ has been sent, and the answer is told by its toast, as today:
 - **Done:** it closes, and the focus goes back as [Item menus and Grid
   keyboard](#item-menus-and-grid-keyboard-from-phase-60) says. A create has its toast
   ([Toasts](#toasts)).
-- **Refused:** the refusal line, here above the buttons, says why, and everything typed stays
+- **Refused:** the refusal line, here right above the buttons and outside the fields that
+  scroll, says why, and everything typed stays
   ([Feedback copy](#feedback-copy)).
 - **No answer, and the refetch did not settle it:** the line says that it could not
   be confirmed whether it was saved (the words of 알림-16), never "try again", since
   the item may be there (Phase 61 mi-5).
 - **Offline:** nothing is sent, the offline toast shows and the window stays.
 
-**Editing.** Only what was changed here is sent, so a value changed in another tab
+**Editing.** A project's fields stand in the order of its create window: 제목 · 아이콘 · 색 ·
+마감일. Only what was changed here is sent, so a value changed in another tab
 meanwhile is not written back (Phase 60 mi-35); with nothing changed 저장 closes the
 window and writes nothing. A project's date moved before those of tasks inside it is
 saved without a question, as in the Edit Node dialog; the breadcrumb's date goes on
@@ -1214,9 +1224,9 @@ window's part), and `Esc` closes an open
 picker, question or parent list opened by 변경 first. It asks when something that could have been
 saved would be lost: in a create a title with text in it, one filled in by the
 launcher too; in an edit any value that differs from what it was at opening. The
-question (만들기-6 and 만들기-38 for a task; the words for a project and for an edit,
-where 버릴까요 could read as a deletion, are set with the user) has 이어서 작성, which
-has the focus, and 지우기.
+question says what is thrown away ([Feedback copy](#feedback-copy)) and has 취소, which
+has the focus and returns to the window, and 지우기, or 버리기 in an edit, where the item
+itself stays (user, 2026-12-24).
 
 - 열기 or 보기 pressed on a toast asks the same, then goes or stays (Phase 61 mi-8).
 - **The page under it changes** (a step back in the history, a task window under it
@@ -1261,12 +1271,13 @@ the Explorer search navigate to the general Grid route.
 - **Structure:** Two intent groups — **Ideas** (Scratch) and **Create** (Node, Bit). Scratch is the primary action by position. The surface may show an optional surface-level `Cmd+K` launcher hint; the Scratch row itself carries no per-row shortcut.
 - **Focus and held keys (from Phase 61):** closed without choosing a row, the surface gives the focus back to the `+` (Phase 60 mi-14), and an `Enter` held on the `+` opens it once (mi-29); the Calendar's `+` does the same. Its redraw belongs to the sidebar phase; its footer names the launcher.
 - **One host for the create dialogs (from Phase 61; from Phase 65 it holds the one window of [Create and edit windows](#create-and-edit-windows-modal--not-a-route-from-phase-65), whose rules replace what this section says about the dialogs' fields, lines, fit and closing).** The dialogs open over any page, with a kind and, from the launcher, a title and a parent filled in; with a parent filled in the task dialog is that of its Grid, deadline field included. A task dialog that asks for no parent names the project it creates in, in its description line (user, 2026-12-24). They close, creating nothing, when the page under them changes (a step back in the history; the path or `?bit=`) and when its Grid becomes unavailable, as each page's own do until then.
-- **Scratch:** Opens a centered one-line capture modal ("Capture your ideas..."). Captured Scratch is a Bit parented to the Inbox Node (icon `"sparkles"`, `x=0,y=0` sentinel); routed to Inbox regardless of current location; no parent/cell selection in fast capture. Capture never navigates. After a capture succeeds the modal closes by itself after a short delay; the delay waits while the pointer is over the panel and starts when it leaves, also when the pointer was already over the panel as the success state began (stabilization ST10, ISSUE-16-03). If the Inbox workspace is mounted, the new Scratch becomes selected after the capture surface closes; see [Scratch Pool](#scratch-pool) New capture.
+- **Scratch:** Opens the idea window (below; until Phase 64 a centered one-line capture modal). Captured Scratch is a Bit parented to the Inbox Node (icon `"sparkles"`, `x=0,y=0` sentinel); routed to Inbox regardless of current location; no parent/cell selection in fast capture. Capture never navigates. If the Inbox workspace is mounted, the new Scratch becomes selected after the capture surface closes; see [Scratch Pool](#scratch-pool) New capture.
 - **The idea window (from Phase 64)** replaces that modal. It stands in the launcher's place, 640px wide, with one input line and under it `↵` 아이디어에 저장 and 아이디어에서 나중에 배치 (만들기-7, 만들기-8); the page behind it is veiled and the focus stays in the window (ISSUE-16-02). What a captured Scratch is and where it goes do not change.
   - `Enter` saves. The window stays, its line pending, until the server answers; then it closes and the launcher's toast shows, "'{이름}'을(를) 아이디어에 적었어요" with 보기 ([Toasts](#toasts)). "Idea captured!", Open Inbox, Capture another and the delay before closing (ST10) go (user, 2026-12-24).
-  - Refused or unsettled, the text stays and the refusal line under the input says why: the account limit without its number but with how to make room, as 상태-42 (Phase 61 mi-6); that the save could not be confirmed, in the words of 알림-16, never "try again" (Phase 61 mi-5); otherwise that it was not saved. Offline nothing is sent, the offline toast shows and the window stays. Closed while its save runs it asks nothing, and the answer is told by its toast. A title over 200 is not cut, and a line says so (Phase 60 mi-26).
-  - `Esc` and a press outside ask before the text in it is lost, and so does 열기 or 보기 on a toast, which then closes it and goes. The question and the refusal line are shared parts, first built here; the create and edit windows use them with their own words (Phase 65). A step back in the history does not close it, since it belongs to no page. The panel that the Ideas page shows when an idea is removed elsewhere waits while a window lies over it: it takes no focus and its time does not run, and once the window is closed it does both; when 보기 leads away from the Ideas page's open editor, this window's question comes first and the page's after it.
-  - Closed, it gives the focus back to what had it, a task window under it included (Phase 60 mi-14).
+  - Refused or unsettled, the text stays and the refusal line right under the input says why ([Feedback copy](#feedback-copy)): the account limit, which ideas share with tasks, without its number but with how to make room (Phase 61 mi-6); that the save could not be confirmed, in the words of 알림-16, never "try again" (Phase 61 mi-5); otherwise that it was not saved. Offline nothing is sent, the offline toast shows and the window stays. Closed while its save runs it asks nothing, and the answer is told by its toast. A title over 200 is not cut, and a line says so (Phase 60 mi-26).
+  - `Esc` and a press outside ask before the text in it is lost, and so does 열기 or 보기 on a toast, which then closes it and goes. The question is 이 아이디어를 버릴까요? with 취소, which has the focus, and 지우기 (user, 2026-12-24). The question and the refusal line are shared parts, first built here; the create and edit windows use them with their own words (Phase 65). A step back in the history does not close it, since it belongs to no page. The panel that the Ideas page shows when an idea is removed elsewhere waits while this window or a create dialog lies over it: it takes no focus and its time does not run, and once the window is closed it does both; when 보기 leads away from the Ideas page's open editor, this window's question comes first and the page's after it.
+  - A question that a late answer opens on the page lies over the window: `Enter`, `Space` and `Esc` do not answer it for its first half second, and once it is answered the focus is back in the text.
+  - Closed, it gives the focus back to what had it, and over a task window to that window, however it was opened (Phase 60 mi-14).
 - **Create (Node/Bit):** Open the **existing** create dialogs (`create-node-dialog.tsx` / `create-bit-dialog.tsx`; create-modal redesign is out of scope). Context rules: L0/global `Bit` opens a parent selector (no direct L0 Bit); inside a Node, `Bit` uses the current Node; Level 3 is Bit-only.
   - **Outside a Grid** (R23, Phase 55): L0, the Inbox and Archive pages (`/grid/<id>` of a system Node) and the Calendar routes are outside an ordinary Grid. There a new Node goes to L0 (Home), with L0's rules (its level, its Grid and the no-empty-cell `{target}` `Home`), and a Bit needs a parent: the Calendar uses the Node its Pool is drilled into when that Node passes the parent selector's rule (below), otherwise the parent selector opens with no parent. From Phase 65 the Calendar too opens with no parent, whatever its Pool shows, and with the focus in the parent field (user, 2026-11-15: creating is separate from the Pool). A system Node is never the parent of a dialog create (a Scratch is made only by Scratch capture and, from Phase 61, by the launcher).
   - **Parent selector** (R23): lists only live ordinary Nodes, levels 0–2: system Nodes and trashed or archived Nodes (and the Nodes below them) are left out.
@@ -1364,8 +1375,8 @@ Preserve render-driven refresh: evaluate the existing clock when the consumer re
   Archive and Trash success use their own visible-order rule before this
   general fallback.
 - **New capture:** When Scratch capture succeeds and the Inbox workspace is
-  mounted at the moment the capture surface closes (by auto-close or by the
-  user), the last captured Scratch becomes selected. The request exists only
+  mounted when the answer closes the idea window, the captured Scratch becomes
+  selected; closed by the user while its save ran, only its toast tells of it. The request exists only
   while that workspace stays mounted; unmount clears it, and it is skipped if
   the Scratch is no longer active. It is an ordinary Scratch switch: a
   non-empty Add draft opens the `VQ-03` sheet, where Continue keeps the
@@ -1561,7 +1572,8 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   or durable draft recovery is introduced.
 - Add draft and one Scratch/row Edit draft are independent page-session state
   and may coexist. Same-Scratch work remains usable. Leaving the Scratch/route
-  first resolves a dirty inline Save, then applies the `VQ-03` continue-writing
+  first resolves a dirty inline Save (Leaving an open editor, below), then
+  applies the `VQ-03` continue-writing
   versus discard-and-move decision; no navigation-intent queue accumulates.
   Browser reload/tab close with dirty text uses the native unload guard.
 - **Inline editing:** Context Edit changes only Scratch title; row Edit changes
@@ -1611,6 +1623,20 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   editor; Save/Cancel returns to source Edit when it survives; conflict and
   validation retain editor focus; invalidated row removal selects next row or
   the Add input.
+- **Leaving an open editor** (Phase 64, Task 306; user, 2026-12-24): another
+  Scratch, 열기 or 보기 on a toast, a launcher result and the sidebar leave an
+  open title or row editor in the same way, wherever the focus is. Unchanged
+  text closes the editor, and emptied text (spaces only too) is dropped; the
+  press goes on at once. Typed text is saved first and the same press then goes
+  on by itself; a newer press replaces the one that waits. `Stay here`, a press
+  on the Scratch or page on screen, and a dialog or launcher opened meanwhile and
+  still open cancel it, and a move to another Scratch takes no focus from a field
+  typed in by then. When the text cannot be saved, the page and the text stay and
+  nothing goes on later by itself: offline shows the offline toast, a save that
+  was not applied is sent again by the next press, and a conflict, or a recovery
+  view with typed text, takes the focus.
+  While the panel tells of a Scratch removed elsewhere, no editor holds anyone,
+  once a save on its way is answered.
 - **Row lifecycle and Delete:** Active rows permit Edit/Delete/drag. Candidate
   existence derives staged state; staged rows remain visible, de-emphasized,
   action-disabled, and not struck through. Consumed rows leave the active list
@@ -2592,14 +2618,13 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   can be read (user, 2026-12-24). The first kind
   informs only (4 seconds, a repeat shows the newest name). One with a button
   keeps its own item, so it never merges, and stays 6 seconds with no line
-  timer, since nothing is lost when it goes. The idea window keeps its own
-  success line until Phase 64. The Inbox placements, promotion and the demo
+  timer, since nothing is lost when it goes. The Inbox placements, promotion and the demo
   seed raise none. A create attempt while offline raises one offline toast, never two.
   Every toast a create raises, from a dialog too, is in the device language.
 - **Moved toast** (from Phase 65): a task that its edit window moved to another
   project leaves the Grid in view, so a toast names it and the project, with 열기
-  like the create toast of another Grid (use 3, a result out of view; its words are
-  set with the user and added to the copy table).
+  like the create toast of another Grid and in its look (use 3, a result out of view):
+  "'{이름}'을(를) {이름}(으)로 옮겼어요" (알림-17; user, 2026-12-24).
 - **Bursts** (F13): one toast per kind. A repeat of the same kind while it is
   visible updates its text to the counted form and restarts its time;
   different kinds stack, at most three. There is no separate grouping window.
@@ -2694,21 +2719,29 @@ Trash screen's own until the Trash phase.
 
 **Dialogs and shell** (promotion ②)
 
-The lines below of the Scratch capture modal (from Phase 64) and of the create
-dialogs and the Node edit dialog (from Phase 65) are in the device language, by the copy table: the account
-limit without its number but with how to make room, as 상태-42 and 알림-15 (Phase 61
-mi-6); an unsettled outcome in the words of 알림-16; the others set with the user at
-their stage. The deadline line goes, since a question takes its place.
+The lines of the idea window (from Phase 64) and those below of the create
+dialogs and the Node edit dialog (from Phase 65) are in the device language, by the copy table: the
+rows "Refusal line" and "Question before text is lost" below (user, 2026-12-24) replace
+them. The account limit is told without its number but with how to make room (Phase 61
+mi-6). A full parent has its own line (만들기-91, [Create and edit
+windows](#create-and-edit-windows-modal--not-a-route-from-phase-65), Parent). Two lines are
+still set with the user at their stage: why a project cannot be made when the Grid it goes
+into is full, since a project has no parent field, and 만들기-95 in an edit, where 만들 수
+없어요 does not fit a task that is moved. The deadline line goes, since a question takes its place.
 
 | Element | Copy |
 |---|---|
 | Quick add, `Esc` with text (from Phase 61) | 쓰던 글을 지울까요? (Grid-1), 지우면 되돌릴 수 없어요 (Grid-2); 취소 (공통-27, has the focus), 지우기 (Grid-25) |
+| Refusal line, the account limit (idea window from Phase 64, create window from Phase 65; it does not repeat the title, which stands in its field) | a task: 할 일이 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-92); a project: 프로젝트가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-93); an idea: 할 일과 아이디어가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-94) |
+| Refusal line, the other reasons (the same windows and, from Phase 65, the edit window) | not known whether it was saved: 알림-16; the chosen parent went away meanwhile: 이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요. (만들기-95); any other failure: a create 만들지 못했어요. 다시 시도해 주세요. (만들기-96), an edit or an idea 저장하지 못했어요. 다시 시도해 주세요. (만들기-97) |
+| Question before text is lost, a create (idea window from Phase 64, create window from Phase 65) | 이 할 일을 버릴까요? (만들기-6), 이 프로젝트를 버릴까요? (만들기-98) or 이 아이디어를 버릴까요? (만들기-99); 적은 내용은 사라져요 (만들기-38); 취소 (공통-27, has the focus), 지우기 (만들기-40) |
+| Question before a change is lost, an edit (from Phase 65) | 바꾼 내용을 버릴까요? (만들기-100); 프로젝트는 바꾸기 전 그대로 남아요 (만들기-101) or 할 일은 바꾸기 전 그대로 남아요 (만들기-102); 취소 (공통-27, has the focus), 버리기 (만들기-103) |
 | Deepest-level notice (from Phase 61) | 더 이상 하위 프로젝트를 만들 수 없어요 (Grid-26); 너무 잘게 나누면 오히려 시작하기 어려워요. 이곳에서는 **할 일**에만 집중해 보세요. (Grid-27); 확인 (Grid-4) |
 | Create dialog, no empty cell (Node or Bit, every level; inline error, typed title kept) | `“{target}” has no empty cell. Move or delete an item to make room.` (`{target}` is the Node whose Grid receives the item: the current Node, the chosen parent for a Bit created outside a Grid, or `Home` for a Node created outside a Grid) |
-| Create refused by the server inside a dialog, account limit (Node or Bit create dialog, Scratch capture modal; inline error, typed title kept, no toast; user, 2026-10-30) | `This account has reached its limit of {limit} {items}.` |
-| Create refused after its window was closed: a Node or Bit dialog or the Scratch capture modal (no line, since the window is gone or another is open; user, 2026-12-23) | the rolled-back create toast above; the unsettled toast above for an unsettled outcome; nothing for a kept one, nor offline, whose toast was shown |
+| Create refused by the server inside a dialog, account limit (Node or Bit create dialog; inline error, typed title kept, no toast; user, 2026-10-30) | `This account has reached its limit of {limit} {items}.` |
+| Create refused after its window was closed: a Node or Bit dialog or the idea window (no line, since the window is gone or another is open; user, 2026-12-23) | the rolled-back create toast above; the unsettled toast above for an unsettled outcome; nothing for a kept one, nor offline, whose toast was shown |
 | Create refused by the server inside a dialog, a reason a retry can change (same dialogs and rules: `cell_taken`, `account_missing`, a failed or unknown request) | `Couldn't create “{title}”. Try again.` |
-| Create refused by the server inside a dialog, a reason a retry cannot change (`invalid_target`, `parent_inactive`, `not_found`; R23, Phase 55) | `Couldn't create “{title}”. “{target}” can't hold it.` (`{target}` as in the no-empty-cell line; the Scratch capture modal, which has no `{target}`, keeps the try-again line; user, 2026-12-12) |
+| Create refused by the server inside a dialog, a reason a retry cannot change (`invalid_target`, `parent_inactive`, `not_found`; R23, Phase 55) | `Couldn't create “{title}”. “{target}” can't hold it.` (`{target}` as in the no-empty-cell line; user, 2026-12-12) |
 | Create refused by the server inside a dialog, deadline after the parent's (`deadline_exceeds_parent`; Phase 55) | The dialog's existing local line: `Node deadline cannot exceed parent deadline.`; for a Bit ★ `Bit deadline cannot exceed parent deadline.` (until Phase 65 brings the question) |
 | Node and Bit create dialog description (P4-5, Phase 55; replaces “…place it in the nearest available cell.”) | Node: `Add a new node. It takes the first empty cell from the left.` Bit: `Add a new bit. It takes the first empty cell from the middle.` |
 | Node edit dialog, save refused by the server (inline error, typed values kept, no toast; an unknown outcome whose change is kept closes the dialog; user, 2026-10-30) | `Couldn't save the changes to “{title}”. Try again.` (`{title}` is the saved title) |
@@ -3205,9 +3238,14 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-move-to-trash.ts` *(Phase 60)* | The one owner of every Move to Trash and its Undo: hides the item, raises the toast after the confirmation and settles each outcome; plain functions behind the hook, so Undo works from any page (Task 286) |
 | `src/hooks/use-create-item.ts`, `src/lib/feedback/create-toast.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The one owner of every Node and Bit create: the cell, the one write and the create toast; a refusal goes back to its caller (`create-refusal.ts`). The three create toasts; the next colour of a project made without a dialog (Task 291) |
 | `src/components/grid/create-dialogs.tsx`, `src/stores/quick-capture-store.ts` *(Phase 61)* | The one host of the create dialogs, mounted in `providers.tsx`, and the request a page makes to it (Task 291); from Phase 65 of the create and edit window, an edit's request included |
-| `src/lib/open-item.ts`, `src/hooks/use-open-idea.ts` *(Phase 61)* | Opening a project, a task or an idea from any page, through the Ideas page's leave question (Task 291) |
+| `src/hooks/use-open-item.ts` *(Phase 64)*, `src/hooks/use-open-idea.ts` *(Phase 61)* | Opening a project, a task or an idea from any page, through the Ideas page's leave question (Tasks 291, 300) |
+| `src/lib/open-item.ts` *(Phase 61)* | Which Grid the address shows; reads no data |
 | `src/lib/utils/count-inside.ts` *(Phase 60)* | How many live Nodes and Bits lie inside a Node at every depth, for the count in the Move to Trash toast; pure (Task 286) |
-| `src/hooks/use-toast-place.ts` *(Phase 60)* | The "Toast place" theme presentation setting (`--toast-place`), read again when the theme changes (Task 285) |
+| `src/hooks/use-theme-setting.ts` *(Phase 64)* | The theme presentation settings that code reads, "Toast place" (`--toast-place`, Task 285) and "Project icon set" (`--project-icon-set`): read once for every part that asks, and again when the theme changes (Task 301; replaces Phase 60's `use-toast-place.ts`) |
+| `src/components/icons/project-icons.tsx` *(Phase 64)* | The default theme's 38 project icons, drawn from a stored name and colour; a name without a drawing draws Folder (Task 301) |
+| `src/components/ui/icon-picker.tsx` *(Phase 64)* | The content of the small window that chooses a project's icon; opens and saves nothing (Task 301; its button and window from Phase 65) |
+| `src/lib/copy/icon-names.ts` *(Phase 64)* | The Korean and English names of the project icons (Task 301) |
+| `src/lib/utils/project-color.ts` *(Phase 64)* | Which of the eight project colours a stored colour counts as; pure (Task 301) |
 | `src/stores/toast-anchor-store.ts` *(Phase 49)* | The bottom of the shown breadcrumb and whether a Grid drag is active, written by `grid-runtime.tsx` and read by `use-toast-anchor.ts`; reset when the Grid layout unmounts (F12) |
 | `src/components/feedback/app-toaster.tsx` *(Phase 49)* | The app's one `sonner` Toaster, the stack only: top-left anchor, at most three visible, the stack as wide as `--toast-max-width` (F12, F15; Task 282) |
 | `src/components/feedback/toast-part.tsx` *(Phase 57)* | The toast part (`data-surface="toast"`, `data-tone="fail"` on failures, the ✓, `!`, trash or Lucide `wifi-off` icon, the close part, named in the toast's language; with an action the button and the line timer; the Undoing state) (F15, F18; Tasks 282 and 285; replaces Phase 49's `toast-icons.tsx`) |
@@ -3263,6 +3301,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-search.ts` | The launcher's reads, live: what the titles of the account hold for a text (`searchAll()`), and the recently edited items |
 | `src/hooks/use-launcher-page.ts` *(Phase 61)* | The page under the launcher: where its new items go, whether that Grid is full, Home included, and whether the routed Node can be opened |
 | `src/lib/launcher-open.ts` *(Phase 61)* | The one way into the launcher, for `Cmd+K` and the sidebar: nothing during a drag or over a blocking layer (`src/lib/dialog-layer.ts`), small layers closed first, and what had the focus remembered |
+| `src/lib/open-window.ts` *(Phase 64)* | How a toast's 열기 or 보기 asks the open window that can hold text before it leads away: the idea window, and from Phase 65 the create and edit window |
 | `src/hooks/use-calendar-data.ts` | Calendar data — all items with deadlines, pool items, drill-down state |
 | `src/hooks/use-dnd.ts` | Current shared DnD plus combined triage placement/sequential writes. Proposed triage role: Mouse/Touch sensors, drag snapshot, release-time drop intent, and feedback coordination only; general Grid/Calendar behavior stays separate |
 | `src/hooks/use-staged-candidates.ts` | Reactive `StagedCandidate` query and authoritative Breakdown-source join plus Stage and Unstage command dispatch/reconciliation (the confirmed-orphan dispatch was removed in Phase 46); pending UI is a projection, and unresolved source miss is never a card/orphan proof |

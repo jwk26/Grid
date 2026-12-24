@@ -28,6 +28,9 @@ interface QuickCaptureState {
   /** Each opening of the launcher is a new one, with nothing kept, and what had the focus before it. */
   launcher: { opening: number; opener: Element | null };
   openLauncher: (opener: Element | null) => void;
+  /** The same for the idea window. */
+  idea: { opening: number; opener: Element | null };
+  openIdeaWindow: (opener: Element | null) => void;
   /** `opening` is new with each request, so two alike are still two dialogs. */
   createDialog: (CreateDialogRequest & { opening: number }) | null;
   openCreateDialog: (request: CreateDialogRequest) => void;
@@ -42,6 +45,8 @@ export const useQuickCaptureStore = create<QuickCaptureState>((set) => ({
   closeAll: () => set({ activeOverlay: null }),
   launcher: { opening: 0, opener: null },
   openLauncher: (opener) => set({ activeOverlay: "launcher", launcher: { opening: (opening += 1), opener } }),
+  idea: { opening: 0, opener: null },
+  openIdeaWindow: (opener) => set({ activeOverlay: "scratch", idea: { opening: (opening += 1), opener } }),
   createDialog: null,
   openCreateDialog: (request) => set({ createDialog: { ...request, opening: (opening += 1) } }),
   closeCreateDialog: () => set({ createDialog: null }),

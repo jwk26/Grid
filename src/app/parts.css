@@ -208,6 +208,29 @@
     color: hsl(var(--destructive));
   }
 
+  /* The refusal line (Task 302): why nothing was saved. */
+  [data-part="reason"][data-tone="fail"] {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--reason-line-gap);
+    color: hsl(var(--destructive));
+    font-size: var(--reason-line-size);
+    line-height: var(--reason-line-leading);
+    font-weight: var(--reason-line-weight);
+  }
+
+  [data-part="reason"][data-tone="fail"] > svg {
+    flex: none;
+    width: var(--reason-line-icon-size);
+    height: var(--reason-line-icon-size);
+    margin-top: 1px;
+  }
+
+  [data-part="reason"][data-tone="fail"] > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   /* ── Dialog and alert ── */
   [data-surface="dialog"],
   [data-surface="alert"] {
@@ -884,6 +907,9 @@
   /* ── Launcher (Task 292) ── */
   [data-surface="window"][data-kind="launcher"] {
     position: relative;
+  }
+
+  [data-surface="window"]:is([data-kind="launcher"], [data-kind="idea"]) {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -978,6 +1004,20 @@
     display: inline-flex;
     align-items: center;
     gap: var(--menu-padding);
+  }
+
+  /* The idea window (Task 302): the launcher's frame and line, over a veil. */
+  [data-surface="window"][data-kind="idea"] [data-slot="launcher-footer"] {
+    height: var(--idea-footer-height);
+  }
+
+  [data-surface="window"][data-kind="idea"] [data-slot="launcher-footer"] > :last-child {
+    margin-left: auto;
+  }
+
+  [data-surface="window"][data-kind="idea"] [data-part="reason"] {
+    gap: var(--idea-reason-gap);
+    padding: var(--idea-reason-padding);
   }
 
   /* A long name in the first hint is cut, not the hints after it. */
@@ -1278,7 +1318,7 @@
     height: 100%;
     border: 1px solid hsl(var(--border-strong));
     border-radius: var(--row-tile-radius);
-    background-color: color-mix(in oklab, var(--row-color, hsl(var(--muted))) 35%, hsl(var(--background)));
+    background-color: color-mix(in oklab, var(--project-color) var(--node-color-share), hsl(var(--background)));
   }
 
   [data-part="row"] > [data-slot="row-title"] {
@@ -1405,6 +1445,143 @@
       background: Mark;
       box-shadow: 0 0 0 var(--search-mark-spread) Mark;
       color: CanvasText;
+    }
+  }
+
+  /* ── Project colour (Task 301) ── the number of the nearest of the eight, on a row's tile or an icon. */
+  [data-c="1"] {
+    --project-color: hsl(var(--node-color-1));
+  }
+
+  [data-c="2"] {
+    --project-color: hsl(var(--node-color-2));
+  }
+
+  [data-c="3"] {
+    --project-color: hsl(var(--node-color-3));
+  }
+
+  [data-c="4"] {
+    --project-color: hsl(var(--node-color-4));
+  }
+
+  [data-c="5"] {
+    --project-color: hsl(var(--node-color-5));
+  }
+
+  [data-c="6"] {
+    --project-color: hsl(var(--node-color-6));
+  }
+
+  [data-c="7"] {
+    --project-color: hsl(var(--node-color-7));
+  }
+
+  [data-c="8"] {
+    --project-color: hsl(var(--node-color-8));
+  }
+
+  /* ── Project icon (Task 301) ── a line in the colour of the text, and faces of three kinds. */
+  [data-slot="project-icon"] [data-face="color"] {
+    fill: color-mix(in oklab, var(--project-color, hsl(var(--icon-face))) var(--node-color-share), hsl(var(--icon-face)));
+  }
+
+  [data-slot="project-icon"] [data-face="paper"] {
+    fill: hsl(var(--icon-paper));
+  }
+
+  [data-slot="project-icon"] [data-face="dark"] {
+    fill: hsl(var(--icon-dark));
+  }
+
+  [data-slot="project-icon"] [data-line="paper"] {
+    stroke: hsl(var(--icon-paper));
+  }
+
+  /* ── Icon picker (Task 301) ── eight in a row, and under them the name of the one that is meant. */
+  [data-slot="icon-picker"] {
+    width: max-content;
+    padding: var(--picker-padding);
+  }
+
+  [data-slot="icon-picker-grid"] {
+    display: grid;
+    grid-template-columns: repeat(var(--picker-columns), var(--glyph-size));
+    gap: var(--glyph-gap);
+  }
+
+  [data-part="glyph"] {
+    display: grid;
+    place-items: center;
+    width: var(--glyph-size);
+    height: var(--glyph-size);
+    border-radius: var(--glyph-radius);
+    color: hsl(var(--foreground));
+    cursor: pointer;
+    outline: none;
+    outline-offset: var(--focus-ring-gap);
+  }
+
+  [data-part="glyph"] > svg {
+    width: var(--glyph-icon-size);
+    height: var(--glyph-icon-size);
+  }
+
+  [data-part="glyph"]:is(:hover, [data-hot]) {
+    background-color: hsl(var(--accent));
+  }
+
+  [data-part="glyph"][data-checked] {
+    background-color: hsl(var(--selection-bg));
+    box-shadow: inset 0 0 0 var(--selection-edge-width) hsl(var(--selection-edge));
+    color: hsl(var(--selection-fg));
+  }
+
+  /* Over the cell after it. */
+  [data-part="glyph"]:is(:focus-visible, [data-focus]) {
+    position: relative;
+    z-index: 1;
+    outline: var(--focus-ring-width) solid hsl(var(--ring));
+  }
+
+  [data-slot="icon-picker-foot"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--picker-foot-gap);
+    padding: var(--picker-foot-padding);
+    border-top: 1px solid hsl(var(--border));
+    font-size: var(--picker-foot-size);
+    line-height: var(--picker-foot-leading);
+    font-weight: var(--picker-foot-weight);
+  }
+
+  [data-slot="icon-picker-foot"] > span {
+    display: flex;
+    gap: var(--picker-key-gap);
+  }
+
+  /* Forced-colours mode leaves the fills of a drawing alone, so they are given its colours here: a light
+     face would hide the line of a dark scheme. The outline stays the focus's alone. */
+  @media (forced-colors: active) {
+    [data-slot="project-icon"] :is([data-face="color"], [data-face="paper"]) {
+      fill: var(--icon-ground, Canvas);
+    }
+
+    [data-slot="project-icon"] [data-face="dark"] {
+      fill: currentColor;
+    }
+
+    [data-slot="project-icon"] [data-line="paper"] {
+      stroke: var(--icon-ground, Canvas);
+    }
+
+    [data-part="glyph"][data-checked] {
+      --icon-ground: Highlight;
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+      outline-color: CanvasText;
     }
   }
 

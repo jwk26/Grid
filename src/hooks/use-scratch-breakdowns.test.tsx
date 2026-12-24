@@ -1133,7 +1133,7 @@ describe("useScratchBreakdowns", () => {
 
   it("publishes every Scratch-title blocker transition through the synchronous mounted-page handle", async () => {
     const lock = createOperationLock();
-    const blockerHandle = createScratchTitleBlockerHandle();
+    const blockerHandle = createScratchTitleBlockerHandle("scratch-1");
     let resolveSave: ((value: unknown) => void) | undefined;
     dataStore.saveScratchTitle.mockImplementation(
       () => new Promise((resolve) => { resolveSave = resolve; }),
@@ -1166,7 +1166,7 @@ describe("useScratchBreakdowns", () => {
 
   it("publishes pristine, dirty, saving, conflicted, and resolved breakdown-row intent through the mounted handle", async () => {
     const lock = createOperationLock();
-    const blockerHandle = createScratchTitleBlockerHandle();
+    const blockerHandle = createScratchTitleBlockerHandle("scratch-1");
     const row = createScratchBreakdown({
       id: "row-edit-intent",
       content: "Base row",

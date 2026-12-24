@@ -14,12 +14,12 @@ const LAYER_SELECTOR = '[role="dialog"], [role="alertdialog"], [role="menu"]';
 // The Grid of a route the account cannot use (SPEC §/grid/[nodeId], ST13–ST19, ST36). It sits in the
 // Grid content area beside the sidebar, so its container is not a second `<main>`; the title is the
 // page's `h1`. Focus moves to `Go to Home` once no dialog layer is open: at once when none is, else
-// when the layer that was open has left (a Scratch capture modal keeps its focus until it closes).
+// when the layer that was open has left (the idea window keeps its focus until it closes).
 export function GridUnavailable({
   isLayerOpen,
   recheckKey,
 }: {
-  /** True while a dialog layer the shell tracks (Scratch modal, Search, `?bit=`) is open. */
+  /** True while a dialog layer the shell tracks (the idea window, the launcher, `?bit=`) is open. */
   isLayerOpen: () => boolean;
   /** Changes when something that `isLayerOpen` reads changes, so the rule is asked again. */
   recheckKey: unknown;

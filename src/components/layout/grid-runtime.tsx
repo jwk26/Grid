@@ -26,7 +26,7 @@ import { isNodeAvailable, useRoutedNode } from "@/hooks/use-node";
 import { GRID_UNAVAILABLE } from "@/lib/copy/feedback";
 import { isDialogLayerOpen } from "@/lib/dialog-layer";
 import { gridCollisionDetection } from "@/lib/grid-dnd";
-import { isFocusFree, returnFocus } from "@/lib/grid-stop";
+import { ADD_BUTTON, isFocusFree, returnFocus } from "@/lib/grid-stop";
 import { cn } from "@/lib/utils";
 import { createTargetFor } from "@/lib/utils/create-target";
 import { gridPage } from "@/stores/grid-focus-store";
@@ -116,6 +116,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   const activeOverlay = useQuickCaptureStore((state) => state.activeOverlay);
   const setActiveOverlay = useQuickCaptureStore((state) => state.setActiveOverlay);
   const closeAll = useQuickCaptureStore((state) => state.closeAll);
+  const openIdeaWindow = useQuickCaptureStore((state) => state.openIdeaWindow);
   const setToastBreadcrumbBottom = useToastAnchorStore(
     (state) => state.setBreadcrumbBottom,
   );
@@ -190,7 +191,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
 
   // When the screen appears, the `+` surface and the move confirmations close: no write starts from it
   // (ST16, ST30, ST38); the create dialogs' host closes its own. Not `closeAll`, which would also close
-  // the Scratch capture modal; that one writes to the Inbox and stays.
+  // the idea window; that one writes to the Inbox and stays.
   useEffect(() => {
     if (unavailable && activeOverlay === "entry") setActiveOverlay(null);
   }, [unavailable, activeOverlay, setActiveOverlay]);
@@ -267,7 +268,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
             open={activeOverlay === "entry" && !unavailable}
             canCreateNode={!isLeafLevel}
             onClose={closeAll}
-            onScratch={() => setActiveOverlay("scratch")}
+            onScratch={() => openIdeaWindow(document.querySelector(ADD_BUTTON))}
             onCreateNode={() => {
               closeAll();
               openCreate("node");

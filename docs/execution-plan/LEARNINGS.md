@@ -62,11 +62,11 @@
 
 **A late answer that opens something meets whatever is on its way.** The quick-add field that came back after a refusal met a press in progress, a page change and a layer still fading out, and sent its text a second time by itself → test the answer arriving in the middle of each. *(Phase 61, Task 295)*
 
-**A press on a toast takes no focus, so nothing it opens may count on a field's blur to save.** 열기 dropped a half-typed edit on the Ideas page → whatever a toast opens leaves the open editor first (`leaveInlineEditor`). *(Phase 61, Task 291)*
+**A press on a toast takes no focus, so nothing it opens may count on a field's blur to save.** 열기 dropped a half-typed edit on the Ideas page → whatever a toast opens goes through the departure controller, which leaves the open editor first (`requestDeparture`, `leaveOpenEditor`). *(Phase 61, Task 291)*
 
 **A row or layer that goes at a click has the second press of a double click on its way.** It made a task in a project nobody chose, and opened the card behind the closed launcher → double-click every row of a new list, with a card and an empty cell behind it, and check that a double click in its field still selects a word. *(Phase 61, Task 293)*
 
-**Never keep a module's `let` in a `const` inside a component or hook for use after an `await`.** The React Compiler takes it for a constant and moves the read to where the value is used, so "still the same visit" was always true in the app, while every test, which runs uncompiled code, passed → read it by a call (`const currentVisit = () => visit`), and check such a guard in the browser or in the compiler's output. *(Phase 61, Task 295, found at the close)*
+**A way out that waits for an answer needs its own list of what ends it.** A press that left an open editor went on once the save was answered, though the user had pressed the page on screen or opened the launcher meanwhile → list what gives it up (a press on what is on screen, a layer opened since, the page left, the target gone, a removal told) and test each with a late answer. *(Phase 64, Task 306)*
 
 ---
 
@@ -138,6 +138,8 @@
 
 **A CSS animation paused while its tab is hidden does not pause.** No frame is drawn there, so the line timer came back ahead by the hidden time → put the animation where the clock is on each pause and resume, and check with a hidden tab, not only with the pointer. *(Phase 60, Task 285)*
 
+**Radix's hold on the focus selects a field's whole text when it takes the focus back.** A row that arrived late on the page behind took the focus, and the next key would have replaced what was typed → try a new modal with the page behind taking the focus, with text and a caret in the field, and open what lies under it by a click on its card, not only by `Enter`, since the focus is elsewhere then. *(Phase 64, Task 302)*
+
 ---
 
 ## Visual Verification
@@ -174,6 +176,8 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **A toast read right after the press can be read one frame early, before `sonner` redraws.** → wait for the next text, or read the request count, before calling it a defect. *(Phase 60, Task 286)*
 
 **Press every part of a field's box, and check a small part with text in it.** A press beside the text of the quick-add field took the focus to nothing, and at 1024×768 its `↵` left a typed title 4px, which the empty field did not show → double-click what opens it, and look at it filled at the smallest window. *(Phase 61, Task 294)*
+
+**A comparison entry that pairs only the outer box passes a wrong colour or drawing inside it.** → give the inner element its own entry in the map before the first run. *(Phase 64, Task 301)*
 
 ---
 
@@ -232,6 +236,8 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **A fake server that always gives the same answer passes though the argument was never sent.** Let the fake decide by the argument it really gets, and keep its commit and its answer as two steps, so that a refetch can come between them. *(Phase 63, Task 299)*
 
 **Several calls in one test transaction are not several requests.** The second write of a row in the same transaction checks its foreign key again and locks the parent, so a lock test saw a lock that no single call takes → give each call its own transaction when a test looks at locks. *(Phase 63, Task 298)*
+
+**A later stage can empty an earlier test.** A test of one idea's leftover edit state passed with that defect back, once leaving also closed the editor → put a task's earlier defects back again at its end. *(Phase 64, Task 306)*
 
 ---
 

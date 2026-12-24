@@ -1,21 +1,25 @@
+import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ActionToast } from "@/lib/feedback/toast";
 import { useLocaleStore } from "@/stores/locale-store";
+import { useOpenItem, type OpenItemRequest } from "@/hooks/use-open-item";
 import { registerActiveTriageDeparture, type TriageDepartureController } from "@/hooks/use-triage-departure";
 import { gridPage, lastCell } from "@/stores/grid-focus-store";
-import { showCreatedToast, showIdeaToast } from "./create-toast";
+import { registerOpenWindow } from "@/lib/open-window";
+import { showCreatedToast, showIdeaToast, type CreatedItem } from "./create-toast";
 
 const toast = vi.hoisted(() => ({ showToastIn: vi.fn(), showActionToast: vi.fn(() => "t1"), replaceToast: vi.fn(), closeToast: vi.fn() }));
 const wantWindowFocus = vi.hoisted(() => vi.fn());
 const enterGrid = vi.hoisted(() => vi.fn());
 const getBit = vi.hoisted(() => vi.fn());
+const push = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/lib/feedback/toast", () => toast);
 vi.mock("@/lib/bit-window-focus", () => ({ wantWindowFocus }));
 vi.mock("@/lib/grid-stop", async (original) => ({ ...(await original<object>()), enterGrid }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: async () => ({ getBit }) }));
 
 const at = (path: string) => window.history.pushState(null, "", path);
-const push = vi.fn();
 const raised = () => toast.showActionToast.mock.lastCall as unknown as [ActionToast<unknown[]>];
 const text = () => raised()[0].row.single(...raised()[0].args);
 const press = async () => {
@@ -24,6 +28,14 @@ const press = async () => {
 };
 const task = { kind: "bit", id: "b1", title: "우유 사기", parentId: "g1", place: "장보기" } as const;
 const project = { kind: "node", id: "n1", title: "여행", parentId: null, place: "" } as const;
+
+/** As the create owner raises it, its page gone by the time of the press. */
+const raise = (item: CreatedItem & OpenItemRequest) => {
+  const { result, unmount } = renderHook(() => useOpenItem());
+  unmount();
+  const { kind, id, parentId } = item;
+  showCreatedToast(item, () => result.current({ kind, id, parentId }));
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -34,16 +46,16 @@ beforeEach(() => {
 
 describe("showCreatedToast", () => {
   it("only informs when the item is in the Grid on screen, a task window over it or not", () => {
-    showCreatedToast(project, push);
+    raise(project);
     at("/grid/g1?bit=x");
-    showCreatedToast(task, push);
+    raise(task);
     expect(toast.showToastIn.mock.calls.map(([, row, title]) => row.single(title))).toEqual(["'여행'을 만들었어요", "'우유 사기'를 만들었어요"]);
     expect(toast.showActionToast).not.toHaveBeenCalled();
   });
 
   it.each(["/calendar/weekly", "/trash", "/", "/grid/g2"])("names the other Grid from %s, with a button and no line", (path) => {
     at(path);
-    showCreatedToast(task, push);
+    raise(task);
     expect(text()).toBe("'우유 사기'를 장보기에 만들었어요");
     expect(raised()[0]).toMatchObject({ language: "ko", hasTimer: false, action: { label: "열기" } });
     expect(toast.showToastIn).not.toHaveBeenCalled();
@@ -51,15 +63,15 @@ describe("showCreatedToast", () => {
 
   it("names Home in the device language", () => {
     at("/calendar/weekly");
-    showCreatedToast(project, push);
+    raise(project);
     expect(text()).toBe("'여행'을 홈에 만들었어요");
     useLocaleStore.setState({ language: "en" });
-    showCreatedToast({ ...project, title: "Trip" }, push);
+    raise({ ...project, title: "Trip" });
     expect(text()).toBe("Created 'Trip' in Home");
   });
 
   it("opens a task's window over its Grid, where the task is by then", async () => {
-    showCreatedToast(task, push);
+    raise(task);
     getBit.mockResolvedValue({ parentId: "g9", x: 11, y: 4 });
     await press();
     expect(push).toHaveBeenCalledExactlyOnceWith("/grid/g9?bit=b1");
@@ -69,30 +81,9 @@ describe("showCreatedToast", () => {
     expect(lastCell(gridPage("g9"))).toMatchObject({ x: 11, y: 4 });
   });
 
-  it("leaves an open editor first, which saves it, and stays while it holds typed text", async () => {
-    document.body.innerHTML = '<div class="triage-inline-editor" data-triage-editor-state="dirty"><input /></div>';
-    const field = document.querySelector("input")!;
-    const saved = vi.fn();
-    field.addEventListener("blur", saved);
-    field.focus();
-    showCreatedToast(task, push);
-    await press();
-    expect(saved).toHaveBeenCalledOnce();
-    expect(push).not.toHaveBeenCalled();
-    expect(toast.replaceToast).toHaveBeenCalledOnce();
-    toast.replaceToast.mockClear();
-    for (const [index, state] of ["pristine", "validation"].entries()) {
-      toast.closeToast.mockClear();
-      field.parentElement!.dataset.triageEditorState = state;
-      await press();
-      expect(push).toHaveBeenCalledTimes(index + 1);
-    }
-    document.body.innerHTML = "";
-  });
-
   it("opens a project's Grid", async () => {
     at("/calendar/weekly");
-    showCreatedToast(project, push);
+    raise(project);
     await press();
     expect(push).toHaveBeenCalledExactlyOnceWith("/grid/n1");
     expect(enterGrid).toHaveBeenCalledExactlyOnceWith(null, "n1");
@@ -101,13 +92,40 @@ describe("showCreatedToast", () => {
   it.each(["blocked", "decision-required"] as const)("keeps the button, and asks for no focus, when the Ideas page answers %s", async (answer) => {
     const requestDeparture = vi.fn(() => answer);
     const leave = registerActiveTriageDeparture({ requestDeparture } as unknown as TriageDepartureController);
-    showCreatedToast(task, push);
+    raise(task);
     await press();
     leave();
     expect(requestDeparture).toHaveBeenCalledOnce();
     expect(push).not.toHaveBeenCalled();
     expect(wantWindowFocus).not.toHaveBeenCalled();
     expect(toast.replaceToast).toHaveBeenCalledExactlyOnceWith("t1", raised()[0]);
+  });
+});
+
+describe("with a window open that can hold text", () => {
+  it("does nothing while its text is kept, and the button stays", async () => {
+    const open = vi.fn(() => "performed" as const);
+    const end = registerOpenWindow(async () => null);
+    showIdeaToast("이사", open);
+    await press();
+    end();
+    expect(open).not.toHaveBeenCalled();
+    expect(toast.replaceToast).toHaveBeenCalledExactlyOnceWith("t1", raised()[0]);
+  });
+
+  it.each([
+    ["performed", 1],
+    ["blocked", 1],
+    ["decision-required", 0],
+  ] as const)("goes on once it is left (%s), and the focus can go back unless the page asks", async (went, times) => {
+    const giveFocusBack = vi.fn();
+    const open = vi.fn(() => went);
+    const end = registerOpenWindow(async () => giveFocusBack);
+    showIdeaToast("이사", open);
+    await press();
+    end();
+    expect(open).toHaveBeenCalledOnce();
+    expect(giveFocusBack).toHaveBeenCalledTimes(times);
   });
 });
 

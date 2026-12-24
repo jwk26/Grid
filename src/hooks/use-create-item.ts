@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import { useGridActions } from "@/hooks/use-grid-actions";
+import { useOpenItem } from "@/hooks/use-open-item";
 import { DEFAULT_PROJECT_ICON, DEFAULT_TASK_ICON } from "@/lib/constants/node-icons";
 import { getDataStore } from "@/lib/db/datastore";
 import { DeadlineConflictError, WriteOutcomeUnknownError } from "@/lib/db/write-errors";
@@ -40,7 +40,7 @@ export type CreateOutcome =
 
 /** `onPlaced` hears the cell just before the item appears in it. */
 export function useCreateItem(): (request: CreateRequest, onPlaced?: (cell: GridPosition) => void) => Promise<CreateOutcome> {
-  const router = useRouter();
+  const openItem = useOpenItem();
   const { createNode, createBit, getGridOccupancy } = useGridActions();
 
   return useCallback(
@@ -89,13 +89,14 @@ export function useCreateItem(): (request: CreateRequest, onPlaced?: (cell: Grid
         } catch (error) {
           if (!(error instanceof WriteOutcomeUnknownError && error.kept === true)) throw error;
         }
-        showCreatedToast({ kind: request.kind, id, title, parentId, place: place ?? "" }, (href) => router.push(href));
+        const { kind } = request;
+        showCreatedToast({ title, parentId, place: place ?? "" }, () => openItem({ kind, id, parentId }));
         return { outcome: "created", id, cell };
       } catch (error) {
         return { outcome: "refused", error, place };
       }
     },
-    [createBit, createNode, getGridOccupancy, router],
+    [createBit, createNode, getGridOccupancy, openItem],
   );
 }
 

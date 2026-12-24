@@ -87,6 +87,7 @@ import type { TriageDropData } from "@/lib/grid-dnd";
 import { cn } from "@/lib/utils";
 import { formatRelativeTime } from "@/lib/utils/relative-time";
 import { useTriagePreferencesStore } from "@/stores/triage-preferences-store";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useTriageStore } from "@/stores/triage-store";
 import type { Bit } from "@/types";
 import { scratchTrashDisabledCopy } from "./scratch-trash-dialog";
@@ -323,6 +324,28 @@ export function ArchiveOperationCard({
         </div>
     </div>
   );
+}
+
+/** The conflict's field, or Copy draft of a recovery view. */
+function focusStoppedEditor(): void {
+  (
+    document.querySelector<HTMLElement>('[data-triage-role="inline-editor-field"]') ??
+    document.querySelector<HTMLElement>('[data-triage-role="inline-editor-issue-actions"] button')
+  )?.focus();
+}
+
+/** Now, or when the launcher that was chosen from has closed, which keeps the focus until then. */
+function onceLauncherIsClosed(run: () => void): () => void {
+  if (useQuickCaptureStore.getState().activeOverlay !== "launcher") {
+    run();
+    return () => {};
+  }
+  const stop = useQuickCaptureStore.subscribe(({ activeOverlay }) => {
+    if (activeOverlay === "launcher") return;
+    stop();
+    setTimeout(run);
+  });
+  return stop;
 }
 
 /** The sentence a forced development state shows on an editor. */
@@ -741,7 +764,7 @@ function InlineEditor({
               >
                 {INBOX_TRIAGE_COPY.reliability.actions.checkAgain}
               </Button>
-            ) : snapshot.pendingIntent && isInFlight ? (
+            ) : snapshot.pendingIntent && isInFlight && presentation.glyph !== null ? (
               <Button
                 size="xs"
                 type="button"
@@ -1379,7 +1402,7 @@ export function BreakdownPanel({
     disabled: !isStagedDrag,
   });
   const departure = useTriageDepartureContext();
-  const { registerAddDraftOwner, setAddDraft } = departure;
+  const { registerAddDraftOwner, registerOpenEditor, setAddDraft } = departure;
   const isDepartureDecision = departure.pendingDestination !== null;
   const departureHeadingId = useId();
   const departureDescriptionId = `${departureHeadingId}-departure-description`;
@@ -1616,6 +1639,29 @@ export function BreakdownPanel({
   useLayoutEffect(() => {
     trashEditorRef.current = editor;
   });
+  // A way out leaves the open editor wherever the focus is (SPEC "Leaving an open editor").
+  useLayoutEffect(() => {
+    let stopWaiting = () => {};
+    const unregister = registerOpenEditor({
+      cancelWaiting: () => trashEditorRef.current.stayHere(),
+      hasTypedText: () => trashEditorRef.current.hasTypedText(),
+      leave: (then) => {
+        // As a press elsewhere does: it ends an open syllable, and saves.
+        const field = document.activeElement;
+        if (field instanceof HTMLElement && field.dataset.triageRole === "inline-editor-field") field.blur();
+        const left = trashEditorRef.current.leave(then);
+        if (left === "stopped") {
+          stopWaiting();
+          stopWaiting = onceLauncherIsClosed(focusStoppedEditor);
+        }
+        return left;
+      },
+    });
+    return () => {
+      stopWaiting();
+      unregister();
+    };
+  }, [registerOpenEditor]);
   const { hasAddDraft: readHasAddDraft } = departure;
   useEffect(
     () =>

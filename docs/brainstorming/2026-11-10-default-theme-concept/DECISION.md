@@ -345,7 +345,9 @@ any layout inside the card), within three layers:
   top so the header and title do not move when Node/Bit switches; title and
   deadline keep their place across the switch, the parent line under the title;
   the deadline row in Bit detail's wording (Today · Week · date · time) plus All
-  day, which removes the time pill; priority High · Mid · Low · None all shown;
+  day, which removes the time pill (no All day button any more: a date without a
+  time is all day, user, 2026-12-24, `2026-11-10-real-use-feedback` "Visual stage
+  bundle 4"); priority High · Mid · Low · None all shown;
   the character count from 80% of the limit; Create dimmed while the title is
   empty.
 - Not chosen: B two columns, C title full width over three columns.
@@ -603,13 +605,14 @@ worker's choices, all approved:
   (not a floating panel); the dialog body scrolls when it grows. Recent Nodes
   (3) show only on the empty first level; → goes into a Node that has Nodes
   (›), ← comes back with focus on that Node; the current parent is marked
-  "✓ Current". Esc after Change closes the list and returns to the one-line
-  parent.
+  "✓ Current" (now a tag, 현재, beside its name: user, 2026-12-24,
+  `2026-11-10-real-use-feedback` "Visual stage bundle 4"). Esc after Change
+  closes the list and returns to the one-line parent.
 - **Create dialog:** opened from a Calendar day, the deadline is that day (all
   day) and focus is in the Parent field. Esc after typing asks "Discard this
   Bit? / What you typed will be lost." with Keep editing (focused) · Discard.
-  (Which other ways out ask, and an edit window: user, 2026-12-24,
-  `2026-11-10-real-use-feedback` "Visual stage bundle 4".)
+  (Which other ways out ask, an edit window, and 취소 in place of Keep editing:
+  user, 2026-12-24, `2026-11-10-real-use-feedback` "Visual stage bundle 4".)
   The quick Scratch window uses the Cmd+K window's place, width and input line,
   placeholder "Jot it down".
 - The deadline date picker opens beside the dialog when there is no room below

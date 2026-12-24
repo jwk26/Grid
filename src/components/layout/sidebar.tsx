@@ -44,6 +44,7 @@ import { useInbox } from "@/hooks/use-inbox";
 import { isMenuKey, refuseBrowserMenu, usePressedByPointer } from "@/hooks/use-menu-key";
 import {
   captureTriageRouteFocus,
+  cancelWaitingTriageDeparture,
   requestActiveTriageDeparture,
   useTriageRouteFocusHandoff,
 } from "@/hooks/use-triage-departure";
@@ -297,6 +298,7 @@ export function Sidebar({
 
   function navigate(href: string) {
     if (href === pathname) {
+      cancelWaitingTriageDeparture();
       router.push(href);
       return;
     }

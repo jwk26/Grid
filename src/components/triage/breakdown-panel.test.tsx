@@ -100,6 +100,8 @@ const editorState = vi.hoisted(() => ({
   cancel: vi.fn(),
   invalidate: vi.fn(),
   stayHere: vi.fn(),
+  leave: vi.fn(() => "free"),
+  hasTypedText: vi.fn(() => false),
 }));
 const useStagedCandidatesMock = vi.hoisted(() => vi.fn());
 const useTriageStoreMock = vi.hoisted(() => vi.fn());
@@ -217,6 +219,9 @@ vi.mock("@/hooks/use-triage-departure", async (importOriginal) => {
             discardAndMove: departureState.discardAndMove,
             hasAddDraft: vi.fn(() => false),
             isExitBlocked: vi.fn(() => false),
+            cancelWaiting: vi.fn(),
+            leaveOpenEditor: vi.fn(() => "free"),
+            registerOpenEditor: () => () => {},
             requestDeparture: vi.fn(),
             setAddDraft: departureState.setAddDraft,
             registerAddDraftOwner: departureState.registerAddDraftOwner,
@@ -225,7 +230,7 @@ vi.mock("@/hooks/use-triage-departure", async (importOriginal) => {
 });
 
 vi.mock("@/stores/triage-store", () => ({
-  useTriageStore: useTriageStoreMock,
+  useTriageStore: Object.assign(useTriageStoreMock, { getState: () => ({ externalScratchRemoval: null }) }),
 }));
 
 vi.mock("@/lib/db/datastore", () => ({
@@ -2021,7 +2026,7 @@ describe("BreakdownPanel", () => {
     );
   });
 
-  it("renders pending-intent copy without adding Task 143 reconciliation actions", () => {
+  it("renders pending-intent copy without adding Task 143 reconciliation actions", async () => {
     triageStoreState.selectedScratchId = "scratch-1";
     editorState.snapshot = {
       target: { kind: "scratch-title", id: "scratch-1" },
@@ -2037,7 +2042,9 @@ describe("BreakdownPanel", () => {
     render(<BreakdownPanel />);
 
     expect(screen.getAllByText("Saving before continuing…").length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: "Stay here" }));
+    // With the loader, so that it does not flash at a fast save.
+    expect(screen.queryByRole("button", { name: "Stay here" })).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Stay here" }));
     expect(editorState.stayHere).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("button", { name: "Check again" })).not.toBeInTheDocument();
   });
@@ -2271,11 +2278,12 @@ describe("BreakdownPanel", () => {
 
     it.each(["saving"] as const)(
       "%s with a pending intent shows the status box and Stay here only",
-      (phase) => {
+      async (phase) => {
         const { actions } = openEditor("breakdown", phase, { pendingIntent: true });
+        const stayHere = await within(actions).findByRole("button", { name: "Stay here" });
         expect(within(actions).queryByRole("button", { name: "Save" })).toBeNull();
         expect(within(actions).queryByRole("button", { name: "Cancel" })).toBeNull();
-        fireEvent.click(within(actions).getByRole("button", { name: "Stay here" }));
+        fireEvent.click(stayHere);
         expect(editorState.stayHere).toHaveBeenCalledTimes(1);
         expect(actions.firstElementChild).toHaveAttribute(
           "data-triage-role",
@@ -3226,7 +3234,7 @@ describe("BreakdownPanel", () => {
       phase: "reconciling",
     };
     view.rerender(
-      <CompletionHarness archive={archive} archiveOperation={archiveOperation} />,
+      <CompletionHarness archive={archive} archiveOperation={{ ...archiveOperation }} />,
     );
     const retained = screen.getByRole("button", { name: "Check again" });
     expect(retained).toHaveFocus();
