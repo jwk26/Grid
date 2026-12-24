@@ -42,6 +42,15 @@ describe("one of a few", () => {
     expect(chosen.mock.calls.flat()).toEqual(["c", null, "a", null]);
   });
 
+  it("moves neither the choice nor the focus while it is read-only", () => {
+    render(<ChoiceGroup part="radio" aria-label="Row" readOnly options={OPTIONS} value="a" onChoose={chosen} />);
+    at("A").focus();
+    press("ArrowRight");
+    fireEvent.click(at("C"));
+    expect(at("A")).toHaveFocus();
+    expect(chosen).not.toHaveBeenCalled();
+  });
+
   it("leaves a chord to others, and a press on the chosen or a dimmed one does nothing", () => {
     render(<Row />);
     at("A").focus();

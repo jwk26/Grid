@@ -56,6 +56,12 @@ describe("the deadline row of the window", () => {
     expect(changes).not.toHaveBeenCalled();
   });
 
+  it("opens on the month of the chosen day", async () => {
+    render(<Row start={{ deadline: new Date(2030, 2, 17).getTime(), deadlineAllDay: true }} />);
+    fireEvent.click(button("3월 17일"));
+    expect(await screen.findByRole("grid", { name: "2030년 3월" })).toBeInTheDocument();
+  });
+
   it("closes the calendar when the chosen day is pressed again", async () => {
     render(<Row start={{ deadline: today().getTime(), deadlineAllDay: true }} />);
     fireEvent.click(button("날짜"));

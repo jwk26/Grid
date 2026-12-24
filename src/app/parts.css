@@ -1927,16 +1927,25 @@
     transform: rotate(-45deg);
   }
 
-  /* Forced colours take the fills away; the chosen one keeps its mark, and a swatch its colour. */
+  /* Forced colours take the fills and the title's ring away; the chosen one keeps its mark, and a swatch its colour. */
   @media (forced-colors: active) {
-    :is([data-part="seg"], [data-part="radio"])[data-checked] {
+    [data-slot="title-box"]:focus-within {
+      outline: var(--focus-ring-width) solid Highlight;
+    }
+
+    :is([data-part="seg"], [data-part="radio"], [data-slot="deadline-pill"][data-selected], [data-slot="calendar-day"][data-selected]):is([data-checked], [data-selected]) {
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
+      outline-color: CanvasText;
     }
 
     [data-part="swatch"] {
       forced-color-adjust: none;
+    }
+
+    [data-part="swatch"]:focus-visible {
+      outline-color: CanvasText;
     }
   }
 

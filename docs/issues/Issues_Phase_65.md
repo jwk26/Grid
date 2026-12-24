@@ -26,9 +26,9 @@ Baseline gate (2026-12-24, `origin/main` `72a05caf`, app lane): `git diff --chec
 ## Task 303 — The create window
 
 ### Current state
-- Status: In Progress
-- Next: Finish: the `expert` review of the whole task
-- Open: none
+- Status: Implemented, awaiting acceptance
+- Next: Task 303 acceptance. Prepared window (board-data guest, 1920×960): http://localhost:3000/grid/1196e5c6-a019-46b9-8604-db5e7a7b3018 (사이트 개편) with the task window open; a second tab at 1280×720 with the calendar beside the window; no forced state
+- Open: mi-1, mi-2, mi-3
 
 ### Log
 - Work plan:
@@ -60,3 +60,16 @@ Stage 2 (2026-12-25)
 - Verified: 3 comparisons (1920×960, 1024×640 twice), `edit-node-time` by eye, own browser checks at four sizes.
 - Review: 1 the calendar beside the window moved under the pointer at a month of six weeks (medium, fix now) → fixed; 2 the first press after a longer title was lost, the hint `↵ 만들기` changed the wrapping (medium, fix now, from stage 1) → fixed; pressing the chosen day closes the calendar, time fields read-only while saving (notes) → fixed.
 - Review, open (low): "emptying the time fields does not remove the time" (older); "an incomplete or invalid time is dropped without a word" (older); the calendar's place "is worked out only on opening", so a resize while it is open can flip it over the title; "The calendar does not follow scrolling"; at 1024×640 with a 200-letter title the time window touches the parent row's box "by about 4px, on an empty part", and the deadline row "sits under the bottom fade"; "a pasted tab stays in the title".
+
+Finish (2026-12-25)
+- Verified: `git diff --check`, lint (0 errors, 5 warnings), typecheck, build, 4815 tests; the 9 comparisons again after the last fixes, no new difference.
+- Review: nothing to fix now; notes: the calendar opened on today's month (medium, older) → fixed in the window; the chosen date and the title's focus in forced colours, an arrow key while saving, document gaps → fixed.
+- mi-1 [Open]: the calendar opens on today's month, not the chosen date's, in the task window, the breadcrumb and the Edit Node dialog — cause: no `defaultMonth`; the plan gives these callers only the button's name — fix: Edit Node goes in Task 305; the others with the phase that redraws them (proposed).
+- mi-2 [Open]: emptied time fields keep the time, and an invalid or incomplete time vanishes without a word (low, older) — fix: Task 304, which reworks when the time window finishes (proposed).
+- mi-3 [Open]: the open calendar ignores a resize and scrolling; at 1024×640 with a 200-letter title the time window touches the parent row and the deadline row lies under the fade; a pasted tab stays in the title; `useHoldFocus` counts every popover as the window's own; while saving, `×` and a mouse press on another choice move the focus, though no value changes (low) — proposed: leave.
+- Review of the fixes: 1 the focus ring of a chosen button was dark on black in a dark forced-colours theme (medium, fix now) → fixed; the chosen date is filled in forced colours in the breadcrumb, the task window and Edit Node too, which share the button (kept). No automated test covers forced colours.
+- Unresolved until Task 304: "열기 on a toast closed a window with a typed title without asking"; Phase 61 mi-5 and mi-6, Phase 55 mi-2 and Phase 3 Issue 5 stay open for the Create Bit dialog and, but for mi-5 and mi-6's create part, the Edit Node dialog.
+- Decided without asking: the held `Enter` fix also in the other users of the picker — undo: drop `dropAnswerRepeats` there.
+- Please check: the date picker (시간, 시간 지우기, the calendar beside the window), whether another day keeps the time, the icon button in Safari.
+- Not checked: "Safari"; "Sign-out with the window open: I only read the code".
+- Lesson: a layout that changes with the focus or with the content loses the press that caused it → press, with a real mouse and a pause between down and up, right after typing; and page a calendar from one place.

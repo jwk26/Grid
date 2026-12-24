@@ -193,6 +193,7 @@ export function ItemWindow({ request, isOpen, isSaving, refusal, onClose, onClos
             <header data-slot="item-head">
               <ChoiceGroup
                 part="seg"
+                readOnly={isSaving}
                 aria-describedby={isDeepest ? `${id}-deepest` : undefined}
                 aria-label={copy.kind}
                 options={[
@@ -243,6 +244,7 @@ export function ItemWindow({ request, isOpen, isSaving, refusal, onClose, onClos
                     <Field id={`${id}-color`} label={copy.color}>
                       <ChoiceGroup
                         part="swatch"
+                        readOnly={isSaving}
                         aria-labelledby={`${id}-color`}
                         options={PROJECT_COLORS.map((_, index) => ({
                           value: index + 1,
@@ -258,6 +260,7 @@ export function ItemWindow({ request, isOpen, isSaving, refusal, onClose, onClos
                   <Field id={`${id}-priority`} label={copy.priority}>
                     <ChoiceGroup
                       part="radio"
+                      readOnly={isSaving}
                       aria-labelledby={`${id}-priority`}
                       options={PRIORITIES.map((priority) => ({ value: priority, content: priorityName(priority) }))}
                       value={form.priority}

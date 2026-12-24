@@ -1753,7 +1753,8 @@ have the way).
   (`src/app/calendar/layout.tsx`); a request can carry a deadline, which the Calendar phase
   will use for a day's cell.
 - Removed: `create-node-dialog.tsx`, `create-bit-dialog.tsx`,
-  `src/components/calendar/parent-node-selector.tsx`, their tests, and what only they used.
+  `src/components/calendar/parent-node-selector.tsx`, their tests, and what only they used
+  (`classifyCreateRefusal()` and its lines).
 - Closes Phase 55 mi-3: the window has no line about the first empty cell, and its parent
   field says where a task goes.
 - Copy: 만들기-6, 만들기-20 (the word in the deadline question only), 만들기-21, 만들기-23,

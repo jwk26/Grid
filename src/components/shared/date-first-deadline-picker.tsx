@@ -261,6 +261,8 @@ export function DateFirstDeadlinePicker({
           sideOffset={isWindow ? 8 : undefined}
         >
           <Calendar
+            // The chosen day's month; elsewhere this month, until the screen's phase.
+            defaultMonth={isWindow ? (currentDate ?? undefined) : undefined}
             mode="single"
             onSelect={handleDateSelect}
             selected={currentDate ?? undefined}
@@ -310,7 +312,7 @@ export function DateFirstDeadlinePicker({
                   applyTime(nextHour, minute);
                 }}
                 readOnly={readOnly}
-              placeholder="HH"
+                placeholder="HH"
                 type="number"
                 value={hour}
               />
@@ -328,7 +330,7 @@ export function DateFirstDeadlinePicker({
                   applyTime(hour, nextMinute);
                 }}
                 readOnly={readOnly}
-              placeholder="MM"
+                placeholder="MM"
                 type="number"
                 value={minute}
               />
