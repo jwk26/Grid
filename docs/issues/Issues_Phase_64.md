@@ -119,3 +119,28 @@ Baseline gate (2026-12-24, `origin/main` `caaed44b`, app lane): `git diff --chec
 - Not checked: "A real Korean keyboard, a real screen reader, and Safari or Firefox"; "browser Back during the wait"; "'A press on the idea on screen' was tried in the expanded Pool only, not the collapsed one."
 - Lesson: a way out that waits for an answer needs its own list of what ends it: a press on what is on screen, a layer opened since, the page left, the target gone, a removal told. And a later stage can empty an earlier test: MI-1's test passed with its defect back once leaving closed the editor → put the earlier defects back again at the Finish.
 - Review: Finish 1 and 2 SPEC says more than the app does (low, note) → fixed in the waiting text | 3, 4, 5, 7 (low, note) → open, above | 6 three tests prove too little (low, note) → fixed | 8 times missing (low, note) → fixed
+
+## Task 301 — Project icons, the icon picker as a part, the eight colours
+
+### Current state
+- Status: In Progress
+- Next: stage 1 (names, colours, the default look)
+- Open: none
+
+### Log
+- Work plan (reviewed by `expert`; its 4 fix-now items are in it):
+  1. **Names, colours, the default look.** User looks at or decides: none.
+     - `color-palette.ts`: the board's eight hex values and their HSL strings, the form that the write schema takes; the create dialog's random colour is one of them.
+     - `project-color.ts`: the number 1 to 8 of the nearest, by distance in OKLab; a hue past 360 is read, an unreadable string is 1.
+     - `default-project-look.ts`: the colour after the nearest of the last project's.
+     - `node-icons.ts`: the nine new names in Lucide's map, not in `NODE_ICON_NAMES`, which today's four pickers read; the picker's own list; both dialogs' random default from the 29 names that they show and that have a drawing.
+  2. **Drawings, picker, launcher tile.** The last stage, so the user looks at the Finish (PLANNING_STANDARD §5.4): a sheet in the parts catalog with the icons, the picker and the 38 names in both languages; the launcher before and after. User decides (+): how much lightness counts in "nearest". Counted fully, as documented, none of the demo's 85 projects becomes yellow or pink and its golds become lime or orange; at a quarter they become yellow. The sheet shows both; built as documented.
+     - `src/components/icons/project-icons.tsx`: the 38 drawings with Grid's own face slots, the fixed light stroke in Code on the paper slot, without the strokes that the board hides; one component by stored name and colour. `--project-icon-set` (Default `drawn`) is read once for all, by a reader shared with the toast place.
+     - `src/components/ui/icon-picker.tsx`: radios, one Tab stop. A value without a drawing marks Folder, which then has the stop; choosing it gives `Folder`. Arrows only move: `←` `→` in reading order, `↑` `↓` by column, into the short row's gap to the last icon; `Home` `End` first and last. `Enter`, `Space` or a click chooses, a held key does not. The foot names what moved last, at rest the chosen one. Its user gives the accessible name (Task 303).
+     - `launcher-row.tsx`, `parts.css`, `globals.css`: `data-c` 1 to 8, always there; the tile at the board's 42 % (today's 35 % was derived).
+     - Forced colours: faces in system colours, the chosen cell in `Highlight`, the outline for the focus alone.
+     - `src/lib/copy/icon-names.ts`: 38 rows, English by the copy rule. A row without 확정 is tested against 제안 until the user accepts the names; then the table is filled and the test reads 확정 only.
+     - Maps: `parts.json`, the picker paired by drawing; `grid.json`, the tile and its drawing, one tile compared in the same colour on both sides. DESIGN_TOKENS.
+  - Verify: focused tests, typecheck; the plan's test list; CSS tokens equal the constants; the 37 drawings compared with the board's by script. Holding the hold file, seeded: the 3 comparisons; the plan's browser checks (cards with the new names are made through the app's own store call); today's screens that paint a project's colour, in the eight, for what blocks use. `expert`: stages at medium, the Finish at high, stage 2 and the Finish on screen (trial #23).
+  - Learnings: React Patterns, CSS / Tailwind, Visual Verification, Accessibility, Testing (Vitest).
+- Decision: go-ahead on the work plan (user, 2026-12-24). How much lightness counts in the nearest colour is decided on the sheet at the Finish; until then it is built as documented.
