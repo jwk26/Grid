@@ -369,7 +369,7 @@ vi.mock("@/components/item-window/item-window", async () => {
       const { colorHex, title, ...rest } = createNodeDialogSubmission.current;
       const values = { ...rest, kind: "node", title: title.trim(), color: hexToHsl(colorHex) } as const;
       return (
-        <div data-testid="create-node-dialog" data-level={grid.level}>
+        <div data-testid="create-window" data-level={grid.level}>
           <button aria-label="submit-node" onClick={() => onSubmit(values, grid.id)} type="button">
             Submit node
           </button>
@@ -838,7 +838,7 @@ describe("GridRuntime", () => {
         await renderSystemPage(systemRole, new Set(["0,0"]));
         fireEvent.click(screen.getByLabelText("entry-create-node"));
 
-        expect(screen.getByTestId("create-node-dialog")).toHaveAttribute("data-level", "0");
+        expect(screen.getByTestId("create-window")).toHaveAttribute("data-level", "0");
         fireEvent.click(screen.getByLabelText("submit-node"));
 
         await waitFor(() => {

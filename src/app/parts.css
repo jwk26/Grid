@@ -1695,7 +1695,7 @@
   [data-slot="parent-picker"] {
     display: flex;
     flex-direction: column;
-    gap: var(--place-gap);
+    gap: var(--parent-gap);
     width: 100%;
   }
 
@@ -1776,8 +1776,13 @@
     gap: var(--item-gap);
   }
 
+  [data-part="due-question"] :is(dt, dd) {
+    line-height: var(--row-more-leading);
+  }
+
   [data-part="due-question"] dt {
     min-width: 0;
+    color: hsl(var(--muted-foreground));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

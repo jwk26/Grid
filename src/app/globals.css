@@ -385,6 +385,7 @@
   --item-tile-icon-size: 20px;
   /* The parent field (Task 304; probes create/from-calendar, parent-change, proposals parent-full, b4-current) */
   --item-parent-full-padding: 8px 9px;
+  --parent-gap: 6px;
   --parent-search-height: 42px;
   --parent-search-padding: 0 12px;
   --parent-search-size: 15px;

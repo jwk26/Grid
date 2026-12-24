@@ -533,6 +533,9 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--item-title-*`, `--item-count-*` | The title field, growing with its lines; its count | 17 / 24 / 600, `10px 12px`, a 3px ring; 12 / 15.6 / 600 | probes `create/bit-filled`, `create/too-long` (Task 303) | |
 | `--item-foot-refused-padding`, `--item-reason-padding` | The refusal line above the buttons | `12px 18px 18px 24px`, `12px 24px 0` | proposal `create/refused` (Task 303) | |
 | `--item-tile-*`, `--icon-button-*` | The parent's tile; the icon button and its tile | 28px, 6px, 20px; 40px high, tile 30px, drawing 22px | probes `create/bit-new`, `create/node-new` (Task 303) | |
+| `--parent-gap`, `--parent-search-*`, `--parent-box-*`, `--parent-foot-height`, `--item-parent-full-padding` | The parent field: the search, the box of the list with rows of 34px, its foot; a full parent's edge | 6px; 42px, `0 12px`, 15px; 297px, 4px; 33px; `8px 9px` | probes `create/from-calendar`, `create/parent-change`, proposal `create/parent-full` (Task 304) | |
+| `--tag-height`, `--tag-padding` | The tag 현재 (`data-part="tag"`), in the selection colours | 19px, `0 6px` | proposal `options/b4-current`, A (Task 304) | |
+| `--due-box-margin`, `--due-box-padding` | The box with both dates in the deadline question (`data-part="due-question"`) | 12px, `10px 12px` | probe `create/due-conflict` (Task 304) | |
 | `--seg-*` | The kind toggle (`data-part="seg"`) | 30px in a 36px box, 13.5 / 17.55 / 700 | probe `create/bit-new` (Task 303) | |
 | `--radio-*` | The priority row (`data-part="radio"`) | 28px, `0 10px`, 10.5 / 13.65 / 800, 0.63px | probe `create/bit-filled` (Task 303) | |
 | `--swatch-size`, `--swatch-row-height`, `--swatch-gap`, `--swatch-mark-*` | The colour swatches (`data-part="swatch"`), the chosen one's mark | 24px, 40px, 7px, 10 × 6px | probe `create/node-new` (Task 303) | |

@@ -28,6 +28,7 @@ import {
   DialogTitle,
   type DialogKind,
 } from "@/components/ui/dialog";
+import { DeadlineQuestion } from "@/components/ui/deadline-question";
 import { DiscardQuestion } from "@/components/ui/discard-question";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -41,7 +42,7 @@ import { PARTS_CATALOG_MARKER } from "../catalog";
 import { CatalogNav } from "../catalog-nav";
 import { IdeaWindowSpecimens } from "./idea-window-specimens";
 
-type Open = { type: "dialog"; kind: DialogKind | "none" } | { type: "alert"; tone: AlertTone } | { type: "alert-window" } | { type: "discard" } | null;
+type Open = { type: "dialog"; kind: DialogKind | "none" } | { type: "alert"; tone: AlertTone } | { type: "alert-window" } | { type: "discard" } | { type: "due" } | null;
 
 const DIALOG_KINDS = ["none", "create", "account"] as const;
 const TONES = ["stop", "caution", "note"] as const satisfies readonly AlertTone[];
@@ -108,6 +109,9 @@ export function OverlaysCatalog() {
                 question before text is lost · {name}
               </Button>
             ))}
+            <Button variant="normal" data-specimen-open="due" onClick={() => setOpen({ type: "due" })}>
+              question about the parent&apos;s deadline
+            </Button>
           </div>
         </Section>
 
@@ -248,6 +252,14 @@ export function OverlaysCatalog() {
         onStay={close}
         open={open?.type === "discard"}
         stay={copy.cancel}
+      />
+      <DeadlineQuestion
+        item={{ deadline: new Date(2026, 10, 18).getTime(), deadlineAllDay: true }}
+        kind="bit"
+        onExtend={close}
+        onStay={close}
+        open={open?.type === "due"}
+        parent={{ title: "사이트 개편", deadline: new Date(2026, 10, 15).getTime(), deadlineAllDay: true }}
       />
     </div>
   );
