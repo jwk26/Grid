@@ -39,10 +39,14 @@ export function CreateDialogs() {
   return shown === null ? null : <CreateWindow key={shown.opening} close={close} isAsked={request === shown} request={shown} />;
 }
 
+type Refusal = WindowRefusal & { error?: unknown; at: number };
+/** A refusal and the news that its Grid is gone come together, one a little before the other. */
+const TOGETHER_MS = 1000;
+
 /** What a choice changes, as it stood before. */
 type Chosen = Pick<ItemForm, "deadline" | "deadlineAllDay" | "parentId">;
 /** Why it is asked: a choice, which 취소 takes back, or a save, which 상위 마감일 늦추기 goes on with. */
-type Question = { by: "choice"; before: Chosen } | { by: "save"; values: ItemValues; parentId: string | null };
+type Question = { by: "choice"; before: Chosen } | { by: "save"; values: ItemValues; parentId: string | null; /** Refused: the parent's new date may still be on its way. */ isAwaited: boolean };
 
 const isGone = (routed: RoutedNode) => routed.status === "missing" || (routed.status === "found" && !isNodeAvailable(routed.node));
 
@@ -54,7 +58,7 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
     startForm({ ...request, parentId: request.kind === "bit" ? request.parentId : request.grid.id }),
   );
   const [isSaving, setSaving] = useState(false);
-  const [refusal, setRefusal] = useState<WindowRefusal | null>(null);
+  const [refusal, setRefusal] = useState<Refusal | null>(null);
   /** Told once in this window: the item may be there, so a later refusal is not told as one. */
   const [unsettled, setUnsettled] = useState<{ title: string; text: string } | null>(null);
   const createItem = useCreateItem();
@@ -88,6 +92,8 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
     setQuestion(null);
     setAgreement(afterChoice(form, target, agreement));
   }
+  // One of a save goes for good when the parent's date moves out of its way, and does not come back by itself.
+  if (question?.by === "save" && isLater === question.isAwaited) setQuestion(isLater ? { ...question, isAwaited: false } : null);
   const isAsking = isOpen && !isSaving && question !== null && isLater;
   // Nobody answers it unseen: the user may still be typing.
   useEffect(() => {
@@ -95,7 +101,11 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
   }, [isAsking]);
   const onOver = useEffectEvent(() => {
     // The refusal came with the news that its Grid is gone, so no window is left to read it in.
-    if (fate === "close" && refusal?.isTargetGone) showCreateFailed(form.title.trim());
+    if (fate === "close" && refusal !== null && (refusal.isTargetGone || Date.now() - refusal.at < TOGETHER_MS)) {
+      const title = form.title.trim();
+      if (refusal.error === undefined) showCreateFailed(title);
+      else reportLateCreateRefusal(refusal.error, title);
+    }
     close();
   });
   useEffect(() => {
@@ -163,7 +173,7 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
 
   async function submit(values: ItemValues, parentId: string | null, isAgreed = false) {
     if (!isOpen || isSending.current) return;
-    if (!isAgreed && mustAsk(values, target, agreement)) return setQuestion({ by: "save", values, parentId });
+    if (!isAgreed && mustAsk(values, target, agreement)) return setQuestion({ by: "save", values, parentId, isAwaited: false });
     const extendParent = isAgreed || extendsParent(values, target, agreement);
     const { language } = useLocaleStore.getState();
     if (getConnectionMonitor().isOffline()) return reportOfflineWrite(language);
@@ -179,24 +189,26 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
     isSending.current = false;
     if (result === null) return;
     setSaving(false);
+    const at = Date.now();
     const copy = pickCopy(ITEM_WINDOW_COPY, language);
     if (result.outcome === "full") {
       // A task's own field says it.
       if (values.kind === "bit") return;
       const name = result.place ?? pickCopy(COMMON_COPY, language).home;
-      return setRefusal({ text: fill(copy.gridFull, { 이름: name, name }), isUnsettled: false });
+      return setRefusal({ text: fill(copy.gridFull, { 이름: name, name }), isUnsettled: false, at });
     }
-    if (result.outcome === "no-target") return setRefusal({ text: values.kind === "node" ? copy.noProjectHere : copy.parentGone, isUnsettled: false, isTargetGone: true });
+    if (result.outcome === "no-target") return setRefusal({ text: values.kind === "node" ? copy.noProjectHere : copy.parentGone, isUnsettled: false, isTargetGone: true, at });
     if (result.error instanceof DeadlineConflictError) {
       // The parent's date was changed meanwhile: it is asked with the new one, which can come after the refusal.
       setAgreement(null);
-      setQuestion({ by: "save", values, parentId });
+      setQuestion({ by: "save", values, parentId, isAwaited: true });
     }
     const next = windowRefusal(result.error, values, language);
     if (next?.isUnsettled) setUnsettled({ title: values.title, text: next.text });
     // Its own first item can hold the cell: "try again" would make it twice.
     const isSecondTry = unsettled?.title === values.title && next?.text === copy.notCreated;
-    setRefusal(isSecondTry ? { text: unsettled.text, isUnsettled: true } : next);
+    const { error } = result;
+    setRefusal(isSecondTry ? { text: unsettled.text, isUnsettled: true, error, at } : next && { ...next, error, at });
   }
 
   return (
@@ -216,8 +228,12 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
         }}
         onTimeDone={(before) => {
           if (sameDue(before, form)) return;
-          // 만들기 may have asked already.
-          setQuestion((now) => now ?? { by: "choice", before: { deadline: before.deadline, deadlineAllDay: before.deadlineAllDay, parentId: form.parentId } });
+          const old = { deadline: before.deadline, deadlineAllDay: before.deadlineAllDay };
+          // 만들기 may have asked already; a date pressed over the open time takes the time back with it.
+          setQuestion((now) => {
+            if (now === null) return { by: "choice", before: { ...old, parentId: form.parentId } };
+            return now.by === "choice" ? { ...now, before: { ...now.before, ...old } } : now;
+          });
         }}
         onLeave={leaving.leave}
         onSubmit={submit}

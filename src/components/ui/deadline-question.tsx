@@ -1,7 +1,7 @@
 "use client";
 
 import { isSameDay } from "date-fns";
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -49,6 +49,11 @@ const dropAnswerRepeats = (event: KeyboardEvent) => dropKeyRepeats(event, (key) 
 export function DeadlineQuestion({ open, kind, item, parent, onStay, onExtend }: DeadlineQuestionProps) {
   const language = useScreenLanguage();
   const copy = pickCopy(ITEM_WINDOW_COPY, language);
+  // Opened again while it still fades out, it does not take the focus by itself.
+  const stayRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (open) stayRef.current?.focus();
+  }, [open]);
   // It draws its last values while it fades out (Phase 60 mi-24).
   const [last, setLast] = useState({ itemName: "", parentName: "", itemDue: "", parentDue: "" });
   if (open && item !== null && parent !== null) {
@@ -66,13 +71,15 @@ export function DeadlineQuestion({ open, kind, item, parent, onStay, onExtend }:
   return (
     <AlertDialog open={open} onOpenChange={(isOpen) => !isOpen && onStay()}>
       <AlertDialogContent
+        // A long name is cut, not the card widened.
+        className="grid-cols-[minmax(0,1fr)]"
         onCloseAutoFocus={(event) => event.preventDefault()}
         // The second press of a double click would act on what lies behind.
         onClick={(event) => event.detail > 0 && swallowSecondPress(event)}
         onKeyDown={dropAnswerRepeats}
         tone="caution"
       >
-        <AlertDialogHeader>
+        <AlertDialogHeader className="grid-cols-[minmax(0,1fr)]">
           <AlertDialogTitle>{copy.dueConflict}</AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div data-part="due-question">
@@ -96,7 +103,7 @@ export function DeadlineQuestion({ open, kind, item, parent, onStay, onExtend }:
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{copy.keepParentDue}</AlertDialogCancel>
+          <AlertDialogCancel ref={stayRef}>{copy.keepParentDue}</AlertDialogCancel>
           <AlertDialogAction
             onClick={(event) => {
               // Radix would close it by itself too, which here says that nothing is moved.

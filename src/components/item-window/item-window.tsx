@@ -106,10 +106,10 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
 
   function change(next: Partial<ItemForm>) {
     // While it saves, what was sent is what stands here.
-    if (!isSaving && isOpen) onChange(next);
+    if (!isSaving && !isAsking && isOpen) onChange(next);
   }
   function choose(next: Partial<ItemForm>) {
-    if (!isSaving && isOpen) onChoose(next);
+    if (!isSaving && !isAsking && isOpen) onChoose(next);
   }
   // A press on 만들기 closes the small window first: what the press does comes before the question of a choice.
   const isPressed = useRef(false);
@@ -157,7 +157,7 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
     else if (isListOpen && (next === "search" || isFocusFree())) searchRef.current?.focus();
   }, [isListOpen, parentId, isOpen]);
   function submit() {
-    if (isSaving || !isOpen) return;
+    if (isSaving || isAsking || !isOpen) return;
     // Only the parent is missing: the list asks for it.
     // A project searched for and not chosen yet is not where it would go.
     if (block === "no-parent" || (isListOpen && search !== "")) return searchRef.current?.focus();

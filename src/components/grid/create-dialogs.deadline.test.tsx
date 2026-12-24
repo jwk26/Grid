@@ -292,3 +292,49 @@ it("has the focus on 취소, and is not answered by a key pressed as it comes", 
   expect(within(question()!).getByRole("button", { name: "취소" })).toHaveFocus();
   expect(dropUnseenAnswers).toHaveBeenCalledOnce();
 });
+
+describe("while the question is open", () => {
+  it("nothing behind it changes or creates, so 취소 brings back what stood before", async () => {
+    await open();
+    await press("오늘");
+    const week = button("일주일 뒤");
+    await settle(() => void fireEvent.click(week));
+    await settle(() => void fireEvent.click(week));
+    fireEvent.change(screen.getByLabelText("제목", { selector: "textarea" }), { target: { value: "다른 제목" } });
+    await settle(() => void fireEvent.keyDown(document.querySelector("textarea")!, { key: "Enter", metaKey: true }));
+    expect(createItem).not.toHaveBeenCalled();
+    await answer("취소");
+    expect(button("11월 14일")).toBeInTheDocument();
+    expect(document.querySelector("textarea")).toHaveValue("우유");
+  });
+
+  it("takes a time that was typed back with the date pressed over it", async () => {
+    world.nodes.site = node("site", "사이트", day(14, 9));
+    await open({ due: day(14, 8) });
+    await press("오전 8:00");
+    type("시", "18");
+    const week = button("일주일 뒤");
+    await settle(() => void fireEvent.pointerDown(week));
+    await settle(() => {
+      fireEvent.pointerUp(week);
+      fireEvent.click(week);
+    });
+    await act(() => new Promise((done) => setTimeout(done, 80)));
+    await answer("취소");
+    expect(button("오전 8:00")).toBeInTheDocument();
+  });
+
+  it("one of 만들기 goes for good when the parent's date moves later", async () => {
+    await open();
+    await press("오늘");
+    world.nodes.site = node("site", "사이트", day(12));
+    await settle(redraw);
+    await make();
+    expect(question()).toBeInTheDocument();
+    for (const date of [20, 12]) {
+      world.nodes.site = node("site", "사이트", day(date));
+      await settle(redraw);
+      expect(question()).toBeNull();
+    }
+  });
+});

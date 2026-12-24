@@ -1763,6 +1763,7 @@
 
   [data-part="due-question"] > dl {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--place-gap);
     margin: var(--due-box-margin) 0;
     padding: var(--due-box-padding);

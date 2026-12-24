@@ -307,6 +307,7 @@ export function DateFirstDeadlinePicker({
         data-selected={on(isTodayShortcut)}
         data-slot="deadline-pill"
         onClick={() => applyShortcut(0)}
+        onKeyDown={isWindow ? dropAnswerRepeats : undefined}
         type="button"
       >
         {formatDayWord("today", language)}
@@ -317,6 +318,7 @@ export function DateFirstDeadlinePicker({
         data-selected={on(isWeekShortcut)}
         data-slot="deadline-pill"
         onClick={() => applyShortcut(7)}
+        onKeyDown={isWindow ? dropAnswerRepeats : undefined}
         type="button"
       >
         {common.inAWeek}

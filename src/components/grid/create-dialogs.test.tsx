@@ -738,6 +738,21 @@ describe("the parent field", () => {
     expect(refusal.showCreateFailed).not.toHaveBeenCalled();
   });
 
+  it("tells a create that failed as its Grid went away, whatever the refusal said", async () => {
+    let answer = (() => {}) as (outcome: CreateOutcome) => void;
+    createItem.mockReturnValue(new Promise<CreateOutcome>((resolve) => (answer = resolve)));
+    await open({ ...task, title: "우유" });
+    await enter();
+    const error = new WriteOutcomeUnknownError(false);
+    await settle(() => {
+      answer({ outcome: "refused", place: "Work", error });
+      world.nodes.work = undefined;
+    });
+    await settle(again);
+    expect(dialog()).toBeNull();
+    expect(refusal.reportLateCreateRefusal).toHaveBeenCalledExactlyOnceWith(error, "우유");
+  });
+
   it("tells a parent that filled up once, by its field, after a refusal too", async () => {
     createItem.mockResolvedValue({ outcome: "refused", place: "Work", error: new WriteRejectedError("x", { code: "cell_taken" }) });
     await open({ ...task, title: "우유" });
