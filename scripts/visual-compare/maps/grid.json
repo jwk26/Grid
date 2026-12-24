@@ -371,6 +371,15 @@
       "mainReady": "[data-triage-role=explorer-card-bit]",
       "mainSteps": [
         {
+          "waitFor": "[data-tone=note]"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 400
+        },
+        {
           "hover": "[data-item-shell]:has-text(\"Build the header\")"
         },
         {
@@ -871,6 +880,15 @@
       "mainReady": "[data-triage-role=explorer-card-bit]",
       "mainSteps": [
         {
+          "waitFor": "[data-tone=note]"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 400
+        },
+        {
           "focus": "[data-grid-stop]:has-text(\"Build the header\")"
         },
         {
@@ -1184,6 +1202,15 @@
       "mainReady": "[data-item-shell]",
       "mainSteps": [
         {
+          "waitFor": "[data-tone=note]"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 400
+        },
+        {
           "rightClick": "[data-grid-cell=\"5,3\"]"
         },
         {
@@ -1219,6 +1246,15 @@
       "main": "/grid/{사이트 개편 › 개발 › Frontend}",
       "mainReady": "[data-item-shell]",
       "mainSteps": [
+        {
+          "waitFor": "[data-tone=note]"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 400
+        },
         {
           "focus": "[data-grid-cell=\"5,3\"]"
         },
@@ -1442,6 +1478,15 @@
       "main": "/grid/{사이트 개편 › 콘텐츠 › 블로그}",
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
+        {
+          "waitFor": "[data-tone=note]"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 400
+        },
         {
           "press": "Meta+k"
         },
@@ -2228,6 +2273,229 @@
         "quickadd",
         "quickadd-text",
         "quickadd-key"
+      ]
+    },
+    "home-qa-esc": {
+      "board": "#/grid/default/home-qa-esc",
+      "main": "/",
+      "mainReady": "[data-item-shell]",
+      "widths": [
+        "1920x960"
+      ],
+      "mainSteps": [
+        {
+          "focus": "[data-grid-cell=\"5,1\"]"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "press": "Escape"
+        },
+        {
+          "hover": "[data-grid-cell=\"5,1\"]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "hot-cell"
+      ]
+    },
+    "project-qa-esc": {
+      "board": "#/grid/default/project-qa-esc",
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-triage-role=explorer-card-bit]",
+      "widths": [
+        "1920x960"
+      ],
+      "mainSteps": [
+        {
+          "focus": "[data-grid-cell=\"10,3\"]"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "press": "Escape"
+        },
+        {
+          "hover": "[data-grid-cell=\"4,4\"]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "hot-cell"
+      ]
+    },
+    "home-qa-ask-esc": {
+      "board": "#/grid/default/home-qa-ask-esc",
+      "main": "/",
+      "mainReady": "[data-item-shell]",
+      "widths": [
+        "1920x960"
+      ],
+      "mainSteps": [
+        {
+          "focus": "[data-grid-cell=\"5,1\"]"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-part=quickadd] > input",
+          "value": "독서 모임"
+        },
+        {
+          "press": "Escape"
+        },
+        {
+          "waitFor": "[role=alertdialog]"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "entries": [
+        "quickadd",
+        "quickadd-text",
+        "confirm",
+        "confirm-title",
+        "confirm-body",
+        "grid-confirm-cancel",
+        "grid-confirm-danger"
+      ]
+    },
+    "project-qa-ask-esc": {
+      "board": "#/grid/default/project-qa-ask-esc",
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-triage-role=explorer-card-bit]",
+      "widths": [
+        "1920x960",
+        "1024x768"
+      ],
+      "mainSteps": [
+        {
+          "focus": "[data-grid-cell=\"10,3\"]"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-part=quickadd] > input",
+          "value": "치과 예약 전화하기"
+        },
+        {
+          "press": "Escape"
+        },
+        {
+          "waitFor": "[role=alertdialog]"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "entries": [
+        "quickadd",
+        "quickadd-text",
+        "confirm",
+        "confirm-title",
+        "confirm-body",
+        "grid-confirm-cancel",
+        "grid-confirm-danger"
+      ]
+    },
+    "project-deep-tip": {
+      "board": "#/grid/default/project-deep-tip",
+      "main": "/grid/{사이트 개편 › 개발 › Frontend}",
+      "mainReady": "[data-item-shell]",
+      "widths": [
+        "1920x960",
+        "1024x768"
+      ],
+      "mainSteps": [
+        {
+          "waitFor": "[role=alertdialog]"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "entries": [
+        "confirm",
+        "confirm-title",
+        "confirm-body",
+        "notice-ok",
+        "notice-veil"
+      ]
+    },
+    "home-qa-made": {
+      "board": "#/grid/default/home-qa-made",
+      "main": "/",
+      "mainReady": "[data-item-shell]",
+      "widths": [
+        "1920x960"
+      ],
+      "mainSteps": [
+        {
+          "focus": "[data-grid-cell=\"5,1\"]"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-part=quickadd] > input",
+          "value": "독서 모임"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "waitFor": "[data-surface=toast]"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "entries": [
+        "node-card",
+        "node-title"
+      ]
+    },
+    "project-qa-made": {
+      "board": "#/grid/default/project-qa-made",
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-triage-role=explorer-card-bit]",
+      "widths": [
+        "1920x960"
+      ],
+      "mainSteps": [
+        {
+          "focus": "[data-grid-cell=\"10,3\"]"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-part=quickadd] > input",
+          "value": "치과 예약 전화하기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "waitFor": "[data-surface=toast]"
+        },
+        {
+          "wait": 600
+        }
+      ],
+      "entries": [
+        "bit-card",
+        "bit-title"
       ]
     }
   },
@@ -3321,6 +3589,68 @@
       },
       "main": {
         "selector": "[data-part=quickadd] > kbd",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "grid-confirm-cancel",
+      "kind": "chrome",
+      "parent": "confirm",
+      "compareText": true,
+      "board": {
+        "selector": ".dc-foot > button:first-of-type",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=alert-dialog-cancel]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "grid-confirm-danger",
+      "kind": "chrome",
+      "parent": "confirm",
+      "compareText": true,
+      "board": {
+        "selector": ".dc-foot > button:last-of-type",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=alert-dialog-action]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "notice-ok",
+      "kind": "chrome",
+      "parent": "confirm",
+      "compareText": true,
+      "board": {
+        "selector": ".dc-foot > button",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=alert-dialog-action]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "notice-veil",
+      "kind": "chrome",
+      "board": {
+        "selector": ".scr-dd-back",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=alert-dialog-overlay]",
         "key": "fixed",
         "limit": 1
       }

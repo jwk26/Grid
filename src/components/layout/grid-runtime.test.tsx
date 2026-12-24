@@ -95,6 +95,9 @@ const createBitDialogSubmission = vi.hoisted(() => ({
   },
 }));
 
+vi.mock("@/components/grid/deepest-notice", () => ({
+  DeepestNotice: ({ nodeId }: { nodeId: string | null }) => <output data-testid="deepest-notice">{nodeId}</output>,
+}));
 vi.mock("next/navigation", () => ({
   useParams: useParamsMock,
   usePathname: () => {
@@ -510,6 +513,18 @@ describe("GridRuntime", () => {
       "data-parent-id",
       standardNode.id,
     );
+    expect(screen.getByTestId("deepest-notice")).toHaveTextContent("route-node");
+  });
+
+  it.each([
+    ["a level 1 Node", { level: 1 }],
+    ["one in Trash", { level: 2, deletedAt: 1 }],
+  ])("has no deepest-level notice for %s", (_, over) => {
+    const node = createNode({ id: "route-node", title: "Route node", ...over });
+    useParamsMock.mockReturnValue({ nodeId: node.id });
+    useNodeMock.mockReturnValue(node);
+    render(<GridRuntime>body</GridRuntime>);
+    expect(screen.getByTestId("deepest-notice")).toBeEmptyDOMElement();
   });
 
   beforeEach(() => {

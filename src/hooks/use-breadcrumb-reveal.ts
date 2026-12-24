@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BREADCRUMB_ENTRY_REVEAL_MS, BREADCRUMB_HIDE_DELAY_MS } from "@/lib/constants";
 import { motionDuration } from "@/lib/animations/motion-language";
 import { isEscapeLayerOpen } from "@/hooks/use-escape-layers";
+import { useQuickAddStore } from "@/stores/quick-add-store";
 
 // The breadcrumb reveal state machine and the Escape order (feedback F22, F23;
 // SPEC §Breadcrumb reveal and Home button).
@@ -304,6 +305,15 @@ export function useBreadcrumbReveal({
     sources.current.suppressed = pointerOrFocusIn();
     fold();
   }, [fold]);
+
+  // A quick-add field in a top-left cell would open under it.
+  useEffect(
+    () =>
+      useQuickAddStore.subscribe(({ open }, { open: before }) => {
+        if (open !== null && before === null) dismiss();
+      }),
+    [dismiss],
+  );
 
   return { phase, instant, landing, homeHandlers, barHandlers, setHeld, dismiss };
 }

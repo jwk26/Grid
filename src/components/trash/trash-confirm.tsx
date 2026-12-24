@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactElement, type ReactNode } from "react";
+import { useState, type ReactElement } from "react";
 import { RedrawnScreen, useScreenCopy } from "@/components/layout/redrawn-screen";
 import {
   AlertDialog,
@@ -14,6 +14,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
+import { withBold } from "@/components/ui/with-bold";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { MENU_COPY } from "@/lib/copy/menu";
 import { TRASH_BOLD, TRASH_COPY } from "@/lib/copy/trash";
@@ -29,12 +30,6 @@ const DELETE_BODY: Readonly<Record<Exclude<Doomed, "all">, keyof typeof TRASH_BO
   bit: "deleteBitBody",
   scratch: "deleteScratchBody",
 };
-
-/** The text with these words of it in bold. */
-function withBold(text: string, words: readonly string[]): ReactNode {
-  const parts = text.split(new RegExp(`(${words.join("|")})`));
-  return parts.map((part, index) => (words.includes(part) ? <strong key={index} className="font-bold">{part}</strong> : part));
-}
 
 function Question({ what, onConfirm }: { what: Doomed; onConfirm: () => void }) {
   const common = useScreenCopy(COMMON_COPY);

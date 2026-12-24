@@ -3,6 +3,7 @@
 import { DndContext } from "@dnd-kit/core";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DeepestNotice } from "@/components/grid/deepest-notice";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { GridUnavailable } from "@/components/layout/grid-unavailable";
 import { Sidebar } from "@/components/layout/sidebar";
@@ -281,6 +282,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
             data-level={displayLevel}
             data-testid="display-level"
           >
+            <DeepestNotice nodeId={showsBreadcrumb && isLeafLevel ? nodeId : null} recheckKey={layerKey} />
             <AddFlowProvider
               openAddAtCell={(kind, x, y) => openCreate(kind, { x, y })}
             >

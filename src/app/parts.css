@@ -236,6 +236,11 @@
     box-shadow: var(--confirm-shadow);
   }
 
+  /* Over the Grid: the quick-add question and the deepest-level notice. */
+  [data-surface="alert"][data-width="grid"] {
+    max-width: min(var(--grid-confirm-width), calc(100% - 2rem));
+  }
+
   [data-surface="dialog"] [data-part="title"] {
     font-size: var(--dialog-title-size);
     line-height: var(--dialog-title-leading);
@@ -1049,6 +1054,33 @@
     font-size: var(--quickadd-key-size);
     line-height: var(--quickadd-key-leading);
     font-weight: var(--quickadd-key-weight);
+  }
+
+  /* Why nothing can be made of the text: under the field, over the cells there; above it in the last row, and
+     from its right end in the right half. */
+  [data-part="quickadd"] > [data-slot="quickadd-reason"]:not(:empty) {
+    position: absolute;
+    top: calc(100% + var(--quickadd-reason-gap));
+    left: 0;
+    width: max-content;
+    padding: var(--quickadd-reason-padding);
+    border: 1px solid hsl(var(--destructive));
+    border-radius: var(--quickadd-reason-radius);
+    background-color: hsl(var(--background));
+    color: hsl(var(--destructive));
+    font-size: var(--quickadd-reason-size);
+    line-height: var(--quickadd-reason-leading);
+    font-weight: var(--quickadd-placeholder-weight);
+  }
+
+  [data-part="quickadd"] > [data-slot="quickadd-reason"][data-above] {
+    top: auto;
+    bottom: calc(100% + var(--quickadd-reason-gap));
+  }
+
+  [data-part="quickadd"] > [data-slot="quickadd-reason"][data-end] {
+    right: 0;
+    left: auto;
   }
 
   /* A copy of the text, whose width is read; clipped, so a long one widens no scroll area. */

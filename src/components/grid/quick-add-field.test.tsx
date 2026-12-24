@@ -3,6 +3,10 @@ import { DndContext } from "@dnd-kit/core";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isEscapeLayerOpen } from "@/hooks/use-escape-layers";
+import { resetAppForUserChange } from "@/lib/auth/user-change";
+import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
+import { enterGrid } from "@/lib/grid-stop";
+import { openLauncher } from "@/lib/launcher-open";
 import { pressEnter } from "@/lib/locale/ime-test-utils";
 import { useGridFocusStore } from "@/stores/grid-focus-store";
 import { useLocaleStore } from "@/stores/locale-store";
@@ -26,17 +30,18 @@ type Outcome = { outcome: string; error?: unknown };
 type Placed = (cell: { x: number; y: number }) => void;
 const createItem = vi.hoisted(() => vi.fn());
 const toasts = vi.hoisted(() => ({ reportCreateRefusal: vi.fn(), showCreateFailed: vi.fn(), reportOfflineWrite: vi.fn() }));
-const state = vi.hoisted(() => ({ offline: false, pathname: "/", bits: [] as unknown[] }));
+const state = vi.hoisted(() => ({ offline: false, pathname: "/", bits: [] as unknown[], occupied: new Set<string>() }));
+const push = vi.hoisted(() => vi.fn());
 vi.mock("@/hooks/use-create-item", () => ({ useCreateItem: () => createItem }));
 vi.mock("@/lib/feedback/create-refusal", () => toasts);
 vi.mock("@/lib/feedback/offline-write", () => ({ reportOfflineWrite: toasts.reportOfflineWrite }));
 vi.mock("@/lib/db/connection", () => ({ getConnectionMonitor: () => ({ isOffline: () => state.offline }) }));
 vi.mock("next/navigation", () => ({
   usePathname: () => state.pathname,
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push }),
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
-vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve({}) }));
+vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve({ getGridOccupancy: async () => state.occupied }) }));
 vi.mock("@/hooks/use-aging-inputs", () => ({ useAgingInputs: () => new Map() }));
 vi.mock("@/hooks/use-grid-data", () => ({ useGridData: () => ({ nodes: [], bits: state.bits, isLoading: false }) }));
 
@@ -46,6 +51,8 @@ const bit = (over: Partial<Bit>): Bit =>
     x: 0, y: 0, mtime: 0, createdAt: 0, deletedAt: null, archivedAt: null, version: 1, pastDeadlineDismissed: false, ...over,
   }) as Bit;
 
+/** The library's own start a drag with any press; the app's do not. */
+const NO_SENSORS: [] = [];
 const view = (parentId: string | null = null) => (
   <>
     <button type="button">outside</button>
@@ -54,7 +61,7 @@ const view = (parentId: string | null = null) => (
         <button type="button">toast</button>
       </li>
     </ol>
-    <DndContext>
+    <DndContext sensors={NO_SENSORS}>
       <GridView level={parentId === null ? 0 : 1} parentId={parentId} />
     </DndContext>
   </>
@@ -66,12 +73,14 @@ const down = (target: Element, init = {}) => fireEvent.pointerDown(target, { but
 /** A press as the browser sends it: the pressed cell takes the focus before the click. */
 const press = (target: HTMLElement, init = {}) => {
   down(target, init);
-  act(() => target.focus());
+  if (fireEvent.mouseDown(target, init)) act(() => target.focus());
   fireEvent.pointerUp(target, init);
   fireEvent.click(target, { detail: 1 });
 };
 const type = (value: string) => fireEvent.change(input(), { target: { value } });
 const openAt = (x: number, y: number, parentId: string | null = null) => {
+  state.pathname = parentId === null ? "/" : `/grid/${parentId}`;
+  window.history.replaceState(null, "", state.pathname);
   const result = render(view(parentId));
   press(cell(x, y));
   return result;
@@ -81,10 +90,12 @@ beforeEach(() => {
   createItem.mockReturnValue(new Promise(() => {}));
   useLocaleStore.setState({ language: "ko" });
   useGridFocusStore.setState({ cells: {} });
-  Object.assign(state, { offline: false, pathname: "/", bits: [] });
+  Object.assign(state, { offline: false, pathname: "/", bits: [], occupied: new Set() });
 });
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // A menu gives the focus back a moment after it is gone.
+  await new Promise((resolve) => setTimeout(resolve));
   fireEvent.keyUp(window);
   useQuickCaptureStore.setState({ activeOverlay: null });
   useToastAnchorStore.setState({ dragActive: false });
@@ -295,10 +306,10 @@ describe("creating from the field", () => {
 
   it("a create that did not happen is told by a toast", async () => {
     const error = new Error("refused");
-    render(view());
     for (const result of [{ outcome: "refused", error }, { outcome: "full" }, { outcome: "no-target" }] as Outcome[]) {
+      cleanup();
       createItem.mockResolvedValue(result);
-      press(cell(5, 1));
+      openAt(5, 1);
       type("a");
       await act(async () => void pressEnter(input(), "plain"));
     }
@@ -307,38 +318,154 @@ describe("creating from the field", () => {
   });
 });
 
-describe("closing the field, which makes nothing", () => {
-  afterEach(() => expect(createItem).not.toHaveBeenCalled());
+/** What each way out has in common: the thing that is pressed, focused or typed. */
+const wayOut = {
+  cell: () => press(cell(8, 3)),
+  card: () => press(document.querySelector<HTMLElement>('[data-grid-stop="b"]')!),
+  button: () => press(screen.getByText("outside")),
+  "screen reader": () => void fireEvent.click(screen.getByText("outside"), { detail: 0 }),
+  focus: () => act(() => screen.getByText("outside").focus()),
+  Tab: () => void fireEvent.keyDown(input(), { key: "Tab" }),
+  "Cmd+K": () => act(() => openLauncher()),
+} as const;
+const ways = Object.keys(wayOut) as (keyof typeof wayOut)[];
+const heard = vi.fn();
+const reason = () => field()!.querySelector('[data-slot="quickadd-reason"]');
+const line = (n: number) => `제목을 ${n}자 이하로 줄여 주세요`;
 
-  it("Esc gives the focus to the cell; one that ends a syllable does nothing", () => {
-    openAt(5, 1);
-    type("한");
-    fireEvent.keyDown(input(), { key: "Escape", isComposing: true });
-    expect(input()).toHaveValue("한");
-    expect(fireEvent.keyDown(input(), { key: "Escape" })).toBe(false);
-    expect(field()).toBeNull();
-    expect(cell(5, 1)).toHaveFocus();
+describe("leaving the field", () => {
+  beforeEach(() => {
+    state.bits = [bit({ x: 1, y: 7 })];
   });
 
-  it("Tab closes it and goes on from the cell", () => {
+  it.each(ways)("by %s makes the item once and closes", (way) => {
+    openAt(5, 1, "p");
+    type(" 치과 ");
+    wayOut[way]();
+    expect(field()).toBeNull();
+    expect(createItem).toHaveBeenCalledExactlyOnceWith({ kind: "bit", parentId: "p", title: "치과", cell: { x: 5, y: 1 } }, expect.any(Function));
+  });
+
+  it.each(ways)("by %s closes one with nothing but blanks, offline too", (way) => {
+    openAt(5, 1, "p");
+    type("  ");
+    state.offline = true;
+    wayOut[way]();
+    expect(field()).toBeNull();
+    expect(createItem).not.toHaveBeenCalled();
+    expect(toasts.reportOfflineWrite).not.toHaveBeenCalled();
+  });
+
+  it.each(ways.flatMap((way) => [[way, "too long"], [way, "offline"]] as const))("by %s is held while nothing can be created (%s)", (way, why) => {
+    openAt(5, 1, "p");
+    const text = why === "offline" ? "치과" : "a".repeat(201);
+    type(text);
+    state.offline = why === "offline";
+    screen.getByText("outside").addEventListener("click", heard);
+    wayOut[way]();
+    expect(input()).toHaveValue(text);
+    expect(input()).toHaveFocus();
+    expect(createItem).not.toHaveBeenCalled();
+    expect(heard).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+    expect(useQuickCaptureStore.getState().activeOverlay).toBeNull();
+    expect(toasts.reportOfflineWrite).toHaveBeenCalledTimes(why === "offline" ? 1 : 0);
+    if (why === "too long") expect(reason()).toHaveTextContent(line(200));
+  });
+
+  it("a held press does nothing from its beginning, and the next one is itself again", () => {
+    openAt(5, 1);
+    type("a".repeat(101));
+    const outside = screen.getByText("outside");
+    for (const event of ["pointerdown", "mousedown", "touchstart", "contextmenu"]) outside.addEventListener(event, heard);
+    down(outside, { button: 2 });
+    expect(fireEvent.mouseDown(outside)).toBe(false);
+    fireEvent.touchStart(outside);
+    expect(fireEvent.contextMenu(outside)).toBe(false);
+    expect(heard).not.toHaveBeenCalled();
+    // A right-click has no click: the next press, on a toast, must not be lost with it.
+    const toast = screen.getByText("toast");
+    toast.addEventListener("click", heard);
+    down(toast);
+    fireEvent.click(toast, { detail: 1 });
+    expect(heard).toHaveBeenCalledOnce();
+    expect(input()).toHaveValue("a".repeat(101));
+  });
+
+  it("a key during a held press does not let its click through, and a click without a press is heard after it", () => {
+    openAt(5, 1);
+    type("a".repeat(101));
+    const [outside, toast] = [screen.getByText("outside"), screen.getByText("toast")];
+    for (const target of [outside, toast]) target.addEventListener("click", heard);
+    down(outside);
+    fireEvent.keyDown(input(), { key: "Backspace", repeat: true });
+    fireEvent.pointerUp(outside);
+    fireEvent.click(outside, { detail: 1 });
+    expect(heard).not.toHaveBeenCalled();
+    fireEvent.click(toast, { detail: 0 });
+    expect(heard).toHaveBeenCalledOnce();
+  });
+
+  it("a press on another empty cell opens no field there, and a screen reader's neither; a right-click opens its menu", () => {
+    openAt(5, 1);
+    type("a");
+    press(cell(8, 3));
+    expect(field()).toBeNull();
+    press(cell(8, 3));
+    type("b");
+    fireEvent.click(cell(9, 3), { detail: 0 });
+    expect(field()).toBeNull();
+    press(cell(8, 4));
+    down(cell(9, 4), { button: 2 });
+    fireEvent.contextMenu(cell(9, 4));
+    expect(field()).toBeNull();
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    expect(createItem).toHaveBeenCalledTimes(2);
+  });
+
+  it("a press on a card makes the item and opens the card", () => {
+    openAt(5, 1, "p");
+    type("a");
+    press(document.querySelector<HTMLElement>('[data-grid-stop="b"]')!);
+    expect(createItem).toHaveBeenCalledOnce();
+    expect(push).toHaveBeenCalledWith("/grid/p?bit=b");
+  });
+
+  it("Tab and Cmd+K leave the focus on the cell, which the launcher gives it back to", () => {
     openAt(5, 1);
     type("a");
     expect(fireEvent.keyDown(input(), { key: "Tab" })).toBe(true);
-    expect(field()).toBeNull();
     expect(cell(5, 1)).toHaveFocus();
+    press(cell(6, 6));
+    act(() => openLauncher());
+    const { activeOverlay, launcher } = useQuickCaptureStore.getState();
+    expect(activeOverlay).toBe("launcher");
+    // Not compared as a whole: a failure would print the page.
+    expect(launcher.opener === cell(6, 6)).toBe(true);
   });
 
-  it("Esc closes it from a toast and with the focus on nothing, and is no other layer's", () => {
-    render(view());
-    for (const leave of [() => screen.getByText("toast").focus(), () => input().blur()]) {
-      press(cell(5, 1));
-      expect(isEscapeLayerOpen()).toBe(true);
-      act(leave);
-      fireEvent.keyDown(document.activeElement!, { key: "Escape" });
-      expect(field()).toBeNull();
-      expect(cell(5, 1)).toHaveFocus();
-      expect(isEscapeLayerOpen()).toBe(false);
-    }
+  it("Tab in a syllable is the keyboard's; the focus that it moves leaves the field", () => {
+    openAt(5, 1);
+    type("하");
+    fireEvent.keyDown(input(), { key: "Tab", isComposing: true });
+    expect(input()).toHaveValue("하");
+    act(() => screen.getByText("outside").focus());
+    expect(createItem).toHaveBeenCalledOnce();
+    expect(screen.getByText("outside")).toHaveFocus();
+  });
+
+  it("the focus lost to nothing, on a toast or in a layer is not leaving", () => {
+    openAt(5, 1);
+    type("a");
+    act(() => input().blur());
+    down(screen.getByText("toast"));
+    act(() => screen.getByText("toast").focus());
+    const layer = document.body.appendChild(document.createElement("div"));
+    layer.setAttribute("role", "dialog");
+    layer.tabIndex = -1;
+    act(() => layer.focus());
+    expect(input()).toHaveValue("a");
+    layer.remove();
   });
 
   it("a press beside the text keeps the focus in it", () => {
@@ -352,52 +479,312 @@ describe("closing the field, which makes nothing", () => {
     expect(fireEvent.mouseDown(input())).toBe(true);
   });
 
-  it("a press on another empty cell only closes it", () => {
+  it("Enter makes one item, whatever follows it", () => {
     openAt(5, 1);
     type("a");
-    press(cell(8, 3));
-    expect(field()).toBeNull();
-    press(cell(8, 3));
-    expect(input()).toHaveFocus();
+    pressEnter(input(), "plain");
+    press(screen.getByText("outside"));
+    expect(createItem).toHaveBeenCalledOnce();
   });
 
-  it("a touch that moves no focus closes it too, and one inside or on a toast does not", () => {
-    openAt(5, 1);
-    down(input(), { pointerType: "touch" });
-    down(screen.getByText("toast"));
-    act(() => screen.getByText("toast").focus());
-    expect(field()).not.toBeNull();
-    down(screen.getByText("outside"), { pointerType: "touch" });
-    act(() => {});
-    expect(field()).toBeNull();
+  /** The address first, as the browser and the router have it, then the drawing. */
+  const goTo = (path: string, rerender: (ui: React.ReactElement) => void, parentId: string | null) => {
+    window.history.replaceState(null, "", path);
+    state.pathname = window.location.pathname;
+    rerender(view(parentId));
+  };
+
+  it.each([
+    ["a", 1],
+    ["a".repeat(201), 0],
+    ["", 0],
+  ])("another page or a task window in the address takes the field away (%#)", (text, times) => {
+    for (const [path, parentId] of [["/grid/q", "q"], ["/grid/p?bit=b", "p"]] as const) {
+      createItem.mockClear();
+      const { rerender, unmount } = openAt(5, 1, "p");
+      type(text);
+      goTo(path, rerender, parentId);
+      expect(field()).toBeNull();
+      expect(createItem).toHaveBeenCalledTimes(times);
+      if (times) expect(createItem.mock.calls[0][0]).toMatchObject({ parentId: "p", title: text });
+      goTo("/grid/p", rerender, "p");
+      expect(field()).toBeNull();
+      unmount();
+    }
   });
 
-  it("the focus on something else closes it and stays there; lost to nothing it does not", () => {
-    openAt(5, 1);
-    act(() => input().blur());
-    expect(field()).not.toBeNull();
-    act(() => screen.getByText("outside").focus());
-    expect(field()).toBeNull();
-    expect(screen.getByText("outside")).toHaveFocus();
+  it("a step back to a page with no Grid makes it too; offline the text goes", () => {
+    for (const offline of [false, true]) {
+      const { unmount } = openAt(5, 1);
+      type("a");
+      state.offline = offline;
+      window.history.replaceState(null, "", "/calendar");
+      unmount();
+      expect(useQuickAddStore.getState().open).toBeNull();
+    }
+    expect(createItem).toHaveBeenCalledOnce();
   });
 
-  it("another page or a task window in the address closes it, and it does not come back", () => {
+  it("the next page that takes the focus makes a typed text once", () => {
     const { rerender } = openAt(5, 1, "p");
-    window.history.replaceState(null, "", "/?bit=b");
-    rerender(view("p"));
+    type("a");
+    enterGrid("p", "q");
+    goTo("/grid/q", rerender, "q");
+    expect(cell(0, 0)).toHaveFocus();
+    expect(createItem).toHaveBeenCalledOnce();
+    expect(createItem.mock.calls[0][0]).toMatchObject({ parentId: "p", title: "a" });
+  });
+
+  it("the Grid that goes under the same address, and another account, make nothing", () => {
+    const { unmount } = openAt(5, 1);
+    type("a");
+    unmount();
+    expect(useQuickAddStore.getState().open).toBeNull();
+    openAt(5, 1);
+    type("a");
+    act(() => resetAppForUserChange());
     expect(field()).toBeNull();
-    window.history.replaceState(null, "", "/");
-    rerender(view("p"));
+    expect(createItem).not.toHaveBeenCalled();
+  });
+});
+
+describe("too long a title", () => {
+  it("says why under the field until it fits", () => {
+    openAt(5, 1);
+    type("a".repeat(100));
+    expect(reason()).toBeEmptyDOMElement();
+    type(` ${"a".repeat(101)}`);
+    expect(reason()).toHaveTextContent(line(100));
+    expect(input()).toHaveAccessibleDescription(line(100));
+    expect(input()).toBeInvalid();
+    type("a");
+    expect(reason()).toBeEmptyDOMElement();
+    expect(input()).toBeValid();
+  });
+});
+
+describe("Esc", () => {
+  const escape = (target: Element = input()) => fireEvent.keyDown(target, { key: "Escape" });
+  const question = () => screen.queryByRole("alertdialog");
+  const answer = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+
+  it("closes an empty field, blanks included, and gives the focus to the cell", () => {
+    for (const text of ["", "  "]) {
+      openAt(5, 1);
+      type(text);
+      expect(escape()).toBe(false);
+      expect(field()).toBeNull();
+      expect(cell(5, 1)).toHaveFocus();
+      cleanup();
+    }
+  });
+
+  it("one that ends a syllable does nothing", () => {
+    openAt(5, 1);
+    type("한");
+    fireEvent.keyDown(input(), { key: "Escape", isComposing: true });
+    expect(question()).toBeNull();
+    expect(input()).toHaveValue("한");
+  });
+
+  it("closes it from a toast and with the focus on nothing, and is no other layer's", () => {
+    render(view());
+    for (const leave of [() => screen.getByText("toast").focus(), () => input().blur()]) {
+      press(cell(5, 1));
+      expect(isEscapeLayerOpen()).toBe(true);
+      act(leave);
+      escape(document.activeElement!);
+      expect(field()).toBeNull();
+      expect(cell(5, 1)).toHaveFocus();
+      expect(isEscapeLayerOpen()).toBe(false);
+    }
+  });
+
+  it.each(["a", "a".repeat(101)])("with text it asks; 취소 goes back to the text at once, 지우기 leaves nothing (%#)", (text) => {
+    openAt(5, 1);
+    type(text);
+    state.offline = true;
+    escape();
+    expect(question()).toHaveAccessibleName("쓰던 글을 지울까요?");
+    expect(question()).toHaveAccessibleDescription("지우면 되돌릴 수 없어요");
+    expect(screen.getByRole("button", { name: "취소" })).toHaveFocus();
+    answer("취소");
+    expect(input()).toHaveFocus();
+    expect(input()).toHaveValue(text);
+    escape();
+    escape(question()!);
+    expect(input()).toHaveFocus();
+    escape();
+    answer("지우기");
     expect(field()).toBeNull();
-    press(cell(5, 1));
-    rerender(view("q"));
-    expect(field()).toBeNull();
-    rerender(view("p"));
+    expect(cell(5, 1)).toHaveFocus();
+    expect(createItem).not.toHaveBeenCalled();
+    expect(toasts.reportOfflineWrite).not.toHaveBeenCalled();
+  });
+
+  it("a press or the focus in the question is not leaving", () => {
+    openAt(5, 1);
+    type("a");
+    escape();
+    down(screen.getByRole("button", { name: "취소" }));
+    down(document.querySelector('[data-slot="alert-dialog-overlay"]')!);
+    expect(createItem).not.toHaveBeenCalled();
+    expect(question()).not.toBeNull();
+  });
+
+  it("a step back while it asks makes the item", () => {
+    const { unmount } = openAt(5, 1);
+    type("a");
+    escape();
+    window.history.replaceState(null, "", "/calendar");
+    unmount();
+    expect(createItem).toHaveBeenCalledOnce();
+  });
+});
+
+describe("a create that is rolled back", () => {
+  const refused = (error: unknown = new WriteRejectedError("refused", { code: "cell_taken" } as never)): Outcome => ({ outcome: "refused", error });
+  /** Makes one in 5,1 and gives what answers it. */
+  const make = (parentId: string | null = null) => {
+    let answer: (outcome: Outcome) => void = () => {};
+    createItem.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const result = openAt(5, 1, parentId);
+    type(" 치과 ");
+    pressEnter(input(), "plain");
+    return {
+      ...result,
+      answer: async (outcome: Outcome) => {
+        await act(async () => answer(outcome));
+        await act(() => new Promise((resolve) => setTimeout(resolve, 150)));
+      },
+    };
+  };
+
+  it.each([
+    ["refused", refused()],
+    ["unknown, not kept", refused(new WriteOutcomeUnknownError(false))],
+    ["offline meanwhile", refused(new WriteOfflineError())],
+  ])("%s: the field is back with its text and the focus, and makes a new one", async (_, outcome) => {
+    const { answer } = make();
+    await answer(outcome);
+    expect(input()).toHaveValue("치과");
+    expect(input()).toHaveFocus();
+    expect(toasts.reportCreateRefusal).toHaveBeenCalledOnce();
+    pressEnter(input(), "plain");
+    expect(createItem).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["made", { outcome: "created" }],
+    ["unsettled", refused(new WriteOutcomeUnknownError(null))],
+  ])("%s: no field", async (_, outcome) => {
+    const { answer } = make();
+    await answer(outcome);
     expect(field()).toBeNull();
   });
 
-  it("goes with its Grid", () => {
-    openAt(5, 1).unmount();
-    expect(useQuickAddStore.getState().open).toBeNull();
+  it("only its toast when the cell is taken, a layer, another field or a drag is there", async () => {
+    const fading = document.createElement("div");
+    fading.setAttribute("role", "dialog");
+    fading.dataset.state = "closed";
+    const blocks: (() => void)[] = [
+      () => void (state.occupied = new Set(["5,1"])),
+      () => useQuickCaptureStore.setState({ activeOverlay: "launcher" }),
+      () => window.history.replaceState(null, "", "/?bit=b"),
+      () => useToastAnchorStore.setState({ dragActive: true }),
+      // One that fades out gives the focus back at its end.
+      () => void document.body.appendChild(fading),
+    ];
+    for (const block of blocks) {
+      const { answer } = make();
+      block();
+      await answer(refused());
+      expect(field()).toBeNull();
+      cleanup();
+      fading.remove();
+      state.occupied = new Set();
+      useQuickCaptureStore.setState({ activeOverlay: null });
+      useToastAnchorStore.setState({ dragActive: false });
+      window.history.replaceState(null, "", "/");
+    }
+    const { answer } = make();
+    press(cell(9, 4));
+    type("다른 글");
+    await answer(refused());
+    expect(input()).toHaveValue("다른 글");
+    expect(toasts.reportCreateRefusal).toHaveBeenCalledTimes(blocks.length + 1);
+  });
+
+  it("only its toast after the page was left, even when it is shown again", async () => {
+    const { answer, rerender } = make("p");
+    for (const page of ["q", "p"]) {
+      state.pathname = `/grid/${page}`;
+      rerender(view(page));
+    }
+    await answer(refused());
+    expect(field()).toBeNull();
+  });
+
+  it("is not sent again by a page that was on its way, unless the text has changed", async () => {
+    for (const isChanged of [false, true]) {
+      createItem.mockClear();
+      const { answer, rerender } = make("p");
+      await answer(refused());
+      if (isChanged) type("치과 예약");
+      window.history.replaceState(null, "", "/grid/p?bit=b");
+      rerender(view("p"));
+      expect(field()).toBeNull();
+      expect(createItem).toHaveBeenCalledTimes(isChanged ? 2 : 1);
+      cleanup();
+    }
+  });
+
+  it("is not sent again by the focus that the next page takes", async () => {
+    const { answer, rerender } = make("p");
+    await answer(refused());
+    enterGrid("p", "q");
+    window.history.replaceState(null, "", "/grid/q");
+    state.pathname = "/grid/q";
+    rerender(view("q"));
+    expect(cell(0, 0)).toHaveFocus();
+    expect(createItem).toHaveBeenCalledOnce();
+  });
+
+  it("does not come back once the address has changed", async () => {
+    const { answer } = make("p");
+    window.history.replaceState(null, "", "/calendar");
+    await answer(refused());
+    expect(field()).toBeNull();
+  });
+
+  it("waits for the press in progress, whose click does not send it again", async () => {
+    render(view());
+    let answer: (outcome: Outcome) => void = () => {};
+    createItem.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    press(cell(5, 1));
+    type("a");
+    down(cell(8, 3));
+    await act(async () => answer(refused()));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 150)));
+    expect(field()).toBeNull();
+    fireEvent.pointerUp(cell(8, 3));
+    fireEvent.click(cell(8, 3), { detail: 1 });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 150)));
+    expect(input()).toHaveValue("a");
+    expect(createItem).toHaveBeenCalledOnce();
+  });
+
+  it("goes again when a card turns out to be in its cell, unless the text has changed", async () => {
+    for (const isChanged of [false, true]) {
+      const { answer, rerender } = make("p");
+      await answer(refused());
+      if (isChanged) type("치과 예약");
+      state.bits = [bit({ id: "other", x: 5, y: 1 })];
+      rerender(view("p"));
+      expect(field() !== null).toBe(isChanged);
+      cleanup();
+      state.bits = [];
+    }
+    expect(createItem).toHaveBeenCalledTimes(2);
   });
 });

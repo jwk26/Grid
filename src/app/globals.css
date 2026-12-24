@@ -254,6 +254,7 @@
   --veil-blur: 3px;
   --alert-veil-bg: 60 3.6% 11%; /* behind a confirm: ink, no blur; probe trash/empty-dlg, ideas/trash-confirm, grid/home-qa-ask-esc (Task 281) */
   --alert-veil-opacity: 0.32;
+  --notice-veil-blur: 4px; /* behind the deepest-level notice; probe grid/project-deep-tip (Task 295) */
   /* Text */
   --body-fg: 50 4.5% 25.9%; /* #45443f */
   --placeholder-fg: 48 4.6% 42.4%; /* #716f67, DP-VIS-01 1 */
@@ -392,6 +393,7 @@
   --quickadd-ring: inset 0 0 0 1.5px hsl(var(--ring)), inset 0 0 0 4px hsl(var(--selection-bg));
   --quickadd-text-size: 13px; --quickadd-text-leading: 20px; --quickadd-text-weight: 600; --quickadd-placeholder-weight: 500;
   --quickadd-fade: 14px;
+  --quickadd-reason-gap: 4px; --quickadd-reason-padding: 5px 9px; --quickadd-reason-radius: 6px; --quickadd-reason-size: 12px; --quickadd-reason-leading: 16px;
   --quickadd-key-width: 20px; --quickadd-key-height: 18px; --quickadd-key-size: 14px; --quickadd-key-leading: 18px; --quickadd-key-weight: 400; --quickadd-key-radius: 4px;
   --menu-separator-margin: 5px 2px; /* probe menu/bit-danger (Task 282) */
   --menu-danger-hot-bg: color-mix(in srgb, hsl(var(--destructive)) 9%, hsl(var(--popover))); /* probe menu/bit-danger (Task 282) */

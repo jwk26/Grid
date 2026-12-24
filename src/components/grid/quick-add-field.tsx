@@ -1,31 +1,74 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import { RedrawnScreen, useScreenCopy } from "@/components/layout/redrawn-screen";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
-import { useCreateItem } from "@/hooks/use-create-item";
+import { useCreateItem, type CreateOutcome } from "@/hooks/use-create-item";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
-import { BIT_TITLE_MAX_LENGTH, GRID_COLS, GRID_ROWS, NODE_TITLE_MAX_LENGTH } from "@/lib/constants";
+import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
+import { COMMON_COPY } from "@/lib/copy/common";
 import { GRID_COPY } from "@/lib/copy/grid";
-import { getConnectionMonitor } from "@/lib/db/connection";
+import { MENU_COPY } from "@/lib/copy/menu";
+import { fill } from "@/lib/copy/resource";
+import { getDataStore } from "@/lib/db/datastore";
+import { WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import { isDialogLayerOpen, isDragActive } from "@/lib/dialog-layer";
 import { reportCreateRefusal, showCreateFailed } from "@/lib/feedback/create-refusal";
-import { reportOfflineWrite } from "@/lib/feedback/offline-write";
 import { isInToastStack } from "@/lib/feedback/toast-stack";
-import { gridCell, type PageCell } from "@/lib/grid-stop";
+import { gridCell, isFocusFree, type PageCell } from "@/lib/grid-stop";
 import { guardSubmitEnter, isImeComposing } from "@/lib/locale/composition";
+import { gridOnScreen } from "@/lib/open-item";
+import { PRESS_ENDS, swallowPress, whenPressEnds } from "@/lib/press";
+import {
+  endQuickAdd,
+  focusCell,
+  isQuickAddTooLong,
+  leaveQuickAdd,
+  onQuickAddMake,
+  quickAddLimit,
+  quickAddParent,
+} from "@/lib/quick-add-leave";
 import { quickAddCells } from "@/lib/utils/quick-add-width";
 import { gridPage, rememberCell } from "@/stores/grid-focus-store";
-import { useLocaleStore } from "@/stores/locale-store";
-import { closeQuickAdd, openQuickAdd, useQuickAddStore } from "@/stores/quick-add-store";
+import { changeQuickAdd, closeQuickAdd, openQuickAdd, useQuickAddStore, type OpenField } from "@/stores/quick-add-store";
 
 // Quick add (SPEC §Quick add on an empty cell): the title field in an empty cell. The Grid has one, beside
 // its 162 cells and placed over one of them, so its keys and presses are not the Grid's.
 
 const QUICK_ADD = '[data-part="quickadd"]';
-/** Screens above the app, which leave the field and its text as they are. */
-const ABOVE = '[data-inert-exempt], [data-app-role="restoring-screen"]';
+/**
+ * What lies above the app and leaves the field and its text as they are: a blocking screen, and a dialog, which
+ * the user did not leave the field for. The field's own question is one until it has faded out.
+ */
+const ABOVE =
+  '[data-inert-exempt], [data-app-role="restoring-screen"], [role="dialog"], [role="alertdialog"], [data-slot="alert-dialog-overlay"]';
+
+/** Whether a press, a click or the focus on this leaves the open field. */
+const isOutside = (target: EventTarget | null): boolean =>
+  !(target instanceof Element && target.closest(`${QUICK_ADD}, ${ABOVE}`) !== null) && !isInToastStack(target);
+
+const DIALOG_OR_MENU = '[role="dialog"], [role="alertdialog"], [role="menu"]';
 
 const isMac = () => /mac/i.test(navigator.platform);
 
@@ -37,31 +80,49 @@ function emptyCellOf(target: EventTarget | null): string | null {
   return cell?.dataset.gridStop === "" ? (cell.dataset.gridCell ?? null) : null;
 }
 
-/** Gives the focus to the cell, which passes it to the card that it holds or gets. */
-function focusCell(cell: PageCell): void {
-  rememberCell(cell.page, { x: cell.x, y: cell.y });
-  const element = gridCell(cell);
-  if (element instanceof HTMLElement) element.focus({ preventScroll: true });
-}
+let isPressed = false;
 
 /**
  * The Grid's `onClick` that opens the field. The press decides: it began on that same empty cell, by the main
- * button, with no menu, dialog or field open. It is read before any of them hears it and goes.
+ * button, with no menu, dialog or field open. It is read before any of them hears it and goes, and it is what
+ * leaves an open field: held there, the page does not hear of it.
  */
 export function useQuickAddPress(page: string) {
   // `undefined`: no press since the last click, as when assistive technology clicks.
   const pressed = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    const onPress = (event: PointerEvent) => {
-      const { target, button, isPrimary, ctrlKey } = event;
-      const { open } = useQuickAddStore.getState();
-      const isOurs = open === null && isPrimary && button === 0 && !(ctrlKey && isMac()) && !isDialogLayerOpen();
-      pressed.current = isOurs ? emptyCellOf(target) : null;
-      const isInside = target instanceof Element && target.closest(`${QUICK_ADD}, ${ABOVE}`) !== null;
-      if (open !== null && !isInside && !isInToastStack(target)) closeQuickAdd();
+    const until = new AbortController();
+    const during = { capture: true, signal: until.signal };
+    window.addEventListener(
+      "pointerdown",
+      (event) => {
+        const { target, button, isPrimary, ctrlKey } = event;
+        isPressed = true;
+        const isFieldOpen = useQuickAddStore.getState().open !== null;
+        const isOurs = !isFieldOpen && isPrimary && button === 0 && !(ctrlKey && isMac()) && !isDialogLayerOpen();
+        pressed.current = isOurs ? emptyCellOf(target) : null;
+        if (isFieldOpen && isOutside(target) && !leaveQuickAdd()) swallowPress(event);
+      },
+      during,
+    );
+    for (const type of PRESS_ENDS) window.addEventListener(type, () => (isPressed = false), during);
+    // Assistive technology clicks without a press.
+    window.addEventListener(
+      "click",
+      (event) => {
+        if (event.detail !== 0 || useQuickAddStore.getState().open === null || !isOutside(event.target)) return;
+        const isLeft = leaveQuickAdd();
+        // On another empty cell it only finishes, as a press does.
+        if (isLeft && emptyCellOf(event.target) === null) return;
+        event.preventDefault();
+        event.stopPropagation();
+      },
+      during,
+    );
+    return () => {
+      isPressed = false;
+      until.abort();
     };
-    window.addEventListener("pointerdown", onPress, { capture: true });
-    return () => window.removeEventListener("pointerdown", onPress, { capture: true });
   }, []);
 
   return ({ target, detail, currentTarget }: MouseEvent<HTMLElement>) => {
@@ -70,10 +131,9 @@ export function useQuickAddPress(page: string) {
     // What is drawn elsewhere bubbles through React to here.
     if (!currentTarget.contains(target as Element)) return;
     const place = emptyCellOf(target);
-    // Assistive technology clicks without a press, which would have closed the open field.
-    if (useQuickAddStore.getState().open !== null) return closeQuickAdd();
-    // The layer that a long press opened is there by now.
-    if (place === null || (press !== undefined && press !== place) || isDialogLayerOpen() || isDragActive()) return;
+    // The layer that a long press opened is there by now, or a field that came back during the press.
+    if (place === null || (press !== undefined && press !== place) || useQuickAddStore.getState().open !== null) return;
+    if (isDialogLayerOpen() || isDragActive()) return;
     const [x, y] = place.split(",").map(Number);
     openQuickAddAt({ page, x, y });
   };
@@ -81,12 +141,59 @@ export function useQuickAddPress(page: string) {
 
 /** The cell whose item is on its way: a second `Enter` there would open a field over the card that comes. */
 let arriving: PageCell | null = null;
+/** One visit of a Grid page: a late answer brings its field back only in the one it was made in. */
+let visit = 0;
 
 /** Opens the field over an empty cell, which is the Grid's stop from then on. */
 export function openQuickAddAt(cell: PageCell): void {
   if (arriving !== null && arriving.page === cell.page && arriving.x === cell.x && arriving.y === cell.y) return;
   rememberCell(cell.page, { x: cell.x, y: cell.y });
   openQuickAdd(cell);
+}
+
+/** Longer than the Grid takes to draw a create that was rolled back. */
+const REDRAW_MS = 500;
+
+/** Whether the cell holds nothing, in the store and on the screen, which draws a rolled-back create a moment later. */
+async function isCellFree(cell: PageCell): Promise<boolean> {
+  for (const until = Date.now() + REDRAW_MS; Date.now() < until; await new Promise((resolve) => setTimeout(resolve, 10))) {
+    const drawn = gridCell(cell);
+    if (drawn === null) return false;
+    if (drawn.getAttribute("data-grid-stop") !== "") continue;
+    const taken = await (await getDataStore()).getGridOccupancy(quickAddParent(cell));
+    return !taken.has(`${cell.x},${cell.y}`);
+  }
+  return false;
+}
+
+/** The rolled-back create's field, with its text (SPEC §Quick add, "Failure"). */
+async function returnField(cell: PageCell, title: string, madeIn: number): Promise<void> {
+  if (!(await isCellFree(cell))) return;
+  // The press that left the field would leave this one too with its click.
+  await whenPressEnds(() => isPressed);
+  const isFree =
+    visit === madeIn &&
+    gridOnScreen() === quickAddParent(cell) &&
+    gridCell(cell)?.getAttribute("data-grid-stop") === "" &&
+    useQuickAddStore.getState().open === null &&
+    !isDialogLayerOpen() &&
+    // One that only fades out still gives the focus back, which would leave the field at once.
+    document.querySelector(DIALOG_OR_MENU) === null &&
+    !isDragActive();
+  if (!isFree) return;
+  rememberCell(cell.page, { x: cell.x, y: cell.y });
+  openQuickAdd(cell, title);
+}
+
+/** Tells a create that did not happen; whether it is certain that nothing was made. */
+function tellFailure(result: Exclude<CreateOutcome, { outcome: "created" }>, title: string): boolean {
+  if (result.outcome !== "refused") {
+    // The Grid filled up or went away meanwhile.
+    showCreateFailed(title);
+    return true;
+  }
+  reportCreateRefusal(result.error, title);
+  return !(result.error instanceof WriteOutcomeUnknownError && result.error.kept !== false);
 }
 
 type QuickAddProps = {
@@ -101,13 +208,40 @@ export function QuickAdd({ parentId, isTaken }: QuickAddProps) {
   const pathname = usePathname();
   const bit = useSearchParams().get("bit");
   const isHere = open !== null && open.page === page && open.bit === bit;
+  const createItem = useCreateItem();
+
+  // Stays when the Grid goes: a step back in the history makes the item from the next page.
   useEffect(() => {
-    if (open !== null && !isHere) closeQuickAdd();
+    onQuickAddMake((field, title) => {
+      const { page, x, y } = field;
+      const cell = { page, x, y };
+      const parentId = quickAddParent(cell);
+      const madeIn = visit;
+      arriving = cell;
+      const onPlaced = (at: { x: number; y: number }) => {
+        // Something may have taken the cell: the focus goes with the item, unless it has left that cell.
+        if (gridCell(cell)?.contains(document.activeElement)) focusCell({ page, x: at.x, y: at.y });
+      };
+      const at = { title, cell: { x, y } };
+      const request = parentId === null ? ({ ...at, kind: "node", parentId } as const) : ({ ...at, kind: "bit", parentId } as const);
+      void createItem(request, onPlaced).then((result) => {
+        if (arriving === cell) arriving = null;
+        if (result.outcome !== "created" && tellFailure(result, title)) void returnField(cell, title, madeIn);
+      });
+    });
+  }, [createItem]);
+
+  useEffect(() => {
+    if (open !== null && !isHere) endQuickAdd();
   }, [open, isHere]);
   useEffect(
     () => () => {
+      const { open } = useQuickAddStore.getState();
+      // Under the same address the Grid became unavailable, or the app went with its account.
+      if (open !== null && gridOnScreen() === quickAddParent(open)) closeQuickAdd();
+      else endQuickAdd();
       arriving = null;
-      closeQuickAdd();
+      visit += 1;
     },
     [pathname],
   );
@@ -115,53 +249,85 @@ export function QuickAdd({ parentId, isTaken }: QuickAddProps) {
   useEffect(() => {
     if (arriving !== null && arriving.page === page && isTaken(arriving.x, arriving.y)) arriving = null;
   });
-  const createItem = useCreateItem();
-
-  function create(title: string, cell: PageCell) {
-    // At once: the cell has the focus when the card arrives in it, and passes it on.
+  // The refusal said so before the read that shows it: another item had taken the cell.
+  const isOverCard = isHere && open.returned !== null && open.text === open.returned && isTaken(open.x, open.y);
+  useEffect(() => {
+    const { open } = useQuickAddStore.getState();
+    if (!isOverCard || open === null) return;
     closeQuickAdd();
-    focusCell(cell);
-    arriving = cell;
-    const onPlaced = ({ x, y }: { x: number; y: number }) => {
-      // Something may have taken the cell: the focus goes with the item, unless it has left that cell.
-      if (gridCell(cell)?.contains(document.activeElement)) focusCell({ page: cell.page, x, y });
-    };
-    const at = { title, cell: { x: cell.x, y: cell.y } };
-    const request = parentId === null ? ({ ...at, kind: "node", parentId } as const) : ({ ...at, kind: "bit", parentId } as const);
-    void createItem(request, onPlaced).then((result) => {
-      if (arriving === cell) arriving = null;
-      if (result.outcome === "refused") reportCreateRefusal(result.error, title);
-      // The Grid filled up or went away meanwhile.
-      else if (result.outcome !== "created") showCreateFailed(title);
-    });
-  }
+    focusCell(open);
+  }, [isOverCard]);
 
-  if (!isHere) return null;
   return (
     <RedrawnScreen>
-      <QuickAddField
-        key={open.opening}
-        cell={open}
-        isTaken={(x) => isTaken(x, open.y)}
-        kind={parentId === null ? "node" : "bit"}
-        onCreate={(title) => create(title, open)}
-      />
+      {isHere ? <QuickAddField key={open.opening} field={open} isTaken={(x) => isTaken(x, open.y)} /> : null}
+      <DiscardQuestion cell={isHere && open.isAsking ? open : null} />
     </RedrawnScreen>
   );
 }
 
+/** `Esc` with text in the field. It stands beside the field, so that it can fade out when both go. */
+function DiscardQuestion({ cell }: { cell: PageCell | null }) {
+  const grid = useScreenCopy(GRID_COPY);
+  const common = useScreenCopy(COMMON_COPY);
+  const asked = useRef<PageCell | null>(null);
+  // At once, while it still fades out: what is typed next is the text's. In an effect, after the one that ends
+  // its hold on the focus.
+  useEffect(() => {
+    const last = asked.current;
+    asked.current = cell;
+    if (cell !== null || last === null) return;
+    const input = document.querySelector<HTMLElement>(`${QUICK_ADD} > input`);
+    if (input) input.focus({ preventScroll: true });
+    else focusCell(last);
+  }, [cell]);
+
+  return (
+    <AlertDialog open={cell !== null} onOpenChange={(isOpen) => !isOpen && changeQuickAdd({ isAsking: false })}>
+      <AlertDialogContent
+        className="gap-5"
+        data-width="grid"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          if (isFocusFree()) document.querySelector<HTMLElement>(`${QUICK_ADD} > input`)?.focus({ preventScroll: true });
+        }}
+        onKeyDown={dropAnswerRepeats}
+        // The second press of a double click on 취소 would take the focus back out of the text.
+        onMouseDown={(event) => cell === null && event.preventDefault()}
+        tone="stop"
+      >
+        <AlertDialogHeader>
+          <AlertDialogTitle>{grid.discardTitle}</AlertDialogTitle>
+          <AlertDialogDescription>{grid.discardBody}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{common.cancel}</AlertDialogCancel>
+          <AlertDialogAction variant="danger" onClick={closeQuickAdd}>
+            {grid.discard}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+/** Held on, the key that answered would act on what gets the focus. */
+const dropAnswerRepeats = (event: KeyboardEvent) => dropKeyRepeats(event, (key) => key === "Enter" || key === " " || key === "Escape");
+
 type QuickAddFieldProps = {
-  cell: PageCell;
-  kind: "node" | "bit";
+  field: OpenField;
   /** Whether that column of the field's row holds an item. */
   isTaken: (x: number) => boolean;
-  onCreate: (title: string) => void;
 };
 
-function QuickAddField({ cell, kind, isTaken, onCreate }: QuickAddFieldProps) {
+function QuickAddField({ field: cell, isTaken }: QuickAddFieldProps) {
   const copy = useScreenCopy(GRID_COPY);
+  const { shortenTitle } = useScreenCopy(MENU_COPY);
+  const { text } = cell;
+  const kind = quickAddParent(cell) === null ? "node" : "bit";
   const name = kind === "node" ? copy.projectName : copy.taskName;
-  const [text, setText] = useState("");
+  const isTooLong = isQuickAddTooLong(cell);
+  const reasonId = useId();
   const fieldRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
@@ -171,7 +337,12 @@ function QuickAddField({ cell, kind, isTaken, onCreate }: QuickAddFieldProps) {
 
   // So the press does nothing to the breadcrumb (`useEscapeOrder`).
   useEscapeLayer(true);
-  useLayoutEffect(() => inputRef.current?.focus({ preventScroll: true }), []);
+  useLayoutEffect(() => {
+    const input = inputRef.current;
+    input?.focus({ preventScroll: true });
+    // One that came back goes on where its text ends.
+    input?.setSelectionRange(input.value.length, input.value.length);
+  }, []);
 
   // The width of the text, which a font that arrives late changes too, and of a cell, which the window does.
   useLayoutEffect(() => {
@@ -199,11 +370,12 @@ function QuickAddField({ cell, kind, isTaken, onCreate }: QuickAddFieldProps) {
   }, [text]);
   useLayoutEffect(() => setScrolled((inputRef.current?.scrollLeft ?? 0) > 0), [text, cells]);
 
-  // The focus on something else ends it; lost to nothing (another tab, a narrow window) it does not.
+  // The focus on something else leaves it, or comes back; lost to nothing (another tab, a narrow window) it does not.
   useEffect(() => {
     const onFocusIn = ({ target }: FocusEvent) => {
-      if (!(target instanceof Element) || fieldRef.current?.contains(target)) return;
-      if (!isInToastStack(target) && target.closest(ABOVE) === null) closeQuickAdd();
+      // Gone with its page, whose next one takes the focus before this stops hearing it (`endQuickAdd` has the text).
+      if (inputRef.current === null) return;
+      if (target instanceof Element && isOutside(target) && !leaveQuickAdd()) inputRef.current?.focus({ preventScroll: true });
     };
     document.addEventListener("focusin", onFocusIn);
     return () => document.removeEventListener("focusin", onFocusIn);
@@ -220,6 +392,7 @@ function QuickAddField({ cell, kind, isTaken, onCreate }: QuickAddFieldProps) {
       if (!isOurs || isDialogLayerOpen()) return;
       event.preventDefault();
       dropKeyRepeats(event, (key) => key === "Escape");
+      if (useQuickAddStore.getState().open?.text.trim()) return changeQuickAdd({ isAsking: true });
       closeQuickAdd();
       focusCell({ page, x, y });
     };
@@ -229,18 +402,15 @@ function QuickAddField({ cell, kind, isTaken, onCreate }: QuickAddFieldProps) {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const title = text.trim();
-    // Too long: it stays, as nothing is cut.
-    if (title === "" || title.length > (kind === "node" ? NODE_TITLE_MAX_LENGTH : BIT_TITLE_MAX_LENGTH)) return;
-    if (getConnectionMonitor().isOffline()) return reportOfflineWrite(useLocaleStore.getState().language);
-    onCreate(title);
+    if (text.trim() !== "") leaveQuickAdd({ focus: true });
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
+    // In a syllable the key is the keyboard's; if it moves the focus, that leaves the field.
     if (event.key === "Tab" && !isImeComposing(event)) {
       // The browser goes on from the cell, to a toast too.
-      closeQuickAdd();
-      return focusCell(cell);
+      if (!leaveQuickAdd({ focus: true })) event.preventDefault();
+      return;
     }
     guardSubmitEnter(event);
     // Held, it would open the card that gets the focus.
@@ -263,15 +433,17 @@ function QuickAddField({ cell, kind, isTaken, onCreate }: QuickAddFieldProps) {
       onKeyDown={onKeyDown}
       onMouseDown={onMouseDown}
       onSubmit={submit}
-      style={{ "--quickadd-x": cell.x, "--quickadd-y": cell.y, "--quickadd-cells": cells, "--grid-cols": GRID_COLS, "--grid-rows": GRID_ROWS } as React.CSSProperties}
+      style={{ "--quickadd-x": cell.x, "--quickadd-y": cell.y, "--quickadd-cells": cells, "--grid-cols": GRID_COLS, "--grid-rows": GRID_ROWS } as CSSProperties}
     >
       <input
         ref={inputRef}
+        aria-describedby={isTooLong ? reasonId : undefined}
+        aria-invalid={isTooLong ? true : undefined}
         aria-label={name}
         autoComplete="off"
         data-scrolled={isScrolled ? "" : undefined}
         enterKeyHint="done"
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => changeQuickAdd({ text: event.target.value })}
         onScroll={(event) => setScrolled(event.currentTarget.scrollLeft > 0)}
         placeholder={name}
         spellCheck={false}
@@ -281,6 +453,15 @@ function QuickAddField({ cell, kind, isTaken, onCreate }: QuickAddFieldProps) {
       <kbd aria-hidden="true">↵</kbd>
       <span aria-hidden="true" data-slot="quickadd-measure">
         <span ref={measureRef}>{text}</span>
+      </span>
+      <span
+        data-above={cell.y === GRID_ROWS - 1 ? "" : undefined}
+        data-end={cell.x >= GRID_COLS / 2 ? "" : undefined}
+        data-slot="quickadd-reason"
+        id={reasonId}
+        role="status"
+      >
+        {isTooLong ? fill(shortenTitle, { n: quickAddLimit(cell) }) : null}
       </span>
     </form>
   );

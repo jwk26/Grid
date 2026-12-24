@@ -2,6 +2,7 @@ import { afterSmallLayersClose, dropKeyRepeats } from "@/components/ui/menu-part
 import { isWindowFocusWanted } from "@/lib/bit-window-focus";
 import { isBlockingLayerOpen, isDragActive } from "@/lib/dialog-layer";
 import { focusAddButton, isFocusFree, isGridEntryWanted, returnFocus, TASK_WINDOW } from "@/lib/grid-stop";
+import { leaveQuickAdd } from "@/lib/quick-add-leave";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 
 // The one way into the launcher (SPEC §Launcher, Opening and closing), for `Cmd+K` and the sidebar.
@@ -11,6 +12,8 @@ let isOpening = false;
 export function openLauncher(): void {
   const { activeOverlay, closeAll } = useQuickCaptureStore.getState();
   if (isOpening || activeOverlay === "launcher" || isDragActive() || isBlockingLayerOpen()) return;
+  // A quick-add field that holds its text says why; left, its cell gets the focus back from the launcher.
+  if (!leaveQuickAdd({ focus: true })) return;
   if (activeOverlay === "entry") {
     closeAll();
     focusAddButton();

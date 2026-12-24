@@ -639,11 +639,14 @@ a Node's Grid).
   step back in the history) creates the item when there is text and closes the
   field when there is none. A press on a card or a button also does its own
   action; a press on another empty cell does nothing more, so no new field
-  opens there (user, 2026-12-24). A syllable still being composed is taken with
-  the rest. Another browser tab or window is not leaving. Nothing is kept as a
+  opens there (user, 2026-12-24); a right-click or a long press there still opens
+  its menu. A syllable still being composed is taken with
+  the rest. Another browser tab or window is
+  not leaving, nor is a press on a toast. Nothing is kept as a
   draft.
 - **Too long a title** (project 100, task 200) is never cut: a line under the
-  field says why (메뉴-16).
+  field says why (메뉴-16), as soon as the title is over the limit ([proposal],
+  Task 295).
 - **When nothing can be created** from the text in the field (too long a title,
   or offline; an empty field closes as always) the field holds
   its text: `Enter`, a press outside, `Tab` and `Cmd+K` show the reason (the line,
@@ -657,7 +660,10 @@ a Node's Grid).
   when that Grid is still shown, the cell is still empty, no other field is
   open, no dialog, menu, launcher or task window is open and nothing is dragged;
   otherwise only its toast shows, which names the title. The toast shows either
-  way.
+  way. "Still shown" means the same visit of that Grid. The field comes back
+  after a press in progress has ended. While its text is untouched, a page
+  change does not send it again, and it closes if a card turns out to be in its
+  cell.
 - When the Grid becomes unavailable the field closes with the other create
   surfaces and creates nothing (ST30).
 
@@ -751,7 +757,8 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 - **Hiding** (F23). 1 second after the pointer and focus have left both Home
   and the breadcrumb's segments and deadline chip, with a 0.3 second fade. It
   stays while hovered, focused or while its deadline picker is open. The entry
-  reveal ends after 3 seconds unless hovered or focused. `Esc` hides it at once
+  reveal ends after 3 seconds unless hovered or focused. A quick-add field that
+  opens folds it at once, since it could lie under it (from Phase 61). `Esc` hides it at once
   when nothing above it is open. `Esc` closes one layer per press, top-most
   first: the dialog layer (a dialog, the Bit popup, the launcher, the
   `+` entry surface, the Scratch
@@ -3023,6 +3030,8 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/utils/create-placement.ts` *(Phase 55)* | Where a dialog create in auto placement lands: the first empty cell of the kind's half (Node columns 0–8, Bit columns 9–17) in reading order, then of the other half (P4-5) |
 | `src/components/launcher/`, `src/lib/utils/launcher-results.ts`, `src/lib/copy/launcher.ts` *(Phase 61; the parent list from Task 293)* | The launcher window and its parent list; the pure grouping, order and first selection of its rows, the recently edited query and where a new item goes; the 런처 rows of the copy table ([Launcher](#launcher-modal--not-a-route-from-phase-61)) |
 | `src/components/grid/quick-add-field.tsx`, `src/stores/quick-add-store.ts`, `src/lib/utils/quick-add-width.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The title field in an empty cell, one for the Grid; the cell it is open in; how many cells it takes, pure; the default icon and the next colour of a new project, pure ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)) |
+| `src/lib/quick-add-leave.ts`, `src/lib/press.ts` *(Phase 61)* | Every way out of the quick-add field but `Esc`: makes, closes or holds; a held press that the page does not hear, and the end of a press |
+| `src/components/grid/deepest-notice.tsx`, `src/lib/deepest-notice-mark.ts` *(Phase 61)* | The deepest-level notice and the one owner of its device mark ([Deepest-level notice](#deepest-level-notice-from-phase-61)) |
 | `src/lib/feedback/create-toast.ts` *(Phase 61; proposed name)* | The one owner of the create toasts, for quick add, the launcher and the create dialogs ([Toasts](#toasts)) |
 | `src/stores/calendar-store.ts` | Calendar drill-down navigation, pool state |
 | `src/stores/color-theme-store.ts` | Color theme id, validation, and persistence (`griddo-color-theme`) |
