@@ -530,13 +530,24 @@ and mi-26, Phase 61 mi-14, and the idea window's part of Phase 61 mi-5 and mi-6.
 | Phase 64 mi-6 | 10 |
 | Phase 63 mi-1 | the next DB phase that changes these functions |
 
+Added 2026-12-25 (the Phase 65 close). Closed there, and with them all that phase 4
+had: Phase 3 Issue 5, Phase 55 mi-2 and mi-3, Phase 60 mi-35, Phase 61 mi-5 and mi-8,
+Phase 64 mi-5, and the create and edit windows' part of Phase 55 mi-1, Phase 60 mi-34
+and Phase 61 mi-6.
+
+| Row | Phase |
+|---|---|
+| Phase 65 mi-1 (task window), mi-5 to mi-11, mi-14 | 5 |
+| Phase 65 mi-1 (breadcrumb) | 11 |
+| Phase 65 mi-4 (a date in another year) | the next change of the date formatter |
+
 ## 7. Open decisions, by the phase that settles them
 
 | Phase | Open (06 §7 numbers where they exist) |
 |---|---|
 | 1 | decided (user, 2026-12-14): N4 the language is a device preference, Korean first; its switch lives in the account dialog (drawn in phase 11), with a development switch in the catalog until then; N5 `griddo` stays the id of "Grid", Ink is `ink`, the other three keep their ids; (A)–(F) of the canonical draft (DECISION "Visual stage bundle 1"). Open for Phase 57's token task: Default's scattered values (`DP-VIS-01`; token inventory "Conflicts" 9–15, 20) |
 | 3 | decided (user, 2026-12-24): the Bit span interim rule (§3.3); N10, the default icon's stored value is `Cells` |
-| 4 | decided (user, 2026-12-24): DECISION "Visual stage bundle 4"; Phase 55 mi-3 has nothing left to word. The 2×2 default glyph, a project's edit window, a full parent, the lines for a refusal, the questions before text is lost and the moved toast are chosen too, on rendered proposals (user, 2026-12-24; same entry). Open, set at their stage: the placeholders, the accessible names, the deadline question's words for a project, the line over the limit when saving, the reason when a project's Grid is full and the refusal of an edit whose new parent went away |
+| 4 | decided (user, 2026-12-24): DECISION "Visual stage bundle 4"; Phase 55 mi-3 has nothing left to word. The 2×2 default glyph, a project's edit window, a full parent, the lines for a refusal, the questions before text is lost and the moved toast are chosen too, on rendered proposals (user, 2026-12-24; same entry). Set at their stage (user, 2026-12-25; Phase 65 ledger): the placeholders, the accessible names, the deadline question's words for a project, the line over the limit when saving, the reason when a project's Grid is full and the refusal of an edit whose new parent went away |
 | 5 | the keyboard drag's spoken instructions and look (today's keyboard drag stays, started by `Space` from Phase 60; user 2026-12-21); N9 stored description and icon of existing Bits; a time tick for aging (Phase 55 mi-7); the Node badge hook (mi-4); whether and how an item whose deadline is later than its project's is marked on the cards (SCHEMA Hook 2, scenario 2, describes a mark that no screen draws; the unused `deadline-conflict-overlay.tsx` goes or gets its use then; user, 2026-12-24) |
 | 6 | Favorites of a trashed or archived Node; the `set_favorite` lock order; the `+` menu labels (the user's 2026-11-26 line drops 추가; the copy table's 공통-9, 12, 13 and the board keep "… 추가") |
 | 7 | N7 Calendar Node route and role name; N3 where "완료 보기" is remembered |
@@ -631,3 +642,5 @@ and mi-26, Phase 61 mi-14, and the idea window's part of Phase 61 mi-5 and mi-6.
   in phase 4 but by its first user; 취소 in place of 이어서 작성; no 에 after a parent's name.
   No scene moved.
 - 2026-12-24 — Phases 63 and 64 closed. No scene moved. Their deferred rows are in §6.
+- 2026-12-25 — Phase 65 closed, and phase 4 with it. No scene moved. Its deferred rows
+  are in §6.

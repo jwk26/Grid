@@ -199,3 +199,19 @@ An `expert` checked quick add on `main` `72a05caf` in its own browser, since the
 - mi-10 [Deferred, user, 2026-12-25]: A cell that another tab took, not known here yet, is refused instead of giving the nearest empty one; the text is left only in the toast's title. SPEC "What it makes" and "Failure" read differently. (low) — cause: not recorded — fix: the card family phase; settle which SPEC line holds.
 - mi-11 [Deferred, user, 2026-12-25]: With a long text, `Home` cuts the right end without the fade; the fade is on the left only. (low) — cause: `parts.css` (1188) — fix: the card family phase; a fade on the right too.
 - Not checked there: Back and the real answer times on the production build; `Tab`'s next focus and `Tab` within a syllable (the development "State switch" button takes the focus); the bottom-right cell at 1152; a project archived in another tab; the last cell taken by another tab; a second real account; a real Hangul keyboard, touch device, screen reader, Firefox and Safari.
+
+## Close — 2026-12-25
+
+- Phase 65 closed through `/end-phase`. Tasks 303, 304 and 305 accepted (user, 2026-12-25); the phase detail is in `docs/execution-plan/archive/phase-65.md`. No migration and no change under `supabase/`, so the merge is the deploy.
+- `origin/main` had not moved since the start (`72a05caf`), so nothing was merged in. Task 305's night branch (`phase-65/task-305-night`) holds no commit that this branch lacks; it and its folder go with the clean-up (user, 2026-12-25).
+- Diff read against the plan and this ledger: no change without a reason in one of them.
+- Conformance (PLANNING_STANDARD §6): no Blocking finding. Advisory: `src/hooks` and the stores take types from `src/components/item-window/item-form.ts`, against the usual direction; types only.
+- Items: mi-1, mi-4 to mi-11 and mi-14 deferred (user, 2026-12-25), rows in `Issues_Deferred.md`. Closed with their accepted tasks, and moved to its resolved table: Phase 3 Issue 5, Phase 55 mi-2 and mi-3, Phase 60 mi-35, Phase 61 mi-5 and mi-8, Phase 64 mi-5. The rows of Phase 55 mi-1, Phase 60 mi-24 and mi-34 and Phase 61 mi-6 name only what is left. The low notes of the three Checkpoints and of mi-13's review stay there, with no item.
+- The React Compiler, read with the compiler itself: `ItemWindow` and `WindowHost` are not compiled (row Phase 55 mi-1); the other new components are.
+- Lessons: five go to `LEARNINGS.md` (React Patterns; Radix UI, two; dnd-kit, from mi-13; Visual Verification). None became a rule, none was dropped, and no older entry became obsolete.
+- Workflow findings to file:
+  - "run-task: an unattended run can build on an unseen task on a branch that can be thrown away" (`apply-now`): it worked once (Task 305); `end-phase` step 5 does not know of the extra folder and branch, so the user had to name them.
+- Trial results to file:
+  - #18: worked. The #24 line was compared with Phase 64's at the start, and no rule of it turned out to be missing by the close. The issue is closed.
+  - #21: worked. One night, Task 304 with a list of choices, Task 305 as above; the one standstill (02:58 to 04:15) was the user's own stop, no reset hit a running check, and the user judged both tasks the same day. The issue is closed.
+- Next.js: no advisory published since 2026-12-15 (read again 2026-12-25), so Phase 59 is not created.
