@@ -1,6 +1,6 @@
 "use client";
 
-import type { KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,6 +33,11 @@ const dropAnswerRepeats = (event: KeyboardEvent) => dropKeyRepeats(event, (key) 
 
 /** The question before text is lost (SPEC §Feedback copy): quick add's and the windows', each with its own words. */
 export function DiscardQuestion({ open, title, body, stay, discard, onStay, onDiscard, onGone }: DiscardQuestionProps) {
+  // Opened again while it still fades out, it does not take the focus by itself.
+  const stayRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (open) stayRef.current?.focus();
+  }, [open]);
   return (
     <AlertDialog open={open} onOpenChange={(isOpen) => !isOpen && onStay()}>
       <AlertDialogContent
@@ -53,7 +58,7 @@ export function DiscardQuestion({ open, title, body, stay, discard, onStay, onDi
           <AlertDialogDescription>{body}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{stay}</AlertDialogCancel>
+          <AlertDialogCancel ref={stayRef}>{stay}</AlertDialogCancel>
           <AlertDialogAction
             variant="danger"
             onClick={(event) => {

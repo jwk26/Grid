@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
 import { liveRead } from "@/lib/db/datastore";
 import { stepKey, toQuery } from "@/lib/utils/launcher-results";
@@ -14,6 +14,7 @@ import {
   type Parents,
   type TrailStep,
 } from "@/lib/utils/parent-list";
+import type { Bit, Node } from "@/types";
 
 type Selection = { list: string; key: string | null; byKey: boolean };
 
@@ -42,21 +43,21 @@ const NO_TRAIL: readonly TrailStep[] = [];
 const NO_SELECTION: Selection = { list: "", key: null, byKey: false };
 
 /** The projects a new item may go into, live; `null` until they are read. */
-function useParents(isOpen: boolean): Parents | null {
-  const [parents, setParents] = useState<Parents | null>(null);
+function useParents(isOpen: boolean, ownId: string | null): Parents | null {
+  const [rows, setRows] = useState<[Node[], Bit[]] | null>(null);
   useEffect(() => {
     if (!isOpen) return;
     const subscription = liveRead((store) => Promise.all([store.getAllActiveNodes(), store.getAllActiveBits()])).subscribe({
-      next: ([nodes, bits]) => setParents(readParents(nodes, bits)),
+      next: setRows,
       error: (error) => console.error("parent list error:", error),
     });
     return () => {
       subscription.unsubscribe();
       // The next opening waits for its own read.
-      setParents(null);
+      setRows(null);
     };
   }, [isOpen]);
-  return isOpen ? parents : null;
+  return useMemo(() => (isOpen && rows !== null ? readParents(...rows, ownId) : null), [isOpen, rows, ownId]);
 }
 
 /**
@@ -67,13 +68,16 @@ function useParents(isOpen: boolean): Parents | null {
 export function useParentList({
   isOpen,
   text,
+  ownId = null,
   onTextChange,
 }: {
   isOpen: boolean;
+  /** The project of the task that is edited, which can be chosen again though it is full. */
+  ownId?: string | null;
   text: string;
   onTextChange: (text: string) => void;
 }): ParentListState {
-  const parents = useParents(isOpen);
+  const parents = useParents(isOpen, ownId);
   const [trail, setTrail] = useState(NO_TRAIL);
   const [selection, setSelection] = useState(NO_SELECTION);
   if (!isOpen && trail !== NO_TRAIL) setTrail(NO_TRAIL);

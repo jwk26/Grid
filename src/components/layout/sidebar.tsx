@@ -335,7 +335,7 @@ export function Sidebar({
       {isCalendarRoute ? (
         <Popover open={isChooserOpen} onOpenChange={setIsChooserOpen}>
           <PopoverTrigger asChild>
-            <SidebarIconButton icon={Plus} label="Add item" onClick={noop} />
+            <SidebarIconButton icon={Plus} data-app-role="add-button" label="Add item" onClick={noop} />
           </PopoverTrigger>
           <PopoverContent
             align="start"

@@ -1,25 +1,36 @@
 "use client";
 
 import { create } from "zustand";
+import type { EditedItem } from "@/components/item-window/item-form";
 import type { PageCell } from "@/lib/grid-stop";
+import { gridPage } from "@/stores/grid-focus-store";
 import type { GridPosition } from "@/types";
 
 type Overlay = "entry" | "launcher" | "scratch" | null;
 
-/** What a page asks of the one host of the create dialogs (`create-dialogs.tsx`). */
+/** The Grid the window was opened on, which a project goes into; Home for every page that is no Grid. */
+export type CreateGrid = { id: string | null; /** Of a project made there. */ level: number };
+
+/** What a page asks of the one host of the create window (`create-dialogs.tsx`). */
 export type CreateDialogRequest = {
+  edit?: undefined;
   title?: string;
-  /** The cell that takes the item; without one the owner picks it. */
+  /** Filled in at first; no page sends one before the Calendar's redraw. */
+  due?: { deadline: number; deadlineAllDay: boolean };
+  /** The cell of `grid` that takes the item, as long as it goes there; without one the owner picks it. */
   cell?: GridPosition;
-  /** What gets the focus when the dialog closes, when no cell does. */
-  opener?: Element | null;
-  /** The cell that gets the focus when the dialog closes; after a create, the one the item landed in. */
+  /** The cell that gets the focus when the window closes; after a create, the one the item landed in. */
   returnTo?: PageCell;
+  /** Kept apart from the parent of a task, which can be another project (`⌘Enter`). */
+  grid: CreateGrid;
 } & (
-  | { kind: "node"; parentId: string | null; level: number }
-  /** `ask`: the dialog asks for the parent, and has no deadline field. */
-  | { kind: "bit"; parentId: string | "ask"; defaultParentId?: string | null }
+  | { kind: "node" }
+  /** `null`: no parent is known yet, and the window's list asks for one. */
+  | { kind: "bit"; parentId: string | null }
 );
+
+/** 수정 of a card: the item as the card showed it, and its cell, which gets the focus once the item has left it. */
+export type EditDialogRequest = { edit: EditedItem; returnTo: PageCell; grid?: undefined; cell?: undefined };
 
 interface QuickCaptureState {
   activeOverlay: Overlay;
@@ -31,9 +42,15 @@ interface QuickCaptureState {
   /** The same for the idea window. */
   idea: { opening: number; opener: Element | null };
   openIdeaWindow: (opener: Element | null) => void;
-  /** `opening` is new with each request, so two alike are still two dialogs. */
-  createDialog: (CreateDialogRequest & { opening: number }) | null;
-  openCreateDialog: (request: CreateDialogRequest) => void;
+  /**
+   * One slot for a create and an edit, so only one window is open and both end with the account. `opening` is new
+   * with each request, so two alike are still two windows.
+   */
+  createDialog: ((CreateDialogRequest | EditDialogRequest) & { opening: number }) | null;
+  /** What gets the focus when the window closes, when no cell does. Not in the request: a new one of those is a new window. */
+  createOpener: Element | null;
+  openCreateDialog: (request: CreateDialogRequest, opener?: Element | null) => void;
+  openEditWindow: (item: EditedItem) => void;
   closeCreateDialog: () => void;
 }
 
@@ -48,6 +65,12 @@ export const useQuickCaptureStore = create<QuickCaptureState>((set) => ({
   idea: { opening: 0, opener: null },
   openIdeaWindow: (opener) => set({ activeOverlay: "scratch", idea: { opening: (opening += 1), opener } }),
   createDialog: null,
-  openCreateDialog: (request) => set({ createDialog: { ...request, opening: (opening += 1) } }),
+  createOpener: null,
+  openCreateDialog: (request, opener = null) => set({ createDialog: { ...request, opening: (opening += 1) }, createOpener: opener }),
+  openEditWindow: (item) =>
+    set({
+      createDialog: { edit: item, returnTo: { page: gridPage(item.parentId), x: item.x, y: item.y }, opening: (opening += 1) },
+      createOpener: null,
+    }),
   closeCreateDialog: () => set({ createDialog: null }),
 }));

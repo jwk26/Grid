@@ -5,10 +5,13 @@ import { useCallback, useRef, useState } from "react";
 /**
  * The button of a pending action. While its own action runs it looks disabled and `run` ignores its press, but
  * it can hold the focus, which a `disabled` button drops to the page: a refusal then leaves it here.
- * `blocked`: another action holds it.
+ * `blocked`: another action holds it. `dimmed`: it can do nothing yet and holds the focus too; its press is the
+ * caller's to ignore.
  */
-export const pendingButton = (busy: boolean, blocked = false) =>
-  busy ? ({ "aria-busy": true, "aria-disabled": true, "data-disabled": "" } as const) : { "aria-busy": false, disabled: blocked };
+export const pendingButton = (busy: boolean, blocked = false, dimmed = false) =>
+  busy || dimmed
+    ? ({ "aria-busy": busy, "aria-disabled": true, "data-disabled": "" } as const)
+    : { "aria-busy": false, disabled: blocked };
 
 /**
  * A server-confirmed action (SPEC §Write feel, group 3): the control that started it is busy

@@ -51,8 +51,6 @@ vi.mock("@/hooks/use-dnd", () => ({
 vi.mock("@/components/calendar/items-pool", () => ({ ItemsPool: () => null }));
 vi.mock("@/components/calendar/node-pool", () => ({ NodePool: () => null }));
 vi.mock("@/components/shared/deadline-conflict-modal", () => ({ DeadlineConflictModal: () => null }));
-vi.mock("@/components/grid/create-node-dialog", () => ({ CreateNodeDialog: () => null }));
-vi.mock("@/components/grid/create-bit-dialog", () => ({ CreateBitDialog: () => null }));
 
 const { default: CalendarLayout } = await import("@/app/calendar/layout");
 

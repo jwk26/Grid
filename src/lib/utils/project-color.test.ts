@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COLOR_PALETTE, getRandomColor, PROJECT_COLORS } from "@/lib/constants/color-palette";
+import { COLOR_PALETTE, PROJECT_COLORS } from "@/lib/constants/color-palette";
 import { createNodeSchema } from "@/lib/db/schema";
 import { hexToHsl } from "./color";
 import { projectColorNumber, readHsl } from "./project-color";
@@ -11,10 +11,6 @@ describe("the eight project colours", () => {
 
   it("are stored in the form the write schema takes", () => {
     for (const color of PROJECT_COLORS) expect(createNodeSchema.shape.color.safeParse(color).success, color).toBe(true);
-  });
-
-  it("give the dialog's random colour, which is stored as one of the eight", () => {
-    for (let i = 0; i < 40; i++) expect(PROJECT_COLORS).toContain(hexToHsl(getRandomColor()));
   });
 });
 

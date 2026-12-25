@@ -6,7 +6,7 @@ import { useOpenItem, type OpenItemRequest } from "@/hooks/use-open-item";
 import { registerActiveTriageDeparture, type TriageDepartureController } from "@/hooks/use-triage-departure";
 import { gridPage, lastCell } from "@/stores/grid-focus-store";
 import { registerOpenWindow } from "@/lib/open-window";
-import { showCreatedToast, showIdeaToast, type CreatedItem } from "./create-toast";
+import { showCreatedToast, showIdeaToast, showMovedToast, type CreatedItem } from "./create-toast";
 
 const toast = vi.hoisted(() => ({ showToastIn: vi.fn(), showActionToast: vi.fn(() => "t1"), replaceToast: vi.fn(), closeToast: vi.fn() }));
 const wantWindowFocus = vi.hoisted(() => vi.fn());
@@ -137,5 +137,23 @@ describe("showIdeaToast", () => {
     expect(raised()[0].action?.label).toBe("보기");
     await press();
     expect(open).toHaveBeenCalledOnce();
+  });
+});
+
+describe("showMovedToast", () => {
+  it.each([
+    ["우유", "여행", "'우유'를 여행으로 옮겼어요"],
+    ["책", "이사", "'책'을 이사로 옮겼어요"],
+    ["책", "서울", "'책'을 서울로 옮겼어요"],
+    ["Milk", "Trip", "'Milk'을(를) Trip(으)로 옮겼어요"],
+  ])("names %s and %s, each with its particle, and offers 열기", (title, place, said) => {
+    showMovedToast({ title, parentId: "elsewhere", place }, vi.fn(() => "performed" as const));
+    expect(text()).toBe(said);
+    expect(raised()[0].action?.label).toBe("열기");
+  });
+  it("speaks English", () => {
+    useLocaleStore.setState({ language: "en" });
+    showMovedToast({ title: "Milk", parentId: "elsewhere", place: "Trip" }, vi.fn(() => "performed" as const));
+    expect(text()).toBe("Moved 'Milk' to Trip");
   });
 });

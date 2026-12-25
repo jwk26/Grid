@@ -20,6 +20,7 @@ import { useGridData } from "@/hooks/use-grid-data";
 import { useGridRovingFocus } from "@/hooks/use-grid-roving-focus";
 import { isPromoting, useIsPromoting } from "@/hooks/use-promote-bit";
 import { wantWindowFocus } from "@/lib/bit-window-focus";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { GRID_COPY } from "@/lib/copy/grid";
 import { fill } from "@/lib/copy/resource";
 import { enterGrid, GRID_TITLE_ID } from "@/lib/grid-stop";
@@ -111,6 +112,12 @@ function GridDropCell({
   );
 }
 
+/**
+ * The id a card is registered under for a drag. A refused move shows the card in both cells for a moment, and the
+ * library keeps one card for each id: the one that fades out has its own, or it would take the other's with it.
+ */
+const dragIdOf = (itemId: string, isPresent: boolean): string => `${isPresent ? "draggable" : "leaving"}-${itemId}`;
+
 function DraggableNodeCard({
   agingState,
   node,
@@ -125,8 +132,9 @@ function DraggableNodeCard({
   onEnter: () => void;
 }) {
   const tabIndex = useStopTabIndex(node);
+  const isPresent = useIsPresent();
   const { attributes, isDragging, listeners, setNodeRef: setDragNodeRef, transform } = useDraggable({
-    id: `draggable-${node.id}`,
+    id: dragIdOf(node.id, isPresent),
     data: {
       id: node.id,
       type: "node",
@@ -136,7 +144,8 @@ function DraggableNodeCard({
     },
   });
   const { setNodeRef: setDropNodeRef } = useDroppable({
-    id: getGridNodeDropId(node.id),
+    id: isPresent ? getGridNodeDropId(node.id) : dragIdOf(node.id, false),
+    disabled: !isPresent,
     data: {
       kind: "grid-node-drop",
       targetNodeId: node.id,
@@ -195,8 +204,9 @@ function DraggableBitCard({
   // A Bit whose promotion waits for its answer stays in its cell.
   const busy = useIsPromoting(bit.id);
   const tabIndex = useStopTabIndex(bit);
+  const isPresent = useIsPresent();
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
-    id: `draggable-${bit.id}`,
+    id: dragIdOf(bit.id, isPresent),
     disabled: busy,
     data: {
       id: bit.id,
@@ -236,18 +246,17 @@ export function GridView({
   parentColor = "hsl(221, 83%, 53%)",
   onAddAtCell,
   onDelete,
-  onNodeEditClick,
 }: {
   parentId: string | null;
   level: number;
   parentColor?: string;
-  /** Opens the create dialog of that kind for an empty cell, from the cell's menu. */
+  /** Opens the create window for that kind for an empty cell, from the cell's menu. */
   onAddAtCell?: (kind: CreateKind, x: number, y: number) => void;
   onDelete?: (item: { id: string; type: "node" | "bit" }) => void;
-  onNodeEditClick?: (node: Node) => void;
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const openEditWindow = useQuickCaptureStore((state) => state.openEditWindow);
   const { nodes, bits } = useGridData(parentId);
   const agingInputs = useAgingInputs();
   const { active, over } = useDndContext();
@@ -341,7 +350,7 @@ export function GridView({
                         node={item}
                         onClick={() => openItem(item)}
                         onEnter={() => enterItem(item)}
-                        onEdit={() => onNodeEditClick?.(item)}
+                        onEdit={() => openEditWindow({ kind: "node", ...item })}
                       />
                     </motion.div>
                   ) : null}
@@ -359,10 +368,7 @@ export function GridView({
                         bit={item}
                         onClick={() => openItem(item)}
                         onEnter={() => enterItem(item)}
-                        onEdit={() => {
-                          wantWindowFocus(item.id, "title");
-                          router.push(`${pathname}?bit=${item.id}`);
-                        }}
+                        onEdit={() => openEditWindow({ kind: "bit", ...item })}
                         parentColor={parentColor}
                         parentLevel={level - 1}
                       />

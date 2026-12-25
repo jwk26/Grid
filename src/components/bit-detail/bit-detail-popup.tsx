@@ -143,7 +143,6 @@ export function BitDetailPopup() {
     useState<PendingDeadlineConflict | null>(null);
   const chunkPoolRef = useRef<ChunkPoolHandle>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
-  const titleRef = useRef<HTMLInputElement>(null);
   const windowRef = useRef<HTMLDivElement>(null);
 
   // The local fields fill when a Bit opens. The id goes back to null with the Bit, since the popup
@@ -220,8 +219,8 @@ export function BitDetailPopup() {
     void send(from, "description");
   }, [bit, unavailable, send]);
 
-  // Opened by a menu's Edit, the title field takes the focus once the Bit is read; opened by `Enter` on
-  // its card, the window does; for a step found in the launcher, that step. The card gets it back when the
+  // Opened by `Enter` on its card, the window takes the focus once the Bit is read; for a step found in the
+  // launcher, that step. The card gets it back when the
   // window closes.
   useEffect(() => {
     if (bitId === null || unavailable) return;
@@ -229,7 +228,7 @@ export function BitDetailPopup() {
       const step = typeof at === "object" ? windowRef.current?.querySelector<HTMLElement>(`[data-step-id="${at.stepId}"]`) : null;
       step?.scrollIntoView?.({ block: "center" });
       // A step that went away meanwhile leaves the window.
-      (step ?? (at === "title" ? titleRef : windowRef).current)?.focus({ preventScroll: true });
+      (step ?? windowRef.current)?.focus({ preventScroll: true });
     };
     return registerBitWindow(bitId, focusAt);
   }, [bitId, unavailable]);
@@ -461,7 +460,6 @@ export function BitDetailPopup() {
                       </PopoverContent>
                     </Popover>
                     <input
-                      ref={titleRef}
                       aria-label="Bit title"
                       className="min-w-0 flex-1 truncate bg-transparent text-lg font-semibold text-foreground placeholder:text-muted-foreground focus:outline-none"
                       maxLength={200}

@@ -4,6 +4,8 @@ import { ArrowLeft, ChevronRight } from "lucide-react";
 import { Fragment, type MouseEvent } from "react";
 import { dropSecondClick, ItemIcon, MarkedTitle, PathPart, RowPart, rowPathTitles, type LauncherText } from "@/components/launcher/launcher-row";
 import type { ParentListState } from "@/hooks/use-parent-list";
+import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
+import { pickCopy } from "@/lib/copy/resource";
 import { toQuery } from "@/lib/utils/launcher-results";
 import type { ParentProject, ParentRow } from "@/lib/utils/parent-list";
 
@@ -14,6 +16,8 @@ type ParentListProps = {
   /** The text of the field over it. */
   query: string;
   text: LauncherText;
+  /** The present parent: its row has the tag 현재, wherever it stands. */
+  currentId?: string | null;
   onChoose: (project: ParentProject) => void;
 };
 
@@ -23,7 +27,7 @@ export const parentRowId = (id: string, { key }: ParentRow) => `${id}-${key}`;
 const keepFocus = (event: MouseEvent) => event.preventDefault();
 
 /** The projects a new item may go into (SPEC §Launcher, Parent list), under a field that keeps the focus. */
-export function ParentList({ id, list, query, text, onChoose }: ParentListProps) {
+export function ParentList({ id, list, query, text, currentId = null, onChoose }: ParentListProps) {
   const { common, copy } = text;
   const headings = { recent: copy.recent, browse: copy.browseHome, found: common.project };
   const message = !list.isRead || list.sections.length > 0 ? null : list.hasProjects ? copy.nothingFound : copy.noProjects;
@@ -60,6 +64,7 @@ export function ParentList({ id, list, query, text, onChoose }: ParentListProps)
                 <ParentRowPart
                   key={row.key}
                   id={parentRowId(id, row)}
+                  isCurrent={row.project.id === currentId}
                   isSelected={row.key === list.selected?.key}
                   onChoose={() => onChoose(row.project)}
                   onGoInto={() => list.goInto(row)}
@@ -79,15 +84,17 @@ export function ParentList({ id, list, query, text, onChoose }: ParentListProps)
 
 function ParentRowPart({
   id,
+  isCurrent,
   isSelected,
   onChoose,
   onGoInto,
   onSelect,
   query,
   row: { project, hasPath },
-  text: { common, copy },
+  text: { language, common, copy },
 }: {
   id: string;
+  isCurrent: boolean;
   isSelected: boolean;
   onChoose: () => void;
   onGoInto: () => void;
@@ -98,7 +105,8 @@ function ParentRowPart({
 }) {
   const { title, isFull, holdsProjects } = project;
   const path = hasPath ? rowPathTitles(project, { common, copy }) : [];
-  const says = [title, isFull ? copy.noEmptyCell : path.join(" › "), holdsProjects ? copy.holdsProjects : ""];
+  const current = pickCopy(ITEM_WINDOW_COPY, language).current;
+  const says = [title, isCurrent ? current : "", isFull ? copy.noEmptyCell : path.join(" › "), holdsProjects ? copy.holdsProjects : ""];
   return (
     <RowPart
       end={
@@ -128,9 +136,12 @@ function ParentRowPart({
         if ((event.movementX !== 0 || event.movementY !== 0) && !isFull && !isSelected) onSelect();
       }}
       title={
-        <span data-slot="row-name">
-          <MarkedTitle query={query} title={title} />
-        </span>
+        <>
+          <span data-slot="row-name">
+            <MarkedTitle query={query} title={title} />
+          </span>
+          {isCurrent ? <span data-part="tag">{current}</span> : null}
+        </>
       }
       type="parent"
     />

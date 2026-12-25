@@ -14,7 +14,7 @@ type DeadlineConflictOverlayProps = {
 /**
  * Renders a "Modify timeline" blur overlay on child items whose deadlines
  * exceed a newly-shortened parent deadline.
- * Consumed by BitDetailPopup (Task 21), EditNodeDialog (Task 25c), and Calendar tasks.
+ * Consumed by BitDetailPopup (Task 21) and Calendar tasks.
  */
 export function DeadlineConflictOverlay({
   isConflicted,

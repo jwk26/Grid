@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback } from "react";
-import { getDataStore, type ExtendParentOption } from "@/lib/db/datastore";
+import { getDataStore, type ExtendParentOption, type ReportOption } from "@/lib/db/datastore";
 import type { UpdateBit, UpdateNode } from "@/lib/db/schema";
 import { useMoveToTrash } from "@/hooks/use-move-to-trash";
 
 export function useBitDetailActions() {
   const updateBit = useCallback(
-    async (id: string, data: UpdateBit, options?: ExtendParentOption): Promise<void> => {
+    async (id: string, data: UpdateBit, options?: ExtendParentOption & ReportOption): Promise<void> => {
       const dataStore = await getDataStore();
       await (options ? dataStore.updateBit(id, data, options) : dataStore.updateBit(id, data));
     },

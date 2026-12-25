@@ -331,7 +331,7 @@ function ExternalScratchRemovalTransition({
     });
   }, [onFinish]);
 
-  // A window over the page (the idea window, a create dialog, a question of either) has the focus and hides the
+  // A window over the page (the idea window, the create window, a question of either) has the focus and hides the
   // panel: until it is closed the panel takes nothing and its time stands still.
   const isCovered = useQuickCaptureStore((state) => state.activeOverlay === "scratch" || state.createDialog !== null);
 

@@ -9,10 +9,14 @@ import { NodePool } from "@/components/calendar/node-pool";
 import { Sidebar } from "@/components/layout/sidebar";
 import { DeadlineConflictModal } from "@/components/shared/deadline-conflict-modal";
 import { useDnd } from "@/hooks/use-dnd";
+import { ADD_BUTTON } from "@/lib/grid-stop";
 import { cn } from "@/lib/utils";
 import { useCalendarStore } from "@/stores/calendar-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
+
+// The Calendar is no Grid.
+const HOME = { id: null, level: 0 } as const;
 
 export default function CalendarLayout({
   children,
@@ -34,10 +38,7 @@ export default function CalendarLayout({
   const setToastDragActive = useToastAnchorStore((state) => state.setDragActive);
   const resetToastAnchor = useToastAnchorStore((state) => state.reset);
   const isPoolCollapsed = useCalendarStore((state) => state.isPoolCollapsed);
-  const drillDownPath = useCalendarStore((state) => state.drillDownPath);
   const togglePool = useCalendarStore((state) => state.togglePool);
-  const defaultParentId =
-    drillDownPath.length > 0 ? (drillDownPath[drillDownPath.length - 1] ?? null) : null;
 
   // The toast stack is translucent and pointer-transparent while a Node or Bit is
   // dragged (F12); leaving the Calendar must not keep the flag.
@@ -46,8 +47,8 @@ export default function CalendarLayout({
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       <Sidebar
-        onNodeCreate={() => openCreateDialog({ kind: "node", parentId: null, level: 0 })}
-        onBitCreate={() => openCreateDialog({ kind: "bit", parentId: "ask", defaultParentId })}
+        onNodeCreate={() => openCreateDialog({ kind: "node", grid: HOME }, document.querySelector(ADD_BUTTON))}
+        onBitCreate={() => openCreateDialog({ kind: "bit", grid: HOME, parentId: null }, document.querySelector(ADD_BUTTON))}
       />
       <main className="ml-12 flex min-w-0 flex-1 flex-col overflow-hidden">
         <DndContext

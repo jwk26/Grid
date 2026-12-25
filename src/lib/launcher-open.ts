@@ -32,14 +32,18 @@ const keepsItsPlace = (opener: Element | null, replaced: Element | null): boolea
   opener !== null && opener.isConnected && !opener.matches(":disabled") && opener.closest("[inert]") === null && !replaced?.contains(opener);
 
 /**
- * For a part that would take the focus as it changes while the launcher or the idea window is open (an editor
+ * For a part that would take the focus as it changes while the launcher, the idea window or the create window is open (an editor
  * that saved and closed): that window keeps the focus, and gives it to that part when it closes if what had it is gone.
  * `replaced`: a part whose own elements no longer hold it, though they are there. False with neither.
  * The editor asks before it takes the focus, since losing it again would send a
  * refused text once more.
  */
 export function passLauncherOpener(element: Element | null, replaced: Element | null = null): boolean {
-  const { activeOverlay, launcher, idea } = useQuickCaptureStore.getState();
+  const { activeOverlay, launcher, idea, createDialog, createOpener } = useQuickCaptureStore.getState();
+  if (activeOverlay === null && createDialog !== null) {
+    if (element !== null && !keepsItsPlace(createOpener, replaced)) useQuickCaptureStore.setState({ createOpener: element });
+    return true;
+  }
   if (activeOverlay !== "launcher" && activeOverlay !== "scratch") return false;
   const isLauncher = activeOverlay === "launcher";
   if (element !== null && !keepsItsPlace((isLauncher ? launcher : idea).opener, replaced)) {

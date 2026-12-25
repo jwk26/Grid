@@ -177,7 +177,7 @@ describe("DateFirstDeadlinePicker slots and language", () => {
     );
     expect(screen.getByRole("button", { name: "Today" })).toHaveAttribute("data-selected", "");
     expect(screen.getByRole("button", { name: "Today" })).toHaveAttribute("data-slot", "deadline-pill");
-    expect(screen.getByRole("button", { name: "Week" })).not.toHaveAttribute("data-selected");
+    expect(screen.getByRole("button", { name: "In a week" })).not.toHaveAttribute("data-selected");
     expect(screen.getByRole("button", { name: "Pick time" })).toHaveAttribute("data-slot", "deadline-icon");
   });
 
@@ -207,6 +207,6 @@ describe("DateFirstDeadlinePicker slots and language", () => {
     expect(screen.getByRole("button", { name: "4월 20일" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "오후 5:05" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "오늘" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Week" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "일주일 뒤" })).toBeInTheDocument();
   });
 });

@@ -10,7 +10,6 @@ import { NodeGridBody } from "@/components/layout/node-grid-body";
 const moveToTrash = vi.hoisted(() => vi.fn(async () => undefined));
 vi.mock("@/hooks/use-grid-actions", () => ({ useGridActions: () => ({ moveToTrash }) }));
 vi.mock("@/components/layout/add-flow-context", () => ({ useAddFlow: () => ({ openAddAtCell: vi.fn() }) }));
-vi.mock("@/components/grid/edit-node-dialog", () => ({ EditNodeDialog: () => null }));
 vi.mock("@/components/grid/grid-view", () => ({
   GridView: ({ onDelete }: { onDelete?: (item: { id: string; type: "node" }) => void }) => (
     <button onClick={() => onDelete?.({ id: "n1", type: "node" })} type="button">

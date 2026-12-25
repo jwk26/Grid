@@ -12,6 +12,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
 } from "react";
+import { LauncherFooter, type Hint } from "@/components/launcher/launcher-footer";
 import { dropSecondClick, LauncherChips, launcherText, LauncherRowPart, TITLE_LIMITS, type LauncherText } from "@/components/launcher/launcher-row";
 import { ParentList, parentRowId } from "@/components/launcher/parent-list";
 import { RedrawnScreen } from "@/components/layout/redrawn-screen";
@@ -342,12 +343,14 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
   /** `into`: the project chosen for it, else where the page puts it. */
   function openDialog(kind: "node" | "bit", title?: string, into?: string) {
     if (page === null) return;
-    const { parentId = null, level } = { ...page.targets[kind], ...(into === undefined ? {} : { parentId: into }) };
+    const { parentId: id, level } = page.targets.node;
+    const grid = { id, level };
+    const parentId = into ?? page.targets.bit.parentId;
     const opener = openerNow();
     leave();
     useQuickCaptureStore
       .getState()
-      .openCreateDialog(kind === "node" ? { kind, parentId, level, title, opener } : { kind, parentId: parentId ?? "ask", title, opener });
+      .openCreateDialog(kind === "node" ? { kind, grid, title } : { kind, grid, parentId, title }, opener);
   }
 
   function openIdeaWindow() {
@@ -356,7 +359,7 @@ function LauncherWindow({ opening, onCreateIdea }: LauncherProps & { opening: nu
     useQuickCaptureStore.getState().openIdeaWindow(opener);
   }
 
-  /** The title and the parent so far, in the create dialog (`⌘Enter`); an idea has no more to set. */
+  /** The title and the parent so far, in the create window (`⌘Enter`); an idea has no more to set. */
   function openMore() {
     if (step === null || step.kind === "idea") return;
     if (step.title !== null) return openDialog("bit", step.title, parents.selected?.project.id);
@@ -615,8 +618,6 @@ export function LauncherList({
   );
 }
 
-type Hint = readonly [key: string, does: string];
-
 /** What the keys do for the selected row. */
 export function rowHints(selected: LauncherRow | undefined, { common, copy }: LauncherText): Hint[] {
   const enter = selected && { item: common.open, add: copy.add, action: copy.run, more: copy.run, preview: null, options: null }[selected.type];
@@ -655,17 +656,4 @@ export function parentHints({ selected, canGoBack }: Pick<ParentListState, "sele
     ["⌘↵", copy.moreOptions],
     ["⌫", copy.backToTitle],
   ];
-}
-
-export function LauncherFooter({ hints }: { hints: readonly Hint[] }) {
-  return (
-    <footer aria-hidden="true" data-slot="launcher-footer">
-      {hints.map(([key, does]) => (
-        <span key={key}>
-          <kbd data-part="key">{key}</kbd>
-          <span data-slot="hint">{does}</span>
-        </span>
-      ))}
-    </footer>
-  );
 }

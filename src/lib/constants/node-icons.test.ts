@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { getRandomIcon, NODE_ICON_MAP, NODE_ICON_NAMES, PROJECT_ICON_NAMES } from "./node-icons";
+import { describe, expect, it } from "vitest";
+import { NODE_ICON_MAP, NODE_ICON_NAMES, PROJECT_ICON_NAMES } from "./node-icons";
 
 const expectedNewIcons = [
   "Anchor",
@@ -57,22 +57,5 @@ describe("PROJECT_ICON_NAMES", () => {
   it("leaves today's pickers as they were", () => {
     expect(NODE_ICON_NAMES).toHaveLength(66);
     for (const name of newInPhase64) expect(NODE_ICON_NAMES).not.toContain(name);
-  });
-});
-
-describe("getRandomIcon", () => {
-  it("takes only a name that the dialog shows and that has a drawing", () => {
-    const random = vi.spyOn(Math, "random");
-    const given = new Set<string>();
-    for (let i = 0; i < 1000; i++) {
-      random.mockReturnValue(i / 1000);
-      given.add(getRandomIcon());
-    }
-    random.mockRestore();
-    expect(given.size).toBe(29);
-    for (const name of given) {
-      expect(NODE_ICON_NAMES).toContain(name);
-      expect(PROJECT_ICON_NAMES).toContain(name);
-    }
   });
 });

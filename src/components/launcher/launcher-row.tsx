@@ -151,8 +151,8 @@ function rowParts(row: LauncherRow, query: string, text: LauncherText): RowParts
     return { icon: <Ellipsis />, title: <span data-slot="row-name">{label}</span>, end: null, name: label };
   }
   if (row.type === "options") {
-    // What more there is to set; the dialog that asks for a parent has no deadline.
-    const more = row.kind === "bit" && row.target?.place.at !== "ask" ? copy.deadlineAndPriority : null;
+    // What more there is to set.
+    const more = row.kind === "bit" ? copy.deadlineAndPriority : null;
     return {
       icon: <SlidersHorizontal />,
       title: <span data-slot="row-name">{copy.moreOptionsRow}</span>,

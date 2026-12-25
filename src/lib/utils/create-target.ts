@@ -9,7 +9,7 @@ type ParentCandidate = Pick<
 >;
 
 /**
- * The Nodes a create dialog may offer as a parent (SPEC Quick Capture, Parent selector; R23): live
+ * The Nodes a create may take as a parent (SPEC Quick Capture, Parent selector; R23): live
  * ordinary Nodes of levels 0–2. A system Node, a trashed or archived Node, and every Node below
  * one of them or below a Node absent from the list are left out. The input order does not matter.
  */

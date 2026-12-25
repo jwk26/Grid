@@ -29,11 +29,11 @@
 공통-28	공통	단축키 표시		esc	Esc	Esc	Esc	제안	새 제안	화면 파일 글		74	http://localhost:5200/#/create/default/scratch	키 이름은 그대로(대문자로 맞춤)
 공통-29	공통	단축키 표시		Esc	Esc	Esc	Esc	제안	새 제안	화면 파일 글		70	http://localhost:5200/#/grid/default/home-qa-esc	키 이름은 그대로
 공통-30	공통	꼬리표		{n} item	{n}개	항목 {n}개	{n} items (1 item)	되물음	새 제안	화면 파일 글		60	http://localhost:5200/#/calendar/default/week	되물음 답 "counts as 항목 3개" · 예: 1 item
-공통-31	공통	단추		Week	이번 주	이번 주	This week	제안	새 제안	화면 파일 글	폭: 지금보다 약 10px 김(자리 56px)	56	http://localhost:5200/#/task/default/open	마감 빠른 고르기 알약(오늘 · 이번 주) — 캘린더 만들기 창(52번)의 "이번 주"와 같게. 7일 뒤를 넣는 단추면 "일주일 뒤"(main에 이 단추가 없음 — 하는 일은 판단) · 바뀜(user, 2026-12-24): 7일 뒤를 넣는 단추라 확정은 "일주일 뒤", 영문 확정은 "In a week" — 값은 Phase 65가 코드 리소스와 함께 바꿈(copy-table 테스트가 둘을 비교)
+공통-31	공통	단추		Week	이번 주	일주일 뒤	In a week	제안	새 제안	화면 파일 글	폭: 지금보다 약 10px 김(자리 56px)	56	http://localhost:5200/#/task/default/open	마감 빠른 고르기 알약(오늘 · 이번 주) — 캘린더 만들기 창(52번)의 "이번 주"와 같게. 7일 뒤를 넣는 단추면 "일주일 뒤"(main에 이 단추가 없음 — 하는 일은 판단) · 바뀜(user, 2026-12-24): 7일 뒤를 넣는 단추라 확정은 "일주일 뒤", 영문 확정은 "In a week" — 값은 Phase 65가 코드 리소스와 함께 바꿈(copy-table 테스트가 둘을 비교)
 공통-32	공통	알림		Open	열기	열기	Open	제안	새 제안	화면 파일 글		26	http://localhost:5200/#/task/default/menu	
 공통-33	공통	알림		Undo	되돌리기	되돌리기	Undo	제안	새 제안	화면 파일 글		14	http://localhost:5200/#/grid/default/project-newly	알림 단추(시험 번역과 같음)
 공통-34	공통	흐린 이유		Already at the deepest level	이미 가장 깊은 단계예요	이미 가장 깊은 층이에요	Already at the deepest level	사용자	새 제안	화면 파일 글		8	http://localhost:5200/#/task/default/promote-deep	사용자 공통-34(맞춤법: 층이에요) · 흐린 이유(11-14 규칙: 짧게, 온점 없음). 시험 번역과 같게
-공통-35	공통	읽기 글(aria)		Clear deadline	마감 지우기				새 제안	화면 파일 글		48	http://localhost:5200/#/task/default/open	
+공통-35	공통	읽기 글(aria)		Clear deadline	마감 지우기	마감 지우기	Clear due date		새 제안	화면 파일 글		48	http://localhost:5200/#/task/default/open	
 공통-36	공통	읽기 글(aria)		Drag to reorder	끌어서 순서 바꾸기				새 제안	화면 파일 글		24	http://localhost:5200/#/task/default/open	
 공통-37	공통	읽기 글(aria)	Previous week	Previous month	이전 달				새 제안	화면 파일 글		14	http://localhost:5200/#/task/default/deadline	
 공통-38	공통	읽기 글(aria)	Next week	Next month	다음 달				새 제안	화면 파일 글		14	http://localhost:5200/#/task/default/deadline	
@@ -101,19 +101,19 @@ Grid-25	Grid 화면	단추	Discard	지우기	지우기	지우기	Discard	정해�
 Grid-26	Grid 화면	머리글	You can't create more sub-projects	더 이상 하위 프로젝트를 만들 수 없어요	더 이상 하위 프로젝트를 만들 수 없어요	더 이상 하위 프로젝트를 만들 수 없어요	You can't add projects any deeper	정해짐	정해짐	default-theme DECISION — Quick add details (user, 2026-11-22)		2	http://localhost:5200/#/grid/default/project-deep-tip	
 Grid-27	Grid 화면	창 글	Splitting things too finely makes them harder to start. Here, focus on tasks only.	너무 잘게 나누면 오히려 시작하기 어려워요. 이곳에서는 할 일에만 집중해 보세요.	너무 잘게 나누면 오히려 시작하기 어려워요. 이곳에서는 할 일에만 집중해 보세요.	너무 잘게 나누면 오히려 시작하기 어려워요. 이곳에서는 할 일에만 집중해 보세요.	Splitting things too finely makes them harder to start. Here, just focus on tasks.	정해짐	정해짐	default-theme DECISION — Quick add details (user, 2026-11-22) (정해진 두 줄을 규칙 A로 한 문단에)		2	http://localhost:5200/#/grid/default/project-deep-tip	
 Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c}열	Empty cell, row {r}, column {c}	사용자	새 제안	Phase 60 Task 288			http://localhost:5200/#/grid/default/home-cell-focus	빈칸의 이름, 화면에는 보이지 않음 · 확정(user, 2026-12-23)
-할일창-1	할 일 창	창 글		This deadline exceeds the parent's deadline of {월} {n}, {n}.	이 마감이 상위 프로젝트 마감({월} {n}, {n})보다 늦어요.	마감일이 상위 프로젝트의 마감({yyyy}년 {m}월 {n}일)보다 늦게 설정되어 있어요		사용자	시험 번역	화면 파일 글		4	http://localhost:5200/#/task/default/conflict	사용자 할일창-1(날짜 꼴 ②-가 9) · 날짜 꼴은 날짜 묶음과 함께 예: This deadline exceeds the parent's deadline of Nov 15, 2026.
-할일창-2	할 일 창	글	This Bit	이 할 일	이 할 일	이 할 일		제안	시험 번역	이름 바꾸기 층(rename.ts)		4	http://localhost:5200/#/task/default/conflict	
-할일창-3	할 일 창	글	Clients (parent)	{이름} (parent)	{이름} (상위)	{이름} (상위)		제안	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/task/default/conflict	"parent"가 영문으로 남음 예: 콘텐츠 (parent)
+할일창-1	할 일 창	창 글		This deadline exceeds the parent's deadline of {월} {n}, {n}.	이 마감이 상위 프로젝트 마감({월} {n}, {n})보다 늦어요.	마감일이 상위 프로젝트의 마감({날짜})보다 늦게 설정되어 있어요	This is due after its parent project ({date})	사용자	시험 번역	화면 파일 글		4	http://localhost:5200/#/task/default/conflict	사용자 할일창-1(날짜 꼴 ②-가 9) · 날짜 꼴은 날짜 묶음과 함께 예: This deadline exceeds the parent's deadline of Nov 15, 2026. · 날짜 자리 하나로(같은 날이면 시간까지, Phase 65 Task 304)
+할일창-2	할 일 창	글	This Bit	이 할 일	이 할 일	이 할 일	This task	제안	시험 번역	이름 바꾸기 층(rename.ts)		4	http://localhost:5200/#/task/default/conflict	
+할일창-3	할 일 창	글	Clients (parent)	{이름} (parent)	{이름} (상위)	{이름} (상위)	{name} (parent)	제안	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/task/default/conflict	"parent"가 영문으로 남음 예: 콘텐츠 (parent)
 할일창-4	할 일 창	읽기 글(aria)		Clients’ deadline: {월} {n}	상위 프로젝트 마감: {월} {n}				시험 번역	화면 파일 글		20	http://localhost:5200/#/task/default/open	보드 글(53-CL2): "상위 마감: {월} {n}일"(할일창-42) — 이 줄의 제안 "상위 프로젝트 마감"은 그대로 열어 둠 · 영문에 이름이 남아 있음("Clients") — 이름 대신 "상위 프로젝트" 예: Clients’ deadline: Nov 15 · Clients’ deadline: Nov 14 · Clients’ deadline: Nov 30
 할일창-5	할 일 창	풍선(title)	Clients’ deadline. This Bit can't be due later.	{이름} 마감이에요. 이 할 일은 그보다 늦게 둘 수 없어요.	상위 프로젝트 마감이에요. 이 할 일은 그보다 늦게 둘 수 없어요.	상위 프로젝트의 마감일이에요. 더 늦게 잡으면 상위 마감일도 함께 늦출지 물어봐요.		되물음	시험 번역	이름 바꾸기 층(rename.ts)		20	http://localhost:5200/#/task/default/open	되물음 답(사용자 할일창-5 "할일창-1과 같은 문구로" → 풍선은 따로) · 이름 바로 뒤 조사를 피함(11-24) 예: 콘텐츠 마감이에요. 이 할 일은 그보다 늦게 둘 수 없어요.
 할일창-6	할 일 창	읽기 글(aria)	3 of 5 steps complete	단계 {n}개 중 {n}개 완료	단계 {n}개 중 {n}개 완료				시험 번역	이름 바꾸기 층(rename.ts)		20	http://localhost:5200/#/task/default/open	예: 단계 5개 중 3개 완료 · 단계 6개 중 3개 완료 · 단계 21개 중 3개 완료
 할일창-7	할 일 창	메뉴		Move to Trash	휴지통으로 이동	휴지통으로 이동		제안	새 제안	화면 파일 글		12	http://localhost:5200/#/task/default/menu	메뉴(시험 번역과 같게)
 할일창-8	할 일 창	흐린 이유		Already open	이미 열려 있어요	이미 열려 있어요		제안	새 제안	화면 파일 글		6	http://localhost:5200/#/task/default/menu	흐린 이유(영문 11-14 결정). 온점 없음
 할일창-9	할 일 창	메뉴		Mark as complete	완료로 표시	완료로 표시		제안	새 제안	화면 파일 글		6	http://localhost:5200/#/task/default/menu	메뉴(시험 번역과 같게)
-할일창-10	할 일 창	머리글		Deadline conflict	마감이 맞지 않아요	마감일 충돌		사용자	새 제안	화면 파일 글		4	http://localhost:5200/#/task/default/conflict	사용자 할일창-10 · 창 제목
-할일창-11	할 일 창	창 글		Would you like to extend the parent's deadline to accommodate this change?	상위 프로젝트 마감도 함께 늦출까요?	상위 프로젝트의 마감일도 함께 늦출까요?		퍼뜨림	새 제안	화면 파일 글		4	http://localhost:5200/#/task/default/conflict	퍼뜨림: 할일창-5 · 할일창-10(마감 → 마감일)
-할일창-12	할 일 창	단추		Cancel change	바꾸지 않기	취소		사용자	새 제안	화면 파일 글		4	http://localhost:5200/#/task/default/conflict	사용자 할일창-12
-할일창-13	할 일 창	단추		Update parent	상위 마감 늦추기	상위 마감일 늦추기		퍼뜨림	새 제안	화면 파일 글		4	http://localhost:5200/#/task/default/conflict	퍼뜨림: 할일창-10(마감 → 마감일)
+할일창-10	할 일 창	머리글		Deadline conflict	마감이 맞지 않아요	마감일 충돌	Due date conflict	사용자	새 제안	화면 파일 글		4	http://localhost:5200/#/task/default/conflict	사용자 할일창-10 · 창 제목
+할일창-11	할 일 창	창 글		Would you like to extend the parent's deadline to accommodate this change?	상위 프로젝트 마감도 함께 늦출까요?	상위 프로젝트의 마감일도 함께 늦출까요?	Move the parent project's due date too?	퍼뜨림	새 제안	화면 파일 글		4	http://localhost:5200/#/task/default/conflict	퍼뜨림: 할일창-5 · 할일창-10(마감 → 마감일)
+할일창-12	할 일 창	단추		Cancel change	바꾸지 않기	취소	Cancel	사용자	새 제안	화면 파일 글		4	http://localhost:5200/#/task/default/conflict	사용자 할일창-12
+할일창-13	할 일 창	단추		Update parent	상위 마감 늦추기	상위 마감일 늦추기	Move parent's due date	퍼뜨림	새 제안	화면 파일 글		4	http://localhost:5200/#/task/default/conflict	퍼뜨림: 할일창-10(마감 → 마감일)
 할일창-14	할 일 창	단축키 표시		↵ Add	↵ 추가	↵ 추가		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/task/default/adding	
 할일창-15	할 일 창	흐린 이유		Shorten the title to {n} characters	제목을 {n}자 이하로 줄여 주세요	제목을 {n}자 이하로 줄여 주세요		규칙	새 제안	화면 파일 글		2	http://localhost:5200/#/task/default/promote-long	②-가 3 "…해 주세요" · 흐린 이유(영문 11-14 결정). 메뉴의 시험 번역 "…줄이세요"도 이것으로 예: Shorten the title to 100 characters
 할일창-16	할 일 창	읽기 글(aria)		More options	더 보기				새 제안	화면 파일 글		24	http://localhost:5200/#/task/default/open	
@@ -227,53 +227,53 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 알림-14	알림(toast)	알림			{n}개를 만들지 못했어요.	{n}개를 만들지 못했어요.	Couldn't create {n} items.	사용자	새 제안	Phase 61 Task 291				알림-13이 떠 있는 동안 또 실패하면 묶어서 셈 · 확정(user, 2026-12-24)
 알림-15	알림(toast)	알림			'{이름}'을(를) 만들지 못했어요. 프로젝트는 {n}개까지 만들 수 있어요.	'{이름}'을(를) 만들지 못했어요. 프로젝트가 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.	Couldn't create '{name}'. You're out of room for projects. Delete some and empty the Trash.	사용자	새 제안	Phase 61 Task 291				상태-42의 프로젝트 꼴 · 확정(user, 2026-12-24) · 확정 고침(user, 2026-12-24): 숫자를 뺌, 지우고 휴지통을 비우라고 알림
 알림-16	알림(toast)	알림			'{이름}'이(가) 저장됐는지 확인하지 못했어요.	'{이름}'이(가) 저장됐는지 확인하지 못했어요.	Couldn't confirm that '{name}' was saved.	사용자	새 제안	Phase 61 Task 295				만들기의 답도, 그 뒤의 확인도 오지 않음(저장됐을 수도 있음) · 확정(user, 2026-12-24)
-알림-17	알림(toast)	알림			'{이름}'을(를) {이름}(으)로 옮겼어요	'{이름}'을(를) {이름}(으)로 옮겼어요		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/toast/default/moved	할 일 수정에서 상위 프로젝트를 바꿔 저장 · 단추 열기(공통-32) · 확정(user, 2026-12-24)
-만들기-1	만들기 창	단추	Create Bit	할 일 만들기	할 일 만들기	할 일 만들기		제안	시험 번역	이름 바꾸기 층(rename.ts)		36	http://localhost:5200/#/create/default/bit-new	
+알림-17	알림(toast)	알림			'{이름}'을(를) {이름}(으)로 옮겼어요	'{이름}'을(를) {이름}(으)로 옮겼어요	Moved '{name}' to {name}	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/toast/default/moved	할 일 수정에서 상위 프로젝트를 바꿔 저장 · 단추 열기(공통-32) · 확정(user, 2026-12-24)
+만들기-1	만들기 창	단추	Create Bit	할 일 만들기	할 일 만들기	할 일 만들기	Create task	제안	시험 번역	이름 바꾸기 층(rename.ts)		36	http://localhost:5200/#/create/default/bit-new	
 만들기-2	만들기 창	글	in Clients	in {이름}	{이름} 안	{이름}		사용자	시험 번역	화면 파일 글		24	http://localhost:5200/#/create/default/bit-new	②-가 4 — 이름 뒤 조사(에)를 씀, 런처 칩 "짐 정리에"와 같은 꼴 · 부모 표시 "in Clients" — 이름 뒤 조사 없이 "안" 예: in 콘텐츠 · in 주말 여행 아이디어 · in 밑반찬 · 확정 고침(user, 2026-12-24, 묶음 4 제안): "에"를 뺌, "{이름} · 변경"
-만들기-3	만들기 창	단추	Create Node	프로젝트 만들기	프로젝트 만들기	프로젝트 만들기		제안	시험 번역	이름 바꾸기 층(rename.ts)		4	http://localhost:5200/#/create/default/node-new	
+만들기-3	만들기 창	단추	Create Node	프로젝트 만들기	프로젝트 만들기	프로젝트 만들기	Create project	제안	시험 번역	이름 바꾸기 층(rename.ts)		4	http://localhost:5200/#/create/default/node-new	
 만들기-4	만들기 창	글	in Halo Studio	in 정리	{이름} 안	{이름}		사용자	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/create/default/deep	②-가 4 — 만들기-2와 같은 줄 · 위와 같은 줄(데모 이름이 짧아 틀로 안 묶임) · 확정 고침(user, 2026-12-24, 묶음 4 제안): 만들기-2와 같음
-만들기-5	만들기 창	머리글	Edit Bit	Edit 할 일	할 일 수정	할 일 수정		제안	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/create/default/edit-bit	"Edit" 영문이 남음
-만들기-6	만들기 창	머리글	Discard this Bit?	이 할 일을 버릴까요?	이 할 일을 버릴까요?	이 할 일을 버릴까요?		제안	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/create/default/esc-confirm	
+만들기-5	만들기 창	머리글	Edit Bit	Edit 할 일	할 일 수정	할 일 수정	Edit task	제안	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/create/default/edit-bit	"Edit" 영문이 남음
+만들기-6	만들기 창	머리글	Discard this Bit?	이 할 일을 버릴까요?	이 할 일을 버릴까요?	이 할 일을 버릴까요?	Discard this task?	제안	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/create/default/esc-confirm	
 만들기-7	만들기 창	글	Save to Inbox	아이디어에 저장	아이디어에 저장	아이디어에 저장	Save to Ideas	제안	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/create/default/scratch	
 만들기-8	만들기 창	글	Place it later from the Inbox	아이디어에서 나중에 놓기	아이디어에서 나중에 놓기	아이디어에서 나중에 배치	Place it later from Ideas	규칙	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/create/default/scratch	②-가 6 "place"는 배치
 만들기-9	만들기 창	읽기 글(aria)	Has Nodes inside	안에 프로젝트 있음	안에 프로젝트 있음				시험 번역	이름 바꾸기 층(rename.ts)		8	http://localhost:5200/#/create/default/from-calendar	
-만들기-10	만들기 창	읽기 글(aria)	Edit Bit	할 일 수정	할 일 수정				시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/create/default/edit-bit	
-만들기-11	만들기 창	단추		High	높음	높음		규칙	새 제안	화면 파일 글		50	http://localhost:5200/#/task/default/open	②-가 1 · 2 · 만들기 · 할 일 창의 중요도 단추
+만들기-10	만들기 창	읽기 글(aria)	Edit Bit	할 일 수정	할 일 수정	할 일 수정	Edit task	사용자	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/create/default/edit-bit	확정(user, 2026-12-25)
+만들기-11	만들기 창	단추		High	높음	높음	High	규칙	새 제안	화면 파일 글		50	http://localhost:5200/#/task/default/open	②-가 1 · 2 · 만들기 · 할 일 창의 중요도 단추
 만들기-12	만들기 창	꼬리표		Title	제목	제목	Title	제안	새 제안	화면 파일 글		32	http://localhost:5200/#/create/default/bit-new	
-만들기-13	만들기 창	꼬리표		Deadline	마감	마감일		퍼뜨림	새 제안	화면 파일 글		32	http://localhost:5200/#/create/default/bit-new	퍼뜨림: 할일창-10 · 되물음 답(날짜 이름은 -일 꼴)
-만들기-14	만들기 창	글		Create Close	만들기 · 닫기	만들기 닫기		제안	새 제안	화면 파일 글		30	http://localhost:5200/#/create/default/bit-new	53-K 제안 "만들기 · 닫기" — 화면은 두 키 안내 사이에 구분선(cr-keys-sep)이 있어 가운뎃점 글은 넣지 않음 · 단축키 안내 줄(↵ · Esc 옆 글)
-만들기-15	만들기 창	꼬리표		Parent	상위 프로젝트	상위 프로젝트		제안	새 제안	화면 파일 글	폭: 지금보다 약 29px 김(자리 470px)	28	http://localhost:5200/#/create/default/bit-new	캘린더 만들기 창(52번)의 "상위 프로젝트"와 같게 — 꼬리표 폭 확인(판단)
-만들기-16	만들기 창	꼬리표		Priority	중요도	중요도		제안	새 제안	화면 파일 글		28	http://localhost:5200/#/create/default/bit-new	
-만들기-17	만들기 창	단추		Mid	보통	보통		규칙	새 제안	화면 파일 글		28	http://localhost:5200/#/create/default/bit-new	②-가 1 · 2
-만들기-18	만들기 창	단추		Low	낮음	낮음		규칙	새 제안	화면 파일 글		28	http://localhost:5200/#/create/default/bit-new	②-가 1 · 2
-만들기-19	만들기 창	단추		None	없음	없음		규칙	새 제안	화면 파일 글		28	http://localhost:5200/#/create/default/bit-new	②-가 1 · 2
-만들기-20	만들기 창	단추		All day	하루 종일	종일		되물음	새 제안	화면 파일 글		22	http://localhost:5200/#/create/default/bit-filled	되물음 "All day is 종일 everywhere" · 종일 단추는 없어짐(user, 2026-12-24, 묶음 4 제안): 마감일 질문이 같은 날일 때 보이는 글자로만 씀
-만들기-21	만들기 창	단추		Change	바꾸기	변경		사용자	새 제안	화면 파일 글		20	http://localhost:5200/#/create/default/bit-new	사용자 만들기-21
-만들기-22	만들기 창	단추		Date	날짜	날짜		제안	새 제안	화면 파일 글		10	http://localhost:5200/#/create/default/bit-new	
-만들기-23	만들기 창	머리글		Recent	최근	최근		제안	새 제안	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	
+만들기-13	만들기 창	꼬리표		Deadline	마감	마감일	Due date	퍼뜨림	새 제안	화면 파일 글		32	http://localhost:5200/#/create/default/bit-new	퍼뜨림: 할일창-10 · 되물음 답(날짜 이름은 -일 꼴)
+만들기-14	만들기 창	글		Create Close	만들기 · 닫기	만들기 닫기	Create Close	제안	새 제안	화면 파일 글		30	http://localhost:5200/#/create/default/bit-new	53-K 제안 "만들기 · 닫기" — 화면은 두 키 안내 사이에 구분선(cr-keys-sep)이 있어 가운뎃점 글은 넣지 않음 · 단축키 안내 줄(↵ · Esc 옆 글)
+만들기-15	만들기 창	꼬리표		Parent	상위 프로젝트	상위 프로젝트	Parent project	제안	새 제안	화면 파일 글	폭: 지금보다 약 29px 김(자리 470px)	28	http://localhost:5200/#/create/default/bit-new	캘린더 만들기 창(52번)의 "상위 프로젝트"와 같게 — 꼬리표 폭 확인(판단)
+만들기-16	만들기 창	꼬리표		Priority	중요도	중요도	Priority	제안	새 제안	화면 파일 글		28	http://localhost:5200/#/create/default/bit-new	
+만들기-17	만들기 창	단추		Mid	보통	보통	Medium	규칙	새 제안	화면 파일 글		28	http://localhost:5200/#/create/default/bit-new	②-가 1 · 2
+만들기-18	만들기 창	단추		Low	낮음	낮음	Low	규칙	새 제안	화면 파일 글		28	http://localhost:5200/#/create/default/bit-new	②-가 1 · 2
+만들기-19	만들기 창	단추		None	없음	없음	None	규칙	새 제안	화면 파일 글		28	http://localhost:5200/#/create/default/bit-new	②-가 1 · 2
+만들기-20	만들기 창	단추		All day	하루 종일	종일	All day	되물음	새 제안	화면 파일 글		22	http://localhost:5200/#/create/default/bit-filled	되물음 "All day is 종일 everywhere" · 종일 단추는 없어짐(user, 2026-12-24, 묶음 4 제안): 마감일 질문이 같은 날일 때 보이는 글자로만 씀
+만들기-21	만들기 창	단추		Change	바꾸기	변경	Change	사용자	새 제안	화면 파일 글		20	http://localhost:5200/#/create/default/bit-new	사용자 만들기-21
+만들기-22	만들기 창	단추		Date	날짜	날짜	Date	제안	새 제안	화면 파일 글		10	http://localhost:5200/#/create/default/bit-new	
+만들기-23	만들기 창	머리글		Recent	최근	최근	Recent	제안	새 제안	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	
 만들기-24	만들기 창	머리글		Browse · Home	둘러보기 · 홈	둘러보기 · 홈	Browse · Home	제안	새 제안	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	
-만들기-25	만들기 창	글		Move	이동	이동		제안	새 제안	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	키 안내(↑↓) — 캘린더 · 런처의 "이동"과 같게
-만들기-26	만들기 창	글		Choose	고르기	선택		퍼뜨림	새 제안	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	퍼뜨림: 아이디어-45(되물음 "선택한, not 고른, everywhere")
+만들기-25	만들기 창	글		Move	이동	이동	Move	제안	새 제안	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	키 안내(↑↓) — 캘린더 · 런처의 "이동"과 같게
+만들기-26	만들기 창	글		Choose	고르기	선택	Choose	퍼뜨림	새 제안	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	퍼뜨림: 아이디어-45(되물음 "선택한, not 고른, everywhere")
 만들기-27	만들기 창	글		Back	뒤로	뒤로	Back	제안	새 제안	화면 파일 글		8	http://localhost:5200/#/create/default/from-calendar	
-만들기-28	만들기 창	단축키 표시		↵ Create	↵ 만들기	↵ 만들기		제안	새 제안	화면 파일 글		6	http://localhost:5200/#/create/default/bit-filled	
-만들기-29	만들기 창	글		Current	지금	현재		사용자	새 제안	화면 파일 글		6	http://localhost:5200/#/create/default/parent-change	사용자 만들기-29 · 부모 고르기 목록의 지금 부모 표시
-만들기-30	만들기 창	꼬리표		Icon	아이콘	아이콘		제안	새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	
+만들기-28	만들기 창	단축키 표시		↵ Create	↵ 만들기	↵ 만들기	↵ Create	제안	새 제안	화면 파일 글		6	http://localhost:5200/#/create/default/bit-filled	
+만들기-29	만들기 창	글		Current	지금	현재	Current	사용자	새 제안	화면 파일 글		6	http://localhost:5200/#/create/default/parent-change	사용자 만들기-29 · 부모 고르기 목록의 지금 부모 표시
+만들기-30	만들기 창	꼬리표		Icon	아이콘	아이콘	Icon	제안	새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	
 만들기-31	만들기 창	글		Folder	기본	기본	Default	사용자	새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	기본 아이콘 이름 — 11-24 결정으로 기본 아이콘이 2×2 칸 그림이 됨("Folder"에서 바뀜). 이름은 판단
-만들기-32	만들기 창	꼬리표		Color	색	색		제안	새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	
+만들기-32	만들기 창	꼬리표		Color	색	색	Color	제안	새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	
 만들기-33	만들기 창	글		Sprout	새싹	새싹	Sprout	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(고르기 창 미리보기)
-만들기-34	만들기 창	꼬리표		Remove {n} characters to create.	{n}자를 줄이면 만들 수 있어요	{n}자를 줄이면 만들 수 있어요		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/too-long	글자 수 넘침 안내 — 온점 없음(흐린 이유 규칙과 같게) 예: Remove 8 characters to create.
-만들기-35	만들기 창	글		Save Close	저장 · 닫기	저장 닫기		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/edit-bit	만들기-14와 같음(구분선)
-만들기-36	만들기 창	글		Month	월	월		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/from-calendar	날짜 고르기 창의 보기 이름
-만들기-37	만들기 창	글		Clients (parent)	{이름} (상위)	{이름} (상위)		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/due-conflict	영문 판 이름이 그대로 남은 곳 — 이름은 데모 이름으로
+만들기-34	만들기 창	꼬리표		Remove {n} characters to create.	제목은 {n}자까지 쓸 수 있어요	제목은 {n}자까지 쓸 수 있어요	Titles can be up to {n} characters	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/too-long	글자 수 넘침 안내, 만들기 · 수정 창 — {n}은 한도(할 일 200, 프로젝트 100) · 온점 없음(흐린 이유 규칙과 같게) · 아이디어-10과 같은 말투 · 확정 고침(user, 2026-12-25)
+만들기-35	만들기 창	글		Save Close	저장 · 닫기	저장 닫기	Save Close	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/edit-bit	만들기-14와 같음(구분선)
+만들기-36	만들기 창	글		Month	월	월	Mon	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/from-calendar	날짜 고르기 창의 보기 이름
+만들기-37	만들기 창	글		Clients (parent)	{이름} (상위)	{이름} (상위)	{name} (parent)	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/due-conflict	영문 판 이름이 그대로 남은 곳 — 이름은 데모 이름으로
 만들기-38	만들기 창	창 글		What you typed will be lost.	적은 내용은 사라져요.	적은 내용은 사라져요	You'll lose what you typed	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/esc-confirm	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌
 만들기-39	만들기 창	단추		Keep editing	계속 쓰기	취소		사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/esc-confirm	퍼뜨림: 아이디어-71 · 확정 고침(user, 2026-12-24, 묶음 4 제안): "이어서 작성"에서 바뀜 — 버리기 질문의 왼쪽 단추는 모두 취소(공통-27)
 만들기-40	만들기 창	단추		Discard	지우기	지우기	Discard	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/esc-confirm	빠른 추가 Esc 확인 창의 [지우기](11-24)와 같은 말
-만들기-41	만들기 창	읽기 글(aria)		Create	만들기				새 제안	화면 파일 글		30	http://localhost:5200/#/create/default/bit-new	창 이름(aria)
-만들기-42	만들기 창	읽기 글(aria)		Type	종류				새 제안	화면 파일 글		30	http://localhost:5200/#/create/default/bit-new	
-만들기-43	만들기 창	읽기 글(aria)		Icon: Folder	아이콘: 기본				새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	
-만들기-44	만들기 창	읽기 글(aria)		Color {n}	색 {n}				새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	예: Color 1 · Color 2 · Color 3
-만들기-45	만들기 창	읽기 글(aria)		Choose a date	날짜 고르기				새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/calendar	
-만들기-46	만들기 창	읽기 글(aria)		Choose an icon	아이콘 고르기				새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	
+만들기-41	만들기 창	읽기 글(aria)		Create	만들기	만들기	Create		새 제안	화면 파일 글		30	http://localhost:5200/#/create/default/bit-new	창 이름(aria)
+만들기-42	만들기 창	읽기 글(aria)		Type	종류	종류	Type		새 제안	화면 파일 글		30	http://localhost:5200/#/create/default/bit-new	
+만들기-43	만들기 창	읽기 글(aria)		Icon: Folder	아이콘: 기본	아이콘: {이름}	Icon: {name}		새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	
+만들기-44	만들기 창	읽기 글(aria)		Color {n}	색 {n}	색 {n}	Color {n}		새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	예: Color 1 · Color 2 · Color 3
+만들기-45	만들기 창	읽기 글(aria)		Choose a date	날짜 고르기	날짜 고르기	Choose a date		새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/calendar	
+만들기-46	만들기 창	읽기 글(aria)		Choose an icon	아이콘 고르기	아이콘 고르기	Choose an icon		새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	
 만들기-47	만들기 창	읽기 글(aria)		Briefcase	서류 가방	서류 가방	Briefcase	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
 만들기-48	만들기 창	읽기 글(aria)		Users	사람들	사람들	People	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
 만들기-49	만들기 창	읽기 글(aria)		Code	코드	코드	Code	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(읽기 글) — 아이콘 고르기 창
@@ -315,24 +315,31 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 만들기-85	만들기 창	읽기 글(aria)		집	집	집	House	사용자	정해짐	53-CL3 화면 읽기 — 아이콘 고르기 창 Home 아이콘(보이는 글 없음)		2	http://localhost:5200/#/create/default/node-icon	화면 읽기 · 53-CL3 · 영문 Home · 표에 없던 아이콘 이름 둘 중 하나([제안])
 만들기-86	만들기 창	읽기 글(aria)		음악	음악	음악	Music	사용자	정해짐	53-CL3 화면 읽기 — 아이콘 고르기 창 Music 아이콘(보이는 글 없음)		2	http://localhost:5200/#/create/default/node-icon	화면 읽기 · 53-CL3 · 영문 Music · 표에 없던 아이콘 이름 둘 중 하나([제안])
 만들기-87	만들기 창	글			폴더	폴더	Folder	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/node-cells	Folder 아이콘의 이름 — 기본(만들기-31)은 2×2 아이콘의 이름 · 확정(user, 2026-12-24)
-만들기-88	만들기 창	머리글			프로젝트 수정	프로젝트 수정		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node	확정(user, 2026-12-24)
-만들기-89	만들기 창	단추			시간	시간		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node	날짜를 고르면 나오는 알약 · 확정(user, 2026-12-24)
-만들기-90	만들기 창	단추			시간 지우기	시간 지우기		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node-time	시간 작은 창 · 날짜는 두고 다시 종일로 · 확정(user, 2026-12-24)
-만들기-91	만들기 창	글			빈 칸이 없어요. 다른 프로젝트를 골라 주세요.	빈 칸이 없어요. 다른 프로젝트를 골라 주세요.		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/parent-full	고른 상위 프로젝트가 가득 참 · 목록의 흐린 이유는 메뉴-14 · 확정(user, 2026-12-24)
-만들기-92	만들기 창	글			할 일이 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요.	할 일이 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요.		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/refused	거절 줄 · 할 일 한도 · 창이 닫힌 뒤의 알림은 상태-42 · 확정(user, 2026-12-24)
-만들기-93	만들기 창	글			프로젝트가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요.	프로젝트가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요.		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/options/b4-refusal	거절 줄 · 프로젝트 한도 · 창이 닫힌 뒤의 알림은 알림-15 · 확정(user, 2026-12-24)
+만들기-88	만들기 창	머리글			프로젝트 수정	프로젝트 수정	Edit project	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node	확정(user, 2026-12-24)
+만들기-89	만들기 창	단추			시간	시간	Time	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node	날짜를 고르면 나오는 알약 · 확정(user, 2026-12-24)
+만들기-90	만들기 창	단추			시간 지우기	시간 지우기	Clear time	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node-time	시간 작은 창 · 날짜는 두고 다시 종일로 · 확정(user, 2026-12-24)
+만들기-91	만들기 창	글			빈 칸이 없어요. 다른 프로젝트를 골라 주세요.	빈 칸이 없어요. 다른 프로젝트를 골라 주세요.	No empty cells. Choose another project.	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/parent-full	고른 상위 프로젝트가 가득 참 · 목록의 흐린 이유는 메뉴-14 · 확정(user, 2026-12-24)
+만들기-92	만들기 창	글			할 일이 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요.	할 일이 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요.	You're out of room for tasks. Delete some and empty the Trash.	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/refused	거절 줄 · 할 일 한도 · 창이 닫힌 뒤의 알림은 상태-42 · 확정(user, 2026-12-24)
+만들기-93	만들기 창	글			프로젝트가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요.	프로젝트가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요.	You're out of room for projects. Delete some and empty the Trash.	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/options/b4-refusal	거절 줄 · 프로젝트 한도 · 창이 닫힌 뒤의 알림은 알림-15 · 확정(user, 2026-12-24)
 만들기-94	만들기 창	글			할 일과 아이디어가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요.	할 일과 아이디어가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요.	You're out of room for tasks and ideas. Delete some and empty the Trash.	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/refused-idea	거절 줄 · 아이디어 창(할 일과 같은 한도) · 확정(user, 2026-12-24)
-만들기-95	만들기 창	글			이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요.	이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요.		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/options/b4-refusal	거절 줄 · 고른 상위 프로젝트가 그사이 사라짐 · 확정(user, 2026-12-24)
-만들기-96	만들기 창	글			만들지 못했어요. 다시 시도해 주세요.	만들지 못했어요. 다시 시도해 주세요.		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/options/b4-refusal	거절 줄 · 그 밖의 실패, 만들기 · 확정(user, 2026-12-24)
+만들기-95	만들기 창	글			이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요.	이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요.	You can't add to this project. Choose another one.	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/options/b4-refusal	거절 줄 · 고른 상위 프로젝트가 그사이 사라짐 · 확정(user, 2026-12-24)
+만들기-96	만들기 창	글			만들지 못했어요. 다시 시도해 주세요.	만들지 못했어요. 다시 시도해 주세요.	Couldn't create it. Try again.	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/options/b4-refusal	거절 줄 · 그 밖의 실패, 만들기 · 확정(user, 2026-12-24)
 만들기-97	만들기 창	글			저장하지 못했어요. 다시 시도해 주세요.	저장하지 못했어요. 다시 시도해 주세요.	Couldn't save it. Try again.	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/options/b4-refusal	거절 줄 · 그 밖의 실패, 수정 · 아이디어 · 확정(user, 2026-12-24)
-만들기-98	만들기 창	머리글			이 프로젝트를 버릴까요?	이 프로젝트를 버릴까요?		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/options/b4-discard	본문 만들기-38 · 단추 취소(공통-27) · 지우기(만들기-40) · 확정(user, 2026-12-24)
+만들기-98	만들기 창	머리글			이 프로젝트를 버릴까요?	이 프로젝트를 버릴까요?	Discard this project?	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/options/b4-discard	본문 만들기-38 · 단추 취소(공통-27) · 지우기(만들기-40) · 확정(user, 2026-12-24)
 만들기-99	만들기 창	머리글			이 아이디어를 버릴까요?	이 아이디어를 버릴까요?	Discard this idea?	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/options/b4-discard	본문 만들기-38 · 단추 취소(공통-27) · 지우기(만들기-40) · 확정(user, 2026-12-24)
-만들기-100	만들기 창	머리글			바꾼 내용을 버릴까요?	바꾼 내용을 버릴까요?		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node-esc	수정 창 · 단추 취소(공통-27) · 버리기(만들기-103) · 확정(user, 2026-12-24)
-만들기-101	만들기 창	창 글			프로젝트는 바꾸기 전 그대로 남아요	프로젝트는 바꾸기 전 그대로 남아요		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node-esc	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 없음 · 확정(user, 2026-12-24)
-만들기-102	만들기 창	창 글			할 일은 바꾸기 전 그대로 남아요	할 일은 바꾸기 전 그대로 남아요		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/options/b4-discard	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 없음 · 확정(user, 2026-12-24)
-만들기-103	만들기 창	단추			버리기	버리기		사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node-esc	수정 창에서만 · 만들기 · 아이디어 창은 지우기(만들기-40) · 확정(user, 2026-12-24)
+만들기-100	만들기 창	머리글			바꾼 내용을 버릴까요?	바꾼 내용을 버릴까요?	Discard your changes?	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node-esc	수정 창 · 단추 취소(공통-27) · 버리기(만들기-103) · 확정(user, 2026-12-24)
+만들기-101	만들기 창	창 글			프로젝트는 바꾸기 전 그대로 남아요	프로젝트는 바꾸기 전 그대로 남아요	The project stays as it was	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node-esc	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 없음 · 확정(user, 2026-12-24)
+만들기-102	만들기 창	창 글			할 일은 바꾸기 전 그대로 남아요	할 일은 바꾸기 전 그대로 남아요	The task stays as it was	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/options/b4-discard	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 없음 · 확정(user, 2026-12-24)
+만들기-103	만들기 창	단추			버리기	버리기	Discard	사용자	새 제안	grid-final-board@956ef7a CHOICES.md			http://localhost:5210/#/create/default/edit-node-esc	수정 창에서만 · 만들기 · 아이디어 창은 지우기(만들기-40) · 확정(user, 2026-12-24)
 만들기-104	만들기 창	입력 칸 글			떠오른 생각을 적어 보세요	떠오른 생각을 적어 보세요	Jot down a thought	사용자	새 제안	Phase 64 Task 302				아이디어 창의 빈 입력 칸 · 확정(user, 2026-12-24)
 만들기-105	만들기 창	상태			저장 중…	저장 중…	Saving…	사용자	새 제안	Phase 64 Task 302				아이디어 창의 저장 표시(화면 낭독기) · 확정(user, 2026-12-24)
+만들기-106	만들기 창	상태			프로젝트 제목	프로젝트 제목	Project title	사용자	새 제안	Phase 65 Task 303				빈 제목 칸의 흐린 글 · 할 일은 캘린더-3 · 확정(user, 2026-12-25)
+만들기-107	만들기 창	상태			빈 칸이 없어요. 항목을 옮기거나 지워 주세요.	빈 칸이 없어요. 항목을 옮기거나 지워 주세요.	No empty cells. Move or delete an item.	사용자	새 제안	Phase 65 Task 303				새 항목이 들어갈 Grid가 가득 참 · 확정(user, 2026-12-25) · 이름을 뺌(user, 2026-12-25, Task 304)
+만들기-108	만들기 창	상태			시	시	Hour	사용자	새 제안	Phase 65 Task 303				시간 작은 창의 칸 이름(aria) · 확정(user, 2026-12-25)
+만들기-109	만들기 창	상태			분	분	Minute	사용자	새 제안	Phase 65 Task 303				시간 작은 창의 칸 이름(aria) · 확정(user, 2026-12-25)
+만들기-110	만들기 창	상태			이곳에는 프로젝트를 만들 수 없어요.	이곳에는 프로젝트를 만들 수 없어요.	You can't create a project here.	사용자	새 제안	Phase 65 Task 303				거절 줄 · 프로젝트가 들어갈 곳이 그사이 사라짐 · 확정(user, 2026-12-25)
+만들기-111	만들기 창	상태			이 프로젝트	이 프로젝트	This project	사용자	새 제안	Phase 65 Task 304				마감일 질문 · 프로젝트일 때, 할일창-2 자리 · 확정(user, 2026-12-25)
+만들기-113	만들기 창	상태			이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요.	이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요.	You can't move it to this project. Choose another one.	사용자	새 제안	Phase 65 Task 305				거절 줄 · 옮길 프로젝트가 그사이 사라짐 · 만들기-95의 수정 꼴 · 확정(user, 2026-12-25)
 테마-1	테마 화면	단추		Light	밝게	밝게		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	모드 단추 셋
 테마-2	테마 화면	단추		Dark	어둡게	어둡게		제안	새 제안	화면 파일 글	폭: 지금보다 약 7px 김(자리 88px)	16	http://localhost:5200/#/theme/default/modal	
 테마-3	테마 화면	단추		System	시스템	시스템		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	
@@ -398,7 +405,7 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 아이디어-49	아이디어	글		Done	완료	완료		제안	새 제안	화면 파일 글		126	http://localhost:5200/#/ideas/default/rest	
 아이디어-50	아이디어	빈 화면 · 오류		Drag rows here	줄을 여기로 끌어 오세요	여기로 끌어 오세요		사용자	새 제안	화면 파일 글		20	http://localhost:5200/#/ideas/default/empty-break	사용자 아이디어-50 · 후보 칸이 빌 때. 안내 g51의 "…끌어다 놓으세요"와 같은 꼴
 아이디어-51	아이디어	글		New	새로	NEW		사용자	새 제안	화면 파일 글		18	http://localhost:5200/#/grid/default/project-newly	사용자 아이디어-51 · 60 "한글에서도 NEW 그대로"(Q6을 대신함) · NEW 표시(방금 생긴 줄). 시험 번역 "새로"와 같게 — 짧은 꼬리표라 "새 항목"보다 짧게
-아이디어-52	아이디어	단추		Save	저장	저장		제안	새 제안	화면 파일 글		10	http://localhost:5200/#/create/default/edit-bit	
+아이디어-52	아이디어	단추		Save	저장	저장	Save	제안	새 제안	화면 파일 글		10	http://localhost:5200/#/create/default/edit-bit	
 아이디어-53	아이디어	머리글		Confirm placement	배치 확인	배치 확인		제안	새 제안	화면 파일 글		10	http://localhost:5200/#/ideas/default/trash-why	
 아이디어-54	아이디어	단추		OK	확인	확인		제안	새 제안	화면 파일 글	폭: 지금보다 약 10px 김(자리 69px)	10	http://localhost:5200/#/ideas/default/trash-why	
 아이디어-55	아이디어	단추		Take a {n}-step tour	{n}단계로 둘러보기	{n}단계로 둘러보기		제안	새 제안	화면 파일 글		6	http://localhost:5200/#/ideas/default/invite	예: Take a 3-step tour
@@ -503,8 +510,8 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 아이디어-154	아이디어	읽기 글(aria)		새 아이디어	새 아이디어				정해짐	53-CL2 화면 읽기 — 접힌 목록 새 점(보이는 글 없음)		1	http://localhost:5200/#/ideas/default/collapsed	화면 읽기 · 53-CL2
 캘린더-1	캘린더	머리글	Search projects, tasks and steps	프로젝트 · 할 일 · 단계 검색	프로젝트 · 할 일 · 단계 검색	프로젝트 · 할 일 · 단계 검색		제안	시험 번역	화면 파일 글		58	http://localhost:5200/#/calendar/default/week	(왼쪽 목록 검색 칸)
 캘린더-2	캘린더	글	All day	종일	하루 종일	종일		되물음	시험 번역	화면 파일 글		58	http://localhost:5200/#/calendar/default/week	되물음 "All day is 종일 everywhere"(지금 글 그대로) · 만들기 창의 "All day"와 같은 말로(종일 · 하루 종일 중 하나 — 판단)
-캘린더-3	캘린더	머리글	Task title	할 일 제목	할 일 제목	할 일 제목		제안	시험 번역	화면 파일 글		16	http://localhost:5200/#/create/default/bit-new	(빈 제목 칸의 흐린 글)
-캘린더-4	캘린더	단추	Week	이번 주	이번 주	이번 주		제안	시험 번역	화면 파일 글		12	http://localhost:5200/#/calendar/default/create	— 기본 만들기 · 할 일 창의 "Week"도 이것으로 · 공통-31과 같은 단추: "일주일 뒤"(user, 2026-12-24)
+캘린더-3	캘린더	머리글	Task title	할 일 제목	할 일 제목	할 일 제목	Task title	제안	시험 번역	화면 파일 글		16	http://localhost:5200/#/create/default/bit-new	(빈 제목 칸의 흐린 글)
+캘린더-4	캘린더	단추	Week	이번 주	이번 주	일주일 뒤	In a week	제안	시험 번역	화면 파일 글		12	http://localhost:5200/#/calendar/default/create	— 기본 만들기 · 할 일 창의 "Week"도 이것으로 · 공통-31과 같은 단추: "일주일 뒤"(user, 2026-12-24)
 캘린더-5	캘린더	꼬리표	Title	제목	제목	제목		제안	시험 번역	화면 파일 글		10	http://localhost:5200/#/calendar/default/create	(캘린더 만들기 창)
 캘린더-6	캘린더	꼬리표	Parent	상위 프로젝트	상위 프로젝트	상위 프로젝트		제안	시험 번역	화면 파일 글		10	http://localhost:5200/#/calendar/default/create	— 기본 만들기 창의 "Parent"도 이것으로(꼬리표 폭 확인)
 캘린더-7	캘린더	글	Choose	고르기	고르기	선택		퍼뜨림	시험 번역	화면 파일 글		10	http://localhost:5200/#/calendar/default/create	퍼뜨림: 아이디어-45(고른 → 선택한) · 만들기-26과 같은 키 안내

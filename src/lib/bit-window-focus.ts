@@ -1,12 +1,11 @@
-// A Bit's task window opened from its card takes the focus (SPEC §Item menus and Grid keyboard): the
-// menu's Edit puts it in the title field, `Enter` on the card on the window itself, a step found in the
-// launcher on that step. The window reads the Bit after it opens, so the wish waits here for it, with what
+// A Bit's task window opened from its card takes the focus (SPEC §Item menus and Grid keyboard): `Enter`
+// on the card puts it on the window itself, a step found in the launcher on that step. The window reads the Bit after it opens, so the wish waits here for it, with what
 // had the focus, which gets it back when the window closes. A window that shows the Bit already takes it
 // at once.
 
 import { isFocusFree } from "@/lib/grid-stop";
 
-export type WindowPlace = "title" | "window" | { stepId: string };
+export type WindowPlace = "window" | { stepId: string };
 type Wish = { bitId: string; at: WindowPlace; opener: Element | null };
 
 let wish: Wish | null = null;

@@ -44,6 +44,13 @@ describe("the parent list", () => {
     expect(list(null, "nothing")).toEqual([]);
   });
 
+  it("does not count the project of the task that is edited as full, for that task alone", () => {
+    const taken = Array.from({ length: GRID_COLS * GRID_ROWS }, (_, at) => bit(`b${at}`, { parentId: "read", x: at % GRID_COLS, y: Math.floor(at / GRID_COLS) }));
+    expect(readParents(nodes, taken).byId.get("read")?.isFull).toBe(true);
+    expect(readParents(nodes, taken, "work").byId.get("read")?.isFull).toBe(true);
+    expect(readParents(nodes, taken, "read").byId.get("read")?.isFull).toBe(false);
+  });
+
   it("leaves out system, trashed and archived Nodes and what lies under them", () => {
     const more = [
       node("inbox", { systemRole: "inbox" }),

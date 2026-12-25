@@ -5,11 +5,10 @@ import { useGridActions } from "@/hooks/use-grid-actions";
 import { useOpenItem } from "@/hooks/use-open-item";
 import { DEFAULT_PROJECT_ICON, DEFAULT_TASK_ICON } from "@/lib/constants/node-icons";
 import { getDataStore } from "@/lib/db/datastore";
-import { DeadlineConflictError, WriteOutcomeUnknownError } from "@/lib/db/write-errors";
+import { WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import { showCreatedToast } from "@/lib/feedback/create-toast";
 import { findNearestEmptyCell } from "@/lib/utils/bfs";
 import { findCreateCell } from "@/lib/utils/create-placement";
-import { isDeadlineAfter } from "@/lib/utils/deadline";
 import { nextProjectColor } from "@/lib/utils/default-project-look";
 import { useLocaleStore } from "@/stores/locale-store";
 import type { Bit, GridPosition } from "@/types";
@@ -18,7 +17,12 @@ import type { Bit, GridPosition } from "@/types";
 // the toast of an item that was made. A refusal is the caller's to tell: a dialog's line, or
 // `reportCreateRefusal` where no window is left. It holds no state, so an answer may outlive its page.
 
-type Deadline = { deadline?: number | null; deadlineAllDay?: boolean };
+type Deadline = {
+  deadline?: number | null;
+  deadlineAllDay?: boolean;
+  /** The user agreed that the parent gets this deadline too, in the same call; without it a later one is refused. */
+  extendParent?: boolean;
+};
 
 export type CreateRequest = {
   title: string;
@@ -55,16 +59,6 @@ export function useCreateItem(): (request: CreateRequest, onPlaced?: (cell: Grid
         // The built-in Nodes hold no project and no task of the user's.
         if (parent === undefined || (parent !== null && parent.systemRole !== null)) return { outcome: "no-target" };
         place = parent?.title ?? null;
-        if (
-          request.kind === "node" &&
-          deadline !== null &&
-          parent !== null &&
-          parent.deadline !== null &&
-          isDeadlineAfter(deadline, deadlineAllDay, parent.deadline, parent.deadlineAllDay)
-        ) {
-          throw new DeadlineConflictError("child_exceeds_parent", [parent.id]);
-        }
-
         // Read first: from the cell to the write nothing waits, so a second create sees this one's cell.
         const color = request.kind === "node" ? (request.color ?? (await defaultColor(store))) : "";
         const occupied = await getGridOccupancy(parentId);
@@ -76,7 +70,8 @@ export function useCreateItem(): (request: CreateRequest, onPlaced?: (cell: Grid
 
         // Made here, so the item can be named when only a refetch finds it.
         const id = crypto.randomUUID();
-        const options = { id, report: false, language: useLocaleStore.getState().language };
+        const { language } = useLocaleStore.getState();
+        const options = { id, report: false, language, ...(request.extendParent ? { extendParent: true } : {}) };
         const common = { title, deadline, deadlineAllDay, x: cell.x, y: cell.y };
         try {
           if (request.kind === "node") {
@@ -100,7 +95,8 @@ export function useCreateItem(): (request: CreateRequest, onPlaced?: (cell: Grid
   );
 }
 
-async function defaultColor(store: Awaited<ReturnType<typeof getDataStore>>): Promise<string> {
+/** The colour of the next project (SPEC Quick add, Default look). */
+export async function defaultColor(store: Awaited<ReturnType<typeof getDataStore>>): Promise<string> {
   const [live, trashed, archived] = await Promise.all([store.getAllActiveNodes(), store.getTrashedItems(), store.getArchivedItems()]);
   return nextProjectColor([...live, ...trashed.nodes, ...archived.nodes]);
 }

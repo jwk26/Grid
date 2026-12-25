@@ -1169,6 +1169,9 @@ export function useDnd(): {
               ? await dataStore.getBit(dragItem.id)
               : undefined;
         if (current?.x === dropData.x && current.y === dropData.y) return;
+        // Another item is there, in plain sight: the server would refuse the move, so the card just goes back.
+        const occupied = await dataStore.getGridOccupancy(dropData.parentId);
+        if (occupied.has(`${dropData.x},${dropData.y}`)) return;
 
         if (dragItem.type === "node") {
           await dataStore.updateNode(dragItem.id, {

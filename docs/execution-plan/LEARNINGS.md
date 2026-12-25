@@ -68,6 +68,10 @@
 
 **A way out that waits for an answer needs its own list of what ends it.** A press that left an open editor went on once the save was answered, though the user had pressed the page on screen or opened the launcher meanwhile → list what gives it up (a press on what is on screen, a layer opened since, the page left, the target gone, a removal told) and test each with a late answer. *(Phase 64, Task 306)*
 
+**An optimistic write changes the live item while its window still saves.** The edited task showed in its new project at once, so rules that read "its project", "is it full" or "is it gone" judged the wrong one → let such a rule stand as it was sent until the answer comes, and test it with a slow answer. *(Phase 65, Task 305)*
+
+**A form opened from what a card shows can take an unsaved value for the stored one.** A window opened again while its item's save was on its way kept the new title as its opening, so after the refusal 저장 had "nothing changed" → reopen the same item during a slow save, then refuse that save. *(Phase 65, close review)*
+
 ---
 
 ## Radix UI
@@ -86,6 +90,10 @@
 
 **In the app React hears a key before a library's own document listeners, and in jsdom it does not.** The app's root is the document, so a menu opened by the first key counted as opened by pointer and its first row had no focus → check the focus after the first key, not the second, in the browser. *(Phase 60, Task 289)*
 
+**A small window that reports as it closes does so after the press that closed it.** The time was reported after 만들기 or `×` had already acted, so two questions stood on each other → try every way out of a window with its small window open. *(Phase 65, Task 304)*
+
+**A question that opens while the last one still fades out gets no focus from Radix.** The next key went to what lies behind → give it the focus on each opening, and open it twice within 0.2 seconds. *(Phase 65, Task 304)*
+
 ---
 
 ## dnd-kit
@@ -103,6 +111,8 @@
 **A `disabled` droppable is not a refusal, it is a hole.** Home was `disabled` for Bits, so `pointerWithin` skipped it and the card under the revealed bar took the drop. A target that must refuse stays droppable and refuses in `endDrag`; the same holds for any overlay that sits above live targets. *(Phase 50, mi-9)*
 
 **A keyboard drag shares its keys with the card and ends only on its own.** The `Space` that dropped a Bit also opened its window, and a lifted card stayed lifted while the user went on by mouse → after a drop by key read the URL and what has the focus, end the drag on a press, on the focus leaving and on a history step, and run a timing-bound browser check several times. *(Phase 60, Task 288)*
+
+**`@dnd-kit/core` keeps one registration for each id, and a card that fades out still has its own.** A refused move drew the card in both cells for a moment, and the leaving copy took the other's registration with it: the card could not be dragged again → give what is leaving its own id (`useIsPresent`), and drag the same card twice after a refused drop. *(Phase 65, mi-13)*
 
 ---
 
@@ -178,6 +188,8 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **Press every part of a field's box, and check a small part with text in it.** A press beside the text of the quick-add field took the focus to nothing, and at 1024×768 its `↵` left a typed title 4px, which the empty field did not show → double-click what opens it, and look at it filled at the smallest window. *(Phase 61, Task 294)*
 
 **A comparison entry that pairs only the outer box passes a wrong colour or drawing inside it.** → give the inner element its own entry in the map before the first run. *(Phase 64, Task 301)*
+
+**A layout that changes with the focus or with the content loses the press that caused it.** The title's `↵` hint changed how a longer title wraps, so the button moved between down and up, and a calendar moved at a month of six weeks → press with a real mouse, a pause between down and up, right after typing, and page a calendar from one place. *(Phase 65, Task 303)*
 
 ---
 

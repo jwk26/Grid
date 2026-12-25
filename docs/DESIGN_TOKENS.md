@@ -363,8 +363,9 @@ measurement.
   `data-part="tag"` beside its name, 현재 in the selection colours, and the right end of the
   row keeps only the path and `›` (proposal `options/b4-current`, A).
 - **The deadline row:** the date picker part of Task 282 without a 종일 button: once there
-  is a date a 시간 pill with the clock, then the time in its place, and 시간 지우기 at the foot
-  of the small time window (proposal `create/edit-node`, `create/edit-node-time`); its calendar
+  is a date a 시간 pill with the clock, then the time in its place; the date and the time each with a `×` on the pill
+  (user, 2026-12-25, in place of the row's last `×` and of 시간 지우기 in the small time
+  window that the proposals `create/edit-node` and `create/edit-node-time` show); its calendar
   beside the window where there is no room below, with 28px day cells in a window
   640px high (probes `create/calendar`, `create/size-1024-calendar`).
 - **The refusal line** (Phase 64): one part, `data-part="reason"` with
@@ -528,6 +529,20 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--picker-padding`, `--picker-foot-gap`, `--picker-foot-padding`, `--picker-foot-size`, `-leading`, `-weight`, `--picker-key-gap` | The picker around its cells, and its foot with the name and the key chips | 10px, 8px, 8px 2px 0, 12.5 / 16.25 / 700, 3px | probe `create/node-icon` (Task 301) | |
 | `--idea-footer-height`, `--idea-reason-gap`, `--idea-reason-padding` | The idea window (`data-kind="idea"`): the launcher's frame, line and foot, the foot 2px lower; its refusal line between them | 38px, 11px, 10px 18px | probe `create/scratch`, proposal `create/refused-idea` (Task 302) | |
 | `--reason-line-size`, `-leading`, `-weight`, `--reason-line-icon-size`, `--reason-line-gap` | The refusal line (`data-part="reason"` with `data-tone="fail"`), in `--destructive` | 13 / 18.85 / 600, 16px, 7px | proposals `create/refused`, `options/b4-refusal` A (Task 302) | |
+| `--item-*` (head, body, foot, their gaps and labels) | The create window (`data-kind="create"`): its head, fields and foot; the fields between them scroll | `18px 16px 0 24px`, `18px 24px 22px`, `14px 18px 18px 24px`; fields 18px, label 7px | probes `create/bit-new`, `create/node-new` (Task 303) | |
+| `--item-name-*` | The heading of an edit, in place of the toggle | 18 / 23.4 / 800, -0.09px | probe `create/edit-bit`, proposal `create/edit-node` (Task 305) | |
+| `--item-title-*`, `--item-count-*` | The title field, growing with its lines; its count | 17 / 24 / 600, `10px 12px`, a 3px ring; 12 / 15.6 / 600 | probes `create/bit-filled`, `create/too-long` (Task 303) | |
+| `--item-foot-refused-padding`, `--item-reason-padding` | The refusal line above the buttons | `12px 18px 18px 24px`, `12px 24px 0` | proposal `create/refused` (Task 303) | |
+| `--item-tile-*`, `--icon-button-*` | The parent's tile; the icon button and its tile | 28px, 6px, 20px; 40px high, tile 30px, drawing 22px | probes `create/bit-new`, `create/node-new` (Task 303) | |
+| `--parent-gap`, `--parent-search-*`, `--parent-box-*`, `--parent-foot-height`, `--item-parent-full-padding` | The parent field: the search, the box of the list with rows of 34px, its foot; a full parent's edge | 6px; 42px, `0 12px`, 15px; 297px, 4px; 33px; `8px 9px` | probes `create/from-calendar`, `create/parent-change`, proposal `create/parent-full` (Task 304) | |
+| `--tag-height`, `--tag-padding` | The tag 현재 (`data-part="tag"`), in the selection colours | 19px, `0 6px` | proposal `options/b4-current`, A (Task 304) | |
+| `--due-box-margin`, `--due-box-padding` | The box with both dates in the deadline question (`data-part="due-question"`) | 12px, `10px 12px` | probe `create/due-conflict` (Task 304) | |
+| `--seg-*` | The kind toggle (`data-part="seg"`) | 30px in a 36px box, 13.5 / 17.55 / 700 | probe `create/bit-new` (Task 303) | |
+| `--radio-*` | The priority row (`data-part="radio"`) | 28px, `0 10px`, 10.5 / 13.65 / 800, 0.63px | probe `create/bit-filled` (Task 303) | |
+| `--swatch-size`, `--swatch-row-height`, `--swatch-gap`, `--swatch-mark-*` | The colour swatches (`data-part="swatch"`), the chosen one's mark | 24px, 40px, 7px, 10 × 6px | probe `create/node-new` (Task 303) | |
+| `--day-size` and the other date values, in `[data-compact]` | The create window's calendar in a window 640px high or with too little room at its side | cells 28px, 12 / 15.6; heads 22px, 10.5 / 13.65; `8px 10px 10px`; 2px | probe `create/size-1024-calendar` (Task 303) | |
+| `--pill-clear-*` | The `×` on a date or a time, and the pill's padding with it | 20px, `0 28px 0 11px` | the user's picture (2026-12-25, Task 303) | |
+| `--time-window-padding` | The small window for a time | 12px | proposal `create/edit-node-time` (Task 303) | |
 | `--row-path-weight`, `--row-strong-weight`, `--row-place-icon-size` | The path's weight; a place's name and the kind in an add row; the home icon | 400, 700, 12px | probe `launcher/find`, `launcher/outside` | |
 | `--row-more-height`, `--row-more-size`, `-leading`, `-weight` | The row that shows the rest of a group, in `--muted-foreground` | 32px, 13 / 16.9 / 600 | probe `launcher/typing` | |
 | `--search-mark-radius`, `--search-mark-spread` | A match's corners, and how far its colour goes past the letters | 2px, 1px | probe `launcher/find` | |

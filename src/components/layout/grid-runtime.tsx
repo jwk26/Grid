@@ -126,7 +126,8 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   const searchParams = useSearchParams();
   // Everything `isDialogLayerOpen` reads that is not in the DOM: the unavailable screen asks its
   // focus rule again when one of them changes.
-  const layerKey = `${activeOverlay ?? ""}|${searchParams.has("bit")}`;
+  const isCreateOpen = useQuickCaptureStore((state) => state.createDialog !== null);
+  const layerKey = `${activeOverlay ?? ""}|${searchParams.has("bit")}|${isCreateOpen}`;
 
   const reveal = useBreadcrumbReveal({
     enabled: showsBreadcrumb,
@@ -190,7 +191,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   }, [reveal.phase, setToastBreadcrumbBottom, nodeId, showsBreadcrumb]);
 
   // When the screen appears, the `+` surface and the move confirmations close: no write starts from it
-  // (ST16, ST30, ST38); the create dialogs' host closes its own. Not `closeAll`, which would also close
+  // (ST16, ST30, ST38); the create window's host closes its own. Not `closeAll`, which would also close
   // the idea window; that one writes to the Inbox and stays.
   useEffect(() => {
     if (unavailable && activeOverlay === "entry") setActiveOverlay(null);
@@ -212,8 +213,9 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   function openCreate(kind: "node" | "bit", cell?: { x: number; y: number }) {
     const at = cell && { cell, returnTo: { page: gridPage(nodeId), ...cell } };
     const target = createTarget ?? { parentId: nodeId, level: displayLevel, requireParent: false };
-    if (kind === "node") openCreateDialog({ kind, parentId: target.parentId, level: target.level, ...at });
-    else openCreateDialog({ kind, parentId: target.requireParent || target.parentId === null ? "ask" : target.parentId, ...at });
+    const grid = { id: target.parentId, level: target.level };
+    const parentId = target.requireParent ? null : target.parentId;
+    openCreateDialog(kind === "node" ? { kind, grid, ...at } : { kind, grid, parentId, ...at }, cell ? null : document.querySelector(ADD_BUTTON));
   }
 
   return (
