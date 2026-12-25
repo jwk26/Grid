@@ -37,6 +37,7 @@ import {
   type TriageDropData,
 } from "@/lib/grid-dnd";
 import { findNearestEmptyCell } from "@/lib/utils/bfs";
+import { isDeadlineAfter } from "@/lib/utils/deadline";
 import type { CandidateCommandOutcome } from "@/hooks/use-staged-candidates";
 import type { RepositoryOperationStatus } from "@/lib/db/schema";
 import type { TriageOperationLock } from "@/hooks/use-triage-operation-lock";
@@ -140,6 +141,13 @@ export const triageInteractionCollisionDetection: CollisionDetection = (args) =>
     ...candidates.filter((candidate) => !isTriageRemoveCandidate(candidate.id)),
   ];
 };
+
+/** The day an item was dropped on, at the time it has; its own day gives back its own moment. */
+function onDroppedDay(day: number, stored: number | null | undefined, isAllDay: boolean | undefined): number {
+  if (stored === null || stored === undefined || isAllDay) return day;
+  const time = new Date(stored);
+  return new Date(day).setHours(time.getHours(), time.getMinutes(), time.getSeconds(), time.getMilliseconds());
+}
 
 type PendingNodeMove = {
   itemId: string;
@@ -1277,20 +1285,20 @@ export function useDnd(): {
     }
 
     if (dragItem.type === "node") {
-      // A project keeps the time it has; without one it gets the day itself, not its first minute.
       const stored = await dataStore.getNode(dragItem.id);
-      const time = stored && stored.deadline !== null && !stored.deadlineAllDay ? new Date(stored.deadline) : null;
-      await dataStore.updateNode(dragItem.id, {
-        deadline: time ? new Date(dropData.timestamp).setHours(time.getHours(), time.getMinutes(), 0, 0) : dropData.timestamp,
-        deadlineAllDay: time === null,
-      });
+      const deadline = onDroppedDay(dropData.timestamp, stored?.deadline, stored?.deadlineAllDay);
+      if (deadline === stored?.deadline) return;
+      // Without a time it gets the day itself, not its first minute.
+      const isTimed = stored !== undefined && stored.deadline !== null && !stored.deadlineAllDay;
+      await dataStore.updateNode(dragItem.id, { deadline, deadlineAllDay: !isTimed });
       return;
     }
 
     if (dragItem.type === "bit") {
-      await dataStore.updateBit(dragItem.id, {
-        deadline: dropData.timestamp,
-      });
+      const stored = await dataStore.getBit(dragItem.id);
+      const deadline = onDroppedDay(dropData.timestamp, stored?.deadline, stored?.deadlineAllDay);
+      if (deadline === stored?.deadline) return;
+      await dataStore.updateBit(dragItem.id, { deadline });
       return;
     }
 
@@ -1303,9 +1311,13 @@ export function useDnd(): {
       return;
     }
 
+    const stored = (await dataStore.getChunks(parentBit.id)).find((chunk) => chunk.id === dragItem.id);
+    const time = onDroppedDay(dropData.timestamp, stored?.time, stored?.timeAllDay);
+    if (time === stored?.time) return;
+
     if (
       parentBit.deadline !== null &&
-      dropData.timestamp > parentBit.deadline
+      isDeadlineAfter(time, stored?.timeAllDay ?? false, parentBit.deadline, parentBit.deadlineAllDay)
     ) {
       setConflictState({
         open: true,
@@ -1313,14 +1325,12 @@ export function useDnd(): {
         parentDeadline: parentBit.deadline,
         parentDeadlineAllDay: parentBit.deadlineAllDay,
         pendingChunkId: dragItem.id,
-        pendingTimestamp: dropData.timestamp,
+        pendingTimestamp: time,
       });
       return;
     }
 
-    await dataStore.updateChunk(dragItem.id, {
-      time: dropData.timestamp,
-    });
+    await dataStore.updateChunk(dragItem.id, { time });
   };
 
   const handleConflictUpdateParent = async () => {

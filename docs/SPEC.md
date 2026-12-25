@@ -1084,7 +1084,7 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 - **Right — Weekly Schedule:**
   - 7 vertical day columns (Mon–Sun), tall and scrollable.
   - "Drop items here" placeholder in empty columns.
-  - Drag item from pool to day column → sets deadline to that day ("on a day"). A Node keeps the time it has, and without one gets the day all day (user, 2026-12-26); a Bit and a Chunk still get the start of the day as a time, until the Calendar phase.
+  - Drag item from pool to day column → sets deadline to that day ("on a day"). An item keeps the time it has, and on its own day nothing is written (user, 2026-12-26). A Node without a date gets the day all day; a Bit and a Chunk without one still get the start of the day as a time, until the Calendar phase.
   - **1 item in a day:** Standard Bit component.
   - **2+ items:** Compact list (colored left border, title, time on right, date badge in corner).
   - **No-time items** at the top of the day column. Timed items below, sorted earliest→latest.
