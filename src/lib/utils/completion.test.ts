@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Bit, Node } from "@/types";
-import { getNodeCompletions } from "@/lib/utils/completion";
+import { getNodeCompletions, getNodeCounts } from "@/lib/utils/completion";
 
 let counter = 0;
 const T = 1_700_000_000_000;
@@ -130,5 +130,52 @@ describe("getNodeCompletions", () => {
   it("marks a level 0 Node with nothing as empty", () => {
     const m = getNodeCompletions([node("z", null)], []);
     expect(m.get("z")).toBe("empty");
+  });
+});
+
+describe("getNodeCounts", () => {
+  const NOTHING = { done: 0, counted: 0, allDone: false };
+
+  it("counts what is directly in a Grid, tasks and projects alike", () => {
+    const nodes = [node("z", null), node("done", "z"), node("open", "z")];
+    const bits = [bit("z", "complete"), bit("z", "active"), bit("done", "complete"), bit("open", "active"), bit("open", "complete")];
+    const m = getNodeCounts(nodes, bits);
+    expect(m.get("z")).toEqual({ done: 2, counted: 4, allDone: false });
+    expect(m.get("done")).toEqual({ done: 1, counted: 1, allDone: true });
+    expect(m.get("open")).toEqual({ done: 1, counted: 2, allDone: false });
+  });
+
+  it("counts nothing for an empty project and for one that holds only empty ones", () => {
+    const m = getNodeCounts([node("a", "root"), node("b", "a", { level: 2 }), node("c", "b", { level: 3 })], []);
+    expect(m.get("a")).toEqual(NOTHING);
+    expect(m.get("b")).toEqual(NOTHING);
+  });
+
+  it("leaves an empty project out of its parent's count", () => {
+    const m = getNodeCounts([node("a", "root"), node("e", "a", { level: 2 })], [bit("a", "complete"), bit("a", "active")]);
+    expect(m.get("a")).toEqual({ done: 1, counted: 2, allDone: false });
+  });
+
+  it("leaves trashed and archived items out", () => {
+    const nodes = [node("a", "root"), node("t", "a", { deletedAt: T }), node("r", "a", { archivedAt: T })];
+    const bits = [
+      bit("a", "complete"),
+      bit("a", "active", { deletedAt: T }),
+      bit("a", "active", { archivedAt: T }),
+      bit("t", "active"),
+      bit("r", "active"),
+    ];
+    const m = getNodeCounts(nodes, bits);
+    expect(m.get("a")).toEqual({ done: 1, counted: 1, allDone: true });
+    expect(m.has("t")).toBe(false);
+  });
+
+  it("says of a project on Home that all is done, though it is never complete", () => {
+    const counts = (bits: Bit[]) => getNodeCounts([node("z", null)], bits).get("z");
+    expect(counts([])).toEqual(NOTHING);
+    expect(counts([bit("z", "complete"), bit("z", "active")])).toEqual({ done: 1, counted: 2, allDone: false });
+    const all = [bit("z", "complete"), bit("z", "complete")];
+    expect(counts(all)).toEqual({ done: 2, counted: 2, allDone: true });
+    expect(getNodeCompletions([node("z", null)], all).get("z")).toBe("incomplete");
   });
 });

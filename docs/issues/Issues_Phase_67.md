@@ -139,3 +139,41 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Not checked: "A real restore in a second tab, since a guest cannot restore"; "The page-change hook in a production build" (the stage 2 reviewer ran it in a small production app, not in this one); "Real touch hardware, a real macOS Hangul keyboard, Safari and Firefox"; "An unknown outcome after the second send on screen (unit tests only)".
 - Lesson: a mask that fades the end of a text field hides the caret there too → walk the caret through a long text and take the pictures with the caret drawn (Playwright hides it by default). `&&=` makes the React Compiler skip a component without a word → write it out.
 - Review: stages 1 and 2 in the Log. Finish: 1 a renewed toast stays behind the newer one (low, note) → mi-10 | 2 only the newest title shows until the stack is opened (low, note) → mi-10 | 3 a returned long title has its caret out of view (low, older, note) → mi-11 | 4 the caret in a fade during a press (low, note) → open | 5 documents (low, note) → DESIGN_TOKENS fixed, the restore line of SPEC open | 6 open findings without an owner (low, note) → mi-10, mi-11, the rest above
+
+## Task 310 — The rules of the new cards
+
+### Current state
+- Status: In Progress
+- Next: stage 2, the failing tests
+- Open: mi-12 (for Task 311)
+
+### Log
+- Work plan:
+  - **Stage 1, what is counted, and the text.** Failing tests first. User looks at or decides: none.
+    - `completion.ts`: one pass gives each live Node how many of its counted items are complete, of how many, and `allDone` (at least one, every one complete), at level 0 too. `computeNodeCompletions()` reads it; level 0 stays never complete.
+    - New `src/hooks/use-card-counts.ts`: one live read. Progress and `allDone` of every Node; steps of the shown Grid's Bits only, none without a Grid (8 ms per change at the account limits, not 90 to 115). No screen reads it until Tasks 311 and 312.
+    - `format-date.ts`: `formatDeadlineMark()` gives the date from eight days on.
+    - Removed with their tests: `use-node-urgency.ts`, `deadline-conflict-overlay.tsx`, its name in the comment of `write-errors.ts`; `--urgency-badge`, which nothing reads.
+    - `expert` (medium).
+  - **Stage 2, two levels and the clock.** Failing tests first. User looks at or decides: none.
+    - `urgency.ts`, `constants.ts`, `types/index.ts`: `getUrgencyLevel(deadline, allDay, now)` gives `near` (7 to 4 local calendar days), `soon` (3 to 0), `overdue` or none, in an explicit order. `now` is a required argument, in `isPastDeadline()` and `resolveAgingState()` too.
+    - New `src/hooks/use-now.ts`: `useNow(moments)` changes at local midnight, 1 ms after the next moment, and on the return to the tab. The next moment is the first after the kept time, not after the clock, so a deadline that arrives already past counts at once. One timer looks at the wall clock at least once a minute (a sleeping computer) and also redraws when the clock was set back.
+    - `grid-view.tsx` and each column of `hierarchy-explorer.tsx` call it once, with the shown deadlines and `waitUntil`, and pass `now` on.
+    - `bit-card.tsx`: no new colour. `near` blinks slowly, `soon` and `overdue` fast, so until Task 312 tasks due in 4 to 7 days blink too.
+    - `use-global-urgency.ts`: the level at render with `useNow`; a Node with `allDone` is left out, Home included.
+    - `sidebar.tsx`, `globals.css`: `--urgency-near` (`#ffb02e`), `--urgency-soon` and `--urgency-overdue` (`#ff4b2e`), read from the pills on `grid/home` and `grid/project`. `--urgency-1` to `-3` go here with the dot, their only reader; the blink animations stay until Task 312.
+    - `expert` (medium), the clock first.
+  - **Documents, with the code:** EXECUTION_PLAN Tasks 310 and 312 (steps of the shown Grid; the tokens) and three register rows; SCHEMA Deadline urgency; SPEC Architecture Decision 6 and the file table; DESIGN_TOKENS token rule 1, rows, "The deadline mark", listings and sidebar example; the rows of Phase 55 mi-4, mi-7 and Phase 57 mi-7 in `Issues_Deferred.md`.
+  - **Before the code:** compared again with what Task 314 changed.
+  - **Verify.**
+    - Unit: every edge between two levels at 00:00 and 23:59, all day and timed, over a month, a year and both New York clock changes; the plan's list of counts; the mark at 0, 1, 7, 8 days and past, both languages.
+    - Clock: `GridView`, the Explorer and the dot mounted, only the fake clock moved: midnight, a deadline, sleep, return, a deadline that arrives past, a waiting project whose item's deadline passes; no store read, no timer left. The sidebar drawn at each level.
+    - Isolated browser, with the hold file, 1920×960 and 1024×768, before and after: Home, a Grid, the Ideas page, both Calendar views; 4/18 counted from the seeded rows of 사이트 개편; the dot's two colours, off with a finished Home project and on with a new task in it; a card and the dot changing by themselves, the clock started behind the real time.
+    - App-lane gate; `expert` at Finish (high).
+  - Learnings: React Patterns, CSS / Tailwind, Visual Verification, Testing.
+- Review (work plan): 1 the clock's next moment named the wrong case (medium, fix now) → in the plan; 2 clock tests that pass while the screens stand still (medium, fix now) → `GridView`, the Explorer and the dot mounted; 3 the steps and the old tokens depart from the plan (medium, fix now) → the user's yes; 4 no check of 4/18 (medium, fix now) → on the seeded rows; notes → in the plan. "the Calendar's \"today\" marking and Trash's days left do not change at midnight on an untouched screen" (low, older) → the Checkpoint.
+- Decision: go-ahead on the work plan, with steps counted for the shown Grid only and `--urgency-1` to `-3` removed in this task (user, 2026-12-26).
+- Compared with Task 314 (2026-12-26): it changed no file that this plan changes but documents and the ledger; the plan stands.
+- The run stood still from 2026-12-26 03:37 to 05:51 at the usage limit, in stage 1 before its review.
+- Review (stage 1): nothing to fix now; "Not read yet" looks the same as "nothing there" (low now) → mi-12; a date in another year shows no year (low, known) → the row of Phase 65 mi-4 names Task 316; "The hook takes one Grid, but the Ideas page's map shows up to four" (low) → Task 312, if that page gets steps.
+- mi-12 [Open, for Task 311] (low now): a card drawn before `useCardCounts()` has answered would show a finished Home project's past deadline as 마감지남 and could start its opening blink; today both arrive in one render, but nothing guarantees it — cause: the hook gives empty maps until its first read — fix: Task 311 reads a missing `nodes.get(id)` as unknown, without urgency, with a test where the counts come after the cards.

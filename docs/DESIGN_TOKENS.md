@@ -773,7 +773,6 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     --urgency-1: 0 72% 70%;               /* #e88a8a — light red, 3 days */
     --urgency-2: 0 84% 60%;               /* #ef4444 — medium red, 2 days */
     --urgency-3: 0 72% 45%;               /* #c53030 — deep red, 1 day / D-day */
-    --urgency-badge: 0 84% 60%;           /* #ef4444 — badge on Nodes */
 
     /* Aging System (filter values, not colors) */
     --aging-fresh-filter: saturate(1);
@@ -2624,7 +2623,6 @@ Components consume `--grid-node-*` vars unchanged. No component edits are needed
   --color-urgency-1: hsl(var(--urgency-1));
   --color-urgency-2: hsl(var(--urgency-2));
   --color-urgency-3: hsl(var(--urgency-3));
-  --color-urgency-badge: hsl(var(--urgency-badge));
 
   /* ── Fonts — generates font-sans, font-mono utilities ── */
   --font-sans: var(--font-hanken), "Pretendard Variable 96", -apple-system, system-ui, sans-serif;

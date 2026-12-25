@@ -2,7 +2,7 @@ import type { Rejection } from "@/lib/db/snapshot-store";
 
 /**
  * Thrown when a deadline write would violate the parent–child deadline constraint.
- * Consumers can catch this and surface DeadlineConflictModal or DeadlineConflictOverlay.
+ * Consumers can catch this and surface DeadlineConflictModal.
  */
 export class DeadlineConflictError extends Error {
   constructor(

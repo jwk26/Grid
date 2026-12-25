@@ -1935,8 +1935,9 @@ Home project from the Calendar's pool and of its `×`, Korean and English, `main
 - `src/lib/utils/completion.ts` and tests: beside the completion of a Node, how many of its counted
   items are complete, of how many, and whether all are, on Home too, where that never means complete
   (user, 2026-12-25).
-- One account-wide hook for what the cards need from the snapshot (progress, all done, a task's steps),
-  beside `use-aging-inputs.ts` or in it, so that no card reads by itself.
+- One hook for what the cards need from the snapshot, beside `use-aging-inputs.ts`, so that no card reads
+  by itself: progress and all done for the whole account, a task's steps for the shown Grid alone, since
+  reading every task's steps costs about 90 ms per change at the account limits (user, 2026-12-26).
 - One hook that makes its users draw again at local midnight, when the next shown deadline passes and
   when the tab is looked at again (Phase 55 mi-7); the cards, the aging and the Calendar's dot use it.
 - `src/lib/locale/format-date.ts` and tests: `formatDeadlineMark()` gives the date from eight days on.
