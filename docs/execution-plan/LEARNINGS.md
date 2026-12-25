@@ -70,6 +70,8 @@
 
 **An optimistic write changes the live item while its window still saves.** The edited task showed in its new project at once, so rules that read "its project", "is it full" or "is it gone" judged the wrong one → let such a rule stand as it was sent until the answer comes, and test it with a slow answer. *(Phase 65, Task 305)*
 
+**A form opened from what a card shows can take an unsaved value for the stored one.** A window opened again while its item's save was on its way kept the new title as its opening, so after the refusal 저장 had "nothing changed" → reopen the same item during a slow save, then refuse that save. *(Phase 65, close review)*
+
 ---
 
 ## Radix UI
