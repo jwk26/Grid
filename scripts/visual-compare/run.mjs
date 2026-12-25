@@ -33,7 +33,7 @@ import { chromium } from "playwright";
 import { captureInPage, SLOT_VALUES } from "./capture.mjs";
 import { compareScene, formatCounts, STYLE_PROPERTIES } from "./compare.ts";
 import { createHash } from "node:crypto";
-import { buildBoardUrl, expandMainPath, foldChildren, isLocalUrl, parseArgs, parseWidth, sceneWidths, timezoneForMidnight } from "./plan.ts";
+import { buildBoardUrl, expandMainPath, foldChildren, isLocalUrl, isoDayAt, monthsBetween, parseArgs, parseWidth, sceneWidths, stepAction, timezoneForMidnight } from "./plan.ts";
 import { renderReport } from "./report.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -187,17 +187,34 @@ async function settle(page, side, map, viewport, settleMs, keepPointer = false) 
   return env;
 }
 
+const DAY = "[data-slot=calendar-day]";
+
+/** A day of main's open picker, `days` from today: turns to its month, where the day is not dimmed. */
+async function pickDay(page, days) {
+  if (!Number.isInteger(days)) throw new Error("a day is a whole number of days from today");
+  const target = isoDayAt(Date.now(), await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone), days);
+  const picker = page.locator("[data-slot=popover-content]");
+  const shown = await picker.locator(`${DAY}:not([data-dim])`).first().getAttribute("data-iso", { timeout: 10_000 });
+  const turns = monthsBetween(shown, target);
+  for (let i = 0; i < Math.abs(turns); i++) {
+    await picker.locator("[data-slot=calendar-nav]").nth(turns < 0 ? 0 : 1).click({ timeout: 10_000 });
+  }
+  await picker.locator(`${DAY}[data-iso="${target}"]:not([data-dim])`).click({ timeout: 10_000 });
+}
+
 async function runSteps(page, steps = [], where = "") {
   for (const step of steps) {
     try {
-      if (step.click) await page.locator(step.click).first().click({ timeout: 10_000 });
-      else if (step.hover) await page.locator(step.hover).first().hover({ timeout: 10_000 });
-      else if (step.rightClick) await page.locator(step.rightClick).first().click({ button: "right", timeout: 10_000 });
-      else if (step.focus) await page.locator(step.focus).first().focus({ timeout: 10_000 });
-      else if (step.fill) await page.locator(step.fill).first().fill(step.value, { timeout: 10_000 });
-      else if (step.press) await page.keyboard.press(step.press);
-      else if (step.waitFor) await page.locator(step.waitFor).first().waitFor({ timeout: 10_000 });
-      else if (step.wait) await page.waitForTimeout(step.wait);
+      const action = stepAction(step);
+      if (action === "click") await page.locator(step.click).first().click({ timeout: 10_000 });
+      else if (action === "hover") await page.locator(step.hover).first().hover({ timeout: 10_000 });
+      else if (action === "rightClick") await page.locator(step.rightClick).first().click({ button: "right", timeout: 10_000 });
+      else if (action === "focus") await page.locator(step.focus).first().focus({ timeout: 10_000 });
+      else if (action === "fill") await page.locator(step.fill).first().fill(step.value, { timeout: 10_000 });
+      else if (action === "press") await page.keyboard.press(step.press);
+      else if (action === "waitFor") await page.locator(step.waitFor).first().waitFor({ timeout: 10_000 });
+      else if (action === "wait") await page.waitForTimeout(step.wait);
+      else if (action === "day") await pickDay(page, step.day);
     } catch (error) {
       // A label a step clicks may have moved into the Korean resources (maps/README.md).
       fail(`${where}: step ${JSON.stringify(step)} failed (${error.message.split("\n")[0]}); the map's steps may need an update`);

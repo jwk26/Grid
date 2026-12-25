@@ -2766,7 +2766,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
+          "day": 1
         },
         {
           "wait": 200
@@ -2815,6 +2815,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-parent-tile",
         "item-parent-drawing",
         "item-parent-name",
@@ -3051,7 +3052,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
+          "day": 1
         },
         {
           "wait": 200
@@ -3100,6 +3101,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-parent-tile",
         "item-parent-drawing",
         "item-parent-name",
@@ -3143,7 +3145,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
+          "day": 1
         },
         {
           "wait": 200
@@ -3201,6 +3203,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-parent-tile",
         "item-parent-drawing",
         "item-parent-name",
@@ -3210,7 +3213,10 @@
         "item-month-caption",
         "item-month-nav",
         "item-weekday",
-        "item-day"
+        "item-day",
+        "item-day-today",
+        "item-day-chosen",
+        "item-day-outside"
       ]
     },
     "create-size-1024": {
@@ -3247,7 +3253,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
+          "day": 1
         },
         {
           "wait": 200
@@ -3296,6 +3302,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-parent-tile",
         "item-parent-drawing",
         "item-parent-name",
@@ -3338,7 +3345,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
+          "day": 1
         },
         {
           "wait": 200
@@ -3396,6 +3403,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-parent-tile",
         "item-parent-drawing",
         "item-parent-name",
@@ -3405,7 +3413,10 @@
         "item-month-caption",
         "item-month-nav",
         "item-weekday",
-        "item-day"
+        "item-day",
+        "item-day-today",
+        "item-day-chosen",
+        "item-day-outside"
       ]
     },
     "create-from-calendar": {
@@ -3450,6 +3461,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-priority",
         "parent-search",
         "parent-search-icon",
@@ -3579,7 +3591,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
+          "day": 1
         },
         {
           "wait": 200
@@ -3630,6 +3642,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-priority",
         "parent-search",
         "parent-search-icon",
@@ -3682,7 +3695,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
+          "day": 1
         },
         {
           "wait": 200
@@ -3739,6 +3752,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-priority",
         "parent-search",
         "parent-search-icon",
@@ -3790,13 +3804,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=popover-content] [data-slot=calendar-nav] >> nth=1"
-        },
-        {
-          "wait": 100
-        },
-        {
-          "click": "[data-slot=popover-content] [data-slot=calendar-day] >> nth=20"
+          "day": 17
         },
         {
           "waitFor": "[data-part=due-question]"
@@ -3824,6 +3832,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-priority",
         "item-parent-tile",
         "item-parent-drawing",
@@ -3832,6 +3841,7 @@
         "ask",
         "ask-title",
         "ask-text",
+        "ask-text-date",
         "ask-box",
         "ask-name",
         "ask-date",
@@ -3872,7 +3882,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
+          "day": 1
         },
         {
           "wait": 200
@@ -3926,6 +3936,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-priority",
         "item-parent-tile",
         "item-parent-drawing",
@@ -3985,6 +3996,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-parent-tile",
         "item-parent-drawing",
         "item-parent-name",
@@ -5566,12 +5578,26 @@
       "kind": "chrome",
       "compareText": true,
       "board": {
-        "selector": ".cr-pill",
+        "selector": ".cr-pill:not([data-cr-anchor='calendar'][data-on])",
         "key": "order"
       },
       "main": {
-        "selector": "[data-slot=item-window] [data-slot=deadline-pill]",
+        "selector": "[data-slot=item-window] [data-slot=deadline-pill]:not([data-slot=deadline-chip]:nth-of-type(1) > [data-slot=deadline-pill][data-selected])",
         "key": "order"
+      }
+    },
+    {
+      "name": "item-due",
+      "kind": "chrome",
+      "compareText": true,
+      "text": "data",
+      "board": {
+        "selector": ".cr-pill[data-cr-anchor='calendar'][data-on]",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=item-window] [data-slot=deadline-chip]:nth-of-type(1) > [data-slot=deadline-pill][data-selected]",
+        "key": "fixed"
       }
     },
     {
@@ -5666,6 +5692,8 @@
     {
       "name": "item-month-caption",
       "kind": "chrome",
+      "compareText": true,
+      "text": "data",
       "board": {
         "selector": ".cr-month-h strong",
         "key": "fixed"
@@ -5702,14 +5730,53 @@
     },
     {
       "name": "item-day",
-      "kind": "chrome",
-      "text": "data",
+      "kind": "item",
+      "compareText": true,
       "board": {
-        "selector": ".cr-day",
+        "selector": ".cr-day:not([data-today]):not([data-sel]):not([data-out])",
         "key": "order"
       },
       "main": {
-        "selector": "[data-slot=popover-content] [data-slot=calendar-day]",
+        "selector": "[data-slot=popover-content] [data-slot=calendar-day]:not([data-today]):not([data-selected]):not([data-dim])",
+        "key": "order"
+      }
+    },
+    {
+      "name": "item-day-today",
+      "kind": "item",
+      "compareText": true,
+      "board": {
+        "selector": ".cr-day[data-today]",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=popover-content] [data-slot=calendar-day][data-today]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "item-day-chosen",
+      "kind": "item",
+      "compareText": true,
+      "board": {
+        "selector": ".cr-day[data-sel]",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=popover-content] [data-slot=calendar-day][data-selected]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "item-day-outside",
+      "kind": "item",
+      "compareText": true,
+      "board": {
+        "selector": ".cr-day[data-out]",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=popover-content] [data-slot=calendar-day][data-dim]:not([data-today]):not([data-selected])",
         "key": "order"
       }
     },
@@ -5994,8 +6061,23 @@
       }
     },
     {
+      "name": "ask-text-date",
+      "kind": "chrome",
+      "compareText": true,
+      "text": "data",
+      "board": {
+        "selector": ".cr-dlg > p > strong",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[role=alertdialog] p strong",
+        "key": "fixed"
+      }
+    },
+    {
       "name": "ask-date",
       "kind": "chrome",
+      "compareText": true,
       "text": "data",
       "board": {
         "selector": ".cr-dc-dates dd",

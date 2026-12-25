@@ -17,8 +17,10 @@ with slots once both sides carry them.
                                                  //   another width keeps the board at 1920 ("board at 1920")
       "main": "/grid/{사이트 개편}",               // main path; {title path} takes the fixture's id
       "widths": ["1920x960", "1024x768"],        // optional, this is the default
-      "boardSteps": [], "mainSteps": [],         // optional: { "click" | "rightClick" | "hover" | "focus" | "press" | "waitFor": …, "wait": ms }
+      "boardSteps": [], "mainSteps": [],         // optional: { "click" | "rightClick" | "hover" | "focus" | "press" | "waitFor" | "wait": … }, one action a step
                                                  //   or { "fill": <field>, "value": <text> };
+                                                 //   or { "day": 1 }: main's open date picker, that many days
+                                                 //   from today, whatever its month (never a day by its number);
                                                  //   a "hover" keeps the pointer there for the capture
       "ready": "…",                              // optional: waited for instead of the map's `main.ready`
       "mainReady": "…",                          // optional: an element that proves main drew its data
@@ -50,6 +52,12 @@ with slots once both sides carry them.
 A child entry's offsets are measured from its parent's element, so a card in another cell does not
 move its children; top-level entries are measured from `origin` (default: the board's stage or the
 page). An entry that matches nothing on a side is printed as a warning and named in the report.
+
+A date follows the day of the run, so its text is data (`"text": "data"`). The days of a picker are of
+kind `item`, in four entries (today, chosen, outside, the rest): their places in the month are not
+compared, their colours and sizes are. What stays listed without being a fault: the width of a date
+and the place of what stands beside it, today dimmed on a month's last day or, when the 1st is a
+Sunday, not drawn, and the height of a month of six weeks.
 
 Labels in English: `main` has few fixed slots yet, so some selectors and the sidebar `keyMap` use
 its English `aria-label`s and button text (`Add item`, `New Bit`, `Bit title` …). A task that moves
