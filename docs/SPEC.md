@@ -1159,7 +1159,7 @@ description stays in the task window until the phase that redraws it.
   button is dimmed (Creating and saving). In the list a full project is dimmed with 빈 칸이
   없어요 (메뉴-14) and cannot be chosen; its `›` still goes in. While a project is
   searched for or gone into under 변경, 만들기 makes nothing and the focus goes to the search, since the present parent
-  is out of sight ([proposal], 2026-12-25).
+  is out of sight (user, 2026-12-25).
 - **Where a project goes** (user, 2026-12-24). A new project has no parent to choose, so
   whenever the Grid it goes into is not the one behind the window, the window says it in
   one read-only line where a task has its parent: "{이름}", or 홈 for Home, without
@@ -2728,7 +2728,7 @@ The lines of the idea window (from Phase 64) and of the create window (from Phas
 rows "Refusal line" and the questions below (user, 2026-12-24). The account limit is told without its number but with how to make room (Phase 61
 mi-6). A full parent has its own line (만들기-91, [Create and edit
 windows](#create-and-edit-windows-modal--not-a-route-from-phase-65), Parent). When the Grid a
-project goes into is full, 만들기-107 says so: {이름}에 빈 칸이 없어요. 항목을 옮기거나 지워
+project goes into is full, 만들기-107 says so, without the name: 빈 칸이 없어요. 항목을 옮기거나 지워
 주세요. (user, 2026-12-25). One line is still set with the user at its stage: 만들기-95 in
 an edit, where 만들 수 없어요 does not fit a task that is moved.
 
@@ -2738,7 +2738,7 @@ an edit, where 만들 수 없어요 does not fit a task that is moved.
 | Refusal line, the account limit (idea window from Phase 64, create window from Phase 65; it does not repeat the title, which stands in its field) | a task: 할 일이 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-92); a project: 프로젝트가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-93); an idea: 할 일과 아이디어가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-94) |
 | Refusal line, the other reasons (the same windows and, from Phase 65, the edit window) | not known whether it was saved: 알림-16; the chosen parent went away meanwhile: 이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요. (만들기-95), and for a project, which has no parent to choose, 이곳에는 프로젝트를 만들 수 없어요. (만들기-110; user, 2026-12-25); any other failure: a create 만들지 못했어요. 다시 시도해 주세요. (만들기-96), an edit or an idea 저장하지 못했어요. 다시 시도해 주세요. (만들기-97) |
 | Question before text is lost, a create (idea window from Phase 64, create window from Phase 65) | 이 할 일을 버릴까요? (만들기-6), 이 프로젝트를 버릴까요? (만들기-98) or 이 아이디어를 버릴까요? (만들기-99); 적은 내용은 사라져요 (만들기-38); 취소 (공통-27, has the focus), 지우기 (만들기-40) |
-| Question about the parent's deadline (create window from Phase 65, edits from Task 305) | 마감일 충돌 (할일창-10); 마감일이 상위 프로젝트의 마감({날짜})보다 늦게 설정되어 있어요 (할일창-1), the date with its time or 종일 (만들기-20) when both are on one day; 이 할 일 (할일창-2) or 이 프로젝트 (만들기-111 [proposal]) and {이름} (상위) (할일창-3) with their dates; 상위 프로젝트의 마감일도 함께 늦출까요? (할일창-11); 취소 (할일창-12, has the focus), 상위 마감일 늦추기 (할일창-13) |
+| Question about the parent's deadline (create window from Phase 65, edits from Task 305) | 마감일 충돌 (할일창-10); 마감일이 상위 프로젝트의 마감({날짜})보다 늦게 설정되어 있어요 (할일창-1), the date with its time or 종일 (만들기-20) when both are on one day; 이 할 일 (할일창-2) or 이 프로젝트 (만들기-111) and {이름} (상위) (할일창-3) with their dates; 상위 프로젝트의 마감일도 함께 늦출까요? (할일창-11); 취소 (할일창-12, has the focus), 상위 마감일 늦추기 (할일창-13) |
 | Question before a change is lost, an edit (from Phase 65) | 바꾼 내용을 버릴까요? (만들기-100); 프로젝트는 바꾸기 전 그대로 남아요 (만들기-101) or 할 일은 바꾸기 전 그대로 남아요 (만들기-102); 취소 (공통-27, has the focus), 버리기 (만들기-103) |
 | Deepest-level notice (from Phase 61) | 더 이상 하위 프로젝트를 만들 수 없어요 (Grid-26); 너무 잘게 나누면 오히려 시작하기 어려워요. 이곳에서는 **할 일**에만 집중해 보세요. (Grid-27); 확인 (Grid-4) |
 | Create refused after its window was closed: the create window or the idea window (no line, since the window is gone or another is open; user, 2026-12-23) | the rolled-back create toast above; the unsettled toast above for an unsettled outcome; nothing for a kept one, nor offline, whose toast was shown |

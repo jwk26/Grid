@@ -607,7 +607,7 @@ it("says that the Grid is full before anything is typed, each kind in its own pl
   ask(task);
   expect(screen.getByRole("alert")).toHaveTextContent("빈 칸이 없어요. 다른 프로젝트를 골라 주세요.");
   fireEvent.click(screen.getByRole("radio", { name: "프로젝트" }));
-  expect(screen.getAllByRole("alert").map(({ textContent }) => textContent)).toEqual(["Work에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요."]);
+  expect(screen.getAllByRole("alert").map(({ textContent }) => textContent)).toEqual(["빈 칸이 없어요. 항목을 옮기거나 지워 주세요."]);
 });
 
 describe("the parent field", () => {

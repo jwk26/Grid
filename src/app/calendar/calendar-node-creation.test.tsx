@@ -147,7 +147,7 @@ describe("CalendarLayout node creation", () => {
     fireEvent.click(screen.getByRole("button", { name: "프로젝트 만들기" }));
 
     expect(
-      await screen.findByText("홈에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요."),
+      await screen.findByText("빈 칸이 없어요. 항목을 옮기거나 지워 주세요."),
     ).toBeInTheDocument();
     expect(createNodeMock).not.toHaveBeenCalled();
   });

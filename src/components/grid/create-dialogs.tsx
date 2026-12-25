@@ -13,7 +13,7 @@ import { useLeaveWindow } from "@/hooks/use-leave-window";
 import { useOpening } from "@/hooks/use-opening";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
-import { fill, pickCopy } from "@/lib/copy/resource";
+import { pickCopy } from "@/lib/copy/resource";
 import { getConnectionMonitor } from "@/lib/db/connection";
 import { DeadlineConflictError } from "@/lib/db/write-errors";
 import { reportLateCreateRefusal, showCreateFailed, windowRefusal, type WindowRefusal } from "@/lib/feedback/create-refusal";
@@ -198,8 +198,7 @@ function CreateWindow({ request, isAsked, close }: { request: Request; isAsked: 
     if (result.outcome === "full") {
       // A task's own field says it.
       if (values.kind === "bit") return;
-      const name = result.place ?? pickCopy(COMMON_COPY, language).home;
-      return setRefusal({ text: fill(copy.gridFull, { 이름: name, name }), isUnsettled: false, at });
+      return setRefusal({ text: copy.gridFull, isUnsettled: false, at });
     }
     if (result.outcome === "no-target") return setRefusal({ text: values.kind === "node" ? copy.noProjectHere : copy.parentGone, isUnsettled: false, isTargetGone: true, at });
     if (result.error instanceof DeadlineConflictError) {

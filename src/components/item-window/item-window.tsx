@@ -90,7 +90,7 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
   const isDimmed = block !== null;
   // The field says that the parent is full; "try again" beside it would be wrong.
   const told = kind === "bit" && isFull && refusal === copy.notCreated ? null : refusal;
-  const line = told ?? (kind === "node" && isFull && block !== "deepest" ? fill(copy.gridFull, placeName(parentId === null ? common.home : (target?.title ?? ""))) : null);
+  const line = told ?? (kind === "node" && isFull && block !== "deepest" ? copy.gridFull : null);
 
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const lastFocused = useRef<HTMLElement | null>(null);
@@ -413,8 +413,6 @@ export function ItemWindow({ form, grid, isGridGone, target, isOpen, isSaving, r
     </RedrawnScreen>
   );
 }
-
-const placeName = (name: string) => ({ 이름: name, name });
 
 function Field({ id, label, children }: { id?: string; label: string; children: ReactNode }) {
   return (
