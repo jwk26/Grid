@@ -1091,6 +1091,7 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   - **Overflow:** "+N more" indicator. Click → column expands vertically with vignette effect, hiding adjacent columns.
   - **Collapse expanded:** ESC key or click any area in the column except on Bits.
 - **Unschedule:** Drag item from its day to a pool, or ✗ button on hover. Clears deadline. An item dragged from a pool and let go on a pool keeps its date (user, 2026-12-26).
+- **Where a drop lands** (weekly and monthly; user, 2026-12-26): on the day or the pool that shows under the pointer; beside them all nothing happens. A card cannot be moved by key here: lifted and put down, it stays.
 - **Batch 2 visual contract:** Day columns consume calendar theme variables for background, border, radius, and shadow. Existing expandable-column behavior, DnD, unschedule actions, and item interactions are preserved.
 
 ### Route: `/calendar/monthly` (Calendar:Monthly)

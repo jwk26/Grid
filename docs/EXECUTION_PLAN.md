@@ -1898,7 +1898,8 @@ point once the phase is open. Six tasks, three user visual judgments planned (31
   built-in Nodes in the pool alone.
 - Added (user, 2026-12-26): an item dropped on a day keeps its time, and a project without a
   date gets the day all day; one dragged from a pool and let go on a pool keeps its date
-  (`src/hooks/use-dnd.ts`), and the month shows the items of every day it draws.
+  (`src/hooks/use-dnd.ts`); a drop lands on what is under the pointer (`src/lib/calendar-dnd.ts`,
+  `src/app/calendar/layout.tsx`), and the month shows the items of every day it draws.
 
 **Dependencies:** this phase's lifecycle gate.
 
