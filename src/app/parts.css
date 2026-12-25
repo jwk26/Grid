@@ -1554,7 +1554,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    [data-slot="project-card"] > [data-slot="project-card-face"] {
+    [data-slot="project-card"]:is([data-blink], [data-hot], [data-dragging], :not([data-hot])) > [data-slot="project-card-face"] {
       animation: none;
       transform: none;
       transition: none;
@@ -1587,6 +1587,14 @@
     line-height: var(--card-progress-size);
     font-weight: var(--card-progress-weight);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* This mode draws a ground behind each line of text, and this one's would cover the foot of the title's. */
+  @media (forced-colors: active) {
+    [data-slot="project-card-face"] > [data-triage-role="explorer-card-progress"] {
+      forced-color-adjust: none;
+      color: CanvasText;
+    }
   }
 
   [data-slot="project-card-face"] > [data-part="check"] {
