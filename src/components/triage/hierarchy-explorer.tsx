@@ -19,6 +19,7 @@ import { BitCard } from "@/components/grid/bit-card";
 import { NodeCard } from "@/components/grid/node-card";
 import { Button } from "@/components/ui/button";
 import { useAgingInputs } from "@/hooks/use-aging-inputs";
+import { useNow } from "@/hooks/use-now";
 import { useGridData } from "@/hooks/use-grid-data";
 import {
   useExplorerRemoteStatus,
@@ -57,7 +58,7 @@ import {
   type TriageSessionScrollPosition,
   useTriageStore,
 } from "@/stores/triage-store";
-import { resolveAgingState, type AgingInput } from "@/lib/utils/aging";
+import { getCardMoments, resolveAgingState, type AgingInput } from "@/lib/utils/aging";
 import type { AgingState, Bit, Node } from "@/types";
 import type { GridExplorerSearchResult } from "@/lib/utils/grid-explorer-search";
 
@@ -2472,6 +2473,7 @@ function HierarchyItemList({
   selectedNodeId?: string | null;
   targetFeedback: TriageTargetFeedback;
 }) {
+  const now = useNow(getCardMoments([...nodes, ...bits], agingInputs));
   if (!isLoading && nodes.length === 0 && bits.length === 0) {
     return (
       <div className="flex h-full items-center justify-center p-4" data-triage-role="explorer-empty">
@@ -2487,7 +2489,7 @@ function HierarchyItemList({
       {nodes.map((node) => (
         <NodeDropCell
           key={node.id}
-          agingState={resolveAgingState(agingInputs.get(node.id))}
+          agingState={resolveAgingState(agingInputs.get(node.id), now)}
           activeDragItem={activeDragItem}
           isSelected={selectedNodeId === node.id}
           isRevealed={reveal?.type === "node" && reveal.id === node.id}
@@ -2507,8 +2509,9 @@ function HierarchyItemList({
             {bits.map((bit) => (
               <BitContextRow
                 key={bit.id}
-                agingState={resolveAgingState(agingInputs.get(bit.id))}
+                agingState={resolveAgingState(agingInputs.get(bit.id), now)}
                 bit={bit}
+                now={now}
                 isRevealed={reveal?.type === "bit" && reveal.id === bit.id}
                 isNewlyPlaced={isTriageNewlyPlaced(newlyPlacedEntries, "bit", bit.id)}
                 undo={undo}
@@ -2656,6 +2659,7 @@ function NodeDropCell({
 function BitContextRow({
   agingState,
   bit,
+  now,
   isRevealed,
   isNewlyPlaced,
   undo,
@@ -2664,6 +2668,7 @@ function BitContextRow({
 }: {
   agingState: AgingState;
   bit: Bit;
+  now: number;
   isRevealed: boolean;
   isNewlyPlaced: boolean;
   undo: TriageNewlyPlacedUndoController;
@@ -2684,6 +2689,7 @@ function BitContextRow({
         agingState={agingState}
         aria-label={`Bit: ${bit.title}`}
         bit={bit}
+        now={now}
         chunkStats={{ completed: 0, total: 0 }}
         className={cn(
           isRevealed && "explorer-revealed-row",

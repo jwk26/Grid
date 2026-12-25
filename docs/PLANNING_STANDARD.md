@@ -349,7 +349,7 @@ Reduce false completion by making "done" concretely verifiable for user-facing t
 - "Click + at Level 1-2 → Node/Bit chooser popover appears with two options"
 - "Right-click a Node, choose Edit → its edit window opens with its title, icon and colour filled in"
 - "When the schema-owned grid capacity is exhausted, click + → the approved full-grid feedback appears"
-- "Calendar button displays a colored dot when any active item has a deadline within 3 days"
+- "Calendar button displays a colored dot when any active item has a deadline within 7 days"
 
 **Bad (not observable):**
 - "Urgency dot appears on Calendar button" (when? what triggers it? what does it look like?)

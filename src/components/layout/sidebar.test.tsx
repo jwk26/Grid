@@ -2,13 +2,14 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Node } from "@/types";
+import type { Node, UrgencyLevel } from "@/types";
 
 const pushMock = vi.hoisted(() => vi.fn());
 const usePathnameMock = vi.hoisted(() => vi.fn());
 const openLauncherMock = vi.hoisted(() => vi.fn());
 const setColorThemeMock = vi.hoisted(() => vi.fn());
 const useInboxMock = vi.hoisted(() => vi.fn());
+const urgencyMock = vi.hoisted(() => ({ level: null as UrgencyLevel }));
 const departureState = vi.hoisted(() => ({
   cancelWaiting: vi.fn(),
   focus: vi.fn(),
@@ -165,7 +166,7 @@ vi.mock("@/components/ui/tooltip", () => ({
 }));
 
 vi.mock("@/hooks/use-global-urgency", () => ({
-  useGlobalUrgency: () => null,
+  useGlobalUrgency: () => urgencyMock.level,
 }));
 
 vi.mock("@/hooks/use-inbox", () => ({
@@ -230,6 +231,20 @@ beforeEach(() => {
 });
 
 describe("Sidebar", () => {
+  it.each([
+    [null, null],
+    ["near", "bg-urgency-near"],
+    ["soon", "bg-urgency-soon"],
+    ["overdue", "bg-urgency-soon"],
+  ] as const)("draws the Calendar's dot at %s", (level, colour) => {
+    urgencyMock.level = level;
+    render(<Sidebar />);
+    const dot = screen.getByRole("button", { name: "Calendar" }).parentElement!.querySelector("span[aria-hidden]");
+    urgencyMock.level = null;
+    if (colour === null) return expect(dot).toBeNull();
+    expect([...dot!.classList].filter((name) => name.startsWith("bg-"))).toEqual([colour]);
+  });
+
   it("shows a home button and calendar creation chooser on calendar routes", () => {
     usePathnameMock.mockReturnValue("/calendar/weekly");
 

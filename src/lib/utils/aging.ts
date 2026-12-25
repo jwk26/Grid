@@ -111,10 +111,27 @@ export function getAgingInputs(
   return result;
 }
 
-/** `now` defaults to the current time, so a card's state is resolved at render (SPEC Architecture Decision 6). */
+/**
+ * The moments at which the cards of these items change by themselves (`useNow`): their own deadlines, and
+ * for a Node kept fresh by waiting the first deadline inside it.
+ */
+export function getCardMoments(
+  items: readonly (Node | Bit)[],
+  inputs: ReadonlyMap<string, AgingInput>,
+): number[] {
+  const moments: number[] = [];
+  for (const item of items) {
+    if (item.deadline !== null) moments.push(normalizeDeadlineForComparison(item.deadline, item.deadlineAllDay));
+    const input = inputs.get(item.id);
+    if (input?.kind === "age" && input.waitUntil !== null) moments.push(input.waitUntil);
+  }
+  return moments;
+}
+
+/** Resolved at render (SPEC Architecture Decision 6), with the time of `useNow()`. */
 export function resolveAgingState(
   input: AgingInput | undefined,
-  now: number = Date.now(),
+  now: number,
 ): AgingState {
   if (input === undefined || input.kind === "none") return "fresh";
   if (input.waitUntil !== null && now <= input.waitUntil) return "fresh";

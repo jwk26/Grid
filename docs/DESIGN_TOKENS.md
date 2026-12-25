@@ -176,9 +176,9 @@ into the token table below.
    existing names keep their existing roles rather than the ones the token
    inventory proposed for them: `--primary` stays the default action colour
    (the Default Enter button: ink fill); `--accent` stays the neutral hover
-   surface; `--urgency-1/2/3` stay as they are until the card family phase
-   (Phase 67) replaces the three levels with two (near, soon) and overdue
-   (user, 2026-12-14, (A)).
+   surface; `--urgency-1/2/3` stayed as they were until the card family phase
+   (Phase 67, Task 310) replaced the three levels with two (near, soon) and
+   overdue (user, 2026-12-14, (A)).
 2. **Format and place.** A value is written in the form its consumers read
    (colour variables are raw HSL channels read through `hsl()`, as
    [CSS Variables](#css-variables) says). Role tokens live in the theme
@@ -404,10 +404,10 @@ nothing is guessed ahead of the measurement.
   width until its phase.
 - **The deadline mark:** `data-part="due"` with `data-urgency` `near`, `soon` or `overdue`,
   none for a plain date; a pill when it has one (probes `grid/home`, `grid/project`). A
-  project past its deadline also tints its cell. `--urgency-1`, `-2` and `-3` give way to
-  `--urgency-near`, `--urgency-soon` and `--urgency-overdue`, read by the Calendar's dot as
-  well, and go with the task card's redraw, their last reader, together with the three
-  endless blink animations.
+  project past its deadline also tints its cell. Its colours are `--urgency-near`,
+  `--urgency-soon` and `--urgency-overdue`, read by the Calendar's dot as well, in place of
+  the former `--urgency-1`, `-2` and `-3` (Task 310). The three endless blink animations go
+  with the task card's redraw.
 - **The project card:** the icon with its face in the project's colour (`data-c`), the
   title, the progress, and the mark at the top left; complete (`data-done`): the face in
   the success colour with the check at its corner (probe `grid/project`). The pointer lifts
@@ -493,7 +493,7 @@ fails its minimum, so no contrast exception is recorded.
 | 8 | Toolbar button height (20) | 30 ideas small, 34 trash toolbar and sort, 36 dialog buttons, 38 trash detail | per kind: default 36px (34 and 38 become 36); small 30px | — |
 
 
-Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv. n" is the token inventory scene number; "probe" a Task 279 measurement of `grid-final-board@d32fc5f` at 1920×960, Default (`#/<screen>/default/<state>`). Colours are raw HSL channels in `:root` except `--page-bg` and `--menu-danger-hot-bg` (full colours). Roles not listed here (urgency, aging, NEW mark, count badge, Node colours, Calendar dot, guide veil and bubble, sheet width and veil, launcher sizes, sidebar widths, priority) get their Default values in the phase that redraws their consumers (token rule 5); the priority label colours were only darkened on their old hues to pass 4.8:1 on their tints (Task 279 stage 3, token rule 6).
+Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv. n" is the token inventory scene number; "probe" a Task 279 measurement of `grid-final-board@d32fc5f` at 1920×960, Default (`#/<screen>/default/<state>`). Colours are raw HSL channels in `:root` except `--page-bg` and `--menu-danger-hot-bg` (full colours). Roles not listed here (aging, NEW mark, count badge, Node colours, guide veil and bubble, sheet width and veil, launcher sizes, sidebar widths, priority) get their Default values in the phase that redraws their consumers (token rule 5); the priority label colours were only darkened on their old hues to pass 4.8:1 on their tints (Task 279 stage 3, token rule 6).
 
 | Name | Role | Default (light) | Where measured | Dark |
 |---|---|---|---|---|
@@ -533,6 +533,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--destructive`, `--destructive-foreground` | Danger text, border and fill | `#b3330f`, `#ffffff` | inv. 5, 14, x3 | |
 | `--success-fill` | Done check and success marks | `#c6f04d` | inv. 2 | |
 | `--status-success-on-ink`, `--status-warning-on-ink`, `--status-error-on-ink` | Toast icon by kind on the ink toast | `#c6f04d`, `#ffb02e`, `#ff4b2e` | success inv. 8; warning and error from the board palette (urgency chips), not drawn as toasts (Task 279 Q4 A) | |
+| `--urgency-near`, `--urgency-soon`, `--urgency-overdue` | A deadline's mark by its level, and the Calendar's dot (overdue in the `soon` colour until the sidebar's redraw) | `#ffb02e`, `#ff4b2e`, `#ff4b2e` | the pills of `grid/home` and `grid/project`, whose text is ink (Task 310) | |
 | `--status-*` families | Status text and surfaces outside the toast | unchanged (`DP-FB-01`) | — | |
 | **Borders and radii** | | | | |
 | `--border`, `--input` | Lines, fields, dividers | `#bfbdb3` | inv. 7, 11 | |
@@ -769,10 +770,10 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     --priority-low: 217 91% 49%;           /* #0b62ef — blue (was 217 91% 60%) */
     --priority-low-bg: 217 91% 97%;        /* #eff6ff */
 
-    /* Urgency Colors (deadline blinking) */
-    --urgency-1: 0 72% 70%;               /* #e88a8a — light red, 3 days */
-    --urgency-2: 0 84% 60%;               /* #ef4444 — medium red, 2 days */
-    --urgency-3: 0 72% 45%;               /* #c53030 — deep red, 1 day / D-day */
+    /* Urgency Colors (a deadline by its level) */
+    --urgency-near: 37.3 100% 59%;        /* #ffb02e — 7 to 4 days */
+    --urgency-soon: 8.3 100% 59%;         /* #ff4b2e — 3 days to the day itself */
+    --urgency-overdue: 8.3 100% 59%;      /* #ff4b2e — past */
 
     /* Aging System (filter values, not colors) */
     --aging-fresh-filter: saturate(1);
@@ -2620,9 +2621,9 @@ Components consume `--grid-node-*` vars unchanged. No component edits are needed
   --color-priority-low-bg: hsl(var(--priority-low-bg));
 
   /* ── Colors (griddo urgency) ── */
-  --color-urgency-1: hsl(var(--urgency-1));
-  --color-urgency-2: hsl(var(--urgency-2));
-  --color-urgency-3: hsl(var(--urgency-3));
+  --color-urgency-near: hsl(var(--urgency-near));
+  --color-urgency-soon: hsl(var(--urgency-soon));
+  --color-urgency-overdue: hsl(var(--urgency-overdue));
 
   /* ── Fonts — generates font-sans, font-mono utilities ── */
   --font-sans: var(--font-hanken), "Pretendard Variable 96", -apple-system, system-ui, sans-serif;
@@ -2935,9 +2936,8 @@ Two-row layout: top row has content, bottom row has progress (only when chunks e
     {urgencyLevel && (
       <span className={cn(
         "absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full",
-        urgencyLevel === 1 && "bg-urgency-1",
-        urgencyLevel === 2 && "bg-urgency-2",
-        urgencyLevel === 3 && "bg-urgency-3",
+        // Overdue takes the upper level's colour until the sidebar's redraw.
+        urgencyLevel === "near" ? "bg-urgency-near" : "bg-urgency-soon",
       )} />
     )}
   </div>

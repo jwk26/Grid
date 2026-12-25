@@ -13,11 +13,7 @@ export const MIN_WINDOW_WIDTH = 1024;
 export const AGING_FRESH_DAYS = 6;
 export const AGING_STAGNANT_DAYS = 13;
 
-// Urgency thresholds (days until deadline)
-export const URGENCY_LEVEL_1_DAYS = 3;
-export const URGENCY_LEVEL_2_DAYS = 2;
-export const URGENCY_LEVEL_3_DAYS = 1;
-// The two levels, in local calendar days from today (SCHEMA Key Queries, Deadline urgency): 7 to 4 near,
+// Urgency: two levels, in local calendar days from today (SCHEMA Key Queries, Deadline urgency): 7 to 4 near,
 // 3 to 0 soon. A deadline further away than the first has no level, and its mark is its date.
 export const URGENCY_NEAR_DAYS = 7;
 export const URGENCY_SOON_DAYS = 3;

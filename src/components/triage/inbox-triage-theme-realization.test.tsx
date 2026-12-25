@@ -82,8 +82,8 @@ it("keeps actual Finder and ordinary card identities across shared theme rerende
   const activate = vi.fn();
   const tree = <><NodeCard node={node} onClick={activate} presentation="inbox-explorer" />
     <NodeCard node={{ ...node, id: "ordinary", title: "Ordinary Identity" }} menu={{ onEdit: activate }} onClick={activate} />
-    <BitCard bit={bit} parentColor="red" chunkStats={{ completed: 0, total: 0 }} onClick={activate} presentation="inbox-explorer" />
-    <BitCard aria-label="Ordinary Bit" bit={{ ...bit, id: "ordinary-bit", title: "Ordinary Bit", priority: "high" }} parentColor="red" chunkStats={{ completed: 1, total: 4 }} menu={{ onEdit: activate, parentLevel: 0 }} onClick={activate} /></>;
+    <BitCard now={0} bit={bit} parentColor="red" chunkStats={{ completed: 0, total: 0 }} onClick={activate} presentation="inbox-explorer" />
+    <BitCard now={0} aria-label="Ordinary Bit" bit={{ ...bit, id: "ordinary-bit", title: "Ordinary Bit", priority: "high" }} parentColor="red" chunkStats={{ completed: 1, total: 4 }} menu={{ onEdit: activate, parentLevel: 0 }} onClick={activate} /></>;
   const view = render(tree);
   const finder = screen.getByRole("button", { name: "Finder Identity" });
   const ordinary = screen.getByRole("button", { name: "Ordinary Identity" });

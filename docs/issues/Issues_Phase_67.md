@@ -144,7 +144,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 
 ### Current state
 - Status: In Progress
-- Next: stage 2, the failing tests
+- Next: the full gate and the Finish review
 - Open: mi-12 (for Task 311)
 
 ### Log
@@ -177,3 +177,5 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - The run stood still from 2026-12-26 03:37 to 05:51 at the usage limit, in stage 1 before its review.
 - Review (stage 1): nothing to fix now; "Not read yet" looks the same as "nothing there" (low now) → mi-12; a date in another year shows no year (low, known) → the row of Phase 65 mi-4 names Task 316; "The hook takes one Grid, but the Ideas page's map shows up to four" (low) → Task 312, if that page gets steps.
 - mi-12 [Open, for Task 311] (low now): a card drawn before `useCardCounts()` has answered would show a finished Home project's past deadline as 마감지남 and could start its opening blink; today both arrive in one render, but nothing guarantees it — cause: the hook gives empty maps until its first read — fix: Task 311 reads a missing `nodes.get(id)` as unknown, without urgency, with a test where the counts come after the cards.
+- Review (stage 2): nothing to fix now; notes (all low): "the screen tests leave out some cases that the work plan names" → added, on both screens; "some document sentences are out of date" → fixed; "aging can show up to 24 hours late on an untouched screen", as SPEC has it → the Checkpoint; "a deadline that arrives already past can be drawn wrong for a moment" (D-DAY before 마감지남, the opening blink) → mi-12, for Task 311; "a return to the tab can redraw the Grid twice" → measured with Task 312's 162 cards.
+- Verified on screen (stage 2): ten screens before and after, in which only the dot changed (and "n minutes ago"); the dot at every level and with a finished Home project; a card turning overdue by itself with no request; 4/18 counted from the seeded rows.

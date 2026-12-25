@@ -38,9 +38,9 @@
   --color-priority-low-bg: hsl(var(--priority-low-bg));
 
   /* ── Colors (griddo urgency) ── */
-  --color-urgency-1: hsl(var(--urgency-1));
-  --color-urgency-2: hsl(var(--urgency-2));
-  --color-urgency-3: hsl(var(--urgency-3));
+  --color-urgency-near: hsl(var(--urgency-near));
+  --color-urgency-soon: hsl(var(--urgency-soon));
+  --color-urgency-overdue: hsl(var(--urgency-overdue));
 
   /* ── Fonts — generates font-sans, font-mono utilities ── */
   --font-sans: var(--font-hanken), "Pretendard Variable 96", -apple-system, system-ui, sans-serif;
@@ -139,9 +139,9 @@
   --priority-low-bg: 217 91% 97%;
 
   /* Urgency Colors */
-  --urgency-1: 0 72% 70%;
-  --urgency-2: 0 84% 60%;
-  --urgency-3: 0 72% 45%;
+  --urgency-near: 37.3 100% 59%;
+  --urgency-soon: 8.3 100% 59%;
+  --urgency-overdue: 8.3 100% 59%;
 
   /* Aging System */
   --aging-fresh-filter: saturate(1);

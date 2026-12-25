@@ -18,6 +18,8 @@ import type { AgingState, Bit } from "@/types";
 type BitCardProps = {
   presentation?: "default" | "inbox-explorer";
   bit: Bit;
+  /** The time the screen is drawn with (`useNow`). */
+  now: number;
   agingState?: AgingState;
   parentColor: string;
   chunkStats: { completed: number; total: number };
@@ -34,6 +36,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
   {
     presentation = "default",
     bit,
+    now,
     agingState,
     parentColor,
     chunkStats,
@@ -56,8 +59,8 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
 ) {
   const tooltips = useExplorerCardTooltips();
   const agingFilter = getAgingFilter(agingState ?? "fresh");
-  const urgencyLevel = getUrgencyLevel(bit.deadline);
-  const pastDeadline = isPastDeadline(bit.deadline, bit.deadlineAllDay);
+  const urgencyLevel = getUrgencyLevel(bit.deadline, bit.deadlineAllDay, now);
+  const pastDeadline = isPastDeadline(bit.deadline, bit.deadlineAllDay, now);
   const isComplete = bit.status === "complete";
   const isExplorer = presentation === "inbox-explorer";
   // On an ordinary Grid the card is the stop and nothing inside it is one; its ring is on its shell.
@@ -91,9 +94,8 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
         !onGrid && "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
         isExplorer ? "cursor-default" : "cursor-grab active:cursor-grabbing",
         !isExplorer && isDragging && "z-20 cursor-grabbing",
-        blinks && urgencyLevel === 1 && "animate-urgency-blink-1",
-        blinks && urgencyLevel === 2 && "animate-urgency-blink-2",
-        blinks && urgencyLevel === 3 && "animate-urgency-blink-3",
+        blinks && urgencyLevel === "near" && "animate-urgency-blink-1",
+        blinks && (urgencyLevel === "soon" || urgencyLevel === "overdue") && "animate-urgency-blink-3",
         !isExplorer && isComplete && "opacity-50",
         className,
       )}

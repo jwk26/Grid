@@ -15,6 +15,7 @@ import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { getGridCellDropId, getGridNodeDropId, isGridBreadcrumbDropId } from "@/lib/grid-dnd";
 import { cn } from "@/lib/utils";
 import { useAgingInputs } from "@/hooks/use-aging-inputs";
+import { useNow } from "@/hooks/use-now";
 import { useScreenCopy } from "@/components/layout/redrawn-screen";
 import { useGridData } from "@/hooks/use-grid-data";
 import { useGridRovingFocus } from "@/hooks/use-grid-roving-focus";
@@ -27,7 +28,7 @@ import { enterGrid, GRID_TITLE_ID } from "@/lib/grid-stop";
 import { holdToOpenMenu } from "@/lib/touch-hold";
 import { useCellMenu } from "@/stores/cell-menu-store";
 import { gridPage, useIsStopCell } from "@/stores/grid-focus-store";
-import { resolveAgingState } from "@/lib/utils/aging";
+import { getCardMoments, resolveAgingState } from "@/lib/utils/aging";
 import type { AgingState, Bit, Node } from "@/types";
 
 type GridItem = Node | Bit;
@@ -187,6 +188,7 @@ function DraggableNodeCard({
 function DraggableBitCard({
   agingState,
   bit,
+  now,
   onClick,
   onEdit,
   onEnter,
@@ -195,6 +197,7 @@ function DraggableBitCard({
 }: {
   agingState: AgingState;
   bit: Bit;
+  now: number;
   onClick: () => void;
   onEdit: () => void;
   onEnter: () => void;
@@ -224,6 +227,7 @@ function DraggableBitCard({
         agingState={agingState}
         aria-label={bit.title}
         bit={bit}
+        now={now}
         chunkStats={{ completed: 0, total: 0 }}
         data-drag-active={isDragging ? "true" : undefined}
         data-grid-item="true"
@@ -259,6 +263,7 @@ export function GridView({
   const openEditWindow = useQuickCaptureStore((state) => state.openEditWindow);
   const { nodes, bits } = useGridData(parentId);
   const agingInputs = useAgingInputs();
+  const now = useNow(getCardMoments([...nodes, ...bits], agingInputs));
   const { active, over } = useDndContext();
   // A Bit over Home is refused, so the grid is not marked for it either.
   const bitOverHome =
@@ -346,7 +351,7 @@ export function GridView({
                       variants={creationVariants}
                     >
                       <DraggableNodeCard
-                        agingState={resolveAgingState(agingInputs.get(item.id))}
+                        agingState={resolveAgingState(agingInputs.get(item.id), now)}
                         node={item}
                         onClick={() => openItem(item)}
                         onEnter={() => enterItem(item)}
@@ -364,8 +369,9 @@ export function GridView({
                       variants={creationVariants}
                     >
                       <DraggableBitCard
-                        agingState={resolveAgingState(agingInputs.get(item.id))}
+                        agingState={resolveAgingState(agingInputs.get(item.id), now)}
                         bit={item}
+                        now={now}
                         onClick={() => openItem(item)}
                         onEnter={() => enterItem(item)}
                         onEdit={() => openEditWindow({ kind: "bit", ...item })}
