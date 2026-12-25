@@ -89,6 +89,7 @@ It is **not** the source of truth for issue details. The source remains each `do
 | `Issues_Phase_65.md` | mi-10 | Quick add / placement | A cell that another tab took, not known here yet, is refused instead of giving the nearest empty one; the text is left only in the toast's title. SPEC "What it makes" and "Failure" read differently. (Low.) | The card family phase: settle which SPEC line holds (user, 2026-12-25). |
 | `Issues_Phase_65.md` | mi-11 | Quick add / look | With a long text, `Home` cuts the right end without the fade; the fade is on the left only. (Low.) | The card family phase: a fade on the right too (user, 2026-12-25). |
 | `Issues_Phase_65.md` | mi-14 | Grid drag / wide tasks | A wide task grabbed near its right end and dropped beside a project goes back without a word when its left edge lies over the project, though the pointer is over an empty cell: the drop counts for the cell under the card's left edge (`cellUnder`, `grid-dnd.ts`). | The card family phase, with the card's width (Phase 65 mi-8) (user, 2026-12-25). |
+| `Issues_Phase_66.md` | mi-3 | Store / order of writes | A save that extends its parent does not wait on the parent's send chain, so it and a pull of that parent which does not name the item can reach the server in either order, and the last one wins (low, by reading, older than Phase 66). | Phase 68 Task 317, the first caller of a pull: name the parent's chain in such a save (user, 2026-12-26). |
 
 ## Resolved Historical Deferrals
 

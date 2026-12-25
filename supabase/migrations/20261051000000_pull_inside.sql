@@ -506,8 +506,8 @@ begin
                              jsonb_build_object('code', 'invalid_input'));
   end if;
 
-  -- A call that pulls always writes the Node itself: its row alone says after an unknown outcome
-  -- whether the call was written, also when another tab already gave it this deadline.
+  -- A call that pulls always writes the Node itself, also when another tab already gave it this
+  -- deadline (SCHEMA Hook 2, "What is written").
   if not v_pulls and v_new.title is not distinct from v_old.title and v_new.color is not distinct from v_old.color
      and v_new.icon is not distinct from v_old.icon and v_new.deadline is not distinct from v_old.deadline
      and v_new.deadline_all_day is not distinct from v_old.deadline_all_day

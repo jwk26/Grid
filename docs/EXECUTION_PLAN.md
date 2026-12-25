@@ -1738,9 +1738,10 @@ user visual judgment.
   - **Order of writes:** the store queues writes by one record (`nodes:<id>`); a write that
     pulls waits for the earlier writes to every record it names, and later writes to those wait
     for it.
-  - **An unknown outcome** is judged by the item's own row, not by every shown row as
-    `effectsKept` does, since the server may have left an entry as it was: the row matches, its
-    `version` was raised, and at least one entry changed (SCHEMA Hook 2; user, 2026-12-26).
+  - **An unknown outcome** is not judged by every shown row, as `effectsKept` does, since the
+    server may have left an entry as it was: the item's own row matches, and no named entry is
+    left that is live, unfinished, inside the item and later than its new deadline (SCHEMA Hook 2;
+    user, 2026-12-26).
   - `updateChunk` takes `ReportOption` too, which it lacks, as `updateBit` got in Task 299: a
     window that tells a refusal itself gets no toast beside it.
   - The `GRID_FULL` branch of `ensureSystemNodes` goes (Phase 62 mi-1).
@@ -2336,9 +2337,12 @@ create and edit windows before and after; the comparison tool on the 3 compariso
   typing. The chip's look stays.
 - `bit-detail-popup.tsx`: the window for the task's own deadline and its later steps, saved at once, after the question about
   the parent.
-- `src/hooks/use-node-actions.ts`, `use-bit-detail-actions.ts`: the store's `pull` option passed on;
+- `src/hooks/use-node-actions.ts`, `use-bit-detail-actions.ts`: the store's `pull` option passed on, in a call that always
+  names the item's deadline too (Phase 66 Task 307: what became of a lost answer is judged by it);
   `getChildDeadlineConflicts` goes with its last caller, in `src/lib/db/` too (a read; no method is added).
   `deadline-conflict-modal.tsx` stays for the Calendar.
+- `src/lib/db/supabase-store.ts`: a save that extends its parent waits on the parent's send chain too, so that it and a pull
+  of that parent reach the server in the order they were made (Phase 66 mi-3; user, 2026-12-26).
 - Copy: 할일창-43 to 할일창-58, 공통-39, 공통-27.
 
 **Dependencies:** Task 316.

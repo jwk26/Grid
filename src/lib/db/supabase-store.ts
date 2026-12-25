@@ -586,22 +586,44 @@ export function createSupabaseStore(
     }),
   ];
 
-  // Whether a call that pulled is on the server (SCHEMA Hook 2, "After an unknown outcome"), judged
-  // against the rows as they were when the request left. The entries are not all asked to match,
-  // since the server may have left one as it was; but at least one must have changed, and a call that
-  // was written always raised the item's version. Known limits, both only after a lost answer: a call
-  // whose every entry was left, and unchanged since the request left, reads as not written; another
-  // write to the item and to an entry that this tab had not read when the request left can read as
-  // this one (Phase 66 mi-2).
+  // Whether a call that pulled is on the server (SCHEMA Hook 2, "After an unknown outcome"): the
+  // item's own row holds what was sent, and nothing that the call named is left that it should have
+  // pulled, that is live, unfinished, inside the item and later than its new deadline. The entries
+  // are not asked to match, since the server leaves what another tab moved, finished or deleted.
+  // Accepted limit (user, 2026-12-26): an entry left because of the record right above it reads as
+  // not written.
   const pullKept =
-    (item: readonly PendingEffect[], pulled: readonly PendingEffect[], sentOn: () => AccountView | null) =>
+    (table: "nodes" | "bits", id: string, own: readonly PendingEffect[], pull: PullInNode) =>
     (current: AccountView): boolean => {
-      const before = sentOn();
-      if (before === null || !effectsKept(item)(current)) return false;
-      const rowOf = (rows: AccountView, effect: PendingEffect) =>
-        rows[effect.table].get(effect.kind === "create" ? effect.record.id : effect.id) as { version?: number } | undefined;
-      const raised = item.every((effect) => (rowOf(current, effect)?.version ?? 0) > (rowOf(before, effect)?.version ?? 0));
-      return raised && pulled.some((effect) => JSON.stringify(rowOf(current, effect)) !== JSON.stringify(rowOf(before, effect)));
+      const { deadline, deadlineAllDay } = current[table].get(id) ?? { deadline: null, deadlineAllDay: false };
+      if (deadline === null || !effectsKept(own)(current)) return false;
+      const late = (at: number | null, allDay: boolean) => at !== null && isDeadlineAfter(at, allDay, deadline, deadlineAllDay);
+      // Up from a record's parent to the item, over live Nodes only.
+      const insideNode = (parentId: string | null): boolean => {
+        if (parentId === null) return false;
+        if (parentId === id) return true;
+        const parent = current.nodes.get(parentId);
+        return parent !== undefined && isActive(parent) && insideNode(parent.parentId);
+      };
+      const insideBit = (bitId: string): boolean => {
+        if (table === "bits") return bitId === id;
+        const bit = current.bits.get(bitId);
+        return bit !== undefined && isActive(bit) && insideNode(bit.parentId);
+      };
+      const left =
+        (pull.nodes ?? []).some((entry) => {
+          const node = current.nodes.get(entry.id);
+          return node !== undefined && isActive(node) && late(node.deadline, node.deadlineAllDay) && insideNode(node.parentId);
+        }) ||
+        (pull.bits ?? []).some((entry) => {
+          const bit = current.bits.get(entry.id);
+          return bit !== undefined && bit.status !== "complete" && late(bit.deadline, bit.deadlineAllDay) && insideBit(entry.id);
+        }) ||
+        (pull.chunks ?? []).some((entry) => {
+          const chunk = current.chunks.get(entry.id);
+          return chunk !== undefined && chunk.status !== "complete" && late(chunk.time, chunk.timeAllDay) && insideBit(chunk.parentId);
+        });
+      return !left;
     };
 
   // A restore came back when its row is no longer in Trash.
@@ -726,23 +748,20 @@ export function createSupabaseStore(
 
   // An update that may pull: with nothing named it is the item's own write, as before.
   const sendPulling = (
-    key: string,
+    table: "nodes" | "bits",
+    id: string,
     call: (client: GriddoSupabaseClient, pull: ReturnType<typeof pullToRow>) => Promise<Envelope>,
-    about: Rejected,
     own: readonly PendingEffect[],
     list: PullInNode | undefined,
     failure: WriteFailure | null,
     language: Language | undefined,
   ): Promise<Envelope> => {
+    const key = `${table}:${id}`;
+    const about = table === "nodes" ? nodeAbout(id) : bitAbout(id);
     const pull = pullToRow(list);
     if (!list || !pull) return send(key, (c) => call(c, undefined), about, own, failure, undefined, language);
-    const pulled = pullEffects(list);
-    let sentOn: AccountView | null = null;
-    const start = (c: GriddoSupabaseClient) => {
-      sentOn = snapshot.getBase();
-      return call(c, pull);
-    };
-    return send([key, ...pullKeys(list)], start, about, [...own, ...pulled], failure, pullKept(own, pulled, () => sentOn), language);
+    const kept = pullKept(table, id, own, list);
+    return send([key, ...pullKeys(list)], (c) => call(c, pull), about, [...own, ...pullEffects(list)], failure, kept, language);
   };
 
   const ordinary: Pick<DataStore, OrdinaryWriteKey> = {
@@ -783,7 +802,7 @@ export function createSupabaseStore(
       const list = pullInNodeSchema.optional().parse(options?.pull);
       const failure = options?.report === false ? null : failureOf(editKind(parsed, extend === true), "nodes", id);
       const own = patchEffect("nodes", id, shown);
-      await sendPulling(`nodes:${id}`, (c, pull) => callUpdateNode(c, id, parsed, extend, pull), nodeAbout(id), own, list, failure, options?.language);
+      await sendPulling("nodes", id, (c, pull) => callUpdateNode(c, id, parsed, extend, pull), own, list, failure, options?.language);
     },
     softDeleteNode: async (id) => {
       await send(
@@ -856,9 +875,9 @@ export function createSupabaseStore(
       const parsed = updateBitSchema.parse(data);
       const list = pullInBitSchema.optional().parse(options?.pull);
       await sendPulling(
-        `bits:${id}`,
+        "bits",
+        id,
         (c, pull) => callUpdateBit(c, id, bitPatchToRow(parsed), options?.extendParent === true, pull),
-        bitAbout(id),
         patchEffect("bits", id, parsed),
         list,
         options?.report === false

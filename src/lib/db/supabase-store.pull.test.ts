@@ -316,16 +316,165 @@ describe("an unknown outcome", () => {
     expect(s.reportFailure).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ["finished", { status: "complete" }], ["pulled further", { deadline: day(3) }], ["trashed", { deleted_at: 5 }],
-  ])("kept too when the server left one entry, %s in another tab", async (_name, values) => {
+  // What no longer keeps an entry behind: the server left it, or it is where it should be.
+  type Change = (s: Setup) => void;
+  const settled: [string, Change][] = [
+    ["finished", (s) => s.elsewhere("bits", TASK, { status: "complete" })],
+    ["pulled further", (s) => s.elsewhere("bits", TASK, { deadline: day(3) })],
+    ["left without a date", (s) => s.elsewhere("bits", TASK, { deadline: null })],
+    ["trashed", (s) => s.elsewhere("bits", TASK, { deleted_at: 5 })],
+    ["archived", (s) => s.elsewhere("bits", TASK, { archived_at: 5 })],
+    ["moved out", (s) => s.elsewhere("bits", TASK, { parent_id: OTHER })],
+    ["moved into a trashed sub-project", (s) => {
+      s.elsewhere("nodes", SUB, { deleted_at: 5 });
+      s.elsewhere("bits", TASK, { parent_id: SUB });
+    }],
+    ["deleted for good", (s) => void s.rows.bits.delete(TASK)],
+  ];
+  const TASK_AND_STEP = { bits: PULL.bits, chunks: PULL.chunks };
+  it.each(settled.filter(([name]) => !["finished", "pulled further", "left without a date"].includes(name)))(
+    "kept when a named task was %s, its named step with it",
+    async (_name, change) => {
+      const s = await setup();
+      const run = settle(s.store.updateNode(ITEM, TO16, { pull: TASK_AND_STEP }));
+      s.elsewhere("nodes", ITEM, { deadline: day(16) });
+      change(s);
+      s.requests[0].lose();
+      expect(await verdict(s, run)).toBe(true);
+    },
+  );
+
+  it.each(settled)("kept when the server left an entry, %s in another tab, whether this tab had read that or not", async (_name, change) => {
+    for (const read of [false, true]) {
+      const s = await setup();
+      const only = { pull: { bits: PULL.bits } };
+      if (read) {
+        change(s);
+        await s.snapshot.refetch();
+      }
+      const run = settle(s.store.updateNode(ITEM, TO16, only));
+      if (!read) change(s);
+      // Written, and the entry left as it was.
+      s.elsewhere("nodes", ITEM, { deadline: day(16) });
+      s.requests[0].lose();
+      expect(await verdict(s, run), `read before: ${read}`).toBe(true);
+      expect(s.reportFailure).not.toHaveBeenCalled();
+    }
+  });
+
+  it.each<[string, Change]>([
+    ["a sub-project", (s) => void s.rows.nodes.set(SUB, { ...s.rows.nodes.get(SUB)!, deadline: day(23) })],
+    ["a task", (s) => void s.rows.bits.set(TASK, { ...s.rows.bits.get(TASK)!, deadline: day(22) })],
+    ["a step", (s) => void s.rows.chunks.set(STEP, { ...s.rows.chunks.get(STEP)!, time: day(20), time_all_day: true })],
+  ])("not kept while one named entry (%s) is still later, told once: the server left it for the record above, or never wrote", async (_name, late) => {
     const s = await setup();
     const run = settle(pullAll(s.store));
-    s.elsewhere("bits", TASK, values);
     s.requests[0].commit();
-    s.rows.bits.set(TASK, { ...s.rows.bits.get(TASK)!, ...values, deadline: "deadline" in values ? values.deadline : day(22) });
+    late(s);
+    s.requests[0].lose();
+    expect(await verdict(s, run)).toBe(false);
+    expect(s.reportFailure).toHaveBeenCalledTimes(1);
+  });
+
+  it.each<[string, Change]>([
+    ["trashed", (s) => s.elsewhere("nodes", SUB, { deleted_at: 5 })],
+    ["archived", (s) => s.elsewhere("nodes", SUB, { archived_at: 5 })],
+    ["moved to Home", (s) => s.elsewhere("nodes", SUB, { parent_id: null })],
+  ])("a sub-project that was %s is not left behind, nor is a task in it", async (_name, change) => {
+    const s = await setup();
+    const run = settle(s.store.updateNode(ITEM, TO16, { pull: { nodes: PULL.nodes, bits: PULL.bits } }));
+    s.elsewhere("nodes", ITEM, { deadline: day(16) });
+    s.elsewhere("bits", TASK, { parent_id: SUB });
+    change(s);
     s.requests[0].lose();
     expect(await verdict(s, run)).toBe(true);
+  });
+
+  it("a task that is late inside a live sub-project is left behind", async () => {
+    const s = await setup();
+    s.elsewhere("bits", TASK, { parent_id: SUB });
+    await s.snapshot.refetch();
+    const run = settle(s.store.updateNode(ITEM, TO16, { pull: { bits: PULL.bits } }));
+    s.elsewhere("nodes", ITEM, { deadline: day(16) });
+    s.requests[0].lose();
+    expect(await verdict(s, run)).toBe(false);
+  });
+
+  it("an unfinished step of a finished task is left behind, two sub-projects down and under one without a date", async () => {
+    const s = await setup();
+    s.rows.nodes.set(OTHER, { ...s.rows.nodes.get(SUB)!, id: OTHER, parent_id: SUB, level: 2, deadline: null });
+    s.elsewhere("bits", TASK, { parent_id: OTHER, status: "complete" });
+    await s.snapshot.refetch();
+    const run = settle(s.store.updateNode(ITEM, TO16, { pull: { chunks: PULL.chunks } }));
+    s.elsewhere("nodes", ITEM, { deadline: day(16) });
+    s.requests[0].lose();
+    expect(await verdict(s, run)).toBe(false);
+  });
+
+  it("an all-day entry on the day of a timed deadline is later than it, a timed one before it is not", async () => {
+    for (const [allDay, kept] of [[true, false], [false, true]] as const) {
+      const s = await setup();
+      const at = { deadline: day(16) + 15 * 3_600_000, deadlineAllDay: false };
+      const run = settle(
+        s.store.updateNode(ITEM, at, { pull: { nodes: [{ id: SUB, ...at }], bits: [{ id: TASK, ...at }], chunks: [{ id: STEP, time: at.deadline, timeAllDay: false }] } }),
+      );
+      s.requests[0].commit();
+      s.elsewhere("chunks", STEP, { time: day(16), time_all_day: allDay });
+      s.requests[0].lose();
+      expect(await verdict(s, run), `all day: ${allDay}`).toBe(kept);
+    }
+  });
+
+  it("an item left without a date reads as not kept, in a call that did not name one too", async () => {
+    const s = await setup();
+    const run = settle(s.store.updateNode(ITEM, { title: "Item" }, { pull: PULL }));
+    s.elsewhere("nodes", ITEM, { deadline: null });
+    s.requests[0].lose();
+    expect(await verdict(s, run)).toBe(false);
+  });
+
+  it("judges by the time on the deadline's own day", async () => {
+    for (const [hour, kept] of [[15, true], [16, false]] as const) {
+      const s = await setup();
+      const at = { deadline: day(16) + 15 * 3_600_000, deadlineAllDay: false };
+      const run = settle(s.store.updateNode(ITEM, at, { pull: { bits: [{ id: TASK, ...at }] } }));
+      s.elsewhere("nodes", ITEM, { deadline: at.deadline, deadline_all_day: false });
+      s.elsewhere("bits", TASK, { deadline: day(16) + hour * 3_600_000, deadline_all_day: false });
+      s.requests[0].lose();
+      expect(await verdict(s, run), `${hour}:00`).toBe(kept);
+    }
+  });
+
+  it("a task's own save is judged by its named steps", async () => {
+    for (const [values, kept] of [[{}, false], [{ status: "complete" }, true], [{ time: null }, true]] as const) {
+      const s = await setup();
+      const run = settle(s.store.updateBit(TASK, TO16, { pull: { chunks: PULL.chunks } }));
+      s.elsewhere("bits", TASK, { deadline: day(16) });
+      s.elsewhere("chunks", STEP, values);
+      s.requests[0].lose();
+      expect(await verdict(s, run)).toBe(kept);
+    }
+  });
+
+  it("a second pull that is lost right after a first one committed late is not kept by the first one's changes", async () => {
+    vi.useFakeTimers();
+    const s = await setup({ requestTimeoutMs: 1_000 });
+    const answer = s.fetchSnapshot.getMockImplementation()!;
+    s.fetchSnapshot.mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      return answer();
+    });
+    void settle(s.store.updateNode(ITEM, TO16, { pull: { nodes: PULL.nodes } }));
+    const second = settle(s.store.updateNode(ITEM, TO16, { pull: { nodes: PULL.nodes, bits: PULL.bits } }));
+    await vi.advanceTimersByTimeAsync(1_100);
+    s.requests[0].answer();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(s.requests).toHaveLength(2);
+    s.requests[1].lose();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(((await second) as WriteOutcomeUnknownError).kept).toBe(false);
+    expect(s.shown()).toMatchObject({ item: day(16), sub: day(16), task: day(22) });
+    expect(s.reportFailure).toHaveBeenCalledTimes(1);
   });
 
   it("never written: not kept, told once", async () => {
@@ -361,7 +510,7 @@ describe("an unknown outcome", () => {
       expect(s.shown()).toEqual({ ...BEFORE, item: day(16) });
     });
 
-    it("never written, and another tab changed an entry only: not kept, since the item's version did not move", async () => {
+    it("never written, and another tab changed an entry only: not kept, since the entries are still late", async () => {
       const s = await already();
       const run = settle(pullAll(s.store));
       s.elsewhere("bits", TASK, { title: "Elsewhere" });
@@ -369,7 +518,7 @@ describe("an unknown outcome", () => {
       expect(await verdict(s, run)).toBe(false);
     });
 
-    it("never written, and the item renamed in another tab: not kept, since no entry moved", async () => {
+    it("never written, and the item renamed in another tab: not kept, since the entries are still late", async () => {
       const s = await already();
       const run = settle(pullAll(s.store));
       s.elsewhere("nodes", ITEM, { title: "Elsewhere" });
@@ -378,10 +527,11 @@ describe("an unknown outcome", () => {
     });
   });
 
-  it("never written, and another tab gave the item the same deadline: not kept", async () => {
+  it("never written, and another tab gave the item the same deadline and renamed an entry: not kept", async () => {
     const s = await setup();
     const run = settle(pullAll(s.store));
     s.elsewhere("nodes", ITEM, { deadline: day(16) });
+    s.elsewhere("bits", TASK, { title: "Elsewhere" });
     s.requests[0].lose();
     expect(await verdict(s, run)).toBe(false);
     expect(s.reportFailure).toHaveBeenCalledTimes(1);
@@ -394,20 +544,6 @@ describe("an unknown outcome", () => {
     s.elsewhere("bits", TASK, { title: "Elsewhere" });
     s.requests[0].lose();
     expect(await verdict(s, run)).toBe(false);
-  });
-
-  it("is judged from the rows as they were when the request left, not when it was queued", async () => {
-    const s = await setup();
-    s.elsewhere("nodes", ITEM, { deadline: day(16) });
-    await s.snapshot.refetch();
-    const earlier = [s.store.updateNode(ITEM, { title: "x" }), s.store.updateBit(TASK, { title: "x" })];
-    const run = settle(pullAll(s.store));
-    s.requests[0].answer();
-    s.requests[1].answer();
-    await Promise.all(earlier);
-    await flush();
-    s.requests[2].lose();
-    expect(((await run) as WriteOutcomeUnknownError).kept).toBe(false);
   });
 
   it("still open when the refetch answers: not known, nothing told; the late answer's refetch brings everything", async () => {

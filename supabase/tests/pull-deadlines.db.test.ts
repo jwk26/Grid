@@ -410,14 +410,25 @@ describe("update_node: p_pull", () => {
         chunks: pick("chunks", ["C"]).map((row) => step(row.id as string, day(16))),
       };
       expect([pull.nodes.length, pull.bits.length, pull.chunks.length]).toEqual([484, 2310, 4620]);
+      // The yardstick: a plain write of the same rows, so that a busy machine slows both.
+      const plain = await owner(async () => {
+        await db.query("savepoint plain");
+        const begin = performance.now();
+        await sql(db, `update app.nodes set mtime = 2 where user_id = $1; update app.bits set mtime = 2 where user_id = $1;
+                       update app.chunks set time = 2 where user_id = $1`, [user.id]);
+        const spent = performance.now() - begin;
+        await db.query("rollback to savepoint plain");
+        return spent;
+      });
       const start = performance.now();
       const e = await updateNode(db, i.r, TO16, pull);
       const took = performance.now() - start;
-      console.info(`a pull of 7,414 records took ${Math.round(took)} ms`);
+      console.info(`a pull of 7,414 records took ${Math.round(took)} ms, a plain write of them ${Math.round(plain)} ms`);
       expect(e.status).toBe("applied");
       expect(idsOf(e, "chunks")).toHaveLength(4620);
       expect((e.changes.bits?.upserted ?? []).filter((row) => row.deadline === day(16) && row.version === 2)).toHaveLength(2310);
-      expect(took).toBeLessThan(5_000);
+      // 9 to 14 times as long, on a quiet and on a busy machine; joined row by row it was about 60.
+      expect(took / plain).toBeLessThan(40);
     });
   }, 60_000);
 });
