@@ -36,6 +36,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   store.updateNode.mockResolvedValue(undefined);
   store.updateBit.mockResolvedValue(undefined);
+  store.getGridOccupancy.mockResolvedValue(new Set());
 });
 
 describe("useDnd write failures", () => {
@@ -70,6 +71,20 @@ describe("useDnd write failures", () => {
 
     expect(store.updateNode).not.toHaveBeenCalled();
     expect(store.updateBit).not.toHaveBeenCalled();
+  });
+
+  it.each(["node", "bit"] as const)("writes nothing when a %s is dropped on a cell that holds another item", async (type) => {
+    store.getGridOccupancy.mockResolvedValueOnce(new Set(["1,1", "3,3"]));
+    const { result } = renderHook(() => useDnd());
+
+    await act(async () => {
+      await result.current.handleDragEnd(dragEnd({ ...node, type }, cellDrop));
+    });
+
+    expect(store.getGridOccupancy).toHaveBeenCalledWith(null);
+    expect(store.updateNode).not.toHaveBeenCalled();
+    expect(store.updateBit).not.toHaveBeenCalled();
+    expect(showToast).not.toHaveBeenCalled();
   });
 
   it("still throws an error nobody reported", async () => {

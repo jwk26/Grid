@@ -611,7 +611,8 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   card is dragged the arrow keys move the drag, one cell for a press and never
   past an edge, and the roving focus stands aside; `Space` drops, as `Enter`
   and `Tab` do; a drop on a taken cell does what it does by mouse, a Node asking
-  "Move into …?" and a Bit's cell refusing the move (user, 2026-12-23); `Esc`
+  "Move into …?" and a Bit's cell refusing the move (user, 2026-12-23), so the card goes back at
+  once, with no write and no toast; `Esc`
   cancels the drag only, and so do a press by pointer, which then does what it
   does (a toast lets it through, as during any drag), the focus going to another
   element (`Alt+T`; it then comes back to the card, and a second `Alt+T` reaches

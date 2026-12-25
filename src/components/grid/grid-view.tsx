@@ -112,6 +112,12 @@ function GridDropCell({
   );
 }
 
+/**
+ * The id a card is registered under for a drag. A refused move shows the card in both cells for a moment, and the
+ * library keeps one card for each id: the one that fades out has its own, or it would take the other's with it.
+ */
+const dragIdOf = (itemId: string, isPresent: boolean): string => `${isPresent ? "draggable" : "leaving"}-${itemId}`;
+
 function DraggableNodeCard({
   agingState,
   node,
@@ -126,8 +132,9 @@ function DraggableNodeCard({
   onEnter: () => void;
 }) {
   const tabIndex = useStopTabIndex(node);
+  const isPresent = useIsPresent();
   const { attributes, isDragging, listeners, setNodeRef: setDragNodeRef, transform } = useDraggable({
-    id: `draggable-${node.id}`,
+    id: dragIdOf(node.id, isPresent),
     data: {
       id: node.id,
       type: "node",
@@ -137,7 +144,8 @@ function DraggableNodeCard({
     },
   });
   const { setNodeRef: setDropNodeRef } = useDroppable({
-    id: getGridNodeDropId(node.id),
+    id: isPresent ? getGridNodeDropId(node.id) : dragIdOf(node.id, false),
+    disabled: !isPresent,
     data: {
       kind: "grid-node-drop",
       targetNodeId: node.id,
@@ -196,8 +204,9 @@ function DraggableBitCard({
   // A Bit whose promotion waits for its answer stays in its cell.
   const busy = useIsPromoting(bit.id);
   const tabIndex = useStopTabIndex(bit);
+  const isPresent = useIsPresent();
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
-    id: `draggable-${bit.id}`,
+    id: dragIdOf(bit.id, isPresent),
     disabled: busy,
     data: {
       id: bit.id,
