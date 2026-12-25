@@ -27,9 +27,9 @@ Baseline gate (2026-12-26, `origin/main` `a30ac228`, app lane): `git diff --chec
 ## Task 309 — The comparison maps' days, and a project on Home with a deadline
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 309 acceptance. The prepared window is at `http://localhost:3000/`, 1920×960, a new demo guest in Korean, no forced state; the hold file is taken for it
-- Open: mi-3, mi-4 (both proposed for the Calendar phase)
+- Status: Awaiting User Decision
+- Next: the user's answer about the time of a dropped task or step (last Log entry), then acceptance. The prepared window (`http://localhost:3000/`, 1920×960, demo guest, Korean) is still open; the hold file is taken for it
+- Open: mi-3 to mi-6 (all proposed for the Calendar phase)
 
 ### Log
 - Work plan:
@@ -61,6 +61,9 @@ Baseline gate (2026-12-26, `origin/main` `a30ac228`, app lane): `git diff --chec
 - Decision: a project dropped on another day keeps its time; tasks and steps wait for the Calendar phase (user, 2026-12-26). Reflected in SPEC, `/calendar/weekly`.
 - mi-3 [Open] (medium, older, more visible with this task): on the monthly Calendar narrower than about 1370px a day's tiles run into the next day, and Sunday's "+N" is cut off — cause: `month-grid.tsx` draws up to four 24px tiles and the count without clipping or wrapping — fix: proposed for the Calendar phase, which redraws the month.
 - mi-4 [Open] (low, older): the week shows no time for a project, though SPEC has "time on right" — cause: `CompactNodeItem` and `PlacedNodeCard` in `day-column.tsx` draw none — fix: proposed for the Calendar phase.
+- mi-5 [Open] (medium, older; seen by the user): a project on the monthly Calendar is an icon without a name, by eye or on hover, so what is dragged cannot be told — cause: `DraggableNodeTile` in `month-grid.tsx` has its name for screen readers alone — fix: proposed for the Calendar phase. The day's list opens an item and is not a place to drag from (SPEC, `/calendar/monthly`): as designed.
+- mi-6 [Open] (medium, older; reproduced): an item of the Items pool dragged a little and let go inside the pool loses its date without a word — cause: the pool is the target that takes a date away, for what lies in it too (`items-pool.tsx`, `use-dnd.ts`) — fix: proposed for the Calendar phase.
+- Question (2026-12-26): the user saw that any drag in the week resets an item to 12:00. Reproduced for tasks and steps, also when let go on their own day; projects keep their time. Recommended: tasks and steps that have a time keep it, now and not in the Calendar phase. What is then later than its parent on that day is asked about (a step) or refused (a task), by the rules of today. An item without a date stays as it is until the Calendar phase.
 
 ### Checkpoint
 - Changed: the comparison tool's day step and its map; the create and edit windows; the Calendar's days, its drop of a project, the dot; SPEC, SCHEMA, the plan, deferred rows.
