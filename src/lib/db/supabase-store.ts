@@ -591,7 +591,8 @@ export function createSupabaseStore(
   // since the server may have left one as it was; but at least one must have changed, and a call that
   // was written always raised the item's version. Known limits, both only after a lost answer: a call
   // whose every entry was left, and unchanged since the request left, reads as not written; another
-  // write to the item and to an entry in between can read as this one.
+  // write to the item and to an entry that this tab had not read when the request left can read as
+  // this one (Phase 66 mi-2).
   const pullKept =
     (item: readonly PendingEffect[], pulled: readonly PendingEffect[], sentOn: () => AccountView | null) =>
     (current: AccountView): boolean => {

@@ -1447,7 +1447,7 @@ type WriteEnvelope<Result> = {
 - `rejection.code` names the rule: `account_limit`, `cell_taken`,
   `grid_full`, `not_found`, `invalid_target` (a move into a descendant, a Bit
   onto Home, a system-Node rule; for Nodes see Hook 8), `invalid_input` (a malformed
-  `p_reserved_cells`), `parent_inactive`, `deadline_exceeds_parent`,
+  `p_reserved_cells`; from Phase 66 a `p_pull` that Hook 2 refuses), `parent_inactive`, `deadline_exceeds_parent`,
   `account_deleting` (deletion fallback only), `account_missing`, and for
   the account backup `rate_limited`, `already_running`, `account_changed`
   and `unsupported_format` ([Account backup](#account-backup)); the

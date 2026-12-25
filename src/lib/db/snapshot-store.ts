@@ -249,8 +249,9 @@ export class UnknownOutcomeError extends Error {
 }
 
 // A rejection that depends on the server's current state: the client's snapshot was probably
-// behind, so the store refetches once after it. Not after account_limit or invalid_input, which
-// a refetch cannot change (SPEC Decision 19).
+// behind, so the store refetches once after it. Not after account_limit, which a refetch
+// cannot change, or invalid_input: a malformed argument, or a pull that no longer fits the item's
+// deadline, which brings the item's present row itself (SPEC Decision 19).
 const STATE_DEPENDENT_REJECTIONS = new Set([
   "not_found",
   "cell_taken",

@@ -25,9 +25,9 @@ Baseline gate (2026-12-26, `origin/main` `a30ac228`): `git diff --check` pass; `
 ## Task 307 — The deadlines inside, pulled in one call
 
 ### Current state
-- Status: In Progress
-- Next: Finish: the full gate, the app once in the agent's browser, the `expert` review
-- Open: mi-1
+- Status: Implemented, awaiting acceptance
+- Next: Task 307 acceptance
+- Open: mi-1, mi-2, mi-3
 
 ### Log
 - Work plan:
@@ -56,4 +56,18 @@ Baseline gate (2026-12-26, `origin/main` `a30ac228`): `git diff --check` pass; `
 - Stage 2 built: the option, the chains, the verdict, `updateChunk`'s report and the dead branch (31 of 42 new cases failed first). Thirteen defects each make a test fail, one of them after a case was added.
 - Review (`expert`, stage 1): one high finding, fixed: a later item without an entry, inside a sub-project without a date, counted as pulled, and the whole call ended in an error. No screen sends the list yet. Tests: the case itself, and 150 made-up trees compared with the rule written apart from the SQL. Three low notes: two SCHEMA sentences corrected; the time at full size is known on this Mac only.
 - Review (`expert`, stage 2): no Fix now; eight low notes. Fixed: two test gaps, a comment, the plan's and SPEC's sentences, the wording of Phase 62 mi-1. Left for the Checkpoint: two rare wrong verdicts after a lost answer, and an older one (a save that extends its parent does not wait on the parent's chain).
-- mi-1 [Open]: three app tests failed once in a full `pnpm test` while Phase 67 worked on the same Mac (load 20), and pass alone: `create-dialogs.test.tsx` "sends once from ⌘Enter in any field…", `hierarchy-explorer.test.tsx` "defines static reduced-motion parity…" (5 seconds passed), `leave-open-editor.test.tsx` "saves a typed title, and goes on by itself…" — cause: time limits on a loaded machine (unconfirmed); none reads what this task changes — fix: a full run on a quiet machine at Finish.
+- mi-1 [Open]: three app tests failed once in a full `pnpm test` while Phase 67 worked on the same Mac (load 20), and pass alone: `create-dialogs.test.tsx` "sends once from ⌘Enter in any field…", `hierarchy-explorer.test.tsx` "defines static reduced-motion parity…" (5 seconds passed), `leave-open-editor.test.tsx` "saves a typed title, and goes on by itself…" — cause: time limits on a loaded machine (unconfirmed); none reads what this task changes — fix: none; the full run at Finish passed (4,964). Proposed: close it as it is, as Phase 65 mi-12.
+- mi-2 [Open]: after a lost answer a pull can be judged wrongly (low, rare): written, but every named entry was left as this tab last read it, it reads as failed; never written, but another write gave the item the same deadline and changed a named entry, it reads as saved — cause: the verdict has only rows to go by, and the server may leave an entry; the screen ends on the server's rows either way — fix: a rule that looks at what is still later than the new deadline, a SCHEMA change. Proposed: defer to Phase 68 Task 317, the first caller.
+- mi-3 [Open]: a save that extends its parent does not wait on the parent's send chain, so it and a pull of that parent which does not name the item can reach the server in either order, and the last one wins (low, by reading, older than this task) — fix: name the parent's chain in such a save. Proposed: defer to Phase 68 Task 317.
+- Review (`expert`, Finish): no Fix now; six low notes. Four fixed (three comments, one SCHEMA line); two are mi-2 and, for the missing numbers, mi-2 and mi-3. Its own 400 made-up trees, `changes` included, agree with the SQL.
+
+### Checkpoint
+- Changed: migration `20261051000000_pull_inside.sql` (`update_node()`, `update_bit()`, eight internal functions), `src/lib/db/`, SCHEMA Hook 2, Locks and Result envelope, SPEC Write feel (`640887e5`, `9899c99c`, and the commit of this checkpoint).
+- Verified: the full gate: `pnpm test` 4,964, `pnpm test:db` 1,454, lint 0 errors (4 warnings, as before), typecheck, build, `check:edge`, `git diff --check`; 32 defects put in one at a time are each caught by a test; the app once in the agent's isolated browser: a task's date, a project's edit, a step dropped on the Calendar and cards moved send the same requests as before, no console error.
+- Please check: nothing on screen. To decide: acceptance; close mi-1; defer mi-2 and mi-3 to Phase 68.
+- Decided without asking: a named step also waits for writes to its task; `update_bit()` tries again when a restore replaced its rows while it waited, where it answered `not_found` — undo: none needed.
+- Unresolved: mi-1, mi-2, mi-3.
+- Findings not fixed: "an entry deleted for good in another tab stays on screen at its old date until the next refetch" (low; no row to send back).
+- Not checked: "The time for a full-size account (about 1.2 s per the ledger) is known on this Mac only, not on production." "Deadlock safety rests on reading the lock order and on two- and three-call tests, not on a load test." "`pull` has no caller in the app until Phase 68 […]. Real use of the option is therefore untested."
+- Lesson: every row of a hand-made test scene carried a deadline, so a rule that broke on a row without one passed 131 tests → compare the SQL with the same rule written apart, on made-up data that also holds the empty values.
+- Review: 1 an unnamed later item in a sub-project without a date breaks the whole call (high, fix now) → fixed (`640887e5`)

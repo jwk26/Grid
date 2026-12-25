@@ -272,7 +272,8 @@ export type CreateItemOption = ReportOption & Pick<ExtendParentOption, "extendPa
  * The deadlines inside that go along with an earlier one, in the same call (SCHEMA Hook 2,
  * scenario 2): each with its new date, which the caller works out, none later than the item's own
  * new deadline. Everything shows at once and is rolled back together. What another tab moved,
- * finished or deleted meanwhile is left as it is and is no error.
+ * finished or deleted meanwhile is left as it is and is no error. A call with a list names the
+ * item's deadline too, also when it does not change.
  */
 export type PullOption<List> = Readonly<{ pull?: List }>;
 
