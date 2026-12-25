@@ -190,3 +190,35 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Not checked: "the production build in a browser"; "a refused write … the moment in between"; "a computer that really slept"; "a time zone change while the app is open"; touch, and a keyboard drag over midnight.
 - Lesson: a colour moved to a new token came out transparent in the dev server until `.next/dev` was removed, as LEARNINGS (CSS / Tailwind) says; the class-name test passed meanwhile → read the computed colour once in the browser.
 - Review: stages 1 and 2 in the Log. Finish: nothing to fix now; 1 a check of a test that could not fail (low, note) → fixed | 2 a SPEC sentence too broad (low, note) → fixed | 3 mi-12 names half of the case (low, note) → fixed | the rest under Unresolved.
+
+## Task 311 — The Grid's ground and the project card
+
+### Current state
+- Status: In Progress
+- Next: stage 1, the ground
+- Open: mi-12 (its project card part)
+
+### Log
+- Work plan (can be thrown away; branch `phase-67/cards-night`):
+  - **Measured** on `grid/home` (1920, `-w1440`, `-w1152`, `/w1024`), `home-node-focus`, `project`, `project-aging-due`: lines, crosses, the three card sizes, marks, tint, check, aging, the lift.
+  - **Stage 1, the ground.** User looks at or decides: the user stage, once, at Finish.
+    - `grid-view.tsx`: the padding on an outer element; the host inside it carries the top and left line, so the quick-add field keeps its place by percent. No gap. Each cell draws its right and bottom line and its cross. The Grid stands in the screen-language boundary; the heading's fallback is `APP_NAME`. A right-click on the frame opens no menu.
+    - `grid-cell.tsx`: the minimum height goes; today's dashed target fills its cell until Task 313.
+    - `globals.css`, `parts.css`: `--grid-gap`, `--grid-inset` and the scoped `--grid-node-*` go; the fixed `--grid-node-*` stay for the Explorer's cards. The ring, the open cell and the field on the lines; `quick-add-width.ts` and the catalog's specimens lose the gap.
+  - **Stage 2, the project card.** Failing tests first. User looks at or decides: as above.
+    - `node-card.tsx`: one component, two presentations. On a Grid: a plain button as large as its cell, `ProjectIcon`, title, progress, the mark (`data-part="due"`, `data-urgency`), `data-done`, `data-aging`, the tint. In the Explorer: today's layout with the new icon and the mark, no progress, no finished look, no blink.
+    - One pure function gives what a card shows of its deadline and completion from the Node, its count and `now`. No count: a plain date, no urgency. Everything done: a plain date; the finished look below Home only.
+    - `useCardCounts()` is read once by `GridView` and once by the Explorer.
+    - The blink: `GridView` fixes, once per opened Grid and only when items and counts are both there, which cards blink. The whole list ends by time, and a card that unmounts leaves it, so one that turns urgent, moves, comes back or arrives later never blinks. No list under reduced motion.
+    - Opening: items of the first read do not grow in, though they come after the first drawing (tested with the real `motion`). Under reduced motion no growing, no blink, no lift. The lift moves the card's face, not its press area, over the next cells.
+    - `aging.ts`: no filter for a project; tokens for line, faces and dash. The task card keeps its filter.
+    - Two smaller forms by container queries on the cell (84 × 90, 56 × 72); in both the `…` has a ground of its own over the mark.
+    - `animations/`: the hover and drag scales go.
+  - **Stage 3, the tooltip.** Failing tests first. User looks at or decides: as above.
+    - `explorer-title-tooltip.tsx` becomes `cut-title-tooltip.tsx`, for both. On a Grid it opens by the pointer on the title and by the focus of the card's stop; it stays inside the window; silent in a drag, with the card's menu open and under a dialog layer (`isDialogLayerOpen`). It takes no pointer events: a click, press or right-click on it reaches the card under it.
+  - **Documents and maps, with the code:** DESIGN_TOKENS (token rows, "Responsive Grid Node Tokens", Motion Language, Node Card, Grid Cell); SPEC's sentences on the full-bleed Grid, the space between cells, the tooltip and the blink; the maps' selectors, labels and the scenes `home-w1440` and `-w1152`; deferred rows of Phase 60 mi-6, Phase 64 mi-3, Phase 57 mi-4.
+  - **Kept until its task:** the task card's look and its endless blinks (312), the drag's look and spoken words (313).
+  - **Verify.** The plan's list for this task, whole. Beside it: the Grid opened with counts held back, switched to another Grid during the blink, a card moved during it; 4 comparisons; the Ideas page before and after. App-lane gate; `expert` after stages 2 and 3 (medium) and at Finish (high). The hold file for each use of the database.
+  - Learnings: React Patterns, dnd-kit, CSS / Tailwind, Visual Verification, Accessibility, Testing.
+- Review (work plan): 1 the tooltip takes the presses meant for the neighbouring cards (medium, fix now) → in the plan; 2 "leaves the list when its animation ends" cannot keep a moved card from blinking (medium, fix now) → in the plan; notes → in the plan, but for two: "one `Esc` closes a focus-opened tooltip and hides the path together", "a screen reader hears neither 4/18 nor 마감지남" (SPEC sets the name) → the Checkpoint. "A moved card still shrinks at its origin and grows in at its target, as today" → stays, proposed for Task 313.
+- Decision: go-ahead on the work plan by the `expert`'s review, as the user ordered for this run (user, 2026-12-26).
