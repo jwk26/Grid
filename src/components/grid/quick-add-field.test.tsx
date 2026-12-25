@@ -262,6 +262,28 @@ describe("the width of the field", () => {
     expect(at(150)).toEqual([true, false]);
   });
 
+  it("does not fade the end that holds the caret", () => {
+    vi.spyOn(HTMLInputElement.prototype, "scrollWidth", "get").mockReturnValue(200);
+    vi.spyOn(HTMLInputElement.prototype, "clientWidth", "get").mockReturnValue(100);
+    // A letter is 10 wide.
+    Range.prototype.getBoundingClientRect = function () {
+      return { width: this.toString().length * 10 } as DOMRect;
+    };
+    openAt(5, 1);
+    type("a".repeat(20));
+    input().scrollLeft = 50;
+    // React follows no caret while the button is down.
+    fireEvent.mouseUp(input());
+    const at = (caret: number) => {
+      input().setSelectionRange(caret, caret);
+      fireEvent.keyUp(input(), { key: "ArrowRight" });
+      return [input().hasAttribute("data-scrolled"), input().hasAttribute("data-more")];
+    };
+    // The last two are out of view: scrolled by the wheel.
+    expect([5, 6, 7, 10, 13, 14, 15, 2, 19].map((caret) => at(caret))).toEqual([[false, true], [false, true], [true, true], [true, true], [true, true], [true, false], [true, false], [true, true], [true, true]]);
+    delete (Range.prototype as Partial<Range>).getBoundingClientRect;
+  });
+
   it("measures the right end again when the field's width changes", () => {
     let resize = () => {};
     vi.stubGlobal("ResizeObserver", class { constructor(read: () => void) { resize = read; } observe() {} disconnect() {} });
@@ -321,6 +343,45 @@ describe("creating from the field", () => {
     act(() => screen.getByText("outside").focus());
     act(() => onPlaced({ x: 7, y: 1 }));
     expect(screen.getByText("outside")).toHaveFocus();
+  });
+
+  it("a cell refused as taken gives the focus on to the next one, unless the user has moved it, back to the typed cell too", () => {
+    for (const isMoved of [false, true]) {
+      state.bits = [];
+      const { rerender } = openAt(5, 1, "p");
+      type("a");
+      pressEnter(input(), "plain");
+      const onPlaced = createItem.mock.lastCall?.[1] as Placed;
+      act(() => onPlaced({ x: 6, y: 1 }));
+      state.bits = [bit({ id: "new", x: 6, y: 1 })];
+      rerender(view("p"));
+      if (isMoved) act(() => cell(5, 1).focus());
+      state.bits = [];
+      rerender(view("p"));
+      act(() => onPlaced({ x: 7, y: 1 }));
+      const goal = cell(isMoved ? 5 : 7, 1);
+      expect(goal.contains(document.activeElement)).toBe(true);
+      // Its new cell is spoken for until the card is there.
+      act(() => cell(7, 1).focus());
+      fireEvent.keyDown(cell(7, 1), { key: "Enter" });
+      expect(field()).toBeNull();
+      cleanup();
+    }
+  });
+
+  it("a second placing takes the focus that the card took away with it, but no focus the user gave up before", () => {
+    for (const isGivenUp of [false, true]) {
+      openAt(5, 1);
+      type("a");
+      pressEnter(input(), "plain");
+      const onPlaced = createItem.mock.lastCall?.[1] as Placed;
+      if (isGivenUp) act(() => screen.getByText("outside").focus());
+      act(() => onPlaced({ x: 5, y: 1 }));
+      act(() => (document.activeElement as HTMLElement).blur());
+      act(() => onPlaced({ x: 6, y: 1 }));
+      expect(isGivenUp ? document.body : cell(6, 1)).toHaveFocus();
+      cleanup();
+    }
   });
 
   it.each([["", null], ["   ", null], ["a".repeat(101), null], ["a".repeat(201), "p"]])("%j is not sent and stays", (text, parentId) => {

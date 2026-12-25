@@ -759,7 +759,10 @@ a Node's Grid).
   cell; if something took it meanwhile, in the nearest empty one. From Phase 67 that holds
   for a cell that another tab took and this one did not know of: when the server refuses
   the create because the cell is taken, the account is read again and the create is sent
-  once more, into the nearest empty cell; a second refusal is a failure. Nothing is sent
+  once more, into the nearest empty cell; a second refusal is a failure, and so is a read
+  that fails. The same holds for the create window opened from a cell's menu. It is not sent
+  again when the cell turns out to hold an item of the same kind and title, which an earlier
+  create that did not settle can have made. Nothing is sent
   again after an unknown outcome. No deadline
   and no priority.
 - **Default look** (mockup DECISION, user 2026-11-24): a project gets the icon
@@ -781,7 +784,7 @@ a Node's Grid).
   again; where one cell is narrower than what stands beside the text (a window
   about 1024px wide) it opens two cells wide when the next one is free. It stops before a cell that holds an item and at the Grid's edge; more
   text scrolls inside it, faded at each end where more text lies (the right end from
-  Phase 67, Phase 65 mi-11). The task is stored in its one cell; from Phase 67 its card is
+  Phase 67, Phase 65 mi-11), but not at an end where the caret stands. The task is stored in its one cell; from Phase 67 its card is
   as wide as its content needs, by the same rule
   ([Grid cards](#grid-cards-from-phase-67), Width).
 - **`Enter`** creates; on an empty field it does nothing, and during Hangul
@@ -2851,7 +2854,8 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   leaving a page has the toast that names its place, even when the answer comes before the
   new page is drawn (Phase 65 mi-9).
 
-  It appears when the server confirms the create. After an unknown outcome the
+  It appears when the server confirms the create, or, while a press is in progress, when that
+  has ended, since its click can lead to another page. After an unknown outcome the
   refetch decides (`WriteOutcomeUnknownError.kept`): `true`, this toast;
   `false`, the rolled-back create toast; unsettled (the read after it
   failed too, or could not decide), a warning that the save could not be
@@ -2861,7 +2865,8 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   informs only (4 seconds, a repeat shows the newest name). One with a button
   keeps its own item, so it never merges, and stays 6 seconds with no line
   timer, since nothing is lost when it goes. The Inbox placements, promotion and the demo
-  seed raise none. A create attempt while offline raises one offline toast, never two.
+  seed raise none. A create attempt while offline raises one offline toast, never two;
+  one that goes offline before it is sent once more (Quick add, "What it makes") also has the toast that names its title.
   Every toast a create raises, from a dialog too, is in the device language.
 - **Moved toast** (from Phase 65): a task that its edit window moved to another
   project leaves the Grid in view, so a toast names it and the project, with 열기
@@ -3450,6 +3455,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/layout/account-button.tsx` *(Phase 47)*, `account-modal.tsx` *(Phase 48)* | Sidebar account icon with the connection badge; the guest and account modal |
 | `src/components/layout/backup-button.tsx`, `backup-dialog.tsx` *(Phase 52)*; `restoring-screen.tsx` *(Phase 53)*; `deletion-grace-dialog.tsx` *(Phase 54)* | The sidebar `Backup` button with its status dot and running motion, its guest and account dialog, the restoring screen, and the deletion-grace dialog ([Account backup](#account-backup)) |
 | `src/lib/feedback/toast.tsx` *(Phase 47; `.tsx` from Phase 57)* | Shared toast helper: kinds, counted bursts, timing (F13, F14); raises the toast part through `sonner`'s `toast.custom()`, in the caller's language (`showToast` English, `showToastIn`) (Task 282); toasts with an action, followed by one id through Undoing, replacement and close (`showActionToast`, `setToastUndoing`, `replaceToast`, `closeToast`; Task 285); one toast for each sentence (`showNamedToast`; Task 314) |
+| `src/instrumentation-client.ts` *(Phase 67)* | Next's hook at the start of a page change: notes the page asked for, so that a create toast knows a Grid that is being left (`gridInView()`, `src/lib/open-item.ts`) (Task 314) |
 | `src/lib/feedback/toast-stack.ts` *(Phase 60)* | Whether an event's target is in the toast stack, for a surface that closes on a press outside itself (Task 285) |
 | `src/lib/feedback/toast-pause.ts` *(Phase 60)* | Whether the toasts' time stands still (pointer, focus, hidden tab), read by the helper's clock and the line timer (F14; Task 285) |
 | `src/lib/feedback/write-failure-toast.ts`, `create-refusal.ts`, `offline-write.ts` *(Phase 47)* | The rolled-back write toast; a create or edit dialog's inline refusal line; the offline write-attempt toast and `blockedWhileOffline()` for write entries outside `send()` (F18) |

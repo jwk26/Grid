@@ -31,6 +31,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
+| 314 | [proposal] The end of the quick-add field where the caret stands does not fade, the left end included: the fade hid the caret | Home, an empty cell, a long title, then the arrow keys | `caretOf` and its two uses in `quick-add-field.tsx`, one clause in SPEC |
 
 ## Task 309 — The comparison maps' days, and a project on Home with a deadline
 
@@ -101,7 +102,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 
 ### Current state
 - Status: In Progress
-- Next: stage 2, failing tests first (stage 1 is committed; its screen checks come with stage 2's)
+- Next: the Finish review and its fixes (the app-lane gate passed)
 - Open: none
 
 ### Log
@@ -122,3 +123,6 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Review (work plan): 1 a stale note of the page asked for (medium, fix now) → Next's hook; 2 a second item after an unsettled create (medium, fix now) → the same-title guard; 3 a left account told (medium, fix now) → the epoch first; 4 equal toasts pile up (medium, fix now) → renewed; 5 and 6 two browser checks that prove nothing (medium, fix now) → changed; notes → in the plan; "a pasted text of thousands of characters makes a very tall toast" (low) → open.
 - Decision: go-ahead on the work plan, with the renewed toast of an equal refusal as an exception in SPEC (user, 2026-12-26).
 - Review (stage 1): nothing to fix now; notes (all low): a renewed toast was still the first to be pushed out → fixed; three documents without the exception → fixed; "A restore in another tab can still name the title" (by reading; it goes when the account is entered again) → open; "The tests simulate both sides of the new rule" → open, the browser check drives the real ones; "An equal refusal gives no new sign" and "Failed creates now push out other toasts sooner" → as decided; "the caret in the new right fade" → checked on screen.
+- Review (stage 2): nothing to fix now; notes (all low): the React Compiler skipped `QuickAdd` for one operator → fixed; SPEC lines for the guard, the failed read, the two toasts offline and the held press → written; "between the refusal and the second placing, the first cell can be opened again", "the second placing can land under a field the user has just opened", "nothing shows during that wait", "the same-title guard holds for one press only" (older), "`gridOnScreen()` has the same fault you fixed for the toast" in `use-open-item.ts` (older) → open; "no test joins the parts" → the browser check does.
+- Work plan corrected: `arriving` does not hold until the outcome, since an older rule frees the cell once its card has moved away; the second placing sets it again.
+- Verified on screen: each acceptance line with two tabs, two requests with different ids for a taken cell from quick add and from the create window, the focus on the new cell; a fast, a slow and a held press; a syllable in progress and the open question when the project goes; an expired session, which tells nothing; the launcher; `×` over an open field; English at 1024×768 with forced colours and reduced motion. A caret at a faded end could not be seen → the end with the caret does not fade.

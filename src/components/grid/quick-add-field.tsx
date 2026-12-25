@@ -31,7 +31,7 @@ import { isInToastStack } from "@/lib/feedback/toast-stack";
 import { gridCell, isFocusFree, type PageCell } from "@/lib/grid-stop";
 import { guardSubmitEnter, isImeComposing } from "@/lib/locale/composition";
 import { gridOnScreen } from "@/lib/open-item";
-import { PRESS_ENDS, swallowPress, whenPressEnds } from "@/lib/press";
+import { swallowPress, watchPresses, whenPressIsOver } from "@/lib/press";
 import {
   dropQuickAdd,
   endQuickAdd,
@@ -73,8 +73,6 @@ function emptyCellOf(target: EventTarget | null): string | null {
   return cell?.dataset.gridStop === "" ? (cell.dataset.gridCell ?? null) : null;
 }
 
-let isPressed = false;
-
 /**
  * The Grid's `onClick` that opens the field. The press decides: it began on that same empty cell, by the main
  * button, with no menu, dialog or field open. It is read before any of them hears it and goes, and it is what
@@ -86,11 +84,11 @@ export function useQuickAddPress(page: string) {
   useEffect(() => {
     const until = new AbortController();
     const during = { capture: true, signal: until.signal };
+    watchPresses(until.signal);
     window.addEventListener(
       "pointerdown",
       (event) => {
         const { target, button, isPrimary, ctrlKey } = event;
-        isPressed = true;
         const isFieldOpen = useQuickAddStore.getState().open !== null;
         const isOurs = !isFieldOpen && isPrimary && button === 0 && !(ctrlKey && isMac()) && !isDialogLayerOpen();
         pressed.current = isOurs ? emptyCellOf(target) : null;
@@ -98,7 +96,6 @@ export function useQuickAddPress(page: string) {
       },
       during,
     );
-    for (const type of PRESS_ENDS) window.addEventListener(type, () => (isPressed = false), during);
     // Assistive technology clicks without a press.
     window.addEventListener(
       "click",
@@ -112,10 +109,7 @@ export function useQuickAddPress(page: string) {
       },
       during,
     );
-    return () => {
-      isPressed = false;
-      until.abort();
-    };
+    return () => until.abort();
   }, []);
 
   return ({ target, detail, currentTarget }: MouseEvent<HTMLElement>) => {
@@ -167,7 +161,7 @@ async function isCellFree(cell: PageCell, readOccupancy: ReadOccupancy): Promise
 async function returnField(cell: PageCell, title: string, madeIn: number, readOccupancy: ReadOccupancy): Promise<void> {
   if (!(await isCellFree(cell, readOccupancy))) return;
   // The press that left the field would leave this one too with its click.
-  await whenPressEnds(() => isPressed);
+  await whenPressIsOver();
   const isFree =
     visit === madeIn &&
     gridOnScreen() === quickAddParent(cell) &&
@@ -215,15 +209,23 @@ export function QuickAdd({ parentId, isTaken }: QuickAddProps) {
       const cell = { page, x, y };
       const parentId = quickAddParent(cell);
       const madeIn = currentVisit();
+      // Where the item is on its way to: another cell when something has taken this one, once more after a refusal.
+      let goal = cell;
+      let isFollowed = true;
       arriving = cell;
       const onPlaced = (at: { x: number; y: number }) => {
-        // Something may have taken the cell: the focus goes with the item, unless it has left that cell.
-        if (gridCell(cell)?.contains(document.activeElement)) focusCell({ page, x: at.x, y: at.y });
+        const before = goal;
+        goal = { page, x: at.x, y: at.y };
+        // The first card may have been there already, which ended its wait.
+        if (arriving === before || arriving === null) arriving = goal;
+        // The focus goes with the item, unless it has left that cell; the card that a refusal took away drops it.
+        isFollowed = isFollowed && (gridCell(before)?.contains(document.activeElement) === true || (before !== cell && isFocusFree()));
+        if (isFollowed) focusCell(goal);
       };
       const at = { title, cell: { x, y } };
       const request = parentId === null ? ({ ...at, kind: "node", parentId } as const) : ({ ...at, kind: "bit", parentId } as const);
       void createItem(request, onPlaced).then((result) => {
-        if (arriving === cell) arriving = null;
+        if (arriving === goal) arriving = null;
         if (result.outcome !== "created" && tellFailure(result, title)) void returnField(cell, title, madeIn, getGridOccupancy);
       });
     });
@@ -296,6 +298,23 @@ function QuickAddQuestion({ cell }: { cell: PageCell | null }) {
   );
 }
 
+/** As wide as the fade (`--quickadd-fade`) and the caret. */
+const CARET_ROOM = 16;
+
+/** How far into its text the caret stands, read from the hidden copy that measures it; `NaN` when it cannot be. */
+function caretOf(input: HTMLInputElement, measure: HTMLElement | null): number {
+  const { selectionStart, selectionEnd, selectionDirection } = input;
+  const at = (selectionDirection === "backward" ? selectionStart : selectionEnd) ?? 0;
+  if (at === 0) return 0;
+  const text = measure?.firstChild;
+  // The copy is drawn with the text, a moment after it was typed.
+  if (!(text instanceof Text) || text.length < at) return NaN;
+  const range = document.createRange();
+  range.setStart(text, 0);
+  range.setEnd(text, at);
+  return range.getBoundingClientRect?.().width ?? NaN;
+}
+
 type QuickAddFieldProps = {
   field: OpenField;
   /** Whether that column of the field's row holds an item. */
@@ -355,9 +374,14 @@ function QuickAddField({ field: cell, isTaken }: QuickAddFieldProps) {
     const input = inputRef.current;
     if (input === null) return;
     const { scrollLeft, clientWidth, scrollWidth, value } = input;
-    const left = scrollLeft > 0;
+    // The fade would take the caret with it: an end that holds it does not fade.
+    const caret = caretOf(input, measureRef.current) - scrollLeft;
+    const edge = Math.min(CARET_ROOM, clientWidth / 4);
+    // Scrolled out of view, it needs no room; a pixel more for the rounding.
+    const isSeen = caret >= -1 && caret <= clientWidth + 1;
+    const left = scrollLeft > 0 && !(isSeen && caret < edge);
     // Widths are rounded, and a placeholder is not the user's text.
-    const right = value !== "" && scrollLeft + clientWidth < scrollWidth - 1;
+    const right = value !== "" && scrollLeft + clientWidth < scrollWidth - 1 && !(isSeen && caret > clientWidth - edge);
     setBeyond((now) => (now.left === left && now.right === right ? now : { left, right }));
   }, []);
   useLayoutEffect(readEnds, [readEnds, text, cells, sizes]);
@@ -438,6 +462,7 @@ function QuickAddField({ field: cell, isTaken }: QuickAddFieldProps) {
         enterKeyHint="done"
         onChange={(event) => changeQuickAdd({ text: event.target.value })}
         onScroll={readEnds}
+        onSelect={readEnds}
         placeholder={name}
         spellCheck={false}
         type="text"

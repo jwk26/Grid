@@ -61,6 +61,23 @@ const CLICK_MS = 50;
 /** A menu too: the browser's own may take the `pointerup`. */
 export const PRESS_ENDS = ["pointerup", "pointercancel", "contextmenu"] as const;
 
+let over: Promise<void> | null = null;
+
+/** Follows the presses anywhere on the page until `signal` ends it. */
+export function watchPresses(signal: AbortSignal): void {
+  const follow = () => {
+    const mine = whenPressEnds(() => true).then(() => {
+      if (over === mine) over = null;
+    });
+    over = mine;
+  };
+  window.addEventListener("pointerdown", follow, { capture: true, signal });
+  signal.addEventListener("abort", () => (over = null));
+}
+
+/** Waits for the press in progress and what its click does; where presses are not watched, for nothing. */
+export const whenPressIsOver = (): Promise<void> => over ?? Promise.resolve();
+
 /** Waits until no press is in progress, its click included. */
 export function whenPressEnds(isPressed: () => boolean): Promise<void> {
   return new Promise((resolve) => {
