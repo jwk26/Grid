@@ -28,7 +28,7 @@ Baseline gate (2026-12-26, `origin/main` `a30ac228`, app lane): `git diff --chec
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: `/advise 309`, then Task 309 acceptance. The prepared window (`http://localhost:3000/`, 1920×960, demo guest, Korean) is still open; the hold file is taken for it
+- Next: `/advise 309`, then Task 309 acceptance. The window is closed and the hold file let go (2026-12-26): a check that needs the database takes the file and seeds again
 - Open: mi-7 (mi-3 to mi-6 deferred)
 
 ### Log
