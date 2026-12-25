@@ -480,7 +480,7 @@
   }
 
   /* On the tinted cell of a project past its deadline, its ground has the tint too. */
-  [data-slot="project-card"][data-urgency="overdue"] ~ [data-part="more"] {
+  [data-slot="project-card"][data-urgency="overdue"] ~ [data-part="more"]:not(:hover, [data-pressed]) {
     background-image: linear-gradient(var(--more-tint, transparent) 0 0);
   }
 
@@ -1567,16 +1567,25 @@
     }
   }
 
-  [data-slot="project-card-face"] > [data-slot="project-icon"] {
-    flex: none;
-    width: var(--card-icon-size);
-    height: var(--card-icon-size);
+  /* In a low cell the drawing gives way, never the text; before it only the space under the title does. */
+  [data-slot="project-card-drawing"] {
+    position: relative;
+    flex: 0 1 var(--card-icon-size);
+    min-height: 0;
+    aspect-ratio: 1;
+  }
+
+  [data-slot="project-card-drawing"] > [data-slot="project-icon"] {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   /* Its box may be a little lower than its line; only its ends are cut. */
   [data-slot="project-card-face"] > [data-triage-role="explorer-card-title"] {
+    flex: 0 1000 var(--card-title-leading);
     max-width: 100%;
-    min-height: 0;
+    min-height: var(--card-title-min-height);
     overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1603,10 +1612,10 @@
     }
   }
 
-  [data-slot="project-card-face"] > [data-part="check"] {
+  [data-slot="project-card-drawing"] > [data-part="check"] {
     position: absolute;
-    top: var(--card-check-top);
-    left: calc(50% + var(--card-check-left));
+    bottom: var(--card-check-bottom);
+    left: var(--card-check-left);
     display: grid;
     place-items: center;
     width: var(--card-check-size);
@@ -1616,7 +1625,7 @@
     background-color: hsl(var(--success-fill));
   }
 
-  [data-slot="project-card-face"] > [data-part="check"] > svg {
+  [data-slot="project-card-drawing"] > [data-part="check"] > svg {
     width: var(--card-check-icon-size);
     height: var(--card-check-icon-size);
     stroke-width: 3.5;

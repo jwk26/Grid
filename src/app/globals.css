@@ -158,12 +158,12 @@
      `.grid-cell-container`. */
   --card-padding: 22px 4px 6px; --card-gap: 1px;
   --card-icon-size: 50px;
-  --card-title-size: 12px; --card-title-leading: 15.6px; --card-title-weight: 500;
+  --card-title-size: 12px; --card-title-leading: 15.6px; --card-title-min-height: 12.2px; --card-title-weight: 500;
   --card-progress-size: 10px; --card-progress-weight: 500;
   --card-lift: -2px;
   --card-lift-shadow: drop-shadow(0 6px 8px rgb(0 0 0 / 0.16));
   --card-check-size: 19px; --card-check-icon-size: 11px;
-  --card-check-top: 47px; --card-check-left: 14px; /* from the middle of the card */
+  --card-check-left: 78%; --card-check-bottom: 12%; /* of the drawing, which gives way in a low cell */
   --due-mark-top: 5px; --due-mark-left: 8px;
   --due-mark-height: 15px; --due-mark-padding: 5px;
   --due-mark-size: 9.5px; --due-mark-weight: 600; --due-mark-urgent-weight: 700; --due-mark-spacing: 0.02em;
@@ -734,10 +734,10 @@
   .grid-cell-container > * {
     --card-padding: 18px 3px 4px;
     --card-icon-size: 28px;
-    --card-title-size: 10.5px; --card-title-leading: 13.65px;
+    --card-title-size: 10.5px; --card-title-leading: 13.65px; --card-title-min-height: 13.65px;
     --card-progress-size: 9px;
     --card-check-size: 14px; --card-check-icon-size: 9px;
-    --card-check-top: 32px; --card-check-left: 10px;
+    --card-check-left: 87%; --card-check-bottom: 0%;
     --due-mark-top: 4px; --due-mark-left: 4px;
     --due-mark-height: 13px; --due-mark-padding: 4px;
     --due-mark-size: 8.5px;
@@ -751,9 +751,9 @@
   .grid-cell-container > * {
     --card-padding: 17px 2px 3px;
     --card-icon-size: 20px;
-    --card-title-size: 10px; --card-title-leading: 13px;
+    --card-title-size: 10px; --card-title-leading: 13px; --card-title-min-height: 13px;
     --card-check-size: 12px; --card-check-icon-size: 8px;
-    --card-check-top: 26px; --card-check-left: 5px;
+    --card-check-left: 75%; --card-check-bottom: -5%;
     --due-mark-top: 4.5px; --due-mark-left: 3px;
     --due-mark-height: 12px; --due-mark-padding: 3px;
     --due-mark-size: 8px;
@@ -2499,7 +2499,6 @@
   --triage-explorer-card-paper: hsl(var(--background));
   --triage-explorer-card-node-surface: hsl(var(--background));
   --triage-explorer-node-padding: 6px;
-  --triage-explorer-node-icon-size: 14px;
   --triage-explorer-node-title-size: 10px;
   --triage-explorer-folder-tab: 28%;
   --triage-explorer-folder-rise: 3px;
@@ -2541,7 +2540,6 @@
 }
 
 :root[data-color-theme="retro-mac"] [data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-node"] {
-  --triage-explorer-card-icon-color: currentColor;
   display: flex;
   align-items: center;
   gap: var(--triage-explorer-card-gap);
@@ -2617,11 +2615,6 @@
   line-height: 1.5;
   text-transform: uppercase;
   color: inherit;
-}
-
-:root[data-color-theme="retro-mac"] [data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-node"] [data-triage-role="explorer-card-icon"] {
-  width: var(--triage-explorer-node-icon-size);
-  height: var(--triage-explorer-node-icon-size);
 }
 
 :root[data-color-theme="retro-mac"] [data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-node"] [data-triage-role="explorer-card-title"] {
@@ -7212,10 +7205,6 @@
   inline-size: 32px;
   justify-content: center;
   padding: 0;
-}
-:root[data-color-theme="neumorphism"] [data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-node"] [data-triage-role="explorer-card-icon"] {
-  block-size: 16px;
-  inline-size: 16px;
 }
 :root[data-color-theme="neumorphism"] [data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-node"] [data-triage-role="explorer-card-title-slot"] {
   align-self: center;

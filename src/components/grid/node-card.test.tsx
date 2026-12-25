@@ -492,6 +492,57 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
       expect(count()).toBe(1);
     });
 
+    it("gives the focused card its title back once the pointer has left another's, but not after Esc", async () => {
+      render(<><OnGrid /><OnGrid /></>);
+      const [first, second] = screen.getAllByTestId("stop");
+      const titleOf = (card: HTMLElement) => card.querySelector('[data-triage-role="explorer-card-title"]')!;
+      const isOpen = (card: HTMLElement) => titleOf(card).getAttribute("data-state") !== "closed";
+      fireEvent.focus(first);
+      await waitFor(() => expect(isOpen(first)).toBe(true));
+      fireEvent.pointerMove(titleOf(second), { pointerType: "mouse" });
+      await waitFor(() => expect([isOpen(first), isOpen(second)]).toEqual([false, true]));
+      fireEvent.pointerLeave(titleOf(second));
+      await waitFor(() => expect([isOpen(first), isOpen(second)]).toEqual([true, false]));
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      await waitFor(() => expect(isOpen(first)).toBe(false));
+      fireEvent.pointerMove(titleOf(second), { pointerType: "mouse" });
+      await waitFor(() => expect(isOpen(second)).toBe(true));
+      fireEvent.pointerLeave(titleOf(second));
+      await waitFor(() => expect(isOpen(second)).toBe(false));
+      await settle();
+      expect(isOpen(first)).toBe(false);
+    });
+
+    it("opens nothing by Esc over another card's title", async () => {
+      render(<><OnGrid /><OnGrid /></>);
+      const [first, second] = screen.getAllByTestId("stop");
+      const other = second.querySelector('[data-triage-role="explorer-card-title"]')!;
+      fireEvent.focus(first);
+      await waitFor(() => expect(open()).not.toBeNull());
+      fireEvent.pointerMove(other, { pointerType: "mouse" });
+      await waitFor(() => expect(other).not.toHaveAttribute("data-state", "closed"));
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      await settle();
+      expect(open()).toBeNull();
+    });
+
+    it("stays closed for a focus that a finger left behind", async () => {
+      render(<OnGrid />);
+      fireEvent.pointerDown(document.body, { pointerType: "touch" });
+      fireEvent.focus(stop());
+      await settle();
+      expect(open()).toBeNull();
+      fireEvent.blur(stop());
+      fireEvent.keyDown(document.body, { key: "Enter" });
+      fireEvent.focus(stop());
+      await settle();
+      expect(open()).toBeNull();
+      fireEvent.blur(stop());
+      fireEvent.keyDown(document.body, { key: "ArrowRight" });
+      fireEvent.focus(stop());
+      await waitFor(() => expect(open()).not.toBeNull());
+    });
+
     it("closes while a quick-add field is open", async () => {
       render(<OnGrid />);
       hover();

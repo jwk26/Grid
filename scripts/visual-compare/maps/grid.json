@@ -79,6 +79,7 @@
         "grid",
         "cell",
         "breadcrumb",
+        "node-ground",
         "node-card",
         "node-title",
         "node-icon",
@@ -4117,6 +4118,26 @@
       "main": {
         "selector": "nav[aria-label=Breadcrumb]",
         "key": "fixed"
+      }
+    },
+    {
+      "name": "node-ground",
+      "kind": "item",
+      "board": {
+        "selector": "main.main .grid .node",
+        "key": "text:.node-title",
+        "cell": {
+          "grid": "main.main .grid",
+          "cols": 18,
+          "rows": 9
+        }
+      },
+      "main": {
+        "selector": "[data-slot=project-card]",
+        "key": "text:[data-triage-role=explorer-card-title]",
+        "cell": {
+          "closestAttr": "data-position"
+        }
       }
     },
     {

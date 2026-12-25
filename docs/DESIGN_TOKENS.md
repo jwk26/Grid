@@ -583,7 +583,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--menu-key-*` | Key chip of a menu row (`kbd`): text, padding, radius; edge `--border`, text `--muted-foreground` | 10.5 / 16 / 500, 0 5px, 4px | probe `menu/node-point` (Task 287; the board's `#6f6e67` is the one secondary grey, `DP-VIS-01` 6) | |
 | `--more-size`, `--more-inset`, `--more-radius`, `--more-icon-size` | A card's `…` (`data-part="more"`): hit area, distance from the card's corner, radius, icon (stroke 2.4). On a small project card, where it lies over the end of the mark, it stands on the Grid's colour (`--more-ground`; Task 311). On today's Bit card, whose priority and title end stand in that corner, the priority hides while the `…` shows and the `…` has `--accent` under it, close to the hot card's look (user, 2026-12-23; both go with the card family phase, whose card keeps the corner free); hot `--accent` with a 1px `--border-strong` inset edge; pressed `--foreground` inverted; it fades in and out over 120ms | 24px, 3px, 6px, 16px | probe `menu/open-dots`, `menu/span-s1-dots`; hot and fade from the board's `#/r9` candidate ⓑ2 (Task 287) | |
 | `--grid-frame-padding`, `--grid-line-color`, `--grid-cross-color`, `--grid-cross-size` | The Grid's ground: the frame's padding; one line between cells; the cross where four meet | `14px 16px 16px 14px`, `#bfbdb3`, `#8a887f`, 9px | probe `grid/home` (Task 311) | |
-| `--card-padding`, `--card-gap`, `--card-icon-size`, `--card-title-*`, `--card-progress-*` | The project card in its cell (`data-slot="project-card"`): its drawing, title in `--body-fg`, progress. Under 84×90px of cell 28px, 10.5, 9; under 56×72px 20px, 10, 9 | `22px 4px 6px`, 1px, 50px, 12 / 15.6 / 500, 10 / 500 in `--muted-foreground` (the board's `#7b7a72` is `DP-VIS-01` 6's) | probe `grid/home`, `-w1440`, `-w1152`, `/w1024` (Task 311) | |
+| `--card-padding`, `--card-gap`, `--card-icon-size`, `--card-title-*`, `--card-progress-*` | The project card in its cell (`data-slot="project-card"`): its drawing, which gives way in a low cell, title in `--body-fg`, progress. Under 84×90px of cell 28px, 10.5, 9; under 56×72px 20px, 10, 9 | `22px 4px 6px`, 1px, 50px, 12 / 15.6 / 500 (its box 12.2px at least), 10 / 500 in `--muted-foreground` (the board's `#7b7a72` is `DP-VIS-01` 6's) | probe `grid/home`, `-w1440`, `-w1152`, `/w1024` (Task 311) | |
 | `--card-lift`, `--card-lift-shadow` | The face of a card under the pointer; the place to press stays. None under reduced motion | -2px over 160ms, `0 6px 8px` black at 16 % | `grid/home`, the pointer on a card (Task 311) | |
 | `--card-check-*` | The check of a finished project (`data-part="check"`), in `--success-fill` with an ink edge, beside the drawing's foot; the drawing's face takes the same colour | 19px, icon 11px; 14 / 9; 12 / 8 | probe `grid/project` (Task 311; the board leaves the icon at 11px in the smaller forms, where it runs over the edge) | |
 | `--aging-stagnant-*`, `--aging-neglected-*` | A neglected project's drawing (`data-aging`): its line, its faces; then dotted lines and no face | `#6f6e67`, `#e6e3da`, `#aeaca2`; `#8d8c84`, 2.2 2.2 | probe `grid/project-aging-due` (Task 311) | |
@@ -781,8 +781,6 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     --urgency-near: 37.3 100% 59%;        /* #ffb02e — 7 to 4 days */
     --urgency-soon: 8.3 100% 59%;         /* #ff4b2e — 3 days to the day itself */
     --urgency-overdue: 8.3 100% 59%;      /* #ff4b2e — past */
-
-    /* Aging System (filter values, not colors) */
 
     /* Motion */
     --motion-duration-affordance: 150ms;
@@ -2514,71 +2512,13 @@ windows").
   their variables on its children.
 - **Three forms.** `:root` holds the full one; `@container grid-cell` gives the first
   smaller form under 84px of width or 90px of height and the second under 56px or 72px.
-  A step changes values of `--card-*`, `--due-mark-*` and the ground of the `…`, never what
+  In a cell too low for all of it, between the steps too, the drawing gives way and the text
+  keeps its size. A step changes values of `--card-*`, `--due-mark-*` and the ground of the `…`, never what
   the card says. The values are rows of the token table.
 - **A card fills its cell**, so it has no size of its own.
 
 The cards of the Ideas page's maps stand in no cell. They keep the fixed `--grid-node-*`
 (card 6.15rem, icon 2rem, title 1.4rem and its paddings) until that page's phase.
-
--------|-------|------|
-| `--grid-inset` | `min(0.75rem, 12.5cqw, 12.5cqh)` | Spacing subtracted from cell dimension to get node size: 12px once the cell reaches 96px (about 1912px window), 12.5% of the cell below, so a small cell keeps more of its width for the node. Written with `cqw`/`cqh`, not `cqmin`: the served dev stylesheet showed `cqmin` as `.75rem`, cause unconfirmed |
-| `--grid-node-max-size` | `96px` | Cap — nodes do not exceed this on large displays |
-| `--grid-cols` | `18` | Grid column count |
-| `--grid-rows` | `9` | Grid row count |
-| `--grid-gap` | `0.5rem` | Gap between cells |
-
-### Layer 2 — Cell-scoped derived tokens
-
-Set on children of each `.grid-cell-container` div via CSS container queries. `cqw`/`cqh` units resolve against the cell container — no JS required.
-
-**Container rule (in `globals.css`):**
-
-```css
-.grid-cell-container {
-  container-type: size;
-  container-name: grid-cell;
-}
-
-@container grid-cell (min-width: 0px) {
-  .grid-cell-container > * {
-    --grid-node-size: min(
-      calc(min(100cqw, 100cqh) - var(--grid-inset)),
-      var(--grid-node-max-size, 96px)
-    );
-    --grid-node-icon-size:      max(calc(var(--grid-node-size) * 0.325), 1rem);
-    --grid-node-title-height:   max(calc(var(--grid-node-size) * 0.23),  0.8125rem);
-    --grid-node-padding-x:      calc(var(--grid-node-size) * 0.11);
-    --grid-node-padding-top:    calc(var(--grid-node-size) * 0.11);
-    --grid-node-padding-bottom: calc(var(--grid-node-size) * 0.1);
-    --grid-node-icon-lift:      calc(var(--grid-node-size) * 0.1);
-  }
-}
-```
-
-**Proportional ratios and readability floors:**
-
-| Token | Ratio | Floor |
-|-------|-------|-------|
-| `--grid-node-icon-size` | `nodeSz × 0.325` | `1rem` (16px) |
-| `--grid-node-title-height` | `nodeSz × 0.23` | `0.8125rem` (13px) |
-| `--grid-node-padding-x` | `nodeSz × 0.11` | none |
-| `--grid-node-padding-top` | `nodeSz × 0.11` | none |
-| `--grid-node-padding-bottom` | `nodeSz × 0.10` | none |
-| `--grid-node-icon-lift` | `nodeSz × 0.10` | none |
-
-The floors are set so the content fits the card at the 1024px minimum window (Task 238A): the ratios sum to 0.865 of the card, and only the icon and title keep a floor (the title font stays 11px, so a title shows about four or five characters before the ellipsis at 1024px). Above about 1912px the look is unchanged. Below a content height of about 484px the cell is smaller than at 1024px; that is outside the supported range.
-
-**CSS scope note:** An element with `container-type: size` cannot use `cqw`/`cqh` to query its own dimensions — those units resolve against the nearest *ancestor* container. The derived token vars are therefore set on `.grid-cell-container > *` (children), not on the container element itself.
-
-### Layer 3 — Component consumers
-
-Components consume `--grid-node-*` vars unchanged. No component edits are needed when tuning Layer 1 policy knobs.
-
-| Component | Tokens consumed |
-|-----------|----------------|
-| `node-card.tsx` | `--grid-node-size`, `--grid-node-icon-size`, `--grid-node-title-height`, `--grid-node-padding-*`, `--grid-node-icon-lift` |
-| `grid-cell.tsx` | `--grid-node-size` (dotted area and drag indicator footprint) |
 
 ---
 

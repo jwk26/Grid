@@ -33,6 +33,10 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 |---|---|---|---|
 | 314 | [proposal] The end of the quick-add field where the caret stands does not fade, the left end included: the fade hid the caret | Home, an empty cell, a long title, then the arrow keys | `caretOf` and its two uses in `quick-add-field.tsx`, one clause in SPEC |
 | 310 | No [proposal]. After its last review, without one of their own: a read counter in `use-global-urgency.test.ts`, one SPEC sentence, one line each in Tasks 311 and 312 of the plan | the last commit of Task 310 | revert that commit |
+| 311 | [proposal] In a cell too low for the whole card (windows about 840 to 955px high) the drawing gets smaller and the text keeps its size; the board has no such size | Home at 1920×880 | `project-card-drawing` in `parts.css` |
+| 311 | [proposal] The progress and a plain date in the decided darker grey (`DP-VIS-01` 6), not the board's | Home, under each title | `--muted-foreground` in the two rules of `parts.css` |
+| 311 | [proposal] On the Ideas page's maps a project card takes the drawing, the mark and the aging, but no progress and no finished look | the Ideas page, Grid Explorer | `node-card.tsx` |
+| 311 | [proposal] On a small card the `…` stands on the Grid's colour over the end of the mark | Home at 1024×768, the pointer on 팀 워크숍 | `--more-ground` in `globals.css` |
 
 ## Task 309 — The comparison maps' days, and a project on Home with a deadline
 
@@ -194,9 +198,9 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 ## Task 311 — The Grid's ground and the project card
 
 ### Current state
-- Status: In Progress
-- Next: Finish, the full gate and its review
-- Open: mi-13 (for Task 312)
+- Status: Implemented, awaiting acceptance
+- Next: Task 311 acceptance (first Task 310's; then merge `phase-67/cards` into this branch, run the gate again and prepare the user's window)
+- Open: mi-12 and mi-13 (for Task 312), mi-14 and mi-15 (proposed for Task 313)
 
 ### Log
 - Work plan (can be thrown away; branch `phase-67/cards-night`):
@@ -226,3 +230,16 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Review (stages 2 and 3, one review, since both change the project card): 1 two greys that `DP-VIS-01` 6 had replaced (medium, fix now) → `--muted-foreground`; 2 two titles open at once, one by the focus and one by the pointer (medium, fix now) → one on the page at a time; notes: open while quick add is used → fixed, a lifted overdue card looks muddy → fixed; "Grid lines run through finished and aged task cards" → mi-13; "the balloon can lie over a toast", "`Esc` does not hold after the focus leaves and returns", "a very fast A → B → A may skip the opening" (not in the app, whose Grid page mounts anew) → the Checkpoint.
 - mi-13 [Open, for Task 312] (low): the Grid's lines run through a finished or aged task card, which is half transparent, and in forced colours a line crosses its title — cause: the cells touch now, and the task card keeps its old look until Task 312 — fix: the new card at full contrast on an opaque ground; Task 312 checks this case by name.
 - Verified on screen: 4 comparisons and the plan's list, on a guest whose snapshot was altered on its way for the finished, overdue and midnight states.
+- mi-14 [Open, proposed for Task 313] (low, older): a moved card shrinks at its origin and grows in at its target, though it is not new — cause: each cell has its own `AnimatePresence` in `grid-view.tsx` — fix: with the new look of a drag.
+- mi-15 [Open, proposed for Task 313] (low): a screen reader hears a project card's title alone, neither 4/18 nor 마감지남 — cause: SPEC makes the title the name of the stop, and the button's content is hidden by it — fix: a description of the stop, with Task 313's spoken words.
+
+### Checkpoint
+- Changed: the Grid's frame, lines and crosses; the project card on Home and in a project, in three sizes; the project card of the Ideas page's maps (drawing, mark, aging); the tooltip of a cut title, one part for both; the Grid in the device language; the opening of a Grid (two blinks, no growing in); SPEC, DESIGN_TOKENS, three deferred rows, the comparison map.
+- Verified: the app-lane gate on the last code (5056 tests, lint 0 errors, typecheck, build, `git diff --check`); in an isolated browser the plan's list; four comparisons, `grid/default/home` at 1920×960 and 1024×768, `home-w1440`, `home-w1152`, and 13 window sizes for overlap; a production build in the browser by the reviewer.
+- Kept differences from the board: the sidebar and so the cells' width; the darker grey; a project with a deadline does not fade; the shade of a project's Grid by its level (Task 279); one line in the focus ring (`DP-VIS-01` 5); dates, drawings and counts from the seed; the check's icon in the small sizes, which runs over its edge on the board.
+- Please check: Home and 사이트 개편 at 1920×960 and 1024×768: the lines and crosses, each project's drawing, name, 4/18 and date; a card under the pointer (up by 2px, its `…`); a cut name read whole on the pointer and with the arrow keys; the two blinks when a Grid opens; a finished and an overdue project. The user's window is not prepared yet.
+- Decided without asking: the four [proposal] lines of the list in the header — undo: there.
+- Unresolved: mi-12 to mi-15. Low: "The launcher is the one exception": closed by `Esc` it gives the focus back but the cut title stays closed until the focus moves; "one `Esc` closes a focus-opened tooltip and hides the path together"; "`Esc` does not hold after the focus leaves and returns"; "the balloon can lie over a toast"; "NEW and the \"Overdue\" pill overlap by 3px" and "two tooltips at once" (a title and another card's Undo), both on the Ideas page, for its phase; "a very fast A → B → A may skip the opening", not in the app. Several demo projects show Folder, since the seed stores icon names without a drawing (`Palette`, `FileText`).
+- Not checked: "Safari and Firefox": "Look once in Safari at about 1920×880: the drawing should stay square and centred"; "a real touch device"; counts that arrive after the cards, in the app (by a test only).
+- Lesson: four comparisons passed while the title ran over the progress in every window between their heights → measure the text of a card in a row of window heights around each step, not only at the board's sizes. An old section left under a rewritten one passed every gate → read a rewritten document section to its end.
+- Review: work plan and stages in the Log. Finish: 1 title and progress drawn over each other between the steps (high, fix now) → fixed | 2 the old "Responsive Grid Node Tokens" still under the new (medium, fix now) → fixed | notes on the focused title, touch, the tint of the `…`, dead CSS, the map → fixed. Fixes, first review: `Esc` over one title opened another (medium, fix now) → fixed, with three notes. Fixes, second review: nothing to fix now.

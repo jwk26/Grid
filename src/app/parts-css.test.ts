@@ -31,7 +31,7 @@ describe("part stylesheet (Task 281)", () => {
       // The date picker's day cell and deadline pieces have no part name in the vocabulary (Task 282), nor
       // have the project icon and the picker around the glyphs (Task 301), the project card (Task 311), nor what the create window is made of
       // (Tasks 303 and 304); the colour number stands alone.
-      expect(selector, selector).toMatch(/\[data-(part|surface|c)=|\[data-slot="(calendar-day|calendar-nav|deadline-pill|deadline-icon|project-icon|project-card(-face)?|icon-picker(-grid|-foot)?|icon-button|choice-group|deadline-chip|deadline-clear|popover-content|(item|title|parent)-[a-z]+)"\]/);
+      expect(selector, selector).toMatch(/\[data-(part|surface|c)=|\[data-slot="(calendar-day|calendar-nav|deadline-pill|deadline-icon|project-icon|project-card(-face|-drawing)?|icon-picker(-grid|-foot)?|icon-button|choice-group|deadline-chip|deadline-clear|popover-content|(item|title|parent)-[a-z]+)"\]/);
       expect(selector, selector).not.toMatch(/\.[a-z][\w-]*/i);
       expect(selector, selector).not.toContain("data-color-theme");
     }

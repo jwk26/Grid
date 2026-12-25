@@ -137,12 +137,14 @@ export function NodeCard({
         // The face lifts, not the button: the cell stays the place to press.
         <span data-slot="project-card-face">
           {mark}
-          {icon}
-          {isDone ? (
-            <span data-part="check" data-checked="">
-              <Check aria-hidden="true" />
-            </span>
-          ) : null}
+          <span data-slot="project-card-drawing">
+            {icon}
+            {isDone ? (
+              <span data-part="check" data-checked="">
+                <Check aria-hidden="true" />
+              </span>
+            ) : null}
+          </span>
           <CutTitle isSilent={isMenuOpen} tooltips={tooltips} title={node.title} />
           {progress ? (
             <span data-triage-role="explorer-card-progress">

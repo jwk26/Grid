@@ -23,6 +23,16 @@ type OpenTooltip = "title" | "undo" | null;
 
 /** Closes the title that is open. One on the page at a time: the focus and the pointer can be on two cards. */
 let closeOpenTitle: (() => void) | null = null;
+/** Opens the title of the card that has the focus again, once the pointer has left another's. */
+let reopenFocusedTitle: (() => void) | null = null;
+
+// A finger leaves the focus behind on a card, and its title would stay open there; so does typing on a touch
+// screen. Only a key that moves the focus says that a keyboard is used.
+let lastInputWasTouch = false;
+if (typeof document !== "undefined") {
+  document.addEventListener("pointerdown", (event) => (lastInputWasTouch = event.pointerType === "touch"), true);
+  document.addEventListener("keydown", (event) => /^(Arrow|Tab)/.test(event.key) && (lastInputWasTouch = false), true);
+}
 
 // Sub-pixel overflow guard: a text Range reports the untruncated width.
 const SUBPIXEL_TOLERANCE = 0.1;
@@ -94,6 +104,8 @@ export function useCardTooltips() {
     }
     if (openedByFocusRef.current && !dismissedRef.current && !quietRef.current) return;
     close("title");
+    // Not after Esc, which closes what is open and opens nothing.
+    if (!quietRef.current && !dismissedRef.current) reopenFocusedTitle?.();
   }, [close, openTitle]);
 
   const onUndoOpenChange = useCallback((next: boolean) => {
@@ -103,12 +115,14 @@ export function useCardTooltips() {
 
   const onCardFocus = useCallback((event: FocusEvent<HTMLElement>) => {
     if (event.target !== event.currentTarget) return;
-    if (!matchesFocusVisible(event.currentTarget)) return;
+    if (lastInputWasTouch || !matchesFocusVisible(event.currentTarget)) return;
+    reopenFocusedTitle = () => openTitle(true);
     openTitle(true);
   }, [openTitle]);
 
   const onCardBlur = useCallback((event: FocusEvent<HTMLElement>) => {
     if (event.target !== event.currentTarget) return;
+    reopenFocusedTitle = null;
     dismissedRef.current = false;
     openedByFocusRef.current = false;
     close("title");
