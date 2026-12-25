@@ -1944,6 +1944,8 @@ Home project from the Calendar's pool and of its `×`, Korean and English, `main
   (a stopgap on this branch).
 - Removed, with their tests: `src/hooks/use-node-urgency.ts` (Phase 55 mi-4),
   `src/components/shared/deadline-conflict-overlay.tsx`.
+  The comment in `src/lib/db/write-errors.ts` that names the overlay loses that name: the one
+  exception to this phase's rule on `src/lib/db/`, a comment only (user, 2026-12-26).
 
 **Dependencies:** Task 309 (both write `use-global-urgency.ts`).
 
