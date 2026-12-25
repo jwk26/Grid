@@ -94,7 +94,7 @@ Finish (2026-12-25)
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 304 acceptance (the dev server is stopped and the browser closed: the session prepares the window for the visual check when the user is back)
+- Next: Task 304 acceptance. The window is prepared: dev server on http://localhost:3000, seeded with `board-data.js` (a new guest, Korean), at `/grid/7369f23b-4e2d-4897-983d-13b61598eb3c` (사이트 개편) with the create window and the list of 변경 open; viewport 1920×960. 스페인어 is full only in that browser: its `get_snapshot` answers are filled up by a route, so nothing is stored. No state switch is set
 - Open: mi-2, mi-12
 
 ### Log
