@@ -95,6 +95,7 @@ It is **not** the source of truth for issue details. The source remains each `do
 | `Issues_Phase_65.md` | mi-9 | Quick add / toasts | Leaving for another page with text in the field, the toast can leave out the place: from Home into a project it says "만들었어요" and not "홈에 만들었어요" with 열기. When the answer comes before the page has changed (seen up to 150 ms, right at 300 ms); how often in production is not known. (Low.) | The card family phase: judge the page by where the text was typed (user, 2026-12-25). |
 | `Issues_Phase_65.md` | mi-10 | Quick add / placement | A cell that another tab took, not known here yet, is refused instead of giving the nearest empty one; the text is left only in the toast's title. SPEC "What it makes" and "Failure" read differently. (Low.) | The card family phase: settle which SPEC line holds (user, 2026-12-25). |
 | `Issues_Phase_65.md` | mi-11 | Quick add / look | With a long text, `Home` cuts the right end without the fade; the fade is on the left only. (Low.) | The card family phase: a fade on the right too (user, 2026-12-25). |
+| `Issues_Phase_65.md` | mi-14 | Grid drag / wide tasks | A wide task grabbed near its right end and dropped beside a project goes back without a word when its left edge lies over the project, though the pointer is over an empty cell: the drop counts for the cell under the card's left edge (`cellUnder`, `grid-dnd.ts`). | The card family phase, with the card's width (Phase 65 mi-8) (user, 2026-12-25). |
 
 ## Resolved Historical Deferrals
 

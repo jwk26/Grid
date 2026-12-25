@@ -1692,7 +1692,7 @@ edit windows.
 title and 할 일 만들기 dimmed; 저작권 표기 확인, 높음, a date and `Enter` make the task with its
 toast; the same window switched to 프로젝트 keeps the title and shows icon and colour, and
 back again the priority is still 높음; in a level 2 Node's Grid the project side is dimmed
-with its reason; 208 letters show 8자를 줄이면 만들 수 있어요 and nothing is cut; a forced
+with its reason; 208 letters show 제목은 200자까지 쓸 수 있어요 and nothing is cut; a forced
 refusal leaves everything typed with a line above the buttons; on Home a project has no
 deadline field; `+` → 프로젝트 on the Calendar shows 홈 where a task has its parent, and on 사이트
 개편 no such line; a date alone has 시간 beside it and is all day, and after a time its `×` leaves
@@ -1813,7 +1813,7 @@ removed files; the comparison tool on the 6 comparisons; the user's stage judgme
 
 **Commit message:** `feat(create): the parent field, the deadline question and the ways out`.
 
-### Task 305: [ ] The edit windows
+### Task 305: [x] The edit windows
 
 **Files and actions:**
 - The window in its edit form and tests: 프로젝트 수정 and 할 일 수정, no toggle, 저장; the

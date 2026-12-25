@@ -33,13 +33,13 @@ Unattended run (user, 2026-12-25): Task 304 only; Task 305 follows in its own fo
 | 304 | The question before text is lost stays 420px wide, as in the idea window; the board draws 480px | a title, `Esc` | `data-width` in `discard-question.tsx` |
 | 304 | After a step back, a window closed on a page without a Grid gives the focus to the `+` | a title, Back to the Calendar, `Esc`, 지우기 | `giveBack()` in `create-dialogs.tsx`; SPEC, Closing |
 | 304 | An older small fix: a press beside any question no longer takes the focus off its button | any question, press beside it, `Enter` | `alert-dialog.tsx`, the overlay |
-| 305 | {n}자를 줄이면 저장할 수 있어요 (만들기-112), the line over the limit in an edit | 수정 on a task, a title over 200 letters | the copy table and `item-window.ts` |
+| 305 | 제목은 {n}자까지 쓸 수 있어요 (만들기-34), the line over the limit in both windows, chosen by the user in place of the one built in the night | 수정 or `+` → 할 일, a title over 200 letters | the copy table and `item-window.ts` |
 | 305 | 이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요. (만들기-113), when the chosen project went away | 변경 to a project that is sent to Trash in another tab while 저장 runs | the same |
 | 305 | 할 일 수정 also as the name a screen reader says (만들기-10); the new English (Edit task, Edit project, Save, Discard your changes?, The task stays as it was, Moved '{name}' to {name}) | the window and its question in English | the same |
 | 305 | No `↵` key in the title of an edit, as the board draws it | 수정 on any card | `isReady` in `item-window.tsx` |
 | 305 | An edit refused after its window was closed is told by today's English toast | 저장, then `Esc` before a refusal | `showEditFailed` in `create-refusal.ts` |
 
-Task 304's rows are all confirmed (user, 2026-12-25). Task 305's wait for the user.
+All confirmed (user, 2026-12-25).
 
 ## Task 303 — The create window
 
@@ -145,9 +145,9 @@ Finish (2026-12-25)
 ## Task 305 — The edit windows
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 305 acceptance, the visual check in the prepared window (http://localhost:3005/grid/8f8c5b20-3ed3-4e8a-951a-a3a0b588c827, 1920×960, a demo guest on the Grid of 사이트 개편; no forced state)
-- Open: mi-13
+- Status: Accepted
+- Next: the phase branch takes this one; then `/end-phase 65`
+- Open: none
 
 ### Log
 - Decision: runs overnight on 304 before its acceptance, on its own branch, discardable (user, 2026-12-25). Its work plan is reviewed by an `expert` in place of the user's go-ahead; what the user would have been asked is built as recommended and marked [proposal] (user, 2026-12-25).
@@ -167,13 +167,16 @@ Finish (2026-12-25)
 - Review (work plan, `expert`, xhigh): no blocker; four gaps (a chosen project that goes away, an unsettled save, the own project chosen again, the particle of the second name) are in the plan now, and the notes are followed. Accepted as it is: a project moved to extends to the item's stored date, which another device can have made later meanwhile (low).
 - Review (stage): 1 a move lost what was typed when the chosen project went to Trash while it was saved (medium, fix now) → fixed; 2 a colour changed and changed back counted as a change and replaced the stored one (medium, fix now) → fixed, for the icon too; 3 the second press of a double click on 저장 reached the Grid behind (medium, fix now) → fixed, for 만들기 too; notes: "an unsettled move that did land is never told if the window is left by `Esc`", two comments, the deferred rows → fixed; "the deadline question can name a date the window does not show" after another tab changed it (low) → open.
 - Decision: Task 304's accepted branch (`138e8155`) is merged into this one; conflicts keep both sides, the full Grid's line as in Task 304 (user, 2026-12-25). Gate again: 4907 tests, lint, typecheck, build.
-- mi-13 [Open, fixed, closes with acceptance]: a card dropped on a cell that holds another one goes back and then cannot be dragged any more, by mouse or by `Space`, until the page is read again; one such drop is enough when the answer comes fast (medium, older; found by the user at the visual check, 2026-12-25) — cause: the refused card is drawn in both cells for a moment, and the copy that fades out takes the drag registration of the same id with it (`grid-view.tsx`, `DraggableBitCard` and `DraggableNodeCard`; `useDraggable` of `@dnd-kit/core`); with an answer after 1.2 s it does not happen; the drag code is as on `main` — proposed: a drop on a taken cell writes nothing (`use-dnd.ts`), and a card that fades out does not register.
+- mi-13 [Closed: fixed, user, 2026-12-25]: a card dropped on a cell that holds another one goes back and then cannot be dragged any more, by mouse or by `Space`, until the page is read again; one such drop is enough when the answer comes fast (medium, older; found by the user at the visual check, 2026-12-25) — cause: the refused card is drawn in both cells for a moment, and the copy that fades out takes the drag registration of the same id with it (`grid-view.tsx`, `DraggableBitCard` and `DraggableNodeCard`; `useDraggable` of `@dnd-kit/core`); with an answer after 1.2 s it does not happen; the drag code is as on `main` — proposed: a drop on a taken cell writes nothing (`use-dnd.ts`), and a card that fades out does not register.
 - Decision: mi-13 is fixed now, on this branch, in its own commit (user, 2026-12-25).
 - Review (mi-13's fix): nothing to fix now; its cause is gone, also for a project that is dropped onto. Notes, all low, open: "a wide task over a project's cell" goes back without a word when its left edge lies over the project and the pointer beside it (older; before, a toast came); "grabbing the copy that is fading out" within 0.2 s lifts nothing, the next drag works; a tab with old data refuses a cell that another tab has emptied; a keyboard drag while another tab moves the card drops nothing (older).
+- Decision: the line over the limit says 제목은 {n}자까지 쓸 수 있어요 in the create and the edit window, in the words of 아이디어-10; 만들기-112 is not used (user, 2026-12-25). Reflected in SPEC, Fields, and in the acceptance of Task 303 in the plan.
+- mi-14 [Deferred, user, 2026-12-25]: a wide task grabbed near its right end and dropped beside a project goes back without a word when its left edge lies over the project, though the pointer is over an empty cell (low, older; before mi-13's fix a toast came) — cause: the drop counts for the cell under the card's left edge (`cellUnder`, `grid-dnd.ts`) — fix: the card family phase, with the card's width (mi-8).
+- Decision: Task 305 accepted, with its rows in the list at the top (user, 2026-12-25).
 
 ### Checkpoint
 - Changed: the window's edit form and its host, one save owner (`use-edit-item.ts`), the item read live, 수정 of both cards, the moved toast, refusals, the task's own project in the list, copy, tokens, map; the Edit Node dialog, `dialog-fit` and the title-focus wish are gone; SPEC, DESIGN_TOKENS, PLANNING_STANDARD, the deferred index.
-- Verified: the app-lane gate (`git diff --check`, 4907 tests, lint 0 errors, typecheck, build); 1 comparison, the proposals by eye; own browser checks of a move, both questions, refusals, offline and a late refusal; Back, a double click and a Hangul syllable on the production build. After mi-13's fix: 4911 tests, lint, typecheck, build.
+- Verified: the app-lane gate (`git diff --check`, 4907 tests, lint 0 errors, typecheck, build); 1 comparison, the proposals by eye; own browser checks of a move, both questions, refusals, offline and a late refusal; Back, a double click and a Hangul syllable on the production build. After mi-13's fix: 4911 tests, lint, typecheck, build; after the last text 4910 tests (its own row went), lint, typecheck, build.
 - Differences kept: the ones known before the first comparison; the font (`DP-VIS-01`), which moves the heading and the buttons by up to 3px; the title's focus edge, which the scene draws without focus.
 - Please check: 할 일 수정; 프로젝트 수정 and its question; a move with its toast and 열기; the rows of Task 305 in the list at the top of this file.
 - Decided without asking: 저장 stays lit with nothing changed and closes the window — undo: `isDimmed` in `item-window.tsx`. A move always has its toast, also when its new project is in view — undo: `showMovedToast`.
