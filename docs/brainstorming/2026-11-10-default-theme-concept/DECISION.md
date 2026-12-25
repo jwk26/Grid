@@ -1791,7 +1791,8 @@ except the items under "In discussion" below.
         also be settable inside the 할 일 window, not only by dragging onto the
         Calendar. Noted for the control tower; how it looks (where the control
         sits on the step row, clearing, the Bit-deadline conflict) is drawn
-        later on the board.
+        later on the board. (Planned for Phase 68, user, 2026-12-25,
+        `2026-11-10-real-use-feedback` "Visual stage bundle 5".)
       - **Settled (user, 2026-11-26):** the hands-on steps as drawn in sketch
         14 (`grid-guide-sketch/welcome-c.html`, scenes `open` · `add` · `steps`
         · `menu` · `end`) and the Esc dialog with the session's drafts:
@@ -2757,6 +2758,9 @@ except the items under "In discussion" below.
           nine demo covers vanish. For the control tower: seeded once per
           account (watching the guide again from 도움말 adds no second
           copy), an ordinary archived project the user can delete.
+          (How and when, user, 2026-12-25: a guest gets it with the demo
+          seed from Phase 66, with the content that the board draws; an account
+          without the seed gets it from the Archive guide's phase.)
       - The three launcher choices taken from the drawing (the guide reopens
         the launcher after the opened result; create ② as a try; the 이사
         준비 items one row lower in the sketch) are **decided on the board**
@@ -3104,6 +3108,8 @@ except the items under "In discussion" below.
   and `icon` values of existing Bits need an answer: keep them hidden, move a
   description into a first Chunk, or drop them in a later DB-lane phase.
   The P4 Add/Edit dialog's Bit fields lose description and icon too.
+  (Answered, user, 2026-12-25: both stay stored and leave the screen,
+  `2026-11-10-real-use-feedback` "Visual stage bundle 5".)
 
 
 
@@ -3166,6 +3172,8 @@ except the items under "In discussion" below.
   Calendar drop (`use-dnd.ts`) and shows it read-only in `chunk-item.tsx`; the
   write path (`update_chunk()` with `time`, the Bit-deadline extension and
   conflict rules in SCHEMA) already exists, so this is likely app-lane UI.
+  (Phase 68; the rule for a later step: `2026-11-10-real-use-feedback` "Visual
+  stage bundle 5", user, 2026-12-25.)
 - Archive (user, 2026-11-14), changes to the current design: Bit-only archive is
   removed (existing archived Bits in accounts need a home: shown under their
   parent's group, or restored, decided with the DB-lane phase); the Inbox Scratch

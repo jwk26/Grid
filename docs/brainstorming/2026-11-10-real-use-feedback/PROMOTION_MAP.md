@@ -99,7 +99,7 @@ a pair in the retro-mac, neumorphism and claymorphism boards).
 | 2 | Menus and Grid keyboard: option menu, roving focus, edit mode removed, Move to Trash with Undo (Phase 60) | 43 | none (user, 2026-12-21: no DB phase beside it) | 1 |
 | 3 | Launcher and quick add (Phase 61) | 39 | Phase 62 beside it: built-in Nodes off the Grid and the pre-restore skip; the Bit span comes later (interim rule, user 2026-12-24) | 2 |
 | 4 | Create and edit dialog, in two phases: the idea window, icons and colours (Phase 64), then the windows (Phase 65) | 17 | Phase 63 beside 64 and before 65: the parent's deadline extended in the same save | 3 |
-| 5 | Card family and task window (aging look, two urgency levels, icons) | 19 | built-in Nodes off the Grid before it (Phase 62); Bit span measured here | 2, 4 |
+| 5 | Card family and task window, in two phases: the cards (Phase 67), then the task window and the window that pulls deadlines (Phase 68) | 19 | built-in Nodes off the Grid before it (Phase 62); Phase 66 beside 67 and before 68: the deadlines inside pulled in the same save, the demo seed, the promoted project's icon; Bit span measured here | 2, 4 |
 | 6 | Sidebar, Favorites and Appearance | 53 | Calendar Node after it (client learns the role first) | 5 |
 | 7 | Calendar screen | 30 | Calendar Node before it if its route moves | 4, 6 |
 | 8 | Archive screen | 20 | Bit-only archive retired before it | 2, 5 |
@@ -107,7 +107,7 @@ a pair in the retro-mac, neumorphism and claymorphism boards).
 | 10 | 아이디어 screen (may become two phases) | 65 | type change command before it; Scratch Archive and `reconcile_*` retired after it | 3, 5 |
 | 11 | State screens, account, narrow window, breadcrumb (may split) | 79 | guest items into the account | 6 |
 | 12 | First-visit guide and help | 36 | demo data checks; guide "seen" storage if it is account data | 2–11 (what it teaches) |
-| 13 | Feature guides (아이디어 · 캘린더 · 아카이브 · 런처) and first-entry invites | 29 | demo Archive cover | 12, 7–10 |
+| 13 | Feature guides (아이디어 · 캘린더 · 아카이브 · 런처) and first-entry invites | 29 | the demo Archive cover for accounts without the seed (guests have it from Phase 66) | 12, 7–10 |
 | 14 | Ink skin | 483 pairs | none | 13 (parts frozen) |
 | 15 | retro-mac skin | 483 + 11 own | none | 14; its Rule 8 settings check |
 | 16 | neumorphism skin | 483 + 6 own | none | 14 |
@@ -290,23 +290,89 @@ tasks).
   `main` only at its own close.
 - No screen changes; the store's options have no caller until Phase 65.
 
-### 3.5 Card family and task window
+### 3.5 Card family and task window (bundle 5: Phases 67 and 68, app)
 
-- **Decisions:** DECISION P1 and its aging look; DTC "Card information",
-  "Aging and urgency channels", "Urgency levels change" (two levels land
-  here, DECISION "Phases 55 and 56 promoted"), "Node signal", Node progress,
-  the NEW mark, motion (urgent cards blink only when the Grid opens),
-  "Dragging back to the origin cell" (no tilt), small and wide window steps;
-  the task window joins this phase (DECISION addition 3; DTC "Grid screens and
-  Bit detail").
-- **First built here:** the card family (Grid card, wide Explorer card,
-  Staging card).
-- **A cut title can be read in full** (user, 2026-12-24; DECISION "Two wishes
-  from the look at quick add"): a tooltip on the card, projects and tasks alike,
-  only when the title is cut, on the pointer and on keyboard focus.
-- **DB:** `grid/home` draws no built-in cards, so the built-in Nodes leave
-  the Grid before or with this phase (§4); the Bit span is measured on these
-  cards and lands after.
+- **Decisions:** DECISION P1 and its aging look, "Two wishes from the look at quick
+  add" and "Visual stage bundle 5" (user, 2026-12-25); DTC "Card information", "Aging
+  and urgency channels", "Urgency levels change" (two levels land here, DECISION
+  "Phases 55 and 56 promoted"), "Node signal", Node progress, the NEW mark, motion
+  (urgent cards blink only when the Grid opens), "Dragging back to the origin cell" (no
+  tilt), the Default frame of the Grid ("Frame": its lines and padding), small-window
+  steps, "Grid screens and Bit detail" (the task window; DECISION addition 3), "New
+  requirement" of 2026-11-26 (a step's date).
+- **A bundle of three phases** again, with Phase 66 (user, 2026-12-25).
+- **Phase 67, beside Phase 66, in this order:**
+  1. The comparison maps mended; a project on Home with a deadline (windows, Calendar
+     dot, today's Calendar screens).
+  2. The rules without a look: the two urgency levels and the deadline mark, a finished
+     project and a project on Home whose items are all done; progress and steps counted;
+     the redraw at midnight; code without a caller removed.
+  3. The Grid's ground and the project card.
+  4. The task card, with NEW.
+  5. Moving: by mouse, back to the origin, over a taken cell, by keyboard; the two move
+     questions.
+  6. What quick add and its toasts have left (Phase 65 mi-5, mi-7, mi-9 to mi-11).
+
+  The first two were one task; it was too large for one session (user, 2026-12-25).
+- **Phase 68, after both:** the task window; its deadline row and a step's date; the
+  window that pulls deadlines, in the breadcrumb, the edit windows and the task window.
+- **For a night without the user** (user, 2026-12-25; `/run-task`, `unattended.md`):
+  - Phase 66's two tasks share no function, source file or migration, have no look and ask
+    nothing, so both can run in one night, in either order.
+  - Phase 67's first two tasks have no new look, and its sixth does not lean on the look
+    of the cards: each needs only the phase to be open. The sixth can run before, between
+    or after the others. It shares `use-create-item.ts` with NEW and `parts.css` with the
+    card tasks, never at the same time in one phase.
+  - Tasks of 66 and of 67 never run at the same time without the user: 66 resets the
+    shared local database. Once 66's tasks are done, 67 can go on in the same night. In a
+    night of 67, at most one task sets a new look, and none builds on a screen the user
+    has not seen.
+- **The comparison maps** (Phase 65 ledger, Task 304 Checkpoint, Unresolved):
+  `scripts/visual-compare/maps/grid.json` picks a day by its number (`data-iso$='-29'`,
+  `nth=20`), which breaks when the month changes. The first task lets a step name a day
+  by its distance from today, before any task that compares a screen.
+- **First built here:** the card family (Grid card, and with it the Ideas page's map
+  card, the same part), the check (the pulling window's rows), the step's date control.
+  The staging card is the 아이디어 phase's: its code stands apart and its screen is
+  redrawn soon.
+- **A cut title can be read in full** (user, 2026-12-24): a tooltip on the card,
+  projects and tasks alike, only when the title is cut, on the pointer and on keyboard
+  focus. The task window's title uses the same part.
+- **Proposals** (PLANNING_STANDARD §5.4): all chosen, in `grid-final-board@3aabf08`, branch
+  `proposals/bundle-5` (DECISION "Visual stage bundle 5"). Not drawn, and set at the stage
+  in Phase 68: a third level of projects in the pulling window (the same line, one step
+  further in), the words of the question about a step's date, and the line for a date that
+  passes the project's deadline too.
+- **Scenes:** all 19: the 11 of `grid/*` in Phase 67 (project card `home`, `home-w1440`,
+  `home-w1152`; task card `project`, `project-newly`, `project-aging-due`,
+  `project-w1440`, `project-w1152`; moving `project-drag-away`, `project-drag-back`,
+  `project-drag-bit-back`), the 8 of `task/*` in Phase 68. The proposals are
+  compared by eye and are not among them.
+- **Kept differences:** the sidebar's width (phase 6), so cells are a little wider than
+  on the board; cards with a deadline do not fade; `이번 주` is 일주일 뒤; the date and
+  the time each have a `×`; the title of `task/*` in one line.
+- **DB:** `grid/home` draws no built-in cards (Phase 62). The Bit span is measured on
+  these cards and lands after: until then a card up to four cells wide covers cells that
+  are empty in the data, so Phase 48 mi-5, Phase 55 mi-6, Phase 60 mi-38 and Phase 65
+  mi-8 close for the width and stay open for the covered cells.
+
+### 3.5a Phase 66 (db): what is inside pulled in the same save, and the demo seed
+
+- **Decisions:** DECISION "Visual stage bundle 5" (user, 2026-12-25); DTC "One cover, as
+  real data" (user, 2026-12-02).
+- **Two tasks that do not lean on each other:**
+  1. `update_node()` and `update_bit()` take what is pulled (projects, tasks and steps)
+     as one more argument; the store's option for it, without a caller until Phase 68.
+     The unused `GRID_FULL` branch of `ensureSystemNodes` (Phase 62 mi-1) goes with it,
+     since it stands in the same file, and `update_bit()` takes the ids that its lock
+     statement returns (its part of Phase 63 mi-1, which waited for the next phase that
+     changes the function).
+  2. The demo seed: the two tasks archived on their own go, the archived project 집
+     구하기 comes; a promoted project gets the default icon.
+- **Why an argument and not a function of its own:** an edit window saves the title and
+  the date in one press, and two calls could save only one of them.
+- **Closes before Phase 68 starts,** and runs beside Phase 67. No screen changes, but for
+  a new guest's Archive, which today's screen lists row by row.
 
 ### 3.6 Sidebar, Favorites and Appearance
 
@@ -329,6 +395,9 @@ tasks).
   from Calendar", "Calendar weekly view", weeks from Sunday, 주간 · 월간,
   Remove from Calendar with Undo, the completed view; KF narrow rule (마). The
   quarterly view waits for after the link.
+- **From bundle 5** (user, 2026-12-25): a drop on an earlier day leaves later items inside
+  as they are, without a question, until this phase brings the pulling window here; the
+  Calendar keeps the older deadline question too.
 - **DB:** the Calendar Node (R5) before it if its route moves (§7 N7).
 
 ### 3.8 Archive screen
@@ -338,7 +407,10 @@ tasks).
   readable), the Archive menu, the "all done · Archive" suggestion toast.
 - **DB before it:** retire Bit-only archive and settle existing archived Bits
   (§7 N13); check the restore cell rule and Move to Trash from Archive
-  against today's functions.
+  against today's functions. **Settle before it** (found 2026-12-25): the decision is that
+  an archived project whose parent is in Trash is restored to Home, but
+  `soft_delete_node()` takes archived projects inside along to Trash (SCHEMA Hook 4 names
+  no exception), where they are deleted for good after 30 days.
 
 ### 3.9 Trash screen
 
@@ -388,7 +460,8 @@ tasks).
 - **Decisions:** the four feature guides stay before the link (DECISION
   "Before the first visual phase", user, 2026-12-12); the first-entry invites
   (DTC bundle 10).
-- **DB:** the demo Archive cover (§7 N14).
+- **DB:** the demo Archive cover (§7 N14) for accounts that get no seed; a guest has it
+  from Phase 66.
 
 ### 3.14 Skins: Ink, retro-mac, neumorphism, claymorphism
 
@@ -427,12 +500,15 @@ launcher, with a real Hangul keyboard, a screen reader, Firefox and Safari
 | The parent's deadline extended by a create or a project's edit (`create_bit()`, `create_node()`, `update_node()`) | now: today's calls behave as before | **Phase 63** (bundle 4), before Create and edit dialog (4) | none (user, 2026-12-24) | no |
 | Built-in Nodes off the Grid (`hiddenFromGrid` always true; `ensure_account()` stops placing them) | after phase 2 removes Move to Grid / Show on Grid (the cards stay on the Grid until then, menu Open only; user 2026-12-21); planned with bundle 3, with the pre-restore skip | **Phase 62** (bundle 3), before Card family (5) | none: a built-in Node's `x` and `y` mean nothing, a new one gets 0, 0 | no |
 | Calendar Node (R5) | after Sidebar (6) | before Calendar (7) | N7 | no |
-| Bit span (R10) | after Card family (5) | — (quick add's interim rule until then) | the span rule | no |
+| The deadlines inside a project or a task pulled in the same save (`update_node()`, `update_bit()`) | now: today's calls behave as before | **Phase 66** (bundle 5), before the task window (Phase 68) | none (user, 2026-12-25) | no |
+| A promoted project's default icon (`promote_bit_to_node()`) | now: the screens know `Cells` since Phase 64 | **Phase 66** (bundle 5) | none (user, 2026-12-25) | no |
+| Bit span (R10) | after Phase 67: a candidate for the DB phase of the next bundle | — (quick add's interim rule until then; from Phase 67 a card covers up to 3 empty cells) | the span rule, and the right edge again (footprint DECISION) | no |
 | Retire Bit-only archive (contract) | after Menus (2) | before Archive (8) | N13 | no |
 | Retire Scratch Archive, Archive eligibility, recovery classify (contract) | after 아이디어 (10) | before the link | none | no |
 | Retire `reconcile_*` (contract) | after 아이디어 (10) | none | N12 | no |
 | Guest items into the account on the first sign-up | now for SQL; the app links the identity | before the link (11) | N15, N16 | no (open decisions) |
-| Demo Archive cover | — | before guides (12–13) | N14 | no |
+| Demo Archive cover | now, with the seed | **Phase 66** (bundle 5) for guests; before guides (12–13) for the other accounts | none for guests (user, 2026-12-02 and 2026-12-25) | no |
+| An archived project inside a trashed one (`soft_delete_node()`) | now | before Archive (8) | whether it stays in the Archive or goes along | no |
 | Guide "seen" state, Archive suggestion "shown once" | — | 12, 8 | N2 and the toast's storage | no |
 | Supabase CLI v4 | revisit condition (`Issues_Deferred.md`) | — | — | no |
 
@@ -541,6 +617,18 @@ and Phase 61 mi-6.
 | Phase 65 mi-1 (breadcrumb) | 11 |
 | Phase 65 mi-4 (a date in another year) | the next change of the date formatter |
 
+Bundle 5 (2026-12-25): the rows of phase 5, by the phase that takes each. Phase 65 mi-6
+and Phase 61 mi-11 close as they are (user, 2026-12-25).
+
+| Row | Phase |
+|---|---|
+| Phase 62 mi-1; Phase 63 mi-1 for `update_bit()` (`internal.lock_tree()` and `internal.lock_purge()` wait on, with Phase 56 mi-1) | 66 |
+| Phase 55 mi-4 and mi-7; Phase 57 mi-7; Phase 60 mi-6 and mi-18; Phase 57 mi-4 (cards) and mi-9 (the two move questions); Phase 60 mi-24 (the move questions); Phase 64 mi-3 (cards); Phase 65 mi-5 to mi-7, mi-9 to mi-11 and mi-14; Phase 61 mi-11; ISSUE-20-02 | 67 |
+| Phase 48 mi-5, Phase 55 mi-6, Phase 60 mi-38, Phase 65 mi-8 | 67 for the width; the covered cells with the Bit span |
+| Phase 57 mi-4 (the window's title) and mi-9 (its deadline question); Phase 60 mi-24 (deadline questions), mi-33 and mi-39; Phase 64 mi-7 and mi-8; Phase 65 mi-1 (the breadcrumb's part too) and mi-4 | 68 |
+| Phase 64 mi-4 (a deadline that no day shows) | 67 for a project of Home; the built-in Nodes in the pool stay with 7 |
+| The comparison maps' days (Phase 65 ledger, Task 304; in no list until now) | 67, its first task |
+
 ## 7. Open decisions, by the phase that settles them
 
 | Phase | Open (06 §7 numbers where they exist) |
@@ -548,14 +636,14 @@ and Phase 61 mi-6.
 | 1 | decided (user, 2026-12-14): N4 the language is a device preference, Korean first; its switch lives in the account dialog (drawn in phase 11), with a development switch in the catalog until then; N5 `griddo` stays the id of "Grid", Ink is `ink`, the other three keep their ids; (A)–(F) of the canonical draft (DECISION "Visual stage bundle 1"). Open for Phase 57's token task: Default's scattered values (`DP-VIS-01`; token inventory "Conflicts" 9–15, 20) |
 | 3 | decided (user, 2026-12-24): the Bit span interim rule (§3.3); N10, the default icon's stored value is `Cells` |
 | 4 | decided (user, 2026-12-24): DECISION "Visual stage bundle 4"; Phase 55 mi-3 has nothing left to word. The 2×2 default glyph, a project's edit window, a full parent, the lines for a refusal, the questions before text is lost and the moved toast are chosen too, on rendered proposals (user, 2026-12-24; same entry). Set at their stage (user, 2026-12-25; Phase 65 ledger): the placeholders, the accessible names, the deadline question's words for a project, the line over the limit when saving, the reason when a project's Grid is full and the refusal of an edit whose new parent went away |
-| 5 | the keyboard drag's spoken instructions and look (today's keyboard drag stays, started by `Space` from Phase 60; user 2026-12-21); N9 stored description and icon of existing Bits; a time tick for aging (Phase 55 mi-7); the Node badge hook (mi-4); whether and how an item whose deadline is later than its project's is marked on the cards (SCHEMA Hook 2, scenario 2, describes a mark that no screen draws; the unused `deadline-conflict-overlay.tsx` goes or gets its use then; user, 2026-12-24) |
+| 5 | decided (user, 2026-12-25): DECISION "Visual stage bundle 5"; N9 stays stored and leaves the screen. Open, set at their stage in Phase 68: the words of the question about a step's date (a draft stands in the proposals' `CHOICES.md`), the line for a step's date that passes the project's deadline too, the names of the new buttons for assistive technology. Set at their stage in Phase 67: the words of the two move questions, of the spoken steps and of a move below the deepest level. The guest limits grow to 110 projects and 320 tasks with the archived demo project (user, 2026-12-26) |
 | 6 | Favorites of a trashed or archived Node; the `set_favorite` lock order; the `+` menu labels (the user's 2026-11-26 line drops 추가; the copy table's 공통-9, 12, 13 and the board keep "… 추가") |
 | 7 | N7 Calendar Node route and role name; N3 where "완료 보기" is remembered |
 | 8 | N6 reading-view address; N13 existing archived Bits; where the suggestion toast remembers it was shown; the copy row 아카이브-21 ("메뉴에서 아카이브를 선택해 주세요") against the menu row it points to, 아카이브로 이동 since Phase 60 (메뉴-68, user 2026-12-23) |
 | 9 | the Trash screen's restore with an unknown outcome: today it shows "Couldn't restore" (휴지통-4) even when the refetch settles that the item came back; after Phase 60 Task 286's store change the toast comes only after the refetch, at the moment the row leaves the list, so the wrong message overlaps the item's return (user, 2026-12-21; the Trash phase reads `WriteOutcomeUnknownError.kept` as Task 286's Undo does) |
 | 10 | N1 Retry reuses the operation id (proposal: yes); N8 Keep as done command form (Phase 58 reading: today a Scratch's status changes through `update_bit`, last write wins with no expected version, and through its Chunk writes, which recompute it under Hook 3 (`internal.settle_bit`); either moves the Scratch `version` + 1, so a pending Add Breakdown, Save Scratch title, Archive or Trash Scratch at the old version ends in `conflict`; rows and candidates untouched, no Inbox command reads the status; Phase 58 ledger, Task 283); N12 retiring `reconcile_*` |
 | 11 | N15 the "untouched" test and its function; N16 guest seed changes; the privacy policy form; where the language switch is drawn, if not in 1 |
-| 12–13 | N2 guide "seen" storage; N14 demo Archive cover; check that a reader who cannot read Korean finds the English switch (Grid is a portfolio; Korean first with no browser detection stays, KF 12-03) (user, 2026-12-14) |
+| 12–13 | N2 guide "seen" storage; N14 for an account without the seed: made when the Archive guide is first watched, once per account; check that a reader who cannot read Korean finds the English switch (Grid is a portfolio; Korean first with no browser detection stays, KF 12-03) (user, 2026-12-14) |
 | 14–17 | each theme's token questions (dialog title sizes, retro-mac Korean face and 520 vs 480 confirm width, neumorphism toast cap, Ink Archive greys, claymorphism field colours) |
 
 ## 8. Gone, after the link, board only
@@ -644,3 +732,15 @@ and Phase 61 mi-6.
 - 2026-12-24 — Phases 63 and 64 closed. No scene moved. Their deferred rows are in §6.
 - 2026-12-25 — Phase 65 closed, and phase 4 with it. No scene moved. Its deferred rows
   are in §6.
+- 2026-12-25 — bundle 5 `/craft-docs` (Phase 66, db, beside Phase 67, app, then Phase 68,
+  app: three phases, the second exception; user's answers in the real-use DECISION "Visual
+  stage bundle 5"): phase 5 needs a DB phase before the pulling window, which the map did
+  not have; a step's date moves here from the Calendar phase; a project on Home gets a
+  deadline; the Grid's lines and padding, which no phase had, are phase 5's; the demo
+  Archive cover comes with the seed for guests. The 19 scenes were counted against
+  `table.ts`; none moved. The next bundle's DB candidates: the Bit span, measured on the
+  new cards.
+- 2026-12-25 — bundle 5 plan: Phase 66, Tasks 307–308, Phase 67, Tasks 309–314, and Phase
+  68, Tasks 315–318; flow review two passes, Gap 0
+  (`docs/reviews/phase-66-68-flow-review.md`). Approved 2026-12-26 (user), with the new guest
+  limits and the one exception to "one action, one call".

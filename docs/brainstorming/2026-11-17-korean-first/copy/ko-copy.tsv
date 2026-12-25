@@ -101,6 +101,10 @@ Grid-25	Grid 화면	단추	Discard	지우기	지우기	지우기	Discard	정해�
 Grid-26	Grid 화면	머리글	You can't create more sub-projects	더 이상 하위 프로젝트를 만들 수 없어요	더 이상 하위 프로젝트를 만들 수 없어요	더 이상 하위 프로젝트를 만들 수 없어요	You can't add projects any deeper	정해짐	정해짐	default-theme DECISION — Quick add details (user, 2026-11-22)		2	http://localhost:5200/#/grid/default/project-deep-tip	
 Grid-27	Grid 화면	창 글	Splitting things too finely makes them harder to start. Here, focus on tasks only.	너무 잘게 나누면 오히려 시작하기 어려워요. 이곳에서는 할 일에만 집중해 보세요.	너무 잘게 나누면 오히려 시작하기 어려워요. 이곳에서는 할 일에만 집중해 보세요.	너무 잘게 나누면 오히려 시작하기 어려워요. 이곳에서는 할 일에만 집중해 보세요.	Splitting things too finely makes them harder to start. Here, just focus on tasks.	정해짐	정해짐	default-theme DECISION — Quick add details (user, 2026-11-22) (정해진 두 줄을 규칙 A로 한 문단에)		2	http://localhost:5200/#/grid/default/project-deep-tip	
 Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c}열	Empty cell, row {r}, column {c}	사용자	새 제안	Phase 60 Task 288			http://localhost:5200/#/grid/default/home-cell-focus	빈칸의 이름, 화면에는 보이지 않음 · 확정(user, 2026-12-23)
+Grid-29	Grid 화면	꼬리표			안으로 옮기기	안으로 옮기기		사용자	새 제안	grid-final-board@9142732 CHOICES.md			http://localhost:5220/#/options/b5-onto	카드를 프로젝트 위로 끌 때 · 확정(user, 2026-12-25)
+Grid-30	Grid 화면	꼬리표			할 일이 있는 칸이에요	할 일이 있는 칸이에요		사용자	새 제안	grid-final-board@9142732 CHOICES.md			http://localhost:5220/#/options/b5-onto	카드를 할 일 위로 끌 때 · 확정(user, 2026-12-25)
+Grid-31	Grid 화면	단축키 표시			옮기기	옮기기		사용자	새 제안	grid-final-board@9142732 CHOICES.md			http://localhost:5220/#/options/b5-keymove	키보드로 옮길 때의 띠, ← ↑ ↓ → 뒤 · 확정(user, 2026-12-25)
+Grid-32	Grid 화면	단축키 표시			놓기	놓기		사용자	새 제안	grid-final-board@9142732 CHOICES.md			http://localhost:5220/#/options/b5-keymove	같은 띠, Space 뒤 · Esc 뒤는 취소(공통-27) · 확정(user, 2026-12-25)
 할일창-1	할 일 창	창 글		This deadline exceeds the parent's deadline of {월} {n}, {n}.	이 마감이 상위 프로젝트 마감({월} {n}, {n})보다 늦어요.	마감일이 상위 프로젝트의 마감({날짜})보다 늦게 설정되어 있어요	This is due after its parent project ({date})	사용자	시험 번역	화면 파일 글		4	http://localhost:5200/#/task/default/conflict	사용자 할일창-1(날짜 꼴 ②-가 9) · 날짜 꼴은 날짜 묶음과 함께 예: This deadline exceeds the parent's deadline of Nov 15, 2026. · 날짜 자리 하나로(같은 날이면 시간까지, Phase 65 Task 304)
 할일창-2	할 일 창	글	This Bit	이 할 일	이 할 일	이 할 일	This task	제안	시험 번역	이름 바꾸기 층(rename.ts)		4	http://localhost:5200/#/task/default/conflict	
 할일창-3	할 일 창	글	Clients (parent)	{이름} (parent)	{이름} (상위)	{이름} (상위)	{name} (parent)	제안	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/task/default/conflict	"parent"가 영문으로 남음 예: 콘텐츠 (parent)
@@ -143,6 +147,22 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 할일창-40	할 일 창	데모 이름		Close the proposal folder	Close the proposal folder	Close the proposal folder		데모	데모	화면 파일 글		2	http://localhost:5200/#/task/default/long	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
 할일창-41	할 일 창	읽기 글(aria)		완료로 표시	완료로 표시				정해짐	53-CL2 화면 읽기 — 완료 단추(보이는 글 없음, 아이콘만)		13	http://localhost:5200/#/task/default/open	화면 읽기 · 53-CL2
 할일창-42	할 일 창	읽기 글(aria)		상위 마감: {월} {n}일	상위 마감: {월} {n}일				정해짐	53-CL2 화면 읽기 — 상위 마감 알약(보이는 글 = 날짜)		10	http://localhost:5200/#/task/default/open	화면 읽기 · 53-CL2 · 예: 상위 마감: 11월 27일 · 영문 "Clients’ deadline"에서 이름을 뺌
+할일창-43	할 일 창	머리글			{이름} 마감일이 {날짜}로 당겨져요.	{이름} 마감일이 {날짜}로 당겨져요.		사용자	새 제안	grid-final-board@9142732 CHOICES.md			http://localhost:5220/#/options/b5-pull	당기는 창 · 날짜에 라임 밑줄 · 확정(user, 2026-12-25)
+할일창-44	할 일 창	창 글			마감일보다 늦은 할 일 {n}개와 하위 프로젝트 {n}개가 있어요.	마감일보다 늦은 할 일 {n}개와 하위 프로젝트 {n}개가 있어요.		사용자	새 제안	grid-final-board@9142732 CHOICES.md			http://localhost:5220/#/options/b5-pull	당기는 창 · 두 종류가 다 늦을 때, 종류와 개수는 굵게 · 확정(user, 2026-12-25)
+할일창-45	할 일 창	창 글			마감일보다 늦은 할 일 {n}개가 있어요.	마감일보다 늦은 할 일 {n}개가 있어요.		사용자	새 제안	grid-final-board@9142732 CHOICES.md			http://localhost:5220/#/options/b5-pull	당기는 창 · 할 일만 늦을 때 · 확정(user, 2026-12-25)
+할일창-46	할 일 창	창 글			마감일보다 늦은 하위 프로젝트 {n}개가 있어요.	마감일보다 늦은 하위 프로젝트 {n}개가 있어요.		사용자	새 제안	grid-final-board@9142732 CHOICES.md			http://localhost:5220/#/options/b5-pull	당기는 창 · 하위 프로젝트만 늦을 때 · 확정(user, 2026-12-25)
+할일창-47	할 일 창	글			{날짜} → {날짜}	{날짜} → {날짜}		사용자	새 제안	grid-final-board@9142732 CHOICES.md			http://localhost:5220/#/options/b5-pull	당기는 창 · 체크된 줄, 뒤의 날짜는 굵게 · 확정(user, 2026-12-25)
+할일창-48	할 일 창	글			{날짜} 그대로	{날짜} 그대로		사용자	새 제안	grid-final-board@9142732 CHOICES.md			http://localhost:5220/#/options/b5-pull	당기는 창 · 체크를 푼 줄 · 확정(user, 2026-12-25)
+할일창-49	할 일 창	글			모두	모두		사용자	새 제안	grid-final-board@9142732 CHOICES.md			http://localhost:5220/#/options/b5-pull	당기는 창 · 목록이 길 때 맨 위 줄 · 확정(user, 2026-12-25)
+할일창-50	할 일 창	글			{n}개 가운데 {n}개	{n}개 가운데 {n}개		사용자	새 제안	grid-final-board@9142732 CHOICES.md			http://localhost:5220/#/options/b5-pull	당기는 창 · 모두 줄의 오른쪽 · 확정(user, 2026-12-25)
+할일창-51	할 일 창	단추			{이름}만 당기기	{이름}만 당기기		사용자	새 제안	grid-final-board@9142732 CHOICES.md			http://localhost:5220/#/options/b5-pull	당기는 창 · 이름만 굵게, 길면 이름을 …로 줄임 · 확정(user, 2026-12-25)
+할일창-52	할 일 창	단추			함께 당기기	함께 당기기		사용자	새 제안	grid-final-board@9142732 CHOICES.md			http://localhost:5220/#/options/b5-pull	당기는 창 · 처음 초점 · 확정(user, 2026-12-25)
+할일창-53	할 일 창	읽기 글(aria)			마감일 바꾸기 그만두기	마감일 바꾸기 그만두기		사용자	새 제안	grid-final-board@9142732 CHOICES.md			http://localhost:5220/#/options/b5-pull	당기는 창 · ×의 이름 · 확정(user, 2026-12-25)
+할일창-54	할 일 창	창 글			마감일보다 늦은 할 일 {n}개, 단계 {n}개, 하위 프로젝트 {n}개가 있어요.	마감일보다 늦은 할 일 {n}개, 단계 {n}개, 하위 프로젝트 {n}개가 있어요.		사용자	새 제안	grid-final-board@3aabf08 CHOICES.md			http://localhost:5220/#/options/b5-pull-steps	당기는 창 · 세 종류가 다 늦을 때 · 확정(user, 2026-12-25)
+할일창-55	할 일 창	창 글			마감일보다 늦은 할 일 {n}개와 단계 {n}개가 있어요.	마감일보다 늦은 할 일 {n}개와 단계 {n}개가 있어요.		규칙	새 제안	grid-final-board@3aabf08 CHOICES.md			http://localhost:5220/#/options/b5-pull-steps	당기는 창 · 하위 프로젝트가 없을 때, 할일창-44와 할일창-54의 꼴대로
+할일창-56	할 일 창	창 글			마감일보다 늦은 단계 {n}개가 있어요.	마감일보다 늦은 단계 {n}개가 있어요.		사용자	새 제안	grid-final-board@3aabf08 CHOICES.md			http://localhost:5220/#/options/b5-pull-steps	당기는 창 · 할 일의 마감을 당길 때 · 확정(user, 2026-12-25)
+할일창-57	할 일 창	글			하위 프로젝트	하위 프로젝트		사용자	새 제안	grid-final-board@3aabf08 CHOICES.md			http://localhost:5220/#/options/b5-pull	당기는 창의 묶음 이름 · 확정(user, 2026-12-25)
+할일창-58	할 일 창	글			단계	단계		사용자	새 제안	grid-final-board@3aabf08 CHOICES.md			http://localhost:5220/#/options/b5-pull-steps	당기는 창의 묶음 이름 · 확정(user, 2026-12-25)
 메뉴-1	메뉴 · 확인 창	글	mid	보통	보통	보통		제안	시험 번역	시험 번역 ko-ui.ts		52	http://localhost:5200/#/menu/default/node-point	
 메뉴-2	메뉴 · 확인 창	단추	Empty Trash	휴지통 비우기	휴지통 비우기	휴지통 비우기		제안	시험 번역	시험 번역 ko-ui.ts		12	http://localhost:5200/#/menu/default/trash-point	
 메뉴-3	메뉴 · 확인 창	꼬리표	Node · 3 items · from 콘텐츠	프로젝트 · {n}개 · 출처 {이름}	프로젝트 · {n}개 · {이름}에서	프로젝트 · 항목 {n}개 · 위치 {이름}		되물음	시험 번역	이름 바꾸기 층(rename.ts)		12	http://localhost:5200/#/menu/default/trash-point	되물음 답 "프로젝트 · 항목 3개 · 위치 홈"(사용자 메뉴-3 "상위 {이름}"을 대신함) · "출처"는 딱딱함 — "있던 곳"(휴지통 화면 v2)과 맞추려면 "있던 곳 {이름}" 예: 프로젝트 · 3개 · 출처 콘텐츠 · 프로젝트 · 5개 · 출처 콘텐츠

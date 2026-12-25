@@ -1311,7 +1311,8 @@ answer to that review; "ok"):**
   - A project's date moved before those of tasks inside it is saved in its edit window
     without a question, as today; the breadcrumb's date goes on asking. No screen marks
     the tasks that are then late against their project, though SCHEMA Hook 2 describes
-    a mark: the card family phase settles it.
+    a mark: the card family phase settles it. (Settled, user, 2026-12-25: no mark on the
+    cards, and from Phase 68 a window asks in both places; "Visual stage bundle 5".)
 - **The deadline button that adds seven days is called 일주일 뒤 / In a week**
   (it was "Week", and 이번 주 in the copy table). What it does stays. 이번 주 토요일
   was not chosen: on a Saturday it would be 오늘.
@@ -1356,7 +1357,8 @@ answer to that review; "ok"):**
   - 수정 in a task's menu opens the edit window, no longer the task window.
   - A task's description is not in these windows. One written before stays in the
     task window until the phase that redraws it.
-  - A project on Home has no deadline field, as since Phase 10.
+  - A project on Home has no deadline field, as since Phase 10. (Replaced, user,
+    2026-12-25: it has one, for those who want it; "Visual stage bundle 5".)
   - The question about the parent comes when the date or the parent is chosen;
     nothing is saved before 만들기 or 저장.
   - The Calendar's `+` asks for a task's parent, as the launcher does there
@@ -1430,6 +1432,150 @@ answer to that review; "ok"):**
     still goes in (`#/create/default/parent-full-list`).
   - **The moved toast:** "'{이름}'을(를) {이름}(으)로 옮겼어요" with 열기, in the look of the
     created toast (`#/toast/default/moved`).
+
+**Visual stage bundle 5 (user, 2026-12-25, at the bundle 5 `/craft-docs`: thirteen
+answers given before it, what was chosen on the proposals, the session's three questions,
+"1~3은 추천대로", and the answers on the draft):**
+
+- **Three phases, two of them side by side:** a small DB phase (Phase 66), beside it
+  the cards (Phase 67, app), and after both the task window and the window that pulls
+  deadlines (Phase 68, app). The pulling window needs the database part, which an open
+  phase cannot take before its own close. The rule stays one or two phases for a
+  bundle; this is the second exception.
+- **What a task's description and icon hold stays stored and leaves the screen.** The
+  new task window has neither (`2026-11-10-default-theme-concept` "Grid screens and Bit
+  detail"). Nothing is moved into a step or deleted. Turning a task that has a
+  description into a project asks nothing, though the text goes with the task. Not
+  chosen: showing an old description read-only.
+- **No mark on a card that is later than its project.** Whoever left it later did so
+  knowingly in a window, and once the project's own deadline passes its card says
+  마감지남. `deadline-conflict-overlay.tsx` goes, and so does the overlay that SCHEMA
+  Hook 2 described.
+- **Moving a deadline earlier asks once about what is then later inside**, in one window
+  with a list, a check on every row and two buttons, "{이름}만 당기기" and "함께 당기기"
+  (words and look: "Chosen on the proposals" below).
+  - It comes only when something inside is later than the new date, also when a deadline
+    is set for the first time. Moving a deadline later asks nothing.
+  - It lists what is inside **down to the last level**, each level one step further in:
+    tasks, sub-projects with what is in them, and steps. Unchecking a row unchecks what
+    is inside it. A finished item or step, one that is early enough and one without a
+    date are not listed.
+  - What is inside a sub-project **without a deadline** is not listed, nor is a step of a
+    task without one: Grid holds an item to the deadline right above it and to no other
+    (SCHEMA Hook 2).
+  - **A pulled item keeps its time:** 22일 오후 3시 becomes 16일 오후 3시, as a date changed
+    in the edit window keeps its time (user, 2026-12-25, Task 303). When that would be
+    later than the deadline right above it, it takes that deadline's time.
+  - `×` and `Esc` give up the change of the date.
+- **A step's date and time can be chosen in the task window** (the requirement of
+  2026-11-26), under the step's title, and cleared with a `×` ("Chosen on the proposals"
+  below). A date later than the task's asks whether to move the task's deadline too, as
+  the Calendar does. A date that would pass the project's deadline as well, which the
+  database refuses, asks nothing: a line says why it cannot be saved, shown at its stage.
+  When a task's or a project's deadline is moved earlier, later steps are in the pulling
+  window like everything else.
+- **A drop on the Calendar** that moves a deadline earlier does not ask until the Calendar
+  phase brings the pulling window there.
+- **A project on Home may have a deadline**, in a field that can stay empty. The board
+  drew it so, but it was never written down. It replaces Phase 10's "L0 Node = no
+  deadline", which hid the field on Home and left those projects out of the Calendar and
+  its dot. This bundle changes all of them together: the create and edit windows, the
+  cards, the Calendar's dot and today's Calendar screens.
+- **A project whose items are all done has no urgency colour**, whatever its deadline, as
+  a finished task has none (R11).
+  - **A project on Home too:** once everything in it is done, its passed deadline shows as
+    a plain date, without 마감지남, and does not count for the Calendar's dot. It does not
+    get the finished look, since a project on Home is never complete (2026-11-19), and the
+    aging rules stay as they are. A new task in it brings the urgency back. An empty
+    project counts as before (user, 2026-12-25, settled ahead of the sidebar bundle).
+- **NEW goes when the Grid it is on is left.** A card made for another Grid has it when that
+  Grid is opened next.
+- **Failed creates are not merged:** each has its own toast with its title, three at most
+  in view as before. 알림-14 is no longer used.
+- **A project that goes away while a title is typed into it** (moved to Trash in another
+  tab) is told: "'{이름}'을(를) 만들지 못했어요" keeps the title readable.
+- **A long title in the task window** shows up to three lines, then "…" with the whole
+  title in a tooltip; while it is edited it unfolds.
+- **The demo's two tasks archived on their own** (예전 로고 시안, 지난 분기 회고 노트) go
+  from the seed: only projects are archived now. The Archive example 집 구하기 stays as
+  settled on 2026-12-02 (N14): a guest gets it with the seed, with the content that the
+  board draws; an account without the seed gets it from the Archive guide's phase. Tasks
+  archived on their own in other accounts (N13) are settled with the Archive phase, not
+  here.
+- **Chosen on the proposals (Default, light mode only):** `grid-final-board@3aabf08`,
+  branch `proposals/bundle-5`, whose `CHOICES.md` is the source of this list. Where an
+  older scene of the board shows something else, this list wins.
+  - **The pulling window** (`#/options/b5-pull`): the heading "{이름} 마감일이 {날짜}로
+    당겨져요." with the date underlined in lime; under it "마감일보다 늦은 **할 일 {n}개**와
+    **하위 프로젝트 {n}개**가 있어요.", naming only the kinds that are there; the groups 할 일
+    and 하위 프로젝트, a sub-project with its icon in its colour and what is inside it joined
+    by a line; a checked row "11월 22일 → **11월 16일**", an unchecked one "11월 20일 그대로";
+    everything checked at first; a row 모두 on top when the list is long, and the list
+    scrolls. "함께 당기기" has the focus and cannot be pressed when nothing is checked. Not
+    chosen: pulling without asking, a red date in the heading.
+  - **Steps in the pulling window** (`#/options/b5-pull-steps`): a later step stands right
+    under its task, joined by a line from the task's check, inside a sub-project too.
+    "마감일보다 늦은 **할 일 {n}개**, **단계 {n}개**, **하위 프로젝트 {n}개**가 있어요." For a task's own
+    deadline the same window lists its later steps alone, in the group 단계. A third level
+    of projects takes the same line one step further in; it is not drawn (user).
+  - **A step's date** (`#/options/b5-step-a`, A, under the title): a step without a date has
+    one calendar button at the right end of its row, before the reorder button; a step with
+    one has no such button but quiet pills under its title, "11월 14일 ×" and "오전 10:00 ×",
+    with a dashed pill 시간 where no time is given. The calendar and the time window open
+    under what was pressed and follow the rules of the create window. A finished step
+    without a date has no calendar button. A date does not move the step in the list. The
+    question's words are a draft, set at the stage. Not chosen: B beside the title (the
+    session's pick), C behind a press.
+  - **The date row at the top of the task window** is the create window's: 오늘 · 일주일 뒤 ·
+    the date `×` · the time `×`.
+  - **A long task card** takes up to four cells and stops before the next card and at the
+    right edge, ending in "…"; it grows again when the way is free. The same at 1024
+    (`#/options/b5-span`, A). Not chosen: growing to the left, two cells.
+  - **Moving a card by keyboard** (`#/options/b5-keymove`, B): the origin and the target
+    look as with the mouse, the card is lifted further aside (22, −20px), and a strip
+    under it says "← ↑ ↓ → 옮기기 · Space 놓기 · Esc 취소"; on the last row it stands above.
+  - **Dragging over a taken cell** (`#/options/b5-onto`, A): over a project the lime target
+    with the pill "안으로 옮기기"; over a task the card fades under hatching with the pill
+    "할 일이 있는 칸이에요".
+  - **The task window's title** (`#/options/b5-title`, 2): three lines, the circle and the
+    `…` at the height of the first.
+  - **The toast "만들었어요" stays at the top left**, also over a field being typed in. It
+    goes after 4 seconds or with its `×`, which leaves the field and its text (Phase 65
+    mi-6 closed).
+- **Settled by the session and told to the user in the same rounds:**
+  - The database function that saves a project, and the one that saves a task, take the
+    list of what is pulled as one more argument, so an edit window saves its title, its
+    date and what is pulled in one call. The calls of today's screens stay as they are.
+  - In an edit window the question comes when the date is chosen; 저장 writes everything.
+  - A card with a deadline of its own does not fade: the aging pause of 2026-11-19 is
+    later than the scenes that draw both (`grid/project-aging-due`, two cards of
+    `grid/home`).
+  - The toast of an account limit is not merged either.
+  - A create whose cell another tab took is sent once more, into the nearest empty cell,
+    after a definite refusal only; never after an unknown outcome.
+  - A title of a task or a step over 200 characters is not cut without a word: a line says
+    why.
+  - The field that stays open at the account limit (Phase 61 mi-11) is kept as SPEC says.
+  - The map cards of the Ideas page are the same part and change with the cards; its
+    staging cards wait for the 아이디어 phase.
+  - A task turned into a project gets the default 2×2 icon.
+  - A screen reader hears a moved card's title and place: "'우유', 3행 5열".
+- **Answers on the plan (user, 2026-12-26, "ok" to both and to what the flow review changed):**
+  - **A guest may hold 110 projects and 320 tasks** (100 and 300 until then), since the
+    archived example takes part of that room.
+  - **One exception to "one action, one call":** a create refused because its cell is taken is
+    sent once more, into the nearest empty cell; never after an unknown outcome.
+  - A drop on a project that cannot take the card asks nothing: the card goes back and a toast
+    says why.
+  - Beside the path a typed time is saved once its small window closes, not at each digit.
+  - In an edit window, 저장 pressed right after a time was typed brings the pulling window first,
+    and its answer goes on with that save.
+- **Order inside the phases (user, 2026-12-25), so that work can be left to a night:** the
+  two tasks of Phase 66 do not lean on each other, and quick add with its toasts does not
+  lean on the look of the cards. Tasks of 66 and of 67 never run at the same time without
+  the user, since 66 resets the database that both use; once 66's tasks are done, 67 can
+  go on in the same night. The comparison tool's maps, which pick days by their
+  number and break in January, are mended before the first task that compares a screen.
 
 ## Gaps closed after the audit (user, 2026-11-11)
 
