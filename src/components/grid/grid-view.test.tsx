@@ -16,6 +16,7 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("motion/react", () => ({
   useIsPresent: () => true,
+  useReducedMotion: () => false,
   AnimatePresence: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
   motion: {
     button: ({
@@ -147,9 +148,7 @@ describe("GridView", () => {
     fireEvent.click(screen.getByText("Ship Phase 4").closest('[role="button"]')!);
 
     expect(push).toHaveBeenCalledWith("/grid/parent-node?bit=bit-1");
-    expect(container.firstChild).toHaveStyle({
-      backgroundColor: "hsl(var(--grid-bg-l2))",
-    });
+    expect((container.firstChild as HTMLElement).style.getPropertyValue("--card-ground")).toBe("hsl(var(--grid-bg-l2))");
   });
 
   it("tells the drag which Node is built in", () => {

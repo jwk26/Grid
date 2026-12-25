@@ -1,11 +1,12 @@
 "use client";
 
 import { useDndContext, useDraggable, useDroppable } from "@dnd-kit/core";
-import { AnimatePresence, motion, useIsPresent } from "motion/react";
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
-import { useRef, type MouseEvent, type ReactNode } from "react";
+import { useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { BitCard } from "@/components/grid/bit-card";
 import { CellKeyMenu, CellPointerMenu, openCellMenuAt, type CreateKind } from "@/components/grid/cell-menu";
+import { useCardTooltips } from "@/components/grid/cut-title-tooltip";
 import { GridCell } from "@/components/grid/grid-cell";
 import { openMenuByKey } from "@/components/grid/item-menu";
 import { NodeCard } from "@/components/grid/node-card";
@@ -13,8 +14,9 @@ import { openQuickAddAt, QuickAdd, useQuickAddPress } from "@/components/grid/qu
 import { creationVariants } from "@/lib/animations/grid";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { getGridCellDropId, getGridNodeDropId, isGridBreadcrumbDropId } from "@/lib/grid-dnd";
-import { cn } from "@/lib/utils";
 import { useAgingInputs } from "@/hooks/use-aging-inputs";
+import { useCardCounts } from "@/hooks/use-card-counts";
+import { useGridOpening } from "@/hooks/use-grid-opening";
 import { useNow } from "@/hooks/use-now";
 import { RedrawnScreen, useScreenCopy } from "@/components/layout/redrawn-screen";
 import { useGridData } from "@/hooks/use-grid-data";
@@ -29,6 +31,7 @@ import { holdToOpenMenu } from "@/lib/touch-hold";
 import { useCellMenu } from "@/stores/cell-menu-store";
 import { gridPage, useIsStopCell } from "@/stores/grid-focus-store";
 import { getCardMoments, resolveAgingState } from "@/lib/utils/aging";
+import type { NodeCount } from "@/lib/utils/completion";
 import type { AgingState, Bit, Node } from "@/types";
 
 type GridItem = Node | Bit;
@@ -121,18 +124,25 @@ const dragIdOf = (itemId: string, isPresent: boolean): string => `${isPresent ? 
 
 function DraggableNodeCard({
   agingState,
+  count,
+  isBlinking,
   node,
+  now,
   onClick,
   onEdit,
   onEnter,
 }: {
   agingState: AgingState;
+  count: NodeCount | undefined;
+  isBlinking: boolean;
   node: Node;
+  now: number;
   onClick: () => void;
   onEdit: () => void;
   onEnter: () => void;
 }) {
   const tabIndex = useStopTabIndex(node);
+  const tooltips = useCardTooltips();
   const isPresent = useIsPresent();
   const { attributes, isDragging, listeners, setNodeRef: setDragNodeRef, transform } = useDraggable({
     id: dragIdOf(node.id, isPresent),
@@ -162,9 +172,7 @@ function DraggableNodeCard({
   return (
     <div
       ref={setNodeRef}
-      className={cn(
-        "h-full cursor-grab rounded-xl outline-none active:cursor-grabbing",
-      )}
+      className="h-full cursor-grab outline-none active:cursor-grabbing"
       data-grid-item="true"
       data-grid-stop={node.id}
       data-drag-active={isDragging ? "true" : undefined}
@@ -172,14 +180,20 @@ function DraggableNodeCard({
       {...attributes}
       {...listeners}
       aria-label={node.title}
+      onBlur={tooltips.onCardBlur}
+      onFocus={tooltips.onCardFocus}
       tabIndex={tabIndex}
     >
       <NodeCard
         agingState={agingState}
+        count={count}
+        isBlinking={isBlinking}
         isDragging={isDragging}
         menu={{ onEdit, onEnter }}
         node={node}
+        now={now}
         onClick={onClick}
+        tooltips={tooltips}
       />
     </div>
   );
@@ -261,9 +275,14 @@ export function GridView({
   const pathname = usePathname();
   const router = useRouter();
   const openEditWindow = useQuickCaptureStore((state) => state.openEditWindow);
-  const { nodes, bits } = useGridData(parentId);
+  const { nodes, bits, isLoading } = useGridData(parentId);
   const agingInputs = useAgingInputs();
   const now = useNow(getCardMoments([...nodes, ...bits], agingInputs));
+  const counts = useCardCounts(parentId).nodes;
+  const { isOpened, blinking } = useGridOpening({ page: gridPage(parentId), nodes, isLoading, counts, now });
+  const variants = useReducedMotion() ? undefined : creationVariants;
+  // The cards that a Grid opens with do not move; one that comes later grows in.
+  const initial = isOpened ? "initial" : false;
   const { active, over } = useDndContext();
   // A Bit over Home is refused, so the grid is not marked for it either.
   const bitOverHome =
@@ -346,12 +365,15 @@ export function GridView({
                       animate="animate"
                       className="h-full"
                       exit="exit"
-                      initial="initial"
-                      variants={creationVariants}
+                      initial={initial}
+                      variants={variants}
                     >
                       <DraggableNodeCard
                         agingState={resolveAgingState(agingInputs.get(item.id), now)}
+                        count={counts.get(item.id)}
+                        isBlinking={blinking.has(item.id)}
                         node={item}
+                        now={now}
                         onClick={() => openItem(item)}
                         onEnter={() => enterItem(item)}
                         onEdit={() => openEditWindow({ kind: "node", ...item })}
@@ -364,8 +386,8 @@ export function GridView({
                       animate="animate"
                       className="h-full"
                       exit="exit"
-                      initial="initial"
-                      variants={creationVariants}
+                      initial={initial}
+                      variants={variants}
                     >
                       <DraggableBitCard
                         agingState={resolveAgingState(agingInputs.get(item.id), now)}
@@ -414,7 +436,7 @@ export function GridView({
         onContextMenu={(event) => {
           if (event.target === event.currentTarget) event.preventDefault();
         }}
-        style={{ backgroundColor: `hsl(var(--grid-bg-l${Math.min(level, 3)}))` }}
+        style={{ "--card-ground": `hsl(var(--grid-bg-l${Math.min(level, 3)}))`, backgroundColor: "var(--card-ground)" } as CSSProperties}
       >
         {host}
       </div>

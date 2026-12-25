@@ -11,6 +11,7 @@ import { GridView } from "./grid-view";
 const grid = vi.hoisted(() => ({ nodes: [] as unknown[], bits: [] as unknown[] }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/grid/p", useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve({}) }));
+vi.mock("@/hooks/use-card-counts", () => ({ useCardCounts: () => ({ nodes: new Map(), steps: new Map() }) }));
 vi.mock("@/hooks/use-aging-inputs", () => ({ useAgingInputs: () => new Map() }));
 vi.mock("@/hooks/use-grid-data", () => ({ useGridData: () => ({ ...grid, isLoading: false }) }));
 

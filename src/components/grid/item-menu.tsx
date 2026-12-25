@@ -111,7 +111,7 @@ type ItemMenuProps = {
   dragging?: boolean;
   className?: string;
   /** The card. `hot`: the pointer is over the card or its `…`, or its menu is open. */
-  children: (hot: boolean) => ReactNode;
+  children: (hot: boolean, isMenuOpen: boolean) => ReactNode;
 };
 
 /** Opens the menu of a card's shell or an empty cell under it, as the Grid's context-menu key does. */
@@ -199,7 +199,7 @@ export function ItemMenu({ menu, onOpen, dragging = false, className, children }
             onPointerEnter={point(true)}
             onPointerLeave={point(false)}
           >
-            {children(pointed || open !== null)}
+            {children(pointed || open !== null, open !== null)}
             <DropdownMenuTrigger asChild>
               <button
                 ref={moreRef}

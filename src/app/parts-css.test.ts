@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { motionZIndex } from "@/lib/animations/motion-language";
 
 // Task 281: the part stylesheet (`parts.css`) is keyed by the fixed slots and reads only role tokens.
 const parts = readFileSync(join(process.cwd(), "src/app/parts.css"), "utf8");
@@ -30,9 +29,9 @@ describe("part stylesheet (Task 281)", () => {
   it("selects parts only by their fixed slots", () => {
     for (const [selector] of all) {
       // The date picker's day cell and deadline pieces have no part name in the vocabulary (Task 282), nor
-      // have the project icon and the picker around the glyphs (Task 301), nor what the create window is made of
+      // have the project icon and the picker around the glyphs (Task 301), the project card (Task 311), nor what the create window is made of
       // (Tasks 303 and 304); the colour number stands alone.
-      expect(selector, selector).toMatch(/\[data-(part|surface|c)=|\[data-slot="(calendar-day|calendar-nav|deadline-pill|deadline-icon|project-icon|icon-picker(-grid|-foot)?|icon-button|choice-group|deadline-chip|deadline-clear|popover-content|(item|title|parent)-[a-z]+)"\]/);
+      expect(selector, selector).toMatch(/\[data-(part|surface|c)=|\[data-slot="(calendar-day|calendar-nav|deadline-pill|deadline-icon|project-icon|project-card(-face)?|icon-picker(-grid|-foot)?|icon-button|choice-group|deadline-chip|deadline-clear|popover-content|(item|title|parent)-[a-z]+)"\]/);
       expect(selector, selector).not.toMatch(/\.[a-z][\w-]*/i);
       expect(selector, selector).not.toContain("data-color-theme");
     }
@@ -46,7 +45,7 @@ describe("part stylesheet (Task 281)", () => {
         if (/^(color|background-color|border-color|font-size|line-height|font-weight|border-radius|height|min-height|padding|gap|width|max-width|box-shadow|letter-spacing)$/.test(prop.trim())) {
           // The line timer takes the colour of the text where it sits, and forced-colours
           // mode takes system colours (Task 285): neither is a literal colour.
-          expect(decl, `${selector} ${decl}`).toMatch(/var\(--|: (currentColor|CanvasText|GrayText|Highlight|HighlightText)$|^height: auto$|^padding: 0$|^width: (100%|max-content)$|^height: 100%$/);
+          expect(decl, `${selector} ${decl}`).toMatch(/var\(--|: (currentColor|CanvasText|GrayText|Highlight|HighlightText)$|^height: auto$|^(padding|min-height): 0$|^(max-)?width: (100%|max-content)$|^height: 100%$/);
         }
       }
     }
@@ -64,7 +63,8 @@ describe("part stylesheet (Task 281)", () => {
     const more = Number(all.find(([selector]) => selector.trim() === '[data-part="more"]')?.[1].match(/z-index: (\d+)/)?.[1]);
     const sidebar = readFileSync(join(process.cwd(), "src/components/layout/sidebar.tsx"), "utf8");
     const breadcrumb = Number(sidebar.match(/<aside className="[^"]*z-\[(\d+)\]/)?.[1]);
-    expect(more).toBeGreaterThan(motionZIndex.nodeHover);
+    const hot = Number(all.find(([selector]) => selector.trim() === '[data-slot="project-card"]:is([data-hot], [data-dragging])')?.[1].match(/z-index: (\d+)/)?.[1]);
+    expect(more).toBeGreaterThan(hot);
     expect(more).toBeLessThan(breadcrumb);
   });
 

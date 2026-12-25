@@ -10,7 +10,7 @@ import { getAgingFilter } from "@/lib/utils/aging";
 import { getUrgencyLevel, isPastDeadline } from "@/lib/utils/urgency";
 import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
 import { statusEmphasisProps, useStatusPresentation } from "@/components/feedback/status-icon";
-import { ExplorerTitle, useExplorerCardTooltips } from "./explorer-title-tooltip";
+import { CutTitle, useCardTooltips } from "./cut-title-tooltip";
 import { ItemMenu, type CardMenu } from "./item-menu";
 import { NewlyUndoSlot, type NewlyUndoSlotModel } from "./newly-undo-slot";
 import type { AgingState, Bit } from "@/types";
@@ -57,7 +57,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
   },
   ref,
 ) {
-  const tooltips = useExplorerCardTooltips();
+  const tooltips = useCardTooltips();
   const agingFilter = getAgingFilter(agingState ?? "fresh");
   const urgencyLevel = getUrgencyLevel(bit.deadline, bit.deadlineAllDay, now);
   const pastDeadline = isPastDeadline(bit.deadline, bit.deadlineAllDay, now);
@@ -150,7 +150,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
           ) : null}
           <div data-triage-role="explorer-card-title-slot" className="min-w-0 flex-1">
             {isExplorer ? (
-              <ExplorerTitle tooltips={tooltips} title={bit.title} className={bitTitleClass} />
+              <CutTitle tooltips={tooltips} title={bit.title} className={bitTitleClass} />
             ) : (
               <p data-triage-role="explorer-card-title" className={bitTitleClass}>
                 {bit.title}

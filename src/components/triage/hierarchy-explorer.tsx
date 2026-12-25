@@ -19,6 +19,7 @@ import { BitCard } from "@/components/grid/bit-card";
 import { NodeCard } from "@/components/grid/node-card";
 import { Button } from "@/components/ui/button";
 import { useAgingInputs } from "@/hooks/use-aging-inputs";
+import { useCardCounts } from "@/hooks/use-card-counts";
 import { useNow } from "@/hooks/use-now";
 import { useGridData } from "@/hooks/use-grid-data";
 import {
@@ -52,6 +53,7 @@ import { escapeLayerCount, isTriageDragActive, useEscapeLayer } from "@/hooks/us
 import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
 import { isDialogLayerOpen } from "@/lib/dialog-layer";
 import { cn } from "@/lib/utils";
+import type { NodeCount } from "@/lib/utils/completion";
 import {
   type ExplorerPathStatusState,
   type ExplorerItemIdentity,
@@ -597,6 +599,7 @@ export function HierarchyExplorer({
 }: HierarchyExplorerProps) {
   const search = useGridExplorerSearch();
   const agingInputs = useAgingInputs();
+  const nodeCounts = useCardCounts(null).nodes;
   // An open search is an `Esc` layer: one press closes only it (stabilization ST20).
   useEscapeLayer(search.mode !== "closed");
   const explorerRef = useRef<HTMLDivElement>(null);
@@ -1704,6 +1707,7 @@ export function HierarchyExplorer({
               {index > 0 && column.parentNode === null ? null : (
                 <HierarchyItemList
                   agingInputs={agingInputs}
+                  nodeCounts={nodeCounts}
                   activeDragItem={activeDragItem}
                   bits={projectedBits}
                   isLoading={column.isLoading}
@@ -2441,6 +2445,7 @@ function ExplorerColumn({
 function HierarchyItemList({
   activeDragItem,
   agingInputs,
+  nodeCounts,
   bits,
   isLoading,
   nodes,
@@ -2458,6 +2463,7 @@ function HierarchyItemList({
 }: {
   activeDragItem: TriageDragItem;
   agingInputs: ReadonlyMap<string, AgingInput>;
+  nodeCounts: ReadonlyMap<string, NodeCount>;
   bits: Bit[];
   isLoading: boolean;
   nodes: Node[];
@@ -2490,6 +2496,8 @@ function HierarchyItemList({
         <NodeDropCell
           key={node.id}
           agingState={resolveAgingState(agingInputs.get(node.id), now)}
+          count={nodeCounts.get(node.id)}
+          now={now}
           activeDragItem={activeDragItem}
           isSelected={selectedNodeId === node.id}
           isRevealed={reveal?.type === "node" && reveal.id === node.id}
@@ -2528,6 +2536,8 @@ function HierarchyItemList({
 function NodeDropCell({
   activeDragItem,
   agingState,
+  count,
+  now,
   isSelected,
   isRevealed,
   isNewlyPlaced,
@@ -2542,6 +2552,8 @@ function NodeDropCell({
 }: {
   activeDragItem: TriageDragItem;
   agingState: AgingState;
+  count: NodeCount | undefined;
+  now: number;
   isSelected: boolean;
   isRevealed: boolean;
   isNewlyPlaced: boolean;
@@ -2606,6 +2618,8 @@ function NodeDropCell({
         <NodeCard
           presentation="inbox-explorer"
           agingState={agingState}
+          count={count}
+          now={now}
           aria-current={isSelected ? "true" : undefined}
           aria-disabled={state === "invalid"}
           aria-label={`Select Node: ${node.title}`}

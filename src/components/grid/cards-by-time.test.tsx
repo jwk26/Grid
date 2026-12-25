@@ -70,7 +70,7 @@ const until = (time: number) => act(() => void vi.advanceTimersByTime(time - Dat
 const card = (title: string) => screen.getByText(title).closest<HTMLElement>("[data-triage-role^=explorer-card-][role=button], button")!;
 const state = (title: string) => card(title).dataset.cardState;
 const blink = (title: string) => /animate-urgency-blink-(\d)/.exec(card(title).className)?.[1];
-const isFresh = (title: string) => card(title).style.filter === "saturate(1)";
+const isFresh = (title: string) => !card(title).hasAttribute("data-aging");
 
 it("redraws the cards of a Grid at a deadline's moment and at midnight, reading nothing again", () => {
   render(<GridView level={1} parentId="p" />);

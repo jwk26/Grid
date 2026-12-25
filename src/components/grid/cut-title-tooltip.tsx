@@ -8,7 +8,9 @@ import {
   useState,
   type FocusEvent,
 } from "react";
+import { isDialogLayerOpen } from "@/lib/dialog-layer";
 import { cn } from "@/lib/utils";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import {
   Tooltip,
   TooltipContent,
@@ -39,13 +41,14 @@ function matchesFocusVisible(element: HTMLElement): boolean {
 }
 
 /**
- * Card-local state shared by the Explorer title tooltip and the Undo tooltip so
- * they are never shown at once (Task 179A). Used only by `inbox-explorer` cards.
+ * Card-local state of the tooltip that shows a cut title whole, on a Grid and in the Ideas page's maps, and
+ * there shared with the Undo tooltip, so the two are never shown at once (Task 179A). On a Grid the element
+ * around the card has the focus, so the host gives it `onCardFocus` and `onCardBlur`.
  */
-export function useExplorerCardTooltips() {
+export function useCardTooltips() {
   const [open, setOpen] = useState<OpenTooltip>(null);
   const titleRef = useRef<HTMLParagraphElement>(null);
-  const dragActiveRef = useRef(false);
+  const quietRef = useRef(false);
   // Esc keeps the title tooltip closed until focus leaves the card or the pointer leaves the title.
   const dismissedRef = useRef(false);
 
@@ -61,8 +64,10 @@ export function useExplorerCardTooltips() {
     const title = titleRef.current;
     if (
       title === null ||
-      dragActiveRef.current ||
+      quietRef.current ||
       dismissedRef.current ||
+      // Behind a menu or a window nothing opens, though the focus or the pointer passes there.
+      isDialogLayerOpen() ||
       !isTitleTruncated(title)
     ) {
       return;
@@ -76,7 +81,7 @@ export function useExplorerCardTooltips() {
       openTitle(false);
       return;
     }
-    if (openedByFocusRef.current && !dismissedRef.current && !dragActiveRef.current) return;
+    if (openedByFocusRef.current && !dismissedRef.current && !quietRef.current) return;
     close("title");
   }, [close, openTitle]);
 
@@ -102,7 +107,7 @@ export function useExplorerCardTooltips() {
     titleOpen: open === "title",
     undoOpen: open === "undo",
     titleRef,
-    dragActiveRef,
+    quietRef,
     dismissedRef,
     onTitleOpenChange,
     onUndoOpenChange,
@@ -111,31 +116,37 @@ export function useExplorerCardTooltips() {
   };
 }
 
-export type ExplorerCardTooltips = ReturnType<typeof useExplorerCardTooltips>;
+export type CardTooltips = ReturnType<typeof useCardTooltips>;
 
-export function ExplorerTitle({
+export function CutTitle({
   tooltips,
   title,
   className,
   titleRole = "explorer-card-title",
+  isSilent = false,
 }: {
-  tooltips: ExplorerCardTooltips;
+  tooltips: CardTooltips;
   title: string;
   className?: string;
   titleRole?: string;
+  /** The card's menu is open. */
+  isSilent?: boolean;
 }) {
   const { active } = useDndContext();
-  const dragging = active !== null;
-  const { dragActiveRef, dismissedRef, onTitleOpenChange, titleOpen, titleRef } = tooltips;
+  // An overlay that a key opens (the launcher, a create window) leaves the pointer where it was.
+  const isCovered = useQuickCaptureStore((state) => state.activeOverlay !== null);
+  const isQuiet = active !== null || isSilent || isCovered;
+  const { quietRef, dismissedRef, onTitleOpenChange, titleOpen, titleRef } = tooltips;
 
   useEffect(() => {
-    dragActiveRef.current = dragging;
-    if (dragging) onTitleOpenChange(false);
-  }, [dragging, dragActiveRef, onTitleOpenChange]);
+    quietRef.current = isQuiet;
+    if (isQuiet) onTitleOpenChange(false);
+  }, [isQuiet, quietRef, onTitleOpenChange]);
 
   return (
     <TooltipProvider>
-      <Tooltip open={titleOpen} onOpenChange={onTitleOpenChange}>
+      {/* The balloon lies over the cards beside this one and takes no press meant for them (`globals.css`). */}
+      <Tooltip disableHoverableContent open={titleOpen} onOpenChange={onTitleOpenChange}>
         <TooltipTrigger asChild>
           <p
             ref={titleRef}
@@ -151,7 +162,7 @@ export function ExplorerTitle({
         <TooltipContent
           side="top"
           sideOffset={4}
-          avoidCollisions={false}
+          collisionPadding={8}
           hideWhenDetached
           aria-hidden="true"
           className="explorer-title-tooltip"

@@ -471,6 +471,7 @@
     width: var(--more-size);
     height: var(--more-size);
     border-radius: var(--more-radius);
+    background-color: var(--more-ground, transparent);
     color: hsl(var(--foreground));
     opacity: 0;
     pointer-events: none;
@@ -1512,6 +1513,179 @@
 
   [data-slot="project-icon"] [data-line="paper"] {
     stroke: hsl(var(--icon-paper));
+  }
+
+  /* ── Project card (Task 311) ── as large as its cell on a Grid. The Ideas page's maps draw their own card with
+     the same drawing and the same mark. */
+  [data-slot="project-card"] {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+  }
+
+  [data-slot="project-card"]:is([data-hot], [data-dragging]) {
+    /* Over the cells beside it, under the focus ring (43) and the `…` (44). */
+    z-index: 40;
+  }
+
+  [data-slot="project-card-face"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--card-gap);
+    height: 100%;
+    padding: var(--card-padding);
+    transition: transform 160ms cubic-bezier(0.34, 1.3, 0.64, 1), filter 160ms ease-out;
+  }
+
+  [data-slot="project-card"]:is([data-hot], [data-dragging]) > [data-slot="project-card-face"] {
+    transform: translateY(var(--card-lift));
+    filter: var(--card-lift-shadow);
+  }
+
+  [data-slot="project-card"][data-urgency="overdue"] > [data-slot="project-card-face"] {
+    background-color: hsl(var(--urgency-overdue) / var(--due-tint));
+  }
+
+  [data-slot="project-card"][data-blink] > [data-slot="project-card-face"] {
+    animation: card-blink 900ms ease 2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="project-card"] > [data-slot="project-card-face"] {
+      animation: none;
+      transform: none;
+      transition: none;
+    }
+  }
+
+  [data-slot="project-card-face"] > [data-slot="project-icon"] {
+    flex: none;
+    width: var(--card-icon-size);
+    height: var(--card-icon-size);
+  }
+
+  /* Its box may be a little lower than its line; only its ends are cut. */
+  [data-slot="project-card-face"] > [data-triage-role="explorer-card-title"] {
+    max-width: 100%;
+    min-height: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: hsl(var(--body-fg));
+    font-size: var(--card-title-size);
+    line-height: var(--card-title-leading);
+    font-weight: var(--card-title-weight);
+  }
+
+  [data-slot="project-card-face"] > [data-triage-role="explorer-card-progress"] {
+    flex: none;
+    color: hsl(var(--card-progress-fg));
+    font-size: var(--card-progress-size);
+    line-height: var(--card-progress-size);
+    font-weight: var(--card-progress-weight);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot="project-card-face"] > [data-part="check"] {
+    position: absolute;
+    top: var(--card-check-top);
+    left: calc(50% + var(--card-check-left));
+    display: grid;
+    place-items: center;
+    width: var(--card-check-size);
+    height: var(--card-check-size);
+    border: 1px solid hsl(var(--foreground));
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--success-fill));
+  }
+
+  [data-slot="project-card-face"] > [data-part="check"] > svg {
+    width: var(--card-check-icon-size);
+    height: var(--card-check-icon-size);
+    stroke-width: 3.5;
+  }
+
+  /* ── Deadline mark (Task 311) ── a plain date, or a pill in the colour of its urgency. */
+  [data-part="due"] {
+    position: absolute;
+    top: var(--due-mark-top);
+    left: var(--due-mark-left);
+    display: inline-flex;
+    align-items: center;
+    height: var(--due-mark-height);
+    color: hsl(var(--due-mark-fg));
+    font-size: var(--due-mark-size);
+    line-height: var(--due-mark-size);
+    font-weight: var(--due-mark-weight);
+    letter-spacing: var(--due-mark-spacing);
+    white-space: nowrap;
+  }
+
+  [data-part="due"][data-urgency] {
+    padding: 0 var(--due-mark-padding);
+    border: 1px solid hsl(var(--foreground));
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--due-mark-bg));
+    color: hsl(var(--foreground));
+    font-weight: var(--due-mark-urgent-weight);
+  }
+
+  [data-part="due"][data-urgency="near"] {
+    --due-mark-bg: var(--urgency-near);
+  }
+
+  [data-part="due"][data-urgency="soon"] {
+    --due-mark-bg: var(--urgency-soon);
+  }
+
+  [data-part="due"][data-urgency="overdue"] {
+    --due-mark-bg: var(--urgency-overdue);
+  }
+
+  /* The Ideas page's card has its NEW in that corner. */
+  [data-triage-role="explorer-card-node"][data-newly-placed] > [data-part="due"] {
+    right: var(--due-mark-left);
+    left: auto;
+  }
+
+  [data-triage-role="explorer-card-icon-slot"] > [data-slot="project-icon"] {
+    flex: none;
+    width: var(--grid-node-icon-size);
+    height: var(--grid-node-icon-size);
+  }
+
+  /* Finished: the face in the success colour. */
+  :where([data-done]) [data-slot="project-icon"] [data-face="color"] {
+    fill: hsl(var(--success-fill));
+  }
+
+  /* Aging: a grey drawing, then a dotted one. */
+  :where([data-aging="stagnant"]) [data-slot="project-icon"] {
+    color: hsl(var(--aging-stagnant-line));
+  }
+
+  :where([data-aging="stagnant"]) [data-slot="project-icon"] [data-face="color"] {
+    fill: hsl(var(--aging-stagnant-face));
+  }
+
+  :where([data-aging="stagnant"]) [data-slot="project-icon"] [data-face="dark"] {
+    fill: hsl(var(--aging-stagnant-dark));
+  }
+
+  :where([data-aging="neglected"]) [data-slot="project-icon"] {
+    color: hsl(var(--aging-neglected-line));
+    stroke-dasharray: var(--aging-neglected-dash);
+  }
+
+  :where([data-aging="neglected"]) [data-slot="project-icon"] :is([data-face="color"], [data-face="paper"], [data-face="dark"]) {
+    fill: none;
+  }
+
+  :where([data-aging="neglected"]) [data-slot="project-icon"] [data-line="paper"] {
+    stroke: currentColor;
   }
 
   /* ── Create window (Task 303) ── the head and the foot stay; the fields between them scroll. */

@@ -44,6 +44,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve({ getGridOccupancy: async () => state.occupied }) }));
+vi.mock("@/hooks/use-card-counts", () => ({ useCardCounts: () => ({ nodes: new Map(), steps: new Map() }) }));
 vi.mock("@/hooks/use-aging-inputs", () => ({ useAgingInputs: () => new Map() }));
 vi.mock("@/hooks/use-grid-data", () => ({ useGridData: () => ({ nodes: [], bits: state.bits, isLoading: false }) }));
 

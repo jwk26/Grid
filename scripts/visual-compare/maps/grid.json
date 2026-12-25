@@ -30,6 +30,46 @@
       ],
       "mainReady": "button[data-triage-role=explorer-card-node]"
     },
+    "home-w1440": {
+      "board": "#/grid/default/home-w1440",
+      "boardWidths": [],
+      "widths": [
+        "1440x900"
+      ],
+      "main": "/",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "grid",
+        "cell",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "node-progress",
+        "node-due"
+      ],
+      "mainReady": "button[data-triage-role=explorer-card-node]"
+    },
+    "home-w1152": {
+      "board": "#/grid/default/home-w1152",
+      "boardWidths": [],
+      "widths": [
+        "1152x720"
+      ],
+      "main": "/",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "grid",
+        "cell",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "node-progress",
+        "node-due"
+      ],
+      "mainReady": "button[data-triage-role=explorer-card-node]"
+    },
     "project": {
       "board": "#/grid/default/project",
       "main": "/grid/{사이트 개편}",
@@ -4061,7 +4101,7 @@
         "limit": 1
       },
       "main": {
-        "selector": "main[data-testid=display-level] .grid-cell-container",
+        "selector": "main[data-testid=display-level] .theme-grid-line",
         "key": "order",
         "limit": 1
       }
@@ -4092,8 +4132,8 @@
         }
       },
       "main": {
-        "selector": "button[data-triage-role=explorer-card-node]",
-        "key": "attr:aria-label",
+        "selector": "[data-slot=project-card-face]",
+        "key": "text:[data-triage-role=explorer-card-title]",
         "cell": {
           "closestAttr": "data-position"
         }
@@ -4119,7 +4159,7 @@
         "selector": ".node-icon svg"
       },
       "main": {
-        "selector": "svg[data-triage-role=explorer-card-icon]"
+        "selector": "svg[data-slot=project-icon]"
       }
     },
     {
@@ -4141,7 +4181,7 @@
       "parent": "node-card",
       "compareText": true,
       "board": {
-        "selector": ".node-due"
+        "selector": ".node-due :is(.nd-date, .nd-alt-date, .nd-word)"
       },
       "main": {
         "selector": "[data-triage-role=explorer-card-deadline]"

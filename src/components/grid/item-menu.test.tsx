@@ -32,7 +32,7 @@ const outer = { onClick: vi.fn(), onMouseDown: vi.fn(), onTouchStart: vi.fn(), o
 function nodeCard(over: Partial<Node> = {}) {
   render(
     <div {...outer}>
-      <NodeCard menu={{ onEdit }} node={{ ...node, ...over }} onClick={onClick} />
+      <NodeCard now={0} menu={{ onEdit }} node={{ ...node, ...over }} onClick={onClick} />
     </div>,
   );
   return screen.getByRole("button", { name: over.title ?? "개발" });

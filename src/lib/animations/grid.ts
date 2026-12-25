@@ -5,16 +5,10 @@ import {
   motionOpacity,
   motionScale,
   motionSpring,
-  motionZIndex,
 } from "@/lib/animations/motion-language";
 
-export const nodeCardVariants: Variants = {
-  rest: { scale: 1 },
-  hover: { scale: motionScale.nodeHover, zIndex: motionZIndex.nodeHover },
-  dragging: { scale: motionScale.nodeDrag, zIndex: motionZIndex.nodeDrag },
-};
-
-export const nodeCardTransition: Transition = motionSpring.scale;
+/** Twice, and the drawing after it: the two blinks of `card-blink` in `parts.css`. */
+export const BLINK_MS = 2_000;
 
 export const sinkingVariants: Variants = {
   visible: { y: 0, scale: 1, opacity: 1 },

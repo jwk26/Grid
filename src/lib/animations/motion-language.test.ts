@@ -4,16 +4,11 @@ import {
   motionDuration,
   motionScale,
   motionSpring,
-  motionZIndex,
 } from "./motion-language";
 
 describe("motion language", () => {
-  it("captures the extracted griddo node affordance values", () => {
-    expect(motionScale.nodeHover).toBe(1.05);
-    expect(motionScale.nodeDrag).toBe(1.1);
-    expect(motionZIndex.nodeHover).toBe(40);
-    expect(motionZIndex.nodeDrag).toBe(50);
-    expect("nodeRest" in motionZIndex).toBe(false);
+  it("has no scale for a card under the pointer or in a drag", () => {
+    expect(Object.keys(motionScale).filter((name) => name.startsWith("node"))).toEqual([]);
   });
 
   it("keeps shared durations and springs named for domain recipes", () => {
@@ -21,8 +16,6 @@ describe("motion language", () => {
     expect(motionDuration.theme).toBe(0.3);
     expect(motionDistance.sink).toBe(8);
     expect(motionDistance.itemExitY).toBe(8);
-    expect(motionSpring.scale.type).toBe("spring");
-    expect(motionSpring.scale.stiffness).toBe(550);
-    expect(motionSpring.scale.damping).toBe(30);
+    expect(motionSpring.creation.type).toBe("spring");
   });
 });

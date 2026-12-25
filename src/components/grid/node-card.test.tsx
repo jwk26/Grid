@@ -1,7 +1,9 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { ComponentProps } from "react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { RedrawnScreen } from "@/components/layout/redrawn-screen";
+import { useLocaleStore } from "@/stores/locale-store";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import type { Node } from "@/types";
 
 import type { NewlyUndoSlotModel } from "./newly-undo-slot";
@@ -19,40 +21,6 @@ function slot(over: Partial<NewlyUndoSlotModel> = {}): NewlyUndoSlotModel {
   };
 }
 
-vi.mock("motion/react", async () => {
-  const React = await import("react");
-
-  const MotionButton = React.forwardRef<
-    HTMLButtonElement,
-    ComponentProps<"button"> & {
-      animate?: unknown;
-      transition?: unknown;
-      variants?: unknown;
-      whileHover?: unknown;
-    }
-  >(function MotionButton(
-    { animate, transition, variants, whileHover, ...props },
-    ref,
-  ) {
-    return (
-      <button
-        ref={ref}
-        data-motion-animate={String(animate)}
-        data-motion-transition={JSON.stringify(transition)}
-        data-motion-variants={JSON.stringify(variants)}
-        data-motion-while-hover={String(whileHover)}
-        {...props}
-      />
-    );
-  });
-
-  return {
-    motion: {
-      button: MotionButton,
-    },
-  };
-});
-
 const dndState = vi.hoisted(() => ({ active: null as { id: string } | null }));
 
 vi.mock("@dnd-kit/core", () => ({
@@ -60,6 +28,7 @@ vi.mock("@dnd-kit/core", () => ({
 }));
 
 const { NodeCard } = await import("./node-card");
+const { useCardTooltips } = await import("./cut-title-tooltip");
 
 function createNode(overrides: Partial<Node> = {}): Node {
   return {
@@ -85,51 +54,98 @@ function createNode(overrides: Partial<Node> = {}): Node {
   };
 }
 
+beforeEach(() => useLocaleStore.setState({ language: "ko" }));
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
 
 describe("NodeCard", () => {
-  describe("aging filter", () => {
-    const old = Date.now() - 200 * 86_400_000;
+  describe("aging", () => {
+    const card = () => document.querySelector('[data-triage-role="explorer-card-node"]') as HTMLElement;
 
-    it("gives a Node with a neglected state the aging filter", () => {
-      const node = createNode({ title: "Old work" });
-      render(<NodeCard node={node} agingState="neglected" onClick={vi.fn()} />);
-      expect(screen.getByRole("button", { name: node.title }).style.filter).toContain("saturate(0.2)");
-    });
-
-    it("gives a Node without an agingState no desaturation, whatever its mtime", () => {
-      const node = createNode({ title: "Old work", mtime: old });
-      render(<NodeCard node={node} onClick={vi.fn()} />);
-      expect(screen.getByRole("button", { name: node.title }).style.filter).toContain("saturate(1)");
-    });
-
-    it.each(["inbox", "archive_view"] as const)("gives the %s system Node no aging filter in grid and explorer", (role) => {
+    it.each(["stagnant", "neglected"] as const)("takes the colour out of a %s project's drawing by its state, with no filter", (state) => {
       for (const presentation of [undefined, "inbox-explorer"] as const) {
-        const node = createNode({ title: `System ${role}`, mtime: old, systemRole: role });
-        const view = render(<NodeCard presentation={presentation} node={node} agingState="neglected" onClick={vi.fn()} />);
-        expect(screen.getByRole("button", { name: node.title }).style.filter).toBe("");
+        const view = render(<NodeCard now={0} presentation={presentation} node={createNode()} agingState={state} onClick={vi.fn()} />);
+        expect(card()).toHaveAttribute("data-aging", state);
+        expect(card().style.filter).toBe("");
         view.unmount();
       }
+    });
+
+    it("gives none to a fresh, a finished or a built-in one", () => {
+      const allDone = { done: 1, counted: 1, allDone: true };
+      const view = render(<NodeCard now={0} node={createNode()} onClick={vi.fn()} />);
+      expect(card()).not.toHaveAttribute("data-aging");
+      view.rerender(<NodeCard now={0} node={createNode({ level: 1 })} count={allDone} agingState="neglected" onClick={vi.fn()} />);
+      expect(card()).not.toHaveAttribute("data-aging");
+      view.rerender(<NodeCard now={0} node={createNode({ systemRole: "inbox" })} agingState="neglected" onClick={vi.fn()} />);
+      expect(card()).not.toHaveAttribute("data-aging");
+    });
+  });
+
+  describe("on a Grid", () => {
+    const DAY = 86_400_000;
+    const NOW = new Date(2026, 5, 10, 9).getTime();
+    const card = () => document.querySelector('[data-slot="project-card"]') as HTMLElement;
+    const mark = () => card().querySelector('[data-part="due"]');
+    const some = { done: 4, counted: 18, allDone: false };
+    const all = { done: 2, counted: 2, allDone: true };
+    const draw = (props: Partial<Parameters<typeof NodeCard>[0]>) =>
+      render(<RedrawnScreen><NodeCard now={NOW} node={createNode({ level: 1 })} onClick={vi.fn()} {...props} /></RedrawnScreen>);
+
+    it("shows its drawing in its colour, its name, its progress and its mark", () => {
+      draw({ node: createNode({ level: 1, title: "사이트 개편", icon: "Code", deadline: NOW + 5 * DAY }), count: some });
+      expect(card().querySelector('[data-slot="project-icon"]')).toHaveAttribute("data-c");
+      expect(card()).toHaveTextContent("D-5사이트 개편4/18");
+      expect(mark()).toHaveAttribute("data-urgency", "near");
+    });
+
+    it("tints its cell once its deadline has passed, not once all in it is done", () => {
+      const node = createNode({ level: 1, deadline: NOW - DAY });
+      draw({ node, count: some });
+      expect(card()).toHaveAttribute("data-urgency", "overdue");
+      expect(mark()).toHaveTextContent("마감지남");
+      cleanup();
+      draw({ node, count: all });
+      expect(card()).not.toHaveAttribute("data-urgency");
+      expect(card()).toHaveAttribute("data-done");
+      expect(mark()).toHaveTextContent("6월 9일");
+      expect(card().querySelector('[data-part="check"]')).toHaveAttribute("data-checked");
+      cleanup();
+      draw({ node: { ...node, level: 0 }, count: all });
+      expect(card()).not.toHaveAttribute("data-done");
+      expect(mark()).toHaveTextContent("6월 9일");
+    });
+
+    it("draws Folder for a stored icon without a drawing and never the name Box", () => {
+      draw({ node: createNode({ icon: "Monitor", color: "hsl(33, 41%, 7%)" }) });
+      expect(card().querySelector('[data-slot="project-icon"]')).not.toBeNull();
+      expect(card()).not.toHaveTextContent("Box");
+    });
+
+    it("blinks only when it is told to, and never in the Ideas page's maps", () => {
+      draw({ isBlinking: true });
+      expect(card()).toHaveAttribute("data-blink");
+      cleanup();
+      draw({ isBlinking: true, presentation: "inbox-explorer" });
+      expect(document.querySelector("[data-blink]")).toBeNull();
     });
   });
 
   it("keeps Finder selectable without drag or hover lift and removes only its ordinary menu", () => {
     const node = createNode({ title: "Finder selection", icon: "Star" });
-    const view = render(<NodeCard presentation="inbox-explorer" node={node} menu={{ onEdit: vi.fn() }} onClick={vi.fn()} />);
+    const view = render(<NodeCard now={0} presentation="inbox-explorer" node={node} menu={{ onEdit: vi.fn() }} onClick={vi.fn()} />);
     const card = screen.getByRole("button", { name: node.title });
     expect(card).toHaveClass("cursor-pointer");
     expect(card).not.toHaveClass("cursor-grab", "active:cursor-grabbing");
     fireEvent.pointerEnter(card.parentElement!, { pointerType: "mouse" });
-    expect(card).toHaveAttribute("data-motion-animate", "rest");
     expect(screen.queryByRole("button", { name: /^Menu for/ })).not.toBeInTheDocument();
     expect(card.parentElement).not.toHaveAttribute("data-card-has-actions");
-    expect(card.querySelector("svg")).toHaveClass("lucide-star");
-    view.rerender(<NodeCard presentation="inbox-explorer" node={{ ...node, icon: "Heart" }} onClick={vi.fn()} />);
-    expect(card.querySelector("svg")).toHaveClass("lucide-heart");
-    view.rerender(<NodeCard node={node} menu={{ onEdit: vi.fn() }} onClick={vi.fn()} />);
+    const drawing = card.querySelector("[data-slot=project-icon]")!.innerHTML;
+    view.rerender(<NodeCard now={0} presentation="inbox-explorer" node={{ ...node, icon: "Heart" }} onClick={vi.fn()} />);
+    expect(card.querySelector("[data-slot=project-icon]")!.innerHTML).not.toBe(drawing);
+    view.rerender(<NodeCard now={0} node={node} menu={{ onEdit: vi.fn() }} onClick={vi.fn()} />);
     expect(screen.getByRole("button", { name: node.title })).toHaveClass("cursor-grab", "active:cursor-grabbing");
     expect(screen.getByRole("button", { name: /^Menu for/ })).toBeInTheDocument();
   });
@@ -138,29 +154,28 @@ describe("NodeCard", () => {
     const node = createNode({ title: "Mixed Case Finder", icon: "Monitor" });
     const navigate = vi.fn(), activateUndo = vi.fn();
     const ref = { current: null as HTMLButtonElement | null };
-    const view = render(<NodeCard presentation="inbox-explorer" node={node} onClick={navigate}
+    const view = render(<NodeCard now={0} presentation="inbox-explorer" node={node} onClick={navigate}
       ref={ref} isNewlyPlaced undo={slot({ label: "Undo placement of Mixed Case Finder", disabled: false, reason: "available", onActivate: activateUndo })} />);
     const card = screen.getByRole("button", { name: node.title });
     expect(card).toHaveAttribute("data-card-presentation", "inbox-explorer");
     expect(card).toHaveAttribute("data-triage-role", "explorer-card-node");
     expect(ref.current).toBe(card);
-    // Monitor is not a production map key; retain the existing Box fallback.
-    expect(card.querySelector('[data-triage-role="explorer-card-icon"]')).toHaveClass("lucide-box");
+    expect(card.querySelector('[data-slot="project-icon"]')).not.toBeNull();
     expect(card.querySelector('[data-triage-role="explorer-card-chevron"]')).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByText(node.title)).toHaveAttribute("data-triage-role", "explorer-card-title");
     fireEvent.click(screen.getByRole("button", { name: "Undo placement of " + node.title }));
     expect(activateUndo).toHaveBeenCalledOnce();
     expect(navigate).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: /^Menu for/ })).not.toBeInTheDocument();
-    view.rerender(<NodeCard node={node} onClick={navigate} ref={ref} />);
+    view.rerender(<NodeCard now={0} node={node} onClick={navigate} ref={ref} />);
     expect(screen.getByRole("button", { name: node.title })).toBe(card);
     expect(card).toHaveAttribute("data-card-presentation", "default");
-    expect(card).toHaveClass("h-[var(--grid-node-size)]", "w-[var(--grid-node-size)]");
+    expect(card).toHaveAttribute("data-slot", "project-card");
   });
   it("layers an independent semantic Newly Placed marker on the actual card", () => {
     const node = createNode({ title: "Placed node" });
     const { rerender } = render(
-      <NodeCard isNewlyPlaced={true} node={node} onClick={vi.fn()} />,
+      <NodeCard now={0} isNewlyPlaced={true} node={node} onClick={vi.fn()} />,
     );
 
     const marker = screen.getByText("NEW");
@@ -168,7 +183,7 @@ describe("NodeCard", () => {
     expect(marker.closest('[data-newly-placed="true"]')).not.toBeNull();
     expect(screen.getByRole("button", { name: "Placed node" })).toBeInTheDocument();
 
-    rerender(<NodeCard node={node} onClick={vi.fn()} />);
+    rerender(<NodeCard now={0} node={node} onClick={vi.fn()} />);
     expect(screen.queryByText("NEW")).not.toBeInTheDocument();
   });
 
@@ -177,7 +192,7 @@ describe("NodeCard", () => {
     const navigate = vi.fn();
     const activateUndo = vi.fn();
     const { rerender } = render(
-      <NodeCard
+      <NodeCard now={0}
         isNewlyPlaced={false}
         node={node}
         onClick={navigate}
@@ -191,7 +206,7 @@ describe("NodeCard", () => {
     expect(screen.queryByText("NEW")).not.toBeInTheDocument();
 
     rerender(
-      <NodeCard
+      <NodeCard now={0}
         isNewlyPlaced={true}
         node={node}
         onClick={navigate}
@@ -210,82 +225,26 @@ describe("NodeCard", () => {
     expect(activateUndo).toHaveBeenCalledTimes(1);
   });
 
-  it("uses a fixed square footprint with a non-shrinking icon and truncating title slot", () => {
-    const node = createNode({ title: "Very long node title that should truncate" });
-    const { container } = render(
-      <NodeCard node={node} onClick={vi.fn()} />,
-    );
-
-    const card = screen.getByRole("button", {
-      name: "Very long node title that should truncate",
-    });
-    const title = screen.getByText("Very long node title that should truncate");
-    const icon = container.querySelector("svg");
-
-    expect(card).toHaveClass(
-      "grid",
-      "h-[var(--grid-node-size)]",
-      "w-[var(--grid-node-size)]",
-      "max-h-full",
-      "max-w-full",
-      "grid-rows-[1fr_var(--grid-node-title-height)]",
-      "transition-[box-shadow,background-color]",
-    );
-    expect(card).toHaveClass("theme-node-card");
-    expect(title.tagName).toBe("P");
-    expect(title).toHaveClass("truncate", "whitespace-nowrap", "text-center");
-    expect(title.parentElement).toHaveClass("h-[var(--grid-node-title-height)]");
-    expect(icon?.parentElement).toHaveClass("pb-[var(--grid-node-icon-lift)]");
-    expect(icon).toHaveClass(
-      "h-[var(--grid-node-icon-size)]",
-      "w-[var(--grid-node-icon-size)]",
-      "shrink-0",
-    );
-  });
-
   it("keeps short titles visible", () => {
-    render(<NodeCard node={createNode({ title: "Mail" })} onClick={vi.fn()} />);
+    render(<NodeCard now={0} node={createNode({ title: "Mail" })} onClick={vi.fn()} />);
 
     expect(screen.getByText("Mail")).toBeInTheDocument();
   });
 
-  it("uses grab cursors by default and a darker grabbing state while dragging", () => {
-    const node = createNode({ title: "Health" });
-
-    const { rerender } = render(
-      <NodeCard node={node} onClick={vi.fn()} />,
-    );
-
-    const restingCard = screen.getByRole("button", { name: "Health" });
-    expect(restingCard).toHaveClass(
-      "cursor-grab",
-      "hover:bg-muted/40",
-      "active:bg-muted/60",
-    );
-    expect(restingCard).toHaveAttribute("data-motion-animate", "rest");
-    expect(restingCard).toHaveAttribute("data-motion-variants", expect.stringContaining('"rest":{"scale":1}'));
-    expect(restingCard).toHaveAttribute("data-motion-variants", expect.stringContaining('"hover":{"scale":1.05,"zIndex":40}'));
-    expect(restingCard).not.toHaveAttribute("data-motion-variants", expect.stringContaining('"nodeRest"'));
-    expect(restingCard).not.toHaveClass("cursor-grabbing", "bg-muted/60");
-
-    rerender(
-      <NodeCard isDragging={true} node={node} onClick={vi.fn()} />,
-    );
-
-    const draggingCard = screen.getByRole("button", { name: "Health" });
-    expect(draggingCard).toHaveClass(
-      "cursor-grabbing",
-      "bg-muted/60",
-    );
-    expect(draggingCard).toHaveAttribute("data-motion-animate", "dragging");
-    expect(draggingCard).toHaveAttribute("data-motion-variants", expect.stringContaining('"dragging":{"scale":1.1,"zIndex":50}'));
+  it("uses grab cursors and says when it is dragged, without scaling", () => {
+    const { rerender } = render(<NodeCard now={0} node={createNode({ title: "Health" })} onClick={vi.fn()} />);
+    const card = screen.getByRole("button", { name: "Health" });
+    expect(card).toHaveClass("cursor-grab", "active:cursor-grabbing");
+    expect(card).not.toHaveAttribute("data-dragging");
+    rerender(<NodeCard now={0} isDragging node={createNode({ title: "Health" })} onClick={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Health" })).toHaveAttribute("data-dragging");
   });
 });
 
 describe("Task170 Newly Undo pilot Node Q01", () => {
   it("renders an ordinary inbox Undo2 independently and exposes the exact tooltip reason", () => {
     const item=createNode({title:"Pilot node"}); const navigate=vi.fn(), activate=vi.fn();
-    const {container}=render(<NodeCard presentation="inbox-explorer" node={item} onClick={navigate} isNewlyPlaced undo={slot({ label: "Undo placement of Pilot node",disabled:false,reason:"available",sentence:"Undo this placement.",onActivate:activate})} />);
+    const {container}=render(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={navigate} isNewlyPlaced undo={slot({ label: "Undo placement of Pilot node",disabled:false,reason:"available",sentence:"Undo this placement.",onActivate:activate})} />);
     const action=screen.getByRole("button",{name:"Undo placement of Pilot node"});
     expect(action.querySelector("svg.lucide-undo-2")).not.toBeNull();
     expect(action).not.toHaveTextContent("Undo");
@@ -302,7 +261,7 @@ it("Task170 Node unavailable Undo exposes its exact reason on semantic focus and
   // JSDOM has no layout observer; this shim enables semantic tooltip DOM only.
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   const item=createNode({title:"Tooltip node"});const activate=vi.fn(),navigate=vi.fn(),ref=vi.fn();
-  render(<NodeCard presentation="inbox-explorer" node={item} onClick={navigate} isNewlyPlaced undoActionRef={ref} undo={slot({ label: "Undo placement of Tooltip node",disabled:true,reason:"result-mutated",sentence:"This item changed after placement. Undo is unavailable.",onActivate:activate})} />);
+  render(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={navigate} isNewlyPlaced undoActionRef={ref} undo={slot({ label: "Undo placement of Tooltip node",disabled:true,reason:"result-mutated",sentence:"This item changed after placement. Undo is unavailable.",onActivate:activate})} />);
   const action=screen.getByRole("button",{name:"Undo placement of Tooltip node"});
   expect(action).toHaveAttribute("aria-disabled","true");expect(action).not.toBeDisabled();expect(ref).toHaveBeenCalledWith(action);
   fireEvent.focus(action);expect(await screen.findByRole("tooltip")).toHaveTextContent("This item changed after placement. Undo is unavailable.");
@@ -346,12 +305,12 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
   const hover = () => fireEvent.pointerMove(title(), { pointerType: "mouse" });
 
   it("shows the full title above a truncated title on pointer hover and none for a fitting title", async () => {
-    view = render(<NodeCard presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
+    view = render(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
     hover();
     await waitFor(() => expect(open()).toHaveTextContent("A very long stored title"));
     cleanup();
     widths = { scroll: 100, client: 100 };
-    view = render(<NodeCard presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
+    view = render(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
     hover();
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(open()).toBeNull();
@@ -364,7 +323,7 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
       selectNodeContents: vi.fn(),
       getBoundingClientRect: () => ({ width: 100.4 }),
     } as unknown as Range);
-    view = render(<NodeCard presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
+    view = render(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
     hover();
     await waitFor(() => expect(open()).not.toBeNull());
     rangeSpy.mockRestore();
@@ -378,7 +337,7 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
       selectNodeContents: vi.fn(),
       getBoundingClientRect: () => ({ width: 87.36 }),
     } as unknown as Range);
-    view = render(<NodeCard presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
+    view = render(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
     hover();
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(open()).toBeNull();
@@ -386,7 +345,7 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
   });
 
   it("opens on card-root focus only when it matches :focus-visible and the card root is the target", async () => {
-    view = render(<NodeCard presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
+    view = render(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
     focusVisible = false;
     fireEvent.focus(root());
     await new Promise((resolve) => setTimeout(resolve, 30));
@@ -400,14 +359,14 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
   });
 
   it("does not open when a descendant, not the card root, takes focus", async () => {
-    view = render(<NodeCard presentation="inbox-explorer" node={item} onClick={vi.fn()} isNewlyPlaced undo={undoProps} />);
+    view = render(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={vi.fn()} isNewlyPlaced undo={undoProps} />);
     fireEvent.focus(screen.getByRole("button", { name: /Undo placement of/ }));
     await waitFor(() => expect(document.querySelector('[data-feedback-role="status-tooltip"]')).not.toBeNull());
     expect(open()).toBeNull();
   });
 
   it("stays closed after Esc until the pointer leaves the title", async () => {
-    view = render(<NodeCard presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
+    view = render(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
     hover();
     await waitFor(() => expect(open()).not.toBeNull());
     fireEvent.keyDown(document.body, { key: "Escape" });
@@ -421,7 +380,7 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
   });
 
   it("keeps a focus-opened tooltip through the scroll that focus causes, until blur", async () => {
-    view = render(<NodeCard presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
+    view = render(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
     fireEvent.focus(root());
     await waitFor(() => expect(open()).not.toBeNull());
     fireEvent.scroll(document.body);
@@ -432,7 +391,7 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
   });
 
   it("keeps a focus-opened title closed after Esc until focus leaves the card", async () => {
-    view = render(<NodeCard presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
+    view = render(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
     fireEvent.focus(root());
     await waitFor(() => expect(open()).not.toBeNull());
     fireEvent.keyDown(document.body, { key: "Escape" });
@@ -446,7 +405,7 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
   });
 
   it("does not close when the title resizes while open", async () => {
-    view = render(<NodeCard presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
+    view = render(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
     hover();
     await waitFor(() => expect(open()).not.toBeNull());
     widths = { scroll: 100, client: 100 };
@@ -456,22 +415,22 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
 
   it("shows nothing while a drag is active and closes when one starts", async () => {
     dndState.active = { id: "drag" };
-    view = render(<NodeCard presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
+    view = render(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
     hover();
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(open()).toBeNull();
     dndState.active = null;
-    view.rerender(<NodeCard presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
+    view.rerender(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
     fireEvent.pointerLeave(title());
     hover();
     await waitFor(() => expect(open()).not.toBeNull());
     dndState.active = { id: "drag" };
-    view.rerender(<NodeCard presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
+    view.rerender(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
     await waitFor(() => expect(open()).toBeNull());
   });
 
   it("never shows the title and Undo tooltips at once, in either order", async () => {
-    view = render(<NodeCard presentation="inbox-explorer" node={item} onClick={vi.fn()} isNewlyPlaced undo={undoProps} />);
+    view = render(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={vi.fn()} isNewlyPlaced undo={undoProps} />);
     const undo = screen.getByRole("button", { name: /Undo placement of/ });
     fireEvent.focus(undo);
     await waitFor(() => expect(document.querySelector('[data-feedback-role="status-tooltip"]')).not.toBeNull());
@@ -484,7 +443,7 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
   });
 
   it("keeps the accessible name and aria-describedby of the card unchanged while open", async () => {
-    view = render(<NodeCard presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
+    view = render(<NodeCard now={0} presentation="inbox-explorer" node={item} onClick={vi.fn()} />);
     const before = [root().getAttribute("aria-label"), root().getAttribute("aria-describedby")];
     hover();
     await waitFor(() => expect(open()).not.toBeNull());
@@ -492,12 +451,60 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
     expect(open()).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("renders no title tooltip in the ordinary Grid presentation", async () => {
-    view = render(<NodeCard node={item} onClick={vi.fn()} />);
-    hover();
-    fireEvent.focus(root());
-    await new Promise((resolve) => setTimeout(resolve, 30));
-    expect(open()).toBeNull();
+  describe("on a Grid", () => {
+    const onEdit = vi.fn();
+    function OnGrid({ onClick = vi.fn(), onPress = vi.fn() }: { onClick?: () => void; onPress?: () => void }) {
+      const tooltips = useCardTooltips();
+      return (
+        <div data-grid-stop="n" data-testid="stop" onBlur={tooltips.onCardBlur} onFocus={tooltips.onCardFocus} onMouseDown={onPress} tabIndex={0}>
+          <NodeCard now={0} node={item} menu={{ onEdit }} onClick={onClick} tooltips={tooltips} />
+        </div>
+      );
+    }
+    const stop = () => screen.getByTestId("stop");
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
+
+    it("opens by the focus of the card's stop and by the pointer on the title", async () => {
+      render(<OnGrid />);
+      fireEvent.focus(stop());
+      await waitFor(() => expect(open()).toHaveTextContent(item.title));
+      fireEvent.blur(stop());
+      await waitFor(() => expect(open()).toBeNull());
+      hover();
+      await waitFor(() => expect(open()).not.toBeNull());
+    });
+
+    it("closes when the card's menu opens, and stays closed while it is open", async () => {
+      render(<OnGrid />);
+      hover();
+      await waitFor(() => expect(open()).not.toBeNull());
+      fireEvent.contextMenu(root());
+      await waitFor(() => expect(open()).toBeNull());
+      hover();
+      await settle();
+      expect(open()).toBeNull();
+    });
+
+    it("stays closed under a window, and closes when one opens by key", async () => {
+      render(<OnGrid />);
+      hover();
+      await waitFor(() => expect(open()).not.toBeNull());
+      act(() => useQuickCaptureStore.setState({ activeOverlay: "launcher" } as never));
+      await waitFor(() => expect(open()).toBeNull());
+      fireEvent.focus(stop());
+      await settle();
+      expect(open()).toBeNull();
+      act(() => useQuickCaptureStore.setState({ activeOverlay: null } as never));
+    });
+
+    it("shows nothing while something is dragged", async () => {
+      dndState.active = { id: "drag" };
+      render(<OnGrid />);
+      hover();
+      fireEvent.focus(stop());
+      await settle();
+      expect(open()).toBeNull();
+    });
   });
 });
 
@@ -513,7 +520,7 @@ describe("Task 247 Undo slot status (NodeCard)", () => {
   ] as const)("shows the %s status in the slot and emphasis only with ? and !", async (_name, status, glyph, emphasis) => {
     vi.useRealTimers();
     const undo = slot({ label, status, sentence: "Slot sentence." });
-    const { container } = render(<NodeCard presentation="inbox-explorer" node={createNode({ title: "Slot item" })} onClick={vi.fn()} isNewlyPlaced undo={undo} />);
+    const { container } = render(<NodeCard now={0} presentation="inbox-explorer" node={createNode({ title: "Slot item" })} onClick={vi.fn()} isNewlyPlaced undo={undo} />);
     // The loader waits out the display delay; ? and ! show at once.
     if (glyph === "loader") {
       await waitFor(() => expect(container.querySelector('[data-glyph="loader"]')).not.toBeNull());
@@ -531,7 +538,7 @@ describe("Task 247 Undo slot status (NodeCard)", () => {
 
   it("describes the slot with the tooltip sentence once and keeps aria-disabled, never disabled", () => {
     const undo = slot({ label, status: "problem", disabled: true, sentence: "Conflict. Slot sentence." });
-    render(<NodeCard presentation="inbox-explorer" node={createNode({ title: "Slot item" })} onClick={vi.fn()} isNewlyPlaced undo={undo} />);
+    render(<NodeCard now={0} presentation="inbox-explorer" node={createNode({ title: "Slot item" })} onClick={vi.fn()} isNewlyPlaced undo={undo} />);
     const button = screen.getByRole("button", { name: label });
     expect(button).toHaveAttribute("aria-disabled", "true");
     expect(button).not.toBeDisabled();

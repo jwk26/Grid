@@ -161,6 +161,28 @@
   --grid-frame-padding: 14px 16px 16px 14px;
   --grid-cross-color: 49 4.5% 52%; /* #8a887f */
   --grid-cross-size: 9px;
+  /* The project card on a Grid; probes grid/home, grid/project (Task 311). Its two smaller forms are beside
+     `.grid-cell-container`. */
+  --card-padding: 22px 4px 6px; --card-gap: 1px;
+  --card-icon-size: 50px;
+  --card-title-size: 12px; --card-title-leading: 15.6px; --card-title-weight: 500;
+  --card-progress-size: 10px; --card-progress-weight: 500;
+  --card-progress-fg: 53 3.8% 46.5%; /* #7b7a72 */
+  --card-lift: -2px;
+  --card-lift-shadow: drop-shadow(0 6px 8px rgb(0 0 0 / 0.16));
+  --card-check-size: 19px; --card-check-icon-size: 11px;
+  --card-check-top: 47px; --card-check-left: 14px; /* from the middle of the card */
+  --due-mark-top: 5px; --due-mark-left: 8px;
+  --due-mark-height: 15px; --due-mark-padding: 5px;
+  --due-mark-size: 9.5px; --due-mark-weight: 600; --due-mark-urgent-weight: 700; --due-mark-spacing: 0.02em;
+  --due-mark-fg: 52.5 3.7% 42%; /* #6f6e67, a plain date */
+  --due-tint: 15%; /* the cell of a project past its deadline, in the colour of its mark */
+  /* Aging takes the colour out of the drawing; probe grid/project-aging-due */
+  --aging-stagnant-line: 52.5 3.7% 42%; /* #6f6e67 */
+  --aging-stagnant-face: 45 19.4% 87.8%; /* #e6e3da */
+  --aging-stagnant-dark: 50 6.8% 65.9%; /* #aeaca2 */
+  --aging-neglected-line: 53.3 3.8% 53.5%; /* #8d8c84 */
+  --aging-neglected-dash: 2.2 2.2;
   /* The project cards of the Ideas page's maps, which stand in no cell */
   --grid-node-size: 6.15rem;
   --grid-node-icon-size: 2rem;
@@ -707,6 +729,43 @@
 .grid-cell-container {
   container-type: size;
   container-name: grid-cell;
+}
+
+/* An urgent card when its Grid opens, twice (`BLINK_MS`). */
+@keyframes card-blink {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* The project card's two smaller forms, by the size of its cell; probes grid/home-w1440, -w1152, grid/home/w1024. */
+@container grid-cell ((width < 84px) or (height < 90px)) {
+  .grid-cell-container > * {
+    --card-padding: 18px 3px 4px;
+    --card-icon-size: 28px;
+    --card-title-size: 10.5px; --card-title-leading: 13.65px;
+    --card-progress-size: 9px;
+    --card-check-size: 14px; --card-check-icon-size: 9px;
+    --card-check-top: 32px; --card-check-left: 10px;
+    --due-mark-top: 4px; --due-mark-left: 4px;
+    --due-mark-height: 13px; --due-mark-padding: 4px;
+    --due-mark-size: 8.5px;
+    /* The `…` lies over the end of a mark here, so it stands on a ground of its own. */
+    --more-ground: var(--card-ground);
+  }
+}
+
+@container grid-cell ((width < 56px) or (height < 72px)) {
+  .grid-cell-container > * {
+    --card-padding: 17px 2px 3px;
+    --card-icon-size: 20px;
+    --card-title-size: 10px; --card-title-leading: 13px;
+    --card-check-size: 12px; --card-check-icon-size: 8px;
+    --card-check-top: 26px; --card-check-left: 5px;
+    --due-mark-top: 4.5px; --due-mark-left: 3px;
+    --due-mark-height: 12px; --due-mark-padding: 3px;
+    --due-mark-size: 8px;
+  }
 }
 
 /* The card being dragged is the drag layer: it shows above the revealed breadcrumb (which sits in
@@ -5524,6 +5583,10 @@
 .explorer-title-tooltip, .explorer-title-tooltip * {
   animation: none !important;
   transition: none !important;
+}
+/* It lies over the cards beside its own: a press there is theirs. */
+[data-radix-popper-content-wrapper]:has(> [data-triage-role="explorer-title-tooltip"]) {
+  pointer-events: none !important;
 }
 /* Explorer truncated-title plate (Task 179A): the stored title as typed, wrapped, static. */
 .explorer-title-tooltip {
