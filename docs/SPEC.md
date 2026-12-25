@@ -2719,7 +2719,8 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   ([Account backup](#account-backup)): a longer timeout, and a status read
   instead of a snapshot refetch. An answer with HTTP status 408, 502, 503 or
   504 counts as no answer, since the request may have reached the database.
-  A write that waits behind an earlier write to the same record (for an Inbox
+  A write that waits behind an earlier write to the same record (for a deadline that
+  pulls others along, Phase 66, every record it names and a named step's task; for an Inbox
   command the same Scratch; for Empty Trash, the Trash cleanup and account
   preparation the account) and is still unsent `2 × REQUEST_TIMEOUT_MS` after
   it queued is never sent and ends as a failed write, not an unknown outcome

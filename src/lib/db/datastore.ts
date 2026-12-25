@@ -8,6 +8,8 @@ import type {
   UpdateBit,
   Chunk,
   CreateChunk,
+  PullInBit,
+  PullInNode,
   ScratchBreakdown,
   StagedCandidate,
   RepositoryOperationCommand,
@@ -267,13 +269,21 @@ export type ReportOption = Readonly<{
 export type CreateItemOption = ReportOption & Pick<ExtendParentOption, "extendParent"> & Readonly<{ id?: string }>;
 
 /**
+ * The deadlines inside that go along with an earlier one, in the same call (SCHEMA Hook 2,
+ * scenario 2): each with its new date, which the caller works out, none later than the item's own
+ * new deadline. Everything shows at once and is rolled back together. What another tab moved,
+ * finished or deleted meanwhile is left as it is and is no error.
+ */
+export type PullOption<List> = Readonly<{ pull?: List }>;
+
+/**
  * What a Node's update does about its parent Node's deadline. Left out, it is not looked at (the
  * breadcrumb's date, a move by drag), so from Phase 65 an edit window always passes one of the
  * two. `refuse`: a `DeadlineConflictError`, for a window that asks, with `report: false`.
  * `extend`: the parent gets the Node's deadline in the same call. Either counts only when the call
  * changes the deadline or the parent, so a Node that is already later can still be renamed.
  */
-export type UpdateNodeOption = ReportOption & Readonly<{ parentDeadline?: "refuse" | "extend" }>;
+export type UpdateNodeOption = ReportOption & PullOption<PullInNode> & Readonly<{ parentDeadline?: "refuse" | "extend" }>;
 
 export interface DataStore {
   /**
@@ -304,7 +314,7 @@ export interface DataStore {
   getAllActiveBits(): Promise<Bit[]>;
   /** `options.id`: the caller picks the id, so it can register it before the new Bit shows (Inbox capture). */
   createBit(data: CreateBit, options?: CreateItemOption): Promise<Bit>;
-  updateBit(id: string, data: UpdateBit, options?: ExtendParentOption & ReportOption): Promise<void>;
+  updateBit(id: string, data: UpdateBit, options?: ExtendParentOption & ReportOption & PullOption<PullInBit>): Promise<void>;
   softDeleteBit(id: string): Promise<void>;
   restoreBit(id: string): Promise<void>;
   hardDeleteBit(id: string): Promise<AggregateHardDeleteResult>;
@@ -413,7 +423,7 @@ export interface DataStore {
   // --- Chunks ---
   getChunks(bitId: string): Promise<Chunk[]>;
   createChunk(data: CreateChunk, options?: ReportOption): Promise<Chunk>;
-  updateChunk(id: string, data: Partial<Chunk>, options?: ExtendParentOption): Promise<void>;
+  updateChunk(id: string, data: Partial<Chunk>, options?: ExtendParentOption & ReportOption): Promise<void>;
   /** Writes `order` 0..n-1 in the given sequence; the list must be exactly the Bit's Chunks. */
   reorderChunks(bitId: string, chunkIds: readonly string[]): Promise<void>;
   deleteChunk(id: string): Promise<void>;

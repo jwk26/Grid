@@ -55,6 +55,7 @@ import {
   chunkPatchToRow,
   nodeCreateToRow,
   nodeFromRow,
+  pullToRow,
 } from "@/lib/db/row-mapping";
 import type {
   AccountView,
@@ -72,12 +73,15 @@ import {
   createChunkSchema,
   createNodeSchema,
   favoritePositionSchema,
+  pullInBitSchema,
+  pullInNodeSchema,
   updateBitSchema,
   pendingOperationRecoverySchema,
   updateNodeSchema,
   type Bit,
   type Chunk,
   type Node,
+  type PullInNode,
   type ScratchBreakdown,
   type StagedCandidate,
 } from "@/lib/db/schema";
@@ -565,6 +569,40 @@ export function createSupabaseStore(
       }
     });
 
+  // What a write that pulls shows beside the item, and every record it names: the send chains it
+  // takes part in. A named Chunk's Bit is one of them, since a new order of its Chunks goes there.
+  const pullEffects = (pull: PullInNode): PendingEffect[] => [
+    ...(["nodes", "bits"] as const).flatMap((table) =>
+      (pull[table] ?? []).map(({ id, ...patch }): PendingEffect => ({ kind: "patch", table, id, patch })),
+    ),
+    ...(pull.chunks ?? []).map(({ id, ...patch }): PendingEffect => ({ kind: "patch", table: "chunks", id, patch })),
+  ];
+  const pullKeys = (pull: PullInNode): string[] => [
+    ...(pull.nodes ?? []).map(({ id }) => `nodes:${id}`),
+    ...(pull.bits ?? []).map(({ id }) => `bits:${id}`),
+    ...(pull.chunks ?? []).flatMap(({ id }) => {
+      const bitId = view().chunks.get(id)?.parentId;
+      return bitId ? [`chunks:${id}`, `bits:${bitId}`] : [`chunks:${id}`];
+    }),
+  ];
+
+  // Whether a call that pulled is on the server (SCHEMA Hook 2, "After an unknown outcome"), judged
+  // against the rows as they were when the request left. The entries are not all asked to match,
+  // since the server may have left one as it was; but at least one must have changed, and a call that
+  // was written always raised the item's version. Known limits, both only after a lost answer: a call
+  // whose every entry was left, and unchanged since the request left, reads as not written; another
+  // write to the item and to an entry in between can read as this one.
+  const pullKept =
+    (item: readonly PendingEffect[], pulled: readonly PendingEffect[], sentOn: () => AccountView | null) =>
+    (current: AccountView): boolean => {
+      const before = sentOn();
+      if (before === null || !effectsKept(item)(current)) return false;
+      const rowOf = (rows: AccountView, effect: PendingEffect) =>
+        rows[effect.table].get(effect.kind === "create" ? effect.record.id : effect.id) as { version?: number } | undefined;
+      const raised = item.every((effect) => (rowOf(current, effect)?.version ?? 0) > (rowOf(before, effect)?.version ?? 0));
+      return raised && pulled.some((effect) => JSON.stringify(rowOf(current, effect)) !== JSON.stringify(rowOf(before, effect)));
+    };
+
   // A restore came back when its row is no longer in Trash.
   const restored = (table: "nodes" | "bits", id: string) => (current: AccountView): boolean =>
     current[table].get(id)?.deletedAt === null;
@@ -580,7 +618,7 @@ export function createSupabaseStore(
   // `isKept` gives a command with nothing shown its own verdict after an unknown outcome (a restore
   // or a promotion, Phase 60); a command without one throws at once.
   const send = async (
-    key: string,
+    key: string | readonly string[],
     call: (client: GriddoSupabaseClient) => Promise<Envelope>,
     about: Rejected,
     effects: readonly PendingEffect[] = [],
@@ -610,7 +648,7 @@ export function createSupabaseStore(
     const outcome =
       effects.length > 0
         ? await snapshot.write({ key, effects, send: sendRequest })
-        : await snapshot.command({ key, send: sendRequest });
+        : await snapshot.command({ key: typeof key === "string" ? key : key[0], send: sendRequest });
     dropIfLeft();
     switch (outcome.outcome) {
       case "applied":
@@ -685,6 +723,27 @@ export function createSupabaseStore(
   const bitAbout = (id: string): Rejected => ({ label: "Bit", id });
   const chunkAbout = (id: string): Rejected => ({ label: "Chunk", id, chunk: true });
 
+  // An update that may pull: with nothing named it is the item's own write, as before.
+  const sendPulling = (
+    key: string,
+    call: (client: GriddoSupabaseClient, pull: ReturnType<typeof pullToRow>) => Promise<Envelope>,
+    about: Rejected,
+    own: readonly PendingEffect[],
+    list: PullInNode | undefined,
+    failure: WriteFailure | null,
+    language: Language | undefined,
+  ): Promise<Envelope> => {
+    const pull = pullToRow(list);
+    if (!list || !pull) return send(key, (c) => call(c, undefined), about, own, failure, undefined, language);
+    const pulled = pullEffects(list);
+    let sentOn: AccountView | null = null;
+    const start = (c: GriddoSupabaseClient) => {
+      sentOn = snapshot.getBase();
+      return call(c, pull);
+    };
+    return send([key, ...pullKeys(list)], start, about, [...own, ...pulled], failure, pullKept(own, pulled, () => sentOn), language);
+  };
+
   const ordinary: Pick<DataStore, OrdinaryWriteKey> = {
     createNode: async (data, options) => {
       const parsed = createNodeSchema.parse(data);
@@ -720,15 +779,10 @@ export function createSupabaseStore(
       // A moved Node's own level follows its new parent; its descendants' levels come with the answer.
       const shown = parsed.parentId === undefined ? parsed : { ...parsed, level: levelOfParent(parsed.parentId) };
       const extend = options?.parentDeadline === undefined ? undefined : options.parentDeadline === "extend";
-      await send(
-        `nodes:${id}`,
-        (c) => callUpdateNode(c, id, parsed, extend),
-        nodeAbout(id),
-        patchEffect("nodes", id, shown),
-        options?.report === false ? null : failureOf(editKind(parsed, extend === true), "nodes", id),
-        undefined,
-        options?.language,
-      );
+      const list = pullInNodeSchema.optional().parse(options?.pull);
+      const failure = options?.report === false ? null : failureOf(editKind(parsed, extend === true), "nodes", id);
+      const own = patchEffect("nodes", id, shown);
+      await sendPulling(`nodes:${id}`, (c, pull) => callUpdateNode(c, id, parsed, extend, pull), nodeAbout(id), own, list, failure, options?.language);
     },
     softDeleteNode: async (id) => {
       await send(
@@ -769,12 +823,7 @@ export function createSupabaseStore(
       return { status: "deleted" };
     },
     ensureSystemNodes: async () => {
-      await send("account", callEnsureAccount, { label: "Account" }).catch((error: unknown) => {
-        if (error instanceof Error && error.message === "GRID_FULL") {
-          throw new WriteRejectedError("GRID_FULL: Cannot place a system node — no L0 cell available", (error as WriteRejectedError).rejection);
-        }
-        throw error;
-      });
+      await send("account", callEnsureAccount, { label: "Account" });
     },
     createBit: async (data, options) => {
       const parsed = createBitSchema.parse(data);
@@ -804,18 +853,19 @@ export function createSupabaseStore(
     },
     updateBit: async (id, data, options) => {
       const parsed = updateBitSchema.parse(data);
-      await send(
+      const list = pullInBitSchema.optional().parse(options?.pull);
+      await sendPulling(
         `bits:${id}`,
-        (c) => callUpdateBit(c, id, bitPatchToRow(parsed), options?.extendParent === true),
+        (c, pull) => callUpdateBit(c, id, bitPatchToRow(parsed), options?.extendParent === true, pull),
         bitAbout(id),
         patchEffect("bits", id, parsed),
+        list,
         options?.report === false
           ? null
           : {
               ...failureOf(editKind(parsed, options?.extendParent === true), "bits", id),
               ...(options?.conflictDialog ? { conflictDialog: true } : {}),
             },
-        undefined,
         options?.language,
       );
     },
@@ -872,7 +922,9 @@ export function createSupabaseStore(
         (c) => callUpdateChunk(c, id, chunkPatchToRow(parsed), options?.extendParent === true),
         chunkAbout(id),
         patchEffect("chunks", id, parsed),
-        failureOf(editKind(parsed, options?.extendParent === true), "chunks", id),
+        options?.report === false ? null : failureOf(editKind(parsed, options?.extendParent === true), "chunks", id),
+        undefined,
+        options?.language,
       );
     },
     deleteChunk: async (id) => {

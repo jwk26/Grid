@@ -1738,9 +1738,9 @@ user visual judgment.
   - **Order of writes:** the store queues writes by one record (`nodes:<id>`); a write that
     pulls waits for the earlier writes to every record it names, and later writes to those wait
     for it.
-  - **An unknown outcome** is judged by the item's own row: `effectsKept` asks every shown row
-    to match today, and the server may have left an entry as it was. When the call changes
-    nothing on that row but pulls, the row's `version` decides.
+  - **An unknown outcome** is judged by the item's own row, not by every shown row as
+    `effectsKept` does, since the server may have left an entry as it was: the row matches, its
+    `version` was raised, and at least one entry changed (SCHEMA Hook 2; user, 2026-12-26).
   - `updateChunk` takes `ReportOption` too, which it lacks, as `updateBit` got in Task 299: a
     window that tells a refusal itself gets no toast beside it.
   - The `GRID_FULL` branch of `ensureSystemNodes` goes (Phase 62 mi-1).
