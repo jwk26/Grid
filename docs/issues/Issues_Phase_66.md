@@ -21,3 +21,39 @@ Drift check (2026-12-26, `origin/main` `a30ac228`): the functions, files, store 
 Local config: `.env.local` copied from the integration worktree (values not printed). Against `.env.local.example` it lacks `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, both optional, as in the integration worktree.
 
 Baseline gate (2026-12-26, `origin/main` `a30ac228`): `git diff --check` pass; `pnpm test` 4917 passed (259 files); `pnpm lint` 0 errors, 4 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1319 passed (51 files; under the hold file, let go after it).
+
+## Task 307 — The deadlines inside, pulled in one call
+
+### Current state
+- Status: In Progress
+- Next: Finish: the full gate, the app once in the agent's browser, the `expert` review
+- Open: mi-1
+
+### Log
+- Work plan:
+  - **Stage 1, the database** (`User looks at or decides: none`). Migration `20261051000000_pull_inside.sql`: both bodies from `pg_get_functiondef()` after a reset, old signatures dropped.
+    - Internal, once for both callers: the list's shape; the locks on Bits (a named Chunk's too), then Chunks; which entries count, from the top down. "Inside" is the subtree without the item, never the locked set.
+    - No row is written twice in a call, since the second write locks its parent: level, date, `version` and `mtime` go in one write.
+    - `update_node()` with entries: one lock statement for the item, everything inside and, as needed, its parent, or the target's chain and the old parent; settled when the set read again is within the ids returned, else the block rolls back (three tries, then `40001`). Without entries its paths stay.
+    - `update_bit()`: the same block for its Nodes and the Bit, with and without entries.
+    - Shape is refused before the locks; an entry past the new deadline, or no deadline, before any write, with the item's present row.
+    - A call with entries always writes the item's row (`version` + 1, `mtime`). Entries left as they were come back in `changes`.
+    - Tests: a new `pull-deadlines.db.test.ts` with the plan's cases, and: a task moved out to the locked parent; the parent held by another call; an unfinished step of a finished task (pulled); chosen ids for lock order; one pull at account size, timed. `node-bit-writes`: `update_bit()` through REST.
+  - **Stage 2, the store** (`User looks at or decides: none`).
+    - `datastore.ts`, `schema.ts`: option `pull` of `updateNode` and `updateBit` (`chunks` only), a strict Zod list without repeats; the rules that need the item's deadline stay the server's. `row-mapping.ts`, `supabase-calls.ts`: `p_pull` only with an entry.
+    - `snapshot-store.ts`: a write may name several chains and waits for all; one that expires unsent leaves each chain waiting only for its own earlier write. A named Chunk's Bit counts as named.
+    - Unknown outcome of a pull: kept when the item's row matches, its `version` is above the base's at send (none: 0) and at least one entry differs from the base at send.
+    - `updateChunk` takes `ReportOption`; the `GRID_FULL` branch goes, with its deferred row; Phase 63 mi-1's row names what is left, `lock_bit_and_node()` too.
+    - Tests: `supabase-store.pull.test.ts` and `snapshot-store.test.ts` with the plan's unit cases, on a fake server that decides by the argument it gets; three cases on local Supabase.
+  - SCHEMA Hook 2 gets the item's row, the verdict and the entries sent back, with the code.
+  - **Phase 56 mi-1:** one lock statement by id, as `set_favorite`; their race is tested.
+  - Mutation checks: entries not checked on locked rows, locks kept between tries, reverse order, a second write, the locked set as "inside", a row left out of `changes`, one chain only, each part of the verdict.
+  - Verify: tests first, seen failing; the hold file and a reset; an `expert` review (`high`) per stage and at Finish; the full gate; the app once in the agent's isolated browser, as the plan says.
+  - Learnings: Testing (Vitest), Supabase / Postgres.
+- Review (`expert`, work plan): fits, with four medium findings (a second write locks the parent; "inside" undefined; a lost pull read as kept; an expired pull blocks free records) and eleven low notes. All are in the plan above but one: a real 500-Node account is only timed, no limit is set.
+- Decision: go-ahead on the work plan, with the three SCHEMA changes it names (the item's row always written, the verdict after an unknown outcome, the entries left as they were sent back) (user, 2026-12-26).
+- Stage 1 built: the migration, its types and `pull-deadlines.db.test.ts` (131 cases, all failing first). Seventeen defects put in one at a time each make a test fail; two of them did only after the restore cases looked at a Node that is locked and not written. A pull at account size (7,414 records) took 7.2 s at first, since the planner guessed the list's size wrong, and about 1.2 s now.
+- Stage 2 built: the option, the chains, the verdict, `updateChunk`'s report and the dead branch (31 of 42 new cases failed first). Thirteen defects each make a test fail, one of them after a case was added.
+- Review (`expert`, stage 1): one high finding, fixed: a later item without an entry, inside a sub-project without a date, counted as pulled, and the whole call ended in an error. No screen sends the list yet. Tests: the case itself, and 150 made-up trees compared with the rule written apart from the SQL. Three low notes: two SCHEMA sentences corrected; the time at full size is known on this Mac only.
+- Review (`expert`, stage 2): no Fix now; eight low notes. Fixed: two test gaps, a comment, the plan's and SPEC's sentences, the wording of Phase 62 mi-1. Left for the Checkpoint: two rare wrong verdicts after a lost answer, and an older one (a save that extends its parent does not wait on the parent's chain).
+- mi-1 [Open]: three app tests failed once in a full `pnpm test` while Phase 67 worked on the same Mac (load 20), and pass alone: `create-dialogs.test.tsx` "sends once from ⌘Enter in any field…", `hierarchy-explorer.test.tsx` "defines static reduced-motion parity…" (5 seconds passed), `leave-open-editor.test.tsx` "saves a typed title, and goes on by itself…" — cause: time limits on a loaded machine (unconfirmed); none reads what this task changes — fix: a full run on a quiet machine at Finish.

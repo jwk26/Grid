@@ -362,13 +362,13 @@ isOneToOne: false
 { Args: { "p_candidate_expected_version": number,"p_candidate_id": string,"p_source_expected_version": number,"p_source_id": string }; Returns: Json
                            },
 "update_bit":
-{ Args: { "p_changes": Json,"p_extend_parent"?: boolean,"p_id": string }; Returns: Json
+{ Args: { "p_changes": Json,"p_extend_parent"?: boolean,"p_id": string,"p_pull"?: Json }; Returns: Json
                            },
 "update_chunk":
 { Args: { "p_changes": Json,"p_extend_parent"?: boolean,"p_id": string }; Returns: Json
                            },
 "update_node":
-{ Args: { "p_changes": Json,"p_extend_parent"?: boolean,"p_id": string,"p_reserved_cells"?: Json }; Returns: Json
+{ Args: { "p_changes": Json,"p_extend_parent"?: boolean,"p_id": string,"p_pull"?: Json,"p_reserved_cells"?: Json }; Returns: Json
                            }
           }
           Enums: {
