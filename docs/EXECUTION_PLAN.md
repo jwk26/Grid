@@ -1881,7 +1881,7 @@ point once the phase is open. Six tasks, three user visual judgments planned (31
   and one project's Grid look as accepted, a card dragged and one moved by key, a task completed by
   its circle and brought back, a Home project given a deadline and cleared again, no console error.
 
-### Task 309: [ ] The comparison maps' days, and a project on Home with a deadline
+### Task 309: [x] The comparison maps' days, and a project on Home with a deadline
 
 **Files and actions:**
 - `scripts/visual-compare/run.mjs`, `plan.ts`, `maps/README.md` and tests, `maps/grid.json`: a step can
