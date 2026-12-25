@@ -2,7 +2,7 @@
 // 65, Task 303) use (`ko-copy.tsv`). 만들기-36, a weekday head, comes from the date formatter.
 
 import { COMMON_COPY } from "./common";
-import { defineCopy, type CopyText } from "./resource";
+import { defineCopy } from "./resource";
 
 export interface ItemWindowCopy {
   saveToIdeas: string;
@@ -28,7 +28,7 @@ export interface ItemWindowCopy {
   enterCreates: string;
   icon: string;
   color: string;
-  tooLong: CopyText;
+  tooLong: string;
   create: string;
   kind: string;
   iconNamed: string;
@@ -67,7 +67,6 @@ export interface ItemWindowCopy {
   editProject: string;
   saveClose: string;
   save: string;
-  tooLongToSave: CopyText;
   cannotMove: string;
   discardChanges: string;
   projectStays: string;
@@ -104,10 +103,8 @@ export const ITEM_WINDOW_COPY = defineCopy<ItemWindowCopy>({
   enterCreates: { ko: "↵ 만들기", en: "↵ Create" },
   icon: { ko: "아이콘", en: "Icon" },
   color: { ko: "색", en: "Color" },
-  tooLong: {
-    ko: "{n}자를 줄이면 만들 수 있어요",
-    en: { one: "Remove 1 character to create it", other: "Remove {n} characters to create it" },
-  },
+  /** `{n}`: the limit of the kind. How many there are stands beside it. */
+  tooLong: { ko: "제목은 {n}자까지 쓸 수 있어요", en: "Titles can be up to {n} characters" },
   create: { ko: "만들기", en: "Create" },
   kind: { ko: "종류", en: "Type" },
   iconNamed: { ko: "아이콘: {이름}", en: "Icon: {name}" },
@@ -148,10 +145,6 @@ export const ITEM_WINDOW_COPY = defineCopy<ItemWindowCopy>({
   /** The two hints of the foot, drawn apart. */
   saveClose: { ko: "저장 닫기", en: "Save Close" },
   save: { ko: "저장", en: "Save" },
-  tooLongToSave: {
-    ko: "{n}자를 줄이면 저장할 수 있어요",
-    en: { one: "Remove 1 character to save it", other: "Remove {n} characters to save it" },
-  },
   cannotMove: { ko: "이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요.", en: "You can't move it to this project. Choose another one." },
   discardChanges: { ko: "바꾼 내용을 버릴까요?", en: "Discard your changes?" },
   projectStays: { ko: "프로젝트는 바꾸기 전 그대로 남아요", en: "The project stays as it was" },
@@ -225,7 +218,6 @@ export const ITEM_WINDOW_ROWS: Readonly<Record<string, keyof ItemWindowCopy>> = 
   "만들기-88": "editProject",
   "만들기-35": "saveClose",
   "아이디어-52": "save",
-  "만들기-112": "tooLongToSave",
   "만들기-113": "cannotMove",
   "만들기-100": "discardChanges",
   "만들기-101": "projectStays",

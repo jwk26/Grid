@@ -1138,8 +1138,8 @@ description stays in the task window until the phase that redraws it.
 - **Title.** It has the focus at first, the caret at the end of a text that was
   filled in; on the Calendar the parent field has it. A long title wraps, and a
   line break never enters it. `Enter` creates or saves; an edit draws no `↵` key in the field. The count shows from 80 % of
-  the limit; over it the line {n}자를 줄이면 만들 수 있어요 (만들기-34), in an edit {n}자를 줄이면 저장할 수 있어요
-  (만들기-112 [proposal]), says why and
+  the limit; over it the line 제목은 {n}자까지 쓸 수 있어요 (만들기-34, `{n}` = 100 or 200; user, 2026-12-25), in a create
+  and an edit alike, says why and
   nothing is cut.
 - **Icon.** A button with the drawing and its name opens a small window with the
   default first and then the 37 icons. It is one Tab stop: the arrow keys move,
@@ -2733,7 +2733,7 @@ mi-6). A full parent has its own line (만들기-91, [Create and edit
 windows](#create-and-edit-windows-modal--not-a-route-from-phase-65), Parent). When the Grid a
 project goes into is full, 만들기-107 says so, without the name: 빈 칸이 없어요. 항목을 옮기거나 지워
 주세요. (user, 2026-12-25). In an edit whose task cannot go
-into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요. (만들기-113 [proposal], 2026-12-25).
+into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요. (만들기-113; user, 2026-12-25).
 
 | Element | Copy |
 |---|---|

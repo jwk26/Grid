@@ -211,7 +211,7 @@ describe("what 만들기 does", () => {
     ask(task);
     type("가".repeat(208));
     expect(title().value).toHaveLength(208);
-    expect(screen.getByText("8자를 줄이면 만들 수 있어요")).toBeInTheDocument();
+    expect(screen.getByText("제목은 200자까지 쓸 수 있어요")).toBeInTheDocument();
     expect(make()).toHaveAttribute("aria-disabled", "true");
   });
 

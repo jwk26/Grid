@@ -151,8 +151,11 @@ describe("the window of an edit", () => {
   it("says over the limit that it cannot be saved", async () => {
     await editTask();
     type("가".repeat(208));
-    expect(screen.getByText("8자를 줄이면 저장할 수 있어요")).toBeInTheDocument();
+    expect(screen.getByText("제목은 200자까지 쓸 수 있어요")).toBeInTheDocument();
     expect(button("저장")).toHaveAttribute("aria-disabled", "true");
+    type("가".repeat(200));
+    expect(screen.queryByText(/자까지 쓸 수 있어요/)).toBeNull();
+    expect(button("저장")).not.toHaveAttribute("aria-disabled", "true");
   });
 });
 

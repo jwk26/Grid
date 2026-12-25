@@ -237,7 +237,7 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 만들기-7	만들기 창	글	Save to Inbox	아이디어에 저장	아이디어에 저장	아이디어에 저장	Save to Ideas	제안	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/create/default/scratch	
 만들기-8	만들기 창	글	Place it later from the Inbox	아이디어에서 나중에 놓기	아이디어에서 나중에 놓기	아이디어에서 나중에 배치	Place it later from Ideas	규칙	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/create/default/scratch	②-가 6 "place"는 배치
 만들기-9	만들기 창	읽기 글(aria)	Has Nodes inside	안에 프로젝트 있음	안에 프로젝트 있음				시험 번역	이름 바꾸기 층(rename.ts)		8	http://localhost:5200/#/create/default/from-calendar	
-만들기-10	만들기 창	읽기 글(aria)	Edit Bit	할 일 수정	할 일 수정	할 일 수정	Edit task	[proposal] Task 305 (2026-12-25)	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/create/default/edit-bit	
+만들기-10	만들기 창	읽기 글(aria)	Edit Bit	할 일 수정	할 일 수정	할 일 수정	Edit task	사용자	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/create/default/edit-bit	확정(user, 2026-12-25)
 만들기-11	만들기 창	단추		High	높음	높음	High	규칙	새 제안	화면 파일 글		50	http://localhost:5200/#/task/default/open	②-가 1 · 2 · 만들기 · 할 일 창의 중요도 단추
 만들기-12	만들기 창	꼬리표		Title	제목	제목	Title	제안	새 제안	화면 파일 글		32	http://localhost:5200/#/create/default/bit-new	
 만들기-13	만들기 창	꼬리표		Deadline	마감	마감일	Due date	퍼뜨림	새 제안	화면 파일 글		32	http://localhost:5200/#/create/default/bit-new	퍼뜨림: 할일창-10 · 되물음 답(날짜 이름은 -일 꼴)
@@ -261,7 +261,7 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 만들기-31	만들기 창	글		Folder	기본	기본	Default	사용자	새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	기본 아이콘 이름 — 11-24 결정으로 기본 아이콘이 2×2 칸 그림이 됨("Folder"에서 바뀜). 이름은 판단
 만들기-32	만들기 창	꼬리표		Color	색	색	Color	제안	새 제안	화면 파일 글		4	http://localhost:5200/#/create/default/node-new	
 만들기-33	만들기 창	글		Sprout	새싹	새싹	Sprout	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/node-icon	아이콘 이름(고르기 창 미리보기)
-만들기-34	만들기 창	꼬리표		Remove {n} characters to create.	{n}자를 줄이면 만들 수 있어요	{n}자를 줄이면 만들 수 있어요	Remove {n} characters to create it (Remove 1 character to create it)	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/too-long	글자 수 넘침 안내 — 온점 없음(흐린 이유 규칙과 같게) 예: Remove 8 characters to create.
+만들기-34	만들기 창	꼬리표		Remove {n} characters to create.	제목은 {n}자까지 쓸 수 있어요	제목은 {n}자까지 쓸 수 있어요	Titles can be up to {n} characters	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/too-long	글자 수 넘침 안내, 만들기 · 수정 창 — {n}은 한도(할 일 200, 프로젝트 100) · 온점 없음(흐린 이유 규칙과 같게) · 아이디어-10과 같은 말투 · 확정 고침(user, 2026-12-25)
 만들기-35	만들기 창	글		Save Close	저장 · 닫기	저장 닫기	Save Close	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/edit-bit	만들기-14와 같음(구분선)
 만들기-36	만들기 창	글		Month	월	월	Mon	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/from-calendar	날짜 고르기 창의 보기 이름
 만들기-37	만들기 창	글		Clients (parent)	{이름} (상위)	{이름} (상위)	{name} (parent)	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/create/default/due-conflict	영문 판 이름이 그대로 남은 곳 — 이름은 데모 이름으로
@@ -339,8 +339,7 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 만들기-109	만들기 창	상태			분	분	Minute	사용자	새 제안	Phase 65 Task 303				시간 작은 창의 칸 이름(aria) · 확정(user, 2026-12-25)
 만들기-110	만들기 창	상태			이곳에는 프로젝트를 만들 수 없어요.	이곳에는 프로젝트를 만들 수 없어요.	You can't create a project here.	사용자	새 제안	Phase 65 Task 303				거절 줄 · 프로젝트가 들어갈 곳이 그사이 사라짐 · 확정(user, 2026-12-25)
 만들기-111	만들기 창	상태			이 프로젝트	이 프로젝트	This project	사용자	새 제안	Phase 65 Task 304				마감일 질문 · 프로젝트일 때, 할일창-2 자리 · 확정(user, 2026-12-25)
-만들기-112	만들기 창	상태			{n}자를 줄이면 저장할 수 있어요	{n}자를 줄이면 저장할 수 있어요	Remove {n} characters to save it (Remove 1 character to save it)	[proposal] Task 305 (2026-12-25)	새 제안	Phase 65 Task 305				수정 창 · 글자 수 넘침 · 만들기-34의 수정 꼴
-만들기-113	만들기 창	상태			이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요.	이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요.	You can't move it to this project. Choose another one.	[proposal] Task 305 (2026-12-25)	새 제안	Phase 65 Task 305				거절 줄 · 옮길 프로젝트가 그사이 사라짐 · 만들기-95의 수정 꼴
+만들기-113	만들기 창	상태			이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요.	이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요.	You can't move it to this project. Choose another one.	사용자	새 제안	Phase 65 Task 305				거절 줄 · 옮길 프로젝트가 그사이 사라짐 · 만들기-95의 수정 꼴 · 확정(user, 2026-12-25)
 테마-1	테마 화면	단추		Light	밝게	밝게		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	모드 단추 셋
 테마-2	테마 화면	단추		Dark	어둡게	어둡게		제안	새 제안	화면 파일 글	폭: 지금보다 약 7px 김(자리 88px)	16	http://localhost:5200/#/theme/default/modal	
 테마-3	테마 화면	단추		System	시스템	시스템		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	

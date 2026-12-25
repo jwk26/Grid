@@ -147,9 +147,7 @@ describe("copy table: the Trash confirmations", () => {
 describe("copy table: 만들기 창", () => {
   it.each(Object.entries(ITEM_WINDOW_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
     const row = table.find((candidate) => candidate.id === id);
-    const { ko, en } = ITEM_WINDOW_COPY[key];
-    expect(ko).toBe(row?.settled);
-    expect(typeof en === "string" ? en : englishCell(en.other, en.one)).toBe(row?.english);
+    expect(ITEM_WINDOW_COPY[key]).toEqual({ ko: row?.settled, en: row?.english });
   });
 
   it("만들기-36, a weekday head, comes from the date formatter", () => {

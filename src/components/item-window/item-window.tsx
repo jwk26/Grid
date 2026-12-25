@@ -304,7 +304,6 @@ export function ItemWindow({ form, edit, grid, isGridGone, target, isOpen, isSav
                   id={`${id}-title`}
                   copy={copy}
                   isReady={!edit && !isDimmed && !isSaving}
-                  tooLong={edit ? copy.tooLongToSave : copy.tooLong}
                   kind={kind}
                   label={pickCopy(LAUNCHER_COPY, language).title}
                   onChange={(value) => change({ title: value })}
