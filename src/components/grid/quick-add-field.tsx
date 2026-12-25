@@ -332,7 +332,7 @@ function QuickAddField({ field: cell, isTaken }: QuickAddFieldProps) {
   const fieldRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
-  const [sizes, setSizes] = useState({ textWidth: 0, cellWidth: Infinity, gap: 0 });
+  const [sizes, setSizes] = useState({ textWidth: 0, cellWidth: Infinity });
   /** The ends of the line beyond which more text lies. */
   const [beyond, setBeyond] = useState({ left: false, right: false });
   const cells = kind === "node" ? 1 : quickAddCells({ ...sizes, x: cell.x, isTaken });
@@ -351,12 +351,9 @@ function QuickAddField({ field: cell, isTaken }: QuickAddFieldProps) {
     const [grid, measure] = [fieldRef.current?.parentElement, measureRef.current];
     if (!grid || !measure) return;
     const read = () => {
-      const box = document.querySelector(`[data-grid-page="${cell.page}"]`);
-      const gap = box ? parseFloat(getComputedStyle(box).columnGap) || 0 : 0;
       setSizes({
         textWidth: measure.getBoundingClientRect().width,
-        cellWidth: (grid.clientWidth - (GRID_COLS - 1) * gap) / GRID_COLS || Infinity,
-        gap,
+        cellWidth: grid.clientWidth / GRID_COLS || Infinity,
       });
     };
     read();
@@ -364,7 +361,7 @@ function QuickAddField({ field: cell, isTaken }: QuickAddFieldProps) {
     observer.observe(grid);
     observer.observe(measure);
     return () => observer.disconnect();
-  }, [cell.page]);
+  }, []);
   // Before the first paint with the new text, not a frame later.
   useLayoutEffect(() => {
     const textWidth = measureRef.current?.getBoundingClientRect().width ?? 0;

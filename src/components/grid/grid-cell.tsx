@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Plus } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 type GridCellProps = {
   x: number;
@@ -24,17 +23,14 @@ export function GridCell({
 
   return (
     <div
-      className={cn(
-        "theme-grid-line relative h-full transition-all",
-        showDragOverIndicator && "flex min-h-[5rem] items-center justify-center",
-      )}
+      className="theme-grid-line relative h-full"
       data-position={`${x},${y}`}
     >
       {children}
       {isMarked && !showDragOverIndicator ? <Plus aria-hidden="true" data-slot="cell-focus-mark" /> : null}
       {showDragOverIndicator ? (
-        <div aria-hidden={true} className="pointer-events-none flex h-full w-full items-center justify-center rounded-md">
-          <div className="animate-in fade-in-0 zoom-in-95 flex h-[var(--grid-node-size)] w-[var(--grid-node-size)] max-h-full max-w-full items-center justify-center rounded-2xl border-2 border-dashed border-primary/60 bg-primary/5 text-primary/60 duration-150">
+        <div aria-hidden={true} className="pointer-events-none absolute inset-1">
+          <div className="animate-in fade-in-0 zoom-in-95 flex h-full w-full items-center justify-center rounded-md border-2 border-dashed border-primary/60 bg-primary/5 text-primary/60 duration-150">
             <Plus className="h-5 w-5" />
           </div>
         </div>

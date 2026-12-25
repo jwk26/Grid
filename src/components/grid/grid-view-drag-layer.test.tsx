@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 function renderGrid() {
-  return render(<GridView level={1} parentId="parent-node" />).container.firstChild as HTMLElement;
+  return render(<GridView level={1} parentId="parent-node" />).container.querySelector("[data-grid-host]") as HTMLElement;
 }
 
 describe("GridView drag layer", () => {

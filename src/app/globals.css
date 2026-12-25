@@ -156,11 +156,12 @@
   /* Grid Layout */
   --grid-cols: 18;
   --grid-rows: 9;
-  --grid-gap: 0.5rem;
   --grid-cell-min: 5rem;
-  --grid-inset: min(0.75rem, 12.5cqw, 12.5cqh);
-  --grid-node-max-size: 96px;
-  /* Static fallbacks — overridden by cell-scoped container query rules below */
+  /* The Grid's ground; probe grid/home (Task 311) */
+  --grid-frame-padding: 14px 16px 16px 14px;
+  --grid-cross-color: 49 4.5% 52%; /* #8a887f */
+  --grid-cross-size: 9px;
+  /* The project cards of the Ideas page's maps, which stand in no cell */
   --grid-node-size: 6.15rem;
   --grid-node-icon-size: 2rem;
   --grid-node-title-height: 1.4rem;
@@ -168,7 +169,7 @@
   --grid-node-padding-top: 0.7rem;
   --grid-node-padding-bottom: 0.6rem;
   --grid-node-icon-lift: 0.65rem;
-  --grid-line-color: 50 8.6% 72.5%; /* no Default consumer */
+  --grid-line-color: 50 8.6% 72.5%; /* #bfbdb3 */
   --grid-line-opacity-l0: 0.15;
   --grid-line-opacity-l1: 0.12;
   --grid-line-opacity-l2: 0.08;
@@ -656,11 +657,34 @@
     box-shadow: var(--theme-shadow-hover);
   }
 
+  /* The Grid's ground: the frame, one line between cells that touch, and a small cross where four meet. The
+     host draws the first line above and at the left, each cell its own at the right and below. */
+  [data-slot="grid-frame"] {
+    padding: var(--grid-frame-padding);
+  }
+
+  [data-grid-host] {
+    border: 0 solid hsl(var(--grid-line-color));
+    border-width: 1px 0 0 1px;
+  }
+
   .theme-grid-line {
-    border-color: hsl(var(--border));
-    border-radius: var(--theme-radius);
-    border-style: var(--theme-line-style);
-    border-width: var(--theme-border-width);
+    border: 0 solid hsl(var(--grid-line-color));
+    border-width: 0 1px 1px 0;
+  }
+
+  .theme-grid-line::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    right: calc((var(--grid-cross-size) + 1px) / -2);
+    bottom: calc((var(--grid-cross-size) + 1px) / -2);
+    width: var(--grid-cross-size);
+    height: var(--grid-cross-size);
+    background:
+      linear-gradient(hsl(var(--grid-cross-color)) 0 0) center / 1px 100% no-repeat,
+      linear-gradient(hsl(var(--grid-cross-color)) 0 0) center / 100% 1px no-repeat;
+    pointer-events: none;
   }
 
   .theme-surface {
@@ -683,22 +707,6 @@
 .grid-cell-container {
   container-type: size;
   container-name: grid-cell;
-}
-
-/* Derived tokens set on the CHILD — cqw/cqh resolve against parent container */
-@container grid-cell (min-width: 0px) {
-  .grid-cell-container > * {
-    --grid-node-size: min(
-      calc(min(100cqw, 100cqh) - var(--grid-inset)),
-      var(--grid-node-max-size, 96px)
-    );
-    --grid-node-icon-size:      max(calc(var(--grid-node-size) * 0.325), 1rem);
-    --grid-node-title-height:   max(calc(var(--grid-node-size) * 0.23),  0.8125rem);
-    --grid-node-padding-x:      calc(var(--grid-node-size) * 0.11);
-    --grid-node-padding-top:    calc(var(--grid-node-size) * 0.11);
-    --grid-node-padding-bottom: calc(var(--grid-node-size) * 0.1);
-    --grid-node-icon-lift:      calc(var(--grid-node-size) * 0.1);
-  }
 }
 
 /* The card being dragged is the drag layer: it shows above the revealed breadcrumb (which sits in
@@ -733,7 +741,6 @@
   z-index: 43;
   inset: 0;
   pointer-events: none;
-  border-radius: var(--theme-radius);
   outline: var(--focus-ring-width) solid hsl(var(--ring));
   outline-offset: var(--focus-ring-gap);
 }
@@ -743,14 +750,11 @@
   border-radius: 10px;
 }
 
-/* The cell's own edge is dashed and shared by nobody: the ring lies inside it. */
+/* An empty cell shares its lines with its neighbours: the ring lies inside them. */
 [data-grid-cell][data-grid-stop]:focus-visible::after {
-  outline-offset: calc(-1 * (var(--focus-ring-gap) + var(--focus-ring-width)) - 1px);
-}
-
-/* A Bit starts at its cell's edge, which in the first column is the edge of the screen's scroll area. */
-[data-grid-cell^="0,"] [data-item-shell="bit"]:not([data-dragging]):has(> [data-grid-stop]:focus-visible)::after {
-  left: calc(var(--focus-ring-gap) + var(--focus-ring-width));
+  right: 1px;
+  bottom: 1px;
+  outline-offset: calc(-1 * (var(--focus-ring-gap) + var(--focus-ring-width)));
 }
 
 /* A lifted Bit leaves its shell behind, so it carries the ring itself. */

@@ -80,7 +80,7 @@ describe("an empty cell's menu", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     key(name, init);
     expect(screen.getAllByRole("menuitem")[0]).toHaveFocus();
-    expect(screen.getByRole("menu", { name: "Empty cell, row 3, column 4" })).toBeInTheDocument();
+    expect(screen.getByRole("menu", { name: "빈 칸, 3행 4열" })).toBeInTheDocument();
     expect(cell()).toHaveAttribute("data-menu-open");
   });
 
@@ -91,7 +91,7 @@ describe("an empty cell's menu", () => {
     fireEvent.pointerMove(document.body);
     fireEvent.contextMenu(cell());
     expect(screen.getAllByRole("menuitem")[0]).toHaveFocus();
-    expect(screen.getByRole("menu", { name: "Empty cell, row 3, column 4" })).toBeInTheDocument();
+    expect(screen.getByRole("menu", { name: "빈 칸, 3행 4열" })).toBeInTheDocument();
   });
 
   it("does not open by Space, Delete or Backspace", () => {

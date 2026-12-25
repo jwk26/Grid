@@ -16,7 +16,7 @@ import { getGridCellDropId, getGridNodeDropId, isGridBreadcrumbDropId } from "@/
 import { cn } from "@/lib/utils";
 import { useAgingInputs } from "@/hooks/use-aging-inputs";
 import { useNow } from "@/hooks/use-now";
-import { useScreenCopy } from "@/components/layout/redrawn-screen";
+import { RedrawnScreen, useScreenCopy } from "@/components/layout/redrawn-screen";
 import { useGridData } from "@/hooks/use-grid-data";
 import { useGridRovingFocus } from "@/hooks/use-grid-roving-focus";
 import { isPromoting, useIsPromoting } from "@/hooks/use-promote-bit";
@@ -83,7 +83,7 @@ function GridDropCell({
   return (
     <div
       ref={setNodeRef}
-      className="grid-cell-container relative h-full rounded-md"
+      className="grid-cell-container relative h-full"
       data-grid-cell={`${x},${y}`}
       role="gridcell"
       // Empty, the cell itself is the stop; otherwise its card is. The cell can hold the focus all the
@@ -308,17 +308,16 @@ export function GridView({
     draggedId: (active?.data?.current as { id?: string } | undefined)?.id ?? null,
   });
 
-  return (
+  const host = (
     <div
       className="relative h-full w-full"
       data-grid-host=""
       data-dragging={active ? "true" : undefined}
       data-over-breadcrumb={active && isOverBreadcrumb ? "true" : undefined}
-      style={{ backgroundColor: `hsl(var(--grid-bg-l${Math.min(level, 3)}))` }}
     >
       <div
         ref={gridRef}
-        className="grid h-full w-full gap-[var(--grid-gap)]"
+        className="grid h-full w-full"
         data-grid-page={gridPage(parentId)}
         data-level={level}
         role="grid"
@@ -404,5 +403,21 @@ export function GridView({
       <QuickAdd isTaken={(x, y) => itemsByPosition.has(`${x},${y}`)} parentId={parentId} />
       <CellPointerMenu key={gridPage(parentId)} ref={pointerMenuRef} onCreate={createAt} page={gridPage(parentId)} parentLevel={parentLevel} />
     </div>
+  );
+
+  return (
+    <RedrawnScreen>
+      <div
+        className="h-full w-full"
+        data-slot="grid-frame"
+        // Around the cells there is no menu to open either; the quick-add field inside keeps the browser's.
+        onContextMenu={(event) => {
+          if (event.target === event.currentTarget) event.preventDefault();
+        }}
+        style={{ backgroundColor: `hsl(var(--grid-bg-l${Math.min(level, 3)}))` }}
+      >
+        {host}
+      </div>
+    </RedrawnScreen>
   );
 }

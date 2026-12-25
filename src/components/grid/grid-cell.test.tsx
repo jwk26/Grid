@@ -22,7 +22,7 @@ describe("GridCell", () => {
     expect(container.querySelector("svg")).not.toBeNull();
   });
 
-  it("uses the shared node footprint for the drag-over affordance", () => {
+  it("fills the cell with the drag-over affordance, whatever its size", () => {
     const { container } = render(
       <GridCell
         isDragOver={true}
@@ -34,15 +34,11 @@ describe("GridCell", () => {
 
     const affordance = container.querySelector("svg")?.parentElement;
 
-    expect(affordance).toHaveClass(
-      "h-[var(--grid-node-size)]",
-      "w-[var(--grid-node-size)]",
-      "max-h-full",
-      "max-w-full",
-    );
+    expect(affordance).toHaveClass("h-full", "w-full");
+    expect((container.firstChild as Element).className).not.toContain("min-h");
   });
 
-  it("applies theme-grid-line class for CSS-variable-driven borders", () => {
+  it("carries the class that draws its lines and its cross", () => {
     const { container } = render(
       <GridCell
         isDragOver={false}

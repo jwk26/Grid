@@ -29,7 +29,7 @@ export function QuickAddSpecimens({ language }: { language: Language }) {
         <div className="theme-grid-line relative h-full" />
       </div>
       {fields.map(({ id, name, text, cells, scrolled, more, reason, size = "6rem" }) => (
-        <div key={id} className="relative h-24" style={{ width: `calc(${cells} * ${size} + ${cells - 1} * var(--grid-gap))` }}>
+        <div key={id} className="relative h-24" style={{ width: `calc(${cells} * ${size})` }}>
           <div
             data-part="quickadd"
             data-specimen={`quickadd-${id}`}
