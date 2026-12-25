@@ -534,6 +534,8 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--success-fill` | Done check and success marks | `#c6f04d` | inv. 2 | |
 | `--status-success-on-ink`, `--status-warning-on-ink`, `--status-error-on-ink` | Toast icon by kind on the ink toast | `#c6f04d`, `#ffb02e`, `#ff4b2e` | success inv. 8; warning and error from the board palette (urgency chips), not drawn as toasts (Task 279 Q4 A) | |
 | `--urgency-near`, `--urgency-soon`, `--urgency-overdue` | A deadline's mark by its level, and the Calendar's dot (overdue in the `soon` colour until the sidebar's redraw) | `#ffb02e`, `#ff4b2e`, `#ff4b2e` | the pills of `grid/home` and `grid/project`, whose text is ink (Task 310) | |
+| `--due-mark-*` | The deadline mark (`data-part="due"`) at the card's top left: distance from the corner, height, text; a pill with an ink edge when it has an urgency, else a plain date. In the two smaller forms 4 / 4, 13, 8.5 and 4.5 / 3, 12, 8 | 5px / 8px, 15px, 9.5px, 600 (700 in a pill), 0.02em, padding 0 5px, `#6f6e67` | probe `grid/home`, `-w1440`, `/w1024` (Task 311) | |
+| `--due-tint` | The cell of a project past its deadline, in `--urgency-overdue` | 15 % | probe `grid/project` (Task 311) | |
 | `--status-*` families | Status text and surfaces outside the toast | unchanged (`DP-FB-01`) | — | |
 | **Borders and radii** | | | | |
 | `--border`, `--input` | Lines, fields, dividers | `#bfbdb3` | inv. 7, 11 | |
@@ -579,7 +581,12 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--menu-icon-size`, `--menu-icon-gap`, `--menu-separator-margin` | Menu item icon, icon to label, separator | 16px, 12px, 5px 2px | probe `menu/node-point`, `menu/bit-danger` (Task 282) | |
 | `--menu-danger-hot-bg` | Hot row of a danger item | `--destructive` at 9 % on `--popover` | probe `menu/bit-danger` (Task 282) | |
 | `--menu-key-*` | Key chip of a menu row (`kbd`): text, padding, radius; edge `--border`, text `--muted-foreground` | 10.5 / 16 / 500, 0 5px, 4px | probe `menu/node-point` (Task 287; the board's `#6f6e67` is the one secondary grey, `DP-VIS-01` 6) | |
-| `--more-size`, `--more-inset`, `--more-radius`, `--more-icon-size` | A card's `…` (`data-part="more"`): hit area, distance from the card's corner, radius, icon (stroke 2.4). On today's Bit card, whose priority and title end stand in that corner, the priority hides while the `…` shows and the `…` has `--accent` under it, close to the hot card's look (user, 2026-12-23; both go with the card family phase, whose card keeps the corner free); hot `--accent` with a 1px `--border-strong` inset edge; pressed `--foreground` inverted; it fades in and out over 120ms | 24px, 3px, 6px, 16px | probe `menu/open-dots`, `menu/span-s1-dots`; hot and fade from the board's `#/r9` candidate ⓑ2 (Task 287) | |
+| `--more-size`, `--more-inset`, `--more-radius`, `--more-icon-size` | A card's `…` (`data-part="more"`): hit area, distance from the card's corner, radius, icon (stroke 2.4). On a small project card, where it lies over the end of the mark, it stands on the Grid's colour (`--more-ground`; Task 311). On today's Bit card, whose priority and title end stand in that corner, the priority hides while the `…` shows and the `…` has `--accent` under it, close to the hot card's look (user, 2026-12-23; both go with the card family phase, whose card keeps the corner free); hot `--accent` with a 1px `--border-strong` inset edge; pressed `--foreground` inverted; it fades in and out over 120ms | 24px, 3px, 6px, 16px | probe `menu/open-dots`, `menu/span-s1-dots`; hot and fade from the board's `#/r9` candidate ⓑ2 (Task 287) | |
+| `--grid-frame-padding`, `--grid-line-color`, `--grid-cross-color`, `--grid-cross-size` | The Grid's ground: the frame's padding; one line between cells; the cross where four meet | `14px 16px 16px 14px`, `#bfbdb3`, `#8a887f`, 9px | probe `grid/home` (Task 311) | |
+| `--card-padding`, `--card-gap`, `--card-icon-size`, `--card-title-*`, `--card-progress-*` | The project card in its cell (`data-slot="project-card"`): its drawing, title in `--body-fg`, progress. Under 84×90px of cell 28px, 10.5, 9; under 56×72px 20px, 10, 9 | `22px 4px 6px`, 1px, 50px, 12 / 15.6 / 500, 10 / 500 `#7b7a72` | probe `grid/home`, `-w1440`, `-w1152`, `/w1024` (Task 311) | |
+| `--card-lift`, `--card-lift-shadow` | The face of a card under the pointer; the place to press stays. None under reduced motion | -2px over 160ms, `0 6px 8px` black at 16 % | `grid/home`, the pointer on a card (Task 311) | |
+| `--card-check-*` | The check of a finished project (`data-part="check"`), in `--success-fill` with an ink edge, beside the drawing's foot; the drawing's face takes the same colour | 19px, icon 11px; 14 / 9; 12 / 8 | probe `grid/project` (Task 311; the board leaves the icon at 11px in the smaller forms, where it runs over the edge) | |
+| `--aging-stagnant-*`, `--aging-neglected-*` | A neglected project's drawing (`data-aging`): its line, its faces; then dotted lines and no face | `#6f6e67`, `#e6e3da`, `#aeaca2`; `#8d8c84`, 2.2 2.2 | probe `grid/project-aging-due` (Task 311) | |
 | `--cell-mark-size`, `--cell-mark` | The `+` of a focused empty cell (stroke 1.5) | 26px, `#7b7a72` | probe `grid/home-cell-focus`, `grid/project-cell-focus` (Task 288) | |
 | `--cell-open-bg`, `--cell-open-mark` | An empty cell whose menu is open: its face, its `+` (26px, stroke 1.5) | `--foreground` at 3.5 %, `#6f6e67` at 70 % | probe `menu/cell-l0-point`, `menu/cell-l1-keys` (Task 289) | |
 | `--cell-hover-mark` | The `+` of the empty cell under the pointer: a mask, drawn by CSS alone, in the face and colour of `--cell-open-*`. Not in a drag, nor while a quick-add field is open | the focused cell's `+` | probe `grid/home-cell-hover`, `grid/project-cell-hover` (Task 294) | |
@@ -788,16 +795,13 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     /* Grid Layout — input tokens / policy knobs */
     --grid-cols: 18;                       /* ← 12 (original) → 15 → 18 during Phase 9 density tuning */
     --grid-rows: 9;
-    --grid-gap: 0.5rem;                    /* 8px — gap between cells */
     --grid-cell-min: 5rem;                 /* 80px — minimum cell dimension */
-    --grid-inset: min(0.75rem, 12.5cqw, 12.5cqh); /* 12px at a cell of 96px or more, 12.5% of the cell below; used in node sizing formula */
-    --grid-node-max-size: 96px;            /* cap — node squares do not exceed this on large displays */
-    --grid-line-color: 50 8.6% 72.5%;      /* #bfbdb3; no Default consumer */
+    --grid-line-color: 50 8.6% 72.5%;      /* #bfbdb3 */
     --grid-line-opacity-l0: 0.15;          /* Level 0 — standard density */
     --grid-line-opacity-l1: 0.12;
     --grid-line-opacity-l2: 0.08;
     --grid-line-opacity-l3: 0.05;          /* Level 3 — thinnest, densest */
-    /* Node sizing — static fallbacks; overridden by cell-scoped container query rules in globals.css */
+    /* The project cards of the Ideas page's maps, which stand in no cell */
     --grid-node-size: 6.15rem;
     --grid-node-icon-size: 2rem;
     --grid-node-title-height: 1.4rem;
@@ -2506,19 +2510,23 @@ fixtures, images and reports are not implementation or acceptance inputs.
 
 ## Responsive Grid Node Tokens
 
-> From Phase 67 the cards change by steps of the cell's size, not in proportion to it
-> ([Parts (Phases 67 and 68)](#token-rules), Small steps). The three layers below stay
-> until then; the task that draws the project card rewrites this section with what it
-> keeps.
+From Phase 67 (Task 311) a card changes by steps of its cell's own size, not in proportion
+to it ([Parts (Phases 67 and 68)](#token-rules), Small steps; mockup DECISION "Small
+windows").
 
-Grid node sizing uses a **three-layer token model** to keep the design-token workflow as the authority while adapting node dimensions to actual cell size at runtime.
+- **The cell is the container.** `.grid-cell-container` is a size container named
+  `grid-cell`, lines included. An element cannot ask about its own size, so the steps set
+  their variables on its children.
+- **Three forms.** `:root` holds the full one; `@container grid-cell` gives the first
+  smaller form under 84px of width or 90px of height and the second under 56px or 72px.
+  A step changes values of `--card-*`, `--due-mark-*` and the ground of the `…`, never what
+  the card says. The values are rows of the token table.
+- **A card fills its cell**, so it has no size of its own.
 
-### Layer 1 — `:root` input tokens / policy knobs
+The cards of the Ideas page's maps stand in no cell. They keep the fixed `--grid-node-*`
+(card 6.15rem, icon 2rem, title 1.4rem and its paddings) until that page's phase.
 
-Defined in `globals.css` `:root` and documented here. Tunable by design.
-
-| Token | Value | Role |
-|-------|-------|------|
+-------|-------|------|
 | `--grid-inset` | `min(0.75rem, 12.5cqw, 12.5cqh)` | Spacing subtracted from cell dimension to get node size: 12px once the cell reaches 96px (about 1912px window), 12.5% of the cell below, so a small cell keeps more of its width for the node. Written with `cqw`/`cqh`, not `cqmin`: the served dev stylesheet showed `cqmin` as `.75rem`, cause unconfirmed |
 | `--grid-node-max-size` | `96px` | Cap — nodes do not exceed this on large displays |
 | `--grid-cols` | `18` | Grid column count |
@@ -2672,13 +2680,13 @@ The following CSS variables are consumed via `var()` in component styles or Java
 |---|---|
 | `--aging-fresh-filter`, `--aging-stagnant-filter`, `--aging-neglected-filter`, `--aging-dust-opacity` | Applied as `filter:` values — stagnant includes `brightness(0.9)`, neglected `brightness(0.75)` |
 | `--motion-duration-affordance`, `--motion-duration-theme` | CSS-native transition durations; Motion runtime uses `src/lib/animations/motion-language.ts` |
-| `--grid-cols`, `--grid-rows`, `--grid-gap`, `--grid-cell-min` | Consumed by CSS Grid template or inline styles |
-| `--grid-inset`, `--grid-node-max-size` | Layer 1 policy knobs for cell-scoped node sizing |
-| `--grid-node-size`, `--grid-node-icon-size`, `--grid-node-title-height`, `--grid-node-padding-*`, `--grid-node-icon-lift` | Layer 2 derived sizing tokens — computed via `@container grid-cell` rules; `:root` values are static fallbacks only |
+| `--grid-cols`, `--grid-rows`, `--grid-cell-min` | Consumed by CSS Grid template or inline styles |
+| `--card-*`, `--due-mark-*` | The project card, by the size of its cell (`@container grid-cell`) |
+| `--grid-node-size`, `--grid-node-icon-size`, `--grid-node-title-height`, `--grid-node-padding-*`, `--grid-node-icon-lift` | The project cards of the Ideas page's maps, fixed |
 | `--grid-line-color`, `--grid-line-opacity-l*` | Per-level logic via inline styles |
 | `--grid-bg-l0` through `--grid-bg-l3` | Per-level background via inline styles |
 | `--calendar-node-pool-ratio`, `--calendar-day-min-width` | CSS flexbox/grid or inline styles |
-| `--theme-font`, `--theme-radius`, `--theme-border-width`, `--theme-border-style`, `--theme-line-style`, `--theme-card-bg`, `--theme-shadow`, `--theme-shadow-hover` | Batch 2 color theme surface contract; consumed by `.theme-node-card`, `.theme-grid-line`, `.theme-surface` |
+| `--theme-font`, `--theme-radius`, `--theme-border-width`, `--theme-border-style`, `--theme-line-style`, `--theme-card-bg`, `--theme-shadow`, `--theme-shadow-hover` | Batch 2 color theme surface contract; consumed by `.theme-node-card` (the Ideas page's maps) and `.theme-surface` |
 | `--calendar-cell-bg`, `--calendar-header-bg`, `--calendar-border-*`, `--calendar-grid-line-color`, `--calendar-cell-radius`, `--calendar-cell-shadow`, `--calendar-today-*` | Batch 2 calendar visual theme contract; consumed by calendar cell/day-column inline styles |
 | `--bit-detail-max-height` | Inline style or direct CSS `max-height` |
 
@@ -2711,18 +2719,16 @@ The following CSS variables are consumed via `var()` in component styles or Java
 
 ## Motion Language
 
-> From Phase 67 a card is lifted 2px with a shadow under the pointer and follows a drag as
-> it is: the node hover and drag scales below, `motionScale.nodeHover` and
-> `motionScale.nodeDrag`, go (mockup DECISION "Motion"). An urgent card blinks twice when
-> its Grid opens; a new card grows in, a trashed one shrinks and sinks; none of it runs
-> under reduced motion.
+> From Phase 67 a project's card is lifted 2px with a shadow under the pointer and follows a
+> drag as it is, without a scale (mockup DECISION "Motion"). An urgent one blinks twice when
+> its Grid opens (`card-blink`, `BLINK_MS`, `use-grid-opening.ts`); the cards that a Grid opens
+> with do not move, a new card grows in, a trashed one shrinks and sinks; none of it runs
+> under reduced motion. The task card follows with Task 312.
 
 griddo source extraction targets:
 
 | Interaction | Source behavior | griddo2 token |
 |-------------|-----------------|---------------|
-| Node hover | `whileHover={{ scale: 1.05, zIndex: 40 }}` | `motionScale.nodeHover = 1.05`, `motionZIndex.nodeHover = 40` |
-| Node drag lift | `whileDrag={{ scale: 1.1, zIndex: 50 }}` | `motionScale.nodeDrag = 1.1`, `motionZIndex.nodeDrag = 50` |
 | Dark mode transition | `background-color 0.3s, color 0.3s` | `--motion-duration-theme: 300ms`, `motionDuration.theme = 0.3` |
 
 Runtime motion values live in `src/lib/animations/motion-language.ts`. Component and domain animation files must import named tokens from that file instead of defining raw duration, scale, spring, shadow, or z-index values inline.
@@ -2745,9 +2751,6 @@ Runtime motion values live in `src/lib/animations/motion-language.ts`. Component
 | Breadcrumb entry reveal (F22) | `BREADCRUMB_ENTRY_REVEAL_MS` | `3000ms` after entering a Node |
 | Completion sink offset | `motionDistance.sink` | `8px` |
 | Item exit y-offset | `motionDistance.itemExitY` | `8px` |
-| Node hover scale | `motionScale.nodeHover` | `1.05` |
-| Node drag scale | `motionScale.nodeDrag` | `1.1` |
-| Motion scale spring | `motionSpring.scale` | `type: "spring"`, `stiffness: 550`, `damping: 30`, `restSpeed: 10` |
 | Creation spring | `motionSpring.creation` | `type: "spring"`, `stiffness: 400`, `damping: 25` |
 | Grid snap spring | `motionSpring.gridSnap` | `type: "spring"`, `stiffness: 200`, `damping: 15` |
 
@@ -2811,35 +2814,12 @@ All classes reference CSS variables + Tailwind config above. No hardcoded hex or
 
 ### Node Card
 
-> Until Phase 67. From then on [Parts (Phases 67 and 68)](#token-rules) and SPEC [Grid
-> cards](SPEC.md#grid-cards-from-phase-67) hold, and this example describes nothing.
-
-```tsx
-{/* Node — Motion hover/drag scale; sizing comes from grid-node tokens */}
-<motion.button
-  animate={isDragging ? "dragging" : "rest"}
-  className="theme-node-card grid h-[var(--grid-node-size)] w-[var(--grid-node-size)]
-             grid-rows-[1fr_var(--grid-node-title-height)] rounded-3xl bg-card
-             transition-[box-shadow,background-color] hover:bg-muted/40"
-  transition={nodeCardTransition}
-  variants={nodeCardVariants}
-  whileHover={isDragging ? undefined : "hover"}
->
-  {/* Icon — color from Node.color */}
-  <div className="flex min-h-0 items-center justify-center pb-[var(--grid-node-icon-lift)]">
-    <Icon
-      className="h-[var(--grid-node-icon-size)] w-[var(--grid-node-icon-size)] shrink-0"
-      style={{ color: node.color }}
-    />
-  </div>
-  {/* Title */}
-  <div className="h-[var(--grid-node-title-height)] w-full overflow-hidden">
-    <p className="truncate whitespace-nowrap text-center text-[11px] font-semibold">
-      {node.title}
-    </p>
-  </div>
-</motion.button>
-```
+One component, `node-card.tsx`. On a Grid it is `data-slot="project-card"`, a button as large
+as its cell, with its face (`project-card-face`) inside: the mark, the drawing, the check, the
+title, the progress ([Parts (Phases 67 and 68)](#token-rules); SPEC [Grid
+cards](SPEC.md#grid-cards-from-phase-67)). In the Ideas page's maps
+(`data-card-presentation="inbox-explorer"`) it keeps `.theme-node-card` and that page's layout,
+with the same drawing and mark.
 
 ### Bit Card (Grid View)
 
@@ -2908,18 +2888,10 @@ Two-row layout: top row has content, bottom row has progress (only when chunks e
 
 ### Grid Cell
 
-> The `gap` and the border of each cell go with Phase 67 ([Parts (Phases 67 and
-> 68)](#token-rules), The Grid's ground).
-
-```tsx
-{/* Grid cell — aspect ratio adapts to grid, theme-aware line treatment */}
-<div className={cn(
-  "theme-grid-line relative h-full transition-all",
-)}>
-  {/* its `+` shows while the cell has the focus or its menu is open (`--cell-mark`, `--cell-open-*`) */}
-  {isMarked && <PlusIcon aria-hidden data-slot="cell-focus-mark" />}
-</div>
-```
+`.theme-grid-line` draws a cell's right and bottom line and the cross at that corner; the host
+(`data-grid-host`) draws the first line above and at the left, inside the frame
+(`data-slot="grid-frame"`). Its `+` shows while the cell has the focus or its menu is open
+(`--cell-mark`, `--cell-open-*`).
 
 ### Sidebar
 

@@ -427,7 +427,7 @@ Until a task lands, the code keeps today's behavior.
 
 ### Route: `/grid/[nodeId]` (Level 1-3 Grid)
 
-- **Structure:** Full-bleed 18x9 grid. The breadcrumb is revealed over the grid's top-left from the sidebar Home button and reserves no cell ([Breadcrumb reveal and Home button](#breadcrumb-reveal-and-home-button); until Phase 50 a fixed breadcrumb sits at the top-left and the cells under it are blocked). Fixed icon-rail sidebar (same as Level 0, no remount on navigation).
+- **Structure:** An 18x9 grid of cells that touch, inside the frame's padding (from Phase 67; DESIGN_TOKENS, The Grid's ground). The breadcrumb is revealed over the grid's top-left from the sidebar Home button and reserves no cell ([Breadcrumb reveal and Home button](#breadcrumb-reveal-and-home-button); until Phase 50 a fixed breadcrumb sits at the top-left and the cells under it are blocked). Fixed icon-rail sidebar (same as Level 0, no remount on navigation).
 - **Level 1-2 content:** Nodes (left zone, ~5-6 columns) + Bits (right zone, ~6-7 columns). 2-way split is a soft guide — items can be placed anywhere.
 - **Level 3 content:** Bits only, full-width grid. No Node creation allowed.
 - **Unavailable Grid** (stabilization ST13–ST19, Phase 48 mi-7). When the
@@ -546,7 +546,7 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
 - A click opens the item, as today.
 - **Right-click** on a Node or Bit card, an empty cell or a sidebar built-in
   entry opens its menu with its top-left corner at the pointer; the browser's
-  own menu does not show there, nor in the space between two cells, where no
+  own menu does not show there, nor on the frame around the cells, where no
   menu opens (user, 2026-12-24). A text field, the quick-add field included,
   keeps the browser's menu.
 - **The `…` entry** sits at a Node or Bit card's top-right: a 24×24px hit
@@ -2057,8 +2057,9 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   (SCHEMA Key Queries, Deadline urgency).
 - **Explorer urgency (user-adopted, 2026-10-17, MI-10):** the ordinary Grid
   card's near-deadline urgency blink does not run in the Inbox Explorer. Every
-  Explorer Bit row is static; its deadline text carries the urgency. The
-  ordinary Grid keeps the blink.
+  Explorer Bit row is static; its deadline text carries the urgency. So is its
+  project card, whose mark carries it (Phase 67). On a Grid an urgent card blinks
+  twice when the Grid opens ([Grid cards](#grid-cards-from-phase-67)).
 - **Explorer truncated titles (user-adopted, 2026-10-19):** in every theme, an
   Explorer Node or Bit title cut by its ellipsis, measured when the tooltip
   would open, shows the full stored title in a tooltip above it while the
@@ -2071,7 +2072,10 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   the pointer leaves the title; it does not show while a drag is active; it is
   attached to the title alone, and it and the card's Undo tooltip are never
   shown at once; the card's accessible name and description stay as they are,
-  so the title is read once. The ordinary Grid card is unchanged.
+  so the title is read once. From Phase 67 the project card of a Grid shows the
+  same tooltip, by the focus of its stop ([Grid cards](#grid-cards-from-phase-67),
+  A cut title), and the tooltip stays inside the window and takes no press: one
+  on it reaches what lies under it.
 - **User-selected Node/Bit distinction amendment, 2026-10-08:** within the
   ordinary Inbox/Triage Explorer body, retain the existing Node-before-Bit
   groups and within-type ordering without an inter-type divider or visible
@@ -3292,14 +3296,13 @@ the earlier deferral of shared locale state, EN/KR resources and the toggle.
   the launcher, the quick-add field with its question, and the deepest-level
   notice; from Phase 64: the idea window with its question; from Phase 65: the create
   and edit windows with theirs) shows the
-  device language even over a screen not yet redrawn, so an English Grid can
-  show a Korean menu until the card family phase (real-use DECISION "Visual
+  device language even over a screen not yet redrawn, so an English screen can
+  show a Korean overlay until its phase (real-use DECISION "Visual
   stage bundle 2"); an overlay renders only when opened, so no server-rendered
   Korean shows first (Phase 57 mi-5 does not arise). Accessible names and
   tooltips on cards and cells (a card's `…`, an empty cell's place) are not
-  overlays: they follow the screen language, English until the card family
-  phase wraps the Grid, with their Korean rows written in Phase 60 (user,
-  2026-12-21, D4), and so does the name of the sidebar's launcher button until
+  overlays: they follow the screen language, which on a Grid is the device's from
+  Phase 67 (user, 2026-12-21, D4), and so does the name of the sidebar's launcher button until
   the sidebar phase (Launcher; 런처, 사이드바-27). `<html lang>` follows the
   device language everywhere.
   User-authored text is never a resource string and is never translated.

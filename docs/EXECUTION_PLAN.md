@@ -1871,7 +1871,7 @@ point once the phase is open. Six tasks, three user visual judgments planned (31
   that changes one shows that page's Explorer before and after; its layout, its own rules and its
   staging cards stay.
 - **Reused, not built again:** the project icon component and the colour function (Task 301); the
-  tooltip of a cut title (`explorer-title-tooltip.tsx`); the width rule of the quick-add field
+  tooltip of a cut title (`cut-title-tooltip.tsx`); the width rule of the quick-add field
   (`quick-add-width.ts`); the alert part; the comparison tool.
 - **Kept differences**, known before the first comparison: the sidebar's width, so the cells are a
   little wider; cards with a deadline do not fade (`project-aging-due`, 스페인어 and 캠핑 in
