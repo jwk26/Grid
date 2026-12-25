@@ -28,7 +28,7 @@ Baseline gate (2026-12-26, `origin/main` `a30ac228`, app lane): `git diff --chec
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 309 acceptance
+- Next: Task 309 acceptance. The prepared window is at `http://localhost:3000/`, 1920×960, a new demo guest in Korean, no forced state; the hold file is taken for it
 - Open: mi-3, mi-4 (both proposed for the Calendar phase)
 
 ### Log
