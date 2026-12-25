@@ -1,5 +1,9 @@
 # DP-SAAS-02 — Demo seed for new guests
 
+> From Phase 66 (Task 308) the seed holds the archived project 집 구하기 in place of the two Bits archived on
+> their own below, and a guest's limits are 110 Nodes and 320 Bits: `docs/SCHEMA.md` "Account preparation" and
+> "Account limits". The rest below still holds.
+
 Status: approved by the owner (Task 237, Stage 1, 2026-10-31); reworked five times on 2026-10-31 after the visual checks: for placement (the Bits crowded the left near the breadcrumb), for quantity (the seed was too thin), for grouping and the per-Grid counts, for the L0 count (15 Nodes, each with sub-Nodes), and for an irregular, evenly spread seed with signs of use (user, advisory reviews at the Task finish). The fifth rework awaits the owner's visual check.
 
 Times: T is the copy time; `mtime` is `T − n days`, deadlines are `T + n days` with `deadline_all_day = false`. Aging and urgency are computed from these at render time, so they move while the visitor stays (aging: fresh ≤ 5 days, stagnant ≤ 11, neglected beyond; urgency 1/2/3 at ≤ 3/2/1 days).

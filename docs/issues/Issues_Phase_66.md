@@ -26,6 +26,8 @@ Unattended run (user, 2026-12-26): Tasks 308, 314, 310, then 311 (order and cond
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
+| 308 | mi-4, the Archive screen's 18 rows: proposed to defer to the Archive screen's phase; not deferred until the user says so | A new guest's Archive | none needed |
+| 308 | After the last review, without one of its own: the seed test names each Node's icon list more strictly; two documents point to the new seed | the commit of the Task 308 checkpoint | revert the commit |
 
 ## Task 307 — The deadlines inside, pulled in one call
 
@@ -87,8 +89,8 @@ Unattended run (user, 2026-12-26): Tasks 308, 314, 310, then 311 (order and cond
 ## Task 308 — The demo seed's archived project, and a promoted task's icon
 
 ### Current state
-- Status: In Progress
-- Next: the full gate, then the Finish review
+- Status: Implemented, awaiting acceptance
+- Next: Task 308 acceptance
 - Open: mi-4
 
 ### Log
@@ -116,4 +118,15 @@ Unattended run (user, 2026-12-26): Tasks 308, 314, 310, then 311 (order and cond
 - Stage built: the migration and its tests (31 cases failed first). Eighteen defects put in one at a time are each caught by a test. The old and the new seed compared as data: only the two tasks gone, 28 rows added, no other row changed. A guest made on the schema before this migration keeps every row through it and at its next entry.
 - Browser (isolated, a new guest): Home and three Grids as before, the Archive with 집 구하기 and what is inside it only, the launcher's search finds none of it, a promotion from a card and from the task window, the restore to its own cell; no console error.
 - Review (`expert`, the stage): no Fix now; three low notes. Two fixed (a test's name, the work plan's sentence on the red dates); one is mi-4.
-- mi-4 [Open]: today's Archive screen lists 집 구하기 as 18 rows in groups whose order is by chance: the project itself can stand below what is inside it (low; the sort is older than this task, but every new guest now meets it) — cause: `use-archive.ts` sorts by `archivedAt` only, and all 18 rows share one — fix: proposed to defer to the Archive screen's phase, which draws one cover for a project.
+- mi-4 [Open]: today's Archive screen lists 집 구하기 as 18 rows in groups whose order is by chance: the project itself can stand below what is inside it; and Restore on any one of them brings the whole project back, as Hook 11 says (low; the sort is older than this task, but every new guest now meets it) — cause: `use-archive.ts` sorts by `archivedAt` only, and all 18 rows share one — fix: proposed to defer to the Archive screen's phase, which draws one cover for a project.
+- Review (`expert`, Finish): no Fix now; seven low notes. Fixed: mi-4 names the Restore too, the old seed's document and Phase 57 mi-2's row point to the new seed, the seed test's icon rule is strict again for the demo's own Nodes, this section. The rest is in the Checkpoint.
+
+### Checkpoint
+- Changed: migration `20261052000000_demo_archive.sql` (`internal.demo_seed()`, `internal.copy_demo_seed()`, `public.promote_bit_to_node()`, `internal.account_limit()`), four database suites, `scripts/dev-fixtures/board-data.*`, SCHEMA Account preparation (`df473fe8`, and the commit of this checkpoint).
+- Verified: the full gate: `pnpm test` 4,986, `pnpm test:db` 1,468, lint 0 errors (4 warnings, as before), typecheck, build, `check:edge`, `git diff --check`; `demo-seed` again after the last edit; 18 defects each caught by a test; the app as a new guest in the isolated browser, no console error.
+- Please check: as a new guest, the Archive (집 구하기 and what is inside it), its Restore, then Home; a task turned into a project (the four-cell icon). To decide: mi-4, acceptance.
+- Decided without asking: none beyond the approved work plan (archived six days ago, the cell on Home, the icons of the 13 tasks) — undo: the seed's values in a later migration; guests made meanwhile keep theirs.
+- Unresolved: mi-4 (proposed to defer).
+- Findings not fixed: "After the restore, the finished 계약서 쓰기 sits at the top of the Calendar's Items pool, crossed out. […] I did not trace the cause" (low, older); the finished sub-projects "keep the Calendar's red dot lit" until Task 310 (low, older).
+- Not checked: "The migration has not run on the hosted database. After the push, compare the four function bodies, owners and grants with local, as the Phase 63 close did." "Trash and permanent delete of 집 구하기: checked only through the database tests, since the Archive screen offers neither." "Demo Grids before and after: no side-by-side with the old seed on screen."
+- Lesson: none.

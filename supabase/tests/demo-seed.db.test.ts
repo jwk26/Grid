@@ -239,7 +239,8 @@ describe("demo seed: the copied rows", () => {
       }
 
       // Icons: every Node and Bit icon is a known one; Scratches use sparkles.
-      for (const n of s.nodes.filter((x) => x.system_role === null)) expect([...NODE_ICON_NAMES, ...PROJECT_ICON_NAMES]).toContain(n.icon);
+      for (const n of unarchived(s.nodes).filter((x) => x.system_role === null)) expect(NODE_ICON_NAMES).toContain(n.icon);
+      for (const n of s.nodes.filter((x) => x.archived_at !== null)) expect(PROJECT_ICON_NAMES).toContain(n.icon);
       for (const b of s.bits) {
         if (b.parent_id === inbox.id) expect(b.icon).toBe("sparkles");
         else expect(NODE_ICON_NAMES).toContain(b.icon);
