@@ -712,9 +712,9 @@ describe("account limits (S37)", () => {
 
   it.each([
     ["nodes", false, 500],
-    ["nodes", true, 100],
+    ["nodes", true, 110],
     ["bits", false, 2500],
-    ["bits", true, 300],
+    ["bits", true, 320],
   ] as const)("%s: a %s account is stopped at %i, counting trashed rows", async (table, guest, limit) => {
     await withActor(authed(), async (db, owner) => {
       const { p } = await setup(db, owner);
@@ -740,7 +740,7 @@ describe("account limits (S37)", () => {
     await withActor(authed(), async (db, owner) => {
       const { p } = await setup(db, owner);
       const existing = Number((await db.query("select count(*) as n from app.nodes")).rows[0].n);
-      await owner(() => fill(db, "nodes", 100 - existing, p));
+      await owner(() => fill(db, "nodes", 110 - existing, p));
       expect((await createNode(db, { ...NODE, x: 10, y: 4 })).status).toBe("applied");
     });
   });

@@ -70,6 +70,8 @@ const SNAPSHOT: Snapshot = {
     node("n2", "디자인", "n1"),
     node("n3", "개발", "n1"),
     node("n4", "Frontend", "n3"),
+    node("h1", "집 구하기", null, { archived_at: 1 }),
+    node("h2", "매물 보기", "h1", { archived_at: 1 }),
   ],
   bits: [
     bit("b1", "로고 최종본 고르기", "n2"),
@@ -78,7 +80,7 @@ const SNAPSHOT: Snapshot = {
     bit("d1", "같은 이름", "n4"),
     bit("d2", "같은 이름", "n4"),
     bit("t1", "삭제한 소개 초안", "n2", { deleted_at: 1 }),
-    bit("a1", "예전 로고 시안", "n2", { archived_at: 1 }),
+    bit("a1", "부동산 세 곳 연락하기", "h2", { archived_at: 1 }),
   ],
 };
 
@@ -242,10 +244,13 @@ describe("board-data dev fixture", () => {
     expect(result.ids["사이트 개편 › 홈페이지 문구 쓰기"]).toBe("b31");
     expect(result.ids["Inbox › 주말 여행 아이디어"]).toBe("s2");
     expect(result.inboxRoute).toBe("/grid/inbox");
-    expect(result.counts).toEqual({ nodes: 6, bits: 7 });
+    expect(result.counts).toEqual({ nodes: 8, bits: 7 });
     expect(result.ids["사이트 개편 › 디자인 › 삭제한 소개 초안"]).toBeUndefined();
     expect(result.inactive["사이트 개편 › 디자인 › 삭제한 소개 초안"]).toBe("t1");
-    expect(result.inactive["사이트 개편 › 디자인 › 예전 로고 시안"]).toBe("a1");
+    expect(result.ids["집 구하기"]).toBeUndefined();
+    expect(result.inactive["집 구하기"]).toBe("h1");
+    expect(result.inactive["집 구하기 › 매물 보기"]).toBe("h2");
+    expect(result.inactive["집 구하기 › 매물 보기 › 부동산 세 곳 연락하기"]).toBe("a1");
     expect(result.ids.Inbox).toBe("inbox");
     expect(result.seedTime).toBeGreaterThanOrEqual(before);
   });

@@ -1660,7 +1660,8 @@ simply be repeated. In one transaction it:
      archived project, 집 구하기, a level 0 Node that is all done, with the content
      of the board's reading view (`archive/read`): inside it 매물 보기, 계약하기 and
      동네 알아보기, 현장 둘러보기 inside 매물 보기, 13 Bits and 10 Chunks in all.
-     Everything in it carries one `archived_at`, as `archive_node()` writes it, and
+     Everything in it carries one `archived_at`, as `archive_node()` writes it, six
+     days before the copy (the board's days, with its today as the copy time), and
      takes no cell from an active row. It is an ordinary archived project: the guest
      can restore or trash it. A guest seeded before keeps what it has.
 

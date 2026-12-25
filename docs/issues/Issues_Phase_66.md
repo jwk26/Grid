@@ -22,6 +22,11 @@ Local config: `.env.local` copied from the integration worktree (values not prin
 
 Baseline gate (2026-12-26, `origin/main` `a30ac228`): `git diff --check` pass; `pnpm test` 4917 passed (259 files); `pnpm lint` 0 errors, 4 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1319 passed (51 files; under the hold file, let go after it).
 
+Unattended run (user, 2026-12-26): Tasks 308, 314, 310, then 311 (order and conditions: `/Users/jwk/Documents/docs/plans/2026-12-26-night-order.md`, outside Git; 314, 310 and 311 are Phase 67's)
+
+| Task | Choice | Where to see it | Undo |
+|---|---|---|---|
+
 ## Task 307 — The deadlines inside, pulled in one call
 
 ### Current state
@@ -78,3 +83,37 @@ Baseline gate (2026-12-26, `origin/main` `a30ac228`): `git diff --check` pass; `
 - Not checked: "The time for a full-size account (about 1.2 s per the ledger) is known on this Mac only, not on production." "Deadlock safety rests on reading the lock order and on two- and three-call tests, not on a load test." "`pull` has no caller in the app until Phase 68 […]. Real use of the option is therefore untested."
 - Lesson: every row of a hand-made test scene carried a deadline, so a rule that broke on a row without one passed 131 tests → compare the SQL with the same rule written apart, on made-up data that also holds the empty values.
 - Review: 1 an unnamed later item in a sub-project without a date breaks the whole call (high, fix now) → fixed (`640887e5`)
+
+## Task 308 — The demo seed's archived project, and a promoted task's icon
+
+### Current state
+- Status: In Progress
+- Next: the full gate, then the Finish review
+- Open: mi-4
+
+### Log
+- Work plan (Task 308):
+  - **One stage, the database and its fixture** (`User looks at or decides: none`). Migration `20261052000000_demo_archive.sql`; bodies from `pg_get_functiondef()` after a reset, `create or replace` with the same signatures, so owner and grants stay.
+    - `internal.demo_seed()`: without 예전 로고 시안 and 지난 분기 회고 노트; with 집 구하기 (5 Nodes, 13 Bits, 10 Chunks; source `grid-final-board@d32fc5f`, named in the header), all finished, every row with one `archived_ago`.
+      - Dates: archived 6 days before the copy; each deadline is the board's day (집 구하기 11 days before the copy, first task 25). A Bit's `mtime` is its deadline day, a Node's the latest inside it; all created 32 days before.
+      - Look: the board's places in the eight colours, as `PROJECT_COLORS` stores them; icons Home, Home, Home, PenLine, Sprout. The board draws no icon on a task: names of the 37 that today's task picker also offers, by meaning. 계약서 쓰기 is `high`, the rest have no priority.
+      - Cells: Home (10,3), free; inside, the seed's pattern (projects from (2,2), tasks in columns 9 and 13 from row 1) in the board's order.
+    - `internal.copy_demo_seed()`: a Node with `archived_ago` gets `archived_at` and the seed's cell, without `pick_free_cell`.
+    - `promote_bit_to_node()`: the Node's icon is `Cells`. `internal.account_limit()`: a guest's 110 and 320.
+  - Tests first, seen failing:
+    - `demo-seed.db.test.ts`: counts 92, 278, 95. The shape and use numbers stay and leave out archived rows only; the room bounds (92, 278) and limits (110, 320) count all rows; cell, level and Hook rules keep every row. Hook 1 skips only the `archived_at` of a row archived with its parent; `mtime` stays checked.
+    - New there: the tree against the board's (titles, levels, parents, order, steps, priorities, days, status, icons, colours; icons in the 37); one `archived_at`; no Bit archived without its parent; with every Home cell reserved exactly 5 Nodes, 13 Bits and 10 Chunks arrive; restore on the demo's Home (through `assertChangeSet`), with (10,3) taken, on an emptied Home, with one free cell, on a full one (`grid_full`, nothing written); trash, restore from the Trash, permanent delete; 18 more Nodes and 42 more Bits, the next refused; a guest seeded before left alone; the seed functions executable by no client role. Cross-account and concurrency: its present cases.
+    - `promote-bit`: `Cells` with and without Chunks, the Bits keep the icon. Limit numbers there, in `node-bit-writes` and `placement-concurrency`; two pass unnoticed with the old ones: "allows a Bit without Chunks at the Bit limit" (319) and "a real account's limit is not the guest's" (110).
+    - `board-data.js` header and test (an archived project and its inside under `inactive`).
+  - Documents: SCHEMA Account preparation gets the six days.
+  - Checks once: old and new seed compared as data: two rows gone, 28 added, no other change. Mutations: `pick_free_cell` kept for an archived Node, a row without `archived_ago`, a Bit without Chunks left active, a Chunk left out, a wrong `mtime` inside, the Bits' icon set to `Cells`, each old limit.
+  - Verify: the hold file and a reset; the isolated browser as a new guest: Home and three Grids, the Archive's rows, the restore, the launcher's search, a promotion from a card and from the task window, the console; `expert` (`high`) on the stage and at Finish; the full gate.
+  - Known, not this task's: a restored 집 구하기 shows the past dates of its finished tasks in red inside, and its finished sub-projects keep the Calendar's red dot lit, until Task 310.
+  - Learnings: Testing (Vitest), Supabase / Postgres.
+  - Unattended: starts once 307 is implemented and the tree is clean; ends at "Implemented, awaiting acceptance", hold file let go, then a message to `night-314`.
+- Review (`expert`, work plan): no high finding; four medium (the tree test did not check status, icons and colours; the Hook 1 exception too wide; which rows the old numbers count; two limit tests that pass unnoticed) and five low, all in the plan above.
+- Decision: go-ahead on the work plan (user, 2026-12-26).
+- Stage built: the migration and its tests (31 cases failed first). Eighteen defects put in one at a time are each caught by a test. The old and the new seed compared as data: only the two tasks gone, 28 rows added, no other row changed. A guest made on the schema before this migration keeps every row through it and at its next entry.
+- Browser (isolated, a new guest): Home and three Grids as before, the Archive with 집 구하기 and what is inside it only, the launcher's search finds none of it, a promotion from a card and from the task window, the restore to its own cell; no console error.
+- Review (`expert`, the stage): no Fix now; three low notes. Two fixed (a test's name, the work plan's sentence on the red dates); one is mi-4.
+- mi-4 [Open]: today's Archive screen lists 집 구하기 as 18 rows in groups whose order is by chance: the project itself can stand below what is inside it (low; the sort is older than this task, but every new guest now meets it) — cause: `use-archive.ts` sorts by `archivedAt` only, and all 18 rows share one — fix: proposed to defer to the Archive screen's phase, which draws one cover for a project.
