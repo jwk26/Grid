@@ -1999,6 +1999,8 @@ Calendar, the Ideas page and today's cards before and after in the agent's isola
   cards already there do not move when a Grid opens.
 - `docs/DESIGN_TOKENS.md`: "Responsive Grid Node Tokens" rewritten with what the steps keep of it.
 - `src/components/triage/hierarchy-explorer.tsx` only where a card's props change.
+- The counts of `useCardCounts()` (Task 310) can come after the cards: a Node without an entry is unknown, so its
+  deadline shows no urgency and no blink starts yet; a test where the counts come last (Task 310 mi-12).
 - Copy: Grid-24, Grid-28, 공통-17, 날짜-1 to 날짜-4.
 
 **Dependencies:** Task 310.
@@ -2053,6 +2055,8 @@ Explorer before and after; the comparison tool on the 4 comparisons; the user's 
 - Closes ISSUE-20-02, Phase 60 mi-6, Phase 57 mi-4 for the cards, Phase 64 mi-3 for the cards; for the width
   Phase 48 mi-5, Phase 55 mi-6, Phase 65 mi-8 and Phase 60 mi-38, whose covered cells wait for the Bit span.
 - `src/components/triage/hierarchy-explorer.tsx` only where a card's props change.
+- A task without an entry in the steps of `useCardCounts()` is unknown, not without steps: neither its bar nor its
+  width jumps when the Grid changes (Task 310 mi-12).
 - Copy: 공통-1, 공통-24 to 공통-26 and their first letters, 공통-6 and 메뉴-10 for the circle's two names,
   알림-5 (NEW).
 

@@ -32,6 +32,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
 | 314 | [proposal] The end of the quick-add field where the caret stands does not fade, the left end included: the fade hid the caret | Home, an empty cell, a long title, then the arrow keys | `caretOf` and its two uses in `quick-add-field.tsx`, one clause in SPEC |
+| 310 | No [proposal]. After its last review, without one of their own: a read counter in `use-global-urgency.test.ts`, one SPEC sentence, one line each in Tasks 311 and 312 of the plan | the last commit of Task 310 | revert that commit |
 
 ## Task 309 — The comparison maps' days, and a project on Home with a deadline
 
@@ -143,9 +144,9 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 ## Task 310 — The rules of the new cards
 
 ### Current state
-- Status: In Progress
-- Next: the full gate and the Finish review
-- Open: mi-12 (for Task 311)
+- Status: Implemented, awaiting acceptance
+- Next: Task 310 acceptance
+- Open: mi-12 (proposed for Tasks 311 and 312)
 
 ### Log
 - Work plan:
@@ -176,6 +177,16 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Compared with Task 314 (2026-12-26): it changed no file that this plan changes but documents and the ledger; the plan stands.
 - The run stood still from 2026-12-26 03:37 to 05:51 at the usage limit, in stage 1 before its review.
 - Review (stage 1): nothing to fix now; "Not read yet" looks the same as "nothing there" (low now) → mi-12; a date in another year shows no year (low, known) → the row of Phase 65 mi-4 names Task 316; "The hook takes one Grid, but the Ideas page's map shows up to four" (low) → Task 312, if that page gets steps.
-- mi-12 [Open, for Task 311] (low now): a card drawn before `useCardCounts()` has answered would show a finished Home project's past deadline as 마감지남 and could start its opening blink; today both arrive in one render, but nothing guarantees it — cause: the hook gives empty maps until its first read — fix: Task 311 reads a missing `nodes.get(id)` as unknown, without urgency, with a test where the counts come after the cards.
+- mi-12 [Open, for Tasks 311 and 312] (low now): a card drawn before `useCardCounts()` has answered would show a finished Home project's past deadline as 마감지남 and could start its opening blink; today both arrive in one render, but nothing guarantees it — cause: the hook gives empty maps until its first read — fix: Task 311 reads a missing `nodes.get(id)` as unknown, without urgency, with a test where the counts come after the cards; Task 312 does the same for a task without an entry in the steps, which after a change of the Grid are the former one's until the next read. Both are in the plan.
 - Review (stage 2): nothing to fix now; notes (all low): "the screen tests leave out some cases that the work plan names" → added, on both screens; "some document sentences are out of date" → fixed; "aging can show up to 24 hours late on an untouched screen", as SPEC has it → the Checkpoint; "a deadline that arrives already past can be drawn wrong for a moment" (D-DAY before 마감지남, the opening blink) → mi-12, for Task 311; "a return to the tab can redraw the Grid twice" → measured with Task 312's 162 cards.
 - Verified on screen (stage 2): ten screens before and after, in which only the dot changed (and "n minutes ago"); the dot at every level and with a finished Home project; a card turning overdue by itself with no request; 4/18 counted from the seeded rows.
+
+### Checkpoint
+- Changed: the urgency levels, the clock hook and its users (the cards, their aging, the Calendar's dot); the counts of progress and steps, not read by a screen yet; the deadline mark's date; three colour tokens; two unused files gone; SCHEMA, SPEC, DESIGN_TOKENS, the plan, deferred rows.
+- Verified: the app-lane gate (5033 tests, lint 0 errors, typecheck, build, `git diff --check`); after it only one test, documents and the ledger changed, that test, typecheck and lint run again; in the browser as the Log says, and by the Finish review with real writes, two tabs and over midnight.
+- Please check: the Calendar's dot in the sidebar: amber from seven days before a deadline, red from three days and once it has passed, none for a project with everything done, on Home too. Nothing else has a new look; until Task 312 tasks due in 4 to 7 days blink slowly on this branch.
+- Decided without asking: aging that turns by its own days (7 and 14) shows at the next midnight or return to the tab, as SPEC has it, and no longer at any write — undo: add those moments to `getCardMoments()` in `aging.ts`.
+- Unresolved: mi-12 → Tasks 311 and 312. Low, proposed for the sidebar's redraw: "the Calendar's dot disappears in forced colours" (older); "the yellow dot is faint", about 1.6:1, the board's own colour. Low: the Calendar's "today" marking and Trash's days left do not change at midnight on an untouched screen (older); "an old design page still shows the three removed levels" (`docs/design-system-preview.html`); "a bright cyan block in the weekly Calendar", not proven, a component this task does not touch.
+- Not checked: "the production build in a browser"; "a refused write … the moment in between"; "a computer that really slept"; "a time zone change while the app is open"; touch, and a keyboard drag over midnight.
+- Lesson: a colour moved to a new token came out transparent in the dev server until `.next/dev` was removed, as LEARNINGS (CSS / Tailwind) says; the class-name test passed meanwhile → read the computed colour once in the browser.
+- Review: stages 1 and 2 in the Log. Finish: nothing to fix now; 1 a check of a test that could not fail (low, note) → fixed | 2 a SPEC sentence too broad (low, note) → fixed | 3 mi-12 names half of the case (low, note) → fixed | the rest under Unresolved.

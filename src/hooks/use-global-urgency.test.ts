@@ -9,6 +9,7 @@ const harness = vi.hoisted(() => ({ read: null as unknown, observer: null as unk
 vi.mock("@/lib/db/datastore", () => ({
   liveRead: (read: unknown) => ({
     subscribe: (observer: unknown) => {
+      harness.reads += 1;
       Object.assign(harness, { read, observer });
       return { unsubscribe: harness.unsubscribe };
     },
@@ -27,7 +28,6 @@ const bit = (over: Partial<Bit>): Bit => ({ ...baseEntities.bit, priority: null,
 /** What the account holds now, as a snapshot change delivers it. */
 const emit = (nodes: Node[], bits: Bit[] = []) =>
   act(async () => {
-    harness.reads += 1;
     const store = { getAllActiveNodes: async () => nodes, getAllActiveBits: async () => bits };
     (harness.observer as Observer).next(await (harness.read as (s: unknown) => Promise<unknown>)(store));
   });
