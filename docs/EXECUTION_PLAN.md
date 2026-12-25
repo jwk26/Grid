@@ -1711,7 +1711,7 @@ user visual judgment.
   구하기 in the Archive; no console error. The ledger records each step's time, counts and
   result.
 
-### Task 307: [ ] The deadlines inside, pulled in one call
+### Task 307: [x] The deadlines inside, pulled in one call
 
 **Files and actions:**
 - A new migration: `update_node()` and `update_bit()` by SCHEMA Hook 2, scenario 2, "One

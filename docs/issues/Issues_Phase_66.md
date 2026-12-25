@@ -25,8 +25,8 @@ Baseline gate (2026-12-26, `origin/main` `a30ac228`): `git diff --check` pass; `
 ## Task 307 — The deadlines inside, pulled in one call
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 307 acceptance
+- Status: Accepted
+- Next: Task 308
 - Open: none (mi-1 and mi-2 closed, mi-3 deferred)
 
 ### Log
@@ -66,6 +66,7 @@ Baseline gate (2026-12-26, `origin/main` `a30ac228`): `git diff --check` pass; `
 - Decision: mi-1 is closed as it is; mi-3 is deferred to Phase 68 Task 317 (user, 2026-12-26).
 - Review (`expert`, the fix of mi-2): no Fix now; five low notes. Fixed: test gaps, this ledger, and SCHEMA's limit, which now also names an entry moved past the new deadline again before the client read; Task 317's plan says that a pull always names the item's deadline. Left: on a day when the clocks change the client and the database differ by an hour in what "later" means (older; none in Korea).
 - The full-size test measured seconds and failed once beside `pnpm test` and a build, with `snapshot-load.db.test.ts` "loads the limit-sized account intact" (older, 120 seconds passed); alone the whole database suite passes. The new test now compares with a plain write of the same rows (9 to 14 times as long, limit 40); the older one is unchanged: do not run the database suite beside other heavy work.
+- Decision: Task 307 accepted (user, 2026-12-26).
 
 ### Checkpoint
 - Changed: migration `20261051000000_pull_inside.sql` (`update_node()`, `update_bit()`, eight internal functions), `src/lib/db/`, SCHEMA Hook 2, Locks and Result envelope, SPEC Write feel (`640887e5`, `9899c99c`, `e40a344e`, and the fix of mi-2 with this checkpoint).
