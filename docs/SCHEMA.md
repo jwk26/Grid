@@ -100,6 +100,18 @@
 > ([Hook 2](#2-deadline-hierarchy-constraint), Phase 63); a Node's stored
 > `color` counts as one of eight (`nodes`, Phase 64). No table, column or index
 > changes. Until a task lands, the code keeps today's behavior.
+> **Visual stage bundle 5 amendment (Phases 66–68):** 2026-12-25, from the
+> real-use [`DECISION.md`](brainstorming/2026-11-10-real-use-feedback/DECISION.md)
+> ("Visual stage bundle 5"). `update_node()` and `update_bit()` can pull what is
+> later inside along with the deadline
+> ([Hook 2](#2-deadline-hierarchy-constraint), Phase 66); the demo seed trades its
+> two Bits archived on their own for one archived project
+> ([Account preparation](#account-preparation)), and a promoted Bit's Node gets the
+> default icon ([Hook 9](#9-bit-to-node-promotion)), both Phase 66; a level 0 Node
+> may have a deadline that every screen reads, urgency has two levels, and the Node
+> badge query goes (Key Queries, Phase 67); a Bit's `description` and `icon` leave
+> the screen (Phases 67 and 68). No table, column or index changes. Until a task
+> lands, the code keeps today's behavior.
 > **Promotion provenance:** selected topic
 > [`DECISION.md`](brainstorming/2026-06-25-inbox-triage-theme-surface-redesign/DECISION.md),
 > approved [`PROMOTION_MAP.md`](brainstorming/2026-06-25-inbox-triage-theme-surface-redesign/PROMOTION_MAP.md),
@@ -316,7 +328,7 @@ Category/container items displayed as mobile app-style icons on the grid. Nodes 
 | `title` | `string` | NOT NULL, min 1 char | — | Node name. Nouns preferred (e.g., "Workout", "Finance") |
 | `color` | `string` | NOT NULL | — | HSL color string (e.g., `"hsl(210, 80%, 55%)"`) for icon/accent. Propagates to child Bits at low saturation. From Phase 64 a project that quick add or the launcher makes gets one of eight colours, from Phase 65 also one made or coloured in its window, and any other stored value (an older one, the demo's, the one that promotion or an Inbox placement gives) counts as the nearest of them: one pure function, by perceived distance with lightness counted at a quarter (user, 2026-12-24), so that a dark gold is yellow, and a grey has an answer too. The stored value is never rewritten for it (user, 2026-12-24), and the database takes any string, as before |
 | `icon` | `string` | NOT NULL, 1–64 chars | — | Lucide icon name (e.g., `"dumbbell"`, `"briefcase"`) |
-| `deadline` | `number \| null` | — | `null` | Unix timestamp (ms). Optional target date for the category |
+| `deadline` | `number \| null` | — | `null` | Unix timestamp (ms). Optional target date, at every level: a level 0 Node may have one (user, 2026-12-25). Until Phase 67 the windows offer none on Home, and the Calendar and its dot leave level 0 out (Phase 10) |
 | `deadlineAllDay` | `boolean` | — | `false` | `true` = date-only ("on a day"), no specific time |
 | `mtime` | `number` | NOT NULL | `Date.now()` | Last modified timestamp (ms). Drives aging system |
 | `createdAt` | `number` | NOT NULL | `Date.now()` | Creation timestamp (ms) |
@@ -329,7 +341,7 @@ Category/container items displayed as mobile app-style icons on the grid. Nodes 
 | `archivedAt` | `number \| null` | — | `null` | Archive timestamp. `null` = active (on grid). Non-null = archived (hidden from grid, shown in Archive View). Mirrors `deletedAt` semantics |
 | `systemRole` | `string \| null` | enum: `"inbox"`, `"archive_view"` | `null` | System Node role. `null` = regular user Node. Immutable after creation; non-null uniqueness per account enforced by a partial unique index (S30) |
 | `hiddenFromGrid` | `boolean` | — | `false` | When `true`, the (system) Node is not rendered on the L0 grid but remains in the sidebar. Only applicable to system nodes (`systemRole !== null`). From Phase 62 `ensure_account()` keeps it `true` for every system Node, whose `x` and `y` then mean nothing (user, 2026-11-22) |
-| `pastDeadlineDismissed` | `boolean` | — | `false` | When `true`, the past-deadline "Done?" overlay is permanently dismissed. Set when user clicks ✗ on the overlay. |
+| `pastDeadlineDismissed` | `boolean` | — | `false` | Unused. It was meant for the ✗ of the past-deadline "Done?" overlay, which never wrote it and leaves the screen with Phase 67. The column and the function key stay, since a backup file carries them |
 | `favoriteOrder` | `number \| null` | integer ≥ 0; unique per account when set; null for a system Node | `null` | Phase 56 (R6): the Node's place in the account's Favorites, from 0; `null` = not a Favorite. A Favorite is a shortcut: the Node stays in its Grid. Written only by `set_favorite()` ([Favorites](#favorites)) and by `restore_account()` from a backup file; no other function, cascade or restore of the item changes it. `updateNodeSchema` omits it |
 
 > **Note:** Node `description` was removed in Phase 9 amendment. Existing IndexedDB rows may retain orphaned `description` fields that Dexie silently ignores on read. No migration is needed. The Postgres table has no `description` column.
@@ -375,8 +387,8 @@ Actionable tasks displayed as horizontal rectangles on the grid. Bits contain Ch
 |--------|------|-------------|---------|-------------|
 | `id` | `string` | PK, UUID | `crypto.randomUUID()` | Unique identifier |
 | `title` | `string` | NOT NULL, min 1 char | — | Task name. Verbs/short sentences preferred (e.g., "Check pull requests") |
-| `description` | `string` | — | `""` | Shown in Bit detail popup |
-| `icon` | `string` | NOT NULL, 1–64 chars | — | Lucide icon name |
+| `description` | `string` | — | `""` | Shown in the task window until Phase 68. From then on no screen shows or writes it; what is stored stays (user, 2026-12-25), and a promotion drops it with the Bit, without a question |
+| `icon` | `string` | NOT NULL, 1–64 chars | — | Lucide icon name. A task shows no icon: not on the Grid and the Ideas page's map cards from Phase 67, not in its window from Phase 68, elsewhere from the phase that redraws each screen. What is stored stays; a new task still sends `ListTodo`, since the column needs a value |
 | `deadline` | `number \| null` | — | `null` | Unix timestamp (ms). Optional due date |
 | `deadlineAllDay` | `boolean` | — | `false` | `true` = date-only ("on a day") |
 | `priority` | `string \| null` | enum: `"high"`, `"mid"`, `"low"` | `null` | Optional priority level. Colors: high=red, mid=yellow, low=blue |
@@ -389,7 +401,7 @@ Actionable tasks displayed as horizontal rectangles on the grid. Bits contain Ch
 | `y` | `number` | NOT NULL, 0–8 | — | Row index on the production 9-row grid |
 | `deletedAt` | `number \| null` | — | `null` | Soft-delete timestamp. `null` = active |
 | `archivedAt` | `number \| null` | — | `null` | Archive timestamp. `null` = active (on grid). Non-null = archived (hidden from grid, shown in Archive View). Mirrors `deletedAt` semantics |
-| `pastDeadlineDismissed` | `boolean` | — | `false` | When `true`, the past-deadline "Done?" overlay is permanently dismissed. Set when user clicks ✗ on the overlay. |
+| `pastDeadlineDismissed` | `boolean` | — | `false` | Unused. It was meant for the ✗ of the past-deadline "Done?" overlay, which never wrote it and leaves the screen with Phase 67. The column and the function key stay, since a backup file carries them |
 
 **Indexes:**
 
@@ -1239,7 +1251,8 @@ function (S31). Every function follows the SQL function checklist in
   parent Node (today `updateNode`, then `updateBit`; Hook 2; from Phase 63 also
   for a create and for a Node's edit), the Calendar
   answer that extends a Chunk's parent Bit (today `updateBit`, then
-  `updateChunk`; Hook 2), and the Chunk reorder in Bit detail
+  `updateChunk`; Hook 2), the deadlines inside that are pulled along with an
+  earlier one (from Phase 66; Hook 2, scenario 2), and the Chunk reorder in Bit detail
   (`reorder_chunks()`; today one `updateChunk` call per Chunk).
 
 ### Inbox/Triage command functions
@@ -1519,6 +1532,11 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   that locks the parent too (Phase 63, Hook 2) keeps to it when the Node moved
   meanwhile: it rolls back the block that took its first locks, which lets them
   go, before it locks the Node with its new parent.
+- **Pulling** (Phase 66, Hook 2). A call of `update_node()` or `update_bit()` with
+  `p_pull` keeps to the same order over everything it may write: the Nodes in one
+  statement by id, then the Bits by id, then the Chunks by id. It takes the ids that
+  the lock statements return, and when a row is missing or the set has changed it
+  rolls back its first locks before the next try, at most three times.
 - **Restore** (Phase 53). `restore_account()` takes the L0 advisory lock,
   then its staging row `for update`, then every Node of the account by id, then every Bit, and only then
   computes the fingerprint again ([Account backup](#account-backup)). Chunk
@@ -1633,6 +1651,14 @@ simply be repeated. In one transaction it:
    remapped, and deadlines and modification times are stored relative to the
    copy time, so urgency and aging look alive whenever a visitor arrives
    (S42 (2)).
+   - **From Phase 66** (user, 2026-12-02 and 2026-12-25): the seed holds no Bit
+     archived on its own (예전 로고 시안 and 지난 분기 회고 노트 go) and one
+     archived project, 집 구하기, a level 0 Node that is all done, with the content
+     of the board's reading view (`archive/read`): inside it 매물 보기, 계약하기 and
+     동네 알아보기, 현장 둘러보기 inside 매물 보기, 13 Bits and 10 Chunks in all.
+     Everything in it carries one `archived_at`, as `archive_node()` writes it, and
+     takes no cell from an active row. It is an ordinary archived project: the guest
+     can restore or trash it. A guest seeded before keeps what it has.
 
 A real account gets no seed and starts with its system Nodes only (S10).
 
@@ -2095,10 +2121,17 @@ Hard rule: **a child's deadline/time cannot exceed its parent's deadline.** Enfo
    - **Nodes** (user, 2026-12-24): a Node's deadline is held to its parent Node's when it is created, as before, and from Phase 65 when it is edited in its window. The breadcrumb's date and a move do not check it.
    - The Calendar answer (`update_chunk()` extending the Bit) sets the Bit's `deadline_all_day` to the Chunk's `time_all_day` together with `deadline`. An extension that does not fit the Bit's Node is `rejected` with `deadline_exceeds_parent` (`table: "nodes"`), and nothing is written (user, 2026-10-25).
 
-2. **Parent deadline shortened** → Find all children whose deadline/time exceeds the new parent deadline. Mark each as conflicting. Surface per-item: blur + "Modify timeline" overlay with check/x icon buttons.
-   - Check → Open item for date editing.
-   - X → Keep conflicting date (item remains in conflict state visually).
-   - No screen draws this today: `deadline-conflict-overlay.tsx` has no caller, and a parent's date moved earlier leaves the later items as they are without a mark. Whether they get one, and which, is settled with the card family phase (PROMOTION_MAP §7; user, 2026-12-24).
+2. **Parent deadline moved earlier, or set for the first time** → What is inside and later than the new deadline stays as it is unless the caller pulls it along. No screen marks an item that is later than its parent (user, 2026-12-25; until then this scenario described a blurred overlay that nothing drew). From Phase 68 the windows ask, with one list and one answer (SPEC [The pulling window](SPEC.md#the-pulling-window-from-phase-68)); a drop on the Calendar asks nothing until its phase.
+
+   - **One write.** From Phase 66 `update_node()` and `update_bit()` take `p_pull` as their last argument, default null: `{"nodes": [{id, deadline, deadline_all_day}], "bits": [{id, deadline, deadline_all_day}], "chunks": [{id, time, time_all_day}]}`, every key optional. `update_bit()` takes `chunks` only; another key there is `invalid_input`. The item, its parent when it is extended too, and every pulled record are written in one transaction or not at all. A call without the argument does what it did before, since the deployed code, open tabs and a rollback go on calling without it.
+   - **The caller gives each new value,** since a pulled item keeps its time of day (user, 2026-12-25) and only the client knows the user's time zone: the new day with the item's own time, or all day when it was all day; when that is later than the deadline right above it, that deadline and its all-day flag.
+   - **What is written:** an entry that, on the locked rows, is inside the item at any depth, live (neither it nor anything between is trashed or archived), not finished (a Bit by its `status`, a Chunk by its own) and still later than the item's new deadline. Any other entry is left as it is and is no error: another tab moved, finished, pulled or deleted it meanwhile. Whether a Node is complete is not checked, since it is computed; the caller leaves complete Nodes out.
+   - **What is refused,** with `invalid_input` and nothing written: `p_pull` in a call that leaves the item without a deadline or does not change it; a malformed or repeated entry; an entry that would be later than the item's new deadline or, after the call, than the deadline of the record right above it.
+   - **Versions and times.** Each written Node and Bit gets `version + 1` and `mtime`, and the parent of each gets `mtime` (Hooks 1 and 12); a pulled Chunk touches its Bit and its Node as an edited time does (Hook 1), does not recompute its status (Hook 3) and does not raise its version unless the Bit is pulled too. Every written row is in `changes`.
+   - **Locks:** the item's Grid is not locked, since no cell changes. A call with `p_pull` locks the Nodes (the item or its parent, the extended parent and, for a Node, every Node inside it) in one statement ordered by id, then the Bits by id, then the Chunks by id, checks what it really locked and settles the set again as Phase 63's edit does ([Locks](#locks)).
+   - **Which items the windows offer** is the client's rule: down through the chain of what is later. A Bit or a Node directly inside, then what is directly inside a listed Node, and the Chunks of a listed Bit; so nothing inside a Node without a deadline, and no Chunk of a Bit without one (user, 2026-12-25).
+
+3. **Chunk scheduled past its Bit's deadline** → `update_chunk()` with `p_extend_parent` moves the Bit's deadline in the same write (scenario 1), on the Calendar and, from Phase 68, in the task window. When the date is later than the deadline of the Bit's Node too, the call is `rejected` with `table: "nodes"`, as before: only the direct parent is extended.
 
 ### 3. Bit Auto-Completion
 
@@ -2248,7 +2281,7 @@ rejection does not delete or migrate Breakdown rows or candidates, and data
 presence never enables or disables the rule.
 
 When a Bit is promoted to a Node:
-1. Create a new Node with the Bit's `title`, `icon`, `deadline`. Assign default `color`. Set `level = parentNode.level + 1` (same level as the Bit's grid position).
+1. Create a new Node with the Bit's `title` and `deadline`, and from Phase 66 the default icon `Cells` (until then the Bit's `icon`, which has no project drawing and shows as Folder; user, 2026-12-25). Assign default `color`. Set `level = parentNode.level + 1` (same level as the Bit's grid position).
 2. For each Chunk in the Bit: create a new Bit inside the new Node. Map `chunk.title` → `bit.title`, `chunk.time` → `bit.deadline`, `chunk.timeAllDay` → `bit.deadlineAllDay`. Auto-place via BFS.
 3. Delete the original Bit and its Chunks.
 
@@ -2393,18 +2426,18 @@ In the Postgres target these queries run in memory over the account snapshot
 Trash auto-cleanup and the reconciliation queries run inside database
 functions.
 
-> **Lifecycle filter (archive sweep):** Every "active items" query below must filter `archivedAt = null` **in addition to** `deletedAt = null`. L0 grid rendering must also exclude `hiddenFromGrid = true`. Applies to: Active grid contents, Node completion check, All calendar items, Items pool, Badge computation, Global urgency, Text search, Grid occupancy, Aging state. Trash queries (Trashed items, Trash auto-cleanup) continue to key off `deletedAt` only.
+> **Lifecycle filter (archive sweep):** Every "active items" query below must filter `archivedAt = null` **in addition to** `deletedAt = null`. L0 grid rendering must also exclude `hiddenFromGrid = true`. Applies to: Active grid contents, Node completion check, All calendar items, Items pool, Deadline urgency, Global urgency, Text search, Grid occupancy, Aging state. Trash queries (Trashed items, Trash auto-cleanup) continue to key off `deletedAt` only.
 
 | Query | Used by | Stores | Pattern |
 |-------|---------|--------|---------|
 | Active grid contents | Grid view (any level) | `nodes`, `bits` | Filter both stores by `parentId = X` AND `deletedAt = null` AND `archivedAt = null`. L0 also excludes `hiddenFromGrid = true`. Combine results. Use compound index `[parentId, deletedAt, archivedAt]` |
 | Chunks for Bit (ordered) | Bit detail popup | `chunks` | Filter by `parentId = bitId`, sort by `order` ASC. Use compound index `[parentId, order]` |
-| Node completion check | Aging (Phase 55); later the Node completion indicator | `nodes`, `bits` (snapshot) | The direct live Nodes and Bits of the Node (`parentId = nodeId` AND `deletedAt = null` AND `archivedAt = null`). Complete when there is at least one counted item and every one is complete: a Bit by `status = "complete"`, a child Node by this rule; an empty child Node (no counted items: no live items, or only empty Nodes) is left out. A level 0 Node never completes ([nodes, Completion](#nodes)) |
-| All calendar items | Calendar:Weekly / Monthly | `bits`, `chunks` | **Bits:** filter `deletedAt = null` AND `archivedAt = null` AND `deadline != null`, sort by `deadline`. **Chunks:** filter `time != null`, join with non-deleted, non-archived parent Bits. Use `idx_bits_deadline`, `idx_chunks_time` |
+| Node completion check | Aging (Phase 55); from Phase 67 the project card, with its progress: how many of the counted items are complete, of how many (an empty Node shows no number) | `nodes`, `bits` (snapshot) | The direct live Nodes and Bits of the Node (`parentId = nodeId` AND `deletedAt = null` AND `archivedAt = null`). Complete when there is at least one counted item and every one is complete: a Bit by `status = "complete"`, a child Node by this rule; an empty child Node (no counted items: no live items, or only empty Nodes) is left out. A level 0 Node never completes ([nodes, Completion](#nodes)) |
+| All calendar items | Calendar:Weekly / Monthly | `nodes`, `bits`, `chunks` | **Nodes:** filter `deletedAt = null` AND `archivedAt = null` AND `deadline != null`, system Nodes left out; from Phase 67 level 0 included (user, 2026-12-25; left out since Phase 10). **Bits:** filter `deletedAt = null` AND `archivedAt = null` AND `deadline != null`, sort by `deadline`. **Chunks:** filter `time != null`, join with non-deleted, non-archived parent Bits. Use `idx_bits_deadline`, `idx_chunks_time` |
 | Items pool (Calendar) | Calendar left panel | `bits`, `chunks` | All active Bits (`deletedAt = null` AND `archivedAt = null`) + all Chunks with non-deleted, non-archived parents. Sort: deadline items first (by priority rank, then deadline), no-deadline items below |
 | Trashed items | Trash zone | `nodes`, `bits` | Filter `deletedAt != null`. Group by top-level trashed Node (the Node whose parent is NOT trashed). Show child counts |
-| Badge computation | Node badge overlay | `bits`, `nodes` | For a given Node, find direct child Bits/Nodes (`deletedAt = null` AND `archivedAt = null`) with deadlines, leaving out complete Bits (R11). Compute urgency level for each. Return the most urgent state |
-| Global urgency | Calendar icon notification dot | `bits`, `nodes` | Scan all active items (`deletedAt = null` AND `archivedAt = null`) with deadlines across all stores, leaving out complete Bits (R11, Phase 55: a complete Bit has no urgency anywhere). Find the most urgent item. Return its urgency level |
+| Deadline urgency | Grid cards, the Ideas page's map cards, the task window's parent deadline, Global urgency | `nodes`, `bits` | From Phase 67 (mockup DECISION "Urgency levels change", user, 2026-11-13). Counted in local calendar days from today to the item's own deadline: 8 or more, none; 7 to 4, `near`; 3 to 0, `soon`; past (an all-day deadline at the end of its day, a timed one at its time), `overdue`. A complete Bit (R11) and a Node whose counted items are all complete (user, 2026-12-25) have none: a complete Node, and a level 0 Node with at least one counted item and every one complete, which is still not complete itself ([nodes, Completion](#nodes)); its past deadline shows as a plain date. A Node's card tells its own deadline only, never one inside it. Until Phase 67: three levels at 3, 2 and 1 days, counted in milliseconds |
+| Global urgency | Calendar icon notification dot | `bits`, `nodes` | Scan all active items (`deletedAt = null` AND `archivedAt = null`) with deadlines across all stores, leaving out complete Bits (R11, Phase 55: a complete Bit has no urgency anywhere) and, from Phase 67, Nodes whose counted items are all complete, level 0 included (Deadline urgency above). Level 0 Nodes count otherwise from Phase 67 (user, 2026-12-25); until then they are left out by Phase 10's rule that Home has no deadlines. Find the most urgent item. Return its urgency level |
 | Text search | The launcher (until Phase 61 the Search overlay) | `nodes`, `bits`, `chunks` | Client-side filter: iterate all active items (`deletedAt = null` AND `archivedAt = null`; Chunks via non-deleted, non-archived parents), match `title` against search term (case-insensitive substring; from Phase 61 spaces do not count on either side, so 우유사기 finds 우유 사기; user, 2026-12-24). Return with type, parent path, deadline. From Phase 61 (P3-2, P3-4) system Nodes are left out (their stored titles, `Inbox` and `Archive`, are not their names on screen) and a Scratch (an active Bit whose parent is the Inbox Node) is its own type, not a Bit as until then; each group sorts the titles that hold the term as it was typed first, then those found with spaces aside (user, 2026-12-24), in both the ones that start with it first, ties by the latest `mtime` (a Chunk by its Bit's `mtime`, then its `order`) |
 | Recently edited | The launcher's empty input and its parent list (Phase 61) | `nodes`, `bits` | Active ordinary Nodes, Bits and Scratch by `mtime` DESC, the first 5; the parent list, active Nodes a new item may go into, the first 3. On equal `mtime` the item inside comes before the Node or Bit it touched (Hook 1), then `id`. Chunks are left out: they store no `mtime`, and an edited Chunk brings up its Bit |
 | Grid occupancy | BFS auto-placement and dialog create placement (`create-placement.ts`) | `nodes`, `bits` | Filter both stores by `parentId = X` AND `deletedAt = null` AND `archivedAt = null`. Collect all `(x, y)` pairs into an occupied-cells set |

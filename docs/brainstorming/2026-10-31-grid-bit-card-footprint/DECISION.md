@@ -53,7 +53,7 @@ and a Bit at rest still hides its neighbors.
 - A Grid Bit title stays on one line with no wrap, and the card keeps its two rows: icon, title and priority badge, then the date below. The two rows fit the cell height, so the height does not change.
 - The width snaps to whole cells: minimum 1, maximum 4. A card a little over one cell gets 2 cells, a little over two gets 3, and so on.
 - Past 4 cells the title ends in an ellipsis with `overflow: hidden`.
-- While dragging, a Node and a Bit both become the icon token (`2026-06-02-grid-dnd-preview-and-drop-targeting`).
+- While dragging, a Node and a Bit both become the icon token (`2026-06-02-grid-dnd-preview-and-drop-targeting`). (Replaced: the card itself is dragged, `2026-11-10-default-theme-concept` "Dragging back to the origin cell", user, 2026-11-13.)
 
 ## Occupancy: a Bit occupies the cells it shows
 
@@ -106,6 +106,15 @@ Planning (user, 2026-10-31): a separate phase, promoted from this topic through
 Considered and not preferred: visual snap only (neighbors still overlap); a
 render-time span with one-cell data (no SQL change, but a covered cell still accepts
 a drop, which reads as a surprise).
+
+## The card alone, before the span (user, 2026-12-25)
+
+From Phase 67 the card is drawn one to four cells wide and is cut before the next card
+and at the right edge, while the data keeps one cell (`2026-11-10-real-use-feedback`
+"Visual stage bundle 5"). Until the span is stored, a cell that a card covers is still
+empty in the data: a drop lands there, and the card then narrows. The right edge is
+looked at again with the stored span, whose phase can move a card to the left as it is
+placed.
 
 ## Open questions
 

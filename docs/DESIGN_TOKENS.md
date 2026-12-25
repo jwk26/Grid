@@ -177,7 +177,7 @@ into the token table below.
    inventory proposed for them: `--primary` stays the default action colour
    (the Default Enter button: ink fill); `--accent` stays the neutral hover
    surface; `--urgency-1/2/3` stay as they are until the card family phase
-   replaces the three levels with two (near, soon) and overdue
+   (Phase 67) replaces the three levels with two (near, soon) and overdue
    (user, 2026-12-14, (A)).
 2. **Format and place.** A value is written in the form its consumers read
    (colour variables are raw HSL channels read through `hsl()`, as
@@ -389,14 +389,81 @@ measurement.
   for what the board lacks"). Where an older scene shows 종일 as a button, 이어서 작성, 에
   after a parent's name or 현재 at the right end, the proposals win.
 
+**Parts (Phases 67 and 68, cards, task window, pulling window).** SPEC [Grid
+cards](SPEC.md#grid-cards-from-phase-67), [Bit Detail
+Popup](SPEC.md#bit-detail-popup-modal--not-a-route), [The pulling
+window](SPEC.md#the-pulling-window-from-phase-68). What the board does not draw follows the
+proposals that the user chose (2026-12-25): `grid-final-board@3aabf08`, branch
+`proposals/bundle-5`, named "proposal" below. As before, the task that builds each part
+measures its values on the named scenes and writes them as rows of the token table below;
+nothing is guessed ahead of the measurement.
+- **The Grid's ground:** lines between cells that touch, a small cross where they meet, and
+  the Default frame's padding (mockup DECISION "Frame"), in place of today's cells with a
+  gap and a border each (`--grid-gap`, `--grid-inset`; probe `grid/home`). The quick-add
+  field, the focus ring and the open cell sit on the same lines. The sidebar keeps today's
+  width until its phase.
+- **The deadline mark:** `data-part="due"` with `data-urgency` `near`, `soon` or `overdue`,
+  none for a plain date; a pill when it has one (probes `grid/home`, `grid/project`). A
+  project past its deadline also tints its cell. `--urgency-1`, `-2` and `-3` give way to
+  `--urgency-near`, `--urgency-soon` and `--urgency-overdue`, read by the Calendar's dot as
+  well, and go with their last reader.
+- **The project card:** the icon with its face in the project's colour (`data-c`), the
+  title, the progress, and the mark at the top left; complete (`data-done`): the face in
+  the success colour with the check at its corner (probe `grid/project`). The pointer lifts
+  it 2px with a shadow, without scaling.
+- **The task card:** `data-part="check"` with `data-checked` for the circle, the title, the
+  mark, the priority as `data-part="tag"`, the step bar with its count; whole cells wide
+  less the board's margins, its height by its content (probes `grid/project`,
+  `grid/project-newly`).
+- **Aging:** `data-aging` `stagnant` or `neglected` on the card, drawn by tokens for the
+  drawing's face and lines and for a task's edge and circle (grey, then dotted), never by a
+  filter over the card, so the text keeps its contrast (probe `grid/project-aging-due`,
+  whose cards with a deadline do not fade in `main`). `--aging-*-filter` and
+  `--aging-dust-opacity` go.
+- **NEW:** `data-new` on the card and `data-part="tag"` with `data-kind="new"` (probe
+  `grid/project-newly`).
+- **Small steps** of the cards by the cell's own size (container queries): under 84px of
+  width or 90px of height, under 56px or 72px (probes `grid/home-w1440`, `-w1152`,
+  `grid/project-w1440`, `-w1152`; the second step `grid/home/w1024`, `grid/project/w1024`,
+  in a 1024×768 window, with the priority as its first letter: 높, 보, 낮). A width address
+  opened in a window of another height draws cells of another height: the comparison tool
+  gives the board the same window as `main`. The step for cells of 120px and more waits for
+  the phase of `grid/home-w2560`.
+- **Dragging:** the lifted card, the origin's faint place, and the target
+  `data-part="drop"` (lime, dashed; probes `grid/project-drag-away`, `-drag-back`,
+  `-drag-bit-back`); over a taken cell its pill, or hatching over a faded card, with the
+  words of SPEC (proposal `options/b5-onto`, A); the keyboard's further lift and its strip
+  of keys (proposal `options/b5-keymove`, B). No tilt.
+- **The two move questions** are alerts (`data-tone="caution"`) at `--grid-confirm-width`
+  (Phase 57 mi-9).
+- **The task window:** `data-surface="dialog"` with `data-kind="task"`: its head with the
+  title of up to three lines (proposal `options/b5-title`, 2), the row of the priority, the
+  parent's deadline and the date row of Phase 65; the step row (circle, title, date,
+  reorder, delete); the field for a new step; the ring; the overflow cue (probes
+  `task/open`, `empty`, `adding`, `reorder`, `long`, `deadline`, `time`). The deadline
+  question is Phase 65's part (probe `task/conflict`), for a step's date too. **A step's
+  date** (proposal `options/b5-step-a`): the calendar button at the right end of a row
+  without one, before the reorder button; with one, quiet pills with an edge under the
+  title, each with its `×`, and a dashed pill for a time not given.
+- **The pulling window:** an alert (`data-tone="caution"`) with a list: a square check
+  (`data-part="check"`, a dash when only some are checked), a project's tile with its icon,
+  the levels joined by a line that comes down from the check of the row above, the two
+  dates at the right, the cue (proposals `options/b5-pull`, `options/b5-pull-steps`: the
+  list up to 372px high). A third level of projects takes the same line one step further
+  in.
+- **The tooltip of a cut title** is the tooltip part, at most 24rem wide, and stays inside
+  the window (the Explorer's own does not turn at an edge).
+- The proposals are compared by eye, not by the tool (PLANNING_STANDARD §5.4).
+
 **Project icons (from Phase 64).** The default theme draws its own 37 icons, taken
 from the board as assets (`CLAUDE.md` References; mockup DECISION "Node icons"), and
 the 2×2 default (`Cells`): the proposal B, one board divided into four with one item in one
 cell (user, 2026-12-24; `b` in the proposals' `src/icons/cells-candidates.tsx`). One component draws a project's icon from its stored name: a line in
 `currentColor`, a face in the project's colour; a name that has no drawing shows
 Folder. The launcher and the parent list use it from Phase 64, the create and edit
-windows from Phase 65; the cards take it in the card family phase and the other
-screens in theirs, and until then they draw Lucide icons, of the nine new names too.
+windows from Phase 65; the cards take it in Phase 67, the Ideas page's map cards with
+them, and the other screens in their phases, and until then they draw Lucide icons, of
+the nine new names too.
 
 **Token table (Default, light).** Written by Phase 57's token task, one row
 per role: name, role, Default value, where measured. It starts with
@@ -606,14 +673,15 @@ the "Toast place" setting), `switch` is `data-part="seg"` (user, 2026-12-14,
 | `data-tone` | `stop` `caution` `note` (alert); `fail` (toast, and from Phase 64 the reason line of a refusal) |
 | `data-kind` | surfaces `launcher` `create` `task` `layer` `calendar` `calendar-list` `tour` `theme` `guide` `account` `place` `loading`; tags `node` `bit` `new`; wells `node` `bit`; chips `action` `title`; `tree` |
 | States (present = on) | `data-hot` `data-pressed` `data-focus` `data-disabled` `data-busy` `data-invalid` `data-checked` `data-selected` `data-dim` `data-staged` `data-small` `data-more` `data-done` `data-new` `data-dragging` `data-active` (the focused pane) `data-today` `data-on` `data-paused` (the line timer) |
-| Others | `data-urgency` (values set by the card family phase), `data-tail` (`left` `up` `down` `right`), `data-s` (`ok` `warn` `fail`), `data-sidebar-zone` (`a` `b` `c`), `data-sidebar-key`, `data-sort`, `data-c` (the number of a project's colour, 1 to 8), `data-face` (`color` `paper` `dark`) and `data-line` (`paper`) inside a project icon |
+| Others | `data-urgency` (`near` `soon` `overdue`, from Phase 67), `data-aging` (`stagnant` `neglected`, from Phase 67), `data-tail` (`left` `up` `down` `right`), `data-s` (`ok` `warn` `fail`), `data-sidebar-zone` (`a` `b` `c`), `data-sidebar-key`, `data-sort`, `data-c` (the number of a project's colour, 1 to 8), `data-face` (`color` `paper` `dark`) and `data-line` (`paper`) inside a project icon |
 
 Phase 57 gives the tier-1 parts it restyles their slots: button, field and
 reason, dialog and alert, menu (item, reason), toast (close), tooltip
 (balloon), loader. The popover takes the new tokens only; its surface name
 comes with its first composite user. Check, radio and count have no shared part in the
 code; each gets its slots when its first user builds it (radio the create
-and edit windows of Phase 65, count the sidebar phase, check a later phase, since the
+and edit windows of Phase 65, count the sidebar phase, check the cards of Phase 67 and
+the pulling window of Phase 68, since the
 windows have no 종일 button; user, 2026-12-24), `glyph` and `swatch`, which
 the kits left unnamed, come with Phases 64 and 65, and the toast's `timer` slot comes with the line
 timer in the menus phase (Phase 60), with the card's `more` slot. The Inbox `data-triage-role` and
@@ -2095,7 +2163,7 @@ token, value, recipe fallback, placeholder control, or implementation task.
 
 | ID | Preserved boundary | Future owner / resume condition |
 |---|---|---|
-| `D-CARD` | The common BitCard eight-theme redesign, later Staging/placed-card reuse, and final Korean card QA remain deferred. Current actual cards are retained; no current Inbox recipe is a redesign fallback. | The visual stage's card family phase (promotion map) |
+| `D-CARD` | The common BitCard eight-theme redesign, later Staging/placed-card reuse, and final Korean card QA remain deferred. Current actual cards are retained; no current Inbox recipe is a redesign fallback. | Resumed by Phase 67 for the Grid card and the Explorer's, which is the same part; the staging card by the 아이디어 phase |
 | `D-LENS` | Neumorphism ASC/DESC water-lens polish remains deferred because its source is absent. | Future user visual decision before any realization |
 | `D-LOCALE` | Shared locale resources/provider/toggle, localized date/status/accessibility copy, and Korean typography/text-fit QA remain deferred. The core English copy foundation stays in scope. | Resumed from Phase 57 by the visual stage (SPEC [Copy and Localization](SPEC.md#copy-and-localization) "Locale"; [Visual Stage Contract](#visual-stage-contract-from-phase-57) fonts) |
 | `D-KEYBOARD` | Keyboard or other drag-alternative placement entry remains deferred; add no placeholder button, shortcut, command, or hidden action now. | Future accessibility brainstorming and approval |
@@ -2436,6 +2504,11 @@ fixtures, images and reports are not implementation or acceptance inputs.
 
 ## Responsive Grid Node Tokens
 
+> From Phase 67 the cards change by steps of the cell's size, not in proportion to it
+> ([Parts (Phases 67 and 68)](#token-rules), Small steps). The three layers below stay
+> until then; the task that draws the project card rewrites this section with what it
+> keeps.
+
 Grid node sizing uses a **three-layer token model** to keep the design-token workflow as the authority while adapting node dimensions to actual cell size at runtime.
 
 ### Layer 1 — `:root` input tokens / policy knobs
@@ -2637,6 +2710,12 @@ The following CSS variables are consumed via `var()` in component styles or Java
 
 ## Motion Language
 
+> From Phase 67 a card is lifted 2px with a shadow under the pointer and follows a drag as
+> it is: the node hover and drag scales below, `motionScale.nodeHover` and
+> `motionScale.nodeDrag`, go (mockup DECISION "Motion"). An urgent card blinks twice when
+> its Grid opens; a new card grows in, a trashed one shrinks and sinks; none of it runs
+> under reduced motion.
+
 griddo source extraction targets:
 
 | Interaction | Source behavior | griddo2 token |
@@ -2731,6 +2810,9 @@ All classes reference CSS variables + Tailwind config above. No hardcoded hex or
 
 ### Node Card
 
+> Until Phase 67. From then on [Parts (Phases 67 and 68)](#token-rules) and SPEC [Grid
+> cards](SPEC.md#grid-cards-from-phase-67) hold, and this example describes nothing.
+
 ```tsx
 {/* Node — Motion hover/drag scale; sizing comes from grid-node tokens */}
 <motion.button
@@ -2759,6 +2841,9 @@ All classes reference CSS variables + Tailwind config above. No hardcoded hex or
 ```
 
 ### Bit Card (Grid View)
+
+> Until Phase 67. From then on [Parts (Phases 67 and 68)](#token-rules) and SPEC [Grid
+> cards](SPEC.md#grid-cards-from-phase-67) hold, and this example describes nothing.
 
 Two-row layout: top row has content, bottom row has progress (only when chunks exist).
 
@@ -2821,6 +2906,9 @@ Two-row layout: top row has content, bottom row has progress (only when chunks e
 ```
 
 ### Grid Cell
+
+> The `gap` and the border of each cell go with Phase 67 ([Parts (Phases 67 and
+> 68)](#token-rules), The Grid's ground).
 
 ```tsx
 {/* Grid cell — aspect ratio adapts to grid, theme-aware line treatment */}
@@ -2889,6 +2977,9 @@ and Home button). The markup below is the segment row inside that surface.
 ```
 
 ### Blur + Overlay Pattern (Past Deadline / Conflict)
+
+> No screen draws this from Phase 67: `Done?` leaves the task card, and an item later than
+> its parent is never marked (user, 2026-12-25).
 
 Blur is applied **to the card content** (`filter: blur(3px)`), not via `backdrop-filter`.
 Buttons are `28×28px` (w-7 h-7). "Done?" text is foreground (not muted), semibold.
@@ -3026,6 +3117,10 @@ unverified.
 > Scope: shared weekly/monthly header, theme-aware monthly grid, theme-aware weekly day columns, today marker, first-of-month label treatment, and calendar focus-visible polish.
 
 ### Bit Detail Surface
+
+> Until Phase 68. From then on [Parts (Phases 67 and 68)](#token-rules) and SPEC [Bit Detail
+> Popup](SPEC.md#bit-detail-popup-modal--not-a-route) hold for the whole window; the
+> sections below describe the one it replaces.
 
 > Reference: `references/bitdetail0.png`
 
