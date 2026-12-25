@@ -1560,6 +1560,16 @@ answers given before it, what was chosen on the proposals, the session's three q
     staging cards wait for the 아이디어 phase.
   - A task turned into a project gets the default 2×2 icon.
   - A screen reader hears a moved card's title and place: "'우유', 3행 5열".
+- **Answers on the plan (user, 2026-12-26, "ok" to both and to what the flow review changed):**
+  - **A guest may hold 110 projects and 320 tasks** (100 and 300 until then), since the
+    archived example takes part of that room.
+  - **One exception to "one action, one call":** a create refused because its cell is taken is
+    sent once more, into the nearest empty cell; never after an unknown outcome.
+  - A drop on a project that cannot take the card asks nothing: the card goes back and a toast
+    says why.
+  - Beside the path a typed time is saved once its small window closes, not at each digit.
+  - In an edit window, 저장 pressed right after a time was typed brings the pulling window first,
+    and its answer goes on with that save.
 - **Order inside the phases (user, 2026-12-25), so that work can be left to a night:** the
   two tasks of Phase 66 do not lean on each other, and quick add with its toasts does not
   lean on the look of the cards. Tasks of 66 and of 67 never run at the same time without

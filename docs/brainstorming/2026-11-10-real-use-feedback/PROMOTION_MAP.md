@@ -317,7 +317,7 @@ tasks).
 - **Phase 68, after both:** the task window; its deadline row and a step's date; the
   window that pulls deadlines, in the breadcrumb, the edit windows and the task window.
 - **For a night without the user** (user, 2026-12-25; `/run-task`, `unattended.md`):
-  - Phase 66's two tasks share no function, file or migration, have no look and ask
+  - Phase 66's two tasks share no function, source file or migration, have no look and ask
     nothing, so both can run in one night, in either order.
   - Phase 67's first two tasks have no new look, and its sixth does not lean on the look
     of the cards: each needs only the phase to be open. The sixth can run before, between
@@ -636,7 +636,7 @@ and Phase 61 mi-11 close as they are (user, 2026-12-25).
 | 1 | decided (user, 2026-12-14): N4 the language is a device preference, Korean first; its switch lives in the account dialog (drawn in phase 11), with a development switch in the catalog until then; N5 `griddo` stays the id of "Grid", Ink is `ink`, the other three keep their ids; (A)–(F) of the canonical draft (DECISION "Visual stage bundle 1"). Open for Phase 57's token task: Default's scattered values (`DP-VIS-01`; token inventory "Conflicts" 9–15, 20) |
 | 3 | decided (user, 2026-12-24): the Bit span interim rule (§3.3); N10, the default icon's stored value is `Cells` |
 | 4 | decided (user, 2026-12-24): DECISION "Visual stage bundle 4"; Phase 55 mi-3 has nothing left to word. The 2×2 default glyph, a project's edit window, a full parent, the lines for a refusal, the questions before text is lost and the moved toast are chosen too, on rendered proposals (user, 2026-12-24; same entry). Set at their stage (user, 2026-12-25; Phase 65 ledger): the placeholders, the accessible names, the deadline question's words for a project, the line over the limit when saving, the reason when a project's Grid is full and the refusal of an edit whose new parent went away |
-| 5 | decided (user, 2026-12-25): DECISION "Visual stage bundle 5"; N9 stays stored and leaves the screen. Open, set at their stage in Phase 68: the words of the question about a step's date (a draft stands in the proposals' `CHOICES.md`), the line for a step's date that passes the project's deadline too, the names of the new buttons for assistive technology |
+| 5 | decided (user, 2026-12-25): DECISION "Visual stage bundle 5"; N9 stays stored and leaves the screen. Open, set at their stage in Phase 68: the words of the question about a step's date (a draft stands in the proposals' `CHOICES.md`), the line for a step's date that passes the project's deadline too, the names of the new buttons for assistive technology. Set at their stage in Phase 67: the words of the two move questions, of the spoken steps and of a move below the deepest level. The guest limits grow to 110 projects and 320 tasks with the archived demo project (user, 2026-12-26) |
 | 6 | Favorites of a trashed or archived Node; the `set_favorite` lock order; the `+` menu labels (the user's 2026-11-26 line drops 추가; the copy table's 공통-9, 12, 13 and the board keep "… 추가") |
 | 7 | N7 Calendar Node route and role name; N3 where "완료 보기" is remembered |
 | 8 | N6 reading-view address; N13 existing archived Bits; where the suggestion toast remembers it was shown; the copy row 아카이브-21 ("메뉴에서 아카이브를 선택해 주세요") against the menu row it points to, 아카이브로 이동 since Phase 60 (메뉴-68, user 2026-12-23) |
@@ -740,3 +740,7 @@ and Phase 61 mi-11 close as they are (user, 2026-12-25).
   Archive cover comes with the seed for guests. The 19 scenes were counted against
   `table.ts`; none moved. The next bundle's DB candidates: the Bit span, measured on the
   new cards.
+- 2026-12-25 — bundle 5 plan: Phase 66, Tasks 307–308, Phase 67, Tasks 309–314, and Phase
+  68, Tasks 315–318; flow review two passes, Gap 0
+  (`docs/reviews/phase-66-68-flow-review.md`). Approved 2026-12-26 (user), with the new guest
+  limits and the one exception to "one action, one call".

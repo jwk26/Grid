@@ -107,7 +107,8 @@
 > ([Hook 2](#2-deadline-hierarchy-constraint), Phase 66); the demo seed trades its
 > two Bits archived on their own for one archived project
 > ([Account preparation](#account-preparation)), and a promoted Bit's Node gets the
-> default icon ([Hook 9](#9-bit-to-node-promotion)), both Phase 66; a level 0 Node
+> default icon ([Hook 9](#9-bit-to-node-promotion)), and a guest's limits grow with the
+> seed ([Account limits](#account-limits)), all Phase 66; a level 0 Node
 > may have a deadline that every screen reads, urgency has two levels, and the Node
 > badge query goes (Key Queries, Phase 67); a Bit's `description` and `icon` leave
 > the screen (Phases 67 and 68). No table, column or index changes. Until a task
@@ -840,12 +841,14 @@ create that would add to a full table is rejected.
 
 | Table | Real account | Guest |
 |---|---|---|
-| `nodes` | 500 | 100 |
-| `bits` | 2,500 | 300 |
+| `nodes` | 500 | 100; from Phase 66 110 |
+| `bits` | 2,500 | 300; from Phase 66 320 |
 | `chunks` | 5,000 | 1,000 |
 | `scratch_breakdowns` | 2,500 | 300 |
 
-The demo seed fits the guest limits.
+The demo seed fits the guest limits. Phase 66 raises two of them, since its archived
+project takes 5 Nodes and 13 Bits of a guest's room: 18 more Nodes and 42 more Bits can
+then be made (user, 2026-12-26).
 
 ### Not ported
 
@@ -2125,10 +2128,11 @@ Hard rule: **a child's deadline/time cannot exceed its parent's deadline.** Enfo
 
    - **One write.** From Phase 66 `update_node()` and `update_bit()` take `p_pull` as their last argument, default null: `{"nodes": [{id, deadline, deadline_all_day}], "bits": [{id, deadline, deadline_all_day}], "chunks": [{id, time, time_all_day}]}`, every key optional. `update_bit()` takes `chunks` only; another key there is `invalid_input`. The item, its parent when it is extended too, and every pulled record are written in one transaction or not at all. A call without the argument does what it did before, since the deployed code, open tabs and a rollback go on calling without it.
    - **The caller gives each new value,** since a pulled item keeps its time of day (user, 2026-12-25) and only the client knows the user's time zone: the new day with the item's own time, or all day when it was all day; when that is later than the deadline right above it, that deadline and its all-day flag.
-   - **What is written:** an entry that, on the locked rows, is inside the item at any depth, live (neither it nor anything between is trashed or archived), not finished (a Bit by its `status`, a Chunk by its own) and still later than the item's new deadline. Any other entry is left as it is and is no error: another tab moved, finished, pulled or deleted it meanwhile. Whether a Node is complete is not checked, since it is computed; the caller leaves complete Nodes out.
-   - **What is refused,** with `invalid_input` and nothing written: `p_pull` in a call that leaves the item without a deadline or does not change it; a malformed or repeated entry; an entry that would be later than the item's new deadline or, after the call, than the deadline of the record right above it.
+   - **What is written:** an entry that, on the locked rows, is inside the item at any depth, live (neither it nor anything between is trashed or archived), not finished (a Bit by its `status`, a Chunk by its own), still later than the item's new deadline, and with its new value no later than the deadline of the record right above it as that stands after the call. Any other entry is left as it is and is no error: another tab moved, finished, pulled or deleted it, or the record above it, meanwhile. The same holds when another tab already gave the item this very deadline: the entries are written all the same. Whether a Node is complete is not checked, since it is computed; the caller leaves complete Nodes out.
+   - **What is refused,** with `invalid_input` and nothing written: a list with entries in a call that leaves the item without a deadline; a malformed or repeated entry; an entry later than the item's new deadline.
+   - **After an unknown outcome** the item's own row alone says whether the call was written, since the server may have left an entry as it was.
    - **Versions and times.** Each written Node and Bit gets `version + 1` and `mtime`, and the parent of each gets `mtime` (Hooks 1 and 12); a pulled Chunk touches its Bit and its Node as an edited time does (Hook 1), does not recompute its status (Hook 3) and does not raise its version unless the Bit is pulled too. Every written row is in `changes`.
-   - **Locks:** the item's Grid is not locked, since no cell changes. A call with `p_pull` locks the Nodes (the item or its parent, the extended parent and, for a Node, every Node inside it) in one statement ordered by id, then the Bits by id, then the Chunks by id, checks what it really locked and settles the set again as Phase 63's edit does ([Locks](#locks)).
+   - **Locks:** the item's Grid is not locked, since no cell changes, unless the same call also moves the item. A call with `p_pull` locks the Nodes (the item or its parent, the extended parent and, for a Node, every Node inside it) in one statement ordered by id, then the Bits by id, then the Chunks by id, checks what it really locked and settles the set again as Phase 63's edit does ([Locks](#locks)).
    - **Which items the windows offer** is the client's rule: down through the chain of what is later. A Bit or a Node directly inside, then what is directly inside a listed Node, and the Chunks of a listed Bit; so nothing inside a Node without a deadline, and no Chunk of a Bit without one (user, 2026-12-25).
 
 3. **Chunk scheduled past its Bit's deadline** → `update_chunk()` with `p_extend_parent` moves the Bit's deadline in the same write (scenario 1), on the Calendar and, from Phase 68, in the task window. When the date is later than the deadline of the Bit's Node too, the call is `rejected` with `table: "nodes"`, as before: only the direct parent is extended.

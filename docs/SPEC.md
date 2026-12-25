@@ -716,12 +716,18 @@ the deadline.
 - **By mouse or touch** the card itself follows the pointer, not tilted. Its origin stays
   as a faint place, and the cell that would take it shows the drop target. Back over its
   origin, the origin is the drop target and the card lies on it without its shadow.
-- **A wide card** is placed by its first cell, as before; since the target shows, a drop
-  that would go elsewhere than the pointer is seen before it is made (Phase 65 mi-14).
+- **What shows is what the drop does.** A project or a segment of the path under the
+  pointer takes the card; otherwise the cell under the card's first cell does, and when a
+  project stands in that cell, the project, as in a drag by key. So a wide card that would
+  land elsewhere than the pointer says so before it is dropped (Phase 65 mi-14).
 - **Over a taken cell** (user, 2026-12-25): a project that can take it shows the drop
   target and says 안으로 옮기기; a task, whose cell takes nothing, fades under hatching and
   says 할 일이 있는 칸이에요. A cell that a wide task only covers is empty, so it shows the
-  drop target, over that card. What a drop does is unchanged.
+  drop target, over that card.
+- **A project that cannot take the card,** or a segment of the path that cannot (its Grid is
+  full, the move would go into itself or below the deepest level), shows no target: a drop
+  there asks nothing, the card goes back, and a toast says why. Until Phase 67 it asks first
+  and fails after.
 - **By keyboard** origin and target look the same, the card is lifted further aside so
   that the target can be seen, and a strip under it names the keys: ← ↑ ↓ → 옮기기 · Space
   놓기 · Esc 취소. It follows the card and stands above it on the last row.
@@ -733,9 +739,10 @@ the deadline.
 **Where else the parts appear.** The map cards of the Ideas page are the same components
 and take the project icons, the deadline with its two levels and a task without an icon;
 their layout and their own rules ([Grid Explorer](#grid-explorer-and-dedicated-search))
-stay until that page's phase, as do its staging cards. From Phase 67 the Grid's screens
-speak the device language, names for assistive technology included: they are drawn only
-once the account has been read, so no server-rendered Korean comes first.
+stay until that page's phase, as do its staging cards. From Phase 67 the Grid, its cells and
+its cards speak the device language, names for assistive technology included: they are drawn
+only once the account has been read, so no server-rendered Korean comes first. The path and
+the sidebar keep English until their phases.
 
 ### Quick add on an empty cell (from Phase 61)
 
@@ -815,7 +822,8 @@ a Node's Grid).
 - When the Grid becomes unavailable the field closes with the other create
   surfaces and creates nothing (ST30). From Phase 67 a text that was in it is told by the
   toast of a failed create, "'{이름}'을(를) 만들지 못했어요" (알림-13), so that it can still
-  be read (user, 2026-12-25).
+  be read (user, 2026-12-25). When the app goes with its account (a sign-out, an expired
+  session, a restore) no toast names it.
 - **A toast over the field** stays where it is: it goes after its 4 seconds or with its
   `×`, and a press on it leaves the field and its text as they are (user, 2026-12-25;
   Phase 65 mi-6).
@@ -953,7 +961,8 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   stack sits below it while it is shown ([Toasts](#toasts)).
 - **The deadline chip from Phase 68:** moving the date earlier asks through [the pulling
   window](#the-pulling-window-from-phase-68), in place of a question that was about the
-  opposite case, and its calendar opens on the month of the date that is set. Its look and
+  opposite case, and its calendar opens on the month of the date that is set. A time typed
+  there is taken once its small window closes, not at each digit. Its look and
   its colour near a deadline are the breadcrumb phase's.
 - **One row** (F25). The `Due …` deadline chip moves into the breadcrumb row;
   the current Node's deadline is therefore visible only while the breadcrumb
@@ -994,7 +1003,9 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
     and no description: what is stored of either stays untouched.
   - **Steps:** one list in the user's order, whether a step has a time or not.
   - **The field for a new step** is always the last row. `Enter` adds the step and the
-    field stays for the next one.
+    field stays for the next one. Only `Enter` adds: when the focus leaves the field its text
+    stays in it, and it goes with the window, since a half-typed step is not saved (user,
+    2026-12-23; until Phase 68 leaving the field inside the window adds it).
   - The head and the field stay in view; when the steps do not fit, only they scroll, with
     the cue 아래에 더 있어요.
 - **Title.** Up to three lines, then "…" at the end of the third, with the whole title in a
@@ -1446,7 +1457,8 @@ Calendar does not ask until its phase.
 - **Words.** "{이름} 마감일이 {날짜}로 당겨져요." and under it how many of each kind are later,
   at every level together: "마감일보다 늦은 할 일 {n}개와 하위 프로젝트 {n}개가 있어요.", with steps
   "마감일보다 늦은 할 일 {n}개, 단계 {n}개, 하위 프로젝트 {n}개가 있어요.", naming only the kinds that
-  are there.
+  are there. On the same day the heading names the time too, and its particle follows what
+  is read: 16일로, 오후 1시로, 오후 3:30으로.
 - **Rows.** Every row is checked at first and says "11월 22일 → 11월 16일"; unchecked, "11월
   20일 그대로". Unchecking a row unchecks what is inside it, which cannot be pressed then.
   When the list is long it scrolls inside the window with the cue, under a row 모두 that
@@ -1460,8 +1472,13 @@ Calendar does not ask until its phase.
   the window.
 - **Saving.** One call for the item and everything pulled, shown at once and rolled back
   together ([Write feel](#write-feel) group 1). In an edit window the answer is kept until
-  저장 and lapses when the date is changed again. What another tab moved, finished or
-  deleted meanwhile is left as it is.
+  저장 and lapses when the date is changed again. When 저장 or `⌘Enter` comes before the
+  question could (a time whose small window that press closes), the question comes then:
+  함께 당기기 and {이름}만 당기기 go on with that save, `×` and `Esc` take the date back and save
+  nothing. An answer with something checked is a change of its own, also when another tab
+  has given the item the same date meanwhile. What another tab moved, finished or
+  deleted meanwhile is left as it is. The list stays as it was when the window opened; the
+  window closes when its own item is no longer available.
 - **With the question about the parent's deadline.** A date that is later than the parent's
   and earlier than something inside asks about the parent first; its 취소 takes the date
   back and nothing else is asked.
@@ -2921,6 +2938,7 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Offline create attempt (from Phase 61, as above) | 상태-41 | — |
 | Target Grid full (kept, `use-dnd.ts`) | `Couldn't move “{title}”. “{target}” has no empty cell.` | `Couldn't move {count} items. Their target has no empty cell.` |
 | Move into descendant (kept, `use-dnd.ts`) | `Couldn't move “{title}” into a Node inside it.` | — |
+| Move below the deepest level (from Phase 67; until then the move is asked about and rolled back) | words set at its stage (Task 313) | — |
 | Restore succeeded (kept, `trash-group.tsx`, Node and Bit) | `Restored “{title}”.` | `Restored {count} items.` |
 | Restore blocked, parent full (kept, Node and Bit) | `Couldn't restore “{title}”. Its Grid has no empty cell.` | — |
 | Restore failed (kept, Node and Bit) | `Couldn't restore “{title}”. It's still in Trash.` | — |

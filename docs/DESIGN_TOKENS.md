@@ -406,7 +406,8 @@ nothing is guessed ahead of the measurement.
   none for a plain date; a pill when it has one (probes `grid/home`, `grid/project`). A
   project past its deadline also tints its cell. `--urgency-1`, `-2` and `-3` give way to
   `--urgency-near`, `--urgency-soon` and `--urgency-overdue`, read by the Calendar's dot as
-  well, and go with their last reader.
+  well, and go with the task card's redraw, their last reader, together with the three
+  endless blink animations.
 - **The project card:** the icon with its face in the project's colour (`data-c`), the
   title, the progress, and the mark at the top left; complete (`data-done`): the face in
   the success colour with the check at its corner (probe `grid/project`). The pointer lifts
