@@ -101,9 +101,9 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 ## Task 314 — What quick add and its toasts have left
 
 ### Current state
-- Status: In Progress
-- Next: the Finish review and its fixes (the app-lane gate passed)
-- Open: none
+- Status: Implemented, awaiting acceptance
+- Next: Task 314 acceptance
+- Open: mi-10, mi-11 (both proposed for deferral)
 
 ### Log
 - Work plan:
@@ -126,3 +126,16 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Review (stage 2): nothing to fix now; notes (all low): the React Compiler skipped `QuickAdd` for one operator → fixed; SPEC lines for the guard, the failed read, the two toasts offline and the held press → written; "between the refusal and the second placing, the first cell can be opened again", "the second placing can land under a field the user has just opened", "nothing shows during that wait", "the same-title guard holds for one press only" (older), "`gridOnScreen()` has the same fault you fixed for the toast" in `use-open-item.ts` (older) → open; "no test joins the parts" → the browser check does.
 - Work plan corrected: `arriving` does not hold until the outcome, since an older rule frees the cell once its card has moved away; the second placing sets it again.
 - Verified on screen: each acceptance line with two tabs, two requests with different ids for a taken cell from quick add and from the create window, the focus on the new cell; a fast, a slow and a held press; a syllable in progress and the open question when the project goes; an expired session, which tells nothing; the launcher; `×` over an open field; English at 1024×768 with forced colours and reduced motion. A caret at a faded end could not be seen → the end with the caret does not fade.
+- mi-10 [Open] (low): when 우유, 빵 and 우유 again are refused within 6 seconds, the toast in front says 빵; and by touch the stack does not open, so the older titles are read only by closing the ones in front — cause: `sonner` keeps a renewed toast in its old place and opens the stack on hover (`toast.tsx`) — fix: proposed to defer to the phase that next works on the toasts.
+- mi-11 [Open] (low, older; seen by the reviewer): a refused title longer than its cell comes back with its start in view and no caret until the next key — cause: the focus and `setSelectionRange()` do not scroll the field (`quick-add-field.tsx`) — fix: `scrollLeft = scrollWidth` there; proposed for Task 312, which works on the same cells, or a deferral.
+- Review (Finish): nothing to fix now; notes in the Checkpoint.
+
+### Checkpoint
+- Changed: the toasts of a failed create; quick add (a project that goes, the place, the second placing, the fade); the create's owner; `src/instrumentation-client.ts` (new); SPEC, DESIGN_TOKENS, the copy table's note, the deferred rows.
+- Verified: the app-lane gate (4999 tests, lint 0 errors, typecheck, build, `git diff --check`); 17 guards each removed once, a test failed each time; each acceptance line in the browser by the session and again by the reviewer.
+- Please check (no window is prepared): on Home type 우유 in an empty cell and press 사이트 개편: "'우유'를 홈에 만들었어요" with 열기. Type a long title and press `Home`: the right end fades; with the arrow keys the caret stays in sight. With 사이트 개편 open and a title half typed, move it to Trash in a second tab: the toast names the title.
+- Decided without asking: the end with the caret does not fade — undo: `caretOf` and its two uses. The title is told beside the offline toast when the connection goes before the second send — undo: the last `catch` in `use-create-item.ts`. The create toast waits for a held press — undo: `whenPressIsOver()` in `use-create-item.ts`.
+- Unresolved: mi-10, mi-11; low: "A restore in another tab can still name the title" (SPEC says none does); "between the refusal and the second placing, the first cell can be opened again"; "the second placing can land under a field the user has just opened"; "nothing shows during that wait"; "the same-title guard holds for one press only" (older); "`gridOnScreen()` has the same fault you fixed for the toast" in `use-open-item.ts` (older); "the caret can stand in a fade while the mouse button is down"; "`CARET_ROOM` (16) repeats the 14px of `--quickadd-fade` by hand"; "a pasted text of thousands of characters makes a very tall toast"; "an equal refusal gives no new sign"; "No automated test joins the field, the create owner and the toast".
+- Not checked: "A real restore in a second tab, since a guest cannot restore"; "The page-change hook in a production build" (the stage 2 reviewer ran it in a small production app, not in this one); "Real touch hardware, a real macOS Hangul keyboard, Safari and Firefox"; "An unknown outcome after the second send on screen (unit tests only)".
+- Lesson: a mask that fades the end of a text field hides the caret there too → walk the caret through a long text and take the pictures with the caret drawn (Playwright hides it by default). `&&=` makes the React Compiler skip a component without a word → write it out.
+- Review: stages 1 and 2 in the Log. Finish: 1 a renewed toast stays behind the newer one (low, note) → mi-10 | 2 only the newest title shows until the stack is opened (low, note) → mi-10 | 3 a returned long title has its caret out of view (low, older, note) → mi-11 | 4 the caret in a fade during a press (low, note) → open | 5 documents (low, note) → DESIGN_TOKENS fixed, the restore line of SPEC open | 6 open findings without an owner (low, note) → mi-10, mi-11, the rest above
