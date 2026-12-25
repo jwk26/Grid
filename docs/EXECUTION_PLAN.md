@@ -1718,7 +1718,7 @@ have the way).
 
 **Commit message:** `feat(create): one window for projects and tasks`.
 
-### Task 304: [ ] The parent field, the deadline question and the ways out
+### Task 304: [x] The parent field, the deadline question and the ways out
 
 **Files and actions:**
 - The parent field and tests: the line with 변경, and in its place the launcher's search
@@ -2003,7 +2003,7 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** Phase 65 (Task 304; Phases 63 and 64 closed 2026-12-24). Bundle 5 (from PROMOTION_MAP phase 5, the card family and the task window) is planned by its own `/craft-docs` once this bundle has closed. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
+- **Next planned implementation phase/task:** Phase 65 (Task 305; Phases 63 and 64 closed 2026-12-24). Bundle 5 (from PROMOTION_MAP phase 5, the card family and the task window) is planned by its own `/craft-docs` once this bundle has closed. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
 - **Next unallocated numbers:** Phase 66 / Task 307. Phases 42–65 and
   Tasks 213–306 are allocated (Phase 59 and Task 276 conditional, not
   created; Task 273 removed);
