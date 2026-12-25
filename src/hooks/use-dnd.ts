@@ -17,7 +17,7 @@ import {
 import { toastCopy } from "@/lib/copy/feedback";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { showToast } from "@/lib/feedback/toast";
-import { isCalendarDropData } from "@/lib/calendar-dnd";
+import { isCalendarDropData, isDraggedFromDay } from "@/lib/calendar-dnd";
 import { GridKeyboardSensor, GridMouseSensor, HoldTouchSensor, TOUCH_HOLD } from "@/lib/dnd-sensors";
 import {
   getDataStore,
@@ -1263,6 +1263,9 @@ export function useDnd(): {
     }
 
     if (dropData.kind === "calendar-unschedule") {
+      // Let go in a pool it came from, or in the other one, an item keeps its date.
+      if (!isDraggedFromDay(event.active.id)) return;
+
       if (dragItem.type === "node") {
         await dataStore.updateNode(dragItem.id, {
           deadline: null,

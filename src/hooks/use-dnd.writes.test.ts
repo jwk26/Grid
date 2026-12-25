@@ -247,12 +247,26 @@ describe("a project dropped on a day of the Calendar", () => {
     await drop({ deadline: new Date(2026, 11, 28, 17, 5).getTime(), deadlineAllDay: false });
     expect(store.updateNode.mock.calls).toEqual([["n1", { deadline: new Date(2026, 11, 29, 17, 5).getTime(), deadlineAllDay: false }]]);
   });
-  it("loses its date when it is dropped on the pool", async () => {
+});
+
+describe("an item let go on a pool of the Calendar", () => {
+  const drop = async (type: "node" | "bit" | "chunk", dragId: string) => {
     const { result } = renderHook(() => useDnd());
+    const event = dragEnd({ ...node, type, parentId: "b1" }, { kind: "calendar-unschedule" });
     await act(async () => {
-      await result.current.handleDragEnd(dragEnd(node, { kind: "calendar-unschedule" }));
+      await result.current.handleDragEnd({ ...event, active: { ...event.active, id: dragId } });
     });
-    expect(store.updateNode.mock.calls).toEqual([["n1", { deadline: null, deadlineAllDay: false }]]);
+    return [store.updateNode, store.updateBit, store.updateChunk].flatMap((write) => write.mock.calls);
+  };
+  it.each([
+    ["node", { deadline: null, deadlineAllDay: false }],
+    ["bit", { deadline: null, deadlineAllDay: false }],
+    ["chunk", { time: null }],
+  ] as const)("loses its date when a %s comes from a day", async (type, cleared) => {
+    expect(await drop(type, "placed:n1")).toEqual([["n1", cleared]]);
+  });
+  it.each(["node", "bit", "chunk"] as const)("keeps it when a %s comes from a pool", async (type) => {
+    expect(await drop(type, "n1")).toEqual([]);
   });
 });
 

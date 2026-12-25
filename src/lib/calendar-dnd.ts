@@ -14,6 +14,9 @@ export function getCalendarDateDropId(dateKey: string) {
   return `calendar-date:${dateKey}`;
 }
 
+/** What lies on a day is dragged as `placed:<id>`, what lies in a pool by its id alone. */
+export const isDraggedFromDay = (dragId: string | number): boolean => String(dragId).startsWith("placed:");
+
 export function isCalendarDropData(value: unknown): value is CalendarDropData {
   if (typeof value !== "object" || value === null || !("kind" in value)) {
     return false;
