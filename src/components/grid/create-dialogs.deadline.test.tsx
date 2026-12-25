@@ -137,6 +137,14 @@ describe("a choice that makes it later", () => {
     expect(question()).toHaveTextContent("이 프로젝트");
   });
 
+  it("asks nothing for a project on Home, however late", async () => {
+    await open({ kind: "node", parentId: undefined } as never);
+    await press("일주일 뒤");
+    expect(question()).toBeNull();
+    await make();
+    expect(sent()).toMatchObject([{ kind: "node", parentId: null, ...day(21), extendParent: false }]);
+  });
+
   it("asks when a time is cleared, and says the times on the same day", async () => {
     world.nodes.site = node("site", "사이트", day(14, 17));
     await open({ due: { ...day(14, 9) } as { deadline: number; deadlineAllDay: boolean } });

@@ -154,13 +154,22 @@ describe("the two kinds", () => {
     expect(requests()[0]).not.toHaveProperty("priority");
   });
 
-  it("switch into the Grid the window was opened on, not into the task's parent, and Home gets no deadline", async () => {
+  it("switch into the Grid the window was opened on, not into the task's parent, and a date stays, on Home too", async () => {
     ask({ kind: "bit", grid: HOME, parentId: "work", title: "우유" });
     fireEvent.click(button("오늘"));
     fireEvent.click(side("프로젝트"));
-    expect(screen.queryByRole("group", { name: "마감일" })).toBeNull();
+    expect(screen.getByRole("group", { name: "마감일" })).toBeInTheDocument();
+    expect(button("오늘")).toHaveAttribute("aria-pressed", "true");
     await enter();
-    expect(requests()).toMatchObject([{ kind: "node", parentId: null, deadline: null }]);
+    expect(requests()).toMatchObject([{ kind: "node", parentId: null, deadline: expect.any(Number), deadlineAllDay: true }]);
+  });
+
+  it("offer a project on Home a deadline that can stay empty", async () => {
+    ask({ kind: "node", grid: HOME, title: "캠핑" });
+    expect(screen.getByRole("group", { name: "마감일" })).toBeInTheDocument();
+    expect(button("날짜")).toBeInTheDocument();
+    await enter();
+    expect(requests()).toMatchObject([{ kind: "node", parentId: null, deadline: null, deadlineAllDay: false }]);
   });
 
   it("dim the project side at the deepest level with its reason, and the arrows pass over it", () => {

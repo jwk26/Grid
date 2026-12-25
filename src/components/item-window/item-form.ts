@@ -104,7 +104,7 @@ export function changesOf(form: ItemForm, start: ItemForm, item: EditedItem): It
     if (form.priority !== start.priority && form.priority !== item.priority) changes.priority = form.priority;
     if (form.isParentChosen && form.parentId !== item.parentId) changes.parentId = form.parentId;
   }
-  if (hasDeadline(item.kind, item.parentId) && !sameDue(form, start) && !sameDue(form, item)) {
+  if (!sameDue(form, start) && !sameDue(form, item)) {
     changes.deadline = form.deadline;
     changes.deadlineAllDay = form.deadlineAllDay;
   }
@@ -184,16 +184,13 @@ type NodeValues = Pick<Extract<CreateRequest, { kind: "node" }>, "kind" | "icon"
 type BitValues = Pick<Extract<CreateRequest, { kind: "bit" }>, "kind" | "priority">;
 export type ItemValues = { title: string; deadline: number | null; deadlineAllDay: boolean } & (NodeValues | BitValues);
 
-/** What is sent: only what the kind has a field for. A project on Home has none for a deadline. */
-export function valuesOf(form: ItemForm, parentId: string | null): ItemValues {
+/** What is sent: only what the kind has a field for. */
+export function valuesOf(form: ItemForm): ItemValues {
   const { title } = titleState(form.kind, form.title);
   const { deadline, deadlineAllDay } = form;
   if (form.kind === "bit") return { kind: "bit", title, priority: form.priority, deadline, deadlineAllDay };
-  const dated = hasDeadline("node", parentId) ? { deadline, deadlineAllDay } : { deadline: null, deadlineAllDay: false };
-  return { kind: "node", title, icon: form.icon, color: form.color ?? undefined, ...dated };
+  return { kind: "node", title, icon: form.icon, color: form.color ?? undefined, deadline, deadlineAllDay };
 }
-
-export const hasDeadline = (kind: ItemKind, parentId: string | null): boolean => kind === "bit" || parentId !== null;
 
 /** The Grid a path shows: a Node's id, `null` for Home, `undefined` for a page that is no Grid. */
 export const pageGridOf = (pathname: string): string | null | undefined => (pathname === "/" ? null : nodeIdOf(pathname));

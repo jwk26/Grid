@@ -1070,10 +1070,9 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 - **Structure:** Two-panel layout. Left panel + right schedule area. Sidebar on left.
 - **Header (Batch 2):** Weekly and Monthly share a calendar view header. Header contains title + muted subtitle, Weekly/Monthly view switch, previous/today/next navigation, and consistent focus-visible styling. Day/Year controls are not introduced unless future scope adds those views.
 - **Left panel — Node Pool (top, larger section):**
-  - Level 0 Nodes shown as icons only (hover for title tooltip). From Phase 67 a
+  - Level 0 Nodes shown as icons only (hover for title tooltip). A
     level 0 Node with a deadline is on its day in both views and counts for the
-    Calendar's dot (user, 2026-12-25); until then a date given to one here is shown
-    nowhere (Phase 10).
+    Calendar's dot (user, 2026-12-25; from Phase 67).
   - Click a Node → drill down to show sub-Nodes (with `>` chevron) and Bits inside.
   - Back arrow (`<`) to navigate up.
   - Search input within pool.
@@ -1085,7 +1084,7 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 - **Right — Weekly Schedule:**
   - 7 vertical day columns (Mon–Sun), tall and scrollable.
   - "Drop items here" placeholder in empty columns.
-  - Drag item from pool to day column → sets deadline to that day ("on a day").
+  - Drag item from pool to day column → sets deadline to that day ("on a day"). A Node keeps the time it has, and without one gets the day all day (user, 2026-12-26); a Bit and a Chunk still get the start of the day as a time, until the Calendar phase.
   - **1 item in a day:** Standard Bit component.
   - **2+ items:** Compact list (colored left border, title, time on right, date badge in corner).
   - **No-time items** at the top of the day column. Timed items below, sorted earliest→latest.
@@ -1105,6 +1104,7 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   - Weekday header uses a theme-aware header background.
   - Date cells consume calendar theme variables for background, border, radius, and shadow.
   - Today is shown as a circular date badge.
+  - The days of the neighbouring months that complete the first and the last week show their items too (user, 2026-12-26).
   - First-of-month labels use `MMM d` format (for example, `May 1`); other days use day number only.
   - Items appear as compact Node tiles and Bit/Chunk dots on date cells with parent color indicators.
   - Drag items from pools to date cells (same deadline-setting behavior as Weekly).
@@ -1307,7 +1307,7 @@ project side is dimmed with 이미 가장 깊은 층이에요 (공통-34) beside
 | 색 | the next of the eight ([Quick add](#quick-add-on-an-empty-cell-from-phase-61), Default look) | — |
 | 상위 프로젝트 | — : the Grid it was opened on, or Home | the Grid it was opened on, or asked for |
 | 중요도 | — | 높음 · 보통 · 낮음 · 없음, 없음 at first |
-| 마감일 | yes, and it can stay empty; on Home from Phase 67 (user, 2026-12-25; no field there until then) | yes |
+| 마감일 | yes, and it can stay empty, on Home too (user, 2026-12-25) | yes |
 
 A new task has no description, and there is no status field and no step field. In
 an edit the task's icon and description are not shown and not touched; a

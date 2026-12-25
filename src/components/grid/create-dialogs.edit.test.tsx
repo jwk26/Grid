@@ -144,9 +144,18 @@ describe("the window of an edit", () => {
     expect(screen.queryByText("상위 프로젝트")).toBeNull();
     expect(screen.getByRole("group", { name: "마감일" })).toBeInTheDocument();
   });
-  it("has no deadline for a project on Home", async () => {
+  it("shows the deadline of a project on Home, which can be changed without a question and cleared", async () => {
     await edit({ kind: "node", ...work });
-    expect(screen.queryByRole("group", { name: "마감일" })).toBeNull();
+    expect(button("11월 16일")).toBeInTheDocument();
+    await press("일주일 뒤");
+    expect(question()).toBeNull();
+    await press("저장");
+    expect(sent()).toEqual([{ kind: "node", id: "work", changes: { deadline: day(21).deadline, deadlineAllDay: true }, extendParent: false }]);
+    save.mockClear();
+    await edit({ kind: "node", ...work });
+    await press("마감 지우기");
+    await press("저장");
+    expect(sent()).toEqual([{ kind: "node", id: "work", changes: none, extendParent: false }]);
   });
   it("says over the limit that it cannot be saved", async () => {
     await editTask();

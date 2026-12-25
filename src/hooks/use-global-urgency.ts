@@ -7,9 +7,9 @@ import type { UrgencyLevel } from "@/types";
 
 /**
  * Reactively computes the highest urgency level across all active, incomplete
- * Bits that have an approaching or past deadline (a complete Bit has no
- * urgency, R11).
- * Returns null when no urgent Bits exist.
+ * Bits and all active Nodes but the built-in ones, projects of Home included,
+ * that have an approaching or past deadline (a complete Bit has no urgency, R11).
+ * Returns null when none is urgent.
  * Consumed by the sidebar Calendar button urgency dot.
  */
 export function useGlobalUrgency(): UrgencyLevel {
@@ -36,7 +36,7 @@ export function useGlobalUrgency(): UrgencyLevel {
             node.deletedAt === null &&
             node.archivedAt === null &&
             node.deadline !== null &&
-            node.level !== 0,
+            node.systemRole === null,
         );
         let max: UrgencyLevel = null;
 

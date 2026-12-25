@@ -220,6 +220,36 @@ it("sends the Calendar's deadline answer once, and its late answer closes no lat
   expect(result.current.conflictState).toMatchObject({ open: true, pendingChunkId: "c2" });
 });
 
+describe("a project dropped on a day of the Calendar", () => {
+  const DAY = new Date(2026, 11, 29).getTime();
+  const drop = async (stored: object) => {
+    store.getNode.mockResolvedValue({ id: "n1", parentId: null, level: 0, ...stored });
+    const { result } = renderHook(() => useDnd());
+    await act(async () => {
+      await result.current.handleDragEnd(dragEnd(node, { kind: "calendar-date", timestamp: DAY, dateKey: "2026-12-29" }));
+    });
+  };
+  it("gets the day all day when it had no date", async () => {
+    await drop({ deadline: null, deadlineAllDay: false });
+    expect(store.updateNode.mock.calls).toEqual([["n1", { deadline: DAY, deadlineAllDay: true }]]);
+  });
+  it("stays all day", async () => {
+    await drop({ deadline: new Date(2026, 11, 28).getTime(), deadlineAllDay: true });
+    expect(store.updateNode.mock.calls).toEqual([["n1", { deadline: DAY, deadlineAllDay: true }]]);
+  });
+  it.each([28, 29])("keeps its time, from the %ith", async (from) => {
+    await drop({ deadline: new Date(2026, 11, from, 17, 5).getTime(), deadlineAllDay: false });
+    expect(store.updateNode.mock.calls).toEqual([["n1", { deadline: new Date(2026, 11, 29, 17, 5).getTime(), deadlineAllDay: false }]]);
+  });
+  it("loses its date when it is dropped on the pool", async () => {
+    const { result } = renderHook(() => useDnd());
+    await act(async () => {
+      await result.current.handleDragEnd(dragEnd(node, { kind: "calendar-unschedule" }));
+    });
+    expect(store.updateNode.mock.calls).toEqual([["n1", { deadline: null, deadlineAllDay: false }]]);
+  });
+});
+
 describe("useDnd drag start", () => {
   it.each([[true, true], [undefined, false]])("keeps a card's built-in flag (%s)", (builtIn, kept) => {
     const { result } = renderHook(() => useDnd());

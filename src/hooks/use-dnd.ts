@@ -1277,8 +1277,12 @@ export function useDnd(): {
     }
 
     if (dragItem.type === "node") {
+      // A project keeps the time it has; without one it gets the day itself, not its first minute.
+      const stored = await dataStore.getNode(dragItem.id);
+      const time = stored && stored.deadline !== null && !stored.deadlineAllDay ? new Date(stored.deadline) : null;
       await dataStore.updateNode(dragItem.id, {
-        deadline: dropData.timestamp,
+        deadline: time ? new Date(dropData.timestamp).setHours(time.getHours(), time.getMinutes(), 0, 0) : dropData.timestamp,
+        deadlineAllDay: time === null,
       });
       return;
     }

@@ -43,14 +43,10 @@ describe("the kinds", () => {
   });
   it("send only what belongs to the kind", () => {
     const both = form({ priority: "high", icon: "Sprout", deadline: DAY, deadlineAllDay: true });
-    expect(valuesOf(both, "work")).toEqual({ kind: "bit", title: "우유", priority: "high", deadline: DAY, deadlineAllDay: true });
-    expect(valuesOf({ ...both, kind: "node" }, "work")).toEqual({
+    expect(valuesOf(both)).toEqual({ kind: "bit", title: "우유", priority: "high", deadline: DAY, deadlineAllDay: true });
+    expect(valuesOf({ ...both, kind: "node" })).toEqual({
       kind: "node", title: "우유", icon: "Sprout", color: "c1", deadline: DAY, deadlineAllDay: true,
     });
-  });
-  it("send no deadline for a project on Home, which has no field for it", () => {
-    const kept = form({ kind: "node", deadline: DAY, deadlineAllDay: true });
-    expect(valuesOf(kept, null)).toMatchObject({ deadline: null, deadlineAllDay: false });
   });
 });
 
@@ -110,8 +106,12 @@ describe("an edit", () => {
     expect(changesOf({ ...taskStart, priority: "high" }, taskStart, elsewhere)).toEqual({});
     expect(changesOf({ ...taskStart, priority: "low" }, taskStart, elsewhere)).toEqual({ priority: "low" });
   });
-  it("sends no date for a project on Home", () => {
-    expect(changesOf({ ...projectStart, deadline: DAY }, projectStart, { ...node, parentId: null })).toEqual({});
+  it("sends the date of a project on Home, and its clearing", () => {
+    const home = { ...node, parentId: null };
+    expect(changesOf({ ...projectStart, deadline: DAY, deadlineAllDay: true }, projectStart, home)).toEqual({ deadline: DAY, deadlineAllDay: true });
+    const dated = { ...home, deadline: DAY, deadlineAllDay: true };
+    const start = editForm(dated);
+    expect(changesOf({ ...start, deadline: null, deadlineAllDay: false }, start, dated)).toEqual({ deadline: null, deadlineAllDay: false });
   });
   it("follows the item to another project until one is chosen here", () => {
     const moved = { ...bit, parentId: "trip" };

@@ -1896,6 +1896,8 @@ point once the phase is open. Six tasks, three user visual judgments planned (31
 - What the Calendar does with an item is checked for a project of Home: its press opens its Grid, its
   drop on another day and its `×` write its date. `Issues_Deferred.md`: Phase 64 mi-4 keeps the
   built-in Nodes in the pool alone.
+- Added (user, 2026-12-26): a project dropped on a day keeps its time, and without one gets
+  the day all day (`src/hooks/use-dnd.ts`), and the month shows the items of every day it draws.
 
 **Dependencies:** this phase's lifecycle gate.
 

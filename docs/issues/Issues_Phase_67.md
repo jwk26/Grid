@@ -28,7 +28,7 @@ Baseline gate (2026-12-26, `origin/main` `a30ac228`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 2, its `expert` review and the browser checks
+- Next: the full gate and the Finish review
 - Open: mi-1, mi-2
 
 ### Log
@@ -55,3 +55,7 @@ Baseline gate (2026-12-26, `origin/main` `a30ac228`, app lane): `git diff --chec
 - Review (work plan): 1 mi-1's reason to wait did not hold for projects (medium, fix now) → in the plan; 2 the month's neighbouring days are empty (medium, fix now) → mi-2; 3 the date button lost in seven scenes (medium, fix now) → all 16; 4 widths and places are not data (medium, fix now) → kind `item`, the rest known; 5 an old test that stays green (medium, fix now) → turned round; notes → in the plan.
 - Decision: go-ahead on the work plan, with mi-1 for projects and mi-2 fixed in this task (user, 2026-12-26).
 - Review (stage 1): 1 the date button's place was not compared (medium, fix now) → fixed; 2 a step with two actions lost one without a sign (medium, fix now) → fixed, the run stops; 3 two dates of the question and the month's name not listed as data (medium, fix now) → fixed; notes: the README's known differences, warnings of five scenes → fixed; "`create-due-conflict` compares the board's 오후 5:00 with `main`'s empty 시간" (low, older) → open; "turning the picker has no unit test" (low) → open, the run turns it.
+- Review (stage 2): 1 a project with a time loses it when dropped on a day (medium, fix now) → the question below; notes (all low): the week missed Sunday's last hour when the clocks go back, no test of that → fixed; the Calendar drop named in SCHEMA Hook 2, the plan's list, a comment → fixed; "the neighbouring months' items are drawn faint" and what is left of mi-1 → a deferred row at the close of the task; "Two quick drops can leave 00:00 as a time" → open.
+- Verified on screen (stage 2): each line of the acceptance, drops from the pool, on another day and back in both views, `×`, the question naming the Home project, the dot on and off with one Home project; English at 1024×768.
+- Question (2026-12-26): should a project that has a time keep it when it is dropped on another day? Today 17:00 becomes 00:00, on Home too from this task. Recommended: yes, as another day keeps the time in the windows. It replaces, for projects, the go-ahead's "items with a time wait for the Calendar phase", whose reason (the parent's date) does not hold for them: the parent is not looked at in this drop. Tasks and steps still wait.
+- Decision: a project dropped on another day keeps its time; tasks and steps wait for the Calendar phase (user, 2026-12-26). Reflected in SPEC, `/calendar/weekly`.

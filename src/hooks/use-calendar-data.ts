@@ -1,6 +1,6 @@
 "use client";
 
-import { format } from "date-fns";
+import { addDays, endOfMonth, format, startOfMonth, startOfWeek } from "date-fns";
 import { useEffect, useState } from "react";
 import { type DataStore, liveRead } from "@/lib/db/datastore";
 import type { Bit, Chunk, Node } from "@/types";
@@ -14,8 +14,6 @@ type CalendarDataState = {
   chunks: Chunk[];
   isLoading: boolean;
 };
-
-const DAY_IN_MS = 86_400_000;
 
 const INITIAL_CALENDAR_DATA: CalendarDataState = {
   nodes: [],
@@ -180,7 +178,7 @@ export function useCalendarData(): {
   }
 
   const calendarItems: CalendarItem[] = [
-    ...activeNodes.filter((node) => node.deadline !== null && node.level !== 0),
+    ...activeNodes.filter((node) => node.deadline !== null && node.systemRole === null),
     ...activeBits.filter((bit) => bit.deadline !== null),
     ...activeChunks.filter((chunk) => chunk.time !== null),
   ];
@@ -191,7 +189,7 @@ export function useCalendarData(): {
       weekStart.getMonth(),
       weekStart.getDate(),
     ).getTime();
-    const weekEndTime = weekStartTime + 7 * DAY_IN_MS;
+    const weekEndTime = addDays(weekStart, 7).setHours(0, 0, 0, 0);
 
     return groupItemsByDay(
       calendarItems,
@@ -200,13 +198,11 @@ export function useCalendarData(): {
   };
 
   const monthlyItems = (month: Date) => {
-    const monthYear = month.getFullYear();
-    const monthIndex = month.getMonth();
+    // Whole weeks from Monday, as the month is drawn: the days of its neighbours too.
+    const from = startOfWeek(startOfMonth(month), { weekStartsOn: 1 }).getTime();
+    const until = addDays(startOfWeek(endOfMonth(month), { weekStartsOn: 1 }), 7).getTime();
 
-    return groupItemsByDay(calendarItems, (timestamp) => {
-      const date = new Date(timestamp);
-      return date.getFullYear() === monthYear && date.getMonth() === monthIndex;
-    });
+    return groupItemsByDay(calendarItems, (timestamp) => timestamp >= from && timestamp < until);
   };
 
   const poolItems = [...activeBits, ...activeChunks].toSorted(

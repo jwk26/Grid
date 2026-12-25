@@ -4,10 +4,11 @@
  * the hook through a mocked liveRead subscription.
  */
 import "@testing-library/jest-dom/vitest";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { getUrgencyLevel } from "@/lib/utils/urgency";
-import type { UrgencyLevel } from "@/types";
+import { baseEntities } from "@/lib/db/boundary-cases";
+import type { Node, UrgencyLevel } from "@/types";
 
 const liveReadMock = vi.hoisted(() => vi.fn());
 const getDataStoreMock = vi.hoisted(() => vi.fn());
@@ -65,37 +66,32 @@ describe("useGlobalUrgency — urgency computation", () => {
     expect(result).toBe(3);
   });
 
-  it("excludes level-0 node deadlines from the urgency scan", async () => {
-    getDataStoreMock.mockResolvedValue({
-      getAllActiveBits: vi.fn().mockResolvedValue([]),
-      getAllActiveNodes: vi.fn().mockResolvedValue([
-        {
-          id: "root-node",
-          title: "Inbox",
-          color: "hsl(210, 80%, 55%)",
-          icon: "Folder",
-          deadline: now - DAY_MS,
-          deadlineAllDay: false,
-          mtime: now,
-          createdAt: now,
-          parentId: null,
-          level: 0,
-          x: 0,
-          y: 0,
-          deletedAt: null,
+  describe("projects of Home (real hook)", () => {
+    async function dotOf(systemRole: Node["systemRole"]) {
+      const project: Node = { ...baseEntities.node, id: "home", level: 0, parentId: null, deadline: now - DAY_MS, systemRole };
+      getDataStoreMock.mockResolvedValue({
+        getAllActiveBits: vi.fn().mockResolvedValue([]),
+        getAllActiveNodes: vi.fn().mockResolvedValue([project]),
+      });
+      const delivered = vi.fn();
+      liveReadMock.mockImplementation((query: () => Promise<unknown>) => ({
+        subscribe: ({ next }: { next: (value: unknown) => void }) => {
+          void query().then((value) => { next(value); delivered(); });
+          return { unsubscribe: vi.fn() };
         },
-      ]),
+      }));
+      const { result } = renderHook(() => useGlobalUrgency());
+      await waitFor(() => expect(delivered).toHaveBeenCalled());
+      return result;
+    }
+
+    it("count, also when one holds the only near deadline", async () => {
+      const result = await dotOf(null);
+      await waitFor(() => expect(result.current).toBe(3));
     });
-    liveReadMock.mockImplementation((query: () => Promise<unknown>) => ({
-      subscribe: ({ next }: { next: (value: unknown) => void }) => {
-        void query().then(next);
-        return { unsubscribe: vi.fn() };
-      },
-    }));
-
-    const { result } = renderHook(() => useGlobalUrgency());
-
-    await waitFor(() => {
+    it.each(["inbox", "archive_view"] as const)("leave the built-in %s out", async (role) => {
+      const result = await dotOf(role);
+      await act(async () => {});
       expect(result.current).toBeNull();
     });
   });
