@@ -479,6 +479,11 @@
     transition: opacity 120ms ease-out;
   }
 
+  /* On the tinted cell of a project past its deadline, its ground has the tint too. */
+  [data-slot="project-card"][data-urgency="overdue"] ~ [data-part="more"] {
+    background-image: linear-gradient(var(--more-tint, transparent) 0 0);
+  }
+
   /* Today's Bit card has its text and priority where the `…` stands: while it shows, the priority steps
      aside and the end of a title fades into the colour of the card under the pointer. Default's own Bit
      card keeps that corner free, so both rules go with it (user, 2026-12-23; card family phase). */
@@ -1545,7 +1550,8 @@
     filter: var(--card-lift-shadow);
   }
 
-  [data-slot="project-card"][data-urgency="overdue"] > [data-slot="project-card-face"] {
+  /* On the card and not on its face, whose shadow would show through the tint. */
+  [data-slot="project-card"][data-urgency="overdue"] {
     background-color: hsl(var(--urgency-overdue) / var(--due-tint));
   }
 
@@ -1582,7 +1588,7 @@
 
   [data-slot="project-card-face"] > [data-triage-role="explorer-card-progress"] {
     flex: none;
-    color: hsl(var(--card-progress-fg));
+    color: hsl(var(--muted-foreground));
     font-size: var(--card-progress-size);
     line-height: var(--card-progress-size);
     font-weight: var(--card-progress-weight);
@@ -1624,7 +1630,7 @@
     display: inline-flex;
     align-items: center;
     height: var(--due-mark-height);
-    color: hsl(var(--due-mark-fg));
+    color: hsl(var(--muted-foreground));
     font-size: var(--due-mark-size);
     line-height: var(--due-mark-size);
     font-weight: var(--due-mark-weight);

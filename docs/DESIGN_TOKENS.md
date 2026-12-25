@@ -419,8 +419,8 @@ nothing is guessed ahead of the measurement.
 - **Aging:** `data-aging` `stagnant` or `neglected` on the card, drawn by tokens for the
   drawing's face and lines and for a task's edge and circle (grey, then dotted), never by a
   filter over the card, so the text keeps its contrast (probe `grid/project-aging-due`,
-  whose cards with a deadline do not fade in `main`). `--aging-*-filter` and
-  `--aging-dust-opacity` go.
+  whose cards with a deadline do not fade in `main`). The task card keeps its
+  filter (`aging.ts`) until Task 312.
 - **NEW:** `data-new` on the card and `data-part="tag"` with `data-kind="new"` (probe
   `grid/project-newly`).
 - **Small steps** of the cards by the cell's own size (container queries): under 84px of
@@ -534,7 +534,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--success-fill` | Done check and success marks | `#c6f04d` | inv. 2 | |
 | `--status-success-on-ink`, `--status-warning-on-ink`, `--status-error-on-ink` | Toast icon by kind on the ink toast | `#c6f04d`, `#ffb02e`, `#ff4b2e` | success inv. 8; warning and error from the board palette (urgency chips), not drawn as toasts (Task 279 Q4 A) | |
 | `--urgency-near`, `--urgency-soon`, `--urgency-overdue` | A deadline's mark by its level, and the Calendar's dot (overdue in the `soon` colour until the sidebar's redraw) | `#ffb02e`, `#ff4b2e`, `#ff4b2e` | the pills of `grid/home` and `grid/project`, whose text is ink (Task 310) | |
-| `--due-mark-*` | The deadline mark (`data-part="due"`) at the card's top left: distance from the corner, height, text; a pill with an ink edge when it has an urgency, else a plain date. In the two smaller forms 4 / 4, 13, 8.5 and 4.5 / 3, 12, 8 | 5px / 8px, 15px, 9.5px, 600 (700 in a pill), 0.02em, padding 0 5px, `#6f6e67` | probe `grid/home`, `-w1440`, `/w1024` (Task 311) | |
+| `--due-mark-*` | The deadline mark (`data-part="due"`) at the card's top left: distance from the corner, height, text; a pill with an ink edge when it has an urgency, else a plain date. In the two smaller forms 4 / 4, 13, 8.5 and 4.5 / 3, 12, 8 | 5px / 8px, 15px, 9.5px, 600 (700 in a pill), 0.02em, padding 0 5px; a plain date in `--muted-foreground` (the board's `#6f6e67` is `DP-VIS-01` 6's) | probe `grid/home`, `-w1440`, `/w1024` (Task 311) | |
 | `--due-tint` | The cell of a project past its deadline, in `--urgency-overdue` | 15 % | probe `grid/project` (Task 311) | |
 | `--status-*` families | Status text and surfaces outside the toast | unchanged (`DP-FB-01`) | — | |
 | **Borders and radii** | | | | |
@@ -583,7 +583,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--menu-key-*` | Key chip of a menu row (`kbd`): text, padding, radius; edge `--border`, text `--muted-foreground` | 10.5 / 16 / 500, 0 5px, 4px | probe `menu/node-point` (Task 287; the board's `#6f6e67` is the one secondary grey, `DP-VIS-01` 6) | |
 | `--more-size`, `--more-inset`, `--more-radius`, `--more-icon-size` | A card's `…` (`data-part="more"`): hit area, distance from the card's corner, radius, icon (stroke 2.4). On a small project card, where it lies over the end of the mark, it stands on the Grid's colour (`--more-ground`; Task 311). On today's Bit card, whose priority and title end stand in that corner, the priority hides while the `…` shows and the `…` has `--accent` under it, close to the hot card's look (user, 2026-12-23; both go with the card family phase, whose card keeps the corner free); hot `--accent` with a 1px `--border-strong` inset edge; pressed `--foreground` inverted; it fades in and out over 120ms | 24px, 3px, 6px, 16px | probe `menu/open-dots`, `menu/span-s1-dots`; hot and fade from the board's `#/r9` candidate ⓑ2 (Task 287) | |
 | `--grid-frame-padding`, `--grid-line-color`, `--grid-cross-color`, `--grid-cross-size` | The Grid's ground: the frame's padding; one line between cells; the cross where four meet | `14px 16px 16px 14px`, `#bfbdb3`, `#8a887f`, 9px | probe `grid/home` (Task 311) | |
-| `--card-padding`, `--card-gap`, `--card-icon-size`, `--card-title-*`, `--card-progress-*` | The project card in its cell (`data-slot="project-card"`): its drawing, title in `--body-fg`, progress. Under 84×90px of cell 28px, 10.5, 9; under 56×72px 20px, 10, 9 | `22px 4px 6px`, 1px, 50px, 12 / 15.6 / 500, 10 / 500 `#7b7a72` | probe `grid/home`, `-w1440`, `-w1152`, `/w1024` (Task 311) | |
+| `--card-padding`, `--card-gap`, `--card-icon-size`, `--card-title-*`, `--card-progress-*` | The project card in its cell (`data-slot="project-card"`): its drawing, title in `--body-fg`, progress. Under 84×90px of cell 28px, 10.5, 9; under 56×72px 20px, 10, 9 | `22px 4px 6px`, 1px, 50px, 12 / 15.6 / 500, 10 / 500 in `--muted-foreground` (the board's `#7b7a72` is `DP-VIS-01` 6's) | probe `grid/home`, `-w1440`, `-w1152`, `/w1024` (Task 311) | |
 | `--card-lift`, `--card-lift-shadow` | The face of a card under the pointer; the place to press stays. None under reduced motion | -2px over 160ms, `0 6px 8px` black at 16 % | `grid/home`, the pointer on a card (Task 311) | |
 | `--card-check-*` | The check of a finished project (`data-part="check"`), in `--success-fill` with an ink edge, beside the drawing's foot; the drawing's face takes the same colour | 19px, icon 11px; 14 / 9; 12 / 8 | probe `grid/project` (Task 311; the board leaves the icon at 11px in the smaller forms, where it runs over the edge) | |
 | `--aging-stagnant-*`, `--aging-neglected-*` | A neglected project's drawing (`data-aging`): its line, its faces; then dotted lines and no face | `#6f6e67`, `#e6e3da`, `#aeaca2`; `#8d8c84`, 2.2 2.2 | probe `grid/project-aging-due` (Task 311) | |
@@ -783,10 +783,6 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     --urgency-overdue: 8.3 100% 59%;      /* #ff4b2e — past */
 
     /* Aging System (filter values, not colors) */
-    --aging-fresh-filter: saturate(1);
-    --aging-stagnant-filter: saturate(0.5) brightness(0.9);
-    --aging-neglected-filter: saturate(0.2) brightness(0.75);
-    --aging-dust-opacity: 0.3;
 
     /* Motion */
     --motion-duration-affordance: 150ms;
@@ -795,7 +791,6 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     /* Grid Layout — input tokens / policy knobs */
     --grid-cols: 18;                       /* ← 12 (original) → 15 → 18 during Phase 9 density tuning */
     --grid-rows: 9;
-    --grid-cell-min: 5rem;                 /* 80px — minimum cell dimension */
     --grid-line-color: 50 8.6% 72.5%;      /* #bfbdb3 */
     --grid-line-opacity-l0: 0.15;          /* Level 0 — standard density */
     --grid-line-opacity-l1: 0.12;
@@ -2678,9 +2673,8 @@ The following CSS variables are consumed via `var()` in component styles or Java
 
 | Variable group | Reason |
 |---|---|
-| `--aging-fresh-filter`, `--aging-stagnant-filter`, `--aging-neglected-filter`, `--aging-dust-opacity` | Applied as `filter:` values — stagnant includes `brightness(0.9)`, neglected `brightness(0.75)` |
 | `--motion-duration-affordance`, `--motion-duration-theme` | CSS-native transition durations; Motion runtime uses `src/lib/animations/motion-language.ts` |
-| `--grid-cols`, `--grid-rows`, `--grid-cell-min` | Consumed by CSS Grid template or inline styles |
+| `--grid-cols`, `--grid-rows` | Consumed by CSS Grid template or inline styles |
 | `--card-*`, `--due-mark-*` | The project card, by the size of its cell (`@container grid-cell`) |
 | `--grid-node-size`, `--grid-node-icon-size`, `--grid-node-title-height`, `--grid-node-padding-*`, `--grid-node-icon-lift` | The project cards of the Ideas page's maps, fixed |
 | `--grid-line-color`, `--grid-line-opacity-l*` | Per-level logic via inline styles |

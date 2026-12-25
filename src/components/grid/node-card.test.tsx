@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RedrawnScreen } from "@/components/layout/redrawn-screen";
 import { useLocaleStore } from "@/stores/locale-store";
+import { useQuickAddStore } from "@/stores/quick-add-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import type { Node } from "@/types";
 
@@ -472,6 +473,32 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
       await waitFor(() => expect(open()).toBeNull());
       hover();
       await waitFor(() => expect(open()).not.toBeNull());
+    });
+
+    it("shows one at a time, whichever card has the focus and whichever the pointer", async () => {
+      render(<><OnGrid /><OnGrid /></>);
+      const [first, second] = screen.getAllByTestId("stop");
+      const titleOf = (card: HTMLElement) => card.querySelector('[data-triage-role="explorer-card-title"]')!;
+      const count = () => document.querySelectorAll(TITLE_ROLE).length;
+      fireEvent.focus(first);
+      await waitFor(() => expect(titleOf(first)).not.toHaveAttribute("data-state", "closed"));
+      fireEvent.pointerMove(titleOf(second), { pointerType: "mouse" });
+      await waitFor(() => expect(titleOf(second)).not.toHaveAttribute("data-state", "closed"));
+      await waitFor(() => expect(count()).toBe(1));
+      expect(titleOf(first)).toHaveAttribute("data-state", "closed");
+      fireEvent.blur(first);
+      fireEvent.focus(first);
+      await waitFor(() => expect(titleOf(second)).toHaveAttribute("data-state", "closed"));
+      expect(count()).toBe(1);
+    });
+
+    it("closes while a quick-add field is open", async () => {
+      render(<OnGrid />);
+      hover();
+      await waitFor(() => expect(open()).not.toBeNull());
+      act(() => useQuickAddStore.setState({ open: {} } as never));
+      await waitFor(() => expect(open()).toBeNull());
+      act(() => useQuickAddStore.setState({ open: null } as never));
     });
 
     it("closes when the card's menu opens, and stays closed while it is open", async () => {

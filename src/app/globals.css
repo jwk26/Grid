@@ -143,12 +143,6 @@
   --urgency-soon: 8.3 100% 59%;
   --urgency-overdue: 8.3 100% 59%;
 
-  /* Aging System */
-  --aging-fresh-filter: saturate(1);
-  --aging-stagnant-filter: saturate(0.5) brightness(0.9);
-  --aging-neglected-filter: saturate(0.2) brightness(0.75);
-  --aging-dust-opacity: 0.3;
-
   /* Motion */
   --motion-duration-affordance: 150ms;
   --motion-duration-theme: 300ms;
@@ -156,7 +150,6 @@
   /* Grid Layout */
   --grid-cols: 18;
   --grid-rows: 9;
-  --grid-cell-min: 5rem;
   /* The Grid's ground; probe grid/home (Task 311) */
   --grid-frame-padding: 14px 16px 16px 14px;
   --grid-cross-color: 49 4.5% 52%; /* #8a887f */
@@ -167,7 +160,6 @@
   --card-icon-size: 50px;
   --card-title-size: 12px; --card-title-leading: 15.6px; --card-title-weight: 500;
   --card-progress-size: 10px; --card-progress-weight: 500;
-  --card-progress-fg: 53 3.8% 46.5%; /* #7b7a72 */
   --card-lift: -2px;
   --card-lift-shadow: drop-shadow(0 6px 8px rgb(0 0 0 / 0.16));
   --card-check-size: 19px; --card-check-icon-size: 11px;
@@ -175,7 +167,6 @@
   --due-mark-top: 5px; --due-mark-left: 8px;
   --due-mark-height: 15px; --due-mark-padding: 5px;
   --due-mark-size: 9.5px; --due-mark-weight: 600; --due-mark-urgent-weight: 700; --due-mark-spacing: 0.02em;
-  --due-mark-fg: 52.5 3.7% 42%; /* #6f6e67, a plain date */
   --due-tint: 15%; /* the cell of a project past its deadline, in the colour of its mark */
   /* Aging takes the colour out of the drawing; probe grid/project-aging-due */
   --aging-stagnant-line: 52.5 3.7% 42%; /* #6f6e67 */
@@ -752,6 +743,7 @@
     --due-mark-size: 8.5px;
     /* The `…` lies over the end of a mark here, so it stands on a ground of its own. */
     --more-ground: var(--card-ground);
+    --more-tint: hsl(var(--urgency-overdue) / var(--due-tint));
   }
 }
 

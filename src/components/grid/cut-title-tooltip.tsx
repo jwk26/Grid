@@ -10,6 +10,7 @@ import {
 } from "react";
 import { isDialogLayerOpen } from "@/lib/dialog-layer";
 import { cn } from "@/lib/utils";
+import { useQuickAddStore } from "@/stores/quick-add-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import {
   Tooltip,
@@ -19,6 +20,9 @@ import {
 } from "@/components/ui/tooltip";
 
 type OpenTooltip = "title" | "undo" | null;
+
+/** Closes the title that is open. One on the page at a time: the focus and the pointer can be on two cards. */
+let closeOpenTitle: (() => void) | null = null;
 
 // Sub-pixel overflow guard: a text Range reports the untruncated width.
 const SUBPIXEL_TOLERANCE = 0.1;
@@ -60,6 +64,11 @@ export function useCardTooltips() {
     setOpen((current) => (current === which ? null : current));
   }, []);
 
+  const closeForAnother = useCallback(() => {
+    openedByFocusRef.current = false;
+    close("title");
+  }, [close]);
+
   const openTitle = useCallback((byFocus: boolean) => {
     const title = titleRef.current;
     if (
@@ -72,9 +81,11 @@ export function useCardTooltips() {
     ) {
       return;
     }
+    if (closeOpenTitle !== closeForAnother) closeOpenTitle?.();
+    closeOpenTitle = closeForAnother;
     openedByFocusRef.current = byFocus;
     setOpen("title");
-  }, []);
+  }, [closeForAnother]);
 
   const onTitleOpenChange = useCallback((next: boolean) => {
     if (next) {
@@ -135,7 +146,8 @@ export function CutTitle({
   const { active } = useDndContext();
   // An overlay that a key opens (the launcher, a create window) leaves the pointer where it was.
   const isCovered = useQuickCaptureStore((state) => state.activeOverlay !== null);
-  const isQuiet = active !== null || isSilent || isCovered;
+  const isAdding = useQuickAddStore((state) => state.open !== null);
+  const isQuiet = active !== null || isSilent || isCovered || isAdding;
   const { quietRef, dismissedRef, onTitleOpenChange, titleOpen, titleRef } = tooltips;
 
   useEffect(() => {

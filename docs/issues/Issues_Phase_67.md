@@ -195,8 +195,8 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 
 ### Current state
 - Status: In Progress
-- Next: stage 1, the ground
-- Open: mi-12 (its project card part)
+- Next: Finish, the full gate and its review
+- Open: mi-13 (for Task 312)
 
 ### Log
 - Work plan (can be thrown away; branch `phase-67/cards-night`):
@@ -222,3 +222,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
   - Learnings: React Patterns, dnd-kit, CSS / Tailwind, Visual Verification, Accessibility, Testing.
 - Review (work plan): 1 the tooltip takes the presses meant for the neighbouring cards (medium, fix now) → in the plan; 2 "leaves the list when its animation ends" cannot keep a moved card from blinking (medium, fix now) → in the plan; notes → in the plan, but for two: "one `Esc` closes a focus-opened tooltip and hides the path together", "a screen reader hears neither 4/18 nor 마감지남" (SPEC sets the name) → the Checkpoint. "A moved card still shrinks at its origin and grows in at its target, as today" → stays, proposed for Task 313.
 - Decision: go-ahead on the work plan by the `expert`'s review, as the user ordered for this run (user, 2026-12-26).
+- mi-12, its project card part: a project without a count is unknown, with a plain date and no urgency; a test where the counts come last. Open for Task 312.
+- Review (stages 2 and 3, one review, since both change the project card): 1 two greys that `DP-VIS-01` 6 had replaced (medium, fix now) → `--muted-foreground`; 2 two titles open at once, one by the focus and one by the pointer (medium, fix now) → one on the page at a time; notes: open while quick add is used → fixed, a lifted overdue card looks muddy → fixed; "Grid lines run through finished and aged task cards" → mi-13; "the balloon can lie over a toast", "`Esc` does not hold after the focus leaves and returns", "a very fast A → B → A may skip the opening" (not in the app, whose Grid page mounts anew) → the Checkpoint.
+- mi-13 [Open, for Task 312] (low): the Grid's lines run through a finished or aged task card, which is half transparent, and in forced colours a line crosses its title — cause: the cells touch now, and the task card keeps its old look until Task 312 — fix: the new card at full contrast on an opaque ground; Task 312 checks this case by name.
+- Verified on screen: 4 comparisons and the plan's list, on a guest whose snapshot was altered on its way for the finished, overdue and midnight states.
