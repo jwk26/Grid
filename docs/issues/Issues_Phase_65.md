@@ -146,7 +146,7 @@ Finish (2026-12-25)
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 305 acceptance, the visual check in the prepared window
+- Next: Task 305 acceptance, the visual check in the prepared window (http://localhost:3005/grid/8f8c5b20-3ed3-4e8a-951a-a3a0b588c827, 1920×960, a demo guest on the Grid of 사이트 개편; no forced state)
 - Open: none
 
 ### Log
