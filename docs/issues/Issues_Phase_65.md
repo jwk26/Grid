@@ -17,6 +17,7 @@ Next.js: no advisory published since 2026-12-15 (read 2026-12-24), so Phase 59 i
 Workflow trial: #24 end-phase: no review of what the close itself changes, nor of the seams between tasks — rule: the close runs the `expert` review of `end-phase/references/close-review.md` and writes for each finding its severity, the part (1 to 4) it came from and the task whose code it is in, or "nothing found" — when: the close, before the full gate — by: close — worked if: it finds a medium or high defect that no task review reported; a part that finds nothing is named. This is the third close with the rule (Phases 63 and 64 found no medium or high defect, and parts 1 and 3 nothing of the phase), so the result also says which parts to drop or narrow.
 Workflow trial: #18 run-phase: a trial carried into the next phase drops a rule of the last one — rule: the #24 line above is compared with that of `Issues_Phase_64.md`, rule by rule: the review, the severity, the part, the task, "nothing found" and the moment are all kept; none is changed or dropped; the last sentence is added — when: the start (done) and the close — by: start, close — worked if: no rule of the Phase 64 line turns out to be missing by the close.
 Workflow hold: #21 run-task: rules for an unattended night run — open since 2026-12-24 — if the user asks for an unattended run: follow `run-task/references/unattended.md`; each task here builds on the screen of the one before, so at most one task runs in a night.
+Workflow note: (run-task, unattended runs; user, 2026-12-25) Task 305, which builds on the task before it, ran in the night on a branch of its own as work that could be thrown away, and was accepted. The cost: conflicts in three files when Task 304's accepted branch was merged into it → consider adding this way to `unattended.md` as an exception.
 
 Drift check (2026-12-24, `origin/main` `72a05caf`): the main files, functions, copy rows and board scenes that the tasks name exist, and the code behaves as the plan describes where it was read. Two plan fixes (user, 2026-12-24): Task 303 names 공통-35, Task 304 names Phase 60 mi-24. The board checkouts are clean: `/Users/jwk/Documents/grid-final-board` at `d32fc5f`, `/Users/jwk/Documents/grid-final-board-bundle-4` at `956ef7a` (the proposals).
 Local config: `.env.local` copied from the integration worktree (values not printed). Against `.env.local.example` it lacks `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, both optional, as in the integration worktree.
@@ -46,7 +47,7 @@ All confirmed (user, 2026-12-25).
 ### Current state
 - Status: Accepted
 - Next: Task 304
-- Open: mi-1 (Task 305)
+- Open: none
 
 ### Log
 - Work plan:
@@ -85,7 +86,7 @@ Stage 2 (2026-12-25)
 Finish (2026-12-25)
 - Verified: `git diff --check`, lint (0 errors, 5 warnings), typecheck, build, 4815 tests; the 9 comparisons again after the last fixes, no new difference.
 - Review: nothing to fix now; notes: the calendar opened on today's month (medium, older) → fixed in the window; the chosen date and the title's focus in forced colours, an arrow key while saving, document gaps → fixed.
-- mi-1 [Open]: the calendar opens on today's month, not the chosen date's, in the task window, the breadcrumb and the Edit Node dialog — cause: no `defaultMonth`; the plan gives these callers only the button's name — fix: Edit Node goes in Task 305; the task window and the breadcrumb are deferred to the phases that redraw them (user, 2026-12-25).
+- mi-1 [Deferred, user, 2026-12-25]: the calendar opens on today's month, not the chosen date's, in the task window, the breadcrumb and the Edit Node dialog — cause: no `defaultMonth`; the plan gives these callers only the button's name — fix: the Edit Node part is done, since Task 305 replaced that dialog; the task window and the breadcrumb wait for the phases that redraw them (`Issues_Deferred.md`).
 - mi-2 [Closed: Task 304, user, 2026-12-25]: emptied time fields keep the time, and an invalid or incomplete time vanishes without a word (low, older) — fix: Task 304, which reworks when the time window finishes (user, 2026-12-25).
 - mi-3 [Closed: left as it is, user, 2026-12-25]: the open calendar ignores a resize and scrolling; at 1024×640 with a 200-letter title the time window touches the parent row and the deadline row lies under the fade; a pasted tab stays in the title; `useHoldFocus` counts every popover as the window's own; while saving, `×` and a mouse press on another choice move the focus, though no value changes (low) — proposed: leave.
 - Review of the fixes: 1 the focus ring of a chosen button was dark on black in a dark forced-colours theme (medium, fix now) → fixed; the chosen date is filled in forced colours in the breadcrumb, the task window and Edit Node too, which share the button (kept). No automated test covers forced colours.
