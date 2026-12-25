@@ -138,6 +138,19 @@ function raise<Args extends unknown[]>(language: Language | null, row: ToastRow<
 }
 
 /**
+ * A toast that names what the user would lose from sight, such as a title that was not made: each sentence has
+ * its own, so one never hides another's name. The same sentence again renews its toast.
+ */
+export function showNamedToast<Args extends unknown[]>(language: Language, row: ToastRow<Args>, ...args: Args) {
+  const text = row.single(...args);
+  const key = `${row.key}:${text}`;
+  // Renewed it is the newest again, not the next to be pushed out.
+  const current = live.get(key);
+  if (current && live.delete(key)) live.set(key, current);
+  put(key, durationOf(row.tone), 1, { tone: row.tone, glyph: row.glyph, text, language });
+}
+
+/**
  * Shows a toast with an action for 6 seconds, with the line timer unless told not to. It never merges. The returned id
  * is valid for `setToastUndoing`, `replaceToast` and `closeToast` through all of its changes.
  */

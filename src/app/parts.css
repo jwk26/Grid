@@ -1184,9 +1184,25 @@
     font-weight: var(--quickadd-placeholder-weight);
   }
 
-  /* The text that has gone out at the left fades. */
+  /* The text fades at each end beyond which more of it lies. */
+  [data-part="quickadd"] > input:is([data-scrolled], [data-more]) {
+    --fade-left: 0px;
+    --fade-right: 0px;
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      black var(--fade-left),
+      black calc(100% - var(--fade-right)),
+      transparent 100%
+    );
+  }
+
   [data-part="quickadd"] > input[data-scrolled] {
-    mask-image: linear-gradient(to right, transparent 0, black min(var(--quickadd-fade), 25%));
+    --fade-left: min(var(--quickadd-fade), 25%);
+  }
+
+  [data-part="quickadd"] > input[data-more] {
+    --fade-right: min(var(--quickadd-fade), 25%);
   }
 
   [data-part="quickadd"] > kbd {

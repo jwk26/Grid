@@ -10,11 +10,11 @@ import { markReported } from "@/lib/db/write-failure";
 import { editRefusal, ideaRefusalLine, reportCreateRefusal, reportLateCreateRefusal, reportLateEditRefusal, windowRefusal } from "./create-refusal";
 
 const showToast = vi.hoisted(() => vi.fn());
-const showToastIn = vi.hoisted(() => vi.fn());
+const showNamedToast = vi.hoisted(() => vi.fn());
 const showActionToast = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), showToast, showToastIn, showActionToast }));
+vi.mock("@/lib/feedback/toast", async (original) => ({ ...(await original<object>()), showToast, showNamedToast, showActionToast }));
 /** The sentences raised, each with its language. */
-const told = () => showToastIn.mock.calls.map(([language, row, ...args]) => [language, row.key, row.single(...args)]);
+const told = () => showNamedToast.mock.calls.map(([language, row, ...args]) => [language, row.key, row.single(...args)]);
 const FAILED = ["ko", createToastRows("ko").failed.key, "'A'을(를) 만들지 못했어요."];
 
 // A store whose every call is answered by the server with `rejection` (the envelope the database
@@ -76,7 +76,7 @@ describe("a refusal after the dialog was closed", () => {
     ["a failure that was told", markReported(new Error("told")), false],
   ])("%s", (_name, error, isTold) => {
     for (const report of [reportLateCreateRefusal, reportCreateRefusal]) {
-      showToastIn.mockClear();
+      showNamedToast.mockClear();
       report(error, "A");
       expect(told()).toEqual(isTold ? [FAILED] : []);
     }
@@ -84,7 +84,7 @@ describe("a refusal after the dialog was closed", () => {
 
   it("says of each one that did not settle that its save could not be confirmed, not that it failed", () => {
     for (const report of [reportLateCreateRefusal, reportCreateRefusal]) {
-      showToastIn.mockClear();
+      showNamedToast.mockClear();
       showActionToast.mockClear();
       report(new WriteOutcomeUnknownError(null), "독서 모임");
       report(new WriteOutcomeUnknownError(null), "치과");
@@ -103,7 +103,7 @@ describe("a refusal after the dialog was closed", () => {
     ["nodes", 500, "'A'을(를) 만들지 못했어요. 프로젝트가 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요."],
     ["bits", 2500, "'A'을(를) 만들지 못했어요. 할 일이 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요."],
   ])("says how to make room for %s where no window is left to say it", (table, limit, sentence) => {
-    showToastIn.mockClear();
+    showNamedToast.mockClear();
     reportCreateRefusal(new WriteRejectedError("account_limit", { code: "account_limit", table, limit }), "A");
     expect(told()).toEqual([["ko", "create-limit", sentence]]);
   });

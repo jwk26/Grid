@@ -147,8 +147,8 @@ describe("createToastRows", () => {
     expect(en.accountLimit.single("Trip", "node")).toBe("Couldn't create 'Trip'. You're out of room for projects. Delete some and empty the Trash.");
   });
 
-  it("counts failed creates apart from today's rolled-back rows", () => {
-    expect(ko.failed.counted(3)).toBe("3개를 만들지 못했어요.");
+  it("counts no failed creates, and keeps them apart from today's rolled-back rows", () => {
+    expect(ko.failed).not.toHaveProperty("counted");
     expect(ko.failed.key).not.toBe(toastCopy.rolledBackCreate.key);
   });
 });

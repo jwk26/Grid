@@ -582,7 +582,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--cell-mark-size`, `--cell-mark` | The `+` of a focused empty cell (stroke 1.5) | 26px, `#7b7a72` | probe `grid/home-cell-focus`, `grid/project-cell-focus` (Task 288) | |
 | `--cell-open-bg`, `--cell-open-mark` | An empty cell whose menu is open: its face, its `+` (26px, stroke 1.5) | `--foreground` at 3.5 %, `#6f6e67` at 70 % | probe `menu/cell-l0-point`, `menu/cell-l1-keys` (Task 289) | |
 | `--cell-hover-mark` | The `+` of the empty cell under the pointer: a mask, drawn by CSS alone, in the face and colour of `--cell-open-*`. Not in a drag, nor while a quick-add field is open | the focused cell's `+` | probe `grid/home-cell-hover`, `grid/project-cell-hover` (Task 294) | |
-| `--quickadd-ring`, `--quickadd-radius`, `--quickadd-padding`, `--quickadd-gap`, `--quickadd-fade` | The quick-add field (`data-part="quickadd"`) over one to four cells: its ring, inside its edge (an outline in forced colours); its box; the fade of a text that has gone out at the left (a quarter of a narrow field at most). With under 60px inside it, as in one cell of a window under about 1570px, the field leaves out the `↵`, which the board draws there over the text (user, 2026-12-24) | 1.5px `--ring` and 2.5px `--selection-bg`, 8px, `0 8px 0 9px`, 6px, 14px | probe `grid/home-qa-live`, `grid/project-qa-w4` (Task 294) | |
+| `--quickadd-ring`, `--quickadd-radius`, `--quickadd-padding`, `--quickadd-gap`, `--quickadd-fade` | The quick-add field (`data-part="quickadd"`) over one to four cells: its ring, inside its edge (an outline in forced colours); its box; the fade of a text at each end beyond which more of it lies (the right end from Phase 67; a quarter of a narrow field at most). With under 60px inside it, as in one cell of a window under about 1570px, the field leaves out the `↵`, which the board draws there over the text (user, 2026-12-24) | 1.5px `--ring` and 2.5px `--selection-bg`, 8px, `0 8px 0 9px`, 6px, 14px | probe `grid/home-qa-live`, `grid/project-qa-w4` (Task 294) | |
 | `--quickadd-reason-*` | The line under a field whose title is too long (`data-slot="quickadd-reason"`): red text and edge on `--background`; above the field in the last row, from its right end in the right half | gap 4px, padding 5px 9px, radius 6px, 12 / 16 / 500 | not drawn on the board; accepted (user, 2026-12-24, Task 295) | |
 | `--notice-veil-blur` | The blur behind the deepest-level notice, over the alert's veil | 4px | probe `grid/project-deep-tip` (Task 295) | |
 | `--quickadd-text-*`, `--quickadd-placeholder-weight`, `--quickadd-key-*` | Its text (the placeholder in `--placeholder-fg`) and its `↵` | 13 / 20 / 600, 500; 20×18px, 14px, 4px | probe `grid/home-qa-typing`, `grid/project-qa-live` (Task 294; the board's `#8d8c85` placeholder is `DP-VIS-01` 1's) | |
@@ -2230,7 +2230,8 @@ are or what colour they use (S28):
   a hidden tab; failures and warnings have a close button (F14), and from Task
   285 every toast except one that is undoing.
 - A repeat of the same kind updates its text to the counted form and restarts
-  its time; at most three different kinds stack (F13).
+  its time; at most three different kinds stack (F13). A failed create is an exception: each
+  title has its own toast (SPEC "Toasts", Bursts; from Phase 67).
 - The offline write-attempt toast is a warning with Lucide `wifi-off` (F18).
 - Position and colour are feedback F12 and F15, applied by Task 244 (Phase 49)
   before Phase 47 ([Feedback Status Surfaces](#feedback-status-surfaces)).

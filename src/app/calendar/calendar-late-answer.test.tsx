@@ -12,10 +12,10 @@ import { useCalendarStore } from "@/stores/calendar-store";
 const sidebar = vi.hoisted(() => ({}) as { onNodeCreate?: () => void; onBitCreate?: () => void });
 const answers = vi.hoisted(() => [] as { resolve: () => void; reject: (error: unknown) => void }[]);
 const create = vi.hoisted(() => vi.fn(() => new Promise<void>((resolve, reject) => answers.push({ resolve, reject }))));
-const toasts = vi.hoisted(() => ({ showToastIn: vi.fn(), showActionToast: vi.fn(() => "t") }));
+const toasts = vi.hoisted(() => ({ showNamedToast: vi.fn(), showActionToast: vi.fn(() => "t") }));
 const failed = createToastRows("ko").failed.key;
 /** The refusals told, each by its title. */
-const refusals = () => toasts.showToastIn.mock.calls.filter(([, row]) => row.key === failed).map(([, , title]) => title);
+const refusals = () => toasts.showNamedToast.mock.calls.filter(([, row]) => row.key === failed).map(([, , title]) => title);
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/calendar/weekly",

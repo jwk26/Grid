@@ -2,6 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -32,6 +33,7 @@ import { guardSubmitEnter, isImeComposing } from "@/lib/locale/composition";
 import { gridOnScreen } from "@/lib/open-item";
 import { PRESS_ENDS, swallowPress, whenPressEnds } from "@/lib/press";
 import {
+  dropQuickAdd,
   endQuickAdd,
   focusCell,
   isQuickAddTooLong,
@@ -234,7 +236,7 @@ export function QuickAdd({ parentId, isTaken }: QuickAddProps) {
     () => () => {
       const { open } = useQuickAddStore.getState();
       // Under the same address the Grid became unavailable, or the app went with its account.
-      if (open !== null && gridOnScreen() === quickAddParent(open)) closeQuickAdd();
+      if (open !== null && gridOnScreen() === quickAddParent(open)) dropQuickAdd();
       else endQuickAdd();
       arriving = null;
       visit += 1;
@@ -312,7 +314,8 @@ function QuickAddField({ field: cell, isTaken }: QuickAddFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
   const [sizes, setSizes] = useState({ textWidth: 0, cellWidth: Infinity, gap: 0 });
-  const [isScrolled, setScrolled] = useState(false);
+  /** The ends of the line beyond which more text lies. */
+  const [beyond, setBeyond] = useState({ left: false, right: false });
   const cells = kind === "node" ? 1 : quickAddCells({ ...sizes, x: cell.x, isTaken });
 
   // So the press does nothing to the breadcrumb (`useEscapeOrder`).
@@ -348,7 +351,16 @@ function QuickAddField({ field: cell, isTaken }: QuickAddFieldProps) {
     const textWidth = measureRef.current?.getBoundingClientRect().width ?? 0;
     setSizes((now) => (now.textWidth === textWidth ? now : { ...now, textWidth }));
   }, [text]);
-  useLayoutEffect(() => setScrolled((inputRef.current?.scrollLeft ?? 0) > 0), [text, cells]);
+  const readEnds = useCallback(() => {
+    const input = inputRef.current;
+    if (input === null) return;
+    const { scrollLeft, clientWidth, scrollWidth, value } = input;
+    const left = scrollLeft > 0;
+    // Widths are rounded, and a placeholder is not the user's text.
+    const right = value !== "" && scrollLeft + clientWidth < scrollWidth - 1;
+    setBeyond((now) => (now.left === left && now.right === right ? now : { left, right }));
+  }, []);
+  useLayoutEffect(readEnds, [readEnds, text, cells, sizes]);
 
   // The focus on something else leaves it, or comes back; lost to nothing (another tab, a narrow window) it does not.
   useEffect(() => {
@@ -421,10 +433,11 @@ function QuickAddField({ field: cell, isTaken }: QuickAddFieldProps) {
         aria-invalid={isTooLong ? true : undefined}
         aria-label={name}
         autoComplete="off"
-        data-scrolled={isScrolled ? "" : undefined}
+        data-more={beyond.right ? "" : undefined}
+        data-scrolled={beyond.left ? "" : undefined}
         enterKeyHint="done"
         onChange={(event) => changeQuickAdd({ text: event.target.value })}
-        onScroll={(event) => setScrolled(event.currentTarget.scrollLeft > 0)}
+        onScroll={readEnds}
         placeholder={name}
         spellCheck={false}
         type="text"

@@ -26,6 +26,12 @@ Local config: `.env.local` copied from the integration worktree (values not prin
 
 Baseline gate (2026-12-26, `origin/main` `a30ac228`, app lane): `git diff --check` pass; `pnpm test` 4917 passed (259 files); `pnpm lint` 0 errors, 4 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files). `pnpm test:db` left out: the app lane runs it only at its close (CLAUDE.md, Local Supabase).
 
+Unattended run (user, 2026-12-26): Tasks 308, 314, 310, then 311
+Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-night (Task 311, can be thrown away)
+
+| Task | Choice | Where to see it | Undo |
+|---|---|---|---|
+
 ## Task 309 — The comparison maps' days, and a project on Home with a deadline
 
 ### Current state
@@ -90,3 +96,29 @@ Baseline gate (2026-12-26, `origin/main` `a30ac228`, app lane): `git diff --chec
 - Not checked: "The 30 December and 2 January rule rests on its unit tests"; "Clocks going back, only by the author's test"; "A refused or failed write for a project drop, a second tab"; "A real touchscreen and browser zoom"; "Very fast drops on the month header"; "drops on the first and last visible pixels in a narrow window"; "Forced colours, reduced motion, and the production build".
 - Lesson: a comparison entry of kind `item` does not compare the place → use `chrome` with `"text": "data"` for a date that has a fixed place.
 - Review: stages 1 and 2 in the Log. Finish: nothing to fix now; 1 month tiles run into the next day (medium, note) → mi-3 | 2 a refused task drop gives no reason (low to medium, note) → the deferred row of mi-1 | 3 the week shows no project time (low, note) → mi-4 | 4 a SCHEMA sentence in the wrong place (low, note) → fixed.
+
+## Task 314 — What quick add and its toasts have left
+
+### Current state
+- Status: In Progress
+- Next: stage 2, failing tests first (stage 1 is committed; its screen checks come with stage 2's)
+- Open: none
+
+### Log
+- Work plan:
+  - **Stage 1, what is told, and the fade.** User looks at or decides: none. Failing tests first.
+    - `create-refusal.ts`, `toast.tsx`: 알림-13, 상태-42 and 알림-15 each get a toast of their own, 6 seconds, three at most, for every caller. The same refusal of the same title renews its toast, so pressing outside at the limit does not stack equal ones (SPEC "never merged" gets this exception). 알림-14 and `failedMany` go; its row in `ko-copy.tsv` stays with a note.
+    - `quick-add-field.tsx`, `quick-add-leave.ts`: a field that goes under the same address with text in it raises 알림-13 only while the session's phase is `ready`; an account that is gone tells nothing.
+    - `parts.css`, `quick-add-field.tsx`: `data-more` while text lies beyond the right end (1px allowed, none for the placeholder), also measured when widths change; one mask for both ends; specimens; DESIGN_TOKENS.
+    - `expert` (medium).
+  - **Stage 2, the create's owner** (`use-create-item.ts`). User looks at or decides: none. Failing tests first.
+    - The place: the field is left at `pointerdown`, the page asked for at the click, the address changed later. A new `src/instrumentation-client.ts` (Next's `onRouterTransitionStart`) notes the last path asked for. A Grid is in view when the address and that path both name it, at the start and at the answer. The toast, not the outcome, waits for a press in progress to end; the press state moves to `press.ts`. Nothing is told if the account was left meanwhile.
+    - The taken cell: a request with `cell` refused with `cell_taken` waits for `getSessionController().store.refetch()`. First the account's epoch: changed, nothing is sent or told. Then, only on `applied`, and only if the named cell does not hold an item of the same kind and title (an earlier unsettled create may have made it), the placing step runs once more with a new id. A failed read, a second refusal and a full Grid are told as today; nothing follows an unknown outcome. Offline at the second send: the first refusal is told too, so the title can be read.
+    - `onPlaced` runs again: the focus follows only from the cell of the first placing; `arriving` moves with it, holds until the outcome and never replaces a newer one.
+    - `expert` (high: it stores data).
+  - **Documents:** SPEC Toasts (the exception) and Quick add or the create window (its named cell too); `Issues_Deferred.md`: Phase 65 mi-5 to mi-7 and mi-9 to mi-11, Phase 61 mi-11 to its resolved table.
+  - **Verify.** Focused tests and `typecheck` per stage; the plan's list with held answers, each guard removed once to see its test fail. Isolated browser, hold file, seeded, 1920×960 and 1024×768, Korean and English: three refusals, a fourth, the limit; a project trashed in a second tab with text, without, mid-syllable; a sign-out in the second tab; 우유 left by a press on 사이트 개편 with a fast, a slow and a held press; a cell taken in the second tab while the first one's `get_snapshot` is held, with two requests of different ids seen; the focus after it; `Home` in a long title; the launcher's and the window's creates; `×` over an open field; reduced motion; forced colours. Then the app-lane gate and `expert` (high).
+  - Learnings: React Patterns, Visual Verification, Testing.
+- Review (work plan): 1 a stale note of the page asked for (medium, fix now) → Next's hook; 2 a second item after an unsettled create (medium, fix now) → the same-title guard; 3 a left account told (medium, fix now) → the epoch first; 4 equal toasts pile up (medium, fix now) → renewed; 5 and 6 two browser checks that prove nothing (medium, fix now) → changed; notes → in the plan; "a pasted text of thousands of characters makes a very tall toast" (low) → open.
+- Decision: go-ahead on the work plan, with the renewed toast of an equal refusal as an exception in SPEC (user, 2026-12-26).
+- Review (stage 1): nothing to fix now; notes (all low): a renewed toast was still the first to be pushed out → fixed; three documents without the exception → fixed; "A restore in another tab can still name the title" (by reading; it goes when the account is entered again) → open; "The tests simulate both sides of the new rule" → open, the browser check drives the real ones; "An equal refusal gives no new sign" and "Failed creates now push out other toasts sooner" → as decided; "the caret in the new right fade" → checked on screen.

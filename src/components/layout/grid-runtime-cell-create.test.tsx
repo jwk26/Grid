@@ -26,10 +26,10 @@ const create = vi.hoisted(() => vi.fn<(input: unknown) => Promise<void>>(() => n
 const occupied = vi.hoisted(() => ({ cells: new Set<string>() }));
 const page = vi.hoisted(() => ({ id: "p" }));
 const move = vi.hoisted(() => ({ pending: null as object | null }));
-const toasts = vi.hoisted(() => ({ showToastIn: vi.fn(), showActionToast: vi.fn(() => "t") }));
+const toasts = vi.hoisted(() => ({ showNamedToast: vi.fn(), showActionToast: vi.fn(() => "t") }));
 const failed = createToastRows("ko").failed.key;
 /** The refusals told, each by its title. */
-const refusals = () => toasts.showToastIn.mock.calls.filter(([, row]) => row.key === failed).map(([, , title]) => title);
+const refusals = () => toasts.showNamedToast.mock.calls.filter(([, row]) => row.key === failed).map(([, , title]) => title);
 const parent = { ...baseEntities.node, id: "p", title: "Plans", level: 0, deadline: null };
 
 vi.mock("next/navigation", () => ({

@@ -461,7 +461,6 @@ export interface CreateToastCopy {
   ideaAdded: string;
   viewIdea: string;
   failed: string;
-  failedMany: string;
   unsettled: string;
   taskLimit: string;
   projectLimit: string;
@@ -475,7 +474,6 @@ export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
   ideaAdded: { ko: "'{이름}'을(를) 아이디어에 적었어요", en: "Added '{name}' to Ideas" },
   viewIdea: { ko: "보기", en: "View" },
   failed: { ko: "'{이름}'을(를) 만들지 못했어요.", en: "Couldn't create '{name}'." },
-  failedMany: { ko: "{n}개를 만들지 못했어요.", en: "Couldn't create {n} items." },
   unsettled: { ko: "'{이름}'이(가) 저장됐는지 확인하지 못했어요.", en: "Couldn't confirm that '{name}' was saved." },
   taskLimit: {
     ko: "'{이름}'을(를) 만들지 못했어요. 할 일이 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.",
@@ -499,7 +497,6 @@ export const CREATE_TOAST_ROWS: Readonly<Record<string, keyof CreateToastCopy>> 
   "런처-8": "ideaAdded",
   "런처-9": "viewIdea",
   "알림-13": "failed",
-  "알림-14": "failedMany",
   "알림-16": "unsettled",
   "상태-42": "taskLimit",
   "알림-15": "projectLimit",
@@ -527,12 +524,7 @@ export function createToastRows(language: Language) {
         fill(settlePlaceParticle(settleParticle(copy.movedTo, title), place), { 이름: [title, place], name: [title, place] }),
     },
     ideaAdded: { key: "idea-added", tone: "success", single: (title: string) => fillName(copy.ideaAdded, title) },
-    failed: {
-      key: "create-failed",
-      tone: "failure",
-      single: (title: string) => fillName(copy.failed, title),
-      counted: (count: number) => fill(copy.failedMany, { n: count }),
-    },
+    failed: { key: "create-failed", tone: "failure", single: (title: string) => fillName(copy.failed, title) },
     /** Neither the answer nor the read after it came: the item may be there. */
     unsettled: { key: "create-unsettled", tone: "warning", single: (title: string) => fillName(copy.unsettled, title) },
     accountLimit: {
