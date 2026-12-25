@@ -26,7 +26,7 @@ export type EditRequest = {
 export type EditOutcome =
   | { outcome: "saved" }
   /** The new project has no empty cell. Nothing was sent. */
-  | { outcome: "full"; place?: undefined }
+  | { outcome: "full" }
   /** The new project is not in the account, or is a built-in one. Nothing was sent. */
   | { outcome: "no-target" }
   | { outcome: "refused"; error: unknown };

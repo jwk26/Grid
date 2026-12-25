@@ -32,19 +32,21 @@ Unattended run (user, 2026-12-25): Task 304 only; Task 305 follows in its own fo
 | 304 | The new English (Due date conflict, Move parent's due date, Current, Discard this task?) | the window in English | the same |
 | 304 | The question before text is lost stays 420px wide, as in the idea window; the board draws 480px | a title, `Esc` | `data-width` in `discard-question.tsx` |
 | 304 | After a step back, a window closed on a page without a Grid gives the focus to the `+` | a title, Back to the Calendar, `Esc`, 지우기 | `giveBack()` in `create-dialogs.tsx`; SPEC, Closing |
+| 304 | An older small fix: a press beside any question no longer takes the focus off its button | any question, press beside it, `Enter` | `alert-dialog.tsx`, the overlay |
 | 305 | {n}자를 줄이면 저장할 수 있어요 (만들기-112), the line over the limit in an edit | 수정 on a task, a title over 200 letters | the copy table and `item-window.ts` |
 | 305 | 이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요. (만들기-113), when the chosen project went away | 변경 to a project that is sent to Trash in another tab while 저장 runs | the same |
 | 305 | 할 일 수정 also as the name a screen reader says (만들기-10); the new English (Edit task, Edit project, Save, Discard your changes?, The task stays as it was, Moved '{name}' to {name}) | the window and its question in English | the same |
 | 305 | No `↵` key in the title of an edit, as the board draws it | 수정 on any card | `isReady` in `item-window.tsx` |
 | 305 | An edit refused after its window was closed is told by today's English toast | 저장, then `Esc` before a refusal | `showEditFailed` in `create-refusal.ts` |
-| 304 | An older small fix: a press beside any question no longer takes the focus off its button | any question, press beside it, `Enter` | `alert-dialog.tsx`, the overlay |
+
+Task 304's rows are all confirmed (user, 2026-12-25). Task 305's wait for the user.
 
 ## Task 303 — The create window
 
 ### Current state
 - Status: Accepted
 - Next: Task 304
-- Open: mi-1 (Task 305), mi-2 (Task 304)
+- Open: mi-1 (Task 305)
 
 ### Log
 - Work plan:
@@ -84,7 +86,7 @@ Finish (2026-12-25)
 - Verified: `git diff --check`, lint (0 errors, 5 warnings), typecheck, build, 4815 tests; the 9 comparisons again after the last fixes, no new difference.
 - Review: nothing to fix now; notes: the calendar opened on today's month (medium, older) → fixed in the window; the chosen date and the title's focus in forced colours, an arrow key while saving, document gaps → fixed.
 - mi-1 [Open]: the calendar opens on today's month, not the chosen date's, in the task window, the breadcrumb and the Edit Node dialog — cause: no `defaultMonth`; the plan gives these callers only the button's name — fix: Edit Node goes in Task 305; the task window and the breadcrumb are deferred to the phases that redraw them (user, 2026-12-25).
-- mi-2 [Open]: emptied time fields keep the time, and an invalid or incomplete time vanishes without a word (low, older) — fix: Task 304, which reworks when the time window finishes (user, 2026-12-25).
+- mi-2 [Closed: Task 304, user, 2026-12-25]: emptied time fields keep the time, and an invalid or incomplete time vanishes without a word (low, older) — fix: Task 304, which reworks when the time window finishes (user, 2026-12-25).
 - mi-3 [Closed: left as it is, user, 2026-12-25]: the open calendar ignores a resize and scrolling; at 1024×640 with a 200-letter title the time window touches the parent row and the deadline row lies under the fade; a pasted tab stays in the title; `useHoldFocus` counts every popover as the window's own; while saving, `×` and a mouse press on another choice move the focus, though no value changes (low) — proposed: leave.
 - Review of the fixes: 1 the focus ring of a chosen button was dark on black in a dark forced-colours theme (medium, fix now) → fixed; the chosen date is filled in forced colours in the breadcrumb, the task window and Edit Node too, which share the button (kept). No automated test covers forced colours.
 - Unresolved until Task 304: "열기 on a toast closed a window with a typed title without asking"; Phase 61 mi-5 and mi-6, Phase 55 mi-2 and Phase 3 Issue 5 stay open for the Create Bit dialog and, but for mi-5 and mi-6's create part, the Edit Node dialog.
@@ -98,9 +100,9 @@ Finish (2026-12-25)
 ## Task 304 — The parent field, the deadline question and the ways out
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 304 acceptance (the dev server is stopped and the browser closed: the session prepares the window for the visual check when the user is back)
-- Open: mi-2, mi-12
+- Status: Accepted
+- Next: Task 305
+- Open: none
 
 ### Log
 - Work plan:
@@ -119,11 +121,13 @@ Finish (2026-12-25)
 - Decision: go-ahead on the work plan, unattended to the end of Task 304 (user, 2026-12-25).
 - Decision: when the deadline question comes at 만들기 or 저장 itself, 상위 마감일 늦추기 goes on with the save, and 취소 only returns to the window (user, 2026-12-25). Reflected in SPEC, A deadline later than the parent's.
 - Trial #21 (hold): followed `unattended.md`; one task in the night.
-- Standstill: a usage limit stopped the run from 02:58 to 04:15 (2026-12-25), in stage 1.
-- mi-12 [Open]: `deepest-notice.test.tsx` "shows on the Grid of a level 2 Node, with the focus on 확인" passed its 5 seconds once, while two test shards, lint and typecheck ran together; it passes alone and in the same shard run again (low, tests) — cause: the first import of the file under load (unconfirmed) — proposed: leave, and run it again when it happens.
-- Review (stage 1): 1 a full parent told twice, once with "try again" (medium, fix now) → fixed; 2 a save that could not be confirmed told as failed when its Grid went away (medium, fix now) → fixed; 3 `Esc` from the list itself lost the focus (medium, fix now) → fixed; notes: `⌘Enter` during a search [proposal], the list across the kinds, the order of two reads → fixed; "After a refusal because the chosen parent went away, the list opens but the focus stays in the title" (low) → open.
+- Standstill: the user stopped the run from 02:58 to 04:15 (2026-12-25), in stage 1; no usage limit was hit.
+- mi-12 [Closed: left as it is, user, 2026-12-25]: `deepest-notice.test.tsx` "shows on the Grid of a level 2 Node, with the focus on 확인" passed its 5 seconds once, while two test shards, lint and typecheck ran together; it passes alone and in the same shard run again (low, tests) — cause: the first import of the file under load (unconfirmed); at the acceptance `hierarchy-explorer.test.tsx` "defines fixed geometry…" did the same at a machine load of 19 — run it again when it happens.
+- Review (stage 1): 1 a full parent told twice, once with "try again" (medium, fix now) → fixed; 2 a save that could not be confirmed told as failed when its Grid went away (medium, fix now) → fixed; 3 `Esc` from the list itself lost the focus (medium, fix now) → fixed; notes: `⌘Enter` during a search, the list across the kinds, the order of two reads → fixed; "After a refusal because the chosen parent went away, the list opens but the focus stays in the title" (low) → open.
 - Review (stage 2): 1 a long project name pushed both buttons of the question out of the card (high, fix now) → fixed; 2 a question opened again while the last one fades out left the keys to what lies behind (medium, fix now) → fixed, in the question before text is lost too; 3 a lost create whose Grid went away closed without a word (medium, fix now) → fixed; notes: a question that came back by itself, a typed time left by 취소 → fixed; "emptying the hour with `Backspace` also drops the minute" (low) → open, as planned.
 - Review (stage 3): 1 two questions stacked when the window was left with the time window open (medium, fix now) → fixed; 2 after Back and Forward the focus was nowhere once it closed (medium, fix now) → fixed; 3 a double click on `×` or 취소 acted on the page behind (medium, fix now) → fixed; notes: a press beside any question took the focus off its button (low, older) → fixed in the shared alert; the `+` in SPEC Closing → added; "A toast's 열기 may go on without an answer" when the Grid goes away meanwhile (low, from the code) → open.
+- Decision: the line of a full Grid leaves the name out, for a project and for Home: 빈 칸이 없어요. 항목을 옮기거나 지워 주세요. (user, 2026-12-25).
+- Decision: Task 304 accepted, with the choices of the unattended run (user, 2026-12-25).
 
 ### Checkpoint
 - Changed: the parent field with the launcher's list; the deadline question and the one call for both; the window's time fields; the ways out, shared with the idea window (`use-leave-window.ts`); a page changed under the window; the host; the old create dialogs, the parent selector and what only they used are gone; SPEC, tokens, copy, map, a catalog specimen.
@@ -142,7 +146,7 @@ Finish (2026-12-25)
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 305 acceptance, after Task 304's (the server is stopped and the browser closed: the session prepares the window for the visual check when the user is back)
+- Next: Task 305 acceptance, the visual check in the prepared window
 - Open: none
 
 ### Log
@@ -162,6 +166,7 @@ Finish (2026-12-25)
   - Learnings: React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
 - Review (work plan, `expert`, xhigh): no blocker; four gaps (a chosen project that goes away, an unsettled save, the own project chosen again, the particle of the second name) are in the plan now, and the notes are followed. Accepted as it is: a project moved to extends to the item's stored date, which another device can have made later meanwhile (low).
 - Review (stage): 1 a move lost what was typed when the chosen project went to Trash while it was saved (medium, fix now) → fixed; 2 a colour changed and changed back counted as a change and replaced the stored one (medium, fix now) → fixed, for the icon too; 3 the second press of a double click on 저장 reached the Grid behind (medium, fix now) → fixed, for 만들기 too; notes: "an unsettled move that did land is never told if the window is left by `Esc`", two comments, the deferred rows → fixed; "the deadline question can name a date the window does not show" after another tab changed it (low) → open.
+- Decision: Task 304's accepted branch (`138e8155`) is merged into this one; conflicts keep both sides, the full Grid's line as in Task 304 (user, 2026-12-25). Gate again: 4907 tests, lint, typecheck, build.
 
 ### Checkpoint
 - Changed: the window's edit form and its host, one save owner (`use-edit-item.ts`), the item read live, 수정 of both cards, the moved toast, refusals, the task's own project in the list, copy, tokens, map; the Edit Node dialog, `dialog-fit` and the title-focus wish are gone; SPEC, DESIGN_TOKENS, PLANNING_STANDARD, the deferred index.

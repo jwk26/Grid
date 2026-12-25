@@ -123,7 +123,7 @@ export const ITEM_WINDOW_COPY = defineCopy<ItemWindowCopy>({
   notCreated: { ko: "만들지 못했어요. 다시 시도해 주세요.", en: "Couldn't create it. Try again." },
   taskTitle: { ko: "할 일 제목", en: "Task title" },
   projectTitle: { ko: "프로젝트 제목", en: "Project title" },
-  gridFull: { ko: "{이름}에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요.", en: "No empty cells in {name}. Move or delete an item." },
+  gridFull: { ko: "빈 칸이 없어요. 항목을 옮기거나 지워 주세요.", en: "No empty cells. Move or delete an item." },
   hour: { ko: "시", en: "Hour" },
   minute: { ko: "분", en: "Minute" },
   change: { ko: "변경", en: "Change" },

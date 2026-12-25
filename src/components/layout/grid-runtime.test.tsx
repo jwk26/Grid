@@ -850,7 +850,7 @@ describe("GridRuntime", () => {
         fireEvent.click(screen.getByLabelText("submit-node"));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-          "홈에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요.",
+          "빈 칸이 없어요. 항목을 옮기거나 지워 주세요.",
         );
         expect(createNodeMock).not.toHaveBeenCalled();
       },
@@ -1381,7 +1381,7 @@ describe("GridRuntime", () => {
       fireEvent.click(screen.getByLabelText("submit-node"));
 
       expect(await screen.findByRole("alert")).toHaveTextContent(
-        "홈에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요.",
+        "빈 칸이 없어요. 항목을 옮기거나 지워 주세요.",
       );
       expect(screen.getByLabelText("submit-node")).toBeInTheDocument();
       expect(createNodeMock).not.toHaveBeenCalled();
@@ -1405,7 +1405,7 @@ describe("GridRuntime", () => {
       fireEvent.click(screen.getByLabelText("submit-node"));
 
       expect(await screen.findByRole("alert")).toHaveTextContent(
-        "Roadmap에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요.",
+        "빈 칸이 없어요. 항목을 옮기거나 지워 주세요.",
       );
       expect(screen.getByLabelText("submit-node")).toBeInTheDocument();
       expect(createNodeMock).not.toHaveBeenCalled();
@@ -1612,7 +1612,7 @@ describe("GridRuntime", () => {
       fireEvent.click(screen.getByLabelText("submit-node"));
 
       expect(await screen.findByRole("alert")).toHaveTextContent(
-        "Work에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요.",
+        "빈 칸이 없어요. 항목을 옮기거나 지워 주세요.",
       );
       expect(createNodeMock).not.toHaveBeenCalled();
       expect(screen.getByLabelText("submit-node")).toBeInTheDocument();

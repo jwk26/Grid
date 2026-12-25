@@ -334,11 +334,11 @@ Grid-28	Grid 화면	읽기 글(aria)			빈 칸, {r}행 {c}열	빈 칸, {r}행 {c
 만들기-104	만들기 창	입력 칸 글			떠오른 생각을 적어 보세요	떠오른 생각을 적어 보세요	Jot down a thought	사용자	새 제안	Phase 64 Task 302				아이디어 창의 빈 입력 칸 · 확정(user, 2026-12-24)
 만들기-105	만들기 창	상태			저장 중…	저장 중…	Saving…	사용자	새 제안	Phase 64 Task 302				아이디어 창의 저장 표시(화면 낭독기) · 확정(user, 2026-12-24)
 만들기-106	만들기 창	상태			프로젝트 제목	프로젝트 제목	Project title	사용자	새 제안	Phase 65 Task 303				빈 제목 칸의 흐린 글 · 할 일은 캘린더-3 · 확정(user, 2026-12-25)
-만들기-107	만들기 창	상태			{이름}에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요.	{이름}에 빈 칸이 없어요. 항목을 옮기거나 지워 주세요.	No empty cells in {name}. Move or delete an item.	사용자	새 제안	Phase 65 Task 303				새 항목이 들어갈 Grid가 가득 참 · 확정(user, 2026-12-25)
+만들기-107	만들기 창	상태			빈 칸이 없어요. 항목을 옮기거나 지워 주세요.	빈 칸이 없어요. 항목을 옮기거나 지워 주세요.	No empty cells. Move or delete an item.	사용자	새 제안	Phase 65 Task 303				새 항목이 들어갈 Grid가 가득 참 · 확정(user, 2026-12-25) · 이름을 뺌(user, 2026-12-25, Task 304)
 만들기-108	만들기 창	상태			시	시	Hour	사용자	새 제안	Phase 65 Task 303				시간 작은 창의 칸 이름(aria) · 확정(user, 2026-12-25)
 만들기-109	만들기 창	상태			분	분	Minute	사용자	새 제안	Phase 65 Task 303				시간 작은 창의 칸 이름(aria) · 확정(user, 2026-12-25)
 만들기-110	만들기 창	상태			이곳에는 프로젝트를 만들 수 없어요.	이곳에는 프로젝트를 만들 수 없어요.	You can't create a project here.	사용자	새 제안	Phase 65 Task 303				거절 줄 · 프로젝트가 들어갈 곳이 그사이 사라짐 · 확정(user, 2026-12-25)
-만들기-111	만들기 창	상태			이 프로젝트	이 프로젝트	This project	[proposal] Task 304 (2026-12-25)	새 제안	Phase 65 Task 304				마감일 질문 · 프로젝트일 때, 할일창-2 자리
+만들기-111	만들기 창	상태			이 프로젝트	이 프로젝트	This project	사용자	새 제안	Phase 65 Task 304				마감일 질문 · 프로젝트일 때, 할일창-2 자리 · 확정(user, 2026-12-25)
 만들기-112	만들기 창	상태			{n}자를 줄이면 저장할 수 있어요	{n}자를 줄이면 저장할 수 있어요	Remove {n} characters to save it (Remove 1 character to save it)	[proposal] Task 305 (2026-12-25)	새 제안	Phase 65 Task 305				수정 창 · 글자 수 넘침 · 만들기-34의 수정 꼴
 만들기-113	만들기 창	상태			이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요.	이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요.	You can't move it to this project. Choose another one.	[proposal] Task 305 (2026-12-25)	새 제안	Phase 65 Task 305				거절 줄 · 옮길 프로젝트가 그사이 사라짐 · 만들기-95의 수정 꼴
 테마-1	테마 화면	단추		Light	밝게	밝게		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	모드 단추 셋
