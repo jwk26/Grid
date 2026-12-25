@@ -66,6 +66,19 @@ export const editForm = (item: EditedItem): ItemForm => ({
 export const followItem = (form: ItemForm, { parentId }: Pick<EditedItem, "parentId">): ItemForm =>
   form.isParentChosen || form.parentId === parentId ? form : { ...form, parentId };
 
+/**
+ * The opening of an edit after the item was read again. Opened while an earlier save was on its way, the window
+ * took what the card showed, which that save's refusal takes back: at the same version, only a write that was not
+ * made can have changed the item, so what is stored becomes the opening and what the window shows a change.
+ */
+export function followStart(start: ItemForm, seen: EditedItem, item: EditedItem): ItemForm {
+  if (item.version !== seen.version) return start;
+  const before = editForm(seen);
+  const now = editForm(item);
+  const fields = (Object.keys(now) as (keyof ItemForm)[]).filter((field) => now[field] !== before[field]);
+  return fields.length === 0 ? start : { ...start, ...Object.fromEntries(fields.map((field) => [field, now[field]])) };
+}
+
 /** The icon that is drawn for a stored name: Folder for one without a drawing. */
 export const shownIcon = (name: string): ProjectIconName => (isProjectIconName(name) ? name : DEFAULT_ICON);
 

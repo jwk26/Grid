@@ -177,7 +177,7 @@ describe("what is saved", () => {
   });
   it("leaves a title that another tab changed meanwhile", async () => {
     await editProject();
-    await change(() => (world.nodes.site = { ...site, title: "새 이름" }));
+    await change(() => (world.nodes.site = { ...site, title: "새 이름", version: site.version + 1 }));
     await settle(() => void fireEvent.click(screen.getByRole("radio", { name: "색 4" })));
     await press("저장");
     expect(sent()).toEqual([{ kind: "node", id: "site", changes: { color: PROJECT_COLORS[3] }, extendParent: false }]);
@@ -217,10 +217,59 @@ describe("what is saved", () => {
   });
 });
 
+// 수정 pressed again while the save before it is on its way: the card shows what was sent, not what is stored.
+describe("an item whose earlier save is refused under the window", () => {
+  const editSent = async (more: Partial<Bit>) => {
+    await editTask(more);
+    await change(() => (world.bits.milk = milk));
+  };
+  it("still sends the title that the window shows", async () => {
+    await editSent({ title: "두유" });
+    expect(title()).toHaveValue("두유");
+    await press("저장");
+    expect(sent()).toEqual([{ kind: "bit", id: "milk", changes: { title: "두유" }, extendParent: false }]);
+  });
+  it("sends it with another change made here", async () => {
+    await editSent({ title: "두유" });
+    await settle(() => void fireEvent.click(screen.getByRole("radio", { name: "높음" })));
+    await press("저장");
+    expect(sent()[0].changes).toEqual({ title: "두유", priority: "high" });
+  });
+  it("asks before it is lost", async () => {
+    await editSent({ title: "두유" });
+    await escape();
+    expect(question()).not.toBeNull();
+  });
+  it("sends a project's name too", async () => {
+    await editProject({ title: "새 이름" });
+    await change(() => (world.nodes.site = site));
+    await press("저장");
+    expect(sent()[0].changes).toEqual({ title: "새 이름" });
+  });
+  it("sends nothing when that save was made", async () => {
+    await editTask({ title: "두유" });
+    await change(() => (world.bits.milk = { ...milk, title: "두유", version: milk.version + 1 }));
+    await press("저장");
+    expect(save).not.toHaveBeenCalled();
+    expect(dialog()).toBeNull();
+  });
+  it("sends what was typed here after a refused save of its own, once", async () => {
+    const give = held();
+    await editTask();
+    type("두유");
+    await press("저장");
+    await change(() => (world.bits.milk = { ...milk, title: "두유" }));
+    await give({ outcome: "refused", error: new WriteRejectedError("no", { code: "cell_taken" }) });
+    await change(() => (world.bits.milk = milk));
+    await press("저장");
+    expect(sent()[1].changes).toEqual({ title: "두유" });
+  });
+});
+
 describe("an item that changes in another tab", () => {
   it("is followed to its new project, and not moved back", async () => {
     await editTask();
-    await change(() => (world.bits.milk = { ...milk, parentId: "trip" }));
+    await change(() => (world.bits.milk = { ...milk, parentId: "trip", version: milk.version + 1 }));
     expect(screen.getByText("여행")).toBeInTheDocument();
     type("두유");
     await press("저장");
@@ -230,7 +279,7 @@ describe("an item that changes in another tab", () => {
     await editTask();
     await parentTo("여행");
     await parentTo("Work");
-    await change(() => (world.bits.milk = { ...milk, parentId: "trip" }));
+    await change(() => (world.bits.milk = { ...milk, parentId: "trip", version: milk.version + 1 }));
     type("두유");
     await press("저장");
     expect(sent()[0].changes).toEqual({ title: "두유" });
@@ -297,7 +346,7 @@ describe("the parent's deadline", () => {
   it("is asked about for another project, by the date the task has now", async () => {
     world.nodes.trip = { ...trip, ...day(18) };
     await editTask();
-    await change(() => (world.bits.milk = { ...milk, ...day(20) }));
+    await change(() => (world.bits.milk = { ...milk, ...day(20), version: milk.version + 1 }));
     await parentTo("여행");
     expect(within(question()!).getAllByRole("definition").map(({ textContent }) => textContent)).toEqual(["2026년 11월 20일", "2026년 11월 18일"]);
     await answer(LATER);

@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
-  changesOf, editForm, followItem, hasChanges, hasToLose, holdsChanges, onGone, startForm, targetOf, type ItemChanges, type ItemForm, type ItemValues,
+  changesOf, editForm, followItem, followStart, hasChanges, hasToLose, holdsChanges, onGone, startForm, targetOf, type ItemChanges, type ItemForm, type ItemValues,
 } from "@/components/item-window/item-form";
 import { ItemWindow } from "@/components/item-window/item-window";
 import { RedrawnScreen } from "@/components/layout/redrawn-screen";
@@ -72,6 +72,12 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
   const form = item === null ? typed : followItem(typed, item);
   const changes = item === null ? null : changesOf(form, start, item);
   const [isSaving, setSaving] = useState(false);
+  /** The item as it was read last, but for what this window's own save shows of it. */
+  const [seen, setSeen] = useState(item);
+  if (item !== null && seen !== null && seen !== item && !isSaving) {
+    setSeen(item);
+    setStart((before) => followStart(before, seen, item));
+  }
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   /** Told once in this window: the item may be there, so a later refusal is not told as one. */
   const [unsettled, setUnsettled] = useState<{ title: string; text: string } | null>(null);
@@ -102,7 +108,7 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
   const [isMoveUntold, setMoveUntold] = useState(false);
   if (item !== null && sent !== null && !isSaving && holdsChanges(item, sent)) {
     setSent(null);
-    setStart({ ...start, ...sent });
+    setStart((before) => ({ ...before, ...sent }));
     if (sent.parentId !== undefined) {
       setMoveUntold(true);
       // Its own project now: from here on the item can move on in another tab.

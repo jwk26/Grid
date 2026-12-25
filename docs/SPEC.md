@@ -386,7 +386,7 @@ Until a task lands, the code keeps today's behavior.
 | `calendar/` | `calendar-view-header.tsx`, `node-pool.tsx`, `items-pool.tsx`, `day-column.tsx`, `compact-bit-item.tsx` | Both calendar views |
 | `layout/` | `sidebar.tsx`, `breadcrumbs.tsx`, `theme-toggle.tsx`, `color-theme-toggle.tsx`, `color-theme-provider.tsx`, `app-theme-provider.tsx` (from Task 278) | All pages |
 | `trash/` | `trash-list.tsx`, `trash-group.tsx`, `trash-confirm.tsx` | Trash page only (but may move to shared if trash preview is added elsewhere) |
-| `item-window/` | `item-window.tsx`, `title-field.tsx`, `icon-field.tsx`, `item-form.ts` (its rules); shown by `grid/create-dialogs.tsx`, the one host | Create and edit windows (Phase 65) |
+| `item-window/` | `item-window.tsx`, `title-field.tsx`, `icon-field.tsx`, `parent-field.tsx`, `item-form.ts` (its rules); shown by `grid/create-dialogs.tsx`, the one host | Create and edit windows (Phase 65) |
 | `quick-capture/` | `entry-surface.tsx`, `idea-window.tsx`, `quick-capture-overlays.tsx`, which mounts the idea window and the launcher over every page | Quick Capture `+` surface (Batch 1) |
 | `launcher/` (from Phase 61) | The launcher window, its rows and the parent list | All pages; the parent list also in the create and edit windows from Phase 65 |
 | `triage/` | Current coordinators plus proposed `grid-explorer-search-results.tsx` and placement affordance bodies | Inbox/Triage workspace, system node `inbox`; `triage-workspace.tsx` coordinates composition and operation locks but does not own domain persistence |
@@ -1224,7 +1224,7 @@ has been sent, and the answer is told by its toast, as today:
 meanwhile is not written back (Phase 60 mi-35); with nothing changed 저장 closes the
 window and writes nothing, offline too. An icon or a colour chosen again as it shows is no change.
 The parent field follows a task that another tab moves until another project is chosen here,
-and choosing its own project again takes the choice back. A project's date moved before those of tasks inside it is
+and choosing its own project again takes the choice back. Opened again while an earlier save is on its way, the window shows what was sent; if that save is refused before 저장 is pressed again, the other values it shows count as changed here, so 저장 sends them, and the parent field goes back to the task's own project. A project's date moved before those of tasks inside it is
 saved without a question, as before Phase 65; the breadcrumb's date goes on
 asking. A task whose parent was changed moves: it takes a cell in
 the new Grid by Placement, in the same call as its other changes, and a toast says
@@ -3238,7 +3238,8 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-move-to-trash.ts` *(Phase 60)* | The one owner of every Move to Trash and its Undo: hides the item, raises the toast after the confirmation and settles each outcome; plain functions behind the hook, so Undo works from any page (Task 286) |
 | `src/hooks/use-create-item.ts`, `src/lib/feedback/create-toast.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The one owner of every Node and Bit create: the cell, the one write and the create toast; a refusal goes back to its caller (`create-refusal.ts`). The three create toasts; the next colour of a project made without a dialog (Task 291) |
 | `src/components/grid/create-dialogs.tsx`, `src/stores/quick-capture-store.ts` *(Phase 61)* | The one host of the create window, mounted in `providers.tsx`: what is typed, where it goes, its questions and its answer; and the request a page makes to it (Task 291), an edit's too from Task 305 |
-| `src/components/item-window/`, `src/hooks/use-leave-window.ts`, `src/lib/utils/deadline-question.ts` *(Phase 65)* | The create window, its fields and rules; the ways out that it shares with the idea window; when a deadline later than the parent's is asked about |
+| `src/components/item-window/`, `src/hooks/use-leave-window.ts`, `src/hooks/use-hold-focus.ts`, `src/lib/utils/deadline-question.ts` *(Phase 65)* | The create and edit window, its fields and rules; the ways out and the hold on the focus that it shares with the idea window; when a deadline later than the parent's is asked about |
+| `src/hooks/use-edit-item.ts`, `src/hooks/use-edited-item.ts` *(Phase 65)* | The one owner of an edit window's save: one write, and the moved toast; the edited item, live (Task 305) |
 | `src/hooks/use-open-item.ts` *(Phase 64)*, `src/hooks/use-open-idea.ts` *(Phase 61)* | Opening a project, a task or an idea from any page, through the Ideas page's leave question (Tasks 291, 300) |
 | `src/lib/open-item.ts` *(Phase 61)* | Which Grid the address shows; reads no data |
 | `src/lib/utils/count-inside.ts` *(Phase 60)* | How many live Nodes and Bits lie inside a Node at every depth, for the count in the Move to Trash toast; pure (Task 286) |
@@ -3287,7 +3288,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/grid/quick-add-field.tsx`, `src/stores/quick-add-store.ts`, `src/lib/utils/quick-add-width.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The title field in an empty cell, one for the Grid; the cell it is open in; how many cells it takes, pure; the default icon and the next colour of a new project, pure ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)) |
 | `src/lib/quick-add-leave.ts`, `src/lib/press.ts` *(Phase 61)* | Every way out of the quick-add field but `Esc`: makes, closes or holds; a held press that the page does not hear, and the end of a press |
 | `src/components/grid/deepest-notice.tsx`, `src/lib/deepest-notice-mark.ts` *(Phase 61)* | The deepest-level notice and the one owner of its device mark ([Deepest-level notice](#deepest-level-notice-from-phase-61)) |
-| `src/lib/feedback/create-toast.ts` *(Phase 61)* | The one owner of the create toasts, for quick add, the launcher and the create window ([Toasts](#toasts)) |
+| `src/lib/feedback/create-toast.ts` *(Phase 61)* | The one owner of the create toasts, for quick add, the launcher and the create window, and of the edit window's moved toast ([Toasts](#toasts)) |
 | `src/stores/calendar-store.ts` | Calendar drill-down navigation, pool state |
 | `src/stores/color-theme-store.ts` | Color theme id, validation, and persistence (`griddo-color-theme`) |
 | `src/stores/triage-store.ts` | Present: selection/Pool UI plus obsolete UI candidates. Proposed: app-session selection, Pool/query/scroll, and Explorer path/column state only, plus the shared mounted-page state named in the lifetime table; no durable candidates or Newly Placed records |

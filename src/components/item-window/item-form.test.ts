@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PROJECT_COLORS } from "@/lib/constants/color-palette";
 import { projectColorNumber } from "@/lib/utils/project-color";
 import { baseEntities } from "@/lib/db/boundary-cases";
-import { blockOf, changesOf, editForm, followItem, holdsChanges, pageGridOf, projectPlaceOf, startForm, switchKind, titleState, valuesOf, type ItemForm } from "./item-form";
+import { blockOf, changesOf, editForm, followItem, followStart, holdsChanges, pageGridOf, projectPlaceOf, startForm, switchKind, titleState, valuesOf, type ItemForm } from "./item-form";
 
 const DAY = new Date(2026, 11, 28).getTime();
 const form = (change: Partial<ItemForm> = {}): ItemForm => ({ ...startForm({ kind: "bit", title: "우유", color: "c1" }), ...change });
@@ -118,6 +118,13 @@ describe("an edit", () => {
     expect(followItem(taskStart, moved).parentId).toBe("trip");
     expect(changesOf(followItem(taskStart, moved), taskStart, moved)).toEqual({});
     expect(followItem({ ...taskStart, parentId: "work", isParentChosen: true }, moved).parentId).toBe("work");
+  });
+  it("takes back into its opening only what a write that was not made had shown", () => {
+    const shown = { ...bit, title: "두유", priority: "high" as const };
+    const start = editForm(shown);
+    expect(followStart(start, shown, { ...bit, priority: "high" })).toEqual({ ...start, title: "우유" });
+    // A higher version is a change that was made, here or in another tab.
+    expect(followStart(start, shown, { ...bit, version: bit.version + 1 })).toBe(start);
   });
   it("knows when the item holds what was sent", () => {
     expect(holdsChanges(bit, { title: "두유", parentId: "trip" })).toBe(false);
