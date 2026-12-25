@@ -147,7 +147,7 @@ Finish (2026-12-25)
 ### Current state
 - Status: Implemented, awaiting acceptance
 - Next: Task 305 acceptance, the visual check in the prepared window (http://localhost:3005/grid/8f8c5b20-3ed3-4e8a-951a-a3a0b588c827, 1920×960, a demo guest on the Grid of 사이트 개편; no forced state)
-- Open: none
+- Open: mi-13
 
 ### Log
 - Decision: runs overnight on 304 before its acceptance, on its own branch, discardable (user, 2026-12-25). Its work plan is reviewed by an `expert` in place of the user's go-ahead; what the user would have been asked is built as recommended and marked [proposal] (user, 2026-12-25).
@@ -167,6 +167,7 @@ Finish (2026-12-25)
 - Review (work plan, `expert`, xhigh): no blocker; four gaps (a chosen project that goes away, an unsettled save, the own project chosen again, the particle of the second name) are in the plan now, and the notes are followed. Accepted as it is: a project moved to extends to the item's stored date, which another device can have made later meanwhile (low).
 - Review (stage): 1 a move lost what was typed when the chosen project went to Trash while it was saved (medium, fix now) → fixed; 2 a colour changed and changed back counted as a change and replaced the stored one (medium, fix now) → fixed, for the icon too; 3 the second press of a double click on 저장 reached the Grid behind (medium, fix now) → fixed, for 만들기 too; notes: "an unsettled move that did land is never told if the window is left by `Esc`", two comments, the deferred rows → fixed; "the deadline question can name a date the window does not show" after another tab changed it (low) → open.
 - Decision: Task 304's accepted branch (`138e8155`) is merged into this one; conflicts keep both sides, the full Grid's line as in Task 304 (user, 2026-12-25). Gate again: 4907 tests, lint, typecheck, build.
+- mi-13 [Open]: a card dropped on a cell that holds another one goes back and then cannot be dragged any more, by mouse or by `Space`, until the page is read again; one such drop is enough when the answer comes fast (medium, older; found by the user at the visual check, 2026-12-25) — cause: the refused card is drawn in both cells for a moment, and the copy that fades out takes the drag registration of the same id with it (`grid-view.tsx`, `DraggableBitCard` and `DraggableNodeCard`; `useDraggable` of `@dnd-kit/core`); with an answer after 1.2 s it does not happen; the drag code is as on `main` — proposed: a drop on a taken cell writes nothing (`use-dnd.ts`), and a card that fades out does not register.
 
 ### Checkpoint
 - Changed: the window's edit form and its host, one save owner (`use-edit-item.ts`), the item read live, 수정 of both cards, the moved toast, refusals, the task's own project in the list, copy, tokens, map; the Edit Node dialog, `dialog-fit` and the title-focus wish are gone; SPEC, DESIGN_TOKENS, PLANNING_STANDARD, the deferred index.
