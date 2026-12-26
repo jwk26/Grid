@@ -433,7 +433,9 @@ any layout inside the card), within three layers:
 - **Restore:** only the archived Node as a whole, to its original parent and
   cell; if the cell is taken, the first free cell of the Grid's left half (the
   Node half); if the parent is in Trash, Home. To keep only part of it, restore
-  the whole and archive or trash the rest.
+  the whole and archive or trash the rest. (Phase 69 builds this; a Node archived on its
+  own stays in the Archive when its parent goes to Trash or is deleted for good, and goes to
+  Home, alone, when its parent is in the Archive too, user, 2026-12-26: `2026-11-10-real-use-feedback` "Trash and Archive, a DB phase of its own".)
 - **Menus:** an archived Node in the Archive list: Open (the reading view) ·
   Restore ─ Move to Trash. Nothing inside the reading view has a menu. A Node
   sent to Trash from Archive goes back to Archive when restored from Trash.
@@ -903,8 +905,9 @@ order 28, and v2 moves the toast. It realizes T-1 to T-3 of
   row "Deleted earlier · Nd left"; restoring the parent does not bring it back
   (as main does today); its own Restore brings it back with the parent.
 - **An item whose parent is in Archive** is restored beside the parent, inside
-  Archive (a Bit cannot go to Home). Main rejects this today (`parent_inactive`)
-  → For the control tower.
+  Archive (a Bit cannot go to Home). ~~Main rejects this today (`parent_inactive`)
+  → For the control tower.~~ (Corrected 2026-12-26: main does it already. The item goes
+  into its parent, in the Archive, a Node as well as a Bit; user, 2026-12-26.)
 - **Failures:** Grid full = no Retry (it would fail again); another restore
   failure = Retry with the line timer; Delete permanently and Empty trash
   failures have no Retry. Toasts drop full stops and join with "—" ("Couldn't
@@ -3255,9 +3258,11 @@ except the items under "In discussion" below.
   shows the 11 `reconcile_*` SQL functions can be replaced by snapshot reads
   under the current rules, removed in a later DB-lane phase (expand rule).
 - Trash restore beside an archived parent (user, 2026-11-16, "Trash, bundle 9"):
-  main's restore rejects an item whose parent is archived (`parent_inactive`);
+  ~~main's restore rejects an item whose parent is archived (`parent_inactive`);
   the decision restores it inside Archive beside the parent. DB lane (restore
-  functions), expand rule.
+  functions), expand rule.~~ (Corrected 2026-12-26: `archive_node()` stamps what is
+  already in Trash inside its Node, so main restores it into the parent in the Archive.
+  Nothing to build; Phase 69 adds the test for a Node.)
 - Steps on screen (user, 2026-11-16, "Copy"): `main` shows "chunks" in the search
   overlay placeholder (`search-overlay.tsx:120`, `:129`) and may show the label
   "Chunk" in write-failure text (`supabase-store.ts:507`, `:646`); these become
