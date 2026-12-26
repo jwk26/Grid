@@ -11,7 +11,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
 } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, MoreHorizontal } from "lucide-react";
 import { ChunkPool } from "@/components/bit-detail/chunk-pool";
 import { EditableTitle } from "@/components/bit-detail/editable-title";
@@ -131,6 +131,8 @@ export function BitDetailPopup() {
   const windowRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const tooltips = useCardTooltips({ inWindow: true });
+  // It only fades in then.
+  const isStill = useReducedMotion() === true;
   // What a press is made on moves when the title folds: it waits for the press that left the field, and so
   // does a time whose small window that press closed.
   const pressOver = usePressOver();
@@ -468,9 +470,9 @@ export function BitDetailPopup() {
               if (windowRef.current?.contains(event.target)) lastFocused.current = event.target;
             }}
             onKeyDownCapture={handleKeyDownCapture}
-            initial="hidden"
+            initial={isStill ? { opacity: 0 } : "hidden"}
             animate="visible"
-            exit="exit"
+            exit={isStill ? { opacity: 0 } : "exit"}
           >
             {bit ? (
               <>

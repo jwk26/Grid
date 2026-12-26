@@ -1875,6 +1875,9 @@ create and edit windows before and after; the comparison tool on the 3 compariso
   `deadline-conflict-modal.tsx` stays for the Calendar.
 - `src/lib/db/supabase-store.ts`: a save that extends its parent waits on the parent's send chain too, so that it and a pull
   of that parent reach the server in the order they were made (Phase 66 mi-3; user, 2026-12-26).
+- `src/lib/db/supabase-store.ts`, `src/components/bit-detail/chunk-pool.tsx`: `deleteChunk` gets its own verdict after the
+  read, as `promoteBitToNode` has, and the step's delete follows it, so that a lost answer brings no untrue toast (Phase 68
+  MI-4; user, 2026-12-27).
 - Known (Phase 66 close review): a task that another tab turned into a project meanwhile is a deleted entry for the call,
   so the rest is written, the new project keeps its later date and nothing tells it.
 - Copy: 할일창-43 to 할일창-45, 할일창-47 to 할일창-53, 공통-27; a new row for the icon alone, 마감일 추가 / Add due date.

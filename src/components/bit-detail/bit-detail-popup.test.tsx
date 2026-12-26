@@ -36,6 +36,7 @@ function MockDiv({ children, ...props }: DivProps) {
 
 vi.mock("motion/react", () => ({
   AnimatePresence: MockFragment,
+  useReducedMotion: () => false,
   motion: {
     div: MockDiv,
   },
