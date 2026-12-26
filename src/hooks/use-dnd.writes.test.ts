@@ -25,10 +25,14 @@ const store = vi.hoisted(() => ({
   getTrashedItems: vi.fn(),
   getArchivedItems: vi.fn(),
 }));
+const refetch = vi.hoisted(() => vi.fn(async () => "applied"));
 const showToast = vi.hoisted(() => vi.fn());
 const showToastIn = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve(store) }));
+const session = vi.hoisted(() => ({ epoch: 1, isOffline: false }));
+vi.mock("@/lib/auth/session", () => ({ getSessionController: () => ({ store: { refetch, getEpoch: () => session.epoch } }) }));
+vi.mock("@/lib/db/connection", () => ({ getConnectionMonitor: () => ({ isOffline: () => session.isOffline }) }));
 vi.mock("@/lib/feedback/toast", () => ({ showToast, showToastIn }));
 
 const node = { id: "n1", type: "node" as const, parentId: undefined, title: "Dragged" };
@@ -195,9 +199,10 @@ describe("a move that asks first", () => {
 
     await ask(result, "b1", kind);
     expect(result.current.pendingMove).toEqual({ card: { id: "b1", type: "bit" }, title: "Task", into: { id: "t", title: "Target" } });
-    await settle(() => void result.current.handleMoveConfirm());
-    await settle(() => void result.current.handleMoveConfirm());
+    await settle(() => void (result.current.handleMoveConfirm(), result.current.handleMoveConfirm()));
     expect(store.updateBit).toHaveBeenCalledTimes(1);
+    // Sent, though not answered yet: there is nothing left to take back.
+    expect(result.current.pendingMove).toBeNull();
     expect(store.updateBit).toHaveBeenCalledWith("b1", { parentId: "t", x: 0, y: 0 }, undefined);
     act(() => result.current.handleMoveCancel());
     await ask(result, "b2", kind);
@@ -255,6 +260,67 @@ describe("a move that asks first", () => {
       expect(store.updateBit).not.toHaveBeenCalled();
     });
 
+    it("closes as the move is sent, not with its answer", async () => {
+      late();
+      store.updateBit.mockReset().mockReturnValue(new Promise(() => {}));
+      const { result } = renderHook(() => useDnd());
+      await ask(result, "b1");
+      await settle(() => void result.current.handleMoveConfirm());
+      await settle(() => void result.current.handleMoveExtend());
+      expect(store.updateBit).toHaveBeenCalledOnce();
+      expect(result.current.lateMove).toBeNull();
+    });
+
+    it("asks again when the task is due later by now than was agreed to, and not when it is due earlier", async () => {
+      late();
+      const { result } = renderHook(() => useDnd());
+      await ask(result, "b1");
+      await settle(() => void result.current.handleMoveConfirm());
+      account({ nodes: [NODES[0], { ...NODES[1], ...due(15) }], bits: [{ ...BITS[0], ...due(25) }] });
+      await settle(() => void result.current.handleMoveExtend());
+      expect(store.updateBit).not.toHaveBeenCalled();
+      expect(result.current.lateMove).toMatchObject({ item: due(25) });
+      account({ nodes: [NODES[0], { ...NODES[1], ...due(15) }], bits: [{ ...BITS[0], ...due(20) }] });
+      await settle(() => void result.current.handleMoveExtend());
+      expect(store.updateBit.mock.calls).toEqual([["b1", { parentId: "t", x: 0, y: 0 }, { extendParent: true }]]);
+      expect(result.current.lateMove).toBeNull();
+    });
+
+    it("reads the account again first: a later date that only the server knew is asked about, not written", async () => {
+      late();
+      const { result } = renderHook(() => useDnd());
+      await ask(result, "b1");
+      await settle(() => void result.current.handleMoveConfirm());
+      expect(refetch).not.toHaveBeenCalled();
+      refetch.mockImplementationOnce(async () => {
+        account({ nodes: [NODES[0], { ...NODES[1], ...due(15) }], bits: [{ ...BITS[0], ...due(25) }] });
+        return "applied";
+      });
+      await settle(() => void result.current.handleMoveExtend());
+      expect(store.updateBit).not.toHaveBeenCalled();
+      expect(result.current.lateMove).toMatchObject({ item: due(25) });
+    });
+
+    it.each([
+      ["the task stayed", {}, toastCopy.rolledBackMove, ["Task"]],
+      ["there is no connection", { isOffline: true }, toastCopy.offlineWrite, []],
+      ["nothing, once the account was left", { epoch: 2 }, null, []],
+    ] as const)("sends nothing when the account cannot be read, and says: %s", async (_, state, row, args) => {
+      late();
+      const { result } = renderHook(() => useDnd());
+      await ask(result, "b1");
+      await settle(() => void result.current.handleMoveConfirm());
+      refetch.mockImplementationOnce(async () => {
+        Object.assign(session, state);
+        return "failed";
+      });
+      await settle(() => void result.current.handleMoveExtend());
+      Object.assign(session, { epoch: 1, isOffline: false });
+      expect(store.updateBit).not.toHaveBeenCalled();
+      expect(result.current.lateMove).toBeNull();
+      expect(showToast.mock.calls).toEqual(row ? [[row, ...args]] : []);
+    });
+
     it("judges again at 함께 조정: full by then, or not late any more", async () => {
       late();
       const { result } = renderHook(() => useDnd());
@@ -294,12 +360,28 @@ describe("a move that asks first", () => {
     expect(result.current.pendingMove).toBeNull();
   });
 
-  it.each([["the project", { nodes: [NODES[0]] }], ["the card", { bits: [] }]])("tells that the card stayed when %s has gone meanwhile", async (_, content) => {
+  it("sends nothing when the answer is taken back while it is judged, nor asks about the deadline then", async () => {
+    const due = (date: number) => ({ deadline: new Date(2026, 10, date).getTime(), deadlineAllDay: true });
+    for (const bits of [BITS, [{ ...BITS[0], ...due(18) }]]) {
+      account({ nodes: [NODES[0], { ...NODES[1], ...due(15) }], bits });
+      const { result } = renderHook(() => useDnd());
+      await ask(result, "b1");
+      let read!: () => void;
+      store.getGridOccupancy.mockReturnValueOnce(new Promise((resolve) => (read = () => resolve(new Set()))));
+      await settle(() => void result.current.handleMoveConfirm());
+      act(() => result.current.handleMoveCancel());
+      await settle(() => read());
+      expect(store.updateBit).not.toHaveBeenCalled();
+      expect([result.current.pendingMove, result.current.lateMove]).toEqual([null, null]);
+    }
+  });
+
+  it.each([["the project", { nodes: [NODES[0]] }, 1], ["the card", { bits: [] }, 0]] as const)("says that the card stayed when %s has gone meanwhile, if it did", async (_, content, toasts) => {
     const { result } = renderHook(() => useDnd());
     await ask(result, "b1");
-    account(content);
+    account(content as never);
     await settle(() => void result.current.handleMoveConfirm());
-    expect(showToast).toHaveBeenCalledWith(toastCopy.rolledBackMove, "Task");
+    expect(showToast.mock.calls).toEqual(Array(toasts).fill([toastCopy.rolledBackMove, "Task"]));
     expect(store.updateBit).not.toHaveBeenCalled();
     expect(result.current.pendingMove).toBeNull();
   });

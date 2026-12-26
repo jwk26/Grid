@@ -71,9 +71,11 @@ export function DeadlineQuestion({ open, kind, title, item, parent, onStay, onEx
   const copy = pickCopy(ITEM_WINDOW_COPY, language);
   // Opened again while it still fades out, it does not take the focus by itself.
   const stayRef = useRef<HTMLButtonElement>(null);
+  // Asked again in place, with another date, it begins anew too: a second `Enter` must not answer it unread.
+  const asked = open && item && parent ? `${item.deadline} ${item.deadlineAllDay} ${parent.deadline} ${parent.deadlineAllDay}` : null;
   useEffect(() => {
-    if (open) stayRef.current?.focus();
-  }, [open]);
+    if (asked !== null) stayRef.current?.focus();
+  }, [asked]);
   // It draws its last values while it fades out (Phase 60 mi-24).
   const [last, setLast] = useState({ itemName: "", parentName: "", itemDue: "", parentDue: "", newDue: "" });
   if (open && item !== null && parent !== null) {

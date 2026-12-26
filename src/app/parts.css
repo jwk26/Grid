@@ -264,7 +264,11 @@
     max-width: min(var(--grid-confirm-width), calc(100% - 2rem));
   }
 
-  /* The two names in the question about a move, a long one cut. */
+  /* The two names in the question about a move, a long one cut. The heading would grow to their whole width. */
+  [data-part="title"][data-slot="move-title"] {
+    max-width: 100%;
+  }
+
   [data-part="title"][data-slot="move-title"] > span {
     display: inline-block;
     max-width: var(--due-name-width);

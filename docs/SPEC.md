@@ -742,7 +742,9 @@ the deadline.
   the move is confirmed, [the question about the parent's
   deadline](#create-and-edit-windows-modal--not-a-route-from-phase-65) asks, as in the edit
   window: 함께 조정 moves the task and the project's deadline in one call, 취소 leaves both as
-  they were. Until Phase 67 such a move was sent and came back without a reason. A moved
+  they were. The account is read again first, and when the task is due later by then than the
+  question showed, it asks again with that date; when it cannot be read nothing is sent and a
+  toast says that the task stayed. It closes as the move is sent. Until Phase 67 such a move was sent and came back without a reason. A moved
   project is not held to the deadline of the new one (SCHEMA Hook 2).
 - **By keyboard** origin and target look the same, the card is lifted further aside so
   that the target can be seen, and a strip under it names the keys: ← ↑ ↓ → 옮기기 · Space
@@ -750,13 +752,13 @@ the deadline.
   the last row; over a project it stands under the words 안으로 옮기기.
 - **Spoken:** a screen reader hears the card's title and its place, "'우유', 3행 5열", when
   it is lifted, moved, dropped and put back, never an internal id (Phase 60 mi-18); over a
-  project, a task or the path what a drop there does, and before a question or a toast
-  nothing, since those speak themselves. A card is described by its deadline, its priority
+  project, a task or the path what a drop there does. A drop that asks, or that moves to
+  Trash, is left to its question or toast. A card is described by its deadline, its priority
   and its progress, then by how it is moved.
 - **The questions before a move into another project** (a drop on a project, a drop on the
   path) are one alert in the device language that names the card and the place, with the focus
-  on 취소, and keeps its words while it closes. 이동 judges again: what filled up or went
-  meanwhile is told by a toast.
+  on 취소, and keeps its words while it closes. It closes as the move is sent. 이동 judges again: a
+  toast tells when the project has filled up or gone meanwhile.
 
 **Where else the parts appear.** The map cards of the Ideas page are the same components
 and take the project icons, the deadline with its two levels and a task without an icon;

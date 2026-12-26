@@ -2417,6 +2417,9 @@ drops as before; no reference left to what was removed; the user's stage judgmen
   - What 저장 sends is made from the rows as they are then: one that another tab moved, finished or took away is left out,
     and one that became late meanwhile is not pulled without being shown.
 - A create asks nothing: nothing is inside a new item.
+- Phase 67 mi-21 (user, 2026-12-26): an edit that moves the project's deadline too never gives it a later date than its
+  question showed, also when another device changed the item's date meanwhile and this tab does not know: read again
+  first, and ask again or send nothing, as `use-dnd.ts` does for a move.
 - Copy: none new.
 
 **Dependencies:** Task 317.

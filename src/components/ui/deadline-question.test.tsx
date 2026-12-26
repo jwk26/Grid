@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { RedrawnScreen } from "@/components/layout/redrawn-screen";
 import { useLocaleStore } from "@/stores/locale-store";
@@ -46,4 +46,17 @@ it("names an item without a title as a new one, and on the same day only the tim
   expect(show("node", at(15))).toContain("새 프로젝트의 마감일이");
   expect(show("node", at(15))).toContain("오전 10:00 → 종일");
   expect(screen.getByText("2026년 11월 15일 오전 10:00").tagName).toBe("S");
+});
+
+it("gives the focus back to 취소 when it asks again in place, and only then", () => {
+  const show = (date: number) => <RedrawnScreen><DeadlineQuestion open kind="bit" title="Copy" item={at(date)} parent={{ ...at(15), title: "Clients" }} {...handlers} /></RedrawnScreen>;
+  useLocaleStore.setState({ language: "ko" });
+  const { rerender } = render(show(18));
+  const [stay, extend] = [screen.getByRole("button", { name: "취소" }), screen.getByRole("button", { name: "함께 조정" })];
+  expect(stay).toHaveFocus();
+  act(() => extend.focus());
+  rerender(show(18));
+  expect(extend).toHaveFocus();
+  rerender(show(25));
+  expect(stay).toHaveFocus();
 });

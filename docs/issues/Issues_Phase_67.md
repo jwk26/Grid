@@ -14,6 +14,8 @@ Carried over (`Issues_Deferred.md`):
 - Phase 65's close review found a medium defect in Task 305 after its acceptance (fixed, `4017ae4f`): `/advise 309` is recommended before Task 309 is accepted.
 Gate watch: `deepest-notice.test.tsx` ("shows on the Grid of a level 2 Node, with the focus on 확인") and `hierarchy-explorer.test.tsx` ("defines fixed geometry…"; "defines static reduced-motion parity…", Task 309 mi-7) each passed their 5 seconds once on a loaded machine (Phase 65 mi-12, closed as it is). A failure is compared with these by name, then run again alone.
 
+For the close review: Task 313's last logic fix had no review of its own (user, 2026-12-26): `moveOf` in `src/hooks/use-dnd.ts`, what happens when the account cannot be read at 함께 조정 (its commit: "fix(cards): a move is sent as its question showed it").
+
 Calendar problems found in this phase wait for the Calendar phase unless a date or other data is lost (user, 2026-12-26; Task 309).
 
 No other phase is open. Phase 66 (db) may open beside this one: no shared file in `src/` or `supabase/`; the phase that merges second takes `main`, runs `pnpm install` and reruns its full gate.
@@ -321,9 +323,9 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 ## Task 313 — Moving a card
 
 ### Current state
-- Status: Awaiting User Decision
-- Next: the user's answer on the last fix (a failed read at 함께 조정) without a third review, then the gate, the checkpoint and the prepared window
-- Open: mi-15, mi-16, mi-17 and mi-19 (fixed here, seen in the browser), mi-18, mi-20 and mi-21 (proposed for other phases)
+- Status: Implemented, awaiting acceptance
+- Next: Task 313 acceptance, with the look and the words in the prepared window (WINDOW)
+- Open: mi-15, mi-16, mi-17 and mi-19 (fixed here, seen in the browser), mi-18 and mi-20 (proposed for other phases), mi-21 (Phase 68, user)
 
 ### Log
 - Work plan:
@@ -376,3 +378,14 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Review (fixes, second): "A failed read is ignored, and the later date is written without asking" (medium, rare, fix now) → open, for the user, since it is the second review. Low → the Checkpoint: "a read already on its way is reused" (needs the server to compare), "no sign of work while the read is slow", "a quick second Enter closes the re-asked question unread", "a step back does not take the question away", "the edit window can show two dates at once" (older).
 - mi-21 [Open, proposed for Phase 68, which works on these windows] (medium, rare, older): the edit window can move its project's deadline to a later date than its question showed, when another device changed the task's date meanwhile — cause: 저장 sends the new parent with `extendParent` and no date, and reads nothing first — fix: as here.
 - Question (user): the last fix is small and its place is known: when the read at 함께 조정 fails, nothing is sent, the question closes and a toast says that the task stayed. Recommended: make it with a test and finish without a third review, against a third review of one condition.
+- Decision: that fix without a third review, noted in the header for the close review; mi-21 goes to Phase 68, in Task 318 of the plan (user, 2026-12-26). Fixed, with a test of a failed read, no connection and an account that was left.
+
+### Checkpoint
+- Changed: what a drag on a Grid shows, says and does, by pointer, touch and key (one answer for all, `drop-answer.ts`); refusals without a question; one move question as an alert; a late task's deadline question (mi-19), its new words and look in the create and edit windows too; the description of a card (mi-16); a moved card that does not grow in (mi-15); no click after a cancelled drag, on the Calendar too (mi-17); the comparison tool's `drag` step; SPEC, DESIGN_TOKENS, the plan of Phase 68, the copy table, four deferred rows.
+- Verified: the app-lane gate on the last code (5181 tests, lint 0 errors, typecheck, build, `git diff --check`); in an isolated browser at 1920×960, 1024×768 and 1024×640, by mouse, touch and key, forced colours, reduced motion, Korean and English; the Calendar's and the Ideas page's drags; three comparisons.
+- Please check: the signals by mouse and by key, the two questions, and the words that are proposals: the refusals, the move question, the spoken steps.
+- Decided without asking: the strip under the pill where both show — undo: the order in `drag-signals.tsx`; 10px in the first row — undo: `--drag-key-y-top`; both above where there is no room below; a task over Home stays silent; 새 할 일 and 새 프로젝트 for what has no title yet (shown); a wide card held over the last columns runs out of the window as it is dragged.
+- Unresolved: mi-18, mi-20, mi-21. Low, in the reviewers' words: "the focus is lost when another tab moves the card you are dragging"; "a cut title in the question leaves a gap before the next word"; "a second late task can be asked about an old project date"; "a read already on its way is reused, so the answer can be older than the press" (needs the server to compare); "no sign of work while the read is slow"; "a quick second Enter closes the re-asked question unread"; "the question outlives its Grid" after a step back; "the 'into itself' toast is almost unreachable"; "a refused 함께 조정 names only the dates"; "a touch drag cancelled by `Esc` can still leave a click"; a finished card is not described as finished.
+- Not checked: "a real screen reader"; "Safari and Firefox"; "a write that times out without any answer"; the server's own refusal of a full Grid; a real touch device; `pnpm test:db` and `pnpm check:edge`, which the phase runs at its close.
+- Lesson: a question that waits for the server's answer before it closes offers a 취소 that takes nothing back → close it as the write is sent, and test with the answer held. A test of "writes nothing" passed on drop data that no target has → break the code once for each such test. (skill) a chained commit went through with a red test → commit only behind the test's own exit code.
+- Review: work plan, stages and Finish in the Log. Finish: 1 취소 after 이동 (medium, fix now) → fixed | 2 a later date than shown (medium, fix now) → fixed in three steps, the last without a review | 3 long names (medium, fix now) → fixed.

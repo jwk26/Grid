@@ -18,6 +18,7 @@ import { readDropFacts } from "@/hooks/use-drop-answer";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { moveToastRows, toastCopy } from "@/lib/copy/feedback";
 import { pickCopy } from "@/lib/copy/resource";
+import { getConnectionMonitor } from "@/lib/db/connection";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { showToast, showToastIn } from "@/lib/feedback/toast";
 import { isCalendarDropData, isDraggedFromDay } from "@/lib/calendar-dnd";
@@ -39,9 +40,10 @@ import {
   isTriageDropData,
   type TriageDropData,
 } from "@/lib/grid-dnd";
+import { getSessionController } from "@/lib/auth/session";
 import { findNearestEmptyCell } from "@/lib/utils/bfs";
 import { isDeadlineAfter } from "@/lib/utils/deadline";
-import { isLaterThanParent } from "@/lib/utils/deadline-question";
+import { agree, isLaterThanParent, mustAsk } from "@/lib/utils/deadline-question";
 import { dropAnswer, type DropCard, type DropPlace, type DropRefusal } from "@/lib/utils/drop-answer";
 import { useLocaleStore } from "@/stores/locale-store";
 import type { Bit, Node } from "@/types";
@@ -1251,36 +1253,48 @@ export function useDnd(): {
   };
 
   /**
-   * Moves the card as the user agreed. Asked again: what was true at the drop may have changed while a question was
-   * open. A task that is due after its new project asks about that first, unless the user agreed to it (`extends`).
+   * What an answered question sends, or `null` when there is nothing to send. Judged again: what was true at the drop
+   * may have changed while the question was open. A task that is due after its new project asks about that first, and
+   * again when it is due later by now than the user agreed to.
    */
-  async function moveInto({ card, title, into }: NonNullable<PendingMove>, isAgreed: boolean) {
+  async function moveOf({ card, title, into }: NonNullable<PendingMove>, agreed: Due | null, isOpen: () => boolean): Promise<(() => Promise<void>) | null> {
     const dataStore = await getDataStore();
-    const facts = await readDropFacts(dataStore);
+    // The server moves the project's deadline to the date it has for the task, which another device may have changed:
+    // read again, so that it is the one the question showed. Not read, it is not known, and nothing is sent.
+    if (agreed) {
+      const account = getSessionController().store;
+      const epoch = account.getEpoch();
+      const read = await account.refetch();
+      if (!isOpen() || account.getEpoch() !== epoch) return null;
+      if (read !== "applied") {
+        if (getConnectionMonitor().isOffline()) showToast(toastCopy.offlineWrite);
+        else showToast(toastCopy.rolledBackMove, title);
+        return null;
+      }
+    }
+    const [facts, occupied] = await Promise.all([readDropFacts(dataStore), dataStore.getGridOccupancy(into.id)]);
+    // Taken back while this was read.
+    if (!isOpen()) return null;
     const answer = dropAnswer(card, { kind: "grid-breadcrumb-drop", targetNodeId: into.id }, facts);
     if (answer.kind === "refused") {
       tellRefusal(answer.reason, title, answer.into);
-      return;
+      return null;
     }
     const items: ReadonlyArray<Node | Bit> = card.type === "node" ? facts.nodes : facts.bits;
-    const item = items.find(({ id }) => id === card.id);
-    // Another tab has moved it there already.
-    if (answer.kind === "none" && item?.deletedAt === null && item.parentId === into.id) return;
-    const cell = answer.kind === "into" ? findNearestEmptyCell(await dataStore.getGridOccupancy(into.id), 0, 0) : null;
+    const item = items.find(({ id, deletedAt, archivedAt }) => id === card.id && deletedAt === null && archivedAt === null);
+    // The card has gone, or another tab has moved it there already.
+    if (!item || item.parentId === into.id) return null;
+    const cell = answer.kind === "into" ? findNearestEmptyCell(occupied, 0, 0) : null;
     if (!cell) {
-      // The card or the project has gone.
+      // The project has gone.
       showToast(toastCopy.rolledBackMove, title);
-      return;
+      return null;
     }
-    if (card.type === "node") {
-      await dataStore.updateNode(card.id, { parentId: into.id, ...cell });
-      return;
-    }
+    if (card.type === "node") return () => dataStore.updateNode(card.id, { parentId: into.id, ...cell });
     const parent = facts.nodes.find(({ id }) => id === into.id);
-    if (!item || !parent) return;
+    if (!parent) return null;
     // A project is not held to its parent's deadline by a move (SCHEMA Hook 2).
-    const isLate = isLaterThanParent(item, parent);
-    if (isLate && !isAgreed && item.deadline !== null && parent.deadline !== null) {
+    if (mustAsk(item, parent, agreed && agree(agreed, parent)) && item.deadline !== null && parent.deadline !== null) {
       setLateMove({
         id: card.id,
         title,
@@ -1288,38 +1302,41 @@ export function useDnd(): {
         item: { deadline: item.deadline, deadlineAllDay: item.deadlineAllDay },
         parent: { title: parent.title, deadline: parent.deadline, deadlineAllDay: parent.deadlineAllDay },
       });
-      return;
+      return null;
     }
-    await dataStore.updateBit(card.id, { parentId: parent.id, ...cell }, isLate ? { extendParent: true } : undefined);
+    const extendParent = isLaterThanParent(item, parent);
+    return () => dataStore.updateBit(card.id, { parentId: parent.id, ...cell }, extendParent ? { extendParent } : undefined);
+  }
+
+  /** Answers a question once. It closes as the move is sent, not with its answer: 취소 could not take that back. */
+  async function answerMove(question: object, move: NonNullable<PendingMove>, agreed: Due | null, close: () => void) {
+    if (answered.current === question) return;
+    answered.current = question;
+    try {
+      const send = await moveOf(move, agreed, () => answered.current === question);
+      close();
+      await send?.();
+    } catch (error) {
+      close();
+      dropReportedFailure(error);
+    }
   }
 
   const handleMoveConfirm = async () => {
-    if (!pendingMove || answered.current === pendingMove) return;
-    answered.current = pendingMove;
-    try {
-      await moveInto(pendingMove, false);
-    } catch (error) {
-      dropReportedFailure(error);
-    } finally {
-      setPendingMove((now) => (now === pendingMove ? null : now));
-    }
+    if (!pendingMove) return;
+    await answerMove(pendingMove, pendingMove, null, () => setPendingMove((now) => (now === pendingMove ? null : now)));
   };
 
   /** 함께 조정: the task moves and its new project gets its deadline, in one call. */
   const handleMoveExtend = async () => {
-    if (!lateMove || answered.current === lateMove) return;
-    answered.current = lateMove;
-    const { id, title, into } = lateMove;
-    try {
-      await moveInto({ card: { id, type: "bit" }, title, into }, true);
-    } catch (error) {
-      dropReportedFailure(error);
-    } finally {
-      setLateMove((now) => (now === lateMove ? null : now));
-    }
+    if (!lateMove) return;
+    const { id, title, into, item } = lateMove;
+    await answerMove(lateMove, { card: { id, type: "bit" }, title, into }, item, () => setLateMove((now) => (now === lateMove ? null : now)));
   };
 
   const handleMoveCancel = () => {
+    // An answer that is still being judged is taken back too.
+    answered.current = null;
     setPendingMove(null);
     setLateMove(null);
   };
