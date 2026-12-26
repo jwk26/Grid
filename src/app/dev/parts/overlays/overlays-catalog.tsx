@@ -259,6 +259,7 @@ export function OverlaysCatalog() {
         onExtend={close}
         onStay={close}
         open={open?.type === "due"}
+        title="접근성 점검"
         parent={{ title: "사이트 개편", deadline: new Date(2026, 10, 15).getTime(), deadlineAllDay: true }}
       />
     </div>

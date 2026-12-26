@@ -2287,7 +2287,7 @@
 
   [data-part="due-question"] dt {
     min-width: 0;
-    color: hsl(var(--muted-foreground));
+    color: hsl(var(--body-fg));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2303,9 +2303,20 @@
     flex: none;
   }
 
+  /* A long name is cut in the sentences too, with what follows it on the same line. */
+  [data-part="due-question"] > p > strong {
+    display: inline-block;
+    max-width: 60%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+
+  /* Its date of today steps back as a past value: the one after the arrow is what the button makes of it. */
   [data-part="due-question"] [data-kind="parent"] > dd {
-    text-decoration: underline dashed 1px;
-    text-underline-offset: 3px;
+    color: hsl(var(--past-value));
+    font-weight: 400;
   }
 
   [data-part="tag"] {

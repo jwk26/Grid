@@ -415,6 +415,7 @@
   --parent-box-padding: 4px;
   --parent-foot-height: 33px;
   --due-box-margin: 12px; --due-box-padding: 10px 12px; /* probe create/due-conflict (Task 304) */
+  --past-value: 52.5 3.5% 44.7%; /* #76756e, 4.6:1 on white (user, 2026-12-26) */
   --tag-height: 19px; --tag-padding: 0 6px;
   --icon-button-height: 40px;
   --icon-button-gap: 9px;

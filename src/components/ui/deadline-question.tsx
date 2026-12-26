@@ -1,7 +1,7 @@
 "use client";
 
 import { isSameDay } from "date-fns";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,8 +15,8 @@ import {
 import { useScreenLanguage } from "@/components/layout/redrawn-screen";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
 import { ITEM_WINDOW_COPY, type ItemWindowCopy } from "@/lib/copy/item-window";
-import { fill, pickCopy } from "@/lib/copy/resource";
-import { formatFullDate, formatFullDateTime, renderDateTime } from "@/lib/locale/format-date";
+import { pickCopy } from "@/lib/copy/resource";
+import { formatFullDate, formatFullDateTime, formatTime, renderDateTime } from "@/lib/locale/format-date";
 import type { Language } from "@/lib/locale/language";
 import { swallowSecondPress } from "@/lib/press";
 
@@ -25,6 +25,8 @@ type Due = { deadline: number; deadlineAllDay: boolean };
 type DeadlineQuestionProps = {
   open: boolean;
   kind: "node" | "bit";
+  /** The item's title as it is typed now. */
+  title: string;
   /** Both `null` only while it is closed. */
   item: Due | null;
   parent: (Due & { title: string }) | null;
@@ -42,11 +44,27 @@ function dueTexts(item: Due, parent: Due, copy: ItemWindowCopy, language: Langua
   });
 }
 
+/** What the project's date becomes, after the arrow: on the same day only what changes. */
+function newDueText(item: Due, parent: Due, copy: ItemWindowCopy, language: Language) {
+  if (!isSameDay(item.deadline, parent.deadline)) return formatFullDate(item.deadline, language);
+  return item.deadlineAllDay ? copy.allDay : formatTime(item.deadline, language);
+}
+
+/** A sentence with the names standing out in it, each on its slot; a long one is cut (`parts.css`). */
+function WithNames({ text, names }: { text: string; names: readonly string[] }) {
+  return text.split(/\{(?:이름|name)\}/).map((part, index) => (
+    <Fragment key={index}>
+      {index > 0 ? <strong>{names[index - 1]}</strong> : null}
+      {part}
+    </Fragment>
+  ));
+}
+
 /** Held on, the key that answered would act on what gets the focus. */
 const dropAnswerRepeats = (event: KeyboardEvent) => dropKeyRepeats(event, (key) => key === "Enter" || key === " " || key === "Escape");
 
 /** The question about a deadline later than the parent's (SPEC Create and edit windows). Its caller gives the focus back. */
-export function DeadlineQuestion({ open, kind, item, parent, onStay, onExtend }: DeadlineQuestionProps) {
+export function DeadlineQuestion({ open, kind, title, item, parent, onStay, onExtend }: DeadlineQuestionProps) {
   const language = useScreenLanguage();
   const copy = pickCopy(ITEM_WINDOW_COPY, language);
   // Opened again while it still fades out, it does not take the focus by itself.
@@ -55,18 +73,18 @@ export function DeadlineQuestion({ open, kind, item, parent, onStay, onExtend }:
     if (open) stayRef.current?.focus();
   }, [open]);
   // It draws its last values while it fades out (Phase 60 mi-24).
-  const [last, setLast] = useState({ itemName: "", parentName: "", itemDue: "", parentDue: "" });
+  const [last, setLast] = useState({ itemName: "", parentName: "", itemDue: "", parentDue: "", newDue: "" });
   if (open && item !== null && parent !== null) {
     const [itemDue, parentDue] = dueTexts(item, parent, copy, language);
     const now = {
-      itemName: kind === "node" ? copy.thisProject : copy.thisTask,
-      parentName: fill(copy.parentNamed, { 이름: parent.title, name: parent.title }),
+      itemName: title.trim() || (kind === "node" ? copy.untitledProject : copy.untitledTask),
+      parentName: parent.title,
       itemDue,
       parentDue,
+      newDue: newDueText(item, parent, copy, language),
     };
     if (Object.entries(now).some(([key, text]) => last[key as keyof typeof last] !== text)) setLast(now);
   }
-  const [before, after] = copy.laterThanParent.split(/\{(?:날짜|date)\}/);
 
   return (
     <AlertDialog open={open} onOpenChange={(isOpen) => !isOpen && onStay()}>
@@ -84,9 +102,7 @@ export function DeadlineQuestion({ open, kind, item, parent, onStay, onExtend }:
           <AlertDialogDescription asChild>
             <div data-part="due-question">
               <p>
-                {before}
-                <strong>{last.parentDue}</strong>
-                {after}
+                <WithNames names={[last.itemName, last.parentName]} text={copy.laterThanParent} />
               </p>
               <dl>
                 <div>
@@ -95,10 +111,15 @@ export function DeadlineQuestion({ open, kind, item, parent, onStay, onExtend }:
                 </div>
                 <div data-kind="parent">
                   <dt>{last.parentName}</dt>
-                  <dd>{last.parentDue}</dd>
+                  {/* What the button makes of it: the date of the item. */}
+                  <dd>
+                    <s>{last.parentDue}</s> → <strong>{last.newDue}</strong>
+                  </dd>
                 </div>
               </dl>
-              <p>{copy.askExtend}</p>
+              <p>
+                <WithNames names={[last.parentName]} text={copy.askExtend} />
+              </p>
             </div>
           </AlertDialogDescription>
         </AlertDialogHeader>

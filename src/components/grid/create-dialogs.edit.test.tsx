@@ -323,7 +323,7 @@ describe("an item that changes in another tab", () => {
 });
 
 describe("the parent's deadline", () => {
-  const LATER = "상위 마감일 늦추기";
+  const LATER = "함께 조정";
   it("is asked about when the date is changed, and moved in the same save", async () => {
     await editTask();
     await press("일주일 뒤");
@@ -357,7 +357,7 @@ describe("the parent's deadline", () => {
     await editTask();
     await change(() => (world.bits.milk = { ...milk, ...day(20), version: milk.version + 1 }));
     await parentTo("여행");
-    expect(within(question()!).getAllByRole("definition").map(({ textContent }) => textContent)).toEqual(["2026년 11월 20일", "2026년 11월 18일"]);
+    expect(within(question()!).getAllByRole("definition").map(({ textContent }) => textContent)).toEqual(["2026년 11월 20일", "2026년 11월 18일 → 2026년 11월 20일"]);
     await answer(LATER);
     await press("저장");
     expect(sent()).toEqual([{ kind: "bit", id: "milk", changes: { parentId: "trip" }, extendParent: true }]);
