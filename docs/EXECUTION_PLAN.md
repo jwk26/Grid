@@ -1734,7 +1734,7 @@ a date on each step, and the window that asks what to pull along when a deadline
   added, dated and deleted, a project's date moved before a test task's with 함께 조정 and back, the test items
   sent to Trash, no console error.
 
-### Task 315: [ ] The task window
+### Task 315: [x] The task window
 
 **Files and actions:**
 - `src/components/bit-detail/bit-detail-popup.tsx`, `chunk-pool.tsx`, `chunk-item.tsx` and tests, `src/app/parts.css`:
