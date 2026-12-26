@@ -19,6 +19,11 @@ Local Supabase: the hold file `/tmp/griddo-local-supabase.hold` is not needed wh
 Next.js: the installed 16.5.1 is outside the range of every advisory read on 2026-12-26 (none published after 2026-11-19), so Phase 59 is not created.
 Workflow hold: #28 run-task: a check of a defect that only the browser shows ends as a throw-away script — open since 2026-12-26 — if this phase gives the project browser tests: the check of such a defect stays there as a test
 
+Unattended run (user, 2026-12-27): Task 320, then 321 (this ledger holds the choices of Task 321)
+
+| Task | Choice | Where to see it | Undo |
+|---|---|---|---|
+
 Drift check (2026-12-26, `origin/main` `fdcc5e3f`): the main files, hooks, store options, copy rows, seed items and board scenes that the tasks name exist, and the code behaves as the plan describes where it was read. Two plan fixes (user, 2026-12-26): Task 317 and the register name `date-first-deadline-picker.tsx`, whose older form writes a time at each digit and opens on today's month; "Next Numbers" counts Phase 67 (187 tasks, 37 archives). The board checkouts are clean: `/Users/jwk/Documents/grid-final-board` at `d32fc5f`, `/Users/jwk/Documents/grid-final-board-bundle-5` at `3aabf08` (the proposals).
 Local config: `.env.local` copied from the integration worktree (values not printed). Against `.env.local.example` it lacks `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, both optional, as in the integration worktree.
 
@@ -86,10 +91,26 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 321 — One date button, suggested times, and the priority's colour
 
 ### Current state
-- Status: Planned
-- Next: `/run-task 321` in a new session
+- Status: In Progress
+- Next: Stage 1, once Task 320 is done and the hold file is gone (night order)
 - Open: none
 
 ### Log
 - The path beside the Grid can use the same part: `breadcrumb-deadline.tsx` is the older form's only caller, but for the parts catalog, and the part speaks English outside a redrawn screen. So the older form goes in this task.
 - Decision: the amended plan and the seven points proposed with it (user, 2026-12-27); flow review `docs/reviews/phase-68-amendment-flow-review.md`.
+- Work plan:
+  - **Suggestions** (new `src/lib/utils/suggested-dates.ts`): rows with their days from one "now", the first of two on one day. The list keeps the rows it opened with, over midnight too.
+  - **The row** (`date-first-deadline-picker.tsx`): one form; the older one goes. The date's small window has two faces, list and calendar, and goes back to the list on opening. New `suggestion-rows.tsx` for days and times: a `role="menu"` without the menu surface, `menuitemradio` with `aria-checked`, 달력에서 고르기… a `menuitem`; one Tab stop, `↑` `↓` `Home` `End`; the menu part's rows by CSS; the mark also shows in forced colours. The times stand outside the wrapper whose `Enter` closes.
+  - **A suggested time**: one write; in the create window one question, back to before the first digit.
+  - **Place** (`date-picker-place.ts`): by each small window's own height and width, the list at most 234px wide; both follow a folding title. With no room on either side: the compact height, then a scroll inside, never over the title.
+  - **The path** (`breadcrumb-deadline.tsx`): a typed time waits for the press (`usePressOver`) and stays a draft until written or cancelled; leaving the Grid writes it without a question, also while its check runs or its question is open. A later choice wins. A choice equal to what is stored writes and asks nothing. A deadline that goes away also ends the open state, the draft, a running check and the question. A project that is gone gets no write. After the question the focus goes to the chip, after a clear to the Grid.
+  - **Priority** (`choice.tsx`, `item-window.tsx`, `parts.css`): the chosen option shares the task window's colours, only outside forced colours; 없음 stays.
+  - **Also:** both catalogs (`copy-section.tsx` too), copy resources and `ko-copy.tsv`, `grid.json` (`task-due-quick`, `item-pill`), `parts.json`, the maps' README, SPEC, DESIGN_TOKENS, Phase 65 mi-1 in `Issues_Deferred.md`.
+  - **Stages.**
+    1. Suggestions, row, place, the three owners; failing tests first; `expert`, medium. User looks at or decides: none.
+    2. Look, priority, copy, catalogs, maps, documents, the drawing. User looks at or decides, at Finish: the list and the times, the new words, the priority's colour, yes or no to colours on the Grid's cards.
+  - **The drawing:** styles laid over a real Grid full of tasks, today's beside coloured, 1920×960 and 1024×768 = 2 pairs, on a local page outside Git.
+  - **Verify:** the plan's list. By real browser: leaving with a typed time by a press on Home, an ancestor and a card, by mouse and touch; places at the four sizes, with a three-line and an over-long title; a press outside both small windows and on the chip; `Tab`, `Esc`, held keys, focus after each closing, requests counted; a project trashed elsewhere while a time is typed. Two tests that lose their subject are rewritten. Comparison: 4 judged; the other 8 changed `create-*` scenes and the 2 of `parts.json` once. Every use of the database holds the file and seeds anew. Full gate; `expert`, high, at Finish.
+  - **Learnings:** React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
+- Review (work plan): 5 fix now, all taken into the plan (a typed time lost as the Grid is left by a press; the priority's mark in forced colours; the path's question coming back by itself; the same date asked or written again; the rows' roles and mark). Of the notes all taken but one, for Task 316: at 1024 a step near the bottom has no room for the list below or beside, so its place needs "above".
+- Decision: go-ahead on the work plan as revised after the `expert` review, without showing it again; the task stops only where it must leave what the plan settles (user, 2026-12-27).
