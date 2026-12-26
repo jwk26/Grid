@@ -1976,7 +1976,7 @@ Calendar, the Ideas page and today's cards before and after in the agent's isola
 
 **Commit message:** `feat(cards): two urgency levels by calendar day, progress and steps counted once`.
 
-### Task 311: [ ] The Grid's ground and the project card
+### Task 311: [x] The Grid's ground and the project card
 
 **Files and actions:**
 - `src/app/globals.css`, `src/app/parts.css`, `src/components/grid/grid-cell.tsx`, `grid-view.tsx` and

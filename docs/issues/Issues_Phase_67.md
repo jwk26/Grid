@@ -27,16 +27,16 @@ Local config: `.env.local` copied from the integration worktree (values not prin
 Baseline gate (2026-12-26, `origin/main` `a30ac228`, app lane): `git diff --check` pass; `pnpm test` 4917 passed (259 files); `pnpm lint` 0 errors, 4 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files). `pnpm test:db` left out: the app lane runs it only at its close (CLAUDE.md, Local Supabase).
 
 Unattended run (user, 2026-12-26): Tasks 308, 314, 310, then 311
-Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-night (Task 311, can be thrown away)
+Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-night (Task 311, accepted and brought into phase-67/cards by `--ff-only`, 2026-12-26; `/end-phase` removes both)
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
 | 314 | [accepted, user, 2026-12-26] The end of the quick-add field where the caret stands does not fade, the left end included: the fade hid the caret | Home, an empty cell, a long title, then the arrow keys | `caretOf` and its two uses in `quick-add-field.tsx`, one clause in SPEC |
 | 310 | No [proposal]. After its last review, without one of their own: a read counter in `use-global-urgency.test.ts`, one SPEC sentence, one line each in Tasks 311 and 312 of the plan | the last commit of Task 310 | revert that commit |
-| 311 | [proposal] In a cell too low for the whole card (windows about 840 to 955px high) the drawing gets smaller and the text keeps its size; the board has no such size | Home at 1920×880 | `project-card-drawing` in `parts.css` |
-| 311 | [proposal] The progress and a plain date in the decided darker grey (`DP-VIS-01` 6), not the board's | Home, under each title | `--muted-foreground` in the two rules of `parts.css` |
-| 311 | [proposal] On the Ideas page's maps a project card takes the drawing, the mark and the aging, but no progress and no finished look | the Ideas page, Grid Explorer | `node-card.tsx` |
-| 311 | [proposal] On a small card the `…` stands on the Grid's colour over the end of the mark | Home at 1024×768, the pointer on 팀 워크숍 | `--more-ground` in `globals.css` |
+| 311 | [accepted, user, 2026-12-26] In a cell too low for the whole card (windows about 840 to 955px high) the drawing gets smaller and the text keeps its size; the board has no such size | Home at 1920×880 | `project-card-drawing` in `parts.css` |
+| 311 | [accepted, user, 2026-12-26] The progress and a plain date in the decided darker grey (`DP-VIS-01` 6), not the board's | Home, under each title | `--muted-foreground` in the two rules of `parts.css` |
+| 311 | [accepted, user, 2026-12-26] On the Ideas page's maps a project card takes the drawing, the mark and the aging, but no progress and no finished look | the Ideas page, Grid Explorer | `node-card.tsx` |
+| 311 | [accepted, user, 2026-12-26] On a small card the `…` stands on the Grid's colour over the end of the mark | Home at 1024×768, the pointer on 팀 워크숍 | `--more-ground` in `globals.css` |
 
 ## Task 309 — The comparison maps' days, and a project on Home with a deadline
 
@@ -204,8 +204,8 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 ## Task 311 — The Grid's ground and the project card
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 311 acceptance (first Task 310's; then merge `phase-67/cards` into this branch, run the gate again and prepare the user's window)
+- Status: Accepted
+- Next: Task 312
 - Open: mi-12 and mi-14 (for Task 312), mi-15 and mi-16 (proposed for Task 313)
 
 ### Log
@@ -238,6 +238,8 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Verified on screen: 4 comparisons and the plan's list, on a guest whose snapshot was altered on its way for the finished, overdue and midnight states.
 - mi-15 [Open, proposed for Task 313] (low, older): a moved card shrinks at its origin and grows in at its target, though it is not new — cause: each cell has its own `AnimatePresence` in `grid-view.tsx` — fix: with the new look of a drag.
 - mi-16 [Open, proposed for Task 313] (low): a screen reader hears a project card's title alone, neither 4/18 nor 마감지남 — cause: SPEC makes the title the name of the stop, and the button's content is hidden by it — fix: a description of the stop, with Task 313's spoken words.
+- Merged `phase-67/cards` (Tasks 310 and 314 accepted); the gate again: 5054 tests, lint 0 errors, typecheck, build, `git diff --check`.
+- Decision: Task 311 accepted with its four proposals, without the user's look at the screen; its cards are seen beside Task 312's at that task's stage (user, 2026-12-26). It counts as no user visual judgment.
 
 ### Checkpoint
 - Changed: the Grid's frame, lines and crosses; the project card on Home and in a project, in three sizes; the project card of the Ideas page's maps (drawing, mark, aging); the tooltip of a cut title, one part for both; the Grid in the device language; the opening of a Grid (two blinks, no growing in); SPEC, DESIGN_TOKENS, three deferred rows, the comparison map.
