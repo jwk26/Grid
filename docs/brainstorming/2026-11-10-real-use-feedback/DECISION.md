@@ -1317,7 +1317,8 @@ answer to that review; "ok"):**
   - The one local Supabase is held not only while a window waits for the user but
     also during Phase 64's own browser checks and its reviews (user, 2026-12-24).
 - **A deadline later than the parent's is one question and one save.** The
-  windows ask 상위 프로젝트의 마감일도 함께 늦출까요?, and the item and its parent's
+  windows ask 상위 프로젝트의 마감일도 함께 늦출까요? (**words replaced (user, 2026-12-26):**
+  SPEC "A deadline later than the parent's"), and the item and its parent's
   deadline are saved together or not at all. Not chosen: two requests, whose
   second can fail and leave only the parent changed.
   - The question also comes for a project, made or edited in these windows; until
@@ -1472,7 +1473,7 @@ answers given before it, what was chosen on the proposals, the session's three q
   Hook 2 described.
 - **Moving a deadline earlier asks once about what is then later inside**, in one window
   with a list, a check on every row and two buttons, "{이름}만 당기기" and "함께 당기기"
-  (words and look: "Chosen on the proposals" below).
+  (words and look: "Chosen on the proposals" below; the buttons' words are replaced there).
   - It comes only when something inside is later than the new date, also when a deadline
     is set for the first time. Moving a deadline later asks nothing.
   - It lists what is inside **down to the last level**, each level one step further in:
@@ -1532,10 +1533,15 @@ answers given before it, what was chosen on the proposals, the session's three q
     everything checked at first; a row 모두 on top when the list is long, and the list
     scrolls. "함께 당기기" has the focus and cannot be pressed when nothing is checked. Not
     chosen: pulling without asking, a red date in the heading.
+    **Replaced (user, 2026-12-26, on rendered pages, Phase 67 Task 313):** 조정 in place of
+    당기기 and 늦추기: "{이름} 마감일이 {날짜}로 조정돼요.", "{이름}만 조정", "함께 조정"; the items by
+    their titles, "마감일보다 늦은 **{이름}** 외 {n}개가 있어요.", without the groups' headings; the
+    old date of a checked row struck through in a lighter grey. The rest stands.
   - **Steps in the pulling window** (`#/options/b5-pull-steps`): a later step stands right
     under its task, joined by a line from the task's check, inside a sub-project too.
     "마감일보다 늦은 **할 일 {n}개**, **단계 {n}개**, **하위 프로젝트 {n}개**가 있어요." For a task's own
-    deadline the same window lists its later steps alone, in the group 단계. A third level
+    deadline the same window lists its later steps alone, in the group 단계. (The sentence and
+    the heading **replaced (user, 2026-12-26)** as above.) A third level
     of projects takes the same line one step further in; it is not drawn (user).
   - **A step's date** (`#/options/b5-step-a`, A, under the title): a step without a date has
     one calendar button at the right end of its row, before the reorder button; a step with

@@ -2103,6 +2103,10 @@ comparisons; the user's stage judgment.
 - A project, or a segment of the path, that cannot take the card asks nothing: the card goes back and a toast says
   why: the full Grid, the move into itself or the move below the deepest level, all three in the device language, in
   words set at the stage (user, 2026-12-26).
+- A task due after the project it is moved into (this phase's mi-19; user, 2026-12-26): once the move is confirmed the
+  question of the edit window asks (`deadline-question.tsx`), and 함께 조정 sends the move with `extendParent`. The
+  question gets its new words and look here, for the create and edit windows too: 할일창-1, 할일창-2, 할일창-11,
+  할일창-13, 만들기-111; 할일창-3 and 만들기-37 go.
 - The signals: the faint origin, the target, the origin as the target when the card is back over it, without
   the card's shadow; a project that takes the card with 안으로 옮기기, one that cannot without it; a task's cell with 할 일이 있는 칸이에요;
   a cell that a wide card only covers as the empty cell it is.
@@ -2227,7 +2231,7 @@ a date on each step, and the window that asks what to pull along when a deadline
 - **Kept differences**, known before the first comparison: `이번 주` is 일주일 뒤; a `×` on the date and one on the time
   in place of the row's last one; the title of the scenes in one line; the page behind the window.
 - **Production:** no migration, so the merge is the deploy. After it, a short check signed in: a task opened, a step
-  added, dated and deleted, a project's date moved before a test task's with 함께 당기기 and back, the test items
+  added, dated and deleted, a project's date moved before a test task's with 함께 조정 and back, the test items
   sent to Trash, no console error.
 
 ### Task 315: [ ] The task window
@@ -2292,7 +2296,7 @@ and after; the comparison tool on the 5 comparisons; the user's stage judgment.
 
 **Files and actions:**
 - `bit-detail-popup.tsx` and tests: a date or a finished time later than the parent's asks with the deadline question of
-  Phase 65; 취소 or `Esc` brings the old date back, 상위 마감일 늦추기 saves both in one `updateBit`; the older modal leaves
+  Phase 65; 취소 or `Esc` brings the old date back, 함께 조정 saves both in one `updateBit`; the older modal leaves
   this window (Phase 57 mi-9, Phase 60 mi-24, their part) and stays for the Calendar and, until Task 317, the path.
 - `chunk-item.tsx`, `chunk-pool.tsx`, `src/hooks/use-chunk-actions.ts` and tests: a step's date (SPEC Bit Detail Popup, "A
   step's date and time"; proposal `b5-step-a`): the calendar button at the end of a row without one, none on a finished
@@ -2358,7 +2362,7 @@ create and edit windows before and after; the comparison tool on the 3 compariso
 - `src/hooks/use-node-actions.ts`, `use-bit-detail-actions.ts`: the store's `pull` option passed on;
   `getChildDeadlineConflicts` goes with its last caller, in `src/lib/db/` too (a read; no method is added).
   `deadline-conflict-modal.tsx` stays for the Calendar.
-- Copy: 할일창-43 to 할일창-58, 공통-39, 공통-27; a new row for the icon alone, 마감일 추가 / Add due date.
+- Copy: 할일창-43 to 할일창-45, 할일창-47 to 할일창-53, 공통-27; a new row for the icon alone, 마감일 추가 / Add due date.
 
 **Dependencies:** Task 316.
 
@@ -2367,14 +2371,14 @@ SCHEMA Hook 2, scenario 2; real-use DECISION "Visual stage bundle 5"; PLANNING_S
 answer).
 
 **Visual reference:** none on the board. By eye: proposal `#/options/b5-pull` (its four states), `#/options/b5-pull-steps`
-(both). Not drawn, shown at the stage: a third level of projects, one step further in by the same line.
+(both), but with SPEC's words, no headings over the groups and the old dates struck through (user, 2026-12-26). Not drawn, shown at the stage: a third level of projects, one step further in by the same line.
 Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC The pulling window.
 
 **Observable acceptance** (이사 of the seed is due in 14 days, 짐 싸기 in it in 6, with tasks in 4 and 6; the agent first adds
 인터넷 설치 기사 방문 in 10 days at 15:00 and gives 우편물 전송 신청 a date in 12 days and a step in 11): 이사 moved beside the path
 to 3 days from now lists three tasks (기존 인터넷 해지, due in 14 days, is the third), the step, 짐 싸기 and its two tasks, all
-checked, and says 할 일 5개, 단계 1개, 하위 프로젝트 1개; `Enter` moves them all in one request, 인터넷 설치 기사 방문 to 15:00 on that
-day; the same with that row unchecked leaves it in 10 days; 이사만 당기기 moves the project
+checked, and says the first one's title and 외 6개; `Enter` moves them all in one request, 인터넷 설치 기사 방문 to 15:00 on that
+day; the same with that row unchecked leaves it in 10 days; 이사만 조정 moves the project
 alone; its deadline cleared, the calendar icon stays in its place and sets one again; `Esc` leaves every date; 홈페이지 문구 쓰기 moved before two of its steps lists those two in its own window; a later date,
 and an earlier one with nothing later inside, asks nothing; with 이사 all day on that day, 14 typed as its hour beside the path
 asks once, when the time window closes, about what is later than 14:00, the task of 15:00 among it, and never about
@@ -2422,7 +2426,7 @@ SCHEMA Hook 2; real-use DECISION "Visual stage bundle 5"; PLANNING_STANDARD §6 
 
 **Visual reference:** none; the window of Task 317 over the edit window, which has no scene.
 
-**Observable acceptance:** in 프로젝트 수정 of 이사 a new title and a date in 3 days bring the window; 함께 당기기 closes it and writes
+**Observable acceptance:** in 프로젝트 수정 of 이사 a new title and a date in 3 days bring the window; 함께 조정 closes it and writes
 nothing; 저장 writes the title, the date and what was checked in one request; another date before 저장 asks again; `Esc` in the
 window brings the old date back and leaves the new title; closing the edit window with 버리기 leaves every date; in 할 일 수정 a task
 moved before its steps lists them.

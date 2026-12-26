@@ -59,6 +59,12 @@ compared, their colours and sizes are. What stays listed without being a fault: 
 and the place of what stands beside it, today dimmed on a month's last day or, when the 1st is a
 Sunday, not drawn, and the height of a month of six weeks.
 
+The question in `create-due-conflict` differs from the board by decision (user, 2026-12-26, Phase 67
+Task 313): both items by their titles, in the first sentence, the rows and the last one, where the
+board has 이 할 일 and (상위); the project's old date in a lighter grey and struck through, with an
+arrow to the new date, where the board underlines it; and the button 함께 조정. The scene's entries
+pair the window behind the question, not the question, so this shows in its pictures alone.
+
 Labels in English: `main` has few fixed slots yet, so some selectors and the sidebar `keyMap` use
 its English `aria-label`s and button text (`Add item`, `New Bit`, `Bit title` …). A task that moves
 those strings into the Korean resources (Task 280 and later) updates this map in the same commit;

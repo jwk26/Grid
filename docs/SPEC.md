@@ -738,6 +738,12 @@ the deadline.
   full, the move would go into itself or below the deepest level), shows no target: a drop
   there asks nothing, the card goes back, and a toast says why. Until Phase 67 it asks first
   and fails after.
+- **A task that is due after the project** it is moved into (user, 2026-12-26) can go in. Once
+  the move is confirmed, [the question about the parent's
+  deadline](#create-and-edit-windows-modal--not-a-route-from-phase-65) asks, as in the edit
+  window: 함께 조정 moves the task and the project's deadline in one call, 취소 leaves both as
+  they were. Until Phase 67 such a move was sent and came back without a reason. A moved
+  project is not held to the deadline of the new one (SCHEMA Hook 2).
 - **By keyboard** origin and target look the same, the card is lifted further aside so
   that the target can be seen, and a strip under it names the keys: ← ↑ ↓ → 옮기기 · Space
   놓기 · Esc 취소. It follows the card and stands above it on the last row.
@@ -1033,7 +1039,7 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   뒤 · the date · the time, a `×` on each of the last two, another day keeps the time, and
   the calendar opens on the month of the date that is set. Here every choice is saved at
   once, a time when its small window closes and not at each digit. Later than the parent's,
-  it asks the deadline question of those windows, and 상위 마감일 늦추기 saves both in one
+  it asks the deadline question of those windows, and 함께 조정 saves both in one
   call; earlier than some step's, it asks through [the pulling
   window](#the-pulling-window-from-phase-68).
 - **A step's date and time** (user, 2026-11-26 and 2026-12-25; proposal
@@ -1046,8 +1052,8 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   - Later than the task's deadline, it asks whether to move that too, a time once its window
     closes, and yes saves both in one call, as a drop on the Calendar does; 취소 takes back
     what was chosen. For a task without a deadline it asks nothing. The question is the
-    deadline question's part with its own words, set at its stage (a draft: 할 일의 마감일도
-    함께 늦출까요? · 취소 · 할 일 마감일 늦추기).
+    deadline question's part with its own words, set at its stage (a draft: {이름}의 마감일도
+    함께 조정할까요? · 취소 · 함께 조정).
   - A date that passes the project's deadline too cannot be saved (SCHEMA Hook 2, scenario
     3): nothing is asked and nothing is sent, and a line under the step says why, its words
     set at the stage (user, 2026-12-25).
@@ -1377,10 +1383,12 @@ description stays in the task window until Phase 68, which takes it off the scre
 
 **A deadline later than the parent's** (SCHEMA Hook 2). When a date, a time or a
 parent is chosen, or a time cleared, that makes the item later than its parent, a question names both
-dates, with their times (or 종일) when the day is the same, and asks 상위 프로젝트의 마감일도 함께 늦출까요?. 취소, which has the focus, takes
-back what was just chosen; 상위 마감일 늦추기 keeps it. Nothing is written then:
+by their titles with their dates, with their times (or 종일) when the day is the same, and asks {이름}의 마감일도 함께 조정할까요?.
+The project's row shows what comes of it: its date struck through, an arrow and the item's date, on the same day its time alone.
+An item without a title yet is 새 할 일 or 새 프로젝트, and a long title is cut (user, 2026-12-26). 취소, which has the focus, takes
+back what was just chosen; 함께 조정 keeps it. Nothing is written then:
 만들기 or 저장 writes the item and the parent's deadline in one call. When the question
-comes at 만들기 or 저장 itself, 상위 마감일 늦추기 goes on with that save, and 취소 only
+comes at 만들기 or 저장 itself, 함께 조정 goes on with that save, and 취소 only
 returns to the window (user, 2026-12-25). A time asks once it is
 finished, when its small window closes, not while it is typed. If the choice
 changes so that it fits, the parent is left alone; if it goes further, the question
@@ -1471,27 +1479,29 @@ Calendar does not ask until its phase.
   right under it; then the sub-projects with what is later in them, down to the last level.
   For a task's own deadline it lists its later steps alone. Left out: what is finished, what is early enough, what has no date, and
   everything inside a sub-project, or a step of a task, that has no deadline itself.
-- **Words.** "{이름} 마감일이 {날짜}로 당겨져요." and under it how many of each kind are later,
-  at every level together: "마감일보다 늦은 할 일 {n}개와 하위 프로젝트 {n}개가 있어요.", with steps
-  "마감일보다 늦은 할 일 {n}개, 단계 {n}개, 하위 프로젝트 {n}개가 있어요.", naming only the kinds that
-  are there. On the same day the heading names the time too, and its particle follows what
+- **Words.** "{이름} 마감일이 {날짜}로 조정돼요." and under it the first row's title and how many
+  more are later, at every level together: "마감일보다 늦은 {이름} 외 {n}개가 있어요.", alone
+  "마감일보다 늦은 {이름}이(가) 있어요.". No kind is named, here or over the rows: a project has its
+  icon, a step stands under its task, and a line parts the tasks from the sub-projects (user,
+  2026-12-26). On the same day the heading names the time too, and its particle follows what
   is read: 16일로, 오후 1시로, 오후 3:30으로.
-- **Rows.** Every row is checked at first and says "11월 22일 → 11월 16일"; unchecked, "11월
+- **Rows.** Every row is checked at first and says "11월 22일 → 11월 16일", the old date struck through
+  (user, 2026-12-26); unchecked, "11월
   20일 그대로". Unchecking a row unchecks what is inside it, which cannot be pressed then.
   When the list is long it scrolls inside the window with the cue, under a row 모두 that
   checks and unchecks everything.
 - **The new date of a row** is the new day with the row's own time, or all day when it was
   all day; when that is later than the deadline right above it, that deadline's own time
   (user, 2026-12-25).
-- **Answers.** "함께 당기기" has the focus and pulls what is checked; it cannot be pressed
-  when nothing is. "{이름}만 당기기" changes the item alone. `×` and `Esc` give up the change
-  of the date. `Space` changes a row, `Enter` on a row answers 함께 당기기, and `Tab` stays in
+- **Answers.** "함께 조정" has the focus and pulls what is checked; it cannot be pressed
+  when nothing is. "{이름}만 조정" changes the item alone. `×` and `Esc` give up the change
+  of the date. `Space` changes a row, `Enter` on a row answers 함께 조정, and `Tab` stays in
   the window.
 - **Saving.** One call for the item and everything pulled, shown at once and rolled back
   together ([Write feel](#write-feel) group 1). In an edit window the answer is kept until
   저장 and lapses when the date is changed again. When 저장 or `⌘Enter` comes before the
   question could (a time whose small window that press closes), the question comes then:
-  함께 당기기 and {이름}만 당기기 go on with that save, `×` and `Esc` take the date back and save
+  함께 조정 and {이름}만 조정 go on with that save, `×` and `Esc` take the date back and save
   nothing. An answer with something checked is a change of its own, also when another tab
   has given the item the same date meanwhile. What another tab moved, finished or
   deleted meanwhile is left as it is. The list stays as it was when the window opened; the
@@ -3001,8 +3011,8 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Refusal line, the account limit (idea window from Phase 64, create window from Phase 65; it does not repeat the title, which stands in its field) | a task: 할 일이 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-92); a project: 프로젝트가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-93); an idea: 할 일과 아이디어가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-94) |
 | Refusal line, the other reasons (the same windows and, from Phase 65, the edit window) | not known whether it was saved: 알림-16; the chosen parent went away meanwhile: 이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요. (만들기-95), and for a project, which has no parent to choose, 이곳에는 프로젝트를 만들 수 없어요. (만들기-110; user, 2026-12-25); any other failure: a create 만들지 못했어요. 다시 시도해 주세요. (만들기-96), an edit or an idea 저장하지 못했어요. 다시 시도해 주세요. (만들기-97) |
 | Question before text is lost, a create (idea window from Phase 64, create window from Phase 65) | 이 할 일을 버릴까요? (만들기-6), 이 프로젝트를 버릴까요? (만들기-98) or 이 아이디어를 버릴까요? (만들기-99); 적은 내용은 사라져요 (만들기-38); 취소 (공통-27, has the focus), 지우기 (만들기-40) |
-| Question about the parent's deadline (create window from Phase 65, edits from Task 305) | 마감일 충돌 (할일창-10); 마감일이 상위 프로젝트의 마감({날짜})보다 늦게 설정되어 있어요 (할일창-1), the date with its time or 종일 (만들기-20) when both are on one day; 이 할 일 (할일창-2) or 이 프로젝트 (만들기-111) and {이름} (상위) (할일창-3) with their dates; 상위 프로젝트의 마감일도 함께 늦출까요? (할일창-11); 취소 (할일창-12, has the focus), 상위 마감일 늦추기 (할일창-13) |
-| The pulling window (from Phase 68) | {이름} 마감일이 {날짜}로 당겨져요. (할일창-43); 마감일보다 늦은 할 일 {n}개와 하위 프로젝트 {n}개가 있어요. (할일창-44), one kind alone 할일창-45 or 할일창-46, with steps 할일창-54 to 할일창-56; the groups 할 일 (공통-39), 하위 프로젝트 (할일창-57) and 단계 (할일창-58); the rows 할일창-47 and 할일창-48; 모두 (할일창-49) with {n}개 가운데 {n}개 (할일창-50); {이름}만 당기기 (할일창-51), 함께 당기기 (할일창-52, has the focus); `×` 마감일 바꾸기 그만두기 (할일창-53) |
+| Question about the parent's deadline (create window from Phase 65, edits from Task 305) | 마감일 충돌 (할일창-10); {이름}의 마감일이 {이름}보다 늦어요. (할일창-1), the item and its project; both titles with their dates, with the time or 종일 (만들기-20) when both are on one day, an item without a title as 새 할 일 (할일창-2) or 새 프로젝트 (만들기-111); {이름}의 마감일도 함께 조정할까요? (할일창-11); 취소 (할일창-12, has the focus), 함께 조정 (할일창-13); from Phase 67 for a moved task too |
+| The pulling window (from Phase 68) | {이름} 마감일이 {날짜}로 조정돼요. (할일창-43); 마감일보다 늦은 {이름} 외 {n}개가 있어요. (할일창-44), one alone 마감일보다 늦은 {이름}이(가) 있어요. (할일창-45); the rows 할일창-47 and 할일창-48; 모두 (할일창-49) with {n}개 가운데 {n}개 (할일창-50); {이름}만 조정 (할일창-51), 함께 조정 (할일창-52, has the focus); `×` 마감일 바꾸기 그만두기 (할일창-53) |
 | Over a taken cell while a card is dragged (from Phase 67) | 안으로 옮기기 (Grid-29); 할 일이 있는 칸이에요 (Grid-30) |
 | The strip under a card moved by keyboard (from Phase 67) | 옮기기 (Grid-31) · 놓기 (Grid-32) · 취소 (공통-27) |
 | Question before a change is lost, an edit (from Phase 65) | 바꾼 내용을 버릴까요? (만들기-100); 프로젝트는 바꾸기 전 그대로 남아요 (만들기-101) or 할 일은 바꾸기 전 그대로 남아요 (만들기-102); 취소 (공통-27, has the focus), 버리기 (만들기-103) |
