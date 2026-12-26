@@ -4147,6 +4147,6 @@ describe("HierarchyExplorer aging state", () => {
     const nodeCard = screen.getByRole("button", { name: `Select Node: ${parent.title}` });
     expect(nodeCard).toHaveAttribute("data-aging", "neglected");
     const bitCard = screen.getByRole("button", { name: `Bit: ${bit.title}` });
-    expect(bitCard.style.filter).toBe("saturate(0.5) brightness(0.9)");
+    expect(bitCard).toHaveAttribute("data-aging", "stagnant");
   });
 });

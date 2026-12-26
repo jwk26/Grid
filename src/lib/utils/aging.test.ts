@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Bit, Node } from "@/types";
 import {
-  getAgingFilter,
   getAgingInputs,
   resolveAgingState,
 } from "@/lib/utils/aging";
@@ -259,13 +258,5 @@ describe("Node waiting", () => {
 describe("resolveAgingState", () => {
   it("returns fresh for a missing input", () => {
     expect(resolveAgingState(undefined, now)).toBe("fresh");
-  });
-});
-
-describe("getAgingFilter", () => {
-  it("maps aging states to the expected filter strings", () => {
-    expect(getAgingFilter("fresh")).toBe("saturate(1)");
-    expect(getAgingFilter("stagnant")).toBe("saturate(0.5) brightness(0.9)");
-    expect(getAgingFilter("neglected")).toBe("saturate(0.2) brightness(0.75)");
   });
 });

@@ -108,7 +108,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 ### Current state
 - Status: Accepted
 - Next: Task 311 (after Task 310 is accepted)
-- Open: mi-11 (for Task 312)
+- Open: none (mi-11 fixed in Task 312)
 
 ### Log
 - Work plan:
@@ -256,8 +256,8 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 
 ### Current state
 - Status: In Progress
-- Next: stage 2, the card; its browser checks wait while Phase 66 holds the local database
-- Open: mi-12 and mi-14 (closed here)
+- Next: stage 3, the checks and the documents, then Finish
+- Open: mi-11, mi-12 and mi-14 (fixed here), mi-17 (proposed for Task 313)
 
 ### Log
 - Work plan:
@@ -289,3 +289,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Question (user): the form of a task card in one cell. A (recommended): the marks start under the circle, and a priority without room takes the next line; nothing is left out, at the cost of a third line in small windows. B: as A, but a priority without room is not shown. C: the deadline on the card's top edge, where NEW stands too.
 - Decision: go-ahead on the work plan, with form A for a task card of one cell, a new project's deadline mark at the right beside NEW (the dot alone in the small forms), and the Grid's colour behind a neglected card (user, 2026-12-26).
 - Review (stage 1): nothing to fix now; notes (all low) → fixed: NEW of what lies inside a trashed project, the opening's blink and the wait after a failed read, the width read from a card that fades out. "The `--task-*` tokens must be plain `px` values", "`content` should hold the item ids", "the wiring in `grid-view.tsx` has no test for NEW" → stage 2.
+- mi-11, from Task 314: the field that comes back scrolls to its caret, with a test; seen in the browser. It was missing in the work plan and found by the review of stage 2.
+- mi-12, its task card part: a Grid waits for the steps of its tasks (stage 1). mi-14: every card stands on an opaque ground.
+- Review (stage 2): nothing to fix now but mi-11 (low) → fixed; notes (all low): a drag cancelled by `Esc` → mi-17; "the title's tooltip covers NEW right after a quick add", "a press that slips off the circle opens the window", "WebKit draws no focus ring on the first arrow key after a press" (older) → the Checkpoint; a wrong file name in a comment → fixed.
+- mi-17 [Open, proposed for Task 313] (low): the circle pressed, moved just past the drag's distance, `Esc`, and let go over the circle completes the task — cause: the click after a cancelled drag still arrives, on a card's body too, where it opens the window (older) — fix: with the drag, drop the click that follows a cancelled one.

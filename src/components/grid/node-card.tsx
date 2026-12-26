@@ -12,6 +12,7 @@ import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
 import { statusEmphasisProps, useStatusPresentation } from "@/components/feedback/status-icon";
 import { CutTitle, useCardTooltips, type CardTooltips } from "./cut-title-tooltip";
 import { ItemMenu, type CardMenu } from "./item-menu";
+import { NewMark } from "./new-mark";
 import { NewlyUndoSlot, type NewlyUndoSlotModel } from "./newly-undo-slot";
 import type { AgingState, Node } from "@/types";
 
@@ -25,6 +26,8 @@ type NodeCardProps = {
   agingState?: AgingState;
   /** Urgent when its Grid opened: it blinks twice. */
   isBlinking?: boolean;
+  /** Made in this tab, and its Grid not left since. */
+  isNew?: boolean;
   onClick: () => void;
   isDragging?: boolean;
   isNewlyPlaced?: boolean;
@@ -46,6 +49,7 @@ export function NodeCard({
   now,
   agingState = "fresh",
   isBlinking = false,
+  isNew = false,
   onClick,
   isDragging = false,
   isNewlyPlaced = false,
@@ -106,6 +110,7 @@ export function NodeCard({
       data-done={!isExplorer && isDone ? "" : undefined}
       data-dragging={!isExplorer && isDragging ? "" : undefined}
       data-hot={hot ? "" : undefined}
+      data-new={!isExplorer && isNew ? "" : undefined}
       data-newly-placed={isNewlyPlaced ? "true" : undefined}
       data-urgency={isExplorer ? undefined : (due?.urgency ?? undefined)}
       {...statusEmphasisProps(undoPresentation)}
@@ -136,6 +141,7 @@ export function NodeCard({
       ) : (
         // The face lifts, not the button: the cell stays the place to press.
         <span data-slot="project-card-face">
+          {isNew ? <NewMark /> : null}
           {mark}
           <span data-slot="project-card-drawing">
             {icon}

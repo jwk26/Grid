@@ -37,7 +37,7 @@ function readNeeds(grid: HTMLElement): Map<string, CardNeed> {
   // In one cell the marks begin under the circle.
   const around = 2 * px(style, "--task-one-margin") + 2 + 2 * px(style, "--task-one-padding");
   const beside = around + circle + px(style, "--task-one-gap");
-  const markGap = px(style, "--task-mark-gap");
+  const [markGap, oneMarkGap] = [px(style, "--task-mark-gap"), px(style, "--task-one-mark-gap")];
 
   for (const card of cards) {
     const id = card.closest<HTMLElement>("[data-item-id]")?.dataset.itemId;
@@ -46,8 +46,12 @@ function readNeeds(grid: HTMLElement): Map<string, CardNeed> {
     const scale = scaleOf(card);
     const title = textWidth(card.querySelector('[data-triage-role="explorer-card-title"]')) / scale + SPARE;
     const marks = [...(card.querySelector('[data-slot="task-marks"]')?.children ?? [])];
-    const row = marks.reduce((sum, mark) => sum + mark.getBoundingClientRect().width / scale, markGap * Math.max(marks.length - 1, 0));
-    needs.set(id, { one: Math.max(beside + title, around + row), wide: wide + Math.max(title, row) });
+    const row = marks.reduce((sum, mark) => sum + mark.getBoundingClientRect().width / scale, 0);
+    const gaps = Math.max(marks.length - 1, 0);
+    needs.set(id, {
+      one: Math.max(beside + title, around + row + gaps * oneMarkGap),
+      wide: wide + Math.max(title, row + gaps * markGap),
+    });
   }
   return needs;
 }

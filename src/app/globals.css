@@ -61,9 +61,6 @@
 
   /* ── griddo Custom Animations ── */
   --animate-jiggle: jiggle 0.3s ease-in-out infinite;
-  --animate-urgency-blink-1: urgency-blink 3s ease-in-out infinite;
-  --animate-urgency-blink-2: urgency-blink 2s ease-in-out infinite;
-  --animate-urgency-blink-3: urgency-blink 1s ease-in-out infinite;
   --animate-float: float 4s ease-in-out infinite;
 
   @keyframes jiggle {
@@ -73,15 +70,6 @@
     }
     50% {
       transform: rotate(1.5deg);
-    }
-  }
-  @keyframes urgency-blink {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.4;
     }
   }
   @keyframes float {
@@ -174,6 +162,21 @@
   --aging-stagnant-dark: 50 6.8% 65.9%; /* #aeaca2 */
   --aging-neglected-line: 53.3 3.8% 53.5%; /* #8d8c84 */
   --aging-neglected-dash: 2.2 2.2;
+  /* The task card in its place (Task 312): grid/project, -w1440, -w1152, /w1024, project-newly, -aging-due.
+     `use-card-spans.ts` counts its cells from the ones in px: plain numbers, no `calc()`. */
+  --task-margin: 9px; --task-padding-left: 11px; --task-padding-right: 13px; --task-padding-block: 8px;
+  --task-height-plain: 62px; --task-height-steps: 78px; --task-radius: 7px;
+  --task-check-size: 20px; --task-check-icon-size: 12px; --task-gap: 11px;
+  --task-title-size: 13.5px; --task-title-leading: 17.55px;
+  --task-mark-gap: 6px;
+  --task-priority-size: 9px; --task-priority-padding: 5px; --task-priority-radius: 3px;
+  --task-priority-word: inline; --task-priority-letter: none;
+  --task-bar-height: 7px; --task-count-size: 11px; --task-steps-gap: 7px; --task-small-leading: 1.3; --tag-tracking: 0.06em;
+  --task-one-margin: 4px; --task-one-padding: 6px; --task-one-gap: 6px; --task-one-mark-gap: 4px;
+  --task-aging-line: 53.3 3.8% 53.5%; /* #8d8c84 */
+  --task-stagnant-face: 45 25% 96.9%; /* #f9f8f5 */
+  --new-top: 6px; --new-left: 6px; --new-height: 16px; --task-new-left: 11px; --new-gap: 3px; --new-dot-size: 4px; --new-weight: 800; --new-padding-word: 0 6px 0 5px;
+  --new-word: inline; --new-padding: 0 6px 0 5px; /* beside a project's mark */
   /* The project cards of the Ideas page's maps, which stand in no cell */
   --grid-node-size: 6.15rem;
   --grid-node-icon-size: 2rem;
@@ -729,7 +732,7 @@
   }
 }
 
-/* The project card's two smaller forms, by the size of its cell; probes grid/home-w1440, -w1152, grid/home/w1024. */
+/* The two smaller forms of the cards, by the size of its cell; probes grid/home-w1440, -w1152, grid/home/w1024. */
 @container grid-cell ((width < 84px) or (height < 90px)) {
   .grid-cell-container > * {
     --card-padding: 18px 3px 4px;
@@ -741,6 +744,15 @@
     --due-mark-top: 4px; --due-mark-left: 4px;
     --due-mark-height: 13px; --due-mark-padding: 4px;
     --due-mark-size: 8.5px;
+    --task-margin: 5px; --task-padding-left: 7px; --task-padding-right: 8px; --task-padding-block: 5px;
+    --task-check-size: 16px; --task-gap: 7px;
+    --task-title-size: 11.5px; --task-title-leading: 14.95px;
+    --task-mark-gap: 4px;
+    --task-priority-size: 8.5px; --task-priority-padding: 3px;
+    --task-bar-height: 5px; --task-count-size: 9.5px;
+    --task-one-margin: 2px; --task-one-padding: 4px; --task-one-gap: 4px;
+    --new-top: 3px; --new-left: 3px; --new-height: 13px;
+    --new-word: none; --new-padding: 0 3.5px;
     /* The `…` lies over the end of a mark here, so it stands on a ground of its own. */
     --more-ground: var(--card-ground);
     --more-tint: hsl(var(--urgency-overdue) / var(--due-tint));
@@ -757,6 +769,14 @@
     --due-mark-top: 4.5px; --due-mark-left: 3px;
     --due-mark-height: 12px; --due-mark-padding: 3px;
     --due-mark-size: 8px;
+    --task-margin: 3px; --task-padding-left: 5px; --task-padding-right: 6px; --task-padding-block: 4px;
+    --task-check-size: 14px; --task-gap: 5px;
+    --task-title-size: 10px; --task-title-leading: 13px;
+    --task-priority-size: 8px;
+    --task-priority-word: none; --task-priority-letter: inline;
+    --task-bar-height: 4px; --task-count-size: 8.5px;
+    --task-one-padding: 3px; --task-one-gap: 3px;
+    --new-height: 12px; --new-padding: 0 3px;
   }
 }
 
@@ -770,16 +790,14 @@
   transition: opacity 0.15s;
 }
 
-/* `animation: none`: an urgent Bit's blink animates `opacity` and would override the 0.5.
-   The translucency stays on the card itself: opacity on an ancestor would trap its z-index. */
+/* The translucency stays on the card itself: opacity on an ancestor would trap its z-index. */
 [data-over-breadcrumb="true"] [data-drag-active="true"] {
   opacity: 0.5;
-  animation: none;
 }
 
 /* ── The Grid's focused stop (Task 288) ──
    Drawn on the card's shell, which neither fades nor blinks with the card, and inside an empty cell.
-   Over a hot neighbour (40) and a wide Bit, under the revealed breadcrumb (45); it takes no press. */
+   Over a hot neighbour (40) and a wide task, under the revealed breadcrumb (45); it takes no press. */
 [data-grid-cell][data-grid-stop] {
   outline: none;
 }
@@ -796,9 +814,19 @@
   outline-offset: var(--focus-ring-gap);
 }
 
-/* Today's Bit card has a corner of its own. */
 [data-item-shell="bit"]:not([data-dragging]):has(> [data-grid-stop]:focus-visible)::after {
-  border-radius: 10px;
+  border-radius: var(--task-radius);
+}
+
+/* It goes up with a lifted card, which leaves its shell where it is. */
+[data-item-shell="bit"][data-hot]:not([data-dragging])::after {
+  transform: translateY(var(--card-lift));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-item-shell="bit"][data-hot]:not([data-dragging])::after {
+    transform: none;
+  }
 }
 
 /* An empty cell shares its lines with its neighbours: the ring lies inside them. */
@@ -2438,6 +2466,27 @@
   background: var(--triage-explorer-overdue-surface);
 }
 
+/* Its deadline stands under the title, where the date stood. */
+[data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-bit"] [data-part="due"] {
+  display: flex;
+  inline-size: fit-content;
+  margin-block-start: 0.125rem;
+  position: static;
+}
+
+/* Aging without a filter, as on the Grid (Task 312): the text keeps its contrast. */
+[data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-bit"][data-aging] {
+  border-color: hsl(var(--task-aging-line));
+}
+
+[data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-bit"][data-aging="neglected"] {
+  border-style: dashed;
+}
+
+[data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-bit"][data-aging] [data-triage-role="explorer-card-accent"] {
+  filter: grayscale(1);
+}
+
 [data-card-presentation="inbox-explorer"] [data-triage-role="explorer-card-state"] {
   align-items: center;
   color: var(--triage-explorer-state-ink);
@@ -2636,12 +2685,6 @@
 :root[data-color-theme="retro-mac"] [data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-bit"] [data-triage-role="explorer-card-primary"] {
   align-items: center;
   gap: var(--triage-explorer-card-gap);
-}
-
-:root[data-color-theme="retro-mac"] [data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-bit"] [data-triage-role="explorer-card-icon"] {
-  width: 10px;
-  height: 10px;
-  color: inherit;
 }
 
 :root[data-color-theme="retro-mac"] [data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-bit"] [data-triage-role="explorer-card-title"] {
@@ -6239,7 +6282,7 @@
     margin-inline-start: 8px;
     padding: 3px 6px;
   }
-  :root[data-color-theme="neumorphism"] .triage-shell [data-card-presentation="inbox-explorer"][data-newly-placed="true"] :is([data-triage-role="explorer-card-icon"], [data-triage-role="explorer-card-icon-slot"]) {
+  :root[data-color-theme="neumorphism"] .triage-shell [data-card-presentation="inbox-explorer"][data-newly-placed="true"] [data-triage-role="explorer-card-icon-slot"] {
     display: none;
   }
   :root[data-color-theme="neumorphism"] .triage-shell [data-card-presentation="inbox-explorer"][data-newly-placed="true"] [data-triage-role="explorer-card-undo"] {
@@ -7207,15 +7250,6 @@
 :root[data-color-theme="neumorphism"] [data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-bit"] [data-triage-role="explorer-card-primary"] {
   align-items: center;
   gap: 10px;
-}
-:root[data-color-theme="neumorphism"] [data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-bit"] [data-triage-role="explorer-card-icon"] {
-  block-size: 24px;
-  border-radius: 999px;
-  box-shadow: var(--theme-shadow-inset-xs);
-  color: hsl(var(--foreground) / 0.65);
-  flex: none;
-  inline-size: 24px;
-  padding: 5px;
 }
 :root[data-color-theme="neumorphism"] [data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-bit"] [data-triage-role="explorer-card-title"] {
   font-weight: 500;

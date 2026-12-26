@@ -1,19 +1,24 @@
 "use client";
 
-import type { ComponentPropsWithoutRef, Ref } from "react";
-import { forwardRef } from "react";
-import { format } from "date-fns";
-import { Check, X } from "lucide-react";
-import { NODE_ICON_MAP } from "@/lib/constants/node-icons";
-import { cn } from "@/lib/utils";
-import { getAgingFilter } from "@/lib/utils/aging";
-import { getUrgencyLevel, isPastDeadline } from "@/lib/utils/urgency";
-import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
+import { Check } from "lucide-react";
+import { forwardRef, type ComponentPropsWithoutRef, type MouseEvent, type Ref } from "react";
+import { useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
 import { statusEmphasisProps, useStatusPresentation } from "@/components/feedback/status-icon";
+import { useBitDetailActions } from "@/hooks/use-bit-detail-actions";
+import type { StepCount } from "@/hooks/use-card-counts";
+import { useIsPromoting } from "@/hooks/use-promote-bit";
+import { COMMON_COPY, type CommonCopy } from "@/lib/copy/common";
+import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
+import { MENU_COPY } from "@/lib/copy/menu";
+import { dropReportedFailure } from "@/lib/db/write-failure";
+import { renderNumber } from "@/lib/locale/format-date";
+import { cn } from "@/lib/utils";
+import { getTaskCardContent } from "@/lib/utils/task-card";
+import type { AgingState, Bit } from "@/types";
 import { CutTitle, useCardTooltips } from "./cut-title-tooltip";
 import { ItemMenu, type CardMenu } from "./item-menu";
+import { NewMark } from "./new-mark";
 import { NewlyUndoSlot, type NewlyUndoSlotModel } from "./newly-undo-slot";
-import type { AgingState, Bit } from "@/types";
 
 type BitCardProps = {
   presentation?: "default" | "inbox-explorer";
@@ -21,8 +26,14 @@ type BitCardProps = {
   /** The time the screen is drawn with (`useNow`). */
   now: number;
   agingState?: AgingState;
-  parentColor: string;
-  chunkStats: { completed: number; total: number };
+  /** The Ideas page's maps draw it on the card's edge. */
+  parentColor?: string;
+  /** How many of its steps are complete (`useCardCounts`); not read yet, there is no bar. */
+  steps?: StepCount;
+  /** Urgent when its Grid opened: it blinks twice. */
+  isBlinking?: boolean;
+  /** Made in this tab, and its Grid not left since. */
+  isNew?: boolean;
   onClick: () => void;
   isDragging?: boolean;
   isNewlyPlaced?: boolean;
@@ -32,14 +43,50 @@ type BitCardProps = {
   menu?: Pick<CardMenu, "onEdit" | "onEnter"> & { parentLevel: number };
 } & Omit<ComponentPropsWithoutRef<"div">, "children" | "onClick">;
 
+const PRIORITY_COPY = {
+  high: "priorityHigh",
+  mid: "priorityMedium",
+  low: "priorityLow",
+} as const satisfies Record<NonNullable<Bit["priority"]>, keyof CommonCopy>;
+
+/** The circle that completes a task and brings it back, as the menu's row does. By key the menu does it. */
+function TaskCheck({ bit, isDone }: { bit: Bit; isDone: boolean }) {
+  const { markDone } = useScreenCopy(COMMON_COPY);
+  const { markNotDone } = useScreenCopy(MENU_COPY);
+  const { updateBit } = useBitDetailActions();
+  const isBusy = useIsPromoting(bit.id);
+
+  function toggle(event: MouseEvent) {
+    // Not a press on the card, which would open its window.
+    event.stopPropagation();
+    if (!isBusy) void updateBit(bit.id, { status: isDone ? "active" : "complete" }).catch(dropReportedFailure);
+  }
+
+  return (
+    <button
+      aria-disabled={isBusy || undefined}
+      aria-label={isDone ? markNotDone : markDone}
+      data-checked={isDone ? "" : undefined}
+      data-part="check"
+      onClick={toggle}
+      tabIndex={-1}
+      type="button"
+    >
+      <Check aria-hidden="true" />
+    </button>
+  );
+}
+
 export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard(
   {
     presentation = "default",
     bit,
     now,
-    agingState,
+    agingState = "fresh",
     parentColor,
-    chunkStats,
+    steps,
+    isBlinking = false,
+    isNew = false,
     onClick,
     isDragging = false,
     isNewlyPlaced = false,
@@ -50,224 +97,178 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
     onBlur,
     onFocus,
     onKeyDown,
-    role,
-    style,
     tabIndex,
     ...divProps
   },
   ref,
 ) {
   const tooltips = useCardTooltips();
-  const agingFilter = getAgingFilter(agingState ?? "fresh");
-  const urgencyLevel = getUrgencyLevel(bit.deadline, bit.deadlineAllDay, now);
-  const pastDeadline = isPastDeadline(bit.deadline, bit.deadlineAllDay, now);
-  const isComplete = bit.status === "complete";
+  const language = useScreenLanguage();
+  const common = useScreenCopy(COMMON_COPY);
+  const { isDone, due } = getTaskCardContent(bit, now, language);
+  const isOverdue = due?.urgency === "overdue";
   const isExplorer = presentation === "inbox-explorer";
-  // On an ordinary Grid the card is the stop and nothing inside it is one; its ring is on its shell.
-  const onGrid = menu !== undefined && !isExplorer;
-  const isStaticExplorerState = isExplorer && (pastDeadline || isComplete);
-  // Explorer rows are static; the deadline text carries urgency (SPEC "Explorer urgency").
-  // A complete Bit has no urgency (SPEC "Complete Bit urgency").
-  const blinks = !isExplorer && !isComplete;
-  const Icon = NODE_ICON_MAP[bit.icon] ?? NODE_ICON_MAP.Box;
-  const bitTitleClass = cn(
-    "truncate text-[13px] font-medium text-foreground",
-    (isComplete || (!isExplorer && pastDeadline)) && "line-through text-muted-foreground",
-  );
-  const formattedDeadline = bit.deadline ? format(new Date(bit.deadline), "MMM d") : null;
-
+  const withMenu = menu !== undefined && !isExplorer;
+  // What is finished is not neglected.
+  const aging = isDone || agingState === "fresh" ? undefined : agingState;
   const undoPresentation = useStatusPresentation(undo?.status ?? null, undo?.phaseKey);
 
-  const card = (hot: boolean) => (
+  const mark = due && (
+    <span data-part="due" data-triage-role="explorer-card-deadline" data-urgency={due.urgency ?? undefined}>
+      {due.text}
+    </span>
+  );
+  const progress = steps && steps.total > 0 ? steps : null;
+  const progressText = progress && renderNumber(language, "progress", { n: [progress.completed, progress.total] });
+  const filled = progress && { width: `${(progress.completed / progress.total) * 100}%` };
+
+  const priority = bit.priority && common[PRIORITY_COPY[bit.priority]];
+
+  const card = (hot: boolean, isMenuOpen: boolean) => (
     <div
       {...divProps}
-      data-card-presentation={presentation}
-      data-triage-role="explorer-card-bit"
+      data-aging={aging}
+      data-blink={!isExplorer && isBlinking ? "" : undefined}
       data-card-has-undo={undo !== undefined ? "true" : undefined}
-      data-card-muted={isComplete || (!isExplorer && pastDeadline) ? "true" : undefined}
-      data-card-state={isComplete ? "completed" : pastDeadline ? "overdue" : "active"}
+      data-card-muted={isDone ? "true" : undefined}
+      data-card-presentation={presentation}
+      data-card-state={isDone ? "completed" : isOverdue ? "overdue" : "active"}
+      data-done={!isExplorer && isDone ? "" : undefined}
+      data-dragging={!isExplorer && isDragging ? "" : undefined}
       data-hot={hot ? "" : undefined}
+      data-new={!isExplorer && isNew ? "" : undefined}
       data-newly-placed={isNewlyPlaced ? "true" : undefined}
+      data-slot={isExplorer ? undefined : "task-card"}
+      data-triage-role="explorer-card-bit"
       {...statusEmphasisProps(undoPresentation)}
       className={cn(
-        "group/bit relative z-10 inline-flex shrink-0 select-none items-stretch rounded-[10px] border border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.05)] transition-colors hover:bg-accent/50 data-hot:bg-accent/50 focus-visible:outline-none",
-        !onGrid && "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
-        isExplorer ? "cursor-default" : "cursor-grab active:cursor-grabbing",
-        !isExplorer && isDragging && "z-20 cursor-grabbing",
-        blinks && urgencyLevel === "near" && "animate-urgency-blink-1",
-        blinks && (urgencyLevel === "soon" || urgencyLevel === "overdue") && "animate-urgency-blink-3",
-        !isExplorer && isComplete && "opacity-50",
+        "select-none focus-visible:outline-none",
+        isExplorer
+          ? "group/bit relative z-10 inline-flex shrink-0 cursor-default items-stretch rounded-[10px] border border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.05)] transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+          : "cursor-grab active:cursor-grabbing",
         className,
       )}
       ref={ref}
       onBlur={(event) => {
         onBlur?.(event);
-        if (isExplorer) tooltips.onCardBlur(event);
+        tooltips.onCardBlur(event);
       }}
       onFocus={(event) => {
         onFocus?.(event);
-        if (isExplorer) tooltips.onCardFocus(event);
+        tooltips.onCardFocus(event);
       }}
       onClick={onClick}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         // On an ordinary Grid the keys are the Grid's: the `Space` that drops the card would open it here.
-        if (event.defaultPrevented || onGrid) {
-          return;
-        }
+        if (event.defaultPrevented || withMenu) return;
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           onClick();
         }
       }}
-      role={role ?? "button"}
-      style={{ ...style, filter: agingFilter }}
+      role="button"
       tabIndex={tabIndex ?? 0}
     >
-      {/* Color accent — spans full card height */}
-      <div
-        data-triage-role="explorer-card-accent"
-        className="w-[3px] flex-shrink-0 rounded-l-[2px]"
-        style={{ backgroundColor: parentColor }}
-      />
-
-      {/* Card content */}
-      <div data-triage-role="explorer-card-content" className="flex flex-1 flex-col gap-2 py-[10px] pl-3 pr-[14px]">
-
-        {/* Row 1: icon + title/meta + priority badge */}
-        <div data-triage-role="explorer-card-primary" className="flex items-start gap-3">
-          <Icon data-triage-role="explorer-card-icon" className="h-[18px] w-[18px] flex-shrink-0 text-muted-foreground" />
-          {isStaticExplorerState ? (
-            <span
-              role="img"
-              aria-label={isComplete ? INBOX_TRIAGE_COPY.explorerBitStatus.completed : INBOX_TRIAGE_COPY.explorerBitStatus.overdue}
-              className="explorer-card-state"
-              data-triage-role="explorer-card-state"
-              data-card-state={isComplete ? "completed" : "overdue"}
-            >
-              {isComplete ? <Check aria-hidden="true" /> : <span aria-hidden="true">!</span>}
-            </span>
-          ) : null}
-          <div data-triage-role="explorer-card-title-slot" className="min-w-0 flex-1">
-            {isExplorer ? (
-              <CutTitle tooltips={tooltips} title={bit.title} className={bitTitleClass} />
-            ) : (
-              <p data-triage-role="explorer-card-title" className={bitTitleClass}>
-                {bit.title}
-              </p>
-            )}
-            {formattedDeadline ? (
-              <p
-                data-triage-role="explorer-card-deadline"
-                className={cn(
-                  "mt-0.5 text-[11px] text-muted-foreground",
-                  pastDeadline && "text-destructive",
-                )}
-              >
-                {formattedDeadline}
-              </p>
-            ) : null}
-          </div>
-          {bit.priority ? (
-            <span
-              data-triage-role="explorer-card-priority"
-              className={cn(
-                "inline-flex flex-shrink-0 items-center rounded-full px-[7px] py-[2px] text-[10px] font-semibold uppercase tracking-[0.05em]",
-                bit.priority === "high" && "bg-priority-high-bg text-priority-high",
-                bit.priority === "mid" && "bg-priority-mid-bg text-priority-mid",
-                bit.priority === "low" && "bg-priority-low-bg text-priority-low",
-              )}
-            >
-              {bit.priority}
-            </span>
-          ) : null}
-        </div>
-
-        {/* Row 2: progress bar + chunk count (conditional) */}
-        {chunkStats.total > 0 ? (
-          <div data-triage-role="explorer-card-progress" className="flex items-center gap-2">
-            <div
-              className="h-[5px] overflow-hidden rounded-full bg-secondary"
-              style={{ flex: "0 0 80%" }}
-            >
-              <div
-                className="h-full rounded-full bg-primary transition-all"
-                style={{
-                  width: `${Math.round((chunkStats.completed / chunkStats.total) * 100)}%`,
-                }}
-              />
+      {isExplorer ? (
+        <>
+          {/* Color accent — spans full card height */}
+          <div data-triage-role="explorer-card-accent" className="w-[3px] flex-shrink-0 rounded-l-[2px]" style={{ backgroundColor: parentColor }} />
+          <div data-triage-role="explorer-card-content" className="flex flex-1 flex-col gap-2 py-[10px] pl-3 pr-[14px]">
+            <div data-triage-role="explorer-card-primary" className="flex items-start gap-3">
+              {isDone || isOverdue ? (
+                <span
+                  role="img"
+                  aria-label={isDone ? INBOX_TRIAGE_COPY.explorerBitStatus.completed : INBOX_TRIAGE_COPY.explorerBitStatus.overdue}
+                  className="explorer-card-state"
+                  data-triage-role="explorer-card-state"
+                  data-card-state={isDone ? "completed" : "overdue"}
+                >
+                  {isDone ? <Check aria-hidden="true" /> : <span aria-hidden="true">!</span>}
+                </span>
+              ) : null}
+              <div data-triage-role="explorer-card-title-slot" className="min-w-0 flex-1">
+                <CutTitle
+                  tooltips={tooltips}
+                  title={bit.title}
+                  className={cn("truncate text-[13px] font-medium text-foreground", isDone && "line-through text-muted-foreground")}
+                />
+                {mark}
+              </div>
+              {bit.priority ? (
+                <span
+                  data-triage-role="explorer-card-priority"
+                  className={cn(
+                    "inline-flex flex-shrink-0 items-center rounded-full px-[7px] py-[2px] text-[10px] font-semibold uppercase tracking-[0.05em]",
+                    bit.priority === "high" && "bg-priority-high-bg text-priority-high",
+                    bit.priority === "mid" && "bg-priority-mid-bg text-priority-mid",
+                    bit.priority === "low" && "bg-priority-low-bg text-priority-low",
+                  )}
+                >
+                  {bit.priority}
+                </span>
+              ) : null}
             </div>
-            <span className="text-[11px] text-muted-foreground">
-              {chunkStats.completed}/{chunkStats.total}
-            </span>
           </div>
-        ) : null}
-      </div>
-
-      {isNewlyPlaced ? (
-        <span
-          data-triage-role="explorer-card-marker"
-          className="newly-marker absolute left-0 top-0 z-20 text-[10px] font-semibold"
-          data-card-marker="newly-placed"
-        >
-          {INBOX_TRIAGE_COPY.newlyPlacedUndo.marker}
+          {isNewlyPlaced ? (
+            <span
+              data-triage-role="explorer-card-marker"
+              className="newly-marker absolute left-0 top-0 z-20 text-[10px] font-semibold"
+              data-card-marker="newly-placed"
+            >
+              {INBOX_TRIAGE_COPY.newlyPlacedUndo.marker}
+            </span>
+          ) : null}
+          {undo !== undefined ? (
+            <NewlyUndoSlot
+              buttonRef={undoActionRef}
+              className="newly-undo-action absolute bottom-0 right-0 z-20 rounded px-1 text-[10px] font-semibold"
+              model={undo}
+              onKeyDown={(event) => event.stopPropagation()}
+              open={tooltips.undoOpen}
+              onOpenChange={tooltips.onUndoOpenChange}
+              presentation={undoPresentation}
+              role="explorer-card-undo"
+            />
+          ) : null}
+        </>
+      ) : (
+        // The face lifts and blinks, not the card: the place to press stays.
+        <span data-slot="task-card-face">
+          {isNew ? <NewMark /> : null}
+          <TaskCheck bit={bit} isDone={isDone} />
+          <span data-slot="task-text">
+            <CutTitle isSilent={isMenuOpen} tooltips={tooltips} title={bit.title} />
+            {mark || priority ? (
+              <span data-slot="task-marks">
+                {mark}
+                {priority ? (
+                  <span data-kind="priority" data-part="tag" data-triage-role="explorer-card-priority">
+                    <span data-form="word">{priority}</span>
+                    <span aria-hidden="true" data-form="letter">{Array.from(priority)[0]}</span>
+                  </span>
+                ) : null}
+              </span>
+            ) : null}
+          </span>
+          {progress ? (
+            <span data-slot="task-steps" data-triage-role="explorer-card-progress">
+              <span aria-hidden="true" data-slot="task-bar">
+                <i data-full={progress.completed === progress.total ? "" : undefined} style={filled ?? undefined} />
+              </span>
+              <span data-slot="task-count">{progressText}</span>
+            </span>
+          ) : null}
         </span>
-      ) : null}
-
-      {undo !== undefined ? (
-        <NewlyUndoSlot
-          buttonRef={undoActionRef}
-          className="newly-undo-action absolute bottom-0 right-0 z-20 rounded px-1 text-[10px] font-semibold"
-          model={undo}
-          onKeyDown={isExplorer ? (event) => event.stopPropagation() : undefined}
-          open={isExplorer ? tooltips.undoOpen : undefined}
-          onOpenChange={isExplorer ? tooltips.onUndoOpenChange : undefined}
-          presentation={undoPresentation}
-          role="explorer-card-undo"
-        />
-      ) : null}
-
-      {/* Past-deadline overlay */}
-      {!isExplorer && pastDeadline && !isComplete ? (
-        <div data-triage-role="explorer-card-overdue" className="absolute inset-0 flex items-center justify-center gap-2 rounded-[10px] bg-background/50 backdrop-blur-[3px]">
-          <span className="text-[13px] font-semibold text-foreground">Done?</span>
-          <button
-            type="button"
-            aria-label="Mark as done"
-            tabIndex={onGrid ? -1 : undefined}
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground"
-            onClick={(event) => {
-              event.stopPropagation();
-            }}
-          >
-            <Check className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            aria-label="Dismiss"
-            tabIndex={onGrid ? -1 : undefined}
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary text-secondary-foreground"
-            onClick={(event) => {
-              event.stopPropagation();
-            }}
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      ) : null}
+      )}
     </div>
   );
 
-  return onGrid ? (
-    <ItemMenu
-      className="inline-flex shrink-0"
-      dragging={isDragging}
-      menu={{ bit, ...menu }}
-      onOpen={onClick}
-    >
+  return withMenu ? (
+    <ItemMenu dragging={isDragging} menu={{ bit, ...menu }} onOpen={onClick}>
       {card}
     </ItemMenu>
   ) : (
-    card(false)
+    card(false, false)
   );
 });

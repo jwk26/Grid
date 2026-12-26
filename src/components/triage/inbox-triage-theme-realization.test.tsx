@@ -82,8 +82,8 @@ it("keeps actual Finder and ordinary card identities across shared theme rerende
   const activate = vi.fn();
   const tree = <><NodeCard now={0} node={node} onClick={activate} presentation="inbox-explorer" />
     <NodeCard now={0} node={{ ...node, id: "ordinary", title: "Ordinary Identity" }} menu={{ onEdit: activate }} onClick={activate} />
-    <BitCard now={0} bit={bit} parentColor="red" chunkStats={{ completed: 0, total: 0 }} onClick={activate} presentation="inbox-explorer" />
-    <BitCard now={0} aria-label="Ordinary Bit" bit={{ ...bit, id: "ordinary-bit", title: "Ordinary Bit", priority: "high" }} parentColor="red" chunkStats={{ completed: 1, total: 4 }} menu={{ onEdit: activate, parentLevel: 0 }} onClick={activate} /></>;
+    <BitCard now={0} bit={bit} parentColor="red" onClick={activate} presentation="inbox-explorer" />
+    <BitCard now={0} aria-label="Ordinary Bit" steps={{ completed: 1, total: 4 }} bit={{ ...bit, id: "ordinary-bit", title: "Ordinary Bit", priority: "high" }} parentColor="red" menu={{ onEdit: activate, parentLevel: 0 }} onClick={activate} /></>;
   const view = render(tree);
   const finder = screen.getByRole("button", { name: "Finder Identity" });
   const ordinary = screen.getByRole("button", { name: "Ordinary Identity" });
@@ -104,7 +104,7 @@ it("keeps actual Finder and ordinary card identities across shared theme rerende
     expect(screen.getByRole("button", { name: "Ordinary Bit" })).toBe(ordinaryBit);
     expect(ordinaryBit).toHaveAttribute("data-card-presentation", "default");
     expect(ordinaryBit).toHaveClass("cursor-grab");
-    expect(within(ordinaryBit).getByText("high")).toBeInTheDocument();
+    expect(within(ordinaryBit).getByText("High")).toBeInTheDocument();
     expect(within(ordinaryBit).getByText("1/4")).toBeInTheDocument();
   }
   fireEvent.click(finder);
@@ -113,7 +113,7 @@ it("keeps actual Finder and ordinary card identities across shared theme rerende
   const rules = css.matchAll(/([^{}]+)\{([^{}]*)\}/g);
   for (const [rule, selector] of rules) {
     if (selector.includes('data-card-presentation="inbox-explorer"')) {
-      if (!selector.includes('[data-triage-role="explorer-card-state"]') && !selector.includes('[data-card-state="overdue"]') && !selector.includes('.theme-node-card')) {
+      if (!selector.includes('[data-triage-role="explorer-card-state"]') && !selector.includes('[data-card-state="overdue"]') && !selector.includes('[data-aging') && !selector.includes('[data-part="due"]') && !selector.includes('.theme-node-card')) {
         // Q01: retro-mac (Task 169) and, by the user's 2026-10-17 decision, neumorphism (Task 176).
         expect(selector).toMatch(/:root\[data-color-theme="(?:retro-mac|neumorphism)"\]/);
       }
@@ -1039,7 +1039,7 @@ describe("Neumorphism editor focus ring room and narrow newly placed cards (Task
     expect(stage).toContain('[data-triage-role="explorer-viewport"] { container-type: inline-size; }');
     const query = stage.slice(stage.indexOf("@container (max-width: 160px) {"));
     expect(query).toMatch(/\[data-triage-role="explorer-card-marker"\] \{\s*font-size: 0;/);
-    expect(query).toMatch(/:is\(\[data-triage-role="explorer-card-icon"\], \[data-triage-role="explorer-card-icon-slot"\]\) \{\s*display: none;/);
+    expect(query).toMatch(/\[data-triage-role="explorer-card-icon-slot"\] \{\s*display: none;/);
     expect(query).toMatch(/explorer-card-chevron"\] \{\s*display: none;/);
     for (const rule of query.match(/:root\[[^{]*\{/g) ?? []) {
       expect(rule).toContain('.triage-shell [data-card-presentation="inbox-explorer"]');

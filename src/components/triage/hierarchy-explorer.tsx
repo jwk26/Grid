@@ -2704,7 +2704,6 @@ function BitContextRow({
         aria-label={`Bit: ${bit.title}`}
         bit={bit}
         now={now}
-        chunkStats={{ completed: 0, total: 0 }}
         className={cn(
           isRevealed && "explorer-revealed-row",
         )}

@@ -808,6 +808,13 @@ describe("a create that is rolled back", () => {
     expect(createItem).toHaveBeenCalledTimes(2);
   });
 
+  it("a title longer than its cell is back with its end in view, where the caret is", async () => {
+    vi.spyOn(HTMLInputElement.prototype, "scrollWidth", "get").mockReturnValue(300);
+    const { answer } = make();
+    await answer(refused());
+    expect(input()!.scrollLeft).toBe(300);
+  });
+
   it.each([
     ["made", { outcome: "created" }, 0],
     ["unsettled", refused(new WriteOutcomeUnknownError(null)), 1],

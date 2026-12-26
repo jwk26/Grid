@@ -10,6 +10,8 @@ import { GridView } from "./grid-view";
 // take the drag registration of the one that is back.
 
 const grid = vi.hoisted(() => ({ nodes: [] as unknown[], bits: [] as unknown[], isLoading: false }));
+// The Grid hears of its size; jsdom has no layout.
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 vi.mock("next/navigation", () => ({ usePathname: () => "/grid/p", useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/hooks/use-card-counts", async () => {
   const { readCounts } = await import("@/hooks/card-counts-test-utils");
@@ -34,7 +36,7 @@ function Page({ turn }: { turn: number }) {
   const sensors = useSensors(useSensor(KeyboardSensor));
   return (
     <DndContext sensors={sensors}>
-      <GridView key="grid" level={1} parentColor={`hsl(${turn}, 50%, 50%)`} parentId="p" />
+      <GridView key="grid" level={1} onDelete={() => turn} parentId="p" />
       <Probe />
     </DndContext>
   );

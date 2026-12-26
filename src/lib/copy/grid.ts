@@ -14,6 +14,7 @@ export interface GridCopy {
   deepestTitle: string;
   deepestBody: string;
   ok: string;
+  newItem: string;
 }
 
 export const GRID_COPY = defineCopy<GridCopy>({
@@ -29,6 +30,7 @@ export const GRID_COPY = defineCopy<GridCopy>({
     en: "Splitting things too finely makes them harder to start. Here, just focus on tasks.",
   },
   ok: { ko: "확인", en: "OK" },
+  newItem: { ko: "NEW", en: "NEW" },
 });
 
 /** The words of a text that are bold. */
@@ -45,4 +47,5 @@ export const GRID_COPY_ROWS: Readonly<Record<string, keyof GridCopy>> = {
   "Grid-26": "deepestTitle",
   "Grid-27": "deepestBody",
   "Grid-28": "emptyCell",
+  "알림-5": "newItem",
 };

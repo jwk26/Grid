@@ -37,7 +37,7 @@ afterEach(() => {
 });
 
 const TOKENS =
-  "--task-margin:9px;--task-padding-left:11px;--task-padding-right:13px;--task-check-size:20px;--task-gap:11px;--task-mark-gap:6px;--task-one-margin:4px;--task-one-padding:6px;--task-one-gap:6px";
+  "--task-margin:9px;--task-padding-left:11px;--task-padding-right:13px;--task-check-size:20px;--task-gap:11px;--task-mark-gap:6px;--task-one-mark-gap:4px;--task-one-margin:4px;--task-one-padding:6px;--task-one-gap:6px";
 const card = (id: string, title: number, marks: number[] = []) => `
   <div data-item-id="${id}"><div data-slot="task-card" data-w="80" style="width:80px;${TOKENS}">
     <p data-triage-role="explorer-card-title" data-w="${title}">x</p>
@@ -67,7 +67,7 @@ describe("useCardSpans", () => {
     expect(result.current.cellWidth).toBe(100);
     expect(result.current.needs).toEqual(new Map([
       ["title", { one: BESIDE + 100.5, wide: WIDE + 100.5 }],
-      ["marks", { one: AROUND + 78, wide: WIDE + 78 }],
+      ["marks", { one: AROUND + 76, wide: WIDE + 78 }],
       ["plain", { one: BESIDE + 60.5, wide: WIDE + 60.5 }],
     ]));
   });

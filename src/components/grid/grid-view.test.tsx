@@ -9,6 +9,8 @@ import { GridView } from "./grid-view";
 
 const push = vi.fn();
 
+// The Grid hears of its size; jsdom has no layout.
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 vi.mock("next/navigation", () => ({
   usePathname: () => "/grid/parent-node", useSearchParams: () => new URLSearchParams(window.location.search),
   useRouter: () => ({ push }),
@@ -144,7 +146,6 @@ describe("GridView", () => {
       <GridView
         level={2}
         onAddAtCell={vi.fn()}
-        parentColor="hsl(12, 78%, 55%)"
         parentId="parent-node"
       />,
     );
@@ -216,7 +217,6 @@ describe("GridView", () => {
       <GridView
         level={1}
         onAddAtCell={vi.fn()}
-        parentColor="hsl(12, 78%, 55%)"
         parentId="parent-node"
       />,
     );

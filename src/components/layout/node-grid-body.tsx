@@ -39,7 +39,6 @@ function StandardNodeGrid({
         level={displayLevel}
         onAddAtCell={openAddAtCell}
         onDelete={(item) => void moveToTrash(item)}
-        parentColor={node?.color}
         parentId={nodeId}
       />
     </>

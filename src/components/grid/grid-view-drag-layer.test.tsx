@@ -8,6 +8,8 @@ const dndContext = vi.hoisted(() => ({
   value: { active: null, over: null } as { active: unknown; over: { id: string; data?: { current: unknown } } | null },
 }));
 
+// The Grid hears of its size; jsdom has no layout.
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 vi.mock("@dnd-kit/core", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@dnd-kit/core")>()),
   useDndContext: () => dndContext.value,

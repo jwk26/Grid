@@ -403,23 +403,29 @@ nothing is guessed ahead of the measurement.
   none for a plain date; a pill when it has one (probes `grid/home`, `grid/project`). A
   project past its deadline also tints its cell. Its colours are `--urgency-near`,
   `--urgency-soon` and `--urgency-overdue`, read by the Calendar's dot as well, in place of
-  the former `--urgency-1`, `-2` and `-3` (Task 310). The three endless blink animations go
-  with the task card's redraw.
+  the former `--urgency-1`, `-2` and `-3` (Task 310).
 - **The project card:** the icon with its face in the project's colour (`data-c`), the
   title, the progress, and the mark at the top left; complete (`data-done`): the face in
   the success colour with the check at its corner (probe `grid/project`). The pointer lifts
   it 2px with a shadow, without scaling.
 - **The task card:** `data-part="check"` with `data-checked` for the circle, the title, the
-  mark, the priority as `data-part="tag"`, the step bar with its count; whole cells wide
-  less the board's margins, its height by its content (probes `grid/project`,
-  `grid/project-newly`).
+  mark, the priority as `data-part="tag"` with `data-kind="priority"`, the step bar with its
+  count; whole cells wide less the board's margins, 62px high, 78px with steps (probes
+  `grid/project`, `grid/project-newly`). It lifts like the project card. The place to press
+  reaches the edges of the cells it covers; the ring, the `…` and the menu keep to the card.
+  The `…` stands on the card's own ground.
+- **A task card of one cell** (user, 2026-12-26; the board draws none with a long mark): smaller
+  margins, the marks from the card's left edge, under the circle, and a priority that has no
+  room beside the deadline on the next line. Nothing is left out.
 - **Aging:** `data-aging` `stagnant` or `neglected` on the card, drawn by tokens for the
   drawing's face and lines and for a task's edge and circle (grey, then dotted), never by a
   filter over the card, so the text keeps its contrast (probe `grid/project-aging-due`,
-  whose cards with a deadline do not fade in `main`). The task card keeps its
-  filter (`aging.ts`) until Task 312.
-- **NEW:** `data-new` on the card and `data-part="tag"` with `data-kind="new"` (probe
-  `grid/project-newly`).
+  whose cards with a deadline do not fade in `main`). A neglected task's card has the Grid's
+  colour behind it, where the board lets the lines run through its title (user, 2026-12-26).
+- **NEW:** `data-new` on the card and `data-part="tag"` with `data-kind="new"`, over the top
+  edge of a task's card and in the top left corner of a project's (probe
+  `grid/project-newly`). A project with a deadline shows its mark at the top right meanwhile,
+  as the Ideas page's map does, and in a small cell NEW is its dot alone (user, 2026-12-26).
 - **Small steps** of the cards by the cell's own size (container queries): under 84px of
   width or 90px of height, under 56px or 72px (probes `grid/home-w1440`, `-w1152`,
   `grid/project-w1440`, `-w1152`; the second step `grid/home/w1024`, `grid/project/w1024`,
@@ -584,6 +590,10 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--card-lift`, `--card-lift-shadow` | The face of a card under the pointer; the place to press stays. None under reduced motion | -2px over 160ms, `0 6px 8px` black at 16 % | `grid/home`, the pointer on a card (Task 311) | |
 | `--card-check-*` | The check of a finished project (`data-part="check"`), in `--success-fill` with an ink edge, beside the drawing's foot; the drawing's face takes the same colour | 19px, icon 11px; 14 / 9; 12 / 8 | probe `grid/project` (Task 311; the board leaves the icon at 11px in the smaller forms, where it runs over the edge) | |
 | `--aging-stagnant-*`, `--aging-neglected-*` | A neglected project's drawing (`data-aging`): its line, its faces; then dotted lines and no face | `#6f6e67`, `#e6e3da`, `#aeaca2`; `#8d8c84`, 2.2 2.2 | probe `grid/project-aging-due` (Task 311) | |
+| `--task-*` | The task card (`data-slot="task-card"`): margins 9, padding 8 13 8 11, height 62 (78 with steps), radius 7; the circle 20 with a 12 check (stroke 3); gap 11; title in `--foreground`; marks 6 apart; priority 9 / 1.3 / 700, 0.06em, 5 at the sides, radius 3, `--border`; bar 7, count 11 in `--muted-foreground`. Under 84×90px of cell margins 5, padding 5 8 5 7, circle 16, gap 7, title 11.5 / 14.95, marks 4 apart, priority 8.5 and 3, bar 5, count 9.5; under 56×72px 3, 4 6 4 5, 14, 5, 10 / 13, priority 8 as its first letter, bar 4, count 8.5. `use-card-spans.ts` counts the cells from the ones in px, so they are plain numbers | 13.5 / 17.55 / 500 | probe `grid/project`, `-w1440`, `-w1152`, `/w1024` (Task 312) | |
+| `--task-one-*` | The task card of one cell: margins, padding, gap, marks apart. Small forms 2, 4 (3 in the second), 4 (3), 4 | 4px, 6px, 6px, 4px | the user's choice A (Task 312) | |
+| `--task-aging-line`, `--task-stagnant-face` | A neglected task's edge and circle, dashed in the second step; its ground in the first (in the second `--card-ground`) | `#8d8c84`, `#f9f8f5` | probe `grid/project-aging-due` (Task 312) | |
+| `--new-*`, `--task-new-left` | NEW: distance from a project card's corner, height, its dot, weight, padding; over a task card's edge from its left. In small cells 3px, 13 and 12 high | 6px, 16px, 4px, 800, `0 6px 0 5px`; 11px | probe `grid/project-newly` (Task 312) | |
 | `--cell-mark-size`, `--cell-mark` | The `+` of a focused empty cell (stroke 1.5) | 26px, `#7b7a72` | probe `grid/home-cell-focus`, `grid/project-cell-focus` (Task 288) | |
 | `--cell-open-bg`, `--cell-open-mark` | An empty cell whose menu is open: its face, its `+` (26px, stroke 1.5) | `--foreground` at 3.5 %, `#6f6e67` at 70 % | probe `menu/cell-l0-point`, `menu/cell-l1-keys` (Task 289) | |
 | `--cell-hover-mark` | The `+` of the empty cell under the pointer: a mask, drawn by CSS alone, in the face and colour of `--cell-open-*`. Not in a drag, nor while a quick-add field is open | the focused cell's `+` | probe `grid/home-cell-hover`, `grid/project-cell-hover` (Task 294) | |
@@ -2509,7 +2519,7 @@ windows").
 - **Three forms.** `:root` holds the full one; `@container grid-cell` gives the first
   smaller form under 84px of width or 90px of height and the second under 56px or 72px.
   In a cell too low for all of it, between the steps too, the drawing gives way and the text
-  keeps its size. A step changes values of `--card-*`, `--due-mark-*` and the ground of the `…`, never what
+  keeps its size. A step changes values of `--card-*`, `--task-*`, `--new-*`, `--due-mark-*` and the ground of the `…`, never what
   the card says. The values are rows of the token table.
 - **A card fills its cell**, so it has no size of its own.
 
@@ -2583,18 +2593,11 @@ The cards of the Ideas page's maps stand in no cell. They keep the fixed `--grid
 
   /* ── griddo Custom Animations (not from tw-animate-css) ── */
   --animate-jiggle: jiggle 0.3s ease-in-out infinite;
-  --animate-urgency-blink-1: urgency-blink 3s ease-in-out infinite;
-  --animate-urgency-blink-2: urgency-blink 2s ease-in-out infinite;
-  --animate-urgency-blink-3: urgency-blink 1s ease-in-out infinite;
   --animate-float: float 4s ease-in-out infinite;
 
   @keyframes jiggle {
     0%, 100% { transform: rotate(-1.5deg); }
     50% { transform: rotate(1.5deg); }
-  }
-  @keyframes urgency-blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
   }
   @keyframes float {
     0%, 100% { transform: translateY(0); }
@@ -2611,7 +2614,7 @@ The following CSS variables are consumed via `var()` in component styles or Java
 |---|---|
 | `--motion-duration-affordance`, `--motion-duration-theme` | CSS-native transition durations; Motion runtime uses `src/lib/animations/motion-language.ts` |
 | `--grid-cols`, `--grid-rows` | Consumed by CSS Grid template or inline styles |
-| `--card-*`, `--due-mark-*` | The project card, by the size of its cell (`@container grid-cell`) |
+| `--card-*`, `--task-*`, `--new-*`, `--due-mark-*` | The two cards, by the size of their cell (`@container grid-cell`) |
 | `--grid-node-size`, `--grid-node-icon-size`, `--grid-node-title-height`, `--grid-node-padding-*`, `--grid-node-icon-lift` | The project cards of the Ideas page's maps, fixed |
 | `--grid-line-color`, `--grid-line-opacity-l*` | Per-level logic via inline styles |
 | `--grid-bg-l0` through `--grid-bg-l3` | Per-level background via inline styles |
@@ -2629,12 +2632,12 @@ The following CSS variables are consumed via `var()` in component styles or Java
 - `@layer base` contains only reset styles (`border-border`, `bg-background text-foreground`, `prefers-reduced-motion`)
 - No ordering constraint between `@theme inline` and `:root`/`.dark`
 
-**Note on animations:** griddo custom keyframes (jiggle, blink, float) are defined inside `@theme inline` above. `tw-animate-css` is a separate package that provides animation utilities used by shadcn components (accordion, collapsible, etc.). The two sources are independent. Complex interaction-driven animations are handled by Motion in `src/lib/animations/`:
+**Note on animations:** griddo custom keyframes (jiggle, float) are defined inside `@theme inline` above. `tw-animate-css` is a separate package that provides animation utilities used by shadcn components (accordion, collapsible, etc.). The two sources are independent. Complex interaction-driven animations are handled by Motion in `src/lib/animations/`:
 
 | Animation | Method | File |
 |-----------|--------|------|
 | Jiggle (the sidebar's delete target) | CSS `animate-jiggle` | `@theme inline` keyframe |
-| Urgency blink | CSS `animate-urgency-blink-{1,2,3}` | `@theme inline` keyframe |
+| Urgent card, twice when its Grid opens | CSS `card-blink` (`BLINK_MS`) | `globals.css`, `parts.css` |
 | Floating idle | CSS `animate-float` | `@theme inline` keyframe |
 | Sinking (completion) | Motion `AnimatePresence` + exit variant | `src/lib/animations/grid.ts` |
 | Creation (node/bit appear) | Motion spring scale+fade (`stiffness: 400, damping: 25`) | `src/lib/animations/grid.ts` |
@@ -2649,11 +2652,11 @@ The following CSS variables are consumed via `var()` in component styles or Java
 
 ## Motion Language
 
-> From Phase 67 a project's card is lifted 2px with a shadow under the pointer and follows a
+> From Phase 67 a card is lifted 2px with a shadow under the pointer and follows a
 > drag as it is, without a scale (mockup DECISION "Motion"). An urgent one blinks twice when
 > its Grid opens (`card-blink`, `BLINK_MS`, `use-grid-opening.ts`); the cards that a Grid opens
 > with do not move, a new card grows in, a trashed one shrinks and sinks; none of it runs
-> under reduced motion. The task card follows with Task 312.
+> under reduced motion.
 
 griddo source extraction targets:
 
@@ -2753,58 +2756,14 @@ with the same drawing and mark.
 
 ### Bit Card (Grid View)
 
-> Until Phase 67. From then on [Parts (Phases 67 and 68)](#token-rules) and SPEC [Grid
-> cards](SPEC.md#grid-cards-from-phase-67) hold, and this example describes nothing.
-
-Two-row layout: top row has content, bottom row has progress (only when chunks exist).
-
-```tsx
-{/* Bit — two-row rectangle. padding: 10px 14px 10px 12px */}
-<div className="flex flex-col rounded-[var(--radius)] bg-card shadow-sm border border-border overflow-hidden
-                pt-[10px] pr-[14px] pb-[10px] pl-3">
-  {/* ── Top row ── */}
-  <div className="flex items-center gap-[10px]">
-    {/* Color bar */}
-    <div className="w-[3px] self-stretch rounded-[2px] flex-shrink-0"
-         style={{ backgroundColor: parentColor }} />
-    {/* Icon */}
-    <Icon className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
-    {/* Content */}
-    <div className="flex-1 min-w-0">
-      <p className="text-[13px] font-medium text-foreground truncate">{title}</p>
-      {deadline && (
-        <p className="text-[11px] text-muted-foreground mt-px">{formattedDeadline}</p>
-      )}
-    </div>
-    {/* Priority badge */}
-    {priority && (
-      <span className={cn(
-        "inline-flex items-center py-[2px] px-[7px] rounded-full flex-shrink-0",
-        "text-[10px] font-semibold uppercase tracking-[0.05em]",
-        priority === "high" && "bg-priority-high-bg text-priority-high",
-        priority === "mid" && "bg-priority-mid-bg text-priority-mid",
-        priority === "low" && "bg-priority-low-bg text-priority-low",
-      )}>
-        {priority}
-      </span>
-    )}
-  </div>
-  {/* ── Bottom row — only when chunks exist ── */}
-  {totalChunks > 0 && (
-    <div className="flex items-center gap-2 mt-2 pl-[3px]">
-      <div className="flex-[0_0_80%] h-[5px] rounded-full bg-secondary overflow-hidden">
-        <div
-          className="h-full rounded-full bg-primary transition-all"
-          style={{ width: `${(completedChunks / totalChunks) * 100}%` }}
-        />
-      </div>
-      <span className="text-[11px] text-muted-foreground whitespace-nowrap">
-        {completedChunks} / {totalChunks}
-      </span>
-    </div>
-  )}
-</div>
-```
+One component, `bit-card.tsx`. On a Grid it is `data-slot="task-card"` in a `task-place` that
+holds how many cells it covers (`data-cells`, `--task-cells`; `cell-span.ts`,
+`use-card-spans.ts`), with its face (`task-card-face`) inside: NEW, the circle, the title, the
+marks (`task-marks`: the deadline, the priority), the steps (`task-steps`)
+([Parts (Phases 67 and 68)](#token-rules); SPEC [Grid
+cards](SPEC.md#grid-cards-from-phase-67)). In the Ideas page's maps
+(`data-card-presentation="inbox-explorer"`) it keeps that page's layout, without an icon and
+with the same deadline mark.
 
 ### Compact Bit (Calendar Day Column — 2+ items)
 
@@ -2876,34 +2835,6 @@ and Home button). The markup below is the segment row inside that surface.
     ))}
   </div>
 </nav>
-```
-
-### Blur + Overlay Pattern (Past Deadline / Conflict)
-
-> No screen draws this from Phase 67: `Done?` leaves the task card, and an item later than
-> its parent is never marked (user, 2026-12-25).
-
-Blur is applied **to the card content** (`filter: blur(3px)`), not via `backdrop-filter`.
-Buttons are `28×28px` (w-7 h-7). "Done?" text is foreground (not muted), semibold.
-
-```tsx
-{/* Blur + overlay — consistent "needs attention" pattern */}
-<div className="relative">
-  {/* Blurred item — filter on the content, not backdrop */}
-  <div className="[filter:blur(3px)] pointer-events-none">
-    <BitCard {...bitProps} />
-  </div>
-  {/* Overlay */}
-  <div className="absolute inset-0 flex items-center justify-center gap-[10px] bg-background/50 rounded-[var(--radius)]">
-    <span className="text-[13px] font-semibold text-foreground">{overlayText}</span>
-    <button className="flex items-center justify-center w-7 h-7 rounded-full bg-primary text-primary-foreground">
-      <Check className="w-3.5 h-3.5" />
-    </button>
-    <button className="flex items-center justify-center w-7 h-7 rounded-full bg-secondary text-secondary-foreground">
-      <X className="w-3.5 h-3.5" />
-    </button>
-  </div>
-</div>
 ```
 
 ### Timeline (Bit Detail — Chunk Timeline)

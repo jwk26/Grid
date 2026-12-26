@@ -15,6 +15,8 @@ const harness = vi.hoisted(() => ({
   reads: [] as { read: (store: unknown) => Promise<unknown>; observer: { next: (value: unknown) => void } }[],
 }));
 
+// The Grid hears of its size; jsdom has no layout.
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 vi.mock("@/lib/db/datastore", () => ({
   liveRead: (read: (store: unknown) => Promise<unknown>) => ({
     subscribe: (observer: Observer) => {
@@ -173,9 +175,9 @@ describe("GridView aging", () => {
     render(<GridView level={1} parentId="parent" />);
     await answer({ getAllActiveNodes: async () => [parent], getAllActiveBits: async () => bits, getChunks: async () => [] });
 
-    const filterOf = (title: string) => screen.getByText(title).closest<HTMLElement>("[data-triage-role=explorer-card-bit]")!.style.filter;
-    expect(filterOf("Stale bit")).toBe("saturate(0.5) brightness(0.9)");
-    expect(filterOf("Old bit")).toBe("saturate(0.2) brightness(0.75)");
-    expect(filterOf("Due bit")).toBe("saturate(1)");
+    const agingOf = (title: string) => screen.getByText(title).closest<HTMLElement>("[data-triage-role=explorer-card-bit]")!.dataset.aging;
+    expect(agingOf("Stale bit")).toBe("stagnant");
+    expect(agingOf("Old bit")).toBe("neglected");
+    expect(agingOf("Due bit")).toBeUndefined();
   });
 });

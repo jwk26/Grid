@@ -116,8 +116,10 @@ export function useCardTooltips() {
   const onCardFocus = useCallback((event: FocusEvent<HTMLElement>) => {
     if (event.target !== event.currentTarget) return;
     if (lastInputWasTouch || !matchesFocusVisible(event.currentTarget)) return;
-    reopenFocusedTitle = () => openTitle(true);
-    openTitle(true);
+    const reopen = () => openTitle(true);
+    reopenFocusedTitle = reopen;
+    // In the next frame: a card that comes with the focus takes its cells right after, and its title may fit then.
+    requestAnimationFrame(() => reopenFocusedTitle === reopen && openTitle(true));
   }, [openTitle]);
 
   const onCardBlur = useCallback((event: FocusEvent<HTMLElement>) => {

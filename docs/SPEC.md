@@ -696,7 +696,10 @@ Grid, and what does not fit ends in "…". It is counted again whenever the titl
 deadline, the window or a card in its way changes, so it grows back when the way is free.
 In the data the task still holds its one cell: the cells it covers are empty there, so a
 card can be dropped or moved into one, and the wide card then stops before it. A press or
-a right-click on a covered cell belongs to the card over it.
+a right-click on a covered cell belongs to the card over it, beside the card's own edge too.
+In one cell the deadline and the priority stand under the circle, from the card's left edge,
+and a priority without room beside the deadline takes the next line, so nothing is left out
+(user, 2026-12-26).
 
 **A cut title** is shown whole in a tooltip, on the pointer and on keyboard focus, never
 while something is dragged or a menu is open, and only when it is cut.
@@ -704,7 +707,9 @@ while something is dragged or a menu is open, and only when it is cut.
 **NEW.** A card made in this tab, by quick add, the launcher, the create window or the
 empty cell's menu, carries NEW until the Grid it is on is left (user, 2026-12-25); one made
 for another Grid has it when that Grid is opened next. It is not stored: a reload ends it.
-An item that comes back (Undo, Restore) or is moved is not new.
+An item that comes back (Undo, Restore) or is moved is not new. A new project with a
+deadline shows it at the top right, beside NEW, which in a small cell is its dot alone
+(user, 2026-12-26).
 
 **Small windows** (mockup DECISION "Small windows"). Below 84px of cell width or 90px of
 height the cards take a first smaller form, below 56px or 72px a second one; the text
@@ -2024,7 +2029,7 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   destination identity.
 - Every ordinary-column and search-result Node/Bit uses the actual record's
   stored `icon` through the existing icon mapping/fallback (from Phase 67 a Node's by
-  the project icons of DESIGN_TOKENS; a Bit shows none, [Grid
+  the project icons of DESIGN_TOKENS, while a Bit shows none, [Grid
   cards](#grid-cards-from-phase-67)). A saved icon change
   on the same record in the ordinary Grid is reflected through the same
   database/reactive projection in Explorer; separate browser-profile databases
@@ -2040,8 +2045,8 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   Breakdown/Staging sources. Hover changes color only, without scale,
   translation, decorative shadow or stacking lift; keyboard focus, selection,
   reveal and actual drop-target feedback remain distinct.
-- Past-deadline `Done?`, `Mark as done` and `Dismiss` controls belong to the
-  ordinary Grid card, not Inbox/Triage Explorer, and leave the Grid too with Phase 67. An overdue, incomplete Bit
+- There is no `Done?` with its two buttons over a past deadline, on the Grid neither
+  (Phase 67). An overdue, incomplete Bit
   retains a readable title/deadline, a subdued state surface and a small static,
   accessibly named overdue mark; overdue alone never implies completion or
   title strike-through. A completed Bit uses muted title/strike-through plus a
@@ -2053,8 +2058,7 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   during its due day it is not overdue (`normalizeDeadlineForComparison`;
   user, 2026-12-19, Task 280 mi-6).
 - **Complete Bit urgency** (R11, Phase 55): a complete Bit has no urgency: its
-  Grid card does not blink, shows no past-deadline `Done?` overlay (its
-  question is already answered), and it does not count toward the Calendar
+  Grid card does not blink and shows its deadline as a plain date, and it does not count toward the Calendar
   urgency dot (SCHEMA Key Queries, Global urgency). From Phase 67 a project whose
   items are all complete has none either (user, 2026-12-25), and the levels are two
   (SCHEMA Key Queries, Deadline urgency).
@@ -2075,8 +2079,8 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   the pointer leaves the title; it does not show while a drag is active; it is
   attached to the title alone, and it and the card's Undo tooltip are never
   shown at once; the card's accessible name and description stay as they are,
-  so the title is read once. From Phase 67 the project card of a Grid shows the
-  same tooltip, by the focus of its stop ([Grid cards](#grid-cards-from-phase-67),
+  so the title is read once. From Phase 67 the cards of a Grid show the
+  same tooltip, by the focus of their stop ([Grid cards](#grid-cards-from-phase-67),
   A cut title), and the tooltip stays inside the window and takes no press: one
   on it reaches what lies under it.
 - **User-selected Node/Bit distinction amendment, 2026-10-08:** within the
@@ -3496,6 +3500,8 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-edit-item.ts`, `src/hooks/use-edited-item.ts` *(Phase 65)* | The one owner of an edit window's save: one write, and the moved toast; the edited item, live (Task 305) |
 | `src/hooks/use-open-item.ts` *(Phase 64)*, `src/hooks/use-open-idea.ts` *(Phase 61)* | Opening a project, a task or an idea from any page, through the Ideas page's leave question (Tasks 291, 300) |
 | `src/lib/open-item.ts` *(Phase 61)* | Which Grid the address shows; reads no data |
+| `src/hooks/use-grid-cards.ts`, `src/hooks/use-card-spans.ts`, `src/lib/utils/cell-span.ts`, `src/lib/utils/task-card.ts` *(Phase 67)* | What a Grid draws once its items and their counts are read; what each task's card needs, read from the drawn cards in one pass; how many cells that makes, for the quick-add field too; what a card says of its deadline (Task 312) |
+| `src/stores/new-items-store.ts` *(Phase 67)* | What was made in this tab and not yet left behind, for NEW; in memory only (Task 312) |
 | `src/lib/utils/ids-inside.ts` *(Phase 60)* | The live Nodes and Bits inside a Node at every depth, for the count in the Move to Trash toast and their NEW; pure (Tasks 286, 312) |
 | `src/hooks/use-theme-setting.ts` *(Phase 64)* | The theme presentation settings that code reads, "Toast place" (`--toast-place`, Task 285) and "Project icon set" (`--project-icon-set`): read once for every part that asks, and again when the theme changes (Task 301; replaces Phase 60's `use-toast-place.ts`) |
 | `src/components/icons/project-icons.tsx` *(Phase 64)* | The default theme's 38 project icons, drawn from a stored name and colour; a name without a drawing draws Folder (Task 301) |
@@ -3539,7 +3545,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/utils/create-target.ts` *(Phase 55)* | Where a dialog create, and from Phase 61 a launcher create, goes per route (L0 and the system Node pages are outside a Grid) and the parent selector's rule (live ordinary Nodes, levels 0–2, never below a left-out one; R23) |
 | `src/lib/utils/create-placement.ts` *(Phase 55)* | Where a dialog create in auto placement lands: the first empty cell of the kind's half (Node columns 0–8, Bit columns 9–17) in reading order, then of the other half (P4-5) |
 | `src/components/launcher/`, `src/lib/utils/launcher-results.ts`, `src/lib/copy/launcher.ts` *(Phase 61; the parent list from Task 293)* | The launcher window and its parent list; the pure grouping, order and first selection of its rows, the recently edited query and where a new item goes; the 런처 rows of the copy table ([Launcher](#launcher-modal--not-a-route-from-phase-61)) |
-| `src/components/grid/quick-add-field.tsx`, `src/stores/quick-add-store.ts`, `src/lib/utils/cell-span.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The title field in an empty cell, one for the Grid; the cell it is open in; how many cells it takes, pure; the default icon and the next colour of a new project, pure ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)) |
+| `src/components/grid/quick-add-field.tsx`, `src/stores/quick-add-store.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The title field in an empty cell, one for the Grid; the cell it is open in; how many cells it takes, pure; the default icon and the next colour of a new project, pure ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)) |
 | `src/lib/quick-add-leave.ts`, `src/lib/press.ts` *(Phase 61)* | Every way out of the quick-add field but `Esc`: makes, closes or holds; a held press that the page does not hear, and the end of a press |
 | `src/components/grid/deepest-notice.tsx`, `src/lib/deepest-notice-mark.ts` *(Phase 61)* | The deepest-level notice and the one owner of its device mark ([Deepest-level notice](#deepest-level-notice-from-phase-61)) |
 | `src/lib/feedback/create-toast.ts` *(Phase 61)* | The one owner of the create toasts, for quick add, the launcher and the create window, and of the edit window's moved toast ([Toasts](#toasts)) |

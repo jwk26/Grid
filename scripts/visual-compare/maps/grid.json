@@ -90,7 +90,105 @@
         "bit-date",
         "bit-priority",
         "bit-check",
-        "bit-progress"
+        "bit-progress",
+        "bit-check-icon",
+        "bit-bar",
+        "bit-count"
+      ],
+      "mainReady": "[data-triage-role=explorer-card-bit]"
+    },
+    "project-aging-due": {
+      "board": "#/grid/default/project-aging-due",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "grid",
+        "cell",
+        "breadcrumb",
+        "node-ground",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "node-progress",
+        "node-due",
+        "bit-card",
+        "bit-title",
+        "bit-date",
+        "bit-priority",
+        "bit-check",
+        "bit-progress",
+        "bit-check-icon",
+        "bit-bar",
+        "bit-count"
+      ],
+      "mainReady": "[data-triage-role=explorer-card-bit]"
+    },
+    "project-w1440": {
+      "board": "#/grid/default/project-w1440",
+      "boardWidths": [],
+      "widths": [
+        "1440x900"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "grid",
+        "cell",
+        "breadcrumb",
+        "node-ground",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "node-progress",
+        "node-due",
+        "bit-card",
+        "bit-title",
+        "bit-date",
+        "bit-priority",
+        "bit-check",
+        "bit-progress",
+        "bit-check-icon",
+        "bit-bar",
+        "bit-count"
+      ],
+      "mainReady": "[data-triage-role=explorer-card-bit]"
+    },
+    "project-w1152": {
+      "board": "#/grid/default/project-w1152",
+      "boardWidths": [],
+      "widths": [
+        "1152x720"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "grid",
+        "cell",
+        "breadcrumb",
+        "node-ground",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "node-progress",
+        "node-due",
+        "bit-card",
+        "bit-title",
+        "bit-date",
+        "bit-priority",
+        "bit-check",
+        "bit-progress",
+        "bit-check-icon",
+        "bit-bar",
+        "bit-count"
       ],
       "mainReady": "[data-triage-role=explorer-card-bit]"
     },
@@ -4043,6 +4141,58 @@
         "item-parent-name",
         "item-priority"
       ]
+    },
+    "project-newly": {
+      "board": "#/grid/default/project-newly",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "grid",
+        "cell",
+        "breadcrumb",
+        "node-ground",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "node-progress",
+        "node-due",
+        "bit-card",
+        "bit-title",
+        "bit-date",
+        "bit-priority",
+        "bit-check",
+        "bit-progress",
+        "bit-check-icon",
+        "bit-bar",
+        "bit-count",
+        "new-mark"
+      ],
+      "mainReady": "[data-triage-role=explorer-card-bit]",
+      "mainSteps": [
+        {
+          "click": "[data-grid-cell=\"16,1\"]"
+        },
+        {
+          "fill": "[data-part=quickadd] > input",
+          "value": "첫 글 초안"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "waitFor": "[data-part=tag][data-kind=new]"
+        },
+        {
+          "wait": 900
+        }
+      ]
     }
   },
   "entries": [
@@ -4222,7 +4372,7 @@
         }
       },
       "main": {
-        "selector": "[data-triage-role=explorer-card-bit]",
+        "selector": "[data-slot=task-card-face]",
         "key": "text:[data-triage-role=explorer-card-title]",
         "cell": {
           "closestAttr": "data-position"
@@ -4263,7 +4413,7 @@
         "selector": ".bit-prio"
       },
       "main": {
-        "selector": "[data-triage-role=explorer-card-priority]"
+        "selector": "[data-part=tag][data-kind=priority]"
       }
     },
     {
@@ -4274,7 +4424,7 @@
         "selector": ".bit-check"
       },
       "main": {
-        "selector": "[data-triage-role=explorer-card-check]"
+        "selector": "[data-part=check]"
       }
     },
     {
@@ -4289,6 +4439,49 @@
         "selector": "[data-triage-role=explorer-card-progress]"
       },
       "text": "data"
+    },
+    {
+      "name": "bit-check-icon",
+      "kind": "chrome",
+      "parent": "bit-card",
+      "board": {
+        "selector": ".bit-check svg"
+      },
+      "main": {
+        "selector": "[data-part=check] svg"
+      }
+    },
+    {
+      "name": "bit-bar",
+      "kind": "chrome",
+      "parent": "bit-card",
+      "board": {
+        "selector": ".bit-bar"
+      },
+      "main": {
+        "selector": "[data-slot=task-bar]"
+      }
+    },
+    {
+      "name": "bit-count",
+      "kind": "chrome",
+      "parent": "bit-card",
+      "board": {
+        "selector": ".bit-count"
+      },
+      "main": {
+        "selector": "[data-slot=task-count]"
+      }
+    },
+    {
+      "name": "new-mark",
+      "kind": "chrome",
+      "board": {
+        "selector": ".scr-new-mark"
+      },
+      "main": {
+        "selector": "[data-part=tag][data-kind=new]"
+      }
     },
     {
       "name": "task-window",

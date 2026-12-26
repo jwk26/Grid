@@ -17,6 +17,8 @@ vi.setConfig({ testTimeout: 20_000 });
 const push = vi.fn();
 const store = vi.hoisted(() => ({ promoteBitToNode: vi.fn(), getNode: vi.fn(), getBit: vi.fn(), archiveNode: vi.fn(() => Promise.resolve()) }));
 const grid = vi.hoisted(() => ({ nodes: [] as unknown[], bits: [] as unknown[] }));
+// The Grid hears of its size; jsdom has no layout.
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 vi.mock("next/navigation", () => ({ usePathname: () => "/grid/p", useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ push }) }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve(store) }));
 vi.mock("@/hooks/use-card-counts", async () => {
@@ -80,7 +82,7 @@ describe("one Tab stop", () => {
     put({ nodes: [node({ id: "n1", x: 2 })], bits: [bit({ id: "b1", x: 4, deadline: 1 })] });
     render(view());
     expect(stops()).toEqual([cell(0, 0)]);
-    expect(screen.getByRole("button", { name: "Mark as done" })).toHaveAttribute("tabindex", "-1");
+    expect(screen.getByRole("button", { name: "완료로 표시" })).toHaveAttribute("tabindex", "-1");
     expect(screen.getAllByRole("button", { name: /메뉴$/ }).every((more) => more.tabIndex === -1)).toBe(true);
   });
 

@@ -137,14 +137,3 @@ export function resolveAgingState(
   if (input.waitUntil !== null && now <= input.waitUntil) return "fresh";
   return getAgingState(input.age, now);
 }
-
-export function getAgingFilter(state: AgingState): string {
-  switch (state) {
-    case "fresh":
-      return "saturate(1)";
-    case "stagnant":
-      return "saturate(0.5) brightness(0.9)";
-    case "neglected":
-      return "saturate(0.2) brightness(0.75)";
-  }
-}

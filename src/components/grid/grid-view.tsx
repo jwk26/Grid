@@ -15,6 +15,8 @@ import { creationVariants } from "@/lib/animations/grid";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { getGridCellDropId, getGridNodeDropId, isGridBreadcrumbDropId } from "@/lib/grid-dnd";
 import { useAgingInputs } from "@/hooks/use-aging-inputs";
+import type { StepCount } from "@/hooks/use-card-counts";
+import { useCardSpans } from "@/hooks/use-card-spans";
 import { useGridCards } from "@/hooks/use-grid-cards";
 import { useGridOpening } from "@/hooks/use-grid-opening";
 import { useNow } from "@/hooks/use-now";
@@ -28,10 +30,13 @@ import { fill } from "@/lib/copy/resource";
 import { enterGrid, GRID_TITLE_ID } from "@/lib/grid-stop";
 import { holdToOpenMenu } from "@/lib/touch-hold";
 import { useCellMenu } from "@/stores/cell-menu-store";
-import { useNewItemsOf } from "@/stores/new-items-store";
+import { useLanguage } from "@/stores/locale-store";
+import { useIsNew, useNewItemsOf } from "@/stores/new-items-store";
 import { gridPage, useIsStopCell } from "@/stores/grid-focus-store";
 import { getCardMoments, resolveAgingState } from "@/lib/utils/aging";
+import { taskCardCells } from "@/lib/utils/cell-span";
 import type { NodeCount } from "@/lib/utils/completion";
+import { getTaskCardContent } from "@/lib/utils/task-card";
 import type { AgingState, Bit, Node } from "@/types";
 
 type GridItem = Node | Bit;
@@ -143,6 +148,7 @@ function DraggableNodeCard({
 }) {
   const tabIndex = useStopTabIndex(node);
   const tooltips = useCardTooltips();
+  const isNew = useIsNew(node.id, node.parentId);
   const isPresent = useIsPresent();
   const { attributes, isDragging, listeners, setNodeRef: setDragNodeRef, transform } = useDraggable({
     id: dragIdOf(node.id, isPresent),
@@ -189,6 +195,7 @@ function DraggableNodeCard({
         count={count}
         isBlinking={isBlinking}
         isDragging={isDragging}
+        isNew={isNew}
         menu={{ onEdit, onEnter }}
         node={node}
         now={now}
@@ -202,25 +209,31 @@ function DraggableNodeCard({
 function DraggableBitCard({
   agingState,
   bit,
+  cells,
+  isBlinking,
   now,
   onClick,
   onEdit,
   onEnter,
-  parentColor,
   parentLevel,
+  steps,
 }: {
   agingState: AgingState;
   bit: Bit;
+  /** How many cells it covers, its own included. */
+  cells: number;
+  isBlinking: boolean;
   now: number;
   onClick: () => void;
   onEdit: () => void;
   onEnter: () => void;
   parentLevel: number;
-  parentColor: string;
+  steps: StepCount | undefined;
 }) {
   // A Bit whose promotion waits for its answer stays in its cell.
   const busy = useIsPromoting(bit.id);
   const tabIndex = useStopTabIndex(bit);
+  const isNew = useIsNew(bit.id, bit.parentId);
   const isPresent = useIsPresent();
   const { attributes, isDragging, listeners, setNodeRef, transform } = useDraggable({
     id: dragIdOf(bit.id, isPresent),
@@ -234,22 +247,23 @@ function DraggableBitCard({
   });
 
   return (
-    <div className="flex h-full items-center overflow-visible">
+    <div data-cells={cells} data-slot="task-place" style={{ "--task-cells": cells } as CSSProperties}>
       <BitCard
         {...attributes}
         {...listeners}
         agingState={agingState}
         aria-label={bit.title}
         bit={bit}
+        isBlinking={isBlinking}
+        isNew={isNew}
         now={now}
-        chunkStats={{ completed: 0, total: 0 }}
+        steps={steps}
         data-drag-active={isDragging ? "true" : undefined}
         data-grid-item="true"
         data-grid-stop={bit.id}
         isDragging={isDragging}
         menu={{ onEdit, onEnter, parentLevel }}
         onClick={onClick}
-        parentColor={parentColor}
         ref={setNodeRef}
         style={toTranslateStyle(transform)}
         tabIndex={tabIndex}
@@ -261,13 +275,11 @@ function DraggableBitCard({
 export function GridView({
   parentId,
   level,
-  parentColor = "hsl(221, 83%, 53%)",
   onAddAtCell,
   onDelete,
 }: {
   parentId: string | null;
   level: number;
-  parentColor?: string;
   /** Opens the create window for that kind for an empty cell, from the cell's menu. */
   onAddAtCell?: (kind: CreateKind, x: number, y: number) => void;
   onDelete?: (item: { id: string; type: "node" | "bit" }) => void;
@@ -275,7 +287,7 @@ export function GridView({
   const pathname = usePathname();
   const router = useRouter();
   const openEditWindow = useQuickCaptureStore((state) => state.openEditWindow);
-  const { items: { nodes, bits }, nodes: counts, isLoading, isFailed } = useGridCards(parentId);
+  const { items: { nodes, bits }, nodes: counts, steps, isLoading, isFailed } = useGridCards(parentId);
   const agingInputs = useAgingInputs();
   const now = useNow(getCardMoments([...nodes, ...bits], agingInputs));
   const { isOpened, blinking } = useGridOpening({ page: gridPage(parentId), nodes, bits, isLoading, counts, isFailed, now });
@@ -300,6 +312,17 @@ export function GridView({
   }
 
   const gridRef = useRef<HTMLDivElement>(null);
+  // The cards speak the device language, whatever is around the Grid.
+  const language = useLanguage();
+  const { cellWidth, needs } = useCardSpans(
+    gridRef,
+    JSON.stringify([language, ...bits.map((bit) => [bit.id, bit.title, bit.priority, getTaskCardContent(bit, now, language).due?.text])]),
+  );
+  /** One cell until it is measured, which is before it is painted. */
+  const cellsOf = ({ id, x, y }: Bit) => {
+    const need = needs.get(id);
+    return need === undefined ? 1 : taskCardCells({ need, cellWidth, x, isTaken: (column) => itemsByPosition.has(`${column},${y}`) });
+  };
   const pointerMenuRef = useRef<HTMLSpanElement>(null);
   const parentLevel = parentId === null ? null : level - 1;
   const createAt = (kind: CreateKind, x: number, y: number) => onAddAtCell?.(kind, x, y);
@@ -392,12 +415,14 @@ export function GridView({
                       <DraggableBitCard
                         agingState={resolveAgingState(agingInputs.get(item.id), now)}
                         bit={item}
+                        cells={cellsOf(item)}
+                        isBlinking={blinking.has(item.id)}
                         now={now}
                         onClick={() => openItem(item)}
                         onEnter={() => enterItem(item)}
                         onEdit={() => openEditWindow({ kind: "bit", ...item })}
-                        parentColor={parentColor}
                         parentLevel={level - 1}
+                        steps={steps.get(item.id)}
                       />
                     </motion.div>
                   ) : null}

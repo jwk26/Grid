@@ -9,6 +9,8 @@ import type { Bit } from "@/types";
 import { GridView } from "./grid-view";
 
 const grid = vi.hoisted(() => ({ nodes: [] as unknown[], bits: [] as unknown[] }));
+// The Grid hears of its size; jsdom has no layout.
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 vi.mock("next/navigation", () => ({ usePathname: () => "/grid/p", useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve({}) }));
 vi.mock("@/hooks/use-card-counts", async () => {

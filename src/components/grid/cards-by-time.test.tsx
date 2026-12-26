@@ -9,6 +9,8 @@ import type { Bit, Node } from "@/types";
 // Time alone redraws the cards (SPEC Grid cards): each screen is drawn once, and only the clock moves.
 
 const grids = vi.hoisted(() => ({ byParent: new Map<string | null, unknown>(), inputs: new Map() as unknown, reads: 0 }));
+// The Grid hears of its size; jsdom has no layout.
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 vi.mock("next/navigation", () => ({
   usePathname: () => "/grid/p", useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: vi.fn() }),
 }));
@@ -73,13 +75,13 @@ afterEach(() => {
 const until = (time: number) => act(() => void vi.advanceTimersByTime(time - Date.now()));
 const card = (title: string) => screen.getByText(title).closest<HTMLElement>("[data-triage-role^=explorer-card-][role=button], button")!;
 const state = (title: string) => card(title).dataset.cardState;
-const blink = (title: string) => /animate-urgency-blink-(\d)/.exec(card(title).className)?.[1];
+const urgency = (title: string) => card(title).querySelector<HTMLElement>("[data-part=due]")?.dataset.urgency;
 const isFresh = (title: string) => !card(title).hasAttribute("data-aging");
 
 it("redraws the cards of a Grid at a deadline's moment and at midnight, reading nothing again", () => {
   render(<GridView level={1} parentId="p" />);
   const reads = grids.reads;
-  expect([state("시각"), state("종일"), blink("나흘"), isFresh("기다림")]).toEqual(["active", "active", "1", true]);
+  expect([state("시각"), state("종일"), urgency("나흘"), isFresh("기다림")]).toEqual(["active", "active", "near", true]);
   until(day(0, 12) + 1);
   expect(isFresh("기다림")).toBe(false);
   until(day(0, 15));
@@ -87,7 +89,7 @@ it("redraws the cards of a Grid at a deadline's moment and at midnight, reading 
   until(day(0, 15) + 1);
   expect([state("시각"), state("종일")]).toEqual(["overdue", "active"]);
   until(day(1));
-  expect([state("종일"), blink("나흘")]).toEqual(["overdue", "3"]);
+  expect([state("종일"), urgency("나흘")]).toEqual(["overdue", "soon"]);
   expect(grids.reads).toBe(reads);
 });
 

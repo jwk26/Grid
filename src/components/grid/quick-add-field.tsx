@@ -344,9 +344,11 @@ function QuickAddField({ field: cell, isTaken }: QuickAddFieldProps) {
   useEscapeLayer(true);
   useLayoutEffect(() => {
     const input = inputRef.current;
-    input?.focus({ preventScroll: true });
-    // One that came back goes on where its text ends.
-    input?.setSelectionRange(input.value.length, input.value.length);
+    if (input === null) return;
+    input.focus({ preventScroll: true });
+    // One that came back goes on where its text ends, which neither the focus nor the caret brings into view.
+    input.setSelectionRange(input.value.length, input.value.length);
+    if (input.value !== "") input.scrollLeft = input.scrollWidth;
   }, []);
 
   // The width of the text, which a font that arrives late changes too, and of a cell, which the window does.
