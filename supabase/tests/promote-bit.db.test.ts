@@ -56,7 +56,7 @@ describe("promote_bit_to_node", () => {
       const id = newId(envelope);
       expect(id).not.toBe(t.b);
       expect(await stored(db, "nodes", id)).toMatchObject({
-        title: "My Bit", icon: "star", parent_id: t.n, level: 1, x: 2, y: 3, version: 1, deleted_at: null, archived_at: null,
+        title: "My Bit", icon: "Cells", parent_id: t.n, level: 1, x: 2, y: 3, version: 1, deleted_at: null, archived_at: null,
         color: "hsl(221, 83%, 53%)", deadline: CHUNK_TIME + 9e9, deadline_all_day: false, system_role: null,
       });
       expect(await stored(db, "bits", t.b)).toBeUndefined();
@@ -66,6 +66,7 @@ describe("promote_bit_to_node", () => {
       expect(bits.every((b) => b.version === 1 && b.deleted_at === null && b.priority === null)).toBe(true);
       expect(bits.map((b) => [b.x, b.y])).toEqual([[0, 0], [1, 0], [2, 0]]);
       expect(bits[0]).toMatchObject({ deadline: CHUNK_TIME, deadline_all_day: false, status: "active", icon: "star", description: "" });
+      expect(bits.map((b) => b.icon)).toEqual(["star", "star", "star"]);
       expect(bits[1]).toMatchObject({ deadline: null, status: "complete", description: "done" });
       expect(bits[2]).toMatchObject({ deadline: CHUNK_TIME + 86_400_000, deadline_all_day: true });
       const parent = await stored(db, "nodes", t.n);
@@ -82,9 +83,10 @@ describe("promote_bit_to_node", () => {
     await withActor(A(), async (db, owner) => {
       await owner(() => account(db, user.id));
       const n = await owner(() => node(db, { x: 5, y: 5 }));
-      const b = await owner(() => bit(db, { parentId: n }));
+      const b = await owner(() => bit(db, { parentId: n, icon: "star" }));
       const envelope = await promote(db, b);
       expect(envelope.status).toBe("applied");
+      expect(await stored(db, "nodes", newId(envelope))).toMatchObject({ icon: "Cells" });
       expect(await bitsOf(db, newId(envelope))).toEqual([]);
       expect(envelope.changes.chunks).toBeUndefined();
       expect(envelope.changes.bits).toMatchObject({ upserted: [], deleted: [b] });
@@ -206,7 +208,7 @@ describe("promote_bit_to_node", () => {
 
   it.each([
     [false, 500],
-    [true, 100],
+    [true, 110],
   ] as const)("stops a %s guest account at %i Nodes, counting the Node the promotion adds", async (guest, limit) => {
     await withActor(A(), async (db, owner) => {
       const t = await setup(db, owner);
@@ -218,18 +220,18 @@ describe("promote_bit_to_node", () => {
     });
   }, 60_000);
 
-  // Three Chunks add two Bits net (the promoted Bit goes): 298 -> 300 is allowed, 299 -> 301 is not.
+  // Three Chunks add two Bits net (the promoted Bit goes): 318 -> 320 is allowed, 319 -> 321 is not.
   it.each([
-    [298, true],
-    [299, false],
-  ] as const)("stops a guest at 300 Bits counted after the call (%i Bits now)", async (bits, ok) => {
+    [318, true],
+    [319, false],
+  ] as const)("stops a guest at 320 Bits counted after the call (%i Bits now)", async (bits, ok) => {
     await withActor(A(), async (db, owner) => {
       const t = await setup(db, owner);
       await owner(() => fillBits(db, t.n, bits - 1));
       await sql(db, "select set_config('request.jwt.claims', $1, true)", [GUEST()]);
       const envelope = await promote(db, t.b);
       if (ok) expect(envelope.status).toBe("applied");
-      else expect(envelope).toMatchObject({ status: "rejected", rejection: { code: "account_limit", table: "bits", limit: 300 } });
+      else expect(envelope).toMatchObject({ status: "rejected", rejection: { code: "account_limit", table: "bits", limit: 320 } });
     });
   }, 60_000);
 
@@ -238,7 +240,7 @@ describe("promote_bit_to_node", () => {
       await owner(() => account(db, user.id));
       const n = await owner(() => node(db, { x: 5, y: 5 }));
       const b = await owner(() => bit(db, { parentId: n }));
-      await owner(() => fillBits(db, n, 299));
+      await owner(() => fillBits(db, n, 319));
       await sql(db, "select set_config('request.jwt.claims', $1, true)", [GUEST()]);
       expect((await promote(db, b)).status).toBe("applied");
     });

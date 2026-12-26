@@ -650,6 +650,68 @@ describe("SnapshotStore: one write with several pending effects (Task 231)", () 
   });
 });
 
+describe("SnapshotStore: one write on several chains (Task 307)", () => {
+  const both = [`nodes:${NODE_ID}`, `nodes:${OTHER_ID}`];
+  const moves = [move(NODE_ID, 4), move(OTHER_ID, 7)];
+
+  it("waits for the earlier write on each chain, and the later ones on each wait for it", async () => {
+    const { store } = await loaded();
+    const [first, second, middle] = [deferred<Envelope>(), deferred<Envelope>(), deferred<Envelope>()];
+    const send = vi.fn(() => middle.promise);
+    const [after, afterOther] = [vi.fn(async () => applied([])), vi.fn(async () => applied([]))];
+    void store.write({ effect: move(NODE_ID, 1), send: () => first.promise });
+    void store.write({ effect: move(OTHER_ID, 6), send: () => second.promise });
+    void store.write({ key: both, effects: moves, send });
+    void store.write({ effect: move(NODE_ID, 8), send: after });
+    void store.write({ effect: move(OTHER_ID, 9), send: afterOther });
+    expect(store.getState().pending.map((entry) => entry.state)).toEqual(["sent", "sent", "queued", "queued", "queued"]);
+    first.resolve(applied([]));
+    await flush();
+    expect(send).not.toHaveBeenCalled();
+    second.reject(new Error("refused"));
+    await flush();
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(after).not.toHaveBeenCalled();
+    expect(afterOther).not.toHaveBeenCalled();
+    middle.resolve(applied([]));
+    await flush();
+    expect(after).toHaveBeenCalledTimes(1);
+    expect(afterOther).toHaveBeenCalledTimes(1);
+  });
+
+  it("two of them that name the same records in the other order do not wait for each other for ever", async () => {
+    const { store } = await loaded();
+    const send = vi.fn(async () => applied([]));
+    const runs = [both, [...both].reverse(), [both[0], both[0]]].map((key) => store.write({ key, effects: moves, send }));
+    expect((await Promise.all(runs)).map((run) => run.outcome)).toEqual(["applied", "applied", "applied"]);
+    expect(send).toHaveBeenCalledTimes(3);
+  });
+
+  it("leaves no chain behind once it has ended", async () => {
+    const { store } = await loaded();
+    const chains = (store as unknown as { chains: Map<string, unknown> }).chains;
+    await store.write({ key: both, effects: moves, send: async () => applied([]) });
+    await flush();
+    expect(chains.size).toBe(0);
+  });
+
+  it("after a reset a waiting one is never sent, and the new session's chains are free", async () => {
+    const { store } = await loaded();
+    const first = deferred<Envelope>();
+    const send = vi.fn(async () => applied([]));
+    void store.write({ effect: move(NODE_ID, 1), send: () => first.promise });
+    const waiting = store.write({ key: both, effects: moves, send });
+    store.reset();
+    const fresh = vi.fn(async () => applied([]));
+    void store.write({ effect: move(OTHER_ID, 2), send: fresh });
+    await flush();
+    expect(fresh).toHaveBeenCalledTimes(1);
+    first.resolve(applied([]));
+    expect((await waiting).outcome).toBe("error");
+    expect(send).not.toHaveBeenCalled();
+  });
+});
+
 describe("SnapshotStore: commands without a pending effect (Task 227)", () => {
   it("applies the envelope's changes to the base and never shows a pending write", async () => {
     const { store } = await loaded();

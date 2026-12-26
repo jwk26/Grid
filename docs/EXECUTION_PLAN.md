@@ -72,10 +72,13 @@ Execution plan mode: scaled
 > exception (user). See
 > [Visual Stage Bundle 4 — Phases 63–65](#visual-stage-bundle-4--phases-6365).
 > Bundle 5 (2026-12-25) is Phases 66 (Tasks 307–308, db lane: the deadlines inside
-> pulled in the same save, the demo seed) and 67 (Tasks 309–314, app lane: the cards),
-> side by side, then 68 (Tasks 315–318, app lane: the task window and the window that
+> pulled in the same save, the demo seed), closed on 2026-12-26, and 67 (Tasks 309–314,
+> app lane: the cards), side by side, then 68 (Tasks 315–318, app lane: the task window and the window that
 > pulls deadlines); three phases as the second exception (user). See
 > [Visual Stage Bundle 5 — Phases 66–68](#visual-stage-bundle-5--phases-6668).
+> **Trash and Archive (2026-12-26):** Phase 69 (Tasks 319–320, db lane), after Phase 67 and
+> beside 68, planned out of order as an exception (user). See
+> [Trash and Archive Side Line — Phase 69](#trash-and-archive-side-line--phase-69).
 > **Phase 41 hotfix (2026-10-15):** Scratch Trash and post-Phase-34 Inbox
 > corrections, Tasks 209–212, from
 > [DECISION](brainstorming/2026-10-15-scratch-trash-hotfix/DECISION.md). It
@@ -193,7 +196,8 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Visual stage bundle 2 | `COMPLETED` (2026-12-23) | Phase 60 (Tasks 285–290, app lane, no DB phase beside it) closed and archived (2026-12-23); no migration. |
 | Visual stage bundle 3 | `COMPLETED` (2026-12-24) | Phase 61 (Tasks 291–295, app lane; no migration) beside Phase 62 (Tasks 296–297, db lane), both closed and archived (2026-12-24). Bundle 4 follows. |
 | Visual stage bundle 4 | `COMPLETED` (2026-12-25) | Phase 63 (Tasks 298–299, db lane) and Phase 64 (Tasks 300–302 and 306, app lane) ran side by side, both closed and archived (2026-12-24); Phase 65 (Tasks 303–305, app lane), which waited for both, closed and archived (2026-12-25). Bundle 5 follows. |
-| Visual stage bundle 5 | Planned (2026-12-25) | Phase 66 (Tasks 307–308, db lane) and Phase 67 (Tasks 309–314, app lane) wait for nothing and run side by side; Phase 68 (Tasks 315–318, app lane) waits for both. |
+| Visual stage bundle 5 | Planned (2026-12-25) | Phase 66 (Tasks 307–308, db lane) and Phase 67 (Tasks 309–314, app lane) wait for nothing and run side by side; Phase 68 (Tasks 315–318, app lane) waits for both. Phase 66 closed and archived (2026-12-26). |
+| Trash and Archive side line | Planned (2026-12-26) | Phase 69 (Tasks 319–320, db lane) waits for Phase 67's close and runs beside Phase 68. |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
 | Data foundations | `COMPLETED` | Tasks 101–105A and authoritative command Tasks 120–126 are accepted and recorded in their phase archives. |
@@ -299,9 +303,12 @@ Visual stage bundle 4, 63 and 64 side by side, then 65:
   →303→304→305  Phase 65 (app lane; after 63 and 64; completed 2026-12-25)
 
 Visual stage bundle 5, 66 and 67 side by side, then 68:
-  307, 308  Phase 66 (db lane; in either order, one at a time)
+  307, 308  Phase 66 (db lane; completed 2026-12-26)
   309→310→311→312→313, 314  Phase 67 (app lane; 314 at any point)
   →315→316→317→318  Phase 68 (app lane; after 66 and 67)
+
+Trash and Archive side line:
+  [Phase 67 Final Close]→319→320  Phase 69 (db lane; beside Phase 68)
 
 Retired Tasks 164/165 and 180–208 are not dependency nodes.
 Cross-phase arrows also require the preceding phase's actual Final Close/main
@@ -355,9 +362,10 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 63 | db | Completed | [Visual stage bundle 4: the parent's deadline in the same save](execution-plan/archive/phase-63.md) | 298–299 | Accepted and archived (2026-12-24); one migration on production at the close; mi-1 carried in `Issues_Deferred.md`. |
 | Phase 64 | app | Completed | [Visual stage bundle 4: a lint rule, project icons and colours, the idea window](execution-plan/archive/phase-64.md) | 300–302, 306 | Accepted and archived (2026-12-24); no migration; Phase 61 mi-14, Phase 60 mi-14 and mi-26 and ISSUE-16-02 closed, Phase 61 mi-5 and mi-6 for the idea window; mi-3 to mi-8 carried in `Issues_Deferred.md`. |
 | Phase 65 | app | Completed | [Visual stage bundle 4: the create and edit windows](execution-plan/archive/phase-65.md) | 303–305 | Accepted and archived (2026-12-25); no migration; Phase 3 Issue 5, Phase 55 mi-2 and mi-3, Phase 60 mi-35, Phase 61 mi-5 and mi-8 and Phase 64 mi-5 closed, Phase 60 mi-34 and Phase 61 mi-6 for these windows; mi-1, mi-4 to mi-11 and mi-14 carried in `Issues_Deferred.md`. |
-| Phase 66 | db | Planned | [Visual stage bundle 5: the deadlines inside pulled in the same save, the demo seed](#phase-66--deadlines-inside-pulled-in-the-same-save-the-demo-seed) | 307–308 | Waits for none; runs beside Phase 67. Two migrations on production at the close. |
+| Phase 66 | db | Completed | [Visual stage bundle 5: the deadlines inside pulled in the same save, the demo seed](execution-plan/archive/phase-66.md) | 307–308 | Accepted and archived (2026-12-26); two migrations on production at the close; Phase 62 mi-1 closed, Phase 63 mi-1 for `update_bit()`; mi-3 and mi-4 carried in `Issues_Deferred.md`. |
 | Phase 67 | app | Planned | [Visual stage bundle 5: the cards](#phase-67--cards) | 309–314 | Waits for none; runs beside Phase 66. No migration. |
 | Phase 68 | app | Planned | [Visual stage bundle 5: the task window and the pulling window](#phase-68--task-window-and-the-pulling-window) | 315–318 | Waits for Phases 66 and 67. No migration. |
+| Phase 69 | db | Planned | [What Trash and the Archive keep](#phase-69--what-trash-and-the-archive-keep) | 319–320 | Waits for Phase 67; runs beside Phase 68. Three migrations. |
 
 ## Theme Realization Task Sets
 
@@ -1641,7 +1649,7 @@ too large for one phase.
 
 | Phase | Lane | Waits for |
 |---|---|---|
-| 66 | db | None. Runs beside Phase 67 |
+| 66 | db | None. Runs beside Phase 67. Closed (2026-12-26) |
 | 67 | app | None. Runs beside Phase 66 |
 | 68 | app | Phases 66 and 67, both closed and merged: it calls the store's new options (66) and uses the deadline marks, the tooltip of a cut title and the Grid's new cards behind the window (67) |
 | 59 (only if needed) | app | As written in its section: it exists only for an applying high or critical Next.js advisory, starts even while these are open and merges first; the open phases then take `main` |
@@ -1678,166 +1686,15 @@ too large for one phase.
   them, and the comparison counts do not hold them: each is compared by eye at its stage.
   Where an older scene of the board shows something else, the proposal wins.
 
-## Phase 66 — Deadlines inside pulled in the same save, the demo seed
+## Phase 66 — Completed / Archived
 
-DB lane, branch `phase-66/pull-deadlines`, beside Phase 67. A deadline moved earlier can
-take along what is later inside, in one call; the demo seed holds one archived project in
-place of two tasks archived on their own; a promoted task gets the default project icon. No
-screen changes, and the new option has no production caller until Phase 68.
-
-**Task order:** 307 and 308 share no function, migration or source file and wait only for
-the phase, so they run in either order, one at a time (one local database). Two tasks, no
-user visual judgment.
-
-### Shared rules for every Phase 66 task
-
-- **Gates:** the full CLAUDE.md gate, `pnpm test:db` and `pnpm check:edge` included, on
-  every task, under the hold file ("Lanes and phase waits").
-- **SQL:** the SQL function checklist (PLANNING_STANDARD §6), cross-account, concurrency and
-  change-set tests, refusal tests that send the refused request, and an `expert` review
-  before acceptance.
-- **Expand:** the code on `main`, open tabs and a rollback call these functions without the
-  new argument; every such call gives today's answer.
-- **Migrations:** each task writes its own, so that either can be accepted first; they apply
-  in the order of their numbers whichever came first.
-- **Production close** (CLAUDE.md §Workflow Production and Backup; the steps of the Phase 63
-  close): after the user's approval, between 00:00 and 16:30 UTC, early in that window: (1)
-  confirm that the previous 17:00 UTC run succeeded for every backup target and record the
-  kept date; (2) run `internal.dispatch_backups()` once and confirm every target; (3) the
-  migrations (`db push --skip-vault`), then the Security Advisor read (the functions keep
-  their class; no new result expected); (4) the merge. No Edge Function and no secret
-  changes. After the merge, a short check: signed in with the test items of the earlier
-  closes, a task's date and a project's title edited and a card moved; as a new guest, 집
-  구하기 in the Archive; no console error. The ledger records each step's time, counts and
-  result.
-
-### Task 307: [ ] The deadlines inside, pulled in one call
-
-**Files and actions:**
-- A new migration: `update_node()` and `update_bit()` by SCHEMA Hook 2, scenario 2, "One
-  write". Each body is taken from `pg_get_functiondef()` after a reset (`update_node()` was
-  last written in `20261050000000_extend_parent.sql`), changed, and created with `p_pull jsonb
-  default null` as its last argument after the old signature is dropped in the same
-  migration, so that a call by name with the old arguments finds one function; owner, revokes
-  and grants written again.
-  - The checks and writes for what is pulled stand once, in an `internal` function that no
-    client role can execute, for both callers.
-  - With `p_pull` the lock set is what SCHEMA says, Nodes, then Bits, then Chunks, each in one
-    statement by id; the ids that the statements return are what counts as locked, and a set
-    that changed lets its locks go before the next try (three tries, then `40001`).
-  - `update_bit()` takes the ids that its own lock statement returns, with and without
-    `p_pull` (its part of Phase 63 mi-1).
-- `supabase/tests/node-bit-writes.db.test.ts`, `update-node.db.test.ts`,
-  `chunk-writes.db.test.ts`, `change-set.db.test.ts`, `coverage.db.test.ts` and `helpers/`;
-  `src/lib/db/database.types.ts` (generated).
-- `src/lib/db/datastore.ts`, `schema.ts` (the client's check of the list, CLAUDE.md Rule 5),
-  `row-mapping.ts`, `supabase-calls.ts`, `supabase-store.ts`, `snapshot-store.ts` and
-  tests: `updateNode` and `updateBit` take what is pulled, by id with its new date and all-day
-  flag. The argument is sent only when the list is not empty. Everything shows at once and is
-  rolled back together.
-  - **Order of writes:** the store queues writes by one record (`nodes:<id>`); a write that
-    pulls waits for the earlier writes to every record it names, and later writes to those wait
-    for it.
-  - **An unknown outcome** is judged by the item's own row: `effectsKept` asks every shown row
-    to match today, and the server may have left an entry as it was. When the call changes
-    nothing on that row but pulls, the row's `version` decides.
-  - `updateChunk` takes `ReportOption` too, which it lacks, as `updateBit` got in Task 299: a
-    window that tells a refusal itself gets no toast beside it.
-  - The `GRID_FULL` branch of `ensureSystemNodes` goes (Phase 62 mi-1).
-
-**Dependencies:** this phase's lifecycle gate. Not on Task 308.
-
-**Authority:** SCHEMA Hook 2 (scenarios 1 and 2), Hooks 1, 3 and 12, Locks, Database
-Functions; SPEC Write feel; CLAUDE.md Rules 2, 6, 9 and 10; real-use DECISION "Visual stage
-bundle 5".
-
-**Visual reference:** none.
-
-**Observable acceptance:** in a project due on the 27th that holds a task due on the 22nd at
-15:00 with a step on the 20th, and a sub-project due on the 23rd with a task on the 21st, one
-`update_node()` for the 16th that names all five moves them, the task to 15:00 on the 16th,
-and returns every changed row; without the argument the same call moves the project alone, as
-today; a task finished in another tab meanwhile is left as it is and the rest is written; a
-value later than the new deadline is refused and nothing is written.
-
-**Verification:** the full gate; the database cases of PLANNING_STANDARD §5.2, Phase 66,
-written out here: for each of the two functions, `p_pull` left out, null and empty; an entry of
-each kind at each depth, from a Node on Home down to a Chunk; an entry that is finished,
-trashed, archived, moved out, early enough, deleted, inside another Node or another account's,
-each left as it is; an entry below a trashed or archived Node, and one that would be later than the
-record right above it as another tab left it, left as they are too; the deadline that another
-tab already set, with the entries written all the same; a value later than the new
-deadline, a repeated or malformed entry, `nodes` or `bits`
-sent to `update_bit()`, a call that leaves the item without a deadline, each refused with
-nothing written; all-day against timed on the same day, both ways; together with an extension of the
-parent, a new title and a move; every written row's version raised once and in `changes`, the
-`mtime` of the parents, a pulled Chunk leaving its Bit's status and version (the change-set
-test, proven once by leaving a row out); two pulls at once, a pull against a move, a trash, an
-archive, a Chunk edit and `restore_account()`, in both orders, with no deadlock beyond those
-that SCHEMA Locks names; the locks taken in the order that SCHEMA Locks says; that every call
-the deployed client makes, through the REST endpoint with its old arguments, answers as before,
-and that each name has one signature; that `anon` and `service_role` cannot execute them and no
-client role the internal one. Unit tests of the request sent with and without a list; of all
-rows shown and rolled back together; of a write to a pulled record sent before and after; of an
-unknown outcome kept, not kept and unsettled, one entry left out by the server among them, and one with the item's deadline unchanged; of a
-refetch that arrives while the write waits; of a malformed list stopped before it is sent; of
-`updateChunk` refused and offline with `report: false`; and the store on local Supabase
-(`supabase-store.db.test.ts`) for one pull of a project, one of a task and one refusal. The app
-on this branch opened once in the agent's isolated browser: a task's date, a project's edit, a
-step dropped on the Calendar and a card moved as before, no console error. An `expert` review of
-the SQL and of the store.
-
-**Commit message:** `feat(db): a project's or a task's earlier deadline can take along what is later inside`.
-
-### Task 308: [ ] The demo seed's archived project, and a promoted task's icon
-
-**Files and actions:**
-- A new migration:
-  - `internal.demo_seed()` without 예전 로고 시안 and 지난 분기 회고 노트, and with 집 구하기 as
-    SCHEMA Account preparation says. Its content is the board's (`grid-final-board@d32fc5f`,
-    `archive/default/read`: titles, steps, priorities, the order of its rows and its dates
-    relative to the day it was archived; everything finished), its icons names of the 37 and
-    its colours of the eight.
-  - `internal.copy_demo_seed()`, which places every Node on a free cell today: an archived
-    Node, and what is inside one, keeps the cell the seed gives it and takes none.
-  - `public.promote_bit_to_node()`: the new Node's icon is `Cells`; the Bits made from its
-    Chunks keep the task's icon.
-  - `internal.account_limit()`: a guest gets 110 Nodes and 320 Bits (100 and 300 today; user,
-    2026-12-26), since the archived project takes 5 Nodes and 13 Bits. Nothing else in it changes.
-- `supabase/tests/demo-seed.db.test.ts` (its counts and the rule about archived rows),
-  `promote-bit.db.test.ts`, and any suite that counts the seed's rows or tests a limit's number,
-  `node-bit-writes.db.test.ts` among them, which is Task 307's file too: the second task to run
-  starts from the other's commit. The seed test's own bounds (90 Nodes, 270 Bits) become 92 and
-  278, which keeps the room that was decided.
-- `scripts/dev-fixtures/board-data.js`, its header and test, where they name the two tasks; the
-  archived paths stay under `inactive`.
-
-**Dependencies:** this phase's lifecycle gate. Not on Task 307.
-
-**Authority:** SCHEMA Account preparation, Account limits, Hook 9, Hook 10, Hook 1; mockup DECISION "One cover,
-as real data"; real-use DECISION "Visual stage bundle 5"; CLAUDE.md Rule 10.
-
-**Visual reference:** none; the content of `grid-final-board@d32fc5f`,
-`#/archive/default/read`.
-
-**Observable acceptance:** a new guest's Archive holds 집 구하기 and what is inside it and
-nothing else; restoring it brings the whole project to Home on a free cell, finished as it was;
-no Grid of the demo changed; a guest made before keeps its two archived tasks; a task turned
-into a project shows the default icon and its steps as tasks inside, as before.
-
-**Verification:** the full gate; the database cases of PLANNING_STANDARD §5.2, Phase 66: a new
-guest's counts of each table; no Bit archived on its own; 집 구하기 with its 5 Nodes, 13 Bits and
-10 Chunks, every row under one `archived_at` and complete, levels and parents right; no cell
-taken by it, and none of its cells doubled when it is restored on a full and on an empty Home;
-its restore, its trash and its permanent delete; Hook 1 over the copied rows; a new guest's 18 more Nodes and 42 more Bits, the one after them
-refused, and a real account's limits unchanged;
-a second `ensure_account()` that adds nothing; a guest seeded before left alone; the seed's own
-functions executable by no client role; a promoted Bit's Node with `Cells`, with and without
-Chunks. The agent's isolated-browser check as a new guest: Home and three Grids as before, the
-Archive's rows, the restore, the launcher's search, which does not find what is archived; a
-promotion from a card and from the task window. An `expert` review of the SQL.
-
-**Commit message:** `feat(db): the demo archives a project, not two tasks, and a promoted task gets the default icon`.
+Pulled deadline and demo seed Tasks 307–308 are accepted (2026-12-26); their task
+contracts and completion-time scope are in
+[the Phase 66 archive](execution-plan/archive/phase-66.md). An earlier deadline of a
+project or a task can take along what is later inside, in the same call; the store has the
+option, and Phase 68 is its first caller. A new guest's demo holds one archived project,
+and a promoted task gets the default project icon. Two migrations reach production at the
+close (ledger, Close). Deferred: mi-3 and mi-4 (rows in `Issues_Deferred.md`).
 
 ## Phase 67 — Cards
 
@@ -2219,7 +2076,7 @@ a date on each step, and the window that asks what to pull along when a deadline
 
 - **Gates:** the CLAUDE.md gate without `pnpm test:db` and `pnpm check:edge` on every task; the close runs both
   once, after merging `main`. The hold file is not needed while no DB-lane phase is open; `/run-phase 68` says
-  which holds.
+  which holds. While Phase 69 is open it is needed, by the rules of that phase's "Lanes and phase waits".
 - **Database:** no task edits `supabase/` or adds a `DataStore` method. A task that finds it needs SQL stops and
   reports to the user.
 - **Look, copy, maps:** as Phase 67's shared rules. The window, its questions and its lines speak the device
@@ -2359,9 +2216,14 @@ create and edit windows before and after; the comparison tool on the 3 compariso
   calendar; after a clear the focus stays on it, and the path stays shown while its calendar is open (user, 2026-12-26).
 - `bit-detail-popup.tsx`: the window for the task's own deadline and its later steps, saved at once, after the question about
   the parent.
-- `src/hooks/use-node-actions.ts`, `use-bit-detail-actions.ts`: the store's `pull` option passed on;
+- `src/hooks/use-node-actions.ts`, `use-bit-detail-actions.ts`: the store's `pull` option passed on, in a call that always
+  names the item's deadline too (Phase 66 Task 307: what became of a lost answer is judged by it);
   `getChildDeadlineConflicts` goes with its last caller, in `src/lib/db/` too (a read; no method is added).
   `deadline-conflict-modal.tsx` stays for the Calendar.
+- `src/lib/db/supabase-store.ts`: a save that extends its parent waits on the parent's send chain too, so that it and a pull
+  of that parent reach the server in the order they were made (Phase 66 mi-3; user, 2026-12-26).
+- Known (Phase 66 close review): a task that another tab turned into a project meanwhile is a deleted entry for the call,
+  so the rest is written, the new project keeps its later date and nothing tells it.
 - Copy: 할일창-43 to 할일창-45, 할일창-47 to 할일창-53, 공통-27; a new row for the icon alone, 마감일 추가 / Add due date.
 
 **Dependencies:** Task 316.
@@ -2447,6 +2309,284 @@ Korean and English; the create window and the task window before and after. The 
 
 **Commit message:** `feat(edit): an earlier deadline in an edit window asks once what to pull along`.
 
+## Trash and Archive Side Line — Phase 69
+
+Authority: the real-use
+[DECISION](brainstorming/2026-11-10-real-use-feedback/DECISION.md) "Trash and Archive, a DB
+phase of its own" (user, 2026-12-26) and "Trash" (T-3); the mockup
+[DECISION](brainstorming/2026-11-10-default-theme-concept/DECISION.md) "Archive, R18" (Restore)
+and "Trash, bundle 9"; the visual stage
+[PROMOTION_MAP](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md) §3.9a and §4;
+CLAUDE.md Architecture Rules 2, 6, 7, 9 and 10 and §Workflow; SCHEMA Hooks 1,
+[4](SCHEMA.md#4-cascade-soft-delete-trash), [5](SCHEMA.md#5-cascade-restore),
+[6](SCHEMA.md#6-cascade-hard-delete-permanent), 7, 8, [10](SCHEMA.md#10-archive-cascade),
+[11](SCHEMA.md#11-archive-restore) and 12, [Favorites](SCHEMA.md#favorites),
+[Locks](SCHEMA.md#locks), [Internal functions](SCHEMA.md#internal-functions) (Cell picking) and
+[Result envelope](SCHEMA.md#result-envelope); SPEC
+[Trash and Archive Amendment](SPEC.md#trash-and-archive-amendment--phase-69-2026-12-26);
+PLANNING_STANDARD §5.2 (Phase 69 row) and §6.
+
+Flow review: [Phase 69 flow review](reviews/phase-69-flow-review.md).
+
+One DB phase planned while bundle 5 is being built, an exception to "one bundle at a time" (user,
+2026-12-26). The sidebar bundle keeps the rule.
+
+### Lanes and phase waits
+
+| Phase | Lane | Waits for |
+|---|---|---|
+| 69 | db | Phase 67, closed and merged: both use the one local Supabase. No code of 67 is needed. Runs beside Phase 68 |
+
+- **Shared files of 68 and 69:** `docs/` only. In `src/` Phase 69 edits two comments of
+  `src/lib/db/schema.ts` and a test's name (Task 319), and `src/hooks/use-archive.ts` with its test
+  (Task 320); 68 edits none of them. The phase that merges second takes `main`, runs `pnpm install` and runs its full gate again.
+- **What 69 changes under 68 in the shared database:** what a trash, an archive and their restores
+  do to a project inside another one. No scene of Phase 68 shows it. Phase 68's code runs on
+  either schema.
+- **One local Supabase, one hold file** (`/tmp/griddo-local-supabase.hold`), by the rules of
+  bundle 5 ("Lanes and phase waits" there), with 68 in the place of 67 and 69 in the place of
+  66: both hold it for every use of the local database, and 69 resets again after 68's close has
+  run `pnpm test:db` on a schema without 69's migrations.
+- **Unattended runs** (`/run-task`, `unattended.md`): neither task needs a look or a choice of the
+  user, so both can run at night once the phase is open. Tasks of 68 and of 69 never run at the
+  same time without the user.
+
+## Phase 69 — What Trash and the Archive keep
+
+DB lane, branch `phase-69/trash-archive`, after Phase 67, beside Phase 68. A project archived on its own
+stays in the Archive when the project above it is trashed or deleted for good, and comes back
+to Home alone; a restore from Trash leaves the siblings there; a restore from the Archive has its
+cell rule; Trash and Archive clear the Favorites; what had gone along to Trash is put back once. No
+screen changes.
+
+In the examples 집안일 is a project on Home, 이사 a project inside it that was archived on its own,
+and 이사 업체 비교 a task inside 이사.
+
+**Task order:** 319 → 320: the restores of 320 meet the states that 319 makes. Two tasks, no user visual
+judgment.
+
+### Shared rules for every Phase 69 task
+
+- **Gates:** the full CLAUDE.md gate, `pnpm test:db` and `pnpm check:edge` included, on every task,
+  under the hold file.
+- **SQL:** the SQL function checklist (PLANNING_STANDARD §6), cross-account, concurrency and
+  change-set tests, refusal tests that send the refused request, and an `expert` review before
+  acceptance. Each changed body is taken from `pg_get_functiondef()` after a reset; most public ones
+  were last written in `20261037000000_delete_my_account.sql`, the helpers in
+  `20261029000000_trash_writes.sql` and `20261031000000_hard_delete_writes.sql`.
+- **Expand:** no public function gets another name, argument or result shape. An `internal` one whose
+  arguments change is dropped in its old form in the same migration, so that no caller goes on with the old rule
+  without a word; `coverage.db.test.ts` checks for one signature in `internal` too. The code on `main`, open tabs
+  and a rollback go on calling as they do.
+- **Trees, not single rows:** the states are made by the real functions, on three levels. A state
+  that no function can make is written by hand and named so in the test.
+- **The rule twice:** what stays and what goes (Hooks 4 and 6), and how far up a restore walks
+  (Hooks 5 and 11), are written once more apart from the SQL, in the tests, and compared with it on
+  made-up trees that also hold the empty values (LEARNINGS, Phase 66). The trees hold archives and trashes less than 5 seconds
+  apart as well as far ones. After every step on such a tree, judged by the stored rows without the built-in
+  Nodes and the ideas: no item is live under one in Trash or in the Archive; every item that was not deleted is
+  live, in the Archive or in Trash; and every item in Trash can be restored unless its Grid is full.
+- **Times:** two archives count as one within 5 seconds, so a test sets the times itself, and a browser check
+  waits longer than that between them.
+- **Races:** §5.2 asks for each pair of functions that meet on one tree, in both orders. Each task
+  writes in the ledger which test holds each pair, a new one or one that the suites have already.
+- **Deployed calls:** each changed public function is called once through the REST endpoint with the
+  arguments that `src/lib/db/supabase-calls.ts` on `main` sends.
+- **Both tasks land together:** neither task's migration reaches production without the other's, since
+  Task 319 makes states that today's restore handles wrongly. The phase closes only with both.
+- **Production close** (CLAUDE.md §Workflow Production and Backup; the steps of the Phase 66 close):
+  after the user's approval, between 00:00 and 16:30 UTC, early in that window: (1) confirm that the
+  previous 17:00 UTC run succeeded for every backup target and record the kept date; (2) run
+  `internal.dispatch_backups()` once and confirm every target; (3) **count, read only, what the repair
+  of Task 319 will put back** (projects, and the projects and tasks below them) and show the user
+  the numbers, without titles or account ids; the migrations go on only after the user's answer;
+  (4) the migrations in one push (`db push --skip-vault`), the same count again, now 0, then the
+  Security Advisor read (the functions keep their class; no new result expected); (5) the merge. A push
+  that stops after some of the files, or a count that is not 0 after it, stops the close: no merge, and the
+  user is told; until the push is finished a restore of 이사 under 집안일 in Trash is refused, and nothing is lost. No
+  Edge Function and no secret changes. When the count is 0 the repair changes no row. After the
+  merge, a short check signed in, with test items made for it: a project archived inside another, the
+  outer one sent to Trash, the inner one still in the Archive and restored to Home, the outer one
+  restored; the test items sent to Trash; no console error. The ledger records each step's time, counts
+  and result.
+
+### Task 319: [ ] What goes to Trash, and what stays in the Archive
+
+**Files and actions:**
+- A new migration, all of it in one file, since the first part without the second would let the
+  cleanup delete what the Archive still shows:
+  - `soft_delete_node()` by SCHEMA Hook 4, "What stays in the Archive": the walk stops at a Node
+    archived on its own and goes on through one already in Trash. "Archived on its own" (Hook 10)
+    stands once, in an `internal` function that Task 320 uses too.
+  - The permanent deletes by Hook 6: `internal.purge()` and the closure it deletes, for
+    `hard_delete_node()`, `empty_trash()` and `cleanup_expired_trash()`. What stays loses its parent before
+    the parent is deleted: `parent_id` null, level 0 and the levels below it, cell (0, 0), one
+    `version + 1`, its row in `changes`. The locked set stays the whole subtree. The cleanup does the same
+    with a project that is in Trash and has not had its own 30 days, and leaves it there. `purge()` does not
+    know the cleanup's date today: every caller is looked at when it gets it, `hard_delete_bit()` too.
+  - `soft_delete_node()` and `archive_node()` set `favorite_order` to null on every Node they send, in
+    the same update of the row (Favorites).
+  - `archive_node()` and `archive_bit()` refuse an item in Trash with `invalid_target`, before they look
+    at its `archived_at` (Hook 10).
+  - `internal.lock_tree()` and `internal.lock_purge()` take the ids that their lock statements return
+    and roll their first locks back before another try, three tries, then `40001` (Locks; their part
+    of Phase 63 mi-1). `internal.lock_bit_and_node()` stays, and the row stays open for it.
+- A second migration, after the first: the repair of Hook 4, "What had gone along before". One
+  statement block that changes nothing when it runs again, so that the suite can read the file and
+  run it on rows of its own. The count of the close is the same condition as a read.
+- `supabase/tests/trash-writes.db.test.ts`, `archive-writes.db.test.ts`,
+  `hard-delete-writes.db.test.ts`, `favorites.db.test.ts` (its "Trash, restore, Archive, unarchive and
+  update_node keep a Node's place" turns round for Trash and Archive), `change-set.db.test.ts`,
+  `coverage.db.test.ts`, `restore-account.db.test.ts` (the round trip) and `helpers/`; a new suite for
+  the made-up trees and the repair.
+- `src/lib/db/schema.ts` (the two comments "only set_favorite() writes it") and the test's name in
+  `row-mapping.test.ts`: words only.
+
+**Dependencies:** this phase's lifecycle gate (Phase 67 closed and merged).
+
+**Authority:** SCHEMA Hooks 1, 4, 6, 7, 10 and 12, Favorites, Locks, Result envelope; CLAUDE.md Rules 2,
+7, 9 and 10; real-use DECISION "Trash and Archive, a DB phase of its own".
+
+**Visual reference:** none.
+
+**Observable acceptance:** 이사 is archived, then 집안일 goes to Trash: 이사 and its task are still in the
+Archive and the Trash screen does not list them. 집안일 is deleted for good, by hand, by Empty Trash and
+by the cleanup after 30 days: 이사 is still in the Archive with everything in it. A project that was a
+Favorite, and one inside it, are none after Trash or Archive, nor after Undo. On an account in which
+이사 had gone along before, it is in the Archive again after the migration, and a second run changes
+nothing. An old tab that archives what is in Trash shows its failure toast.
+
+**Verification:** the full gate; the database cases of PLANNING_STANDARD §5.2, Phase 69, that are this
+task's, written out here:
+- **Sending:** a project archived on its own inside a live one that is trashed, inside an archived one that
+  is trashed, below a project already in Trash, on each level, and one inside another: each stays
+  whole, its row and those below it unchanged and not in `changes`; a project and a task archived
+  together with the trashed one, and a task archived on its own, go along; 5,000 and 5,001 ms between
+  the two archives, both ways round; a trash of the project that stays, afterwards, by itself; `archive_node()` and
+  `archive_bit()` of an item in Trash, archived before and not, refused with its row and nothing
+  written; the counts of the toast of a move to Trash as before.
+- **Favorites:** cleared on the item and on projects inside it, one `version + 1` for the whole row
+  change; kept on a project that is not sent; not back after `restore_node()` and
+  `unarchive_node()`; the gap closed by the next `set_favorite()`.
+- **Deleting:** `hard_delete_node()`, `empty_trash()` and `cleanup_expired_trash()`, each with a project
+  that stays on level 1 and on level 2 with levels below it, and two that stay side by side: no
+  parent, level 0, the levels below right, cell (0, 0), one `version + 1`, in `changes`, not
+  in the counts of `result`; no `mtime`, but one when an item directly inside it is deleted in the same call; its
+  own trashed items, deleted by their own date and by Empty Trash and not by the
+  permanent delete of the outer project; a project that is archived and in Trash too, sent there before, with
+  and after the outer one: deleted with it by `hard_delete_node()` and `empty_trash()`, and by the cleanup only
+  when its own 30 days are over (29 and 31 days), then restored to the Archive; a Scratch with rows and candidates as before.
+- **The repair:** the old state made by the old functions, then only the new migrations applied
+  (`supabase migration up`, no reset; LEARNINGS, Phase 62), once by the agent and recorded; in the
+  suite, the file run on rows written by hand, twice: 이사 with its tasks, one archived on its own
+  inside it, a second project below a live one that went along, an outer project archived as well; left alone:
+  one trashed from the Archive by itself, one archived after the trash, one whose own trash came
+  earlier, a task archived on its own, what was archived together with the outer project; two
+  accounts at once; every written row `version + 1`, no `mtime`.
+- **All:** the change-set test, proven once by leaving out the row of a project that stays; another
+  account's rows; in both orders, on one tree, with no deadlock beyond those that SCHEMA Locks
+  names: a trash of 집안일 against an archive of 이사 (the archive first: it stays; the trash first: the archive is
+  refused), against a create inside, against `set_favorite()` and against `restore_account()`; an archive against
+  `set_favorite()` and against `restore_account()`; Empty Trash, the cleanup and `hard_delete_node()`
+  against an unarchive and a trash of 이사, against `set_favorite()` and against `restore_account()`; the calls of
+  the deployed code; `restore_account()` of an exported account with 이사 in the
+  Archive under 집안일 in Trash, equal to its file; that every function keeps one signature, its owner and
+  its grants.
+- The app on this branch in the agent's isolated browser: the first two sentences of the acceptance
+  on today's Trash and Archive screens, Undo of a move to Trash, a second tab that archives what the
+  first has trashed, no console error. An `expert` review of the SQL and of the repair.
+
+**Before acceptance:** the session recommends `/advise`, since this task moves users' existing rows and
+changes what is deleted for good.
+
+**Commit message:** `feat(db): a project archived on its own stays in the Archive when the one above it is deleted`.
+
+### Task 320: [ ] What a restore brings back, and where it lands
+
+**Files and actions:**
+- A new migration, after Task 319's:
+  - `internal.restore_tree()`, `internal.top_in_state()` and `internal.lock_restore()` by SCHEMA Hooks
+    5 and 11. **From Trash:** each Node above comes back alone; the walk up starts at the item itself,
+    stops at the first Node that is not in Trash, and does not go above one archived on its own; what is still
+    archived afterwards keeps its cell and takes none. **From the Archive:** the walk goes up to and
+    including the first Node archived on its own, never into one in Trash; when the parent of that Node is in the
+    Archive or in Trash, it goes to Home on level 0 with the levels below it; one `version + 1` for each row.
+  - The cell of a Node that comes from the Archive (Internal functions, Cell picking): its own, else the
+    first free one of the left half in reading order, then of the right half; on Home from another Grid, never
+    its own. One `internal` function beside `internal.pick_free_cell()`, which keeps its other callers.
+    `src/lib/utils/create-placement.ts` is the same rule for a new Node and its tests the answer key.
+  - `unarchive_node()` and `unarchive_bit()` refuse an item in Trash with `invalid_target`.
+  - An unarchive leaves an item that is not in Trash itself archived when a Node between it and the restored
+    one is in Trash, and changes nothing below a Node that stays archived (Hook 11).
+  - `internal.lock_restore()`, `restore_bit()` and `unarchive_bit()` roll their first locks back before
+    another try, as Task 319's helpers do (Locks).
+- `src/hooks/use-archive.ts` and its test: after a refusal the list is read again, so that the row that
+  another tab has trashed leaves; until now only a success reads it. The toast stays.
+- `supabase/tests/trash-writes.db.test.ts` ("restores the same-window members of a trashed ancestor,
+  siblings included" turns round), `archive-writes.db.test.ts` ("moves to the nearest free cell …" and
+  "returns parent_inactive when the Node would come back under a trashed parent" change; the Bit's
+  cases stay), `demo-seed.db.test.ts` (집 구하기 with its cell taken; both cell tests pass under the old rule
+  too, so they take a cell where the rules differ, such as (12, 5) with (0, 0) free, and name the cell expected), `change-set.db.test.ts`,
+  `coverage.db.test.ts`, `supabase-store.db.test.ts` and the suite of made-up trees of Task 319.
+
+**Dependencies:** Task 319.
+
+**Authority:** SCHEMA Hooks 1, 5, 8, 10, 11 and 12, Internal functions (Cell picking), Locks, Result
+envelope; CLAUDE.md Rules 2, 6, 7, 9 and 10; real-use DECISION "Trash and Archive, a DB phase of its own"
+and T-3; mockup DECISION "Archive, R18".
+
+**Visual reference:** none.
+
+**Observable acceptance:** with 집안일 in Trash or in the Archive, or deleted for good, a restore of 이사
+puts 이사 alone on Home, in the first empty cell of the left half, and 집안일 stays where it is; restored later,
+집안일 comes back without 이사. 이사 업체 비교 restored from Trash while 이사 is in the Archive is inside 이사 there,
+and comes to the Grid with it. With both in Trash, 이사 goes back to the Archive alone. An item inside a
+trashed project comes back with that project, and what else was in it is still in Trash. Undo of a move to
+Trash brings everything back, as before.
+
+**Verification:** the full gate; the database cases of PLANNING_STANDARD §5.2, Phase 69, that are this
+task's, written out here:
+- **From Trash:** an item on each level, a project and a task, with every project above it in Trash: those come
+  back alone, the siblings keep their `deleted_at` and can be restored by themselves; a project with what is
+  inside it by the 5-second window as before; one trashed earlier on its own, with its parent; a task, and
+  a project, inside an archived project, the project above that one live, in Trash and in the Archive:
+  restored into it, nothing above it written but the parent's `mtime`; 이사 and 집안일 both in Trash; a project
+  archived together with the outer one, both in Trash: the outer one comes back to the Archive with
+  it; a task archived on its own, whose project is in Trash too: the project comes back live, the task to the
+  Archive; an item that goes to the Archive on a full Grid, applied, its cell unchanged; one that comes back live on a
+  full Grid, `grid_full` and nothing written; Undo right after a move to Trash, with 이사 inside.
+- **From the Archive, the cell:** a free own cell; a taken one with the left half free, with the left half
+  full and with no cell; a reserved cell; a task's cell, the nearest free one as before; the projects inside, in their
+  own Grids; the rule compared with `create-placement.ts` on made-up Grids.
+- **To Home:** 이사 on level 1 and on level 2 with levels below it, the outer project in Trash, in the
+  Archive, in both, and deleted for good; its own cell free on Home and still not taken but by the rule;
+  a full Home, `grid_full` and nothing written; levels right, one `version + 1` for each row, all in
+  `changes`; the outer project restored after it; a project archived together with the outer one, which still
+  brings it out; a task inside 이사, archived with it and on its own, which brings 이사 to Home and not 집안일; a task
+  archived on its own directly in 집안일, which brings 집안일 out as before; what is in Trash inside 이사 loses its
+  `archived_at` and stays in Trash; a deadline kept.
+- **Refusals:** `unarchive_node()` and `unarchive_bit()` of an item in Trash, archived or not, with its
+  row; a task archived on its own under a project in Trash, archived or not (written by hand), `parent_inactive`.
+- **Three within 5 seconds:** in a project 살림, 이사 is archived, 집안일 above it trashed and 살림 archived; an
+  unarchive of 살림 leaves 이사 in the Archive and 집안일 in Trash, and nothing is live under 집안일; a task of
+  이사 trashed before all this can still be restored into it.
+- **Trashed, then the project above archived and restored:** 집안일 with its task is trashed, 살림 archived and
+  restored; a restore of 집안일 then brings the task back live inside it.
+- **All:** the change-set test, proven once by leaving out a row whose level alone changed; another
+  account's rows; in both orders, on one tree, with no deadlock beyond those that SCHEMA Locks names:
+  an unarchive of 이사 against a trash, a restore, a permanent delete and the cleanup of 집안일, against another unarchive that
+  takes the same cell of Home, against a create there, against `set_favorite()` and against
+  `restore_account()`; the calls of the deployed code; a restore of 이사 from Trash against the cleanup that takes
+  it out from under 집안일; a restore from Trash against an archive of its project and against
+  `restore_account()`; that every function keeps one signature, its owner and its grants.
+- The store on local Supabase (`supabase-store.db.test.ts`): one restore to Home and one refusal, read
+  back through the snapshot. The app on this branch in the agent's isolated browser: every sentence of
+  the acceptance that today's screens can reach (Archive: Restore on a row; Trash: Restore on a top
+  item; Undo), the old tab that restores what is in Trash, its toast and the row that leaves, no console error. An `expert`
+  review of the SQL.
+
+**Commit message:** `feat(db): a restore brings back only what it needs, and an archived project comes home alone`.
+
 ## Phases 36–40 — Retired
 
 Retired as superseded by feedback F28 (user, 2026-10-20/22): the theme set
@@ -2522,8 +2662,8 @@ This register covers every implementation/test path declared by two or more task
 | `completion-hook-test` | `src/hooks/use-can-archive-scratch.test.ts` | 101, 159, 160 |
 | `archive-coordinator` | `src/hooks/use-archive-scratch.ts`; `src/hooks/use-archive-scratch.test.ts` | 161, 162, 171A |
 | `runtime-fixture-test` | `src/components/layout/grid-runtime.test.tsx` | 101, 163; proposed P31-R01 only after Q03 repair approval; 244, 248, 249; Phase 51: 252, 253 (conditional) |
-| `saas-db-tests` | `supabase/tests/helpers/*`; `supabase/tests/coverage.db.test.ts` | 213, 216, then every task that adds a database function; Phases 52–54: 256, 257, 260, 261, 265; Phase 58: 283; Phase 62: 296, 297; Phase 63: 298; Phase 66: 307, 308 |
-| `saas-zod` | `src/lib/db/schema.ts`; `src/lib/db/schema.test.ts`; `src/lib/db/boundary-cases.ts`; `src/lib/db/command-schemas.ts` (Inbox command schemas) | 214; 274; Phase 58: 284 |
+| `saas-db-tests` | `supabase/tests/helpers/*`; `supabase/tests/coverage.db.test.ts` | 213, 216, then every task that adds a database function; Phases 52–54: 256, 257, 260, 261, 265; Phase 58: 283; Phase 62: 296, 297; Phase 63: 298; Phase 66: 307, 308; Phase 69: 319, 320 |
+| `saas-zod` | `src/lib/db/schema.ts`; `src/lib/db/schema.test.ts`; `src/lib/db/boundary-cases.ts`; `src/lib/db/command-schemas.ts` (Inbox command schemas) | 214; 274; Phase 58: 284; Phase 69: 319 (two comments) |
 | `saas-snapshot` | `src/lib/db/snapshot-store.ts` and test | 217, 226, 227, 231, 233; 256 (parser test), 258 (`backup` value); Phase 66: 307 (a write over several records) |
 | `saas-store` | `src/lib/db/supabase-store.ts` and test | 226, 227, 231, 232, 233, 249 (no-op removal); 274; Phase 58: 284; Phase 60: 286 (a restore's unknown outcome waits for the refetch); Phase 61: 291 (the offline toast's language), 292 (`searchAll()`); Phase 63: 299 (the parent extension); Phase 66: 307 (what is pulled, a Chunk's `ReportOption`, a dead branch); Phase 68: 317 (`getChildDeadlineConflicts` removed) |
 | `saas-datastore` | `src/lib/db/datastore.ts` | 226, 227, 228, 230; 249, 243 (development-only injection wrapper); 274; Phase 58: 284; Phase 61: 291 (`ReportOption`), 292 (the `searchAll()` result); Phase 63: 299 (the options of `createNode`, `createBit`, `updateNode`, `updateBit`); Phase 66: 307; Phase 68: 317 (the same removal) |
@@ -2570,16 +2710,16 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** bundle 5: Phase 66 (Task 307 or 308, db lane) and Phase 67 (Task 309, app lane), side by side, then Phase 68. After it comes PROMOTION_MAP phase 6 (sidebar, Favorites and Appearance), planned by its own `/craft-docs`. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
-- **Next unallocated numbers:** Phase 69 / Task 319. Phases 42–68 and
-  Tasks 213–318 are allocated (Phase 59 and Task 276 conditional, not
+- **Next planned implementation phase/task:** bundle 5: Phase 67 (app lane; Phase 66 beside it closed 2026-12-26), then Phase 68 (Task 315), and beside 68 Phase 69 (Task 319, db lane), which waits for Phase 67 only. After Phases 67 and 68 comes PROMOTION_MAP phase 6 (sidebar, Favorites and Appearance), planned by its own `/craft-docs`. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
+- **Next unallocated numbers:** Phase 70 / Task 321. Phases 42–69 and
+  Tasks 213–320 are allocated (Phase 59 and Task 276 conditional, not
   created; Task 273 removed);
   retired Phases 36–40 and Tasks 180–208 keep their numbers; none may be
   reused for another meaning.
-- Graph reconciliation: 179 accepted tasks (101–163 plus 105A, 166–172, 171A,
+- Graph reconciliation: 181 accepted tasks (101–163 plus 105A, 166–172, 171A,
   173–179 plus 176A and 179A, 209–212, 213–240 plus 238A, 241–244, 245–250
   plus 245A, 251–254, 255–259, 260–264, 265–266, 267–272, 274–275,
-  277–282, 283–284, 285–290, 291–306), thirty-five completed archives (Phases 23–31, 34, 35, 41–58, 60–65), two historical unaccepted transfer records
+  277–282, 283–284, 285–290, 291–308), thirty-six completed archives (Phases 23–31, 34, 35, 41–58, 60–66), two historical unaccepted transfer records
   (164/165), 29 retired tasks (180–208) in retired Phases 36–40, and two reserved
   phases (32–33).
 - This amendment and C05/C06/flow review are accepted under their exact-artifact

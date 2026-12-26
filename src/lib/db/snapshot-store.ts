@@ -249,8 +249,9 @@ export class UnknownOutcomeError extends Error {
 }
 
 // A rejection that depends on the server's current state: the client's snapshot was probably
-// behind, so the store refetches once after it. Not after account_limit or invalid_input, which
-// a refetch cannot change (SPEC Decision 19).
+// behind, so the store refetches once after it. Not after account_limit, which a refetch
+// cannot change, or invalid_input: a malformed argument, or a pull that no longer fits the item's
+// deadline, which brings the item's present row itself (SPEC Decision 19).
 const STATE_DEPENDENT_REJECTIONS = new Set([
   "not_found",
   "cell_taken",
@@ -356,18 +357,19 @@ export class SnapshotStore {
   // Shows `effect` at once and sends the write after the earlier writes to the same record have
   // settled, whatever their outcome. Never resent.
   // `key` names the send chain when one write shows several effects; a single effect chains on its
-  // own record.
+  // own record. Several keys are several chains: the write waits for the earlier ones on each, and
+  // the later ones on each wait for it.
   write(
     args:
       | { effect: PendingEffect; send: () => Promise<Envelope> }
-      | { key: string; effects: readonly PendingEffect[]; send: () => Promise<Envelope> },
+      | { key: string | readonly string[]; effects: readonly PendingEffect[]; send: () => Promise<Envelope> },
   ): Promise<WriteOutcome> {
     if ("effects" in args) {
       if (args.effects.length === 0) throw new Error("A write with effects needs at least one");
-      return this.enqueue(args.key, args.effects, args.send);
+      return this.enqueue(typeof args.key === "string" ? [args.key] : args.key, args.effects, args.send);
     }
     const { effect } = args;
-    return this.enqueue(`${effect.table}:${effectRecordId(effect)}`, [effect], args.send);
+    return this.enqueue([`${effect.table}:${effectRecordId(effect)}`], [effect], args.send);
   }
 
   // A write with no pending effect: the view stays at the base until the answer's `changes` reach
@@ -375,15 +377,18 @@ export class SnapshotStore {
   // as `write`. `key` names the chain: the target record, the Scratch of an Inbox command, or one
   // account key.
   command(args: { key: string; send: () => Promise<Envelope> }): Promise<WriteOutcome> {
-    return this.enqueue(args.key, [], args.send);
+    return this.enqueue([args.key], [], args.send);
   }
 
   private enqueue(
-    key: string,
+    names: readonly string[],
     effects: readonly PendingEffect[],
     sendRequest: () => Promise<Envelope>,
   ): Promise<WriteOutcome> {
-    const previous = this.chains.get(key);
+    const keys = [...new Set(names)];
+    const earlier = keys.map((key) => this.chains.get(key));
+    const waits = earlier.filter((tail) => tail !== undefined);
+    const previous = waits.length === 0 ? undefined : waits.length === 1 ? waits[0] : Promise.all(waits);
     const first = effects[0];
     const entry: PendingEntry = {
       id: this.nextId++,
@@ -401,12 +406,17 @@ export class SnapshotStore {
     // ended, this write ends as an error that was never sent (no write, so not an unknown
     // outcome), leaves the list, and is skipped when its turn comes.
     let queueTimer: ReturnType<typeof setTimeout> | undefined;
+    let abandon = () => {};
+    const abandoned = new Promise<void>((resolve) => {
+      abandon = resolve;
+    });
     const expired = previous
       ? new Promise<WriteOutcome>((resolve) => {
           queueTimer = setTimeout(() => {
             if (entry.state !== "queued") return;
             this.pending = this.pending.filter((item) => item.id !== entry.id);
             if (shows) this.publish();
+            abandon();
             resolve({ outcome: "error", error: new Error("The write timed out before it was sent") });
           }, 2 * this.requestTimeoutMs);
         })
@@ -422,10 +432,16 @@ export class SnapshotStore {
     const run = expired ? Promise.race([answered, expired]) : answered;
     // The next write to this record waits for the request itself to end, not for the timeout: a
     // later write cannot overtake a timed-out one on the server.
-    const tail: Promise<unknown> = started.then((sent) => sent.done).finally(() => {
-      if (this.chains.get(key) === tail) this.chains.delete(key);
+    const ended: Promise<unknown> = started.then((sent) => sent.done);
+    keys.forEach((key, index) => {
+      // A write on several chains that is given up unsent leaves each one waiting for its own
+      // earlier write only: the request that held it up says nothing about the others.
+      const own = keys.length > 1 ? Promise.race([ended, abandoned.then(() => earlier[index])]) : ended;
+      const tail: Promise<unknown> = own.finally(() => {
+        if (this.chains.get(key) === tail) this.chains.delete(key);
+      });
+      this.chains.set(key, tail);
     });
-    this.chains.set(key, tail);
     return run;
   }
 

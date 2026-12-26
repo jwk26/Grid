@@ -251,6 +251,10 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **A later stage can empty an earlier test.** A test of one idea's leftover edit state passed with that defect back, once leaving also closed the editor → put a task's earlier defects back again at its end. *(Phase 64, Task 306)*
 
+**A hand-made test scene holds the values its author thought of.** Every row of one carried a deadline, so a rule that broke on a row without one passed 131 tests → write the rule a second time, apart from the SQL, and compare the two on made-up trees that also hold the empty values. *(Phase 66, Task 307)*
+
+**A test that measures seconds fails beside other heavy work.** → compare with a plain write of the same rows in the same run and limit the ratio, and do not run the database suite beside `pnpm test` or a build. *(Phase 66, Task 307)*
+
 ---
 
 ## Supabase / Postgres
@@ -276,6 +280,8 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **A deferrable unique constraint breaks every bare `ON CONFLICT` on its table.** A bare `on conflict do nothing` takes all unique constraints as arbiters and fails with "ON CONFLICT does not support deferrable unique constraints"; `ensure_account()`'s System Node insert did, after `nodes.favorite_order` got its deferrable constraint. Search the catalog (`pg_proc.prosrc`) for `on conflict` before adding one, and name the conflict target. *(Phase 56, Task 274 MI-1)*
 
 **A `for update` that waited on a row deleted and inserted again with the same id locks nothing and says nothing.** `restore_account()` replaces rows that way, so a call that waited on it goes on without its lock → take the ids that the lock statement returns, not the ids asked for, and count them. *(Phase 63, Task 298)*
+
+**The planner guesses the size of a list read from `jsonb` and joins a full account row by row.** One pull at account size took 7.2 s → read the entries into arrays first and join `unnest()` of those: about 1.2 s. *(Phase 66, Task 307)*
 
 ---
 

@@ -219,6 +219,19 @@ window](#the-pulling-window-from-phase-68)). What the board does not draw the us
 on proposals (2026-12-25; DECISION "Visual stage bundle 5", "Chosen on the proposals").
 Until a task lands, the code keeps today's behavior.
 
+## Trash and Archive Amendment — Phase 69, 2026-12-26
+
+From the real-use
+[`DECISION.md`](brainstorming/2026-11-10-real-use-feedback/DECISION.md) ("Trash and
+Archive, a DB phase of its own") and the map's §3.9a. Phase 69 (db) changes what the
+Trash and Archive functions do, not a screen: a project archived on its own stays in the
+Archive when the project above it goes to Trash, a restore from Trash leaves the siblings
+there, a restore from the Archive has its own cell rule, a project archived on its own comes
+back to Home when the project above is in Trash or in the Archive too, and Trash and Archive take a project out of the Favorites (SCHEMA Hooks
+4 to 7, 10 and 11, Favorites). Today's screens call the same functions and need no change,
+but for the Archive's list, which is read again after a refused restore; the new screens and their toasts come with their phases (PROMOTION_MAP §2, 8 and 9).
+Until a task lands, the code keeps today's behavior.
+
 ## Inbox/Triage SPEC Approval Receipt
 
 - **Gate:** the complete production-adapted Inbox/Triage amendment in this
@@ -1149,7 +1162,8 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 - **Per-item actions:** Restore, Delete permanently.
 - **Global actions:** "Empty trash" button to permanently delete all.
 - **Retention label:** Each item shows "X days until permanent deletion" based on `deletedAt` + 30 days.
-- **Restore behavior:** Returns to original parent grid. BFS nearest-empty-cell if original position occupied. Auto-restores parent chain if parent was also trashed.
+- **Restore behavior:** Returns to original parent grid. BFS nearest-empty-cell if original position occupied. Auto-restores parent chain if parent was also trashed. From Phase 69 those parents come back alone, without what else they hold, and an item that was in the Archive goes back there and takes no cell (SCHEMA Hook 5).
+- **What a trashed Node leaves behind** (from Phase 69): a project archived on its own is not in Trash with it; it stays in the Archive, also when the Node is deleted for good (SCHEMA Hooks 4 and 6).
 - **From Phase 60:** the Delete permanently and Empty trash confirmations keep
   focus on Cancel and fill their danger button red (the alert part), with
   their copy from the resources (the body 메뉴-15 for a Node, 휴지통-12 for a
@@ -2388,16 +2402,16 @@ AND staged candidate count == 0
 
 ### Archive View Surface (rendered for `systemRole: 'archive_view'`)
 
-A **portal, not a container** — archived items keep their original `parentId`; the surface queries all items where `archivedAt` is set (it does not read its own children).
+A **portal, not a container** — archived items keep their original `parentId` (from Phase 69 a project whose parent is deleted for good has none, SCHEMA Hook 6); the surface queries all items where `archivedAt` is set (it does not read its own children).
 
 - **Grouping:** by original parent Node (archived L0 Nodes form their own top-level group). **Sort:** `archivedAt` descending within each group. **Search:** filters by title.
-- **Restore:** single-item (↩) clears `archivedAt`; BFS auto-placement if the original cell is occupied; restoring a Bit whose parent is archived restores the parent chain (±5s window, Hook 11). Bulk restore is not in v1.
+- **Restore:** single-item (↩) clears `archivedAt`; BFS auto-placement if the original cell is occupied; restoring a Bit whose parent is archived restores the parent chain (±5s window, Hook 11). Bulk restore is not in v1. **From Phase 69** a Node whose cell is taken goes to the first free cell of the Grid's left half (then of the right half), and one that was archived on its own goes to Home, alone, when its parent is in Trash or in the Archive too; an item that another tab has put in Trash meanwhile is refused, today's failure toast shows and the row leaves the list (user, 2026-12-26).
 - **Tone:** warm/dignified (distinct from Trash's destructive tone); completed items show ✓.
 - **Visual:** existing griddo baseline UI/tokens in Batch 1 (no dedicated Archive View theme source; future global theme system may affect it via global tokens).
 
 ### Direct Archive (context menu)
 
-Any non-system Node or Bit can be archived from its ordinary Grid context menu (no Review Mode required) — sets `archivedAt` with cascade (Hook 10). System Nodes are excluded. **From Phase 60 only a Node:** Archive leaves the Bit menu (mockup DECISION "Archive, R18"); Bits already archived stay as they are until the Archive phase settles them (PROMOTION_MAP §7 N13), and `archive_bit` stays until its contract (PROMOTION_MAP §4). **Completion does not auto-archive**; completed-but-unarchived items remain in place on the grid until the user archives them.
+Any non-system Node or Bit can be archived from its ordinary Grid context menu (no Review Mode required) — sets `archivedAt` with cascade (Hook 10). System Nodes are excluded. **From Phase 60 only a Node:** Archive leaves the Bit menu (mockup DECISION "Archive, R18"); Bits already archived stay as they are until the Archive phase settles them (PROMOTION_MAP §7 N13), and `archive_bit` stays until its contract (PROMOTION_MAP §4). **Completion does not auto-archive**; completed-but-unarchived items remain in place on the grid until the user archives them. **From Phase 69** an item that another tab has already put in Trash is refused: the failure toast shows, and the card leaves with the row that the answer carries (user, 2026-12-26).
 
 The user-selected Task 169 review amendment excludes this menu/action from
 Inbox/Triage Explorer in every theme. That presentation boundary does not
@@ -2757,7 +2771,8 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   ([Account backup](#account-backup)): a longer timeout, and a status read
   instead of a snapshot refetch. An answer with HTTP status 408, 502, 503 or
   504 counts as no answer, since the request may have reached the database.
-  A write that waits behind an earlier write to the same record (for an Inbox
+  A write that waits behind an earlier write to the same record (for a deadline that
+  pulls others along, Phase 66, every record it names and a named step's task; for an Inbox
   command the same Scratch; for Empty Trash, the Trash cleanup and account
   preparation the account) and is still unsent `2 × REQUEST_TIMEOUT_MS` after
   it queued is never sent and ends as a failed write, not an unknown outcome

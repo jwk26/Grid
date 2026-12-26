@@ -7,6 +7,7 @@ import {
   type ChunkPatchRow,
   type NodeCreateRow,
   type NodePatch,
+  type PullRow,
 } from "@/lib/db/row-mapping";
 import { UnknownOutcomeError, type Envelope } from "@/lib/db/snapshot-store";
 import type { GriddoSupabaseClient } from "@/lib/db/supabase-client";
@@ -63,16 +64,22 @@ export const callDeleteMyAccount = (client: GriddoSupabaseClient) => callWrite(c
 const extendArg = (extendParent: boolean | undefined) =>
   extendParent === undefined ? {} : { p_extend_parent: extendParent };
 
+// What the deadline takes along, sent only when something is named: a call without it does what it
+// did before.
+const pullArg = (pull: PullRow | undefined) => (pull === undefined ? {} : { p_pull: pull });
+
 export const callUpdateNode = (
   client: GriddoSupabaseClient,
   id: string,
   patch: NodePatch,
   extendParent?: boolean,
+  pull?: PullRow,
 ) =>
   callWrite(client, "update_node", {
     p_id: id,
     p_changes: nodePatchToRow(patch),
     ...extendArg(extendParent),
+    ...pullArg(pull),
   } satisfies Args<"update_node">);
 
 export const callCreateNode = (
@@ -104,11 +111,13 @@ export const callUpdateBit = (
   id: string,
   changes: BitPatchRow,
   extendParent: boolean,
+  pull?: PullRow,
 ) =>
   callWrite(client, "update_bit", {
     p_id: id,
     p_changes: changes,
     p_extend_parent: extendParent,
+    ...pullArg(pull),
   } satisfies Args<"update_bit">);
 
 export const callCreateChunk = (client: GriddoSupabaseClient, id: string, values: ChunkCreateRow) =>
