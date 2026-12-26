@@ -27,9 +27,9 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 315 — The task window
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 315 acceptance: the user's look, which has not been yet. The window is prepared: http://localhost:3068/grid/364784d2-da88-4749-b3f4-295a77b3b8ac?bit=2a644bf1-b1e5-4c5f-abf9-a991c30b6a1c, 1920×960, a new demo guest, no forced state; the hold file was let go for Phase 69, which does not reset until the look. `/advise 315` is done
-- Open: MI-1, MI-2 and MI-3 (both fixed, for the user to close), MI-4
+- Status: Awaiting User Decision
+- Next: the user's choice for mi-1, how the window names the parent's deadline (mockups at http://127.0.0.1:8279/); then it is built, reviewed if it changes logic, and shown again. The rest of the window waits for the same acceptance
+- Open: mi-1, MI-1, MI-2 and MI-3 (both fixed, for the user to close), MI-4
 
 ### Log
 - Phase 69 is open since 2026-12-26 (worktree `grid-phase-69`): the hold file is taken for every use of the local database and let go right after, with a new seed each time.
@@ -65,6 +65,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Decision: MI-4 is fixed in Task 317, which edits `supabase-store.ts` already: `deleteChunk` gets its own verdict after the read, as `promoteBitToNode` has, and `handleDelete` follows it (user, 2026-12-27).
 - Decision: the English of 할일창-5 ("The parent project's due date. Pick a later one and you'll be asked whether to adjust it too.") and of 할일창-14 ("↵ Add") is settled as written (user, 2026-12-27).
 - Advisory items, run in a browser of their own on 2026-12-27: 열기 on a toast opens the task with the focus in its window, and `Esc` gives it to the task's card, from Home and over another open task window, whose half-typed title is saved. Under reduced motion the window slid up 16px; it only fades in now (`bit-detail-popup.tsx`, checked again after the change). MI-4 is in Task 317's plan entry. The comparison's server stops after the look.
+- mi-1 [Awaiting User Decision]: the parent's deadline is a bare date beside the task's own, so that it cannot be told whose it is before the tooltip (user, first look, 2026-12-27) — options, drawn over the real window: A, a line above the title with the project's icon, name and deadline; B, icon and name in the pill; C, the words 상위 마감 in the pill. Recommended: A. Trade-off: about 24px more height, and it leaves the one row of 2026-11-12 (mockup DECISION "Grid screens and Bit detail"), so SPEC, DESIGN_TOKENS and the comparison's kept differences change with it.
 
 ### Checkpoint
 - Changed: the task window (`src/components/bit-detail/`), the date picker's place, the wait for a press (`use-press-over.ts`, in the create window too), the tooltip of a cut title, the copy resources and table, `maps/grid.json`, SPEC and DESIGN_TOKENS.
