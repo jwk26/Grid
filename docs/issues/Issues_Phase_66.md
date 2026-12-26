@@ -147,3 +147,14 @@ Unattended run (user, 2026-12-26): Tasks 308, 314, 310, then 311 (order and cond
 - Lessons: three entries in `LEARNINGS.md`: two under Testing and one under Supabase / Postgres (all Task 307). No new rule for `CLAUDE.md` or the planning standard; no older entry became obsolete.
 - Workflow findings to file: none (no `Workflow note:` line, no `(skill)` lesson). Trials and holds: none.
 - Next.js: no advisory covers 16.5.1 (read again 2026-12-26), so Phase 59 is not created.
+- Close review (`expert`, 2026-12-26, on `4d4ca1be`, in its own browser and by REST): no Fix now, seven low notes. Part 1 left out: the close fixed no code and merged nothing.
+  - Part 2, low, very rare, Task 307 (`pullKept`), not before Phase 68: "a wrong failure toast in a case SCHEMA's accepted limit does not name": a pull on an archived project is written, its answer is lost, and a second tab restores the project before the refetch. Code not changed; SCHEMA Hook 2 names the case now.
+  - Part 2, low, Tasks 307 and 308: "a pull that names a task promoted in another tab succeeds silently and misses the new project". As SCHEMA says; one line in Phase 68 Task 317.
+  - Part 2, low, older: "a promotion refused at the guest limit gives no reason" (its toast only says that it failed). Not applied.
+  - Part 2, low, older: "집 구하기 has no deadline field in its edit window", as every project on Home until Phase 67 Task 309. Not applied.
+  - Part 2, low, by the rules: "finished tasks stay later than the project after a pull"; Task 317's list already leaves out what is finished and a project that is all done.
+  - Part 2, information, older: 계약서 쓰기 tops the Calendar's Items pool since `use-calendar-data.ts` sorts dated items by priority, then date, and does not leave finished ones out. It answers the cause left open in Task 308's Checkpoint.
+  - Part 2, information: 1,800 mixed calls, 12 at a time: 11 deadlocks (`40P01`) with pulls, 12 without; no level wrong, no cell doubled. Pulls do not visibly make Phase 56 mi-1 worse.
+  - Part 3 (Blocking rules) and part 4 (documents): nothing found.
+  - Not checked by it: production; the migrations over existing data (by reading only); `pull` from a real window; cross-account pulls (the task's suite has them); the absence of deadlocks (the load run is small and random).
+- Close gate (2026-12-26, on `docs: record the Phase 66 close review`; this line is a ledger-only amend): `git diff --check` pass; `pnpm lint` 0 errors, 4 warnings (baseline); `pnpm typecheck` pass; `pnpm test` 4986 passed (260 files); `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1469 passed (52 files; under the hold file, let go after it).

@@ -2191,6 +2191,8 @@ create and edit windows before and after; the comparison tool on the 3 compariso
   `deadline-conflict-modal.tsx` stays for the Calendar.
 - `src/lib/db/supabase-store.ts`: a save that extends its parent waits on the parent's send chain too, so that it and a pull
   of that parent reach the server in the order they were made (Phase 66 mi-3; user, 2026-12-26).
+- Known (Phase 66 close review): a task that another tab turned into a project meanwhile is a deleted entry for the call,
+  so the rest is written, the new project keeps its later date and nothing tells it.
 - Copy: 할일창-43 to 할일창-58, 공통-39, 공통-27.
 
 **Dependencies:** Task 316.
