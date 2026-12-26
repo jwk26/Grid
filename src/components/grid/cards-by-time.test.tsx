@@ -21,6 +21,10 @@ vi.mock("@/hooks/use-grid-data", async () => {
     },
   };
 });
+vi.mock("@/hooks/use-card-counts", async () => {
+  const { readCounts } = await import("@/hooks/card-counts-test-utils");
+  return { useCardCounts: () => readCounts };
+});
 vi.mock("@/hooks/use-aging-inputs", () => ({ useAgingInputs: () => grids.inputs }));
 vi.mock("@/hooks/use-triage-departure", () => ({ useTriageDepartureContext: () => ({ requestDeparture: vi.fn() }) }));
 vi.mock("@/hooks/use-explorer-remote-status", () => ({ useExplorerRemoteStatus: () => ({ status: "idle" }) }));

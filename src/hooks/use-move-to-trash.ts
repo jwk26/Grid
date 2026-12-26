@@ -6,8 +6,9 @@ import { getDataStore, type DataStore } from "@/lib/db/datastore";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { dropReportedFailure, isReportedFailure } from "@/lib/db/write-failure";
 import { closeToast, replaceToast, setToastUndoing, showActionToast } from "@/lib/feedback/toast";
-import { countItemsInside } from "@/lib/utils/count-inside";
+import { idsInside } from "@/lib/utils/ids-inside";
 import { useLocaleStore } from "@/stores/locale-store";
+import { forgetNew } from "@/stores/new-items-store";
 import type { Bit, Node } from "@/types";
 
 // The one owner of every Move to Trash and its Undo (SPEC §Move to Trash and Undo, Phase 60). Plain
@@ -42,8 +43,8 @@ async function moveOnce(target: TrashTarget): Promise<void> {
 
   const inside =
     target.type === "node"
-      ? countItemsInside(target.id, await store.getAllActiveNodes(), await store.getAllActiveBits())
-      : 0;
+      ? idsInside(target.id, await store.getAllActiveNodes(), await store.getAllActiveBits())
+      : [];
   try {
     await (target.type === "node" ? store.softDeleteNode(target.id) : store.softDeleteBit(target.id));
   } catch (error) {
@@ -54,7 +55,9 @@ async function moveOnce(target: TrashTarget): Promise<void> {
   // another tab archived the item while this request was lost.
   const trashed = await readItem(store, target);
   if (!trashed || trashed.deletedAt === null) return;
-  showUndo(target, item.title, inside);
+  // Undo brings it back, and what comes back is not new, nor what was inside it (SPEC Grid cards, NEW).
+  forgetNew([target.id, ...inside]);
+  showUndo(target, item.title, inside.length);
 }
 
 type UndoResult = "back" | "elsewhere" | "offline" | "full" | "failed" | "silent";

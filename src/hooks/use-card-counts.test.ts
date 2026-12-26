@@ -5,7 +5,7 @@ import type { DataStore } from "@/lib/db/datastore";
 import type { Bit, Chunk, Node } from "@/types";
 
 type Read = (store: DataStore) => Promise<unknown>;
-type Observer = { next: (value: unknown) => void };
+type Observer = { next: (value: unknown) => void; error: (error: unknown) => void };
 
 const harness = vi.hoisted(() => ({
   reads: [] as { read: unknown; observer: unknown; open: boolean }[],
@@ -65,6 +65,22 @@ describe("useCardCounts", () => {
     const { result } = renderHook(() => useCardCounts("home"));
     expect(result.current.nodes.size).toBe(0);
     expect(result.current.steps.size).toBe(0);
+  });
+
+  it("says that a read failed, and keeps what it had", async () => {
+    const { emit } = account(NODES, BITS, CHUNKS);
+    const { result, rerender } = renderHook(({ id }) => useCardCounts(id), { initialProps: { id: "home" } });
+    expect(result.current.isFailed).toBe(false);
+    await emit();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    act(() => (harness.reads[0].observer as Observer).error(new Error("x")));
+    expect(result.current.isFailed).toBe(true);
+    expect(result.current.steps.size).toBe(2);
+    rerender({ id: "sub" });
+    expect(result.current.isFailed).toBe(false);
+    rerender({ id: "home" });
+    await emit();
+    expect(result.current.isFailed).toBe(false);
   });
 
   it("gives every project's progress, and the steps of the shown Grid's tasks alone", async () => {

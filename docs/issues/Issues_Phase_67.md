@@ -256,7 +256,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 
 ### Current state
 - Status: In Progress
-- Next: stage 1, the rules
+- Next: stage 2, the card; its browser checks wait while Phase 66 holds the local database
 - Open: mi-12 and mi-14 (closed here)
 
 ### Log
@@ -288,3 +288,4 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Review (work plan): 1 a task card of one cell has no decided form, and 마감지남 runs over its edge (high, fix now) → the user's choice, on a rendered sheet; 2 the ring, the `…` and the menu would leave the card's face (medium, fix now) → in the plan; 3 holding the drawing alone breaks the opening and the focus (medium, fix now) → in the plan; 4 NEW under the `…` on a project with a deadline (medium, fix now) → the mark moves instead, [proposal]; notes → in the plan or its tests.
 - Question (user): the form of a task card in one cell. A (recommended): the marks start under the circle, and a priority without room takes the next line; nothing is left out, at the cost of a third line in small windows. B: as A, but a priority without room is not shown. C: the deadline on the card's top edge, where NEW stands too.
 - Decision: go-ahead on the work plan, with form A for a task card of one cell, a new project's deadline mark at the right beside NEW (the dot alone in the small forms), and the Grid's colour behind a neglected card (user, 2026-12-26).
+- Review (stage 1): nothing to fix now; notes (all low) → fixed: NEW of what lies inside a trashed project, the opening's blink and the wait after a failed read, the width read from a card that fades out. "The `--task-*` tokens must be plain `px` values", "`content` should hold the item ids", "the wiring in `grid-view.tsx` has no test for NEW" → stage 2.

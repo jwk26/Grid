@@ -8,6 +8,7 @@ import { notePageAsked } from "@/lib/open-item";
 import { hexToHsl } from "@/lib/utils/color";
 import { COLOR_PALETTE } from "@/lib/constants/color-palette";
 import { useLocaleStore } from "@/stores/locale-store";
+import { useNewItemsStore } from "@/stores/new-items-store";
 import type { Node } from "@/types";
 import { useCreateItem, type CreateRequest } from "./use-create-item";
 
@@ -46,6 +47,7 @@ const create = async (request: CreateRequest) => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  useNewItemsStore.setState({ items: {} });
   useLocaleStore.setState({ language: "ko" });
   store.getNode.mockImplementation(async (id: string) => (id === "work" ? parent : undefined));
   store.getGridOccupancy.mockResolvedValue(new Set());
@@ -156,6 +158,37 @@ describe("useCreateItem", () => {
     expect(await create(bit())).toEqual({ outcome: "refused", error, place: "Work" });
     expect(store.createBit).toHaveBeenCalledOnce();
     expect(showCreatedToast).not.toHaveBeenCalled();
+  });
+});
+
+describe("what it makes is new", () => {
+  const news = () => useNewItemsStore.getState().items;
+
+  it("from before the write, on the Grid it was made for", async () => {
+    store.createNode.mockImplementation(async (_, { id }) => void expect(news()).toEqual({ [id]: "home" }));
+    store.createBit.mockImplementation(async (_, { id }) => void expect(news()[id]).toBe("work"));
+    await create(node());
+    await create(bit());
+    expect(store.createNode).toHaveBeenCalledOnce();
+    expect(Object.values(news())).toEqual(["home", "work"]);
+  });
+
+  it.each([
+    ["refused", new WriteRejectedError("no", { code: "parent_inactive" }), 0],
+    ["offline", new WriteOfflineError(), 0],
+    ["rolled back", new WriteOutcomeUnknownError(false), 0],
+    ["kept", new WriteOutcomeUnknownError(true), 1],
+    ["not settled, since it may turn up", new WriteOutcomeUnknownError(null), 1],
+  ])("and not when it was not made (%s)", async (_, error, left) => {
+    store.createBit.mockRejectedValue(error);
+    await create(bit());
+    expect(Object.keys(news())).toHaveLength(left);
+  });
+
+  it("under the id of the second try alone", async () => {
+    store.createBit.mockRejectedValueOnce(new WriteRejectedError("cell_taken", { code: "cell_taken" }));
+    await create(bit({ cell: { x: 4, y: 4 } }));
+    expect(news()).toEqual({ [store.createBit.mock.calls[1][1].id]: "work" });
   });
 });
 

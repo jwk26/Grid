@@ -3,18 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BLINK_MS } from "@/lib/animations/grid";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import type { NodeCount } from "@/lib/utils/completion";
-import type { Node } from "@/types";
+import type { Bit, Node } from "@/types";
 import { useGridOpening } from "./use-grid-opening";
 
 const DAY = 86_400_000;
 const NOW = new Date(2026, 5, 10, 9).getTime();
 const node = (id: string, over: Partial<Node> = {}): Node => ({ ...baseEntities.node, systemRole: null, level: 1, id, deadline: NOW + DAY, ...over });
+const bit = (id: string, over: Partial<Bit> = {}): Bit => ({ ...baseEntities.bit, status: "active", id, x: 9, deadline: NOW + DAY, ...over });
 const counted = (done: number, total: number): NodeCount => ({ done, counted: total, allDone: total > 0 && done === total });
 const countsOf = (...ids: string[]) => new Map(ids.map((id) => [id, counted(0, 1)]));
 
 type Props = Parameters<typeof useGridOpening>[0];
 const open = (over: Partial<Props> = {}) => {
-  const initialProps: Props = { page: "a", nodes: [node("n")], isLoading: false, counts: countsOf("n"), now: NOW, ...over };
+  const initialProps: Props = { page: "a", nodes: [node("n")], bits: [], isLoading: false, counts: countsOf("n"), now: NOW, ...over };
   const view = renderHook((props: Props) => useGridOpening(props), { initialProps });
   return {
     blinking: () => [...view.result.current.blinking],
@@ -54,6 +55,21 @@ describe("useGridOpening", () => {
     expect(grid.blinking()).toEqual([]);
     grid.set({ now: NOW + 25 * DAY });
     expect(grid.blinking()).toEqual([]);
+  });
+
+  it("blinks the urgent tasks with them, a finished one and one that moves aside", () => {
+    const bits = [bit("b"), bit("over", { x: 10, deadline: NOW - DAY }), bit("calm", { x: 11, deadline: NOW + 30 * DAY }), bit("done", { x: 12, status: "complete" })];
+    const grid = open({ bits });
+    expect(grid.blinking()).toEqual(["n", "b", "over"]);
+    grid.set({ bits: [bit("b", { y: 5 }), ...bits.slice(1), bit("late", { x: 13 })] });
+    expect(grid.blinking()).toEqual(["n", "over"]);
+    wait(BLINK_MS);
+    expect(grid.blinking()).toEqual([]);
+  });
+
+  it("does not wait for counts that cannot be read", () => {
+    const grid = open({ bits: [bit("b")], counts: new Map(), isFailed: true });
+    expect(grid.blinking()).toEqual(["b"]);
   });
 
   it("does not blink one that comes later", () => {

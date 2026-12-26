@@ -11,9 +11,11 @@ export type CardCounts = {
   nodes: ReadonlyMap<string, NodeCount>;
   /** The Bits of the shown Grid alone, by id: reading every Bit's steps costs too much per change. */
   steps: ReadonlyMap<string, StepCount>;
+  /** The last read of this Grid failed: a screen that waits for the counts goes on without them. */
+  isFailed: boolean;
 };
 
-const NO_COUNTS: CardCounts = { nodes: new Map(), steps: new Map() };
+const NO_COUNTS: Omit<CardCounts, "isFailed"> = { nodes: new Map(), steps: new Map() };
 
 /**
  * What the cards of one screen need counted (SPEC Grid cards: Progress, and a task's steps), in one read
@@ -21,7 +23,8 @@ const NO_COUNTS: CardCounts = { nodes: new Map(), steps: new Map() };
  * a screen without a Grid gives null.
  */
 export function useCardCounts(parentId: string | null): CardCounts {
-  const [counts, setCounts] = useState<CardCounts>(NO_COUNTS);
+  const [counts, setCounts] = useState(NO_COUNTS);
+  const [failedFor, setFailedFor] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
     const subscription = liveRead(async (dataStore) => {
@@ -36,12 +39,18 @@ export function useCardCounts(parentId: string | null): CardCounts {
       );
       return { nodes: getNodeCounts(nodes, bits), steps: new Map(steps) };
     }).subscribe({
-      next: setCounts,
-      error: (err) => console.error("useCardCounts liveQuery error:", err),
+      next: (value) => {
+        setCounts(value);
+        setFailedFor(undefined);
+      },
+      error: (err) => {
+        console.error("useCardCounts liveQuery error:", err);
+        setFailedFor(parentId);
+      },
     });
 
     return () => subscription.unsubscribe();
   }, [parentId]);
 
-  return counts;
+  return { ...counts, isFailed: failedFor === parentId };
 }

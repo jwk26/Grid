@@ -15,6 +15,7 @@ import { findNearestEmptyCell } from "@/lib/utils/bfs";
 import { findCreateCell } from "@/lib/utils/create-placement";
 import { nextProjectColor } from "@/lib/utils/default-project-look";
 import { useLocaleStore } from "@/stores/locale-store";
+import { forgetNew, markNew } from "@/stores/new-items-store";
 import type { Bit, GridPosition } from "@/types";
 
 // The one owner of every Node and Bit create (Task 291): the cell, the write, and the toast of an item that was
@@ -91,6 +92,8 @@ export function useCreateItem(): (request: CreateRequest, onPlaced?: (cell: Grid
         const id = crypto.randomUUID();
         const { language } = useLocaleStore.getState();
         const options = { id, report: false, language, ...(request.extendParent ? { extendParent: true } : {}) };
+        // Before the write, whose card appears at once.
+        markNew(id, parentId);
         const common = { title, deadline, deadlineAllDay, x: cell.x, y: cell.y };
         try {
           if (request.kind === "node") {
@@ -101,7 +104,10 @@ export function useCreateItem(): (request: CreateRequest, onPlaced?: (cell: Grid
             await createBit({ ...common, icon, description, priority, parentId: request.parentId }, options);
           }
         } catch (error) {
-          if (!(error instanceof WriteOutcomeUnknownError && error.kept === true)) throw error;
+          const isUnknown = error instanceof WriteOutcomeUnknownError;
+          // Not settled, the item may still turn up; a mark that no item has shows nowhere.
+          if (!isUnknown || error.kept === false) forgetNew([id]);
+          if (!isUnknown || error.kept !== true) throw error;
         }
         void tell(id, place ?? "");
         return { outcome: "created", id, cell };

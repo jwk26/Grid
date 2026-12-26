@@ -42,7 +42,7 @@ import {
   quickAddLimit,
   quickAddParent,
 } from "@/lib/quick-add-leave";
-import { quickAddCells } from "@/lib/utils/quick-add-width";
+import { cellsFor } from "@/lib/utils/cell-span";
 import { gridPage, rememberCell } from "@/stores/grid-focus-store";
 import { changeQuickAdd, closeQuickAdd, openQuickAdd, useQuickAddStore, type OpenField } from "@/stores/quick-add-store";
 
@@ -298,6 +298,9 @@ function QuickAddQuestion({ cell }: { cell: PageCell | null }) {
   );
 }
 
+/** What stands beside the text: the field's padding, the gap, the `↵` and room for the caret (board, scene `project-qa-*`). */
+const BESIDE_TEXT = 52;
+
 /** As wide as the fade (`--quickadd-fade`) and the caret. */
 const CARET_ROOM = 16;
 
@@ -335,7 +338,7 @@ function QuickAddField({ field: cell, isTaken }: QuickAddFieldProps) {
   const [sizes, setSizes] = useState({ textWidth: 0, cellWidth: Infinity });
   /** The ends of the line beyond which more text lies. */
   const [beyond, setBeyond] = useState({ left: false, right: false });
-  const cells = kind === "node" ? 1 : quickAddCells({ ...sizes, x: cell.x, isTaken });
+  const cells = kind === "node" ? 1 : cellsFor({ needed: sizes.textWidth + BESIDE_TEXT, cellWidth: sizes.cellWidth, x: cell.x, isTaken });
 
   // So the press does nothing to the breadcrumb (`useEscapeOrder`).
   useEscapeLayer(true);
