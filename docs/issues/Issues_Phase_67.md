@@ -103,7 +103,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 314 acceptance
+- Next: Task 314 acceptance. The window waits for the user (2026-12-26 09:30): http://localhost:3067/ in two tabs, both on Home, 1920×960, a new local guest; a create whose title holds 실패 is refused by a browser route, set once for the whole window. The hold file is taken and the dev server runs until the reply.
 - Open: mi-10, mi-11 (both proposed for deferral)
 
 ### Log
