@@ -2369,10 +2369,10 @@ This register covers every implementation/test path declared by two or more task
   created; Task 273 removed);
   retired Phases 36–40 and Tasks 180–208 keep their numbers; none may be
   reused for another meaning.
-- Graph reconciliation: 181 accepted tasks (101–163 plus 105A, 166–172, 171A,
+- Graph reconciliation: 187 accepted tasks (101–163 plus 105A, 166–172, 171A,
   173–179 plus 176A and 179A, 209–212, 213–240 plus 238A, 241–244, 245–250
   plus 245A, 251–254, 255–259, 260–264, 265–266, 267–272, 274–275,
-  277–282, 283–284, 285–290, 291–308), thirty-six completed archives (Phases 23–31, 34, 35, 41–58, 60–66), two historical unaccepted transfer records
+  277–282, 283–284, 285–290, 291–314), thirty-seven completed archives (Phases 23–31, 34, 35, 41–58, 60–67), two historical unaccepted transfer records
   (164/165), 29 retired tasks (180–208) in retired Phases 36–40, and two reserved
   phases (32–33).
 - This amendment and C05/C06/flow review are accepted under their exact-artifact
