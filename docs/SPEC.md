@@ -756,8 +756,8 @@ the deadline.
   Trash, is left to its question or toast. A card is described by its deadline, its priority
   and its progress, then by how it is moved.
 - **The questions before a move into another project** (a drop on a project, a drop on the
-  path) are one alert in the device language that names the card and the place, with the focus
-  on 취소, and keeps its words while it closes. It closes as the move is sent. 이동 judges again: a
+  path) are one alert in the device language that names the card and the place in its title, with
+  no text under it since a move loses nothing (user, 2026-12-26), with the focus on 취소, and keeps its words while it closes. It closes as the move is sent. 이동 judges again: a
   toast tells when the project has filled up or gone meanwhile.
 
 **Where else the parts appear.** The map cards of the Ideas page are the same components
@@ -2980,9 +2980,9 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Create whose outcome did not settle (from Phase 61, as above; user, 2026-12-24) | 알림-16 | — (never merged: each keeps its title) |
 | Account limit of a create (from Phase 61, as above) | 상태-42 for a task, 알림-15 for a project: no number, but how to make room, since Trash counts (user, 2026-12-24) | — (until Phase 67 a repeat shows the newest name; then as the row of the rolled-back create) |
 | Offline create attempt (from Phase 61, as above) | 상태-41 | — |
-| Target Grid full (from Phase 67 in the device language; user, 2026-12-26) | words set at its stage (Task 313); until then `Couldn't move “{title}”. “{target}” has no empty cell.` | — (from Phase 67 a repeat shows the newest name) |
-| Move into descendant (from Phase 67 in the device language; user, 2026-12-26) | words set at its stage (Task 313); until then `Couldn't move “{title}” into a Node inside it.` | — |
-| Move below the deepest level (from Phase 67, in the device language; until then the move is asked about and rolled back) | words set at its stage (Task 313); others for a card with projects inside, whose target is not itself the deepest | — |
+| Target Grid full (from Phase 67 in the device language; user, 2026-12-26) | 알림-18 | — (from Phase 67 a repeat shows the newest name) |
+| Move into descendant (from Phase 67 in the device language; user, 2026-12-26) | 알림-19 | — |
+| Move below the deepest level (from Phase 67, in the device language; until then the move is asked about and rolled back) | 알림-20; 알림-21 for a card with projects inside, whose target is not itself the deepest | — |
 | Restore succeeded (kept, `trash-group.tsx`, Node and Bit) | `Restored “{title}”.` | `Restored {count} items.` |
 | Restore blocked, parent full (kept, Node and Bit) | `Couldn't restore “{title}”. Its Grid has no empty cell.` | — |
 | Restore failed (kept, Node and Bit) | `Couldn't restore “{title}”. It's still in Trash.` | — |
@@ -3021,6 +3021,8 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Question before text is lost, a create (idea window from Phase 64, create window from Phase 65) | 이 할 일을 버릴까요? (만들기-6), 이 프로젝트를 버릴까요? (만들기-98) or 이 아이디어를 버릴까요? (만들기-99); 적은 내용은 사라져요 (만들기-38); 취소 (공통-27, has the focus), 지우기 (만들기-40) |
 | Question about the parent's deadline (create window from Phase 65, edits from Task 305) | 마감일 충돌 (할일창-10); {이름}의 마감일이 {이름}보다 늦어요. (할일창-1), the item and its project; both titles with their dates, with the time or 종일 (만들기-20) when both are on one day, an item without a title as 새 할 일 (할일창-2) or 새 프로젝트 (만들기-111); {이름}의 마감일도 함께 조정할까요? (할일창-11); 취소 (할일창-12, has the focus), 함께 조정 (할일창-13); from Phase 67 for a moved task too |
 | The pulling window (from Phase 68) | {이름} 마감일이 {날짜}로 조정돼요. (할일창-43); 마감일보다 늦은 {이름} 외 {n}개가 있어요. (할일창-44), one alone 마감일보다 늦은 {이름}이(가) 있어요. (할일창-45); the rows 할일창-47 and 할일창-48; 모두 (할일창-49) with {n}개 가운데 {n}개 (할일창-50); {이름}만 조정 (할일창-51), 함께 조정 (할일창-52, has the focus); `×` 마감일 바꾸기 그만두기 (할일창-53) |
+| Question before a move into another project or to Home (from Phase 67) | '{이름}'을(를) {이름}(으)로 옮길까요? (Grid-44), without a text; 취소 (공통-27, has the focus), 이동 (공통-8) |
+| Spoken while a card is moved, and how to move it (from Phase 67) | Grid-33 to Grid-43 |
 | Over a taken cell while a card is dragged (from Phase 67) | 안으로 옮기기 (Grid-29); 할 일이 있는 칸이에요 (Grid-30) |
 | The strip under a card moved by keyboard (from Phase 67) | 옮기기 (Grid-31) · 놓기 (Grid-32) · 취소 (공통-27) |
 | Question before a change is lost, an edit (from Phase 65) | 바꾼 내용을 버릴까요? (만들기-100); 프로젝트는 바꾸기 전 그대로 남아요 (만들기-101) or 할 일은 바꾸기 전 그대로 남아요 (만들기-102); 취소 (공통-27, has the focus), 버리기 (만들기-103) |

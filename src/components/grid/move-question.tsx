@@ -7,7 +7,6 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -50,6 +49,8 @@ function AskMove({ move, onMove, onStay, onGone }: MoveQuestionProps) {
     <AlertDialog open={move !== null} onOpenChange={(isOpen) => !isOpen && onStay()}>
       <AlertDialogContent
         className="grid-cols-[minmax(0,1fr)] gap-5"
+        // The title says it all: a move loses nothing, so there is no text under it.
+        aria-describedby={undefined}
         data-width="grid"
         onCloseAutoFocus={onGone}
         // The second press of a double click would act on what lies behind.
@@ -68,7 +69,6 @@ function AskMove({ move, onMove, onStay, onGone }: MoveQuestionProps) {
                 </Fragment>
               ))}
           </AlertDialogTitle>
-          <AlertDialogDescription>{copy.askBody}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel ref={stayRef}>{common.cancel}</AlertDialogCancel>

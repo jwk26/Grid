@@ -1599,10 +1599,10 @@
     transition: none;
   }
 
-  /* Back over its own place by pointer it lies there as it did. */
+  /* Back over its own place by pointer it lies there: without its shadow, still paper with its edge, since it moves on
+     with the pointer inside that place. */
   [data-drag-by="pointer"][data-drop="origin"] [data-dragging] > [data-slot="project-card-face"] {
-    --dragged-shadow: none;
-    background: linear-gradient(var(--dragged-tint) 0 0);
+    --dragged-shadow: 0 0 0 var(--drag-edge) hsl(var(--foreground));
   }
 
   [data-drag-by="pointer"][data-drop="origin"] [data-dragging] > [data-slot="task-card-face"] {
@@ -1675,7 +1675,7 @@
     background-image: repeating-linear-gradient(135deg, transparent 0 7px, var(--no-drop-hatch) 7px 8px);
   }
 
-  /* The words and the keys, over the lifted card. */
+  /* The words, over the cards but under the lifted one (50), which is what the hand holds; the keys over it. */
   :is([data-part="drop-word"], [data-slot="drag-keys"]) {
     position: absolute;
     z-index: 51;
@@ -1686,6 +1686,7 @@
   }
 
   [data-part="drop-word"] {
+    z-index: 49;
     height: var(--drop-word-height);
     padding: var(--drop-word-padding);
     border: var(--selection-edge-width) solid hsl(var(--selection-edge));

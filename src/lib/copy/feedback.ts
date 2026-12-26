@@ -440,6 +440,14 @@ export const MOVE_TOAST_COPY = defineCopy<MoveToastCopy>({
   },
 });
 
+/** The copy table's row of each key (`copy-table.test.ts`). */
+export const MOVE_TOAST_ROWS: Readonly<Record<string, keyof MoveToastCopy>> = {
+  "알림-18": "full",
+  "알림-19": "itself",
+  "알림-20": "deep",
+  "알림-21": "tall",
+};
+
 /** The toasts of a refused move in one language, by the reason (`dropAnswer`). `place`: the project's title, or Home. */
 export function moveToastRows(language: Language) {
   const copy = pickCopy(MOVE_TOAST_COPY, language);

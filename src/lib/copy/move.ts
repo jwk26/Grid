@@ -18,7 +18,6 @@ export interface MoveCopy {
   dropped: string;
   back: string;
   askTitle: string;
-  askBody: string;
 }
 
 export const MOVE_COPY = defineCopy<MoveCopy>({
@@ -38,5 +37,20 @@ export const MOVE_COPY = defineCopy<MoveCopy>({
   back: { ko: "'{이름}', {r}행 {c}열로 돌아왔어요", en: "'{name}' is back at row {r}, column {c}" },
   /** Both names have slots of their own, the item first; a long one is cut. */
   askTitle: { ko: "'{이름}'을(를) {이름}(으)로 옮길까요?", en: "Move '{name}' to {name}?" },
-  askBody: { ko: "그 안의 빈 칸에 놓여요", en: "It goes to an empty cell there" },
 });
+
+/** The copy table's row of each key (`copy-table.test.ts`). */
+export const MOVE_ROWS: Readonly<Record<string, keyof MoveCopy>> = {
+  "Grid-33": "howTo",
+  "Grid-34": "card",
+  "Grid-35": "lifted",
+  "Grid-36": "over",
+  "Grid-37": "overTask",
+  "Grid-38": "overProject",
+  "Grid-39": "overRefusing",
+  "Grid-40": "overTrash",
+  "Grid-41": "overNothing",
+  "Grid-42": "dropped",
+  "Grid-43": "back",
+  "Grid-44": "askTitle",
+};
