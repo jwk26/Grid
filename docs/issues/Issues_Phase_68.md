@@ -23,6 +23,11 @@ Unattended run (user, 2026-12-27): Task 320, then 321 (this ledger holds the cho
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
+| 321 | The words 이번 주말 · 다음 주말 · 달력에서 고르기… (This weekend · Next weekend · Choose from calendar…) `[proposal]` | The date button of any task | `ko-copy.tsv` 공통-44, 공통-45, 만들기-114 and the two copy resources |
+| 321 | The row that is set, a day or a time, in the selection colours `[proposal]` | The date button of a task due tomorrow | `[data-checked]` of `suggestion-rows` in `parts.css` |
+| 321 | Beside the path, the question about a typed time comes half a second later when a press closed the small window, since that press may leave the Grid `[proposal]` | Type a time beside the path, then press an empty cell | `LEAVE_WAIT_MS` in `breadcrumb-deadline.tsx` |
+| 321 | After the path's question the focus goes to the chip, after a clear to the Grid `[proposal]` | — | `giveFocusBack` there |
+| 321 | Not decided, for the user: colours on the Grid's cards | The drawing (Checkpoint) | — |
 
 Drift check (2026-12-26, `origin/main` `fdcc5e3f`): the main files, hooks, store options, copy rows, seed items and board scenes that the tasks name exist, and the code behaves as the plan describes where it was read. Two plan fixes (user, 2026-12-26): Task 317 and the register name `date-first-deadline-picker.tsx`, whose older form writes a time at each digit and opens on today's month; "Next Numbers" counts Phase 67 (187 tasks, 37 archives). The board checkouts are clean: `/Users/jwk/Documents/grid-final-board` at `d32fc5f`, `/Users/jwk/Documents/grid-final-board-bundle-5` at `3aabf08` (the proposals).
 Local config: `.env.local` copied from the integration worktree (values not printed). Against `.env.local.example` it lacks `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, both optional, as in the integration worktree.
@@ -92,7 +97,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: Stage 1, once Task 320 is done and the hold file is gone (night order)
+- Next: Task 321 Finish: full gate and review
 - Open: none
 
 ### Log
@@ -114,3 +119,6 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
   - **Learnings:** React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
 - Review (work plan): 5 fix now, all taken into the plan (a typed time lost as the Grid is left by a press; the priority's mark in forced colours; the path's question coming back by itself; the same date asked or written again; the rows' roles and mark). Of the notes all taken but one, for Task 316: at 1024 a step near the bottom has no room for the list below or beside, so its place needs "above".
 - Decision: go-ahead on the work plan as revised after the `expert` review, without showing it again; the task stops only where it must leave what the plan settles (user, 2026-12-27).
+- Started at 04:00 on 2026-12-27, once Task 320 had ended; stood still from about 04:20 to 06:50 (usage limit).
+- Both stages were built together: the style of the rows was needed for the first browser check.
+- Review (stage 1): 2 fix now, both from a double press and both fixed: on 달력에서 고르기… it chose a day of the calendar; beside the path it answered the question or opened what lay behind. Fixed too: `Tab` goes to a time that was typed. Left (low): a typed time is lost when the page is reloaded; the path's question can come over a task window or a surface opened by the same press; older: a toast says "The previous one is back" though a second choice was kept, and the path's question shows no progress while its answer is on its way.

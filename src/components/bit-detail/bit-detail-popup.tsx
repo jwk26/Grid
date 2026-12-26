@@ -545,7 +545,6 @@ export function BitDetailPopup() {
                       {priorityName}
                     </button>
                     <DateFirstDeadlinePicker
-                      variant="window"
                       value={timeDraft ?? { deadline: bit.deadline, deadlineAllDay: bit.deadlineAllDay }}
                       onChange={handleDue}
                       onTimeDone={() => void handleTimeDone()}

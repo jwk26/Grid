@@ -360,7 +360,7 @@ export function ItemWindow({ form, edit, grid, isGridGone, target, isOpen, isSav
                       part="radio"
                       readOnly={isSaving}
                       aria-labelledby={`${id}-priority`}
-                      options={PRIORITIES.map((priority) => ({ value: priority, content: priorityName(priority) }))}
+                      options={PRIORITIES.map((priority) => ({ value: priority, content: priorityName(priority), priority: priority ?? undefined }))}
                       value={form.priority}
                       onChoose={(priority) => change({ priority })}
                     />
@@ -370,7 +370,6 @@ export function ItemWindow({ form, edit, grid, isGridGone, target, isOpen, isSav
                   <div aria-labelledby={`${id}-due`} role="group">
                     <DateFirstDeadlinePicker
                       readOnly={isSaving}
-                      variant="window"
                       value={{ deadline: form.deadline, deadlineAllDay: form.deadlineAllDay }}
                       onChange={(due, isTyping) => (isTyping ? change(due) : choose(due))}
                       onTimeDone={timeDone}

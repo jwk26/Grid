@@ -1,13 +1,13 @@
 "use client";
 
 // The loader, the date picker and the scroll part (Task 282), Default light, in the screen language.
-// The calendar and the time fields are held open in the date picker's own popover; the deadline row is
+// The calendar, the list and the time fields are held open in the date picker's own popover; the deadline row is
 // shown in each state its pills allow. Each specimen names itself in `data-specimen` for the
 // comparison map.
 
 import type { ReactNode } from "react";
 import { addDays, setHours, setMinutes, startOfToday } from "date-fns";
-import { CalendarIcon, ChevronLeftIcon, Clock, X } from "lucide-react";
+import { ChevronLeftIcon, Clock } from "lucide-react";
 import { StatusIcon } from "@/components/feedback/status-icon";
 import { useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
 import { DateFirstDeadlinePicker } from "@/components/shared/date-first-deadline-picker";
@@ -15,8 +15,11 @@ import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { SuggestionRows } from "@/components/shared/suggestion-rows";
 import { COMMON_COPY } from "@/lib/copy/common";
-import { formatDayWord, formatMonthDay, formatTime } from "@/lib/locale/format-date";
+import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
+import { formatDayWord, formatMonthDay, formatTime, renderDateWeekday } from "@/lib/locale/format-date";
+import { SUGGESTED_HOURS, suggestedDates } from "@/lib/utils/suggested-dates";
 import { PARTS_CATALOG_MARKER } from "../catalog";
 import { CatalogNav } from "../catalog-nav";
 
@@ -55,14 +58,21 @@ function Piece({ label, children }: { label: string; children: ReactNode }) {
 
 export function StatusCatalog() {
   const copy = useScreenCopy(COMMON_COPY);
+  const words = useScreenCopy(ITEM_WINDOW_COPY);
   const language = useScreenLanguage();
   const today = startOfToday();
   const later = addDays(today, 3);
   const laterAt = setMinutes(setHours(later, 17), 0);
+  const suggested = suggestedDates(today).map(({ word, day }) => ({
+    id: word,
+    label: word === "today" || word === "tomorrow" ? formatDayWord(word, language) : copy[word],
+    note: renderDateWeekday(language, formatMonthDay(day, language), day),
+    isChosen: word === "tomorrow",
+    onPress: noop,
+  }));
+  const times = SUGGESTED_HOURS.map((hour) => ({ id: String(hour), label: formatTime(setHours(later, hour), language), isChosen: hour === 15, onPress: noop }));
   const rows: { state: string; value: { deadline: number | null; deadlineAllDay: boolean } }[] = [
     { state: "empty", value: { deadline: null, deadlineAllDay: false } },
-    { state: "today", value: { deadline: today.getTime(), deadlineAllDay: true } },
-    { state: "week", value: { deadline: addDays(today, 7).getTime(), deadlineAllDay: true } },
     { state: "date", value: { deadline: later.getTime(), deadlineAllDay: true } },
     { state: "date-time", value: { deadline: laterAt.getTime(), deadlineAllDay: false } },
   ];
@@ -72,7 +82,7 @@ export function StatusCatalog() {
       <div className="mx-auto max-w-[1400px] px-10 py-8">
         <h1 className="mb-1 text-[26px] leading-[33.8px] font-extrabold tracking-[-0.26px]">Parts catalog · Status</h1>
         <p className="mb-4 text-[13.5px]" style={{ color: "hsl(var(--body-fg))" }}>
-          Loader, date picker and scroll — Default theme, light. The calendar and the time fields are held open; the loader turns
+          Loader, date picker and scroll — Default theme, light. The calendar, the list and the time fields are held open; the loader turns
           only after the display delay in the app and stands still under reduced motion.
         </p>
         <CatalogNav />
@@ -126,8 +136,25 @@ export function StatusCatalog() {
                 </PopoverContent>
               </Popover>
             </div>
-            <div className="ml-[300px]">
-              <Caption>time fields</Caption>
+            <div className="ml-[260px]">
+              <Caption>the list, tomorrow chosen</Caption>
+              <Popover open>
+                <PopoverTrigger asChild>
+                  <button data-slot="deadline-pill" type="button">{words.date}</button>
+                </PopoverTrigger>
+                <PopoverContent
+                  align="start"
+                  className="w-auto rounded-(--date-picker-radius) p-(--menu-padding)"
+                  data-specimen="list"
+                  avoidCollisions={false}
+                  onOpenAutoFocus={(event) => event.preventDefault()}
+                >
+                  <SuggestionRows label={words.chooseDate} rows={[...suggested, { id: "calendar", label: words.fromCalendar, onPress: noop }]} />
+                </PopoverContent>
+              </Popover>
+            </div>
+            <div className="ml-[200px]">
+              <Caption>time fields, 3 PM chosen</Caption>
               <Popover open>
                 <PopoverTrigger asChild>
                   <button data-selected="" data-slot="deadline-pill" type="button">
@@ -137,7 +164,7 @@ export function StatusCatalog() {
                 </PopoverTrigger>
                 <PopoverContent
                   align="start"
-                  className="w-auto rounded-(--date-picker-radius) p-(--date-picker-padding)"
+                  className="w-auto rounded-(--date-picker-radius) p-(--time-window-padding)"
                   data-specimen="time"
                   avoidCollisions={false}
                   onOpenAutoFocus={(event) => event.preventDefault()}
@@ -147,6 +174,7 @@ export function StatusCatalog() {
                     <span className="text-sm font-medium text-muted-foreground">:</span>
                     <Input aria-label="Minute" className="w-14 text-center tabular-nums" defaultValue="00" />
                   </div>
+                  <SuggestionRows label={words.time} rows={times} />
                 </PopoverContent>
               </Popover>
             </div>
@@ -182,17 +210,11 @@ export function StatusCatalog() {
             <div className="flex flex-wrap gap-5" data-specimen="pill-states">
               {["rest", "hot", "focus"].map((state) => (
                 <Piece key={state} label={`pill · ${state}`}>
-                  <button data-slot="deadline-pill" type="button" {...forced(state)}>{formatDayWord("today", language)}</button>
+                  <button data-slot="deadline-pill" type="button" {...forced(state)}>{words.date}</button>
                 </Piece>
               ))}
               <Piece label="pill · on"><button data-selected="" data-slot="deadline-pill" type="button">{formatMonthDay(later, language)}</button></Piece>
               <Piece label="pill · popover open"><button data-selected="" data-slot="deadline-pill" data-state="open" type="button">{formatMonthDay(later, language)}</button></Piece>
-              {["rest", "hot", "focus"].map((state) => (
-                <Piece key={state} label={`icon · ${state}`}>
-                  <button aria-label="Pick date" data-slot="deadline-icon" type="button" {...forced(state)}><CalendarIcon /></button>
-                </Piece>
-              ))}
-              <Piece label="clear · hot"><button aria-label="Clear deadline" data-slot="deadline-icon" data-variant="danger" data-hot="" type="button"><X /></button></Piece>
             </div>
           </div>
         </Section>

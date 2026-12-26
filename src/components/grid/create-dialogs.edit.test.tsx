@@ -88,6 +88,11 @@ const title = () => screen.getByLabelText<HTMLTextAreaElement>("제목");
 const type = (value: string) => fireEvent.change(title(), { target: { value } });
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const press = (name: string | RegExp) => settle(() => void fireEvent.click(button(name)));
+/** A suggested day, from the list under the date. Today is a Saturday, whose next one is a week away. */
+const pick = async (day: "오늘" | "다음 주말") => {
+  await settle(() => void fireEvent.click(document.querySelector('[data-slot="deadline-pill"]')!));
+  await settle(() => void fireEvent.click(screen.getByRole("menuitemradio", { name: new RegExp(`^${day}`) })));
+};
 const answer = (name: string) => settle(() => void fireEvent.click(within(question()!).getByRole("button", { name })));
 const enter = () => settle(() => void fireEvent.keyDown(title(), { key: "Enter" }));
 const escape = () => settle(() => void fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" }));
@@ -147,7 +152,7 @@ describe("the window of an edit", () => {
   it("shows the deadline of a project on Home, which can be changed without a question and cleared", async () => {
     await edit({ kind: "node", ...work });
     expect(button("11월 16일")).toBeInTheDocument();
-    await press("일주일 뒤");
+    await pick("다음 주말");
     expect(question()).toBeNull();
     await press("저장");
     expect(sent()).toEqual([{ kind: "node", id: "work", changes: { deadline: day(21).deadline, deadlineAllDay: true }, extendParent: false }]);
@@ -326,13 +331,13 @@ describe("the parent's deadline", () => {
   const LATER = "함께 조정";
   it("is asked about when the date is changed, and moved in the same save", async () => {
     await editTask();
-    await press("일주일 뒤");
+    await pick("다음 주말");
     expect(question()).not.toBeNull();
     await answer("취소");
     await press("저장");
     expect(save).not.toHaveBeenCalled();
     await editTask();
-    await press("일주일 뒤");
+    await pick("다음 주말");
     await answer(LATER);
     await press("저장");
     expect(sent()).toEqual([{ kind: "bit", id: "milk", changes: { deadline: day(21).deadline, deadlineAllDay: true }, extendParent: true }]);
@@ -340,7 +345,7 @@ describe("the parent's deadline", () => {
   it("is not looked at for the tasks inside a project whose date moves before theirs", async () => {
     world.bits.inside = { ...milk, id: "inside", parentId: "site", ...day(15) };
     await editProject(day(16));
-    await press("오늘");
+    await pick("오늘");
     expect(question()).toBeNull();
     await press("저장");
     expect(sent()).toEqual([{ kind: "node", id: "site", changes: { deadline: day(14).deadline, deadlineAllDay: true }, extendParent: false }]);
@@ -374,7 +379,7 @@ describe("the parent's deadline", () => {
   it("is asked about when the server refuses, and the answer goes on with the save", async () => {
     await editTask();
     await change(() => (world.nodes.work = { ...work, ...none }));
-    await press("일주일 뒤");
+    await pick("다음 주말");
     refuse(new DeadlineConflictError("child_exceeds_parent", ["milk"]));
     await press("저장");
     expect(question()).toBeNull();

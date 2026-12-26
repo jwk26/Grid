@@ -32,6 +32,8 @@ export interface CommonCopy {
   cancel: string;
   escKey: string;
   inAWeek: string;
+  thisWeekend: string;
+  nextWeekend: string;
   clearDueDate: string;
   undo: string;
   alreadyDeepest: string;
@@ -66,6 +68,8 @@ export const COMMON_COPY = defineCopy<CommonCopy>({
   cancel: { ko: "취소", en: "Cancel" },
   escKey: { ko: "Esc", en: "Esc" },
   inAWeek: { ko: "일주일 뒤", en: "In a week" },
+  thisWeekend: { ko: "이번 주말", en: "This weekend" },
+  nextWeekend: { ko: "다음 주말", en: "Next weekend" },
   clearDueDate: { ko: "마감 지우기", en: "Clear due date" },
   undo: { ko: "되돌리기", en: "Undo" },
   alreadyDeepest: { ko: "이미 가장 깊은 층이에요", en: "Already at the deepest level" },
@@ -116,4 +120,6 @@ export const COMMON_ROWS: Readonly<Record<string, keyof CommonCopy>> = {
   "공통-40": "project",
   "공통-42": "turnIntoProject",
   "공통-43": "cancel",
+  "공통-44": "thisWeekend",
+  "공통-45": "nextWeekend",
 };

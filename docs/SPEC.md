@@ -1431,7 +1431,7 @@ window.
   and is absent when the project goes into the Grid in view, and in an edit.
 - **Priority.** One Tab stop with arrow keys; the chosen one in its colour (user, 2026-12-27; Phase 68).
 - **Deadline.** The date and, once there is one, the time, in a create and an edit
-  alike, one button each (until Task 321 of Phase 68 오늘 and 일주일 뒤 stand before them). There is no 종일 button (user, 2026-12-24): a date chosen alone is all day. Once
+  alike, one button each (user, 2026-12-27). There is no 종일 button (user, 2026-12-24): a date chosen alone is all day. Once
   there is a date, 시간 stands beside it and opens a small window for the time; closed with
   none given, the day stays all day. An hour alone is on the hour; without an hour there is no
   time, so a minute is not taken before one, nor a digit that would make 25 or 75 (user,

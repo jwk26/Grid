@@ -67,11 +67,15 @@ board has 이 할 일 and (상위); the project's old date in a lighter grey and
 arrow to the new date, where the board underlines it; and the button 함께 조정. The scene's entries
 pair the window behind the question, not the question, so this shows in its pictures alone.
 
-The scenes `task-*` of the task window differ from the board by decision (Phase 68 Task 315): 일주일 뒤 for
-이번 주, a `×` on the date and one on the time for the row's last one, one more step with a time, the parent's
+The scenes `task-*` of the task window differ from the board by decision (Phase 68 Tasks 315 and 321): the date
+and the time alone in the row, without 오늘 and 이번 주, a `×` on the date and one on the time for the row's last one, one more step with a time, the parent's
 deadline 14 days away without a colour and in a line of its own above the title, with the project's icon and name, so
 what follows stands 28px lower, without the divider. `task-adding`, `task-reorder` and `task-long` add steps to one task, so
 they stand last and in this order.
+
+The row of dates in the `create-*` scenes differs in the same way (Phase 68 Task 321): the board's 오늘 and 이번 주 have
+no pair, so the date and the time stand further left. The date opens a list first, so a scene that needs the calendar
+presses its last row (`[role=menuitem]`) before `{ "day": … }`. A chosen priority has its colour where the board has none.
 
 Labels in English: `main` has few fixed slots yet, so some selectors and the sidebar `keyMap` use
 its English `aria-label`s and button text (`Add item`, `New Bit` …). A task that moves

@@ -156,10 +156,11 @@ describe("the two kinds", () => {
 
   it("switch into the Grid the window was opened on, not into the task's parent, and a date stays, on Home too", async () => {
     ask({ kind: "bit", grid: HOME, parentId: "work", title: "우유" });
-    fireEvent.click(button("오늘"));
+    fireEvent.click(button("날짜"));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: /^오늘/ }));
     fireEvent.click(side("프로젝트"));
     expect(screen.getByRole("group", { name: "마감일" })).toBeInTheDocument();
-    expect(button("오늘")).toHaveAttribute("aria-pressed", "true");
+    expect(button("마감 지우기")).toBeInTheDocument();
     await enter();
     expect(requests()).toMatchObject([{ kind: "node", parentId: null, deadline: expect.any(Number), deadlineAllDay: true }]);
   });

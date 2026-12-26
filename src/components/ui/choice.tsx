@@ -15,6 +15,8 @@ export type Choice<Value> = {
   /** It cannot be chosen; the arrows pass over it. */
   isDim?: boolean;
   color?: number;
+  /** Chosen, it takes this priority's colour. */
+  priority?: "high" | "mid" | "low";
 };
 
 type ChoiceGroupProps<Value> = {
@@ -51,7 +53,7 @@ export function ChoiceGroup<Value extends string | number | null>({ part, option
 
   return (
     <div {...label} role="radiogroup" aria-readonly={readOnly ? true : undefined} data-slot="choice-group" data-kind={part} className={cn(className)} onKeyDown={onKeyDown}>
-      {options.map(({ value: own, name, content, isDim, color }) => (
+      {options.map(({ value: own, name, content, isDim, color, priority }) => (
         <button
           key={String(own)}
           type="button"
@@ -61,6 +63,7 @@ export function ChoiceGroup<Value extends string | number | null>({ part, option
           aria-label={name}
           data-part={part}
           data-c={color}
+          data-priority={priority}
           data-checked={own === value ? "" : undefined}
           data-dim={isDim ? "" : undefined}
           tabIndex={own === stop ? 0 : -1}

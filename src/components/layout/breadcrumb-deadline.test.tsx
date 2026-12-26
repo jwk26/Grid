@@ -15,6 +15,7 @@ import type { Node } from "@/types";
 
 const useNodeMock = vi.hoisted(() => vi.fn());
 const updateNodeMock = vi.hoisted(() => vi.fn(async () => undefined));
+const saveDeadlineLeftMock = vi.hoisted(() => vi.fn(async () => undefined));
 const getDataStoreMock = vi.hoisted(() => vi.fn());
 const getChildDeadlineConflictsMock = vi.hoisted(
   () => vi.fn(async (): Promise<Array<{ id: string }>> => []),
@@ -100,6 +101,7 @@ vi.mock("@/hooks/use-node-actions", () => ({
   useNodeActions: () => ({
     updateNode: updateNodeMock,
     getChildDeadlineConflicts: getChildDeadlineConflictsMock,
+    saveDeadlineLeft: saveDeadlineLeftMock,
   }),
 }));
 
@@ -110,12 +112,12 @@ vi.mock("@/lib/db/datastore", () => ({
 vi.mock("@/components/shared/date-first-deadline-picker", () => ({
   DateFirstDeadlinePicker: ({
     onChange,
-    onClear,
+    onTimeDone,
     value,
   }: {
     value: DeadlineValue;
-    onChange: (value: DeadlineValue) => void;
-    onClear?: () => void;
+    onChange: (value: DeadlineValue, isTyping?: boolean) => void;
+    onTimeDone?: () => void;
   }) => (
     <div data-testid="deadline-picker">
       <div data-testid="picker-value">
@@ -133,15 +135,17 @@ vi.mock("@/components/shared/date-first-deadline-picker", () => ({
       <MockButton
         aria-label="Set timed deadline"
         onClick={() => onChange({
-          deadline: new Date(2026, 3, 15, 15, 0).getTime(),
+          deadline: new Date(2026, 3, 15, 16, 0).getTime(),
           deadlineAllDay: false,
         })}
       >
         Set timed deadline
       </MockButton>
-      <MockButton aria-label="Clear deadline" onClick={() => onClear?.()}>
+      <MockButton aria-label="Clear deadline" onClick={() => onChange({ deadline: null, deadlineAllDay: false })}>
         Clear deadline
       </MockButton>
+      <MockButton onClick={() => onChange(TYPED, true)}>Type 9</MockButton>
+      <MockButton onClick={() => onTimeDone?.()}>Close time</MockButton>
     </div>
   ),
 }));
@@ -175,6 +179,8 @@ vi.mock("@/components/shared/deadline-conflict-modal", () => ({
       </div>
     ) : null,
 }));
+
+const TYPED = { deadline: new Date(2026, 3, 15, 9).getTime(), deadlineAllDay: false };
 
 const { BreadcrumbDeadline } = await import("@/components/layout/breadcrumb-deadline");
 
@@ -390,7 +396,7 @@ describe("BreadcrumbDeadline", () => {
 
     await waitFor(() => {
       expect(updateNodeMock).toHaveBeenCalledWith("node-1", {
-        deadline: new Date(2026, 3, 15, 15, 0).getTime(),
+        deadline: new Date(2026, 3, 15, 16, 0).getTime(),
         deadlineAllDay: false,
       });
     });
@@ -433,6 +439,133 @@ describe("BreadcrumbDeadline", () => {
         deadline: null,
         deadlineAllDay: false,
       });
+    });
+  });
+
+  describe("a small window that stays", () => {
+    const click = (name: string) => act(async () => void fireEvent.click(screen.getByRole("button", { name })));
+    const openChip = () => fireEvent.click(screen.getByRole("button", { name: /^Due/ }));
+    const isOpen = () => screen.queryByTestId("deadline-picker") !== null;
+    const show = (over: Partial<Node> = {}) => {
+      useNodeMock.mockReturnValue(createNode(over));
+      const { rerender, unmount } = render(<BreadcrumbDeadline nodeId="node-1" />);
+      openChip();
+      return { unmount, now: (next: Partial<Node> | null) => { useNodeMock.mockReturnValue(next && createNode(next)); act(() => rerender(<BreadcrumbDeadline nodeId="node-1" />)); } };
+    };
+    const conflict = () => getChildDeadlineConflictsMock.mockResolvedValue([{ id: "bit-1" }]);
+
+    it("stays open after a date, so that a time can follow", async () => {
+      show();
+      await click("Set all-day deadline");
+      expect(updateNodeMock).toHaveBeenCalledOnce();
+      expect(isOpen()).toBe(true);
+      await click("Set timed deadline");
+      expect(updateNodeMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("shows a typed time, writes it once as its small window closes, and not at the digit", async () => {
+      show();
+      await click("Type 9");
+      expect(screen.getByTestId("picker-value")).toHaveTextContent(JSON.stringify(TYPED));
+      expect(updateNodeMock).not.toHaveBeenCalled();
+      // Both small windows close by one press.
+      act(() => { fireEvent.click(screen.getByRole("button", { name: "Close time" })); openChip(); });
+      await act(async () => {});
+      expect(updateNodeMock.mock.calls).toEqual([["node-1", TYPED]]);
+    });
+
+    it("writes and asks nothing for what is stored", async () => {
+      conflict();
+      show(TYPED);
+      await click("Type 9");
+      await click("Close time");
+      expect(getChildDeadlineConflictsMock).not.toHaveBeenCalled();
+      expect(updateNodeMock).not.toHaveBeenCalled();
+    });
+
+    it("saves a typed time as the Grid is left: at once, while it is checked and while it is asked about", async () => {
+      const steps = [async () => {}, async () => { getChildDeadlineConflictsMock.mockReturnValue(new Promise(() => {})); await click("Close time"); }, async () => { conflict(); await click("Close time"); expect(screen.getByTestId("deadline-conflict-modal")).toBeInTheDocument(); }];
+      for (const step of steps) {
+        saveDeadlineLeftMock.mockClear();
+        const { unmount } = show();
+        await click("Type 9");
+        await step();
+        unmount();
+        expect(saveDeadlineLeftMock.mock.calls).toEqual([["node-1", TYPED]]);
+      }
+      expect(updateNodeMock).not.toHaveBeenCalled();
+    });
+
+    it("asks about a typed time that a press outside closed only when the Grid is still there after it", async () => {
+      vi.useFakeTimers();
+      try {
+        for (const isLeft of [true, false]) {
+          conflict();
+          const { unmount } = show();
+          await click("Type 9");
+          await act(async () => openChip());
+          await act(async () => vi.advanceTimersByTimeAsync(300));
+          expect(screen.queryByTestId("deadline-conflict-modal")).toBeNull();
+          if (isLeft) unmount();
+          await act(async () => vi.advanceTimersByTimeAsync(300));
+          expect(screen.queryByTestId("deadline-conflict-modal") !== null).toBe(!isLeft);
+        }
+        expect(saveDeadlineLeftMock.mock.calls).toEqual([["node-1", TYPED]]);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("saves none that was taken back, written or replaced by a choice", async () => {
+      conflict();
+      const { unmount } = show();
+      await click("Type 9");
+      await click("Close time");
+      await click("Cancel change");
+      unmount();
+      getChildDeadlineConflictsMock.mockResolvedValue([]);
+      const next = show();
+      await click("Type 9");
+      await click("Set timed deadline");
+      next.unmount();
+      expect(saveDeadlineLeftMock).not.toHaveBeenCalled();
+      expect(updateNodeMock).toHaveBeenCalledOnce();
+    });
+
+    it("lets the later of two choices win over a check that answers late", async () => {
+      let late!: (found: { id: string }[]) => void;
+      getChildDeadlineConflictsMock.mockReturnValueOnce(new Promise((resolve) => (late = resolve)));
+      show();
+      await click("Set all-day deadline");
+      await click("Set timed deadline");
+      await act(async () => late([{ id: "bit-1" }]));
+      expect(screen.queryByTestId("deadline-conflict-modal")).toBeNull();
+      expect(updateNodeMock.mock.calls).toMatchObject([["node-1", { deadlineAllDay: false }]]);
+    });
+
+    it("closes for a clear, and a deadline that comes back opens nothing", async () => {
+      const { now } = show();
+      await click("Clear deadline");
+      now({ deadline: null });
+      now({});
+      expect(isOpen()).toBe(false);
+    });
+
+    it.each(["while it is typed", "while it is checked", "while it is asked about"])("a deadline cleared in another tab ends all of it, %s", async (when) => {
+      let late!: (found: { id: string }[]) => void;
+      if (when.includes("checked")) getChildDeadlineConflictsMock.mockReturnValueOnce(new Promise((resolve) => (late = resolve)));
+      else conflict();
+      const { now, unmount } = show();
+      await click("Type 9");
+      if (!when.includes("typed")) await click("Close time");
+      now({ deadline: null });
+      now({});
+      await act(async () => late?.([{ id: "bit-1" }]));
+      expect(isOpen()).toBe(false);
+      expect(screen.queryByTestId("deadline-conflict-modal")).toBeNull();
+      unmount();
+      expect(saveDeadlineLeftMock).not.toHaveBeenCalled();
+      expect(updateNodeMock).not.toHaveBeenCalled();
     });
   });
 });

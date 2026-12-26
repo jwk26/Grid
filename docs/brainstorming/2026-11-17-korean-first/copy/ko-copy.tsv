@@ -42,6 +42,8 @@
 공통-41	공통	머리글	Book visit dates	방문 날짜 잡기	방문 날짜 잡기	방문 날짜 잡기		정해짐	정해짐	default-theme DECISION — Story card ③ headers (user, 2026-11-27)		68	http://localhost:5200/#/calendar/default/week	
 공통-42	공통	메뉴	Promote to Node	프로젝트로 올리기	프로젝트로 올리기	프로젝트로 올리기	Turn into project	정해짐	정해짐	default-theme DECISION — Replay		44	http://localhost:5200/#/task/default/menu	
 공통-43	공통	단추	Cancel	취소	취소	취소	Cancel	정해짐	정해짐	default-theme DECISION — No draft state — settled (user, 2026-11-24, the session's proposal)		34	http://localhost:5200/#/grid/default/home-qa-ask-esc	
+공통-44	공통	메뉴			이번 주말	이번 주말	This weekend	제안	새 제안	Phase 68 Task 321				날짜 추천 줄 · 월요일부터 금요일까지, 그 주 토요일 · [proposal]
+공통-45	공통	메뉴			다음 주말	다음 주말	Next weekend	제안	새 제안	Phase 68 Task 321				날짜 추천 줄 · 토요일과 일요일, 다음 토요일 · [proposal]
 사이드바-1	사이드바	꼬리표	Home	홈	홈	홈		제안	시험 번역	화면 파일 글		530	http://localhost:5200/#/grid/default/project-crumb	
 사이드바-2	사이드바	꼬리표	Trash	휴지통	휴지통	휴지통		제안	시험 번역	화면 파일 글		467	http://localhost:5200/#/theme/default/modal	사이드바 이름(그대로)
 사이드바-3	사이드바	꼬리표	Account	계정	계정	계정		제안	시험 번역	화면 파일 글		465	http://localhost:5200/#/theme/default/modal	사이드바 이름(그대로)
@@ -384,6 +386,7 @@ Grid-44	Grid 화면	머리글			'{이름}'을(를) {이름}(으)로 옮길까요
 만들기-110	만들기 창	상태			이곳에는 프로젝트를 만들 수 없어요.	이곳에는 프로젝트를 만들 수 없어요.	You can't create a project here.	사용자	새 제안	Phase 65 Task 303				거절 줄 · 프로젝트가 들어갈 곳이 그사이 사라짐 · 확정(user, 2026-12-25)
 만들기-111	만들기 창	상태			이 프로젝트	새 프로젝트	New project	사용자	새 제안	Phase 65 Task 304				마감일 질문 · 프로젝트일 때, 할일창-2 자리 · 확정(user, 2026-12-25) · 확정 고침(user, 2026-12-26, Phase 67 Task 313): 할일창-2와 같게
 만들기-113	만들기 창	상태			이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요.	이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요.	You can't move it to this project. Choose another one.	사용자	새 제안	Phase 65 Task 305				거절 줄 · 옮길 프로젝트가 그사이 사라짐 · 만들기-95의 수정 꼴 · 확정(user, 2026-12-25)
+만들기-114	만들기 창	메뉴			달력에서 고르기…	달력에서 고르기…	Choose from calendar…	제안	새 제안	Phase 68 Task 321				날짜 추천 목록의 마지막 줄 · 목록 자리에 달력을 연다 · [proposal]
 테마-1	테마 화면	단추		Light	밝게	밝게		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	모드 단추 셋
 테마-2	테마 화면	단추		Dark	어둡게	어둡게		제안	새 제안	화면 파일 글	폭: 지금보다 약 7px 김(자리 88px)	16	http://localhost:5200/#/theme/default/modal	
 테마-3	테마 화면	단추		System	시스템	시스템		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	

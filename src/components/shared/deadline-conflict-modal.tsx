@@ -20,6 +20,8 @@ type DeadlineConflictModalProps = {
   onUpdateParent: () => void;
   /** Called when the user chooses to keep the child deadline (cancel the change) */
   onKeepChild: () => void;
+  /** Gives the focus back once the question is gone; without it the dialog does. */
+  onGone?: () => void;
 };
 
 /**
@@ -33,6 +35,7 @@ export function DeadlineConflictModal({
   parentDeadlineAllDay = false,
   onUpdateParent,
   onKeepChild,
+  onGone,
 }: DeadlineConflictModalProps) {
   const parentLabel = format(
     new Date(parentDeadline),
@@ -41,7 +44,13 @@ export function DeadlineConflictModal({
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) onKeepChild(); }}>
-      <DialogContent>
+      <DialogContent
+        onCloseAutoFocus={(event) => {
+          if (!onGone) return;
+          event.preventDefault();
+          onGone();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Deadline conflict</DialogTitle>
           <DialogDescription>

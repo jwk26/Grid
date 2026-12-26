@@ -53,6 +53,11 @@ const open = (more: Partial<CreateDialogRequest> = {}) =>
   settle(() => useQuickCaptureStore.getState().openCreateDialog({ kind: "bit", title: "우유", grid: { id: null, level: 0 }, parentId: "site", ...more } as CreateDialogRequest));
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const press = (name: string | RegExp) => settle(() => void fireEvent.click(button(name)));
+/** A suggested day, from the list under the date. Today is a Saturday, whose next one is a week away. */
+const pick = async (day: "오늘" | "다음 주말") => {
+  await settle(() => void fireEvent.click(document.querySelector('[data-slot="deadline-pill"]')!));
+  await settle(() => void fireEvent.click(screen.getByRole("menuitemradio", { name: new RegExp(`^${day}`) })));
+};
 const question = () => screen.queryByRole("alertdialog");
 const dates = () => within(question()!).getAllByRole("definition").map(({ textContent }) => textContent);
 const answer = (name: "취소" | "함께 조정") => settle(() => void fireEvent.click(within(question()!).getByRole("button", { name })));
@@ -88,9 +93,9 @@ afterEach(() => {
 describe("a choice that makes it later", () => {
   it("asks with both dates; 취소 brings the old date back, and nothing is written", async () => {
     await open();
-    await press("오늘");
+    await pick("오늘");
     expect(question()).toBeNull();
-    await press("일주일 뒤");
+    await pick("다음 주말");
     expect(question()).toHaveAccessibleName("마감일 충돌");
     expect(question()).toHaveTextContent("사이트보다 늦어요.");
     expect(question()).toHaveTextContent("사이트의 마감일도 함께 조정할까요?");
@@ -105,7 +110,7 @@ describe("a choice that makes it later", () => {
 
   it("keeps the date when it is agreed to, and only 만들기 sends both, once", async () => {
     await open();
-    await press("일주일 뒤");
+    await pick("다음 주말");
     await answer("함께 조정");
     expect(createItem).not.toHaveBeenCalled();
     await make();
@@ -114,7 +119,7 @@ describe("a choice that makes it later", () => {
 
   it("asks when a parent is chosen, and 취소 brings the parent before it back", async () => {
     await open({ parentId: "free" });
-    await press("일주일 뒤");
+    await pick("다음 주말");
     await parentTo("사이트");
     expect(dates()).toEqual(["2026년 11월 21일", "2026년 11월 15일 → 2026년 11월 21일"]);
     await answer("취소");
@@ -124,7 +129,7 @@ describe("a choice that makes it later", () => {
 
   it("opens the list again when the first parent is taken back", async () => {
     await open({ parentId: null });
-    await press("일주일 뒤");
+    await pick("다음 주말");
     await settle(() => void fireEvent.click(screen.getAllByRole("option", { name: /^사이트/ })[0]));
     await answer("취소");
     expect(screen.getByRole("combobox", { name: "프로젝트 검색" })).toHaveFocus();
@@ -132,13 +137,13 @@ describe("a choice that makes it later", () => {
 
   it("names a project without a title as a new one", async () => {
     await open({ kind: "node", title: "", grid: { id: "site", level: 1 } });
-    await press("일주일 뒤");
+    await pick("다음 주말");
     expect(question()).toHaveTextContent("새 프로젝트의 마감일이");
   });
 
   it("asks nothing for a project on Home, however late", async () => {
     await open({ kind: "node", parentId: undefined } as never);
-    await press("일주일 뒤");
+    await pick("다음 주말");
     expect(question()).toBeNull();
     await make();
     expect(sent()).toMatchObject([{ kind: "node", parentId: null, ...day(21), extendParent: false }]);
@@ -157,7 +162,7 @@ describe("a choice that makes it later", () => {
 describe("an agreement", () => {
   it("comes back with 취소 of a later parent, and is not asked for again", async () => {
     await open();
-    await press("일주일 뒤");
+    await pick("다음 주말");
     await answer("함께 조정");
     await parentTo("여행");
     await answer("취소");
@@ -167,7 +172,7 @@ describe("an agreement", () => {
 
   it("lapses with a parent that fits, so the first asks again", async () => {
     await open();
-    await press("일주일 뒤");
+    await pick("다음 주말");
     await answer("함께 조정");
     await parentTo("자유");
     expect(question()).toBeNull();
@@ -240,7 +245,7 @@ describe("a time", () => {
 describe("what was not covered, at 만들기", () => {
   it("asks for a kind that was switched, goes on when agreed, and 취소 only returns", async () => {
     await open({ kind: "node", grid: { id: "site", level: 1 }, parentId: undefined } as never);
-    await press("오늘");
+    await pick("오늘");
     world.nodes.site = node("site", "사이트", day(12));
     await settle(redraw);
     expect(question()).toBeNull();
@@ -257,7 +262,7 @@ describe("what was not covered, at 만들기", () => {
   it("asks with the new date when the server refuses, also when that date comes after the refusal", async () => {
     createItem.mockResolvedValueOnce({ outcome: "refused", place: "사이트", error: new DeadlineConflictError("child_exceeds_parent", ["site"]) });
     await open();
-    await press("오늘");
+    await pick("오늘");
     await make();
     expect(question()).toBeNull();
     expect(screen.getByRole("alert")).toHaveTextContent("만들지 못했어요. 다시 시도해 주세요.");
@@ -270,7 +275,7 @@ describe("what was not covered, at 만들기", () => {
 
   it("does not ask when the parent moved later meanwhile, and leaves it alone", async () => {
     await open();
-    await press("일주일 뒤");
+    await pick("다음 주말");
     await answer("함께 조정");
     world.nodes.site = node("site", "사이트", day(28));
     await settle(redraw);
@@ -284,7 +289,7 @@ describe("what was not covered, at 만들기", () => {
   ])("keeps the agreement for a second try when the create was %s", async (_label, error) => {
     createItem.mockResolvedValueOnce({ outcome: "refused", place: "사이트", error });
     await open();
-    await press("일주일 뒤");
+    await pick("다음 주말");
     await answer("함께 조정");
     await make();
     expect(question()).toBeNull();
@@ -296,7 +301,7 @@ describe("what was not covered, at 만들기", () => {
 it("has the focus on 취소, and is not answered by a key pressed as it comes", async () => {
   await open();
   expect(dropUnseenAnswers).not.toHaveBeenCalled();
-  await press("일주일 뒤");
+  await pick("다음 주말");
   expect(within(question()!).getByRole("button", { name: "취소" })).toHaveFocus();
   expect(dropUnseenAnswers).toHaveBeenCalledOnce();
 });
@@ -304,10 +309,10 @@ it("has the focus on 취소, and is not answered by a key pressed as it comes", 
 describe("while the question is open", () => {
   it("nothing behind it changes or creates, so 취소 brings back what stood before", async () => {
     await open();
-    await press("오늘");
-    const week = button("일주일 뒤");
-    await settle(() => void fireEvent.click(week));
-    await settle(() => void fireEvent.click(week));
+    await pick("오늘");
+    const clear = button("마감 지우기");
+    await pick("다음 주말");
+    await settle(() => void fireEvent.click(clear));
     fireEvent.change(screen.getByLabelText("제목", { selector: "textarea" }), { target: { value: "다른 제목" } });
     await settle(() => void fireEvent.keyDown(document.querySelector("textarea")!, { key: "Enter", metaKey: true }));
     expect(createItem).not.toHaveBeenCalled();
@@ -316,20 +321,38 @@ describe("while the question is open", () => {
     expect(document.querySelector("textarea")).toHaveValue("우유");
   });
 
-  it("takes a time that was typed back with the date pressed over it", async () => {
+  it("takes a time that was typed back with the suggested one pressed after it", async () => {
     world.nodes.site = node("site", "사이트", day(14, 9));
     await open({ due: day(14, 8) });
     await press("오전 8:00");
     type("시", "18");
-    const week = button("일주일 뒤");
-    await settle(() => void fireEvent.pointerDown(week));
+    const nine = screen.getByRole("menuitemradio", { name: "오후 9:00" });
+    await settle(() => void fireEvent.pointerDown(nine));
     await settle(() => {
-      fireEvent.pointerUp(week);
-      fireEvent.click(week);
+      fireEvent.pointerUp(nine);
+      fireEvent.click(nine);
     });
     await act(() => new Promise((done) => setTimeout(done, 80)));
+    expect(dates()).toEqual(["2026년 11월 14일 오후 9:00", "2026년 11월 14일 오전 9:00 → 오후 9:00"]);
     await answer("취소");
+    await waitFor(() => expect(question()).toBeNull());
     expect(button("오전 8:00")).toBeInTheDocument();
+  });
+
+  it("asks nothing about a typed time whose date its × clears", async () => {
+    world.nodes.site = node("site", "사이트", day(14, 9));
+    await open({ due: day(14, 8) });
+    await press("오전 8:00");
+    type("시", "18");
+    const clear = button("마감 지우기");
+    await settle(() => void fireEvent.pointerDown(clear));
+    await settle(() => {
+      fireEvent.pointerUp(clear);
+      fireEvent.click(clear);
+    });
+    await act(() => new Promise((done) => setTimeout(done, 80)));
+    expect(question()).toBeNull();
+    expect(button("날짜")).toBeInTheDocument();
   });
 
   it("keeps a time that was typed when the parent pressed over it is taken back", async () => {
@@ -350,7 +373,7 @@ describe("while the question is open", () => {
 
   it("one of 만들기 goes for good when the parent's date moves later", async () => {
     await open();
-    await press("오늘");
+    await pick("오늘");
     world.nodes.site = node("site", "사이트", day(12));
     await settle(redraw);
     await make();

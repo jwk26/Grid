@@ -82,14 +82,6 @@ vi.mock("@/components/shared/deadline-conflict-modal", () => ({
     ) : null,
 }));
 
-vi.mock("@/components/ui/popover", () => ({
-  Popover: MockFragment,
-  PopoverTrigger: MockFragment,
-  PopoverContent: ({ children }: PropsWithChildren) => <div>{children}</div>,
-  PopoverAnchor: () => null,
-  giveBackToTrigger: vi.fn(),
-}));
-
 const nodeCountsMock = vi.hoisted(() => ({ nodes: new Map<string, object>() }));
 vi.mock("@/hooks/use-card-counts", () => ({ useCardCounts: () => nodeCountsMock }));
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
@@ -108,6 +100,14 @@ vi.mock("@/components/ui/calendar", () => ({
 
 
 const { BitDetailPopup } = await import("@/components/bit-detail/bit-detail-popup");
+
+/** The date's list, and from it the calendar, whose one day is April 13. */
+function chooseDay(name: "오늘" | "April 13") {
+  fireEvent.click(document.querySelector('[data-slot="deadline-pill"]')!);
+  if (name === "오늘") return void fireEvent.click(screen.getByRole("menuitemradio", { name: /^오늘/ }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "달력에서 고르기…" }));
+  fireEvent.click(screen.getByRole("button", { name: "Choose April 13" }));
+}
 
 function createBit(overrides: Partial<Bit> = {}): Bit {
   return {
@@ -220,7 +220,8 @@ describe("BitDetailPopup", () => {
       mockBitDetail(createBit(), [], createNode({ level: 1, deadline: 1 }));
       updateBitMock.mockRejectedValueOnce(Object.assign(new Error("late"), { name: "DeadlineConflictError" }));
       const { rerender } = render(<BitDetailPopup />);
-      await act(async () => void fireEvent.click(screen.getByRole("button", { name: "오늘" })));
+      chooseDay("오늘");
+      await act(async () => {});
       expect(screen.getByTestId("deadline-conflict-modal")).toBeInTheDocument();
       useBitDetailMock.mockReturnValue({ bit: null, chunks: [], parentNode: null, isOpen: true, unavailable: false, close: closeMock });
       rerender(<BitDetailPopup />);
@@ -469,7 +470,7 @@ describe("BitDetailPopup", () => {
       rerender(popup());
       expect(isFocused()).toBe(true);
       // Pressed inside meanwhile, then on nothing.
-      act(() => screen.getByRole("button", { name: "오늘" }).focus());
+      act(() => screen.getByRole("button", { name: "날짜" }).focus());
       act(() => (document.activeElement as HTMLElement).blur());
       useBitDetailMock.mockReturnValue({ bit: null, chunks: [], parentNode: null, isOpen: false, close: closeMock });
       rerender(popup());
@@ -528,7 +529,7 @@ describe("BitDetailPopup", () => {
       );
       mockBitDetail(createBit(), [], createNode({}));
       render(page());
-      const today = screen.getByRole("button", { name: "오늘" });
+      const today = screen.getByRole("button", { name: "날짜" });
       act(() => today.focus());
       act(() => screen.getByLabelText("behind").focus());
       expect(today).toHaveFocus();
@@ -787,7 +788,7 @@ describe("BitDetailPopup", () => {
     it("folds only once the press that left it is over, under which a button would move", async () => {
       typed();
       act(() => title().focus());
-      fireEvent.pointerDown(screen.getByRole("button", { name: "오늘" }));
+      fireEvent.pointerDown(screen.getByRole("button", { name: "날짜" }));
       await act(async () => title().blur());
       expect(document.querySelector("textarea")).not.toBeNull();
       fireEvent.pointerUp(document);
@@ -1007,7 +1008,7 @@ describe("BitDetailPopup", () => {
       return taken;
     };
     expect(isTaken(title(), " ")).toBe(false);
-    for (const name of ["완료로 표시", "Step one 완료로 표시", /^중요도/, "오늘", "더 보기"]) {
+    for (const name of ["완료로 표시", "Step one 완료로 표시", /^중요도/, "날짜", "더 보기"]) {
       expect(isTaken(screen.getByRole("button", { name }), "Enter")).toBe(true);
     }
   });
@@ -1039,12 +1040,12 @@ describe("BitDetailPopup", () => {
     expect(screen.getAllByText("Untimed step")).toHaveLength(1);
   });
 
-  it("applies the Today shortcut as an all-day deadline", async () => {
+  it("applies a suggested date as an all-day deadline", async () => {
     mockBitDetail(createBit());
 
     render(<BitDetailPopup />);
 
-    fireEvent.click(screen.getByRole("button", { name: "오늘" }));
+    chooseDay("오늘");
     await Promise.resolve();
 
     expect(updateBitMock).toHaveBeenCalledWith(
@@ -1070,9 +1071,8 @@ describe("BitDetailPopup", () => {
 
     render(<BitDetailPopup />);
 
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Choose April 13" }));
-    });
+    chooseDay("April 13");
+    await act(async () => {});
 
     expect(screen.getByTestId("deadline-conflict-modal")).toBeInTheDocument();
 
@@ -1095,8 +1095,8 @@ describe("BitDetailPopup", () => {
     updateBitMock.mockReturnValueOnce(new Promise<undefined>((_resolve, reject) => (refuse = reject)));
     mockBitDetail(createBit(), [], createNode({ deadline: new Date(2026, 3, 12, 9, 30).getTime() }));
     render(<BitDetailPopup />);
-    fireEvent.click(screen.getByRole("button", { name: "Choose April 13" }));
-    fireEvent.click(screen.getByRole("button", { name: "오늘" }));
+    chooseDay("April 13");
+    chooseDay("오늘");
     await act(async () => refuse(Object.assign(new Error("Deadline conflict"), { name: "DeadlineConflictError" })));
     expect(screen.queryByTestId("deadline-conflict-modal")).not.toBeInTheDocument();
     expect(updateBitMock).toHaveBeenCalledTimes(2);
@@ -1109,7 +1109,7 @@ describe("BitDetailPopup", () => {
     const deadline = new Date(2026, 3, 10, 9, 30).getTime();
     mockBitDetail(createBit({ title: "First", deadline }), [], parent);
     const { rerender } = render(<BitDetailPopup />);
-    fireEvent.click(screen.getByRole("button", { name: "Choose April 13" }));
+    chooseDay("April 13");
     mockBitDetail(createBit({ id: "bit-2", title: "Second", deadline }), [], parent);
     rerender(<BitDetailPopup />);
     await act(async () => refuse(Object.assign(new Error("Deadline conflict"), { name: "DeadlineConflictError" })));
@@ -1125,7 +1125,8 @@ describe("BitDetailPopup", () => {
     render(<BitDetailPopup />);
     const ask = async () => {
       updateBitMock.mockRejectedValueOnce(conflict());
-      await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Choose April 13" })));
+      chooseDay("April 13");
+      await act(async () => {});
       updateBitMock.mockClear();
     };
     const update = () => fireEvent.click(screen.getByRole("button", { name: "Update parent" }));
@@ -1150,7 +1151,8 @@ describe("BitDetailPopup", () => {
     const update = () => fireEvent.click(screen.getByRole("button", { name: "Update parent" }));
     const ask = async () => {
       updateBitMock.mockRejectedValueOnce(Object.assign(new Error("Deadline conflict"), { name: "DeadlineConflictError" }));
-      await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Choose April 13" })));
+      chooseDay("April 13");
+      await act(async () => {});
     };
     mockBitDetail(createBit({ deadline }), [], parent);
     const { rerender } = render(<BitDetailPopup />);
@@ -1182,9 +1184,8 @@ describe("BitDetailPopup", () => {
 
     render(<BitDetailPopup />);
 
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Choose April 13" }));
-    });
+    chooseDay("April 13");
+    await act(async () => {});
 
     expect(screen.queryByTestId("deadline-conflict-modal")).not.toBeInTheDocument();
   });

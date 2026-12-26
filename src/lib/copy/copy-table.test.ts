@@ -85,7 +85,7 @@ describe("copy table: 공통", () => {
 
   it("moves every row with a settled Korean value except the guide's demo step", () => {
     const moved = rows.filter((row) => row.settled !== "" && ![...KEPT_OUT, ...ELSEWHERE].includes(row.id)).map((row) => row.id);
-    expect(moved).toHaveLength(38);
+    expect(moved).toHaveLength(40);
     expect(Object.keys(COMMON_ROWS).sort()).toEqual([...moved].sort());
     expect(rows.filter((row) => row.settled === "").map((row) => row.id)).toEqual(KEPT_OUT.filter((id) => id !== "공통-41"));
   });

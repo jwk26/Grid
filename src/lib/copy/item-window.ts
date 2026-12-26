@@ -34,6 +34,7 @@ export interface ItemWindowCopy {
   iconNamed: string;
   colorNumber: string;
   chooseDate: string;
+  fromCalendar: string;
   chooseIcon: string;
   time: string;
   clearTime: string;
@@ -109,6 +110,7 @@ export const ITEM_WINDOW_COPY = defineCopy<ItemWindowCopy>({
   iconNamed: { ko: "아이콘: {이름}", en: "Icon: {name}" },
   colorNumber: { ko: "색 {n}", en: "Color {n}" },
   chooseDate: { ko: "날짜 고르기", en: "Choose a date" },
+  fromCalendar: { ko: "달력에서 고르기…", en: "Choose from calendar…" },
   chooseIcon: { ko: "아이콘 고르기", en: "Choose an icon" },
   time: { ko: "시간", en: "Time" },
   clearTime: { ko: "시간 지우기", en: "Clear time" },
@@ -182,6 +184,7 @@ export const ITEM_WINDOW_ROWS: Readonly<Record<string, keyof ItemWindowCopy>> = 
   "만들기-43": "iconNamed",
   "만들기-44": "colorNumber",
   "만들기-45": "chooseDate",
+  "만들기-114": "fromCalendar",
   "만들기-46": "chooseIcon",
   "만들기-89": "time",
   "만들기-90": "clearTime",

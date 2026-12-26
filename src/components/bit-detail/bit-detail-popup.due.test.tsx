@@ -40,11 +40,12 @@ afterEach(() => {
 });
 
 describe("the task window's date row", () => {
-  it("saves a date and a shortcut at once, each keeping the time that was given", async () => {
+  it("saves a suggested date at once, keeping the time that was given", async () => {
     shows(bitWith({ deadline: at(3, 15), deadlineAllDay: false }));
     render(<BitDetailPopup />);
-    await act(async () => void fireEvent.click(button("일주일 뒤")));
-    expect(saved()).toEqual([{ deadline: at(7, 15), deadlineAllDay: false }]);
+    await act(async () => void fireEvent.click(document.querySelector('[data-slot="deadline-pill"]')!));
+    await act(async () => void fireEvent.click(screen.getByRole("menuitemradio", { name: /^내일/ })));
+    expect(saved()).toEqual([{ deadline: at(1, 15), deadlineAllDay: false }]);
   });
 
   it("saves a typed time once, when its small window closes, and no digit of it", async () => {
@@ -77,31 +78,44 @@ describe("the task window's date row", () => {
     expect(saved()).toEqual([{ deadline: at(3), deadlineAllDay: true }, { deadline: null, deadlineAllDay: false }]);
   });
 
-  it("makes one save of a time and the date that is pressed next, by mouse and by touch", async () => {
+  it("makes one save of a typed digit and the suggested time that is pressed next, by mouse and by touch", async () => {
     for (const isTouch of [false, true]) {
       updateBitMock.mockClear();
       const { unmount } = render(<BitDetailPopup />);
       await openTime();
-      type("시", "17");
-      const today = button("오늘");
+      type("시", "1");
+      const row = screen.getByRole("menuitemradio", { name: "오후 3:00" });
       if (isTouch) {
-        // A tap: the finger is up before the focus moves, which closes the small window, and the click comes last.
-        fireEvent.pointerDown(today, { pointerType: "touch" });
-        fireEvent.pointerUp(today, { pointerType: "touch" });
+        // A tap: the finger is up before the focus moves, and the click comes last.
+        fireEvent.pointerDown(row, { pointerType: "touch" });
+        fireEvent.pointerUp(row, { pointerType: "touch" });
         await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 80))));
-        await act(async () => today.focus());
+        await act(async () => row.focus());
         await act(async () => {});
-        await act(async () => void fireEvent.click(today));
+        await act(async () => void fireEvent.click(row));
       } else {
-        fireEvent.pointerDown(today, { pointerType: "mouse" });
+        fireEvent.pointerDown(row, { pointerType: "mouse" });
         await act(async () => {});
-        fireEvent.pointerUp(today, { pointerType: "mouse" });
-        await act(async () => void fireEvent.click(today));
+        fireEvent.pointerUp(row, { pointerType: "mouse" });
+        await act(async () => void fireEvent.click(row));
       }
       await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 80))));
-      expect(saved()).toEqual([{ deadline: at(0, 17), deadlineAllDay: false }]);
+      expect(saved()).toEqual([{ deadline: at(3, 15), deadlineAllDay: false }]);
       unmount();
     }
+  });
+
+  it("saves the date's × that is pressed over an open time, and not the time", async () => {
+    render(<BitDetailPopup />);
+    await openTime();
+    type("시", "17");
+    const clear = button("마감 지우기");
+    fireEvent.pointerDown(clear, { pointerType: "mouse" });
+    await act(async () => {});
+    fireEvent.pointerUp(clear, { pointerType: "mouse" });
+    await act(async () => void fireEvent.click(clear));
+    await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 80))));
+    expect(saved()).toEqual([{ deadline: null, deadlineAllDay: false }]);
   });
 
   it("does not bring a time back that its own × clears while it is typed", async () => {
