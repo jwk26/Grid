@@ -26,7 +26,7 @@ Unattended run (user, 2026-12-26): Tasks 308, 314, 310, then 311 (order and cond
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
-| 308 | mi-4, the Archive screen's 18 rows: proposed to defer to the Archive screen's phase; not deferred until the user says so | A new guest's Archive | none needed |
+| 308 | mi-4, the Archive screen's 18 rows: deferred to the Archive screen's phase (user, 2026-12-26) | A new guest's Archive | none needed |
 | 308 | After the last review, without one of its own: the seed test names each Node's icon list more strictly; two documents point to the new seed | the commit of the Task 308 checkpoint | revert the commit |
 
 ## Task 307 — The deadlines inside, pulled in one call
@@ -91,7 +91,7 @@ Unattended run (user, 2026-12-26): Tasks 308, 314, 310, then 311 (order and cond
 ### Current state
 - Status: Implemented, awaiting acceptance
 - Next: Task 308 acceptance
-- Open: mi-4
+- Open: none (mi-4 deferred)
 
 ### Log
 - Work plan (Task 308):
@@ -118,15 +118,20 @@ Unattended run (user, 2026-12-26): Tasks 308, 314, 310, then 311 (order and cond
 - Stage built: the migration and its tests (31 cases failed first). Eighteen defects put in one at a time are each caught by a test. The old and the new seed compared as data: only the two tasks gone, 28 rows added, no other row changed. A guest made on the schema before this migration keeps every row through it and at its next entry.
 - Browser (isolated, a new guest): Home and three Grids as before, the Archive with 집 구하기 and what is inside it only, the launcher's search finds none of it, a promotion from a card and from the task window, the restore to its own cell; no console error.
 - Review (`expert`, the stage): no Fix now; three low notes. Two fixed (a test's name, the work plan's sentence on the red dates); one is mi-4.
-- mi-4 [Open]: today's Archive screen lists 집 구하기 as 18 rows in groups whose order is by chance: the project itself can stand below what is inside it; and Restore on any one of them brings the whole project back, as Hook 11 says (low; the sort is older than this task, but every new guest now meets it) — cause: `use-archive.ts` sorts by `archivedAt` only, and all 18 rows share one — fix: proposed to defer to the Archive screen's phase, which draws one cover for a project.
+- mi-4 [Deferred (user, 2026-12-26): to the Archive screen's phase; `Issues_Deferred.md`]: today's Archive screen lists 집 구하기 as 18 rows in groups whose order is by chance: the project itself can stand below what is inside it; and Restore on any one of them brings the whole project back, as Hook 11 says (low; the sort is older than this task, but every new guest now meets it) — cause: `use-archive.ts` sorts by `archivedAt` only, and all 18 rows share one — fix: the Archive screen's phase, which draws one cover for a project.
 - Review (`expert`, Finish): no Fix now; seven low notes. Fixed: mi-4 names the Restore too, the old seed's document and Phase 57 mi-2's row point to the new seed, the seed test's icon rule is strict again for the demo's own Nodes, this section. The rest is in the Checkpoint.
+- Decision: mi-4 is deferred to the Archive screen's phase (user, 2026-12-26).
+- Decision: before acceptance, 44 of the demo's 90 projects, whose icon has no project drawing and shows as Folder where the drawings are used (the cards from Phase 67), get an icon that has one, in this migration: the board's where it draws that project, else one by meaning (user, 2026-12-26). SCHEMA Account preparation and the plan say so.
+- Icons built: 21 from the board (디자인 Code, 콘텐츠 Lightbulb, 마케팅 Wallet, 운영 Sprout, 법무 Briefcase, 분석 PenLine, both 장소 Globe, 이사 Home, 짐 싸기 Briefcase, 행정 Gift, 스페인어, 문법 and 동사 변화 Languages, 기획 PenLine, 연금 and 가계부 Wallet, 치료 기록 Heart, 캠핑 Sprout, 장비 ShoppingCart, 쿨러 Coffee), 23 by meaning. Compared as data: only the icon of those 44 changed.
+- Decision: 디자인 gets `PenTool`, not the board's Code, which is 개발's beside it; 행정 gets `PenLine`, not the gift left from an English filler. The other 42 stay as listed (user, 2026-12-26). So 19 are the board's and 23 by meaning.
+- Review (`expert`, the icons; by reading): one Fix now (medium), fixed: the plan's "no Grid of the demo changed", and where Folder shows. Six low notes: the documents fixed. Known: today's cards draw every stored name with Lucide, so a new guest's 44 cards change picture as soon as this ships, before Phase 67's cards do; the board draws 장비 (Sprout), 마케팅 (Lightbulb) and 가계부 (Home) otherwise in one scene each, and the icon in more or clearer scenes was taken; 행정's gift comes from an English filler of the board; at least 12 projects that had a drawing already differ from the board and stay; the 23 by meaning are not pinned by a test.
 
 ### Checkpoint
-- Changed: migration `20261052000000_demo_archive.sql` (`internal.demo_seed()`, `internal.copy_demo_seed()`, `public.promote_bit_to_node()`, `internal.account_limit()`), four database suites, `scripts/dev-fixtures/board-data.*`, SCHEMA Account preparation (`df473fe8`, and the commit of this checkpoint).
-- Verified: the full gate: `pnpm test` 4,986, `pnpm test:db` 1,468, lint 0 errors (4 warnings, as before), typecheck, build, `check:edge`, `git diff --check`; `demo-seed` again after the last edit; 18 defects each caught by a test; the app as a new guest in the isolated browser, no console error.
-- Please check: as a new guest, the Archive (집 구하기 and what is inside it), its Restore, then Home; a task turned into a project (the four-cell icon). To decide: mi-4, acceptance.
-- Decided without asking: none beyond the approved work plan (archived six days ago, the cell on Home, the icons of the 13 tasks) — undo: the seed's values in a later migration; guests made meanwhile keep theirs.
-- Unresolved: mi-4 (proposed to defer).
-- Findings not fixed: "After the restore, the finished 계약서 쓰기 sits at the top of the Calendar's Items pool, crossed out. […] I did not trace the cause" (low, older); the finished sub-projects "keep the Calendar's red dot lit" until Task 310 (low, older).
+- Changed: migration `20261052000000_demo_archive.sql` (`internal.demo_seed()`, `internal.copy_demo_seed()`, `public.promote_bit_to_node()`, `internal.account_limit()`), four database suites, `scripts/dev-fixtures/board-data.*`, SCHEMA Account preparation (`df473fe8`, `8864eac9`, and the commit of the icons).
+- Verified: the full gate: `pnpm test` 4,986, `pnpm test:db` 1,469 (again after the icons), lint 0 errors (4 warnings, as before), typecheck, build, `check:edge`, `git diff --check`; 18 defects each caught by a test; the app as a new guest in the isolated browser, no console error, and again after the icons: Home, 사이트 개편, 집안일, 스페인어 and the launcher, which shows no Folder.
+- Please check: as a new guest, the Archive (집 구하기 and what is inside it), its Restore, then Home; a task turned into a project (the four-cell icon). To decide: acceptance.
+- Decided without asking: the 23 icons chosen by meaning; beside the approved work plan (archived six days ago, the cell on Home, the icons of the 13 tasks) — undo: the seed's values in a later migration; guests made meanwhile keep theirs.
+- Unresolved: none (mi-4 deferred).
+- Findings not fixed: a new guest's 44 cards change picture on today's cards as soon as this ships, before Phase 67's cards do (kept; the user was told); "After the restore, the finished 계약서 쓰기 sits at the top of the Calendar's Items pool, crossed out. […] I did not trace the cause" (low, older); the finished sub-projects "keep the Calendar's red dot lit" until Task 310 (low, older).
 - Not checked: "The migration has not run on the hosted database. After the push, compare the four function bodies, owners and grants with local, as the Phase 63 close did." "Trash and permanent delete of 집 구하기: checked only through the database tests, since the Archive screen offers neither." "Demo Grids before and after: no side-by-side with the old seed on screen."
 - Lesson: none.

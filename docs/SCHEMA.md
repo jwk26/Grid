@@ -1663,7 +1663,10 @@ simply be repeated. In one transaction it:
      Everything in it carries one `archived_at`, as `archive_node()` writes it, six
      days before the copy (the board's days, with its today as the copy time), and
      takes no cell from an active row. It is an ordinary archived project: the guest
-     can restore or trash it. A guest seeded before keeps what it has.
+     can restore or trash it. Every project of the seed has an icon with a drawing of
+     its own, so none shows as Folder where the drawings are used: the board's icon where the old one had no
+     drawing and the board draws that project, but for 디자인 and 행정 (user, 2026-12-26). A guest seeded
+     before keeps what it has.
 
 A real account gets no seed and starts with its system Nodes only (S10).
 

@@ -2,7 +2,9 @@
 
 > From Phase 66 (Task 308) the seed holds the archived project 집 구하기 in place of the two Bits archived on
 > their own below, and a guest's limits are 110 Nodes and 320 Bits: `docs/SCHEMA.md` "Account preparation" and
-> "Account limits". The rest below still holds.
+> "Account limits". The icons of 44 projects changed there too, to ones that have a drawing: the migration
+> `20261052000000_demo_archive.sql` holds them, not the tables below, and
+> every project icon is one of `PROJECT_ICON_NAMES`. The rest below still holds.
 
 Status: approved by the owner (Task 237, Stage 1, 2026-10-31); reworked five times on 2026-10-31 after the visual checks: for placement (the Bits crowded the left near the breadcrumb), for quantity (the seed was too thin), for grouping and the per-Grid counts, for the L0 count (15 Nodes, each with sub-Nodes), and for an irregular, evenly spread seed with signs of use (user, advisory reviews at the Task finish). The fifth rework awaits the owner's visual check.
 

@@ -1798,7 +1798,10 @@ the SQL and of the store.
     SCHEMA Account preparation says. Its content is the board's (`grid-final-board@d32fc5f`,
     `archive/default/read`: titles, steps, priorities, the order of its rows and its dates
     relative to the day it was archived; everything finished), its icons names of the 37 and
-    its colours of the eight.
+    its colours of the eight. Every other project whose icon has no project drawing, and so
+    shows as Folder wherever the project drawings are used (the launcher and the windows, the
+    cards from Phase 67; 44 of them), gets one that has: the board's where it draws that project,
+    else one by meaning; 디자인 and 행정 by the user's choice (user, 2026-12-26).
   - `internal.copy_demo_seed()`, which places every Node on a free cell today: an archived
     Node, and what is inside one, keeps the cell the seed gives it and takes none.
   - `public.promote_bit_to_node()`: the new Node's icon is `Cells`; the Bits made from its
@@ -1823,7 +1826,7 @@ as real data"; real-use DECISION "Visual stage bundle 5"; CLAUDE.md Rule 10.
 
 **Observable acceptance:** a new guest's Archive holds 집 구하기 and what is inside it and
 nothing else; restoring it brings the whole project to Home on a free cell, finished as it was;
-no Grid of the demo changed; a guest made before keeps its two archived tasks; a task turned
+no Grid of the demo changed but for the icons of 44 projects; a guest made before keeps its two archived tasks; a task turned
 into a project shows the default icon and its steps as tasks inside, as before.
 
 **Verification:** the full gate; the database cases of PLANNING_STANDARD §5.2, Phase 66: a new

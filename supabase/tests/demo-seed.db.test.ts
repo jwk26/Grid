@@ -238,13 +238,39 @@ describe("demo seed: the copied rows", () => {
         expect(b.parent_id).not.toBe(inbox.id);
       }
 
-      // Icons: every Node and Bit icon is a known one; Scratches use sparkles.
-      for (const n of unarchived(s.nodes).filter((x) => x.system_role === null)) expect(NODE_ICON_NAMES).toContain(n.icon);
-      for (const n of s.nodes.filter((x) => x.archived_at !== null)) expect(PROJECT_ICON_NAMES).toContain(n.icon);
+      // Icons: every Bit icon is a known one; Scratches use sparkles. Every project's icon has a drawing
+      // of its own, so none shows as Folder (Task 308).
+      const drawn = PROJECT_ICON_NAMES.filter((name) => name !== "Cells" && name !== "Folder");
+      for (const n of s.nodes.filter((x) => x.system_role === null)) expect(drawn, n.title).toContain(n.icon);
       for (const b of s.bits) {
         if (b.parent_id === inbox.id) expect(b.icon).toBe("sparkles");
         else expect(NODE_ICON_NAMES).toContain(b.icon);
       }
+    });
+  });
+
+  it("draws a project as the board does where the board draws it and its old icon had no drawing (Task 308)", async () => {
+    // grid-final-board@d32fc5f: src/screens/screen-data.ts (HOME_NODES, CLIENT_NODES with src/ko/ko-names.ts),
+    // src/calendar-pool/Cal52.tsx (SITE_IN52, CROWD52), src/inbox/v2/data.ts, src/cmdk/Cmdk52.tsx ("typing").
+    const board: Record<string, string> = {
+      "사이트 개편 › 콘텐츠": "Lightbulb", "사이트 개편 › 마케팅": "Wallet",
+      "사이트 개편 › 운영": "Sprout", "사이트 개편 › 법무": "Briefcase", "사이트 개편 › 분석": "PenLine",
+      "팀 워크숍 › 장소": "Globe", "캠핑 › 장소": "Globe", "집안일 › 이사": "Home", "집안일 › 이사 › 짐 싸기": "Briefcase",
+      "스페인어": "Languages", "스페인어 › 문법": "Languages", "스페인어 › 문법 › 동사 변화": "Languages",
+      "습관 앱 › 기획": "PenLine", "재테크 › 연금": "Wallet", "가계부": "Wallet", "건강검진 › 치과 › 치료 기록": "Heart",
+      "캠핑": "Sprout", "캠핑 › 장비": "ShoppingCart", "캠핑 › 장비 › 쿨러": "Coffee",
+    };
+    // Two that the user chose otherwise: the board's is the one of the project beside it, or a filler's.
+    const chosen = { "사이트 개편 › 디자인": "PenTool", "집안일 › 행정": "PenLine" };
+    const wanted: Record<string, string> = { ...board, ...chosen };
+    const u = await createTestUser("dsicon");
+    await inGuest(u, async (db) => {
+      await ensure(db);
+      const { nodes } = await snapshot(db);
+      const byId = new Map(nodes.map((n) => [n.id, n]));
+      const path = (n: NodeRow): string => (n.parent_id ? `${path(byId.get(n.parent_id)!)} › ${n.title}` : n.title);
+      const icons = Object.fromEntries(nodes.map((n) => [path(n), n.icon]));
+      expect(Object.fromEntries(Object.keys(wanted).map((key) => [key, icons[key]]))).toEqual(wanted);
     });
   });
 
