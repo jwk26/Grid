@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
-import type { Client } from "pg";
 import { describe, expect, it } from "vitest";
 import { connect } from "./helpers/db";
-import { call, committed, grow, openSession, race, sql, waitForLockWait, type Envelope, type Row } from "./helpers/lifecycle";
-import { beginRestore, exportOf, fingerprintOf, stageRestore } from "./helpers/restore";
+import { openSession, race, waitForLockWait } from "./helpers/lifecycle";
+import { asWriter, end, free, inWorld, restoreOf, run, type Names } from "./helpers/races";
 import type { TestUser } from "./helpers/users";
 
 // Task 319 under concurrency (SCHEMA Locks): each pair of functions that meet on one tree, in both
@@ -11,37 +10,6 @@ import type { TestUser } from "./helpers/users";
 // pair needs it; `top` is the Node above, a Favorite. The pairs that other suites hold (a create inside,
 // a restore) are named in the ledger.
 
-const PLAN = [["top", null], ["home", "top"], ["dishes", "home", "bit"], ["move", "home"], ["quote", "move", "bit"], ["other", null]] as const;
-type Names = (typeof PLAN)[number][0];
-type World = { u: TestUser; owner: Client; i: Record<Names, string>; row: (name: Names) => Promise<Row> };
-
-const DAY = 86_400_000;
-const ARCHIVED = "update app.nodes set archived_at = $4::bigint where id = $1; update app.bits set archived_at = $4::bigint where parent_id = $1;";
-const TRASHED = "update app.nodes set deleted_at = $5::bigint where id = $2; update app.bits set deleted_at = $5::bigint where parent_id = $2;";
-
-// `move`: archived 40 days ago; `home`: in Trash for 35 days.
-async function inWorld(label: string, states: { archived?: boolean; trashed?: boolean }, test: (w: World) => Promise<void>) {
-  const { u, owner, row } = await committed(label);
-  try {
-    const i = await grow(owner, u.id, PLAN);
-    const now = Date.now();
-    await sql(owner, `${states.archived ? ARCHIVED : ""}${states.trashed ? TRASHED : ""} update app.nodes set favorite_order = 0 where id = $3`,
-      [i.move, i.home, i.top, now - 40 * DAY, now - 35 * DAY]);
-    await test({ u, owner, i, row: (name) => row(name === "dishes" || name === "quote" ? "bits" : "nodes", i[name]) });
-  } finally {
-    await owner.end();
-  }
-}
-
-const run = (fn: string, ...args: unknown[]) => (db: Client): Promise<Envelope> => call(db, fn, args);
-// A restore of the account to what it is now, staged and ready to be called.
-async function restoreOf(u: TestUser) {
-  const id = randomUUID();
-  const backup = await exportOf(u.id);
-  await beginRestore(u.id, id);
-  await stageRestore(u.id, id, backup);
-  return run("restore_account", id, await fingerprintOf(u.id));
-}
 const invalid = { status: "rejected", rejection: { code: "invalid_target" } };
 const changed = { status: "rejected", rejection: { code: "account_changed" } };
 
@@ -98,15 +66,13 @@ describe("a trash of the outer project", () => {
 describe.each(["hard_delete_node", "empty_trash", "cleanup_expired_trash"])("%s of the outer project", (fn) => {
   const purge = (i: Record<Names, string>) => (fn === "hard_delete_node" ? run(fn, i.home) : run(fn));
 
-  // Until Task 320 an unarchive of a project whose parent is in Trash answers parent_inactive.
-  it("against an unarchive of the one that stays: it is kept in both orders", async () => {
+  it("against an unarchive of the one that stays: it is kept, on Home, in both orders", async () => {
     await inWorld(`ar-un-1-${fn}`, { archived: true, trashed: true }, async ({ u, i, row }) => {
       const [a, b] = await race(u, run("unarchive_node", i.move), purge(i), fn);
-      expect(a).toMatchObject({ status: "rejected", rejection: { code: "parent_inactive" } });
-      expect(b.status).toBe("applied");
+      expect([a.status, b.status]).toEqual(["applied", "applied"]);
       expect(await row("home")).toBeUndefined();
-      expect(await row("move")).toMatchObject({ parent_id: null, level: 0, deleted_at: null });
-      expect((await row("move")).archived_at).not.toBeNull();
+      expect(await row("move")).toMatchObject({ parent_id: null, level: 0, deleted_at: null, archived_at: null, version: 2 });
+      expect(await row("quote")).toMatchObject({ deleted_at: null, archived_at: null });
     });
     await inWorld(`ar-un-2-${fn}`, { archived: true, trashed: true }, async ({ u, i, row }) => {
       const [a, b] = await race(u, purge(i), run("unarchive_node", i.move), "unarchive_node");
@@ -205,32 +171,6 @@ describe("internal.lock_tree() and internal.lock_purge()", () => {
     ["lock_tree", (u: TestUser, i: Record<Names, string>) => ["select internal.lock_tree($1, $2, false)", [u.id, i.home]] as const],
     ["lock_purge", (u: TestUser) => ["select internal.lock_purge($1, null)", [u.id]] as const],
   ] as const;
-  const asWriter = async (u: TestUser) => {
-    const db = await openSession(u);
-    // The claims stay; only the role changes to the one that runs the helpers.
-    await db.query("reset role");
-    await db.query("set local role griddo_writer");
-    return db;
-  };
-  const free = async (id: string) => {
-    const db = await connect();
-    try {
-      await db.query("select 1 from app.nodes where id = $1 for update nowait", [id]);
-      return true;
-    } catch (error) {
-      expect((error as { code?: string }).code).toBe("55P03");
-      return false;
-    } finally {
-      await db.end();
-    }
-  };
-  const end = async (...sessions: Client[]) => {
-    for (const s of sessions) {
-      await s.query("rollback").catch(() => undefined);
-      await s.end();
-    }
-  };
-
   it.each(helpers)("%s holds the rows that a restore put in place of the ones it waited for", async (name, statement) => {
     await inWorld(`ar-h1-${name}`, { archived: true, trashed: true }, async ({ u, i }) => {
       const restore = await restoreOf(u);

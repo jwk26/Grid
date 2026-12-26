@@ -75,10 +75,13 @@ describe("registered function cases", () => {
 
   it("the functions of Trash and Archive keep their class, owner, search_path and grants (Phase 69)", async () => {
     const db = await connect();
-    const client = ["archive_bit(uuid)", "archive_node(uuid)", "cleanup_expired_trash()", "empty_trash()", "hard_delete_bit(uuid)", "hard_delete_node(uuid)", "soft_delete_node(uuid)"];
+    const client = ["archive_bit(uuid)", "archive_node(uuid)", "cleanup_expired_trash()", "empty_trash()", "hard_delete_bit(uuid)", "hard_delete_node(uuid)", "soft_delete_node(uuid)",
+      "restore_bit(uuid,jsonb)", "restore_node(uuid,jsonb)", "unarchive_bit(uuid,jsonb)", "unarchive_node(uuid,jsonb)"];
     const helpers = [
       "archived_on_its_own(bigint,bigint)", "lock_purge(uuid,bigint)", "lock_tree(uuid,uuid,boolean)",
       "purge(uuid,uuid[],uuid[],bigint,bigint)", "purge_closure(uuid,uuid[],bigint)", "trash_ids(uuid,uuid)",
+      "lock_restore(uuid,uuid,boolean)", "pick_node_cell(uuid,uuid,jsonb,integer,integer)", "restore_one_bit(uuid,uuid,boolean,jsonb)",
+      "restore_tree(uuid,uuid,boolean,jsonb,bigint,uuid)", "top_in_state(uuid,uuid,boolean)",
     ];
     try {
       const { rows } = await db.query(

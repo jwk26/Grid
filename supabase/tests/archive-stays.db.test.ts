@@ -2,11 +2,14 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Client } from "pg";
 import { beforeAll, describe, expect, it } from "vitest";
+import { findNearestEmptyCell } from "@/lib/utils/bfs";
+import { findCreateCell } from "@/lib/utils/create-placement";
 import { assertChangeSet, type Envelope as ChangeEnvelope } from "./helpers/change-set";
 import { connect, withActor } from "./helpers/db";
 import {
-  account, authed, call, committed, grow, openSession, pass, sql, stored, waitForLockWait, type Envelope, type Owner, type Plan, type Row,
+  account, addBit, addNode, authed, call, committed, grow, openSession, pass, sql, stored, waitForLockWait, type Envelope, type Plan, type Row,
 } from "./helpers/lifecycle";
+import { DAY, LEVEL1, LEVEL2, MINUTE, now, scene, still, written, type Scene } from "./helpers/scene";
 import { createTestUser, signedInClient, type TestUser } from "./helpers/users";
 
 // Task 319: a project archived on its own stays in the Archive when the one above it goes to Trash or is
@@ -23,48 +26,9 @@ beforeAll(async () => {
   stranger = await createTestUser("as-other");
 });
 
-const DAY = 86_400_000;
-const MINUTE = 60_000;
 const run = (db: Client, fn: string, id?: string) => call(db, fn, id === undefined ? [] : [id]);
-const rowOf = async (db: Client, id: string) => (await stored(db, "nodes", id)) ?? (await stored(db, "bits", id));
-const now = async (db: Client) => Number((await db.query("select (extract(epoch from transaction_timestamp()) * 1000)::bigint as n")).rows[0].n);
-const written = (e: Envelope) => [...(e.changes.nodes?.upserted ?? []), ...(e.changes.bits?.upserted ?? [])].map((r) => r.title).sort();
 const gone = (e: Envelope) => [...(e.changes.nodes?.deleted ?? []), ...(e.changes.bits?.deleted ?? [])].sort();
-
-// A step of the scene: the call through the change-set match (S31), mtime reset before it so that a row
-// left out of `changes` shows.
-type Scene<P extends Plan> = {
-  db: Client;
-  owner: Owner;
-  i: Record<P[number][0], string>;
-  go: (fn: string, name?: P[number][0]) => Promise<Envelope>;
-  wait: (ms: number) => Promise<void>;
-  row: (name: P[number][0]) => Promise<Row>;
-  rows: () => Promise<Record<P[number][0], Row>>;
-};
-async function inScene<const P extends Plan>(plan: P, test: (s: Scene<P>) => Promise<void>) {
-  await withActor(authed(user), async (db, owner) => {
-    const i = await owner(async () => {
-      await account(db, user.id);
-      return grow(db, user.id, plan);
-    });
-    const row = (name: P[number][0]) => rowOf(db, i[name]);
-    await test({
-      db, owner, i, row,
-      go: async (fn, name) => {
-        await owner(() => sql(db, "update app.nodes set mtime = 1 where user_id = $1; update app.bits set mtime = 1 where user_id = $1", [user.id]));
-        return (await assertChangeSet(db, user.id, (c) => run(c, fn, name === undefined ? undefined : i[name]) as Promise<ChangeEnvelope>)) as unknown as Envelope;
-      },
-      wait: (ms) => owner(() => pass(db, user.id, ms)),
-      rows: async () => Object.fromEntries(await Promise.all(plan.map(async ([name]) => [name, await row(name)]))) as Record<P[number][0], Row>,
-    });
-  });
-}
-const still = (a: Row) => ({ ...a, mtime: 1 });
-
-// The same scene on level 1 and on level 2; the second has nothing below `move` but its task.
-const LEVEL1 = [["home", null], ["dishes", "home", "bit"], ["move", "home"], ["quote", "move", "bit"], ["room", "move"], ["paint", "room", "bit"]] as const satisfies Plan;
-const LEVEL2 = [["top", null], ["home", "top"], ["dishes", "home", "bit"], ["move", "home"], ["quote", "move", "bit"]] as const satisfies Plan;
+const inScene = <const P extends Plan>(plan: P, test: (s: Scene<P>) => Promise<void>) => scene(user, plan, test);
 
 describe("sending: a project archived on its own stays", () => {
   it("inside a live project, with what is below it, its rows unchanged and not in `changes`", async () => {
@@ -644,17 +608,119 @@ function expectDelete(w: World, isRoot: (item: Item) => boolean, cutoff: number 
   return out;
 }
 
+// Task 320: what a restore of `asked` leaves. From the item up: which Nodes come along; from every other item
+// up: does it reach one of those within its 5 seconds. Then the cells, by the app's own functions.
+const near = (a: unknown, b: unknown) => Math.abs(Number(a) - Number(b)) <= 5000;
+function expectRestore(w: World, asked: Item, column: "deleted_at" | "archived_at", at: number, saw: (what: string, yes: boolean) => void): World {
+  const other = column === "deleted_at" ? "archived_at" : "deleted_at";
+  const out: World = new Map([...w].map(([id, item]) => [id, { ...item }]));
+  const along: Item[] = [];
+  for (let cur = asked, over = above(w, cur); over && !alone(w, cur); cur = over, over = above(w, cur)) {
+    if (column === "deleted_at" ? over.deleted_at === null : over.archived_at === null || over.deleted_at !== null) break;
+    along.unshift(over);
+  }
+  const list = asked.kind === "nodes" ? [...along, asked] : along;
+  const leaves = list[0] && above(w, list[0]);
+  const home = column === "archived_at" && leaves !== undefined && (leaves.deleted_at !== null || leaves.archived_at !== null);
+  saw("goes to Home", home);
+  const back = new Set<unknown>();
+  const tasks = new Set<Item>();
+  const cellOf = (item: Item) => {
+    const now = out.get(item.id as string)!;
+    if (now[other] !== null) return;
+    const taken = new Set([...out.values()].filter((i) => i.id !== item.id && i.parent_id === now.parent_id && i.deleted_at === null && i.archived_at === null).map((i) => `${i.x},${i.y}`));
+    const isHome = home && item.id === list[0].id;
+    const free = !taken.has(`${item.x},${item.y}`);
+    saw("own cell taken", !free);
+    const cell = isHome || (column === "archived_at" && item.kind === "nodes" && !free)
+      ? findCreateCell(taken, "node")!
+      : findNearestEmptyCell(taken, item.x as number, item.y as number)!;
+    Object.assign(now, { x: cell.x, y: cell.y });
+  };
+  const bring = (item: Item) => {
+    const now = out.get(item.id as string)!;
+    now[column] = null;
+    now.version = Number(now.version) + 1;
+    if (home && item.id === list[0].id) now.parent_id = null;
+    cellOf(item);
+    back.add(item.id);
+  };
+  const touched = new Set<unknown>();
+  for (const from of list) {
+    if (!back.has(from.id) && !(home && from.id === list[0].id)) touched.add(from.parent_id);
+    const whole = column === "archived_at" || from.id === asked.id;
+    const place = (item: Item): string => {
+      const now = out.get(item.id as string)!;
+      const own = [now.y, now.x].map((n) => String(n).padStart(2, "0")).join("") + item.id;
+      return item.id === from.id ? own : `${place(above(w, item)!)}/${own}`;
+    };
+    const comes = (item: Item): boolean => {
+      if (item.id === from.id) return true;
+      if (!whole || item[column] === null || !near(item[column], from[column])) return false;
+      const over = above(w, item);
+      return over !== undefined && (item[other] !== null || over[other] === null) && reaches(over);
+    };
+    const reaches = (item: Item | undefined): boolean =>
+      item !== undefined && (item.id === from.id || ((back.has(item.id) || item[column] === null || comes(item)) && reaches(above(w, item))));
+    const mine = [...w.values()].filter((item) => !back.has(item.id) && comes(item));
+    saw("stays under one in Trash within 5 seconds", column === "archived_at" && [...w.values()].some((item) =>
+      item.kind === "nodes" && item.deleted_at === null && item.archived_at !== null && near(item.archived_at, from.archived_at)
+      && above(w, item)?.deleted_at != null && mine.includes(above(w, item)!)));
+    const order = new Map(mine.filter((item) => item.kind === "nodes").map((item) => [item.id, place(item)]));
+    for (const item of mine.filter((i) => i.kind === "nodes").sort((a, b) => (order.get(a.id)! < order.get(b.id)! ? -1 : 1))) bring(item);
+    for (const item of mine) if (item.kind === "bits") tasks.add(item);
+  }
+  if (asked.kind === "bits" && !tasks.has(asked)) {
+    touched.add(asked.parent_id);
+    tasks.add(asked);
+  }
+  // Every task after every project.
+  for (const item of [...tasks].sort((a, b) => Number(a.y) - Number(b.y) || Number(a.x) - Number(b.x) || (String(a.id) < String(b.id) ? -1 : 1))) bring(item);
+  if (home) {
+    const depth = (item: Item): number => (item.id === list[0].id ? 0 : depth(above(w, item)!) + 1);
+    const below = (item: Item | undefined): boolean => item !== undefined && (item.id === list[0].id || below(above(w, item)));
+    for (const item of w.values()) {
+      if (item.kind === "bits" || !below(item)) continue;
+      const now = out.get(item.id as string)!;
+      now.level = depth(item);
+      if (!back.has(item.id)) now.version = Number(now.version) + 1;
+      saw("only its level changes", !back.has(item.id));
+    }
+  }
+  for (const [id, item] of out) if (touched.has(id)) item.mtime = at;
+  saw("leaves the one above in Trash", list.length > 0 && leaves?.deleted_at != null);
+  return out;
+}
+
 describe("the rule, written apart from the SQL", () => {
-  it("agrees on 200 made-up trees, step by step, with nothing live under Trash or the Archive", async () => {
+  it("agrees on 300 made-up trees, step by step, with nothing live under Trash or the Archive", async () => {
     let state = 319;
     const random = () => ((state = (state * 1_103_515_245 + 12_345) % 2_147_483_648) / 2_147_483_648);
     const one = <T,>(of: readonly T[]): T => of[Math.floor(random() * of.length)];
     const seen: Record<string, number> = {};
     const saw = (what: string, yes: boolean) => { if (yes) seen[what] = (seen[what] ?? 0) + 1; };
-    await withActor(authed(user), async (db, owner) => {
-      await owner(() => account(db, user.id));
+    // 25 trees to a transaction: the rows of the ones before slow down the next ones.
+    for (let from = 0; from < 300; from += 25) await withActor(authed(user), async (db, owner) => {
+      await owner(async () => {
+        await account(db, user.id);
+        // Restores each item by itself and takes it back; returns what was refused.
+        await db.query(`create function pg_temp.not_restorable(p_nodes uuid[], p_bits uuid[]) returns table (id uuid, answer jsonb)
+          language plpgsql as $$
+          declare v record;
+          begin
+            for v in select n as item, true as node from unnest(p_nodes) n union all select b, false from unnest(p_bits) b loop
+              begin
+                answer := case when v.node then public.restore_node(v.item) else public.restore_bit(v.item) end;
+                raise exception 'back' using errcode = 'GDBAK';
+              exception when sqlstate 'GDBAK' then null;
+              end;
+              if answer ->> 'status' <> 'applied' then id := v.item; return next; end if;
+            end loop;
+          end $$`);
+        await db.query("grant execute on function pg_temp.not_restorable(uuid[], uuid[]) to authenticated");
+      });
       const at = await now(db);
-      for (let tree = 0; tree < 200; tree += 1) {
+      for (let tree = from; tree < from + 25; tree += 1) {
         const plan: [string, string | null, "bit"?][] = [];
         const fill = (name: string, level: number) => {
           for (let n = Math.floor(random() * 3); n > 0; n -= 1) plan.push([`${name}b${n}`, name, "bit"]);
@@ -674,11 +740,30 @@ describe("the rule, written apart from the SQL", () => {
         // and in half of them the inner one trashed weeks later too, then a cleanup between the two dates.
         // Everything after that is by chance.
         const inner = plan.filter(([, over, kind]) => over !== null && !kind);
+        const deep = inner.filter(([, over]) => plan.some(([name, higher]) => name === over && higher !== null));
+        const inside = (name: string) => plan.find(([, over, kind]) => over === name && kind)?.[0];
         const script: [what: string, title: string, wait?: number][] = [];
-        if (inner.length > 0 && random() < 0.7) {
+        const start = random();
+        if (inner.length > 0 && start < 0.4) {
           const [name, over] = one(inner);
           script.push(["archive", name], ["trash", over!]);
           if (random() < 0.5) script.push(["trash", name, 16 * DAY], ["cleanup", "", 16 * DAY]);
+        } else if (inner.length > 0 && start < 0.6) {
+          // A restore under a Node that stays in Trash or in the Archive.
+          const [name, over] = one(inner);
+          if (inside(name)) script.push(["trash", inside(name)!]);
+          const lower = plan.find(([, higher, kind]) => higher === name && !kind)?.[0];
+          if (lower) script.push(["archive", lower, MINUTE]);
+          script.push(["archive", name, MINUTE], [one(["trash", "archive"]), over!, MINUTE]);
+          if (random() < 0.4) script.push(["trash", name, MINUTE], ["restore", name, MINUTE]);
+          script.push(["fill", ""], inside(name) && random() < 0.5 ? ["restore", inside(name)!, MINUTE] : ["unarchive", name, MINUTE]);
+        } else if (deep.length > 0 && start < 0.85) {
+          // Three steps within 5 seconds.
+          const [name, over] = one(deep);
+          const higher = plan.find(([title]) => title === over)![1]!;
+          if (inside(name)) script.push(["trash", inside(name)!, MINUTE]);
+          script.push(["archive", name, MINUTE], ["trash", over!, 1], ["archive", higher, 1]);
+          script.push(inside(name) && random() < 0.6 ? ["restore", inside(name)!] : ["unarchive", one([name, higher, higher])]);
         }
         for (let step = 0; step < 9; step += 1) {
           const next = script.shift();
@@ -687,8 +772,22 @@ describe("the rule, written apart from the SQL", () => {
           const nodes = [...w.values()].filter((i) => i.kind === "nodes");
           const bits = [...w.values()].filter((i) => i.kind === "bits");
           if (nodes.length === 0) break;
-          const what = next?.[0] ?? one(["trash", "trash", "archive", "archive", "bit", "bit", "hard", "empty", "cleanup", "cleanup"]);
-          const target = nodes.find((i) => i.title === next?.[1]) ?? one(what === "bit" && bits.length > 0 ? bits : nodes);
+          const what = next?.[0] ?? one(["trash", "trash", "archive", "archive", "bit", "bit", "hard", "empty", "cleanup", "cleanup", "restore", "restore", "restore", "unarchive", "unarchive", "unarchive", "fill"]);
+          if (what === "fill") {
+            // A new item on the cell that one in Trash or in the Archive has left, in a live Grid.
+            const left = one([...w.values()].filter((i) => {
+              const over = above(w, i);
+              return (i.deleted_at !== null || i.archived_at !== null) && (i.kind === "nodes" || over) && (!over || (over.deleted_at === null && over.archived_at === null))
+                && ![...w.values()].some((o) => o.parent_id === i.parent_id && o.x === i.x && o.y === i.y && o.deleted_at === null && o.archived_at === null);
+            }));
+            const taken = left && { title: `${left.title}+`, x: left.x as number, y: left.y as number, mtime: 1 };
+            if (taken && left.kind === "bits") await owner(() => addBit(db, user.id, { ...taken, parentId: left.parent_id as string }));
+            else if (taken) await owner(() => addNode(db, user.id, { ...taken, parentId: left.parent_id as string | null, level: left.level as number }));
+            continue;
+          }
+          const inState = [...w.values()].filter((i) => (what === "restore" ? i.deleted_at !== null : what === "unarchive" && i.archived_at !== null));
+          const target = [...w.values()].find((i) => i.title === next?.[1])
+            ?? one(inState.length > 0 && random() < 0.95 ? inState : what === "bit" && bits.length > 0 ? bits : nodes);
           let id = target.id as string;
           let fn: string;
           let want: World;
@@ -704,8 +803,13 @@ describe("the rule, written apart from the SQL", () => {
             refused = chosen.deleted_at === null;
             want = refused ? w : expectDelete(w, (i) => i.id === chosen.id, null, at);
             id = chosen.id as string;
+          } else if (what === "restore" || what === "unarchive") {
+            const column = what === "restore" ? "deleted_at" : "archived_at";
+            fn = `${what}_${target.kind === "bits" ? "bit" : "node"}`;
+            refused = what === "unarchive" && target.deleted_at !== null;
+            want = refused || target[column] === null ? w : expectRestore(w, target, column, at, saw);
           } else {
-            const column = what === "trash" || (what === "bit" && random() < 0.5) ? "deleted_at" : "archived_at";
+            const column: "deleted_at" | "archived_at" = what === "trash" || (what === "bit" && random() < 0.5) ? "deleted_at" : "archived_at";
             fn = `${column === "deleted_at" ? "soft_delete" : "archive"}_${target.kind === "bits" ? "bit" : "node"}`;
             refused = column === "archived_at" && target.deleted_at !== null;
             want = refused || target[column] !== null ? w : expectSend(w, id, column, at);
@@ -725,13 +829,20 @@ describe("the rule, written apart from the SQL", () => {
             saw("lost its parent", w.get(item.id as string)?.parent_id !== null && item.parent_id === null);
             saw("lost its parent in Trash", w.get(item.id as string)?.parent_id !== null && item.parent_id === null && item.deleted_at !== null);
           }
+          const inTrash = [...got.values()].filter((i) => i.deleted_at !== null);
+          const { rows: stuck } = await db.query("select * from pg_temp.not_restorable($1, $2)", [
+            inTrash.filter((i) => i.kind === "nodes").map((i) => i.id), inTrash.filter((i) => i.kind === "bits").map((i) => i.id),
+          ]);
+          expect(stuck, `${label}: everything in Trash can be restored`).toEqual([]);
+          saw("could be restored", inTrash.length > 0);
           saw("deleted", got.size < w.size);
           saw("refused", refused);
         }
       }
     });
     // The trees really reach the states that the task is about.
-    for (const what of ["stays under one in Trash", "lost its parent", "lost its parent in Trash", "deleted", "refused"]) {
+    for (const what of ["stays under one in Trash", "lost its parent", "lost its parent in Trash", "deleted", "refused",
+      "goes to Home", "own cell taken", "only its level changes", "leaves the one above in Trash", "stays under one in Trash within 5 seconds", "could be restored"]) {
       expect(seen[what] ?? 0, `${what} (${JSON.stringify(seen)})`).toBeGreaterThan(10);
     }
   }, 120_000);

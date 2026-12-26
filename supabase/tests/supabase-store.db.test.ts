@@ -259,6 +259,37 @@ describe("Supabase store: ordinary writes", () => {
     await oneCall("cleanupExpiredTrash", () => store.cleanupExpiredTrash());
   });
 
+  // Phase 69: the project above is in Trash, so the inner one comes out alone, on Home, on its new level.
+  it("a restore from the Archive to Home reaches the snapshot with every row it changed", async () => {
+    const outer = await store.createNode(nodeData(16));
+    const inner = await store.createNode(nodeData(2, { parentId: outer.id, level: 1 }));
+    const below = await store.createNode(nodeData(3, { parentId: inner.id, level: 2 }));
+    const task = await store.createBit(bitData(inner.id, 4));
+    await store.archiveNode(inner.id);
+    await store.softDeleteNode(outer.id);
+    await oneCall("unarchiveNode", () => store.unarchiveNode(inner.id));
+    expect(await store.getNode(inner.id)).toMatchObject({ parentId: null, level: 0, x: 0, y: 0, archivedAt: null, deletedAt: null });
+    expect(await store.getNode(below.id)).toMatchObject({ parentId: inner.id, level: 1, archivedAt: null });
+    expect(await store.getBit(task.id)).toMatchObject({ parentId: inner.id, archivedAt: null });
+    expect((await store.getNode(outer.id))?.deletedAt).not.toBeNull();
+  });
+
+  it("a restore from the Archive of what another tab has trashed is refused, and the list no longer holds it", async () => {
+    const node = await store.createNode(nodeData(17));
+    const task = await store.createBit(bitData(node.id, 5));
+    await store.archiveNode(node.id);
+    expect((await otherTab.rpc("soft_delete_node", { p_id: node.id })).error).toBeNull();
+    const listed = async () => {
+      const { nodes, bits } = await store.getArchivedItems();
+      return [...nodes, ...bits].map((item) => item.id).filter((id) => id === node.id || id === task.id);
+    };
+    expect(await listed()).toHaveLength(2);
+    await expect(store.unarchiveNode(node.id)).rejects.toMatchObject({ rejection: { code: "invalid_target" } });
+    expect(await listed()).not.toContain(node.id);
+    await vi_waitForBase();
+    expect(await listed()).toEqual([]);
+  });
+
   it("promotes a Bit into a Node with one call", async () => {
     const node = await store.createNode(nodeData(10));
     const bit = await store.createBit(bitData(node.id, 3));

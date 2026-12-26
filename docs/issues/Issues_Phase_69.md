@@ -90,8 +90,8 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: Stage 1, the functions: tests first
-- Open: none
+- Next: Finish: the full gate, then the `expert` review
+- Open: mi-3
 
 ### Log
 - Decision: the user has looked at the prepared window of Task 315, so this phase may reset the local database again; every use goes on under the hold file (user, 2026-12-27).
@@ -113,3 +113,13 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`): `git diff --check` pass; `
   - Learnings: Testing (Vitest), Supabase / Postgres.
 - Review (`expert`, work plan): one medium finding, a walk that went on from a project not in Trash itself and so brought 집안일 out with a task of 이사; fixed above, with its case. Six low notes, all taken into the plan; the shared cell in the Archive only as a written order (projects before tasks, as today). Its search through 226,453 states of the corrected rules found nothing live under Trash or the Archive and nothing in Trash that could not be restored.
 - Decision: go-ahead on the work plan, with the three sentences for SCHEMA as shown; the task runs while the user is asleep, and ends at Implemented, awaiting acceptance (user, 2026-12-27).
+- Stages 1 and 2 built. 56 of the new or turned cases failed on the old functions, the Archive list's test on the old hook. 44 defects put into the SQL one at a time are each caught, three of them only after a case was added: a project below one that stays in Trash, the cell of a task that goes back to the Archive, and the order of the tasks. The bodies are in one more helper than planned, `internal.restore_one_bit()`, since two places restored a Bit with the same lines.
+- Races, both orders, and the test that holds each pair:
+  - `restores-races.db.test.ts`: an unarchive of 이사 against a trash and a restore of 집안일, another unarchive for the same cell of Home, a create there, `set_favorite()` and `restore_account()`; a restore of 이사 from Trash against the cleanup that takes it out; a restore of a task from Trash against an archive of its project and `restore_account()`; that `lock_restore()`, `restore_bit()` and `unarchive_bit()` let the locks of a first try go.
+  - `archive-stays-races.db.test.ts`: an unarchive of 이사 against `hard_delete_node()`, Empty Trash and the cleanup.
+  - `hard-delete-writes.db.test.ts` and `trash-writes.db.test.ts`, there before: a restore against each permanent delete; two restores in one project; a restore against a create in its cell.
+- The made-up trees are 300 now, in transactions of 25 (one of 200 took 94 seconds, these 40).
+- Browser (isolated, the fixture account; `Control Panels` inside `System Folder` as 이사 inside 집안일): restored from the Archive with the outer project in Trash, in the Archive and deleted for good, it comes alone to the first cell of Home, and the outer one, restored later, comes without it; Undo of a move to Trash brings all back; an old tab that restores what is in Trash shows its failure toast and the project leaves the list with everything in it; no console error.
+- At account size (481 projects, 2,500 tasks in one tree) a restore takes as long as before: about 1.4 seconds from the Archive, 1.7 from Trash.
+- mi-3 [Open]: the toast of a restore from the Archive that is refused since another tab had sent the item to Trash says "It's still in Archive" while the row leaves (low; seen in the browser; nothing is lost) — cause: one sentence for every refusal, as in mi-1 (a); until this task the call said `applied` and no toast came — fix: proposed for the Archive screen's phase, beside mi-1 (a). SPEC keeps today's toast (user, 2026-12-26).
+- Review (`expert`, stages 1 and 2 together): no Fix now; six low notes. Fixed: a task could be placed before a project on the same cell when that project came back by a time of its own, against Hook 11's "Nodes are placed before Bits"; every task is placed last now, with its case. `change-set.db.test.ts`, in the plan's file list, did not need a change: every restore goes through the change-set match in `restores.db.test.ts` and the made-up trees. The lost answer of a restore from the Archive, whose toast is untrue, is in PROMOTION_MAP §7, 8 already. The rest is in the Checkpoint. Its own run of 130 rounds of mixed calls in 6 accounts at once found no deadlock and nothing live where it must not be.

@@ -218,15 +218,17 @@ describe("restore_node", () => {
     });
   });
 
-  it("restores the same-window members of a trashed ancestor, siblings included", async () => {
+  it("restores a trashed ancestor alone: its other members stay in Trash (Phase 69)", async () => {
     await withActor(A(), async (db, owner) => {
       const t = await tree(db, owner);
       const sibling = await owner(() => node(db, { parentId: t.r, level: 1, x: 7 }));
       await softNode(db, t.r);
       await restoreNode(db, t.g);
-      for (const id of [t.r, t.c, t.g, sibling]) expect((await stored(db, "nodes", id)).deleted_at).toBeNull();
-      for (const id of [t.bc, t.bg, t.br]) expect((await stored(db, "bits", id)).deleted_at).toBeNull();
-      expect(await stored(db, "nodes", sibling)).toMatchObject({ version: 3 });
+      for (const id of [t.r, t.c, t.g]) expect((await stored(db, "nodes", id)).deleted_at).toBeNull();
+      expect((await stored(db, "bits", t.bg)).deleted_at).toBeNull();
+      expect((await stored(db, "nodes", sibling)).deleted_at).not.toBeNull();
+      for (const id of [t.bc, t.br]) expect((await stored(db, "bits", id)).deleted_at).not.toBeNull();
+      expect(await stored(db, "nodes", sibling)).toMatchObject({ version: 2 });
       expect(await stored(db, "nodes", t.c)).toMatchObject({ version: 4 });
     });
   });

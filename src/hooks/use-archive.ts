@@ -2,7 +2,7 @@
 
 import { WriteOfflineError } from "@/lib/db/write-errors";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { getDataStore } from "@/lib/db/datastore";
+import { getDataStore, liveRead } from "@/lib/db/datastore";
 import { toastCopy } from "@/lib/copy/feedback";
 import { dropReportedFailure, isReportedFailure } from "@/lib/db/write-failure";
 import { showToast } from "@/lib/feedback/toast";
@@ -165,28 +165,20 @@ export function useArchive(): {
     bits: [],
   });
   const [searchQuery, setSearchQueryState] = useState("");
-  const [refreshVersion, setRefreshVersion] = useState(0);
   const restoringIdsRef = useRef(new Set<string>());
   const [restoringIds, setRestoringIds] = useState<Set<string>>(new Set());
 
+  // Live, as the Trash screen: the list follows a restore, a refusal's row and what another tab changed.
   useEffect(() => {
-    let cancelled = false;
+    const subscription = liveRead((dataStore) => dataStore.getArchivedItems()).subscribe({
+      next: setSnapshot,
+      error: (error) => {
+        console.error("archive liveQuery error:", error);
+      },
+    });
 
-    async function loadArchive() {
-      const dataStore = await getDataStore();
-      const archivedItems = await dataStore.getArchivedItems();
-
-      if (!cancelled) {
-        setSnapshot(archivedItems);
-      }
-    }
-
-    void loadArchive();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [refreshVersion]);
+    return () => subscription.unsubscribe();
+  }, []);
 
   async function unarchive(type: "node" | "bit", id: string): Promise<void> {
     if (restoringIdsRef.current.has(id)) return;
@@ -199,7 +191,6 @@ export function useArchive(): {
       } else {
         await dataStore.unarchiveBit(id);
       }
-      setRefreshVersion((v) => v + 1);
     } catch (error) {
       if (error instanceof WriteOfflineError || isReportedFailure(error)) return;
       const item = [...snapshot.nodes, ...snapshot.bits].find((candidate) => candidate.id === id);
