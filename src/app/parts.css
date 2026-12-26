@@ -2493,7 +2493,7 @@
   /* Its date of today steps back as a past value: the one after the arrow is what the button makes of it. */
   [data-part="due-question"] [data-kind="parent"] > dd {
     color: hsl(var(--past-value));
-    font-weight: 400;
+    font-weight: var(--body-weight);
   }
 
   [data-part="tag"] {
