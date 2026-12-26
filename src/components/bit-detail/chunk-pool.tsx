@@ -1,22 +1,16 @@
 "use client";
 
-import { WriteOfflineError, WriteOutcomeUnknownError } from "@/lib/db/write-errors";
-import {
-  forwardRef,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   closestCenter,
   DndContext,
-  KeyboardSensor,
-  PointerSensor,
+  DragOverlay,
+  TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
+  type Modifier,
 } from "@dnd-kit/core";
 import {
   arrayMove,
@@ -24,305 +18,233 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { ArrowUpDown, Trash2 } from "lucide-react";
-import { ChunkItem } from "@/components/bit-detail/chunk-item";
+import { ChunkItem, LiftedStep } from "@/components/bit-detail/chunk-item";
+import { NewStepField } from "@/components/bit-detail/new-step-field";
+import { useScreenLanguage } from "@/components/layout/redrawn-screen";
+import { ScrollWithCue } from "@/components/ui/overflow-cue";
 import { useChunkActions } from "@/hooks/use-chunk-actions";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
 import { toastCopy } from "@/lib/copy/feedback";
+import { MOVE_COPY } from "@/lib/copy/move";
+import { pickCopy } from "@/lib/copy/resource";
+import { WriteOfflineError, WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import { dropReportedFailure, isReportedFailure } from "@/lib/db/write-failure";
+import { GridKeyboardSensor, GridMouseSensor, TOUCH_HOLD } from "@/lib/dnd-sensors";
+import { stepAnnouncements } from "@/lib/drag-announcements";
+import { reportCreateRefusal } from "@/lib/feedback/create-refusal";
 import { showToast } from "@/lib/feedback/toast";
+import { isFocusFree } from "@/lib/grid-stop";
 import type { Chunk } from "@/types";
-import { isImeComposing } from "@/lib/locale/composition";
 
 type ChunkPoolProps = {
   chunks: Chunk[];
   bitId: string;
+  /** Waits for the press in progress. */
+  pressOver: () => Promise<void>;
 };
 
-export type ChunkPoolHandle = {
-  startAdding: () => void;
-};
+/** A step moves up and down alone. */
+const alongTheList: Modifier = ({ transform }) => ({ ...transform, x: 0 });
+const MOUSE = { activationConstraint: { distance: 4 } };
+const TOUCH = { activationConstraint: TOUCH_HOLD };
+const KEYBOARD = { coordinateGetter: sortableKeyboardCoordinates };
 
-export const ChunkPool = forwardRef<ChunkPoolHandle, ChunkPoolProps>(
-  function ChunkPool({ chunks, bitId }, ref) {
-    const { createChunk, updateChunk, reorderChunks, deleteChunk } = useChunkActions();
-    const sensors = useSensors(
-      useSensor(PointerSensor),
-      useSensor(KeyboardSensor, {
-        coordinateGetter: sortableKeyboardCoordinates,
-      }),
+/** The steps in the order given; one it does not name comes last. */
+function inOrder(chunks: Chunk[], ids: readonly string[]): Chunk[] {
+  const placeOf = ({ id }: Chunk) => {
+    const at = ids.indexOf(id);
+    return at === -1 ? ids.length : at;
+  };
+  return chunks.slice().sort((a, b) => placeOf(a) - placeOf(b));
+}
+
+/** The steps of the task window (SPEC Bit Detail Popup, Steps): one list in the user's order, and the field for a new one. */
+export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
+  const language = useScreenLanguage();
+  const { readChunkIds, createChunk, updateChunk, reorderChunks, deleteChunk } = useChunkActions();
+  const sensors = useSensors(useSensor(GridMouseSensor, MOUSE), useSensor(TouchSensor, TOUCH), useSensor(GridKeyboardSensor, KEYBOARD));
+  const [newTitle, setNewTitle] = useState("");
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  /** A new order until its answer. */
+  const [waitingOrder, setWaitingOrder] = useState<readonly string[] | null>(null);
+  const waiting = useRef<readonly string[] | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  /** New steps and deletes without an answer yet, and the highest order that was sent. */
+  const onTheirWay = useRef(new Set<Promise<unknown>>());
+  /** The new order on its way. The server refuses one that does not name every step, so the two never overlap. */
+  const reordering = useRef<Promise<unknown>>(Promise.resolve());
+  const lastOrder = useRef(-1);
+
+  const stored = chunks.slice().sort((a, b) => a.order - b.order);
+  const steps = waitingOrder === null ? stored : inOrder(stored, waitingOrder);
+
+  // Without steps there is no drag left to end, and nothing tells of its end.
+  const isDragging = draggedId !== null && steps.length > 0;
+  useEscapeLayer(isDragging, "step-drag");
+  // `Esc` during a drag is the drag's, which takes the key only when it was begun by key.
+  useEffect(() => {
+    if (!isDragging) return;
+    const take = (event: globalThis.KeyboardEvent) => event.key === "Escape" && event.preventDefault();
+    window.addEventListener("keydown", take, true);
+    return () => window.removeEventListener("keydown", take, true);
+  }, [isDragging]);
+
+  // The step that had the focus went away: the next one gets it, on its title, where a key destroys nothing.
+  const focused = useRef<{ id: string; index: number } | null>(null);
+  const ids = steps.map(({ id }) => id).join();
+  useLayoutEffect(() => {
+    const was = focused.current;
+    const now = ids === "" ? [] : ids.split(",");
+    if (was === null) return;
+    const index = now.indexOf(was.id);
+    if (index !== -1) {
+      was.index = index;
+      return;
+    }
+    focused.current = null;
+    if (!isFocusFree()) return;
+    const next = now[was.index] ?? null;
+    const title = next && viewportRef.current?.querySelector<HTMLElement>(`[data-step-row="${next}"] :is([data-slot="title-rest"], textarea)`);
+    (title || inputRef.current)?.focus({ preventScroll: title === null });
+  }, [ids]);
+
+  // A step added here stands at the end of the list, which may be out of sight.
+  const isAdded = useRef(false);
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    if (!isAdded.current || viewport === null) return;
+    isAdded.current = false;
+    viewport.scrollTop = viewport.scrollHeight;
+  }, [ids]);
+
+  /** Sends a new step or a delete once no new order is on its way; the error, or `null`. */
+  async function follow(send: () => Promise<void>): Promise<unknown> {
+    const sent = reordering.current.then(send).then(
+      () => null,
+      (refusal: unknown) => refusal,
     );
-    const [isAdding, setIsAdding] = useState(false);
-    const [newTitle, setNewTitle] = useState("");
-    const [isDragging, setIsDragging] = useState(false);
-    const inputRef = useRef<HTMLInputElement>(null);
-    const isSubmittingRef = useRef(false);
-    const isComposingRef = useRef(false);
+    onTheirWay.current.add(sent);
+    const error = await sent;
+    onTheirWay.current.delete(sent);
+    return error;
+  }
 
-    const allChunks = chunks.slice().sort((a, b) => a.order - b.order);
-
-    function startAdding() {
-      if (isAdding) return;
-      setIsAdding(true);
-    }
-
-    useEffect(() => {
-      if (!isAdding) return;
-      inputRef.current?.focus();
-    }, [isAdding]);
-
-    // Without steps there is no drag left to end, and nothing tells of its end.
-    const hasSteps = allChunks.length > 0;
-    useEscapeLayer(isDragging && hasSteps, "step-drag");
-    // `Esc` during a drag is the drag's, which takes the key only when it was begun by key.
-    useEffect(() => {
-      if (!isDragging || !hasSteps) return;
-      const take = (event: globalThis.KeyboardEvent) => event.key === "Escape" && event.preventDefault();
-      window.addEventListener("keydown", take, true);
-      return () => window.removeEventListener("keydown", take, true);
-    }, [isDragging, hasSteps]);
-
-    const composerRowProps =
-      allChunks.length === 0 && !isAdding
-        ? {
-            role: "button" as const,
-            tabIndex: 0,
-            className:
-              "flex cursor-pointer items-start gap-3 focus:outline-none",
-            onClick: startAdding,
-            onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                startAdding();
-              }
-            },
-          }
-        : {
-            className: "flex items-start gap-3",
-          };
-
-    useImperativeHandle(
-      ref,
-      () => ({
-        startAdding,
-      }),
-      [isAdding],
+  async function handleAdd() {
+    const title = newTitle.trim();
+    if (title === "") return;
+    setNewTitle("");
+    isAdded.current = true;
+    // One more than the last, not the count: after a delete two steps would share a place.
+    const order = Math.max(lastOrder.current, ...stored.map((chunk) => chunk.order)) + 1;
+    lastOrder.current = order;
+    const error = await follow(() =>
+      createChunk({ title, description: "", time: null, timeAllDay: false, order, parentId: bitId }, { report: false, language }),
     );
+    if (error === null) return;
+    isAdded.current = false;
+    reportCreateRefusal(error, title);
+    // It may be there: sent again, it could be made twice.
+    if (error instanceof WriteOutcomeUnknownError && error.kept !== false) return;
+    // Not over the next step, which is being typed; the toast names this one.
+    setNewTitle((now) => (now === "" ? title : now));
+  }
 
-    async function handleAdd() {
-      if (isSubmittingRef.current) return;
-      const trimmed = newTitle.trim();
-      if (!trimmed) {
-        setIsAdding(false);
-        setNewTitle("");
-        return;
-      }
-      isSubmittingRef.current = true;
-      try {
-        await createChunk({
-          title: trimmed,
-          description: "",
-          time: null,
-          timeAllDay: false,
-          order: chunks.length,
-          parentId: bitId,
-        });
-        setNewTitle("");
-        setIsAdding(false);
-      } catch (error) {
-        // The store reported the refusal; the typed title stays in the field.
-        dropReportedFailure(error);
-      } finally {
-        isSubmittingRef.current = false;
-      }
+  async function handleToggle(chunk: Chunk) {
+    await updateChunk(chunk.id, {
+      status: chunk.status === "complete" ? "incomplete" : "complete",
+    }).catch(dropReportedFailure);
+  }
+
+  async function handleEdit(chunkId: string, title: string) {
+    try {
+      await updateChunk(chunkId, { title });
+      return true;
+    } catch (error) {
+      dropReportedFailure(error);
+      return error instanceof WriteOutcomeUnknownError && error.kept !== false;
     }
+  }
 
-    function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-      if (event.key === "Enter") {
-        if (isImeComposing(event, isComposingRef.current)) return;
-        void handleAdd();
-        return;
-      }
+  async function handleDelete(chunkId: string) {
+    const title = steps.find((chunk) => chunk.id === chunkId)?.title ?? "";
+    const error = await follow(() => deleteChunk(chunkId));
+    if (error === null || error instanceof WriteOfflineError || isReportedFailure(error)) return;
+    showToast(toastCopy.stepDeleteFailed, title);
+  }
 
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setNewTitle("");
-        setIsAdding(false);
-      }
-    }
+  async function handleDragEnd({ active, over }: DragEndEvent) {
+    setDraggedId(null);
+    if (!over || active.id === over.id) return;
+    const from = steps.findIndex(({ id }) => id === active.id);
+    const to = steps.findIndex(({ id }) => id === over.id);
+    if (from === -1 || to === -1) return;
+    const order = arrayMove(steps, from, to).map(({ id }) => id);
+    // It shows from here on; a step on its way must be there, or be known not to be, before the order names it.
+    waiting.current = order;
+    setWaitingOrder(order);
+    while (onTheirWay.current.size > 0) await Promise.all(onTheirWay.current);
+    const there = await readChunkIds(bitId);
+    // Moved once more meanwhile: that order goes.
+    if (waiting.current !== order) return;
+    const known = [...order.filter((id) => there.includes(id)), ...there.filter((id) => !order.includes(id))];
+    const sent = reorderChunks(bitId, known);
+    reordering.current = sent.catch(() => undefined);
+    // By key it can land under the list's edge.
+    viewportRef.current?.querySelector(`[data-step-row="${active.id}"]`)?.scrollIntoView?.({ block: "nearest" });
+    // A refused reorder (for example the list no longer matches the Bit's Chunks) or an unknown
+    // outcome was reported by the store; the live list shows the order the server has.
+    await sent.catch(dropReportedFailure);
+    if (waiting.current !== order) return;
+    waiting.current = null;
+    setWaitingOrder(null);
+  }
 
-    async function handleToggle(chunk: Chunk) {
-      await updateChunk(chunk.id, {
-        status: chunk.status === "complete" ? "incomplete" : "complete",
-      }).catch(dropReportedFailure);
-    }
+  const accessibility = useMemo(
+    () => ({ announcements: stepAnnouncements(language), screenReaderInstructions: { draggable: pickCopy(MOVE_COPY, language).howTo } }),
+    [language],
+  );
+  const dragged = steps.find(({ id }) => id === draggedId);
 
-    async function handleEdit(chunkId: string, title: string) {
-      try {
-        await updateChunk(chunkId, { title });
-        return true;
-      } catch (error) {
-        dropReportedFailure(error);
-        return error instanceof WriteOutcomeUnknownError && error.kept !== false;
-      }
-    }
-
-    async function handleDelete(chunkId: string) {
-      try {
-        await deleteChunk(chunkId);
-      } catch (error) {
-        if (error instanceof WriteOfflineError || isReportedFailure(error)) return;
-        showToast(toastCopy.stepDeleteFailed, allChunks.find((chunk) => chunk.id === chunkId)?.title ?? "");
-      }
-    }
-
-    async function handleDragEnd(event: DragEndEvent) {
-      setIsDragging(false);
-      const { active, over } = event;
-      if (!over || active.id === over.id) return;
-
-      const ids = allChunks.map((chunk) => chunk.id);
-      const oldIndex = ids.indexOf(active.id as string);
-      const newIndex = ids.indexOf(over.id as string);
-      if (oldIndex === -1 || newIndex === -1) return;
-
-      const reordered = arrayMove(allChunks, oldIndex, newIndex);
-      try {
-        await reorderChunks(
-          bitId,
-          reordered.map((chunk) => chunk.id),
-        );
-      } catch (error) {
-        // A refused reorder (for example the list no longer matches the Bit's Chunks) or an unknown
-        // outcome was reported by the store; the live list shows the order the server has.
-        dropReportedFailure(error);
-      }
-    }
-
-    return (
-      <div className="flex flex-col">
-        {allChunks.length === 0 ? (
-          <div data-testid="step-composer-row" {...composerRowProps}>
-            <div className="flex w-4 flex-col items-center">
-              <div className="mt-1 h-3.5 w-3.5 flex-shrink-0 rounded-full border-2 border-muted-foreground/40" />
-            </div>
-            <div className="min-w-0 flex-1 pb-5">
-              {isAdding ? (
-                <input
-                  ref={inputRef}
-                  className="block h-[17px] w-full appearance-none border-none bg-transparent p-0 m-0 text-[13px] font-medium leading-[17px] text-foreground outline-none ring-0 shadow-none placeholder:text-muted-foreground focus:outline-none focus:ring-0 focus:border-none"
-                  maxLength={200}
-                  onBlur={() => void handleAdd()}
-                  onChange={(event) => setNewTitle(event.target.value)}
-                  onCompositionEnd={() => {
-                    isComposingRef.current = false;
-                  }}
-                  onCompositionStart={() => {
-                    isComposingRef.current = true;
-                  }}
-                  onKeyDown={handleKeyDown}
-                  placeholder="Step name..."
-                  type="text"
-                  value={newTitle}
-                />
-              ) : (
-                <p className="h-[17px] text-[13px] font-medium leading-[17px] text-muted-foreground">
-                  Add a step...
-                </p>
-              )}
-            </div>
-            <div
-              data-testid="step-composer-actions"
-              className="flex flex-shrink-0 items-start gap-0.5 pt-0.5 pb-5"
-            >
-              <span
-                aria-hidden="true"
-                className="flex h-5 w-5 items-center justify-center rounded text-muted-foreground/50"
-              >
-                <ArrowUpDown className="h-3.5 w-3.5" />
-              </span>
-              <span
-                aria-hidden="true"
-                className="flex h-5 w-5 items-center justify-center rounded text-muted-foreground/50"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </span>
-            </div>
-          </div>
-        ) : null}
-        {allChunks.length > 0 ? (
+  return (
+    <div data-slot="task-steps-pane">
+      {steps.length === 0 ? null : (
+        <ScrollWithCue data-slot="step-scroll" viewportRef={viewportRef}>
           <DndContext
-            sensors={sensors}
+            accessibility={accessibility}
             collisionDetection={closestCenter}
-            onDragStart={() => setIsDragging(true)}
-            onDragCancel={() => setIsDragging(false)}
-            onDragEnd={handleDragEnd}
+            modifiers={[alongTheList]}
+            onDragCancel={() => setDraggedId(null)}
+            onDragEnd={(event) => void handleDragEnd(event)}
+            onDragStart={({ active }) => setDraggedId(String(active.id))}
+            sensors={sensors}
           >
-            <SortableContext
-              items={allChunks.map((chunk) => chunk.id)}
-              strategy={verticalListSortingStrategy}
-            >
-              {allChunks.map((chunk, index) => (
-                <ChunkItem
-                  key={chunk.id}
-                  chunk={chunk}
-                  isDraggable={true}
-                  showConnector={index < allChunks.length - 1}
-                  onToggle={handleToggle}
-                  onEdit={handleEdit}
-                  onDelete={handleDelete}
-                />
-              ))}
+            <SortableContext items={steps.map(({ id }) => id)} strategy={verticalListSortingStrategy}>
+              <div
+                data-slot="step-list"
+                onFocus={(event) => {
+                  const id = event.target.closest<HTMLElement>("[data-step-row]")?.dataset.stepRow;
+                  if (id !== undefined) focused.current = { id, index: steps.findIndex((step) => step.id === id) };
+                }}
+              >
+                {steps.map((chunk) => (
+                  <ChunkItem
+                    key={chunk.id}
+                    chunk={chunk}
+                    onDelete={handleDelete}
+                    onEdit={handleEdit}
+                    onToggle={handleToggle}
+                    pressOver={pressOver}
+                  />
+                ))}
+              </div>
             </SortableContext>
+            {/* Outside the list, which would cut it off as it scrolls. */}
+            {createPortal(<DragOverlay dropAnimation={null}>{dragged ? <LiftedStep chunk={dragged} /> : null}</DragOverlay>, document.body)}
           </DndContext>
-        ) : null}
-
-        {isAdding && allChunks.length > 0 ? (
-          <div className="flex items-start gap-3 pb-5">
-            <div className="flex w-4 flex-col items-center">
-              <div className="mt-1 h-3.5 w-3.5 flex-shrink-0 rounded-full border-2 border-muted-foreground/30 bg-transparent" />
-            </div>
-            <div className="min-w-0 flex-1 pb-5">
-              <input
-                ref={inputRef}
-                className="block h-[17px] w-full appearance-none border-none bg-transparent p-0 m-0 text-[13px] font-medium leading-[17px] text-foreground outline-none ring-0 shadow-none placeholder:text-muted-foreground focus:outline-none focus:ring-0 focus:border-none"
-                maxLength={200}
-                onBlur={() => void handleAdd()}
-                onChange={(event) => setNewTitle(event.target.value)}
-                onCompositionEnd={() => {
-                  isComposingRef.current = false;
-                }}
-                onCompositionStart={() => {
-                  isComposingRef.current = true;
-                }}
-                onKeyDown={handleKeyDown}
-                placeholder="Step name..."
-                type="text"
-                value={newTitle}
-              />
-            </div>
-            <div
-              data-testid="step-composer-actions"
-              className="flex flex-shrink-0 items-start gap-0.5 pt-0.5 pb-5"
-            >
-              <span
-                aria-hidden="true"
-                className="flex h-5 w-5 items-center justify-center rounded text-muted-foreground/50"
-              >
-                <ArrowUpDown className="h-3.5 w-3.5" />
-              </span>
-              <span
-                aria-hidden="true"
-                className="flex h-5 w-5 items-center justify-center rounded text-muted-foreground/50"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </span>
-            </div>
-          </div>
-        ) : null}
-      </div>
-    );
-  },
-);
-
-ChunkPool.displayName = "ChunkPool";
+        </ScrollWithCue>
+      )}
+      <NewStepField ref={inputRef} onAdd={() => void handleAdd()} onType={setNewTitle} text={newTitle} />
+    </div>
+  );
+}

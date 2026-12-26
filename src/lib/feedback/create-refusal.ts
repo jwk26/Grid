@@ -67,6 +67,9 @@ export function reportLateEditRefusal(error: unknown, title: string): void {
 /** The rolled-back edit toast, in English until its row moves into the Korean copy. */
 export const showEditFailed = (title: string): void => showToast(toastCopy.rolledBackEdit, title);
 
+/** A title over its limit that went with its window: a toast of its own, so that it can still be read. */
+export const showTitleDropped = (title: string): void => showNamedToast("en", toastCopy.rolledBackEdit, title);
+
 /**
  * A create refused after its dialog was closed: told as any rolled back create is (user, 2026-12-23). An
  * unknown outcome that is kept has nothing to tell; the offline toast was shown.
@@ -94,14 +97,15 @@ export function showCreateFailed(title: string): void {
   showNamedToast(language, createToastRows(language).failed, title);
 }
 
-/** A refused create that has no window to tell it in (the launcher, quick add): the account limit says why. */
+/** A refused create that has no window to tell it in (the launcher, quick add, a new step): the account limit says why. */
 export function reportCreateRefusal(error: unknown, title: string): void {
   if (isToldAlready(error, title)) return;
   if (error instanceof WriteRejectedError) {
     const { code, table } = error.rejection;
-    if (code === "account_limit" && (table === "nodes" || table === "bits")) {
+    const kind = table === "nodes" ? "node" : table === "bits" ? "bit" : table === "chunks" ? "step" : null;
+    if (code === "account_limit" && kind !== null) {
       const { language } = useLocaleStore.getState();
-      return showNamedToast(language, createToastRows(language).accountLimit, title, table === "nodes" ? "node" : "bit");
+      return showNamedToast(language, createToastRows(language).accountLimit, title, kind);
     }
   }
   showCreateFailed(title);

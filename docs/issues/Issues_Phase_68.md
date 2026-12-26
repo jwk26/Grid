@@ -23,3 +23,32 @@ Drift check (2026-12-26, `origin/main` `fdcc5e3f`): the main files, hooks, store
 Local config: `.env.local` copied from the integration worktree (values not printed). Against `.env.local.example` it lacks `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, both optional, as in the integration worktree.
 
 Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --check` pass; `pnpm test` 5268 passed (280 files); `pnpm lint` 0 errors, 4 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files). `pnpm test:db` left out: the app lane runs it only at its close (CLAUDE.md, Local Supabase).
+
+## Task 315 — The task window
+
+### Current state
+- Status: In Progress
+- Next: stage 3 (the comparison with the board, token rows, remaining checks)
+- Open: MI-1
+
+### Log
+- Phase 69 is open since 2026-12-26 (worktree `grid-phase-69`): the hold file is taken for every use of the local database and let go right after, with a new seed each time.
+- Work plan:
+  - **Frame.** `bit-detail-popup.tsx` stays its own element: a Radix modal would block the launcher over it. It gets `data-kind="task"`, `RedrawnScreen`, a `Tab` loop, and the focus on every opening. The opener gets it back, else the task's cell, remembered first (mi-7); an unavailable task leaves no wish (mi-8). Focus that the page behind takes comes back; toasts, menus and the launcher keep theirs. The veil gets `ItemWindow`'s press guards.
+  - **Title** (new `editable-title.tsx`, steps too). At rest a button; pressed, a field that grows to a maximum height, then scrolls. `Enter` leaves the focus on the button. It folds once the press that left it has ended, and the calendar is placed after that. `cut-title-tooltip.tsx` opens in this window and judges by height. The description's draft goes, the title's rules stay. Over 200 it stays open with 만들기-34; closed so, a toast names it.
+  - **Date row.** `variant="window"`; a typed time is a draft, sent once when its small window closes, also with the task window; a finished choice ends the draft (by touch it comes first). `date-picker-place.ts`: compact under the button where 1024 has no room beside. Today's question stays.
+  - **Parent's pill.** Its date, coloured as its card (none once all is done), focusable for its tooltip.
+  - **Steps** (`chunk-pool.tsx`, `chunk-item.tsx`). Only the list scrolls. `Enter` empties the field at once, not over 200; a refused text comes back if the field is still empty, and a toast names it and an account limit; after an unknown outcome it does not (알림-16). A new step's order is the last one's plus 1 (today the count, which can repeat after a delete); a reorder waits for steps on their way. The Grid's mouse and key sensors, a touch sensor, a lifted copy, spoken title and place. After a delete the focus, if still on that row, goes to the next step's title, else the field; a double click deletes one. An `Esc` that ends a composition ends nothing else (mi-39).
+  - **Also:** `parts.css`, `create-refusal.ts`, `use-chunk-actions.ts`, `use-bit-detail.ts`, copy resources, `ko-copy.tsv`, `maps/grid.json` (the menu scenes too), SPEC, DESIGN_TOKENS.
+  - **Stages.**
+    1. Frame, focus, title, date row; failing tests first; `expert`, medium. User looks at or decides: none.
+    2. Steps; failing tests first; `expert`, high (stores and deletes). User looks at or decides: none.
+    3. Look measured on the board, copy, maps, 5 comparisons, `b5-title` by eye, documents. User looks at or decides, at Finish (PLANNING_STANDARD §5.4): the window, and words without a 확정, new ones included (a step's drag, no priority, the step limit).
+  - **SPEC's words that change with this go-ahead:** `Esc` in an empty new-step field closes the window; dropping typed text leaves the focus in place (that field, or that step's title), not on the window; the parent's pill has no colour once all is done.
+  - **Verify:** the plan's list. In the browser, not jsdom: tooltip, heights, the calendar after a title edit, a time by touch. Back on the production build; full gate; `expert`, high, at Finish.
+  - **Learnings:** React Patterns, Radix UI, dnd-kit, CSS / Tailwind, Visual Verification, Accessibility, Testing.
+- Review (work plan): 8 fix now, all taken into the plan; the notes too, but for two left as they are: `Esc` closes an open tooltip first, and a day changed in another tab while a time is typed is overwritten.
+- Decision: go-ahead on the work plan, with its three changes of SPEC's words (user, 2026-12-26).
+- Stages 1 and 2 were built and are reviewed together: the button `New` went with the frame, and only the new field for a step takes its place.
+- Review (stages 1 and 2): 5 fix now, all fixed: by touch a tap was lost, or a replaced time sent, as the title or the small window closed under it (the create window's own wait had the same cause and uses the new `use-press-over.ts`); the deadline question left the focus on nothing; a step typed at the list's end went under its edge; an order with a refused step was sent. Of 6 notes 5 fixed, among them an order that a step added or deleted meanwhile made fail.
+- MI-1 [Open]: a task opened on the Ideas page by its address leaves the focus on nothing when its window closes (low; review of stages 1 and 2) — cause: that page has no stop to give it to — fix: proposed for the 아이디어 phase, which redraws that page.

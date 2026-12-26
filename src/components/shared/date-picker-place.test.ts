@@ -16,6 +16,13 @@ describe("where the calendar opens", () => {
     expect(at(1024, 768, 500)).toMatchObject({ isBeside: true, isCompact: true });
     expect(at(1280, 640, 422)).toMatchObject({ isBeside: true, isCompact: true });
   });
+  it("is a small one under the button of a wide window that leaves no room beside it", () => {
+    const task = (width: number, height: number, bottom: number) =>
+      calendarPlace({ top: bottom - 28, bottom, right: 0 }, { top: 0, bottom: 0, right: width / 2 + 320 }, { width, height });
+    expect(task(1024, 640, 360)).toMatchObject({ isBeside: false, isCompact: true });
+    expect(task(1024, 640, 300)).toMatchObject({ isBeside: false, isCompact: false });
+    expect(task(1280, 640, 360)).toMatchObject({ isBeside: true });
+  });
   it("is level with the button there, as long as a month of six weeks fits", () => {
     expect(at(1024, 640, 422).top).toBe(297);
     expect(at(1280, 720, 431).top).toBe(280);

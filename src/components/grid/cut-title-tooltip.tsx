@@ -74,10 +74,13 @@ function matchesFocusVisible(element: HTMLElement): boolean {
  * `byCard`: the `…` of a task's card comes up over the end of the title, under the pointer that called it, so
  * the title itself hears neither enter nor leave there. The card's shell tells where the pointer is instead
  * (`onCardPoint`, `onCardPress`), and the title's own box decides.
+ *
+ * `inWindow`: the title of the task window, which is itself the open layer. It has several lines, so it is cut in
+ * its height.
  */
-export function useCardTooltips({ byCard = false }: { byCard?: boolean } = {}) {
+export function useCardTooltips({ byCard = false, inWindow = false }: { byCard?: boolean; inWindow?: boolean } = {}) {
   const [open, setOpen] = useState<OpenTooltip>(null);
-  const titleRef = useRef<HTMLParagraphElement>(null);
+  const titleRef = useRef<HTMLParagraphElement & HTMLSpanElement>(null);
   const quietRef = useRef(false);
   // Esc keeps the title tooltip closed until focus leaves the card or the pointer leaves the title.
   const dismissedRef = useRef(false);
@@ -102,8 +105,8 @@ export function useCardTooltips({ byCard = false }: { byCard?: boolean } = {}) {
       quietRef.current ||
       dismissedRef.current ||
       // Behind a menu or a window nothing opens, though the focus or the pointer passes there.
-      isDialogLayerOpen() ||
-      !(isTitleTruncated(title) || isTitleCovered(title))
+      (!inWindow && isDialogLayerOpen()) ||
+      !(isTitleTruncated(title) || (inWindow ? title.scrollHeight > title.clientHeight + 1 : isTitleCovered(title)))
     ) {
       return;
     }
@@ -111,7 +114,7 @@ export function useCardTooltips({ byCard = false }: { byCard?: boolean } = {}) {
     closeOpenTitle = closeForAnother;
     openedByFocusRef.current = byFocus;
     setOpen("title");
-  }, [closeForAnother]);
+  }, [closeForAnother, inWindow]);
 
   const isPointedRef = useRef(false);
 
@@ -196,6 +199,7 @@ export function CutTitle({
   className,
   titleRole = "explorer-card-title",
   isSilent = false,
+  as: Element = "p",
 }: {
   tooltips: CardTooltips;
   title: string;
@@ -203,6 +207,8 @@ export function CutTitle({
   titleRole?: string;
   /** The card's menu is open. */
   isSilent?: boolean;
+  /** `span` inside a button. */
+  as?: "p" | "span";
 }) {
   const { active } = useDndContext();
   // An overlay that a key opens (the launcher, a create window) leaves the pointer where it was.
@@ -221,7 +227,7 @@ export function CutTitle({
       {/* The balloon lies over the cards beside this one and takes no press meant for them (`globals.css`). */}
       <Tooltip disableHoverableContent open={titleOpen} onOpenChange={onTitleOpenChange}>
         <TooltipTrigger asChild>
-          <p
+          <Element
             ref={titleRef}
             data-triage-role={titleRole}
             className={cn(className)}
@@ -230,7 +236,7 @@ export function CutTitle({
             }}
           >
             {title}
-          </p>
+          </Element>
         </TooltipTrigger>
         <TooltipContent
           side="top"

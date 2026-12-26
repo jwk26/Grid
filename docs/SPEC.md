@@ -1038,25 +1038,31 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   back on a failed write does not reopen it.
 - **Structure (from Phase 68;** mockup DECISION "Grid screens and Bit detail"; real-use
   DECISION "Visual stage bundle 5"). A centered window over a blurred background, in the
-  device language, with the focus kept inside it. Until Phase 68 the window has an icon
-  selector, a description field, the parent's deadline at its foot and a `New` button for
-  steps.
+  device language, with the focus kept inside it: `Tab` goes round in it, and what the page
+  behind does with the focus does not take it away. A menu, the launcher or a toast over it
+  can have it.
   - **Head:** the title with the completion circle and the `…` at the height of its first
     line; under it one row: the priority, the parent project's deadline as a read-only
-    pill (its date alone, coloured by its urgency; its tooltip is 할일창-5), a divider, the
+    pill (its date alone, coloured by its urgency as the project's card is, so without a
+    colour once everything in it is done: user, 2026-12-26; its tooltip is 할일창-5), a divider, the
     task's own deadline, and the ring that shows how many steps are done. There is no icon
     and no description: what is stored of either stays untouched.
   - **Steps:** one list in the user's order, whether a step has a time or not.
   - **The field for a new step** is always the last row. `Enter` adds the step and the
     field stays for the next one. Only `Enter` adds: when the focus leaves the field its text
     stays in it, and it goes with the window, since a half-typed step is not saved (user,
-    2026-12-23; until Phase 68 leaving the field inside the window adds it).
+    2026-12-23). The step shows at once and the field is empty for the next one; refused, its
+    text comes back when the field is still empty, and a toast names it either way. After an
+    unknown outcome it does not come back, since the step may be there. A new order waits for
+    the steps on their way.
   - The head and the field stay in view; when the steps do not fit, only they scroll, with
     the cue 아래에 더 있어요.
 - **Title.** Up to three lines, then "…" at the end of the third, with the whole title in a
   tooltip on the pointer and on keyboard focus, only when it is cut (user, 2026-12-25).
   While it is edited it unfolds and shows whole. It wraps by word, and a word longer than
-  the line breaks. `Enter` ends the edit and puts no line break in.
+  the line breaks. At rest it is a button, for a step's title too: a press or `Enter` begins
+  the edit. `Enter` ends it, puts no line break in and leaves the focus on the title. It folds
+  once the press that left it is over, so that what is pressed does not move under the pointer.
 - **Deadline.** The date row of the create and edit windows ([Create and edit
   windows](#create-and-edit-windows-modal--not-a-route-from-phase-65), Fields): 오늘 · 일주일
   뒤 · the date · the time, a `×` on each of the last two, another day keeps the time, and
@@ -1084,20 +1090,27 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   typed, is not saved, and a line says why (만들기-34).
 - **Close:** Click outside, press ESC, or browser back (removes `?bit` param).
 - **Keys** (Phase 60): `Enter` or `Space` held on a button or a step's checkbox
-  acts once. `Esc` in the Add step field or in a step's title drops what was
-  typed there and leaves the focus on the window. The window's title or
-  description being typed is saved however the window closes (`Esc`, a click
+  acts once. `Esc` in the field for a new step or in a step's title drops what was
+  typed there and leaves the focus in that field or on that title; with nothing typed in the
+  field for a new step it closes the window (user, 2026-12-26). An `Esc` that ends a Hangul
+  composition ends nothing else. The window's title being typed, and a time in its open small
+  window, is saved however the window closes (`Esc`, a click
   outside, Back), as when the field loses the focus; not when the Bit went away
   meanwhile (user, 2026-12-23). A half-typed step is not. A refused save, offline
-  included, leaves the text in the open window, a step's title too, to be sent when
-  the field is left again (the title and the description also when the window
-  closes); refused as it closes, its toast says so and the text is gone. A save
-  with an unknown outcome is not sent again. A field that is left as it was writes nothing. A description takes
-  1000 characters. From Phase 68 there is no description field, and an `Esc` that ends a
-  Hangul composition in a step's field ends nothing else.
-- **Focus** (from Phase 68). Closed, the window gives the focus back to the card it was
+  included, leaves the text in the open field, a step's title too, to be sent when
+  the field is left again (the title also when the window
+  closes); refused as it closes, its toast says so and the text is gone, and so is a title over
+  its limit. A save
+  with an unknown outcome is not sent again. A field that is left as it was writes nothing.
+- **Focus** (from Phase 68). The window takes the focus however it was opened. Closed, it
+  gives it back to the card it was
   opened from, by a click too, also when the launcher or the idea window was open over it
-  meanwhile. A task that is no longer available leaves no wish for the focus behind.
+  meanwhile; opened by its address, to the task's card in its Grid. A task that is no longer
+  available leaves no wish for the focus behind. A step that is deleted passes the focus on to
+  the next step's title, or to the field for a new one.
+- **Moving a step.** By mouse and by touch (held for a quarter of a second) at its reorder
+  button, by key with `Space` or `Enter` there. A screen reader hears its title and its place in the list. A drag that
+  `Esc` cancels leaves no click behind.
 - **Scratch exception (Phase 41, H21):** for an Inbox-parented Bit the window's
   `…` menu is not shown, nor before the parent is read. Scratch Trash goes only through the Inbox
   Trash Scratch flow.
@@ -1357,8 +1370,8 @@ project side is dimmed with 이미 가장 깊은 층이에요 (공통-34) beside
 | 마감일 | yes, and it can stay empty, on Home too (user, 2026-12-25) | yes |
 
 A new task has no description, and there is no status field and no step field. In
-an edit the task's icon and description are not shown and not touched; a
-description stays in the task window until Phase 68, which takes it off the screen.
+an edit the task's icon and description are not shown and not touched, nor in the task
+window.
 
 - **Title.** It has the focus at first, the caret at the end of a text that was
   filled in; on the Calendar the parent field has it. A long title wraps, and a

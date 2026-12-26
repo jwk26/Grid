@@ -24,17 +24,20 @@ export function useHoldFocus({
   isActive,
   windowRef,
   takeBack,
+  above,
 }: {
   isActive: boolean;
   windowRef: RefObject<HTMLElement | null>;
   takeBack: () => void;
+  /** What else may lie over the window and hold the focus. */
+  above?: string;
 }): void {
   const onTaken = useEffectEvent(takeBack);
   useEffect(() => {
     if (!isActive) return;
     const until = new AbortController();
     const first = { capture: true, signal: until.signal };
-    const isInside = (target: Element) => windowRef.current?.contains(target) || target.closest(OWN_POPOVER) !== null;
+    const isInside = (target: Element) => windowRef.current?.contains(target) || target.closest(above ? `${OWN_POPOVER}, ${above}` : OWN_POPOVER) !== null;
     const isBehind = (target: EventTarget | null) =>
       target instanceof Element && !isInside(target) && target.closest(QUESTION) === null;
     let question: Element | null = null;
@@ -64,5 +67,5 @@ export function useHoldFocus({
       first,
     );
     return () => until.abort();
-  }, [isActive, windowRef]);
+  }, [isActive, windowRef, above]);
 }

@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback } from "react";
-import { getDataStore } from "@/lib/db/datastore";
+import { getDataStore, type ReportOption } from "@/lib/db/datastore";
 import type { CreateChunk } from "@/lib/db/schema";
 import type { Chunk } from "@/types";
 
 export function useChunkActions() {
-  const createChunk = useCallback(async (data: CreateChunk): Promise<void> => {
+  const createChunk = useCallback(async (data: CreateChunk, options?: ReportOption): Promise<void> => {
     const dataStore = await getDataStore();
-    await dataStore.createChunk(data);
+    await dataStore.createChunk(data, options);
   }, []);
 
   const updateChunk = useCallback(async (id: string, data: Partial<Chunk>): Promise<void> => {
@@ -26,5 +26,11 @@ export function useChunkActions() {
     await dataStore.deleteChunk(id);
   }, []);
 
-  return { createChunk, updateChunk, reorderChunks, deleteChunk };
+  /** The Bit's steps as the account holds them now, by id. */
+  const readChunkIds = useCallback(async (bitId: string): Promise<string[]> => {
+    const dataStore = await getDataStore();
+    return (await dataStore.getChunks(bitId)).map(({ id }) => id);
+  }, []);
+
+  return { readChunkIds, createChunk, updateChunk, reorderChunks, deleteChunk };
 }

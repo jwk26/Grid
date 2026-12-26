@@ -446,6 +446,27 @@
   --swatch-row-height: 40px;
   --swatch-gap: 7px;
   --swatch-mark-width: 10px; --swatch-mark-height: 6px;
+  /* The task window (Task 315; probes task/open, empty, adding, reorder, long; proposal options/b5-title) */
+  --taskwin-radius: 10px; --taskwin-shadow: 0 24px 56px rgb(29 29 27 / 0.18);
+  --taskwin-padding-x: 22px; --taskwin-head-padding: 22px 22px 16px;
+  --taskwin-title-size: 22px; --taskwin-title-leading: 28.6px; --taskwin-title-weight: 700; --taskwin-title-tracking: -0.22px;
+  --taskwin-title-gap: 10px; --taskwin-title-lines: 3; --taskwin-title-max: 260px; --taskwin-title-radius: 3px; --taskwin-count-gap: 4px;
+  --taskwin-loading-height: 128px; --taskwin-line-width: 1px;
+  --taskwin-check-size: 26px; --taskwin-check-icon-size: 13px;
+  --taskwin-more-size: 30px; --taskwin-more-icon-size: 18px; --taskwin-more-radius: 6px;
+  --taskwin-meta-gap: 6px; --taskwin-meta-margin: 12px;
+  --taskwin-mark-height: 26px; --taskwin-mark-padding: 0 9px; --taskwin-mark-radius: 4px;
+  --taskwin-mark-size: 10.5px; --taskwin-mark-leading: 13.65px; --taskwin-mark-weight: 800; --taskwin-mark-tracking: 0.63px;
+  --taskwin-due-fg: 198.9 42.9% 24.7%; /* #24495a */
+  --taskwin-divider-height: 18px; --taskwin-divider-margin: 4px;
+  --taskwin-ring-size: 34px; --taskwin-ring-text-size: 9px; --taskwin-ring-stroke: 5;
+  --step-gap: 12px; --step-list-padding: 14px 22px 0; --step-rail-width: 20px; --step-body-padding: 16px;
+  --step-check-size: 18px; --step-check-icon-size: 11px;
+  --step-title-size: 14px; --step-title-leading: 20px; --step-title-weight: 500;
+  --step-time-size: 11.5px; --step-time-leading: 14.95px;
+  --step-action-size: 24px; --step-action-icon-size: 15px; --step-action-radius: 5px; --step-action-gap: 2px;
+  --step-lifted-padding: 8px; --step-lifted-radius: 7px; --step-ghost-opacity: 0.3;
+  --step-field-height: 36px; --step-field-padding: 0 10px; --step-field-radius: 7px; --step-foot-padding: 0 22px 18px;
   --pill-clear-size: 20px; --pill-clear-padding: 0 28px 0 11px; /* the `×` on a date or a time (user, 2026-12-25) */
   --time-window-padding: 12px; /* proposal create/edit-node-time */
   --row-height: 38px;

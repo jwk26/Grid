@@ -495,6 +495,7 @@ export interface CreateToastCopy {
   unsettled: string;
   taskLimit: string;
   projectLimit: string;
+  stepLimit: string;
   offline: string;
 }
 
@@ -514,6 +515,10 @@ export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
     ko: "'{이름}'을(를) 만들지 못했어요. 프로젝트가 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.",
     en: "Couldn't create '{name}'. You're out of room for projects. Delete some and empty the Trash.",
   },
+  stepLimit: {
+    ko: "'{이름}'을(를) 만들지 못했어요. 단계가 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.",
+    en: "Couldn't create '{name}'. You're out of room for steps. Delete some and empty the Trash.",
+  },
   offline: {
     ko: "네트워크가 연결되어 있지 않아 내용을 저장할 수 없어요",
     en: "You're offline, so your changes can't be saved",
@@ -531,6 +536,7 @@ export const CREATE_TOAST_ROWS: Readonly<Record<string, keyof CreateToastCopy>> 
   "알림-16": "unsettled",
   "상태-42": "taskLimit",
   "알림-15": "projectLimit",
+  "알림-22": "stepLimit",
   "상태-41": "offline",
 };
 
@@ -562,7 +568,8 @@ export function createToastRows(language: Language) {
       key: "create-limit",
       tone: "failure",
       // No number: the limits are far off and nobody plans by them; what helps is how to make room. Trash counts.
-      single: (title: string, kind: "node" | "bit") => fillName(kind === "node" ? copy.projectLimit : copy.taskLimit, title),
+      single: (title: string, kind: "node" | "bit" | "step") =>
+        fillName({ node: copy.projectLimit, bit: copy.taskLimit, step: copy.stepLimit }[kind], title),
     },
     offline: { key: "create-offline", tone: "warning", glyph: "wifi-off", single: () => copy.offline },
   } satisfies Record<string, ToastRow<never[]>>;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { addDays, isSameDay, isToday, startOfDay, startOfToday } from "date-fns";
 import { Calendar as CalendarIcon, Clock, X } from "lucide-react";
 import { useScreenLanguage } from "@/components/layout/redrawn-screen";
@@ -75,6 +75,23 @@ function onDay(day: Date, { deadline, deadlineAllDay }: DeadlineValue): Deadline
 
 const ownerOf = (button: HTMLElement | null) => button?.closest<HTMLElement>('[data-surface="dialog"]') ?? null;
 
+/**
+ * The calendar's place and what it hangs on: its button or, beside the window, that one's edge. The library asks
+ * for the box again only when it gets another anchor, so each placing makes one.
+ */
+const placedAt = (place: CalendarPlace, buttonRef: RefObject<HTMLButtonElement | null>) => ({
+  place,
+  anchor: {
+    current: {
+      getBoundingClientRect: () => {
+        const button = buttonRef.current?.getBoundingClientRect() ?? new DOMRect();
+        const owner = place.isBeside ? ownerOf(buttonRef.current)?.getBoundingClientRect() : undefined;
+        return owner === undefined ? button : new DOMRect(owner.right, place.top, 0, 0);
+      },
+    },
+  },
+});
+
 function getTimeDraft(value: DeadlineValue): { hour: string; minute: string } {
   if (value.deadline === null || value.deadlineAllDay) {
     return { hour: "", minute: "" };
@@ -124,35 +141,38 @@ export function DateFirstDeadlinePicker({
   const [beforeTime, setBeforeTime] = useState(value);
   const dateButtonRef = useRef<HTMLButtonElement>(null);
   const timeButtonRef = useRef<HTMLButtonElement>(null);
-  const [place, setPlace] = useState<CalendarPlace>({ isBeside: false, isCompact: false, top: 0 });
+  const [placed, setPlaced] = useState<ReturnType<typeof placedAt> | null>(null);
   const hourInputRef = useRef<HTMLInputElement>(null);
   const language = useScreenLanguage();
   const common = pickCopy(COMMON_COPY, language);
   const copy = pickCopy(ITEM_WINDOW_COPY, language);
   const isWindow = variant === "window";
-  // Beside the window the calendar stands at its edge.
-  const anchor = useMemo(
-    () => ({
-      current: {
-        getBoundingClientRect: () => {
-          const button = dateButtonRef.current?.getBoundingClientRect() ?? new DOMRect();
-          const owner = place.isBeside ? ownerOf(dateButtonRef.current)?.getBoundingClientRect() : undefined;
-          return owner === undefined ? button : new DOMRect(owner.right, place.top, 0, 0);
-        },
-      },
-    }),
-    [place],
-  );
-
-  function handleDateOpenChange(open: boolean) {
-    if (open && readOnly) return;
+  function placeCalendar() {
     const button = dateButtonRef.current;
     const owner = ownerOf(button);
-    if (open && isWindow && button && owner) {
-      setPlace(calendarPlace(button.getBoundingClientRect(), owner.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight }));
+    if (button && owner) {
+      const view = { width: window.innerWidth, height: window.innerHeight };
+      setPlaced(placedAt(calendarPlace(button.getBoundingClientRect(), owner.getBoundingClientRect(), view), dateButtonRef));
     }
+  }
+  function handleDateOpenChange(open: boolean) {
+    if (open && readOnly) return;
+    if (open && isWindow) placeCalendar();
     setIsDateOpen(open);
   }
+  // A window that changes its height moves the button: the task window folds its title after the press that left it.
+  useEffect(() => {
+    const owner = ownerOf(dateButtonRef.current);
+    if (!isDateOpen || !isWindow || owner === null) return;
+    let height = owner.offsetHeight;
+    const observer = new ResizeObserver(() => {
+      if (owner.offsetHeight === height) return;
+      height = owner.offsetHeight;
+      placeCalendar();
+    });
+    observer.observe(owner);
+    return () => observer.disconnect();
+  }, [isDateOpen, isWindow]);
   const currentDate = value.deadline === null ? null : new Date(value.deadline);
   const todayDate = startOfToday();
   const weekDate = addDays(todayDate, 7);
@@ -333,12 +353,12 @@ export function DateFirstDeadlinePicker({
           dateTrigger
         )}
         {/* After the button, which names itself first and is then drawn anew: the last one named counts. */}
-        {isWindow ? <PopoverAnchor virtualRef={anchor} /> : null}
+        {isWindow ? <PopoverAnchor virtualRef={placed?.anchor ?? (dateButtonRef as RefObject<HTMLButtonElement>)} /> : null}
         <PopoverContent
           align="start"
           collisionPadding={isWindow ? 8 : undefined}
-          data-compact={place.isCompact ? "" : undefined}
-          side={place.isBeside ? "right" : "bottom"}
+          data-compact={placed?.place.isCompact ? "" : undefined}
+          side={placed?.place.isBeside ? "right" : "bottom"}
           aria-label={isWindow ? copy.chooseDate : undefined}
           className={cn(popoverClasses, "p-(--date-picker-padding)")}
           onCloseAutoFocus={isWindow ? (event) => giveBackToTrigger(event, dateButtonRef.current) : undefined}

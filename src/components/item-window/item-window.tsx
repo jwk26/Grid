@@ -18,6 +18,7 @@ import { useFirstColor } from "@/hooks/use-first-color";
 import { useIsGridFull } from "@/hooks/use-grid-full";
 import { useHoldFocus } from "@/hooks/use-hold-focus";
 import { pendingButton } from "@/hooks/use-pending-action";
+import { usePressOver } from "@/hooks/use-press-over";
 import { PROJECT_COLORS } from "@/lib/constants/color-palette";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
@@ -25,7 +26,7 @@ import { LAUNCHER_COPY } from "@/lib/copy/launcher";
 import { fill, pickCopy } from "@/lib/copy/resource";
 import { isFocusFree } from "@/lib/grid-stop";
 import { isImeComposing } from "@/lib/locale/composition";
-import { PRESS_ENDS, swallowSecondPress, whenPressEnds } from "@/lib/press";
+import { swallowSecondPress } from "@/lib/press";
 import type { Due } from "@/lib/utils/deadline-question";
 import { projectColorNumber } from "@/lib/utils/project-color";
 import { cn } from "@/lib/utils";
@@ -117,16 +118,9 @@ export function ItemWindow({ form, edit, grid, isGridGone, target, isOpen, isSav
     if (!isSaving && !isAsking && isOpen) onChoose(next);
   }
   // A press on 만들기 closes the small window first: what the press does comes before the question of a choice.
-  const isPressed = useRef(false);
-  useEffect(() => {
-    const until = new AbortController();
-    const hear = { capture: true, signal: until.signal };
-    window.addEventListener("pointerdown", () => (isPressed.current = true), hear);
-    for (const type of PRESS_ENDS) window.addEventListener(type, () => (isPressed.current = false), hear);
-    return () => until.abort();
-  }, []);
+  const pressOver = usePressOver();
   function timeDone(before: Due) {
-    void whenPressEnds(() => isPressed.current).then(() => onTimeDone(before));
+    void pressOver().then(() => onTimeDone(before));
   }
   function openList() {
     if (isSaving || !isOpen) return;
