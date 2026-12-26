@@ -2925,7 +2925,8 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   Undo, the rolled-back trash) into Korean and English values there, raised
   with the device language. Phase 61 does the same for the create toasts, the
   rolled-back create, the account limit (상태-42) and the offline write attempt
-  that quick add and the launcher raise.
+  that quick add and the launcher raise. Phase 67 does the same for the three refusals of a
+  move on a Grid: a full Grid, into itself, below the deepest level (user, 2026-12-26).
 - **Existing calls** (F16): of today's 20 `toast(` calls, 17 are kept with
   their copy aligned to this form (below). A create does not
   toast a full Grid: the window stays open, keeps what was typed and says so (Task 244).
@@ -2961,9 +2962,9 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Create whose outcome did not settle (from Phase 61, as above; user, 2026-12-24) | 알림-16 | — (never merged: each keeps its title) |
 | Account limit of a create (from Phase 61, as above) | 상태-42 for a task, 알림-15 for a project: no number, but how to make room, since Trash counts (user, 2026-12-24) | — (until Phase 67 a repeat shows the newest name; then as the row of the rolled-back create) |
 | Offline create attempt (from Phase 61, as above) | 상태-41 | — |
-| Target Grid full (kept, `use-dnd.ts`) | `Couldn't move “{title}”. “{target}” has no empty cell.` | `Couldn't move {count} items. Their target has no empty cell.` |
-| Move into descendant (kept, `use-dnd.ts`) | `Couldn't move “{title}” into a Node inside it.` | — |
-| Move below the deepest level (from Phase 67; until then the move is asked about and rolled back) | words set at its stage (Task 313) | — |
+| Target Grid full (from Phase 67 in the device language; user, 2026-12-26) | words set at its stage (Task 313); until then `Couldn't move “{title}”. “{target}” has no empty cell.` | words set at its stage; until then `Couldn't move {count} items. Their target has no empty cell.` |
+| Move into descendant (from Phase 67 in the device language; user, 2026-12-26) | words set at its stage (Task 313); until then `Couldn't move “{title}” into a Node inside it.` | — |
+| Move below the deepest level (from Phase 67, in the device language; until then the move is asked about and rolled back) | words set at its stage (Task 313) | — |
 | Restore succeeded (kept, `trash-group.tsx`, Node and Bit) | `Restored “{title}”.` | `Restored {count} items.` |
 | Restore blocked, parent full (kept, Node and Bit) | `Couldn't restore “{title}”. Its Grid has no empty cell.` | — |
 | Restore failed (kept, Node and Bit) | `Couldn't restore “{title}”. It's still in Trash.` | — |

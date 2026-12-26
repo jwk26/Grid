@@ -2101,8 +2101,8 @@ comparisons; the user's stage judgment.
   segment of the path or a project under the pointer, else the cell under the card's first cell, else the
   project that stands in that cell (Phase 65 mi-14).
 - A project, or a segment of the path, that cannot take the card asks nothing: the card goes back and a toast says
-  why, the full Grid and the move into itself in today's words, a move below the deepest level in words set at the
-  stage.
+  why: the full Grid, the move into itself or the move below the deepest level, all three in the device language, in
+  words set at the stage (user, 2026-12-26).
 - The signals: the faint origin, the target, the origin as the target when the card is back over it, without
   the card's shadow; a project that takes the card with 안으로 옮기기, one that cannot without it; a task's cell with 할 일이 있는 칸이에요;
   a cell that a wide card only covers as the empty cell it is.
@@ -2115,8 +2115,8 @@ comparisons; the user's stage judgment.
   since it is not new (mi-15); a card's stop is described by what the card says besides its title, a project's
   progress and mark, a task's too (mi-16); no click follows a cancelled drag, so it neither completes nor opens a task
   (mi-17).
-- Copy: Grid-29 to Grid-32, 공통-8, 공통-27. The words of the two questions and of the spoken steps, which the
-  table lacks, are set at the stage.
+- Copy: Grid-29 to Grid-32, 공통-8, 공통-27. The words of the two questions, of the spoken steps and of the three
+  refusals, which the table lacks, are set at the stage.
 
 **Dependencies:** Task 312.
 

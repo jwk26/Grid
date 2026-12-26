@@ -321,8 +321,8 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 ## Task 313 — Moving a card
 
 ### Current state
-- Status: Awaiting User Decision
-- Next: the user's approval of the diff that puts the three refusal toasts in the device language, then stage 1
+- Status: In Progress
+- Next: stage 1, the one answer: failing tests first
 - Open: mi-15, mi-16 and mi-17 (fixed here)
 
 ### Log
@@ -355,3 +355,4 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Review (work plan): eight to fix now (medium): the target's width, the spoken place a step behind, the words of the lift overwritten, the lift lost under reduced motion, the instructions replaced by mi-16, pill and strip at the edges, 이동 checking only for room, a dropped click that eats a later one → all in the plan, the notes too. By reading only: nothing was checked on screen. "The same click elsewhere" (the Ideas page, the task window's steps; low, older, not proven) → mi-18.
 - mi-18 [Open, proposed for the phases of the Ideas page and the task window] (low, older, by reading): a click can follow a drag cancelled by `Esc` there too — cause: both use the library's plain sensors — fix: as mi-17.
 - Decision: go-ahead on the work plan, and the three refusal toasts of a move (full, into itself, too deep) in the device language in place of "today's words" (user, 2026-12-26).
+- Decision: the diff approved. The words of the refusals start from settled ones: a full Grid from 빈 칸이 없어요 (메뉴-14), too deep from 이미 가장 깊은 층이에요 (공통-34) (user, 2026-12-26). For the stage: a project with projects inside can be too deep for a target that is not itself the deepest level, where 공통-34 alone would not be true.
