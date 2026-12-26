@@ -28,7 +28,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 3 (the comparison with the board, token rows, remaining checks)
+- Next: the full gate and the Finish review
 - Open: MI-1
 
 ### Log

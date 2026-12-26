@@ -936,7 +936,7 @@ When canonical architecture or `CLAUDE.md` rules change, update this checklist t
 
 Phase 8 is a pilot for surface recipe-based implementation fidelity. At closing:
 - Take screenshot(s) of the Bit Detail surface in light and dark mode
-- Compare against `docs/DESIGN_TOKENS.md` § Surface Recipes → Bit Detail Surface
+- Compare against `docs/DESIGN_TOKENS.md` § Surface Recipes → Bit Detail Surface (gone with Phase 68, which redrew the window)
 - Compare against `references/bitdetail0.png`
 - Fix clear, meaningful deviations only — do not iterate beyond one correction pass
 - Record the implementation/verification findings in `docs/reviews/phase-8-workflow-pilot-record.md`

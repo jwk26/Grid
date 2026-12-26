@@ -4385,10 +4385,14 @@
       },
       "mainSteps": [
         {
-          "click": "[data-slot=step-new-box] input"
+          "fill": "[data-slot=step-new-box] input",
+          "value": "소개 페이지 문구 쓰기"
         },
         {
-          "wait": 300
+          "press": "Enter"
+        },
+        {
+          "wait": 800
         }
       ]
     },
@@ -4428,13 +4432,6 @@
         "main": "[data-slot=task-window]"
       },
       "mainSteps": [
-        {
-          "fill": "[data-slot=step-new-box] input",
-          "value": "소개 페이지 문구 쓰기"
-        },
-        {
-          "press": "Enter"
-        },
         {
           "fill": "[data-slot=step-new-box] input",
           "value": "문의 페이지 문구 쓰기"
@@ -4606,10 +4603,7 @@
           "wait": 800
         },
         {
-          "click": "[data-slot=task-window] [data-slot=task-divider]"
-        },
-        {
-          "press": "Shift+Tab"
+          "focus": "[data-slot=step-list] [data-part=check]"
         },
         {
           "wait": 300

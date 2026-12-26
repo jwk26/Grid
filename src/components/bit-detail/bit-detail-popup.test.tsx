@@ -804,7 +804,7 @@ describe("BitDetailPopup", () => {
 
     describe("while a save is on its way", () => {
       const answers: { resolve: () => void; reject: (error: Error) => void }[] = [];
-      
+
       const type = (value: string) => fireEvent.change(title(), { target: { value } });
       // As the store does: the new title shows at once, and the old one comes back with a refusal.
       const shows = (view: { rerender: (ui: React.ReactElement) => void }, over: Partial<Bit>) => {

@@ -67,8 +67,13 @@ board has 이 할 일 and (상위); the project's old date in a lighter grey and
 arrow to the new date, where the board underlines it; and the button 함께 조정. The scene's entries
 pair the window behind the question, not the question, so this shows in its pictures alone.
 
+The scenes `task-*` of the task window differ from the board by decision (Phase 68 Task 315): 일주일 뒤 for
+이번 주, a `×` on the date and one on the time for the row's last one, one more step with a time, the parent's
+deadline 14 days away without a colour. `task-adding`, `task-reorder` and `task-long` add steps to one task, so
+they stand last and in this order.
+
 Labels in English: `main` has few fixed slots yet, so some selectors and the sidebar `keyMap` use
-its English `aria-label`s and button text (`Add item`, `New Bit`, `Bit title` …). A task that moves
+its English `aria-label`s and button text (`Add item`, `New Bit` …). A task that moves
 those strings into the Korean resources (Task 280 and later) updates this map in the same commit;
 an entry selector that matches nothing is warned ("no element for …"), and a step that cannot click
 stops the run with the step's text, so either shows where.

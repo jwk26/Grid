@@ -3047,6 +3047,8 @@
     padding: 0;
     border-radius: var(--taskwin-radius);
     box-shadow: var(--taskwin-shadow);
+    font-size: var(--step-title-size);
+    line-height: var(--step-title-leading);
   }
 
   [data-slot="task-loading"] {
@@ -3253,6 +3255,7 @@
   }
 
   [data-slot="task-parent-due"] {
+    margin-left: 2px;
     border-color: color-mix(in srgb, hsl(var(--node-color-5)) 55%, hsl(var(--foreground)));
     background-color: color-mix(in srgb, hsl(var(--node-color-5)) 22%, hsl(var(--background)));
     color: hsl(var(--taskwin-due-fg));
@@ -3558,6 +3561,10 @@
 
     :is([data-slot="task-title-row"], [data-slot="step-rail"]) > [data-part="check"][data-checked] {
       forced-color-adjust: none;
+    }
+
+    :is([data-slot="task-divider"], [data-slot="step-line"]) {
+      background-color: CanvasText;
     }
   }
 
