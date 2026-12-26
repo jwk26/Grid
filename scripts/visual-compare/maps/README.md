@@ -69,7 +69,8 @@ pair the window behind the question, not the question, so this shows in its pict
 
 The scenes `task-*` of the task window differ from the board by decision (Phase 68 Task 315): 일주일 뒤 for
 이번 주, a `×` on the date and one on the time for the row's last one, one more step with a time, the parent's
-deadline 14 days away without a colour. `task-adding`, `task-reorder` and `task-long` add steps to one task, so
+deadline 14 days away without a colour and in a line of its own above the title, with the project's icon and name, so
+what follows stands 28px lower, without the divider. `task-adding`, `task-reorder` and `task-long` add steps to one task, so
 they stand last and in this order.
 
 Labels in English: `main` has few fixed slots yet, so some selectors and the sidebar `keyMap` use

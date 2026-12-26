@@ -181,6 +181,7 @@ Grid-44	Grid 화면	머리글			'{이름}'을(를) {이름}(으)로 옮길까요
 할일창-62	할 일 창	읽기 글(aria)			'{이름}', {n}번째	'{이름}', {n}번째	'{name}', position {n}	제안	새 제안	Phase 68 Task 315				옮기는 동안, Grid-36과 같게
 할일창-63	할 일 창	읽기 글(aria)			'{이름}', {n}번째에 놓았어요	'{이름}', {n}번째에 놓았어요	'{name}' dropped at position {n}	제안	새 제안	Phase 68 Task 315				Grid-42와 같게
 할일창-64	할 일 창	읽기 글(aria)			'{이름}', {n}번째로 돌아왔어요	'{이름}', {n}번째로 돌아왔어요	'{name}' is back at position {n}	제안	새 제안	Phase 68 Task 315				Grid-43과 같게
+할일창-65	할 일 창	글			{날짜} 마감	{날짜} 마감	Due {date}	사용자	새 제안	Phase 68 Task 315				제목 위 프로젝트 이름 옆 · 확정(user, 2026-12-27, 시안 A)
 메뉴-1	메뉴 · 확인 창	글	mid	보통	보통	보통		제안	시험 번역	시험 번역 ko-ui.ts		52	http://localhost:5200/#/menu/default/node-point	
 메뉴-2	메뉴 · 확인 창	단추	Empty Trash	휴지통 비우기	휴지통 비우기	휴지통 비우기		제안	시험 번역	시험 번역 ko-ui.ts		12	http://localhost:5200/#/menu/default/trash-point	
 메뉴-3	메뉴 · 확인 창	꼬리표	Node · 3 items · from 콘텐츠	프로젝트 · {n}개 · 출처 {이름}	프로젝트 · {n}개 · {이름}에서	프로젝트 · 항목 {n}개 · 위치 {이름}		되물음	시험 번역	이름 바꾸기 층(rename.ts)		12	http://localhost:5200/#/menu/default/trash-point	되물음 답 "프로젝트 · 항목 3개 · 위치 홈"(사용자 메뉴-3 "상위 {이름}"을 대신함) · "출처"는 딱딱함 — "있던 곳"(휴지통 화면 v2)과 맞추려면 "있던 곳 {이름}" 예: 프로젝트 · 3개 · 출처 콘텐츠 · 프로젝트 · 5개 · 출처 콘텐츠

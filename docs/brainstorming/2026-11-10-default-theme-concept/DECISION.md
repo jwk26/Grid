@@ -93,6 +93,9 @@
   meaning to delete them.
 - Dragging a Bit over a breadcrumb item shows a drop signal as strong as the
   Grid's drop target.
+- **Changed (user, 2026-12-27, Phase 68 Task 315):** the parent's deadline leaves that row. A line above the
+  title has the project's icon, its name and its deadline ("1월 10일 마감"); the row keeps what is the
+  task's own, without the divider.
 - Keyboard focus is an ink double ring; Default's lime stays for done and
   selected only.
 

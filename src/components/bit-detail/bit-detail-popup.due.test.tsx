@@ -152,11 +152,12 @@ describe("the task window's date row", () => {
 describe("the parent's deadline", () => {
   const pill = () => screen.getByRole("note");
 
-  it("is its date alone, named, and can be reached by key for its tooltip", async () => {
-    shows(bitWith(), parentWith({ deadline: at(14, 18), deadlineAllDay: false }));
+  it("stands beside its project's name, named, and can be reached by key for its tooltip", async () => {
+    shows(bitWith(), parentWith({ title: "사이트 개편", deadline: at(14, 18), deadlineAllDay: false }));
     nodeCounts.nodes = new Map([["n1", { done: 0, counted: 1, allDone: false }]]);
     render(<BitDetailPopup />);
-    expect(pill()).toHaveTextContent(/^\d+월 \d+일$/);
+    expect(pill()).toHaveTextContent(/^\d+월 \d+일 마감$/);
+    expect(pill().parentElement).toHaveTextContent("사이트 개편");
     expect(pill()).toHaveAccessibleName(/^상위 마감: /);
     expect(pill()).not.toHaveAttribute("data-urgency");
     await act(async () => pill().focus());
@@ -170,8 +171,13 @@ describe("the parent's deadline", () => {
     expect(pill().getAttribute("data-urgency")).toBe(urgency);
   });
 
-  it("is absent without one", () => {
-    render(<BitDetailPopup />);
+  it("is absent without one, and its project's name stays; an idea has neither", () => {
+    shows(bitWith(), parentWith({ title: "사이트 개편" }));
+    const { rerender } = render(<BitDetailPopup />);
     expect(screen.queryByRole("note")).toBeNull();
+    expect(screen.getByText("사이트 개편")).toBeInTheDocument();
+    shows(bitWith(), parentWith({ title: "Inbox", systemRole: "inbox" }));
+    rerender(<BitDetailPopup />);
+    expect(screen.queryByText("Inbox")).toBeNull();
   });
 });

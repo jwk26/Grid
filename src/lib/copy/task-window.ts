@@ -6,6 +6,7 @@ import { defineCopy } from "./resource";
 export interface TaskWindowCopy {
   parentDueHint: string;
   parentDue: string;
+  parentDueOn: string;
   stepsDone: string;
   enterAdds: string;
   more: string;
@@ -26,6 +27,8 @@ export const TASK_WINDOW_COPY = defineCopy<TaskWindowCopy>({
     en: "The parent project's due date. Pick a later one and you'll be asked whether to adjust it too.",
   },
   parentDue: { ko: "상위 마감: {날짜}", en: "Parent due date: {date}" },
+  /** Beside the project's name. */
+  parentDueOn: { ko: "{날짜} 마감", en: "Due {date}" },
   stepsDone: { ko: "단계 {n}개 중 {n}개 완료", en: "{done} of {total} steps done" },
   enterAdds: { ko: "↵ 추가", en: "↵ Add" },
   more: { ko: "더 보기", en: "More" },
@@ -56,6 +59,7 @@ export const TASK_WINDOW_ROWS: Readonly<Record<string, keyof TaskWindowCopy>> = 
   "할일창-62": "stepOver",
   "할일창-63": "stepDropped",
   "할일창-64": "stepBack",
+  "할일창-65": "parentDueOn",
   "공통-18": "deleteStep",
   "공통-36": "reorder",
 };

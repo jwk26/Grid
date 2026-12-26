@@ -15,7 +15,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, MoreHorizontal } from "lucide-react";
 import { ChunkPool } from "@/components/bit-detail/chunk-pool";
 import { EditableTitle } from "@/components/bit-detail/editable-title";
-import { ParentDue } from "@/components/bit-detail/parent-due";
+import { ParentLine } from "@/components/bit-detail/parent-line";
 import { CutTitle, useCardTooltips } from "@/components/grid/cut-title-tooltip";
 import { ItemMenuRows } from "@/components/grid/item-menu";
 import { titleState } from "@/components/item-window/item-form";
@@ -477,6 +477,8 @@ export function BitDetailPopup() {
             {bit ? (
               <>
                 <header data-slot="task-head">
+                  {/* An idea has no project yet. */}
+                  {parentNode !== null && parentNode.systemRole === null ? <ParentLine node={parentNode} /> : null}
                   <div data-slot="task-title-row" data-editing={isTitleOpen ? "" : undefined}>
                     <EditableTitle
                       fieldRef={titleRef}
@@ -542,8 +544,6 @@ export function BitDetailPopup() {
                     >
                       {priorityName}
                     </button>
-                    {parentNode?.deadline != null ? <ParentDue deadline={parentNode.deadline} node={parentNode} /> : null}
-                    <i aria-hidden="true" data-slot="task-divider" />
                     <DateFirstDeadlinePicker
                       variant="window"
                       value={timeDraft ?? { deadline: bit.deadline, deadlineAllDay: bit.deadlineAllDay }}

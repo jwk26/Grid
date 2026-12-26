@@ -1041,10 +1041,14 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   device language, with the focus kept inside it: `Tab` goes round in it, and what the page
   behind does with the focus does not take it away. A menu, the launcher or a toast over it
   can have it.
-  - **Head:** the title with the completion circle and the `…` at the height of its first
-    line; under it one row: the priority, the parent project's deadline as a read-only
-    pill (its date alone, coloured by its urgency as the project's card is, so without a
-    colour once everything in it is done: user, 2026-12-26; its tooltip is 할일창-5), a divider, the
+  - **Head:** first the project that the task is in, to read only: its icon, its name, cut
+    with "…" and a tooltip when it is long, and its deadline, "1월 10일 마감", coloured by its
+    urgency as the project's card is, so without a colour once everything in it is done (user,
+    2026-12-26; its tooltip is 할일창-5). Without a deadline the name stands alone; an idea has no
+    such line. What stands under it is the task's own (user, 2026-12-27, in place of a bare date
+    in the row below, which could not be told from the task's). Then
+    the title with the completion circle and the `…` at the height of its first
+    line; under it one row: the priority, the
     task's own deadline, and the ring that shows how many steps are done. There is no icon
     and no description: what is stored of either stays untouched.
   - **Steps:** one list in the user's order, whether a step has a time or not.

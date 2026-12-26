@@ -458,7 +458,8 @@
   --taskwin-mark-height: 26px; --taskwin-mark-padding: 0 9px; --taskwin-mark-radius: 4px;
   --taskwin-mark-size: 10.5px; --taskwin-mark-leading: 13.65px; --taskwin-mark-weight: 800; --taskwin-mark-tracking: 0.63px;
   --taskwin-due-fg: 198.9 42.9% 24.7%; /* #24495a */
-  --taskwin-divider-height: 18px; --taskwin-divider-margin: 4px;
+  --taskwin-parent-height: 20px; --taskwin-parent-icon-size: 15px; --taskwin-parent-gap: 7px; --taskwin-parent-margin: -6px 0 8px;
+  --taskwin-parent-size: 12.5px; --taskwin-parent-weight: 600; --taskwin-parent-due-padding: 0 7px; --taskwin-parent-due-tracking: 0;
   --taskwin-ring-size: 34px; --taskwin-ring-text-size: 9px; --taskwin-ring-stroke: 5;
   --step-gap: 12px; --step-list-padding: 14px 22px 0; --step-rail-width: 20px; --step-body-padding: 16px;
   --step-check-size: 18px; --step-check-icon-size: 11px;

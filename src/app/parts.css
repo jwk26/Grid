@@ -3224,6 +3224,37 @@
     margin-top: var(--taskwin-meta-margin);
   }
 
+  /* The project above the title; its name gives way to its deadline. */
+  [data-slot="task-parent"] {
+    display: flex;
+    align-items: center;
+    gap: var(--taskwin-parent-gap);
+    margin: var(--taskwin-parent-margin);
+    color: hsl(var(--muted-foreground));
+    font-size: var(--taskwin-parent-size);
+    line-height: var(--taskwin-parent-height);
+    font-weight: var(--taskwin-parent-weight);
+  }
+
+  [data-slot="task-parent"] > [data-slot="item-tile"] {
+    flex: none;
+    width: var(--taskwin-parent-height);
+    height: var(--taskwin-parent-height);
+    border-radius: var(--taskwin-mark-radius);
+  }
+
+  [data-slot="task-parent"] > [data-slot="item-tile"] svg {
+    width: var(--taskwin-parent-icon-size);
+    height: var(--taskwin-parent-icon-size);
+  }
+
+  [data-slot="task-parent"] > [data-triage-role="task-parent-name"] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   :is([data-slot="task-priority"], [data-slot="task-parent-due"]) {
     display: inline-flex;
     flex: none;
@@ -3255,7 +3286,9 @@
   }
 
   [data-slot="task-parent-due"] {
-    margin-left: 2px;
+    height: var(--taskwin-parent-height);
+    padding: var(--taskwin-parent-due-padding);
+    letter-spacing: var(--taskwin-parent-due-tracking);
     border-color: color-mix(in srgb, hsl(var(--node-color-5)) 55%, hsl(var(--foreground)));
     background-color: color-mix(in srgb, hsl(var(--node-color-5)) 22%, hsl(var(--background)));
     color: hsl(var(--taskwin-due-fg));
@@ -3278,14 +3311,6 @@
 
   [data-slot="task-parent-due"][data-urgency="overdue"] {
     background-color: hsl(var(--urgency-overdue));
-  }
-
-  [data-slot="task-divider"] {
-    flex: none;
-    width: var(--taskwin-line-width);
-    height: var(--taskwin-divider-height);
-    margin: 0 var(--taskwin-divider-margin);
-    background-color: hsl(var(--border));
   }
 
   [data-slot="task-ring"] {
@@ -3568,7 +3593,7 @@
       forced-color-adjust: none;
     }
 
-    :is([data-slot="task-divider"], [data-slot="step-line"]) {
+    [data-slot="step-line"] {
       background-color: CanvasText;
     }
   }
