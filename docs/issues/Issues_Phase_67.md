@@ -133,7 +133,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Work plan corrected: `arriving` does not hold until the outcome, since an older rule frees the cell once its card has moved away; the second placing sets it again.
 - Verified on screen: each acceptance line with two tabs, two requests with different ids for a taken cell from quick add and from the create window, the focus on the new cell; a fast, a slow and a held press; a syllable in progress and the open question when the project goes; an expired session, which tells nothing; the launcher; `×` over an open field; English at 1024×768 with forced colours and reduced motion. A caret at a faded end could not be seen → the end with the caret does not fade.
 - mi-10 [Closed, user, 2026-12-26] (low): when 우유, 빵 and 우유 again are refused within 6 seconds, the toast in front says 빵; and by touch the stack does not open, so the older titles are read only by closing the ones in front — cause: `sonner` keeps a renewed toast in its old place and opens the stack on hover (`toast.tsx`) — fix: the stack is never folded, so each name shows whatever its place.
-- mi-11 [Open, for Task 312] (low, older; seen by the reviewer): a refused title longer than its cell comes back with its start in view and no caret until the next key — cause: the focus and `setSelectionRange()` do not scroll the field (`quick-add-field.tsx`) — fix: `scrollLeft = scrollWidth` there; Task 312, which works on the same cells (user, 2026-12-26).
+- mi-11 [Closed, user, 2026-12-26, Task 312] (low, older; seen by the reviewer): a refused title longer than its cell comes back with its start in view and no caret until the next key — cause: the focus and `setSelectionRange()` do not scroll the field (`quick-add-field.tsx`) — fix: `scrollLeft = scrollWidth` there; Task 312, which works on the same cells (user, 2026-12-26).
 - Review (Finish): nothing to fix now; notes in the Checkpoint.
 - Decision: the toast stack is never folded, for every toast and without an exception, a drag included; what merges today still merges, and at most three show. The place, the title that is told and the fade are right as seen (user, 2026-12-26). Reflected in SPEC, Toasts, and DESIGN_TOKENS.
 - mi-13 [Deferred, user, 2026-12-26] (low to medium, older): by touch, closing one toast with its `×` stops the clock of the others until the next tap elsewhere — cause: `recheck()` in `app-toaster.tsx` still reads `:hover` as true after a tap — fix: trust `:hover` only after a mouse; the phase that next works on the toasts.
@@ -156,7 +156,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 ### Current state
 - Status: Accepted
 - Next: Task 311
-- Open: mi-12 (for Tasks 311 and 312)
+- Open: none
 
 ### Log
 - Work plan:
@@ -187,7 +187,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Compared with Task 314 (2026-12-26): it changed no file that this plan changes but documents and the ledger; the plan stands.
 - The run stood still from 2026-12-26 03:37 to 05:51 at the usage limit, in stage 1 before its review.
 - Review (stage 1): nothing to fix now; "Not read yet" looks the same as "nothing there" (low now) → mi-12; a date in another year shows no year (low, known) → the row of Phase 65 mi-4 names Task 316; "The hook takes one Grid, but the Ideas page's map shows up to four" (low) → Task 312, if that page gets steps.
-- mi-12 [Open, for Tasks 311 and 312] (low now): a card drawn before `useCardCounts()` has answered would show a finished Home project's past deadline as 마감지남 and could start its opening blink; today both arrive in one render, but nothing guarantees it — cause: the hook gives empty maps until its first read — fix: Task 311 reads a missing `nodes.get(id)` as unknown, without urgency, with a test where the counts come after the cards; Task 312 does the same for a task without an entry in the steps, which after a change of the Grid are the former one's until the next read. Both are in the plan.
+- mi-12 [Closed, user, 2026-12-26, Tasks 311 and 312] (low now): a card drawn before `useCardCounts()` has answered would show a finished Home project's past deadline as 마감지남 and could start its opening blink; today both arrive in one render, but nothing guarantees it — cause: the hook gives empty maps until its first read — fix: Task 311 reads a missing `nodes.get(id)` as unknown, without urgency, with a test where the counts come after the cards; Task 312 does the same for a task without an entry in the steps, which after a change of the Grid are the former one's until the next read. Both are in the plan.
 - Review (stage 2): nothing to fix now; notes (all low): "the screen tests leave out some cases that the work plan names" → added, on both screens; "some document sentences are out of date" → fixed; "aging can show up to 24 hours late on an untouched screen", as SPEC has it → the Checkpoint; "a deadline that arrives already past can be drawn wrong for a moment" (D-DAY before 마감지남, the opening blink) → mi-12, for Task 311; "a return to the tab can redraw the Grid twice" → measured with Task 312's 162 cards.
 - Verified on screen (stage 2): ten screens before and after, in which only the dot changed (and "n minutes ago"); the dot at every level and with a finished Home project; a card turning overdue by itself with no request; 4/18 counted from the seeded rows.
 - Decision: Task 310 accepted; mi-12 is for Tasks 311 and 312, and the dot in forced colours and its faint amber wait for the sidebar's redraw (user, 2026-12-26).
@@ -207,7 +207,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 ### Current state
 - Status: Accepted
 - Next: Task 312
-- Open: mi-12 and mi-14 (for Task 312), mi-15 and mi-16 (proposed for Task 313)
+- Open: mi-15 and mi-16 (for Task 313)
 
 ### Log
 - Work plan (can be thrown away; branch `phase-67/cards-night`):
@@ -235,10 +235,10 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Decision: go-ahead on the work plan by the `expert`'s review, as the user ordered for this run (user, 2026-12-26).
 - mi-12, its project card part: a project without a count is unknown, with a plain date and no urgency; a test where the counts come last. Open for Task 312.
 - Review (stages 2 and 3, one review, since both change the project card): 1 two greys that `DP-VIS-01` 6 had replaced (medium, fix now) → `--muted-foreground`; 2 two titles open at once, one by the focus and one by the pointer (medium, fix now) → one on the page at a time; notes: open while quick add is used → fixed, a lifted overdue card looks muddy → fixed; "Grid lines run through finished and aged task cards" → mi-14; "the balloon can lie over a toast", "`Esc` does not hold after the focus leaves and returns", "a very fast A → B → A may skip the opening" (not in the app, whose Grid page mounts anew) → the Checkpoint.
-- mi-14 [Open, for Task 312] (low): the Grid's lines run through a finished or aged task card, which is half transparent, and in forced colours a line crosses its title — cause: the cells touch now, and the task card keeps its old look until Task 312 — fix: the new card at full contrast on an opaque ground; Task 312 checks this case by name.
+- mi-14 [Closed, user, 2026-12-26, Task 312] (low): the Grid's lines run through a finished or aged task card, which is half transparent, and in forced colours a line crosses its title — cause: the cells touch now, and the task card keeps its old look until Task 312 — fix: the new card at full contrast on an opaque ground; Task 312 checks this case by name.
 - Verified on screen: 4 comparisons and the plan's list, on a guest whose snapshot was altered on its way for the finished, overdue and midnight states.
-- mi-15 [Open, proposed for Task 313] (low, older): a moved card shrinks at its origin and grows in at its target, though it is not new — cause: each cell has its own `AnimatePresence` in `grid-view.tsx` — fix: with the new look of a drag.
-- mi-16 [Open, proposed for Task 313] (low): a screen reader hears a project card's title alone, neither 4/18 nor 마감지남 — cause: SPEC makes the title the name of the stop, and the button's content is hidden by it — fix: a description of the stop, with Task 313's spoken words.
+- mi-15 [Open, for Task 313] (low, older): a moved card shrinks at its origin and grows in at its target, though it is not new — cause: each cell has its own `AnimatePresence` in `grid-view.tsx` — fix: with the new look of a drag.
+- mi-16 [Open, for Task 313] (low): a screen reader hears a project card's title alone, neither 4/18 nor 마감지남 — cause: SPEC makes the title the name of the stop, and the button's content is hidden by it — fix: a description of the stop, with Task 313's spoken words.
 - Merged `phase-67/cards` (Tasks 310 and 314 accepted); the gate again: 5054 tests, lint 0 errors, typecheck, build, `git diff --check`.
 - Decision: Task 311 accepted with its four proposals, without the user's look at the screen; its cards are seen beside Task 312's at that task's stage (user, 2026-12-26). It counts as no user visual judgment.
 
@@ -256,9 +256,9 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 ## Task 312 — The task card
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 312 acceptance
-- Open: mi-17 (proposed for Task 313, beside mi-15 and mi-16)
+- Status: Accepted
+- Next: Task 313
+- Open: mi-15, mi-16 and mi-17 (for Task 313)
 
 ### Log
 - Work plan:
@@ -293,7 +293,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - mi-11, from Task 314: the field that comes back scrolls to its caret, with a test; seen in the browser. It was missing in the work plan and found by the review of stage 2.
 - mi-12, its task card part: a Grid waits for the steps of its tasks (stage 1). mi-14: every card stands on an opaque ground.
 - Review (stage 2): nothing to fix now but mi-11 (low) → fixed; notes (all low): a drag cancelled by `Esc` → mi-17; "the title's tooltip covers NEW right after a quick add", "a press that slips off the circle opens the window", "WebKit draws no focus ring on the first arrow key after a press" (older) → the Checkpoint; a wrong file name in a comment → fixed.
-- mi-17 [Open, proposed for Task 313] (low): the circle pressed, moved just past the drag's distance, `Esc`, and let go over the circle completes the task — cause: the click after a cancelled drag still arrives, on a card's body too, where it opens the window (older) — fix: with the drag, drop the click that follows a cancelled one.
+- mi-17 [Open, for Task 313] (low): the circle pressed, moved just past the drag's distance, `Esc`, and let go over the circle completes the task — cause: the click after a cancelled drag still arrives, on a card's body too, where it opens the window (older) — fix: with the drag, drop the click that follows a cancelled one.
 - Review (Finish): 1 the `…` cuts off the end of a title that no tooltip shows whole (medium, fix now) → a title that reaches the corner takes a second cell; its end fades, and the tooltip has it whole; documents out of date (low) → fixed. "two open tabs can show a different state for the same task after the circle is pressed in both" (not looked into) → the Checkpoint.
 - Review (fix of 1, first): the title shortened on hover vanished in small windows, its tooltip blinked or stayed (high, fix now) → that fix is gone: the title no longer moves, and the card's shell tells where the pointer is; the loader over the title (medium, fix now) → fixed by the same.
 - Decision: the user looks at the stage now, without waiting for the second review of that fix, and looks again only at what it changes (user, 2026-12-26).
@@ -305,6 +305,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Decision: B for the first step of aging, a darker grey with a lighter edge; the `…` on a card without a deadline and a priority as shown, its square letting the letters through; the look of the cards is settled (user, 2026-12-26).
 - Decision: NEW keeps its word beside 마감지남 too, smaller if needed, since a dot on that card alone looks odd (user, 2026-12-26). It is smaller beside every deadline alike, down to cells of 74px; under that the dot alone, for all.
 - Found while showing the Ideas page: its aged tasks had a darker edge than fresh ones, against "the longer neglected, the less it draws the eye" → the ground fades instead, the edge stays light.
+- Decision: Task 312 accepted; mi-15, mi-16 and mi-17 are for Task 313, in its plan (user, 2026-12-26).
 
 ### Checkpoint
 - Changed: the task card of a Grid (circle, mark, priority, step bar, three forms, one to four cells, the form for one cell); NEW on both cards; the task card of the Ideas page's maps (no icon, the mark, aging without a filter); the tooltip of a cut or covered title; the opening's blink for tasks; the wait for the steps; a refused title back at its caret (mi-11); SPEC, DESIGN_TOKENS, seven deferred rows, the comparison map with four new scenes.

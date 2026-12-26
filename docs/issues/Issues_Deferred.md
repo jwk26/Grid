@@ -176,5 +176,5 @@ These are listed so future sessions do not re-open already handled carryovers.
 | `Issues_Phase_55.md` | mi-4 | Phase 67 Task 310: the unused Node urgency hook is gone; closed (user, 2026-12-26). |
 | `Issues_Phase_55.md` | mi-7 | Phase 67 Task 310: the cards and the dot draw again at midnight, when a deadline passes and on the return to the tab; closed (user, 2026-12-26). |
 | `Issues_Phase_57.md` | mi-7 | Phase 67 Task 310: an all-day deadline is urgent by its day and past at the end of it; closed (user, 2026-12-26). |
-| `Issues_Phase_20.md` | ISSUE-20-02 | Phase 67 Task 312: the task card is drawn by tokens of its own, as the final board has it; the other themes follow in their skin phases. |
-| `Issues_Phase_60.md` | mi-6 | Phase 67 Task 312: the `…` stands on the card's own ground; the priority no longer steps aside. |
+| `Issues_Phase_20.md` | ISSUE-20-02 | Phase 67 Task 312: the task card is drawn by tokens of its own, as the final board has it; the other themes follow in their skin phases; closed (user, 2026-12-26). |
+| `Issues_Phase_60.md` | mi-6 | Phase 67 Task 312: the `…` stands on the card's own ground; the priority no longer steps aside; closed (user, 2026-12-26). |

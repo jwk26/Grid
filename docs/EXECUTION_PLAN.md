@@ -2033,7 +2033,7 @@ Explorer before and after; the comparison tool on the 4 comparisons; the user's 
 
 **Commit message:** `feat(cards): the Grid's lines and the project card`.
 
-### Task 312: [ ] The task card
+### Task 312: [x] The task card
 
 **Files and actions:**
 - `src/components/grid/bit-card.tsx`, `grid-view.tsx` and tests: the circle that completes, the title, the
@@ -2111,6 +2111,10 @@ comparisons; the user's stage judgment.
 - `src/components/layout/grid-runtime.tsx` and tests: what a screen reader hears at each step, in the device
   language, by title and place (Phase 60 mi-18); the two move questions as alerts at `--grid-confirm-width`
   with the focus on 취소, which keep their words while they close (Phase 57 mi-9, Phase 60 mi-24, their part).
+- From this phase's ledger (user, 2026-12-26): a moved card neither shrinks at its origin nor grows in at its target,
+  since it is not new (mi-15); a card's stop is described by what the card says besides its title, a project's
+  progress and mark, a task's too (mi-16); no click follows a cancelled drag, so it neither completes nor opens a task
+  (mi-17).
 - Copy: Grid-29 to Grid-32, 공통-8, 공통-27. The words of the two questions and of the spoken steps, which the
   table lacks, are set at the stage.
 
