@@ -243,6 +243,16 @@ describe("DayColumn", () => {
     expect(unscheduleNodeMock).toHaveBeenCalledWith("node-1");
   });
 
+  it.each([1, 2])("opens a project of Home and takes its date away, with %i on the day", (count) => {
+    useDraggableMock.mockReturnValue({ attributes: {}, listeners: {}, setNodeRef: setNodeRefMock, transform: null, isDragging: false });
+    const items = ["캠핑", "여행"].slice(0, count).map((title) => createNode({ id: title, title, level: 0, parentId: null }));
+    render(<DayColumn date={new Date(2026, 3, 15)} isExpanded isToday={false} items={items} onExpand={vi.fn()} parentColorMap={new Map()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Open 캠핑" }));
+    expect(pushMock).toHaveBeenCalledWith("/grid/캠핑");
+    fireEvent.click(screen.getByRole("button", { name: "Unschedule 캠핑" }));
+    expect(unscheduleNodeMock).toHaveBeenCalledWith("캠핑");
+  });
+
   it("renders the single bit card as a draggable placed surface", () => {
     const bit = createBit({
       id: "bit-1",

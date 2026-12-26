@@ -18,8 +18,6 @@ export const motionDuration = {
 } as const;
 
 export const motionScale = {
-  nodeHover: 1.05,
-  nodeDrag: 1.1,
   taskToss: 1.05,
   overlayInitial: 0.95,
   creationInitial: 0.85,
@@ -34,24 +32,12 @@ export const motionDistance = {
   popupSlide: 16,
 } as const;
 
-export const motionZIndex = {
-  nodeHover: 40,
-  nodeDrag: 50,
-} as const;
-
 export const motionOpacity = {
   hidden: 0,
   visible: 1,
   sinkingExit: 0.5,
   dayColumnCollapsed: 0.7,
 } as const;
-
-const scaleSpring = {
-  type: "spring",
-  stiffness: 550,
-  damping: 30,
-  restSpeed: 10,
-} as const satisfies Transition;
 
 const creationSpring = {
   type: "spring",
@@ -90,7 +76,6 @@ const sidebarSlideSpring = {
 } as const satisfies Transition;
 
 export const motionSpring = {
-  scale: scaleSpring,
   creation: creationSpring,
   taskToss: taskTossSpring,
   gridSnap: gridSnapSpring,

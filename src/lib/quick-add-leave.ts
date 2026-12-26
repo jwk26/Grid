@@ -1,5 +1,7 @@
 import { BIT_TITLE_MAX_LENGTH, NODE_TITLE_MAX_LENGTH } from "@/lib/constants";
+import { getSessionController } from "@/lib/auth/session";
 import { getConnectionMonitor } from "@/lib/db/connection";
+import { showCreateFailed } from "@/lib/feedback/create-refusal";
 import { reportOfflineWrite } from "@/lib/feedback/offline-write";
 import { gridCell, type PageCell } from "@/lib/grid-stop";
 import { gridPage, rememberCell } from "@/stores/grid-focus-store";
@@ -63,4 +65,16 @@ export function endQuickAdd(): void {
   if (open.text === open.returned) return;
   const title = open.text.trim();
   if (title !== "" && !isQuickAddTooLong(open) && !getConnectionMonitor().isOffline()) make(open, title);
+}
+
+/**
+ * The Grid went under the field, its address unchanged: nothing is made. A project that became unavailable leaves
+ * the title to read in a toast; an account that is gone, which takes the whole app with it, leaves nothing.
+ */
+export function dropQuickAdd(): void {
+  const { open } = useQuickAddStore.getState();
+  if (open === null) return;
+  closeQuickAdd();
+  const title = open.text.trim();
+  if (title !== "" && getSessionController().getState().phase === "ready") showCreateFailed(title);
 }

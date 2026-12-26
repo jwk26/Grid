@@ -264,6 +264,20 @@
     max-width: min(var(--grid-confirm-width), calc(100% - 2rem));
   }
 
+  /* The two names in the question about a move, a long one cut. The heading would grow to their whole width. */
+  [data-part="title"][data-slot="move-title"] {
+    max-width: 100%;
+  }
+
+  [data-part="title"][data-slot="move-title"] > span {
+    display: inline-block;
+    max-width: var(--due-name-width);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+
   [data-surface="dialog"] [data-part="title"] {
     font-size: var(--dialog-title-size);
     line-height: var(--dialog-title-leading);
@@ -471,6 +485,7 @@
     width: var(--more-size);
     height: var(--more-size);
     border-radius: var(--more-radius);
+    background-color: var(--more-ground, transparent);
     color: hsl(var(--foreground));
     opacity: 0;
     pointer-events: none;
@@ -478,17 +493,30 @@
     transition: opacity 120ms ease-out;
   }
 
-  /* Today's Bit card has its text and priority where the `…` stands: while it shows, the priority steps
-     aside and the end of a title fades into the colour of the card under the pointer. Default's own Bit
-     card keeps that corner free, so both rules go with it (user, 2026-12-23; card family phase). */
-  [data-item-shell="bit"] > [data-part="more"]:not([data-pressed]) {
-    background-color: hsl(var(--accent));
-    box-shadow: -6px 0 6px hsl(var(--accent));
+  /* The end of a task's title that reaches the `…` fades into the card, not cut through a letter. */
+  [data-item-shell="bit"] > [data-part="more"]::before {
+    content: "";
+    position: absolute;
+    inset: 0 100% 0 auto;
+    width: var(--more-fade);
+    background: linear-gradient(to right, transparent, var(--more-ground));
+    pointer-events: none;
   }
 
-  [data-item-shell="bit"]:not([data-dragging]):is([data-hot], :has(:focus-visible), :has(> [data-part="more"][aria-busy]))
-    [data-triage-role="explorer-card-priority"] {
-    opacity: 0;
+  /* Without a deadline and a priority the title stands lower, half under it: no ground there, which would cut
+     the letters through, and the dots do not touch them. */
+  [data-slot="task-place"] > [data-item-shell]:not(:has([data-slot="task-marks"])) > [data-part="more"] {
+    --more-ground: transparent;
+  }
+
+  /* Under the pointer its square lets the letters show through. */
+  [data-slot="task-place"] > [data-item-shell]:not(:has([data-slot="task-marks"])) > [data-part="more"]:hover:not([data-pressed]) {
+    mix-blend-mode: multiply;
+  }
+
+  /* On the tinted cell of a project past its deadline, its ground has the tint too. */
+  [data-slot="project-card"][data-urgency="overdue"] ~ [data-part="more"]:not(:hover, [data-pressed]) {
+    background-image: linear-gradient(var(--more-tint, transparent) 0 0);
   }
 
   [data-item-shell][data-hot] > [data-part="more"],
@@ -1150,16 +1178,16 @@
      hot card (40) and the focus ring (43), under the revealed breadcrumb (45). */
   [data-part="quickadd"] {
     container: quickadd / inline-size;
-    --quickadd-cell-width: calc((100% - (var(--grid-cols) - 1) * var(--grid-gap)) / var(--grid-cols));
-    --quickadd-cell-height: calc((100% - (var(--grid-rows) - 1) * var(--grid-gap)) / var(--grid-rows));
+    --quickadd-cell-width: calc(100% / var(--grid-cols));
+    --quickadd-cell-height: calc(100% / var(--grid-rows));
     position: absolute;
     z-index: 44;
-    top: calc(var(--quickadd-y) * (var(--quickadd-cell-height) + var(--grid-gap)));
-    left: calc(var(--quickadd-x) * (var(--quickadd-cell-width) + var(--grid-gap)));
+    top: calc(var(--quickadd-y) * var(--quickadd-cell-height));
+    left: calc(var(--quickadd-x) * var(--quickadd-cell-width));
     display: flex;
     align-items: center;
     gap: var(--quickadd-gap);
-    width: calc(var(--quickadd-cells) * (var(--quickadd-cell-width) + var(--grid-gap)) - var(--grid-gap));
+    width: calc(var(--quickadd-cells) * var(--quickadd-cell-width));
     height: var(--quickadd-cell-height);
     padding: var(--quickadd-padding);
     border-radius: var(--quickadd-radius);
@@ -1184,9 +1212,25 @@
     font-weight: var(--quickadd-placeholder-weight);
   }
 
-  /* The text that has gone out at the left fades. */
+  /* The text fades at each end beyond which more of it lies. */
+  [data-part="quickadd"] > input:is([data-scrolled], [data-more]) {
+    --fade-left: 0px;
+    --fade-right: 0px;
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      black var(--fade-left),
+      black calc(100% - var(--fade-right)),
+      transparent 100%
+    );
+  }
+
   [data-part="quickadd"] > input[data-scrolled] {
-    mask-image: linear-gradient(to right, transparent 0, black min(var(--quickadd-fade), 25%));
+    --fade-left: min(var(--quickadd-fade), 25%);
+  }
+
+  [data-part="quickadd"] > input[data-more] {
+    --fade-right: min(var(--quickadd-fade), 25%);
   }
 
   [data-part="quickadd"] > kbd {
@@ -1498,6 +1542,651 @@
     stroke: hsl(var(--icon-paper));
   }
 
+  /* ── Project card (Task 311) ── as large as its cell on a Grid. The Ideas page's maps draw their own card with
+     the same drawing and the same mark. */
+  [data-slot="project-card"] {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+  }
+
+  [data-slot="project-card"]:is([data-hot], [data-dragging]) {
+    /* Over the cells beside it, under the focus ring (43) and the `…` (44). */
+    z-index: 40;
+  }
+
+  [data-slot="project-card-face"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--card-gap);
+    height: 100%;
+    padding: var(--card-padding);
+    transition: transform 160ms cubic-bezier(0.34, 1.3, 0.64, 1), filter 160ms ease-out;
+  }
+
+  [data-slot="project-card"][data-hot]:not([data-dragging]) > [data-slot="project-card-face"] {
+    transform: translateY(var(--card-lift));
+    filter: var(--card-lift-shadow);
+  }
+
+  /* On the card and not on its face, whose shadow would show through the tint. */
+  [data-slot="project-card"][data-urgency="overdue"] {
+    background-color: hsl(var(--urgency-overdue) / var(--due-tint));
+  }
+
+  /* ── A dragged card and its places (Task 313) ── The lifted card is paper with an edge; the tint of a project past
+     its deadline goes along on the face. */
+  [data-slot="project-card"][data-dragging] {
+    background: none;
+  }
+
+  [data-slot="project-card"][data-dragging] > [data-slot="project-card-face"] {
+    --dragged-tint: transparent;
+    background: linear-gradient(var(--dragged-tint) 0 0) hsl(var(--card));
+    box-shadow: var(--dragged-shadow, 0 0 0 var(--drag-edge) hsl(var(--foreground)), var(--drag-shadow));
+    transition: none;
+  }
+
+  [data-slot="project-card"][data-dragging][data-urgency="overdue"] > [data-slot="project-card-face"] {
+    --dragged-tint: hsl(var(--urgency-overdue) / var(--due-tint));
+  }
+
+  [data-slot="task-card"][data-dragging] > [data-slot="task-card-face"] {
+    box-shadow: var(--dragged-shadow, var(--drag-shadow));
+    transition: none;
+  }
+
+  /* Back over its own place by pointer it lies there: without its shadow, still paper with its edge, since it moves on
+     with the pointer inside that place. */
+  [data-drag-by="pointer"][data-drop="origin"] [data-dragging] > [data-slot="project-card-face"] {
+    --dragged-shadow: 0 0 0 var(--drag-edge) hsl(var(--foreground));
+  }
+
+  [data-drag-by="pointer"][data-drop="origin"] [data-dragging] > [data-slot="task-card-face"] {
+    --dragged-shadow: none;
+  }
+
+  /* By key it stands aside, so that the place under it can be seen; under reduced motion too. */
+  [data-drag-by="key"] [data-dragging] > :is([data-slot="project-card-face"], [data-slot="task-card-face"]) {
+    translate: var(--drag-key-x) var(--drag-key-y);
+  }
+
+  /* In the first row there is only the frame's padding above it, and its ring needs some of that. */
+  [data-drag-top] [data-dragging] > :is([data-slot="project-card-face"], [data-slot="task-card-face"]) {
+    --drag-key-y: var(--drag-key-y-top);
+  }
+
+  [data-slot="task-place"][data-refusing] > [data-item-shell] {
+    opacity: var(--no-drop-fade);
+  }
+
+  :is([data-slot="drag-places"], [data-slot="drag-notes"]) {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  [data-slot="drag-place"] {
+    position: absolute;
+  }
+
+  /* Over a hot card (40), under the lifted one (50). */
+  [data-slot="drag-notes"] > [data-slot="drag-place"] {
+    z-index: 41;
+  }
+
+  [data-slot="drag-place"] > * {
+    --task-height: var(--task-height-plain);
+    position: absolute;
+    inset: 0 1px 1px 0;
+  }
+
+  [data-slot="drag-place"] > [data-kind="bit"] {
+    inset: 0 auto 0 var(--task-margin);
+    width: calc(var(--task-cells) * 100cqw - 2 * var(--task-margin));
+    height: min(100%, var(--task-height));
+    margin-block: auto;
+    border-radius: var(--task-radius);
+  }
+
+  [data-slot="drag-place"] > [data-kind="bit"][data-steps] {
+    --task-height: var(--task-height-steps);
+  }
+
+  [data-slot="drag-place"] > [data-kind="bit"][data-cells="1"] {
+    left: var(--task-one-margin);
+    width: calc(100cqw - 2 * var(--task-one-margin));
+  }
+
+  [data-slot="drag-place"] > [data-part="origin"] {
+    background-color: var(--drag-origin);
+  }
+
+  [data-slot="drag-place"] > [data-part="drop"] {
+    border: var(--drop-edge);
+    background-color: var(--drop-bg);
+  }
+
+  [data-slot="drag-place"] > [data-part="no-drop"] {
+    border: 1.5px dashed hsl(var(--no-drop-line));
+    background-image: repeating-linear-gradient(135deg, transparent 0 7px, var(--no-drop-hatch) 7px 8px);
+  }
+
+  /* The words, over the cards but under the lifted one (50), which is what the hand holds; the keys over it. */
+  :is([data-part="drop-word"], [data-slot="drag-keys"]) {
+    position: absolute;
+    z-index: 51;
+    display: flex;
+    align-items: center;
+    width: max-content;
+    white-space: nowrap;
+  }
+
+  [data-part="drop-word"] {
+    z-index: 49;
+    height: var(--drop-word-height);
+    padding: var(--drop-word-padding);
+    border: var(--selection-edge-width) solid hsl(var(--selection-edge));
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--selection-bg));
+    color: hsl(var(--selection-fg));
+    font-size: var(--drop-word-size);
+    font-weight: var(--drop-word-weight);
+    box-shadow: var(--drop-word-shadow);
+  }
+
+  [data-part="drop-word"][data-refusing] {
+    background-color: hsl(var(--foreground));
+    color: hsl(var(--background));
+  }
+
+  /* Its point, at the middle of what it speaks of. */
+  [data-part="drop-word"]::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: clamp(8px, calc(var(--point-x) - 7px), calc(100% - 20px));
+    width: var(--drop-word-point-width);
+    height: var(--drop-word-point-height);
+    background-color: hsl(var(--foreground));
+    clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  }
+
+  [data-part="drop-word"][data-above]::before {
+    top: 100%;
+    bottom: auto;
+    rotate: 180deg;
+  }
+
+  [data-slot="drag-keys"] {
+    gap: var(--drag-keys-gap);
+    height: var(--drag-keys-height);
+    padding: var(--drag-keys-padding);
+    border: var(--selection-edge-width) solid hsl(var(--foreground));
+    border-radius: var(--task-radius);
+    background-color: hsl(var(--background));
+    color: hsl(var(--muted-foreground));
+    font-size: var(--drag-keys-size);
+    box-shadow: var(--drag-keys-shadow);
+  }
+
+  [data-slot="drag-keys"] > b {
+    font-weight: var(--card-title-weight);
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="project-card"][data-dragging] > [data-slot="project-card-face"] {
+      border: 1px solid CanvasText;
+    }
+
+    [data-slot="drag-place"] > [data-part="origin"] {
+      border: 1px dotted GrayText;
+    }
+
+    [data-slot="drag-place"] > [data-part="drop"] {
+      border: 3px dashed Highlight;
+    }
+
+    [data-slot="drag-place"] > [data-part="no-drop"] {
+      border: 2px dashed GrayText;
+    }
+  }
+
+  [data-slot="project-card"][data-blink] > [data-slot="project-card-face"] {
+    animation: card-blink 900ms ease 2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="project-card"]:is([data-blink], [data-hot], [data-dragging], :not([data-hot])) > [data-slot="project-card-face"] {
+      animation: none;
+      transform: none;
+      transition: none;
+    }
+  }
+
+  /* In a low cell the drawing gives way, never the text; before it only the space under the title does. */
+  [data-slot="project-card-drawing"] {
+    position: relative;
+    flex: 0 1 var(--card-icon-size);
+    min-height: 0;
+    aspect-ratio: 1;
+  }
+
+  [data-slot="project-card-drawing"] > [data-slot="project-icon"] {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Its box may be a little lower than its line; only its ends are cut. */
+  [data-slot="project-card-face"] > [data-triage-role="explorer-card-title"] {
+    flex: 0 1000 var(--card-title-leading);
+    max-width: 100%;
+    min-height: var(--card-title-min-height);
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: hsl(var(--body-fg));
+    font-size: var(--card-title-size);
+    line-height: var(--card-title-leading);
+    font-weight: var(--card-title-weight);
+  }
+
+  [data-slot="project-card-face"] > [data-triage-role="explorer-card-progress"] {
+    flex: none;
+    color: hsl(var(--muted-foreground));
+    font-size: var(--card-progress-size);
+    line-height: var(--card-progress-size);
+    font-weight: var(--card-progress-weight);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* This mode draws a ground behind each line of text, and this one's would cover the foot of the title's. */
+  @media (forced-colors: active) {
+    [data-slot="project-card-face"] > [data-triage-role="explorer-card-progress"] {
+      forced-color-adjust: none;
+      color: CanvasText;
+    }
+  }
+
+  [data-slot="project-card-drawing"] > [data-part="check"] {
+    position: absolute;
+    bottom: var(--card-check-bottom);
+    left: var(--card-check-left);
+    display: grid;
+    place-items: center;
+    width: var(--card-check-size);
+    height: var(--card-check-size);
+    border: 1px solid hsl(var(--foreground));
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--success-fill));
+  }
+
+  [data-slot="project-card-drawing"] > [data-part="check"] > svg {
+    width: var(--card-check-icon-size);
+    height: var(--card-check-icon-size);
+    stroke-width: 3.5;
+  }
+
+  /* ── Task card (Task 312) ── whole cells wide less its margins (`cell-span.ts`), as high as its content, in the
+     middle of its first cell. Its shell is as large as the card, for the ring, the `…` and the menu. */
+  [data-slot="task-place"] {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+
+  [data-slot="task-place"] > [data-item-shell] {
+    --task-height: var(--task-height-plain);
+    --more-ground: hsl(var(--card));
+    flex: none;
+    width: calc(var(--task-cells) * 100cqw - 2 * var(--task-margin));
+    height: min(100%, var(--task-height));
+    margin-inline: var(--task-margin);
+  }
+
+  [data-slot="task-place"][data-cells="1"] > [data-item-shell] {
+    width: calc(100cqw - 2 * var(--task-one-margin));
+    margin-inline: var(--task-one-margin);
+  }
+
+  [data-slot="task-place"] > [data-item-shell]:has([data-slot="task-steps"]) {
+    --task-height: var(--task-height-steps);
+  }
+
+  [data-slot="task-card"] {
+    position: relative;
+    z-index: 10;
+    height: 100%;
+    border-radius: var(--task-radius);
+  }
+
+  [data-slot="task-card"]:is([data-hot], [data-dragging]) {
+    /* Over the cells beside it, under the focus ring (43) and the `…` (44). */
+    z-index: 40;
+  }
+
+  /* The focus ring runs around NEW's edge, not through its word. */
+  [data-slot="task-card"][data-new]:focus-visible {
+    z-index: 44;
+  }
+
+  /* The place to press reaches the edges of the cells that the card covers: a press there is the card's. */
+  [data-slot="task-card"]::before {
+    content: "";
+    position: absolute;
+    inset: calc((100% - 100cqh) / 2) calc(-1 * var(--task-margin));
+  }
+
+  [data-slot="task-card-face"] {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--task-gap);
+    height: 100%;
+    padding: var(--task-padding-block) var(--task-padding-right) var(--task-padding-block) var(--task-padding-left);
+    border: 1px solid hsl(var(--foreground));
+    border-radius: var(--task-radius);
+    background-color: hsl(var(--card));
+    color: hsl(var(--foreground));
+    text-align: left;
+    transition: transform 160ms cubic-bezier(0.34, 1.3, 0.64, 1), filter 160ms ease-out;
+  }
+
+  [data-slot="task-card"][data-hot]:not([data-dragging]) > [data-slot="task-card-face"] {
+    transform: translateY(var(--card-lift));
+    filter: var(--card-lift-shadow);
+  }
+
+  [data-slot="task-card"][data-blink] > [data-slot="task-card-face"] {
+    animation: card-blink 900ms ease 2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="task-card"]:is([data-blink], [data-hot], [data-dragging], :not([data-hot])) > [data-slot="task-card-face"] {
+      animation: none;
+      transform: none;
+      transition: none;
+    }
+  }
+
+  [data-slot="task-card-face"] > [data-part="check"] {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--task-check-size);
+    height: var(--task-check-size);
+    border: 1px solid hsl(var(--foreground));
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--card));
+    cursor: pointer;
+  }
+
+  /* A few pixels more to press: a miss would open the window. */
+  [data-slot="task-card-face"] > [data-part="check"]::before {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+
+  [data-slot="task-card-face"] > [data-part="check"] > svg {
+    width: var(--task-check-icon-size);
+    height: var(--task-check-icon-size);
+    stroke-width: 3;
+    visibility: hidden;
+  }
+
+  [data-slot="task-card-face"] > [data-part="check"][data-checked] {
+    background-color: hsl(var(--success-fill));
+  }
+
+  [data-slot="task-card-face"] > [data-part="check"][data-checked] > svg {
+    visibility: visible;
+  }
+
+  [data-slot="task-text"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-gap);
+    min-width: 0;
+  }
+
+  [data-slot="task-text"] > [data-triage-role="explorer-card-title"] {
+    min-width: 0;
+    overflow-x: clip;
+    font-size: var(--task-title-size);
+    line-height: var(--task-title-leading);
+    font-weight: var(--card-title-weight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot="task-card"][data-done] [data-triage-role="explorer-card-title"] {
+    color: hsl(var(--muted-foreground));
+    text-decoration: line-through;
+  }
+
+  [data-slot="task-marks"] {
+    display: flex;
+    align-items: center;
+    gap: var(--task-mark-gap);
+  }
+
+  [data-slot="task-marks"] > * {
+    flex: none;
+  }
+
+  [data-slot="task-marks"] > [data-part="due"] {
+    position: static;
+  }
+
+  [data-slot="task-marks"] [data-form="word"] {
+    display: var(--task-priority-word);
+  }
+
+  [data-slot="task-marks"] [data-form="letter"] {
+    display: var(--task-priority-letter);
+  }
+
+  [data-slot="task-steps"] {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: var(--task-steps-gap);
+    margin-top: 5px;
+  }
+
+  [data-slot="task-bar"] {
+    flex: 1;
+    min-width: 0;
+    height: var(--task-bar-height);
+    overflow: hidden;
+    border: 1px solid hsl(var(--foreground));
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--card));
+  }
+
+  [data-slot="task-bar"] > i {
+    display: block;
+    height: 100%;
+    background-color: hsl(var(--success-fill));
+    box-shadow: 1px 0 0 hsl(var(--foreground));
+  }
+
+  [data-slot="task-count"] {
+    flex: none;
+    color: hsl(var(--muted-foreground));
+    font-size: var(--task-count-size);
+    line-height: var(--task-small-leading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* In one cell (user, 2026-12-26): the marks begin under the circle, and a priority without room takes the next line. */
+  [data-cells="1"] [data-slot="task-card"]::before {
+    inset-inline: calc(-1 * var(--task-one-margin));
+  }
+
+  [data-cells="1"] [data-slot="task-card-face"] {
+    grid-template-rows: none;
+    align-content: center;
+    column-gap: var(--task-one-gap);
+    row-gap: 2px;
+    padding: 3px var(--task-one-padding);
+  }
+
+  [data-cells="1"] [data-slot="task-text"] {
+    display: contents;
+  }
+
+  [data-cells="1"] [data-slot="task-marks"] {
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 2px var(--task-one-mark-gap);
+  }
+
+  [data-cells="1"] [data-slot="task-steps"] {
+    --task-steps-gap: 5px;
+    margin-top: 1px;
+  }
+
+  /* Aging: a grey edge and circle, then dashed ones; the text keeps its contrast, and no line of the Grid shows through. */
+  [data-slot="task-card"][data-aging] > [data-slot="task-card-face"],
+  [data-slot="task-card"][data-aging] [data-part="check"] {
+    border-color: hsl(var(--task-aging-line));
+  }
+
+  [data-slot="task-card"][data-aging] [data-part="check"] {
+    background: none;
+  }
+
+  [data-slot="task-card"][data-aging="stagnant"] > [data-slot="task-card-face"],
+  [data-slot="task-card"][data-aging="stagnant"] [data-part="check"] {
+    border-color: hsl(var(--task-stagnant-line));
+  }
+
+  [data-slot="task-card"][data-aging="stagnant"] > [data-slot="task-card-face"] {
+    background-color: hsl(var(--task-stagnant-face));
+  }
+
+  [data-slot="task-card"][data-aging="stagnant"] ~ [data-part="more"] {
+    --more-ground: hsl(var(--task-stagnant-face));
+  }
+
+  [data-slot="task-card"][data-aging="neglected"] > [data-slot="task-card-face"],
+  [data-slot="task-card"][data-aging="neglected"] [data-part="check"] {
+    border-style: dashed;
+  }
+
+  [data-slot="task-card"][data-aging="neglected"] > [data-slot="task-card-face"] {
+    background-color: var(--card-ground);
+  }
+
+  [data-slot="task-card"][data-aging="neglected"] ~ [data-part="more"] {
+    --more-ground: var(--card-ground);
+  }
+
+  /* This mode repaints the fills that say how much is done. */
+  @media (forced-colors: active) {
+    [data-slot="task-bar"] > i,
+    [data-slot="task-card-face"] > [data-part="check"][data-checked] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    /* This mode's ground behind the letters would cover the box's own edge. */
+    [data-slot="task-marks"] > [data-part="tag"] {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      color: CanvasText;
+    }
+  }
+
+  /* ── Deadline mark (Task 311) ── a plain date, or a pill in the colour of its urgency. */
+  [data-part="due"] {
+    position: absolute;
+    top: var(--due-mark-top);
+    left: var(--due-mark-left);
+    display: inline-flex;
+    align-items: center;
+    height: var(--due-mark-height);
+    color: hsl(var(--muted-foreground));
+    font-size: var(--due-mark-size);
+    line-height: var(--due-mark-size);
+    font-weight: var(--due-mark-weight);
+    letter-spacing: var(--due-mark-spacing);
+    white-space: nowrap;
+  }
+
+  [data-part="due"][data-urgency] {
+    padding: 0 var(--due-mark-padding);
+    border: 1px solid hsl(var(--foreground));
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--due-mark-bg));
+    color: hsl(var(--foreground));
+    font-weight: var(--due-mark-urgent-weight);
+  }
+
+  [data-part="due"][data-urgency="near"] {
+    --due-mark-bg: var(--urgency-near);
+  }
+
+  [data-part="due"][data-urgency="soon"] {
+    --due-mark-bg: var(--urgency-soon);
+  }
+
+  [data-part="due"][data-urgency="overdue"] {
+    --due-mark-bg: var(--urgency-overdue);
+  }
+
+  /* The Ideas page's card has its NEW in that corner. */
+  [data-triage-role="explorer-card-node"][data-newly-placed] > [data-part="due"] {
+    right: var(--due-mark-left);
+    left: auto;
+  }
+
+  [data-triage-role="explorer-card-icon-slot"] > [data-slot="project-icon"] {
+    flex: none;
+    width: var(--grid-node-icon-size);
+    height: var(--grid-node-icon-size);
+  }
+
+  /* Finished: the face in the success colour. */
+  :where([data-done]) [data-slot="project-icon"] [data-face="color"] {
+    fill: hsl(var(--success-fill));
+  }
+
+  /* Aging: a grey drawing, then a dotted one. */
+  :where([data-aging="stagnant"]) [data-slot="project-icon"] {
+    color: hsl(var(--aging-stagnant-line));
+  }
+
+  :where([data-aging="stagnant"]) [data-slot="project-icon"] [data-face="color"] {
+    fill: hsl(var(--aging-stagnant-face));
+  }
+
+  :where([data-aging="stagnant"]) [data-slot="project-icon"] [data-face="dark"] {
+    fill: hsl(var(--aging-stagnant-dark));
+  }
+
+  :where([data-aging="neglected"]) [data-slot="project-icon"] {
+    color: hsl(var(--aging-neglected-line));
+    stroke-dasharray: var(--aging-neglected-dash);
+  }
+
+  :where([data-aging="neglected"]) [data-slot="project-icon"] :is([data-face="color"], [data-face="paper"], [data-face="dark"]) {
+    fill: none;
+  }
+
+  :where([data-aging="neglected"]) [data-slot="project-icon"] [data-line="paper"] {
+    stroke: currentColor;
+  }
+
   /* ── Create window (Task 303) ── the head and the foot stay; the fields between them scroll. */
   [data-slot="item-window"][data-surface="dialog"] {
     display: flex;
@@ -1790,7 +2479,7 @@
 
   [data-part="due-question"] dt {
     min-width: 0;
-    color: hsl(var(--muted-foreground));
+    color: hsl(var(--body-fg));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1806,9 +2495,20 @@
     flex: none;
   }
 
+  /* A long name is cut in the sentences too, with what follows it on the same line. */
+  [data-part="due-question"] > p > strong {
+    display: inline-block;
+    max-width: var(--due-name-width);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+
+  /* Its date of today steps back as a past value: the one after the arrow is what the button makes of it. */
   [data-part="due-question"] [data-kind="parent"] > dd {
-    text-decoration: underline dashed 1px;
-    text-underline-offset: 3px;
+    color: hsl(var(--past-value));
+    font-weight: var(--body-weight);
   }
 
   [data-part="tag"] {
@@ -1826,6 +2526,84 @@
     font-size: var(--item-enter-size);
     line-height: var(--radio-leading);
     font-weight: var(--seg-weight);
+  }
+
+  [data-slot="task-marks"] > [data-part="tag"] {
+    display: inline-block;
+    height: auto;
+    margin: 0;
+    padding: 0 var(--task-priority-padding);
+    border-color: hsl(var(--border));
+    border-radius: var(--task-priority-radius);
+    background: none;
+    color: hsl(var(--foreground));
+    font-size: var(--task-priority-size);
+    line-height: var(--task-small-leading);
+    font-weight: var(--due-mark-urgent-weight);
+    letter-spacing: var(--tag-tracking);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* ── NEW (Task 312) ── over the edge of a task's card, in the corner of a project's. */
+  [data-part="tag"][data-kind="new"] {
+    position: absolute;
+    top: var(--new-top);
+    left: var(--new-left);
+    gap: var(--new-gap);
+    height: var(--new-height);
+    margin: 0;
+    padding: var(--new-padding-word);
+    border-color: hsl(var(--foreground));
+    background-color: hsl(var(--success-fill));
+    color: hsl(var(--foreground));
+    font-size: var(--due-mark-size);
+    line-height: var(--due-mark-size);
+    font-weight: var(--new-weight);
+    letter-spacing: var(--tag-tracking);
+  }
+
+  [data-part="tag"][data-kind="new"]::before {
+    content: "";
+    width: var(--new-dot-size);
+    height: var(--new-dot-size);
+    border-radius: var(--pill-radius);
+    background-color: currentColor;
+  }
+
+  [data-slot="task-card-face"] > [data-kind="new"] {
+    top: -1px;
+    left: var(--task-new-left);
+    transform: translateY(-50%);
+  }
+
+  /* The mark keeps its corner: beside one, NEW stands at the right, a little smaller, and in a small cell it is
+     its dot alone (user, 2026-12-26). */
+  [data-slot="project-card"]:has([data-part="due"]) [data-part="tag"][data-kind="new"] {
+    top: calc(var(--due-mark-top) + (var(--due-mark-height) - var(--new-beside-height)) / 2);
+    right: var(--new-beside-right);
+    left: auto;
+    gap: var(--new-beside-gap);
+    height: var(--new-beside-height);
+    padding: var(--new-beside-padding);
+    font-size: var(--new-beside-size);
+    line-height: var(--new-beside-size);
+  }
+
+  [data-slot="project-card"]:has([data-part="due"]) [data-part="tag"][data-kind="new"]::before {
+    display: var(--new-beside-dot);
+    width: var(--new-beside-dot-size);
+    height: var(--new-beside-dot-size);
+  }
+
+  [data-slot="project-card"]:has([data-part="due"]) [data-part="tag"][data-kind="new"] > span {
+    display: var(--new-beside-word);
+  }
+
+  /* There the `…` lies over NEW in the full form too. */
+  [data-slot="project-card"][data-new] ~ [data-part="more"] {
+    --more-ground: var(--card-ground);
+    --more-tint: hsl(var(--urgency-overdue) / var(--due-tint));
   }
 
   [data-slot="item-parent"] > strong {
@@ -1925,13 +2703,13 @@
     line-height: var(--item-count-leading);
   }
 
-  [data-slot="item-keys"] > span {
+  :is([data-slot="item-keys"], [data-slot="drag-keys"]) > span {
     display: inline-flex;
     align-items: center;
     gap: var(--item-key-gap);
   }
 
-  [data-slot="item-keys"] kbd {
+  :is([data-slot="item-keys"], [data-slot="drag-keys"]) kbd {
     min-width: 20px;
     height: var(--item-key-height);
     padding: var(--item-key-padding);

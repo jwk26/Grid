@@ -176,9 +176,9 @@ into the token table below.
    existing names keep their existing roles rather than the ones the token
    inventory proposed for them: `--primary` stays the default action colour
    (the Default Enter button: ink fill); `--accent` stays the neutral hover
-   surface; `--urgency-1/2/3` stay as they are until the card family phase
-   (Phase 67) replaces the three levels with two (near, soon) and overdue
-   (user, 2026-12-14, (A)).
+   surface; `--urgency-1/2/3` stayed as they were until the card family phase
+   (Phase 67, Task 310) replaced the three levels with two (near, soon) and
+   overdue (user, 2026-12-14, (A)).
 2. **Format and place.** A value is written in the form its consumers read
    (colour variables are raw HSL channels read through `hsl()`, as
    [CSS Variables](#css-variables) says). Role tokens live in the theme
@@ -212,7 +212,7 @@ into the token table below.
 
 **Parts (Task 281).** The tier-1 parts' look lives in `src/app/parts.css`, keyed by the fixed slots below and reading only these tokens; the components carry slots, not look classes. The focus ring of every part is an outline of `--focus-ring-width` in `--ring`, offset by `--focus-ring-gap`, so the gap shows the surface really behind the part and forced-colours mode keeps the ring; `--focus-ring-gap-color` stays unread (the board draws the same picture as two box-shadows on white). A field has no hover look (the board draws none). Dialogs carry `data-surface="dialog"` with `data-kind` (`create`, `account`; none for the rest); confirms `data-surface="alert"` with `data-tone` (`stop` for what cannot be undone, `caution` for what can, such as Move to Trash, `note`); a caller that uses the alert primitive as a window (the account and backup dialogs' main steps) asks for the dialog surface, step by step. A title is `data-part="title"` and the close `data-part="close"` (the create window's quiet 30px square; the board's account dialog draws a round 36px one, left to the account phase). The tooltip is `data-surface="balloon"` whose `data-tail` follows the side Radix actually placed it on. The popover and the veils have no fixed slot and read their tokens through utility classes; the popover keeps the menu's radius (8px) where the board's date picker draws 10px (Task 279 table: the popover is the menu's surface; Task 282 owns the date picker). A `danger` button is red text and edge, filled red inside `[data-surface="alert"]` (the board's confirms). The button keeps today's `data-size` attribute so an icon-only (`icon*`) button is square; `ghost` buttons stay outside the part with today's classes until their screens are redrawn (the date picker, Task 282; the Calendar header; the Inbox inline actions).
 
-**Parts (Task 282).** The menu is `data-surface="menu"` (white, ink edge, `--menu-radius`, `--menu-shadow`, at least `--menu-width` with two rows or more, `--menu-width-one-row` with one; user, 2026-12-20, Q4 C); a row is `data-part="item"`, hot on the pointer or the keyboard (Radix's `data-highlighted`) on `--accent`, the keyboard's row with the focus ring at its own edge as well (user, 2026-12-23, Task 288), told from the pointer's by `data-pointing` on the menu, which the last pointer move sets and the next key clears; a danger row `data-variant="danger"` (red text and icon, `--menu-danger-hot-bg` when hot); a row shown but unavailable is `data-dim` (label and icon at `--disabled-opacity` drawn by colour, focusable, runs nothing) with an optional `data-part="reason"` line under the label, in the reason part's one type (`--reason-text-*`, 12px; the board's 11px menu reason not taken: user, 2026-12-20, Q3 A); a disabled row is Radix's `data-disabled`. The board's key chips (↵, ⌫) and an icon on every row come with the menus phase. The toast is the toast part inside `sonner`'s stack (§Feedback Status Surfaces, `toast` role): the ink surface, `--toast-max-width` wide at most (the stack is as wide), the kind in the icon colour (✓ `--status-success-on-ink`, `!` and `wifi-off` `--status-warning-on-ink`, any icon under `data-tone="fail"` `--status-error-on-ink`), the close a 14px × at 0.7 strength with the `--focus-ring-inverse` ring. In a folded stack the back toasts show their surface at the front toast's height and no content, as `sonner`'s styled toasts did, each cut to the front one's width from Task 285 ("The folded stack" below); a focused toast takes the parts' outline. The board's success close, its lime Undo button and its trash icon came with the menus phase (Task 285); a restore toast keeps the ✓ until the Trash phase, which draws `toast/restored`; the dialog close rule reaches only `[data-surface="dialog"]` and `[data-surface="alert"]`. The loader is `data-part="loading"` (the `status-icon` loader glyph): `--loader-cycle`; inline loaders keep `--muted-foreground` (`DP-FB-01` FB-1, FB-2) and their hosts' sizes (inside a part button too), a loading surface's (`data-kind="loading"`: the loading screen, the restoring screen) takes `--loader-color` (ink), and the loading screen's `--loader-size` and `--loader-stroke-width` (user, 2026-12-20, Task 282 Q2 A); its order on the loading screen (title above the loader) stays for the state screens phase. The date picker has no part name in the vocabulary: its day cell is `data-slot="calendar-day"` with `data-selected` (`--selection-bg`, the ink inset edge, weight 800), `data-today` (the ink inset edge, weight 800), `data-dim` (a day outside the month, `--day-outside-fg`) and `data-disabled`; a selected day outside the month keeps the selected colours; its deadline pills are `data-slot="deadline-pill"` (a `--border` edge and `--muted-foreground` text at rest, `--selection-bg` with the ink edge when `data-selected`, ringed while their popover is open), its icon buttons `data-slot="deadline-icon"` quiet round buttons (Clear deadline, `data-variant="danger"`, turns red when hot, as before), its month arrows `data-slot="calendar-nav"` quiet squares; its popovers take `--date-picker-radius` (10px; the menu keeps 8px; user, 2026-12-20, Task 282 Q5 A). Its caption, weekday heads and day names come from the Task 280 formatter in the screen language (the weekday heads in the date picker's own lighter type, `--date-weekday-*`; the Calendar screen keeps `--weekday-head-*`: user, 2026-12-20, Task 282 Q6 B); the "Week" pill and the screen-reader names without a 확정 stay English (the button's action and label are the task window phase's: user, 2026-12-20, Task 282 Q1 A). The scroll part is `data-part="scroll"` (its thumb `--border`, shown on hover as Radix does; the board's "아래에 더 있어요" cue under a long list belongs to the task window phase).
+**Parts (Task 282).** The menu is `data-surface="menu"` (white, ink edge, `--menu-radius`, `--menu-shadow`, at least `--menu-width` with two rows or more, `--menu-width-one-row` with one; user, 2026-12-20, Q4 C); a row is `data-part="item"`, hot on the pointer or the keyboard (Radix's `data-highlighted`) on `--accent`, the keyboard's row with the focus ring at its own edge as well (user, 2026-12-23, Task 288), told from the pointer's by `data-pointing` on the menu, which the last pointer move sets and the next key clears; a danger row `data-variant="danger"` (red text and icon, `--menu-danger-hot-bg` when hot); a row shown but unavailable is `data-dim` (label and icon at `--disabled-opacity` drawn by colour, focusable, runs nothing) with an optional `data-part="reason"` line under the label, in the reason part's one type (`--reason-text-*`, 12px; the board's 11px menu reason not taken: user, 2026-12-20, Q3 A); a disabled row is Radix's `data-disabled`. The board's key chips (↵, ⌫) and an icon on every row come with the menus phase. The toast is the toast part inside `sonner`'s stack (§Feedback Status Surfaces, `toast` role): the ink surface, `--toast-max-width` wide at most (the stack is as wide), the kind in the icon colour (✓ `--status-success-on-ink`, `!` and `wifi-off` `--status-warning-on-ink`, any icon under `data-tone="fail"` `--status-error-on-ink`), the close a 14px × at 0.7 strength with the `--focus-ring-inverse` ring. The stack is never folded from Task 314 ("The stack is never folded" below); a focused toast takes the parts' outline. The board's success close, its lime Undo button and its trash icon came with the menus phase (Task 285); a restore toast keeps the ✓ until the Trash phase, which draws `toast/restored`; the dialog close rule reaches only `[data-surface="dialog"]` and `[data-surface="alert"]`. The loader is `data-part="loading"` (the `status-icon` loader glyph): `--loader-cycle`; inline loaders keep `--muted-foreground` (`DP-FB-01` FB-1, FB-2) and their hosts' sizes (inside a part button too), a loading surface's (`data-kind="loading"`: the loading screen, the restoring screen) takes `--loader-color` (ink), and the loading screen's `--loader-size` and `--loader-stroke-width` (user, 2026-12-20, Task 282 Q2 A); its order on the loading screen (title above the loader) stays for the state screens phase. The date picker has no part name in the vocabulary: its day cell is `data-slot="calendar-day"` with `data-selected` (`--selection-bg`, the ink inset edge, weight 800), `data-today` (the ink inset edge, weight 800), `data-dim` (a day outside the month, `--day-outside-fg`) and `data-disabled`; a selected day outside the month keeps the selected colours; its deadline pills are `data-slot="deadline-pill"` (a `--border` edge and `--muted-foreground` text at rest, `--selection-bg` with the ink edge when `data-selected`, ringed while their popover is open), its icon buttons `data-slot="deadline-icon"` quiet round buttons (Clear deadline, `data-variant="danger"`, turns red when hot, as before), its month arrows `data-slot="calendar-nav"` quiet squares; its popovers take `--date-picker-radius` (10px; the menu keeps 8px; user, 2026-12-20, Task 282 Q5 A). Its caption, weekday heads and day names come from the Task 280 formatter in the screen language (the weekday heads in the date picker's own lighter type, `--date-weekday-*`; the Calendar screen keeps `--weekday-head-*`: user, 2026-12-20, Task 282 Q6 B); the "Week" pill and the screen-reader names without a 확정 stay English (the button's action and label are the task window phase's: user, 2026-12-20, Task 282 Q1 A). The scroll part is `data-part="scroll"` (its thumb `--border`, shown on hover as Radix does; the board's "아래에 더 있어요" cue under a long list belongs to the task window phase).
 
 **Parts (Phase 60, menus and Grid keyboard).** Phase 60 completes the menu
 and the toast and gives the card and the empty cell their menu entry and
@@ -255,13 +255,10 @@ probe), as Task 282 did; nothing here is guessed ahead of the measurement.
   reduced motion (mockup DECISION "Inbox changes to main"; probes
   `toast/trash-one`, `toast/trash-many`, `toast/undoing`). A toast that only
   informs keeps its close and no timer.
-- **The folded stack** (Phase 57 mi-10; user, 2026-12-22, Task 285, on a
-  rendered stack, since the board draws none): the back toasts are as wide as
-  the front one, whatever their own text, and show only the toast surface
-  (`--toast-surface`) at the front one's height, with no content; `sonner` then
-  draws each step back 5 % smaller, so the edges step in evenly. The box is
-  cut, not the toast inside it, so each opens at its own width and height. A
-  stack that holds focus stays open.
+- **The stack is never folded** (user, 2026-12-26, Task 314; in place of the folded stack
+  of Task 285): every toast shows its whole text and its buttons, at its own width, the newest
+  first (one that is renewed keeps its place), at most three. There is no exception, a drag included, which makes the stack
+  translucent as it does today.
 - **Confirms:** Delete permanently and Empty Trash use the alert part
   (`data-tone="stop"`, the danger button filled red, focus on Cancel, the words for
   what goes at weight 700 in the body's own colour, which the board does not draw
@@ -404,25 +401,31 @@ nothing is guessed ahead of the measurement.
   width until its phase.
 - **The deadline mark:** `data-part="due"` with `data-urgency` `near`, `soon` or `overdue`,
   none for a plain date; a pill when it has one (probes `grid/home`, `grid/project`). A
-  project past its deadline also tints its cell. `--urgency-1`, `-2` and `-3` give way to
-  `--urgency-near`, `--urgency-soon` and `--urgency-overdue`, read by the Calendar's dot as
-  well, and go with the task card's redraw, their last reader, together with the three
-  endless blink animations.
+  project past its deadline also tints its cell. Its colours are `--urgency-near`,
+  `--urgency-soon` and `--urgency-overdue`, read by the Calendar's dot as well, in place of
+  the former `--urgency-1`, `-2` and `-3` (Task 310).
 - **The project card:** the icon with its face in the project's colour (`data-c`), the
   title, the progress, and the mark at the top left; complete (`data-done`): the face in
   the success colour with the check at its corner (probe `grid/project`). The pointer lifts
   it 2px with a shadow, without scaling.
 - **The task card:** `data-part="check"` with `data-checked` for the circle, the title, the
-  mark, the priority as `data-part="tag"`, the step bar with its count; whole cells wide
-  less the board's margins, its height by its content (probes `grid/project`,
-  `grid/project-newly`).
+  mark, the priority as `data-part="tag"` with `data-kind="priority"`, the step bar with its
+  count; whole cells wide less the board's margins, 62px high, 78px with steps (probes
+  `grid/project`, `grid/project-newly`). It lifts like the project card. The place to press
+  reaches the edges of the cells it covers; the ring, the `…` and the menu keep to the card.
+  The `…` stands on the card's own ground.
+- **A task card of one cell** (user, 2026-12-26; the board draws none with a long mark): smaller
+  margins, the marks from the card's left edge, under the circle, and a priority that has no
+  room beside the deadline on the next line. Nothing is left out.
 - **Aging:** `data-aging` `stagnant` or `neglected` on the card, drawn by tokens for the
   drawing's face and lines and for a task's edge and circle (grey, then dotted), never by a
   filter over the card, so the text keeps its contrast (probe `grid/project-aging-due`,
-  whose cards with a deadline do not fade in `main`). `--aging-*-filter` and
-  `--aging-dust-opacity` go.
-- **NEW:** `data-new` on the card and `data-part="tag"` with `data-kind="new"` (probe
-  `grid/project-newly`).
+  whose cards with a deadline do not fade in `main`). A neglected task's card has the Grid's
+  colour behind it, where the board lets the lines run through its title (user, 2026-12-26).
+- **NEW:** `data-new` on the card and `data-part="tag"` with `data-kind="new"`, over the top
+  edge of a task's card and in the top left corner of a project's (probe
+  `grid/project-newly`). On a project with a deadline, whose mark keeps the left corner, NEW
+  stands at the top right, a little smaller, and in a cell under 74px it is its dot alone (user, 2026-12-26).
 - **Small steps** of the cards by the cell's own size (container queries): under 84px of
   width or 90px of height, under 56px or 72px (probes `grid/home-w1440`, `-w1152`,
   `grid/project-w1440`, `-w1152`; the second step `grid/home/w1024`, `grid/project/w1024`,
@@ -493,7 +496,7 @@ fails its minimum, so no contrast exception is recorded.
 | 8 | Toolbar button height (20) | 30 ideas small, 34 trash toolbar and sort, 36 dialog buttons, 38 trash detail | per kind: default 36px (34 and 38 become 36); small 30px | — |
 
 
-Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv. n" is the token inventory scene number; "probe" a Task 279 measurement of `grid-final-board@d32fc5f` at 1920×960, Default (`#/<screen>/default/<state>`). Colours are raw HSL channels in `:root` except `--page-bg` and `--menu-danger-hot-bg` (full colours). Roles not listed here (urgency, aging, NEW mark, count badge, Node colours, Calendar dot, guide veil and bubble, sheet width and veil, launcher sizes, sidebar widths, priority) get their Default values in the phase that redraws their consumers (token rule 5); the priority label colours were only darkened on their old hues to pass 4.8:1 on their tints (Task 279 stage 3, token rule 6).
+Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv. n" is the token inventory scene number; "probe" a Task 279 measurement of `grid-final-board@d32fc5f` at 1920×960, Default (`#/<screen>/default/<state>`). Colours are raw HSL channels in `:root` except `--page-bg` and `--menu-danger-hot-bg` (full colours). Roles not listed here (aging, NEW mark, count badge, Node colours, guide veil and bubble, sheet width and veil, launcher sizes, sidebar widths, priority) get their Default values in the phase that redraws their consumers (token rule 5); the priority label colours were only darkened on their old hues to pass 4.8:1 on their tints (Task 279 stage 3, token rule 6).
 
 | Name | Role | Default (light) | Where measured | Dark |
 |---|---|---|---|---|
@@ -533,6 +536,9 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--destructive`, `--destructive-foreground` | Danger text, border and fill | `#b3330f`, `#ffffff` | inv. 5, 14, x3 | |
 | `--success-fill` | Done check and success marks | `#c6f04d` | inv. 2 | |
 | `--status-success-on-ink`, `--status-warning-on-ink`, `--status-error-on-ink` | Toast icon by kind on the ink toast | `#c6f04d`, `#ffb02e`, `#ff4b2e` | success inv. 8; warning and error from the board palette (urgency chips), not drawn as toasts (Task 279 Q4 A) | |
+| `--urgency-near`, `--urgency-soon`, `--urgency-overdue` | A deadline's mark by its level, and the Calendar's dot (overdue in the `soon` colour until the sidebar's redraw) | `#ffb02e`, `#ff4b2e`, `#ff4b2e` | the pills of `grid/home` and `grid/project`, whose text is ink (Task 310) | |
+| `--due-mark-*` | The deadline mark (`data-part="due"`) at the card's top left: distance from the corner, height, text; a pill with an ink edge when it has an urgency, else a plain date. In the two smaller forms 4 / 4, 13, 8.5 and 4.5 / 3, 12, 8 | 5px / 8px, 15px, 9.5px, 600 (700 in a pill), 0.02em, padding 0 5px; a plain date in `--muted-foreground` (the board's `#6f6e67` is `DP-VIS-01` 6's) | probe `grid/home`, `-w1440`, `/w1024` (Task 311) | |
+| `--due-tint` | The cell of a project past its deadline, in `--urgency-overdue` | 15 % | probe `grid/project` (Task 311) | |
 | `--status-*` families | Status text and surfaces outside the toast | unchanged (`DP-FB-01`) | — | |
 | **Borders and radii** | | | | |
 | `--border`, `--input` | Lines, fields, dividers | `#bfbdb3` | inv. 7, 11 | |
@@ -578,11 +584,26 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--menu-icon-size`, `--menu-icon-gap`, `--menu-separator-margin` | Menu item icon, icon to label, separator | 16px, 12px, 5px 2px | probe `menu/node-point`, `menu/bit-danger` (Task 282) | |
 | `--menu-danger-hot-bg` | Hot row of a danger item | `--destructive` at 9 % on `--popover` | probe `menu/bit-danger` (Task 282) | |
 | `--menu-key-*` | Key chip of a menu row (`kbd`): text, padding, radius; edge `--border`, text `--muted-foreground` | 10.5 / 16 / 500, 0 5px, 4px | probe `menu/node-point` (Task 287; the board's `#6f6e67` is the one secondary grey, `DP-VIS-01` 6) | |
-| `--more-size`, `--more-inset`, `--more-radius`, `--more-icon-size` | A card's `…` (`data-part="more"`): hit area, distance from the card's corner, radius, icon (stroke 2.4). On today's Bit card, whose priority and title end stand in that corner, the priority hides while the `…` shows and the `…` has `--accent` under it, close to the hot card's look (user, 2026-12-23; both go with the card family phase, whose card keeps the corner free); hot `--accent` with a 1px `--border-strong` inset edge; pressed `--foreground` inverted; it fades in and out over 120ms | 24px, 3px, 6px, 16px | probe `menu/open-dots`, `menu/span-s1-dots`; hot and fade from the board's `#/r9` candidate ⓑ2 (Task 287) | |
+| `--more-size`, `--more-inset`, `--more-radius`, `--more-icon-size`, `--more-fade` | A card's `…` (`data-part="more"`): hit area, distance from the card's corner, radius, icon (stroke 2.4). On a small project card, where it lies over the end of the mark, it stands on the Grid's colour (`--more-ground`; Task 311). On a task's card with a deadline or a priority it stands on the card's ground, and the end of a title that still reaches it fades over `--more-fade`; without them the title stands lower and it has no ground, and its hot square lets the letters show through (user, 2026-12-26; Task 312); hot `--accent` with a 1px `--border-strong` inset edge; pressed `--foreground` inverted; it fades in and out over 120ms | 24px, 3px, 6px, 16px, 8px | probe `menu/open-dots`, `menu/span-s1-dots`; hot and fade from the board's `#/r9` candidate ⓑ2 (Task 287) | |
+| `--grid-frame-padding`, `--grid-line-color`, `--grid-cross-color`, `--grid-cross-size` | The Grid's ground: the frame's padding; one line between cells; the cross where four meet | `14px 16px 16px 14px`, `#bfbdb3`, `#8a887f`, 9px | probe `grid/home` (Task 311) | |
+| `--card-padding`, `--card-gap`, `--card-icon-size`, `--card-title-*`, `--card-progress-*` | The project card in its cell (`data-slot="project-card"`): its drawing, which gives way in a low cell, title in `--body-fg`, progress. Under 84×90px of cell 28px, 10.5, 9; under 56×72px 20px, 10, 9 | `22px 4px 6px`, 1px, 50px, 12 / 15.6 / 500 (its box 12.2px at least), 10 / 500 in `--muted-foreground` (the board's `#7b7a72` is `DP-VIS-01` 6's) | probe `grid/home`, `-w1440`, `-w1152`, `/w1024` (Task 311) | |
+| `--card-lift`, `--card-lift-shadow` | The face of a card under the pointer; the place to press stays. None under reduced motion | -2px over 160ms, `0 6px 8px` black at 16 % | `grid/home`, the pointer on a card (Task 311) | |
+| `--drag-shadow`, `--drag-edge` | A dragged card: paper, a project's with an edge and its overdue tint, never scaled or tilted; back over its own place by pointer it has no shadow, but keeps its paper and its edge, since it moves on inside that place (user, 2026-12-26; the board draws a project there without them) | `0 16px 28px` ink at 20 %, 1.2px | probe `grid/project-drag-away`, `-drag-back`, `-drag-bit-back` (Task 313); the board's 1.05 scale is left out (mockup DECISION "Motion") | |
+| `--drag-origin`, `--drop-bg`, `--drop-edge` | The faint place it came from, and the place that takes it (`data-part="origin"`, `"drop"`), as large as the card there; the drop lies under a project's drawing and over a wide task that only covers the cell | ink at 6 %; lime at 45 %, 1.5px dashed ink | as above | |
+| `--no-drop-line`, `--no-drop-hatch`, `--no-drop-fade` | A task that takes nothing: its card fades under hatching with a dashed edge (`data-part="no-drop"`) | `#8d8c84`; ink at 16 %, 1px each 8px; 0.45 | proposal `options/b5-onto`, A | |
+| `--drop-word-*` | The pill under the place, with a point to its middle (`data-part="drop-word"`, `data-refusing` in ink), over the cards but under the lifted one (user, 2026-12-26): 7px from a cell, 9px from a task; above where there is no room below, never past the Grid's sides | 26px high, `0 11px`, 12.5px/800 | proposal `options/b5-onto`, A | |
+| `--drag-key-x`, `--drag-key-y`, `--drag-key-y-top` | By key the card's face stands aside, under reduced motion too; less high in the first row | 22px, -20px, -10px | proposal `options/b5-keymove`, B; the first row Task 313 | |
+| `--drag-keys-*` | The strip of keys (`data-slot="drag-keys"`), with the keys of the window's foot; under the pill where both show | 32px high, `0 11px 0 7px`, 12px | proposal `options/b5-keymove`, B | |
+| `--card-check-*` | The check of a finished project (`data-part="check"`), in `--success-fill` with an ink edge, beside the drawing's foot; the drawing's face takes the same colour | 19px, icon 11px; 14 / 9; 12 / 8 | probe `grid/project` (Task 311; the board leaves the icon at 11px in the smaller forms, where it runs over the edge) | |
+| `--aging-stagnant-*`, `--aging-neglected-*` | A neglected project's drawing (`data-aging`): its line, its faces; then dotted lines and no face | `#6f6e67`, `#e6e3da`, `#aeaca2`; `#8d8c84`, 2.2 2.2 | probe `grid/project-aging-due` (Task 311) | |
+| `--task-*` | The task card (`data-slot="task-card"`): margins 9, padding 8 13 8 11, height 62 (78 with steps), radius 7; the circle 20 with a 12 check (stroke 3); gap 11; title in `--foreground`; marks 6 apart; priority 9 / 1.3 / 700, 0.06em, 5 at the sides, radius 3, `--border`; bar 7, count 11 in `--muted-foreground`. Under 84×90px of cell margins 5, padding 5 8 5 7, circle 16, gap 7, title 11.5 / 14.95, marks 4 apart, priority 8.5 and 3, bar 5, count 9.5; under 56×72px 3, 4 6 4 5, 14, 5, 10 / 13, priority 8 as its first letter, bar 4, count 8.5. `use-card-spans.ts` counts the cells from the ones in px, so they are plain numbers | 13.5 / 17.55 / 500 | probe `grid/project`, `-w1440`, `-w1152`, `/w1024` (Task 312) | |
+| `--task-one-*` | The task card of one cell: margins, padding, gap, marks apart. Small forms 2, 4 (3 in the second), 4 (3), 4 | 4px, 6px, 6px, 4px | the user's choice A (Task 312) | |
+| `--task-stagnant-line`, `--task-stagnant-face`, `--task-aging-line` | A neglected task's edge and circle, and its ground, in the first step; its edge and circle, dashed, in the second, on `--card-ground`. The Ideas page's map takes the ground alone, for both, with its own light edge, dashed in the second, and a grey, faint line at the left. The first step is a step darker than the board's (`#8d8c84`, `#f9f8f5`), which was hard to tell from a fresh card | `#a5a399`, `#f3f1eb`, `#8d8c84` | the user's choice B (2026-12-26); probe `grid/project-aging-due` (Task 312) | |
+| `--new-*`, `--task-new-left` | NEW: distance from a project card's corner, height, its dot, weight, padding; over a task card's edge from its left. In small cells 3px, 13 and 12 high. Beside a deadline (`--new-beside-*`, by the cell's width alone) smaller, so that its word fits beside 마감지남: 8.5px of text and 14 high, 4px from the right; under 99px 8px and 13, without the dot in it, 2px; under 74px the dot alone, 12 high, under 56px 10. In English, whose Overdue is longer, the dot alone beside it from under 90px | 6px, 16px, 4px, 800, `0 6px 0 5px`; 11px | probe `grid/project-newly`; beside a deadline the user's choice (Task 312) | |
 | `--cell-mark-size`, `--cell-mark` | The `+` of a focused empty cell (stroke 1.5) | 26px, `#7b7a72` | probe `grid/home-cell-focus`, `grid/project-cell-focus` (Task 288) | |
 | `--cell-open-bg`, `--cell-open-mark` | An empty cell whose menu is open: its face, its `+` (26px, stroke 1.5) | `--foreground` at 3.5 %, `#6f6e67` at 70 % | probe `menu/cell-l0-point`, `menu/cell-l1-keys` (Task 289) | |
 | `--cell-hover-mark` | The `+` of the empty cell under the pointer: a mask, drawn by CSS alone, in the face and colour of `--cell-open-*`. Not in a drag, nor while a quick-add field is open | the focused cell's `+` | probe `grid/home-cell-hover`, `grid/project-cell-hover` (Task 294) | |
-| `--quickadd-ring`, `--quickadd-radius`, `--quickadd-padding`, `--quickadd-gap`, `--quickadd-fade` | The quick-add field (`data-part="quickadd"`) over one to four cells: its ring, inside its edge (an outline in forced colours); its box; the fade of a text that has gone out at the left (a quarter of a narrow field at most). With under 60px inside it, as in one cell of a window under about 1570px, the field leaves out the `↵`, which the board draws there over the text (user, 2026-12-24) | 1.5px `--ring` and 2.5px `--selection-bg`, 8px, `0 8px 0 9px`, 6px, 14px | probe `grid/home-qa-live`, `grid/project-qa-w4` (Task 294) | |
+| `--quickadd-ring`, `--quickadd-radius`, `--quickadd-padding`, `--quickadd-gap`, `--quickadd-fade` | The quick-add field (`data-part="quickadd"`) over one to four cells: its ring, inside its edge (an outline in forced colours); its box; the fade of a text at each end beyond which more of it lies, but not where the caret stands (the right end from Phase 67; a quarter of a narrow field at most). With under 60px inside it, as in one cell of a window under about 1570px, the field leaves out the `↵`, which the board draws there over the text (user, 2026-12-24) | 1.5px `--ring` and 2.5px `--selection-bg`, 8px, `0 8px 0 9px`, 6px, 14px | probe `grid/home-qa-live`, `grid/project-qa-w4` (Task 294) | |
 | `--quickadd-reason-*` | The line under a field whose title is too long (`data-slot="quickadd-reason"`): red text and edge on `--background`; above the field in the last row, from its right end in the right half | gap 4px, padding 5px 9px, radius 6px, 12 / 16 / 500 | not drawn on the board; accepted (user, 2026-12-24, Task 295) | |
 | `--notice-veil-blur` | The blur behind the deepest-level notice, over the alert's veil | 4px | probe `grid/project-deep-tip` (Task 295) | |
 | `--quickadd-text-*`, `--quickadd-placeholder-weight`, `--quickadd-key-*` | Its text (the placeholder in `--placeholder-fg`) and its `↵` | 13 / 20 / 600, 500; 20×18px, 14px, 4px | probe `grid/home-qa-typing`, `grid/project-qa-live` (Task 294; the board's `#8d8c85` placeholder is `DP-VIS-01` 1's) | |
@@ -604,6 +625,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--item-tile-*`, `--icon-button-*` | The parent's tile; the icon button and its tile | 28px, 6px, 20px; 40px high, tile 30px, drawing 22px | probes `create/bit-new`, `create/node-new` (Task 303) | |
 | `--parent-gap`, `--parent-search-*`, `--parent-box-*`, `--parent-foot-height`, `--item-parent-full-padding` | The parent field: the search, the box of the list with rows of 34px, its foot; a full parent's edge | 6px; 42px, `0 12px`, 15px; 297px, 4px; 33px; `8px 9px` | probes `create/from-calendar`, `create/parent-change`, proposal `create/parent-full` (Task 304) | |
 | `--tag-height`, `--tag-padding` | The tag 현재 (`data-part="tag"`), in the selection colours | 19px, `0 6px` | proposal `options/b4-current`, A (Task 304) | |
+| `--past-value` | A date that would be replaced, struck through before the arrow to the new one: in the deadline question and the pulling window; the names beside it are in `--body-fg` | `#76756e` | user, 2026-12-26 (Task 313), the lightest grey at 4.5:1 on white | |
 | `--due-box-margin`, `--due-box-padding` | The box with both dates in the deadline question (`data-part="due-question"`) | 12px, `10px 12px` | probe `create/due-conflict` (Task 304) | |
 | `--seg-*` | The kind toggle (`data-part="seg"`) | 30px in a 36px box, 13.5 / 17.55 / 700 | probe `create/bit-new` (Task 303) | |
 | `--radio-*` | The priority row (`data-part="radio"`) | 28px, `0 10px`, 10.5 / 13.65 / 800, 0.63px | probe `create/bit-filled` (Task 303) | |
@@ -625,7 +647,6 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--toast-action-bg`, `--toast-action-fg` | The toast's action (Undo, Retry); hot and pressed mix it with `--toast-surface` at 86 % and 76 % | `--selection-bg`, `--selection-fg` (`#c6f04d`, `#1d1d1b`) | probe `toast/trash-one`, `toast/trash-many` (Task 285); hot and pressed derived from the default button, not drawn. The board's red failure toast (`trash/fail-other`) has a white Retry; on the ink toast of Task 279 Q4 A Retry takes the lime action | |
 | `--toast-action-padding`, `--toast-action-radius`, `--toast-action-text-*` | The action's box and label, drawn 4px up beside the text line | 4px 10px, 6px, 12 / 16.8 / 700 | probe `toast/trash-one`, `toast/trash-many` (Task 285) | |
 | `--timer-height`, `--timer-radius`, `--timer-track-opacity` | The line timer, in the text colour of where it sits, on a track of the same colour | 3px, 99px, 16 % | probe `trash/restored` (Task 285; the `toast/*` scenes draw no line) | |
-| Folded stack (no token of its own) | Back toasts behind the front one | the front toast's width and height, before `sonner`'s 5 % per step back, `--toast-surface`, `--toast-radius`, no content | user, 2026-12-22 (Task 285); the real `sonner` stack, not drawn on the board | |
 | `--toast-mark-weight` | The `!` icon of a warning or failure | 800 | today's, kept (Task 282) | |
 | `--toast-max-width`, `--toast-padding`, `--tooltip-padding` | Toast, tooltip | 400px, 14px 12px 14px 16px, 6px 10px | inv. 8; probe `calendar/week` | |
 | `--day-size` | Date picker day cell | 36px | probe `task/deadline` | |
@@ -769,17 +790,10 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     --priority-low: 217 91% 49%;           /* #0b62ef — blue (was 217 91% 60%) */
     --priority-low-bg: 217 91% 97%;        /* #eff6ff */
 
-    /* Urgency Colors (deadline blinking) */
-    --urgency-1: 0 72% 70%;               /* #e88a8a — light red, 3 days */
-    --urgency-2: 0 84% 60%;               /* #ef4444 — medium red, 2 days */
-    --urgency-3: 0 72% 45%;               /* #c53030 — deep red, 1 day / D-day */
-    --urgency-badge: 0 84% 60%;           /* #ef4444 — badge on Nodes */
-
-    /* Aging System (filter values, not colors) */
-    --aging-fresh-filter: saturate(1);
-    --aging-stagnant-filter: saturate(0.5) brightness(0.9);
-    --aging-neglected-filter: saturate(0.2) brightness(0.75);
-    --aging-dust-opacity: 0.3;
+    /* Urgency Colors (a deadline by its level) */
+    --urgency-near: 37.3 100% 59%;        /* #ffb02e — 7 to 4 days */
+    --urgency-soon: 8.3 100% 59%;         /* #ff4b2e — 3 days to the day itself */
+    --urgency-overdue: 8.3 100% 59%;      /* #ff4b2e — past */
 
     /* Motion */
     --motion-duration-affordance: 150ms;
@@ -788,16 +802,12 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     /* Grid Layout — input tokens / policy knobs */
     --grid-cols: 18;                       /* ← 12 (original) → 15 → 18 during Phase 9 density tuning */
     --grid-rows: 9;
-    --grid-gap: 0.5rem;                    /* 8px — gap between cells */
-    --grid-cell-min: 5rem;                 /* 80px — minimum cell dimension */
-    --grid-inset: min(0.75rem, 12.5cqw, 12.5cqh); /* 12px at a cell of 96px or more, 12.5% of the cell below; used in node sizing formula */
-    --grid-node-max-size: 96px;            /* cap — node squares do not exceed this on large displays */
-    --grid-line-color: 50 8.6% 72.5%;      /* #bfbdb3; no Default consumer */
+    --grid-line-color: 50 8.6% 72.5%;      /* #bfbdb3 */
     --grid-line-opacity-l0: 0.15;          /* Level 0 — standard density */
     --grid-line-opacity-l1: 0.12;
     --grid-line-opacity-l2: 0.08;
     --grid-line-opacity-l3: 0.05;          /* Level 3 — thinnest, densest */
-    /* Node sizing — static fallbacks; overridden by cell-scoped container query rules in globals.css */
+    /* The project cards of the Ideas page's maps, which stand in no cell */
     --grid-node-size: 6.15rem;
     --grid-node-icon-size: 2rem;
     --grid-node-title-height: 1.4rem;
@@ -2230,7 +2240,8 @@ are or what colour they use (S28):
   a hidden tab; failures and warnings have a close button (F14), and from Task
   285 every toast except one that is undoing.
 - A repeat of the same kind updates its text to the counted form and restarts
-  its time; at most three different kinds stack (F13).
+  its time; at most three different kinds stack (F13). A failed create is an exception: each
+  title has its own toast (SPEC "Toasts", Bursts; from Phase 67).
 - The offline write-attempt toast is a warning with Lucide `wifi-off` (F18).
 - Position and colour are feedback F12 and F15, applied by Task 244 (Phase 49)
   before Phase 47 ([Feedback Status Surfaces](#feedback-status-surfaces)).
@@ -2505,76 +2516,22 @@ fixtures, images and reports are not implementation or acceptance inputs.
 
 ## Responsive Grid Node Tokens
 
-> From Phase 67 the cards change by steps of the cell's size, not in proportion to it
-> ([Parts (Phases 67 and 68)](#token-rules), Small steps). The three layers below stay
-> until then; the task that draws the project card rewrites this section with what it
-> keeps.
+From Phase 67 (Task 311) a card changes by steps of its cell's own size, not in proportion
+to it ([Parts (Phases 67 and 68)](#token-rules), Small steps; mockup DECISION "Small
+windows").
 
-Grid node sizing uses a **three-layer token model** to keep the design-token workflow as the authority while adapting node dimensions to actual cell size at runtime.
+- **The cell is the container.** `.grid-cell-container` is a size container named
+  `grid-cell`, lines included. An element cannot ask about its own size, so the steps set
+  their variables on its children.
+- **Three forms.** `:root` holds the full one; `@container grid-cell` gives the first
+  smaller form under 84px of width or 90px of height and the second under 56px or 72px.
+  In a cell too low for all of it, between the steps too, the drawing gives way and the text
+  keeps its size. A step changes values of `--card-*`, `--task-*`, `--new-*`, `--due-mark-*` and the ground of the `…`, never what
+  the card says. The values are rows of the token table.
+- **A card fills its cell**, so it has no size of its own.
 
-### Layer 1 — `:root` input tokens / policy knobs
-
-Defined in `globals.css` `:root` and documented here. Tunable by design.
-
-| Token | Value | Role |
-|-------|-------|------|
-| `--grid-inset` | `min(0.75rem, 12.5cqw, 12.5cqh)` | Spacing subtracted from cell dimension to get node size: 12px once the cell reaches 96px (about 1912px window), 12.5% of the cell below, so a small cell keeps more of its width for the node. Written with `cqw`/`cqh`, not `cqmin`: the served dev stylesheet showed `cqmin` as `.75rem`, cause unconfirmed |
-| `--grid-node-max-size` | `96px` | Cap — nodes do not exceed this on large displays |
-| `--grid-cols` | `18` | Grid column count |
-| `--grid-rows` | `9` | Grid row count |
-| `--grid-gap` | `0.5rem` | Gap between cells |
-
-### Layer 2 — Cell-scoped derived tokens
-
-Set on children of each `.grid-cell-container` div via CSS container queries. `cqw`/`cqh` units resolve against the cell container — no JS required.
-
-**Container rule (in `globals.css`):**
-
-```css
-.grid-cell-container {
-  container-type: size;
-  container-name: grid-cell;
-}
-
-@container grid-cell (min-width: 0px) {
-  .grid-cell-container > * {
-    --grid-node-size: min(
-      calc(min(100cqw, 100cqh) - var(--grid-inset)),
-      var(--grid-node-max-size, 96px)
-    );
-    --grid-node-icon-size:      max(calc(var(--grid-node-size) * 0.325), 1rem);
-    --grid-node-title-height:   max(calc(var(--grid-node-size) * 0.23),  0.8125rem);
-    --grid-node-padding-x:      calc(var(--grid-node-size) * 0.11);
-    --grid-node-padding-top:    calc(var(--grid-node-size) * 0.11);
-    --grid-node-padding-bottom: calc(var(--grid-node-size) * 0.1);
-    --grid-node-icon-lift:      calc(var(--grid-node-size) * 0.1);
-  }
-}
-```
-
-**Proportional ratios and readability floors:**
-
-| Token | Ratio | Floor |
-|-------|-------|-------|
-| `--grid-node-icon-size` | `nodeSz × 0.325` | `1rem` (16px) |
-| `--grid-node-title-height` | `nodeSz × 0.23` | `0.8125rem` (13px) |
-| `--grid-node-padding-x` | `nodeSz × 0.11` | none |
-| `--grid-node-padding-top` | `nodeSz × 0.11` | none |
-| `--grid-node-padding-bottom` | `nodeSz × 0.10` | none |
-| `--grid-node-icon-lift` | `nodeSz × 0.10` | none |
-
-The floors are set so the content fits the card at the 1024px minimum window (Task 238A): the ratios sum to 0.865 of the card, and only the icon and title keep a floor (the title font stays 11px, so a title shows about four or five characters before the ellipsis at 1024px). Above about 1912px the look is unchanged. Below a content height of about 484px the cell is smaller than at 1024px; that is outside the supported range.
-
-**CSS scope note:** An element with `container-type: size` cannot use `cqw`/`cqh` to query its own dimensions — those units resolve against the nearest *ancestor* container. The derived token vars are therefore set on `.grid-cell-container > *` (children), not on the container element itself.
-
-### Layer 3 — Component consumers
-
-Components consume `--grid-node-*` vars unchanged. No component edits are needed when tuning Layer 1 policy knobs.
-
-| Component | Tokens consumed |
-|-----------|----------------|
-| `node-card.tsx` | `--grid-node-size`, `--grid-node-icon-size`, `--grid-node-title-height`, `--grid-node-padding-*`, `--grid-node-icon-lift` |
-| `grid-cell.tsx` | `--grid-node-size` (dotted area and drag indicator footprint) |
+The cards of the Ideas page's maps stand in no cell. They keep the fixed `--grid-node-*`
+(card 6.15rem, icon 2rem, title 1.4rem and its paddings) until that page's phase.
 
 ---
 
@@ -2620,10 +2577,9 @@ Components consume `--grid-node-*` vars unchanged. No component edits are needed
   --color-priority-low-bg: hsl(var(--priority-low-bg));
 
   /* ── Colors (griddo urgency) ── */
-  --color-urgency-1: hsl(var(--urgency-1));
-  --color-urgency-2: hsl(var(--urgency-2));
-  --color-urgency-3: hsl(var(--urgency-3));
-  --color-urgency-badge: hsl(var(--urgency-badge));
+  --color-urgency-near: hsl(var(--urgency-near));
+  --color-urgency-soon: hsl(var(--urgency-soon));
+  --color-urgency-overdue: hsl(var(--urgency-overdue));
 
   /* ── Fonts — generates font-sans, font-mono utilities ── */
   --font-sans: var(--font-hanken), "Pretendard Variable 96", -apple-system, system-ui, sans-serif;
@@ -2644,18 +2600,11 @@ Components consume `--grid-node-*` vars unchanged. No component edits are needed
 
   /* ── griddo Custom Animations (not from tw-animate-css) ── */
   --animate-jiggle: jiggle 0.3s ease-in-out infinite;
-  --animate-urgency-blink-1: urgency-blink 3s ease-in-out infinite;
-  --animate-urgency-blink-2: urgency-blink 2s ease-in-out infinite;
-  --animate-urgency-blink-3: urgency-blink 1s ease-in-out infinite;
   --animate-float: float 4s ease-in-out infinite;
 
   @keyframes jiggle {
     0%, 100% { transform: rotate(-1.5deg); }
     50% { transform: rotate(1.5deg); }
-  }
-  @keyframes urgency-blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
   }
   @keyframes float {
     0%, 100% { transform: translateY(0); }
@@ -2670,15 +2619,14 @@ The following CSS variables are consumed via `var()` in component styles or Java
 
 | Variable group | Reason |
 |---|---|
-| `--aging-fresh-filter`, `--aging-stagnant-filter`, `--aging-neglected-filter`, `--aging-dust-opacity` | Applied as `filter:` values — stagnant includes `brightness(0.9)`, neglected `brightness(0.75)` |
 | `--motion-duration-affordance`, `--motion-duration-theme` | CSS-native transition durations; Motion runtime uses `src/lib/animations/motion-language.ts` |
-| `--grid-cols`, `--grid-rows`, `--grid-gap`, `--grid-cell-min` | Consumed by CSS Grid template or inline styles |
-| `--grid-inset`, `--grid-node-max-size` | Layer 1 policy knobs for cell-scoped node sizing |
-| `--grid-node-size`, `--grid-node-icon-size`, `--grid-node-title-height`, `--grid-node-padding-*`, `--grid-node-icon-lift` | Layer 2 derived sizing tokens — computed via `@container grid-cell` rules; `:root` values are static fallbacks only |
+| `--grid-cols`, `--grid-rows` | Consumed by CSS Grid template or inline styles |
+| `--card-*`, `--task-*`, `--new-*`, `--due-mark-*` | The two cards, by the size of their cell (`@container grid-cell`) |
+| `--grid-node-size`, `--grid-node-icon-size`, `--grid-node-title-height`, `--grid-node-padding-*`, `--grid-node-icon-lift` | The project cards of the Ideas page's maps, fixed |
 | `--grid-line-color`, `--grid-line-opacity-l*` | Per-level logic via inline styles |
 | `--grid-bg-l0` through `--grid-bg-l3` | Per-level background via inline styles |
 | `--calendar-node-pool-ratio`, `--calendar-day-min-width` | CSS flexbox/grid or inline styles |
-| `--theme-font`, `--theme-radius`, `--theme-border-width`, `--theme-border-style`, `--theme-line-style`, `--theme-card-bg`, `--theme-shadow`, `--theme-shadow-hover` | Batch 2 color theme surface contract; consumed by `.theme-node-card`, `.theme-grid-line`, `.theme-surface` |
+| `--theme-font`, `--theme-radius`, `--theme-border-width`, `--theme-border-style`, `--theme-line-style`, `--theme-card-bg`, `--theme-shadow`, `--theme-shadow-hover` | Batch 2 color theme surface contract; consumed by `.theme-node-card` (the Ideas page's maps) and `.theme-surface` |
 | `--calendar-cell-bg`, `--calendar-header-bg`, `--calendar-border-*`, `--calendar-grid-line-color`, `--calendar-cell-radius`, `--calendar-cell-shadow`, `--calendar-today-*` | Batch 2 calendar visual theme contract; consumed by calendar cell/day-column inline styles |
 | `--bit-detail-max-height` | Inline style or direct CSS `max-height` |
 
@@ -2691,12 +2639,12 @@ The following CSS variables are consumed via `var()` in component styles or Java
 - `@layer base` contains only reset styles (`border-border`, `bg-background text-foreground`, `prefers-reduced-motion`)
 - No ordering constraint between `@theme inline` and `:root`/`.dark`
 
-**Note on animations:** griddo custom keyframes (jiggle, blink, float) are defined inside `@theme inline` above. `tw-animate-css` is a separate package that provides animation utilities used by shadcn components (accordion, collapsible, etc.). The two sources are independent. Complex interaction-driven animations are handled by Motion in `src/lib/animations/`:
+**Note on animations:** griddo custom keyframes (jiggle, float) are defined inside `@theme inline` above. `tw-animate-css` is a separate package that provides animation utilities used by shadcn components (accordion, collapsible, etc.). The two sources are independent. Complex interaction-driven animations are handled by Motion in `src/lib/animations/`:
 
 | Animation | Method | File |
 |-----------|--------|------|
 | Jiggle (the sidebar's delete target) | CSS `animate-jiggle` | `@theme inline` keyframe |
-| Urgency blink | CSS `animate-urgency-blink-{1,2,3}` | `@theme inline` keyframe |
+| Urgent card, twice when its Grid opens | CSS `card-blink` (`BLINK_MS`) | `globals.css`, `parts.css` |
 | Floating idle | CSS `animate-float` | `@theme inline` keyframe |
 | Sinking (completion) | Motion `AnimatePresence` + exit variant | `src/lib/animations/grid.ts` |
 | Creation (node/bit appear) | Motion spring scale+fade (`stiffness: 400, damping: 25`) | `src/lib/animations/grid.ts` |
@@ -2711,18 +2659,16 @@ The following CSS variables are consumed via `var()` in component styles or Java
 
 ## Motion Language
 
-> From Phase 67 a card is lifted 2px with a shadow under the pointer and follows a drag as
-> it is: the node hover and drag scales below, `motionScale.nodeHover` and
-> `motionScale.nodeDrag`, go (mockup DECISION "Motion"). An urgent card blinks twice when
-> its Grid opens; a new card grows in, a trashed one shrinks and sinks; none of it runs
+> From Phase 67 a card is lifted 2px with a shadow under the pointer and follows a
+> drag as it is, without a scale (mockup DECISION "Motion"). An urgent one blinks twice when
+> its Grid opens (`card-blink`, `BLINK_MS`, `use-grid-opening.ts`); the cards that a Grid opens
+> with do not move, a new card grows in, a trashed one shrinks and sinks; none of it runs
 > under reduced motion.
 
 griddo source extraction targets:
 
 | Interaction | Source behavior | griddo2 token |
 |-------------|-----------------|---------------|
-| Node hover | `whileHover={{ scale: 1.05, zIndex: 40 }}` | `motionScale.nodeHover = 1.05`, `motionZIndex.nodeHover = 40` |
-| Node drag lift | `whileDrag={{ scale: 1.1, zIndex: 50 }}` | `motionScale.nodeDrag = 1.1`, `motionZIndex.nodeDrag = 50` |
 | Dark mode transition | `background-color 0.3s, color 0.3s` | `--motion-duration-theme: 300ms`, `motionDuration.theme = 0.3` |
 
 Runtime motion values live in `src/lib/animations/motion-language.ts`. Component and domain animation files must import named tokens from that file instead of defining raw duration, scale, spring, shadow, or z-index values inline.
@@ -2745,9 +2691,6 @@ Runtime motion values live in `src/lib/animations/motion-language.ts`. Component
 | Breadcrumb entry reveal (F22) | `BREADCRUMB_ENTRY_REVEAL_MS` | `3000ms` after entering a Node |
 | Completion sink offset | `motionDistance.sink` | `8px` |
 | Item exit y-offset | `motionDistance.itemExitY` | `8px` |
-| Node hover scale | `motionScale.nodeHover` | `1.05` |
-| Node drag scale | `motionScale.nodeDrag` | `1.1` |
-| Motion scale spring | `motionSpring.scale` | `type: "spring"`, `stiffness: 550`, `damping: 30`, `restSpeed: 10` |
 | Creation spring | `motionSpring.creation` | `type: "spring"`, `stiffness: 400`, `damping: 25` |
 | Grid snap spring | `motionSpring.gridSnap` | `type: "spring"`, `stiffness: 200`, `damping: 15` |
 
@@ -2811,90 +2754,23 @@ All classes reference CSS variables + Tailwind config above. No hardcoded hex or
 
 ### Node Card
 
-> Until Phase 67. From then on [Parts (Phases 67 and 68)](#token-rules) and SPEC [Grid
-> cards](SPEC.md#grid-cards-from-phase-67) hold, and this example describes nothing.
-
-```tsx
-{/* Node — Motion hover/drag scale; sizing comes from grid-node tokens */}
-<motion.button
-  animate={isDragging ? "dragging" : "rest"}
-  className="theme-node-card grid h-[var(--grid-node-size)] w-[var(--grid-node-size)]
-             grid-rows-[1fr_var(--grid-node-title-height)] rounded-3xl bg-card
-             transition-[box-shadow,background-color] hover:bg-muted/40"
-  transition={nodeCardTransition}
-  variants={nodeCardVariants}
-  whileHover={isDragging ? undefined : "hover"}
->
-  {/* Icon — color from Node.color */}
-  <div className="flex min-h-0 items-center justify-center pb-[var(--grid-node-icon-lift)]">
-    <Icon
-      className="h-[var(--grid-node-icon-size)] w-[var(--grid-node-icon-size)] shrink-0"
-      style={{ color: node.color }}
-    />
-  </div>
-  {/* Title */}
-  <div className="h-[var(--grid-node-title-height)] w-full overflow-hidden">
-    <p className="truncate whitespace-nowrap text-center text-[11px] font-semibold">
-      {node.title}
-    </p>
-  </div>
-</motion.button>
-```
+One component, `node-card.tsx`. On a Grid it is `data-slot="project-card"`, a button as large
+as its cell, with its face (`project-card-face`) inside: the mark, the drawing, the check, the
+title, the progress ([Parts (Phases 67 and 68)](#token-rules); SPEC [Grid
+cards](SPEC.md#grid-cards-from-phase-67)). In the Ideas page's maps
+(`data-card-presentation="inbox-explorer"`) it keeps `.theme-node-card` and that page's layout,
+with the same drawing and mark.
 
 ### Bit Card (Grid View)
 
-> Until Phase 67. From then on [Parts (Phases 67 and 68)](#token-rules) and SPEC [Grid
-> cards](SPEC.md#grid-cards-from-phase-67) hold, and this example describes nothing.
-
-Two-row layout: top row has content, bottom row has progress (only when chunks exist).
-
-```tsx
-{/* Bit — two-row rectangle. padding: 10px 14px 10px 12px */}
-<div className="flex flex-col rounded-[var(--radius)] bg-card shadow-sm border border-border overflow-hidden
-                pt-[10px] pr-[14px] pb-[10px] pl-3">
-  {/* ── Top row ── */}
-  <div className="flex items-center gap-[10px]">
-    {/* Color bar */}
-    <div className="w-[3px] self-stretch rounded-[2px] flex-shrink-0"
-         style={{ backgroundColor: parentColor }} />
-    {/* Icon */}
-    <Icon className="w-[18px] h-[18px] text-muted-foreground flex-shrink-0" />
-    {/* Content */}
-    <div className="flex-1 min-w-0">
-      <p className="text-[13px] font-medium text-foreground truncate">{title}</p>
-      {deadline && (
-        <p className="text-[11px] text-muted-foreground mt-px">{formattedDeadline}</p>
-      )}
-    </div>
-    {/* Priority badge */}
-    {priority && (
-      <span className={cn(
-        "inline-flex items-center py-[2px] px-[7px] rounded-full flex-shrink-0",
-        "text-[10px] font-semibold uppercase tracking-[0.05em]",
-        priority === "high" && "bg-priority-high-bg text-priority-high",
-        priority === "mid" && "bg-priority-mid-bg text-priority-mid",
-        priority === "low" && "bg-priority-low-bg text-priority-low",
-      )}>
-        {priority}
-      </span>
-    )}
-  </div>
-  {/* ── Bottom row — only when chunks exist ── */}
-  {totalChunks > 0 && (
-    <div className="flex items-center gap-2 mt-2 pl-[3px]">
-      <div className="flex-[0_0_80%] h-[5px] rounded-full bg-secondary overflow-hidden">
-        <div
-          className="h-full rounded-full bg-primary transition-all"
-          style={{ width: `${(completedChunks / totalChunks) * 100}%` }}
-        />
-      </div>
-      <span className="text-[11px] text-muted-foreground whitespace-nowrap">
-        {completedChunks} / {totalChunks}
-      </span>
-    </div>
-  )}
-</div>
-```
+One component, `bit-card.tsx`. On a Grid it is `data-slot="task-card"` in a `task-place` that
+holds how many cells it covers (`data-cells`, `--task-cells`; `cell-span.ts`,
+`use-card-spans.ts`), with its face (`task-card-face`) inside: NEW, the circle, the title, the
+marks (`task-marks`: the deadline, the priority), the steps (`task-steps`)
+([Parts (Phases 67 and 68)](#token-rules); SPEC [Grid
+cards](SPEC.md#grid-cards-from-phase-67)). In the Ideas page's maps
+(`data-card-presentation="inbox-explorer"`) it keeps that page's layout, without an icon and
+with the same deadline mark.
 
 ### Compact Bit (Calendar Day Column — 2+ items)
 
@@ -2908,18 +2784,10 @@ Two-row layout: top row has content, bottom row has progress (only when chunks e
 
 ### Grid Cell
 
-> The `gap` and the border of each cell go with Phase 67 ([Parts (Phases 67 and
-> 68)](#token-rules), The Grid's ground).
-
-```tsx
-{/* Grid cell — aspect ratio adapts to grid, theme-aware line treatment */}
-<div className={cn(
-  "theme-grid-line relative h-full transition-all",
-)}>
-  {/* its `+` shows while the cell has the focus or its menu is open (`--cell-mark`, `--cell-open-*`) */}
-  {isMarked && <PlusIcon aria-hidden data-slot="cell-focus-mark" />}
-</div>
-```
+`.theme-grid-line` draws a cell's right and bottom line and the cross at that corner; the host
+(`data-grid-host`) draws the first line above and at the left, inside the frame
+(`data-slot="grid-frame"`). Its `+` shows while the cell has the focus or its menu is open
+(`--cell-mark`, `--cell-open-*`).
 
 ### Sidebar
 
@@ -2936,9 +2804,8 @@ Two-row layout: top row has content, bottom row has progress (only when chunks e
     {urgencyLevel && (
       <span className={cn(
         "absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full",
-        urgencyLevel === 1 && "bg-urgency-1",
-        urgencyLevel === 2 && "bg-urgency-2",
-        urgencyLevel === 3 && "bg-urgency-3",
+        // Overdue takes the upper level's colour until the sidebar's redraw.
+        urgencyLevel === "near" ? "bg-urgency-near" : "bg-urgency-soon",
       )} />
     )}
   </div>
@@ -2975,34 +2842,6 @@ and Home button). The markup below is the segment row inside that surface.
     ))}
   </div>
 </nav>
-```
-
-### Blur + Overlay Pattern (Past Deadline / Conflict)
-
-> No screen draws this from Phase 67: `Done?` leaves the task card, and an item later than
-> its parent is never marked (user, 2026-12-25).
-
-Blur is applied **to the card content** (`filter: blur(3px)`), not via `backdrop-filter`.
-Buttons are `28×28px` (w-7 h-7). "Done?" text is foreground (not muted), semibold.
-
-```tsx
-{/* Blur + overlay — consistent "needs attention" pattern */}
-<div className="relative">
-  {/* Blurred item — filter on the content, not backdrop */}
-  <div className="[filter:blur(3px)] pointer-events-none">
-    <BitCard {...bitProps} />
-  </div>
-  {/* Overlay */}
-  <div className="absolute inset-0 flex items-center justify-center gap-[10px] bg-background/50 rounded-[var(--radius)]">
-    <span className="text-[13px] font-semibold text-foreground">{overlayText}</span>
-    <button className="flex items-center justify-center w-7 h-7 rounded-full bg-primary text-primary-foreground">
-      <Check className="w-3.5 h-3.5" />
-    </button>
-    <button className="flex items-center justify-center w-7 h-7 rounded-full bg-secondary text-secondary-foreground">
-      <X className="w-3.5 h-3.5" />
-    </button>
-  </div>
-</div>
 ```
 
 ### Timeline (Bit Detail — Chunk Timeline)

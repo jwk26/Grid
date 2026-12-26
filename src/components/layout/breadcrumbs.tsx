@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Fragment, forwardRef } from "react";
 import type { DragActiveItem } from "@/hooks/use-dnd";
+import { useDropAnswer } from "@/hooks/use-drop-answer";
 import { useBreadcrumbChain } from "@/hooks/use-breadcrumb-chain";
 import type { RevealHandlers, RevealPhase } from "@/hooks/use-breadcrumb-reveal";
 import { getGridBreadcrumbDropId } from "@/lib/grid-dnd";
@@ -15,17 +16,14 @@ function BreadcrumbSegmentButton({
   label,
   nodeId,
   onClick,
-  dragActiveItem,
 }: {
   label: string;
   nodeId: string | null;
   onClick: () => void;
-  dragActiveItem?: DragActiveItem;
 }) {
-  // The root accepts a Node but never a Bit (the no-Bit-on-Home rule). Home stays a drop
-  // target for a Bit so the drop does not fall through to a card under the segment;
-  // `useDnd` refuses it without a write or a dialog.
-  const refusesDrop = nodeId === null && dragActiveItem?.type === "bit";
+  // Every segment stays a target, one that refuses the card too, so the drop never falls through to a card
+  // under it; only one that takes the card shows it.
+  const isTaking = useDropAnswer()?.kind === "into";
   const { isOver, setNodeRef } = useDroppable({
     id: getGridBreadcrumbDropId(nodeId),
     data: {
@@ -34,7 +32,7 @@ function BreadcrumbSegmentButton({
       targetNodeTitle: label,
     },
   });
-  const isDropTarget = Boolean(dragActiveItem) && !refusesDrop && isOver;
+  const isDropTarget = isTaking && isOver;
 
   return (
     <button
@@ -92,7 +90,6 @@ export const Breadcrumbs = forwardRef<
           className="breadcrumb-reveal__surface flex h-8 w-fit items-center gap-0.5 rounded-lg border border-border/40 bg-background/80 pl-2 pr-3 shadow-sm backdrop-blur-md max-w-[calc(100vw-5.5rem)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <BreadcrumbSegmentButton
-            dragActiveItem={dragActiveItem}
             label="Home"
             nodeId={null}
             onClick={() => router.push("/")}
@@ -101,7 +98,6 @@ export const Breadcrumbs = forwardRef<
             <Fragment key={segment.id}>
               <ChevronRight className="h-3 w-3 text-muted-foreground/60 shrink-0" />
               <BreadcrumbSegmentButton
-                dragActiveItem={dragActiveItem}
                 label={segment.title}
                 nodeId={segment.id}
                 onClick={() => router.push(`/grid/${segment.id}`)}

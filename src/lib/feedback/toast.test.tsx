@@ -38,6 +38,7 @@ import {
   setToastPaused,
   setToastUndoing,
   showActionToast,
+  showNamedToast,
   showToast,
   showToastIn,
   type ActionToast,
@@ -124,11 +125,11 @@ describe("showToast bursts", () => {
   });
 
   it("shows the latest single text for a key with no counted form", () => {
-    showToast(toastCopy.moveIntoDescendant, "A");
-    showToast(toastCopy.moveIntoDescendant, "B");
+    showToast(toastCopy.restoreBlocked, "A");
+    showToast(toastCopy.restoreBlocked, "B");
 
     expect(new Set(sonner.calls.map((call) => call.options.id)).size).toBe(1);
-    expect(last().text).toBe("Couldn't move “B” into a Node inside it.");
+    expect(last().text).toBe("Couldn't restore “B”. Its Grid has no empty cell.");
   });
 
   it("never merges rows of different keys or tones", () => {
@@ -476,6 +477,43 @@ describe("showActionToast", () => {
     showActionToast(undo("A"));
     partOf(last()).onClose?.();
     expect(dismissed()).toEqual([last().options.id]);
+  });
+});
+
+describe("showNamedToast (Phase 67, Task 314)", () => {
+  const { failed, accountLimit } = createToastRows("ko");
+  const names = () => sonner.calls.map(({ text }) => /'(.*)'/.exec(text)?.[1]);
+
+  it("gives every title a toast of its own, three at most, for 6 seconds", () => {
+    for (const title of ["우유", "빵", "계란"]) showNamedToast("ko", failed, title);
+    expect(names()).toEqual(["우유", "빵", "계란"]);
+    expect(new Set(sonner.calls.map(({ options }) => options.id)).size).toBe(3);
+    expect(partOf(last())).toMatchObject({ tone: "failure", language: "ko", action: undefined, timer: undefined });
+    expect(dismissed()).toEqual([]);
+    showNamedToast("ko", accountLimit, "치즈", "bit");
+    expect(dismissed()).toEqual([sonner.calls[0].options.id]);
+    vi.advanceTimersByTime(5_999);
+    expect(dismissed()).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    expect(dismissed()).toHaveLength(4);
+  });
+
+  it("renews the toast of the same title refused for the same reason, and only that", () => {
+    showNamedToast("ko", failed, "우유");
+    const { id } = last().options;
+    vi.advanceTimersByTime(5_000);
+    showNamedToast("ko", failed, "우유");
+    expect(last().options.id).toBe(id);
+    expect(last().text).toBe(sonner.calls[0].text);
+    vi.advanceTimersByTime(5_000);
+    expect(dismissed()).toEqual([]);
+    showNamedToast("ko", accountLimit, "우유", "bit");
+    expect(last().options.id).not.toBe(id);
+  });
+
+  it("pushes out the one that was raised or renewed longest ago", () => {
+    for (const title of ["우유", "빵", "계란", "우유", "치즈"]) showNamedToast("ko", failed, title);
+    expect(dismissed()).toEqual([sonner.calls[1].options.id]);
   });
 });
 

@@ -33,7 +33,7 @@ import { useLanguage } from "@/stores/locale-store";
 import type { CreateGrid } from "@/stores/quick-capture-store";
 import type { Node } from "@/types";
 import { IconField } from "./icon-field";
-import { blockOf, hasDeadline, projectPlaceOf, switchKind, targetOf, titleState, valuesOf, type ItemForm, type ItemKind, type ItemValues, type Priority } from "./item-form";
+import { blockOf, projectPlaceOf, switchKind, targetOf, titleState, valuesOf, type ItemForm, type ItemKind, type ItemValues, type Priority } from "./item-form";
 import { ParentLine, ParentPicker } from "./parent-field";
 import { TitleField } from "./title-field";
 
@@ -168,7 +168,7 @@ export function ItemWindow({ form, edit, grid, isGridGone, target, isOpen, isSav
     if (block === "no-parent" || isElsewhereRef.current) return searchRef.current?.focus();
     if (isDimmed) return;
     setFullAsSent(isFull);
-    onSubmit(valuesOf({ ...form, color }, parentId), parentId);
+    onSubmit(valuesOf({ ...form, color }), parentId);
   }
 
   useHoldFocus({
@@ -372,19 +372,17 @@ export function ItemWindow({ form, edit, grid, isGridGone, target, isOpen, isSav
                     />
                   </Field>
                 )}
-                {hasDeadline(kind, parentId) ? (
-                  <Field id={`${id}-due`} label={copy.dueDate}>
-                    <div aria-labelledby={`${id}-due`} role="group">
-                      <DateFirstDeadlinePicker
-                        readOnly={isSaving}
-                        variant="window"
-                        value={{ deadline: form.deadline, deadlineAllDay: form.deadlineAllDay }}
-                        onChange={(due, isTyping) => (isTyping ? change(due) : choose(due))}
-                        onTimeDone={timeDone}
-                      />
-                    </div>
-                  </Field>
-                ) : null}
+                <Field id={`${id}-due`} label={copy.dueDate}>
+                  <div aria-labelledby={`${id}-due`} role="group">
+                    <DateFirstDeadlinePicker
+                      readOnly={isSaving}
+                      variant="window"
+                      value={{ deadline: form.deadline, deadlineAllDay: form.deadlineAllDay }}
+                      onChange={(due, isTyping) => (isTyping ? change(due) : choose(due))}
+                      onTimeDone={timeDone}
+                    />
+                  </div>
+                </Field>
               </div>
             </ScrollWithCue>
             {line === null ? null : <ReasonLine>{line}</ReasonLine>}

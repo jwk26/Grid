@@ -144,9 +144,18 @@ describe("the window of an edit", () => {
     expect(screen.queryByText("상위 프로젝트")).toBeNull();
     expect(screen.getByRole("group", { name: "마감일" })).toBeInTheDocument();
   });
-  it("has no deadline for a project on Home", async () => {
+  it("shows the deadline of a project on Home, which can be changed without a question and cleared", async () => {
     await edit({ kind: "node", ...work });
-    expect(screen.queryByRole("group", { name: "마감일" })).toBeNull();
+    expect(button("11월 16일")).toBeInTheDocument();
+    await press("일주일 뒤");
+    expect(question()).toBeNull();
+    await press("저장");
+    expect(sent()).toEqual([{ kind: "node", id: "work", changes: { deadline: day(21).deadline, deadlineAllDay: true }, extendParent: false }]);
+    save.mockClear();
+    await edit({ kind: "node", ...work });
+    await press("마감 지우기");
+    await press("저장");
+    expect(sent()).toEqual([{ kind: "node", id: "work", changes: none, extendParent: false }]);
   });
   it("says over the limit that it cannot be saved", async () => {
     await editTask();
@@ -314,7 +323,7 @@ describe("an item that changes in another tab", () => {
 });
 
 describe("the parent's deadline", () => {
-  const LATER = "상위 마감일 늦추기";
+  const LATER = "함께 조정";
   it("is asked about when the date is changed, and moved in the same save", async () => {
     await editTask();
     await press("일주일 뒤");
@@ -348,7 +357,7 @@ describe("the parent's deadline", () => {
     await editTask();
     await change(() => (world.bits.milk = { ...milk, ...day(20), version: milk.version + 1 }));
     await parentTo("여행");
-    expect(within(question()!).getAllByRole("definition").map(({ textContent }) => textContent)).toEqual(["2026년 11월 20일", "2026년 11월 18일"]);
+    expect(within(question()!).getAllByRole("definition").map(({ textContent }) => textContent)).toEqual(["2026년 11월 20일", "2026년 11월 18일 → 2026년 11월 20일"]);
     await answer(LATER);
     await press("저장");
     expect(sent()).toEqual([{ kind: "bit", id: "milk", changes: { parentId: "trip" }, extendParent: true }]);

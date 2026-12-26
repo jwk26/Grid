@@ -6,6 +6,7 @@ import { useOpenItem, type OpenItemRequest } from "@/hooks/use-open-item";
 import { registerActiveTriageDeparture, type TriageDepartureController } from "@/hooks/use-triage-departure";
 import { gridPage, lastCell } from "@/stores/grid-focus-store";
 import { registerOpenWindow } from "@/lib/open-window";
+import { notePageAsked } from "@/lib/open-item";
 import { showCreatedToast, showIdeaToast, showMovedToast, type CreatedItem } from "./create-toast";
 
 const toast = vi.hoisted(() => ({ showToastIn: vi.fn(), showActionToast: vi.fn(() => "t1"), replaceToast: vi.fn(), closeToast: vi.fn() }));
@@ -19,7 +20,10 @@ vi.mock("@/lib/bit-window-focus", () => ({ wantWindowFocus }));
 vi.mock("@/lib/grid-stop", async (original) => ({ ...(await original<object>()), enterGrid }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: async () => ({ getBit }) }));
 
-const at = (path: string) => window.history.pushState(null, "", path);
+const at = (path: string) => {
+  notePageAsked(path);
+  window.history.pushState(null, "", path);
+};
 const raised = () => toast.showActionToast.mock.lastCall as unknown as [ActionToast<unknown[]>];
 const text = () => raised()[0].row.single(...raised()[0].args);
 const press = async () => {
@@ -30,11 +34,11 @@ const task = { kind: "bit", id: "b1", title: "우유 사기", parentId: "g1", pl
 const project = { kind: "node", id: "n1", title: "여행", parentId: null, place: "" } as const;
 
 /** As the create owner raises it, its page gone by the time of the press. */
-const raise = (item: CreatedItem & OpenItemRequest) => {
+const raise = (item: CreatedItem & OpenItemRequest, isTypedThere = true) => {
   const { result, unmount } = renderHook(() => useOpenItem());
   unmount();
   const { kind, id, parentId } = item;
-  showCreatedToast(item, () => result.current({ kind, id, parentId }));
+  showCreatedToast({ ...item, isTypedThere }, () => result.current({ kind, id, parentId }));
 };
 
 beforeEach(() => {
@@ -58,6 +62,19 @@ describe("showCreatedToast", () => {
     raise(task);
     expect(text()).toBe("'우유 사기'를 장보기에 만들었어요");
     expect(raised()[0]).toMatchObject({ language: "ko", hasTimer: false, action: { label: "열기" } });
+    expect(toast.showToastIn).not.toHaveBeenCalled();
+  });
+
+  it("names the place when another page was asked for, though the address is still the Grid's", () => {
+    notePageAsked("/grid/g2");
+    raise(project);
+    expect(text()).toBe("'여행'을 홈에 만들었어요");
+    expect(toast.showToastIn).not.toHaveBeenCalled();
+  });
+
+  it("names the place of what was typed elsewhere, or while its Grid was left, though that Grid is shown by now", () => {
+    raise(project, false);
+    expect(text()).toBe("'여행'을 홈에 만들었어요");
     expect(toast.showToastIn).not.toHaveBeenCalled();
   });
 

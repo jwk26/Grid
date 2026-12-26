@@ -26,10 +26,10 @@ const create = vi.hoisted(() => vi.fn<(input: unknown) => Promise<void>>(() => n
 const occupied = vi.hoisted(() => ({ cells: new Set<string>() }));
 const page = vi.hoisted(() => ({ id: "p" }));
 const move = vi.hoisted(() => ({ pending: null as object | null }));
-const toasts = vi.hoisted(() => ({ showToastIn: vi.fn(), showActionToast: vi.fn(() => "t") }));
+const toasts = vi.hoisted(() => ({ showNamedToast: vi.fn(), showActionToast: vi.fn(() => "t") }));
 const failed = createToastRows("ko").failed.key;
 /** The refusals told, each by its title. */
-const refusals = () => toasts.showToastIn.mock.calls.filter(([, row]) => row.key === failed).map(([, , title]) => title);
+const refusals = () => toasts.showNamedToast.mock.calls.filter(([, row]) => row.key === failed).map(([, , title]) => title);
 const parent = { ...baseEntities.node, id: "p", title: "Plans", level: 0, deadline: null };
 
 vi.mock("next/navigation", () => ({
@@ -50,7 +50,7 @@ vi.mock("@/hooks/use-grid-actions", () => ({
   useGridActions: () => ({ createNode: create, createBit: create, moveToTrash: vi.fn(), getGridOccupancy: () => Promise.resolve(occupied.cells) }),
 }));
 vi.mock("@/hooks/use-dnd", () => ({
-  useDnd: () => ({ activeItem: null, pendingNodeMove: move.pending, pendingAncestorMove: null, sensors: [] }),
+  useDnd: () => ({ activeItem: null, lateMove: null, pendingMove: move.pending, sensors: [] }),
 }));
 vi.mock("@/components/layout/sidebar", () => ({ Sidebar: () => null }));
 
@@ -209,7 +209,7 @@ it("a move's question gives the focus back only when nothing else has it", async
     rerender(<GridRuntime><Page /></GridRuntime>);
   };
   const settle = () => act(() => new Promise((done) => setTimeout(done, 20)));
-  const question = { targetNodeTitle: "Target", itemTitle: "Card" };
+  const question = { card: { id: "card", type: "bit" }, title: "Card", into: { id: "target", title: "Target" } };
   ask(question);
   ask(null);
   await settle();

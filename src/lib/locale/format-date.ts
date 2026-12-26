@@ -10,6 +10,7 @@
 // is how `./format-date-rows` renders the table's rows from the same joins the formatter uses.
 
 import { differenceInCalendarDays } from "date-fns";
+import { URGENCY_NEAR_DAYS } from "@/lib/constants";
 import { DATE_NUMBER_COPY, type DateNumberCopy } from "@/lib/copy/date-number";
 import { countText, fill, pickCopy, type SlotValue } from "@/lib/copy/resource";
 import { normalizeDeadlineForComparison } from "@/lib/utils/deadline";
@@ -319,7 +320,7 @@ export function formatStampWithAgo(value: DateInput, now: DateInput, language: L
 /**
  * The deadline mark: the overdue mark once the deadline has passed (as `isPastDeadline` decides:
  * an all-day deadline, stored at 00:00, passes at the end of its day), `D-DAY` for the rest of the
- * deadline's day, `D-5` before it.
+ * deadline's day, `D-7` to `D-1` before it, and the date from eight days on.
  */
 export function formatDeadlineMark(deadline: DateInput, allDay: boolean, now: DateInput, language: Language): string {
   const c = COPY[language];
@@ -327,5 +328,6 @@ export function formatDeadlineMark(deadline: DateInput, allDay: boolean, now: Da
   const current = toDate(now);
   if (normalizeDeadlineForComparison(due.getTime(), allDay) < current.getTime()) return c.overdue;
   const days = differenceInCalendarDays(due, current);
+  if (days > URGENCY_NEAR_DAYS) return renderMonthDay(language, due);
   return days === 0 ? c.dDay : renderDMinus(language, days);
 }

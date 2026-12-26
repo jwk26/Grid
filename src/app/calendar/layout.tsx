@@ -1,6 +1,6 @@
 "use client";
 
-import { DndContext, closestCorners } from "@dnd-kit/core";
+import { DndContext } from "@dnd-kit/core";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, type ReactNode } from "react";
@@ -9,6 +9,7 @@ import { NodePool } from "@/components/calendar/node-pool";
 import { Sidebar } from "@/components/layout/sidebar";
 import { DeadlineConflictModal } from "@/components/shared/deadline-conflict-modal";
 import { useDnd } from "@/hooks/use-dnd";
+import { calendarCollisionDetection } from "@/lib/calendar-dnd";
 import { ADD_BUTTON } from "@/lib/grid-stop";
 import { cn } from "@/lib/utils";
 import { useCalendarStore } from "@/stores/calendar-store";
@@ -52,7 +53,7 @@ export default function CalendarLayout({
       />
       <main className="ml-12 flex min-w-0 flex-1 flex-col overflow-hidden">
         <DndContext
-          collisionDetection={closestCorners}
+          collisionDetection={calendarCollisionDetection}
           onDragCancel={() => {
             setToastDragActive(false);
             handleDragCancel();

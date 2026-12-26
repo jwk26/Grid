@@ -58,8 +58,47 @@ export function swallowSecondPress(click: { clientX: number; clientY: number }):
 /** A click follows its release at once by mouse, and a moment later by touch. */
 const CLICK_MS = 50;
 
+/**
+ * Call it while a button is held whose release would click what lies under it, as after a drag that was
+ * cancelled: that click reaches nothing. It ends with the release, or, when that was not heard, with the next press.
+ */
+export function swallowNextClick(): void {
+  const until = new AbortController();
+  const during = { capture: true, signal: until.signal };
+  window.addEventListener(
+    "click",
+    (event) => {
+      // One without a press, by a key or by assistive technology, is not this press's.
+      if (event.detail === 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      until.abort();
+    },
+    during,
+  );
+  window.addEventListener("pointerup", () => setTimeout(() => until.abort(), CLICK_MS), during);
+  window.addEventListener("pointerdown", () => until.abort(), during);
+}
+
 /** A menu too: the browser's own may take the `pointerup`. */
 export const PRESS_ENDS = ["pointerup", "pointercancel", "contextmenu"] as const;
+
+let over: Promise<void> | null = null;
+
+/** Follows the presses anywhere on the page until `signal` ends it. */
+export function watchPresses(signal: AbortSignal): void {
+  const follow = () => {
+    const mine = whenPressEnds(() => true).then(() => {
+      if (over === mine) over = null;
+    });
+    over = mine;
+  };
+  window.addEventListener("pointerdown", follow, { capture: true, signal });
+  signal.addEventListener("abort", () => (over = null));
+}
+
+/** Waits for the press in progress and what its click does; where presses are not watched, for nothing. */
+export const whenPressIsOver = (): Promise<void> => over ?? Promise.resolve();
 
 /** Waits until no press is in progress, its click included. */
 export function whenPressEnds(isPressed: () => boolean): Promise<void> {

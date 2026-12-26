@@ -121,6 +121,7 @@ export function CopySection() {
     ["formatDaysLeft", `${formatDaysLeft(30, l)} · ${formatDaysLeft(1, l)}`],
     ["formatAgeDays", `${formatAgeDays(2, l)} · ${formatAgeDays(1, l)}`],
     ["formatDeadlineMark", [
+      formatDeadlineMark(new Date(2026, 11, 6).getTime(), true, NOW, l),
       formatDeadlineMark(new Date(2026, 11, 3).getTime(), true, NOW, l),
       formatDeadlineMark(new Date(2026, 10, 28).getTime(), true, NOW, l),
       formatDeadlineMark(new Date(2026, 10, 28, 23).getTime(), false, NOW, l),

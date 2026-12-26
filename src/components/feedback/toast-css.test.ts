@@ -63,25 +63,12 @@ describe("toast stylesheet (DP-FB-01; the ink toast of Task 279 Q4 A; the toast 
     expect(rule(line, "@media (forced-colors: active)")).toContain("background-color: CanvasText");
   });
 
-  it("gives a folded stack the front toast's width", () => {
-    expect(rule(css, '.toast-stack[data-sonner-toaster]:not(:has([data-expanded="true"])) {')).toContain("width: max-content");
-    expect(rule(css, '[data-expanded="false"][data-front="true"] {')).toContain("position: relative");
-    const back = rule(css, '[data-sonner-toast][data-expanded="false"][data-front="false"] {');
-    expect(back).toContain("right: 0");
-    expect(back).toContain("background-color: hsl(var(--toast-surface))");
-  });
-
   it("declares the default theme's toast place", () => {
     expect(css).toContain("--toast-place: top-left;");
   });
 
   it("keeps the dialog's close look off the toast's close", () => {
     expect(parts).not.toMatch(/^\s*\[data-surface\] \[data-part="close"\]/m);
-  });
-
-  it("hides the back toasts' content in a folded stack and clips them to the front toast's height", () => {
-    expect(rule(css, '[data-expanded="false"][data-front="false"] [data-surface="toast"] > * {')).toContain("opacity: 0");
-    expect(rule(css, '[data-sonner-toast][data-expanded="false"][data-front="false"] {')).toContain("overflow: hidden");
   });
 
   it("rings a focused toast with the parts' outline", () => {

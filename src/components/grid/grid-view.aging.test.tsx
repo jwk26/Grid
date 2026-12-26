@@ -7,20 +7,20 @@ type Observer = { next: (value: unknown) => void; error: (err: unknown) => void 
 type FakeStore = {
   getAllActiveNodes: () => Promise<Node[]>;
   getAllActiveBits: () => Promise<Bit[]>;
+  getChunks: () => Promise<[]>;
 };
 
 const harness = vi.hoisted(() => ({
-  subscribeCount: 0,
-  observer: null as null | { next: (value: unknown) => void; error: (err: unknown) => void },
-  read: null as null | ((store: unknown) => Promise<unknown>),
+  /** One for each account-wide read: the aging inputs, the counts. */
+  reads: [] as { read: (store: unknown) => Promise<unknown>; observer: { next: (value: unknown) => void } }[],
 }));
 
+// The Grid hears of its size; jsdom has no layout.
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 vi.mock("@/lib/db/datastore", () => ({
   liveRead: (read: (store: unknown) => Promise<unknown>) => ({
     subscribe: (observer: Observer) => {
-      harness.subscribeCount += 1;
-      harness.observer = observer;
-      harness.read = read;
+      harness.reads.push({ read, observer });
       return { unsubscribe: vi.fn() };
     },
   }),
@@ -37,6 +37,7 @@ vi.mock("motion/react", () => {
     Object.fromEntries(Object.entries(props).filter(([key]) => !MOTION_PROPS.includes(key)));
   return {
     useIsPresent: () => true,
+    useReducedMotion: () => false,
     AnimatePresence: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
     motion: {
       button: ({ children, ...props }: { children?: React.ReactNode }) => (
@@ -105,10 +106,13 @@ function createBit(overrides: Partial<Bit> & { id: string; parentId: string }): 
 
 afterEach(() => {
   cleanup();
-  harness.subscribeCount = 0;
-  harness.observer = null;
-  harness.read = null;
+  harness.reads.length = 0;
 });
+
+async function answer(store: FakeStore) {
+  const answers = await Promise.all(harness.reads.map(async ({ read, observer }) => ({ observer, value: await read(store) })));
+  act(() => answers.forEach(({ observer, value }) => observer.next(value)));
+}
 
 describe("GridView aging", () => {
   it("resolves every card's aging state from one account-wide pass", async () => {
@@ -140,22 +144,22 @@ describe("GridView aging", () => {
 
     render(<GridView level={0} parentId={null} />);
 
-    expect(harness.subscribeCount).toBe(1);
+    expect(harness.reads).toHaveLength(2);
 
     const store: FakeStore = {
       getAllActiveNodes: async () => allNodes,
       getAllActiveBits: async () => allBits,
+      getChunks: async () => [],
     };
-    const snapshot = await harness.read!(store);
-    act(() => harness.observer!.next(snapshot));
+    await answer(store);
 
-    const filterOf = (title: string) => screen.getByLabelText(title, { selector: "[data-triage-role=explorer-card-node]" }).style.filter;
-    expect(filterOf("active-deep")).toBe("saturate(1)");
-    expect(filterOf("all-old")).toBe("saturate(0.2) brightness(0.75)");
-    expect(filterOf("all-complete")).toBe("saturate(0.2) brightness(0.75)");
-    expect(filterOf("fresh-one")).toBe("saturate(1)");
-    expect(filterOf("inbox")).toBe("");
-    expect(harness.subscribeCount).toBe(1);
+    const agingOf = (title: string) => screen.getByLabelText(title, { selector: "[data-triage-role=explorer-card-node]" }).dataset.aging;
+    expect(agingOf("active-deep")).toBeUndefined();
+    expect(agingOf("all-old")).toBe("neglected");
+    expect(agingOf("all-complete")).toBe("neglected");
+    expect(agingOf("fresh-one")).toBeUndefined();
+    expect(agingOf("inbox")).toBeUndefined();
+    expect(harness.reads).toHaveLength(2);
   });
 
   it("resolves Bit cards in a Node's Grid from the same pass", async () => {
@@ -169,15 +173,11 @@ describe("GridView aging", () => {
     vi.mocked(useGridData).mockReturnValue({ nodes: [], bits, isLoading: false });
 
     render(<GridView level={1} parentId="parent" />);
-    const snapshot = await harness.read!({
-      getAllActiveNodes: async () => [parent],
-      getAllActiveBits: async () => bits,
-    } satisfies FakeStore);
-    act(() => harness.observer!.next(snapshot));
+    await answer({ getAllActiveNodes: async () => [parent], getAllActiveBits: async () => bits, getChunks: async () => [] });
 
-    const filterOf = (title: string) => screen.getByText(title).closest<HTMLElement>("[data-triage-role=explorer-card-bit]")!.style.filter;
-    expect(filterOf("Stale bit")).toBe("saturate(0.5) brightness(0.9)");
-    expect(filterOf("Old bit")).toBe("saturate(0.2) brightness(0.75)");
-    expect(filterOf("Due bit")).toBe("saturate(1)");
+    const agingOf = (title: string) => screen.getByText(title).closest<HTMLElement>("[data-triage-role=explorer-card-bit]")!.dataset.aging;
+    expect(agingOf("Stale bit")).toBe("stagnant");
+    expect(agingOf("Old bit")).toBe("neglected");
+    expect(agingOf("Due bit")).toBeUndefined();
   });
 });

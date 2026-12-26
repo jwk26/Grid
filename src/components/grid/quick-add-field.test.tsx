@@ -32,8 +32,10 @@ const createItem = vi.hoisted(() => vi.fn());
 const toasts = vi.hoisted(() => ({ reportCreateRefusal: vi.fn(), showCreateFailed: vi.fn(), reportOfflineWrite: vi.fn() }));
 const state = vi.hoisted(() => ({ offline: false, pathname: "/", bits: [] as unknown[], occupied: new Set<string>() }));
 const push = vi.hoisted(() => vi.fn());
+const session = vi.hoisted(() => ({ phase: "ready" }));
 vi.mock("@/hooks/use-create-item", () => ({ useCreateItem: () => createItem }));
 vi.mock("@/lib/feedback/create-refusal", () => toasts);
+vi.mock("@/lib/auth/session", () => ({ getSessionController: () => ({ getState: () => session }) }));
 vi.mock("@/lib/feedback/offline-write", () => ({ reportOfflineWrite: toasts.reportOfflineWrite }));
 vi.mock("@/lib/db/connection", () => ({ getConnectionMonitor: () => ({ isOffline: () => state.offline }) }));
 vi.mock("next/navigation", () => ({
@@ -42,6 +44,10 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve({ getGridOccupancy: async () => state.occupied }) }));
+vi.mock("@/hooks/use-card-counts", async () => {
+  const { readCounts } = await import("@/hooks/card-counts-test-utils");
+  return { useCardCounts: () => readCounts };
+});
 vi.mock("@/hooks/use-aging-inputs", () => ({ useAgingInputs: () => new Map() }));
 vi.mock("@/hooks/use-grid-data", () => ({ useGridData: () => ({ nodes: [], bits: state.bits, isLoading: false }) }));
 
@@ -91,6 +97,7 @@ beforeEach(() => {
   useLocaleStore.setState({ language: "ko" });
   useGridFocusStore.setState({ cells: {} });
   Object.assign(state, { offline: false, pathname: "/", bits: [], occupied: new Set() });
+  session.phase = "ready";
 });
 afterEach(async () => {
   cleanup();
@@ -239,6 +246,62 @@ describe("the width of the field", () => {
     fireEvent.scroll(input());
     expect(input()).not.toHaveAttribute("data-scrolled");
   });
+
+  it("fades the text that lies beyond the right end, but no placeholder and no rounded pixel", () => {
+    let width = 0;
+    vi.spyOn(HTMLInputElement.prototype, "scrollWidth", "get").mockImplementation(() => width);
+    vi.spyOn(HTMLInputElement.prototype, "clientWidth", "get").mockReturnValue(50);
+    openAt(5, 1);
+    const at = (scrollLeft: number) => {
+      input().scrollLeft = scrollLeft;
+      fireEvent.scroll(input());
+      return [input().hasAttribute("data-scrolled"), input().hasAttribute("data-more")];
+    };
+    width = 200;
+    expect(at(0)).toEqual([false, false]);
+    type("a".repeat(20));
+    expect(at(0)).toEqual([false, true]);
+    expect(at(80)).toEqual([true, true]);
+    expect(at(149)).toEqual([true, false]);
+    expect(at(150)).toEqual([true, false]);
+  });
+
+  it("does not fade the end that holds the caret", () => {
+    vi.spyOn(HTMLInputElement.prototype, "scrollWidth", "get").mockReturnValue(200);
+    vi.spyOn(HTMLInputElement.prototype, "clientWidth", "get").mockReturnValue(100);
+    // A letter is 10 wide.
+    Range.prototype.getBoundingClientRect = function () {
+      return { width: this.toString().length * 10 } as DOMRect;
+    };
+    openAt(5, 1);
+    type("a".repeat(20));
+    input().scrollLeft = 50;
+    // React follows no caret while the button is down.
+    fireEvent.mouseUp(input());
+    const at = (caret: number) => {
+      input().setSelectionRange(caret, caret);
+      fireEvent.keyUp(input(), { key: "ArrowRight" });
+      return [input().hasAttribute("data-scrolled"), input().hasAttribute("data-more")];
+    };
+    // The last two are out of view: scrolled by the wheel.
+    expect([5, 6, 7, 10, 13, 14, 15, 2, 19].map((caret) => at(caret))).toEqual([[false, true], [false, true], [true, true], [true, true], [true, true], [true, false], [true, false], [true, true], [true, true]]);
+    delete (Range.prototype as Partial<Range>).getBoundingClientRect;
+  });
+
+  it("measures the right end again when the field's width changes", () => {
+    let resize = () => {};
+    vi.stubGlobal("ResizeObserver", class { constructor(read: () => void) { resize = read; } observe() {} disconnect() {} });
+    let clientWidth = 200;
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => clientWidth);
+    vi.spyOn(HTMLInputElement.prototype, "scrollWidth", "get").mockReturnValue(100);
+    openAt(5, 1);
+    type("abc");
+    expect(input()).not.toHaveAttribute("data-more");
+    clientWidth = 50;
+    act(() => resize());
+    expect(input()).toHaveAttribute("data-more");
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  });
 });
 
 describe("creating from the field", () => {
@@ -286,6 +349,45 @@ describe("creating from the field", () => {
     expect(screen.getByText("outside")).toHaveFocus();
   });
 
+  it("a cell refused as taken gives the focus on to the next one, unless the user has moved it, back to the typed cell too", () => {
+    for (const isMoved of [false, true]) {
+      state.bits = [];
+      const { rerender } = openAt(5, 1, "p");
+      type("a");
+      pressEnter(input(), "plain");
+      const onPlaced = createItem.mock.lastCall?.[1] as Placed;
+      act(() => onPlaced({ x: 6, y: 1 }));
+      state.bits = [bit({ id: "new", x: 6, y: 1 })];
+      rerender(view("p"));
+      if (isMoved) act(() => cell(5, 1).focus());
+      state.bits = [];
+      rerender(view("p"));
+      act(() => onPlaced({ x: 7, y: 1 }));
+      const goal = cell(isMoved ? 5 : 7, 1);
+      expect(goal.contains(document.activeElement)).toBe(true);
+      // Its new cell is spoken for until the card is there.
+      act(() => cell(7, 1).focus());
+      fireEvent.keyDown(cell(7, 1), { key: "Enter" });
+      expect(field()).toBeNull();
+      cleanup();
+    }
+  });
+
+  it("a second placing takes the focus that the card took away with it, but no focus the user gave up before", () => {
+    for (const isGivenUp of [false, true]) {
+      openAt(5, 1);
+      type("a");
+      pressEnter(input(), "plain");
+      const onPlaced = createItem.mock.lastCall?.[1] as Placed;
+      if (isGivenUp) act(() => screen.getByText("outside").focus());
+      act(() => onPlaced({ x: 5, y: 1 }));
+      act(() => (document.activeElement as HTMLElement).blur());
+      act(() => onPlaced({ x: 6, y: 1 }));
+      expect(isGivenUp ? document.body : cell(6, 1)).toHaveFocus();
+      cleanup();
+    }
+  });
+
   it.each([["", null], ["   ", null], ["a".repeat(101), null], ["a".repeat(201), "p"]])("%j is not sent and stays", (text, parentId) => {
     openAt(5, 1, parentId);
     type(text);
@@ -307,6 +409,8 @@ describe("creating from the field", () => {
   it("a create that did not happen is told by a toast", async () => {
     const error = new Error("refused");
     for (const result of [{ outcome: "refused", error }, { outcome: "full" }, { outcome: "no-target" }] as Outcome[]) {
+      // A field that came back would be told once more when its page goes.
+      act(() => useQuickAddStore.setState({ open: null }));
       cleanup();
       createItem.mockResolvedValue(result);
       openAt(5, 1);
@@ -535,16 +639,46 @@ describe("leaving the field", () => {
     expect(createItem.mock.calls[0][0]).toMatchObject({ parentId: "p", title: "a" });
   });
 
-  it("the Grid that goes under the same address, and another account, make nothing", () => {
-    const { unmount } = openAt(5, 1);
-    type("a");
+  it.each([
+    ["with text", " 여름 휴가 ", ["여름 휴가"]],
+    ["too long a one", "a".repeat(201), ["a".repeat(201)]],
+    ["empty", "", []],
+    ["blank", "  ", []],
+  ])("the Grid that goes under the same address makes nothing and names what was typed: %s", (_, text, told) => {
+    const { unmount } = openAt(5, 1, "p");
+    type(text);
     unmount();
     expect(useQuickAddStore.getState().open).toBeNull();
-    openAt(5, 1);
+    expect(createItem).not.toHaveBeenCalled();
+    expect(toasts.showCreateFailed.mock.calls).toEqual(told.map((title) => [title]));
+  });
+
+  it("names a syllable still being composed too", () => {
+    const { unmount } = openAt(5, 1, "p");
+    fireEvent.compositionStart(input());
+    type("치ㄱ");
+    unmount();
+    expect(toasts.showCreateFailed).toHaveBeenCalledExactlyOnceWith("치ㄱ");
+  });
+
+  it.each(["entering", "session-expired", "account-deleting", "account-deleted", "load-failure"])("an account that goes (%s) makes and tells nothing", (phase) => {
+    const { unmount } = openAt(5, 1, "p");
+    type("a");
+    session.phase = phase;
+    unmount();
+    expect(useQuickAddStore.getState().open).toBeNull();
+    expect(createItem).not.toHaveBeenCalled();
+    expect(toasts.showCreateFailed).not.toHaveBeenCalled();
+  });
+
+  it("another account takes the field before its page goes, and tells nothing", () => {
+    const { unmount } = openAt(5, 1);
     type("a");
     act(() => resetAppForUserChange());
     expect(field()).toBeNull();
+    unmount();
     expect(createItem).not.toHaveBeenCalled();
+    expect(toasts.showCreateFailed).not.toHaveBeenCalled();
   });
 });
 
@@ -672,6 +806,13 @@ describe("a create that is rolled back", () => {
     expect(toasts.reportCreateRefusal).toHaveBeenCalledOnce();
     pressEnter(input(), "plain");
     expect(createItem).toHaveBeenCalledTimes(2);
+  });
+
+  it("a title longer than its cell is back with its end in view, where the caret is", async () => {
+    vi.spyOn(HTMLInputElement.prototype, "scrollWidth", "get").mockReturnValue(300);
+    const { answer } = make();
+    await answer(refused());
+    expect(input()!.scrollLeft).toBe(300);
   });
 
   it.each([

@@ -423,9 +423,8 @@ export function Sidebar({
                 aria-hidden="true"
                 className={cn(
                   "absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-background",
-                  globalUrgency === 1 && "bg-urgency-1",
-                  globalUrgency === 2 && "bg-urgency-2",
-                  globalUrgency === 3 && "bg-urgency-3",
+                  // Overdue takes the upper level's colour until the sidebar's redraw.
+                  globalUrgency === "near" ? "bg-urgency-near" : "bg-urgency-soon",
                 )}
               />
             ) : null}

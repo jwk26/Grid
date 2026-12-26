@@ -9,8 +9,14 @@ import type { Bit } from "@/types";
 import { GridView } from "./grid-view";
 
 const grid = vi.hoisted(() => ({ nodes: [] as unknown[], bits: [] as unknown[] }));
+// The Grid hears of its size; jsdom has no layout.
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 vi.mock("next/navigation", () => ({ usePathname: () => "/grid/p", useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve({}) }));
+vi.mock("@/hooks/use-card-counts", async () => {
+  const { readCounts } = await import("@/hooks/card-counts-test-utils");
+  return { useCardCounts: () => readCounts };
+});
 vi.mock("@/hooks/use-aging-inputs", () => ({ useAgingInputs: () => new Map() }));
 vi.mock("@/hooks/use-grid-data", () => ({ useGridData: () => ({ ...grid, isLoading: false }) }));
 
@@ -80,7 +86,7 @@ describe("an empty cell's menu", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     key(name, init);
     expect(screen.getAllByRole("menuitem")[0]).toHaveFocus();
-    expect(screen.getByRole("menu", { name: "Empty cell, row 3, column 4" })).toBeInTheDocument();
+    expect(screen.getByRole("menu", { name: "빈 칸, 3행 4열" })).toBeInTheDocument();
     expect(cell()).toHaveAttribute("data-menu-open");
   });
 
@@ -91,7 +97,7 @@ describe("an empty cell's menu", () => {
     fireEvent.pointerMove(document.body);
     fireEvent.contextMenu(cell());
     expect(screen.getAllByRole("menuitem")[0]).toHaveFocus();
-    expect(screen.getByRole("menu", { name: "Empty cell, row 3, column 4" })).toBeInTheDocument();
+    expect(screen.getByRole("menu", { name: "빈 칸, 3행 4열" })).toBeInTheDocument();
   });
 
   it("does not open by Space, Delete or Backspace", () => {

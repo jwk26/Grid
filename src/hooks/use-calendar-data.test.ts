@@ -78,7 +78,7 @@ function createChunk(overrides: Partial<Chunk> = {}): Chunk {
 }
 
 describe("useCalendarData", () => {
-  it("excludes level-0 nodes from calendar deadline queries", async () => {
+  it("puts a project of Home on its day like everything else", async () => {
     const rootDeadline = new Date(2026, 3, 20, 0, 0).getTime();
     const childDeadline = new Date(2026, 3, 21, 9, 0).getTime();
     const bitDeadline = new Date(2026, 3, 22, 11, 0).getTime();
@@ -136,6 +136,63 @@ describe("useCalendarData", () => {
     expect(weeklyIds).toContain(childNode.id);
     expect(weeklyIds).toContain(bit.id);
     expect(weeklyIds).toContain(chunk.id);
-    expect(weeklyIds).not.toContain(rootNode.id);
+    expect(weeklyIds).toContain(rootNode.id);
+  });
+
+  async function mountWith(nodes: Node[]) {
+    getDataStoreMock.mockResolvedValue({
+      getNodes: vi.fn(async (parentId: string | null) => nodes.filter((node) => node.parentId === parentId)),
+      getBits: vi.fn(async () => []),
+      getChunks: vi.fn(async () => []),
+    });
+    liveReadMock.mockImplementation((query: () => Promise<unknown>) => ({
+      subscribe: ({ next }: { next: (value: unknown) => void }) => {
+        void query().then(next);
+        return { unsubscribe: vi.fn() };
+      },
+    }));
+    const { result } = renderHook(() => useCalendarData());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    return result.current;
+  }
+  const titles = (days: Map<string, { title: string }[]>) =>
+    Object.fromEntries([...days].map(([day, items]) => [day, items.map(({ title }) => title)]));
+
+  it("leaves the built-in Nodes out of both views, whatever date they hold", async () => {
+    const deadline = new Date(2026, 3, 20).getTime();
+    const { weeklyItems, monthlyItems } = await mountWith([
+      createNode({ title: "Inbox", systemRole: "inbox", deadline }),
+      createNode({ title: "Archive", systemRole: "archive_view", deadline }),
+      createNode({ title: "캠핑", deadline }),
+    ]);
+    expect(titles(weeklyItems(new Date(2026, 3, 20)))).toEqual({ "2026-04-20": ["캠핑"] });
+    expect(titles(monthlyItems(new Date(2026, 3, 1)))).toEqual({ "2026-04-20": ["캠핑"] });
+  });
+
+  it("gives the month every day it draws, its neighbours' too", async () => {
+    // December 2026 is drawn from Monday 30 November to Sunday 3 January.
+    const at = (title: string, ...date: [number, number, number, number?]) => createNode({ title, deadline: new Date(...date).getTime() });
+    const { monthlyItems } = await mountWith([
+      at("before", 2026, 10, 29, 23),
+      at("first", 2026, 10, 30),
+      at("캠핑", 2027, 0, 2),
+      at("last", 2027, 0, 3, 23),
+      at("after", 2027, 0, 4),
+    ]);
+    expect(titles(monthlyItems(new Date(2026, 11, 1)))).toEqual({ "2026-11-30": ["first"], "2027-01-02": ["캠핑"], "2027-01-03": ["last"] });
+  });
+
+  it("keeps Sunday's last hour in the week and the month when the clocks go back", async () => {
+    const zone = process.env.TZ;
+    process.env.TZ = "America/New_York";
+    try {
+      // 1 November 2026 has 25 hours there.
+      const { weeklyItems, monthlyItems } = await mountWith([createNode({ title: "late", deadline: new Date(2026, 10, 1, 23, 30).getTime() })]);
+      expect(titles(weeklyItems(new Date(2026, 9, 26)))).toEqual({ "2026-11-01": ["late"] });
+      expect(titles(monthlyItems(new Date(2026, 9, 1)))).toEqual({ "2026-11-01": ["late"] });
+    } finally {
+      if (zone === undefined) delete process.env.TZ;
+      else process.env.TZ = zone;
+    }
   });
 });

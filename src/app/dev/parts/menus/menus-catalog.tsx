@@ -23,12 +23,13 @@ import { useInbox } from "@/hooks/use-inbox";
 import { useOpenIdea } from "@/hooks/use-open-idea";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { pickCopy } from "@/lib/copy/resource";
-import { CREATE_TOAST_COPY, createToastRows, TOAST_PART_COPY, toastCopy, trashToastRows, TRASH_TOAST_COPY, type ToastRow, type ToastRowGlyph, type ToastTone } from "@/lib/copy/feedback";
+import { CREATE_TOAST_COPY, createToastRows, TOAST_PART_COPY, moveToastRows, toastCopy, trashToastRows, TRASH_TOAST_COPY, type ToastRow, type ToastRowGlyph, type ToastTone } from "@/lib/copy/feedback";
 import {
   closeToast,
   replaceToast,
   setToastUndoing,
   showActionToast,
+  showNamedToast,
   showToastIn,
   type ActionToast,
 } from "@/lib/feedback/toast";
@@ -227,9 +228,8 @@ function createSpecimens(language: Language): { id: string; label: string; tone:
     { id: "created-in", label: "created, in another Grid", tone: "success", text: rows.createdIn.single(name.other, name.place), button: open },
     { id: "idea-added", label: "an idea made in the launcher", tone: "success", text: rows.ideaAdded.single(name.idea), button: viewIdea },
     { id: "create-failed", label: "① create failed", tone: "failure", text: rows.failed.single(name.task) },
-    { id: "create-failed-many", label: "② more failed while ① shows", tone: "failure", text: rows.failed.counted(3) },
-    { id: "project-limit", label: "③ project limit", tone: "failure", text: rows.accountLimit.single(name.project, "node") },
-    { id: "create-unsettled", label: "④ saved or not, unknown", tone: "warning", text: rows.unsettled.single(name.task) },
+    { id: "project-limit", label: "② project limit", tone: "failure", text: rows.accountLimit.single(name.project, "node") },
+    { id: "create-unsettled", label: "③ saved or not, unknown", tone: "warning", text: rows.unsettled.single(name.task) },
     { id: "task-limit", label: "task limit", tone: "failure", text: rows.accountLimit.single(name.task, "bit") },
     { id: "create-offline", label: "create while offline", tone: "warning", glyph: "wifi-off", text: rows.offline.single() },
   ];
@@ -238,9 +238,9 @@ function createSpecimens(language: Language): { id: string; label: string; tone:
 const RAISE_CREATE: { label: string; raise: (language: Language) => void }[] = [
   { label: "created here", raise: (language) => showToastIn(language, createToastRows(language).created, CREATED[language].task) },
   { label: "created in another Grid", raise: raiseCreatedIn },
-  { label: "create failed (press twice to count)", raise: (language) => showToastIn(language, createToastRows(language).failed, CREATED[language].task) },
-  { label: "task limit", raise: (language) => showToastIn(language, createToastRows(language).accountLimit, CREATED[language].task, "bit") },
-  { label: "project limit", raise: (language) => showToastIn(language, createToastRows(language).accountLimit, CREATED[language].project, "node") },
+  { label: "create failed (a press more renews it)", raise: (language) => showNamedToast(language, createToastRows(language).failed, CREATED[language].task) },
+  { label: "task limit", raise: (language) => showNamedToast(language, createToastRows(language).accountLimit, CREATED[language].task, "bit") },
+  { label: "project limit", raise: (language) => showNamedToast(language, createToastRows(language).accountLimit, CREATED[language].project, "node") },
   { label: "create while offline", raise: (language) => showToastIn(language, createToastRows(language).offline) },
 ];
 
@@ -261,15 +261,15 @@ const RAISE: { label: string; raise: (language: Language) => void }[] = [
     raise: (language) => showToastIn(language, trashToastRows(language).rolledBack, SAMPLE[language].one),
   },
   {
-    label: "stack: wide behind narrow",
+    label: "stack: narrow over wide",
     raise: (language) => {
-      showToastIn(language, toastCopy.targetGridFull, "Collect last year's numbers and draft the plan", "Site renewal");
+      showToastIn(language, moveToastRows(language).full, "Collect last year's numbers and draft the plan", "Site renewal");
       raiseUndo(language, "many");
       raiseUndo(language, "one");
     },
   },
   {
-    label: "stack: narrow behind wide",
+    label: "stack: wide over narrow",
     raise: (language) => {
       showToastIn(language, toastCopy.restoreSucceeded, "Event page");
       raiseUndo(language, "one");
@@ -277,7 +277,7 @@ const RAISE: { label: string; raise: (language: Language) => void }[] = [
     },
   },
   {
-    label: "stack: Undoing in front",
+    label: "stack: Undoing on top",
     raise: (language) => {
       raiseUndo(language, "many");
       raiseUndo(language, "one");
@@ -291,7 +291,7 @@ const RAISE: { label: string; raise: (language: Language) => void }[] = [
     label: "three, mixed length",
     raise: (language) => {
       showToastIn(language, toastCopy.restoreSucceeded, "Event page");
-      showToastIn(language, toastCopy.targetGridFull, "Collect last year's numbers and draft the plan", "Site renewal");
+      showToastIn(language, moveToastRows(language).full, "Collect last year's numbers and draft the plan", "Site renewal");
       showToastIn(language, toastCopy.offlineWrite);
     },
   },

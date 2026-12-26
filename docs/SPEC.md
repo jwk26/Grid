@@ -318,7 +318,7 @@ Until a task lands, the code keeps today's behavior.
 
 5. **Bit detail via query parameter** — Opening a Bit detail popup appends `?bit=[bitId]` to the current URL. Browser back closes the popup. This works from both grid and calendar views.
 
-6. **Computed values at render time** — Aging state, Node completion, deadline urgency, and Bit and Node progress are computed during rendering from stored data (see SCHEMA.md). Never stored. Aging's time-free part (each item's age, Node completion, the waiting deadline) comes from one account-wide hook pass per snapshot change (`useAgingInputs`, Phase 55); the state itself is resolved against the current time at render. This avoids stale derived state and simplifies the write path.
+6. **Computed values at render time** — Aging state, Node completion, deadline urgency, and Bit and Node progress are computed during rendering from stored data (see SCHEMA.md). Never stored. Aging's time-free part (each item's age, Node completion, the waiting deadline) comes from one account-wide hook pass per snapshot change (`useAgingInputs`, Phase 55), and progress and a task's steps from another (`useCardCounts`, Phase 67; the steps of the shown Grid's Bits alone); the state itself is resolved at render against the time of `useNow`, which changes at local midnight, when a shown deadline passes and when the tab is looked at again (Phase 67), and which the functions of aging and urgency take as an argument. This avoids stale derived state and simplifies the write path.
 
 7. **Zod validation at write boundary; the database is the final gate** — Data is validated with Zod schemas (SCHEMA.md) when entering the DataStore (create/update operations), for immediate feedback. The database is the final gate: CHECK, unique and foreign-key constraints and the checks inside the write functions, because client code can be changed in the browser (S12; SCHEMA §Validation layers). Data read from the snapshot is trusted — no runtime validation on reads. This keeps read paths fast.
 
@@ -440,7 +440,7 @@ Until a task lands, the code keeps today's behavior.
 
 ### Route: `/grid/[nodeId]` (Level 1-3 Grid)
 
-- **Structure:** Full-bleed 18x9 grid. The breadcrumb is revealed over the grid's top-left from the sidebar Home button and reserves no cell ([Breadcrumb reveal and Home button](#breadcrumb-reveal-and-home-button); until Phase 50 a fixed breadcrumb sits at the top-left and the cells under it are blocked). Fixed icon-rail sidebar (same as Level 0, no remount on navigation).
+- **Structure:** An 18x9 grid of cells that touch, inside the frame's padding (from Phase 67; DESIGN_TOKENS, The Grid's ground). The breadcrumb is revealed over the grid's top-left from the sidebar Home button and reserves no cell ([Breadcrumb reveal and Home button](#breadcrumb-reveal-and-home-button); until Phase 50 a fixed breadcrumb sits at the top-left and the cells under it are blocked). Fixed icon-rail sidebar (same as Level 0, no remount on navigation).
 - **Level 1-2 content:** Nodes (left zone, ~5-6 columns) + Bits (right zone, ~6-7 columns). 2-way split is a soft guide — items can be placed anywhere.
 - **Level 3 content:** Bits only, full-width grid. No Node creation allowed.
 - **Unavailable Grid** (stabilization ST13–ST19, Phase 48 mi-7). When the
@@ -481,7 +481,7 @@ Until a task lands, the code keeps today's behavior.
 - **Depth visual effects:**
   - Grid line density increases with level (thinner, denser lines).
   - Background color changes per level (`--grid-bg-l1` through `--grid-bg-l3`) — progressively cooler/darker.
-- **DnD:** Grid repositioning and drag-to-child enabled. Breadcrumb ancestor drops work too (`breadcrumbs.tsx`; a Bit cannot drop on Home). Drag onto node shows confirmation dialog. Cycle prevention blocks moving a node into its own descendant.
+- **DnD:** Grid repositioning and drag-to-child enabled. Breadcrumb ancestor drops work too (`breadcrumbs.tsx`; a Bit cannot drop on Home). Drag onto node asks first; a project that cannot take the card refuses with a toast and no question (from Phase 67).
 - **Bit detail:** Click a Bit → URL updates to `?bit=[bitId]` → popup opens (see Bit Detail Popup below).
 
 ### Item menus and Grid keyboard (from Phase 60)
@@ -559,7 +559,7 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
 - A click opens the item, as today.
 - **Right-click** on a Node or Bit card, an empty cell or a sidebar built-in
   entry opens its menu with its top-left corner at the pointer; the browser's
-  own menu does not show there, nor in the space between two cells, where no
+  own menu does not show there, nor on the frame around the cells, where no
   menu opens (user, 2026-12-24). A text field, the quick-add field included,
   keeps the browser's menu.
 - **The `…` entry** sits at a Node or Bit card's top-right: a 24×24px hit
@@ -645,7 +645,7 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   card is dragged the arrow keys move the drag, one cell for a press and never
   past an edge, and the roving focus stands aside; `Space` drops, as `Enter`
   and `Tab` do; a drop on a taken cell does what it does by mouse, a Node asking
-  "Move into …?" and a Bit's cell refusing the move (user, 2026-12-23), so the card goes back at
+  "Move into …?" (from Phase 67 in the words of [Grid cards](#grid-cards-from-phase-67)) and a Bit's cell refusing the move (user, 2026-12-23), so the card goes back at
   once, with no write and no toast; `Esc`
   cancels the drag only, and so do a press by pointer, which then does what it
   does (a toast lets it through, as during any drag), the focus going to another
@@ -709,7 +709,13 @@ Grid, and what does not fit ends in "…". It is counted again whenever the titl
 deadline, the window or a card in its way changes, so it grows back when the way is free.
 In the data the task still holds its one cell: the cells it covers are empty there, so a
 card can be dropped or moved into one, and the wide card then stops before it. A press or
-a right-click on a covered cell belongs to the card over it.
+a right-click on a covered cell belongs to the card over it, beside the card's own edge too.
+In one cell the deadline and the priority stand under the circle, from the card's left edge,
+and a priority without room beside the deadline takes the next line, so nothing is left out
+(user, 2026-12-26). The corner of the `…` counts as needed there, so a title that would reach
+it takes a second cell. A title that still does (no free cell, or a wider card
+that its title just fills) has its tooltip as if it were cut; beside the `…` its end fades,
+and on a card without a deadline and a priority, whose title stands lower, it stays whole.
 
 **A cut title** is shown whole in a tooltip, on the pointer and on keyboard focus, never
 while something is dragged or a menu is open, and only when it is cut.
@@ -717,7 +723,11 @@ while something is dragged or a menu is open, and only when it is cut.
 **NEW.** A card made in this tab, by quick add, the launcher, the create window or the
 empty cell's menu, carries NEW until the Grid it is on is left (user, 2026-12-25); one made
 for another Grid has it when that Grid is opened next. It is not stored: a reload ends it.
-An item that comes back (Undo, Restore) or is moved is not new.
+An item that comes back (Undo, Restore) is not new, and a move makes none new: one that is
+new keeps its NEW inside its Grid. On a new project with a
+deadline NEW stands at the top right and the deadline keeps its corner; a little smaller; in a
+cell too narrow for the word (under 74px, windows of about 1400px) NEW is its dot alone there
+(user, 2026-12-26).
 
 **Small windows** (mockup DECISION "Small windows"). Below 84px of cell width or 90px of
 height the cards take a first smaller form, below 56px or 72px a second one; the text
@@ -741,13 +751,29 @@ the deadline.
   full, the move would go into itself or below the deepest level), shows no target: a drop
   there asks nothing, the card goes back, and a toast says why. Until Phase 67 it asks first
   and fails after.
+- **A task that is due after the project** it is moved into (user, 2026-12-26) can go in. Once
+  the move is confirmed, [the question about the parent's
+  deadline](#create-and-edit-windows-modal--not-a-route-from-phase-65) asks, as in the edit
+  window: 함께 조정 moves the task and the project's deadline in one call, 취소 leaves both as
+  they were. The account is read again first, and when the task is due later by then than the
+  question showed, it asks again with that date; when it cannot be read nothing is sent and a
+  toast says that the task stayed. The task's date as it was just read, never later than the one
+  shown, goes in the same call, so that both get that one, also when an earlier edit of the
+  task's date is refused meanwhile. It closes as the move is sent. Until Phase 67 such a move was sent and came back without a reason. A moved
+  project is not held to the deadline of the new one (SCHEMA Hook 2).
 - **By keyboard** origin and target look the same, the card is lifted further aside so
   that the target can be seen, and a strip under it names the keys: ← ↑ ↓ → 옮기기 · Space
-  놓기 · Esc 취소. It follows the card and stands above it on the last row.
+  놓기 · Esc 취소. It follows the card and stands above it where there is no room below, as on
+  the last row; over a project it stands under the words 안으로 옮기기.
 - **Spoken:** a screen reader hears the card's title and its place, "'우유', 3행 5열", when
-  it is lifted, moved, dropped and put back, never an internal id (Phase 60 mi-18).
+  it is lifted, moved, dropped and put back, never an internal id (Phase 60 mi-18); over a
+  project, a task or the path what a drop there does. A drop that asks, or that moves to
+  Trash, is left to its question or toast. A card is described by its deadline, its priority
+  and its progress, then by how it is moved.
 - **The questions before a move into another project** (a drop on a project, a drop on the
-  path) are alerts in the device language, and keep their words while they close.
+  path) are one alert in the device language that names the card and the place in its title, with
+  no text under it since a move loses nothing (user, 2026-12-26), with the focus on 취소, and keeps its words while it closes. It closes as the move is sent. 이동 judges again: a
+  toast tells when the project has filled up or gone meanwhile.
 
 **Where else the parts appear.** The map cards of the Ideas page are the same components
 and take the project icons, the deadline with its two levels and a task without an icon;
@@ -772,7 +798,10 @@ a Node's Grid).
   cell; if something took it meanwhile, in the nearest empty one. From Phase 67 that holds
   for a cell that another tab took and this one did not know of: when the server refuses
   the create because the cell is taken, the account is read again and the create is sent
-  once more, into the nearest empty cell; a second refusal is a failure. Nothing is sent
+  once more, into the nearest empty cell; a second refusal is a failure, and so is a read
+  that fails. The same holds for the create window opened from a cell's menu. It is not sent
+  again when the cell turns out to hold an item of the same kind and title, which an earlier
+  create that did not settle can have made. Nothing is sent
   again after an unknown outcome. No deadline
   and no priority.
 - **Default look** (mockup DECISION, user 2026-11-24): a project gets the icon
@@ -781,7 +810,7 @@ a Node's Grid).
   is not in the palette (the demo projects' are not). From Phase 64 the palette is
   the eight project colours, and a colour outside it counts as the nearest of them
   (SCHEMA `nodes`), so the next one always follows it. A task gets the icon
-  `ListTodo`, until the card family phase takes task icons off the screen. The
+  `ListTodo`, which its card shows no longer (Phase 67). The
   launcher uses the same. The icon is drawn with a similar icon of the app's set; from Phase 64
   the launcher and the parent list, and from Phase 65 the create and edit windows,
   draw the project icons of DESIGN_TOKENS ("Project icons"), and the cards follow in
@@ -794,7 +823,7 @@ a Node's Grid).
   again; where one cell is narrower than what stands beside the text (a window
   about 1024px wide) it opens two cells wide when the next one is free. It stops before a cell that holds an item and at the Grid's edge; more
   text scrolls inside it, faded at each end where more text lies (the right end from
-  Phase 67, Phase 65 mi-11). The task is stored in its one cell; from Phase 67 its card is
+  Phase 67, Phase 65 mi-11), but not at an end where the caret stands. The task is stored in its one cell; from Phase 67 its card is
   as wide as its content needs, by the same rule
   ([Grid cards](#grid-cards-from-phase-67), Width).
 - **`Enter`** creates; on an empty field it does nothing, and during Hangul
@@ -975,8 +1004,11 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 - **The deadline chip from Phase 68:** moving the date earlier asks through [the pulling
   window](#the-pulling-window-from-phase-68), in place of a question that was about the
   opposite case, and its calendar opens on the month of the date that is set. A time typed
-  there is taken once its small window closes, not at each digit. Its look and
-  its colour near a deadline are the breadcrumb phase's.
+  there is taken once its small window closes, not at each digit. Without a deadline
+  the chip stays as its calendar icon alone, named 마감일 추가 for assistive technology and
+  in its tooltip, and opens the same calendar, so a deadline cleared by mistake is set
+  again in the same place (user, 2026-12-26). Its look and its colour near a deadline
+  are the breadcrumb phase's.
 - **One row** (F25). The `Due …` deadline chip moves into the breadcrumb row;
   the current Node's deadline is therefore visible only while the breadcrumb
   is shown, which the user accepted (rechecked at the Phase 50 checkpoint). The
@@ -1030,7 +1062,7 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   뒤 · the date · the time, a `×` on each of the last two, another day keeps the time, and
   the calendar opens on the month of the date that is set. Here every choice is saved at
   once, a time when its small window closes and not at each digit. Later than the parent's,
-  it asks the deadline question of those windows, and 상위 마감일 늦추기 saves both in one
+  it asks the deadline question of those windows, and 함께 조정 saves both in one
   call; earlier than some step's, it asks through [the pulling
   window](#the-pulling-window-from-phase-68).
 - **A step's date and time** (user, 2026-11-26 and 2026-12-25; proposal
@@ -1043,8 +1075,8 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   - Later than the task's deadline, it asks whether to move that too, a time once its window
     closes, and yes saves both in one call, as a drop on the Calendar does; 취소 takes back
     what was chosen. For a task without a deadline it asks nothing. The question is the
-    deadline question's part with its own words, set at its stage (a draft: 할 일의 마감일도
-    함께 늦출까요? · 취소 · 할 일 마감일 늦추기).
+    deadline question's part with its own words, set at its stage (a draft: {이름}의 마감일도
+    함께 조정할까요? · 취소 · 함께 조정).
   - A date that passes the project's deadline too cannot be saved (SCHEMA Hook 2, scenario
     3): nothing is asked and nothing is sent, and a line under the step says why, its words
     set at the stage (user, 2026-12-25).
@@ -1083,10 +1115,9 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 - **Structure:** Two-panel layout. Left panel + right schedule area. Sidebar on left.
 - **Header (Batch 2):** Weekly and Monthly share a calendar view header. Header contains title + muted subtitle, Weekly/Monthly view switch, previous/today/next navigation, and consistent focus-visible styling. Day/Year controls are not introduced unless future scope adds those views.
 - **Left panel — Node Pool (top, larger section):**
-  - Level 0 Nodes shown as icons only (hover for title tooltip). From Phase 67 a
+  - Level 0 Nodes shown as icons only (hover for title tooltip). A
     level 0 Node with a deadline is on its day in both views and counts for the
-    Calendar's dot (user, 2026-12-25); until then a date given to one here is shown
-    nowhere (Phase 10).
+    Calendar's dot (user, 2026-12-25; from Phase 67).
   - Click a Node → drill down to show sub-Nodes (with `>` chevron) and Bits inside.
   - Back arrow (`<`) to navigate up.
   - Search input within pool.
@@ -1098,13 +1129,14 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 - **Right — Weekly Schedule:**
   - 7 vertical day columns (Mon–Sun), tall and scrollable.
   - "Drop items here" placeholder in empty columns.
-  - Drag item from pool to day column → sets deadline to that day ("on a day").
+  - Drag item from pool to day column → sets deadline to that day ("on a day"). An item keeps the time it has, and on its own day nothing is written (user, 2026-12-26). A Node without a date gets the day all day; a Bit and a Chunk without one still get the start of the day as a time, until the Calendar phase.
   - **1 item in a day:** Standard Bit component.
   - **2+ items:** Compact list (colored left border, title, time on right, date badge in corner).
   - **No-time items** at the top of the day column. Timed items below, sorted earliest→latest.
   - **Overflow:** "+N more" indicator. Click → column expands vertically with vignette effect, hiding adjacent columns.
   - **Collapse expanded:** ESC key or click any area in the column except on Bits.
-- **Unschedule:** Drag item back to Items Pool, or ✗ button on hover. Clears deadline.
+- **Unschedule:** Drag item from its day to a pool, or ✗ button on hover. Clears deadline. An item dragged from a pool and let go on a pool keeps its date (user, 2026-12-26).
+- **Where a drop lands** (weekly and monthly; user, 2026-12-26): on the day or the pool that shows under the pointer; beside them all nothing happens. A card cannot be moved by key here: lifted and put down, it stays.
 - **Batch 2 visual contract:** Day columns consume calendar theme variables for background, border, radius, and shadow. Existing expandable-column behavior, DnD, unschedule actions, and item interactions are preserved.
 
 ### Route: `/calendar/monthly` (Calendar:Monthly)
@@ -1118,6 +1150,7 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   - Weekday header uses a theme-aware header background.
   - Date cells consume calendar theme variables for background, border, radius, and shadow.
   - Today is shown as a circular date badge.
+  - The days of the neighbouring months that complete the first and the last week show their items too (user, 2026-12-26).
   - First-of-month labels use `MMM d` format (for example, `May 1`); other days use day number only.
   - Items appear as compact Node tiles and Bit/Chunk dots on date cells with parent color indicators.
   - Drag items from pools to date cells (same deadline-setting behavior as Weekly).
@@ -1321,7 +1354,7 @@ project side is dimmed with 이미 가장 깊은 층이에요 (공통-34) beside
 | 색 | the next of the eight ([Quick add](#quick-add-on-an-empty-cell-from-phase-61), Default look) | — |
 | 상위 프로젝트 | — : the Grid it was opened on, or Home | the Grid it was opened on, or asked for |
 | 중요도 | — | 높음 · 보통 · 낮음 · 없음, 없음 at first |
-| 마감일 | yes, and it can stay empty; on Home from Phase 67 (user, 2026-12-25; no field there until then) | yes |
+| 마감일 | yes, and it can stay empty, on Home too (user, 2026-12-25) | yes |
 
 A new task has no description, and there is no status field and no step field. In
 an edit the task's icon and description are not shown and not touched; a
@@ -1374,10 +1407,12 @@ description stays in the task window until Phase 68, which takes it off the scre
 
 **A deadline later than the parent's** (SCHEMA Hook 2). When a date, a time or a
 parent is chosen, or a time cleared, that makes the item later than its parent, a question names both
-dates, with their times (or 종일) when the day is the same, and asks 상위 프로젝트의 마감일도 함께 늦출까요?. 취소, which has the focus, takes
-back what was just chosen; 상위 마감일 늦추기 keeps it. Nothing is written then:
+by their titles with their dates, with their times (or 종일) when the day is the same, and asks {이름}의 마감일도 함께 조정할까요?.
+The project's row shows what comes of it: its date struck through, an arrow and the item's date, on the same day its time alone.
+An item without a title yet is 새 할 일 or 새 프로젝트, and a long title is cut (user, 2026-12-26). 취소, which has the focus, takes
+back what was just chosen; 함께 조정 keeps it. Nothing is written then:
 만들기 or 저장 writes the item and the parent's deadline in one call. When the question
-comes at 만들기 or 저장 itself, 상위 마감일 늦추기 goes on with that save, and 취소 only
+comes at 만들기 or 저장 itself, 함께 조정 goes on with that save, and 취소 only
 returns to the window (user, 2026-12-25). A time asks once it is
 finished, when its small window closes, not while it is typed. If the choice
 changes so that it fits, the parent is left alone; if it goes further, the question
@@ -1468,27 +1503,29 @@ Calendar does not ask until its phase.
   right under it; then the sub-projects with what is later in them, down to the last level.
   For a task's own deadline it lists its later steps alone. Left out: what is finished, what is early enough, what has no date, and
   everything inside a sub-project, or a step of a task, that has no deadline itself.
-- **Words.** "{이름} 마감일이 {날짜}로 당겨져요." and under it how many of each kind are later,
-  at every level together: "마감일보다 늦은 할 일 {n}개와 하위 프로젝트 {n}개가 있어요.", with steps
-  "마감일보다 늦은 할 일 {n}개, 단계 {n}개, 하위 프로젝트 {n}개가 있어요.", naming only the kinds that
-  are there. On the same day the heading names the time too, and its particle follows what
+- **Words.** "{이름} 마감일이 {날짜}로 조정돼요." and under it the first row's title and how many
+  more are later, at every level together: "마감일보다 늦은 {이름} 외 {n}개가 있어요.", alone
+  "마감일보다 늦은 {이름}이(가) 있어요.". No kind is named, here or over the rows: a project has its
+  icon, a step stands under its task, and a line parts the tasks from the sub-projects (user,
+  2026-12-26). On the same day the heading names the time too, and its particle follows what
   is read: 16일로, 오후 1시로, 오후 3:30으로.
-- **Rows.** Every row is checked at first and says "11월 22일 → 11월 16일"; unchecked, "11월
+- **Rows.** Every row is checked at first and says "11월 22일 → 11월 16일", the old date struck through
+  (user, 2026-12-26); unchecked, "11월
   20일 그대로". Unchecking a row unchecks what is inside it, which cannot be pressed then.
   When the list is long it scrolls inside the window with the cue, under a row 모두 that
   checks and unchecks everything.
 - **The new date of a row** is the new day with the row's own time, or all day when it was
   all day; when that is later than the deadline right above it, that deadline's own time
   (user, 2026-12-25).
-- **Answers.** "함께 당기기" has the focus and pulls what is checked; it cannot be pressed
-  when nothing is. "{이름}만 당기기" changes the item alone. `×` and `Esc` give up the change
-  of the date. `Space` changes a row, `Enter` on a row answers 함께 당기기, and `Tab` stays in
+- **Answers.** "함께 조정" has the focus and pulls what is checked; it cannot be pressed
+  when nothing is. "{이름}만 조정" changes the item alone. `×` and `Esc` give up the change
+  of the date. `Space` changes a row, `Enter` on a row answers 함께 조정, and `Tab` stays in
   the window.
 - **Saving.** One call for the item and everything pulled, shown at once and rolled back
   together ([Write feel](#write-feel) group 1). In an edit window the answer is kept until
   저장 and lapses when the date is changed again. When 저장 or `⌘Enter` comes before the
   question could (a time whose small window that press closes), the question comes then:
-  함께 당기기 and {이름}만 당기기 go on with that save, `×` and `Esc` take the date back and save
+  함께 조정 and {이름}만 조정 go on with that save, `×` and `Esc` take the date back and save
   nothing. An answer with something checked is a change of its own, also when another tab
   has given the item the same date meanwhile. What another tab moved, finished or
   deleted meanwhile is left as it is. The list stays as it was when the window opened; the
@@ -2031,7 +2068,7 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   destination identity.
 - Every ordinary-column and search-result Node/Bit uses the actual record's
   stored `icon` through the existing icon mapping/fallback (from Phase 67 a Node's by
-  the project icons of DESIGN_TOKENS; a Bit shows none, [Grid
+  the project icons of DESIGN_TOKENS, while a Bit shows none, [Grid
   cards](#grid-cards-from-phase-67)). A saved icon change
   on the same record in the ordinary Grid is reflected through the same
   database/reactive projection in Explorer; separate browser-profile databases
@@ -2047,8 +2084,8 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   Breakdown/Staging sources. Hover changes color only, without scale,
   translation, decorative shadow or stacking lift; keyboard focus, selection,
   reveal and actual drop-target feedback remain distinct.
-- Past-deadline `Done?`, `Mark as done` and `Dismiss` controls belong to the
-  ordinary Grid card, not Inbox/Triage Explorer, and leave the Grid too with Phase 67. An overdue, incomplete Bit
+- There is no `Done?` with its two buttons over a past deadline, on the Grid neither
+  (Phase 67). An overdue, incomplete Bit
   retains a readable title/deadline, a subdued state surface and a small static,
   accessibly named overdue mark; overdue alone never implies completion or
   title strike-through. A completed Bit uses muted title/strike-through plus a
@@ -2060,15 +2097,15 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   during its due day it is not overdue (`normalizeDeadlineForComparison`;
   user, 2026-12-19, Task 280 mi-6).
 - **Complete Bit urgency** (R11, Phase 55): a complete Bit has no urgency: its
-  Grid card does not blink, shows no past-deadline `Done?` overlay (its
-  question is already answered), and it does not count toward the Calendar
+  Grid card does not blink and shows its deadline as a plain date, and it does not count toward the Calendar
   urgency dot (SCHEMA Key Queries, Global urgency). From Phase 67 a project whose
   items are all complete has none either (user, 2026-12-25), and the levels are two
   (SCHEMA Key Queries, Deadline urgency).
 - **Explorer urgency (user-adopted, 2026-10-17, MI-10):** the ordinary Grid
   card's near-deadline urgency blink does not run in the Inbox Explorer. Every
-  Explorer Bit row is static; its deadline text carries the urgency. The
-  ordinary Grid keeps the blink.
+  Explorer Bit row is static; its deadline text carries the urgency. So is its
+  project card, whose mark carries it (Phase 67). On a Grid an urgent card blinks
+  twice when the Grid opens ([Grid cards](#grid-cards-from-phase-67)).
 - **Explorer truncated titles (user-adopted, 2026-10-19):** in every theme, an
   Explorer Node or Bit title cut by its ellipsis, measured when the tooltip
   would open, shows the full stored title in a tooltip above it while the
@@ -2081,7 +2118,10 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
   the pointer leaves the title; it does not show while a drag is active; it is
   attached to the title alone, and it and the card's Undo tooltip are never
   shown at once; the card's accessible name and description stay as they are,
-  so the title is read once. The ordinary Grid card is unchanged.
+  so the title is read once. From Phase 67 the cards of a Grid show the
+  same tooltip, by the focus of their stop ([Grid cards](#grid-cards-from-phase-67),
+  A cut title), and the tooltip stays inside the window and takes no press: one
+  on it reaches what lies under it.
 - **User-selected Node/Bit distinction amendment, 2026-10-08:** within the
   ordinary Inbox/Triage Explorer body, retain the existing Node-before-Bit
   groups and within-type ordering without an inter-type divider or visible
@@ -2865,7 +2905,8 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   leaving a page has the toast that names its place, even when the answer comes before the
   new page is drawn (Phase 65 mi-9).
 
-  It appears when the server confirms the create. After an unknown outcome the
+  It appears when the server confirms the create, or, while a press is in progress, when that
+  has ended, since its click can lead to another page. After an unknown outcome the
   refetch decides (`WriteOutcomeUnknownError.kept`): `true`, this toast;
   `false`, the rolled-back create toast; unsettled (the read after it
   failed too, or could not decide), a warning that the save could not be
@@ -2875,7 +2916,8 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   informs only (4 seconds, a repeat shows the newest name). One with a button
   keeps its own item, so it never merges, and stays 6 seconds with no line
   timer, since nothing is lost when it goes. The Inbox placements, promotion and the demo
-  seed raise none. A create attempt while offline raises one offline toast, never two.
+  seed raise none. A create attempt while offline raises one offline toast, never two;
+  one that goes offline before it is sent once more (Quick add, "What it makes") also has the toast that names its title.
   Every toast a create raises, from a dialog too, is in the device language.
 - **Moved toast** (from Phase 65): a task that its edit window moved to another
   project leaves the Grid in view, so a toast names it and the project, with 열기
@@ -2887,7 +2929,9 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   A toast with Undo or Retry never merges (from Phase 60): each keeps its own
   item; a fourth pushes the oldest out of view, as the stack does. From Phase 67 the
   toasts of a create that failed do not merge either, the account limit's included: each
-  names its own title, so that every one can be read (user, 2026-12-25; Phase 65 mi-5).
+  names its own title, so that every one can be read (user, 2026-12-25; Phase 65 mi-5). Only the
+  same title refused for the same reason renews its toast and does not stack a second one (user,
+  2026-12-26).
 - **Timing** (F14): success 4 seconds, failure and warning 6 seconds; paused on
   hover, on focus and while the tab is hidden; failures and warnings have a
   close button. Every toast is polite. From Phase 60 a toast with Undo or
@@ -2899,8 +2943,9 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   included; only "되돌리는 중…" has none (user, 2026-12-22). The stack lies
   above every open window and menu and can be pressed there, and a press on it
   closes none of them; under a blocking full-window screen (the narrow-window
-  notice, the restoring screen, the deletion-grace dialog) it is inert. The look of a folded stack is
-  DESIGN_TOKENS' (Phase 57 mi-10).
+  notice, the restoring screen, the deletion-grace dialog) it is inert. The stack is never
+  folded: every toast in it shows its text and its buttons, without a pointer or the focus on it,
+  and during a drag too (user, 2026-12-26; from Phase 67, Task 314).
 - **Form** (F14): what did not happen, then what the screen shows now.
 - **Owner:** one shared toast helper (`src/lib/feedback/toast.tsx`) owns kinds,
   grouping and timing; every call site uses it. From Phase 57 (Task 282) it
@@ -2915,7 +2960,8 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   Undo, the rolled-back trash) into Korean and English values there, raised
   with the device language. Phase 61 does the same for the create toasts, the
   rolled-back create, the account limit (상태-42) and the offline write attempt
-  that quick add and the launcher raise.
+  that quick add and the launcher raise. Phase 67 does the same for the three refusals of a
+  move on a Grid: a full Grid, into itself, below the deepest level (user, 2026-12-26).
 - **Existing calls** (F16): of today's 20 `toast(` calls, 17 are kept with
   their copy aligned to this form (below). A create does not
   toast a full Grid: the window stays open, keeps what was typed and says so (Task 244).
@@ -2947,13 +2993,13 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Rolled-back archive | `Couldn't archive “{title}”. It's back in place.` | same |
 | Account limit | `Couldn't create “{title}”. This account has reached its limit of {limit} {items}.` | `Couldn't create {count} items. This account has reached its limit.` |
 | Offline write attempt | `You're offline. Changes can't be saved right now.` | `You're offline. {count} changes weren't saved.` |
-| Rolled-back create (from Phase 61, in the device language, under its own key; user, 2026-12-24), and from Phase 67 a title whose project went away while it was typed | 알림-13 | 알림-14 until Phase 67; then — (never merged: each names its title; user, 2026-12-25) |
+| Rolled-back create (from Phase 61, in the device language, under its own key; user, 2026-12-24), and from Phase 67 a title whose project went away while it was typed | 알림-13 | 알림-14 until Phase 67; then — (never merged: each names its title; the same title again renews its toast; user, 2026-12-25) |
 | Create whose outcome did not settle (from Phase 61, as above; user, 2026-12-24) | 알림-16 | — (never merged: each keeps its title) |
-| Account limit of a create (from Phase 61, as above) | 상태-42 for a task, 알림-15 for a project: no number, but how to make room, since Trash counts (user, 2026-12-24) | — (until Phase 67 a repeat shows the newest name; then never merged) |
+| Account limit of a create (from Phase 61, as above) | 상태-42 for a task, 알림-15 for a project: no number, but how to make room, since Trash counts (user, 2026-12-24) | — (until Phase 67 a repeat shows the newest name; then as the row of the rolled-back create) |
 | Offline create attempt (from Phase 61, as above) | 상태-41 | — |
-| Target Grid full (kept, `use-dnd.ts`) | `Couldn't move “{title}”. “{target}” has no empty cell.` | `Couldn't move {count} items. Their target has no empty cell.` |
-| Move into descendant (kept, `use-dnd.ts`) | `Couldn't move “{title}” into a Node inside it.` | — |
-| Move below the deepest level (from Phase 67; until then the move is asked about and rolled back) | words set at its stage (Task 313) | — |
+| Target Grid full (from Phase 67 in the device language; user, 2026-12-26) | 알림-18 | — (from Phase 67 a repeat shows the newest name) |
+| Move into descendant (from Phase 67 in the device language; user, 2026-12-26) | 알림-19 | — |
+| Move below the deepest level (from Phase 67, in the device language; until then the move is asked about and rolled back) | 알림-20; 알림-21 for a card with projects inside, whose target is not itself the deepest | — |
 | Restore succeeded (kept, `trash-group.tsx`, Node and Bit) | `Restored “{title}”.` | `Restored {count} items.` |
 | Restore blocked, parent full (kept, Node and Bit) | `Couldn't restore “{title}”. Its Grid has no empty cell.` | — |
 | Restore failed (kept, Node and Bit) | `Couldn't restore “{title}”. It's still in Trash.` | — |
@@ -2990,8 +3036,10 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Refusal line, the account limit (idea window from Phase 64, create window from Phase 65; it does not repeat the title, which stands in its field) | a task: 할 일이 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-92); a project: 프로젝트가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-93); an idea: 할 일과 아이디어가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-94) |
 | Refusal line, the other reasons (the same windows and, from Phase 65, the edit window) | not known whether it was saved: 알림-16; the chosen parent went away meanwhile: 이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요. (만들기-95), and for a project, which has no parent to choose, 이곳에는 프로젝트를 만들 수 없어요. (만들기-110; user, 2026-12-25); any other failure: a create 만들지 못했어요. 다시 시도해 주세요. (만들기-96), an edit or an idea 저장하지 못했어요. 다시 시도해 주세요. (만들기-97) |
 | Question before text is lost, a create (idea window from Phase 64, create window from Phase 65) | 이 할 일을 버릴까요? (만들기-6), 이 프로젝트를 버릴까요? (만들기-98) or 이 아이디어를 버릴까요? (만들기-99); 적은 내용은 사라져요 (만들기-38); 취소 (공통-27, has the focus), 지우기 (만들기-40) |
-| Question about the parent's deadline (create window from Phase 65, edits from Task 305) | 마감일 충돌 (할일창-10); 마감일이 상위 프로젝트의 마감({날짜})보다 늦게 설정되어 있어요 (할일창-1), the date with its time or 종일 (만들기-20) when both are on one day; 이 할 일 (할일창-2) or 이 프로젝트 (만들기-111) and {이름} (상위) (할일창-3) with their dates; 상위 프로젝트의 마감일도 함께 늦출까요? (할일창-11); 취소 (할일창-12, has the focus), 상위 마감일 늦추기 (할일창-13) |
-| The pulling window (from Phase 68) | {이름} 마감일이 {날짜}로 당겨져요. (할일창-43); 마감일보다 늦은 할 일 {n}개와 하위 프로젝트 {n}개가 있어요. (할일창-44), one kind alone 할일창-45 or 할일창-46, with steps 할일창-54 to 할일창-56; the groups 할 일 (공통-39), 하위 프로젝트 (할일창-57) and 단계 (할일창-58); the rows 할일창-47 and 할일창-48; 모두 (할일창-49) with {n}개 가운데 {n}개 (할일창-50); {이름}만 당기기 (할일창-51), 함께 당기기 (할일창-52, has the focus); `×` 마감일 바꾸기 그만두기 (할일창-53) |
+| Question about the parent's deadline (create window from Phase 65, edits from Task 305) | 마감일 충돌 (할일창-10); {이름}의 마감일이 {이름}보다 늦어요. (할일창-1), the item and its project; both titles with their dates, with the time or 종일 (만들기-20) when both are on one day, an item without a title as 새 할 일 (할일창-2) or 새 프로젝트 (만들기-111); {이름}의 마감일도 함께 조정할까요? (할일창-11); 취소 (할일창-12, has the focus), 함께 조정 (할일창-13); from Phase 67 for a moved task too |
+| The pulling window (from Phase 68) | {이름} 마감일이 {날짜}로 조정돼요. (할일창-43); 마감일보다 늦은 {이름} 외 {n}개가 있어요. (할일창-44), one alone 마감일보다 늦은 {이름}이(가) 있어요. (할일창-45); the rows 할일창-47 and 할일창-48; 모두 (할일창-49) with {n}개 가운데 {n}개 (할일창-50); {이름}만 조정 (할일창-51), 함께 조정 (할일창-52, has the focus); `×` 마감일 바꾸기 그만두기 (할일창-53) |
+| Question before a move into another project or to Home (from Phase 67) | '{이름}'을(를) {이름}(으)로 옮길까요? (Grid-44), without a text; 취소 (공통-27, has the focus), 이동 (공통-8) |
+| Spoken while a card is moved, and how to move it (from Phase 67) | Grid-33 to Grid-43 |
 | Over a taken cell while a card is dragged (from Phase 67) | 안으로 옮기기 (Grid-29); 할 일이 있는 칸이에요 (Grid-30) |
 | The strip under a card moved by keyboard (from Phase 67) | 옮기기 (Grid-31) · 놓기 (Grid-32) · 취소 (공통-27) |
 | Question before a change is lost, an edit (from Phase 65) | 바꾼 내용을 버릴까요? (만들기-100); 프로젝트는 바꾸기 전 그대로 남아요 (만들기-101) or 할 일은 바꾸기 전 그대로 남아요 (만들기-102); 취소 (공통-27, has the focus), 버리기 (만들기-103) |
@@ -3299,14 +3347,13 @@ the earlier deferral of shared locale state, EN/KR resources and the toggle.
   the launcher, the quick-add field with its question, and the deepest-level
   notice; from Phase 64: the idea window with its question; from Phase 65: the create
   and edit windows with theirs) shows the
-  device language even over a screen not yet redrawn, so an English Grid can
-  show a Korean menu until the card family phase (real-use DECISION "Visual
+  device language even over a screen not yet redrawn, so an English screen can
+  show a Korean overlay until its phase (real-use DECISION "Visual
   stage bundle 2"); an overlay renders only when opened, so no server-rendered
   Korean shows first (Phase 57 mi-5 does not arise). Accessible names and
   tooltips on cards and cells (a card's `…`, an empty cell's place) are not
-  overlays: they follow the screen language, English until the card family
-  phase wraps the Grid, with their Korean rows written in Phase 60 (user,
-  2026-12-21, D4), and so does the name of the sidebar's launcher button until
+  overlays: they follow the screen language, which on a Grid is the device's from
+  Phase 67 (user, 2026-12-21, D4), and so does the name of the sidebar's launcher button until
   the sidebar phase (Launcher; 런처, 사이드바-27). `<html lang>` follows the
   device language everywhere.
   User-authored text is never a resource string and is never translated.
@@ -3461,7 +3508,8 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/layout/app-frame.tsx` *(Phase 45)* | The app-level frame: loading, failure, session-expired, account-being-deleted, security-check and narrow-window screens |
 | `src/components/layout/account-button.tsx` *(Phase 47)*, `account-modal.tsx` *(Phase 48)* | Sidebar account icon with the connection badge; the guest and account modal |
 | `src/components/layout/backup-button.tsx`, `backup-dialog.tsx` *(Phase 52)*; `restoring-screen.tsx` *(Phase 53)*; `deletion-grace-dialog.tsx` *(Phase 54)* | The sidebar `Backup` button with its status dot and running motion, its guest and account dialog, the restoring screen, and the deletion-grace dialog ([Account backup](#account-backup)) |
-| `src/lib/feedback/toast.tsx` *(Phase 47; `.tsx` from Phase 57)* | Shared toast helper: kinds, counted bursts, timing (F13, F14); raises the toast part through `sonner`'s `toast.custom()`, in the caller's language (`showToast` English, `showToastIn`) (Task 282); toasts with an action, followed by one id through Undoing, replacement and close (`showActionToast`, `setToastUndoing`, `replaceToast`, `closeToast`; Task 285) |
+| `src/lib/feedback/toast.tsx` *(Phase 47; `.tsx` from Phase 57)* | Shared toast helper: kinds, counted bursts, timing (F13, F14); raises the toast part through `sonner`'s `toast.custom()`, in the caller's language (`showToast` English, `showToastIn`) (Task 282); toasts with an action, followed by one id through Undoing, replacement and close (`showActionToast`, `setToastUndoing`, `replaceToast`, `closeToast`; Task 285); one toast for each sentence (`showNamedToast`; Task 314) |
+| `src/instrumentation-client.ts` *(Phase 67)* | Next's hook at the start of a page change: notes the page asked for, so that a create toast knows a Grid that is being left (`gridInView()`, `src/lib/open-item.ts`) (Task 314) |
 | `src/lib/feedback/toast-stack.ts` *(Phase 60)* | Whether an event's target is in the toast stack, for a surface that closes on a press outside itself (Task 285) |
 | `src/lib/feedback/toast-pause.ts` *(Phase 60)* | Whether the toasts' time stands still (pointer, focus, hidden tab), read by the helper's clock and the line timer (F14; Task 285) |
 | `src/lib/feedback/write-failure-toast.ts`, `create-refusal.ts`, `offline-write.ts` *(Phase 47)* | The rolled-back write toast; a create or edit dialog's inline refusal line; the offline write-attempt toast and `blockedWhileOffline()` for write entries outside `send()` (F18) |
@@ -3495,7 +3543,9 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-edit-item.ts`, `src/hooks/use-edited-item.ts` *(Phase 65)* | The one owner of an edit window's save: one write, and the moved toast; the edited item, live (Task 305) |
 | `src/hooks/use-open-item.ts` *(Phase 64)*, `src/hooks/use-open-idea.ts` *(Phase 61)* | Opening a project, a task or an idea from any page, through the Ideas page's leave question (Tasks 291, 300) |
 | `src/lib/open-item.ts` *(Phase 61)* | Which Grid the address shows; reads no data |
-| `src/lib/utils/count-inside.ts` *(Phase 60)* | How many live Nodes and Bits lie inside a Node at every depth, for the count in the Move to Trash toast; pure (Task 286) |
+| `src/hooks/use-grid-cards.ts`, `src/hooks/use-card-spans.ts`, `src/lib/utils/cell-span.ts`, `src/lib/utils/task-card.ts` *(Phase 67)* | What a Grid draws once its items and their counts are read; what each task's card needs, read from the drawn cards in one pass; how many cells that makes, for the quick-add field too; what a card says of its deadline (Task 312) |
+| `src/stores/new-items-store.ts` *(Phase 67)* | What was made in this tab and not yet left behind, for NEW; in memory only (Task 312) |
+| `src/lib/utils/ids-inside.ts` *(Phase 60)* | The live Nodes and Bits inside a Node at every depth, for the count in the Move to Trash toast and their NEW; pure (Tasks 286, 312) |
 | `src/hooks/use-theme-setting.ts` *(Phase 64)* | The theme presentation settings that code reads, "Toast place" (`--toast-place`, Task 285) and "Project icon set" (`--project-icon-set`): read once for every part that asks, and again when the theme changes (Task 301; replaces Phase 60's `use-toast-place.ts`) |
 | `src/components/icons/project-icons.tsx` *(Phase 64)* | The default theme's 38 project icons, drawn from a stored name and colour; a name without a drawing draws Folder (Task 301) |
 | `src/components/ui/icon-picker.tsx` *(Phase 64)* | The content of the small window that chooses a project's icon; opens and saves nothing (Task 301; its button and window from Phase 65) |
@@ -3529,16 +3579,16 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/db/schema.ts` | Zod validation schemas and TypeScript types (from SCHEMA.md) |
 | `src/lib/copy/resource.ts`, `common.ts`, `date-number.ts` *(Phase 57)* | The resource shape (one interface per module, a Korean and an English value per key, slots filled by name) and the moved 공통 and 날짜 · 숫자 groups of the copy table ([Copy and Localization](#copy-and-localization)) |
 | `src/lib/copy/inbox-triage.ts` *(English only until the Ideas screen phase)* | `InboxTriageCopy` core-English resource keys/values for visible copy, statuses, reasons, live regions, and accessible names; exact `VQ-*`-reserved wording stays blocked |
-| `src/lib/constants.ts` | Grid dimensions (18×9), aging thresholds (6/13 days: 0–6 / 7–13 / 14+), urgency thresholds (3/2/1 days; from Phase 67 two levels, 7 and 3), trash retention (30 days); `DISPLAY_DELAY_MS` (300, from Task 243), and from the SaaS phases `REQUEST_TIMEOUT_MS` (15000) and the 30-second connection probe interval; from Phase 52 `EDGE_REQUEST_TIMEOUT_MS` (160000) |
+| `src/lib/constants.ts` | Grid dimensions (18×9), aging thresholds (6/13 days: 0–6 / 7–13 / 14+), urgency thresholds (two levels, 7 and 3 days), trash retention (30 days); `DISPLAY_DELAY_MS` (300, from Task 243), and from the SaaS phases `REQUEST_TIMEOUT_MS` (15000) and the 30-second connection probe interval; from Phase 52 `EDGE_REQUEST_TIMEOUT_MS` (160000) |
 | `src/lib/utils/bfs.ts` | BFS auto-placement algorithm — finds nearest empty cell from a starting position |
 | `src/lib/utils/aging.ts` | Aging state computation — Fresh/Stagnant/Neglected from each item's age (a Node's latest `mtime` over every live depth), with the deadline, completion and waiting pauses (SCHEMA Key Queries, Aging state) |
-| `src/lib/utils/urgency.ts` | Deadline urgency level computation — Level 1/2/3/Past from deadline; from Phase 67 near, soon and overdue in local calendar days |
+| `src/lib/utils/urgency.ts` | Deadline urgency level computation — near, soon and overdue in local calendar days |
 | `src/lib/utils/completion.ts` | Node completion check — every direct live Node and Bit complete (SCHEMA nodes, Completion; Phase 55) |
 | `src/lib/utils/color.ts` | Shared `hexToHsl` utility (extracted from shell components) |
 | `src/lib/utils/create-target.ts` *(Phase 55)* | Where a dialog create, and from Phase 61 a launcher create, goes per route (L0 and the system Node pages are outside a Grid) and the parent selector's rule (live ordinary Nodes, levels 0–2, never below a left-out one; R23) |
 | `src/lib/utils/create-placement.ts` *(Phase 55)* | Where a dialog create in auto placement lands: the first empty cell of the kind's half (Node columns 0–8, Bit columns 9–17) in reading order, then of the other half (P4-5) |
 | `src/components/launcher/`, `src/lib/utils/launcher-results.ts`, `src/lib/copy/launcher.ts` *(Phase 61; the parent list from Task 293)* | The launcher window and its parent list; the pure grouping, order and first selection of its rows, the recently edited query and where a new item goes; the 런처 rows of the copy table ([Launcher](#launcher-modal--not-a-route-from-phase-61)) |
-| `src/components/grid/quick-add-field.tsx`, `src/stores/quick-add-store.ts`, `src/lib/utils/quick-add-width.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The title field in an empty cell, one for the Grid; the cell it is open in; how many cells it takes, pure; the default icon and the next colour of a new project, pure ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)) |
+| `src/components/grid/quick-add-field.tsx`, `src/stores/quick-add-store.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The title field in an empty cell, one for the Grid; the cell it is open in; the default icon and the next colour of a new project, pure ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)) |
 | `src/lib/quick-add-leave.ts`, `src/lib/press.ts` *(Phase 61)* | Every way out of the quick-add field but `Esc`: makes, closes or holds; a held press that the page does not hear, and the end of a press |
 | `src/components/grid/deepest-notice.tsx`, `src/lib/deepest-notice-mark.ts` *(Phase 61)* | The deepest-level notice and the one owner of its device mark ([Deepest-level notice](#deepest-level-notice-from-phase-61)) |
 | `src/lib/feedback/create-toast.ts` *(Phase 61)* | The one owner of the create toasts, for quick add, the launcher and the create window, and of the edit window's moved toast ([Toasts](#toasts)) |
@@ -3548,7 +3598,8 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/stores/triage-preferences-store.ts` *(proposed; absent today)* | Validated device-local persistence for Pool sort and Breakdown sort, and from Phase 50 the last selected Scratch (F27) |
 | `src/lib/animations/grid.ts` | Grid animation variants — sinking, creation/deletion, depth transitions |
 | `src/lib/animations/calendar.ts` | Calendar animation variants — vignette expand, magnet snap |
-| `src/lib/grid-dnd.ts` | Grid DnD utilities — `gridCollisionDetection` (prioritizes node-drop over cell) |
+| `src/lib/grid-dnd.ts` | Grid DnD utilities — `gridCollisionDetection`: the delete target, a segment of the path or a project under the pointer, else the cell under the card's first cell |
+| `src/lib/utils/drop-answer.ts`, `src/hooks/use-drop-answer.tsx`, `src/lib/drag-announcements.ts`, `src/components/grid/drag-signals.tsx`, `src/components/grid/move-question.tsx` *(Phase 67)* | What a drop does with a card, pure; its one answer for the Grid, the path and the drop; what a screen reader hears; the places, words and keys drawn during a drag; the questions about a move ([Grid cards](#grid-cards-from-phase-67), Moving a card) |
 | `src/lib/utils/grid-explorer-search.ts` *(proposed; absent today)* | Pure Inbox Grid Explorer hierarchy traversal, exclusions, AND-token matching, relevance, duplicate disambiguation inputs, and stable result ordering; never global `searchAll()` |
 | `src/lib/constants/color-palette.ts` | The project colours: ten until Phase 64, then the eight of the board's create window, in its order |
 | `src/hooks/use-grid-data.ts` | Reactive hook — subscribes to Nodes + Bits for a given parentId (reads the account snapshot) |

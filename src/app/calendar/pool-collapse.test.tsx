@@ -27,7 +27,6 @@ const dndState = vi.hoisted(() => ({
 
 vi.mock("@dnd-kit/core", () => ({
   DndContext: ({ children }: { children: ReactNode }) => <>{children}</>,
-  closestCorners: vi.fn(),
 }));
 
 vi.mock("motion/react", () => ({

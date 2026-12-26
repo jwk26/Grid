@@ -52,7 +52,7 @@ const TOGETHER_MS = 1000;
 
 /** What a choice changes, as it stood before. */
 type Chosen = Pick<ItemForm, "deadline" | "deadlineAllDay" | "parentId" | "isParentChosen">;
-/** Why it is asked: a choice, which 취소 takes back, or a save, which 상위 마감일 늦추기 goes on with. */
+/** Why it is asked: a choice, which 취소 takes back, or a save, which 함께 조정 goes on with. */
 type Question = { by: "choice"; before: Chosen; /** Of a parent, not of a date. */ isParent: boolean } | { by: "save"; values: ItemValues; parentId: string | null; /** Refused: the parent's new date may still be on its way. */ isAwaited: boolean };
 
 const isGone = (routed: RoutedNode) => routed.status === "missing" || (routed.status === "found" && !isNodeAvailable(routed.node));
@@ -327,6 +327,7 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
         onExtend={extend}
         onStay={takeBack}
         open={isAsking}
+        title={form.title}
         parent={target === null || target.deadline === null ? null : { title: target.title, deadline: target.deadline, deadlineAllDay: target.deadlineAllDay }}
       />
       <DiscardQuestion

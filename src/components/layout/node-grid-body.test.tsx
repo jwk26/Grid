@@ -13,8 +13,14 @@ import { NodeGridBody } from "./node-grid-body";
 const push = vi.hoisted(() => vi.fn());
 const grid = vi.hoisted(() => ({ nodes: [] as unknown[], bits: [] as unknown[], isLoading: false }));
 const store = vi.hoisted(() => ({ promoteBitToNode: vi.fn() }));
+// The Grid hears of its size; jsdom has no layout.
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 vi.mock("next/navigation", () => ({ usePathname: () => "/grid/p", useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ push }) }));
 vi.mock("@/hooks/use-grid-data", () => ({ useGridData: () => grid }));
+vi.mock("@/hooks/use-card-counts", async () => {
+  const { readCounts } = await import("@/hooks/card-counts-test-utils");
+  return { useCardCounts: () => readCounts };
+});
 vi.mock("@/hooks/use-aging-inputs", () => ({ useAgingInputs: () => new Map() }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve(store) }));
 vi.mock("@/components/layout/add-flow-context", () => ({ useAddFlow: () => ({ openAddAtCell: vi.fn() }) }));

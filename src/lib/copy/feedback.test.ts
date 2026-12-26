@@ -4,6 +4,7 @@ import {
   ACCOUNT_MODAL,
   createToastRows,
   DELETION_GRACE,
+  moveToastRows,
   toastCopy,
   trashToastRows,
 } from "./feedback";
@@ -27,8 +28,6 @@ describe("toastCopy", () => {
       "Couldn't create “A”. This account has reached its limit of 100 Nodes.",
     );
     expect(toastCopy.offlineWrite.single()).toBe("You're offline. Changes can't be saved right now.");
-    expect(toastCopy.targetGridFull.single("A", "B")).toBe("Couldn't move “A”. “B” has no empty cell.");
-    expect(toastCopy.moveIntoDescendant.single("A")).toBe("Couldn't move “A” into a Node inside it.");
     expect(toastCopy.restoreSucceeded.single("A")).toBe("Restored “A”.");
     expect(toastCopy.restoreBlocked.single("A")).toBe("Couldn't restore “A”. Its Grid has no empty cell.");
     expect(toastCopy.restoreFailed.single("A")).toBe("Couldn't restore “A”. It's still in Trash.");
@@ -49,9 +48,6 @@ describe("toastCopy", () => {
       "Couldn't create 3 items. This account has reached its limit.",
     );
     expect(toastCopy.offlineWrite.counted(3)).toBe("You're offline. 3 changes weren't saved.");
-    expect(toastCopy.targetGridFull.counted(3)).toBe(
-      "Couldn't move 3 items. Their target has no empty cell.",
-    );
     expect(toastCopy.restoreSucceeded.counted(3)).toBe("Restored 3 items.");
     expect(toastCopy.permanentDeleteSucceeded.counted(3)).toBe("Deleted 3 items permanently.");
   });
@@ -108,6 +104,18 @@ describe("trashToastRows (Phase 60, Task 286)", () => {
   });
 });
 
+describe("moveToastRows (Phase 67, Task 313)", () => {
+  it("names the card, and the place where that is the reason, in both languages", () => {
+    const [ko, en] = [moveToastRows("ko"), moveToastRows("en")];
+    expect(ko.full.single("보고서", "캠핑")).toBe("'보고서'를 옮기지 못했어요. 캠핑에 빈 칸이 없어요.");
+    expect(ko.itself.single("캠핑", "장보기")).toBe("'캠핑'을 옮기지 못했어요. 자기 안으로는 옮길 수 없어요.");
+    expect(ko.deep.single("캠핑", "장보기")).toBe("'캠핑'을 옮기지 못했어요. 이미 가장 깊은 층이에요.");
+    expect(ko.tall.single("콘텐츠", "디자인")).toBe("'콘텐츠'를 옮기지 못했어요. 하위 프로젝트가 있어 더 깊이 넣을 수 없어요.");
+    expect(en.full.single("Report", "Home")).toBe("Couldn't move 'Report'. There are no empty cells in Home.");
+    expect(new Set(Object.values(ko).map(({ key }) => key)).size).toBe(4);
+  });
+});
+
 describe("account-state screens", () => {
   it("state the SPEC titles and bodies", () => {
     expect(ACCOUNT_DELETED.title).toBe("This account was deleted.");
@@ -147,8 +155,8 @@ describe("createToastRows", () => {
     expect(en.accountLimit.single("Trip", "node")).toBe("Couldn't create 'Trip'. You're out of room for projects. Delete some and empty the Trash.");
   });
 
-  it("counts failed creates apart from today's rolled-back rows", () => {
-    expect(ko.failed.counted(3)).toBe("3개를 만들지 못했어요.");
+  it("counts no failed creates, and keeps them apart from today's rolled-back rows", () => {
+    expect(ko.failed).not.toHaveProperty("counted");
     expect(ko.failed.key).not.toBe(toastCopy.rolledBackCreate.key);
   });
 });

@@ -32,35 +32,43 @@ export function buildLiveChildren(
   return { nodes: childNodes, bits: childBits };
 }
 
-export function computeNodeCompletions(
+/** What a Node's own Grid holds: how many of its counted items are complete, of how many. */
+export type NodeCount = {
+  done: number;
+  counted: number;
+  /** At least one counted item and every one complete. On Home too, where a Node is still never complete. */
+  allDone: boolean;
+};
+
+const completionOf = (node: Node, { counted, allDone }: NodeCount): NodeCompletion => {
+  if (counted === 0) return "empty";
+  return node.level !== 0 && allDone ? "complete" : "incomplete";
+};
+
+export function computeNodeCounts(
   nodes: readonly Node[],
   children: LiveChildren,
-): Map<string, NodeCompletion> {
-  const result = new Map<string, NodeCompletion>();
+): Map<string, NodeCount> {
+  const result = new Map<string, NodeCount>();
 
-  const resolve = (node: Node): NodeCompletion => {
+  const resolve = (node: Node): NodeCount => {
     const known = result.get(node.id);
     if (known !== undefined) return known;
 
     let counted = 0;
-    let allComplete = true;
+    let done = 0;
     for (const bit of children.bits.get(node.id) ?? []) {
       counted += 1;
-      if (bit.status !== "complete") allComplete = false;
+      if (bit.status === "complete") done += 1;
     }
     for (const child of children.nodes.get(node.id) ?? []) {
-      const value = resolve(child);
+      const value = completionOf(child, resolve(child));
       if (value === "empty") continue;
       counted += 1;
-      if (value !== "complete") allComplete = false;
+      if (value === "complete") done += 1;
     }
 
-    const value: NodeCompletion =
-      counted === 0
-        ? "empty"
-        : node.level !== 0 && allComplete
-          ? "complete"
-          : "incomplete";
+    const value: NodeCount = { done, counted, allDone: counted > 0 && done === counted };
     result.set(node.id, value);
     return value;
   };
@@ -69,6 +77,24 @@ export function computeNodeCompletions(
     if (isLive(node)) resolve(node);
   }
   return result;
+}
+
+export function computeNodeCompletions(
+  nodes: readonly Node[],
+  children: LiveChildren,
+): Map<string, NodeCompletion> {
+  const counts = computeNodeCounts(nodes, children);
+  const result = new Map<string, NodeCompletion>();
+  for (const node of nodes) {
+    const count = counts.get(node.id);
+    if (count !== undefined) result.set(node.id, completionOf(node, count));
+  }
+  return result;
+}
+
+/** The progress of every live Node (SCHEMA.md Node completion check). */
+export function getNodeCounts(nodes: readonly Node[], bits: readonly Bit[]): Map<string, NodeCount> {
+  return computeNodeCounts(nodes, buildLiveChildren(nodes, bits));
 }
 
 /** One completion value per live Node (SCHEMA.md Node completion check). */

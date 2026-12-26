@@ -72,6 +72,12 @@
 
 **A form opened from what a card shows can take an unsaved value for the stored one.** A window opened again while its item's save was on its way kept the new title as its opening, so after the refusal 저장 had "nothing changed" → reopen the same item during a slow save, then refuse that save. *(Phase 65, close review)*
 
+**A question that closes only with the server's answer offers a 취소 that takes nothing back.** The move went on after 취소 → close it as the write is sent, and test it with the answer held. *(Phase 67, Task 313)*
+
+**What comes up under the pointer takes the pointer from what it covers.** The card's `…` over a title made the title's tooltip blink or stay → decide by the pointer's place and the box, not by enter and leave. *(Phase 67, Task 312)*
+
+**`&&=` makes the React Compiler skip a component without a word.** → write the assignment out. *(Phase 67, Task 314)*
+
 ---
 
 ## Radix UI
@@ -168,7 +174,7 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **Trash a test Node by SQL with the current time.** TrashAutoCleanup purges Nodes in Trash older than `TRASH_RETENTION_DAYS` on the next load, so a past `deleted_at` permanently deleted test Nodes and their Bits mid-check and looked like another process replacing the seed. *(Phase 51, Task 252)*
 
-**Open a Grid card by its left edge, by `Enter` on it or by `?bit=`.** In a dense seeded row a click at a Bit card's centre landed on the neighbour's `Done?` overlay. From Phase 60 `Enter` opens the focused card and only `Space` lifts it; `Escape` ends that drag. *(Phase 55, Task 271; Phase 60, Task 288)*
+**Open a Grid card by its title, by `Enter` on it or by `?bit=`.** From Phase 67 a press on a task's circle completes it, and `Done?` and the overlapping cards are gone. From Phase 60 `Enter` opens the focused card and only `Space` lifts it; `Escape` ends that drag. *(Phase 55, Task 271; Phase 60, Task 288)*
 
 **After moving Playwright's clock, wait for the Grid's entrance animation before a screenshot.** Under the installed clock the motion entrance held the card wrappers at opacity 0, so a screenshot right after load showed an empty Grid while computed styles were already right. Read state from computed styles, wait for the wrappers' opacity, and confirm "missing" content once in a context without the clock. *(Phase 55, Task 272)*
 
@@ -190,6 +196,10 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **A comparison entry that pairs only the outer box passes a wrong colour or drawing inside it.** → give the inner element its own entry in the map before the first run. *(Phase 64, Task 301)*
 
 **A layout that changes with the focus or with the content loses the press that caused it.** The title's `↵` hint changed how a longer title wraps, so the button moved between down and up, and a calendar moved at a month of six weeks → press with a real mouse, a pause between down and up, right after typing, and page a calendar from one place. *(Phase 65, Task 303)*
+
+**Text can run over its neighbour in every window between the board's sizes.** Four comparisons passed while a title lay over the progress, and a check that a title "is cut" passed on a box 0px wide → measure a card's text in a row of window heights around each step, and look at the picture of the smallest window. *(Phase 67, Tasks 311 and 312)*
+
+**A mask that fades the end of a text field hides the caret there too.** → walk the caret through a long text, and take the pictures with the caret drawn, which Playwright hides by default. *(Phase 67, Task 314)*
 
 ---
 
@@ -218,7 +228,7 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **jsdom never matches `:focus-visible`.** A keyboard-focus test needs a stubbed `matches`, and its negative tests pass with no implementation at all. Check the browser heuristic (Tab, mouse, drop, click) in the mounted app before claiming focus-visible behavior. *(Phase 35, Task 179A)*
 
-**Mutation-check each guard a test claims to cover.** Tests written after the code passed while three of six drag guards had no test that failed without them; remove each guard alone and watch a test fail. When a scripted mutation reports a survivor, apply it by hand once (the script missed a multi-line replace). *(Phase 51, Tasks 253 and 254)* A test that an answer waits for a read passed with the await removed, because the fake read answered at once; give such a read a deferred answer before mutation-checking the await. *(Phase 58, Task 284)*
+**Mutation-check each guard a test claims to cover.** Tests written after the code passed while three of six drag guards had no test that failed without them; remove each guard alone and watch a test fail. When a scripted mutation reports a survivor, apply it by hand once (the script missed a multi-line replace). *(Phase 51, Tasks 253 and 254)* A test that an answer waits for a read passed with the await removed, because the fake read answered at once; give such a read a deferred answer before mutation-checking the await. *(Phase 58, Task 284)* A test that a drop writes nothing passed on drop data that no target has, and tests with a fake `@dnd-kit/core` that still named the old rule would have passed with it back: a "nothing happens" test is broken once too, and a fake names only what the code uses. *(Phase 67, Tasks 313 and 309)*
 
 **Count calls after enough ticks, and check a toggle before reading its class.** A count taken after one `Promise.resolve()` passes when the call has not happened yet; flush about ten ticks. A class-name check for a toggle (`bg-accent`) matched the hover variant in every state. *(Phase 51, Task 254)*
 
@@ -338,3 +348,5 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **After a framework or tool upgrade, read `git status` for new untracked files and stage by path.** Next.js 16.5 wrote an `AGENTS.md` at the repository root during `next dev` and `next build`, and `git add -A` committed it unseen; `next.config.ts` now turns that off (`agentRules: false`, user). *(Phase 55, Task 268)*
 
 **Read a security advisory's own preconditions before writing "does not apply".** At the Phase 57 start two `/_next/image` advisories were set aside by category ("image optimization"), until the user asked whether the open endpoint alone makes the app vulnerable and whether a Vercel deployment is affected. For each high or critical one, quote from its page: is it reachable when the feature is not used, what source or configuration does it need, and does it name self-hosted or Vercel. Where the page is silent, write "not stated". *(Phase 57 start)*
+
+**An old section left under its rewritten one passes every gate.** → read a rewritten document section to its end. *(Phase 67, Task 311)*

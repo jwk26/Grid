@@ -116,3 +116,30 @@ export function timezoneForMidnight(seedTimeMs: number): { timezoneId: string; o
   const timezoneId = offsetHours === 0 ? "Etc/GMT" : `Etc/GMT${offsetHours > 0 ? "-" : "+"}${Math.abs(offsetHours)}`;
   return { timezoneId, offsetHours };
 }
+
+/**
+ * The day `days` after the moment, as `yyyy-mm-dd`, read in the run's time zone: a step names a day by
+ * its distance from today, so that it holds at a month's and a year's end (Task 309).
+ */
+export function isoDayAt(nowMs: number, timeZone: string, days: number): string {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(nowMs);
+  const part = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  return new Date(Date.UTC(part("year"), part("month") - 1, part("day") + days)).toISOString().slice(0, 10);
+}
+
+/** How many months a picker that shows `shownIso`'s month must turn to show `targetIso`'s; below 0 is back. */
+export function monthsBetween(shownIso: string, targetIso: string): number {
+  const months = (iso: string) => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7));
+  return months(targetIso) - months(shownIso);
+}
+
+const STEP_ACTIONS = ["click", "hover", "rightClick", "focus", "fill", "press", "waitFor", "wait", "day", "drag"] as const;
+export type StepAction = (typeof STEP_ACTIONS)[number];
+
+/** The one action of a step; none, two or an unknown word would be skipped without a sign. */
+export function stepAction(step: Record<string, unknown>): StepAction {
+  const words = Object.keys(step).filter((word) => !(word === "value" && "fill" in step) && !(word === "by" && "drag" in step));
+  const action = STEP_ACTIONS.find((known) => known === words[0]);
+  if (words.length !== 1 || !action) throw new Error("a step has exactly one action that this tool knows");
+  return action;
+}

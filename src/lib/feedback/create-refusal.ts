@@ -7,7 +7,7 @@ import {
   WriteRejectedError,
 } from "@/lib/db/write-errors";
 import { isReportedFailure } from "@/lib/db/write-failure";
-import { showActionToast, showToast, showToastIn } from "@/lib/feedback/toast";
+import { showActionToast, showNamedToast, showToast } from "@/lib/feedback/toast";
 import type { Language } from "@/lib/locale/language";
 import { useLocaleStore } from "@/stores/locale-store";
 
@@ -91,7 +91,7 @@ function isToldAlready(error: unknown, title: string): boolean {
 /** The rolled-back create toast, in the device language. */
 export function showCreateFailed(title: string): void {
   const { language } = useLocaleStore.getState();
-  showToastIn(language, createToastRows(language).failed, title);
+  showNamedToast(language, createToastRows(language).failed, title);
 }
 
 /** A refused create that has no window to tell it in (the launcher, quick add): the account limit says why. */
@@ -101,7 +101,7 @@ export function reportCreateRefusal(error: unknown, title: string): void {
     const { code, table } = error.rejection;
     if (code === "account_limit" && (table === "nodes" || table === "bits")) {
       const { language } = useLocaleStore.getState();
-      return showToastIn(language, createToastRows(language).accountLimit, title, table === "nodes" ? "node" : "bit");
+      return showNamedToast(language, createToastRows(language).accountLimit, title, table === "nodes" ? "node" : "bit");
     }
   }
   showCreateFailed(title);

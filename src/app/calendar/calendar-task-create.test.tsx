@@ -7,7 +7,7 @@ import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 const sidebar = vi.hoisted(() => ({}) as { onBitCreate?: () => void });
 vi.mock("@/components/layout/sidebar", () => ({ Sidebar: (props: object) => (Object.assign(sidebar, props), null) }));
 vi.mock("motion/react", () => ({ motion: { aside: "div" }, AnimatePresence: ({ children }: { children: ReactNode }) => children }));
-vi.mock("@dnd-kit/core", () => ({ DndContext: ({ children }: { children: ReactNode }) => children, closestCorners: () => null }));
+vi.mock("@dnd-kit/core", () => ({ DndContext: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/hooks/use-dnd", () => ({ useDnd: () => ({ conflictState: { open: false }, overTargetId: null, sensors: [] }) }));
 vi.mock("@/components/calendar/items-pool", () => ({ ItemsPool: () => null }));
 vi.mock("@/components/calendar/node-pool", () => ({ NodePool: () => null }));

@@ -7,6 +7,7 @@ import { markReported } from "@/lib/db/write-failure";
 import type { ActionToast } from "@/lib/feedback/toast";
 import type { Bit, Node } from "@/types";
 import { useLocaleStore } from "@/stores/locale-store";
+import { markNew, useNewItemsStore } from "@/stores/new-items-store";
 
 const getDataStore = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db/datastore", () => ({ getDataStore }));
@@ -310,5 +311,20 @@ describe("Undo", () => {
     raised()[0].action!.onPress();
     await flush();
     expect(toast.closeToast).toHaveBeenCalledWith("t1");
+  });
+});
+
+describe("a new item", () => {
+  it("is not new any more once it is in Trash, so its Undo brings it back without NEW; refused, it stays new", async () => {
+    markNew("b", "n");
+    store.softDeleteBit.mockRejectedValueOnce(markReported(new WriteRejectedError("no", { code: "parent_inactive" })));
+    await moveToTrash()({ id: "b", type: "bit" });
+    expect(useNewItemsStore.getState().items).toEqual({ b: "n" });
+    await undo();
+    expect(rows.get("b")?.deletedAt).toBeNull();
+    expect(useNewItemsStore.getState().items).toEqual({});
+    markNew("deep", "inner");
+    await moveToTrash()({ id: "n", type: "node" });
+    expect(useNewItemsStore.getState().items).toEqual({});
   });
 });

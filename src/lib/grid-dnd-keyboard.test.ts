@@ -65,8 +65,8 @@ describe("gridCollisionDetection without a pointer", () => {
     expect(over(rect(2 * 60, 200, 170, 40))).toBe("grid-cell:p:2:2");
   });
 
-  it("lands on the Node that stands in that cell, but never on itself", () => {
-    expect(over(cellAt(4, 1))).toBe("grid-node-drop:target");
+  it("lands in the cell where a Node stands too: what the drop does there, `dropAnswer` tells", () => {
+    expect(over(cellAt(4, 1))).toBe("grid-cell:p:4:1");
     expect(over(cellAt(0, 0))).toBe("grid-cell:p:0:0");
   });
 
@@ -74,5 +74,11 @@ describe("gridCollisionDetection without a pointer", () => {
     expect(over(cellAt(2, 2), { x: 260, y: 120 })).toBe("grid-node-drop:target");
     // The card lies over the Node's cell, but the pointer is beside the Node.
     expect(over(cellAt(4, 1), { x: 241, y: 91 })).toBe("grid-cell:p:4:1");
+  });
+
+  it("takes the card's own place for a cell like any other", () => {
+    expect(over(cellAt(0, 0), { x: 20, y: 20 })).toBe("grid-cell:p:0:0");
+    // Held at its left edge, the pointer is still over the place it left while the card lies over the next cell.
+    expect(over(rect(45, 0, 50, 80), { x: 46, y: 20 })).toBe("grid-cell:p:1:0");
   });
 });

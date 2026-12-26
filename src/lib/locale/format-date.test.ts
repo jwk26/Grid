@@ -192,4 +192,19 @@ describe("relative", () => {
     expect(formatDeadlineMark(at(new Date(2026, 11, 3)), true, now, "ko")).toBe("D-5");
     expect(formatDeadlineMark(at(new Date(2026, 10, 27)), true, now, "ko")).toBe("마감지남");
   });
+
+  it("deadline mark: D-7 seven days before, the date from eight days on", () => {
+    const at = (month: number, day: number, hour = 0, minute = 0) => new Date(2026, month, day, hour, minute).getTime();
+    const morning = at(10, 28);
+    const night = at(10, 28, 23, 59);
+    for (const [deadline, allDay] of [[at(11, 5), true], [at(11, 5, 0, 0), false], [at(11, 5, 23, 59), false]] as const) {
+      expect(formatDeadlineMark(deadline, allDay, morning, "ko")).toBe("D-7");
+      expect(formatDeadlineMark(deadline, allDay, night, "en")).toBe("D-7");
+    }
+    for (const [deadline, allDay] of [[at(11, 6), true], [at(11, 6, 0, 0), false], [at(11, 6, 23, 59), false]] as const) {
+      expect(formatDeadlineMark(deadline, allDay, morning, "ko")).toBe("12월 6일");
+      expect(formatDeadlineMark(deadline, allDay, night, "en")).toBe("Dec 6");
+    }
+    expect(formatDeadlineMark(at(10, 29), true, night, "ko")).toBe("D-1");
+  });
 });

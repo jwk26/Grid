@@ -1,0 +1,56 @@
+// What a move on a Grid says (Phase 67, Task 313; SPEC Grid cards, Moving a card): the spoken steps of a drag and
+// the question before a card goes into another project. The toasts of a refused move are in `feedback.ts`.
+
+import { defineCopy } from "./resource";
+
+export interface MoveCopy {
+  /** How a card is moved by key, heard with every card. */
+  howTo: string;
+  /** What a card is, in place of "button". */
+  card: string;
+  lifted: string;
+  over: string;
+  overTask: string;
+  overProject: string;
+  overRefusing: string;
+  overTrash: string;
+  overNothing: string;
+  dropped: string;
+  back: string;
+  askTitle: string;
+}
+
+export const MOVE_COPY = defineCopy<MoveCopy>({
+  howTo: {
+    ko: "Space로 들고 화살표로 옮긴 다음 다시 Space로 놓아요. Esc를 누르면 취소해요.",
+    en: "Press Space to pick it up, the arrow keys to move it, and Space again to drop it. Press Escape to cancel.",
+  },
+  card: { ko: "옮길 수 있는 카드", en: "movable card" },
+  lifted: { ko: "'{이름}', {r}행 {c}열. 들었어요", en: "'{name}', row {r}, column {c}. Picked up" },
+  over: { ko: "'{이름}', {r}행 {c}열", en: "'{name}', row {r}, column {c}" },
+  overTask: { ko: "'{이름}', {r}행 {c}열. 할 일이 있는 칸이에요", en: "'{name}', row {r}, column {c}. A task is here" },
+  overProject: { ko: "'{이름}', '{곳}' 안으로 옮기기", en: "'{name}', move inside '{place}'" },
+  overRefusing: { ko: "'{이름}', '{곳}' 안으로 옮길 수 없어요", en: "'{name}' can't move inside '{place}'" },
+  overTrash: { ko: "'{이름}', 휴지통으로 이동", en: "'{name}', move to Trash" },
+  overNothing: { ko: "'{이름}', 놓을 수 없는 곳이에요", en: "'{name}' can't be dropped here" },
+  dropped: { ko: "'{이름}', {r}행 {c}열에 놓았어요", en: "'{name}' dropped at row {r}, column {c}" },
+  back: { ko: "'{이름}', {r}행 {c}열로 돌아왔어요", en: "'{name}' is back at row {r}, column {c}" },
+  /** Both names have slots of their own, the item first; a long one is cut. */
+  askTitle: { ko: "'{이름}'을(를) {이름}(으)로 옮길까요?", en: "Move '{name}' to {name}?" },
+});
+
+/** The copy table's row of each key (`copy-table.test.ts`). */
+export const MOVE_ROWS: Readonly<Record<string, keyof MoveCopy>> = {
+  "Grid-33": "howTo",
+  "Grid-34": "card",
+  "Grid-35": "lifted",
+  "Grid-36": "over",
+  "Grid-37": "overTask",
+  "Grid-38": "overProject",
+  "Grid-39": "overRefusing",
+  "Grid-40": "overTrash",
+  "Grid-41": "overNothing",
+  "Grid-42": "dropped",
+  "Grid-43": "back",
+  "Grid-44": "askTitle",
+};

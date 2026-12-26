@@ -407,6 +407,11 @@ tasks).
 - **Decisions:** DTC "Archive, R18", "Archive by theme"; KF ⑥-다 B-1 and B-2;
   Nodes-only archive, the read-only reading view (archived Nodes become
   readable), the Archive menu, the "all done · Archive" suggestion toast.
+- **To do: a toast and Undo for Move to Archive** (user, 2026-12-26). Today the card's
+  menu archives a project without a word (`useArchiveActions()` reports only a refusal),
+  while Move to Trash has both. The toast says where the project went and its Undo brings
+  it back, the same from the card's menu and from the path's (§3.11), so it is one part.
+  Its words have no row in the copy table yet.
 - **DB before it:** retire Bit-only archive and settle existing archived Bits
   (§7 N13). The restore cell, the way to Home and what a trashed project leaves in the
   Archive are Phase 69's (§3.9a; found 2026-12-25, decided 2026-12-26).
@@ -456,7 +461,8 @@ tasks).
   error and not-found screens, the narrow-window picture and Share link); KF
   account copy, restore list, guest privacy info, guest items move into the
   account on the first sign-up (12-04, A'), the duplicate pre-restore save
-  skipped (12-04).
+  skipped (12-04); the path's current project with its icon, `▾` and menu
+  (DECISION "The path's deadline and menu", user, 2026-12-26).
 - **DB:** guest items into the account (SQL; the identity link is app work).
   The pre-restore skip is Phase 62's.
 - **Size:** 79 scenes, mostly restyles (account 36, states 27, narrow 12,
@@ -657,6 +663,19 @@ Added 2026-12-26 (the Phase 66 close). Closed there: Phase 62 mi-1, and Phase 63
 | Phase 66 mi-3 | 5 (Phase 68, Task 317) |
 | Phase 66 mi-4 | 8 |
 
+Added 2026-12-26 (the Phase 67 close). Closed there: ISSUE-20-02, Phase 55 mi-4 and mi-7,
+Phase 57 mi-7, Phase 60 mi-6, mi-9 and mi-18, Phase 61 mi-11, Phase 65 mi-5 to mi-7, mi-9 to
+mi-11 and mi-14, and the cards' or the move questions' part of Phase 57 mi-4 and mi-9, Phase
+60 mi-24 and Phase 64 mi-3 and mi-4.
+
+| Row | Phase |
+|---|---|
+| Phase 67 mi-21; the gap after a cut name (Task 313) | 5 (Phase 68, Tasks 318 and 316) |
+| Phase 67 mi-18, mi-20 | 5 (Phase 68, the task window), 7 (the Calendar, mi-20 alone) and 10 (the Ideas page) |
+| Phase 67 mi-1 (tasks and steps), mi-3 (first there), mi-4, mi-5 | 7 |
+| The Calendar's dot in forced colours, and its faint amber (Task 310) | 6 |
+| Phase 67 mi-13 | the phase that next works on the toasts |
+
 ## 7. Open decisions, by the phase that settles them
 
 | Phase | Open (06 §7 numbers where they exist) |
@@ -781,3 +800,4 @@ Added 2026-12-26 (the Phase 66 close). Closed there: Phase 62 mi-1, and Phase 63
 - 2026-12-26 — the plan of Phase 69: Tasks 319 and 320; flow review two passes, Gap 0
   (`docs/reviews/phase-69-flow-review.md`). Approved (user), with each project's own 30 days in
   Trash and a task that brings its project alone to Home.
+- 2026-12-26 — Phase 67 closed. No scene moved. Its deferred rows are in §6.

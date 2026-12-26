@@ -17,8 +17,14 @@ vi.setConfig({ testTimeout: 20_000 });
 const push = vi.fn();
 const store = vi.hoisted(() => ({ promoteBitToNode: vi.fn(), getNode: vi.fn(), getBit: vi.fn(), archiveNode: vi.fn(() => Promise.resolve()) }));
 const grid = vi.hoisted(() => ({ nodes: [] as unknown[], bits: [] as unknown[] }));
+// The Grid hears of its size; jsdom has no layout.
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 vi.mock("next/navigation", () => ({ usePathname: () => "/grid/p", useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ push }) }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve(store) }));
+vi.mock("@/hooks/use-card-counts", async () => {
+  const { readCounts } = await import("@/hooks/card-counts-test-utils");
+  return { useCardCounts: () => readCounts };
+});
 vi.mock("@/hooks/use-aging-inputs", () => ({ useAgingInputs: () => new Map() }));
 vi.mock("@/hooks/use-grid-data", () => ({ useGridData: () => ({ ...grid, isLoading: false }) }));
 
@@ -76,8 +82,8 @@ describe("one Tab stop", () => {
     put({ nodes: [node({ id: "n1", x: 2 })], bits: [bit({ id: "b1", x: 4, deadline: 1 })] });
     render(view());
     expect(stops()).toEqual([cell(0, 0)]);
-    expect(screen.getByRole("button", { name: "Mark as done" })).toHaveAttribute("tabindex", "-1");
-    expect(screen.getAllByRole("button", { name: /^Menu for/ }).every((more) => more.tabIndex === -1)).toBe(true);
+    expect(screen.getByRole("button", { name: "완료로 표시" })).toHaveAttribute("tabindex", "-1");
+    expect(screen.getAllByRole("button", { name: /메뉴$/ }).every((more) => more.tabIndex === -1)).toBe(true);
   });
 
   it("is the card when the cell holds one, over the drag library's own tabIndex", () => {
@@ -105,7 +111,7 @@ describe("one Tab stop", () => {
     const { unmount } = render(view());
     expect(stop("n1")).toHaveAccessibleName("디자인");
     expect(stop("b1")).toHaveAccessibleName("보고서");
-    expect(cell(3, 2)).toHaveAccessibleName("Empty cell, row 3, column 4");
+    expect(cell(3, 2)).toHaveAccessibleName("빈 칸, 3행 4열");
     expect(screen.getAllByRole("row")).toHaveLength(9);
     expect(screen.getAllByRole("gridcell")).toHaveLength(162);
     unmount();
@@ -255,7 +261,7 @@ describe("keys", () => {
   it("moves from the … of a card, whose own arrow would open the menu", () => {
     put({ bits: [bit({ id: "b1" })] });
     render(view());
-    act(() => screen.getByRole("button", { name: "Menu for 'Bit'" }).focus());
+    act(() => screen.getByRole("button", { name: "'Bit' 메뉴" }).focus());
     press("Delete");
     expect(onDelete).not.toHaveBeenCalled();
     press("ArrowDown");
@@ -372,7 +378,7 @@ describe("the menu by key", () => {
     fireEvent.keyUp(window, { key: "ContextMenu" });
     await act(() => new Promise((resolve) => setTimeout(resolve, 5)));
     expect(fireEvent.contextMenu(stop("n1").querySelector("[data-item-shell]")!)).toBe(false);
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Menu for '디자인'" }), { button: 0, ctrlKey: false });
+    fireEvent.pointerDown(screen.getByRole("button", { name: "'디자인' 메뉴" }), { button: 0, ctrlKey: false });
     expect(screen.queryByRole("menu")).toBeNull();
     press("Escape");
   });

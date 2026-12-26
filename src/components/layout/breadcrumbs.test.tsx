@@ -29,6 +29,9 @@ vi.mock("@dnd-kit/core", () => ({
   },
 }));
 
+const answer = vi.hoisted(() => ({ value: null as { kind: string } | null }));
+vi.mock("@/hooks/use-drop-answer", () => ({ useDropAnswer: () => answer.value }));
+
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
 }));
@@ -67,6 +70,7 @@ function createNode(overrides: Partial<Node>): Node {
 
 afterEach(() => {
   overIds.clear();
+  answer.value = null;
   cleanup();
   vi.clearAllMocks();
 });
@@ -186,6 +190,13 @@ describe("Breadcrumbs", () => {
     cleanup();
 
     overIds.add(getGridBreadcrumbDropId("root-node"));
+    // It is full, too deep or inside the card.
+    answer.value = { kind: "refused" };
+    renderBreadcrumbs({ dragActiveItem: nodeDrag });
+    expect(screen.getByRole("button", { name: "Projects" })).not.toHaveClass("breadcrumb-drop-target");
+    cleanup();
+
+    answer.value = { kind: "into" };
     renderBreadcrumbs({ dragActiveItem: nodeDrag });
     expect(screen.getByRole("button", { name: "Projects" })).toHaveClass("breadcrumb-drop-target");
     expect(screen.getByRole("button", { name: "Q2" })).not.toHaveClass("breadcrumb-drop-target");

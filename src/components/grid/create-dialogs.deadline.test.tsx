@@ -55,7 +55,7 @@ const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const press = (name: string | RegExp) => settle(() => void fireEvent.click(button(name)));
 const question = () => screen.queryByRole("alertdialog");
 const dates = () => within(question()!).getAllByRole("definition").map(({ textContent }) => textContent);
-const answer = (name: "취소" | "상위 마감일 늦추기") => settle(() => void fireEvent.click(within(question()!).getByRole("button", { name })));
+const answer = (name: "취소" | "함께 조정") => settle(() => void fireEvent.click(within(question()!).getByRole("button", { name })));
 const make = () => settle(() => void fireEvent.click(document.querySelectorAll('[data-slot="item-foot"] [data-part="button"]')[1]));
 const parentTo = async (name: string) => {
   await press("변경");
@@ -92,10 +92,9 @@ describe("a choice that makes it later", () => {
     expect(question()).toBeNull();
     await press("일주일 뒤");
     expect(question()).toHaveAccessibleName("마감일 충돌");
-    expect(question()).toHaveTextContent("마감일이 상위 프로젝트의 마감(2026년 11월 15일)보다 늦게 설정되어 있어요");
-    expect(question()).toHaveTextContent("이 할 일");
-    expect(question()).toHaveTextContent("사이트 (상위)");
-    expect(dates()).toEqual(["2026년 11월 21일", "2026년 11월 15일"]);
+    expect(question()).toHaveTextContent("사이트보다 늦어요.");
+    expect(question()).toHaveTextContent("사이트의 마감일도 함께 조정할까요?");
+    expect(dates()).toEqual(["2026년 11월 21일", "2026년 11월 15일 → 2026년 11월 21일"]);
     await answer("취소");
     await waitFor(() => expect(question()).toBeNull());
     expect(button("11월 14일")).toBeInTheDocument();
@@ -107,7 +106,7 @@ describe("a choice that makes it later", () => {
   it("keeps the date when it is agreed to, and only 만들기 sends both, once", async () => {
     await open();
     await press("일주일 뒤");
-    await answer("상위 마감일 늦추기");
+    await answer("함께 조정");
     expect(createItem).not.toHaveBeenCalled();
     await make();
     expect(sent()).toMatchObject([{ kind: "bit", parentId: "site", ...day(21), extendParent: true }]);
@@ -117,7 +116,7 @@ describe("a choice that makes it later", () => {
     await open({ parentId: "free" });
     await press("일주일 뒤");
     await parentTo("사이트");
-    expect(dates()).toEqual(["2026년 11월 21일", "2026년 11월 15일"]);
+    expect(dates()).toEqual(["2026년 11월 21일", "2026년 11월 15일 → 2026년 11월 21일"]);
     await answer("취소");
     expect(screen.getByText("자유")).toBeInTheDocument();
     expect(button("변경")).toHaveFocus();
@@ -131,17 +130,25 @@ describe("a choice that makes it later", () => {
     expect(screen.getByRole("combobox", { name: "프로젝트 검색" })).toHaveFocus();
   });
 
-  it("names a project by its own words", async () => {
-    await open({ kind: "node", grid: { id: "site", level: 1 } });
+  it("names a project without a title as a new one", async () => {
+    await open({ kind: "node", title: "", grid: { id: "site", level: 1 } });
     await press("일주일 뒤");
-    expect(question()).toHaveTextContent("이 프로젝트");
+    expect(question()).toHaveTextContent("새 프로젝트의 마감일이");
+  });
+
+  it("asks nothing for a project on Home, however late", async () => {
+    await open({ kind: "node", parentId: undefined } as never);
+    await press("일주일 뒤");
+    expect(question()).toBeNull();
+    await make();
+    expect(sent()).toMatchObject([{ kind: "node", parentId: null, ...day(21), extendParent: false }]);
   });
 
   it("asks when a time is cleared, and says the times on the same day", async () => {
     world.nodes.site = node("site", "사이트", day(14, 17));
     await open({ due: { ...day(14, 9) } as { deadline: number; deadlineAllDay: boolean } });
     await press("시간 지우기");
-    expect(dates()).toEqual(["2026년 11월 14일 종일", "2026년 11월 14일 오후 5:00"]);
+    expect(dates()).toEqual(["2026년 11월 14일 종일", "2026년 11월 14일 오후 5:00 → 종일"]);
     await answer("취소");
     expect(button("오전 9:00")).toBeInTheDocument();
   });
@@ -151,7 +158,7 @@ describe("an agreement", () => {
   it("comes back with 취소 of a later parent, and is not asked for again", async () => {
     await open();
     await press("일주일 뒤");
-    await answer("상위 마감일 늦추기");
+    await answer("함께 조정");
     await parentTo("여행");
     await answer("취소");
     await make();
@@ -161,7 +168,7 @@ describe("an agreement", () => {
   it("lapses with a parent that fits, so the first asks again", async () => {
     await open();
     await press("일주일 뒤");
-    await answer("상위 마감일 늦추기");
+    await answer("함께 조정");
     await parentTo("자유");
     expect(question()).toBeNull();
     await parentTo("사이트");
@@ -182,7 +189,7 @@ describe("a time", () => {
     type("시", "18");
     expect(question()).toBeNull();
     await settle(() => void fireEvent.keyDown(screen.getByLabelText("시"), { key: "Enter" }));
-    expect(dates()).toEqual(["2026년 11월 14일 오후 6:00", "2026년 11월 14일 오전 9:00"]);
+    expect(dates()).toEqual(["2026년 11월 14일 오후 6:00", "2026년 11월 14일 오전 9:00 → 오후 6:00"]);
     await answer("취소");
     expect(question()).toBeNull();
     expect(button("오전 8:00")).toBeInTheDocument();
@@ -192,7 +199,7 @@ describe("a time", () => {
     await openTime();
     type("시", "18");
     await settle(() => void fireEvent.keyDown(screen.getByLabelText("시"), { key: "Enter" }));
-    await answer("상위 마감일 늦추기");
+    await answer("함께 조정");
     await press("오후 6:00");
     type("시", "1");
     type("시", "17");
@@ -207,7 +214,7 @@ describe("a time", () => {
     type("시", "18");
     await settle(() => void fireEvent.keyDown(screen.getByLabelText("시"), { key: "Enter", metaKey: true }));
     expect(question()).toBeInTheDocument();
-    await answer("상위 마감일 늦추기");
+    await answer("함께 조정");
     await settle();
     expect(question()).toBeNull();
     expect(sent()).toMatchObject([{ ...day(14, 18), extendParent: true }]);
@@ -225,7 +232,7 @@ describe("a time", () => {
       fireEvent.click(target);
     });
     await act(() => new Promise((done) => setTimeout(done, 80)));
-    await answer("상위 마감일 늦추기");
+    await answer("함께 조정");
     expect(createItem).toHaveBeenCalledOnce();
   });
 });
@@ -238,12 +245,12 @@ describe("what was not covered, at 만들기", () => {
     await settle(redraw);
     expect(question()).toBeNull();
     await make();
-    expect(dates()).toEqual(["2026년 11월 14일", "2026년 11월 12일"]);
+    expect(dates()).toEqual(["2026년 11월 14일", "2026년 11월 12일 → 2026년 11월 14일"]);
     await answer("취소");
     expect(button(DATE)).toHaveTextContent("11월 14일");
     expect(createItem).not.toHaveBeenCalled();
     await make();
-    await answer("상위 마감일 늦추기");
+    await answer("함께 조정");
     expect(sent()).toMatchObject([{ kind: "node", parentId: "site", extendParent: true }]);
   });
 
@@ -256,15 +263,15 @@ describe("what was not covered, at 만들기", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("만들지 못했어요. 다시 시도해 주세요.");
     world.nodes.site = node("site", "사이트", day(12));
     await settle(redraw);
-    expect(dates()).toEqual(["2026년 11월 14일", "2026년 11월 12일"]);
-    await answer("상위 마감일 늦추기");
+    expect(dates()).toEqual(["2026년 11월 14일", "2026년 11월 12일 → 2026년 11월 14일"]);
+    await answer("함께 조정");
     expect(sent().map(({ extendParent }) => extendParent)).toEqual([false, true]);
   });
 
   it("does not ask when the parent moved later meanwhile, and leaves it alone", async () => {
     await open();
     await press("일주일 뒤");
-    await answer("상위 마감일 늦추기");
+    await answer("함께 조정");
     world.nodes.site = node("site", "사이트", day(28));
     await settle(redraw);
     await make();
@@ -278,7 +285,7 @@ describe("what was not covered, at 만들기", () => {
     createItem.mockResolvedValueOnce({ outcome: "refused", place: "사이트", error });
     await open();
     await press("일주일 뒤");
-    await answer("상위 마감일 늦추기");
+    await answer("함께 조정");
     await make();
     expect(question()).toBeNull();
     await make();

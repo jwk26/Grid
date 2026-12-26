@@ -154,17 +154,23 @@ describe("AppToaster", () => {
     });
   });
 
-  it("keeps the stack open over a focused toast when another is raised in front", async () => {
+  it("never folds the stack: without the pointer, with the focus come and gone, and during a drag", async () => {
     render(<AppToaster />);
-    await show(() => showToast(rowOf("f", "failure")));
+    await show(() => ["f", "w", "s"].forEach((key) => showToast(rowOf(key, "failure"))), 3);
+    const areOpen = () => waitFor(() => {
+      const items = [...document.querySelectorAll("[data-sonner-toast]")];
+      expect(items.map((item) => item.getAttribute("data-expanded"))).toEqual(["true", "true", "true"]);
+    });
+    await areOpen();
     act(() => partWith("f text")?.querySelector<HTMLElement>('[data-part="close"]')?.focus());
-    await show(() => showToast(rowOf("w", "warning")), 2);
-    const item = partWith("f text")?.closest("[data-sonner-toast]");
-    expect(item).toHaveAttribute("data-front", "false");
-    expect(item).toHaveAttribute("data-expanded", "true");
-
     act(() => (document.activeElement as HTMLElement).blur());
-    await waitFor(() => expect(item).toHaveAttribute("data-expanded", "false"));
+    await areOpen();
+    fireEvent.mouseEnter(document.querySelector("[data-sonner-toaster]")!);
+    fireEvent.mouseLeave(document.querySelector("[data-sonner-toaster]")!);
+    await areOpen();
+    act(() => useToastAnchorStore.setState({ dragActive: true }));
+    await areOpen();
+    act(() => useToastAnchorStore.setState({ dragActive: false }));
   });
 
   // sonner returns focus only on a blur, and keeps the old element for later when a focused toast is

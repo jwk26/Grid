@@ -1,20 +1,14 @@
-import type { Transition, Variants } from "motion/react";
+import type { TargetAndTransition, Transition, Variants } from "motion/react";
 import {
   motionDistance,
   motionDuration,
   motionOpacity,
   motionScale,
   motionSpring,
-  motionZIndex,
 } from "@/lib/animations/motion-language";
 
-export const nodeCardVariants: Variants = {
-  rest: { scale: 1 },
-  hover: { scale: motionScale.nodeHover, zIndex: motionZIndex.nodeHover },
-  dragging: { scale: motionScale.nodeDrag, zIndex: motionZIndex.nodeDrag },
-};
-
-export const nodeCardTransition: Transition = motionSpring.scale;
+/** Twice, and the drawing after it: the two blinks of `card-blink` in `parts.css`. */
+export const BLINK_MS = 2_000;
 
 export const sinkingVariants: Variants = {
   visible: { y: 0, scale: 1, opacity: 1 },
@@ -51,3 +45,15 @@ export const creationVariants: Variants = {
     transition: { duration: motionDuration.itemExit, ease: "easeIn" },
   },
 };
+
+/**
+ * A card of the Grid. The cell it leaves is given what is on the Grid now (`AnimatePresence`'s `custom`): one that
+ * only stands in another cell goes at once, without shrinking where it was.
+ */
+export function cardVariants(id: string): Variants {
+  return {
+    ...creationVariants,
+    exit: (here?: ReadonlySet<string>) =>
+      here?.has(id) ? { opacity: motionOpacity.hidden, transition: { duration: 0 } } : (creationVariants.exit as TargetAndTransition),
+  };
+}

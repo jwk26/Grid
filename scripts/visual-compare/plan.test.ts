@@ -167,3 +167,50 @@ describe("foldChildren with # in a title (finish review 7)", () => {
     expect(folded.unpaired).toEqual([{ side: "board", name: "card-title", key: "Issue" }]);
   });
 });
+
+describe("a step's day (Task 309)", () => {
+  const at = (iso: string) => Date.parse(iso);
+  it("counts from today over a month's and a year's end", async () => {
+    const { isoDayAt } = await import("./plan.ts");
+    expect(isoDayAt(at("2026-12-30T00:30:00Z"), "Etc/GMT", 1)).toBe("2026-12-31");
+    expect(isoDayAt(at("2026-12-30T00:30:00Z"), "Etc/GMT", 17)).toBe("2027-01-16");
+    expect(isoDayAt(at("2026-12-31T00:30:00Z"), "Etc/GMT", 1)).toBe("2027-01-01");
+    expect(isoDayAt(at("2027-01-02T00:30:00Z"), "Etc/GMT", 1)).toBe("2027-01-03");
+    expect(isoDayAt(at("2027-01-02T00:30:00Z"), "Etc/GMT", 0)).toBe("2027-01-02");
+    expect(isoDayAt(at("2028-02-28T00:30:00Z"), "Etc/GMT", 1)).toBe("2028-02-29");
+  });
+  it("reads today in the run's zone, not in the machine's", async () => {
+    const { isoDayAt } = await import("./plan.ts");
+    expect(isoDayAt(at("2026-12-31T14:30:00Z"), "Etc/GMT-10", 1)).toBe("2027-01-02");
+    expect(isoDayAt(at("2027-01-01T05:30:00Z"), "Etc/GMT+6", 1)).toBe("2027-01-01");
+  });
+  it("says how far the picker turns", async () => {
+    const { monthsBetween } = await import("./plan.ts");
+    expect(monthsBetween("2026-12-01", "2026-12-31")).toBe(0);
+    expect(monthsBetween("2026-12-01", "2027-01-01")).toBe(1);
+    expect(monthsBetween("2027-01-01", "2026-11-30")).toBe(-2);
+  });
+});
+
+describe("stepAction (Task 309)", () => {
+  it("names the one action, a zero too, and refuses what would be skipped", async () => {
+    const { stepAction } = await import("./plan.ts");
+    expect(stepAction({ day: 0 })).toBe("day");
+    expect(stepAction({ fill: "input", value: "" })).toBe("fill");
+    expect(stepAction({ drag: "article", by: [10, 0] })).toBe("drag");
+    for (const step of [{}, { by: [1, 1] }, { day: 1, wait: 200 }, { tap: "button" }, { click: "a", value: "b" }]) expect(() => stepAction(step)).toThrow("exactly one action");
+  });
+  it("holds for every step of the maps", async () => {
+    const { stepAction } = await import("./plan.ts");
+    const { readFileSync } = await import("node:fs");
+    for (const name of ["grid", "parts"]) {
+      const map = JSON.parse(readFileSync(`scripts/visual-compare/maps/${name}.json`, "utf8"));
+      const steps = [...Object.values(map.scenes ?? {}), ...Object.values(map.parts ?? {})].flatMap((scene) => {
+        const { boardSteps = [], mainSteps = [] } = scene as Record<string, Record<string, unknown>[]>;
+        return [...boardSteps, ...mainSteps];
+      });
+      expect(steps.length).toBeGreaterThan(0);
+      for (const step of steps) stepAction(step);
+    }
+  });
+});

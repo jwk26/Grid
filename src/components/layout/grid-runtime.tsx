@@ -2,7 +2,8 @@
 
 import { DndContext } from "@dnd-kit/core";
 import { useParams, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MoveQuestions } from "@/components/grid/move-question";
 import { DeepestNotice } from "@/components/grid/deepest-notice";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { GridUnavailable } from "@/components/layout/grid-unavailable";
@@ -10,26 +11,24 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { EntrySurface } from "@/components/quick-capture/entry-surface";
 import { ArchiveView } from "@/components/archive/archive-view";
 import { TriageWorkspace } from "@/components/triage/triage-workspace";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { useBreadcrumbReveal, useEscapeOrder } from "@/hooks/use-breadcrumb-reveal";
 import { useDnd } from "@/hooks/use-dnd";
+import { DropAnswerProvider, useDropFacts } from "@/hooks/use-drop-answer";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { useGridActions } from "@/hooks/use-grid-actions";
 import { isNodeAvailable, useRoutedNode } from "@/hooks/use-node";
 import { GRID_UNAVAILABLE } from "@/lib/copy/feedback";
 import { isDialogLayerOpen } from "@/lib/dialog-layer";
-import { gridCollisionDetection } from "@/lib/grid-dnd";
+import { MOVE_COPY } from "@/lib/copy/move";
+import { pickCopy } from "@/lib/copy/resource";
+import { dragAnnouncements } from "@/lib/drag-announcements";
+import { gridCollisionDetection, isGridDropData } from "@/lib/grid-dnd";
 import { ADD_BUTTON, isFocusFree, returnFocus } from "@/lib/grid-stop";
 import { cn } from "@/lib/utils";
+import { dropAnswer } from "@/lib/utils/drop-answer";
 import { createTargetFor } from "@/lib/utils/create-target";
 import { gridPage } from "@/stores/grid-focus-store";
+import { useLanguage } from "@/stores/locale-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 import type { Node } from "@/types";
@@ -99,14 +98,26 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     handleDragEnd,
     handleDragOver,
     handleDragStart,
-    handleNodeMoveCancel,
-    handleNodeMoveConfirm,
-    handleAncestorMoveConfirm,
-    handleAncestorMoveCancel,
-    pendingNodeMove,
-    pendingAncestorMove,
+    handleMoveCancel,
+    handleMoveConfirm,
+    handleMoveExtend,
+    lateMove,
+    pendingMove,
     sensors,
   } = useDnd();
+  const dropFacts = useDropFacts(activeItem !== null);
+  const language = useLanguage();
+  const accessibility = useMemo(
+    () => ({
+      announcements: dragAnnouncements(language, (id, over) => {
+        const target = over?.data.current;
+        const type = dropFacts?.nodes.some((node) => node.id === id) ? "node" : "bit";
+        return dropFacts && dropAnswer({ id, type }, isGridDropData(target) ? target : undefined, dropFacts);
+      }),
+      screenReaderInstructions: { draggable: pickCopy(MOVE_COPY, language).howTo },
+    }),
+    [language, dropFacts],
+  );
   const { moveToTrash } = useGridActions();
   const openCreateDialog = useQuickCaptureStore((state) => state.openCreateDialog);
   const [breadcrumbHeld, setBreadcrumbHeld] = useState(false);
@@ -190,18 +201,16 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     };
   }, [reveal.phase, setToastBreadcrumbBottom, nodeId, showsBreadcrumb]);
 
-  // When the screen appears, the `+` surface and the move confirmations close: no write starts from it
+  // When the screen appears, the `+` surface and the move confirmation close: no write starts from it
   // (ST16, ST30, ST38); the create window's host closes its own. Not `closeAll`, which would also close
   // the idea window; that one writes to the Inbox and stays.
   useEffect(() => {
     if (unavailable && activeOverlay === "entry") setActiveOverlay(null);
   }, [unavailable, activeOverlay, setActiveOverlay]);
-  // Move confirmations close through their cancel handlers so the drag state rolls back.
+  // The move confirmation closes through its cancel handler so the drag state rolls back.
   useEffect(() => {
-    if (!unavailable) return;
-    if (pendingNodeMove !== null) handleNodeMoveCancel();
-    if (pendingAncestorMove !== null) handleAncestorMoveCancel();
-  }, [unavailable, pendingNodeMove, pendingAncestorMove, handleNodeMoveCancel, handleAncestorMoveCancel]);
+    if (unavailable && (pendingMove !== null || lateMove !== null)) handleMoveCancel();
+  }, [unavailable, pendingMove, lateMove, handleMoveCancel]);
 
   // A confirmed move takes the card away while its question is still open, so what had the focus may be gone.
   function returnToGrid(event: Event) {
@@ -220,6 +229,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
 
   return (
       <DndContext
+        accessibility={accessibility}
         collisionDetection={gridCollisionDetection}
         // The toast stack turns translucent and lets the pointer through while a
         // Node or Bit is dragged, so the cells under it stay droppable (F12). It
@@ -242,6 +252,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
         sensors={sensors}
         autoScroll={false}
       >
+        <DropAnswerProvider card={activeItem && activeItem.type !== "chunk" ? { id: activeItem.id, type: activeItem.type } : null} facts={dropFacts}>
         <div className="flex h-screen overflow-hidden bg-background">
           <Sidebar
             onAddClick={() =>
@@ -306,84 +317,10 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
                 </GridRouteBody>
               </div>
             </AddFlowProvider>
-            <Dialog
-              open={pendingNodeMove !== null}
-              onOpenChange={(open) => {
-                if (!open) {
-                  handleNodeMoveCancel();
-                }
-              }}
-            >
-              <DialogContent onCloseAutoFocus={returnToGrid} showCloseButton={false}>
-                <DialogHeader>
-                  <DialogTitle>
-                    {pendingNodeMove
-                      ? `Move into '${pendingNodeMove.targetNodeTitle}'?`
-                      : "Move item?"}
-                  </DialogTitle>
-                </DialogHeader>
-                <p className="text-sm text-muted-foreground">
-                  {pendingNodeMove
-                    ? `'${pendingNodeMove.itemTitle}' will be moved into this node.`
-                    : ""}
-                </p>
-                <DialogFooter>
-                  <Button
-                    onClick={handleNodeMoveCancel}
-                    type="button"
-                    variant="normal"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    onClick={() => void handleNodeMoveConfirm()}
-                    type="button"
-                  >
-                    Move
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-            <Dialog
-              open={pendingAncestorMove !== null}
-              onOpenChange={(open) => {
-                if (!open) {
-                  handleAncestorMoveCancel();
-                }
-              }}
-            >
-              <DialogContent onCloseAutoFocus={returnToGrid} showCloseButton={false}>
-                <DialogHeader>
-                  <DialogTitle>
-                    {pendingAncestorMove
-                      ? `Move to '${pendingAncestorMove.targetNodeTitle}'?`
-                      : "Move item?"}
-                  </DialogTitle>
-                </DialogHeader>
-                <p className="text-sm text-muted-foreground">
-                  {pendingAncestorMove
-                    ? `'${pendingAncestorMove.itemTitle}' will be moved to this location.`
-                    : ""}
-                </p>
-                <DialogFooter>
-                  <Button
-                    onClick={handleAncestorMoveCancel}
-                    type="button"
-                    variant="normal"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    onClick={() => void handleAncestorMoveConfirm()}
-                    type="button"
-                  >
-                    Move
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+            <MoveQuestions late={lateMove} move={pendingMove} onExtend={() => void handleMoveExtend()} onGone={returnToGrid} onMove={() => void handleMoveConfirm()} onStay={handleMoveCancel} />
         </main>
       </div>
+        </DropAnswerProvider>
       </DndContext>
   );
 }

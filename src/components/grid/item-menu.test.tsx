@@ -32,7 +32,7 @@ const outer = { onClick: vi.fn(), onMouseDown: vi.fn(), onTouchStart: vi.fn(), o
 function nodeCard(over: Partial<Node> = {}) {
   render(
     <div {...outer}>
-      <NodeCard menu={{ onEdit }} node={{ ...node, ...over }} onClick={onClick} />
+      <NodeCard now={0} menu={{ onEdit }} node={{ ...node, ...over }} onClick={onClick} />
     </div>,
   );
   return screen.getByRole("button", { name: over.title ?? "개발" });
@@ -41,7 +41,7 @@ function nodeCard(over: Partial<Node> = {}) {
 function bitCard(over: Partial<Bit> = {}, parentLevel = 0) {
   render(
     <div {...outer}>
-      <BitCard aria-label="card" bit={{ ...bit, ...over }} chunkStats={{ completed: 0, total: 0 }} menu={{ onEdit, parentLevel }} onClick={onClick} parentColor="red" />
+      <BitCard now={0} aria-label="card" bit={{ ...bit, ...over }} menu={{ onEdit, parentLevel }} onClick={onClick} parentColor="red" />
     </div>,
   );
   return screen.getByRole("button", { name: "card" });
@@ -120,7 +120,7 @@ describe("opening", () => {
   });
 
   it("gives an Explorer Bit no menu, even when it is handed one", () => {
-    render(<BitCard bit={bit} chunkStats={{ completed: 0, total: 0 }} menu={{ onEdit, parentLevel: 0 }} onClick={onClick} parentColor="red" presentation="inbox-explorer" />);
+    render(<BitCard now={0} bit={bit} menu={{ onEdit, parentLevel: 0 }} onClick={onClick} parentColor="red" presentation="inbox-explorer" />);
     expect(screen.queryByRole("button", { name: /^Menu for/ })).toBeNull();
   });
 

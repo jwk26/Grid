@@ -290,18 +290,6 @@ export const toastCopy = {
     single: () => "You're offline. Changes can't be saved right now.",
     counted: (count: number) => `You're offline. ${count} changes weren't saved.`,
   },
-  targetGridFull: {
-    key: "target-grid-full",
-    tone: "failure",
-    single: (title: string, target: string) =>
-      `Couldn't move “${title}”. “${target}” has no empty cell.`,
-    counted: (count: number) => `Couldn't move ${count} items. Their target has no empty cell.`,
-  },
-  moveIntoDescendant: {
-    key: "move-into-descendant",
-    tone: "failure",
-    single: (title: string) => `Couldn't move “${title}” into a Node inside it.`,
-  },
   restoreSucceeded: {
     key: "restore-succeeded",
     tone: "success",
@@ -433,6 +421,49 @@ export function trashToastRows(language: Language) {
   } satisfies Record<string, ToastRow<never[]>>;
 }
 
+// What refuses a move on a Grid (Phase 67, Task 313): the card goes back, and nothing is asked.
+interface MoveToastCopy {
+  full: string;
+  itself: string;
+  deep: string;
+  tall: string;
+}
+
+export const MOVE_TOAST_COPY = defineCopy<MoveToastCopy>({
+  full: { ko: "'{이름}'을(를) 옮기지 못했어요. {곳}에 빈 칸이 없어요.", en: "Couldn't move '{name}'. There are no empty cells in {place}." },
+  itself: { ko: "'{이름}'을(를) 옮기지 못했어요. 자기 안으로는 옮길 수 없어요.", en: "Couldn't move '{name}' into itself." },
+  deep: { ko: "'{이름}'을(를) 옮기지 못했어요. 이미 가장 깊은 층이에요.", en: "Couldn't move '{name}'. Already at the deepest level." },
+  /** A project in Trash or in the Archive counts, so it says only that something is inside. */
+  tall: {
+    ko: "'{이름}'을(를) 옮기지 못했어요. 하위 프로젝트가 있어 더 깊이 넣을 수 없어요.",
+    en: "Couldn't move '{name}'. It has projects inside, so it can't go any deeper.",
+  },
+});
+
+/** The copy table's row of each key (`copy-table.test.ts`). */
+export const MOVE_TOAST_ROWS: Readonly<Record<string, keyof MoveToastCopy>> = {
+  "알림-18": "full",
+  "알림-19": "itself",
+  "알림-20": "deep",
+  "알림-21": "tall",
+};
+
+/** The toasts of a refused move in one language, by the reason (`dropAnswer`). `place`: the project's title, or Home. */
+export function moveToastRows(language: Language) {
+  const copy = pickCopy(MOVE_TOAST_COPY, language);
+  const row = (key: string, text: string) => ({
+    key,
+    tone: "failure" as const,
+    single: (title: string, place: string) => fillName(text, title, { 곳: place, place }),
+  });
+  return {
+    full: row("move-full", copy.full),
+    itself: row("move-into-itself", copy.itself),
+    deep: row("move-too-deep", copy.deep),
+    tall: row("move-too-tall", copy.tall),
+  } satisfies Record<string, ToastRow<[string, string]>>;
+}
+
 interface PromoteToastCopy {
   failed: string;
 }
@@ -461,7 +492,6 @@ export interface CreateToastCopy {
   ideaAdded: string;
   viewIdea: string;
   failed: string;
-  failedMany: string;
   unsettled: string;
   taskLimit: string;
   projectLimit: string;
@@ -475,7 +505,6 @@ export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
   ideaAdded: { ko: "'{이름}'을(를) 아이디어에 적었어요", en: "Added '{name}' to Ideas" },
   viewIdea: { ko: "보기", en: "View" },
   failed: { ko: "'{이름}'을(를) 만들지 못했어요.", en: "Couldn't create '{name}'." },
-  failedMany: { ko: "{n}개를 만들지 못했어요.", en: "Couldn't create {n} items." },
   unsettled: { ko: "'{이름}'이(가) 저장됐는지 확인하지 못했어요.", en: "Couldn't confirm that '{name}' was saved." },
   taskLimit: {
     ko: "'{이름}'을(를) 만들지 못했어요. 할 일이 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.",
@@ -499,7 +528,6 @@ export const CREATE_TOAST_ROWS: Readonly<Record<string, keyof CreateToastCopy>> 
   "런처-8": "ideaAdded",
   "런처-9": "viewIdea",
   "알림-13": "failed",
-  "알림-14": "failedMany",
   "알림-16": "unsettled",
   "상태-42": "taskLimit",
   "알림-15": "projectLimit",
@@ -527,12 +555,7 @@ export function createToastRows(language: Language) {
         fill(settlePlaceParticle(settleParticle(copy.movedTo, title), place), { 이름: [title, place], name: [title, place] }),
     },
     ideaAdded: { key: "idea-added", tone: "success", single: (title: string) => fillName(copy.ideaAdded, title) },
-    failed: {
-      key: "create-failed",
-      tone: "failure",
-      single: (title: string) => fillName(copy.failed, title),
-      counted: (count: number) => fill(copy.failedMany, { n: count }),
-    },
+    failed: { key: "create-failed", tone: "failure", single: (title: string) => fillName(copy.failed, title) },
     /** Neither the answer nor the read after it came: the item may be there. */
     unsettled: { key: "create-unsettled", tone: "warning", single: (title: string) => fillName(copy.unsettled, title) },
     accountLimit: {

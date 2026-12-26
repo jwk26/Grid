@@ -1,10 +1,16 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { format } from "date-fns";
+import { RedrawnScreen } from "@/components/layout/redrawn-screen";
+import { markReported } from "@/lib/db/write-failure";
+import { useLocaleStore } from "@/stores/locale-store";
 import type { Bit } from "@/types";
 import { BitCard } from "./bit-card";
 
+const updateBit = vi.hoisted(() => vi.fn());
+vi.mock("@/hooks/use-bit-detail-actions", () => ({ useBitDetailActions: () => ({ updateBit, moveToTrash: vi.fn() }) }));
+const promoting = vi.hoisted(() => ({ id: null as string | null }));
+vi.mock("@/hooks/use-promote-bit", () => ({ useIsPromoting: (id: string | null) => id !== null && id === promoting.id, promoteBit: vi.fn() }));
 const dndState = vi.hoisted(() => ({ active: null as { id: string } | null }));
 
 import type { NewlyUndoSlotModel } from "./newly-undo-slot";
@@ -49,6 +55,9 @@ function createBit(overrides: Partial<Bit>): Bit {
 }
 
 beforeEach(() => {
+  updateBit.mockReset().mockResolvedValue(undefined);
+  promoting.id = null;
+  useLocaleStore.setState({ language: "ko" });
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-03-25T00:00:00.000Z"));
 });
@@ -60,50 +69,133 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("BitCard urgency blink", () => {
-  it.each([1, 2, 3])("is static in the Inbox Explorer at urgency level %i and keeps blinking in the ordinary Grid", (days) => {
-    const bit = createBit({title: "Soon", status: "active", deadline: Date.now() + days * 86400000 - 3600000});
-    const view = render(<BitCard presentation="inbox-explorer" aria-label={bit.title} bit={bit} parentColor="red" chunkStats={{completed: 0, total: 0}} onClick={vi.fn()} />);
-    expect(screen.getByRole("button", {name: bit.title}).className).not.toContain("animate-urgency-blink");
-    view.rerender(<BitCard aria-label={bit.title} bit={bit} parentColor="red" chunkStats={{completed: 0, total: 0}} onClick={vi.fn()} />);
-    expect(screen.getByRole("button", {name: bit.title}).className).toContain("animate-urgency-blink");
+describe("BitCard on a Grid", () => {
+  const NOW = new Date(2026, 5, 10, 9).getTime();
+  const card = () => document.querySelector('[data-slot="task-card"]') as HTMLElement;
+  const part = (name: string) => card().querySelector<HTMLElement>(`[data-part="${name}"]`);
+  const draw = (props: Partial<Parameters<typeof BitCard>[0]>) =>
+    render(<RedrawnScreen><BitCard now={NOW} bit={createBit({ title: "우유" })} onClick={vi.fn()} {...props} /></RedrawnScreen>);
+
+  it("shows its title, its mark, its priority and its steps, and no icon", () => {
+    draw({ bit: createBit({ title: "홈페이지 문구 쓰기", icon: "Star", priority: "high", deadline: NOW }), steps: { completed: 1, total: 3 } });
+    expect(part("due")).toHaveTextContent("D-DAY");
+    expect(part("due")).toHaveAttribute("data-urgency", "soon");
+    expect(part("tag")!.querySelector('[data-form="word"]')).toHaveTextContent("높음");
+    expect(part("tag")!.querySelector('[data-form="letter"]')).toHaveTextContent(/^높$/);
+    expect(card().querySelector('[data-slot="task-count"]')).toHaveTextContent("1/3");
+    expect(card().querySelector<HTMLElement>('[data-slot="task-bar"] > i')!.style.width).toMatch(/^33\.3/);
+    expect(card().querySelectorAll("svg")).toHaveLength(1);
+  });
+
+  it.each([["high", "높음", "High"], ["mid", "보통", "Medium"], ["low", "낮음", "Low"]] as const)("names a %s priority in the device language", (priority, ko, en) => {
+    const bit = createBit({ priority });
+    draw({ bit });
+    expect(part("tag")).toHaveTextContent(ko);
+    cleanup();
+    useLocaleStore.setState({ language: "en" });
+    draw({ bit });
+    expect(part("tag")).toHaveTextContent(en);
+  });
+
+  it("has no bar without steps, and none while they are not read", () => {
+    for (const steps of [undefined, { completed: 0, total: 0 }]) {
+      draw({ steps });
+      expect(card().querySelector('[data-slot="task-steps"]')).toBeNull();
+      cleanup();
+    }
+    draw({ steps: { completed: 0, total: 2 } });
+    expect(card().querySelector('[data-slot="task-count"]')).toHaveTextContent("0/2");
+  });
+
+  it("is finished at full contrast, with a plain date, and asks nothing of a task past its deadline", () => {
+    const late = createBit({ deadline: NOW - 86_400_000 });
+    draw({ bit: late });
+    expect(part("due")).toHaveTextContent("마감지남");
+    expect(card()).toHaveAttribute("data-card-state", "overdue");
+    expect(card()).not.toHaveTextContent("Done?");
+    cleanup();
+    draw({ bit: { ...late, status: "complete" }, agingState: "neglected" });
+    expect(card()).toHaveAttribute("data-done");
+    expect(card()).not.toHaveAttribute("data-aging");
+    expect(card().className).not.toMatch(/opacity/);
+    expect(part("due")).toHaveTextContent("6월 9일");
+    expect(part("due")).not.toHaveAttribute("data-urgency");
+    expect(part("check")).toHaveAttribute("data-checked");
+  });
+
+  it.each(["stagnant", "neglected"] as const)("ages by its state, with no filter (%s)", (agingState) => {
+    for (const presentation of ["default", "inbox-explorer"] as const) {
+      const { container } = draw({ agingState, presentation });
+      const root = container.querySelector<HTMLElement>("[data-aging]");
+      expect(root).toHaveAttribute("data-aging", agingState);
+      expect(root!.style.filter).toBe("");
+      cleanup();
+    }
+  });
+
+  it("blinks only when it is told to, and never in the Ideas page's maps", () => {
+    const urgent = createBit({ deadline: NOW });
+    draw({ bit: urgent });
+    expect(document.querySelector("[data-blink]")).toBeNull();
+    cleanup();
+    draw({ bit: urgent, isBlinking: true });
+    expect(card()).toHaveAttribute("data-blink");
+    cleanup();
+    draw({ bit: urgent, isBlinking: true, presentation: "inbox-explorer" });
+    expect(document.querySelector("[data-blink]")).toBeNull();
+  });
+
+  it("carries NEW when it was made here", () => {
+    draw({});
+    expect(screen.queryByText("NEW")).toBeNull();
+    cleanup();
+    draw({ isNew: true });
+    expect(card()).toContainElement(screen.getByText("NEW"));
   });
 });
 
-describe("BitCard complete Bit urgency (R11)", () => {
-  const props = {parentColor: "red", chunkStats: {completed: 0, total: 0}, onClick: vi.fn()};
-  const DAY = 86400000;
+describe("the circle of a task's card", () => {
+  const draw = (bit: Bit, onClick = vi.fn()) => {
+    const view = render(<RedrawnScreen><BitCard now={0} bit={bit} onClick={onClick} menu={{ onEdit: vi.fn(), parentLevel: 0 }} /></RedrawnScreen>);
+    return { ...view, onClick, circle: () => document.querySelector<HTMLElement>('[data-part="check"]')! };
+  };
 
-  it("never blinks on the ordinary Grid when complete, and blinks when active", () => {
-    const base = createBit({title: "Due soon", deadline: Date.now() + DAY});
-    const view = render(<BitCard aria-label="Due soon" bit={{...base, status: "complete"}} {...props} />);
-    expect(screen.getByRole("button", {name: "Due soon"}).className).not.toMatch(/animate-urgency-blink-/);
-    view.rerender(<BitCard aria-label="Due soon" bit={{...base, status: "active"}} {...props} />);
-    expect(screen.getByRole("button", {name: "Due soon"}).className).toMatch(/animate-urgency-blink-/);
+  it("completes the task once and brings it back, without opening it, and is no Tab stop", () => {
+    const bit = createBit({ id: "b" });
+    const { circle, onClick, unmount } = draw(bit);
+    expect(circle()).toHaveAccessibleName("완료로 표시");
+    expect(circle()).toHaveAttribute("tabindex", "-1");
+    fireEvent.click(circle());
+    expect(updateBit).toHaveBeenCalledExactlyOnceWith("b", { status: "complete" });
+    unmount();
+    const done = draw({ ...bit, status: "complete" });
+    expect(done.circle()).toHaveAccessibleName("완료 취소");
+    fireEvent.click(done.circle());
+    expect(updateBit).toHaveBeenLastCalledWith("b", { status: "active" });
+    expect(updateBit).toHaveBeenCalledTimes(2);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(done.onClick).not.toHaveBeenCalled();
   });
 
-  it("shows no Done? overlay for a complete past-deadline Bit, keeps the red date, and shows it when active", () => {
-    const base = createBit({title: "Late", deadline: Date.now() - DAY});
-    const view = render(<BitCard aria-label="Late" bit={{...base, status: "complete"}} {...props} />);
-    const card = screen.getByRole("button", {name: "Late"});
-    expect(screen.queryByText("Done?")).not.toBeInTheDocument();
-    expect(card.querySelector('[data-triage-role="explorer-card-overdue"]')).toBeNull();
-    expect(card.querySelector('[data-triage-role="explorer-card-deadline"]')).toHaveClass("text-destructive");
-    view.rerender(<BitCard aria-label="Late" bit={{...base, status: "active"}} {...props} />);
-    expect(screen.getByText("Done?")).toBeInTheDocument();
+  it("takes a reported refusal as it is, and lets another failure through", async () => {
+    updateBit.mockRejectedValueOnce(markReported(new Error("x")));
+    const { circle } = draw(createBit({}));
+    fireEvent.click(circle());
+    await Promise.resolve();
+    expect(updateBit).toHaveBeenCalledOnce();
   });
 
-  it("keeps the inbox explorer static for an active past-deadline Bit", () => {
-    const bit = createBit({title: "Late", status: "active", deadline: Date.now() - DAY});
-    render(<BitCard presentation="inbox-explorer" aria-label="Late" bit={bit} {...props} />);
-    const card = screen.getByRole("button", {name: "Late"});
-    expect(card.className).not.toMatch(/animate-urgency-blink-/);
-    expect(screen.queryByText("Done?")).not.toBeInTheDocument();
-    expect(card.querySelector('[data-triage-role="explorer-card-overdue"]')).toBeNull();
+  it("does nothing while the task becomes a project", () => {
+    promoting.id = "b";
+    const { circle, onClick } = draw(createBit({ id: "b" }));
+    expect(circle()).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(circle());
+    expect(updateBit).not.toHaveBeenCalled();
+    expect(onClick).not.toHaveBeenCalled();
   });
 });
 
-describe("BitCard", () => {
+describe("BitCard in the Ideas page's maps", () => {
   it.each([
     {status: "active" as const, overdue: true, label: "Overdue", struck: false},
     {status: "complete" as const, overdue: false, label: "Completed", struck: true},
@@ -111,11 +203,10 @@ describe("BitCard", () => {
   ])("projects Finder $status overdue=$overdue without importing Grid commands", ({status, overdue, label, struck}) => {
     const bit = createBit({title: "Readable state", status, icon: "Star", priority: "high", deadline: Date.now() + (overdue ? -86400000 : 86400000)});
     const activateUndo = vi.fn();
-    const view = render(<BitCard presentation="inbox-explorer" aria-label={bit.title} bit={bit} parentColor="red" chunkStats={{completed: 1, total: 4}} onClick={vi.fn()} isNewlyPlaced undo={slot({ label: "Undo placement of Readable state",disabled: false, reason: "available", onActivate: activateUndo})} />);
+    render(<BitCard now={Date.now()} presentation="inbox-explorer" aria-label={bit.title} bit={bit} parentColor="red" onClick={vi.fn()} isNewlyPlaced undo={slot({ label: "Undo placement of Readable state",disabled: false, reason: "available", onActivate: activateUndo})} />);
     const card = screen.getByRole("button", {name: bit.title});
     expect(card).toHaveClass("cursor-default");
     expect(card).not.toHaveClass("cursor-grab", "active:cursor-grabbing", "opacity-50");
-    expect(card.className).not.toContain("animate-urgency-blink");
     const title = card.querySelector('[data-triage-role="explorer-card-title"]');
     if (struck) expect(title).toHaveClass("line-through");
     else expect(title).not.toHaveClass("line-through");
@@ -129,45 +220,34 @@ describe("BitCard", () => {
     fireEvent.click(screen.getByRole("button", {name: "Undo placement of " + bit.title}));
     expect(activateUndo).toHaveBeenCalledOnce();
     expect(screen.getByText("NEW")).toBeVisible();
-    view.rerender(<BitCard presentation="inbox-explorer" aria-label={bit.title} bit={{...bit, icon:"Heart"}} parentColor="red" chunkStats={{completed:1,total:4}} onClick={vi.fn()} />);
-    expect(card.querySelector('[data-triage-role="explorer-card-icon"]')).toHaveClass("lucide-heart");
-    view.rerender(<BitCard aria-label={bit.title} bit={bit} parentColor="red" chunkStats={{completed:1,total:4}} onClick={vi.fn()} />);
-    expect(card).toHaveClass("cursor-grab", "active:cursor-grabbing");
-    if (overdue && status === "active") expect(screen.getByLabelText("Mark as done")).toBeInTheDocument();
-    else expect(screen.queryByLabelText("Mark as done")).not.toBeInTheDocument();
   });
 
-  it("keeps Finder metadata, icon identity, ref, activation and independent Undo on the actual BitCard", () => {
+  it("keeps Finder metadata, ref, activation and independent Undo on the actual BitCard", () => {
     const bit = createBit({ title: "Mixed Case Bit", icon: "FileText", deadline: Date.now() + 86400000, priority: "high" });
     const navigate = vi.fn(), activateUndo = vi.fn();
     const ref = { current: null as HTMLDivElement | null };
-    const view = render(<BitCard presentation="inbox-explorer" aria-label={bit.title} bit={bit} parentColor="red"
-      chunkStats={{ completed: 1, total: 4 }} onClick={navigate} ref={ref} isNewlyPlaced
+    render(<BitCard now={Date.now()} presentation="inbox-explorer" aria-label={bit.title} bit={bit} parentColor="red" onClick={navigate} ref={ref} isNewlyPlaced
       undo={slot({ label: "Undo placement of Mixed Case Bit", disabled: false, reason: "available", onActivate: activateUndo })} />);
     const card = screen.getByRole("button", { name: bit.title });
     expect(card).toHaveAttribute("data-card-presentation", "inbox-explorer");
     expect(card).toHaveAttribute("data-triage-role", "explorer-card-bit");
     expect(ref.current).toBe(card);
-    expect(card.querySelector('[data-triage-role="explorer-card-icon"]')).toHaveClass("lucide-file-text");
-    expect(card.querySelector('[data-triage-role="explorer-card-deadline"]')).toHaveTextContent(format(new Date(bit.deadline!), "MMM d"));
+    expect(card.querySelector('[data-triage-role="explorer-card-icon"], [data-part="check"]')).toBeNull();
+    expect(card.querySelector('[data-triage-role="explorer-card-deadline"]')).toHaveTextContent("D-1");
     expect(card.querySelector('[data-triage-role="explorer-card-priority"]')).toHaveTextContent("high");
-    expect(card.querySelector('[data-triage-role="explorer-card-progress"]')).toHaveTextContent("1/4");
     fireEvent.click(screen.getByRole("button", { name: "Undo placement of " + bit.title }));
     expect(activateUndo).toHaveBeenCalledOnce();
     expect(navigate).not.toHaveBeenCalled();
     fireEvent.keyDown(card, { key: "Enter" });
     expect(navigate).toHaveBeenCalledOnce();
-    view.rerender(<BitCard bit={bit} parentColor="red" chunkStats={{ completed: 1, total: 4 }} onClick={navigate} ref={ref} />);
-    expect(ref.current).toBe(card);
-    expect(card).toHaveAttribute("data-card-presentation", "default");
-    expect(card).toHaveClass("rounded-[10px]", "inline-flex");
   });
   it("layers an independent semantic Newly Placed marker on the actual card", () => {
     const bit = createBit({ title: "Placed bit" });
     const { rerender } = render(
       <BitCard
+        presentation="inbox-explorer"
+        now={Date.now()}
         bit={bit}
-        chunkStats={{ completed: 0, total: 0 }}
         isNewlyPlaced={true}
         onClick={vi.fn()}
         parentColor="hsl(221, 83%, 53%)"
@@ -181,8 +261,9 @@ describe("BitCard", () => {
 
     rerender(
       <BitCard
+        presentation="inbox-explorer"
+        now={Date.now()}
         bit={bit}
-        chunkStats={{ completed: 0, total: 0 }}
         onClick={vi.fn()}
         parentColor="hsl(221, 83%, 53%)"
       />,
@@ -196,8 +277,9 @@ describe("BitCard", () => {
     const activateUndo = vi.fn();
     render(
       <BitCard
+        presentation="inbox-explorer"
+        now={Date.now()}
         bit={bit}
-        chunkStats={{ completed: 0, total: 0 }}
         isNewlyPlaced={true}
         onClick={navigate}
         parentColor="hsl(221, 83%, 53%)"
@@ -216,8 +298,9 @@ describe("BitCard", () => {
     const activateUndo = vi.fn();
     render(
       <BitCard
+        presentation="inbox-explorer"
+        now={Date.now()}
         bit={bit}
-        chunkStats={{ completed: 0, total: 0 }}
         isNewlyPlaced={true}
         onClick={vi.fn()}
         parentColor="hsl(221, 83%, 53%)"
@@ -233,136 +316,24 @@ describe("BitCard", () => {
     fireEvent.click(unavailableUndo);
     expect(activateUndo).not.toHaveBeenCalled();
   });
-
-  it("renders deadline, priority, progress, and aging saturation", () => {
-    const handleClick = vi.fn();
-    const bit = createBit({
-      title: "Ship Phase 4",
-      priority: "high",
-      deadline: new Date("2026-03-27T00:00:00.000Z").getTime(),
-      mtime: new Date("2026-03-18T00:00:00.000Z").getTime(),
-    });
-    const { container } = render(
-      <BitCard
-        agingState="stagnant"
-        bit={bit}
-        chunkStats={{ completed: 1, total: 4 }}
-        onClick={handleClick}
-        parentColor="hsl(120, 100%, 40%)"
-      />,
-    );
-
-    const card = screen.getByText("Ship Phase 4").closest('[role="button"]');
-
-    expect(card).not.toBeNull();
-    expect(card).toHaveStyle({ filter: "saturate(0.5) brightness(0.9)" });
-    expect(screen.getByText(format(new Date(bit.deadline!), "MMM d"))).toBeInTheDocument();
-    expect(screen.getByText("high")).toBeInTheDocument();
-    expect(container.querySelector('[style*="width: 25%"]')).not.toBeNull();
-
-    fireEvent.click(card!);
-
-    expect(handleClick).toHaveBeenCalledTimes(1);
-  });
-
-  it("has no desaturation without an agingState, whatever its mtime", () => {
-    const bit = createBit({ title: "Old Bit", mtime: Date.now() - 200 * 86_400_000 });
-    render(<BitCard bit={bit} chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} parentColor="red" />);
-    const card = screen.getByText("Old Bit").closest('[role="button"]');
-    expect(card).toHaveStyle({ filter: "saturate(1)" });
-  });
-
-  it("shows overdue overlay with check and dismiss buttons on past-deadline bits", () => {
-    const bit = createBit({
-      title: "Overdue bit",
-      deadline: new Date("2026-03-24T00:00:00.000Z").getTime(),
-    });
-    render(
-      <BitCard
-        bit={bit}
-        chunkStats={{ completed: 0, total: 0 }}
-        onClick={vi.fn()}
-        parentColor="hsl(221, 83%, 53%)"
-      />,
-    );
-
-    expect(screen.getByText("Overdue bit")).toHaveClass("line-through");
-    expect(screen.getByText("Done?")).toBeInTheDocument();
-    expect(screen.getByLabelText("Mark as done")).toBeInTheDocument();
-    expect(screen.getByLabelText("Dismiss")).toBeInTheDocument();
-  });
-
-  it("keeps the card-root drag cursor contract without forcing full-cell sizing", () => {
-    const bit = createBit({
-      title: "Cursor probe",
-      deadline: new Date("2026-03-27T00:00:00.000Z").getTime(),
-      priority: "high",
-    });
-
-    render(
-      <BitCard
-        bit={bit}
-        chunkStats={{ completed: 1, total: 4 }}
-        onClick={vi.fn()}
-        parentColor="hsl(221, 83%, 53%)"
-      />,
-    );
-
-    const card = screen.getByText("Cursor probe").closest('[role="button"]');
-
-    expect(card).not.toBeNull();
-    expect(card).toHaveClass(
-      "inline-flex",
-      "shrink-0",
-      "z-10",
-      "cursor-grab",
-      "active:cursor-grabbing",
-      "select-none",
-    );
-    expect(card).not.toHaveClass("h-full", "w-full", "overflow-hidden");
-  });
-
-  it("keeps passive content layers pointer-enabled while the card stays the drag owner", () => {
-    const bit = createBit({
-      title: "Pointer target probe",
-      deadline: new Date("2026-03-27T00:00:00.000Z").getTime(),
-      priority: "high",
-    });
-
-    render(
-      <BitCard
-        bit={bit}
-        chunkStats={{ completed: 1, total: 4 }}
-        onClick={vi.fn()}
-        parentColor="hsl(221, 83%, 53%)"
-      />,
-    );
-
-    const card = screen.getByText("Pointer target probe").closest('[role="button"]');
-
-    expect(card).not.toBeNull();
-    expect(card?.children[0]).not.toHaveClass("pointer-events-none");
-    expect(card?.children[1]).not.toHaveClass("pointer-events-none");
-  });
 });
 
 describe("Task170 Newly Undo pilot Bit Q01", () => {
   it("keeps common-base Bit NEW and Undo optional while preserving metadata", () => {
     const item = createBit({ title: "Common Bit", priority: "high", deadline: Date.now() + 86400000 });
-    const view = render(<BitCard presentation="inbox-explorer" bit={item} parentColor="red" chunkStats={{completed:1,total:4}} onClick={vi.fn()} />);
+    const view = render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="red" onClick={vi.fn()} />);
     expect(view.container.querySelector('[data-card-marker="newly-placed"]')).toBeNull();
     expect(view.container.querySelector('[data-triage-role="explorer-card-undo"]')).toBeNull();
     expect(screen.getByText("Common Bit")).toBeInTheDocument();
     expect(screen.getByText("high")).toBeInTheDocument();
-    expect(screen.getByText("1/4")).toBeInTheDocument();
     expect(view.container.querySelector('[data-triage-role="explorer-card-deadline"]')).toBeInTheDocument();
-    view.rerender(<BitCard presentation="inbox-explorer" bit={item} parentColor="red" chunkStats={{completed:1,total:4}} onClick={vi.fn()} isNewlyPlaced />);
+    view.rerender(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="red" onClick={vi.fn()} isNewlyPlaced />);
     expect(view.container.querySelector('[data-card-marker="newly-placed"]')).toHaveTextContent("NEW");
     expect(view.container.querySelector('[data-triage-role="explorer-card-undo"]')).toBeNull();
   });
   it("renders an ordinary inbox Undo2 independently and exposes the exact tooltip reason", () => {
     const item=createBit({title:"Pilot bit"}); const navigate=vi.fn(), activate=vi.fn();
-    const {container}=render(<BitCard presentation="inbox-explorer" bit={item} parentColor="red" chunkStats={{completed:1,total:4}} onClick={navigate} isNewlyPlaced undo={slot({ label: "Undo placement of Pilot bit",disabled:false,reason:"available",sentence:"Undo this placement.",onActivate:activate})} />);
+    const {container}=render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="red" onClick={navigate} isNewlyPlaced undo={slot({ label: "Undo placement of Pilot bit",disabled:false,reason:"available",sentence:"Undo this placement.",onActivate:activate})} />);
     const action=screen.getByRole("button",{name:"Undo placement of Pilot bit"});
     expect(action.querySelector("svg.lucide-undo-2")).not.toBeNull();
     expect(action).not.toHaveTextContent("Undo");
@@ -379,7 +350,7 @@ it("Task170 Bit unavailable Undo exposes its exact reason on semantic focus and 
   // JSDOM has no layout observer; this shim enables semantic tooltip DOM only.
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   const item=createBit({title:"Tooltip bit"});const activate=vi.fn(),navigate=vi.fn(),ref=vi.fn();
-  render(<BitCard presentation="inbox-explorer" bit={item} parentColor="red" chunkStats={{completed:1,total:4}} onClick={navigate} isNewlyPlaced undoActionRef={ref} undo={slot({ label: "Undo placement of Tooltip bit",disabled:true,reason:"result-mutated",sentence:"This item changed after placement. Undo is unavailable.",onActivate:activate})} />);
+  render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="red" onClick={navigate} isNewlyPlaced undoActionRef={ref} undo={slot({ label: "Undo placement of Tooltip bit",disabled:true,reason:"result-mutated",sentence:"This item changed after placement. Undo is unavailable.",onActivate:activate})} />);
   const action=screen.getByRole("button",{name:"Undo placement of Tooltip bit"});
   expect(action).toHaveAttribute("aria-disabled","true");expect(action).not.toBeDisabled();expect(ref).toHaveBeenCalledWith(action);
   fireEvent.focus(action);expect(await screen.findByRole("tooltip")).toHaveTextContent("This item changed after placement. Undo is unavailable.");
@@ -416,6 +387,7 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
     Element.prototype.matches = originalMatches;
   });
 
+  const point = (element: Element, clientX = 0, clientY = 0) => fireEvent.pointerMove(element, { pointerType: "mouse", clientX, clientY });
   const open = () => document.querySelector(TITLE_ROLE);
   const title = () => document.querySelector('[data-triage-role="explorer-card-title"]') as HTMLElement;
   const root = () => document.querySelector('[data-triage-role="explorer-card-bit"]') as HTMLElement;
@@ -423,12 +395,12 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
   const hover = () => fireEvent.pointerMove(title(), { pointerType: "mouse" });
 
   it("shows the full title above a truncated title on pointer hover and none for a fitting title", async () => {
-    view = render(<BitCard presentation="inbox-explorer" bit={item} parentColor="#fff" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} />);
+    view = render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="#fff" onClick={vi.fn()} />);
     hover();
     await waitFor(() => expect(open()).toHaveTextContent("A very long stored title"));
     cleanup();
     widths = { scroll: 100, client: 100 };
-    view = render(<BitCard presentation="inbox-explorer" bit={item} parentColor="#fff" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} />);
+    view = render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="#fff" onClick={vi.fn()} />);
     hover();
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(open()).toBeNull();
@@ -441,7 +413,7 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
       selectNodeContents: vi.fn(),
       getBoundingClientRect: () => ({ width: 100.4 }),
     } as unknown as Range);
-    view = render(<BitCard presentation="inbox-explorer" bit={item} parentColor="#fff" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} />);
+    view = render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="#fff" onClick={vi.fn()} />);
     hover();
     await waitFor(() => expect(open()).not.toBeNull());
     rangeSpy.mockRestore();
@@ -455,7 +427,7 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
       selectNodeContents: vi.fn(),
       getBoundingClientRect: () => ({ width: 87.36 }),
     } as unknown as Range);
-    view = render(<BitCard presentation="inbox-explorer" bit={item} parentColor="#fff" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} />);
+    view = render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="#fff" onClick={vi.fn()} />);
     hover();
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(open()).toBeNull();
@@ -463,7 +435,7 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
   });
 
   it("opens on card-root focus only when it matches :focus-visible and the card root is the target", async () => {
-    view = render(<BitCard presentation="inbox-explorer" bit={item} parentColor="#fff" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} />);
+    view = render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="#fff" onClick={vi.fn()} />);
     focusVisible = false;
     fireEvent.focus(root());
     await new Promise((resolve) => setTimeout(resolve, 30));
@@ -477,14 +449,14 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
   });
 
   it("does not open when a descendant, not the card root, takes focus", async () => {
-    view = render(<BitCard presentation="inbox-explorer" bit={item} parentColor="#fff" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} isNewlyPlaced undo={undoProps} />);
+    view = render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="#fff" onClick={vi.fn()} isNewlyPlaced undo={undoProps} />);
     fireEvent.focus(screen.getByRole("button", { name: /Undo placement of/ }));
     await waitFor(() => expect(document.querySelector('[data-feedback-role="status-tooltip"]')).not.toBeNull());
     expect(open()).toBeNull();
   });
 
   it("stays closed after Esc until the pointer leaves the title", async () => {
-    view = render(<BitCard presentation="inbox-explorer" bit={item} parentColor="#fff" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} />);
+    view = render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="#fff" onClick={vi.fn()} />);
     hover();
     await waitFor(() => expect(open()).not.toBeNull());
     fireEvent.keyDown(document.body, { key: "Escape" });
@@ -498,7 +470,7 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
   });
 
   it("keeps a focus-opened tooltip through the scroll that focus causes, until blur", async () => {
-    view = render(<BitCard presentation="inbox-explorer" bit={item} parentColor="#fff" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} />);
+    view = render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="#fff" onClick={vi.fn()} />);
     fireEvent.focus(root());
     await waitFor(() => expect(open()).not.toBeNull());
     fireEvent.scroll(document.body);
@@ -509,7 +481,7 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
   });
 
   it("keeps a focus-opened title closed after Esc until focus leaves the card", async () => {
-    view = render(<BitCard presentation="inbox-explorer" bit={item} parentColor="#fff" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} />);
+    view = render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="#fff" onClick={vi.fn()} />);
     fireEvent.focus(root());
     await waitFor(() => expect(open()).not.toBeNull());
     fireEvent.keyDown(document.body, { key: "Escape" });
@@ -523,7 +495,7 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
   });
 
   it("does not close when the title resizes while open", async () => {
-    view = render(<BitCard presentation="inbox-explorer" bit={item} parentColor="#fff" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} />);
+    view = render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="#fff" onClick={vi.fn()} />);
     hover();
     await waitFor(() => expect(open()).not.toBeNull());
     widths = { scroll: 100, client: 100 };
@@ -533,22 +505,22 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
 
   it("shows nothing while a drag is active and closes when one starts", async () => {
     dndState.active = { id: "drag" };
-    view = render(<BitCard presentation="inbox-explorer" bit={item} parentColor="#fff" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} />);
+    view = render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="#fff" onClick={vi.fn()} />);
     hover();
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(open()).toBeNull();
     dndState.active = null;
-    view.rerender(<BitCard presentation="inbox-explorer" bit={item} parentColor="#fff" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} />);
+    view.rerender(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="#fff" onClick={vi.fn()} />);
     fireEvent.pointerLeave(title());
     hover();
     await waitFor(() => expect(open()).not.toBeNull());
     dndState.active = { id: "drag" };
-    view.rerender(<BitCard presentation="inbox-explorer" bit={item} parentColor="#fff" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} />);
+    view.rerender(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="#fff" onClick={vi.fn()} />);
     await waitFor(() => expect(open()).toBeNull());
   });
 
   it("never shows the title and Undo tooltips at once, in either order", async () => {
-    view = render(<BitCard presentation="inbox-explorer" bit={item} parentColor="#fff" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} isNewlyPlaced undo={undoProps} />);
+    view = render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="#fff" onClick={vi.fn()} isNewlyPlaced undo={undoProps} />);
     const undo = screen.getByRole("button", { name: /Undo placement of/ });
     fireEvent.focus(undo);
     await waitFor(() => expect(document.querySelector('[data-feedback-role="status-tooltip"]')).not.toBeNull());
@@ -561,7 +533,7 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
   });
 
   it("keeps the accessible name and aria-describedby of the card unchanged while open", async () => {
-    view = render(<BitCard presentation="inbox-explorer" bit={item} parentColor="#fff" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} />);
+    view = render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={item} parentColor="#fff" onClick={vi.fn()} />);
     const before = [root().getAttribute("aria-label"), root().getAttribute("aria-describedby")];
     hover();
     await waitFor(() => expect(open()).not.toBeNull());
@@ -569,12 +541,48 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
     expect(open()).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("renders no title tooltip in the ordinary Grid presentation", async () => {
-    view = render(<BitCard bit={item} parentColor="#fff" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} />);
-    hover();
-    fireEvent.focus(root());
+  it("shows a title that fits whole when the … of its card stands over its end, and only then", async () => {
+    widths = { scroll: 100, client: 100 };
+    let end = 95;
+    const box = (left: number, right: number) => ({ left, right, top: 10, bottom: 20, width: right - left }) as DOMRect;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      return this.dataset.part === "more" ? box(90, 114) : box(0, 110);
+    });
+    vi.spyOn(document, "createRange").mockReturnValue({ selectNodeContents: vi.fn(), getBoundingClientRect: () => box(0, end) } as unknown as Range);
+    view = render(<BitCard now={Date.now()} bit={item} onClick={vi.fn()} menu={{ onEdit: vi.fn(), parentLevel: 0 }} />);
+    point(title(), 50, 15);
+    await waitFor(() => expect(open()).not.toBeNull());
+    // On the `…`, which has come up over the title: still the title's place.
+    const more = screen.getByRole("button", { name: /^Menu for/ });
+    point(more, 100, 15);
+    expect(open()).not.toBeNull();
+    point(more, 112, 15);
+    await waitFor(() => expect(open()).toBeNull());
+    end = 89;
+    point(title(), 50, 15);
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(open()).toBeNull();
+    vi.restoreAllMocks();
+  });
+
+  it("works on a Grid too, with the focus on the card, and not while its menu is open", async () => {
+    view = render(<BitCard now={Date.now()} bit={item} onClick={vi.fn()} menu={{ onEdit: vi.fn(), parentLevel: 0 }} />);
+    point(title());
+    await waitFor(() => expect(open()).toHaveTextContent("A very long stored title"));
+    // A press ends it until the pointer has left the card.
+    fireEvent.pointerDown(title());
+    await waitFor(() => expect(open()).toBeNull());
+    point(title());
+    expect(open()).toBeNull();
+    fireEvent.pointerLeave(root().parentElement!);
+    point(title());
+    await waitFor(() => expect(open()).not.toBeNull());
+    fireEvent.pointerLeave(root().parentElement!);
+    await waitFor(() => expect(open()).toBeNull());
+    fireEvent.focus(root());
+    await waitFor(() => expect(open()).not.toBeNull());
+    fireEvent.contextMenu(root());
+    await waitFor(() => expect(open()).toBeNull());
   });
 });
 
@@ -590,7 +598,7 @@ describe("Task 247 Undo slot status (BitCard)", () => {
   ] as const)("shows the %s status in the slot and emphasis only with ? and !", async (_name, status, glyph, emphasis) => {
     vi.useRealTimers();
     const undo = slot({ label, status, sentence: "Slot sentence." });
-    const { container } = render(<BitCard presentation="inbox-explorer" bit={createBit({ title: "Slot item" })} parentColor="red" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} isNewlyPlaced undo={undo} />);
+    const { container } = render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={createBit({ title: "Slot item" })} parentColor="red" onClick={vi.fn()} isNewlyPlaced undo={undo} />);
     // The loader waits out the display delay; ? and ! show at once.
     if (glyph === "loader") {
       await waitFor(() => expect(container.querySelector('[data-glyph="loader"]')).not.toBeNull());
@@ -607,7 +615,7 @@ describe("Task 247 Undo slot status (BitCard)", () => {
 
   it("describes the slot with the tooltip sentence once and keeps aria-disabled, never disabled", () => {
     const undo = slot({ label, status: "problem", disabled: true, sentence: "Conflict. Slot sentence." });
-    render(<BitCard presentation="inbox-explorer" bit={createBit({ title: "Slot item" })} parentColor="red" chunkStats={{ completed: 0, total: 0 }} onClick={vi.fn()} isNewlyPlaced undo={undo} />);
+    render(<BitCard now={Date.now()} presentation="inbox-explorer" bit={createBit({ title: "Slot item" })} parentColor="red" onClick={vi.fn()} isNewlyPlaced undo={undo} />);
     const button = screen.getByRole("button", { name: label });
     expect(button).toHaveAttribute("aria-disabled", "true");
     expect(button).not.toBeDisabled();
@@ -618,42 +626,19 @@ describe("Task 247 Undo slot status (BitCard)", () => {
 });
 
 describe("BitCard all-day deadline (mi-6)", () => {
-  const props = {parentColor: "red", chunkStats: {completed: 0, total: 0}, onClick: vi.fn()};
-
-  it("is not past due during its due day, and is the next day", () => {
-    const bit = createBit({title: "All day", status: "active", deadline: new Date(2026, 2, 25).getTime(), deadlineAllDay: true});
-    vi.setSystemTime(new Date(2026, 2, 25, 12, 0));
-    const view = render(<BitCard aria-label="All day" bit={bit} {...props} />);
-    let card = screen.getByRole("button", {name: "All day"});
-    expect(card).toHaveAttribute("data-card-state", "active");
-    expect(card).not.toHaveAttribute("data-card-muted");
-    view.unmount();
-
-    vi.setSystemTime(new Date(2026, 2, 26, 9, 0));
-    render(<BitCard aria-label="All day" bit={bit} {...props} />);
-    card = screen.getByRole("button", {name: "All day"});
-    expect(card).toHaveAttribute("data-card-state", "overdue");
-    expect(card).toHaveAttribute("data-card-muted", "true");
-  });
-
-  it("the Inbox Explorer reads it the same way: no red date during its due day, red the next", () => {
-    const bit = createBit({title: "All day", status: "active", deadline: new Date(2026, 2, 25).getTime(), deadlineAllDay: true});
-    vi.setSystemTime(new Date(2026, 2, 25, 12, 0));
-    const view = render(<BitCard presentation="inbox-explorer" aria-label="All day" bit={bit} {...props} />);
-    let date = screen.getByRole("button", {name: "All day"}).querySelector('[data-triage-role="explorer-card-deadline"]');
-    expect(date).not.toHaveClass("text-destructive");
-    view.unmount();
-
-    vi.setSystemTime(new Date(2026, 2, 26, 9, 0));
-    render(<BitCard presentation="inbox-explorer" aria-label="All day" bit={bit} {...props} />);
-    date = screen.getByRole("button", {name: "All day"}).querySelector('[data-triage-role="explorer-card-deadline"]');
-    expect(date).toHaveClass("text-destructive");
+  it.each(["default", "inbox-explorer"] as const)("is not past due during its due day, and is the next day (%s)", (presentation) => {
+    const bit = createBit({ title: "All day", deadline: new Date(2026, 2, 25).getTime(), deadlineAllDay: true });
+    const view = render(<BitCard now={new Date(2026, 2, 25, 12).getTime()} presentation={presentation} bit={bit} onClick={vi.fn()} />);
+    const mark = () => view.container.querySelector('[data-part="due"]');
+    expect(mark()).toHaveAttribute("data-urgency", "soon");
+    view.rerender(<BitCard now={new Date(2026, 2, 26, 9).getTime()} presentation={presentation} bit={bit} onClick={vi.fn()} />);
+    expect(mark()).toHaveAttribute("data-urgency", "overdue");
+    expect(mark()).toHaveTextContent("Overdue");
   });
 
   it("a timed deadline earlier the same day is past due", () => {
-    const bit = createBit({title: "Timed", status: "active", deadline: new Date(2026, 2, 25, 9, 0).getTime(), deadlineAllDay: false});
-    vi.setSystemTime(new Date(2026, 2, 25, 12, 0));
-    render(<BitCard aria-label="Timed" bit={bit} {...props} />);
-    expect(screen.getByRole("button", {name: "Timed"})).toHaveAttribute("data-card-state", "overdue");
+    const bit = createBit({ title: "Timed", deadline: new Date(2026, 2, 25, 9).getTime() });
+    render(<BitCard now={new Date(2026, 2, 25, 12).getTime()} aria-label="Timed" bit={bit} onClick={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Timed" })).toHaveAttribute("data-card-state", "overdue");
   });
 });

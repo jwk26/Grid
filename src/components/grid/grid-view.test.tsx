@@ -9,6 +9,8 @@ import { GridView } from "./grid-view";
 
 const push = vi.fn();
 
+// The Grid hears of its size; jsdom has no layout.
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 vi.mock("next/navigation", () => ({
   usePathname: () => "/grid/parent-node", useSearchParams: () => new URLSearchParams(window.location.search),
   useRouter: () => ({ push }),
@@ -16,6 +18,7 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("motion/react", () => ({
   useIsPresent: () => true,
+  useReducedMotion: () => false,
   AnimatePresence: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
   motion: {
     button: ({
@@ -61,6 +64,10 @@ vi.mock("motion/react", () => ({
   },
 }));
 
+vi.mock("@/hooks/use-card-counts", async () => {
+  const { readCounts } = await import("@/hooks/card-counts-test-utils");
+  return { useCardCounts: () => readCounts };
+});
 vi.mock("@/hooks/use-aging-inputs", () => ({
   useAgingInputs: vi.fn(() => new Map()),
 }));
@@ -139,7 +146,6 @@ describe("GridView", () => {
       <GridView
         level={2}
         onAddAtCell={vi.fn()}
-        parentColor="hsl(12, 78%, 55%)"
         parentId="parent-node"
       />,
     );
@@ -147,9 +153,7 @@ describe("GridView", () => {
     fireEvent.click(screen.getByText("Ship Phase 4").closest('[role="button"]')!);
 
     expect(push).toHaveBeenCalledWith("/grid/parent-node?bit=bit-1");
-    expect(container.firstChild).toHaveStyle({
-      backgroundColor: "hsl(var(--grid-bg-l2))",
-    });
+    expect((container.firstChild as HTMLElement).style.getPropertyValue("--card-ground")).toBe("hsl(var(--grid-bg-l2))");
   });
 
   it("tells the drag which Node is built in", () => {
@@ -213,7 +217,6 @@ describe("GridView", () => {
       <GridView
         level={1}
         onAddAtCell={vi.fn()}
-        parentColor="hsl(12, 78%, 55%)"
         parentId="parent-node"
       />,
     );

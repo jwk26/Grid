@@ -1,146 +1,126 @@
-/**
- * useGlobalUrgency — tests for the urgency computation logic. Most verify the
- * calculation on a set of Bits; the "complete Bits (R11, real hook)" block runs
- * the hook through a mocked liveRead subscription.
- */
-import "@testing-library/jest-dom/vitest";
-import { renderHook, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
-import { getUrgencyLevel } from "@/lib/utils/urgency";
-import type { UrgencyLevel } from "@/types";
+import { act, cleanup, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { baseEntities } from "@/lib/db/boundary-cases";
+import type { Bit, Node } from "@/types";
 
-const liveReadMock = vi.hoisted(() => vi.fn());
-const getDataStoreMock = vi.hoisted(() => vi.fn());
+type Observer = { next: (value: unknown) => void };
+const harness = vi.hoisted(() => ({ read: null as unknown, observer: null as unknown, reads: 0, unsubscribe: vi.fn() }));
 
 vi.mock("@/lib/db/datastore", () => ({
-  getDataStore: getDataStoreMock,
-  liveRead: (read: (store: unknown) => Promise<unknown>) =>
-    liveReadMock(() => getDataStoreMock().then(read)),
+  liveRead: (read: unknown) => ({
+    subscribe: (observer: unknown) => {
+      harness.reads += 1;
+      Object.assign(harness, { read, observer });
+      return { unsubscribe: harness.unsubscribe };
+    },
+  }),
 }));
 
 const { useGlobalUrgency } = await import("@/hooks/use-global-urgency");
 
-const DAY_MS = 86_400_000;
-const now = Date.now();
+const HOUR = 3_600_000;
+const day = (n: number, hour = 0) => new Date(2026, 5, 10 + n, hour).getTime();
+const NOW = day(0, 9);
 
-/** Simulates the computation inside useGlobalUrgency */
-function computeGlobalUrgency(deadlines: (number | null)[]): UrgencyLevel {
-  let max: UrgencyLevel = null;
-  for (const dl of deadlines) {
-    if (dl === null) continue;
-    const level = getUrgencyLevel(dl);
-    if (level !== null && (max === null || level > max)) max = level;
-  }
-  return max;
+const node = (over: Partial<Node>): Node => ({ ...baseEntities.node, systemRole: null, ...over });
+const bit = (over: Partial<Bit>): Bit => ({ ...baseEntities.bit, priority: null, status: "active", parentId: "home", ...over });
+
+/** What the account holds now, as a snapshot change delivers it. */
+const emit = (nodes: Node[], bits: Bit[] = []) =>
+  act(async () => {
+    const store = { getAllActiveNodes: async () => nodes, getAllActiveBits: async () => bits };
+    (harness.observer as Observer).next(await (harness.read as (s: unknown) => Promise<unknown>)(store));
+  });
+
+/** Hour by hour, since a screen draws again only when an `act` ends. */
+const until = (time: number) => {
+  while (Date.now() < time) act(() => void vi.advanceTimersByTime(Math.min(HOUR, time - Date.now())));
+};
+
+async function levelOf(nodes: Node[], bits: Bit[] = []) {
+  const view = renderHook(() => useGlobalUrgency());
+  await emit(nodes, bits);
+  return view.result.current;
 }
 
-describe("useGlobalUrgency — urgency computation", () => {
-  it("returns null when no bits have deadlines", () => {
-    expect(computeGlobalUrgency([null, null])).toBeNull();
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(NOW);
+  harness.reads = 0;
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe("useGlobalUrgency", () => {
+  it("is null before the first read, without a deadline, and with one eight days on", async () => {
+    expect(renderHook(() => useGlobalUrgency()).result.current).toBeNull();
+    expect(await levelOf([node({ id: "home" })], [bit({}), bit({ deadline: day(8), deadlineAllDay: true })])).toBeNull();
   });
 
-  it("returns null when all deadlines are far in the future", () => {
-    expect(computeGlobalUrgency([now + 30 * DAY_MS, now + 60 * DAY_MS])).toBeNull();
+  it("gives the most urgent level of the account, tasks and projects alike", async () => {
+    const near = bit({ id: "a", deadline: day(7), deadlineAllDay: true });
+    const soon = node({ id: "p", parentId: "home", level: 1, deadline: day(3, 23) });
+    const past = bit({ id: "c", deadline: day(0, 8) });
+    expect(await levelOf([], [near])).toBe("near");
+    expect(await levelOf([soon], [near])).toBe("soon");
+    expect(await levelOf([soon], [past, near])).toBe("overdue");
   });
 
-  it("returns the highest urgency level across all active bits", () => {
-    const level1Deadline = now + 3 * DAY_MS;  // urgency 1
-    const level3Deadline = now + DAY_MS * 0.5; // urgency 3 (< 1 day)
-
-    const result = computeGlobalUrgency([level1Deadline, level3Deadline]);
-    expect(result).toBe(3);
+  it("does not call a deadline due today all day overdue (Phase 57 mi-7)", async () => {
+    expect(await levelOf([], [bit({ deadline: day(0), deadlineAllDay: true })])).toBe("soon");
   });
 
-  it("returns level 1 when only a level-1 deadline exists", () => {
-    const deadline = now + 2.5 * DAY_MS; // within 3-day threshold
-    const result = computeGlobalUrgency([deadline]);
-    // Level depends on constants; just check it's not null and >= 1
-    expect(result).not.toBeNull();
-    expect(result).toBeGreaterThanOrEqual(1);
+  it("leaves a complete task out (R11)", async () => {
+    const done = bit({ id: "done", status: "complete", deadline: day(-1) });
+    expect(await levelOf([], [done])).toBeNull();
+    expect(await levelOf([], [done, bit({ id: "open", deadline: day(5) })])).toBe("near");
   });
 
-  it("returns level 3 for a past deadline (urgency is maximum)", () => {
-    const pastDeadline = now - DAY_MS; // yesterday
-    const result = computeGlobalUrgency([pastDeadline]);
-    expect(result).toBe(3);
+  it.each(["inbox", "archive_view"] as const)("leaves the built-in %s out", async (systemRole) => {
+    expect(await levelOf([node({ systemRole, deadline: day(-1) })])).toBeNull();
   });
 
-  it("excludes level-0 node deadlines from the urgency scan", async () => {
-    getDataStoreMock.mockResolvedValue({
-      getAllActiveBits: vi.fn().mockResolvedValue([]),
-      getAllActiveNodes: vi.fn().mockResolvedValue([
-        {
-          id: "root-node",
-          title: "Inbox",
-          color: "hsl(210, 80%, 55%)",
-          icon: "Folder",
-          deadline: now - DAY_MS,
-          deadlineAllDay: false,
-          mtime: now,
-          createdAt: now,
-          parentId: null,
-          level: 0,
-          x: 0,
-          y: 0,
-          deletedAt: null,
-        },
-      ]),
-    });
-    liveReadMock.mockImplementation((query: () => Promise<unknown>) => ({
-      subscribe: ({ next }: { next: (value: unknown) => void }) => {
-        void query().then(next);
-        return { unsubscribe: vi.fn() };
-      },
-    }));
-
+  it.each([
+    ["on Home", { id: "p", parentId: null, level: 0 }],
+    ["inside another", { id: "p", parentId: "home", level: 1 }],
+  ])("a project %s counts while it is empty or has something open, and not once all is done", async (_, place) => {
+    const project = node({ ...place, deadline: day(-1) });
+    const task = (id: string, status: Bit["status"]) => bit({ id, parentId: "p", status });
     const { result } = renderHook(() => useGlobalUrgency());
-
-    await waitFor(() => {
-      expect(result.current).toBeNull();
-    });
+    await emit([project]);
+    expect(result.current).toBe("overdue");
+    await emit([project], [task("a", "complete"), task("b", "active")]);
+    expect(result.current).toBe("overdue");
+    await emit([project], [task("a", "complete"), task("b", "complete")]);
+    expect(result.current).toBeNull();
+    await emit([project], [task("a", "complete"), task("b", "complete"), task("new", "active")]);
+    expect(result.current).toBe("overdue");
   });
 
-  describe("complete Bits (R11, real hook)", () => {
-    function bitOf(id: string, status: "active" | "complete", deadline: number) {
-      return {
-        id, title: id, description: "", icon: "Box", deadline, deadlineAllDay: false,
-        priority: null, status, mtime: now, createdAt: now, parentId: "n", x: 0, y: 0,
-        deletedAt: null, archivedAt: null, version: 1, pastDeadlineDismissed: false,
-      };
-    }
-    function mountWith(bits: unknown[]) {
-      getDataStoreMock.mockResolvedValue({
-        getAllActiveBits: vi.fn().mockResolvedValue(bits),
-        getAllActiveNodes: vi.fn().mockResolvedValue([]),
-      });
-      const nextSpy = vi.fn();
-      liveReadMock.mockImplementation((query: () => Promise<unknown>) => ({
-        subscribe: ({ next }: { next: (value: unknown) => void }) => {
-          void query().then((v) => { next(v); nextSpy(); });
-          return { unsubscribe: vi.fn() };
-        },
-      }));
-      return { nextSpy, ...renderHook(() => useGlobalUrgency()) };
-    }
+  it("changes by time alone, with no other read", async () => {
+    const { result, unmount } = renderHook(() => useGlobalUrgency());
+    await emit([], [bit({ deadline: day(4, 12) })]);
+    const seen = [result.current];
+    until(day(1));
+    seen.push(result.current);
+    until(day(4, 12));
+    seen.push(result.current);
+    until(day(4, 12) + 1);
+    seen.push(result.current);
+    expect(seen).toEqual(["near", "soon", "soon", "overdue"]);
+    expect(harness.reads).toBe(1);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
 
-    it("ignores a complete past-deadline Bit when an active Bit at urgency level 1 exists", async () => {
-      const { result, nextSpy } = mountWith([
-        bitOf("done", "complete", now - DAY_MS),
-        bitOf("open", "active", now + 2.9 * DAY_MS),
-      ]);
-      await waitFor(() => expect(nextSpy).toHaveBeenCalled());
-      await waitFor(() => expect(result.current).toBe(1));
-    });
-
-    it("returns null for a complete due-tomorrow Bit alone, after the subscription has delivered", async () => {
-      const { result, nextSpy } = mountWith([bitOf("done", "complete", now + DAY_MS)]);
-      await waitFor(() => expect(nextSpy).toHaveBeenCalled());
-      expect(result.current).toBeNull();
-    });
-
-    it("positive control: an active due-tomorrow Bit alone gives a level", async () => {
-      const { result } = mountWith([bitOf("open", "active", now + DAY_MS)]);
-      await waitFor(() => expect(result.current).not.toBeNull());
-    });
+  it("sees at once a deadline that arrives when it has already passed", async () => {
+    const { result } = renderHook(() => useGlobalUrgency());
+    await emit([]);
+    act(() => void vi.advanceTimersByTime(6 * HOUR));
+    await emit([], [bit({ deadline: NOW + 5 * HOUR })]);
+    act(() => void vi.advanceTimersByTime(0));
+    expect(result.current).toBe("overdue");
   });
 });

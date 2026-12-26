@@ -14,10 +14,14 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { toastCopy } from "@/lib/copy/feedback";
+import { readDropFacts } from "@/hooks/use-drop-answer";
+import { COMMON_COPY } from "@/lib/copy/common";
+import { moveToastRows, toastCopy } from "@/lib/copy/feedback";
+import { pickCopy } from "@/lib/copy/resource";
+import { getConnectionMonitor } from "@/lib/db/connection";
 import { dropReportedFailure } from "@/lib/db/write-failure";
-import { showToast } from "@/lib/feedback/toast";
-import { isCalendarDropData } from "@/lib/calendar-dnd";
+import { showToast, showToastIn } from "@/lib/feedback/toast";
+import { isCalendarDropData, isDraggedFromDay } from "@/lib/calendar-dnd";
 import { GridKeyboardSensor, GridMouseSensor, HoldTouchSensor, TOUCH_HOLD } from "@/lib/dnd-sensors";
 import {
   getDataStore,
@@ -36,7 +40,13 @@ import {
   isTriageDropData,
   type TriageDropData,
 } from "@/lib/grid-dnd";
+import { getSessionController } from "@/lib/auth/session";
 import { findNearestEmptyCell } from "@/lib/utils/bfs";
+import { isDeadlineAfter } from "@/lib/utils/deadline";
+import { agree, isLaterThanParent, mustAsk } from "@/lib/utils/deadline-question";
+import { dropAnswer, type DropCard, type DropPlace, type DropRefusal } from "@/lib/utils/drop-answer";
+import { useLocaleStore } from "@/stores/locale-store";
+import type { Bit, Node } from "@/types";
 import type { CandidateCommandOutcome } from "@/hooks/use-staged-candidates";
 import type { RepositoryOperationStatus } from "@/lib/db/schema";
 import type { TriageOperationLock } from "@/hooks/use-triage-operation-lock";
@@ -141,21 +151,19 @@ export const triageInteractionCollisionDetection: CollisionDetection = (args) =>
   ];
 };
 
-type PendingNodeMove = {
-  itemId: string;
-  itemType: "node" | "bit";
-  itemTitle: string;
-  targetNodeId: string;
-  targetNodeTitle: string;
-} | null;
+/** The day an item was dropped on, at the time it has; its own day gives back its own moment. */
+function onDroppedDay(day: number, stored: number | null | undefined, isAllDay: boolean | undefined): number {
+  if (stored === null || stored === undefined || isAllDay) return day;
+  const time = new Date(stored);
+  return new Date(day).setHours(time.getHours(), time.getMinutes(), time.getSeconds(), time.getMilliseconds());
+}
 
-type PendingAncestorMove = {
-  itemId: string;
-  itemType: "node" | "bit";
-  itemTitle: string;
-  targetNodeId: string | null;
-  targetNodeTitle: string;
-} | null;
+/** A move into another project, or to Home, that waits for the user's answer. */
+export type PendingMove = { card: DropCard; title: string; into: DropPlace } | null;
+
+type Due = { deadline: number; deadlineAllDay: boolean };
+/** A task whose move was confirmed and that is due after its new project: the server would refuse it alone (mi-19). */
+export type LateMove = { id: string; title: string; into: DropPlace; item: Due; parent: Due & { title: string } } | null;
 
 type ConflictState = {
   open: boolean;
@@ -1034,21 +1042,20 @@ export function useDnd(): {
   handleDragOver: (event: DragOverEvent) => void;
   handleConflictUpdateParent: () => Promise<void>;
   handleConflictKeepChild: () => void;
-  handleNodeMoveConfirm: () => Promise<void>;
-  handleNodeMoveCancel: () => void;
-  handleAncestorMoveConfirm: () => Promise<void>;
-  handleAncestorMoveCancel: () => void;
+  handleMoveConfirm: () => Promise<void>;
+  handleMoveCancel: () => void;
+  handleMoveExtend: () => Promise<void>;
   activeItem: DragActiveItem;
   overTargetId: string | null;
   conflictState: ConflictState;
-  pendingNodeMove: PendingNodeMove;
-  pendingAncestorMove: PendingAncestorMove;
+  pendingMove: PendingMove;
+  lateMove: LateMove;
 } {
   const [activeItem, setActiveItem] = useState<DragActiveItem>(null);
   const [overTargetId, setOverTargetId] = useState<string | null>(null);
   const [conflictState, setConflictState] = useState<ConflictState>(CLOSED_CONFLICT_STATE);
-  const [pendingNodeMove, setPendingNodeMove] = useState<PendingNodeMove>(null);
-  const [pendingAncestorMove, setPendingAncestorMove] = useState<PendingAncestorMove>(null);
+  const [pendingMove, setPendingMove] = useState<PendingMove>(null);
+  const [lateMove, setLateMove] = useState<LateMove>(null);
   // The question whose answer is on its way: it is sent once, and closes no question but its own.
   const answered = useRef<object | null>(null);
 
@@ -1087,64 +1094,21 @@ export function useDnd(): {
     });
   };
 
-  async function moveGridItemToParent(
-    item: NonNullable<DragActiveItem>,
-    parentId: string | null,
-    originX: number,
-    originY: number,
-  ) {
-    const dataStore = await getDataStore();
-    const occupancy = await dataStore.getGridOccupancy(parentId);
-    const position = findNearestEmptyCell(occupancy, originX, originY);
-
-    if (!position) {
-      const target = parentId === null ? undefined : await dataStore.getNode(parentId);
-      showToast(toastCopy.targetGridFull, item.title, target?.title ?? "Home");
-      return;
-    }
-
-    if (item.type === "node") {
-      await dataStore.updateNode(item.id, {
-        parentId,
-        x: position.x,
-        y: position.y,
-      });
-    }
-
-    if (item.type === "bit") {
-      if (parentId === null) {
-        return;
-      }
-
-      await dataStore.updateBit(item.id, {
-        parentId,
-        x: position.x,
-        y: position.y,
-      });
-    }
-  }
-
-  async function wouldCreateNodeCycle(dragNodeId: string, targetNodeId: string): Promise<boolean> {
-    const dataStore = await getDataStore();
-    let current = await dataStore.getNode(targetNodeId);
-
-    while (current) {
-      if (current.id === dragNodeId) {
-        return true;
-      }
-
-      current = current.parentId ? await dataStore.getNode(current.parentId) : undefined;
-    }
-
-    return false;
+  /** The card goes back and a toast says why. */
+  function tellRefusal(reason: DropRefusal, title: string, into: DropPlace) {
+    const { language } = useLocaleStore.getState();
+    showToastIn(language, moveToastRows(language)[reason], title, into.title ?? pickCopy(COMMON_COPY, language).home);
   }
 
   // A refused write was reported by the store; this handler has nothing more to show.
   const handleDragEnd = (event: DragEndEvent) => endDrag(event).catch(dropReportedFailure);
 
   const endDrag = async (event: DragEndEvent) => {
-    const dragItem = (event.active.data.current as DragActiveItem) ?? activeItem;
+    const dragged = event.active.data.current as Partial<NonNullable<DragActiveItem>> | undefined;
     const dropData = event.over?.data.current;
+    // The library gives an empty record for a card that has left the page during the drag. On a Grid the answer
+    // judges what was lifted; on the Calendar such a drop writes nothing.
+    const dragItem = dragged?.id ? (dragged as DragActiveItem) : isGridDropData(dropData) ? activeItem : null;
 
     setOverTargetId(null);
     setActiveItem(null);
@@ -1156,98 +1120,27 @@ export function useDnd(): {
     const dataStore = await getDataStore();
 
     if (isGridDropData(dropData)) {
-      if (dropData.kind === "grid-cell") {
-        if ((dragItem.parentId ?? null) !== dropData.parentId) {
+      if (dragItem.type === "chunk") return;
+      const card: DropCard = { id: dragItem.id, type: dragItem.type };
+      const answer = dropAnswer(card, dropData, await readDropFacts(dataStore));
+      switch (answer.kind) {
+        case "trash":
+          return card;
+        case "move":
+          if (card.type === "node") await dataStore.updateNode(card.id, answer.cell);
+          else await dataStore.updateBit(card.id, answer.cell);
           return;
-        }
-
-        // Back in its own cell: nothing moved, so nothing is written.
-        const current =
-          dragItem.type === "node"
-            ? await dataStore.getNode(dragItem.id)
-            : dragItem.type === "bit"
-              ? await dataStore.getBit(dragItem.id)
-              : undefined;
-        if (current?.x === dropData.x && current.y === dropData.y) return;
-        // Another item is there, in plain sight: the server would refuse the move, so the card just goes back.
-        const occupied = await dataStore.getGridOccupancy(dropData.parentId);
-        if (occupied.has(`${dropData.x},${dropData.y}`)) return;
-
-        if (dragItem.type === "node") {
-          await dataStore.updateNode(dragItem.id, {
-            x: dropData.x,
-            y: dropData.y,
-          });
-        }
-
-        if (dragItem.type === "bit") {
-          await dataStore.updateBit(dragItem.id, {
-            x: dropData.x,
-            y: dropData.y,
-          });
-        }
-
-        return;
-      }
-
-      if (dropData.kind === "grid-node-drop") {
-        if (dragItem.type === "node" && dragItem.id === dropData.targetNodeId) {
+        case "into":
+          setPendingMove({ card, title: dragItem.title, into: answer.into });
           return;
-        }
-
-        if (dragItem.type === "node") {
-          const createsCycle = await wouldCreateNodeCycle(
-            dragItem.id,
-            dropData.targetNodeId,
-          );
-
-          if (createsCycle) {
-            showToast(toastCopy.moveIntoDescendant, dragItem.title);
-            return;
-          }
-        }
-
-        if (dragItem.type !== "node" && dragItem.type !== "bit") {
+        case "refused":
+          tellRefusal(answer.reason, dragItem.title, answer.into);
           return;
-        }
-
-        setPendingNodeMove({
-          itemId: dragItem.id,
-          itemType: dragItem.type,
-          itemTitle: dragItem.title,
-          targetNodeId: dropData.targetNodeId,
-          targetNodeTitle: dropData.targetNodeTitle ?? "",
-        });
-
-        return;
+        case "origin":
+        case "taken":
+        case "none":
+          return;
       }
-
-      if (dropData.kind === "grid-delete-drop") {
-        if (!dragItem) return undefined;
-        if (dragItem.type === "node" || dragItem.type === "bit") {
-          return { id: dragItem.id, type: dragItem.type };
-        }
-        return undefined;
-      }
-
-      if (dropData.kind === "grid-breadcrumb-drop") {
-        if (dragItem.type !== "node" && dragItem.type !== "bit") return;
-        // No Bit on Home: the drop is refused with no write and no dialog.
-        if (dragItem.type === "bit" && dropData.targetNodeId === null) return;
-        setPendingAncestorMove({
-          itemId: dragItem.id,
-          itemType: dragItem.type,
-          itemTitle: dragItem.title,
-          targetNodeId: dropData.targetNodeId,
-          targetNodeTitle:
-            dropData.targetNodeTitle ?? (dropData.targetNodeId === null ? "Home" : ""),
-        });
-        return;
-      }
-
-      await moveGridItemToParent(dragItem, dropData.targetNodeId, 0, 0);
-
-      return;
     }
 
     if (!isCalendarDropData(dropData)) {
@@ -1255,6 +1148,9 @@ export function useDnd(): {
     }
 
     if (dropData.kind === "calendar-unschedule") {
+      // Let go in a pool it came from, or in the other one, an item keeps its date.
+      if (!isDraggedFromDay(event.active.id)) return;
+
       if (dragItem.type === "node") {
         await dataStore.updateNode(dragItem.id, {
           deadline: null,
@@ -1277,16 +1173,20 @@ export function useDnd(): {
     }
 
     if (dragItem.type === "node") {
-      await dataStore.updateNode(dragItem.id, {
-        deadline: dropData.timestamp,
-      });
+      const stored = await dataStore.getNode(dragItem.id);
+      const deadline = onDroppedDay(dropData.timestamp, stored?.deadline, stored?.deadlineAllDay);
+      if (deadline === stored?.deadline) return;
+      // Without a time it gets the day itself, not its first minute.
+      const isTimed = stored !== undefined && stored.deadline !== null && !stored.deadlineAllDay;
+      await dataStore.updateNode(dragItem.id, { deadline, deadlineAllDay: !isTimed });
       return;
     }
 
     if (dragItem.type === "bit") {
-      await dataStore.updateBit(dragItem.id, {
-        deadline: dropData.timestamp,
-      });
+      const stored = await dataStore.getBit(dragItem.id);
+      const deadline = onDroppedDay(dropData.timestamp, stored?.deadline, stored?.deadlineAllDay);
+      if (deadline === stored?.deadline) return;
+      await dataStore.updateBit(dragItem.id, { deadline });
       return;
     }
 
@@ -1299,9 +1199,13 @@ export function useDnd(): {
       return;
     }
 
+    const stored = (await dataStore.getChunks(parentBit.id)).find((chunk) => chunk.id === dragItem.id);
+    const time = onDroppedDay(dropData.timestamp, stored?.time, stored?.timeAllDay);
+    if (time === stored?.time) return;
+
     if (
       parentBit.deadline !== null &&
-      dropData.timestamp > parentBit.deadline
+      isDeadlineAfter(time, stored?.timeAllDay ?? false, parentBit.deadline, parentBit.deadlineAllDay)
     ) {
       setConflictState({
         open: true,
@@ -1309,14 +1213,12 @@ export function useDnd(): {
         parentDeadline: parentBit.deadline,
         parentDeadlineAllDay: parentBit.deadlineAllDay,
         pendingChunkId: dragItem.id,
-        pendingTimestamp: dropData.timestamp,
+        pendingTimestamp: time,
       });
       return;
     }
 
-    await dataStore.updateChunk(dragItem.id, {
-      time: dropData.timestamp,
-    });
+    await dataStore.updateChunk(dragItem.id, { time });
   };
 
   const handleConflictUpdateParent = async () => {
@@ -1350,48 +1252,96 @@ export function useDnd(): {
     setConflictState(CLOSED_CONFLICT_STATE);
   };
 
-  const handleNodeMoveConfirm = async () => {
-    if (!pendingNodeMove || answered.current === pendingNodeMove) return;
-    answered.current = pendingNodeMove;
-
-    const item: NonNullable<DragActiveItem> = {
-      id: pendingNodeMove.itemId,
-      type: pendingNodeMove.itemType,
-      title: pendingNodeMove.itemTitle,
-    };
-
-    try {
-      await moveGridItemToParent(item, pendingNodeMove.targetNodeId, 0, 0);
-    } catch (error) {
-      dropReportedFailure(error);
-    } finally {
-      setPendingNodeMove((now) => (now === pendingNodeMove ? null : now));
+  /**
+   * What an answered question sends, or `null` when there is nothing to send. Judged again: what was true at the drop
+   * may have changed while the question was open. A task that is due after its new project asks about that first, and
+   * again when it is due later by now than the user agreed to.
+   */
+  async function moveOf({ card, title, into }: NonNullable<PendingMove>, agreed: Due | null, isOpen: () => boolean): Promise<(() => Promise<void>) | null> {
+    const dataStore = await getDataStore();
+    // Another device may have changed the task's date: read again, so that a later one is asked about and not written
+    // over. Not read, it is not known, and nothing is sent.
+    if (agreed) {
+      const account = getSessionController().store;
+      const epoch = account.getEpoch();
+      const read = await account.refetch();
+      if (!isOpen() || account.getEpoch() !== epoch) return null;
+      if (read !== "applied") {
+        if (getConnectionMonitor().isOffline()) showToast(toastCopy.offlineWrite);
+        else showToast(toastCopy.rolledBackMove, title);
+        return null;
+      }
     }
-  };
-
-  const handleNodeMoveCancel = () => {
-    setPendingNodeMove(null);
-  };
-
-  const handleAncestorMoveConfirm = async () => {
-    if (!pendingAncestorMove || answered.current === pendingAncestorMove) return;
-    answered.current = pendingAncestorMove;
-    const item: NonNullable<DragActiveItem> = {
-      id: pendingAncestorMove.itemId,
-      type: pendingAncestorMove.itemType,
-      title: pendingAncestorMove.itemTitle,
-    };
-    try {
-      await moveGridItemToParent(item, pendingAncestorMove.targetNodeId, 0, 0);
-    } catch (error) {
-      dropReportedFailure(error);
-    } finally {
-      setPendingAncestorMove((now) => (now === pendingAncestorMove ? null : now));
+    const [facts, occupied] = await Promise.all([readDropFacts(dataStore), dataStore.getGridOccupancy(into.id)]);
+    // Taken back while this was read.
+    if (!isOpen()) return null;
+    const answer = dropAnswer(card, { kind: "grid-breadcrumb-drop", targetNodeId: into.id }, facts);
+    if (answer.kind === "refused") {
+      tellRefusal(answer.reason, title, answer.into);
+      return null;
     }
+    const items: ReadonlyArray<Node | Bit> = card.type === "node" ? facts.nodes : facts.bits;
+    const item = items.find(({ id, deletedAt, archivedAt }) => id === card.id && deletedAt === null && archivedAt === null);
+    // The card has gone, or another tab has moved it there already.
+    if (!item || item.parentId === into.id) return null;
+    const cell = answer.kind === "into" ? findNearestEmptyCell(occupied, 0, 0) : null;
+    if (!cell) {
+      // The project has gone.
+      showToast(toastCopy.rolledBackMove, title);
+      return null;
+    }
+    if (card.type === "node") return () => dataStore.updateNode(card.id, { parentId: into.id, ...cell });
+    const parent = facts.nodes.find(({ id }) => id === into.id);
+    if (!parent) return null;
+    // A project is not held to its parent's deadline by a move (SCHEMA Hook 2).
+    if (mustAsk(item, parent, agreed && agree(agreed, parent)) && item.deadline !== null && parent.deadline !== null) {
+      setLateMove({
+        id: card.id,
+        title,
+        into,
+        item: { deadline: item.deadline, deadlineAllDay: item.deadlineAllDay },
+        parent: { title: parent.title, deadline: parent.deadline, deadlineAllDay: parent.deadlineAllDay },
+      });
+      return null;
+    }
+    if (!isLaterThanParent(item, parent)) return () => dataStore.updateBit(card.id, { parentId: parent.id, ...cell });
+    // With its date, never later than the one agreed to: the server can still hold a later one, when an edit shown here
+    // is refused after all.
+    const due = { deadline: item.deadline, deadlineAllDay: item.deadlineAllDay };
+    return () => dataStore.updateBit(card.id, { parentId: parent.id, ...cell, ...due }, { extendParent: true });
+  }
+
+  /** Answers a question once. It closes as the move is sent, not with its answer: 취소 could not take that back. */
+  async function answerMove(question: object, move: NonNullable<PendingMove>, agreed: Due | null, close: () => void) {
+    if (answered.current === question) return;
+    answered.current = question;
+    try {
+      const send = await moveOf(move, agreed, () => answered.current === question);
+      close();
+      await send?.();
+    } catch (error) {
+      close();
+      dropReportedFailure(error);
+    }
+  }
+
+  const handleMoveConfirm = async () => {
+    if (!pendingMove) return;
+    await answerMove(pendingMove, pendingMove, null, () => setPendingMove((now) => (now === pendingMove ? null : now)));
   };
 
-  const handleAncestorMoveCancel = () => {
-    setPendingAncestorMove(null);
+  /** 함께 조정: the task moves and its new project gets its deadline, in one call. */
+  const handleMoveExtend = async () => {
+    if (!lateMove) return;
+    const { id, title, into, item } = lateMove;
+    await answerMove(lateMove, { card: { id, type: "bit" }, title, into }, item, () => setLateMove((now) => (now === lateMove ? null : now)));
+  };
+
+  const handleMoveCancel = () => {
+    // An answer that is still being judged is taken back too.
+    answered.current = null;
+    setPendingMove(null);
+    setLateMove(null);
   };
 
   const handleDragOver = (event: DragOverEvent) => {
@@ -1412,14 +1362,13 @@ export function useDnd(): {
     handleDragOver,
     handleConflictUpdateParent,
     handleConflictKeepChild,
-    handleNodeMoveConfirm,
-    handleNodeMoveCancel,
-    handleAncestorMoveConfirm,
-    handleAncestorMoveCancel,
+    handleMoveConfirm,
+    handleMoveCancel,
+    handleMoveExtend,
     activeItem,
     overTargetId,
     conflictState,
-    pendingNodeMove,
-    pendingAncestorMove,
+    pendingMove,
+    lateMove,
   };
 }

@@ -30,6 +30,46 @@
       ],
       "mainReady": "button[data-triage-role=explorer-card-node]"
     },
+    "home-w1440": {
+      "board": "#/grid/default/home-w1440",
+      "boardWidths": [],
+      "widths": [
+        "1440x900"
+      ],
+      "main": "/",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "grid",
+        "cell",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "node-progress",
+        "node-due"
+      ],
+      "mainReady": "button[data-triage-role=explorer-card-node]"
+    },
+    "home-w1152": {
+      "board": "#/grid/default/home-w1152",
+      "boardWidths": [],
+      "widths": [
+        "1152x720"
+      ],
+      "main": "/",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "grid",
+        "cell",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "node-progress",
+        "node-due"
+      ],
+      "mainReady": "button[data-triage-role=explorer-card-node]"
+    },
     "project": {
       "board": "#/grid/default/project",
       "main": "/grid/{사이트 개편}",
@@ -39,6 +79,7 @@
         "grid",
         "cell",
         "breadcrumb",
+        "node-ground",
         "node-card",
         "node-title",
         "node-icon",
@@ -49,7 +90,210 @@
         "bit-date",
         "bit-priority",
         "bit-check",
-        "bit-progress"
+        "bit-progress",
+        "bit-check-icon",
+        "bit-bar",
+        "bit-count"
+      ],
+      "mainReady": "[data-triage-role=explorer-card-bit]"
+    },
+    "project-drag-away": {
+      "board": "#/grid/default/project-drag-away",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-triage-role=explorer-card-bit]",
+      "mainSteps": [
+        {
+          "wait": 2300
+        },
+        {
+          "drag": "[data-grid-stop][aria-label='콘텐츠']",
+          "by": [
+            214,
+            95
+          ]
+        }
+      ],
+      "entries": [
+        "grid",
+        "drag-origin",
+        "drag-target",
+        "node-dragged",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "bit-card",
+        "bit-title",
+        "bit-check"
+      ]
+    },
+    "project-drag-back": {
+      "board": "#/grid/default/project-drag-back",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-triage-role=explorer-card-bit]",
+      "mainSteps": [
+        {
+          "wait": 2300
+        },
+        {
+          "drag": "[data-grid-stop][aria-label='콘텐츠']",
+          "by": [
+            4,
+            3
+          ]
+        }
+      ],
+      "entries": [
+        "grid",
+        "drag-origin",
+        "drag-target",
+        "node-dragged",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "bit-card",
+        "bit-title",
+        "bit-check"
+      ]
+    },
+    "project-drag-bit-back": {
+      "board": "#/grid/default/project-drag-bit-back",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "mainReady": "[data-triage-role=explorer-card-bit]",
+      "mainSteps": [
+        {
+          "wait": 2300
+        },
+        {
+          "drag": "[data-grid-stop][aria-label='홈페이지 문구 쓰기']",
+          "by": [
+            4,
+            3
+          ]
+        }
+      ],
+      "entries": [
+        "grid",
+        "drag-origin",
+        "drag-target",
+        "node-dragged",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "bit-card",
+        "bit-title",
+        "bit-check"
+      ]
+    },
+    "project-aging-due": {
+      "board": "#/grid/default/project-aging-due",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "grid",
+        "cell",
+        "breadcrumb",
+        "node-ground",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "node-progress",
+        "node-due",
+        "bit-card",
+        "bit-title",
+        "bit-date",
+        "bit-priority",
+        "bit-check",
+        "bit-progress",
+        "bit-check-icon",
+        "bit-bar",
+        "bit-count"
+      ],
+      "mainReady": "[data-triage-role=explorer-card-bit]"
+    },
+    "project-w1440": {
+      "board": "#/grid/default/project-w1440",
+      "boardWidths": [],
+      "widths": [
+        "1440x900"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "grid",
+        "cell",
+        "breadcrumb",
+        "node-ground",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "node-progress",
+        "node-due",
+        "bit-card",
+        "bit-title",
+        "bit-date",
+        "bit-priority",
+        "bit-check",
+        "bit-progress",
+        "bit-check-icon",
+        "bit-bar",
+        "bit-count"
+      ],
+      "mainReady": "[data-triage-role=explorer-card-bit]"
+    },
+    "project-w1152": {
+      "board": "#/grid/default/project-w1152",
+      "boardWidths": [],
+      "widths": [
+        "1152x720"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "grid",
+        "cell",
+        "breadcrumb",
+        "node-ground",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "node-progress",
+        "node-due",
+        "bit-card",
+        "bit-title",
+        "bit-date",
+        "bit-priority",
+        "bit-check",
+        "bit-progress",
+        "bit-check-icon",
+        "bit-bar",
+        "bit-count"
       ],
       "mainReady": "[data-triage-role=explorer-card-bit]"
     },
@@ -2766,7 +3010,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
+          "day": 1
         },
         {
           "wait": 200
@@ -2815,6 +3059,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-parent-tile",
         "item-parent-drawing",
         "item-parent-name",
@@ -3051,7 +3296,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
+          "day": 1
         },
         {
           "wait": 200
@@ -3100,6 +3345,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-parent-tile",
         "item-parent-drawing",
         "item-parent-name",
@@ -3143,7 +3389,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
+          "day": 1
         },
         {
           "wait": 200
@@ -3201,6 +3447,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-parent-tile",
         "item-parent-drawing",
         "item-parent-name",
@@ -3210,7 +3457,10 @@
         "item-month-caption",
         "item-month-nav",
         "item-weekday",
-        "item-day"
+        "item-day",
+        "item-day-today",
+        "item-day-chosen",
+        "item-day-outside"
       ]
     },
     "create-size-1024": {
@@ -3247,7 +3497,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
+          "day": 1
         },
         {
           "wait": 200
@@ -3296,6 +3546,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-parent-tile",
         "item-parent-drawing",
         "item-parent-name",
@@ -3338,7 +3589,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
+          "day": 1
         },
         {
           "wait": 200
@@ -3396,6 +3647,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-parent-tile",
         "item-parent-drawing",
         "item-parent-name",
@@ -3405,7 +3657,10 @@
         "item-month-caption",
         "item-month-nav",
         "item-weekday",
-        "item-day"
+        "item-day",
+        "item-day-today",
+        "item-day-chosen",
+        "item-day-outside"
       ]
     },
     "create-from-calendar": {
@@ -3450,6 +3705,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-priority",
         "parent-search",
         "parent-search-icon",
@@ -3579,7 +3835,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
+          "day": 1
         },
         {
           "wait": 200
@@ -3630,6 +3886,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-priority",
         "parent-search",
         "parent-search-icon",
@@ -3682,7 +3939,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
+          "day": 1
         },
         {
           "wait": 200
@@ -3739,6 +3996,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-priority",
         "parent-search",
         "parent-search-icon",
@@ -3790,13 +4048,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=popover-content] [data-slot=calendar-nav] >> nth=1"
-        },
-        {
-          "wait": 100
-        },
-        {
-          "click": "[data-slot=popover-content] [data-slot=calendar-day] >> nth=20"
+          "day": 17
         },
         {
           "waitFor": "[data-part=due-question]"
@@ -3824,6 +4076,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-priority",
         "item-parent-tile",
         "item-parent-drawing",
@@ -3832,6 +4085,7 @@
         "ask",
         "ask-title",
         "ask-text",
+        "ask-text-date",
         "ask-box",
         "ask-name",
         "ask-date",
@@ -3872,7 +4126,7 @@
           "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
         },
         {
-          "click": "[data-slot=calendar-day][data-iso$='-29'] >> nth=-1"
+          "day": 1
         },
         {
           "wait": 200
@@ -3926,6 +4180,7 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-priority",
         "item-parent-tile",
         "item-parent-drawing",
@@ -3985,10 +4240,63 @@
         "item-key",
         "item-button",
         "item-pill",
+        "item-due",
         "item-parent-tile",
         "item-parent-drawing",
         "item-parent-name",
         "item-priority"
+      ]
+    },
+    "project-newly": {
+      "board": "#/grid/default/project-newly",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "grid",
+        "cell",
+        "breadcrumb",
+        "node-ground",
+        "node-card",
+        "node-title",
+        "node-icon",
+        "node-progress",
+        "node-due",
+        "bit-card",
+        "bit-title",
+        "bit-date",
+        "bit-priority",
+        "bit-check",
+        "bit-progress",
+        "bit-check-icon",
+        "bit-bar",
+        "bit-count",
+        "new-mark"
+      ],
+      "mainReady": "[data-triage-role=explorer-card-bit]",
+      "mainSteps": [
+        {
+          "click": "[data-grid-cell=\"16,1\"]"
+        },
+        {
+          "fill": "[data-part=quickadd] > input",
+          "value": "첫 글 초안"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "waitFor": "[data-part=tag][data-kind=new]"
+        },
+        {
+          "wait": 900
+        }
       ]
     }
   },
@@ -4049,7 +4357,7 @@
         "limit": 1
       },
       "main": {
-        "selector": "main[data-testid=display-level] .grid-cell-container",
+        "selector": "main[data-testid=display-level] .theme-grid-line",
         "key": "order",
         "limit": 1
       }
@@ -4068,6 +4376,62 @@
       }
     },
     {
+      "name": "node-ground",
+      "kind": "item",
+      "board": {
+        "selector": "main.main .grid .node",
+        "key": "text:.node-title",
+        "cell": {
+          "grid": "main.main .grid",
+          "cols": 18,
+          "rows": 9
+        }
+      },
+      "main": {
+        "selector": "[data-slot=project-card]",
+        "key": "text:[data-triage-role=explorer-card-title]",
+        "cell": {
+          "closestAttr": "data-position"
+        }
+      }
+    },
+    {
+      "name": "drag-origin",
+      "kind": "chrome",
+      "board": {
+        "selector": ".drag-origin:not([data-back])",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-part=origin]",
+        "limit": 1
+      }
+    },
+    {
+      "name": "drag-target",
+      "kind": "chrome",
+      "board": {
+        "selector": ".drop-target, .drag-origin[data-back]",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=drag-place] > [data-part=drop]",
+        "limit": 1
+      }
+    },
+    {
+      "name": "node-dragged",
+      "kind": "chrome",
+      "board": {
+        "selector": ".node[data-dragging]",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-dragging] > [data-slot=project-card-face]",
+        "limit": 1
+      }
+    },
+    {
       "name": "node-card",
       "kind": "item",
       "board": {
@@ -4080,8 +4444,8 @@
         }
       },
       "main": {
-        "selector": "button[data-triage-role=explorer-card-node]",
-        "key": "attr:aria-label",
+        "selector": "[data-slot=project-card-face]",
+        "key": "text:[data-triage-role=explorer-card-title]",
         "cell": {
           "closestAttr": "data-position"
         }
@@ -4107,7 +4471,7 @@
         "selector": ".node-icon svg"
       },
       "main": {
-        "selector": "svg[data-triage-role=explorer-card-icon]"
+        "selector": "svg[data-slot=project-icon]"
       }
     },
     {
@@ -4129,7 +4493,7 @@
       "parent": "node-card",
       "compareText": true,
       "board": {
-        "selector": ".node-due"
+        "selector": ".node-due :is(.nd-date, .nd-alt-date, .nd-word)"
       },
       "main": {
         "selector": "[data-triage-role=explorer-card-deadline]"
@@ -4149,7 +4513,7 @@
         }
       },
       "main": {
-        "selector": "[data-triage-role=explorer-card-bit]",
+        "selector": "[data-slot=task-card-face]",
         "key": "text:[data-triage-role=explorer-card-title]",
         "cell": {
           "closestAttr": "data-position"
@@ -4190,7 +4554,7 @@
         "selector": ".bit-prio"
       },
       "main": {
-        "selector": "[data-triage-role=explorer-card-priority]"
+        "selector": "[data-part=tag][data-kind=priority]"
       }
     },
     {
@@ -4201,7 +4565,7 @@
         "selector": ".bit-check"
       },
       "main": {
-        "selector": "[data-triage-role=explorer-card-check]"
+        "selector": "[data-part=check]"
       }
     },
     {
@@ -4216,6 +4580,49 @@
         "selector": "[data-triage-role=explorer-card-progress]"
       },
       "text": "data"
+    },
+    {
+      "name": "bit-check-icon",
+      "kind": "chrome",
+      "parent": "bit-card",
+      "board": {
+        "selector": ".bit-check svg"
+      },
+      "main": {
+        "selector": "[data-part=check] svg"
+      }
+    },
+    {
+      "name": "bit-bar",
+      "kind": "chrome",
+      "parent": "bit-card",
+      "board": {
+        "selector": ".bit-bar"
+      },
+      "main": {
+        "selector": "[data-slot=task-bar]"
+      }
+    },
+    {
+      "name": "bit-count",
+      "kind": "chrome",
+      "parent": "bit-card",
+      "board": {
+        "selector": ".bit-count"
+      },
+      "main": {
+        "selector": "[data-slot=task-count]"
+      }
+    },
+    {
+      "name": "new-mark",
+      "kind": "chrome",
+      "board": {
+        "selector": ".scr-new-mark"
+      },
+      "main": {
+        "selector": "[data-part=tag][data-kind=new]"
+      }
     },
     {
       "name": "task-window",
@@ -5566,12 +5973,26 @@
       "kind": "chrome",
       "compareText": true,
       "board": {
-        "selector": ".cr-pill",
+        "selector": ".cr-pill:not([data-cr-anchor='calendar'][data-on])",
         "key": "order"
       },
       "main": {
-        "selector": "[data-slot=item-window] [data-slot=deadline-pill]",
+        "selector": "[data-slot=item-window] [data-slot=deadline-pill]:not([data-slot=deadline-chip]:nth-of-type(1) > [data-slot=deadline-pill][data-selected])",
         "key": "order"
+      }
+    },
+    {
+      "name": "item-due",
+      "kind": "chrome",
+      "compareText": true,
+      "text": "data",
+      "board": {
+        "selector": ".cr-pill[data-cr-anchor='calendar'][data-on]",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=item-window] [data-slot=deadline-chip]:nth-of-type(1) > [data-slot=deadline-pill][data-selected]",
+        "key": "fixed"
       }
     },
     {
@@ -5666,6 +6087,8 @@
     {
       "name": "item-month-caption",
       "kind": "chrome",
+      "compareText": true,
+      "text": "data",
       "board": {
         "selector": ".cr-month-h strong",
         "key": "fixed"
@@ -5702,14 +6125,53 @@
     },
     {
       "name": "item-day",
-      "kind": "chrome",
-      "text": "data",
+      "kind": "item",
+      "compareText": true,
       "board": {
-        "selector": ".cr-day",
+        "selector": ".cr-day:not([data-today]):not([data-sel]):not([data-out])",
         "key": "order"
       },
       "main": {
-        "selector": "[data-slot=popover-content] [data-slot=calendar-day]",
+        "selector": "[data-slot=popover-content] [data-slot=calendar-day]:not([data-today]):not([data-selected]):not([data-dim])",
+        "key": "order"
+      }
+    },
+    {
+      "name": "item-day-today",
+      "kind": "item",
+      "compareText": true,
+      "board": {
+        "selector": ".cr-day[data-today]",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=popover-content] [data-slot=calendar-day][data-today]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "item-day-chosen",
+      "kind": "item",
+      "compareText": true,
+      "board": {
+        "selector": ".cr-day[data-sel]",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=popover-content] [data-slot=calendar-day][data-selected]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "item-day-outside",
+      "kind": "item",
+      "compareText": true,
+      "board": {
+        "selector": ".cr-day[data-out]",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=popover-content] [data-slot=calendar-day][data-dim]:not([data-today]):not([data-selected])",
         "key": "order"
       }
     },
@@ -5994,8 +6456,23 @@
       }
     },
     {
+      "name": "ask-text-date",
+      "kind": "chrome",
+      "compareText": true,
+      "text": "data",
+      "board": {
+        "selector": ".cr-dlg > p > strong",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[role=alertdialog] p strong",
+        "key": "fixed"
+      }
+    },
+    {
       "name": "ask-date",
       "kind": "chrome",
+      "compareText": true,
       "text": "data",
       "board": {
         "selector": ".cr-dc-dates dd",
