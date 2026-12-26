@@ -57,6 +57,47 @@ describe("registered function cases", () => {
     }
   });
 
+  // A helper whose arguments change is dropped in its old form, so that no caller goes on by the old rule
+  // (Phase 69). limit_reached is two on purpose: one row more, or a number of rows.
+  it("every name in internal has one signature, but for limit_reached", async () => {
+    const db = await connect();
+    try {
+      const { rows } = await db.query(
+        `select p.proname as name, count(*)::int as n from pg_proc p
+          where p.pronamespace = 'internal'::regnamespace and ${EXTENSION_FREE}
+          group by p.proname having count(*) > 1`,
+      );
+      expect(rows).toEqual([{ name: "limit_reached", n: 2 }]);
+    } finally {
+      await db.end();
+    }
+  });
+
+  it("the functions of Trash and Archive keep their class, owner, search_path and grants (Phase 69)", async () => {
+    const db = await connect();
+    const client = ["archive_bit(uuid)", "archive_node(uuid)", "cleanup_expired_trash()", "empty_trash()", "hard_delete_bit(uuid)", "hard_delete_node(uuid)", "soft_delete_node(uuid)"];
+    const helpers = [
+      "archived_on_its_own(bigint,bigint)", "lock_purge(uuid,bigint)", "lock_tree(uuid,uuid,boolean)",
+      "purge(uuid,uuid[],uuid[],bigint,bigint)", "purge_closure(uuid,uuid[],bigint)", "trash_ids(uuid,uuid)",
+    ];
+    try {
+      const { rows } = await db.query(
+        `select p.oid::regprocedure::text as fn, p.prosecdef as definer, pg_get_userbyid(p.proowner) as owner,
+                p.proconfig as config, p.proacl::text[] as acl
+           from pg_proc p where p.oid = any ($1::regprocedure[]) order by 1`,
+        [[...client.map((f) => `public.${f}`), ...helpers.map((f) => `internal.${f}`)]],
+      );
+      const of = (fn: string, definer: boolean) => ({
+        fn, definer, owner: "griddo_writer", config: ['search_path=""'],
+        acl: definer ? ["griddo_writer=X/griddo_writer", "authenticated=X/griddo_writer"] : ["griddo_writer=X/griddo_writer"],
+      });
+      const byName = (a: { fn: string }, b: { fn: string }) => (a.fn < b.fn ? -1 : 1);
+      expect(rows.sort(byName)).toEqual([...client.map((f) => of(f, true)), ...helpers.map((f) => of(`internal.${f}`, false))].sort(byName));
+    } finally {
+      await db.end();
+    }
+  });
+
   it("reports a function that has no registered cases", () => {
     const functions: CatalogFunction[] = [
       { name: "ensure_account", securityDefiner: true },

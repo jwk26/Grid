@@ -2029,7 +2029,7 @@ judgment.
   `20261029000000_trash_writes.sql` and `20261031000000_hard_delete_writes.sql`.
 - **Expand:** no public function gets another name, argument or result shape. An `internal` one whose
   arguments change is dropped in its old form in the same migration, so that no caller goes on with the old rule
-  without a word; `coverage.db.test.ts` checks for one signature in `internal` too. The code on `main`, open tabs
+  without a word; `coverage.db.test.ts` checks for one signature in `internal` too, but for `limit_reached`, which is two on purpose. The code on `main`, open tabs
   and a rollback go on calling as they do.
 - **Trees, not single rows:** the states are made by the real functions, on three levels. A state
   that no function can make is written by hand and named so in the test.
@@ -2051,7 +2051,8 @@ judgment.
   after the user's approval, between 00:00 and 16:30 UTC, early in that window: (1) confirm that the
   previous 17:00 UTC run succeeded for every backup target and record the kept date; (2) run
   `internal.dispatch_backups()` once and confirm every target; (3) **count, read only, what the repair
-  of Task 319 will put back** (projects, and the projects and tasks below them) and show the user
+  of Task 319 will put back** (projects, and the projects and tasks below them, with
+  `supabase/tests/fixtures/archive-repair-count.sql`; its last number, `not_archived`, must be 0) and show the user
   the numbers, without titles or account ids; the migrations go on only after the user's answer;
   (4) the migrations in one push (`db push --skip-vault`), the same count again, now 0, then the
   Security Advisor read (the functions keep their class; no new result expected); (5) the merge. A push

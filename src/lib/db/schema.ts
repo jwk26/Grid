@@ -77,7 +77,7 @@ export const createNodeSchema = nodeSchema.omit({
   systemRole: true,
   hiddenFromGrid: true,
   pastDeadlineDismissed: true,
-  favoriteOrder: true, // only set_favorite() writes it
+  favoriteOrder: true, // written by set_favorite(); Trash and Archive clear it
 });
 
 export const updateNodeSchema = nodeSchema
@@ -89,7 +89,7 @@ export const updateNodeSchema = nodeSchema
     deletedAt: true,
     archivedAt: true,
     systemRole: true,
-    favoriteOrder: true, // only set_favorite() writes it
+    favoriteOrder: true, // written by set_favorite(); Trash and Archive clear it
   })
   .partial();
 

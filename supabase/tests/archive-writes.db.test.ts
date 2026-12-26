@@ -201,6 +201,31 @@ describe("archive_bit", () => {
   });
 });
 
+// From Phase 69 (Hook 10): another tab had trashed it.
+describe("an item in Trash", () => {
+  it.each([null, T])("archive_node and archive_bit refuse it with its row, and nothing is written (archived_at before: %s)", async (archivedAt) => {
+    await withActor(A(), async (db, owner) => {
+      const [parent, n, b] = await owner(async () => {
+        await account(db, user.id);
+        const top = await node(db, { version: 3, mtime: 5 });
+        return [
+          top,
+          await node(db, { parentId: top, level: 1, x: 1, deletedAt: T + 60_000, archivedAt }),
+          await bit(db, { parentId: top, x: 2, deletedAt: T + 60_000, archivedAt }),
+        ];
+      });
+      const before = [await stored(db, "nodes", parent), await stored(db, "nodes", n), await stored(db, "bits", b)];
+      expect(await archNode(db, n)).toEqual({
+        status: "rejected", result: null, rejection: { code: "invalid_target" }, changes: { nodes: { upserted: [before[1]], deleted: [] } },
+      });
+      expect(await archBit(db, b)).toEqual({
+        status: "rejected", result: null, rejection: { code: "invalid_target" }, changes: { bits: { upserted: [before[2]], deleted: [] } },
+      });
+      expect([await stored(db, "nodes", parent), await stored(db, "nodes", n), await stored(db, "bits", b)]).toEqual(before);
+    });
+  });
+});
+
 describe("unarchive_node", () => {
   // Ported: same-window descendants come back, one archived on its own stays archived.
   it("restores same-window descendants and keeps independently archived ones archived", async () => {
