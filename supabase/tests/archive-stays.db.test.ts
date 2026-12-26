@@ -437,6 +437,7 @@ describe("another account and the deployed calls", () => {
 // before left them; the run on rows that those functions really made is in the ledger.
 const REPAIR = readFileSync(path.resolve(__dirname, "../migrations/20261054000000_archive_repair.sql"), "utf8");
 const COUNT = readFileSync(path.resolve(__dirname, "fixtures/archive-repair-count.sql"), "utf8");
+const TASKS_LEFT = readFileSync(path.resolve(__dirname, "fixtures/archive-tasks-in-trash-count.sql"), "utf8");
 
 describe("the repair of what had gone along before", () => {
   const D = 1_700_000_000_000; // the move to Trash
@@ -496,7 +497,11 @@ describe("the repair of what had gone along before", () => {
 
   it("puts back exactly what the rule would have kept, in two accounts at once, and nothing when it runs again", async () => {
     await withActor({ role: "owner" }, async (db) => {
+      const left = async () => Number((await db.query(TASKS_LEFT)).rows[0].tasks_left);
+      const leftElsewhere = await left();
       for (const u of [user, stranger]) await old(db, u);
+      // `alone`, once in each account; `early` was archived on its own too, but the repair brings it back.
+      expect(await left()).toBe(leftElsewhere + 2);
       const count = async () => (await db.query(COUNT)).rows[0];
       const before = new Map((await everything(db)).map((r) => [r.id, r]));
       const counted = await count();
@@ -520,6 +525,7 @@ describe("the repair of what had gone along before", () => {
       expect(counted.tasks_below).toBe(moved.filter((r) => !("level" in r)).length);
       expect(counted.projects).toBeGreaterThanOrEqual(12);
       expect(counted.projects_below).toBeGreaterThanOrEqual(2);
+      expect(await left()).toBe(leftElsewhere + 2);
       expect(await count()).toEqual({ projects: 0, projects_below: 0, tasks_below: 0, not_archived: 0 });
       await db.query(REPAIR);
       expect(await everything(db)).toEqual(after);
@@ -535,7 +541,8 @@ describe("the repair of what had gone along before", () => {
       return text.slice(from, text.indexOf(end, from) + end.length);
     };
     expect(condition(COUNT)).toBe(condition(REPAIR));
-    for (const text of [COUNT, REPAIR]) expect(text.replace(/^--.*$/gm, "")).not.toMatch(/internal\.|public\./);
+    expect(condition(TASKS_LEFT)).toBe(condition(REPAIR));
+    for (const text of [COUNT, TASKS_LEFT, REPAIR]) expect(text.replace(/^--.*$/gm, "")).not.toMatch(/internal\.|public\./);
   });
 
   it("waits for a live restore of the outer project, then finds nothing left to do in it", async () => {

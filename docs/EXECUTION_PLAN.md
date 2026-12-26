@@ -2052,8 +2052,10 @@ judgment.
   previous 17:00 UTC run succeeded for every backup target and record the kept date; (2) run
   `internal.dispatch_backups()` once and confirm every target; (3) **count, read only, what the repair
   of Task 319 will put back** (projects, and the projects and tasks below them, with
-  `supabase/tests/fixtures/archive-repair-count.sql`; its last number, `not_archived`, must be 0) and show the user
-  the numbers, without titles or account ids; the migrations go on only after the user's answer;
+  `supabase/tests/fixtures/archive-repair-count.sql`; its last number, `not_archived`, must be 0) and, beside
+  it, the tasks archived on their own that are in Trash and that the repair leaves there
+  (`archive-tasks-in-trash-count.sql`, the same folder), so that the user can restore them before their 30
+  days are over; show the user the numbers, without titles or account ids; the migrations go on only after the user's answer;
   (4) the migrations in one push (`db push --skip-vault`), the same count again, now 0, then the
   Security Advisor read (the functions keep their class; no new result expected); (5) the merge. A push
   that stops after some of the files, or a count that is not 0 after it, stops the close: no merge, and the
@@ -2064,7 +2066,7 @@ judgment.
   restored; the test items sent to Trash; no console error. The ledger records each step's time, counts
   and result.
 
-### Task 319: [ ] What goes to Trash, and what stays in the Archive
+### Task 319: [x] What goes to Trash, and what stays in the Archive
 
 **Files and actions:**
 - A new migration, all of it in one file, since the first part without the second would let the
