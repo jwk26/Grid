@@ -51,6 +51,15 @@ describe("part stylesheet (Task 281)", () => {
     }
   });
 
+  it("colours a chosen priority alike in the task window and in the create window, before forced colours", () => {
+    for (const priority of ["high", "mid", "low"]) {
+      const at = all.findIndex(([selector]) => selector.trim() === `:is([data-slot="task-priority"], [data-part="radio"][data-checked])[data-priority="${priority}"]`);
+      expect(all[at]?.[1]).toContain(`var(--priority-${priority}-bg)`);
+      const forced = all.findIndex(([selector, body]) => selector.includes('[data-part="radio"]') && body.includes("Highlight"));
+      expect(forced).toBeGreaterThan(at);
+    }
+  });
+
   it("changes only colours, shadow and outline in hover, focus and pressed rules", () => {
     const stateRules = all.filter(([selector]) => /:hover|\[data-hot\]|:focus-visible|\[data-focus\]|:active|\[data-pressed\]/.test(selector));
     expect(stateRules.length).toBeGreaterThan(5);

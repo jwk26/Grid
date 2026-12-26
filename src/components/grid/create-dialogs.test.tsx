@@ -165,6 +165,11 @@ describe("the two kinds", () => {
     expect(requests()).toMatchObject([{ kind: "node", parentId: null, deadline: expect.any(Number), deadlineAllDay: true }]);
   });
 
+  it("give each priority its colour's name, and 없음 none", () => {
+    ask({ kind: "bit", grid: HOME, parentId: "work", title: "우유" });
+    expect(["높음", "보통", "낮음", "없음"].map((name) => side(name).getAttribute("data-priority"))).toEqual(["high", "mid", "low", null]);
+  });
+
   it("offer a project on Home a deadline that can stay empty", async () => {
     ask({ kind: "node", grid: HOME, title: "캠핑" });
     expect(screen.getByRole("group", { name: "마감일" })).toBeInTheDocument();

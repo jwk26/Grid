@@ -32,7 +32,9 @@ beforeEach(() => {
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   useLocaleStore.setState({ language: "ko" });
 });
-afterEach(() => { cleanup(); changes.mockClear(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+// A press far away ends the watch for the second press of a double click.
+const forget = () => { fireEvent.pointerDown(document.body, { clientX: 500 }); fireEvent.pointerUp(document.body); };
+afterEach(() => { forget(); cleanup(); changes.mockClear(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe("the deadline row", () => {
   it("starts with 날짜 alone, and no time to choose", () => {
@@ -309,6 +311,87 @@ describe("the date's list", () => {
     // By the keyboard it counts at once.
     fireEvent.click(other(), { detail: 0 });
     expect(last()).toEqual(at(0, 13));
+  });
+
+  it("lets nothing behind have the second press of a double click on a day or on a ×", () => {
+    on(2027, 0, 1, 10);
+    const behind = vi.fn();
+    render(<><button onPointerDown={behind} type="button">behind</button><Row start={at(0, 20)} /></>);
+    const second = () => { fireEvent.pointerDown(screen.getByText("behind")); fireEvent.click(screen.getByText("behind"), { detail: 2 }); };
+    openDate();
+    fireEvent.click(screen.getByRole("menuitem"));
+    forget();
+    fireEvent.click(document.querySelector('[data-iso="2027-01-13"]')!, { detail: 1 });
+    second();
+    forget();
+    fireEvent.click(button("마감 지우기"), { detail: 1 });
+    second();
+    expect(changes).toHaveBeenCalledTimes(2);
+    expect(behind).not.toHaveBeenCalled();
+  });
+
+  it("turns a month for each press of its arrow, however fast", () => {
+    on(2027, 0, 1, 10);
+    render(<Row start={at(0, 20)} />);
+    openDate();
+    fireEvent.click(screen.getByRole("menuitem"));
+    for (let detail = 1; detail <= 3; detail += 1) {
+      const next = screen.getByRole("button", { name: /Next Month/ });
+      // A press that is swallowed is stopped on the window, before its button.
+      const heard = vi.fn();
+      next.addEventListener("click", heard, { once: true });
+      fireEvent.pointerDown(next);
+      fireEvent.click(next, { detail });
+      expect(heard).toHaveBeenCalledOnce();
+    }
+    expect(screen.getByRole("grid", { name: "2027년 4월" })).toBeInTheDocument();
+  });
+
+  it("takes a held Enter or Esc for one press", () => {
+    on(2027, 0, 1, 10);
+    render(<Row start={NONE} />);
+    openDate();
+    for (const key of ["Enter", "Escape"]) {
+      fireEvent.keyDown(row(/^내일/), { key });
+      // What has the focus by now hears no repeat.
+      expect(fireEvent.keyDown(document.body, { key, repeat: true })).toBe(false);
+      fireEvent.keyUp(document.body, { key });
+      if (key === "Enter") continue;
+      expect(changes).not.toHaveBeenCalled();
+    }
+  });
+
+  it("takes no row once it is read-only", () => {
+    on(2027, 0, 1, 10);
+    const { rerender } = render(<RedrawnScreen><DateFirstDeadlinePicker value={NONE} onChange={changes} /></RedrawnScreen>);
+    openDate();
+    rerender(<RedrawnScreen><DateFirstDeadlinePicker readOnly value={NONE} onChange={changes} /></RedrawnScreen>);
+    fireEvent.click(row(/^내일/));
+    expect(changes).not.toHaveBeenCalled();
+  });
+
+  it("is placed anew when the calendar takes the list's place, and scrolls where there is no room", () => {
+    on(2027, 0, 1, 10);
+    const rect = (over: Partial<DOMRect>) => ({ top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => null, ...over }) as DOMRect;
+    const right = window.innerWidth;
+    let bottom = window.innerHeight - 230;
+    const spy = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this.matches('[data-surface="dialog"]')) return rect({ right });
+      return this.matches('[data-slot="deadline-pill"]') ? rect({ top: bottom - 28, bottom }) : rect({});
+    });
+    render(<div data-surface="dialog"><Row start={at(0, 20)} /></div>);
+    const content = () => document.querySelector<HTMLElement>('[data-slot="popover-content"]')!;
+    openDate();
+    // The list has room under its button, the calendar has none on either side.
+    expect(content()).not.toHaveAttribute("data-compact");
+    fireEvent.click(screen.getByRole("menuitem"));
+    expect(content()).toHaveAttribute("data-compact");
+    fireEvent.click(document.querySelector('[data-iso="2027-01-20"]')!);
+    bottom = window.innerHeight - 116;
+    openDate();
+    expect(content()).toHaveAttribute("data-compact");
+    expect(content().style.maxHeight).toBe("100px");
+    spy.mockRestore();
   });
 
   it("speaks English outside a redrawn screen", () => {

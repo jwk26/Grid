@@ -96,9 +96,9 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 321 — One date button, suggested times, and the priority's colour
 
 ### Current state
-- Status: In Progress
-- Next: Task 321 Finish: full gate and review
-- Open: none
+- Status: Implemented, awaiting acceptance
+- Next: Task 321 acceptance (no window is prepared yet: the dev server is stopped and the hold file let go)
+- Open: mi-4, mi-5, mi-6, mi-7, mi-8
 
 ### Log
 - The path beside the Grid can use the same part: `breadcrumb-deadline.tsx` is the older form's only caller, but for the parts catalog, and the part speaks English outside a redrawn screen. So the older form goes in this task.
@@ -122,3 +122,20 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Started at 04:00 on 2026-12-27, once Task 320 had ended; stood still from about 04:20 to 06:50 (usage limit).
 - Both stages were built together: the style of the rows was needed for the first browser check.
 - Review (stage 1): 2 fix now, both from a double press and both fixed: on 달력에서 고르기… it chose a day of the calendar; beside the path it answered the question or opened what lay behind. Fixed too: `Tab` goes to a time that was typed. Left (low): a typed time is lost when the page is reloaded; the path's question can come over a task window or a surface opened by the same press; older: a toast says "The previous one is back" though a second choice was kept, and the path's question shows no progress while its answer is on its way.
+- Review (Finish): nothing to fix now. Its medium note, tests that passed with twelve behaviours of the task broken, is answered with tests of the path with its real row and of each guard; one of them showed that the guard against a double press on a day of the calendar never ran (fixed: the calendar lets no click of a day out). Fixed too: an old sentence in DESIGN_TOKENS, an impossible state in the catalog.
+- mi-4 [Open]: beside the path, `Cancel change` pressed while the answer of `Update parent` is on its way closes the question but the new date stays, without a word (low to medium, older) — cause: the question stays open while it is sent, and says nothing of it — fix: proposed for Task 317, which replaces this question.
+- mi-5 [Open]: beside the path, two choices in a row of which the first fails: the toast says "The previous one is back" though the second is kept (low, older) — fix: proposed for Task 317.
+- mi-6 [Open]: the path's question about a typed time can come over a task window or a surface that the same press opened (low) — fix: proposed for Task 317, whose pulling window takes its place.
+- mi-7 [Open]: at 1024×640 a step near the bottom has no room for the small windows below it or beside the window, and `smallWindowPlace` knows no place above; the two small windows are inside `DateFirstDeadlinePicker` and must be split out first — fix: proposed for Task 316.
+- Review (fix of the double press): it holds; its notes on the tests are taken, but one: that the chip gets the focus after the question is proven in the browser, not by a test.
+- mi-8 [Open]: the second tap of a double tap that lands more than 6px from the first is not held back, so beside the path it answers the question with Cancel and nothing is saved (medium to low, older, every caller) — cause: `DOUBLE_CLICK_PX` in `src/lib/press.ts` is a mouse's distance — fix: proposed for Task 317, a wider one for touch.
+
+### Checkpoint
+- Changed: the deadline row and its small windows (`src/components/shared/`), the path's deadline, the chosen priority's colour (`choice.tsx`, `item-window.tsx`, `parts.css`), the copy resources and table, the catalogs, the comparison maps, SPEC, DESIGN_TOKENS.
+- Verified: the app-lane gate. In the browser: the task, edit and create windows and the path; 1920×960, 1280×600, 1024×768, 1024×640, with a three-line and an over-long title; Friday to Monday by a set clock; one write for each choice by press, key and touch; leaving with a typed time by Home, an ancestor, a card and Back (production build); refused, offline, another tab; double presses, held keys, forced colours, reduced motion, English. Compared: the 4 judged scenes, the other 8 changed `create-*` and the 2 of `parts.json`.
+- Kept differences: the date and the time alone in the row, a `×` on each, the chosen priority's colour.
+- Please check: the date's list and the calendar after it; the time's five times; the chosen priority in the create and edit windows; the three new words; the path's small window; the drawing of the Grid's cards (`node scripts/visual-compare/run.mjs serve --out t321-cards`).
+- Decided without asking: the table in the header.
+- Unresolved: mi-4 to mi-8; low: a typed time is lost when the page is reloaded; `⌘Enter` on a suggested day that is not pressed yet saves without it; a double click on 날짜 opens the list and closes it; with an over-long title at 1024×640 the calendar scrolls inside and can hide its month.
+- Not checked: "A real touch device or screen reader; touch was emulated"; "no Safari or Firefox".
+- Lesson: a guard that the review and the author had both read as working never ran, since a library stopped the event → take each guard away once and see a test fail, before the Finish review.

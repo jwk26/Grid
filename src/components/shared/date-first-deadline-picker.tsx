@@ -234,7 +234,8 @@ export function DateFirstDeadlinePicker({ value, onChange, onTimeDone, readOnly 
           aria-label={copy.chooseDate}
           className={cn(popoverClasses, face === "list" ? "p-(--menu-padding)" : "p-(--date-picker-padding)")}
           onCloseAutoFocus={(event) => giveBackToTrigger(event, dateButtonRef.current)}
-          onClick={(event) => {
+          // The calendar lets no click of a day out.
+          onClickCapture={(event) => {
             // A day closes the calendar; its month arrows may be pressed fast.
             if (event.detail > 0 && (event.target as Element).closest('[data-slot="calendar-day"]')) swallowSecondPress(event);
           }}

@@ -70,7 +70,7 @@ export function StatusCatalog() {
     isChosen: word === "tomorrow",
     onPress: noop,
   }));
-  const times = SUGGESTED_HOURS.map((hour) => ({ id: String(hour), label: formatTime(setHours(later, hour), language), isChosen: hour === 15, onPress: noop }));
+  const times = SUGGESTED_HOURS.map((hour) => ({ id: String(hour), label: formatTime(setHours(later, hour), language), isChosen: false, onPress: noop }));
   const rows: { state: string; value: { deadline: number | null; deadlineAllDay: boolean } }[] = [
     { state: "empty", value: { deadline: null, deadlineAllDay: false } },
     { state: "date", value: { deadline: later.getTime(), deadlineAllDay: true } },
@@ -154,7 +154,7 @@ export function StatusCatalog() {
               </Popover>
             </div>
             <div className="ml-[200px]">
-              <Caption>time fields, 3 PM chosen</Caption>
+              <Caption>time fields, a time that is no suggested one</Caption>
               <Popover open>
                 <PopoverTrigger asChild>
                   <button data-selected="" data-slot="deadline-pill" type="button">
