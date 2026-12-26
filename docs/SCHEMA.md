@@ -2285,8 +2285,10 @@ later, is restored into that project in the Archive (confirmed, user, 2026-12-26
 
 - **Siblings stay.** The restore of an item inside a trashed Node brings back the trashed
   Nodes above it, each alone, and what is inside the item itself by the 5-second window
-  as before. What else those Nodes hold stays in Trash with its own `deletedAt`. Until
-  then each Node above brings its own window's members, siblings included.
+  as before. An item inside comes back only when every item between it and the restored
+  Node comes back too or is not in Trash. What else those Nodes hold stays in Trash with
+  its own `deletedAt`. Until then each Node above brings its own window's members, siblings
+  included.
 - **Only as far up as needed.** The walk up starts at the item, stops at the first Node
   that is not in Trash, and does not go above a Node that was
   [archived on its own](#10-archive-cascade), since such a Node needs no parent out of
@@ -2452,12 +2454,15 @@ When a **Bit** is restored:
 - **Cell.** A Node goes back to its own cell when that is free, otherwise to the first free
   cell of its Grid's left half in reading order, then of the right half; with none,
   `grid_full` and nothing is written. A Bit keeps the nearest free cell: the left half is
-  the Nodes' half.
+  the Nodes' half. Nodes are placed before Bits, from the top down, by row then column; of
+  two archived items that share a cell, the first takes it.
 - **The walk up** starts at the item and takes the archived Nodes above it up to and
   including the first one that was [archived on its own](#10-archive-cascade); it never
   takes one that is in Trash. So what was archived together with a Node still brings that
   Node and its window's members out with it, as before, and a Node archived on its own
   leaves an archived Node above it in the Archive (until then that one came out too).
+  Each Node that comes back brings the members of its own window, also when it came back
+  with the one above it.
 - **To Home:** when the parent of the topmost Node of the walk is in the Archive or in
   Trash, that Node goes to Home, to the first free cell of its left half whatever its own
   cell was, with `parentId` null, level 0 and the Nodes below it one level under their own

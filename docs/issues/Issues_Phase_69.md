@@ -20,6 +20,11 @@ Workflow trials: none. #9 is met only in a `/craft-docs` run; #29 and #30 are `a
 Drift check (2026-12-26, `origin/main` `fdcc5e3f`): the functions, suites, test names, comments and hooks that Tasks 319 and 320 name exist, and the code behaves as the plan describes where it was read. The latest text of the public functions is in `20261037000000_delete_my_account.sql`, of the helpers in `20261029000000_trash_writes.sql` and `20261031000000_hard_delete_writes.sql`, of `internal.pick_free_cell()` in `20261024000001_internal_helpers.sql`. The client hides only the item that is trashed or archived and does not predict the cascade, and the count in the toast reads live items only, so neither needs a change. One plan fix (user, 2026-12-26): the totals in "Next Numbers" count Phase 67 (187 accepted tasks, 37 archives).
 Local config: `.env.local` copied from the integration worktree (values not printed). Against `.env.local.example` it lacks `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, both optional, as in the integration worktree.
 
+Unattended run (user, 2026-12-27): Task 320, then 321 (Phase 68)
+
+| Task | Choice | Where to see it | Undo |
+|---|---|---|---|
+
 Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`): `git diff --check` pass; `pnpm test` 5268 passed (280 files); `pnpm lint` 0 errors, 4 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1469 passed (52 files; under the hold file, let go after it).
 
 ## Task 319 — What goes to Trash, and what stays in the Archive
@@ -80,3 +85,31 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`): `git diff --check` pass; `
 - Not checked: "Production rows: unknown until the count at the close"; "its role rights and how `db push` behaves there"; "`restore_account()` on screen"; "I did not age rows, so on screen only the ledger's check covers" the 30-day cleanup.
 - Lesson: random trees that agreed with the rule had never reached one of its cases → count how often the made-up data meets each state that the task is about, and start some trees with it.
 - Review: no Fix now in any of the reviews of the code.
+
+## Task 320 — What a restore brings back, and where it lands
+
+### Current state
+- Status: In Progress
+- Next: Stage 1, the functions: tests first
+- Open: none
+
+### Log
+- Decision: the user has looked at the prepared window of Task 315, so this phase may reset the local database again; every use goes on under the hold file (user, 2026-12-27).
+- Work plan:
+  - **Stage 1, the functions** (`User looks at or decides: none`). Migration `20261055000000_restores.sql`, bodies from `pg_get_functiondef()` after a reset.
+    - `internal.top_in_state()`, same arguments, is the one place of the walk up, which goes on only from a Node that is itself in the state. Trash: to a parent in Trash, but not from a Node archived on its own. Archive: to the parent, unless the Node was archived on its own or the parent is in Trash.
+    - `internal.restore_tree()`, same arguments: the Nodes from that top down to the item, top first. From Trash each comes alone, and only a Node asked for by itself brings its window's members; from the Archive each brings those of its own time, also when it came back with the one above.
+    - One rule replaces the check of the top alone: nothing comes back live under a Node in the other state. A member that would stays as it is; the item, or a Node above it, is refused with `parent_inactive`. A member comes back only through Nodes that come back or are not in the state.
+    - Cells: what goes to the Archive or stays in Trash keeps its cell. From Trash the nearest free one; from the Archive a Bit likewise, a Node by the new `internal.pick_node_cell()`, which asks `pick_free_cell()` with the right half reserved.
+    - To Home, when the top's parent is in the Archive or in Trash: parent, level and state in one update of the row, the other levels in one more statement; the old parent is not touched. Every tree's locks include Home's. Back to the Archive, the parent gets its `mtime` as after any restore, in Trash or not.
+    - `lock_restore()`, `restore_bit()`, `unarchive_bit()`: an unsettled try rolls back by the private SQLSTATE; three tries, `40001`.
+    - `unarchive_node()`, `unarchive_bit()`: `invalid_target` for an item in Trash, under the locks, first.
+    - Tests first, seen failing: every case of the plan's Verification in the suites it names; new `restores.db.test.ts` and `restores-races.db.test.ts` (pairs listed here when built); 이사's task restored while 살림 is still archived; the owner and grants list of `coverage`. The made-up trees get the four restores, freed cells taken, the rule read upwards, cells by the TypeScript functions, a trial restore of everything in Trash after each step, and scripted starts for a restore under a Node that stays in Trash and for three steps within 5 seconds, both counted.
+  - **Stage 2, the app** (`User looks at or decides: none`). `use-archive.ts` reads the list through `liveRead`, as the Trash screen does, so that it follows every answer and refetch; test seen failing. Two store cases on local Supabase.
+  - **SCHEMA**, three sentences (Hooks 5, 11): the stricter way down from Trash; each Node's own time; the order of cells.
+  - **Mutations**, each caught: every condition of the walks, siblings, the live rule for Nodes and Bits, each cell rule, a level left out, a row whose level alone changed left out of `changes`, a second `version`, the refusal, locks kept between tries.
+  - Verify: the hold file, let go after each use; `expert` (`high`) on both stages together and at Finish; the full gate; in the isolated browser what today's screens reach of the acceptance, the old tab, no console error.
+  - Not in it: `lock_bit_and_node()`, new screens or toasts, `set_favorite()`'s deadlock (checked not to be worse).
+  - Learnings: Testing (Vitest), Supabase / Postgres.
+- Review (`expert`, work plan): one medium finding, a walk that went on from a project not in Trash itself and so brought 집안일 out with a task of 이사; fixed above, with its case. Six low notes, all taken into the plan; the shared cell in the Archive only as a written order (projects before tasks, as today). Its search through 226,453 states of the corrected rules found nothing live under Trash or the Archive and nothing in Trash that could not be restored.
+- Decision: go-ahead on the work plan, with the three sentences for SCHEMA as shown; the task runs while the user is asleep, and ends at Implemented, awaiting acceptance (user, 2026-12-27).
