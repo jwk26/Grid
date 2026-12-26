@@ -92,9 +92,9 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`): `git diff --check` pass; `
 ## Task 320 — What a restore brings back, and where it lands
 
 ### Current state
-- Status: In Progress
-- Next: the full gate on the last commit, then the checkpoint
-- Open: mi-3, mi-4
+- Status: Implemented, awaiting acceptance
+- Next: Task 320 acceptance, with the question of mi-4 and the three proposed sentences
+- Open: mi-3, mi-4, mi-5
 
 ### Log
 - Decision: the user has looked at the prepared window of Task 315, so this phase may reset the local database again; every use goes on under the hold file (user, 2026-12-27).
@@ -132,4 +132,15 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`): `git diff --check` pass; `
 - Review (`expert`, the fix to mi-4, first): two Fix now, both fixed: what is left was read only once, so that a part of the move could stay in Trash when another tab, or a late answer, had brought more of it back; a project sent to Trash again during the Undo came back.
 - Review (the fix, second): both are gone on screen. One Fix now: after a sign-out during those calls, or a second move of the project to Trash, a toast could still say that it came back in another cell (medium, very unlikely). Low notes in the Checkpoint.
 - Question to the user: the second review of the fixes still had a Fix now, where `/run-task` stops. Recommended, and built while the user is away `[proposal]`: the one check that the reviewer named, at the end of the Undo, with its two cases; it had no review of its own. Trade-off: a third review of three lines, against a fault that needs a sign-out within a second or two. The other way: leave mi-4 as Task 320's review found it and take the Undo to a task of its own.
+- mi-5 [Open]: two older faults of today's Archive screen, seen in the reviews (low): archived projects from different places share the heading "Parent Node", more often since this phase, because 이사 stays there while 집안일 is in Trash; after a restore the focus falls on the page, since the row with the button has gone — cause: `use-archive.ts` looks for the parent among archived items only; nothing takes the focus — fix: proposed for the Archive screen's phase.
 
+### Checkpoint
+- Changed: migration `20261055000000_restores.sql` (`restore_bit()`, `unarchive_bit()`, `unarchive_node()`; `internal.restore_tree()`, `top_in_state()`, `lock_restore()`, two new helpers); the Archive list (`use-archive.ts`); the Undo of a move to Trash (`use-move-to-trash.ts`, proposal); the database suites, two of them new, with two shared helpers; three sentences of SCHEMA.
+- Verified: the full gate on `30d31d74`: `pnpm test:db` 1,616 after a reset, `pnpm test` 5,277, lint 0 errors (4 warnings, as before), typecheck, build, `check:edge`, `git diff --check`. 44 defects put into the SQL one at a time are each caught. The app in the isolated browser, by the session and by two reviewers: no console error of the app.
+- Please check: nothing has to be looked at. To decide: acceptance; mi-4 and its question; the three proposed sentences (Log); mi-3 and mi-5.
+- Decided without asking: the Undo of mi-4 `[proposal]` — undo: revert `30d31d74`; the Archive list follows every change of the account's data, not only a refusal — undo: `use-archive.ts`; the made-up trees run in transactions of 25, for speed — undo: none needed.
+- Unresolved: mi-3, mi-4, mi-5.
+- Findings not fixed: "'by row then column' is not exact in one rare case (from reading only)", when projects come back by different times and two archived items share a cell. Of the Undo of mi-4: "If a restore reaches the server after the later move to Trash, the project comes back" (very unlikely); "One call per item: 157 calls in 1.8 seconds on local Supabase for the full folder", more over a real connection, and leaving the page in the middle leaves the rest in Trash; "The first failure ends the loop, and the toast names only that item"; "The 5-second rule differs by the order of the presses": what was sent by itself within 5 seconds before the project then stays in Trash, with its own toast; "The project is sent to Trash again, the loop stops, and that move then fails, so what was left stays in Trash" (very unlikely).
+- Not checked: "I did not run the code of `main` in a browser against this schema; that rests on the diff and the REST tests"; "Stage and placement against a restore at the same moment: I ran only the existing suites and wrote no new race"; "I did not check on screen the 30-day cleanup, a full Home or a lost answer"; "A real click across two windows, where the focus refetch races the press"; "An account that is read again from the start during the loop"; "A real 15-second timeout in the middle of the loop"; the last three lines of the Undo, by no reviewer.
+- Lesson: a rule that brings back less met a caller that trusted "applied" to mean "everything is back" → when a function does less than before, look at every caller for what it concludes from the answer, not only at the function.
+- Review: 1 the walk up went on from a project not in Trash (medium, fix now, work plan) → fixed (`5f53139a`); 2 the Undo of a project already brought back (medium, fix now) → fixed (`30d31d74`), proposal; 3 and 4 a part left in Trash, a project sent again came back (medium, fix now, in the fix) → fixed (`30d31d74`); 5 a toast after a sign-out (medium, fix now, in the fix) → fixed without a review (`30d31d74`).
