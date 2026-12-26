@@ -699,7 +699,10 @@ card can be dropped or moved into one, and the wide card then stops before it. A
 a right-click on a covered cell belongs to the card over it, beside the card's own edge too.
 In one cell the deadline and the priority stand under the circle, from the card's left edge,
 and a priority without room beside the deadline takes the next line, so nothing is left out
-(user, 2026-12-26).
+(user, 2026-12-26). The corner of the `…` counts as needed there, so a title that would reach
+it takes a second cell. A title that still does (no free cell, or a wider card
+that its title just fills) has its tooltip as if it were cut; beside the `…` its end fades,
+and on a card without a deadline and a priority, whose title stands lower, it stays whole.
 
 **A cut title** is shown whole in a tooltip, on the pointer and on keyboard focus, never
 while something is dragged or a menu is open, and only when it is cut.
@@ -707,9 +710,10 @@ while something is dragged or a menu is open, and only when it is cut.
 **NEW.** A card made in this tab, by quick add, the launcher, the create window or the
 empty cell's menu, carries NEW until the Grid it is on is left (user, 2026-12-25); one made
 for another Grid has it when that Grid is opened next. It is not stored: a reload ends it.
-An item that comes back (Undo, Restore) or is moved is not new. A new project with a
-deadline shows it at the top right, beside NEW, which in a small cell is its dot alone
-(user, 2026-12-26).
+An item that comes back (Undo, Restore) is not new, and a move makes none new: one that is
+new keeps its NEW inside its Grid. On a new project with a
+deadline NEW stands at the top right and the deadline keeps its corner; in a small cell, and
+beside 마감지남 in any, NEW is its dot alone there (user, 2026-12-26).
 
 **Small windows** (mockup DECISION "Small windows"). Below 84px of cell width or 90px of
 height the cards take a first smaller form, below 56px or 72px a second one; the text
@@ -776,7 +780,7 @@ a Node's Grid).
   is not in the palette (the demo projects' are not). From Phase 64 the palette is
   the eight project colours, and a colour outside it counts as the nearest of them
   (SCHEMA `nodes`), so the next one always follows it. A task gets the icon
-  `ListTodo`, until the card family phase takes task icons off the screen. The
+  `ListTodo`, which its card shows no longer (Phase 67). The
   launcher uses the same. The icon is drawn with a similar icon of the app's set; from Phase 64
   the launcher and the parent list, and from Phase 65 the create and edit windows,
   draw the project icons of DESIGN_TOKENS ("Project icons"), and the cards follow in
@@ -3545,7 +3549,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/utils/create-target.ts` *(Phase 55)* | Where a dialog create, and from Phase 61 a launcher create, goes per route (L0 and the system Node pages are outside a Grid) and the parent selector's rule (live ordinary Nodes, levels 0–2, never below a left-out one; R23) |
 | `src/lib/utils/create-placement.ts` *(Phase 55)* | Where a dialog create in auto placement lands: the first empty cell of the kind's half (Node columns 0–8, Bit columns 9–17) in reading order, then of the other half (P4-5) |
 | `src/components/launcher/`, `src/lib/utils/launcher-results.ts`, `src/lib/copy/launcher.ts` *(Phase 61; the parent list from Task 293)* | The launcher window and its parent list; the pure grouping, order and first selection of its rows, the recently edited query and where a new item goes; the 런처 rows of the copy table ([Launcher](#launcher-modal--not-a-route-from-phase-61)) |
-| `src/components/grid/quick-add-field.tsx`, `src/stores/quick-add-store.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The title field in an empty cell, one for the Grid; the cell it is open in; how many cells it takes, pure; the default icon and the next colour of a new project, pure ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)) |
+| `src/components/grid/quick-add-field.tsx`, `src/stores/quick-add-store.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The title field in an empty cell, one for the Grid; the cell it is open in; the default icon and the next colour of a new project, pure ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)) |
 | `src/lib/quick-add-leave.ts`, `src/lib/press.ts` *(Phase 61)* | Every way out of the quick-add field but `Esc`: makes, closes or holds; a held press that the page does not hear, and the end of a press |
 | `src/components/grid/deepest-notice.tsx`, `src/lib/deepest-notice-mark.ts` *(Phase 61)* | The deepest-level notice and the one owner of its device mark ([Deepest-level notice](#deepest-level-notice-from-phase-61)) |
 | `src/lib/feedback/create-toast.ts` *(Phase 61)* | The one owner of the create toasts, for quick add, the launcher and the create window, and of the edit window's moved toast ([Toasts](#toasts)) |

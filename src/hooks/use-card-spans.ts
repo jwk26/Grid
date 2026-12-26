@@ -36,7 +36,9 @@ function readNeeds(grid: HTMLElement): Map<string, CardNeed> {
     2 * px(style, "--task-margin") + 2 + px(style, "--task-padding-left") + circle + px(style, "--task-gap") + px(style, "--task-padding-right");
   // In one cell the marks begin under the circle.
   const around = 2 * px(style, "--task-one-margin") + 2 + 2 * px(style, "--task-one-padding");
-  const beside = around + circle + px(style, "--task-one-gap");
+  // The corner of the `…` counts: a title that would reach it takes a second cell.
+  const corner = Math.max(px(style, "--more-inset") + px(style, "--more-size") - px(style, "--task-one-padding"), 0);
+  const beside = around + circle + px(style, "--task-one-gap") + corner;
   const [markGap, oneMarkGap] = [px(style, "--task-mark-gap"), px(style, "--task-one-mark-gap")];
 
   for (const card of cards) {

@@ -70,11 +70,11 @@ approved: 2026-04-07
 | Active/Press | `bg-muted/60` tint |
 | Edit mode | `animate-jiggle` on card; delete badge appears at top-right |
 | Dragging | `opacity-50` (applied by DraggableNodeCard wrapper) |
-| Aged node | CSS `filter` dims card (handled by `getAgingFilter`) |
+| Aged node | `data-aging`: the drawing by tokens, no filter (Phase 67) |
 
 ## Component Ownership
 
-- **`node-card.tsx`**: All visual structure — card tile, icon, title, delete badge, aging filter, jiggle
+- **`node-card.tsx`**: All visual structure — card tile, icon, title, delete badge, aging state, jiggle
 - **`grid-view.tsx` > `DraggableNodeCard`**: Drag wrapper (`h-full cursor-grab`), opacity on drag
 - **`grid-view.tsx` > `GridDropCell` > `GridCell`**: Cell boundary, dashed border, drag-over indicator
 

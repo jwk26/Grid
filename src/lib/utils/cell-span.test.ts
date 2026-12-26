@@ -42,6 +42,11 @@ describe("taskCardCells", () => {
     expect(card(4000, 4030)).toBe(4);
   });
 
+  it("takes a second cell when one cannot hold it, though the wide form needs less than a cell", () => {
+    expect(card(104, 90)).toBe(2);
+    expect(card(104, 90, { isTaken: (x) => x === 6 })).toBe(1);
+  });
+
   it("has one cell where the next is taken or not there", () => {
     expect(card(400, 430, { isTaken: (x) => x === 6 })).toBe(1);
     expect(card(400, 430, { x: GRID_COLS - 1 })).toBe(1);

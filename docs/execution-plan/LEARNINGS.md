@@ -168,7 +168,7 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **Trash a test Node by SQL with the current time.** TrashAutoCleanup purges Nodes in Trash older than `TRASH_RETENTION_DAYS` on the next load, so a past `deleted_at` permanently deleted test Nodes and their Bits mid-check and looked like another process replacing the seed. *(Phase 51, Task 252)*
 
-**Open a Grid card by its left edge, by `Enter` on it or by `?bit=`.** In a dense seeded row a click at a Bit card's centre landed on the neighbour's `Done?` overlay. From Phase 60 `Enter` opens the focused card and only `Space` lifts it; `Escape` ends that drag. *(Phase 55, Task 271; Phase 60, Task 288)*
+**Open a Grid card by its title, by `Enter` on it or by `?bit=`.** From Phase 67 a press on a task's circle completes it, and `Done?` and the overlapping cards are gone. From Phase 60 `Enter` opens the focused card and only `Space` lifts it; `Escape` ends that drag. *(Phase 55, Task 271; Phase 60, Task 288)*
 
 **After moving Playwright's clock, wait for the Grid's entrance animation before a screenshot.** Under the installed clock the motion entrance held the card wrappers at opacity 0, so a screenshot right after load showed an empty Grid while computed styles were already right. Read state from computed styles, wait for the wrappers' opacity, and confirm "missing" content once in a context without the clock. *(Phase 55, Task 272)*
 

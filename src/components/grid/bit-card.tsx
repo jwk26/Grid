@@ -102,7 +102,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
   },
   ref,
 ) {
-  const tooltips = useCardTooltips();
+  const tooltips = useCardTooltips({ byCard: menu !== undefined && presentation === "default" });
   const language = useScreenLanguage();
   const common = useScreenCopy(COMMON_COPY);
   const { isDone, due } = getTaskCardContent(bit, now, language);
@@ -265,7 +265,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
   );
 
   return withMenu ? (
-    <ItemMenu dragging={isDragging} menu={{ bit, ...menu }} onOpen={onClick}>
+    <ItemMenu dragging={isDragging} menu={{ bit, ...menu }} onOpen={onClick} onPoint={tooltips.onCardPoint} onPress={tooltips.onCardPress}>
       {card}
     </ItemMenu>
   ) : (

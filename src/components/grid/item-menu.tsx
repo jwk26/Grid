@@ -110,6 +110,10 @@ type ItemMenuProps = {
   onOpen: () => void;
   dragging?: boolean;
   className?: string;
+  /** Where the pointer is on the card or its `…`; `null` once it has left both. */
+  onPoint?: (event: PointerEvent | null) => void;
+  /** A press on either. */
+  onPress?: () => void;
   /** The card. `hot`: the pointer is over the card or its `…`, or its menu is open. */
   children: (hot: boolean, isMenuOpen: boolean) => ReactNode;
 };
@@ -123,7 +127,7 @@ export function openMenuByKey(owner: Element | null) {
  * A card with its menu: the same rows by right-click, at the pointer, by the `…` at its corner, and by
  * key, under the card. The shell is as large as the card and does not lift, fade or blink with it.
  */
-export function ItemMenu({ menu, onOpen, dragging = false, className, children }: ItemMenuProps) {
+export function ItemMenu({ menu, onOpen, dragging = false, className, onPoint, onPress, children }: ItemMenuProps) {
   const { node, bit } = menu;
   const shellRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
@@ -197,7 +201,12 @@ export function ItemMenu({ menu, onOpen, dragging = false, className, children }
             data-hot={pointed || open !== null ? "" : undefined}
             data-dragging={dragging ? "" : undefined}
             onPointerEnter={point(true)}
-            onPointerLeave={point(false)}
+            onPointerLeave={(event) => {
+              point(false)(event);
+              onPoint?.(null);
+            }}
+            onPointerMove={onPoint}
+            onPointerDownCapture={onPress}
           >
             {children(pointed || open !== null, open !== null)}
             <DropdownMenuTrigger asChild>

@@ -37,7 +37,7 @@ afterEach(() => {
 });
 
 const TOKENS =
-  "--task-margin:9px;--task-padding-left:11px;--task-padding-right:13px;--task-check-size:20px;--task-gap:11px;--task-mark-gap:6px;--task-one-mark-gap:4px;--task-one-margin:4px;--task-one-padding:6px;--task-one-gap:6px";
+  "--task-margin:9px;--task-padding-left:11px;--task-padding-right:13px;--task-check-size:20px;--task-gap:11px;--task-mark-gap:6px;--task-one-mark-gap:4px;--task-one-margin:4px;--task-one-padding:6px;--task-one-gap:6px;--more-inset:3px;--more-size:24px";
 const card = (id: string, title: number, marks: number[] = []) => `
   <div data-item-id="${id}"><div data-slot="task-card" data-w="80" style="width:80px;${TOKENS}">
     <p data-triage-role="explorer-card-title" data-w="${title}">x</p>
@@ -56,10 +56,11 @@ const open = (element: HTMLElement) => {
   return renderHook(({ content }) => useCardSpans(ref, content), { initialProps: { content: "a" } });
 };
 
-// The sizes beside the text: wide 9·2 + 2 + 11 + 20 + 11 + 13, in one cell 4·2 + 2 + 6·2, there with 20 + 6 before the title.
+// The sizes beside the text: wide 9·2 + 2 + 11 + 20 + 11 + 13, in one cell 4·2 + 2 + 6·2, there with 20 + 6 before the title
+// and the corner of the `…` after it, 3 + 24 less the padding.
 const WIDE = 75;
 const AROUND = 22;
-const BESIDE = 48;
+const BESIDE = 69;
 
 describe("useCardSpans", () => {
   it("reads before the paint what every card needs, the wider of its title and the marks under it", () => {

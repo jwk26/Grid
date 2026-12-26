@@ -479,6 +479,27 @@
     transition: opacity 120ms ease-out;
   }
 
+  /* The end of a task's title that reaches the `…` fades into the card, not cut through a letter. */
+  [data-item-shell="bit"] > [data-part="more"]::before {
+    content: "";
+    position: absolute;
+    inset: 0 100% 0 auto;
+    width: var(--more-fade);
+    background: linear-gradient(to right, transparent, var(--more-ground));
+    pointer-events: none;
+  }
+
+  /* Without a deadline and a priority the title stands lower, half under it: no ground there, which would cut
+     the letters through, and the dots do not touch them. */
+  [data-slot="task-place"] > [data-item-shell]:not(:has([data-slot="task-marks"])) > [data-part="more"] {
+    --more-ground: transparent;
+  }
+
+  /* Under the pointer its square lets the letters show through. */
+  [data-slot="task-place"] > [data-item-shell]:not(:has([data-slot="task-marks"])) > [data-part="more"]:hover:not([data-pressed]) {
+    mix-blend-mode: multiply;
+  }
+
   /* On the tinted cell of a project past its deadline, its ground has the tint too. */
   [data-slot="project-card"][data-urgency="overdue"] ~ [data-part="more"]:not(:hover, [data-pressed]) {
     background-image: linear-gradient(var(--more-tint, transparent) 0 0);
@@ -1851,6 +1872,11 @@
     background: none;
   }
 
+  [data-slot="task-card"][data-aging="stagnant"] > [data-slot="task-card-face"],
+  [data-slot="task-card"][data-aging="stagnant"] [data-part="check"] {
+    border-color: hsl(var(--task-stagnant-line));
+  }
+
   [data-slot="task-card"][data-aging="stagnant"] > [data-slot="task-card-face"] {
     background-color: hsl(var(--task-stagnant-face));
   }
@@ -2348,26 +2374,33 @@
     transform: translateY(-50%);
   }
 
-  /* With a deadline the mark steps aside to the right (user, 2026-12-26). */
-  [data-slot="project-card"][data-new] [data-part="due"] {
-    top: calc(var(--new-top) + (var(--new-height) - var(--due-mark-height)) / 2);
-    right: var(--due-mark-left);
-    left: auto;
-  }
-
-  /* There the `…` lies over the mark in the full form too. */
-  [data-slot="project-card"][data-new] ~ [data-part="more"] {
-    --more-ground: var(--card-ground);
-    --more-tint: hsl(var(--urgency-overdue) / var(--due-tint));
-  }
-
-  /* There the word has no room in a small cell: its dot stays. */
+  /* The mark keeps its corner: beside one, NEW stands at the right, and in a small cell it is its dot alone
+     (user, 2026-12-26). */
   [data-slot="project-card"]:has([data-part="due"]) [data-part="tag"][data-kind="new"] {
+    top: calc(var(--due-mark-top) + (var(--due-mark-height) - var(--new-beside-height)) / 2);
+    right: var(--new-right);
+    left: auto;
+    height: var(--new-beside-height);
     padding: var(--new-padding);
   }
 
   [data-slot="project-card"]:has([data-part="due"]) [data-part="tag"][data-kind="new"] > span {
     display: var(--new-word);
+  }
+
+  /* 마감지남, the longest, leaves no room for the word in a large cell either. */
+  [data-slot="project-card"][data-urgency="overdue"] [data-part="tag"][data-kind="new"] {
+    padding: var(--new-dot-padding);
+  }
+
+  [data-slot="project-card"][data-urgency="overdue"] [data-part="tag"][data-kind="new"] > span {
+    display: none;
+  }
+
+  /* There the `…` lies over NEW in the full form too. */
+  [data-slot="project-card"][data-new] ~ [data-part="more"] {
+    --more-ground: var(--card-ground);
+    --more-tint: hsl(var(--urgency-overdue) / var(--due-tint));
   }
 
   [data-slot="item-parent"] > strong {

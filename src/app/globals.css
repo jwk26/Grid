@@ -174,9 +174,11 @@
   --task-bar-height: 7px; --task-count-size: 11px; --task-steps-gap: 7px; --task-small-leading: 1.3; --tag-tracking: 0.06em;
   --task-one-margin: 4px; --task-one-padding: 6px; --task-one-gap: 6px; --task-one-mark-gap: 4px;
   --task-aging-line: 53.3 3.8% 53.5%; /* #8d8c84 */
-  --task-stagnant-face: 45 25% 96.9%; /* #f9f8f5 */
+  --task-stagnant-line: 50 6.3% 62.4%; /* #a5a399 */
+  --task-stagnant-face: 45 25% 93.7%; /* #f3f1eb, a step darker than the board's (user, 2026-12-26) */
   --new-top: 6px; --new-left: 6px; --new-height: 16px; --task-new-left: 11px; --new-gap: 3px; --new-dot-size: 4px; --new-weight: 800; --new-padding-word: 0 6px 0 5px;
-  --new-word: inline; --new-padding: 0 6px 0 5px; /* beside a project's mark */
+  --new-word: inline; --new-padding: 0 6px 0 5px; --new-right: 6px; --new-beside-height: 16px; /* beside a project's mark */
+  --new-dot-padding: 0 5px; /* the dot alone, a circle */
   /* The project cards of the Ideas page's maps, which stand in no cell */
   --grid-node-size: 6.15rem;
   --grid-node-icon-size: 2rem;
@@ -490,6 +492,7 @@
   --more-inset: 3px;
   --more-radius: 6px;
   --more-icon-size: 16px;
+  --more-fade: 8px; /* the end of a task's title before it (Task 312) */
   --cell-mark-size: 26px; /* the `+` of a focused empty cell; probes grid/home-cell-focus, grid/project-cell-focus (Task 288) */
   --cell-mark: 53 3.8% 46.5%; /* #7b7a72 */
   --cell-open-bg: hsl(var(--foreground) / 0.035); /* an empty cell whose menu is open; probes menu/cell-l0-point, menu/cell-l1-keys (Task 289) */
@@ -752,7 +755,7 @@
     --task-bar-height: 5px; --task-count-size: 9.5px;
     --task-one-margin: 2px; --task-one-padding: 4px; --task-one-gap: 4px;
     --new-top: 3px; --new-left: 3px; --new-height: 13px;
-    --new-word: none; --new-padding: 0 3.5px;
+    --new-word: none; --new-padding: 0 3px; --new-dot-padding: 0 3px; --new-right: 2px; --new-beside-height: 12px;
     /* The `…` lies over the end of a mark here, so it stands on a ground of its own. */
     --more-ground: var(--card-ground);
     --more-tint: hsl(var(--urgency-overdue) / var(--due-tint));
@@ -776,7 +779,7 @@
     --task-priority-word: none; --task-priority-letter: inline;
     --task-bar-height: 4px; --task-count-size: 8.5px;
     --task-one-padding: 3px; --task-one-gap: 3px;
-    --new-height: 12px; --new-padding: 0 3px;
+    --new-height: 12px; --new-padding: 0 2px; --new-dot-padding: 0 2px; --new-beside-height: 10px;
   }
 }
 

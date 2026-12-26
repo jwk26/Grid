@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type FocusEvent,
+  type PointerEvent,
 } from "react";
 import { isDialogLayerOpen } from "@/lib/dialog-layer";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,17 @@ export function isTitleTruncated(element: HTMLElement): boolean {
   return range.getBoundingClientRect().width > element.getBoundingClientRect().width + SUBPIXEL_TOLERANCE;
 }
 
+/** Whether the `…` of the title's card stands over the end of the text, now or once it shows. */
+function isTitleCovered(element: HTMLElement): boolean {
+  const more = element.closest("[data-item-shell]")?.querySelector(':scope > [data-part="more"]');
+  if (!more || typeof document.createRange !== "function") return false;
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  if (typeof range.getBoundingClientRect !== "function") return false;
+  const [text, corner] = [range.getBoundingClientRect(), more.getBoundingClientRect()];
+  return text.right > corner.left && text.bottom > corner.top && text.top < corner.bottom;
+}
+
 function matchesFocusVisible(element: HTMLElement): boolean {
   try {
     return element.matches(":focus-visible");
@@ -58,8 +70,12 @@ function matchesFocusVisible(element: HTMLElement): boolean {
  * Card-local state of the tooltip that shows a cut title whole, on a Grid and in the Ideas page's maps, and
  * there shared with the Undo tooltip, so the two are never shown at once (Task 179A). On a Grid the element
  * around the card has the focus, so the host gives it `onCardFocus` and `onCardBlur`.
+ *
+ * `byCard`: the `…` of a task's card comes up over the end of the title, under the pointer that called it, so
+ * the title itself hears neither enter nor leave there. The card's shell tells where the pointer is instead
+ * (`onCardPoint`, `onCardPress`), and the title's own box decides.
  */
-export function useCardTooltips() {
+export function useCardTooltips({ byCard = false }: { byCard?: boolean } = {}) {
   const [open, setOpen] = useState<OpenTooltip>(null);
   const titleRef = useRef<HTMLParagraphElement>(null);
   const quietRef = useRef(false);
@@ -87,7 +103,7 @@ export function useCardTooltips() {
       dismissedRef.current ||
       // Behind a menu or a window nothing opens, though the focus or the pointer passes there.
       isDialogLayerOpen() ||
-      !isTitleTruncated(title)
+      !(isTitleTruncated(title) || isTitleCovered(title))
     ) {
       return;
     }
@@ -97,7 +113,11 @@ export function useCardTooltips() {
     setOpen("title");
   }, [closeForAnother]);
 
+  const isPointedRef = useRef(false);
+
   const onTitleOpenChange = useCallback((next: boolean) => {
+    // What the title hears of the pointer does not count there; what closes it for the keyboard or a drag does.
+    if (byCard && (next || (!dismissedRef.current && !quietRef.current))) return;
     if (next) {
       openTitle(false);
       return;
@@ -106,7 +126,29 @@ export function useCardTooltips() {
     close("title");
     // Not after Esc, which closes what is open and opens nothing.
     if (!quietRef.current && !dismissedRef.current) reopenFocusedTitle?.();
+  }, [byCard, close, openTitle]);
+
+  const onCardPoint = useCallback((event: PointerEvent | null) => {
+    if (event?.pointerType === "touch") return;
+    const box = event && titleRef.current?.getBoundingClientRect();
+    const isPointed =
+      !!box && event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+    if (isPointed === isPointedRef.current) return;
+    isPointedRef.current = isPointed;
+    if (isPointed) return openTitle(false);
+    const isDismissed = dismissedRef.current;
+    dismissedRef.current = false;
+    if (openedByFocusRef.current) return;
+    close("title");
+    if (!quietRef.current && !isDismissed) reopenFocusedTitle?.();
   }, [close, openTitle]);
+
+  /** A press ends it until the pointer has left the title. */
+  const onCardPress = useCallback(() => {
+    if (openedByFocusRef.current || !isPointedRef.current) return;
+    dismissedRef.current = true;
+    close("title");
+  }, [close]);
 
   const onUndoOpenChange = useCallback((next: boolean) => {
     if (next) setOpen("undo");
@@ -140,6 +182,9 @@ export function useCardTooltips() {
     onUndoOpenChange,
     onCardFocus,
     onCardBlur,
+    byCard,
+    onCardPoint,
+    onCardPress,
   };
 }
 
@@ -164,7 +209,7 @@ export function CutTitle({
   const isCovered = useQuickCaptureStore((state) => state.activeOverlay !== null);
   const isAdding = useQuickAddStore((state) => state.open !== null);
   const isQuiet = active !== null || isSilent || isCovered || isAdding;
-  const { quietRef, dismissedRef, onTitleOpenChange, titleOpen, titleRef } = tooltips;
+  const { byCard, quietRef, dismissedRef, onTitleOpenChange, titleOpen, titleRef } = tooltips;
 
   useEffect(() => {
     quietRef.current = isQuiet;
@@ -181,7 +226,7 @@ export function CutTitle({
             data-triage-role={titleRole}
             className={cn(className)}
             onPointerLeave={() => {
-              dismissedRef.current = false;
+              if (!byCard) dismissedRef.current = false;
             }}
           >
             {title}

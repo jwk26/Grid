@@ -387,6 +387,7 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
     Element.prototype.matches = originalMatches;
   });
 
+  const point = (element: Element, clientX = 0, clientY = 0) => fireEvent.pointerMove(element, { pointerType: "mouse", clientX, clientY });
   const open = () => document.querySelector(TITLE_ROLE);
   const title = () => document.querySelector('[data-triage-role="explorer-card-title"]') as HTMLElement;
   const root = () => document.querySelector('[data-triage-role="explorer-card-bit"]') as HTMLElement;
@@ -540,11 +541,44 @@ describe("Task 179A Explorer truncated-title tooltip", () => {
     expect(open()).toHaveAttribute("aria-hidden", "true");
   });
 
+  it("shows a title that fits whole when the … of its card stands over its end, and only then", async () => {
+    widths = { scroll: 100, client: 100 };
+    let end = 95;
+    const box = (left: number, right: number) => ({ left, right, top: 10, bottom: 20, width: right - left }) as DOMRect;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      return this.dataset.part === "more" ? box(90, 114) : box(0, 110);
+    });
+    vi.spyOn(document, "createRange").mockReturnValue({ selectNodeContents: vi.fn(), getBoundingClientRect: () => box(0, end) } as unknown as Range);
+    view = render(<BitCard now={Date.now()} bit={item} onClick={vi.fn()} menu={{ onEdit: vi.fn(), parentLevel: 0 }} />);
+    point(title(), 50, 15);
+    await waitFor(() => expect(open()).not.toBeNull());
+    // On the `…`, which has come up over the title: still the title's place.
+    const more = screen.getByRole("button", { name: /^Menu for/ });
+    point(more, 100, 15);
+    expect(open()).not.toBeNull();
+    point(more, 112, 15);
+    await waitFor(() => expect(open()).toBeNull());
+    end = 89;
+    point(title(), 50, 15);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(open()).toBeNull();
+    vi.restoreAllMocks();
+  });
+
   it("works on a Grid too, with the focus on the card, and not while its menu is open", async () => {
     view = render(<BitCard now={Date.now()} bit={item} onClick={vi.fn()} menu={{ onEdit: vi.fn(), parentLevel: 0 }} />);
-    hover();
+    point(title());
     await waitFor(() => expect(open()).toHaveTextContent("A very long stored title"));
-    fireEvent.pointerLeave(title());
+    // A press ends it until the pointer has left the card.
+    fireEvent.pointerDown(title());
+    await waitFor(() => expect(open()).toBeNull());
+    point(title());
+    expect(open()).toBeNull();
+    fireEvent.pointerLeave(root().parentElement!);
+    point(title());
+    await waitFor(() => expect(open()).not.toBeNull());
+    fireEvent.pointerLeave(root().parentElement!);
+    await waitFor(() => expect(open()).toBeNull());
     fireEvent.focus(root());
     await waitFor(() => expect(open()).not.toBeNull());
     fireEvent.contextMenu(root());

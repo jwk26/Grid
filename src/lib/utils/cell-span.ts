@@ -26,5 +26,7 @@ export type CardNeed = { one: number; wide: number };
 
 /** How many cells a task's card takes. In one cell it has a form of its own, so that is asked first. */
 export function taskCardCells({ need, ...place }: Omit<Measures, "needed"> & { need: CardNeed }): number {
-  return need.one <= place.cellWidth ? 1 : cellsFor({ ...place, needed: need.wide });
+  if (need.one <= place.cellWidth) return 1;
+  // Two at least: in one cell the form for one would be drawn, which has no room.
+  return cellsFor({ ...place, needed: Math.max(need.wide, place.cellWidth + 1) });
 }
