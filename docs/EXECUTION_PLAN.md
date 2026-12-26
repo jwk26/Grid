@@ -2167,6 +2167,8 @@ other's commit, and of 312 and 314 the second one tests that NEW follows a creat
   a full Grid and an unknown outcome are told as today, and nothing is sent again after an unknown one (Phase 65
   mi-10).
 - `src/app/parts.css`: the field's fade at its right end while text lies beyond it (Phase 65 mi-11).
+- `src/components/feedback/app-toaster.tsx`, `src/app/globals.css` and tests: the toast stack is never folded, for every
+  toast and without an exception, a drag included (user, 2026-12-26).
 - `Issues_Deferred.md`: Phase 65 mi-6 and Phase 61 mi-11 closed as they are (user, 2026-12-25).
 - Copy: none new.
 

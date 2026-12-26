@@ -261,7 +261,7 @@ const RAISE: { label: string; raise: (language: Language) => void }[] = [
     raise: (language) => showToastIn(language, trashToastRows(language).rolledBack, SAMPLE[language].one),
   },
   {
-    label: "stack: wide behind narrow",
+    label: "stack: narrow over wide",
     raise: (language) => {
       showToastIn(language, toastCopy.targetGridFull, "Collect last year's numbers and draft the plan", "Site renewal");
       raiseUndo(language, "many");
@@ -269,7 +269,7 @@ const RAISE: { label: string; raise: (language: Language) => void }[] = [
     },
   },
   {
-    label: "stack: narrow behind wide",
+    label: "stack: wide over narrow",
     raise: (language) => {
       showToastIn(language, toastCopy.restoreSucceeded, "Event page");
       raiseUndo(language, "one");
@@ -277,7 +277,7 @@ const RAISE: { label: string; raise: (language: Language) => void }[] = [
     },
   },
   {
-    label: "stack: Undoing in front",
+    label: "stack: Undoing on top",
     raise: (language) => {
       raiseUndo(language, "many");
       raiseUndo(language, "one");

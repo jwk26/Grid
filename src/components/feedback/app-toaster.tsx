@@ -6,7 +6,6 @@ import { Toaster } from "sonner";
 import { useToastAnchor } from "@/hooks/use-toast-anchor";
 import { useToastPlace } from "@/hooks/use-theme-setting";
 import { MAX_LIVE_TOASTS, setToastPaused } from "@/lib/feedback/toast";
-import { useToastFocusInside } from "@/lib/feedback/toast-pause";
 import { isInToastStack, TOAST_STACK_SELECTOR } from "@/lib/feedback/toast-stack";
 import { cn } from "@/lib/utils";
 
@@ -83,12 +82,11 @@ const STACK_STYLE = { "--width": "var(--toast-max-width)" } as CSSProperties;
 /**
  * The app's one Toaster (feedback F12, F15), at the theme's "Toast place": top-left of the work area. Every toast is the toast
  * part (`toast-part.tsx`, look in parts.css), raised by the toast helper; sonner keeps the stack.
- * The stack rules (`toast-stack`, the drag translucency, the folded stack) are in globals.css.
+ * The stack rules (`toast-stack`, the drag translucency) are in globals.css.
  */
 export function AppToaster() {
   const { offset, dragActive } = useToastAnchor();
   const place = useToastPlace();
-  const focusInside = useToastFocusInside();
   useStackPauseReports();
 
   // The stack is above every open window and menu, and its toasts can still be pressed there. As a
@@ -98,9 +96,8 @@ export function AppToaster() {
     <DismissableLayer.Branch asChild>
       <Toaster
         className={cn("toast-stack", dragActive && "toast-stack-dragging")}
-        // sonner opens the stack for focus that arrives, but folds it over a focused toast when another
-        // one is raised in front of it.
-        expand={focusInside}
+        // Never folded: a toast behind another has a name to read or a button to press too.
+        expand
         gap={TOAST_GAP}
         mobileOffset={offset}
         offset={offset}
