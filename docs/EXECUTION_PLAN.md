@@ -1926,7 +1926,7 @@ Home project from the Calendar's pool and of its `×`, Korean and English, `main
 
 **Commit message:** `feat(deadline): a project on Home can have a deadline; comparison maps pick days by distance`.
 
-### Task 310: [ ] The rules of the new cards
+### Task 310: [x] The rules of the new cards
 
 **Files and actions:**
 - `src/lib/utils/urgency.ts`, `src/lib/constants.ts`, `src/types/index.ts` and tests: near, soon and

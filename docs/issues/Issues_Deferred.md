@@ -83,6 +83,7 @@ It is **not** the source of truth for issue details. The source remains each `do
 | `Issues_Phase_67.md` | mi-3 | Calendar month / width | Narrower than about 1370px a day's tiles run into the next day, and Sunday's "+N" is cut off: `month-grid.tsx` draws up to four 24px tiles and the count without clipping or wrapping. Pressed on the part that sticks out over the next day and let go there, an item takes that day (by reading). | The Calendar phase, first there, since a date can change (user, 2026-12-26). |
 | `Issues_Phase_67.md` | mi-4 | Calendar week | A project shows no time, though SPEC has "time on right" (`CompactNodeItem`, `PlacedNodeCard` in `day-column.tsx`). | The Calendar phase (user, 2026-12-26). |
 | `Issues_Phase_67.md` | mi-5 | Calendar month / names | A project is an icon without a name, by eye or on hover, so what is dragged cannot be told (`DraggableNodeTile`, `month-grid.tsx`). | The Calendar phase (user, 2026-12-26). |
+| `Issues_Phase_67.md` | Task 310 Checkpoint | Sidebar / Calendar dot | In forced-colours mode the dot disappears: it is a background and a ring only, and `aria-hidden` (older). Its amber (`#ffb02e`, the board's own) has a contrast of about 1.6:1 on the sidebar. (Low.) | The sidebar's redraw (user, 2026-12-26). |
 
 ## Resolved Historical Deferrals
 
@@ -173,6 +174,6 @@ These are listed so future sessions do not re-open already handled carryovers.
 | `Issues_Phase_65.md` | mi-10 | Phase 67 Task 314: the account is read again and the create sent once more, into the nearest empty cell; closes with the task's acceptance. |
 | `Issues_Phase_65.md` | mi-11 | Phase 67 Task 314: the right end fades too; closes with the task's acceptance. |
 | `Issues_Phase_61.md` | mi-11 | Closed as it is (user, 2026-12-25). |
-| `Issues_Phase_55.md` | mi-4 | Phase 67 Task 310: the unused Node urgency hook is gone; closes with the task's acceptance. |
-| `Issues_Phase_55.md` | mi-7 | Phase 67 Task 310: the cards and the dot draw again at midnight, when a deadline passes and on the return to the tab; closes with the task's acceptance. |
-| `Issues_Phase_57.md` | mi-7 | Phase 67 Task 310: an all-day deadline is urgent by its day and past at the end of it; closes with the task's acceptance. |
+| `Issues_Phase_55.md` | mi-4 | Phase 67 Task 310: the unused Node urgency hook is gone; closed (user, 2026-12-26). |
+| `Issues_Phase_55.md` | mi-7 | Phase 67 Task 310: the cards and the dot draw again at midnight, when a deadline passes and on the return to the tab; closed (user, 2026-12-26). |
+| `Issues_Phase_57.md` | mi-7 | Phase 67 Task 310: an all-day deadline is urgent by its day and past at the end of it; closed (user, 2026-12-26). |
