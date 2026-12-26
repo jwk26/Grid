@@ -324,7 +324,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 313 acceptance, with the look and the words in the prepared window (WINDOW)
+- Next: Task 313 acceptance, with the look and the words in the prepared window (http://localhost:3067/grid/dd8acdad-069c-4da1-9bb5-9619ec5a26e8, viewport 1920×960, no forced state; 사이트맵 정리 is due in a week, later than 디자인)
 - Open: mi-15, mi-16, mi-17 and mi-19 (fixed here, seen in the browser), mi-18 and mi-20 (proposed for other phases), mi-21 (Phase 68, user)
 
 ### Log
