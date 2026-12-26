@@ -50,7 +50,7 @@ vi.mock("@/hooks/use-grid-actions", () => ({
   useGridActions: () => ({ createNode: create, createBit: create, moveToTrash: vi.fn(), getGridOccupancy: () => Promise.resolve(occupied.cells) }),
 }));
 vi.mock("@/hooks/use-dnd", () => ({
-  useDnd: () => ({ activeItem: null, pendingNodeMove: move.pending, pendingAncestorMove: null, sensors: [] }),
+  useDnd: () => ({ activeItem: null, pendingMove: move.pending, sensors: [] }),
 }));
 vi.mock("@/components/layout/sidebar", () => ({ Sidebar: () => null }));
 
@@ -209,7 +209,7 @@ it("a move's question gives the focus back only when nothing else has it", async
     rerender(<GridRuntime><Page /></GridRuntime>);
   };
   const settle = () => act(() => new Promise((done) => setTimeout(done, 20)));
-  const question = { targetNodeTitle: "Target", itemTitle: "Card" };
+  const question = { card: { id: "card", type: "bit" }, title: "Card", into: { id: "target", title: "Target" } };
   ask(question);
   ask(null);
   await settle();

@@ -557,10 +557,8 @@ describe("GridRuntime", () => {
       handleDragOver: vi.fn(),
       handleConflictUpdateParent: vi.fn(),
       handleConflictKeepChild: vi.fn(),
-      handleNodeMoveConfirm: vi.fn(),
-      handleNodeMoveCancel: vi.fn(),
-      handleAncestorMoveConfirm: vi.fn(),
-      handleAncestorMoveCancel: vi.fn(),
+      handleMoveConfirm: vi.fn(),
+      handleMoveCancel: vi.fn(),
       activeItem: null,
       overTargetId: null,
       conflictState: {
@@ -571,8 +569,7 @@ describe("GridRuntime", () => {
         pendingChunkId: null,
         pendingTimestamp: null,
       },
-      pendingNodeMove: null,
-      pendingAncestorMove: null,
+      pendingMove: null,
     });
   });
 
@@ -643,8 +640,7 @@ describe("GridRuntime", () => {
       handleDragStart: vi.fn(),
       handleDragEnd: vi.fn(async () => item),
       handleDragOver: vi.fn(),
-      pendingNodeMove: null,
-      pendingAncestorMove: null,
+      pendingMove: null,
     });
     render(
       <GridRuntime>
@@ -1244,10 +1240,8 @@ describe("GridRuntime", () => {
       handleDragOver: vi.fn(),
       handleConflictUpdateParent: vi.fn(),
       handleConflictKeepChild: vi.fn(),
-      handleNodeMoveConfirm: vi.fn(),
-      handleNodeMoveCancel: vi.fn(),
-      handleAncestorMoveConfirm: vi.fn(),
-      handleAncestorMoveCancel: vi.fn(),
+      handleMoveConfirm: vi.fn(),
+      handleMoveCancel: vi.fn(),
       activeItem: {
         id: "bit-1",
         type: "bit",
@@ -1262,8 +1256,7 @@ describe("GridRuntime", () => {
         pendingChunkId: null,
         pendingTimestamp: null,
       },
-      pendingNodeMove: null,
-      pendingAncestorMove: null,
+      pendingMove: null,
     });
 
     render(
@@ -1282,8 +1275,8 @@ describe("GridRuntime", () => {
     useParamsMock.mockReturnValue({});
     useNodeMock.mockReturnValue(null);
 
-    const handleNodeMoveConfirm = vi.fn();
-    const handleNodeMoveCancel = vi.fn();
+    const handleMoveConfirm = vi.fn();
+    const handleMoveCancel = vi.fn();
 
     useDndMock.mockReturnValue({
       sensors: [],
@@ -1292,10 +1285,8 @@ describe("GridRuntime", () => {
       handleDragOver: vi.fn(),
       handleConflictUpdateParent: vi.fn(),
       handleConflictKeepChild: vi.fn(),
-      handleNodeMoveConfirm,
-      handleNodeMoveCancel,
-      handleAncestorMoveConfirm: vi.fn(),
-      handleAncestorMoveCancel: vi.fn(),
+      handleMoveConfirm,
+      handleMoveCancel,
       activeItem: null,
       overTargetId: null,
       conflictState: {
@@ -1306,14 +1297,7 @@ describe("GridRuntime", () => {
         pendingChunkId: null,
         pendingTimestamp: null,
       },
-      pendingNodeMove: {
-        itemId: "node-1",
-        itemType: "node",
-        itemTitle: "Roadmap",
-        targetNodeId: "node-2",
-        targetNodeTitle: "Q2",
-      },
-      pendingAncestorMove: null,
+      pendingMove: { card: { id: "node-1", type: "node" }, title: "Roadmap", into: { id: "node-2", title: "Q2" } },
     });
 
     render(
@@ -1322,21 +1306,20 @@ describe("GridRuntime", () => {
       </GridRuntime>,
     );
 
-    expect(screen.getByText("Move into 'Q2'?")).toBeInTheDocument();
-    expect(screen.getByText("'Roadmap' will be moved into this node.")).toBeInTheDocument();
+    expect(screen.getByText("Move to 'Q2'?")).toBeInTheDocument();
+    expect(screen.getByText("'Roadmap' will be moved there.")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Move" }));
-    expect(handleNodeMoveConfirm).toHaveBeenCalledTimes(1);
+    expect(handleMoveConfirm).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(handleNodeMoveCancel).toHaveBeenCalledTimes(1);
+    expect(handleMoveCancel).toHaveBeenCalledTimes(1);
   });
 
-  it.each(["pendingNodeMove", "pendingAncestorMove"])("gives the focus to the Grid's stop when the moved card is gone: %s", async (pending) => {
+  it("gives the focus to the Grid's stop when the moved card is gone", async () => {
     const dnd = {
-      sensors: [], activeItem: null, handleDragStart: vi.fn(), handleDragEnd: vi.fn(), handleDragOver: vi.fn(), handleNodeMoveConfirm: vi.fn(),
-      handleNodeMoveCancel: vi.fn(), handleAncestorMoveConfirm: vi.fn(), handleAncestorMoveCancel: vi.fn(), pendingNodeMove: null, pendingAncestorMove: null,
-    };
+      sensors: [], activeItem: null, handleDragStart: vi.fn(), handleDragEnd: vi.fn(), handleDragOver: vi.fn(), handleMoveConfirm: vi.fn(),
+      handleMoveCancel: vi.fn(), pendingMove: null,    };
     const page = (card: boolean) => (
       <GridRuntime>
         {card ? <button type="button">card</button> : null}
@@ -1347,7 +1330,7 @@ describe("GridRuntime", () => {
     const { rerender } = render(page(true));
     act(() => screen.getByRole("button", { name: "card" }).focus());
     await act(async () => void (await dndContextProps.current?.onDragEnd?.({})));
-    useDndMock.mockReturnValue({ ...dnd, [pending]: { itemTitle: "A", targetNodeTitle: "B" } });
+    useDndMock.mockReturnValue({ ...dnd, pendingMove: { card: { id: "a", type: "bit" }, title: "A", into: { id: "b", title: "B" } } });
     rerender(page(true));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     rerender(page(false));
@@ -2211,25 +2194,20 @@ describe("GridRuntime", () => {
 
       it("closes both move confirmations through their cancel handlers so the drag rolls back", () => {
         const cancelNode = vi.fn();
-        const cancelAncestor = vi.fn();
         useDndMock.mockReturnValue({
           sensors: [],
           activeItem: null,
           handleDragStart: vi.fn(),
           handleDragEnd: vi.fn(),
           handleDragOver: vi.fn(),
-          handleNodeMoveConfirm: vi.fn(),
-          handleNodeMoveCancel: cancelNode,
-          handleAncestorMoveConfirm: vi.fn(),
-          handleAncestorMoveCancel: cancelAncestor,
-          pendingNodeMove: { itemTitle: "A", targetNodeTitle: "B" },
-          pendingAncestorMove: { itemTitle: "C", targetNodeTitle: "D" },
+          handleMoveConfirm: vi.fn(),
+          handleMoveCancel: cancelNode,
+          pendingMove: { card: { id: "a", type: "bit" }, title: "A", into: { id: "b", title: "B" } },
         });
         const { rerender } = renderRuntime();
         expect(cancelNode).not.toHaveBeenCalled();
         flip(rerender);
         expect(cancelNode).toHaveBeenCalled();
-        expect(cancelAncestor).toHaveBeenCalled();
       });
     });
 

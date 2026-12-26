@@ -127,3 +127,57 @@ describe("GridMouseSensor", () => {
     expect(activate({ button: 0, ctrlKey: true })).toBe(true);
   });
 });
+
+describe("GridMouseSensor, cancelled", () => {
+  const mouse = (type: string, target: EventTarget, x = 0) =>
+    target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: 0, detail: 1 }));
+
+  function drag(moveTo: number) {
+    const calls = { onStart: vi.fn(), onMove: vi.fn(), onEnd: vi.fn(), onCancel: vi.fn(), onAbort: vi.fn(), onPending: vi.fn() };
+    new GridMouseSensor({
+      active: "a",
+      activeNode: {},
+      event: new MouseEvent("mousedown", { clientX: 0, clientY: 0 }),
+      context: { current: {} },
+      options: { activationConstraint: { distance: 8 } },
+      ...calls,
+    } as never);
+    const clicks = vi.fn();
+    card.addEventListener("click", clicks);
+    mouse("mousemove", document, moveTo);
+    document.dispatchEvent(new KeyboardEvent("keydown", { code: "Escape" }));
+    expect(calls.onCancel).toHaveBeenCalledOnce();
+    // The button is held on, longer than the library itself stops clicks.
+    vi.advanceTimersByTime(400);
+    return clicks;
+  }
+
+  it("leaves no click behind for the card under the pointer, and takes the next one again", () => {
+    const clicks = drag(20);
+    mouse("pointerup", card);
+    mouse("click", card);
+    expect(clicks).not.toHaveBeenCalled();
+    mouse("click", card);
+    expect(clicks).toHaveBeenCalledOnce();
+  });
+
+  it("takes the next real click when the release brought none, heard or not", () => {
+    const released = drag(20);
+    mouse("pointerup", document.body);
+    vi.advanceTimersByTime(60);
+    mouse("click", card);
+    expect(released).toHaveBeenCalledOnce();
+
+    const unheard = drag(20);
+    mouse("pointerdown", card);
+    mouse("click", card);
+    expect(unheard).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the click of a press that never became a drag", () => {
+    const clicks = drag(3);
+    mouse("pointerup", card);
+    mouse("click", card);
+    expect(clicks).toHaveBeenCalledOnce();
+  });
+});

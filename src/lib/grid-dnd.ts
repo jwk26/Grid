@@ -1,4 +1,4 @@
-import { closestCenter, pointerWithin, type CollisionDetection, type KeyboardCoordinateGetter, type UniqueIdentifier } from "@dnd-kit/core";
+import { closestCenter, pointerWithin, type CollisionDetection, type KeyboardCoordinateGetter } from "@dnd-kit/core";
 import { isArrowKey, stepCell } from "@/lib/utils/grid-roving";
 
 export type GridDropData =
@@ -124,19 +124,6 @@ function firstCellOf({ collisionRect, droppableContainers, droppableRects }: Rec
 const cellUnder = (args: Rects) =>
   closestCenter({ ...args, collisionRect: firstCellOf(args), pointerCoordinates: null }).filter(({ id }) => String(id).startsWith("grid-cell:"));
 
-/** The Node whose card stands in a cell, other than the one being dragged. */
-function nodeInCell({ active, droppableContainers, droppableRects }: Rects, cellId: UniqueIdentifier) {
-  const cell = droppableRects.get(cellId);
-  const own = getGridNodeDropId(String(active.data.current?.id));
-  return droppableContainers.find(({ id }) => {
-    const rect = String(id).startsWith("grid-node-drop:") && id !== own ? droppableRects.get(id) : undefined;
-    if (!cell || !rect) return false;
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-    return x > cell.left && x < cell.right && y > cell.top && y < cell.bottom;
-  });
-}
-
 /**
  * The arrows of a keyboard drag on a Grid (SPEC §Item menus and Grid keyboard, "Keyboard drag"): one
  * press takes the card one cell on and it stays at the edges. Where there are no cells, as on the
@@ -158,20 +145,20 @@ export const gridKeyboardCoordinates: KeyboardCoordinateGetter = (event, { curre
   return { x: currentCoordinates.x + to.left - from.left, y: currentCoordinates.y + to.top - from.top };
 };
 
+/**
+ * What a drag on a Grid is over: by pointer the delete target, a segment of the path or a project under it, else,
+ * and always by key, the cell under the card's first cell. What the drop does there, a project that stands in that
+ * cell included, `dropAnswer` tells.
+ */
 export const gridCollisionDetection: CollisionDetection = (args) => {
-  // A drag by keyboard has no pointer: the cell decides, and a Node in it takes the drop as it does by mouse.
-  if (args.pointerCoordinates === null) {
-    const [cell] = cellUnder(args);
-    const node = cell && nodeInCell(args, cell.id);
-    return node ? [{ id: node.id, data: { droppableContainer: node } }] : cell ? [cell] : [];
-  }
+  if (args.pointerCoordinates === null) return cellUnder(args).slice(0, 1);
 
+  const own = getGridNodeDropId(String(args.active?.data.current?.id));
   const pointerCandidates = pointerWithin(args).filter(
-    (candidate) =>
-      typeof candidate.id === "string" &&
-      (candidate.id.startsWith("grid-node-drop:") ||
-        isGridBreadcrumbDropId(candidate.id) ||
-        candidate.id === "grid-delete-drop"),
+    ({ id }) =>
+      typeof id === "string" &&
+      // The card's own place is a cell like any other.
+      ((id.startsWith("grid-node-drop:") && id !== own) || isGridBreadcrumbDropId(id) || id === getGridDeleteDropId()),
   );
 
   if (pointerCandidates.length > 0) {

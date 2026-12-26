@@ -17,6 +17,7 @@ import { getGridCellDropId, getGridNodeDropId, isGridBreadcrumbDropId } from "@/
 import { useAgingInputs } from "@/hooks/use-aging-inputs";
 import type { StepCount } from "@/hooks/use-card-counts";
 import { useCardSpans } from "@/hooks/use-card-spans";
+import { useDropAnswer } from "@/hooks/use-drop-answer";
 import { useGridCards } from "@/hooks/use-grid-cards";
 import { useGridOpening } from "@/hooks/use-grid-opening";
 import { useNow } from "@/hooks/use-now";
@@ -296,11 +297,8 @@ export function GridView({
   // The cards that a Grid opens with do not move; one that comes later grows in.
   const initial = isOpened ? "initial" : false;
   const { active, over } = useDndContext();
-  // A Bit over Home is refused, so the grid is not marked for it either.
-  const bitOverHome =
-    (active?.data?.current as { type?: string } | undefined)?.type === "bit" &&
-    (over?.data?.current as { targetNodeId?: string | null } | undefined)?.targetNodeId === null;
-  const isOverBreadcrumb = isGridBreadcrumbDropId(over?.id) && !bitOverHome;
+  // Over a segment that takes the card, which turns translucent there.
+  const isOverBreadcrumb = useDropAnswer()?.kind === "into" && isGridBreadcrumbDropId(over?.id);
   const itemsByPosition = new Map<string, GridItem>();
 
   for (const item of nodes) {

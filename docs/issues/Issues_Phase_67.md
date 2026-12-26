@@ -321,9 +321,9 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 ## Task 313 — Moving a card
 
 ### Current state
-- Status: In Progress
-- Next: stage 1, the one answer: failing tests first
-- Open: mi-15, mi-16 and mi-17 (fixed here)
+- Status: Awaiting User Decision
+- Next: the user's answer on a task due later than the project it is dropped on, then stage 2, the signals
+- Open: mi-15 and mi-16 (fixed here), mi-17 (fixed in stage 1, to be seen in a browser), mi-18 (proposed for other phases), mi-19
 
 ### Log
 - Work plan:
@@ -356,3 +356,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - mi-18 [Open, proposed for the phases of the Ideas page and the task window] (low, older, by reading): a click can follow a drag cancelled by `Esc` there too — cause: both use the library's plain sensors — fix: as mi-17.
 - Decision: go-ahead on the work plan, and the three refusal toasts of a move (full, into itself, too deep) in the device language in place of "today's words" (user, 2026-12-26).
 - Decision: the diff approved. The words of the refusals start from settled ones: a full Grid from 빈 칸이 없어요 (메뉴-14), too deep from 이미 가장 깊은 층이에요 (공통-34) (user, 2026-12-26). For the stage: a project with projects inside can be too deep for a target that is not itself the deepest level, where 공통-34 alone would not be true.
+- Stage 1 is built: `dropAnswer` for the drop, the path and what stage 2 draws; the three refusals ask nothing; 이동 asks again; mi-17. Nothing of it was seen in a browser: stage 2 looks at it.
+- Review (stage 1; by code and tests, the database was off): 1 "a task whose deadline is later than the project's is still asked about, then fails" (medium, fix now; the failure is older) → mi-19; 2 three writes of the drop without a test (medium, fix now) → fixed; 3 nothing checked that the answer reaches the app (medium, fix now) → fixed, with the real drag; both checked by breaking the code. Notes (all low) → fixed: an item trashed during a drag got a date on the Calendar; a false failure when another tab had moved the card there already. For stage 3: "the full-Grid toast lost its counted form". For the Checkpoint: "the 'into itself' toast is almost unreachable"; "a touch drag cancelled by `Esc` can still leave a click" (older, by reading).
+- mi-19 [Open] (medium, older): a task due later than the project it is dropped on is asked about, goes, and comes back without a reason — cause: the server refuses such a move (`deadline_exceeds_parent`), and neither SPEC's refusals nor `dropAnswer` name it; a project is not checked by a move (SCHEMA Hook 2) — fix: as the user decides.
+- Question (user): what such a drop does. A (recommended): it can go in; after 이동 the deadline question of the edit window asks, and 상위 마감일 늦추기 moves the task and the project's deadline in one call; 취소 leaves both. It is what the edit window does for the same move, at the cost of a second question, only in this case. B: it is refused like a full Grid, with a toast that names the reason; simpler, but the user has to change a date first.

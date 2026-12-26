@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useBreadcrumbReveal, useEscapeOrder } from "@/hooks/use-breadcrumb-reveal";
 import { useDnd } from "@/hooks/use-dnd";
+import { DropAnswerProvider, useDropFacts } from "@/hooks/use-drop-answer";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { useGridActions } from "@/hooks/use-grid-actions";
 import { isNodeAvailable, useRoutedNode } from "@/hooks/use-node";
@@ -99,14 +100,12 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     handleDragEnd,
     handleDragOver,
     handleDragStart,
-    handleNodeMoveCancel,
-    handleNodeMoveConfirm,
-    handleAncestorMoveConfirm,
-    handleAncestorMoveCancel,
-    pendingNodeMove,
-    pendingAncestorMove,
+    handleMoveCancel,
+    handleMoveConfirm,
+    pendingMove,
     sensors,
   } = useDnd();
+  const dropFacts = useDropFacts(activeItem !== null);
   const { moveToTrash } = useGridActions();
   const openCreateDialog = useQuickCaptureStore((state) => state.openCreateDialog);
   const [breadcrumbHeld, setBreadcrumbHeld] = useState(false);
@@ -190,18 +189,16 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     };
   }, [reveal.phase, setToastBreadcrumbBottom, nodeId, showsBreadcrumb]);
 
-  // When the screen appears, the `+` surface and the move confirmations close: no write starts from it
+  // When the screen appears, the `+` surface and the move confirmation close: no write starts from it
   // (ST16, ST30, ST38); the create window's host closes its own. Not `closeAll`, which would also close
   // the idea window; that one writes to the Inbox and stays.
   useEffect(() => {
     if (unavailable && activeOverlay === "entry") setActiveOverlay(null);
   }, [unavailable, activeOverlay, setActiveOverlay]);
-  // Move confirmations close through their cancel handlers so the drag state rolls back.
+  // The move confirmation closes through its cancel handler so the drag state rolls back.
   useEffect(() => {
-    if (!unavailable) return;
-    if (pendingNodeMove !== null) handleNodeMoveCancel();
-    if (pendingAncestorMove !== null) handleAncestorMoveCancel();
-  }, [unavailable, pendingNodeMove, pendingAncestorMove, handleNodeMoveCancel, handleAncestorMoveCancel]);
+    if (unavailable && pendingMove !== null) handleMoveCancel();
+  }, [unavailable, pendingMove, handleMoveCancel]);
 
   // A confirmed move takes the card away while its question is still open, so what had the focus may be gone.
   function returnToGrid(event: Event) {
@@ -242,6 +239,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
         sensors={sensors}
         autoScroll={false}
       >
+        <DropAnswerProvider card={activeItem && activeItem.type !== "chunk" ? { id: activeItem.id, type: activeItem.type } : null} facts={dropFacts}>
         <div className="flex h-screen overflow-hidden bg-background">
           <Sidebar
             onAddClick={() =>
@@ -307,76 +305,23 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
               </div>
             </AddFlowProvider>
             <Dialog
-              open={pendingNodeMove !== null}
+              open={pendingMove !== null}
               onOpenChange={(open) => {
                 if (!open) {
-                  handleNodeMoveCancel();
+                  handleMoveCancel();
                 }
               }}
             >
               <DialogContent onCloseAutoFocus={returnToGrid} showCloseButton={false}>
                 <DialogHeader>
-                  <DialogTitle>
-                    {pendingNodeMove
-                      ? `Move into '${pendingNodeMove.targetNodeTitle}'?`
-                      : "Move item?"}
-                  </DialogTitle>
+                  <DialogTitle>{pendingMove ? `Move to '${pendingMove.into.title ?? "Home"}'?` : "Move item?"}</DialogTitle>
                 </DialogHeader>
-                <p className="text-sm text-muted-foreground">
-                  {pendingNodeMove
-                    ? `'${pendingNodeMove.itemTitle}' will be moved into this node.`
-                    : ""}
-                </p>
+                <p className="text-sm text-muted-foreground">{pendingMove ? `'${pendingMove.title}' will be moved there.` : ""}</p>
                 <DialogFooter>
-                  <Button
-                    onClick={handleNodeMoveCancel}
-                    type="button"
-                    variant="normal"
-                  >
+                  <Button onClick={handleMoveCancel} type="button" variant="normal">
                     Cancel
                   </Button>
-                  <Button
-                    onClick={() => void handleNodeMoveConfirm()}
-                    type="button"
-                  >
-                    Move
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-            <Dialog
-              open={pendingAncestorMove !== null}
-              onOpenChange={(open) => {
-                if (!open) {
-                  handleAncestorMoveCancel();
-                }
-              }}
-            >
-              <DialogContent onCloseAutoFocus={returnToGrid} showCloseButton={false}>
-                <DialogHeader>
-                  <DialogTitle>
-                    {pendingAncestorMove
-                      ? `Move to '${pendingAncestorMove.targetNodeTitle}'?`
-                      : "Move item?"}
-                  </DialogTitle>
-                </DialogHeader>
-                <p className="text-sm text-muted-foreground">
-                  {pendingAncestorMove
-                    ? `'${pendingAncestorMove.itemTitle}' will be moved to this location.`
-                    : ""}
-                </p>
-                <DialogFooter>
-                  <Button
-                    onClick={handleAncestorMoveCancel}
-                    type="button"
-                    variant="normal"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    onClick={() => void handleAncestorMoveConfirm()}
-                    type="button"
-                  >
+                  <Button onClick={() => void handleMoveConfirm()} type="button">
                     Move
                   </Button>
                 </DialogFooter>
@@ -384,6 +329,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
             </Dialog>
         </main>
       </div>
+        </DropAnswerProvider>
       </DndContext>
   );
 }

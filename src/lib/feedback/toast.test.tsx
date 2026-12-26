@@ -125,11 +125,11 @@ describe("showToast bursts", () => {
   });
 
   it("shows the latest single text for a key with no counted form", () => {
-    showToast(toastCopy.moveIntoDescendant, "A");
-    showToast(toastCopy.moveIntoDescendant, "B");
+    showToast(toastCopy.restoreBlocked, "A");
+    showToast(toastCopy.restoreBlocked, "B");
 
     expect(new Set(sonner.calls.map((call) => call.options.id)).size).toBe(1);
-    expect(last().text).toBe("Couldn't move “B” into a Node inside it.");
+    expect(last().text).toBe("Couldn't restore “B”. Its Grid has no empty cell.");
   });
 
   it("never merges rows of different keys or tones", () => {

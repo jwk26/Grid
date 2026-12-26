@@ -23,7 +23,7 @@ import { useInbox } from "@/hooks/use-inbox";
 import { useOpenIdea } from "@/hooks/use-open-idea";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { pickCopy } from "@/lib/copy/resource";
-import { CREATE_TOAST_COPY, createToastRows, TOAST_PART_COPY, toastCopy, trashToastRows, TRASH_TOAST_COPY, type ToastRow, type ToastRowGlyph, type ToastTone } from "@/lib/copy/feedback";
+import { CREATE_TOAST_COPY, createToastRows, TOAST_PART_COPY, moveToastRows, toastCopy, trashToastRows, TRASH_TOAST_COPY, type ToastRow, type ToastRowGlyph, type ToastTone } from "@/lib/copy/feedback";
 import {
   closeToast,
   replaceToast,
@@ -263,7 +263,7 @@ const RAISE: { label: string; raise: (language: Language) => void }[] = [
   {
     label: "stack: narrow over wide",
     raise: (language) => {
-      showToastIn(language, toastCopy.targetGridFull, "Collect last year's numbers and draft the plan", "Site renewal");
+      showToastIn(language, moveToastRows(language).full, "Collect last year's numbers and draft the plan", "Site renewal");
       raiseUndo(language, "many");
       raiseUndo(language, "one");
     },
@@ -291,7 +291,7 @@ const RAISE: { label: string; raise: (language: Language) => void }[] = [
     label: "three, mixed length",
     raise: (language) => {
       showToastIn(language, toastCopy.restoreSucceeded, "Event page");
-      showToastIn(language, toastCopy.targetGridFull, "Collect last year's numbers and draft the plan", "Site renewal");
+      showToastIn(language, moveToastRows(language).full, "Collect last year's numbers and draft the plan", "Site renewal");
       showToastIn(language, toastCopy.offlineWrite);
     },
   },

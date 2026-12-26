@@ -1,4 +1,5 @@
-import { KeyboardSensor, MouseSensor, TouchSensor, type KeyboardSensorOptions, type SensorProps, type TouchSensorOptions } from "@dnd-kit/core";
+import { KeyboardSensor, MouseSensor, TouchSensor, type KeyboardSensorOptions, type MouseSensorOptions, type SensorProps, type TouchSensorOptions } from "@dnd-kit/core";
+import { swallowNextClick } from "@/lib/press";
 
 // The Grid's drag sensors (SPEC §Item menus and Grid keyboard, "Touch"; Phase 60, Task 287). A press
 // is shared by the drag and the item menu, so the sensor decides once which of the two it was.
@@ -68,8 +69,26 @@ export class HoldTouchSensor extends TouchSensor {
 // On a Mac a Ctrl+click is a right-click; elsewhere it is an ordinary press.
 const opensMenu = ({ ctrlKey }: MouseEvent) => ctrlKey && /mac/i.test(navigator.platform);
 
-/** The mouse drag, which a press that opens the menu never starts. */
+/**
+ * The mouse drag, which a press that opens the menu never starts. Cancelled while the button is held, it leaves no
+ * click behind: that would open the card under the pointer, or complete the task whose circle was pressed.
+ */
 export class GridMouseSensor extends MouseSensor {
+  constructor(props: SensorProps<MouseSensorOptions>) {
+    let lifted = false;
+    super({
+      ...props,
+      onStart: (coordinates) => {
+        lifted = true;
+        props.onStart(coordinates);
+      },
+      onCancel: () => {
+        if (lifted) swallowNextClick();
+        props.onCancel();
+      },
+    });
+  }
+
   static activators = MouseSensor.activators.map(({ eventName, handler }) => ({
     eventName,
     handler: ((event, options) => !opensMenu(event.nativeEvent) && handler(event, options)) as typeof handler,
