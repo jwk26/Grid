@@ -37,7 +37,7 @@ vi.mock("@/hooks/use-grid-actions", () => ({
   useGridActions: () => ({ createNode: create, createBit: create, getGridOccupancy: () => Promise.resolve(new Set()) }),
 }));
 vi.mock("motion/react", () => ({ motion: { aside: "div" }, AnimatePresence: ({ children }: { children: ReactNode }) => children }));
-vi.mock("@dnd-kit/core", () => ({ DndContext: ({ children }: { children: ReactNode }) => children, closestCorners: () => null }));
+vi.mock("@dnd-kit/core", () => ({ DndContext: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/hooks/use-dnd", () => ({ useDnd: () => ({ conflictState: { open: false }, overTargetId: null, sensors: [] }) }));
 vi.mock("@/components/calendar/items-pool", () => ({ ItemsPool: () => null }));
 vi.mock("@/components/calendar/node-pool", () => ({ NodePool: () => null }));

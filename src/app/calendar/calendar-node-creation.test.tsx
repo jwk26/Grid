@@ -41,7 +41,6 @@ vi.mock("motion/react", () => ({
 
 vi.mock("@dnd-kit/core", () => ({
   DndContext: ({ children }: { children: ReactNode }) => children,
-  closestCorners: () => null,
 }));
 
 vi.mock("@/hooks/use-dnd", () => ({

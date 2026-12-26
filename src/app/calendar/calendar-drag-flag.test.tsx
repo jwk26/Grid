@@ -35,7 +35,6 @@ vi.mock("@dnd-kit/core", () => ({
     dndHandlers.onDragCancel = props.onDragCancel;
     return props.children;
   },
-  closestCorners: () => null,
 }));
 vi.mock("@/hooks/use-dnd", () => ({
   useDnd: () => ({

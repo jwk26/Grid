@@ -46,7 +46,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 ### Current state
 - Status: Accepted
 - Next: Task 310
-- Open: mi-9 (before the phase closes)
+- Open: none
 
 ### Log
 - Work plan:
@@ -93,7 +93,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Review (the drop target): 1 a day scrolled out of sight in a window under about 1088px still took a drop beside every target (medium, a date changed, fix now) → fixed: only what shows counts; 2 `Space` twice on a month tile that sticks out moved it to the next day (medium, a date changed, fix now) → fixed: a drop by key lands nowhere, since no key moves a card on the Calendar; this replaces "the one the card covers most" of the last question. Notes: the documents → fixed; pressing the part of a month tile that sticks out over the next day and letting go there lands on that day (by reading) → the row of mi-3; no test of the line in `layout.tsx` (low) → open.
 - Review (the fixes to the drop target): nothing to fix now; "One unaimed date change remains" (medium, low likelihood, older, by reading): a month tile pressed on the part that sticks out over the next day, in a window under about 1148px → question; no test of the line in `layout.tsx` (low) → open.
 - Question (2026-12-26): does mi-3 stay deferred although it can change a date? Recommended: yes. It needs a narrow window, a full day and a press on the part that sticks out, and its fix changes how the month looks, which the Calendar phase redraws; put first there.
-- mi-9 [Open] (low, tests): no test holds that the Calendar page uses `calendarCollisionDetection`: its tests replace dnd-kit with fakes that still name `closestCorners`, so they would pass if `src/app/calendar/layout.tsx` went back to it — fix: a test that fails then, before Phase 67 closes (user, 2026-12-26).
+- mi-9 [Closed, user, 2026-12-26, at the close] (low, tests): no test holds that the Calendar page uses `calendarCollisionDetection`: its tests replace dnd-kit with fakes that still name `closestCorners`, so they would pass if `src/app/calendar/layout.tsx` went back to it — fix: a test that fails then, before Phase 67 closes (user, 2026-12-26). Done: `calendar-drop-target.test.tsx` asks the rule that the page hands to dnd-kit; with `closestCorners` put back it fails (it got the Items pool, not Monday). The five fakes no longer name `closestCorners`.
 - Decision: Task 309 accepted; mi-3 stays with the Calendar phase, first there (user, 2026-12-26).
 
 ### Checkpoint
