@@ -1926,7 +1926,7 @@ Home project from the Calendar's pool and of its `×`, Korean and English, `main
 
 **Commit message:** `feat(deadline): a project on Home can have a deadline; comparison maps pick days by distance`.
 
-### Task 310: [ ] The rules of the new cards
+### Task 310: [x] The rules of the new cards
 
 **Files and actions:**
 - `src/lib/utils/urgency.ts`, `src/lib/constants.ts`, `src/types/index.ts` and tests: near, soon and
@@ -2144,7 +2144,7 @@ drags before and after, since they share the library's sensors; reduced motion; 
 
 **Commit message:** `feat(cards): a dragged card says where it goes, by pointer and by key`.
 
-### Task 314: [ ] What quick add and its toasts have left
+### Task 314: [x] What quick add and its toasts have left
 
 It leans on no other task of this phase, and on no look of the cards: it can run before, between or after them.
 With Task 312 it shares `use-create-item.ts`, with 311 and 312 `parts.css`: whichever comes second starts from the
@@ -2167,6 +2167,8 @@ other's commit, and of 312 and 314 the second one tests that NEW follows a creat
   a full Grid and an unknown outcome are told as today, and nothing is sent again after an unknown one (Phase 65
   mi-10).
 - `src/app/parts.css`: the field's fade at its right end while text lies beyond it (Phase 65 mi-11).
+- `src/components/feedback/app-toaster.tsx`, `src/app/globals.css` and tests: the toast stack is never folded, for every
+  toast and without an exception, a drag included (user, 2026-12-26).
 - `Issues_Deferred.md`: Phase 65 mi-6 and Phase 61 mi-11 closed as they are (user, 2026-12-25).
 - Copy: none new.
 

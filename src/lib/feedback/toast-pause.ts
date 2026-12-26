@@ -36,11 +36,6 @@ export function useToastPaused(): boolean {
   return useSyncExternalStore(subscribeToastPause, isToastPaused, () => false);
 }
 
-/** Whether focus is inside the stack, as the Toaster last reported it. */
-export function useToastFocusInside(): boolean {
-  return useSyncExternalStore(subscribeToastPause, () => pausedBy.has("focus"), () => false);
-}
-
 /** Forgets every pause (tests). */
 export function resetToastPause() {
   pausedBy.clear();

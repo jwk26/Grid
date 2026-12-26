@@ -1108,39 +1108,6 @@
   pointer-events: auto;
 }
 
-/* A folded stack is as wide as its front toast (Phase 57 mi-10, Task 285): the front one gives the
-   list its width, and the back ones' boxes fill it on the toast surface, so a wider or narrower back
-   toast shows an even edge. The part inside keeps its own width, since sonner measures there the
-   height the toast takes when the stack opens. */
-.toast-stack[data-sonner-toaster]:not(:has([data-expanded="true"])) {
-  width: max-content;
-}
-
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-expanded="false"][data-front="true"] {
-  position: relative;
-}
-
-/* sonner hides the back toasts' content in a folded stack only for its styled toasts; here the
-   back toasts take the front one's height and show no content, as the styled stack did. */
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-expanded="false"][data-front="false"] {
-  right: 0;
-  overflow: hidden;
-  background-color: hsl(var(--toast-surface));
-  border-radius: var(--toast-radius);
-}
-
-.toast-stack[data-sonner-toaster] [data-sonner-toast][data-expanded="false"][data-front="false"] [data-surface="toast"] > * {
-  opacity: 0;
-}
-
-/* Forced-colours mode drops the surface, which alone draws a back toast's edge. */
-@media (forced-colors: active) {
-  .toast-stack[data-sonner-toaster] [data-sonner-toast][data-expanded="false"][data-front="false"] {
-    outline: 1px solid CanvasText;
-    outline-offset: -1px;
-  }
-}
-
 /* A toast is in the Tab order; its ring is the parts' outline (DP-VIS-01 5), not sonner's shadow. */
 .toast-stack[data-sonner-toaster] [data-sonner-toast]:focus-visible {
   outline: var(--focus-ring-width) solid hsl(var(--ring));

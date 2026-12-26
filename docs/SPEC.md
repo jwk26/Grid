@@ -2896,8 +2896,9 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   included; only "되돌리는 중…" has none (user, 2026-12-22). The stack lies
   above every open window and menu and can be pressed there, and a press on it
   closes none of them; under a blocking full-window screen (the narrow-window
-  notice, the restoring screen, the deletion-grace dialog) it is inert. The look of a folded stack is
-  DESIGN_TOKENS' (Phase 57 mi-10).
+  notice, the restoring screen, the deletion-grace dialog) it is inert. The stack is never
+  folded: every toast in it shows its text and its buttons, without a pointer or the focus on it,
+  and during a drag too (user, 2026-12-26; from Phase 67, Task 314).
 - **Form** (F14): what did not happen, then what the screen shows now.
 - **Owner:** one shared toast helper (`src/lib/feedback/toast.tsx`) owns kinds,
   grouping and timing; every call site uses it. From Phase 57 (Task 282) it
