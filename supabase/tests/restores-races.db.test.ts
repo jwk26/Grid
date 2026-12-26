@@ -28,6 +28,19 @@ describe("an unarchive of 이사", () => {
     });
   }, 60_000);
 
+  it("against an archive of 집안일: it is archived with it again, or goes to Home", async () => {
+    await inWorld("rr-ux-1", { archived: true }, async ({ u, i, row }) => {
+      applied(await race(u, run("unarchive_node", i.move), run("archive_node", i.home), "archive_node"));
+      expect(await row("move")).toMatchObject({ parent_id: i.home, deleted_at: null, version: 3 });
+      expect((await row("move")).archived_at).toBe((await row("home")).archived_at);
+    });
+    await inWorld("rr-ux-2", { archived: true }, async ({ u, i, row }) => {
+      applied(await race(u, run("archive_node", i.home), run("unarchive_node", i.move), "unarchive_node"));
+      expect(await row("move")).toMatchObject({ ...HOME, version: 2 });
+      expect((await row("home")).archived_at).not.toBeNull();
+    });
+  }, 60_000);
+
   it("against a restore of 집안일: 이사 is on Home, or back inside it", async () => {
     await inWorld("rr-ur-1", { archived: true, trashed: true }, async ({ u, i, row }) => {
       applied(await race(u, run("unarchive_node", i.move), run("restore_node", i.home), "restore_node"));

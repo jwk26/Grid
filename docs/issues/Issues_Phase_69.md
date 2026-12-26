@@ -24,6 +24,9 @@ Unattended run (user, 2026-12-27): Task 320, then 321 (Phase 68)
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
+| 320 | mi-4: when something inside a project was undone first, the project's own 되돌리기 brings back the rest of what went with it | put a project inside another to Trash, then the outer one, and press 되돌리기 on the older toast first | revert the commit `fix(trash): …` of Task 320; the toast then closes and the rest stays in Trash |
+| 320 | The last three lines of that Undo (no toast after a sign-out or a second move to Trash) had no review of their own | `undoMove()` in `use-move-to-trash.ts` | the same commit |
+| 320 | Three sentences of SPEC and SCHEMA proposed, not written (Task 320, Log) | the ledger | leave them out |
 
 Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`): `git diff --check` pass; `pnpm test` 5268 passed (280 files); `pnpm lint` 0 errors, 4 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1469 passed (52 files; under the hold file, let go after it).
 
@@ -90,8 +93,8 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: Finish: the full gate, then the `expert` review
-- Open: mi-3
+- Next: the full gate on the last commit, then the checkpoint
+- Open: mi-3, mi-4
 
 ### Log
 - Decision: the user has looked at the prepared window of Task 315, so this phase may reset the local database again; every use goes on under the hold file (user, 2026-12-27).
@@ -123,3 +126,10 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`): `git diff --check` pass; `
 - At account size (481 projects, 2,500 tasks in one tree) a restore takes as long as before: about 1.4 seconds from the Archive, 1.7 from Trash.
 - mi-3 [Open]: the toast of a restore from the Archive that is refused since another tab had sent the item to Trash says "It's still in Archive" while the row leaves (low; seen in the browser; nothing is lost) — cause: one sentence for every refusal, as in mi-1 (a); until this task the call said `applied` and no toast came — fix: proposed for the Archive screen's phase, beside mi-1 (a). SPEC keeps today's toast (user, 2026-12-26).
 - Review (`expert`, stages 1 and 2 together): no Fix now; six low notes. Fixed: a task could be placed before a project on the same cell when that project came back by a time of its own, against Hook 11's "Nodes are placed before Bits"; every task is placed last now, with its case. `change-set.db.test.ts`, in the plan's file list, did not need a change: every restore goes through the change-set match in `restores.db.test.ts` and the made-up trees. The lost answer of a restore from the Archive, whose toast is untrue, is in PROMOTION_MAP §7, 8 already. The rest is in the Checkpoint. Its own run of 130 rounds of mixed calls in 6 accounts at once found no deadlock and nothing live where it must not be.
+- Review (`expert`, Finish): one Fix now, mi-4; four low notes. Fixed: the missing race, an unarchive of 이사 against an archive of 집안일 in both orders (`restores-races.db.test.ts`); level 2 to Home with 집안일 in the Archive, in both and deleted for good. It judges the deferral of mi-3 right. 60 rounds of mixed calls at once with `ensure_account()` among them, and the stage and placement suites, showed nothing against the rule.
+- mi-4 [Open: fixed as a proposal, the user decides]: 이사 is sent to Trash, then 집안일; 되돌리기 on the toast of 이사 first brings 집안일 back alone, by this task's own rule, and 되돌리기 on the toast of 집안일 then closes without a word while the rest of it is still in Trash (medium, uncommon; seen in the browser) — cause: `restore_node()` of a live project is applied with no write, and `use-move-to-trash.ts` takes that for a success — fix `[proposal]`: the Undo of a project then restores what is left in Trash of that very move, each topmost item by a call of its own; the first that fails ends it and the toast names that item. No SQL. Trade-off: several calls instead of one, so it can stop halfway, with a toast. The other way: a toast that only says so.
+- Proposed words, not written yet, for the user's approval: SPEC §Move to Trash and Undo, after "Undo is a restore of that item (…)": "When something inside a project was restored first, the project is back already, alone; its Undo then restores what is left in Trash of that move, each by a restore of its own (Phase 69)." SPEC §Trash and Archive Amendment, "Today's screens … need no change, but for the Archive's list": add "and the Undo of a project that something inside it has brought back". SCHEMA Hook 11: "Each Node that comes back brings the members of its own window" becomes "Each Node of the walk brings the members of its own window", since the code reads it so and the approved example is of the walk: a project archived 3.5 seconds before the one that came back only with the one above it stays in the Archive.
+- Review (`expert`, the fix to mi-4, first): two Fix now, both fixed: what is left was read only once, so that a part of the move could stay in Trash when another tab, or a late answer, had brought more of it back; a project sent to Trash again during the Undo came back.
+- Review (the fix, second): both are gone on screen. One Fix now: after a sign-out during those calls, or a second move of the project to Trash, a toast could still say that it came back in another cell (medium, very unlikely). Low notes in the Checkpoint.
+- Question to the user: the second review of the fixes still had a Fix now, where `/run-task` stops. Recommended, and built while the user is away `[proposal]`: the one check that the reviewer named, at the end of the Undo, with its two cases; it had no review of its own. Trade-off: a third review of three lines, against a fault that needs a sign-out within a second or two. The other way: leave mi-4 as Task 320's review found it and take the Undo to a task of its own.
+

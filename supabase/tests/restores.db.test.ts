@@ -436,18 +436,23 @@ describe("to Home, alone", () => {
     });
   });
 
-  it("from level 2; one archived on its own below it stays in the Archive on its new level", async () => {
+  it.each([...states, ["deleted for good", ["soft_delete_node", "hard_delete_node"]]] as const)("from level 2, 집안일 %s", async (_label, calls) => {
     await inScene(LEVEL2, async ({ go, wait, rows }) => {
       await go("archive_node", "move");
-      await wait(MINUTE);
-      await go("soft_delete_node", "home");
+      for (const c of calls) {
+        await wait(MINUTE);
+        await go(c, "home");
+      }
       await wait(MINUTE);
       const before = await rows();
       expect(written(await go("unarchive_node", "move"))).toEqual(["move", "quote"]);
       const after = await rows();
       expect(after.move).toMatchObject({ ...LIVE, parent_id: null, level: 0, x: 0, y: 0, version: up(before.move) });
-      for (const n of ["top", "home", "dishes"] as const) expect(after[n], n).toEqual(still(before[n]));
+      for (const n of ["top", "home", "dishes"] as const) expect(after[n], n).toEqual(before[n] && still(before[n]));
     });
+  });
+
+  it("one archived on its own below it stays in the Archive on its new level", async () => {
     await inScene(LEVEL1, async ({ go, wait, rows }) => {
       await go("archive_node", "room");
       await wait(MINUTE);
