@@ -1259,8 +1259,8 @@ export function useDnd(): {
    */
   async function moveOf({ card, title, into }: NonNullable<PendingMove>, agreed: Due | null, isOpen: () => boolean): Promise<(() => Promise<void>) | null> {
     const dataStore = await getDataStore();
-    // The server moves the project's deadline to the date it has for the task, which another device may have changed:
-    // read again, so that it is the one the question showed. Not read, it is not known, and nothing is sent.
+    // Another device may have changed the task's date: read again, so that a later one is asked about and not written
+    // over. Not read, it is not known, and nothing is sent.
     if (agreed) {
       const account = getSessionController().store;
       const epoch = account.getEpoch();
@@ -1304,8 +1304,11 @@ export function useDnd(): {
       });
       return null;
     }
-    const extendParent = isLaterThanParent(item, parent);
-    return () => dataStore.updateBit(card.id, { parentId: parent.id, ...cell }, extendParent ? { extendParent } : undefined);
+    if (!isLaterThanParent(item, parent)) return () => dataStore.updateBit(card.id, { parentId: parent.id, ...cell });
+    // With its date, never later than the one agreed to: the server can still hold a later one, when an edit shown here
+    // is refused after all.
+    const due = { deadline: item.deadline, deadlineAllDay: item.deadlineAllDay };
+    return () => dataStore.updateBit(card.id, { parentId: parent.id, ...cell, ...due }, { extendParent: true });
   }
 
   /** Answers a question once. It closes as the move is sent, not with its answer: 취소 could not take that back. */

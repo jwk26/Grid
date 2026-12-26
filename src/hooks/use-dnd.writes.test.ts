@@ -203,7 +203,7 @@ describe("a move that asks first", () => {
     expect(store.updateBit).toHaveBeenCalledTimes(1);
     // Sent, though not answered yet: there is nothing left to take back.
     expect(result.current.pendingMove).toBeNull();
-    expect(store.updateBit).toHaveBeenCalledWith("b1", { parentId: "t", x: 0, y: 0 }, undefined);
+    expect(store.updateBit).toHaveBeenCalledWith("b1", { parentId: "t", x: 0, y: 0 });
     act(() => result.current.handleMoveCancel());
     await ask(result, "b2", kind);
     await settle(() => answer());
@@ -246,7 +246,7 @@ describe("a move that asks first", () => {
       expect(result.current.pendingMove).toBeNull();
       expect(result.current.lateMove).toMatchObject({ id: "b1", title: "Task", item: due(18), parent: { title: "Target", ...due(15) } });
       await settle(() => void (result.current.handleMoveExtend(), result.current.handleMoveExtend()));
-      expect(store.updateBit.mock.calls).toEqual([["b1", { parentId: "t", x: 0, y: 0 }, { extendParent: true }]]);
+      expect(store.updateBit.mock.calls).toEqual([["b1", { parentId: "t", x: 0, y: 0, ...due(18) }, { extendParent: true }]]);
       expect(result.current.lateMove).toBeNull();
     });
 
@@ -282,7 +282,8 @@ describe("a move that asks first", () => {
       expect(result.current.lateMove).toMatchObject({ item: due(25) });
       account({ nodes: [NODES[0], { ...NODES[1], ...due(15) }], bits: [{ ...BITS[0], ...due(20) }] });
       await settle(() => void result.current.handleMoveExtend());
-      expect(store.updateBit.mock.calls).toEqual([["b1", { parentId: "t", x: 0, y: 0 }, { extendParent: true }]]);
+      // With the date it asked about: the server can hold another one, as after an edit of this tab that is refused.
+      expect(store.updateBit.mock.calls).toEqual([["b1", { parentId: "t", x: 0, y: 0, ...due(20) }, { extendParent: true }]]);
       expect(result.current.lateMove).toBeNull();
     });
 
@@ -328,7 +329,7 @@ describe("a move that asks first", () => {
       await settle(() => void result.current.handleMoveConfirm());
       account({ nodes: [NODES[0], { ...NODES[1], ...due(20) }], bits: [{ ...BITS[0], ...due(18) }] });
       await settle(() => void result.current.handleMoveExtend());
-      expect(store.updateBit.mock.calls).toEqual([["b1", { parentId: "t", x: 0, y: 0 }, undefined]]);
+      expect(store.updateBit.mock.calls).toEqual([["b1", { parentId: "t", x: 0, y: 0 }]]);
 
       store.updateBit.mockClear();
       late();

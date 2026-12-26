@@ -757,7 +757,9 @@ the deadline.
   window: 함께 조정 moves the task and the project's deadline in one call, 취소 leaves both as
   they were. The account is read again first, and when the task is due later by then than the
   question showed, it asks again with that date; when it cannot be read nothing is sent and a
-  toast says that the task stayed. It closes as the move is sent. Until Phase 67 such a move was sent and came back without a reason. A moved
+  toast says that the task stayed. The task's date as it was just read, never later than the one
+  shown, goes in the same call, so that both get that one, also when an earlier edit of the
+  task's date is refused meanwhile. It closes as the move is sent. Until Phase 67 such a move was sent and came back without a reason. A moved
   project is not held to the deadline of the new one (SCHEMA Hook 2).
 - **By keyboard** origin and target look the same, the card is lifted further aside so
   that the target can be seen, and a strip under it names the keys: ← ↑ ↓ → 옮기기 · Space
