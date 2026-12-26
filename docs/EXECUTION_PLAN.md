@@ -72,8 +72,8 @@ Execution plan mode: scaled
 > exception (user). See
 > [Visual Stage Bundle 4 — Phases 63–65](#visual-stage-bundle-4--phases-6365).
 > Bundle 5 (2026-12-25) is Phases 66 (Tasks 307–308, db lane: the deadlines inside
-> pulled in the same save, the demo seed) and 67 (Tasks 309–314, app lane: the cards),
-> side by side, then 68 (Tasks 315–318, app lane: the task window and the window that
+> pulled in the same save, the demo seed), closed on 2026-12-26, and 67 (Tasks 309–314,
+> app lane: the cards), side by side, then 68 (Tasks 315–318, app lane: the task window and the window that
 > pulls deadlines); three phases as the second exception (user). See
 > [Visual Stage Bundle 5 — Phases 66–68](#visual-stage-bundle-5--phases-6668).
 > **Phase 41 hotfix (2026-10-15):** Scratch Trash and post-Phase-34 Inbox
@@ -193,7 +193,7 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Visual stage bundle 2 | `COMPLETED` (2026-12-23) | Phase 60 (Tasks 285–290, app lane, no DB phase beside it) closed and archived (2026-12-23); no migration. |
 | Visual stage bundle 3 | `COMPLETED` (2026-12-24) | Phase 61 (Tasks 291–295, app lane; no migration) beside Phase 62 (Tasks 296–297, db lane), both closed and archived (2026-12-24). Bundle 4 follows. |
 | Visual stage bundle 4 | `COMPLETED` (2026-12-25) | Phase 63 (Tasks 298–299, db lane) and Phase 64 (Tasks 300–302 and 306, app lane) ran side by side, both closed and archived (2026-12-24); Phase 65 (Tasks 303–305, app lane), which waited for both, closed and archived (2026-12-25). Bundle 5 follows. |
-| Visual stage bundle 5 | Planned (2026-12-25) | Phase 66 (Tasks 307–308, db lane) and Phase 67 (Tasks 309–314, app lane) wait for nothing and run side by side; Phase 68 (Tasks 315–318, app lane) waits for both. |
+| Visual stage bundle 5 | Planned (2026-12-25) | Phase 66 (Tasks 307–308, db lane) and Phase 67 (Tasks 309–314, app lane) wait for nothing and run side by side; Phase 68 (Tasks 315–318, app lane) waits for both. Phase 66 closed and archived (2026-12-26). |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
 | Data foundations | `COMPLETED` | Tasks 101–105A and authoritative command Tasks 120–126 are accepted and recorded in their phase archives. |
@@ -299,7 +299,7 @@ Visual stage bundle 4, 63 and 64 side by side, then 65:
   →303→304→305  Phase 65 (app lane; after 63 and 64; completed 2026-12-25)
 
 Visual stage bundle 5, 66 and 67 side by side, then 68:
-  307, 308  Phase 66 (db lane; in either order, one at a time)
+  307, 308  Phase 66 (db lane; completed 2026-12-26)
   309→310→311→312→313, 314  Phase 67 (app lane; 314 at any point)
   →315→316→317→318  Phase 68 (app lane; after 66 and 67)
 
@@ -355,7 +355,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 63 | db | Completed | [Visual stage bundle 4: the parent's deadline in the same save](execution-plan/archive/phase-63.md) | 298–299 | Accepted and archived (2026-12-24); one migration on production at the close; mi-1 carried in `Issues_Deferred.md`. |
 | Phase 64 | app | Completed | [Visual stage bundle 4: a lint rule, project icons and colours, the idea window](execution-plan/archive/phase-64.md) | 300–302, 306 | Accepted and archived (2026-12-24); no migration; Phase 61 mi-14, Phase 60 mi-14 and mi-26 and ISSUE-16-02 closed, Phase 61 mi-5 and mi-6 for the idea window; mi-3 to mi-8 carried in `Issues_Deferred.md`. |
 | Phase 65 | app | Completed | [Visual stage bundle 4: the create and edit windows](execution-plan/archive/phase-65.md) | 303–305 | Accepted and archived (2026-12-25); no migration; Phase 3 Issue 5, Phase 55 mi-2 and mi-3, Phase 60 mi-35, Phase 61 mi-5 and mi-8 and Phase 64 mi-5 closed, Phase 60 mi-34 and Phase 61 mi-6 for these windows; mi-1, mi-4 to mi-11 and mi-14 carried in `Issues_Deferred.md`. |
-| Phase 66 | db | Planned | [Visual stage bundle 5: the deadlines inside pulled in the same save, the demo seed](#phase-66--deadlines-inside-pulled-in-the-same-save-the-demo-seed) | 307–308 | Waits for none; runs beside Phase 67. Two migrations on production at the close. |
+| Phase 66 | db | Completed | [Visual stage bundle 5: the deadlines inside pulled in the same save, the demo seed](execution-plan/archive/phase-66.md) | 307–308 | Accepted and archived (2026-12-26); two migrations on production at the close; Phase 62 mi-1 closed, Phase 63 mi-1 for `update_bit()`; mi-3 and mi-4 carried in `Issues_Deferred.md`. |
 | Phase 67 | app | Planned | [Visual stage bundle 5: the cards](#phase-67--cards) | 309–314 | Waits for none; runs beside Phase 66. No migration. |
 | Phase 68 | app | Planned | [Visual stage bundle 5: the task window and the pulling window](#phase-68--task-window-and-the-pulling-window) | 315–318 | Waits for Phases 66 and 67. No migration. |
 
@@ -1641,7 +1641,7 @@ too large for one phase.
 
 | Phase | Lane | Waits for |
 |---|---|---|
-| 66 | db | None. Runs beside Phase 67 |
+| 66 | db | None. Runs beside Phase 67. Closed (2026-12-26) |
 | 67 | app | None. Runs beside Phase 66 |
 | 68 | app | Phases 66 and 67, both closed and merged: it calls the store's new options (66) and uses the deadline marks, the tooltip of a cut title and the Grid's new cards behind the window (67) |
 | 59 (only if needed) | app | As written in its section: it exists only for an applying high or critical Next.js advisory, starts even while these are open and merges first; the open phases then take `main` |
@@ -1678,166 +1678,15 @@ too large for one phase.
   them, and the comparison counts do not hold them: each is compared by eye at its stage.
   Where an older scene of the board shows something else, the proposal wins.
 
-## Phase 66 — Deadlines inside pulled in the same save, the demo seed
+## Phase 66 — Completed / Archived
 
-DB lane, branch `phase-66/pull-deadlines`, beside Phase 67. A deadline moved earlier can
-take along what is later inside, in one call; the demo seed holds one archived project in
-place of two tasks archived on their own; a promoted task gets the default project icon. No
-screen changes, and the new option has no production caller until Phase 68.
-
-**Task order:** 307 and 308 share no function, migration or source file and wait only for
-the phase, so they run in either order, one at a time (one local database). Two tasks, no
-user visual judgment.
-
-### Shared rules for every Phase 66 task
-
-- **Gates:** the full CLAUDE.md gate, `pnpm test:db` and `pnpm check:edge` included, on
-  every task, under the hold file ("Lanes and phase waits").
-- **SQL:** the SQL function checklist (PLANNING_STANDARD §6), cross-account, concurrency and
-  change-set tests, refusal tests that send the refused request, and an `expert` review
-  before acceptance.
-- **Expand:** the code on `main`, open tabs and a rollback call these functions without the
-  new argument; every such call gives today's answer.
-- **Migrations:** each task writes its own, so that either can be accepted first; they apply
-  in the order of their numbers whichever came first.
-- **Production close** (CLAUDE.md §Workflow Production and Backup; the steps of the Phase 63
-  close): after the user's approval, between 00:00 and 16:30 UTC, early in that window: (1)
-  confirm that the previous 17:00 UTC run succeeded for every backup target and record the
-  kept date; (2) run `internal.dispatch_backups()` once and confirm every target; (3) the
-  migrations (`db push --skip-vault`), then the Security Advisor read (the functions keep
-  their class; no new result expected); (4) the merge. No Edge Function and no secret
-  changes. After the merge, a short check: signed in with the test items of the earlier
-  closes, a task's date and a project's title edited and a card moved; as a new guest, 집
-  구하기 in the Archive; no console error. The ledger records each step's time, counts and
-  result.
-
-### Task 307: [ ] The deadlines inside, pulled in one call
-
-**Files and actions:**
-- A new migration: `update_node()` and `update_bit()` by SCHEMA Hook 2, scenario 2, "One
-  write". Each body is taken from `pg_get_functiondef()` after a reset (`update_node()` was
-  last written in `20261050000000_extend_parent.sql`), changed, and created with `p_pull jsonb
-  default null` as its last argument after the old signature is dropped in the same
-  migration, so that a call by name with the old arguments finds one function; owner, revokes
-  and grants written again.
-  - The checks and writes for what is pulled stand once, in an `internal` function that no
-    client role can execute, for both callers.
-  - With `p_pull` the lock set is what SCHEMA says, Nodes, then Bits, then Chunks, each in one
-    statement by id; the ids that the statements return are what counts as locked, and a set
-    that changed lets its locks go before the next try (three tries, then `40001`).
-  - `update_bit()` takes the ids that its own lock statement returns, with and without
-    `p_pull` (its part of Phase 63 mi-1).
-- `supabase/tests/node-bit-writes.db.test.ts`, `update-node.db.test.ts`,
-  `chunk-writes.db.test.ts`, `change-set.db.test.ts`, `coverage.db.test.ts` and `helpers/`;
-  `src/lib/db/database.types.ts` (generated).
-- `src/lib/db/datastore.ts`, `schema.ts` (the client's check of the list, CLAUDE.md Rule 5),
-  `row-mapping.ts`, `supabase-calls.ts`, `supabase-store.ts`, `snapshot-store.ts` and
-  tests: `updateNode` and `updateBit` take what is pulled, by id with its new date and all-day
-  flag. The argument is sent only when the list is not empty. Everything shows at once and is
-  rolled back together.
-  - **Order of writes:** the store queues writes by one record (`nodes:<id>`); a write that
-    pulls waits for the earlier writes to every record it names, and later writes to those wait
-    for it.
-  - **An unknown outcome** is judged by the item's own row: `effectsKept` asks every shown row
-    to match today, and the server may have left an entry as it was. When the call changes
-    nothing on that row but pulls, the row's `version` decides.
-  - `updateChunk` takes `ReportOption` too, which it lacks, as `updateBit` got in Task 299: a
-    window that tells a refusal itself gets no toast beside it.
-  - The `GRID_FULL` branch of `ensureSystemNodes` goes (Phase 62 mi-1).
-
-**Dependencies:** this phase's lifecycle gate. Not on Task 308.
-
-**Authority:** SCHEMA Hook 2 (scenarios 1 and 2), Hooks 1, 3 and 12, Locks, Database
-Functions; SPEC Write feel; CLAUDE.md Rules 2, 6, 9 and 10; real-use DECISION "Visual stage
-bundle 5".
-
-**Visual reference:** none.
-
-**Observable acceptance:** in a project due on the 27th that holds a task due on the 22nd at
-15:00 with a step on the 20th, and a sub-project due on the 23rd with a task on the 21st, one
-`update_node()` for the 16th that names all five moves them, the task to 15:00 on the 16th,
-and returns every changed row; without the argument the same call moves the project alone, as
-today; a task finished in another tab meanwhile is left as it is and the rest is written; a
-value later than the new deadline is refused and nothing is written.
-
-**Verification:** the full gate; the database cases of PLANNING_STANDARD §5.2, Phase 66,
-written out here: for each of the two functions, `p_pull` left out, null and empty; an entry of
-each kind at each depth, from a Node on Home down to a Chunk; an entry that is finished,
-trashed, archived, moved out, early enough, deleted, inside another Node or another account's,
-each left as it is; an entry below a trashed or archived Node, and one that would be later than the
-record right above it as another tab left it, left as they are too; the deadline that another
-tab already set, with the entries written all the same; a value later than the new
-deadline, a repeated or malformed entry, `nodes` or `bits`
-sent to `update_bit()`, a call that leaves the item without a deadline, each refused with
-nothing written; all-day against timed on the same day, both ways; together with an extension of the
-parent, a new title and a move; every written row's version raised once and in `changes`, the
-`mtime` of the parents, a pulled Chunk leaving its Bit's status and version (the change-set
-test, proven once by leaving a row out); two pulls at once, a pull against a move, a trash, an
-archive, a Chunk edit and `restore_account()`, in both orders, with no deadlock beyond those
-that SCHEMA Locks names; the locks taken in the order that SCHEMA Locks says; that every call
-the deployed client makes, through the REST endpoint with its old arguments, answers as before,
-and that each name has one signature; that `anon` and `service_role` cannot execute them and no
-client role the internal one. Unit tests of the request sent with and without a list; of all
-rows shown and rolled back together; of a write to a pulled record sent before and after; of an
-unknown outcome kept, not kept and unsettled, one entry left out by the server among them, and one with the item's deadline unchanged; of a
-refetch that arrives while the write waits; of a malformed list stopped before it is sent; of
-`updateChunk` refused and offline with `report: false`; and the store on local Supabase
-(`supabase-store.db.test.ts`) for one pull of a project, one of a task and one refusal. The app
-on this branch opened once in the agent's isolated browser: a task's date, a project's edit, a
-step dropped on the Calendar and a card moved as before, no console error. An `expert` review of
-the SQL and of the store.
-
-**Commit message:** `feat(db): a project's or a task's earlier deadline can take along what is later inside`.
-
-### Task 308: [ ] The demo seed's archived project, and a promoted task's icon
-
-**Files and actions:**
-- A new migration:
-  - `internal.demo_seed()` without 예전 로고 시안 and 지난 분기 회고 노트, and with 집 구하기 as
-    SCHEMA Account preparation says. Its content is the board's (`grid-final-board@d32fc5f`,
-    `archive/default/read`: titles, steps, priorities, the order of its rows and its dates
-    relative to the day it was archived; everything finished), its icons names of the 37 and
-    its colours of the eight.
-  - `internal.copy_demo_seed()`, which places every Node on a free cell today: an archived
-    Node, and what is inside one, keeps the cell the seed gives it and takes none.
-  - `public.promote_bit_to_node()`: the new Node's icon is `Cells`; the Bits made from its
-    Chunks keep the task's icon.
-  - `internal.account_limit()`: a guest gets 110 Nodes and 320 Bits (100 and 300 today; user,
-    2026-12-26), since the archived project takes 5 Nodes and 13 Bits. Nothing else in it changes.
-- `supabase/tests/demo-seed.db.test.ts` (its counts and the rule about archived rows),
-  `promote-bit.db.test.ts`, and any suite that counts the seed's rows or tests a limit's number,
-  `node-bit-writes.db.test.ts` among them, which is Task 307's file too: the second task to run
-  starts from the other's commit. The seed test's own bounds (90 Nodes, 270 Bits) become 92 and
-  278, which keeps the room that was decided.
-- `scripts/dev-fixtures/board-data.js`, its header and test, where they name the two tasks; the
-  archived paths stay under `inactive`.
-
-**Dependencies:** this phase's lifecycle gate. Not on Task 307.
-
-**Authority:** SCHEMA Account preparation, Account limits, Hook 9, Hook 10, Hook 1; mockup DECISION "One cover,
-as real data"; real-use DECISION "Visual stage bundle 5"; CLAUDE.md Rule 10.
-
-**Visual reference:** none; the content of `grid-final-board@d32fc5f`,
-`#/archive/default/read`.
-
-**Observable acceptance:** a new guest's Archive holds 집 구하기 and what is inside it and
-nothing else; restoring it brings the whole project to Home on a free cell, finished as it was;
-no Grid of the demo changed; a guest made before keeps its two archived tasks; a task turned
-into a project shows the default icon and its steps as tasks inside, as before.
-
-**Verification:** the full gate; the database cases of PLANNING_STANDARD §5.2, Phase 66: a new
-guest's counts of each table; no Bit archived on its own; 집 구하기 with its 5 Nodes, 13 Bits and
-10 Chunks, every row under one `archived_at` and complete, levels and parents right; no cell
-taken by it, and none of its cells doubled when it is restored on a full and on an empty Home;
-its restore, its trash and its permanent delete; Hook 1 over the copied rows; a new guest's 18 more Nodes and 42 more Bits, the one after them
-refused, and a real account's limits unchanged;
-a second `ensure_account()` that adds nothing; a guest seeded before left alone; the seed's own
-functions executable by no client role; a promoted Bit's Node with `Cells`, with and without
-Chunks. The agent's isolated-browser check as a new guest: Home and three Grids as before, the
-Archive's rows, the restore, the launcher's search, which does not find what is archived; a
-promotion from a card and from the task window. An `expert` review of the SQL.
-
-**Commit message:** `feat(db): the demo archives a project, not two tasks, and a promoted task gets the default icon`.
+Pulled deadline and demo seed Tasks 307–308 are accepted (2026-12-26); their task
+contracts and completion-time scope are in
+[the Phase 66 archive](execution-plan/archive/phase-66.md). An earlier deadline of a
+project or a task can take along what is later inside, in the same call; the store has the
+option, and Phase 68 is its first caller. A new guest's demo holds one archived project,
+and a promoted task gets the default project icon. Two migrations reach production at the
+close (ledger, Close). Deferred: mi-3 and mi-4 (rows in `Issues_Deferred.md`).
 
 ## Phase 67 — Cards
 
@@ -2336,9 +2185,14 @@ create and edit windows before and after; the comparison tool on the 3 compariso
   typing. The chip's look stays.
 - `bit-detail-popup.tsx`: the window for the task's own deadline and its later steps, saved at once, after the question about
   the parent.
-- `src/hooks/use-node-actions.ts`, `use-bit-detail-actions.ts`: the store's `pull` option passed on;
+- `src/hooks/use-node-actions.ts`, `use-bit-detail-actions.ts`: the store's `pull` option passed on, in a call that always
+  names the item's deadline too (Phase 66 Task 307: what became of a lost answer is judged by it);
   `getChildDeadlineConflicts` goes with its last caller, in `src/lib/db/` too (a read; no method is added).
   `deadline-conflict-modal.tsx` stays for the Calendar.
+- `src/lib/db/supabase-store.ts`: a save that extends its parent waits on the parent's send chain too, so that it and a pull
+  of that parent reach the server in the order they were made (Phase 66 mi-3; user, 2026-12-26).
+- Known (Phase 66 close review): a task that another tab turned into a project meanwhile is a deleted entry for the call,
+  so the rest is written, the new project keeps its later date and nothing tells it.
 - Copy: 할일창-43 to 할일창-58, 공통-39, 공통-27.
 
 **Dependencies:** Task 316.
@@ -2544,16 +2398,16 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** bundle 5: Phase 66 (Task 307 or 308, db lane) and Phase 67 (Task 309, app lane), side by side, then Phase 68. After it comes PROMOTION_MAP phase 6 (sidebar, Favorites and Appearance), planned by its own `/craft-docs`. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
+- **Next planned implementation phase/task:** bundle 5: Phase 67 (app lane; Phase 66 beside it closed 2026-12-26), then Phase 68 (Task 315). After it comes PROMOTION_MAP phase 6 (sidebar, Favorites and Appearance), planned by its own `/craft-docs`. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
 - **Next unallocated numbers:** Phase 69 / Task 319. Phases 42–68 and
   Tasks 213–318 are allocated (Phase 59 and Task 276 conditional, not
   created; Task 273 removed);
   retired Phases 36–40 and Tasks 180–208 keep their numbers; none may be
   reused for another meaning.
-- Graph reconciliation: 179 accepted tasks (101–163 plus 105A, 166–172, 171A,
+- Graph reconciliation: 181 accepted tasks (101–163 plus 105A, 166–172, 171A,
   173–179 plus 176A and 179A, 209–212, 213–240 plus 238A, 241–244, 245–250
   plus 245A, 251–254, 255–259, 260–264, 265–266, 267–272, 274–275,
-  277–282, 283–284, 285–290, 291–306), thirty-five completed archives (Phases 23–31, 34, 35, 41–58, 60–65), two historical unaccepted transfer records
+  277–282, 283–284, 285–290, 291–308), thirty-six completed archives (Phases 23–31, 34, 35, 41–58, 60–66), two historical unaccepted transfer records
   (164/165), 29 retired tasks (180–208) in retired Phases 36–40, and two reserved
   phases (32–33).
 - This amendment and C05/C06/flow review are accepted under their exact-artifact

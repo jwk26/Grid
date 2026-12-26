@@ -1,5 +1,5 @@
 import type { Database } from "@/lib/db/database.types";
-import type { Bit, Chunk, Node, ScratchBreakdown, StagedCandidate } from "@/lib/db/schema";
+import type { Bit, Chunk, Node, PullInNode, ScratchBreakdown, StagedCandidate } from "@/lib/db/schema";
 
 // Typed snake_case <-> camelCase converters. Every field is mapped by hand against the
 // generated row types, so renaming a column breaks `pnpm typecheck` here (S33).
@@ -360,6 +360,26 @@ export function bitPatchToRow(patch: BitPatch): BitPatchRow {
     ["y", patch.y],
     ["past_deadline_dismissed", patch.pastDeadlineDismissed],
   ]);
+}
+
+type PulledItemRow = Pick<BitRow, "id" | "deadline" | "deadline_all_day">;
+type PulledChunkRow = Pick<ChunkRow, "id" | "time" | "time_all_day">;
+export type PullRow = { nodes?: PulledItemRow[]; bits?: PulledItemRow[]; chunks?: PulledChunkRow[] };
+// `p_pull`: only the kinds that name something, and undefined when none does.
+export function pullToRow(pull: PullInNode | undefined): PullRow | undefined {
+  const items = (entries: PullInNode["bits"]) =>
+    entries?.length
+      ? entries.map((entry): PulledItemRow => ({ id: entry.id, deadline: entry.deadline, deadline_all_day: entry.deadlineAllDay }))
+      : undefined;
+  const chunks = pull?.chunks?.length
+    ? pull.chunks.map((entry): PulledChunkRow => ({ id: entry.id, time: entry.time, time_all_day: entry.timeAllDay }))
+    : undefined;
+  const row = pick<PullRow>([
+    ["nodes", items(pull?.nodes)],
+    ["bits", items(pull?.bits)],
+    ["chunks", chunks],
+  ]);
+  return Object.keys(row).length > 0 ? row : undefined;
 }
 
 export type ChunkCreateRow = Pick<ChunkRow, "title" | "parent_id" | "order"> &

@@ -191,6 +191,44 @@ describe("Supabase store: ordinary writes", () => {
     expect((await parentOf()).deadline).toBe(NOW + 7 * DAY);
   });
 
+  it("an earlier deadline takes along what is inside, in one request; a misfit is refused (Task 307)", async () => {
+    const [soon, later] = [NOW + DAY, NOW + 5 * DAY];
+    const project = await store.createNode(nodeData(15, { deadline: NOW + 9 * DAY }));
+    const inner = await store.createNode(nodeData(0, { parentId: project.id, level: 1, y: 3, deadline: later }));
+    const [task, other] = [
+      await store.createBit(bitData(inner.id, 0, { deadline: later })),
+      await store.createBit(bitData(project.id, 1, { deadline: later })),
+    ];
+    const step = await store.createChunk({ title: "S", description: "", time: later, timeAllDay: false, order: 0, parentId: task.id });
+    // Finished in another tab, which this snapshot does not know: left, and its present row comes back.
+    const { error } = await otherTab.rpc("update_bit", { p_id: other.id, p_changes: { status: "complete" } });
+    expect(error).toBeNull();
+    const at = { deadline: soon, deadlineAllDay: false };
+    await oneCall("updateNode", () =>
+      store.updateNode(project.id, at, {
+        pull: { nodes: [{ id: inner.id, ...at }], bits: [task, other].map(({ id }) => ({ id, ...at })), chunks: [{ id: step.id, time: soon, timeAllDay: false }] },
+      }),
+    );
+    for (const row of [await store.getNode(project.id), await store.getNode(inner.id), await store.getBit(task.id)]) {
+      expect(row).toMatchObject({ deadline: soon, version: 2 });
+    }
+    expect(await store.getBit(other.id)).toMatchObject({ deadline: later, status: "complete" });
+    expect((await store.getChunks(task.id))[0].time).toBe(soon);
+
+    const earlier = { deadline: soon - 60_000, deadlineAllDay: false };
+    await oneCall("updateBit", () =>
+      store.updateBit(task.id, earlier, { pull: { chunks: [{ id: step.id, time: soon - 60_000, timeAllDay: false }] } }),
+    );
+    expect((await store.getChunks(task.id))[0].time).toBe(soon - 60_000);
+
+    await oneCall("updateBit", () =>
+      expect(
+        store.updateBit(task.id, { deadline: soon - 120_000, deadlineAllDay: false }, { pull: { chunks: [{ id: step.id, time: soon, timeAllDay: false }] } }),
+      ).rejects.toMatchObject({ rejection: { code: "invalid_input" } }),
+    );
+    expect((await store.getBit(task.id))?.deadline).toBe(soon - 60_000);
+  });
+
   it("lifecycle: trash, restore, archive, unarchive, hard delete, Empty Trash, cleanup", async () => {
     const node = await store.createNode(nodeData(8));
     const bit = await store.createBit(bitData(node.id, 1));

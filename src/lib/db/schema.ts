@@ -215,3 +215,25 @@ export const createChunkSchema = chunkSchema.omit({
 
 export type Chunk = z.infer<typeof chunkSchema>;
 export type CreateChunk = z.infer<typeof createChunkSchema>;
+
+// --- What a deadline takes along (SCHEMA Hook 2, scenario 2) ---
+
+const pullList = <Entry extends z.ZodTypeAny>(entry: Entry) =>
+  z
+    .array(entry)
+    .refine((entries) => new Set(entries.map(({ id }) => (id as string).toLowerCase())).size === entries.length, {
+      message: "An id is named twice",
+    })
+    .optional();
+const pulledItemSchema = z.object({ id: idSchema, deadline: timestampSchema, deadlineAllDay: z.boolean() }).strict();
+const pulledChunkSchema = z.object({ id: idSchema, time: timestampSchema, timeAllDay: z.boolean() }).strict();
+
+// The shape only: whether an entry still fits the item's deadline is judged by the database, on the
+// rows as they are when it writes.
+export const pullInBitSchema = z.object({ chunks: pullList(pulledChunkSchema) }).strict();
+export const pullInNodeSchema = pullInBitSchema.extend({ nodes: pullList(pulledItemSchema), bits: pullList(pulledItemSchema) }).strict();
+
+/** What a Bit's deadline takes along: its Chunks, each with its new time. */
+export type PullInBit = z.infer<typeof pullInBitSchema>;
+/** What a Node's deadline takes along: Nodes, Bits and Chunks inside it, each with its new date. */
+export type PullInNode = z.infer<typeof pullInNodeSchema>;

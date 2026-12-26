@@ -55,6 +55,7 @@ import {
   chunkPatchToRow,
   nodeCreateToRow,
   nodeFromRow,
+  pullToRow,
 } from "@/lib/db/row-mapping";
 import type {
   AccountView,
@@ -72,12 +73,15 @@ import {
   createChunkSchema,
   createNodeSchema,
   favoritePositionSchema,
+  pullInBitSchema,
+  pullInNodeSchema,
   updateBitSchema,
   pendingOperationRecoverySchema,
   updateNodeSchema,
   type Bit,
   type Chunk,
   type Node,
+  type PullInNode,
   type ScratchBreakdown,
   type StagedCandidate,
 } from "@/lib/db/schema";
@@ -565,6 +569,63 @@ export function createSupabaseStore(
       }
     });
 
+  // What a write that pulls shows beside the item, and every record it names: the send chains it
+  // takes part in. A named Chunk's Bit is one of them, since a new order of its Chunks goes there.
+  const pullEffects = (pull: PullInNode): PendingEffect[] => [
+    ...(["nodes", "bits"] as const).flatMap((table) =>
+      (pull[table] ?? []).map(({ id, ...patch }): PendingEffect => ({ kind: "patch", table, id, patch })),
+    ),
+    ...(pull.chunks ?? []).map(({ id, ...patch }): PendingEffect => ({ kind: "patch", table: "chunks", id, patch })),
+  ];
+  const pullKeys = (pull: PullInNode): string[] => [
+    ...(pull.nodes ?? []).map(({ id }) => `nodes:${id}`),
+    ...(pull.bits ?? []).map(({ id }) => `bits:${id}`),
+    ...(pull.chunks ?? []).flatMap(({ id }) => {
+      const bitId = view().chunks.get(id)?.parentId;
+      return bitId ? [`chunks:${id}`, `bits:${bitId}`] : [`chunks:${id}`];
+    }),
+  ];
+
+  // Whether a call that pulled is on the server (SCHEMA Hook 2, "After an unknown outcome"): the
+  // item's own row holds what was sent, and nothing that the call named is left that it should have
+  // pulled, that is live, unfinished, inside the item and later than its new deadline. The entries
+  // are not asked to match, since the server leaves what another tab moved, finished or deleted.
+  // Accepted limit (user, 2026-12-26): an entry left because of the record right above it reads as
+  // not written.
+  const pullKept =
+    (table: "nodes" | "bits", id: string, own: readonly PendingEffect[], pull: PullInNode) =>
+    (current: AccountView): boolean => {
+      const { deadline, deadlineAllDay } = current[table].get(id) ?? { deadline: null, deadlineAllDay: false };
+      if (deadline === null || !effectsKept(own)(current)) return false;
+      const late = (at: number | null, allDay: boolean) => at !== null && isDeadlineAfter(at, allDay, deadline, deadlineAllDay);
+      // Up from a record's parent to the item, over live Nodes only.
+      const insideNode = (parentId: string | null): boolean => {
+        if (parentId === null) return false;
+        if (parentId === id) return true;
+        const parent = current.nodes.get(parentId);
+        return parent !== undefined && isActive(parent) && insideNode(parent.parentId);
+      };
+      const insideBit = (bitId: string): boolean => {
+        if (table === "bits") return bitId === id;
+        const bit = current.bits.get(bitId);
+        return bit !== undefined && isActive(bit) && insideNode(bit.parentId);
+      };
+      const left =
+        (pull.nodes ?? []).some((entry) => {
+          const node = current.nodes.get(entry.id);
+          return node !== undefined && isActive(node) && late(node.deadline, node.deadlineAllDay) && insideNode(node.parentId);
+        }) ||
+        (pull.bits ?? []).some((entry) => {
+          const bit = current.bits.get(entry.id);
+          return bit !== undefined && bit.status !== "complete" && late(bit.deadline, bit.deadlineAllDay) && insideBit(entry.id);
+        }) ||
+        (pull.chunks ?? []).some((entry) => {
+          const chunk = current.chunks.get(entry.id);
+          return chunk !== undefined && chunk.status !== "complete" && late(chunk.time, chunk.timeAllDay) && insideBit(chunk.parentId);
+        });
+      return !left;
+    };
+
   // A restore came back when its row is no longer in Trash.
   const restored = (table: "nodes" | "bits", id: string) => (current: AccountView): boolean =>
     current[table].get(id)?.deletedAt === null;
@@ -580,7 +641,7 @@ export function createSupabaseStore(
   // `isKept` gives a command with nothing shown its own verdict after an unknown outcome (a restore
   // or a promotion, Phase 60); a command without one throws at once.
   const send = async (
-    key: string,
+    key: string | readonly string[],
     call: (client: GriddoSupabaseClient) => Promise<Envelope>,
     about: Rejected,
     effects: readonly PendingEffect[] = [],
@@ -610,7 +671,7 @@ export function createSupabaseStore(
     const outcome =
       effects.length > 0
         ? await snapshot.write({ key, effects, send: sendRequest })
-        : await snapshot.command({ key, send: sendRequest });
+        : await snapshot.command({ key: typeof key === "string" ? key : key[0], send: sendRequest });
     dropIfLeft();
     switch (outcome.outcome) {
       case "applied":
@@ -685,6 +746,24 @@ export function createSupabaseStore(
   const bitAbout = (id: string): Rejected => ({ label: "Bit", id });
   const chunkAbout = (id: string): Rejected => ({ label: "Chunk", id, chunk: true });
 
+  // An update that may pull: with nothing named it is the item's own write, as before.
+  const sendPulling = (
+    table: "nodes" | "bits",
+    id: string,
+    call: (client: GriddoSupabaseClient, pull: ReturnType<typeof pullToRow>) => Promise<Envelope>,
+    own: readonly PendingEffect[],
+    list: PullInNode | undefined,
+    failure: WriteFailure | null,
+    language: Language | undefined,
+  ): Promise<Envelope> => {
+    const key = `${table}:${id}`;
+    const about = table === "nodes" ? nodeAbout(id) : bitAbout(id);
+    const pull = pullToRow(list);
+    if (!list || !pull) return send(key, (c) => call(c, undefined), about, own, failure, undefined, language);
+    const kept = pullKept(table, id, own, list);
+    return send([key, ...pullKeys(list)], (c) => call(c, pull), about, [...own, ...pullEffects(list)], failure, kept, language);
+  };
+
   const ordinary: Pick<DataStore, OrdinaryWriteKey> = {
     createNode: async (data, options) => {
       const parsed = createNodeSchema.parse(data);
@@ -720,15 +799,10 @@ export function createSupabaseStore(
       // A moved Node's own level follows its new parent; its descendants' levels come with the answer.
       const shown = parsed.parentId === undefined ? parsed : { ...parsed, level: levelOfParent(parsed.parentId) };
       const extend = options?.parentDeadline === undefined ? undefined : options.parentDeadline === "extend";
-      await send(
-        `nodes:${id}`,
-        (c) => callUpdateNode(c, id, parsed, extend),
-        nodeAbout(id),
-        patchEffect("nodes", id, shown),
-        options?.report === false ? null : failureOf(editKind(parsed, extend === true), "nodes", id),
-        undefined,
-        options?.language,
-      );
+      const list = pullInNodeSchema.optional().parse(options?.pull);
+      const failure = options?.report === false ? null : failureOf(editKind(parsed, extend === true), "nodes", id);
+      const own = patchEffect("nodes", id, shown);
+      await sendPulling("nodes", id, (c, pull) => callUpdateNode(c, id, parsed, extend, pull), own, list, failure, options?.language);
     },
     softDeleteNode: async (id) => {
       await send(
@@ -769,12 +843,7 @@ export function createSupabaseStore(
       return { status: "deleted" };
     },
     ensureSystemNodes: async () => {
-      await send("account", callEnsureAccount, { label: "Account" }).catch((error: unknown) => {
-        if (error instanceof Error && error.message === "GRID_FULL") {
-          throw new WriteRejectedError("GRID_FULL: Cannot place a system node — no L0 cell available", (error as WriteRejectedError).rejection);
-        }
-        throw error;
-      });
+      await send("account", callEnsureAccount, { label: "Account" });
     },
     createBit: async (data, options) => {
       const parsed = createBitSchema.parse(data);
@@ -804,18 +873,19 @@ export function createSupabaseStore(
     },
     updateBit: async (id, data, options) => {
       const parsed = updateBitSchema.parse(data);
-      await send(
-        `bits:${id}`,
-        (c) => callUpdateBit(c, id, bitPatchToRow(parsed), options?.extendParent === true),
-        bitAbout(id),
+      const list = pullInBitSchema.optional().parse(options?.pull);
+      await sendPulling(
+        "bits",
+        id,
+        (c, pull) => callUpdateBit(c, id, bitPatchToRow(parsed), options?.extendParent === true, pull),
         patchEffect("bits", id, parsed),
+        list,
         options?.report === false
           ? null
           : {
               ...failureOf(editKind(parsed, options?.extendParent === true), "bits", id),
               ...(options?.conflictDialog ? { conflictDialog: true } : {}),
             },
-        undefined,
         options?.language,
       );
     },
@@ -872,7 +942,9 @@ export function createSupabaseStore(
         (c) => callUpdateChunk(c, id, chunkPatchToRow(parsed), options?.extendParent === true),
         chunkAbout(id),
         patchEffect("chunks", id, parsed),
-        failureOf(editKind(parsed, options?.extendParent === true), "chunks", id),
+        options?.report === false ? null : failureOf(editKind(parsed, options?.extendParent === true), "chunks", id),
+        undefined,
+        options?.language,
       );
     },
     deleteChunk: async (id) => {

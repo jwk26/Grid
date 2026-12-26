@@ -101,7 +101,7 @@ Overnight run (user, 2026-12-24): while the user sleeps, a new session runs Task
 - Diff read against the plan and this ledger: no change without a reason in one of them. No difference found between the code and the plan or the canonical documents.
 - Conformance (PLANNING_STANDARD §6): no Blocking finding. The SQL checklist stands in both migration headers and holds; signatures, owners and grants stay; no new table or function; an `expert` review before each acceptance; every check of the §5.2 Phase 62 row was run. Advisory: none beyond the items below.
 - Items: MI-1 closed (user). Three low review notes that were not applied get a number and a target; the user deferred them at the approval (2026-12-24).
-  - mi-1 [Deferred]: a branch for an answer the database can no longer give (`supabase-store.ts`, Task 296 Finish 2) → the card family phase.
+  - mi-1 [Closed with the acceptance of Phase 66 Task 307, which removed the branch]: a branch for an answer the database can no longer give (`supabase-store.ts`, Task 296 Finish 2) → the card family phase.
   - mi-2 [Deferred]: "A backup run that fails after its upload can later read as `unchanged`" (Task 297) → the next DB-lane phase that changes the backup function.
   - mi-3 [Deferred]: "The new database tests build file dates from the current UTC day, so a run across 00:00 UTC could fail" (Task 297) → the next phase that changes these suites.
   - Not carried: "The abandoned comparison is not cancelled" (Task 297): it only reads, and the function's end stops it.

@@ -1447,7 +1447,7 @@ type WriteEnvelope<Result> = {
 - `rejection.code` names the rule: `account_limit`, `cell_taken`,
   `grid_full`, `not_found`, `invalid_target` (a move into a descendant, a Bit
   onto Home, a system-Node rule; for Nodes see Hook 8), `invalid_input` (a malformed
-  `p_reserved_cells`), `parent_inactive`, `deadline_exceeds_parent`,
+  `p_reserved_cells`; from Phase 66 a `p_pull` that Hook 2 refuses), `parent_inactive`, `deadline_exceeds_parent`,
   `account_deleting` (deletion fallback only), `account_missing`, and for
   the account backup `rate_limited`, `already_running`, `account_changed`
   and `unsupported_format` ([Account backup](#account-backup)); the
@@ -1539,7 +1539,8 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   `p_pull` keeps to the same order over everything it may write: the Nodes in one
   statement by id, then the Bits by id, then the Chunks by id. It takes the ids that
   the lock statements return, and when a row is missing or the set has changed it
-  rolls back its first locks before the next try, at most three times.
+  rolls back its first locks before the next try, at most three times. From the same
+  phase `update_bit()` does so without `p_pull` too.
 - **Restore** (Phase 53). `restore_account()` takes the L0 advisory lock,
   then its staging row `for update`, then every Node of the account by id, then every Bit, and only then
   computes the fingerprint again ([Account backup](#account-backup)). Chunk
@@ -1659,9 +1660,13 @@ simply be repeated. In one transaction it:
      archived project, 집 구하기, a level 0 Node that is all done, with the content
      of the board's reading view (`archive/read`): inside it 매물 보기, 계약하기 and
      동네 알아보기, 현장 둘러보기 inside 매물 보기, 13 Bits and 10 Chunks in all.
-     Everything in it carries one `archived_at`, as `archive_node()` writes it, and
+     Everything in it carries one `archived_at`, as `archive_node()` writes it, six
+     days before the copy (the board's days, with its today as the copy time), and
      takes no cell from an active row. It is an ordinary archived project: the guest
-     can restore or trash it. A guest seeded before keeps what it has.
+     can restore or trash it. Every project of the seed has an icon with a drawing of
+     its own, so none shows as Folder where the drawings are used: the board's icon where the old one had no
+     drawing and the board draws that project, but for 디자인 and 행정 (user, 2026-12-26). A guest seeded
+     before keeps what it has.
 
 A real account gets no seed and starts with its system Nodes only (S10).
 
@@ -2119,7 +2124,7 @@ Hard rule: **a child's deadline/time cannot exceed its parent's deadline.** Enfo
      | `update_bit()` (since Phase 43) | the same, when the call changes the deadline or the parent | the Bit is changed and its Node, the new one when it moves, gets its deadline |
      | `update_node()` | left out (`null`): the parent's deadline is not looked at, as before (the breadcrumb's date, a move by drag); `false`: `rejected` with `deadline_exceeds_parent` when the call changes the deadline or the parent | the Node is changed and its parent Node, the new one when it moves, gets its deadline |
 
-   - The extension sets the parent's `deadline` and `deadline_all_day` to the child's, raises the parent's `version` by one, and its complete row is in `changes`. With `true` and a deadline that fits, the parent is left alone but for Hook 1. A Node on Home has no parent and the argument does nothing there. `update_node()`, whose field edit locks only its own row, locks the parent with it when the argument is given with a `deadline` or `deadline_all_day` key, in one statement ordered by id ([Locks](#locks)); a Node that moved while the call waited has its lock set settled again, as in `update_bit()`, but the first locks are let go before the next try. A refusal with `deadline_exceeds_parent` returns the parent's present row in `changes`, for a field edit too, since the question names its date. A trashed or archived parent of an item that stays in it is extended like any other, as `update_bit()` does.
+   - The extension sets the parent's `deadline` and `deadline_all_day` to the child's, raises the parent's `version` by one, and its complete row is in `changes`. With `true` and a deadline that fits, the parent is left alone but for Hook 1. A Node on Home has no parent and the argument does nothing there. `update_node()`, whose field edit locks only its own row, locks the parent with it when the argument is given with a `deadline` or `deadline_all_day` key, in one statement ordered by id ([Locks](#locks)); a Node that moved while the call waited has its lock set settled again, and the first locks are let go before the next try (from Phase 66 `update_bit()` does the same). A refusal with `deadline_exceeds_parent` returns the parent's present row in `changes`, for a field edit too, since the question names its date. A trashed or archived parent of an item that stays in it is extended like any other, as `update_bit()` does.
    - Only the direct parent is extended. When that makes it later than its own parent, nothing is refused and nothing asks: that parent is not read (user, 2026-12-24).
    - **Nodes** (user, 2026-12-24): a Node's deadline is held to its parent Node's when it is created, as before, and from Phase 65 when it is edited in its window. The breadcrumb's date and a move do not check it.
    - The Calendar answer (`update_chunk()` extending the Bit) sets the Bit's `deadline_all_day` to the Chunk's `time_all_day` together with `deadline`. An extension that does not fit the Bit's Node is `rejected` with `deadline_exceeds_parent` (`table: "nodes"`), and nothing is written (user, 2026-10-25).
@@ -2128,10 +2133,10 @@ Hard rule: **a child's deadline/time cannot exceed its parent's deadline.** Enfo
 
    - **One write.** From Phase 66 `update_node()` and `update_bit()` take `p_pull` as their last argument, default null: `{"nodes": [{id, deadline, deadline_all_day}], "bits": [{id, deadline, deadline_all_day}], "chunks": [{id, time, time_all_day}]}`, every key optional. `update_bit()` takes `chunks` only; another key there is `invalid_input`. The item, its parent when it is extended too, and every pulled record are written in one transaction or not at all. A call without the argument does what it did before, since the deployed code, open tabs and a rollback go on calling without it.
    - **The caller gives each new value,** since a pulled item keeps its time of day (user, 2026-12-25) and only the client knows the user's time zone: the new day with the item's own time, or all day when it was all day; when that is later than the deadline right above it, that deadline and its all-day flag.
-   - **What is written:** an entry that, on the locked rows, is inside the item at any depth, live (neither it nor anything between is trashed or archived), not finished (a Bit by its `status`, a Chunk by its own), still later than the item's new deadline, and with its new value no later than the deadline of the record right above it as that stands after the call. Any other entry is left as it is and is no error: another tab moved, finished, pulled or deleted it, or the record above it, meanwhile. The same holds when another tab already gave the item this very deadline: the entries are written all the same. Whether a Node is complete is not checked, since it is computed; the caller leaves complete Nodes out.
-   - **What is refused,** with `invalid_input` and nothing written: a list with entries in a call that leaves the item without a deadline; a malformed or repeated entry; an entry later than the item's new deadline.
-   - **After an unknown outcome** the item's own row alone says whether the call was written, since the server may have left an entry as it was.
-   - **Versions and times.** Each written Node and Bit gets `version + 1` and `mtime`, and the parent of each gets `mtime` (Hooks 1 and 12); a pulled Chunk touches its Bit and its Node as an edited time does (Hook 1), does not recompute its status (Hook 3) and does not raise its version unless the Bit is pulled too. Every written row is in `changes`.
+   - **What is written:** an entry that, on the locked rows, is inside the item at any depth, live (neither it nor anything between is trashed or archived), not finished (a Bit by its `status`, a Chunk by its own), still later than the item's new deadline, and with its new value no later than the deadline of the record right above it as that stands after the call. Any other entry is left as it is and is no error: another tab moved, finished, pulled or deleted it, or the record above it, meanwhile. The same holds when another tab already gave the item this very deadline: the entries are written all the same. A call with entries always writes the item's own row, `version` and `mtime` included, also when nothing else on it changes or every entry is left (user, 2026-12-26). Whether a Node is complete is not checked, since it is computed; the caller leaves complete Nodes out.
+   - **What is refused,** with `invalid_input` and nothing written: a list with entries in a call that leaves the item without a deadline; a malformed or repeated entry; an entry later than the item's new deadline. The first and the last return the item's present row in `changes`.
+   - **After an unknown outcome** the call counts as written when the item's own row holds what was sent and no named entry is left that is live, unfinished, inside the item and later than its new deadline (user, 2026-12-26). Not every entry is asked to match, since the server may have left one as it was. Accepted limit: an entry that the server left because of the record right above it, or that was moved past the new deadline again, or came back from the Archive or the Trash, before the client read, reads as not written, and the failure is told.
+   - **Versions and times.** The item is written as in a call without the argument, always with `version + 1` and `mtime`. Each pulled Node and Bit gets `version + 1` and `mtime`, and the parent of each gets `mtime` (Hooks 1 and 12); a pulled Chunk touches its Bit and its Node as an edited time does (Hook 1), does not recompute its status (Hook 3) and does not raise its version unless the Bit is pulled too or is the item itself. Every written row is in `changes`, and so is the present row of an entry that was left as it was, when there is one (user, 2026-12-26). No row is written twice in one call: the second write would check its foreign key again and so lock a parent that the call does not hold.
    - **Locks:** the item's Grid is not locked, since no cell changes, unless the same call also moves the item. A call with `p_pull` locks the Nodes (the item or its parent, the extended parent and, for a Node, every Node inside it) in one statement ordered by id, then the Bits by id, then the Chunks by id, checks what it really locked and settles the set again as Phase 63's edit does ([Locks](#locks)).
    - **Which items the windows offer** is the client's rule: down through the chain of what is later. A Bit or a Node directly inside, then what is directly inside a listed Node, and the Chunks of a listed Bit; so nothing inside a Node without a deadline, and no Chunk of a Bit without one (user, 2026-12-25).
 

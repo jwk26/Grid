@@ -1,10 +1,10 @@
 // griddo board-data fixture (Task 277): the final board's Korean demo world for comparisons.
 //
-// The board draws the guest demo seed (supabase/migrations/20261038000000_demo_seed.sql). A fresh
+// The board draws the guest demo seed (supabase/migrations/20261052000000_demo_archive.sql). A fresh
 // local guest gets exactly that world from the app's own `ensure_account`, ages, "n일 전", archived
 // and trashed times and consumed Breakdown rows included (PLANNING_STANDARD §5.4 "Same data before
 // comparing"; user, 2026-12-18, Task 277 Q1). The board-only items (휴지통's invented rows,
-// 아카이브's projects, the invented 아이디어 rows) are not in the seed.
+// 아카이브's projects but 집 구하기, the invented 아이디어 rows) are not in the seed.
 //
 // The seed's times follow the moment the guest is made, so start every comparison run with a new
 // guest and reuse it only within that run; a guest reused later shows D-n, urgency and neglect
@@ -32,7 +32,8 @@
 //   ids: id of every active row (and the system Nodes) by title path, Nodes from Home down and a
 //        Bit after its Node, joined by " › " ("사이트 개편", "사이트 개편 › 홈페이지 문구 쓰기",
 //        "Inbox › 주말 여행 아이디어"),
-//   inactive: the same for trashed or archived rows ("사이트 개편 › 콘텐츠 › 삭제한 소개 초안"),
+//   inactive: the same for trashed or archived rows ("사이트 개편 › 콘텐츠 › 삭제한 소개 초안",
+//        "집 구하기 › 매물 보기"),
 //   ambiguous: paths that name more than one row (left out of ids and inactive).
 window.griddoBoardData = (() => {
   const DEFAULT_SUPABASE_URL = "http://127.0.0.1:54321";

@@ -381,12 +381,12 @@ describe("account limits (placement)", () => {
   const GUEST = () => JSON.stringify({ role: "authenticated", sub: user.id, is_anonymous: true });
 
   it.each([
-    ["bit", "bits", 300, 299, true, false],
-    ["bit", "bits", 300, 300, false, false],
-    ["node", "nodes", 100, 99, true, false],
-    ["node", "nodes", 100, 100, false, false],
-    ["bit", "bits", 300, 300, false, true],
-    ["node", "nodes", 100, 99, true, true],
+    ["bit", "bits", 320, 319, true, false],
+    ["bit", "bits", 320, 320, false, false],
+    ["node", "nodes", 110, 109, true, false],
+    ["node", "nodes", 110, 110, false, false],
+    ["bit", "bits", 320, 320, false, true],
+    ["node", "nodes", 110, 109, true, true],
   ] as const)("a guest %s placement: %s table, limit %d, %d rows now, applied=%s, direct=%s", async (type, table, limit, rows, ok, direct) => {
     await withActor(authed(user), async (db, owner) => {
       await owner(async () => {
