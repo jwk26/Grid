@@ -468,7 +468,7 @@ Until a task lands, the code keeps today's behavior.
 - **Depth visual effects:**
   - Grid line density increases with level (thinner, denser lines).
   - Background color changes per level (`--grid-bg-l1` through `--grid-bg-l3`) — progressively cooler/darker.
-- **DnD:** Grid repositioning and drag-to-child enabled. Breadcrumb ancestor drops work too (`breadcrumbs.tsx`; a Bit cannot drop on Home). Drag onto node shows confirmation dialog. Cycle prevention blocks moving a node into its own descendant.
+- **DnD:** Grid repositioning and drag-to-child enabled. Breadcrumb ancestor drops work too (`breadcrumbs.tsx`; a Bit cannot drop on Home). Drag onto node asks first; a project that cannot take the card refuses with a toast and no question (from Phase 67).
 - **Bit detail:** Click a Bit → URL updates to `?bit=[bitId]` → popup opens (see Bit Detail Popup below).
 
 ### Item menus and Grid keyboard (from Phase 60)
@@ -632,7 +632,7 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   card is dragged the arrow keys move the drag, one cell for a press and never
   past an edge, and the roving focus stands aside; `Space` drops, as `Enter`
   and `Tab` do; a drop on a taken cell does what it does by mouse, a Node asking
-  "Move into …?" and a Bit's cell refusing the move (user, 2026-12-23), so the card goes back at
+  "Move into …?" (from Phase 67 in the words of [Grid cards](#grid-cards-from-phase-67)) and a Bit's cell refusing the move (user, 2026-12-23), so the card goes back at
   once, with no write and no toast; `Esc`
   cancels the drag only, and so do a press by pointer, which then does what it
   does (a toast lets it through, as during any drag), the focus going to another
@@ -746,11 +746,17 @@ the deadline.
   project is not held to the deadline of the new one (SCHEMA Hook 2).
 - **By keyboard** origin and target look the same, the card is lifted further aside so
   that the target can be seen, and a strip under it names the keys: ← ↑ ↓ → 옮기기 · Space
-  놓기 · Esc 취소. It follows the card and stands above it on the last row.
+  놓기 · Esc 취소. It follows the card and stands above it where there is no room below, as on
+  the last row; over a project it stands under the words 안으로 옮기기.
 - **Spoken:** a screen reader hears the card's title and its place, "'우유', 3행 5열", when
-  it is lifted, moved, dropped and put back, never an internal id (Phase 60 mi-18).
+  it is lifted, moved, dropped and put back, never an internal id (Phase 60 mi-18); over a
+  project, a task or the path what a drop there does, and before a question or a toast
+  nothing, since those speak themselves. A card is described by its deadline, its priority
+  and its progress, then by how it is moved.
 - **The questions before a move into another project** (a drop on a project, a drop on the
-  path) are alerts in the device language, and keep their words while they close.
+  path) are one alert in the device language that names the card and the place, with the focus
+  on 취소, and keeps its words while it closes. 이동 judges again: what filled up or went
+  meanwhile is told by a toast.
 
 **Where else the parts appear.** The map cards of the Ideas page are the same components
 and take the project icons, the deadline with its two levels and a task without an icon;
@@ -2972,9 +2978,9 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Create whose outcome did not settle (from Phase 61, as above; user, 2026-12-24) | 알림-16 | — (never merged: each keeps its title) |
 | Account limit of a create (from Phase 61, as above) | 상태-42 for a task, 알림-15 for a project: no number, but how to make room, since Trash counts (user, 2026-12-24) | — (until Phase 67 a repeat shows the newest name; then as the row of the rolled-back create) |
 | Offline create attempt (from Phase 61, as above) | 상태-41 | — |
-| Target Grid full (from Phase 67 in the device language; user, 2026-12-26) | words set at its stage (Task 313); until then `Couldn't move “{title}”. “{target}” has no empty cell.` | words set at its stage; until then `Couldn't move {count} items. Their target has no empty cell.` |
+| Target Grid full (from Phase 67 in the device language; user, 2026-12-26) | words set at its stage (Task 313); until then `Couldn't move “{title}”. “{target}” has no empty cell.` | — (from Phase 67 a repeat shows the newest name) |
 | Move into descendant (from Phase 67 in the device language; user, 2026-12-26) | words set at its stage (Task 313); until then `Couldn't move “{title}” into a Node inside it.` | — |
-| Move below the deepest level (from Phase 67, in the device language; until then the move is asked about and rolled back) | words set at its stage (Task 313) | — |
+| Move below the deepest level (from Phase 67, in the device language; until then the move is asked about and rolled back) | words set at its stage (Task 313); others for a card with projects inside, whose target is not itself the deepest | — |
 | Restore succeeded (kept, `trash-group.tsx`, Node and Bit) | `Restored “{title}”.` | `Restored {count} items.` |
 | Restore blocked, parent full (kept, Node and Bit) | `Couldn't restore “{title}”. Its Grid has no empty cell.` | — |
 | Restore failed (kept, Node and Bit) | `Couldn't restore “{title}”. It's still in Trash.` | — |
@@ -3571,7 +3577,8 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/stores/triage-preferences-store.ts` *(proposed; absent today)* | Validated device-local persistence for Pool sort and Breakdown sort, and from Phase 50 the last selected Scratch (F27) |
 | `src/lib/animations/grid.ts` | Grid animation variants — sinking, creation/deletion, depth transitions |
 | `src/lib/animations/calendar.ts` | Calendar animation variants — vignette expand, magnet snap |
-| `src/lib/grid-dnd.ts` | Grid DnD utilities — `gridCollisionDetection` (prioritizes node-drop over cell) |
+| `src/lib/grid-dnd.ts` | Grid DnD utilities — `gridCollisionDetection`: the delete target, a segment of the path or a project under the pointer, else the cell under the card's first cell |
+| `src/lib/utils/drop-answer.ts`, `src/hooks/use-drop-answer.tsx`, `src/lib/drag-announcements.ts`, `src/components/grid/drag-signals.tsx`, `src/components/grid/move-question.tsx` *(Phase 67)* | What a drop does with a card, pure; its one answer for the Grid, the path and the drop; what a screen reader hears; the places, words and keys drawn during a drag; the questions about a move ([Grid cards](#grid-cards-from-phase-67), Moving a card) |
 | `src/lib/utils/grid-explorer-search.ts` *(proposed; absent today)* | Pure Inbox Grid Explorer hierarchy traversal, exclusions, AND-token matching, relevance, duplicate disambiguation inputs, and stable result ordering; never global `searchAll()` |
 | `src/lib/constants/color-palette.ts` | The project colours: ten until Phase 64, then the eight of the board's create window, in its order |
 | `src/hooks/use-grid-data.ts` | Reactive hook — subscribes to Nodes + Bits for a given parentId (reads the account snapshot) |

@@ -133,12 +133,12 @@ export function monthsBetween(shownIso: string, targetIso: string): number {
   return months(targetIso) - months(shownIso);
 }
 
-const STEP_ACTIONS = ["click", "hover", "rightClick", "focus", "fill", "press", "waitFor", "wait", "day"] as const;
+const STEP_ACTIONS = ["click", "hover", "rightClick", "focus", "fill", "press", "waitFor", "wait", "day", "drag"] as const;
 export type StepAction = (typeof STEP_ACTIONS)[number];
 
 /** The one action of a step; none, two or an unknown word would be skipped without a sign. */
 export function stepAction(step: Record<string, unknown>): StepAction {
-  const words = Object.keys(step).filter((word) => !(word === "value" && "fill" in step));
+  const words = Object.keys(step).filter((word) => !(word === "value" && "fill" in step) && !(word === "by" && "drag" in step));
   const action = STEP_ACTIONS.find((known) => known === words[0]);
   if (words.length !== 1 || !action) throw new Error("a step has exactly one action that this tool knows");
   return action;

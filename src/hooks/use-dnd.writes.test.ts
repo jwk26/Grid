@@ -150,7 +150,14 @@ describe("useDnd write failures", () => {
   const inside = { id: "in", title: "Inside", parentId: "n1", x: 5, y: 5, ...live };
   it.each([
     ["itself", { nodes: [...NODES, inside] }, "in", "Inside", "'Dragged'을(를) 옮기지 못했어요. 자기 안으로는 옮길 수 없어요."],
-    ["deep", { nodes: [...NODES, inside, { ...inside, id: "in2", parentId: "in" }] }, "t", "Target", "'Dragged'을(를) 옮기지 못했어요. 이미 가장 깊은 층이에요."],
+    ["tall", { nodes: [...NODES, inside, { ...inside, id: "in2", parentId: "in" }] }, "t", "Target", "'Dragged'을(를) 옮기지 못했어요. 하위 프로젝트가 있어 더 깊이 넣을 수 없어요."],
+    [
+      "deep",
+      { nodes: [...NODES, { ...inside, id: "up", parentId: "t" }, { ...inside, id: "low", title: "Low", parentId: "up" }] },
+      "low",
+      "Low",
+      "'Dragged'을(를) 옮기지 못했어요. 이미 가장 깊은 층이에요.",
+    ],
     ["full", { bits: fullGrid("t") }, "t", "Target", "'Dragged'을(를) 옮기지 못했어요. Target에 빈 칸이 없어요."],
   ] as const)("asks nothing and says why when the project cannot take the card: %s", async (reason, content, targetNodeId, place, text) => {
     account(content as never);
@@ -191,7 +198,7 @@ describe("a move that asks first", () => {
     await settle(() => void result.current.handleMoveConfirm());
     await settle(() => void result.current.handleMoveConfirm());
     expect(store.updateBit).toHaveBeenCalledTimes(1);
-    expect(store.updateBit).toHaveBeenCalledWith("b1", { parentId: "t", x: 0, y: 0 });
+    expect(store.updateBit).toHaveBeenCalledWith("b1", { parentId: "t", x: 0, y: 0 }, undefined);
     act(() => result.current.handleMoveCancel());
     await ask(result, "b2", kind);
     await settle(() => answer());
@@ -218,6 +225,63 @@ describe("a move that asks first", () => {
     expect(store.updateBit).not.toHaveBeenCalled();
     expect(showToast).not.toHaveBeenCalled();
     expect(result.current.pendingMove).toBeNull();
+  });
+
+  describe("a task due after its new project (mi-19)", () => {
+    const due = (date: number) => ({ deadline: new Date(2026, 10, date).getTime(), deadlineAllDay: true });
+    const late = () => account({ nodes: [NODES[0], { ...NODES[1], ...due(15) }], bits: [{ ...BITS[0], ...due(18) }] });
+
+    it("asks about the deadline once the move is confirmed, and 함께 조정 sends both in one call, once", async () => {
+      late();
+      const { result } = renderHook(() => useDnd());
+      await ask(result, "b1");
+      expect(result.current.lateMove).toBeNull();
+      await settle(() => void result.current.handleMoveConfirm());
+      expect(store.updateBit).not.toHaveBeenCalled();
+      expect(result.current.pendingMove).toBeNull();
+      expect(result.current.lateMove).toMatchObject({ id: "b1", title: "Task", item: due(18), parent: { title: "Target", ...due(15) } });
+      await settle(() => void (result.current.handleMoveExtend(), result.current.handleMoveExtend()));
+      expect(store.updateBit.mock.calls).toEqual([["b1", { parentId: "t", x: 0, y: 0 }, { extendParent: true }]]);
+      expect(result.current.lateMove).toBeNull();
+    });
+
+    it("writes nothing when the user stays", async () => {
+      late();
+      const { result } = renderHook(() => useDnd());
+      await ask(result, "b1");
+      await settle(() => void result.current.handleMoveConfirm());
+      act(() => result.current.handleMoveCancel());
+      expect(result.current.lateMove).toBeNull();
+      expect(store.updateBit).not.toHaveBeenCalled();
+    });
+
+    it("judges again at 함께 조정: full by then, or not late any more", async () => {
+      late();
+      const { result } = renderHook(() => useDnd());
+      await ask(result, "b1");
+      await settle(() => void result.current.handleMoveConfirm());
+      account({ nodes: [NODES[0], { ...NODES[1], ...due(20) }], bits: [{ ...BITS[0], ...due(18) }] });
+      await settle(() => void result.current.handleMoveExtend());
+      expect(store.updateBit.mock.calls).toEqual([["b1", { parentId: "t", x: 0, y: 0 }, undefined]]);
+
+      store.updateBit.mockClear();
+      late();
+      await ask(result, "b1");
+      await settle(() => void result.current.handleMoveConfirm());
+      account({ nodes: [NODES[0], { ...NODES[1], ...due(15) }], bits: [{ ...BITS[0], ...due(18) }, ...fullGrid("t")] });
+      await settle(() => void result.current.handleMoveExtend());
+      expect(store.updateBit).not.toHaveBeenCalled();
+      expect(showToastIn.mock.lastCall?.[1].key).toBe(moveToastRows("ko").full.key);
+    });
+
+    it("asks nothing for a project, which a move does not hold to its parent's deadline", async () => {
+      account({ nodes: [{ ...NODES[0], ...due(18) }, { ...NODES[1], ...due(15) }] });
+      const { result } = renderHook(() => useDnd());
+      await settle(() => void result.current.handleDragEnd(dragEnd(node, { kind: "grid-node-drop", targetNodeId: "t" })));
+      await settle(() => void result.current.handleMoveConfirm());
+      expect(result.current.lateMove).toBeNull();
+      expect(store.updateNode).toHaveBeenCalledOnce();
+    });
   });
 
   it("asks again at the answer: a project that filled up meanwhile says so", async () => {

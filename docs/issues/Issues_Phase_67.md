@@ -322,8 +322,8 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 
 ### Current state
 - Status: In Progress
-- Next: stage 3, the words: the announcements, the move question, a late task's question, the comparison tool's drag
-- Open: mi-15 and mi-17 (fixed, seen in the browser), mi-16 and mi-19 (stage 3), mi-18 (proposed for other phases)
+- Next: Finish: the build, the Finish review, its fixes, then the checkpoint
+- Open: mi-15, mi-16, mi-17 and mi-19 (fixed here, seen in the browser), mi-18 (proposed for other phases)
 
 ### Log
 - Work plan:
@@ -368,3 +368,5 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Decision: the documents' diff approved, with a "Replaced" note in the real-use DECISION (bundle 5, and by the session the same words in bundle 4) and the question's difference from the board in the comparison tool's README (user, 2026-12-26). The question's code is committed; no reviewer has seen it yet: stage 2's review does.
 - Stage 2 is built. Set by the session and to be shown: the strip under the pill where both show; in the first row a card by key is lifted by 10px, not 20, which small windows cut off; both go above where there is no room below, not only in the last row.
 - Review (stage 2, on screen, with stage 1 and the deadline question): 1 a size without a token fails a style test, from the question's commit (medium, fix now) → fixed. For stage 3: "the 'too deep' toast can say something untrue" (medium; known) → words of its own. "The plan's acceptance example cannot be followed with 콘텐츠" (low) → names 사이트맵 정리. For the Checkpoint: "the focus is lost when another tab moves the card you are dragging" (low, rare, older cause); "a cut title in the question leaves a gap before the next word" (low). Not tried there, for the next review: a full project or segment, `Alt+T` with a toast showing, a step back during a drag by key.
+- Stage 3 is built: the spoken steps and how to move, the description of a card (mi-16), one move question as an alert, the deadline question after it for a late task (mi-19), a refusal of its own for a project that has projects inside, the tool's `drag` step with three scenes. It has no review apart: the Finish review (high) reads it, since it is the last stage.
+- Three comparisons: no difference in colour, edge, radius or shadow of the lifted card and its places; what stays is the 1.05 scale, the cells' width and the cards' places in the seed.

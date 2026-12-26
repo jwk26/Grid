@@ -3,7 +3,7 @@
 import { useDndContext, useDraggable, useDroppable } from "@dnd-kit/core";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
-import { useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useId, useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { BitCard } from "@/components/grid/bit-card";
 import { CellKeyMenu, CellPointerMenu, openCellMenuAt, type CreateKind } from "@/components/grid/cell-menu";
 import { useCardTooltips } from "@/components/grid/cut-title-tooltip";
@@ -29,6 +29,7 @@ import { isPromoting, useIsPromoting } from "@/hooks/use-promote-bit";
 import { wantWindowFocus } from "@/lib/bit-window-focus";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { GRID_COPY } from "@/lib/copy/grid";
+import { MOVE_COPY } from "@/lib/copy/move";
 import { fill } from "@/lib/copy/resource";
 import { enterGrid, GRID_TITLE_ID } from "@/lib/grid-stop";
 import { holdToOpenMenu } from "@/lib/touch-hold";
@@ -40,6 +41,7 @@ import { getCardMoments, resolveAgingState } from "@/lib/utils/aging";
 import { taskCardCells } from "@/lib/utils/cell-span";
 import type { Cell } from "@/lib/utils/grid-roving";
 import type { NodeCount } from "@/lib/utils/completion";
+import { getProjectCardContent } from "@/lib/utils/project-card";
 import { getTaskCardContent } from "@/lib/utils/task-card";
 import type { AgingState, Bit, Node } from "@/types";
 
@@ -161,9 +163,16 @@ function DraggableNodeCard({
       type: "node",
       parentId: node.parentId ?? undefined,
       title: node.title,
+      x: node.x,
+      y: node.y,
       builtIn: node.systemRole !== null,
     },
+    attributes: { roleDescription: useScreenCopy(MOVE_COPY).card },
   });
+  // What the card says besides its title; the library's id, whose text tells how to move it, comes after.
+  const textId = useId();
+  const { due, progress } = getProjectCardContent(node, count, now, useLanguage());
+  const described = [due && `${textId}-due`, progress && `${textId}-progress`, attributes["aria-describedby"]].filter(Boolean).join(" ");
   const { setNodeRef: setDropNodeRef } = useDroppable({
     id: isPresent ? getGridNodeDropId(node.id) : dragIdOf(node.id, false),
     disabled: !isPresent,
@@ -189,6 +198,7 @@ function DraggableNodeCard({
       style={toTranslateStyle(transform)}
       {...attributes}
       {...listeners}
+      aria-describedby={described}
       aria-label={node.title}
       onBlur={tooltips.onCardBlur}
       onFocus={tooltips.onCardFocus}
@@ -204,6 +214,7 @@ function DraggableNodeCard({
         node={node}
         now={now}
         onClick={onClick}
+        textId={textId}
         tooltips={tooltips}
       />
     </div>
@@ -250,7 +261,10 @@ function DraggableBitCard({
       type: "bit",
       parentId: bit.parentId ?? undefined,
       title: bit.title,
+      x: bit.x,
+      y: bit.y,
     },
+    attributes: { roleDescription: useScreenCopy(MOVE_COPY).card },
   });
 
   return (

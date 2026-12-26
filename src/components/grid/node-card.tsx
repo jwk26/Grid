@@ -37,6 +37,8 @@ type NodeCardProps = {
   menu?: Pick<CardMenu, "onEdit" | "onEnter">;
   /** From the host that has the focus in the card's place, on an ordinary Grid. */
   tooltips?: CardTooltips;
+  /** The ids of its texts begin with it, for the host that they describe. */
+  textId?: string;
 } & Omit<ComponentPropsWithRef<"button">, "children" | "onClick">;
 
 const explorerTitleClass =
@@ -57,6 +59,7 @@ export function NodeCard({
   undo,
   menu,
   tooltips: hostTooltips,
+  textId,
   className,
   onBlur,
   onFocus,
@@ -75,7 +78,7 @@ export function NodeCard({
 
   const icon = <ProjectIcon name={node.icon} color={node.color} />;
   const mark = due && (
-    <span data-part="due" data-triage-role="explorer-card-deadline" data-urgency={due.urgency ?? undefined}>
+    <span data-part="due" id={textId && `${textId}-due`} data-triage-role="explorer-card-deadline" data-urgency={due.urgency ?? undefined}>
       {due.text}
     </span>
   );
@@ -153,7 +156,7 @@ export function NodeCard({
           </span>
           <CutTitle isSilent={isMenuOpen} tooltips={tooltips} title={node.title} />
           {progress ? (
-            <span data-triage-role="explorer-card-progress">
+            <span data-triage-role="explorer-card-progress" id={textId && `${textId}-progress`}>
               {renderNumber(language, "progress", { n: [progress.done, progress.counted] })}
             </span>
           ) : null}

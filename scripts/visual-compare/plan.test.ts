@@ -197,7 +197,8 @@ describe("stepAction (Task 309)", () => {
     const { stepAction } = await import("./plan.ts");
     expect(stepAction({ day: 0 })).toBe("day");
     expect(stepAction({ fill: "input", value: "" })).toBe("fill");
-    for (const step of [{}, { day: 1, wait: 200 }, { tap: "button" }, { click: "a", value: "b" }]) expect(() => stepAction(step)).toThrow("exactly one action");
+    expect(stepAction({ drag: "article", by: [10, 0] })).toBe("drag");
+    for (const step of [{}, { by: [1, 1] }, { day: 1, wait: 200 }, { tap: "button" }, { click: "a", value: "b" }]) expect(() => stepAction(step)).toThrow("exactly one action");
   });
   it("holds for every step of the maps", async () => {
     const { stepAction } = await import("./plan.ts");

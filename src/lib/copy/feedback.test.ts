@@ -110,8 +110,9 @@ describe("moveToastRows (Phase 67, Task 313)", () => {
     expect(ko.full.single("보고서", "캠핑")).toBe("'보고서'를 옮기지 못했어요. 캠핑에 빈 칸이 없어요.");
     expect(ko.itself.single("캠핑", "장보기")).toBe("'캠핑'을 옮기지 못했어요. 자기 안으로는 옮길 수 없어요.");
     expect(ko.deep.single("캠핑", "장보기")).toBe("'캠핑'을 옮기지 못했어요. 이미 가장 깊은 층이에요.");
+    expect(ko.tall.single("콘텐츠", "디자인")).toBe("'콘텐츠'를 옮기지 못했어요. 하위 프로젝트가 있어 더 깊이 넣을 수 없어요.");
     expect(en.full.single("Report", "Home")).toBe("Couldn't move 'Report'. There are no empty cells in Home.");
-    expect(new Set(Object.values(ko).map(({ key }) => key)).size).toBe(3);
+    expect(new Set(Object.values(ko).map(({ key }) => key)).size).toBe(4);
   });
 });
 

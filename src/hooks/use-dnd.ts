@@ -41,6 +41,7 @@ import {
 } from "@/lib/grid-dnd";
 import { findNearestEmptyCell } from "@/lib/utils/bfs";
 import { isDeadlineAfter } from "@/lib/utils/deadline";
+import { isLaterThanParent } from "@/lib/utils/deadline-question";
 import { dropAnswer, type DropCard, type DropPlace, type DropRefusal } from "@/lib/utils/drop-answer";
 import { useLocaleStore } from "@/stores/locale-store";
 import type { Bit, Node } from "@/types";
@@ -157,6 +158,10 @@ function onDroppedDay(day: number, stored: number | null | undefined, isAllDay: 
 
 /** A move into another project, or to Home, that waits for the user's answer. */
 export type PendingMove = { card: DropCard; title: string; into: DropPlace } | null;
+
+type Due = { deadline: number; deadlineAllDay: boolean };
+/** A task whose move was confirmed and that is due after its new project: the server would refuse it alone (mi-19). */
+export type LateMove = { id: string; title: string; into: DropPlace; item: Due; parent: Due & { title: string } } | null;
 
 type ConflictState = {
   open: boolean;
@@ -1037,15 +1042,18 @@ export function useDnd(): {
   handleConflictKeepChild: () => void;
   handleMoveConfirm: () => Promise<void>;
   handleMoveCancel: () => void;
+  handleMoveExtend: () => Promise<void>;
   activeItem: DragActiveItem;
   overTargetId: string | null;
   conflictState: ConflictState;
   pendingMove: PendingMove;
+  lateMove: LateMove;
 } {
   const [activeItem, setActiveItem] = useState<DragActiveItem>(null);
   const [overTargetId, setOverTargetId] = useState<string | null>(null);
   const [conflictState, setConflictState] = useState<ConflictState>(CLOSED_CONFLICT_STATE);
   const [pendingMove, setPendingMove] = useState<PendingMove>(null);
+  const [lateMove, setLateMove] = useState<LateMove>(null);
   // The question whose answer is on its way: it is sent once, and closes no question but its own.
   const answered = useRef<object | null>(null);
 
@@ -1242,31 +1250,54 @@ export function useDnd(): {
     setConflictState(CLOSED_CONFLICT_STATE);
   };
 
+  /**
+   * Moves the card as the user agreed. Asked again: what was true at the drop may have changed while a question was
+   * open. A task that is due after its new project asks about that first, unless the user agreed to it (`extends`).
+   */
+  async function moveInto({ card, title, into }: NonNullable<PendingMove>, isAgreed: boolean) {
+    const dataStore = await getDataStore();
+    const facts = await readDropFacts(dataStore);
+    const answer = dropAnswer(card, { kind: "grid-breadcrumb-drop", targetNodeId: into.id }, facts);
+    if (answer.kind === "refused") {
+      tellRefusal(answer.reason, title, answer.into);
+      return;
+    }
+    const items: ReadonlyArray<Node | Bit> = card.type === "node" ? facts.nodes : facts.bits;
+    const item = items.find(({ id }) => id === card.id);
+    // Another tab has moved it there already.
+    if (answer.kind === "none" && item?.deletedAt === null && item.parentId === into.id) return;
+    const cell = answer.kind === "into" ? findNearestEmptyCell(await dataStore.getGridOccupancy(into.id), 0, 0) : null;
+    if (!cell) {
+      // The card or the project has gone.
+      showToast(toastCopy.rolledBackMove, title);
+      return;
+    }
+    if (card.type === "node") {
+      await dataStore.updateNode(card.id, { parentId: into.id, ...cell });
+      return;
+    }
+    const parent = facts.nodes.find(({ id }) => id === into.id);
+    if (!item || !parent) return;
+    // A project is not held to its parent's deadline by a move (SCHEMA Hook 2).
+    const isLate = isLaterThanParent(item, parent);
+    if (isLate && !isAgreed && item.deadline !== null && parent.deadline !== null) {
+      setLateMove({
+        id: card.id,
+        title,
+        into,
+        item: { deadline: item.deadline, deadlineAllDay: item.deadlineAllDay },
+        parent: { title: parent.title, deadline: parent.deadline, deadlineAllDay: parent.deadlineAllDay },
+      });
+      return;
+    }
+    await dataStore.updateBit(card.id, { parentId: parent.id, ...cell }, isLate ? { extendParent: true } : undefined);
+  }
+
   const handleMoveConfirm = async () => {
     if (!pendingMove || answered.current === pendingMove) return;
     answered.current = pendingMove;
-    const { card, title, into } = pendingMove;
-
     try {
-      const dataStore = await getDataStore();
-      // Asked again: what was true at the drop may have changed while the question was open.
-      const facts = await readDropFacts(dataStore);
-      const answer = dropAnswer(card, { kind: "grid-breadcrumb-drop", targetNodeId: into.id }, facts);
-      const items: ReadonlyArray<Node | Bit> = card.type === "node" ? facts.nodes : facts.bits;
-      // Another tab has moved it there already.
-      if (answer.kind === "none" && items.some(({ id, parentId, deletedAt }) => id === card.id && parentId === into.id && deletedAt === null)) return;
-      if (answer.kind === "refused") {
-        tellRefusal(answer.reason, title, answer.into);
-        return;
-      }
-      const cell = answer.kind === "into" ? findNearestEmptyCell(await dataStore.getGridOccupancy(into.id), 0, 0) : null;
-      if (!cell) {
-        // The card or the project has gone.
-        showToast(toastCopy.rolledBackMove, title);
-        return;
-      }
-      if (card.type === "node") await dataStore.updateNode(card.id, { parentId: into.id, ...cell });
-      else if (into.id !== null) await dataStore.updateBit(card.id, { parentId: into.id, ...cell });
+      await moveInto(pendingMove, false);
     } catch (error) {
       dropReportedFailure(error);
     } finally {
@@ -1274,8 +1305,23 @@ export function useDnd(): {
     }
   };
 
+  /** 함께 조정: the task moves and its new project gets its deadline, in one call. */
+  const handleMoveExtend = async () => {
+    if (!lateMove || answered.current === lateMove) return;
+    answered.current = lateMove;
+    const { id, title, into } = lateMove;
+    try {
+      await moveInto({ card: { id, type: "bit" }, title, into }, true);
+    } catch (error) {
+      dropReportedFailure(error);
+    } finally {
+      setLateMove((now) => (now === lateMove ? null : now));
+    }
+  };
+
   const handleMoveCancel = () => {
     setPendingMove(null);
+    setLateMove(null);
   };
 
   const handleDragOver = (event: DragOverEvent) => {
@@ -1298,9 +1344,11 @@ export function useDnd(): {
     handleConflictKeepChild,
     handleMoveConfirm,
     handleMoveCancel,
+    handleMoveExtend,
     activeItem,
     overTargetId,
     conflictState,
     pendingMove,
+    lateMove,
   };
 }

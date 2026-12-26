@@ -102,7 +102,8 @@ describe("dropAnswer into a project", () => {
     // dev alone fits beside icons, the deepest level; design, which holds icons, does not.
     expect(dropAnswer(DEV, card("design"), FACTS).kind).toBe("into");
     expect(dropAnswer(DEV, card("icons"), FACTS)).toMatchObject({ kind: "refused", reason: "deep" });
-    expect(dropAnswer(DESIGN, card("dev"), FACTS)).toMatchObject({ kind: "refused", reason: "deep" });
+    // Neither is on the deepest level: what is inside would reach below it.
+    expect(dropAnswer(DESIGN, card("dev"), FACTS)).toMatchObject({ kind: "refused", reason: "tall" });
     expect(dropAnswer(DESIGN, path("trip"), FACTS).kind).toBe("into");
     expect(dropAnswer(COPY, card("icons"), FACTS).kind).toBe("into");
   });
@@ -110,13 +111,13 @@ describe("dropAnswer into a project", () => {
   it("counts what is inside in Trash and in the Archive, as the server does", () => {
     for (const gone of [{ deletedAt: 1 }, { archivedAt: 1 }]) {
       const nodes = FACTS.nodes.map((item) => (item.id === "icons" ? { ...item, ...gone } : item));
-      expect(dropAnswer(DESIGN, card("dev"), { ...FACTS, nodes })).toMatchObject({ kind: "refused", reason: "deep" });
+      expect(dropAnswer(DESIGN, card("dev"), { ...FACTS, nodes })).toMatchObject({ kind: "refused", reason: "tall" });
     }
   });
 
   it("says why it can never go before it says that there is no room now", () => {
     const facts = { ...FACTS, bits: [...FACTS.bits, ...fill("dev", GRID_COLS * GRID_ROWS)] };
-    expect(dropAnswer(DESIGN, card("dev"), facts)).toMatchObject({ reason: "deep" });
+    expect(dropAnswer(DESIGN, card("dev"), facts)).toMatchObject({ reason: "tall" });
   });
 });
 

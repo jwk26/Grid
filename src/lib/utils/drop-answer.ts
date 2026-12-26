@@ -21,8 +21,9 @@ export type DropCard = { id: string; type: "node" | "bit" };
 /** A project, or Home, which has neither an id nor a title. */
 export type DropPlace = { id: string | null; title: string | null };
 
-/** `full`: no empty cell. `itself`: the project is or lies inside the card. `deep`: something would lie below the deepest level. */
-export type DropRefusal = "full" | "itself" | "deep";
+/** `full`: no empty cell. `itself`: the project is or lies inside the card. `deep`: the project is on the deepest level.
+ * `tall`: with the projects inside it, the card would reach below that level. */
+export type DropRefusal = "full" | "itself" | "deep" | "tall";
 
 export type DropAnswer =
   /** Nothing takes it: no target, one that has gone, a task over Home. */
@@ -81,7 +82,8 @@ function refusalOf(card: DropCard, targetId: string | null, facts: DropFacts): D
   if (card.type === "node") {
     const chain = chainOf(targetId, facts.nodes);
     if (chain.includes(card.id)) return "itself";
-    if (chain.length + levelsInside(card.id, facts.nodes) > DEEPEST_LEVEL) return "deep";
+    if (chain.length > DEEPEST_LEVEL) return "deep";
+    if (chain.length + levelsInside(card.id, facts.nodes) > DEEPEST_LEVEL) return "tall";
   }
   return isFull(targetId, facts) ? "full" : null;
 }

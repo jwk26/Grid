@@ -1,7 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { forwardRef, type ComponentPropsWithoutRef, type MouseEvent, type Ref } from "react";
+import { forwardRef, useId, type ComponentPropsWithoutRef, type MouseEvent, type Ref } from "react";
 import { useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
 import { statusEmphasisProps, useStatusPresentation } from "@/components/feedback/status-icon";
 import { useBitDetailActions } from "@/hooks/use-bit-detail-actions";
@@ -113,8 +113,10 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
   const aging = isDone || agingState === "fresh" ? undefined : agingState;
   const undoPresentation = useStatusPresentation(undo?.status ?? null, undo?.phaseKey);
 
+  // What the card says besides its title comes before what its host describes it by.
+  const textId = useId();
   const mark = due && (
-    <span data-part="due" data-triage-role="explorer-card-deadline" data-urgency={due.urgency ?? undefined}>
+    <span id={`${textId}-due`} data-part="due" data-triage-role="explorer-card-deadline" data-urgency={due.urgency ?? undefined}>
       {due.text}
     </span>
   );
@@ -124,9 +126,17 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
 
   const priority = bit.priority && common[PRIORITY_COPY[bit.priority]];
 
+  const described = [
+    !isExplorer && due && `${textId}-due`,
+    !isExplorer && priority && `${textId}-priority`,
+    !isExplorer && progress && `${textId}-steps`,
+    divProps["aria-describedby"],
+  ].filter(Boolean).join(" ");
+
   const card = (hot: boolean, isMenuOpen: boolean) => (
     <div
       {...divProps}
+      aria-describedby={described || undefined}
       data-aging={aging}
       data-blink={!isExplorer && isBlinking ? "" : undefined}
       data-card-has-undo={undo !== undefined ? "true" : undefined}
@@ -244,7 +254,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
                 {mark}
                 {priority ? (
                   <span data-kind="priority" data-part="tag" data-triage-role="explorer-card-priority">
-                    <span data-form="word">{priority}</span>
+                    <span data-form="word" id={`${textId}-priority`}>{priority}</span>
                     <span aria-hidden="true" data-form="letter">{Array.from(priority)[0]}</span>
                   </span>
                 ) : null}
@@ -256,7 +266,7 @@ export const BitCard = forwardRef<HTMLDivElement, BitCardProps>(function BitCard
               <span aria-hidden="true" data-slot="task-bar">
                 <i data-full={progress.completed === progress.total ? "" : undefined} style={filled ?? undefined} />
               </span>
-              <span data-slot="task-count">{progressText}</span>
+              <span data-slot="task-count" id={`${textId}-steps`}>{progressText}</span>
             </span>
           ) : null}
         </span>

@@ -264,6 +264,16 @@
     max-width: min(var(--grid-confirm-width), calc(100% - 2rem));
   }
 
+  /* The two names in the question about a move, a long one cut. */
+  [data-part="title"][data-slot="move-title"] > span {
+    display: inline-block;
+    max-width: var(--due-name-width);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+
   [data-surface="dialog"] [data-part="title"] {
     font-size: var(--dialog-title-size);
     line-height: var(--dialog-title-leading);

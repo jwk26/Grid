@@ -50,7 +50,7 @@ vi.mock("@/hooks/use-grid-actions", () => ({
   useGridActions: () => ({ createNode: create, createBit: create, moveToTrash: vi.fn(), getGridOccupancy: () => Promise.resolve(occupied.cells) }),
 }));
 vi.mock("@/hooks/use-dnd", () => ({
-  useDnd: () => ({ activeItem: null, pendingMove: move.pending, sensors: [] }),
+  useDnd: () => ({ activeItem: null, lateMove: null, pendingMove: move.pending, sensors: [] }),
 }));
 vi.mock("@/components/layout/sidebar", () => ({ Sidebar: () => null }));
 

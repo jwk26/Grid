@@ -569,7 +569,7 @@ describe("GridRuntime", () => {
         pendingChunkId: null,
         pendingTimestamp: null,
       },
-      pendingMove: null,
+      lateMove: null, pendingMove: null,
     });
   });
 
@@ -640,7 +640,7 @@ describe("GridRuntime", () => {
       handleDragStart: vi.fn(),
       handleDragEnd: vi.fn(async () => item),
       handleDragOver: vi.fn(),
-      pendingMove: null,
+      lateMove: null, pendingMove: null,
     });
     render(
       <GridRuntime>
@@ -1256,7 +1256,7 @@ describe("GridRuntime", () => {
         pendingChunkId: null,
         pendingTimestamp: null,
       },
-      pendingMove: null,
+      lateMove: null, pendingMove: null,
     });
 
     render(
@@ -1297,7 +1297,7 @@ describe("GridRuntime", () => {
         pendingChunkId: null,
         pendingTimestamp: null,
       },
-      pendingMove: { card: { id: "node-1", type: "node" }, title: "Roadmap", into: { id: "node-2", title: "Q2" } },
+      lateMove: null, pendingMove: { card: { id: "node-1", type: "node" }, title: "Roadmap", into: { id: "node-2", title: "Q2" } },
     });
 
     render(
@@ -1306,20 +1306,21 @@ describe("GridRuntime", () => {
       </GridRuntime>,
     );
 
-    expect(screen.getByText("Move to 'Q2'?")).toBeInTheDocument();
-    expect(screen.getByText("'Roadmap' will be moved there.")).toBeInTheDocument();
+    const question = screen.getByRole("alertdialog", { name: "'Roadmap'을(를) Q2(으)로 옮길까요?" });
+    expect(question).toHaveAttribute("data-width", "grid");
+    expect(screen.getByRole("button", { name: "취소" })).toHaveFocus();
 
-    fireEvent.click(screen.getByRole("button", { name: "Move" }));
+    fireEvent.click(screen.getByRole("button", { name: "이동" }));
     expect(handleMoveConfirm).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "취소" }));
     expect(handleMoveCancel).toHaveBeenCalledTimes(1);
   });
 
   it("gives the focus to the Grid's stop when the moved card is gone", async () => {
     const dnd = {
       sensors: [], activeItem: null, handleDragStart: vi.fn(), handleDragEnd: vi.fn(), handleDragOver: vi.fn(), handleMoveConfirm: vi.fn(),
-      handleMoveCancel: vi.fn(), pendingMove: null,    };
+      handleMoveCancel: vi.fn(), lateMove: null, pendingMove: null,    };
     const page = (card: boolean) => (
       <GridRuntime>
         {card ? <button type="button">card</button> : null}
@@ -1330,9 +1331,9 @@ describe("GridRuntime", () => {
     const { rerender } = render(page(true));
     act(() => screen.getByRole("button", { name: "card" }).focus());
     await act(async () => void (await dndContextProps.current?.onDragEnd?.({})));
-    useDndMock.mockReturnValue({ ...dnd, pendingMove: { card: { id: "a", type: "bit" }, title: "A", into: { id: "b", title: "B" } } });
+    useDndMock.mockReturnValue({ ...dnd, lateMove: null, pendingMove: { card: { id: "a", type: "bit" }, title: "A", into: { id: "b", title: "B" } } });
     rerender(page(true));
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
     rerender(page(false));
     useDndMock.mockReturnValue(dnd);
     rerender(page(false));
@@ -2202,7 +2203,7 @@ describe("GridRuntime", () => {
           handleDragOver: vi.fn(),
           handleMoveConfirm: vi.fn(),
           handleMoveCancel: cancelNode,
-          pendingMove: { card: { id: "a", type: "bit" }, title: "A", into: { id: "b", title: "B" } },
+          lateMove: null, pendingMove: { card: { id: "a", type: "bit" }, title: "A", into: { id: "b", title: "B" } },
         });
         const { rerender } = renderRuntime();
         expect(cancelNode).not.toHaveBeenCalled();

@@ -33,6 +33,8 @@ type DeadlineQuestionProps = {
   /** Its deadline stays: 취소 or `Esc`. */
   onStay: () => void;
   onExtend: () => void;
+  /** It has faded out. Left out, its caller gives the focus back itself. */
+  onGone?: (event: Event) => void;
 };
 
 /** The dates alone, or on the same day what tells them apart: the time, or 종일. */
@@ -64,7 +66,7 @@ function WithNames({ text, names }: { text: string; names: readonly string[] }) 
 const dropAnswerRepeats = (event: KeyboardEvent) => dropKeyRepeats(event, (key) => key === "Enter" || key === " " || key === "Escape");
 
 /** The question about a deadline later than the parent's (SPEC Create and edit windows). Its caller gives the focus back. */
-export function DeadlineQuestion({ open, kind, title, item, parent, onStay, onExtend }: DeadlineQuestionProps) {
+export function DeadlineQuestion({ open, kind, title, item, parent, onStay, onExtend, onGone }: DeadlineQuestionProps) {
   const language = useScreenLanguage();
   const copy = pickCopy(ITEM_WINDOW_COPY, language);
   // Opened again while it still fades out, it does not take the focus by itself.
@@ -91,7 +93,7 @@ export function DeadlineQuestion({ open, kind, title, item, parent, onStay, onEx
       <AlertDialogContent
         // A long name is cut, not the card widened.
         className="grid-cols-[minmax(0,1fr)]"
-        onCloseAutoFocus={(event) => event.preventDefault()}
+        onCloseAutoFocus={onGone ?? ((event) => event.preventDefault())}
         // The second press of a double click would act on what lies behind.
         onClick={(event) => event.detail > 0 && swallowSecondPress(event)}
         onKeyDown={dropAnswerRepeats}

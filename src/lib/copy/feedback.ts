@@ -426,12 +426,18 @@ interface MoveToastCopy {
   full: string;
   itself: string;
   deep: string;
+  tall: string;
 }
 
 export const MOVE_TOAST_COPY = defineCopy<MoveToastCopy>({
   full: { ko: "'{이름}'을(를) 옮기지 못했어요. {곳}에 빈 칸이 없어요.", en: "Couldn't move '{name}'. There are no empty cells in {place}." },
   itself: { ko: "'{이름}'을(를) 옮기지 못했어요. 자기 안으로는 옮길 수 없어요.", en: "Couldn't move '{name}' into itself." },
   deep: { ko: "'{이름}'을(를) 옮기지 못했어요. 이미 가장 깊은 층이에요.", en: "Couldn't move '{name}'. Already at the deepest level." },
+  /** A project in Trash or in the Archive counts, so it says only that something is inside. */
+  tall: {
+    ko: "'{이름}'을(를) 옮기지 못했어요. 하위 프로젝트가 있어 더 깊이 넣을 수 없어요.",
+    en: "Couldn't move '{name}'. It has projects inside, so it can't go any deeper.",
+  },
 });
 
 /** The toasts of a refused move in one language, by the reason (`dropAnswer`). `place`: the project's title, or Home. */
@@ -446,6 +452,7 @@ export function moveToastRows(language: Language) {
     full: row("move-full", copy.full),
     itself: row("move-into-itself", copy.itself),
     deep: row("move-too-deep", copy.deep),
+    tall: row("move-too-tall", copy.tall),
   } satisfies Record<string, ToastRow<[string, string]>>;
 }
 

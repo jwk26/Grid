@@ -76,7 +76,7 @@ approved: 2026-04-07
 
 - **`node-card.tsx`**: All visual structure — card tile, icon, title, delete badge, aging state, jiggle
 - **`grid-view.tsx` > `DraggableNodeCard`**: Drag wrapper (`h-full cursor-grab`), opacity on drag
-- **`grid-view.tsx` > `GridDropCell` > `GridCell`**: Cell boundary, dashed border, drag-over indicator
+- **`grid-view.tsx` > `GridDropCell` > `GridCell`**: the cell's lines and its focus mark; what a drag shows is one layer beside the cells (`drag-signals.tsx`, Phase 67)
 
 ## Key Sizing Notes
 

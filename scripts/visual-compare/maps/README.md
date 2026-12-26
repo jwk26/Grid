@@ -21,7 +21,9 @@ with slots once both sides carry them.
                                                  //   or { "fill": <field>, "value": <text> };
                                                  //   or { "day": 1 }: main's open date picker, that many days
                                                  //   from today, whatever its month (never a day by its number);
-                                                 //   a "hover" keeps the pointer there for the capture
+                                                 //   a "hover" keeps the pointer there for the capture;
+                                                 //   or { "drag": <selector>, "by": [x, y] }: lifted by mouse, moved so many
+                                                 //   pixels and held there for the capture (the last step of a scene)
       "ready": "…",                              // optional: waited for instead of the map's `main.ready`
       "mainReady": "…",                          // optional: an element that proves main drew its data
       "origin": { "board": "…", "main": "…" },   // optional: top-left of this element is (0, 0) for
