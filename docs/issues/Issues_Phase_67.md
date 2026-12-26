@@ -317,3 +317,41 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Not checked: in English and windows under about 1350px, NEW's dot beside Overdue lies 4px over its end (a project made past its deadline; left as it is); "a real touch device"; "a real screen reader"; "Scroll: nothing on the Grid scrolls"; "NEW from a create window opened outside a Grid"; "WebKit and Firefox beyond the wide cards, the circle and the first arrow key"; `pnpm test:db` and `pnpm check:edge`, which the phase runs at its close.
 - Lesson: a part that comes up under the pointer (the `…`) takes the pointer's events from what it covers, so a tooltip there blinks or stays → decide by the pointer's place and the box, not by enter and leave. A check that a text "is cut" passed on a box 0px wide → look at the picture at the smallest window too. An open item given to a task by another task's ledger section was missed in the work plan → search the ledger for the task's number at the start.
 - Review: work plan and stages in the Log. Finish: 1 the `…` cuts a title (medium, fix now) → fixed | documents (low) → fixed. Fixes, first review: two highs and a medium → that fix replaced. Fixes, second review: 1 the `…` cuts titles without marks under them (medium, fix now) → fixed with the user, by CSS alone and not reviewed again | 2 SPEC too wide (low) → fixed.
+
+## Task 313 — Moving a card
+
+### Current state
+- Status: Awaiting User Decision
+- Next: the user's approval of the diff that puts the three refusal toasts in the device language, then stage 1
+- Open: mi-15, mi-16 and mi-17 (fixed here)
+
+### Log
+- Work plan:
+  - **Measured** first: the three scenes for the lifted card, the origin and the target; `b5-keymove` B and `b5-onto` A from the proposal's source.
+  - **Stage 1, the one answer.** Failing tests first. User looks at or decides: none.
+    - `grid-dnd.ts`: the collision gives the delete target, else the segment or project under the pointer (never the dragged card), else the cell under the card's first cell; by key always that cell. `nodeInCell` goes.
+    - New pure `drop-answer.ts`: `move`, `origin`, `into`, `taken`, `refused` (full, itself, too deep), `trash`, `none` (a task over Home, silent as today; a card or target that has gone). What stands in a cell comes from the data.
+    - The facts, read only during a drag: every Node, trashed and archived too, since the server counts them for the depth (by parent links), and the active Bits; Home without its hidden Nodes.
+    - New `use-drop-answer.ts`: one answer for the Grid and the path, by context from `GridRuntime`. `endDrag` asks the same function on a fresh read; the Calendar's part stays.
+    - `refused` only raises its toast. One `pendingMove` in place of two; 이동 asks again: `refused` raises its toast, a card or target that has gone the rolled-back move toast.
+    - mi-17: after a real lift that was cancelled, the click is dropped, until the release or the next press, as `press.ts` does.
+    - `expert` (medium).
+  - **Stage 2, the signals.** User looks at or decides: the user stage, once, at Finish.
+    - New `drag-signals.tsx`, a layer placed by row and column, its parts at their own heights: origin, target, hatching, pill, strip. `GridCell` loses its dashed target. A task's target is as wide as its card will be there, its own old cell counted as free. A project's drawing stays on the lime; over a covered cell the target lies over the wide card.
+    - The other cards are not dimmed; a task that refuses fades. Over its origin the card has no shadow.
+    - By key the face is lifted by 22 and -20px with its ring and overdue tint, under reduced motion too.
+    - Pill and strip stay inside the Grid and over the lifted card: under it the pill, then the strip; on the last row both above [proposal].
+    - A segment that refuses shows nothing, and the card over it stays opaque.
+    - mi-15: an item that only changed its cell does not animate; the leaving card stays for one drawing, for the focus.
+    - `expert` (medium).
+  - **Stage 3, the words.** User looks at or decides: as above, the words rendered.
+    - The Grid's `accessibility`: each announcement asks the function with its own event's target; lifted, moved, dropped and put back have texts of their own; the first report over the own cell says nothing (tested with the real `DndContext`). Instructions and role description in the device language.
+    - mi-16: `aria-describedby` on the deadline and progress, added to the library's id.
+    - New `move-question.tsx` on the alert part, as `discard-question.tsx`; keeps `returnToGrid`, closes when the Grid becomes unavailable, in `RedrawnScreen`.
+    - The three refusal toasts in the device language. New words as proposals, then in `ko-copy.tsv`.
+    - Comparison tool: a step `drag` that holds the card during the capture; three scenes. SPEC, DESIGN_TOKENS, deferred rows.
+  - **Verify.** The plan's list, whole; 3 comparisons; app-lane gate; `expert` at Finish (high).
+  - Learnings: React Patterns, Radix UI, dnd-kit, Visual Verification, Accessibility, Testing.
+- Review (work plan): eight to fix now (medium): the target's width, the spoken place a step behind, the words of the lift overwritten, the lift lost under reduced motion, the instructions replaced by mi-16, pill and strip at the edges, 이동 checking only for room, a dropped click that eats a later one → all in the plan, the notes too. By reading only: nothing was checked on screen. "The same click elsewhere" (the Ideas page, the task window's steps; low, older, not proven) → mi-18.
+- mi-18 [Open, proposed for the phases of the Ideas page and the task window] (low, older, by reading): a click can follow a drag cancelled by `Esc` there too — cause: both use the library's plain sensors — fix: as mi-17.
+- Decision: go-ahead on the work plan, and the three refusal toasts of a move (full, into itself, too deep) in the device language in place of "today's words" (user, 2026-12-26).
