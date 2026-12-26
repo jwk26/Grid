@@ -322,7 +322,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 
 ### Current state
 - Status: Awaiting User Decision
-- Next: the user's answer on a task due later than the project it is dropped on, then stage 2, the signals
+- Next: the user's answer on the words of the deadline question and on 늦추기/당기기, then the documents' diff, then stage 2, the signals
 - Open: mi-15 and mi-16 (fixed here), mi-17 (fixed in stage 1, to be seen in a browser), mi-18 (proposed for other phases), mi-19
 
 ### Log
@@ -360,3 +360,6 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Review (stage 1; by code and tests, the database was off): 1 "a task whose deadline is later than the project's is still asked about, then fails" (medium, fix now; the failure is older) → mi-19; 2 three writes of the drop without a test (medium, fix now) → fixed; 3 nothing checked that the answer reaches the app (medium, fix now) → fixed, with the real drag; both checked by breaking the code. Notes (all low) → fixed: an item trashed during a drag got a date on the Calendar; a false failure when another tab had moved the card there already. For stage 3: "the full-Grid toast lost its counted form". For the Checkpoint: "the 'into itself' toast is almost unreachable"; "a touch drag cancelled by `Esc` can still leave a click" (older, by reading).
 - mi-19 [Open] (medium, older): a task due later than the project it is dropped on is asked about, goes, and comes back without a reason — cause: the server refuses such a move (`deadline_exceeds_parent`), and neither SPEC's refusals nor `dropAnswer` name it; a project is not checked by a move (SCHEMA Hook 2) — fix: as the user decides.
 - Question (user): what such a drop does. A (recommended): it can go in; after 이동 the deadline question of the edit window asks, and 상위 마감일 늦추기 moves the task and the project's deadline in one call; 취소 leaves both. It is what the edit window does for the same move, at the cost of a second question, only in this case. B: it is refused like a full Grid, with a toast that names the reason; simpler, but the user has to change a date first.
+- Decision: A for mi-19: after 이동 the deadline question asks, and its button moves the task and the project's deadline in one call (user, 2026-12-26).
+- Decision: the words of that question: 할 일 for 이 할 일; the project by its name alone, without (상위), in its row and in "**{이름}**의 마감일도 함께 늦출까요?"; the button 함께 늦추기 (user, 2026-12-26).
+- Question (user): 1 the pair of words for a deadline moved later and earlier, 늦추기 and 당기기 today: 늦추기 and 앞당기기 (recommended), 미루기 and 앞당기기, or 맞추기 for both; it changes 할일창-43, -51 and -52 of Phase 68's window. 2 the question's first sentence, which names 상위 프로젝트 too: "할 일의 마감일이 **{이름}**보다 늦어요." 3 이 프로젝트 becomes 하위 프로젝트. 4 the create and edit windows, which share the question, change with it.
