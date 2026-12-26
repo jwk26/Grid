@@ -405,6 +405,11 @@ tasks).
 - **Decisions:** DTC "Archive, R18", "Archive by theme"; KF ⑥-다 B-1 and B-2;
   Nodes-only archive, the read-only reading view (archived Nodes become
   readable), the Archive menu, the "all done · Archive" suggestion toast.
+- **To do: a toast and Undo for Move to Archive** (user, 2026-12-26). Today the card's
+  menu archives a project without a word (`useArchiveActions()` reports only a refusal),
+  while Move to Trash has both. The toast says where the project went and its Undo brings
+  it back, the same from the card's menu and from the path's (§3.11), so it is one part.
+  Its words have no row in the copy table yet.
 - **DB before it:** retire Bit-only archive and settle existing archived Bits
   (§7 N13); check the restore cell rule and Move to Trash from Archive
   against today's functions. **Settle before it** (found 2026-12-25): the decision is that
@@ -439,7 +444,8 @@ tasks).
   error and not-found screens, the narrow-window picture and Share link); KF
   account copy, restore list, guest privacy info, guest items move into the
   account on the first sign-up (12-04, A'), the duplicate pre-restore save
-  skipped (12-04).
+  skipped (12-04); the path's current project with its icon, `▾` and menu
+  (DECISION "The path's deadline and menu", user, 2026-12-26).
 - **DB:** guest items into the account (SQL; the identity link is app work).
   The pre-restore skip is Phase 62's.
 - **Size:** 79 scenes, mostly restyles (account 36, states 27, narrow 12,

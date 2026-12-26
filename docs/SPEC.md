@@ -965,8 +965,11 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 - **The deadline chip from Phase 68:** moving the date earlier asks through [the pulling
   window](#the-pulling-window-from-phase-68), in place of a question that was about the
   opposite case, and its calendar opens on the month of the date that is set. A time typed
-  there is taken once its small window closes, not at each digit. Its look and
-  its colour near a deadline are the breadcrumb phase's.
+  there is taken once its small window closes, not at each digit. Without a deadline
+  the chip stays as its calendar icon alone, named 마감일 추가 for assistive technology and
+  in its tooltip, and opens the same calendar, so a deadline cleared by mistake is set
+  again in the same place (user, 2026-12-26). Its look and its colour near a deadline
+  are the breadcrumb phase's.
 - **One row** (F25). The `Due …` deadline chip moves into the breadcrumb row;
   the current Node's deadline is therefore visible only while the breadcrumb
   is shown, which the user accepted (rechecked at the Phase 50 checkpoint). The

@@ -2347,13 +2347,14 @@ create and edit windows before and after; the comparison tool on the 3 compariso
 - `src/components/layout/breadcrumb-deadline.tsx` and tests: the window in place of the older modal, whose words were about
   the opposite case; the calendar on its month (Phase 65 mi-1, the path's part); **a time taken once its small window has
   closed**, not at a digit as today, since 15:00 changed to 16:00 passes through 01:00 and the window would open over the
-  typing. The chip's look stays.
+  typing. The chip's look stays. **Without a deadline** it stays too, as its calendar icon alone, and opens the same
+  calendar; after a clear the focus stays on it, and the path stays shown while its calendar is open (user, 2026-12-26).
 - `bit-detail-popup.tsx`: the window for the task's own deadline and its later steps, saved at once, after the question about
   the parent.
 - `src/hooks/use-node-actions.ts`, `use-bit-detail-actions.ts`: the store's `pull` option passed on;
   `getChildDeadlineConflicts` goes with its last caller, in `src/lib/db/` too (a read; no method is added).
   `deadline-conflict-modal.tsx` stays for the Calendar.
-- Copy: 할일창-43 to 할일창-58, 공통-39, 공통-27.
+- Copy: 할일창-43 to 할일창-58, 공통-39, 공통-27; a new row for the icon alone, 마감일 추가 / Add due date.
 
 **Dependencies:** Task 316.
 
@@ -2370,7 +2371,7 @@ Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC 
 to 3 days from now lists three tasks (기존 인터넷 해지, due in 14 days, is the third), the step, 짐 싸기 and its two tasks, all
 checked, and says 할 일 5개, 단계 1개, 하위 프로젝트 1개; `Enter` moves them all in one request, 인터넷 설치 기사 방문 to 15:00 on that
 day; the same with that row unchecked leaves it in 10 days; 이사만 당기기 moves the project
-alone; `Esc` leaves every date; 홈페이지 문구 쓰기 moved before two of its steps lists those two in its own window; a later date,
+alone; its deadline cleared, the calendar icon stays in its place and sets one again; `Esc` leaves every date; 홈페이지 문구 쓰기 moved before two of its steps lists those two in its own window; a later date,
 and an earlier one with nothing later inside, asks nothing; with 이사 all day on that day, 14 typed as its hour beside the path
 asks once, when the time window closes, about what is later than 14:00, the task of 15:00 among it, and never about
 01:00.

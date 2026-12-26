@@ -655,6 +655,25 @@ sidebar Search button open it.
   all a phone visitor sees: one line on what Grid is, and a request to open it
   on a desktop (wording: concept/mockup session).
 
+### The path's deadline and menu (user, 2026-12-26)
+
+Found in use at Task 311: a deadline cleared by mistake inside a project takes its chip
+with it, and nothing on that screen sets it again. Chosen on a sketch:
+
+- **The deadline chip stays without a deadline,** as the calendar icon alone, without
+  words. It opens the same calendar. Phase 68, Task 317, which rebuilds that file.
+- **The current project** shows its icon before its name and a small `▾` after it, not
+  bold text alone; the levels above stay text. Not chosen: bold text as today; a dark
+  ground, which reads as a selected button.
+- **Its menu** opens by click and by right-click, and is the card's menu without Open:
+  Edit ─ Archive · Move to Trash, and the Favorites row once the card has it. No deadline
+  row: the chip beside it and Edit have it. The path stays shown while the menu is open.
+  After Archive or Move to Trash the screen goes to the level above, with Undo.
+- **Archive gets a toast with Undo,** the same from the card's menu and from this one;
+  today the card's menu archives without a word. The Archive screen's phase builds it
+  (PROMOTION_MAP §3.8), before the breadcrumb's.
+- The look and the menu come with the breadcrumb's phase, so that it is drawn once.
+
 ## Trash (user, 2026-11-11; R17 completed)
 
 - **T-1:** Restore has no confirmation. It restores at once and shows a toast
