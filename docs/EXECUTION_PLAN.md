@@ -2144,7 +2144,7 @@ drags before and after, since they share the library's sensors; reduced motion; 
 
 **Commit message:** `feat(cards): a dragged card says where it goes, by pointer and by key`.
 
-### Task 314: [ ] What quick add and its toasts have left
+### Task 314: [x] What quick add and its toasts have left
 
 It leans on no other task of this phase, and on no look of the cards: it can run before, between or after them.
 With Task 312 it shares `use-create-item.ts`, with 311 and 312 `parts.css`: whichever comes second starts from the

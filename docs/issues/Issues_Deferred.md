@@ -84,6 +84,7 @@ It is **not** the source of truth for issue details. The source remains each `do
 | `Issues_Phase_67.md` | mi-4 | Calendar week | A project shows no time, though SPEC has "time on right" (`CompactNodeItem`, `PlacedNodeCard` in `day-column.tsx`). | The Calendar phase (user, 2026-12-26). |
 | `Issues_Phase_67.md` | mi-5 | Calendar month / names | A project is an icon without a name, by eye or on hover, so what is dragged cannot be told (`DraggableNodeTile`, `month-grid.tsx`). | The Calendar phase (user, 2026-12-26). |
 | `Issues_Phase_67.md` | Task 310 Checkpoint | Sidebar / Calendar dot | In forced-colours mode the dot disappears: it is a background and a ring only, and `aria-hidden` (older). Its amber (`#ffb02e`, the board's own) has a contrast of about 1.6:1 on the sidebar. (Low.) | The sidebar's redraw (user, 2026-12-26). |
+| `Issues_Phase_67.md` | mi-13 | Toasts / touch | By touch, closing one toast with its `×` stops the clock of the others: they stay until the next tap elsewhere. `recheck()` in `app-toaster.tsx` still reads `:hover` as true after a tap. Smallest fix: trust `:hover` only after a mouse. (Low to medium, older than Phase 67.) | The phase that next works on the toasts (user, 2026-12-26). |
 
 ## Resolved Historical Deferrals
 
@@ -167,12 +168,12 @@ These are listed so future sessions do not re-open already handled carryovers.
 | `Issues_Phase_61.md` | mi-5 | Phase 65 Tasks 303 and 304: a create that could not be confirmed says so in the window (알림-16), never "try again"; tasks accepted by the user (2026-12-25). |
 | `Issues_Phase_61.md` | mi-8 | Phase 65 Task 304: 열기 on a toast asks before the title of an open window is lost, and then goes; task accepted by the user (2026-12-25). |
 | `Issues_Phase_64.md` | mi-5 | Phase 65 Tasks 303 and 304: the window keeps the focus and the caret when a row of the Ideas page comes late (`use-hold-focus.ts`); tasks accepted by the user (2026-12-25). |
-| `Issues_Phase_65.md` | mi-5 | Phase 67 Task 314: each failed create has a toast of its own with its title; closes with the task's acceptance. |
+| `Issues_Phase_65.md` | mi-5 | Phase 67 Task 314: each failed create has a toast of its own with its title (task accepted by the user, 2026-12-26). |
 | `Issues_Phase_65.md` | mi-6 | Closed as it is (user, 2026-12-25): the toast stays where it is, and goes after its 4 seconds or with its `×`. |
-| `Issues_Phase_65.md` | mi-7 | Phase 67 Task 314: a toast names what was typed; closes with the task's acceptance. |
-| `Issues_Phase_65.md` | mi-9 | Phase 67 Task 314: the toast names the place once another page was asked for; closes with the task's acceptance. |
-| `Issues_Phase_65.md` | mi-10 | Phase 67 Task 314: the account is read again and the create sent once more, into the nearest empty cell; closes with the task's acceptance. |
-| `Issues_Phase_65.md` | mi-11 | Phase 67 Task 314: the right end fades too; closes with the task's acceptance. |
+| `Issues_Phase_65.md` | mi-7 | Phase 67 Task 314: a toast names what was typed (task accepted by the user, 2026-12-26). |
+| `Issues_Phase_65.md` | mi-9 | Phase 67 Task 314: the toast names the place once another page was asked for (task accepted by the user, 2026-12-26). |
+| `Issues_Phase_65.md` | mi-10 | Phase 67 Task 314: the account is read again and the create sent once more, into the nearest empty cell (task accepted by the user, 2026-12-26). |
+| `Issues_Phase_65.md` | mi-11 | Phase 67 Task 314: the right end fades too (task accepted by the user, 2026-12-26). |
 | `Issues_Phase_61.md` | mi-11 | Closed as it is (user, 2026-12-25). |
 | `Issues_Phase_55.md` | mi-4 | Phase 67 Task 310: the unused Node urgency hook is gone; closed (user, 2026-12-26). |
 | `Issues_Phase_55.md` | mi-7 | Phase 67 Task 310: the cards and the dot draw again at midnight, when a deadline passes and on the return to the tab; closed (user, 2026-12-26). |

@@ -31,7 +31,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
-| 314 | [proposal] The end of the quick-add field where the caret stands does not fade, the left end included: the fade hid the caret | Home, an empty cell, a long title, then the arrow keys | `caretOf` and its two uses in `quick-add-field.tsx`, one clause in SPEC |
+| 314 | [accepted, user, 2026-12-26] The end of the quick-add field where the caret stands does not fade, the left end included: the fade hid the caret | Home, an empty cell, a long title, then the arrow keys | `caretOf` and its two uses in `quick-add-field.tsx`, one clause in SPEC |
 | 310 | No [proposal]. After its last review, without one of their own: a read counter in `use-global-urgency.test.ts`, one SPEC sentence, one line each in Tasks 311 and 312 of the plan | the last commit of Task 310 | revert that commit |
 
 ## Task 309 — The comparison maps' days, and a project on Home with a deadline
@@ -102,9 +102,9 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 ## Task 314 — What quick add and its toasts have left
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 314 acceptance. The window waits for the user: http://localhost:3067/ in two tabs, 1920×960, a new local guest, and a third tab with two pictures at http://localhost:3071/; a create whose title holds 실패 is refused by a browser route. The hold file is taken and the dev server runs until the reply.
-- Open: mi-10 (fixed, closes with acceptance), mi-11 (proposed for Task 312), mi-13 (proposed for deferral)
+- Status: Accepted
+- Next: Task 311 (after Task 310 is accepted)
+- Open: mi-11 (for Task 312)
 
 ### Log
 - Work plan:
@@ -127,12 +127,13 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Review (stage 2): nothing to fix now; notes (all low): the React Compiler skipped `QuickAdd` for one operator → fixed; SPEC lines for the guard, the failed read, the two toasts offline and the held press → written; "between the refusal and the second placing, the first cell can be opened again", "the second placing can land under a field the user has just opened", "nothing shows during that wait", "the same-title guard holds for one press only" (older), "`gridOnScreen()` has the same fault you fixed for the toast" in `use-open-item.ts` (older) → open; "no test joins the parts" → the browser check does.
 - Work plan corrected: `arriving` does not hold until the outcome, since an older rule frees the cell once its card has moved away; the second placing sets it again.
 - Verified on screen: each acceptance line with two tabs, two requests with different ids for a taken cell from quick add and from the create window, the focus on the new cell; a fast, a slow and a held press; a syllable in progress and the open question when the project goes; an expired session, which tells nothing; the launcher; `×` over an open field; English at 1024×768 with forced colours and reduced motion. A caret at a faded end could not be seen → the end with the caret does not fade.
-- mi-10 [Fixed, closes with acceptance] (low): when 우유, 빵 and 우유 again are refused within 6 seconds, the toast in front says 빵; and by touch the stack does not open, so the older titles are read only by closing the ones in front — cause: `sonner` keeps a renewed toast in its old place and opens the stack on hover (`toast.tsx`) — fix: the stack is never folded, so each name shows whatever its place.
-- mi-11 [Open] (low, older; seen by the reviewer): a refused title longer than its cell comes back with its start in view and no caret until the next key — cause: the focus and `setSelectionRange()` do not scroll the field (`quick-add-field.tsx`) — fix: `scrollLeft = scrollWidth` there; proposed for Task 312, which works on the same cells, or a deferral.
+- mi-10 [Closed, user, 2026-12-26] (low): when 우유, 빵 and 우유 again are refused within 6 seconds, the toast in front says 빵; and by touch the stack does not open, so the older titles are read only by closing the ones in front — cause: `sonner` keeps a renewed toast in its old place and opens the stack on hover (`toast.tsx`) — fix: the stack is never folded, so each name shows whatever its place.
+- mi-11 [Open, for Task 312] (low, older; seen by the reviewer): a refused title longer than its cell comes back with its start in view and no caret until the next key — cause: the focus and `setSelectionRange()` do not scroll the field (`quick-add-field.tsx`) — fix: `scrollLeft = scrollWidth` there; Task 312, which works on the same cells (user, 2026-12-26).
 - Review (Finish): nothing to fix now; notes in the Checkpoint.
 - Decision: the toast stack is never folded, for every toast and without an exception, a drag included; what merges today still merges, and at most three show. The place, the title that is told and the fade are right as seen (user, 2026-12-26). Reflected in SPEC, Toasts, and DESIGN_TOKENS.
-- mi-13 [Open] (low to medium, older): by touch, closing one toast with its `×` stops the clock of the others until the next tap elsewhere — cause: `recheck()` in `app-toaster.tsx` still reads `:hover` as true after a tap — fix: trust `:hover` only after a mouse; proposed to defer to the phase that next works on the toasts.
+- mi-13 [Deferred, user, 2026-12-26] (low to medium, older): by touch, closing one toast with its `×` stops the clock of the others until the next tap elsewhere — cause: `recheck()` in `app-toaster.tsx` still reads `:hover` as true after a tap — fix: trust `:hover` only after a mouse; the phase that next works on the toasts.
 - Review (the open stack): nothing to fix now; notes: 1 the clock by touch (low to medium, older) → mi-13; 2 "in a narrower window the open stack hides the field being typed in" (low): the launcher and the create window at 1024×768, for the user to see → shown at acceptance; 3 documents and catalog names of the folded stack (low) → fixed; 4 "the newest first" (low) → fixed; the rest (low) → the Checkpoint.
+- Decision: Task 314 accepted, with the end that holds the caret not fading, and the open stack left over the launcher and a window in a narrow window (user, 2026-12-26).
 
 ### Checkpoint
 - Changed: the toasts of a failed create; quick add (a project that goes, the place, the second placing, the fade); the create's owner; `src/instrumentation-client.ts` (new); SPEC, DESIGN_TOKENS, the copy table's note, the deferred rows.
