@@ -2374,27 +2374,27 @@
     transform: translateY(-50%);
   }
 
-  /* The mark keeps its corner: beside one, NEW stands at the right, and in a small cell it is its dot alone
-     (user, 2026-12-26). */
+  /* The mark keeps its corner: beside one, NEW stands at the right, a little smaller, and in a small cell it is
+     its dot alone (user, 2026-12-26). */
   [data-slot="project-card"]:has([data-part="due"]) [data-part="tag"][data-kind="new"] {
     top: calc(var(--due-mark-top) + (var(--due-mark-height) - var(--new-beside-height)) / 2);
-    right: var(--new-right);
+    right: var(--new-beside-right);
     left: auto;
+    gap: var(--new-beside-gap);
     height: var(--new-beside-height);
-    padding: var(--new-padding);
+    padding: var(--new-beside-padding);
+    font-size: var(--new-beside-size);
+    line-height: var(--new-beside-size);
+  }
+
+  [data-slot="project-card"]:has([data-part="due"]) [data-part="tag"][data-kind="new"]::before {
+    display: var(--new-beside-dot);
+    width: var(--new-beside-dot-size);
+    height: var(--new-beside-dot-size);
   }
 
   [data-slot="project-card"]:has([data-part="due"]) [data-part="tag"][data-kind="new"] > span {
-    display: var(--new-word);
-  }
-
-  /* 마감지남, the longest, leaves no room for the word in a large cell either. */
-  [data-slot="project-card"][data-urgency="overdue"] [data-part="tag"][data-kind="new"] {
-    padding: var(--new-dot-padding);
-  }
-
-  [data-slot="project-card"][data-urgency="overdue"] [data-part="tag"][data-kind="new"] > span {
-    display: none;
+    display: var(--new-beside-word);
   }
 
   /* There the `…` lies over NEW in the full form too. */

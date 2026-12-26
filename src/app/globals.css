@@ -177,8 +177,9 @@
   --task-stagnant-line: 50 6.3% 62.4%; /* #a5a399 */
   --task-stagnant-face: 45 25% 93.7%; /* #f3f1eb, a step darker than the board's (user, 2026-12-26) */
   --new-top: 6px; --new-left: 6px; --new-height: 16px; --task-new-left: 11px; --new-gap: 3px; --new-dot-size: 4px; --new-weight: 800; --new-padding-word: 0 6px 0 5px;
-  --new-word: inline; --new-padding: 0 6px 0 5px; --new-right: 6px; --new-beside-height: 16px; /* beside a project's mark */
-  --new-dot-padding: 0 5px; /* the dot alone, a circle */
+  /* Beside a project's mark, in the room that 마감지남 leaves it. */
+  --new-beside-size: 8.5px; --new-beside-height: 14px; --new-beside-padding: 0 4px; --new-beside-gap: 2px; --new-beside-right: 4px;
+  --new-beside-dot-size: 3px; --new-beside-dot: block; --new-beside-word: inline;
   /* The project cards of the Ideas page's maps, which stand in no cell */
   --grid-node-size: 6.15rem;
   --grid-node-icon-size: 2rem;
@@ -755,7 +756,6 @@
     --task-bar-height: 5px; --task-count-size: 9.5px;
     --task-one-margin: 2px; --task-one-padding: 4px; --task-one-gap: 4px;
     --new-top: 3px; --new-left: 3px; --new-height: 13px;
-    --new-word: none; --new-padding: 0 3px; --new-dot-padding: 0 3px; --new-right: 2px; --new-beside-height: 12px;
     /* The `…` lies over the end of a mark here, so it stands on a ground of its own. */
     --more-ground: var(--card-ground);
     --more-tint: hsl(var(--urgency-overdue) / var(--due-tint));
@@ -779,7 +779,36 @@
     --task-priority-word: none; --task-priority-letter: inline;
     --task-bar-height: 4px; --task-count-size: 8.5px;
     --task-one-padding: 3px; --task-one-gap: 3px;
-    --new-height: 12px; --new-padding: 0 2px; --new-dot-padding: 0 2px; --new-beside-height: 10px;
+    --new-height: 12px;
+  }
+}
+
+/* NEW beside a project's mark, by the width alone (user, 2026-12-26): its word without the dot in it, then the dot. */
+@container grid-cell (width < 99px) {
+  .grid-cell-container > * {
+    --new-beside-size: 8px; --new-beside-height: 13px; --new-beside-padding: 0 3px; --new-beside-gap: 0px; --new-beside-right: 2px;
+    --new-beside-dot: none;
+  }
+}
+
+/* The longest mark in English, Overdue, is longer than 마감지남. */
+@container grid-cell (width < 90px) {
+  :lang(en) .grid-cell-container [data-slot="project-card"][data-urgency="overdue"] {
+    --new-beside-height: 12px;
+    --new-beside-dot: block; --new-beside-dot-size: 4px; --new-beside-word: none;
+  }
+}
+
+@container grid-cell (width < 74px) {
+  .grid-cell-container > * {
+    --new-beside-height: 12px;
+    --new-beside-dot: block; --new-beside-dot-size: 4px; --new-beside-word: none;
+  }
+}
+
+@container grid-cell (width < 56px) {
+  .grid-cell-container > * {
+    --new-beside-height: 10px; --new-beside-padding: 0 2px;
   }
 }
 
@@ -2477,9 +2506,10 @@
   position: static;
 }
 
-/* Aging without a filter, as on the Grid (Task 312): the text keeps its contrast. */
-[data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-bit"][data-aging] {
-  border-color: hsl(var(--task-aging-line));
+/* Aging without a filter, as on the Grid (Task 312): the card draws the eye less, and the text keeps its
+   contrast. Its edge is light already, so it stays, and is dashed in the second step. */
+[data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-bit"][data-aging]:not(:hover) {
+  background-color: hsl(var(--task-stagnant-face));
 }
 
 [data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-bit"][data-aging="neglected"] {
@@ -2488,6 +2518,7 @@
 
 [data-card-presentation="inbox-explorer"][data-triage-role="explorer-card-bit"][data-aging] [data-triage-role="explorer-card-accent"] {
   filter: grayscale(1);
+  opacity: 0.4;
 }
 
 [data-card-presentation="inbox-explorer"] [data-triage-role="explorer-card-state"] {

@@ -712,8 +712,9 @@ empty cell's menu, carries NEW until the Grid it is on is left (user, 2026-12-25
 for another Grid has it when that Grid is opened next. It is not stored: a reload ends it.
 An item that comes back (Undo, Restore) is not new, and a move makes none new: one that is
 new keeps its NEW inside its Grid. On a new project with a
-deadline NEW stands at the top right and the deadline keeps its corner; in a small cell, and
-beside 마감지남 in any, NEW is its dot alone there (user, 2026-12-26).
+deadline NEW stands at the top right and the deadline keeps its corner; a little smaller; in a
+cell too narrow for the word (under 74px, windows of about 1400px) NEW is its dot alone there
+(user, 2026-12-26).
 
 **Small windows** (mockup DECISION "Small windows"). Below 84px of cell width or 90px of
 height the cards take a first smaller form, below 56px or 72px a second one; the text
