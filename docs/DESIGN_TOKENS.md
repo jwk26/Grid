@@ -336,7 +336,8 @@ measurement.
   the `↵ 만들기` key at its end; the count and, over the limit, `data-invalid` with
   the reason under it (probes `create/bit-filled`, `create/too-long`).
 - **The priority row:** `data-part="radio"`, one box for each value, the chosen one
-  `data-checked` in the selection colours. It is first built here.
+  `data-checked` in the selection colours. It is first built here. From Phase 68 (user, 2026-12-27) the
+  chosen one takes its `--priority-*` colour; 없음 keeps the selection colours.
 - **The colour swatches:** `data-part="swatch"` with `data-c`, the chosen one
   `data-checked`; the eight `--node-color-1` to `--node-color-8` in the order of
   `create/node-new` (measured, token inventory "Node colours": `#e08a6c`,
@@ -359,7 +360,9 @@ measurement.
   reason (proposal `create/parent-full`, `create/parent-full-list`). The present parent:
   `data-part="tag"` beside its name, 현재 in the selection colours, and the right end of the
   row keeps only the path and `›` (proposal `options/b4-current`, A).
-- **The deadline row:** the date picker part of Task 282 without a 종일 button: once there
+- **The deadline row:** the date picker part of Task 282 without a 종일 button, and from Phase 68 (Task 321; user,
+  2026-12-27) without 오늘 and 일주일 뒤, which stand in the date's small window: rows of the menu part, the day at the right end
+  in `--muted-foreground`, a line, 달력에서 고르기…; the time's small window has the same rows under its two fields. Once there
   is a date a 시간 pill with the clock, then the time in its place; the date and the time each with a `×` on the pill
   (user, 2026-12-25, in place of the row's last `×` and of 시간 지우기 in the small time
   window that the proposals `create/edit-node` and `create/edit-node-time` show); its calendar

@@ -351,8 +351,8 @@ tasks).
   `project-drag-bit-back`), the 8 of `task/*` in Phase 68. The proposals are
   compared by eye and are not among them.
 - **Kept differences:** the sidebar's width (phase 6), so cells are a little wider than
-  on the board; cards with a deadline do not fade; `이번 주` is 일주일 뒤; the date and
-  the time each have a `×`; the title of `task/*` in one line.
+  on the board; cards with a deadline do not fade; `이번 주` is 일주일 뒤, and from Task 321 (2026-12-27) both are
+  in the date's list; the date and the time each have a `×`; the title of `task/*` in one line.
 - **DB:** `grid/home` draws no built-in cards (Phase 62). The Bit span is measured on
   these cards and lands after: until then a card up to four cells wide covers cells that
   are empty in the data, so Phase 48 mi-5, Phase 55 mi-6, Phase 60 mi-38 and Phase 65
@@ -400,6 +400,8 @@ tasks).
 - **From bundle 5** (user, 2026-12-25): a drop on an earlier day leaves later items inside
   as they are, without a question, until this phase brings the pulling window here; the
   Calendar keeps the older deadline question too.
+- **From Phase 68** (user, 2026-12-27): a step dated by a drop here takes its place by time in its task, as one dated in
+  the task window does (SPEC Bit Detail Popup, "A step's place"); until this phase it keeps its place.
 - **DB:** the Calendar Node (R5) before it if its route moves (§7 N7).
 
 ### 3.8 Archive screen
@@ -791,6 +793,8 @@ mi-11 and mi-14, and the cards' or the move questions' part of Phase 57 mi-4 and
   68, Tasks 315–318; flow review two passes, Gap 0
   (`docs/reviews/phase-66-68-flow-review.md`). Approved 2026-12-26 (user), with the new guest
   limits and the one exception to "one action, one call".
+- 2026-12-27 — Phase 68 amended after the look at Task 315: Task 321 (one date button, suggested times, the priority's
+  colour) before Task 316, and a dated step's place in Tasks 316 and 317.
 - 2026-12-26 — Phase 66 closed. No scene moved. Its deferred rows are in §6.
 - 2026-12-26 — `/craft-docs` for Trash and the Archive (Phase 69, db, §3.9a; user's answers in
   the real-use DECISION "Trash and Archive, a DB phase of its own"): planned out of order, an

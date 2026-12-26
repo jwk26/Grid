@@ -7,7 +7,7 @@ Carried over (`Issues_Deferred.md`):
 - Closes in Task 316: Phase 65 mi-4; the gap after a cut name in the two questions (Phase 67, Task 313 Checkpoint).
 - Closes in Task 317: Phase 66 mi-3.
 - Closes in Task 318: Phase 67 mi-21.
-- Closes in part, the row then names what is left: Phase 57 mi-4 (the window's title, Task 315), Phase 67 mi-18 and mi-20 (the task window, Task 315), Phase 65 mi-1 (the task window in Task 315, the path in Task 317: then closed), Phase 57 mi-9 and Phase 60 mi-24 (the task window in Task 316, the path in Task 317; the Calendar stays).
+- Closes in part, the row then names what is left: Phase 57 mi-4 (the window's title, Task 315), Phase 67 mi-18 and mi-20 (the task window, Task 315), Phase 65 mi-1 (the task window in Task 315, the path in Task 321, before Task 317: then closed), Phase 57 mi-9 and Phase 60 mi-24 (the task window in Task 316, the path in Task 317; the Calendar stays).
 - Phase 57 mi-1: a task that moves or renames a pairing label fixes `scripts/visual-compare/maps/` in the same commit.
 - Phase 55 mi-1: a task that rewrites a component with a disabled lint rule removes the disable and checks the component in the browser. `BitDetailPopup` is not compiled by the React Compiler because of a `try` with a `finally`; `ItemWindow` because of a disabled `exhaustive-deps`.
 - Phase 48 mi-3 (`next dev` shows a blank page after a browser Back): browser checks that use Back run on the production build.
@@ -82,3 +82,14 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Unresolved: MI-1, MI-4; low: the list can still move by up to one row for a user who scrolled up less than that; an over-long text goes without a word when the window closes before its step's delete is refused; a waiting step's row looks usable but is not.
 - Not checked: "Touch was Chromium emulation only, not a real device or Safari"; "what a screen reader actually says"; "the 15-second timeout (I used an aborted request instead)"; "touch and keyboard drags during placement".
 - Lesson: a rule about who may hold the focus, changed for one layer, broke another → open every layer over the window by key after each change of it. By touch the release comes before the focus change and the click → test a tap in that order, not as a mouse press with another name.
+
+## Task 321 — One date button, suggested times, and the priority's colour
+
+### Current state
+- Status: Planned
+- Next: `/run-task 321` in a new session
+- Open: none
+
+### Log
+- The path beside the Grid can use the same part: `breadcrumb-deadline.tsx` is the older form's only caller, but for the parts catalog, and the part speaks English outside a redrawn screen. So the older form goes in this task.
+- Decision: the amended plan and the seven points proposed with it (user, 2026-12-27); flow review `docs/reviews/phase-68-amendment-flow-review.md`.

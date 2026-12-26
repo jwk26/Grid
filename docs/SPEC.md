@@ -1003,10 +1003,12 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   stack sits below it while it is shown ([Toasts](#toasts)).
 - **The deadline chip from Phase 68:** moving the date earlier asks through [the pulling
   window](#the-pulling-window-from-phase-68), in place of a question that was about the
-  opposite case, and its calendar opens on the month of the date that is set. A time typed
-  there is taken once its small window closes, not at each digit. Without a deadline
+  opposite case. The chip opens the date row of the create and edit windows (Fields, Deadline), whose small window stays
+  open after a choice, so that a time can follow a date (user, 2026-12-27); a time is taken once its
+  small window closes, not at each digit (user, 2026-12-26), and also when the Grid is left, where nothing is asked
+  (user, 2026-12-27). Without a deadline
   the chip stays as its calendar icon alone, named 마감일 추가 for assistive technology and
-  in its tooltip, and opens the same calendar, so a deadline cleared by mistake is set
+  in its tooltip, and opens the same small window, so a deadline cleared by mistake is set
   again in the same place (user, 2026-12-26). Its look and its colour near a deadline
   are the breadcrumb phase's.
 - **One row** (F25). The `Due …` deadline chip moves into the breadcrumb row;
@@ -1070,9 +1072,8 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   the edit. `Enter` ends it, puts no line break in and leaves the focus on the title. It folds
   once the press that left it is over, so that what is pressed does not move under the pointer.
 - **Deadline.** The date row of the create and edit windows ([Create and edit
-  windows](#create-and-edit-windows-modal--not-a-route-from-phase-65), Fields): 오늘 · 일주일
-  뒤 · the date · the time, a `×` on each of the last two, another day keeps the time, and
-  the calendar opens on the month of the date that is set. Here every choice is saved at
+  windows](#create-and-edit-windows-modal--not-a-route-from-phase-65), Fields): the date and
+  the time, a `×` on each, and another day keeps the time. Here every choice is saved at
   once, a time when its small window closes and not at each digit. Later than the parent's,
   it asks the deadline question of those windows, and 함께 조정 saves both in one
   call; earlier than some step's, it asks through [the pulling
@@ -1081,9 +1082,25 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   `#/options/b5-step-a`). A step without a date has a calendar button at the right end of its
   row, before the reorder button; a finished one has none. With a date the button is gone
   and the date stands under the title as a pill with a `×`, and beside it the time with its
-  own, or 시간 (만들기-89) while there is none. What is pressed opens the calendar or the time
-  window under it, with the rules of the deadline row above. A date does not move the step
-  in the list.
+  own, or 시간 (만들기-89) while there is none. What is pressed opens the small window of the date or the time
+  under it, with the rules of the deadline row above.
+  - **A step's place** (user, 2026-12-27, in place of "a date does not move the step"). A date or a time chosen
+    here puts the step in its place by time: right after the last step that is not later than it, or, when all are
+    later, right before the first of them. Compared are the steps with a date, finished ones too, a day without a
+    time as its end (user, 2026-12-27); the others stay where they stand. It does not move when
+    no other step has a date, when the nearest dated step above it, if any, is not later and the nearest dated one below
+    it, if any, not earlier, or when a date or a time is cleared. So of 27일 and 31일 a new 29일 stands right
+    under 27일, and in a list mixed by hand as 31, 25, 27 under 27일, the rest untouched.
+    Afterwards it can be moved anywhere: a move never changes a date, and nothing stops it.
+  - The date is saved first and the order after it, two calls (PLANNING_STANDARD §6). The order goes only once the
+    date is known to be saved by its answer, not after an unknown one, also when a later read finds it saved; when the order
+    fails the date stays, and the step where it was, and a toast says so.
+  - After a date the focus is on the step's 시간 or its time at once, whether the row moves or not, so that a time can
+    follow. The moved row stays in view; it slides to its place (at once under reduced motion) and is marked for a moment
+    (user, 2026-12-27). If the steps were reordered by hand meanwhile, no order is sent; during a
+    drag it waits for the drop (user, 2026-12-27). If the user has scrolled or gone elsewhere, neither the list nor the focus follows.
+  - Not placed by this rule: steps that are pulled along with an earlier deadline keep their order, and a step dated
+    by a drop on the Calendar keeps its place until the Calendar phase brings the rule there.
   - Later than the task's deadline, it asks whether to move that too, a time once its window
     closes, and yes saves both in one call, as a drop on the Calendar does; 취소 takes back
     what was chosen. For a task without a deadline it asks nothing. The question is the
@@ -1412,18 +1429,32 @@ window.
   변경. So it always stands on the Calendar, Trash, the Ideas page and Archive (홈), and
   over any page that a step back brought; it comes and goes with the page and the kind,
   and is absent when the project goes into the Grid in view, and in an edit.
-- **Priority.** One Tab stop with arrow keys.
-- **Deadline.** 오늘 · 일주일 뒤 · the date · the time, in a create and an edit
-  alike. There is no 종일 button (user, 2026-12-24): a date chosen alone is all day. Once
+- **Priority.** One Tab stop with arrow keys; the chosen one in its colour (user, 2026-12-27; Phase 68).
+- **Deadline.** The date and, once there is one, the time, in a create and an edit
+  alike, one button each (until Task 321 of Phase 68 오늘 and 일주일 뒤 stand before them). There is no 종일 button (user, 2026-12-24): a date chosen alone is all day. Once
   there is a date, 시간 stands beside it and opens a small window for the time; closed with
   none given, the day stays all day. An hour alone is on the hour; without an hour there is no
   time, so a minute is not taken before one, nor a digit that would make 25 or 75 (user,
   2026-12-25). The date and the time each carry their own `×` (user,
   2026-12-25): the date's clears both, the time's keeps the date and makes it all day again.
-  The date stands there after 오늘 and 일주일 뒤 too. Another day keeps a time that was given
-  (user, 2026-12-25), in the task window from Phase 68; the breadcrumb drops it until its phase. 일주일 뒤 (공통-31) is seven days from today. The date picker opens under its
-  button or, with no room there, beside the window, never over the title or the
-  parent; its weeks start on Sunday.
+  Another day keeps a time that was given
+  (user, 2026-12-25), everywhere from Phase 68.
+  - **The date button** (user, 2026-12-27) opens a small window that lists suggestions, each with its day at
+    the right end, "내일 · 12월 28일 (월)": 오늘, 내일, the weekend and 일주일 뒤 (공통-31, seven days from
+    today), then after a line 달력에서 고르기…, which shows the calendar in the list's place, on the month
+    of the date that is set. The weekend is its Saturday: 이번 주말 from Monday to Friday; on a Saturday or a Sunday 다음 주말, the first
+    Saturday after today. Two suggestions of one day are one row, the first: on a
+    Friday 내일 without 이번 주말, on a Saturday 다음 주말 without 일주일 뒤. A row gives the day it shows, over
+    midnight too. The row of the date that is
+    set is marked. The list is one Tab stop and opens with the focus on the marked row, else on the first: `↑` and `↓`
+    move, `Enter` or a press chooses and closes. The calendar that takes its place has the focus on the chosen day,
+    else on today; `Esc`
+    closes the small window from the list and from the calendar alike, and changes nothing.
+  - **The time button** opens the two fields, which have the focus, and under them 오전 9:00, 오후 12:00, 오후 3:00,
+    오후 6:00 and 오후 9:00, without words beside them (user, 2026-12-27). A press on one takes it and
+    closes; any other time is typed. `Tab` goes from the fields to these times, one Tab stop with `↑` and `↓`.
+  - The small windows open under their button or, with no room there, beside the window, never over the title or the
+    parent; the calendar's weeks start on Sunday.
 
 **A deadline later than the parent's** (SCHEMA Hook 2). When a date, a time or a
 parent is chosen, or a time cleared, that makes the item later than its parent, a question names both
@@ -1536,7 +1567,7 @@ Calendar does not ask until its phase.
   checks and unchecks everything.
 - **The new date of a row** is the new day with the row's own time, or all day when it was
   all day; when that is later than the deadline right above it, that deadline's own time
-  (user, 2026-12-25).
+  (user, 2026-12-25). The steps that are pulled keep their order in the task window (user, 2026-12-27).
 - **Answers.** "함께 조정" has the focus and pulls what is checked; it cannot be pressed
   when nothing is. "{이름}만 조정" changes the item alone. `×` and `Esc` give up the change
   of the date. `Space` changes a row, `Enter` on a row answers 함께 조정, and `Tab` stays in

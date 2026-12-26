@@ -83,6 +83,7 @@ It is **not** the source of truth for issue details. The source remains each `do
 | `Issues_Phase_67.md` | mi-21 | Edit window / deadline question | The edit window can move its project's deadline to a later date than its question showed, when another device changed the task's date meanwhile: 저장 sends the new parent with `extendParent` and no date, and reads nothing first. (Medium, rare, older than Phase 67.) | Phase 68 Task 318: read again first and send the item's date in the same call, as `moveOf` in `use-dnd.ts` (user, 2026-12-26; the date by the Phase 67 close review). |
 | `Issues_Phase_67.md` | Task 313 Checkpoint | Questions / long names | A long name cut in the question about a move or about a deadline keeps its whole width, so a gap stays between its "…" and the next word (`parts.css`, `--due-name-width`). (Low.) | Phase 68 Task 316 (user, 2026-12-26). |
 | `Issues_Phase_68.md` | MI-1 | Task window / focus | A task opened on the Ideas page or the Calendar by its address, or reloaded there, leaves the focus on nothing when its window closes: those pages have no stop to give it to. (Low.) | The 아이디어 phase and the Calendar phase, which redraw them (user, 2026-12-27). |
+| `Issues_Phase_68.md` | Task 315, mi-2 | Calendar drop / steps | A step dated by a drop on the Calendar keeps its place in its task, while one dated in the task window takes its place by time (from Task 316). | The Calendar phase brings the rule (user, 2026-12-27). |
 
 ## Resolved Historical Deferrals
 
