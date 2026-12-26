@@ -25,9 +25,9 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`): `git diff --check` pass; `
 ## Task 319 — What goes to Trash, and what stays in the Archive
 
 ### Current state
-- Status: In Progress
-- Next: the browser check, the full gate and the Finish review
-- Open: none
+- Status: Implemented, awaiting acceptance
+- Next: Task 319 acceptance. `/advise 319` is recommended before it (header)
+- Open: mi-1, mi-2 (both proposed to defer to the phase that draws the Trash and Archive screens)
 
 ### Log
 - Work plan:
@@ -60,3 +60,20 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`): `git diff --check` pass; `
 - Stage 2 built. By hand, once (LEARNINGS, Phase 62): at `20261052000000` two accounts got the old state from the old functions (집안일 trashed with 이사, its project and its task along; beside them a project trashed from the Archive by itself and a task archived on its own); the count said 2 projects, 2 projects and 2 tasks below; `supabase migration up`; the count said 0. Those six rows left Trash with `version + 1` and the same `mtime`, the other eight were unchanged, and a second run changed nothing. Each part of the condition removed is caught by the suite, but for the account id beside a parent id, which is unique by itself.
 - Database suites run one after another: three of them write the rows of every account, so side by side they fail.
 - Review (`expert`, stages 1 and 2 together): no Fix now; seven low notes. Its own 1,750 made-up histories agree with the repair. Fixed: this evidence, the races of two tabs, and a fourth number in the count, the rows that would come back live, which must be 0 before the push. The rest is in the Checkpoint.
+- Browser (isolated, the fixture account; `Control Panels` inside `System Folder` as 이사 inside 집안일): archived, then the outer one to Trash: it is in the Archive with everything in it, the Trash screen shows 1 project and 1 task inside the outer one, the toast says 외 2개 as before; Undo; the permanent delete by hand, by Empty Trash and by the cleanup (the account's rows aged by 31 days), each leaves it in the Archive; a second tab that archives what the first trashed gets `invalid_target`, shows its failure toast and drops the card; no console error.
+- mi-1 [Open]: toasts of today's screens that say something untrue (low, seen in the browser; nothing is lost): (a) after an archive that is refused since the item is in Trash, "It's back in place" while the card leaves; this one comes with this task, before it the call said `applied` and no toast came; (b) older: after Empty Trash the toast of the earlier move still offers 되돌리기 for a project that is deleted for good; in the same tab it then closes without a word, and when another tab emptied the Trash it says "아직 휴지통에 있어요" with a 재시도 that does nothing — cause: (a) one sentence for every refusal, (b) a toast does not know what a later call did (not traced) — fix: proposed for the phase that draws the Trash and Archive screens and their toasts; (a) needs a sentence of its own.
+- mi-2 [Open]: Empty Trash in a second tab, after a first one emptied it, says "Trash emptied." and still lists the deleted items until one is pressed (low, older than this task; seen in the browser by the reviewer) — cause: the second call deletes nothing, so its answer names no id to remove (by reading) — fix: proposed for the Trash screen's phase.
+- Trial #28: the first toast of mi-1 was seen only in the browser; its check as a candidate: trash a project from Home, open Trash, Empty Trash within the life of the toast, then no toast offers 되돌리기.
+- Decision: the hold file that Phase 68 kept for the prepared window of Task 315 is let go, and this task goes on (user, 2026-12-27). Until the user has looked at that window, this phase does not reset the database: the window's guest account lives in it.
+- Review (`expert`, Finish): no Fix now; five low notes. Fixed: mi-1's history and its second case, this section, a comment on what two cleanups wait for. New: mi-2. On screen and on an account of 494 projects and 2,100 tasks nothing went against the rule; it agrees with each deferral, as long as 319 and 320 reach production together.
+
+### Checkpoint
+- Changed: migrations `20261053000000_archive_stays.sql` (seven client functions, `internal.purge()`, `lock_tree()`, `lock_purge()`, three new helpers) and `20261054000000_archive_repair.sql`; the count of the close, `supabase/tests/fixtures/archive-repair-count.sql`; the database suites, two of them new; words in `schema.ts` and `row-mapping.test.ts`; one sentence each in the plan's Expand rule and close step, two rows of `Issues_Deferred.md` (`0e1733ad`).
+- Verified: the full gate: `pnpm test` 5,268, `pnpm test:db` 1,540 after a reset, lint 0 errors (4 warnings, as before), typecheck, build, `check:edge`, `git diff --check`. 28 defects put in one at a time: 26 caught, two that change no result. The old state made by the old functions, then the two migrations: only what the rule names came back. The app in the isolated browser, by the session and by the reviewer: no console error.
+- Please check: nothing on screen. To decide: acceptance; mi-1 and mi-2.
+- Decided without asking: `limit_reached` keeps two forms, so the plan's "one signature" names it — undo: none needed; the repair locks both tables while it runs, so that writes wait and reads go on — undo: none, it runs once; a fourth number in the count, `not_archived`, which stops the close when it is above 0 — undo: drop it from the count file.
+- Unresolved: mi-1, mi-2. Left to Task 320: "every item in Trash can be restored" on the made-up trees; an unarchive of 이사 under 집안일 in Trash answers `parent_inactive` until then; a test that `lock_tree()` lets the Grid locks go.
+- Findings not fixed: "이사 stays in Trash when it is archived, the project above is trashed, and that one or one above it is archived, all within 5 seconds" (the repair; harmless); an old call that waits for a lock at the moment of the push "ends with an error and rolls back, so nothing is lost"; "The `40001` after three tries, in either helper" has no test; "The repair is raced in one order only"; "the Trash screen shows only one level inside a trashed project", which matters once the Archive screen offers Trash (older).
+- Not checked: "Production rows: unknown until the count at the close"; "its role rights and how `db push` behaves there"; "`restore_account()` on screen"; "I did not age rows, so on screen only the ledger's check covers" the 30-day cleanup.
+- Lesson: random trees that agreed with the rule had never reached one of its cases → count how often the made-up data meets each state that the task is about, and start some trees with it.
+- Review: no Fix now in any of the reviews of the code.

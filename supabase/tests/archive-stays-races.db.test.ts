@@ -167,6 +167,8 @@ describe.each(["hard_delete_node", "empty_trash", "cleanup_expired_trash"])("%s 
 });
 
 // Two open tabs: both send the cleanup at their start, and one can empty the Trash meanwhile.
+// Two cleanups meet on the account's row (last_visit_at) already, before lock_purge(); the pairs with
+// empty_trash() are the ones that meet on the Nodes.
 describe("two permanent deletes, and a task's archive", () => {
   it.each([
     ["cleanup_expired_trash", "cleanup_expired_trash"], ["empty_trash", "cleanup_expired_trash"], ["cleanup_expired_trash", "empty_trash"],
