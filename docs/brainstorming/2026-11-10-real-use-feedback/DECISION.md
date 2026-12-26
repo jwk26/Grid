@@ -13,7 +13,7 @@ R7 and changes zone C).
 ## Metadata
 
 - Created: 2026-11-10
-- Updated: 2026-11-11 (control tower discussion closed: shared rules, publish line, P1–P5, P7–P8, Trash, phases); 2026-12-12 (Phases: after the mockup; Phases 55 and 56 promoted; Supabase CLI v3 out of Phase 56); 2026-12-14, 2026-12-21 and 2026-12-24 (visual stage bundles 1 to 4)
+- Updated: 2026-11-11 (control tower discussion closed: shared rules, publish line, P1–P5, P7–P8, Trash, phases); 2026-12-12 (Phases: after the mockup; Phases 55 and 56 promoted; Supabase CLI v3 out of Phase 56); 2026-12-14, 2026-12-21 and 2026-12-24 (visual stage bundles 1 to 4); 2026-12-26 (Trash and Archive, a DB phase of its own)
 - Readiness: draft
 - Category: planning index
 - Source project: GridDO
@@ -122,9 +122,10 @@ theme-stage look; **Config** = production configuration.
 - ~~**R6 storage (DB):** where the Favorite flag and the Favorites order live (a
   column on `nodes` or a table); Phase 56 `/craft-docs`.~~ Settled 2026-12-12:
   a column on `nodes` (Phases, "Phases 55 and 56 promoted").
-- **Favorites and the Trash or Archive:** whether a trashed or archived
+- ~~**Favorites and the Trash or Archive:** whether a trashed or archived
   Favorite is still a Favorite after its restore; the storage keeps the value
-  until the sidebar phase's `/craft-docs` decides (Phase 56 flow review).
+  until the sidebar phase's `/craft-docs` decides (Phase 56 flow review).~~
+  Settled 2026-12-26: it is not (Phases, "Trash and Archive, a DB phase of its own").
 - **R9:** the replacement UI for the top-right `...`: concept/mockup session.
 - **R18:** Archive's function and UI: concept/mockup session.
 - **R22:** which option, if any; decided last, right before the link.
@@ -671,6 +672,9 @@ sidebar Search button open it.
   an inner item restores its trashed ancestors with it (today's parent-chain
   rule), not its siblings; the toast names the ancestors that came back.
   Whether the server functions do this as is: check at implementation.
+  (Checked 2026-12-26: they bring the siblings too; Phase 69 changes them. One
+  exception, user, 2026-12-26: a project that was archived on its own goes back to the
+  Archive without its trashed parent.)
 - Search covers titles at every depth; a match inside a trashed Node selects
   that Node's row and marks the match in the tree. The list moves by `↑↓`; the
   menu key opens the trashed-item menu (P2-2).
@@ -933,7 +937,8 @@ from these notes (`Issues_Deferred.md` row).
   bundle only: the first visual phase and one DB phase beside it. ~~The next
   bundle is planned while the first is built, and so on.~~ (Replaced, user,
   2026-12-24: a bundle is planned once the one before it has closed, as all
-  three so far were.) Why: past phases had
+  three so far were.) (One exception, user, 2026-12-26: the DB phase for Trash and the
+  Archive, below.) Why: past phases had
   to be changed or removed when a decision moved mid-phase (the 2026-11-11
   order changed within a month: R14 and P51 mi-6 dropped, Korean groundwork
   and an Ink skin phase added, the old-themes rule, Task 273 removed at its
@@ -1576,6 +1581,65 @@ answers given before it, what was chosen on the proposals, the session's three q
   the user, since 66 resets the database that both use; once 66's tasks are done, 67 can
   go on in the same night. The comparison tool's maps, which pick days by their
   number and break in January, are mended before the first task that compares a screen.
+
+**Trash and Archive, a DB phase of its own (user, 2026-12-26; the five questions of its
+preparation answered with the recommendation, and those that its `/craft-docs` added):**
+
+Example: 집안일 on Home holds the project 이사, and 이사 holds the task 이사 업체 비교. 이사
+was archived on its own when it was done.
+
+- **An exception to "one bundle at a time".** One DB phase (Phase 69) is planned now, while
+  bundle 5 is being built, and built after Phase 67 has closed, beside Phase 68. Nothing in it was
+  left to decide, Phases 67 and 68 do not edit `supabase/`, and the DB lane is empty. The
+  sidebar bundle keeps the rule: it is planned once bundle 5 has closed. The phase waits for 67
+  because both use the one local database, not because of its code.
+- **Why now and not before the Archive screen:** the first point below happens in the app
+  as it is today, and what is lost is lost for good.
+- **이사 stays in the Archive when 집안일 goes to Trash,** and stays there when 집안일 is deleted
+  for good, by hand, by Empty Trash or after 30 days. Until now it went along without a
+  word. The rule is the same when 집안일 is in the Archive too and is sent to Trash from there:
+  what was archived together with it goes, what was archived on its own stays.
+- **Restoring 이사 then puts it on Home,** also after 집안일 is gone, and it stays there when
+  집안일 is restored later. Its place is the first empty cell of the left half, and of the right half
+  when the left is full, as a new project's.
+- **Both in the Archive, 이사 archived on its own:** restoring 이사 brings 이사 alone, to Home, and
+  집안일 stays in the Archive: the same rule as when 집안일 is in Trash (user, 2026-12-26, at the
+  approval of these documents; until now 집안일 came out with it). What was archived together with
+  집안일 still brings it out, and so does a task its project.
+- **A task inside 이사, both projects in the Archive:** restoring 이사 업체 비교 brings 이사 with it, to
+  Home, and 집안일 stays in the Archive, as when 이사 itself is restored (user, 2026-12-26, at the
+  approval of the plan; until now 집안일 came out too).
+- **Each has its own 30 days in Trash:** 이사, sent there from the Archive 29 days after 집안일, is not
+  deleted with 집안일 the next day but after its own 30 days. Deleting 집안일 for good by hand and
+  Empty Trash still delete it (user, 2026-12-26, at the approval of the plan).
+- **From the Archive to its own Grid:** its old cell, or the first empty cell of the left half
+  when that is taken (as decided on 2026-11-14; the function took the nearest one).
+- **What had already gone along** is put back into the Archive once, when the phase is
+  deployed. It is counted before that and the count is shown to the user; with none, nothing
+  is done.
+- **A task of an archived project, restored from Trash, goes into that project** in the
+  Archive. It works so today, for a project inside one as well: the records that call it
+  refused were wrong and are corrected.
+- **A restore from Trash leaves the siblings there** (T-3), which the function did not do.
+- **Trash and Archive take a project out of the Favorites,** with the projects inside it. An
+  Undo or a restore does not bring it back; it has to be added again. The same save does it.
+- **Both in Trash, 이사 restored:** 이사 goes back to the Archive alone and 집안일 stays in Trash.
+  T-3's "its trashed ancestors come back with it" holds for an item that needs its parent,
+  not for a project that was archived on its own.
+- **An old tab:** archiving or restoring from the Archive what another tab has put in Trash is
+  refused and told. The restore replaces a rule of 2026-10-25, by which the call said
+  "done" while the item stayed in Trash.
+- **Settled by the session and told to the user:** a task that was archived on its own still goes
+  to Trash with its project, since it cannot stand on Home, and keeps the nearest empty cell when it is
+  restored (whether tasks archived on their own go on existing is N13); an item that goes
+  back to the Archive takes no cell; of the lock item left from Phase 63 (mi-1) the two
+  functions that this phase changes are done.
+- **Known limit:** a backup made before the phase is deployed still holds 이사 in Trash, and
+  restoring it brings that back. Such a backup can stay for longer than five weeks: the
+  retention counts files, not days, and an account in which nothing changes never deletes
+  one (SCHEMA Account backup, Retention).
+- **Left out:** retiring the archive of single tasks (N13), the new Archive and Trash screens with
+  their toasts (map 8 and 9), and the sidebar bundle.
 
 ## Gaps closed after the audit (user, 2026-11-11)
 

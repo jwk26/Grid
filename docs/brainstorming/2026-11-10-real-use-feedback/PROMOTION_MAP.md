@@ -84,7 +84,9 @@
   change the screens must learn first waits for that app phase; removals
   (contract) come after the last caller is gone.
 - **One bundle at a time:** a bundle is planned once the one before it has
-  closed (user, 2026-12-24); every `/craft-docs` updates this map (§9).
+  closed (user, 2026-12-24); every `/craft-docs` updates this map (§9). One exception
+  (user, 2026-12-26): Phase 69, the DB phase for Trash and the Archive (§3.9a), is planned
+  while bundle 5 is built. The sidebar bundle keeps the rule.
 
 ## 2. Phase order
 
@@ -102,8 +104,8 @@ a pair in the retro-mac, neumorphism and claymorphism boards).
 | 5 | Card family and task window, in two phases: the cards (Phase 67), then the task window and the window that pulls deadlines (Phase 68) | 19 | built-in Nodes off the Grid before it (Phase 62); Phase 66 beside 67 and before 68: the deadlines inside pulled in the same save, the demo seed, the promoted project's icon; Bit span measured here | 2, 4 |
 | 6 | Sidebar, Favorites and Appearance | 53 | Calendar Node after it (client learns the role first) | 5 |
 | 7 | Calendar screen | 30 | Calendar Node before it if its route moves | 4, 6 |
-| 8 | Archive screen | 20 | Bit-only archive retired before it | 2, 5 |
-| 9 | Trash screen | 53 | restore beside an archived parent before it | 8 (Archive first, user 2026-12-14) |
+| 8 | Archive screen | 20 | Phase 69 (§3.9a); Bit-only archive retired before it | 2, 5 |
+| 9 | Trash screen | 53 | Phase 69 (§3.9a) | 8 (Archive first, user 2026-12-14) |
 | 10 | 아이디어 screen (may become two phases) | 65 | type change command before it; Scratch Archive and `reconcile_*` retired after it | 3, 5 |
 | 11 | State screens, account, narrow window, breadcrumb (may split) | 79 | guest items into the account | 6 |
 | 12 | First-visit guide and help | 36 | demo data checks; guide "seen" storage if it is account data | 2–11 (what it teaches) |
@@ -406,19 +408,34 @@ tasks).
   Nodes-only archive, the read-only reading view (archived Nodes become
   readable), the Archive menu, the "all done · Archive" suggestion toast.
 - **DB before it:** retire Bit-only archive and settle existing archived Bits
-  (§7 N13); check the restore cell rule and Move to Trash from Archive
-  against today's functions. **Settle before it** (found 2026-12-25): the decision is that
-  an archived project whose parent is in Trash is restored to Home, but
-  `soft_delete_node()` takes archived projects inside along to Trash (SCHEMA Hook 4 names
-  no exception), where they are deleted for good after 30 days.
+  (§7 N13). The restore cell, the way to Home and what a trashed project leaves in the
+  Archive are Phase 69's (§3.9a; found 2026-12-25, decided 2026-12-26).
 
 ### 3.9 Trash screen
 
 - **Decisions:** DTC "Trash, bundle 9"; DECISION "Trash" (T-1 to T-3).
-- **DB before it:** restore beside an archived parent (`parent_inactive`
-  today), unless Phase 58 takes it.
+- **DB before it:** Phase 69 (§3.9a): a restore without the siblings (T-3). An item whose
+  parent is in the Archive needs none: today's functions restore it into that parent
+  already (corrected 2026-12-26).
 - **Before it:** the Archive screen (user, 2026-12-14), since `trash/restored-archive`
   and the restore-to-Archive toasts follow the Archive rules (05 §5.3 item 7).
+
+### 3.9a Phase 69 (db): what Trash and the Archive keep
+
+- **Decisions:** DECISION "Trash and Archive, a DB phase of its own" (user, 2026-12-26) and
+  T-3; DTC "Archive, R18" (Restore) and "Trash, bundle 9". SCHEMA Hooks 4 to 7, 10, 11 and
+  Favorites hold the rules.
+- **Two tasks:**
+  1. Sending and deleting: a project archived on its own stays in the Archive when the one
+     above it is trashed or deleted for good, in one migration; Trash and Archive clear
+     the Favorites; an archive of what is in Trash is refused; what had gone along is put back
+     once, counted first.
+  2. Coming back: a project archived on its own to Home, alone, when the project above is in
+     Trash or in the Archive; from the Archive, the left half's first free cell; from Trash,
+     no siblings; no cell for what goes to the Archive.
+- **Waits for** Phase 67's close (the one local database, not the code) and runs beside Phase
+  68. No scene and no screen change; phases 8 and 9 draw what it makes possible.
+- **Not in it:** Bit-only archive (N13).
 
 ### 3.10 아이디어 screen
 
@@ -494,7 +511,10 @@ launcher, with a real Hangul keyboard, a screen reader, Firefox and Safari
 | DB work | Earliest | Latest | Decision still needed | Phase 58 candidate |
 |---|---|---|---|---|
 | One-step staging type change command (new, revision-checked, own operation id) | now: no caller | before 아이디어 (10) | none (DTC "Staging type change") | **chosen** (user, 2026-12-14) |
-| Restore beside an archived parent (`parent_inactive` today) | weak: today's Trash restore would succeed, but the item stays out of sight until the Archive phase | before Trash (9) | restore placement details checked against DTC "Trash, bundle 9" | not chosen |
+| ~~Restore beside an archived parent (`parent_inactive` today)~~ | — | — | none: today's functions restore it into the parent already (corrected 2026-12-26); **Phase 69** adds the test for a project | not chosen |
+| A restore from Trash without the siblings (T-3; in no list until 2026-12-26) | now: today's Trash screen restores only top items | **Phase 69**, before Trash (9) | none | no |
+| From the Archive: the left half's first free cell; Home, alone, when the parent is in Trash or in the Archive | now | **Phase 69**, before Archive (8) | none (user, 2026-11-14 and 2026-12-26) | no |
+| Trash and Archive clear `favorite_order` | now: no screen adds a Favorite yet | **Phase 69**, before Sidebar (6) | none (user, 2026-12-26) | no |
 | Skip a pre-restore save that equals a kept backup (Edge Function) | now: server only | **Phase 62** (bundle 3) | none (KF 12-04) | not chosen |
 | Keep as done / Reopen write path | now: Phase 58 reads and records today's behaviour only | before 아이디어 (10) | N8, settled by phase 10 | record only |
 | The parent's deadline extended by a create or a project's edit (`create_bit()`, `create_node()`, `update_node()`) | now: today's calls behave as before | **Phase 63** (bundle 4), before Create and edit dialog (4) | none (user, 2026-12-24) | no |
@@ -508,7 +528,7 @@ launcher, with a real Hangul keyboard, a screen reader, Firefox and Safari
 | Retire `reconcile_*` (contract) | after 아이디어 (10) | none | N12 | no |
 | Guest items into the account on the first sign-up | now for SQL; the app links the identity | before the link (11) | N15, N16 | no (open decisions) |
 | Demo Archive cover | now, with the seed | **Phase 66** (bundle 5) for guests; before guides (12–13) for the other accounts | none for guests (user, 2026-12-02 and 2026-12-25) | no |
-| An archived project inside a trashed one (`soft_delete_node()`) | now | before Archive (8) | whether it stays in the Archive or goes along | no |
+| An archived project inside a trashed one (`soft_delete_node()` and the permanent deletes) | now | **Phase 69** | none: it stays (user, 2026-12-26) | no |
 | Guide "seen" state, Archive suggestion "shown once" | — | 12, 8 | N2 and the toast's storage | no |
 | Supabase CLI v4 | revisit condition (`Issues_Deferred.md`) | — | — | no |
 
@@ -645,9 +665,9 @@ Added 2026-12-26 (the Phase 66 close). Closed there: Phase 62 mi-1, and Phase 63
 | 3 | decided (user, 2026-12-24): the Bit span interim rule (§3.3); N10, the default icon's stored value is `Cells` |
 | 4 | decided (user, 2026-12-24): DECISION "Visual stage bundle 4"; Phase 55 mi-3 has nothing left to word. The 2×2 default glyph, a project's edit window, a full parent, the lines for a refusal, the questions before text is lost and the moved toast are chosen too, on rendered proposals (user, 2026-12-24; same entry). Set at their stage (user, 2026-12-25; Phase 65 ledger): the placeholders, the accessible names, the deadline question's words for a project, the line over the limit when saving, the reason when a project's Grid is full and the refusal of an edit whose new parent went away |
 | 5 | decided (user, 2026-12-25): DECISION "Visual stage bundle 5"; N9 stays stored and leaves the screen. Open, set at their stage in Phase 68: the words of the question about a step's date (a draft stands in the proposals' `CHOICES.md`), the line for a step's date that passes the project's deadline too, the names of the new buttons for assistive technology. Set at their stage in Phase 67: the words of the two move questions, of the spoken steps and of a move below the deepest level. The guest limits grow to 110 projects and 320 tasks with the archived demo project (user, 2026-12-26) |
-| 6 | Favorites of a trashed or archived Node; the `set_favorite` lock order; the `+` menu labels (the user's 2026-11-26 line drops 추가; the copy table's 공통-9, 12, 13 and the board keep "… 추가") |
+| 6 | the `set_favorite` lock order; the `+` menu labels (the user's 2026-11-26 line drops 추가; the copy table's 공통-9, 12, 13 and the board keep "… 추가") |
 | 7 | N7 Calendar Node route and role name; N3 where "완료 보기" is remembered |
-| 8 | N6 reading-view address; N13 existing archived Bits; where the suggestion toast remembers it was shown; the copy row 아카이브-21 ("메뉴에서 아카이브를 선택해 주세요") against the menu row it points to, 아카이브로 이동 since Phase 60 (메뉴-68, user 2026-12-23) |
+| 8 | N6 reading-view address; N13 existing archived Bits (until then one goes to Trash with its project and is deleted with it after 30 days: weigh it there); a restore from the Archive with an unknown outcome, which shows the failure toast even when it went through, as the Trash screen's in row 9; where the suggestion toast remembers it was shown; the copy row 아카이브-21 ("메뉴에서 아카이브를 선택해 주세요") against the menu row it points to, 아카이브로 이동 since Phase 60 (메뉴-68, user 2026-12-23) |
 | 9 | the Trash screen's restore with an unknown outcome: today it shows "Couldn't restore" (휴지통-4) even when the refetch settles that the item came back; after Phase 60 Task 286's store change the toast comes only after the refetch, at the moment the row leaves the list, so the wrong message overlaps the item's return (user, 2026-12-21; the Trash phase reads `WriteOutcomeUnknownError.kept` as Task 286's Undo does) |
 | 10 | N1 Retry reuses the operation id (proposal: yes); N8 Keep as done command form (Phase 58 reading: today a Scratch's status changes through `update_bit`, last write wins with no expected version, and through its Chunk writes, which recompute it under Hook 3 (`internal.settle_bit`); either moves the Scratch `version` + 1, so a pending Add Breakdown, Save Scratch title, Archive or Trash Scratch at the old version ends in `conflict`; rows and candidates untouched, no Inbox command reads the status; Phase 58 ledger, Task 283); N12 retiring `reconcile_*` |
 | 11 | N15 the "untouched" test and its function; N16 guest seed changes; the privacy policy form; where the language switch is drawn, if not in 1 |
@@ -753,3 +773,11 @@ Added 2026-12-26 (the Phase 66 close). Closed there: Phase 62 mi-1, and Phase 63
   (`docs/reviews/phase-66-68-flow-review.md`). Approved 2026-12-26 (user), with the new guest
   limits and the one exception to "one action, one call".
 - 2026-12-26 — Phase 66 closed. No scene moved. Its deferred rows are in §6.
+- 2026-12-26 — `/craft-docs` for Trash and the Archive (Phase 69, db, §3.9a; user's answers in
+  the real-use DECISION "Trash and Archive, a DB phase of its own"): planned out of order, an
+  exception to "one bundle at a time". Two entries of §3.9 and §4 said that the restore of an
+  item whose parent is archived is refused; the code does it already. T-3's siblings and the
+  Favorites join §4, where they were missing. No scene moved.
+- 2026-12-26 — the plan of Phase 69: Tasks 319 and 320; flow review two passes, Gap 0
+  (`docs/reviews/phase-69-flow-review.md`). Approved (user), with each project's own 30 days in
+  Trash and a task that brings its project alone to Home.
