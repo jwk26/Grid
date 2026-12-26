@@ -321,9 +321,9 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 ## Task 313 — Moving a card
 
 ### Current state
-- Status: In Progress
-- Next: Finish: the build, the Finish review, its fixes, then the checkpoint
-- Open: mi-15, mi-16, mi-17 and mi-19 (fixed here, seen in the browser), mi-18 (proposed for other phases)
+- Status: Awaiting User Decision
+- Next: the user's answer on the last fix (a failed read at 함께 조정) without a third review, then the gate, the checkpoint and the prepared window
+- Open: mi-15, mi-16, mi-17 and mi-19 (fixed here, seen in the browser), mi-18, mi-20 and mi-21 (proposed for other phases)
 
 ### Log
 - Work plan:
@@ -370,3 +370,9 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Review (stage 2, on screen, with stage 1 and the deadline question): 1 a size without a token fails a style test, from the question's commit (medium, fix now) → fixed. For stage 3: "the 'too deep' toast can say something untrue" (medium; known) → words of its own. "The plan's acceptance example cannot be followed with 콘텐츠" (low) → names 사이트맵 정리. For the Checkpoint: "the focus is lost when another tab moves the card you are dragging" (low, rare, older cause); "a cut title in the question leaves a gap before the next word" (low). Not tried there, for the next review: a full project or segment, `Alt+T` with a toast showing, a step back during a drag by key.
 - Stage 3 is built: the spoken steps and how to move, the description of a card (mi-16), one move question as an alert, the deadline question after it for a late task (mi-19), a refusal of its own for a project that has projects inside, the tool's `drag` step with three scenes. It has no review apart: the Finish review (high) reads it, since it is the last stage.
 - Three comparisons: no difference in colour, edge, radius or shadow of the lifted card and its places; what stays is the 1.05 scale, the cells' width and the cards' places in the seed.
+- Review (Finish): 1 취소 after 이동 closed the question though the move went on (medium, fix now) → the question closes as the move is sent, and an answer taken back before that sends nothing; 2 함께 조정 could write a later date than the question showed (medium, rare, fix now) → it asks again; 3 long names ran out of the card (medium, fix now) → cut. Notes (low): the SPEC sentence on what is spoken → fixed; "a toast that can be untrue" when the card itself has gone → none then; "closing Phase 60 mi-18 loses the Calendar" → mi-20; the rest → the Checkpoint.
+- mi-20 [Open, proposed for the Calendar phase, the Ideas page's and the task window's] (low, older): a drag by key there still speaks the library's words with internal ids — cause: their `DndContext` has no texts of its own — fix: as `drag-announcements.ts`. The Calendar's own deadline question also closes only with the server's answer, as finding 1.
+- Review (fixes, first): 함께 조정 still wrote a later date than shown when only the server knew of it (medium, rare, fix now) → the account is read again first; the question that asks again in place kept its focus on 함께 조정 (low) → on 취소. For the Checkpoint: "a second late task can be asked about an old project date" (low).
+- Review (fixes, second): "A failed read is ignored, and the later date is written without asking" (medium, rare, fix now) → open, for the user, since it is the second review. Low → the Checkpoint: "a read already on its way is reused" (needs the server to compare), "no sign of work while the read is slow", "a quick second Enter closes the re-asked question unread", "a step back does not take the question away", "the edit window can show two dates at once" (older).
+- mi-21 [Open, proposed for Phase 68, which works on these windows] (medium, rare, older): the edit window can move its project's deadline to a later date than its question showed, when another device changed the task's date meanwhile — cause: 저장 sends the new parent with `extendParent` and no date, and reads nothing first — fix: as here.
+- Question (user): the last fix is small and its place is known: when the read at 함께 조정 fails, nothing is sent, the question closes and a toast says that the task stayed. Recommended: make it with a test and finish without a third review, against a third review of one condition.
