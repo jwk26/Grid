@@ -2092,7 +2092,7 @@ comparisons; the user's stage judgment.
 
 **Commit message:** `feat(cards): the task card, up to four cells wide, with its circle and its steps`.
 
-### Task 313: [ ] Moving a card
+### Task 313: [x] Moving a card
 
 **Files and actions:**
 - `src/lib/grid-dnd.ts`, `src/hooks/use-dnd.ts` (`endDrag`, which decides the drop today),
