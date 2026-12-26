@@ -322,7 +322,7 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 
 ### Current state
 - Status: Awaiting User Decision
-- Next: the user's answer on the words of the deadline question and on 늦추기/당기기, then the documents' diff, then stage 2, the signals
+- Next: the user's approval of the documents' diff for the deadline question and Phase 68's window, then its code is committed, then stage 2, the signals
 - Open: mi-15 and mi-16 (fixed here), mi-17 (fixed in stage 1, to be seen in a browser), mi-18 (proposed for other phases), mi-19
 
 ### Log
@@ -363,3 +363,5 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Decision: A for mi-19: after 이동 the deadline question asks, and its button moves the task and the project's deadline in one call (user, 2026-12-26).
 - Decision: the words of that question: 할 일 for 이 할 일; the project by its name alone, without (상위), in its row and in "**{이름}**의 마감일도 함께 늦출까요?"; the button 함께 늦추기 (user, 2026-12-26).
 - Question (user): 1 the pair of words for a deadline moved later and earlier, 늦추기 and 당기기 today: 늦추기 and 앞당기기 (recommended), 미루기 and 앞당기기, or 맞추기 for both; it changes 할일창-43, -51 and -52 of Phase 68's window. 2 the question's first sentence, which names 상위 프로젝트 too: "할 일의 마감일이 **{이름}**보다 늦어요." 3 이 프로젝트 becomes 하위 프로젝트. 4 the create and edit windows, which share the question, change with it.
+- Decision, in place of the words above (user, 2026-12-26, on rendered pages): 조정 for a deadline moved either way, in both windows: 함께 조정, {이름}만 조정, "{이름} 마감일이 {날짜}로 조정돼요."; the items by their real titles, never 할 일, 하위 프로젝트 or 상위, so Phase 68's window has no group headings and says "짐 싸기 외 4개"; the project's row shows its old date, an arrow and the new one; the titles in a middle tone and the old date lighter and struck through (B; the session had recommended it lighter alone). Set by the session and shown: 새 할 일 or 새 프로젝트 while there is no title, a long title cut, on the same day the time alone after the arrow.
+- The question's part is built with it, not committed yet; the create and edit windows change with it. The move of a late task itself (mi-19) comes with stage 3's question.
