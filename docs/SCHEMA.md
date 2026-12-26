@@ -1527,7 +1527,8 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   helpers they lock with, `internal.lock_tree()` and `internal.lock_purge()`, take
   the ids that their lock statements return, and let their first locks go before
   another try, as `update_node()` does (Phase 63 mi-1; `internal.lock_bit_and_node()`
-  keeps today's form).
+  keeps today's form). `internal.lock_restore()` and the tries of `restore_bit()` and
+  `unarchive_bit()` let theirs go too.
 - **Cells.** Cell writes (create, move, restore with relocation, placement,
   promotion) also take a transaction-scoped advisory
   lock per target Grid: account plus parent, with L0 as its own key; at L0,
@@ -2263,7 +2264,7 @@ takes 이사 along, and 30 days later it is deleted for good.
 ### 5. Cascade Restore
 
 When a **Node** is restored (`deletedAt = null`):
-1. If the Node's `parentId` points to another trashed Node → auto-restore the parent chain (no orphans). Each auto-restored Node uses BFS nearest-empty-cell placement if its original `(x, y)` is occupied.
+1. If the Node's `parentId` points to another trashed Node → auto-restore the parent chain (no orphans). Each auto-restored Node uses BFS nearest-empty-cell placement if its original `(x, y)` is occupied. From Phase 69 each comes back alone, and the walk up can stop sooner (below).
 2. Restore all descendant Nodes and Bits that were trashed in the same cascade operation.
 3. For each restored item: if original `(x, y)` is occupied → BFS nearest-empty-cell from original position.
 
@@ -2319,13 +2320,21 @@ and the deleted ids in `changes` (user, 2026-10-25).
 `empty_trash()` and `cleanup_expired_trash()` delete no Node that is archived and not in
 Trash, and nothing below one; a trashed item below it is deleted by its own date or by
 Empty Trash, as any other. Whatever is in Trash itself goes with its Node as before, also
-when it is archived.
+when it is archived, but for the cleanup's own rule below.
 
 - When the Node above it is deleted, the one that stays loses its parent: `parentId` null,
   level 0 and the Nodes below it one level under their own parent, and the cell (0, 0), so
   that its restore finds the first free cell of Home's left half (Hook 11). It takes no
-  cell while it is archived. Each Node written gets `version + 1`, no `mtime`, and its row
-  is in `changes`.
+  cell while it is archived. Each Node written gets `version + 1` and its row is in
+  `changes`. Losing the parent gives it no `mtime`; it still gets one, as any surviving
+  parent, when something directly inside it is deleted in the same call.
+- **The cleanup goes by each item's own date** (user, 2026-12-26). A project can be sent to Trash from the
+  Archive later than the project above it, which was not possible before. When the one
+  above has had its 30 days and the one inside has not, `cleanup_expired_trash()` takes
+  the inner one out in the same way (no parent, level 0, cell (0, 0)) and leaves it in
+  Trash, with what went to Trash with it, until its own 30 days are over. `hard_delete_node()`
+  of the outer one and `empty_trash()` delete it, since they are asked for what is in
+  Trash.
 - This and Hook 4 land in one migration: Hook 4 alone would let the cleanup delete a
   project that the Archive still shows.
 
@@ -2456,10 +2465,14 @@ When a **Bit** is restored:
   when it is restored later the other stays on Home.
 - **A Bit** still brings its archived Node out with it, also when the Bit was archived on its
   own; that Node then follows the walk as if its own restore had been asked for. A Bit
-  archived on its own under a Node that is in Trash and not archived is refused with
-  `parent_inactive`, as before.
+  archived on its own under a Node that is in Trash, archived or not, is refused with
+  `parent_inactive`; no function makes that state.
 - **What is in Trash** inside a restored Node loses its `archivedAt` by the window, as
-  before, stays in Trash and takes no cell.
+  before, stays in Trash and takes no cell. An item below it that is **not** in Trash
+  stays archived whatever its time, since it would come back live under a Node in Trash:
+  a project archived on its own whose parent was trashed, both within 5 seconds of the
+  archive of a Node above them. Nothing below a Node that stays archived loses its
+  `archivedAt` either, as before.
 - **An item that is itself in Trash** is refused by `unarchive_node()` and
   `unarchive_bit()` with `invalid_target`, its row in `changes`, and nothing is written
   (user, 2026-12-26). This replaces the mirror rule of 2026-10-25, by which its

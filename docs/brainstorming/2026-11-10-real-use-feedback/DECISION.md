@@ -1583,7 +1583,7 @@ answers given before it, what was chosen on the proposals, the session's three q
   number and break in January, are mended before the first task that compares a screen.
 
 **Trash and Archive, a DB phase of its own (user, 2026-12-26; the five questions of its
-preparation answered with the recommendation, and the two that its `/craft-docs` added):**
+preparation answered with the recommendation, and those that its `/craft-docs` added):**
 
 Example: 집안일 on Home holds the project 이사, and 이사 holds the task 이사 업체 비교. 이사
 was archived on its own when it was done.
@@ -1606,6 +1606,12 @@ was archived on its own when it was done.
   집안일 stays in the Archive: the same rule as when 집안일 is in Trash (user, 2026-12-26, at the
   approval of these documents; until now 집안일 came out with it). What was archived together with
   집안일 still brings it out, and so does a task its project.
+- **A task inside 이사, both projects in the Archive:** restoring 이사 업체 비교 brings 이사 with it, to
+  Home, and 집안일 stays in the Archive, as when 이사 itself is restored (user, 2026-12-26, at the
+  approval of the plan; until now 집안일 came out too).
+- **Each has its own 30 days in Trash:** 이사, sent there from the Archive 29 days after 집안일, is not
+  deleted with 집안일 the next day but after its own 30 days. Deleting 집안일 for good by hand and
+  Empty Trash still delete it (user, 2026-12-26, at the approval of the plan).
 - **From the Archive to its own Grid:** its old cell, or the first empty cell of the left half
   when that is taken (as decided on 2026-11-14; the function took the nearest one).
 - **What had already gone along** is put back into the Archive once, when the phase is

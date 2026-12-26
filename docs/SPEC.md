@@ -228,8 +228,8 @@ Trash and Archive functions do, not a screen: a project archived on its own stay
 Archive when the project above it goes to Trash, a restore from Trash leaves the siblings
 there, a restore from the Archive has its own cell rule, a project archived on its own comes
 back to Home when the project above is in Trash or in the Archive too, and Trash and Archive take a project out of the Favorites (SCHEMA Hooks
-4 to 7, 10 and 11, Favorites). Today's screens call the same functions and need no change;
-the new screens and their toasts come with their phases (PROMOTION_MAP §2, 8 and 9).
+4 to 7, 10 and 11, Favorites). Today's screens call the same functions and need no change,
+but for the Archive's list, which is read again after a refused restore; the new screens and their toasts come with their phases (PROMOTION_MAP §2, 8 and 9).
 Until a task lands, the code keeps today's behavior.
 
 ## Inbox/Triage SPEC Approval Receipt
@@ -2364,10 +2364,10 @@ AND staged candidate count == 0
 
 ### Archive View Surface (rendered for `systemRole: 'archive_view'`)
 
-A **portal, not a container** — archived items keep their original `parentId`; the surface queries all items where `archivedAt` is set (it does not read its own children).
+A **portal, not a container** — archived items keep their original `parentId` (from Phase 69 a project whose parent is deleted for good has none, SCHEMA Hook 6); the surface queries all items where `archivedAt` is set (it does not read its own children).
 
 - **Grouping:** by original parent Node (archived L0 Nodes form their own top-level group). **Sort:** `archivedAt` descending within each group. **Search:** filters by title.
-- **Restore:** single-item (↩) clears `archivedAt`; BFS auto-placement if the original cell is occupied; restoring a Bit whose parent is archived restores the parent chain (±5s window, Hook 11). Bulk restore is not in v1. **From Phase 69** a Node whose cell is taken goes to the first free cell of the Grid's left half (then of the right half), and one that was archived on its own goes to Home, alone, when its parent is in Trash or in the Archive too; an item that another tab has put in Trash meanwhile is refused, and today's failure toast shows (user, 2026-12-26).
+- **Restore:** single-item (↩) clears `archivedAt`; BFS auto-placement if the original cell is occupied; restoring a Bit whose parent is archived restores the parent chain (±5s window, Hook 11). Bulk restore is not in v1. **From Phase 69** a Node whose cell is taken goes to the first free cell of the Grid's left half (then of the right half), and one that was archived on its own goes to Home, alone, when its parent is in Trash or in the Archive too; an item that another tab has put in Trash meanwhile is refused, today's failure toast shows and the row leaves the list (user, 2026-12-26).
 - **Tone:** warm/dignified (distinct from Trash's destructive tone); completed items show ✓.
 - **Visual:** existing griddo baseline UI/tokens in Batch 1 (no dedicated Archive View theme source; future global theme system may affect it via global tokens).
 
