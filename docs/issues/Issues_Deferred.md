@@ -84,6 +84,8 @@ It is **not** the source of truth for issue details. The source remains each `do
 | `Issues_Phase_67.md` | mi-5 | Calendar month / names | A project is an icon without a name, by eye or on hover, so what is dragged cannot be told (`DraggableNodeTile`, `month-grid.tsx`). | The Calendar phase (user, 2026-12-26). |
 | `Issues_Phase_67.md` | Task 310 Checkpoint | Sidebar / Calendar dot | In forced-colours mode the dot disappears: it is a background and a ring only, and `aria-hidden` (older). Its amber (`#ffb02e`, the board's own) has a contrast of about 1.6:1 on the sidebar. (Low.) | The sidebar's redraw (user, 2026-12-26). |
 | `Issues_Phase_67.md` | mi-13 | Toasts / touch | By touch, closing one toast with its `×` stops the clock of the others: they stay until the next tap elsewhere. `recheck()` in `app-toaster.tsx` still reads `:hover` as true after a tap. Smallest fix: trust `:hover` only after a mouse. (Low to medium, older than Phase 67.) | The phase that next works on the toasts (user, 2026-12-26). |
+| `Issues_Phase_67.md` | mi-21 | Edit window / deadline question | The edit window can move its project's deadline to a later date than its question showed, when another device changed the task's date meanwhile: 저장 sends the new parent with `extendParent` and no date, and reads nothing first. (Medium, rare, older than Phase 67.) | Phase 68 Task 318: read again first, as `moveOf` in `use-dnd.ts` (user, 2026-12-26). |
+| `Issues_Phase_67.md` | Task 313 Checkpoint | Questions / long names | A long name cut in the question about a move or about a deadline keeps its whole width, so a gap stays between its "…" and the next word (`parts.css`, `--due-name-width`). (Low.) | Phase 68 Task 316 (user, 2026-12-26). |
 
 ## Resolved Historical Deferrals
 
@@ -180,5 +182,5 @@ These are listed so future sessions do not re-open already handled carryovers.
 | `Issues_Phase_20.md` | ISSUE-20-02 | Phase 67 Task 312: the task card is drawn by tokens of its own, as the final board has it; the other themes follow in their skin phases; closed (user, 2026-12-26). |
 | `Issues_Phase_60.md` | mi-6 | Phase 67 Task 312: the `…` stands on the card's own ground; the priority no longer steps aside; closed (user, 2026-12-26). |
 | `Issues_Phase_60.md` | mi-18 | Phase 67 Task 313: a drag on a Grid is spoken by the card's title and place, in the device language; the Calendar, the Ideas page and the task window: Phase 67 mi-20. Closed (user, 2026-12-26). |
-| `Issues_Phase_65.md` | mi-14 | Phase 67 Task 313: the place that takes the card is shown before the drop, a project under the card's first cell too Closed (user, 2026-12-26). |
+| `Issues_Phase_65.md` | mi-14 | Phase 67 Task 313: the place that takes the card is shown before the drop, a project under the card's first cell too. Closed (user, 2026-12-26). |
 | `Issues_Phase_62.md` | mi-1 | Phase 66 Task 307: the `GRID_FULL` branch of `ensureSystemNodes`, for an answer the database can no longer give, is gone; task accepted by the user (2026-12-26). |

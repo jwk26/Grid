@@ -391,3 +391,20 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Not checked: "a real screen reader"; "Safari and Firefox"; "a write that times out without any answer"; the server's own refusal of a full Grid; a real touch device; `pnpm test:db` and `pnpm check:edge`, which the phase runs at its close.
 - Lesson: a question that waits for the server's answer before it closes offers a 취소 that takes nothing back → close it as the write is sent, and test with the answer held. A test of "writes nothing" passed on drop data that no target has → break the code once for each such test. (skill) a chained commit went through with a red test → commit only behind the test's own exit code.
 - Review: work plan, stages and Finish in the Log. Finish: 1 취소 after 이동 (medium, fix now) → fixed | 2 a later date than shown (medium, fix now) → fixed in three steps, the last without a review | 3 long names (medium, fix now) → fixed.
+
+## Close — 2026-12-26
+
+- Phase 67 closed through `/end-phase`. Tasks 309 to 314 accepted (user, 2026-12-26); the phase detail is in `docs/execution-plan/archive/phase-67.md`.
+- mi-9 closed first, as the user ordered: the test and its proof are in its line above.
+- `origin/main` taken in (`2a63cf0b`, 17 commits up to `0ec5f1f0`): Phase 66 (the store's `pull`, two migrations, the demo seed) and the plan of Phase 69. No file in `src/`, `scripts/` or `supabase/` was changed by both. Two documents conflicted: Task 317 in the plan (its two new lines from `main`, its copy rows from here) and `Issues_Deferred.md` (each row in the form of the side that changed it; what this phase closed stays closed).
+- Diff read against the plan and this ledger: no change without a reason in one of them. `src/lib/db/write-errors.ts` is the one file of `src/lib/db/` changed, a comment, by the plan fix in the header.
+- Conformance (PLANNING_STANDARD §6): no Blocking finding. No migration and no edit in `supabase/`; no store import outside `src/hooks` (lint); one action, one call, with the one exception written there (`cell_taken`, once more); NEW lives in memory alone. Advisory: none.
+- Items: mi-21 was in the plan of Phase 68 but not in `Issues_Deferred.md`; its row is there now. The gap after a cut name in the two questions (Task 313, Checkpoint) goes to Phase 68, Task 316, with a row (user, 2026-12-26). The other low findings of the Checkpoints stay there, with no item.
+- Phase 66's post-merge check is recorded in its ledger (user, 2026-12-26).
+- Gate watch for the next phases: the two tests in the header, and those of Phase 66's close.
+- Lessons: six entries in `LEARNINGS.md` (React Patterns three, Visual Verification two, Workflow one) and one older entry on mutation checks extended. Dropped: Task 309's (it is in the comparison tool's README), Task 310's (an older entry says it), and of Task 312's the missed open item (`/run-task` section 1 has the step).
+- Workflow findings to file:
+  - "run-task: a check of a defect that only the browser shows ends as a throw-away script" — needs-test (the `Workflow note:` in the header).
+  - "run-task: a stage is committed only once its focused checks have passed, by their own exit codes" — apply-now (Task 313's `(skill)` lesson).
+  - "run-task/end-phase: an item deferred to another phase needs its row in the deferred index as well as its plan entry" — apply-now (mi-21).
+- Trials and holds: none.
