@@ -1790,7 +1790,7 @@ the SQL and of the store.
 
 **Commit message:** `feat(db): a project's or a task's earlier deadline can take along what is later inside`.
 
-### Task 308: [ ] The demo seed's archived project, and a promoted task's icon
+### Task 308: [x] The demo seed's archived project, and a promoted task's icon
 
 **Files and actions:**
 - A new migration:

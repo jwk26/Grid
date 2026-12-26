@@ -89,8 +89,8 @@ Unattended run (user, 2026-12-26): Tasks 308, 314, 310, then 311 (order and cond
 ## Task 308 — The demo seed's archived project, and a promoted task's icon
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 308 acceptance
+- Status: Accepted
+- Next: the close of Phase 66 (`/end-phase`)
 - Open: none (mi-4 deferred)
 
 ### Log
@@ -125,6 +125,7 @@ Unattended run (user, 2026-12-26): Tasks 308, 314, 310, then 311 (order and cond
 - Icons built: 21 from the board (디자인 Code, 콘텐츠 Lightbulb, 마케팅 Wallet, 운영 Sprout, 법무 Briefcase, 분석 PenLine, both 장소 Globe, 이사 Home, 짐 싸기 Briefcase, 행정 Gift, 스페인어, 문법 and 동사 변화 Languages, 기획 PenLine, 연금 and 가계부 Wallet, 치료 기록 Heart, 캠핑 Sprout, 장비 ShoppingCart, 쿨러 Coffee), 23 by meaning. Compared as data: only the icon of those 44 changed.
 - Decision: 디자인 gets `PenTool`, not the board's Code, which is 개발's beside it; 행정 gets `PenLine`, not the gift left from an English filler. The other 42 stay as listed (user, 2026-12-26). So 19 are the board's and 23 by meaning.
 - Review (`expert`, the icons; by reading): one Fix now (medium), fixed: the plan's "no Grid of the demo changed", and where Folder shows. Six low notes: the documents fixed. Known: today's cards draw every stored name with Lucide, so a new guest's 44 cards change picture as soon as this ships, before Phase 67's cards do; the board draws 장비 (Sprout), 마케팅 (Lightbulb) and 가계부 (Home) otherwise in one scene each, and the icon in more or clearer scenes was taken; 행정's gift comes from an English filler of the board; at least 12 projects that had a drawing already differ from the board and stay; the 23 by meaning are not pinned by a test.
+- Decision: Task 308 accepted (user, 2026-12-26).
 
 ### Checkpoint
 - Changed: migration `20261052000000_demo_archive.sql` (`internal.demo_seed()`, `internal.copy_demo_seed()`, `public.promote_bit_to_node()`, `internal.account_limit()`), four database suites, `scripts/dev-fixtures/board-data.*`, SCHEMA Account preparation (`df473fe8`, `8864eac9`, and the commit of the icons).
