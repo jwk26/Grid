@@ -27,9 +27,9 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 315 — The task window
 
 ### Current state
-- Status: In Progress
-- Next: the full gate and the Finish review
-- Open: MI-1
+- Status: Awaiting User Decision
+- Next: the user's answer on MI-2 (fix it and MI-3, with a third review); then the window for the user's look and the Checkpoint
+- Open: MI-1, MI-2, MI-3
 
 ### Log
 - Phase 69 is open since 2026-12-26 (worktree `grid-phase-69`): the hold file is taken for every use of the local database and let go right after, with a new seed each time.
@@ -51,4 +51,10 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Decision: go-ahead on the work plan, with its three changes of SPEC's words (user, 2026-12-26).
 - Stages 1 and 2 were built and are reviewed together: the button `New` went with the frame, and only the new field for a step takes its place.
 - Review (stages 1 and 2): 5 fix now, all fixed: by touch a tap was lost, or a replaced time sent, as the title or the small window closed under it (the create window's own wait had the same cause and uses the new `use-press-over.ts`); the deadline question left the focus on nothing; a step typed at the list's end went under its edge; an order with a refused step was sent. Of 6 notes 5 fixed, among them an order that a step added or deleted meanwhile made fail.
-- MI-1 [Open]: a task opened on the Ideas page by its address leaves the focus on nothing when its window closes (low; review of stages 1 and 2) — cause: that page has no stop to give it to — fix: proposed for the 아이디어 phase, which redraws that page.
+- MI-1 [Open]: a task opened on the Ideas page or the Calendar by its address (or reloaded there) leaves the focus on nothing when its window closes (low; review of stages 1 and 2) — cause: those pages have no stop to give it to — fix: proposed for the 아이디어 phase and the Calendar phase, which redraw them.
+- Review (Finish): 2 fix now, both fixed: ⌘K over the window left the focus behind the launcher; the calendar hung far under its button when a long title folded in a window at its greatest height. Notes fixed: a step added while a new order is on its way was not shown; a false toast after a delete.
+- Review (fixes, first): 2 fix now, both fixed: the false toast was still there; the waiting step was out of sight in a list that scrolls.
+- Review (fixes, second): 1 fix now, MI-2. Notes: MI-3; after a delete whose answer is lost, two untrue toasts (low); an over-long text goes without a word when the window closes before its step's delete is refused (low).
+- MI-2 [Open]: when a step that waited for a new order takes its place, the list jumps to its end though the user has scrolled up, edits or drags another step meanwhile; a drag then lands in the wrong place (medium, on a slow connection) — cause: the second scroll in `chunk-pool.tsx` — fix: proposed, scroll then only when the list still stands at its end and nothing is dragged.
+- MI-3 [Open]: of two steps that wait, or one while the next is typed, the connection's loss drops one without naming it (low to medium) — cause: an offline refusal names no text (`reportCreateRefusal`) — fix: proposed, a toast that names the step when its text cannot go back into the field.
+- Question to the user: the second review of the fixes still has a fix-now item, so `/run-task` stops here. Recommended: fix MI-2 and MI-3 and have those lines reviewed once more. Trade-off: one more round of about the last one's length, against a known fault that shows only on a slow connection.

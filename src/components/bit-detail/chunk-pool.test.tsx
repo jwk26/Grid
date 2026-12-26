@@ -258,12 +258,18 @@ describe("a new order", () => {
     actions.reorderChunks.mockReturnValueOnce(new Promise((resolve) => (answer = () => resolve(undefined))));
     render(pool(three));
     await moveFirstDown();
+    const viewport = document.querySelector('[data-slot="scroll-viewport"]')!;
+    Object.defineProperty(viewport, "scrollHeight", { value: 900 });
     type("New");
     await enter();
     await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Delete 'Three'" })));
     expect(actions.createChunk).not.toHaveBeenCalled();
     expect(actions.deleteChunk).not.toHaveBeenCalled();
+    // It is in the list meanwhile, since its text is out of the field.
+    expect(titles()).toEqual(["Two", "One", "Three", "New"]);
+    expect(viewport.scrollTop).toBe(900);
     await act(async () => answer());
+    expect(titles()).not.toContain("New");
     expect(actions.createChunk).toHaveBeenCalledOnce();
     expect(actions.deleteChunk).toHaveBeenCalledExactlyOnceWith("c");
   });

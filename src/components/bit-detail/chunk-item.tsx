@@ -27,7 +27,8 @@ type ChunkItemProps = {
   onToggle: (chunk: Chunk) => void;
   /** `false`: refused, so what was typed is still to be saved. */
   onEdit: (chunkId: string, title: string) => Promise<boolean>;
-  onDelete: (chunkId: string) => Promise<void>;
+  /** `false`: the step is still there. */
+  onDelete: (chunkId: string) => Promise<boolean>;
 };
 
 const timeText = ({ time, timeAllDay }: Chunk, language: Language): string | null =>
@@ -51,11 +52,14 @@ function StepRow({ chunk, circle, children, actions }: { chunk: Chunk; circle: R
   );
 }
 
-/** The step under the pointer or the keys while it is dragged; its place in the list stays faint. */
-export function LiftedStep({ chunk }: { chunk: Chunk }) {
+/**
+ * A step to look at only: under the pointer or the keys while it is dragged, its place in the list faint, or new and
+ * not sent yet.
+ */
+export function PlainStep({ chunk, isLifted = false }: { chunk: Chunk; isLifted?: boolean }) {
   const isDone = chunk.status === "complete";
   return (
-    <div data-done={isDone ? "" : undefined} data-lifted="" data-slot="step-row">
+    <div data-done={isDone ? "" : undefined} data-lifted={isLifted ? "" : undefined} data-slot="step-row" data-waiting={isLifted ? undefined : ""}>
       <StepRow
         actions={
           <>
@@ -115,11 +119,16 @@ export function ChunkItem({ chunk, pressOver, onToggle, onEdit, onDelete }: Chun
       fieldRef.current?.closest("[data-step-row]")?.scrollIntoView?.({ block: "nearest" });
     }
   }, [isEditing, typed]);
-  // It cannot be saved and goes with the window; its toast lets it be read.
+  // What was typed and not sent goes with the window, or with a step that another tab deleted: a toast lets it be read.
+  const isDeletedHere = useRef(false);
+  const storedTitle = useRef(chunk.title);
+  useEffect(() => {
+    storedTitle.current = chunk.title;
+  }, [chunk.title]);
   useEffect(
     () => () => {
-      const text = typedRef.current;
-      if (text !== null && titleState("bit", text).over > 0) showTitleDropped(text);
+      const text = typedRef.current?.trim() ?? "";
+      if (text !== "" && text !== storedTitle.current && text !== savingRef.current && !isDeletedHere.current) showTitleDropped(text);
     },
     [],
   );
@@ -188,7 +197,11 @@ export function ChunkItem({ chunk, pressOver, onToggle, onEdit, onDelete }: Chun
               onClick={(event) => {
                 // The next step comes up under the pointer.
                 if (event.detail > 0) swallowSecondPress(event);
-                void deleteAction.run(() => onDelete(chunk.id));
+                isDeletedHere.current = true;
+                void deleteAction.run(() => onDelete(chunk.id)).then((isGone) => {
+                  // Deleted, the row still stands for a moment; an ignored press answers nothing.
+                  if (isGone === false) isDeletedHere.current = false;
+                });
               }}
             >
               <Trash2 aria-hidden="true" />

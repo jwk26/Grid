@@ -18,7 +18,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { ChunkItem, LiftedStep } from "@/components/bit-detail/chunk-item";
+import { ChunkItem, PlainStep } from "@/components/bit-detail/chunk-item";
 import { NewStepField } from "@/components/bit-detail/new-step-field";
 import { useScreenLanguage } from "@/components/layout/redrawn-screen";
 import { ScrollWithCue } from "@/components/ui/overflow-cue";
@@ -73,7 +73,9 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
   /** New steps and deletes without an answer yet, and the highest order that was sent. */
   const onTheirWay = useRef(new Set<Promise<unknown>>());
   /** The new order on its way. The server refuses one that does not name every step, so the two never overlap. */
-  const reordering = useRef<Promise<unknown>>(Promise.resolve());
+  const reordering = useRef<Promise<unknown> | null>(null);
+  /** New steps that wait for it. */
+  const [queued, setQueued] = useState<readonly Chunk[]>([]);
   const lastOrder = useRef(-1);
 
   const stored = chunks.slice().sort((a, b) => a.order - b.order);
@@ -110,17 +112,22 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
   }, [ids]);
 
   // A step added here stands at the end of the list, which may be out of sight.
+  // One that waits is shown first, and once more as it takes its place.
   const isAdded = useRef(false);
+  const seenIds = useRef(ids);
+  const waitingCount = queued.length;
   useLayoutEffect(() => {
+    const isPlaced = seenIds.current !== ids;
+    seenIds.current = ids;
     const viewport = viewportRef.current;
     if (!isAdded.current || viewport === null) return;
-    isAdded.current = false;
+    if (isPlaced && waitingCount === 0) isAdded.current = false;
     viewport.scrollTop = viewport.scrollHeight;
-  }, [ids]);
+  }, [ids, waitingCount]);
 
   /** Sends a new step or a delete once no new order is on its way; the error, or `null`. */
   async function follow(send: () => Promise<void>): Promise<unknown> {
-    const sent = reordering.current.then(send).then(
+    const sent = Promise.resolve(reordering.current).then(send).then(
       () => null,
       (refusal: unknown) => refusal,
     );
@@ -138,9 +145,14 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
     // One more than the last, not the count: after a delete two steps would share a place.
     const order = Math.max(lastOrder.current, ...stored.map((chunk) => chunk.order)) + 1;
     lastOrder.current = order;
-    const error = await follow(() =>
-      createChunk({ title, description: "", time: null, timeAllDay: false, order, parentId: bitId }, { report: false, language }),
-    );
+    const step = { title, description: "", time: null, timeAllDay: false, order, parentId: bitId };
+    const shown: Chunk = { ...step, id: `queued-${order}`, status: "incomplete" };
+    if (reordering.current !== null) setQueued((now) => [...now, shown]);
+    const error = await follow(() => {
+      const sent = createChunk(step, { report: false, language });
+      setQueued((now) => now.filter((waits) => waits !== shown));
+      return sent;
+    });
     if (error === null) return;
     isAdded.current = false;
     reportCreateRefusal(error, title);
@@ -169,8 +181,9 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
   async function handleDelete(chunkId: string) {
     const title = steps.find((chunk) => chunk.id === chunkId)?.title ?? "";
     const error = await follow(() => deleteChunk(chunkId));
-    if (error === null || error instanceof WriteOfflineError || isReportedFailure(error)) return;
-    showToast(toastCopy.stepDeleteFailed, title);
+    if (error === null) return true;
+    if (!(error instanceof WriteOfflineError || isReportedFailure(error))) showToast(toastCopy.stepDeleteFailed, title);
+    return false;
   }
 
   async function handleDragEnd({ active, over }: DragEndEvent) {
@@ -189,7 +202,11 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
     if (waiting.current !== order) return;
     const known = [...order.filter((id) => there.includes(id)), ...there.filter((id) => !order.includes(id))];
     const sent = reorderChunks(bitId, known);
-    reordering.current = sent.catch(() => undefined);
+    const settled = sent.catch(() => undefined);
+    reordering.current = settled;
+    void settled.then(() => {
+      if (reordering.current === settled) reordering.current = null;
+    });
     // By key it can land under the list's edge.
     viewportRef.current?.querySelector(`[data-step-row="${active.id}"]`)?.scrollIntoView?.({ block: "nearest" });
     // A refused reorder (for example the list no longer matches the Bit's Chunks) or an unknown
@@ -237,10 +254,13 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
                     pressOver={pressOver}
                   />
                 ))}
+                {queued.map((chunk) => (
+                  <PlainStep key={chunk.id} chunk={chunk} />
+                ))}
               </div>
             </SortableContext>
             {/* Outside the list, which would cut it off as it scrolls. */}
-            {createPortal(<DragOverlay dropAnimation={null}>{dragged ? <LiftedStep chunk={dragged} /> : null}</DragOverlay>, document.body)}
+            {createPortal(<DragOverlay dropAnimation={null}>{dragged ? <PlainStep chunk={dragged} isLifted /> : null}</DragOverlay>, document.body)}
           </DndContext>
         </ScrollWithCue>
       )}

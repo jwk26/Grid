@@ -65,8 +65,12 @@ const PRIORITY_CYCLE: Priority[] = ["high", "mid", "low", null];
 const RING_RADIUS = 16;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-/** What lies over the window and holds the focus itself. A question does too, but its answer gives it back. */
-const ABOVE = '[role="menu"], [data-sonner-toaster]';
+/**
+ * What lies over the window and holds the focus itself: a menu, a toast, the launcher or the idea window, the create
+ * window. They take it as they are drawn, before the window knows of them. A question does too, but its answer gives
+ * it back.
+ */
+const ABOVE = '[role="menu"], [data-sonner-toaster], [data-surface="window"], [data-slot="item-window"]';
 const TAB_STOPS = 'button:not([disabled]), textarea, input, [tabindex]';
 
 /** `sending`: the text that is on its way, this one or an earlier one. */
@@ -224,7 +228,7 @@ export function BitDetailPopup() {
   // An open window keeps the focus from what the page behind does with it, as a late answer comes.
   const lastFocused = useRef<HTMLElement | null>(null);
   const isShown = bitId !== null && !unavailable;
-  // The launcher, the idea window and the create window hold it themselves.
+  // Nor does it hear their questions.
   const isCovered = useQuickCaptureStore((state) => state.activeOverlay !== null || state.createDialog !== null);
   useHoldFocus({
     isActive: isShown && !isCovered,

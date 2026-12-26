@@ -160,17 +160,20 @@ export function DateFirstDeadlinePicker({
     if (open && isWindow) placeCalendar();
     setIsDateOpen(open);
   }
-  // A window that changes its height moves the button: the task window folds its title after the press that left it.
+  // The button can move under an open calendar: the task window folds its title after the press that left it. At its
+  // greatest height the window keeps its size then and only its parts change.
   useEffect(() => {
-    const owner = ownerOf(dateButtonRef.current);
-    if (!isDateOpen || !isWindow || owner === null) return;
-    let height = owner.offsetHeight;
+    const button = dateButtonRef.current;
+    const owner = ownerOf(button);
+    if (!isDateOpen || !isWindow || button === null || owner === null) return;
+    let { top } = button.getBoundingClientRect();
     const observer = new ResizeObserver(() => {
-      if (owner.offsetHeight === height) return;
-      height = owner.offsetHeight;
+      const now = button.getBoundingClientRect().top;
+      if (now === top) return;
+      top = now;
       placeCalendar();
     });
-    observer.observe(owner);
+    for (const part of [owner, ...owner.children]) observer.observe(part);
     return () => observer.disconnect();
   }, [isDateOpen, isWindow]);
   const currentDate = value.deadline === null ? null : new Date(value.deadline);

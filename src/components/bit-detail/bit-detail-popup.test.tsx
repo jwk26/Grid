@@ -520,6 +520,8 @@ describe("BitDetailPopup", () => {
           <input aria-label="behind" />
           <div role="menu"><button type="button">row</button></div>
           <div data-sonner-toaster=""><button type="button">undo</button></div>
+          <div data-surface="window" role="dialog"><button type="button">launcher</button></div>
+          <div data-slot="item-window" role="dialog"><button type="button">create</button></div>
           <BitDetailPopup />
         </>
       );
@@ -529,7 +531,7 @@ describe("BitDetailPopup", () => {
       act(() => today.focus());
       act(() => screen.getByLabelText("behind").focus());
       expect(today).toHaveFocus();
-      for (const name of ["row", "undo"]) {
+      for (const name of ["row", "undo", "launcher", "create"]) {
         act(() => screen.getByRole("button", { name }).focus());
         expect(screen.getByRole("button", { name })).toHaveFocus();
       }

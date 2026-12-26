@@ -3,11 +3,15 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
+import { showTitleDropped } from "@/lib/feedback/create-refusal";
 import type { Chunk } from "@/types";
 import { ChunkItem } from "./chunk-item";
 
+vi.mock("@/lib/feedback/create-refusal", () => ({ showTitleDropped: vi.fn() }));
+
 afterEach(() => {
   cleanup();
+  vi.mocked(showTitleDropped).mockClear();
   vi.useRealTimers();
 });
 
@@ -15,7 +19,7 @@ type Props = Partial<Parameters<typeof ChunkItem>[0]>;
 const item = (title: string, props: Props = {}) => (
   <ChunkItem
     chunk={{ ...baseEntities.chunk, id: "c1", title } as Chunk}
-    onDelete={vi.fn()}
+    onDelete={vi.fn(async () => true)}
     onEdit={vi.fn(async () => true)}
     onToggle={vi.fn()}
     pressOver={async () => {}}
@@ -33,7 +37,7 @@ describe("ChunkItem delete (group 3)", () => {
   it("is busy at once, shows the loader after 300 ms and ignores a second press", async () => {
     vi.useFakeTimers();
     let release!: () => void;
-    const onDelete = vi.fn(() => new Promise<void>((resolve) => (release = resolve)));
+    const onDelete = vi.fn(() => new Promise<boolean>((resolve) => (release = () => resolve(false))));
     render(item("Step one", { onDelete }));
     const button = screen.getByRole("button", { name: "Delete 'Step one'" });
 
@@ -209,5 +213,27 @@ describe("a step's title", () => {
     expect(isOpen()).toBe(true);
     await act(async () => end());
     expect(isOpen()).toBe(false);
+  });
+
+  it.each([
+    ["goes with its step, which another tab deleted", "Typed", null, 1],
+    ["was over the limit as the window closed", "가".repeat(201), null, 1],
+    ["was typed back", "Step one", null, 0],
+    ["belongs to a step deleted here", "가".repeat(201), true, 0],
+    ["belongs to a step whose delete was refused", "가".repeat(201), false, 1],
+  ])("is told by a toast when it %s", async (_case, text, isGone, toasts) => {
+    const { unmount } = render(item("Step one", { onDelete: async () => isGone === true }));
+    press("Step one");
+    type(text);
+    if (isGone !== null) {
+      const trash = screen.getByRole("button", { name: "Delete 'Step one'" });
+      // Answered before the row goes, and pressed twice.
+      await act(async () => {
+        fireEvent.click(trash);
+        fireEvent.click(trash);
+      });
+    }
+    unmount();
+    expect(showTitleDropped).toHaveBeenCalledTimes(toasts);
   });
 });

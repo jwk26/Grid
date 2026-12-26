@@ -3351,6 +3351,11 @@
     --item-title-weight: var(--step-title-weight);
   }
 
+  /* Not sent yet: there is nothing to press. */
+  [data-slot="step-row"][data-waiting] {
+    pointer-events: none;
+  }
+
   [data-slot="step-row"][data-ghost] {
     opacity: var(--step-ghost-opacity);
   }

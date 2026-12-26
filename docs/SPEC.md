@@ -1100,12 +1100,13 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   included, leaves the text in the open field, a step's title too, to be sent when
   the field is left again (the title also when the window
   closes); refused as it closes, its toast says so and the text is gone, and so is a title over
-  its limit. A save
+  its limit, or a step's title still in its field when the window closes by a step back or
+  another tab deletes the step. A save
   with an unknown outcome is not sent again. A field that is left as it was writes nothing.
 - **Focus** (from Phase 68). The window takes the focus however it was opened. Closed, it
   gives it back to the card it was
   opened from, by a click too, also when the launcher or the idea window was open over it
-  meanwhile; opened by its address, to the task's card in its Grid. A task that is no longer
+  meanwhile; opened by its address over its Grid, to the task's card. A task that is no longer
   available leaves no wish for the focus behind. A step that is deleted passes the focus on to
   the next step's title, or to the field for a new one.
 - **Moving a step.** By mouse and by touch (held for a quarter of a second) at its reorder
