@@ -27,9 +27,9 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 315 — The task window
 
 ### Current state
-- Status: Awaiting User Decision
-- Next: the user's answer on MI-2 (fix it and MI-3, with a third review); then the window for the user's look and the Checkpoint
-- Open: MI-1, MI-2, MI-3
+- Status: Implemented, awaiting acceptance
+- Next: Task 315 acceptance. The window is prepared: http://localhost:3068/grid/364784d2-da88-4749-b3f4-295a77b3b8ac?bit=2a644bf1-b1e5-4c5f-abf9-a991c30b6a1c, 1920×960, a new demo guest, no forced state; the hold file is taken for it. `/advise 315` is recommended before the acceptance (header)
+- Open: MI-1, MI-2 and MI-3 (both fixed, for the user to close), MI-4
 
 ### Log
 - Phase 69 is open since 2026-12-26 (worktree `grid-phase-69`): the hold file is taken for every use of the local database and let go right after, with a new seed each time.
@@ -58,3 +58,16 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - MI-2 [Open]: when a step that waited for a new order takes its place, the list jumps to its end though the user has scrolled up, edits or drags another step meanwhile; a drag then lands in the wrong place (medium, on a slow connection) — cause: the second scroll in `chunk-pool.tsx` — fix: proposed, scroll then only when the list still stands at its end and nothing is dragged.
 - MI-3 [Open]: of two steps that wait, or one while the next is typed, the connection's loss drops one without naming it (low to medium) — cause: an offline refusal names no text (`reportCreateRefusal`) — fix: proposed, a toast that names the step when its text cannot go back into the field.
 - Question to the user: the second review of the fixes still has a fix-now item, so `/run-task` stops here. Recommended: fix MI-2 and MI-3 and have those lines reviewed once more. Trade-off: one more round of about the last one's length, against a known fault that shows only on a slow connection.
+- Decision: MI-2 and MI-3 are fixed now, with a third review of those lines (user, 2026-12-27).
+- MI-2, MI-3: fixed; the third review confirmed both. Its one fix-now item was a line added beside them (a delete without an answer), which went out again: the code is as reviewed before.
+- MI-4 [Open]: when a step's delete loses its answer, the toast says that the step is still there though it can be gone, and a typed over-long title of that step gets a second, untrue toast (low) — cause: `deleteChunk` in `supabase-store.ts` gives no verdict after the read, as `promoteBitToNode` does — fix: proposed for a later task that works in the store, since this one does not.
+
+### Checkpoint
+- Changed: the task window (`src/components/bit-detail/`), the date picker's place, the wait for a press (`use-press-over.ts`, in the create window too), the tooltip of a cut title, the copy resources and table, `maps/grid.json`, SPEC and DESIGN_TOKENS.
+- Verified: the full app-lane gate (5326 tests; the runs beside lint and typecheck once passed time limits in the two watched files). Compared with the board: `task/default` `open`, `empty`, `adding`, `reorder`, `long` at 1920×960 = 5, and `b5-title` 2 by eye. In the browser: every way in and out, Back on the production build, `Tab` and `Esc` in each layer, Hangul composition, touch emulation, 1024×768 and 1024×640, forced colours, English, the Calendar and the edit window.
+- Kept differences: greys by `DP-VIS-01`; 일주일 뒤; a `×` on the date and on the time; the seed's dates, and with them the parent's colour; one more step with a time.
+- Please check: the window at rest; a long title at rest, on the pointer and while edited; 22 steps with the cue; steps typed in a row; a step dragged; the words without a 확정 (할일창-6, 16, 17, 42, 59 to 64, 공통-18, 공통-36, 알림-22, and the English of 할일창-5 and 14).
+- Decided without asking: a task without a priority shows 중요도 없음 — undo: 할일창-59; the parent's pill is a Tab stop, for its tooltip — undo: `tabIndex` in `parent-due.tsx`; after a delete the focus goes to the next step's title — undo: the effect after `focused` in `chunk-pool.tsx`.
+- Unresolved: MI-1, MI-4; low: the list can still move by up to one row for a user who scrolled up less than that; an over-long text goes without a word when the window closes before its step's delete is refused; a waiting step's row looks usable but is not.
+- Not checked: "Touch was Chromium emulation only, not a real device or Safari"; "what a screen reader actually says"; "the 15-second timeout (I used an aborted request instead)"; "touch and keyboard drags during placement".
+- Lesson: a rule about who may hold the focus, changed for one layer, broke another → open every layer over the window by key after each change of it. By touch the release comes before the focus change and the click → test a tap in that order, not as a mouse press with another name.

@@ -1052,7 +1052,8 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
     field stays for the next one. Only `Enter` adds: when the focus leaves the field its text
     stays in it, and it goes with the window, since a half-typed step is not saved (user,
     2026-12-23). The step shows at once and the field is empty for the next one; refused, its
-    text comes back when the field is still empty, and a toast names it either way. After an
+    text comes back when the field is still empty, and a toast names it (offline only when the
+    text does not come back). After an
     unknown outcome it does not come back, since the step may be there. A new order waits for
     the steps on their way.
   - The head and the field stay in view; when the steps do not fit, only they scroll, with

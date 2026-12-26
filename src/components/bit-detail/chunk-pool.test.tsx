@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { isRegisteredDragActive } from "@/hooks/use-escape-layers";
 import { toastCopy } from "@/lib/copy/feedback";
-import { WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
+import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import type { Chunk } from "@/types";
 import { ChunkPool } from "./chunk-pool";
@@ -176,6 +176,22 @@ describe("the field for a new step", () => {
     expect(toasts.showNamedToast).toHaveBeenCalledExactlyOnceWith("ko", expect.objectContaining({ key: "create-failed" }), "Refused");
   });
 
+  it("loses no step that the connection takes back: one returns to the field, a toast names each other", async () => {
+    const refusals: ((error: Error) => void)[] = [];
+    actions.createChunk.mockImplementation(() => new Promise((_resolve, reject) => refusals.push(reject)));
+    const { unmount } = render(pool([]));
+    for (const title of ["하나", "둘", "셋"]) {
+      type(title);
+      await enter();
+    }
+    await act(async () => refusals.slice(0, 2).forEach((refuse) => refuse(new WriteOfflineError())));
+    expect(field()).toHaveValue("하나");
+    unmount();
+    await act(async () => refusals[2](new WriteOfflineError()));
+    expect(toasts.showNamedToast.mock.calls.map((call) => call[2])).toEqual(["둘", "셋"]);
+    actions.createChunk.mockImplementation(async () => undefined);
+  });
+
   it("does not put a refused text over the next one", async () => {
     let refuse!: (error: Error) => void;
     actions.createChunk.mockReturnValueOnce(new Promise((_resolve, reject) => (refuse = reject)));
@@ -272,5 +288,25 @@ describe("a new order", () => {
     expect(titles()).not.toContain("New");
     expect(actions.createChunk).toHaveBeenCalledOnce();
     expect(actions.deleteChunk).toHaveBeenCalledExactlyOnceWith("c");
+  });
+
+  it.each([
+    ["at its end", 500, 900],
+    ["scrolled away", 40, 40],
+  ])("moves the list for a step that takes its place only when the user is still there (%s)", async (_where, scrollTop, after) => {
+    let answer!: () => void;
+    actions.reorderChunks.mockReturnValueOnce(new Promise((resolve) => (answer = () => resolve(undefined))));
+    const { rerender } = render(pool(three));
+    await moveFirstDown();
+    const viewport = document.querySelector('[data-slot="scroll-viewport"]')!;
+    Object.defineProperty(viewport, "scrollHeight", { value: 900 });
+    Object.defineProperty(viewport, "clientHeight", { value: 400 });
+    type("New");
+    await enter();
+    expect(viewport.scrollTop).toBe(900);
+    viewport.scrollTop = scrollTop;
+    await act(async () => answer());
+    rerender(pool([...three, step({ id: "new", title: "New", order: 3 })]));
+    expect(viewport.scrollTop).toBe(after);
   });
 });

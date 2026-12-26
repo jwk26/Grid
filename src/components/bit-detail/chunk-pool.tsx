@@ -31,7 +31,7 @@ import { WriteOfflineError, WriteOutcomeUnknownError } from "@/lib/db/write-erro
 import { dropReportedFailure, isReportedFailure } from "@/lib/db/write-failure";
 import { GridKeyboardSensor, GridMouseSensor, TOUCH_HOLD } from "@/lib/dnd-sensors";
 import { stepAnnouncements } from "@/lib/drag-announcements";
-import { reportCreateRefusal } from "@/lib/feedback/create-refusal";
+import { reportCreateRefusal, showCreateFailed } from "@/lib/feedback/create-refusal";
 import { showToast } from "@/lib/feedback/toast";
 import { isFocusFree } from "@/lib/grid-stop";
 import type { Chunk } from "@/types";
@@ -64,6 +64,19 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
   const { readChunkIds, createChunk, updateChunk, reorderChunks, deleteChunk } = useChunkActions();
   const sensors = useSensors(useSensor(GridMouseSensor, MOUSE), useSensor(TouchSensor, TOUCH), useSensor(GridKeyboardSensor, KEYBOARD));
   const [newTitle, setNewTitle] = useState("");
+  /** The same, for an answer that comes between two drawings. */
+  const typed = useRef("");
+  function type(text: string) {
+    typed.current = text;
+    setNewTitle(text);
+  }
+  const isOpen = useRef(false);
+  useEffect(() => {
+    isOpen.current = true;
+    return () => {
+      isOpen.current = false;
+    };
+  }, []);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   /** A new order until its answer. */
   const [waitingOrder, setWaitingOrder] = useState<readonly string[] | null>(null);
@@ -111,19 +124,25 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
     (title || inputRef.current)?.focus({ preventScroll: title === null });
   }, [ids]);
 
-  // A step added here stands at the end of the list, which may be out of sight.
-  // One that waits is shown first, and once more as it takes its place.
-  const isAdded = useRef(false);
-  const seenIds = useRef(ids);
+  // A step added here stands at the end of the list, which may be out of sight. `now`: it was just added. `waiting`:
+  // it was shown and has yet to take its place; the user may be elsewhere in the list by then.
+  const added = useRef<"now" | "waiting" | null>(null);
+  const seen = useRef({ ids, waitingCount: 0 });
   const waitingCount = queued.length;
   useLayoutEffect(() => {
-    const isPlaced = seenIds.current !== ids;
-    seenIds.current = ids;
+    const isPlaced = seen.current.ids !== ids;
+    const isChanged = isPlaced || seen.current.waitingCount !== waitingCount;
+    seen.current = { ids, waitingCount };
     const viewport = viewportRef.current;
-    if (!isAdded.current || viewport === null) return;
-    if (isPlaced && waitingCount === 0) isAdded.current = false;
-    viewport.scrollTop = viewport.scrollHeight;
-  }, [ids, waitingCount]);
+    if (added.current === null || !isChanged || viewport === null) return;
+    const isNow = added.current === "now";
+    if (waitingCount > 0) added.current = "waiting";
+    else if (isPlaced) added.current = null;
+    // Nothing moves under a drag, nor under a user who has scrolled away. One row can be missing as the two change places.
+    const lastRow = viewport.querySelector<HTMLElement>('[data-slot="step-list"] > :last-child')?.offsetHeight ?? 0;
+    const isAtEnd = viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop <= lastRow + 1;
+    if (isNow || (draggedId === null && isAtEnd)) viewport.scrollTop = viewport.scrollHeight;
+  }, [ids, waitingCount, draggedId]);
 
   /** Sends a new step or a delete once no new order is on its way; the error, or `null`. */
   async function follow(send: () => Promise<void>): Promise<unknown> {
@@ -140,8 +159,8 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
   async function handleAdd() {
     const title = newTitle.trim();
     if (title === "") return;
-    setNewTitle("");
-    isAdded.current = true;
+    type("");
+    added.current = "now";
     // One more than the last, not the count: after a delete two steps would share a place.
     const order = Math.max(lastOrder.current, ...stored.map((chunk) => chunk.order)) + 1;
     lastOrder.current = order;
@@ -154,12 +173,13 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
       return sent;
     });
     if (error === null) return;
-    isAdded.current = false;
+    added.current = null;
     reportCreateRefusal(error, title);
     // It may be there: sent again, it could be made twice.
     if (error instanceof WriteOutcomeUnknownError && error.kept !== false) return;
-    // Not over the next step, which is being typed; the toast names this one.
-    setNewTitle((now) => (now === "" ? title : now));
+    // Not over the next step, which is being typed; a toast names this one, also when only the offline one was shown.
+    if (isOpen.current && typed.current === "") type(title);
+    else if (error instanceof WriteOfflineError) showCreateFailed(title);
   }
 
   async function handleToggle(chunk: Chunk) {
@@ -264,7 +284,7 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
           </DndContext>
         </ScrollWithCue>
       )}
-      <NewStepField ref={inputRef} onAdd={() => void handleAdd()} onType={setNewTitle} text={newTitle} />
+      <NewStepField ref={inputRef} onAdd={() => void handleAdd()} onType={type} text={newTitle} />
     </div>
   );
 }
