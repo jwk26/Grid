@@ -1754,7 +1754,9 @@ a date on each step, and the window that asks what to pull along when a deadline
 - **Keys and focus:** `Tab` stays in the window and in each layer over it; an `Esc` that ends a composition ends
   nothing else (Phase 60 mi-39); closed, the focus goes to the card, by click or by key, also after the launcher or
   the idea window was over it (Phase 64 mi-7); a task that is gone leaves no wish for the focus (Phase 64 mi-8).
-- What a screen reader hears when a step is moved: its title and place, not its id.
+- What a screen reader hears when a step is moved: its title and place, not its id (Phase 67 mi-20, this window's part).
+- A drag of a step that `Esc` cancels leaves no click behind (Phase 67 mi-18, this window's part), as `GridMouseSensor` in
+  `src/lib/dnd-sensors.ts`.
 - `maps/grid.json`: the stage's scenes. Closes Phase 60 mi-33 with the description field, Phase 57 mi-4 for the title.
 - Copy: 할일창-5, 할일창-6, 할일창-14, 할일창-16, 할일창-17, 할일창-41, 할일창-42, 공통-7, 공통-18, 공통-23, 공통-36,
   만들기-34, 만들기-89, 만들기-90, 공통-31, 공통-35, 메뉴-10 and the date rows they need. Rows without a 확정 are read at the
@@ -1811,7 +1813,8 @@ and after; the comparison tool on the 5 comparisons; the user's stage judgment.
 - **A long name that is cut in a question** (Phase 67 Task 313, the review of stage 2; user, 2026-12-26), in this one and in
   the one about a move (`src/components/grid/move-question.tsx`; both by their rules in `src/app/parts.css`): what follows
   the "…" stands as close as after a short name. Today the cut name keeps its whole width (`--due-name-width`), so a gap
-  stays before the next word. Task 317's window cuts its names the same way from the start.
+  stays before the next word, and a particle such as (으)로 can start a line alone (Phase 67 close review): it stays with its
+  name. Task 317's window cuts its names the same way from the start.
 - `src/lib/locale/format-date.ts` and its users: a date a year or more away names its year (Phase 65 mi-4).
 - `maps/grid.json`: the stage's scenes.
 - Copy: 할일창-1 to 할일창-3, 할일창-10 to 할일창-13 (in place since Phase 65). Set at the stage, from the draft in the
@@ -1929,7 +1932,9 @@ drops as before; no reference left to what was removed; the user's stage judgmen
 - A create asks nothing: nothing is inside a new item.
 - Phase 67 mi-21 (user, 2026-12-26): an edit that moves the project's deadline too never gives it a later date than its
   question showed, also when another device changed the item's date meanwhile and this tab does not know: read again
-  first, and ask again or send nothing, as `use-dnd.ts` does for a move.
+  first, and ask again or send nothing, and send the item's date in the same call, as `use-dnd.ts` does for a move. The read alone
+  is not enough: an earlier edit of the date can still be unanswered, and refused later (Phase 67 close review). SPEC Editing
+  ("Only what was changed here is sent") gets this exception.
 - Copy: none new.
 
 **Dependencies:** Task 317.
