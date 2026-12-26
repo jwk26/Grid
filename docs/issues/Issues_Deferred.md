@@ -173,3 +173,4 @@ These are listed so future sessions do not re-open already handled carryovers.
 | `Issues_Phase_61.md` | mi-5 | Phase 65 Tasks 303 and 304: a create that could not be confirmed says so in the window (알림-16), never "try again"; tasks accepted by the user (2026-12-25). |
 | `Issues_Phase_61.md` | mi-8 | Phase 65 Task 304: 열기 on a toast asks before the title of an open window is lost, and then goes; task accepted by the user (2026-12-25). |
 | `Issues_Phase_64.md` | mi-5 | Phase 65 Tasks 303 and 304: the window keeps the focus and the caret when a row of the Ideas page comes late (`use-hold-focus.ts`); tasks accepted by the user (2026-12-25). |
+| `Issues_Phase_62.md` | mi-1 | Phase 66 Task 307: the `GRID_FULL` branch of `ensureSystemNodes`, for an answer the database can no longer give, is gone; task accepted by the user (2026-12-26). |

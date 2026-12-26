@@ -629,6 +629,14 @@ and Phase 61 mi-11 close as they are (user, 2026-12-25).
 | Phase 64 mi-4 (a deadline that no day shows) | 67 for a project of Home; the built-in Nodes in the pool stay with 7 |
 | The comparison maps' days (Phase 65 ledger, Task 304; in no list until now) | 67, its first task |
 
+Added 2026-12-26 (the Phase 66 close). Closed there: Phase 62 mi-1, and Phase 63 mi-1 for
+`update_bit()`; `internal.lock_bit_and_node()` waits on with the two functions above.
+
+| Row | Phase |
+|---|---|
+| Phase 66 mi-3 | 5 (Phase 68, Task 317) |
+| Phase 66 mi-4 | 8 |
+
 ## 7. Open decisions, by the phase that settles them
 
 | Phase | Open (06 §7 numbers where they exist) |
@@ -744,3 +752,4 @@ and Phase 61 mi-11 close as they are (user, 2026-12-25).
   68, Tasks 315–318; flow review two passes, Gap 0
   (`docs/reviews/phase-66-68-flow-review.md`). Approved 2026-12-26 (user), with the new guest
   limits and the one exception to "one action, one call".
+- 2026-12-26 — Phase 66 closed. No scene moved. Its deferred rows are in §6.
