@@ -3,7 +3,6 @@
 import { CutTitle, useCardTooltips } from "@/components/grid/cut-title-tooltip";
 import { ProjectIcon } from "@/components/icons/project-icons";
 import { useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCardCounts } from "@/hooks/use-card-counts";
 import { useNow } from "@/hooks/use-now";
 import { fill } from "@/lib/copy/resource";
@@ -39,23 +38,8 @@ function ParentDue({ node, deadline }: { node: Node; deadline: number }) {
   const urgency = getProjectCardContent(node, nodes.get(node.id), now, language).due?.urgency ?? undefined;
   const date = formatMonthDay(deadline, language);
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span
-            aria-label={fill(copy.parentDue, { 날짜: date, date })}
-            data-slot="task-parent-due"
-            data-urgency={urgency}
-            role="note"
-            tabIndex={0}
-          >
-            {fill(copy.parentDueOn, { 날짜: date, date })}
-          </span>
-        </TooltipTrigger>
-        <TooltipContent collisionPadding={8} side="bottom">
-          {copy.parentDueHint}
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <span data-slot="task-parent-due" data-urgency={urgency}>
+      {fill(copy.parentDueOn, { 날짜: date, date })}
+    </span>
   );
 }

@@ -538,7 +538,7 @@ export function BitDetailPopup() {
                     <button
                       type="button"
                       aria-label={fill(copy.priorityOf, { 중요도: priorityName, priority: priorityName })}
-                      data-none={bit.priority ? undefined : ""}
+                      data-priority={bit.priority ?? undefined}
                       data-slot="task-priority"
                       onClick={handlePriorityToggle}
                     >

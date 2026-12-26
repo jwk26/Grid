@@ -4,8 +4,6 @@
 import { defineCopy } from "./resource";
 
 export interface TaskWindowCopy {
-  parentDueHint: string;
-  parentDue: string;
   parentDueOn: string;
   stepsDone: string;
   enterAdds: string;
@@ -22,11 +20,6 @@ export interface TaskWindowCopy {
 }
 
 export const TASK_WINDOW_COPY = defineCopy<TaskWindowCopy>({
-  parentDueHint: {
-    ko: "상위 프로젝트의 마감일이에요. 더 늦게 잡으면 상위 마감일도 함께 조정할지 물어봐요.",
-    en: "The parent project's due date. Pick a later one and you'll be asked whether to adjust it too.",
-  },
-  parentDue: { ko: "상위 마감: {날짜}", en: "Parent due date: {date}" },
   /** Beside the project's name. */
   parentDueOn: { ko: "{날짜} 마감", en: "Due {date}" },
   stepsDone: { ko: "단계 {n}개 중 {n}개 완료", en: "{done} of {total} steps done" },
@@ -47,12 +40,10 @@ export const TASK_WINDOW_COPY = defineCopy<TaskWindowCopy>({
 
 /** The copy table's row of each key (`copy-table.test.ts`). */
 export const TASK_WINDOW_ROWS: Readonly<Record<string, keyof TaskWindowCopy>> = {
-  "할일창-5": "parentDueHint",
   "할일창-6": "stepsDone",
   "할일창-14": "enterAdds",
   "할일창-16": "more",
   "할일창-17": "priorityOf",
-  "할일창-42": "parentDue",
   "할일창-59": "noPriority",
   "할일창-60": "movableStep",
   "할일창-61": "stepLifted",

@@ -3213,7 +3213,7 @@
   }
 
   :is([data-slot="task-title-row"], [data-slot="step-rail"]) > [data-part="check"]:focus-visible,
-  :is([data-slot="task-more"], [data-slot="task-priority"], [data-slot="task-parent-due"], [data-slot="step-action"]):focus-visible {
+  :is([data-slot="task-more"], [data-slot="task-priority"], [data-slot="step-action"]):focus-visible {
     outline: var(--focus-ring-width) solid hsl(var(--ring));
   }
 
@@ -3277,12 +3277,36 @@
     cursor: pointer;
   }
 
-  [data-slot="task-priority"]:hover {
+  [data-slot="task-priority"]:not([data-priority]) {
+    color: hsl(var(--muted-foreground));
+  }
+
+  [data-slot="task-priority"]:not([data-priority]):hover {
     background-color: hsl(var(--accent));
   }
 
-  [data-slot="task-priority"][data-none] {
-    color: hsl(var(--muted-foreground));
+  [data-slot="task-priority"][data-priority="high"] {
+    --task-priority: var(--priority-high);
+    background-color: hsl(var(--priority-high-bg));
+  }
+
+  [data-slot="task-priority"][data-priority="mid"] {
+    --task-priority: var(--priority-mid);
+    background-color: hsl(var(--priority-mid-bg));
+  }
+
+  [data-slot="task-priority"][data-priority="low"] {
+    --task-priority: var(--priority-low);
+    background-color: hsl(var(--priority-low-bg));
+  }
+
+  [data-slot="task-priority"][data-priority] {
+    border-color: hsl(var(--task-priority) / 0.45);
+    color: hsl(var(--task-priority));
+  }
+
+  [data-slot="task-priority"][data-priority]:hover {
+    border-color: hsl(var(--task-priority));
   }
 
   [data-slot="task-parent-due"] {

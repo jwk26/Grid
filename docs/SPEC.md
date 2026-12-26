@@ -1044,11 +1044,12 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   - **Head:** first the project that the task is in, to read only: its icon, its name, cut
     with "…" and a tooltip when it is long, and its deadline, "1월 10일 마감", coloured by its
     urgency as the project's card is, so without a colour once everything in it is done (user,
-    2026-12-26; its tooltip is 할일창-5). Without a deadline the name stands alone; an idea has no
+    2026-12-26), without a tooltip (user, 2026-12-27). Without a deadline the name stands alone; an idea has no
     such line. What stands under it is the task's own (user, 2026-12-27, in place of a bare date
     in the row below, which could not be told from the task's). Then
     the title with the completion circle and the `…` at the height of its first
-    line; under it one row: the priority, the
+    line; under it one row: the priority in its colour
+    (user, 2026-12-27), the
     task's own deadline, and the ring that shows how many steps are done. There is no icon
     and no description: what is stored of either stays untouched.
   - **Steps:** one list in the user's order, whether a step has a time or not.
