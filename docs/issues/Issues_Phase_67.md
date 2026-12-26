@@ -322,8 +322,8 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 
 ### Current state
 - Status: In Progress
-- Next: stage 2, the signals: measure the three scenes, then failing tests
-- Open: mi-15 and mi-16 (fixed here), mi-17 (fixed in stage 1, to be seen in a browser), mi-18 (proposed for other phases), mi-19
+- Next: stage 3, the words: the announcements, the move question, a late task's question, the comparison tool's drag
+- Open: mi-15 and mi-17 (fixed, seen in the browser), mi-16 and mi-19 (stage 3), mi-18 (proposed for other phases)
 
 ### Log
 - Work plan:
@@ -366,3 +366,5 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Decision, in place of the words above (user, 2026-12-26, on rendered pages): 조정 for a deadline moved either way, in both windows: 함께 조정, {이름}만 조정, "{이름} 마감일이 {날짜}로 조정돼요."; the items by their real titles, never 할 일, 하위 프로젝트 or 상위, so Phase 68's window has no group headings and says "짐 싸기 외 4개"; the project's row shows its old date, an arrow and the new one; the titles in a middle tone and the old date lighter and struck through (B; the session had recommended it lighter alone). Set by the session and shown: 새 할 일 or 새 프로젝트 while there is no title, a long title cut, on the same day the time alone after the arrow.
 - The question's part is built with it, not committed yet; the create and edit windows change with it. The move of a late task itself (mi-19) comes with stage 3's question.
 - Decision: the documents' diff approved, with a "Replaced" note in the real-use DECISION (bundle 5, and by the session the same words in bundle 4) and the question's difference from the board in the comparison tool's README (user, 2026-12-26). The question's code is committed; no reviewer has seen it yet: stage 2's review does.
+- Stage 2 is built. Set by the session and to be shown: the strip under the pill where both show; in the first row a card by key is lifted by 10px, not 20, which small windows cut off; both go above where there is no room below, not only in the last row.
+- Review (stage 2, on screen, with stage 1 and the deadline question): 1 a size without a token fails a style test, from the question's commit (medium, fix now) → fixed. For stage 3: "the 'too deep' toast can say something untrue" (medium; known) → words of its own. "The plan's acceptance example cannot be followed with 콘텐츠" (low) → names 사이트맵 정리. For the Checkpoint: "the focus is lost when another tab moves the card you are dragging" (low, rare, older cause); "a cut title in the question leaves a gap before the next word" (low). Not tried there, for the next review: a full project or segment, `Alt+T` with a toast showing, a step back during a drag by key.

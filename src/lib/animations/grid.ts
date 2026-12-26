@@ -1,4 +1,4 @@
-import type { Transition, Variants } from "motion/react";
+import type { TargetAndTransition, Transition, Variants } from "motion/react";
 import {
   motionDistance,
   motionDuration,
@@ -45,3 +45,15 @@ export const creationVariants: Variants = {
     transition: { duration: motionDuration.itemExit, ease: "easeIn" },
   },
 };
+
+/**
+ * A card of the Grid. The cell it leaves is given what is on the Grid now (`AnimatePresence`'s `custom`): one that
+ * only stands in another cell goes at once, without shrinking where it was.
+ */
+export function cardVariants(id: string): Variants {
+  return {
+    ...creationVariants,
+    exit: (here?: ReadonlySet<string>) =>
+      here?.has(id) ? { opacity: motionOpacity.hidden, transition: { duration: 0 } } : (creationVariants.exit as TargetAndTransition),
+  };
+}

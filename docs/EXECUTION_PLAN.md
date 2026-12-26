@@ -2133,7 +2133,7 @@ comparisons; the user's stage judgment.
 `#/options/b5-keymove` (B), `#/options/b5-onto` (A).
 Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC Grid cards.
 
-**Observable acceptance:** a card dragged over 디자인 lights it with 안으로 옮기기 and the drop asks; over a task it says
+**Observable acceptance:** 사이트맵 정리 dragged over 디자인 lights it with 안으로 옮기기 and the drop asks; over a task it says
 할 일이 있는 칸이에요 and the drop writes nothing; back over its own cell that cell is lit and the drop writes
 nothing; `Space` and four arrows show the target beside the lifted card and the keys under it, on the last row
 above it; a wide card held at its right end over an empty cell says 안으로 옮기기 when its first cell is over a

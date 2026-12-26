@@ -150,6 +150,17 @@
   --card-progress-size: 10px; --card-progress-weight: 500;
   --card-lift: -2px;
   --card-lift-shadow: drop-shadow(0 6px 8px rgb(0 0 0 / 0.16));
+  /* A dragged card and its places; probes grid/project-drag-away, -drag-back, -drag-bit-back, proposals options/b5-onto
+     (A) and options/b5-keymove (B) (Task 313) */
+  --drag-shadow: 0 16px 28px rgb(29 29 27 / 0.2); --drag-edge: 1.2px;
+  --drag-origin: hsl(60 3.6% 11% / 0.06);
+  --drop-bg: hsl(75.5 84.5% 62.2% / 0.45); --drop-edge: 1.5px dashed hsl(var(--foreground));
+  --no-drop-line: 53.3 3.8% 53.5%; /* #8d8c84 */ --no-drop-hatch: hsl(60 3.6% 11% / 0.16); --no-drop-fade: 0.45;
+  --drag-key-x: 22px; --drag-key-y: -20px; --drag-key-y-top: -10px; /* in the first row the frame has 14px above */
+  --drop-word-height: 26px; --drop-word-padding: 0 11px; --drop-word-size: 12.5px; --drop-word-weight: 800;
+  --drop-word-point-width: 12px; --drop-word-point-height: 7px;
+  --drop-word-shadow: 0 4px 10px rgb(29 29 27 / 0.12);
+  --drag-keys-height: 32px; --drag-keys-gap: 7px; --drag-keys-size: 12px; --drag-keys-padding: 0 11px 0 7px; --drag-keys-shadow: 0 6px 14px rgb(29 29 27 / 0.1);
   --card-check-size: 19px; --card-check-icon-size: 11px;
   --card-check-left: 78%; --card-check-bottom: 12%; /* of the drawing, which gives way in a low cell */
   --due-mark-top: 5px; --due-mark-left: 8px;
@@ -414,7 +425,7 @@
   --parent-box-height: 297px;
   --parent-box-padding: 4px;
   --parent-foot-height: 33px;
-  --due-box-margin: 12px; --due-box-padding: 10px 12px; /* probe create/due-conflict (Task 304) */
+  --due-box-margin: 12px; --due-box-padding: 10px 12px; --due-name-width: 60%; /* probe create/due-conflict (Task 304) */
   --past-value: 52.5 3.5% 44.7%; /* #76756e, 4.6:1 on white (user, 2026-12-26) */
   --tag-height: 19px; --tag-padding: 0 6px;
   --icon-button-height: 40px;
@@ -869,8 +880,12 @@
   outline-offset: calc(-1 * (var(--focus-ring-gap) + var(--focus-ring-width)));
 }
 
-/* A lifted Bit leaves its shell behind, so it carries the ring itself. */
-[data-drag-active="true"][data-triage-role="explorer-card-bit"]:focus-visible {
+/* A lifted card's face carries the ring: the shell of a Bit stays behind, and by key the face stands aside. */
+[data-drag-active="true"] [data-item-shell="node"]::after {
+  content: none !important;
+}
+
+[data-drag-active="true"]:focus-visible :is([data-slot="task-card-face"], [data-slot="project-card-face"]) {
   outline: var(--focus-ring-width) solid hsl(var(--ring));
   outline-offset: var(--focus-ring-gap);
 }
@@ -942,13 +957,6 @@
 
 [data-grid-cell][data-grid-stop][data-menu-open] [data-slot="cell-focus-mark"] {
   color: var(--cell-open-mark);
-}
-
-/* ── Drag focus hierarchy ── */
-[data-dragging="true"] [data-grid-item]:not([data-drag-active="true"]) {
-  opacity: 0.4;
-  filter: saturate(0.5);
-  transition: opacity 0.15s, filter 0.15s;
 }
 
 /* ── Feedback status surfaces (DP-FB-01, Task 243) ──

@@ -15,6 +15,10 @@ export interface GridCopy {
   deepestBody: string;
   ok: string;
   newItem: string;
+  moveInside: string;
+  cellTaken: string;
+  keyMove: string;
+  keyDrop: string;
 }
 
 export const GRID_COPY = defineCopy<GridCopy>({
@@ -31,6 +35,10 @@ export const GRID_COPY = defineCopy<GridCopy>({
   },
   ok: { ko: "확인", en: "OK" },
   newItem: { ko: "NEW", en: "NEW" },
+  moveInside: { ko: "안으로 옮기기", en: "Move inside" },
+  cellTaken: { ko: "할 일이 있는 칸이에요", en: "A task is here" },
+  keyMove: { ko: "옮기기", en: "Move" },
+  keyDrop: { ko: "놓기", en: "Drop" },
 });
 
 /** The words of a text that are bold. */
@@ -48,4 +56,8 @@ export const GRID_COPY_ROWS: Readonly<Record<string, keyof GridCopy>> = {
   "Grid-27": "deepestBody",
   "Grid-28": "emptyCell",
   "알림-5": "newItem",
+  "Grid-29": "moveInside",
+  "Grid-30": "cellTaken",
+  "Grid-31": "keyMove",
+  "Grid-32": "keyDrop",
 };
