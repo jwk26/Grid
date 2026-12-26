@@ -251,3 +251,40 @@ Extra worktree: /Users/jwk/Documents/grid-phase-67-night, branch phase-67/cards-
 - Not checked: "Safari and Firefox": "Look once in Safari at about 1920×880: the drawing should stay square and centred"; "a real touch device"; counts that arrive after the cards, in the app (by a test only).
 - Lesson: four comparisons passed while the title ran over the progress in every window between their heights → measure the text of a card in a row of window heights around each step, not only at the board's sizes. An old section left under a rewritten one passed every gate → read a rewritten document section to its end.
 - Review: work plan and stages in the Log. Finish: 1 title and progress drawn over each other between the steps (high, fix now) → fixed | 2 the old "Responsive Grid Node Tokens" still under the new (medium, fix now) → fixed | notes on the focused title, touch, the tint of the `…`, dead CSS, the map → fixed. Fixes, first review: `Esc` over one title opened another (medium, fix now) → fixed, with three notes. Fixes, second review: nothing to fix now.
+
+## Task 312 — The task card
+
+### Current state
+- Status: In Progress
+- Next: stage 1, the rules
+- Open: mi-12 and mi-14 (closed here)
+
+### Log
+- Work plan:
+  - **Measured** on the board's scenes and `b5-span` A: sizes, forms, lift, NEW.
+  - **Stage 1, the rules.** Failing tests first. User looks at or decides: none.
+    - `cell-span.ts` replaces `quick-add-width.ts`: the cells that a needed width takes, for the field and the card.
+    - New `use-card-spans.ts`: one pass before the paint reads what each task card needs: the wider of title and marks, never the bar, corrected for a card that grows in, a pixel spare. Again on content, language, the Grid's size and `loadingdone`, never on a drag's drawings. The cells are counted at render from the taken ones.
+    - New `new-items-store.ts`: id and Grid of what `use-create-item.ts` makes, written before the write; dropped on a refusal, not on an unknown outcome; when the item is in Trash or in another Grid; and by a Grid that is left, for what it has drawn.
+    - `use-grid-opening.ts`: urgent tasks blink too.
+    - mi-12: until the steps of all its tasks are read a Grid counts as loading, for its opening and focus too; a failed read ends the wait. Later a task without an entry shows no bar.
+    - `expert` (medium).
+  - **Stage 2, the card.** Failing tests first. User looks at or decides: the user stage, once, at Finish.
+    - `bit-card.tsx`, two presentations as in `node-card.tsx`. On a Grid: card, face (it alone lifts and blinks), circle, title, mark, priority (its first letter in the smallest form), bar. Gone: icon, parent colour, `Done?`, `opacity-50`, the aging filter, the endless blinks.
+    - One-cell card: the marks start under the circle, and a priority without room takes the next line (A).
+    - The circle: a button without a Tab stop, 공통-6 or 메뉴-10, the menu row's write, a few pixels wider to press; nothing while promoting.
+    - The shell stays as large as the face, for the ring, the `…` and the menu; only the press reaches the edges of the covered cells.
+    - Finished and aging at full contrast on an opaque ground (mi-14; on the board lines show through a neglected card).
+    - The `…` on the card's own ground; its two rules in `parts.css` go.
+    - NEW (알림-5) on both cards. With a deadline a project's mark moves to the right, under the `…`; small forms keep NEW's dot alone.
+    - Tooltip, forced colours, reduced motion.
+    - The Ideas page: no icon, the deadline as the mark; the rest stays.
+    - `expert` (medium).
+  - **Stage 3, checks and documents.** User looks at or decides: as above.
+    - DESIGN_TOKENS, SPEC (its file table too), deferred rows, map selectors, new scenes.
+  - **Verify.** The plan's list, whole, in an isolated browser under the hold file; 6 comparisons, with `project-bit-focus` and `menu-bit-point` beside them; `b5-span` by eye; one-cell cards at four sizes; 13 window sizes; a touch context; 162 cards; the Ideas page before and after. App-lane gate; `expert` at Finish (high).
+  - Kept for Task 313: the drag's look, mi-15, mi-16 (tasks too).
+  - Learnings: React Patterns, dnd-kit, CSS / Tailwind, Visual Verification, Accessibility, Testing.
+- Review (work plan): 1 a task card of one cell has no decided form, and 마감지남 runs over its edge (high, fix now) → the user's choice, on a rendered sheet; 2 the ring, the `…` and the menu would leave the card's face (medium, fix now) → in the plan; 3 holding the drawing alone breaks the opening and the focus (medium, fix now) → in the plan; 4 NEW under the `…` on a project with a deadline (medium, fix now) → the mark moves instead, [proposal]; notes → in the plan or its tests.
+- Question (user): the form of a task card in one cell. A (recommended): the marks start under the circle, and a priority without room takes the next line; nothing is left out, at the cost of a third line in small windows. B: as A, but a priority without room is not shown. C: the deadline on the card's top edge, where NEW stands too.
+- Decision: go-ahead on the work plan, with form A for a task card of one cell, a new project's deadline mark at the right beside NEW (the dot alone in the small forms), and the Grid's colour behind a neglected card (user, 2026-12-26).
