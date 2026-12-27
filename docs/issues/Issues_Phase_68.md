@@ -201,8 +201,8 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 322 — The project's chip above a task's title, and its deadline
 
 ### Current state
-- Status: In Progress
-- Next: stage 3 (the comparison, English, a forced unknown delete), then the full gate and the Finish review
+- Status: Implemented, awaiting acceptance
+- Next: Task 322 acceptance. The prepared window (1920×960, no forced state): Home of a new guest at http://localhost:3100/ with the task window of 홈페이지 문구 쓰기 (사이트 개편) open
 - Open: MI-4 (fixed in stage 1, closed by the user)
 
 ### Log
@@ -227,10 +227,13 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Question to the user: the look of the mark without an urgency: 1 the pale blue of today, 2 paper with an edge (recommended: beside a blue project it is not taken for a second chip, and keeps the shape that turns into D-7), 3 the text alone, as on the project's card (the quietest, but the shape appears only at D-7).
 - Decision: the third look, text alone; no count of days and no coloured box, always the day as "프로젝트 마감 1월 10일"; the project's chip with its name stays (user, 2026-12-27, seen on 2 readings × 4 states). It takes back "D-7 from seven days before". So the provider of the mark and the second form of the refused line from stage 1 are gone; the line still goes when a deadline makes room (go-ahead).
 - Decision: stage 2 and its documents are accepted; MI-5 is deferred to the Trash and Archive screens (user, 2026-12-27).
+- Review (Finish): nothing to fix now. Taken: the tooltip opens over the chip's icon too, the pointer, the catalog, the records.
 
 ### Checkpoint
-Stage 2 (the look).
-- Changed: the project's chip above the title, the mark beside it, the catalog's icons page.
-- Verified: the real window with a deadline far off, 7 days away and past, without one, with a long name (1920×960 and 1024×640) and in forced colours; the chip's text 5.3:1 or more for all eight colours; the tooltip of a cut name by pointer.
-- Please check: http://localhost:5322/real.html
-- Not checked yet: English, a forced unknown delete, the comparison (stage 3).
+- Changed: the project's chip above a task's title (`src/components/shared/project-chip.tsx`, `parent-line.tsx`) and its deadline as the day in words; a refused step date's line goes when a deadline makes room (`use-step-dates.ts`); a step's delete with a lost answer (`supabase-store.ts`, `step-queue.ts`, `chunk-pool.tsx`, `chunk-item.tsx`); tokens, copy, catalog, SPEC, DESIGN_TOKENS, PLANNING_STANDARD, both DECISION files, the map.
+- Verified: the gate without `pnpm test:db` and `pnpm check:edge` (the phase's close); in the browser the deadline in every state, a long name with its tooltip at 1920×960 and 1024×640, forced colours, Korean and English, a delete whose answer is lost (gone, there, not known); 1 comparison, whose new differences are the decided ones and a step's date from Task 316.
+- Please check: the window as prepared; press a step's calendar button with a day after 1월 10일 for the line.
+- Decided without asking: "Project due {date}" in English — undo: 할일창-65 and `parentDueOn`. The chip's size here (20px, 12.5px) and the deadline's (11.5px) — undo: `--project-chip-*`, `--taskwin-parent-due-size`.
+- Unresolved (low): after an unknown delete a server error on a later press is not told, a date chosen while a delete waits is not saved when the step stays, and an over-long title that is not typed in again goes without a word as the window closes; the refused line stays when the step's own standing date is pressed again (older); "the question about a step's date can keep showing old dates" after two quick deadline changes elsewhere (older, by reading).
+- Not checked: "the same-day refused line (할일창-71), the task's own deadline moving, midnight passing with the window open, an offline press after an unknown delete, touch, and the production build" on screen.
+- Lesson: `pnpm typecheck` beside `pnpm build` fails on files that the build replaces → run it before or after the build, not beside it.

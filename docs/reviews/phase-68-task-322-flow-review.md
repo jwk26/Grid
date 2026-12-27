@@ -8,6 +8,9 @@ the project's card and the store. By reading only.
 
 **Verdict: PASS WITH NOTES.** No Gap; 7 Weak, repaired with the reviewer's own wording and not reviewed again.
 
+**Replaced since (user, 2026-12-27, stage 2):** the deadline is always the day, without "D-7", the counts and the colours, and the
+refused line has one form for another day. Rows 4 to 9 and the last paragraph describe the design before that.
+
 | # | Flow | Task | Boundary cases | Status |
 |---|---|---|---|---|
 | 1 | Chip above the title | 322 | eight colours, long name, no deadline, idea | ✅ Owned |

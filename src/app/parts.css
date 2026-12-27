@@ -1512,6 +1512,7 @@
     font-size: var(--project-chip-size);
     font-weight: var(--project-chip-weight);
     line-height: var(--project-chip-height);
+    cursor: default;
   }
 
   [data-slot="project-chip"] > svg {
@@ -1520,8 +1521,12 @@
     height: var(--project-chip-icon-size);
   }
 
+  /* It reaches under the icon, so that the whole chip opens the tooltip of a cut name. */
   [data-slot="project-chip"] > :not(svg) {
+    --reach: calc(var(--project-chip-icon-size) + var(--project-chip-gap));
     min-width: 0;
+    margin-left: calc(-1 * var(--reach) - var(--project-chip-gap));
+    padding-left: calc(var(--reach) + var(--project-chip-gap));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

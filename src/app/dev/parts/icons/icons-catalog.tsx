@@ -133,7 +133,7 @@ export function IconsCatalog() {
       <Section id="chips" title="Project chip · the project of a task">
         <ul className="flex flex-wrap items-center gap-3 rounded-[10px] bg-white p-4">
           {PROJECT_COLORS.map((color, index) => (
-            <li key={color} data-specimen={`project-chip-${index + 1}`}>
+            <li key={color} className="flex" data-specimen={`project-chip-${index + 1}`}>
               <ProjectChip project={{ icon: DEMO[index][1], color }}>
                 <span>{DEMO[index][0]}</span>
               </ProjectChip>
