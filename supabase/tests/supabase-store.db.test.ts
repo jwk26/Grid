@@ -290,6 +290,20 @@ describe("Supabase store: ordinary writes", () => {
     expect(await listed()).toEqual([]);
   });
 
+  it("the Undo of a project's move is one call, also when something inside brought the project back first", async () => {
+    const outer = await store.createNode(nodeData(3));
+    const inner = await store.createNode(nodeData(2, { parentId: outer.id, level: 1 }));
+    const task = await store.createBit(bitData(outer.id, 6));
+    await store.softDeleteNode(inner.id);
+    await store.softDeleteNode(outer.id);
+    const movedAt = (await store.getNode(outer.id))!.deletedAt!;
+    await oneCall("undoTrashNode", async () => store.undoTrashNode(inner.id, (await store.getNode(inner.id))!.deletedAt!));
+    expect((await store.getNode(outer.id))?.deletedAt).toBeNull();
+    expect((await store.getBit(task.id))?.deletedAt).toBe(movedAt);
+    await oneCall("undoTrashNode", () => store.undoTrashNode(outer.id, movedAt));
+    expect((await store.getBit(task.id))?.deletedAt).toBeNull();
+  });
+
   it("promotes a Bit into a Node with one call", async () => {
     const node = await store.createNode(nodeData(10));
     const bit = await store.createBit(bitData(node.id, 3));

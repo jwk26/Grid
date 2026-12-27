@@ -301,6 +301,11 @@ export interface DataStore {
   updateNode(id: string, data: UpdateNode, options?: UpdateNodeOption): Promise<void>;
   softDeleteNode(id: string): Promise<void>;
   restoreNode(id: string): Promise<void>;
+  /**
+   * The Undo of a move to Trash, which gave the Node this `deletedAt`: brings back what is left of that move,
+   * or nothing, also when something inside has brought the Node back already (SCHEMA Hook 5).
+   */
+  undoTrashNode(id: string, deletedAt: number): Promise<void>;
   hardDeleteNode(id: string): Promise<AggregateHardDeleteResult>;
   /** Permanently deletes every trashed Node closure and trashed Bit in one write (Hook 6). */
   emptyTrash(): Promise<AggregateHardDeleteResult>;

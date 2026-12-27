@@ -24,9 +24,7 @@ Unattended run (user, 2026-12-27): Task 320, then 321 (Phase 68)
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
-| 320 | mi-4: when something inside a project was undone first, the project's own 되돌리기 brings back the rest of what went with it | put a project inside another to Trash, then the outer one, and press 되돌리기 on the older toast first | revert the commit `fix(trash): …` of Task 320; the toast then closes and the rest stays in Trash |
-| 320 | The last three lines of that Undo (no toast after a sign-out or a second move to Trash) had no review of their own | `undoMove()` in `use-move-to-trash.ts` | the same commit |
-| 320 | Three sentences of SPEC and SCHEMA proposed, not written (Task 320, Log) | the ledger | leave them out |
+| 320 | mi-4 and the three sentences | Task 320, Log | settled by the user on 2026-12-27: one database function; the per-item Undo is reverted |
 
 Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`): `git diff --check` pass; `pnpm test` 5268 passed (280 files); `pnpm lint` 0 errors, 4 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1469 passed (52 files; under the hold file, let go after it).
 
@@ -93,7 +91,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: Stage 3, the Undo of a project as one database function (the advisory review), then its review and the full gate
+- Next: the `expert` review of stage 3, then the full gate and the checkpoint
 - Open: mi-4 (mi-3 and mi-5 deferred)
 
 ### Log
@@ -139,6 +137,9 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`): `git diff --check` pass; `
 - Decision: the Undo of a project is one database function, not an exception to §6 and not a toast that only says so (mi-4) (user, 2026-12-27).
 - Decision: mi-3 and mi-5 are deferred to the Archive screen's phase (user, 2026-12-27).
 - Workflow note: the summary for acceptance named the trade-off of the fix to mi-4, but not that it breaks a Blocking rule of PLANNING_STANDARD §6, nor the reviewer's note that the user should know that the 5-second rule differs by the order of the presses → `/run-task` checks a fix that a review led to against the project's blocking rules before it is built, and the summary names any conflict and whatever a reviewer says the user should know.
+- Stage 3 built, the advisory review's items: `30d31d74` is reverted; migration `20261056000000_undo_trash.sql` with `undo_trash_node(p_id, p_deleted_at)` and one argument more for `internal.restore_tree()`, whose usual rule stays; the Undo sends that one call, and its verdict after a lost answer looks at what is left of the move (`trash-move.ts`). Checked against PLANNING_STANDARD §6 before it was built: one action is one call; no conflict with a Blocking rule. 14 defects put into the function one at a time are each caught; the made-up trees hold the Undo too.
+- Races of the new function, both orders (`undo-trash.db.test.ts`): the Undo of a task inside, a new move of the project to Trash, `hard_delete_node()`, `set_favorite()`, `restore_account()`.
+- Browser (isolated, the fixture account): two moves undone inner first and outer first, and a plain Undo: one call for each press, everything back in its cell, nothing left in Trash, no console error.
 
 ### Checkpoint
 - Changed: migration `20261055000000_restores.sql` (`restore_bit()`, `unarchive_bit()`, `unarchive_node()`; `internal.restore_tree()`, `top_in_state()`, `lock_restore()`, two new helpers); the Archive list (`use-archive.ts`); the Undo of a move to Trash (`use-move-to-trash.ts`, proposal); the database suites, two of them new, with two shared helpers; three sentences of SCHEMA.

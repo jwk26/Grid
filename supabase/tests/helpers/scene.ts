@@ -24,6 +24,8 @@ export type Scene<P extends Plan> = {
   /** Runs a function on a named item through the change-set match (S31), mtime reset before it so that a
    * row left out of `changes` shows. */
   go: (fn: string, name?: P[number][0], reserved?: { x: number; y: number }[]) => Promise<Envelope>;
+  /** The Undo of the move that gave the project this `deleted_at`, the same way. */
+  undo: (name: P[number][0], movedAt: unknown) => Promise<Envelope>;
   wait: (ms: number) => Promise<void>;
   row: (name: P[number][0]) => Promise<Row>;
   rows: () => Promise<Record<P[number][0], Row>>;
@@ -35,13 +37,14 @@ export async function scene<const P extends Plan>(user: TestUser, plan: P, test:
       return grow(db, user.id, plan);
     });
     const row = (name: P[number][0]) => rowOf(db, i[name]);
+    const step = async (fn: string, args: unknown[]) => {
+      await owner(() => sql(db, "update app.nodes set mtime = 1 where user_id = $1; update app.bits set mtime = 1 where user_id = $1", [user.id]));
+      return (await assertChangeSet(db, user.id, (c) => call(c, fn, args) as Promise<ChangeEnvelope>)) as unknown as Envelope;
+    };
     await test({
       db, owner, i, row,
-      go: async (fn, name, reserved) => {
-        await owner(() => sql(db, "update app.nodes set mtime = 1 where user_id = $1; update app.bits set mtime = 1 where user_id = $1", [user.id]));
-        const args = [...(name === undefined ? [] : [i[name]]), ...(reserved ? [JSON.stringify(reserved)] : [])];
-        return (await assertChangeSet(db, user.id, (c) => call(c, fn, args) as Promise<ChangeEnvelope>)) as unknown as Envelope;
-      },
+      go: (fn, name, reserved) => step(fn, [...(name === undefined ? [] : [i[name]]), ...(reserved ? [JSON.stringify(reserved)] : [])]),
+      undo: (name, movedAt) => step("undo_trash_node", [i[name], movedAt]),
       wait: (ms) => owner(() => pass(db, user.id, ms)),
       rows: async () => Object.fromEntries(await Promise.all(plan.map(async ([name]) => [name, await row(name)]))) as Record<P[number][0], Row>,
     });

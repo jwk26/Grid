@@ -57,12 +57,14 @@ async function moveOnce(target: TrashTarget): Promise<void> {
   if (!trashed || trashed.deletedAt === null) return;
   // Undo brings it back, and what comes back is not new, nor what was inside it (SPEC Grid cards, NEW).
   forgetNew([target.id, ...inside]);
-  showUndo(target, item.title, inside.length);
+  showUndo(target, item.title, inside.length, trashed.deletedAt);
 }
 
 type UndoResult = "back" | "elsewhere" | "offline" | "full" | "failed" | "silent";
 
-async function restoreItem(target: TrashTarget): Promise<UndoResult> {
+// `movedAt` is the time that the move gave the item. A project's Undo names it, so that everything of that
+// move comes back also when something inside was restored first and brought the project back alone (Phase 69).
+async function restoreItem(target: TrashTarget, movedAt: number): Promise<UndoResult> {
   const store = await getDataStore();
   // The row in Trash keeps the cell the item had when it left.
   const before = await readItem(store, target);
@@ -70,7 +72,7 @@ async function restoreItem(target: TrashTarget): Promise<UndoResult> {
 
   let result: UndoResult = "back";
   try {
-    await (target.type === "node" ? store.restoreNode(target.id) : store.restoreBit(target.id));
+    await (target.type === "node" ? store.undoTrashNode(target.id, movedAt) : store.restoreBit(target.id));
   } catch (error) {
     if (error instanceof WriteOfflineError) return "offline";
     if (isReportedFailure(error)) return "silent";
@@ -83,12 +85,13 @@ async function restoreItem(target: TrashTarget): Promise<UndoResult> {
   }
 
   const after = await readItem(store, target);
-  if (!after) return "silent";
+  // Gone, or on its way to Trash or to the Archive again meanwhile: nothing to say of its cell.
+  if (!after || (result === "back" && (after.deletedAt !== null || after.archivedAt !== null))) return "silent";
   if (result === "back" && (after.x !== before.x || after.y !== before.y)) return "elsewhere";
   return result;
 }
 
-function showUndo(target: TrashTarget, title: string, inside: number) {
+function showUndo(target: TrashTarget, title: string, inside: number, movedAt: number) {
   const { language } = useLocaleStore.getState();
   const rows = trashToastRows(language);
   const undoLabel = pickCopy(TOAST_PART_COPY, language).undo;
@@ -97,7 +100,7 @@ function showUndo(target: TrashTarget, title: string, inside: number) {
   // `putBack` shows the toast that was pressed again, with a new 6 seconds.
   const restore = async (putBack: () => void) => {
     setToastUndoing(id);
-    switch (await restoreItem(target).catch((): UndoResult => "silent")) {
+    switch (await restoreItem(target, movedAt).catch((): UndoResult => "silent")) {
       case "elsewhere":
         return replaceToast(id, { language, row: rows.nearestCell, args: [title] });
       case "offline":

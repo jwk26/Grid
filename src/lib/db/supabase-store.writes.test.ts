@@ -378,6 +378,28 @@ describe("restore: an unknown outcome says whether the item came back", () => {
     expect(t.rpc).toHaveBeenCalledTimes(1);
   });
 
+  // Phase 69: the project's row alone does not tell whether its move is undone.
+  it.each([
+    ["the project back and its task too", null, null, true],
+    ["the project back, its task still in Trash", null, 5, false],
+    ["nothing back", 5, 5, false],
+    ["the project back, its task sent again later", null, 9, true],
+  ] as const)("the Undo of a move, %s after a lost answer: kept %s", async (_name, nodeAt, bitAt, kept) => {
+    const rows = (node: number | null, bit: number | null) => ({
+      ...rowsWith("node", "live"),
+      nodes: [nodeToRow({ ...baseEntities.node, id: NODE, deletedAt: node }, USER)],
+      bits: [bitToRow({ ...baseEntities.bit, id: BIT, parentId: NODE, deletedAt: bit } as never, USER)],
+    });
+    const t = setup(() => NO_ANSWER);
+    t.fetchSnapshot.mockImplementation(async () => rows(5, 5) as never);
+    await t.snapshot.load();
+    t.fetchSnapshot.mockImplementation(async () => rows(nodeAt, bitAt) as never);
+    const settled = t.store.undoTrashNode(NODE, 5).then(() => null, (e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(((await settled) as WriteOutcomeUnknownError).kept).toBe(kept);
+    expect(t.rpc.mock.calls.map(([name, args]) => [name, args])).toEqual([["undo_trash_node", { p_id: NODE, p_deleted_at: 5 }]]);
+  });
+
   it.each(["node", "bit"] as const)("a %s whose refetch failed is not known", async (kind) => {
     const t = await restoring(kind, () => NO_ANSWER);
     t.fetchSnapshot.mockRejectedValue(new Error("offline"));
