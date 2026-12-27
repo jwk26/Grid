@@ -243,7 +243,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 3, the remaining browser checks and the documents, then the full gate and the Finish review
+- Next: the Finish review's findings (it runs), then the Checkpoint and the prepared window; the full gate passed on `d305ca7f`
 - Open: none
 
 ### Log
