@@ -343,6 +343,17 @@ describe("저장 before the question could come", () => {
     expect(dialog()).toBeNull();
     expect(args()).toEqual([]);
   });
+  it("has the focus on 함께 조정, also when no small window was open", async () => {
+    await elsewhere("bits", TASK, due(2));
+    await openEdit("node", ITEM);
+    await pick(WEEK);
+    await elsewhere("bits", TASK, due(11));
+    await wait(300);
+    (saveButton() as HTMLElement).focus();
+    await save();
+    expect(isPull()).toBe(true);
+    expect(within(question()).getByRole("button", { name: "함께 조정" })).toHaveFocus();
+  });
   it("asks once for a time finished before it", async () => {
     await openEdit("node", ITEM);
     await typeHour("10");

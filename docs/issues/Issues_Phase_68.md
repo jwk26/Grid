@@ -33,6 +33,11 @@ Unattended run (user, 2026-12-27): Task 318
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
+| 318 | A date that left nothing later inside when it was chosen is asked about at 저장 when something is later by then; `×` gives the item its own date back | Two devices | the `askInside` line of `submit` in `create-dialogs.tsx` |
+| 318 | When an earlier save of the item is refused under its reopened window, the pulling question is asked anew, everything checked | A slow connection | the version check beside `followStart` there |
+| 318 | A time typed and a project chosen by one press: both are judged, the project first; `×` takes the time alone back | 할 일 수정, 변경 open | `time` of `Question` there |
+| 318 | A save closed while it still reads sends nothing when the item was changed since; the edit's failed toast tells it | A slow connection | `isOpen` in `use-edit-item.ts` |
+| 318 | A fault of Task 317 fixed: over the edit window the pulling window could open without the focus | Type a time, press 저장 slowly | `onOpenAutoFocus` in `pull-window.tsx` |
 
 Drift check (2026-12-26, `origin/main` `fdcc5e3f`): the main files, hooks, store options, copy rows, seed items and board scenes that the tasks name exist, and the code behaves as the plan describes where it was read. Two plan fixes (user, 2026-12-26): Task 317 and the register name `date-first-deadline-picker.tsx`, whose older form writes a time at each digit and opens on today's month; "Next Numbers" counts Phase 67 (187 tasks, 37 archives). The board checkouts are clean: `/Users/jwk/Documents/grid-final-board` at `d32fc5f`, `/Users/jwk/Documents/grid-final-board-bundle-5` at `3aabf08` (the proposals).
 Local config: `.env.local` copied from the integration worktree (values not printed). Against `.env.local.example` it lacks `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, both optional, as in the integration worktree.
@@ -295,9 +300,9 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 318 — The pulling window in the edit windows
 
 ### Current state
-- Status: In Progress
-- Next: the full gate, then the Finish review
-- Open: none
+- Status: Implemented, awaiting acceptance
+- Next: Task 318 acceptance
+- Open: mi-10 (the task window, the user decides)
 
 ### Log
 - Work plan:
@@ -318,6 +323,18 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Decision: go-ahead on the work plan with what its `expert` review adds, for the night; a review that changes a requirement or what the user sees stops the task (user, 2026-12-28).
 - Review (work plan): 4 fix now (3 medium, 1 low to medium), all taken into the plan: the reread did not judge the project or a trashed item; `×` at 저장 could leave the date; a yes and the rows could be lost or reach another project; an old answer came back. Of the notes, all are taken into the code. Older, to look at with the toast check: a toast pressed over a question still asks 바꾼 내용을 버릴까요? with nothing left. Known limit: when another tab already gave the item the same date, the server extends no parent.
 - Review (stage 1): 2 fix now (medium, rare), both fixed: a yes could move another project's deadline when an earlier move of the task was still unanswered and then refused; a save that was still reading could write over a date chosen after its window was left. Notes fixed: the pulled date when another tab gave it already, a save that stayed silent when another device had moved the task there, the message over a refused account, a moved toast for another device's move. Left (low): the read joins one already on its way, as `moveOf`; another device moving the task between the read and the call.
-- mi-10 [Open]: the task window judges the project of a date from what it shows, so a yes there can move another project's deadline when an earlier move of that task is still unanswered and then refused (medium, rare, older; found by the stage 1 review, by reading) — cause: `saveDue` in `bit-detail-popup.tsx` names no project — fix: name the judged project, as `use-edit-item.ts` does now. Not done: outside this task; proposed for the phase close or its deferral, the user decides.
+- mi-10 [Open]: in the task window a yes about the project's deadline can move another project's: the task was moved by another device while the question was open (shown on screen by the Finish review), or an earlier move of it is still unanswered and then refused (medium, rare, older) — cause: `saveDue` in `bit-detail-popup.tsx` sends the yes without reading again and names no project — fix: the steps of `use-edit-item.ts`: read again, judge, then name the project. Not done: outside this task. Proposed: before the phase closes, as a small task of its own; the user decides.
 - Review (stage 2): 3 fix now, all fixed: after a refused earlier save the answer pulled nothing and said nothing (medium, rare); `Esc` took back a project chosen by the press that closed the time window (medium to low); a yes about a project was lost with a time given up at 저장 (low to medium). Notes fixed: a waiting save under 버릴까요?, an ended answer that came back, a time that asked only at 저장, the missing tests. Left (low, very unlikely): 저장 does nothing, once, when another device gives the task the same date and moves it to an earlier project.
 - Every new guard was taken away once (36), each caught by a test.
+- Review (Finish): 1 fix now (medium), fixed: over the edit window the pulling window could open without the focus, so that keys worked the window behind it (a fault of Task 317's window that only an edit window brings out). Notes: mi-10 is wider than first written, and corrected.
+- Review (that fix): nothing to fix now. Left (low): a focus that something else moves out of the open window is not always taken back; no trigger found.
+
+### Checkpoint
+- Changed: the edit window's questions (`create-dialogs.tsx`), its save (`use-edit-item.ts`), what is read of the item (`use-edited-item.ts`, `read-inside.ts`), the focus of `pull-window.tsx`, the test server, SPEC (Editing, Closing, The pulling window).
+- Verified: the app-lane gate (5684 tests), also after the last fix. In the browser: the acceptance's lines on Home and in a Grid of each level; a task's steps; the two questions in a row; a time typed and closed by each press; slow, refused and double-pressed saves; a step finished and dates moved elsewhere; 열기 on a toast; Back on the production build; 1024×768, 1024×640, forced colours, reduced motion, touch emulation, Hangul, English; the task window and the path again after the last fix.
+- Please check: 프로젝트 수정 of 이사 (in 집안일) with a new title and an earlier date, 함께 조정, then 저장; `Esc` in the window; 할 일 수정 of a task with later steps. No new words, no new look.
+- Decided without asking: the five rows under "Unattended run (user, 2026-12-27): Task 318" in the header.
+- Unresolved: mi-10. Low: a read joins one already on its way; another device moving the task between the read and the call; 저장 does nothing, once, when another device gives the task the same date and moves it to an earlier project; after a question asked again for another device's date, the edit window behind still shows the older one; the late failed toast is English (older); when another tab gave the item the same date, its parent is not extended.
+- Not checked: an offline save and an item trashed under its question on screen (tests only); the create window on screen (tests only); a second tab of the same browser (a second device was imitated by requests); Safari, Firefox, a screen reader, a real touch device; `pnpm test:db` and `pnpm check:edge`, which the close runs.
+- At acceptance: Phase 67 mi-21 moves to the resolved rows of `Issues_Deferred.md`.
+- Lesson: a window that gives itself the focus in an effect loses it to a Radix dialog under it, and a small window that still fades hides that → give it in `onOpenAutoFocus`, and try it with a slow press and with no small window open.

@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Minus, X } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type RefObject } from "react";
 import { ProjectIcon } from "@/components/icons/project-icons";
 import { useScreenLanguage } from "@/components/layout/redrawn-screen";
 import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -66,12 +66,11 @@ function linesOf(rows: readonly PullRow[], at: number): ("pass" | "end" | "branc
   });
 }
 
-function PullQuestion({ request, onTogether, onAlone, onGiveUp }: PullAnswers & { request: PullRequest }) {
+function PullQuestion({ request, togetherRef, onTogether, onAlone, onGiveUp }: PullAnswers & { request: PullRequest; togetherRef: RefObject<HTMLButtonElement | null> }) {
   const { title, before, due, rows } = request;
   const language = useScreenLanguage();
   const now = useNow([]);
   const copy = pickCopy(PULL_WINDOW_COPY, language);
-  const togetherRef = useRef<HTMLButtonElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   /** The rows that the user unchecked. What is inside one of them keeps its own check for when it comes back. */
   const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
@@ -80,11 +79,12 @@ function PullQuestion({ request, onTogether, onAlone, onGiveUp }: PullAnswers & 
   const isNone = pulled.length === 0;
   const isAll = pulled.length === rows.length;
 
-  // Nobody answers it unseen: the key that chose the date may come again.
+  // Nobody answers it unseen: the key that chose the date may come again. The focus is for a question that comes in
+  // the place of another, where the window does not open anew.
   useEffect(() => {
     togetherRef.current?.focus({ preventScroll: true });
     dropUnseenAnswers();
-  }, []);
+  }, [togetherRef]);
   // Once the list scrolls 모두 comes, and stays: it may have the focus when the window grows.
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
@@ -212,6 +212,7 @@ function PullQuestion({ request, onTogether, onAlone, onGiveUp }: PullAnswers & 
 export function PullWindow({ request, onGone, ...answers }: PullAnswers & { request: PullRequest | null; /** It has faded out. */ onGone?: (event: Event) => void }) {
   // It keeps what it showed, checks included, while it fades out.
   const [last, setLast] = useState({ request, opening: 0 });
+  const togetherRef = useRef<HTMLButtonElement>(null);
   if (request !== null && request !== last.request) setLast({ request, opening: last.opening + 1 });
   return (
     <AlertDialog onOpenChange={(isOpen) => !isOpen && answers.onGiveUp()} open={request !== null}>
@@ -220,9 +221,14 @@ export function PullWindow({ request, onGone, ...answers }: PullAnswers & { requ
         data-kind="pull"
         onCloseAutoFocus={onGone ?? ((event) => event.preventDefault())}
         onKeyDown={dropAnswerRepeats}
+        onOpenAutoFocus={(event) => {
+          // Only from here on does a window under it, such as the edit window, no longer take the focus back.
+          event.preventDefault();
+          togetherRef.current?.focus({ preventScroll: true });
+        }}
         tone="caution"
       >
-        {last.request === null ? null : <PullQuestion key={last.opening} request={last.request} {...answers} />}
+        {last.request === null ? null : <PullQuestion key={last.opening} request={last.request} togetherRef={togetherRef} {...answers} />}
       </AlertDialogContent>
     </AlertDialog>
   );
