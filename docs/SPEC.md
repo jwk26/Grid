@@ -229,7 +229,7 @@ Archive when the project above it goes to Trash, a restore from Trash leaves the
 there, a restore from the Archive has its own cell rule, a project archived on its own comes
 back to Home when the project above is in Trash or in the Archive too, and Trash and Archive take a project out of the Favorites (SCHEMA Hooks
 4 to 7, 10 and 11, Favorites). Today's screens call the same functions and need no change,
-but for the Archive's list, which is read again after a refused restore, and the Undo of a project, which has a function of its own (SCHEMA Hook 5); the new screens and their toasts come with their phases (PROMOTION_MAP §2, 8 and 9).
+but for the Archive's list, which follows every change of the account's data, a refused restore included, and the Undo of a project, which has a function of its own (SCHEMA Hook 5); the new screens and their toasts come with their phases (PROMOTION_MAP §2, 8 and 9).
 Until a task lands, the code keeps today's behavior.
 
 ## Inbox/Triage SPEC Approval Receipt

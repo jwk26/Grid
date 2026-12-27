@@ -1990,7 +1990,7 @@ One DB phase planned while bundle 5 is being built, an exception to "one bundle 
 |---|---|---|
 | 69 | db | Phase 67, closed and merged: both use the one local Supabase. No code of 67 is needed. Runs beside Phase 68. Closed (2026-12-27) |
 
-- **Shared files of 68 and 69:** `docs/` only. In `src/` Phase 69 edits two comments of
+- **Shared files of 68 and 69:** `docs/`, and the few in `src/` named here. In `src/` Phase 69 edits two comments of
   `src/lib/db/schema.ts` and a test's name (Task 319), and `src/hooks/use-archive.ts` with its test
   (Task 320), and from 2026-12-27 the Undo of a project: `src/hooks/use-move-to-trash.ts`, `src/lib/constants.ts`,
   `src/lib/dev/state-switch.ts` and, in `src/lib/db/`, the store, its interface, its calls and the generated types. Of these
