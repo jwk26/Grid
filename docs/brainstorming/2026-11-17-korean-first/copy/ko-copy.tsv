@@ -883,8 +883,8 @@ Grid-44	Grid 화면	머리글			'{이름}'을(를) {이름}(으)로 옮길까요
 휴지통-122	휴지통	데모 이름	Print the weekly plan	욕실 곰팡이 제거	욕실 곰팡이 제거	욕실 곰팡이 제거		데모	데모	화면 파일 글		2	http://localhost:5200/#/trash/default/restored-archive	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
 휴지통-123	휴지통	알림		'{이름}'을(를) 영구 삭제하지 못했어요. 아직 휴지통에 있어요.	'{이름}'을(를) 영구 삭제하지 못했어요. 아직 휴지통에 있어요.	'{이름}'을(를) 영구 삭제하지 못했어요. 아직 휴지통에 있어요.		정해짐(53-KA)	정해짐	53-KA 규칙(이름 뒤 조사 · 두 문장 온점)으로 넣은 알림		2	http://localhost:5200/#/trash/default/del-fail	53-K 표에서는 영문 틀("Couldn't … still in Trash")이 휴지통-4(복원 실패)와 겹쳐 한 줄로 묶여 줄이 없었음
 휴지통-124	휴지통	읽기 글(aria)		휴지통 목록	휴지통 목록				정해짐	53-CL3 화면 읽기 — neumorphism 휴지통 목록(listbox) 이름(보이는 글 없음)		1	http://localhost:5200/#/trash/default/rest	화면 읽기 · 53-CL3 · 영문 Trashed items([제안])
-휴지통-125	휴지통	알림			'{이름}' 안의 항목을 복원하지 못했어요. 아직 휴지통에 있어요.	'{이름}' 안의 항목을 복원하지 못했어요. 아직 휴지통에 있어요.	Couldn't restore what's inside '{name}'. It's still in Trash.	세션 제안	새 제안	Phase 69 Task 320 (2026-12-27)		0		프로젝트가 먼저 돌아와 있고 그 안의 항목만 남은 되돌리기가 실패할 때 · [proposal] 사용자 확인 전
-휴지통-126	휴지통	알림			'{이름}' 안의 항목을 복원하지 못했어요. 안에 빈 칸이 없어요.	'{이름}' 안의 항목을 복원하지 못했어요. 안에 빈 칸이 없어요.	Couldn't restore what's inside '{name}'. There's no empty cell in it.	세션 제안	새 제안	Phase 69 Task 320 (2026-12-27)		0		프로젝트가 먼저 돌아와 있고 그 안의 항목만 남은 되돌리기가 실패할 때 · [proposal] 사용자 확인 전
+휴지통-125	휴지통	알림			'{이름}' 안의 항목을 복원하지 못했어요. 아직 휴지통에 있어요.	'{이름}' 안의 항목을 복원하지 못했어요. 아직 휴지통에 있어요.	Couldn't restore what's inside '{name}'. It's still in Trash.	정해짐	정해짐	Phase 69 Task 320 (사용자, 2026-12-27)		0		프로젝트가 먼저 돌아와 있고 그 안의 항목만 남은 되돌리기가 실패할 때
+휴지통-126	휴지통	알림			'{이름}' 안의 항목을 복원하지 못했어요. 안에 빈 칸이 없어요.	'{이름}' 안의 항목을 복원하지 못했어요. 안에 빈 칸이 없어요.	Couldn't restore what's inside '{name}'. There's no empty cell in it.	정해짐	정해짐	Phase 69 Task 320 (사용자, 2026-12-27)		0		프로젝트가 먼저 돌아와 있고 그 안의 항목만 남은 되돌리기가 실패할 때
 계정-1	계정	글	Delete account	계정 삭제	계정 삭제	계정 삭제		제안	시험 번역	시험 번역 ko-ui.ts		42	http://localhost:5200/#/account/default/signed	
 계정-2	계정	머리글	Jiwon Kim	김지원	김지원	김지원		제안	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/account/default/signed	(데모 사람 이름)
 계정-3	계정	머리글	Backup	백업	백업	백업		제안	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/account/default/signed	

@@ -2159,7 +2159,7 @@ changes what is deleted for good.
 
 **Commit message:** `feat(db): a project archived on its own stays in the Archive when the one above it is deleted`.
 
-### Task 320: [ ] What a restore brings back, and where it lands
+### Task 320: [x] What a restore brings back, and where it lands
 
 **Files and actions:**
 - A new migration, after Task 319's:
