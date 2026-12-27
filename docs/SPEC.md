@@ -1080,6 +1080,13 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   it asks the deadline question of those windows, and 함께 조정 saves both in one
   call; earlier than some step's, it asks through [the pulling
   window](#the-pulling-window-from-phase-68), but not about a time that is saved as the window closes.
+  A yes about the project's deadline holds for that project alone (Phase 68 mi-10). As in an edit window, such a save
+  reads the account again first. When the task is by then in another project that is due earlier than the date, nothing is
+  sent and the question comes again for that one, or a toast tells it when the window is closed, another question
+  is open or the task is becoming a project. When the account cannot be read, or the task is gone, nothing is sent and a toast tells it.
+  The chosen date shows meanwhile. A newer date sent before the read is over, the stored date chosen again, a change of
+  the date after the window was closed, or Trash from this window ends that save; a time saved as the window closes, and
+  a promotion, wait for it.
 - **A step's date and time** (user, 2026-11-26 and 2026-12-25; proposal
   `#/options/b5-step-a`). A step without a date has a calendar button at the right end of its
   row, before the reorder button; a finished one has none. With a date the button is gone
@@ -1587,7 +1594,8 @@ Calendar does not ask until its phase.
   of the date. `Space` changes a row, `Enter` on a row answers 함께 조정, and `Tab` stays in
   the window.
 - **Saving.** One call for the item and everything pulled, shown at once and rolled back
-  together ([Write feel](#write-feel) group 1). In an edit window the answer is kept until
+  together ([Write feel](#write-feel) group 1); in the task window, when the project's deadline moves too, what is
+  pulled shows once the account was read again. In an edit window the answer is kept until
   저장 and lapses when the date is changed again. When 저장 or `⌘Enter` comes before the
   question could (a time whose small window that press closes), the question comes then:
   함께 조정 and {이름}만 조정 go on with that save, `×` and `Esc` take the date back and save

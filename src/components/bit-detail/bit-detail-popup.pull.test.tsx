@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { addDays, startOfToday } from "date-fns";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toastCopy } from "@/lib/copy/feedback";
+import { markReported } from "@/lib/db/write-failure";
 import { ITEM, OTHER, setup, STEP, SUB, TASK } from "@/lib/db/pull-server-test-utils";
 
 // The task window's date and its later steps, through the real hooks and store, to a server that counts requests
@@ -19,7 +20,13 @@ vi.mock("@/lib/db/datastore", () => ({
   getDataStore: async () => server.store,
   liveRead: (read: never) => server.store.liveRead(read),
 }));
+const offline = vi.hoisted(() => ({ is: false }));
+const reportOfflineWrite = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/auth/session", async (original) => ({ ...(await original<object>()), getSessionController: () => ({ store: server.snapshot }) }));
+vi.mock("@/lib/db/connection", async (original) => ({ ...(await original<object>()), getConnectionMonitor: () => ({ isOffline: () => offline.is }) }));
+vi.mock("@/lib/feedback/offline-write", async (original) => ({ ...(await original<object>()), reportOfflineWrite }));
 const { BitDetailPopup } = await import("./bit-detail-popup");
+const { promoteBit } = await import("@/hooks/use-promote-bit");
 
 const at = (days: number, hour?: number) => addDays(startOfToday(), days).setHours(hour ?? 0);
 const due = (days: number, hour?: number) => ({ deadline: at(days, hour), deadline_all_day: hour === undefined });
@@ -55,6 +62,10 @@ const choose = async (name: RegExp) => {
   await click(screen.getByRole("menuitemradio", { name }));
   await wait();
 };
+const typeHour = async (hour: string) => {
+  await click(document.querySelectorAll('[data-slot="task-meta"] [data-slot="deadline-pill"]')[1]);
+  await act(async () => void fireEvent.change(screen.getByLabelText("시"), { target: { value: hour } }));
+};
 /** The open one: another may still fade out. */
 const open = () => [...document.querySelectorAll<HTMLElement>('[role="alertdialog"][data-state="open"]')];
 const sent = () => server.requests.map(({ args }) => args);
@@ -67,6 +78,7 @@ const refuseByProject = () => {
 beforeEach(() => vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} }));
 afterEach(async () => {
   cleanup();
+  offline.is = false;
   await new Promise((done) => setTimeout(done, 510));
   vi.clearAllMocks();
   vi.unstubAllGlobals();
@@ -111,11 +123,6 @@ describe("the task window's later steps", () => {
     await wait();
     expect(sent()[0].p_pull).toBeUndefined();
   });
-
-  const typeHour = async (hour: string) => {
-    await click(document.querySelectorAll('[data-slot="task-meta"] [data-slot="deadline-pill"]')[1]);
-    await act(async () => void fireEvent.change(screen.getByLabelText("시"), { target: { value: hour } }));
-  };
 
   it("are read once the press that ended a typed time is over: one that it finished is not asked about", async () => {
     await show({ task: due(11) });
@@ -273,5 +280,503 @@ describe("the question about the project, and then the one about the steps", () 
     expect(open()).toHaveLength(1);
     expect(open()[0]).toHaveTextContent("마감일보다 늦은 초안이 있어요.");
     expect(showToast).toHaveBeenCalledOnce();
+  });
+});
+
+describe("a yes about the project's deadline", () => {
+  const YES = '[data-variant="default"]';
+  const yes = () => click(open()[0].querySelector<HTMLElement>(YES)!);
+  const both = { p_extend_parent: true, p_changes: { deadline: at(1) } };
+  const alone = { task: { deadline: null, deadline_all_day: false }, project: due(0) };
+  const nodeAt = (id: string, title: string, values: object) => server.rows.nodes.set(id, { ...server.rows.nodes.get(SUB)!, id, title, parent_id: null, level: 0, ...values });
+  const deadlineOf = (id: string) => server.rows.nodes.get(id)!.deadline;
+  /** The next read of the account waits. */
+  function holdRead() {
+    const now = server.fetchSnapshot.getMockImplementation()!;
+    let read!: () => void;
+    server.fetchSnapshot.mockImplementationOnce(() => new Promise((resolve) => (read = () => resolve(now()))));
+    return () => act(async () => read());
+  }
+  /** The task without a step in the way, asked about its project for tomorrow. */
+  async function askFirst(values: Parameters<typeof show>[0] = alone, step: object = { time: null }) {
+    const view = await show(values);
+    await elsewhere("chunks", STEP, step);
+    await choose(/^내일/);
+    expect(open()[0]).toHaveTextContent("이사의 마감일도 함께 조정할까요?");
+    return view;
+  }
+  const leave = async (view: { rerender: (ui: React.ReactElement) => void }) => {
+    params.current = new URLSearchParams();
+    view.rerender(<BitDetailPopup />);
+    await wait();
+  };
+  const refusal = (code: string) => ({ status: "rejected", result: null, changes: {}, rejection: { code } }) as never;
+  /** The task is busy in the next test too until it is answered. */
+  const endPromotion = async () => {
+    server.refusal.current = refusal("invalid_input");
+    await act(async () => server.requests.at(-1)!.answer());
+    await wait();
+  };
+  const extensionToast = () => expect(showToast).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackDeadlineExtension);
+
+  it("reads the account again and sends both dates in one call, naming no project", async () => {
+    await askFirst();
+    server.fetchSnapshot.mockClear();
+    await yes();
+    await wait(20);
+    expect(server.fetchSnapshot).toHaveBeenCalledOnce();
+    expect(sent()).toMatchObject([both]);
+    for (const field of ["parent_id", "x", "y"]) expect(sent()[0].p_changes).not.toHaveProperty(field);
+  });
+
+  it("is not read for when the project's date stays", async () => {
+    await show({ task: due(3) });
+    server.fetchSnapshot.mockClear();
+    await choose(/^내일/);
+    await click(button("문구 쓰기만 조정"));
+    await wait();
+    expect(server.requests).toHaveLength(1);
+    expect(server.fetchSnapshot).not.toHaveBeenCalled();
+  });
+
+  it("asks anew for the project that another device moved the task to, and moves that one alone", async () => {
+    await askFirst();
+    nodeAt(OTHER, "집안일", due(0));
+    server.elsewhere("bits", TASK, { parent_id: OTHER });
+    const names: string[] = [];
+    const watch = new MutationObserver(() => open().forEach((it) => names.push(it.textContent ?? "")));
+    watch.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+    await yes();
+    await wait(20);
+    watch.disconnect();
+    expect(server.requests).toHaveLength(0);
+    expect(open()).toHaveLength(1);
+    expect(open()[0]).toHaveTextContent("집안일의 마감일도 함께 조정할까요?");
+    expect(names.slice(1).filter((name) => name.includes("이사의 마감일도"))).toEqual([]);
+    expect(showToast).not.toHaveBeenCalled();
+    await yes();
+    await wait(20);
+    await act(async () => server.requests[0].answer());
+    expect(sent()).toMatchObject([both]);
+    expect([deadlineOf(ITEM), deadlineOf(OTHER)]).toEqual([at(0), at(1)]);
+  });
+
+  it("asks anew while the steps were asked about, and keeps their answer", async () => {
+    await askFirst(alone, { time: at(11) });
+    await yes();
+    await wait(20);
+    nodeAt(OTHER, "집안일", due(0));
+    server.elsewhere("bits", TASK, { parent_id: OTHER });
+    await yes();
+    await wait(20);
+    expect(server.requests).toHaveLength(0);
+    expect(open()[0]).toHaveTextContent("집안일의 마감일도 함께 조정할까요?");
+    await yes();
+    await wait(20);
+    expect(open()).toHaveLength(0);
+    expect(sent()).toMatchObject([{ ...both, p_pull: { chunks: [{ id: STEP }] } }]);
+  });
+
+  it("leaves a project alone that moved out of the way, and still moves the steps", async () => {
+    await askFirst(alone, { time: at(11) });
+    await yes();
+    await wait(20);
+    server.elsewhere("nodes", ITEM, due(20));
+    await yes();
+    await wait(20);
+    expect(sent()).toMatchObject([{ p_changes: { deadline: at(1) }, p_pull: { chunks: [{ id: STEP }] } }]);
+    expect(sent()[0].p_extend_parent).not.toBe(true);
+  });
+
+  it("goes on when another device only made the task later", async () => {
+    await askFirst();
+    server.elsewhere("bits", TASK, due(0));
+    await yes();
+    await wait(20);
+    expect(sent()).toMatchObject([both]);
+  });
+
+  it.each([["Trash", { deleted_at: 5 }], ["Archive", { archived_at: 5 }]])("sends nothing for a task in %s, and says it once", async (_, values) => {
+    await askFirst();
+    server.elsewhere("bits", TASK, values);
+    await yes();
+    await wait(20);
+    expect(server.requests).toHaveLength(0);
+    extensionToast();
+  });
+
+  it("sends nothing for a task in Trash by the time the steps are answered", async () => {
+    await askFirst(alone, { time: at(11) });
+    await yes();
+    await wait(20);
+    server.elsewhere("bits", TASK, { deleted_at: 5 });
+    await yes();
+    await wait(20);
+    expect(server.requests).toHaveLength(0);
+    extensionToast();
+  });
+
+  it("sends nothing when the account cannot be read: the old date is back, and it is said once", async () => {
+    await askFirst();
+    const shown = dateButton().textContent;
+    server.fetchSnapshot.mockRejectedValueOnce(new Error("network"));
+    await yes();
+    await wait(20);
+    expect(server.requests).toHaveLength(0);
+    extensionToast();
+    expect(dateButton()?.textContent).not.toBe(shown);
+  });
+
+  it("says offline at once, without a read", async () => {
+    await askFirst();
+    server.fetchSnapshot.mockClear();
+    offline.is = true;
+    await yes();
+    await wait(20);
+    expect(server.fetchSnapshot).not.toHaveBeenCalled();
+    expect(reportOfflineWrite).toHaveBeenCalledOnce();
+    expect(showToast).not.toHaveBeenCalled();
+    expect(server.requests).toHaveLength(0);
+  });
+
+  it("sends and tells nothing for an account that was left", async () => {
+    await askFirst();
+    server.fetchSnapshot.mockImplementationOnce(async () => {
+      server.snapshot.reset();
+      throw new Error("left");
+    });
+    await yes();
+    await wait(20);
+    expect(server.requests).toHaveLength(0);
+    expect(showToast).not.toHaveBeenCalled();
+  });
+
+  it("names the project when an earlier move into it is unanswered, so that its refusal moves no other one", async () => {
+    await show(alone);
+    await elsewhere("chunks", STEP, { time: null });
+    nodeAt(OTHER, "집안일", due(0));
+    await act(() => server.snapshot.refetch());
+    await act(async () => void server.store.updateBit(TASK, { parentId: OTHER, x: 3, y: 3 }, { report: false }).catch(() => {}));
+    await wait();
+    await choose(/^내일/);
+    expect(open()[0]).toHaveTextContent("집안일의 마감일도");
+    await yes();
+    await wait(20);
+    server.refusal.current = refusal("cell_taken");
+    await act(async () => server.requests[0].answer());
+    server.refusal.current = null;
+    await wait(20);
+    expect(sent()[1]).toMatchObject({ ...both, p_changes: { parent_id: OTHER, x: 3, y: 3 } });
+    await act(async () => server.requests[1].answer());
+    expect(deadlineOf(ITEM)).toBe(at(0));
+  });
+
+  it("shows the date while it reads, also in the window opened again", async () => {
+    const view = await askFirst();
+    const shown = dateButton().textContent;
+    const read = holdRead();
+    await yes();
+    await wait();
+    expect(open()).toHaveLength(0);
+    expect(dateButton().textContent).toBe(shown);
+    await leave(view);
+    params.current = new URLSearchParams({ bit: TASK });
+    view.rerender(<BitDetailPopup />);
+    await wait();
+    expect(dateButton().textContent).toBe(shown);
+    await read();
+    await wait(20);
+    expect(sent()).toMatchObject([both]);
+  });
+
+  it("is not written over a date that was sent meanwhile", async () => {
+    await askFirst();
+    const read = holdRead();
+    await yes();
+    await choose(/^오늘/);
+    expect(sent()).toMatchObject([{ p_changes: { deadline: at(0) } }]);
+    await read();
+    await wait(20);
+    expect(server.requests).toHaveLength(1);
+    expect(showToast).not.toHaveBeenCalled();
+  });
+
+  it("is taken back by the stored date", async () => {
+    await askFirst({ task: due(0), project: due(0) });
+    const read = holdRead();
+    await yes();
+    await choose(/^오늘/);
+    await read();
+    await wait(20);
+    expect(server.requests).toHaveLength(0);
+    expect(showToast).not.toHaveBeenCalled();
+  });
+
+  it("stays when a newer date is asked about and given up", async () => {
+    await askFirst();
+    const read = holdRead();
+    await yes();
+    await choose(/^일주일 뒤/);
+    expect(open()).toHaveLength(1);
+    await click(button("취소"));
+    await read();
+    await wait(20);
+    expect(sent()).toMatchObject([both]);
+  });
+
+  it("goes before a time that is saved as the window closes", async () => {
+    const view = await askFirst();
+    const read = holdRead();
+    await yes();
+    await typeHour("17");
+    await leave(view);
+    expect(server.requests).toHaveLength(0);
+    await read();
+    await wait(20);
+    await act(async () => server.requests[0].answer());
+    await wait(20);
+    await act(async () => server.requests[1].answer());
+    expect(sent()).toMatchObject([both, { p_changes: { deadline: at(1, 17) } }]);
+    expect(server.rows.bits.get(TASK)!.deadline).toBe(at(1, 17));
+  });
+
+  it("takes that time with it when it is not sent", async () => {
+    const view = await askFirst();
+    server.fetchSnapshot.mockClear();
+    const read = holdRead();
+    await yes();
+    await typeHour("17");
+    server.elsewhere("bits", TASK, { deleted_at: 5 });
+    await leave(view);
+    await read();
+    await wait(20);
+    expect(server.requests).toHaveLength(0);
+    extensionToast();
+  });
+
+  it("does not write over a date that was changed after the window closed", async () => {
+    const view = await askFirst();
+    const read = holdRead();
+    await yes();
+    await leave(view);
+    server.elsewhere("bits", TASK, due(0));
+    await read();
+    await wait(20);
+    expect(server.requests).toHaveLength(0);
+    expect(showToast).not.toHaveBeenCalled();
+  });
+
+  it("goes on after the window closed, and asks nobody: a toast tells it", async () => {
+    const view = await askFirst();
+    const read = holdRead();
+    await yes();
+    await leave(view);
+    nodeAt(OTHER, "집안일", due(0));
+    server.elsewhere("bits", TASK, { parent_id: OTHER });
+    await read();
+    await wait(20);
+    expect(server.requests).toHaveLength(0);
+    expect(open()).toHaveLength(0);
+    extensionToast();
+  });
+
+  it("goes on after the window closed when an own earlier save was refused meanwhile", async () => {
+    const view = await show({ task: due(12), project: due(3) });
+    await elsewhere("chunks", STEP, { time: null });
+    await choose(/^내일/);
+    await choose(/^일주일 뒤/);
+    const read = holdRead();
+    await yes();
+    await leave(view);
+    server.refusal.current = refusal("invalid_input");
+    await act(async () => server.requests[0].answer());
+    server.refusal.current = null;
+    await read();
+    await wait(20);
+    expect(sent()[1]).toMatchObject({ p_extend_parent: true, p_changes: { deadline: at(7) } });
+  });
+
+  it("tells an older refusal once it was not sent itself", async () => {
+    await show({ task: due(12), project: due(3) });
+    await elsewhere("chunks", STEP, { time: null });
+    await choose(/^내일/);
+    await choose(/^일주일 뒤/);
+    const read = holdRead();
+    await yes();
+    server.refusal.current = refusal("invalid_input");
+    await act(async () => server.requests[0].answer());
+    server.refusal.current = null;
+    await wait();
+    expect(showToast).not.toHaveBeenCalled();
+    nodeAt(OTHER, "집안일", due(0));
+    server.elsewhere("bits", TASK, { parent_id: OTHER });
+    await read();
+    await wait(20);
+    expect(open()[0]).toHaveTextContent("집안일의 마감일도");
+    expect(showToast).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackDeadline, "문구 쓰기");
+  });
+
+  it("does not ask over a step's question", async () => {
+    await askFirst({ task: due(0), project: due(0) });
+    const read = holdRead();
+    await yes();
+    nodeAt(OTHER, "집안일", due(0));
+    server.elsewhere("bits", TASK, { parent_id: OTHER });
+    // As the step list's own would stand there.
+    const other = document.body.appendChild(document.createElement("div"));
+    other.setAttribute("role", "alertdialog");
+    other.dataset.state = "open";
+    await read();
+    await wait(20);
+    expect(open()).toEqual([other]);
+    other.remove();
+    extensionToast();
+  });
+
+  it("goes before the task becomes a project", async () => {
+    await askFirst();
+    const read = holdRead();
+    await yes();
+    // The question took the keys for half a second.
+    await wait(520);
+    await act(async () => void fireEvent.keyDown(button("더 보기"), { key: "Enter" }));
+    await wait(20);
+    await click(screen.getByRole("menuitem", { name: /프로젝트로/ }));
+    await wait(20);
+    expect(server.requests).toHaveLength(0);
+    await read();
+    await wait(20);
+    await act(async () => server.requests[0].answer());
+    await wait(20);
+    expect(server.requests.map(({ name }) => name)).toEqual(["update_bit", "promote_bit_to_node"]);
+    await endPromotion();
+  });
+
+  it("does not ask about a task that is becoming a project", async () => {
+    await askFirst();
+    const read = holdRead();
+    await yes();
+    await wait(520);
+    await act(async () => void fireEvent.keyDown(button("더 보기"), { key: "Enter" }));
+    await wait(20);
+    await click(screen.getByRole("menuitem", { name: /프로젝트로/ }));
+    nodeAt(OTHER, "집안일", due(0));
+    server.elsewhere("bits", TASK, { parent_id: OTHER });
+    await read();
+    await wait(20);
+    expect(open()).toHaveLength(0);
+    extensionToast();
+    expect(server.requests.map(({ name }) => name)).toEqual(["promote_bit_to_node"]);
+    await endPromotion();
+  });
+
+  it("leaves a step alone that another device has moved, as the read shows it", async () => {
+    await askFirst(alone, { time: at(11) });
+    await yes();
+    await wait(20);
+    server.elsewhere("chunks", STEP, { time: at(5) });
+    await yes();
+    await wait(20);
+    expect(sent()).toMatchObject([both]);
+    expect(sent()[0].p_pull).toBeUndefined();
+  });
+
+  it("shows the old date again when its call fails before it was shown", async () => {
+    await askFirst();
+    const shown = dateButton().textContent;
+    vi.spyOn(server.store, "updateBit").mockRejectedValueOnce(new Error("not sent"));
+    await yes();
+    await wait(20);
+    expect(dateButton().textContent).not.toBe(shown);
+    extensionToast();
+  });
+
+  it("goes before a promotion from the card, once the window is closed", async () => {
+    const view = await askFirst();
+    const read = holdRead();
+    await yes();
+    await leave(view);
+    void promoteBit({ id: TASK, title: "문구 쓰기" });
+    await wait(20);
+    expect(server.requests).toHaveLength(0);
+    await read();
+    await wait(20);
+    await act(async () => server.requests[0].answer());
+    await wait(20);
+    expect(server.requests.map(({ name }) => name)).toEqual(["update_bit", "promote_bit_to_node"]);
+    await endPromotion();
+  });
+
+  it("takes a waiting promotion with it when the account is left", async () => {
+    await askFirst();
+    let fail!: () => void;
+    server.fetchSnapshot.mockImplementationOnce(() => new Promise((_, reject) => (fail = () => reject(new Error("left")))));
+    await yes();
+    const promoted = promoteBit({ id: TASK, title: "문구 쓰기" });
+    await act(async () => {
+      server.snapshot.reset();
+      await server.snapshot.load();
+      fail();
+    });
+    await wait(20);
+    expect(await promoted).toBe(false);
+    expect(server.requests).toHaveLength(0);
+    expect(showToast).not.toHaveBeenCalled();
+  });
+
+  it("shows for each task that waits", async () => {
+    const view = await askFirst();
+    const shown = dateButton().textContent;
+    server.rows.bits.set(OTHER, { ...server.rows.bits.get(TASK)!, id: OTHER, title: "사진 고르기" });
+    await act(() => server.snapshot.refetch());
+    await wait();
+    const read = holdRead();
+    await yes();
+    params.current = new URLSearchParams({ bit: OTHER });
+    view.rerender(<BitDetailPopup />);
+    await wait();
+    await choose(/^내일/);
+    await yes();
+    params.current = new URLSearchParams({ bit: TASK });
+    view.rerender(<BitDetailPopup />);
+    await wait();
+    expect(dateButton().textContent).toBe(shown);
+    await read();
+    await wait(20);
+    // Both move the same project: one after the other.
+    await act(async () => server.requests[0].answer());
+    await wait(20);
+    expect(sent().map(({ p_id }) => p_id).sort()).toEqual([TASK, OTHER].sort());
+  });
+
+  it("is left alone by a Trash that offline stops", async () => {
+    await askFirst();
+    const read = holdRead();
+    await yes();
+    await wait(520);
+    await act(async () => void fireEvent.keyDown(button("더 보기"), { key: "Enter" }));
+    await wait(20);
+    offline.is = true;
+    vi.spyOn(server.store, "softDeleteBit").mockRejectedValueOnce(markReported(new Error("offline")));
+    await click(screen.getByRole("menuitem", { name: /휴지통/ }));
+    offline.is = false;
+    await read();
+    await wait(20);
+    expect(sent()).toMatchObject([both]);
+  });
+
+  it("ends with Trash from this window", async () => {
+    await askFirst();
+    const read = holdRead();
+    await yes();
+    // The question took the keys for half a second.
+    await wait(520);
+    await act(async () => void fireEvent.keyDown(button("더 보기"), { key: "Enter" }));
+    await wait(20);
+    await click(screen.getByRole("menuitem", { name: /휴지통/ }));
+    await read();
+    await wait(20);
+    expect(server.requests.map(({ name }) => name)).toEqual(["soft_delete_bit"]);
+    expect(showToast).not.toHaveBeenCalledWith(toastCopy.rolledBackDeadlineExtension);
   });
 });

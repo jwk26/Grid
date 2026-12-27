@@ -41,7 +41,8 @@ import type { Bit, Chunk, Node } from "@/types";
 import { PendingLoader } from "@/components/feedback/pending-loader";
 import { usePressOver } from "@/hooks/use-press-over";
 import { useOpening } from "@/hooks/use-opening";
-import { promoteBit, useIsPromoting } from "@/hooks/use-promote-bit";
+import { afterWaitingDue, waitingDues, type WaitingDue } from "@/hooks/waiting-due";
+import { isPromoting, promoteBit, useIsPromoting } from "@/hooks/use-promote-bit";
 import { dropWindowFocus, isWindowFocusWanted, registerBitWindow, takeWindowFocus, type WindowPlace } from "@/lib/bit-window-focus";
 import { showTitleDropped } from "@/lib/feedback/create-refusal";
 import { tellDeadlineFailure } from "@/lib/feedback/deadline-failure";
@@ -105,6 +106,9 @@ function isDeadlineConflictError(error: unknown): error is Error & { conflictTyp
   return error instanceof Error && error.name === "DeadlineConflictError";
 }
 
+/** A step's question is the step list's own. */
+const isQuestionOpen = () => document.querySelector('[role="alertdialog"][data-state="open"]') !== null;
+
 /** `Tab` at the window's edge goes on at its other one, and comes in when the focus is on nothing. */
 function keepTabInside(event: KeyboardEvent, window: HTMLElement | null) {
   const focused = document.activeElement;
@@ -118,7 +122,7 @@ function keepTabInside(event: KeyboardEvent, window: HTMLElement | null) {
 }
 
 export function BitDetailPopup() {
-  const { readParent, readTask, updateBit, moveToTrash } = useBitDetailActions();
+  const { readParent, readTask, readTaskAgain, updateBit, moveToTrash } = useBitDetailActions();
   const { bit, chunks, parentNode, isOpen, unavailable, close } = useBitDetail();
   const language = useLanguage();
   const common = pickCopy(COMMON_COPY, language);
@@ -144,6 +148,37 @@ export function BitDetailPopup() {
   const beginAnswer = useOpening(bitId);
   /** The newest deadline sent for each task: the refusal of an older one is no longer of use. */
   const newestSent = useRef(new Map<string, Due>());
+  /** The date of each task that waits to be sent: it shows at once, in the window opened again too. */
+  const [shownDues, setShownDues] = useState<ReadonlyMap<string, Due>>(new Map());
+  const showDue = useCallback((id: string, due: Due | null) => {
+    setShownDues((now) => {
+      if (due === null && !now.has(id)) return now;
+      const next = new Map(now);
+      if (due === null) next.delete(id);
+      else next.set(id, due);
+      return next;
+    });
+  }, []);
+  const shownDue = bitId === null ? undefined : shownDues.get(bitId);
+  if (bit && shownDue !== undefined && sameDue(shownDue, bit)) showDue(bit.id, null);
+  const endWaiting = useCallback(
+    (id: string) => {
+      waitingDues.delete(id);
+      showDue(id, null);
+    },
+    [showDue],
+  );
+  /** Whether a finished choice is to be saved. The stored date chosen again takes a waiting save back. */
+  const isNewDue = useCallback(
+    (due: Due, stored: Bit) => {
+      const save = waitingDues.get(stored.id);
+      if (save !== undefined && sameDue(due, save.due)) return false;
+      if (!sameDue(due, stored)) return true;
+      endWaiting(stored.id);
+      return false;
+    },
+    [endWaiting],
+  );
   const question = useDeadlineQuestion<DueChoice, Node>({
     parents: parentNode,
     judge: ({ due }, parent) => (isLaterThanParent(due, parent) ? "ask" : "fits"),
@@ -219,7 +254,17 @@ export function BitDetailPopup() {
     if (typing !== null && typing.bit.id !== bit?.id) {
       dueDraft.current = null;
       // The window went with its small one open. There is nobody left to ask, so a toast tells a refusal.
-      if (!sameDue(typing.due, typing.bit)) void updateBit(typing.bit.id, typing.due).catch(dropReportedFailure);
+      const { bit: typed, due } = typing;
+      if (isNewDue(due, typed)) {
+        // One that still waits goes first; when it sends nothing, a time of its day is of no use.
+        void afterWaitingDue(typed.id)
+          .then((isSent) => {
+            if (!isSent) return;
+            showDue(typed.id, null);
+            return updateBit(typed.id, due);
+          })
+          .catch(dropReportedFailure);
+      }
     }
     const from = draft.current;
     if (from === null) return;
@@ -233,7 +278,7 @@ export function BitDetailPopup() {
     // It cannot be saved and goes with the window; its toast lets it be read.
     if (isTooLong(text)) showTitleDropped(text);
     else void send(from);
-  }, [bit, unavailable, send, updateBit]);
+  }, [bit, unavailable, send, updateBit, isNewDue, showDue]);
 
   // An open window keeps the focus from what the page behind does with it, as a late answer comes.
   const lastFocused = useRef<HTMLElement | null>(null);
@@ -319,27 +364,73 @@ export function BitDetailPopup() {
     if (!(event.target as Element).matches("input, textarea")) dropKeyRepeats(event);
   }
 
+  /** The question comes again: for the project as read, and never by itself or in place of another one. */
+  function askAgain(choice: DueChoice, project: Node) {
+    // A menu would keep the keys.
+    setMenuOpen(false);
+    question.ask(choice, project);
+  }
+
   /** One call for the date, the project's when that was agreed to, and the steps that go along. */
-  async function saveDue({ target, due, pulled }: DueChoice, agreement: Agreement | null) {
+  async function saveDue(choice: DueChoice, agreement: Agreement | null) {
+    const { target, due, pulled } = choice;
+    const { id, title } = target;
     const isCurrent = beginAnswer();
-    newestSent.current.set(target.id, due);
-    const isExtended = extendsParent(due, parentNode, agreement);
+    // The question is this Bit's: over another one it would write the deadline there.
+    const canAsk = () => isCurrent() && !isAskingNow.current && !isQuestionOpen() && !isPromoting(id);
+    endWaiting(id);
+    let isExtended = extendsParent(due, parentNode, agreement);
+    let steps = chunks;
+    let place = {};
+    let settle: (isSent: boolean) => void = () => {};
+    if (isExtended) {
+      // Another device can have moved the task: the yes was for that project alone.
+      const mine: WaitingDue = { due, sent: new Promise((resolve) => (settle = resolve)) };
+      waitingDues.set(id, mine);
+      showDue(id, due);
+      const again = await readTaskAgain(id).catch((error: Error) => ({ error }));
+      // Chosen anew meanwhile.
+      if (waitingDues.get(id) !== mine) return settle(false);
+      const sendNothing = (error: Error, isReplaced = false) => {
+        endWaiting(id);
+        tellDeadlineFailure(error, title, { isReplaced, isExtended: true, hasPulled: pulled !== undefined && pulled.length > 0 });
+        settle(false);
+      };
+      if (again.error !== null) return sendNothing(again.error);
+      const { task, isRedated } = again;
+      if (!isCurrent() && isRedated) return sendNothing(new Error("The date was changed after the window was left"), true);
+      if (task.project !== null && mustAsk(due, task.project, agreement)) {
+        if (!canAsk()) return sendNothing(new Error("The task is in another project by now"));
+        endWaiting(id);
+        askAgain(choice, task.project);
+        return settle(false);
+      }
+      isExtended = extendsParent(due, task.project, agreement);
+      steps = task.steps;
+      if (isExtended) place = again.place;
+      waitingDues.delete(id);
+    }
+    newestSent.current.set(id, due);
     // What another tab changed meanwhile is left as it is.
-    const pull = pulled === undefined ? null : pullOf(pulled, { nodes: [], bits: [], chunks });
+    const pull = pulled === undefined ? null : pullOf(pulled, { nodes: [], bits: [], chunks: steps });
     const options = { report: false, ...(isExtended ? { extendParent: true } : {}), ...(pull === null ? {} : { pull }) };
-    const error: unknown = await updateBit(target.id, due, options).then(
+    const sending = updateBit(id, { ...due, ...place }, options).then(
       () => null,
       (refusal: unknown) => refusal,
     );
+    settle(true);
+    const error: unknown = await sending;
+    if (newestSent.current.get(id) === due && !waitingDues.has(id)) showDue(id, null);
     if (error === null) return;
-    const isReplaced = () => newestSent.current.get(target.id) !== due;
-    const tell = () => tellDeadlineFailure(error, target.title, { isReplaced: isReplaced(), isExtended, hasPulled: pull !== null });
+    // Whether a newer one takes its place is known once that one has been sent, or not; it may have asked by then.
+    const isLate = waitingDues.has(id);
+    await afterWaitingDue(id);
+    const isReplaced = () => newestSent.current.get(id) !== due || waitingDues.has(id);
+    const tell = () => tellDeadlineFailure(error, title, { isReplaced: isReplaced(), isExtended, hasPulled: pull !== null });
     if (!isDeadlineConflictError(error)) return tell();
     // Another tab moved the project's date. Another one sent since then has taken this one's place.
-    const parent = await readParent(target.id);
-    // The question is this Bit's: over another one it would write the deadline there. Nor is it sent again by itself,
-    // or asked in place of a newer question.
-    if (!isReplaced() && isCurrent() && !isAskingNow.current && parent && isLaterThanParent(due, parent)) question.ask({ target, due, pulled }, parent);
+    const parent = await readParent(id);
+    if (!isLate && !isReplaced() && canAsk() && parent && isLaterThanParent(due, parent)) askAgain(choice, parent);
     else tell();
   }
 
@@ -397,7 +488,7 @@ export function BitDetailPopup() {
       return setTimeDraft(due);
     }
     dropTime();
-    if (!sameDue(due, bit)) choose(bit, due);
+    if (isNewDue(due, bit)) choose(bit, due);
   }
   /** The small window for a time closed; the press that closed it may choose another date first, with that time. */
   async function handleTimeDone() {
@@ -410,7 +501,7 @@ export function BitDetailPopup() {
     // Chosen anew meanwhile, or gone with the window, which saved it.
     if (dueDraft.current !== typed || now === null) return;
     dropTime();
-    if (!sameDue(typed.due, now.bit)) choose(now.bit, typed.due, now);
+    if (isNewDue(typed.due, now.bit)) choose(now.bit, typed.due, now);
   }
 
   async function handleTitleLeave(isAway: boolean) {
@@ -448,6 +539,7 @@ export function BitDetailPopup() {
       // Not saved to a Bit in Trash as the window closes.
       draft.current = null;
       dueDraft.current = null;
+      endWaiting(bit.id);
       close();
     }
     await moved;
@@ -597,7 +689,7 @@ export function BitDetailPopup() {
                       {priorityName}
                     </button>
                     <DateFirstDeadlinePicker
-                      value={timeDraft ?? question.asked?.choice.due ?? pullAsked?.choice.due ?? { deadline: bit.deadline, deadlineAllDay: bit.deadlineAllDay }}
+                      value={timeDraft ?? question.asked?.choice.due ?? pullAsked?.choice.due ?? shownDue ?? { deadline: bit.deadline, deadlineAllDay: bit.deadlineAllDay }}
                       onChange={handleDue}
                       onTimeDone={() => void handleTimeDone()}
                     />

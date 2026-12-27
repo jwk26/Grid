@@ -14,7 +14,7 @@ const useBitDetailMock = vi.hoisted(() => vi.fn());
 const readNow = useBitDetailMock;
 const updateBitMock = vi.hoisted(() => vi.fn(async () => undefined));
 vi.mock("@/hooks/use-bit-detail", () => ({ useBitDetail: useBitDetailMock }));
-vi.mock("@/hooks/use-bit-detail-actions", () => ({ useBitDetailActions: () => ({ readParent: async () => null, readTask: async () => { const { bit, chunks, parentNode } = readNow(); return bit && { bit, steps: chunks, project: parentNode }; }, updateBit: updateBitMock, moveToTrash: vi.fn() }) }));
+vi.mock("@/hooks/use-bit-detail-actions", () => ({ useBitDetailActions: () => ({ readParent: async () => null, readTask: async () => { const { bit, chunks, parentNode } = readNow(); return bit && { bit, steps: chunks, project: parentNode }; }, readTaskAgain: async () => ({ error: null, task: { bit: readNow().bit, steps: readNow().chunks, project: readNow().parentNode }, place: {}, isRedated: false }), updateBit: updateBitMock, moveToTrash: vi.fn() }) }));
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 
 const { BitDetailPopup } = await import("./bit-detail-popup");

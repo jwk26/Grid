@@ -2,17 +2,13 @@
 
 import { useCallback, useMemo } from "react";
 import type { ItemChanges } from "@/components/item-window/item-form";
+import { placeToName, readAccountAgain } from "@/hooks/read-account-again";
 import { useBitDetailActions } from "@/hooks/use-bit-detail-actions";
 import { useNodeActions } from "@/hooks/use-node-actions";
 import { useOpenItem } from "@/hooks/use-open-item";
-import { getSessionController } from "@/lib/auth/session";
 import { getDataStore } from "@/lib/db/datastore";
-import { getConnectionMonitor } from "@/lib/db/connection";
-import { WriteOfflineError, WriteOutcomeUnknownError } from "@/lib/db/write-errors";
-import { markReported } from "@/lib/db/write-failure";
+import { WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import { showMovedToast } from "@/lib/feedback/create-toast";
-import { reportOfflineWrite } from "@/lib/feedback/offline-write";
-import type { Language } from "@/lib/locale/language";
 import { findCreateCell } from "@/lib/utils/create-placement";
 import { extendsParent, mustAsk, type Agreement, type Due } from "@/lib/utils/deadline-question";
 import { pullOf, type PullAnswer } from "@/lib/utils/pull-deadlines";
@@ -80,7 +76,7 @@ export function useEditItem() {
           // Another device can have moved the item or its date: a project's deadline never goes further than its
           // question showed.
           const before = await read();
-          const unread = await readAgain(language);
+          const unread = await readAccountAgain(language);
           if (unread !== null) return { outcome: "refused", error: unread };
           const item = await read();
           if (!item || item.deletedAt !== null || item.archivedAt !== null) return { outcome: "refused", error: new Error("The item is gone") };
@@ -98,7 +94,7 @@ export function useEditItem() {
           extendParent = isHeld && extendsParent(judged, project, agreement);
           // With its date and its project: the server can still hold others, when an edit shown here is refused after all.
           if (extendParent) due = judged;
-          if (extendParent && !isMove && storedParentOf(kind, id) !== item.parentId) place = { parentId: item.parentId, x: item.x, y: item.y };
+          if (extendParent && !isMove) place = placeToName(kind, item);
         }
         if (isMove) {
           const project = parentId == null ? undefined : await store.getNode(parentId);
@@ -130,25 +126,4 @@ export function useEditItem() {
   );
 
   return useMemo(() => ({ save, tellMoved }), [save, tellMoved]);
-}
-
-/** Reads the account again. `null`: it is known now. Otherwise why nothing can be sent. */
-async function readAgain(language: Language): Promise<Error | null> {
-  const { store: account } = getSessionController();
-  const epoch = account.getEpoch();
-  const read = await account.refetch();
-  // Nobody of this account is left to tell.
-  if (account.getEpoch() !== epoch) return markReported(new Error("The account was left before the answer"));
-  if (read === "applied") return null;
-  // The account's own screen tells it.
-  if (read === "rejected") return markReported(new Error("The account was refused"));
-  if (!getConnectionMonitor().isOffline()) return new Error("The account could not be read again");
-  reportOfflineWrite(language);
-  return new WriteOfflineError();
-}
-
-/** The project that the server holds the item in, without what this tab still waits for. */
-function storedParentOf(kind: "node" | "bit", id: string): string | null | undefined {
-  const { nodes, bits } = getSessionController().store.getBase();
-  return (kind === "node" ? nodes : bits).get(id)?.parentId;
 }

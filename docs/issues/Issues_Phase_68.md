@@ -351,7 +351,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 1, the shared part and the save, failing tests first
+- Next: Finish (the full app-lane gate, then the Finish review)
 - Open: mi-10
 
 ### Log
@@ -386,3 +386,4 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
   - **Learnings:** React Patterns, Radix UI, Testing.
 - Review (work plan): 10 fix now (6 medium, 4 low to medium), nearly all about what happens while a slow read is open; 9 taken into the plan, the tenth (a step's date during the read) is its first known limit, since the task leaves that file out. Notes taken: the test's session, the menu closed before the question, SPEC Saving. Left (low): Trash from the card after the window closed still brings the failure toast; Undo of a Trash during the read brings the old date back; the offline toast is in the device language here, in English for the window's other dates.
 - Decision: go-ahead on the work plan, its first known limit accepted (user, 2026-12-28). The user is away; the session goes on by itself after the usage limit resets at 02:50.
+- Review (stage 1): 2 fix now, both fixed: a promotion that waited for the save went out after the account was left (medium, very rare); a promotion from the card, with the window closed, did not wait and lost the agreed date (low to medium, rare). What waits is now kept by task outside the window (`src/hooks/waiting-due.ts`). Notes fixed: two tasks that wait at once, the typed time in the window opened again, SPEC on a promotion, the missing tests. Left (low): a time typed right after the yes asks about the project again until the first save lands (it did before, now a little longer); a promotion goes on when its save sent nothing, which its toast tells; a reload during the read loses the save, as in the edit window.

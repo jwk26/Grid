@@ -44,6 +44,8 @@ vi.mock("motion/react", () => ({
   },
 }));
 
+/** Outside a drawing. */
+const readNow = useBitDetailMock;
 vi.mock("@/hooks/use-bit-detail", () => ({
   useBitDetail: useBitDetailMock,
 }));
@@ -53,6 +55,10 @@ vi.mock("@/hooks/use-bit-detail-actions", () => ({
     updateBit: updateBitMock,
     readParent: readParentMock,
     readTask: async () => null,
+    readTaskAgain: async () => {
+      const { bit, chunks, parentNode } = readNow();
+      return { error: null, task: { bit, steps: chunks, project: parentNode }, place: {}, isRedated: false };
+    },
     updateNode: updateNodeMock,
     moveToTrash: moveToTrashMock,
   }),
@@ -1156,11 +1162,12 @@ describe("BitDetailPopup", () => {
   it("closes no later question with the answer to an earlier one", async () => {
     let answer!: () => void;
     updateBitMock.mockReturnValueOnce(new Promise<undefined>((resolve) => (answer = () => resolve(undefined))));
-    mockBitDetail(createBit({ deadline: april(10) }), [], createNode({ deadline: april(12) }));
+    mockBitDetail(createBit({ deadline: april(9) }), [], createNode({ deadline: 1 }));
     render(<BitDetailPopup />);
     chooseDay("April 13");
-    extend();
-    chooseDay("April 13");
+    await act(async () => extend());
+    expect(updateBitMock).toHaveBeenCalledOnce();
+    chooseDay("오늘");
     await act(async () => answer());
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });
