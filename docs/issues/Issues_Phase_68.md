@@ -238,3 +238,31 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Unresolved (low): after an unknown delete a server error on a later press is not told, a date chosen while a delete waits is not saved when the step stays, and an over-long title that is not typed in again goes without a word as the window closes; the refused line stays when the step's own standing date is pressed again (older); "the question about a step's date can keep showing old dates" after two quick deadline changes elsewhere (older, by reading).
 - Not checked: "the same-day refused line (할일창-71), the task's own deadline moving, midnight passing with the window open, an offline press after an unknown delete, touch, and the production build" on screen.
 - Lesson: `pnpm typecheck` beside `pnpm build` fails on files that the build replaces → run it before or after the build, not beside it.
+
+## Task 317 — The pulling window, beside the path and in the task window
+
+### Current state
+- Status: In Progress
+- Next: stage 1 (the list, its words, the store, the presses), then its review
+- Open: none
+
+### Log
+- Phase 69 is closed and merged (2026-12-27), so no DB lane is open and the hold file is not needed. The local database has its migrations; this branch takes `main` at its close.
+- Work plan:
+  - **The list** (new `utils/pull-deadlines.ts`, pure): from the item, its old and new deadline and the live rows; empty when the deadline is not earlier. Tasks before projects, each as on the Grid (row, then column), steps in their order. Sent are the checked rows still late, unfinished, under the same parent and with the date as shown; one left out takes what is inside it along.
+  - **The window** (new `shared/pull-window.tsx`): an alert in the device language, alone in `RedrawnScreen` beside the path. 함께 조정 gets the focus on each opening. Rows are `role="checkbox"` buttons; `Enter` on one answers, with nothing checked not. No answering key in its first half second. The double-press guard sits on the buttons and `×`, not the rows. 모두 comes when the list scrolls, and stays. It keeps its list, and its values while it fades. Words and particles in `utils/pull-words.ts`; the heading names the time when the item or a row stays on its day.
+  - **The path** (`breadcrumb-deadline.tsx`): `hasDeadline`'s guards go by the project being read and available, so a first deadline asks too. A clear keeps the small window open, focus on its date button; one from another tab ends only a typed time. The icon's name is in English there, as its small window. The question closes as its answer is sent (mi-4); the focus goes to what had it, else the chip.
+  - **A failed choice** (mi-5, both places): told by the caller (`report: false`, every refusal and `kept === false`). Replaced means that a newer one was sent, not a leave, a digit or a question given up; it is told only if it pulled something, by a new sentence.
+  - **Task window** (`bit-detail-popup.tsx`, `use-hold-focus.ts`): the parent's question, then this one, then one call. Both count as one for the focus, a late refusal, the reset and the row's date. The yes holds for that project alone; another one is asked about anew. A refusal about the parent asks again and keeps the answered list.
+  - **Store:** every save that extends a parent, the new one of a move, waits on its chain (Phase 66 mi-3). `getChildDeadlineConflicts` goes everywhere.
+  - **`press.ts`:** a second tap by touch within 32px is held back (mi-8), for every caller.
+  - **Also:** `parts.css`, tokens, copy, `ko-copy.tsv`, catalog, SPEC, DESIGN_TOKENS, `Issues_Deferred.md`.
+  - **Stages.**
+    1. List, words, store, press; failing tests first; `expert`, high. User looks at or decides: none.
+    2. Window, path, task window; failing tests first; `expert`, high. User looks at or decides: none.
+    3. Look, copy, catalog, documents. User looks at or decides, at Finish: few and many rows, a third level, a task's steps, the same day, the icon alone, the new words.
+  - **SPEC's words that change with this go-ahead:** a typed time whose press opened a task window, the launcher or another window is saved without a question (mi-6), as one still open when the task window closes; the rows' order; what waits on a parent's chain.
+  - **Verify:** the plan's list. The list against a second, separately written rule on made-up trees with empty values. From the chip and the task window through the real hook and store to a client that counts requests. Late refusals between the two questions. Each guard taken away once. In the browser: the acceptance's lines, forty rows, a second tab, slow and lost answers, touch, Back on the production build. Full gate; `expert`, high, at Finish.
+  - **Learnings:** React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
+- Review (work plan): 6 fix now (4 medium, 2 medium to low), all taken into the plan: a first deadline would have been dropped, the two questions of the task window could lie on each other or lose the focus, "replaced" was undefined, the double-press guard swallowed rows, a finished project could be pulled, a yes could reach another project. The notes are taken too, but one (low): when an earlier choice of one's own fails while the window is open, its rows no longer match and are left out; only that failure is told.
+- Decision: go-ahead on the work plan, with SPEC's changed words: a typed time whose press opened another window is saved without a question, and the rows stand as on the Grid, tasks before projects (user, 2026-12-27).
