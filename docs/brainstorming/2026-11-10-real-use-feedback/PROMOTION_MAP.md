@@ -682,7 +682,7 @@ and `internal.lock_purge()`; `internal.lock_bit_and_node()` waits on.
 
 | Row | Phase |
 |---|---|
-| Phase 69 mi-1 (a), mi-3, mi-5 | 8 |
+| Phase 69 mi-1 (a), mi-3, mi-5, mi-6 | 8 |
 | Phase 69 mi-1 (b), mi-2 | 9 |
 
 ## 7. Open decisions, by the phase that settles them

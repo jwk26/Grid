@@ -20,7 +20,7 @@ or nothing, also when something inside was undone first (user, 2026-12-27); its 
 new sentences. The Archive list follows the account's data.
 
 Four migrations reach production at the close (ledger, Close); no Edge Function and no secret.
-mi-1, mi-2, mi-3 and mi-5 have their rows in `Issues_Deferred.md`; mi-4 is closed.
+mi-1, mi-2, mi-3, mi-5 and mi-6 have their rows in `Issues_Deferred.md`; mi-4 is closed.
 
 ## Task contracts at close
 

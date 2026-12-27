@@ -365,7 +365,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 66 | db | Completed | [Visual stage bundle 5: the deadlines inside pulled in the same save, the demo seed](execution-plan/archive/phase-66.md) | 307–308 | Accepted and archived (2026-12-26); two migrations on production at the close; Phase 62 mi-1 closed, Phase 63 mi-1 for `update_bit()`; mi-3 and mi-4 carried in `Issues_Deferred.md`. |
 | Phase 67 | app | Completed | [Visual stage bundle 5: the cards](execution-plan/archive/phase-67.md) | 309–314 | Accepted and archived (2026-12-26); no migration; ISSUE-20-02, Phase 55 mi-4 and mi-7, Phase 57 mi-7, Phase 60 mi-6, mi-9 and mi-18, Phase 61 mi-11 and Phase 65 mi-5 to mi-7, mi-9 to mi-11 and mi-14 closed; mi-1 (tasks and steps), mi-3 to mi-5, mi-13, mi-18, mi-20 and mi-21 carried in `Issues_Deferred.md`. |
 | Phase 68 | app | Planned | [Visual stage bundle 5: the task window and the pulling window](#phase-68--task-window-and-the-pulling-window) | 315–318 | Waits for Phases 66 and 67. No migration. |
-| Phase 69 | db | Completed | [What Trash and the Archive keep](execution-plan/archive/phase-69.md) | 319–320 | Accepted and archived (2026-12-27); four migrations on production at the close; Phase 63 mi-1 for `internal.lock_tree()` and `internal.lock_purge()`; mi-1, mi-2, mi-3 and mi-5 carried in `Issues_Deferred.md`. |
+| Phase 69 | db | Completed | [What Trash and the Archive keep](execution-plan/archive/phase-69.md) | 319–320 | Accepted and archived (2026-12-27); four migrations on production at the close; Phase 63 mi-1 for `internal.lock_tree()` and `internal.lock_purge()`; mi-1, mi-2, mi-3, mi-5 and mi-6 carried in `Issues_Deferred.md`. |
 
 ## Theme Realization Task Sets
 
@@ -2014,7 +2014,7 @@ completion-time scope are in [the Phase 69 archive](execution-plan/archive/phase
 project archived on its own stays in the Archive when the one above it is trashed or deleted
 for good, and comes back to Home alone; a restore from Trash leaves the siblings there; the
 Undo of a project's move is one call of its own. Four migrations reach production at the close
-(ledger, Close). Deferred: mi-1, mi-2, mi-3 and mi-5 (rows in `Issues_Deferred.md`).
+(ledger, Close). Deferred: mi-1, mi-2, mi-3, mi-5 and mi-6 (rows in `Issues_Deferred.md`).
 
 ## Phases 36–40 — Retired
 
