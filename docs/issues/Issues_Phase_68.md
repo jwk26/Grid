@@ -40,6 +40,11 @@ Unattended run (user, 2026-12-27): Task 318
 | 318 | A save closed while it still reads sends nothing when the item was changed since; the edit's failed toast tells it | A slow connection | `isOpen` in `use-edit-item.ts` |
 | 318 | A fault of Task 317 fixed: over the edit window the pulling window could open without the focus | Type a time, press 저장 slowly | `onOpenAutoFocus` in `pull-window.tsx` |
 
+Unattended run (user, 2026-12-28): Task 334
+
+| Task | Choice | Where to see it | Undo |
+|---|---|---|---|
+
 Drift check (2026-12-26, `origin/main` `fdcc5e3f`): the main files, hooks, store options, copy rows, seed items and board scenes that the tasks name exist, and the code behaves as the plan describes where it was read. Two plan fixes (user, 2026-12-26): Task 317 and the register name `date-first-deadline-picker.tsx`, whose older form writes a time at each digit and opens on today's month; "Next Numbers" counts Phase 67 (187 tasks, 37 archives). The board checkouts are clean: `/Users/jwk/Documents/grid-final-board` at `d32fc5f`, `/Users/jwk/Documents/grid-final-board-bundle-5` at `3aabf08` (the proposals).
 Local config: `.env.local` copied from the integration worktree (values not printed). Against `.env.local.example` it lacks `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, both optional, as in the integration worktree.
 
@@ -341,3 +346,43 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Unresolved: mi-10. Low: a read joins one already on its way; another device moving the task between the read and the call; 저장 does nothing, once, when another device gives the task the same date and moves it to an earlier project; after a question asked again for another device's date, the edit window behind still shows the older one; the late failed toast is English (older); when another tab gave the item the same date, its parent is not extended.
 - Not checked: an offline save and an item trashed under its question on screen (tests only); the create window on screen (tests only); a second tab of the same browser (a second device was imitated by requests); Safari, Firefox, a screen reader, a real touch device; `pnpm test:db` and `pnpm check:edge`, which the close runs.
 - Lesson: a window that gives itself the focus in an effect loses it to a Radix dialog under it, and a small window that still fades hides that → give it in `onOpenAutoFocus`, and try it with a slow press and with no small window open.
+
+## Task 334 — A yes in the task window moves the agreed project alone
+
+### Current state
+- Status: In Progress
+- Next: stage 1, the shared part and the save, failing tests first
+- Open: mi-10
+
+### Log
+- Work plan:
+  - **Shared part** (new `src/hooks/read-account-again.ts`): the reading again and the project to name, moved out of `use-edit-item.ts`, which imports them and behaves as before.
+  - **Reading** (`use-bit-detail-actions.ts`, `readTaskAgain`): offline is told at once, without a read. Then the task, its steps and its project as read, or why nothing can be sent.
+  - **The save** (`saveDue` in `bit-detail-popup.tsx`), only when it moves the project's deadline: read, then
+    - not agreed for the project as read: nothing is sent, the question comes again, the steps' answer kept;
+    - the project out of the way: the date and the steps go, without the project;
+    - otherwise all in one call, the project named only when the server still holds another one.
+  - **Shown while it reads:** the chosen date in the date row, also in the window opened again. The steps' dates follow when the call goes, a moment later than today.
+  - **What happens during the read:**
+
+    | Event | The waiting save | Told |
+    |---|---|---|
+    | A newer date is asked about | goes on; 취소 leaves it | nothing |
+    | A newer date is sent, or the stored one chosen again | ends | nothing |
+    | The window closes with a time typed | goes first, the time after it; when it sends nothing, neither does the time | its failure, once |
+    | The window closed, the date changed elsewhere | ends | only steps that were to move along (알림-24) |
+    | The window closed, an own earlier save refused | goes on | that refusal, as today |
+    | An older save is refused | goes on; the refusal is judged once this one is sent or ended | as today |
+    | 프로젝트로 바꾸기 | goes first, then the promotion | nothing |
+    | Trash from this window | ends, unless offline | nothing |
+    | It must ask again, but the window is closed or another question is open, a step's too | sends nothing | the toast |
+
+  - **Documents:** SPEC Bit Detail Popup (Deadline) and The pulling window (Saving: the steps during the read). No new copy, look, SQL or `DataStore` method.
+  - **Stages.**
+    1. The shared part, the save and its tests, failing first; `expert`, high. User looks at or decides: none.
+    2. Browser checks and SPEC, then Finish. User looks at or decides: none; acceptance by the checkpoint.
+  - **Verify:** the plan's list and each row above, through the real hooks and store, the read held; an ordinary yes names no project; each guard taken away once. In the browser: the acceptance, a slow read with a newer date and with the window closed, the focus after the question that comes again, the edit window as before. App-lane gate; `expert`, high, at Finish.
+  - **Known limits:** a step given a date during a slow read is still judged by the old deadlines and can be refused with its line (`use-step-dates.ts`, which the task leaves out). As in the edit window: the read joins one already on its way; another device can move the task between the read and the call.
+  - **Learnings:** React Patterns, Radix UI, Testing.
+- Review (work plan): 10 fix now (6 medium, 4 low to medium), nearly all about what happens while a slow read is open; 9 taken into the plan, the tenth (a step's date during the read) is its first known limit, since the task leaves that file out. Notes taken: the test's session, the menu closed before the question, SPEC Saving. Left (low): Trash from the card after the window closed still brings the failure toast; Undo of a Trash during the read brings the old date back; the offline toast is in the device language here, in English for the window's other dates.
+- Decision: go-ahead on the work plan, its first known limit accepted (user, 2026-12-28). The user is away; the session goes on by itself after the usage limit resets at 02:50.
