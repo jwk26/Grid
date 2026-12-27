@@ -1043,11 +1043,13 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   device language, with the focus kept inside it: `Tab` goes round in it, and what the page
   behind does with the focus does not take it away. A menu, the launcher or a toast over it
   can have it.
-  - **Head:** first the project that the task is in, to read only: its icon, its name, cut
-    with "…" and a tooltip when it is long, and its deadline, "1월 10일 마감", coloured by its
-    urgency as the project's card is, so without a colour once everything in it is done (user,
-    2026-12-26), without a tooltip (user, 2026-12-27). Without a deadline the name stands alone; an idea has no
-    such line. What stands under it is the task's own (user, 2026-12-27, in place of a bare date
+  - **Head:** first the project that the task is in, to read only: a chip with its icon and its name
+    on a pale ground of its colour, the name cut with "…" and a tooltip when it is long (a chip is for a
+    task only: a project gets none for the one above it; user, 2026-12-27), and its deadline in the words and
+    the colour of the project's card ([Grid cards](#grid-cards-from-phase-67)): "1월 10일 마감", from seven days before
+    "D-7", then "D-DAY" and 마감지남, 마감 only after a date (user, 2026-12-27); the date without a colour once
+    everything in it is done (user, 2026-12-26); without a tooltip (user, 2026-12-27). Without a deadline the chip stands
+    alone; an idea has no such line. What stands under it is the task's own (user, 2026-12-27, in place of a bare date
     in the row below, which could not be told from the task's). Then
     the title with the completion circle and the `…` at the height of its first
     line; under it one row: the priority in its colour
@@ -1112,7 +1114,9 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
     deadline question's part; it says "{이름}의 날짜가 {이름}보다 늦어요." (할일창-70), since a step has a date and no deadline.
   - A date that passes the project's deadline too cannot be saved (SCHEMA Hook 2, scenario
     3): nothing is asked and nothing is sent, and a line under the step says why until the
-    next choice (할일창-69, on the same day with the time, 할일창-71; user, 2026-12-25 and 2026-12-27).
+    next choice (할일창-69; user, 2026-12-25 and 2026-12-27). When the head shows "D-7", "D-DAY" or
+    마감지남, it names the project's date (할일창-71), also when the head changes while the line stands. On the same day it
+    names the date and the time, whatever the head shows.
 - **Nothing is cut without a word.** Over 200 characters a title or a step keeps what was
   typed, is not saved, and a line says why (만들기-34).
 - **Close:** Click outside, press ESC, or browser back (removes `?bit` param).

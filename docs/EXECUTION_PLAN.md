@@ -73,7 +73,7 @@ Execution plan mode: scaled
 > [Visual Stage Bundle 4 — Phases 63–65](#visual-stage-bundle-4--phases-6365).
 > Bundle 5 (2026-12-25) is Phases 66 (Tasks 307–308, db lane: the deadlines inside
 > pulled in the same save, the demo seed), and 67 (Tasks 309–314,
-> app lane: the cards), side by side, both closed on 2026-12-26, then 68 (Tasks 315–318 and 321, app lane: the task window and the window that
+> app lane: the cards), side by side, both closed on 2026-12-26, then 68 (Tasks 315–318, 321 and 322, app lane: the task window and the window that
 > pulls deadlines); three phases as the second exception (user). See
 > [Visual Stage Bundle 5 — Phases 66–68](#visual-stage-bundle-5--phases-6668).
 > **Trash and Archive (2026-12-26):** Phase 69 (Tasks 319–320, db lane), after Phase 67 and
@@ -196,7 +196,7 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Visual stage bundle 2 | `COMPLETED` (2026-12-23) | Phase 60 (Tasks 285–290, app lane, no DB phase beside it) closed and archived (2026-12-23); no migration. |
 | Visual stage bundle 3 | `COMPLETED` (2026-12-24) | Phase 61 (Tasks 291–295, app lane; no migration) beside Phase 62 (Tasks 296–297, db lane), both closed and archived (2026-12-24). Bundle 4 follows. |
 | Visual stage bundle 4 | `COMPLETED` (2026-12-25) | Phase 63 (Tasks 298–299, db lane) and Phase 64 (Tasks 300–302 and 306, app lane) ran side by side, both closed and archived (2026-12-24); Phase 65 (Tasks 303–305, app lane), which waited for both, closed and archived (2026-12-25). Bundle 5 follows. |
-| Visual stage bundle 5 | Planned (2026-12-25) | Phase 66 (Tasks 307–308, db lane) and Phase 67 (Tasks 309–314, app lane) wait for nothing and run side by side; Phase 68 (Tasks 315–318 and 321, app lane) waits for both. Phases 66 and 67 closed and archived (2026-12-26). |
+| Visual stage bundle 5 | Planned (2026-12-25) | Phase 66 (Tasks 307–308, db lane) and Phase 67 (Tasks 309–314, app lane) wait for nothing and run side by side; Phase 68 (Tasks 315–318, 321 and 322, app lane) waits for both. Phases 66 and 67 closed and archived (2026-12-26). |
 | Trash and Archive side line | Planned (2026-12-26) | Phase 69 (Tasks 319–320, db lane) waited for Phase 67, closed on 2026-12-26, and runs beside Phase 68. |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
@@ -305,7 +305,7 @@ Visual stage bundle 4, 63 and 64 side by side, then 65:
 Visual stage bundle 5, 66 and 67 side by side, then 68:
   307, 308  Phase 66 (db lane; completed 2026-12-26)
   309→310→311→312→313, 314  Phase 67 (app lane; completed 2026-12-26)
-  →315→321→316→317→318  Phase 68 (app lane; after 66 and 67)
+  →315→321→316→322→317→318  Phase 68 (app lane; after 66 and 67)
 
 Trash and Archive side line:
   [Phase 67 Final Close]→319→320  Phase 69 (db lane; beside Phase 68)
@@ -364,7 +364,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 65 | app | Completed | [Visual stage bundle 4: the create and edit windows](execution-plan/archive/phase-65.md) | 303–305 | Accepted and archived (2026-12-25); no migration; Phase 3 Issue 5, Phase 55 mi-2 and mi-3, Phase 60 mi-35, Phase 61 mi-5 and mi-8 and Phase 64 mi-5 closed, Phase 60 mi-34 and Phase 61 mi-6 for these windows; mi-1, mi-4 to mi-11 and mi-14 carried in `Issues_Deferred.md`. |
 | Phase 66 | db | Completed | [Visual stage bundle 5: the deadlines inside pulled in the same save, the demo seed](execution-plan/archive/phase-66.md) | 307–308 | Accepted and archived (2026-12-26); two migrations on production at the close; Phase 62 mi-1 closed, Phase 63 mi-1 for `update_bit()`; mi-3 and mi-4 carried in `Issues_Deferred.md`. |
 | Phase 67 | app | Completed | [Visual stage bundle 5: the cards](execution-plan/archive/phase-67.md) | 309–314 | Accepted and archived (2026-12-26); no migration; ISSUE-20-02, Phase 55 mi-4 and mi-7, Phase 57 mi-7, Phase 60 mi-6, mi-9 and mi-18, Phase 61 mi-11 and Phase 65 mi-5 to mi-7, mi-9 to mi-11 and mi-14 closed; mi-1 (tasks and steps), mi-3 to mi-5, mi-13, mi-18, mi-20 and mi-21 carried in `Issues_Deferred.md`. |
-| Phase 68 | app | Planned | [Visual stage bundle 5: the task window and the pulling window](#phase-68--task-window-and-the-pulling-window) | 315–318, 321 | Waits for Phases 66 and 67. No migration. |
+| Phase 68 | app | Planned | [Visual stage bundle 5: the task window and the pulling window](#phase-68--task-window-and-the-pulling-window) | 315–318, 321, 322 | Waits for Phases 66 and 67. No migration. |
 | Phase 69 | db | Planned | [What Trash and the Archive keep](#phase-69--what-trash-and-the-archive-keep) | 319–320 | Waits for Phase 67; runs beside Phase 68. Three migrations. |
 
 ## Theme Realization Task Sets
@@ -1713,10 +1713,10 @@ App lane, branch `phase-68/task-window`, after Phases 66 and 67. The task window
 a date on each step, and the window that asks what to pull along when a deadline moves earlier. 8 scenes
 (PROMOTION_MAP §5: `task/*` of phase 5). No migration.
 
-**Task order:** 315 → 321 → 316 → 317 → 318, each waiting for the one before. Five tasks, four user visual judgments planned
-(315, 321, 316 and 317: 1 each), 8 comparisons, and 4 more in Task 321: two of them again and two of Phase 65. Task 321, and the place that a dated step
+**Task order:** 315 → 321 → 316 → 322 → 317 → 318, each waiting for the one before. Six tasks, five user visual judgments planned
+(315, 321, 316, 322 and 317: 1 each), 8 comparisons, 4 more in Task 321: two of them again and two of Phase 65, and one of them again in Task 322. Task 321, and the place that a dated step
 takes (Tasks 316 and 317), came with the look at Task 315 (user, 2026-12-27; real-use DECISION "After the look at the task
-window").
+window"), and Task 322 after Task 316 (user, 2026-12-27; the same entry).
 
 ### Shared rules for every Phase 68 task
 
@@ -1822,7 +1822,7 @@ and after; the comparison tool on the 5 comparisons; the user's stage judgment.
   colour, by the tokens that the task window uses.
 - **The Grid's cards:** no colour yet. At the stage a drawing of a Grid with many tasks, today's cards beside the same with coloured
   priorities, at 1920×960 and 1024×768 = 2 pairs; the user decides on it (user, 2026-12-27). It is made over the real screen
-  and never committed; the answer is recorded in DECISION. A yes is planned as Task 322 before Phase 68 closes, with its own files,
+  and never committed; the answer is recorded in DECISION. A yes would have become a task of its own before Phase 68 closes, with its own files,
   acceptance and flow check and the task card's scenes of Phase 67 compared again; a no closes it. The answer is no: the cards
   stay as they are (user, 2026-12-27).
 - `maps/grid.json`: the entries and the steps of all nine `create-*` scenes that press the date or the time; `parts.json`: its eight pairs of
@@ -1928,6 +1928,67 @@ create and edit windows before and after; the comparison tool on the 3 compariso
 
 **Commit message:** `feat(task-window): a date on each step, and one question about a later deadline`.
 
+### Task 322: [ ] The project's chip above a task's title, and its deadline mark
+
+Its number was once kept for a colour on the Grid's cards, which the user declined (Task 321); nothing of that is in it.
+
+**Files and actions:**
+- `src/components/bit-detail/parent-line.tsx`, `src/app/parts.css`, `src/app/globals.css` (`--taskwin-*`): the project's icon and
+  name on one pale ground of the project's colour, without an edge, in place of the tile with its ink edge and the name beside
+  it (proposal `b7-soft/c`). For a task only: a project's card and Grid get no chip of the project above them (the field
+  상위 프로젝트 of its create and edit window stays). A long name is
+  cut with "…" and keeps its tooltip, with the name alone; no path is shown.
+- The chip is a shared part (for example `src/components/shared/project-chip.tsx`) with its catalog specimen
+  (`src/app/dev/parts/`), since the Calendar phase uses it again (PROMOTION_MAP §3.7): eight colours, a long name, sizes by tokens,
+  no branch on a theme.
+- **The deadline mark** says what the project's card says: `due.text` of `getProjectCardContent()`
+  (`src/lib/utils/project-card.ts`), with 마감 after it only where it is a date ("1월 10일 마감", then "D-7").
+- **Its look is chosen at the stage** (user, 2026-12-27), on the real window: only the ground and the edge without an urgency differ.
+  Today's pale blue, or paper with an edge (proposed: the chip has no edge and the mark has one, so that the two do not look
+  alike beside a blue project), and one more at most if the session finds a better one: 2 or 3 sheets, each with the 8 states
+  (a blue project due on 1월 10일, D-7, D-3, D-DAY, 마감지남, everything done, no deadline, a long name). To be judged with
+  them: whether D-7 reads as the project's deadline and not as the task's.
+- `bit-detail-popup.tsx`, `chunk-pool.tsx`, `src/hooks/use-step-dates.ts` and tests: the line under a step past the project's
+  deadline names the date (할일창-71) when the mark shows "D-7", "D-DAY" or 마감지남 in its place, else it stays as it is
+  (할일창-69); on the same day it names the date and the time whatever the mark shows, as today. The window works out the mark
+  once, for the head and for the line; it is a date exactly when `due.urgency` is `null`. The form of the line is chosen as it
+  is drawn, not when the date was refused, so it follows the mark over midnight, when the counts come, and when something in
+  the project is finished or reopened.
+- `src/lib/db/supabase-store.ts`, `src/components/bit-detail/chunk-pool.tsx`, `chunk-item.tsx`: `deleteChunk` gets its own
+  verdict after the read, as `promoteBitToNode` has, and the step's delete follows it (Phase 68 MI-4; user, 2026-12-27).
+  Gone counts as deleted; still there brings the toast; not known (the request still open after 15 seconds, or a read that
+  failed) brings no toast, also none about its over-long title when the step goes later, and the step stays usable (SPEC
+  Write feel). A delete that the server answers with `not_found` counts as gone.
+- `maps/grid.json`: `task-parent-due`, if its label moves.
+- Not here: the pulling window and the deadline beside the path (Task 317), the Calendar, and a chip on any other screen.
+- Copy: 할일창-65, 할일창-69, 할일창-71, 날짜-1 to 날짜-4. No new words; the notes of 할일창-69 and 할일창-71 in
+  `ko-copy.tsv` say when each is used.
+
+**Dependencies:** Task 316.
+
+**Authority:** real-use DECISION "After the look at the task window"; SPEC Bit Detail Popup (Head, A step's date and time), Grid
+cards (A project's card), Write feel (an unknown outcome); PLANNING_STANDARD §6 (a late answer).
+
+**Visual reference:** by eye: proposal `#/options/b7-soft/c` of `grid-final-board-bundle-7@54b38de` (the Calendar's cards; the size
+follows this window's line). The board has no such line; `grid-final-board@d32fc5f` `#/task/default/open` (1920×960) again = 1
+comparison, whose difference here is kept by decision.
+Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC Bit Detail Popup.
+
+**Observable acceptance:** a task of a project due in 8 days shows its project's chip and the date with 마감; in 7 days "D-7",
+without 마감; on the day "D-DAY"; after it 마감지남; with everything in it done the date again, without a colour; without
+a deadline the chip alone; an idea has no line. A step dated past the project's deadline says "상위 프로젝트의 마감일보다 늦게
+지정할 수 없어요" while the date stands above, and with the date in it while "D-7" does, also when the mark turns to "D-7" while
+the line stands; on the project's own day with the time too, whatever stands above. A step whose delete loses its answer is
+not said to be still there when it is gone, or when that is not known.
+
+**Verification:** gate; tests of the mark for 8, 7 and 1 days, the day, past it, all done, counts not there yet, another year, and
+over midnight; of the refused line beside each kind of mark, as the mark changes while the line stands, and on the same day; of a step's delete refused, offline, and
+with a lost answer, the step gone, still there or not known, and pressed again after it, with an over-long title typed in it; the contrast of the chip's text for all eight
+colours (4.5:1 at least); the agent's isolated-browser checks of the 8 states at 1920×960 and 1024×640, the tooltip of a cut name by pointer (the line is to
+read only and no Tab stop), that the mark's words are not seen to change as the window opens, forced-colours mode, Korean and English; the comparison tool on the 1 comparison; the user's stage judgment.
+
+**Commit message:** `feat(task-window): the project as a chip, and its deadline as on its card`.
+
 ### Task 317: [ ] The pulling window, beside the path and in the task window
 
 **Files and actions:**
@@ -1956,14 +2017,11 @@ create and edit windows before and after; the comparison tool on the 3 compariso
   `deadline-conflict-modal.tsx` stays for the Calendar.
 - `src/lib/db/supabase-store.ts`: a save that extends its parent waits on the parent's send chain too, so that it and a pull
   of that parent reach the server in the order they were made (Phase 66 mi-3; user, 2026-12-26).
-- `src/lib/db/supabase-store.ts`, `src/components/bit-detail/chunk-pool.tsx`: `deleteChunk` gets its own verdict after the
-  read, as `promoteBitToNode` has, and the step's delete follows it, so that a lost answer brings no untrue toast (Phase 68
-  MI-4; user, 2026-12-27).
 - Known (Phase 66 close review): a task that another tab turned into a project meanwhile is a deleted entry for the call,
   so the rest is written, the new project keeps its later date and nothing tells it.
 - Copy: 할일창-43 to 할일창-45, 할일창-47 to 할일창-53, 공통-27; a new row for the icon alone, 마감일 추가 / Add due date.
 
-**Dependencies:** Task 316.
+**Dependencies:** Task 322.
 
 **Authority:** SPEC The pulling window, Bit Detail Popup (Deadline), Breadcrumb reveal and Home button (the deadline chip);
 SCHEMA Hook 2, scenario 2; real-use DECISION "Visual stage bundle 5"; PLANNING_STANDARD §6 (one action, one call; a late
@@ -2366,7 +2424,7 @@ This register covers every implementation/test path declared by two or more task
 | `db-breakdown-regression` | `src/lib/db/scratch-breakdowns.test.ts` | 101, 103, 105, 120 |
 | `db-command-harness` | `src/lib/db/inbox-operations.test.ts` | 120 creates; 121, 123, 124, 209 extend |
 | `copy` | `src/lib/copy/inbox-triage.ts`; `src/lib/copy/inbox-triage.test.ts` | 128, 138, 140, 141, 143, 144, 147, 148, 150, 151, 153, 154, 157, 160, 162, 210 |
-| `global-theme` | `src/app/globals.css` | 129, 138, 140, 141, 143, 144, 147, 148, 150, 151, 153, 154, 157, 160, 162, 176A, 179A, 210, 211; THEMES; feedback lane 241, 243–248; 258 (R3 loop, BK-4 lamp); Phase 57: 279, 281, 282; Phase 61: 292 (the removed windows' width token), 294 (the empty cell under the pointer); Phase 64: 301, 302; Phase 65: 303, 304 (their tokens); Phase 67: 310, 311, 312, 313; Phase 68: 315 |
+| `global-theme` | `src/app/globals.css` | 129, 138, 140, 141, 143, 144, 147, 148, 150, 151, 153, 154, 157, 160, 162, 176A, 179A, 210, 211; THEMES; feedback lane 241, 243–248; 258 (R3 loop, BK-4 lamp); Phase 57: 279, 281, 282; Phase 61: 292 (the removed windows' width token), 294 (the empty cell under the pointer); Phase 64: 301, 302; Phase 65: 303, 304 (their tokens); Phase 67: 310, 311, 312, 313; Phase 68: 315, 322 |
 | `triage-state` | `src/stores/triage-store.ts`; `src/stores/triage-store.test.ts` | 127, 130, 134, 141, 150, 161, 163, 209, 212, 250; Phase 61: 291 (the idea request) |
 | `triage-preferences` | `src/stores/triage-preferences-store.ts`; `src/stores/triage-preferences-store.test.ts` | 127, 130, 132, 250 |
 | `breakdown-component` | `src/components/triage/breakdown-panel.tsx` | 132, 136, 137, 138, 139, 140, 142, 143, 145, 147, 148, 159, 160, 161, 162, 176A, 179A, 210, 211 (conditional); BREAKDOWN, ARCHIVE, 245, 233 (offline source); Phase 51: 253, 254; Phase 64: 306 |
@@ -2404,11 +2462,11 @@ This register covers every implementation/test path declared by two or more task
 | `saas-db-tests` | `supabase/tests/helpers/*`; `supabase/tests/coverage.db.test.ts` | 213, 216, then every task that adds a database function; Phases 52–54: 256, 257, 260, 261, 265; Phase 58: 283; Phase 62: 296, 297; Phase 63: 298; Phase 66: 307, 308; Phase 69: 319, 320 |
 | `saas-zod` | `src/lib/db/schema.ts`; `src/lib/db/schema.test.ts`; `src/lib/db/boundary-cases.ts`; `src/lib/db/command-schemas.ts` (Inbox command schemas) | 214; 274; Phase 58: 284; Phase 69: 319 (two comments) |
 | `saas-snapshot` | `src/lib/db/snapshot-store.ts` and test | 217, 226, 227, 231, 233; 256 (parser test), 258 (`backup` value); Phase 66: 307 (a write over several records) |
-| `saas-store` | `src/lib/db/supabase-store.ts` and test | 226, 227, 231, 232, 233, 249 (no-op removal); 274; Phase 58: 284; Phase 60: 286 (a restore's unknown outcome waits for the refetch); Phase 61: 291 (the offline toast's language), 292 (`searchAll()`); Phase 63: 299 (the parent extension); Phase 66: 307 (what is pulled, a Chunk's `ReportOption`, a dead branch); Phase 68: 317 (`getChildDeadlineConflicts` removed), 316 (`reorderChunks`, its report) |
+| `saas-store` | `src/lib/db/supabase-store.ts` and test | 226, 227, 231, 232, 233, 249 (no-op removal); 274; Phase 58: 284; Phase 60: 286 (a restore's unknown outcome waits for the refetch); Phase 61: 291 (the offline toast's language), 292 (`searchAll()`); Phase 63: 299 (the parent extension); Phase 66: 307 (what is pulled, a Chunk's `ReportOption`, a dead branch); Phase 68: 322 (`deleteChunk`), 317 (`getChildDeadlineConflicts` removed), 316 (`reorderChunks`, its report) |
 | `saas-datastore` | `src/lib/db/datastore.ts` | 226, 227, 228, 230; 249, 243 (development-only injection wrapper); 274; Phase 58: 284; Phase 61: 291 (`ReportOption`), 292 (the `searchAll()` result); Phase 63: 299 (the options of `createNode`, `createBit`, `updateNode`, `updateBit`); Phase 66: 307; Phase 68: 317 (the same removal), 316 (`reorderChunks`, its report) |
 | `saas-dexie` | `src/lib/db/indexeddb.ts` | 226, 227, 230; 249 if Phase 46 has not removed the file |
 | `saas-dnd` | `src/hooks/use-dnd.ts` | 227, 232; 248, 249; Phase 60: 286 (the built-in flag in `DragActiveItem`), 287 (no drag from a busy card), 288 (keyboard drag by `Space`) |
-| `saas-bit-detail` | `src/components/bit-detail/bit-detail-popup.tsx` | 227, 232; Phase 51: 252 (unavailable Bit); Phase 55: 271; Phase 60: 286 (Move to Trash), 287 (the title-focus intent), 290 (the window menu); Phase 61: 292 (focus on one step); Phase 65: 303 (the date picker it shares), 305 (the title-focus wish); Phase 68: 315, 316, 317, with `chunk-pool.tsx` and `chunk-item.tsx`; 321 (the date picker it shares) |
+| `saas-bit-detail` | `src/components/bit-detail/bit-detail-popup.tsx` | 227, 232; Phase 51: 252 (unavailable Bit); Phase 55: 271; Phase 60: 286 (Move to Trash), 287 (the title-focus intent), 290 (the window menu); Phase 61: 292 (focus on one step); Phase 65: 303 (the date picker it shares), 305 (the title-focus wish); Phase 68: 315, 316, 317, with `chunk-pool.tsx` and `chunk-item.tsx`; 321 (the date picker it shares); 322 (`parent-line.tsx`, `chunk-pool.tsx`) |
 | `saas-env-example` | `.env.local.example` | 213, 217, 236; 255 |
 | `saas-session` | `src/lib/auth/session.ts` | 228, 235, 236, 238; 249 (stops passing the reserved block); 266 (cancel) |
 | `saas-frame` | `src/components/layout/app-frame.tsx` and test | 228, 234, 235, 236, 238; Phase 51: 252 (shared screen block); 262 (restoring screen mount), 266 (deletion-grace dialog) |
@@ -2429,14 +2487,14 @@ This register covers every implementation/test path declared by two or more task
 | `toast-anchor` | `src/hooks/use-toast-anchor.ts` and test; `src/stores/toast-anchor-store.ts` | 244 creates; 248 extends; Phase 60: 285 (the Toast place setting) |
 | `toast-helper` | `src/lib/feedback/toast.tsx`, `src/lib/feedback/write-failure-toast.ts` and tests | Phase 57: 282; Phase 60: 285 (action rows, timer), 286 (the Move to Trash rows, the rolled-back trash toast's language and key); Phase 61: 291 (create toasts, a button without the timer); Phase 64: 302 (a toast asks an open window first) |
 | `item-menus` | the menu model (`src/lib/menus/*`), the card menu component, `src/components/ui/context-menu.tsx` and tests | Phase 60: 287 creates; 288, 289, 290 extend |
-| `visual-compare-maps` | `scripts/visual-compare/maps/grid.json`, `parts.json`; `scripts/visual-compare/run.mjs` | Phase 57: 277 creates; 281, 282; Phase 60: every task that moves a pairing label, adds a part or adds its scenes (Phase 57 mi-1); 287 adds the right-click step to `run.mjs`; Phase 61: 291 to 295; Phase 64: 301, 302; Phase 65: 303, 304, 305; Phase 67: 309 (a step's day, `plan.ts`), 311, 312, 313; Phase 68: 315, 321, 316 |
+| `visual-compare-maps` | `scripts/visual-compare/maps/grid.json`, `parts.json`; `scripts/visual-compare/run.mjs` | Phase 57: 277 creates; 281, 282; Phase 60: every task that moves a pairing label, adds a part or adds its scenes (Phase 57 mi-1); 287 adds the right-click step to `run.mjs`; Phase 61: 291 to 295; Phase 64: 301, 302; Phase 65: 303, 304, 305; Phase 67: 309 (a step's day, `plan.ts`), 311, 312, 313; Phase 68: 315, 321, 316, 322 |
 | `grid-page-hosts` | `src/app/(grid)/page.tsx`; `src/components/layout/node-grid-body.tsx`; `src/components/layout/add-flow-context.tsx` | Phase 60: 287 (the Edit Node dialog fed by the menu), 289 (the empty-cell create by kind; edit mode removed); Phase 61: 291 (`add-flow-context.tsx`, if the owner needs it), 294; Phase 65: 305 (the edit request) |
 | `cross-lane-tooling` | `tsconfig.json`; `vitest.config.ts`; the ESLint config; `package.json` scripts and the Deno pin | 255. The app lane may also touch these; the lane that merges second resolves the conflict when it merges `main`; Phase 64: 300 (the ESLint config), 306 (`vitest.config.ts`, `package.json`) |
 | `backup-edge` | `supabase/functions/backup/*`; `supabase/functions/_shared/*` and tests | 255 creates; 257, 261; 275; Phase 62: 297 |
 | `backup-client` | `src/lib/backup/backup-client.ts`; `src/hooks/use-backup.ts`; `src/components/layout/backup-button.tsx`; `src/components/layout/backup-dialog.tsx` and tests | 258 creates; 262 extends; 275 |
 | `backup-constants` | `EDGE_REQUEST_TIMEOUT_MS` in `src/lib/constants.ts` (the `cross-lane` row) | 258 |
 | `privacy-page` | `public/privacy.html` | 240; 258 (backup paragraph) |
-| `ui-parts` | `src/components/ui/*`; `src/components/feedback/app-toaster.tsx`, `toast-part.tsx`, `status-icon.tsx`, `pending-loader.tsx`; `src/components/shared/date-first-deadline-picker.tsx`; `src/app/dev/parts/*`; `src/app/parts.css` and their tests | Phase 57: 279 creates the catalog route; 281, 282; Phase 60: 285 (toast), 287 (context menu, menu rows), 290 (Trash item menu specimen, confirms); Phase 61: 291 (toast), 292 (the overflow cue), 295 (the question and the notice); Phase 64: 301 (icon picker), 302 (refusal line, the question before text is lost); Phase 65: 303 (toggle, radio row, check, swatches, the date picker), 304 (the deadline question, the date picker's report of a closed time window); Phase 67: 311, 312, 313, 314 (`parts.css`); Phase 68: 315, 321 (the date picker, its older form gone, the catalog), 316 (the deadline question), 317 (the check, the pulling window) |
+| `ui-parts` | `src/components/ui/*`; `src/components/feedback/app-toaster.tsx`, `toast-part.tsx`, `status-icon.tsx`, `pending-loader.tsx`; `src/components/shared/date-first-deadline-picker.tsx`; `src/app/dev/parts/*`; `src/app/parts.css` and their tests | Phase 57: 279 creates the catalog route; 281, 282; Phase 60: 285 (toast), 287 (context menu, menu rows), 290 (Trash item menu specimen, confirms); Phase 61: 291 (toast), 292 (the overflow cue), 295 (the question and the notice); Phase 64: 301 (icon picker), 302 (refusal line, the question before text is lost); Phase 65: 303 (toggle, radio row, check, swatches, the date picker), 304 (the deadline question, the date picker's report of a closed time window); Phase 67: 311, 312, 313, 314 (`parts.css`); Phase 68: 315, 321 (the date picker, its older form gone, the catalog), 316 (the deadline question), 322 (the project's chip), 317 (the check, the pulling window) |
 | `locale` | `src/lib/locale/*`; `src/stores/locale-store.ts`; the resource shape in `src/lib/copy/*` and their tests | Phase 57: 280 creates; 281, 282 use the resources; Phase 67: 310, 311; Phase 68: 316 (a date's year) |
 | `quick-capture` | `src/components/quick-capture/*`; `src/stores/quick-capture-store.ts`; `src/lib/dialog-layer.ts` | Phase 61: 291 (the dialogs' host), 292 (the palette removed); Phase 64: 302 (the idea window); Phase 65: 303, 304, 305 (`quick-capture-store.ts`) |
 | `launcher` | `src/components/launcher/*`; `src/lib/utils/launcher-results.ts`; `src/lib/copy/launcher.ts`; `src/hooks/use-search.ts` | Phase 61: 292 creates; 293; Phase 64: 300 (`launcher.tsx`), 301 (`launcher-row.tsx`); Phase 65: 303 (`launcher.tsx`), 304 (the parent list, `launcher-row.tsx`), 305 (the parent list: an item's own full project) |
@@ -2449,9 +2507,9 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** bundle 5: Phase 68 (Task 315, app lane), and beside it Phase 69 (Task 319, db lane); Phases 66 and 67, which they waited for, closed on 2026-12-26. After Phase 68 comes PROMOTION_MAP phase 6 (sidebar, Favorites and Appearance), planned by its own `/craft-docs`. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
-- **Next unallocated numbers:** Phase 70 / Task 322 (it was kept for a colour on the Grid's cards, which the user declined on 2026-12-27; Task 321). Phases 42–69 and
-  Tasks 213–321 are allocated (Phase 59 and Task 276 conditional, not
+- **Next planned implementation phase/task:** bundle 5: Phase 68 (Task 322, app lane), and beside it Phase 69 (Task 319, db lane); Phases 66 and 67, which they waited for, closed on 2026-12-26. After Phase 68 comes PROMOTION_MAP phase 6 (sidebar, Favorites and Appearance), planned by its own `/craft-docs`. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
+- **Next unallocated numbers:** Phase 70 / Task 323. Phases 42–69 and
+  Tasks 213–322 are allocated (Phase 59 and Task 276 conditional, not
   created; Task 273 removed);
   retired Phases 36–40 and Tasks 180–208 keep their numbers; none may be
   reused for another meaning.

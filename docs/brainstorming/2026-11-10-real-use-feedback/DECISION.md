@@ -1613,6 +1613,13 @@ Where the board or an older line shows something else, this wins:
 - **The parent's deadline** left the row under the title: a bare date beside the task's own could not be told from it. A
   line above the title has the project's icon, its name and its deadline, "1월 10일 마감", without a tooltip. The board has the
   date alone in the row (`task/*`).
+- **The project's line, changed after the look at Task 316** (user, 2026-12-27; Task 322):
+  - The project is a **chip**, its icon and its name on one pale ground of its colour, in place of the tile with its
+    ink edge and the name, as chosen for the Calendar's task cards (`#/options/b7-soft/c`, `grid-final-board-bundle-7@54b38de`).
+  - A chip is for a **task only**. A project does not show the project above it: with its own icon that is too much.
+  - The **deadline** takes the words of the project's card: "1월 10일 마감", from seven days before "D-7". Its look is chosen
+    from pictures in Task 322.
+  - The line that refuses a step's date later than the project's deadline names that date when the line above does not show it.
 - **The priority has its colour** in the task window and, from Task 321, in the create and edit windows; the board draws it
   without one. The Grid's task cards keep theirs as they are, in the same place and without a colour (user, 2026-12-27), after
   drawings of a full Grid: the colour alone, the right end, the circle, a band, the word without its box, and the priority over the

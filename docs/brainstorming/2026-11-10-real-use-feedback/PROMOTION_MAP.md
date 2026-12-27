@@ -401,7 +401,8 @@ tasks).
   as they are, without a question, until this phase brings the pulling window here; the
   Calendar keeps the older deadline question too.
 - **From Phase 68** (user, 2026-12-27): a step dated by a drop here takes its place by time in its task, as one dated in
-  the task window does (SPEC Bit Detail Popup, "A step's place"); until this phase it keeps its place.
+  the task window does (SPEC Bit Detail Popup, "A step's place"); until this phase it keeps its place. A task's card names
+  its project with the chip of the task window, the same part (Task 322).
 - **DB:** the Calendar Node (R5) before it if its route moves (§7 N7).
 
 ### 3.8 Archive screen
@@ -795,6 +796,7 @@ mi-11 and mi-14, and the cards' or the move questions' part of Phase 57 mi-4 and
   limits and the one exception to "one action, one call".
 - 2026-12-27 — Phase 68 amended after the look at Task 315: Task 321 (one date button, suggested times, the priority's
   colour) before Task 316, and a dated step's place in Tasks 316 and 317.
+- 2026-12-27 — Phase 68 amended after Task 316: Task 322 (the project as a chip, its deadline as on its card) before Task 317.
 - 2026-12-26 — Phase 66 closed. No scene moved. Its deferred rows are in §6.
 - 2026-12-26 — `/craft-docs` for Trash and the Archive (Phase 69, db, §3.9a; user's answers in
   the real-use DECISION "Trash and Archive, a DB phase of its own"): planned out of order, an

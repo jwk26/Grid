@@ -70,7 +70,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Question to the user: the second review of the fixes still has a fix-now item, so `/run-task` stops here. Recommended: fix MI-2 and MI-3 and have those lines reviewed once more. Trade-off: one more round of about the last one's length, against a known fault that shows only on a slow connection.
 - Decision: MI-2 and MI-3 are fixed now, with a third review of those lines (user, 2026-12-27).
 - MI-2, MI-3: fixed; the third review confirmed both. Its one fix-now item was a line added beside them (a delete without an answer), which went out again: the code is as reviewed before.
-- MI-4 [Promoted to Execution Plan, Task 317]: when a step's delete loses its answer, the toast says that the step is still there though it can be gone, and a typed over-long title of that step gets a second, untrue toast (low) — cause: `deleteChunk` in `supabase-store.ts` gives no verdict after the read, as `promoteBitToNode` does — fix: proposed for a later task that works in the store, since this one does not.
+- MI-4 [Promoted to Execution Plan, Task 322]: when a step's delete loses its answer, the toast says that the step is still there though it can be gone, and a typed over-long title of that step gets a second, untrue toast (low) — cause: `deleteChunk` in `supabase-store.ts` gives no verdict after the read, as `promoteBitToNode` does — fix: proposed for a later task that works in the store, since this one does not.
 - Review (advisory, 2026-12-27, Finish): approve with changes. Apply: MI-4 is fixed in Task 317, not in an unnamed later task; before the acceptance, 열기 on a toast and the window's motion under reduced motion are checked in the browser, since neither was (the Checkpoint's "every way in and out" says more than was run); the board comparison's server (port 8278) is stopped after the user's look. Not applied: none.
 - Decision: MI-4 is fixed in Task 317, which edits `supabase-store.ts` already: `deleteChunk` gets its own verdict after the read, as `promoteBitToNode` has, and `handleDelete` follows it (user, 2026-12-27).
 - Decision: the English of 할일창-5 ("The parent project's due date. Pick a later one and you'll be asked whether to adjust it too.") and of 할일창-14 ("↵ Add") is settled as written (user, 2026-12-27).
@@ -149,7 +149,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: Accepted (user, 2026-12-27)
-- Next: `/run-task 317` in a new session
+- Next: `/run-task 322`
 - Open: none
 
 ### Log
@@ -184,6 +184,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Decision: 할일창-66, 67, 68 and 70 are settled as written, seen on a sheet of the real screens (user, 2026-12-27). 알림-23 stays open: the user asks when it comes and what to do then.
 - mi-9 [Closed]: after a step slid back from a refused order, the cue 아래에 더 있어요 stayed over the last step though the whole list was in view (low to medium, found while the wording sheet was made) — cause: `overflow-cue.tsx` measured `scrollHeight`, which counts a row that slides, and nothing measured again once it stood — fix: it measures by the content's place, for every window that uses the part.
 - Review (mi-9): nothing to fix now. Notes taken: a test of the padding, a word on what is not counted. Left (low, rare, older): a new step that takes its place while a row slides may not be followed by the list.
+- Decision: Task 322 (the project as a chip, its deadline as on its card) comes before Task 317 and takes MI-4 from it (user, 2026-12-27).
 - Decision: 알림-23 also says what to do, "직접 끌어서 옮겨 주세요."; Task 316 is accepted, and mi-9 is closed with it (user, 2026-12-27).
 
 ### Checkpoint
