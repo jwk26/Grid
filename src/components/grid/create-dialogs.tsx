@@ -195,15 +195,15 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
   }, [isAsking]);
 
   /** `null` once another window is shown, or none: the answer was told by its toast. */
-  async function send(values: ItemValues, parentId: string | null, extendParent: boolean) {
+  async function send(values: ItemValues, parentId: string | null, agreed: Agreement | null) {
     const title = item?.title ?? values.title.trim();
     const isCurrent = beginAnswer();
     // The menu's cell is one of the Grid it was opened on.
     const cell = parentId === gridId ? request.cell : undefined;
     const result =
       item !== null && changes !== null
-        ? await editItem({ kind: item.kind, id: item.id, changes, extendParent })
-        : await createItem(values.kind === "node" ? { ...values, parentId, cell, extendParent } : { ...values, parentId: parentId ?? "", cell, extendParent });
+        ? await editItem({ kind: item.kind, id: item.id, changes, agreement: agreed })
+        : await createItem(values.kind === "node" ? { ...values, parentId, cell, extendParent: agreed !== null } : { ...values, parentId: parentId ?? "", cell, extendParent: agreed !== null });
     const isDone = result.outcome === "created" || result.outcome === "saved";
     if (!isCurrent()) {
       if (!isDone) tellLate(result.outcome === "refused" ? result.error : undefined, title);
@@ -237,17 +237,18 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
     if (question?.by === "choice") setForm((now) => ({ ...now, ...question.before }));
   }
   function extend() {
-    setAgreement(agree(due, target));
+    const agreed = agree(due, target);
+    setAgreement(agreed);
     setQuestion(null);
-    if (question?.by === "save") void submit(question.values, question.parentId, true);
+    if (question?.by === "save") void submit(question.values, question.parentId, agreed);
   }
 
-  async function submit(values: ItemValues, parentId: string | null, isAgreed = false) {
+  async function submit(values: ItemValues, parentId: string | null, agreed = agreement) {
     if (!isOpen || isSending.current) return;
     // Nothing was changed: nothing is written.
     if (changes !== null && !hasChanges(changes)) return finish();
-    if (!isAgreed && isLater) return setQuestion({ by: "save", values, parentId, isAwaited: false });
-    const extendParent = isAgreed || (canBeLater && extendsParent(due, target, agreement));
+    if (canBeLater && mustAsk(due, target, agreed)) return setQuestion({ by: "save", values, parentId, isAwaited: false });
+    const isExtending = canBeLater && extendsParent(due, target, agreed);
     const { language } = useLocaleStore.getState();
     if (getConnectionMonitor().isOffline()) return reportOfflineWrite(language);
     // Read before the write, which shows the item in its new place at once.
@@ -256,7 +257,7 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
     setSaving(true);
     setSentTo(target);
     setRefusal(null);
-    const result = await send(values, parentId, extendParent);
+    const result = await send(values, parentId, isExtending ? agreed : null);
     isSending.current = false;
     if (result === null) return;
     setSaving(false);
@@ -268,10 +269,11 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
       return setRefusal({ text: copy.gridFull, isUnsettled: false, at });
     }
     if (result.outcome === "no-target") return setRefusal({ text: changes !== null ? copy.cannotMove : values.kind === "node" ? copy.noProjectHere : copy.parentGone, isUnsettled: false, isTargetGone: true, at });
-    if (result.error instanceof DeadlineConflictError) {
-      // The parent's date was changed meanwhile: it is asked with the new one, which can come after the refusal.
+    if (result.outcome === "ask" || result.error instanceof DeadlineConflictError) {
+      // A date was changed meanwhile, or the item's project: it is asked with the new one, which can come later.
       setAgreement(null);
       setQuestion({ by: "save", values, parentId, isAwaited: true });
+      if (result.outcome === "ask") return;
     }
     const next =
       item !== null && changes !== null

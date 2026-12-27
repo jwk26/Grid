@@ -5,8 +5,8 @@ import { getDataStore, type UpdateNodeOption } from "@/lib/db/datastore";
 import type { UpdateNode } from "@/lib/db/schema";
 import { isNodeAvailable } from "@/hooks/use-node";
 import { sameDue } from "@/lib/utils/deadline-question";
-import { idsInside } from "@/lib/utils/ids-inside";
 import type { LiveRows } from "@/lib/utils/pull-deadlines";
+import { readInside as readRows } from "@/lib/utils/read-inside";
 import type { Node } from "@/types";
 
 export function useNodeActions() {
@@ -18,12 +18,9 @@ export function useNodeActions() {
   /** A project as the account holds it now, with what may be inside it; `null` once it is gone. */
   const readInside = useCallback(async (id: string): Promise<{ node: Node; rows: LiveRows } | null> => {
     const dataStore = await getDataStore();
-    const [nodes, bits] = await Promise.all([dataStore.getAllActiveNodes(), dataStore.getAllActiveBits()]);
-    const node = nodes.find((one) => one.id === id);
-    if (node === undefined) return null;
-    const inside = new Set(idsInside(id, nodes, bits));
-    const chunks = await Promise.all(bits.filter((bit) => inside.has(bit.id)).map((bit) => dataStore.getChunks(bit.id)));
-    return { node, rows: { nodes, bits, chunks: chunks.flat() } };
+    const rows = await readRows(dataStore, { kind: "node", id });
+    const node = rows.nodes.find((one) => one.id === id);
+    return node === undefined ? null : { node, rows };
   }, []);
 
   /** A deadline whose screen is gone. A project that went away meanwhile, or lost its deadline, gets none. */

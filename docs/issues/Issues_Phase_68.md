@@ -296,7 +296,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 1 (rows, save, mi-21), failing tests first
+- Next: stage 1's review, committed and running; stage 2 (the questions in the window) meanwhile
 - Open: none
 
 ### Log

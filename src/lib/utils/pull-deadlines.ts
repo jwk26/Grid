@@ -24,6 +24,8 @@ export type PullRow = {
   to: SetDue;
 };
 
+/** An answered window: the date it was asked for, and the rows to move along; none for the item alone. */
+export type PullAnswer = { due: Due; rows: readonly PullRow[] };
 export type PulledItem = { table: "nodes" | "bits"; id: string };
 /** The live projects and tasks of the account, and the steps of at least the tasks inside the item. */
 export type LiveRows = { nodes: readonly Node[]; bits: readonly Bit[]; chunks: readonly Chunk[] };

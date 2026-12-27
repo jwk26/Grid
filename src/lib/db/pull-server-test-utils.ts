@@ -43,9 +43,21 @@ export async function setup(options: { requestTimeoutMs?: number; offline?: () =
     const row = rows[own].get(args.p_id);
     if (!row) return { status: "rejected", result: null, changes: {}, rejection: { code: "not_found" } };
     const changed: Record<Table, ServerRow[]> = { nodes: [], bits: [], chunks: [] };
-    const item: ServerRow = put(own, row, name === "soft_delete_bit" ? { deleted_at: 9 } : args.p_changes!);
+    const values = name === "soft_delete_bit" ? { deleted_at: 9 } : args.p_changes!;
+    // Hook 2: a date or a project that the call really changes is held to the project it is in then. A project's
+    // call that leaves the argument out is not.
+    const next = { ...row, ...values } as ServerRow;
+    const isJudged = own !== "chunks" && (own === "bits" || args.p_extend_parent !== undefined) &&
+      ["deadline", "deadline_all_day", "parent_id"].some((field) => next[field] !== row[field]);
+    const above = isJudged ? rows.nodes.get(next.parent_id as string) : undefined;
+    const isLate = above !== undefined && above.deadline !== null && next.deadline !== null &&
+      isDeadlineAfter(next.deadline as number, next.deadline_all_day as boolean, above.deadline as number, above.deadline_all_day as boolean);
+    if (isLate && !args.p_extend_parent) {
+      return { status: "rejected", result: null, changes: { nodes: { upserted: [above], deleted: [] } }, rejection: { code: "deadline_exceeds_parent", table: "nodes" } } as unknown as Envelope;
+    }
+    const item: ServerRow = put(own, row, values);
     changed[own].push(item);
-    const project = own === "bits" && args.p_extend_parent ? rows.nodes.get(item.parent_id as string) : undefined;
+    const project = isLate ? above : undefined;
     if (project) changed.nodes.push(put("nodes", project, { deadline: item.deadline, deadline_all_day: item.deadline_all_day }));
     for (const table of ["nodes", "bits", "chunks"] as const) {
       for (const { id, ...values } of args.p_pull?.[table] ?? []) {
