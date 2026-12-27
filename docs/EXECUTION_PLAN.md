@@ -1823,7 +1823,8 @@ and after; the comparison tool on the 5 comparisons; the user's stage judgment.
 - **The Grid's cards:** no colour yet. At the stage a drawing of a Grid with many tasks, today's cards beside the same with coloured
   priorities, at 1920×960 and 1024×768 = 2 pairs; the user decides on it (user, 2026-12-27). It is made over the real screen
   and never committed; the answer is recorded in DECISION. A yes is planned as Task 322 before Phase 68 closes, with its own files,
-  acceptance and flow check and the task card's scenes of Phase 67 compared again; a no closes it.
+  acceptance and flow check and the task card's scenes of Phase 67 compared again; a no closes it. The answer is no: the cards
+  stay as they are (user, 2026-12-27).
 - `maps/grid.json`: the entries and the steps of all nine `create-*` scenes that press the date or the time; `parts.json`: its eight pairs of
   the row, pointed at the row that is left or removed. Each changed scene runs once.
 - Copy: 공통-31 (일주일 뒤, now a row); new: 이번 주말, 다음 주말, 달력에서 고르기…, and the names of the two small windows if
@@ -2443,7 +2444,7 @@ This register covers every implementation/test path declared by two or more task
 ## Next Numbers
 
 - **Next planned implementation phase/task:** bundle 5: Phase 68 (Task 315, app lane), and beside it Phase 69 (Task 319, db lane); Phases 66 and 67, which they waited for, closed on 2026-12-26. After Phase 68 comes PROMOTION_MAP phase 6 (sidebar, Favorites and Appearance), planned by its own `/craft-docs`. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
-- **Next unallocated numbers:** Phase 70 / Task 323; Task 322 is kept for the colour on the Grid's cards (Task 321). Phases 42–69 and
+- **Next unallocated numbers:** Phase 70 / Task 322 (it was kept for a colour on the Grid's cards, which the user declined on 2026-12-27; Task 321). Phases 42–69 and
   Tasks 213–321 are allocated (Phase 59 and Task 276 conditional, not
   created; Task 273 removed);
   retired Phases 36–40 and Tasks 180–208 keep their numbers; none may be

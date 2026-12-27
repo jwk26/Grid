@@ -1614,7 +1614,9 @@ Where the board or an older line shows something else, this wins:
   line above the title has the project's icon, its name and its deadline, "1월 10일 마감", without a tooltip. The board has the
   date alone in the row (`task/*`).
 - **The priority has its colour** in the task window and, from Task 321, in the create and edit windows; the board draws it
-  without one. For the Grid's cards the user decides on a drawing of a full Grid beside today's.
+  without one. The Grid's task cards keep theirs as they are, in the same place and without a colour (user, 2026-12-27), after
+  drawings of a full Grid: the colour alone, the right end, the circle, a band, the word without its box, and the priority over the
+  title with the deadline under it or at the right. A project gets no priority (user, 2026-12-27).
 - **One date button** in place of 오늘, 일주일 뒤 and the date (board: `task/*`, `create/*`): with a deadline today two of them said
   the same thing. It opens a list, 오늘 · 내일 · the weekend · 일주일 뒤 · 달력에서 고르기…, each with its day. Reference: the
   list of Apple's Reminders. Two suggestions of one day are one row (Friday: 내일 and 이번 주말; Saturday: 다음 주말 and

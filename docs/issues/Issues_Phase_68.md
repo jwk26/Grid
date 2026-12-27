@@ -27,7 +27,7 @@ Unattended run (user, 2026-12-27): Task 320, then 321 (this ledger holds the cho
 | 321 | The row that is set, a day or a time, in the selection colours `[proposal]` | The date button of a task due tomorrow | `[data-checked]` of `suggestion-rows` in `parts.css` |
 | 321 | Beside the path, the question about a typed time comes half a second later when a press closed the small window, since that press may leave the Grid `[proposal]` | Type a time beside the path, then press an empty cell | `LEAVE_WAIT_MS` in `breadcrumb-deadline.tsx` |
 | 321 | After the path's question the focus goes to the chip, after a clear to the Grid `[proposal]` | — | `giveFocusBack` there |
-| 321 | Not decided, for the user: colours on the Grid's cards | The drawing (Checkpoint) | — |
+| 321 | Colours on the Grid's cards: no (user, 2026-12-27) | — | — |
 
 Drift check (2026-12-26, `origin/main` `fdcc5e3f`): the main files, hooks, store options, copy rows, seed items and board scenes that the tasks name exist, and the code behaves as the plan describes where it was read. Two plan fixes (user, 2026-12-26): Task 317 and the register name `date-first-deadline-picker.tsx`, whose older form writes a time at each digit and opens on today's month; "Next Numbers" counts Phase 67 (187 tasks, 37 archives). The board checkouts are clean: `/Users/jwk/Documents/grid-final-board` at `d32fc5f`, `/Users/jwk/Documents/grid-final-board-bundle-5` at `3aabf08` (the proposals).
 Local config: `.env.local` copied from the integration worktree (values not printed). Against `.env.local.example` it lacks `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, both optional, as in the integration worktree.
@@ -97,7 +97,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 321 acceptance, and yes or no to colours on the Grid's cards. The window is prepared (2026-12-27): `http://localhost:3068/grid/93c20e52-662a-4e92-95a5-4290ac10db8c?bit=6ddcaa5f-527b-4022-b61a-055d8110d0f2`, viewport 1920×960, no forced state; the drawing at `http://127.0.0.1:8278/index.html` (now five places for the priority on the Grid's cards); the hold file is taken until the answer
+- Next: Task 321 acceptance, with the three new words and mi-4 to mi-8 handed on. The window is prepared (2026-12-27): `http://localhost:3068/grid/93c20e52-662a-4e92-95a5-4290ac10db8c?bit=6ddcaa5f-527b-4022-b61a-055d8110d0f2`, viewport 1920×960, no forced state; the drawing at `http://127.0.0.1:8278/index.html` (now five places for the priority on the Grid's cards); the hold file is taken until the answer
 - Open: mi-4, mi-5, mi-6, mi-7, mi-8
 
 ### Log
@@ -131,6 +131,8 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - mi-8 [Open]: the second tap of a double tap that lands more than 6px from the first is not held back, so beside the path it answers the question with Cancel and nothing is saved (medium to low, older, every caller) — cause: `DOUBLE_CLICK_PX` in `src/lib/press.ts` is a mouse's distance — fix: proposed for Task 317, a wider one for touch.
 - The user has looked at the five places of the screen (2026-12-27). Decision: a project gets no priority (user, 2026-12-27).
 - Question: the user would like colours on the task cards, but finds them cluttered beside the deadline, and asked for other places; if none is calm, no colour. Drawn over the real screen, finished tasks without colour: A as today, B at the right end, C the circle, D a band on the left, E the word without its box. Recommended: C. Trade-off: the word goes from the card.
+- Drawn after that, from the user's own four: the priority over the title with the deadline under it, and with the deadline at the right, each with and without colour.
+- Decision: the Grid's task cards stay as they are, without a colour (user, 2026-12-27); no Task 322. Recorded in the real-use DECISION and the plan.
 
 ### Checkpoint
 - Changed: the deadline row and its small windows (`src/components/shared/`), the path's deadline, the chosen priority's colour (`choice.tsx`, `item-window.tsx`, `parts.css`), the copy resources and table, the catalogs, the comparison maps, SPEC, DESIGN_TOKENS.
