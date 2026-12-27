@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
 /**
  * A list that scrolls inside its box, with the cue 아래에 더 있어요 at its lower edge while more lies below
  * (DESIGN_TOKENS "Parts (Phase 61)", the overflow cue): `data-more` on the scroll part. The look is in
- * `parts.css`. The box takes its height from where it stands.
+ * `parts.css`. The box takes its height from where it stands. What hangs out of the
+ * content, a last margin or a part placed under it, is not counted.
  */
 export function ScrollWithCue({
   children,
@@ -26,7 +27,12 @@ export function ScrollWithCue({
     const content = contentRef.current;
     const viewport = content?.parentElement;
     if (!content || !viewport) return;
-    const measure = () => setHasMore(viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop > 1);
+    // By its place, not by `scrollHeight`: that counts a row that slides below the end, and nothing tells when it has stopped.
+    const measure = () => {
+      const top = content.offsetTop - (content.offsetParent === viewport ? 0 : viewport.offsetTop);
+      const end = top + content.offsetHeight + (parseFloat(getComputedStyle(viewport).paddingBottom) || 0);
+      setHasMore(end - viewport.clientHeight - viewport.scrollTop > 1);
+    };
     const observer = new ResizeObserver(measure);
     observer.observe(content);
     observer.observe(viewport);
