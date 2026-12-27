@@ -23,10 +23,10 @@ Unattended run (user, 2026-12-27): Task 320, then 321 (this ledger holds the cho
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
-| 321 | The words 이번 주말 · 다음 주말 · 달력에서 고르기… (This weekend · Next weekend · Choose from calendar…) `[proposal]` | The date button of any task | `ko-copy.tsv` 공통-44, 공통-45, 만들기-114 and the two copy resources |
-| 321 | The row that is set, a day or a time, in the selection colours `[proposal]` | The date button of a task due tomorrow | `[data-checked]` of `suggestion-rows` in `parts.css` |
-| 321 | Beside the path, the question about a typed time comes half a second later when a press closed the small window, since that press may leave the Grid `[proposal]` | Type a time beside the path, then press an empty cell | `LEAVE_WAIT_MS` in `breadcrumb-deadline.tsx` |
-| 321 | After the path's question the focus goes to the chip, after a clear to the Grid `[proposal]` | — | `giveFocusBack` there |
+| 321 | The words 이번 주말 · 다음 주말 · 달력에서 고르기… (This weekend · Next weekend · Choose from calendar…) | The date button of any task | `ko-copy.tsv` 공통-44, 공통-45, 만들기-114 and the two copy resources |
+| 321 | The row that is set, a day or a time, in the selection colours | The date button of a task due tomorrow | `[data-checked]` of `suggestion-rows` in `parts.css` |
+| 321 | Beside the path, the question about a typed time comes half a second later when a press closed the small window, since that press may leave the Grid | Type a time beside the path, then press an empty cell | `LEAVE_WAIT_MS` in `breadcrumb-deadline.tsx` |
+| 321 | After the path's question the focus goes to the chip, after a clear to the Grid | — | `giveFocusBack` there |
 | 321 | Colours on the Grid's cards: no (user, 2026-12-27) | — | — |
 
 Drift check (2026-12-26, `origin/main` `fdcc5e3f`): the main files, hooks, store options, copy rows, seed items and board scenes that the tasks name exist, and the code behaves as the plan describes where it was read. Two plan fixes (user, 2026-12-26): Task 317 and the register name `date-first-deadline-picker.tsx`, whose older form writes a time at each digit and opens on today's month; "Next Numbers" counts Phase 67 (187 tasks, 37 archives). The board checkouts are clean: `/Users/jwk/Documents/grid-final-board` at `d32fc5f`, `/Users/jwk/Documents/grid-final-board-bundle-5` at `3aabf08` (the proposals).
@@ -96,9 +96,9 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 321 — One date button, suggested times, and the priority's colour
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 321 acceptance, with the three new words and mi-4 to mi-8 handed on. The window is prepared (2026-12-27): `http://localhost:3068/grid/93c20e52-662a-4e92-95a5-4290ac10db8c?bit=6ddcaa5f-527b-4022-b61a-055d8110d0f2`, viewport 1920×960, no forced state; the drawing at `http://127.0.0.1:8278/index.html` (now five places for the priority on the Grid's cards); the hold file is taken until the answer
-- Open: mi-4, mi-5, mi-6, mi-7, mi-8
+- Status: Accepted (user, 2026-12-27)
+- Next: `/run-task 316` in a new session
+- Open: none
 
 ### Log
 - The path beside the Grid can use the same part: `breadcrumb-deadline.tsx` is the older form's only caller, but for the parts catalog, and the part speaks English outside a redrawn screen. So the older form goes in this task.
@@ -123,16 +123,17 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Both stages were built together: the style of the rows was needed for the first browser check.
 - Review (stage 1): 2 fix now, both from a double press and both fixed: on 달력에서 고르기… it chose a day of the calendar; beside the path it answered the question or opened what lay behind. Fixed too: `Tab` goes to a time that was typed. Left (low): a typed time is lost when the page is reloaded; the path's question can come over a task window or a surface opened by the same press; older: a toast says "The previous one is back" though a second choice was kept, and the path's question shows no progress while its answer is on its way.
 - Review (Finish): nothing to fix now. Its medium note, tests that passed with twelve behaviours of the task broken, is answered with tests of the path with its real row and of each guard; one of them showed that the guard against a double press on a day of the calendar never ran (fixed: the calendar lets no click of a day out). Fixed too: an old sentence in DESIGN_TOKENS, an impossible state in the catalog.
-- mi-4 [Open]: beside the path, `Cancel change` pressed while the answer of `Update parent` is on its way closes the question but the new date stays, without a word (low to medium, older) — cause: the question stays open while it is sent, and says nothing of it — fix: proposed for Task 317, which replaces this question.
-- mi-5 [Open]: beside the path, two choices in a row of which the first fails: the toast says "The previous one is back" though the second is kept (low, older) — fix: proposed for Task 317.
-- mi-6 [Open]: the path's question about a typed time can come over a task window or a surface that the same press opened (low) — fix: proposed for Task 317, whose pulling window takes its place.
-- mi-7 [Open]: at 1024×640 a step near the bottom has no room for the small windows below it or beside the window, and `smallWindowPlace` knows no place above; the two small windows are inside `DateFirstDeadlinePicker` and must be split out first — fix: proposed for Task 316.
+- mi-4 [Promoted to Execution Plan, Task 317]: beside the path, `Cancel change` pressed while the answer of `Update parent` is on its way closes the question but the new date stays, without a word (low to medium, older) — cause: the question stays open while it is sent, and says nothing of it — fix: proposed for Task 317, which replaces this question.
+- mi-5 [Promoted to Execution Plan, Task 317]: beside the path, two choices in a row of which the first fails: the toast says "The previous one is back" though the second is kept (low, older) — fix: proposed for Task 317.
+- mi-6 [Promoted to Execution Plan, Task 317]: the path's question about a typed time can come over a task window or a surface that the same press opened (low) — fix: proposed for Task 317, whose pulling window takes its place.
+- mi-7 [Promoted to Execution Plan, Task 316]: at 1024×640 a step near the bottom has no room for the small windows below it or beside the window, and `smallWindowPlace` knows no place above; the two small windows are inside `DateFirstDeadlinePicker` and must be split out first — fix: proposed for Task 316.
 - Review (fix of the double press): it holds; its notes on the tests are taken, but one: that the chip gets the focus after the question is proven in the browser, not by a test.
-- mi-8 [Open]: the second tap of a double tap that lands more than 6px from the first is not held back, so beside the path it answers the question with Cancel and nothing is saved (medium to low, older, every caller) — cause: `DOUBLE_CLICK_PX` in `src/lib/press.ts` is a mouse's distance — fix: proposed for Task 317, a wider one for touch.
+- mi-8 [Promoted to Execution Plan, Task 317]: the second tap of a double tap that lands more than 6px from the first is not held back, so beside the path it answers the question with Cancel and nothing is saved (medium to low, older, every caller) — cause: `DOUBLE_CLICK_PX` in `src/lib/press.ts` is a mouse's distance — fix: proposed for Task 317, a wider one for touch.
 - The user has looked at the five places of the screen (2026-12-27). Decision: a project gets no priority (user, 2026-12-27).
 - Question: the user would like colours on the task cards, but finds them cluttered beside the deadline, and asked for other places; if none is calm, no colour. Drawn over the real screen, finished tasks without colour: A as today, B at the right end, C the circle, D a band on the left, E the word without its box. Recommended: C. Trade-off: the word goes from the card.
 - Drawn after that, from the user's own four: the priority over the title with the deadline under it, and with the deadline at the right, each with and without colour.
 - Decision: the Grid's task cards stay as they are, without a colour (user, 2026-12-27); no Task 322. Recorded in the real-use DECISION and the plan.
+- Decision: Task 321 is accepted, with its three new words as 확정 and the choices of the table in the header; mi-7 goes to Task 316, mi-4, mi-5, mi-6 and mi-8 to Task 317 (user, 2026-12-27).
 
 ### Checkpoint
 - Changed: the deadline row and its small windows (`src/components/shared/`), the path's deadline, the chosen priority's colour (`choice.tsx`, `item-window.tsx`, `parts.css`), the copy resources and table, the catalogs, the comparison maps, SPEC, DESIGN_TOKENS.

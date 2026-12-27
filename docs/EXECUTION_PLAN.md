@@ -1798,7 +1798,7 @@ and after; the comparison tool on the 5 comparisons; the user's stage judgment.
 
 **Commit message:** `feat(task-window): the task window with its steps in one list`.
 
-### Task 321: [ ] One date button, suggested times, and the priority's colour
+### Task 321: [x] One date button, suggested times, and the priority's colour
 
 **Files and actions:**
 - `src/components/shared/date-first-deadline-picker.tsx` and its tests: 오늘 and 일주일 뒤 leave the row; the date button opens a
@@ -1867,7 +1867,8 @@ with the drawing of the cards.
 - `chunk-item.tsx`, `chunk-pool.tsx`, `src/hooks/use-chunk-actions.ts` and tests: a step's date (SPEC Bit Detail Popup, "A
   step's date and time"; proposal `b5-step-a`): the calendar button at the end of a row without one, none on a finished
   step; the pills with their `×` and 시간 under the title of one that has a date. The part's two small windows (Task 321)
-  are used apart from its row of buttons.
+  are used apart from its row of buttons: first split out of `date-first-deadline-picker.tsx`, and `date-picker-place.ts` gets a
+  place above the button, since at 1024×640 a step near the bottom has no room for them below or beside (Phase 68 mi-7).
   - Later than the task's deadline: the deadline question with the step's words, and one `updateChunk` with
     `extendParent`; a time asks once its window has closed.
   - Later than the project's deadline too: nothing is asked and nothing sent; a line under the step says why.
@@ -1942,6 +1943,11 @@ create and edit windows before and after; the comparison tool on the 3 compariso
   too, as its calendar icon alone, and opens the same small window; the path stays shown while it is open (user, 2026-12-26). After a clear
   the small window stays open with the focus on its date button, and closed it gives the focus to the chip; it closes when the pulling window
   comes (user, 2026-12-27). A time saved as the Grid is left asks nothing.
+  With it go four faults of today's question (Phase 68 Task 321; user, 2026-12-27): `Cancel` while the answer is on its way closed it
+  though the new date stayed, and nothing showed that it was on its way (mi-4); of two choices in a row whose first failed, the toast
+  said that the previous one is back (mi-5); a question about a typed time could come over a task window or a surface opened by the
+  press that ended the typing (mi-6); the second tap of a double tap more than 6px away answered it (mi-8, `DOUBLE_CLICK_PX` in
+  `src/lib/press.ts`: wider for touch, for every caller).
 - `bit-detail-popup.tsx`: the window for the task's own deadline and its later steps, saved at once, after the question about
   the parent. The steps pulled along keep their order (user, 2026-12-27).
 - `src/hooks/use-node-actions.ts`, `use-bit-detail-actions.ts`: the store's `pull` option passed on, in a call that always
