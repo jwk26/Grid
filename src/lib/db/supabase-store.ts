@@ -746,6 +746,11 @@ export function createSupabaseStore(
   const bitAbout = (id: string): Rejected => ({ label: "Bit", id });
   const chunkAbout = (id: string): Rejected => ({ label: "Chunk", id, chunk: true });
 
+  // A save that extends its parent takes part in the parent's chain too, so that it and a pull of that parent
+  // reach the server in the order they were made. Of a move, the new parent.
+  const extendedKeys = (isExtending: boolean | undefined, parentId: string | null | undefined): string[] =>
+    isExtending && parentId ? [`nodes:${parentId}`] : [];
+
   // An update that may pull: with nothing named it is the item's own write, as before.
   const sendPulling = (
     table: "nodes" | "bits",
@@ -753,15 +758,16 @@ export function createSupabaseStore(
     call: (client: GriddoSupabaseClient, pull: ReturnType<typeof pullToRow>) => Promise<Envelope>,
     own: readonly PendingEffect[],
     list: PullInNode | undefined,
+    extended: readonly string[],
     failure: WriteFailure | null,
     language: Language | undefined,
   ): Promise<Envelope> => {
-    const key = `${table}:${id}`;
+    const keys = [`${table}:${id}`, ...extended];
     const about = table === "nodes" ? nodeAbout(id) : bitAbout(id);
     const pull = pullToRow(list);
-    if (!list || !pull) return send(key, (c) => call(c, undefined), about, own, failure, undefined, language);
+    if (!list || !pull) return send(keys, (c) => call(c, undefined), about, own, failure, undefined, language);
     const kept = pullKept(table, id, own, list);
-    return send([key, ...pullKeys(list)], (c) => call(c, pull), about, [...own, ...pullEffects(list)], failure, kept, language);
+    return send([...keys, ...pullKeys(list)], (c) => call(c, pull), about, [...own, ...pullEffects(list)], failure, kept, language);
   };
 
   const ordinary: Pick<DataStore, OrdinaryWriteKey> = {
@@ -784,7 +790,7 @@ export function createSupabaseStore(
         favoriteOrder: null,
       };
       const envelope = await send(
-        `nodes:${id}`,
+        [`nodes:${id}`, ...extendedKeys(options?.extendParent, parsed.parentId)],
         (c) => callCreateNode(c, id, nodeCreateToRow(parsed), options?.extendParent),
         nodeAbout(id),
         [{ kind: "create", table: "nodes", record }],
@@ -802,7 +808,7 @@ export function createSupabaseStore(
       const list = pullInNodeSchema.optional().parse(options?.pull);
       const failure = options?.report === false ? null : failureOf(editKind(parsed, extend === true), "nodes", id);
       const own = patchEffect("nodes", id, shown);
-      await sendPulling("nodes", id, (c, pull) => callUpdateNode(c, id, parsed, extend, pull), own, list, failure, options?.language);
+      await sendPulling("nodes", id, (c, pull) => callUpdateNode(c, id, parsed, extend, pull), own, list, extendedKeys(extend, parsed.parentId === undefined ? view().nodes.get(id)?.parentId : parsed.parentId), failure, options?.language);
     },
     softDeleteNode: async (id) => {
       await send(
@@ -861,7 +867,7 @@ export function createSupabaseStore(
         pastDeadlineDismissed: false,
       };
       const envelope = await send(
-        `bits:${id}`,
+        [`bits:${id}`, ...extendedKeys(options?.extendParent, parsed.parentId)],
         (c) => callCreateBit(c, id, bitCreateToRow(parsed), options?.extendParent),
         bitAbout(id),
         [{ kind: "create", table: "bits", record }],
@@ -880,6 +886,7 @@ export function createSupabaseStore(
         (c, pull) => callUpdateBit(c, id, bitPatchToRow(parsed), options?.extendParent === true, pull),
         patchEffect("bits", id, parsed),
         list,
+        extendedKeys(options?.extendParent, parsed.parentId ?? view().bits.get(id)?.parentId),
         options?.report === false
           ? null
           : {

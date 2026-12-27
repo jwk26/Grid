@@ -243,7 +243,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 1 (the list, its words, the store, the presses), then its review
+- Next: stage 2, the window opened beside the path and in the task window, then its review
 - Open: none
 
 ### Log
@@ -259,10 +259,15 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
   - **Also:** `parts.css`, tokens, copy, `ko-copy.tsv`, catalog, SPEC, DESIGN_TOKENS, `Issues_Deferred.md`.
   - **Stages.**
     1. List, words, store, press; failing tests first; `expert`, high. User looks at or decides: none.
-    2. Window, path, task window; failing tests first; `expert`, high. User looks at or decides: none.
+    2. Window, then path and task window; failing tests first; `expert`, high. User looks at or decides: pictures of the window with few and with many rows, as soon as it is drawn and before the rest of the stage.
     3. Look, copy, catalog, documents. User looks at or decides, at Finish: few and many rows, a third level, a task's steps, the same day, the icon alone, the new words.
   - **SPEC's words that change with this go-ahead:** a typed time whose press opened a task window, the launcher or another window is saved without a question (mi-6), as one still open when the task window closes; the rows' order; what waits on a parent's chain.
   - **Verify:** the plan's list. The list against a second, separately written rule on made-up trees with empty values. From the chip and the task window through the real hook and store to a client that counts requests. Late refusals between the two questions. Each guard taken away once. In the browser: the acceptance's lines, forty rows, a second tab, slow and lost answers, touch, Back on the production build. Full gate; `expert`, high, at Finish.
   - **Learnings:** React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
 - Review (work plan): 6 fix now (4 medium, 2 medium to low), all taken into the plan: a first deadline would have been dropped, the two questions of the task window could lie on each other or lose the focus, "replaced" was undefined, the double-press guard swallowed rows, a finished project could be pulled, a yes could reach another project. The notes are taken too, but one (low): when an earlier choice of one's own fails while the window is open, its rows no longer match and are left out; only that failure is told.
 - Decision: go-ahead on the work plan, with SPEC's changed words: a typed time whose press opened another window is saved without a question, and the rows stand as on the Grid, tasks before projects (user, 2026-12-27).
+- Decision: in stage 2 the user sees pictures of the window with few and with many rows as soon as it is drawn; the work goes on after that look (user, 2026-12-27).
+- Stage 1 (list, words, store, presses) is built, with its `expert` review still running, and not committed. Of stage 2 the window alone is drawn (`pull-window.tsx`), with its specimens in the catalog; neither place opens it yet.
+- Question to the user: whether the window with few and with many rows is right as drawn. Recommended: as it is. To know: every level is joined to the check of the row above, where the proposal joined a task to its project's icon.
+- Decision: the window stands as drawn, with few and with many rows, each level joined to the check of the row above (user, 2026-12-27).
+- Review (stage 1): 4 fix now, all fixed: a task's list had a shape that its save refuses (medium); on a day of 25 hours a pulled date could be refused; the chain of a save that both extends and pulls, and five other guards, had no test. Trashed and archived rows are now left out here too. Left (low): two quick taps on neighbouring rows of a list that closes, such as the launcher's, can lose the second, to be tried in touch emulation; a pen keeps the mouse's distance; a task's later date on its way can be refused when its project moves earlier meanwhile (older).

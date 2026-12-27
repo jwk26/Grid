@@ -11,6 +11,7 @@ import { ITEM_WINDOW_COPY, ITEM_WINDOW_ROWS } from "./item-window";
 import { LAUNCHER_COPY, LAUNCHER_ROWS } from "./launcher";
 import { MENU_COPY, MENU_ROWS } from "./menu";
 import { MOVE_COPY, MOVE_ROWS } from "./move";
+import { PULL_WINDOW_COPY, PULL_WINDOW_ROWS } from "./pull-window";
 import { countText } from "./resource";
 import { TASK_WINDOW_COPY, TASK_WINDOW_ROWS } from "./task-window";
 import { TRASH_COPY, TRASH_ROWS } from "./trash";
@@ -236,5 +237,16 @@ describe("English counts agree with their number", () => {
     expect(countText(COMMON_COPY.itemCount.en, 1)).toBe("1 item");
     expect(countText(COMMON_COPY.itemCount.en, 4)).toBe("4 items");
     expect(countText(COMMON_COPY.itemCount.ko, 1)).toBe("항목 1개");
+  });
+});
+
+describe("copy table: the pulling window", () => {
+  it.each(Object.entries(PULL_WINDOW_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(PULL_WINDOW_COPY[key]).toEqual({ ko: row?.settled, en: row?.english });
+  });
+
+  it("names every string in the table", () => {
+    expect(new Set(Object.values(PULL_WINDOW_ROWS))).toEqual(new Set(Object.keys(PULL_WINDOW_COPY)));
   });
 });

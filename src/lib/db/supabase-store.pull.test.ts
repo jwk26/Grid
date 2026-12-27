@@ -262,6 +262,51 @@ describe("the order of writes", () => {
     expect(s.shown()).toEqual(AFTER);
   });
 
+  const EXTEND = { extendParent: true } as const;
+  const due = { deadline: day(28), deadlineAllDay: true };
+  it.each([
+    ["a task's date", (s: Setup) => s.store.updateBit(TASK, due, EXTEND), true],
+    ["a project's date", (s: Setup) => s.store.updateNode(SUB, due, { parentDeadline: "extend" }), true],
+    ["a new task", (s: Setup) => s.store.createBit({ ...baseEntities.bit, title: "New", parentId: ITEM, ...due } as never, { id: OTHER, ...EXTEND }), true],
+    ["a new project", (s: Setup) => s.store.createNode({ ...baseEntities.node, title: "New", parentId: ITEM, ...due } as never, { id: OTHER, ...EXTEND }), true],
+    ["a task moved out of it", (s: Setup) => s.store.updateBit(TASK, { ...due, parentId: SUB }, EXTEND), false],
+    ["a project's date that would rather be refused", (s: Setup) => s.store.updateNode(SUB, due, { parentDeadline: "refuse" }), false],
+    ["a date that extends nothing", (s: Setup) => s.store.updateBit(TASK, due), false],
+  ])("a save that extends its project waits for an earlier write to that project: %s", async (_name, save, isWaiting) => {
+    const s = await setup();
+    void settle(s.store.updateNode(ITEM, { title: "x" }));
+    void settle(save(s));
+    await flush();
+    expect(s.requests).toHaveLength(isWaiting ? 1 : 2);
+    s.requests[0].answer();
+    await flush();
+    expect(s.requests).toHaveLength(2);
+  });
+
+  it("a move that extends waits for the new project", async () => {
+    const s = await setup();
+    s.rows.nodes.set(OTHER, { ...s.rows.nodes.get(SUB)!, id: OTHER, title: "Other" });
+    await s.snapshot.refetch();
+    void settle(s.store.updateNode(SUB, { title: "x" }));
+    void settle(s.store.updateBit(TASK, { ...due, parentId: SUB }, EXTEND));
+    void settle(s.store.updateNode(OTHER, { ...due, parentId: SUB }, { parentDeadline: "extend" }));
+    await flush();
+    expect(s.requests).toHaveLength(1);
+  });
+
+  it("a save that extends and pulls waits for its project and for what it names", async () => {
+    for (const earlier of [(s: Setup) => s.store.updateNode(ITEM, { title: "x" }), (s: Setup) => s.store.updateChunk(STEP, { title: "x" })]) {
+      const s = await setup();
+      void settle(earlier(s));
+      void settle(s.store.updateBit(TASK, TO16, { ...EXTEND, pull: { chunks: PULL.chunks } }));
+      await flush();
+      expect(s.requests).toHaveLength(1);
+      s.requests[0].answer();
+      await flush();
+      expect(s.requests.at(-1)?.args.p_pull).toBeDefined();
+    }
+  });
+
   it("waits for all of them, not the first that ends; a record it does not name does not wait", async () => {
     const s = await setup();
     void s.store.updateNode(SUB, { title: "x" });

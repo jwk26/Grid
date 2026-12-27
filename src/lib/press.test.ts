@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { watchPresses, whenPressIsOver } from "./press";
+import { swallowSecondPress, watchPresses, whenPressIsOver } from "./press";
 
 const send = (type: string) => window.dispatchEvent(new Event(type));
 const isOver = async () => {
@@ -49,5 +49,24 @@ describe("whenPressIsOver", () => {
     expect(await isOver()).toBe(true);
     send("pointerdown");
     expect(await isOver()).toBe(true);
+  });
+});
+
+describe("swallowSecondPress", () => {
+  it.each([
+    ["mouse", 6, false],
+    ["mouse", 7, true],
+    ["touch", 32, false],
+    ["touch", 33, true],
+  ])("by %s, a second press %ipx away reaches the page: %s", (pointerType, clientX, isHeard) => {
+    const heard = vi.fn();
+    document.body.addEventListener("pointerdown", heard, { signal: until.signal });
+    swallowSecondPress({ clientX: 0, clientY: 0 });
+    const press = new MouseEvent("pointerdown", { bubbles: true, clientX, clientY: 0 });
+    Object.defineProperty(press, "pointerType", { value: pointerType });
+    document.body.dispatchEvent(press);
+    expect(heard).toHaveBeenCalledTimes(isHeard ? 1 : 0);
+    window.dispatchEvent(new MouseEvent("click", { detail: 1 }));
+    vi.advanceTimersByTime(500);
   });
 });
