@@ -355,6 +355,8 @@ export interface TrashToastCopy {
   nearestCell: string;
   restoreFailed: string;
   gridFull: string;
+  insideFailed: string;
+  insideFull: string;
   retry: string;
 }
 
@@ -381,6 +383,15 @@ export const TRASH_TOAST_COPY = defineCopy<TrashToastCopy>({
     ko: "'{이름}'을(를) 복원하지 못했어요. 그 자리에 빈 칸이 없어요.",
     en: "Couldn't restore '{name}'. There's no empty cell there.",
   },
+  // The project is back already; only what is inside it is still in Trash (Phase 69).
+  insideFailed: {
+    ko: "'{이름}' 안의 항목을 복원하지 못했어요. 아직 휴지통에 있어요.",
+    en: "Couldn't restore what's inside '{name}'. It's still in Trash.",
+  },
+  insideFull: {
+    ko: "'{이름}' 안의 항목을 복원하지 못했어요. 안에 빈 칸이 없어요.",
+    en: "Couldn't restore what's inside '{name}'. There's no empty cell in it.",
+  },
   retry: { ko: "재시도", en: "Retry" },
 });
 
@@ -393,6 +404,8 @@ export const TRASH_TOAST_ROWS: Record<string, keyof TrashToastCopy> = {
   "알림-11": "nearestCell",
   "휴지통-4": "restoreFailed",
   "휴지통-11": "gridFull",
+  "휴지통-125": "insideFailed",
+  "휴지통-126": "insideFull",
   "상태-2": "retry",
 };
 
@@ -418,6 +431,8 @@ export function trashToastRows(language: Language) {
     nearestCell: { key: "undo-nearest-cell", tone: "success", single: (title: string) => fillName(copy.nearestCell, title) },
     restoreFailed: { key: "undo-failed", tone: "failure", single: (title: string) => fillName(copy.restoreFailed, title) },
     gridFull: { key: "undo-grid-full", tone: "failure", single: (title: string) => fillName(copy.gridFull, title) },
+    insideFailed: { key: "undo-inside-failed", tone: "failure", single: (title: string) => fillName(copy.insideFailed, title) },
+    insideFull: { key: "undo-inside-full", tone: "failure", single: (title: string) => fillName(copy.insideFull, title) },
   } satisfies Record<string, ToastRow<never[]>>;
 }
 

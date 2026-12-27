@@ -2059,7 +2059,7 @@ judgment.
   (`archive-tasks-in-trash-count.sql`, the same folder), so that the user can restore them before their 30
   days are over; show the user the numbers, without titles or account ids; the migrations go on only after the user's answer;
   (4) the migrations in one push (`db push --skip-vault`), the same count again, now 0, then the
-  Security Advisor read (the functions keep their class; no new result expected); (5) the merge. A push
+  Security Advisor read (the functions keep their class; one new result expected, `undo_trash_node()` in the accepted class `authenticated_security_definer_function_executable`); (5) the merge. A push
   that stops after some of the files, or a count that is not 0 after it, stops the close: no merge, and the
   user is told; until the push is finished a restore of 이사 under 집안일 in Trash is refused, and nothing is lost. No
   Edge Function and no secret changes. When the count is 0 the repair changes no row. After the

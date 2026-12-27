@@ -60,7 +60,7 @@ async function moveOnce(target: TrashTarget): Promise<void> {
   showUndo(target, item.title, inside.length, trashed.deletedAt);
 }
 
-type UndoResult = "back" | "elsewhere" | "offline" | "full" | "failed" | "silent";
+type UndoResult = "back" | "elsewhere" | "offline" | "full" | "failed" | "insideFull" | "insideFailed" | "silent";
 
 // `movedAt` is the time that the move gave the item. A project's Undo names it, so that everything of that
 // move comes back also when something inside was restored first and brought the project back alone (Phase 69).
@@ -87,7 +87,12 @@ async function restoreItem(target: TrashTarget, movedAt: number): Promise<UndoRe
   const after = await readItem(store, target);
   // Gone, or on its way to Trash or to the Archive again meanwhile: nothing to say of its cell.
   if (!after || (result === "back" && (after.deletedAt !== null || after.archivedAt !== null))) return "silent";
-  if (result === "back" && (after.x !== before.x || after.y !== before.y)) return "elsewhere";
+  if (result === "back" && before.deletedAt !== null && (after.x !== before.x || after.y !== before.y)) return "elsewhere";
+  // The project is back already, brought by something inside it: only the rest of the move is not.
+  if (target.type === "node" && after.deletedAt === null) {
+    if (result === "full") return "insideFull";
+    if (result === "failed") return "insideFailed";
+  }
   return result;
 }
 
@@ -107,8 +112,12 @@ function showUndo(target: TrashTarget, title: string, inside: number, movedAt: n
         return putBack();
       case "full":
         return replaceToast(id, { language, row: rows.gridFull, args: [title] });
+      case "insideFull":
+        return replaceToast(id, { language, row: rows.insideFull, args: [title] });
       case "failed":
-        return showFailed();
+        return showFailed(rows.restoreFailed);
+      case "insideFailed":
+        return showFailed(rows.insideFailed);
       default:
         return closeToast(id);
     }
@@ -119,12 +128,12 @@ function showUndo(target: TrashTarget, title: string, inside: number, movedAt: n
     args: [title, inside] as [string, number],
     action: { label: undoLabel, onPress: () => void restore(() => replaceToast(id, undoToast)) },
   };
-  const showFailed = () =>
+  const showFailed = (row: typeof rows.restoreFailed | typeof rows.insideFailed) =>
     replaceToast(id, {
       language,
-      row: rows.restoreFailed,
+      row,
       args: [title],
-      action: { label: retryLabel, onPress: () => void restore(showFailed) },
+      action: { label: retryLabel, onPress: () => void restore(() => showFailed(row)) },
     });
   const id: string = showActionToast(undoToast);
 }

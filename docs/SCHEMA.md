@@ -1373,6 +1373,8 @@ array of at most six `{x, y}` cells inside the 18×9 grid, which the function
 only validates (otherwise `rejected` with `invalid_input`) and applies in every
 Grid it places in. The client passes nothing (Task 249 stopped passing the
 top-left 3×2 block), so the parameter stays at its default with no SQL change.
+`undo_trash_node()` (Phase 69) places what it brings back as `restore_node()` does, and takes no
+reserved cells.
 Writes that take the client's cell (create, move, placement) are not affected.
 
 **Backup helpers** (Phase 52). `internal.account_fingerprint(p_user_id)`
@@ -1528,8 +1530,9 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   helpers they lock with, `internal.lock_tree()` and `internal.lock_purge()`, take
   the ids that their lock statements return, and let their first locks go before
   another try, as `update_node()` does (Phase 63 mi-1; `internal.lock_bit_and_node()`
-  keeps today's form). `internal.lock_restore()` and the tries of `restore_bit()` and
-  `unarchive_bit()` let theirs go too.
+  keeps today's form). `internal.lock_restore()`, which finds the project of a Bit itself
+  for `restore_bit()` and `unarchive_bit()`, lets its own go too, in one block with its checks: a call that
+  already waits for a row of a block inside goes on waiting for the whole transaction.
 - **Cells.** Cell writes (create, move, restore with relocation, placement,
   promotion) also take a transaction-scoped advisory
   lock per target Grid: account plus parent, with L0 as its own key; at L0,
@@ -2303,13 +2306,13 @@ later, is restored into that project in the Archive (confirmed, user, 2026-12-26
   Undo of 이사 brings 집안일 back alone, and `restore_node()` of a live 집안일 writes nothing.
   So the Undo of a Node's move is a function of its own, `undo_trash_node(p_id, p_deleted_at)`,
   called with the Node and the `deletedAt` that the move gave it. In one transaction it
-  brings back everything of that move that is still in Trash, whether the Node is live or
-  not, or nothing with `grid_full`: the Node as a restore does, and what is inside it when it
+  brings back everything of that move that is still in Trash and still inside the Node, whether
+  the Node is live or not, or nothing with `grid_full`: the Node as a restore does, and what is inside it when it
   went to Trash at that time or within the 5 seconds before it, so that the order in which
   several Undos are pressed does not matter. A Node, or an item inside it, that was sent to Trash
   again later stays there with what it holds; for the Node itself that is `applied` with no
   write. Each Node that gets something back and did not come back itself gets `mtime`. A
-  system Node is `invalid_target`, no time is `invalid_input`; the other refusals are those of
+  system Node is `invalid_target`, no time or one below 0 is `invalid_input`; the other refusals are those of
   `restore_node()`. The Undo of a Bit stays `restore_bit()`.
 
 ### 6. Cascade Hard-Delete (Permanent)

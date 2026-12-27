@@ -91,7 +91,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: the `expert` review of stage 3, then the full gate and the checkpoint
+- Next: the full gate, then the checkpoint
 - Open: mi-4 (mi-3 and mi-5 deferred)
 
 ### Log
@@ -140,6 +140,11 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`): `git diff --check` pass; `
 - Stage 3 built, the advisory review's items: `30d31d74` is reverted; migration `20261056000000_undo_trash.sql` with `undo_trash_node(p_id, p_deleted_at)` and one argument more for `internal.restore_tree()`, whose usual rule stays; the Undo sends that one call, and its verdict after a lost answer looks at what is left of the move (`trash-move.ts`). Checked against PLANNING_STANDARD §6 before it was built: one action is one call; no conflict with a Blocking rule. 14 defects put into the function one at a time are each caught; the made-up trees hold the Undo too.
 - Races of the new function, both orders (`undo-trash.db.test.ts`): the Undo of a task inside, a new move of the project to Trash, `hard_delete_node()`, `set_favorite()`, `restore_account()`.
 - Browser (isolated, the fixture account): two moves undone inner first and outer first, and a plain Undo: one call for each press, everything back in its cell, nothing left in Trash, no console error.
+- Review (`expert`, stage 3, high; it serves as the Finish review of the Undo): the function is sound, no wrong data; three Fix now, all fixed: a failed Undo said that the project is still in Trash while it was on the Grid (two sentences of its own, `[proposal]`, 휴지통-125 and 휴지통-126 of the copy table); the made-up trees differed in every run and could fail by chance (picked by title now, the same each time; 300 seconds for a loaded machine); the plan's close step expected no new Security Advisor result. Notes fixed: the nearest-cell toast after the user's own move; "still inside the Node" and the cell picking in SCHEMA; a time below 0.
+- Its note on the locks, fixed in `20261055000000_restores.sql` itself, which has not left this branch: a call that waited already for a row of a first try went on waiting, since `lock_restore()` had the ended block of `lock_tree()` inside its own; one block takes the locks and makes both checks now, and finds the project of a Bit itself. An Undo beside two trashes on one tree, 300 rounds: 8 calls ended in a deadlock error on the old form, none on the new.
+- For the close: `undo_trash_node()` is a new client write function, `security definer` by the SQL checklist, so the Security Advisor gets one more `authenticated_security_definer_function_executable`, an accepted class.
+- For the user, in the reviewer's words: "After undoing 이사 first, 집안일 is on the Grid without its other items until its own toast is pressed. If that toast runs out, they stay in Trash"; "Something sent to Trash on purpose up to 5 seconds before the project comes back with the project's Undo"; "If a project is sent to Trash twice, pressing the older toast closes it silently and changes nothing"; "A tab opened before the release still calls `restore_node()`. There the second Undo closes silently with the rest still in Trash, until the tab reloads".
+- Review (`expert`, the fixes to stage 3): the lock change is right, case by case, and each fix removes its cause. One Fix now, no logic: the two new sentences had numbers of the copy table that were taken; changed, with a test that no number stands twice. Its low notes are in the Checkpoint.
 
 ### Checkpoint
 - Changed: migration `20261055000000_restores.sql` (`restore_bit()`, `unarchive_bit()`, `unarchive_node()`; `internal.restore_tree()`, `top_in_state()`, `lock_restore()`, two new helpers); the Archive list (`use-archive.ts`); the Undo of a move to Trash (`use-move-to-trash.ts`, proposal); the database suites, two of them new, with two shared helpers; three sentences of SCHEMA.

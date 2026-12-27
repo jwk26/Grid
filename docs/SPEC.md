@@ -927,7 +927,8 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
   more than 5 seconds earlier on their own stay in Trash, as with Restore; what
   is inside a Node and went to Trash within the 5 seconds before it comes back with it, in
   whatever order several Undos are pressed. Failures: no empty cell, 휴지통-11, with no
-  Retry; another failure, 휴지통-4 with 재시도 (상태-2) and the line timer.
+  Retry; another failure, 휴지통-4 with 재시도 (상태-2) and the line timer; for a Node that is back
+  already, 휴지통-126 and 휴지통-125 in their place, which speak of what is inside it (Phase 69).
   With no answer the toast stays "되돌리는 중…" until the snapshot refetch
   settles: the item back closes it (with the nearest-free-cell toast if its
   cell changed), for a Node only when nothing of its move is left in Trash; the item still in Trash shows 휴지통-4 with 재시도; a refetch

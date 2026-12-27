@@ -213,7 +213,9 @@ describe("cross-account and change set", () => {
       const before = await s.rows();
       const again = await s.undo("home", movedAt);
       expect(again.changes).toEqual({ nodes: { upserted: [still(before.home)], deleted: [] } });
-      expect(await s.undo("home", null)).toMatchObject({ status: "rejected", rejection: { code: "invalid_input" } });
+      for (const none of [null, "-1", "-9223372036854775808"]) {
+        expect(await s.undo("home", none)).toMatchObject({ status: "rejected", rejection: { code: "invalid_input" } });
+      }
       await s.go("soft_delete_node", "home");
       await s.undo("home", await sent(s, "home"));
       for (const r of Object.values(await s.rows())) expect(r).toMatchObject(LIVE);

@@ -222,7 +222,7 @@ begin
   if v_user is null then
     raise exception 'not authenticated' using errcode = '28000';
   end if;
-  if p_deleted_at is null then
+  if p_deleted_at is null or p_deleted_at < 0 then
     return internal.envelope('rejected', null, '{}', jsonb_build_object('code', 'invalid_input'));
   end if;
   if not exists (select 1 from app.accounts where user_id = v_user) then

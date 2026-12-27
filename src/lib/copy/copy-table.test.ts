@@ -49,6 +49,11 @@ const englishCell = (many: string, one: string) => (one === many ? many : `${man
 
 const table = readTable();
 
+it("no number stands twice in the copy table", () => {
+  const ids = table.map((row) => row.id);
+  expect(ids.filter((id, n) => ids.indexOf(id) !== n)).toEqual([]);
+});
+
 describe("copy table: 날짜 · 숫자", () => {
   const rows = table.filter((row) => row.group === "날짜 · 숫자");
 
@@ -205,7 +210,7 @@ describe("copy table: 알림(toast)", () => {
   // Phase 60, Task 286: Move to Trash and its Undo.
   it("moves the rows Move to Trash and its Undo raise", () => {
     expect(Object.keys(TRASH_TOAST_ROWS)).toEqual([
-      "알림-2", "알림-3", "알림-9", "알림-10", "알림-11", "휴지통-4", "휴지통-11", "상태-2",
+      "알림-2", "알림-3", "알림-9", "알림-10", "알림-11", "휴지통-4", "휴지통-11", "휴지통-125", "휴지통-126", "상태-2",
     ]);
   });
 
