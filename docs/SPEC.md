@@ -1007,7 +1007,7 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   open after a choice, so that a time can follow a date (user, 2026-12-27); a time is taken once its
   small window closes, not at each digit (user, 2026-12-26), and also when the Grid is left, where nothing is asked
   (user, 2026-12-27); nor is it asked about when the press that ended it opened a task window, the launcher or another
-  window (user, 2026-12-27). A clear leaves the small window open with the focus on its date button. Without a deadline
+  window (user, 2026-12-27). Its question waits for a drag to end, and a question that the drop opens counts as such a window. A clear leaves the small window open with the focus on its date button. Without a deadline
   the chip stays as its calendar icon alone, named 마감일 추가 for assistive technology and
   in its tooltip, and opens the same small window, so a deadline cleared by mistake is set
   again in the same place (user, 2026-12-26). Its look and its colour near a deadline

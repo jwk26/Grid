@@ -3,6 +3,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { addDays, startOfToday } from "date-fns";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ITEM, setup, STEP, SUB, TASK } from "@/lib/db/pull-server-test-utils";
+import { openLauncher } from "@/lib/launcher-open";
+import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 
 // The path's deadline with the real row, small windows, question, hooks and store, to a server that counts requests
@@ -356,6 +358,44 @@ describe("a typed time that a press outside ended", () => {
     // A second one would wait for the first one's answer.
     await answerAll();
     expect(server.requests).toHaveLength(1);
+  });
+});
+
+describe("a typed time while the chip or the launcher is on its way", () => {
+  it("is asked about when the chip's own small window was opened again meanwhile", async () => {
+    await show(due(12));
+    await openChip();
+    await typeHour("14");
+    await click(chip());
+    await click(chip());
+    await wait(700);
+    expect(question()).toBeInTheDocument();
+    expect(server.requests).toHaveLength(0);
+  });
+
+  it("is saved without a question for the launcher, which opens", async () => {
+    await show(due(12));
+    await openChip();
+    await typeHour("14");
+    await act(async () => openLauncher());
+    await wait(900);
+    expect(useQuickCaptureStore.getState().activeOverlay).toBe("launcher");
+    expect(question()).toBeNull();
+    expect(sent()).toMatchObject([{ p_changes: { deadline: at(12, 14) } }]);
+  });
+
+  it("waits for the end of a drag", async () => {
+    await show(due(12));
+    await openChip();
+    await typeHour("14");
+    await click(chip());
+    act(() => useToastAnchorStore.setState({ dragActive: true }));
+    await wait(700);
+    expect(question()).toBeNull();
+    expect(server.requests).toHaveLength(0);
+    act(() => useToastAnchorStore.setState({ dragActive: false }));
+    await wait(100);
+    expect(question()).toBeInTheDocument();
   });
 });
 

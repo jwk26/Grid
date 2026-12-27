@@ -26,7 +26,7 @@ Unattended run (user, 2026-12-27): Task 320, then 321 (this ledger holds the cho
 | 321 | The words 이번 주말 · 다음 주말 · 달력에서 고르기… (This weekend · Next weekend · Choose from calendar…) | The date button of any task | `ko-copy.tsv` 공통-44, 공통-45, 만들기-114 and the two copy resources |
 | 321 | The row that is set, a day or a time, in the selection colours | The date button of a task due tomorrow | `[data-checked]` of `suggestion-rows` in `parts.css` |
 | 321 | Beside the path, the question about a typed time comes half a second later when a press closed the small window, since that press may leave the Grid | Type a time beside the path, then press an empty cell | `LEAVE_WAIT_MS` in `breadcrumb-deadline.tsx` |
-| 321 | After the path's question the focus goes to the chip, after a clear to the Grid | — | `giveFocusBack` there |
+| 321 | After the path's question the focus goes to what had it, else the chip; after a clear it stays in the small window (changed in Task 317) | — | `giveFocusBack` there |
 | 321 | Colours on the Grid's cards: no (user, 2026-12-27) | — | — |
 
 Drift check (2026-12-26, `origin/main` `fdcc5e3f`): the main files, hooks, store options, copy rows, seed items and board scenes that the tasks name exist, and the code behaves as the plan describes where it was read. Two plan fixes (user, 2026-12-26): Task 317 and the register name `date-first-deadline-picker.tsx`, whose older form writes a time at each digit and opens on today's month; "Next Numbers" counts Phase 67 (187 tasks, 37 archives). The board checkouts are clean: `/Users/jwk/Documents/grid-final-board` at `d32fc5f`, `/Users/jwk/Documents/grid-final-board-bundle-5` at `3aabf08` (the proposals).
@@ -242,8 +242,8 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 317 — The pulling window, beside the path and in the task window
 
 ### Current state
-- Status: In Progress
-- Next: the Finish review's findings (it runs), then the Checkpoint and the prepared window; the full gate passed on `d305ca7f`
+- Status: Implemented, awaiting acceptance
+- Next: Task 317 acceptance; the window is prepared at `http://localhost:3000/grid/467da568-82d8-4f3d-aeae-1e472a85603a` (1920×960, a guest of its own, the window open for 이사 moved to tomorrow, no forced state); the other states at `http://localhost:3000/dev/parts/overlays`, "Pulling window"
 - Open: none
 
 ### Log
@@ -273,3 +273,15 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Review (stage 1): 4 fix now, all fixed: a task's list had a shape that its save refuses (medium); on a day of 25 hours a pulled date could be refused; the chain of a save that both extends and pulls, and five other guards, had no test. Trashed and archived rows are now left out here too. Left (low): two quick taps on neighbouring rows of a list that closes, such as the launcher's, can lose the second, to be tried in touch emulation; a pen keeps the mouse's distance; a task's later date on its way can be refused when its project moves earlier meanwhile (older).
 - Review (stage 2): 3 fix now (medium), all fixed: the question came over a card's menu that the same press opened, and the keys went to the menu; the task window listed a step that this press had just finished; guards that the replaced test file held had no test (each was taken away once, and a test fails now). Of the notes fixed: the task's own date as it is after the first question, the tooltip's warning. Left (low): `⌘K` with a typed time in the task window brings the question, not the launcher; a row can say the same minute twice when its stored time has seconds (seeded items only); the store's option `conflictDialog` has no caller left.
 - Decision by the session: a menu opened by the press that ended a typed time counts as another window beside the path (saved without a question); in the task window the question comes and the menu closes.
+- Review (Finish): 3 fix now, all fixed: a typed time was saved without its question when the chip was pressed twice (medium, from the fix after stage 2); `⌘K` beside the path brought the question, not the launcher; an old sentence in DESIGN_TOKENS. Notes fixed: a question in the middle of a drag, an older date read after a typed time, the option `conflictDialog` removed, token rows.
+- Review (fixes after Finish): nothing to fix now; its notes on SPEC and the token row are taken.
+- The gate once failed in 4 tests by their time limit while a review and a browser ran beside it (two of the watched `hierarchy-explorer.test.tsx`; new: `grid-view-refused-drop.test.tsx` "lets a bit be dragged again…", `triage-workspace.test.tsx` "keeps the workspace mounted and focus off BODY…"); alone, and in the full run after it, all pass.
+
+### Checkpoint
+- Changed: the pulling window (`pull-window.tsx`, `pull-deadlines.ts`, `pull-words.ts`), the deadline beside the path, the task window's date, the store's order of writes, `press.ts`, how a failed deadline is told (`deadline-failure.ts`), copy, tokens, catalog, SPEC, DESIGN_TOKENS, `Issues_Deferred.md`.
+- Verified: the app-lane gate (5614 tests). In the browser: the acceptance's lines beside the path and in the task window; 37 rows at 1024×640 and 1024×768; a task finished elsewhere meanwhile; a slow and a lost answer, written and not; Back on the production build; forced colours, reduced motion, touch emulation, English. About 35 guards taken away one by one, each caught by a test.
+- Please check: the prepared window; the icon alone after a clear; the catalog's third level, a task's steps, the same day, a long name; the new words: the English of 할일창-43 to 53, 할일창-72 (마감일 추가 / Add due date), 알림-24.
+- Decided without asking: a menu that the press opened counts as another window beside the path — undo: `isLayerDrawn` in `isElsewhere`; by touch a second tap within 32px is held back — undo: `DOUBLE_TAP_PX`; an all-day step under a task with a time takes that time (SCHEMA's rule); 모두 stays once it has come — undo: `isLong` in `pull-window.tsx`; the icon's name is in English beside the path, as that screen is.
+- Unresolved (low): `⌘K` with a typed time in the task window brings the question, not the launcher; when an earlier choice of one's own fails while the window is open, its rows no longer match and stay; a row can say the same minute twice when its stored time has seconds (seeded items only); leaving in the middle of a drag, the wait ends only with the drag; a pen keeps the mouse's distance.
+- Not checked: "a drag by keyboard, a second tab changing dates during the wait"; a real touch device and a screen reader; two quick taps on neighbouring rows of the launcher; the Calendar's drops on screen, whose code did not change.
+- Lesson: a rewritten test file dropped guards that the old one held → list what the old tests hold before replacing them, and take each guard away once. A rule that counts "any open layer" counts the asker's own → test it with its own small window open.

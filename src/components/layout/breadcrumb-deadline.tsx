@@ -15,19 +15,23 @@ import { usePressOver } from "@/hooks/use-press-over";
 import { PULL_WINDOW_COPY } from "@/lib/copy/pull-window";
 import type { PullInNode } from "@/lib/db/schema";
 import { dropReportedFailure } from "@/lib/db/write-failure";
-import { isLayerDrawn } from "@/lib/dialog-layer";
+import { isDragActive, isLayerDrawn } from "@/lib/dialog-layer";
 import { tellDeadlineFailure } from "@/lib/feedback/deadline-failure";
 import { isFocusFree, returnFocus } from "@/lib/grid-stop";
+import { isLauncherOpening } from "@/lib/launcher-open";
 import { sameDue, type Due } from "@/lib/utils/deadline-question";
 import { listPull, pullOf, type PullRow } from "@/lib/utils/pull-deadlines";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 
 /** The press that closes the small window with a typed time may lead to another Grid, where nothing is asked. */
 const LEAVE_WAIT_MS = 500;
+/** How often it looks whether a drag or the launcher's way in is over. */
+const BUSY_CHECK_MS = 50;
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** The task window, the launcher, a menu or another layer that the user has gone on to. */
-const isElsewhere = (): boolean =>
-  useQuickCaptureStore.getState().activeOverlay !== null || new URLSearchParams(window.location.search).has("bit") || isLayerDrawn();
+/** The task window, the launcher, a menu or another layer that the user has gone on to, not the chip's own small window. */
+const isElsewhere = (isChipClosed: boolean): boolean =>
+  useQuickCaptureStore.getState().activeOverlay !== null || new URLSearchParams(window.location.search).has("bit") || (isChipClosed && isLayerDrawn());
 
 type Asked = { due: PullRow["from"]; request: PullRequest; isTyped: boolean };
 
@@ -137,11 +141,13 @@ export function BreadcrumbDeadline({
       return setShown(null);
     }
     const isTyped = typed.current === due;
-    if (found.rows.length > 0 && isTyped && isChipClosed.current) {
-      await new Promise((resolve) => setTimeout(resolve, LEAVE_WAIT_MS));
+    if (found.rows.length > 0 && isTyped && (isChipClosed.current || isLauncherOpening())) {
+      await wait(LEAVE_WAIT_MS);
+      // Nor in the middle of a drag, whose `Esc` or release would be the question's too.
+      while (isDragActive() || isLauncherOpening()) await wait(BUSY_CHECK_MS);
       if (lastChoice.current !== mine) return;
       // Gone on to another window, where the question would lie over it.
-      if (isElsewhere()) return send(due, null);
+      if (isElsewhere(isChipClosed.current)) return send(due, null);
       found = await find();
       if (found === null) return;
     }

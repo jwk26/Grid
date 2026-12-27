@@ -37,7 +37,7 @@ import { useBitDetail } from "@/hooks/use-bit-detail";
 import { useDeadlineQuestion } from "@/hooks/use-deadline-question";
 import { useHoldFocus } from "@/hooks/use-hold-focus";
 import { bitDetailPopupVariants } from "@/lib/animations/layout";
-import type { Bit, Node } from "@/types";
+import type { Bit, Chunk, Node } from "@/types";
 import { PendingLoader } from "@/components/feedback/pending-loader";
 import { usePressOver } from "@/hooks/use-press-over";
 import { useOpening } from "@/hooks/use-opening";
@@ -344,12 +344,12 @@ export function BitDetailPopup() {
   }
 
   /** The steps that would be later than the new date are asked about, once; then it is saved. */
-  function askSteps(choice: DueChoice, agreement: Agreement | null, steps = chunks) {
+  function askSteps(choice: DueChoice, agreement: Agreement | null, now?: Chunk[]) {
     const { target, due, pulled } = choice;
-    // As it is now: another tab can have moved it while the question about the project was open.
-    const { deadline, deadlineAllDay } = bit?.id === target.id ? bit : target;
+    // As it is now: another tab can have moved it while the question about the project was open. With `now` it was just read.
+    const { deadline, deadlineAllDay } = now === undefined && bit?.id === target.id ? bit : target;
     const before: Due = { deadline, deadlineAllDay };
-    const rows = pulled === undefined ? listPull({ table: "bits", id: target.id }, { before, due, rows: { nodes: [], bits: [], chunks: steps } }) : [];
+    const rows = pulled === undefined ? listPull({ table: "bits", id: target.id }, { before, due, rows: { nodes: [], bits: [], chunks: now ?? chunks } }) : [];
     if (rows.length === 0 || due.deadline === null) return void saveDue(choice, agreement);
     setMenuOpen(false);
     setPullAsked({ choice, agreement, request: { title: target.title, before, due: { deadline: due.deadline, deadlineAllDay: due.deadlineAllDay }, rows } });
@@ -377,10 +377,10 @@ export function BitDetailPopup() {
   if (!isOpen || unavailable) return null;
 
   /** A finished choice. One later than the project's is asked about before anything is sent. */
-  function choose(target: Bit, due: Due, { project, steps } = { project: parentNode, steps: chunks }) {
+  function choose(target: Bit, due: Due, now?: { project: Node | null; steps: Chunk[] }) {
     question.close();
     setPullAsked(null);
-    if (!isLaterThanParent(due, project)) return askSteps({ target, due }, null, steps);
+    if (!isLaterThanParent(due, now ? now.project : parentNode)) return askSteps({ target, due }, null, now?.steps);
     // A menu that the same press opened would keep the keys.
     setMenuOpen(false);
     question.ask({ target, due });
