@@ -517,3 +517,120 @@ describe("while it is open", () => {
     expect(args()[0].p_changes).toEqual({ title: "이사 2" });
   });
 });
+
+describe("opened again while an earlier save of it is on its way", () => {
+  /** 이사 was sent to a week from now with everything inside; the window is open again on what that shows. */
+  const reopen = async () => {
+    await openEdit("node", ITEM);
+    await pick(WEEK);
+    await answer("함께 조정");
+    await save();
+    await escape();
+    expect(dialog()).toBeNull();
+    await openEdit("node", ITEM);
+    await pick(TODAY);
+    expect(rows()).toHaveLength(3);
+  };
+  const refuseFirst = async () => {
+    refuse();
+    await reply();
+    server.refusal.current = null;
+  };
+  it("asks again with the true dates when that save is refused after the answer", async () => {
+    await reopen();
+    await answer("함께 조정");
+    await refuseFirst();
+    await save();
+    expect(isPull()).toBe(true);
+    expect(within(question()).getByRole("checkbox", { name: /^짐 싸기/ })).toHaveTextContent(String(new Date(at(13)).getDate()));
+    await answer("함께 조정");
+    expect(args()[1]).toMatchObject({ p_changes: due(0), p_pull: { nodes: [{ id: SUB }], bits: [{ id: TASK }], chunks: [{ id: STEP }] } });
+  });
+  it("asks again at once when it is refused while the question is open", async () => {
+    await reopen();
+    await uncheck(/^짐 싸기/);
+    await refuseFirst();
+    expect(isPull()).toBe(true);
+    await answer("함께 조정");
+    await save();
+    expect(args()[1]).toMatchObject({ p_changes: due(0), p_pull: { nodes: [{ id: SUB }], bits: [{ id: TASK }] } });
+  });
+});
+
+describe("with a new project or a colour in the same save", () => {
+  beforeEach(async () => {
+    project(OTHER, { ...due(20), title: "여행" });
+    await act(() => server.snapshot.refetch());
+    await wait();
+  });
+  const parentTo = async (name: RegExp) => {
+    await press(screen.getByRole("button", { name: "변경" }));
+    await press(screen.getAllByRole("option", { name })[0]);
+  };
+  it("sends the move, the date and the steps in one request", async () => {
+    await openEdit("bit", TASK);
+    await pick(WEEK);
+    await answer("함께 조정");
+    await parentTo(/^여행/);
+    await save();
+    expect(args()).toMatchObject([{ p_changes: { parent_id: OTHER, ...due(7) }, p_pull: { chunks: [{ id: STEP }] } }]);
+  });
+  it("sends a colour with what is pulled", async () => {
+    await openEdit("node", ITEM);
+    await press(screen.getByRole("radio", { name: "색 4" }));
+    await pick(WEEK);
+    await answer("함께 조정");
+    await save();
+    expect(args()[0].p_changes).toHaveProperty("color");
+    expect(args()[0].p_pull).toMatchObject({ bits: [{ id: TASK }] });
+  });
+  it("keeps the yes about a project chosen after the date when a time is given up at 저장", async () => {
+    await elsewhere("nodes", OTHER, due(2));
+    await elsewhere("chunks", STEP, { time: at(7, 14), time_all_day: false });
+    await openEdit("bit", TASK);
+    await pick(WEEK);
+    expect(question()).toBeNull();
+    await parentTo(/^여행/);
+    await answer("함께 조정");
+    await typeHour("10");
+    await save();
+    expect(isPull()).toBe(true);
+    await escape();
+    await save();
+    expect(question()).toBeNull();
+    expect(args()).toMatchObject([{ p_changes: { parent_id: OTHER, ...due(7) }, p_extend_parent: true }]);
+  });
+  it("leaves a project chosen by the press that closed the time window when the time is given up", async () => {
+    await elsewhere("bits", TASK, due(12, 15));
+    await elsewhere("chunks", STEP, { time: at(12, 14), time_all_day: false });
+    await openEdit("bit", TASK);
+    await press(screen.getByRole("button", { name: "변경" }));
+    await typeHour("10");
+    const row = screen.getAllByRole("option", { name: /^여행/ })[0];
+    fireEvent.pointerDown(row);
+    await new Promise((done) => setTimeout(done, 5));
+    fireEvent.pointerUp(row);
+    fireEvent.click(row);
+    await wait(120);
+    expect(isPull()).toBe(true);
+    await escape();
+    await save();
+    expect(args()[0].p_changes).toHaveProperty("parent_id", OTHER);
+    expect(args()[0].p_changes).not.toHaveProperty("deadline");
+  });
+});
+
+it("a save that waits for what is inside is given up when the window is left", async () => {
+  let go!: () => void;
+  reading.hold = new Promise((resolve) => (go = resolve));
+  await elsewhere("nodes", SUB, due(-1));
+  await elsewhere("bits", TASK, due(-1));
+  await openEdit("node", ITEM);
+  await pick(TODAY);
+  await save();
+  await escape();
+  expect(question()).toHaveAccessibleName("바꾼 내용을 버릴까요?");
+  await act(async () => go());
+  await wait();
+  expect(args()).toEqual([]);
+});

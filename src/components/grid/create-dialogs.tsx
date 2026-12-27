@@ -13,7 +13,6 @@ import { DeadlineQuestion } from "@/components/ui/deadline-question";
 import { useCreateItem } from "@/hooks/use-create-item";
 import { useEditItem } from "@/hooks/use-edit-item";
 import { useEditedItem } from "@/hooks/use-edited-item";
-import { useInside } from "@/hooks/use-inside";
 import { isNodeAvailable, useRoutedNode, type RoutedNode } from "@/hooks/use-node";
 import { useLeaveWindow } from "@/hooks/use-leave-window";
 import { useOpening } from "@/hooks/use-opening";
@@ -56,17 +55,21 @@ const TOGETHER_MS = 1000;
 /** What was answered: about what is later inside, and about the parent's deadline. */
 type Answers = { answer: PullAnswer | null; agreement: Agreement | null };
 /** What a choice changes, as it stood before. */
-type Chosen = Pick<ItemForm, "deadline" | "deadlineAllDay" | "parentId" | "isParentChosen"> & Answers;
+type Chosen = Pick<ItemForm, "deadline" | "deadlineAllDay"> & Partial<Pick<ItemForm, "parentId" | "isParentChosen">> & Answers;
 /** A date with its answers, and what `×` brings back. */
 type Finished = { due: Due } & Answers;
 /** Why it is asked: a choice, which 취소 takes back, or a save, which 함께 조정 goes on with. */
 type Question = (
-  | { by: "choice"; before: Chosen; /** Of a parent, not of a date. */ isParent: boolean }
+  | { by: "choice"; before: Chosen; /** Of a parent, not of a date. */ isParent: boolean; /** The same press finished a time: it is judged next, with what stood before it. */ time?: Chosen }
   | { by: "save"; values: ItemValues; parentId: string | null; /** Refused: the parent's new date may still be on its way. */ isAwaited: boolean }
 ) & {
   /** The parent's part is over, and what is later inside is asked about. `back`: what a save's `×` brings back. */
   pull?: { request: PullRequest; back: Finished };
 };
+
+/** What is judged once a parent is chosen or taken back. */
+const timeAfter = (question: Question | null): Question | null =>
+  question?.by === "choice" && question.time !== undefined ? { by: "choice", before: question.time, isParent: false } : null;
 
 const hasRows = (answer: PullAnswer | null): boolean => answer !== null && answer.rows.length > 0;
 
@@ -84,15 +87,33 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
   const [start, setStart] = useState(typed);
   const edited = useEditedItem(edit ?? null);
   const item = edited?.item ?? null;
-  const inside = useInside(edit ?? null);
+  const inside = edited?.inside ?? null;
   const form = item === null ? typed : followItem(typed, item);
   const changes = item === null ? null : changesOf(form, start, item);
   const [isSaving, setSaving] = useState(false);
+  const [question, setQuestion] = useState<Question | null>(null);
+  const [agreement, setAgreement] = useState<Agreement | null>(null);
+  /** The answer about what is later inside, kept until 저장. It is for its own date alone. */
+  const [answer, setAnswer] = useState<PullAnswer | null>(null);
+  /** The date that was finished last, with its answers. */
+  const [finished, setFinished] = useState<Finished>(() => ({ due: { deadline: typed.deadline, deadlineAllDay: typed.deadlineAllDay }, answer: null, agreement: null }));
+  /** A save pressed before what is inside was read. */
+  const [waiting, setWaiting] = useState<{ values: ItemValues; parentId: string | null } | null>(null);
   /** The item as it was read last, but for what this window's own save shows of it. */
   const [seen, setSeen] = useState(item);
   if (item !== null && seen !== null && seen !== item && !isSaving) {
     setSeen(item);
     setStart((before) => followStart(before, seen, item));
+    // An earlier save was refused after all: what was listed showed dates that it never made. It is asked anew.
+    if (item.version === seen.version && !sameDue(item, seen)) {
+      setAnswer(null);
+      setFinished((last) => ({ ...last, answer: null }));
+      if (question?.by === "choice") setQuestion({ ...question, pull: undefined, before: { ...question.before, answer: null } });
+      else if (question?.pull !== undefined) {
+        setQuestion(null);
+        setWaiting({ values: question.values, parentId: question.parentId });
+      }
+    }
   }
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   /** Told once in this window: the item may be there, so a later refusal is not told as one. */
@@ -119,8 +140,6 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
           : "stay";
   if (fate === "no-parent") setForm({ ...form, parentId: null });
 
-  /** The answer about what is later inside, kept until 저장. It is for its own date alone. */
-  const [answer, setAnswer] = useState<PullAnswer | null>(null);
   const standing = answer !== null && sameDue(answer.due, form) ? answer : null;
 
   /** What an unsettled save sent: once the item holds it, it was saved after all. */
@@ -131,7 +150,10 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
   if (item !== null && unknown !== null && !isSaving && holdsChanges(item, unknown.sent) && isPulled(unknown.answer)) {
     const { sent } = unknown;
     setUnknown(null);
-    if (answer === unknown.answer) setAnswer(null);
+    if (answer === unknown.answer) {
+      setAnswer(null);
+      setFinished((last) => ({ ...last, answer: null }));
+    }
     setStart((before) => ({ ...before, ...sent }));
     if (sent.parentId !== undefined) {
       setMoveUntold(true);
@@ -160,10 +182,6 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
   const isOpen = isAsked && (!isPageNew || isKept) && fate !== "close";
 
   // The question about the parent's deadline reads the dates as they are now; a chosen parent is read first.
-  const [question, setQuestion] = useState<Question | null>(null);
-  const [agreement, setAgreement] = useState<Agreement | null>(null);
-  /** The date that was finished last, with its answers. */
-  const [finished, setFinished] = useState<Finished>(() => ({ due: { deadline: typed.deadline, deadlineAllDay: typed.deadlineAllDay }, answer: null, agreement: null }));
   // An edit asks only when its date or its parent changes here, and a date left alone is the item's as it is now.
   const canBeLater = changes === null || changes.deadline !== undefined || changes.parentId !== undefined;
   const due = item !== null && changes?.deadline === undefined ? item : form;
@@ -187,8 +205,9 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
     const pull = question.isParent ? null : askInside();
     const kept = afterChoice(due, target, agreement);
     setAgreement(kept);
-    setQuestion(pull === null ? null : { ...question, pull });
-    if (pull === null && !question.isParent) {
+    setQuestion(pull === null ? timeAfter(question) : { ...question, pull });
+    if (question.isParent) setFinished((last) => ({ ...last, agreement: kept }));
+    else if (pull === null) {
       // Another date ends an answer for good.
       if (answer !== standing) setAnswer(standing);
       setFinished({ due: { deadline: form.deadline, deadlineAllDay: form.deadlineAllDay }, answer: standing, agreement: kept });
@@ -234,7 +253,7 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
     if (isMoved && isFocusFree()) focusAddButton();
   }
   const windowRef = useRef<HTMLDivElement>(null);
-  const leaving = useLeaveWindow({ isOpen, windowRef, hasToLose: () => !isSending.current && (isDue ? canLoseWithout() : canLose), close: finish, giveBack, onAsked: () => isDue && takeBack() });
+  const leaving = useLeaveWindow({ isOpen, windowRef, hasToLose: () => !isSending.current && (isDue ? canLoseWithout() : canLose), close: finish, giveBack, onAsked: () => (setWaiting(null), isDue && takeBack()) });
   // One question at a time: one about a deadline waits until the user stays.
   const isAsking = isDue && !leaving.isAsking;
   // Nobody answers it unseen: the user may still be typing.
@@ -300,7 +319,7 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
   }
   function takeBack() {
     const back = beforeQuestion();
-    setQuestion(null);
+    setQuestion(timeAfter(question));
     setRefusal(null);
     if (back === null) return;
     setForm((now) => ({ ...now, ...back.fields }));
@@ -328,14 +347,17 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
     void submit(question.values, question.parentId, agreement, given);
   }
 
-  /** A save pressed before what is inside was read. */
-  const [waiting, setWaiting] = useState<{ values: ItemValues; parentId: string | null } | null>(null);
   const goOn = useEffectEvent(({ values, parentId }: NonNullable<typeof waiting>) => {
     setWaiting(null);
     void submit(values, parentId);
   });
   useEffect(() => {
-    if (waiting !== null && inside !== null) goOn(waiting);
+    if (waiting === null || inside === null) return;
+    let isLeft = false;
+    void Promise.resolve().then(() => !isLeft && goOn(waiting));
+    return () => {
+      isLeft = true;
+    };
   }, [waiting, inside]);
 
   async function submit(values: ItemValues, parentId: string | null, agreed = agreement, given = standing) {
@@ -410,13 +432,17 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
         onTimeDone={(before) => {
           if (sameDue(before, form)) return;
           const old = { deadline: before.deadline, deadlineAllDay: before.deadlineAllDay };
-          // 만들기 may have asked already; a date pressed over the open time takes the time back with it.
+          // The press that closed it may have chosen a parent, which stays. 만들기 may have asked already; a date pressed over the open time takes the time back with it.
           setQuestion((now) => {
-            if (now === null) return { by: "choice", before: { ...old, parentId: form.parentId, isParentChosen: form.isParentChosen, answer, agreement }, isParent: false };
-            return now.by === "choice" && !now.isParent ? { ...now, before: { ...now.before, ...old } } : now;
+            if (now === null) return { by: "choice", before: { ...old, answer, agreement }, isParent: false };
+            if (now.by !== "choice") return now;
+            return now.isParent ? { ...now, time: { ...old, answer, agreement } } : { ...now, before: { ...now.before, ...old } };
           });
         }}
-        onLeave={leaving.leave}
+        onLeave={() => {
+          setWaiting(null);
+          leaving.leave();
+        }}
         onSubmit={submit}
         refusal={isAsking ? null : (refusal?.text ?? null)}
         target={isSaving ? (target ?? sentTo) : target}

@@ -296,7 +296,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: the reviews of stages 1 and 2 and their fixes, then stage 3 (browser, documents)
+- Next: the full gate, then the Finish review
 - Open: none
 
 ### Log
@@ -319,3 +319,5 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Review (work plan): 4 fix now (3 medium, 1 low to medium), all taken into the plan: the reread did not judge the project or a trashed item; `×` at 저장 could leave the date; a yes and the rows could be lost or reach another project; an old answer came back. Of the notes, all are taken into the code. Older, to look at with the toast check: a toast pressed over a question still asks 바꾼 내용을 버릴까요? with nothing left. Known limit: when another tab already gave the item the same date, the server extends no parent.
 - Review (stage 1): 2 fix now (medium, rare), both fixed: a yes could move another project's deadline when an earlier move of the task was still unanswered and then refused; a save that was still reading could write over a date chosen after its window was left. Notes fixed: the pulled date when another tab gave it already, a save that stayed silent when another device had moved the task there, the message over a refused account, a moved toast for another device's move. Left (low): the read joins one already on its way, as `moveOf`; another device moving the task between the read and the call.
 - mi-10 [Open]: the task window judges the project of a date from what it shows, so a yes there can move another project's deadline when an earlier move of that task is still unanswered and then refused (medium, rare, older; found by the stage 1 review, by reading) — cause: `saveDue` in `bit-detail-popup.tsx` names no project — fix: name the judged project, as `use-edit-item.ts` does now. Not done: outside this task; proposed for the phase close or its deferral, the user decides.
+- Review (stage 2): 3 fix now, all fixed: after a refused earlier save the answer pulled nothing and said nothing (medium, rare); `Esc` took back a project chosen by the press that closed the time window (medium to low); a yes about a project was lost with a time given up at 저장 (low to medium). Notes fixed: a waiting save under 버릴까요?, an ended answer that came back, a time that asked only at 저장, the missing tests. Left (low, very unlikely): 저장 does nothing, once, when another device gives the task the same date and moves it to an earlier project.
+- Every new guard was taken away once (36), each caught by a test.
