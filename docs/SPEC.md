@@ -1084,7 +1084,7 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   reads the account again first. When the task is by then in another project that is due earlier than the date, nothing is
   sent and the question comes again for that one, or a toast tells it when the window is closed, another question
   is open or the task is becoming a project. When the account cannot be read, or the task is gone, nothing is sent and a toast tells it.
-  The chosen date shows meanwhile. A newer date sent before the read is over, the stored date chosen again, a change of
+  The chosen date shows in the window meanwhile. A newer date sent before the read is over, the stored date chosen again, a change of
   the date after the window was closed, or Trash from this window ends that save; a time saved as the window closes, and
   a promotion, wait for it.
 - **A step's date and time** (user, 2026-11-26 and 2026-12-25; proposal

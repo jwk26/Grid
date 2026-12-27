@@ -350,9 +350,9 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 334 — A yes in the task window moves the agreed project alone
 
 ### Current state
-- Status: In Progress
-- Next: Finish (the full app-lane gate, then the Finish review)
-- Open: mi-10
+- Status: Implemented, awaiting acceptance
+- Next: Task 334 acceptance
+- Open: mi-10 (closes with the acceptance), mi-11 (to fix or defer)
 
 ### Log
 - Work plan:
@@ -387,3 +387,14 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Review (work plan): 10 fix now (6 medium, 4 low to medium), nearly all about what happens while a slow read is open; 9 taken into the plan, the tenth (a step's date during the read) is its first known limit, since the task leaves that file out. Notes taken: the test's session, the menu closed before the question, SPEC Saving. Left (low): Trash from the card after the window closed still brings the failure toast; Undo of a Trash during the read brings the old date back; the offline toast is in the device language here, in English for the window's other dates.
 - Decision: go-ahead on the work plan, its first known limit accepted (user, 2026-12-28). The user is away; the session goes on by itself after the usage limit resets at 02:50.
 - Review (stage 1): 2 fix now, both fixed: a promotion that waited for the save went out after the account was left (medium, very rare); a promotion from the card, with the window closed, did not wait and lost the agreed date (low to medium, rare). What waits is now kept by task outside the window (`src/hooks/waiting-due.ts`). Notes fixed: two tasks that wait at once, the typed time in the window opened again, SPEC on a promotion, the missing tests. Left (low): a time typed right after the yes asks about the project again until the first save lands (it did before, now a little longer); a promotion goes on when its save sent nothing, which its toast tells; a reload during the read loses the save, as in the edit window.
+- mi-11 [Open]: quick writes during the read can drop the agreed date (low to medium, rare, from this task): on a slow line about five writes in a row, such as presses of the priority or ticked steps, make the read count as failed; both dates go back and the toast tells it — cause: `refetch` in `snapshot-store.ts` throws a read away when a write settles during it, five times at most — fix: in that read, which every screen uses, not in this window. Proposed: deferred.
+- Review (Finish): nothing to fix now; 4 notes: the first is mi-11, SPEC now says where the date shows, two are left (Checkpoint).
+
+### Checkpoint
+- Changed: the task window's save (`bit-detail-popup.tsx`, `use-bit-detail-actions.ts`); what both windows share (`read-account-again.ts`); what waits, by task (`waiting-due.ts`), for which a promotion waits too (`use-promote-bit.ts`); SPEC (Deadline, The pulling window). The edit window behaves as before.
+- Verified: the app-lane gate (5717 tests; a first run in three parts at once failed from its load, and the full run after it passed). In the browser, with a second device imitated by requests: the acceptance; a slow read with a newer date, with the window closed and with a promotion; the focus after the question that comes again and after its answer; the edit window. Each guard was taken away once, each caught by a test.
+- Please check: nothing new to see. If wanted: a date later than the project's in a task window, 함께 조정.
+- Decided without asking: when a yes cannot be asked anew (the window closed, another question open, the task becoming a project) a toast tells it — undo: `canAsk` in `saveDue`.
+- Unresolved: mi-11. A step given a date during a slow read can be refused with its line (accepted, user, 2026-12-28). Low: the card shows the old date until the read is over; a typed time does not show in the window opened again during the read; the question that comes again interrupts a title being typed, which is saved; a time typed right after the yes asks about the project again until the first save lands; a promotion goes on when its save sent nothing; a reload during the read loses the save.
+- Not checked: offline, a failed read and an account that was left on screen (tests only); the steps' question with a slow read on screen (tests only); a real second device; Safari, Firefox, a screen reader; `pnpm test:db` and `pnpm check:edge`, which the close runs.
+- Lesson: the test suite split into parts that run at once overloads the machine and fails by its time limits → run it once, whole.
