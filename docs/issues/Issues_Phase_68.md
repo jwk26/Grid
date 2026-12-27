@@ -202,7 +202,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 322 acceptance. The prepared window (1920×960, no forced state): Home of a new guest at http://localhost:3100/ with the task window of 홈페이지 문구 쓰기 (사이트 개편) open
+- Next: Task 322 acceptance. The prepared window (1920×960, no forced state): http://localhost:3100/grid/f26f0d6e-2b25-4a2d-b936-7e4ae58e68c3?bit=c1f78110-7252-4851-9561-d1cdc3e887f9, 홈페이지 문구 쓰기 of 사이트 개편
 - Open: MI-4 (fixed in stage 1, closed by the user)
 
 ### Log
