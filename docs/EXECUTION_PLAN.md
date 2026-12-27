@@ -1858,7 +1858,7 @@ with the drawing of the cards.
 
 **Commit message:** `feat(deadline): one date button with suggested dates and times`.
 
-### Task 316: [ ] The window's deadline question, and a step's date
+### Task 316: [x] The window's deadline question, and a step's date
 
 **Files and actions:**
 - `bit-detail-popup.tsx` and tests: a date or a finished time later than the parent's asks with the deadline question of
