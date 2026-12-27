@@ -97,7 +97,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 321 acceptance (no window is prepared yet: the dev server is stopped and the hold file let go)
+- Next: Task 321 acceptance, and yes or no to colours on the Grid's cards. The window is prepared (2026-12-27): `http://localhost:3068/grid/93c20e52-662a-4e92-95a5-4290ac10db8c?bit=6ddcaa5f-527b-4022-b61a-055d8110d0f2`, viewport 1920×960, no forced state; the drawing at `http://127.0.0.1:8278/index.html`; the hold file is taken until the answer
 - Open: mi-4, mi-5, mi-6, mi-7, mi-8
 
 ### Log
