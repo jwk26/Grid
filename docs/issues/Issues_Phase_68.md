@@ -29,6 +29,11 @@ Unattended run (user, 2026-12-27): Task 320, then 321 (this ledger holds the cho
 | 321 | After the path's question the focus goes to what had it, else the chip; after a clear it stays in the small window (changed in Task 317) | — | `giveFocusBack` there |
 | 321 | Colours on the Grid's cards: no (user, 2026-12-27) | — | — |
 
+Unattended run (user, 2026-12-27): Task 318
+
+| Task | Choice | Where to see it | Undo |
+|---|---|---|---|
+
 Drift check (2026-12-26, `origin/main` `fdcc5e3f`): the main files, hooks, store options, copy rows, seed items and board scenes that the tasks name exist, and the code behaves as the plan describes where it was read. Two plan fixes (user, 2026-12-26): Task 317 and the register name `date-first-deadline-picker.tsx`, whose older form writes a time at each digit and opens on today's month; "Next Numbers" counts Phase 67 (187 tasks, 37 archives). The board checkouts are clean: `/Users/jwk/Documents/grid-final-board` at `d32fc5f`, `/Users/jwk/Documents/grid-final-board-bundle-5` at `3aabf08` (the proposals).
 Local config: `.env.local` copied from the integration worktree (values not printed). Against `.env.local.example` it lacks `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, both optional, as in the integration worktree.
 
@@ -286,3 +291,29 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Unresolved (low): `⌘K` with a typed time in the task window brings the question, not the launcher; when an earlier choice of one's own fails while the window is open, its rows no longer match and stay; a row can say the same minute twice when its stored time has seconds (seeded items only); leaving in the middle of a drag, the wait ends only with the drag; a pen keeps the mouse's distance.
 - Not checked: "a drag by keyboard, a second tab changing dates during the wait"; a real touch device and a screen reader; two quick taps on neighbouring rows of the launcher; the Calendar's drops on screen, whose code did not change.
 - Lesson: a rewritten test file dropped guards that the old one held → list what the old tests hold before replacing them, and take each guard away once. A rule that counts "any open layer" counts the asker's own → test it with its own small window open.
+
+## Task 318 — The pulling window in the edit windows
+
+### Current state
+- Status: In Progress
+- Next: stage 1 (rows, save, mi-21), failing tests first
+- Open: none
+
+### Log
+- Work plan:
+  - **Rows** (new `use-inside.ts`): a live read of the edited item and what is inside it, for a project and a task. A create reads none. A press that comes before the first read waits for it.
+  - **The questions** (`create-dialogs.tsx`): of a finished date or time, the parent's first, then `listPull` from the item's date as it is now. Both count as one for the focus, a leave and the presses behind. A parent chosen alone asks only the parent's.
+  - **The answer** is kept with its date: the rows checked, or none for the item alone. A finished choice of another date ends it, for good; digits of a time, a title, a colour or a parent do not. Something checked is a change: 저장 sends it, and a leave asks, also when another tab gave the item the same date.
+  - **Way back:** `×` and `Esc` bring back the date before this choice with its answer and agreement. It is fixed as the question opens, and a late `onTimeDone` does not change it; when the last finished date is the one asked about, it is the item's own as it is now. The parent's 취소 stays as it is.
+  - **At 저장:** a date that no answer covers is judged there: the parent's question, then this one, then that save goes on with the rows and the agreement passed in, and the parent judged again. This window stays until answered, whatever the parent does. `×` and `Esc` save nothing. A row that became late after an answer is neither asked about nor pulled.
+  - **The save** (`use-edit-item.ts`): `pullOf` runs on the rows as they are at the call. With a pull the item's date is always named. A refused or offline save keeps the answer; an unknown one ends it once the item holds what was sent and no pulled row is left as shown.
+  - **mi-21** (same file): a save that extends the parent reads the account again first (`refetch`), then judges the item, its project and the agreement as read (`mustAsk`), by the date this save writes. A later date or another project: nothing is sent and the parent's question comes again, the pull's answer kept. Gone, in Trash or in Archive: nothing is sent. Not read: nothing is sent, with the existing line or the offline toast. Sent: the item's date in the same call, never later than agreed. An account that changed meanwhile sends and tells nothing.
+  - **Documents:** SPEC Editing gets the plan's exception (the date goes along with an extension or a pull), The pulling window (저장 asks about a date that asked nothing when chosen) and Closing (checked rows can be lost); `Issues_Deferred.md`. No new copy, look, SQL or `DataStore` method.
+  - **Stages.**
+    1. Rows, save, mi-21; failing tests first, through the real store and `pull-server-test-utils.ts`; `expert`, high. User looks at or decides: none.
+    2. The questions in the window; failing tests first; `expert`, high. User looks at or decides: none.
+    3. Browser checks, documents. User looks at or decides, at Finish: the window over 프로젝트 수정 and 할 일 수정.
+  - **Verify:** the plan's list. Each guard taken away once. The old tests of both files stay, but `create-dialogs.edit.test.tsx` "is not looked at for the tasks inside a project…", whose rule this task reverses; the test server gets the real rule for a parent. In the browser: the acceptance's lines, on Home and in a Grid of each level; `Esc` in each layer; held keys; a toast over it; a second tab; slow and refused saves; 1024×768 and 1024×640; Hangul; forced colours, reduced motion, touch, English; the create and task windows before and after; Back on the production build. Full gate, alone; `expert`, high, at Finish.
+  - **Learnings:** React Patterns, Radix UI, Visual Verification, Accessibility, Testing.
+- Decision: go-ahead on the work plan with what its `expert` review adds, for the night; a review that changes a requirement or what the user sees stops the task (user, 2026-12-28).
+- Review (work plan): 4 fix now (3 medium, 1 low to medium), all taken into the plan: the reread did not judge the project or a trashed item; `×` at 저장 could leave the date; a yes and the rows could be lost or reach another project; an old answer came back. Of the notes, all are taken into the code. Older, to look at with the toast check: a toast pressed over a question still asks 바꾼 내용을 버릴까요? with nothing left. Known limit: when another tab already gave the item the same date, the server extends no parent.
