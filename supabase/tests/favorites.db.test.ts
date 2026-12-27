@@ -3,7 +3,7 @@ import type { Client } from "pg";
 import { beforeAll, describe, expect, it } from "vitest";
 import { assertChangeSet, type Envelope as ChangeEnvelope } from "./helpers/change-set";
 import { expectDbError, withActor } from "./helpers/db";
-import { account, addNode, authed, call, committed, race, sql, stored, type Envelope } from "./helpers/lifecycle";
+import { account, addNode, authed, call, committed, grow, pass, race, sql, stored, type Envelope } from "./helpers/lifecycle";
 import { createTestUser, type TestUser } from "./helpers/users";
 
 // set_favorite() and the nodes.favorite_order column (Task 274; SCHEMA Favorites, §Constraints,
@@ -252,24 +252,15 @@ describe("the favorite_order constraints", () => {
 });
 
 describe("what leaves favorite_order alone", () => {
-  it("Trash, restore, Archive, unarchive and update_node keep a Node's place and version rules", async () => {
+  it("update_node and the restores keep a Node's place, and update_node does not accept the key", async () => {
     await withActor(A(), async (db, owner) => {
       const [a, b] = await four(db, owner);
       await fav(db, a, 0);
       await fav(db, b, 1);
-      const place = async (id: string) => (await stored(db, "nodes", id)).favorite_order;
-      const sd = await call(db, "soft_delete_node", [a]);
-      expect(sd, JSON.stringify(sd)).toMatchObject({ status: "applied" });
-      expect(await place(a)).toBe(0);
-      expect((await call(db, "restore_node", [a])).status).toBe("applied");
-      expect(await place(a)).toBe(0);
-      expect((await call(db, "archive_node", [b])).status).toBe("applied");
-      expect(await place(b)).toBe(1);
-      expect((await call(db, "unarchive_node", [b])).status).toBe("applied");
-      expect(await place(b)).toBe(1);
       expect((await call(db, "update_node", [a, { title: "Renamed" }])).status).toBe("applied");
-      expect(await place(a)).toBe(0);
-      // update_node does not accept the key at all.
+      expect((await call(db, "restore_node", [a])).status).toBe("applied");
+      expect((await call(db, "unarchive_node", [b])).status).toBe("applied");
+      expect(await order(db)).toEqual([a, b]);
       await expectDbError(() => call(db, "update_node", [a, { favorite_order: 5 }]));
     });
   });
@@ -279,6 +270,53 @@ describe("what leaves favorite_order alone", () => {
       await owner(() => account(db, user.id));
       expect((await call(db, "ensure_account", [])).status).toBe("applied");
       expect(await places(db)).toEqual([]);
+    });
+  });
+});
+
+// From Phase 69 (SCHEMA Favorites, "Trash and Archive").
+describe("Trash and Archive take a Node out of the Favorites", () => {
+  it.each([["soft_delete_node", "restore_node"], ["archive_node", "unarchive_node"]])(
+    "%s clears the place of the Node and of the ones inside, in the same write, and %s does not bring it back",
+    async (send, back) => {
+      await withActor(A(), async (db, owner) => {
+        const t = await owner(async () => {
+          await account(db, user.id);
+          return grow(db, user.id, [["top", null], ["home", "top"], ["room", "home"], ["other", null]]);
+        });
+        for (const id of [t.other, t.room, t.home, t.top]) await fav(db, id, 0);
+        const before = Object.fromEntries(await Promise.all([t.home, t.room, t.top, t.other].map(async (id) => [id, await stored(db, "nodes", id)])));
+        const sent = await assertChangeSet(db, user.id, (c) => call(c, send, [t.home]) as Promise<ChangeEnvelope>);
+        expect(sent.status).toBe("applied");
+        for (const id of [t.home, t.room]) {
+          expect(await stored(db, "nodes", id)).toMatchObject({ favorite_order: null, version: Number(before[id].version) + 1 });
+        }
+        // The ones that are not sent keep their place, and the gap stays.
+        expect(await places(db)).toEqual([[t.top, 0], [t.other, 3]]);
+        expect((await stored(db, "nodes", t.top)).version).toBe(before[t.top].version);
+        expect((await call(db, back, [t.home])).status).toBe("applied");
+        expect((await stored(db, "nodes", t.home)).favorite_order).toBeNull();
+        expect((await stored(db, "nodes", t.room)).favorite_order).toBeNull();
+        // The next set_favorite() closes the gap.
+        await fav(db, t.home, 99);
+        expect(await places(db)).toEqual([[t.top, 0], [t.other, 1], [t.home, 2]]);
+      });
+    },
+  );
+
+  it("a project that stays in the Archive is not written, so a place that it still holds from before stays", async () => {
+    await withActor(A(), async (db, owner) => {
+      const t = await owner(async () => {
+        await account(db, user.id);
+        return grow(db, user.id, [["home", null], ["move", "home"]]);
+      });
+      await call(db, "archive_node", [t.move]);
+      await owner(async () => {
+        await pass(db, user.id, 60_000);
+        await sql(db, "update app.nodes set favorite_order = 0 where id = $1", [t.move]);
+      });
+      await call(db, "soft_delete_node", [t.home]);
+      expect((await stored(db, "nodes", t.move)).favorite_order).toBe(0);
     });
   });
 });
@@ -350,7 +388,9 @@ describe("concurrency (S30)", () => {
     }
   }, 60_000);
 
-  it("a call while another permanently deletes a Favorite it renumbers: no deadlock error, dense places", async () => {
+  // Since Phase 69 no function leaves a Favorite in Trash; the place is written by hand here. The race
+  // with a real trash and a real archive is in archive-stays-races.db.test.ts.
+  it("a call while another permanently deletes a Favorite it renumbers (state by hand): no deadlock error, dense places", async () => {
     for (const deleteFirst of [true, false]) {
       const { u, owner, node: n } = await committed(`fav-del-${deleteFirst}`);
       try {
@@ -370,7 +410,7 @@ describe("concurrency (S30)", () => {
     }
   }, 60_000);
 
-  it("a call on a Favorite while it is being permanently deleted is not_found", async () => {
+  it("a call on a Favorite while it is being permanently deleted (state by hand) is not_found", async () => {
     const { u, owner, node: n } = await committed("fav-gone");
     try {
       const [a, b] = [await n({ x: 0, y: 0, deletedAt: 5 }), await n({ x: 1, y: 0 })];

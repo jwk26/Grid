@@ -1248,7 +1248,7 @@ function (S31). Every function follows the SQL function checklist in
 | Account | `ensure_account()`, `delete_my_account()`; `cancel_account_deletion()` (Phase 54) | [Account preparation](#account-preparation), [Account deletion](#account-deletion) |
 | Restore | `restore_account(p_restore_id, p_expected_fingerprint)` (Phase 53), called by the backup Edge Function with the user's JWT, never by the app | [Account backup](#account-backup) |
 | Snapshot | `get_snapshot()` | [Snapshot](#snapshot) |
-| Ordinary writes | One function per `DataStore` write method that production code calls: Node and Bit create, update, soft delete, restore, hard delete, archive and unarchive; Chunk create, update and delete; Bit-to-Node promotion; `cleanup_expired_trash()`, which also records the visit (`accounts.last_visit_at`); `empty_trash()`; `set_favorite()` (Phase 56; no production caller until the sidebar phase, [Favorites](#favorites)) | [Application Hooks](#application-hooks) 1–11 and Hook 12's version rules. Last write wins: no expected version (S15) |
+| Ordinary writes | One function per `DataStore` write method that production code calls: Node and Bit create, update, soft delete, restore, the Undo of a Node's move to Trash (`undo_trash_node()`, Phase 69, [Hook 5](#5-cascade-restore)), hard delete, archive and unarchive; Chunk create, update and delete; Bit-to-Node promotion; `cleanup_expired_trash()`, which also records the visit (`accounts.last_visit_at`); `empty_trash()`; `set_favorite()` (Phase 56; no production caller until the sidebar phase, [Favorites](#favorites)) | [Application Hooks](#application-hooks) 1–11 and Hook 12's version rules. Last write wins: no expected version (S15) |
 | Inbox/Triage commands | One function per row of the [atomic command matrix](#atomic-command-matrix), plus one read-only reconcile function for each command that has a reconcile method today; `change_staged_type()` (Phase 58) has none and no production caller until the 아이디어 screen phase | [Repository Operation Contract](#repository-operation-contract) |
 
 - Names are the snake_case form of the `DataStore` method (`updateNode` →
@@ -1264,7 +1264,8 @@ function (S31). Every function follows the SQL function checklist in
   for a create and for a Node's edit), the Calendar
   answer that extends a Chunk's parent Bit (today `updateBit`, then
   `updateChunk`; Hook 2), the deadlines inside that are pulled along with an
-  earlier one (from Phase 66; Hook 2, scenario 2), and the Chunk reorder in Bit detail
+  earlier one (from Phase 66; Hook 2, scenario 2), the Undo of a Node's move to Trash (from Phase
+  69; Hook 5), and the Chunk reorder in Bit detail
   (`reorder_chunks()`; today one `updateChunk` call per Chunk).
 
 ### Inbox/Triage command functions
@@ -1372,6 +1373,8 @@ array of at most six `{x, y}` cells inside the 18×9 grid, which the function
 only validates (otherwise `rejected` with `invalid_input`) and applies in every
 Grid it places in. The client passes nothing (Task 249 stopped passing the
 top-left 3×2 block), so the parameter stays at its default with no SQL change.
+`undo_trash_node()` (Phase 69) places what it brings back as `restore_node()` does, and takes no
+reserved cells.
 Writes that take the client's cell (create, move, placement) are not affected.
 
 **Backup helpers** (Phase 52). `internal.account_fingerprint(p_user_id)`
@@ -1527,8 +1530,9 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   helpers they lock with, `internal.lock_tree()` and `internal.lock_purge()`, take
   the ids that their lock statements return, and let their first locks go before
   another try, as `update_node()` does (Phase 63 mi-1; `internal.lock_bit_and_node()`
-  keeps today's form). `internal.lock_restore()` and the tries of `restore_bit()` and
-  `unarchive_bit()` let theirs go too.
+  keeps today's form). `internal.lock_restore()`, which finds the project of a Bit itself
+  for `restore_bit()` and `unarchive_bit()`, lets its own go too, in one block with its checks: a call that
+  already waits for a row of a block inside goes on waiting for the whole transaction.
 - **Cells.** Cell writes (create, move, restore with relocation, placement,
   promotion) also take a transaction-scoped advisory
   lock per target Grid: account plus parent, with L0 as its own key; at L0,
@@ -2285,8 +2289,10 @@ later, is restored into that project in the Archive (confirmed, user, 2026-12-26
 
 - **Siblings stay.** The restore of an item inside a trashed Node brings back the trashed
   Nodes above it, each alone, and what is inside the item itself by the 5-second window
-  as before. What else those Nodes hold stays in Trash with its own `deletedAt`. Until
-  then each Node above brings its own window's members, siblings included.
+  as before. An item inside comes back only when every item between it and the restored
+  Node comes back too or is not in Trash. What else those Nodes hold stays in Trash with
+  its own `deletedAt`. Until then each Node above brings its own window's members, siblings
+  included.
 - **Only as far up as needed.** The walk up starts at the item, stops at the first Node
   that is not in Trash, and does not go above a Node that was
   [archived on its own](#10-archive-cascade), since such a Node needs no parent out of
@@ -2296,6 +2302,18 @@ later, is restored into that project in the Archive (confirmed, user, 2026-12-26
 - **No cell for what goes to the Archive.** An item that is still archived after its
   restore keeps its cell and takes none, so a full Grid cannot refuse it. One that
   comes back live takes its own cell or the nearest free one, as before.
+- **The Undo of a move** (user, 2026-12-27). Example: 이사 is sent to Trash, then 집안일; the
+  Undo of 이사 brings 집안일 back alone, and `restore_node()` of a live 집안일 writes nothing.
+  So the Undo of a Node's move is a function of its own, `undo_trash_node(p_id, p_deleted_at)`,
+  called with the Node and the `deletedAt` that the move gave it. In one transaction it
+  brings back everything of that move that is still in Trash and still inside the Node, whether
+  the Node is live or not, or nothing with `grid_full`: the Node as a restore does, and what is inside it when it
+  went to Trash at that time or within the 5 seconds before it, so that the order in which
+  several Undos are pressed does not matter. A Node, or an item inside it, that was sent to Trash
+  again later stays there with what it holds; for the Node itself that is `applied` with no
+  write. Each Node that gets something back and did not come back itself gets `mtime`. A
+  system Node is `invalid_target`, no time or one below 0 is `invalid_input`; the other refusals are those of
+  `restore_node()`. The Undo of a Bit stays `restore_bit()`.
 
 ### 6. Cascade Hard-Delete (Permanent)
 
@@ -2452,12 +2470,15 @@ When a **Bit** is restored:
 - **Cell.** A Node goes back to its own cell when that is free, otherwise to the first free
   cell of its Grid's left half in reading order, then of the right half; with none,
   `grid_full` and nothing is written. A Bit keeps the nearest free cell: the left half is
-  the Nodes' half.
+  the Nodes' half. Nodes are placed before Bits, from the top down, by row then column; of
+  two archived items that share a cell, the first takes it.
 - **The walk up** starts at the item and takes the archived Nodes above it up to and
   including the first one that was [archived on its own](#10-archive-cascade); it never
   takes one that is in Trash. So what was archived together with a Node still brings that
   Node and its window's members out with it, as before, and a Node archived on its own
   leaves an archived Node above it in the Archive (until then that one came out too).
+  Each Node of the walk brings the members of its own window, also when it came back
+  with the one above it.
 - **To Home:** when the parent of the topmost Node of the walk is in the Archive or in
   Trash, that Node goes to Home, to the first free cell of its left half whatever its own
   cell was, with `parentId` null, level 0 and the Nodes below it one level under their own

@@ -20,6 +20,8 @@ export const URGENCY_SOON_DAYS = 3;
 
 // Trash retention
 export const TRASH_RETENTION_DAYS = 30;
+// What went to Trash this shortly before its project comes back with the project (SCHEMA Hook 5).
+export const RESTORE_WINDOW_MS = 5000;
 
 // Inbox badge thresholds
 export const INBOX_BADGE_WARM_THRESHOLD = 8;

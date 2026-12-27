@@ -234,6 +234,16 @@ export const FUNCTION_CASES: Record<string, FunctionCases> = {
       title: "before + changes equals after for trash, restore, no-ops and rejections",
     },
   },
+  undo_trash_node: {
+    crossAccount: {
+      file: "undo-trash.db.test.ts",
+      title: "leaves another account's rows untouched and sees nothing of them",
+    },
+    changeSet: {
+      file: "undo-trash.db.test.ts",
+      title: "before + changes equals after for a whole move, what is left of one, no-ops and rejections",
+    },
+  },
   archive_node: {
     crossAccount: {
       file: "archive-writes.db.test.ts",

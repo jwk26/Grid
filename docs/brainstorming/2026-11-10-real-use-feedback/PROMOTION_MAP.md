@@ -442,7 +442,8 @@ tasks).
      once, counted first.
   2. Coming back: a project archived on its own to Home, alone, when the project above is in
      Trash or in the Archive; from the Archive, the left half's first free cell; from Trash,
-     no siblings; no cell for what goes to the Archive.
+     no siblings; no cell for what goes to the Archive. The Undo of a project's move to Trash
+     is a function of its own, with two sentences for its toast (user, 2026-12-27).
 - **Waits for** Phase 67's close (the one local database, not the code) and runs beside Phase
   68. No scene and no screen change; phases 8 and 9 draw what it makes possible.
 - **Not in it:** Bit-only archive (N13).
@@ -681,6 +682,14 @@ mi-11 and mi-14, and the cards' or the move questions' part of Phase 57 mi-4 and
 | The Calendar's dot in forced colours, and its faint amber (Task 310) | 6 |
 | Phase 67 mi-13 | the phase that next works on the toasts |
 
+Added 2026-12-27 (the Phase 69 close). Closed there: Phase 63 mi-1 for `internal.lock_tree()`
+and `internal.lock_purge()`; `internal.lock_bit_and_node()` waits on.
+
+| Row | Phase |
+|---|---|
+| Phase 69 mi-1 (a), mi-3, mi-5, mi-6 | 8 |
+| Phase 69 mi-1 (b), mi-2 | 9 |
+
 ## 7. Open decisions, by the phase that settles them
 
 | Phase | Open (06 §7 numbers where they exist) |
@@ -809,3 +818,4 @@ mi-11 and mi-14, and the cards' or the move questions' part of Phase 57 mi-4 and
   (`docs/reviews/phase-69-flow-review.md`). Approved (user), with each project's own 30 days in
   Trash and a task that brings its project alone to Home.
 - 2026-12-26 — Phase 67 closed. No scene moved. Its deferred rows are in §6.
+- 2026-12-27 — Phase 69 closed, before Phase 68. No scene moved. Its deferred rows are in §6.

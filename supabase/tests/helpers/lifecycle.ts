@@ -63,6 +63,35 @@ export async function sql(db: Client, text: string, params: unknown[] = []): Pro
   }
 }
 
+// A tree by names (Phase 69): each line is [name, the name above or null, "bit" for a Bit]. Levels
+// follow from the tree; each item gets a cell of its own.
+export type Plan = readonly (readonly [name: string, above: string | null, kind?: "bit"])[];
+export async function grow<const P extends Plan>(db: Client, userId: string, plan: P): Promise<Record<P[number][0], string>> {
+  const ids: Record<string, string> = {};
+  const levels: Record<string, number> = {};
+  for (const [n, [name, above, kind]] of plan.entries()) {
+    const place = { x: (n + 1) % 18, y: 1 + Math.floor(n / 18), mtime: 1 };
+    if (kind === "bit") ids[name] = await addBit(db, userId, { ...place, title: name, parentId: ids[above!] });
+    else {
+      levels[name] = above === null ? 0 : levels[above] + 1;
+      ids[name] = await addNode(db, userId, { ...place, title: name, parentId: above === null ? null : ids[above], level: levels[name] });
+    }
+  }
+  return ids as Record<P[number][0], string>;
+}
+
+// Lets time pass for an account: every call of one test transaction shares now(), so the stored
+// lifecycle times move back instead. No version and no mtime changes.
+export async function pass(db: Client, userId: string, ms: number): Promise<void> {
+  for (const table of ["nodes", "bits"]) {
+    await db.query(
+      `update app.${table} set archived_at = archived_at - $2, deleted_at = deleted_at - $2
+        where user_id = $1 and (archived_at is not null or deleted_at is not null)`,
+      [userId, ms],
+    );
+  }
+}
+
 export const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 // ---------------------------------------------------------------------------------------------
