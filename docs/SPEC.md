@@ -1512,7 +1512,12 @@ The parent field follows a task that another tab moves until another project is 
 and choosing its own project again takes the choice back. Opened again while an earlier save is on its way, the window shows what was sent; if that save is refused before 저장 is pressed again, the other values it shows count as changed here, so 저장 sends them, and the parent field goes back to the task's own project. A date moved before those of what is inside the item is saved without a question until
 Phase 68; from then on [the pulling window](#the-pulling-window-from-phase-68) asks, for a
 project and for a task with steps, when the date is chosen, and 저장 writes the answer
-with everything else in one call. A task whose parent was changed moves: it takes a cell in
+with everything else in one call.
+The item's date goes along, though it was not changed here, with what is pulled and with a parent's deadline that is
+moved. A save that moves the parent's deadline reads the account again first, and never gives the parent a later date than
+its question showed (user, 2026-12-26; Phase 67 mi-21): when the item is later by then, or in another project, nothing is
+sent and the question comes again; when the account cannot be read, or the item is gone, nothing is sent.
+A task whose parent was changed moves: it takes a cell in
 the new Grid by Placement, in the same call as its other changes, and a toast says
 where it went, with 열기.
 
@@ -1520,7 +1525,8 @@ where it went, with 열기.
 window's part), and `Esc` closes an open
 picker, question or parent list opened by 변경 first. It asks when something that could have been
 saved would be lost: in a create a title with text in it, one filled in by the
-launcher too; in an edit any value that differs from what it was at opening. The
+launcher too; in an edit any value that differs from what it was at opening, and what was
+checked in the pulling window. The
 question says what is thrown away ([Feedback copy](#feedback-copy)) and has 취소, which
 has the focus and returns to the window, and 지우기, or 버리기 in an edit, where the item
 itself stays (user, 2026-12-24).
@@ -1585,7 +1591,9 @@ Calendar does not ask until its phase.
   저장 and lapses when the date is changed again. When 저장 or `⌘Enter` comes before the
   question could (a time whose small window that press closes), the question comes then:
   함께 조정 and {이름}만 조정 go on with that save, `×` and `Esc` take the date back and save
-  nothing. An answer with something checked is a change of its own, also when another tab
+  nothing. 저장 also asks about a date that left nothing later inside when it was chosen and does by then; `×` and
+  `Esc` bring back the item's own date there. What becomes late after an answer is neither asked about nor moved. An
+  answer with something checked is a change of its own, also when another tab
   has given the item the same date meanwhile. What another tab moved, finished or
   deleted meanwhile is left as it is. The list stays as it was when the window opened; the
   window closes when its own item is no longer available. A save that fails is told once; when a newer deadline was sent
