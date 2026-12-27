@@ -483,7 +483,7 @@ proposals"). Until a task lands, the code keeps today's behavior.
   and its rows 프로젝트 and 할 일 are dimmed with 이 프로젝트는 열 수 없어요 (상태-40; user,
   2026-11-17); and
   when the screen appears every create and confirm surface of the Grid shell
-  closes (the `+` menu, the Node and Bit create
+  closes (until Phase 70 the `+` menu, from then it stays and its two rows dim; the Node and Bit create
   dialogs however opened, from Phase 65 the create and edit window when its item
   would go into that Grid, an open item
   or empty-cell menu, from Phase 61 a quick-add field, and the move
@@ -1086,8 +1086,9 @@ The Backup button is gone: backup opens from the account window
 - **Size** (mockup DECISION "Small windows"). By the window's width the rail is 68px, 56px under
   1440 and 48px under 1152, its buttons 44, 38 and 36px. By the window's height the buttons are
   38px under 760 and 36px under 700, and the space between them shrinks; of the two the smaller
-  button counts. Nothing that can be pressed is under 24px. The longest rail (three zones, five
-  Favorites, the drawer) fits 1024×640. What stands beside the rail (the page, the path, the
+  button counts. Nothing that can be pressed is under 24px. The longest rail (three zones, the
+  drawer, and five Favorites, or four in a window under 700px) fits 1024×640. In a window too low
+  for it the rail scrolls, without a scrollbar, and the entry with the focus is always in view (user, 2026-12-27). What stands beside the rail (the page, the path, the
   toasts) follows its width from one value.
 - **The current place.** Home, a built-in page, the Calendar in either view, Trash, a Favorite and a
   row of the drawer carry the same mark and `aria-current="page"`. Inside a project that lies
@@ -1095,9 +1096,11 @@ The Backup button is gone: backup opens from the account window
   path. A closed drawer shows nothing of what is in it (user, 2026-12-25). The bar at the left edge
   and the dot on the pointer go.
 - **Keyboard.** The rail is one Tab stop, a toolbar to assistive technology: `↑` and `↓` move over
-  its entries, dotted slots and the drawer's button included, and stop at its ends. Tab enters at the entry
-  that had the focus last on this page, otherwise at the current place, otherwise at Home. The path still
-  follows Home in Tab order. `Enter` does what a click does, once for a held key.
+  its entries, dotted slots and the drawer's button included, and stop at its ends. The path follows Home, so when
+  the rail's stop is Home it comes after the rail by `Tab`, and when the stop lies below, before it. Tab enters at the entry
+  that had the focus last on this page, otherwise at the current place, otherwise at Home. When the
+  entry with the focus goes (a Favorite removed, sent away or gone in another tab), the next one in its place has it, else the one
+  above; after the drawer's last row the last Favorite shown; and when the page changes with it, the page has it. `Enter` does what a click does, once for a held key.
 - **Menus.** The three built-in entries open a menu with Open alone, the Calendar too (user,
   2026-12-26), and a Favorite the project's menu, as [Opening](#item-menus-and-grid-keyboard-from-phase-60)
   says. A menu, the drawer, the chooser and the `+` menu close when the page changes under them,
@@ -1109,7 +1112,8 @@ The Backup button is gone: backup opens from the account window
   top right and the backup at its bottom right, red for a failed run and yellow for no check in 7 days; the
   two never cover each other, and nothing on the rail moves while a backup runs. Each mark is part of its
   entry's name for assistive technology and keeps an edge in forced-colours mode.
-- **While a card is dragged** the icons stay what they are, and what takes nothing dims. For a
+- **While a card of a Grid or an item of the Calendar is dragged** the icons stay what they are, and what takes nothing dims
+  (the Ideas page's own drags get this with their phase). For a
   task that is the whole rail, for a project all but the Favorites
   ([Favorites](#favorites-from-phase-70), Dragging). There is no place to delete on the rail. A card
   let go over the rail where nothing takes it goes back to its cell and nothing is written; until
@@ -1129,7 +1133,9 @@ five: none). A new account and the demo have none.
   the Archive, so one inside a project that is just being sent goes with it at once.
 - **The drawer** opens beside its button, on a click or `Enter`: icon and title for each row, the
   current place marked, the same menu, a scroll with the cue 아래에 더 있어요 when it is long. `Esc`, a press outside
-  and a change of the page close it, and the focus goes back to the button.
+  and a change of the page close it, and the focus goes back to the button. The menu of a row opens over the open
+  drawer and gives the focus back to the row; when what it opens closes the drawer, as an edit window does, the
+  drawer's button has the focus afterwards.
 - A click or `Enter` on a Favorite opens its Grid, from the Ideas page after its leave question.
 
 **Adding and removing.**
@@ -1138,12 +1144,12 @@ five: none). A new account and the demo have none.
 - **By a dotted slot:** the pointer or the focus shows 자주 여는 프로젝트는 즐겨찾기에 고정해 두세요
   (안내-104); a press opens the chooser beside it (user, 2026-12-25), 즐겨찾기에 추가할 프로젝트
   (사이드바-32) over the launcher's search field and [parent list](#launcher-modal--not-a-route-from-phase-61) with its keys. It lists the projects of
-  every level that are no Favorites yet; one that is a Favorite is left out, and what is inside it is found by typing. Here a full Grid dims nothing. A choice adds the project and
+  every level that are no Favorites yet; one that is a Favorite is left out, and what is inside it is found by typing. The `›` shows only on a project that holds one that can be chosen. Here a full Grid dims nothing. A choice adds the project and
   closes it; `Esc`, a press outside and a change of the page only close it, and the focus goes back to the slot.
 - Both add it as the last one shown: into the next free slot, or, with all places taken, into the last
   one, whose Favorite goes to the front of the drawer.
 - **Writing** is an ordinary write ([Write feel](#write-feel) group 1): the new order shows at once, a
-  failure takes it back with its toast (알림-24 to 알림-26), a success says nothing, and there is no Undo.
+  failure takes it back with its toast (알림-25 to 알림-27), a success says nothing, and there is no Undo.
   One action is one call of `set_favorite()`, which carries a place, so the calls of one account go in turn.
 - **Trash and Archive** take a project out of the Favorites, with those inside it, in the same save; a refusal brings
   them back, an Undo or a restore does not (user, 2026-12-26).
@@ -1168,11 +1174,12 @@ edit window gives the focus back to it.
 - **A Favorite**, on every page, and a row of the open drawer. It lifts as a card does (8px with a
   mouse, a hold by touch, which opens its menu when it is let go in place). A line shows where it will stand; its own place is an empty dotted
   one, and the built-in entries dim. On the drawer's button it goes to the front of the drawer. Outside the rail
-  the words 즐겨찾기에서 제거 stand beside the pointer, and letting go there removes it. A Favorite never
+  the words 즐겨찾기에서 제거 stand beside the pointer, and letting go there removes it. Let go on the rail outside the Favorites, on 휴지통 too, it goes back to its place: nothing is
+  removed and nothing is trashed (user, 2026-12-27). A Favorite never
   moves its project: no cell, card or segment of the path takes it.
 - **By keyboard** (user, 2026-12-25): `Space` lifts a Favorite, `↑` and `↓` move it one place and
   stop at the ends, `Space` drops it, `Esc` puts it back. From the last place shown `↓` goes on into the drawer, which
-  opens for it. The strip under it names the keys: ↑ ↓ 옮기기 · Space 놓기 · Esc 취소 (Grid-31, Grid-32, 공통-27). A screen reader hears its
+  opens for it without taking the focus; dropped there, its row has the focus. The strip under it names the keys: ↑ ↓ 옮기기 · Space 놓기 · Esc 취소 (Grid-31, Grid-32, 공통-27). A screen reader hears its
   title and its place. A press by pointer, another focus or a step back in the history cancels, as for a card.
 
 ### Theme window (from Phase 70)
@@ -1397,7 +1404,7 @@ DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-fro
   menu or small popover closes first (an item's menu, the `+` surface, the
   Calendar's `+`, a date picker). `Cmd+K` does nothing while something is
   dragged, on the Ideas page too, or while a modal dialog or a blocking screen
-  is open: a create, edit, account or backup dialog, a question, the idea
+  is open: a create, edit, account, backup or, from Phase 70, theme dialog, a question, the idea
   window, the restoring and narrow-window screens, the deletion-grace dialog
   (Phase 60 mi-17). A task window is not one of them: the launcher opens above
   it.
@@ -3010,7 +3017,7 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   504 counts as no answer, since the request may have reached the database.
   A write that waits behind an earlier write to the same record (for a deadline that
   pulls others along, Phase 66, every record it names and a named step's task; for a Favorite, from
-  Phase 70, the account's other Favorite writes; for an Inbox
+  Phase 70, the account's other Favorite writes, and a trash or an archive that takes a Favorite along waits with them; for an Inbox
   command the same Scratch; for Empty Trash, the Trash cleanup and account
   preparation the account) and is still unsent `2 × REQUEST_TIMEOUT_MS` after
   it queued is never sent and ends as a failed write, not an unknown outcome
@@ -3276,13 +3283,13 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Question about the parent's deadline (create window from Phase 65, edits from Task 305) | 마감일 충돌 (할일창-10); {이름}의 마감일이 {이름}보다 늦어요. (할일창-1), the item and its project; both titles with their dates, with the time or 종일 (만들기-20) when both are on one day, an item without a title as 새 할 일 (할일창-2) or 새 프로젝트 (만들기-111); {이름}의 마감일도 함께 조정할까요? (할일창-11); 취소 (할일창-12, has the focus), 함께 조정 (할일창-13); from Phase 67 for a moved task too |
 | The pulling window (from Phase 68) | {이름} 마감일이 {날짜}로 조정돼요. (할일창-43); 마감일보다 늦은 {이름} 외 {n}개가 있어요. (할일창-44), one alone 마감일보다 늦은 {이름}이(가) 있어요. (할일창-45); the rows 할일창-47 and 할일창-48; 모두 (할일창-49) with {n}개 가운데 {n}개 (할일창-50); {이름}만 조정 (할일창-51), 함께 조정 (할일창-52, has the focus); `×` 마감일 바꾸기 그만두기 (할일창-53) |
 | Question before a move into another project or to Home (from Phase 67) | '{이름}'을(를) {이름}(으)로 옮길까요? (Grid-44), without a text; 취소 (공통-27, has the focus), 이동 (공통-8) |
-| Spoken while a card is moved, and how to move it (from Phase 67) | Grid-33 to Grid-43 |
+| Spoken while a card is moved, and how to move it (from Phase 67) | Grid-33 to Grid-43 (from Phase 70 without Grid-40, since nothing is trashed by a drop) |
 | Over a taken cell while a card is dragged (from Phase 67) | 안으로 옮기기 (Grid-29); 할 일이 있는 칸이에요 (Grid-30) |
 | The strip under a card moved by keyboard (from Phase 67) | 옮기기 (Grid-31) · 놓기 (Grid-32) · 취소 (공통-27) |
 | Question before a change is lost, an edit (from Phase 65) | 바꾼 내용을 버릴까요? (만들기-100); 프로젝트는 바꾸기 전 그대로 남아요 (만들기-101) or 할 일은 바꾸기 전 그대로 남아요 (만들기-102); 취소 (공통-27, has the focus), 버리기 (만들기-103) |
 | Deepest-level notice (from Phase 61) | 더 이상 하위 프로젝트를 만들 수 없어요 (Grid-26); 너무 잘게 나누면 오히려 시작하기 어려워요. 이곳에서는 **할 일**에만 집중해 보세요. (Grid-27); 확인 (Grid-4) |
 | Create refused after its window was closed: the create window or the idea window (no line, since the window is gone or another is open; user, 2026-12-23) | the rolled-back create toast above; the unsettled toast above for an unsettled outcome; nothing for a kept one, nor offline, whose toast was shown |
-| A Favorite that could not be added, removed or moved (from Phase 70) | '{이름}'을(를) 즐겨찾기에 추가하지 못했어요. (알림-24); '{이름}'을(를) 즐겨찾기에서 제거하지 못했어요. (알림-25); 즐겨찾기 순서를 바꾸지 못했어요. (알림-26) |
+| A Favorite that could not be added, removed or moved (from Phase 70) | '{이름}'을(를) 즐겨찾기에 추가하지 못했어요. (알림-25); '{이름}'을(를) 즐겨찾기에서 제거하지 못했어요. (알림-26); 즐겨찾기 순서를 바꾸지 못했어요. (알림-27) |
 | Sidebar names (from Phase 70, in the device's language) | 홈 (사이드바-1), 추가 (사이드바-26), 런처 with ⌘K (사이드바-27, 사이드바-6), 아이디어 / Ideas, 캘린더 (사이드바-29), 아카이브 (사이드바-30), 휴지통 (사이드바-2), 테마 (사이드바-28), 계정 (사이드바-3) |
 | Home button until Phase 70 (label and tooltip) | `Home` |
 | Account icon until Phase 70 (accessible name, guest and account alike; no tooltip in the normal state, the connection sentence as tooltip and description while unstable or offline; user, 2026-10-30; from Phase 70 its name shows as every entry's does) | `Account` |
@@ -3296,7 +3303,7 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 |---|---|
 | Unstable | `Connection is unstable. Changes may take longer to save.` (from Phase 70 in the device's language: 사이드바-12) |
 | Offline | `You're offline. You can look around, but changes can't be saved.` (from Phase 70: 사이드바-13) |
-| Recovered (screen readers only) | `Back online.` |
+| Recovered (screen readers only) | `Back online.` (from Phase 70 in the device's language: 사이드바-38) |
 
 **App-level screens**
 
@@ -3870,7 +3877,7 @@ Intentional departures from the PRD introduced in Phase 9. Each is a deliberate 
 
 | # | PRD Rule | Phase 9 Change | Reason |
 |---|----------|----------------|--------|
-| 1 | Sidebar is foldable; when folded, no icon strip (Section 16) | Permanent narrow icon rail (`w-12`), always visible, no fold/unfold | Reduces cognitive overhead; all functions always one click away |
+| 1 | Sidebar is foldable; when folded, no icon strip (Section 16) | Permanent narrow icon rail (`w-12`; from Phase 70 by the window's width), always visible, no fold/unfold | Reduces cognitive overhead; all functions always one click away |
 | 2 | Drag-to-reposition and drag-onto-Node are edit-mode-only (Sections 17, 20) | Grid DnD, breadcrumb ancestor drops included, enabled outside edit mode (corrected 2026-10-22: the Phase 9 code, `16ee48f`, removed the breadcrumb gate on purpose; the earlier "edit-mode-only" wording was never implemented) | Repositioning is a frequent action; gating behind edit mode adds friction |
 | 3 | Deeper levels apply vignette effect (Section 5) | Vignette removed; background color changes per level instead (`--grid-bg-l0` through `--grid-bg-l3`) | Background color is a stronger, more immediate depth signal |
 | 4 | Trash icon available on Level 0 only (Section 19) | Trash icon visible on all levels | Sidebar is identical across all levels for consistency |

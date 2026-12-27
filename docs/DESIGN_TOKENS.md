@@ -879,7 +879,7 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     --grid-bg-l3: 48.8 21.6% 85.5%;       /* #e2dfd2 — deepest */
 
     /* Layout Dimensions */
-    --sidebar-width: 3rem;                 /* 48px — fixed icon rail (Phase 9: was 14rem foldable); from Phase 70 68, 56 or 48px by the window's width */
+    --sidebar-width: 3rem;                 /* 48px — fixed icon rail (Phase 9: was 14rem foldable; the code still has 14rem, which nothing reads until Phase 70); from Phase 70 68, 56 or 48px by the window's width */
     --breadcrumb-height: 3rem;             /* 48px */
     --bit-detail-max-width: 40rem;         /* 640px — Bit detail popup */
     --bit-detail-max-height: 85vh;
@@ -1016,7 +1016,7 @@ non-client module), so the two cannot drift (ISSUE-20-01).
 | Persistence key | `griddo-color-theme` |
 | Validation | persisted value must be one of `COLOR_THEMES`; otherwise fall back to `griddo`, which also covers a persisted removed theme id after Task 241 |
 | No-flash init | root layout sets `data-color-theme` before hydration using the persisted value |
-| Theme picker | icon-only Palette trigger, `aria-label="Change color theme"`, swatch + label + selected check |
+| Theme picker | icon-only Palette trigger, `aria-label="Change color theme"`, swatch + label + selected check; from Phase 70 the [theme window](SPEC.md#theme-window-from-phase-70) |
 
 ### Theme Variable Groups
 

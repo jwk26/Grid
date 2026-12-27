@@ -1568,10 +1568,13 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   writes a row that it did not lock first, can in rare cases, and Postgres then
   ends one call. From Phase 71 a call that has to settle its locks again always lets the first ones go
   before it does, as most do since Phases 63 to 69. The last three are `internal.lock_bit_and_node()`
-  (every Chunk write but the reorder, a Bit's trash, archive, permanent delete and promotion, most Inbox
+  (every Chunk write but the reorder, a Bit's trash, archive and permanent delete, until then its promotion too, most Inbox
   commands), a move by `update_node()`, and `promote_bit_to_node()`, which starts over with the locks of
   its first try. They take the ids that their lock statement returns, roll back when a row is missing or the set has
-  changed, and try again, three times at most, then `40001`. A field edit of `update_node()`
+  changed, and try again, three times at most, then `40001`. Each does it in one block of its own:
+  a call that waits for a row of a block that has ended well waits for the whole transaction, also when the
+  block around it is rolled back. So `promote_bit_to_node()` takes the Grid lock, the Node and the Bit itself and
+  no longer calls `lock_bit_and_node()`, and a move reads the Node and its present parent again at each try. A field edit of `update_node()`
   that locks the parent too (Phase 63, Hook 2) keeps to it when the Node moved
   meanwhile: it rolls back the block that took its first locks, which lets them
   go, before it locks the Node with its new parent.
@@ -1652,7 +1655,8 @@ only, the §6 checklist; the result envelope, last write wins):
   Favorite before Phase 70, so no stored value needs clearing.
 - **What the client sends** (from Phase 70): the place counted among the Favorites as it
   shows them, not a stored value, since the values can have gaps; and the calls of one
-  account one after another, since a place holds only for the order it was counted in.
+  account one after another, since a place holds only for the order it was counted in. A Trash
+  or an Archive that takes a Favorite along waits in the same line.
 - `ensure_account()`, the demo seed and the guest copy create no Favorites.
 - Placement Undo and its two reconcile functions compare a placed Node's
   whole row with the row the client sends; the migration that adds the
@@ -2236,7 +2240,7 @@ takes the place as its last argument, `p_place`, and writes both in one transact
 neither. Where a step belongs is the client's rule and is not judged here.
 
 - **The argument.** `p_place jsonb default null`: `{"after": "<Chunk id>"}` puts the Chunk right
-  after that one, `{"after": null}` puts it first. Left out or null, the order is not looked at
+  after that one, `{"after": null}` puts it first. Left out or null, a JSON `null` too, the order is not looked at
   and the call does what it did before, since the deployed code, open tabs and a rollback go on
   calling without it. It names one neighbour and not the whole order, so that a step which
   another tab added or deleted meanwhile does not refuse the date.
@@ -2252,10 +2256,11 @@ neither. Where a step belongs is the client's rule and is not judged here.
   `version` only when it is extended. When nothing but the order changes, or nothing at all,
   the call is `reorder_chunks()`: `order` alone, no `mtime`.
 - **Locks.** Those of `update_chunk()`, the Bit's Node and then the Bit, which every Chunk write
-  takes; then the Bit's Chunks in one statement ordered by id, when the argument is given.
+  takes; then, when the argument is given, the Bit's Chunks in one statement ordered by id, the
+  Chunk itself among them.
 - **The client.** `updateChunk()` of the `DataStore` gets the place as an option, given only with a date.
   The date and the new order show together and are taken back together. After an unknown outcome the
-  Chunk's own date decides, since both are one transaction. Its first caller is the Calendar phase.
+  Chunk's own date decides, since both are one transaction, and its place too when the date is the one it had. Its first caller is the Calendar phase.
 - Tests: the argument left out, null, first, after each neighbour, already in place; a neighbour that is deleted,
   in another Bit and of another account; malformed values and the own id; with an extension of the
   Bit, refused and applied; an all-day and a timed date; a status change in the same call; a list with

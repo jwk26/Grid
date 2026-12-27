@@ -389,11 +389,13 @@ tasks).
   dialog, "Grid"), "Small windows" (the sidebar's steps), `+` menu groups and a `+` never disabled (with the `menu/full-*` scenes,
   moved from phase 2, user 2026-12-21); KF "One sidebar on every screen" (the order); Add to Favorites joins the Node
   menu here (hidden until then, shared rule 4).
-- **Seven tasks, in this order:** the Favorites in the store (no look); the rail (order,
-  sizes, names, keyboard, the current place); the marks on it (badge, Calendar, account) with
-  the way to backup; the `+` menu; the Favorites shown (drawer, menu row, chooser); dragging
-  and the keyboard's order; the theme window.
-- **For a night without the user:** the first task has no look and leans on no other.
+- **Nine tasks, in this order:** the Favorites in the store (no look); the rail (order,
+  sizes, names, the current place); its one Tab stop and the end of the delete target (no look); the marks
+  on it (badge, Calendar, account) with the way to backup; the `+` menu; the Favorites shown (drawer, the
+  row in a card's menu); the chooser and a Favorite's own menu; dragging and the keyboard's order; the theme
+  window. (Seven at first; two were too large for one session: flow review, 2026-12-27.)
+- **For a night without the user:** the first task has no look and leans on no other; the third has none either
+  and needs only the one before it.
 - **First built here:** the count badge, the drawer, the chooser around the launcher's parent
   list, the theme window with its preview.
 - **Scenes:** all 53: 45 of `sidebar/*`, `menu/full-point` and `menu/full-keys`, 6 of `theme/*`.
@@ -750,7 +752,7 @@ Bundle 6 (2026-12-27): the rows of phase 6, by the phase that takes each.
 
 | Row | Phase |
 |---|---|
-| Phase 60 mi-40; the Calendar's dot in forced colours and its faint amber (Phase 67, Task 310); Phase 57 mi-1 for the sidebar's names in the comparison map | 70 |
+| Phase 60 mi-40; Phase 67 mi-13 (a toast's clock by touch); the Calendar's dot in forced colours and its faint amber (Phase 67, Task 310); Phase 57 mi-1 for the sidebar's names in the comparison map | 70 |
 | Phase 56 mi-1 and what is left of Phase 63 mi-1 | 71 |
 | Phase 68 Task 315 mi-2 (a step dated on the Calendar) | the save in 71, the rule in 7 |
 
@@ -888,3 +890,6 @@ Bundle 6 (2026-12-27): the rows of phase 6, by the phase that takes each.
   time". The Calendar Node goes from §2, §3.6, §3.7, §4 and §7. The DB phase that phase 7 needs is planned with this
   bundle. Where the chips and their tooltips are built is in §3.7, §3.9 and §3.10. The 53 scenes were
   counted against `table.ts`; none moved.
+- 2026-12-27 — bundle 6 plan: Phase 70, Tasks 323–329, 332 and 333, and Phase 71, Tasks 330 and 331; flow review
+  two passes, Gap 0 (`docs/reviews/phase-70-71-flow-review.md`). It stays on its branch until Phase 68 has closed and it
+  has been matched with it (execution plan, "Before this plan is merged").

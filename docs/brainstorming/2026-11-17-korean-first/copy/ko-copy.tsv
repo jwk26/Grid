@@ -81,6 +81,7 @@
 사이드바-35	사이드바	읽기 글(aria)			아이디어, {n}개				새 제안	묶음 6 준비				배지가 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
 사이드바-36	사이드바	읽기 글(aria)			캘린더, 지난 마감 있음				새 제안	묶음 6 준비				빨간 "!"가 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
 사이드바-37	사이드바	읽기 글(aria)			캘린더, 가까운 마감 있음				새 제안	묶음 6 준비				점이 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
+사이드바-38	사이드바	읽기 글(aria)	Back online.		다시 연결됐어요				새 제안	묶음 6 흐름 검토				연결이 돌아왔을 때 화면 낭독기에만 · 단계에서 정함(Phase 70 Task 325)
 Grid-1	Grid 화면	머리글	Discard what you’ve written?	쓰던 글을 지울까요?	쓰던 글을 지울까요?	쓰던 글을 지울까요?	Discard your text?	제안	시험 번역	화면 파일 글		4	http://localhost:5200/#/grid/default/home-qa-ask-esc	빠른 추가 Esc 확인 창(그대로)
 Grid-2	Grid 화면	창 글	Once discarded, it can’t be brought back.	지우면 다시 볼 수 없어요.	지우면 되돌릴 수 없어요.	지우면 되돌릴 수 없어요	This can't be undone	제안	시험 번역	화면 파일 글		4	http://localhost:5200/#/grid/default/home-qa-ask-esc	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌 · "다시 볼 수 없어요"보다 뜻이 분명하게. 다른 확인 창의 "되돌릴 수 없어요."와 같은 말
 Grid-3	Grid 화면	알림	Created “Send the NDA”	Created “{이름}”	'{이름}' 할 일을 만들었어요	'{이름}'을(를) 만들었어요		규칙	시험 번역	화면 파일 글		2	http://localhost:5200/#/grid/default/project-newly	②-가 4 — 이름 뒤 조사(받침으로 고름, 로마자 · 숫자 끝은 을(를)), 종류 낱말 없음, 한 문장 알림은 온점 없음 · 사용자가 친 이름 뒤 조사 없음(11-24) — 조사는 "할 일"에. 프로젝트면 "'{이름}' 프로젝트를 만들었어요" 예: Created “첫 글 초안”
@@ -287,9 +288,9 @@ Grid-44	Grid 화면	머리글			'{이름}'을(를) {이름}(으)로 옮길까요
 알림-21	알림(toast)	알림			'{이름}'을(를) 옮기지 못했어요. 하위 프로젝트가 있어 더 깊이 넣을 수 없어요.	'{이름}'을(를) 옮기지 못했어요. 하위 프로젝트가 있어 더 깊이 넣을 수 없어요.	Couldn't move '{name}'. It has projects inside, so it can't go any deeper.	사용자	새 제안	Phase 67 Task 313				하위 프로젝트가 있는 프로젝트를 옮김, 놓을 곳이 가장 깊은 층은 아닐 때 · 확정(user, 2026-12-26)
 알림-22	알림(toast)	알림			'{이름}'을(를) 만들지 못했어요. 단계가 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.	'{이름}'을(를) 만들지 못했어요. 단계가 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.	Couldn't create '{name}'. You're out of room for steps. Delete some and empty the Trash.	사용자	새 제안	Phase 68 Task 315				알림-15의 단계 꼴 · 확정(user, 2026-12-27, Phase 68 Task 315)
 알림-23	알림(toast)	알림			'{이름}'의 날짜는 저장했지만 순서는 바꾸지 못했어요. 직접 끌어서 옮겨 주세요.	'{이름}'의 날짜는 저장했지만 순서는 바꾸지 못했어요. 직접 끌어서 옮겨 주세요.	Saved the date of '{name}', but couldn't change its place. Drag it where you want it.	사용자	새 제안	Phase 68 Task 316				날짜를 정한 단계의 자리 옮기기가 실패 · 할 일을 함께 말함 · 확정(user, 2026-12-27, Phase 68 Task 316)
-알림-24	알림(toast)	알림			'{이름}'을(를) 즐겨찾기에 추가하지 못했어요.	'{이름}'을(를) 즐겨찾기에 추가하지 못했어요.		사용자	새 제안	묶음 6 /craft-docs				확정(user, 2026-12-27)
-알림-25	알림(toast)	알림			'{이름}'을(를) 즐겨찾기에서 제거하지 못했어요.	'{이름}'을(를) 즐겨찾기에서 제거하지 못했어요.		사용자	새 제안	묶음 6 /craft-docs				확정(user, 2026-12-27)
-알림-26	알림(toast)	알림			즐겨찾기 순서를 바꾸지 못했어요.	즐겨찾기 순서를 바꾸지 못했어요.		사용자	새 제안	묶음 6 /craft-docs				확정(user, 2026-12-27)
+알림-25	알림(toast)	알림			'{이름}'을(를) 즐겨찾기에 추가하지 못했어요.	'{이름}'을(를) 즐겨찾기에 추가하지 못했어요.		사용자	새 제안	묶음 6 /craft-docs				확정(user, 2026-12-27)
+알림-26	알림(toast)	알림			'{이름}'을(를) 즐겨찾기에서 제거하지 못했어요.	'{이름}'을(를) 즐겨찾기에서 제거하지 못했어요.		사용자	새 제안	묶음 6 /craft-docs				확정(user, 2026-12-27)
+알림-27	알림(toast)	알림			즐겨찾기 순서를 바꾸지 못했어요.	즐겨찾기 순서를 바꾸지 못했어요.		사용자	새 제안	묶음 6 /craft-docs				확정(user, 2026-12-27)
 만들기-1	만들기 창	단추	Create Bit	할 일 만들기	할 일 만들기	할 일 만들기	Create task	제안	시험 번역	이름 바꾸기 층(rename.ts)		36	http://localhost:5200/#/create/default/bit-new	
 만들기-2	만들기 창	글	in Clients	in {이름}	{이름} 안	{이름}		사용자	시험 번역	화면 파일 글		24	http://localhost:5200/#/create/default/bit-new	②-가 4 — 이름 뒤 조사(에)를 씀, 런처 칩 "짐 정리에"와 같은 꼴 · 부모 표시 "in Clients" — 이름 뒤 조사 없이 "안" 예: in 콘텐츠 · in 주말 여행 아이디어 · in 밑반찬 · 확정 고침(user, 2026-12-24, 묶음 4 제안): "에"를 뺌, "{이름} · 변경"
 만들기-3	만들기 창	단추	Create Node	프로젝트 만들기	프로젝트 만들기	프로젝트 만들기	Create project	제안	시험 번역	이름 바꾸기 층(rename.ts)		4	http://localhost:5200/#/create/default/node-new	

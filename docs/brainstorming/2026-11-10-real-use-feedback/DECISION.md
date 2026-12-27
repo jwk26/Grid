@@ -1766,6 +1766,11 @@ preparation, and its `/craft-docs`):**
   - The three failure toasts, each with a full stop as the app's other failure toasts: "'{이름}'을(를)
     즐겨찾기에 추가하지 못했어요.", "'{이름}'을(를) 즐겨찾기에서 제거하지 못했어요.", "즐겨찾기
     순서를 바꾸지 못했어요."
+- **Answers on the plan (user, 2026-12-27, both as recommended):**
+  - A Favorite that is dragged and let go on another part of the sidebar, on 휴지통 too, goes back
+    to its place: it is neither removed nor trashed. Only outside the sidebar it leaves the Favorites.
+  - In a window too low for the whole sidebar it scrolls, without a scrollbar, so that 계정 is
+    never out of reach (the longest one needs about 580px, about 620px with 도움말).
 - **A step's date and its place in one save** (user, 2026-12-27; Phase 71). Until now they are
   two saves, and when the second fails the step has its new date in its old place. The
   database function and the store learn it now; the Calendar phase is its first caller and
