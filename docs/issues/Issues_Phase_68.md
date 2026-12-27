@@ -148,8 +148,8 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 316 — The window's deadline question, and a step's date
 
 ### Current state
-- Status: Awaiting User Decision
-- Next: whether the last line of the focus fix is committed without a third review (the fixes after 7c3ddbe6 stand uncommitted in the working tree)
+- Status: Implemented, awaiting acceptance
+- Next: Task 316 acceptance. The prepared window (Playwright, 1920×960, port 3068, task 홈페이지 문구 쓰기 of 사이트 개편 open, due in 7 days, with two steps without a date; no control of the state switch set) waits with the hold file taken; after the answer it is let go
 - Open: none
 
 ### Log
@@ -179,3 +179,15 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Review (fixes, first): 3 fix now, all fixed: the fix took the focus from the same step's title while it was typed; it scrolled a list that the user had scrolled; of two refused steps it chose the wrong one. Its notes are taken too.
 - Review (fixes, second): can be committed; 1 fix now (medium-low): the focus on the date's `×`, or on nothing, still ended on nothing. Its own line is applied, with a test; "if you apply it as below and the gate is green, it needs no further review".
 - Question to the user: the second review of the fixes still had a fix-now item, so `/run-task` stops here. Recommended: commit the line that the reviewer gave and tried, without a third review. Trade-off: that one line is tested but not reviewed again as it stands in the code.
+- Decision: the reviewer's line is committed without a third review (user, 2026-12-27).
+
+### Checkpoint
+- Changed: the task window's deadline question, a step's date, time and place (`src/components/bit-detail/`, `use-step-dates.ts`, `step-queue.ts`, `step-place.ts`), the small windows split out of the picker (`src/components/shared/`), names in both questions (`names-in-text.tsx`), a date's year (`format-date.ts`), the store (a step's writes in turn with its task's; `reorderChunks` with `report`), copy, catalog, comparison maps, SPEC, DESIGN_TOKENS, `Issues_Deferred.md`.
+- Verified: the app-lane gate (5480 tests). In the browser: the acceptance's lines; 15 places of the small windows at 1024×640, 1024×768 and 1920×960; slow answers with a drag, a scroll and a closed window; touch emulation, reduced motion, forced colours, English; Hangul typed during a late answer; the Calendar and the edit window as before. Compared: `task/default` `deadline`, `time`, `conflict`. 19 guards taken away one by one, each caught by a test.
+- Kept differences: those of Tasks 315 and 321; a step's date as a pill, so its row is taller; the question's words and the struck date.
+- Please check: a step dated 오늘, which moves up; its time; a date past the task's deadline and one past the project's; the mark on a moved row; the long name in the question; the new words (할일창-66 to 70, 알림-23, all drafts).
+- Decided without asking: a moved row is marked in the selection's colour for 1.4 seconds — undo: `step-placed` in `globals.css`; a question about another step that a later choice closes counts as 취소, with a toast — undo: `decide` in `use-step-dates.ts`.
+- Unresolved: low: at 1024×640 the calendar of a step in the middle can scroll inside by a few pixels; after a refused order the step is out of view; a task's steps are saved one after the other, so a request that hangs holds back the others, given up after 30 seconds; two late refusals could open the window's question and a step's together; the same refusal twice may be read aloud once.
+- Not checked: "The path's date window: I found no button for it at 1024px, so I did not test it"; "a change made in a second tab did not reach the first within 2 s, so a step deleted or dated elsewhere under an open window rests on the unit tests"; "Touch presses, and a row moving under a real press in the browser".
+- Lesson: a fix that gives the focus back took it from a field in the same row → test every focus rule with the user typing in the nearest field, not only a far one. A scripted mutation that replaces text twice breaks the code beside it → restore from a copy, never by a second replace.
+- Review: the findings and what became of them are in the Log.
