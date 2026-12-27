@@ -97,7 +97,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 321 acceptance, and yes or no to colours on the Grid's cards. The window is prepared (2026-12-27): `http://localhost:3068/grid/93c20e52-662a-4e92-95a5-4290ac10db8c?bit=6ddcaa5f-527b-4022-b61a-055d8110d0f2`, viewport 1920×960, no forced state; the drawing at `http://127.0.0.1:8278/index.html`; the hold file is taken until the answer
+- Next: Task 321 acceptance, and yes or no to colours on the Grid's cards. The window is prepared (2026-12-27): `http://localhost:3068/grid/93c20e52-662a-4e92-95a5-4290ac10db8c?bit=6ddcaa5f-527b-4022-b61a-055d8110d0f2`, viewport 1920×960, no forced state; the drawing at `http://127.0.0.1:8278/index.html` (now five places for the priority on the Grid's cards); the hold file is taken until the answer
 - Open: mi-4, mi-5, mi-6, mi-7, mi-8
 
 ### Log
@@ -129,6 +129,8 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - mi-7 [Open]: at 1024×640 a step near the bottom has no room for the small windows below it or beside the window, and `smallWindowPlace` knows no place above; the two small windows are inside `DateFirstDeadlinePicker` and must be split out first — fix: proposed for Task 316.
 - Review (fix of the double press): it holds; its notes on the tests are taken, but one: that the chip gets the focus after the question is proven in the browser, not by a test.
 - mi-8 [Open]: the second tap of a double tap that lands more than 6px from the first is not held back, so beside the path it answers the question with Cancel and nothing is saved (medium to low, older, every caller) — cause: `DOUBLE_CLICK_PX` in `src/lib/press.ts` is a mouse's distance — fix: proposed for Task 317, a wider one for touch.
+- The user has looked at the five places of the screen (2026-12-27). Decision: a project gets no priority (user, 2026-12-27).
+- Question: the user would like colours on the task cards, but finds them cluttered beside the deadline, and asked for other places; if none is calm, no colour. Drawn over the real screen, finished tasks without colour: A as today, B at the right end, C the circle, D a band on the left, E the word without its box. Recommended: C. Trade-off: the word goes from the card.
 
 ### Checkpoint
 - Changed: the deadline row and its small windows (`src/components/shared/`), the path's deadline, the chosen priority's colour (`choice.tsx`, `item-window.tsx`, `parts.css`), the copy resources and table, the catalogs, the comparison maps, SPEC, DESIGN_TOKENS.
