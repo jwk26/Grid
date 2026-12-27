@@ -183,7 +183,7 @@ Grid-44	Grid 화면	머리글			'{이름}'을(를) {이름}(으)로 옮길까요
 할일창-62	할 일 창	읽기 글(aria)			'{이름}', {n}번째	'{이름}', {n}번째	'{name}', position {n}	사용자	새 제안	Phase 68 Task 315				옮기는 동안, Grid-36과 같게 · 확정(user, 2026-12-27, Phase 68 Task 315)
 할일창-63	할 일 창	읽기 글(aria)			'{이름}', {n}번째에 놓았어요	'{이름}', {n}번째에 놓았어요	'{name}' dropped at position {n}	사용자	새 제안	Phase 68 Task 315				Grid-42와 같게 · 확정(user, 2026-12-27, Phase 68 Task 315)
 할일창-64	할 일 창	읽기 글(aria)			'{이름}', {n}번째로 돌아왔어요	'{이름}', {n}번째로 돌아왔어요	'{name}' is back at position {n}	사용자	새 제안	Phase 68 Task 315				Grid-43과 같게 · 확정(user, 2026-12-27, Phase 68 Task 315)
-할일창-65	할 일 창	글			{날짜} 마감	{날짜} 마감	Due {date}	사용자	새 제안	Phase 68 Task 315				제목 위 프로젝트 이름 옆 · 확정(user, 2026-12-27, 시안 A)
+할일창-65	할 일 창	글			프로젝트 마감 {날짜}	프로젝트 마감 {날짜}	Project due {date}	사용자	새 제안	Phase 68 Task 315				제목 위 프로젝트 칩 옆, 늘 날짜로 · 확정(user, 2026-12-27, Phase 68 Task 322) · 전: "{날짜} 마감"
 할일창-66	할 일 창	읽기 글(aria)			'{이름}' 날짜 정하기	'{이름}' 날짜 정하기	Set a date for '{name}'	사용자	새 제안	Phase 68 Task 316				날짜 없는 단계의 달력 단추 · 확정(user, 2026-12-27, Phase 68 Task 316)
 할일창-67	할 일 창	읽기 글(aria)			'{이름}' 날짜 지우기	'{이름}' 날짜 지우기	Clear the date of '{name}'	사용자	새 제안	Phase 68 Task 316				단계 날짜의 × · 확정(user, 2026-12-27, Phase 68 Task 316)
 할일창-68	할 일 창	읽기 글(aria)			'{이름}' 시간 지우기	'{이름}' 시간 지우기	Clear the time of '{name}'	사용자	새 제안	Phase 68 Task 316				단계 시간의 × · 확정(user, 2026-12-27, Phase 68 Task 316)

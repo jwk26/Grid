@@ -95,8 +95,8 @@
   Grid's drop target.
 - **Changed (user, 2026-12-27, Phase 68 Task 315):** the parent's deadline leaves that row. A line above the
   title has the project's icon, its name and its deadline ("1월 10일 마감"); the row keeps what is the
-  task's own, without the divider. From Task 322 the icon and the name are one chip, and the deadline reads as on the
-  project's card (real-use DECISION, "After the look at the task window").
+  task's own, without the divider. From Task 322 the icon and the name are one chip, and the deadline reads
+  "프로젝트 마감 1월 10일" (real-use DECISION, "After the look at the task window").
 - Keyboard focus is an ink double ring; Default's lime stays for done and
   selected only.
 

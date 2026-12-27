@@ -1617,9 +1617,9 @@ Where the board or an older line shows something else, this wins:
   - The project is a **chip**, its icon and its name on one pale ground of its colour, in place of the tile with its
     ink edge and the name, as chosen for the Calendar's task cards (`#/options/b7-soft/c`, `grid-final-board-bundle-7@54b38de`).
   - A chip is for a **task only**. A project does not show the project above it: with its own icon that is too much.
-  - The **deadline** takes the words of the project's card: "1월 10일 마감", from seven days before "D-7". Its look is chosen
-    from pictures in Task 322.
-  - The line that refuses a step's date later than the project's deadline names that date when the line above does not show it.
+  - The **deadline** is always the day, "프로젝트 마감 1월 10일", as text without a box or a colour, also when it is near or has
+    passed: chosen on pictures of the window (Task 322, stage 2). ~~From seven days before "D-7", as on the project's card.~~
+    (Taken back the same day.) Not chosen: a pale blue box, and a box with an edge.
 - **The priority has its colour** in the task window and, from Task 321, in the create and edit windows; the board draws it
   without one. The Grid's task cards keep theirs as they are, in the same place and without a colour (user, 2026-12-27), after
   drawings of a full Grid: the colour alone, the right end, the circle, a band, the word without its box, and the priority over the

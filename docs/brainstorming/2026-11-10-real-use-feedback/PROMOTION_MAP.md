@@ -427,6 +427,8 @@ tasks).
   already (corrected 2026-12-26).
 - **Before it:** the Archive screen (user, 2026-12-14), since `trash/restored-archive`
   and the restore-to-Archive toasts follow the Archive rules (05 §5.3 item 7).
+- **From Phase 68** (MI-5; user, 2026-12-27): when the answer of Empty Trash, a delete or a restore is lost, here and in
+  the Archive, the screen follows the store's verdict and never says that nothing happened when that is not known.
 
 ### 3.9a Phase 69 (db): what Trash and the Archive keep
 
@@ -796,7 +798,7 @@ mi-11 and mi-14, and the cards' or the move questions' part of Phase 57 mi-4 and
   limits and the one exception to "one action, one call".
 - 2026-12-27 — Phase 68 amended after the look at Task 315: Task 321 (one date button, suggested times, the priority's
   colour) before Task 316, and a dated step's place in Tasks 316 and 317.
-- 2026-12-27 — Phase 68 amended after Task 316: Task 322 (the project as a chip, its deadline as on its card) before Task 317.
+- 2026-12-27 — Phase 68 amended after Task 316: Task 322 (the project as a chip, its deadline in words) before Task 317.
 - 2026-12-26 — Phase 66 closed. No scene moved. Its deferred rows are in §6.
 - 2026-12-26 — `/craft-docs` for Trash and the Archive (Phase 69, db, §3.9a; user's answers in
   the real-use DECISION "Trash and Archive, a DB phase of its own"): planned out of order, an

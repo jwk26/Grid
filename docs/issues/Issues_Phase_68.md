@@ -198,12 +198,12 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Lesson: a fix that gives the focus back took it from a field in the same row → test every focus rule with the user typing in the nearest field, not only a far one. A scripted mutation that replaces text twice breaks the code beside it → restore from a copy, never by a second replace.
 - Review: the findings and what became of them are in the Log.
 
-## Task 322 — The project's chip above a task's title, and its deadline mark
+## Task 322 — The project's chip above a task's title, and its deadline
 
 ### Current state
 - Status: In Progress
-- Next: stage 2 (the chip, the catalog, the sheets of the mark's look)
-- Open: MI-4 (fixed in stage 1, closed by the user), MI-5
+- Next: stage 3 (the comparison, English, a forced unknown delete), then the full gate and the Finish review
+- Open: MI-4 (fixed in stage 1, closed by the user)
 
 ### Log
 - Decision: the plan entry and the changed documents, with two points proposed by the sessions: the refused line names the project's date when the head does not show it, and 마감 follows only a date (user, 2026-12-27). Reflected in `30172293`.
@@ -222,4 +222,15 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Review (work plan): 3 fix now, all taken into the plan (a line that ignored the task's own deadline and could be lost; a second press that overturned an unknown delete; tests that would pass without the provider), and the notes. Left (low): after an unknown delete an over-long title that is not typed in again goes without a word when the window closes; a dragged order and a dated step's place wait for the verdict, up to 30 seconds.
 - Decision: go-ahead on the work plan, with SPEC's changed sentence about when the refused line goes (user, 2026-12-27).
 - Review (stage 1): nothing to fix now. Taken: tests for guards that none held. Left (low): the refused line stays when the step's own standing date is pressed again, since the shared calendar tells nobody of such a press (older); after an unknown delete a server error on a later press is not told; a date chosen while a delete waits for its verdict is not saved when the step stays.
-- MI-5 [Open]: Empty Trash and a restore or a delete in the Trash and Archive screens can say that nothing happened though the answer was lost and it did (low to medium, older, found by reading) — cause: `trash-list.tsx`, `trash-group.tsx` and `use-archive.ts` treat every error as a refusal and ignore `kept` — fix: proposed for the Trash and Archive screens' phases (PROMOTION_MAP §3.8 and §3.9).
+- MI-5 [Deferred]: Empty Trash and a restore or a delete in the Trash and Archive screens can say that nothing happened though the answer was lost and it did (low to medium, older, found by reading) — cause: `trash-list.tsx`, `trash-group.tsx` and `use-archive.ts` treat every error as a refusal and ignore `kept` — fix: proposed for the Trash and Archive screens' phases (PROMOTION_MAP §3.8 and §3.9).
+- Stage 2 is built and not committed: the chip (`project-chip.tsx`, `--project-chip-*`), its specimens, and the second look in the code.
+- Question to the user: the look of the mark without an urgency: 1 the pale blue of today, 2 paper with an edge (recommended: beside a blue project it is not taken for a second chip, and keeps the shape that turns into D-7), 3 the text alone, as on the project's card (the quietest, but the shape appears only at D-7).
+- Decision: the third look, text alone; no count of days and no coloured box, always the day as "프로젝트 마감 1월 10일"; the project's chip with its name stays (user, 2026-12-27, seen on 2 readings × 4 states). It takes back "D-7 from seven days before". So the provider of the mark and the second form of the refused line from stage 1 are gone; the line still goes when a deadline makes room (go-ahead).
+- Decision: stage 2 and its documents are accepted; MI-5 is deferred to the Trash and Archive screens (user, 2026-12-27).
+
+### Checkpoint
+Stage 2 (the look).
+- Changed: the project's chip above the title, the mark beside it, the catalog's icons page.
+- Verified: the real window with a deadline far off, 7 days away and past, without one, with a long name (1920×960 and 1024×640) and in forced colours; the chip's text 5.3:1 or more for all eight colours; the tooltip of a cut name by pointer.
+- Please check: http://localhost:5322/real.html
+- Not checked yet: English, a forced unknown delete, the comparison (stage 3).

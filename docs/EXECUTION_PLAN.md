@@ -1928,7 +1928,7 @@ create and edit windows before and after; the comparison tool on the 3 compariso
 
 **Commit message:** `feat(task-window): a date on each step, and one question about a later deadline`.
 
-### Task 322: [ ] The project's chip above a task's title, and its deadline mark
+### Task 322: [ ] The project's chip above a task's title, and its deadline
 
 Its number was once kept for a colour on the Grid's cards, which the user declined (Task 321); nothing of that is in it.
 
@@ -1941,19 +1941,11 @@ Its number was once kept for a colour on the Grid's cards, which the user declin
 - The chip is a shared part (for example `src/components/shared/project-chip.tsx`) with its catalog specimen
   (`src/app/dev/parts/`), since the Calendar phase uses it again (PROMOTION_MAP §3.7): eight colours, a long name, sizes by tokens,
   no branch on a theme.
-- **The deadline mark** says what the project's card says: `due.text` of `getProjectCardContent()`
-  (`src/lib/utils/project-card.ts`), with 마감 after it only where it is a date ("1월 10일 마감", then "D-7").
-- **Its look is chosen at the stage** (user, 2026-12-27), on the real window: only the ground and the edge without an urgency differ.
-  Today's pale blue, or paper with an edge (proposed: the chip has no edge and the mark has one, so that the two do not look
-  alike beside a blue project), and one more at most if the session finds a better one: 2 or 3 sheets, each with the 8 states
-  (a blue project due on 1월 10일, D-7, D-3, D-DAY, 마감지남, everything done, no deadline, a long name). To be judged with
-  them: whether D-7 reads as the project's deadline and not as the task's.
-- `bit-detail-popup.tsx`, `chunk-pool.tsx`, `src/hooks/use-step-dates.ts` and tests: the line under a step past the project's
-  deadline names the date (할일창-71) when the mark shows "D-7", "D-DAY" or 마감지남 in its place, else it stays as it is
-  (할일창-69); on the same day it names the date and the time whatever the mark shows, as today. The window works out the mark
-  once, for the head and for the line; it is a date exactly when `due.urgency` is `null`. The form of the line is chosen as it
-  is drawn, not when the date was refused, so it follows the mark over midnight, when the counts come, and when something in
-  the project is finished or reopened.
+- **The deadline** is always the day, "프로젝트 마감 1월 10일", as text alone, without a colour however near or past it is. Chosen at
+  the stage on 3 looks × 8 states of the real window (user, 2026-12-27); it takes back the count of days ("D-7") planned that morning.
+- `src/hooks/use-step-dates.ts` and tests: the line under a step past the project's deadline keeps its words (할일창-69, on the
+  same day 할일창-71), since the head always shows the day; it goes also when a deadline has moved so that its date would be accepted
+  (user, 2026-12-27).
 - `src/lib/db/supabase-store.ts`, `src/components/bit-detail/chunk-pool.tsx`, `chunk-item.tsx`: `deleteChunk` gets its own
   verdict after the read, as `promoteBitToNode` has, and the step's delete follows it (Phase 68 MI-4; user, 2026-12-27).
   Gone counts as deleted; still there brings the toast; not known (the request still open after 15 seconds, or a read that
@@ -1961,33 +1953,32 @@ Its number was once kept for a colour on the Grid's cards, which the user declin
   Write feel). A delete that the server answers with `not_found` counts as gone.
 - `maps/grid.json`: `task-parent-due`, if its label moves.
 - Not here: the pulling window and the deadline beside the path (Task 317), the Calendar, and a chip on any other screen.
-- Copy: 할일창-65, 할일창-69, 할일창-71, 날짜-1 to 날짜-4. No new words; the notes of 할일창-69 and 할일창-71 in
-  `ko-copy.tsv` say when each is used.
+- Copy: 할일창-65, now 프로젝트 마감 {날짜} / Project due {date}.
 
 **Dependencies:** Task 316.
 
-**Authority:** real-use DECISION "After the look at the task window"; SPEC Bit Detail Popup (Head, A step's date and time), Grid
-cards (A project's card), Write feel (an unknown outcome); PLANNING_STANDARD §6 (a late answer).
+**Authority:** real-use DECISION "After the look at the task window"; SPEC Bit Detail Popup (Head, A step's date and time),
+Write feel (an unknown outcome); PLANNING_STANDARD §6 (a late answer).
 
 **Visual reference:** by eye: proposal `#/options/b7-soft/c` of `grid-final-board-bundle-7@54b38de` (the Calendar's cards; the size
 follows this window's line). The board has no such line; `grid-final-board@d32fc5f` `#/task/default/open` (1920×960) again = 1
 comparison, whose difference here is kept by decision.
 Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC Bit Detail Popup.
 
-**Observable acceptance:** a task of a project due in 8 days shows its project's chip and the date with 마감; in 7 days "D-7",
-without 마감; on the day "D-DAY"; after it 마감지남; with everything in it done the date again, without a colour; without
-a deadline the chip alone; an idea has no line. A step dated past the project's deadline says "상위 프로젝트의 마감일보다 늦게
-지정할 수 없어요" while the date stands above, and with the date in it while "D-7" does, also when the mark turns to "D-7" while
-the line stands; on the project's own day with the time too, whatever stands above. A step whose delete loses its answer is
-not said to be still there when it is gone, or when that is not known.
+**Observable acceptance:** a task of a project due on 1월 10일 shows its project's chip and "프로젝트 마감 1월 10일", the same in grey
+when that is 7 days away, today or past; without a deadline the chip alone; an idea has no line. A step dated past the
+project's deadline says "상위 프로젝트의 마감일보다 늦게 지정할 수 없어요", and the line goes once the project's deadline is moved
+behind that date. A step whose delete loses its answer is not said to be still there when it is gone, or when that is not
+known.
 
-**Verification:** gate; tests of the mark for 8, 7 and 1 days, the day, past it, all done, counts not there yet, another year, and
-over midnight; of the refused line beside each kind of mark, as the mark changes while the line stands, and on the same day; of a step's delete refused, offline, and
-with a lost answer, the step gone, still there or not known, and pressed again after it, with an over-long title typed in it; the contrast of the chip's text for all eight
-colours (4.5:1 at least); the agent's isolated-browser checks of the 8 states at 1920×960 and 1024×640, the tooltip of a cut name by pointer (the line is to
-read only and no Tab stop), that the mark's words are not seen to change as the window opens, forced-colours mode, Korean and English; the comparison tool on the 1 comparison; the user's stage judgment.
+**Verification:** gate; tests of the deadline 7 days and 1 day away, today, past and in another year; of the refused line as
+either deadline moves away and back, with the server's newer deadlines, and on the same day; of a step's delete refused, offline,
+and with a lost answer, the step gone, still there or not known, and pressed again after it, with an over-long title typed in
+it; the contrast of the chip's text for all eight colours (4.5:1 at least); the agent's isolated-browser checks at 1920×960 and
+1024×640, the tooltip of a cut name by pointer (the line is to read only and no Tab stop), a forced unknown delete, forced-colours
+mode, Korean and English; the comparison tool on the 1 comparison; the user's stage judgment.
 
-**Commit message:** `feat(task-window): the project as a chip, and its deadline as on its card`.
+**Commit message:** `feat(task-window): the project as a chip, and its deadline in words`.
 
 ### Task 317: [ ] The pulling window, beside the path and in the task window
 
