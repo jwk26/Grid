@@ -301,7 +301,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 318 acceptance
+- Next: Task 318 acceptance. Prepared window: http://localhost:3000/grid/ad5a452d-7bf2-4b28-ab09-868528a09738 at 1920×960, a new local guest, 프로젝트 수정 of 이사 with the title 이사 준비 and the date 내일, the pulling window open; no development state is forced.
 - Open: mi-10 (the task window, the user decides)
 
 ### Log
