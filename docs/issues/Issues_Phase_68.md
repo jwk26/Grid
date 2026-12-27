@@ -7,6 +7,7 @@ Carried over (`Issues_Deferred.md`):
 - Closes in Task 316: Phase 65 mi-4; the gap after a cut name in the two questions (Phase 67, Task 313 Checkpoint).
 - Closes in Task 317: Phase 66 mi-3.
 - Closes in Task 318: Phase 67 mi-21.
+- Closes in Task 334: mi-10 of this phase (user, 2026-12-28).
 - Closes in part, the row then names what is left: Phase 57 mi-4 (the window's title, Task 315), Phase 67 mi-18 and mi-20 (the task window, Task 315), Phase 65 mi-1 (the task window in Task 315, the path in Task 321, before Task 317: then closed), Phase 57 mi-9 and Phase 60 mi-24 (the task window in Task 316, the path in Task 317; the Calendar stays).
 - Phase 57 mi-1: a task that moves or renames a pairing label fixes `scripts/visual-compare/maps/` in the same commit.
 - Phase 55 mi-1: a task that rewrites a component with a disabled lint rule removes the disable and checks the component in the browser. `BitDetailPopup` is not compiled by the React Compiler because of a `try` with a `finally`; `ItemWindow` because of a disabled `exhaustive-deps`.
