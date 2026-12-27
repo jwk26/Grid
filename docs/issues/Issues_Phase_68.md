@@ -300,9 +300,9 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 318 — The pulling window in the edit windows
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 318 acceptance. Prepared window: http://localhost:3000/grid/ad5a452d-7bf2-4b28-ab09-868528a09738 at 1920×960, a new local guest, 프로젝트 수정 of 이사 with the title 이사 준비 and the date 내일, the pulling window open; no development state is forced.
-- Open: mi-10 (the task window, the user decides)
+- Status: Accepted (user, 2026-12-28)
+- Next: `/run-task 334` in a new session
+- Open: mi-10, in Task 334
 
 ### Log
 - Work plan:
@@ -323,11 +323,14 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Decision: go-ahead on the work plan with what its `expert` review adds, for the night; a review that changes a requirement or what the user sees stops the task (user, 2026-12-28).
 - Review (work plan): 4 fix now (3 medium, 1 low to medium), all taken into the plan: the reread did not judge the project or a trashed item; `×` at 저장 could leave the date; a yes and the rows could be lost or reach another project; an old answer came back. Of the notes, all are taken into the code. Older, to look at with the toast check: a toast pressed over a question still asks 바꾼 내용을 버릴까요? with nothing left. Known limit: when another tab already gave the item the same date, the server extends no parent.
 - Review (stage 1): 2 fix now (medium, rare), both fixed: a yes could move another project's deadline when an earlier move of the task was still unanswered and then refused; a save that was still reading could write over a date chosen after its window was left. Notes fixed: the pulled date when another tab gave it already, a save that stayed silent when another device had moved the task there, the message over a refused account, a moved toast for another device's move. Left (low): the read joins one already on its way, as `moveOf`; another device moving the task between the read and the call.
-- mi-10 [Open]: in the task window a yes about the project's deadline can move another project's: the task was moved by another device while the question was open (shown on screen by the Finish review), or an earlier move of it is still unanswered and then refused (medium, rare, older) — cause: `saveDue` in `bit-detail-popup.tsx` sends the yes without reading again and names no project — fix: the steps of `use-edit-item.ts`: read again, judge, then name the project. Not done: outside this task. Proposed: before the phase closes, as a small task of its own; the user decides.
+- mi-10 [Open]: in the task window a yes about the project's deadline can move another project's: the task was moved by another device while the question was open (shown on screen by the Finish review), or an earlier move of it is still unanswered and then refused (medium, rare, older) — cause: `saveDue` in `bit-detail-popup.tsx` sends the yes without reading again and names no project — fix: the steps of `use-edit-item.ts`: read again, judge, then name the project. Goes to Task 334 (user, 2026-12-28).
 - Review (stage 2): 3 fix now, all fixed: after a refused earlier save the answer pulled nothing and said nothing (medium, rare); `Esc` took back a project chosen by the press that closed the time window (medium to low); a yes about a project was lost with a time given up at 저장 (low to medium). Notes fixed: a waiting save under 버릴까요?, an ended answer that came back, a time that asked only at 저장, the missing tests. Left (low, very unlikely): 저장 does nothing, once, when another device gives the task the same date and moves it to an earlier project.
 - Every new guard was taken away once (36), each caught by a test.
 - Review (Finish): 1 fix now (medium), fixed: over the edit window the pulling window could open without the focus, so that keys worked the window behind it (a fault of Task 317's window that only an edit window brings out). Notes: mi-10 is wider than first written, and corrected.
 - Review (that fix): nothing to fix now. Left (low): a focus that something else moves out of the open window is not always taken back; no trigger found.
+
+- Decision: Task 318 is accepted, with the choices in the header's table; Phase 67 mi-21 is closed with it (user, 2026-12-28).
+- Decision: mi-10 is fixed before Phase 68 closes, as Task 334 of the plan, in a new session (user, 2026-12-28).
 
 ### Checkpoint
 - Changed: the edit window's questions (`create-dialogs.tsx`), its save (`use-edit-item.ts`), what is read of the item (`use-edited-item.ts`, `read-inside.ts`), the focus of `pull-window.tsx`, the test server, SPEC (Editing, Closing, The pulling window).
@@ -336,5 +339,4 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Decided without asking: the five rows under "Unattended run (user, 2026-12-27): Task 318" in the header.
 - Unresolved: mi-10. Low: a read joins one already on its way; another device moving the task between the read and the call; 저장 does nothing, once, when another device gives the task the same date and moves it to an earlier project; after a question asked again for another device's date, the edit window behind still shows the older one; the late failed toast is English (older); when another tab gave the item the same date, its parent is not extended.
 - Not checked: an offline save and an item trashed under its question on screen (tests only); the create window on screen (tests only); a second tab of the same browser (a second device was imitated by requests); Safari, Firefox, a screen reader, a real touch device; `pnpm test:db` and `pnpm check:edge`, which the close runs.
-- At acceptance: Phase 67 mi-21 moves to the resolved rows of `Issues_Deferred.md`.
 - Lesson: a window that gives itself the focus in an effect loses it to a Radix dialog under it, and a small window that still fades hides that → give it in `onOpenAutoFocus`, and try it with a slow press and with no small window open.

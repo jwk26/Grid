@@ -2047,7 +2047,7 @@ drops as before; no reference left to what was removed; the user's stage judgmen
 
 **Commit message:** `feat(deadline): an earlier deadline asks once what to pull along`.
 
-### Task 318: [ ] The pulling window in the edit windows
+### Task 318: [x] The pulling window in the edit windows
 
 **Files and actions:**
 - `src/components/grid/create-dialogs.tsx` (which holds the deadline question and its agreement today),
