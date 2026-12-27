@@ -184,11 +184,11 @@ Grid-44	Grid 화면	머리글			'{이름}'을(를) {이름}(으)로 옮길까요
 할일창-63	할 일 창	읽기 글(aria)			'{이름}', {n}번째에 놓았어요	'{이름}', {n}번째에 놓았어요	'{name}' dropped at position {n}	사용자	새 제안	Phase 68 Task 315				Grid-42와 같게 · 확정(user, 2026-12-27, Phase 68 Task 315)
 할일창-64	할 일 창	읽기 글(aria)			'{이름}', {n}번째로 돌아왔어요	'{이름}', {n}번째로 돌아왔어요	'{name}' is back at position {n}	사용자	새 제안	Phase 68 Task 315				Grid-43과 같게 · 확정(user, 2026-12-27, Phase 68 Task 315)
 할일창-65	할 일 창	글			{날짜} 마감	{날짜} 마감	Due {date}	사용자	새 제안	Phase 68 Task 315				제목 위 프로젝트 이름 옆 · 확정(user, 2026-12-27, 시안 A)
-할일창-66	할 일 창	읽기 글(aria)			'{이름}' 날짜 정하기	'{이름}' 날짜 정하기	Set a date for '{name}'	세션 제안	새 제안	Phase 68 Task 316				날짜 없는 단계의 달력 단추 · 초안
-할일창-67	할 일 창	읽기 글(aria)			'{이름}' 날짜 지우기	'{이름}' 날짜 지우기	Clear the date of '{name}'	세션 제안	새 제안	Phase 68 Task 316				단계 날짜의 × · 초안
-할일창-68	할 일 창	읽기 글(aria)			'{이름}' 시간 지우기	'{이름}' 시간 지우기	Clear the time of '{name}'	세션 제안	새 제안	Phase 68 Task 316				단계 시간의 × · 초안
+할일창-66	할 일 창	읽기 글(aria)			'{이름}' 날짜 정하기	'{이름}' 날짜 정하기	Set a date for '{name}'	사용자	새 제안	Phase 68 Task 316				날짜 없는 단계의 달력 단추 · 확정(user, 2026-12-27, Phase 68 Task 316)
+할일창-67	할 일 창	읽기 글(aria)			'{이름}' 날짜 지우기	'{이름}' 날짜 지우기	Clear the date of '{name}'	사용자	새 제안	Phase 68 Task 316				단계 날짜의 × · 확정(user, 2026-12-27, Phase 68 Task 316)
+할일창-68	할 일 창	읽기 글(aria)			'{이름}' 시간 지우기	'{이름}' 시간 지우기	Clear the time of '{name}'	사용자	새 제안	Phase 68 Task 316				단계 시간의 × · 확정(user, 2026-12-27, Phase 68 Task 316)
 할일창-69	할 일 창	글			상위 프로젝트의 마감일보다 늦게 지정할 수 없어요	상위 프로젝트의 마감일보다 늦게 지정할 수 없어요	Can't be later than the parent project's due date	사용자	새 제안	Phase 68 Task 316				프로젝트 마감일도 넘는 단계의 날짜 · 이름과 날짜는 창 머리에 있음 · 확정(user, 2026-12-27, Phase 68 Task 316)
-할일창-70	할 일 창	창 글			{이름}의 날짜가 {이름}보다 늦어요.	{이름}의 날짜가 {이름}보다 늦어요.	{name} is set later than {name}.	세션 제안	새 제안	Phase 68 Task 316				단계의 마감일 질문, 할일창-1 자리 · 초안
+할일창-70	할 일 창	창 글			{이름}의 날짜가 {이름}보다 늦어요.	{이름}의 날짜가 {이름}보다 늦어요.	{name} is set later than {name}.	사용자	새 제안	Phase 68 Task 316				단계의 마감일 질문, 할일창-1 자리 · 확정(user, 2026-12-27, Phase 68 Task 316)
 할일창-71	할 일 창	글			상위 프로젝트의 마감일({날짜})보다 늦게 지정할 수 없어요	상위 프로젝트의 마감일({날짜})보다 늦게 지정할 수 없어요	Can't be later than the parent project's due date ({date})	사용자	새 제안	Phase 68 Task 316				할일창-69와 같음 · 같은 날이면 시간까지 · 확정(user, 2026-12-27, Phase 68 Task 316)
 메뉴-1	메뉴 · 확인 창	글	mid	보통	보통	보통		제안	시험 번역	시험 번역 ko-ui.ts		52	http://localhost:5200/#/menu/default/node-point	
 메뉴-2	메뉴 · 확인 창	단추	Empty Trash	휴지통 비우기	휴지통 비우기	휴지통 비우기		제안	시험 번역	시험 번역 ko-ui.ts		12	http://localhost:5200/#/menu/default/trash-point	
