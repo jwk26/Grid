@@ -66,8 +66,6 @@ vi.mock("@/lib/db/datastore", () => ({
 // A question that comes takes the keys for half a second, in the next test too.
 vi.mock("@/lib/launcher-open", async (original) => ({ ...(await original<object>()), dropUnseenAnswers: () => {} }));
 
-const nodeCountsMock = vi.hoisted(() => ({ nodes: new Map<string, object>() }));
-vi.mock("@/hooks/use-card-counts", () => ({ useCardCounts: () => nodeCountsMock }));
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 
 vi.mock("@/components/ui/calendar", () => ({

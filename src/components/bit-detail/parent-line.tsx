@@ -1,39 +1,34 @@
 "use client";
 
-import { useParentDue } from "@/components/bit-detail/parent-due";
 import { CutTitle, useCardTooltips } from "@/components/grid/cut-title-tooltip";
-import { ProjectIcon } from "@/components/icons/project-icons";
-import { useScreenCopy } from "@/components/layout/redrawn-screen";
+import { useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
+import { ProjectChip } from "@/components/shared/project-chip";
+import { useNow } from "@/hooks/use-now";
 import { fill } from "@/lib/copy/resource";
 import { TASK_WINDOW_COPY } from "@/lib/copy/task-window";
-import { projectColorNumber } from "@/lib/utils/project-color";
+import { formatDay } from "@/lib/locale/format-date";
 import type { Node } from "@/types";
 
 /**
- * The project the task is in, above the title: its icon, its name and its deadline, to read only (SPEC Bit Detail
+ * The project the task is in, above the title: its chip and its deadline, to read only (SPEC Bit Detail
  * Popup, Head). What stands under the title is the task's own.
  */
 export function ParentLine({ node }: { node: Node }) {
   const tooltips = useCardTooltips({ inWindow: true });
   return (
     <div data-slot="task-parent">
-      <span data-c={projectColorNumber(node.color)} data-slot="item-tile">
-        <ProjectIcon name={node.icon} />
-      </span>
-      <CutTitle as="span" title={node.title} titleRole="task-parent-name" tooltips={tooltips} />
-      <ParentDue />
+      <ProjectChip project={node}>
+        <CutTitle as="span" title={node.title} titleRole="task-parent-name" tooltips={tooltips} />
+      </ProjectChip>
+      {node.deadline === null ? null : <ParentDue deadline={node.deadline} />}
     </div>
   );
 }
 
-/** In the words and the colour of the project's card, and 마감 after a date. */
-function ParentDue() {
+/** Always the day itself and without a colour: how near it is, the project's card says. */
+function ParentDue({ deadline }: { deadline: number }) {
+  const language = useScreenLanguage();
   const copy = useScreenCopy(TASK_WINDOW_COPY);
-  const { mark } = useParentDue();
-  if (mark === null) return null;
-  return (
-    <span data-slot="task-parent-due" data-urgency={mark.urgency ?? undefined}>
-      {mark.isDate ? fill(copy.parentDueOn, { 날짜: mark.text, date: mark.text }) : mark.text}
-    </span>
-  );
+  const date = formatDay(deadline, useNow([]), language);
+  return <span data-slot="task-parent-due">{fill(copy.parentDueOn, { 날짜: date, date })}</span>;
 }

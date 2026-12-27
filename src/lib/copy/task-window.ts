@@ -26,7 +26,7 @@ export interface TaskWindowCopy {
 
 export const TASK_WINDOW_COPY = defineCopy<TaskWindowCopy>({
   /** Beside the project's name. */
-  parentDueOn: { ko: "{날짜} 마감", en: "Due {date}" },
+  parentDueOn: { ko: "프로젝트 마감 {날짜}", en: "Project due {date}" },
   stepsDone: { ko: "단계 {n}개 중 {n}개 완료", en: "{done} of {total} steps done" },
   enterAdds: { ko: "↵ 추가", en: "↵ Add" },
   more: { ko: "더 보기", en: "More" },

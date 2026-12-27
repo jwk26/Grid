@@ -9,7 +9,6 @@ import { toastCopy } from "@/lib/copy/feedback";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import type { Bit, Chunk, Node } from "@/types";
 import { ChunkPool } from "./chunk-pool";
-import { ParentDueProvider } from "./parent-due";
 
 // The dates of the steps with the real small windows over a small account (SPEC Bit Detail Popup, "A step's date and time").
 
@@ -33,7 +32,6 @@ const actions = vi.hoisted(() => ({
 const toasts = vi.hoisted(() => ({ showToast: vi.fn(), showNamedToast: vi.fn(), showActionToast: vi.fn() }));
 vi.mock("@/hooks/use-chunk-actions", () => ({ useChunkActions: () => actions }));
 vi.mock("@/lib/feedback/toast", () => toasts);
-vi.mock("@/hooks/use-card-counts", () => ({ useCardCounts: () => ({ nodes: new Map() }) }));
 vi.mock("@/lib/launcher-open", async (original) => ({ ...(await original<object>()), dropUnseenAnswers: () => {} }));
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 
@@ -69,9 +67,7 @@ function Window() {
   const { task, project, steps } = account();
   return (
     <RedrawnScreen>
-      <ParentDueProvider project={project}>
-        <ChunkPool chunks={steps} pressOver={waitForPress} project={project} task={task} />
-      </ParentDueProvider>
+      <ChunkPool chunks={steps} pressOver={waitForPress} project={project} task={task} />
     </RedrawnScreen>
   );
 }

@@ -2,10 +2,10 @@
 
 import { isSameDay } from "date-fns";
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
-import { useParentDue } from "@/components/bit-detail/parent-due";
 import { dueOf, type StepDue } from "@/components/bit-detail/step-date";
 import { useChunkActions } from "@/hooks/use-chunk-actions";
 import { useDeadlineQuestion } from "@/hooks/use-deadline-question";
+import { useNow } from "@/hooks/use-now";
 import { toastCopy } from "@/lib/copy/feedback";
 import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
 import { fill, pickCopy } from "@/lib/copy/resource";
@@ -30,18 +30,12 @@ type Refused = { stepId: string; due: Due; read: Parents | null; seen: Parents }
 const isSameNews = (a: Parents, b: Parents) =>
   sameDue(a.task, b.task) && (a.project === null || b.project === null ? a.project === b.project : sameDue(a.project, b.project));
 
-/**
- * Why a date past the project's deadline was not saved. It names the project's day when the window's head does not
- * (`isDayShown`), and on the same day the time that decides too.
- */
-function pastProjectLine(due: Due, { deadline, deadlineAllDay }: Node, isDayShown: boolean, now: number, language: Language): string {
+/** Why a date past the project's deadline was not saved; on the same day with the time that decides. */
+function pastProjectLine(due: Due, { deadline, deadlineAllDay }: Node, now: number, language: Language): string {
   const copy = pickCopy(TASK_WINDOW_COPY, language);
-  if (deadline === null || due.deadline === null) return copy.pastProject;
-  const isSame = isSameDay(due.deadline, deadline);
-  if (!isSame && isDayShown) return copy.pastProject;
-  const day = formatDay(deadline, now, language);
+  if (deadline === null || due.deadline === null || !isSameDay(due.deadline, deadline)) return copy.pastProject;
   const time = deadlineAllDay ? pickCopy(ITEM_WINDOW_COPY, language).allDay : formatTime(deadline, language);
-  const date = isSame ? renderDateTime(language, day, time) : day;
+  const date = renderDateTime(language, formatDay(deadline, now, language), time);
   return fill(copy.pastProjectTime, { 날짜: date, date });
 }
 
@@ -68,7 +62,7 @@ export function useStepDates({
   /** What a step shows that is not stored yet: typed, asked about or on its way. */
   const [drafts, setDrafts] = useState<Readonly<Record<string, Due>>>({});
   const [refused, setRefused] = useState<Refused | null>(null);
-  const { mark, now } = useParentDue();
+  const now = useNow([]);
   // The news has come: from here on the window's own deadlines say whether it still holds.
   if (refused !== null && refused.read !== null && !isSameNews(refused.seen, { task, project })) setRefused({ ...refused, read: null });
   const typing = useRef<{ stepId: string; due: Due } | null>(null);
@@ -139,7 +133,7 @@ export function useStepDates({
     if (refused === null || refused.stepId !== stepId) return null;
     const parents = refused.read ?? { task, project };
     if (parents.project === null || judgeStep(refused.due, parents) !== "refuse") return null;
-    return pastProjectLine(refused.due, parents.project, mark === null || mark.isDate, now, language);
+    return pastProjectLine(refused.due, parents.project, now, language);
   }
 
   async function save(choice: Choice, extendParent = false) {

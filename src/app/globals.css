@@ -457,9 +457,8 @@
   --taskwin-meta-gap: 6px; --taskwin-meta-margin: 12px;
   --taskwin-mark-height: 26px; --taskwin-mark-padding: 0 9px; --taskwin-mark-radius: 4px;
   --taskwin-mark-size: 10.5px; --taskwin-mark-leading: 13.65px; --taskwin-mark-weight: 800; --taskwin-mark-tracking: 0.63px;
-  --taskwin-due-fg: 198.9 42.9% 24.7%; /* #24495a */
-  --taskwin-parent-height: 20px; --taskwin-parent-icon-size: 15px; --taskwin-parent-gap: 7px; --taskwin-parent-margin: -6px 0 8px;
-  --taskwin-parent-size: 12.5px; --taskwin-parent-weight: 600; --taskwin-parent-due-padding: 0 7px; --taskwin-parent-due-tracking: 0;
+  --taskwin-parent-gap: 8px; --taskwin-parent-margin: -6px 0 8px;
+  --taskwin-parent-due-size: 11.5px; --taskwin-parent-due-weight: 600;
   --taskwin-ring-size: 34px; --taskwin-ring-text-size: 9px; --taskwin-ring-stroke: 5;
   --step-gap: 12px; --step-list-padding: 14px 22px 0; --step-rail-width: 20px; --step-body-padding: 16px;
   --step-check-size: 18px; --step-check-icon-size: 11px;
@@ -491,6 +490,9 @@
   --node-color-6: 338.6 56.6% 74.7%; /* #e39ab4 */
   --node-color-7: 31.3 69.8% 62.4%; /* #e2a25c */
   --node-color-8: 82.5 36% 56.5%; /* #9ab868 */
+  --project-chip-ground: 26%; --project-chip-ink: 45%; /* of the project's colour */
+  --project-chip-height: 20px; --project-chip-padding: 0 8px 0 5px; --project-chip-radius: 5px; --project-chip-gap: 4px;
+  --project-chip-size: 12.5px; --project-chip-weight: 600; --project-chip-icon-size: 15px;
   --node-color-share: 42%; /* of a project's colour in a tile and in an icon's face; probe launcher/open (Task 301) */
   --icon-face: 42.9 17.5% 84.3%; /* #dedad0, an icon's face without a colour; probe create/node-icon (Task 301) */
   --icon-paper: 60 33.3% 98.8%; /* #fdfdfb */

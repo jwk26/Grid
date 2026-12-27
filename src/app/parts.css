@@ -1497,6 +1497,44 @@
     --project-color: hsl(var(--node-color-8));
   }
 
+  /* ── Project chip (Task 322) ── the icon and the name of a task's project on one pale ground of its colour. */
+  [data-slot="project-chip"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--project-chip-gap);
+    min-width: 0;
+    max-width: 100%;
+    height: var(--project-chip-height);
+    padding: var(--project-chip-padding);
+    border-radius: var(--project-chip-radius);
+    background-color: color-mix(in oklab, var(--project-color, hsl(var(--icon-face))) var(--project-chip-ground), hsl(var(--background)));
+    color: color-mix(in oklab, var(--project-color, hsl(var(--icon-face))) var(--project-chip-ink), hsl(var(--foreground)));
+    font-size: var(--project-chip-size);
+    font-weight: var(--project-chip-weight);
+    line-height: var(--project-chip-height);
+  }
+
+  [data-slot="project-chip"] > svg {
+    flex: none;
+    width: var(--project-chip-icon-size);
+    height: var(--project-chip-icon-size);
+  }
+
+  [data-slot="project-chip"] > :not(svg) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Without its ground there it needs an edge. */
+  @media (forced-colors: active) {
+    [data-slot="project-chip"] {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+
   /* ── Project icon (Task 301) ── a line in the colour of the text, and faces of three kinds. */
   [data-slot="project-icon"] [data-face="color"] {
     fill: color-mix(in oklab, var(--project-color, hsl(var(--icon-face))) var(--node-color-share), hsl(var(--icon-face)));
@@ -3243,32 +3281,9 @@
     align-items: center;
     gap: var(--taskwin-parent-gap);
     margin: var(--taskwin-parent-margin);
-    color: hsl(var(--muted-foreground));
-    font-size: var(--taskwin-parent-size);
-    line-height: var(--taskwin-parent-height);
-    font-weight: var(--taskwin-parent-weight);
   }
 
-  [data-slot="task-parent"] > [data-slot="item-tile"] {
-    flex: none;
-    width: var(--taskwin-parent-height);
-    height: var(--taskwin-parent-height);
-    border-radius: var(--taskwin-mark-radius);
-  }
-
-  [data-slot="task-parent"] > [data-slot="item-tile"] svg {
-    width: var(--taskwin-parent-icon-size);
-    height: var(--taskwin-parent-icon-size);
-  }
-
-  [data-slot="task-parent"] > [data-triage-role="task-parent-name"] {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  :is([data-slot="task-priority"], [data-slot="task-parent-due"]) {
+  [data-slot="task-priority"] {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -3303,31 +3318,13 @@
   }
 
   [data-slot="task-parent-due"] {
-    height: var(--taskwin-parent-height);
-    padding: var(--taskwin-parent-due-padding);
-    letter-spacing: var(--taskwin-parent-due-tracking);
-    border-color: color-mix(in srgb, hsl(var(--node-color-5)) 55%, hsl(var(--foreground)));
-    background-color: color-mix(in srgb, hsl(var(--node-color-5)) 22%, hsl(var(--background)));
-    color: hsl(var(--taskwin-due-fg));
+    flex: none;
+    color: hsl(var(--muted-foreground));
+    font-size: var(--taskwin-parent-due-size);
+    font-weight: var(--taskwin-parent-due-weight);
+    line-height: var(--project-chip-height);
     font-variant-numeric: tabular-nums;
     cursor: default;
-  }
-
-  [data-slot="task-parent-due"][data-urgency] {
-    border-color: hsl(var(--foreground));
-    color: hsl(var(--foreground));
-  }
-
-  [data-slot="task-parent-due"][data-urgency="near"] {
-    background-color: hsl(var(--urgency-near));
-  }
-
-  [data-slot="task-parent-due"][data-urgency="soon"] {
-    background-color: hsl(var(--urgency-soon));
-  }
-
-  [data-slot="task-parent-due"][data-urgency="overdue"] {
-    background-color: hsl(var(--urgency-overdue));
   }
 
   [data-slot="task-ring"] {

@@ -8,7 +8,6 @@ import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import type { Bit, Chunk } from "@/types";
 import { ChunkPool } from "./chunk-pool";
-import { ParentDueProvider } from "./parent-due";
 
 /** What the account holds, by id. */
 const there = vi.hoisted(() => ({ ids: [] as string[] }));
@@ -24,7 +23,6 @@ const toasts = vi.hoisted(() => ({ showToast: vi.fn(), showNamedToast: vi.fn(), 
 
 vi.mock("@/hooks/use-chunk-actions", () => ({ useChunkActions: () => actions }));
 vi.mock("@/lib/feedback/toast", () => toasts);
-vi.mock("@/hooks/use-card-counts", () => ({ useCardCounts: () => ({ nodes: new Map() }) }));
 
 beforeAll(() => {
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
@@ -56,11 +54,7 @@ beforeEach(() => {
 });
 const pool = (chunks: Chunk[]) => {
   there.ids = chunks.map(({ id }) => id);
-  return (
-    <ParentDueProvider project={null}>
-      <ChunkPool chunks={chunks} pressOver={async () => {}} project={null} task={{ ...baseEntities.bit, id: bitId } as Bit} />
-    </ParentDueProvider>
-  );
+  return <ChunkPool chunks={chunks} pressOver={async () => {}} project={null} task={{ ...baseEntities.bit, id: bitId } as Bit} />;
 };
 const field = () => screen.getByRole<HTMLInputElement>("textbox", { name: "Add step…" });
 const type = (value: string) => fireEvent.change(field(), { target: { value } });
