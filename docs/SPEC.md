@@ -229,7 +229,7 @@ Archive when the project above it goes to Trash, a restore from Trash leaves the
 there, a restore from the Archive has its own cell rule, a project archived on its own comes
 back to Home when the project above is in Trash or in the Archive too, and Trash and Archive take a project out of the Favorites (SCHEMA Hooks
 4 to 7, 10 and 11, Favorites). Today's screens call the same functions and need no change,
-but for the Archive's list, which is read again after a refused restore; the new screens and their toasts come with their phases (PROMOTION_MAP §2, 8 and 9).
+but for the Archive's list, which is read again after a refused restore, and the Undo of a project, which has a function of its own (SCHEMA Hook 5); the new screens and their toasts come with their phases (PROMOTION_MAP §2, 8 and 9).
 Until a task lands, the code keeps today's behavior.
 
 ## Inbox/Triage SPEC Approval Receipt
@@ -913,8 +913,11 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
   reach the stack with `sonner`'s hotkey (`Alt+T`, the Toaster's default),
   and focus stops the timer; the toast is announced politely with its
   action.
-- **Undo** is a restore of that item (`restore_node` / `restore_bit`,
-  server-confirmed, group 3). The toast switches at once to "되돌리는 중…"
+- **Undo** is a restore of that item (`restore_bit`, and for a Node from Phase 69
+  `undo_trash_node`, until then `restore_node`; server-confirmed, group 3). For a Node it brings
+  back everything that went to Trash with it, or nothing, also when something inside was restored
+  first and has brought the Node back alone; what was sent to Trash again later stays there
+  (SCHEMA Hook 5, "The Undo of a move"; user, 2026-12-27). The toast switches at once to "되돌리는 중…"
   (알림-4) with no buttons and its timer stopped; its loader appears after
   `DISPLAY_DELAY_MS`, as every server-confirmed loader does. On success the toast closes and
   the item is back in its cell; if the cell was taken meanwhile it is in the
@@ -922,12 +925,12 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
   so (알림-11, after 휴지통-7: a success, 4 seconds, no action). The item's cell
   is read from its row in Trash when Undo is pressed, since a trash keeps it. Items trashed
   more than 5 seconds earlier on their own stay in Trash, as with Restore; what
-  is inside a Node and went to Trash within 5 seconds of it comes back with it (the server's
-  restore window). Failures: no empty cell, 휴지통-11, with no
+  is inside a Node and went to Trash within the 5 seconds before it comes back with it, in
+  whatever order several Undos are pressed. Failures: no empty cell, 휴지통-11, with no
   Retry; another failure, 휴지통-4 with 재시도 (상태-2) and the line timer.
   With no answer the toast stays "되돌리는 중…" until the snapshot refetch
   settles: the item back closes it (with the nearest-free-cell toast if its
-  cell changed); the item still in Trash shows 휴지통-4 with 재시도; a refetch
+  cell changed), for a Node only when nothing of its move is left in Trash; the item still in Trash shows 휴지통-4 with 재시도; a refetch
   that settles nothing (it failed, or it answered while the request was still
   open) closes it with nothing (the connection display speaks for the
   connection; the user can check Trash). Offline, the offline toast shows and

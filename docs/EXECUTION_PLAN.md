@@ -365,7 +365,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 66 | db | Completed | [Visual stage bundle 5: the deadlines inside pulled in the same save, the demo seed](execution-plan/archive/phase-66.md) | 307–308 | Accepted and archived (2026-12-26); two migrations on production at the close; Phase 62 mi-1 closed, Phase 63 mi-1 for `update_bit()`; mi-3 and mi-4 carried in `Issues_Deferred.md`. |
 | Phase 67 | app | Completed | [Visual stage bundle 5: the cards](execution-plan/archive/phase-67.md) | 309–314 | Accepted and archived (2026-12-26); no migration; ISSUE-20-02, Phase 55 mi-4 and mi-7, Phase 57 mi-7, Phase 60 mi-6, mi-9 and mi-18, Phase 61 mi-11 and Phase 65 mi-5 to mi-7, mi-9 to mi-11 and mi-14 closed; mi-1 (tasks and steps), mi-3 to mi-5, mi-13, mi-18, mi-20 and mi-21 carried in `Issues_Deferred.md`. |
 | Phase 68 | app | Planned | [Visual stage bundle 5: the task window and the pulling window](#phase-68--task-window-and-the-pulling-window) | 315–318 | Waits for Phases 66 and 67. No migration. |
-| Phase 69 | db | Planned | [What Trash and the Archive keep](#phase-69--what-trash-and-the-archive-keep) | 319–320 | Waits for Phase 67; runs beside Phase 68. Three migrations. |
+| Phase 69 | db | Planned | [What Trash and the Archive keep](#phase-69--what-trash-and-the-archive-keep) | 319–320 | Waits for Phase 67; runs beside Phase 68. Four migrations. |
 
 ## Theme Realization Task Sets
 
@@ -1992,7 +1992,9 @@ One DB phase planned while bundle 5 is being built, an exception to "one bundle 
 
 - **Shared files of 68 and 69:** `docs/` only. In `src/` Phase 69 edits two comments of
   `src/lib/db/schema.ts` and a test's name (Task 319), and `src/hooks/use-archive.ts` with its test
-  (Task 320); 68 edits none of them. The phase that merges second takes `main`, runs `pnpm install` and runs its full gate again.
+  (Task 320), and from 2026-12-27 the Undo of a project: `src/hooks/use-move-to-trash.ts`, `src/lib/constants.ts`,
+  `src/lib/dev/state-switch.ts` and, in `src/lib/db/`, the store, its interface, its calls and the generated types. Of these
+  68 edits only `supabase-store.ts`, at another place (`deleteChunk`, Task 317). The phase that merges second takes `main`, runs `pnpm install` and runs its full gate again.
 - **What 69 changes under 68 in the shared database:** what a trash, an archive and their restores
   do to a project inside another one. No scene of Phase 68 shows it. Phase 68's code runs on
   either schema.
@@ -2176,6 +2178,11 @@ changes what is deleted for good.
     one is in Trash, and changes nothing below a Node that stays archived (Hook 11).
   - `internal.lock_restore()`, `restore_bit()` and `unarchive_bit()` roll their first locks back before
     another try, as Task 319's helpers do (Locks).
+- The Undo of a project's move to Trash (SCHEMA Hook 5, "The Undo of a move"; user, 2026-12-27), in a
+  migration of its own: `undo_trash_node()`, one call that brings back what is left of that move, or
+  nothing. `internal.restore_tree()` gets one argument more. `src/hooks/use-move-to-trash.ts`,
+  `src/lib/utils/trash-move.ts`, the store and its verdict after a lost answer; the suite
+  `undo-trash.db.test.ts`.
 - `src/hooks/use-archive.ts` and its test: after a refusal the list is read again, so that the row that
   another tab has trashed leaves; until now only a success reads it. The toast stays.
 - `supabase/tests/trash-writes.db.test.ts` ("restores the same-window members of a trashed ancestor,
@@ -2198,7 +2205,7 @@ puts 이사 alone on Home, in the first empty cell of the left half, and 집안�
 집안일 comes back without 이사. 이사 업체 비교 restored from Trash while 이사 is in the Archive is inside 이사 there,
 and comes to the Grid with it. With both in Trash, 이사 goes back to the Archive alone. An item inside a
 trashed project comes back with that project, and what else was in it is still in Trash. Undo of a move to
-Trash brings everything back, as before.
+Trash brings everything back, as before, also when something inside was undone first.
 
 **Verification:** the full gate; the database cases of PLANNING_STANDARD §5.2, Phase 69, that are this
 task's, written out here:
