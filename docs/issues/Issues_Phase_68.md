@@ -243,7 +243,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 2, the window opened beside the path and in the task window, then its review
+- Next: stage 3, the remaining browser checks and the documents, then the full gate and the Finish review
 - Open: none
 
 ### Log
@@ -271,3 +271,5 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Question to the user: whether the window with few and with many rows is right as drawn. Recommended: as it is. To know: every level is joined to the check of the row above, where the proposal joined a task to its project's icon.
 - Decision: the window stands as drawn, with few and with many rows, each level joined to the check of the row above (user, 2026-12-27).
 - Review (stage 1): 4 fix now, all fixed: a task's list had a shape that its save refuses (medium); on a day of 25 hours a pulled date could be refused; the chain of a save that both extends and pulls, and five other guards, had no test. Trashed and archived rows are now left out here too. Left (low): two quick taps on neighbouring rows of a list that closes, such as the launcher's, can lose the second, to be tried in touch emulation; a pen keeps the mouse's distance; a task's later date on its way can be refused when its project moves earlier meanwhile (older).
+- Review (stage 2): 3 fix now (medium), all fixed: the question came over a card's menu that the same press opened, and the keys went to the menu; the task window listed a step that this press had just finished; guards that the replaced test file held had no test (each was taken away once, and a test fails now). Of the notes fixed: the task's own date as it is after the first question, the tooltip's warning. Left (low): `⌘K` with a typed time in the task window brings the question, not the launcher; a row can say the same minute twice when its stored time has seconds (seeded items only); the store's option `conflictDialog` has no caller left.
+- Decision by the session: a menu opened by the press that ended a typed time counts as another window beside the path (saved without a question); in the task window the question comes and the menu closes.

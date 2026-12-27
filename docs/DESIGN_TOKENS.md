@@ -463,8 +463,10 @@ nothing is guessed ahead of the measurement.
   (`data-part="check"`, a dash when only some are checked), a project's tile with its icon,
   the levels joined by a line that comes down from the check of the row above, the two
   dates at the right, the cue (proposals `options/b5-pull`, `options/b5-pull-steps`: the
-  list up to 372px high). A third level of projects takes the same line one step further
-  in.
+  list up to 372px high; `--pull-*`). Its slots are `data-slot="pull-row"` with `data-kind` `project`, `task` or `step`,
+  `pull-all`, `pull-line` (`data-line`: `branch`, `end`, `pass`) and `pull-dates`. A task inside a project hangs on the
+  project's check too, not on its icon as proposed (user, 2026-12-27). A third level of projects takes the same line one
+  step further in.
 - **The tooltip of a cut title** is the tooltip part, at most 24rem wide, and stays inside
   the window (the Explorer's own does not turn at an edge).
 - The proposals are compared by eye, not by the tool (PLANNING_STANDARD §5.4).

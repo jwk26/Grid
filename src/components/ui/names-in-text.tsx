@@ -33,7 +33,7 @@ function CutName({ name }: { name: string }) {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const box = ref.current;
-    const line = box?.closest<HTMLElement>("p, h2");
+    const line = box?.closest<HTMLElement>("p, h2, button");
     if (!box || !line) return;
     const fit = () => {
       box.style.width = "";

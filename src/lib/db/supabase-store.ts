@@ -138,8 +138,7 @@ type ReadKey =
   | "getTrashedItems"
   | "getArchivedItems"
   | "searchAll"
-  | "getGridOccupancy"
-  | "getChildDeadlineConflicts";
+  | "getGridOccupancy";
 
 type OrdinaryWriteKey =
   | "createNode"
@@ -497,14 +496,6 @@ export function createSupabaseStore(
       }
       return occupancy;
     },
-    getChildDeadlineConflicts: async (nodeId, deadline, deadlineAllDay) =>
-      bits().filter(
-        (bit) =>
-          bit.parentId === nodeId &&
-          isActive(bit) &&
-          bit.deadline !== null &&
-          isDeadlineAfter(bit.deadline, bit.deadlineAllDay, deadline, deadlineAllDay),
-      ),
   };
 
   // --- Ordinary writes (Task 227): one action, one call, server-confirmed ---------------------

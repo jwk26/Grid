@@ -112,7 +112,7 @@ export const Breadcrumbs = forwardRef<
             {currentNode?.title ?? "..."}
           </span>
         </nav>
-        {/* Keyed: its conflict dialog must not stay over another Node and write the deadline there. */}
+        {/* Keyed: its question must not stay over another Node and write the deadline there. */}
         <BreadcrumbDeadline key={nodeId} nodeId={nodeId} onHeldChange={onHeldChange} />
       </div>
     </div>

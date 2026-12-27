@@ -1006,7 +1006,8 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   opposite case. The chip opens the date row of the create and edit windows (Fields, Deadline), whose small window stays
   open after a choice, so that a time can follow a date (user, 2026-12-27); a time is taken once its
   small window closes, not at each digit (user, 2026-12-26), and also when the Grid is left, where nothing is asked
-  (user, 2026-12-27). Without a deadline
+  (user, 2026-12-27); nor is it asked about when the press that ended it opened a task window, the launcher or another
+  window (user, 2026-12-27). A clear leaves the small window open with the focus on its date button. Without a deadline
   the chip stays as its calendar icon alone, named 마감일 추가 for assistive technology and
   in its tooltip, and opens the same small window, so a deadline cleared by mistake is set
   again in the same place (user, 2026-12-26). Its look and its colour near a deadline
@@ -1078,7 +1079,7 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   once, a time when its small window closes and not at each digit. Later than the parent's,
   it asks the deadline question of those windows, and 함께 조정 saves both in one
   call; earlier than some step's, it asks through [the pulling
-  window](#the-pulling-window-from-phase-68).
+  window](#the-pulling-window-from-phase-68), but not about a time that is saved as the window closes.
 - **A step's date and time** (user, 2026-11-26 and 2026-12-25; proposal
   `#/options/b5-step-a`). A step without a date has a calendar button at the right end of its
   row, before the reorder button; a finished one has none. With a date the button is gone
@@ -1557,7 +1558,8 @@ Calendar does not ask until its phase.
   cleared, no window comes. An earlier time on the same day counts as earlier, and the
   rows then name the times (or 종일).
 - **What it lists,** each level one step further in: the tasks, each with its later steps
-  right under it; then the sub-projects with what is later in them, down to the last level.
+  right under it; then the sub-projects with what is later in them, down to the last level. Tasks and projects stand as on the Grid, by
+  row and then column, and steps in their own order (user, 2026-12-27).
   For a task's own deadline it lists its later steps alone. Left out: what is finished, what is early enough, what has no date, and
   everything inside a sub-project, or a step of a task, that has no deadline itself.
 - **Words.** "{이름} 마감일이 {날짜}로 조정돼요." and under it the first row's title and how many
@@ -1570,7 +1572,7 @@ Calendar does not ask until its phase.
   (user, 2026-12-26); unchecked, "11월
   20일 그대로". Unchecking a row unchecks what is inside it, which cannot be pressed then.
   When the list is long it scrolls inside the window with the cue, under a row 모두 that
-  checks and unchecks everything.
+  checks and unchecks everything. Each level is joined to the check of the row above by a line (user, 2026-12-27).
 - **The new date of a row** is the new day with the row's own time, or all day when it was
   all day; when that is later than the deadline right above it, that deadline's own time
   (user, 2026-12-25). The steps that are pulled keep their order in the task window (user, 2026-12-27).
@@ -1586,10 +1588,12 @@ Calendar does not ask until its phase.
   nothing. An answer with something checked is a change of its own, also when another tab
   has given the item the same date meanwhile. What another tab moved, finished or
   deleted meanwhile is left as it is. The list stays as it was when the window opened; the
-  window closes when its own item is no longer available.
+  window closes when its own item is no longer available. A save that fails is told once; when a newer deadline was sent
+  meanwhile only what was to move along is told (알림-24).
 - **With the question about the parent's deadline.** A date that is later than the parent's
   and earlier than something inside asks about the parent first; its 취소 takes the date
-  back and nothing else is asked.
+  back and nothing else is asked. Its yes holds for that project alone: when the task is in another one by the time this
+  window is answered, that one is asked about, and the answer about the steps is kept.
 
 ### System Node Routing (Inbox / Archive View)
 
@@ -2831,7 +2835,7 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   instead of a snapshot refetch. An answer with HTTP status 408, 502, 503 or
   504 counts as no answer, since the request may have reached the database.
   A write that waits behind an earlier write to the same record (for a deadline that
-  pulls others along, Phase 66, every record it names and a named step's task; for an Inbox
+  pulls others along, Phase 66, every record it names and a named step's task; for a save that moves its parent's deadline too, that parent; for an Inbox
   command the same Scratch; for Empty Trash, the Trash cleanup and account
   preparation the account) and is still unsent `2 × REQUEST_TIMEOUT_MS` after
   it queued is never sent and ends as a failed write, not an unknown outcome
