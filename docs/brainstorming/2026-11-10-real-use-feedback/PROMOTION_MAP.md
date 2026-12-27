@@ -86,7 +86,11 @@
 - **One bundle at a time:** a bundle is planned once the one before it has
   closed (user, 2026-12-24); every `/craft-docs` updates this map (§9). One exception
   (user, 2026-12-26): Phase 69, the DB phase for Trash and the Archive (§3.9a), is planned
-  while bundle 5 is built. The sidebar bundle keeps the rule.
+  while bundle 5 is built. A second one (user, 2026-12-27), in place of "the sidebar bundle
+  keeps the rule": bundle 6 is planned while Phase 68 is open, on three conditions. Only the
+  plan is made now; it is merged and built once Phase 68 has closed, so two app phases are
+  never open together; before the merge it is matched again with Tasks 317 and 318 and with
+  what Phase 68's close changes (the execution plan keeps that as a step of its own).
 
 ## 2. Phase order
 
@@ -102,8 +106,8 @@ a pair in the retro-mac, neumorphism and claymorphism boards).
 | 3 | Launcher and quick add (Phase 61) | 39 | Phase 62 beside it: built-in Nodes off the Grid and the pre-restore skip; the Bit span comes later (interim rule, user 2026-12-24) | 2 |
 | 4 | Create and edit dialog, in two phases: the idea window, icons and colours (Phase 64), then the windows (Phase 65) | 17 | Phase 63 beside 64 and before 65: the parent's deadline extended in the same save | 3 |
 | 5 | Card family and task window, in two phases: the cards (Phase 67), then the task window and the window that pulls deadlines (Phase 68) | 19 | built-in Nodes off the Grid before it (Phase 62); Phase 66 beside 67 and before 68: the deadlines inside pulled in the same save, the demo seed, the promoted project's icon; Bit span measured here | 2, 4 |
-| 6 | Sidebar, Favorites and Appearance | 53 | Calendar Node after it (client learns the role first) | 5 |
-| 7 | Calendar screen | 30 | Calendar Node before it if its route moves | 4, 6 |
+| 6 | Sidebar, Favorites and Appearance (Phase 70) | 53 | none for its screens (no Calendar Node, user 2026-12-26); Phase 71 beside it, for phase 7 | 5 |
+| 7 | Calendar screen | 30 | Phase 71 (§3.6a): a step's date and its place in one save | 4, 6 |
 | 8 | Archive screen | 20 | Phase 69 (§3.9a); Bit-only archive retired before it | 2, 5 |
 | 9 | Trash screen | 53 | Phase 69 (§3.9a) | 8 (Archive first, user 2026-12-14) |
 | 10 | 아이디어 screen (may become two phases) | 65 | type change command before it; Scratch Archive and `reconcile_*` retired after it | 3, 5 |
@@ -376,20 +380,57 @@ tasks).
 - **Closes before Phase 68 starts,** and runs beside Phase 67. No screen changes, but for
   a new guest's Archive, which today's screen lists row by row.
 
-### 3.6 Sidebar, Favorites and Appearance
+### 3.6 Sidebar, Favorites and Appearance (bundle 6: Phase 70, app)
 
-- **Decisions:** DECISION R1, R4, R5, R6, P5, "Sidebar zone B"; DTC "Sidebar,
+- **Decisions:** DECISION R1, R3, R6, P5, "Sidebar zone B" and "Visual stage bundle 6" (user,
+  2026-12-25 to 2026-12-27); DTC "Sidebar,
   Appearance and built-in cards, bundle 3" (five Favorites then the drawer,
   backup inside Account, the current-place mark, badge tones, the Appearance
-  dialog, "Grid"), `+` menu groups and a `+` never disabled (with the `menu/full-*` scenes,
-  moved from phase 2, user 2026-12-21); Add to Favorites joins the Node
+  dialog, "Grid"), "Small windows" (the sidebar's steps), `+` menu groups and a `+` never disabled (with the `menu/full-*` scenes,
+  moved from phase 2, user 2026-12-21); KF "One sidebar on every screen" (the order); Add to Favorites joins the Node
   menu here (hidden until then, shared rule 4).
-- **DB:** Favorites storage exists (Phase 56); `set_favorite` gets its first
-  caller here (Phase 56 mi-1). The client learns the `calendar` role here; a
-  DB phase creates the Calendar Node after it.
+- **Seven tasks, in this order:** the Favorites in the store (no look); the rail (order,
+  sizes, names, keyboard, the current place); the marks on it (badge, Calendar, account) with
+  the way to backup; the `+` menu; the Favorites shown (drawer, menu row, chooser); dragging
+  and the keyboard's order; the theme window.
+- **For a night without the user:** the first task has no look and leans on no other.
+- **First built here:** the count badge, the drawer, the chooser around the launcher's parent
+  list, the theme window with its preview.
+- **Scenes:** all 53: 45 of `sidebar/*`, `menu/full-point` and `menu/full-keys`, 6 of `theme/*`.
+  Three are not compared: `cal-2`, a colour that is not used; `theme/picked` and
+  `theme/hidden`, which need a second theme (checked by tests). `drag-node-full` and
+  `add-open` draw rules that later decisions replaced; the difference is kept.
+- **Proposals** (PLANNING_STANDARD §5.4): all chosen, in `grid-final-board@e77e248`, branch
+  `proposals/bundle-6`. Not drawn, and shown at the stage of the dragging task: a project
+  dropped between two Favorites, by the line that reordering has (user, 2026-12-27).
+- **DB:** none for these screens. Favorites storage exists (Phase 56); `set_favorite` gets its first
+  caller here, and what was left of its locks is Phase 71's (§3.6a). There is no Calendar
+  Node (R5 changed, user 2026-12-26).
 - **Interim:** the 아이디어 badge counts every idea until the 아이디어 phase
   adds the Done state; the Calendar dot has two levels (the decision beats
-  the drawn `cal-1/2/3`).
+  the drawn `cal-1/2/3`); 도움말 is hidden until phase 12; backup opens from a row in today's
+  account window until phase 11 draws the new one.
+- **Kept for later phases:** the page's own name (Ideas, Archive, Trash, Calendar in the tab
+  title and on the page) stays as it is until its phase, beside a sidebar in the device's language.
+
+### 3.6a Phase 71 (db): a step's date and its place in one save
+
+- **Decisions:** DECISION "Visual stage bundle 6" (user, 2026-12-27) and "After the look at the
+  task window" (a dated step takes its place by time).
+- **Two tasks that do not lean on each other:**
+  1. `update_chunk()` takes the step's new place as one more argument, and the store an option for it,
+     without a caller until the Calendar phase, which places a step dated by a drop and moves
+     the task window to the same option (§3.7).
+  2. What is left of the lock items (user, 2026-12-27), a migration of its own: `internal.lock_bit_and_node()`,
+     which every step's save goes through, a move by `update_node()` and `promote_bit_to_node()` let their
+     first locks go before they try again, as the other functions do since Phases 63 to 69. It closes Phase
+     56 mi-1 and Phase 63 mi-1. No signature changes.
+- **Why now:** the Calendar phase needs the first before it starts, and nothing else is in the
+  DB lane. The second waited for the first caller of `set_favorite`, which is Phase 70, and for
+  the next phase that touches a step's save, which is this one.
+- **Waits for** Phase 68's close (it rebuilt the step's saves in the client) and runs beside
+  Phase 70. No scene and no screen change; both tasks can run in one night.
+- **Not in it:** the Bit span, whose rule is still open (§4).
 
 ### 3.7 Calendar screen
 
@@ -403,7 +444,14 @@ tasks).
 - **From Phase 68** (user, 2026-12-27): a step dated by a drop here takes its place by time in its task, as one dated in
   the task window does (SPEC Bit Detail Popup, "A step's place"); until this phase it keeps its place. A task's card names
   its project with the chip of the task window, the same part (Task 322).
-- **DB:** the Calendar Node (R5) before it if its route moves (§7 N7).
+- **From bundle 6** (user, 2026-12-27): the date and the place go in one save by Phase 71's option, here and in the task
+  window, whose second call and its exception in PLANNING_STANDARD §6 go with it.
+- **Chips and tooltips built here** (user, 2026-12-27; drawn in `grid-final-board@27d8668`, branch `proposals/bundle-7`,
+  `#/options/b7-chip/…`), as one part, seen in one go: the Calendar's cards, lists and search; the launcher's search, where a
+  chip takes the place of the path at the right end of a task's and a step's row; the task window's chip, whose tooltip then
+  says the whole path in place of the cut name. A chip is for a task only; a project's row keeps its path as text.
+- **DB:** Phase 71 (§3.6a), before it. No Calendar Node (R5 changed, user 2026-12-26): the address stays
+  `/calendar/weekly`.
 
 ### 3.8 Archive screen
 
@@ -427,6 +475,8 @@ tasks).
   already (corrected 2026-12-26).
 - **Before it:** the Archive screen (user, 2026-12-14), since `trash/restored-archive`
   and the restore-to-Archive toasts follow the Archive rules (05 §5.3 item 7).
+- **위치 of a task as a chip with its tooltip** (user, 2026-12-27; `#/options/b7-chip/trash/tip`, `grid-final-board@27d8668`):
+  built here, with the part of phase 7.
 - **From Phase 68** (MI-5; user, 2026-12-27): when the answer of Empty Trash, a delete or a restore is lost, here and in
   the Archive, the screen follows the store's verdict and never says that nothing happened when that is not known.
 
@@ -453,6 +503,9 @@ tasks).
 - **Decisions:** DTC "Inbox/Triage status display" (B), "Inbox, bundle 7",
   "Inbox changes to main", "Inbox without Archive", "Staging type change",
   the Explorer heads 홈 · 1층 · 2층 · 3층; KF real-width rules.
+- **The map's search** shows a task's project as a chip with its tooltip in place of the path (user, 2026-12-27;
+  `#/options/b7-chip/ideas/tip`, `grid-final-board@27d8668`): built here, with the part of phase 7; a project's row keeps
+  its path as text.
 - **Canonical rules that change:** CLAUDE.md Rules 1, 6, 7 and 9; SPEC F08 and
   Decision 11.
 - **DB:** the one-step type change command before it (unless Phase 58 takes
@@ -513,7 +566,8 @@ data and backups are checked with the user, Next.js moves to the latest
 patch of the time (user, 2026-12-14), and the menus are tried on real touch
 and pen devices (Phase 60 mi-41; user, 2026-12-23), as are quick add and the
 launcher, with a real Hangul keyboard, a screen reader, Firefox and Safari
-(Phase 61 mi-12, mi-13).
+(Phase 61 mi-12, mi-13). The theme window's previews are pictures of the app, so
+they are taken again then, in both languages, for every theme (Phase 70).
 
 ## 4. DB work windows
 
@@ -527,14 +581,16 @@ launcher, with a real Hangul keyboard, a screen reader, Firefox and Safari
 | A restore from Trash without the siblings (T-3; in no list until 2026-12-26) | now: today's Trash screen restores only top items | **Phase 69**, before Trash (9) | none | no |
 | From the Archive: the left half's first free cell; Home, alone, when the parent is in Trash or in the Archive | now | **Phase 69**, before Archive (8) | none (user, 2026-11-14 and 2026-12-26) | no |
 | Trash and Archive clear `favorite_order` | now: no screen adds a Favorite yet | **Phase 69**, before Sidebar (6) | none (user, 2026-12-26) | no |
+| A step's date and its place in one save (`update_chunk()`) | now: today's calls behave as before | **Phase 71** (bundle 6), before Calendar (7) | none (user, 2026-12-27) | no |
+| The last lock passes out of order (`internal.lock_bit_and_node()`, a move by `update_node()`, `promote_bit_to_node()`) | now: no signature changes | **Phase 71** (bundle 6), beside Phase 70, the first caller of `set_favorite` | none (user, 2026-12-27) | no |
 | Skip a pre-restore save that equals a kept backup (Edge Function) | now: server only | **Phase 62** (bundle 3) | none (KF 12-04) | not chosen |
 | Keep as done / Reopen write path | now: Phase 58 reads and records today's behaviour only | before 아이디어 (10) | N8, settled by phase 10 | record only |
 | The parent's deadline extended by a create or a project's edit (`create_bit()`, `create_node()`, `update_node()`) | now: today's calls behave as before | **Phase 63** (bundle 4), before Create and edit dialog (4) | none (user, 2026-12-24) | no |
 | Built-in Nodes off the Grid (`hiddenFromGrid` always true; `ensure_account()` stops placing them) | after phase 2 removes Move to Grid / Show on Grid (the cards stay on the Grid until then, menu Open only; user 2026-12-21); planned with bundle 3, with the pre-restore skip | **Phase 62** (bundle 3), before Card family (5) | none: a built-in Node's `x` and `y` mean nothing, a new one gets 0, 0 | no |
-| Calendar Node (R5) | after Sidebar (6) | before Calendar (7) | N7 | no |
+| ~~Calendar Node (R5)~~ | — | — | none: the Calendar is no stored project (user, 2026-12-26) | no |
 | The deadlines inside a project or a task pulled in the same save (`update_node()`, `update_bit()`) | now: today's calls behave as before | **Phase 66** (bundle 5), before the task window (Phase 68) | none (user, 2026-12-25) | no |
 | A promoted project's default icon (`promote_bit_to_node()`) | now: the screens know `Cells` since Phase 64 | **Phase 66** (bundle 5) | none (user, 2026-12-25) | no |
-| Bit span (R10) | after Phase 67: a candidate for the DB phase of the next bundle | — (quick add's interim rule until then; from Phase 67 a card covers up to 3 empty cells) | the span rule, and the right edge again (footprint DECISION) | no |
+| Bit span (R10) | after Phase 67: not in Phase 71, whose tasks need no open rule; a candidate for the DB phase after it | — (quick add's interim rule until then; from Phase 67 a card covers up to 3 empty cells) | the span rule, and the right edge again (footprint DECISION) | no |
 | Retire Bit-only archive (contract) | after Menus (2) | before Archive (8) | N13 | no |
 | Retire Scratch Archive, Archive eligibility, recovery classify (contract) | after 아이디어 (10) | before the link | none | no |
 | Retire `reconcile_*` (contract) | after 아이디어 (10) | none | N12 | no |
@@ -690,6 +746,14 @@ and `internal.lock_purge()`; `internal.lock_bit_and_node()` waits on.
 | Phase 69 mi-1 (a), mi-3, mi-5, mi-6 | 8 |
 | Phase 69 mi-1 (b), mi-2 | 9 |
 
+Bundle 6 (2026-12-27): the rows of phase 6, by the phase that takes each.
+
+| Row | Phase |
+|---|---|
+| Phase 60 mi-40; the Calendar's dot in forced colours and its faint amber (Phase 67, Task 310); Phase 57 mi-1 for the sidebar's names in the comparison map | 70 |
+| Phase 56 mi-1 and what is left of Phase 63 mi-1 | 71 |
+| Phase 68 Task 315 mi-2 (a step dated on the Calendar) | the save in 71, the rule in 7 |
+
 ## 7. Open decisions, by the phase that settles them
 
 | Phase | Open (06 §7 numbers where they exist) |
@@ -698,8 +762,8 @@ and `internal.lock_purge()`; `internal.lock_bit_and_node()` waits on.
 | 3 | decided (user, 2026-12-24): the Bit span interim rule (§3.3); N10, the default icon's stored value is `Cells` |
 | 4 | decided (user, 2026-12-24): DECISION "Visual stage bundle 4"; Phase 55 mi-3 has nothing left to word. The 2×2 default glyph, a project's edit window, a full parent, the lines for a refusal, the questions before text is lost and the moved toast are chosen too, on rendered proposals (user, 2026-12-24; same entry). Set at their stage (user, 2026-12-25; Phase 65 ledger): the placeholders, the accessible names, the deadline question's words for a project, the line over the limit when saving, the reason when a project's Grid is full and the refusal of an edit whose new parent went away |
 | 5 | decided (user, 2026-12-25): DECISION "Visual stage bundle 5"; N9 stays stored and leaves the screen. Open, set at their stage in Phase 68: the words of the question about a step's date (a draft stands in the proposals' `CHOICES.md`), the line for a step's date that passes the project's deadline too, the names of the new buttons for assistive technology. Set at their stage in Phase 67: the words of the two move questions, of the spoken steps and of a move below the deepest level. The guest limits grow to 110 projects and 320 tasks with the archived demo project (user, 2026-12-26) |
-| 6 | the `set_favorite` lock order; the `+` menu labels (the user's 2026-11-26 line drops 추가; the copy table's 공통-9, 12, 13 and the board keep "… 추가") |
-| 7 | N7 Calendar Node route and role name; N3 where "완료 보기" is remembered |
+| 6 | decided (user, 2026-12-25 to 2026-12-27): DECISION "Visual stage bundle 6". A project just placed from the Ideas page and then made a Favorite loses the Undo of that placement (Phases 55–56 flow review, A4): kept, without a word. Open, set at their stage in Phase 70: the names of the badge, the Calendar's mark, the account's marks and the drawer for assistive technology, the spoken words of a Favorite's move, the line of the chooser when nothing is left to choose |
+| 7 | ~~N7 Calendar Node route and role name~~ (none: user, 2026-12-26); N3 where "완료 보기" is remembered; whether a cleared deadline that was later than its project's can be put back by 되돌리기: `update_bit()` and `update_chunk()` refuse it (found at the Calendar's preparation, by reading) |
 | 8 | N6 reading-view address; N13 existing archived Bits (until then one goes to Trash with its project and is deleted with it after 30 days: weigh it there); a restore from the Archive with an unknown outcome, which shows the failure toast even when it went through, as the Trash screen's in row 9; where the suggestion toast remembers it was shown; the copy row 아카이브-21 ("메뉴에서 아카이브를 선택해 주세요") against the menu row it points to, 아카이브로 이동 since Phase 60 (메뉴-68, user 2026-12-23) |
 | 9 | the Trash screen's restore with an unknown outcome: today it shows "Couldn't restore" (휴지통-4) even when the refetch settles that the item came back; after Phase 60 Task 286's store change the toast comes only after the refetch, at the moment the row leaves the list, so the wrong message overlaps the item's return (user, 2026-12-21; the Trash phase reads `WriteOutcomeUnknownError.kept` as Task 286's Undo does) |
 | 10 | N1 Retry reuses the operation id (proposal: yes); N8 Keep as done command form (Phase 58 reading: today a Scratch's status changes through `update_bit`, last write wins with no expected version, and through its Chunk writes, which recompute it under Hook 3 (`internal.settle_bit`); either moves the Scratch `version` + 1, so a pending Add Breakdown, Save Scratch title, Archive or Trash Scratch at the old version ends in `conflict`; rows and candidates untouched, no Inbox command reads the status; Phase 58 ledger, Task 283); N12 retiring `reconcile_*` |
@@ -819,3 +883,8 @@ and `internal.lock_purge()`; `internal.lock_bit_and_node()` waits on.
   Trash and a task that brings its project alone to Home.
 - 2026-12-26 — Phase 67 closed. No scene moved. Its deferred rows are in §6.
 - 2026-12-27 — Phase 69 closed, before Phase 68. No scene moved. Its deferred rows are in §6.
+- 2026-12-27 — bundle 6 `/craft-docs` (Phase 70, app, with Phase 71, db, beside it; user's answers in the
+  real-use DECISION "Visual stage bundle 6"), while Phase 68 is open, the second exception to "one bundle at a
+  time". The Calendar Node goes from §2, §3.6, §3.7, §4 and §7. The DB phase that phase 7 needs is planned with this
+  bundle. Where the chips and their tooltips are built is in §3.7, §3.9 and §3.10. The 53 scenes were
+  counted against `table.ts`; none moved.

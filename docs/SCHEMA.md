@@ -64,7 +64,7 @@
 > Node completion counts direct Nodes and Bits; aging gets weekly thresholds,
 > a Node age over every depth and its exclusions (render-time only, no
 > migration); `nodes.favorite_order` and `set_favorite()` are added for
-> Favorites (Phase 56, unused until the sidebar phase). Until a task lands,
+> Favorites (Phase 56, unused until Phase 70). Until a task lands,
 > the code keeps today's behavior.
 > **Visual stage bundle 1 amendment (Phase 58):** 2026-12-14, from
 > [`DECISION.md`](brainstorming/2026-11-10-default-theme-concept/DECISION.md)
@@ -122,6 +122,14 @@
 > ([Hook 5](#5-cascade-restore)); a restore from the Archive has its own cell rule; Trash
 > and Archive take a Node out of the [Favorites](#favorites). No table, column, index,
 > argument or result shape changes. Until a task lands, the code keeps today's behavior.
+> **Visual stage bundle 6 amendment (Phases 70–71):** 2026-12-27, from the real-use
+> [`DECISION.md`](brainstorming/2026-11-10-real-use-feedback/DECISION.md) ("Visual stage
+> bundle 6"). Phase 70: `set_favorite()` gets its first caller
+> ([Favorites](#favorites)); the Calendar gets no stored Node, so `systemRole` keeps its two
+> values. Phase 71: `update_chunk()` can take a Chunk's new place in the same call
+> ([Hook 3](#a-steps-place-with-its-date-phase-71)), and the last functions that locked rows
+> out of order let their first locks go before they try again ([Locks](#locks)). No table,
+> column or index changes. Until a task lands, the code keeps today's behavior.
 > **Promotion provenance:** selected topic
 > [`DECISION.md`](brainstorming/2026-06-25-inbox-triage-theme-surface-redesign/DECISION.md),
 > approved [`PROMOTION_MAP.md`](brainstorming/2026-06-25-inbox-triage-theme-surface-redesign/PROMOTION_MAP.md),
@@ -1248,7 +1256,7 @@ function (S31). Every function follows the SQL function checklist in
 | Account | `ensure_account()`, `delete_my_account()`; `cancel_account_deletion()` (Phase 54) | [Account preparation](#account-preparation), [Account deletion](#account-deletion) |
 | Restore | `restore_account(p_restore_id, p_expected_fingerprint)` (Phase 53), called by the backup Edge Function with the user's JWT, never by the app | [Account backup](#account-backup) |
 | Snapshot | `get_snapshot()` | [Snapshot](#snapshot) |
-| Ordinary writes | One function per `DataStore` write method that production code calls: Node and Bit create, update, soft delete, restore, the Undo of a Node's move to Trash (`undo_trash_node()`, Phase 69, [Hook 5](#5-cascade-restore)), hard delete, archive and unarchive; Chunk create, update and delete; Bit-to-Node promotion; `cleanup_expired_trash()`, which also records the visit (`accounts.last_visit_at`); `empty_trash()`; `set_favorite()` (Phase 56; no production caller until the sidebar phase, [Favorites](#favorites)) | [Application Hooks](#application-hooks) 1–11 and Hook 12's version rules. Last write wins: no expected version (S15) |
+| Ordinary writes | One function per `DataStore` write method that production code calls: Node and Bit create, update, soft delete, restore, the Undo of a Node's move to Trash (`undo_trash_node()`, Phase 69, [Hook 5](#5-cascade-restore)), hard delete, archive and unarchive; Chunk create, update and delete; Bit-to-Node promotion; `cleanup_expired_trash()`, which also records the visit (`accounts.last_visit_at`); `empty_trash()`; `set_favorite()` (Phase 56; its first caller is Phase 70, [Favorites](#favorites)) | [Application Hooks](#application-hooks) 1–11 and Hook 12's version rules. Last write wins: no expected version (S15) |
 | Inbox/Triage commands | One function per row of the [atomic command matrix](#atomic-command-matrix), plus one read-only reconcile function for each command that has a reconcile method today; `change_staged_type()` (Phase 58) has none and no production caller until the 아이디어 screen phase | [Repository Operation Contract](#repository-operation-contract) |
 
 - Names are the snake_case form of the `DataStore` method (`updateNode` →
@@ -1530,7 +1538,7 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   helpers they lock with, `internal.lock_tree()` and `internal.lock_purge()`, take
   the ids that their lock statements return, and let their first locks go before
   another try, as `update_node()` does (Phase 63 mi-1; `internal.lock_bit_and_node()`
-  keeps today's form). `internal.lock_restore()`, which finds the project of a Bit itself
+  keeps today's form until Phase 71). `internal.lock_restore()`, which finds the project of a Bit itself
   for `restore_bit()` and `unarchive_bit()`, lets its own go too, in one block with its checks: a call that
   already waits for a row of a block inside goes on waiting for the whole transaction.
 - **Cells.** Cell writes (create, move, restore with relocation, placement,
@@ -1558,7 +1566,12 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   Chunks), so two functions cannot deadlock on their first pass; a function
   that finds new rows after a wait and locks them beside the first ones, or
   writes a row that it did not lock first, can in rare cases, and Postgres then
-  ends one call. A field edit of `update_node()`
+  ends one call. From Phase 71 a call that has to settle its locks again always lets the first ones go
+  before it does, as most do since Phases 63 to 69. The last three are `internal.lock_bit_and_node()`
+  (every Chunk write but the reorder, a Bit's trash, archive, permanent delete and promotion, most Inbox
+  commands), a move by `update_node()`, and `promote_bit_to_node()`, which starts over with the locks of
+  its first try. They take the ids that their lock statement returns, roll back when a row is missing or the set has
+  changed, and try again, three times at most, then `40001`. A field edit of `update_node()`
   that locks the parent too (Phase 63, Hook 2) keeps to it when the Node moved
   meanwhile: it rolls back the block that took its first locks, which lets them
   go, before it locks the Node with its new parent.
@@ -1602,7 +1615,7 @@ Phase 56 (R6; user, 2026-11-10 and 2026-12-12). A Favorite is a per-account
 shortcut to an ordinary Node; the Node stays in its Grid. The data holds only
 which Nodes are Favorites and their order (`nodes.favorite_order`, from 0).
 How many show in the sidebar, the drawer and the drag rules are screen rules
-(SPEC, from the sidebar phase); the database sets no limit beyond the account
+(SPEC [Favorites](SPEC.md#favorites-from-phase-70), Phase 70); the database sets no limit beyond the account
 limits.
 
 `set_favorite(p_node_id uuid, p_position integer)`, an ordinary write
@@ -1636,7 +1649,10 @@ only, the §6 checklist; the result envelope, last write wins):
   unarchive or Undo brings it back: the Node has to be added again. The places of the
   others are not renumbered; the next `set_favorite()` closes the gap, as after a
   permanent delete. Until Phase 69 both leave the value as it is. No screen adds a
-  Favorite before the sidebar phase, so no stored value needs clearing.
+  Favorite before Phase 70, so no stored value needs clearing.
+- **What the client sends** (from Phase 70): the place counted among the Favorites as it
+  shows them, not a stored value, since the values can have gaps; and the calls of one
+  account one after another, since a place holds only for the order it was counted in.
 - `ensure_account()`, the demo seed and the guest copy create no Favorites.
 - Placement Undo and its two reconcile functions compare a placed Node's
   whole row with the row the client sends; the migration that adds the
@@ -2205,10 +2221,47 @@ a hand-completed Bit to `"active"`; this replaces that behavior):
 - A Chunk title or time edit does not recompute it; it only touches `mtime`
   (Hook 1).
 - `reorder_chunks()` writes only `order`: no status, no `mtime`, no version.
+- From Phase 71 `update_chunk()` can write the order too (below); the order alone changes neither.
 - The Bit's `version` advances only when its status changes (Hook 12). Every
   Chunk write function locks the parent Bit `for update` before it reads the
   sibling Chunks, so two concurrent checks of the last two incomplete Chunks
   end with the Bit `"complete"`.
+
+#### A step's place with its date (Phase 71)
+
+User, 2026-12-27. A Chunk that gets a date takes its place by time in its Bit (SPEC Bit Detail
+Popup, "A step's place"). Until now that is two calls, `update_chunk()` and `reorder_chunks()`,
+and when the second fails the date is new and the place old. From Phase 71 `update_chunk()`
+takes the place as its last argument, `p_place`, and writes both in one transaction or
+neither. Where a step belongs is the client's rule and is not judged here.
+
+- **The argument.** `p_place jsonb default null`: `{"after": "<Chunk id>"}` puts the Chunk right
+  after that one, `{"after": null}` puts it first. Left out or null, the order is not looked at
+  and the call does what it did before, since the deployed code, open tabs and a rollback go on
+  calling without it. It names one neighbour and not the whole order, so that a step which
+  another tab added or deleted meanwhile does not refuse the date.
+- **What is written.** The Chunk's fields as before, and `order` 0, 1, 2 … on the Bit's Chunks
+  whose order changes, the Chunk's own in the same update as its fields. Every written Chunk
+  is in `changes`.
+- **A neighbour that is not there** (deleted, or a Chunk of another Bit or of another account): the
+  date is written, the order stays as it is, and it is no error.
+- **Refusals.** `invalid_input`, nothing written, for a `p_place` that is not an object with the one key
+  `after`, for an `after` that is neither null nor an id, and for the Chunk's own id. A refused date
+  (`deadline_exceeds_parent`) writes no order.
+- **Versions and times.** As a time edit: `mtime` of the Bit and its Node, no status, the Bit's
+  `version` only when it is extended. When nothing but the order changes, or nothing at all,
+  the call is `reorder_chunks()`: `order` alone, no `mtime`.
+- **Locks.** Those of `update_chunk()`, the Bit's Node and then the Bit, which every Chunk write
+  takes; then the Bit's Chunks in one statement ordered by id, when the argument is given.
+- **The client.** `updateChunk()` of the `DataStore` gets the place as an option, given only with a date.
+  The date and the new order show together and are taken back together. After an unknown outcome the
+  Chunk's own date decides, since both are one transaction. Its first caller is the Calendar phase.
+- Tests: the argument left out, null, first, after each neighbour, already in place; a neighbour that is deleted,
+  in another Bit and of another account; malformed values and the own id; with an extension of the
+  Bit, refused and applied; an all-day and a timed date; a status change in the same call; a list with
+  gaps and with equal orders; two calls on one Bit at once, and one against `reorder_chunks()`,
+  `create_chunk()`, `delete_chunk()` and a trash of the Bit, in both orders; the change-set test;
+  every call of the deployed code by its old arguments.
 
 > **`scratchBreakdowns` exclusion:** Breakdown rows live in a dedicated store, not as Chunks — they do **not** participate in this hook. Placing/consuming breakdown rows never triggers Bit auto-completion.
 

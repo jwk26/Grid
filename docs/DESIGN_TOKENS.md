@@ -110,7 +110,7 @@ Values that differ from `docs/design-system-preview.html` **on purpose**:
 | # | Token / Component | HTML reference | This file | Reason |
 |---|-------------------|---------------|-----------|--------|
 | 1 | Base font family | Inter (Google Fonts) | Geist Sans by default; Batch 2 color themes may override via `--theme-font` | Geist remains the default app/system font; color themes may opt into their own display fonts |
-| 2 | Sidebar model | `52px` icon strip | `3rem` (48px) fixed icon rail, always visible | Phase 9: sidebar is now a permanent icon rail — no fold/unfold. Closest to the reference's icon strip model |
+| 2 | Sidebar model | `52px` icon strip | `3rem` (48px) fixed icon rail, always visible; from Phase 70 68, 56 or 48px by the window's width | Phase 9: sidebar is now a permanent icon rail — no fold/unfold. Closest to the reference's icon strip model |
 | 3 | Inbox/Triage Batch 2 labels, Context, and search | Removed visible section labels; compact Context strip; active-column search | Visible theme chrome; standalone signature Context; `DP-VQ07` Choice A dedicated full-hierarchy replacement body | The approved mature-topic decision and Task 114 choice supersede the old Batch 2 direction; active-column/global search and ordinary columns remain prohibited substitutes |
 
 ---
@@ -166,7 +166,7 @@ into the token table below.
   `.dark` blocks of `globals.css` stay as they are and are not maintained
   (PLANNING_STANDARD §5.2 "Dark mode until the link").
 - **Today's picker** lists only visible themes and shows the label "Grid";
-  the Appearance dialog replaces it in the sidebar phase.
+  the [theme window](SPEC.md#theme-window-from-phase-70) replaces it in Phase 70.
 
 ### Token rules
 
@@ -403,7 +403,7 @@ nothing is guessed ahead of the measurement.
   the Default frame's padding (mockup DECISION "Frame"), in place of today's cells with a
   gap and a border each (`--grid-gap`, `--grid-inset`; probe `grid/home`). The quick-add
   field, the focus ring and the open cell sit on the same lines. The sidebar keeps today's
-  width until its phase.
+  width until Phase 70.
 - **The deadline mark:** `data-part="due"` with `data-urgency` `near`, `soon` or `overdue`,
   none for a plain date; a pill when it has one (probes `grid/home`, `grid/project`). A
   project past its deadline also tints its cell. Its colours are `--urgency-near`,
@@ -467,6 +467,48 @@ nothing is guessed ahead of the measurement.
   in.
 - **The tooltip of a cut title** is the tooltip part, at most 24rem wide, and stays inside
   the window (the Explorer's own does not turn at an edge).
+- The proposals are compared by eye, not by the tool (PLANNING_STANDARD §5.4).
+
+**Parts (Phase 70, sidebar, Favorites, `+` menu, theme window).** SPEC
+[Sidebar](SPEC.md#sidebar-from-phase-70), [Favorites](SPEC.md#favorites-from-phase-70), [Theme
+window](SPEC.md#theme-window-from-phase-70) and [Quick
+Capture](SPEC.md#quick-capture--entry-surface-modal--not-a-route). What the board does not draw follows the proposals
+that the user chose (2026-12-25): `grid-final-board@e77e248`, branch `proposals/bundle-6`, named
+"proposal" below. As before, the task that builds each part measures its values on the named scenes and
+writes them as rows of the token table below; nothing is guessed ahead of the measurement.
+- **The rail:** `data-part="sidebar"`, its zones `data-sidebar-zone` `a`, `b` and `c` with a line
+  between them, every entry `data-sidebar-key` with a fixed key of its own (`home`, `add`, `launcher`,
+  `inbox`, `calendar`, `archive`, `favorite`, `drawer`, `slot`, `trash`, `theme`, `account`, later `guide`).
+  The comparison map pairs by these keys and by no name (Phase 57 mi-1). Its width, its buttons and
+  its icons come in the three steps of the mockup DECISION "Small windows" (`--sidebar-width` 68, 56 and
+  48px; buttons 44, 38, 36; icons 20, 18, 16), the height's steps in the same place, and everything
+  beside the rail reads `--sidebar-width` (probes `sidebar/cur-home`, `focus-key`, `full-8`).
+- **The current place:** the lime disc with the ink edge, the same for every entry
+  (`aria-current="page"`; probes `sidebar/cur-home`, `cur-inbox`, `cur-calendar`, `cur-trash`,
+  `fav-current`); inside a Favorite's project the ink edge alone (`data-inside`; probe `fav-sub`).
+- **The name balloon** is the tooltip part at the entry's right, the launcher's with its key (probes `sidebar/name-tip`, `fav-long`).
+- **The count badge** `data-part="count"`: `data-tone` none, `warm` from 8 and `high` from 15 (probes
+  `sidebar/badge-3`, `badge-8`, `badge-15`, `badge-120`), here in the ink ground of the board in place of today's grey.
+- **The Calendar's mark** `data-part="signal"` with `data-urgency`: `near` and `soon` a dot with an ink
+  edge, which also tells the amber from the rail and stays in forced-colours mode (Phase 67, Task
+  310), `overdue` a red pill with "!" (probes `sidebar/cal-1`, `cal-3`, `cal-over`; `cal-2` is not used).
+- **The account's marks:** the connection badge at the top right as before, the backup's
+  `data-part="signal"` with `data-s` `warn` or `fail` at the bottom right (probes `sidebar/acct-unstable`,
+  `acct-offline`, `acct-backup-failed`, `acct-backup-stale`, `acct-both`).
+- **A Favorite** is the project's drawing in its colour (`data-c`); a dotted slot; the drawer's button
+  with its number; the drawer's list as the menu's surface with 40px rows (probes `sidebar/fav-0` to `fav-5`, `drawer`, `drawer-open`). The
+  chooser is the launcher's field and list in a small window (proposal `options/b6-slot`, B).
+- **Dragging:** what takes nothing is dimmed as today; the Favorites lit with their label (probes
+  `sidebar/drag-bit`, `drag-node`), the slot as the target (`drag-node-over`), the line with its two ends
+  and the empty origin (`drag-fav-reorder`), the words beside the pointer (`drag-fav-out`), the strip of
+  keys (proposal `options/b6-favmove`, A). A project between two Favorites takes the same line (user,
+  2026-12-27; not drawn), and `drag-node-full` shows the older place.
+- **The `+` menu** is the menu part with a line of words over each group, `data-part="head"` (probes `sidebar/add-open`,
+  `add-full`, `menu/full-point`, `menu/full-keys`), whose names stand without 추가.
+- **The theme window:** `data-surface="dialog"` with `data-kind="theme"`, 1180px; a preview without an edge,
+  lifted 2px on the pointer; the one in use with its ring and `data-part="tag"` 사용 중, the ring
+  outside the crop so that nothing moves (probes `theme/hover`, `focus`, `close`; proposal
+  `options/b6-theme/a`; more themes and a small window: proposals `options/b6-theme/five`, `five/w1024`).
 - The proposals are compared by eye, not by the tool (PLANNING_STANDARD §5.4).
 
 **Project icons (from Phase 64).** The default theme draws its own 37 icons, taken
@@ -546,7 +588,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--destructive`, `--destructive-foreground` | Danger text, border and fill | `#b3330f`, `#ffffff` | inv. 5, 14, x3 | |
 | `--success-fill` | Done check and success marks | `#c6f04d` | inv. 2 | |
 | `--status-success-on-ink`, `--status-warning-on-ink`, `--status-error-on-ink` | Toast icon by kind on the ink toast | `#c6f04d`, `#ffb02e`, `#ff4b2e` | success inv. 8; warning and error from the board palette (urgency chips), not drawn as toasts (Task 279 Q4 A) | |
-| `--urgency-near`, `--urgency-soon`, `--urgency-overdue` | A deadline's mark by its level, and the Calendar's dot (overdue in the `soon` colour until the sidebar's redraw) | `#ffb02e`, `#ff4b2e`, `#ff4b2e` | the pills of `grid/home` and `grid/project`, whose text is ink (Task 310) | |
+| `--urgency-near`, `--urgency-soon`, `--urgency-overdue` | A deadline's mark by its level, and the Calendar's mark (overdue in the `soon` colour until Phase 70, then a pill with "!") | `#ffb02e`, `#ff4b2e`, `#ff4b2e` | the pills of `grid/home` and `grid/project`, whose text is ink (Task 310) | |
 | `--due-mark-*` | The deadline mark (`data-part="due"`) at the card's top left: distance from the corner, height, text; a pill with an ink edge when it has an urgency, else a plain date. In the two smaller forms 4 / 4, 13, 8.5 and 4.5 / 3, 12, 8 | 5px / 8px, 15px, 9.5px, 600 (700 in a pill), 0.02em, padding 0 5px; a plain date in `--muted-foreground` (the board's `#6f6e67` is `DP-VIS-01` 6's) | probe `grid/home`, `-w1440`, `/w1024` (Task 311) | |
 | `--due-tint` | The cell of a project past its deadline, in `--urgency-overdue` | 15 % | probe `grid/project` (Task 311) | |
 | `--status-*` families | Status text and surfaces outside the toast | unchanged (`DP-FB-01`) | — | |
@@ -684,8 +726,8 @@ owner phase writes its values here.
 | Toast place | top-left of the working area / bottom-centre notice window | retro-mac | `--toast-place`: Default `top-left` (Task 285), read by `use-theme-setting.ts` when the theme changes; a missing or unknown value is Default's. retro-mac's value in its skin phase |
 | Project icon set | the theme's own drawings / Lucide's icons in the theme's strokes / its own pixel drawings | Ink, neumorphism, claymorphism (Lucide), retro-mac (pixel) | `--project-icon-set`: Default `drawn` (Task 301), read by `use-theme-setting.ts` once for every icon and again when the theme changes; a missing or unknown value is Default's. Each skin phase writes its theme's |
 | Path presentation | breadcrumb bar / stack of parent windows whose title bars take breadcrumb drops | retro-mac | the breadcrumb (state screens) phase; retro-mac's value in its skin phase |
-| Navigation shell | icon rail / labelled sidebar / desktop with a menu bar | Ink, retro-mac | the sidebar phase; retro-mac's menu bar needs the read-only one-component-tree check before its skin phase is planned |
-| Favorites overflow | drawer / folder | retro-mac | the sidebar phase; retro-mac's value in its skin phase |
+| Navigation shell | icon rail / labelled sidebar / desktop with a menu bar | Ink, retro-mac | Phase 70 declares Default's value, icon rail; the first theme that differs adds what reads it. retro-mac's menu bar needs the read-only one-component-tree check before its skin phase is planned |
+| Favorites overflow | drawer / folder | retro-mac | Phase 70 declares Default's value, drawer; retro-mac's value, and what reads it, in its skin phase |
 | Guide pointing | rail button or desktop icon; Favorites slot or folder; breadcrumb or parent title bar; tip name balloon shown or not; guide veil dims, fogs or none | retro-mac, neumorphism, claymorphism | the first-visit guide phase |
 | Pointer response | hover shown / none | retro-mac | the phase that first builds a shared hover state |
 
@@ -715,7 +757,7 @@ reason, dialog and alert, menu (item, reason), toast (close), tooltip
 (balloon), loader. The popover takes the new tokens only; its surface name
 comes with its first composite user. Check, radio and count have no shared part in the
 code; each gets its slots when its first user builds it (radio the create
-and edit windows of Phase 65, count the sidebar phase, check the cards of Phase 67 and
+and edit windows of Phase 65, count Phase 70, check the cards of Phase 67 and
 the pulling window of Phase 68, since the
 windows have no 종일 button; user, 2026-12-24), `glyph` and `swatch`, which
 the kits left unnamed, come with Phases 64 and 65, and the toast's `timer` slot comes with the line
@@ -837,7 +879,7 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     --grid-bg-l3: 48.8 21.6% 85.5%;       /* #e2dfd2 — deepest */
 
     /* Layout Dimensions */
-    --sidebar-width: 3rem;                 /* 48px — fixed icon rail (Phase 9: was 14rem foldable) */
+    --sidebar-width: 3rem;                 /* 48px — fixed icon rail (Phase 9: was 14rem foldable); from Phase 70 68, 56 or 48px by the window's width */
     --breadcrumb-height: 3rem;             /* 48px */
     --bit-detail-max-width: 40rem;         /* 640px — Bit detail popup */
     --bit-detail-max-height: 85vh;
@@ -2228,7 +2270,7 @@ Shared elements carry `data-app-role`:
 
 | Role | Element | Fixed facts |
 |---|---|---|
-| `account-button` | Sidebar account icon, below the Home button (F21); top-most until Home lands (S23, F33) | Lucide `user-round` for a guest, `user-round-check` for an OAuth account; the sidebar icon-button size and focus ring of its neighbours |
+| `account-button` | Sidebar account icon, below the Home button (F21); top-most until Home lands (S23, F33); from Phase 70 at the rail's foot | Lucide `user-round` for a guest, `user-round-check` for an OAuth account; the sidebar icon-button size and focus ring of its neighbours |
 | `account-badge` | Badge on the account icon (F17) | `data-connection-state="unstable"`: `!` mark in the warning status hue; `"offline"`: Lucide `wifi-off` in the error status hue. The hues are the F15 status tokens of [Feedback Status Surfaces](#feedback-status-surfaces); the shape carries the state, not colour alone (WCAG 1.4.1). No badge in the normal state |
 | `app-frame` | Whole-window frame, sidebar included (F19) | One frame for every app-level screen; replaces the app, except the narrow-window notice |
 | `app-frame-title`, `app-frame-reason`, `app-frame-action` | The frame's title, reason line and actions | Focus moves to the first action (F19) |
@@ -2237,8 +2279,8 @@ Shared elements carry `data-app-role`:
 | `narrow-notice` | Narrow-window notice (S42 (4)) | Laid over the mounted, `inert` app |
 | `grid-unavailable` | Unavailable Grid screen (stabilization ST17, Phase 51) | Sits in the Grid content area beside the sidebar, not in the whole-window `app-frame`. Its title, reason line and action reuse the `app-frame-title`, `app-frame-reason` and `app-frame-action` parts and their realized look in each theme; no new value |
 | `account-modal` | Guest and account modal (Phase 48) | Contents per SPEC |
-| `backup-button` | Sidebar `Backup` button (Phase 52), right below `account-button` | Lucide `cloud-upload`; [`DP-BACKUP-01`](#backup-surfaces--dp-backup-01) |
-| `backup-dot` | Status dot on `backup-button` | Yellow or red only, or the reduced-motion running dot; `DP-BACKUP-01` |
+| `backup-button` | Sidebar `Backup` button (Phase 52), right below `account-button`; gone from Phase 70 | Lucide `cloud-upload`; [`DP-BACKUP-01`](#backup-surfaces--dp-backup-01) |
+| `backup-dot` | Status dot on `backup-button`; from Phase 70 the account's mark ("Parts (Phase 70)") | Yellow or red only, or the reduced-motion running dot; `DP-BACKUP-01` |
 | `backup-dialog` | Guest and account backup dialog (Phases 52–53) | The `account-modal` frame (SA-6); `DP-BACKUP-01` |
 | `restoring-screen` | Blocking restore dialog over the app (Phase 53) | `DP-BACKUP-01` |
 | `deletion-grace-dialog` | Deletion-grace dialog over the empty app frame (Phase 54) | `DP-BACKUP-01` |
@@ -2299,9 +2341,9 @@ reuses a realized shape, so no theme needs a new one.
 
 | Contract | Requirement |
 |---|---|
-| Button (BK-1) | `data-app-role="backup-button"`: a sidebar icon button with exactly the classes of `account-button` (SA-1) and Lucide `cloud-upload` at `h-5 w-5`. Order: Home, account icon, `Backup`, `+` |
-| Status dot (BK-2) | `data-app-role="backup-dot"` with `data-backup-state="stale"` or `"failed"`: the Calendar urgency dot's shape and slot (`absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-background`), filled with `hsl(var(--status-warning))` (stale) or `hsl(var(--status-error))` (failed). No dot when backed up, not yet backed up or for a guest. The dialog's status line carries the state in text (WCAG 1.4.1) |
-| Running motion (BK-3, R3) | The cloud path stays still; the arrow's two paths, drawn as one group, rise about 4px from below while fading in and fade out at the top, in a 1.5 s ease-in-out loop. No rotation; the button keeps its size and place. Under `prefers-reduced-motion` the loop stops and a still dot in `hsl(var(--primary))` shows in the BK-2 slot. A BK-2 dot wins over the motion |
+| Button (BK-1; until Phase 70) | `data-app-role="backup-button"`: a sidebar icon button with exactly the classes of `account-button` (SA-1) and Lucide `cloud-upload` at `h-5 w-5`. Order: Home, account icon, `Backup`, `+` |
+| Status dot (BK-2; from Phase 70 at the account button's bottom right, "Parts (Phase 70)") | `data-app-role="backup-dot"` with `data-backup-state="stale"` or `"failed"`: the Calendar urgency dot's shape and slot (`absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-background`), filled with `hsl(var(--status-warning))` (stale) or `hsl(var(--status-error))` (failed). No dot when backed up, not yet backed up or for a guest. The dialog's status line carries the state in text (WCAG 1.4.1) |
+| Running motion (BK-3, R3; until Phase 70) | The cloud path stays still; the arrow's two paths, drawn as one group, rise about 4px from below while fading in and fade out at the top, in a 1.5 s ease-in-out loop. No rotation; the button keeps its size and place. Under `prefers-reduced-motion` the loop stops and a still dot in `hsl(var(--primary))` shows in the BK-2 slot. A BK-2 dot wins over the motion |
 | Status lamp (BK-4) | In the dialog's status line (the restoring screen's step markers are BK-6's own, Task 262): a small dot in `hsl(var(--primary))` that slowly fades in and out while running (no spinner); still under reduced motion. Green, yellow, gray and red use the F15 status tokens ([Feedback Status Surfaces](#feedback-status-surfaces)) beside their text |
 | Dialog (BK-5) | `data-app-role="backup-dialog"` in the SA-6 frame (the Scratch Trash dialog card and overlay, which `retro-mac` and `neumorphism` already restyle). Guest: title, description paragraphs, the `border-t pt-4` sign-in block of SA-6. Account: the status line as the dialog's state line (`role="status"`, `min-h-5 text-sm font-medium`), then a `border-t pt-4` row with `Restore…` (`outline`, Phase 53) on the left and `Back Up Now` (`default`) on the right (this row's layout was proposed at promotion, 2026-11-05, and confirmed by the user at Task 258's check, 2026-11-06), the privacy note below in `text-xs text-muted-foreground` with line-height 1.5, and `Close`. The backup list and the restore confirmation replace the body inside the same card. Not a popover |
 | Restoring screen (BK-6) | The app stays mounted and `inert` behind the existing modal overlay (`bg-background/80 backdrop-blur-sm`, as the Bit popup); over it the SA-6 card holds the title, the line and the three steps. One 16px marker slot serves every state (user's choice A on the option sheet, Task 262, 2026-11-08): an outline circle (2px, `currentColor` at 25% opacity) while pending, the F03 loader (`StatusIcon`, `--status-icon-size: 16px`, in `hsl(var(--foreground))` inside the restoring screen only, so it stands out from the pending circle; the one rotation DESIGN_TOKENS allows, still under reduced motion) while current, a check once reached. The way-out line uses the same slot: the loader while reading or finishing, the F-status problem icon on a failed read. The BK-4 lamp stays in the dialog's status line only. No progress bar or percentage |
@@ -2392,7 +2434,7 @@ Shared elements carry `data-feedback-role`:
 | `status-tooltip` | The hover/focus tooltip that holds the status sentence | No controls; one at a time; the item's description (`aria-describedby`); static display in both motion modes, like `explorer-title-tooltip` |
 | `status-slot` | Breakdown row status slot | 22px, before the action cluster, always reserved so the title never shifts; replaces the 160px success slot (MI-21) |
 | `status-slot-button` | Explorer Newly Undo slot in a `?` or `!` state | Keeps the Undo slot's width and focus target; an action-less `!` (like an unavailable `↶`) is an unavailable, focusable button with `aria-disabled="true"`, never `disabled`, so its reason tooltip shows on keyboard focus and hover |
-| `toast-stack` | The `sonner` stack | Top-left of the work area, right of the `3rem` sidebar, at the breadcrumb row; below the breadcrumb while it is shown; at most three toasts; translucent and pointer-transparent during a Node or Bit drag (F12) |
+| `toast-stack` | The `sonner` stack | Top-left of the work area, right of the sidebar (`3rem` until Phase 70), at the breadcrumb row; below the breadcrumb while it is shown; at most three toasts; translucent and pointer-transparent during a Node or Bit drag (F12) |
 | `toast` | One toast, `data-toast-kind="success|warning|error"` | The status tokens above; icon ✓, `!` or Lucide `wifi-off` (offline). `sonner` takes no `data-*` props, so `data-toast-kind` is realized by `sonner`'s own `data-type` (same values) on `[data-sonner-toast]`, and `toast-stack` by the `.toast-stack` class on its list (Task 244). **From Task 282** the toast is the toast part (`toast-part.tsx`) inside `sonner`'s stack, raised through `toast.custom()`: `data-surface="toast"`, `data-tone="fail"` on a failure (no tone on a success or warning), the kind shown by the icon (`data-toast-icon` `check`, `exclamation`, `wifi-off`), the close `data-part="close"`; `sonner`'s `data-type` is gone. **From Task 285** every toast has the close; one with an action also has `data-part="button"` and the line timer `data-part="timer"` along its bottom edge; the icon can be `trash`; while undoing it shows the loader (`loader`) and "Undoing…" with nothing to press and no line |
 | `home-button` | Sidebar Home button (F21) | Sidebar icon-button size and focus ring of its neighbours, top-most; `aria-current="page"` on L0; briefly emphasized when the breadcrumb folds into it (F23) |
 | `breadcrumb-reveal` | The revealed breadcrumb surface over the grid's top-left (F22–F25) | Segments and the deadline chip in one row; only segments and the chip take the pointer; above cards, below the drag overlay, popovers, dialogs, the Bit popup and the palette; its resting look during a drag (no added transparency) with the chip hidden |
@@ -2656,7 +2698,7 @@ The following CSS variables are consumed via `var()` in component styles or Java
 
 | Animation | Method | File |
 |-----------|--------|------|
-| Jiggle (the sidebar's delete target) | CSS `animate-jiggle` | `@theme inline` keyframe |
+| Jiggle (the sidebar's delete target, until Phase 70) | CSS `animate-jiggle` | `@theme inline` keyframe |
 | Urgent card, twice when its Grid opens | CSS `card-blink` (`BLINK_MS`) | `globals.css`, `parts.css` |
 | Floating idle | CSS `animate-float` | `@theme inline` keyframe |
 | Sinking (completion) | Motion `AnimatePresence` + exit variant | `src/lib/animations/grid.ts` |
@@ -2803,6 +2845,9 @@ with the same deadline mark.
 (`--cell-mark`, `--cell-open-*`).
 
 ### Sidebar
+
+Until Phase 70; from then the part `data-part="sidebar"` ([Visual Stage
+Contract](#visual-stage-contract-from-phase-57), "Parts (Phase 70)").
 
 ```tsx
 {/* Sidebar — fixed icon rail, always visible (Phase 9: was foldable) */}
