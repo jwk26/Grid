@@ -1980,7 +1980,7 @@ mode, Korean and English; the comparison tool on the 1 comparison; the user's st
 
 **Commit message:** `feat(task-window): the project as a chip, and its deadline in words`.
 
-### Task 317: [ ] The pulling window, beside the path and in the task window
+### Task 317: [x] The pulling window, beside the path and in the task window
 
 **Files and actions:**
 - A pure function with tests (for example `src/lib/utils/pull-deadlines.ts`): from an item, its new deadline and the
@@ -2498,7 +2498,7 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** bundle 5: Phase 68 (Task 317, app lane), and beside it Phase 69 (Task 319, db lane); Phases 66 and 67, which they waited for, closed on 2026-12-26. After Phase 68 comes PROMOTION_MAP phase 6 (sidebar, Favorites and Appearance), planned by its own `/craft-docs`. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
+- **Next planned implementation phase/task:** bundle 5: Phase 68 (Task 318, app lane), and beside it Phase 69 (Task 319, db lane); Phases 66 and 67, which they waited for, closed on 2026-12-26. After Phase 68 comes PROMOTION_MAP phase 6 (sidebar, Favorites and Appearance), planned by its own `/craft-docs`. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
 - **Next unallocated numbers:** Phase 70 / Task 323. Phases 42–69 and
   Tasks 213–322 are allocated (Phase 59 and Task 276 conditional, not
   created; Task 273 removed);

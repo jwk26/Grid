@@ -123,12 +123,12 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Both stages were built together: the style of the rows was needed for the first browser check.
 - Review (stage 1): 2 fix now, both from a double press and both fixed: on 달력에서 고르기… it chose a day of the calendar; beside the path it answered the question or opened what lay behind. Fixed too: `Tab` goes to a time that was typed. Left (low): a typed time is lost when the page is reloaded; the path's question can come over a task window or a surface opened by the same press; older: a toast says "The previous one is back" though a second choice was kept, and the path's question shows no progress while its answer is on its way.
 - Review (Finish): nothing to fix now. Its medium note, tests that passed with twelve behaviours of the task broken, is answered with tests of the path with its real row and of each guard; one of them showed that the guard against a double press on a day of the calendar never ran (fixed: the calendar lets no click of a day out). Fixed too: an old sentence in DESIGN_TOKENS, an impossible state in the catalog.
-- mi-4 [Promoted to Execution Plan, Task 317]: beside the path, `Cancel change` pressed while the answer of `Update parent` is on its way closes the question but the new date stays, without a word (low to medium, older) — cause: the question stays open while it is sent, and says nothing of it — fix: proposed for Task 317, which replaces this question.
-- mi-5 [Promoted to Execution Plan, Task 317]: beside the path, two choices in a row of which the first fails: the toast says "The previous one is back" though the second is kept (low, older) — fix: proposed for Task 317.
-- mi-6 [Promoted to Execution Plan, Task 317]: the path's question about a typed time can come over a task window or a surface that the same press opened (low) — fix: proposed for Task 317, whose pulling window takes its place.
+- mi-4 [Closed, Task 317]: beside the path, `Cancel change` pressed while the answer of `Update parent` is on its way closes the question but the new date stays, without a word (low to medium, older) — cause: the question stays open while it is sent, and says nothing of it — fix: proposed for Task 317, which replaces this question.
+- mi-5 [Closed, Task 317]: beside the path, two choices in a row of which the first fails: the toast says "The previous one is back" though the second is kept (low, older) — fix: proposed for Task 317.
+- mi-6 [Closed, Task 317]: the path's question about a typed time can come over a task window or a surface that the same press opened (low) — fix: proposed for Task 317, whose pulling window takes its place.
 - mi-7 [Promoted to Execution Plan, Task 316]: at 1024×640 a step near the bottom has no room for the small windows below it or beside the window, and `smallWindowPlace` knows no place above; the two small windows are inside `DateFirstDeadlinePicker` and must be split out first — fix: proposed for Task 316.
 - Review (fix of the double press): it holds; its notes on the tests are taken, but one: that the chip gets the focus after the question is proven in the browser, not by a test.
-- mi-8 [Promoted to Execution Plan, Task 317]: the second tap of a double tap that lands more than 6px from the first is not held back, so beside the path it answers the question with Cancel and nothing is saved (medium to low, older, every caller) — cause: `DOUBLE_CLICK_PX` in `src/lib/press.ts` is a mouse's distance — fix: proposed for Task 317, a wider one for touch.
+- mi-8 [Closed, Task 317]: the second tap of a double tap that lands more than 6px from the first is not held back, so beside the path it answers the question with Cancel and nothing is saved (medium to low, older, every caller) — cause: `DOUBLE_CLICK_PX` in `src/lib/press.ts` is a mouse's distance — fix: proposed for Task 317, a wider one for touch.
 - The user has looked at the five places of the screen (2026-12-27). Decision: a project gets no priority (user, 2026-12-27).
 - Question: the user would like colours on the task cards, but finds them cluttered beside the deadline, and asked for other places; if none is calm, no colour. Drawn over the real screen, finished tasks without colour: A as today, B at the right end, C the circle, D a band on the left, E the word without its box. Recommended: C. Trade-off: the word goes from the card.
 - Drawn after that, from the user's own four: the priority over the title with the deadline under it, and with the deadline at the right, each with and without colour.
@@ -242,8 +242,8 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 317 — The pulling window, beside the path and in the task window
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 317 acceptance; the window is prepared at `http://localhost:3000/grid/467da568-82d8-4f3d-aeae-1e472a85603a` (1920×960, a guest of its own, the window open for 이사 moved to tomorrow, no forced state); the other states at `http://localhost:3000/dev/parts/overlays`, "Pulling window"
+- Status: Accepted (user, 2026-12-27)
+- Next: `/run-task 318` in a new session
 - Open: none
 
 ### Log
@@ -276,6 +276,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Review (Finish): 3 fix now, all fixed: a typed time was saved without its question when the chip was pressed twice (medium, from the fix after stage 2); `⌘K` beside the path brought the question, not the launcher; an old sentence in DESIGN_TOKENS. Notes fixed: a question in the middle of a drag, an older date read after a typed time, the option `conflictDialog` removed, token rows.
 - Review (fixes after Finish): nothing to fix now; its notes on SPEC and the token row are taken.
 - The gate once failed in 4 tests by their time limit while a review and a browser ran beside it (two of the watched `hierarchy-explorer.test.tsx`; new: `grid-view-refused-drop.test.tsx` "lets a bit be dragged again…", `triage-workspace.test.tsx` "keeps the workspace mounted and focus off BODY…"); alone, and in the full run after it, all pass.
+- Decision: Task 317 is accepted with its words, 알림-24 with "안에 있는 항목의 날짜를 확인해 주세요."; mi-4, mi-5, mi-6 and mi-8 of Task 321 and Phase 66 mi-3 are closed with it (user, 2026-12-27).
 
 ### Checkpoint
 - Changed: the pulling window (`pull-window.tsx`, `pull-deadlines.ts`, `pull-words.ts`), the deadline beside the path, the task window's date, the store's order of writes, `press.ts`, how a failed deadline is told (`deadline-failure.ts`), copy, tokens, catalog, SPEC, DESIGN_TOKENS, `Issues_Deferred.md`.
