@@ -80,7 +80,7 @@ describe("registered function cases", () => {
     const helpers = [
       "archived_on_its_own(bigint,bigint)", "lock_purge(uuid,bigint)", "lock_tree(uuid,uuid,boolean)",
       "purge(uuid,uuid[],uuid[],bigint,bigint)", "purge_closure(uuid,uuid[],bigint)", "trash_ids(uuid,uuid)",
-      "lock_restore(uuid,uuid,boolean)", "pick_node_cell(uuid,uuid,jsonb,integer,integer)", "restore_one_bit(uuid,uuid,boolean,jsonb)",
+      "lock_restore(uuid,uuid,boolean,uuid)", "pick_node_cell(uuid,uuid,jsonb,integer,integer)", "restore_one_bit(uuid,uuid,boolean,jsonb)",
       "restore_tree(uuid,uuid,boolean,jsonb,bigint,uuid,bigint)", "top_in_state(uuid,uuid,boolean)",
     ];
     try {

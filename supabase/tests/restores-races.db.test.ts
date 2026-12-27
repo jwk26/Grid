@@ -3,7 +3,7 @@ import type { Client } from "pg";
 import { describe, expect, it } from "vitest";
 import { connect } from "./helpers/db";
 import { openSession, race, waitForLockWait, type Envelope } from "./helpers/lifecycle";
-import { asWriter, DAY, end, free, inWorld, restoreOf, run } from "./helpers/races";
+import { asWriter, DAY, end, free, inWorld, restoreOf, run, type World } from "./helpers/races";
 
 // Task 320 under concurrency (SCHEMA Locks): the restores against what they meet on one tree, in both orders,
 // on committed data. The pairs that other suites hold are named in the ledger; an unarchive of 이사 against the
@@ -176,6 +176,47 @@ describe("a try that does not settle lets its locks go", () => {
         await watcher.end();
       }
     });
+  }, 60_000);
+
+  // `early` has the lowest id, so the first try locks it before it waits for `held`. A third session waits for
+  // `early` by then; it must get it when that try is given up, not at the end of the whole call.
+  const passesOn = async (label: string, above: "home" | "move", before: (w: World) => Promise<unknown>, change: (db: Client, w: World) => Promise<unknown>, call: (db: Client, w: World) => Promise<unknown>, waiting: string) =>
+    inWorld(label, {}, async (w) => {
+      const { u, owner, i } = w;
+      await before(w);
+      const early = "00000000-0000-4000-8000-" + randomUUID().slice(24);
+      await owner.query("insert into app.nodes select (jsonb_populate_record(n, jsonb_build_object('id', $2::text, 'parent_id', n.id, 'level', n.level + 1, 'favorite_order', null, 'x', 9, 'y', 7))).* from app.nodes n where id = $1", [i[above], early]);
+      const [first, second, third, watcher] = [await connect(), await asWriter(u), await connect(), await connect()];
+      try {
+        await first.query("begin");
+        await first.query("select 1 from app.nodes where id = $1 for update", [i[above]]);
+        await change(first, w);
+        const pending = call(second, w);
+        await waitForLockWait(watcher, waiting);
+        await third.query("begin");
+        const got = third.query("select 'third' from app.nodes where id = $1 for update", [early]);
+        await waitForLockWait(watcher, "'third'");
+        await first.query("commit");
+        await pending;
+        expect((await got).rowCount).toBe(1);
+      } finally {
+        await end(first, second, third);
+        await watcher.end();
+      }
+    });
+
+  it("internal.lock_restore(): a call that waits already for a row of the first try gets it", async () => {
+    await passesOn("rr-l3", "home",
+      ({ owner, i }) => owner.query("update app.nodes set deleted_at = 5 where id = any ($1)", [[i.home, i.move]]),
+      (db, { i }) => db.query("update app.nodes set deleted_at = null where id = $1", [i.home]),
+      (db, { u, i }) => db.query("select internal.lock_restore($1, $2, true)", [u.id, i.move]), "lock_restore");
+  }, 60_000);
+
+  it("internal.lock_restore() for a task that moves meanwhile: the same", async () => {
+    await passesOn("rr-l4", "move",
+      ({ owner, i }) => owner.query("update app.nodes set parent_id = null, level = 0, x = 9 where id = $1", [i.move]),
+      (db, { i }) => db.query("update app.bits set parent_id = $2 where id = $1", [i.quote, i.other]),
+      (db, { u, i }) => db.query("select internal.lock_restore($1, null, true, $2)", [u.id, i.quote]), "lock_restore");
   }, 60_000);
 
   it.each([["restore_bit", "deleted_at"], ["unarchive_bit", "archived_at"]])("%s(): its task is moved to another project meanwhile", async (fn, column) => {

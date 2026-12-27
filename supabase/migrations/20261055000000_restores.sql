@@ -9,11 +9,12 @@
 --   * What goes back to the Archive takes no cell. A Node that comes back from the Archive takes its own
 --     cell, else the first free one of the left half, then of the right half.
 --   * unarchive_node() and unarchive_bit() refuse an item in Trash.
---   * internal.lock_restore(), restore_bit() and unarchive_bit() let their first locks go before another
---     try, as internal.lock_tree() does (Phase 63 mi-1).
+--   * internal.lock_restore() lets its first locks go before another try, as internal.lock_tree() does
+--     (Phase 63 mi-1), and finds the project of a Bit itself, so restore_bit() and unarchive_bit() do too.
 --
--- The public bodies were generated from the live definitions (pg_get_functiondef) after a reset. No
--- function gets another name, argument or result shape, so deployed code calls as before.
+-- The public bodies were generated from the live definitions (pg_get_functiondef) after a reset. No public
+-- function gets another name, argument or result shape, so deployed code calls as before. The old form of
+-- internal.lock_restore(), which gets one argument more, is dropped.
 --
 -- SQL function checklist (PLANNING_STANDARD §6, S38): (1) the client functions in `public`, the helpers
 -- in `internal`; (2) the client functions `security definer`, all of them owned by griddo_writer;
@@ -86,23 +87,45 @@ end
 $function$;
 
 -- Locks what a restore of p_node writes: the tree of the topmost Node that comes back (its subtree, its
--- ancestors, the Grids and the Bits). A try is settled when that Node is the same under the locks;
--- otherwise the block is rolled back by a private SQLSTATE, which lets its locks go before the next try.
-create or replace function internal.lock_restore(p_user uuid, p_node uuid, p_deleted boolean)
- RETURNS void
+-- ancestors, the Grids and the Bits). For a Bit (p_bit), p_node is null and the Bit's own project is taken.
+-- Returns the Node that the locks were taken for, null when the Bit is gone.
+--
+-- A try is settled when that Node and that project are the same under the locks and the rows that the lock
+-- statement returned hold the whole set (internal.lock_tree() has the reason). Otherwise the block is rolled
+-- back by a private SQLSTATE, which lets its locks go before the next try. All of it in one block: a call
+-- that waits already for a row of a block inside, once that block has ended well, waits for the whole
+-- transaction, also when the block around it is rolled back.
+drop function internal.lock_restore(uuid, uuid, boolean);
+create function internal.lock_restore(p_user uuid, p_node uuid, p_deleted boolean, p_bit uuid default null)
+ RETURNS uuid
  LANGUAGE plpgsql
  SET search_path TO ''
 AS $function$
 declare
+  v_node uuid := p_node;
   v_top uuid;
+  v_set uuid[];
+  v_locked uuid[];
   v_settled boolean := false;
   v_attempt integer;
 begin
   for v_attempt in 1 .. 3 loop
     begin
-      v_top := internal.top_in_state(p_user, p_node, p_deleted);
-      perform internal.lock_tree(p_user, v_top, true);
-      v_settled := internal.top_in_state(p_user, p_node, p_deleted) = v_top;
+      if p_bit is not null then
+        select parent_id into v_node from app.bits where id = p_bit and user_id = p_user;
+        if not found then
+          return null;
+        end if;
+      end if;
+      v_top := internal.top_in_state(p_user, v_node, p_deleted);
+      v_set := internal.subtree_ids(p_user, v_top) || internal.ancestor_ids(p_user, v_top);
+      perform internal.lock_grids_of(p_user, v_set);
+      select coalesce(array_agg(id), '{}') into v_locked from (
+        select n.id from app.nodes n where n.user_id = p_user and n.id = any (v_set) order by n.id for update
+      ) locked;
+      v_settled := internal.top_in_state(p_user, v_node, p_deleted) = v_top
+        and (internal.subtree_ids(p_user, v_top) || internal.ancestor_ids(p_user, v_top)) <@ v_locked
+        and not exists (select 1 from app.bits where id = p_bit and user_id = p_user and parent_id <> v_node);
       if not v_settled then
         raise exception 'the lock set is not settled' using errcode = 'GDSET';
       end if;
@@ -112,10 +135,19 @@ begin
     exit when v_settled;
   end loop;
   if not v_settled then
-    raise exception 'could not settle the restore lock set of Node %', p_node using errcode = '40001';
+    raise exception 'could not settle the restore lock set of %', coalesce(p_bit, p_node) using errcode = '40001';
   end if;
+  perform 1 from (
+    select b.id from app.bits b
+     where b.user_id = p_user and b.parent_id = any (internal.subtree_ids(p_user, v_top))
+     order by b.id for update
+  ) locked;
+  return v_node;
 end
 $function$;
+alter function internal.lock_restore(uuid, uuid, boolean, uuid) owner to griddo_writer;
+revoke all on function internal.lock_restore(uuid, uuid, boolean, uuid) from public;
+grant execute on function internal.lock_restore(uuid, uuid, boolean, uuid) to griddo_writer;
 
 -- ---------------------------------------------------------------------------------------------
 -- One Bit of a restore: a live one takes its own cell or the nearest free one; one that is in the other
@@ -322,8 +354,6 @@ declare
   v_now bigint := internal.now_ms();
   v_bit app.bits;
   v_parent uuid;
-  v_settled boolean := false;
-  v_attempt integer;
   v_out jsonb;
 begin
   if v_user is null then
@@ -339,32 +369,11 @@ begin
     return internal.envelope('rejected', null, '{}', jsonb_build_object('code', 'account_deleting'));
   end if;
 
-  -- Lock the tree of the Bit's parent; a Bit that moved meanwhile is locked through its new one.
-  for v_attempt in 1 .. 3 loop
-    begin
-      select parent_id into v_parent from app.bits where id = p_id and user_id = v_user;
-      if not found then
-        return internal.envelope('rejected', null, '{}', jsonb_build_object('code', 'not_found'));
-      end if;
-      perform internal.lock_restore(v_user, v_parent, true);
-      select * into v_bit from app.bits where id = p_id and user_id = v_user;
-      if not found then
-        return internal.envelope('rejected', null, '{}', jsonb_build_object('code', 'not_found'));
-      end if;
-      v_settled := v_bit.parent_id = v_parent;
-      if not v_settled then
-        raise exception 'the lock set is not settled' using errcode = 'GDSET';
-      end if;
-    exception when sqlstate 'GDSET' then
-      null;
-    end;
-    exit when v_settled;
-  end loop;
-  if not v_settled then
-    raise exception 'could not settle the lock set of Bit %', p_id using errcode = '40001';
-  end if;
-  perform 1 from app.bits where id = p_id and user_id = v_user for update;
+  v_parent := internal.lock_restore(v_user, null, true, p_id);
   select * into v_bit from app.bits where id = p_id and user_id = v_user;
+  if not found then
+    return internal.envelope('rejected', null, '{}', jsonb_build_object('code', 'not_found'));
+  end if;
   if v_bit.deleted_at is null then
     return internal.envelope('applied', jsonb_build_object('id', p_id),
                              internal.changes('[]', internal.bit_rows(v_user, array[p_id])));
@@ -393,8 +402,6 @@ declare
   v_now bigint := internal.now_ms();
   v_bit app.bits;
   v_parent uuid;
-  v_settled boolean := false;
-  v_attempt integer;
   v_out jsonb;
 begin
   if v_user is null then
@@ -410,29 +417,10 @@ begin
     return internal.envelope('rejected', null, '{}', jsonb_build_object('code', 'account_deleting'));
   end if;
 
-  -- Lock the tree of the Bit's parent; a Bit that moved meanwhile is locked through its new one.
-  for v_attempt in 1 .. 3 loop
-    begin
-      select parent_id into v_parent from app.bits where id = p_id and user_id = v_user;
-      if not found then
-        return internal.envelope('rejected', null, '{}', jsonb_build_object('code', 'not_found'));
-      end if;
-      perform internal.lock_restore(v_user, v_parent, false);
-      select * into v_bit from app.bits where id = p_id and user_id = v_user;
-      if not found then
-        return internal.envelope('rejected', null, '{}', jsonb_build_object('code', 'not_found'));
-      end if;
-      v_settled := v_bit.parent_id = v_parent;
-      if not v_settled then
-        raise exception 'the lock set is not settled' using errcode = 'GDSET';
-      end if;
-    exception when sqlstate 'GDSET' then
-      null;
-    end;
-    exit when v_settled;
-  end loop;
-  if not v_settled then
-    raise exception 'could not settle the lock set of Bit %', p_id using errcode = '40001';
+  v_parent := internal.lock_restore(v_user, null, false, p_id);
+  select * into v_bit from app.bits where id = p_id and user_id = v_user;
+  if not found then
+    return internal.envelope('rejected', null, '{}', jsonb_build_object('code', 'not_found'));
   end if;
   if v_bit.deleted_at is not null then
     return internal.envelope('rejected', null, internal.changes('[]', internal.bit_rows(v_user, array[p_id])),

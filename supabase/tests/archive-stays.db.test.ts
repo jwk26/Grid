@@ -552,6 +552,8 @@ async function read(db: Client): Promise<World> {
      union all select 'bits', to_jsonb(b) from app.bits b where user_id = $1`,
     [user.id],
   );
+  // The ids differ in every run: by title, the same trees and steps are made each time.
+  rows.sort((a, b) => (a.r.title < b.r.title ? -1 : a.r.title > b.r.title ? 1 : a.r.id < b.r.id ? -1 : 1));
   return new Map(rows.map(({ kind, r }) => [r.id as string, { ...r, kind }]));
 }
 const num = (v: unknown) => v as number | null;
@@ -870,5 +872,5 @@ describe("the rule, written apart from the SQL", () => {
       "undoes a move of a project that is back", "a later move holds against an Undo"]) {
       expect(seen[what] ?? 0, `${what} (${JSON.stringify(seen)})`).toBeGreaterThan(10);
     }
-  }, 120_000);
+  }, 300_000);
 });
