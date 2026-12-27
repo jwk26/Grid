@@ -526,7 +526,7 @@ export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
     en: "Saved the date of '{name}', but couldn't change its place. Drag it where you want it.",
   },
   pullNotSaved: {
-    ko: "'{이름}' 마감일과 함께 조정한 날짜는 저장하지 못했어요. 안에 있는 날짜를 확인해 주세요.",
+    ko: "'{이름}' 마감일과 함께 조정한 날짜는 저장하지 못했어요. 안에 있는 항목의 날짜를 확인해 주세요.",
     en: "Couldn't save the dates adjusted with the due date of '{name}'. Check the dates inside it.",
   },
   offline: {
