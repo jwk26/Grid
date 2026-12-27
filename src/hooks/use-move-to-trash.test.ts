@@ -43,10 +43,6 @@ const store = {
   softDeleteBit: vi.fn(),
   restoreNode: vi.fn(),
   restoreBit: vi.fn(),
-  getTrashedItems: vi.fn(async () => ({
-    nodes: [...rows.values()].filter((row) => isNode(row) && row.deletedAt !== null),
-    bits: [...rows.values()].filter((row) => !isNode(row) && row.deletedAt !== null),
-  })),
 };
 
 type Shown = ActionToast<unknown[]>;
@@ -54,7 +50,7 @@ const textOf = ({ row, args }: Shown) => row.single(...args);
 const raised = () => toast.showActionToast.mock.calls.map(([shown]) => shown as Shown);
 const replaced = () => toast.replaceToast.mock.calls.map(([, shown]) => shown as Shown);
 const flush = async () => {
-  for (let i = 0; i < 100; i += 1) await Promise.resolve();
+  for (let i = 0; i < 20; i += 1) await Promise.resolve();
 };
 
 const moveToTrash = () => renderHook(() => useMoveToTrash()).result.current;
@@ -204,113 +200,6 @@ describe("Undo", () => {
     await undo("n", "node");
     expect(store.restoreNode).toHaveBeenCalledWith("n");
     expect(store.restoreBit).not.toHaveBeenCalled();
-  });
-
-  // Phase 69: the restore of something inside brings the project back alone, before its own Undo is pressed.
-  describe("of a project that something inside it has brought back already", () => {
-    const sent = async () => {
-      store.softDeleteNode.mockImplementation(async () => ["n", "inner", "deep", "b"].forEach((id) => set(id, { deletedAt: 9 })));
-      // As the server: a project brings what went with it, and is applied with no write when it is live.
-      store.restoreNode.mockImplementation(async (id: string) => {
-        if (rows.get(id)!.deletedAt === null) return;
-        set(id, { deletedAt: null });
-        if (id === "inner") set("deep", { deletedAt: null });
-      });
-      await moveToTrash()({ id: "n", type: "node" });
-    };
-
-    it("brings back the rest of what that move sent, the topmost ones, and nothing else in Trash", async () => {
-      await sent();
-      set("n", { deletedAt: null });
-      raised()[0].action!.onPress();
-      await flush();
-      expect(["n", "inner", "deep", "b"].map((id) => rows.get(id)!.deletedAt)).toEqual([null, null, null, null]);
-      expect(rows.get("old")!.deletedAt).toBe(1);
-      expect(store.restoreNode.mock.calls.map(([id]) => id)).toEqual(["n", "inner"]);
-      expect(store.restoreBit.mock.calls.map(([id]) => id)).toEqual(["b"]);
-      expect(toast.closeToast).toHaveBeenCalledWith("t1");
-      expect(toast.replaceToast).not.toHaveBeenCalled();
-    });
-
-    it("leaves alone what lies in a project that is in Trash by a later move", async () => {
-      await sent();
-      set("n", { deletedAt: null });
-      set("inner", { deletedAt: 20 });
-      raised()[0].action!.onPress();
-      await flush();
-      expect(store.restoreBit.mock.calls.map(([id]) => id)).toEqual(["b"]);
-      expect(rows.get("inner")!.deletedAt).toBe(20);
-    });
-
-    it("goes on inside a project that another tab had brought back, which this one learns from the answer", async () => {
-      await sent();
-      // On the server `n` and `inner` are live already: their restores write nothing.
-      store.restoreNode.mockImplementation(async (id: string) => void set(id, { deletedAt: null }));
-      raised()[0].action!.onPress();
-      await flush();
-      expect(["n", "inner", "deep", "b"].map((id) => rows.get(id)!.deletedAt)).toEqual([null, null, null, null]);
-      expect(store.restoreBit.mock.calls.map(([id]) => id).sort()).toEqual(["b", "deep"]);
-    });
-
-    it("stops when the project is on its way to Trash again, so that the later move holds", async () => {
-      await sent();
-      set("n", { deletedAt: null });
-      const n = rows.get("n")!;
-      store.restoreNode.mockImplementation(async (id: string) => {
-        if (id !== "inner") return;
-        ["inner", "deep"].forEach((inside) => set(inside, { deletedAt: null }));
-        rows.delete(n.id); // a move on its way takes the row out of the view
-      });
-      raised()[0].action!.onPress();
-      await flush();
-      expect(store.restoreBit).not.toHaveBeenCalled();
-      expect(toast.closeToast).toHaveBeenCalledWith("t1");
-    });
-
-    it.each([
-      ["the account was left", () => rows.clear()],
-      ["the project went to Trash again", () => set("n", { deletedAt: 20 })],
-    ])("closes with nothing to say of its cell when %s meanwhile", async (_name, meanwhile) => {
-      await sent();
-      // Another tab had brought the project back, in another cell.
-      store.restoreNode.mockImplementation(async (id: string) => {
-        if (id === "n") set("n", { deletedAt: null, x: 7 });
-        else meanwhile();
-      });
-      raised()[0].action!.onPress();
-      await flush();
-      expect(toast.closeToast).toHaveBeenCalledWith("t1");
-      expect(toast.replaceToast).not.toHaveBeenCalled();
-    });
-
-    it("goes on past one that was deleted for good meanwhile", async () => {
-      await sent();
-      set("n", { deletedAt: null });
-      store.restoreNode.mockImplementation(async (id: string) => {
-        if (id !== "inner") return;
-        ["inner", "deep"].forEach((inside) => rows.delete(inside));
-        throw new WriteRejectedError("Node not found", { code: "not_found" });
-      });
-      raised()[0].action!.onPress();
-      await flush();
-      expect(rows.get("b")!.deletedAt).toBeNull();
-      expect(toast.closeToast).toHaveBeenCalledWith("t1");
-    });
-
-    it("names the one that has no cell and stops; Retry after another failure goes on with what is left", async () => {
-      await sent();
-      set("n", { deletedAt: null });
-      store.restoreBit.mockRejectedValueOnce(new WriteRejectedError("no", { code: "parent_inactive" }));
-      raised()[0].action!.onPress();
-      await flush();
-      expect(textOf(replaced()[0])).toBe("'보고서'를 복원하지 못했어요. 아직 휴지통에 있어요.");
-      store.restoreBit.mockRejectedValueOnce(new WriteRejectedError("GRID_FULL", { code: "grid_full" }));
-      replaced()[0].action!.onPress();
-      await flush();
-      expect(textOf(replaced()[1])).toBe("'보고서'를 복원하지 못했어요. 그 자리에 빈 칸이 없어요.");
-      expect(replaced()[1].action).toBeUndefined();
-      expect(rows.get("deep")!.deletedAt).toBeNull();
-    });
   });
 
   it("says so when the item came back in another cell", async () => {
