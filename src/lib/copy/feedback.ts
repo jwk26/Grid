@@ -521,8 +521,8 @@ export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
     en: "Couldn't create '{name}'. You're out of room for steps. Delete some and empty the Trash.",
   },
   stepNotPlaced: {
-    ko: "'{이름}'의 날짜는 저장했지만 순서는 바꾸지 못했어요.",
-    en: "Saved the date of '{name}', but couldn't change its place.",
+    ko: "'{이름}'의 날짜는 저장했지만 순서는 바꾸지 못했어요. 직접 끌어서 옮겨 주세요.",
+    en: "Saved the date of '{name}', but couldn't change its place. Drag it where you want it.",
   },
   offline: {
     ko: "네트워크가 연결되어 있지 않아 내용을 저장할 수 없어요",
