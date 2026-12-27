@@ -203,4 +203,56 @@ describe("a save that moves the project's deadline too", () => {
     expect(await save({ kind: "node", id: SUB, changes: on(21), agreement: agreed(21), pull: { due: on(21), rows: late } })).toEqual({ outcome: "saved" });
     expect(args()).toMatchObject([{ p_changes: row(21), p_extend_parent: true, p_pull: { bits: [{ id: TASK, ...row(21) }] } }]);
   });
+  it("names the project it was agreed to for, when an earlier move into it is still on its way and then refused", async () => {
+    node(OTHER, row(28));
+    await server.snapshot.refetch();
+    void server.store.updateBit(TASK, { parentId: OTHER, x: 3, y: 3 }, { report: false }).catch(() => {});
+    await ticks();
+    const saving = start({ kind: "bit", id: TASK, changes: on(30), agreement: agreed(30, OTHER) });
+    await ticks();
+    server.refusal.current = { status: "rejected", result: null, changes: {}, rejection: { code: "cell_taken" } } as never;
+    server.requests[0].answer();
+    await ticks();
+    expect(args()[1]).toMatchObject({ p_changes: { ...row(30), parent_id: OTHER, x: 3, y: 3 }, p_extend_parent: true });
+    server.requests[1].answer();
+    expect(await saving).toMatchObject({ outcome: "refused" });
+    expect(server.shown().item).toBe(day(27));
+  });
+  it("does not write over a date that was chosen elsewhere after its window was left", async () => {
+    let read!: () => void;
+    const now = server.fetchSnapshot.getMockImplementation()!;
+    server.fetchSnapshot.mockImplementationOnce(() => new Promise((resolve) => (read = () => resolve(now()))));
+    const saving = start({ kind: "bit", id: TASK, changes: on(30), agreement: agreed(30), isOpen: () => false });
+    await ticks();
+    void server.store.updateBit(TASK, on(24), { report: false });
+    read();
+    expect(await saving).toMatchObject({ outcome: "refused" });
+    expect(args()).toMatchObject([{ p_changes: row(24) }]);
+  });
+  it("goes on after its window was left when nothing it sends was changed", async () => {
+    expect(await save({ kind: "bit", id: TASK, changes: on(30), agreement: agreed(30), isOpen: () => false })).toEqual({ outcome: "saved" });
+  });
+  it("saves the rest when another device moved the task there with a later date", async () => {
+    node(OTHER, row(15));
+    elsewhere("bits", TASK, { parent_id: OTHER, ...row(25) });
+    expect(await save({ kind: "bit", id: TASK, changes: { title: "우유", parentId: OTHER }, agreement: agreed(22, OTHER) })).toEqual({ outcome: "saved" });
+    expect(args()).toMatchObject([{ p_changes: { title: "우유" }, p_extend_parent: false }]);
+    expect(showMovedToast).not.toHaveBeenCalled();
+  });
+  it("judges what is pulled by the answered date when the item has it already", async () => {
+    node(OTHER, row(15));
+    await server.snapshot.refetch();
+    elsewhere("bits", TASK, row(18));
+    elsewhere("chunks", STEP, { time: day(20) });
+    await server.snapshot.refetch();
+    const late = listPull({ table: "bits", id: TASK }, { before: on(22), due: on(18), rows: await readInside(server.store, { kind: "bit", id: TASK }) });
+    server.elsewhere("bits", TASK, row(25));
+    expect(await save({ kind: "bit", id: TASK, changes: { parentId: OTHER }, agreement: agreed(18, OTHER), pull: { due: on(18), rows: late } })).toEqual({ outcome: "saved" });
+    expect(args()).toMatchObject([{ p_changes: { parent_id: OTHER, ...row(18) }, p_extend_parent: true, p_pull: { chunks: [{ id: STEP, time: day(18) }] } }]);
+  });
+  it("leaves an account that is refused to its own screen", async () => {
+    vi.spyOn(server.snapshot, "refetch").mockResolvedValueOnce("rejected");
+    const outcome = await start({ kind: "bit", id: TASK, changes: on(30), agreement: agreed(30) });
+    expect(isReportedFailure((outcome as { error: unknown }).error)).toBe(true);
+  });
 });

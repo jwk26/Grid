@@ -104,7 +104,11 @@ const parentTo = async (name: string) => {
   await press("변경");
   await choose(name);
 };
-const sent = () => save.mock.calls.map(([request]) => request);
+const sent = () => save.mock.calls.map(([request]) => {
+  const { isOpen, ...rest } = request;
+  expect(isOpen).toBeTypeOf("function");
+  return rest;
+});
 const refuse = (error: unknown) => save.mockResolvedValueOnce({ outcome: "refused", error } satisfies EditOutcome);
 /** A save whose answer the test gives. */
 const held = () => {

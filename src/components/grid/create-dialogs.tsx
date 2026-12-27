@@ -252,7 +252,7 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
     const cell = parentId === gridId ? request.cell : undefined;
     const result =
       item !== null && changes !== null
-        ? await editItem({ kind: item.kind, id: item.id, changes, agreement: agreed, pull: given })
+        ? await editItem({ kind: item.kind, id: item.id, changes, agreement: agreed, pull: given, isOpen: isCurrent })
         : await createItem(values.kind === "node" ? { ...values, parentId, cell, extendParent: agreed !== null } : { ...values, parentId: parentId ?? "", cell, extendParent: agreed !== null });
     const isDone = result.outcome === "created" || result.outcome === "saved";
     if (!isCurrent()) {

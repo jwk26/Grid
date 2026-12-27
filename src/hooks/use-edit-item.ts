@@ -31,6 +31,8 @@ export type EditRequest = {
   agreement?: Agreement | null;
   /** The answered pulling window: the date it was asked for, and the rows that go along. */
   pull?: PullAnswer | null;
+  /** Whether its window is still open: once it is left, the item can have been changed anew somewhere else. */
+  isOpen?: () => boolean;
 };
 
 export type EditOutcome =
@@ -62,40 +64,49 @@ export function useEditItem() {
   );
 
   const save = useCallback(
-    async ({ kind, id, changes, agreement = null, pull: answer = null }: EditRequest): Promise<EditOutcome> => {
+    async ({ kind, id, changes, agreement = null, pull: answer = null, isOpen = () => true }: EditRequest): Promise<EditOutcome> => {
       const { parentId, ...fields } = changes;
+      let isMoved = false;
       try {
         const { language } = useLocaleStore.getState();
         const own = { report: false, language };
         const store = await getDataStore();
+        const read = () => (kind === "node" ? store.getNode(id) : store.getBit(id));
         let isMove = parentId !== undefined;
+        let place = {};
         let extendParent = false;
         let due: Due | null = answer !== null && answer.rows.length > 0 ? answer.due : null;
         if (agreement !== null) {
           // Another device can have moved the item or its date: a project's deadline never goes further than its
           // question showed.
+          const before = await read();
           const unread = await readAgain(language);
           if (unread !== null) return { outcome: "refused", error: unread };
-          const item = await (kind === "node" ? store.getNode(id) : store.getBit(id));
+          const item = await read();
           if (!item || item.deletedAt !== null || item.archivedAt !== null) return { outcome: "refused", error: new Error("The item is gone") };
+          const isChangedSince = (Object.keys(fields) as (keyof typeof fields)[]).some((field) => (item as ItemChanges)[field] !== (before as ItemChanges | undefined)?.[field]);
+          if (!isOpen() && isChangedSince) return { outcome: "refused", error: new Error("The item was changed after its window was left") };
           if (parentId === item.parentId) isMove = false;
           const target = isMove ? (parentId ?? null) : item.parentId;
           const project = target === null ? null : ((await store.getNode(target)) ?? null);
           const { deadline, deadlineAllDay } = item;
           const judged: Due =
             fields.deadline === undefined ? (due ?? { deadline, deadlineAllDay }) : { deadline: fields.deadline, deadlineAllDay: fields.deadlineAllDay ?? false };
-          if (mustAsk(judged, project, agreement)) return { outcome: "ask" };
-          extendParent = extendsParent(judged, project, agreement);
-          // With its date: the server can still hold a later one, when an edit shown here is refused after all.
+          // Moved there by another device already, with its date left alone, it is late there without this save.
+          const isHeld = isMove || fields.deadline !== undefined;
+          if (isHeld && mustAsk(judged, project, agreement)) return { outcome: "ask" };
+          extendParent = isHeld && extendsParent(judged, project, agreement);
+          // With its date and its project: the server can still hold others, when an edit shown here is refused after all.
           if (extendParent) due = judged;
+          if (extendParent && !isMove && storedParentOf(kind, id) !== item.parentId) place = { parentId: item.parentId, x: item.x, y: item.y };
         }
-        let place = {};
         if (isMove) {
           const project = parentId == null ? undefined : await store.getNode(parentId);
           if (parentId == null || project === undefined || project.systemRole !== null) return { outcome: "no-target" };
           const cell = findCreateCell(await store.getGridOccupancy(parentId), "bit");
           if (cell === null) return { outcome: "full" };
           place = { parentId, ...cell };
+          isMoved = true;
         }
         // As the rows are now: what another tab changed meanwhile is left as it is.
         const pull = answer === null || answer.rows.length === 0 ? null : pullOf(answer.rows, await readInside(store, { kind, id }));
@@ -103,7 +114,7 @@ export function useEditItem() {
         if (pull === null && !isMove && Object.keys(data).length === 0) return { outcome: "saved" };
         const along = pull === null ? {} : { pull };
         try {
-          if (kind === "node") await updateNode(id, data, { ...own, parentDeadline: extendParent ? "extend" : "refuse", ...along });
+          if (kind === "node") await updateNode(id, { ...data, ...place }, { ...own, parentDeadline: extendParent ? "extend" : "refuse", ...along });
           else await updateBit(id, { ...data, ...place }, { ...own, extendParent, ...along });
         } catch (error) {
           if (!(error instanceof WriteOutcomeUnknownError && error.kept === true)) throw error;
@@ -112,7 +123,7 @@ export function useEditItem() {
         return { outcome: "refused", error };
       }
       // It is saved, whatever comes of its toast.
-      if (parentId !== undefined) await tellMoved(id).catch((error: unknown) => console.error("moved toast error:", error));
+      if (isMoved) await tellMoved(id).catch((error: unknown) => console.error("moved toast error:", error));
       return { outcome: "saved" };
     },
     [tellMoved, updateBit, updateNode],
@@ -129,7 +140,15 @@ async function readAgain(language: Language): Promise<Error | null> {
   // Nobody of this account is left to tell.
   if (account.getEpoch() !== epoch) return markReported(new Error("The account was left before the answer"));
   if (read === "applied") return null;
+  // The account's own screen tells it.
+  if (read === "rejected") return markReported(new Error("The account was refused"));
   if (!getConnectionMonitor().isOffline()) return new Error("The account could not be read again");
   reportOfflineWrite(language);
   return new WriteOfflineError();
+}
+
+/** The project that the server holds the item in, without what this tab still waits for. */
+function storedParentOf(kind: "node" | "bit", id: string): string | null | undefined {
+  const { nodes, bits } = getSessionController().store.getBase();
+  return (kind === "node" ? nodes : bits).get(id)?.parentId;
 }
