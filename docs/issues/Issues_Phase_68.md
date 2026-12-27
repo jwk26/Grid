@@ -144,3 +144,31 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Unresolved: mi-4 to mi-8; low: a typed time is lost when the page is reloaded; `⌘Enter` on a suggested day that is not pressed yet saves without it; a double click on 날짜 opens the list and closes it; with an over-long title at 1024×640 the calendar scrolls inside and can hide its month.
 - Not checked: "A real touch device or screen reader; touch was emulated"; "no Safari or Firefox".
 - Lesson: a guard that the review and the author had both read as working never ran, since a library stopped the event → take each guard away once and see a test fail, before the Finish review.
+
+## Task 316 — The window's deadline question, and a step's date
+
+### Current state
+- Status: In Progress
+- Next: stage 1 (the question, the names in it, the year)
+- Open: none
+
+### Log
+- Work plan:
+  - **The window's question** (`bit-detail-popup.tsx`): judged here before it is sent; it closes as its answer is sent. If a parent that is still there moves its date out of the way, the choice is saved. After a refusal the rows are read from the store; nothing is sent again by itself; if they fit by then, the rolled-back toast. A refusal of an older choice is dropped.
+  - **Names in a question** (new `ui/names-in-text.tsx`, for both): a cut name's box is as wide as what is seen; what follows, up to the first space, stays on its line.
+  - **A year** (`format-date.ts`): by calendar year, for the date button, the parent's line, a step, both cards.
+  - **Small windows** (new `deadline-windows.tsx`, split out of `date-first-deadline-picker.tsx`, whose row stays, tested). For a step: below, beside the window, then above, never over the head; else the larger side, scrolling inside. They follow their button within the list's view.
+  - **A step's date** (new `step-date.tsx`; `chunk-item.tsx`, `chunk-pool.tsx`, `use-chunk-actions.ts`): a pure rule says save, ask or refuse, for the server's refusal too; any other refusal has the deadline toast. A typed time is sent once, also as the window closes, not when the task or step is gone or going. Focus: 시간 after a date, the calendar button after 취소 or a clear, a finished step's title.
+  - **A step's place** (new `utils/step-place.ts`; `reorderChunks` with `report`). Dates known to be saved wait, per task and outside the component, until no date, new step, delete, order, drag, small window, question or typed step title is open; closing the window ends its own part. Then one order from the steps as read then (another tab's order is the base), placed as they were chosen, one not placed yet as undated. A later move by hand cancels it; a typed time counts from its small window's closing. Failed: one toast, offline too; unknown: 알림-16.
+  - **The store:** `updateChunk` also waits on its task's chain, since a date and an order whose answers cross can hide a saved time.
+  - **Seen:** rows slide (not under reduced motion), the moved one is marked and kept in view, unless the user has scrolled or left it.
+  - **Stages.**
+    1. Question, names, year; failing tests first; `expert`, medium. User looks at or decides: none.
+    2. Small windows, a step's date and place; failing tests first; `expert`, high. User looks at or decides: none.
+    3. Look, copy, catalog, maps, 3 comparisons, `b5-step-a` by eye, documents. User looks at or decides, at Finish: the step's three states, its question, a moved row, the new words.
+  - **New words, drafts:** {이름}의 날짜가 {이름}보다 늦어요. · {이름}의 마감일({날짜})보다 늦어서 저장하지 않았어요. (the time on the same day) · '{이름}' 날짜 정하기 · '{이름}' 날짜 지우기 · '{이름}' 시간 지우기 · '{이름}'의 날짜는 저장했지만 순서는 바꾸지 못했어요.
+  - **SPEC's words that change with this go-ahead:** the order also waits for a small window, a question or a step's title being typed; a step's small windows may open above their button.
+  - **Verify:** the plan's list. By real browser: small windows at the first, a middle and the last step, 1024×640 first; cards with a year; the space after a name; a moved row's focus; a drag and a scroll during a slow answer. Each guard taken away once. Full gate; `expert`, high, at Finish.
+  - **Learnings:** React Patterns, Radix UI, dnd-kit, CSS / Tailwind, Visual Verification, Accessibility, Testing.
+- Review (work plan): 8 fix now (medium), all taken into the plan: a refused choice sent again by itself, refusals that nobody told, the order of steps that wait together, a typed time that undid a drag, a row moved while a title is typed, crossed answers in the store, a wait lost with the window, a small window over the title. The notes are taken too. Left: at 1024×640 the calendar of a step in the middle scrolls inside, by calculation for about a third of the rows; it is measured first.
+- Decision: go-ahead on the work plan, with SPEC's two changed sentences and the store's change (user, 2026-12-27).
