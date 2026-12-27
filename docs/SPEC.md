@@ -1098,10 +1098,11 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
     date is known to be saved by its answer, not after an unknown one, also when a later read finds it saved; when the order
     fails the date stays, and the step where it was, and a toast says so.
   - After a date the focus is on the step's 시간 or its time at once, whether the row moves or not, so that a time can
-    follow. The moved row stays in view; it slides to its place (at once under reduced motion) and is marked for a moment
+    follow; when the date is not saved and the 시간 goes with it, on the calendar button
+    (a finished step's title). The moved row stays in view; it slides to its place (at once under reduced motion) and is marked for a moment
     (user, 2026-12-27). If the steps were reordered by hand meanwhile, no order is sent; during a
     drag it waits for the drop (user, 2026-12-27), and so it does while a step's small window or its question is open or a
-    step's title is being typed, so that no row moves under what the user does; steps that waited together are placed
+    step's title is being typed, or a press is in progress, so that no row moves under what the user does; steps that waited together are placed
     in the order they were chosen, by one order (user, 2026-12-27). It goes also when the window has closed meanwhile. If the user has scrolled or gone elsewhere, neither the list nor the focus follows.
   - Not placed by this rule: steps that are pulled along with an earlier deadline keep their order, and a step dated
     by a drop on the Calendar keeps its place until the Calendar phase brings the rule there.

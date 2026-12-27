@@ -153,7 +153,8 @@ export function ChunkPool({ chunks, task, project, pressOver }: ChunkPoolProps) 
     setPlaced(moved);
     setTimeout(() => setPlaced((now) => (now === moved ? [] : now)), MARK_MS);
   });
-  useEffect(() => queue.open({ read: readChunks, reorder: reorderChunks, onPlacing: (moved) => onPlacing(moved) }), [queue, readChunks, reorderChunks]);
+  // No row moves under a press: its click would be lost.
+  useEffect(() => queue.open({ read: (id) => pressOver().then(() => readChunks(id)), reorder: reorderChunks, onPlacing: (moved) => onPlacing(moved) }), [queue, readChunks, reorderChunks, pressOver]);
   useLayoutEffect(() => {
     const from = slide.current;
     slide.current = null;

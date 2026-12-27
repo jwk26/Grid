@@ -148,8 +148,8 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 316 — The window's deadline question, and a step's date
 
 ### Current state
-- Status: In Progress
-- Next: the comparisons, the browser checks and the Finish review
+- Status: Awaiting User Decision
+- Next: whether the last line of the focus fix is committed without a third review (the fixes after 7c3ddbe6 stand uncommitted in the working tree)
 - Open: none
 
 ### Log
@@ -175,3 +175,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Stages 1 and 2 were built one after the other without a commit between them, since they share files; the look, the copy and the maps came with them.
 - Review (stage 1): 3 fix now, all fixed: the "…" was measured in another font; a cut name in the question about a move was cut twice; an earlier date whose refusal came after a question was taken back went without a word. Of the notes fixed: the choice names its task, a later font measures again, more tests. Left (low): after a late question that interrupted the title's typing, the focus goes to the window.
 - Review (stage 2): 7 fix now, all fixed: a small window that went with its button kept the steps waiting and opened by itself later; a refusal took the focus from where the user had gone; a question that another choice closed left its date showing; the calendar beside the window stood too high; the moved row slid out of view (found in the browser too); an order after an unknown time as the window closed; guards without a test (19 were taken away one by one, each fails a test now). Of the notes left: a task's steps are saved one after the other, so ten quick ticks take ten round trips, though each shows at once (low, the price of the approved change in the store).
+- Review (Finish): 1 fix now, fixed: a first date that is not saved left the focus on the title or on nothing. Of 6 notes 1 fixed: a row no longer moves under a press. Left (low): after a refused order the step is out of view; a request that hangs holds back the task's other steps, given up after 30 seconds; two late refusals could open the window's question and a step's together; the same refusal twice may be read aloud once.
+- Review (fixes, first): 3 fix now, all fixed: the fix took the focus from the same step's title while it was typed; it scrolled a list that the user had scrolled; of two refused steps it chose the wrong one. Its notes are taken too.
+- Review (fixes, second): can be committed; 1 fix now (medium-low): the focus on the date's `×`, or on nothing, still ended on nothing. Its own line is applied, with a test; "if you apply it as below and the gate is green, it needs no further review".
+- Question to the user: the second review of the fixes still had a fix-now item, so `/run-task` stops here. Recommended: commit the line that the reviewer gave and tried, without a third review. Trade-off: that one line is tested but not reviewed again as it stands in the code.

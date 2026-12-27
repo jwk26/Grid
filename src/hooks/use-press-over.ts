@@ -41,5 +41,8 @@ export function usePressOver(): () => Promise<void> {
       end(0);
     };
   }, []);
-  return useCallback(() => over.current ?? Promise.resolve(), []);
+  return useCallback(async () => {
+    // Another press can begin before the first has ended.
+    while (over.current !== null) await over.current;
+  }, []);
 }

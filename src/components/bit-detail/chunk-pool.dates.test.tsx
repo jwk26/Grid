@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { addDays, startOfToday } from "date-fns";
 import { useEffect, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -47,6 +47,7 @@ const step = (id: string, day: number | null, over: Partial<Chunk> = {}): Chunk 
 });
 /** The press in progress, as `usePressOver` has it. */
 const pressing = { over: Promise.resolve() };
+const waitForPress = () => pressing.over;
 let bits = 0;
 /** The task is due in 6 days, its project in 20. */
 function has(steps: Chunk[], task: Partial<Bit> = {}, project: Partial<Node> = {}) {
@@ -66,7 +67,7 @@ function Window() {
   const { task, project, steps } = account();
   return (
     <RedrawnScreen>
-      <ChunkPool chunks={steps} pressOver={() => pressing.over} project={project} task={task} />
+      <ChunkPool chunks={steps} pressOver={waitForPress} project={project} task={task} />
     </RedrawnScreen>
   );
 }
@@ -205,6 +206,7 @@ describe("a step's date later than its task's deadline", () => {
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(saved()).toEqual([]);
     await settle();
+    expect(dateOf("a")).toHaveFocus();
     expect(line()).toMatch(/^이사의 마감일\(\d+월 \d+일\)보다 늦어서 저장하지 않았어요\.$/);
     await openDate("a");
     await choose(tomorrow);
@@ -501,6 +503,128 @@ describe("what meets a date on its way", () => {
   });
 });
 
+describe("a first date that is refused late", () => {
+  const refusedLate = async () => {
+    has([step("a", null)]);
+    let refuse!: (error: Error) => void;
+    actions.updateChunk.mockReturnValueOnce(new Promise((_resolve, reject) => (refuse = reject)));
+    render(<Window />);
+    await openDate("a");
+    await choose(tomorrow);
+    await settle();
+    expect(timeOf("a")).toHaveFocus();
+    return () => act(async () => refuse(new WriteRejectedError("no", { code: "invalid_input" } as never)));
+  };
+  it("gives the focus of its 시간 to the calendar button", async () => {
+    await (await refusedLate())();
+    await settle();
+    expect(dateOf("a")).toHaveFocus();
+  });
+  it("leaves it where the user has gone", async () => {
+    const refuse = await refusedLate();
+    const field = screen.getByRole("textbox", { name: "단계 추가…" });
+    act(() => field.focus());
+    await refuse();
+    await settle();
+    expect(field).toHaveFocus();
+  });
+});
+
+describe("a refusal that comes late", () => {
+  const late = () => {
+    let refuse!: (error: Error) => void;
+    actions.updateChunk.mockReturnValueOnce(new Promise((_resolve, reject) => (refuse = reject)));
+    return () => refuse(new WriteRejectedError("no", { code: "invalid_input" } as never));
+  };
+  const date = async (id: string) => {
+    await openDate(id);
+    await choose(tomorrow);
+    await settle();
+  };
+
+  it("does not take the focus from the title of the same step", async () => {
+    has([step("a", null)]);
+    const refuse = late();
+    render(<Window />);
+    await date("a");
+    await act(async () => void fireEvent.click(screen.getByText("A")));
+    const title = screen.getByRole("textbox", { name: "제목" });
+    expect(title).toHaveFocus();
+    await act(async () => refuse());
+    await settle();
+    expect(title).toHaveFocus();
+  });
+
+  it("gives the focus of the date's × to the calendar button", async () => {
+    has([step("a", null)]);
+    const refuse = late();
+    render(<Window />);
+    await date("a");
+    act(() => button("'A' 날짜 지우기").focus());
+    await act(async () => refuse());
+    await settle();
+    expect(dateOf("a")).toHaveFocus();
+  });
+
+  it("leaves the list where the user has scrolled it", async () => {
+    has([step("a", null)]);
+    const refuse = late();
+    render(<Window />);
+    await date("a");
+    const seen = vi.fn();
+    Element.prototype.scrollIntoView = seen;
+    document.querySelector('[data-slot="step-scroll"] [data-slot="scroll-viewport"]')!.scrollTop = 90;
+    await act(async () => refuse());
+    await settle();
+    expect(dateOf("a")).toHaveFocus();
+    expect(seen).not.toHaveBeenCalled();
+    // @ts-expect-error jsdom has none
+    delete Element.prototype.scrollIntoView;
+  });
+
+  it("gives the focus to the step that had it, of two refused together", async () => {
+    has([step("a", null), step("b", null)]);
+    const refusals = [late()];
+    render(<Window />);
+    await date("a");
+    refusals.push(late());
+    await date("b");
+    await act(async () => refusals.forEach((refuse) => refuse()));
+    await settle();
+    expect(dateOf("b")).toHaveFocus();
+  });
+
+  it("gives it to the date that comes back after its ×", async () => {
+    has([step("a", 2)]);
+    const refuse = late();
+    render(<Window />);
+    await press("'A' 날짜 지우기");
+    await settle();
+    await act(async () => refuse());
+    await settle();
+    expect(dateOf("a")).toHaveAttribute("data-slot", "deadline-pill");
+    expect(dateOf("a")).toHaveFocus();
+  });
+});
+
+it("moves no row under a press", async () => {
+  has([step("a", 2), step("b", 5), step("c", null)]);
+  const answer = slowly();
+  render(<Window />);
+  await openDate("c");
+  await choose(tomorrow);
+  await settle();
+  let over!: () => void;
+  pressing.over = new Promise((resolve) => (over = resolve));
+  await act(async () => answer());
+  await settle();
+  expect(order()).toBe("abc");
+  await act(async () => over());
+  pressing.over = Promise.resolve();
+  await settle();
+  expect(order()).toBe("cab");
+});
+
 describe("dates on their way together", () => {
   it("are placed by one order, once the last has its answer", async () => {
     has([step("a", 2), step("b", 5), step("c", null), step("d", null)]);
@@ -592,9 +716,8 @@ describe("the user who has gone on", () => {
     await openTime("a");
     await typeHour("17");
     await act(async () => field().focus());
+    await waitFor(() => expect(document.querySelector('[data-part="reason"]')).not.toBeNull());
     await settle();
-    await settle();
-    expect(document.querySelector('[data-part="reason"]')).not.toBeNull();
     expect(field()).toHaveFocus();
   });
 

@@ -65,7 +65,7 @@ export function useStepDates({
   /** Where the list stood when the choice was drawn. */
   const seenAt = useRef(0);
   /** Gets the focus in the next drawing without a question. */
-  const focusNext = useRef<{ stepId: string; part: "date" | "time" } | null>(null);
+  const focusNext = useRef<{ stepId: string; part: "date" | "time"; /** Its answer came later: the user may have scrolled. */ isLate?: boolean } | null>(null);
 
   const question = useDeadlineQuestion<Choice, Parents>({
     parents: { task, project },
@@ -102,11 +102,20 @@ export function useStepDates({
     });
   }
 
+  /** The focus is on a step's date or time, on its `×` or in a small window of it, or on nothing. */
+  function isOnDate(stepId: string): boolean {
+    const at = document.activeElement;
+    if (at?.closest('[data-slot="popover-content"]')) return holds.current.has(`step:${stepId}`);
+    return isFocusFree() || (at?.matches('[data-due], [data-slot="deadline-clear"]') === true && at.closest<HTMLElement>("[data-step-row]")?.dataset.stepRow === stepId);
+  }
+  /** The user is still where the choice was drawn. */
+  const isStill = () => Math.abs((viewportRef.current?.scrollTop ?? 0) - seenAt.current) <= 1;
+
   /** It cannot be saved: a line under the step says why. */
-  function refuse({ stepId, due, part }: Choice, by: Node | null) {
+  function refuse({ stepId, due, part }: Choice, by: Node | null, isLate = false) {
     dropDraft(stepId);
     if (by !== null) setRefused({ stepId, line: pastProjectLine(due, by, language) });
-    focusNext.current ??= { stepId, part };
+    focusNext.current ??= { stepId, part, isLate };
   }
 
   async function save(choice: Choice, extendParent = false) {
@@ -123,6 +132,8 @@ export function useStepDates({
       () => null,
       (refusal: unknown) => refusal,
     );
+    // What is not saved takes its button with it, and the focus that was there.
+    if (error !== null && isOnDate(stepId)) focusNext.current = { stepId, part: isClear ? choice.part : "time", isLate: true };
     dropDraft(stepId, due);
     if (error === null && !isClear) queue.saved(mark);
     else if (error instanceof WriteOutcomeUnknownError && error.kept !== false) queue.forget(stepId);
@@ -142,7 +153,7 @@ export function useStepDates({
       // Nor is it asked in place of a newer question.
       const judgement = parents === null || isAskingNow.current ? "fits" : judgeStep(choice.due, parents);
       if (isOpen.current && parents !== null && judgement === "ask") return ask(choice, parents);
-      if (isOpen.current && parents !== null && judgement === "refuse") return refuse(choice, parents.project);
+      if (isOpen.current && parents !== null && judgement === "refuse") return refuse(choice, parents.project, true);
     }
     if (!isReplaced()) showToast(toastCopy.rolledBackDeadline, title);
   }
@@ -230,12 +241,14 @@ export function useStepDates({
     setTimeout(() => {
       const row = viewportRef.current?.querySelector<HTMLElement>(`[data-step-row="${next.stepId}"]`);
       // A finished step without a date has no button for one.
-      const target = row?.querySelector<HTMLElement>(`[data-due="${next.part}"]`) ?? row?.querySelector<HTMLElement>('[data-due="date"], [data-slot="title-rest"]');
-      // The user may have gone elsewhere, to the next step's field for one.
+      const find = (part: string) => row?.querySelector<HTMLElement>(part) ?? null;
+      const target = find(`[data-due="${next.part}"]`) ?? find('[data-due="date"]') ?? find('[data-slot="title-rest"]');
+      // The user may have gone elsewhere, to the next step's field or this one's title.
       const at = document.activeElement;
-      const isHere = isFocusFree() || row?.contains(at) || at?.closest('[data-state="closed"]:is([data-slot="popover-content"], [data-slot="alert-dialog-content"])');
+      const isHere = isFocusFree() || (at?.matches("[data-due]") && row?.contains(at)) || at?.closest('[data-state="closed"]:is([data-slot="popover-content"], [data-slot="alert-dialog-content"])');
       if (!isHere) return;
       target?.focus({ preventScroll: true });
+      if (next.isLate && !isStill()) return;
       row?.scrollIntoView?.({ block: "nearest" });
       seenAt.current = viewportRef.current?.scrollTop ?? 0;
     });
@@ -279,8 +292,7 @@ export function useStepDates({
     hold,
     asked: question.asked && { ...question.asked, title: titleOf(question.asked.choice.stepId) },
     answer,
-    /** The user is still where the choice was drawn. */
-    isStill: () => Math.abs((viewportRef.current?.scrollTop ?? 0) - seenAt.current) <= 1,
+    isStill,
     markDeleting: (stepId: string, isOn: boolean) => void (isOn ? deleting.current.add(stepId) : deleting.current.delete(stepId)),
     stepProps: (step: Chunk) => ({
       due: drafts[step.id] ?? dueOf(step),
