@@ -308,7 +308,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ### Current state
 - Status: Accepted (user, 2026-12-28)
 - Next: `/run-task 334` in a new session
-- Open: mi-10, in Task 334
+- Open: none (mi-10 closed in Task 334)
 
 ### Log
 - Work plan:
@@ -329,7 +329,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Decision: go-ahead on the work plan with what its `expert` review adds, for the night; a review that changes a requirement or what the user sees stops the task (user, 2026-12-28).
 - Review (work plan): 4 fix now (3 medium, 1 low to medium), all taken into the plan: the reread did not judge the project or a trashed item; `×` at 저장 could leave the date; a yes and the rows could be lost or reach another project; an old answer came back. Of the notes, all are taken into the code. Older, to look at with the toast check: a toast pressed over a question still asks 바꾼 내용을 버릴까요? with nothing left. Known limit: when another tab already gave the item the same date, the server extends no parent.
 - Review (stage 1): 2 fix now (medium, rare), both fixed: a yes could move another project's deadline when an earlier move of the task was still unanswered and then refused; a save that was still reading could write over a date chosen after its window was left. Notes fixed: the pulled date when another tab gave it already, a save that stayed silent when another device had moved the task there, the message over a refused account, a moved toast for another device's move. Left (low): the read joins one already on its way, as `moveOf`; another device moving the task between the read and the call.
-- mi-10 [Open]: in the task window a yes about the project's deadline can move another project's: the task was moved by another device while the question was open (shown on screen by the Finish review), or an earlier move of it is still unanswered and then refused (medium, rare, older) — cause: `saveDue` in `bit-detail-popup.tsx` sends the yes without reading again and names no project — fix: the steps of `use-edit-item.ts`: read again, judge, then name the project. Goes to Task 334 (user, 2026-12-28).
+- mi-10 [Closed, Task 334]: in the task window a yes about the project's deadline can move another project's: the task was moved by another device while the question was open (shown on screen by the Finish review), or an earlier move of it is still unanswered and then refused (medium, rare, older) — cause: `saveDue` in `bit-detail-popup.tsx` sends the yes without reading again and names no project — fix: the steps of `use-edit-item.ts`: read again, judge, then name the project. Goes to Task 334 (user, 2026-12-28).
 - Review (stage 2): 3 fix now, all fixed: after a refused earlier save the answer pulled nothing and said nothing (medium, rare); `Esc` took back a project chosen by the press that closed the time window (medium to low); a yes about a project was lost with a time given up at 저장 (low to medium). Notes fixed: a waiting save under 버릴까요?, an ended answer that came back, a time that asked only at 저장, the missing tests. Left (low, very unlikely): 저장 does nothing, once, when another device gives the task the same date and moves it to an earlier project.
 - Every new guard was taken away once (36), each caught by a test.
 - Review (Finish): 1 fix now (medium), fixed: over the edit window the pulling window could open without the focus, so that keys worked the window behind it (a fault of Task 317's window that only an edit window brings out). Notes: mi-10 is wider than first written, and corrected.
@@ -350,9 +350,9 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 334 — A yes in the task window moves the agreed project alone
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 334 acceptance
-- Open: mi-10 (closes with the acceptance), mi-11 (to fix or defer)
+- Status: Accepted (user, 2026-12-28)
+- Next: `/end-phase` in a new session
+- Open: none
 
 ### Log
 - Work plan:
@@ -387,8 +387,9 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Review (work plan): 10 fix now (6 medium, 4 low to medium), nearly all about what happens while a slow read is open; 9 taken into the plan, the tenth (a step's date during the read) is its first known limit, since the task leaves that file out. Notes taken: the test's session, the menu closed before the question, SPEC Saving. Left (low): Trash from the card after the window closed still brings the failure toast; Undo of a Trash during the read brings the old date back; the offline toast is in the device language here, in English for the window's other dates.
 - Decision: go-ahead on the work plan, its first known limit accepted (user, 2026-12-28). The user is away; the session goes on by itself after the usage limit resets at 02:50.
 - Review (stage 1): 2 fix now, both fixed: a promotion that waited for the save went out after the account was left (medium, very rare); a promotion from the card, with the window closed, did not wait and lost the agreed date (low to medium, rare). What waits is now kept by task outside the window (`src/hooks/waiting-due.ts`). Notes fixed: two tasks that wait at once, the typed time in the window opened again, SPEC on a promotion, the missing tests. Left (low): a time typed right after the yes asks about the project again until the first save lands (it did before, now a little longer); a promotion goes on when its save sent nothing, which its toast tells; a reload during the read loses the save, as in the edit window.
-- mi-11 [Open]: quick writes during the read can drop the agreed date (low to medium, rare, from this task): on a slow line about five writes in a row, such as presses of the priority or ticked steps, make the read count as failed; both dates go back and the toast tells it — cause: `refetch` in `snapshot-store.ts` throws a read away when a write settles during it, five times at most — fix: in that read, which every screen uses, not in this window. Proposed: deferred.
+- mi-11 [Deferred]: quick writes during the read can drop the agreed date (low to medium, rare, from this task): on a slow line about five writes in a row, such as presses of the priority or ticked steps, make the read count as failed; both dates go back and the toast tells it — cause: `refetch` in `snapshot-store.ts` throws a read away when a write settles during it, five times at most — fix: in that read, which every screen uses, not in this window. Deferred (user, 2026-12-28).
 - Review (Finish): nothing to fix now; 4 notes: the first is mi-11, SPEC now says where the date shows, two are left (Checkpoint).
+- Decision: Task 334 is accepted, mi-10 is closed with it, and mi-11 is deferred (user, 2026-12-28).
 
 ### Checkpoint
 - Changed: the task window's save (`bit-detail-popup.tsx`, `use-bit-detail-actions.ts`); what both windows share (`read-account-again.ts`); what waits, by task (`waiting-due.ts`), for which a promotion waits too (`use-promote-bit.ts`); SPEC (Deadline, The pulling window). The edit window behaves as before.

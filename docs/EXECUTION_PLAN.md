@@ -2098,7 +2098,7 @@ Korean and English; the create window and the task window before and after. The 
 
 **Commit message:** `feat(edit): an earlier deadline in an edit window asks once what to pull along`.
 
-### Task 334: [ ] A yes in the task window moves the agreed project alone
+### Task 334: [x] A yes in the task window moves the agreed project alone
 
 A defect of Task 316's question, found by the Finish review of Task 318 and shown on screen (Phase 68 mi-10): while the
 question about the project's deadline is open, another device moves the task to another project; 함께 조정 then moves that

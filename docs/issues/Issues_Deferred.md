@@ -80,6 +80,7 @@ It is **not** the source of truth for issue details. The source remains each `do
 | `Issues_Phase_68.md` | MI-1 | Task window / focus | A task opened on the Ideas page or the Calendar by its address, or reloaded there, leaves the focus on nothing when its window closes: those pages have no stop to give it to. (Low.) | The 아이디어 phase and the Calendar phase, which redraw them (user, 2026-12-27). |
 | `Issues_Phase_68.md` | Task 315, mi-2 | Calendar drop / steps | A step dated by a drop on the Calendar keeps its place in its task, while one dated in the task window takes its place by time (from Task 316). | The Calendar phase brings the rule (user, 2026-12-27). |
 | `Issues_Phase_68.md` | MI-5 | Trash and Archive, a lost answer | Empty Trash, and a restore or a delete in the Trash and Archive screens, can say that nothing happened though the answer was lost and it did. | PROMOTION_MAP §3.8 and §3.9, with the new screens: follow the store's verdict (`kept`), as a step's delete does since Phase 68 Task 322. |
+| `Issues_Phase_68.md` | mi-11 | Task window, edit window / a slow read | On a slow line about five writes in a row (the priority, ticked steps) while a save that moves the project's deadline reads the account again make that read count as failed: both dates go back, and a toast tells it. (Low to medium, rare.) | `refetch` in `snapshot-store.ts`, which every screen uses: let a read survive the writes that settle during it (user, 2026-12-28). |
 
 ## Resolved Historical Deferrals
 
