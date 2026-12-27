@@ -149,7 +149,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 1 (the question, the names in it, the year)
+- Next: the comparisons, the browser checks and the Finish review
 - Open: none
 
 ### Log
@@ -172,3 +172,6 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
   - **Learnings:** React Patterns, Radix UI, dnd-kit, CSS / Tailwind, Visual Verification, Accessibility, Testing.
 - Review (work plan): 8 fix now (medium), all taken into the plan: a refused choice sent again by itself, refusals that nobody told, the order of steps that wait together, a typed time that undid a drag, a row moved while a title is typed, crossed answers in the store, a wait lost with the window, a small window over the title. The notes are taken too. Left: at 1024×640 the calendar of a step in the middle scrolls inside, by calculation for about a third of the rows; it is measured first.
 - Decision: go-ahead on the work plan, with SPEC's two changed sentences and the store's change (user, 2026-12-27).
+- Stages 1 and 2 were built one after the other without a commit between them, since they share files; the look, the copy and the maps came with them.
+- Review (stage 1): 3 fix now, all fixed: the "…" was measured in another font; a cut name in the question about a move was cut twice; an earlier date whose refusal came after a question was taken back went without a word. Of the notes fixed: the choice names its task, a later font measures again, more tests. Left (low): after a late question that interrupted the title's typing, the focus goes to the window.
+- Review (stage 2): 7 fix now, all fixed: a small window that went with its button kept the steps waiting and opened by itself later; a refusal took the focus from where the user had gone; a question that another choice closed left its date showing; the calendar beside the window stood too high; the moved row slid out of view (found in the browser too); an order after an unknown time as the window closed; guards without a test (19 were taken away one by one, each fails a test now). Of the notes left: a task's steps are saved one after the other, so ten quick ticks take ten round trips, though each shows at once (low, the price of the approved change in the store).

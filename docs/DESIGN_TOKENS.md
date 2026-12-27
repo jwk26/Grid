@@ -454,7 +454,11 @@ nothing is guessed ahead of the measurement.
   question is Phase 65's part (probe `task/conflict`), for a step's date too. **A step's
   date** (proposal `options/b5-step-a`): the calendar button at the right end of a row
   without one, before the reorder button; with one, quiet pills with an edge under the
-  title, each with its `×`, and a dashed pill for a time not given.
+  title, each with its `×`, and a dashed pill for a time not given (`data-slot="step-dates"`, the deadline
+  pills with `data-quiet`, `--step-pill-*`). A step that has just taken its place by time is marked for
+  a moment (`data-placed`, `--step-placed-duration`). **A cut name in a question**
+  (`data-slot="title-cut"`) is as wide as what is seen of it, with what touches it on its line
+  (`title-unbroken`).
 - **The pulling window:** an alert (`data-tone="caution"`) with a list: a square check
   (`data-part="check"`, a dash when only some are checked), a project's tile with its icon,
   the levels joined by a line that comes down from the check of the row above, the two

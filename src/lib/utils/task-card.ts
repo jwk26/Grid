@@ -1,4 +1,4 @@
-import { formatDeadlineMark, formatMonthDay } from "@/lib/locale/format-date";
+import { formatDay, formatDeadlineMark } from "@/lib/locale/format-date";
 import type { Language } from "@/lib/locale/language";
 import type { Bit, UrgencyLevel } from "@/types";
 import { getUrgencyLevel } from "./urgency";
@@ -16,7 +16,7 @@ export function getTaskCardContent(
 ): TaskCardContent {
   const isDone = status === "complete";
   if (deadline === null) return { isDone, due: null };
-  if (isDone) return { isDone, due: { text: formatMonthDay(deadline, language), urgency: null } };
+  if (isDone) return { isDone, due: { text: formatDay(deadline, now, language), urgency: null } };
   return {
     isDone,
     due: {

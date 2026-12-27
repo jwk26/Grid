@@ -426,7 +426,7 @@ export interface DataStore {
   createChunk(data: CreateChunk, options?: ReportOption): Promise<Chunk>;
   updateChunk(id: string, data: Partial<Chunk>, options?: ExtendParentOption & ReportOption): Promise<void>;
   /** Writes `order` 0..n-1 in the given sequence; the list must be exactly the Bit's Chunks. */
-  reorderChunks(bitId: string, chunkIds: readonly string[]): Promise<void>;
+  reorderChunks(bitId: string, chunkIds: readonly string[], options?: ReportOption): Promise<void>;
   deleteChunk(id: string): Promise<void>;
 
   // --- Queries ---

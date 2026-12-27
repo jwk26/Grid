@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useReducedMotion } from "motion/react";
 import { createPortal } from "react-dom";
 import {
   closestCenter,
@@ -21,8 +22,10 @@ import {
 import { ChunkItem, PlainStep } from "@/components/bit-detail/chunk-item";
 import { NewStepField } from "@/components/bit-detail/new-step-field";
 import { useScreenLanguage } from "@/components/layout/redrawn-screen";
+import { DeadlineQuestion } from "@/components/ui/deadline-question";
 import { ScrollWithCue } from "@/components/ui/overflow-cue";
 import { useChunkActions } from "@/hooks/use-chunk-actions";
+import { useStepDates } from "@/hooks/use-step-dates";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
 import { toastCopy } from "@/lib/copy/feedback";
 import { MOVE_COPY } from "@/lib/copy/move";
@@ -34,11 +37,13 @@ import { stepAnnouncements } from "@/lib/drag-announcements";
 import { reportCreateRefusal, showCreateFailed } from "@/lib/feedback/create-refusal";
 import { showToast } from "@/lib/feedback/toast";
 import { isFocusFree } from "@/lib/grid-stop";
-import type { Chunk } from "@/types";
+import type { Due } from "@/lib/utils/deadline-question";
+import type { Bit, Chunk, Node } from "@/types";
 
 type ChunkPoolProps = {
   chunks: Chunk[];
-  bitId: string;
+  task: Bit;
+  project: Node | null;
   /** Waits for the press in progress. */
   pressOver: () => Promise<void>;
 };
@@ -58,10 +63,18 @@ function inOrder(chunks: Chunk[], ids: readonly string[]): Chunk[] {
   return chunks.slice().sort((a, b) => placeOf(a) - placeOf(b));
 }
 
+/** Both have one when there is a question. */
+const withDeadline = ({ deadline, deadlineAllDay }: Due) => ({ deadline: deadline ?? 0, deadlineAllDay });
+
+/** How long a row that took its place slides, and how long it is marked (`parts.css`). */
+const SLIDE = { duration: 260, easing: "cubic-bezier(0.2, 0, 0, 1)" };
+const MARK_MS = 1500;
+
 /** The steps of the task window (SPEC Bit Detail Popup, Steps): one list in the user's order, and the field for a new one. */
-export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
+export function ChunkPool({ chunks, task, project, pressOver }: ChunkPoolProps) {
   const language = useScreenLanguage();
-  const { readChunkIds, createChunk, updateChunk, reorderChunks, deleteChunk } = useChunkActions();
+  const bitId = task.id;
+  const { readChunks, createChunk, updateChunk, reorderChunks, deleteChunk } = useChunkActions();
   const sensors = useSensors(useSensor(GridMouseSensor, MOUSE), useSensor(TouchSensor, TOUCH), useSensor(GridKeyboardSensor, KEYBOARD));
   const [newTitle, setNewTitle] = useState("");
   /** The same, for an answer that comes between two drawings. */
@@ -83,13 +96,9 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
   const waiting = useRef<readonly string[] | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
-  /** New steps and deletes without an answer yet, and the highest order that was sent. */
-  const onTheirWay = useRef(new Set<Promise<unknown>>());
-  /** The new order on its way. The server refuses one that does not name every step, so the two never overlap. */
-  const reordering = useRef<Promise<unknown> | null>(null);
-  /** New steps that wait for it. */
+  const { queue, hold, asked, answer, isStill, markDeleting, stepProps } = useStepDates({ task, project, chunks, language, viewportRef, pressOver });
+  /** New steps that wait for an order on its way. */
   const [queued, setQueued] = useState<readonly Chunk[]>([]);
-  const lastOrder = useRef(-1);
 
   const stored = chunks.slice().sort((a, b) => a.order - b.order);
   const steps = waitingOrder === null ? stored : inOrder(stored, waitingOrder);
@@ -97,6 +106,8 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
   // Without steps there is no drag left to end, and nothing tells of its end.
   const isDragging = draggedId !== null && steps.length > 0;
   useEscapeLayer(isDragging, "step-drag");
+  const holdDrag = useEffectEvent((isOn: boolean) => hold("drag", isOn));
+  useEffect(() => holdDrag(isDragging), [isDragging]);
   // `Esc` during a drag is the drag's, which takes the key only when it was begun by key.
   useEffect(() => {
     if (!isDragging) return;
@@ -124,6 +135,39 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
     (title || inputRef.current)?.focus({ preventScroll: title === null });
   }, [ids]);
 
+  // Steps that take their place by time slide there from where they stood, and the one that the user is on stays in view.
+  const isMotionless = useReducedMotion() === true;
+  const slide = useRef<{ tops: Map<string, number>; follow: string | null } | null>(null);
+  const [placed, setPlaced] = useState<readonly string[]>([]);
+  const rowsOf = () => [...(viewportRef.current?.querySelectorAll<HTMLElement>("[data-step-row]") ?? [])];
+  const onPlacing = useEffectEvent((moved: readonly string[]) => {
+    const rows = rowsOf();
+    const at = document.activeElement;
+    // After `Enter` in the time's small window the focus is in it until it has faded out.
+    const isLeaving = at?.closest('[data-slot="popover-content"][data-state="closed"]') != null;
+    const focusedRow = isLeaving ? (moved.at(-1) ?? null) : (at?.closest<HTMLElement>("[data-step-row]")?.dataset.stepRow ?? null);
+    slide.current = {
+      tops: new Map(rows.map((row) => [row.dataset.stepRow ?? "", row.offsetTop])),
+      follow: focusedRow !== null && moved.includes(focusedRow) && isStill() ? focusedRow : null,
+    };
+    setPlaced(moved);
+    setTimeout(() => setPlaced((now) => (now === moved ? [] : now)), MARK_MS);
+  });
+  useEffect(() => queue.open({ read: readChunks, reorder: reorderChunks, onPlacing: (moved) => onPlacing(moved) }), [queue, readChunks, reorderChunks]);
+  useLayoutEffect(() => {
+    const from = slide.current;
+    slide.current = null;
+    if (from === null) return;
+    const rows = rowsOf();
+    // Before they slide: drawn at its old place, the row would count as in view.
+    rows.find((row) => row.dataset.stepRow === from.follow)?.scrollIntoView?.({ block: "nearest" });
+    for (const row of rows) {
+      const before = from.tops.get(row.dataset.stepRow ?? "");
+      const by = before === undefined ? 0 : before - row.offsetTop;
+      if (by !== 0 && !isMotionless) row.animate?.([{ transform: `translateY(${by}px)` }, { transform: "none" }], SLIDE);
+    }
+  }, [ids, isMotionless]);
+
   // A step added here stands at the end of the list, which may be out of sight. `now`: it was just added. `waiting`:
   // it was shown and has yet to take its place; the user may be elsewhere in the list by then.
   const added = useRef<"now" | "waiting" | null>(null);
@@ -144,30 +188,16 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
     if (isNow || (draggedId === null && isAtEnd)) viewport.scrollTop = viewport.scrollHeight;
   }, [ids, waitingCount, draggedId]);
 
-  /** Sends a new step or a delete once no new order is on its way; the error, or `null`. */
-  async function follow(send: () => Promise<void>): Promise<unknown> {
-    const sent = Promise.resolve(reordering.current).then(send).then(
-      () => null,
-      (refusal: unknown) => refusal,
-    );
-    onTheirWay.current.add(sent);
-    const error = await sent;
-    onTheirWay.current.delete(sent);
-    return error;
-  }
-
   async function handleAdd() {
     const title = newTitle.trim();
     if (title === "") return;
     type("");
     added.current = "now";
-    // One more than the last, not the count: after a delete two steps would share a place.
-    const order = Math.max(lastOrder.current, ...stored.map((chunk) => chunk.order)) + 1;
-    lastOrder.current = order;
+    const order = queue.placeAfter(stored.map((chunk) => chunk.order));
     const step = { title, description: "", time: null, timeAllDay: false, order, parentId: bitId };
     const shown: Chunk = { ...step, id: `queued-${order}`, status: "incomplete" };
-    if (reordering.current !== null) setQueued((now) => [...now, shown]);
-    const error = await follow(() => {
+    if (queue.reordering !== null) setQueued((now) => [...now, shown]);
+    const error = await queue.follow(() => {
       const sent = createChunk(step, { report: false, language });
       setQueued((now) => now.filter((waits) => waits !== shown));
       return sent;
@@ -200,8 +230,10 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
 
   async function handleDelete(chunkId: string) {
     const title = steps.find((chunk) => chunk.id === chunkId)?.title ?? "";
-    const error = await follow(() => deleteChunk(chunkId));
+    markDeleting(chunkId, true);
+    const error = await queue.follow(() => deleteChunk(chunkId));
     if (error === null) return true;
+    markDeleting(chunkId, false);
     if (!(error instanceof WriteOfflineError || isReportedFailure(error))) showToast(toastCopy.stepDeleteFailed, title);
     return false;
   }
@@ -216,22 +248,19 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
     // It shows from here on; a step on its way must be there, or be known not to be, before the order names it.
     waiting.current = order;
     setWaitingOrder(order);
-    while (onTheirWay.current.size > 0) await Promise.all(onTheirWay.current);
-    const there = await readChunkIds(bitId);
+    queue.movedByHand();
+    const release = queue.hold();
+    await queue.arrived();
+    const there = (await readChunks(bitId)).map(({ id }) => id);
     // Moved once more meanwhile: that order goes.
-    if (waiting.current !== order) return;
+    if (waiting.current !== order) return release();
     const known = [...order.filter((id) => there.includes(id)), ...there.filter((id) => !order.includes(id))];
-    const sent = reorderChunks(bitId, known);
-    const settled = sent.catch(() => undefined);
-    reordering.current = settled;
-    void settled.then(() => {
-      if (reordering.current === settled) reordering.current = null;
-    });
+    const sent = queue.track(reorderChunks(bitId, known));
     // By key it can land under the list's edge.
     viewportRef.current?.querySelector(`[data-step-row="${active.id}"]`)?.scrollIntoView?.({ block: "nearest" });
     // A refused reorder (for example the list no longer matches the Bit's Chunks) or an unknown
     // outcome was reported by the store; the live list shows the order the server has.
-    await sent.catch(dropReportedFailure);
+    await sent.catch(dropReportedFailure).finally(release);
     if (waiting.current !== order) return;
     waiting.current = null;
     setWaitingOrder(null);
@@ -267,7 +296,9 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
                 {steps.map((chunk) => (
                   <ChunkItem
                     key={chunk.id}
+                    {...stepProps(chunk)}
                     chunk={chunk}
+                    isPlaced={placed.includes(chunk.id)}
                     onDelete={handleDelete}
                     onEdit={handleEdit}
                     onToggle={handleToggle}
@@ -284,6 +315,15 @@ export function ChunkPool({ chunks, bitId, pressOver }: ChunkPoolProps) {
           </DndContext>
         </ScrollWithCue>
       )}
+      <DeadlineQuestion
+        item={asked === null ? null : withDeadline(asked.choice.due)}
+        kind="step"
+        onExtend={() => answer(true)}
+        onStay={() => answer(false)}
+        open={asked !== null}
+        parent={asked === null ? null : { title: asked.parents.task.title, ...withDeadline(asked.parents.task) }}
+        title={asked?.title ?? ""}
+      />
       <NewStepField ref={inputRef} onAdd={() => void handleAdd()} onType={type} text={newTitle} />
     </div>
   );

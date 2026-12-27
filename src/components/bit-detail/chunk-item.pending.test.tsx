@@ -19,6 +19,12 @@ type Props = Partial<Parameters<typeof ChunkItem>[0]>;
 const item = (title: string, props: Props = {}) => (
   <ChunkItem
     chunk={{ ...baseEntities.chunk, id: "c1", title } as Chunk}
+    due={{ deadline: null, deadlineAllDay: false }}
+    onChoose={vi.fn()}
+    onHold={vi.fn()}
+    onTimeDone={vi.fn()}
+    onTypeTime={vi.fn()}
+    refusedLine={null}
     onDelete={vi.fn(async () => true)}
     onEdit={vi.fn(async () => true)}
     onToggle={vi.fn()}

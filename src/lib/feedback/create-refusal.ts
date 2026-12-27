@@ -97,6 +97,16 @@ export function showCreateFailed(title: string): void {
   showNamedToast(language, createToastRows(language).failed, title);
 }
 
+/**
+ * The date of a step was saved and its place by it was not. `error`: `null` when nothing was sent, as the connection is
+ * down.
+ */
+export function reportStepOrderFailure(error: unknown, title: string): void {
+  if (error !== null && !(error instanceof WriteOfflineError) && isToldAlready(error, title)) return;
+  const { language } = useLocaleStore.getState();
+  showNamedToast(language, createToastRows(language).stepNotPlaced, title);
+}
+
 /** A refused create that has no window to tell it in (the launcher, quick add, a new step): the account limit says why. */
 export function reportCreateRefusal(error: unknown, title: string): void {
   if (isToldAlready(error, title)) return;

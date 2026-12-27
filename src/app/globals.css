@@ -465,6 +465,11 @@
   --step-check-size: 18px; --step-check-icon-size: 11px;
   --step-title-size: 14px; --step-title-leading: 20px; --step-title-weight: 500;
   --step-time-size: 11.5px; --step-time-leading: 14.95px;
+  --step-dates-margin: 4px 0 0 -1px; --step-dates-gap: 5px; /* proposal options/b5-step-a, down to the mark */
+  --step-pill-height: 24px; --step-pill-padding-x: 9px; --step-pill-icon-size: 12px;
+  --step-pill-clear-size: 18px; --step-pill-clear-padding: 0 25px 0 9px; --step-pill-empty-padding: 0 9px 0 7px;
+  --step-reason-margin: 6px;
+  --step-placed-duration: 1400ms;
   --step-action-size: 24px; --step-action-icon-size: 15px; --step-action-radius: 5px; --step-action-gap: 2px;
   --step-lifted-padding: 8px; --step-lifted-radius: 7px; --step-ghost-opacity: 0.3;
   --step-field-height: 36px; --step-field-padding: 0 10px; --step-field-radius: 7px; --step-foot-padding: 0 22px 18px;
@@ -767,6 +772,13 @@
 @keyframes card-blink {
   50% {
     opacity: 0.4;
+  }
+}
+
+/* A step that has just taken its place by time. */
+@keyframes step-placed {
+  from {
+    background-color: hsl(var(--selection-bg));
   }
 }
 

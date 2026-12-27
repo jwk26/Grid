@@ -17,6 +17,10 @@ export interface TaskWindowCopy {
   stepOver: string;
   stepDropped: string;
   stepBack: string;
+  setStepDate: string;
+  clearStepDate: string;
+  clearStepTime: string;
+  pastProject: string;
 }
 
 export const TASK_WINDOW_COPY = defineCopy<TaskWindowCopy>({
@@ -36,6 +40,11 @@ export const TASK_WINDOW_COPY = defineCopy<TaskWindowCopy>({
   stepOver: { ko: "'{이름}', {n}번째", en: "'{name}', position {n}" },
   stepDropped: { ko: "'{이름}', {n}번째에 놓았어요", en: "'{name}' dropped at position {n}" },
   stepBack: { ko: "'{이름}', {n}번째로 돌아왔어요", en: "'{name}' is back at position {n}" },
+  setStepDate: { ko: "'{이름}' 날짜 정하기", en: "Set a date for '{name}'" },
+  clearStepDate: { ko: "'{이름}' 날짜 지우기", en: "Clear the date of '{name}'" },
+  clearStepTime: { ko: "'{이름}' 시간 지우기", en: "Clear the time of '{name}'" },
+  /** Under a step whose date can be neither saved nor asked about. */
+  pastProject: { ko: "{이름}의 마감일({날짜})보다 늦어서 저장하지 않았어요.", en: "Not saved: it's later than {name}, due {date}." },
 });
 
 /** The copy table's row of each key (`copy-table.test.ts`). */
@@ -51,6 +60,10 @@ export const TASK_WINDOW_ROWS: Readonly<Record<string, keyof TaskWindowCopy>> = 
   "할일창-63": "stepDropped",
   "할일창-64": "stepBack",
   "할일창-65": "parentDueOn",
+  "할일창-66": "setStepDate",
+  "할일창-67": "clearStepDate",
+  "할일창-68": "clearStepTime",
+  "할일창-69": "pastProject",
   "공통-18": "deleteStep",
   "공통-36": "reorder",
 };

@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useSortable } from "@dnd-kit/sortable";
-import { ArrowUpDown, Check, Trash2 } from "lucide-react";
+import { ArrowUpDown, Calendar, Check, Trash2 } from "lucide-react";
 import { EditableTitle } from "@/components/bit-detail/editable-title";
 import { PendingLoader } from "@/components/feedback/pending-loader";
+import { dueOf, PlainStepDates, StepDateButton, StepDates, type StepDue } from "@/components/bit-detail/step-date";
+import { ReasonLine } from "@/components/ui/reason-line";
 import { titleState } from "@/components/item-window/item-form";
-import { useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
+import { useScreenCopy } from "@/components/layout/redrawn-screen";
 import { usePendingAction } from "@/hooks/use-pending-action";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { PENDING_SENTENCE } from "@/lib/copy/feedback";
@@ -14,10 +16,9 @@ import { LAUNCHER_COPY } from "@/lib/copy/launcher";
 import { MENU_COPY } from "@/lib/copy/menu";
 import { fill } from "@/lib/copy/resource";
 import { TASK_WINDOW_COPY } from "@/lib/copy/task-window";
-import type { Language } from "@/lib/locale/language";
-import { formatMonthDay, formatMonthDayTime } from "@/lib/locale/format-date";
 import { showTitleDropped } from "@/lib/feedback/create-refusal";
 import { swallowSecondPress } from "@/lib/press";
+import type { Due } from "@/lib/utils/deadline-question";
 import type { Chunk } from "@/types";
 
 type ChunkItemProps = {
@@ -29,14 +30,21 @@ type ChunkItemProps = {
   onEdit: (chunkId: string, title: string) => Promise<boolean>;
   /** `false`: the step is still there. */
   onDelete: (chunkId: string) => Promise<boolean>;
+  /** Its date as it shows: what is stored, or a choice on its way there. */
+  due: Due;
+  /** Why the last one was not saved. */
+  refusedLine: string | null;
+  onChoose: (choice: StepDue) => void;
+  onTypeTime: (due: Due) => void;
+  onTimeDone: () => void;
+  /** Its title is being typed or a small window of it is open: the row must not move. */
+  onHold: (isOn: boolean) => void;
+  /** It has just taken its place by time. */
+  isPlaced?: boolean;
 };
 
-const timeText = ({ time, timeAllDay }: Chunk, language: Language): string | null =>
-  time === null ? null : timeAllDay ? formatMonthDay(time, language) : formatMonthDayTime(time, language);
-
 /** The row's frame: the circle with the line to the next one, the text, the buttons. */
-function StepRow({ chunk, circle, children, actions }: { chunk: Chunk; circle: ReactNode; children: ReactNode; actions: ReactNode }) {
-  const time = timeText(chunk, useScreenLanguage());
+function StepRow({ circle, children, actions }: { circle: ReactNode; children: ReactNode; actions: ReactNode }) {
   return (
     <>
       <div data-slot="step-rail">
@@ -45,7 +53,6 @@ function StepRow({ chunk, circle, children, actions }: { chunk: Chunk; circle: R
       </div>
       <div data-slot="step-body">
         {children}
-        {time === null ? null : <p data-slot="step-time">{time}</p>}
       </div>
       <div data-slot="step-actions">{actions}</div>
     </>
@@ -63,7 +70,12 @@ export function PlainStep({ chunk, isLifted = false }: { chunk: Chunk; isLifted?
       <StepRow
         actions={
           <>
-            <span data-slot="step-action">
+            {chunk.time === null && !isDone ? (
+              <span data-slot="step-action">
+                <Calendar aria-hidden="true" />
+              </span>
+            ) : null}
+            <span data-slot="step-action" data-use="reorder">
               <ArrowUpDown aria-hidden="true" />
             </span>
             <span data-slot="step-action">
@@ -71,7 +83,6 @@ export function PlainStep({ chunk, isLifted = false }: { chunk: Chunk; isLifted?
             </span>
           </>
         }
-        chunk={chunk}
         circle={
           <span data-checked={isDone ? "" : undefined} data-part="check">
             <Check aria-hidden="true" />
@@ -81,12 +92,26 @@ export function PlainStep({ chunk, isLifted = false }: { chunk: Chunk; isLifted?
         <span data-slot="title-rest">
           <span data-slot="step-title">{chunk.title}</span>
         </span>
+        <PlainStepDates due={dueOf(chunk)} />
       </StepRow>
     </div>
   );
 }
 
-export function ChunkItem({ chunk, pressOver, onToggle, onEdit, onDelete }: ChunkItemProps) {
+export function ChunkItem({
+  chunk,
+  pressOver,
+  onToggle,
+  onEdit,
+  onDelete,
+  due,
+  refusedLine,
+  onChoose,
+  onTypeTime,
+  onTimeDone,
+  onHold,
+  isPlaced = false,
+}: ChunkItemProps) {
   const common = useScreenCopy(COMMON_COPY);
   const copy = useScreenCopy(TASK_WINDOW_COPY);
   const { markNotDone } = useScreenCopy(MENU_COPY);
@@ -94,6 +119,14 @@ export function ChunkItem({ chunk, pressOver, onToggle, onEdit, onDelete }: Chun
   const id = useId();
   const [isEditing, setIsEditing] = useState(false);
   const deleteAction = usePendingAction();
+  const [isWindowOpen, setWindowOpen] = useState(false);
+  const isBusy = isEditing || isWindowOpen;
+  const tellHold = useEffectEvent(onHold);
+  useEffect(() => {
+    if (!isBusy) return;
+    tellHold(true);
+    return () => tellHold(false);
+  }, [isBusy]);
   // What was typed; `null` while nothing was, so leaving the field then writes no older title back.
   const [typed, setTyped] = useState<string | null>(null);
   const typedRef = useRef<string | null>(null);
@@ -167,6 +200,7 @@ export function ChunkItem({ chunk, pressOver, onToggle, onEdit, onDelete }: Chun
       ref={setNodeRef}
       data-done={isDone ? "" : undefined}
       data-ghost={isDragging ? "" : undefined}
+      data-placed={isPlaced ? "" : undefined}
       data-slot="step-row"
       data-step-row={chunk.id}
       style={style}
@@ -174,6 +208,7 @@ export function ChunkItem({ chunk, pressOver, onToggle, onEdit, onDelete }: Chun
       <StepRow
         actions={
           <>
+            {due.deadline === null && !isDone ? <StepDateButton due={due} onChoose={onChoose} onOpenChange={setWindowOpen} title={chunk.title} /> : null}
             <button
               {...attributes}
               {...listeners}
@@ -209,7 +244,6 @@ export function ChunkItem({ chunk, pressOver, onToggle, onEdit, onDelete }: Chun
             </button>
           </>
         }
-        chunk={chunk}
         circle={
           <button
             aria-label={isDone ? markNotDone : common.markDone}
@@ -242,6 +276,16 @@ export function ChunkItem({ chunk, pressOver, onToggle, onEdit, onDelete }: Chun
             {typed ?? chunk.title}
           </span>
         </EditableTitle>
+        <StepDates
+          due={due}
+          onChoose={onChoose}
+          onOpenChange={setWindowOpen}
+          onTimeDone={onTimeDone}
+          onType={onTypeTime}
+          title={chunk.title}
+          titleId={titleId}
+        />
+        {refusedLine === null ? null : <ReasonLine>{refusedLine}</ReasonLine>}
       </StepRow>
     </div>
   );

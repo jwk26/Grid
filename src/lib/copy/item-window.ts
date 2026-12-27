@@ -56,6 +56,7 @@ export interface ItemWindowCopy {
   allDay: string;
   dueConflict: string;
   laterThanParent: string;
+  stepLaterThanTask: string;
   untitledTask: string;
   untitledProject: string;
   askExtend: string;
@@ -133,6 +134,8 @@ export const ITEM_WINDOW_COPY = defineCopy<ItemWindowCopy>({
   dueConflict: { ko: "마감일 충돌", en: "Due date conflict" },
   /** The names stand out, so their slots are drawn apart, here and in `askExtend`: the item, then its project. */
   laterThanParent: { ko: "{이름}의 마감일이 {이름}보다 늦어요.", en: "{name} is due after {name}." },
+  /** A step has a date, not a deadline. */
+  stepLaterThanTask: { ko: "{이름}의 날짜가 {이름}보다 늦어요.", en: "{name} is set later than {name}." },
   /** An item that has no title yet. */
   untitledTask: { ko: "새 할 일", en: "New task" },
   untitledProject: { ko: "새 프로젝트", en: "New project" },
@@ -208,6 +211,7 @@ export const ITEM_WINDOW_ROWS: Readonly<Record<string, keyof ItemWindowCopy>> = 
   "만들기-20": "allDay",
   "만들기-111": "untitledProject",
   "할일창-1": "laterThanParent",
+  "할일창-70": "stepLaterThanTask",
   "할일창-2": "untitledTask",
   "할일창-10": "dueConflict",
   "할일창-11": "askExtend",

@@ -18,6 +18,10 @@ describe("getTaskCardContent", () => {
     expect(getTaskCardContent({ status: "active", deadline: at(-1), deadlineAllDay: true }, NOW, "en").due?.text).toBe("Overdue");
   });
 
+  it("names the year of a plain date a year or more away", () => {
+    expect(card(at(-400), "complete").due?.text).toBe("2025년 5월 6일");
+  });
+
   it("goes by the time of a deadline that has one", () => {
     expect(card(at(0, 8), "active", false).due?.urgency).toBe("overdue");
     expect(card(at(0, 10), "active", false).due?.urgency).toBe("soon");

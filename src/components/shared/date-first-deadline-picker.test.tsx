@@ -86,7 +86,7 @@ describe("the deadline row", () => {
 
   it("opens on the month of the chosen day", async () => {
     render(<Row start={{ deadline: new Date(2030, 2, 17).getTime(), deadlineAllDay: true }} />);
-    fireEvent.click(button("3월 17일"));
+    fireEvent.click(button("2030년 3월 17일"));
     fireEvent.click(screen.getByRole("menuitem", { name: "달력에서 고르기…" }));
     expect(await screen.findByRole("grid", { name: "2030년 3월" })).toBeInTheDocument();
   });
@@ -400,5 +400,16 @@ describe("the date's list", () => {
     expect(screen.getAllByRole("button").map((one) => one.getAttribute("aria-label") ?? one.textContent)).toEqual(["Apr 20", "Clear due date", "5:05 PM", "Clear time"]);
     openDate();
     expect(rows().map(({ textContent }) => textContent)).toEqual(["TodayMon, Jan 4", "TomorrowTue, Jan 5", "This weekendSat, Jan 9", "In a weekMon, Jan 11", "Choose from calendar…"]);
+  });
+
+  it("does not open the time's window by itself with a new date, once the old one went from under it", async () => {
+    const row = (value: Value) => <RedrawnScreen><DateFirstDeadlinePicker onChange={changes} value={value} /></RedrawnScreen>;
+    const dated = { deadline: today().getTime(), deadlineAllDay: true };
+    const { rerender } = render(row(dated));
+    fireEvent.click(button("시간"));
+    expect(await screen.findByLabelText("시")).toBeInTheDocument();
+    rerender(row(NONE));
+    rerender(row(dated));
+    expect(screen.queryByLabelText("시")).toBeNull();
   });
 });

@@ -19,6 +19,8 @@ const showToastMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/feedback/toast", () => ({ showToast: showToastMock, showToastIn: showToastMock, showNamedToast: showToastMock, showActionToast: showToastMock }));
 const useBitDetailMock = vi.hoisted(() => vi.fn());
 const updateBitMock = vi.hoisted(() => vi.fn(async () => undefined));
+/** The project as the store has it when a refusal is read. */
+const readParentMock = vi.hoisted(() => vi.fn(async (): Promise<object | null> => null));
 const updateNodeMock = vi.hoisted(() => vi.fn(async () => undefined));
 const moveToTrashMock = vi.hoisted(() => vi.fn(async () => undefined));
 const updateChunkMock = vi.hoisted(() => vi.fn(async () => undefined));
@@ -49,38 +51,20 @@ vi.mock("@/hooks/use-bit-detail", () => ({
 vi.mock("@/hooks/use-bit-detail-actions", () => ({
   useBitDetailActions: () => ({
     updateBit: updateBitMock,
+    readParent: readParentMock,
     updateNode: updateNodeMock,
     moveToTrash: moveToTrashMock,
   }),
 }));
 
-vi.mock("@/hooks/use-chunk-actions", () => ({ useChunkActions: () => ({ updateChunk: updateChunkMock, readChunkIds: async () => [] }) }));
+vi.mock("@/hooks/use-chunk-actions", () => ({ useChunkActions: () => ({ updateChunk: updateChunkMock, readChunks: async () => [], readParents: async () => null }) }));
 
 vi.mock("@/lib/db/datastore", () => ({
   getDataStore: async () => ({ promoteBitToNode: promoteBitToNodeMock }),
 }));
 
-vi.mock("@/components/shared/deadline-conflict-modal", () => ({
-  DeadlineConflictModal: ({
-    open,
-    onKeepChild,
-    onUpdateParent,
-  }: {
-    open: boolean;
-    onKeepChild: () => void;
-    onUpdateParent: () => void;
-  }) =>
-    open ? (
-      <div data-testid="deadline-conflict-modal">
-        <button aria-label="Cancel change" onClick={onKeepChild} type="button">
-          Cancel change
-        </button>
-        <button aria-label="Update parent" onClick={onUpdateParent} type="button">
-          Update parent
-        </button>
-      </div>
-    ) : null,
-}));
+// A question that comes takes the keys for half a second, in the next test too.
+vi.mock("@/lib/launcher-open", async (original) => ({ ...(await original<object>()), dropUnseenAnswers: () => {} }));
 
 const nodeCountsMock = vi.hoisted(() => ({ nodes: new Map<string, object>() }));
 vi.mock("@/hooks/use-card-counts", () => ({ useCardCounts: () => nodeCountsMock }));
@@ -218,14 +202,13 @@ describe("BitDetailPopup", () => {
   describe("the window's …", () => {
     it("does not hand an open deadline question on to the next window", async () => {
       mockBitDetail(createBit(), [], createNode({ level: 1, deadline: 1 }));
-      updateBitMock.mockRejectedValueOnce(Object.assign(new Error("late"), { name: "DeadlineConflictError" }));
       const { rerender } = render(<BitDetailPopup />);
       chooseDay("오늘");
       await act(async () => {});
-      expect(screen.getByTestId("deadline-conflict-modal")).toBeInTheDocument();
+      expect(screen.getByRole("alertdialog")).toBeInTheDocument();
       useBitDetailMock.mockReturnValue({ bit: null, chunks: [], parentNode: null, isOpen: true, unavailable: false, close: closeMock });
       rerender(<BitDetailPopup />);
-      expect(screen.queryByTestId("deadline-conflict-modal")).toBeNull();
+      expect(screen.queryByRole("alertdialog")).toBeNull();
     });
 
     it.each([
@@ -1055,121 +1038,132 @@ describe("BitDetailPopup", () => {
     );
   });
 
-  it("surfaces a deadline conflict modal and can update the parent deadline", async () => {
-    const parentDeadline = new Date(2026, 3, 12, 9, 30).getTime();
-    const nextDeadline = new Date(2026, 3, 13, 9, 30).getTime();
-    const conflict = Object.assign(new Error("Deadline conflict"), {
-      name: "DeadlineConflictError",
-    });
+  const conflict = () => Object.assign(new Error("Deadline conflict"), { name: "DeadlineConflictError" });
+  const april = (day: number) => new Date(2026, 3, day, 9, 30).getTime();
+  const extend = () => fireEvent.click(screen.getByRole("button", { name: "함께 조정" }));
+  const stay = () => fireEvent.click(screen.getByRole("button", { name: "취소" }));
 
-    updateBitMock.mockRejectedValueOnce(conflict).mockResolvedValueOnce(undefined);
-    mockBitDetail(
-      createBit({ deadline: new Date(2026, 3, 10, 9, 30).getTime() }),
-      [],
-      createNode({ deadline: parentDeadline }),
-    );
-
+  it("asks about a date later than the project's before it sends anything, and saves both in one call", async () => {
+    mockBitDetail(createBit({ deadline: april(10) }), [], createNode({ title: "이사", deadline: april(12) }));
     render(<BitDetailPopup />);
-
     chooseDay("April 13");
     await act(async () => {});
-
-    expect(screen.getByTestId("deadline-conflict-modal")).toBeInTheDocument();
-
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Update parent" }));
-    });
-
-    // One call: the store extends the parent Node in the same write (SCHEMA Hook 2).
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("이사의 마감일도 함께 조정할까요?");
+    expect(updateBitMock).not.toHaveBeenCalled();
+    const pressed = screen.getByRole("button", { name: "함께 조정" });
+    await act(async () => void fireEvent.click(pressed));
+    await act(async () => void fireEvent.click(pressed));
+    expect(updateBitMock.mock.calls).toEqual([["bit-1", { deadline: april(13), deadlineAllDay: false }, { extendParent: true }]]);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(updateNodeMock).not.toHaveBeenCalled();
-    expect(updateBitMock).toHaveBeenCalledTimes(2);
-    expect(updateBitMock).toHaveBeenLastCalledWith(
-      "bit-1",
-      { deadline: nextDeadline, deadlineAllDay: false },
-      { extendParent: true },
-    );
+  });
+
+  it("writes nothing after 취소, and shows the old date again", async () => {
+    mockBitDetail(createBit({ deadline: april(10) }), [], createNode({ deadline: april(12) }));
+    render(<BitDetailPopup />);
+    const date = () => document.querySelector('[data-slot="deadline-pill"]')!.textContent;
+    const before = date();
+    chooseDay("April 13");
+    expect(date()).not.toBe(before);
+    stay();
+    await act(async () => {});
+    expect(date()).toBe(before);
+    expect(updateBitMock).not.toHaveBeenCalled();
+  });
+
+  it("saves the choice by itself when another tab moves the project's date out of its way", async () => {
+    mockBitDetail(createBit({ deadline: april(10) }), [], createNode({ deadline: april(12) }));
+    const { rerender } = render(<BitDetailPopup />);
+    chooseDay("April 13");
+    mockBitDetail(createBit({ deadline: april(10) }), [], createNode({ deadline: april(20) }));
+    await act(async () => rerender(<BitDetailPopup />));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(updateBitMock.mock.calls).toEqual([["bit-1", { deadline: april(13), deadlineAllDay: false }, { conflictDialog: true }]]);
+  });
+
+  it("asks with the project's new date when the server refuses, and sends nothing again by itself", async () => {
+    updateBitMock.mockRejectedValueOnce(conflict());
+    readParentMock.mockResolvedValueOnce(createNode({ title: "이사", deadline: april(12) }));
+    // The window still has the date of before.
+    mockBitDetail(createBit({ deadline: april(10) }), [], createNode({ title: "이사", deadline: april(20) }));
+    const { rerender } = render(<BitDetailPopup />);
+    chooseDay("April 13");
+    await act(async () => {});
+    rerender(<BitDetailPopup />);
+    await act(async () => {});
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(/2026년 4월 12일 → 2026년 4월 13일/);
+    expect(updateBitMock).toHaveBeenCalledOnce();
+    expect(showToastMock).not.toHaveBeenCalled();
+  });
+
+  it("says that the old date is back when a refused one would fit by the time it is read", async () => {
+    updateBitMock.mockRejectedValueOnce(conflict());
+    readParentMock.mockResolvedValueOnce(createNode({ deadline: april(20) }));
+    mockBitDetail(createBit({ title: "First", deadline: april(10) }), [], createNode({ deadline: april(20) }));
+    render(<BitDetailPopup />);
+    chooseDay("April 13");
+    await act(async () => {});
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(updateBitMock).toHaveBeenCalledOnce();
+    expect(showToastMock).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackDeadline, "First");
   });
 
   it("asks nothing about a deadline that another choice has replaced meanwhile", async () => {
     let refuse!: (error: Error) => void;
     updateBitMock.mockReturnValueOnce(new Promise<undefined>((_resolve, reject) => (refuse = reject)));
-    mockBitDetail(createBit(), [], createNode({ deadline: new Date(2026, 3, 12, 9, 30).getTime() }));
+    readParentMock.mockResolvedValueOnce(createNode({ deadline: april(12) }));
+    mockBitDetail(createBit(), [], createNode({ deadline: null }));
     render(<BitDetailPopup />);
     chooseDay("April 13");
     chooseDay("오늘");
-    await act(async () => refuse(Object.assign(new Error("Deadline conflict"), { name: "DeadlineConflictError" })));
-    expect(screen.queryByTestId("deadline-conflict-modal")).not.toBeInTheDocument();
+    await act(async () => refuse(conflict()));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(updateBitMock).toHaveBeenCalledTimes(2);
+    expect(showToastMock).not.toHaveBeenCalled();
+    readParentMock.mockReset().mockResolvedValue(null);
   });
 
   it("does not ask about a late refusal over another Bit, and tells it in a toast", async () => {
     let refuse!: (error: Error) => void;
     updateBitMock.mockReturnValueOnce(new Promise<undefined>((_resolve, reject) => (refuse = reject)));
-    const parent = createNode({ deadline: new Date(2026, 3, 12, 9, 30).getTime() });
-    const deadline = new Date(2026, 3, 10, 9, 30).getTime();
-    mockBitDetail(createBit({ title: "First", deadline }), [], parent);
+    readParentMock.mockResolvedValueOnce(createNode({ deadline: april(12) }));
+    mockBitDetail(createBit({ title: "First", deadline: april(10) }), [], createNode({ deadline: null }));
     const { rerender } = render(<BitDetailPopup />);
     chooseDay("April 13");
-    mockBitDetail(createBit({ id: "bit-2", title: "Second", deadline }), [], parent);
+    mockBitDetail(createBit({ id: "bit-2", title: "Second", deadline: april(10) }), [], createNode({ deadline: april(12) }));
     rerender(<BitDetailPopup />);
-    await act(async () => refuse(Object.assign(new Error("Deadline conflict"), { name: "DeadlineConflictError" })));
-
-    expect(screen.queryByTestId("deadline-conflict-modal")).not.toBeInTheDocument();
+    await act(async () => refuse(conflict()));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(showToastMock).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackDeadline, "First");
   });
 
-  it("sends the answer to its deadline question once, again after a refusal, and closes no later question", async () => {
-    const conflict = () => Object.assign(new Error("Deadline conflict"), { name: "DeadlineConflictError" });
-    const parent = createNode({ deadline: new Date(2026, 3, 12, 9, 30).getTime() });
-    mockBitDetail(createBit({ deadline: new Date(2026, 3, 10, 9, 30).getTime() }), [], parent);
-    render(<BitDetailPopup />);
-    const ask = async () => {
-      updateBitMock.mockRejectedValueOnce(conflict());
-      chooseDay("April 13");
-      await act(async () => {});
-      updateBitMock.mockClear();
-    };
-    const update = () => fireEvent.click(screen.getByRole("button", { name: "Update parent" }));
-
-    await ask();
-    updateBitMock.mockRejectedValueOnce(markReported(new WriteRejectedError("rejected", { code: "rejected" })));
-    await act(async () => void update());
-    let answer!: () => void;
-    updateBitMock.mockReturnValueOnce(new Promise<undefined>((resolve) => (answer = () => resolve(undefined))));
-    update();
-    update();
-    expect(updateBitMock).toHaveBeenCalledTimes(2);
-    fireEvent.click(screen.getByRole("button", { name: "Cancel change" }));
-    await ask();
-    await act(async () => answer());
-    expect(screen.getByTestId("deadline-conflict-modal")).toBeInTheDocument();
-  });
-
-  it("lets an earlier Bit's refusal send the answer about this one no second time", async () => {
-    const parent = createNode({ deadline: new Date(2026, 3, 12, 9, 30).getTime() });
-    const deadline = new Date(2026, 3, 10, 9, 30).getTime();
-    const update = () => fireEvent.click(screen.getByRole("button", { name: "Update parent" }));
-    const ask = async () => {
-      updateBitMock.mockRejectedValueOnce(Object.assign(new Error("Deadline conflict"), { name: "DeadlineConflictError" }));
-      chooseDay("April 13");
-      await act(async () => {});
-    };
-    mockBitDetail(createBit({ deadline }), [], parent);
-    const { rerender } = render(<BitDetailPopup />);
-    await ask();
+  it("tells of an earlier choice that is refused after a later one was asked about and taken back", async () => {
     let refuse!: (error: Error) => void;
     updateBitMock.mockReturnValueOnce(new Promise<undefined>((_resolve, reject) => (refuse = reject)));
-    update();
-    mockBitDetail(createBit({ id: "bit-2", deadline }), [], parent);
+    readParentMock.mockResolvedValueOnce(createNode({ deadline: april(1) }));
+    mockBitDetail(createBit({ title: "First", deadline: april(10) }), [], createNode({ deadline: april(14) }));
+    const { rerender } = render(<BitDetailPopup />);
+    chooseDay("April 13");
+    mockBitDetail(createBit({ title: "First", deadline: april(10) }), [], createNode({ deadline: april(12) }));
     rerender(<BitDetailPopup />);
-    await ask();
-    updateBitMock.mockClear();
-    updateBitMock.mockReturnValue(new Promise<undefined>(() => undefined));
-    update();
-    await act(async () => refuse(markReported(new WriteRejectedError("rejected", { code: "rejected" }))));
-    update();
-    expect(updateBitMock).toHaveBeenCalledTimes(1);
-    updateBitMock.mockReset().mockResolvedValue(undefined);
+    chooseDay("April 13");
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    await act(async () => refuse(conflict()));
+    // It does not take the open question's place.
+    expect(showToastMock).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackDeadline, "First");
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("4월 12일");
+  });
+
+  it("closes no later question with the answer to an earlier one", async () => {
+    let answer!: () => void;
+    updateBitMock.mockReturnValueOnce(new Promise<undefined>((resolve) => (answer = () => resolve(undefined))));
+    mockBitDetail(createBit({ deadline: april(10) }), [], createNode({ deadline: april(12) }));
+    render(<BitDetailPopup />);
+    chooseDay("April 13");
+    extend();
+    chooseDay("April 13");
+    await act(async () => answer());
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });
 
   it("leaves a refused deadline change to the store's toast: no conflict modal, no unhandled rejection", async () => {
@@ -1179,7 +1173,7 @@ describe("BitDetailPopup", () => {
     mockBitDetail(
       createBit({ deadline: new Date(2026, 3, 10, 9, 30).getTime() }),
       [],
-      createNode({ deadline: new Date(2026, 3, 12, 9, 30).getTime() }),
+      createNode({ deadline: null }),
     );
 
     render(<BitDetailPopup />);
@@ -1187,7 +1181,7 @@ describe("BitDetailPopup", () => {
     chooseDay("April 13");
     await act(async () => {});
 
-    expect(screen.queryByTestId("deadline-conflict-modal")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("drops a refused title edit the store reported and keeps the typed draft", async () => {

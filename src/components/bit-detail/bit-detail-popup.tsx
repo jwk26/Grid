@@ -30,12 +30,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
-import { DeadlineConflictModal } from "@/components/shared/deadline-conflict-modal";
+import { DeadlineQuestion } from "@/components/ui/deadline-question";
 import { useBitDetailActions } from "@/hooks/use-bit-detail-actions";
 import { useBitDetail } from "@/hooks/use-bit-detail";
+import { useDeadlineQuestion } from "@/hooks/use-deadline-question";
 import { useHoldFocus } from "@/hooks/use-hold-focus";
 import { bitDetailPopupVariants } from "@/lib/animations/layout";
-import type { Bit } from "@/types";
+import type { Bit, Node } from "@/types";
 import { PendingLoader } from "@/components/feedback/pending-loader";
 import { usePressOver } from "@/hooks/use-press-over";
 import { useOpening } from "@/hooks/use-opening";
@@ -55,7 +56,7 @@ import { WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { isImeComposing } from "@/lib/locale/composition";
 import { swallowSecondPress } from "@/lib/press";
-import { sameDue, type Due } from "@/lib/utils/deadline-question";
+import { isLaterThanParent, sameDue, type Due } from "@/lib/utils/deadline-question";
 import { gridPage, rememberCell } from "@/stores/grid-focus-store";
 import { useLanguage } from "@/stores/locale-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
@@ -79,11 +80,6 @@ type TypedText = { text: string; isSent: boolean; sending?: TypedText };
 type Draft = { bit: Bit; title?: TypedText };
 /** A time that is being typed, for the Bit it is typed for. */
 type DueDraft = { bit: Bit; due: Due };
-
-type PendingDeadlineConflict = {
-  deadline: number;
-  deadlineAllDay: boolean;
-};
 
 /** Drops what was typed. An earlier text that is on its way is still to be answered. */
 function forget(from: Draft) {
@@ -116,7 +112,7 @@ function keepTabInside(event: KeyboardEvent, window: HTMLElement | null) {
 }
 
 export function BitDetailPopup() {
-  const { updateBit, moveToTrash } = useBitDetailActions();
+  const { readParent, updateBit, moveToTrash } = useBitDetailActions();
   const { bit, chunks, parentNode, isOpen, unavailable, close } = useBitDetail();
   const language = useLanguage();
   const common = pickCopy(COMMON_COPY, language);
@@ -126,8 +122,6 @@ export function BitDetailPopup() {
   const [isTitleOpen, setTitleOpen] = useState(false);
   const [timeDraft, setTimeDraft] = useState<Due | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [pendingDeadlineConflict, setPendingDeadlineConflict] =
-    useState<PendingDeadlineConflict | null>(null);
   const windowRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const tooltips = useCardTooltips({ inWindow: true });
@@ -142,13 +136,19 @@ export function BitDetailPopup() {
   const bitId = bit?.id ?? null;
   const promoting = useIsPromoting(bitId);
   const beginAnswer = useOpening(bitId);
-  // The deadline question whose answer is on its way.
-  const answered = useRef<PendingDeadlineConflict | null>(null);
+  /** The newest deadline sent for each task: the refusal of an older one is no longer of use. */
+  const newestSent = useRef(new Map<string, Due>());
+  const question = useDeadlineQuestion<{ target: Bit; due: Due }, Node>({
+    parents: parentNode,
+    judge: ({ due }, parent) => (isLaterThanParent(due, parent) ? "ask" : "fits"),
+    // The project's date moved out of the way.
+    onSettled: ({ target, due }) => void (target.id === bitId && saveDue(target, due)),
+  });
   const [filledFor, setFilledFor] = useState<string | null>(null);
   if (bitId !== filledFor) {
     setFilledFor(bitId);
     // A window that went away with one of these open does not hand it on to the next one.
-    setPendingDeadlineConflict(null);
+    question.close();
     setMenuOpen(false);
     setLocalTitle(null);
     setTitleOpen(false);
@@ -232,12 +232,21 @@ export function BitDetailPopup() {
   const isShown = bitId !== null && !unavailable;
   // Nor does it hear their questions.
   const isCovered = useQuickCaptureStore((state) => state.activeOverlay !== null || state.createDialog !== null);
+  const takeBack = () => (lastFocused.current?.isConnected ? lastFocused.current : windowRef.current)?.focus({ preventScroll: true });
   useHoldFocus({
     isActive: isShown && !isCovered,
     windowRef,
-    takeBack: () => (lastFocused.current?.isConnected ? lastFocused.current : windowRef.current)?.focus({ preventScroll: true }),
+    takeBack,
     above: ABOVE,
   });
+  // Once a question has gone, what had the focus gets it: until then the question holds it.
+  const isAsking = question.asked !== null;
+  const isAskingNow = useRef(false);
+  const onAnswered = useEffectEvent(takeBack);
+  useEffect(() => {
+    if (isAskingNow.current && !isAsking && isShown) onAnswered();
+    isAskingNow.current = isAsking;
+  }, [isAsking, isShown]);
 
   // The window takes the focus once the Bit is read; for a step found in the launcher, that step. What had it
   // gets it back when the window closes, or the card in its Grid.
@@ -302,29 +311,45 @@ export function BitDetailPopup() {
     if (!(event.target as Element).matches("input, textarea")) dropKeyRepeats(event);
   }
 
-  const isLayerPressed = useRef(false);
-  const lastChoice = useRef(0);
-
-  // An unavailable Bit never shows: the hook is already taking `?bit=` out of the URL (ST31).
-  if (!isOpen || unavailable) return null;
-
-  async function attemptDeadlineUpdate(target: Bit, { deadline, deadlineAllDay }: Due) {
+  async function saveDue(target: Bit, due: Due) {
     const isCurrent = beginAnswer();
-    const mine = (lastChoice.current += 1);
-    const error: unknown = await updateBit(target.id, { deadline, deadlineAllDay }, { conflictDialog: true }).then(
+    newestSent.current.set(target.id, due);
+    const error: unknown = await updateBit(target.id, due, { conflictDialog: true }).then(
       () => null,
       (refusal: unknown) => refusal,
     );
     if (error === null) return;
-    if (deadline !== null && parentNode && isDeadlineConflictError(error)) {
-      // The question is this Bit's: over another one it would write the deadline there.
-      if (!isCurrent()) return showToast(toastCopy.rolledBackDeadline, target.title);
-      // Another deadline was chosen meanwhile: this one is no longer wanted.
-      if (lastChoice.current !== mine) return;
-      return setPendingDeadlineConflict({ deadline, deadlineAllDay });
-    }
     // Anything else was reported by the store (the previous deadline is back).
-    dropReportedFailure(error);
+    if (!isDeadlineConflictError(error)) return void dropReportedFailure(error);
+    // Another tab moved the project's date. Another one sent since then has taken this one's place.
+    const parent = await readParent(target.id);
+    if (newestSent.current.get(target.id) !== due) return;
+    // The question is this Bit's: over another one it would write the deadline there. Nor is it sent again by itself,
+    // or asked in place of a newer question.
+    if (isCurrent() && !isAskingNow.current && parent && isLaterThanParent(due, parent)) question.ask({ target, due }, parent);
+    else showToast(toastCopy.rolledBackDeadline, target.title);
+  }
+
+  /** The question goes as it is answered. */
+  function answerDue(isExtended: boolean) {
+    const { target, due } = question.asked?.choice ?? {};
+    question.close();
+    if (!isExtended || target === undefined || due === undefined) return;
+    newestSent.current.set(target.id, due);
+    // The store reports a refusal.
+    void updateBit(target.id, due, { extendParent: true }).catch(dropReportedFailure);
+  }
+
+  const isLayerPressed = useRef(false);
+
+  // An unavailable Bit never shows: the hook is already taking `?bit=` out of the URL (ST31).
+  if (!isOpen || unavailable) return null;
+
+  /** A finished choice. One later than the project's is asked about before anything is sent. */
+  async function choose(target: Bit, due: Due) {
+    question.close();
+    if (isLaterThanParent(due, parentNode)) question.ask({ target, due });
+    else await saveDue(target, due);
   }
   function dropTime() {
     dueDraft.current = null;
@@ -338,7 +363,7 @@ export function BitDetailPopup() {
       return setTimeDraft(due);
     }
     dropTime();
-    if (!sameDue(due, bit)) void attemptDeadlineUpdate(bit, due);
+    if (!sameDue(due, bit)) void choose(bit, due);
   }
   /** The small window for a time closed; the press that closed it may choose another date first, with that time. */
   async function handleTimeDone() {
@@ -348,7 +373,7 @@ export function BitDetailPopup() {
     // Chosen anew meanwhile, or gone with the window, which saved it.
     if (dueDraft.current !== typed || !bit || typed.bit.id !== bit.id) return;
     dropTime();
-    if (!sameDue(typed.due, bit)) await attemptDeadlineUpdate(bit, typed.due);
+    if (!sameDue(typed.due, bit)) await choose(bit, typed.due);
   }
 
   async function handleTitleLeave(isAway: boolean) {
@@ -373,20 +398,6 @@ export function BitDetailPopup() {
   async function handlePriorityToggle() {
     if (!bit) return;
     await updateBit(bit.id, { priority: nextPriority(bit.priority) }).catch(dropReportedFailure);
-  }
-
-  async function handleDeadlineConflictUpdateParent() {
-    if (!bit || !parentNode || !pendingDeadlineConflict || answered.current === pendingDeadlineConflict) return;
-    answered.current = pendingDeadlineConflict;
-    const { deadline, deadlineAllDay } = pendingDeadlineConflict;
-    try {
-      await updateBit(bit.id, { deadline, deadlineAllDay }, { extendParent: true });
-      setPendingDeadlineConflict((now) => (now === pendingDeadlineConflict ? null : now));
-    } catch (error) {
-      // The store reported the refused extension; the conflict dialog stays open, to be answered again.
-      if (answered.current === pendingDeadlineConflict) answered.current = null;
-      dropReportedFailure(error);
-    }
   }
 
   async function handleMoveToTrash() {
@@ -425,6 +436,10 @@ export function BitDetailPopup() {
   const totalCount = chunks.length;
   const ringRatio = totalCount > 0 ? completedCount / totalCount : 0;
   const isDone = bit?.status === "complete";
+  const { deadline: askedDeadline = null, deadlineAllDay = false } = question.asked?.choice.due ?? {};
+  const asked = askedDeadline === null ? null : { deadline: askedDeadline, deadlineAllDay };
+  const parent = question.asked?.parents;
+  const askedParent = parent && parent.deadline !== null ? { title: parent.title, deadline: parent.deadline, deadlineAllDay: parent.deadlineAllDay } : null;
   const priorityName = {
     high: common.priorityHigh,
     mid: common.priorityMedium,
@@ -545,7 +560,7 @@ export function BitDetailPopup() {
                       {priorityName}
                     </button>
                     <DateFirstDeadlinePicker
-                      value={timeDraft ?? { deadline: bit.deadline, deadlineAllDay: bit.deadlineAllDay }}
+                      value={timeDraft ?? question.asked?.choice.due ?? { deadline: bit.deadline, deadlineAllDay: bit.deadlineAllDay }}
                       onChange={handleDue}
                       onTimeDone={() => void handleTimeDone()}
                     />
@@ -573,7 +588,7 @@ export function BitDetailPopup() {
                     ) : null}
                   </div>
                 </header>
-                <ChunkPool key={bit.id} bitId={bit.id} chunks={chunks} pressOver={pressOver} />
+                <ChunkPool key={bit.id} chunks={chunks} pressOver={pressOver} project={parentNode} task={bit} />
               </>
             ) : (
               <div data-slot="task-loading">
@@ -581,15 +596,14 @@ export function BitDetailPopup() {
               </div>
             )}
           </motion.div>
-          <DeadlineConflictModal
-            open={pendingDeadlineConflict !== null}
-            parentDeadline={
-              // The last value stands only while the modal is closed, so it is never shown.
-              parentNode?.deadline ?? pendingDeadlineConflict?.deadline ?? 0
-            }
-            parentDeadlineAllDay={parentNode?.deadlineAllDay ?? false}
-            onKeepChild={() => setPendingDeadlineConflict(null)}
-            onUpdateParent={() => void handleDeadlineConflictUpdateParent()}
+          <DeadlineQuestion
+            item={asked}
+            kind="bit"
+            onExtend={() => answerDue(true)}
+            onStay={() => answerDue(false)}
+            open={asked !== null}
+            parent={askedParent}
+            title={bit?.title ?? ""}
           />
         </div>
       </AnimatePresence>

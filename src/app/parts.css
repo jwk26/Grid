@@ -264,18 +264,26 @@
     max-width: min(var(--grid-confirm-width), calc(100% - 2rem));
   }
 
-  /* The two names in the question about a move, a long one cut. The heading would grow to their whole width. */
+  /* The two names in the question about a move, a long one cut by the heading's width, not by what is in it. */
   [data-part="title"][data-slot="move-title"] {
-    max-width: 100%;
+    width: 100%;
   }
 
-  [data-part="title"][data-slot="move-title"] > span {
+  /* A name in the sentence of a question: a long one is cut, and what touches it stays on its line. */
+  [data-slot="title-unbroken"] {
+    white-space: nowrap;
+  }
+
+  [data-slot="title-cut"] {
     display: inline-block;
     max-width: var(--due-name-width);
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
     vertical-align: bottom;
+  }
+
+  [data-part="title"] [data-slot="title-cut"] {
+    font-weight: var(--confirm-title-weight);
   }
 
   [data-surface="dialog"] [data-part="title"] {
@@ -2459,16 +2467,6 @@
     flex: none;
   }
 
-  /* A long name is cut in the sentences too, with what follows it on the same line. */
-  [data-part="due-question"] > p > strong {
-    display: inline-block;
-    max-width: var(--due-name-width);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    vertical-align: bottom;
-  }
-
   /* Its date of today steps back as a past value: the one after the arrow is what the button makes of it. */
   [data-part="due-question"] [data-kind="parent"] > dd {
     color: hsl(var(--past-value));
@@ -3446,11 +3444,64 @@
     text-decoration: line-through;
   }
 
-  [data-slot="step-time"] {
-    margin-top: 1px;
+  /* The date and the time of a step, a quiet pill each; dashed for a time not given. */
+  [data-slot="step-dates"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--step-dates-gap);
+    margin: var(--step-dates-margin);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot="deadline-chip"][data-quiet] {
+    --pill-height: var(--step-pill-height);
+    --pill-padding-x: var(--step-pill-padding-x);
+    --pill-icon-size: var(--step-pill-icon-size);
+    --pill-text-size: var(--step-time-size);
+    --pill-text-leading: var(--step-time-leading);
+    --pill-clear-size: var(--step-pill-clear-size);
+    --pill-clear-padding: var(--step-pill-clear-padding);
+  }
+
+  [data-slot="deadline-chip"][data-quiet] > [data-slot="deadline-pill"] {
+    color: hsl(var(--body-fg));
+  }
+
+  [data-slot="deadline-chip"][data-quiet] > [data-slot="deadline-pill"][data-empty] {
+    padding: var(--step-pill-empty-padding);
+    border-style: dashed;
+    border-color: hsl(var(--task-stagnant-line));
     color: hsl(var(--muted-foreground));
-    font-size: var(--step-time-size);
-    line-height: var(--step-time-leading);
+  }
+
+  [data-slot="deadline-chip"][data-quiet] > [data-slot="deadline-clear"] {
+    color: hsl(var(--muted-foreground));
+  }
+
+  [data-slot="deadline-chip"][data-quiet] > [data-slot="deadline-clear"]:hover {
+    background-color: hsl(var(--foreground) / 0.1);
+    color: hsl(var(--foreground));
+  }
+
+  [data-slot="step-body"] > [data-part="reason"] {
+    margin-top: var(--step-reason-margin);
+  }
+
+  [data-slot="step-row"][data-placed] {
+    border-radius: var(--step-lifted-radius);
+    animation: step-placed var(--step-placed-duration) ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="step-row"][data-placed] {
+      background-color: hsl(var(--selection-bg));
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="step-row"][data-placed] {
+      outline: var(--focus-ring-width) solid Highlight;
+    }
   }
 
   [data-slot="step-actions"] {
@@ -3473,6 +3524,11 @@
   [data-slot="step-action"][data-use="reorder"] {
     cursor: grab;
     touch-action: manipulation;
+  }
+
+  /* Its small window is open. */
+  [data-slot="step-action"][data-state="open"] {
+    outline: var(--focus-ring-width) solid hsl(var(--ring));
   }
 
   [data-slot="step-action"]:hover {
@@ -3508,7 +3564,7 @@
     visibility: hidden;
   }
 
-  [data-slot="step-row"][data-lifted] [data-slot="step-action"]:first-child {
+  [data-slot="step-row"][data-lifted] [data-use="reorder"] {
     color: hsl(var(--foreground));
   }
 

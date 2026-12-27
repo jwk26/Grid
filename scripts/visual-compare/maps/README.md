@@ -70,7 +70,10 @@ pair the window behind the question, not the question, so this shows in its pict
 The scenes `task-*` of the task window differ from the board by decision (Phase 68 Tasks 315 and 321): the date
 and the time alone in the row, without 오늘 and 이번 주, a `×` on the date and one on the time for the row's last one, one more step with a time, the parent's
 deadline 14 days away without a colour and in a line of its own above the title, with the project's icon and name, so
-what follows stands 28px lower, without the divider. `task-adding`, `task-reorder` and `task-long` add steps to one task, so
+what follows stands 28px lower, without the divider. In `task-deadline` and `task-time` the suggested days and
+times are `main`'s alone, and `task-conflict` has the question's kept differences of `create-due-conflict` (Task 316).
+A step's date is a quiet pill, where the board has plain text (proposal `options/b5-step-a`), so the rows with one are taller.
+`task-adding`, `task-reorder` and `task-long` add steps to one task, so
 they stand last and in this order.
 
 The row of dates in the `create-*` scenes differs in the same way (Phase 68 Task 321): the board's 오늘 and 이번 주 have

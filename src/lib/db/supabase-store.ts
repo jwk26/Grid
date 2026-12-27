@@ -937,8 +937,11 @@ export function createSupabaseStore(
       if (parsed.order !== undefined) {
         throw new Error("A Chunk's order changes only through reorderChunks");
       }
+      const bitId = view().chunks.get(id)?.parentId;
       await send(
-        `chunks:${id}`,
+        // In turn with its Bit's other writes: rows of Chunks have no version, so a crossed answer to a new order
+        // would put the older time back.
+        bitId === undefined ? `chunks:${id}` : [`chunks:${id}`, `bits:${bitId}`],
         (c) => callUpdateChunk(c, id, chunkPatchToRow(parsed), options?.extendParent === true),
         chunkAbout(id),
         patchEffect("chunks", id, parsed),
@@ -950,7 +953,7 @@ export function createSupabaseStore(
     deleteChunk: async (id) => {
       await send(`chunks:${id}`, (c) => callDeleteChunk(c, id), chunkAbout(id));
     },
-    reorderChunks: async (bitId, chunkIds) => {
+    reorderChunks: async (bitId, chunkIds, options) => {
       // Chunk i of the list takes order i (reorder_chunks), shown together.
       const effects = chunkIds.flatMap((chunkId, order): PendingEffect[] => patchEffect("chunks", chunkId, { order }));
       await send(
@@ -958,7 +961,9 @@ export function createSupabaseStore(
         (c) => callReorderChunks(c, bitId, chunkIds),
         bitAbout(bitId),
         effects,
-        failureOf("edit", "bits", bitId),
+        options?.report === false ? null : failureOf("edit", "bits", bitId),
+        undefined,
+        options?.language,
       );
     },
     setFavorite: async (nodeId, position) => {

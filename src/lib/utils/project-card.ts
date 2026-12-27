@@ -1,4 +1,4 @@
-import { formatDeadlineMark, formatMonthDay } from "@/lib/locale/format-date";
+import { formatDay, formatDeadlineMark } from "@/lib/locale/format-date";
 import type { Language } from "@/lib/locale/language";
 import type { Node, UrgencyLevel } from "@/types";
 import type { NodeCount } from "./completion";
@@ -27,7 +27,7 @@ export function getProjectCardContent(
   let due: ProjectCardContent["due"] = null;
   if (deadline !== null) {
     due = isCalm
-      ? { text: formatMonthDay(deadline, language), urgency: null }
+      ? { text: formatDay(deadline, now, language), urgency: null }
       : {
           text: formatDeadlineMark(deadline, deadlineAllDay, now, language),
           urgency: getUrgencyLevel(deadline, deadlineAllDay, now),

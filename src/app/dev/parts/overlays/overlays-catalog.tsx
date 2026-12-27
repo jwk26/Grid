@@ -42,7 +42,7 @@ import { PARTS_CATALOG_MARKER } from "../catalog";
 import { CatalogNav } from "../catalog-nav";
 import { IdeaWindowSpecimens } from "./idea-window-specimens";
 
-type Open = { type: "dialog"; kind: DialogKind | "none" } | { type: "alert"; tone: AlertTone } | { type: "alert-window" } | { type: "discard" } | { type: "due" } | null;
+type Open = { type: "dialog"; kind: DialogKind | "none" } | { type: "alert"; tone: AlertTone } | { type: "alert-window" } | { type: "discard" } | { type: "due"; kind: "bit" | "step" } | null;
 
 const DIALOG_KINDS = ["none", "create", "account"] as const;
 const TONES = ["stop", "caution", "note"] as const satisfies readonly AlertTone[];
@@ -109,9 +109,11 @@ export function OverlaysCatalog() {
                 question before text is lost · {name}
               </Button>
             ))}
-            <Button variant="normal" data-specimen-open="due" onClick={() => setOpen({ type: "due" })}>
-              question about the parent&apos;s deadline
-            </Button>
+            {(["bit", "step"] as const).map((kind) => (
+              <Button key={kind} variant="normal" data-specimen-open={kind === "bit" ? "due" : "due-step"} onClick={() => setOpen({ type: "due", kind })}>
+                question about the parent&apos;s deadline{kind === "step" ? " · step" : ""}
+              </Button>
+            ))}
           </div>
         </Section>
 
@@ -255,7 +257,7 @@ export function OverlaysCatalog() {
       />
       <DeadlineQuestion
         item={{ deadline: new Date(2026, 10, 18).getTime(), deadlineAllDay: true }}
-        kind="bit"
+        kind={open?.type === "due" ? open.kind : "bit"}
         onExtend={close}
         onStay={close}
         open={open?.type === "due"}

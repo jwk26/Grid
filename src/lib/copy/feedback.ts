@@ -496,6 +496,7 @@ export interface CreateToastCopy {
   taskLimit: string;
   projectLimit: string;
   stepLimit: string;
+  stepNotPlaced: string;
   offline: string;
 }
 
@@ -519,6 +520,10 @@ export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
     ko: "'{이름}'을(를) 만들지 못했어요. 단계가 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.",
     en: "Couldn't create '{name}'. You're out of room for steps. Delete some and empty the Trash.",
   },
+  stepNotPlaced: {
+    ko: "'{이름}'의 날짜는 저장했지만 순서는 바꾸지 못했어요.",
+    en: "Saved the date of '{name}', but couldn't change its place.",
+  },
   offline: {
     ko: "네트워크가 연결되어 있지 않아 내용을 저장할 수 없어요",
     en: "You're offline, so your changes can't be saved",
@@ -537,6 +542,7 @@ export const CREATE_TOAST_ROWS: Readonly<Record<string, keyof CreateToastCopy>> 
   "상태-42": "taskLimit",
   "알림-15": "projectLimit",
   "알림-22": "stepLimit",
+  "알림-23": "stepNotPlaced",
   "상태-41": "offline",
 };
 
@@ -571,6 +577,8 @@ export function createToastRows(language: Language) {
       single: (title: string, kind: "node" | "bit" | "step") =>
         fillName({ node: copy.projectLimit, bit: copy.taskLimit, step: copy.stepLimit }[kind], title),
     },
+    /** A date of a step, whose new order failed after it. */
+    stepNotPlaced: { key: "step-not-placed", tone: "warning", single: (title: string) => fillName(copy.stepNotPlaced, title) },
     offline: { key: "create-offline", tone: "warning", glyph: "wifi-off", single: () => copy.offline },
   } satisfies Record<string, ToastRow<never[]>>;
 }

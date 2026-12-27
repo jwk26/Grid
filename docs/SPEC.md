@@ -415,7 +415,7 @@ Until a task lands, the code keeps today's behavior.
 | Domain | Contents | Used by |
 |--------|----------|---------|
 | `grid/` | `grid-view.tsx`, `grid-cell.tsx`, `node-card.tsx`, `bit-card.tsx`, `cell-menu.tsx`, `item-menu.tsx`, `quick-add-field.tsx` (Phase 61); `create-dialogs.tsx` (Phase 61), the one host of the create and edit window (`item-window/`, Phase 65) | Grid pages; the dialogs, all pages |
-| `bit-detail/` | `bit-detail-popup.tsx`, `chunk-pool.tsx`, `chunk-item.tsx` | Grid + Calendar (popup opens from both) |
+| `bit-detail/` | `bit-detail-popup.tsx`, `chunk-pool.tsx`, `chunk-item.tsx`, `step-date.tsx` (Phase 68) | Grid + Calendar (popup opens from both) |
 | `calendar/` | `calendar-view-header.tsx`, `node-pool.tsx`, `items-pool.tsx`, `day-column.tsx`, `compact-bit-item.tsx` | Both calendar views |
 | `layout/` | `sidebar.tsx`, `breadcrumbs.tsx`, `theme-toggle.tsx`, `color-theme-toggle.tsx`, `color-theme-provider.tsx`, `app-theme-provider.tsx` (from Task 278) | All pages |
 | `trash/` | `trash-list.tsx`, `trash-group.tsx`, `trash-confirm.tsx` | Trash page only (but may move to shared if trash preview is added elsewhere) |
@@ -1083,7 +1083,9 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   row, before the reorder button; a finished one has none. With a date the button is gone
   and the date stands under the title as a pill with a `×`, and beside it the time with its
   own, or 시간 (만들기-89) while there is none. What is pressed opens the small window of the date or the time
-  under it, with the rules of the deadline row above.
+    under it or, with no room there, beside the window, and else above it (user, 2026-12-27), never over the head; with
+    room on no side it scrolls inside. It follows its button as the list scrolls. The rules are those of the deadline
+    row above.
   - **A step's place** (user, 2026-12-27, in place of "a date does not move the step"). A date or a time chosen
     here puts the step in its place by time: right after the last step that is not later than it, or, when all are
     later, right before the first of them. Compared are the steps with a date, finished ones too, a day without a
@@ -1098,17 +1100,18 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   - After a date the focus is on the step's 시간 or its time at once, whether the row moves or not, so that a time can
     follow. The moved row stays in view; it slides to its place (at once under reduced motion) and is marked for a moment
     (user, 2026-12-27). If the steps were reordered by hand meanwhile, no order is sent; during a
-    drag it waits for the drop (user, 2026-12-27). If the user has scrolled or gone elsewhere, neither the list nor the focus follows.
+    drag it waits for the drop (user, 2026-12-27), and so it does while a step's small window or its question is open or a
+    step's title is being typed, so that no row moves under what the user does; steps that waited together are placed
+    in the order they were chosen, by one order (user, 2026-12-27). It goes also when the window has closed meanwhile. If the user has scrolled or gone elsewhere, neither the list nor the focus follows.
   - Not placed by this rule: steps that are pulled along with an earlier deadline keep their order, and a step dated
     by a drop on the Calendar keeps its place until the Calendar phase brings the rule there.
   - Later than the task's deadline, it asks whether to move that too, a time once its window
     closes, and yes saves both in one call, as a drop on the Calendar does; 취소 takes back
     what was chosen. For a task without a deadline it asks nothing. The question is the
-    deadline question's part with its own words, set at its stage (a draft: {이름}의 마감일도
-    함께 조정할까요? · 취소 · 함께 조정).
+    deadline question's part; it says "{이름}의 날짜가 {이름}보다 늦어요." (할일창-70), since a step has a date and no deadline.
   - A date that passes the project's deadline too cannot be saved (SCHEMA Hook 2, scenario
-    3): nothing is asked and nothing is sent, and a line under the step says why, its words
-    set at the stage (user, 2026-12-25).
+    3): nothing is asked and nothing is sent, and a line under the step says why until the
+    next choice (할일창-69; user, 2026-12-25).
 - **Nothing is cut without a word.** Over 200 characters a title or a step keeps what was
   typed, is not saved, and a line says why (만들기-34).
 - **Close:** Click outside, press ESC, or browser back (removes `?bit` param).
@@ -3591,6 +3594,8 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-create-item.ts`, `src/lib/feedback/create-toast.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The one owner of every Node and Bit create: the cell, the one write and the create toast; a refusal goes back to its caller (`create-refusal.ts`). The three create toasts; the next colour of a project made without a dialog (Task 291) |
 | `src/components/grid/create-dialogs.tsx`, `src/stores/quick-capture-store.ts` *(Phase 61)* | The one host of the create window, mounted in `providers.tsx`: what is typed, where it goes, its questions and its answer; and the request a page makes to it (Task 291), an edit's too from Task 305 |
 | `src/components/item-window/`, `src/hooks/use-leave-window.ts`, `src/hooks/use-hold-focus.ts`, `src/lib/utils/deadline-question.ts` *(Phase 65)* | The create and edit window, its fields and rules; the ways out and the hold on the focus that it shares with the idea window; when a deadline later than the parent's is asked about |
+| `src/hooks/use-step-dates.ts`, `src/lib/step-queue.ts`, `src/lib/utils/step-place.ts`, `src/hooks/use-deadline-question.ts` *(Phase 68)* | The dates of a task's steps: what is typed, asked, sent and focused; the new order after a date, one queue for each task that outlives the window; the pure rule of a dated step's place; the task window's two questions about a later deadline (Task 316) |
+| `src/components/shared/deadline-windows.tsx`, `src/components/shared/date-picker-place.ts` *(Phase 68)* | The small windows of a date and of a time around any button, for the deadline row and for a step; where they open (Tasks 321, 316) |
 | `src/hooks/use-edit-item.ts`, `src/hooks/use-edited-item.ts` *(Phase 65)* | The one owner of an edit window's save: one write, and the moved toast; the edited item, live (Task 305) |
 | `src/hooks/use-open-item.ts` *(Phase 64)*, `src/hooks/use-open-idea.ts` *(Phase 61)* | Opening a project, a task or an idea from any page, through the Ideas page's leave question (Tasks 291, 300) |
 | `src/lib/open-item.ts` *(Phase 61)* | Which Grid the address shows; reads no data |

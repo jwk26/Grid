@@ -1,17 +1,19 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { isRegisteredDragActive } from "@/hooks/use-escape-layers";
 import { toastCopy } from "@/lib/copy/feedback";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
-import type { Chunk } from "@/types";
+import { baseEntities } from "@/lib/db/boundary-cases";
+import type { Bit, Chunk } from "@/types";
 import { ChunkPool } from "./chunk-pool";
 
 /** What the account holds, by id. */
 const there = vi.hoisted(() => ({ ids: [] as string[] }));
 const actions = vi.hoisted(() => ({
-  readChunkIds: vi.fn(async () => there.ids),
+  readChunks: vi.fn(async () => there.ids.map((id, order) => ({ id, order }))),
+  readParents: vi.fn(async () => null),
   createChunk: vi.fn<(data: unknown, options?: unknown) => Promise<void>>(async () => undefined),
   updateChunk: vi.fn(async () => undefined),
   deleteChunk: vi.fn(async () => undefined),
@@ -44,9 +46,15 @@ const step = (over: Partial<Chunk> = {}): Chunk => ({
   ...over,
 });
 const three = [step({ id: "a", title: "One" }), step({ id: "b", title: "Two", order: 1 }), step({ id: "c", title: "Three", order: 2 })];
+/** A task of its own for each test: what waits for its steps outlives the window. */
+let bitId = "bit-1";
+let count = 0;
+beforeEach(() => {
+  bitId = `bit-${(count += 1)}`;
+});
 const pool = (chunks: Chunk[]) => {
   there.ids = chunks.map(({ id }) => id);
-  return <ChunkPool bitId="bit-1" chunks={chunks} pressOver={async () => {}} />;
+  return <ChunkPool chunks={chunks} pressOver={async () => {}} project={null} task={{ ...baseEntities.bit, id: bitId } as Bit} />;
 };
 const field = () => screen.getByRole<HTMLInputElement>("textbox", { name: "Add step…" });
 const type = (value: string) => fireEvent.change(field(), { target: { value } });
@@ -112,7 +120,7 @@ describe("the field for a new step", () => {
     expect(actions.createChunk).toHaveBeenCalledTimes(3);
     expect(actions.createChunk).toHaveBeenNthCalledWith(
       2,
-      { title: "둘", description: "", time: null, timeAllDay: false, order: 1, parentId: "bit-1" },
+      { title: "둘", description: "", time: null, timeAllDay: false, order: 1, parentId: bitId },
       expect.objectContaining({ report: false }),
     );
   });
@@ -249,7 +257,7 @@ describe("a new order", () => {
   it("is sent as one write and spoken by title and place", async () => {
     render(pool(three));
     await moveFirstDown();
-    expect(actions.reorderChunks).toHaveBeenCalledExactlyOnceWith("bit-1", ["b", "a", "c"]);
+    expect(actions.reorderChunks).toHaveBeenCalledExactlyOnceWith(bitId, ["b", "a", "c"]);
     expect(document.querySelector('[aria-live="assertive"]')).toHaveTextContent("'One' dropped at position 2");
   });
 
@@ -266,7 +274,7 @@ describe("a new order", () => {
     // The account knows of the refusal before the list is drawn again.
     there.ids = three.map(({ id }) => id);
     await act(async () => refuse(new WriteRejectedError("rejected", { code: "rejected" } as never)));
-    expect(actions.reorderChunks).toHaveBeenCalledExactlyOnceWith("bit-1", ["b", "a", "c"]);
+    expect(actions.reorderChunks).toHaveBeenCalledExactlyOnceWith(bitId, ["b", "a", "c"]);
   });
 
   it("holds a new step and a delete back until its answer, since the server refuses an order without them", async () => {

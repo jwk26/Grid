@@ -1,7 +1,7 @@
 "use client";
 
 import { isSameDay } from "date-fns";
-import { Fragment, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useScreenLanguage } from "@/components/layout/redrawn-screen";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
+import { NamesInText } from "@/components/ui/names-in-text";
 import { ITEM_WINDOW_COPY, type ItemWindowCopy } from "@/lib/copy/item-window";
 import { pickCopy } from "@/lib/copy/resource";
 import { formatFullDate, formatFullDateTime, formatTime, renderDateTime } from "@/lib/locale/format-date";
@@ -24,7 +25,8 @@ type Due = { deadline: number; deadlineAllDay: boolean };
 
 type DeadlineQuestionProps = {
   open: boolean;
-  kind: "node" | "bit";
+  /** A step always has a title. */
+  kind: "node" | "bit" | "step";
   /** The item's title as it is typed now. */
   title: string;
   /** Both `null` only while it is closed. */
@@ -50,16 +52,6 @@ function dueTexts(item: Due, parent: Due, copy: ItemWindowCopy, language: Langua
 function newDueText(item: Due, parent: Due, copy: ItemWindowCopy, language: Language) {
   if (!isSameDay(item.deadline, parent.deadline)) return formatFullDate(item.deadline, language);
   return item.deadlineAllDay ? copy.allDay : formatTime(item.deadline, language);
-}
-
-/** A sentence with the names standing out in it, each on its slot; a long one is cut (`parts.css`). */
-function WithNames({ text, names }: { text: string; names: readonly string[] }) {
-  return text.split(/\{(?:이름|name)\}/).map((part, index) => (
-    <Fragment key={index}>
-      {index > 0 ? <strong>{names[index - 1]}</strong> : null}
-      {part}
-    </Fragment>
-  ));
 }
 
 /** Held on, the key that answered would act on what gets the focus. */
@@ -106,7 +98,7 @@ export function DeadlineQuestion({ open, kind, title, item, parent, onStay, onEx
           <AlertDialogDescription asChild>
             <div data-part="due-question">
               <p>
-                <WithNames names={[last.itemName, last.parentName]} text={copy.laterThanParent} />
+                <NamesInText names={[last.itemName, last.parentName]} text={kind === "step" ? copy.stepLaterThanTask : copy.laterThanParent} />
               </p>
               <dl>
                 <div>
@@ -122,7 +114,7 @@ export function DeadlineQuestion({ open, kind, title, item, parent, onStay, onEx
                 </div>
               </dl>
               <p>
-                <WithNames names={[last.parentName]} text={copy.askExtend} />
+                <NamesInText names={[last.parentName]} text={copy.askExtend} />
               </p>
             </div>
           </AlertDialogDescription>

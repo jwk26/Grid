@@ -13,7 +13,7 @@ const useBitDetailMock = vi.hoisted(() => vi.fn());
 const updateBitMock = vi.hoisted(() => vi.fn(async () => undefined));
 const nodeCounts = vi.hoisted(() => ({ nodes: new Map<string, object>() }));
 vi.mock("@/hooks/use-bit-detail", () => ({ useBitDetail: useBitDetailMock }));
-vi.mock("@/hooks/use-bit-detail-actions", () => ({ useBitDetailActions: () => ({ updateBit: updateBitMock, moveToTrash: vi.fn() }) }));
+vi.mock("@/hooks/use-bit-detail-actions", () => ({ useBitDetailActions: () => ({ readParent: async () => null, updateBit: updateBitMock, moveToTrash: vi.fn() }) }));
 vi.mock("@/hooks/use-card-counts", () => ({ useCardCounts: () => nodeCounts }));
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 
@@ -140,16 +140,32 @@ describe("the task window's date row", () => {
     expect(screen.queryByRole("button", { name: /오후 5:00/ })).toBeNull();
   });
 
-  it("asks today's question about a time later than the parent's, once it is finished", async () => {
+  it("asks about a time later than the project's once it is finished, and 취소 brings the old one back to its button", async () => {
     shows(bitWith(), parentWith({ deadline: at(3, 12), deadlineAllDay: false }));
-    updateBitMock.mockRejectedValueOnce(Object.assign(new Error("late"), { name: "DeadlineConflictError" }));
     render(<BitDetailPopup />);
+    act(() => button("시간").focus());
     await openTime();
     type("시", "17");
-    expect(updateBitMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
     await closeTime();
-    expect(screen.getByRole("dialog")).not.toHaveAttribute("data-app-role", "task-window");
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("오후 12:00 → 오후 5:00");
+    await act(async () => void fireEvent.click(button("취소")));
+    expect(saved()).toEqual([]);
+    expect(button("시간")).toHaveFocus();
     // For half a second the keys that would answer it do nothing, in the next test too.
+    await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 550))));
+  });
+
+  it("asks when a time is cleared, and when another day under a time is later than the project's", async () => {
+    shows(bitWith({ deadline: at(3, 10), deadlineAllDay: false }), parentWith({ deadline: at(3, 12), deadlineAllDay: false }));
+    render(<BitDetailPopup />);
+    await act(async () => void fireEvent.click(button("시간 지우기")));
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("오후 12:00 → 종일");
+    await act(async () => void fireEvent.click(button("취소")));
+    await act(async () => void fireEvent.click(document.querySelector('[data-slot="deadline-pill"]')!));
+    await act(async () => void fireEvent.click(screen.getByRole("menuitemradio", { name: /^일주일 뒤/ })));
+    await act(async () => void fireEvent.click(button("함께 조정")));
+    expect(updateBitMock.mock.calls).toEqual([["b1", { deadline: at(7, 10), deadlineAllDay: false }, { extendParent: true }]]);
     await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 550))));
   });
 
@@ -181,6 +197,12 @@ describe("the parent's deadline", () => {
     nodeCounts.nodes = new Map([["n1", { done: 1, counted: 1, allDone }]]);
     render(<BitDetailPopup />);
     expect(pill().getAttribute("data-urgency")).toBe(urgency);
+  });
+
+  it("names its year a year or more away", () => {
+    shows(bitWith(), parentWith({ deadline: at(800), deadlineAllDay: true }));
+    render(<BitDetailPopup />);
+    expect(pill()).toHaveTextContent(/^\d{4}년 \d+월 \d+일 마감$/);
   });
 
   it("is absent without one, and its project's name stays; an idea has neither", () => {

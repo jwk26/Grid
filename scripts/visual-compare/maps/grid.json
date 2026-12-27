@@ -4377,6 +4377,160 @@
         "main": "[data-slot=task-window]"
       }
     },
+    "task-deadline": {
+      "board": "#/task/default/deadline",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}?bit={사이트 개편 › 홈페이지 문구 쓰기}",
+      "entries": [
+        "task-window",
+        "task-title",
+        "task-done-button",
+        "task-more-button",
+        "task-priority",
+        "task-parent-due",
+        "task-due-value",
+        "task-progress-ring",
+        "step-row",
+        "step-circle",
+        "step-line",
+        "step-title",
+        "step-time",
+        "step-action",
+        "step-new-circle",
+        "step-new-box",
+        "item-month",
+        "item-month-caption",
+        "item-month-nav",
+        "item-weekday",
+        "item-day",
+        "item-day-today",
+        "item-day-chosen",
+        "item-day-outside"
+      ],
+      "mainReady": "[data-slot=step-new-box]",
+      "origin": {
+        "board": "[role=dialog].bd-win",
+        "main": "[data-slot=task-window]"
+      },
+      "mainSteps": [
+        {
+          "click": "[data-slot=task-meta] [data-slot=deadline-pill] >> nth=0"
+        },
+        {
+          "click": "[data-slot=popover-content] [role=menuitem]"
+        },
+        {
+          "wait": 400
+        }
+      ]
+    },
+    "task-time": {
+      "board": "#/task/default/time",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}?bit={사이트 개편 › 홈페이지 문구 쓰기}",
+      "entries": [
+        "task-window",
+        "task-title",
+        "task-done-button",
+        "task-more-button",
+        "task-priority",
+        "task-parent-due",
+        "task-due-value",
+        "task-progress-ring",
+        "step-row",
+        "step-circle",
+        "step-line",
+        "step-title",
+        "step-time",
+        "step-action",
+        "step-new-circle",
+        "step-new-box"
+      ],
+      "mainReady": "[data-slot=step-new-box]",
+      "origin": {
+        "board": "[role=dialog].bd-win",
+        "main": "[data-slot=task-window]"
+      },
+      "mainSteps": [
+        {
+          "click": "[data-slot=task-meta] [data-slot=deadline-pill] >> nth=1"
+        },
+        {
+          "waitFor": "[data-slot=popover-content] input"
+        },
+        {
+          "wait": 400
+        }
+      ]
+    },
+    "task-conflict": {
+      "board": "#/task/default/conflict",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}?bit={사이트 개편 › 홈페이지 문구 쓰기}",
+      "entries": [
+        "task-window",
+        "task-title",
+        "task-done-button",
+        "task-more-button",
+        "task-priority",
+        "task-parent-due",
+        "task-due-value",
+        "task-progress-ring",
+        "step-row",
+        "step-circle",
+        "step-line",
+        "step-title",
+        "step-time",
+        "step-action",
+        "step-new-circle",
+        "step-new-box",
+        "ask",
+        "ask-title",
+        "ask-text",
+        "ask-text-date",
+        "ask-box",
+        "ask-name",
+        "ask-date",
+        "ask-button"
+      ],
+      "mainReady": "[data-slot=step-new-box]",
+      "origin": {
+        "board": "[role=dialog].bd-win",
+        "main": "[data-slot=task-window]"
+      },
+      "mainSteps": [
+        {
+          "click": "[data-slot=task-meta] [data-slot=deadline-pill] >> nth=0"
+        },
+        {
+          "click": "[data-slot=popover-content] [role=menuitem]"
+        },
+        {
+          "day": 17
+        },
+        {
+          "waitFor": "[data-part=due-question]"
+        },
+        {
+          "wait": 400
+        }
+      ]
+    },
     "task-adding": {
       "board": "#/task/default/adding",
       "boardWidths": [
@@ -5113,7 +5267,7 @@
         "selector": ".bd-chunk-time"
       },
       "main": {
-        "selector": "[data-slot=step-time]"
+        "selector": "[data-slot=step-dates]"
       },
       "compareText": true,
       "text": "data"
@@ -6485,7 +6639,7 @@
       "name": "item-month",
       "kind": "chrome",
       "board": {
-        "selector": ".cr-month",
+        "selector": ".cr-month, .bd-month",
         "key": "fixed"
       },
       "main": {
@@ -6499,7 +6653,7 @@
       "compareText": true,
       "text": "data",
       "board": {
-        "selector": ".cr-month-h strong",
+        "selector": ".cr-month-h strong, .bd-month-h strong",
         "key": "fixed"
       },
       "main": {
@@ -6511,7 +6665,7 @@
       "name": "item-month-nav",
       "kind": "chrome",
       "board": {
-        "selector": ".cr-month-h button",
+        "selector": ".cr-month-h button, .bd-month-h button",
         "key": "order"
       },
       "main": {
@@ -6524,7 +6678,7 @@
       "kind": "chrome",
       "compareText": true,
       "board": {
-        "selector": ".cr-wd",
+        "selector": ".cr-wd, .bd-wd",
         "key": "order"
       },
       "main": {
@@ -6537,7 +6691,7 @@
       "kind": "item",
       "compareText": true,
       "board": {
-        "selector": ".cr-day:not([data-today]):not([data-sel]):not([data-out])",
+        "selector": ".cr-day:not([data-today]):not([data-sel]):not([data-out]), .bd-day:not([data-today]):not([data-sel]):not([data-out])",
         "key": "order"
       },
       "main": {
@@ -6550,7 +6704,7 @@
       "kind": "item",
       "compareText": true,
       "board": {
-        "selector": ".cr-day[data-today]",
+        "selector": ".cr-day[data-today], .bd-day[data-today]",
         "key": "fixed"
       },
       "main": {
@@ -6563,7 +6717,7 @@
       "kind": "item",
       "compareText": true,
       "board": {
-        "selector": ".cr-day[data-sel]",
+        "selector": ".cr-day[data-sel], .bd-day[data-sel]",
         "key": "fixed"
       },
       "main": {
@@ -6576,7 +6730,7 @@
       "kind": "item",
       "compareText": true,
       "board": {
-        "selector": ".cr-day[data-out]",
+        "selector": ".cr-day[data-out], .bd-day[data-out]",
         "key": "order"
       },
       "main": {
@@ -6806,7 +6960,7 @@
       "name": "ask",
       "kind": "chrome",
       "board": {
-        "selector": ".cr-dlg",
+        "selector": ".cr-dlg, .dc-win",
         "key": "order"
       },
       "main": {
@@ -6819,7 +6973,7 @@
       "kind": "chrome",
       "compareText": true,
       "board": {
-        "selector": ".cr-dlg h2",
+        "selector": ".cr-dlg h2, .dc-win h2",
         "key": "order"
       },
       "main": {
@@ -6831,7 +6985,7 @@
       "name": "ask-text",
       "kind": "chrome",
       "board": {
-        "selector": ".cr-dlg > p",
+        "selector": ".cr-dlg > p, .dc-win > p",
         "key": "order"
       },
       "main": {
@@ -6843,7 +6997,7 @@
       "name": "ask-box",
       "kind": "chrome",
       "board": {
-        "selector": ".cr-dc-dates",
+        "selector": ".cr-dc-dates, .dc-dates",
         "key": "order"
       },
       "main": {
@@ -6856,7 +7010,7 @@
       "kind": "chrome",
       "compareText": true,
       "board": {
-        "selector": ".cr-dc-dates dt",
+        "selector": ".cr-dc-dates dt, .dc-dates dt",
         "key": "order"
       },
       "main": {
@@ -6870,7 +7024,7 @@
       "compareText": true,
       "text": "data",
       "board": {
-        "selector": ".cr-dlg > p > strong",
+        "selector": ".cr-dlg > p > strong, .dc-win > p > strong",
         "key": "fixed"
       },
       "main": {
@@ -6884,7 +7038,7 @@
       "compareText": true,
       "text": "data",
       "board": {
-        "selector": ".cr-dc-dates dd",
+        "selector": ".cr-dc-dates dd, .dc-dates dd",
         "key": "order"
       },
       "main": {
@@ -6897,7 +7051,7 @@
       "kind": "chrome",
       "compareText": true,
       "board": {
-        "selector": ".cr-dlg .mn-btn",
+        "selector": ".cr-dlg .mn-btn, .dc-btn",
         "key": "order"
       },
       "main": {

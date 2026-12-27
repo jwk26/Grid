@@ -160,7 +160,8 @@ describe("group 1: edits, completion and moves show at once", () => {
     expect(t.view().chunks.get(CHUNK)?.title).toBe("T");
     expect(t.view().chunks.get(CHUNK_2)?.order).toBe(0);
     expect(t.view().chunks.get(CHUNK)?.order).toBe(1);
-    expect(t.held.map((h) => h.name)).toEqual(["update_chunk", "reorder_chunks"]);
+    // One after the other: rows of Chunks have no version, so crossed answers would undo each other.
+    expect(t.held.map((h) => h.name)).toEqual(["update_chunk"]);
   });
 });
 
@@ -297,5 +298,35 @@ describe("S32 across real calls", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("a step's date and the new order after it (Phase 68, Task 316)", () => {
+  it("sends the two in turn, and shows both at once", async () => {
+    const s = setup();
+    await s.ready();
+    const dated = s.store.updateChunk(CHUNK_2, { time: 5, timeAllDay: true });
+    const ordered = s.store.reorderChunks(BIT, [CHUNK_2, CHUNK]);
+    await flush();
+    expect(s.held.map(({ name }) => name)).toEqual(["update_chunk"]);
+    expect(s.view().chunks.get(CHUNK_2)).toMatchObject({ time: 5, order: 0 });
+    s.held[0].answer(ok(applied()));
+    await dated;
+    await flush();
+    expect(s.held.map(({ name }) => name)).toEqual(["update_chunk", "reorder_chunks"]);
+    s.held[1].answer(ok(applied()));
+    await ordered;
+  });
+
+  it("leaves a refused order to a caller that tells it itself", async () => {
+    const reportFailure = vi.fn();
+    const s = setup();
+    await s.ready();
+    const client = { rpc: async () => ok(rejected("invalid_input")) } as unknown as GriddoSupabaseClient;
+    const store = createSupabaseStore(s.snapshot, () => client, { reportFailure });
+    await expect(store.reorderChunks(BIT, [CHUNK_2, CHUNK], { report: false })).rejects.toBeInstanceOf(WriteRejectedError);
+    expect(reportFailure).not.toHaveBeenCalled();
+    await expect(store.reorderChunks(BIT, [CHUNK_2, CHUNK])).rejects.toBeInstanceOf(WriteRejectedError);
+    expect(reportFailure).toHaveBeenCalledOnce();
   });
 });

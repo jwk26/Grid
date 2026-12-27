@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { RedrawnScreen, useScreenCopy } from "@/components/layout/redrawn-screen";
 import {
   AlertDialog,
@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { DeadlineQuestion } from "@/components/ui/deadline-question";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
+import { NamesInText } from "@/components/ui/names-in-text";
 import type { LateMove, PendingMove } from "@/hooks/use-dnd";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { MOVE_COPY } from "@/lib/copy/move";
@@ -43,7 +44,6 @@ function AskMove({ move, onMove, onStay, onGone }: MoveQuestionProps) {
   const [last, setLast] = useState({ title: "", place: "" });
   const now = move && { title: move.title, place: move.into.title ?? common.home };
   if (now && (now.title !== last.title || now.place !== last.place)) setLast(now);
-  const names = [last.title, last.place];
 
   return (
     <AlertDialog open={move !== null} onOpenChange={(isOpen) => !isOpen && onStay()}>
@@ -60,14 +60,7 @@ function AskMove({ move, onMove, onStay, onGone }: MoveQuestionProps) {
       >
         <AlertDialogHeader className="grid-cols-[minmax(0,1fr)]">
           <AlertDialogTitle data-slot="move-title">
-            {settlePlaceParticle(settleParticle(copy.askTitle, last.title), last.place)
-              .split(/\{(?:이름|name)\}/)
-              .map((part, index) => (
-                <Fragment key={index}>
-                  {index > 0 ? <span>{names[index - 1]}</span> : null}
-                  {part}
-                </Fragment>
-              ))}
+            <NamesInText names={[last.title, last.place]} text={settlePlaceParticle(settleParticle(copy.askTitle, last.title), last.place)} />
           </AlertDialogTitle>
         </AlertDialogHeader>
         <AlertDialogFooter>

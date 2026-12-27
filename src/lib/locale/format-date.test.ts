@@ -3,6 +3,7 @@ import {
   formatAddedAgo,
   formatAgeDays,
   formatAgo,
+  formatDay,
   formatDeadlineMark,
   formatDateWeekdayTime,
   formatDayWeekday,
@@ -206,5 +207,23 @@ describe("relative", () => {
       expect(formatDeadlineMark(deadline, allDay, night, "en")).toBe("Dec 6");
     }
     expect(formatDeadlineMark(at(10, 29), true, night, "ko")).toBe("D-1");
+  });
+});
+
+describe("formatDay (Phase 65 mi-4)", () => {
+  const now = new Date(2026, 11, 27, 15).getTime();
+  it.each([
+    [new Date(2027, 11, 26, 23), "12월 26일", "Dec 26"],
+    [new Date(2027, 11, 27), "2027년 12월 27일", "Dec 27, 2027"],
+    [new Date(2028, 0, 28), "2028년 1월 28일", "Jan 28, 2028"],
+    [new Date(2025, 11, 28), "12월 28일", "Dec 28"],
+    [new Date(2025, 11, 27, 23), "2025년 12월 27일", "Dec 27, 2025"],
+  ])("names the year from a year away on, either way: %s", (date, ko, en) => {
+    expect(formatDay(date, now, "ko")).toBe(ko);
+    expect(formatDay(date, now, "en")).toBe(en);
+  });
+
+  it("does so in the mark on a card too", () => {
+    expect(formatDeadlineMark(new Date(2028, 0, 28), true, now, "ko")).toBe("2028년 1월 28일");
   });
 });
