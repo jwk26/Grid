@@ -25,7 +25,7 @@ const item = (title: string, props: Props = {}) => (
     onTimeDone={vi.fn()}
     onTypeTime={vi.fn()}
     refusedLine={null}
-    onDelete={vi.fn(async () => true)}
+    onDelete={vi.fn(async () => "gone" as const)}
     onEdit={vi.fn(async () => true)}
     onToggle={vi.fn()}
     pressOver={async () => {}}
@@ -43,7 +43,7 @@ describe("ChunkItem delete (group 3)", () => {
   it("is busy at once, shows the loader after 300 ms and ignores a second press", async () => {
     vi.useFakeTimers();
     let release!: () => void;
-    const onDelete = vi.fn(() => new Promise<boolean>((resolve) => (release = () => resolve(false))));
+    const onDelete = vi.fn(() => new Promise<"there">((resolve) => (release = () => resolve("there"))));
     render(item("Step one", { onDelete }));
     const button = screen.getByRole("button", { name: "Delete 'Step one'" });
 
@@ -228,7 +228,7 @@ describe("a step's title", () => {
     ["belongs to a step deleted here", "가".repeat(201), true, 0],
     ["belongs to a step whose delete was refused", "가".repeat(201), false, 1],
   ])("is told by a toast when it %s", async (_case, text, isGone, toasts) => {
-    const { unmount } = render(item("Step one", { onDelete: async () => isGone === true }));
+    const { unmount } = render(item("Step one", { onDelete: async () => (isGone === true ? "gone" : "there") }));
     press("Step one");
     type(text);
     if (isGone !== null) {

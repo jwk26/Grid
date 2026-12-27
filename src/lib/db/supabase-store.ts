@@ -639,7 +639,7 @@ export function createSupabaseStore(
   // here, so no caller reports it again; without it (`report: false`) the caller tells everything. A
   // deadline conflict is told like any refusal, unless the caller shows it (`conflictDialog`).
   // `isKept` gives a command with nothing shown its own verdict after an unknown outcome (a restore
-  // or a promotion, Phase 60); a command without one throws at once.
+  // or a promotion, Phase 60; a step's delete, Phase 68); a command without one throws at once.
   const send = async (
     key: string | readonly string[],
     call: (client: GriddoSupabaseClient) => Promise<Envelope>,
@@ -951,7 +951,7 @@ export function createSupabaseStore(
       );
     },
     deleteChunk: async (id) => {
-      await send(`chunks:${id}`, (c) => callDeleteChunk(c, id), chunkAbout(id));
+      await send(`chunks:${id}`, (c) => callDeleteChunk(c, id), chunkAbout(id), [], null, (current) => !current.chunks.has(id));
     },
     reorderChunks: async (bitId, chunkIds, options) => {
       // Chunk i of the list takes order i (reorder_chunks), shown together.

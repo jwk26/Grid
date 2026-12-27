@@ -18,6 +18,7 @@ import { fill } from "@/lib/copy/resource";
 import { TASK_WINDOW_COPY } from "@/lib/copy/task-window";
 import { showTitleDropped } from "@/lib/feedback/create-refusal";
 import { swallowSecondPress } from "@/lib/press";
+import type { DeleteAnswer } from "@/lib/step-queue";
 import type { Due } from "@/lib/utils/deadline-question";
 import type { Chunk } from "@/types";
 
@@ -28,8 +29,7 @@ type ChunkItemProps = {
   onToggle: (chunk: Chunk) => void;
   /** `false`: refused, so what was typed is still to be saved. */
   onEdit: (chunkId: string, title: string) => Promise<boolean>;
-  /** `false`: the step is still there. */
-  onDelete: (chunkId: string) => Promise<boolean>;
+  onDelete: (chunkId: string) => Promise<DeleteAnswer>;
   /** Its date as it shows: what is stored, or a choice on its way there. */
   due: Due;
   /** Why the last one was not saved. */
@@ -154,6 +154,8 @@ export function ChunkItem({
   }, [isEditing, typed]);
   // What was typed and not sent goes with the window, or with a step that another tab deleted: a toast lets it be read.
   const isDeletedHere = useRef(false);
+  /** Its delete had no answer. */
+  const isUnsure = useRef(false);
   const storedTitle = useRef(chunk.title);
   useEffect(() => {
     storedTitle.current = chunk.title;
@@ -233,9 +235,11 @@ export function ChunkItem({
                 // The next step comes up under the pointer.
                 if (event.detail > 0) swallowSecondPress(event);
                 isDeletedHere.current = true;
-                void deleteAction.run(() => onDelete(chunk.id)).then((isGone) => {
+                isUnsure.current = false;
+                void deleteAction.run(() => onDelete(chunk.id)).then((answer) => {
                   // Deleted, the row still stands for a moment; an ignored press answers nothing.
-                  if (isGone === false) isDeletedHere.current = false;
+                  if (answer === "there") isDeletedHere.current = false;
+                  if (answer === "unknown") isUnsure.current = true;
                 });
               }}
             >
@@ -269,7 +273,11 @@ export function ChunkItem({
             setIsEditing(false);
           }}
           onLeave={(isAway) => void handleLeave(isAway)}
-          onType={type}
+          onType={(value) => {
+            // Typed in a step that may still go: this text is wanted.
+            if (isUnsure.current) isDeletedHere.current = false;
+            type(value);
+          }}
           text={typed ?? chunk.title}
         >
           <span data-slot="step-title" id={titleId}>

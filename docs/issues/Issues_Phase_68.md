@@ -202,13 +202,13 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 1 (the mark, the refused line, a step's delete), failing tests first
-- Open: none; MI-4 of Task 315 is fixed here
+- Next: stage 2 (the chip, the catalog, the sheets of the mark's look)
+- Open: MI-4 (fixed in stage 1, closed by the user), MI-5
 
 ### Log
 - Decision: the plan entry and the changed documents, with two points proposed by the sessions: the refused line names the project's date when the head does not show it, and 마감 follows only a date (user, 2026-12-27). Reflected in `30172293`.
 - Work plan:
-  - **The mark** (new `src/hooks/use-parent-due.ts`): its text, whether it is a date, its urgency and the project's date, from `getProjectCardContent()`, the counts and `useNow()`. A provider in the open window, around the loading branch too, works it out once; `parent-line.tsx` and `chunk-pool.tsx` read it. 마감 follows a date only.
+  - **The mark** (new `src/components/bit-detail/parent-due.tsx`): its text, whether it is a date, its urgency and the project's date, from `getProjectCardContent()`, the counts and `useNow()`. A provider in the open window, around the loading branch too, works it out once; `parent-line.tsx` and `chunk-pool.tsx` read it. 마감 follows a date only.
   - **The refused line** (`use-step-dates.ts`): it keeps the refused date, not a sentence, and is drawn while `judgeStep()` still refuses that date by the task's and the project's deadlines as they are then; hidden, not dropped, until the next choice. After a server refusal it is judged by the parents that were read, until the window has them, as `read` in `use-deadline-question.ts`.
   - **A step's delete** (`supabase-store.ts`, `chunk-pool.tsx`, `chunk-item.tsx`, `step-queue.ts`): `isKept` = the row is gone. The answer is gone, there or unknown (an ignored press answers nothing). Unknown: no toast, the row usable, its typed over-long title quiet until it is typed in again. After it only a verdict ends that: a press that was never sent answers unknown too, offline with the offline toast alone; the task's `stepQueue` remembers it. `not_found` (`handleDelete`) is gone; the row goes with the store's refetch, and a step still there after it is unmarked.
   - **The chip** (new `src/components/shared/project-chip.tsx`): icon and colour as props, the name as its child, so that this window gives the name with its tooltip and the Calendar one without. `parts.css` (the rules that cut the name move with it), `--project-chip-*` in `globals.css`, a specimen on the catalog's icons page.
@@ -221,3 +221,5 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
   - **Learnings:** React Patterns, CSS / Tailwind, Visual Verification, Accessibility, Testing.
 - Review (work plan): 3 fix now, all taken into the plan (a line that ignored the task's own deadline and could be lost; a second press that overturned an unknown delete; tests that would pass without the provider), and the notes. Left (low): after an unknown delete an over-long title that is not typed in again goes without a word when the window closes; a dragged order and a dated step's place wait for the verdict, up to 30 seconds.
 - Decision: go-ahead on the work plan, with SPEC's changed sentence about when the refused line goes (user, 2026-12-27).
+- Review (stage 1): nothing to fix now. Taken: tests for guards that none held. Left (low): the refused line stays when the step's own standing date is pressed again, since the shared calendar tells nobody of such a press (older); after an unknown delete a server error on a later press is not told; a date chosen while a delete waits for its verdict is not saved when the step stays.
+- MI-5 [Open]: Empty Trash and a restore or a delete in the Trash and Archive screens can say that nothing happened though the answer was lost and it did (low to medium, older, found by reading) — cause: `trash-list.tsx`, `trash-group.tsx` and `use-archive.ts` treat every error as a refusal and ignore `kept` — fix: proposed for the Trash and Archive screens' phases (PROMOTION_MAP §3.8 and §3.9).

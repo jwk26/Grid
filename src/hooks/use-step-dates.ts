@@ -2,6 +2,7 @@
 
 import { isSameDay } from "date-fns";
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
+import { useParentDue } from "@/components/bit-detail/parent-due";
 import { dueOf, type StepDue } from "@/components/bit-detail/step-date";
 import { useChunkActions } from "@/hooks/use-chunk-actions";
 import { useDeadlineQuestion } from "@/hooks/use-deadline-question";
@@ -22,12 +23,25 @@ import type { Bit, Chunk, Node } from "@/types";
 type Parents = { task: Bit; project: Node | null };
 type Choice = StepDue & { stepId: string; mark: StepChoice };
 
-/** Why a date past the project's deadline was not saved; on the same day with the time that decides. */
-function pastProjectLine(due: Due, { deadline, deadlineAllDay }: Node, language: Language): string {
+/** A date that was not saved. `read`: the parents that the server's refusal showed; `seen`: what the window had then. */
+type Refused = { stepId: string; due: Due; read: Parents | null; seen: Parents };
+
+/** Whether these hold the same two deadlines. */
+const isSameNews = (a: Parents, b: Parents) =>
+  sameDue(a.task, b.task) && (a.project === null || b.project === null ? a.project === b.project : sameDue(a.project, b.project));
+
+/**
+ * Why a date past the project's deadline was not saved. It names the project's day when the window's head does not
+ * (`isDayShown`), and on the same day the time that decides too.
+ */
+function pastProjectLine(due: Due, { deadline, deadlineAllDay }: Node, isDayShown: boolean, now: number, language: Language): string {
   const copy = pickCopy(TASK_WINDOW_COPY, language);
-  if (deadline === null || due.deadline === null || !isSameDay(due.deadline, deadline)) return copy.pastProject;
+  if (deadline === null || due.deadline === null) return copy.pastProject;
+  const isSame = isSameDay(due.deadline, deadline);
+  if (!isSame && isDayShown) return copy.pastProject;
+  const day = formatDay(deadline, now, language);
   const time = deadlineAllDay ? pickCopy(ITEM_WINDOW_COPY, language).allDay : formatTime(deadline, language);
-  const date = renderDateTime(language, formatDay(deadline, Date.now(), language), time);
+  const date = isSame ? renderDateTime(language, day, time) : day;
   return fill(copy.pastProjectTime, { 날짜: date, date });
 }
 
@@ -53,7 +67,10 @@ export function useStepDates({
   const { updateChunk, readChunks, readParents } = useChunkActions();
   /** What a step shows that is not stored yet: typed, asked about or on its way. */
   const [drafts, setDrafts] = useState<Readonly<Record<string, Due>>>({});
-  const [refused, setRefused] = useState<{ stepId: string; line: string } | null>(null);
+  const [refused, setRefused] = useState<Refused | null>(null);
+  const { mark, now } = useParentDue();
+  // The news has come: from here on the window's own deadlines say whether it still holds.
+  if (refused !== null && refused.read !== null && !isSameNews(refused.seen, { task, project })) setRefused({ ...refused, read: null });
   const typing = useRef<{ stepId: string; due: Due } | null>(null);
   /** The newest choice sent for each step: the refusal of an older one is no longer of use. */
   const newest = useRef(new Map<string, number>());
@@ -69,7 +86,7 @@ export function useStepDates({
   const question = useDeadlineQuestion<Choice, Parents>({
     parents: { task, project },
     judge: ({ due }, parents) => judgeStep(due, parents),
-    onSettled: (choice, judgement) => (judgement === "fits" ? void save(choice) : refuse(choice, project)),
+    onSettled: (choice, judgement) => (judgement === "fits" ? void save(choice) : refuse(choice)),
   });
   const isAsking = question.asked !== null;
 
@@ -110,11 +127,19 @@ export function useStepDates({
   /** The user is still where the choice was drawn. */
   const isStill = () => Math.abs((viewportRef.current?.scrollTop ?? 0) - seenAt.current) <= 1;
 
-  /** It cannot be saved: a line under the step says why. */
-  function refuse({ stepId, due, part }: Choice, by: Node | null, isLate = false) {
+  /** It cannot be saved: a line under the step says why. `read`: by newer deadlines than the window's. */
+  function refuse({ stepId, due, part }: Choice, read: Parents | null = null, isLate = false) {
     dropDraft(stepId);
-    if (by !== null) setRefused({ stepId, line: pastProjectLine(due, by, language) });
+    setRefused({ stepId, due, read, seen: { task, project } });
     focusNext.current ??= { stepId, part, isLate };
+  }
+
+  /** As the deadlines are now: one that moved out of the way hides it. */
+  function refusedLine(stepId: string): string | null {
+    if (refused === null || refused.stepId !== stepId) return null;
+    const parents = refused.read ?? { task, project };
+    if (parents.project === null || judgeStep(refused.due, parents) !== "refuse") return null;
+    return pastProjectLine(refused.due, parents.project, mark === null || mark.isDate, now, language);
   }
 
   async function save(choice: Choice, extendParent = false) {
@@ -152,7 +177,7 @@ export function useStepDates({
       // Nor is it asked in place of a newer question.
       const judgement = parents === null || isAskingNow.current ? "fits" : judgeStep(choice.due, parents);
       if (isOpen.current && parents !== null && judgement === "ask") return ask(choice, parents);
-      if (isOpen.current && parents !== null && judgement === "refuse") return refuse(choice, parents.project, true);
+      if (isOpen.current && parents !== null && judgement === "refuse") return refuse(choice, parents, true);
     }
     if (!isReplaced()) showToast(toastCopy.rolledBackDeadline, title);
   }
@@ -175,7 +200,7 @@ export function useStepDates({
       showToast(toastCopy.rolledBackDeadline, titleOf(other.stepId));
     }
     const judgement = judgeStep(due, { task, project });
-    if (judgement === "refuse") return refuse(choice, project);
+    if (judgement === "refuse") return refuse(choice);
     if (judgement === "ask") return ask(choice);
     setDrafts((now) => ({ ...now, [stepId]: due }));
     void save(choice);
@@ -295,7 +320,7 @@ export function useStepDates({
     markDeleting: (stepId: string, isOn: boolean) => void (isOn ? deleting.current.add(stepId) : deleting.current.delete(stepId)),
     stepProps: (step: Chunk) => ({
       due: drafts[step.id] ?? dueOf(step),
-      refusedLine: refused?.stepId === step.id ? refused.line : null,
+      refusedLine: refusedLine(step.id),
       onChoose: (choice: StepDue) => choose(step.id, choice),
       onTypeTime: (due: Due) => type(step.id, due),
       onTimeDone: () => void finishTime(step.id),

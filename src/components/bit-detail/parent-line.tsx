@@ -1,14 +1,11 @@
 "use client";
 
+import { useParentDue } from "@/components/bit-detail/parent-due";
 import { CutTitle, useCardTooltips } from "@/components/grid/cut-title-tooltip";
 import { ProjectIcon } from "@/components/icons/project-icons";
-import { useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
-import { useCardCounts } from "@/hooks/use-card-counts";
-import { useNow } from "@/hooks/use-now";
+import { useScreenCopy } from "@/components/layout/redrawn-screen";
 import { fill } from "@/lib/copy/resource";
 import { TASK_WINDOW_COPY } from "@/lib/copy/task-window";
-import { formatDay } from "@/lib/locale/format-date";
-import { getProjectCardContent } from "@/lib/utils/project-card";
 import { projectColorNumber } from "@/lib/utils/project-color";
 import type { Node } from "@/types";
 
@@ -24,22 +21,19 @@ export function ParentLine({ node }: { node: Node }) {
         <ProjectIcon name={node.icon} />
       </span>
       <CutTitle as="span" title={node.title} titleRole="task-parent-name" tooltips={tooltips} />
-      {node.deadline === null ? null : <ParentDue deadline={node.deadline} node={node} />}
+      <ParentDue />
     </div>
   );
 }
 
-/** Its date, coloured as the project's card is, so without a colour once everything in it is done. */
-function ParentDue({ node, deadline }: { node: Node; deadline: number }) {
-  const language = useScreenLanguage();
+/** In the words and the colour of the project's card, and 마감 after a date. */
+function ParentDue() {
   const copy = useScreenCopy(TASK_WINDOW_COPY);
-  const { nodes } = useCardCounts(null);
-  const now = useNow([deadline]);
-  const urgency = getProjectCardContent(node, nodes.get(node.id), now, language).due?.urgency ?? undefined;
-  const date = formatDay(deadline, now, language);
+  const { mark } = useParentDue();
+  if (mark === null) return null;
   return (
-    <span data-slot="task-parent-due" data-urgency={urgency}>
-      {fill(copy.parentDueOn, { 날짜: date, date })}
+    <span data-slot="task-parent-due" data-urgency={mark.urgency ?? undefined}>
+      {mark.isDate ? fill(copy.parentDueOn, { 날짜: mark.text, date: mark.text }) : mark.text}
     </span>
   );
 }

@@ -8,6 +8,7 @@ import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import type { Bit, Chunk } from "@/types";
 import { ChunkPool } from "./chunk-pool";
+import { ParentDueProvider } from "./parent-due";
 
 /** What the account holds, by id. */
 const there = vi.hoisted(() => ({ ids: [] as string[] }));
@@ -23,6 +24,7 @@ const toasts = vi.hoisted(() => ({ showToast: vi.fn(), showNamedToast: vi.fn(), 
 
 vi.mock("@/hooks/use-chunk-actions", () => ({ useChunkActions: () => actions }));
 vi.mock("@/lib/feedback/toast", () => toasts);
+vi.mock("@/hooks/use-card-counts", () => ({ useCardCounts: () => ({ nodes: new Map() }) }));
 
 beforeAll(() => {
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
@@ -54,7 +56,11 @@ beforeEach(() => {
 });
 const pool = (chunks: Chunk[]) => {
   there.ids = chunks.map(({ id }) => id);
-  return <ChunkPool chunks={chunks} pressOver={async () => {}} project={null} task={{ ...baseEntities.bit, id: bitId } as Bit} />;
+  return (
+    <ParentDueProvider project={null}>
+      <ChunkPool chunks={chunks} pressOver={async () => {}} project={null} task={{ ...baseEntities.bit, id: bitId } as Bit} />
+    </ParentDueProvider>
+  );
 };
 const field = () => screen.getByRole<HTMLInputElement>("textbox", { name: "Add step…" });
 const type = (value: string) => fireEvent.change(field(), { target: { value } });
@@ -104,6 +110,99 @@ describe("the steps", () => {
     rerender(pool([three[0], three[2]]));
     expect(field()).toHaveFocus();
     expect(field()).toHaveValue("Next");
+  });
+});
+
+describe("a step's delete without an answer", () => {
+  const unknown = (kept: boolean | null) => new WriteOutcomeUnknownError(kept);
+  const missing = new WriteRejectedError("gone", { code: "not_found" } as never);
+  const unsent = new Error("The write timed out before it was sent");
+  const button = () => screen.getByRole("button", { name: "Delete 'Two'" });
+  const remove = async (error: Error) => {
+    actions.deleteChunk.mockRejectedValueOnce(error);
+    await act(async () => void fireEvent.click(button()));
+  };
+  const long = "x".repeat(201);
+  /** Leaves an over-long title in the step's field. */
+  const typeLong = async (text = long) => {
+    if (screen.queryByRole("textbox", { name: "Title" }) === null) fireEvent.click(screen.getByText("Two"));
+    const title = screen.getByRole("textbox", { name: "Title" });
+    fireEvent.change(title, { target: { value: text } });
+    await act(async () => title.blur());
+  };
+  const goes = (rerender: (ui: React.ReactElement) => void) => rerender(pool([three[0], three[2]]));
+  const toastCount = () => toasts.showToast.mock.calls.length + toasts.showNamedToast.mock.calls.length + toasts.showActionToast.mock.calls.length;
+
+  it.each([
+    ["it is gone", unknown(true)],
+    ["the server does not find it", missing],
+    ["that is not known", unknown(null)],
+  ])("says nothing when %s, nor of the title typed in it as it goes", async (_what, error) => {
+    const { rerender } = render(pool(three));
+    await typeLong();
+    await remove(error);
+    goes(rerender);
+    expect(toastCount()).toBe(0);
+  });
+
+  it("says nothing of a title typed while the delete is on its way", async () => {
+    let answer!: () => void;
+    actions.deleteChunk.mockReturnValueOnce(new Promise((resolve) => (answer = () => resolve(undefined))));
+    const { rerender } = render(pool(three));
+    await act(async () => void fireEvent.click(button()));
+    await typeLong();
+    await act(async () => answer());
+    goes(rerender);
+    expect(toastCount()).toBe(0);
+  });
+
+  it("says once that it is still there when the account has it", async () => {
+    render(pool(three));
+    await remove(unknown(false));
+    expect(toasts.showToast).toHaveBeenCalledExactlyOnceWith(toastCopy.stepDeleteFailed, "Two");
+  });
+
+  it("leaves the step usable while it is not known, and a title typed after it counts again", async () => {
+    const { rerender } = render(pool(three));
+    await remove(unknown(null));
+    expect(button()).not.toHaveAttribute("aria-disabled");
+    await typeLong();
+    goes(rerender);
+    expect(toastCount()).toBe(1);
+  });
+
+  it.each([
+    ["was never sent", unsent],
+    ["is made offline", new WriteOfflineError()],
+  ])("stays unknown when a second press %s, also in a window opened again", async (_what, second) => {
+    const { unmount } = render(pool(three));
+    await remove(unknown(null));
+    unmount();
+    const { rerender } = render(pool(three));
+    await typeLong();
+    await remove(second);
+    goes(rerender);
+    expect(toastCount()).toBe(0);
+  });
+
+  it("says nothing of a title typed while the second one is on its way", async () => {
+    const { rerender } = render(pool(three));
+    await remove(unknown(null));
+    let answer!: () => void;
+    actions.deleteChunk.mockReturnValueOnce(new Promise((resolve) => (answer = () => resolve(undefined))));
+    await act(async () => void fireEvent.click(button()));
+    await typeLong();
+    await act(async () => answer());
+    goes(rerender);
+    expect(toastCount()).toBe(0);
+  });
+
+  it("is over with a verdict: a refusal after it says that the step is there", async () => {
+    render(pool(three));
+    await remove(unknown(null));
+    await remove(unknown(false));
+    await remove(unsent);
+    expect(toasts.showToast).toHaveBeenCalledTimes(2);
   });
 });
 

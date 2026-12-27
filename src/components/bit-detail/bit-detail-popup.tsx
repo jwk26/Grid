@@ -15,6 +15,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, MoreHorizontal } from "lucide-react";
 import { ChunkPool } from "@/components/bit-detail/chunk-pool";
 import { EditableTitle } from "@/components/bit-detail/editable-title";
+import { ParentDueProvider } from "@/components/bit-detail/parent-due";
 import { ParentLine } from "@/components/bit-detail/parent-line";
 import { CutTitle, useCardTooltips } from "@/components/grid/cut-title-tooltip";
 import { ItemMenuRows } from "@/components/grid/item-menu";
@@ -489,112 +490,114 @@ export function BitDetailPopup() {
             animate="visible"
             exit={isStill ? { opacity: 0 } : "exit"}
           >
-            {bit ? (
-              <>
-                <header data-slot="task-head">
-                  {/* An idea has no project yet. */}
-                  {parentNode !== null && parentNode.systemRole === null ? <ParentLine node={parentNode} /> : null}
-                  <div data-slot="task-title-row" data-editing={isTitleOpen ? "" : undefined}>
-                    <EditableTitle
-                      fieldRef={titleRef}
-                      isEditing={isTitleOpen}
-                      label={pickCopy(LAUNCHER_COPY, language).title}
-                      onEdit={() => setTitleOpen(true)}
-                      onLeave={(isAway) => void handleTitleLeave(isAway)}
-                      onRestBlur={tooltips.onCardBlur}
-                      onRestFocus={tooltips.onCardFocus}
-                      onType={typeTitle}
-                      text={localTitle ?? bit.title}
-                    >
-                      <CutTitle as="span" isSilent={menuOpen} title={localTitle ?? bit.title} titleRole="task-title" tooltips={tooltips} />
-                    </EditableTitle>
-                    <button
-                      type="button"
-                      aria-label={isDone ? pickCopy(MENU_COPY, language).markNotDone : common.markDone}
-                      data-checked={isDone ? "" : undefined}
-                      data-part="check"
-                      onClick={handleStatusToggle}
-                    >
-                      <Check aria-hidden="true" />
-                    </button>
-                    {menuLevel === null ? null : (
-                      <DropdownMenu open={menuOpen} onOpenChange={(next) => setMenuOpen(next && !promoting)}>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            type="button"
-                            aria-label={copy.more}
-                            aria-busy={promoting}
-                            // Not `disabled`: the focus that the menu gives back stays here.
-                            aria-disabled={promoting || undefined}
-                            data-slot="task-more"
-                          >
-                            <MoreHorizontal aria-hidden="true" />
-                            <PendingLoader busy={promoting} sentence={PENDING_SENTENCE.promote} />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" side="bottom" sideOffset={6}>
-                          <ItemMenuRows
-                            Item={DropdownMenuItem}
-                            Separator={DropdownMenuSeparator}
-                            onRun={(action) => void (action === "promote" ? handlePromoteToNode() : handleMoveToTrash())}
-                            subject={{
-                              kind: "bit",
-                              complete: isDone,
-                              title: bit.title,
-                              parentLevel: menuLevel,
-                              inWindow: true,
-                            }}
-                          />
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
-                  </div>
-                  <div data-slot="task-meta">
-                    <button
-                      type="button"
-                      aria-label={fill(copy.priorityOf, { 중요도: priorityName, priority: priorityName })}
-                      data-priority={bit.priority ?? undefined}
-                      data-slot="task-priority"
-                      onClick={handlePriorityToggle}
-                    >
-                      {priorityName}
-                    </button>
-                    <DateFirstDeadlinePicker
-                      value={timeDraft ?? question.asked?.choice.due ?? { deadline: bit.deadline, deadlineAllDay: bit.deadlineAllDay }}
-                      onChange={handleDue}
-                      onTimeDone={() => void handleTimeDone()}
-                    />
-                    {totalCount > 0 ? (
-                      <div
-                        aria-label={fill(copy.stepsDone, { n: [totalCount, completedCount], total: totalCount, done: completedCount })}
-                        data-slot="task-ring"
-                        role="img"
+            <ParentDueProvider project={parentNode}>
+              {bit ? (
+                <>
+                  <header data-slot="task-head">
+                    {/* An idea has no project yet. */}
+                    {parentNode !== null && parentNode.systemRole === null ? <ParentLine node={parentNode} /> : null}
+                    <div data-slot="task-title-row" data-editing={isTitleOpen ? "" : undefined}>
+                      <EditableTitle
+                        fieldRef={titleRef}
+                        isEditing={isTitleOpen}
+                        label={pickCopy(LAUNCHER_COPY, language).title}
+                        onEdit={() => setTitleOpen(true)}
+                        onLeave={(isAway) => void handleTitleLeave(isAway)}
+                        onRestBlur={tooltips.onCardBlur}
+                        onRestFocus={tooltips.onCardFocus}
+                        onType={typeTitle}
+                        text={localTitle ?? bit.title}
                       >
-                        <svg aria-hidden="true" viewBox="0 0 44 44">
-                          <circle cx="22" cy="22" r={RING_RADIUS} data-ring="track" />
-                          <circle
-                            cx="22"
-                            cy="22"
-                            r={RING_RADIUS}
-                            data-ring="fill"
-                            strokeDasharray={RING_CIRCUMFERENCE}
-                            strokeDashoffset={RING_CIRCUMFERENCE * (1 - ringRatio)}
-                          />
-                          <circle cx="22" cy="22" r={RING_RADIUS + 2.6} data-ring="edge" />
-                          <circle cx="22" cy="22" r={RING_RADIUS - 2.6} data-ring="edge" />
-                        </svg>
-                        <span>{Math.round(ringRatio * 100)}%</span>
-                      </div>
-                    ) : null}
-                  </div>
-                </header>
-                <ChunkPool key={bit.id} chunks={chunks} pressOver={pressOver} project={parentNode} task={bit} />
-              </>
-            ) : (
-              <div data-slot="task-loading">
-                <PendingLoader busy sentence={LOADING.title} />
-              </div>
-            )}
+                        <CutTitle as="span" isSilent={menuOpen} title={localTitle ?? bit.title} titleRole="task-title" tooltips={tooltips} />
+                      </EditableTitle>
+                      <button
+                        type="button"
+                        aria-label={isDone ? pickCopy(MENU_COPY, language).markNotDone : common.markDone}
+                        data-checked={isDone ? "" : undefined}
+                        data-part="check"
+                        onClick={handleStatusToggle}
+                      >
+                        <Check aria-hidden="true" />
+                      </button>
+                      {menuLevel === null ? null : (
+                        <DropdownMenu open={menuOpen} onOpenChange={(next) => setMenuOpen(next && !promoting)}>
+                          <DropdownMenuTrigger asChild>
+                            <button
+                              type="button"
+                              aria-label={copy.more}
+                              aria-busy={promoting}
+                              // Not `disabled`: the focus that the menu gives back stays here.
+                              aria-disabled={promoting || undefined}
+                              data-slot="task-more"
+                            >
+                              <MoreHorizontal aria-hidden="true" />
+                              <PendingLoader busy={promoting} sentence={PENDING_SENTENCE.promote} />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" side="bottom" sideOffset={6}>
+                            <ItemMenuRows
+                              Item={DropdownMenuItem}
+                              Separator={DropdownMenuSeparator}
+                              onRun={(action) => void (action === "promote" ? handlePromoteToNode() : handleMoveToTrash())}
+                              subject={{
+                                kind: "bit",
+                                complete: isDone,
+                                title: bit.title,
+                                parentLevel: menuLevel,
+                                inWindow: true,
+                              }}
+                            />
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                    </div>
+                    <div data-slot="task-meta">
+                      <button
+                        type="button"
+                        aria-label={fill(copy.priorityOf, { 중요도: priorityName, priority: priorityName })}
+                        data-priority={bit.priority ?? undefined}
+                        data-slot="task-priority"
+                        onClick={handlePriorityToggle}
+                      >
+                        {priorityName}
+                      </button>
+                      <DateFirstDeadlinePicker
+                        value={timeDraft ?? question.asked?.choice.due ?? { deadline: bit.deadline, deadlineAllDay: bit.deadlineAllDay }}
+                        onChange={handleDue}
+                        onTimeDone={() => void handleTimeDone()}
+                      />
+                      {totalCount > 0 ? (
+                        <div
+                          aria-label={fill(copy.stepsDone, { n: [totalCount, completedCount], total: totalCount, done: completedCount })}
+                          data-slot="task-ring"
+                          role="img"
+                        >
+                          <svg aria-hidden="true" viewBox="0 0 44 44">
+                            <circle cx="22" cy="22" r={RING_RADIUS} data-ring="track" />
+                            <circle
+                              cx="22"
+                              cy="22"
+                              r={RING_RADIUS}
+                              data-ring="fill"
+                              strokeDasharray={RING_CIRCUMFERENCE}
+                              strokeDashoffset={RING_CIRCUMFERENCE * (1 - ringRatio)}
+                            />
+                            <circle cx="22" cy="22" r={RING_RADIUS + 2.6} data-ring="edge" />
+                            <circle cx="22" cy="22" r={RING_RADIUS - 2.6} data-ring="edge" />
+                          </svg>
+                          <span>{Math.round(ringRatio * 100)}%</span>
+                        </div>
+                      ) : null}
+                    </div>
+                  </header>
+                  <ChunkPool key={bit.id} chunks={chunks} pressOver={pressOver} project={parentNode} task={bit} />
+                </>
+              ) : (
+                <div data-slot="task-loading">
+                  <PendingLoader busy sentence={LOADING.title} />
+                </div>
+              )}
+            </ParentDueProvider>
           </motion.div>
           <DeadlineQuestion
             item={asked}

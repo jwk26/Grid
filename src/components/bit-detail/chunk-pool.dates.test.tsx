@@ -9,6 +9,7 @@ import { toastCopy } from "@/lib/copy/feedback";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import type { Bit, Chunk, Node } from "@/types";
 import { ChunkPool } from "./chunk-pool";
+import { ParentDueProvider } from "./parent-due";
 
 // The dates of the steps with the real small windows over a small account (SPEC Bit Detail Popup, "A step's date and time").
 
@@ -32,6 +33,7 @@ const actions = vi.hoisted(() => ({
 const toasts = vi.hoisted(() => ({ showToast: vi.fn(), showNamedToast: vi.fn(), showActionToast: vi.fn() }));
 vi.mock("@/hooks/use-chunk-actions", () => ({ useChunkActions: () => actions }));
 vi.mock("@/lib/feedback/toast", () => toasts);
+vi.mock("@/hooks/use-card-counts", () => ({ useCardCounts: () => ({ nodes: new Map() }) }));
 vi.mock("@/lib/launcher-open", async (original) => ({ ...(await original<object>()), dropUnseenAnswers: () => {} }));
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 
@@ -67,7 +69,9 @@ function Window() {
   const { task, project, steps } = account();
   return (
     <RedrawnScreen>
-      <ChunkPool chunks={steps} pressOver={waitForPress} project={project} task={task} />
+      <ParentDueProvider project={project}>
+        <ChunkPool chunks={steps} pressOver={waitForPress} project={project} task={task} />
+      </ParentDueProvider>
     </RedrawnScreen>
   );
 }
@@ -212,6 +216,41 @@ describe("a step's date later than its task's deadline", () => {
     await choose(tomorrow);
     expect(line()).toBeNull();
     expect(saved()).toEqual([["a", at(1), true, false]]);
+  });
+
+  it("hides that line while the date would be accepted, by either deadline, and brings it back", async () => {
+    has([step("a", null)], {}, { deadline: at(6) });
+    await ask();
+    const { task, project } = account();
+    act(() => change({ project: { ...project, deadline: at(9) } }));
+    expect(line()).toBeNull();
+    act(() => change({ project }));
+    expect(line()).not.toBeNull();
+    act(() => change({ task: { ...task, deadline: null } }));
+    expect(line()).toBeNull();
+    expect(saved()).toEqual([]);
+  });
+
+  it.each([
+    ["both moved as it said", { task: 0, project: 0 }, true],
+    ["the task's alone moved elsewhere", { task: 5, project: 20 }, false],
+    ["the project's alone moved elsewhere", { task: 6, project: 19 }, false],
+  ])("judges a line that the server brought by the window's deadlines once their news has come: %s", async (_what, days, holds) => {
+    has([step("a", null)]);
+    const { task, project } = account();
+    const dueIn = (own: number, above: number) => ({ task: { ...task, deadline: at(own) }, project: { ...project, deadline: at(above) } });
+    actions.readParents.mockResolvedValueOnce(dueIn(0, 0));
+    actions.updateChunk.mockRejectedValueOnce(conflict("bits"));
+    render(<Window />);
+    await openDate("a");
+    await choose(tomorrow);
+    await settle();
+    expect(line()).not.toBeNull();
+    act(() => change(dueIn(days.task, days.project)));
+    expect(line() !== null).toBe(holds);
+    // From then on the window's own count.
+    act(() => change({ task, project }));
+    expect(line()).toBeNull();
   });
 
   it("names the hour in that line on the same day", async () => {
@@ -834,4 +873,30 @@ it("sends no typed time of a step that is being deleted as the window closes", a
   unmount();
   await settle();
   expect(actions.updateChunk).not.toHaveBeenCalled();
+});
+
+it("places a dated step once a delete without an answer is over", async () => {
+  has([step("a", 3), step("b", null), step("c", null)]);
+  let end!: (error: Error) => void;
+  actions.deleteChunk.mockReturnValueOnce(new Promise((_resolve, reject) => (end = reject)));
+  render(<Window />);
+  await press("'C' 삭제");
+  await openDate("b");
+  await choose(tomorrow);
+  await settle();
+  expect(actions.reorderChunks).not.toHaveBeenCalled();
+  await act(async () => end(new WriteOutcomeUnknownError(null)));
+  await settle();
+  expect(order()).toBe("bac");
+  expect(toasts.showToast).not.toHaveBeenCalled();
+});
+
+it("takes a date for a step whose delete had no answer", async () => {
+  has([step("a", null)]);
+  actions.deleteChunk.mockRejectedValueOnce(new WriteOutcomeUnknownError(null));
+  render(<Window />);
+  await press("'A' 삭제");
+  await openDate("a");
+  await choose(tomorrow);
+  expect(saved()).toEqual([["a", at(1), true, false]]);
 });

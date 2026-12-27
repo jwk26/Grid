@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { WriteRejectedError } from "@/lib/db/write-errors";
 import { markReported } from "@/lib/db/write-failure";
-import type { Bit, Node } from "@/types";
+import type { Bit, Chunk, Node } from "@/types";
 
 // The date row of the task window with the real small windows (SPEC Bit Detail Popup, Deadline): what is saved, and when.
 
@@ -23,8 +23,8 @@ const at = (day: number, hours = 0, minutes = 0) => addDays(startOfToday(), day)
 const bitWith = (over: Partial<Bit> = {}) =>
   ({ ...baseEntities.bit, id: "b1", title: "Task", status: "active", deadline: at(3), deadlineAllDay: true, deletedAt: null, archivedAt: null, ...over }) as Bit;
 const parentWith = (over: Partial<Node> = {}) => ({ ...baseEntities.node, id: "n1", level: 0, systemRole: null, deadline: null, ...over }) as Node;
-const shows = (bit: Bit | null, parentNode: Node | null = parentWith()) =>
-  useBitDetailMock.mockReturnValue({ bit, chunks: [], parentNode, isOpen: bit !== null, unavailable: false, close: vi.fn() });
+const shows = (bit: Bit | null, parentNode: Node | null = parentWith(), chunks: Chunk[] = []) =>
+  useBitDetailMock.mockReturnValue({ bit, chunks, parentNode, isOpen: bit !== null, unavailable: false, close: vi.fn() });
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name, hidden: true });
 const openTime = (name: string | RegExp = "시간") => act(async () => void fireEvent.click(button(name)));
@@ -199,6 +199,40 @@ describe("the parent's deadline", () => {
     expect(pill().getAttribute("data-urgency")).toBe(urgency);
   });
 
+  const isOpenWork = () => (nodeCounts.nodes = new Map([["n1", { done: 0, counted: 1, allDone: false }]]));
+  it.each([
+    [8, /^\d+월 \d+일 마감$/, null],
+    [7, /^D-7$/, "near"],
+    [1, /^D-1$/, "soon"],
+    [0, /^D-DAY$/, "soon"],
+    [-1, /^마감지남$/, "overdue"],
+  ])("says what its project's card says, %s days away", (days, text, urgency) => {
+    isOpenWork();
+    shows(bitWith(), parentWith({ deadline: at(days), deadlineAllDay: true }));
+    render(<BitDetailPopup />);
+    expect(pill()).toHaveTextContent(text);
+    expect(pill().getAttribute("data-urgency")).toBe(urgency);
+  });
+
+  it("has passed at its hour, while the window is open", async () => {
+    vi.useFakeTimers({ now: at(0, 11, 59) });
+    isOpenWork();
+    shows(bitWith(), parentWith({ deadline: at(0, 12), deadlineAllDay: false }));
+    render(<BitDetailPopup />);
+    expect(pill()).toHaveTextContent("D-DAY");
+    await act(async () => void vi.advanceTimersByTime(2 * 60_000));
+    expect(pill()).toHaveTextContent("마감지남");
+    vi.useRealTimers();
+  });
+
+  it.each([["everything in it is done", true], ["its counts are not there yet", false]])("is its date without a colour while %s, also when it has passed", (_when, isDone) => {
+    if (isDone) nodeCounts.nodes = new Map([["n1", { done: 1, counted: 1, allDone: true }]]);
+    shows(bitWith(), parentWith({ deadline: at(-1), deadlineAllDay: true }));
+    render(<BitDetailPopup />);
+    expect(pill()).toHaveTextContent(/^(\d{4}년 )?\d+월 \d+일 마감$/);
+    expect(pill()).not.toHaveAttribute("data-urgency");
+  });
+
   it("names its year a year or more away", () => {
     shows(bitWith(), parentWith({ deadline: at(800), deadlineAllDay: true }));
     render(<BitDetailPopup />);
@@ -213,5 +247,79 @@ describe("the parent's deadline", () => {
     shows(bitWith(), parentWith({ title: "Inbox", systemRole: "inbox" }));
     rerender(<BitDetailPopup />);
     expect(screen.queryByText("Inbox")).toBeNull();
+  });
+});
+
+describe("the line under a step past the project's deadline, beside the mark above", () => {
+  const PLAIN = "상위 프로젝트의 마감일보다 늦게 지정할 수 없어요";
+  const DATED = /^상위 프로젝트의 마감일\(\d+월 \d+일\)보다 늦게 지정할 수 없어요$/;
+  const line = () => document.querySelector('[data-step-row="s1"] [data-part="reason"]')?.textContent ?? null;
+  const mark = () => document.querySelector('[data-slot="task-parent-due"]')?.textContent ?? null;
+  const steps = [{ ...baseEntities.chunk, id: "s1", title: "S", status: "incomplete", time: null, timeAllDay: false, order: 0 } as Chunk];
+  const open = (allDone: boolean) => (nodeCounts.nodes = new Map([["n1", { done: 0, counted: 1, allDone }]]));
+  const window = (project: Partial<Node>, bit: Partial<Bit> = {}) => shows(bitWith(bit), parentWith({ deadlineAllDay: true, ...project }), steps);
+  /** Chooses the day a week from now for the step. */
+  const refuse = async () => {
+    const view = render(<BitDetailPopup />);
+    await act(async () => void fireEvent.click(document.querySelector('[data-step-row="s1"] [data-due="date"]')!));
+    await act(async () => void fireEvent.click(screen.getByRole("menuitemradio", { name: /^일주일 뒤/ })));
+    return view;
+  };
+  afterEach(() => void vi.useRealTimers());
+
+  it("names the date while D-5 stands above, and not while the date does", async () => {
+    open(false);
+    window({ deadline: at(5) });
+    const { rerender } = await refuse();
+    expect(mark()).toBe("D-5");
+    expect(line()).toMatch(DATED);
+    // The last open item was finished, and the counts say so.
+    open(true);
+    rerender(<BitDetailPopup />);
+    expect(mark()).toMatch(/마감$/);
+    expect(line()).toBe(PLAIN);
+  });
+
+  it("names it once the counts have come", async () => {
+    window({ deadline: at(5) });
+    const { rerender } = await refuse();
+    expect(line()).toBe(PLAIN);
+    open(false);
+    rerender(<BitDetailPopup />);
+    expect(line()).toMatch(DATED);
+  });
+
+  it.each([[0, "D-DAY"], [-1, "마감지남"]])("names it beside the mark of %s days", async (days, text) => {
+    open(false);
+    window({ deadline: at(days) }, { deadline: at(days) });
+    await refuse();
+    expect(mark()).toBe(text);
+    expect(line()).toMatch(DATED);
+  });
+
+  it("names it after midnight, when the mark turns to D-7", async () => {
+    vi.useFakeTimers({ now: at(0, 23, 59), shouldAdvanceTime: true });
+    open(false);
+    // Already later than both, as after a move of the project in another tab: a time for it is a choice anew.
+    shows(bitWith({ deadline: at(8) }), parentWith({ deadline: at(8), deadlineAllDay: true }), [{ ...steps[0], time: at(9), timeAllDay: true }]);
+    render(<BitDetailPopup />);
+    await act(async () => void fireEvent.click(document.querySelector('[data-step-row="s1"] [data-due="time"]')!));
+    type("시", "10");
+    await closeTime();
+    await act(async () => void vi.advanceTimersByTime(500));
+    expect(line()).toBe(PLAIN);
+    await act(async () => void vi.advanceTimersByTime(2 * 60_000));
+    expect(mark()).toBe("D-7");
+    expect(line()).toMatch(DATED);
+  });
+
+  it("goes with its task", async () => {
+    open(false);
+    window({ deadline: at(5) });
+    const { rerender } = await refuse();
+    window({ deadline: at(2) }, { id: "b2" });
+    rerender(<BitDetailPopup />);
+    expect(mark()).toBe("D-2");
+    expect(line()).toBeNull();
   });
 });

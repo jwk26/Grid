@@ -1,5 +1,5 @@
 import { getConnectionMonitor } from "@/lib/db/connection";
-import { WriteOutcomeUnknownError } from "@/lib/db/write-errors";
+import { WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { reportStepOrderFailure } from "@/lib/feedback/create-refusal";
 import { stepOrder } from "@/lib/utils/step-place";
 import type { Chunk } from "@/types";
@@ -10,6 +10,9 @@ import type { Chunk } from "@/types";
 
 /** One date chosen for a step. */
 export type StepChoice = { stepId: string; at: number; /** The moves by hand before it. */ hand: number };
+
+/** What became of a step's delete. */
+export type DeleteAnswer = "gone" | "there" | "unknown";
 
 type Window = {
   read: (bitId: string) => Promise<Chunk[]>;
@@ -27,6 +30,8 @@ export class StepQueue {
   private readonly onTheirWay = new Set<Promise<unknown>>();
   /** Steps whose date is saved, until they are placed. */
   private readonly dated = new Map<string, StepChoice>();
+  /** Steps whose delete ended without an answer: they may still go. */
+  private readonly unsure = new Set<string>();
   /** What the steps wait for: dates without an answer, a drag, a small window … */
   private readonly holds = new Set<object>();
   private choices = 0;
@@ -85,6 +90,19 @@ export class StepQueue {
     const error = await sent;
     this.onTheirWay.delete(sent);
     return error;
+  }
+
+  /**
+   * What the end of a delete says of the step. Once one had no answer, only a verdict ends that: another press that
+   * was never sent, or an error, says nothing of the first.
+   */
+  judgeDelete(stepId: string, error: unknown): DeleteAnswer {
+    const kept = error instanceof WriteOutcomeUnknownError ? error.kept : undefined;
+    const isRejected = error instanceof WriteRejectedError;
+    if (kept === null) this.unsure.add(stepId);
+    else if (error === null || kept !== undefined || isRejected) this.unsure.delete(stepId);
+    if (error === null || kept === true || (isRejected && error.rejection.code === "not_found")) return "gone";
+    return this.unsure.has(stepId) ? "unknown" : "there";
   }
 
   /** The place of a new step: one more than the last, not the count, or after a delete two steps would share one. */

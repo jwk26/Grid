@@ -37,6 +37,7 @@ import { stepAnnouncements } from "@/lib/drag-announcements";
 import { reportCreateRefusal, showCreateFailed } from "@/lib/feedback/create-refusal";
 import { showToast } from "@/lib/feedback/toast";
 import { isFocusFree } from "@/lib/grid-stop";
+import type { DeleteAnswer } from "@/lib/step-queue";
 import type { Due } from "@/lib/utils/deadline-question";
 import type { Bit, Chunk, Node } from "@/types";
 
@@ -229,14 +230,15 @@ export function ChunkPool({ chunks, task, project, pressOver }: ChunkPoolProps) 
     }
   }
 
-  async function handleDelete(chunkId: string) {
+  async function handleDelete(chunkId: string): Promise<DeleteAnswer> {
     const title = steps.find((chunk) => chunk.id === chunkId)?.title ?? "";
     markDeleting(chunkId, true);
     const error = await queue.follow(() => deleteChunk(chunkId));
-    if (error === null) return true;
-    markDeleting(chunkId, false);
-    if (!(error instanceof WriteOfflineError || isReportedFailure(error))) showToast(toastCopy.stepDeleteFailed, title);
-    return false;
+    const answer = queue.judgeDelete(chunkId, error);
+    // One that the server did not find stands until the account is read again.
+    if (error !== null) markDeleting(chunkId, false);
+    if (answer === "there" && !(error instanceof WriteOfflineError || isReportedFailure(error))) showToast(toastCopy.stepDeleteFailed, title);
+    return answer;
   }
 
   async function handleDragEnd({ active, over }: DragEndEvent) {
