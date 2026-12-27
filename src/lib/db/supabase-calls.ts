@@ -164,6 +164,9 @@ type IdFunction =
 export const callById = (client: GriddoSupabaseClient, name: IdFunction, id: string) =>
   callWrite(client, name, { p_id: id });
 
+export const callUndoTrashNode = (client: GriddoSupabaseClient, id: string, deletedAt: number) =>
+  callWrite(client, "undo_trash_node", { p_id: id, p_deleted_at: deletedAt } satisfies Args<"undo_trash_node">);
+
 export const callEmptyTrash = (client: GriddoSupabaseClient) => callWrite(client, "empty_trash", {});
 
 export const callCleanupExpiredTrash = (client: GriddoSupabaseClient) =>

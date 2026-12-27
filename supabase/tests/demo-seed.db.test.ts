@@ -675,7 +675,14 @@ describe("demo seed: the archived project (Task 308)", () => {
       const back = huntOf(s);
       expect(back.archived_at).toBeNull();
       if (home === "empty") expect([back.x, back.y]).toEqual(HUNT.at);
-      else expect([back.x, back.y]).not.toEqual(HUNT.at);
+      // Its own cell is (10, 3): the first free cell of the left half, not the nearest one.
+      if (home === "taken") {
+        const others = new Set(liveCells(s).filter((c) => c.startsWith("null:")).map((c) => c.slice(5)));
+        others.delete(`${back.x},${back.y}`);
+        const first = HOME_CELLS.find(([x, y]) => x < 9 && !others.has(`${x},${y}`));
+        expect(first).toBeDefined();
+        expect([back.x, back.y]).toEqual(first);
+      }
       if (home === "one") expect([back.x, back.y]).toEqual([17, 8]);
       expect(new Set(liveCells(s)).size).toBe(liveCells(s).length);
     });
