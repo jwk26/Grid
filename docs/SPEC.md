@@ -1112,7 +1112,7 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
     deadline question's part; it says "{이름}의 날짜가 {이름}보다 늦어요." (할일창-70), since a step has a date and no deadline.
   - A date that passes the project's deadline too cannot be saved (SCHEMA Hook 2, scenario
     3): nothing is asked and nothing is sent, and a line under the step says why until the
-    next choice (할일창-69; user, 2026-12-25).
+    next choice (할일창-69, on the same day with the time, 할일창-71; user, 2026-12-25 and 2026-12-27).
 - **Nothing is cut without a word.** Over 200 characters a title or a step keeps what was
   typed, is not saved, and a line says why (만들기-34).
 - **Close:** Click outside, press ESC, or browser back (removes `?bit` param).

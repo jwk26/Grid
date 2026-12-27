@@ -21,6 +21,7 @@ export interface TaskWindowCopy {
   clearStepDate: string;
   clearStepTime: string;
   pastProject: string;
+  pastProjectTime: string;
 }
 
 export const TASK_WINDOW_COPY = defineCopy<TaskWindowCopy>({
@@ -44,7 +45,9 @@ export const TASK_WINDOW_COPY = defineCopy<TaskWindowCopy>({
   clearStepDate: { ko: "'{이름}' 날짜 지우기", en: "Clear the date of '{name}'" },
   clearStepTime: { ko: "'{이름}' 시간 지우기", en: "Clear the time of '{name}'" },
   /** Under a step whose date can be neither saved nor asked about. */
-  pastProject: { ko: "{이름}의 마감일({날짜})보다 늦어서 저장하지 않았어요.", en: "Not saved: it's later than {name}, due {date}." },
+  pastProject: { ko: "상위 프로젝트의 마감일보다 늦게 지정할 수 없어요", en: "Can't be later than the parent project's due date" },
+  /** On the same day, which the window's head shows without its time. */
+  pastProjectTime: { ko: "상위 프로젝트의 마감일({날짜})보다 늦게 지정할 수 없어요", en: "Can't be later than the parent project's due date ({date})" },
 });
 
 /** The copy table's row of each key (`copy-table.test.ts`). */
@@ -64,6 +67,7 @@ export const TASK_WINDOW_ROWS: Readonly<Record<string, keyof TaskWindowCopy>> = 
   "할일창-67": "clearStepDate",
   "할일창-68": "clearStepTime",
   "할일창-69": "pastProject",
+  "할일창-71": "pastProjectTime",
   "공통-18": "deleteStep",
   "공통-36": "reorder",
 };

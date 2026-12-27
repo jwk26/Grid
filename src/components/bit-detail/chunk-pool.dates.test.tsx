@@ -207,7 +207,7 @@ describe("a step's date later than its task's deadline", () => {
     expect(saved()).toEqual([]);
     await settle();
     expect(dateOf("a")).toHaveFocus();
-    expect(line()).toMatch(/^이사의 마감일\(\d+월 \d+일\)보다 늦어서 저장하지 않았어요\.$/);
+    expect(line()).toBe("상위 프로젝트의 마감일보다 늦게 지정할 수 없어요");
     await openDate("a");
     await choose(tomorrow);
     expect(line()).toBeNull();
@@ -220,7 +220,7 @@ describe("a step's date later than its task's deadline", () => {
     await openTime("a");
     await typeHour("17");
     await endTime();
-    expect(line()).toContain("오전 9:00");
+    expect(line()).toMatch(/^상위 프로젝트의 마감일\(\d+월 \d+일 오전 9:00\)보다 늦게 지정할 수 없어요$/);
   });
 
   it.each([
@@ -249,7 +249,7 @@ describe("a step's date later than its task's deadline", () => {
     });
     await press("함께 조정");
     await settle();
-    expect(line()).toContain("이사의 마감일");
+    expect(line()).toContain("상위 프로젝트의 마감일");
     expect(toasts.showToast).not.toHaveBeenCalled();
   });
 });

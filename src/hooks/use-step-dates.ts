@@ -22,14 +22,13 @@ import type { Bit, Chunk, Node } from "@/types";
 type Parents = { task: Bit; project: Node | null };
 type Choice = StepDue & { stepId: string; mark: StepChoice };
 
-/** Why a date past the project's deadline was not saved; on the same day by the times. */
-function pastProjectLine(due: Due, project: Node, language: Language): string {
-  const { deadline, deadlineAllDay, title } = project;
-  if (deadline === null) return "";
-  const day = formatDay(deadline, Date.now(), language);
-  const isSame = due.deadline !== null && isSameDay(due.deadline, deadline);
-  const date = isSame ? renderDateTime(language, day, deadlineAllDay ? pickCopy(ITEM_WINDOW_COPY, language).allDay : formatTime(deadline, language)) : day;
-  return fill(pickCopy(TASK_WINDOW_COPY, language).pastProject, { 이름: title, name: title, 날짜: date, date });
+/** Why a date past the project's deadline was not saved; on the same day with the time that decides. */
+function pastProjectLine(due: Due, { deadline, deadlineAllDay }: Node, language: Language): string {
+  const copy = pickCopy(TASK_WINDOW_COPY, language);
+  if (deadline === null || due.deadline === null || !isSameDay(due.deadline, deadline)) return copy.pastProject;
+  const time = deadlineAllDay ? pickCopy(ITEM_WINDOW_COPY, language).allDay : formatTime(deadline, language);
+  const date = renderDateTime(language, formatDay(deadline, Date.now(), language), time);
+  return fill(copy.pastProjectTime, { 날짜: date, date });
 }
 
 /**

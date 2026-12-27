@@ -187,8 +187,9 @@ Grid-44	Grid 화면	머리글			'{이름}'을(를) {이름}(으)로 옮길까요
 할일창-66	할 일 창	읽기 글(aria)			'{이름}' 날짜 정하기	'{이름}' 날짜 정하기	Set a date for '{name}'	세션 제안	새 제안	Phase 68 Task 316				날짜 없는 단계의 달력 단추 · 초안
 할일창-67	할 일 창	읽기 글(aria)			'{이름}' 날짜 지우기	'{이름}' 날짜 지우기	Clear the date of '{name}'	세션 제안	새 제안	Phase 68 Task 316				단계 날짜의 × · 초안
 할일창-68	할 일 창	읽기 글(aria)			'{이름}' 시간 지우기	'{이름}' 시간 지우기	Clear the time of '{name}'	세션 제안	새 제안	Phase 68 Task 316				단계 시간의 × · 초안
-할일창-69	할 일 창	글			{이름}의 마감일({날짜})보다 늦어서 저장하지 않았어요.	{이름}의 마감일({날짜})보다 늦어서 저장하지 않았어요.	Not saved: it's later than {name}, due {date}.	세션 제안	새 제안	Phase 68 Task 316				프로젝트 마감일도 넘는 단계의 날짜 · 같은 날이면 시간까지 · 초안
+할일창-69	할 일 창	글			상위 프로젝트의 마감일보다 늦게 지정할 수 없어요	상위 프로젝트의 마감일보다 늦게 지정할 수 없어요	Can't be later than the parent project's due date	사용자	새 제안	Phase 68 Task 316				프로젝트 마감일도 넘는 단계의 날짜 · 이름과 날짜는 창 머리에 있음 · 확정(user, 2026-12-27, Phase 68 Task 316)
 할일창-70	할 일 창	창 글			{이름}의 날짜가 {이름}보다 늦어요.	{이름}의 날짜가 {이름}보다 늦어요.	{name} is set later than {name}.	세션 제안	새 제안	Phase 68 Task 316				단계의 마감일 질문, 할일창-1 자리 · 초안
+할일창-71	할 일 창	글			상위 프로젝트의 마감일({날짜})보다 늦게 지정할 수 없어요	상위 프로젝트의 마감일({날짜})보다 늦게 지정할 수 없어요	Can't be later than the parent project's due date ({date})	사용자	새 제안	Phase 68 Task 316				할일창-69와 같음 · 같은 날이면 시간까지 · 확정(user, 2026-12-27, Phase 68 Task 316)
 메뉴-1	메뉴 · 확인 창	글	mid	보통	보통	보통		제안	시험 번역	시험 번역 ko-ui.ts		52	http://localhost:5200/#/menu/default/node-point	
 메뉴-2	메뉴 · 확인 창	단추	Empty Trash	휴지통 비우기	휴지통 비우기	휴지통 비우기		제안	시험 번역	시험 번역 ko-ui.ts		12	http://localhost:5200/#/menu/default/trash-point	
 메뉴-3	메뉴 · 확인 창	꼬리표	Node · 3 items · from 콘텐츠	프로젝트 · {n}개 · 출처 {이름}	프로젝트 · {n}개 · {이름}에서	프로젝트 · 항목 {n}개 · 위치 {이름}		되물음	시험 번역	이름 바꾸기 층(rename.ts)		12	http://localhost:5200/#/menu/default/trash-point	되물음 답 "프로젝트 · 항목 3개 · 위치 홈"(사용자 메뉴-3 "상위 {이름}"을 대신함) · "출처"는 딱딱함 — "있던 곳"(휴지통 화면 v2)과 맞추려면 "있던 곳 {이름}" 예: 프로젝트 · 3개 · 출처 콘텐츠 · 프로젝트 · 5개 · 출처 콘텐츠
