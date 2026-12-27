@@ -1928,7 +1928,7 @@ create and edit windows before and after; the comparison tool on the 3 compariso
 
 **Commit message:** `feat(task-window): a date on each step, and one question about a later deadline`.
 
-### Task 322: [ ] The project's chip above a task's title, and its deadline
+### Task 322: [x] The project's chip above a task's title, and its deadline
 
 Its number was once kept for a colour on the Grid's cards, which the user declined (Task 321); nothing of that is in it.
 
@@ -2498,7 +2498,7 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** bundle 5: Phase 68 (Task 322, app lane), and beside it Phase 69 (Task 319, db lane); Phases 66 and 67, which they waited for, closed on 2026-12-26. After Phase 68 comes PROMOTION_MAP phase 6 (sidebar, Favorites and Appearance), planned by its own `/craft-docs`. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
+- **Next planned implementation phase/task:** bundle 5: Phase 68 (Task 317, app lane), and beside it Phase 69 (Task 319, db lane); Phases 66 and 67, which they waited for, closed on 2026-12-26. After Phase 68 comes PROMOTION_MAP phase 6 (sidebar, Favorites and Appearance), planned by its own `/craft-docs`. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
 - **Next unallocated numbers:** Phase 70 / Task 323. Phases 42–69 and
   Tasks 213–322 are allocated (Phase 59 and Task 276 conditional, not
   created; Task 273 removed);

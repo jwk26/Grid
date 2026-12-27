@@ -70,7 +70,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Question to the user: the second review of the fixes still has a fix-now item, so `/run-task` stops here. Recommended: fix MI-2 and MI-3 and have those lines reviewed once more. Trade-off: one more round of about the last one's length, against a known fault that shows only on a slow connection.
 - Decision: MI-2 and MI-3 are fixed now, with a third review of those lines (user, 2026-12-27).
 - MI-2, MI-3: fixed; the third review confirmed both. Its one fix-now item was a line added beside them (a delete without an answer), which went out again: the code is as reviewed before.
-- MI-4 [Promoted to Execution Plan, Task 322]: when a step's delete loses its answer, the toast says that the step is still there though it can be gone, and a typed over-long title of that step gets a second, untrue toast (low) — cause: `deleteChunk` in `supabase-store.ts` gives no verdict after the read, as `promoteBitToNode` does — fix: proposed for a later task that works in the store, since this one does not.
+- MI-4 [Closed, Task 322]: when a step's delete loses its answer, the toast says that the step is still there though it can be gone, and a typed over-long title of that step gets a second, untrue toast (low) — cause: `deleteChunk` in `supabase-store.ts` gives no verdict after the read, as `promoteBitToNode` does — fix: proposed for a later task that works in the store, since this one does not.
 - Review (advisory, 2026-12-27, Finish): approve with changes. Apply: MI-4 is fixed in Task 317, not in an unnamed later task; before the acceptance, 열기 on a toast and the window's motion under reduced motion are checked in the browser, since neither was (the Checkpoint's "every way in and out" says more than was run); the board comparison's server (port 8278) is stopped after the user's look. Not applied: none.
 - Decision: MI-4 is fixed in Task 317, which edits `supabase-store.ts` already: `deleteChunk` gets its own verdict after the read, as `promoteBitToNode` has, and `handleDelete` follows it (user, 2026-12-27).
 - Decision: the English of 할일창-5 ("The parent project's due date. Pick a later one and you'll be asked whether to adjust it too.") and of 할일창-14 ("↵ Add") is settled as written (user, 2026-12-27).
@@ -201,9 +201,9 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 322 — The project's chip above a task's title, and its deadline
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 322 acceptance. The prepared window (1920×960, no forced state): http://localhost:3100/grid/f26f0d6e-2b25-4a2d-b936-7e4ae58e68c3?bit=c1f78110-7252-4851-9561-d1cdc3e887f9, 홈페이지 문구 쓰기 of 사이트 개편
-- Open: MI-4 (fixed in stage 1, closed by the user)
+- Status: Accepted (user, 2026-12-27)
+- Next: `/run-task 317` in a new session
+- Open: none
 
 ### Log
 - Decision: the plan entry and the changed documents, with two points proposed by the sessions: the refused line names the project's date when the head does not show it, and 마감 follows only a date (user, 2026-12-27). Reflected in `30172293`.
@@ -228,6 +228,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Decision: the third look, text alone; no count of days and no coloured box, always the day as "프로젝트 마감 1월 10일"; the project's chip with its name stays (user, 2026-12-27, seen on 2 readings × 4 states). It takes back "D-7 from seven days before". So the provider of the mark and the second form of the refused line from stage 1 are gone; the line still goes when a deadline makes room (go-ahead).
 - Decision: stage 2 and its documents are accepted; MI-5 is deferred to the Trash and Archive screens (user, 2026-12-27).
 - Review (Finish): nothing to fix now. Taken: the tooltip opens over the chip's icon too, the pointer, the catalog, the records.
+- Decision: Task 322 is accepted, and MI-4 is closed with it (user, 2026-12-27).
 
 ### Checkpoint
 - Changed: the project's chip above a task's title (`src/components/shared/project-chip.tsx`, `parent-line.tsx`) and its deadline as the day in words; a refused step date's line goes when a deadline makes room (`use-step-dates.ts`); a step's delete with a lost answer (`supabase-store.ts`, `step-queue.ts`, `chunk-pool.tsx`, `chunk-item.tsx`); tokens, copy, catalog, SPEC, DESIGN_TOKENS, PLANNING_STANDARD, both DECISION files, the map.
