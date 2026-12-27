@@ -149,7 +149,7 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 
 ### Current state
 - Status: Accepted (user, 2026-12-27)
-- Next: `/run-task 322`
+- Next: none; Task 322 is next
 - Open: none
 
 ### Log
@@ -197,3 +197,27 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Not checked: "The path's date window: I found no button for it at 1024px, so I did not test it"; "a change made in a second tab did not reach the first within 2 s, so a step deleted or dated elsewhere under an open window rests on the unit tests"; "Touch presses, and a row moving under a real press in the browser".
 - Lesson: a fix that gives the focus back took it from a field in the same row → test every focus rule with the user typing in the nearest field, not only a far one. A scripted mutation that replaces text twice breaks the code beside it → restore from a copy, never by a second replace.
 - Review: the findings and what became of them are in the Log.
+
+## Task 322 — The project's chip above a task's title, and its deadline mark
+
+### Current state
+- Status: In Progress
+- Next: stage 1 (the mark, the refused line, a step's delete), failing tests first
+- Open: none; MI-4 of Task 315 is fixed here
+
+### Log
+- Decision: the plan entry and the changed documents, with two points proposed by the sessions: the refused line names the project's date when the head does not show it, and 마감 follows only a date (user, 2026-12-27). Reflected in `30172293`.
+- Work plan:
+  - **The mark** (new `src/hooks/use-parent-due.ts`): its text, whether it is a date, its urgency and the project's date, from `getProjectCardContent()`, the counts and `useNow()`. A provider in the open window, around the loading branch too, works it out once; `parent-line.tsx` and `chunk-pool.tsx` read it. 마감 follows a date only.
+  - **The refused line** (`use-step-dates.ts`): it keeps the refused date, not a sentence, and is drawn while `judgeStep()` still refuses that date by the task's and the project's deadlines as they are then; hidden, not dropped, until the next choice. After a server refusal it is judged by the parents that were read, until the window has them, as `read` in `use-deadline-question.ts`.
+  - **A step's delete** (`supabase-store.ts`, `chunk-pool.tsx`, `chunk-item.tsx`, `step-queue.ts`): `isKept` = the row is gone. The answer is gone, there or unknown (an ignored press answers nothing). Unknown: no toast, the row usable, its typed over-long title quiet until it is typed in again. After it only a verdict ends that: a press that was never sent answers unknown too, offline with the offline toast alone; the task's `stepQueue` remembers it. `not_found` (`handleDelete`) is gone; the row goes with the store's refetch, and a step still there after it is unmarked.
+  - **The chip** (new `src/components/shared/project-chip.tsx`): icon and colour as props, the name as its child, so that this window gives the name with its tooltip and the Calendar one without. `parts.css` (the rules that cut the name move with it), `--project-chip-*` in `globals.css`, a specimen on the catalog's icons page.
+  - **Stages.**
+    1. Mark, refused line, delete; failing tests first; `expert`, high (it deletes). User looks at or decides: none.
+    2. Chip, catalog, and the look of the mark: 2 or 3 looks × 8 states, taken from the real window, one sheet for each look = 16 or 24 pictures on one local page. User looks at or decides: the look of the mark, and whether D-7 reads as the project's.
+    3. The chosen look, tokens, copy notes, comments, DESIGN_TOKENS, SPEC, the map if its label moves, 1 comparison. User looks at or decides, at Finish: the real window.
+  - **SPEC's words that change with this go-ahead:** the refused line goes also when a deadline moved so that its date would be accepted (today "until the next choice").
+  - **Verify:** the plan's list. Tests through `BitDetailPopup`, not the list alone: D-7 with the date in the line, the counts and midnight while it stands, another task. The line: the task's date cleared, the project's moved away and back, news after the refusal. The store with a real time limit: gone, there, a failed read, a late answer. A second press while the first is open, offline, after the window was closed and opened; a dated step placed after an unknown delete. In the browser: whether the mark's first words change (if seen, it waits for the counts), a forced unknown delete, contrast of the eight chips, the cut name at 1024×640, forced colours. Each guard taken away once. Full gate; `expert`, high, at Finish. The hold file is looked for before, and taken during, each use of the local database.
+  - **Learnings:** React Patterns, CSS / Tailwind, Visual Verification, Accessibility, Testing.
+- Review (work plan): 3 fix now, all taken into the plan (a line that ignored the task's own deadline and could be lost; a second press that overturned an unknown delete; tests that would pass without the provider), and the notes. Left (low): after an unknown delete an over-long title that is not typed in again goes without a word when the window closes; a dragged order and a dated step's place wait for the verdict, up to 30 seconds.
+- Decision: go-ahead on the work plan, with SPEC's changed sentence about when the refused line goes (user, 2026-12-27).
