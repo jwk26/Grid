@@ -77,6 +77,7 @@ import {
   getTriageRemoveDropId,
   type TriageDropData,
 } from "@/lib/grid-dnd";
+import { ADD_BUTTON } from "@/lib/grid-stop";
 import { INBOX_TRIAGE_COPY } from "@/lib/copy/inbox-triage";
 import {
   type StageCandidateCommand,
@@ -1202,7 +1203,7 @@ function archiveHandoffFocusSelector(kind: ArchiveHandoffFocusKind): string {
     ? '[data-testid="selected-scratch-context"]'
     : kind === "search-empty"
       ? '[data-archive-handoff-focus="search-empty"]'
-      : 'button[aria-label="Add item"]';
+      : ADD_BUTTON;
 }
 
 /**

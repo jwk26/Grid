@@ -5,6 +5,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BackupButton } from "@/components/layout/backup-button";
 import type { UseBackup } from "@/hooks/use-backup";
 import type { DerivedBackup } from "@/lib/backup/backup-slot";
+import { useLocaleStore } from "@/stores/locale-store";
+
+// The names in English here; both languages are in sidebar-names.test.tsx.
+useLocaleStore.setState({ language: "en" });
 
 function backup(derived: Partial<DerivedBackup> = {}, dialog: Partial<UseBackup["dialog"]> = {}): UseBackup {
   return {
@@ -23,12 +27,10 @@ function backup(derived: Partial<DerivedBackup> = {}, dialog: Partial<UseBackup[
 afterEach(cleanup);
 
 describe("BackupButton", () => {
-  it("is named Backup, with the same classes as the account button's neighbours and no dot when backed up", () => {
+  it("is named Backup, with no dot when backed up", () => {
     render(<BackupButton variant="account" backup={backup()} />);
     const button = screen.getByRole("button", { name: "Backup" });
     expect(button).toHaveAttribute("data-app-role", "backup-button");
-    expect(button).toHaveAttribute("title", "Backup");
-    expect(button.className).toContain("h-10 w-10");
     expect(document.querySelector('[data-app-role="backup-dot"]')).toBeNull();
     expect(button).not.toHaveAttribute("data-backup-motion");
   });

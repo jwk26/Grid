@@ -3,6 +3,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Node, UrgencyLevel } from "@/types";
+import { useLocaleStore } from "@/stores/locale-store";
+
+// The names in English here; both languages are in sidebar-names.test.tsx.
+useLocaleStore.setState({ language: "en" });
 
 const pushMock = vi.hoisted(() => vi.fn());
 const usePathnameMock = vi.hoisted(() => vi.fn());
@@ -97,7 +101,7 @@ vi.mock("motion/react", async () => {
 vi.mock("@/components/layout/theme-toggle", () => ({
   ThemeToggle: ({ className }: { className?: string }) => (
     <button className={className} type="button">
-      Theme
+      Dark switch
     </button>
   ),
 }));
@@ -239,7 +243,7 @@ describe("Sidebar", () => {
   ] as const)("draws the Calendar's dot at %s", (level, colour) => {
     urgencyMock.level = level;
     render(<Sidebar />);
-    const dot = screen.getByRole("button", { name: "Calendar" }).parentElement!.querySelector("span[aria-hidden]");
+    const dot = screen.getByRole("button", { name: "Calendar" }).querySelector("[data-slot=calendar-dot]");
     urgencyMock.level = null;
     if (colour === null) return expect(dot).toBeNull();
     expect([...dot!.classList].filter((name) => name.startsWith("bg-"))).toEqual([colour]);
@@ -253,7 +257,7 @@ describe("Sidebar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Home" }));
     expect(pushMock).toHaveBeenCalledWith("/");
 
-    fireEvent.click(screen.getByRole("button", { name: "Add item" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
 
     expect(screen.getByRole("button", { name: "Node" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Bit" })).toBeInTheDocument();
@@ -261,20 +265,6 @@ describe("Sidebar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Node" }));
 
     expect(screen.queryByRole("button", { name: "Node" })).not.toBeInTheDocument();
-  });
-
-  it("puts Home first, then the account icon, then Add item, on every route", () => {
-    for (const path of ["/", "/grid/some-regular-node", "/trash", "/calendar/weekly"]) {
-      usePathnameMock.mockReturnValue(path);
-      const { unmount } = render(<Sidebar />);
-      const home = screen.getByRole("button", { name: "Home" });
-      const account = screen.getByLabelText("Account");
-      const add = screen.getByRole("button", { name: "Add item" });
-      expect(home.compareDocumentPosition(account) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(account.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(home.closest("aside")?.querySelector("button")).toBe(home);
-      unmount();
-    }
   });
 
   it("gives up a way out that waits, when the page on screen is pressed", () => {
@@ -294,29 +284,6 @@ describe("Sidebar", () => {
     usePathnameMock.mockReturnValue("/trash");
     render(<Sidebar />);
     expect(screen.getByRole("button", { name: "Home" })).not.toHaveAttribute("aria-current");
-  });
-
-  it("puts the account icon above Add item, named Account", () => {
-    usePathnameMock.mockReturnValue("/");
-
-    render(<Sidebar />);
-
-    const account = screen.getByLabelText("Account");
-    const add = screen.getByRole("button", { name: "Add item" });
-    expect(account.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(account).toHaveAttribute("data-app-role", "account-button");
-  });
-
-  it("orders Home, account icon, Backup, Add item", () => {
-    usePathnameMock.mockReturnValue("/calendar/weekly");
-
-    render(<Sidebar />);
-
-    const names = ["Home", "Account", "Backup", "Add item"].map((name) => screen.getByRole("button", { name }));
-    for (let i = 0; i < names.length - 1; i += 1) {
-      expect(names[i].compareDocumentPosition(names[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    }
-    expect(names[2]).toHaveAttribute("data-app-role", "backup-button");
   });
 
   it("shows Home button on system node routes and navigates to root on click", () => {
@@ -381,7 +348,7 @@ describe("Sidebar", () => {
 
     render(<Sidebar onNodeCreate={onNodeCreate} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Add item" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
     fireEvent.click(screen.getByRole("button", { name: "Node" }));
 
     expect(onNodeCreate).toHaveBeenCalledOnce();
@@ -394,7 +361,7 @@ describe("Sidebar", () => {
 
     render(<Sidebar onBitCreate={onBitCreate} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Add item" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
     fireEvent.click(screen.getByRole("button", { name: "Bit" }));
 
     expect(onBitCreate).toHaveBeenCalledOnce();
@@ -404,10 +371,11 @@ describe("Sidebar", () => {
   it("marks the grid add button active when requested", () => {
     render(<Sidebar isAddActive={true} onAddClick={vi.fn()} />);
 
-    expect(screen.getByRole("button", { name: "Add item" })).toHaveClass(
-      "bg-accent",
-      "text-foreground",
-    );
+    const add = screen.getByRole("button", { name: "Add" });
+    expect(add).toHaveAttribute("data-pressed");
+    expect(add).toHaveAttribute("aria-expanded", "true");
+    // Open is not the page in view.
+    expect(add).not.toHaveAttribute("aria-current");
   });
 
   it("closes chooser without error when Node clicked and onNodeCreate is absent", () => {
@@ -415,7 +383,7 @@ describe("Sidebar", () => {
 
     render(<Sidebar />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Add item" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
     fireEvent.click(screen.getByRole("button", { name: "Node" }));
 
     expect(screen.queryByRole("button", { name: "Node" })).not.toBeInTheDocument();
@@ -431,10 +399,10 @@ describe("Sidebar", () => {
     const onAddClick = vi.fn();
     render(<Sidebar onAddClick={onAddClick} addDisabledReason="Adding restricted on this page" />);
 
-    const add = screen.getByRole("button", { name: "Add item" });
+    const add = screen.getByRole("button", { name: "Add" });
 
     expect(add).toBeDisabled();
-    expect(add).toHaveClass("opacity-40");
+    expect(add).toHaveAttribute("data-dim");
     expect(add).not.toHaveAttribute("title");
     expect(add.parentElement).toHaveAttribute("title", "Adding restricted on this page");
 
@@ -444,7 +412,7 @@ describe("Sidebar", () => {
 
   it("keeps the + enabled without a reason", () => {
     render(<Sidebar onAddClick={() => undefined} />);
-    expect(screen.getByRole("button", { name: "Add item" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Add" })).toBeEnabled();
   });
 
   it("shows the Trash target in the launcher button's place while a card is dragged, but not for a built-in card", () => {
@@ -471,49 +439,10 @@ describe("Sidebar", () => {
 
   it("opens the + surface once under a held key", () => {
     render(<Sidebar onAddClick={vi.fn()} />);
-    const button = screen.getByRole("button", { name: "Add item" });
+    const button = screen.getByRole("button", { name: "Add" });
     fireEvent.keyDown(button, { key: "Enter" });
     expect(fireEvent.keyDown(button, { key: "Enter", repeat: true })).toBe(false);
     fireEvent.keyUp(button, { key: "Enter" });
-  });
-
-  it("gives a built-in entry the same button as the other entries, whatever hiddenFromGrid says", () => {
-    const inbox = createNode({
-      id: "inbox-node",
-      title: "Inbox",
-      systemRole: "inbox",
-      hiddenFromGrid: false,
-    });
-    const archive = createNode({
-      id: "archive-node",
-      title: "Archive View",
-      systemRole: "archive_view",
-      hiddenFromGrid: true,
-    });
-    useInboxMock.mockReturnValue({
-      inboxNodeId: inbox.id,
-      createScratchBit: vi.fn(),
-      scratchCount: 0,
-      systemNodes: [inbox, archive],
-    });
-
-    const look = (name: string) => screen.getByRole("button", { name }).className;
-    render(<Sidebar />);
-    expect(look("Inbox")).toBe(look("Trash"));
-    expect(look("Archive View")).toBe(look("Trash"));
-    expect(document.querySelector(".border-dashed")).toBeNull();
-
-    // The current page's entry too.
-    cleanup();
-    usePathnameMock.mockReturnValue("/trash");
-    render(<Sidebar />);
-    const currentLook = look("Trash");
-    for (const [node, name] of [[inbox, "Inbox"], [archive, "Archive View"]] as const) {
-      cleanup();
-      usePathnameMock.mockReturnValue(`/grid/${node.id}`);
-      render(<Sidebar />);
-      expect(look(name)).toBe(currentLook);
-    }
   });
 
   it.each([
@@ -553,12 +482,12 @@ describe("Sidebar", () => {
   describe("ColorThemeToggle in sidebar", () => {
     it("renders the color theme trigger button", () => {
       render(<Sidebar />);
-      expect(screen.getByRole("button", { name: "Change color theme" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Theme" })).toBeInTheDocument();
     });
 
     it("offers only the Grid theme when trigger is clicked", () => {
       render(<Sidebar />);
-      fireEvent.click(screen.getByRole("button", { name: "Change color theme" }));
+      fireEvent.click(screen.getByRole("button", { name: "Theme" }));
       expect(screen.getByRole("button", { name: "Grid" })).toBeInTheDocument();
       for (const hidden of [/GridDO/, /Ink/, /New Morphism/, /3D Clay/, /Retro Mac/]) {
         expect(screen.queryByRole("button", { name: hidden })).not.toBeInTheDocument();
@@ -567,14 +496,14 @@ describe("Sidebar", () => {
 
     it("calls setColorTheme with griddo when the Grid row is clicked", () => {
       render(<Sidebar />);
-      fireEvent.click(screen.getByRole("button", { name: "Change color theme" }));
+      fireEvent.click(screen.getByRole("button", { name: "Theme" }));
       fireEvent.click(screen.getByRole("button", { name: "Grid" }));
       expect(setColorThemeMock).toHaveBeenCalledWith("griddo");
     });
 
     it("closes the popover after a theme row is clicked", () => {
       render(<Sidebar />);
-      fireEvent.click(screen.getByRole("button", { name: "Change color theme" }));
+      fireEvent.click(screen.getByRole("button", { name: "Theme" }));
       expect(screen.getByRole("button", { name: "Grid" })).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "Grid" }));
       expect(screen.queryByRole("button", { name: "Grid" })).not.toBeInTheDocument();
@@ -582,14 +511,14 @@ describe("Sidebar", () => {
 
     it("marks the currently active theme row with bg-accent", () => {
       render(<Sidebar />);
-      fireEvent.click(screen.getByRole("button", { name: "Change color theme" }));
+      fireEvent.click(screen.getByRole("button", { name: "Theme" }));
       const gridRow = screen.getByRole("button", { name: "Grid" });
       expect(gridRow).toHaveClass("bg-accent");
     });
 
     it("marks the currently active theme row with aria-pressed true", () => {
       render(<Sidebar />);
-      fireEvent.click(screen.getByRole("button", { name: "Change color theme" }));
+      fireEvent.click(screen.getByRole("button", { name: "Theme" }));
       const gridRow = screen.getByRole("button", { name: "Grid" });
       expect(gridRow).toHaveAttribute("aria-pressed", "true");
     });
@@ -602,13 +531,13 @@ describe("Sidebar", () => {
 
     it("does not render the dark switch while the app is light only", () => {
       render(<Sidebar />);
-      // "Theme" is the name the ThemeToggle mock above renders.
-      expect(screen.queryByRole("button", { name: "Theme" })).not.toBeInTheDocument();
+      // "Dark switch" is the name the ThemeToggle mock above renders.
+      expect(screen.queryByRole("button", { name: "Dark switch" })).not.toBeInTheDocument();
     });
 
     it("moves focus to the selected theme row when the popover opens", async () => {
       render(<Sidebar />);
-      fireEvent.click(screen.getByRole("button", { name: "Change color theme" }));
+      fireEvent.click(screen.getByRole("button", { name: "Theme" }));
       const gridRow = screen.getByRole("button", { name: "Grid" });
       await waitFor(() => expect(gridRow).toHaveFocus());
     });

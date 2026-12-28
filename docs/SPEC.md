@@ -451,7 +451,7 @@ proposals"). Until a task lands, the code keeps today's behavior.
 
 - **Structure:** Full-width 18x9 grid occupying the main content area. Fixed icon-rail sidebar (always visible, `w-12`; from Phase 70 by the window's size). The breadcrumb is not revealed on L0; the sidebar Home button shows the current page ([Breadcrumb reveal and Home button](#breadcrumb-reveal-and-home-button); until Phase 50 a fixed breadcrumb shows the "Home" root-only state).
 - **Content:** Nodes only. No Bits at Level 0.
-- **Sidebar:** From Phase 70: [Sidebar](#sidebar-from-phase-70). Until then a permanent narrow icon rail, always visible, identical across all levels. Icons: Home (top-most, on every route; feedback F21, Phase 50), account icon (right below Home, S23; [Account icon and modal](#account-icon-and-modal-sidebar-not-a-route)), from Phase 52 `Backup` (right below the account icon; [Account backup](#account-backup)), + (add), Search (from Phase 61 the launcher, in the same place with the same icon), Calendar (top); Trash, dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle (bottom). Phase 47 adds the account icon and Phase 50 the every-route Home button; whichever lands second keeps the order Home, account icon, `+` (F33). Until Phase 50, Home shows only on Calendar and system-Node routes, as today. No fold/unfold mechanism.
+- **Sidebar:** [Sidebar](#sidebar-from-phase-70). Until Phase 70 a permanent narrow icon rail, always visible, identical across all levels. Icons: Home (top-most, on every route; feedback F21, Phase 50), account icon (right below Home, S23; [Account icon and modal](#account-icon-and-modal-sidebar-not-a-route)), from Phase 52 `Backup` (right below the account icon; [Account backup](#account-backup)), + (add), Search (from Phase 61 the launcher, in the same place with the same icon), Calendar (top); Trash, dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle (bottom). Phase 47 adds the account icon and Phase 50 the every-route Home button; whichever lands second keeps the order Home, account icon, `+` (F33). Until Phase 50, Home shows only on Calendar and system-Node routes, as today. No fold/unfold mechanism.
 - **Empty Home:** a Home with no Node is an empty Grid (user, 2026-12-24). The first-visit guide phase brings the guide.
 - **Interactions:** Click Node → navigate to `/grid/[nodeId]`. Dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle, the launcher, the item menus and the Grid keyboard ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)), quick add on an empty cell ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)). DnD enabled.
 - **Visual:** Level 0 background color (`--grid-bg-l0`). Standard grid line density. No depth effects at Level 0.
@@ -806,7 +806,7 @@ their layout and their own rules ([Grid Explorer](#grid-explorer-and-dedicated-s
 stay until that page's phase, as do its staging cards. From Phase 67 the Grid, its cells and
 its cards speak the device language, names for assistive technology included: they are drawn
 only once the account has been read, so no server-rendered Korean comes first. The path keeps
-English until its phase, the sidebar until Phase 70.
+English until its phase; the sidebar speaks the device's language from Phase 70.
 
 ### Quick add on an empty cell (from Phase 61)
 
@@ -1067,10 +1067,9 @@ Real-use DECISION R1, R3, P5, "Sidebar zone B" and "Visual stage bundle 6"; mock
 "Sidebar, Appearance and built-in cards, bundle 3", "Small windows" and "Built-in Nodes in the
 sidebar only"; Korean-first DECISION "One sidebar on every screen". Looks: DESIGN_TOKENS [Visual
 Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57), "Parts (Phase 70)". One
-rail, the same on every page that has it; it does not fold. Until Phase 70 it is the rail that
-[Route: `/`](#route--level-0-grid) describes.
+rail, the same on every page that has it; it does not fold.
 
-**Its three zones**, a line between them, their names never shown:
+**Its three zones**, a line between A and B and the free space before C, their names never shown (user, 2026-12-29):
 
 | Zone | Entries, from the top |
 |---|---|
@@ -1106,7 +1105,7 @@ The Backup button is gone: backup opens from the account window
   above; after the drawer's last row the last Favorite shown; and when the page changes with it, the page has it. `Enter` does what a click does, once for a held key.
 - **Menus.** The three built-in entries open a menu with Open alone, the Calendar too (user,
   2026-12-26), and a Favorite the project's menu, as [Opening](#item-menus-and-grid-keyboard-from-phase-60)
-  says. A menu, the drawer, the chooser and the `+` menu close when the page changes under them,
+  says. Elsewhere on the rail a right-click opens nothing, the browser's menu neither (user, 2026-12-29). A menu, the drawer, the chooser and the `+` menu close when the page changes under them,
   by a step back in the history too (Phase 60 mi-40).
 - **The marks.** 아이디어 carries the number of ideas (all of them until the 아이디어 phase tells the
   finished ones): none at 0, a warm colour from 8, red from 15, "99+" from 100. 캘린더 carries
@@ -3840,7 +3839,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `public/licenses/` *(Phase 57)* | SIL OFL texts of the shipped fonts (Pretendard, Hanken Grotesk) |
 | `scripts/visual-compare/`, `scripts/dev-fixtures/board-data.js` *(Phase 57, development only)* | The board comparison tool and the board-data fixture (PLANNING_STANDARD §5.4); never part of the app bundle |
 | `src/components/layout/home-button.tsx`, `src/hooks/use-breadcrumb-reveal.ts` *(Phase 50)* | Sidebar Home button and the breadcrumb reveal state: triggers, hiding, `Esc`, drag (F21–F25) |
-| `src/components/layout/sidebar-icon-button.tsx` *(Phase 50)* | The sidebar rail's shared icon button, which `home-button.tsx` and the rail entries use |
+| `src/components/layout/sidebar.tsx`, `sidebar-rail.tsx`, `sidebar-entry.tsx`, `sidebar-page-entry.tsx`, `calendar-add-button.tsx` *(Phase 70)* | The rail: its data and the way out that the Ideas page may ask about; its three zones as drawn; its one entry with the balloon; a built-in entry with its menu; the Calendar's own `+` until Task 326 |
 | `src/hooks/use-document-title.ts` *(Phase 50)* | Sets each page's tab title ([Feedback copy](#feedback-copy)) |
 | `src/components/grid/newly-undo-slot.tsx` *(Phase 50)* | The Newly Undo button as the status slot, for Node and Bit cards and the replacement-search results (F07, F09) |
 | `src/components/layout/screen-block.tsx` *(Phase 51)* | The app frame's title, reason and actions block (`data-app-role` `app-frame-title`, `app-frame-reason`, `app-frame-action`), shared by `app-frame.tsx` and `grid-unavailable.tsx`; no focus rule (ST18) |

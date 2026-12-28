@@ -560,7 +560,6 @@ function InlineEditor({
         // A presentation toggle (theme, language): moving focus to it keeps the draft open and unsaved (AD17).
         nextTarget.closest("[data-presentation-toggle]") !== null ||
         nextTarget.getAttribute("aria-label") === "Toggle theme" ||
-        nextTarget.getAttribute("aria-label") === "Change color theme" ||
         (nextTarget.matches('button[aria-pressed]') &&
           nextTarget.closest('[role="dialog"]') !== null))
     ) {

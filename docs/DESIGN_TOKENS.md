@@ -401,7 +401,7 @@ nothing is guessed ahead of the measurement.
 - **The Grid's ground:** lines between cells that touch, a small cross where they meet, and
   the Default frame's padding (mockup DECISION "Frame"), in place of today's cells with a
   gap and a border each (`--grid-gap`, `--grid-inset`; probe `grid/home`). The quick-add
-  field, the focus ring and the open cell sit on the same lines. The sidebar keeps today's
+  field, the focus ring and the open cell sit on the same lines. The sidebar kept its former
   width until Phase 70.
 - **The deadline mark:** `data-part="due"` with `data-urgency` `near`, `soon` or `overdue`,
   none for a plain date; a pill when it has one (probes `grid/home`, `grid/project`). A
@@ -479,13 +479,13 @@ that the user chose (2026-12-25): `grid-final-board@e77e248`, branch `proposals/
 "proposal" below. As before, the task that builds each part measures its values on the named scenes and
 writes them as rows of the token table below; nothing is guessed ahead of the measurement.
 - **The rail:** `data-part="sidebar"`, its zones `data-sidebar-zone` `a`, `b` and `c` with a line
-  between them, every entry `data-sidebar-key` with a fixed key of its own (`home`, `add`, `launcher`,
+  between A and B, every entry `data-sidebar-key` with a fixed key of its own (`home`, `add`, `launcher`,
   `inbox`, `calendar`, `archive`, `favorite`, `drawer`, `slot`, `trash`, `theme`, `account`, later `guide`).
   The comparison map pairs by these keys and by no name (Phase 57 mi-1). Its width, its buttons and
   its icons come in the three steps of the mockup DECISION "Small windows" (`--sidebar-width` 68, 56 and
   48px; buttons 44, 38, 36; icons 20, 18, 16), the height's steps in the same place, and everything
   beside the rail reads `--sidebar-width` (probes `sidebar/cur-home`, `focus-key`, `full-8`).
-- **The current place:** the lime disc with the ink edge, the same for every entry
+- **The current place:** the lime disc without an edge (user, 2026-12-29; the board has the ink edge), the same for every entry
   (`aria-current="page"`; probes `sidebar/cur-home`, `cur-inbox`, `cur-calendar`, `cur-trash`,
   `fav-current`); inside a Favorite's project the ink edge alone (`data-inside`; probe `fav-sub`).
 - **The name balloon** is the tooltip part at the entry's right, the launcher's with its key (probes `sidebar/name-tip`, `fav-long`).
@@ -565,6 +565,9 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--popover`, `--popover-foreground` | Menu and popover surface | `#ffffff`, `#1d1d1b` | inv. 5 | |
 | `--accent`, `--accent-foreground` | Neutral hover surface (token rule 1) | `#eceae3`, `#1d1d1b` | inv. 5 hovered row | |
 | `--muted`, `--secondary` | Muted fill; subtle surface (one value, as before) | `#eceae3` | inv. 5 | |
+| `--sidebar-width`, `--sidebar-button-by-width`, `--sidebar-icon-size`, `--sidebar-line-width` | The rail's width, which everything beside it reads; its button by the width; icon; line between zones A and B | 68px, 44px, 20px, 24px; under 1440 56, 38, 18, 20; under 1152 48, 36, 16, 18 | probes `sidebar/cur-home`, `grid/home` at 1024 (Task 324) | |
+| `--sidebar-button-by-height`, `--sidebar-gap`, `--sidebar-padding`, `--sidebar-line-margin` | Its button by the height, of the two the smaller counts (`--sidebar-button-size`); space between entries, at the ends, around the line | 44px, 6px, 14px, 6px; under 760 38, 3, 10, 3; under 700 the button 36 | the same (Task 324) | |
+| `--sidebar-button-radius` | A disc | 50% | probe `sidebar/cur-home` (Task 324) | The page in view: `--selection-bg` without an edge (user, 2026-12-29); an open list or window: `--well-bg` with the selection edge; the pointer: `--well-bg` |
 | `--tooltip-bg`, `--tooltip-fg` | Tooltip | `#1d1d1b`, `#ffffff` | inv. 12; probe `calendar/week` | |
 | `--veil-bg`, `--veil-opacity`, `--veil-blur` | Veil behind windows and sheets | `#f4f3ee`, 0.72, 3px | `DP-VIS-01` 7 | |
 | `--alert-veil-bg`, `--alert-veil-opacity` | Veil behind a confirm (no blur) | `#1d1d1b`, 0.32 | probe `trash/empty-dlg`, `ideas/trash-confirm`, `grid/home-qa-ask-esc` (Task 281) | |
@@ -730,7 +733,7 @@ owner phase writes its values here.
 | Toast place | top-left of the working area / bottom-centre notice window | retro-mac | `--toast-place`: Default `top-left` (Task 285), read by `use-theme-setting.ts` when the theme changes; a missing or unknown value is Default's. retro-mac's value in its skin phase |
 | Project icon set | the theme's own drawings / Lucide's icons in the theme's strokes / its own pixel drawings | Ink, neumorphism, claymorphism (Lucide), retro-mac (pixel) | `--project-icon-set`: Default `drawn` (Task 301), read by `use-theme-setting.ts` once for every icon and again when the theme changes; a missing or unknown value is Default's. Each skin phase writes its theme's |
 | Path presentation | breadcrumb bar / stack of parent windows whose title bars take breadcrumb drops | retro-mac | the breadcrumb (state screens) phase; retro-mac's value in its skin phase |
-| Navigation shell | icon rail / labelled sidebar / desktop with a menu bar | Ink, retro-mac | Phase 70 declares Default's value, icon rail; the first theme that differs adds what reads it. retro-mac's menu bar needs the read-only one-component-tree check before its skin phase is planned |
+| Navigation shell | icon rail / labelled sidebar / desktop with a menu bar | Ink, retro-mac | `--navigation-shell`: Default `icon-rail` (Task 324), which nothing reads yet; the first theme that differs adds what reads it. retro-mac's menu bar needs the read-only one-component-tree check before its skin phase is planned |
 | Favorites overflow | drawer / folder | retro-mac | Phase 70 declares Default's value, drawer; retro-mac's value, and what reads it, in its skin phase |
 | Guide pointing | rail button or desktop icon; Favorites slot or folder; breadcrumb or parent title bar; tip name balloon shown or not; guide veil dims, fogs or none | retro-mac, neumorphism, claymorphism | the first-visit guide phase |
 | Pointer response | hover shown / none | retro-mac | the phase that first builds a shared hover state |
@@ -883,7 +886,7 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     --grid-bg-l3: 48.8 21.6% 85.5%;       /* #e2dfd2 — deepest */
 
     /* Layout Dimensions */
-    --sidebar-width: 3rem;                 /* 48px — fixed icon rail (Phase 9: was 14rem foldable; the code still has 14rem, which nothing reads until Phase 70); from Phase 70 68, 56 or 48px by the window's width */
+    --sidebar-width: 68px;                 /* the rail; 56px under 1440, 48px under 1152 (Phase 70, token table) */
     --breadcrumb-height: 3rem;             /* 48px */
     --bit-detail-max-width: 40rem;         /* 640px — Bit detail popup */
     --bit-detail-max-height: 85vh;
@@ -2464,7 +2467,7 @@ size and theme CSS. The option sheet is scratch and not committed.
 | Explorer Newly Undo slot (FB-6) | The existing `.newly-undo-action` button keeps its shape, minimum size and theme CSS (width and focus target unchanged); only its content changes: the `Undo2` icon, then the 12px loader, `?` (enabled, Check again) or `!` (`aria-disabled="true"`, focusable, never `disabled`). |
 | Inline editors (FB-7) | The icon is the first child of `.triage-inline-editor__actions` in a 22px box, where the progress sentence sits today. Loader: Save and Cancel are `disabled`. `!`: the editor field takes the emphasis above and Save stays enabled. No text for unsaved changes. |
 | Toast surface (FB-9) | **Amended (user, 2026-12-19, Task 279 Q4 A):** every kind takes the board's ink toast — `--toast-surface` `--foreground`, `--toast-foreground` `--background`, `--toast-border` `--foreground`, `border-radius: var(--toast-radius)` (8px), `box-shadow: var(--toast-shadow)` — and the kind shows only in the icon colour `--status-{kind}-on-ink`; the close control takes the `--focus-ring-inverse` outline. The board draws a lime action (Undo) button; no toast has an action yet, so its look comes with the first one (the menus phase). The rest of this row stands (DOM, icon shapes, close control, gap, position); width 356px and 16px padding stay until Task 282 restyles the toast with the token table's `--toast-max-width` and `--toast-padding`. **Task 282:** the DOM is now the toast part inside `sonner`'s stack (the `toast` role above): as wide as its text up to `--toast-max-width` (400px), `--toast-padding`, the icon 17px (`--toast-icon-size`), the close a 14px Lucide × (`--toast-close-size`); the icon shapes, the close only on warnings and failures, the 8px gap between toasts and the position stand. **Task 285:** the close is on every toast except one that is undoing, and the lime action has its look (token table, `--toast-action-*`), ringed with `--focus-ring-inverse`. Original 2026-10-23 text: `sonner` DOM kept, restyled through `data-type`: `background: hsl(var(--status-{kind}-surface))`, `color: hsl(var(--status-{kind}-foreground))`, `border: 1px solid hsl(var(--status-{kind}-border))`, `border-radius: 12px`, `box-shadow: var(--theme-shadow)`, `--theme-font`. `retro-mac` shows `border-radius: 0` and `box-shadow: 2px 2px 0 hsl(var(--foreground))`; per-theme finishing otherwise belongs to the theme stage. Width 356px, 8px between toasts, 16px padding, 13px text. The icon is 16px in an 18px box in `hsl(var(--status-{kind}))`: a check (stroke 3) for success, `!` for failure and for a warning that is not offline, Lucide `wifi-off` for the offline write-attempt warning. Warning and failure toasts carry a `×` close control. The stack position is F12. |
-| Home landing emphasis (FB-10) | When the breadcrumb folds into Home (F23), the Home button runs once, starting when the fold ends (0.35s after the fold starts), 0.6s ease-out: `box-shadow` from `0 0 0 0 hsl(var(--primary) / 0.7)` to `0 0 0 10px hsl(var(--primary) / 0)` and `background-color` from `hsl(var(--primary) / 0.14)` to transparent. No size change. Reduced motion: no movement, a static `0 0 0 2px hsl(var(--primary))` ring with `hsl(var(--primary) / 0.12)` background for the same 0.6s. |
+| Home landing emphasis (FB-10) | When the breadcrumb folds into Home (F23), the Home button runs once, starting when the fold ends (0.35s after the fold starts), 0.6s ease-out: `box-shadow` from `0 0 0 0 hsl(var(--primary) / 0.7)` to `0 0 0 10px hsl(var(--primary) / 0)` (from Phase 70 no wider than the space beside the button, since the rail cuts it off) and `background-color` from `hsl(var(--primary) / 0.14)` to transparent. No size change. Reduced motion: no movement, a static `0 0 0 2px hsl(var(--primary))` ring with `hsl(var(--primary) / 0.12)` background for the same 0.6s. |
 | Breadcrumb reveal surface (FB-11) | The surface is unchanged from today: `h-8 rounded-lg border border-border/40 bg-background/80 shadow-sm backdrop-blur-md`. Structure (checked by the user on the option sheet, in the user's browser, 2026-10-23): `clip-path` and the `translateX` run on a wrapper element around the breadcrumb surface, and the opacity runs on the surface itself. They must not run on the element that has `backdrop-filter`: there the user saw a finished card fade in and out at 0.25× speed instead of unfolding from the left edge. Unfold from Home: 0.26s `cubic-bezier(0.2, 0.7, 0.2, 1)`, `clip-path: inset(0 100% 0 0)` to `inset(0)`, opacity 0.2 to 1 and `translateX(-8px)` to 0, from the left edge. Fold into Home (F23): the exact reverse of the unfold, 0.35s with the same `cubic-bezier(0.2, 0.7, 0.2, 1)`: `clip-path: inset(0)` to `inset(0 100% 0 0)` and `translateX(0)` to `translateX(-8px)`, towards the left edge; opacity goes 1 to 0 linearly and reaches 0 at 0.3s, inside the fold, so the fade is part of it and not a separate step. The Home landing emphasis below starts when the fold ends, 0.35s after the fold starts. Reduced motion: no movement; the breadcrumb appears and disappears in place (SPEC §Breadcrumb reveal and Home button). |
 | Drag translucency (FB-12) | During a Node or Bit drag the toast stack is at `opacity: 0.5`; the breadcrumb surface keeps full opacity, since `opacity` on the surface also halved the segment drop signal (FB-13) (user, 2026-10-31, Task 248). Both pass the pointer through, except the breadcrumb segments (drop targets); the deadline chip is hidden. |
 | Segment drop signal (FB-13) | Only the ancestor segment under the pointer (Home or an ancestor Node, not the current Node) shows `bg-accent text-accent-foreground` (the pre-Phase 50 look); no ring, glow or `box-shadow`, and the other ancestors are not marked. No label. Amended by the user on 2026-10-31 (Task 248): the 2px ring with the `--primary` tint on every ancestor and the 5px glow on the hovered one read as noise; teaching the ancestor drop belongs to a future first-visit Grid tour. |
@@ -2850,35 +2853,8 @@ with the same deadline mark.
 
 ### Sidebar
 
-Until Phase 70; from then the part `data-part="sidebar"` ([Visual Stage
-Contract](#visual-stage-contract-from-phase-57), "Parts (Phase 70)").
-
-```tsx
-{/* Sidebar — fixed icon rail, always visible (Phase 9: was foldable) */}
-<nav className="fixed left-0 top-0 h-full w-sidebar bg-background border-r border-border flex flex-col items-center gap-1 py-4 px-1 z-40">
-  {/* Top icons */}
-  <HomeButton />                                   {/* feedback F21 (Phase 50): top-most on every route; reveals the breadcrumb */}
-  <AccountButton />                                {/* SaaS S23 (Phase 47): below Home; top-most until Home lands */}
-  <SidebarButton icon={Plus} label="New" />        {/* triggers add-flow */}
-  <SidebarButton icon={Search} label="Launcher" />  {/* opens the launcher (Phase 61; until then "Search") */}
-  <div className="relative">
-    <SidebarButton icon={Calendar} label="Calendar" />
-    {urgencyLevel && (
-      <span className={cn(
-        "absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full",
-        // Overdue takes the upper level's colour until the sidebar's redraw.
-        urgencyLevel === "near" ? "bg-urgency-near" : "bg-urgency-soon",
-      )} />
-    )}
-  </div>
-
-  {/* Bottom icons — mt-auto pushes to bottom */}
-  <div className="mt-auto flex flex-col items-center gap-1">
-    <SidebarButton icon={Trash2} label="Trash" />  {/* visible on all levels */}
-    <SidebarButton icon={theme === "dark" ? Sun : Moon} label="Theme" />
-  </div>
-</nav>
-```
+The part `data-part="sidebar"` ([Visual Stage Contract](#visual-stage-contract-from-phase-57), "Parts (Phase
+70)"): `sidebar-rail.tsx`, each entry `sidebar-entry.tsx`, the look in `parts.css`.
 
 ### Breadcrumbs
 

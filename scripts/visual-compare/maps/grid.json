@@ -297,6 +297,155 @@
       ],
       "mainReady": "[data-triage-role=explorer-card-bit]"
     },
+    "sidebar-cur-home": {
+      "board": "#/sidebar/default/cur-home",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line"
+      ]
+    },
+    "sidebar-cur-inbox": {
+      "board": "#/sidebar/default/cur-inbox",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=inbox]"
+        },
+        {
+          "waitFor": "[data-sidebar-key=inbox][aria-current=page]"
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line"
+      ]
+    },
+    "sidebar-cur-calendar": {
+      "board": "#/sidebar/default/cur-calendar",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/calendar/weekly",
+      "ready": "[data-sidebar-key=calendar][aria-current=page]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line"
+      ]
+    },
+    "sidebar-cur-trash": {
+      "board": "#/sidebar/default/cur-trash",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/trash",
+      "ready": "[data-sidebar-key=trash][aria-current=page]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line"
+      ]
+    },
+    "sidebar-name-tip": {
+      "board": "#/sidebar/default/name-tip",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "hover": "[data-sidebar-key=launcher]"
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-balloon"
+      ]
+    },
+    "sidebar-focus-key": {
+      "board": "#/sidebar/default/focus-key",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "press": "Tab"
+        },
+        {
+          "focus": "[data-sidebar-key=calendar]"
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line"
+      ]
+    },
+    "sidebar-sys-menu": {
+      "board": "#/sidebar/default/sys-menu",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "rightClick": "[data-sidebar-key=inbox]"
+        },
+        {
+          "waitFor": "[role=menu]"
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line"
+      ]
+    },
     "task-open": {
       "board": "#/task/default/open",
       "boardWidths": [
@@ -2195,7 +2344,7 @@
           "wait": 1200
         },
         {
-          "click": "aside button[aria-label=Trash]"
+          "click": "[data-sidebar-key=trash]"
         },
         {
           "waitFor": "main button:has-text('Empty trash')"
@@ -2950,7 +3099,7 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
           "click": "text=New Bit"
@@ -3000,7 +3149,7 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
           "click": "text=New Bit"
@@ -3095,7 +3244,7 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
           "click": "text=New Node"
@@ -3157,7 +3306,7 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
           "click": "text=New Node"
@@ -3238,7 +3387,7 @@
           "wait": 400
         },
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
           "click": "text=New Bit"
@@ -3289,7 +3438,7 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
           "click": "text=New Bit"
@@ -3385,7 +3534,7 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
           "click": "text=New Bit"
@@ -3499,7 +3648,7 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
           "click": "text=New Bit"
@@ -3594,7 +3743,7 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
           "click": "text=New Bit"
@@ -3707,7 +3856,7 @@
       "main": "/calendar/weekly",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
           "click": "[data-slot=popover-content] button >> nth=1"
@@ -3755,7 +3904,7 @@
         "parent-foot-hint",
         "parent-foot-key"
       ],
-      "ready": "aside button[aria-label='Add item']"
+      "ready": "[data-sidebar-key=add]"
     },
     "create-parent-change": {
       "board": "#/create/default/parent-change",
@@ -3769,7 +3918,7 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
           "click": "text=New Bit"
@@ -3846,7 +3995,7 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
           "click": "text=New Bit"
@@ -3953,7 +4102,7 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
           "click": "text=New Bit"
@@ -4065,7 +4214,7 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
           "click": "text=New Bit"
@@ -4146,7 +4295,7 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
           "click": "text=New Bit"
@@ -4797,7 +4946,7 @@
         "key": "fixed"
       },
       "main": {
-        "selector": "aside",
+        "selector": "[data-part=sidebar]",
         "key": "fixed"
       }
     },
@@ -4809,19 +4958,51 @@
         "key": "attr:data-key"
       },
       "main": {
-        "selector": "aside button[aria-label]",
-        "key": "attr:aria-label",
+        "selector": "[data-sidebar-key]",
+        "key": "attr:data-sidebar-key",
         "keyMap": {
-          "Home": "home",
-          "Add item": "add",
-          "Launcher": "search",
-          "Inbox": "inbox",
-          "Calendar": "calendar",
-          "Archive View": "archive",
-          "Trash": "trash",
-          "Change color theme": "appearance",
-          "Account": "account"
+          "launcher": "search",
+          "theme": "appearance"
         }
+      }
+    },
+    {
+      "name": "sidebar-icon",
+      "kind": "chrome",
+      "parent": "sidebar-button",
+      "board": {
+        "selector": "svg",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=sidebar-icon]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-line",
+      "kind": "chrome",
+      "board": {
+        "selector": "nav.sb > .sb-div",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=sidebar-line]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "sidebar-balloon",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": ".sbx-tip",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-surface=balloon]",
+        "key": "fixed"
       }
     },
     {
@@ -7069,7 +7250,7 @@
       "main": "/grid/{사이트 개편}",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
           "click": "text=New Bit"

@@ -44,12 +44,12 @@
 공통-43	공통	단추	Cancel	취소	취소	취소	Cancel	정해짐	정해짐	default-theme DECISION — No draft state — settled (user, 2026-11-24, the session's proposal)		34	http://localhost:5200/#/grid/default/home-qa-ask-esc	
 공통-44	공통	메뉴			이번 주말	이번 주말	This weekend	사용자	새 제안	Phase 68 Task 321				날짜 추천 줄 · 월요일부터 금요일까지, 그 주 토요일 · 확정(user, 2026-12-27, Phase 68 Task 321)
 공통-45	공통	메뉴			다음 주말	다음 주말	Next weekend	사용자	새 제안	Phase 68 Task 321				날짜 추천 줄 · 토요일과 일요일, 다음 토요일 · 확정(user, 2026-12-27, Phase 68 Task 321)
-사이드바-1	사이드바	꼬리표	Home	홈	홈	홈		제안	시험 번역	화면 파일 글		530	http://localhost:5200/#/grid/default/project-crumb	
-사이드바-2	사이드바	꼬리표	Trash	휴지통	휴지통	휴지통		제안	시험 번역	화면 파일 글		467	http://localhost:5200/#/theme/default/modal	사이드바 이름(그대로)
-사이드바-3	사이드바	꼬리표	Account	계정	계정	계정		제안	시험 번역	화면 파일 글		465	http://localhost:5200/#/theme/default/modal	사이드바 이름(그대로)
+사이드바-1	사이드바	꼬리표	Home	홈	홈	홈	Home	제안	시험 번역	화면 파일 글		530	http://localhost:5200/#/grid/default/project-crumb	
+사이드바-2	사이드바	꼬리표	Trash	휴지통	휴지통	휴지통	Trash	제안	시험 번역	화면 파일 글		467	http://localhost:5200/#/theme/default/modal	사이드바 이름(그대로)
+사이드바-3	사이드바	꼬리표	Account	계정	계정	계정	Account	제안	시험 번역	화면 파일 글		465	http://localhost:5200/#/theme/default/modal	사이드바 이름(그대로)
 사이드바-4	사이드바	읽기 글(aria)	Account, the last backup failed	계정, 마지막 백업 실패	계정, 마지막 백업 실패				시험 번역	시험 번역 ko-ui.ts		6	http://localhost:5200/#/account/default/bk-red-large	
 사이드바-5	사이드바	읽기 글(aria)	Account, no backup check in over 7 days	계정, {n}일 넘게 백업 확인 안 됨	계정, {n}일 넘게 백업을 확인하지 못함				시험 번역	시험 번역 ko-ui.ts		4	http://localhost:5200/#/account/default/bk-yellow	예: 계정, 7일 넘게 백업 확인 안 됨
-사이드바-6	사이드바	단축키 표시		⌘K	⌘K	⌘K		제안	새 제안	화면 파일 글		466	http://localhost:5200/#/sidebar/default/name-tip	단축키 그대로
+사이드바-6	사이드바	단축키 표시		⌘K	⌘K	⌘K	⌘K	제안	새 제안	화면 파일 글		466	http://localhost:5200/#/sidebar/default/name-tip	단축키 그대로
 사이드바-7	사이드바	꼬리표		Calendar	캘린더	캘린더		제안	새 제안	화면 파일 글		12	http://localhost:5200/#/narrow/ink/pic-390	좁은 창 그림(Ink) 안 붙박이 이름이 영문으로 남음
 사이드바-8	사이드바	머리글		Jot down, place it later	지금 적고 나중에 놓기	가볍게 메모하고 나중에 배치해요		규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/sidebar/default/add-open	②-가 6(사용자 글) + 메뉴 묶음 머리글 · + 메뉴 묶음 글(영문은 11-14 사용자 글). 메뉴 화면의 시험 번역과 같게
 사이드바-9	사이드바	머리글		Place it now	지금 바로 놓기	원하는 위치에 바로 배치해요		규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/sidebar/default/add-open	②-가 6(사용자 글) + 메뉴 묶음 머리글 · 사이드바 + 메뉴 묶음 글(영문 11-14 사용자 글). 짝 "지금 적고 나중에 놓기"와 맞춤. 칸 메뉴의 "Create it in place"(이 자리에 만들기)와는 다른 자리(판단)
@@ -71,9 +71,9 @@
 사이드바-25	사이드바	꼬리표	Idea	아이디어	아이디어	아이디어	Idea	정해짐	정해짐	default-theme DECISION — Retro-mac Korean font reopened (user, 2026-12-03, round ①)		530	http://localhost:5200/#/theme/default/modal	
 사이드바-26	사이드바	꼬리표	Add	추가	추가	추가	Add	정해짐	정해짐	default-theme DECISION — Chosen: B, the ink panel (user, 2026-12-01).		471	http://localhost:5200/#/theme/default/modal	
 사이드바-27	사이드바	꼬리표	Search	런처	런처	런처	Launcher	정해짐	정해짐	default-theme DECISION — After board order 43 (user, 2026-11-23): 런처 everywhere		463	http://localhost:5200/#/sidebar/default/name-tip	
-사이드바-28	사이드바	꼬리표	Appearance	테마	테마	테마		정해짐	정해짐	default-theme DECISION — Bundle 10 v3 notes (user, 2026-11-19): the Korean UI says 테마 everywhere		461	http://localhost:5200/#/theme/default/modal	사이드바 이름("the Korean UI says 테마 everywhere", 11-19)
-사이드바-29	사이드바	꼬리표	Calendar	캘린더	캘린더	캘린더		정해짐	정해짐	korean-first DECISION — Korean names (user, 2026-11-19): 캘린더 · 아카이브		450	http://localhost:5200/#/theme/default/modal	
-사이드바-30	사이드바	꼬리표	Archive	아카이브	아카이브	아카이브		정해짐	정해짐	korean-first DECISION — Korean names (user, 2026-11-19): 캘린더 · 아카이브		243	http://localhost:5200/#/theme/default/modal	
+사이드바-28	사이드바	꼬리표	Appearance	테마	테마	테마	Theme	정해짐	정해짐	default-theme DECISION — Bundle 10 v3 notes (user, 2026-11-19): the Korean UI says 테마 everywhere		461	http://localhost:5200/#/theme/default/modal	사이드바 이름("the Korean UI says 테마 everywhere", 11-19)
+사이드바-29	사이드바	꼬리표	Calendar	캘린더	캘린더	캘린더	Calendar	정해짐	정해짐	korean-first DECISION — Korean names (user, 2026-11-19): 캘린더 · 아카이브		450	http://localhost:5200/#/theme/default/modal	
+사이드바-30	사이드바	꼬리표	Archive	아카이브	아카이브	아카이브	Archive	정해짐	정해짐	korean-first DECISION — Korean names (user, 2026-11-19): 캘린더 · 아카이브		243	http://localhost:5200/#/theme/default/modal	
 사이드바-31	사이드바	꼬리표	Guide	도움말	도움말	도움말		정해짐	정해짐	default-theme DECISION — Korean Guide button (user, 2026-11-20): 도움말		225	http://localhost:5200/#/sidebar/default/guide-hover	사이드바 이름(11-20 "Korean Guide button": 도움말)
 사이드바-32	사이드바	머리글			즐겨찾기에 추가할 프로젝트	즐겨찾기에 추가할 프로젝트		사용자	새 제안	grid-final-board@e77e248 CHOICES.md			http://localhost:5230/#/options/b6-slot	점선 빈자리를 누르면 열리는 창 · 검색 칸은 공통-11 · 확정(user, 2026-12-25)
 사이드바-33	사이드바	글			모든 프로젝트가 즐겨찾기에 있어요				새 제안	묶음 6 /craft-docs				같은 창에 고를 것이 없을 때 · 프로젝트가 하나도 없으면 런처-40 · 단계에서 정함(Phase 70 Task 333)
@@ -927,7 +927,7 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 휴지통-126	휴지통	알림			'{이름}' 안의 항목을 복원하지 못했어요. 안에 빈 칸이 없어요.	'{이름}' 안의 항목을 복원하지 못했어요. 안에 빈 칸이 없어요.	Couldn't restore what's inside '{name}'. There's no empty cell in it.	정해짐	정해짐	Phase 69 Task 320 (사용자, 2026-12-27)		0		프로젝트가 먼저 돌아와 있고 그 안의 항목만 남은 되돌리기가 실패할 때
 계정-1	계정	글	Delete account	계정 삭제	계정 삭제	계정 삭제		제안	시험 번역	시험 번역 ko-ui.ts		42	http://localhost:5200/#/account/default/signed	
 계정-2	계정	머리글	Jiwon Kim	김지원	김지원	김지원		제안	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/account/default/signed	(데모 사람 이름)
-계정-3	계정	머리글	Backup	백업	백업	백업		제안	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/account/default/signed	
+계정-3	계정	머리글	Backup	백업	백업	백업	Backup	제안	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/account/default/signed	
 계정-4	계정	글	Restore…	복원…	복원…	복원…		제안	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/account/default/signed	
 계정-5	계정	글	Back Up Now	지금 백업	지금 백업	지금 백업		제안	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/account/default/signed	
 계정-6	계정	글	Backups are stored with Cloudflare, outside the main database. We keep your 7 latest backups and one a week for 4 weeks before them. Deleting your account deletes them.	백업은 주 데이터베이스 밖 Cloudflare에 보관돼요. 최근 백업 {n}개와, 그 전 {n}주 동안은 주마다 하나씩 남겨요. 계정을 삭제하면 백업도 삭제돼요.	백업은 주 데이터베이스 밖 Cloudflare에 보관돼요. 최근 백업 {n}개와 그 전 {n}주 동안 주마다 하나씩 남겨요. 계정을 삭제하면 백업도 삭제돼요.	백업은 Cloudflare에 보관돼요. 최근 {n}개와 그 전 {n}주 동안 매주 하나씩 백업이 남으며, 계정 삭제 시 함께 삭제돼요.		사용자	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/account/default/signed	사용자 계정-6(끝 온점은 두 문장이라 붙임 [제안]) · 쉼표 · "은"을 덜어 읽기 쉽게 예: 백업은 주 데이터베이스 밖 Cloudflare에 보관돼요. 최근 백업 7개와, 그 전 4주 동안은 주마다 하나씩 남겨요. 계정을 삭제하면 백업도 삭제돼요.

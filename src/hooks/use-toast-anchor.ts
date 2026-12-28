@@ -3,14 +3,14 @@
 import { useMemo } from "react";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 
-// The 3rem sidebar plus the breadcrumb's own 12px inset.
-export const TOAST_ANCHOR_LEFT = 60;
+// The rail, whose width follows the window, plus the breadcrumb's own 12px inset.
+export const TOAST_ANCHOR_LEFT = "calc(var(--sidebar-width) + 12px)";
 // The breadcrumb row.
 export const TOAST_ANCHOR_TOP = 12;
 // Between the breadcrumb and the first toast.
 export const TOAST_ANCHOR_GAP = 8;
 
-export type ToastOffset = { top: number; left: number };
+export type ToastOffset = { top: number; left: string };
 
 export function getToastOffset(breadcrumbBottom: number | null): ToastOffset {
   return {

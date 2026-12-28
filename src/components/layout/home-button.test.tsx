@@ -2,6 +2,10 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HomeButton } from "./home-button";
+import { useLocaleStore } from "@/stores/locale-store";
+
+// The names in English here; both languages are in sidebar-names.test.tsx.
+useLocaleStore.setState({ language: "en" });
 
 afterEach(cleanup);
 

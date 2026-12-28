@@ -48,7 +48,6 @@
 
   /* ── Spacing — generates w-*, p-*, m-*, gap-* utilities ── */
   --spacing-sidebar: var(--sidebar-width);
-  --spacing-sidebar-collapsed: var(--sidebar-collapsed-width);
 
   /* ── Container — generates max-w-* utilities ── */
   --container-bit-detail: var(--bit-detail-max-width);
@@ -210,8 +209,17 @@
   --grid-bg-l3: 48.8 21.6% 85.5%; /* #e2dfd2 */
 
   /* Layout Dimensions */
-  --sidebar-width: 14rem;
-  --sidebar-collapsed-width: 0rem;
+  /* The rail (Task 324): steps by the window's width and height below; what stands beside it reads --sidebar-width. */
+  --sidebar-width: 68px;
+  --sidebar-button-by-width: 44px;
+  --sidebar-button-by-height: 44px;
+  --sidebar-button-size: min(var(--sidebar-button-by-width), var(--sidebar-button-by-height));
+  --sidebar-button-radius: 50%;
+  --sidebar-icon-size: 20px;
+  --sidebar-line-width: 24px;
+  --sidebar-gap: 6px;
+  --sidebar-padding: 14px;
+  --sidebar-line-margin: 6px;
   --bit-detail-max-width: 40rem;
   --bit-detail-max-height: 85vh;
 
@@ -578,6 +586,8 @@
   --toast-place: top-left;
   /* Theme presentation setting "Project icon set" (DESIGN_TOKENS; Task 301), read by use-theme-setting.ts. */
   --project-icon-set: drawn;
+  /* Theme presentation setting "Navigation shell" (DESIGN_TOKENS; Task 324); nothing reads it until a theme differs. */
+  --navigation-shell: icon-rail;
   --toast-mark-weight: 800; /* the `!` icon of a warning or failure, today's (Task 282) */
   /* The ink toast for every kind (Task 279 Q4 A); read by the toast part (Task 282). */
   --toast-surface: var(--foreground);
@@ -605,6 +615,41 @@
   --loader-color: 60 3.6% 11%;
   --loader-cycle: 0.9s;
 
+}
+
+/* The rail's steps (mockup DECISION "Small windows"; Task 324): the width sets the rail, its icons and lines, the
+   height its spaces, and of the two buttons the smaller one counts. */
+@media (width < 1440px) {
+  :root {
+    --sidebar-width: 56px;
+    --sidebar-button-by-width: 38px;
+    --sidebar-icon-size: 18px;
+    --sidebar-line-width: 20px;
+  }
+}
+
+@media (width < 1152px) {
+  :root {
+    --sidebar-width: 48px;
+    --sidebar-button-by-width: 36px;
+    --sidebar-icon-size: 16px;
+    --sidebar-line-width: 18px;
+  }
+}
+
+@media (height < 760px) {
+  :root {
+    --sidebar-button-by-height: 38px;
+    --sidebar-gap: 3px;
+    --sidebar-padding: 10px;
+    --sidebar-line-margin: 3px;
+  }
+}
+
+@media (height < 700px) {
+  :root {
+    --sidebar-button-by-height: 36px;
+  }
 }
 
 .dark {
@@ -1172,7 +1217,8 @@
     background-color: hsl(var(--primary) / 0.14);
   }
   to {
-    box-shadow: 0 0 0 10px hsl(var(--primary) / 0);
+    /* Within the rail, which cuts off what reaches past it. */
+    box-shadow: 0 0 0 min(10px, (var(--sidebar-width) - var(--sidebar-button-size)) / 2) hsl(var(--primary) / 0);
     background-color: transparent;
   }
 }
@@ -5670,7 +5716,7 @@
   transition: none !important;
 }
 /* It lies over the cards beside its own: a press there is theirs. */
-[data-radix-popper-content-wrapper]:has(> [data-triage-role="explorer-title-tooltip"]) {
+[data-radix-popper-content-wrapper]:has(> :is([data-triage-role="explorer-title-tooltip"], [data-sidebar-balloon])) {
   pointer-events: none !important;
 }
 /* Explorer truncated-title plate (Task 179A): the stored title as typed, wrapped, static. */

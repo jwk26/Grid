@@ -2,12 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Palette } from "lucide-react";
+import { SidebarEntry } from "@/components/layout/sidebar-entry";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useSidebarCopy } from "@/lib/copy/sidebar";
 import { cn } from "@/lib/utils";
 import { COLOR_THEME_LABELS, VISIBLE_COLOR_THEMES } from "@/lib/color-themes";
 import { useAppliedColorTheme, useColorThemeStore } from "@/stores/color-theme-store";
 
-export function ColorThemeToggle() {
+export function ColorThemeToggle({ isDim = false }: { isDim?: boolean }) {
+  const copy = useSidebarCopy();
   const [open, setOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   // The row marked as current is the theme on screen, so a device that stored a hidden theme
@@ -27,18 +30,15 @@ export function ColorThemeToggle() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label="Change color theme"
-          className={cn(
-            "flex h-10 w-10 items-center justify-center rounded-lg border border-transparent p-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
-            open
-              ? "bg-accent text-foreground"
-              : "text-muted-foreground hover:bg-accent hover:text-foreground",
-          )}
-        >
-          <Palette className="h-5 w-5" />
-        </button>
+        <SidebarEntry
+          // An open row editor of the Ideas page keeps its draft while the focus is here.
+          data-presentation-toggle=""
+          icon={Palette}
+          isDim={isDim}
+          isOpen={open}
+          label={copy.theme}
+          sidebarKey="theme"
+        />
       </PopoverTrigger>
       <PopoverContent
         ref={contentRef}

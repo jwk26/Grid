@@ -42,6 +42,7 @@ import {
   quickAddLimit,
   quickAddParent,
 } from "@/lib/quick-add-leave";
+import { isMac } from "@/lib/platform";
 import { cellsFor } from "@/lib/utils/cell-span";
 import { gridPage, rememberCell } from "@/stores/grid-focus-store";
 import { changeQuickAdd, closeQuickAdd, openQuickAdd, useQuickAddStore, type OpenField } from "@/stores/quick-add-store";
@@ -62,8 +63,6 @@ const isOutside = (target: EventTarget | null): boolean =>
   !(target instanceof Element && target.closest(`${QUICK_ADD}, ${ABOVE}`) !== null) && !isInToastStack(target);
 
 const DIALOG_OR_MENU = '[role="dialog"], [role="alertdialog"], [role="menu"]';
-
-const isMac = () => /mac/i.test(navigator.platform);
 
 /** The empty cell that was pressed, or `null` for something in it that is not the cell. */
 function emptyCellOf(target: EventTarget | null): string | null {

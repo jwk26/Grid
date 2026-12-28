@@ -3894,6 +3894,106 @@
     }
   }
 
+  /* ── The rail (Task 324) ── */
+  [data-part="sidebar"] {
+    width: var(--sidebar-width);
+    border-right: 1px solid hsl(var(--border));
+    background-color: hsl(var(--sidebar-bg));
+    color: hsl(var(--foreground));
+  }
+
+  [data-slot="sidebar-scroll"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sidebar-gap);
+    height: 100%;
+    padding-block: var(--sidebar-padding);
+    /* An entry that the focus brings into view keeps its ring. */
+    scroll-padding-block: var(--sidebar-padding);
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+
+  [data-slot="sidebar-scroll"]::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-sidebar-zone] {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sidebar-gap);
+  }
+
+  [data-sidebar-zone="c"] {
+    margin-top: auto;
+  }
+
+  [data-slot="sidebar-line"] {
+    flex: none;
+    width: var(--sidebar-line-width);
+    margin-block: var(--sidebar-line-margin);
+    border-top: 1px solid hsl(var(--border));
+  }
+
+  :is([data-sidebar-key], [data-slot="sidebar-delete-target"]) {
+    flex: none;
+    width: var(--sidebar-button-size);
+    height: var(--sidebar-button-size);
+  }
+
+  [data-sidebar-key] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--sidebar-button-radius);
+    cursor: pointer;
+    outline: none;
+    transition-property: background-color, opacity, filter;
+    transition-duration: 150ms;
+  }
+
+  [data-slot="sidebar-icon"] {
+    width: var(--sidebar-icon-size);
+    height: var(--sidebar-icon-size);
+  }
+
+  [data-sidebar-key]:not([data-dim], [aria-current="page"]):is(:hover, [data-hot]) {
+    background-color: hsl(var(--well-bg));
+  }
+
+  /* Its own list or window is open; never the disc of the page in view. */
+  [data-sidebar-key][data-pressed] {
+    background-color: hsl(var(--well-bg));
+    box-shadow: inset 0 0 0 var(--selection-edge-width) hsl(var(--selection-edge));
+  }
+
+  [data-sidebar-key][aria-current="page"] {
+    background-color: hsl(var(--selection-bg));
+  }
+
+  [data-sidebar-key]:is(:focus-visible, [data-focus]) {
+    outline: var(--focus-ring-width) solid hsl(var(--ring));
+    outline-offset: var(--focus-ring-gap);
+  }
+
+  [data-sidebar-key][data-dim] {
+    opacity: 0.4;
+    filter: saturate(0.5);
+  }
+
+  @media (forced-colors: active) {
+    [data-sidebar-key][aria-current="page"] {
+      border: 2px solid Highlight;
+    }
+
+    [data-sidebar-key][data-pressed]:not([aria-current="page"]) {
+      border: 1px solid ButtonText;
+    }
+  }
+
   /* ── Scroll (Task 282) ── */
   [data-part="scroll"] [data-slot="scroll-area-viewport"]:focus-visible {
     outline: var(--focus-ring-width) solid hsl(var(--ring));

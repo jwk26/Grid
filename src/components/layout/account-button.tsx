@@ -3,16 +3,17 @@
 import { UserRound, UserRoundCheck, WifiOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { StatusAnnouncement, useStatusAnnouncement } from "@/components/feedback/status-announcement";
-import { StatusTooltip } from "@/components/feedback/status-tooltip";
 import { getSessionController, type SessionController } from "@/lib/auth/session";
-import { ACCOUNT_BUTTON_LABEL, ACCOUNT_MODAL, CONNECTION_SENTENCE } from "@/lib/copy/feedback";
+import { SidebarEntry } from "@/components/layout/sidebar-entry";
+import { ACCOUNT_MODAL, CONNECTION_SENTENCE } from "@/lib/copy/feedback";
+import { useSidebarCopy } from "@/lib/copy/sidebar";
 import { useConnectionState } from "@/lib/db/connection";
 import type { ConnectionState } from "@/lib/db/connection-monitor";
 import { AccountModal } from "@/components/layout/account-modal";
 import { cn } from "@/lib/utils";
 
 // The sidebar account icon (SPEC §Account icon and modal; DESIGN_TOKENS SA-1, SA-2): the button
-// that opens the account modal. Its tooltip is the connection sentence while the connection is
+// that opens the account modal. Its balloon is the connection sentence instead of the name while the connection is
 // unstable or offline, and the badge carries the state.
 
 const BADGE_TONE: Record<Exclude<ConnectionState, "normal">, string> = {
@@ -27,7 +28,7 @@ function ConnectionBadge({ state }: { state: Exclude<ConnectionState, "normal"> 
     <span
       aria-hidden="true"
       className={cn(
-        "absolute -top-1 -right-1 z-10 flex h-4 min-w-4 translate-x-[25%] -translate-y-[25%] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold leading-none ring-2 ring-background",
+        "absolute -top-1 -right-1 z-10 flex h-4 min-w-4 translate-x-[25%] -translate-y-[25%] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold leading-none ring-2 ring-[hsl(var(--sidebar-bg))]",
         BADGE_TONE[state],
       )}
       data-app-role="account-badge"
@@ -61,9 +62,9 @@ export function AccountButton({
   /** Tests inject a controller; the app uses the shared one. */
   controller?: Pick<SessionController, "hasSignInError" | "takeSignInError" | "subscribeSignInError">;
 }) {
+  const copy = useSidebarCopy();
   const state = useConnectionState();
   const announcement = useConnectionAnnouncement(state);
-  const [open, setOpen] = useState(false);
   const controller = injected ?? getSessionController();
   // A sign-in that did not complete reopens the modal once, with its inline error (SPEC §Account
   // icon and modal). Entry sets the flag before the app mounts; the effect only consumes it.
@@ -80,37 +81,22 @@ export function AccountButton({
       setModalOpen(true);
     });
   }, [controller]);
-  const Icon = variant === "account" ? UserRoundCheck : UserRound;
   const sentence = state === "normal" ? "" : CONNECTION_SENTENCE[state];
 
   return (
     <>
-      <StatusTooltip
+      <SidebarEntry
+        aria-haspopup="dialog"
+        data-app-role="account-button"
+        icon={variant === "account" ? UserRoundCheck : UserRound}
+        isOpen={modalOpen}
+        label={copy.account}
+        onClick={() => setModalOpen(true)}
         sentence={sentence}
-        side="right"
-        // Radix adds the arrow's measured size (10px, the `size-2.5` square) to `sideOffset`, so a
-        // negative offset puts the tooltip body 8px from the icon (SA-2).
-        sideOffset={-2}
-        open={sentence !== "" && open}
-        onOpenChange={setOpen}
+        sidebarKey="account"
       >
-        <button
-          aria-haspopup="dialog"
-          aria-label={ACCOUNT_BUTTON_LABEL}
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-transparent p-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 text-muted-foreground hover:bg-accent hover:text-foreground"
-          data-app-role="account-button"
-          type="button"
-          onClick={() => {
-            setOpen(false);
-            setModalOpen(true);
-          }}
-        >
-          <span className="relative flex h-5 w-5 items-center justify-center">
-            <Icon className="h-5 w-5" />
-            {state === "normal" ? null : <ConnectionBadge state={state} />}
-          </span>
-        </button>
-      </StatusTooltip>
+        {state === "normal" ? null : <ConnectionBadge state={state} />}
+      </SidebarEntry>
       <StatusAnnouncement announcement={announcement} />
       <AccountModal
         variant={variant}

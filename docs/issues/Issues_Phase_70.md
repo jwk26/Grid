@@ -70,7 +70,7 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`, app lane): `git diff --chec
 
 ### Current state
 - Status: In Progress
-- Next: stage 1, the rail
+- Next: the full gate and the Finish review
 - Open: none
 
 ### Log
@@ -92,3 +92,16 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`, app lane): `git diff --chec
   - Learnings: Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
 - Review (work plan): 5 to fix now, all medium (the scroll check at 1024×500 proves nothing; balloons take the click of the card under them; an open `+` could look like the current page; Ctrl K missing; the English names settled after the look) → in the plan. Notes → in the plan, but for these, low: a first `Esc` closes an open balloon alone; a balloon lies behind the open `+` surface and a toast; the archive box's drawing is compared by eye; a step lifted by key may keep a balloon that was open.
 - Decision: go-ahead on the work plan, with the scroll checked at 1024×400 here and at 1024×500 in Task 327 (user, 2026-12-28).
+- Stage 1 built: the rail as planned; `calendar-add-button.tsx` (the Calendar's own `+`) stands apart until 326. Found on the way and fixed, older than this phase: a long path pushed its deadline chip out of the window. A built-in entry whose menu is open keeps its resting look, as on the board.
+- Differences kept: a height of 768 has the wide spaces by the rule of 760, where the board's 1024 drawing has the narrow ones; the focus ring is the app's one ring (`DP-VIS-01` 5), not the board's double one; no line stands between the zones B and C, as on the board, where SPEC says "a line between them": the user decides at the stage.
+- Review (stage 1): 3 to fix now, all medium (a balloon that was held back stays after the pointer has gone; the page in view loses its disc under the pointer; a balloon takes the click on the cell under it) → fixed, each with a test but the last, which only the browser shows. Notes: Home's landing ring now stays inside the rail → fixed; stale texts → fixed; left, all low: "a balloon after a touch"; "a balloon after closing by key"; "the count badge may jump" in a very low window (the badge is drawn anew in 325).
+- Trial #28: check for a later browser test: with 아이디어 focused by key, a click on the empty cell under its balloon opens the quick-add field.
+- Decision: stage 1 accepted, with no line between the zones B and C (SPEC corrected), and with two changes: the disc of the page in view has no edge, on every entry, and a right-click on the rail opens no browser menu, the path excepted (user, 2026-12-29).
+- Stage 2: token rows and passages of DESIGN_TOKENS and SPEC; 25 scenes whose steps press the rail or show it, 0 failed steps.
+
+### Checkpoint
+- Stage 1, the rail. Changed: the rail in one view with one entry part, its copy, sizes and look; what stands beside it reads `--sidebar-width`; the comparison map pairs by key; `/dev/parts/sidebar`.
+- Verified: focused tests, each guard taken away once; the 11 comparisons, 0 failed steps, the rail's places as on the board; in the browser every page at 7 windows, balloons, menus, held keys, drags, touch, forced colours, reduced motion, both languages, the leave question of the Ideas page from four entries.
+- Please check: the order and names, the lime disc, the balloons, the three sizes; the line between the zones B and C.
+- Decided without asking: 아카이브 has the board's archive box in place of the layers — undo: `icon` in `sidebar-rail.tsx`; Home no longer shrinks when pressed — undo: its class in `home-button.tsx`.
+

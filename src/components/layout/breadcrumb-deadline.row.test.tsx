@@ -6,6 +6,8 @@ import { ITEM, setup, STEP, SUB, TASK } from "@/lib/db/pull-server-test-utils";
 import { openLauncher } from "@/lib/launcher-open";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
+import { Calendar } from "lucide-react";
+import { SidebarPageEntry } from "./sidebar-page-entry";
 
 // The path's deadline with the real row, small windows, question, hooks and store, to a server that counts requests
 // (SPEC Breadcrumb reveal and Home button; The pulling window).
@@ -227,6 +229,13 @@ describe("a time typed beside the path", () => {
     for (const leave of [
       (view: { unmount: () => void }) => view.unmount(),
       () => useQuickCaptureStore.setState({ activeOverlay: "launcher" }),
+      () => {
+        render(<SidebarPageEntry href="/calendar/weekly" icon={Calendar} label="캘린더" onNavigate={() => undefined} sidebarKey="calendar" />);
+        const calendar = screen.getByRole("button", { name: "캘린더" });
+        fireEvent.pointerDown(calendar, { button: 2, pointerType: "mouse" });
+        fireEvent.contextMenu(calendar);
+        expect(screen.getByRole("menu")).toBeInTheDocument();
+      },
     ]) {
       const view = await show(due(12));
       await openChip();

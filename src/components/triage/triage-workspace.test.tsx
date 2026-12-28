@@ -3879,7 +3879,8 @@ describe("TriageWorkspace Archive handoff with the real coordinator", () => {
   it("focuses the primary Add action when no Scratch remains and the Pool is not filtered", async () => {
     getBitMock.mockResolvedValue(undefined);
     const add = document.createElement("button");
-    add.setAttribute("aria-label", "Add item");
+    add.setAttribute("aria-label", "추가");
+    add.dataset.appRole = "add-button";
     document.body.append(add);
     try {
       await archiveAndResolve([[]]);
@@ -4153,7 +4154,7 @@ describe("Scratch Trash success focus targets (Task 210)", () => {
     document.body.innerHTML = `
       <h2 id="triage-scratch-pool-heading" tabindex="-1"></h2>
       <input data-archive-handoff-focus="search-empty" aria-label="search" />
-      <button aria-label="Add item"></button>
+      <button aria-label="추가" data-app-role="add-button"></button>
       <div data-testid="selected-scratch-context" tabindex="-1"></div>
       <button data-external-removal-destination="next" aria-label="next row"></button>
       <button data-external-removal-destination="previous" aria-label="previous row"></button>`;
@@ -4179,7 +4180,7 @@ describe("Scratch Trash success focus targets (Task 210)", () => {
     trashEntryFocus("pool", { id: null, kind: "search-empty" })();
     expect(activeLabel()).toBe("search");
     trashEntryFocus("pool", { id: null, kind: "inbox-empty" })();
-    expect(activeLabel()).toBe("Add item");
+    expect(activeLabel()).toBe("추가");
   });
 
   it("Context entry follows the Archive rule: the selected Scratch Context", () => {

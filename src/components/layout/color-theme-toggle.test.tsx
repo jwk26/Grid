@@ -4,6 +4,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { COLOR_THEME_PERSISTENCE_KEY } from "@/lib/color-themes";
 import { useColorThemeStore } from "@/stores/color-theme-store";
 import { ColorThemeToggle } from "./color-theme-toggle";
+import { useLocaleStore } from "@/stores/locale-store";
+
+// The names in English here; both languages are in sidebar-names.test.tsx.
+useLocaleStore.setState({ language: "en" });
 
 // Node.js 26 defines localStorage as undefined, so the store's storage needs a stub.
 const storage = new Map<string, string>();
@@ -30,10 +34,15 @@ async function storeAndHydrate(stored: string) {
 
 function openPicker() {
   render(<ColorThemeToggle />);
-  fireEvent.click(screen.getByRole("button", { name: "Change color theme" }));
+  fireEvent.click(screen.getByRole("button", { name: "Theme" }));
 }
 
 describe("ColorThemeToggle", () => {
+  it("lets an open row editor of the Ideas page keep its draft while the focus is on it", () => {
+    render(<ColorThemeToggle />);
+    expect(screen.getByRole("button", { name: "Theme" })).toHaveAttribute("data-presentation-toggle");
+  });
+
   it("offers only the visible themes, labelled Grid", () => {
     openPicker();
     const rows = screen.getAllByRole("button").filter((button) => button.hasAttribute("aria-pressed"));

@@ -292,7 +292,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
             }}
           />
           <main
-            className="relative ml-12 flex-1 overflow-hidden"
+            className="relative ml-sidebar flex-1 overflow-hidden"
             data-level={displayLevel}
             data-testid="display-level"
           >

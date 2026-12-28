@@ -13,6 +13,7 @@ import { MENU_COPY, MENU_ROWS } from "./menu";
 import { MOVE_COPY, MOVE_ROWS } from "./move";
 import { PULL_WINDOW_COPY, PULL_WINDOW_ROWS } from "./pull-window";
 import { countText } from "./resource";
+import { SIDEBAR_COPY, SIDEBAR_ROWS } from "./sidebar";
 import { TASK_WINDOW_COPY, TASK_WINDOW_ROWS } from "./task-window";
 import { TRASH_COPY, TRASH_ROWS } from "./trash";
 
@@ -258,5 +259,16 @@ describe("copy table: the pulling window", () => {
 
   it("names every string in the table", () => {
     expect(new Set(Object.values(PULL_WINDOW_ROWS))).toEqual(new Set(Object.keys(PULL_WINDOW_COPY)));
+  });
+});
+
+describe("copy table: the rail", () => {
+  it.each(Object.entries(SIDEBAR_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(SIDEBAR_COPY[key]).toEqual({ ko: row?.settled, en: row?.english });
+  });
+
+  it("names every string in the table", () => {
+    expect(Object.values(SIDEBAR_ROWS).sort()).toEqual(Object.keys(SIDEBAR_COPY).sort());
   });
 });

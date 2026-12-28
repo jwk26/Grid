@@ -51,7 +51,7 @@ export default function CalendarLayout({
         onNodeCreate={() => openCreateDialog({ kind: "node", grid: HOME }, document.querySelector(ADD_BUTTON))}
         onBitCreate={() => openCreateDialog({ kind: "bit", grid: HOME, parentId: null }, document.querySelector(ADD_BUTTON))}
       />
-      <main className="ml-12 flex min-w-0 flex-1 flex-col overflow-hidden">
+      <main className="ml-sidebar flex min-w-0 flex-1 flex-col overflow-hidden">
         <DndContext
           collisionDetection={calendarCollisionDetection}
           onDragCancel={() => {

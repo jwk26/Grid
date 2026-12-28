@@ -121,7 +121,7 @@ export function EntrySurface({
           initial="hidden"
           animate="visible"
           exit="exit"
-          className="fixed left-[60px] top-[56px] z-[100] w-56 bg-popover border border-border rounded-xl shadow-2xl overflow-hidden p-1.5"
+          className="fixed left-[calc(var(--sidebar-width)+0.75rem)] top-[56px] z-[100] w-56 bg-popover border border-border rounded-xl shadow-2xl overflow-hidden p-1.5"
           onKeyDown={dropKeyRepeats}
           ref={panelRef}
         >

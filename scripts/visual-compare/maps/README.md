@@ -80,8 +80,9 @@ The row of dates in the `create-*` scenes differs in the same way (Phase 68 Task
 no pair, so the date and the time stand further left. The date opens a list first, so a scene that needs the calendar
 presses its last row (`[role=menuitem]`) before `{ "day": … }`. A chosen priority has its colour where the board has none.
 
-Labels in English: `main` has few fixed slots yet, so some selectors and the sidebar `keyMap` use
-its English `aria-label`s and button text (`Add item`, `New Bit` …). A task that moves
+The rail pairs by `data-sidebar-key` on `main` and `data-key` on the board, and its steps press by key, so no
+name breaks it (Phase 70 Task 324). Labels in English elsewhere: `main` has few fixed slots yet, so some selectors
+use its English `aria-label`s and button text (`New Bit` …). A task that moves
 those strings into the Korean resources (Task 280 and later) updates this map in the same commit;
 an entry selector that matches nothing is warned ("no element for …"), and a step that cannot click
 stops the run with the step's text, so either shows where.

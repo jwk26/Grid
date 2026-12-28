@@ -4,6 +4,10 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { AccountButton } from "@/components/layout/account-button";
 import { CONNECTION_SENTENCE } from "@/lib/copy/feedback";
 import { getConnectionMonitor } from "@/lib/db/connection";
+import { useLocaleStore } from "@/stores/locale-store";
+
+// The names in English here; both languages are in sidebar-names.test.tsx.
+useLocaleStore.setState({ language: "en" });
 
 beforeAll(() => {
   vi.stubGlobal(
@@ -80,7 +84,7 @@ describe("AccountButton sign-in return", () => {
 });
 
 describe("AccountButton", () => {
-  it("is a button named Account that opens the account modal, with no tooltip when normal", () => {
+  it("is a button named Account that opens the account modal, with no sentence when normal", () => {
     render(<AccountButton variant="guest" />);
     const icon = screen.getByLabelText("Account");
     expect(icon).toHaveAttribute("data-app-role", "account-button");
@@ -91,16 +95,11 @@ describe("AccountButton", () => {
     expect(screen.getByRole("alertdialog")).toHaveAccessibleName("You're browsing as a guest");
     expect(icon).not.toHaveAccessibleDescription(expect.stringMatching(/./));
     expect(document.querySelector('[data-app-role="account-badge"]')).toBeNull();
-    fireEvent.focus(icon);
-    expect(screen.queryByRole("tooltip")).toBeNull();
   });
 
-  it("uses the neighbour icon-button classes and the variant's glyph", () => {
+  it("draws the variant's glyph", () => {
     const { rerender } = render(<AccountButton variant="guest" />);
     const icon = screen.getByLabelText("Account");
-    for (const cls of ["h-10", "w-10", "rounded-lg", "p-2.5", "text-muted-foreground", "hover:bg-accent"]) {
-      expect(icon).toHaveClass(cls);
-    }
     expect(icon.querySelector("svg")).toHaveClass("lucide-user-round");
     rerender(<AccountButton variant="account" />);
     expect(screen.getByLabelText("Account").querySelector("svg")).toHaveClass("lucide-user-round-check");
@@ -125,10 +124,10 @@ describe("AccountButton", () => {
     expect(screen.getByLabelText("Account")).toHaveAccessibleDescription(CONNECTION_SENTENCE.offline);
   });
 
-  it("opens the connection sentence as a tooltip on focus while not normal", async () => {
+  it("opens the connection sentence as its balloon while not normal", async () => {
     render(<AccountButton variant="guest" />);
     force("offline");
-    fireEvent.focus(screen.getByLabelText("Account"));
+    fireEvent.pointerMove(screen.getByLabelText("Account"), { pointerType: "mouse" });
     expect(await screen.findByRole("tooltip")).toHaveTextContent(CONNECTION_SENTENCE.offline);
   });
 

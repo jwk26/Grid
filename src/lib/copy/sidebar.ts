@@ -1,0 +1,60 @@
+// The rail's rows of the copy table (Phase 70, Task 324; `ko-copy.tsv`). Shown in the device language on every
+// page, beside pages that are not redrawn yet, so the rail reads it with `useSidebarCopy()` and is not a redrawn
+// screen itself: the path and the account's windows, which are drawn inside it, keep their language.
+
+import { useMemo } from "react";
+import { useLanguage } from "@/stores/locale-store";
+import { LAUNCHER_COPY } from "./launcher";
+import { defineCopy, pickCopy } from "./resource";
+
+export interface SidebarCopy {
+  home: string;
+  add: string;
+  launcher: string;
+  /** The launcher's key on a Mac; elsewhere `LAUNCHER_KEY_ELSEWHERE`. */
+  launcherKey: string;
+  ideas: string;
+  calendar: string;
+  archive: string;
+  trash: string;
+  theme: string;
+  backup: string;
+  account: string;
+}
+
+export const SIDEBAR_COPY = defineCopy<SidebarCopy>({
+  home: { ko: "홈", en: "Home" },
+  add: LAUNCHER_COPY.add,
+  launcher: LAUNCHER_COPY.launcher,
+  launcherKey: { ko: "⌘K", en: "⌘K" },
+  ideas: LAUNCHER_COPY.ideas,
+  calendar: { ko: "캘린더", en: "Calendar" },
+  archive: { ko: "아카이브", en: "Archive" },
+  trash: { ko: "휴지통", en: "Trash" },
+  theme: { ko: "테마", en: "Theme" },
+  backup: { ko: "백업", en: "Backup" },
+  account: { ko: "계정", en: "Account" },
+});
+
+/** A key's name, the same in every language. */
+export const LAUNCHER_KEY_ELSEWHERE = "Ctrl K";
+
+/** Each row and its key. */
+export const SIDEBAR_ROWS: Readonly<Record<string, keyof SidebarCopy>> = {
+  "사이드바-1": "home",
+  "사이드바-2": "trash",
+  "사이드바-3": "account",
+  "사이드바-6": "launcherKey",
+  "사이드바-26": "add",
+  "사이드바-27": "launcher",
+  "사이드바-28": "theme",
+  "사이드바-29": "calendar",
+  "사이드바-30": "archive",
+  "계정-3": "backup",
+  "안내-18": "ideas",
+};
+
+export function useSidebarCopy(): SidebarCopy {
+  const language = useLanguage();
+  return useMemo(() => pickCopy(SIDEBAR_COPY, language), [language]);
+}
