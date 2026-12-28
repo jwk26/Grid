@@ -3,6 +3,7 @@ import {
   callCreateBit,
   callCreateNode,
   callEnsureAccount,
+  callUpdateChunk,
   callUpdateNode,
   fetchSnapshotValue,
 } from "@/lib/db/supabase-calls";
@@ -40,6 +41,19 @@ describe("supabase calls", () => {
       ["create_node", { p_id: "id-1", p_values: {}, p_extend_parent: true }],
       ["create_bit", { p_id: "id-1", p_values: {} }],
       ["create_bit", { p_id: "id-1", p_values: {}, p_extend_parent: true }],
+    ]);
+  });
+
+  it("p_place is a key only when it is given; first is a null inside it", async () => {
+    const { client, rpc } = clientWith({ data: { status: "applied", result: null, changes: {} }, error: null });
+    await callUpdateChunk(client, "id-1", { time: 5 }, false);
+    await callUpdateChunk(client, "id-1", { time: 5 }, true, { after: "id-2" });
+    await callUpdateChunk(client, "id-1", { time: 5 }, false, { after: null });
+    const old = { p_id: "id-1", p_changes: { time: 5 }, p_extend_parent: false };
+    expect((rpc.mock.calls as unknown[][]).map(([, args]) => args)).toStrictEqual([
+      old,
+      { ...old, p_extend_parent: true, p_place: { after: "id-2" } },
+      { ...old, p_place: { after: null } },
     ]);
   });
 

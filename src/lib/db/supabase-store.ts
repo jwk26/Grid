@@ -69,6 +69,7 @@ import type {
 import { isAccountRejectionCode } from "@/lib/db/snapshot-store";
 import * as commandCalls from "@/lib/db/supabase-command-calls";
 import {
+  chunkPlaceSchema,
   chunkSchema,
   createBitSchema,
   createChunkSchema,
@@ -112,6 +113,7 @@ import {
 } from "@/lib/db/write-errors";
 import { limitItemsOf, markReported, type ReportWriteFailure, type WriteFailure, type WriteFailureKind } from "@/lib/db/write-failure";
 import { isDeadlineAfter } from "@/lib/utils/deadline";
+import { orderAfter } from "@/lib/utils/step-place";
 
 // The DataStore over the account snapshot (SPEC Architecture Decisions 2 and 19). Task 226 is
 // the read side: every read is answered in memory over the snapshot view with SCHEMA Key
@@ -457,7 +459,7 @@ export function createSupabaseStore(
         (candidate: StagedCandidate) => candidate.scratchBitId === scratchBitId,
       ),
     getAllStagedCandidates: async () => [...byId(view().stagedCandidates)],
-    getChunks: async (bitId) => sortChunks(chunks().filter((chunk) => chunk.parentId === bitId)),
+    getChunks: async (bitId) => stepsOf(view(), bitId),
     getActiveGridContents: async (parentId) => {
       const [gridNodes, gridBits] = await Promise.all([
         getNodes(parentId),
@@ -620,6 +622,16 @@ export function createSupabaseStore(
         });
       return !left;
     };
+
+  /** A Bit's Chunks as `getChunks()` gives them: by order, equal ones by id. */
+  const stepsOf = (rows: AccountView, bitId: string): Chunk[] => sortChunks(byId(rows.chunks).filter((chunk) => chunk.parentId === bitId));
+  /** Right after the named step, or first. One that is gone from the Bit: nothing was to be moved. */
+  const isPlaced = (rows: AccountView, id: string, after: string | null): boolean => {
+    const bitId = rows.chunks.get(id)?.parentId;
+    const steps = bitId === undefined ? [] : stepsOf(rows, bitId);
+    const order = orderAfter(steps, id, after);
+    return order === null || order.every((stepId, index) => stepId === steps[index].id);
+  };
 
   // A restore came back when its row is no longer in Trash.
   const restored = (table: "nodes" | "bits", id: string) => (current: AccountView): boolean =>
@@ -940,18 +952,34 @@ export function createSupabaseStore(
     updateChunk: async (id, data, options) => {
       const parsed = chunkUpdateSchema.parse(data);
       if (parsed.order !== undefined) {
-        throw new Error("A Chunk's order changes only through reorderChunks");
+        throw new Error("A Chunk's order changes only through reorderChunks or with the place of its date");
       }
+      const place = chunkPlaceSchema.optional().parse(options?.place);
+      if (place && (parsed.time === undefined || parsed.time === null)) throw new Error("A Chunk's place goes only with its date");
+      if (place?.after?.toLowerCase() === id.toLowerCase()) throw new Error("A Chunk cannot stand after itself");
       const bitId = view().chunks.get(id)?.parentId;
+      const steps = place && bitId !== undefined ? stepsOf(view(), bitId) : [];
+      const own = patchEffect("chunks", id, parsed);
+      // The order of every step and not only of those that move, so that it shows whole when an order by hand under it
+      // is refused. A named step that is not among them: the date alone shows, and the server decides.
+      const order = (place && orderAfter(steps, id, place.after)) ?? [];
+      const placed = order.flatMap((stepId, index) => patchEffect("chunks", stepId, { order: index }));
+      let hadDate = false;
       await send(
         // In turn with its Bit's other writes: rows of Chunks have no version, so a crossed answer to a new order
-        // would put the older time back.
-        bitId === undefined ? `chunks:${id}` : [`chunks:${id}`, `bits:${bitId}`],
-        (c) => callUpdateChunk(c, id, chunkPatchToRow(parsed), options?.extendParent === true),
+        // would put the older time back. The answer to a place brings the other steps' rows too, so it takes its turn
+        // with each of them, or the row of a step deleted meanwhile would come back.
+        [`chunks:${id}`, ...(bitId === undefined ? [] : [`bits:${bitId}`]), ...steps.map((step) => `chunks:${step.id}`)],
+        (c) => {
+          const now = snapshot.getBase().chunks.get(id);
+          hadDate = now !== undefined && now.time === parsed.time && now.timeAllDay === (parsed.timeAllDay ?? now.timeAllDay);
+          return callUpdateChunk(c, id, chunkPatchToRow(parsed), options?.extendParent === true, place);
+        },
         chunkAbout(id),
-        patchEffect("chunks", id, parsed),
+        [...own, ...placed],
         options?.report === false ? null : failureOf(editKind(parsed, options?.extendParent === true), "chunks", id),
-        undefined,
+        // Date and place are one transaction, so the date alone tells, unless the step had it already.
+        (current) => effectsKept(own)(current) && (!place || !hadDate || isPlaced(current, id, place.after)),
         options?.language,
       );
     },

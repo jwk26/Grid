@@ -2246,7 +2246,7 @@ database). Two tasks, no user visual judgment. 331 can be left out without touch
   statement with the others of its Bit; the early answer for a call that changes nothing looks at the place too.
 - `src/lib/db/supabase-calls.ts`, `datastore.ts`, `supabase-store.ts`, `schema.ts` and tests: `updateChunk()` takes `place: { after: string | null }`, only
   together with a date (`time`), else it throws before it sends; without it the call has no new argument. The date and the order of every step that moves
-  are one pending write in the chains of the step and of its task; one answer, one rollback; after an unknown outcome the step's own date decides, and its place too when the date is the one it had (a named step that is gone counts as kept).
+  are one pending write in the chains of its task and of every step of the task, since the answer brings their rows; one answer, one rollback; after an unknown outcome the step's own date decides, and its place too when the date is the one it had (a named step that is gone counts as kept).
 - `src/lib/db/database.types.ts` (generated).
 - `supabase/tests/chunk-writes.db.test.ts`, `change-set.db.test.ts`, `coverage.db.test.ts`; `src/lib/db/supabase-store.writes.test.ts`.
 - What the Calendar phase will need of it, for the task window's rule (several steps that waited together, a move by hand meanwhile, an answer that comes late), is
