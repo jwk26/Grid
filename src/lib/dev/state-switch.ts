@@ -81,6 +81,7 @@ const INJECTABLE_NAMES = [
   "updateChunk",
   "reorderChunks",
   "deleteChunk",
+  "setFavorite",
 ] as const satisfies readonly (keyof DataStore)[];
 
 export type InjectableMethod = (typeof INJECTABLE_NAMES)[number];
@@ -172,9 +173,9 @@ const CLIENT_COMMAND_OUTCOMES = [
 ] as const;
 
 // The rule code a forced `rejected` carries: a cell rule for the writes that take a cell, the full
-// Grid for the restores, `not_found` for the rest. `cell_taken`, `grid_full` and `not_found` are
+// Grid for the restores, `invalid_target` for a Favorite, `not_found` for the rest. All four are
 // state-dependent, so the store refetches once after them, as it does after a real refusal.
-type WriteRejectionCode = "cell_taken" | "grid_full" | "not_found";
+type WriteRejectionCode = "cell_taken" | "grid_full" | "invalid_target" | "not_found";
 
 const writeSpec = (label: string, outcomes: readonly InjectionOutcome[] = WRITE_OUTCOMES): InjectableMethodSpec => ({
   label,
@@ -195,6 +196,7 @@ const WRITE_REJECTION: Partial<Record<InjectableMethod, WriteRejectionCode>> = {
   restoreBit: "grid_full",
   unarchiveBit: "grid_full",
   promoteBitToNode: "grid_full",
+  setFavorite: "invalid_target",
 };
 
 const command = (
@@ -282,6 +284,7 @@ const SPECS: Record<InjectableMethod, InjectableMethodSpec> = {
   updateChunk: writeSpec("Edit Chunk"),
   reorderChunks: writeSpec("Reorder Chunks"),
   deleteChunk: writeSpec("Delete Chunk"),
+  setFavorite: writeSpec("Add, move or remove a Favorite"),
 };
 
 export function injectableMethodSpec(method: InjectableMethod): InjectableMethodSpec {

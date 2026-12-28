@@ -40,6 +40,22 @@ describe("reportWriteFailure", () => {
     expect(row.single(title)).toContain(start);
   });
 
+  it.each([
+    ["favorite-add", "ko", "'서울 여행'을 즐겨찾기에 추가하지 못했어요."],
+    ["favorite-add", "ko", "'캠프'를 즐겨찾기에 추가하지 못했어요."],
+    ["favorite-remove", "ko", "'캠프'를 즐겨찾기에서 제거하지 못했어요."],
+    ["favorite-move", "ko", "즐겨찾기 순서를 바꾸지 못했어요."],
+    ["favorite-add", "en", "Couldn't add '캠프' to favorites."],
+    ["favorite-remove", "en", "Couldn't remove '캠프' from favorites."],
+    ["favorite-move", "en", "Couldn't change the order of your favorites."],
+  ] as const)("shows %s in the device language, %s", (kind, language, text) => {
+    useLocaleStore.setState({ language });
+    reportWriteFailure({ kind, title: text.includes("서울") ? "서울 여행" : "캠프" });
+    const [raisedIn, row, title] = showToastIn.mock.calls[0];
+    expect(raisedIn).toBe(language);
+    expect(row.single(title)).toBe(text);
+  });
+
   it("shows the deadline extension row without a title", () => {
     reportWriteFailure({ kind: "deadline-extension", title: "A" });
     expect(showToast).toHaveBeenCalledWith(toastCopy.rolledBackDeadlineExtension);

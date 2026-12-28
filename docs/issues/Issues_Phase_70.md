@@ -25,3 +25,28 @@ Left from a closed phase: `/Users/jwk/Documents/grid-phase-53`, empty folders on
 Local config: `.env.local` copied from the integration worktree (values not printed). Against `.env.local.example` it lacks `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, both optional, as in the integration worktree.
 
 Baseline gate (2026-12-28, `origin/main` `e8067a9b`, app lane): `git diff --check` pass; `pnpm test` 5762 passed (296 files); `pnpm lint` 0 errors, 3 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files). `pnpm test:db` left out: the app lane runs it only at its close (CLAUDE.md, Local Supabase).
+
+## Task 323 — A Favorite in the store: shown at once, in turn, with its toast
+
+### Current state
+- Status: In Progress
+- Next: Finish: the `expert` review, the browser check of the toasts by touch (needs the hold file), the checkpoint
+- Open: none
+
+### Log
+- Work plan:
+  - **Stage 1, the store** (`User looks at or decides: none`).
+    - `src/lib/utils/favorites.ts`: `favoritesOf(nodes)` (walks up to the top; a missing, trashed or archived parent hides; two with one place: by id), the order with one added, moved or removed, `shownFavorites(count, places)`, `favoritePlaces(windowHeight)` (5, under 700px 4), and the aim: `after` (the Favorites that stood above, nearest first), `lastOf` places, or out; `placeOf(aim, others)`.
+    - `snapshot-store.ts`: a third kind of effect, `rule`, whose patches and whose verdict are functions of the rows below it; `applyEffects` runs it in its turn. `send` is given a way to read the rows below its entry. A write can hold one of its chains after an unknown outcome or a refusal, until the read after it has ended, for `REQUEST_TIMEOUT_MS` at most: today the next one goes at once, on rows that may lack the first. SPEC Write feel gets the sentence.
+    - `supabase-store.ts`: `setFavorite(id, number | { lastOf } | null)` on the chains `nodes:<id>` and `favorites`, with the rule; whether it is an add or a move is judged from the view at the press. The place is computed when it is sent. A move whose Node is no Favorite in the rows below (its add failed) shows nothing, is not sent, tells the connection state nothing, and ends with 알림-27. `softDeleteNode()` and `archiveNode()` join `favorites` when the Node is a Favorite or holds one, in the view, in the base or in a Favorite write still on the chain. These three hold `favorites` alone, never `nodes:<id>`. `datastore.ts` and the Zod place follow; no method is added.
+    - `state-switch.ts`: `setFavorite`, refused with `invalid_target`.
+    - Tests first, on the real store over a fake server that acts by the arguments it gets and keeps its commit and its answer apart (own place writes nothing, places capped, gaps after a trash): the plan's list, a read that never ends, and a refetch that already holds the write that still waits for its answer.
+  - **Stage 2, what tells and what calls** (`User looks at or decides: none`).
+    - Kinds `favorite-add`, `favorite-remove`, `favorite-move` with their own toast rows (알림-25 to 알림-27) in the device's language; 영문 확정: Couldn't add '{name}' to favorites. / Couldn't remove '{name}' from favorites. / Couldn't change the order of your favorites.
+    - `use-favorites.ts`: `favorites` (`null` until read), `add(id, at?)`, `remove(id)`, `move(id, at)`; `at` counts among the other Favorites, without it the last place of `favoritePlaces(window.innerHeight)`. What the store reported ends there (`dropReportedFailure`).
+    - `app-toaster.tsx`: `:hover` is read only after a mouse; else a removal leaves the pointer's pause to `pointerout`. The test stubs `:hover`.
+  - **Verification:** each guard taken away once; focused tests and `typecheck`, then the gate without `test:db` and `check:edge`. Browser, with the hold file: two trashed cards by touch emulation, one toast closed, the other gone after its 6 seconds, and the same by mouse, where it stays while the pointer rests there; no screen calls the rest yet.
+  - **Not in it:** any look; the call from a screen (Task 327). Learnings: Testing, React Patterns, Workflow.
+- Review (work plan): 3 to fix now (a move after a failed add puts the project in anyway; a hold without a time limit; the writes that hold not named), all medium → in the plan. Notes → in the plan, but for two (low), as the task has them: a second failed add replaces the first one's name in the toast; the offline toast is English, as every write's.
+- Decision: go-ahead on the work plan (user, 2026-12-28).
+- Both stages were built in one go and have one review, at Finish; the code came before its tests, so each guard was taken away once and a test failed for it.

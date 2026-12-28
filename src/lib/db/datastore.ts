@@ -1,4 +1,5 @@
 import type { Language } from "@/lib/locale/language";
+import type { FavoritePlace } from "@/lib/utils/favorites";
 import type {
   Node,
   CreateNode,
@@ -329,13 +330,14 @@ export interface DataStore {
   unarchiveNode(id: string): Promise<void>;
   unarchiveBit(id: string): Promise<void>;
 
-  // --- Favorites (Phase 56; no component or hook calls it until the sidebar phase) ---
+  // --- Favorites (called through `use-favorites.ts`) ---
   /**
-   * Puts the Node at `position` among the account's Favorites (counted from 0 among the others,
-   * capped at the end), or removes it with `null`. One request, server-confirmed: the Favorites
-   * are renumbered by the database, so the result reaches the snapshot from the answer.
+   * Puts the Node at `place` among the account's other Favorites as they show (from 0, capped at the
+   * end), at the last of the places shown (`lastOf`), or removes it with `null`. One request, shown at
+   * once. The calls of one account go in turn, and the place sent is counted when its turn comes, from
+   * what was meant: after which Favorite. A move whose Node is no Favorite by then is not sent.
    */
-  setFavorite(nodeId: string, position: number | null): Promise<void>;
+  setFavorite(nodeId: string, place: FavoritePlace): Promise<void>;
 
   // --- Authoritative Inbox Scratch Archive ---
   getScratchArchiveEligibility(scratchBitId: string): Promise<ScratchArchiveEligibility>;

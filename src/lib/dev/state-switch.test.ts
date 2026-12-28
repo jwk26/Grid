@@ -89,7 +89,7 @@ describe("injectable method table", () => {
       expect(names.has(name), name).toBe(true);
     }
     expect(names.size).toBe(23);
-    expect(WRITE_METHODS).toHaveLength(21);
+    expect(WRITE_METHODS).toHaveLength(22);
     // Every ordinary write and Change staged type, and nothing else, is injected at the client.
     expect(new Set(CLIENT_METHODS)).toEqual(new Set([...WRITE_METHODS, "changeStagedType"]));
   });
@@ -566,6 +566,9 @@ describe("ordinary writes (Task 231)", () => {
       const { rpc, client } = setup();
       queue("updateBit", "rejected");
       queue("softDeleteBit", "rejected");
+      queue("setFavorite", "rejected");
+      const favorite = (await client.rpc("set_favorite" as never, {} as never)) as unknown as { data: unknown };
+      expect(favorite.data).toMatchObject({ rejection: { code: "invalid_target" } });
       const moved = (await client.rpc("update_bit" as never, {} as never)) as unknown as { data: unknown };
       const trashed = (await client.rpc("soft_delete_bit" as never, {} as never)) as unknown as { data: unknown };
       expect(moved.data).toMatchObject({ status: "rejected", changes: {}, rejection: { code: "cell_taken" } });

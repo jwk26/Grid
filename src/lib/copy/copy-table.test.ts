@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { weekdayLetters } from "@/lib/locale/format-date";
 import { DATE_NUMBER_ROWS } from "@/lib/locale/format-date-rows";
 import { COMMON_COPY, COMMON_ROWS } from "./common";
-import { CREATE_TOAST_COPY, CREATE_TOAST_ROWS, MOVE_TOAST_COPY, MOVE_TOAST_ROWS, PROMOTE_TOAST_COPY, PROMOTE_TOAST_ROWS, TOAST_PART_COPY, TOAST_PART_ROWS, TRASH_TOAST_COPY, TRASH_TOAST_ROWS } from "./feedback";
+import { CREATE_TOAST_COPY, CREATE_TOAST_ROWS, FAVORITE_TOAST_COPY, FAVORITE_TOAST_ROWS, MOVE_TOAST_COPY, MOVE_TOAST_ROWS, PROMOTE_TOAST_COPY, PROMOTE_TOAST_ROWS, TOAST_PART_COPY, TOAST_PART_ROWS, TRASH_TOAST_COPY, TRASH_TOAST_ROWS } from "./feedback";
 import { GRID_COPY, GRID_COPY_ROWS } from "./grid";
 import { ICON_NAME_COPY, ICON_NAME_ROWS } from "./icon-names";
 import { ITEM_WINDOW_COPY, ITEM_WINDOW_ROWS } from "./item-window";
@@ -190,6 +190,11 @@ describe("copy table: Grid 화면", () => {
 });
 
 describe("copy table: 알림(toast)", () => {
+  it.each(Object.entries(FAVORITE_TOAST_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(FAVORITE_TOAST_COPY[key]).toEqual({ ko: row?.settled, en: row?.english });
+  });
+
   it.each(Object.entries(TOAST_PART_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
     const row = table.find((candidate) => candidate.id === id);
     expect(TOAST_PART_COPY[key].ko).toBe(row?.settled);

@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { baseEntities } from "@/lib/db/boundary-cases";
+import type { Node } from "@/types";
+import { aimOf, favoritePlaces, favoritesOf, placeOf, shownFavorites, takesFavorite, withFavorite } from "./favorites";
+
+const node = (id: string, favoriteOrder: number | null, extra: Partial<Node> = {}): Node => ({
+  ...baseEntities.node, parentId: null, deletedAt: null, archivedAt: null, id, favoriteOrder, ...extra,
+});
+const ids = (nodes: Node[]) => favoritesOf(nodes).map((one) => one.id);
+
+describe("favoritesOf", () => {
+  it("gives the order of the places, gaps and equal places included", () => {
+    expect(ids([node("c", 7), node("a", 0), node("no", null), node("e", 3), node("d", 3)])).toEqual(["a", "d", "e", "c"]);
+  });
+
+  it("leaves out one in Trash or in the Archive, below one that is, and one whose parent is not there", () => {
+    const rows = [
+      node("trashed", 0, { deletedAt: 1 }), node("archived", 1, { archivedAt: 1 }),
+      node("in", 2, { parentId: "trashed" }), node("deep", 3, { parentId: "in" }),
+      node("orphan", 4, { parentId: "gone" }), node("top", null), node("inTop", 5, { parentId: "top" }),
+    ];
+    expect(ids(rows)).toEqual(["inTop"]);
+  });
+});
+
+describe("takesFavorite", () => {
+  const rows = new Map([node("p", null), node("q", null, { parentId: "p" }), node("f", 0, { parentId: "q" }), node("o", null)].map((n) => [n.id, n]));
+  it("is true for the Favorite and for each project above it", () => {
+    expect(["f", "q", "p", "o"].map((id) => takesFavorite(id, rows))).toEqual([true, true, true, false]);
+    expect(takesFavorite("o", rows, ["o"])).toBe(true);
+  });
+});
+
+describe("places", () => {
+  const order = ["a", "b", "c"];
+  it("adds, moves and removes, at both ends and past them", () => {
+    expect([0, 2, 3, 9].map((place) => withFavorite(order, "x", place).join(""))).toEqual(["xabc", "abxc", "abcx", "abcx"]);
+    expect([0, 1, 2, 9].map((place) => withFavorite(order, "a", place).join(""))).toEqual(["abc", "bac", "bca", "bca"]);
+    expect(withFavorite(order, "b", null)).toEqual(["a", "c"]);
+    expect(withFavorite(order, "x", null)).toEqual(order);
+  });
+
+  it("an aim stands after the nearest Favorite that is left, else first", () => {
+    const aim = aimOf(2, order);
+    expect(placeOf(aim, order)).toBe(2);
+    expect(placeOf(aim, ["n", "a", "c"])).toBe(2);
+    expect(placeOf(aim, ["c"])).toBe(0);
+    expect(placeOf(aimOf(9, order), order)).toBe(3);
+    expect(placeOf(aimOf(0, order), order)).toBe(0);
+    expect(placeOf(null, order)).toBeNull();
+  });
+
+  it("the last place shown is the end until all are taken", () => {
+    const of = (count: number, lastOf: number) => placeOf(aimOf({ lastOf }, []), Array.from({ length: count }, (_, i) => `${i}`));
+    expect([0, 3, 4, 5, 12].map((count) => of(count, 5))).toEqual([0, 3, 4, 4, 4]);
+    expect([3, 4].map((count) => of(count, 4))).toEqual([3, 3]);
+  });
+});
+
+it("0 to 12 Favorites: what shows, the drawer, the slots", () => {
+  const row = (places: number) => Array.from({ length: 13 }, (_, count) => Object.values(shownFavorites(count, places)).join());
+  expect(row(5)).toEqual(["0,0,2", "1,0,2", "2,0,2", "3,0,2", "4,0,1", "5,0,0", "5,1,0", "5,2,0", "5,3,0", "5,4,0", "5,5,0", "5,6,0", "5,7,0"]);
+  expect(row(4)).toEqual(["0,0,2", "1,0,2", "2,0,2", "3,0,1", "4,0,0", "4,1,0", "4,2,0", "4,3,0", "4,4,0", "4,5,0", "4,6,0", "4,7,0", "4,8,0"]);
+  expect([699, 700].map(favoritePlaces)).toEqual([4, 5]);
+});

@@ -58,11 +58,26 @@ export type Envelope<Result = unknown> = {
   rejection?: Rejection;
 };
 
-// What a pending write shows in the view. `patch` is a partial camelCase record.
+// What a pending write shows in the view. `patch` is a partial camelCase record. A `rule` keeps what
+// was meant: its patches are computed from the rows below it each time the view is, so an earlier write
+// that fails takes nothing of it along, and so is its verdict after an unknown outcome.
 export type PendingEffect =
   | { kind: "patch"; table: TableKey; id: string; patch: Record<string, unknown> }
   | { kind: "create"; table: TableKey; record: Entity & Record<string, unknown> }
-  | { kind: "remove"; table: TableKey; id: string };
+  | { kind: "remove"; table: TableKey; id: string }
+  | {
+      kind: "rule";
+      table: TableKey;
+      id: string;
+      patches: (below: AccountView) => ReadonlyArray<readonly [id: string, patch: Record<string, unknown>]>;
+      isKept: (rows: AccountView) => boolean;
+    };
+
+/**
+ * Sends a write's one request. `below` reads the rows under it: the base with the earlier pending
+ * writes on top. `null` sends nothing, and the write ends as an error.
+ */
+export type SendRequest = (below: () => AccountView) => Promise<Envelope> | null;
 
 export type PendingInfo = {
   id: number;
@@ -199,8 +214,13 @@ function applyEffects(base: AccountView, effects: readonly PendingEffect[]): Acc
       if (current) map.set(effect.id, { ...current, ...effect.patch });
     } else if (effect.kind === "create") {
       map.set(effect.record.id, effect.record);
-    } else {
+    } else if (effect.kind === "remove") {
       map.delete(effect.id);
+    } else {
+      for (const [id, patch] of effect.patches(next)) {
+        const current = map.get(id);
+        if (current) map.set(id, { ...current, ...patch });
+      }
     }
   }
   return next;
@@ -358,15 +378,17 @@ export class SnapshotStore {
   // settled, whatever their outcome. Never resent.
   // `key` names the send chain when one write shows several effects; a single effect chains on its
   // own record. Several keys are several chains: the write waits for the earlier ones on each, and
-  // the later ones on each wait for it.
+  // the later ones on each wait for it. `holds` names one of the keys whose next write needs rows that
+  // are right: after an unknown outcome or a refusal it waits for the read that follows too, for one
+  // request timeout at most.
   write(
     args:
-      | { effect: PendingEffect; send: () => Promise<Envelope> }
-      | { key: string | readonly string[]; effects: readonly PendingEffect[]; send: () => Promise<Envelope> },
+      | { effect: PendingEffect; send: SendRequest }
+      | { key: string | readonly string[]; effects: readonly PendingEffect[]; send: SendRequest; holds?: string },
   ): Promise<WriteOutcome> {
     if ("effects" in args) {
       if (args.effects.length === 0) throw new Error("A write with effects needs at least one");
-      return this.enqueue(typeof args.key === "string" ? [args.key] : args.key, args.effects, args.send);
+      return this.enqueue(typeof args.key === "string" ? [args.key] : args.key, args.effects, args.send, args.holds);
     }
     const { effect } = args;
     return this.enqueue([`${effect.table}:${effectRecordId(effect)}`], [effect], args.send);
@@ -376,14 +398,15 @@ export class SnapshotStore {
   // it (server-confirmed, Phase 45). Same send chain, timeout, unknown outcome and refetch rules
   // as `write`. `key` names the chain: the target record, the Scratch of an Inbox command, or one
   // account key.
-  command(args: { key: string; send: () => Promise<Envelope> }): Promise<WriteOutcome> {
+  command(args: { key: string; send: SendRequest }): Promise<WriteOutcome> {
     return this.enqueue([args.key], [], args.send);
   }
 
   private enqueue(
     names: readonly string[],
     effects: readonly PendingEffect[],
-    sendRequest: () => Promise<Envelope>,
+    sendRequest: SendRequest,
+    holds?: string,
   ): Promise<WriteOutcome> {
     const keys = [...new Set(names)];
     const earlier = keys.map((key) => this.chains.get(key));
@@ -414,8 +437,7 @@ export class SnapshotStore {
       ? new Promise<WriteOutcome>((resolve) => {
           queueTimer = setTimeout(() => {
             if (entry.state !== "queued") return;
-            this.pending = this.pending.filter((item) => item.id !== entry.id);
-            if (shows) this.publish();
+            this.drop(entry);
             abandon();
             resolve({ outcome: "error", error: new Error("The write timed out before it was sent") });
           }, 2 * this.requestTimeoutMs);
@@ -432,8 +454,10 @@ export class SnapshotStore {
     const run = expired ? Promise.race([answered, expired]) : answered;
     // The next write to this record waits for the request itself to end, not for the timeout: a
     // later write cannot overtake a timed-out one on the server.
-    const ended: Promise<unknown> = started.then((sent) => sent.done);
+    const requestEnded: Promise<unknown> = started.then((sent) => sent.done);
+    const readEnded = holds === undefined ? null : Promise.all([answered, requestEnded]).then(([{ outcome }]) => this.readAfter(outcome));
     keys.forEach((key, index) => {
+      const ended = key === holds && readEnded ? readEnded : requestEnded;
       // A write on several chains that is given up unsent leaves each one waiting for its own
       // earlier write only: the request that held it up says nothing about the others.
       const own = keys.length > 1 ? Promise.race([ended, abandoned.then(() => earlier[index])]) : ended;
@@ -445,12 +469,29 @@ export class SnapshotStore {
     return run;
   }
 
+  // The read that an outcome started, once it has ended or has taken as long as a request may.
+  private async readAfter(outcome: WriteOutcome["outcome"]): Promise<void> {
+    if (outcome === "applied" || !this.inflight) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const limit = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, this.requestTimeoutMs);
+    });
+    await Promise.race([this.inflight, limit]);
+    clearTimeout(timer);
+  }
+
+  // Takes a write that was never sent off the list.
+  private drop(entry: PendingEntry): void {
+    this.pending = this.pending.filter((item) => item.id !== entry.id);
+    if (entry.effects.length > 0) this.publish();
+  }
+
   // Starts the request now. `outcome` settles at the answer or at the timeout; `done` settles
   // when the request itself has ended. The pending write leaves the view at the timeout; a late
   // answer to a timed-out write is not applied to the base and triggers one refetch.
   private send(
     entry: PendingEntry,
-    send: () => Promise<Envelope>,
+    send: SendRequest,
   ): { outcome: Promise<WriteOutcome>; done: Promise<void> } {
     if (!this.pending.some((item) => item.id === entry.id)) {
       // A reset (sign-out) dropped the entry while it waited: it is never sent.
@@ -460,9 +501,19 @@ export class SnapshotStore {
       entry.state = "sent";
       if (entry.effects.length > 0) this.publish();
     }
+    const below = () =>
+      applyEffects(
+        this.base,
+        this.pending.slice(0, this.pending.indexOf(entry)).flatMap((item) => item.effects),
+      );
     let request: Promise<Envelope>;
     try {
-      request = Promise.resolve(send());
+      const started = send(below);
+      if (started === null) {
+        this.drop(entry);
+        return { outcome: Promise.resolve({ outcome: "error", error: new Error("The write was not sent") }), done: Promise.resolve() };
+      }
+      request = Promise.resolve(started);
     } catch (error) {
       request = Promise.reject(error);
     }

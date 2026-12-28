@@ -483,6 +483,37 @@ export function moveToastRows(language: Language) {
   } satisfies Record<string, ToastRow<[string, string | null]>>;
 }
 
+// A Favorite whose write failed (Phase 70, Task 323), in the device language.
+interface FavoriteToastCopy {
+  notAdded: string;
+  notRemoved: string;
+  notMoved: string;
+}
+
+export const FAVORITE_TOAST_COPY = defineCopy<FavoriteToastCopy>({
+  notAdded: { ko: "'{이름}'을(를) 즐겨찾기에 추가하지 못했어요.", en: "Couldn't add '{name}' to favorites." },
+  notRemoved: { ko: "'{이름}'을(를) 즐겨찾기에서 제거하지 못했어요.", en: "Couldn't remove '{name}' from favorites." },
+  notMoved: { ko: "즐겨찾기 순서를 바꾸지 못했어요.", en: "Couldn't change the order of your favorites." },
+});
+
+/** The copy table's row of each key (`copy-table.test.ts`). */
+export const FAVORITE_TOAST_ROWS: Readonly<Record<string, keyof FavoriteToastCopy>> = {
+  "알림-25": "notAdded",
+  "알림-26": "notRemoved",
+  "알림-27": "notMoved",
+};
+
+/** The toasts of a failed Favorite write in one language, by the kind of the failure. */
+export function favoriteToastRows(language: Language) {
+  const copy = pickCopy(FAVORITE_TOAST_COPY, language);
+  const row = (key: string, text: string) => ({ key, tone: "failure" as const, single: (title: string) => fillName(text, title) });
+  return {
+    "favorite-add": row("favorite-not-added", copy.notAdded),
+    "favorite-remove": row("favorite-not-removed", copy.notRemoved),
+    "favorite-move": row("favorite-not-moved", copy.notMoved),
+  } satisfies Record<string, ToastRow<[string]>>;
+}
+
 interface PromoteToastCopy {
   failed: string;
 }

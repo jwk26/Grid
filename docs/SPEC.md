@@ -3045,6 +3045,9 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   preparation the account) and is still unsent `2 × REQUEST_TIMEOUT_MS` after
   it queued is never sent and ends as a failed write, not an unknown outcome
   (user, 2026-10-26; Task 227).
+  After an unknown outcome or a refusal of a Favorite write, or of a trash or an archive that waits with them,
+  the next of them also waits for the refetch that follows, for one `REQUEST_TIMEOUT_MS` at most, since its
+  place is counted from those rows. A move of a Favorite whose add failed is not sent and ends as a failed write (Phase 70).
 - An Inbox command that would pass an account limit (Breakdown Add, a
   placement result) returns `rejected` with `account_limit`. The Inbox shows it
   as that command's existing rejected state, never as a toast (F11), with the

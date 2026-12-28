@@ -11,7 +11,10 @@ export type WriteFailureKind =
   | "completion"
   | "create"
   | "trash"
-  | "archive";
+  | "archive"
+  | "favorite-add"
+  | "favorite-remove"
+  | "favorite-move";
 
 export type WriteFailure = {
   kind: WriteFailureKind;

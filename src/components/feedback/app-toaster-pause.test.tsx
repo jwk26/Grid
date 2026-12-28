@@ -30,7 +30,7 @@ describe("AppToaster pause reports", () => {
   it("reports the pointer entering and leaving the stack", async () => {
     const item = await showOne();
 
-    fireEvent.pointerOver(item);
+    fireEvent.pointerOver(item, { pointerType: "mouse" });
     expect(setToastPaused).toHaveBeenLastCalledWith("pointer", true);
 
     fireEvent.pointerOut(item, { relatedTarget: document.body });
@@ -41,7 +41,7 @@ describe("AppToaster pause reports", () => {
     const item = await showOne();
     const inner = item.querySelector('[data-slot="toast-text"]')!;
 
-    fireEvent.pointerOver(item);
+    fireEvent.pointerOver(item, { pointerType: "mouse" });
     setToastPaused.mockClear();
     fireEvent.pointerOut(item, { relatedTarget: inner });
 
@@ -62,7 +62,7 @@ describe("AppToaster pause reports", () => {
   it("clears both pauses when the toast under the pointer and the focus is removed", async () => {
     const item = await showOne();
     const close = item.querySelector<HTMLElement>('[data-part="close"]')!;
-    fireEvent.pointerOver(item);
+    fireEvent.pointerOver(item, { pointerType: "mouse" });
     act(() => close.focus());
     setToastPaused.mockClear();
 
@@ -83,16 +83,41 @@ describe("AppToaster pause reports", () => {
     const outside = document.body.appendChild(document.createElement("button"));
     setToastPaused.mockClear();
 
-    fireEvent.pointerOver(outside);
+    fireEvent.pointerOver(outside, { pointerType: "mouse" });
 
     expect(setToastPaused).toHaveBeenCalledWith("pointer", false);
+  });
+
+  // jsdom never matches `:hover`; a browser keeps it on what was tapped.
+  it.each([
+    ["touch", false],
+    ["mouse", true],
+  ])("a toast closed by %s: the pause for the pointer left on the stack is %s", async (pointerType, paused) => {
+    const item = await showOne();
+    act(() => void toast.custom(() => <ToastPart language="en" text="Other." tone="failure" />, { unstyled: true }));
+    await waitFor(() => expect(document.querySelectorAll("[data-sonner-toast]")).toHaveLength(2));
+    const matches = Element.prototype.matches;
+    const hover = vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selector: string) {
+      return selector === ":hover" ? true : matches.call(this, selector);
+    });
+    const send = (type: string) => {
+      const event = new Event(type, { bubbles: true });
+      item.dispatchEvent(Object.assign(event, { pointerType, relatedTarget: null }));
+    };
+    send("pointerover");
+    if (pointerType === "touch") send("pointerout");
+    setToastPaused.mockClear();
+    act(() => void item.remove());
+    await waitFor(() => expect(setToastPaused).toHaveBeenCalledWith("focus", false));
+    expect(setToastPaused.mock.calls.some(([reason, value]) => reason === "pointer" && value === true)).toBe(paused);
+    hover.mockRestore();
   });
 
   it("never starts a pause for pointer and focus outside the stack", async () => {
     await showOne();
     const outside = document.body.appendChild(document.createElement("button"));
 
-    fireEvent.pointerOver(outside);
+    fireEvent.pointerOver(outside, { pointerType: "mouse" });
     fireEvent.focusIn(outside);
 
     expect(setToastPaused).not.toHaveBeenCalledWith(expect.anything(), true);
