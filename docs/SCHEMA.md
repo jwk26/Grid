@@ -1529,7 +1529,7 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   end up under a trashed, archived or deleted Node. A restore that brings
   back trashed ancestors locks that ancestor chain `for update`. A Node
   parent change locks, in one statement ordered by id,
-  the moved Node's subtree and the target parent's ancestor chain (the target
+  the moved Node's subtree, the project it is in at that moment, and the target parent's ancestor chain (the target
   parent included) `for update`, then checks the cycle, depth and activity
   rules of Hook 8 on the locked rows, so two moves that would together form a
   cycle or a Node below level 2 cannot both pass (user, 2026-10-23).
@@ -1537,8 +1537,7 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   inside their Node too, since a permanent delete writes it (Hook 6); and the two
   helpers they lock with, `internal.lock_tree()` and `internal.lock_purge()`, take
   the ids that their lock statements return, and let their first locks go before
-  another try, as `update_node()` does (Phase 63 mi-1; `internal.lock_bit_and_node()`
-  keeps today's form until Phase 71). `internal.lock_restore()`, which finds the project of a Bit itself
+  another try, as `update_node()` does (Phase 63 mi-1), and from Phase 71 `internal.lock_bit_and_node()`. `internal.lock_restore()`, which finds the project of a Bit itself
   for `restore_bit()` and `unarchive_bit()`, lets its own go too, in one block with its checks: a call that
   already waits for a row of a block inside goes on waiting for the whole transaction.
 - **Cells.** Cell writes (create, move, restore with relocation, placement,
@@ -1574,7 +1573,11 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   changed, and try again, three times at most, then `40001`. Each does it in one block of its own:
   a call that waits for a row of a block that has ended well waits for the whole transaction, also when the
   block around it is rolled back. So `promote_bit_to_node()` takes the Grid lock, the Node and the Bit itself and
-  no longer calls `lock_bit_and_node()`, and a move reads the Node and its present parent again at each try. A field edit of `update_node()`
+  no longer calls `lock_bit_and_node()`, and a move reads the Node and its present parent again at each try; a new cell alone ends in `40001` as soon as
+  the Node has left the Grid that the call locked. A plain field edit of `update_node()` locks its row once more when a
+  restore has replaced it. The three placement functions (`place_direct_breakdown()`, `place_staged_candidate()`,
+  `internal.undo_placement()`) lock once and do not look at which rows they got, so one that waited for a restore can still
+  write a Node that it did not lock (Phase 71 mi-2, for the next DB-lane phase). A field edit of `update_node()`
   that locks the parent too (Phase 63, Hook 2) keeps to it when the Node moved
   meanwhile: it rolls back the block that took its first locks, which lets them
   go, before it locks the Node with its new parent.

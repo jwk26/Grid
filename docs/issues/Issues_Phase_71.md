@@ -83,3 +83,51 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`): `git diff --check` pass; `
 - Not checked: "the production push and PostgREST's schema reload after the old signature is dropped. By reading, calls with the old arguments still find the new function." "Lock order by id: no test proves it."
 - Lesson: notes for a later phase had five wrong or missing statements where the code had none → run each statement of such a note against the real store before writing it.
 - Review: 5 findings to fix now in the two last reviews, all in the notes → fixed (`5acb7490` and the checkpoint's commit).
+
+## Task 331 — The last functions let their first locks go before they try again
+
+### Current state
+- Status: In Progress
+- Next: the Finish review
+- Open: mi-2 (its `update_node()` half)
+
+### Log
+- Lock list (every function's last definition after a reset, 2026-12-28; advisory locks first, then rows in the order they are taken):
+  - Settles again, first locks kept: `internal.lock_bit_and_node()` (Node, Bit), `update_node()` for a position without `p_pull` (Grid; subtree, target's chain and old parent by id), `promote_bit_to_node()` (Grid, then `lock_bit_and_node()`, then the Bit's Chunks). No fourth one.
+  - Settles again, first locks let go: `lock_tree()` (Nodes, Bits), `lock_purge()` (Nodes, Bits), `lock_restore()` (Grids, Nodes, Bits), `update_bit()` (Grid; Nodes, Bit, named Chunks), `update_node()` with `p_pull` (Grid; Nodes, Bits, Chunks) or with `p_extend_parent` (Node and parent).
+  - `set_favorite()`: Favorites key, then its Nodes, twice; the second pass finds new rows only after a restore, when it holds none.
+  - One pass: `create_node()`, `create_bit()` (Grid, parent); `place_direct_breakdown()`, `place_staged_candidate()` (Grid; Inbox and target, Scratch, row); `internal.undo_placement()` (Nodes, Bits, row); `reorder_chunks()` (Bit); `update_node()` for a plain field (Node); `restore_account()` (Home's Grid, staging row, Nodes, Bits); `ensure_account()`, `delete_my_account()`, `cancel_account_deletion()` (Home's Grid, account; the first then writes the system Nodes and takes the Inbox's Grid); `cleanup_guests()` (account, auth user; a deadlock is caught); the backup functions (their own status or staging row).
+  - `cleanup_expired_trash()` writes the account row before `lock_purge()`. The promotion locks its Chunks by `order`, not by id, which is safe, since every Chunk writer holds the Bit.
+  - After `lock_bit_and_node()`, in order: `update_chunk()` its Chunk or all of the Bit's; `save_breakdown()`, `delete_breakdown()`, `stage_candidate()`, `unstage_candidate()`, `change_staged_type()` the source row; `trash_scratch()` its rows by id. Nothing more: `create_chunk()`, `delete_chunk()`, `add_breakdown()`, `save_scratch_title()`, `archive_scratch()`, `soft_delete_bit()`, `archive_bit()`, `hard_delete_bit()`.
+- mi-2 [Open; the three placement functions deferred to the next DB-lane phase (user, 2026-12-28)]: a call that waits while `restore_account()` replaces the rows can go on without its Node lock in two more places (low, by reading, not seen; a restore and two more calls must overlap) — cause: they do not look at which rows their lock statement returned:
+  - `place_direct_breakdown()`, `place_staged_candidate()` and `internal.undo_placement()`: a placement can then meet an Undo into the same project in a deadlock (`40P01`), or leave a live item in a project that is trashed at that moment;
+  - a plain field edit of `update_node()`: it writes the whole row from an unlocked read, so it can undo a move.
+  Fix: proposed in the work plan.
+- Work plan:
+  - **Migration** `20261058000000_settle_locks.sql`: `create or replace` of three functions from `pg_get_functiondef()` after a reset; no signature, owner or grant changes. Every try is one block that is rolled back by `GDSET`; three tries, then `40001`.
+  - **Stage 1, `internal.lock_bit_and_node()` and `promote_bit_to_node()`** (`User looks at or decides: none`).
+    - The helper is settled when the Node's lock returned its id and the locked Bit still has that parent. A Bit gone at the start of a try, or while its Node is held, gives null, as today. The settled test is never null, in the promotion too.
+    - The promotion takes the Grid, the Node and the Bit in one block of its own and no longer calls the helper.
+  - **Stage 2, a move by `update_node()`** (`User looks at or decides: none`).
+    - The loop for a position goes; the one that `p_pull` has takes both, with `internal.pull_node_set()`, which reads the present parent at each try, and `internal.lock_pulled()` only for a pull. The target's Grid lock stays before the loop.
+    - A plain field edit whose row was replaced locks it once more (mi-2, this function's half).
+  - **Tests first**, `lock-settling.db.test.ts`, seen failing on the present functions; how each fails is recorded:
+    - for each function: settled at once; changed once (a move: its own project, its inside, the target's chain); changed three times by three waiting sessions, `40001` and nothing written; the rows replaced by `restore_account()`, with the new ones locked. What is held is read from the helper or a refused call, since an applied one writes the parent anyway;
+    - what only the first try needed is free while the call is still open, and a session that waited for it already gets it: a create in the old Grid beside a promotion;
+    - a move of a Node that went to a third project meanwhile: that project is locked in id order, touched and in `changes`; an overtaken cell move, `40001`; a plain edit after a restore, its row held;
+    - with `set_favorite()`: a move and a trash, in all six orders (they pass today); a step's edit beside a move, in all six;
+    - built, ids by hand, `40P01` today: that edit with the new project's id lower; a move whose target went under a lower Favorite; a promotion beside a create that holds the new Grid.
+  - **Then:** the callers of the helper with the test of each, in this ledger; the time of a step's edit and a move on the limit-sized account, old and new functions in turn in one run; `update_node()`, `promote_bit_to_node()` and a step's edit through REST with the arguments of `main`. SCHEMA Locks names what mi-2 leaves open. Phase 56 mi-1 and Phase 63 mi-1 close at the acceptance.
+  - **Verify:** an `expert` review of each stage, the present suites unchanged, the full gate under the hold file, the Finish review. Lint, typecheck and `check:edge` run side by side; `pnpm test`, the build and `pnpm test:db` each alone, since the suites share one database and time limits fail on a loaded machine.
+  - **To decide:** the other half of mi-2, the three placement functions. Proposed: the next DB-lane phase, whatever it changes. Rare, but the two effects above can follow.
+  Learnings: Supabase / Postgres, Testing (Vitest), Planning.
+- Review (work plan, `expert`, xhigh): approve with changes; 4 medium and 2 low findings, all in the plan above: checks that would pass on the present functions, the cases that really fail today, the effects of mi-2, a settled test that could be null. The three functions, the lock list and the merged loop were found right.
+- Decision: go-ahead on the work plan (user, 2026-12-28): the plain field edit of `update_node()` is fixed here, the placement half of mi-2 is deferred to the next DB-lane phase, whatever it changes.
+- Stages 1 and 2 are committed together: both are in one migration. On the old functions 20 of the 37 new tests fail: `40P01` in the three built cases and in the three calls of a step's edit, a move and `set_favorite()`; no `40001` when the set changes three times; the first lock kept, or a project that is not locked, in the others. The others pass there, among them the move, trash and `set_favorite()` in all six orders: what proves the move is the built case, in which plain SQL stands in for `set_favorite()`. Six guards were taken out one at a time, and each was caught.
+- Review (Stage 1, `expert`, high): no Fix now; eight low or low to medium notes, seven on the tests, one on SCHEMA → all fixed.
+- mi-3 [Fixed]: a move and a new cell of a project took 131 ms in place of 1 to 2 on the limit-sized account (seen by this task's timing, never committed) — cause: `internal.pull_node_set()`, which the move now uses, works its lists out again for each of the 500 Nodes; a call with `p_pull` has had this since Phase 66 — fix: it reads them once, same answer; a fourth function in the migration, read only.
+- Review (Stage 2, `expert`, high; before mi-3 was fixed): no Fix now; eight low notes → fixed: a new cell of a Node that went elsewhere ends in `40001` without a wait for the new project; tests for Home and for a restore into another project; comments, a test's name, SCHEMA. Left, low: "no test would fail if `order by n.id` were dropped from the lock statement"; "`create_node()`, `create_bit()` and `reorder_chunks()` answer `not_found` when a restore replaces the row they wait for", older, a wrong refusal and no unlocked write.
+- `40001` through REST: PostgREST runs the function once and answers HTTP 500 with the code, which the store takes as a definite failure.
+- Callers of `internal.lock_bit_and_node()` and the suite that covers each, all unchanged: `create_chunk()`, `delete_chunk()` in `chunk-writes`; `update_chunk()` in `chunk-writes`, `chunk-place`; `soft_delete_bit()` in `trash-writes`; `archive_bit()` in `archive-writes`; `hard_delete_bit()` in `hard-delete-writes`; `add_breakdown()`, `save_breakdown()`, `delete_breakdown()`, `save_scratch_title()` in `breakdown-commands`; `stage_candidate()`, `unstage_candidate()` in `stage-commands`; `change_staged_type()`, `archive_scratch()`, `trash_scratch()` each in its own suite; the Inbox commands against each other in `archive-trash-concurrency`.
+- Time on the limit-sized account (500 projects, 2,500 tasks, 5,000 steps), old and new functions in turn, twice, medians in ms: a step's edit 0.6 and 0.6; a move 1.8 to 1.9 and 2.1 to 2.7; a new cell 0.8 and 1.5 to 3.2; a plain field edit 0.4 and 0.4.
+- Gate (2026-12-28): `git diff --check`, `pnpm test` 5801, `pnpm lint` 0 errors, `pnpm typecheck`, `pnpm build`, `pnpm check:edge`, `pnpm test:db` 1713 after a reset: all passed.
