@@ -358,6 +358,9 @@ isOneToOne: false
 "undo_staged_placement":
 { Args: { "p_candidate": Json,"p_result": Json,"p_source": Json }; Returns: Json
                            },
+"undo_trash_node":
+{ Args: { "p_deleted_at": number,"p_id": string }; Returns: Json
+                           },
 "unstage_candidate":
 { Args: { "p_candidate_expected_version": number,"p_candidate_id": string,"p_source_expected_version": number,"p_source_id": string }; Returns: Json
                            },

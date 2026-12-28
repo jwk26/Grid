@@ -6,8 +6,20 @@ import { useArchive } from "./use-archive";
 const getDataStoreMock = vi.hoisted(() => vi.fn());
 const showToastMock = vi.hoisted(() => vi.fn());
 
+// The live read runs again whenever the account snapshot changes, as the store's does.
+const listeners = vi.hoisted(() => new Set<() => void>());
+const snapshotChanged = () => act(async () => listeners.forEach((listener) => listener()));
+
 vi.mock("@/lib/db/datastore", () => ({
   getDataStore: getDataStoreMock,
+  liveRead: (read: (store: unknown) => Promise<unknown>) => ({
+    subscribe: ({ next }: { next: (value: unknown) => void }) => {
+      const run = () => void getDataStoreMock().then(read).then(next);
+      listeners.add(run);
+      run();
+      return { unsubscribe: () => listeners.delete(run) };
+    },
+  }),
 }));
 vi.mock("@/lib/feedback/toast", () => ({ showToast: showToastMock }));
 
@@ -104,5 +116,31 @@ describe("useArchive — a refused restore (Task 232)", () => {
 
     expect(showToastMock).toHaveBeenCalledWith(toastCopy.archiveRestoreFailed, "Old bit");
     expect(result.current.restoringIds.has("bit-1")).toBe(false);
+  });
+
+  // Phase 69: another tab had sent the project to Trash. The refusal's row reaches the snapshot at once, and
+  // what is inside it with the refetch, a moment later.
+  it("the list follows the account's data, so what another tab has trashed leaves it", async () => {
+    const node = { id: "node-1", title: "Move", parentId: null, archivedAt: 1, deletedAt: null };
+    const bit = { id: "bit-1", title: "Quote", parentId: "node-1", archivedAt: 1, deletedAt: null };
+    const getArchivedItems = vi.fn().mockResolvedValue({ nodes: [node], bits: [bit] });
+    getDataStoreMock.mockResolvedValue(makeDataStore({ getArchivedItems, unarchiveNode: vi.fn().mockRejectedValue(new Error("refused")) }));
+    showToastMock.mockClear();
+
+    const before = listeners.size;
+    const { result, unmount } = renderHook(() => useArchive());
+    await waitFor(() => expect(result.current.totalCount).toBe(2));
+    await act(async () => {
+      await result.current.unarchive("node", "node-1");
+    });
+    getArchivedItems.mockResolvedValue({ nodes: [], bits: [bit] });
+    await snapshotChanged();
+    expect(result.current.groups.flatMap((group) => group.items.map((item) => item.id))).toEqual(["bit-1"]);
+    getArchivedItems.mockResolvedValue({ nodes: [], bits: [] });
+    await snapshotChanged();
+    expect(result.current.isEmpty).toBe(true);
+    expect(showToastMock).toHaveBeenCalledExactlyOnceWith(toastCopy.archiveRestoreFailed, "Move");
+    unmount();
+    expect(listeners.size).toBe(before);
   });
 });

@@ -41,7 +41,7 @@ const store = {
   getAllActiveBits: vi.fn(async () => [...rows.values()].filter((row) => !isNode(row) && live(row))),
   softDeleteNode: vi.fn(),
   softDeleteBit: vi.fn(),
-  restoreNode: vi.fn(),
+  undoTrashNode: vi.fn(),
   restoreBit: vi.fn(),
 };
 
@@ -80,7 +80,7 @@ beforeEach(() => {
   const restore = async (id: string) => void set(id, { deletedAt: null });
   store.softDeleteNode.mockReset().mockImplementation(trash);
   store.softDeleteBit.mockReset().mockImplementation(trash);
-  store.restoreNode.mockReset().mockImplementation(restore);
+  store.undoTrashNode.mockReset().mockImplementation(restore);
   store.restoreBit.mockReset().mockImplementation(restore);
 });
 
@@ -196,10 +196,72 @@ describe("Undo", () => {
     expect(toast.replaceToast).not.toHaveBeenCalled();
   });
 
-  it("restores a Node with the Node call", async () => {
+  // Phase 69: one call for the whole move, also when something inside had brought the project back already.
+  it("undoes the move of a Node with one call, which names the time of that move", async () => {
     await undo("n", "node");
-    expect(store.restoreNode).toHaveBeenCalledWith("n");
+    expect(store.undoTrashNode.mock.calls).toEqual([["n", 9]]);
     expect(store.restoreBit).not.toHaveBeenCalled();
+    expect(toast.closeToast).toHaveBeenCalledWith("t1");
+  });
+
+  it("names the time of its own move after the project was back, or went to Trash again", async () => {
+    await moveToTrash()({ id: "n", type: "node" });
+    set("n", { deletedAt: 20 });
+    store.undoTrashNode.mockResolvedValue(undefined); // the server leaves the later move alone
+    raised()[0].action!.onPress();
+    await flush();
+    expect(store.undoTrashNode.mock.calls).toEqual([["n", 9]]);
+    expect(rows.get("n")!.deletedAt).toBe(20);
+    expect(toast.closeToast).toHaveBeenCalledWith("t1");
+  });
+
+  // The project is on the Grid, so no toast says that it is in Trash (SPEC Move to Trash and Undo).
+  it.each([
+    ["a failure, with Retry", new Error("boom"), "'개발' 안의 항목을 복원하지 못했어요. 아직 휴지통에 있어요.", "재시도"],
+    ["a lost answer that did not apply", new WriteOutcomeUnknownError(false), "'개발' 안의 항목을 복원하지 못했어요. 아직 휴지통에 있어요.", "재시도"],
+    ["a full Grid inside", new WriteRejectedError("GRID_FULL", { code: "grid_full" }), "'개발' 안의 항목을 복원하지 못했어요. 안에 빈 칸이 없어요.", undefined],
+  ])("speaks of what is inside when the project is back already: %s", async (_name, error, text, label) => {
+    await moveToTrash()({ id: "n", type: "node" });
+    set("n", { deletedAt: null });
+    store.undoTrashNode.mockRejectedValue(error);
+    raised()[0].action!.onPress();
+    await flush();
+    expect(textOf(replaced()[0])).toBe(text);
+    expect(replaced()[0].action?.label).toBe(label);
+  });
+
+  it("Retry after that failure speaks of the same again, and closes once it is done", async () => {
+    await moveToTrash()({ id: "n", type: "node" });
+    set("n", { deletedAt: null });
+    store.undoTrashNode.mockRejectedValueOnce(new Error("boom")).mockRejectedValueOnce(markReported(new WriteOfflineError()));
+    raised()[0].action!.onPress();
+    await flush();
+    replaced()[0].action!.onPress();
+    await flush();
+    expect(textOf(replaced()[1])).toBe(textOf(replaced()[0]));
+    replaced()[1].action!.onPress();
+    await flush();
+    expect(toast.closeToast).toHaveBeenCalledWith("t1");
+  });
+
+  it("says nothing of a cell when the project was live and the user moved it meanwhile", async () => {
+    await moveToTrash()({ id: "n", type: "node" });
+    set("n", { deletedAt: null });
+    store.undoTrashNode.mockImplementation(async () => void set("n", { x: 11 }));
+    raised()[0].action!.onPress();
+    await flush();
+    expect(toast.closeToast).toHaveBeenCalledWith("t1");
+    expect(toast.replaceToast).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["to Trash again", { deletedAt: 20 }],
+    ["to the Archive", { deletedAt: null, archivedAt: 20 }],
+  ])("says nothing of the cell when the item went %s meanwhile", async (_name, later) => {
+    store.undoTrashNode.mockImplementation(async () => void set("n", { x: 9, ...later }));
+    await undo("n", "node");
+    expect(toast.closeToast).toHaveBeenCalledWith("t1");
+    expect(toast.replaceToast).not.toHaveBeenCalled();
   });
 
   it("says so when the item came back in another cell", async () => {

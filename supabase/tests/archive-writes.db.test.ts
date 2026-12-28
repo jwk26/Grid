@@ -201,6 +201,31 @@ describe("archive_bit", () => {
   });
 });
 
+// From Phase 69 (Hook 10): another tab had trashed it.
+describe("an item in Trash", () => {
+  it.each([null, T])("archive_node and archive_bit refuse it with its row, and nothing is written (archived_at before: %s)", async (archivedAt) => {
+    await withActor(A(), async (db, owner) => {
+      const [parent, n, b] = await owner(async () => {
+        await account(db, user.id);
+        const top = await node(db, { version: 3, mtime: 5 });
+        return [
+          top,
+          await node(db, { parentId: top, level: 1, x: 1, deletedAt: T + 60_000, archivedAt }),
+          await bit(db, { parentId: top, x: 2, deletedAt: T + 60_000, archivedAt }),
+        ];
+      });
+      const before = [await stored(db, "nodes", parent), await stored(db, "nodes", n), await stored(db, "bits", b)];
+      expect(await archNode(db, n)).toEqual({
+        status: "rejected", result: null, rejection: { code: "invalid_target" }, changes: { nodes: { upserted: [before[1]], deleted: [] } },
+      });
+      expect(await archBit(db, b)).toEqual({
+        status: "rejected", result: null, rejection: { code: "invalid_target" }, changes: { bits: { upserted: [before[2]], deleted: [] } },
+      });
+      expect([await stored(db, "nodes", parent), await stored(db, "nodes", n), await stored(db, "bits", b)]).toEqual(before);
+    });
+  });
+});
+
 describe("unarchive_node", () => {
   // Ported: same-window descendants come back, one archived on its own stays archived.
   it("restores same-window descendants and keeps independently archived ones archived", async () => {
@@ -271,20 +296,19 @@ describe("unarchive_node", () => {
     });
   });
 
-  it("moves to the nearest free cell when the original is taken or reserved", async () => {
+  it("moves to the first free cell of the left half when the original is taken or reserved (Phase 69)", async () => {
     await withActor(A(), async (db, owner) => {
       await owner(() => account(db, user.id));
-      await owner(() => node(db, { x: 0, y: 0 }));
-      const n = await owner(() => node(db, { x: 0, y: 0, archivedAt: T }));
+      await owner(() => node(db, { x: 12, y: 5 }));
+      const n = await owner(() => node(db, { x: 12, y: 5, archivedAt: T }));
       await unNode(db, n);
-      expect(await stored(db, "nodes", n)).toMatchObject({ x: 1, y: 0, archived_at: null });
+      expect(await stored(db, "nodes", n)).toMatchObject({ x: 0, y: 0, archived_at: null });
     });
     await withActor(A(), async (db, owner) => {
       await owner(() => account(db, user.id));
-      const n = await owner(() => node(db, { x: 0, y: 0, archivedAt: T }));
-      await unNode(db, n, [{ x: 0, y: 0 }]);
-      const row = await stored(db, "nodes", n);
-      expect([row.x, row.y]).not.toEqual([0, 0]);
+      const n = await owner(() => node(db, { x: 12, y: 5, archivedAt: T }));
+      await unNode(db, n, [{ x: 12, y: 5 }, { x: 0, y: 0 }]);
+      expect(await stored(db, "nodes", n)).toMatchObject({ x: 1, y: 0, archived_at: null });
     });
     await withActor(A(), async (db, owner) => {
       await owner(() => account(db, user.id));
@@ -307,13 +331,14 @@ describe("unarchive_node", () => {
     });
   });
 
-  it("returns parent_inactive when the Node would come back under a trashed parent", async () => {
+  it("goes to Home when its parent is in Trash (Phase 69)", async () => {
     await withActor(A(), async (db, owner) => {
       await owner(() => account(db, user.id));
       const p = await owner(() => node(db, { x: 3, y: 3, deletedAt: T }));
-      const c = await owner(() => node(db, { parentId: p, level: 1, archivedAt: T, version: 2 }));
-      expect(await unNode(db, c)).toMatchObject({ status: "rejected", rejection: { code: "parent_inactive" } });
-      expect(await stored(db, "nodes", c)).toMatchObject({ archived_at: T, version: 2 });
+      const c = await owner(() => node(db, { parentId: p, level: 1, x: 12, y: 5, archivedAt: T, version: 2 }));
+      expect(await unNode(db, c)).toMatchObject({ status: "applied" });
+      expect(await stored(db, "nodes", c)).toMatchObject({ archived_at: null, parent_id: null, level: 0, x: 0, y: 0, version: 3 });
+      expect(await stored(db, "nodes", p)).toMatchObject({ deleted_at: T, version: 1 });
     });
   });
 

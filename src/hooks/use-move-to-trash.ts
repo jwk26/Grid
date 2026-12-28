@@ -57,12 +57,14 @@ async function moveOnce(target: TrashTarget): Promise<void> {
   if (!trashed || trashed.deletedAt === null) return;
   // Undo brings it back, and what comes back is not new, nor what was inside it (SPEC Grid cards, NEW).
   forgetNew([target.id, ...inside]);
-  showUndo(target, item.title, inside.length);
+  showUndo(target, item.title, inside.length, trashed.deletedAt);
 }
 
-type UndoResult = "back" | "elsewhere" | "offline" | "full" | "failed" | "silent";
+type UndoResult = "back" | "elsewhere" | "offline" | "full" | "failed" | "insideFull" | "insideFailed" | "silent";
 
-async function restoreItem(target: TrashTarget): Promise<UndoResult> {
+// `movedAt` is the time that the move gave the item. A project's Undo names it, so that everything of that
+// move comes back also when something inside was restored first and brought the project back alone (Phase 69).
+async function restoreItem(target: TrashTarget, movedAt: number): Promise<UndoResult> {
   const store = await getDataStore();
   // The row in Trash keeps the cell the item had when it left.
   const before = await readItem(store, target);
@@ -70,7 +72,7 @@ async function restoreItem(target: TrashTarget): Promise<UndoResult> {
 
   let result: UndoResult = "back";
   try {
-    await (target.type === "node" ? store.restoreNode(target.id) : store.restoreBit(target.id));
+    await (target.type === "node" ? store.undoTrashNode(target.id, movedAt) : store.restoreBit(target.id));
   } catch (error) {
     if (error instanceof WriteOfflineError) return "offline";
     if (isReportedFailure(error)) return "silent";
@@ -83,12 +85,18 @@ async function restoreItem(target: TrashTarget): Promise<UndoResult> {
   }
 
   const after = await readItem(store, target);
-  if (!after) return "silent";
-  if (result === "back" && (after.x !== before.x || after.y !== before.y)) return "elsewhere";
+  // Gone, or on its way to Trash or to the Archive again meanwhile: nothing to say of its cell.
+  if (!after || (result === "back" && (after.deletedAt !== null || after.archivedAt !== null))) return "silent";
+  if (result === "back" && before.deletedAt !== null && (after.x !== before.x || after.y !== before.y)) return "elsewhere";
+  // The project is back already, brought by something inside it: only the rest of the move is not.
+  if (target.type === "node" && after.deletedAt === null) {
+    if (result === "full") return "insideFull";
+    if (result === "failed") return "insideFailed";
+  }
   return result;
 }
 
-function showUndo(target: TrashTarget, title: string, inside: number) {
+function showUndo(target: TrashTarget, title: string, inside: number, movedAt: number) {
   const { language } = useLocaleStore.getState();
   const rows = trashToastRows(language);
   const undoLabel = pickCopy(TOAST_PART_COPY, language).undo;
@@ -97,15 +105,19 @@ function showUndo(target: TrashTarget, title: string, inside: number) {
   // `putBack` shows the toast that was pressed again, with a new 6 seconds.
   const restore = async (putBack: () => void) => {
     setToastUndoing(id);
-    switch (await restoreItem(target).catch((): UndoResult => "silent")) {
+    switch (await restoreItem(target, movedAt).catch((): UndoResult => "silent")) {
       case "elsewhere":
         return replaceToast(id, { language, row: rows.nearestCell, args: [title] });
       case "offline":
         return putBack();
       case "full":
         return replaceToast(id, { language, row: rows.gridFull, args: [title] });
+      case "insideFull":
+        return replaceToast(id, { language, row: rows.insideFull, args: [title] });
       case "failed":
-        return showFailed();
+        return showFailed(rows.restoreFailed);
+      case "insideFailed":
+        return showFailed(rows.insideFailed);
       default:
         return closeToast(id);
     }
@@ -116,12 +128,12 @@ function showUndo(target: TrashTarget, title: string, inside: number) {
     args: [title, inside] as [string, number],
     action: { label: undoLabel, onPress: () => void restore(() => replaceToast(id, undoToast)) },
   };
-  const showFailed = () =>
+  const showFailed = (row: typeof rows.restoreFailed | typeof rows.insideFailed) =>
     replaceToast(id, {
       language,
-      row: rows.restoreFailed,
+      row,
       args: [title],
-      action: { label: retryLabel, onPress: () => void restore(showFailed) },
+      action: { label: retryLabel, onPress: () => void restore(() => showFailed(row)) },
     });
   const id: string = showActionToast(undoToast);
 }

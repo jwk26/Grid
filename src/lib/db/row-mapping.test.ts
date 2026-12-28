@@ -107,7 +107,7 @@ describe("row mapping", () => {
       });
     });
 
-    it("never emits favorite_order: only set_favorite() writes the place", () => {
+    it("never emits favorite_order: only set_favorite() gives a place, and Trash and Archive clear it", () => {
       expect(nodePatchToRow({ x: 1, favoriteOrder: 2 } as never)).toEqual({ x: 1 });
       expect(nodeCreateToRow({ ...baseEntities.node, favoriteOrder: 2 } as never)).not.toHaveProperty("favorite_order");
     });

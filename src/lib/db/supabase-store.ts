@@ -1,4 +1,5 @@
 import { comparable } from "@/lib/utils/text-match";
+import { hasLeftOfMove } from "@/lib/utils/trash-move";
 import type { Language } from "@/lib/locale/language";
 import {
   addBreakdownCommandSchema,
@@ -94,6 +95,7 @@ import {
   callCreateNode,
   callDeleteChunk,
   callEmptyTrash,
+  callUndoTrashNode,
   callEnsureAccount,
   callReorderChunks,
   callSetFavorite,
@@ -145,6 +147,7 @@ type OrdinaryWriteKey =
   | "updateNode"
   | "softDeleteNode"
   | "restoreNode"
+  | "undoTrashNode"
   | "hardDeleteNode"
   | "cleanupExpiredTrash"
   | "emptyTrash"
@@ -216,6 +219,7 @@ export const WRITE_FUNCTION: Record<OrdinaryWriteKey | CommandWriteKey, string> 
   updateNode: "update_node",
   softDeleteNode: "soft_delete_node",
   restoreNode: "restore_node",
+  undoTrashNode: "undo_trash_node",
   hardDeleteNode: "hard_delete_node",
   cleanupExpiredTrash: "cleanup_expired_trash",
   emptyTrash: "empty_trash",
@@ -807,6 +811,17 @@ export function createSupabaseStore(
     },
     restoreNode: async (id) => {
       await send(`nodes:${id}`, (c) => callById(c, "restore_node", id), nodeAbout(id), [], null, restored("nodes", id));
+    },
+    undoTrashNode: async (id, deletedAt) => {
+      await send(
+        `nodes:${id}`,
+        (c) => callUndoTrashNode(c, id, deletedAt),
+        nodeAbout(id),
+        [],
+        null,
+        // The Node's own row says too little: it can be back while the rest of the move is not.
+        (current) => current.nodes.has(id) && !hasLeftOfMove(id, deletedAt, current.nodes.values(), current.bits.values()),
+      );
     },
     hardDeleteNode: async (id) => {
       await send(`nodes:${id}`, (c) => callById(c, "hard_delete_node", id), nodeAbout(id));

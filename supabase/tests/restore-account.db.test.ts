@@ -4,6 +4,7 @@ import { connect, withActor } from "./helpers/db";
 import {
   TABLE_KEYS, abortRestore, ageRestore, authedUser, beginRestore, commitAs, exportOf, fingerprintOf, owner, restoreAs, stageRestore, stagingRow, verdictOf,
 } from "./helpers/restore";
+import { account, call, grow, pass } from "./helpers/lifecycle";
 import { seedAccount, type SeededAccount } from "./helpers/seed";
 import { createTestUser, signedInClient, type TestUser } from "./helpers/users";
 
@@ -88,6 +89,34 @@ describe("restore_account()", () => {
     // The staging row holds the result and no payload.
     expect(await stagingRow(id)).toMatchObject({ result: "applied", payload: null });
     expect(Number((await stagingRow(id)).finished_at)).toBeGreaterThan(0);
+  });
+
+  // Phase 69: a state that no backup held before.
+  it("brings back a project in the Archive inside one in Trash, equal to its file", async () => {
+    const u = await createTestUser("ra-stays");
+    const db = await connect();
+    try {
+      await account(db, u.id);
+      const i = await grow(db, u.id, [["home", null], ["dishes", "home", "bit"], ["move", "home"], ["quote", "move", "bit"], ["room", "move"]]);
+      const as = (fn: string, id: string) => commitAs(authedUser(u), async (c) => expect((await call(c, fn, [id])).status, fn).toBe("applied"));
+      await as("archive_node", i.move);
+      await pass(db, u.id, 60_000);
+      await as("soft_delete_node", i.home);
+      const backup = await exportOf(u.id);
+      const byId = (id: string) => backup.nodes.find((n: Payload) => n.id === id);
+      expect(byId(i.home)).toMatchObject({ archived_at: null });
+      expect(byId(i.home).deleted_at).not.toBeNull();
+      expect(byId(i.move)).toMatchObject({ deleted_at: null, parent_id: i.home });
+      await as("hard_delete_node", i.home);
+      expect((await live(u.id)).nodes.find((n: Payload) => n.id === i.move)).toMatchObject({ parent_id: null, level: 0 });
+      const id = await stageFor(u, JSON.parse(JSON.stringify(backup)));
+      expect((await restoreAs(u, id, await fingerprintOf(u.id))).status).toBe("applied");
+      const after = await live(u.id);
+      for (const key of TABLE_KEYS) expect(withoutVersion(after[key]), key).toEqual(withoutVersion(backup[key]));
+      expect(await fingerprintOf(u.id)).toBe(backup.fingerprint);
+    } finally {
+      await db.end();
+    }
   });
 
   it("uses the caller's id for every row and ignores the payload's user_id", async () => {
