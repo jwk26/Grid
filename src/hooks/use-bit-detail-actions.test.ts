@@ -58,4 +58,13 @@ describe("useBitDetailActions", () => {
 
     expect(dataStore.updateBit).toHaveBeenCalledWith("bit-1", { deadline: 1 }, { extendParent: true });
   });
+
+  it("reads a task with its steps and project as they are now, and none that is gone", async () => {
+    const there = { id: "b", parentId: "n", deletedAt: null, archivedAt: null };
+    const { result } = renderHook(() => useBitDetailActions());
+    for (const bit of [there, undefined, { ...there, deletedAt: 1 }, { ...there, archivedAt: 1 }]) {
+      getDataStoreMock.mockResolvedValue({ getBit: async () => bit, getChunks: async () => [{ id: "s" }], getNode: async () => ({ id: "n" }) });
+      expect(await result.current.readTask("b")).toEqual(bit === there ? { bit: there, steps: [{ id: "s" }], project: { id: "n" } } : null);
+    }
+  });
 });

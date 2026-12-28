@@ -140,8 +140,7 @@ type ReadKey =
   | "getTrashedItems"
   | "getArchivedItems"
   | "searchAll"
-  | "getGridOccupancy"
-  | "getChildDeadlineConflicts";
+  | "getGridOccupancy";
 
 type OrdinaryWriteKey =
   | "createNode"
@@ -501,14 +500,6 @@ export function createSupabaseStore(
       }
       return occupancy;
     },
-    getChildDeadlineConflicts: async (nodeId, deadline, deadlineAllDay) =>
-      bits().filter(
-        (bit) =>
-          bit.parentId === nodeId &&
-          isActive(bit) &&
-          bit.deadline !== null &&
-          isDeadlineAfter(bit.deadline, bit.deadlineAllDay, deadline, deadlineAllDay),
-      ),
   };
 
   // --- Ordinary writes (Task 227): one action, one call, server-confirmed ---------------------
@@ -640,8 +631,7 @@ export function createSupabaseStore(
   // SPEC §Write feel) and the view returns to the base on a refusal or an error; without them it
   // is a command and the view waits for the answer (group 3). The chain `key` is the same either way.
   // `failure` names what to tell the feedback layer when the shown change is rolled back: once,
-  // here, so no caller reports it again; without it (`report: false`) the caller tells everything. A
-  // deadline conflict is told like any refusal, unless the caller shows it (`conflictDialog`).
+  // here, so no caller reports it again; without it (`report: false`) the caller tells everything.
   // `isKept` gives a command with nothing shown its own verdict after an unknown outcome (a restore
   // or a promotion, Phase 60; a step's delete, Phase 68); a command without one throws at once.
   const send = async (
@@ -667,9 +657,7 @@ export function createSupabaseStore(
     // Tells the feedback layer once and marks the error, so a caller can drop it.
     const report = <E extends Error>(error: E, extra?: Partial<WriteFailure>): E => {
       if (!failure) return error;
-      const { conflictDialog: _own, ...told } = failure;
-      void _own;
-      storeOptions.reportFailure?.({ ...told, ...extra });
+      storeOptions.reportFailure?.({ ...failure, ...extra });
       return markReported(error);
     };
     const outcome =
@@ -683,8 +671,6 @@ export function createSupabaseStore(
       case "rejected": {
         const envelope = outcome.envelope as Envelope;
         const error = rejectionError(envelope, about);
-        // A deadline conflict is reported like any refused write unless the caller shows its own dialog.
-        if (error instanceof DeadlineConflictError && failure?.conflictDialog) throw error;
         const rejection = envelope.rejection;
         // The account screen replaces the app (SPEC §App-level screens): no failure toast over it.
         if (isAccountRejectionCode(rejection?.code)) throw markReported(error);
@@ -904,10 +890,7 @@ export function createSupabaseStore(
         extendedKeys(options?.extendParent, parsed.parentId ?? view().bits.get(id)?.parentId),
         options?.report === false
           ? null
-          : {
-              ...failureOf(editKind(parsed, options?.extendParent === true), "bits", id),
-              ...(options?.conflictDialog ? { conflictDialog: true } : {}),
-            },
+          : failureOf(editKind(parsed, options?.extendParent === true), "bits", id),
         options?.language,
       );
     },

@@ -7,6 +7,7 @@ Carried over (`Issues_Deferred.md`):
 - Closes in Task 316: Phase 65 mi-4; the gap after a cut name in the two questions (Phase 67, Task 313 Checkpoint).
 - Closes in Task 317: Phase 66 mi-3.
 - Closes in Task 318: Phase 67 mi-21.
+- Closes in Task 334: mi-10 of this phase (user, 2026-12-28).
 - Closes in part, the row then names what is left: Phase 57 mi-4 (the window's title, Task 315), Phase 67 mi-18 and mi-20 (the task window, Task 315), Phase 65 mi-1 (the task window in Task 315, the path in Task 321, before Task 317: then closed), Phase 57 mi-9 and Phase 60 mi-24 (the task window in Task 316, the path in Task 317; the Calendar stays).
 - Phase 57 mi-1: a task that moves or renames a pairing label fixes `scripts/visual-compare/maps/` in the same commit.
 - Phase 55 mi-1: a task that rewrites a component with a disabled lint rule removes the disable and checks the component in the browser. `BitDetailPopup` is not compiled by the React Compiler because of a `try` with a `finally`; `ItemWindow` because of a disabled `exhaustive-deps`.
@@ -26,8 +27,23 @@ Unattended run (user, 2026-12-27): Task 320, then 321 (this ledger holds the cho
 | 321 | The words 이번 주말 · 다음 주말 · 달력에서 고르기… (This weekend · Next weekend · Choose from calendar…) | The date button of any task | `ko-copy.tsv` 공통-44, 공통-45, 만들기-114 and the two copy resources |
 | 321 | The row that is set, a day or a time, in the selection colours | The date button of a task due tomorrow | `[data-checked]` of `suggestion-rows` in `parts.css` |
 | 321 | Beside the path, the question about a typed time comes half a second later when a press closed the small window, since that press may leave the Grid | Type a time beside the path, then press an empty cell | `LEAVE_WAIT_MS` in `breadcrumb-deadline.tsx` |
-| 321 | After the path's question the focus goes to the chip, after a clear to the Grid | — | `giveFocusBack` there |
+| 321 | After the path's question the focus goes to what had it, else the chip; after a clear it stays in the small window (changed in Task 317) | — | `giveFocusBack` there |
 | 321 | Colours on the Grid's cards: no (user, 2026-12-27) | — | — |
+
+Unattended run (user, 2026-12-27): Task 318
+
+| Task | Choice | Where to see it | Undo |
+|---|---|---|---|
+| 318 | A date that left nothing later inside when it was chosen is asked about at 저장 when something is later by then; `×` gives the item its own date back | Two devices | the `askInside` line of `submit` in `create-dialogs.tsx` |
+| 318 | When an earlier save of the item is refused under its reopened window, the pulling question is asked anew, everything checked | A slow connection | the version check beside `followStart` there |
+| 318 | A time typed and a project chosen by one press: both are judged, the project first; `×` takes the time alone back | 할 일 수정, 변경 open | `time` of `Question` there |
+| 318 | A save closed while it still reads sends nothing when the item was changed since; the edit's failed toast tells it | A slow connection | `isOpen` in `use-edit-item.ts` |
+| 318 | A fault of Task 317 fixed: over the edit window the pulling window could open without the focus | Type a time, press 저장 slowly | `onOpenAutoFocus` in `pull-window.tsx` |
+
+Unattended run (user, 2026-12-28): Task 334
+
+| Task | Choice | Where to see it | Undo |
+|---|---|---|---|
 
 Drift check (2026-12-26, `origin/main` `fdcc5e3f`): the main files, hooks, store options, copy rows, seed items and board scenes that the tasks name exist, and the code behaves as the plan describes where it was read. Two plan fixes (user, 2026-12-26): Task 317 and the register name `date-first-deadline-picker.tsx`, whose older form writes a time at each digit and opens on today's month; "Next Numbers" counts Phase 67 (187 tasks, 37 archives). The board checkouts are clean: `/Users/jwk/Documents/grid-final-board` at `d32fc5f`, `/Users/jwk/Documents/grid-final-board-bundle-5` at `3aabf08` (the proposals).
 Local config: `.env.local` copied from the integration worktree (values not printed). Against `.env.local.example` it lacks `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, both optional, as in the integration worktree.
@@ -123,12 +139,12 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Both stages were built together: the style of the rows was needed for the first browser check.
 - Review (stage 1): 2 fix now, both from a double press and both fixed: on 달력에서 고르기… it chose a day of the calendar; beside the path it answered the question or opened what lay behind. Fixed too: `Tab` goes to a time that was typed. Left (low): a typed time is lost when the page is reloaded; the path's question can come over a task window or a surface opened by the same press; older: a toast says "The previous one is back" though a second choice was kept, and the path's question shows no progress while its answer is on its way.
 - Review (Finish): nothing to fix now. Its medium note, tests that passed with twelve behaviours of the task broken, is answered with tests of the path with its real row and of each guard; one of them showed that the guard against a double press on a day of the calendar never ran (fixed: the calendar lets no click of a day out). Fixed too: an old sentence in DESIGN_TOKENS, an impossible state in the catalog.
-- mi-4 [Promoted to Execution Plan, Task 317]: beside the path, `Cancel change` pressed while the answer of `Update parent` is on its way closes the question but the new date stays, without a word (low to medium, older) — cause: the question stays open while it is sent, and says nothing of it — fix: proposed for Task 317, which replaces this question.
-- mi-5 [Promoted to Execution Plan, Task 317]: beside the path, two choices in a row of which the first fails: the toast says "The previous one is back" though the second is kept (low, older) — fix: proposed for Task 317.
-- mi-6 [Promoted to Execution Plan, Task 317]: the path's question about a typed time can come over a task window or a surface that the same press opened (low) — fix: proposed for Task 317, whose pulling window takes its place.
+- mi-4 [Closed, Task 317]: beside the path, `Cancel change` pressed while the answer of `Update parent` is on its way closes the question but the new date stays, without a word (low to medium, older) — cause: the question stays open while it is sent, and says nothing of it — fix: proposed for Task 317, which replaces this question.
+- mi-5 [Closed, Task 317]: beside the path, two choices in a row of which the first fails: the toast says "The previous one is back" though the second is kept (low, older) — fix: proposed for Task 317.
+- mi-6 [Closed, Task 317]: the path's question about a typed time can come over a task window or a surface that the same press opened (low) — fix: proposed for Task 317, whose pulling window takes its place.
 - mi-7 [Promoted to Execution Plan, Task 316]: at 1024×640 a step near the bottom has no room for the small windows below it or beside the window, and `smallWindowPlace` knows no place above; the two small windows are inside `DateFirstDeadlinePicker` and must be split out first — fix: proposed for Task 316.
 - Review (fix of the double press): it holds; its notes on the tests are taken, but one: that the chip gets the focus after the question is proven in the browser, not by a test.
-- mi-8 [Promoted to Execution Plan, Task 317]: the second tap of a double tap that lands more than 6px from the first is not held back, so beside the path it answers the question with Cancel and nothing is saved (medium to low, older, every caller) — cause: `DOUBLE_CLICK_PX` in `src/lib/press.ts` is a mouse's distance — fix: proposed for Task 317, a wider one for touch.
+- mi-8 [Closed, Task 317]: the second tap of a double tap that lands more than 6px from the first is not held back, so beside the path it answers the question with Cancel and nothing is saved (medium to low, older, every caller) — cause: `DOUBLE_CLICK_PX` in `src/lib/press.ts` is a mouse's distance — fix: proposed for Task 317, a wider one for touch.
 - The user has looked at the five places of the screen (2026-12-27). Decision: a project gets no priority (user, 2026-12-27).
 - Question: the user would like colours on the task cards, but finds them cluttered beside the deadline, and asked for other places; if none is calm, no colour. Drawn over the real screen, finished tasks without colour: A as today, B at the right end, C the circle, D a band on the left, E the word without its box. Recommended: C. Trade-off: the word goes from the card.
 - Drawn after that, from the user's own four: the priority over the title with the deadline under it, and with the deadline at the right, each with and without colour.
@@ -242,8 +258,8 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 ## Task 317 — The pulling window, beside the path and in the task window
 
 ### Current state
-- Status: In Progress
-- Next: stage 2, the window opened beside the path and in the task window, then its review
+- Status: Accepted (user, 2026-12-27)
+- Next: `/run-task 318` in a new session
 - Open: none
 
 ### Log
@@ -271,3 +287,145 @@ Baseline gate (2026-12-26, `origin/main` `fdcc5e3f`, app lane): `git diff --chec
 - Question to the user: whether the window with few and with many rows is right as drawn. Recommended: as it is. To know: every level is joined to the check of the row above, where the proposal joined a task to its project's icon.
 - Decision: the window stands as drawn, with few and with many rows, each level joined to the check of the row above (user, 2026-12-27).
 - Review (stage 1): 4 fix now, all fixed: a task's list had a shape that its save refuses (medium); on a day of 25 hours a pulled date could be refused; the chain of a save that both extends and pulls, and five other guards, had no test. Trashed and archived rows are now left out here too. Left (low): two quick taps on neighbouring rows of a list that closes, such as the launcher's, can lose the second, to be tried in touch emulation; a pen keeps the mouse's distance; a task's later date on its way can be refused when its project moves earlier meanwhile (older).
+- Review (stage 2): 3 fix now (medium), all fixed: the question came over a card's menu that the same press opened, and the keys went to the menu; the task window listed a step that this press had just finished; guards that the replaced test file held had no test (each was taken away once, and a test fails now). Of the notes fixed: the task's own date as it is after the first question, the tooltip's warning. Left (low): `⌘K` with a typed time in the task window brings the question, not the launcher; a row can say the same minute twice when its stored time has seconds (seeded items only); the store's option `conflictDialog` has no caller left.
+- Decision by the session: a menu opened by the press that ended a typed time counts as another window beside the path (saved without a question); in the task window the question comes and the menu closes.
+- Review (Finish): 3 fix now, all fixed: a typed time was saved without its question when the chip was pressed twice (medium, from the fix after stage 2); `⌘K` beside the path brought the question, not the launcher; an old sentence in DESIGN_TOKENS. Notes fixed: a question in the middle of a drag, an older date read after a typed time, the option `conflictDialog` removed, token rows.
+- Review (fixes after Finish): nothing to fix now; its notes on SPEC and the token row are taken.
+- The gate once failed in 4 tests by their time limit while a review and a browser ran beside it (two of the watched `hierarchy-explorer.test.tsx`; new: `grid-view-refused-drop.test.tsx` "lets a bit be dragged again…", `triage-workspace.test.tsx` "keeps the workspace mounted and focus off BODY…"); alone, and in the full run after it, all pass.
+- Decision: Task 317 is accepted with its words, 알림-24 with "안에 있는 항목의 날짜를 확인해 주세요."; mi-4, mi-5, mi-6 and mi-8 of Task 321 and Phase 66 mi-3 are closed with it (user, 2026-12-27).
+
+### Checkpoint
+- Changed: the pulling window (`pull-window.tsx`, `pull-deadlines.ts`, `pull-words.ts`), the deadline beside the path, the task window's date, the store's order of writes, `press.ts`, how a failed deadline is told (`deadline-failure.ts`), copy, tokens, catalog, SPEC, DESIGN_TOKENS, `Issues_Deferred.md`.
+- Verified: the app-lane gate (5614 tests). In the browser: the acceptance's lines beside the path and in the task window; 37 rows at 1024×640 and 1024×768; a task finished elsewhere meanwhile; a slow and a lost answer, written and not; Back on the production build; forced colours, reduced motion, touch emulation, English. About 35 guards taken away one by one, each caught by a test.
+- Please check: the prepared window; the icon alone after a clear; the catalog's third level, a task's steps, the same day, a long name; the new words: the English of 할일창-43 to 53, 할일창-72 (마감일 추가 / Add due date), 알림-24.
+- Decided without asking: a menu that the press opened counts as another window beside the path — undo: `isLayerDrawn` in `isElsewhere`; by touch a second tap within 32px is held back — undo: `DOUBLE_TAP_PX`; an all-day step under a task with a time takes that time (SCHEMA's rule); 모두 stays once it has come — undo: `isLong` in `pull-window.tsx`; the icon's name is in English beside the path, as that screen is.
+- Unresolved (low): `⌘K` with a typed time in the task window brings the question, not the launcher; when an earlier choice of one's own fails while the window is open, its rows no longer match and stay; a row can say the same minute twice when its stored time has seconds (seeded items only); leaving in the middle of a drag, the wait ends only with the drag; a pen keeps the mouse's distance.
+- Not checked: "a drag by keyboard, a second tab changing dates during the wait"; a real touch device and a screen reader; two quick taps on neighbouring rows of the launcher; the Calendar's drops on screen, whose code did not change.
+- Lesson: a rewritten test file dropped guards that the old one held → list what the old tests hold before replacing them, and take each guard away once. A rule that counts "any open layer" counts the asker's own → test it with its own small window open.
+
+## Task 318 — The pulling window in the edit windows
+
+### Current state
+- Status: Accepted (user, 2026-12-28)
+- Next: `/run-task 334` in a new session
+- Open: none (mi-10 closed in Task 334)
+
+### Log
+- Work plan:
+  - **Rows** (new `use-inside.ts`): a live read of the edited item and what is inside it, for a project and a task. A create reads none. A press that comes before the first read waits for it.
+  - **The questions** (`create-dialogs.tsx`): of a finished date or time, the parent's first, then `listPull` from the item's date as it is now. Both count as one for the focus, a leave and the presses behind. A parent chosen alone asks only the parent's.
+  - **The answer** is kept with its date: the rows checked, or none for the item alone. A finished choice of another date ends it, for good; digits of a time, a title, a colour or a parent do not. Something checked is a change: 저장 sends it, and a leave asks, also when another tab gave the item the same date.
+  - **Way back:** `×` and `Esc` bring back the date before this choice with its answer and agreement. It is fixed as the question opens, and a late `onTimeDone` does not change it; when the last finished date is the one asked about, it is the item's own as it is now. The parent's 취소 stays as it is.
+  - **At 저장:** a date that no answer covers is judged there: the parent's question, then this one, then that save goes on with the rows and the agreement passed in, and the parent judged again. This window stays until answered, whatever the parent does. `×` and `Esc` save nothing. A row that became late after an answer is neither asked about nor pulled.
+  - **The save** (`use-edit-item.ts`): `pullOf` runs on the rows as they are at the call. With a pull the item's date is always named. A refused or offline save keeps the answer; an unknown one ends it once the item holds what was sent and no pulled row is left as shown.
+  - **mi-21** (same file): a save that extends the parent reads the account again first (`refetch`), then judges the item, its project and the agreement as read (`mustAsk`), by the date this save writes. A later date or another project: nothing is sent and the parent's question comes again, the pull's answer kept. Gone, in Trash or in Archive: nothing is sent. Not read: nothing is sent, with the existing line or the offline toast. Sent: the item's date in the same call, never later than agreed. An account that changed meanwhile sends and tells nothing.
+  - **Documents:** SPEC Editing gets the plan's exception (the date goes along with an extension or a pull), The pulling window (저장 asks about a date that asked nothing when chosen) and Closing (checked rows can be lost); `Issues_Deferred.md`. No new copy, look, SQL or `DataStore` method.
+  - **Stages.**
+    1. Rows, save, mi-21; failing tests first, through the real store and `pull-server-test-utils.ts`; `expert`, high. User looks at or decides: none.
+    2. The questions in the window; failing tests first; `expert`, high. User looks at or decides: none.
+    3. Browser checks, documents. User looks at or decides, at Finish: the window over 프로젝트 수정 and 할 일 수정.
+  - **Verify:** the plan's list. Each guard taken away once. The old tests of both files stay, but `create-dialogs.edit.test.tsx` "is not looked at for the tasks inside a project…", whose rule this task reverses; the test server gets the real rule for a parent. In the browser: the acceptance's lines, on Home and in a Grid of each level; `Esc` in each layer; held keys; a toast over it; a second tab; slow and refused saves; 1024×768 and 1024×640; Hangul; forced colours, reduced motion, touch, English; the create and task windows before and after; Back on the production build. Full gate, alone; `expert`, high, at Finish.
+  - **Learnings:** React Patterns, Radix UI, Visual Verification, Accessibility, Testing.
+- Decision: go-ahead on the work plan with what its `expert` review adds, for the night; a review that changes a requirement or what the user sees stops the task (user, 2026-12-28).
+- Review (work plan): 4 fix now (3 medium, 1 low to medium), all taken into the plan: the reread did not judge the project or a trashed item; `×` at 저장 could leave the date; a yes and the rows could be lost or reach another project; an old answer came back. Of the notes, all are taken into the code. Older, to look at with the toast check: a toast pressed over a question still asks 바꾼 내용을 버릴까요? with nothing left. Known limit: when another tab already gave the item the same date, the server extends no parent.
+- Review (stage 1): 2 fix now (medium, rare), both fixed: a yes could move another project's deadline when an earlier move of the task was still unanswered and then refused; a save that was still reading could write over a date chosen after its window was left. Notes fixed: the pulled date when another tab gave it already, a save that stayed silent when another device had moved the task there, the message over a refused account, a moved toast for another device's move. Left (low): the read joins one already on its way, as `moveOf`; another device moving the task between the read and the call.
+- mi-10 [Closed, Task 334]: in the task window a yes about the project's deadline can move another project's: the task was moved by another device while the question was open (shown on screen by the Finish review), or an earlier move of it is still unanswered and then refused (medium, rare, older) — cause: `saveDue` in `bit-detail-popup.tsx` sends the yes without reading again and names no project — fix: the steps of `use-edit-item.ts`: read again, judge, then name the project. Goes to Task 334 (user, 2026-12-28).
+- Review (stage 2): 3 fix now, all fixed: after a refused earlier save the answer pulled nothing and said nothing (medium, rare); `Esc` took back a project chosen by the press that closed the time window (medium to low); a yes about a project was lost with a time given up at 저장 (low to medium). Notes fixed: a waiting save under 버릴까요?, an ended answer that came back, a time that asked only at 저장, the missing tests. Left (low, very unlikely): 저장 does nothing, once, when another device gives the task the same date and moves it to an earlier project.
+- Every new guard was taken away once (36), each caught by a test.
+- Review (Finish): 1 fix now (medium), fixed: over the edit window the pulling window could open without the focus, so that keys worked the window behind it (a fault of Task 317's window that only an edit window brings out). Notes: mi-10 is wider than first written, and corrected.
+- Review (that fix): nothing to fix now. Left (low): a focus that something else moves out of the open window is not always taken back; no trigger found.
+
+- Decision: Task 318 is accepted, with the choices in the header's table; Phase 67 mi-21 is closed with it (user, 2026-12-28).
+- Decision: mi-10 is fixed before Phase 68 closes, as Task 334 of the plan, in a new session (user, 2026-12-28).
+
+### Checkpoint
+- Changed: the edit window's questions (`create-dialogs.tsx`), its save (`use-edit-item.ts`), what is read of the item (`use-edited-item.ts`, `read-inside.ts`), the focus of `pull-window.tsx`, the test server, SPEC (Editing, Closing, The pulling window).
+- Verified: the app-lane gate (5684 tests), also after the last fix. In the browser: the acceptance's lines on Home and in a Grid of each level; a task's steps; the two questions in a row; a time typed and closed by each press; slow, refused and double-pressed saves; a step finished and dates moved elsewhere; 열기 on a toast; Back on the production build; 1024×768, 1024×640, forced colours, reduced motion, touch emulation, Hangul, English; the task window and the path again after the last fix.
+- Please check: 프로젝트 수정 of 이사 (in 집안일) with a new title and an earlier date, 함께 조정, then 저장; `Esc` in the window; 할 일 수정 of a task with later steps. No new words, no new look.
+- Decided without asking: the five rows under "Unattended run (user, 2026-12-27): Task 318" in the header.
+- Unresolved: mi-10. Low: a read joins one already on its way; another device moving the task between the read and the call; 저장 does nothing, once, when another device gives the task the same date and moves it to an earlier project; after a question asked again for another device's date, the edit window behind still shows the older one; the late failed toast is English (older); when another tab gave the item the same date, its parent is not extended.
+- Not checked: an offline save and an item trashed under its question on screen (tests only); the create window on screen (tests only); a second tab of the same browser (a second device was imitated by requests); Safari, Firefox, a screen reader, a real touch device; `pnpm test:db` and `pnpm check:edge`, which the close runs.
+- Lesson: a window that gives itself the focus in an effect loses it to a Radix dialog under it, and a small window that still fades hides that → give it in `onOpenAutoFocus`, and try it with a slow press and with no small window open.
+
+## Task 334 — A yes in the task window moves the agreed project alone
+
+### Current state
+- Status: Accepted (user, 2026-12-28)
+- Next: `/end-phase` in a new session
+- Open: none
+
+### Log
+- Work plan:
+  - **Shared part** (new `src/hooks/read-account-again.ts`): the reading again and the project to name, moved out of `use-edit-item.ts`, which imports them and behaves as before.
+  - **Reading** (`use-bit-detail-actions.ts`, `readTaskAgain`): offline is told at once, without a read. Then the task, its steps and its project as read, or why nothing can be sent.
+  - **The save** (`saveDue` in `bit-detail-popup.tsx`), only when it moves the project's deadline: read, then
+    - not agreed for the project as read: nothing is sent, the question comes again, the steps' answer kept;
+    - the project out of the way: the date and the steps go, without the project;
+    - otherwise all in one call, the project named only when the server still holds another one.
+  - **Shown while it reads:** the chosen date in the date row, also in the window opened again. The steps' dates follow when the call goes, a moment later than today.
+  - **What happens during the read:**
+
+    | Event | The waiting save | Told |
+    |---|---|---|
+    | A newer date is asked about | goes on; 취소 leaves it | nothing |
+    | A newer date is sent, or the stored one chosen again | ends | nothing |
+    | The window closes with a time typed | goes first, the time after it; when it sends nothing, neither does the time | its failure, once |
+    | The window closed, the date changed elsewhere | ends | only steps that were to move along (알림-24) |
+    | The window closed, an own earlier save refused | goes on | that refusal, as today |
+    | An older save is refused | goes on; the refusal is judged once this one is sent or ended | as today |
+    | 프로젝트로 바꾸기 | goes first, then the promotion | nothing |
+    | Trash from this window | ends, unless offline | nothing |
+    | It must ask again, but the window is closed or another question is open, a step's too | sends nothing | the toast |
+
+  - **Documents:** SPEC Bit Detail Popup (Deadline) and The pulling window (Saving: the steps during the read). No new copy, look, SQL or `DataStore` method.
+  - **Stages.**
+    1. The shared part, the save and its tests, failing first; `expert`, high. User looks at or decides: none.
+    2. Browser checks and SPEC, then Finish. User looks at or decides: none; acceptance by the checkpoint.
+  - **Verify:** the plan's list and each row above, through the real hooks and store, the read held; an ordinary yes names no project; each guard taken away once. In the browser: the acceptance, a slow read with a newer date and with the window closed, the focus after the question that comes again, the edit window as before. App-lane gate; `expert`, high, at Finish.
+  - **Known limits:** a step given a date during a slow read is still judged by the old deadlines and can be refused with its line (`use-step-dates.ts`, which the task leaves out). As in the edit window: the read joins one already on its way; another device can move the task between the read and the call.
+  - **Learnings:** React Patterns, Radix UI, Testing.
+- Review (work plan): 10 fix now (6 medium, 4 low to medium), nearly all about what happens while a slow read is open; 9 taken into the plan, the tenth (a step's date during the read) is its first known limit, since the task leaves that file out. Notes taken: the test's session, the menu closed before the question, SPEC Saving. Left (low): Trash from the card after the window closed still brings the failure toast; Undo of a Trash during the read brings the old date back; the offline toast is in the device language here, in English for the window's other dates.
+- Decision: go-ahead on the work plan, its first known limit accepted (user, 2026-12-28). The user is away; the session goes on by itself after the usage limit resets at 02:50.
+- Review (stage 1): 2 fix now, both fixed: a promotion that waited for the save went out after the account was left (medium, very rare); a promotion from the card, with the window closed, did not wait and lost the agreed date (low to medium, rare). What waits is now kept by task outside the window (`src/hooks/waiting-due.ts`). Notes fixed: two tasks that wait at once, the typed time in the window opened again, SPEC on a promotion, the missing tests. Left (low): a time typed right after the yes asks about the project again until the first save lands (it did before, now a little longer); a promotion goes on when its save sent nothing, which its toast tells; a reload during the read loses the save, as in the edit window.
+- mi-11 [Deferred]: quick writes during the read can drop the agreed date (low to medium, rare, from this task): on a slow line about five writes in a row, such as presses of the priority or ticked steps, make the read count as failed; both dates go back and the toast tells it — cause: `refetch` in `snapshot-store.ts` throws a read away when a write settles during it, five times at most — fix: in that read, which every screen uses, not in this window. Deferred (user, 2026-12-28).
+- Review (Finish): nothing to fix now; 4 notes: the first is mi-11, SPEC now says where the date shows, two are left (Checkpoint).
+- Decision: Task 334 is accepted, mi-10 is closed with it, and mi-11 is deferred (user, 2026-12-28).
+
+### Checkpoint
+- Changed: the task window's save (`bit-detail-popup.tsx`, `use-bit-detail-actions.ts`); what both windows share (`read-account-again.ts`); what waits, by task (`waiting-due.ts`), for which a promotion waits too (`use-promote-bit.ts`); SPEC (Deadline, The pulling window). The edit window behaves as before.
+- Verified: the app-lane gate (5717 tests; a first run in three parts at once failed from its load, and the full run after it passed). In the browser, with a second device imitated by requests: the acceptance; a slow read with a newer date, with the window closed and with a promotion; the focus after the question that comes again and after its answer; the edit window. Each guard was taken away once, each caught by a test.
+- Please check: nothing new to see. If wanted: a date later than the project's in a task window, 함께 조정.
+- Decided without asking: when a yes cannot be asked anew (the window closed, another question open, the task becoming a project) a toast tells it — undo: `canAsk` in `saveDue`.
+- Unresolved: mi-11. A step given a date during a slow read can be refused with its line (accepted, user, 2026-12-28). Low: the card shows the old date until the read is over; a typed time does not show in the window opened again during the read; the question that comes again interrupts a title being typed, which is saved; a time typed right after the yes asks about the project again until the first save lands; a promotion goes on when its save sent nothing; a reload during the read loses the save.
+- Not checked: offline, a failed read and an account that was left on screen (tests only); the steps' question with a slow read on screen (tests only); a real second device; Safari, Firefox, a screen reader; `pnpm test:db` and `pnpm check:edge`, which the close runs.
+- Lesson: the test suite split into parts that run at once overloads the machine and fails by its time limits → run it once, whole.
+
+## Close — 2026-12-28
+
+- Phase 68 closed through `/end-phase`. Tasks 315 to 318, 321, 322 and 334 accepted (user, 2026-12-27 and 2026-12-28); the phase detail is in `docs/execution-plan/archive/phase-68.md`.
+- `origin/main` taken in (`467e3bb3`, up to `f52caa52`): Phase 69 (what Trash and the Archive keep; four migrations, on production since its close; the Undo of a project's move in one call). In `src/` both phases changed `supabase-store.ts` with its writes test, `datastore.ts`, `copy/feedback.ts` and the copy table's test, at other places; they merged by themselves. Two documents conflicted: the plan (this phase's rows from here, Phase 69's from `main`, the totals counted for both) and `Issues_Deferred.md` (both sides' rows; the two rows of Phase 67 that this phase closed stay closed).
+- Diff read against the plan and this ledger: no change without a reason in one of them. Two differences between the code and the canonical documents, both found by the close review: its first finding, and a sentence that SPEC Write feel lacked (below).
+- Conformance (PLANNING_STANDARD §6): no Blocking finding. No edit in `supabase/` and no new `DataStore` method (one read removed, `getChildDeadlineConflicts`); no store import outside `src/hooks` (lint); one action, one call, with the exception written there for a step's date and its place; no theme id read; nothing new in browser storage; copy in the resources. Advisory: none.
+- Items: MI-1, MI-5 and mi-11 deferred, and mi-2's part for the Calendar, each with a row in `Issues_Deferred.md` and in PROMOTION_MAP §6; the target of mi-11 there, "the phase that next works in `snapshot-store.ts`", is the close's proposal. mi-10 closed. The low findings of the Checkpoints stay there, with no item.
+- Gate watch for the next phases: the tests in the header, those of Phase 69's header, and `triage-workspace.test.tsx` ("keeps the workspace mounted and focus off BODY…").
+- Lessons: five new entries in `LEARNINGS.md` (React Patterns four, one of them from the close review; Testing one) and three older ones extended (Radix UI one, Testing two). Dropped: Task 322's, which an older entry says already ("Serialize gates that share generated output"). No new rule for `CLAUDE.md` or the planning standard; no older entry became obsolete.
+- Workflow findings to file: none (no `Workflow note:` and no `(skill)` lesson in this ledger).
+- Trials and holds: #28 (hold): not met, since this phase gave the project no browser tests.
+- Next.js, read again 2026-12-28: the header's line and those of Phases 66 and 69 do not hold. Eight advisories list 16.5.1, published on 2026-12-15, fixed in 16.5.2 (the latest is 16.5.3). By their own preconditions:
+  - High, none applies: GHSA-7v27-pfr2-q832 (self-hosted, `images.remotePatterns`; neither here), GHSA-8887-pcm3-cj28 (self-hosted, uploaded bytes served from the same origin; none), GHSA-88fg-wmqf-r2vf (self-hosted, a streaming Route Handler; the app has none), GHSA-rq6j-fh97-5944 (self-hosted, a custom `distDir`; not set), GHSA-4f2j-f7g9-g3gf (Vercel, a Server Action that redirects; the app has none).
+  - Medium: GHSA-ccxq-p9j9-rxm5 applies: `next/font/google` with Turbopack, for someone who can intercept the font requests of a development or production build; changed CSS of a build could then reach users after the deploy. GHSA-v7pf-f7p7-pj9g (a `<Link>` with an address from outside; ours are fixed) and GHSA-v3w4-h9c5-whmh (middleware; none) do not.
+  - So Phase 59 is not created by its rule (high or critical, and applying); the upgrade (16.5.3 is the latest) is a separate job after this merge and before Phase 70 opens (user, 2026-12-28).
+- Close review (`expert`, 2026-12-28, on `af083848`, in its own browser): two Fix now, six notes; no Blocking rule broken.
+  - Part 2, medium, rare, Tasks 334 and 316: "An agreed task date is lost without a word when a step moves the task's deadline during the slow read", once the window is closed → fixed: a deadline that a step's date gives the task from this tab does not count as a newer choice (`waiting-due.ts`). The first form of the fix kept only the last such date, for good; its review found that an old one could hide a newer choice and that two steps still lost the date. Reworked: only what had no answer as the read began, or was sent during it.
+  - Part 2, medium, rare, Tasks 316 and 317: "A step's late question opens over the pulling window, and its answer sends the keys behind that window" → fixed: a toast tells the refusal while another question is open, and neither the step list nor the window takes the focus from an open question.
+  - Second review of the fixes: nothing to fix now; every case repeated on screen. Each new guard was taken away once, each caught by a test.
+  - Part 3, low, Task 316: SPEC Write feel did not say that a step's writes wait on their task's → fixed. Part 4, low: the Next.js line above → fixed.
+  - Not applied, all low, on a slow line:
+    - Tasks 316 and 317: "A task's date between its old one and a waiting step's date is saved without the pulling window."
+    - Tasks 334 and 316: "During the slow read, a step's question names the old task deadline."
+    - Tasks 322 and 317: "The pulling window lists a step whose delete is on its way."
+    - Tasks 316 and 317: "After 함께 조정, a step whose own date is still on its way shows its old choice until that answer comes."
+    - Low to medium, rare, older than the fix, Tasks 316 and 334: two questions can still lie on each other when a typed time is involved ("neither path checks for an open one"); the keys are right.
+    - From the reviews of the fix, very rare: "A step's date given during the read can still hide a real newer choice of that same date"; "A step's extension whose answer was lost can still end the agreed date without a word" (by reading).
+  - Not checked by it: one edit-window save that both pulls and extends, a pull on its way at sign-out, and a step's date past the project's refused under the pulling window, on screen; lost answers (by reading only); a new guest after the sign-out; a real second device; touch, drags, Safari and Firefox, a screen reader, the production build with Back, English, narrow screens.
+- Close gate (2026-12-28, on `docs: record the Phase 68 close review`; this line is a ledger-only amend): `git diff --check` pass; `pnpm lint` 0 errors, 7 warnings (3 in the source, 4 in git-ignored browser scripts); `pnpm typecheck` pass; `pnpm test` 5745 passed (296 files); `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1638 passed (57 files). The same gate passed right after the merge of `main`.

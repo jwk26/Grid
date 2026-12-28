@@ -53,10 +53,12 @@ export function useHoldFocus({
       (event) => {
         const target = event.target as Element;
         const asking = isInside(target) ? null : target.closest(QUESTION);
-        if (asking !== null && question === null) {
+        // One question can follow another that still fades out.
+        if (asking !== null && asking !== question) {
+          const isFirst = question === null;
           question = asking;
           dropUnseenAnswers();
-          backFromQuestion();
+          if (isFirst) backFromQuestion();
         }
         if (!isBehind(target)) return;
         event.stopImmediatePropagation();

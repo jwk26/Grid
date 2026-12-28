@@ -10,9 +10,11 @@ import type { Bit, Node } from "@/types";
 // The date row of the task window with the real small windows (SPEC Bit Detail Popup, Deadline): what is saved, and when.
 
 const useBitDetailMock = vi.hoisted(() => vi.fn());
+/** Outside a drawing. */
+const readNow = useBitDetailMock;
 const updateBitMock = vi.hoisted(() => vi.fn(async () => undefined));
 vi.mock("@/hooks/use-bit-detail", () => ({ useBitDetail: useBitDetailMock }));
-vi.mock("@/hooks/use-bit-detail-actions", () => ({ useBitDetailActions: () => ({ readParent: async () => null, updateBit: updateBitMock, moveToTrash: vi.fn() }) }));
+vi.mock("@/hooks/use-bit-detail-actions", () => ({ useBitDetailActions: () => ({ readParent: async () => null, readTask: async () => { const { bit, chunks, parentNode } = readNow(); return bit && { bit, steps: chunks, project: parentNode }; }, readTaskAgain: async () => ({ error: null, task: { bit: readNow().bit, steps: readNow().chunks, project: readNow().parentNode }, place: {}, isRedated: false }), updateBit: updateBitMock, moveToTrash: vi.fn() }) }));
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 
 const { BitDetailPopup } = await import("./bit-detail-popup");
@@ -162,7 +164,7 @@ describe("the task window's date row", () => {
     await act(async () => void fireEvent.click(document.querySelector('[data-slot="deadline-pill"]')!));
     await act(async () => void fireEvent.click(screen.getByRole("menuitemradio", { name: /^일주일 뒤/ })));
     await act(async () => void fireEvent.click(button("함께 조정")));
-    expect(updateBitMock.mock.calls).toEqual([["b1", { deadline: at(7, 10), deadlineAllDay: false }, { extendParent: true }]]);
+    expect(updateBitMock.mock.calls).toEqual([["b1", { deadline: at(7, 10), deadlineAllDay: false }, { report: false, extendParent: true }]]);
     await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 550))));
   });
 

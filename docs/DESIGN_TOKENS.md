@@ -380,8 +380,7 @@ measurement.
   gives, quick add's own question included, the button that stays always 취소 (proposal
   `options/b4-discard`, `create/edit-node-esc`); the deadline question (Phase 65) an alert
   (`data-tone="caution"`, 480px, a box with both dates; probe `create/due-conflict`). The
-  task window, the Calendar and the breadcrumb keep today's deadline question
-  until their phases (Phase 57 mi-9).
+  Calendar alone keeps the older one until its phase (Phase 57 mi-9).
 - **The idea window:** `data-surface="window"` in the launcher's place and width,
   with a veil, which the launcher does not have (probe `create/scratch`).
 - **A project's edit window:** the create window's fields for a project in the same order,
@@ -463,8 +462,10 @@ nothing is guessed ahead of the measurement.
   (`data-part="check"`, a dash when only some are checked), a project's tile with its icon,
   the levels joined by a line that comes down from the check of the row above, the two
   dates at the right, the cue (proposals `options/b5-pull`, `options/b5-pull-steps`: the
-  list up to 372px high). A third level of projects takes the same line one step further
-  in.
+  list up to 372px high; `--pull-*`). Its slots are `data-slot="pull-row"` with `data-kind` `project`, `task` or `step`,
+  `pull-all`, `pull-line` (`data-line`: `branch`, `end`, `pass`) and `pull-dates`. A task inside a project hangs on the
+  project's check too, not on its icon as proposed (user, 2026-12-27). A third level of projects takes the same line one
+  step further in.
 - **The tooltip of a cut title** is the tooltip part, at most 24rem wide, and stays inside
   the window (the Explorer's own does not turn at an edge).
 - The proposals are compared by eye, not by the tool (PLANNING_STANDARD §5.4).
@@ -681,6 +682,8 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--parent-gap`, `--parent-search-*`, `--parent-box-*`, `--parent-foot-height`, `--item-parent-full-padding` | The parent field: the search, the box of the list with rows of 34px, its foot; a full parent's edge | 6px; 42px, `0 12px`, 15px; 297px, 4px; 33px; `8px 9px` | probes `create/from-calendar`, `create/parent-change`, proposal `create/parent-full` (Task 304) | |
 | `--tag-height`, `--tag-padding` | The tag 현재 (`data-part="tag"`), in the selection colours | 19px, `0 6px` | proposal `options/b4-current`, A (Task 304) | |
 | `--past-value` | A date that would be replaced, struck through before the arrow to the new one: in the deadline question and the pulling window; the names beside it are in `--body-fg` | `#76756e` | user, 2026-12-26 (Task 313), the lightest grey at 4.5:1 on white | |
+| `--pull-list-*`, `--pull-around`, `--pull-mark-padding`, `--pull-name-width` | The pulling window (`data-kind="pull"`): its list, what a low window keeps for the heading and the buttons, the date underlined in the selection colour, a name in its button | 372px, 4px; 260px; `0 2px`; 160px | proposals `options/b5-pull`, `options/b5-pull-steps` (Task 317) | |
+| `--pull-row-*`, `--pull-project-*`, `--pull-step-*`, `--pull-date-size`, `--pull-gap`, `--pull-check-*`, `--pull-tile-*`, `--pull-stays-opacity` | Its rows: a task, a project, a step, their dates, the square check, a project's tile; what is inside a row that stays | 36 / 40 / 32px high, 13.5 / 14 / 13px, dates 13px, gap 9px, `0 8px`; check 16px with 4px and 11px, tile 24px with 5px and 18px; 0.42 | the same (Task 317) | |
 | `--due-box-margin`, `--due-box-padding` | The box with both dates in the deadline question (`data-part="due-question"`) | 12px, `10px 12px` | probe `create/due-conflict` (Task 304) | |
 | `--seg-*` | The kind toggle (`data-part="seg"`) | 30px in a 36px box, 13.5 / 17.55 / 700 | probe `create/bit-new` (Task 303) | |
 | `--radio-*` | The priority row (`data-part="radio"`) | 28px, `0 10px`, 10.5 / 13.65 / 800, 0.63px | probe `create/bit-filled` (Task 303) | |
@@ -748,7 +751,7 @@ the "Toast place" setting), `switch` is `data-part="seg"` (user, 2026-12-14,
 | `data-part` | `button` `field` `reason` `check` `radio` `seg` `row` `list` `more` `tag` `count` `due` `timer` `loading` `bar` `item` `popup` `head` `scroll` `title` `close` `zoom` `info` `drop` `well` `sidebar` `signal` `quitbar` `quickadd` `chip` `swatch` `glyph` `choice` `candidate` `spot` `backup` `band`; the Archive card's name (`cover` or `drawer`) is settled by the Archive phase |
 | `data-variant` | `normal` `default` `danger` |
 | `data-tone` | `stop` `caution` `note` (alert); `fail` (toast, and from Phase 64 the reason line of a refusal) |
-| `data-kind` | surfaces `launcher` `create` `task` `layer` `calendar` `calendar-list` `tour` `theme` `guide` `account` `place` `loading`; tags `node` `bit` `new`; wells `node` `bit`; chips `action` `title`; `tree` |
+| `data-kind` | surfaces `launcher` `create` `task` `pull` `layer` `calendar` `calendar-list` `tour` `theme` `guide` `account` `place` `loading`; tags `node` `bit` `new`; wells `node` `bit`; chips `action` `title`; rows of the pulling window `project` `task` `step`; `tree` |
 | States (present = on) | `data-hot` `data-pressed` `data-focus` `data-disabled` `data-busy` `data-invalid` `data-checked` `data-selected` `data-dim` `data-staged` `data-small` `data-more` `data-done` `data-new` `data-dragging` `data-active` (the focused pane) `data-today` `data-on` `data-paused` (the line timer) |
 | Others | `data-urgency` (`near` `soon` `overdue`, from Phase 67), `data-aging` (`stagnant` `neglected`, from Phase 67), `data-tail` (`left` `up` `down` `right`), `data-s` (`ok` `warn` `fail`), `data-sidebar-zone` (`a` `b` `c`), `data-sidebar-key`, `data-sort`, `data-c` (the number of a project's colour, 1 to 8), `data-face` (`color` `paper` `dark`) and `data-line` (`paper`) inside a project icon |
 

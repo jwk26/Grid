@@ -2,7 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { addDays, startOfToday } from "date-fns";
 import { useEffect, useState } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { RedrawnScreen } from "@/components/layout/redrawn-screen";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { toastCopy } from "@/lib/copy/feedback";
@@ -707,6 +707,44 @@ describe("dates on their way together", () => {
     await act(async () => refuse(conflict("bits")));
     expect(screen.getByRole("alertdialog")).toHaveTextContent("B의 날짜가");
     expect(toasts.showToast).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackDeadline, "A");
+  });
+
+  describe("while the window's own question is open", () => {
+    /** As the window's head draws it. */
+    const openOther = () => {
+      const other = document.body.appendChild(document.createElement("div"));
+      other.setAttribute("role", "alertdialog");
+      other.dataset.state = "open";
+      onTestFinished(() => other.remove());
+      return other;
+    };
+
+    it("ask nothing over it: a toast tells the refusal", async () => {
+      has([step("a", null)]);
+      let refuse!: (error: Error) => void;
+      actions.updateChunk.mockReturnValueOnce(new Promise((_resolve, reject) => (refuse = reject)));
+      render(<Window />);
+      await openDate("a");
+      await choose(tomorrow);
+      await settle();
+      const other = openOther();
+      actions.readParents.mockResolvedValueOnce({ task: { ...account().task, deadline: at(0) }, project: account().project });
+      await act(async () => refuse(conflict("bits")));
+      await settle();
+      expect(screen.getAllByRole("alertdialog", { hidden: true })).toEqual([other]);
+      expect(toasts.showToast).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackDeadline, "A");
+    });
+
+    it("take no focus behind it once a step's question is answered", async () => {
+      has([step("a", null)]);
+      render(<Window />);
+      await openDate("a");
+      await choose(week);
+      openOther();
+      await press("취소");
+      await settle();
+      expect(dateOf("a")).not.toHaveFocus();
+    });
   });
 });
 

@@ -26,7 +26,9 @@ void forbiddenIdentity;
 describe("useNodeActions", () => {
   const dataStore = {
     updateNode: vi.fn().mockResolvedValue(undefined),
-    getChildDeadlineConflicts: vi.fn().mockResolvedValue([]),
+    getAllActiveNodes: vi.fn(),
+    getAllActiveBits: vi.fn(),
+    getChunks: vi.fn(),
     getNode: vi.fn(),
   } as unknown as DataStore;
 
@@ -56,5 +58,16 @@ describe("useNodeActions", () => {
       expect(dataStore.updateNode).toHaveBeenCalledTimes(node === there ? 1 : 0);
     }
     expect(dataStore.updateNode).toHaveBeenCalledWith("node-1", due);
+  });
+
+  it("reads a project with everything live, and the steps of the tasks inside it alone", async () => {
+    const node = (id: string, parentId: string | null) => ({ id, parentId, deletedAt: null, archivedAt: null });
+    const [nodes, bits] = [[node("P", null), node("sub", "P"), node("Q", null)], [node("in", "P"), node("deep", "sub"), node("out", "Q")]];
+    vi.mocked(dataStore.getAllActiveNodes).mockResolvedValue(nodes as never);
+    vi.mocked(dataStore.getAllActiveBits).mockResolvedValue(bits as never);
+    vi.mocked(dataStore.getChunks).mockImplementation(async (id) => [{ id: `step of ${id}` }] as never);
+    const { result } = renderHook(() => useNodeActions());
+    expect(await result.current.readInside("P")).toEqual({ node: nodes[0], rows: { nodes, bits, chunks: [{ id: "step of in" }, { id: "step of deep" }] } });
+    expect(await result.current.readInside("gone")).toBeNull();
   });
 });

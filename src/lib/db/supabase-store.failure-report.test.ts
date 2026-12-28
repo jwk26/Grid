@@ -136,11 +136,11 @@ describe("a rolled-back write is reported once, with its kind and title", () => 
     await expect(s.store.updateBit(BIT, { title: "Other" }).catch(dropReportedFailure)).resolves.toBeUndefined();
   });
 
-  it("does not mark a deadline conflict the caller shows in its dialog, so it still reaches the dialog", async () => {
+  it("does not mark a deadline conflict that the caller tells itself, so that it still reaches it", async () => {
     const s = setup(refuse("deadline_exceeds_parent", { table: "nodes" }));
     await s.snapshot.load();
     await expect(
-      s.store.updateBit(BIT, { deadline: 5 }, { conflictDialog: true }).catch(dropReportedFailure),
+      s.store.updateBit(BIT, { deadline: 5 }, { report: false }).catch(dropReportedFailure),
     ).rejects.toBeInstanceOf(DeadlineConflictError);
     expect(s.reportFailure).not.toHaveBeenCalled();
   });

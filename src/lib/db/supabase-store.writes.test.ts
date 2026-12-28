@@ -492,7 +492,6 @@ describe("write method coverage", () => {
       "getAllActiveBits", "getScratchArchiveEligibility", "getPlacementUndoTruth", "getScratchBreakdowns", "getAllScratchBreakdowns",
       "getStagedCandidates", "getAllStagedCandidates", "getChunks", "getActiveGridContents",
       "getCalendarItems", "getTrashedItems", "getArchivedItems", "searchAll", "getGridOccupancy",
-      "getChildDeadlineConflicts",
     ]);
     const writes = Object.keys(store).filter((key) => !reads.has(key)).sort();
     const covered = Object.keys(WRITE_FUNCTION).sort();

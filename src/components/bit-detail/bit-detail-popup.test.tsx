@@ -44,6 +44,8 @@ vi.mock("motion/react", () => ({
   },
 }));
 
+/** Outside a drawing. */
+const readNow = useBitDetailMock;
 vi.mock("@/hooks/use-bit-detail", () => ({
   useBitDetail: useBitDetailMock,
 }));
@@ -52,6 +54,11 @@ vi.mock("@/hooks/use-bit-detail-actions", () => ({
   useBitDetailActions: () => ({
     updateBit: updateBitMock,
     readParent: readParentMock,
+    readTask: async () => null,
+    readTaskAgain: async () => {
+      const { bit, chunks, parentNode } = readNow();
+      return { error: null, task: { bit, steps: chunks, project: parentNode }, place: {}, isRedated: false };
+    },
     updateNode: updateNodeMock,
     moveToTrash: moveToTrashMock,
   }),
@@ -1032,7 +1039,7 @@ describe("BitDetailPopup", () => {
     expect(updateBitMock).toHaveBeenCalledWith(
       "bit-1",
       { deadline: startOfToday().getTime(), deadlineAllDay: true },
-      { conflictDialog: true },
+      { report: false },
     );
   });
 
@@ -1051,7 +1058,7 @@ describe("BitDetailPopup", () => {
     const pressed = screen.getByRole("button", { name: "함께 조정" });
     await act(async () => void fireEvent.click(pressed));
     await act(async () => void fireEvent.click(pressed));
-    expect(updateBitMock.mock.calls).toEqual([["bit-1", { deadline: april(13), deadlineAllDay: false }, { extendParent: true }]]);
+    expect(updateBitMock.mock.calls).toEqual([["bit-1", { deadline: april(13), deadlineAllDay: false }, { report: false, extendParent: true }]]);
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(updateNodeMock).not.toHaveBeenCalled();
   });
@@ -1076,7 +1083,7 @@ describe("BitDetailPopup", () => {
     mockBitDetail(createBit({ deadline: april(10) }), [], createNode({ deadline: april(20) }));
     await act(async () => rerender(<BitDetailPopup />));
     expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(updateBitMock.mock.calls).toEqual([["bit-1", { deadline: april(13), deadlineAllDay: false }, { conflictDialog: true }]]);
+    expect(updateBitMock.mock.calls).toEqual([["bit-1", { deadline: april(13), deadlineAllDay: false }, { report: false }]]);
   });
 
   it("asks with the project's new date when the server refuses, and sends nothing again by itself", async () => {
@@ -1155,16 +1162,17 @@ describe("BitDetailPopup", () => {
   it("closes no later question with the answer to an earlier one", async () => {
     let answer!: () => void;
     updateBitMock.mockReturnValueOnce(new Promise<undefined>((resolve) => (answer = () => resolve(undefined))));
-    mockBitDetail(createBit({ deadline: april(10) }), [], createNode({ deadline: april(12) }));
+    mockBitDetail(createBit({ deadline: april(9) }), [], createNode({ deadline: 1 }));
     render(<BitDetailPopup />);
     chooseDay("April 13");
-    extend();
-    chooseDay("April 13");
+    await act(async () => extend());
+    expect(updateBitMock).toHaveBeenCalledOnce();
+    chooseDay("오늘");
     await act(async () => answer());
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });
 
-  it("leaves a refused deadline change to the store's toast: no conflict modal, no unhandled rejection", async () => {
+  it("says nothing again of a refusal that was told: no conflict modal, no unhandled rejection", async () => {
     updateBitMock.mockRejectedValueOnce(
       markReported(new WriteRejectedError("rejected", { code: "rejected" })),
     );

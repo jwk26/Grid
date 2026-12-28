@@ -6,12 +6,14 @@ import { dueOf, type StepDue } from "@/components/bit-detail/step-date";
 import { useChunkActions } from "@/hooks/use-chunk-actions";
 import { useDeadlineQuestion } from "@/hooks/use-deadline-question";
 import { useNow } from "@/hooks/use-now";
+import { addDueByStep } from "@/hooks/waiting-due";
 import { toastCopy } from "@/lib/copy/feedback";
 import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
 import { fill, pickCopy } from "@/lib/copy/resource";
 import { TASK_WINDOW_COPY } from "@/lib/copy/task-window";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { isReportedFailure } from "@/lib/db/write-failure";
+import { isQuestionOpen } from "@/lib/dialog-layer";
 import { showToast } from "@/lib/feedback/toast";
 import { isFocusFree } from "@/lib/grid-stop";
 import { formatDay, formatTime, renderDateTime } from "@/lib/locale/format-date";
@@ -140,6 +142,7 @@ export function useStepDates({
     const { stepId, due, mark, isClear } = choice;
     const title = titleOf(stepId);
     newest.current.set(stepId, mark.at);
+    const onAnswered = extendParent ? addDueByStep(bitId, due) : null;
     // Not this window's: the answer can come after it has closed.
     const release = queue.hold();
     const error: unknown = await updateChunk(
@@ -150,6 +153,7 @@ export function useStepDates({
       () => null,
       (refusal: unknown) => refusal,
     );
+    onAnswered?.();
     // What is not saved takes its button with it, and the focus that was there.
     if (error !== null && isOnDate(stepId)) focusNext.current = { stepId, part: isClear ? choice.part : "time", isLate: true };
     dropDraft(stepId, due);
@@ -170,7 +174,8 @@ export function useStepDates({
       if (isReplaced()) return;
       // Nor is it asked in place of a newer question.
       const judgement = parents === null || isAskingNow.current ? "fits" : judgeStep(choice.due, parents);
-      if (isOpen.current && parents !== null && judgement === "ask") return ask(choice, parents);
+      // Nor over a question of the window's own.
+      if (isOpen.current && parents !== null && judgement === "ask" && !isQuestionOpen()) return ask(choice, parents);
       if (isOpen.current && parents !== null && judgement === "refuse") return refuse(choice, parents, true);
     }
     if (!isReplaced()) showToast(toastCopy.rolledBackDeadline, title);
@@ -261,6 +266,8 @@ export function useStepDates({
       // A finished step without a date has no button for one.
       const find = (part: string) => row?.querySelector<HTMLElement>(part) ?? null;
       const target = find(`[data-due="${next.part}"]`) ?? find('[data-due="date"]') ?? find('[data-slot="title-rest"]');
+      // Another question has the keys.
+      if (isQuestionOpen()) return;
       // The user may have gone elsewhere, to the next step's field or this one's title.
       const at = document.activeElement;
       const isHere = isFocusFree() || (at?.matches("[data-due]") && row?.contains(at)) || at?.closest('[data-state="closed"]:is([data-slot="popover-content"], [data-slot="alert-dialog-content"])');

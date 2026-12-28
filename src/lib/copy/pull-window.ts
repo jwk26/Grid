@@ -13,6 +13,7 @@ export interface PullWindowCopy {
   alone: string;
   together: string;
   giveUp: string;
+  addDue: string;
 }
 
 export const PULL_WINDOW_COPY = defineCopy<PullWindowCopy>({
@@ -28,6 +29,8 @@ export const PULL_WINDOW_COPY = defineCopy<PullWindowCopy>({
   alone: { ko: "{이름}만 조정", en: "Adjust only {name}" },
   together: { ko: "함께 조정", en: "Adjust together" },
   giveUp: { ko: "마감일 바꾸기 그만두기", en: "Cancel the due date change" },
+  /** The calendar icon beside the path of a project without a deadline. */
+  addDue: { ko: "마감일 추가", en: "Add due date" },
 });
 
 /** The copy table's row of each key (`copy-table.test.ts`). */
@@ -42,4 +45,5 @@ export const PULL_WINDOW_ROWS: Readonly<Record<string, keyof PullWindowCopy>> = 
   "할일창-51": "alone",
   "할일창-52": "together",
   "할일창-53": "giveUp",
+  "할일창-72": "addDue",
 };

@@ -427,6 +427,16 @@
   --parent-foot-height: 33px;
   --due-box-margin: 12px; --due-box-padding: 10px 12px; --due-name-width: 60%; /* probe create/due-conflict (Task 304) */
   --past-value: 52.5 3.5% 44.7%; /* #76756e, 4.6:1 on white (user, 2026-12-26) */
+  /* The pulling window (Task 317; proposals options/b5-pull, options/b5-pull-steps) */
+  --pull-list-height: 372px; --pull-list-padding: 4px;
+  --pull-around: 260px; /* the heading and the buttons, in a low window */
+  --pull-mark-padding: 0 2px; --pull-name-width: 160px;
+  --pull-row-height: 36px; --pull-project-height: 40px; --pull-step-height: 32px;
+  --pull-row-size: 13.5px; --pull-project-size: 14px; --pull-step-size: 13px; --pull-date-size: 13px;
+  --pull-gap: 9px; --pull-row-padding: 8px;
+  --pull-check-size: 16px; --pull-check-icon-size: 11px; --pull-check-radius: 4px;
+  --pull-tile-size: 24px; --pull-tile-icon-size: 18px; --pull-tile-radius: 5px;
+  --pull-stays-opacity: 0.42;
   --tag-height: 19px; --tag-padding: 0 6px;
   --icon-button-height: 40px;
   --icon-button-gap: 9px;

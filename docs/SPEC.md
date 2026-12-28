@@ -1034,7 +1034,8 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   opposite case. The chip opens the date row of the create and edit windows (Fields, Deadline), whose small window stays
   open after a choice, so that a time can follow a date (user, 2026-12-27); a time is taken once its
   small window closes, not at each digit (user, 2026-12-26), and also when the Grid is left, where nothing is asked
-  (user, 2026-12-27). Without a deadline
+  (user, 2026-12-27); nor is it asked about when the press that ended it opened a task window, the launcher or another
+  window (user, 2026-12-27). Its question waits for a drag to end, and a question that the drop opens counts as such a window. A clear leaves the small window open with the focus on its date button. Without a deadline
   the chip stays as its calendar icon alone, named 마감일 추가 for assistive technology and
   in its tooltip, and opens the same small window, so a deadline cleared by mistake is set
   again in the same place (user, 2026-12-26). Its look and its colour near a deadline
@@ -1246,7 +1247,14 @@ cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the p
   once, a time when its small window closes and not at each digit. Later than the parent's,
   it asks the deadline question of those windows, and 함께 조정 saves both in one
   call; earlier than some step's, it asks through [the pulling
-  window](#the-pulling-window-from-phase-68).
+  window](#the-pulling-window-from-phase-68), but not about a time that is saved as the window closes.
+  A yes about the project's deadline holds for that project alone (Phase 68 mi-10). As in an edit window, such a save
+  reads the account again first. When the task is by then in another project that is due earlier than the date, nothing is
+  sent and the question comes again for that one, or a toast tells it when the window is closed, another question
+  is open or the task is becoming a project. When the account cannot be read, or the task is gone, nothing is sent and a toast tells it.
+  The chosen date shows in the window meanwhile. A newer date sent before the read is over, the stored date chosen again, a change of
+  the date after the window was closed, or Trash from this window ends that save; a time saved as the window closes, and
+  a promotion, wait for it.
 - **A step's date and time** (user, 2026-11-26 and 2026-12-25; proposal
   `#/options/b5-step-a`). A step without a date has a calendar button at the right end of its
   row, before the reorder button; a finished one has none. With a date the button is gone
@@ -1680,7 +1688,12 @@ The parent field follows a task that another tab moves until another project is 
 and choosing its own project again takes the choice back. Opened again while an earlier save is on its way, the window shows what was sent; if that save is refused before 저장 is pressed again, the other values it shows count as changed here, so 저장 sends them, and the parent field goes back to the task's own project. A date moved before those of what is inside the item is saved without a question until
 Phase 68; from then on [the pulling window](#the-pulling-window-from-phase-68) asks, for a
 project and for a task with steps, when the date is chosen, and 저장 writes the answer
-with everything else in one call. A task whose parent was changed moves: it takes a cell in
+with everything else in one call.
+The item's date goes along, though it was not changed here, with what is pulled and with a parent's deadline that is
+moved. A save that moves the parent's deadline reads the account again first, and never gives the parent a later date than
+its question showed (user, 2026-12-26; Phase 67 mi-21): when the item is later by then, or in another project, nothing is
+sent and the question comes again; when the account cannot be read, or the item is gone, nothing is sent.
+A task whose parent was changed moves: it takes a cell in
 the new Grid by Placement, in the same call as its other changes, and a toast says
 where it went, with 열기.
 
@@ -1688,7 +1701,8 @@ where it went, with 열기.
 window's part), and `Esc` closes an open
 picker, question or parent list opened by 변경 first. It asks when something that could have been
 saved would be lost: in a create a title with text in it, one filled in by the
-launcher too; in an edit any value that differs from what it was at opening. The
+launcher too; in an edit any value that differs from what it was at opening, and what was
+checked in the pulling window. The
 question says what is thrown away ([Feedback copy](#feedback-copy)) and has 취소, which
 has the focus and returns to the window, and 지우기, or 버리기 in an edit, where the item
 itself stays (user, 2026-12-24).
@@ -1726,7 +1740,8 @@ Calendar does not ask until its phase.
   cleared, no window comes. An earlier time on the same day counts as earlier, and the
   rows then name the times (or 종일).
 - **What it lists,** each level one step further in: the tasks, each with its later steps
-  right under it; then the sub-projects with what is later in them, down to the last level.
+  right under it; then the sub-projects with what is later in them, down to the last level. Tasks and projects stand as on the Grid, by
+  row and then column, and steps in their own order (user, 2026-12-27).
   For a task's own deadline it lists its later steps alone. Left out: what is finished, what is early enough, what has no date, and
   everything inside a sub-project, or a step of a task, that has no deadline itself.
 - **Words.** "{이름} 마감일이 {날짜}로 조정돼요." and under it the first row's title and how many
@@ -1739,7 +1754,7 @@ Calendar does not ask until its phase.
   (user, 2026-12-26); unchecked, "11월
   20일 그대로". Unchecking a row unchecks what is inside it, which cannot be pressed then.
   When the list is long it scrolls inside the window with the cue, under a row 모두 that
-  checks and unchecks everything.
+  checks and unchecks everything. Each level is joined to the check of the row above by a line (user, 2026-12-27).
 - **The new date of a row** is the new day with the row's own time, or all day when it was
   all day; when that is later than the deadline right above it, that deadline's own time
   (user, 2026-12-25). The steps that are pulled keep their order in the task window (user, 2026-12-27).
@@ -1748,17 +1763,22 @@ Calendar does not ask until its phase.
   of the date. `Space` changes a row, `Enter` on a row answers 함께 조정, and `Tab` stays in
   the window.
 - **Saving.** One call for the item and everything pulled, shown at once and rolled back
-  together ([Write feel](#write-feel) group 1). In an edit window the answer is kept until
+  together ([Write feel](#write-feel) group 1); in the task window, when the project's deadline moves too, what is
+  pulled shows once the account was read again. In an edit window the answer is kept until
   저장 and lapses when the date is changed again. When 저장 or `⌘Enter` comes before the
   question could (a time whose small window that press closes), the question comes then:
   함께 조정 and {이름}만 조정 go on with that save, `×` and `Esc` take the date back and save
-  nothing. An answer with something checked is a change of its own, also when another tab
+  nothing. 저장 also asks about a date that left nothing later inside when it was chosen and does by then; `×` and
+  `Esc` bring back the item's own date there. What becomes late after an answer is neither asked about nor moved. An
+  answer with something checked is a change of its own, also when another tab
   has given the item the same date meanwhile. What another tab moved, finished or
   deleted meanwhile is left as it is. The list stays as it was when the window opened; the
-  window closes when its own item is no longer available.
+  window closes when its own item is no longer available. A save that fails is told once; when a newer deadline was sent
+  meanwhile only what was to move along is told (알림-24).
 - **With the question about the parent's deadline.** A date that is later than the parent's
   and earlier than something inside asks about the parent first; its 취소 takes the date
-  back and nothing else is asked.
+  back and nothing else is asked. Its yes holds for that project alone: when the task is in another one by the time this
+  window is answered, that one is asked about, and the answer about the steps is kept.
 
 ### System Node Routing (Inbox / Archive View)
 
@@ -3016,7 +3036,8 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   instead of a snapshot refetch. An answer with HTTP status 408, 502, 503 or
   504 counts as no answer, since the request may have reached the database.
   A write that waits behind an earlier write to the same record (for a deadline that
-  pulls others along, Phase 66, every record it names and a named step's task; for a Favorite, from
+  pulls others along, Phase 66, every record it names and a named step's task; for a change of a step, its task;
+  for a save that moves its parent's deadline too, that parent; for a Favorite, from
   Phase 70, the account's other Favorite writes, and a trash or an archive that takes a Favorite along waits with them; for an Inbox
   command the same Scratch; for Empty Trash, the Trash cleanup and account
   preparation the account) and is still unsent `2 × REQUEST_TIMEOUT_MS` after

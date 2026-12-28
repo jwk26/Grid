@@ -748,6 +748,17 @@ and `internal.lock_purge()`; `internal.lock_bit_and_node()` waits on.
 | Phase 69 mi-1 (a), mi-3, mi-5, mi-6 | 8 |
 | Phase 69 mi-1 (b), mi-2 | 9 |
 
+Added 2026-12-28 (the Phase 68 close). Closed there: Phase 60 mi-33 and mi-39, Phase 64 mi-7 and
+mi-8, Phase 65 mi-1 and mi-4, Phase 66 mi-3, Phase 67 mi-21 and the gap after a cut name, and the
+task window's or the path's part of Phase 57 mi-4 and mi-9, Phase 60 mi-24 and Phase 67 mi-18 and mi-20.
+
+| Row | Phase |
+|---|---|
+| Phase 68 MI-1 | 7 (the Calendar) and 10 (the Ideas page) |
+| The place of a step dated by a drop on the Calendar (Phase 68 mi-2) | 7 |
+| Phase 68 MI-5 | 8 and 9 |
+| Phase 68 mi-11 | the phase that next works in `snapshot-store.ts` |
+
 Bundle 6 (2026-12-27): the rows of phase 6, by the phase that takes each.
 
 | Row | Phase |
@@ -763,7 +774,7 @@ Bundle 6 (2026-12-27): the rows of phase 6, by the phase that takes each.
 | 1 | decided (user, 2026-12-14): N4 the language is a device preference, Korean first; its switch lives in the account dialog (drawn in phase 11), with a development switch in the catalog until then; N5 `griddo` stays the id of "Grid", Ink is `ink`, the other three keep their ids; (A)–(F) of the canonical draft (DECISION "Visual stage bundle 1"). Open for Phase 57's token task: Default's scattered values (`DP-VIS-01`; token inventory "Conflicts" 9–15, 20) |
 | 3 | decided (user, 2026-12-24): the Bit span interim rule (§3.3); N10, the default icon's stored value is `Cells` |
 | 4 | decided (user, 2026-12-24): DECISION "Visual stage bundle 4"; Phase 55 mi-3 has nothing left to word. The 2×2 default glyph, a project's edit window, a full parent, the lines for a refusal, the questions before text is lost and the moved toast are chosen too, on rendered proposals (user, 2026-12-24; same entry). Set at their stage (user, 2026-12-25; Phase 65 ledger): the placeholders, the accessible names, the deadline question's words for a project, the line over the limit when saving, the reason when a project's Grid is full and the refusal of an edit whose new parent went away |
-| 5 | decided (user, 2026-12-25): DECISION "Visual stage bundle 5"; N9 stays stored and leaves the screen. Open, set at their stage in Phase 68: the words of the question about a step's date (a draft stands in the proposals' `CHOICES.md`), the line for a step's date that passes the project's deadline too, the names of the new buttons for assistive technology. Set at their stage in Phase 67: the words of the two move questions, of the spoken steps and of a move below the deepest level. The guest limits grow to 110 projects and 320 tasks with the archived demo project (user, 2026-12-26) |
+| 5 | decided (user, 2026-12-25): DECISION "Visual stage bundle 5"; N9 stays stored and leaves the screen. Set at their stage in Phase 68 (user, 2026-12-27): the words of the question about a step's date (할일창-70), the line for a step's date that passes the project's deadline too (할일창-69 and 71), the names of the new buttons for assistive technology (할일창-66 to 68). Set at their stage in Phase 67: the words of the two move questions, of the spoken steps and of a move below the deepest level. The guest limits grow to 110 projects and 320 tasks with the archived demo project (user, 2026-12-26) |
 | 6 | decided (user, 2026-12-25 to 2026-12-27): DECISION "Visual stage bundle 6". A project just placed from the Ideas page and then made a Favorite loses the Undo of that placement (Phases 55–56 flow review, A4): kept, without a word. Open, set at their stage in Phase 70: the names of the badge, the Calendar's mark, the account's marks and the drawer for assistive technology, the spoken words of a Favorite's move, the line of the chooser when nothing is left to choose |
 | 7 | ~~N7 Calendar Node route and role name~~ (none: user, 2026-12-26); N3 where "완료 보기" is remembered; whether a cleared deadline that was later than its project's can be put back by 되돌리기: `update_bit()` and `update_chunk()` refuse it (found at the Calendar's preparation, by reading) |
 | 8 | N6 reading-view address; N13 existing archived Bits (until then one goes to Trash with its project and is deleted with it after 30 days: weigh it there); a restore from the Archive with an unknown outcome, which shows the failure toast even when it went through, as the Trash screen's in row 9; where the suggestion toast remembers it was shown; the copy row 아카이브-21 ("메뉴에서 아카이브를 선택해 주세요") against the menu row it points to, 아카이브로 이동 since Phase 60 (메뉴-68, user 2026-12-23) |
@@ -893,3 +904,4 @@ Bundle 6 (2026-12-27): the rows of phase 6, by the phase that takes each.
 - 2026-12-27 — bundle 6 plan: Phase 70, Tasks 323–329, 332 and 333, and Phase 71, Tasks 330 and 331; flow review
   two passes, Gap 0 (`docs/reviews/phase-70-71-flow-review.md`). It stays on its branch until Phase 68 has closed and it
   has been matched with it (execution plan, "Before this plan is merged").
+- 2026-12-28 — Phase 68 closed. No scene moved. Its deferred rows are in §6.

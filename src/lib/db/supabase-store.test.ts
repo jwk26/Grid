@@ -217,12 +217,6 @@ describe("snapshot store reads over the fixture", () => {
     expect(new Set(all.map((hit) => hit.type))).toEqual(new Set(["node", "bit", "chunk", "scratch"]));
   });
 
-  it("child deadline conflicts", async () => {
-    expect(ids(await supabase.getChildDeadlineConflicts(PROJ_A, T0 + DAY + 1, false))).toEqual(ns(40, 42, 95));
-    expect(ids(await supabase.getChildDeadlineConflicts(PROJ_A, T0 + 4 * DAY, true))).toEqual(ns(40));
-    expect(ids(await supabase.getChildDeadlineConflicts(CHILD, T0, false))).toEqual(ns(12));
-  });
-
   it("Scratch archive eligibility", async () => {
     const eligibility = (scratch: string | null, eligible: boolean, consumed = 0, unconsumed = 0, staged = 0) => ({
       eligible,

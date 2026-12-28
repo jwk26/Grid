@@ -2516,6 +2516,217 @@
     font-weight: var(--body-weight);
   }
 
+  /* ── The pulling window (Task 317) ── a list of checks, each level joined to the check of the row above. */
+  [data-slot="pull-title"] {
+    width: 100%;
+    /* The `×` stands beside it. */
+    padding-right: var(--pull-tile-size);
+  }
+
+  /* The date it is about, underlined in lime. */
+  [data-slot="pull-title"] mark {
+    padding: var(--pull-mark-padding);
+    background: linear-gradient(transparent 56%, hsl(var(--selection-bg)) 56% 94%, transparent 94%);
+    color: currentColor;
+  }
+
+  [data-slot="pull-late"] {
+    width: 100%;
+  }
+
+  [data-slot="pull-late"] strong {
+    color: hsl(var(--foreground));
+    font-weight: var(--seg-weight);
+  }
+
+  [data-slot="pull-list"] {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    /* In a low window the heading and the buttons stay in view. */
+    max-height: min(var(--pull-list-height), calc(100dvh - var(--pull-around)));
+    overflow: hidden;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--field-radius);
+  }
+
+  [data-slot="pull-list"] [data-slot="scroll-viewport"] {
+    padding: var(--pull-list-padding);
+    outline: none;
+    overscroll-behavior: contain;
+  }
+
+  :is([data-slot="pull-row"], [data-slot="pull-all"]) {
+    display: flex;
+    align-items: center;
+    gap: var(--pull-gap);
+    width: 100%;
+    height: var(--pull-row-height);
+    padding: 0 var(--pull-row-padding);
+    color: hsl(var(--foreground));
+    font-size: var(--pull-row-size);
+    font-weight: var(--body-weight);
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    scroll-margin-block: var(--cue-height);
+  }
+
+  [data-slot="pull-row"]:not([data-divided]) {
+    border-radius: var(--pull-tile-radius);
+  }
+
+  [data-slot="pull-all"] {
+    flex: none;
+    height: var(--pull-project-height);
+    padding: 0 calc(var(--pull-row-padding) + var(--pull-list-padding));
+    border-bottom: 1px solid hsl(var(--border));
+    font-weight: var(--seg-weight);
+  }
+
+  [data-slot="pull-row"][data-kind="project"] {
+    height: var(--pull-project-height);
+    font-size: var(--pull-project-size);
+    font-weight: var(--confirm-title-weight);
+  }
+
+  [data-slot="pull-row"][data-kind="step"] {
+    height: var(--pull-step-height);
+    font-size: var(--pull-step-size);
+  }
+
+  /* The tasks above, the projects below. */
+  [data-slot="pull-row"][data-divided] {
+    height: calc(var(--pull-project-height) + var(--pull-gap));
+    margin-top: var(--pull-list-padding);
+    padding-top: var(--pull-gap);
+    border-top: 1px solid hsl(var(--border));
+  }
+
+  :is([data-slot="pull-row"], [data-slot="pull-all"]):hover {
+    background-color: hsl(var(--well-bg) / 0.6);
+  }
+
+  :is([data-slot="pull-row"], [data-slot="pull-all"]):focus-visible {
+    outline: var(--focus-ring-width) solid hsl(var(--ring));
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  [data-slot="pull-row"]:disabled {
+    background: none;
+    cursor: default;
+  }
+
+  [data-slot="pull-row"]:disabled > :not([data-slot="pull-line"]) {
+    opacity: var(--pull-stays-opacity);
+  }
+
+  :is([data-slot="pull-row"], [data-slot="pull-all"]) > [data-part="check"] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--pull-check-size);
+    height: var(--pull-check-size);
+    border: 1px solid hsl(var(--border-strong));
+    border-radius: var(--pull-check-radius);
+    background-color: hsl(var(--background));
+  }
+
+  :is([data-slot="pull-row"], [data-slot="pull-all"]) > [data-part="check"][data-checked] {
+    background-color: hsl(var(--selection-bg));
+  }
+
+  :is([data-slot="pull-row"], [data-slot="pull-all"]) > [data-part="check"] > svg {
+    width: var(--pull-check-icon-size);
+    height: var(--pull-check-icon-size);
+    stroke-width: 3.2;
+  }
+
+  :is([data-slot="pull-row"], [data-slot="pull-all"]) > [data-part="check"]:not([data-checked]) > svg {
+    visibility: hidden;
+  }
+
+  /* From the middle of the check above to the check of the row. */
+  [data-slot="pull-line"] {
+    position: relative;
+    flex: none;
+    align-self: stretch;
+    width: var(--pull-check-size);
+  }
+
+  [data-slot="pull-line"]:is([data-line="pass"], [data-line="branch"])::before,
+  [data-slot="pull-line"]:is([data-line="end"], [data-line="branch"])::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(50% - 0.5px);
+    border: 0 solid hsl(var(--input));
+  }
+
+  [data-slot="pull-line"]:is([data-line="pass"], [data-line="branch"])::before {
+    bottom: 0;
+    border-left-width: 1px;
+  }
+
+  [data-slot="pull-line"]:is([data-line="end"], [data-line="branch"])::after {
+    bottom: 50%;
+    width: calc(50% + var(--pull-gap) - 2px);
+    border-width: 0 0 1px 1px;
+    border-bottom-left-radius: 5px;
+  }
+
+  [data-slot="pull-tile"] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--pull-tile-size);
+    height: var(--pull-tile-size);
+    border: 1px solid hsl(var(--border-strong));
+    border-radius: var(--pull-tile-radius);
+    background-color: color-mix(in oklab, var(--project-color) var(--node-color-share), hsl(var(--background)));
+  }
+
+  [data-slot="pull-tile"] svg {
+    width: var(--pull-tile-icon-size);
+    height: var(--pull-tile-icon-size);
+  }
+
+  [data-slot="pull-name"] {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot="pull-dates"] {
+    flex: none;
+    color: hsl(var(--body-fg));
+    font-size: var(--pull-date-size);
+    font-weight: var(--body-weight);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot="pull-dates"] > s {
+    color: hsl(var(--past-value));
+  }
+
+  [data-slot="pull-dates"] > strong {
+    color: hsl(var(--foreground));
+    font-weight: var(--seg-weight);
+  }
+
+  /* The name stands out from what the button says. */
+  [data-part="button"][data-slot="pull-alone"] {
+    min-width: 0;
+    font-weight: var(--body-weight);
+  }
+
+  [data-slot="pull-alone"] [data-slot="title-cut"] {
+    max-width: var(--pull-name-width);
+    font-weight: var(--confirm-title-weight);
+  }
+
   [data-part="tag"] {
     display: inline-flex;
     flex: none;
