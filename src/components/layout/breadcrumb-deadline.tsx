@@ -156,7 +156,7 @@ export function BreadcrumbDeadline({
     const focused = document.activeElement;
     opener.current = isFocusFree() || focused?.closest('[data-slot="popover-content"]') ? null : focused;
     setIsOpen(false);
-    setAsked({ due: { deadline, deadlineAllDay }, isTyped, request: { title, before: found.before, due: { deadline, deadlineAllDay }, rows: found.rows } });
+    setAsked({ due: { deadline, deadlineAllDay }, isTyped, request: { kind: "project", title, before: found.before, due: { deadline, deadlineAllDay }, rows: found.rows } });
   }
 
   function handleChange(due: Due, isTyping?: boolean) {

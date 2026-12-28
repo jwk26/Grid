@@ -168,7 +168,8 @@ describe("a step's date later than its task's deadline", () => {
   it("is asked about first, by its own words, and saves both in one call", async () => {
     has([step("a", null)]);
     await ask();
-    expect(screen.getByRole("alertdialog")).toHaveTextContent("A의 날짜가 할 일보다 늦어요.");
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("단계 'A'의 날짜가 할 일 '할 일'의 마감일보다 늦어요.");
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("할 일 '할 일'의 마감일도 함께 조정할까요?");
     expect(saved()).toEqual([]);
     await press("함께 조정");
     await settle();
@@ -705,7 +706,7 @@ describe("dates on their way together", () => {
     await choose(week);
     actions.readParents.mockResolvedValueOnce({ task: { ...account().task, deadline: at(0) }, project: account().project });
     await act(async () => refuse(conflict("bits")));
-    expect(screen.getByRole("alertdialog")).toHaveTextContent("B의 날짜가");
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("단계 'B'의 날짜가");
     expect(toasts.showToast).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackDeadline, "A");
   });
 

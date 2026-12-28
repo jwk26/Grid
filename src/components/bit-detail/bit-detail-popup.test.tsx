@@ -1053,7 +1053,7 @@ describe("BitDetailPopup", () => {
     render(<BitDetailPopup />);
     chooseDay("April 13");
     await act(async () => {});
-    expect(screen.getByRole("alertdialog")).toHaveTextContent("이사의 마감일도 함께 조정할까요?");
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("상위 프로젝트 '이사'의 마감일도 함께 조정할까요?");
     expect(updateBitMock).not.toHaveBeenCalled();
     const pressed = screen.getByRole("button", { name: "함께 조정" });
     await act(async () => void fireEvent.click(pressed));

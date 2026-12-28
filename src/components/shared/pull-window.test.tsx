@@ -10,7 +10,7 @@ const row = (id: string, above: string | null, depth: number, over: Partial<Pull
   id, title: id, table: "bits", look: null, depth, above, parentId: "p", from: at(22), to: at(16), ...over,
 });
 const ROWS = [row("a", null, 0), row("a1", "a", 1, { table: "chunks" }), row("S", null, 0, { table: "nodes", look: { icon: "Box", color: "" } }), row("s1", "S", 1), row("s2", "s1", 2, { table: "chunks" })];
-const request = (rows = ROWS): PullRequest => ({ title: "이사", before: at(27), due: at(16), rows });
+const request = (rows = ROWS): PullRequest => ({ kind: "project", title: "이사", before: at(27), due: at(16), rows });
 const answers = { onTogether: vi.fn(), onAlone: vi.fn(), onGiveUp: vi.fn() };
 const page = (asked: PullRequest | null) => <RedrawnScreen><PullWindow {...answers} request={asked} /></RedrawnScreen>;
 const box = (name: string | RegExp) => screen.getByRole("checkbox", { name });

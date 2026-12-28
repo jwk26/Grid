@@ -60,7 +60,7 @@ describe("showCreatedToast", () => {
   it.each(["/calendar/weekly", "/trash", "/", "/grid/g2"])("names the other Grid from %s, with a button and no line", (path) => {
     at(path);
     raise(task);
-    expect(text()).toBe("'우유 사기'를 장보기에 만들었어요");
+    expect(text()).toBe("'우유 사기'를 '장보기'에 만들었어요");
     expect(raised()[0]).toMatchObject({ language: "ko", hasTimer: false, action: { label: "열기" } });
     expect(toast.showToastIn).not.toHaveBeenCalled();
   });
@@ -159,10 +159,10 @@ describe("showIdeaToast", () => {
 
 describe("showMovedToast", () => {
   it.each([
-    ["우유", "여행", "'우유'를 여행으로 옮겼어요"],
-    ["책", "이사", "'책'을 이사로 옮겼어요"],
-    ["책", "서울", "'책'을 서울로 옮겼어요"],
-    ["Milk", "Trip", "'Milk'을(를) Trip(으)로 옮겼어요"],
+    ["우유", "여행", "'우유'를 '여행'으로 옮겼어요"],
+    ["책", "이사", "'책'을 '이사'로 옮겼어요"],
+    ["책", "서울", "'책'을 '서울'로 옮겼어요"],
+    ["Milk", "Trip", "'Milk'을(를) 'Trip'(으)로 옮겼어요"],
   ])("names %s and %s, each with its particle, and offers 열기", (title, place, said) => {
     showMovedToast({ title, parentId: "elsewhere", place }, vi.fn(() => "performed" as const));
     expect(text()).toBe(said);
@@ -171,6 +171,6 @@ describe("showMovedToast", () => {
   it("speaks English", () => {
     useLocaleStore.setState({ language: "en" });
     showMovedToast({ title: "Milk", parentId: "elsewhere", place: "Trip" }, vi.fn(() => "performed" as const));
-    expect(text()).toBe("Moved 'Milk' to Trip");
+    expect(text()).toBe("Moved 'Milk' to 'Trip'");
   });
 });

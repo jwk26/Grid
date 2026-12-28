@@ -51,7 +51,7 @@ const SAME_DAY: LiveRows = { nodes: [], bits: [bit("net", "move", "인터넷 설
 const ask = (rows: LiveRows, over: Partial<{ item: Parameters<typeof listPull>[0]; title: string; due: At }> = {}): PullRequest => {
   const { item = { table: "nodes", id: "move" }, title = "이사", due = at(16) } = over;
   const before = at(27);
-  return { title, before, due, rows: listPull(item, { before, due, rows }) };
+  return { kind: item.table === "nodes" ? "project" : "task", title, before, due, rows: listPull(item, { before, due, rows }) };
 };
 const SPECIMENS = {
   few: ask(FEW),

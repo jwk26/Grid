@@ -107,11 +107,12 @@ describe("trashToastRows (Phase 60, Task 286)", () => {
 describe("moveToastRows (Phase 67, Task 313)", () => {
   it("names the card, and the place where that is the reason, in both languages", () => {
     const [ko, en] = [moveToastRows("ko"), moveToastRows("en")];
-    expect(ko.full.single("보고서", "캠핑")).toBe("'보고서'를 옮기지 못했어요. 캠핑에 빈 칸이 없어요.");
+    expect(ko.full.single("보고서", "캠핑")).toBe("'보고서'를 옮기지 못했어요. '캠핑'에 빈 칸이 없어요.");
+    expect(ko.full.single("보고서", null)).toBe("'보고서'를 옮기지 못했어요. 홈에 빈 칸이 없어요.");
     expect(ko.itself.single("캠핑", "장보기")).toBe("'캠핑'을 옮기지 못했어요. 자기 안으로는 옮길 수 없어요.");
     expect(ko.deep.single("캠핑", "장보기")).toBe("'캠핑'을 옮기지 못했어요. 이미 가장 깊은 층이에요.");
     expect(ko.tall.single("콘텐츠", "디자인")).toBe("'콘텐츠'를 옮기지 못했어요. 하위 프로젝트가 있어 더 깊이 넣을 수 없어요.");
-    expect(en.full.single("Report", "Home")).toBe("Couldn't move 'Report'. There are no empty cells in Home.");
+    expect(en.full.single("Report", null)).toBe("Couldn't move 'Report'. There are no empty cells in Home.");
     expect(new Set(Object.values(ko).map(({ key }) => key)).size).toBe(4);
   });
 });
@@ -144,10 +145,10 @@ describe("createToastRows", () => {
   const en = createToastRows("en");
 
   it("puts the item and its place each in its own slot, the particle after the item", () => {
-    expect(ko.createdIn.single("우유 사기", "장보기")).toBe("'우유 사기'를 장보기에 만들었어요");
-    expect(ko.createdIn.single("Milk", "홈")).toBe("'Milk'을(를) 홈에 만들었어요");
-    expect(en.createdIn.single("Milk", "Shopping")).toBe("Created 'Milk' in Shopping");
-    expect(ko.createdIn.single("{이름}", "장보기")).toBe("'{이름}'을(를) 장보기에 만들었어요");
+    expect(ko.createdIn.single("우유 사기", "장보기")).toBe("'우유 사기'를 '장보기'에 만들었어요");
+    expect(ko.createdIn.single("Milk", null)).toBe("'Milk'을(를) 홈에 만들었어요");
+    expect(en.createdIn.single("Milk", "Shopping")).toBe("Created 'Milk' in 'Shopping'");
+    expect(ko.createdIn.single("{이름}", "장보기")).toBe("'{이름}'을(를) '장보기'에 만들었어요");
   });
 
   it("names the kind whose limit was reached", () => {

@@ -103,8 +103,8 @@ describe("a date chosen beside the path", () => {
     await openChip();
     await choose(/^Tomorrow/);
     expect(server.requests).toHaveLength(0);
-    expect(question()).toHaveTextContent("이사 마감일이");
-    expect(question()).toHaveTextContent("마감일보다 늦은 우편물 외 2개가 있어요.");
+    expect(question()).toHaveTextContent("프로젝트 '이사'의 마감일이");
+    expect(question()).toHaveTextContent("마감일보다 늦은 '우편물' 외 2개가 있어요.");
     expect(rows().map((row) => row.textContent?.split(" ")[0])).toEqual(["우편물", "주소", "짐"]);
     expect(button("함께 조정")).toHaveFocus();
     expect(document.querySelector('[data-slot="deadline-pill"]')).toBeNull();
@@ -135,7 +135,7 @@ describe("a date chosen beside the path", () => {
 
   it("moves the project alone, and nothing after `×` or `Esc`, with the focus on the chip", async () => {
     await show();
-    for (const [answer, count] of [["마감일 바꾸기 그만두기", 0], ["Escape", 0], ["이사만 조정", 1]] as const) {
+    for (const [answer, count] of [["마감일 바꾸기 그만두기", 0], ["Escape", 0], ["'이사'만 조정", 1]] as const) {
       await openChip();
       await choose(/^Tomorrow/);
       await wait(510);

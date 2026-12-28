@@ -190,7 +190,7 @@
   --new-top: 6px; --new-left: 6px; --new-height: 16px; --task-new-left: 11px; --new-gap: 3px; --new-dot-size: 4px; --new-weight: 800; --new-padding-word: 0 6px 0 5px;
   /* Beside a project's mark, in the room that 마감지남 leaves it. */
   --new-beside-size: 8.5px; --new-beside-height: 14px; --new-beside-padding: 0 4px; --new-beside-gap: 2px; --new-beside-right: 4px;
-  --new-beside-dot-size: 3px; --new-beside-dot: block; --new-beside-word: inline;
+  --new-beside-dot-size: 3px; --new-beside-dot: block; --new-beside-word: inline; --new-under-more: 1;
   /* The project cards of the Ideas page's maps, which stand in no cell */
   --grid-node-size: 6.15rem;
   --grid-node-icon-size: 2rem;
@@ -859,6 +859,7 @@
 
 @container grid-cell (width < 74px) {
   .grid-cell-container > * {
+    --new-under-more: 0; /* without a mark too, the `…` reaches NEW */
     --new-beside-height: 12px;
     --new-beside-dot: block; --new-beside-dot-size: 4px; --new-beside-word: none;
   }

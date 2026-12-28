@@ -439,13 +439,15 @@ export function trashToastRows(language: Language) {
 // What refuses a move on a Grid (Phase 67, Task 313): the card goes back, and nothing is asked.
 interface MoveToastCopy {
   full: string;
+  fullHome: string;
   itself: string;
   deep: string;
   tall: string;
 }
 
 export const MOVE_TOAST_COPY = defineCopy<MoveToastCopy>({
-  full: { ko: "'{이름}'을(를) 옮기지 못했어요. {곳}에 빈 칸이 없어요.", en: "Couldn't move '{name}'. There are no empty cells in {place}." },
+  full: { ko: "'{이름}'을(를) 옮기지 못했어요. '{곳}'에 빈 칸이 없어요.", en: "Couldn't move '{name}'. There are no empty cells in '{place}'." },
+  fullHome: { ko: "'{이름}'을(를) 옮기지 못했어요. 홈에 빈 칸이 없어요.", en: "Couldn't move '{name}'. There are no empty cells in Home." },
   itself: { ko: "'{이름}'을(를) 옮기지 못했어요. 자기 안으로는 옮길 수 없어요.", en: "Couldn't move '{name}' into itself." },
   deep: { ko: "'{이름}'을(를) 옮기지 못했어요. 이미 가장 깊은 층이에요.", en: "Couldn't move '{name}'. Already at the deepest level." },
   /** A project in Trash or in the Archive counts, so it says only that something is inside. */
@@ -458,25 +460,27 @@ export const MOVE_TOAST_COPY = defineCopy<MoveToastCopy>({
 /** The copy table's row of each key (`copy-table.test.ts`). */
 export const MOVE_TOAST_ROWS: Readonly<Record<string, keyof MoveToastCopy>> = {
   "알림-18": "full",
+  "알림-29": "fullHome",
   "알림-19": "itself",
   "알림-20": "deep",
   "알림-21": "tall",
 };
 
-/** The toasts of a refused move in one language, by the reason (`dropAnswer`). `place`: the project's title, or Home. */
+/** The toasts of a refused move in one language, by the reason (`dropAnswer`). `place`: the project's title, `null` for Home. */
 export function moveToastRows(language: Language) {
   const copy = pickCopy(MOVE_TOAST_COPY, language);
-  const row = (key: string, text: string) => ({
+  const row = (key: string, text: string, homeText = text) => ({
     key,
     tone: "failure" as const,
-    single: (title: string, place: string) => fillName(text, title, { 곳: place, place }),
+    single: (title: string, place: string | null) =>
+      place === null ? fillName(homeText, title) : fillName(text, title, { 곳: place, place }),
   });
   return {
-    full: row("move-full", copy.full),
+    full: row("move-full", copy.full, copy.fullHome),
     itself: row("move-into-itself", copy.itself),
     deep: row("move-too-deep", copy.deep),
     tall: row("move-too-tall", copy.tall),
-  } satisfies Record<string, ToastRow<[string, string]>>;
+  } satisfies Record<string, ToastRow<[string, string | null]>>;
 }
 
 interface PromoteToastCopy {
@@ -503,6 +507,7 @@ export function promoteFailedRow(language: Language) {
 export interface CreateToastCopy {
   created: string;
   createdIn: string;
+  createdHome: string;
   movedTo: string;
   ideaAdded: string;
   viewIdea: string;
@@ -518,8 +523,9 @@ export interface CreateToastCopy {
 
 export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
   created: { ko: "'{이름}'을(를) 만들었어요", en: "Created '{name}'" },
-  createdIn: { ko: "'{이름}'을(를) {이름}에 만들었어요", en: "Created '{name}' in {name}" },
-  movedTo: { ko: "'{이름}'을(를) {이름}(으)로 옮겼어요", en: "Moved '{name}' to {name}" },
+  createdIn: { ko: "'{이름}'을(를) '{이름}'에 만들었어요", en: "Created '{name}' in '{name}'" },
+  createdHome: { ko: "'{이름}'을(를) 홈에 만들었어요", en: "Created '{name}' in Home" },
+  movedTo: { ko: "'{이름}'을(를) '{이름}'(으)로 옮겼어요", en: "Moved '{name}' to '{name}'" },
   ideaAdded: { ko: "'{이름}'을(를) 아이디어에 적었어요", en: "Added '{name}' to Ideas" },
   viewIdea: { ko: "보기", en: "View" },
   failed: { ko: "'{이름}'을(를) 만들지 못했어요.", en: "Couldn't create '{name}'." },
@@ -554,6 +560,7 @@ export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
 export const CREATE_TOAST_ROWS: Readonly<Record<string, keyof CreateToastCopy>> = {
   "알림-6": "created",
   "알림-7": "createdIn",
+  "알림-28": "createdHome",
   "알림-17": "movedTo",
   "런처-8": "ideaAdded",
   "런처-9": "viewIdea",
@@ -573,12 +580,12 @@ export function createToastRows(language: Language) {
   return {
     /** The item is in the Grid on screen: a repeat shows the newest name. */
     created: { key: "created", tone: "success", single: (title: string) => fillName(copy.created, title) },
-    /** `place`: the title of the Node whose Grid holds it, or Home. */
+    /** `place`: the title of the Node whose Grid holds it, `null` for Home. */
     createdIn: {
       key: "created-in",
       tone: "success",
-      single: (title: string, place: string) =>
-        fill(settleParticle(copy.createdIn, title), { 이름: [title, place], name: [title, place] }),
+      single: (title: string, place: string | null) =>
+        place === null ? fillName(copy.createdHome, title) : fill(settleParticle(copy.createdIn, title), { 이름: [title, place], name: [title, place] }),
     },
     /** A task that its edit window moved. */
     movedTo: {

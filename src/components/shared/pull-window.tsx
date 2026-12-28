@@ -17,10 +17,11 @@ import { swallowSecondPress } from "@/lib/press";
 import type { Due } from "@/lib/utils/deadline-question";
 import { projectColorNumber } from "@/lib/utils/project-color";
 import { isPulled, type PullRow } from "@/lib/utils/pull-deadlines";
-import { headingWords, lateWords, rowDates } from "@/lib/utils/pull-words";
+import { headingWords, lateWords, rowDates, type PullKind } from "@/lib/utils/pull-words";
 
 /** One question. A new object is a new one, with everything checked. */
 export type PullRequest = {
+  kind: PullKind;
   title: string;
   before: Due;
   due: PullRow["from"];
@@ -67,7 +68,7 @@ function linesOf(rows: readonly PullRow[], at: number): ("pass" | "end" | "branc
 }
 
 function PullQuestion({ request, togetherRef, onTogether, onAlone, onGiveUp }: PullAnswers & { request: PullRequest; togetherRef: RefObject<HTMLButtonElement | null> }) {
-  const { title, before, due, rows } = request;
+  const { kind, title, before, due, rows } = request;
   const language = useScreenLanguage();
   const now = useNow([]);
   const copy = pickCopy(PULL_WINDOW_COPY, language);
@@ -112,7 +113,7 @@ function PullQuestion({ request, togetherRef, onTogether, onAlone, onGiveUp }: P
     if (!isNone && !event.repeat) onTogether(pulled);
   }
 
-  const heading = headingWords({ before, due, rows, now, language });
+  const heading = headingWords({ kind, before, due, rows, now, language });
   const firstProject = rows.findIndex(({ depth, table }) => depth === 0 && table === "nodes");
   return (
     <>
@@ -191,7 +192,7 @@ function PullQuestion({ request, togetherRef, onTogether, onAlone, onGiveUp }: P
       <AlertDialogFooter>
         <Button data-slot="pull-alone" onClick={answering(onAlone)} variant="normal">
           <span>
-            <NamesInText names={[title]} text={copy.alone} />
+            <NamesInText names={[title]} text={kind === "untitled" ? copy.untitledAlone : copy.alone} />
           </span>
         </Button>
         <Button ref={togetherRef} disabled={isNone} onClick={answering(() => onTogether(pulled))}>

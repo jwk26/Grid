@@ -17,7 +17,9 @@ export interface MoveCopy {
   overNothing: string;
   dropped: string;
   back: string;
-  askTitle: string;
+  askTask: string;
+  askProject: string;
+  askHome: string;
 }
 
 export const MOVE_COPY = defineCopy<MoveCopy>({
@@ -36,7 +38,10 @@ export const MOVE_COPY = defineCopy<MoveCopy>({
   dropped: { ko: "'{이름}', {r}행 {c}열에 놓았어요", en: "'{name}' dropped at row {r}, column {c}" },
   back: { ko: "'{이름}', {r}행 {c}열로 돌아왔어요", en: "'{name}' is back at row {r}, column {c}" },
   /** Both names have slots of their own, the item first; a long one is cut. */
-  askTitle: { ko: "'{이름}'을(를) {이름}(으)로 옮길까요?", en: "Move '{name}' to {name}?" },
+  askTask: { ko: "할 일 '{이름}'을(를) 프로젝트 '{이름}'(으)로 옮길까요?", en: "Move the task '{name}' to the project '{name}'?" },
+  askProject: { ko: "프로젝트 '{이름}'을(를) 프로젝트 '{이름}'(으)로 옮길까요?", en: "Move the project '{name}' to the project '{name}'?" },
+  /** Only a project can lie on Home. */
+  askHome: { ko: "프로젝트 '{이름}'을(를) 홈으로 옮길까요?", en: "Move the project '{name}' to Home?" },
 });
 
 /** The copy table's row of each key (`copy-table.test.ts`). */
@@ -52,5 +57,7 @@ export const MOVE_ROWS: Readonly<Record<string, keyof MoveCopy>> = {
   "Grid-41": "overNothing",
   "Grid-42": "dropped",
   "Grid-43": "back",
-  "Grid-44": "askTitle",
+  "Grid-44": "askTask",
+  "Grid-45": "askProject",
+  "Grid-46": "askHome",
 };

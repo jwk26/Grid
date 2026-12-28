@@ -15,9 +15,7 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { readDropFacts } from "@/hooks/use-drop-answer";
-import { COMMON_COPY } from "@/lib/copy/common";
 import { moveToastRows, toastCopy } from "@/lib/copy/feedback";
-import { pickCopy } from "@/lib/copy/resource";
 import { getConnectionMonitor } from "@/lib/db/connection";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { showToast, showToastIn } from "@/lib/feedback/toast";
@@ -1097,7 +1095,7 @@ export function useDnd(): {
   /** The card goes back and a toast says why. */
   function tellRefusal(reason: DropRefusal, title: string, into: DropPlace) {
     const { language } = useLocaleStore.getState();
-    showToastIn(language, moveToastRows(language)[reason], title, into.title ?? pickCopy(COMMON_COPY, language).home);
+    showToastIn(language, moveToastRows(language)[reason], title, into.title);
   }
 
   // A refused write was reported by the store; this handler has nothing more to show.

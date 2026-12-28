@@ -442,7 +442,7 @@ export function BitDetailPopup() {
     const rows = pulled === undefined ? listPull({ table: "bits", id: target.id }, { before, due, rows: { nodes: [], bits: [], chunks: now ?? chunks } }) : [];
     if (rows.length === 0 || due.deadline === null) return void saveDue(choice, agreement);
     setMenuOpen(false);
-    setPullAsked({ choice, agreement, request: { title: target.title, before, due: { deadline: due.deadline, deadlineAllDay: due.deadlineAllDay }, rows } });
+    setPullAsked({ choice, agreement, request: { kind: "task", title: target.title, before, due: { deadline: due.deadline, deadlineAllDay: due.deadlineAllDay }, rows } });
   }
 
   /** Each question goes as it is answered. */

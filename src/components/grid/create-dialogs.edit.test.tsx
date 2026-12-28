@@ -354,7 +354,7 @@ describe("the parent's deadline", () => {
     await editProject(day(16));
     await pick("오늘");
     expect(question()).toHaveAttribute("data-kind", "pull");
-    await answer("사이트만 조정");
+    await answer("'사이트'만 조정");
     await press("저장");
     expect(sent()).toEqual([{ kind: "node", id: "site", changes: { deadline: day(14).deadline, deadlineAllDay: true }, agreement: null, pull: { due: day(14), rows: [] } }]);
   });

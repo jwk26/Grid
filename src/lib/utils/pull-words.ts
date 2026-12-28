@@ -4,7 +4,7 @@ import { PULL_WINDOW_COPY } from "@/lib/copy/pull-window";
 import { fill, pickCopy } from "@/lib/copy/resource";
 import { formatDay, formatHour, formatTime, renderDateTime } from "@/lib/locale/format-date";
 import type { Language } from "@/lib/locale/language";
-import { particle, settleBareParticle } from "@/lib/locale/particles";
+import { particle, settleParticle } from "@/lib/locale/particles";
 import type { Due } from "@/lib/utils/deadline-question";
 import type { PullRow } from "@/lib/utils/pull-deadlines";
 
@@ -12,10 +12,13 @@ import type { PullRow } from "@/lib/utils/pull-deadlines";
 
 type SetDue = PullRow["from"];
 type Now = number | Date;
+/** `untitled`: its title is empty in the edit window. */
+export type PullKind = "project" | "task" | "untitled";
 
 /** `after` begins with the particle that follows what is read: 16일로, 오후 1시로, 오후 3:30으로. */
-export function headingWords({ before, due, rows, now, language }: { before: Due; due: SetDue; rows: readonly PullRow[]; now: Now; language: Language }) {
-  const [start, end] = pickCopy(PULL_WINDOW_COPY, language).heading.split(/\{(?:날짜|date)\}/);
+export function headingWords({ kind, before, due, rows, now, language }: { kind: PullKind; before: Due; due: SetDue; rows: readonly PullRow[]; now: Now; language: Language }) {
+  const copy = pickCopy(PULL_WINDOW_COPY, language);
+  const [start, end] = { project: copy.projectHeading, task: copy.taskHeading, untitled: copy.untitledHeading }[kind].split(/\{(?:날짜|date)\}/);
   const staysOnDay = (at: number | null) => at !== null && isSameDay(at, due.deadline);
   const needsTime = !due.deadlineAllDay && (staysOnDay(before.deadline) || rows.some(({ from }) => staysOnDay(from.deadline)));
   const day = formatDay(due.deadline, now, language);
@@ -30,7 +33,7 @@ export function headingWords({ before, due, rows, now, language }: { before: Due
 export function lateWords(rows: readonly PullRow[], language: Language): string {
   const copy = pickCopy(PULL_WINDOW_COPY, language);
   if (rows.length > 1) return fill(copy.lateMore, { n: rows.length - 1 });
-  return settleBareParticle(copy.lateOne, rows[0]?.title ?? "", "이/가");
+  return settleParticle(copy.lateOne, rows[0]?.title ?? "");
 }
 
 /** The two dates of a row; one that stays on its day names the times. */

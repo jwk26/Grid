@@ -1306,7 +1306,7 @@ describe("GridRuntime", () => {
       </GridRuntime>,
     );
 
-    const question = screen.getByRole("alertdialog", { name: "'Roadmap'을(를) Q2(으)로 옮길까요?" });
+    const question = screen.getByRole("alertdialog", { name: "프로젝트 'Roadmap'을(를) 프로젝트 'Q2'(으)로 옮길까요?" });
     expect(question).toHaveAttribute("data-width", "grid");
     expect(screen.getByRole("button", { name: "취소" })).toHaveFocus();
 

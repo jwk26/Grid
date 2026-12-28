@@ -68,12 +68,16 @@ export function DeadlineQuestion({ open, kind, title, item, parent, onStay, onEx
   useEffect(() => {
     if (asked !== null) stayRef.current?.focus();
   }, [asked]);
-  // It draws its last values while it fades out (Phase 60 mi-24).
-  const [last, setLast] = useState({ itemName: "", parentName: "", itemDue: "", parentDue: "", newDue: "" });
+  // It draws its last words while it fades out (Phase 60 mi-24).
+  const [last, setLast] = useState({ later: "", ask: "", itemName: "", parentName: "", itemDue: "", parentDue: "", newDue: "" });
   if (open && item !== null && parent !== null) {
     const [itemDue, parentDue] = dueTexts(item, parent, copy, language);
+    const name = title.trim();
+    const later = { node: copy.projectLater, bit: copy.taskLater, step: copy.stepLater }[kind];
     const now = {
-      itemName: title.trim() || (kind === "node" ? copy.untitledProject : copy.untitledTask),
+      later: name ? later : copy.untitledLater,
+      ask: kind === "step" ? copy.askExtendTask : copy.askExtend,
+      itemName: name || (kind === "node" ? copy.untitledProject : copy.untitledTask),
       parentName: parent.title,
       itemDue,
       parentDue,
@@ -98,7 +102,7 @@ export function DeadlineQuestion({ open, kind, title, item, parent, onStay, onEx
           <AlertDialogDescription asChild>
             <div data-part="due-question">
               <p>
-                <NamesInText names={[last.itemName, last.parentName]} text={kind === "step" ? copy.stepLaterThanTask : copy.laterThanParent} />
+                <NamesInText names={[last.itemName, last.parentName]} text={last.later} />
               </p>
               <dl>
                 <div>
@@ -114,7 +118,7 @@ export function DeadlineQuestion({ open, kind, title, item, parent, onStay, onEx
                 </div>
               </dl>
               <p>
-                <NamesInText names={[last.parentName]} text={copy.askExtend} />
+                <NamesInText names={[last.parentName]} text={last.ask} />
               </p>
             </div>
           </AlertDialogDescription>

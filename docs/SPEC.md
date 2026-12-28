@@ -748,7 +748,9 @@ An item that comes back (Undo, Restore) is not new, and a move makes none new: o
 new keeps its NEW inside its Grid. On a new project with a
 deadline NEW stands at the top right and the deadline keeps its corner; a little smaller; in a
 cell too narrow for the word (under 74px, windows of about 1400px) NEW is its dot alone there
-(user, 2026-12-26).
+(user, 2026-12-26). While the `…` shows (pointer, keyboard focus, open menu), a NEW that it would lie
+over is hidden, and its place stays: every NEW beside a deadline, and in a cell under 74px one on a
+project without a deadline too (user, 2026-12-28).
 
 **Small windows** (mockup DECISION "Small windows"). Below 84px of cell width or 90px of
 height the cards take a first smaller form, below 56px or 72px a second one; the text
@@ -1287,7 +1289,7 @@ cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the p
   - Later than the task's deadline, it asks whether to move that too, a time once its window
     closes, and yes saves both in one call, as a drop on the Calendar does; 취소 takes back
     what was chosen. For a task without a deadline it asks nothing. The question is the
-    deadline question's part; it says "{이름}의 날짜가 {이름}보다 늦어요." (할일창-70), since a step has a date and no deadline.
+    deadline question's part; it says "단계 '{이름}'의 날짜가 할 일 '{이름}'의 마감일보다 늦어요." (할일창-70), since a step has a date and no deadline, and asks about the task's (할일창-75).
   - A date that passes the project's deadline too cannot be saved (SCHEMA Hook 2, scenario
     3): nothing is asked and nothing is sent, and a line under the step says why until the
     next choice (할일창-69, on the same day with the time, 할일창-71; user, 2026-12-25 and 2026-12-27). It also goes when a
@@ -1640,8 +1642,8 @@ window.
     parent; the calendar's weeks start on Sunday.
 
 **A deadline later than the parent's** (SCHEMA Hook 2). When a date, a time or a
-parent is chosen, or a time cleared, that makes the item later than its parent, a question names both
-by their titles with their dates, with their times (or 종일) when the day is the same, and asks {이름}의 마감일도 함께 조정할까요?.
+parent is chosen, or a time cleared, that makes the item later than its parent, a question says what both
+are and their titles (user, 2026-12-28), with their dates, with their times (or 종일) when the day is the same, and asks 상위 프로젝트 '{이름}'의 마감일도 함께 조정할까요?
 The project's row shows what comes of it: its date struck through, an arrow and the item's date, on the same day its time alone.
 An item without a title yet is 새 할 일 or 새 프로젝트, and a long title is cut (user, 2026-12-26). 취소, which has the focus, takes
 back what was just chosen; 함께 조정 keeps it. Nothing is written then:
@@ -1744,9 +1746,9 @@ Calendar does not ask until its phase.
   row and then column, and steps in their own order (user, 2026-12-27).
   For a task's own deadline it lists its later steps alone. Left out: what is finished, what is early enough, what has no date, and
   everything inside a sub-project, or a step of a task, that has no deadline itself.
-- **Words.** "{이름} 마감일이 {날짜}로 조정돼요." and under it the first row's title and how many
-  more are later, at every level together: "마감일보다 늦은 {이름} 외 {n}개가 있어요.", alone
-  "마감일보다 늦은 {이름}이(가) 있어요.". No kind is named, here or over the rows: a project has its
+- **Words.** "프로젝트 '{이름}'의 마감일이 {날짜}로 조정돼요.", for a task 할 일 '{이름}'의 …, and under it the first row's title and how many
+  more are later, at every level together: "마감일보다 늦은 '{이름}' 외 {n}개가 있어요.", alone
+  "마감일보다 늦은 '{이름}'이(가) 있어요." (the quotes and the kind in the heading: user, 2026-12-28). No kind is named of what is later, here or over the rows: a project has its
   icon, a step stands under its task, and a line parts the tasks from the sub-projects (user,
   2026-12-26). On the same day the heading names the time too, and its particle follows what
   is read: 16일로, 오후 1시로, 오후 3:30으로.
@@ -1759,7 +1761,7 @@ Calendar does not ask until its phase.
   all day; when that is later than the deadline right above it, that deadline's own time
   (user, 2026-12-25). The steps that are pulled keep their order in the task window (user, 2026-12-27).
 - **Answers.** "함께 조정" has the focus and pulls what is checked; it cannot be pressed
-  when nothing is. "{이름}만 조정" changes the item alone. `×` and `Esc` give up the change
+  when nothing is. "'{이름}'만 조정" changes the item alone. `×` and `Esc` give up the change
   of the date. `Space` changes a row, `Enter` on a row answers 함께 조정, and `Tab` stays in
   the window.
 - **Saving.** One call for the item and everything pulled, shown at once and rolled back
@@ -1767,7 +1769,7 @@ Calendar does not ask until its phase.
   pulled shows once the account was read again. In an edit window the answer is kept until
   저장 and lapses when the date is changed again. When 저장 or `⌘Enter` comes before the
   question could (a time whose small window that press closes), the question comes then:
-  함께 조정 and {이름}만 조정 go on with that save, `×` and `Esc` take the date back and save
+  함께 조정 and '{이름}'만 조정 go on with that save, `×` and `Esc` take the date back and save
   nothing. 저장 also asks about a date that left nothing later inside when it was chosen and does by then; `×` and
   `Esc` bring back the item's own date there. What becomes late after an answer is neither asked about nor moved. An
   answer with something checked is a change of its own, also when another tab
@@ -3162,7 +3164,7 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   | The new item is | Toast | Button |
   |---|---|---|
   | in the Grid on screen | "'{이름}'을(를) 만들었어요" (알림-6) | none: no Undo; it shows although the item is in view (user, 2026-12-24). Move to Trash is in the item's menu |
-  | in another Grid | "'{이름}'을(를) {이름}에 만들었어요" (알림-7) | 열기 (공통-32), which opens the item as a launcher result does |
+  | in another Grid | "'{이름}'을(를) '{이름}'에 만들었어요" (알림-7), in Home "'{이름}'을(를) 홈에 만들었어요" (알림-28) | 열기 (공통-32), which opens the item as a launcher result does |
   | an idea made in the launcher, or from Phase 64 in the idea window | "'{이름}'을(를) 아이디어에 적었어요" (런처-8) | 보기 (런처-9), which opens the Ideas page with it selected |
 
   "On screen" is judged by where the title was typed: from Phase 67 a create made while
@@ -3186,7 +3188,7 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
 - **Moved toast** (from Phase 65): a task that its edit window moved to another
   project leaves the Grid in view, so a toast names it and the project, with 열기
   like the create toast of another Grid and in its look (use 3, a result out of view):
-  "'{이름}'을(를) {이름}(으)로 옮겼어요" (알림-17; user, 2026-12-24).
+  "'{이름}'을(를) '{이름}'(으)로 옮겼어요" (알림-17; user, 2026-12-24, the second quotes 2026-12-28).
 - **Bursts** (F13): one toast per kind. A repeat of the same kind while it is
   visible updates its text to the counted form and restarts its time;
   different kinds stack, at most three. There is no separate grouping window.
@@ -3262,7 +3264,7 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Create whose outcome did not settle (from Phase 61, as above; user, 2026-12-24) | 알림-16 | — (never merged: each keeps its title) |
 | Account limit of a create (from Phase 61, as above) | 상태-42 for a task, 알림-15 for a project: no number, but how to make room, since Trash counts (user, 2026-12-24) | — (until Phase 67 a repeat shows the newest name; then as the row of the rolled-back create) |
 | Offline create attempt (from Phase 61, as above) | 상태-41 | — |
-| Target Grid full (from Phase 67 in the device language; user, 2026-12-26) | 알림-18 | — (from Phase 67 a repeat shows the newest name) |
+| Target Grid full (from Phase 67 in the device language; user, 2026-12-26) | 알림-18, for Home 알림-29 | — (from Phase 67 a repeat shows the newest name) |
 | Move into descendant (from Phase 67 in the device language; user, 2026-12-26) | 알림-19 | — |
 | Move below the deepest level (from Phase 67, in the device language; until then the move is asked about and rolled back) | 알림-20; 알림-21 for a card with projects inside, whose target is not itself the deepest | — |
 | Restore succeeded (kept, `trash-group.tsx`, Node and Bit) | `Restored “{title}”.` | `Restored {count} items.` |
@@ -3301,9 +3303,9 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Refusal line, the account limit (idea window from Phase 64, create window from Phase 65; it does not repeat the title, which stands in its field) | a task: 할 일이 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-92); a project: 프로젝트가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-93); an idea: 할 일과 아이디어가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-94) |
 | Refusal line, the other reasons (the same windows and, from Phase 65, the edit window) | not known whether it was saved: 알림-16; the chosen parent went away meanwhile: 이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요. (만들기-95), and for a project, which has no parent to choose, 이곳에는 프로젝트를 만들 수 없어요. (만들기-110; user, 2026-12-25); any other failure: a create 만들지 못했어요. 다시 시도해 주세요. (만들기-96), an edit or an idea 저장하지 못했어요. 다시 시도해 주세요. (만들기-97) |
 | Question before text is lost, a create (idea window from Phase 64, create window from Phase 65) | 이 할 일을 버릴까요? (만들기-6), 이 프로젝트를 버릴까요? (만들기-98) or 이 아이디어를 버릴까요? (만들기-99); 적은 내용은 사라져요 (만들기-38); 취소 (공통-27, has the focus), 지우기 (만들기-40) |
-| Question about the parent's deadline (create window from Phase 65, edits from Task 305) | 마감일 충돌 (할일창-10); {이름}의 마감일이 {이름}보다 늦어요. (할일창-1), the item and its project; both titles with their dates, with the time or 종일 (만들기-20) when both are on one day, an item without a title as 새 할 일 (할일창-2) or 새 프로젝트 (만들기-111); {이름}의 마감일도 함께 조정할까요? (할일창-11); 취소 (할일창-12, has the focus), 함께 조정 (할일창-13); from Phase 67 for a moved task too |
-| The pulling window (from Phase 68) | {이름} 마감일이 {날짜}로 조정돼요. (할일창-43); 마감일보다 늦은 {이름} 외 {n}개가 있어요. (할일창-44), one alone 마감일보다 늦은 {이름}이(가) 있어요. (할일창-45); the rows 할일창-47 and 할일창-48; 모두 (할일창-49) with {n}개 가운데 {n}개 (할일창-50); {이름}만 조정 (할일창-51), 함께 조정 (할일창-52, has the focus); `×` 마감일 바꾸기 그만두기 (할일창-53) |
-| Question before a move into another project or to Home (from Phase 67) | '{이름}'을(를) {이름}(으)로 옮길까요? (Grid-44), without a text; 취소 (공통-27, has the focus), 이동 (공통-8) |
+| Question about the parent's deadline (create window from Phase 65, edits from Task 305) | 마감일 충돌 (할일창-10); what each is and its name (user, 2026-12-28): 할 일 '{이름}'의 마감일이 상위 프로젝트 '{이름}'보다 늦어요. (할일창-1), for a project 하위 프로젝트 '{이름}'의 … (할일창-73), for an item without a title {이름}의 … (할일창-74); both titles with their dates, with the time or 종일 (만들기-20) when both are on one day, an item without a title as 새 할 일 (할일창-2) or 새 프로젝트 (만들기-111); 상위 프로젝트 '{이름}'의 마감일도 함께 조정할까요? (할일창-11), for a step 할 일 '{이름}'의 … (할일창-75); 취소 (할일창-12, has the focus), 함께 조정 (할일창-13); from Phase 67 for a moved task too |
+| The pulling window (from Phase 68) | 프로젝트 '{이름}'의 마감일이 {날짜}로 조정돼요. (할일창-43), for a task 할 일 '{이름}'의 … (할일창-76), with an empty title {이름}의 … (할일창-77); 마감일보다 늦은 '{이름}' 외 {n}개가 있어요. (할일창-44), one alone 마감일보다 늦은 '{이름}'이(가) 있어요. (할일창-45); the rows 할일창-47 and 할일창-48; 모두 (할일창-49) with {n}개 가운데 {n}개 (할일창-50); '{이름}'만 조정 (할일창-51), with an empty title {이름}만 조정 (할일창-78), 함께 조정 (할일창-52, has the focus); `×` 마감일 바꾸기 그만두기 (할일창-53) |
+| Question before a move into another project or to Home (from Phase 67) | what each is and its name (user, 2026-12-28): 할 일 '{이름}'을(를) 프로젝트 '{이름}'(으)로 옮길까요? (Grid-44), for a project 프로젝트 '{이름}'을(를) … (Grid-45), to Home 프로젝트 '{이름}'을(를) 홈으로 옮길까요? (Grid-46), without a text; 취소 (공통-27, has the focus), 이동 (공통-8) |
 | Spoken while a card is moved, and how to move it (from Phase 67) | Grid-33 to Grid-43 (from Phase 70 without Grid-40, since nothing is trashed by a drop) |
 | Over a taken cell while a card is dragged (from Phase 67) | 안으로 옮기기 (Grid-29); 할 일이 있는 칸이에요 (Grid-30) |
 | The strip under a card moved by keyboard (from Phase 67) | 옮기기 (Grid-31) · 놓기 (Grid-32) · 취소 (공통-27) |
@@ -3637,7 +3639,8 @@ the earlier deferral of shared locale state, EN/KR resources and the toggle.
 - **Particles.** After a name the user typed, the particle is chosen from the
   name's last Hangul syllable (을/를, 이/가, 은/는, 과/와 …); a name ending in a
   Latin letter, digit or symbol gets the paired form (을(를)); the word for
-  the item's kind is dropped ("'캠핑'을 만들었어요"). One helper owns this.
+  the item's kind is dropped ("'캠핑'을 만들었어요"), except in the questions about a
+  deadline and about a move, which say it before the name (user, 2026-12-28). One helper owns this.
 - **Dates and times.** One formatter owns every displayed date and time, per
   language: Korean `11월 28일`, `2일 전 추가`, `오후 5:00`, `오전 10시`,
   weekday letters `일 월 화 수 목 금 토`, `30일 뒤`; `D-5` and `D-DAY`

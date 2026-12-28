@@ -162,7 +162,7 @@ describe("useDnd write failures", () => {
       "Low",
       "'Dragged'을(를) 옮기지 못했어요. 이미 가장 깊은 층이에요.",
     ],
-    ["full", { bits: fullGrid("t") }, "t", "Target", "'Dragged'을(를) 옮기지 못했어요. Target에 빈 칸이 없어요."],
+    ["full", { bits: fullGrid("t") }, "t", "Target", "'Dragged'을(를) 옮기지 못했어요. 'Target'에 빈 칸이 없어요."],
   ] as const)("asks nothing and says why when the project cannot take the card: %s", async (reason, content, targetNodeId, place, text) => {
     account(content as never);
     const { result } = renderHook(() => useDnd());
@@ -179,7 +179,7 @@ describe("useDnd write failures", () => {
     account({ nodes: [...fullGrid(null), { ...NODES[0], id: "deep", parentId: "t" }] });
     const { result } = renderHook(() => useDnd());
     await act(async () => void (await result.current.handleDragEnd(dragEnd({ ...node, id: "deep" }, { kind: "grid-breadcrumb-drop", targetNodeId: null }))));
-    expect(showToastIn.mock.lastCall?.slice(2)).toEqual(["Dragged", "홈"]);
+    expect(showToastIn.mock.lastCall?.slice(2)).toEqual(["Dragged", null]);
   });
 });
 
