@@ -353,6 +353,16 @@ describe("Trash and the Archive", () => {
     expect(moved.sent()).toEqual(["B0", "update_node"]);
   });
 
+  it("while the view shows a loop of parents, other edits and a trash are still sent", async () => {
+    const t = await setup(["in"]);
+    void t.fav("A", 0);
+    void t.store.updateNode(P, { parentId: P }).catch(dropReportedFailure);
+    void t.store.updateNode("C", { title: "New" }).catch(dropReportedFailure);
+    void t.trash("D");
+    await flush();
+    expect(t.sent()).toEqual(["A0", "update_node", "update_node", "soft_delete_node"]);
+  });
+
   it("does not wait when it takes no Favorite along", async () => {
     const t = await setup(["A"]);
     void t.fav("B", 0);

@@ -31,6 +31,14 @@ describe("takesFavorite", () => {
   });
 });
 
+// Two moves on their way can show two projects each inside the other until one is answered.
+it("ends on projects that are each other's parent: they do not show, and hold only their own", () => {
+  const rows = [node("a", 0, { parentId: "b" }), node("b", null, { parentId: "a" }), node("o", 1), node("p", null)];
+  expect(ids(rows)).toEqual(["o"]);
+  const byId = new Map(rows.map((one) => [one.id, one]));
+  expect(["a", "b", "o", "p"].map((id) => takesFavorite(id, byId))).toEqual([true, true, true, false]);
+});
+
 describe("places", () => {
   const order = ["a", "b", "c"];
   it("adds, moves and removes, at both ends and past them", () => {

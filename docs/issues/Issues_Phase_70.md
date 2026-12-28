@@ -29,9 +29,9 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`, app lane): `git diff --chec
 ## Task 323 — A Favorite in the store: shown at once, in turn, with its toast
 
 ### Current state
-- Status: In Progress
-- Next: Finish: the `expert` review, the browser check of the toasts by touch (needs the hold file), the checkpoint
-- Open: none
+- Status: Implemented, awaiting acceptance
+- Next: Task 323 acceptance
+- Open: mi-1
 
 ### Log
 - Work plan:
@@ -50,3 +50,14 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`, app lane): `git diff --chec
 - Review (work plan): 3 to fix now (a move after a failed add puts the project in anyway; a hold without a time limit; the writes that hold not named), all medium → in the plan. Notes → in the plan, but for two (low), as the task has them: a second failed add replaces the first one's name in the toast; the offline toast is English, as every write's.
 - Decision: go-ahead on the work plan (user, 2026-12-28).
 - Both stages were built in one go and have one review, at Finish; the code came before its tests, so each guard was taken away once and a test failed for it.
+- mi-1 [Open] (medium, unlikely, older than this phase): two moves on their way can show two projects each inside the other, and code that walks up or down the parents then never ends: `use-breadcrumb-chain.ts` and `buildNodeTitlePath()` in `read-helpers.ts` freeze the tab; `getNodeCounts()` in `completion.ts` and, by reading, `maxMtime` in `aging.ts` throw, and card counts keep their old values. By reading and by copies of the loops, not in the app — cause: no stop at a repeated id — fix: stop at one, as `wayUp()` in `favorites.ts`; proposed for Task 324, which works on the path.
+
+### Checkpoint
+- Changed: `favorites.ts`, `use-favorites.ts` (new); `snapshot-store.ts`, `supabase-store.ts`, `datastore.ts`, `schema.ts` (`setFavorite()` takes a place, not only a number); the three toasts and their English; `state-switch.ts`; `app-toaster.tsx`; SPEC Write feel (the wait for the read, a move that is not sent) and its file table.
+- Verified: the gate without `test:db` and `check:edge`; each guard taken away once; in Chromium with touch emulation, one of two toasts closed by a tap while `:hover` stayed on the stack, the other gone in time; with a resting mouse it stays.
+- Please check: nothing on screen; no screen calls the Favorites until Task 327.
+- Decided without asking: the English of 알림-25 to 알림-27 — undo: `ko-copy.tsv` and `FAVORITE_TOAST_COPY`; a move whose add failed is not sent and ends with 알림-27 — undo: `isLost` in `setFavorite`; the wait for the read ends after 15 seconds — undo: `readAfter()`.
+- Unresolved: mi-1; low: "Two Favorites can swap for a moment" until the second answer; "after a lost answer and a read longer than 15 s, the next place is counted from old rows. It can land one off"; "the fake server is simpler than the SQL, with no effect on these tests"; a second failed add replaces the first one's name; the offline toast is English.
+- Not checked: "The real SQL, its locks, and the known deadlock with a move (Phase 71, Task 331)"; a real touch screen or pen, Safari; "`use-favorites.ts` has no caller on screen until Task 327".
+- Lesson: a rule that walks up the parents meets a loop while two moves are on their way → test it with two projects each inside the other.
+- Review: 1 a loop of parents crashes the store and can lose an edit (medium, fix now) → fixed; its own review found nothing to fix now. 2 the same loop in older code (medium, note) → mi-1. 3 no test of the lost edit on the store (low, note) → added. 4 the file table of SPEC (low, note) → fixed.

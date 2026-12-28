@@ -20,12 +20,28 @@ export type FavoriteAim = Readonly<{ after: readonly string[] }> | Readonly<{ la
 
 const isLive = (node: Node) => node.deletedAt === null && node.archivedAt === null;
 
+/**
+ * The Node and those above it, nearest first, and whether they reach the top: not when one is not there.
+ * It stops at a repeat: two moves on their way can show two projects each inside the other.
+ */
+function wayUp(id: string, nodes: ReadonlyMap<string, Node>): { path: Node[]; reachesTop: boolean } {
+  const path = new Map<string, Node>();
+  let next: string | null = id;
+  while (next !== null) {
+    const node = nodes.get(next);
+    if (!node || path.has(next)) return { path: [...path.values()], reachesTop: false };
+    path.set(next, node);
+    next = node.parentId;
+  }
+  return { path: [...path.values()], reachesTop: true };
+}
+
 /** The Favorites that show, in order: the Node and every one above it is there, not in Trash, not in the Archive. */
 export function favoritesOf(nodes: Iterable<Node>): Node[] {
   const byId = new Map([...nodes].map((node) => [node.id, node]));
   const shows = (id: string): boolean => {
-    const node = byId.get(id);
-    return node !== undefined && isLive(node) && (node.parentId === null || shows(node.parentId));
+    const { path, reachesTop } = wayUp(id, byId);
+    return reachesTop && path.every(isLive);
   };
   return [...byId.values()]
     .filter((node) => node.favoriteOrder !== null && shows(node.id))
@@ -35,7 +51,7 @@ export function favoritesOf(nodes: Iterable<Node>): Node[] {
 
 /** Whether the Node is a Favorite or holds one at any depth. `alsoIds`: Nodes that count as Favorites too. */
 export function takesFavorite(nodeId: string, nodes: ReadonlyMap<string, Node>, alsoIds: Iterable<string> = []): boolean {
-  const isIn = (id: string | null): boolean => id !== null && (id === nodeId || isIn(nodes.get(id)?.parentId ?? null));
+  const isIn = (id: string): boolean => id === nodeId || wayUp(id, nodes).path.some((node) => node.id === nodeId || node.parentId === nodeId);
   for (const node of nodes.values()) if (node.favoriteOrder !== null && isIn(node.id)) return true;
   return [...alsoIds].some(isIn);
 }
