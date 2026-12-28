@@ -84,6 +84,8 @@
 
 **A rule that counts "any open layer" counts the asker's own small window.** → test it with that one open. *(Phase 68, Task 317)*
 
+**Two parts of one window that each judge by their own state meet in a slow save.** The step list and the head of the task window laid their questions on each other, and a step's save made an agreed date look replaced → hold one part's save or read, act in the other, then answer or refuse. *(Phase 68, close review)*
+
 ---
 
 ## Radix UI
