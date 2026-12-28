@@ -66,7 +66,6 @@ const getDataStoreMock = vi.hoisted(() => vi.fn());
 const getGridOccupancyMock = vi.hoisted(() => vi.fn());
 const createNodeMock = vi.hoisted(() => vi.fn());
 const createBitMock = vi.hoisted(() => vi.fn());
-const moveToTrashMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const toastErrorMock = vi.hoisted(() => vi.fn());
 // The toast helper raises every toast through `toast.custom()` (Task 282): a custom call counts as
 // a toast here, so the "no toast" checks can fail.
@@ -184,7 +183,6 @@ vi.mock("@/hooks/use-grid-actions", () => ({
     getGridOccupancy: getGridOccupancyMock,
     createNode: createNodeMock,
     createBit: createBitMock,
-    moveToTrash: moveToTrashMock,
   }),
 }));
 
@@ -628,32 +626,6 @@ describe("GridRuntime", () => {
     });
     expect(getGridOccupancyMock).toHaveBeenCalledWith(null);
     expect(vi.mocked(findNearestEmptyCell)).not.toHaveBeenCalled();
-  });
-
-  it("moves a card dropped on the sidebar's target to Trash at once, with no dialog (Phase 60)", async () => {
-    useParamsMock.mockReturnValue({});
-    useNodeMock.mockReturnValue(null);
-    const item = { id: "bit-1", type: "bit" };
-    useDndMock.mockReturnValue({
-      sensors: [],
-      activeItem: null,
-      handleDragStart: vi.fn(),
-      handleDragEnd: vi.fn(async () => item),
-      handleDragOver: vi.fn(),
-      lateMove: null, pendingMove: null,
-    });
-    render(
-      <GridRuntime>
-        <RuntimeProbe />
-      </GridRuntime>,
-    );
-
-    await act(async () => {
-      await dndContextProps.current?.onDragEnd?.({ active: { id: "draggable-bit-1" } });
-    });
-
-    expect(moveToTrashMock).toHaveBeenCalledWith(item);
-    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("renders TriageWorkspace for Inbox system nodes without escaping the shell", () => {

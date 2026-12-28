@@ -765,8 +765,7 @@ the deadline.
 - **What shows is what the drop does.** A project or a segment of the path under the
   pointer takes the card; otherwise the cell under the card's first cell does, and when a
   project stands in that cell, the project, as in a drag by key. So a wide card that would
-  land elsewhere than the pointer says so before it is dropped (Phase 65 mi-14). From Phase 70
-  no cell takes it while the pointer is over the sidebar, where a project can go into the
+  land elsewhere than the pointer says so before it is dropped (Phase 65 mi-14). No cell takes it while the pointer is over the sidebar or left of the window, where a project can go into the
   [Favorites](#favorites-from-phase-70).
 - **Over a taken cell** (user, 2026-12-25): a project that can take it shows the drop
   target and says 안으로 옮기기; a task, whose cell takes nothing, fades under hatching and
@@ -792,8 +791,8 @@ the deadline.
   the last row; over a project it stands under the words 안으로 옮기기.
 - **Spoken:** a screen reader hears the card's title and its place, "'우유', 3행 5열", when
   it is lifted, moved, dropped and put back, never an internal id (Phase 60 mi-18); over a
-  project, a task or the path what a drop there does. A drop that asks, or that moves to
-  Trash, is left to its question or toast. A card is described by its deadline, its priority
+  project, a task or the path what a drop there does. A drop that asks
+  is left to its question. A card is described by its deadline, its priority
   and its progress, then by how it is moved.
 - **The questions before a move into another project** (a drop on a project, a drop on the
   path) are one alert in the device language that names the card and the place in its title, with
@@ -914,11 +913,9 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
 (the line timer), "Trash, bundle 9" (Undo and failures); "Visual stage bundle
 2" (the single-item toast names the item).
 - **No confirmation** from any entry: the menu row (danger red), `Delete` or
-  `Backspace` on a focused card, until Phase 70 a drop on the sidebar's "Drop here to
-  delete" target (shown only while a card is dragged, in the Search button's
-  place; it goes then, since nothing on the sidebar changes during a drag, R3), and the
-  task window's menu. The item hides at once ([Write feel](#write-feel) group
-  2). While a built-in card is dragged the target does not appear, and the
+  `Backspace` on a focused card, and the task window's menu. Nothing is trashed by a drop: the
+  sidebar has no place to delete, since nothing on it changes during a drag (R3). The item hides at once ([Write feel](#write-feel) group
+  2). The
   Move to Trash path refuses a built-in Node before any write (user,
   2026-12-21, D2). Confirmations stay only for Delete permanently and Empty Trash. The
   Scratch exception of the task window stays.
@@ -1021,7 +1018,8 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   clickable, and "hovered" above means a segment or the chip. During a drag
   each ancestor segment is a drop target (the ancestor-move confirmation and
   the no-Bit-on-Home rule stays: Home is still a target for a Bit, so the drop does
-  not reach a card under the segment, and is refused with no write and no dialog); only the segment under the pointer shows that
+  not reach a card under the segment, and is refused with no write and no dialog); of a path too long for the
+  window a segment takes it only where it shows, and elsewhere what lies there does; only the segment under the pointer shows that
   it will take the drop, with a light hover-level signal, and the other
   ancestors are not marked (user, 2026-10-31, Task 248: teaching the ancestor
   drop belongs to a future first-visit Grid tour). The rest of the bar lets
@@ -1118,8 +1116,7 @@ The Backup button, 백업, goes with Task 325: backup opens from the account win
   (the Ideas page's own drags get this with their phase). For a
   task that is the whole rail, for a project all but the Favorites
   ([Favorites](#favorites-from-phase-70), Dragging). There is no place to delete on the rail. A card
-  let go over the rail where nothing takes it goes back to its cell and nothing is written; until
-  Phase 70 it moves to the nearest cell of the first column.
+  let go over the rail where nothing takes it goes back to its cell and nothing is written.
 
 ### Favorites (from Phase 70)
 
@@ -3308,7 +3305,7 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Question about the parent's deadline (create window from Phase 65, edits from Task 305) | 마감일 충돌 (할일창-10); what each is and its name (user, 2026-12-28): 할 일 '{이름}'의 마감일이 상위 프로젝트 '{이름}'보다 늦어요. (할일창-1), for a project 하위 프로젝트 '{이름}'의 … (할일창-73), for an item without a title {이름}의 … (할일창-74); both titles with their dates, with the time or 종일 (만들기-20) when both are on one day, an item without a title as 새 할 일 (할일창-2) or 새 프로젝트 (만들기-111); 상위 프로젝트 '{이름}'의 마감일도 함께 조정할까요? (할일창-11), for a step 할 일 '{이름}'의 … (할일창-75); 취소 (할일창-12, has the focus), 함께 조정 (할일창-13); from Phase 67 for a moved task too |
 | The pulling window (from Phase 68) | 프로젝트 '{이름}'의 마감일이 {날짜}로 조정돼요. (할일창-43), for a task 할 일 '{이름}'의 … (할일창-76), with an empty title {이름}의 … (할일창-77); 마감일보다 늦은 '{이름}' 외 {n}개가 있어요. (할일창-44), one alone 마감일보다 늦은 '{이름}'이(가) 있어요. (할일창-45); the rows 할일창-47 and 할일창-48; 모두 (할일창-49) with {n}개 가운데 {n}개 (할일창-50); '{이름}'만 조정 (할일창-51), with an empty title {이름}만 조정 (할일창-78), 함께 조정 (할일창-52, has the focus); `×` 마감일 바꾸기 그만두기 (할일창-53) |
 | Question before a move into another project or to Home (from Phase 67) | what each is and its name (user, 2026-12-28): 할 일 '{이름}'을(를) 프로젝트 '{이름}'(으)로 옮길까요? (Grid-44), for a project 프로젝트 '{이름}'을(를) … (Grid-45), to Home 프로젝트 '{이름}'을(를) 홈으로 옮길까요? (Grid-46), without a text; 취소 (공통-27, has the focus), 이동 (공통-8) |
-| Spoken while a card is moved, and how to move it (from Phase 67) | Grid-33 to Grid-43 (from Phase 70 without Grid-40, since nothing is trashed by a drop) |
+| Spoken while a card is moved, and how to move it (from Phase 67) | Grid-33 to Grid-43 without Grid-40, since nothing is trashed by a drop |
 | Over a taken cell while a card is dragged (from Phase 67) | 안으로 옮기기 (Grid-29); 할 일이 있는 칸이에요 (Grid-30) |
 | The strip under a card moved by keyboard (from Phase 67) | 옮기기 (Grid-31) · 놓기 (Grid-32) · 취소 (공통-27) |
 | Question before a change is lost, an edit (from Phase 65) | 바꾼 내용을 버릴까요? (만들기-100); 프로젝트는 바꾸기 전 그대로 남아요 (만들기-101) or 할 일은 바꾸기 전 그대로 남아요 (만들기-102); 취소 (공통-27, has the focus), 버리기 (만들기-103) |
@@ -3873,7 +3870,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/stores/triage-preferences-store.ts` *(proposed; absent today)* | Validated device-local persistence for Pool sort and Breakdown sort, and from Phase 50 the last selected Scratch (F27) |
 | `src/lib/animations/grid.ts` | Grid animation variants — sinking, creation/deletion, depth transitions |
 | `src/lib/animations/calendar.ts` | Calendar animation variants — vignette expand, magnet snap |
-| `src/lib/grid-dnd.ts` | Grid DnD utilities — `gridCollisionDetection`: the delete target (until Phase 70; from then the Favorites), a segment of the path or a project under the pointer, else the cell under the card's first cell |
+| `src/lib/grid-dnd.ts` | Grid DnD utilities — `gridCollisionDetection`: nothing on the rail (the Favorites from Task 328), a segment of the path that shows or a project under the pointer, else the cell under the card's first cell |
 | `src/lib/utils/drop-answer.ts`, `src/hooks/use-drop-answer.tsx`, `src/lib/drag-announcements.ts`, `src/components/grid/drag-signals.tsx`, `src/components/grid/move-question.tsx` *(Phase 67)* | What a drop does with a card, pure; its one answer for the Grid, the path and the drop; what a screen reader hears; the places, words and keys drawn during a drag; the questions about a move ([Grid cards](#grid-cards-from-phase-67), Moving a card) |
 | `src/lib/utils/grid-explorer-search.ts` *(proposed; absent today)* | Pure Inbox Grid Explorer hierarchy traversal, exclusions, AND-token matching, relevance, duplicate disambiguation inputs, and stable result ordering; never global `searchAll()` |
 | `src/lib/constants/color-palette.ts` | The project colours: ten until Phase 64, then the eight of the board's create window, in its order |

@@ -28,7 +28,6 @@ export type DropRefusal = "full" | "itself" | "deep" | "tall";
 export type DropAnswer =
   /** Nothing takes it: no target, one that has gone, a task over Home. */
   | { kind: "none" }
-  | { kind: "trash" }
   | { kind: "origin"; cell: Cell }
   | { kind: "move"; cell: Cell }
   /** A task stands there. */
@@ -106,7 +105,6 @@ export function dropAnswer(card: DropCard, target: GridDropData | undefined, fac
   if (!target || !item || !isLive(item) || ("systemRole" in item && item.systemRole !== null)) return NONE;
   const home = item.parentId;
 
-  if (target.kind === "grid-delete-drop") return { kind: "trash" };
   if (target.kind !== "grid-cell") return answerInto(card, home, target.targetNodeId, facts);
 
   if (target.parentId !== home) return NONE;

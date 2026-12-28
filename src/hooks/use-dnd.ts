@@ -55,8 +55,6 @@ export type DragActiveItem = {
   type: "node" | "bit" | "chunk";
   parentId?: string;
   title: string;
-  /** A built-in Node (Inbox, Archive): it never goes to Trash, so the sidebar shows no target for it. */
-  builtIn?: boolean;
 } | null;
 
 export type TriageDragKind =
@@ -1035,7 +1033,7 @@ export function useTriageDnd(
 export function useDnd(): {
   sensors: ReturnType<typeof useSensors>;
   handleDragStart: (event: DragStartEvent) => void;
-  handleDragEnd: (event: DragEndEvent) => Promise<{ id: string; type: "node" | "bit" } | undefined>;
+  handleDragEnd: (event: DragEndEvent) => Promise<void>;
   handleDragCancel: () => void;
   handleDragOver: (event: DragOverEvent) => void;
   handleConflictUpdateParent: () => Promise<void>;
@@ -1088,7 +1086,6 @@ export function useDnd(): {
       type: current.type,
       parentId: current.parentId,
       title: current.title ?? "",
-      builtIn: current.builtIn === true,
     });
   };
 
@@ -1122,8 +1119,6 @@ export function useDnd(): {
       const card: DropCard = { id: dragItem.id, type: dragItem.type };
       const answer = dropAnswer(card, dropData, await readDropFacts(dataStore));
       switch (answer.kind) {
-        case "trash":
-          return card;
         case "move":
           if (card.type === "node") await dataStore.updateNode(card.id, answer.cell);
           else await dataStore.updateBit(card.id, answer.cell);

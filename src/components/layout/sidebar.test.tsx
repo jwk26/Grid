@@ -1,9 +1,10 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Node, UrgencyLevel } from "@/types";
 import { useLocaleStore } from "@/stores/locale-store";
+import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 
 // The names in English here; both languages are in sidebar-names.test.tsx.
 useLocaleStore.setState({ language: "en" });
@@ -37,11 +38,6 @@ vi.mock("@/hooks/use-triage-departure", () => ({
   cancelWaitingTriageDeparture: departureState.cancelWaiting,
   requestActiveTriageDeparture: departureState.requestDeparture,
   useTriageRouteFocusHandoff: vi.fn(),
-}));
-
-vi.mock("@dnd-kit/core", async (original) => ({
-  ...(await original<object>()),
-  useDroppable: () => ({ isOver: false, setNodeRef: vi.fn() }),
 }));
 
 vi.mock("motion/react", async () => {
@@ -415,14 +411,20 @@ describe("Sidebar", () => {
     expect(screen.getByRole("button", { name: "Add" })).toBeEnabled();
   });
 
-  it("shows the Trash target in the launcher button's place while a card is dragged, but not for a built-in card", () => {
-    const { rerender } = render(<Sidebar dragActiveItem={{ id: "n", title: "Node", type: "node", builtIn: false }} />);
-    expect(screen.getByLabelText("Drop here to delete")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Launcher" })).not.toBeInTheDocument();
+  it.each([["/", "a card of the Grid"], ["/calendar/weekly", "an item of the Calendar"]])("dims every entry on %s while %s is dragged, and changes none", (pathname) => {
+    usePathnameMock.mockReturnValue(pathname);
+    render(<Sidebar onAddClick={vi.fn()} />);
+    const entries = () => [...document.querySelectorAll<HTMLElement>("[data-sidebar-key]")];
+    const icons = () => entries().map((entry) => [entry.dataset.sidebarKey, entry.innerHTML]);
+    const before = icons();
+    expect(entries().filter((entry) => entry.hasAttribute("data-dim"))).toEqual([]);
 
-    rerender(<Sidebar dragActiveItem={{ id: "inbox", title: "Inbox", type: "node", builtIn: true }} />);
-    expect(screen.queryByLabelText("Drop here to delete")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Launcher" })).toBeInTheDocument();
+    act(() => useToastAnchorStore.getState().setDragActive(true));
+    expect(entries().filter((entry) => !entry.hasAttribute("data-dim"))).toEqual([]);
+    expect(icons()).toEqual(before);
+
+    act(() => useToastAnchorStore.getState().setDragActive(false));
+    expect(entries().filter((entry) => entry.hasAttribute("data-dim"))).toEqual([]);
   });
 
   it("opens the launcher once under a held key, by the magnifier", () => {

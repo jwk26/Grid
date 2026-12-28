@@ -15,7 +15,6 @@ import { useBreadcrumbReveal, useEscapeOrder } from "@/hooks/use-breadcrumb-reve
 import { useDnd } from "@/hooks/use-dnd";
 import { DropAnswerProvider, useDropFacts } from "@/hooks/use-drop-answer";
 import { useDocumentTitle } from "@/hooks/use-document-title";
-import { useGridActions } from "@/hooks/use-grid-actions";
 import { isNodeAvailable, useRoutedNode } from "@/hooks/use-node";
 import { GRID_UNAVAILABLE } from "@/lib/copy/feedback";
 import { isDialogLayerOpen } from "@/lib/dialog-layer";
@@ -118,7 +117,6 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
     }),
     [language, dropFacts],
   );
-  const { moveToTrash } = useGridActions();
   const openCreateDialog = useQuickCaptureStore((state) => state.openCreateDialog);
   const [breadcrumbHeld, setBreadcrumbHeld] = useState(false);
   const clusterRef = useRef<HTMLDivElement>(null);
@@ -241,8 +239,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
         onDragEnd={async (event) => {
           setToastDragActive(false);
           moveOpener.current = document.activeElement;
-          const dropped = await handleDragEnd(event);
-          if (dropped) await moveToTrash(dropped);
+          await handleDragEnd(event);
         }}
         onDragOver={handleDragOver}
         onDragStart={(event) => {
@@ -259,7 +256,6 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
               setActiveOverlay(activeOverlay === "entry" ? null : "entry")
             }
             isAddActive={activeOverlay === "entry"}
-            dragActiveItem={activeItem}
             addDisabledReason={unavailable ? GRID_UNAVAILABLE.addRestricted : undefined}
             homeLanding={reveal.landing}
             homeRevealHandlers={showsBreadcrumb ? reveal.homeHandlers : undefined}

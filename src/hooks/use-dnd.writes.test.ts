@@ -119,13 +119,14 @@ describe("useDnd write failures", () => {
     expect(store.updateBit.mock.calls).toEqual([["b1", { x: 7, y: 2 }]]);
   });
 
-  it.each([node, task])("gives the card dropped on the delete target to its caller, and writes nothing itself: $type", async (card) => {
+  it.each([node, task])("writes nothing and asks nothing for a card let go where nothing takes it: $type", async (card) => {
     const { result } = renderHook(() => useDnd());
-    let dropped: unknown;
-    await act(async () => void (dropped = await result.current.handleDragEnd(dragEnd(card, { kind: "grid-delete-drop" }))));
-    expect(dropped).toEqual({ id: card.id, type: card.type });
+    act(() => result.current.handleDragStart({ active: { data: { current: card } } } as never));
+    await act(async () => void (await result.current.handleDragEnd({ ...dragEnd(card, cellDrop), over: null } as never)));
     expect(store.updateNode).not.toHaveBeenCalled();
     expect(store.updateBit).not.toHaveBeenCalled();
+    expect(result.current.pendingMove).toBeNull();
+    expect(result.current.activeItem).toBeNull();
   });
 
   it("writes nothing on the Calendar for an item that left the page during its drag", async () => {
@@ -524,18 +525,6 @@ describe("a task or a step dropped on a day of the Calendar", () => {
     const result = await drop("chunk");
     expect(result.current.conflictState.open).toBe(false);
     expect(store.updateChunk).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe("useDnd drag start", () => {
-  it.each([[true, true], [undefined, false]])("keeps a card's built-in flag (%s)", (builtIn, kept) => {
-    const { result } = renderHook(() => useDnd());
-    act(() =>
-      result.current.handleDragStart({
-        active: { data: { current: { id: "n1", type: "node", title: "Inbox", builtIn } } },
-      } as never),
-    );
-    expect(result.current.activeItem).toMatchObject({ id: "n1", builtIn: kept });
   });
 });
 

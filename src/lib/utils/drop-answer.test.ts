@@ -122,15 +122,14 @@ describe("dropAnswer into a project", () => {
 });
 
 describe("dropAnswer for the rest", () => {
-  it("moves to Trash, but never a built-in project", () => {
-    expect(dropAnswer(COPY, { kind: "grid-delete-drop" }, FACTS)).toEqual({ kind: "trash" });
-    expect(dropAnswer({ id: "inbox", type: "node" }, { kind: "grid-delete-drop" }, FACTS)).toEqual({ kind: "none" });
+  it("never moves a built-in project", () => {
+    expect(dropAnswer({ id: "inbox", type: "node" }, cell(7, 0), FACTS)).toEqual({ kind: "none" });
   });
 
   it("answers nothing without a target, or for a card that has gone", () => {
     expect(dropAnswer(COPY, undefined, FACTS)).toEqual({ kind: "none" });
     expect(dropAnswer({ id: "lost", type: "bit" }, cell(7, 0), FACTS)).toEqual({ kind: "none" });
     const trashed = { ...FACTS, nodes: FACTS.nodes.map((item) => (item.id === "dev" ? { ...item, deletedAt: 1 } : item)) };
-    expect(dropAnswer(DEV, { kind: "grid-delete-drop" }, trashed)).toEqual({ kind: "none" });
+    expect(dropAnswer(DEV, cell(7, 0), trashed)).toEqual({ kind: "none" });
   });
 });

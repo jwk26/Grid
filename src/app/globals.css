@@ -59,18 +59,8 @@
   --radius-sm: calc(var(--radius) - 4px);
 
   /* ── griddo Custom Animations ── */
-  --animate-jiggle: jiggle 0.3s ease-in-out infinite;
   --animate-float: float 4s ease-in-out infinite;
 
-  @keyframes jiggle {
-    0%,
-    100% {
-      transform: rotate(-1.5deg);
-    }
-    50% {
-      transform: rotate(1.5deg);
-    }
-  }
   @keyframes float {
     0%,
     100% {

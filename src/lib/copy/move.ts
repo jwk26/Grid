@@ -13,7 +13,6 @@ export interface MoveCopy {
   overTask: string;
   overProject: string;
   overRefusing: string;
-  overTrash: string;
   overNothing: string;
   dropped: string;
   back: string;
@@ -33,7 +32,6 @@ export const MOVE_COPY = defineCopy<MoveCopy>({
   overTask: { ko: "'{이름}', {r}행 {c}열. 할 일이 있는 칸이에요", en: "'{name}', row {r}, column {c}. A task is here" },
   overProject: { ko: "'{이름}', '{곳}' 안으로 옮기기", en: "'{name}', move inside '{place}'" },
   overRefusing: { ko: "'{이름}', '{곳}' 안으로 옮길 수 없어요", en: "'{name}' can't move inside '{place}'" },
-  overTrash: { ko: "'{이름}', 휴지통으로 이동", en: "'{name}', move to Trash" },
   overNothing: { ko: "'{이름}', 놓을 수 없는 곳이에요", en: "'{name}' can't be dropped here" },
   dropped: { ko: "'{이름}', {r}행 {c}열에 놓았어요", en: "'{name}' dropped at row {r}, column {c}" },
   back: { ko: "'{이름}', {r}행 {c}열로 돌아왔어요", en: "'{name}' is back at row {r}, column {c}" },
@@ -53,7 +51,6 @@ export const MOVE_ROWS: Readonly<Record<string, keyof MoveCopy>> = {
   "Grid-37": "overTask",
   "Grid-38": "overProject",
   "Grid-39": "overRefusing",
-  "Grid-40": "overTrash",
   "Grid-41": "overNothing",
   "Grid-42": "dropped",
   "Grid-43": "back",

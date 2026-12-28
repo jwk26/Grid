@@ -2661,13 +2661,8 @@ The cards of the Ideas page's maps stand in no cell. They keep the fixed `--grid
   --radius-sm: calc(var(--radius) - 4px);
 
   /* ── griddo Custom Animations (not from tw-animate-css) ── */
-  --animate-jiggle: jiggle 0.3s ease-in-out infinite;
   --animate-float: float 4s ease-in-out infinite;
 
-  @keyframes jiggle {
-    0%, 100% { transform: rotate(-1.5deg); }
-    50% { transform: rotate(1.5deg); }
-  }
   @keyframes float {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-4px); }
@@ -2701,11 +2696,10 @@ The following CSS variables are consumed via `var()` in component styles or Java
 - `@layer base` contains only reset styles (`border-border`, `bg-background text-foreground`, `prefers-reduced-motion`)
 - No ordering constraint between `@theme inline` and `:root`/`.dark`
 
-**Note on animations:** griddo custom keyframes (jiggle, float) are defined inside `@theme inline` above. `tw-animate-css` is a separate package that provides animation utilities used by shadcn components (accordion, collapsible, etc.). The two sources are independent. Complex interaction-driven animations are handled by Motion in `src/lib/animations/`:
+**Note on animations:** the griddo custom keyframe (float) is defined inside `@theme inline` above. `tw-animate-css` is a separate package that provides animation utilities used by shadcn components (accordion, collapsible, etc.). The two sources are independent. Complex interaction-driven animations are handled by Motion in `src/lib/animations/`:
 
 | Animation | Method | File |
 |-----------|--------|------|
-| Jiggle (the sidebar's delete target, until Phase 70) | CSS `animate-jiggle` | `@theme inline` keyframe |
 | Urgent card, twice when its Grid opens | CSS `card-blink` (`BLINK_MS`) | `globals.css`, `parts.css` |
 | Floating idle | CSS `animate-float` | `@theme inline` keyframe |
 | Sinking (completion) | Motion `AnimatePresence` + exit variant | `src/lib/animations/grid.ts` |

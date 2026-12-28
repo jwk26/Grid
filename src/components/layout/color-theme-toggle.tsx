@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { COLOR_THEME_LABELS, VISIBLE_COLOR_THEMES } from "@/lib/color-themes";
 import { useAppliedColorTheme, useColorThemeStore } from "@/stores/color-theme-store";
 
-export function ColorThemeToggle({ isDim = false }: { isDim?: boolean }) {
+export function ColorThemeToggle() {
   const copy = useSidebarCopy();
   const [open, setOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -34,7 +34,6 @@ export function ColorThemeToggle({ isDim = false }: { isDim?: boolean }) {
           // An open row editor of the Ideas page keeps its draft while the focus is here.
           data-presentation-toggle=""
           icon={Palette}
-          isDim={isDim}
           isOpen={open}
           label={copy.theme}
           sidebarKey="theme"

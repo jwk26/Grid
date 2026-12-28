@@ -2720,7 +2720,6 @@ describe("TriageWorkspace", () => {
         '[aria-label="Drop staged item here to remove from staging"]',
       ),
     ).toHaveAttribute("data-triage-role", "staging-unstage-target");
-    expect(screen.getByText("Remove from staging").parentElement).not.toHaveClass("motion-safe:animate-jiggle");
   });
 
   it("applies destructive tokens only while the compatible staged remove target is active", () => {

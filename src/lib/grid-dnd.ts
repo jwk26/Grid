@@ -1,4 +1,5 @@
 import { closestCenter, pointerWithin, type CollisionDetection, type KeyboardCoordinateGetter } from "@dnd-kit/core";
+import { isInSight } from "@/lib/dnd-sight";
 import { isArrowKey, stepCell } from "@/lib/utils/grid-roving";
 
 export type GridDropData =
@@ -17,9 +18,6 @@ export type GridDropData =
       kind: "grid-breadcrumb-drop";
       targetNodeId: string | null;
       targetNodeTitle?: string;
-    }
-  | {
-      kind: "grid-delete-drop";
     };
 
 export type TriageDropData =
@@ -82,8 +80,7 @@ export function isGridDropData(value: unknown): value is GridDropData {
       typeof value.targetNodeId === "string") ||
     (value.kind === "grid-breadcrumb-drop" &&
       "targetNodeId" in value &&
-      (typeof value.targetNodeId === "string" || value.targetNodeId === null)) ||
-    value.kind === "grid-delete-drop"
+      (typeof value.targetNodeId === "string" || value.targetNodeId === null))
   );
 }
 
@@ -103,10 +100,6 @@ export function isGridBreadcrumbDropId(id: unknown): boolean {
 
 export function getGridBreadcrumbDropId(nodeId: string | null): string {
   return `${GRID_BREADCRUMB_DROP_PREFIX}${nodeId ?? "root"}`;
-}
-
-export function getGridDeleteDropId(): string {
-  return "grid-delete-drop";
 }
 
 type Rects = Pick<Parameters<CollisionDetection>[0], "active" | "collisionRect" | "droppableContainers" | "droppableRects">;
@@ -145,20 +138,29 @@ export const gridKeyboardCoordinates: KeyboardCoordinateGetter = (event, { curre
   return { x: currentCoordinates.x + to.left - from.left, y: currentCoordinates.y + to.top - from.top };
 };
 
+/** Left of its edge lies the rail, and beyond it what is left of the window, where a held mouse still goes. */
+const isOverRail = ({ x }: { x: number }): boolean => {
+  const rail = document.querySelector('[data-part="sidebar"]');
+  return rail !== null && x < rail.getBoundingClientRect().right;
+};
+
 /**
- * What a drag on a Grid is over: by pointer the delete target, a segment of the path or a project under it, else,
- * and always by key, the cell under the card's first cell. What the drop does there, a project that stands in that
- * cell included, `dropAnswer` tells.
+ * What a drag on a Grid is over: by pointer nothing on the rail, else a segment of the path that shows or a project
+ * under it, else, and always by key, the cell under the card's first cell. What the drop does there, a project that
+ * stands in that cell included, `dropAnswer` tells.
  */
 export const gridCollisionDetection: CollisionDetection = (args) => {
-  if (args.pointerCoordinates === null) return cellUnder(args).slice(0, 1);
+  const { pointerCoordinates } = args;
+  if (pointerCoordinates === null) return cellUnder(args).slice(0, 1);
+  if (isOverRail(pointerCoordinates)) return [];
 
   const own = getGridNodeDropId(String(args.active?.data.current?.id));
   const pointerCandidates = pointerWithin(args).filter(
-    ({ id }) =>
+    ({ id, data }) =>
       typeof id === "string" &&
       // The card's own place is a cell like any other.
-      ((id.startsWith("grid-node-drop:") && id !== own) || isGridBreadcrumbDropId(id) || id === getGridDeleteDropId()),
+      ((id.startsWith("grid-node-drop:") && id !== own) ||
+        (isGridBreadcrumbDropId(id) && isInSight(data?.droppableContainer?.node.current, pointerCoordinates))),
   );
 
   if (pointerCandidates.length > 0) {

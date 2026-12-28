@@ -129,7 +129,7 @@ describe("the rail", () => {
   });
 
   it("keeps the path after Home in the document, in no zone that could hold or fade it", () => {
-    render(<Sidebar breadcrumbSlot={<button type="button">path</button>} dragActiveItem={{ id: "n", title: "n", type: "node" }} />);
+    render(<Sidebar breadcrumbSlot={<button type="button">path</button>} />);
     expect(document.querySelectorAll("button")[1]).toHaveTextContent("path");
     expect(document.querySelector('[data-app-role="breadcrumb-slot"]')).toHaveClass("fixed");
     expect(document.querySelector('[data-app-role="breadcrumb-slot"]')?.closest("[data-dim]")).toBeNull();

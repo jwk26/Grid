@@ -3938,13 +3938,10 @@
     border-top: 1px solid hsl(var(--border));
   }
 
-  :is([data-sidebar-key], [data-slot="sidebar-delete-target"]) {
+  [data-sidebar-key] {
     flex: none;
     width: var(--sidebar-button-size);
     height: var(--sidebar-button-size);
-  }
-
-  [data-sidebar-key] {
     display: flex;
     align-items: center;
     justify-content: center;

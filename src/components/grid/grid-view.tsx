@@ -165,7 +165,6 @@ function DraggableNodeCard({
       title: node.title,
       x: node.x,
       y: node.y,
-      builtIn: node.systemRole !== null,
     },
     attributes: { roleDescription: useScreenCopy(MOVE_COPY).card },
   });

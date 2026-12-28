@@ -1,7 +1,6 @@
 "use client";
 
-import { useDroppable } from "@dnd-kit/core";
-import { Archive, Calendar, Inbox, Plus, Search, Trash2, X } from "lucide-react";
+import { Archive, Calendar, Inbox, Plus, Search, Trash2 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { MouseEvent, ReactNode } from "react";
 import { AccountButton } from "@/components/layout/account-button";
@@ -15,10 +14,8 @@ import { SidebarPageEntry } from "@/components/layout/sidebar-page-entry";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import type { UseBackup } from "@/hooks/use-backup";
 import type { RevealHandlers } from "@/hooks/use-breadcrumb-reveal";
-import type { DragActiveItem } from "@/hooks/use-dnd";
 import { INBOX_BADGE_HIGH_THRESHOLD, INBOX_BADGE_WARM_THRESHOLD } from "@/lib/constants";
 import { LAUNCHER_KEY_ELSEWHERE, useSidebarCopy } from "@/lib/copy/sidebar";
-import { getGridDeleteDropId } from "@/lib/grid-dnd";
 import { openLauncher } from "@/lib/launcher-open";
 import { isMac } from "@/lib/platform";
 import { cn } from "@/lib/utils";
@@ -30,7 +27,6 @@ export type SidebarProps = {
   // unavailable Grid, ST30).
   addDisabledReason?: string;
   onAddClick?: () => void;
-  dragActiveItem?: DragActiveItem;
   isAddActive?: boolean;
   onNodeCreate?: () => void;
   onBitCreate?: () => void;
@@ -40,25 +36,6 @@ export type SidebarProps = {
   // The revealed breadcrumb, rendered right after Home so its segments follow it in Tab order.
   breadcrumbSlot?: ReactNode;
 };
-
-// Until Phase 70 Task 332 takes it away.
-function DeleteDropTarget() {
-  const { isOver, setNodeRef } = useDroppable({
-    id: getGridDeleteDropId(),
-    data: { kind: "grid-delete-drop" },
-  });
-
-  return (
-    <div
-      ref={setNodeRef}
-      aria-label="Drop here to delete"
-      data-slot="sidebar-delete-target"
-      className={cn("flex items-center justify-center rounded-lg text-destructive motion-safe:animate-jiggle", isOver && "bg-destructive/10")}
-    >
-      <X className="h-5 w-5" />
-    </div>
-  );
-}
 
 function getInboxBadgeTone(count: number): string {
   if (count >= INBOX_BADGE_HIGH_THRESHOLD) {
@@ -114,7 +91,6 @@ export function SidebarRail({
   addDisabledReason,
   backup,
   breadcrumbSlot,
-  dragActiveItem,
   globalUrgency,
   homeLanding,
   homeRevealHandlers,
@@ -139,8 +115,6 @@ export function SidebarRail({
   sessionVariant: "guest" | "account";
 }) {
   const copy = useSidebarCopy();
-  const isDragging = Boolean(dragActiveItem);
-  const isGridItemDrag = dragActiveItem?.type === "node" || dragActiveItem?.type === "bit";
   const isCalendarRoute = pathname.startsWith("/calendar/");
 
   return (
@@ -176,24 +150,19 @@ export function SidebarRail({
               />
             </div>
           )}
-          {isGridItemDrag && !dragActiveItem?.builtIn ? (
-            <DeleteDropTarget />
-          ) : (
-            <SidebarEntry
-              aria-keyshortcuts={isMac() ? "Meta+K" : "Control+K"}
-              balloon={
-                <span className="flex items-center gap-2.5">
-                  {copy.launcher}
-                  <kbd className="font-sans font-medium opacity-70">{isMac() ? copy.launcherKey : LAUNCHER_KEY_ELSEWHERE}</kbd>
-                </span>
-              }
-              icon={Search}
-              isDim={isDragging}
-              label={copy.launcher}
-              onClick={openLauncher}
-              sidebarKey="launcher"
-            />
-          )}
+          <SidebarEntry
+            aria-keyshortcuts={isMac() ? "Meta+K" : "Control+K"}
+            balloon={
+              <span className="flex items-center gap-2.5">
+                {copy.launcher}
+                <kbd className="font-sans font-medium opacity-70">{isMac() ? copy.launcherKey : LAUNCHER_KEY_ELSEWHERE}</kbd>
+              </span>
+            }
+            icon={Search}
+            label={copy.launcher}
+            onClick={openLauncher}
+            sidebarKey="launcher"
+          />
         </div>
         <div aria-hidden="true" data-slot="sidebar-line" />
         <div data-sidebar-zone="b">
@@ -201,7 +170,6 @@ export function SidebarRail({
             href={pageHrefs.inbox}
             icon={Inbox}
             isCurrent={pathname === pageHrefs.inbox}
-            isDim={isDragging}
             label={copy.ideas}
             onNavigate={onNavigate}
             sidebarKey="inbox"
@@ -212,7 +180,6 @@ export function SidebarRail({
             href="/calendar/weekly"
             icon={Calendar}
             isCurrent={isCalendarRoute}
-            isDim={isDragging}
             label={copy.calendar}
             onNavigate={onNavigate}
             sidebarKey="calendar"
@@ -233,7 +200,6 @@ export function SidebarRail({
             href={pageHrefs.archive}
             icon={Archive}
             isCurrent={pathname === pageHrefs.archive}
-            isDim={isDragging}
             label={copy.archive}
             onNavigate={onNavigate}
             sidebarKey="archive"
@@ -243,12 +209,11 @@ export function SidebarRail({
           <SidebarEntry
             icon={Trash2}
             isCurrent={pathname === "/trash"}
-            isDim={isDragging}
             label={copy.trash}
             onClick={() => onNavigate("/trash")}
             sidebarKey="trash"
           />
-          <ColorThemeToggle isDim={isDragging} />
+          <ColorThemeToggle />
           {LIGHT_ONLY ? null : <ThemeToggle className="hover:bg-accent hover:text-foreground" />}
           <BackupButton backup={backup} variant={sessionVariant} />
           <AccountButton variant={sessionVariant} />

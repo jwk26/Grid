@@ -121,7 +121,7 @@ Grid-36	Grid 화면	읽기 글(aria)			'{이름}', {r}행 {c}열	'{이름}', {r}
 Grid-37	Grid 화면	읽기 글(aria)			'{이름}', {r}행 {c}열. 할 일이 있는 칸이에요	'{이름}', {r}행 {c}열. 할 일이 있는 칸이에요	'{name}', row {r}, column {c}. A task is here	사용자	새 제안	Phase 67 Task 313				끌기: 할 일이 있는 칸 위 · 확정(user, 2026-12-26)
 Grid-38	Grid 화면	읽기 글(aria)			'{이름}', '{곳}' 안으로 옮기기	'{이름}', '{곳}' 안으로 옮기기	'{name}', move inside '{place}'	사용자	새 제안	Phase 67 Task 313				끌기: 받는 프로젝트나 경로 위 · 확정(user, 2026-12-26)
 Grid-39	Grid 화면	읽기 글(aria)			'{이름}', '{곳}' 안으로 옮길 수 없어요	'{이름}', '{곳}' 안으로 옮길 수 없어요	'{name}' can't move inside '{place}'	사용자	새 제안	Phase 67 Task 313				끌기: 못 받는 프로젝트나 경로 위 · 확정(user, 2026-12-26)
-Grid-40	Grid 화면	읽기 글(aria)			'{이름}', 휴지통으로 이동	'{이름}', 휴지통으로 이동	'{name}', move to Trash	사용자	새 제안	Phase 67 Task 313				끌기: 휴지통 위 · 확정(user, 2026-12-26)
+Grid-40	Grid 화면	읽기 글(aria)			'{이름}', 휴지통으로 이동	'{이름}', 휴지통으로 이동	'{name}', move to Trash	사용자	새 제안	Phase 67 Task 313				끌기: 휴지통 위 · 확정(user, 2026-12-26) · 안 씀(Phase 70 Task 332): 사이드바에 놓아 버리는 자리가 없어짐(user, R3)
 Grid-41	Grid 화면	읽기 글(aria)			'{이름}', 놓을 수 없는 곳이에요	'{이름}', 놓을 수 없는 곳이에요	'{name}' can't be dropped here	사용자	새 제안	Phase 67 Task 313				끌기: 놓을 수 없는 곳 위 · 확정(user, 2026-12-26)
 Grid-42	Grid 화면	읽기 글(aria)			'{이름}', {r}행 {c}열에 놓았어요	'{이름}', {r}행 {c}열에 놓았어요	'{name}' dropped at row {r}, column {c}	사용자	새 제안	Phase 67 Task 313				끌기: 놓았을 때 · 확정(user, 2026-12-26)
 Grid-43	Grid 화면	읽기 글(aria)			'{이름}', {r}행 {c}열로 돌아왔어요	'{이름}', {r}행 {c}열로 돌아왔어요	'{name}' is back at row {r}, column {c}	사용자	새 제안	Phase 67 Task 313				끌기: 제자리로 돌아왔을 때 · 확정(user, 2026-12-26)

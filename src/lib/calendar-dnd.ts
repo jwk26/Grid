@@ -1,4 +1,5 @@
-import { getScrollableAncestors, pointerWithin, type CollisionDetection } from "@dnd-kit/core";
+import { pointerWithin, type CollisionDetection } from "@dnd-kit/core";
+import { isInSight } from "@/lib/dnd-sight";
 
 export const CALENDAR_UNSCHEDULE_DROP_ID = "calendar-unschedule";
 
@@ -32,18 +33,6 @@ export function isCalendarDropData(value: unknown): value is CalendarDropData {
       typeof value.dateKey === "string") ||
     value.kind === "calendar-unschedule"
   );
-}
-
-type Point = { x: number; y: number };
-
-/** Whether this place of a target shows: a day scrolled away lies on under the pool or the sidebar. */
-function isInSight(target: HTMLElement | null | undefined, { x, y }: Point): boolean {
-  return getScrollableAncestors(target ?? null)
-    .filter((scroller) => scroller !== document.scrollingElement)
-    .every((scroller) => {
-      const { left, right, top, bottom } = scroller.getBoundingClientRect();
-      return x >= left && x <= right && y >= top && y <= bottom;
-    });
 }
 
 /**

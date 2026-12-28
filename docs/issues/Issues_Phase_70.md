@@ -124,7 +124,7 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 
 ### Current state
 - Status: In Progress
-- Next: stage 1, the drag
+- Next: stage 2, the focus and the menus
 - Open: mi-3 (this task)
 
 ### Log
@@ -145,3 +145,4 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
   - Learnings: dnd-kit, Radix UI, Accessibility, Testing, React Patterns.
 - Review (work plan): 2 to fix now, both medium (no stop left when `+` is disabled while the focus is elsewhere; a card let go left of the window) → in the plan. Notes → in the plan, but for these, low: a menu does not close when only `?bit=` changes under it; `ThemeToggle`, hidden while the app is light only, would be a second Tab stop; "Firefox may make a scrolling box a Tab stop of its own" (not proven).
 - Go-ahead on the work plan taken as [proposal] (unattended run, 2026-12-29).
+- Stage 1 built. In the browser, before: a card let go over the rail went to the first column or, on the red X, to Trash; now it goes back at five heights with nothing sent, and all ten entries dim.

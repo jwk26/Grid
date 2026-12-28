@@ -52,8 +52,6 @@ export function dragAnnouncements(language: Language, answerFor: (card: string, 
           return say("overProject", card, answer);
         case "refused":
           return say("overRefusing", card, answer);
-        case "trash":
-          return say("overTrash", card);
         case "none":
           return say("overNothing", card);
       }
@@ -61,8 +59,8 @@ export function dragAnnouncements(language: Language, answerFor: (card: string, 
     onDragEnd: ({ active, over }) => {
       const card = cardOf(active);
       const answer = card.id === undefined ? null : answerFor(card.id, over);
-      // The question, or the toast with Undo, says what comes of it.
-      if (answer?.kind === "into" || answer?.kind === "trash") return undefined;
+      // The question says what comes of it.
+      if (answer?.kind === "into") return undefined;
       if (answer?.kind === "move") return say("dropped", card, answer);
       return cellOf(card) ? say("back", card, { cell: cellOf(card) }) : undefined;
     },
