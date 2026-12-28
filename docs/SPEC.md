@@ -232,6 +232,24 @@ back to Home when the project above is in Trash or in the Archive too, and Trash
 but for the Archive's list, which follows every change of the account's data, a refused restore included, and the Undo of a project, which has a function of its own (SCHEMA Hook 5); the new screens and their toasts come with their phases (PROMOTION_MAP §2, 8 and 9).
 Until a task lands, the code keeps today's behavior.
 
+## Visual Stage Amendment — Bundle 6, 2026-12-27
+
+From the visual stage
+[`PROMOTION_MAP.md`](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md)
+§3.6 and §3.6a and the real-use
+[`DECISION.md`](brainstorming/2026-11-10-real-use-feedback/DECISION.md) (R1, R3, R6, P5, "Sidebar
+zone B", "Visual stage bundle 6"), with the mockup
+[`DECISION.md`](brainstorming/2026-11-10-default-theme-concept/DECISION.md) ("Sidebar,
+Appearance and built-in cards, bundle 3", "Small windows"). Phase 70 (app): the rail in its final
+order and in the device's language ([Sidebar](#sidebar-from-phase-70)), the
+[Favorites](#favorites-from-phase-70), the `+` menu ([Quick
+Capture](#quick-capture--entry-surface-modal--not-a-route)) and the [theme
+window](#theme-window-from-phase-70); backup opens from the account window. Phase 71 (db, beside it):
+a step's date and its place can go in one save (SCHEMA Hook 3); no screen changes. The Calendar
+stays a page of its own and gets no stored Node (R5 changed). What the board does not draw the
+user chose on proposals (2026-12-25; DECISION "Visual stage bundle 6", "Chosen on the
+proposals"). Until a task lands, the code keeps today's behavior.
+
 ## Inbox/Triage SPEC Approval Receipt
 
 - **Gate:** the complete production-adapted Inbox/Triage amendment in this
@@ -295,12 +313,12 @@ Until a task lands, the code keeps today's behavior.
 | Object storage | Cloudflare R2 (S3 API) | — | Phase 52: account backups, outside Supabase ([Account backup](#account-backup)) |
 | Scheduling | `pg_cron` + `pg_net` | Supabase extensions | Daily guest cleanup; from Phase 52 the daily backup and summary calls to the function |
 | Monitoring | Healthchecks.io | — | Phase 52: emails the owner on a failed or missing daily backup summary and a missed monthly restore check |
-| Hosting | Vercel Hobby | — | Client app from `main`; no Next.js server code of our own, but the dynamic `/grid/[nodeId]` route is rendered by Next.js's App Router on Vercel, so a Next.js advisory about App Router or Server Components request handling applies (real-use DECISION, Next.js paragraph, 2026-12-14) |
+| Hosting | Vercel Hobby | — | Client app from `main`; no Next.js server code of our own, but the dynamic `/grid/[nodeId]` route is rendered by Next.js's App Router on Vercel |
 | Theming | next-themes | latest | Dark/Light mode; until the link is published the app shows light only (Decision 10) |
 | Fonts | Hanken Grotesk, Pretendard Variable (default theme, from Phase 57) | — | Latin and Korean UI text; SIL Open Font License; per-theme faces in DESIGN_TOKENS |
 | Dates | date-fns | 4.x | Date arithmetic — aging, urgency, calendar rendering; display goes through the locale date formatter ([Copy and Localization](#copy-and-localization)) |
 | State Management | Zustand | 5.x | Lightweight client state — sidebar, drag state, calendar view |
-| Animation | Motion (Framer Motion) | latest | The jiggle of the sidebar's delete target, sinking effects, floating animation, vignette, magnet snap |
+| Animation | Motion (Framer Motion) | latest | Sinking effects, floating animation, vignette, magnet snap |
 | Drag & Drop | @dnd-kit/core + @dnd-kit/sortable | latest | Grid reordering, calendar scheduling, timeline ordering |
 | Package Manager | pnpm | latest | Fast, disk-efficient dependency management |
 
@@ -376,7 +394,7 @@ Until a task lands, the code keeps today's behavior.
 
 **System Node surfaces:** Not new routes. The Inbox and Archive View system Nodes use `/grid/[nodeId]`; `GridRuntime` dispatches on `systemRole` to render the Triage workspace or Archive View surface instead of the standard grid.
 
-**Quick Capture entry surface:** Not a route. The `+` entry surface is an anchored popover from the sidebar `+` button, an overlay on the current page, as is the idea window.
+**Quick Capture entry surface:** Not a route. The `+` entry surface is an anchored popover (from Phase 70 a menu) from the sidebar `+` button, an overlay on the current page, as is the idea window.
 
 **Create and edit windows:** Not a route. One window over any page, opened by a request ([Create and edit windows](#create-and-edit-windows-modal--not-a-route-from-phase-65)).
 
@@ -431,9 +449,9 @@ Until a task lands, the code keeps today's behavior.
 
 ### Route: `/` (Level 0 Grid)
 
-- **Structure:** Full-width 18x9 grid occupying the main content area. Fixed icon-rail sidebar (always visible, `w-12`). The breadcrumb is not revealed on L0; the sidebar Home button shows the current page ([Breadcrumb reveal and Home button](#breadcrumb-reveal-and-home-button); until Phase 50 a fixed breadcrumb shows the "Home" root-only state).
+- **Structure:** Full-width 18x9 grid occupying the main content area. Fixed icon-rail sidebar (always visible, `w-12`; from Phase 70 by the window's size). The breadcrumb is not revealed on L0; the sidebar Home button shows the current page ([Breadcrumb reveal and Home button](#breadcrumb-reveal-and-home-button); until Phase 50 a fixed breadcrumb shows the "Home" root-only state).
 - **Content:** Nodes only. No Bits at Level 0.
-- **Sidebar:** Permanent narrow icon rail, always visible, identical across all levels. Icons: Home (top-most, on every route; feedback F21, Phase 50), account icon (right below Home, S23; [Account icon and modal](#account-icon-and-modal-sidebar-not-a-route)), from Phase 52 `Backup` (right below the account icon; [Account backup](#account-backup)), + (add), Search (from Phase 61 the launcher, in the same place with the same icon), Calendar (top); Trash, dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle (bottom). Phase 47 adds the account icon and Phase 50 the every-route Home button; whichever lands second keeps the order Home, account icon, `+` (F33). Until Phase 50, Home shows only on Calendar and system-Node routes, as today. No fold/unfold mechanism.
+- **Sidebar:** From Phase 70: [Sidebar](#sidebar-from-phase-70). Until then a permanent narrow icon rail, always visible, identical across all levels. Icons: Home (top-most, on every route; feedback F21, Phase 50), account icon (right below Home, S23; [Account icon and modal](#account-icon-and-modal-sidebar-not-a-route)), from Phase 52 `Backup` (right below the account icon; [Account backup](#account-backup)), + (add), Search (from Phase 61 the launcher, in the same place with the same icon), Calendar (top); Trash, dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle (bottom). Phase 47 adds the account icon and Phase 50 the every-route Home button; whichever lands second keeps the order Home, account icon, `+` (F33). Until Phase 50, Home shows only on Calendar and system-Node routes, as today. No fold/unfold mechanism.
 - **Empty Home:** a Home with no Node is an empty Grid (user, 2026-12-24). The first-visit guide phase brings the guide.
 - **Interactions:** Click Node → navigate to `/grid/[nodeId]`. Dark/light Theme toggle (hidden from Phase 57 until the link), Color Theme toggle, the launcher, the item menus and the Grid keyboard ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)), quick add on an empty cell ([Quick add](#quick-add-on-an-empty-cell-from-phase-61)). DnD enabled.
 - **Visual:** Level 0 background color (`--grid-bg-l0`). Standard grid line density. No depth effects at Level 0.
@@ -459,11 +477,13 @@ Until a task lands, the code keeps today's behavior.
   uses the app-level screen parts (title as the page's `h1`, one reason line,
   one button, as on [App-level screens](#app-level-screens); copy in
   [Feedback copy](#feedback-copy), Dialogs and shell); focus moves to
-  `Go to Home` when it appears (ST36), which navigates to `/`. No write starts
-  from it: the sidebar `+` is disabled (a real `disabled` button, dimmed, the
-  reason as its wrapper's `title`), and
+  `Go to Home` when it appears (ST36), which navigates to `/`. No write into that Grid starts
+  from it: until Phase 70 the sidebar `+` is disabled (a real `disabled` button, dimmed, the
+  reason as its wrapper's `title`); from Phase 70 it opens, since an idea can still be written,
+  and its rows 프로젝트 and 할 일 are dimmed with 이 프로젝트는 열 수 없어요 (상태-40; user,
+  2026-11-17); and
   when the screen appears every create and confirm surface of the Grid shell
-  closes (the `+` menu, the Node and Bit create
+  closes (until Phase 70 the `+` menu, from then it stays and its two rows dim; the Node and Bit create
   dialogs however opened, from Phase 65 the create and edit window when its item
   would go into that Grid, an open item
   or empty-cell menu, from Phase 61 a quick-add field, and the move
@@ -477,7 +497,7 @@ Until a task lands, the code keeps today's behavior.
   acted on (ST32). The write functions already refuse a
   parent in Trash or Archive (`parent_inactive`); the screen replaces a Grid
   that looked writable and rolled each write back.
-- **Sidebar:** Trash icon visible on all levels. "+" context-aware: Level 1-2 shows Node/Bit chooser, Level 3 creates Bit directly.
+- **Sidebar:** the same as on Home ([Sidebar](#sidebar-from-phase-70)). What its `+` can make here: [Quick Capture](#quick-capture--entry-surface-modal--not-a-route).
 - **Depth visual effects:**
   - Grid line density increases with level (thinner, denser lines).
   - Background color changes per level (`--grid-bg-l1` through `--grid-bg-l3`) — progressively cooler/darker.
@@ -501,10 +521,10 @@ a short reason under its label (P2 "Unavailable actions").
 
 | Item (state) | Rows |
 |---|---|
-| Node (live, ordinary) | Open · Edit ─ Archive · Move to Trash. Add to Favorites / Remove from Favorites joins after Edit in the sidebar phase, with the Favorites part; hidden until then (shared rule 4; user, 2026-12-21) |
+| Node (live, ordinary), on its card and from Phase 70 as a [Favorite](#favorites-from-phase-70) | Open · Edit · Add to Favorites / Remove from Favorites (from Phase 70; hidden until then: shared rule 4; user, 2026-12-21) ─ Archive · Move to Trash |
 | Bit (live, active) | Open · Edit · Mark as complete · Promote to Node ─ Move to Trash (no Archive: mockup DECISION "Archive, R18") |
 | Bit (live, complete) | Open · Edit · Mark as active · Promote to Node ─ Move to Trash |
-| Built-in Node (Inbox, Archive View), in the sidebar (and on a Grid until Phase 62) | Open |
+| Built-in Node (Inbox, Archive View), in the sidebar (and on a Grid until Phase 62); from Phase 70 the sidebar's Calendar too, which has no Node (user, 2026-12-26) | Open |
 | Empty cell on Home (L0) | New Node here |
 | Empty cell in a level 0 or 1 Node's Grid | New Node here · New Bit here |
 | Empty cell in a level 2 Node's Grid | New Bit here |
@@ -540,6 +560,7 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   `grid_full`) report through the failure toast (알림-12). With no answer the Bit
   stays busy until the snapshot refetch settles: still a Bit, the failure
   toast; gone, or not settled, nothing (user, 2026-12-22).
+- **Add to Favorites / Remove from Favorites** (from Phase 70): [Favorites](#favorites-from-phase-70).
 - **Archive:** the Node archive, an immediate hide (group 2).
 - **Move to Trash:** [Move to Trash and Undo](#move-to-trash-and-undo-from-phase-60).
 - **New Node here / New Bit here:** the create window for that kind, placed in
@@ -558,7 +579,7 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
 **Opening** (P2-4; R9).
 - A click opens the item, as today.
 - **Right-click** on a Node or Bit card, an empty cell or a sidebar built-in
-  entry opens its menu with its top-left corner at the pointer; the browser's
+  entry (from Phase 70 the Calendar's and a Favorite too) opens its menu with its top-left corner at the pointer; the browser's
   own menu does not show there, nor on the frame around the cells, where no
   menu opens (user, 2026-12-24). A text field, the quick-add field included,
   keeps the browser's menu.
@@ -578,7 +599,7 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   `contextmenu` event that no pointer made opens the same menu, since the system
   may keep the key and send the page only that. Its Open
   takes the focus along, as `Enter` on the card does.
-- **A built-in entry of the sidebar** opens its menu by the same keys and by a
+- **A built-in entry of the sidebar** (from Phase 70 a Favorite too, whose touch hold lifts it as a card's does) opens its menu by the same keys and by a
   `contextmenu` event that no pointer made, beside the entry (8px to its right, tops
   aligned, so it covers no other entry; user, 2026-12-23), and by a press held
   half a second (the empty cell's hold); the release does not open the page
@@ -742,7 +763,9 @@ the deadline.
 - **What shows is what the drop does.** A project or a segment of the path under the
   pointer takes the card; otherwise the cell under the card's first cell does, and when a
   project stands in that cell, the project, as in a drag by key. So a wide card that would
-  land elsewhere than the pointer says so before it is dropped (Phase 65 mi-14).
+  land elsewhere than the pointer says so before it is dropped (Phase 65 mi-14). From Phase 70
+  no cell takes it while the pointer is over the sidebar, where a project can go into the
+  [Favorites](#favorites-from-phase-70).
 - **Over a taken cell** (user, 2026-12-25): a project that can take it shows the drop
   target and says 안으로 옮기기; a task, whose cell takes nothing, fades under hatching and
   says 할 일이 있는 칸이에요. A cell that a wide task only covers is empty, so it shows the
@@ -780,8 +803,8 @@ and take the project icons, the deadline with its two levels and a task without 
 their layout and their own rules ([Grid Explorer](#grid-explorer-and-dedicated-search))
 stay until that page's phase, as do its staging cards. From Phase 67 the Grid, its cells and
 its cards speak the device language, names for assistive technology included: they are drawn
-only once the account has been read, so no server-rendered Korean comes first. The path and
-the sidebar keep English until their phases.
+only once the account has been read, so no server-rendered Korean comes first. The path keeps
+English until its phase, the sidebar until Phase 70.
 
 ### Quick add on an empty cell (from Phase 61)
 
@@ -889,9 +912,9 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
 (the line timer), "Trash, bundle 9" (Undo and failures); "Visual stage bundle
 2" (the single-item toast names the item).
 - **No confirmation** from any entry: the menu row (danger red), `Delete` or
-  `Backspace` on a focused card, a drop on the sidebar's "Drop here to
+  `Backspace` on a focused card, until Phase 70 a drop on the sidebar's "Drop here to
   delete" target (shown only while a card is dragged, in the Search button's
-  place; its look, shake included, stays until the sidebar phase), and the
+  place; it goes then, since nothing on the sidebar changes during a drag, R3), and the
   task window's menu. The item hides at once ([Write feel](#write-feel) group
   2). While a built-in card is dragged the target does not appear, and the
   Move to Trash path refuses a built-in Node before any write (user,
@@ -953,8 +976,8 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
 Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
 §Feedback Status Surfaces (`DP-FB-01`).
 
-- **Home button.** At the very top of the sidebar on every route, above the
-  account icon and `+` (F21). It navigates to `/`. On L0 it shows as the
+- **Home button.** At the very top of the sidebar on every route (F21), above the `+`, until Phase 70 with the
+  account icon between them. It navigates to `/`. On L0 it shows as the
   current page (`aria-current="page"`) and reveals nothing; on pages without a
   breadcrumb (Inbox, Archive, Calendar, Trash) hovering it reveals nothing.
 - **Hidden by default.** On a Node's Grid the breadcrumb is hidden and is
@@ -969,7 +992,8 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   when nothing above it is open. `Esc` closes one layer per press, top-most
   first: the dialog layer (a dialog, the Bit popup, the launcher, the
   `+` entry surface, the Scratch
-  modal and, from Phase 60, an open item or empty-cell menu), then a quick-add
+  modal, from Phase 60 an open item or empty-cell menu, and from Phase 70 the drawer, the
+  chooser and the theme window), then a quick-add
   field (from Phase 61), then the deadline picker, then the
   breadcrumb (user, 2026-10-22). In the dialog layer the Bit popup is the
   lowest: a menu, a popover, the deadline question, the Add step field, a
@@ -1034,6 +1058,146 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   restore, an unhide or a promotion may land under a segment of the revealed
   bar (Task 249).
 - Below 1024px the reveal is a desktop feature (S42 (4)).
+
+### Sidebar (from Phase 70)
+
+Real-use DECISION R1, R3, P5, "Sidebar zone B" and "Visual stage bundle 6"; mockup DECISION
+"Sidebar, Appearance and built-in cards, bundle 3", "Small windows" and "Built-in Nodes in the
+sidebar only"; Korean-first DECISION "One sidebar on every screen". Looks: DESIGN_TOKENS [Visual
+Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57), "Parts (Phase 70)". One
+rail, the same on every page that has it; it does not fold. Until Phase 70 it is the rail that
+[Route: `/`](#route--level-0-grid) describes.
+
+**Its three zones**, a line between them, their names never shown:
+
+| Zone | Entries, from the top |
+|---|---|
+| A | 홈 · 추가 · 런처 |
+| B | 아이디어 · 캘린더 · 아카이브, a short line, the [Favorites](#favorites-from-phase-70) |
+| C, at the bottom | 휴지통 · 테마 · 계정. 도움말 joins between 테마 and 계정 in the guide phase and is hidden until then |
+
+The Backup button is gone: backup opens from the account window
+([Account backup](#account-backup)).
+
+- **Names** are in the device's language. A balloon beside the entry shows its name on the pointer
+  and on keyboard focus: the launcher's with its key, a Favorite's whole title, the account's
+  its name or, while the connection is unstable or offline, that sentence. Home shows none on a
+  page where it reveals the path, which unfolds in the same place (user, 2026-12-27). No balloon
+  shows while something is dragged or while the entry's own menu or window is open.
+- **Size** (mockup DECISION "Small windows"). By the window's width the rail is 68px, 56px under
+  1440 and 48px under 1152, its buttons 44, 38 and 36px. By the window's height the buttons are
+  38px under 760 and 36px under 700, and the space between them shrinks; of the two the smaller
+  button counts. Nothing that can be pressed is under 24px. The longest rail (three zones, the
+  drawer, and five Favorites, or four in a window under 700px) fits 1024×640. In a window too low
+  for it the rail scrolls, without a scrollbar, and the entry with the focus is always in view (user, 2026-12-27). What stands beside the rail (the page, the path, the
+  toasts) follows its width from one value.
+- **The current place.** Home, a built-in page, the Calendar in either view, Trash, a Favorite and a
+  row of the drawer carry the same mark and `aria-current="page"`. Inside a project that lies
+  under a Favorite, that Favorite carries a lighter mark, every one of them when several are on the
+  path. A closed drawer shows nothing of what is in it (user, 2026-12-25). The bar at the left edge
+  and the dot on the pointer go.
+- **Keyboard.** The rail is one Tab stop, a toolbar to assistive technology: `↑` and `↓` move over
+  its entries, dotted slots and the drawer's button included, and stop at its ends. The path follows Home, so when
+  the rail's stop is Home it comes after the rail by `Tab`, and when the stop lies below, before it. Tab enters at the entry
+  that had the focus last on this page, otherwise at the current place, otherwise at Home. When the
+  entry with the focus goes (a Favorite removed, sent away or gone in another tab), the next one in its place has it, else the one
+  above; after the drawer's last row the last Favorite shown; and when the page changes with it, the page has it. `Enter` does what a click does, once for a held key.
+- **Menus.** The three built-in entries open a menu with Open alone, the Calendar too (user,
+  2026-12-26), and a Favorite the project's menu, as [Opening](#item-menus-and-grid-keyboard-from-phase-60)
+  says. A menu, the drawer, the chooser and the `+` menu close when the page changes under them,
+  by a step back in the history too (Phase 60 mi-40).
+- **The marks.** 아이디어 carries the number of ideas (all of them until the 아이디어 phase tells the
+  finished ones): none at 0, a warm colour from 8, red from 15, "99+" from 100. 캘린더 carries
+  the most urgent level of the account (SCHEMA Key Queries, Global urgency): a dot in the colour of
+  `near` or `soon`, or a red "!" once something is past. 계정 carries the connection at its
+  top right and the backup at its bottom right, red for a failed run and yellow for no check in 7 days; the
+  two never cover each other, and nothing on the rail moves while a backup runs. Each mark is part of its
+  entry's name for assistive technology and keeps an edge in forced-colours mode.
+- **While a card of a Grid or an item of the Calendar is dragged** the icons stay what they are, and what takes nothing dims
+  (the Ideas page's own drags get this with their phase). For a
+  task that is the whole rail, for a project all but the Favorites
+  ([Favorites](#favorites-from-phase-70), Dragging). There is no place to delete on the rail. A card
+  let go over the rail where nothing takes it goes back to its cell and nothing is written; until
+  Phase 70 it moves to the nearest cell of the first column.
+
+### Favorites (from Phase 70)
+
+Real-use DECISION R6, "Sidebar zone B" and "Visual stage bundle 6". A Favorite is a shortcut to an
+ordinary Node, which stays in its Grid; the data holds which Nodes and their order (SCHEMA
+[Favorites](SCHEMA.md#favorites)), the rest is this section.
+
+**What shows.** Up to five Favorites, four in a window under 700px of height, each as its project's icon
+in its colour, without progress, deadline or aging. The others are in the drawer, whose button
+says how many: "+2". While there is room, dotted slots show it, two at most (four Favorites: one;
+five: none). A new account and the demo have none.
+- A Favorite shows only while its project and every project above it are neither in Trash nor in
+  the Archive, so one inside a project that is just being sent goes with it at once.
+- **The drawer** opens beside its button, on a click or `Enter`: icon and title for each row, the
+  current place marked, the same menu, a scroll with the cue 아래에 더 있어요 when it is long. `Esc`, a press outside
+  and a change of the page close it, and the focus goes back to the button. The menu of a row opens over the open
+  drawer and gives the focus back to the row; when what it opens closes the drawer, as an edit window does, the
+  drawer's button has the focus afterwards.
+- A click or `Enter` on a Favorite opens its Grid, from the Ideas page after its leave question.
+
+**Adding and removing.**
+- **By menu:** a project's menu has 즐겨찾기에 추가 (공통-15) after Edit, or 즐겨찾기에서 제거
+  (사이드바-14) when it is one; on its card and on the Favorite itself.
+- **By a dotted slot:** the pointer or the focus shows 자주 여는 프로젝트는 즐겨찾기에 고정해 두세요
+  (안내-104); a press opens the chooser beside it (user, 2026-12-25), 즐겨찾기에 추가할 프로젝트
+  (사이드바-32) over the launcher's search field and [parent list](#launcher-modal--not-a-route-from-phase-61) with its keys. It lists the projects of
+  every level that are no Favorites yet; one that is a Favorite is left out, and what is inside it is found by typing. The `›` shows only on a project that holds one that can be chosen. Here a full Grid dims nothing. A choice adds the project and
+  closes it; `Esc`, a press outside and a change of the page only close it, and the focus goes back to the slot.
+- Both add it as the last one shown: into the next free slot, or, with all places taken, into the last
+  one, whose Favorite goes to the front of the drawer.
+- **Writing** is an ordinary write ([Write feel](#write-feel) group 1): the new order shows at once, a
+  failure takes it back with its toast (알림-25 to 알림-27), a success says nothing, and there is no Undo.
+  One action is one call of `set_favorite()`, which carries a place, so the calls of one account go in turn.
+- **Trash and Archive** take a project out of the Favorites, with those inside it, in the same save; a refusal brings
+  them back, an Undo or a restore does not (user, 2026-12-26).
+
+**A Favorite's own menu** is the project's: Open · Edit · 즐겨찾기에서 제거 ─ Archive · Move to Trash,
+without the `⌫`, since `Delete` and `Backspace` do nothing on a Favorite (user, 2026-12-27). A closed
+edit window gives the focus back to it.
+- **When the project that is sent is on screen, or a project inside it is,** Archive and Move to Trash lead to the
+  level above the project that was sent: the Grid it stood in, or Home (user, 2026-12-27). Example: in
+  캠핑 › 장비, sending 캠핑 leads to the Grid that held 캠핑. The address is replaced, so a step back
+  does not end on the unavailable screen. When the server refuses, the card is back in that Grid and the toast says why. Offline nothing is sent
+  and the screen stays.
+
+**Dragging.**
+- **A project's card into the Favorites**, on Home and in a Grid. The Favorites light up with 즐겨찾기에
+  추가 beside them, not for one that is a Favorite already. It goes where it is let go (user,
+  2026-12-26 and 2026-12-27): between two Favorites, where the line of reordering shows its place;
+  on a dotted slot, which then takes the look of the target, as the last. With all places taken it stays where it
+  is let go and the lowest shown goes to the front of the drawer, whose button shows its new number while the
+  card is over the Favorites; under the last one or over that button it takes the last place shown. The
+  project does not move in its Grid. While the pointer is over the rail no cell is a target.
+- **A Favorite**, on every page, and a row of the open drawer. It lifts as a card does (8px with a
+  mouse, a hold by touch, which opens its menu when it is let go in place). A line shows where it will stand; its own place is an empty dotted
+  one, and the built-in entries dim. On the drawer's button it goes to the front of the drawer. Outside the rail
+  the words 즐겨찾기에서 제거 stand beside the pointer, and letting go there removes it. Let go on the rail outside the Favorites, on 휴지통 too, it goes back to its place: nothing is
+  removed and nothing is trashed (user, 2026-12-27). A Favorite never
+  moves its project: no cell, card or segment of the path takes it.
+- **By keyboard** (user, 2026-12-25): `Space` lifts a Favorite, `↑` and `↓` move it one place and
+  stop at the ends, `Space` drops it, `Esc` puts it back. From the last place shown `↓` goes on into the drawer, which
+  opens for it without taking the focus; dropped there, its row has the focus. The strip under it names the keys: ↑ ↓ 옮기기 · Space 놓기 · Esc 취소 (Grid-31, Grid-32, 공통-27). A screen reader hears its
+  title and its place. A press by pointer, another focus or a step back in the history cancels, as for a card.
+
+### Theme window (from Phase 70)
+
+Real-use DECISION P5-1 and "Visual stage bundle 6"; mockup DECISION "Sidebar, Appearance and built-in
+cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the page.
+- **One preview for each visible theme:** a crop of the running app in that theme, the rail and a few
+  cards, at 80 % of its real size, with the theme's name under it; the one in use has a ring and 사용 중
+  (테마-10). It is a picture file, one for each theme and language, made with the comparison tool from the guest's demo.
+- The window is 1180px wide however many themes there are (user, 2026-12-25). A smaller window cuts the
+  crops narrower and never scales them, and the window scrolls inside when it must.
+- The previews are one Tab stop, which starts on the theme in use; the arrows move over them, and a
+  click, `Enter` or `Space` chooses. The whole app changes at once and the window stays open.
+- The choice stays a device preference, as before (DESIGN_TOKENS, Theme set): a device whose stored
+  theme is hidden shows Grid in use and keeps its value until something is chosen.
+- `×` (its balloon: 닫기, Esc), `Esc`, a press outside and a change of the page close it; the focus goes back to its button.
+- 밝게 · 어둡게 · 시스템 are not in it until the link (P5-1, 2026-12-13).
 
 ### Bit Detail Popup (Modal — not a route)
 
@@ -1109,7 +1273,8 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
     Afterwards it can be moved anywhere: a move never changes a date, and nothing stops it.
   - The date is saved first and the order after it, two calls (PLANNING_STANDARD §6). The order goes only once the
     date is known to be saved by its answer, not after an unknown one, also when a later read finds it saved; when the order
-    fails the date stays, and the step where it was, and a toast says so.
+    fails the date stays, and the step where it was, and a toast says so. From Phase 71 one call can carry both (SCHEMA
+    Hook 3, "A step's place with its date"; user, 2026-12-27); the Calendar phase, its first caller, moves this window to it.
   - After a date the focus is on the step's 시간 or its time at once, whether the row moves or not, so that a time can
     follow; when the date is not saved and the 시간 goes with it, on the calendar button
     (a finished step's title). The moved row stays in view; it slides to its place (at once under reduced motion) and is marked for a moment
@@ -1247,7 +1412,7 @@ DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-fro
   menu or small popover closes first (an item's menu, the `+` surface, the
   Calendar's `+`, a date picker). `Cmd+K` does nothing while something is
   dragged, on the Ideas page too, or while a modal dialog or a blocking screen
-  is open: a create, edit, account or backup dialog, a question, the idea
+  is open: a create, edit, account, backup or, from Phase 70, theme dialog, a question, the idea
   window, the restoring and narrow-window screens, the deletion-grace dialog
   (Phase 60 mi-17). A task window is not one of them: the launcher opens above
   it.
@@ -1625,7 +1790,7 @@ Both system Nodes use `/grid/[nodeId]`. `GridRuntime` reads the Node's `systemRo
 | `'inbox'` | Triage workspace (below) |
 | `'archive_view'` | Archive View surface (below) |
 
-System Nodes always appear in the sidebar (queried by `systemRole !== null`) regardless of `hiddenFromGrid`. They cannot be archived or trashed. Their menu is Open only (from Phase 60, which removed "Remove from L0 Grid" and "Show on L0 Grid"), and from Phase 62 they are never on a Grid (Architecture Decision 15). A built-in entry in the sidebar is the same button as the other entries, whatever `hiddenFromGrid` says (from Phase 62; before it a hidden one was dimmed with a dashed edge); it keeps its bar at the left edge (on hover and on its own page) and its hover dot.
+System Nodes always appear in the sidebar (queried by `systemRole !== null`) regardless of `hiddenFromGrid`. They cannot be archived or trashed. Their menu is Open only (from Phase 60, which removed "Remove from L0 Grid" and "Show on L0 Grid"), and from Phase 62 they are never on a Grid (Architecture Decision 15). A built-in entry in the sidebar is the same button as the other entries, whatever `hiddenFromGrid` says (from Phase 62; before it a hidden one was dimmed with a dashed edge); it keeps its bar at the left edge (on hover and on its own page) and its hover dot until Phase 70, which marks the current place alike everywhere ([Sidebar](#sidebar-from-phase-70)). The Calendar's entry, which stands between the two from Phase 70, has no Node (user, 2026-12-26).
 
 `GridRuntime` remains the present route/dispatch owner. The proposed Inbox
 architecture replaces only the body rendered for `'inbox'`; it does not add a
@@ -1635,8 +1800,19 @@ the Explorer search navigate to the general Grid route.
 ### Quick Capture `+` Entry Surface (Modal — not a route)
 
 - **Trigger:** Sidebar `+` button. Anchored popover that slides/fades in next to the `+` (not a centered modal). Visual realization: `docs/recipes/quick-capture-entry-surface-visual-recipe.md`.
-- **Structure:** Two intent groups — **Ideas** (Scratch) and **Create** (Node, Bit). Scratch is the primary action by position. The surface may show an optional surface-level `Cmd+K` launcher hint; the Scratch row itself carries no per-row shortcut.
-- **Focus and held keys (from Phase 61):** closed without choosing a row, the surface gives the focus back to the `+` (Phase 60 mi-14), and an `Enter` held on the `+` opens it once (mi-29); the Calendar's `+` does the same. Its redraw belongs to the sidebar phase; its footer names the launcher.
+- **From Phase 70 it is a menu** (the menu part; real-use DECISION P4-1 and "Visual stage bundle 6"; mockup DECISION "Sidebar states"), in the device's language, beside the `+` (8px to its right, tops aligned), the same on every page, the Calendar included. A press on the `+` opens it, and another closes it.
+  - Two groups, each under its line: 가볍게 메모하고 나중에 배치해요 (사이드바-8) with 아이디어 (사이드바-25); 원하는 위치에 바로 배치해요 (사이드바-9) with 프로젝트 (공통-40) and 할 일 (공통-39). The names stand without 추가 (user, 2026-12-26). There is no launcher line at the foot, and no row has a shortcut.
+  - **The `+` is never disabled** (user, 2026-11-16). What cannot be made now stays in the menu, dimmed with its reason, and takes the focus without running, as in every menu. What each page allows is the launcher's table ([Launcher](#launcher-modal--not-a-route-from-phase-61), "Where a new item goes"), judged by the same code:
+
+    | Opened on | 프로젝트 | 할 일 |
+    |---|---|---|
+    | Home | dimmed when Home is full: 빈 칸이 없어요 (메뉴-14) | asks for a parent |
+    | A level 0 or 1 Node's Grid | dimmed when that Grid is full | the same |
+    | A level 2 Node's Grid | dimmed: 이미 가장 깊은 층이에요 (공통-34) | dimmed when that Grid is full |
+    | Ideas, Archive, Trash, Calendar | goes to Home; dimmed when Home is full | asks for a parent |
+    | An unavailable Grid | dimmed: 이 프로젝트는 열 수 없어요 (상태-40) | the same |
+- **Structure until Phase 70:** Two intent groups — **Ideas** (Scratch) and **Create** (Node, Bit). Scratch is the primary action by position. The surface may show an optional surface-level `Cmd+K` launcher hint; the Scratch row itself carries no per-row shortcut. The Calendar has a surface of its own with Node and Bit alone.
+- **Focus and held keys (from Phase 61):** closed without choosing a row, the surface gives the focus back to the `+` (Phase 60 mi-14), and an `Enter` held on the `+` opens it once (mi-29); the Calendar's `+` does the same.
 - **One host for the create window (from Phase 61; its fields, lines and closing: [Create and edit windows](#create-and-edit-windows-modal--not-a-route-from-phase-65)).** It opens over any page, with a kind and the Grid it was opened on, and from the launcher a title and a parent filled in.
 - **Scratch:** Opens the idea window (below; until Phase 64 a centered one-line capture modal). Captured Scratch is a Bit parented to the Inbox Node (icon `"sparkles"`, `x=0,y=0` sentinel); routed to Inbox regardless of current location; no parent/cell selection in fast capture. Capture never navigates. If the Inbox workspace is mounted, the new Scratch becomes selected after the capture surface closes; see [Scratch Pool](#scratch-pool) New capture.
 - **The idea window (from Phase 64)** replaces that modal. It stands in the launcher's place, 640px wide, with one input line and under it `↵` 아이디어에 저장 and 아이디어에서 나중에 배치 (만들기-7, 만들기-8); the page behind it is veiled and the focus stays in the window (ISSUE-16-02). What a captured Scratch is and where it goes do not change.
@@ -1648,7 +1824,7 @@ the Explorer search navigate to the general Grid route.
 - **Create (Node/Bit):** Opens the [create window](#create-and-edit-windows-modal--not-a-route-from-phase-65). Context rules: a task is never made on Home itself, so from there it opens with no parent; inside a Node, the task's parent is that Node; Level 3 takes tasks only.
   - **Outside a Grid** (R23, Phase 55): L0, the Inbox and Archive pages (`/grid/<id>` of a system Node) and the Calendar routes are outside an ordinary Grid. There a new Node goes to L0 (Home), with L0's rules (its level, its Grid and 홈 in its lines), and a Bit needs a parent: the window opens with none and its list asks for one, on the Calendar whatever its Pool shows, and there with the focus in the parent field (user, 2026-11-15: creating is separate from the Pool). A system Node is never the parent of a dialog create (a Scratch is made only by Scratch capture and, from Phase 61, by the launcher).
   - **Parent selector** (R23): lists only live ordinary Nodes, levels 0–2: system Nodes and trashed or archived Nodes (and the Nodes below them) are left out.
-  - **Placement** (P4-5, Phase 55): the Grid is read as two halves of 9 columns. A new Node takes the first empty cell of the left half (columns 0–8) in reading order (row by row from the top, left to right in a row); a new Bit, of the right half (columns 9–17). Only when its half is full does it take the first empty cell of the other half in the same order; when both are full the window says so. This holds for every dialog create (`+`, the Calendar) and every launcher create (from Phase 61); a create from the empty-cell menu, New Node here / New Bit here, and quick add keep their cell, and server placement (restore, unarchive, promotion, system Nodes, Inbox placement) is unchanged. The toast after a create comes in Phase 61 ([Toasts](#toasts), Create toasts), the NEW mark of a new card with the card family phase, and the `+` surface's dimmed rows on a full Grid with the sidebar phase.
+  - **Placement** (P4-5, Phase 55): the Grid is read as two halves of 9 columns. A new Node takes the first empty cell of the left half (columns 0–8) in reading order (row by row from the top, left to right in a row); a new Bit, of the right half (columns 9–17). Only when its half is full does it take the first empty cell of the other half in the same order; when both are full the window says so. This holds for every dialog create (`+`, the Calendar) and every launcher create (from Phase 61); a create from the empty-cell menu, New Node here / New Bit here, and quick add keep their cell, and server placement (restore, unarchive, promotion, system Nodes, Inbox placement) is unchanged. The toast after a create comes in Phase 61 ([Toasts](#toasts), Create toasts), the NEW mark of a new card with the card family phase, and the `+` surface's dimmed rows on a full Grid with Phase 70.
 
 ### Inbox / Triage Workspace (rendered for `systemRole: 'inbox'`)
 
@@ -2549,8 +2725,8 @@ is never shown again and is cleaned up 7 days later.
 
 ### Account icon and modal (sidebar, not a route)
 
-- One account icon at the top of the sidebar, above `+`, on every route
-  (S23). The Home button (feedback F21, Phase 50) sits above it. Task 234
+- One account icon on the sidebar on every route (S23): from Phase 70 at its foot, below 휴지통 and
+  테마 ([Sidebar](#sidebar-from-phase-70)); until then at the top, above `+`. The Home button (feedback F21, Phase 50) sits above it. Task 234
   places the icon below Home if Home has landed, otherwise at the very top, and
   Phase 50 then puts Home above it (F33). Lucide `user-round` for a guest,
   `user-round-check` for a signed-in OAuth account.
@@ -2570,8 +2746,10 @@ is never shown again and is cleaned up 7 days later.
   undone (from Phase 54: since it can be cancelled only within 24 hours);
   on success the visitor becomes a new guest and a success toast
   reports the deletion (F11 (3)). Profile settings are out of v1.
-- The account modal itself does not hold the backup; the sidebar `Backup`
-  button does ([Account backup](#account-backup)).
+- **Backup.** Until Phase 70 the sidebar's `Backup` button opens it. From Phase 70 the account's
+  variant of this modal has a row `Backup`, which closes the modal and opens the backup dialog
+  ([Account backup](#account-backup)); a guest has no such row (user, 2026-12-26). The account phase
+  draws a window that holds the backup itself, and the row goes.
 - OAuth runs client-side: the provider returns to `/` and supabase-js
   completes the sign-in in the browser; OAuth needs no server code (S21). Sign-up
   is open to anyone, and a new real account starts with its system Nodes only
@@ -2638,11 +2816,14 @@ Phases 52 (backup) and 53 (restore). Data, retention and the function's rules
 are in SCHEMA [Account backup](SCHEMA.md#account-backup); copy in
 [Feedback copy](#feedback-copy); looks in DESIGN_TOKENS `DP-BACKUP-01`.
 
-**Sidebar button.** A `Backup` button right below the account icon, on every
+**Sidebar button** (until Phase 70). A `Backup` button right below the account icon, on every
 route: the sidebar order becomes Home, account icon, `Backup`, `+`. Lucide
-`cloud-upload`; accessible name and tooltip `Backup`.
+`cloud-upload`; accessible name and tooltip `Backup`. **From Phase 70** the button is gone: the
+dialog opens from the row `Backup` of the account modal and, closed, gives the focus to the account
+button; the status dot moves to that button's bottom right and into its name (사이드바-4,
+사이드바-5), and the running motion goes (user, 2026-11-16 and 2026-12-26).
 
-- **Status dot**, only when something needs attention, in the slot of the
+- **Status dot**, only when something needs attention, until Phase 70 in the slot of the
   Calendar urgency dot: yellow when the last successful check is more than 7
   days old, red when the last run failed. No dot when backed up, not yet
   backed up, or for a guest. It is computed at render time from the
@@ -2654,7 +2835,7 @@ route: the sidebar order becomes Home, account icon, `Backup`, `+`. Lucide
   (flow review W4). Ages are judged from the `server_now` that came with the
   value plus the time since it arrived, never from the device clock (flow
   review G1).
-- **Running motion** while a run is in progress (`run_started_at` set and
+- **Running motion** (until Phase 70) while a run is in progress (`run_started_at` set and
   younger than the `interrupted` threshold, or this tab's own `Back Up Now`
   pending): the cloud
   stays still and only the arrow rises about 4px while fading in, then fades
@@ -2666,7 +2847,7 @@ route: the sidebar order becomes Home, account icon, `Backup`, `+`. Lucide
 
 **Dialog.** The button opens a dialog in the account modal's frame.
 
-- **Guest:** `Keep your Grid safe`, a note that signed-in accounts are backed
+- **Guest** (until Phase 70, which leaves no way to it): `Keep your Grid safe`, a note that signed-in accounts are backed
   up every day outside the main database and can be restored, `Sign in with
   GitHub`, `Sign in with Google`, and the line that signing in opens a new,
   empty account and does not move guest data. Not called "Sync": a backup is
@@ -2704,7 +2885,7 @@ G1).
   result; `interrupted` shows the red line; `abandoned` (the account is under
   deletion) shows the did-not-start line; `not_started` shows the
   did-not-start line. `Check again` is another single read.
-- Closing the dialog does not stop the run; the button's motion continues
+- Closing the dialog does not stop the run; until Phase 70 the button's motion continues
   until this tab sees the result.
 
 **Browser calls** (Task 259 advisory review, 2026-11-06). The hosted gateway
@@ -2829,7 +3010,7 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
 
 | Group | Writes | Behavior |
 |---|---|---|
-| 1. Immediate | Position moves (Grid drag, Calendar reschedule, Chunk order), parent-change moves (a drop on a Node, a breadcrumb drop), field edits (title, description, icon, color, deadline, priority), completion toggles, and creating Nodes, Bits and Chunks | Shown at once through the pending-write layer; on failure rolled back with a failure toast |
+| 1. Immediate | Position moves (Grid drag, Calendar reschedule, Chunk order), parent-change moves (a drop on a Node, a breadcrumb drop), field edits (title, description, icon, color, deadline, priority), completion toggles, creating Nodes, Bits and Chunks, and from Phase 70 adding, removing and moving a [Favorite](#favorites-from-phase-70) | Shown at once through the pending-write layer; on failure rolled back with a failure toast |
 | 2. Immediate hide | Trash and archive | The target hides at once and comes back on failure; the cascade is not predicted on the client, since descendants are reached only through the target |
 | 3. Server-confirmed | Permanent delete, Empty Trash, restore from Trash or Archive (the Undo of a Move to Trash included, from Phase 60, whose pending state is the toast's "되돌리는 중…"), Bit-to-Node promotion, a step's delete | The control or row that started it shows a loader after `DISPLAY_DELAY_MS` and a busy state; the result appears when the function answers. The loader is the feedback F03 loader (DESIGN_TOKENS §Feedback Status Surfaces, Task 243), one loader app-wide (user, 2026-10-22) |
 | 4. Inbox/Triage commands | The SCHEMA atomic commands | Their pending/reconciling UI and reconcile contract, as built (S28) |
@@ -2855,7 +3036,9 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   instead of a snapshot refetch. An answer with HTTP status 408, 502, 503 or
   504 counts as no answer, since the request may have reached the database.
   A write that waits behind an earlier write to the same record (for a deadline that
-  pulls others along, Phase 66, every record it names and a named step's task; for a change of a step, its task; for a save that moves its parent's deadline too, that parent; for an Inbox
+  pulls others along, Phase 66, every record it names and a named step's task; for a change of a step, its task;
+  for a save that moves its parent's deadline too, that parent; for a Favorite, from
+  Phase 70, the account's other Favorite writes, and a trash or an archive that takes a Favorite along waits with them; for an Inbox
   command the same Scratch; for Empty Trash, the Trash cleanup and account
   preparation the account) and is still unsent `2 × REQUEST_TIMEOUT_MS` after
   it queued is never sent and ends as a failed write, not an unknown outcome
@@ -3042,7 +3225,8 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   with the device language. Phase 61 does the same for the create toasts, the
   rolled-back create, the account limit (상태-42) and the offline write attempt
   that quick add and the launcher raise. Phase 67 does the same for the three refusals of a
-  move on a Grid: a full Grid, into itself, below the deepest level (user, 2026-12-26).
+  move on a Grid: a full Grid, into itself, below the deepest level (user, 2026-12-26). Phase 70 adds the
+  three of a Favorite, in the device's language.
 - **Existing calls** (F16): of today's 20 `toast(` calls, 17 are kept with
   their copy aligned to this form (below). A create does not
   toast a full Grid: the window stays open, keeps what was typed and says so (Task 244).
@@ -3120,25 +3304,27 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Question about the parent's deadline (create window from Phase 65, edits from Task 305) | 마감일 충돌 (할일창-10); {이름}의 마감일이 {이름}보다 늦어요. (할일창-1), the item and its project; both titles with their dates, with the time or 종일 (만들기-20) when both are on one day, an item without a title as 새 할 일 (할일창-2) or 새 프로젝트 (만들기-111); {이름}의 마감일도 함께 조정할까요? (할일창-11); 취소 (할일창-12, has the focus), 함께 조정 (할일창-13); from Phase 67 for a moved task too |
 | The pulling window (from Phase 68) | {이름} 마감일이 {날짜}로 조정돼요. (할일창-43); 마감일보다 늦은 {이름} 외 {n}개가 있어요. (할일창-44), one alone 마감일보다 늦은 {이름}이(가) 있어요. (할일창-45); the rows 할일창-47 and 할일창-48; 모두 (할일창-49) with {n}개 가운데 {n}개 (할일창-50); {이름}만 조정 (할일창-51), 함께 조정 (할일창-52, has the focus); `×` 마감일 바꾸기 그만두기 (할일창-53) |
 | Question before a move into another project or to Home (from Phase 67) | '{이름}'을(를) {이름}(으)로 옮길까요? (Grid-44), without a text; 취소 (공통-27, has the focus), 이동 (공통-8) |
-| Spoken while a card is moved, and how to move it (from Phase 67) | Grid-33 to Grid-43 |
+| Spoken while a card is moved, and how to move it (from Phase 67) | Grid-33 to Grid-43 (from Phase 70 without Grid-40, since nothing is trashed by a drop) |
 | Over a taken cell while a card is dragged (from Phase 67) | 안으로 옮기기 (Grid-29); 할 일이 있는 칸이에요 (Grid-30) |
 | The strip under a card moved by keyboard (from Phase 67) | 옮기기 (Grid-31) · 놓기 (Grid-32) · 취소 (공통-27) |
 | Question before a change is lost, an edit (from Phase 65) | 바꾼 내용을 버릴까요? (만들기-100); 프로젝트는 바꾸기 전 그대로 남아요 (만들기-101) or 할 일은 바꾸기 전 그대로 남아요 (만들기-102); 취소 (공통-27, has the focus), 버리기 (만들기-103) |
 | Deepest-level notice (from Phase 61) | 더 이상 하위 프로젝트를 만들 수 없어요 (Grid-26); 너무 잘게 나누면 오히려 시작하기 어려워요. 이곳에서는 **할 일**에만 집중해 보세요. (Grid-27); 확인 (Grid-4) |
 | Create refused after its window was closed: the create window or the idea window (no line, since the window is gone or another is open; user, 2026-12-23) | the rolled-back create toast above; the unsettled toast above for an unsettled outcome; nothing for a kept one, nor offline, whose toast was shown |
-| Home button (label and tooltip) | `Home` |
-| Account icon (accessible name, guest and account alike; no tooltip in the normal state, the connection sentence as tooltip and description while unstable or offline; user, 2026-10-30) | `Account` |
+| A Favorite that could not be added, removed or moved (from Phase 70) | '{이름}'을(를) 즐겨찾기에 추가하지 못했어요. (알림-25); '{이름}'을(를) 즐겨찾기에서 제거하지 못했어요. (알림-26); 즐겨찾기 순서를 바꾸지 못했어요. (알림-27) |
+| Sidebar names (from Phase 70, in the device's language) | 홈 (사이드바-1), 추가 (사이드바-26), 런처 with ⌘K (사이드바-27, 사이드바-6), 아이디어 / Ideas, 캘린더 (사이드바-29), 아카이브 (사이드바-30), 휴지통 (사이드바-2), 테마 (사이드바-28), 계정 (사이드바-3) |
+| Home button until Phase 70 (label and tooltip) | `Home` |
+| Account icon until Phase 70 (accessible name, guest and account alike; no tooltip in the normal state, the connection sentence as tooltip and description while unstable or offline; user, 2026-10-30; from Phase 70 its name shows as every entry's does) | `Account` |
 | Unavailable Grid (inside the Grid shell; stabilization ST18) | Title `Couldn't open this Grid.`; reason `It may have been deleted, moved to Trash or archived, or it may belong to another account.`; button `Go to Home` |
-| Sidebar `+` while the unavailable Grid shows (wrapper `title`; stabilization ST30) | `Adding restricted on this page` |
+| Sidebar `+` while the unavailable Grid shows, until Phase 70 (wrapper `title`; stabilization ST30) | `Adding restricted on this page` |
 | Tab title | A Node's Grid: `{title} – {app name}`; an unavailable Grid: `{app name}` alone. Inbox, Archive, Calendar (weekly and monthly) and Trash: `Inbox – {app name}`, `Archive – {app name}`, `Calendar – {app name}`, `Trash – {app name}`. L0: `{app name}` alone. `{app name}` is `APP_NAME`: `Grid`. Each page sets its title, so client navigation never leaves a stale one (user, 2026-10-22) |
 
 **Connection** (tooltip, and the polite announcement on entering the state)
 
 | State | Sentence |
 |---|---|
-| Unstable | `Connection is unstable. Changes may take longer to save.` |
-| Offline | `You're offline. You can look around, but changes can't be saved.` |
-| Recovered (screen readers only) | `Back online.` |
+| Unstable | `Connection is unstable. Changes may take longer to save.` (from Phase 70 in the device's language: 사이드바-12) |
+| Offline | `You're offline. You can look around, but changes can't be saved.` (from Phase 70: 사이드바-13) |
+| Recovered (screen readers only) | `Back online.` (from Phase 70 in the device's language: 사이드바-38) |
 
 **App-level screens**
 
@@ -3174,9 +3360,9 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 
 | Element | Copy |
 |---|---|
-| Sidebar button (accessible name and tooltip) | `Backup` |
-| Guest title | `Keep your Grid safe` |
-| Guest note | `Signed-in accounts are backed up every day, outside the main database, and can be restored.` followed by the account modal's guest sign-in note and the two sign-in buttons |
+| Sidebar button until Phase 70 (accessible name and tooltip); from Phase 70 the row in the account modal | `Backup` |
+| Guest title (until Phase 70) | `Keep your Grid safe` |
+| Guest note (until Phase 70) | `Signed-in accounts are backed up every day, outside the main database, and can be restored.` followed by the account modal's guest sign-in note and the two sign-in buttons |
 | Status, checking | `Checking…` |
 | Status, green | `Backed up. Latest backup: <time>` |
 | Status, running | `Backing up…` |
@@ -3434,8 +3620,8 @@ the earlier deferral of shared locale state, EN/KR resources and the toggle.
   Korean shows first (Phase 57 mi-5 does not arise). Accessible names and
   tooltips on cards and cells (a card's `…`, an empty cell's place) are not
   overlays: they follow the screen language, which on a Grid is the device's from
-  Phase 67 (user, 2026-12-21, D4), and so does the name of the sidebar's launcher button until
-  the sidebar phase (Launcher; 런처, 사이드바-27). `<html lang>` follows the
+  Phase 67 (user, 2026-12-21, D4). From Phase 70 the sidebar, its menus, the drawer, the chooser and the theme
+  window speak the device's language on every page, beside pages that are not redrawn yet. `<html lang>` follows the
   device language everywhere.
   User-authored text is never a resource string and is never translated.
 - **English copy (Korean-first DECISION "English copy follows the Korean",
@@ -3560,7 +3746,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/layout/add-flow-context.tsx` | Minimal React context — pages call `useAddFlow().openAddAtCell(kind, x, y)` to open the create window for that kind for an empty cell |
 | `src/components/layout/app-theme-provider.tsx` | From Task 278: the `next-themes` provider and `LIGHT_ONLY`, the one switch for light only until the link (forced light, stored choice kept; the sidebar hides the dark switch while it is on) |
 | `src/components/layout/color-theme-provider.tsx` | Applies the applied color theme (the stored one when visible, otherwise the default; from Task 278) to `<html data-color-theme="...">` |
-| `src/components/layout/color-theme-toggle.tsx` | Color theme picker — the color themes (four from Task 241; from Phase 57 the visible themes only, the default labelled "Grid"), swatches, selected check |
+| `src/components/layout/color-theme-toggle.tsx` | Color theme picker until Phase 70 — the color themes (four from Task 241; from Phase 57 the visible themes only, the default labelled "Grid"), swatches, selected check; the [theme window](#theme-window-from-phase-70) replaces it |
 | `src/components/calendar/calendar-view-header.tsx` | Shared Calendar weekly/monthly header — title/subtitle, view switch, previous/today/next controls |
 | `src/lib/db/datastore.ts` | `DataStore` interface — the abstraction boundary between app code and storage |
 | `src/lib/db/supabase-client.ts` *(Phase 42)* | Browser Supabase client: project URL, publishable key, session persistence |
@@ -3588,7 +3774,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/viewport.ts` *(Phase 48)* | The narrow-window rule from `MIN_WINDOW_WIDTH`, read when asked |
 | `src/components/layout/app-frame.tsx` *(Phase 45)* | The app-level frame: loading, failure, session-expired, account-being-deleted, security-check and narrow-window screens |
 | `src/components/layout/account-button.tsx` *(Phase 47)*, `account-modal.tsx` *(Phase 48)* | Sidebar account icon with the connection badge; the guest and account modal |
-| `src/components/layout/backup-button.tsx`, `backup-dialog.tsx` *(Phase 52)*; `restoring-screen.tsx` *(Phase 53)*; `deletion-grace-dialog.tsx` *(Phase 54)* | The sidebar `Backup` button with its status dot and running motion, its guest and account dialog, the restoring screen, and the deletion-grace dialog ([Account backup](#account-backup)) |
+| `src/components/layout/backup-button.tsx`, `backup-dialog.tsx` *(Phase 52)*; `restoring-screen.tsx` *(Phase 53)*; `deletion-grace-dialog.tsx` *(Phase 54)* | The sidebar `Backup` button with its status dot and running motion (until Phase 70), its guest (until Phase 70) and account dialog, the restoring screen, and the deletion-grace dialog ([Account backup](#account-backup)) |
 | `src/lib/feedback/toast.tsx` *(Phase 47; `.tsx` from Phase 57)* | Shared toast helper: kinds, counted bursts, timing (F13, F14); raises the toast part through `sonner`'s `toast.custom()`, in the caller's language (`showToast` English, `showToastIn`) (Task 282); toasts with an action, followed by one id through Undoing, replacement and close (`showActionToast`, `setToastUndoing`, `replaceToast`, `closeToast`; Task 285); one toast for each sentence (`showNamedToast`; Task 314) |
 | `src/instrumentation-client.ts` *(Phase 67)* | Next's hook at the start of a page change: notes the page asked for, so that a create toast knows a Grid that is being left (`gridInView()`, `src/lib/open-item.ts`) (Task 314) |
 | `src/lib/feedback/toast-stack.ts` *(Phase 60)* | Whether an event's target is in the toast stack, for a surface that closes on a press outside itself (Task 285) |
@@ -3681,7 +3867,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/stores/triage-preferences-store.ts` *(proposed; absent today)* | Validated device-local persistence for Pool sort and Breakdown sort, and from Phase 50 the last selected Scratch (F27) |
 | `src/lib/animations/grid.ts` | Grid animation variants — sinking, creation/deletion, depth transitions |
 | `src/lib/animations/calendar.ts` | Calendar animation variants — vignette expand, magnet snap |
-| `src/lib/grid-dnd.ts` | Grid DnD utilities — `gridCollisionDetection`: the delete target, a segment of the path or a project under the pointer, else the cell under the card's first cell |
+| `src/lib/grid-dnd.ts` | Grid DnD utilities — `gridCollisionDetection`: the delete target (until Phase 70; from then the Favorites), a segment of the path or a project under the pointer, else the cell under the card's first cell |
 | `src/lib/utils/drop-answer.ts`, `src/hooks/use-drop-answer.tsx`, `src/lib/drag-announcements.ts`, `src/components/grid/drag-signals.tsx`, `src/components/grid/move-question.tsx` *(Phase 67)* | What a drop does with a card, pure; its one answer for the Grid, the path and the drop; what a screen reader hears; the places, words and keys drawn during a drag; the questions about a move ([Grid cards](#grid-cards-from-phase-67), Moving a card) |
 | `src/lib/utils/grid-explorer-search.ts` *(proposed; absent today)* | Pure Inbox Grid Explorer hierarchy traversal, exclusions, AND-token matching, relevance, duplicate disambiguation inputs, and stable result ordering; never global `searchAll()` |
 | `src/lib/constants/color-palette.ts` | The project colours: ten until Phase 64, then the eight of the board's create window, in its order |
@@ -3712,7 +3898,7 @@ Intentional departures from the PRD introduced in Phase 9. Each is a deliberate 
 
 | # | PRD Rule | Phase 9 Change | Reason |
 |---|----------|----------------|--------|
-| 1 | Sidebar is foldable; when folded, no icon strip (Section 16) | Permanent narrow icon rail (`w-12`), always visible, no fold/unfold | Reduces cognitive overhead; all functions always one click away |
+| 1 | Sidebar is foldable; when folded, no icon strip (Section 16) | Permanent narrow icon rail (`w-12`; from Phase 70 by the window's width), always visible, no fold/unfold | Reduces cognitive overhead; all functions always one click away |
 | 2 | Drag-to-reposition and drag-onto-Node are edit-mode-only (Sections 17, 20) | Grid DnD, breadcrumb ancestor drops included, enabled outside edit mode (corrected 2026-10-22: the Phase 9 code, `16ee48f`, removed the breadcrumb gate on purpose; the earlier "edit-mode-only" wording was never implemented) | Repositioning is a frequent action; gating behind edit mode adds friction |
 | 3 | Deeper levels apply vignette effect (Section 5) | Vignette removed; background color changes per level instead (`--grid-bg-l0` through `--grid-bg-l3`) | Background color is a stronger, more immediate depth signal |
 | 4 | Trash icon available on Level 0 only (Section 19) | Trash icon visible on all levels | Sidebar is identical across all levels for consistency |

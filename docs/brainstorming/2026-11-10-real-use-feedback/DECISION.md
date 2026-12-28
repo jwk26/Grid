@@ -13,7 +13,7 @@ R7 and changes zone C).
 ## Metadata
 
 - Created: 2026-11-10
-- Updated: 2026-11-11 (control tower discussion closed: shared rules, publish line, P1–P5, P7–P8, Trash, phases); 2026-12-12 (Phases: after the mockup; Phases 55 and 56 promoted; Supabase CLI v3 out of Phase 56); 2026-12-14, 2026-12-21 and 2026-12-24 (visual stage bundles 1 to 4); 2026-12-26 (Trash and Archive, a DB phase of its own)
+- Updated: 2026-11-11 (control tower discussion closed: shared rules, publish line, P1–P5, P7–P8, Trash, phases); 2026-12-12 (Phases: after the mockup; Phases 55 and 56 promoted; Supabase CLI v3 out of Phase 56); 2026-12-14, 2026-12-21 and 2026-12-24 (visual stage bundles 1 to 4); 2026-12-26 (Trash and Archive, a DB phase of its own); 2026-12-27 (visual stage bundle 6)
 - Readiness: draft
 - Category: planning index
 - Source project: GridDO
@@ -82,11 +82,15 @@ theme-stage look; **Config** = production configuration.
   sidebar icon dims; icons are never swapped during a drag.
 - **R4:** a system Node is on the Grid or on the sidebar, never both. Its Grid
   card shows no badge.
-- **R5:** Calendar becomes a system Node next to Inbox and Archive. The first-run
-  guide does not lead with moving them; the right-click menu of the three
-  system Nodes offers "Add to sidebar".
+- **R5:** ~~Calendar becomes a system Node next to Inbox and Archive.~~ **Changed (user,
+  2026-12-26): the Calendar is no stored project.** It was to be one so that it could
+  stand in a cell of Home; since 2026-11-22 the three built-in entries stand in the
+  sidebar only, so nothing needs its row. The screen is the same and its address stays
+  `/calendar/weekly` ("Visual stage bundle 6"). The first-run
+  guide does not lead with moving them; ~~the right-click menu of the three
+  system Nodes offers "Add to sidebar"~~ (their menu is Open alone, 2026-11-22).
 - **R6:** one Favorite concept. Zone B holds at most 5 entries (system Nodes and
-  Favorites); beyond that a drawer button opens the rest. Dotted Node
+  Favorites; five Favorites whatever the built-in entries, user, 2026-11-16); beyond that a drawer button opens the rest. Dotted Node
   placeholders in zone B signal that a Node can be dragged there. The favorites
   UI is new, not the qc prototype's.
 - **R7:** a Settings button — **withdrawn 2026-11-11** (P5-1). Account still
@@ -375,7 +379,7 @@ Every layer, the concept/mockup session included, follows these:
   |---|---|
   | Node (live) | Open · Edit · Add to Favorites / Remove from Favorites ─ Archive · Move to Trash |
   | Bit (live) | Open · Edit · Mark as complete / Mark as active · Promote to Node (only when allowed today) ─ Archive · Move to Trash |
-  | System Node (Inbox, Archive, Calendar) | Open · Add to sidebar / Move to Grid |
+  | System Node (Inbox, Archive, Calendar) | Open (without Add to sidebar / Move to Grid since 2026-11-22) |
   | Empty cell in a level 0 or 1 Node's Grid | New Node here · New Bit here |
   | Empty cell in a level 2 Node's Grid | New Bit here (no Node below level 2; control tower correction, 2026-11-10) |
   | Empty cell on L0 | New Node here (a Bit always needs a parent) |
@@ -558,6 +562,10 @@ sidebar Search button open it.
 
 ## Sidebar zone B (user, 2026-11-10)
 
+Amended since: five Favorites besides the built-in entries (2026-11-16); the three built-in
+entries stand here always and are never dragged (2026-11-22); where a dropped project goes,
+and the keyboard's way ("Visual stage bundle 6", 2026-12-25 to 2026-12-27).
+
 - Zone B has two parts with a thin divider: the **system part** (Inbox,
   Calendar, Archive, fixed order, 0–3 slots) and the **Favorites part**.
 - A system Node in the sidebar is **moved** there (it leaves the Grid, R4,
@@ -718,7 +726,8 @@ tokens and the parts catalog (the production default stays `griddo` until the
 switch) → P2 menu, Grid roving focus, edit-mode removal, Trash Undo → P3
 command input and P4 dialog → P1 card family and the aging look → R5 Calendar
 Node, R6 Favorites and P5 sidebar with Appearance (db + app; the client learns
-the `calendar` role before the server creates it, per expand) → R10 Bit
+the `calendar` role before the server creates it, per expand; no Calendar Node since
+2026-12-26) → R10 Bit
 footprint (db, measured on the P1 card) → surfaces (Calendar with quarterly
 and date create, Trash, Archive) → P7, P8, first-run guide and the switch of
 the default theme → `retro-mac`, `neumorphism`, `claymorphism` skins, one phase
@@ -1006,6 +1015,7 @@ from these notes (`Issues_Deferred.md` row).
   **Amended (user, 2026-12-24):** an advisory about middleware, image
   optimization or server actions is judged by its own preconditions, not by
   its kind, as the Phase 57 start already did for the two `/_next/image` ones.
+  **Ended (user, 2026-12-28):** none of this is done any more ("Next.js is not checked any more", below).
 - **Workflow findings:** not urgent now. Both trials run as ledger-header
   trial lines, so no skill changes first; this session comments on #8 and
   files the two-track trial as a finding. The user opens a workflow session
@@ -1651,7 +1661,8 @@ was archived on its own when it was done.
 - **An exception to "one bundle at a time".** One DB phase (Phase 69) is planned now, while
   bundle 5 is being built, and built after Phase 67 has closed, beside Phase 68. Nothing in it was
   left to decide, Phases 67 and 68 do not edit `supabase/`, and the DB lane is empty. The
-  sidebar bundle keeps the rule: it is planned once bundle 5 has closed. The phase waits for 67
+  sidebar bundle keeps the rule: it is planned once bundle 5 has closed (changed 2026-12-27, "Visual stage
+  bundle 6"). The phase waits for 67
   because both use the one local database, not because of its code.
 - **Why now and not before the Archive screen:** the first point below happens in the app
   as it is today, and what is lost is lost for good.
@@ -1701,6 +1712,114 @@ was archived on its own when it was done.
 - **Left out:** retiring the archive of single tasks (N13), the new Archive and Trash screens with
   their toasts (map 8 and 9), and the sidebar bundle.
 
+**Visual stage bundle 6 (user, 2026-12-25 to 2026-12-27: the ten questions of its
+preparation, and its `/craft-docs`):**
+
+- **An exception to "one bundle at a time"** (user, 2026-12-27). The sidebar bundle is
+  planned while Phase 68 is open, on three conditions: only the plan is made now; the plan
+  is merged and code is written once Phase 68 has closed, so two app phases are never open
+  together; before the merge the plan is matched again with Tasks 317 and 318 and with
+  what Phase 68's close changes.
+- **Two phases side by side** (user, 2026-12-27): the sidebar, the Favorites and the theme
+  window in one app phase (Phase 70), and beside it a small DB phase (Phase 71), which saves
+  a step's date and its place in one call (below).
+- **The Calendar is no stored project** (user, 2026-12-26). It replaces R5, and the DB phase
+  before the Calendar screen goes. The address stays `/calendar/weekly`, and its sidebar
+  entry gets the same menu as the other two, Open alone.
+- **A project sent to Trash or to the Archive is no Favorite any more,** and neither an Undo
+  nor a restore makes it one again (user, 2026-12-26; built by Phase 69 on the server).
+- **A Favorite stays where it is dropped** (user, 2026-12-26 and 2026-12-27). Between the
+  second and the third it becomes the third; on a dotted slot it becomes the last. With five
+  shown already, the lowest of the five goes to the front of the drawer. It replaces "goes to its
+  last visible slot" (mockup DECISION, 2026-11-16); the board's `drag-node-full` draws the
+  old rule. Between two Favorites the place is shown by the line that reordering has, and
+  the user sees it at Task 328's stage (user, 2026-12-27). By the menu or the chooser there is no
+  place, so it becomes the last one shown, the fifth when all five are taken.
+- **The `+` menu reads 아이디어 · 프로젝트 · 할 일,** without 추가 (user, 2026-12-26, as said on
+  2026-11-26). The launcher's rows keep "… 추가", since nothing else there says what they do.
+- **Backup until the new account window** (map phase 11): the sidebar's Backup button goes and
+  today's account window gets a row Backup, which opens today's backup window. A guest has no
+  backup and no row (user, 2026-12-26). With it goes the window that told a guest about
+  backups; the privacy note still says that signed-in accounts are backed up.
+- **Chosen on the proposals (user, 2026-12-25; Default, light mode only):**
+  `grid-final-board@e77e248`, branch `proposals/bundle-6`, whose `CHOICES.md` is the source of
+  this list. Where an older scene of the board shows something else, this list wins.
+  - **The theme window with one theme** (`#/options/b6-theme/a`, A): as wide as the board's,
+    the one preview at the left, no 밝게 · 어둡게 · 시스템. Not chosen: a window as narrow as
+    its content (the session's pick).
+  - **The order of the Favorites by keyboard** (`#/options/b6-favmove`, A): `Space` lifts, `↑`
+    `↓` move, `Space` drops, `Esc` cancels, with the strip of keys. Not chosen: two rows in the
+    menu.
+  - **The page in view is inside the closed drawer** (`#/options/b6-drawer`): no mark. Opened,
+    the drawer marks its row.
+  - **The dotted slots** (`#/options/b6-slot`, A and B): the pointer shows 자주 여는 프로젝트는
+    즐겨찾기에 고정해 두세요, the first-visit guide's own line; a press opens a small window to
+    choose a project, which leaves out what is a Favorite already.
+- **Settled at the `/craft-docs` (user, 2026-12-27: "ok" to five points, with additions):**
+  - A Favorite stays where it is dropped before the five are full too (above).
+  - **A project sent to Trash or to the Archive from its Favorite's menu while it is on
+    screen,** or while a project inside it is: the screen goes to the level above the project
+    that was sent. Example: in 캠핑 › 장비, sending 캠핑 from the sidebar leads to where 캠핑
+    stood. The same rule as the path's menu (2026-12-26).
+  - `Delete` on a focused Favorite does nothing, and its menu shows no `⌫`: who wants to take
+    away a shortcut must not trash a project.
+  - The Home button shows no name inside a project, where the path unfolds in that place.
+  - The three failure toasts, each with a full stop as the app's other failure toasts: "'{이름}'을(를)
+    즐겨찾기에 추가하지 못했어요.", "'{이름}'을(를) 즐겨찾기에서 제거하지 못했어요.", "즐겨찾기
+    순서를 바꾸지 못했어요."
+- **Answers on the plan (user, 2026-12-27, both as recommended):**
+  - A Favorite that is dragged and let go on another part of the sidebar, on 휴지통 too, goes back
+    to its place: it is neither removed nor trashed. Only outside the sidebar it leaves the Favorites.
+  - In a window too low for the whole sidebar it scrolls, without a scrollbar, so that 계정 is
+    never out of reach (the longest one needs about 580px, about 620px with 도움말).
+- **A step's date and its place in one save** (user, 2026-12-27; Phase 71). Until now they are
+  two saves, and when the second fails the step has its new date in its old place. The
+  database function and the store learn it now; the Calendar phase is its first caller and
+  moves the task window to it too, and then "The date and the order are two calls" (above,
+  "After the look at the task window") ends with its exception in PLANNING_STANDARD §6.
+- **What is left of the lock order goes into Phase 71 too** (user, 2026-12-27), as a task and a
+  migration of its own, so that it can be left out without touching the other. Three changes that
+  overlap, such as a move, a trash and a Favorite from several tabs, can today end one of them with
+  a failure; no data breaks. Phase 56 mi-1 waited for the first caller of the Favorites, which is Phase
+  70; Phase 63 mi-1 closes with it.
+- **Settled by the session and told to the user** (the preparation's list, 2026-12-25 and
+  2026-12-26, and this round):
+  - A Favorite shows its change at once; a failure takes it back with a toast; a success says
+    nothing and there is no Undo.
+  - Reordering and taking out work on every page; dropping a card in needs a Grid. A card that
+    is a Favorite already lights nothing. A card let go on the sidebar where nothing takes it
+    goes back to its cell; today it moves to the nearest cell of the first column.
+  - **Nothing is trashed by a drop on the sidebar any more.** R3 says that icons are never
+    swapped during a drag, and the board draws no such target. The menu, `Delete` and the task
+    window's menu stay.
+  - In a window under 700px of height four Favorites show, and the fourth place is the one
+    that the menu fills.
+  - The whole sidebar is one `Tab` stop, `↑` and `↓` move in it.
+  - The name shows on the pointer and on keyboard focus, on the account button too. This
+    replaces its missing tooltip of 2026-10-30.
+  - The Calendar's mark has the two colours of the cards, and the red "!" once something is
+    past; the board's middle orange (`cal-2`) is not used.
+  - The `+` menu has no launcher line at its foot: the launcher's button shows its key.
+  - The theme window stays open after a choice. Its previews are pictures of the running app,
+    one for each theme and language, made with the comparison tool; they are taken again
+    before the link.
+  - 도움말 stays hidden until its phase.
+  - Adding a project that was just placed from the Ideas page ends the Undo of that placement,
+    without a word.
+- **Where the chips and their tooltips are built** (user, 2026-12-27, at the Calendar's
+  preparation; drawn in `grid-final-board@27d8668`, branch `proposals/bundle-7`): the Calendar,
+  the launcher's search and the task window in the Calendar phase, as one part; 위치 of the
+  Trash screen in its phase; the search of the Ideas page's map in its phase. Until then the
+  launcher keeps its path as text.
+- **Left out:** 도움말 (map 12), the new account window and the language switch (11), finished
+  ideas left out of the badge (10), the light and dark choice (after the link).
+
+**Next.js is not checked any more (user, 2026-12-28):** its version and its security advisories
+are no longer looked at on a schedule. What was planned goes: Phase 59 with Task 276, the reading of
+advisories when a phase starts and closes, the move to the latest patch before the link, and the
+move to 16.5.3 that the Phase 68 close had left for the time before Phase 70. When it is needed the
+user brings it up. The records of the readings that were made stay as they are.
+
 ## Gaps closed after the audit (user, 2026-11-11)
 
 An audit of this discussion against this entry found three points that were
@@ -1715,7 +1834,8 @@ lost or dropped unanswered; the user settled them:
 - **Existing accounts and the R4 rule:** no one-time move. The rule "a system
   Node in the sidebar is hidden from the Grid" applies as it is; if an existing
   account's Inbox or Archive ends up somewhere odd, the user rearranges it.
-- **R5 Calendar Node details:** it follows the Archive View pattern (a system
+- **R5 Calendar Node details** (void since 2026-12-26: the Calendar is no stored project,
+  "Visual stage bundle 6"; the dot stays on its sidebar entry): it follows the Archive View pattern (a system
   Node without children whose surface is the view). The urgency dot is not
   moved to the card: system Node cards on the Grid show no badge or dot (R4),
   and the dot stays on the sidebar Calendar entry, so while Calendar sits on
