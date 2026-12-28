@@ -1077,7 +1077,7 @@ rail, the same on every page that has it; it does not fold.
 | B | 아이디어 · 캘린더 · 아카이브, a short line, the [Favorites](#favorites-from-phase-70) |
 | C, at the bottom | 휴지통 · 테마 · 계정. 도움말 joins between 테마 and 계정 in the guide phase and is hidden until then |
 
-The Backup button is gone: backup opens from the account window
+The Backup button, 백업, goes with Task 325: backup opens from the account window
 ([Account backup](#account-backup)).
 
 - **Names** are in the device's language. A balloon beside the entry shows its name on the pointer

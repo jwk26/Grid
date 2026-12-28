@@ -69,9 +69,9 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`, app lane): `git diff --chec
 ## Task 324 — The rail: order, sizes, names, the current place
 
 ### Current state
-- Status: In Progress
-- Next: the full gate and the Finish review
-- Open: none
+- Status: Implemented, awaiting acceptance
+- Next: Task 324 acceptance, in the prepared window: http://localhost:3070/ at 1920×960, the board's seed as a guest, nothing forced
+- Open: mi-2 (Task 327), mi-3 (Task 332)
 
 ### Log
 - Work plan:
@@ -98,9 +98,16 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`, app lane): `git diff --chec
 - Trial #28: check for a later browser test: with 아이디어 focused by key, a click on the empty cell under its balloon opens the quick-add field.
 - Decision: stage 1 accepted, with no line between the zones B and C (SPEC corrected), and with two changes: the disc of the page in view has no edge, on every entry, and a right-click on the rail opens no browser menu, the path excepted (user, 2026-12-29).
 - Stage 2: token rows and passages of DESIGN_TOKENS and SPEC; 25 scenes whose steps press the rail or show it, 0 failed steps.
+- mi-2 [Open] (low): a balloon of an entry with the keyboard's focus stays when the wheel scrolls the rail — cause: `sidebar-entry.tsx` keeps it on any scroll — fix: only on the scroll that the focus caused; Task 327, whose Favorites make the rail long enough to show it.
+- mi-3 [Open] (low, older, wider since this task): beside a path longer than the window, a segment that its end hides still takes a dropped card, about 100px at 1024 (28 before); the move is asked about first — fix: no segment where the pointer is outside the path's visible box; Task 332, which changes where a drop is found.
+- Review (Finish): 1 to fix now, medium (the deadline chip broke into lines beside a long path) → fixed, measured at five windows; styling alone, so no further review. Notes: the wheel (low) → mi-2; the hidden segment (low) → mi-3; passages on the old rail (low) → corrected.
 
 ### Checkpoint
-- Stage 1, the rail. Changed: the rail in one view with one entry part, its copy, sizes and look; what stands beside it reads `--sidebar-width`; the comparison map pairs by key; `/dev/parts/sidebar`.
-- Verified: focused tests, each guard taken away once; the 11 comparisons, 0 failed steps, the rail's places as on the board; in the browser every page at 7 windows, balloons, menus, held keys, drags, touch, forced colours, reduced motion, both languages, the leave question of the Ideas page from four entries.
-- Please check: the order and names, the lime disc, the balloons, the three sizes; the line between the zones B and C.
-- Decided without asking: 아카이브 has the board's archive box in place of the layers — undo: `icon` in `sidebar-rail.tsx`; Home no longer shrinks when pressed — undo: its class in `home-button.tsx`.
+- Changed: the rail in one view with one entry part, its copy, sizes and look; what stands beside it reads `--sidebar-width`; the path's row beside its chip; the comparison map pairs by key; `/dev/parts/sidebar`; SPEC and DESIGN_TOKENS.
+- Verified: the gate without `test:db` and `check:edge`; each guard taken away once; the 11 comparisons and every scene whose steps press the rail, 0 failed steps; in the browser every page at 7 windows, balloons, menus, held keys, drags, touch, forced colours, reduced motion, both languages, the leave question of the Ideas page from four entries.
+- Please check: the disc without its edge, which was changed after stage 1 was accepted; a right-click on the rail.
+- Decided without asking: the disc has no edge on every entry, not on 홈 alone — undo: the `aria-current` rule in `parts.css`; 아카이브 has the board's archive box — undo: `icon` in `sidebar-rail.tsx`; Home no longer shrinks when pressed — undo: its class in `home-button.tsx`; the path and the windows keep the browser's menu — undo: `refuseBrowserMenuOnRail`.
+- Unresolved: mi-2, mi-3; low: "a balloon after a touch"; "a balloon after closing by key"; "the count badge may jump" (drawn anew in 325); a first `Esc` closes an open balloon alone.
+- Not checked: "The path's fold and unfold motion with a long path"; "The chip's own small window by right-click"; "Real touch hardware, Windows or Linux, Safari and Firefox".
+- Lesson: a check that read only the edges of a row passed while the text in it was broken → read each part's height and look at the picture too. A test's pressed menu key refused the browser's menu in the tests after it → send its `keyup`.
+- Review: 1 a held-back balloon stays (medium, fix now) → fixed. 2 the disc goes under the pointer (medium, fix now) → fixed. 3 a balloon takes the click under it (medium, fix now) → fixed. 4 the chip breaks beside a long path (medium, fix now) → fixed. 5 the wheel (low, note) → mi-2. 6 the hidden segment (low, note) → mi-3. 7 old passages (low, note) → fixed.

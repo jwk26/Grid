@@ -1942,6 +1942,7 @@ touch emulation; Korean and English; the Ideas page's leave question from every 
   `builtIn` flag go. Every zone dims as today's entries do, on the Calendar's drags too. A card let go over the rail goes back: while
   the pointer is over it no cell is found, by key as before.
 - **What is open closes when the page changes** (Phase 60 mi-40): an entry's menu here; the later tasks follow the same rule.
+- Phase 70 mi-3: a segment that the end of a long path hides takes no card.
 
 **Dependencies:** Task 324.
 
@@ -2060,6 +2061,7 @@ English; a create of each kind from each page to its toast; the user's stage jud
   page, before the path (`use-escape-layers.ts`, `dialog-layer.ts`, `launcher-open.ts`).
 - Copy: 사이드바-14, 사이드바-34, 안내-104; the open one set with the user at the stage; `maps/grid.json`: the 11 scenes, with a step or a
   fixture call that makes Favorites through the app's own write.
+- Phase 70 mi-2: the balloon of the entry with the focus goes when the wheel scrolls the rail.
 
 **Dependencies:** Tasks 323 and 326.
 
