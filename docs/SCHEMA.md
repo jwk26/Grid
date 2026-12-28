@@ -1474,7 +1474,7 @@ type WriteEnvelope<Result> = {
   `grid_full`, `not_found`, `invalid_target` (a move into a descendant, a Bit
   onto Home, a system-Node rule, from Phase 69 an archive or unarchive of an item in
   Trash; for Nodes see Hook 8), `invalid_input` (a malformed
-  `p_reserved_cells`; from Phase 66 a `p_pull` that Hook 2 refuses), `parent_inactive`, `deadline_exceeds_parent`,
+  `p_reserved_cells`; from Phase 66 a `p_pull` that Hook 2 refuses, from Phase 71 a `p_place` that Hook 3 refuses), `parent_inactive`, `deadline_exceeds_parent`,
   `account_deleting` (deletion fallback only), `account_missing`, and for
   the account backup `rate_limited`, `already_running`, `account_changed`
   and `unsupported_format` ([Account backup](#account-backup)); the
@@ -2246,7 +2246,7 @@ neither. Where a step belongs is the client's rule and is not judged here.
   another tab added or deleted meanwhile does not refuse the date.
 - **What is written.** The Chunk's fields as before, and `order` 0, 1, 2 … on the Bit's Chunks
   whose order changes, the Chunk's own in the same update as its fields. Every written Chunk
-  is in `changes`.
+  is in `changes`. The present list is read by `order`, equal ones by id, as the client reads it.
 - **A neighbour that is not there** (deleted, or a Chunk of another Bit or of another account): the
   date is written, the order stays as it is, and it is no error.
 - **Refusals.** `invalid_input`, nothing written, for a `p_place` that is not an object with the one key

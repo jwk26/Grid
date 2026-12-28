@@ -37,8 +37,8 @@ async function call(db: Client, fn: string, args: unknown[]): Promise<Envelope> 
   return rows[0].e as Envelope;
 }
 const createChunk = (db: Client, values: unknown, id: string = randomUUID()) => call(db, "create_chunk", [id, values]);
-const updateChunk = (db: Client, id: string, changes: unknown, extend?: boolean) =>
-  call(db, "update_chunk", extend === undefined ? [id, changes] : [id, changes, extend]);
+const updateChunk = (db: Client, id: string, changes: unknown, extend?: boolean, place?: { after: string | null }) =>
+  call(db, "update_chunk", [id, changes, ...(extend === undefined && !place ? [] : [extend ?? false]), ...(place ? [place] : [])]);
 const deleteChunk = (db: Client, id: string) => call(db, "delete_chunk", [id]);
 const reorder = (db: Client, bit: string, ids: string[]) => call(db, "reorder_chunks", [bit, ids]);
 
@@ -488,10 +488,11 @@ describe("cross-account", () => {
       expect(await updateChunk(db, theirs.chunk, { title: "Hijacked", status: "complete" })).toMatchObject({
         rejection: { code: "not_found" }, changes: {},
       });
+      expect(await updateChunk(db, theirs.chunk, { time: 5 }, false, { after: null })).toMatchObject({ rejection: { code: "not_found" }, changes: {} });
       expect(await deleteChunk(db, theirs.chunk)).toMatchObject({ rejection: { code: "not_found" }, changes: {} });
       expect(await createChunk(db, { title: "x", parent_id: theirs.bit, order: 1 })).toMatchObject({ rejection: { code: "not_found" } });
       await owner(async () => {
-        expect(await stored(db, "chunks", theirs.chunk)).toMatchObject({ title: "Theirs", status: "incomplete" });
+        expect(await stored(db, "chunks", theirs.chunk)).toMatchObject({ title: "Theirs", status: "incomplete", time: null, order: 0 });
         expect(await stored(db, "bits", theirs.bit)).toMatchObject({ version: 1, mtime: 1 });
       });
     });
@@ -529,7 +530,13 @@ describe("change set (S31)", () => {
       await run(() => reorder(db, b, [c1]));
       await owner(() => sql(db, "update app.bits set deadline = 1000 where id = $1", [b]));
       await run(() => updateChunk(db, c3, { time: 2000 })); // deadline_exceeds_parent
+      await run(() => updateChunk(db, c3, { time: 2000 }, false, { after: c1 })); // the same
       await run(() => updateChunk(db, c3, { time: 2000 }, true));
+      // With a place (Phase 71): the order alone, a date with it, an extension with it, a named step that is gone.
+      expect((await run(() => updateChunk(db, c3, {}, false, { after: c1 }))).status).toBe("applied");
+      expect((await run(() => updateChunk(db, c3, { time: 1500 }, false, { after: null }))).status).toBe("applied");
+      expect((await run(() => updateChunk(db, c1, { time: 3000, status: "incomplete" }, true, { after: c3 }))).status).toBe("applied");
+      expect((await run(() => updateChunk(db, c1, { time: 2500 }, false, { after: randomUUID() }))).status).toBe("applied");
       await run(() => deleteChunk(db, c3));
       await run(() => deleteChunk(db, randomUUID()));
     });

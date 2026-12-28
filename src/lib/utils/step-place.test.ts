@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { stepOrder } from "./step-place";
+import { orderAfter, stepOrder } from "./step-place";
 
 const at = (day: number, hour = 0) => new Date(2027, 0, day, hour).getTime();
 /** `16`: all day on the 16th; `16.1`: at 10:00 on it; `null`: no date. The name is the place it starts from. */
@@ -37,5 +37,20 @@ describe("stepOrder", () => {
   it("places steps that waited together as if one after the other", () => {
     expect(place([16, 16, 14, 18], "a", "b")).toBe("cabd");
     expect(place([16, 16, 14, 18], "b", "a")).toBe("cbad");
+  });
+});
+
+describe("orderAfter: one step right after another, or first", () => {
+  const steps = [..."abc"].map((id) => ({ id }));
+  it.each([
+    ["a", null, "abc"], ["a", "b", "bac"], ["a", "c", "bca"], ["b", null, "bac"], ["b", "a", "abc"],
+    ["b", "c", "acb"], ["c", null, "cab"], ["c", "a", "acb"], ["c", "b", "abc"],
+  ])("%s after %s: %s", (id, after, wanted) => {
+    expect(orderAfter(steps, id, after)?.join("")).toBe(wanted);
+  });
+
+  it("says nothing when one of the two is not there, or both are one", () => {
+    expect([orderAfter(steps, "a", "x"), orderAfter(steps, "x", "a"), orderAfter(steps, "x", null), orderAfter(steps, "a", "a"), orderAfter([], "a", null)]).toEqual([null, null, null, null, null]);
+    expect(orderAfter([{ id: "a" }], "a", null)).toEqual(["a"]);
   });
 });

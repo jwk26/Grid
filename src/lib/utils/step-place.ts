@@ -38,3 +38,15 @@ export function stepOrder(steps: readonly Step[], dated: readonly string[]): str
   }
   return order === null || order.every(({ id }, index) => id === steps[index].id) ? null : order.map(({ id }) => id);
 }
+
+/**
+ * The order of a task's steps with one of them right after the step `after`, or first with `null` (SCHEMA Hook 3, "A
+ * step's place with its date"): what `update_chunk()` writes for `p_place`. `null` when one of the two is not among
+ * them, and then no order changes.
+ */
+export function orderAfter(steps: readonly Pick<Chunk, "id">[], id: string, after: string | null): string[] | null {
+  const others = steps.filter((step) => step.id !== id).map((step) => step.id);
+  const to = after === null ? 0 : others.indexOf(after) + 1;
+  if (others.length === steps.length || (after !== null && to === 0)) return null;
+  return others.toSpliced(to, 0, id);
+}
