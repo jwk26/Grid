@@ -11,7 +11,10 @@ export function hasLeftOfMove(nodeId: string, movedAt: number, nodes: Iterable<N
     deletedAt !== null && deletedAt <= movedAt && deletedAt >= movedAt - RESTORE_WINDOW_MS;
   const nodeById = new Map([...nodes].map((node) => [node.id, node]));
   const isReached = (parentId: string | null): boolean => {
-    for (let id = parentId; id !== null; ) {
+    // It stops at a repeat: two moves that are not settled can show two projects each inside the other.
+    const seen = new Set<string>();
+    for (let id = parentId; id !== null && !seen.has(id); ) {
+      seen.add(id);
       const node = nodeById.get(id);
       if (!node || node.deletedAt !== null) return false;
       if (id === nodeId) return true;

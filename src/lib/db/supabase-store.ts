@@ -600,12 +600,13 @@ export function createSupabaseStore(
       const { deadline, deadlineAllDay } = current[table].get(id) ?? { deadline: null, deadlineAllDay: false };
       if (deadline === null || !effectsKept(own)(current)) return false;
       const late = (at: number | null, allDay: boolean) => at !== null && isDeadlineAfter(at, allDay, deadline, deadlineAllDay);
-      // Up from a record's parent to the item, over live Nodes only.
-      const insideNode = (parentId: string | null): boolean => {
-        if (parentId === null) return false;
+      // Up from a record's parent to the item, over live Nodes only. It stops at a repeat: two moves that
+      // are not settled can show two projects each inside the other.
+      const insideNode = (parentId: string | null, seen: readonly string[] = []): boolean => {
+        if (parentId === null || seen.includes(parentId)) return false;
         if (parentId === id) return true;
         const parent = current.nodes.get(parentId);
-        return parent !== undefined && isActive(parent) && insideNode(parent.parentId);
+        return parent !== undefined && isActive(parent) && insideNode(parent.parentId, [...seen, parentId]);
       };
       const insideBit = (bitId: string): boolean => {
         if (table === "bits") return bitId === id;

@@ -97,12 +97,16 @@ export function listPull(item: PulledItem, { before, due, rows }: { before: Due;
   const addSteps = (bitId: string, above: PullRow | null) => {
     for (const chunk of read.chunksIn(bitId)) addLate("chunks", chunk, above);
   };
+  // Each project once: two moves that are not settled can show two of them each inside the other.
+  const seen = new Set([item.id]);
   const addInside = (nodeId: string, above: PullRow | null) => {
     for (const bit of read.bitsIn(nodeId)) {
       const added = addLate("bits", bit, above);
       if (added !== null) addSteps(bit.id, added);
     }
     for (const node of read.nodesIn(nodeId)) {
+      if (seen.has(node.id)) continue;
+      seen.add(node.id);
       const added = addLate("nodes", node, above);
       if (added !== null) addInside(node.id, added);
     }

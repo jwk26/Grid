@@ -13,8 +13,9 @@ import { favoritesOf } from "@/lib/utils/favorites";
 // answer are two steps, so a read, a timeout or another tab can come between them.
 
 const TIMEOUT = 1_000;
-/** A parent has to be a real id: `updateNode()` checks it. */
+/** A parent has to be a real id, since `updateNode()` checks it: `Q` sits in `P`. */
 const P = "00000000-0000-4000-8000-0000000000f0";
+const Q = "00000000-0000-4000-8000-0000000000f1";
 const TOP = { parentId: null, level: 0 };
 type Result = { data: unknown; error: { message: string } | null; status: number };
 const OK = (data: Envelope): Result => ({ data, error: null, status: 200 });
@@ -24,9 +25,9 @@ const flush = async () => { for (let i = 0; i < 60; i += 1) await Promise.resolv
 /** `places`: the Favorites in order. The rest are ordinary Nodes; `in` sits in `P`, `deep` in `in`. */
 async function setup(places: string[], { offline = false } = {}) {
   const rows = new Map<string, Node>();
-  for (const id of ["A", "B", "C", "D", "E", "F", "X", "Y", P, "in", "deep"]) {
+  for (const id of ["A", "B", "C", "D", "E", "F", "X", "Y", P, "in", "deep", Q]) {
     const at = places.indexOf(id);
-    const parent = id === "in" ? { parentId: P, level: 1 } : id === "deep" ? { parentId: "in", level: 2 } : TOP;
+    const parent = id === "in" || id === Q ? { parentId: P, level: 1 } : id === "deep" ? { parentId: "in", level: 2 } : TOP;
     rows.set(id, { ...baseEntities.node, ...parent, id, title: id, version: 1, deletedAt: null, archivedAt: null, favoriteOrder: at < 0 ? null : at });
   }
   const write = (id: string, patch: Partial<Node>) => {
@@ -57,7 +58,10 @@ async function setup(places: string[], { offline = false } = {}) {
       return envelope(place === null ? [...changed, write(id, { favoriteOrder: null })] : changed);
     }
     if (name === "undo_trash_node") return envelope(inside(id).map((one) => write(one, { deletedAt: null })));
-    if (name === "update_node") return envelope([write(id, args.p_changes as Partial<Node>)]);
+    if (name === "update_node") {
+      const { parent_id, ...rest } = args.p_changes as { parent_id?: string | null };
+      return envelope([write(id, { ...rest, ...(parent_id === undefined ? {} : { parentId: parent_id }) })]);
+    }
     const key = name === "archive_node" ? "archivedAt" : "deletedAt";
     return envelope(inside(id).map((one) => write(one, { [key]: 5, favoriteOrder: null })));
   };
@@ -361,6 +365,39 @@ describe("Trash and the Archive", () => {
     void t.trash("D");
     await flush();
     expect(t.sent()).toEqual(["A0", "update_node", "update_node", "soft_delete_node"]);
+  });
+
+  it("a loop that stays in the base, after a lost answer until the read, stops no search, trash or pull", async () => {
+    vi.useFakeTimers();
+    const t = await setup(["A"]);
+    const edit = (id: string, patch: object, options?: object) => void t.store.updateNode(id, patch, options as never).catch(dropReportedFailure);
+    edit(Q, { parentId: null });
+    edit(P, { parentId: Q });
+    let finish = () => {};
+    t.fetchSnapshot.mockImplementationOnce(() => new Promise((resolve) => (finish = () => resolve(t.read()))));
+    await t.answer(0, "kept");
+    await t.answer(1);
+    const base = t.snapshot.getBase().nodes;
+    expect([base.get(P)?.parentId, base.get(Q)?.parentId, t.snapshot.getState().pending]).toEqual([Q, P, []]);
+    expect((await t.store.searchAll("deep"))[0]).toMatchObject({ parentPath: expect.arrayContaining(["in"]) });
+    void t.trash("B");
+    expect(t.sent().at(-1)).toBe("soft_delete_node");
+    finish();
+    await flush();
+    expect(t.snapshot.getBase().nodes.get(Q)?.parentId).toBeNull();
+  });
+
+  it("nor does it stop the verdict of a lost pull", async () => {
+    const t = await setup([]);
+    const day = 1_800_000_000_000;
+    t.elsewhere("update_node", { p_id: Q, p_changes: { parent_id: null } });
+    // The read after the lost answer brings a loop beside the project that pulled.
+    const held = t.read();
+    held.nodes = held.nodes.map((row) => (row.id === P ? { ...row, parent_id: Q } : row.id === Q ? { ...row, parent_id: P, deadline: day + 9, deadline_all_day: false } : row.id === "A" ? { ...row, deadline: day, deadline_all_day: false } : row));
+    t.fetchSnapshot.mockImplementation(async () => held);
+    const saved = t.store.updateNode("A", { deadline: day, deadlineAllDay: false }, { pull: { nodes: [{ id: Q, deadline: day, deadlineAllDay: false }] } }).catch((error: unknown) => error);
+    await t.answer(0, "lost");
+    expect(await saved).toMatchObject({ kept: true });
   });
 
   it("does not wait when it takes no Favorite along", async () => {
