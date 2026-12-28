@@ -1542,6 +1542,12 @@ answers given before it, what was chosen on the proposals, the session's three q
     당기기 and 늦추기: "{이름} 마감일이 {날짜}로 조정돼요.", "{이름}만 조정", "함께 조정"; the items by
     their titles, "마감일보다 늦은 **{이름}** 외 {n}개가 있어요.", without the groups' headings; the
     old date of a checked row struck through in a lighter grey. The rest stands.
+    **The deadline question, changed (user, 2026-12-28, after use in production):** titles alone made the
+    user stop to think what each one was, so the question says what each is and its name:
+    "할 일 '**{이름}**'의 마감일이 상위 프로젝트 '**{이름}**'보다 늦어요.", "상위 프로젝트 '**{이름}**'의 마감일도
+    함께 조정할까요?"; a sub-project and a step in the same way (할일창-1, 11, 70, 73 to 75). Not
+    chosen: the kinds without the names; the new date in the second sentence, which the box above
+    it shows. The pulling window keeps its words.
   - **Steps in the pulling window** (`#/options/b5-pull-steps`): a later step stands right
     under its task, joined by a line from the task's check, inside a sub-project too.
     "마감일보다 늦은 **할 일 {n}개**, **단계 {n}개**, **하위 프로젝트 {n}개**가 있어요." For a task's own

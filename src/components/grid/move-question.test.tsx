@@ -45,7 +45,7 @@ it("has the focus on 취소 at each opening, and answers by what was pressed", (
 it("asks about the deadline of a late task by both names", () => {
   const due = (date: number) => ({ deadline: new Date(2026, 10, date).getTime(), deadlineAllDay: true });
   render(<MoveQuestions {...on} late={{ id: "x", title: "접근성 점검", into: { id: "p", title: "사이트 개편" }, item: due(18), parent: { title: "사이트 개편", ...due(15) } }} move={null} />);
-  expect(screen.getByRole("alertdialog")).toHaveTextContent("접근성 점검의 마감일이 사이트 개편보다 늦어요.");
+  expect(screen.getByRole("alertdialog")).toHaveTextContent("할 일 '접근성 점검'의 마감일이 상위 프로젝트 '사이트 개편'보다 늦어요.");
   fireEvent.click(screen.getByRole("button", { name: "함께 조정" }));
   expect(on.onExtend).toHaveBeenCalledOnce();
 });

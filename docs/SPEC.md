@@ -727,7 +727,9 @@ An item that comes back (Undo, Restore) is not new, and a move makes none new: o
 new keeps its NEW inside its Grid. On a new project with a
 deadline NEW stands at the top right and the deadline keeps its corner; a little smaller; in a
 cell too narrow for the word (under 74px, windows of about 1400px) NEW is its dot alone there
-(user, 2026-12-26).
+(user, 2026-12-26). While the `…` shows (pointer, keyboard focus, open menu), a NEW that it would lie
+over is hidden, and its place stays: every NEW beside a deadline, and in a cell under 74px one on a
+project without a deadline too (user, 2026-12-28).
 
 **Small windows** (mockup DECISION "Small windows"). Below 84px of cell width or 90px of
 height the cards take a first smaller form, below 56px or 72px a second one; the text
@@ -1122,7 +1124,7 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   - Later than the task's deadline, it asks whether to move that too, a time once its window
     closes, and yes saves both in one call, as a drop on the Calendar does; 취소 takes back
     what was chosen. For a task without a deadline it asks nothing. The question is the
-    deadline question's part; it says "{이름}의 날짜가 {이름}보다 늦어요." (할일창-70), since a step has a date and no deadline.
+    deadline question's part; it says "단계 '{이름}'의 날짜가 할 일 '{이름}'의 마감일보다 늦어요." (할일창-70), since a step has a date and no deadline, and asks about the task's (할일창-75).
   - A date that passes the project's deadline too cannot be saved (SCHEMA Hook 2, scenario
     3): nothing is asked and nothing is sent, and a line under the step says why until the
     next choice (할일창-69, on the same day with the time, 할일창-71; user, 2026-12-25 and 2026-12-27). It also goes when a
@@ -1475,8 +1477,8 @@ window.
     parent; the calendar's weeks start on Sunday.
 
 **A deadline later than the parent's** (SCHEMA Hook 2). When a date, a time or a
-parent is chosen, or a time cleared, that makes the item later than its parent, a question names both
-by their titles with their dates, with their times (or 종일) when the day is the same, and asks {이름}의 마감일도 함께 조정할까요?.
+parent is chosen, or a time cleared, that makes the item later than its parent, a question says what both
+are and their titles (user, 2026-12-28), with their dates, with their times (or 종일) when the day is the same, and asks 상위 프로젝트 '{이름}'의 마감일도 함께 조정할까요?
 The project's row shows what comes of it: its date struck through, an arrow and the item's date, on the same day its time alone.
 An item without a title yet is 새 할 일 or 새 프로젝트, and a long title is cut (user, 2026-12-26). 취소, which has the focus, takes
 back what was just chosen; 함께 조정 keeps it. Nothing is written then:
@@ -3117,7 +3119,7 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Refusal line, the account limit (idea window from Phase 64, create window from Phase 65; it does not repeat the title, which stands in its field) | a task: 할 일이 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-92); a project: 프로젝트가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-93); an idea: 할 일과 아이디어가 가득 찼어요. 안 쓰는 것을 지우고 휴지통을 비워 주세요. (만들기-94) |
 | Refusal line, the other reasons (the same windows and, from Phase 65, the edit window) | not known whether it was saved: 알림-16; the chosen parent went away meanwhile: 이 프로젝트에는 만들 수 없어요. 다른 프로젝트를 골라 주세요. (만들기-95), and for a project, which has no parent to choose, 이곳에는 프로젝트를 만들 수 없어요. (만들기-110; user, 2026-12-25); any other failure: a create 만들지 못했어요. 다시 시도해 주세요. (만들기-96), an edit or an idea 저장하지 못했어요. 다시 시도해 주세요. (만들기-97) |
 | Question before text is lost, a create (idea window from Phase 64, create window from Phase 65) | 이 할 일을 버릴까요? (만들기-6), 이 프로젝트를 버릴까요? (만들기-98) or 이 아이디어를 버릴까요? (만들기-99); 적은 내용은 사라져요 (만들기-38); 취소 (공통-27, has the focus), 지우기 (만들기-40) |
-| Question about the parent's deadline (create window from Phase 65, edits from Task 305) | 마감일 충돌 (할일창-10); {이름}의 마감일이 {이름}보다 늦어요. (할일창-1), the item and its project; both titles with their dates, with the time or 종일 (만들기-20) when both are on one day, an item without a title as 새 할 일 (할일창-2) or 새 프로젝트 (만들기-111); {이름}의 마감일도 함께 조정할까요? (할일창-11); 취소 (할일창-12, has the focus), 함께 조정 (할일창-13); from Phase 67 for a moved task too |
+| Question about the parent's deadline (create window from Phase 65, edits from Task 305) | 마감일 충돌 (할일창-10); what each is and its name (user, 2026-12-28): 할 일 '{이름}'의 마감일이 상위 프로젝트 '{이름}'보다 늦어요. (할일창-1), for a project 하위 프로젝트 '{이름}'의 … (할일창-73), for an item without a title {이름}의 … (할일창-74); both titles with their dates, with the time or 종일 (만들기-20) when both are on one day, an item without a title as 새 할 일 (할일창-2) or 새 프로젝트 (만들기-111); 상위 프로젝트 '{이름}'의 마감일도 함께 조정할까요? (할일창-11), for a step 할 일 '{이름}'의 … (할일창-75); 취소 (할일창-12, has the focus), 함께 조정 (할일창-13); from Phase 67 for a moved task too |
 | The pulling window (from Phase 68) | {이름} 마감일이 {날짜}로 조정돼요. (할일창-43); 마감일보다 늦은 {이름} 외 {n}개가 있어요. (할일창-44), one alone 마감일보다 늦은 {이름}이(가) 있어요. (할일창-45); the rows 할일창-47 and 할일창-48; 모두 (할일창-49) with {n}개 가운데 {n}개 (할일창-50); {이름}만 조정 (할일창-51), 함께 조정 (할일창-52, has the focus); `×` 마감일 바꾸기 그만두기 (할일창-53) |
 | Question before a move into another project or to Home (from Phase 67) | '{이름}'을(를) {이름}(으)로 옮길까요? (Grid-44), without a text; 취소 (공통-27, has the focus), 이동 (공통-8) |
 | Spoken while a card is moved, and how to move it (from Phase 67) | Grid-33 to Grid-43 |

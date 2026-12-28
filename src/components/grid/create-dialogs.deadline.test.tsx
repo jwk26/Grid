@@ -97,8 +97,8 @@ describe("a choice that makes it later", () => {
     expect(question()).toBeNull();
     await pick("다음 주말");
     expect(question()).toHaveAccessibleName("마감일 충돌");
-    expect(question()).toHaveTextContent("사이트보다 늦어요.");
-    expect(question()).toHaveTextContent("사이트의 마감일도 함께 조정할까요?");
+    expect(question()).toHaveTextContent("상위 프로젝트 '사이트'보다 늦어요.");
+    expect(question()).toHaveTextContent("상위 프로젝트 '사이트'의 마감일도 함께 조정할까요?");
     expect(dates()).toEqual(["2026년 11월 21일", "2026년 11월 15일 → 2026년 11월 21일"]);
     await answer("취소");
     await waitFor(() => expect(question()).toBeNull());

@@ -2816,10 +2816,18 @@
     display: var(--new-beside-word);
   }
 
-  /* There the `…` lies over NEW in the full form too. */
-  [data-slot="project-card"][data-new] ~ [data-part="more"] {
-    --more-ground: var(--card-ground);
-    --more-tint: hsl(var(--urgency-overdue) / var(--due-tint));
+  /* While the `…` shows, a NEW that it would lie over steps back: one beside a mark, and in a small cell every one
+     (user, 2026-12-28). In a drag the `…` is hidden, and NEW is there. */
+  [data-slot="project-card"] [data-part="tag"][data-kind="new"] {
+    transition: opacity 120ms ease-out;
+  }
+
+  [data-slot="project-card"]:has([data-part="due"]) {
+    --new-under-more: 0;
+  }
+
+  [data-item-shell]:not([data-dragging]):is([data-hot], :has(:focus-visible), [data-grid-item]:focus-visible *) [data-slot="project-card"] [data-part="tag"][data-kind="new"] {
+    opacity: var(--new-under-more);
   }
 
   [data-slot="item-parent"] > strong {

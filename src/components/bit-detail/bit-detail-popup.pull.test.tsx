@@ -172,7 +172,7 @@ describe("the question about the project, and then the one about the steps", () 
     await show(first);
     await choose(/^내일/);
     expect(open()).toHaveLength(1);
-    expect(open()[0]).toHaveTextContent("이사의 마감일도 함께 조정할까요?");
+    expect(open()[0]).toHaveTextContent("상위 프로젝트 '이사'의 마감일도 함께 조정할까요?");
     await click(button("함께 조정"));
     await wait(20);
     expect(server.requests).toHaveLength(0);
@@ -190,7 +190,7 @@ describe("the question about the project, and then the one about the steps", () 
     server.elsewhere("chunks", STEP, { time: at(5) });
     await act(() => server.snapshot.refetch());
     await choose(/^일주일 뒤/);
-    expect(open()[0]).toHaveTextContent("이사의 마감일도");
+    expect(open()[0]).toHaveTextContent("상위 프로젝트 '이사'의 마감일도");
     // Another tab moves the task, its step and so the way of the change: 7 days is earlier now.
     server.elsewhere("chunks", STEP, { time: at(12) });
     await elsewhere("bits", TASK, due(13));
@@ -242,7 +242,7 @@ describe("the question about the project, and then the one about the steps", () 
     await wait(20);
     expect(server.requests).toHaveLength(0);
     expect(open()).toHaveLength(1);
-    expect(open()[0]).toHaveTextContent("여행의 마감일도 함께 조정할까요?");
+    expect(open()[0]).toHaveTextContent("상위 프로젝트 '여행'의 마감일도 함께 조정할까요?");
     await click(open()[0].querySelector<HTMLElement>('[data-variant="default"]')!);
     await wait(20);
     expect(open()).toHaveLength(0);
@@ -260,7 +260,7 @@ describe("the question about the project, and then the one about the steps", () 
     await act(() => server.snapshot.refetch());
     await wait(20);
     expect(showToast).not.toHaveBeenCalled();
-    expect(open()[0]).toHaveTextContent("이사의 마감일도 함께 조정할까요?");
+    expect(open()[0]).toHaveTextContent("상위 프로젝트 '이사'의 마감일도 함께 조정할까요?");
     await click(open()[0].querySelector<HTMLElement>('[data-variant="default"]')!);
     await wait(20);
     expect(open()).toHaveLength(0);
@@ -302,7 +302,7 @@ describe("a yes about the project's deadline", () => {
     const view = await show(values);
     await elsewhere("chunks", STEP, step);
     await choose(/^내일/);
-    expect(open()[0]).toHaveTextContent("이사의 마감일도 함께 조정할까요?");
+    expect(open()[0]).toHaveTextContent("상위 프로젝트 '이사'의 마감일도 함께 조정할까요?");
     return view;
   }
   const leave = async (view: { rerender: (ui: React.ReactElement) => void }) => {
@@ -351,8 +351,8 @@ describe("a yes about the project's deadline", () => {
     watch.disconnect();
     expect(server.requests).toHaveLength(0);
     expect(open()).toHaveLength(1);
-    expect(open()[0]).toHaveTextContent("집안일의 마감일도 함께 조정할까요?");
-    expect(names.slice(1).filter((name) => name.includes("이사의 마감일도"))).toEqual([]);
+    expect(open()[0]).toHaveTextContent("상위 프로젝트 '집안일'의 마감일도 함께 조정할까요?");
+    expect(names.slice(1).filter((name) => name.includes("상위 프로젝트 '이사'의 마감일도"))).toEqual([]);
     expect(showToast).not.toHaveBeenCalled();
     await yes();
     await wait(20);
@@ -370,7 +370,7 @@ describe("a yes about the project's deadline", () => {
     await yes();
     await wait(20);
     expect(server.requests).toHaveLength(0);
-    expect(open()[0]).toHaveTextContent("집안일의 마감일도 함께 조정할까요?");
+    expect(open()[0]).toHaveTextContent("상위 프로젝트 '집안일'의 마감일도 함께 조정할까요?");
     await yes();
     await wait(20);
     expect(open()).toHaveLength(0);
@@ -459,7 +459,7 @@ describe("a yes about the project's deadline", () => {
     await act(async () => void server.store.updateBit(TASK, { parentId: OTHER, x: 3, y: 3 }, { report: false }).catch(() => {}));
     await wait();
     await choose(/^내일/);
-    expect(open()[0]).toHaveTextContent("집안일의 마감일도");
+    expect(open()[0]).toHaveTextContent("상위 프로젝트 '집안일'의 마감일도");
     await yes();
     await wait(20);
     server.refusal.current = refusal("cell_taken");
@@ -690,7 +690,7 @@ describe("a yes about the project's deadline", () => {
     server.elsewhere("bits", TASK, { parent_id: OTHER });
     await read();
     await wait(20);
-    expect(open()[0]).toHaveTextContent("집안일의 마감일도");
+    expect(open()[0]).toHaveTextContent("상위 프로젝트 '집안일'의 마감일도");
     expect(showToast).toHaveBeenCalledExactlyOnceWith(toastCopy.rolledBackDeadline, "문구 쓰기");
   });
 
@@ -723,7 +723,7 @@ describe("a yes about the project's deadline", () => {
     await act(async () => server.requests[0].answer());
     await wait(100);
     const [step, project] = open().sort((one) => (one.textContent!.includes("초안") ? -1 : 1));
-    expect(project).toHaveTextContent("이사의 마감일도");
+    expect(project).toHaveTextContent("상위 프로젝트 '이사'의 마감일도");
     await click([...project.querySelectorAll("button")].find((one) => one.textContent === "취소")!);
     await wait(250);
     expect(open()).toEqual([step]);

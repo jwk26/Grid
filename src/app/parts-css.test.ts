@@ -117,6 +117,13 @@ describe("part stylesheet (Task 281)", () => {
     expect(parts).toMatch(/^  \[data-part="loading"\] \{[^}]*color: hsl\(var\(--muted-foreground\)\)/m);
   });
 
+  it("hides NEW under the `…` on a project's card alone: a task's stays (user, 2026-12-28)", () => {
+    const hiding = all.filter(([, body]) => body.includes("opacity: var(--new-under-more)"));
+    expect(hiding).toHaveLength(1);
+    expect(hiding[0][0]).toMatch(/\[data-slot="project-card"\] \[data-part="tag"\]\[data-kind="new"\]$/);
+    expect(hiding[0][0]).toContain(":not([data-dragging])");
+  });
+
   it("fills danger only inside an alert", () => {
     expect(parts).toMatch(/\[data-surface="alert"\] \[data-part="button"\]\[data-variant="danger"\] \{[^}]*background-color: hsl\(var\(--destructive\)\)/);
   });
