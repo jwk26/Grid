@@ -35,3 +35,10 @@ export function takeWindowFocus(bitId: string | null): Pick<Wish, "at" | "opener
   wish = null;
   return mine;
 }
+
+/** Ends the wish of a window that never shows, for whichever Bit: what had the focus gets it back. */
+export function dropWindowFocus(): Pick<Wish, "opener"> | null {
+  const mine = wish;
+  wish = null;
+  return mine;
+}

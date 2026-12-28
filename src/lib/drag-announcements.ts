@@ -2,6 +2,7 @@ import type { Active, Announcements, Over } from "@dnd-kit/core";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { MOVE_COPY, type MoveCopy } from "@/lib/copy/move";
 import { fill, pickCopy } from "@/lib/copy/resource";
+import { TASK_WINDOW_COPY, type TaskWindowCopy } from "@/lib/copy/task-window";
 import type { Language } from "@/lib/locale/language";
 import type { DropAnswer, DropPlace } from "@/lib/utils/drop-answer";
 import type { Cell } from "@/lib/utils/grid-roving";
@@ -69,5 +70,39 @@ export function dragAnnouncements(language: Language, answerFor: (card: string, 
       const card = cardOf(active);
       return cellOf(card) ? say("back", card, { cell: cellOf(card) }) : undefined;
     },
+  };
+}
+
+/** What the drag library's sortable list keeps of an item that is dragged or passed over. */
+type SortedStep = { title?: string; sortable?: { index: number } };
+const stepOf = (item: Active | Over): SortedStep => (item.data.current ?? {}) as SortedStep;
+
+/** The same for a step of the task window: its title and its place in the list. */
+export function stepAnnouncements(language: Language): Announcements {
+  const copy = pickCopy(TASK_WINDOW_COPY, language);
+  /** The place the lift began on, which the library reports as the first one passed. */
+  let from = -1;
+  let last = -1;
+  const say = (words: keyof TaskWindowCopy, active: Active, index: number | undefined) => {
+    const { title } = stepOf(active);
+    if (title === undefined || index === undefined) return undefined;
+    return fill(copy[words], { 이름: title, name: title, n: index + 1 });
+  };
+  return {
+    onDragStart: ({ active }) => {
+      from = last = stepOf(active).sortable?.index ?? -1;
+      return say("stepLifted", active, from);
+    },
+    onDragOver: ({ active, over }) => {
+      const index = over ? stepOf(over).sortable?.index : undefined;
+      if (index === undefined || index === last) return undefined;
+      last = index;
+      return say("stepOver", active, index);
+    },
+    onDragEnd: ({ active, over }) => {
+      const index = over ? stepOf(over).sortable?.index : undefined;
+      return index === undefined || index === from ? say("stepBack", active, from) : say("stepDropped", active, index);
+    },
+    onDragCancel: ({ active }) => say("stepBack", active, from),
   };
 }

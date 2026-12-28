@@ -34,6 +34,8 @@ export function swallowPress(press: PointerEvent): void {
 /** How soon and how near the second press of a double click comes, by the usual setting of a system. */
 const DOUBLE_CLICK_MS = 500;
 const DOUBLE_CLICK_PX = 6;
+/** A finger lands further from where it was. */
+const DOUBLE_TAP_PX = 32;
 
 /**
  * Call it with a click that may close what it was made in: the second press of a double click there reaches
@@ -45,7 +47,7 @@ export function swallowSecondPress(click: { clientX: number; clientY: number }):
     "pointerdown",
     (press) => {
       until.abort();
-      const isNear = Math.hypot(press.clientX - click.clientX, press.clientY - click.clientY) <= DOUBLE_CLICK_PX;
+      const isNear = Math.hypot(press.clientX - click.clientX, press.clientY - click.clientY) <= (press.pointerType === "touch" ? DOUBLE_TAP_PX : DOUBLE_CLICK_PX);
       if (!isNear || press.button !== 0) return;
       swallowPress(press);
       swallowSecondPress(click);

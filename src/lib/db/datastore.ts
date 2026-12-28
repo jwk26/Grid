@@ -250,8 +250,6 @@ export type LiveObservable<T> = {
  */
 export type ExtendParentOption = Readonly<{
   extendParent?: boolean;
-  /** The caller shows a deadline conflict in its own dialog, so the store does not report it. */
-  conflictDialog?: boolean;
 }>;
 
 export type ReportOption = Readonly<{
@@ -431,7 +429,7 @@ export interface DataStore {
   createChunk(data: CreateChunk, options?: ReportOption): Promise<Chunk>;
   updateChunk(id: string, data: Partial<Chunk>, options?: ExtendParentOption & ReportOption): Promise<void>;
   /** Writes `order` 0..n-1 in the given sequence; the list must be exactly the Bit's Chunks. */
-  reorderChunks(bitId: string, chunkIds: readonly string[]): Promise<void>;
+  reorderChunks(bitId: string, chunkIds: readonly string[], options?: ReportOption): Promise<void>;
   deleteChunk(id: string): Promise<void>;
 
   // --- Queries ---
@@ -452,9 +450,6 @@ export interface DataStore {
   }>>;
   getGridOccupancy(parentId: string | null): Promise<Set<string>>;
   promoteBitToNode(bitId: string): Promise<Node>;
-
-  /** Returns child Bits whose deadlines exceed the given deadline. Used before/after updateNode to detect conflicts. */
-  getChildDeadlineConflicts(nodeId: string, deadline: number, deadlineAllDay: boolean): Promise<Bit[]>;
 }
 
 /**

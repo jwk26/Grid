@@ -34,6 +34,7 @@ export interface ItemWindowCopy {
   iconNamed: string;
   colorNumber: string;
   chooseDate: string;
+  fromCalendar: string;
   chooseIcon: string;
   time: string;
   clearTime: string;
@@ -55,6 +56,7 @@ export interface ItemWindowCopy {
   allDay: string;
   dueConflict: string;
   laterThanParent: string;
+  stepLaterThanTask: string;
   untitledTask: string;
   untitledProject: string;
   askExtend: string;
@@ -109,6 +111,7 @@ export const ITEM_WINDOW_COPY = defineCopy<ItemWindowCopy>({
   iconNamed: { ko: "아이콘: {이름}", en: "Icon: {name}" },
   colorNumber: { ko: "색 {n}", en: "Color {n}" },
   chooseDate: { ko: "날짜 고르기", en: "Choose a date" },
+  fromCalendar: { ko: "달력에서 고르기…", en: "Choose from calendar…" },
   chooseIcon: { ko: "아이콘 고르기", en: "Choose an icon" },
   time: { ko: "시간", en: "Time" },
   clearTime: { ko: "시간 지우기", en: "Clear time" },
@@ -131,6 +134,8 @@ export const ITEM_WINDOW_COPY = defineCopy<ItemWindowCopy>({
   dueConflict: { ko: "마감일 충돌", en: "Due date conflict" },
   /** The names stand out, so their slots are drawn apart, here and in `askExtend`: the item, then its project. */
   laterThanParent: { ko: "{이름}의 마감일이 {이름}보다 늦어요.", en: "{name} is due after {name}." },
+  /** A step has a date, not a deadline. */
+  stepLaterThanTask: { ko: "{이름}의 날짜가 {이름}보다 늦어요.", en: "{name} is set later than {name}." },
   /** An item that has no title yet. */
   untitledTask: { ko: "새 할 일", en: "New task" },
   untitledProject: { ko: "새 프로젝트", en: "New project" },
@@ -182,6 +187,7 @@ export const ITEM_WINDOW_ROWS: Readonly<Record<string, keyof ItemWindowCopy>> = 
   "만들기-43": "iconNamed",
   "만들기-44": "colorNumber",
   "만들기-45": "chooseDate",
+  "만들기-114": "fromCalendar",
   "만들기-46": "chooseIcon",
   "만들기-89": "time",
   "만들기-90": "clearTime",
@@ -205,6 +211,7 @@ export const ITEM_WINDOW_ROWS: Readonly<Record<string, keyof ItemWindowCopy>> = 
   "만들기-20": "allDay",
   "만들기-111": "untitledProject",
   "할일창-1": "laterThanParent",
+  "할일창-70": "stepLaterThanTask",
   "할일창-2": "untitledTask",
   "할일창-10": "dueConflict",
   "할일창-11": "askExtend",

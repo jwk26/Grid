@@ -9,6 +9,9 @@ import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 
 let isOpening = false;
 
+/** It was asked for, and waits for the small layers to close. */
+export const isLauncherOpening = (): boolean => isOpening;
+
 export function openLauncher(): void {
   const { activeOverlay, closeAll } = useQuickCaptureStore.getState();
   if (isOpening || activeOverlay === "launcher" || isDragActive() || isBlockingLayerOpen()) return;

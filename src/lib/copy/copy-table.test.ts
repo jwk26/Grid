@@ -11,7 +11,9 @@ import { ITEM_WINDOW_COPY, ITEM_WINDOW_ROWS } from "./item-window";
 import { LAUNCHER_COPY, LAUNCHER_ROWS } from "./launcher";
 import { MENU_COPY, MENU_ROWS } from "./menu";
 import { MOVE_COPY, MOVE_ROWS } from "./move";
+import { PULL_WINDOW_COPY, PULL_WINDOW_ROWS } from "./pull-window";
 import { countText } from "./resource";
+import { TASK_WINDOW_COPY, TASK_WINDOW_ROWS } from "./task-window";
 import { TRASH_COPY, TRASH_ROWS } from "./trash";
 
 // The copy table is the source of the resources' values (SPEC Copy and Localization "Resources"):
@@ -83,11 +85,13 @@ describe("copy table: 날짜 · 숫자", () => {
 describe("copy table: 공통", () => {
   const rows = table.filter((row) => row.group === "공통");
   // Kept out: no 확정 yet, or the guide's demo step (user, 2026-12-19, Task 280 Q1).
-  const KEPT_OUT = ["공통-18", "공통-36", "공통-37", "공통-38", "공통-41"];
+  const KEPT_OUT = ["공통-37", "공통-38", "공통-41"];
+  /** In the task window's resource. */
+  const ELSEWHERE = ["공통-18", "공통-36"];
 
   it("moves every row with a settled Korean value except the guide's demo step", () => {
-    const moved = rows.filter((row) => row.settled !== "" && !KEPT_OUT.includes(row.id)).map((row) => row.id);
-    expect(moved).toHaveLength(38);
+    const moved = rows.filter((row) => row.settled !== "" && ![...KEPT_OUT, ...ELSEWHERE].includes(row.id)).map((row) => row.id);
+    expect(moved).toHaveLength(40);
     expect(Object.keys(COMMON_ROWS).sort()).toEqual([...moved].sort());
     expect(rows.filter((row) => row.settled === "").map((row) => row.id)).toEqual(KEPT_OUT.filter((id) => id !== "공통-41"));
   });
@@ -167,6 +171,17 @@ describe("copy table: 만들기 창", () => {
   });
 });
 
+describe("copy table: 할 일 창", () => {
+  it.each(Object.entries(TASK_WINDOW_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(TASK_WINDOW_COPY[key]).toEqual({ ko: row?.settled, en: row?.english });
+  });
+
+  it("names every string in the table", () => {
+    expect(Object.values(TASK_WINDOW_ROWS).sort()).toEqual(Object.keys(TASK_WINDOW_COPY).sort());
+  });
+});
+
 describe("copy table: Grid 화면", () => {
   it.each(Object.entries(GRID_COPY_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
     const row = table.find((candidate) => candidate.id === id);
@@ -227,5 +242,16 @@ describe("English counts agree with their number", () => {
     expect(countText(COMMON_COPY.itemCount.en, 1)).toBe("1 item");
     expect(countText(COMMON_COPY.itemCount.en, 4)).toBe("4 items");
     expect(countText(COMMON_COPY.itemCount.ko, 1)).toBe("항목 1개");
+  });
+});
+
+describe("copy table: the pulling window", () => {
+  it.each(Object.entries(PULL_WINDOW_ROWS))("%s: Korean is 확정, English is 영문 확정", (id, key) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect(PULL_WINDOW_COPY[key]).toEqual({ ko: row?.settled, en: row?.english });
+  });
+
+  it("names every string in the table", () => {
+    expect(new Set(Object.values(PULL_WINDOW_ROWS))).toEqual(new Set(Object.keys(PULL_WINDOW_COPY)));
   });
 });

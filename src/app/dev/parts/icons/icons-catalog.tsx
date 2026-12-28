@@ -5,6 +5,7 @@
 
 import { useState, type ReactNode } from "react";
 import { ProjectIcon } from "@/components/icons/project-icons";
+import { ProjectChip } from "@/components/shared/project-chip";
 import { ChoiceGroup } from "@/components/ui/choice";
 import { IconPicker } from "@/components/ui/icon-picker";
 import { COLOR_PALETTE, PROJECT_COLORS } from "@/lib/constants/color-palette";
@@ -127,6 +128,22 @@ export function IconsCatalog() {
               {index + 1} · {hex}
             </li>
           ))}
+        </ul>
+      </Section>
+      <Section id="chips" title="Project chip · the project of a task">
+        <ul className="flex flex-wrap items-center gap-3 rounded-[10px] bg-white p-4">
+          {PROJECT_COLORS.map((color, index) => (
+            <li key={color} className="flex" data-specimen={`project-chip-${index + 1}`}>
+              <ProjectChip project={{ icon: DEMO[index][1], color }}>
+                <span>{DEMO[index][0]}</span>
+              </ProjectChip>
+            </li>
+          ))}
+          <li className="flex w-[180px]" data-specimen="project-chip-long">
+            <ProjectChip project={{ icon: "Home", color: PROJECT_COLORS[0] }}>
+              <span>이사 가기 전에 꼭 해야 하는 일 모음</span>
+            </ProjectChip>
+          </li>
         </ul>
       </Section>
       <Section id="nearest" title="A stored colour counts as the nearest of the eight">

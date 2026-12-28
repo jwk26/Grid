@@ -9,6 +9,7 @@ import { PROJECT_COLORS } from "@/lib/constants/color-palette";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { DeadlineConflictError, WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { leaveOpenWindow } from "@/lib/open-window";
+import { agree } from "@/lib/utils/deadline-question";
 import { useLocaleStore } from "@/stores/locale-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import type { Bit, Node } from "@/types";
@@ -39,7 +40,7 @@ vi.mock("@/lib/db/datastore", () => ({
       const live = (all: Record<string, unknown>) => Object.values(all).filter((one) => (one as Node).deletedAt === null && (one as Node).archivedAt === null);
       const store = {
         getAllActiveNodes: async () => live(world.nodes), getAllActiveBits: async () => live(world.bits),
-        getNode: async (id: string) => world.nodes[id], getBit: async (id: string) => world.bits[id],
+        getNode: async (id: string) => world.nodes[id], getBit: async (id: string) => world.bits[id], getChunks: async () => [],
       };
       const run = () => void read(store).then(next);
       run();
@@ -58,6 +59,8 @@ vi.mock("@/lib/feedback/create-refusal", async (original) => ({ ...(await origin
 
 const NOW = new Date(2026, 10, 14, 10);
 const day = (date: number) => ({ deadline: new Date(2026, 10, date).getTime(), deadlineAllDay: true });
+/** The yes to a deadline of `parentId` up to that day. */
+const agreed = (parentId: string, date: number) => agree(day(date), { id: parentId, ...day(date) });
 const none = { deadline: null, deadlineAllDay: false };
 const work: Node = { ...baseEntities.node, id: "work", title: "Work", level: 0, ...day(16) };
 const trip: Node = { ...work, id: "trip", title: "여행", x: 3, ...none };
@@ -88,6 +91,11 @@ const title = () => screen.getByLabelText<HTMLTextAreaElement>("제목");
 const type = (value: string) => fireEvent.change(title(), { target: { value } });
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const press = (name: string | RegExp) => settle(() => void fireEvent.click(button(name)));
+/** A suggested day, from the list under the date. Today is a Saturday, whose next one is a week away. */
+const pick = async (day: "오늘" | "다음 주말") => {
+  await settle(() => void fireEvent.click(document.querySelector('[data-slot="deadline-pill"]')!));
+  await settle(() => void fireEvent.click(screen.getByRole("menuitemradio", { name: new RegExp(`^${day}`) })));
+};
 const answer = (name: string) => settle(() => void fireEvent.click(within(question()!).getByRole("button", { name })));
 const enter = () => settle(() => void fireEvent.keyDown(title(), { key: "Enter" }));
 const escape = () => settle(() => void fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" }));
@@ -96,7 +104,11 @@ const parentTo = async (name: string) => {
   await press("변경");
   await choose(name);
 };
-const sent = () => save.mock.calls.map(([request]) => request);
+const sent = () => save.mock.calls.map(([request]) => {
+  const { isOpen, ...rest } = request;
+  expect(isOpen).toBeTypeOf("function");
+  return rest;
+});
 const refuse = (error: unknown) => save.mockResolvedValueOnce({ outcome: "refused", error } satisfies EditOutcome);
 /** A save whose answer the test gives. */
 const held = () => {
@@ -147,15 +159,15 @@ describe("the window of an edit", () => {
   it("shows the deadline of a project on Home, which can be changed without a question and cleared", async () => {
     await edit({ kind: "node", ...work });
     expect(button("11월 16일")).toBeInTheDocument();
-    await press("일주일 뒤");
+    await pick("다음 주말");
     expect(question()).toBeNull();
     await press("저장");
-    expect(sent()).toEqual([{ kind: "node", id: "work", changes: { deadline: day(21).deadline, deadlineAllDay: true }, extendParent: false }]);
+    expect(sent()).toEqual([{ kind: "node", id: "work", changes: { deadline: day(21).deadline, deadlineAllDay: true }, agreement: null, pull: null }]);
     save.mockClear();
     await edit({ kind: "node", ...work });
     await press("마감 지우기");
     await press("저장");
-    expect(sent()).toEqual([{ kind: "node", id: "work", changes: none, extendParent: false }]);
+    expect(sent()).toEqual([{ kind: "node", id: "work", changes: none, agreement: null, pull: null }]);
   });
   it("says over the limit that it cannot be saved", async () => {
     await editTask();
@@ -173,7 +185,7 @@ describe("what is saved", () => {
     await editTask();
     type("두유");
     await enter();
-    expect(sent()).toEqual([{ kind: "bit", id: "milk", changes: { title: "두유" }, extendParent: false }]);
+    expect(sent()).toEqual([{ kind: "bit", id: "milk", changes: { title: "두유" }, agreement: null, pull: null }]);
     expect(dialog()).toBeNull();
   });
   it("is nothing when nothing was changed, also offline", async () => {
@@ -189,7 +201,7 @@ describe("what is saved", () => {
     await change(() => (world.nodes.site = { ...site, title: "새 이름", version: site.version + 1 }));
     await settle(() => void fireEvent.click(screen.getByRole("radio", { name: "색 4" })));
     await press("저장");
-    expect(sent()).toEqual([{ kind: "node", id: "site", changes: { color: PROJECT_COLORS[3] }, extendParent: false }]);
+    expect(sent()).toEqual([{ kind: "node", id: "site", changes: { color: PROJECT_COLORS[3] }, agreement: null, pull: null }]);
   });
   it("stays allowed in a full Grid, and the item's own project can be chosen again", async () => {
     full.ids = ["work"];
@@ -213,7 +225,7 @@ describe("what is saved", () => {
     type("두유");
     await parentTo("여행");
     await press("저장");
-    expect(sent()).toEqual([{ kind: "bit", id: "milk", changes: { title: "두유", parentId: "trip" }, extendParent: false }]);
+    expect(sent()).toEqual([{ kind: "bit", id: "milk", changes: { title: "두유", parentId: "trip" }, agreement: null, pull: null }]);
   });
   it("sends once for two presses", async () => {
     const give = held();
@@ -236,7 +248,7 @@ describe("an item whose earlier save is refused under the window", () => {
     await editSent({ title: "두유" });
     expect(title()).toHaveValue("두유");
     await press("저장");
-    expect(sent()).toEqual([{ kind: "bit", id: "milk", changes: { title: "두유" }, extendParent: false }]);
+    expect(sent()).toEqual([{ kind: "bit", id: "milk", changes: { title: "두유" }, agreement: null, pull: null }]);
   });
   it("sends it with another change made here", async () => {
     await editSent({ title: "두유" });
@@ -326,31 +338,32 @@ describe("the parent's deadline", () => {
   const LATER = "함께 조정";
   it("is asked about when the date is changed, and moved in the same save", async () => {
     await editTask();
-    await press("일주일 뒤");
+    await pick("다음 주말");
     expect(question()).not.toBeNull();
     await answer("취소");
     await press("저장");
     expect(save).not.toHaveBeenCalled();
     await editTask();
-    await press("일주일 뒤");
+    await pick("다음 주말");
     await answer(LATER);
     await press("저장");
-    expect(sent()).toEqual([{ kind: "bit", id: "milk", changes: { deadline: day(21).deadline, deadlineAllDay: true }, extendParent: true }]);
+    expect(sent()).toEqual([{ kind: "bit", id: "milk", changes: { deadline: day(21).deadline, deadlineAllDay: true }, agreement: agreed("work", 21), pull: null }]);
   });
-  it("is not looked at for the tasks inside a project whose date moves before theirs", async () => {
+  it("is not what is asked about for the tasks inside a project whose date moves before theirs", async () => {
     world.bits.inside = { ...milk, id: "inside", parentId: "site", ...day(15) };
     await editProject(day(16));
-    await press("오늘");
-    expect(question()).toBeNull();
+    await pick("오늘");
+    expect(question()).toHaveAttribute("data-kind", "pull");
+    await answer("사이트만 조정");
     await press("저장");
-    expect(sent()).toEqual([{ kind: "node", id: "site", changes: { deadline: day(14).deadline, deadlineAllDay: true }, extendParent: false }]);
+    expect(sent()).toEqual([{ kind: "node", id: "site", changes: { deadline: day(14).deadline, deadlineAllDay: true }, agreement: null, pull: { due: day(14), rows: [] } }]);
   });
   it("is not asked about when only the title of a later item changes", async () => {
     await editProject(day(20));
     type("사이트 2");
     await press("저장");
     expect(question()).toBeNull();
-    expect(sent()).toEqual([{ kind: "node", id: "site", changes: { title: "사이트 2" }, extendParent: false }]);
+    expect(sent()).toEqual([{ kind: "node", id: "site", changes: { title: "사이트 2" }, agreement: null, pull: null }]);
   });
   it("is asked about for another project, by the date the task has now", async () => {
     world.nodes.trip = { ...trip, ...day(18) };
@@ -360,7 +373,7 @@ describe("the parent's deadline", () => {
     expect(within(question()!).getAllByRole("definition").map(({ textContent }) => textContent)).toEqual(["2026년 11월 20일", "2026년 11월 18일 → 2026년 11월 20일"]);
     await answer(LATER);
     await press("저장");
-    expect(sent()).toEqual([{ kind: "bit", id: "milk", changes: { parentId: "trip" }, extendParent: true }]);
+    expect(sent()).toEqual([{ kind: "bit", id: "milk", changes: { parentId: "trip" }, agreement: agreed("trip", 20), pull: null }]);
   });
   it("gives the own project back by 취소, which then follows the item again", async () => {
     world.nodes.trip = { ...trip, ...day(18) };
@@ -374,15 +387,29 @@ describe("the parent's deadline", () => {
   it("is asked about when the server refuses, and the answer goes on with the save", async () => {
     await editTask();
     await change(() => (world.nodes.work = { ...work, ...none }));
-    await press("일주일 뒤");
+    await pick("다음 주말");
     refuse(new DeadlineConflictError("child_exceeds_parent", ["milk"]));
     await press("저장");
     expect(question()).toBeNull();
     await change(() => (world.nodes.work = work));
     expect(question()).not.toBeNull();
     await answer(LATER);
-    expect(sent()[1]).toMatchObject({ extendParent: true });
+    expect(sent()[1]).toMatchObject({ agreement: agreed("work", 21) });
     expect(dialog()).toBeNull();
+  });
+  it("is asked about again, without a line, when another device made the task later, also when that is read after the answer", async () => {
+    world.nodes.trip = { ...trip, ...day(18) };
+    await editTask(day(20));
+    await parentTo("여행");
+    await answer(LATER);
+    save.mockResolvedValueOnce({ outcome: "ask" } satisfies EditOutcome);
+    await press("저장");
+    expect(sent()).toMatchObject([{ agreement: agreed("trip", 20) }]);
+    await change(() => (world.bits.milk = { ...milk, ...day(23), version: milk.version + 1 }));
+    expect(within(question()!).getAllByRole("definition")[0]).toHaveTextContent("2026년 11월 23일");
+    expect(screen.queryByText(/저장하지 못했/)).toBeNull();
+    await answer(LATER);
+    expect(sent()[1]).toMatchObject({ changes: { parentId: "trip" }, agreement: agreed("trip", 23) });
   });
 });
 

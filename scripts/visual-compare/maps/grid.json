@@ -302,6 +302,9 @@
       "boardWidths": [
         1920
       ],
+      "widths": [
+        "1920x960"
+      ],
       "main": "/grid/{사이트 개편}?bit={사이트 개편 › 홈페이지 문구 쓰기}",
       "entries": [
         "task-window",
@@ -309,19 +312,22 @@
         "task-done-button",
         "task-more-button",
         "task-priority",
-        "task-due-quick",
+        "task-parent-due",
         "task-due-value",
-        "task-clear-due",
         "task-progress-ring",
         "step-row",
+        "step-circle",
+        "step-line",
         "step-title",
         "step-time",
-        "step-dot"
+        "step-action",
+        "step-new-circle",
+        "step-new-box"
       ],
-      "mainReady": "[role=dialog][aria-modal=true] [role=checkbox]",
+      "mainReady": "[data-slot=step-new-box]",
       "origin": {
         "board": "[role=dialog].bd-win",
-        "main": "[role=dialog][aria-modal=true]"
+        "main": "[data-slot=task-window]"
       }
     },
     "menu-node-point": {
@@ -561,7 +567,10 @@
           "click": "[data-triage-role=explorer-card-bit]:has-text(\"검색 노출 확인\")"
         },
         {
-          "fill": "[aria-label='Bit title']",
+          "click": "[data-slot=task-title-row] [data-slot=title-rest]"
+        },
+        {
+          "fill": "[data-slot=task-title-row] textarea",
           "value": "검색 노출 확인 검색 노출 확인 검색 노출 확인 검색 노출 확인 검색 노출 확인 검색 노출 확인 검색 노출 확인 검색 노출 확인 검색 노출 확인 검색 노출 확인 검색 노출 확인 검색 노출 확인 검색 노출 확인"
         },
         {
@@ -1533,10 +1542,10 @@
         "1920x960"
       ],
       "main": "/grid/{사이트 개편}?bit={사이트 개편 › 홈페이지 문구 쓰기}",
-      "mainReady": "[role=dialog] [aria-label='Bit title']",
+      "mainReady": "[data-slot=task-title-row] [data-slot=title-rest]",
       "mainSteps": [
         {
-          "click": "[role=dialog] button[aria-label='More options']"
+          "click": "[data-slot=task-more]"
         },
         {
           "waitFor": "[role=menu]"
@@ -1547,7 +1556,7 @@
       ],
       "origin": {
         "board": ".bd-more",
-        "main": "[role=dialog] button[aria-label='More options']"
+        "main": "[data-slot=task-more]"
       },
       "entries": [
         "window-menu",
@@ -1566,10 +1575,13 @@
         "1920x960"
       ],
       "main": "/grid/{사이트 개편}?bit={사이트 개편 › 홈페이지 문구 쓰기}",
-      "mainReady": "[role=dialog] [aria-label='Bit title']",
+      "mainReady": "[data-slot=task-title-row] [data-slot=title-rest]",
       "mainSteps": [
         {
-          "fill": "[aria-label='Bit title']",
+          "click": "[data-slot=task-title-row] [data-slot=title-rest]"
+        },
+        {
+          "fill": "[data-slot=task-title-row] textarea",
           "value": "홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기 홈페이지 문구 쓰기"
         },
         {
@@ -1579,7 +1591,7 @@
           "wait": 600
         },
         {
-          "click": "[role=dialog] button[aria-label='More options']"
+          "click": "[data-slot=task-more]"
         },
         {
           "waitFor": "[role=menu]"
@@ -1590,7 +1602,7 @@
       ],
       "origin": {
         "board": ".bd-more",
-        "main": "[role=dialog] button[aria-label='More options']"
+        "main": "[data-slot=task-more]"
       },
       "entries": [
         "window-menu",
@@ -1610,10 +1622,10 @@
         "1920x960"
       ],
       "main": "/grid/{사이트 개편 › 개발 › Frontend}?bit={사이트 개편 › 개발 › Frontend › Build the header}",
-      "mainReady": "[role=dialog] [aria-label='Bit title']",
+      "mainReady": "[data-slot=task-title-row] [data-slot=title-rest]",
       "mainSteps": [
         {
-          "click": "[role=dialog] button[aria-label='More options']"
+          "click": "[data-slot=task-more]"
         },
         {
           "waitFor": "[role=menu]"
@@ -1624,7 +1636,7 @@
       ],
       "origin": {
         "board": ".bd-more",
-        "main": "[role=dialog] button[aria-label='More options']"
+        "main": "[data-slot=task-more]"
       },
       "entries": [
         "window-menu",
@@ -3007,7 +3019,10 @@
           "click": "[data-slot=item-window] [data-part=radio] >> nth=0"
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=0"
+        },
+        {
+          "click": "[data-slot=popover-content] [role=menuitem]"
         },
         {
           "day": 1
@@ -3016,7 +3031,7 @@
           "wait": 200
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=3"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=1"
         },
         {
           "fill": "[data-slot=popover-content] input >> nth=0",
@@ -3293,7 +3308,10 @@
           "click": "[data-slot=item-window] [data-part=radio] >> nth=1"
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=0"
+        },
+        {
+          "click": "[data-slot=popover-content] [role=menuitem]"
         },
         {
           "day": 1
@@ -3302,7 +3320,7 @@
           "wait": 200
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=3"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=1"
         },
         {
           "fill": "[data-slot=popover-content] input >> nth=0",
@@ -3386,7 +3404,10 @@
           "click": "[data-slot=item-window] [data-part=radio] >> nth=0"
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=0"
+        },
+        {
+          "click": "[data-slot=popover-content] [role=menuitem]"
         },
         {
           "day": 1
@@ -3395,7 +3416,7 @@
           "wait": 200
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=3"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=1"
         },
         {
           "fill": "[data-slot=popover-content] input >> nth=0",
@@ -3418,7 +3439,10 @@
           "wait": 200
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=0"
+        },
+        {
+          "click": "[data-slot=popover-content] [role=menuitem]"
         },
         {
           "waitFor": "[data-slot=popover-content]"
@@ -3494,7 +3518,10 @@
           "click": "[data-slot=item-window] [data-part=radio] >> nth=0"
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=0"
+        },
+        {
+          "click": "[data-slot=popover-content] [role=menuitem]"
         },
         {
           "day": 1
@@ -3503,7 +3530,7 @@
           "wait": 200
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=3"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=1"
         },
         {
           "fill": "[data-slot=popover-content] input >> nth=0",
@@ -3586,7 +3613,10 @@
           "click": "[data-slot=item-window] [data-part=radio] >> nth=0"
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=0"
+        },
+        {
+          "click": "[data-slot=popover-content] [role=menuitem]"
         },
         {
           "day": 1
@@ -3595,7 +3625,7 @@
           "wait": 200
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=3"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=1"
         },
         {
           "fill": "[data-slot=popover-content] input >> nth=0",
@@ -3618,7 +3648,10 @@
           "wait": 200
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=0"
+        },
+        {
+          "click": "[data-slot=popover-content] [role=menuitem]"
         },
         {
           "waitFor": "[data-slot=popover-content]"
@@ -3832,7 +3865,10 @@
           "click": "[data-slot=item-window] [data-part=radio] >> nth=0"
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=0"
+        },
+        {
+          "click": "[data-slot=popover-content] [role=menuitem]"
         },
         {
           "day": 1
@@ -3841,7 +3877,7 @@
           "wait": 200
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=3"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=1"
         },
         {
           "fill": "[data-slot=popover-content] input >> nth=0",
@@ -3936,7 +3972,10 @@
           "click": "[data-slot=item-window] [data-part=radio] >> nth=0"
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=0"
+        },
+        {
+          "click": "[data-slot=popover-content] [role=menuitem]"
         },
         {
           "day": 1
@@ -3945,7 +3984,7 @@
           "wait": 200
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=3"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=1"
         },
         {
           "fill": "[data-slot=popover-content] input >> nth=0",
@@ -4045,7 +4084,10 @@
           "click": "[data-slot=item-window] [data-part=radio] >> nth=0"
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=0"
+        },
+        {
+          "click": "[data-slot=popover-content] [role=menuitem]"
         },
         {
           "day": 17
@@ -4123,7 +4165,10 @@
           "click": "[data-slot=item-window] [data-part=radio] >> nth=0"
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=2"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=0"
+        },
+        {
+          "click": "[data-slot=popover-content] [role=menuitem]"
         },
         {
           "day": 1
@@ -4132,7 +4177,7 @@
           "wait": 200
         },
         {
-          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=3"
+          "click": "[data-slot=item-window] [data-slot=deadline-pill] >> nth=1"
         },
         {
           "fill": "[data-slot=popover-content] input >> nth=0",
@@ -4296,6 +4341,449 @@
         },
         {
           "wait": 900
+        }
+      ]
+    },
+    "task-empty": {
+      "board": "#/task/default/empty",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}?bit={사이트 개편 › 파비콘 교체}",
+      "entries": [
+        "task-window",
+        "task-title",
+        "task-done-button",
+        "task-more-button",
+        "task-priority",
+        "task-parent-due",
+        "task-due-value",
+        "task-progress-ring",
+        "step-row",
+        "step-circle",
+        "step-line",
+        "step-title",
+        "step-time",
+        "step-action",
+        "step-new-circle",
+        "step-new-box"
+      ],
+      "mainReady": "[data-slot=step-new-box]",
+      "origin": {
+        "board": "[role=dialog].bd-win",
+        "main": "[data-slot=task-window]"
+      }
+    },
+    "task-deadline": {
+      "board": "#/task/default/deadline",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}?bit={사이트 개편 › 홈페이지 문구 쓰기}",
+      "entries": [
+        "task-window",
+        "task-title",
+        "task-done-button",
+        "task-more-button",
+        "task-priority",
+        "task-parent-due",
+        "task-due-value",
+        "task-progress-ring",
+        "step-row",
+        "step-circle",
+        "step-line",
+        "step-title",
+        "step-time",
+        "step-action",
+        "step-new-circle",
+        "step-new-box",
+        "item-month",
+        "item-month-caption",
+        "item-month-nav",
+        "item-weekday",
+        "item-day",
+        "item-day-today",
+        "item-day-chosen",
+        "item-day-outside"
+      ],
+      "mainReady": "[data-slot=step-new-box]",
+      "origin": {
+        "board": "[role=dialog].bd-win",
+        "main": "[data-slot=task-window]"
+      },
+      "mainSteps": [
+        {
+          "click": "[data-slot=task-meta] [data-slot=deadline-pill] >> nth=0"
+        },
+        {
+          "click": "[data-slot=popover-content] [role=menuitem]"
+        },
+        {
+          "wait": 400
+        }
+      ]
+    },
+    "task-time": {
+      "board": "#/task/default/time",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}?bit={사이트 개편 › 홈페이지 문구 쓰기}",
+      "entries": [
+        "task-window",
+        "task-title",
+        "task-done-button",
+        "task-more-button",
+        "task-priority",
+        "task-parent-due",
+        "task-due-value",
+        "task-progress-ring",
+        "step-row",
+        "step-circle",
+        "step-line",
+        "step-title",
+        "step-time",
+        "step-action",
+        "step-new-circle",
+        "step-new-box"
+      ],
+      "mainReady": "[data-slot=step-new-box]",
+      "origin": {
+        "board": "[role=dialog].bd-win",
+        "main": "[data-slot=task-window]"
+      },
+      "mainSteps": [
+        {
+          "click": "[data-slot=task-meta] [data-slot=deadline-pill] >> nth=1"
+        },
+        {
+          "waitFor": "[data-slot=popover-content] input"
+        },
+        {
+          "wait": 400
+        }
+      ]
+    },
+    "task-conflict": {
+      "board": "#/task/default/conflict",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}?bit={사이트 개편 › 홈페이지 문구 쓰기}",
+      "entries": [
+        "task-window",
+        "task-title",
+        "task-done-button",
+        "task-more-button",
+        "task-priority",
+        "task-parent-due",
+        "task-due-value",
+        "task-progress-ring",
+        "step-row",
+        "step-circle",
+        "step-line",
+        "step-title",
+        "step-time",
+        "step-action",
+        "step-new-circle",
+        "step-new-box",
+        "ask",
+        "ask-title",
+        "ask-text",
+        "ask-text-date",
+        "ask-box",
+        "ask-name",
+        "ask-date",
+        "ask-button"
+      ],
+      "mainReady": "[data-slot=step-new-box]",
+      "origin": {
+        "board": "[role=dialog].bd-win",
+        "main": "[data-slot=task-window]"
+      },
+      "mainSteps": [
+        {
+          "click": "[data-slot=task-meta] [data-slot=deadline-pill] >> nth=0"
+        },
+        {
+          "click": "[data-slot=popover-content] [role=menuitem]"
+        },
+        {
+          "day": 17
+        },
+        {
+          "waitFor": "[data-part=due-question]"
+        },
+        {
+          "wait": 400
+        }
+      ]
+    },
+    "task-adding": {
+      "board": "#/task/default/adding",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}?bit={사이트 개편 › 홈페이지 문구 쓰기}",
+      "entries": [
+        "task-window",
+        "task-title",
+        "task-done-button",
+        "task-more-button",
+        "task-priority",
+        "task-parent-due",
+        "task-due-value",
+        "task-progress-ring",
+        "step-row",
+        "step-circle",
+        "step-line",
+        "step-title",
+        "step-time",
+        "step-action",
+        "step-new-circle",
+        "step-new-box",
+        "step-new-key"
+      ],
+      "mainReady": "[data-slot=step-new-box]",
+      "origin": {
+        "board": "[role=dialog].bd-win",
+        "main": "[data-slot=task-window]"
+      },
+      "mainSteps": [
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "소개 페이지 문구 쓰기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 800
+        }
+      ]
+    },
+    "task-reorder": {
+      "board": "#/task/default/reorder",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}?bit={사이트 개편 › 홈페이지 문구 쓰기}",
+      "entries": [
+        "task-window",
+        "task-title",
+        "task-done-button",
+        "task-more-button",
+        "task-priority",
+        "task-parent-due",
+        "task-due-value",
+        "task-progress-ring",
+        "step-row",
+        "step-circle",
+        "step-line",
+        "step-title",
+        "step-time",
+        "step-action",
+        "step-new-circle",
+        "step-new-box",
+        "step-lifted"
+      ],
+      "mainReady": "[data-slot=step-new-box]",
+      "origin": {
+        "board": "[role=dialog].bd-win",
+        "main": "[data-slot=task-window]"
+      },
+      "mainSteps": [
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "문의 페이지 문구 쓰기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "drag": "[data-step-row]:nth-child(5) [data-use=reorder]",
+          "by": [
+            0,
+            -56
+          ]
+        }
+      ]
+    },
+    "task-long": {
+      "board": "#/task/default/long",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}?bit={사이트 개편 › 홈페이지 문구 쓰기}",
+      "entries": [
+        "task-window",
+        "task-title",
+        "task-done-button",
+        "task-more-button",
+        "task-priority",
+        "task-parent-due",
+        "task-due-value",
+        "task-progress-ring",
+        "step-row",
+        "step-circle",
+        "step-line",
+        "step-title",
+        "step-time",
+        "step-action",
+        "step-new-circle",
+        "step-new-box",
+        "task-cue"
+      ],
+      "mainReady": "[data-slot=step-new-box]",
+      "origin": {
+        "board": "[role=dialog].bd-win",
+        "main": "[data-slot=task-window]"
+      },
+      "mainSteps": [
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "버튼 글 정하기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "맞춤법 검사하기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "시안에 넣어 보기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "디자인 팀에 넘기기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "팀 검토 받기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "고친 문구 반영하기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "영문 판 초안 쓰기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "최종본 공유하기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "배포 일정 확인하기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "검색 노출 문구 넣기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "회고 메모 남기기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "옛 문구 보관하기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "팀에 최종본 알리기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "한 달 뒤 반응 보기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "도와준 분께 감사 인사"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": "[data-slot=step-new-box] input",
+          "value": "작업 폴더 정리하기"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "focus": "[data-slot=step-list] [data-part=check]"
+        },
+        {
+          "wait": 300
         }
       ]
     }
@@ -4632,7 +5120,7 @@
         "key": "fixed"
       },
       "main": {
-        "selector": "[role=dialog][aria-modal=true]",
+        "selector": "[data-slot=task-window]",
         "key": "fixed"
       }
     },
@@ -4644,7 +5132,7 @@
         "key": "fixed"
       },
       "main": {
-        "selector": "[role=dialog][aria-modal=true] input[aria-label='Bit title']",
+        "selector": "[data-slot=task-window] [data-triage-role=task-title]",
         "key": "fixed"
       }
     },
@@ -4656,7 +5144,7 @@
         "key": "fixed"
       },
       "main": {
-        "selector": "[role=dialog][aria-modal=true] button[aria-label='Mark as complete']",
+        "selector": "[data-slot=task-window] [data-slot=task-title-row] > [data-part=check]",
         "key": "fixed"
       }
     },
@@ -4668,7 +5156,7 @@
         "key": "fixed"
       },
       "main": {
-        "selector": "[role=dialog][aria-modal=true] button[aria-label='More options']",
+        "selector": "[data-slot=task-window] [data-slot=task-more]",
         "key": "fixed"
       }
     },
@@ -4680,49 +5168,38 @@
         "key": "fixed"
       },
       "main": {
-        "selector": "[role=dialog][aria-modal=true] button[aria-label^='Priority']",
+        "selector": "[data-slot=task-window] [data-slot=task-priority]",
         "key": "fixed"
       },
       "compareText": true
     },
     {
-      "name": "task-due-quick",
+      "name": "task-parent-due",
       "kind": "chrome",
-      "compareText": true,
       "board": {
-        "selector": "[role=dialog].bd-win .bd-meta-row > .bd-pill",
-        "key": "order"
+        "selector": "[role=dialog].bd-win .bd-parent-pill",
+        "key": "fixed"
       },
       "main": {
-        "selector": "[role=dialog][aria-modal=true] button.inline-flex.h-7:not([aria-label]):not([data-slot])",
-        "key": "order"
-      }
+        "selector": "[data-slot=task-window] [data-slot=task-parent-due]",
+        "key": "fixed"
+      },
+      "compareText": true,
+      "text": "data"
     },
     {
       "name": "task-due-value",
       "kind": "chrome",
-      "compareText": true,
-      "text": "data",
       "board": {
         "selector": "[role=dialog].bd-win .bd-meta-row .bd-anchor .bd-pill",
         "key": "order"
       },
       "main": {
-        "selector": "[role=dialog][aria-modal=true] button.inline-flex.h-7[data-slot=popover-trigger]",
+        "selector": "[data-slot=task-window] [data-slot=task-meta] [data-slot=deadline-chip] > [data-slot=deadline-pill]",
         "key": "order"
-      }
-    },
-    {
-      "name": "task-clear-due",
-      "kind": "chrome",
-      "board": {
-        "selector": "[role=dialog].bd-win .bd-clear",
-        "key": "fixed"
       },
-      "main": {
-        "selector": "[role=dialog][aria-modal=true] button[aria-label='Clear deadline']",
-        "key": "fixed"
-      }
+      "compareText": true,
+      "text": "data"
     },
     {
       "name": "task-progress-ring",
@@ -4732,7 +5209,7 @@
         "key": "fixed"
       },
       "main": {
-        "selector": "[role=dialog][aria-modal=true] [role=img]",
+        "selector": "[data-slot=task-window] [data-slot=task-ring]",
         "key": "fixed"
       }
     },
@@ -4740,12 +5217,34 @@
       "name": "step-row",
       "kind": "item",
       "board": {
-        "selector": "[role=dialog].bd-win .bd-steps .bd-chunk",
+        "selector": "[role=dialog].bd-win .bd-steps > .bd-chunk",
         "key": "text:.bd-chunk-title"
       },
       "main": {
-        "selector": "[role=dialog][aria-modal=true] div.relative.flex.items-start",
-        "key": "text:p.cursor-text"
+        "selector": "[data-slot=task-window] [data-step-row]",
+        "key": "text:[data-slot=step-title]"
+      }
+    },
+    {
+      "name": "step-circle",
+      "kind": "chrome",
+      "parent": "step-row",
+      "board": {
+        "selector": ".bd-dot"
+      },
+      "main": {
+        "selector": "[data-slot=step-rail] > [data-part=check]"
+      }
+    },
+    {
+      "name": "step-line",
+      "kind": "chrome",
+      "parent": "step-row",
+      "board": {
+        "selector": ".bd-line"
+      },
+      "main": {
+        "selector": "[data-slot=step-line]"
       }
     },
     {
@@ -4756,7 +5255,7 @@
         "selector": ".bd-chunk-title"
       },
       "main": {
-        "selector": "p.cursor-text"
+        "selector": "[data-slot=step-title]"
       },
       "compareText": true
     },
@@ -4768,21 +5267,85 @@
         "selector": ".bd-chunk-time"
       },
       "main": {
-        "selector": "p.text-xs"
+        "selector": "[data-slot=step-dates]"
       },
       "compareText": true,
       "text": "data"
     },
     {
-      "name": "step-dot",
+      "name": "step-action",
       "kind": "chrome",
       "parent": "step-row",
       "board": {
-        "selector": ".bd-dot"
+        "selector": ".bd-chunk-acts button",
+        "key": "order"
       },
       "main": {
-        "selector": "[role=checkbox]"
+        "selector": "[data-slot=step-action]",
+        "key": "order"
       }
+    },
+    {
+      "name": "step-lifted",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog].bd-win .bd-lifted",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=step-row][data-lifted]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "step-new-circle",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog].bd-win .bd-addrow .bd-dot",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=task-window] [data-slot=step-new-circle]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "step-new-box",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog].bd-win .bd-add-field",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=task-window] [data-slot=step-new-box]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "step-new-key",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog].bd-win .bd-add-field kbd",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=task-window] [data-slot=step-new-box] kbd",
+        "key": "fixed"
+      },
+      "compareText": true
+    },
+    {
+      "name": "task-cue",
+      "kind": "chrome",
+      "board": {
+        "selector": "[role=dialog].bd-win .bd-more-cue span",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=task-window] [data-slot=more-cue] > span",
+        "key": "fixed"
+      },
+      "compareText": true
     },
     {
       "name": "menu",
@@ -5973,7 +6536,7 @@
       "kind": "chrome",
       "compareText": true,
       "board": {
-        "selector": ".cr-pill:not([data-cr-anchor='calendar'][data-on])",
+        "selector": ".cr-pill:has(svg)",
         "key": "order"
       },
       "main": {
@@ -6076,7 +6639,7 @@
       "name": "item-month",
       "kind": "chrome",
       "board": {
-        "selector": ".cr-month",
+        "selector": ".cr-month, .bd-month",
         "key": "fixed"
       },
       "main": {
@@ -6090,7 +6653,7 @@
       "compareText": true,
       "text": "data",
       "board": {
-        "selector": ".cr-month-h strong",
+        "selector": ".cr-month-h strong, .bd-month-h strong",
         "key": "fixed"
       },
       "main": {
@@ -6102,7 +6665,7 @@
       "name": "item-month-nav",
       "kind": "chrome",
       "board": {
-        "selector": ".cr-month-h button",
+        "selector": ".cr-month-h button, .bd-month-h button",
         "key": "order"
       },
       "main": {
@@ -6115,7 +6678,7 @@
       "kind": "chrome",
       "compareText": true,
       "board": {
-        "selector": ".cr-wd",
+        "selector": ".cr-wd, .bd-wd",
         "key": "order"
       },
       "main": {
@@ -6128,7 +6691,7 @@
       "kind": "item",
       "compareText": true,
       "board": {
-        "selector": ".cr-day:not([data-today]):not([data-sel]):not([data-out])",
+        "selector": ".cr-day:not([data-today]):not([data-sel]):not([data-out]), .bd-day:not([data-today]):not([data-sel]):not([data-out])",
         "key": "order"
       },
       "main": {
@@ -6141,7 +6704,7 @@
       "kind": "item",
       "compareText": true,
       "board": {
-        "selector": ".cr-day[data-today]",
+        "selector": ".cr-day[data-today], .bd-day[data-today]",
         "key": "fixed"
       },
       "main": {
@@ -6154,7 +6717,7 @@
       "kind": "item",
       "compareText": true,
       "board": {
-        "selector": ".cr-day[data-sel]",
+        "selector": ".cr-day[data-sel], .bd-day[data-sel]",
         "key": "fixed"
       },
       "main": {
@@ -6167,7 +6730,7 @@
       "kind": "item",
       "compareText": true,
       "board": {
-        "selector": ".cr-day[data-out]",
+        "selector": ".cr-day[data-out], .bd-day[data-out]",
         "key": "order"
       },
       "main": {
@@ -6397,7 +6960,7 @@
       "name": "ask",
       "kind": "chrome",
       "board": {
-        "selector": ".cr-dlg",
+        "selector": ".cr-dlg, .dc-win",
         "key": "order"
       },
       "main": {
@@ -6410,7 +6973,7 @@
       "kind": "chrome",
       "compareText": true,
       "board": {
-        "selector": ".cr-dlg h2",
+        "selector": ".cr-dlg h2, .dc-win h2",
         "key": "order"
       },
       "main": {
@@ -6422,7 +6985,7 @@
       "name": "ask-text",
       "kind": "chrome",
       "board": {
-        "selector": ".cr-dlg > p",
+        "selector": ".cr-dlg > p, .dc-win > p",
         "key": "order"
       },
       "main": {
@@ -6434,7 +6997,7 @@
       "name": "ask-box",
       "kind": "chrome",
       "board": {
-        "selector": ".cr-dc-dates",
+        "selector": ".cr-dc-dates, .dc-dates",
         "key": "order"
       },
       "main": {
@@ -6447,7 +7010,7 @@
       "kind": "chrome",
       "compareText": true,
       "board": {
-        "selector": ".cr-dc-dates dt",
+        "selector": ".cr-dc-dates dt, .dc-dates dt",
         "key": "order"
       },
       "main": {
@@ -6461,7 +7024,7 @@
       "compareText": true,
       "text": "data",
       "board": {
-        "selector": ".cr-dlg > p > strong",
+        "selector": ".cr-dlg > p > strong, .dc-win > p > strong",
         "key": "fixed"
       },
       "main": {
@@ -6475,7 +7038,7 @@
       "compareText": true,
       "text": "data",
       "board": {
-        "selector": ".cr-dc-dates dd",
+        "selector": ".cr-dc-dates dd, .dc-dates dd",
         "key": "order"
       },
       "main": {
@@ -6488,7 +7051,7 @@
       "kind": "chrome",
       "compareText": true,
       "board": {
-        "selector": ".cr-dlg .mn-btn",
+        "selector": ".cr-dlg .mn-btn, .dc-btn",
         "key": "order"
       },
       "main": {

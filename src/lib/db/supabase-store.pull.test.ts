@@ -1,93 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import type { DataStore } from "@/lib/db/datastore";
-import { bitToRow, chunkToRow, nodeToRow } from "@/lib/db/row-mapping";
-import type { Bit, Chunk, Node } from "@/lib/db/schema";
-import { SnapshotStore, type Envelope } from "@/lib/db/snapshot-store";
-import type { GriddoSupabaseClient } from "@/lib/db/supabase-client";
-import { createSupabaseStore } from "@/lib/db/supabase-store";
+import { day, ITEM, OTHER, setup, STEP, SUB, TASK } from "@/lib/db/pull-server-test-utils";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
-import { isReportedFailure, type WriteFailure } from "@/lib/db/write-failure";
-import { isDeadlineAfter } from "@/lib/utils/deadline";
+import { isReportedFailure } from "@/lib/db/write-failure";
 
 // Task 307: the deadlines inside, pulled in the same save (SCHEMA Hook 2, scenario 2). The fake
 // server pulls what the request really names, so a store that does not send the list fails here.
 // Its commit and its answer are separate steps: a refetch or another tab can come between them.
 
-const USER = "00000000-0000-4000-8000-0000000000aa";
-const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const [ITEM, SUB, TASK, STEP, OTHER] = [1, 2, 3, 4, 5].map(uuid);
-const day = (n: number) => new Date(2027, 0, n).getTime();
-
-type Table = "nodes" | "bits" | "chunks";
-type ServerRow = Record<string, unknown> & { id: string };
-type Args = { p_id: string; p_changes?: Record<string, unknown>; p_pull?: Partial<Record<Table, ServerRow[]>> };
-type RpcResult = { data: unknown; error: { message: string } | null; status: number };
-type Request = { name: string; args: Args; commit: () => Envelope; answer: () => void; lose: () => void };
-const TABLE: Record<string, Table> = { update_node: "nodes", update_bit: "bits", update_chunk: "chunks", soft_delete_bit: "bits" };
-
-async function setup(options: { requestTimeoutMs?: number; offline?: () => boolean } = {}) {
-  const rows: Record<Table, Map<string, ServerRow>> = { nodes: new Map(), bits: new Map(), chunks: new Map() };
-  const node = (id: string, title: string, parentId: string | null, deadline: number) =>
-    rows.nodes.set(id, nodeToRow({ ...baseEntities.node, id, title, parentId, level: parentId ? 1 : 0, deadline, deadlineAllDay: true, version: 1 } as Node, USER) as never);
-  node(ITEM, "Item", null, day(27));
-  node(SUB, "Sub", ITEM, day(23));
-  rows.bits.set(TASK, bitToRow({ ...baseEntities.bit, id: TASK, title: "Task", parentId: ITEM, deadline: day(22), deadlineAllDay: true, status: "active", version: 1 } as Bit, USER) as never);
-  rows.chunks.set(STEP, chunkToRow({ ...baseEntities.chunk, id: STEP, title: "Step", parentId: TASK, time: day(20), timeAllDay: true, status: "incomplete" } as Chunk, USER) as never);
-
-  const put = (table: Table, row: ServerRow, values: Record<string, unknown>) => {
-    const next = { ...row, ...values, ...(table === "chunks" ? {} : { version: (row.version as number) + 1 }) };
-    rows[table].set(row.id, next);
-    return next;
-  };
-  const commit = (name: string, args: Args): Envelope => {
-    const own = TABLE[name];
-    const row = rows[own].get(args.p_id);
-    if (!row) return { status: "rejected", result: null, changes: {}, rejection: { code: "not_found" } };
-    const changed: Record<Table, ServerRow[]> = { nodes: [], bits: [], chunks: [] };
-    const item: ServerRow = put(own, row, name === "soft_delete_bit" ? { deleted_at: 9 } : args.p_changes!);
-    changed[own].push(item);
-    for (const table of ["nodes", "bits", "chunks"] as const) {
-      for (const { id, ...values } of args.p_pull?.[table] ?? []) {
-        const there = rows[table].get(id);
-        if (!there) continue;
-        const at = table === "chunks" ? "time" : "deadline";
-        const late = there[at] !== null && there.deleted_at == null &&
-          isDeadlineAfter(there[at] as number, there[`${at}_all_day`] as boolean, item.deadline as number, item.deadline_all_day as boolean);
-        changed[table].push(late ? put(table, there, values) : there);
-      }
-    }
-    return {
-      status: "applied", result: null,
-      changes: Object.fromEntries(Object.entries(changed).map(([table, upserted]) => [table, { upserted, deleted: [] }])) as Envelope["changes"],
-    };
-  };
-  const refusal = { current: null as Envelope | null };
-  const requests: Request[] = [];
-  const rpc = vi.fn((name: string, args: Args) => new Promise<RpcResult>((resolve) => {
-    let done: Envelope | null = null;
-    const once = () => (done ??= refusal.current ?? commit(name, args));
-    requests.push({
-      name, args, commit: once,
-      answer: () => resolve({ data: once(), error: null, status: 200 }),
-      lose: () => resolve({ data: null, error: { message: "network" }, status: 0 }),
-    });
-  }));
-  const fetchSnapshot = vi.fn(async () => ({
-    nodes: [...rows.nodes.values()], bits: [...rows.bits.values()], chunks: [...rows.chunks.values()], scratch_breakdowns: [], staged_candidates: [],
-  }));
-  const snapshot = new SnapshotStore({ fetchSnapshot, requestTimeoutMs: options.requestTimeoutMs ?? 1_000 });
-  const reportFailure = vi.fn<(failure: WriteFailure) => void>();
-  const reportOffline = vi.fn();
-  const store = createSupabaseStore(snapshot, () => ({ rpc }) as unknown as GriddoSupabaseClient, { reportFailure, reportOffline, isOffline: options.offline });
-  await snapshot.load();
-  const elsewhere = (table: Table, id: string, values: Record<string, unknown>) => put(table, rows[table].get(id)!, values);
-  const shown = () => {
-    const { nodes, bits, chunks } = snapshot.getState().view;
-    return { item: nodes.get(ITEM)?.deadline, sub: nodes.get(SUB)?.deadline, task: bits.get(TASK)?.deadline, step: chunks.get(STEP)?.time };
-  };
-  return { rows, requests, rpc, store, snapshot, fetchSnapshot, reportFailure, reportOffline, elsewhere, shown, refusal };
-}
 type Setup = Awaited<ReturnType<typeof setup>>;
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -260,6 +181,51 @@ describe("the order of writes", () => {
     s.requests[2].answer();
     await later;
     expect(s.shown()).toEqual(AFTER);
+  });
+
+  const EXTEND = { extendParent: true } as const;
+  const due = { deadline: day(28), deadlineAllDay: true };
+  it.each([
+    ["a task's date", (s: Setup) => s.store.updateBit(TASK, due, EXTEND), true],
+    ["a project's date", (s: Setup) => s.store.updateNode(SUB, due, { parentDeadline: "extend" }), true],
+    ["a new task", (s: Setup) => s.store.createBit({ ...baseEntities.bit, title: "New", parentId: ITEM, ...due } as never, { id: OTHER, ...EXTEND }), true],
+    ["a new project", (s: Setup) => s.store.createNode({ ...baseEntities.node, title: "New", parentId: ITEM, ...due } as never, { id: OTHER, ...EXTEND }), true],
+    ["a task moved out of it", (s: Setup) => s.store.updateBit(TASK, { ...due, parentId: SUB }, EXTEND), false],
+    ["a project's date that would rather be refused", (s: Setup) => s.store.updateNode(SUB, due, { parentDeadline: "refuse" }), false],
+    ["a date that extends nothing", (s: Setup) => s.store.updateBit(TASK, due), false],
+  ])("a save that extends its project waits for an earlier write to that project: %s", async (_name, save, isWaiting) => {
+    const s = await setup();
+    void settle(s.store.updateNode(ITEM, { title: "x" }));
+    void settle(save(s));
+    await flush();
+    expect(s.requests).toHaveLength(isWaiting ? 1 : 2);
+    s.requests[0].answer();
+    await flush();
+    expect(s.requests).toHaveLength(2);
+  });
+
+  it("a move that extends waits for the new project", async () => {
+    const s = await setup();
+    s.rows.nodes.set(OTHER, { ...s.rows.nodes.get(SUB)!, id: OTHER, title: "Other" });
+    await s.snapshot.refetch();
+    void settle(s.store.updateNode(SUB, { title: "x" }));
+    void settle(s.store.updateBit(TASK, { ...due, parentId: SUB }, EXTEND));
+    void settle(s.store.updateNode(OTHER, { ...due, parentId: SUB }, { parentDeadline: "extend" }));
+    await flush();
+    expect(s.requests).toHaveLength(1);
+  });
+
+  it("a save that extends and pulls waits for its project and for what it names", async () => {
+    for (const earlier of [(s: Setup) => s.store.updateNode(ITEM, { title: "x" }), (s: Setup) => s.store.updateChunk(STEP, { title: "x" })]) {
+      const s = await setup();
+      void settle(earlier(s));
+      void settle(s.store.updateBit(TASK, TO16, { ...EXTEND, pull: { chunks: PULL.chunks } }));
+      await flush();
+      expect(s.requests).toHaveLength(1);
+      s.requests[0].answer();
+      await flush();
+      expect(s.requests.at(-1)?.args.p_pull).toBeDefined();
+    }
   });
 
   it("waits for all of them, not the first that ends; a record it does not name does not wait", async () => {

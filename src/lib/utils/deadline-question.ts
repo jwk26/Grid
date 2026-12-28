@@ -18,6 +18,12 @@ export const isLaterThanParent = (item: Due, parent: ParentDue): boolean =>
   parent.deadline !== null &&
   isDeadlineAfter(item.deadline, item.deadlineAllDay, parent.deadline, parent.deadlineAllDay);
 
+/** What a date of a step comes to (SCHEMA Hook 2, scenarios 1 and 3): only its task's deadline can move with it. */
+export function judgeStep(step: Due, { task, project }: { task: Due & { id: string }; project: ParentDue }): "fits" | "ask" | "refuse" {
+  if (!isLaterThanParent(step, task)) return "fits";
+  return isLaterThanParent(step, project) ? "refuse" : "ask";
+}
+
 const isCovered = (item: Due, parent: ParentDue, agreement: Agreement | null): boolean =>
   agreement !== null &&
   item.deadline !== null &&

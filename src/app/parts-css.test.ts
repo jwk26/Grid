@@ -30,8 +30,8 @@ describe("part stylesheet (Task 281)", () => {
     for (const [selector] of all) {
       // The date picker's day cell and deadline pieces have no part name in the vocabulary (Task 282), nor
       // have the project icon and the picker around the glyphs (Task 301), the two cards (Tasks 311 and 312), nor what the create window is made of
-      // (Tasks 303 and 304), nor the signals of a drag (Task 313); the colour number stands alone.
-      expect(selector, selector).toMatch(/\[data-(part|surface|c)=|\[data-slot="(calendar-day|calendar-nav|deadline-pill|deadline-icon|project-icon|project-card(-face|-drawing)?|icon-picker(-grid|-foot)?|icon-button|choice-group|deadline-chip|deadline-clear|popover-content|drag-[a-z]+|(item|title|parent|task)-[a-z-]+)"\]/);
+      // (Tasks 303 and 304), nor the signals of a drag (Task 313) and the task window (Task 315); the colour number stands alone.
+      expect(selector, selector).toMatch(/\[data-(part|surface|c)=|\[data-slot="(calendar-day|calendar-nav|deadline-pill|suggestion-(rows|note)|project-icon|project-chip|project-card(-face|-drawing)?|icon-picker(-grid|-foot)?|icon-button|choice-group|deadline-chip|deadline-clear|popover-content|drag-[a-z]+|(item|title|parent|task|step|pull)-[a-z-]+)"\]/);
       expect(selector, selector).not.toMatch(/\.[a-z][\w-]*/i);
       expect(selector, selector).not.toContain("data-color-theme");
     }
@@ -48,6 +48,15 @@ describe("part stylesheet (Task 281)", () => {
           expect(decl, `${selector} ${decl}`).toMatch(/var\(--|: (currentColor|CanvasText|GrayText|Highlight|HighlightText)$|^height: auto$|^(padding|min-height): 0$|^(max-)?width: (100%|max-content)$|^height: 100%$/);
         }
       }
+    }
+  });
+
+  it("colours a chosen priority alike in the task window and in the create window, before forced colours", () => {
+    for (const priority of ["high", "mid", "low"]) {
+      const at = all.findIndex(([selector]) => selector.trim() === `:is([data-slot="task-priority"], [data-part="radio"][data-checked])[data-priority="${priority}"]`);
+      expect(all[at]?.[1]).toContain(`var(--priority-${priority}-bg)`);
+      const forced = all.findIndex(([selector, body]) => selector.includes('[data-part="radio"]') && body.includes("Highlight"));
+      expect(forced).toBeGreaterThan(at);
     }
   });
 

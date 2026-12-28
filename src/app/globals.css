@@ -427,6 +427,16 @@
   --parent-foot-height: 33px;
   --due-box-margin: 12px; --due-box-padding: 10px 12px; --due-name-width: 60%; /* probe create/due-conflict (Task 304) */
   --past-value: 52.5 3.5% 44.7%; /* #76756e, 4.6:1 on white (user, 2026-12-26) */
+  /* The pulling window (Task 317; proposals options/b5-pull, options/b5-pull-steps) */
+  --pull-list-height: 372px; --pull-list-padding: 4px;
+  --pull-around: 260px; /* the heading and the buttons, in a low window */
+  --pull-mark-padding: 0 2px; --pull-name-width: 160px;
+  --pull-row-height: 36px; --pull-project-height: 40px; --pull-step-height: 32px;
+  --pull-row-size: 13.5px; --pull-project-size: 14px; --pull-step-size: 13px; --pull-date-size: 13px;
+  --pull-gap: 9px; --pull-row-padding: 8px;
+  --pull-check-size: 16px; --pull-check-icon-size: 11px; --pull-check-radius: 4px;
+  --pull-tile-size: 24px; --pull-tile-icon-size: 18px; --pull-tile-radius: 5px;
+  --pull-stays-opacity: 0.42;
   --tag-height: 19px; --tag-padding: 0 6px;
   --icon-button-height: 40px;
   --icon-button-gap: 9px;
@@ -446,6 +456,32 @@
   --swatch-row-height: 40px;
   --swatch-gap: 7px;
   --swatch-mark-width: 10px; --swatch-mark-height: 6px;
+  /* The task window (Task 315; probes task/open, empty, adding, reorder, long; proposal options/b5-title) */
+  --taskwin-radius: 10px; --taskwin-shadow: 0 24px 56px rgb(29 29 27 / 0.18);
+  --taskwin-padding-x: 22px; --taskwin-head-padding: 22px 22px 16px;
+  --taskwin-title-size: 22px; --taskwin-title-leading: 28.6px; --taskwin-title-weight: 700; --taskwin-title-tracking: -0.22px;
+  --taskwin-title-gap: 10px; --taskwin-title-lines: 3; --taskwin-title-max: 260px; --taskwin-title-radius: 3px; --taskwin-count-gap: 4px;
+  --taskwin-loading-height: 128px; --taskwin-line-width: 1px;
+  --taskwin-check-size: 26px; --taskwin-check-icon-size: 13px;
+  --taskwin-more-size: 30px; --taskwin-more-icon-size: 18px; --taskwin-more-radius: 6px;
+  --taskwin-meta-gap: 6px; --taskwin-meta-margin: 12px;
+  --taskwin-mark-height: 26px; --taskwin-mark-padding: 0 9px; --taskwin-mark-radius: 4px;
+  --taskwin-mark-size: 10.5px; --taskwin-mark-leading: 13.65px; --taskwin-mark-weight: 800; --taskwin-mark-tracking: 0.63px;
+  --taskwin-parent-gap: 8px; --taskwin-parent-margin: -6px 0 8px;
+  --taskwin-parent-due-size: 11.5px; --taskwin-parent-due-weight: 600;
+  --taskwin-ring-size: 34px; --taskwin-ring-text-size: 9px; --taskwin-ring-stroke: 5;
+  --step-gap: 12px; --step-list-padding: 14px 22px 0; --step-rail-width: 20px; --step-body-padding: 16px;
+  --step-check-size: 18px; --step-check-icon-size: 11px;
+  --step-title-size: 14px; --step-title-leading: 20px; --step-title-weight: 500;
+  --step-time-size: 11.5px; --step-time-leading: 14.95px;
+  --step-dates-margin: 4px 0 0 -1px; --step-dates-gap: 5px; /* proposal options/b5-step-a, down to the mark */
+  --step-pill-height: 24px; --step-pill-padding-x: 9px; --step-pill-icon-size: 12px;
+  --step-pill-clear-size: 18px; --step-pill-clear-padding: 0 25px 0 9px; --step-pill-empty-padding: 0 9px 0 7px;
+  --step-reason-margin: 6px;
+  --step-placed-duration: 1400ms;
+  --step-action-size: 24px; --step-action-icon-size: 15px; --step-action-radius: 5px; --step-action-gap: 2px;
+  --step-lifted-padding: 8px; --step-lifted-radius: 7px; --step-ghost-opacity: 0.3;
+  --step-field-height: 36px; --step-field-padding: 0 10px; --step-field-radius: 7px; --step-foot-padding: 0 22px 18px;
   --pill-clear-size: 20px; --pill-clear-padding: 0 28px 0 11px; /* the `×` on a date or a time (user, 2026-12-25) */
   --time-window-padding: 12px; /* proposal create/edit-node-time */
   --row-height: 38px;
@@ -464,6 +500,9 @@
   --node-color-6: 338.6 56.6% 74.7%; /* #e39ab4 */
   --node-color-7: 31.3 69.8% 62.4%; /* #e2a25c */
   --node-color-8: 82.5 36% 56.5%; /* #9ab868 */
+  --project-chip-ground: 26%; --project-chip-ink: 45%; /* of the project's colour */
+  --project-chip-height: 20px; --project-chip-padding: 0 8px 0 5px; --project-chip-radius: 5px; --project-chip-gap: 4px;
+  --project-chip-size: 12.5px; --project-chip-weight: 600; --project-chip-icon-size: 15px;
   --node-color-share: 42%; /* of a project's colour in a tile and in an icon's face; probe launcher/open (Task 301) */
   --icon-face: 42.9 17.5% 84.3%; /* #dedad0, an icon's face without a colour; probe create/node-icon (Task 301) */
   --icon-paper: 60 33.3% 98.8%; /* #fdfdfb */
@@ -745,6 +784,13 @@
 @keyframes card-blink {
   50% {
     opacity: 0.4;
+  }
+}
+
+/* A step that has just taken its place by time. */
+@keyframes step-placed {
+  from {
+    background-color: hsl(var(--selection-bg));
   }
 }
 

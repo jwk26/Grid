@@ -27,6 +27,10 @@ describe("getProjectCardContent", () => {
     expect(card({ deadline: at(-1), count: count(2, 2), level: 0 })).toEqual({ isDone: false, progress: { done: 2, counted: 2 }, due: done });
   });
 
+  it("names the year of a plain date a year or more away", () => {
+    expect(card({ deadline: at(-400), count: count(2, 2) }).due?.text).toBe("2025년 5월 6일");
+  });
+
   it("claims nothing before the counts are read, and shows no number with nothing counted", () => {
     expect(card({ deadline: at(-1) })).toEqual({ isDone: false, progress: null, due: { text: "6월 9일", urgency: null } });
     expect(card({ count: count(0, 0) })).toEqual({ isDone: false, progress: null, due: null });

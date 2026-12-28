@@ -415,7 +415,7 @@ Until a task lands, the code keeps today's behavior.
 | Domain | Contents | Used by |
 |--------|----------|---------|
 | `grid/` | `grid-view.tsx`, `grid-cell.tsx`, `node-card.tsx`, `bit-card.tsx`, `cell-menu.tsx`, `item-menu.tsx`, `quick-add-field.tsx` (Phase 61); `create-dialogs.tsx` (Phase 61), the one host of the create and edit window (`item-window/`, Phase 65) | Grid pages; the dialogs, all pages |
-| `bit-detail/` | `bit-detail-popup.tsx`, `chunk-pool.tsx`, `chunk-item.tsx` | Grid + Calendar (popup opens from both) |
+| `bit-detail/` | `bit-detail-popup.tsx`, `chunk-pool.tsx`, `chunk-item.tsx`, `step-date.tsx` (Phase 68) | Grid + Calendar (popup opens from both) |
 | `calendar/` | `calendar-view-header.tsx`, `node-pool.tsx`, `items-pool.tsx`, `day-column.tsx`, `compact-bit-item.tsx` | Both calendar views |
 | `layout/` | `sidebar.tsx`, `breadcrumbs.tsx`, `theme-toggle.tsx`, `color-theme-toggle.tsx`, `color-theme-provider.tsx`, `app-theme-provider.tsx` (from Task 278) | All pages |
 | `trash/` | `trash-list.tsx`, `trash-group.tsx`, `trash-confirm.tsx` | Trash page only (but may move to shared if trash preview is added elsewhere) |
@@ -1007,10 +1007,13 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   stack sits below it while it is shown ([Toasts](#toasts)).
 - **The deadline chip from Phase 68:** moving the date earlier asks through [the pulling
   window](#the-pulling-window-from-phase-68), in place of a question that was about the
-  opposite case, and its calendar opens on the month of the date that is set. A time typed
-  there is taken once its small window closes, not at each digit. Without a deadline
+  opposite case. The chip opens the date row of the create and edit windows (Fields, Deadline), whose small window stays
+  open after a choice, so that a time can follow a date (user, 2026-12-27); a time is taken once its
+  small window closes, not at each digit (user, 2026-12-26), and also when the Grid is left, where nothing is asked
+  (user, 2026-12-27); nor is it asked about when the press that ended it opened a task window, the launcher or another
+  window (user, 2026-12-27). Its question waits for a drag to end, and a question that the drop opens counts as such a window. A clear leaves the small window open with the focus on its date button. Without a deadline
   the chip stays as its calendar icon alone, named 마감일 추가 for assistive technology and
-  in its tooltip, and opens the same calendar, so a deadline cleared by mistake is set
+  in its tooltip, and opens the same small window, so a deadline cleared by mistake is set
   again in the same place (user, 2026-12-26). Its look and its colour near a deadline
   are the breadcrumb phase's.
 - **One row** (F25). The `Due …` deadline chip moves into the breadcrumb row;
@@ -1042,66 +1045,114 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   back on a failed write does not reopen it.
 - **Structure (from Phase 68;** mockup DECISION "Grid screens and Bit detail"; real-use
   DECISION "Visual stage bundle 5"). A centered window over a blurred background, in the
-  device language, with the focus kept inside it. Until Phase 68 the window has an icon
-  selector, a description field, the parent's deadline at its foot and a `New` button for
-  steps.
-  - **Head:** the title with the completion circle and the `…` at the height of its first
-    line; under it one row: the priority, the parent project's deadline as a read-only
-    pill (its date alone, coloured by its urgency; its tooltip is 할일창-5), a divider, the
+  device language, with the focus kept inside it: `Tab` goes round in it, and what the page
+  behind does with the focus does not take it away. A menu, the launcher or a toast over it
+  can have it.
+  - **Head:** first the project that the task is in, to read only: a chip with its icon and its name
+    on a pale ground of its colour, the name cut with "…" and a tooltip when it is long (a chip is for a
+    task only: a project gets none for the one above it; user, 2026-12-27), and its deadline as the day itself,
+    "프로젝트 마감 1월 10일" (할일창-65), always so and without a colour, however near or past it is (user, 2026-12-27, in place
+    of "D-7" and the colours of the project's card), without a tooltip (user, 2026-12-27). Without a deadline the chip stands
+    alone; an idea has no such line. What stands under it is the task's own (user, 2026-12-27, in place of a bare date
+    in the row below, which could not be told from the task's). Then
+    the title with the completion circle and the `…` at the height of its first
+    line; under it one row: the priority in its colour
+    (user, 2026-12-27), the
     task's own deadline, and the ring that shows how many steps are done. There is no icon
     and no description: what is stored of either stays untouched.
   - **Steps:** one list in the user's order, whether a step has a time or not.
   - **The field for a new step** is always the last row. `Enter` adds the step and the
     field stays for the next one. Only `Enter` adds: when the focus leaves the field its text
     stays in it, and it goes with the window, since a half-typed step is not saved (user,
-    2026-12-23; until Phase 68 leaving the field inside the window adds it).
+    2026-12-23). The step shows at once and the field is empty for the next one; refused, its
+    text comes back when the field is still empty, and a toast names it (offline only when the
+    text does not come back). After an
+    unknown outcome it does not come back, since the step may be there. A new order waits for
+    the steps on their way.
   - The head and the field stay in view; when the steps do not fit, only they scroll, with
     the cue 아래에 더 있어요.
 - **Title.** Up to three lines, then "…" at the end of the third, with the whole title in a
   tooltip on the pointer and on keyboard focus, only when it is cut (user, 2026-12-25).
   While it is edited it unfolds and shows whole. It wraps by word, and a word longer than
-  the line breaks. `Enter` ends the edit and puts no line break in.
+  the line breaks. At rest it is a button, for a step's title too: a press or `Enter` begins
+  the edit. `Enter` ends it, puts no line break in and leaves the focus on the title. It folds
+  once the press that left it is over, so that what is pressed does not move under the pointer.
 - **Deadline.** The date row of the create and edit windows ([Create and edit
-  windows](#create-and-edit-windows-modal--not-a-route-from-phase-65), Fields): 오늘 · 일주일
-  뒤 · the date · the time, a `×` on each of the last two, another day keeps the time, and
-  the calendar opens on the month of the date that is set. Here every choice is saved at
+  windows](#create-and-edit-windows-modal--not-a-route-from-phase-65), Fields): the date and
+  the time, a `×` on each, and another day keeps the time. Here every choice is saved at
   once, a time when its small window closes and not at each digit. Later than the parent's,
   it asks the deadline question of those windows, and 함께 조정 saves both in one
   call; earlier than some step's, it asks through [the pulling
-  window](#the-pulling-window-from-phase-68).
+  window](#the-pulling-window-from-phase-68), but not about a time that is saved as the window closes.
+  A yes about the project's deadline holds for that project alone (Phase 68 mi-10). As in an edit window, such a save
+  reads the account again first. When the task is by then in another project that is due earlier than the date, nothing is
+  sent and the question comes again for that one, or a toast tells it when the window is closed, another question
+  is open or the task is becoming a project. When the account cannot be read, or the task is gone, nothing is sent and a toast tells it.
+  The chosen date shows in the window meanwhile. A newer date sent before the read is over, the stored date chosen again, a change of
+  the date after the window was closed, or Trash from this window ends that save; a time saved as the window closes, and
+  a promotion, wait for it.
 - **A step's date and time** (user, 2026-11-26 and 2026-12-25; proposal
   `#/options/b5-step-a`). A step without a date has a calendar button at the right end of its
   row, before the reorder button; a finished one has none. With a date the button is gone
   and the date stands under the title as a pill with a `×`, and beside it the time with its
-  own, or 시간 (만들기-89) while there is none. What is pressed opens the calendar or the time
-  window under it, with the rules of the deadline row above. A date does not move the step
-  in the list.
+  own, or 시간 (만들기-89) while there is none. What is pressed opens the small window of the date or the time
+    under it or, with no room there, beside the window, and else above it (user, 2026-12-27), never over the head; with
+    room on no side it scrolls inside. It follows its button as the list scrolls. The rules are those of the deadline
+    row above.
+  - **A step's place** (user, 2026-12-27, in place of "a date does not move the step"). A date or a time chosen
+    here puts the step in its place by time: right after the last step that is not later than it, or, when all are
+    later, right before the first of them. Compared are the steps with a date, finished ones too, a day without a
+    time as its end (user, 2026-12-27); the others stay where they stand. It does not move when
+    no other step has a date, when the nearest dated step above it, if any, is not later and the nearest dated one below
+    it, if any, not earlier, or when a date or a time is cleared. So of 27일 and 31일 a new 29일 stands right
+    under 27일, and in a list mixed by hand as 31, 25, 27 under 27일, the rest untouched.
+    Afterwards it can be moved anywhere: a move never changes a date, and nothing stops it.
+  - The date is saved first and the order after it, two calls (PLANNING_STANDARD §6). The order goes only once the
+    date is known to be saved by its answer, not after an unknown one, also when a later read finds it saved; when the order
+    fails the date stays, and the step where it was, and a toast says so.
+  - After a date the focus is on the step's 시간 or its time at once, whether the row moves or not, so that a time can
+    follow; when the date is not saved and the 시간 goes with it, on the calendar button
+    (a finished step's title). The moved row stays in view; it slides to its place (at once under reduced motion) and is marked for a moment
+    (user, 2026-12-27). If the steps were reordered by hand meanwhile, no order is sent; during a
+    drag it waits for the drop (user, 2026-12-27), and so it does while a step's small window or its question is open or a
+    step's title is being typed, or a press is in progress, so that no row moves under what the user does; steps that waited together are placed
+    in the order they were chosen, by one order (user, 2026-12-27). It goes also when the window has closed meanwhile. If the user has scrolled or gone elsewhere, neither the list nor the focus follows.
+  - Not placed by this rule: steps that are pulled along with an earlier deadline keep their order, and a step dated
+    by a drop on the Calendar keeps its place until the Calendar phase brings the rule there.
   - Later than the task's deadline, it asks whether to move that too, a time once its window
     closes, and yes saves both in one call, as a drop on the Calendar does; 취소 takes back
     what was chosen. For a task without a deadline it asks nothing. The question is the
-    deadline question's part with its own words, set at its stage (a draft: {이름}의 마감일도
-    함께 조정할까요? · 취소 · 함께 조정).
+    deadline question's part; it says "{이름}의 날짜가 {이름}보다 늦어요." (할일창-70), since a step has a date and no deadline.
   - A date that passes the project's deadline too cannot be saved (SCHEMA Hook 2, scenario
-    3): nothing is asked and nothing is sent, and a line under the step says why, its words
-    set at the stage (user, 2026-12-25).
+    3): nothing is asked and nothing is sent, and a line under the step says why until the
+    next choice (할일창-69, on the same day with the time, 할일창-71; user, 2026-12-25 and 2026-12-27). It also goes when a
+    deadline has moved so that the date would be accepted (user, 2026-12-27).
 - **Nothing is cut without a word.** Over 200 characters a title or a step keeps what was
   typed, is not saved, and a line says why (만들기-34).
 - **Close:** Click outside, press ESC, or browser back (removes `?bit` param).
 - **Keys** (Phase 60): `Enter` or `Space` held on a button or a step's checkbox
-  acts once. `Esc` in the Add step field or in a step's title drops what was
-  typed there and leaves the focus on the window. The window's title or
-  description being typed is saved however the window closes (`Esc`, a click
+  acts once. `Esc` in the field for a new step or in a step's title drops what was
+  typed there and leaves the focus in that field or on that title; with nothing typed in the
+  field for a new step it closes the window (user, 2026-12-26). An `Esc` that ends a Hangul
+  composition ends nothing else. The window's title being typed, and a time in its open small
+  window, is saved however the window closes (`Esc`, a click
   outside, Back), as when the field loses the focus; not when the Bit went away
   meanwhile (user, 2026-12-23). A half-typed step is not. A refused save, offline
-  included, leaves the text in the open window, a step's title too, to be sent when
-  the field is left again (the title and the description also when the window
-  closes); refused as it closes, its toast says so and the text is gone. A save
-  with an unknown outcome is not sent again. A field that is left as it was writes nothing. A description takes
-  1000 characters. From Phase 68 there is no description field, and an `Esc` that ends a
-  Hangul composition in a step's field ends nothing else.
-- **Focus** (from Phase 68). Closed, the window gives the focus back to the card it was
+  included, leaves the text in the open field, a step's title too, to be sent when
+  the field is left again (the title also when the window
+  closes); refused as it closes, its toast says so and the text is gone, and so is a title over
+  its limit, or a step's title still in its field when the window closes by a step back or
+  another tab deletes the step. A save
+  with an unknown outcome is not sent again. A field that is left as it was writes nothing.
+- **Focus** (from Phase 68). The window takes the focus however it was opened. Closed, it
+  gives it back to the card it was
   opened from, by a click too, also when the launcher or the idea window was open over it
-  meanwhile. A task that is no longer available leaves no wish for the focus behind.
+  meanwhile; opened by its address over its Grid, to the task's card. A task that is no longer
+  available leaves no wish for the focus behind. A step that is deleted passes the focus on to
+  the next step's title, or to the field for a new one.
+- **Moving a step.** By mouse and by touch (held for a quarter of a second) at its reorder
+  button, by key with `Space` or `Enter` there. A screen reader hears its title and its place in the list. A drag that
+  `Esc` cancels leaves no click behind.
 - **Scratch exception (Phase 41, H21):** for an Inbox-parented Bit the window's
   `…` menu is not shown, nor before the parent is read. Scratch Trash goes only through the Inbox
   Trash Scratch flow.
@@ -1361,8 +1412,8 @@ project side is dimmed with 이미 가장 깊은 층이에요 (공통-34) beside
 | 마감일 | yes, and it can stay empty, on Home too (user, 2026-12-25) | yes |
 
 A new task has no description, and there is no status field and no step field. In
-an edit the task's icon and description are not shown and not touched; a
-description stays in the task window until Phase 68, which takes it off the screen.
+an edit the task's icon and description are not shown and not touched, nor in the task
+window.
 
 - **Title.** It has the focus at first, the caret at the end of a text that was
   filled in; on the Calendar the parent field has it. A long title wraps, and a
@@ -1396,18 +1447,32 @@ description stays in the task window until Phase 68, which takes it off the scre
   변경. So it always stands on the Calendar, Trash, the Ideas page and Archive (홈), and
   over any page that a step back brought; it comes and goes with the page and the kind,
   and is absent when the project goes into the Grid in view, and in an edit.
-- **Priority.** One Tab stop with arrow keys.
-- **Deadline.** 오늘 · 일주일 뒤 · the date · the time, in a create and an edit
-  alike. There is no 종일 button (user, 2026-12-24): a date chosen alone is all day. Once
+- **Priority.** One Tab stop with arrow keys; the chosen one in its colour (user, 2026-12-27; Phase 68).
+- **Deadline.** The date and, once there is one, the time, in a create and an edit
+  alike, one button each (user, 2026-12-27). There is no 종일 button (user, 2026-12-24): a date chosen alone is all day. Once
   there is a date, 시간 stands beside it and opens a small window for the time; closed with
   none given, the day stays all day. An hour alone is on the hour; without an hour there is no
   time, so a minute is not taken before one, nor a digit that would make 25 or 75 (user,
   2026-12-25). The date and the time each carry their own `×` (user,
   2026-12-25): the date's clears both, the time's keeps the date and makes it all day again.
-  The date stands there after 오늘 and 일주일 뒤 too. Another day keeps a time that was given
-  (user, 2026-12-25), in the task window from Phase 68; the breadcrumb drops it until its phase. 일주일 뒤 (공통-31) is seven days from today. The date picker opens under its
-  button or, with no room there, beside the window, never over the title or the
-  parent; its weeks start on Sunday.
+  Another day keeps a time that was given
+  (user, 2026-12-25), everywhere from Phase 68.
+  - **The date button** (user, 2026-12-27) opens a small window that lists suggestions, each with its day at
+    the right end, "내일 · 12월 28일 (월)": 오늘, 내일, the weekend and 일주일 뒤 (공통-31, seven days from
+    today), then after a line 달력에서 고르기…, which shows the calendar in the list's place, on the month
+    of the date that is set. The weekend is its Saturday: 이번 주말 from Monday to Friday; on a Saturday or a Sunday 다음 주말, the first
+    Saturday after today. Two suggestions of one day are one row, the first: on a
+    Friday 내일 without 이번 주말, on a Saturday 다음 주말 without 일주일 뒤. A row gives the day it shows, over
+    midnight too. The row of the date that is
+    set is marked. The list is one Tab stop and opens with the focus on the marked row, else on the first: `↑` and `↓`
+    move, `Enter` or a press chooses and closes. The calendar that takes its place has the focus on the chosen day,
+    else on today; `Esc`
+    closes the small window from the list and from the calendar alike, and changes nothing.
+  - **The time button** opens the two fields, which have the focus, and under them 오전 9:00, 오후 12:00, 오후 3:00,
+    오후 6:00 and 오후 9:00, without words beside them (user, 2026-12-27). A press on one takes it and
+    closes; any other time is typed. `Tab` goes from the fields to these times, one Tab stop with `↑` and `↓`.
+  - The small windows open under their button or, with no room there, beside the window, never over the title or the
+    parent; the calendar's weeks start on Sunday.
 
 **A deadline later than the parent's** (SCHEMA Hook 2). When a date, a time or a
 parent is chosen, or a time cleared, that makes the item later than its parent, a question names both
@@ -1458,7 +1523,12 @@ The parent field follows a task that another tab moves until another project is 
 and choosing its own project again takes the choice back. Opened again while an earlier save is on its way, the window shows what was sent; if that save is refused before 저장 is pressed again, the other values it shows count as changed here, so 저장 sends them, and the parent field goes back to the task's own project. A date moved before those of what is inside the item is saved without a question until
 Phase 68; from then on [the pulling window](#the-pulling-window-from-phase-68) asks, for a
 project and for a task with steps, when the date is chosen, and 저장 writes the answer
-with everything else in one call. A task whose parent was changed moves: it takes a cell in
+with everything else in one call.
+The item's date goes along, though it was not changed here, with what is pulled and with a parent's deadline that is
+moved. A save that moves the parent's deadline reads the account again first, and never gives the parent a later date than
+its question showed (user, 2026-12-26; Phase 67 mi-21): when the item is later by then, or in another project, nothing is
+sent and the question comes again; when the account cannot be read, or the item is gone, nothing is sent.
+A task whose parent was changed moves: it takes a cell in
 the new Grid by Placement, in the same call as its other changes, and a toast says
 where it went, with 열기.
 
@@ -1466,7 +1536,8 @@ where it went, with 열기.
 window's part), and `Esc` closes an open
 picker, question or parent list opened by 변경 first. It asks when something that could have been
 saved would be lost: in a create a title with text in it, one filled in by the
-launcher too; in an edit any value that differs from what it was at opening. The
+launcher too; in an edit any value that differs from what it was at opening, and what was
+checked in the pulling window. The
 question says what is thrown away ([Feedback copy](#feedback-copy)) and has 취소, which
 has the focus and returns to the window, and 지우기, or 버리기 in an edit, where the item
 itself stays (user, 2026-12-24).
@@ -1504,7 +1575,8 @@ Calendar does not ask until its phase.
   cleared, no window comes. An earlier time on the same day counts as earlier, and the
   rows then name the times (or 종일).
 - **What it lists,** each level one step further in: the tasks, each with its later steps
-  right under it; then the sub-projects with what is later in them, down to the last level.
+  right under it; then the sub-projects with what is later in them, down to the last level. Tasks and projects stand as on the Grid, by
+  row and then column, and steps in their own order (user, 2026-12-27).
   For a task's own deadline it lists its later steps alone. Left out: what is finished, what is early enough, what has no date, and
   everything inside a sub-project, or a step of a task, that has no deadline itself.
 - **Words.** "{이름} 마감일이 {날짜}로 조정돼요." and under it the first row's title and how many
@@ -1517,26 +1589,31 @@ Calendar does not ask until its phase.
   (user, 2026-12-26); unchecked, "11월
   20일 그대로". Unchecking a row unchecks what is inside it, which cannot be pressed then.
   When the list is long it scrolls inside the window with the cue, under a row 모두 that
-  checks and unchecks everything.
+  checks and unchecks everything. Each level is joined to the check of the row above by a line (user, 2026-12-27).
 - **The new date of a row** is the new day with the row's own time, or all day when it was
   all day; when that is later than the deadline right above it, that deadline's own time
-  (user, 2026-12-25).
+  (user, 2026-12-25). The steps that are pulled keep their order in the task window (user, 2026-12-27).
 - **Answers.** "함께 조정" has the focus and pulls what is checked; it cannot be pressed
   when nothing is. "{이름}만 조정" changes the item alone. `×` and `Esc` give up the change
   of the date. `Space` changes a row, `Enter` on a row answers 함께 조정, and `Tab` stays in
   the window.
 - **Saving.** One call for the item and everything pulled, shown at once and rolled back
-  together ([Write feel](#write-feel) group 1). In an edit window the answer is kept until
+  together ([Write feel](#write-feel) group 1); in the task window, when the project's deadline moves too, what is
+  pulled shows once the account was read again. In an edit window the answer is kept until
   저장 and lapses when the date is changed again. When 저장 or `⌘Enter` comes before the
   question could (a time whose small window that press closes), the question comes then:
   함께 조정 and {이름}만 조정 go on with that save, `×` and `Esc` take the date back and save
-  nothing. An answer with something checked is a change of its own, also when another tab
+  nothing. 저장 also asks about a date that left nothing later inside when it was chosen and does by then; `×` and
+  `Esc` bring back the item's own date there. What becomes late after an answer is neither asked about nor moved. An
+  answer with something checked is a change of its own, also when another tab
   has given the item the same date meanwhile. What another tab moved, finished or
   deleted meanwhile is left as it is. The list stays as it was when the window opened; the
-  window closes when its own item is no longer available.
+  window closes when its own item is no longer available. A save that fails is told once; when a newer deadline was sent
+  meanwhile only what was to move along is told (알림-24).
 - **With the question about the parent's deadline.** A date that is later than the parent's
   and earlier than something inside asks about the parent first; its 취소 takes the date
-  back and nothing else is asked.
+  back and nothing else is asked. Its yes holds for that project alone: when the task is in another one by the time this
+  window is answered, that one is asked about, and the answer about the steps is kept.
 
 ### System Node Routing (Inbox / Archive View)
 
@@ -2754,7 +2831,7 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
 |---|---|---|
 | 1. Immediate | Position moves (Grid drag, Calendar reschedule, Chunk order), parent-change moves (a drop on a Node, a breadcrumb drop), field edits (title, description, icon, color, deadline, priority), completion toggles, and creating Nodes, Bits and Chunks | Shown at once through the pending-write layer; on failure rolled back with a failure toast |
 | 2. Immediate hide | Trash and archive | The target hides at once and comes back on failure; the cascade is not predicted on the client, since descendants are reached only through the target |
-| 3. Server-confirmed | Permanent delete, Empty Trash, restore from Trash or Archive (the Undo of a Move to Trash included, from Phase 60, whose pending state is the toast's "되돌리는 중…"), Bit-to-Node promotion | The control or row that started it shows a loader after `DISPLAY_DELAY_MS` and a busy state; the result appears when the function answers. The loader is the feedback F03 loader (DESIGN_TOKENS §Feedback Status Surfaces, Task 243), one loader app-wide (user, 2026-10-22) |
+| 3. Server-confirmed | Permanent delete, Empty Trash, restore from Trash or Archive (the Undo of a Move to Trash included, from Phase 60, whose pending state is the toast's "되돌리는 중…"), Bit-to-Node promotion, a step's delete | The control or row that started it shows a loader after `DISPLAY_DELAY_MS` and a busy state; the result appears when the function answers. The loader is the feedback F03 loader (DESIGN_TOKENS §Feedback Status Surfaces, Task 243), one loader app-wide (user, 2026-10-22) |
 | 4. Inbox/Triage commands | The SCHEMA atomic commands | Their pending/reconciling UI and reconcile contract, as built (S28) |
 
 - Ordinary writes stay last-write-wins: no expected version (S15).
@@ -2778,7 +2855,7 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   instead of a snapshot refetch. An answer with HTTP status 408, 502, 503 or
   504 counts as no answer, since the request may have reached the database.
   A write that waits behind an earlier write to the same record (for a deadline that
-  pulls others along, Phase 66, every record it names and a named step's task; for an Inbox
+  pulls others along, Phase 66, every record it names and a named step's task; for a change of a step, its task; for a save that moves its parent's deadline too, that parent; for an Inbox
   command the same Scratch; for Empty Trash, the Trash cleanup and account
   preparation the account) and is still unsent `2 × REQUEST_TIMEOUT_MS` after
   it queued is never sent and ends as a failed write, not an unknown outcome
@@ -3544,6 +3621,8 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-create-item.ts`, `src/lib/feedback/create-toast.ts`, `src/lib/utils/default-project-look.ts` *(Phase 61)* | The one owner of every Node and Bit create: the cell, the one write and the create toast; a refusal goes back to its caller (`create-refusal.ts`). The three create toasts; the next colour of a project made without a dialog (Task 291) |
 | `src/components/grid/create-dialogs.tsx`, `src/stores/quick-capture-store.ts` *(Phase 61)* | The one host of the create window, mounted in `providers.tsx`: what is typed, where it goes, its questions and its answer; and the request a page makes to it (Task 291), an edit's too from Task 305 |
 | `src/components/item-window/`, `src/hooks/use-leave-window.ts`, `src/hooks/use-hold-focus.ts`, `src/lib/utils/deadline-question.ts` *(Phase 65)* | The create and edit window, its fields and rules; the ways out and the hold on the focus that it shares with the idea window; when a deadline later than the parent's is asked about |
+| `src/hooks/use-step-dates.ts`, `src/lib/step-queue.ts`, `src/lib/utils/step-place.ts`, `src/hooks/use-deadline-question.ts` *(Phase 68)* | The dates of a task's steps: what is typed, asked, sent and focused; the new order after a date, one queue for each task that outlives the window; the pure rule of a dated step's place; the task window's two questions about a later deadline (Task 316) |
+| `src/components/shared/deadline-windows.tsx`, `src/components/shared/date-picker-place.ts` *(Phase 68)* | The small windows of a date and of a time around any button, for the deadline row and for a step; where they open (Tasks 321, 316) |
 | `src/hooks/use-edit-item.ts`, `src/hooks/use-edited-item.ts` *(Phase 65)* | The one owner of an edit window's save: one write, and the moved toast; the edited item, live (Task 305) |
 | `src/hooks/use-open-item.ts` *(Phase 64)*, `src/hooks/use-open-idea.ts` *(Phase 61)* | Opening a project, a task or an idea from any page, through the Ideas page's leave question (Tasks 291, 300) |
 | `src/lib/open-item.ts` *(Phase 61)* | Which Grid the address shows; reads no data |

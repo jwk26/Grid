@@ -212,7 +212,7 @@ into the token table below.
 
 **Parts (Task 281).** The tier-1 parts' look lives in `src/app/parts.css`, keyed by the fixed slots below and reading only these tokens; the components carry slots, not look classes. The focus ring of every part is an outline of `--focus-ring-width` in `--ring`, offset by `--focus-ring-gap`, so the gap shows the surface really behind the part and forced-colours mode keeps the ring; `--focus-ring-gap-color` stays unread (the board draws the same picture as two box-shadows on white). A field has no hover look (the board draws none). Dialogs carry `data-surface="dialog"` with `data-kind` (`create`, `account`; none for the rest); confirms `data-surface="alert"` with `data-tone` (`stop` for what cannot be undone, `caution` for what can, such as Move to Trash, `note`); a caller that uses the alert primitive as a window (the account and backup dialogs' main steps) asks for the dialog surface, step by step. A title is `data-part="title"` and the close `data-part="close"` (the create window's quiet 30px square; the board's account dialog draws a round 36px one, left to the account phase). The tooltip is `data-surface="balloon"` whose `data-tail` follows the side Radix actually placed it on. The popover and the veils have no fixed slot and read their tokens through utility classes; the popover keeps the menu's radius (8px) where the board's date picker draws 10px (Task 279 table: the popover is the menu's surface; Task 282 owns the date picker). A `danger` button is red text and edge, filled red inside `[data-surface="alert"]` (the board's confirms). The button keeps today's `data-size` attribute so an icon-only (`icon*`) button is square; `ghost` buttons stay outside the part with today's classes until their screens are redrawn (the date picker, Task 282; the Calendar header; the Inbox inline actions).
 
-**Parts (Task 282).** The menu is `data-surface="menu"` (white, ink edge, `--menu-radius`, `--menu-shadow`, at least `--menu-width` with two rows or more, `--menu-width-one-row` with one; user, 2026-12-20, Q4 C); a row is `data-part="item"`, hot on the pointer or the keyboard (Radix's `data-highlighted`) on `--accent`, the keyboard's row with the focus ring at its own edge as well (user, 2026-12-23, Task 288), told from the pointer's by `data-pointing` on the menu, which the last pointer move sets and the next key clears; a danger row `data-variant="danger"` (red text and icon, `--menu-danger-hot-bg` when hot); a row shown but unavailable is `data-dim` (label and icon at `--disabled-opacity` drawn by colour, focusable, runs nothing) with an optional `data-part="reason"` line under the label, in the reason part's one type (`--reason-text-*`, 12px; the board's 11px menu reason not taken: user, 2026-12-20, Q3 A); a disabled row is Radix's `data-disabled`. The board's key chips (↵, ⌫) and an icon on every row come with the menus phase. The toast is the toast part inside `sonner`'s stack (§Feedback Status Surfaces, `toast` role): the ink surface, `--toast-max-width` wide at most (the stack is as wide), the kind in the icon colour (✓ `--status-success-on-ink`, `!` and `wifi-off` `--status-warning-on-ink`, any icon under `data-tone="fail"` `--status-error-on-ink`), the close a 14px × at 0.7 strength with the `--focus-ring-inverse` ring. The stack is never folded from Task 314 ("The stack is never folded" below); a focused toast takes the parts' outline. The board's success close, its lime Undo button and its trash icon came with the menus phase (Task 285); a restore toast keeps the ✓ until the Trash phase, which draws `toast/restored`; the dialog close rule reaches only `[data-surface="dialog"]` and `[data-surface="alert"]`. The loader is `data-part="loading"` (the `status-icon` loader glyph): `--loader-cycle`; inline loaders keep `--muted-foreground` (`DP-FB-01` FB-1, FB-2) and their hosts' sizes (inside a part button too), a loading surface's (`data-kind="loading"`: the loading screen, the restoring screen) takes `--loader-color` (ink), and the loading screen's `--loader-size` and `--loader-stroke-width` (user, 2026-12-20, Task 282 Q2 A); its order on the loading screen (title above the loader) stays for the state screens phase. The date picker has no part name in the vocabulary: its day cell is `data-slot="calendar-day"` with `data-selected` (`--selection-bg`, the ink inset edge, weight 800), `data-today` (the ink inset edge, weight 800), `data-dim` (a day outside the month, `--day-outside-fg`) and `data-disabled`; a selected day outside the month keeps the selected colours; its deadline pills are `data-slot="deadline-pill"` (a `--border` edge and `--muted-foreground` text at rest, `--selection-bg` with the ink edge when `data-selected`, ringed while their popover is open), its icon buttons `data-slot="deadline-icon"` quiet round buttons (Clear deadline, `data-variant="danger"`, turns red when hot, as before), its month arrows `data-slot="calendar-nav"` quiet squares; its popovers take `--date-picker-radius` (10px; the menu keeps 8px; user, 2026-12-20, Task 282 Q5 A). Its caption, weekday heads and day names come from the Task 280 formatter in the screen language (the weekday heads in the date picker's own lighter type, `--date-weekday-*`; the Calendar screen keeps `--weekday-head-*`: user, 2026-12-20, Task 282 Q6 B); the "Week" pill and the screen-reader names without a 확정 stay English (the button's action and label are the task window phase's: user, 2026-12-20, Task 282 Q1 A). The scroll part is `data-part="scroll"` (its thumb `--border`, shown on hover as Radix does; the board's "아래에 더 있어요" cue under a long list belongs to the task window phase).
+**Parts (Task 282).** The menu is `data-surface="menu"` (white, ink edge, `--menu-radius`, `--menu-shadow`, at least `--menu-width` with two rows or more, `--menu-width-one-row` with one; user, 2026-12-20, Q4 C); a row is `data-part="item"`, hot on the pointer or the keyboard (Radix's `data-highlighted`) on `--accent`, the keyboard's row with the focus ring at its own edge as well (user, 2026-12-23, Task 288), told from the pointer's by `data-pointing` on the menu, which the last pointer move sets and the next key clears; a danger row `data-variant="danger"` (red text and icon, `--menu-danger-hot-bg` when hot); a row shown but unavailable is `data-dim` (label and icon at `--disabled-opacity` drawn by colour, focusable, runs nothing) with an optional `data-part="reason"` line under the label, in the reason part's one type (`--reason-text-*`, 12px; the board's 11px menu reason not taken: user, 2026-12-20, Q3 A); a disabled row is Radix's `data-disabled`. The board's key chips (↵, ⌫) and an icon on every row come with the menus phase. The toast is the toast part inside `sonner`'s stack (§Feedback Status Surfaces, `toast` role): the ink surface, `--toast-max-width` wide at most (the stack is as wide), the kind in the icon colour (✓ `--status-success-on-ink`, `!` and `wifi-off` `--status-warning-on-ink`, any icon under `data-tone="fail"` `--status-error-on-ink`), the close a 14px × at 0.7 strength with the `--focus-ring-inverse` ring. The stack is never folded from Task 314 ("The stack is never folded" below); a focused toast takes the parts' outline. The board's success close, its lime Undo button and its trash icon came with the menus phase (Task 285); a restore toast keeps the ✓ until the Trash phase, which draws `toast/restored`; the dialog close rule reaches only `[data-surface="dialog"]` and `[data-surface="alert"]`. The loader is `data-part="loading"` (the `status-icon` loader glyph): `--loader-cycle`; inline loaders keep `--muted-foreground` (`DP-FB-01` FB-1, FB-2) and their hosts' sizes (inside a part button too), a loading surface's (`data-kind="loading"`: the loading screen, the restoring screen) takes `--loader-color` (ink), and the loading screen's `--loader-size` and `--loader-stroke-width` (user, 2026-12-20, Task 282 Q2 A); its order on the loading screen (title above the loader) stays for the state screens phase. The date picker has no part name in the vocabulary: its day cell is `data-slot="calendar-day"` with `data-selected` (`--selection-bg`, the ink inset edge, weight 800), `data-today` (the ink inset edge, weight 800), `data-dim` (a day outside the month, `--day-outside-fg`) and `data-disabled`; a selected day outside the month keeps the selected colours; its deadline pills are `data-slot="deadline-pill"` (a `--border` edge and `--muted-foreground` text at rest, `--selection-bg` with the ink edge when `data-selected`, ringed while their popover is open), its month arrows `data-slot="calendar-nav"` quiet squares; its popovers take `--date-picker-radius` (10px; the menu keeps 8px; user, 2026-12-20, Task 282 Q5 A). Its caption, weekday heads and day names come from the Task 280 formatter in the screen language (the weekday heads in the date picker's own lighter type, `--date-weekday-*`; the Calendar screen keeps `--weekday-head-*`: user, 2026-12-20, Task 282 Q6 B); the names without a 확정 (the month arrows, "selected") stay English. The scroll part is `data-part="scroll"` (its thumb `--border`, shown on hover as Radix does; the board's "아래에 더 있어요" cue under a long list belongs to the task window phase).
 
 **Parts (Phase 60, menus and Grid keyboard).** Phase 60 completes the menu
 and the toast and gives the card and the empty cell their menu entry and
@@ -336,7 +336,8 @@ measurement.
   the `↵ 만들기` key at its end; the count and, over the limit, `data-invalid` with
   the reason under it (probes `create/bit-filled`, `create/too-long`).
 - **The priority row:** `data-part="radio"`, one box for each value, the chosen one
-  `data-checked` in the selection colours. It is first built here.
+  `data-checked` in the selection colours. It is first built here. From Phase 68 (user, 2026-12-27) the
+  chosen one takes its `--priority-*` colour; 없음 keeps the selection colours.
 - **The colour swatches:** `data-part="swatch"` with `data-c`, the chosen one
   `data-checked`; the eight `--node-color-1` to `--node-color-8` in the order of
   `create/node-new` (measured, token inventory "Node colours": `#e08a6c`,
@@ -359,12 +360,16 @@ measurement.
   reason (proposal `create/parent-full`, `create/parent-full-list`). The present parent:
   `data-part="tag"` beside its name, 현재 in the selection colours, and the right end of the
   row keeps only the path and `›` (proposal `options/b4-current`, A).
-- **The deadline row:** the date picker part of Task 282 without a 종일 button: once there
+- **The deadline row:** the date picker part of Task 282 without a 종일 button, and from Phase 68 (Task 321; user,
+  2026-12-27) without 오늘 and 일주일 뒤, which stand in the date's small window: rows of the menu part, the day at the right end
+  in `--muted-foreground`, a line, 달력에서 고르기…; the time's small window has the same rows under its two fields
+  (`data-slot="suggestion-rows"`). The row that is set is `data-checked` in the selection colours. Once there
   is a date a 시간 pill with the clock, then the time in its place; the date and the time each with a `×` on the pill
   (user, 2026-12-25, in place of the row's last `×` and of 시간 지우기 in the small time
   window that the proposals `create/edit-node` and `create/edit-node-time` show); its calendar
   beside the window where there is no room below, with 28px day cells in a window
-  640px high (probes `create/calendar`, `create/size-1024-calendar`).
+  640px high (probes `create/calendar`, `create/size-1024-calendar`). The other two small windows follow the same
+  rule by their own size, there with rows of 28px; with no room on either side, one scrolls inside.
 - **The refusal line** (Phase 64): one part, `data-part="reason"` with
   `data-tone="fail"`, announced when it comes: the `!` icon and the text in the danger
   colour, no band, as the account window's failure line; right under the input of the idea
@@ -375,8 +380,7 @@ measurement.
   gives, quick add's own question included, the button that stays always 취소 (proposal
   `options/b4-discard`, `create/edit-node-esc`); the deadline question (Phase 65) an alert
   (`data-tone="caution"`, 480px, a box with both dates; probe `create/due-conflict`). The
-  task window, the Calendar and the breadcrumb keep today's deadline question
-  until their phases (Phase 57 mi-9).
+  Calendar alone keeps the older one until its phase (Phase 57 mi-9).
 - **The idea window:** `data-surface="window"` in the launcher's place and width,
   with a veil, which the launcher does not have (probe `create/scratch`).
 - **A project's edit window:** the create window's fields for a project in the same order,
@@ -441,20 +445,27 @@ nothing is guessed ahead of the measurement.
 - **The two move questions** are alerts (`data-tone="caution"`) at `--grid-confirm-width`
   (Phase 57 mi-9).
 - **The task window:** `data-surface="dialog"` with `data-kind="task"`: its head with the
-  title of up to three lines (proposal `options/b5-title`, 2), the row of the priority, the
-  parent's deadline and the date row of Phase 65; the step row (circle, title, date,
+  line of its project (icon, name, deadline; user, 2026-12-27, the board has a bare date in the row
+  below), the title of up to three lines (proposal `options/b5-title`, 2), the row of the priority
+  and the date row of Phase 65; the step row (circle, title, date,
   reorder, delete); the field for a new step; the ring; the overflow cue (probes
   `task/open`, `empty`, `adding`, `reorder`, `long`, `deadline`, `time`). The deadline
   question is Phase 65's part (probe `task/conflict`), for a step's date too. **A step's
   date** (proposal `options/b5-step-a`): the calendar button at the right end of a row
   without one, before the reorder button; with one, quiet pills with an edge under the
-  title, each with its `×`, and a dashed pill for a time not given.
+  title, each with its `×`, and a dashed pill for a time not given (`data-slot="step-dates"`, the deadline
+  pills with `data-quiet`, `--step-pill-*`). A step that has just taken its place by time is marked for
+  a moment (`data-placed`, `--step-placed-duration`). **A cut name in a question**
+  (`data-slot="title-cut"`) is as wide as what is seen of it, with what touches it on its line
+  (`title-unbroken`).
 - **The pulling window:** an alert (`data-tone="caution"`) with a list: a square check
   (`data-part="check"`, a dash when only some are checked), a project's tile with its icon,
   the levels joined by a line that comes down from the check of the row above, the two
   dates at the right, the cue (proposals `options/b5-pull`, `options/b5-pull-steps`: the
-  list up to 372px high). A third level of projects takes the same line one step further
-  in.
+  list up to 372px high; `--pull-*`). Its slots are `data-slot="pull-row"` with `data-kind` `project`, `task` or `step`,
+  `pull-all`, `pull-line` (`data-line`: `branch`, `end`, `pass`) and `pull-dates`. A task inside a project hangs on the
+  project's check too, not on its icon as proposed (user, 2026-12-27). A third level of projects takes the same line one
+  step further in.
 - **The tooltip of a cut title** is the tooltip part, at most 24rem wide, and stays inside
   the window (the Explorer's own does not turn at an edge).
 - The proposals are compared by eye, not by the tool (PLANNING_STANDARD §5.4).
@@ -598,6 +609,9 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--aging-stagnant-*`, `--aging-neglected-*` | A neglected project's drawing (`data-aging`): its line, its faces; then dotted lines and no face | `#6f6e67`, `#e6e3da`, `#aeaca2`; `#8d8c84`, 2.2 2.2 | probe `grid/project-aging-due` (Task 311) | |
 | `--task-*` | The task card (`data-slot="task-card"`): margins 9, padding 8 13 8 11, height 62 (78 with steps), radius 7; the circle 20 with a 12 check (stroke 3); gap 11; title in `--foreground`; marks 6 apart; priority 9 / 1.3 / 700, 0.06em, 5 at the sides, radius 3, `--border`; bar 7, count 11 in `--muted-foreground`. Under 84×90px of cell margins 5, padding 5 8 5 7, circle 16, gap 7, title 11.5 / 14.95, marks 4 apart, priority 8.5 and 3, bar 5, count 9.5; under 56×72px 3, 4 6 4 5, 14, 5, 10 / 13, priority 8 as its first letter, bar 4, count 8.5. `use-card-spans.ts` counts the cells from the ones in px, so they are plain numbers | 13.5 / 17.55 / 500 | probe `grid/project`, `-w1440`, `-w1152`, `/w1024` (Task 312) | |
 | `--task-one-*` | The task card of one cell: margins, padding, gap, marks apart. Small forms 2, 4 (3 in the second), 4 (3), 4 | 4px, 6px, 6px, 4px | the user's choice A (Task 312) | |
+| `--project-chip-*` | The project of a task (`data-slot="project-chip"`, `project-chip.tsx`): its icon and its name on one ground, without an edge; the ground is the project's colour on paper, the text and the icon's lines the colour in ink (5.3:1 or more for all eight). In forced colours it has an outline. For a task only; the task window now, the Calendar's cards with their own size (user, 2026-12-27) | ground 26%, ink 45% (in oklab); 20px high, padding `0 8px 0 5px`, radius 5px, gap 4px, 12.5 / 600, icon 15px | proposal `options/b7-soft/c` of `grid-final-board-bundle-7`, at this window's size (Task 322) | |
+| `--taskwin-*` | The task window (`data-kind="task"`): radius, shadow, head; the title of up to three lines and, open, up to 260px high, then it scrolls; the circle and the `…` at its first line; the row's gaps; the mark of the priority (text and edge in `--priority-high`, `-mid` or `-low` on its `-bg`; user, 2026-12-27); the line above the title: the project's chip (`--project-chip-*`) and its deadline as text alone in `--muted-foreground` (`data-slot="task-parent-due"`), without a box or a colour whatever the day (user, 2026-12-27; Task 322); the ring in `--success-fill` on `--well-bg` | 10px, `0 24px 56px` ink at 18 %, 22px; 22 / 28.6 / 700; 26px (check 13), 30px (icon 18); 6px, 12px; 26px high, `0 9px`, radius 4px, 10.5 / 800 / 0.63px; the project's line: gap 8px, 8px over the title, its deadline 11.5 / 600; 34px, stroke 5, text 9px | probe `task/open`, `task/empty`; proposal `options/b5-title`, 2 (Task 315; greys by `DP-VIS-01` 6) | |
+| `--step-*` | A step's row: rail 20px, circle 18 (check 11), title 14 / 20 / 500 (`--muted-foreground` and struck through when done), time 11.5, the two buttons 24 (icon 15); lifted: 8px wider on each side, ink edge, `--drag-shadow`, its place at 0.3; the field for a new step 36px, radius 7px, a dashed circle before it, `↵ 추가` while it has the focus | gap 12px, 16px between rows, list from 14px 22px | probe `task/open`, `task/adding`, `task/reorder`, `task/long` (Task 315) | |
 | `--task-stagnant-line`, `--task-stagnant-face`, `--task-aging-line` | A neglected task's edge and circle, and its ground, in the first step; its edge and circle, dashed, in the second, on `--card-ground`. The Ideas page's map takes the ground alone, for both, with its own light edge, dashed in the second, and a grey, faint line at the left. The first step is a step darker than the board's (`#8d8c84`, `#f9f8f5`), which was hard to tell from a fresh card | `#a5a399`, `#f3f1eb`, `#8d8c84` | the user's choice B (2026-12-26); probe `grid/project-aging-due` (Task 312) | |
 | `--new-*`, `--task-new-left` | NEW: distance from a project card's corner, height, its dot, weight, padding; over a task card's edge from its left. In small cells 3px, 13 and 12 high. Beside a deadline (`--new-beside-*`, by the cell's width alone) smaller, so that its word fits beside 마감지남: 8.5px of text and 14 high, 4px from the right; under 99px 8px and 13, without the dot in it, 2px; under 74px the dot alone, 12 high, under 56px 10. In English, whose Overdue is longer, the dot alone beside it from under 90px | 6px, 16px, 4px, 800, `0 6px 0 5px`; 11px | probe `grid/project-newly`; beside a deadline the user's choice (Task 312) | |
 | `--cell-mark-size`, `--cell-mark` | The `+` of a focused empty cell (stroke 1.5) | 26px, `#7b7a72` | probe `grid/home-cell-focus`, `grid/project-cell-focus` (Task 288) | |
@@ -626,6 +640,8 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--parent-gap`, `--parent-search-*`, `--parent-box-*`, `--parent-foot-height`, `--item-parent-full-padding` | The parent field: the search, the box of the list with rows of 34px, its foot; a full parent's edge | 6px; 42px, `0 12px`, 15px; 297px, 4px; 33px; `8px 9px` | probes `create/from-calendar`, `create/parent-change`, proposal `create/parent-full` (Task 304) | |
 | `--tag-height`, `--tag-padding` | The tag 현재 (`data-part="tag"`), in the selection colours | 19px, `0 6px` | proposal `options/b4-current`, A (Task 304) | |
 | `--past-value` | A date that would be replaced, struck through before the arrow to the new one: in the deadline question and the pulling window; the names beside it are in `--body-fg` | `#76756e` | user, 2026-12-26 (Task 313), the lightest grey at 4.5:1 on white | |
+| `--pull-list-*`, `--pull-around`, `--pull-mark-padding`, `--pull-name-width` | The pulling window (`data-kind="pull"`): its list, what a low window keeps for the heading and the buttons, the date underlined in the selection colour, a name in its button | 372px, 4px; 260px; `0 2px`; 160px | proposals `options/b5-pull`, `options/b5-pull-steps` (Task 317) | |
+| `--pull-row-*`, `--pull-project-*`, `--pull-step-*`, `--pull-date-size`, `--pull-gap`, `--pull-check-*`, `--pull-tile-*`, `--pull-stays-opacity` | Its rows: a task, a project, a step, their dates, the square check, a project's tile; what is inside a row that stays | 36 / 40 / 32px high, 13.5 / 14 / 13px, dates 13px, gap 9px, `0 8px`; check 16px with 4px and 11px, tile 24px with 5px and 18px; 0.42 | the same (Task 317) | |
 | `--due-box-margin`, `--due-box-padding` | The box with both dates in the deadline question (`data-part="due-question"`) | 12px, `10px 12px` | probe `create/due-conflict` (Task 304) | |
 | `--seg-*` | The kind toggle (`data-part="seg"`) | 30px in a 36px box, 13.5 / 17.55 / 700 | probe `create/bit-new` (Task 303) | |
 | `--radio-*` | The priority row (`data-part="radio"`) | 28px, `0 10px`, 10.5 / 13.65 / 800, 0.63px | probe `create/bit-filled` (Task 303) | |
@@ -654,7 +670,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--date-picker-radius`, `--date-picker-padding` | The date picker's popover (date and time) | 10px, 10px 12px 12px | probe `task/deadline` (Task 282; radius: user, 2026-12-20, Q5 A) | |
 | `--date-weekday-*` | Date picker weekday heads | 11 / 14.3 / 600, no tracking, no case change | probe `task/deadline` (user, 2026-12-20, Task 282 Q6 B; `--weekday-head-*` stays the Calendar screen's) | |
 | `--date-caption-*` | Date picker month caption | 13.5 / 17.55 / 800 | probe `task/deadline` (Task 282) | |
-| `--pill-height`, `--pill-padding-x`, `--pill-gap`, `--pill-icon-size`, `--pill-text-*` | Deadline pills (Today, Week, date, time) | 28px, 11px, 5px, 14px, 12 / 15.6 / 600 | probe `task/deadline`, `create/due-conflict` (Task 282) | |
+| `--pill-height`, `--pill-padding-x`, `--pill-gap`, `--pill-icon-size`, `--pill-text-*` | Deadline pills (date, time) | 28px, 11px, 5px, 14px, 12 / 15.6 / 600 | probe `task/deadline`, `create/due-conflict` (Task 282) | |
 | `--loader-size`, `--loader-color`, `--loader-cycle` | Loader (the loading screen's size; inline loaders keep their hosts' sizes) | 28px (Task 282: the icon itself; Task 279's 39px was the box of the turning icon), `#1d1d1b`, 0.9s linear | probe `states/loading` | |
 | `--loader-stroke-width` | The loading screen's loader stroke (in the 24-unit icon box) | 1.8 | probe `states/loading` (Task 282) | |
 
@@ -693,7 +709,7 @@ the "Toast place" setting), `switch` is `data-part="seg"` (user, 2026-12-14,
 | `data-part` | `button` `field` `reason` `check` `radio` `seg` `row` `list` `more` `tag` `count` `due` `timer` `loading` `bar` `item` `popup` `head` `scroll` `title` `close` `zoom` `info` `drop` `well` `sidebar` `signal` `quitbar` `quickadd` `chip` `swatch` `glyph` `choice` `candidate` `spot` `backup` `band`; the Archive card's name (`cover` or `drawer`) is settled by the Archive phase |
 | `data-variant` | `normal` `default` `danger` |
 | `data-tone` | `stop` `caution` `note` (alert); `fail` (toast, and from Phase 64 the reason line of a refusal) |
-| `data-kind` | surfaces `launcher` `create` `task` `layer` `calendar` `calendar-list` `tour` `theme` `guide` `account` `place` `loading`; tags `node` `bit` `new`; wells `node` `bit`; chips `action` `title`; `tree` |
+| `data-kind` | surfaces `launcher` `create` `task` `pull` `layer` `calendar` `calendar-list` `tour` `theme` `guide` `account` `place` `loading`; tags `node` `bit` `new`; wells `node` `bit`; chips `action` `title`; rows of the pulling window `project` `task` `step`; `tree` |
 | States (present = on) | `data-hot` `data-pressed` `data-focus` `data-disabled` `data-busy` `data-invalid` `data-checked` `data-selected` `data-dim` `data-staged` `data-small` `data-more` `data-done` `data-new` `data-dragging` `data-active` (the focused pane) `data-today` `data-on` `data-paused` (the line timer) |
 | Others | `data-urgency` (`near` `soon` `overdue`, from Phase 67), `data-aging` (`stagnant` `neglected`, from Phase 67), `data-tail` (`left` `up` `down` `right`), `data-s` (`ok` `warn` `fail`), `data-sidebar-zone` (`a` `b` `c`), `data-sidebar-key`, `data-sort`, `data-c` (the number of a project's colour, 1 to 8), `data-face` (`color` `paper` `dark`) and `data-line` (`paper`) inside a project icon |
 
@@ -2844,37 +2860,6 @@ and Home button). The markup below is the segment row inside that surface.
 </nav>
 ```
 
-### Timeline (Bit Detail — Chunk Timeline)
-
-```tsx
-{/* Vertical timeline with dots and connecting line */}
-<div className="relative pl-8">
-  {/* Vertical line */}
-  <div className="absolute left-3.5 top-0 bottom-0 w-0.5 bg-border" />
-  {chunks.map((chunk) => (
-    <div className="relative flex items-start gap-3 pb-6">
-      {/* Dot */}
-      <div className={cn(
-        "relative z-10 w-3 h-3 rounded-full border-2 border-background mt-1.5",
-        chunk.status === "complete" ? "bg-primary" : "bg-muted-foreground/30",
-      )} />
-      {/* Content */}
-      <div className="flex-1">
-        <p className={cn(
-          "text-sm",
-          chunk.status === "complete" && "line-through text-muted-foreground",
-        )}>
-          {chunk.title}
-        </p>
-        {chunk.time && (
-          <p className="text-xs text-muted-foreground mt-0.5">{formattedTime}</p>
-        )}
-      </div>
-    </div>
-  ))}
-</div>
-```
-
 ### Inbox Badge (Triage)
 
 Active-Scratch count badge on the Inbox system Node. Three-level pressure model (exact count; thresholds in `src/lib/constants.ts`). Colors use **semantic tokens — no hard-coded HSL**:
@@ -2955,200 +2940,6 @@ unverified.
 > Recipe file: `docs/recipes/calendar-batch2-visual-recipe.md`
 > Source: `prototype/future-ideas` @ `59ee937`.
 > Scope: shared weekly/monthly header, theme-aware monthly grid, theme-aware weekly day columns, today marker, first-of-month label treatment, and calendar focus-visible polish.
-
-### Bit Detail Surface
-
-> Until Phase 68. From then on [Parts (Phases 67 and 68)](#token-rules) and SPEC [Bit Detail
-> Popup](SPEC.md#bit-detail-popup-modal--not-a-route) hold for the whole window; the
-> sections below describe the one it replaces.
-
-> Reference: `references/bitdetail0.png`
-
-#### Overlay
-
-```
-fixed inset-0 z-50
-Backdrop: bg-background/80 backdrop-blur-sm
-Centering: flex items-center justify-center p-4
-```
-
-#### Container
-
-```
-max-w-[var(--bit-detail-max-width)]   /* 640px */
-max-h-[var(--bit-detail-max-height)]  /* 85vh */
-bg-popover rounded-xl border border-border shadow-xl
-overflow-hidden
-
-Optional — left accent border:
-  border-l-[3px] colored by priority
-  Not confirmed by reference. Include only if design review justifies it.
-```
-
-#### Header Row
-
-```
-Layout: flex items-center gap-3
-Padding: px-5 pt-5 pb-0
-Constraint: single-line. Title truncates. Right-side controls do not shrink.
-
-Left group:
-  Icon picker: h-9 w-9 flex-shrink-0, rounded-lg border border-input bg-background
-    Contains: current Lucide icon h-5 w-5
-    Click opens icon grid popover
-
-  Title: flex-1 min-w-0 truncate
-    text-lg font-semibold text-foreground
-    bg-transparent, no visible border
-    Editable inline (blur to save)
-
-Right group: flex items-center gap-1 flex-shrink-0
-  Status toggle: h-7 w-7 flex-shrink-0 rounded-md
-    Active: Circle icon, text-muted-foreground
-    Complete: CheckCircle2 icon, text-primary
-
-  More menu: h-7 w-7 flex-shrink-0 rounded-md, MoreHorizontal icon
-    Contains: the item menu's Promote to Node (dimmed with its reason when unavailable) and Move to Trash, 6px under the button, right edges aligned (Task 290)
-
-Note: Progress ring is no longer in the header. See Steps Header Row.
-```
-
-#### Priority + Meta Row
-
-```
-Layout: flex flex-wrap items-center gap-2
-Padding: px-5 pt-1.5 pb-0
-
-Priority badge (leftmost):
-  rounded-full px-[7px] py-[2px]
-  text-[10px] font-semibold uppercase tracking-[0.05em]
-  high: bg-priority-high-bg text-priority-high
-  mid:  bg-priority-mid-bg text-priority-mid
-  low:  bg-priority-low-bg text-priority-low
-  When null: bg-secondary text-muted-foreground, displays "—"
-  Click cycles priority (existing behavior)
-
-Deadline chips (when deadline is set):
-  Date chip: Calendar h-3.5 w-3.5 icon + formatted date text + × button
-    × click: clears deadline (sets to null)
-    Date text click: opens edit state
-  Time chip: Clock h-3.5 w-3.5 icon + formatted time text
-    Hidden when deadlineAllDay is true
-    Click: opens edit state
-  ALL pill: rounded px-2 py-0.5 text-xs font-medium
-    Active (all-day on): bg-primary text-primary-foreground
-    Inactive: bg-secondary text-muted-foreground
-
-  Edit state (on chip click):
-    Native date input + time input (existing controls)
-    ALL toggle (existing behavior)
-    Dismiss on blur or ESC → returns to chip display
-
-Deadline (when null):
-  Button: flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground
-  Icon: Calendar h-3.5 w-3.5 prefix
-  Text: "Add date"
-  Click: opens edit state (date/time inputs + ALL toggle)
-```
-
-#### Description (Collapsed by Default)
-
-```
-Padding: px-5
-Default: not rendered when bit.description is empty
-Auto-expand: rendered when bit.description is non-empty on load
-Trigger (when empty): "Add description" — text-xs text-muted-foreground
-
-When expanded:
-  textarea min-h-[60px] w-full resize-none
-  text-sm text-foreground bg-transparent
-  placeholder: "Add a description…"
-  Collapses when empty on blur
-```
-
-#### Steps Header Row
-
-```
-Layout: flex items-center justify-between
-Padding: px-5 pt-3 pb-0
-
-Left: "Add a step" button
-  flex items-center gap-1.5 rounded-md px-2 py-1
-  text-xs font-medium text-muted-foreground
-  hover:bg-accent hover:text-foreground
-  Icon: Plus h-3.5 w-3.5
-
-Right: Progress ring (moved from header)
-  w-10 h-10 flex-shrink-0
-  SVG viewBox="0 0 40 40"
-  Track: stroke hsl(var(--secondary)), strokeWidth 3
-  Fill: stroke hsl(var(--primary)), strokeWidth 3, strokeLinecap round
-  Center label: text-[10px] font-medium text-muted-foreground, "{pct}%"
-  Hidden when totalChunks === 0
-```
-
-#### Chunk Area
-
-```
-Padding: px-5 pt-2 pb-5
-Layout: relative pl-6
-
-Vertical connecting line:
-  absolute left-[11px] top-2 bottom-2 w-0.5 bg-border
-
-Rendering order:
-  Single unified list of all chunks, sorted by chunk.order (manual order).
-  No separate timed-step section. Timed steps render inline with a time
-  sub-label (see Step Item). Drag reordering applies to all steps.
-```
-
-#### Step Item
-
-```
-Layout: relative flex items-start gap-3 pb-5
-No wrapping card — no border, no background, no card padding
-
-Dot: relative z-10 mt-1 flex-shrink-0
-  Size: w-3.5 h-3.5 rounded-full
-  Complete:   bg-primary (solid fill, no border)
-  Incomplete: bg-transparent border-2 border-muted-foreground/40
-
-Content: flex-1 min-w-0
-  Title: text-sm
-    Default: text-foreground
-    Complete: line-through text-muted-foreground
-    Click to edit inline (input replaces text)
-  Time (when set): text-xs text-muted-foreground mt-0.5
-    Format: "Mon, 9:00 AM" / "Wed, 2:00 PM"
-
-Hover affordances (opacity-0 → opacity-100 on parent hover):
-  Drag handle: absolute -left-5 top-0.5, GripVertical h-3.5 w-3.5
-  Delete: absolute right-0, Trash2 h-3.5 w-3.5
-```
-
-#### Deadline Footer
-
-```
-Position: below chunk area (outside chunk container)
-Padding: px-5 pb-5
-Layout: flex items-center gap-2
-
-Icon: Clock h-4 w-4 text-destructive flex-shrink-0
-Text: text-sm text-destructive
-  Format: "Apr 16, 2026 12:00 AM" (full datetime)
-         "Apr 16, 2026" (all-day)
-
-Hidden when bit.deadline === null
-```
-
-#### Empty State (No Steps)
-
-```
-Centered within chunk area:
-  Vertical line stub: h-8 w-0.5 bg-border
-  Hollow dot: h-3.5 w-3.5 rounded-full border-2 border-muted-foreground/30
-  "Add a step" button below
-```
 
 ## Phase 34 / Task 167 P34-07 — Context presentation-copy roles
 

@@ -1,6 +1,8 @@
 "use client";
 
 import { create } from "zustand";
+import { afterWaitingDue, waitingDues } from "@/hooks/waiting-due";
+import { getSessionController } from "@/lib/auth/session";
 import { promoteFailedRow } from "@/lib/copy/feedback";
 import { getDataStore } from "@/lib/db/datastore";
 import { WriteOfflineError, WriteOutcomeUnknownError } from "@/lib/db/write-errors";
@@ -30,12 +32,20 @@ export const isPromoting = (bitId: string): boolean => usePromoting.getState().i
 
 /**
  * Promotes the Bit in its cell. `true` once it is a Node; `false` when it is not, or when that is not
- * known, which is told to nobody: the refetch shows which it is.
+ * known, which is told to nobody: the refetch shows which it is. A date of the Bit that
+ * waits to be sent goes first; the Bit is busy meanwhile.
  */
 export async function promoteBit({ id, title }: { id: string; title: string }): Promise<boolean> {
   if (isPromoting(id)) return false;
   setBusy(id, true);
   try {
+    if (waitingDues.has(id)) {
+      const { store: account } = getSessionController();
+      const epoch = account.getEpoch();
+      await afterWaitingDue(id);
+      // The account was left meanwhile: it would go out for the next one.
+      if (account.getEpoch() !== epoch) return false;
+    }
     await (await getDataStore()).promoteBitToNode(id);
     return true;
   } catch (error) {

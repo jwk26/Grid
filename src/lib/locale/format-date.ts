@@ -9,7 +9,7 @@
 // Each `render…` joins resource pieces; given no date or count it leaves the slots as written, which
 // is how `./format-date-rows` renders the table's rows from the same joins the formatter uses.
 
-import { differenceInCalendarDays } from "date-fns";
+import { addYears, differenceInCalendarDays, startOfDay, subYears } from "date-fns";
 import { URGENCY_NEAR_DAYS } from "@/lib/constants";
 import { DATE_NUMBER_COPY, type DateNumberCopy } from "@/lib/copy/date-number";
 import { countText, fill, pickCopy, type SlotValue } from "@/lib/copy/resource";
@@ -202,6 +202,14 @@ export function formatFullDate(value: DateInput, language: Language): string {
   return renderFullDate(language, toDate(value));
 }
 
+/** A date as it is shown beside others: a year or more away from today, either way, it names its year. */
+export function formatDay(value: DateInput, now: DateInput, language: Language): string {
+  const day = startOfDay(toDate(value));
+  const today = startOfDay(toDate(now));
+  const isFar = day >= addYears(today, 1) || day <= subYears(today, 1);
+  return isFar ? formatFullDate(day, language) : formatMonthDay(day, language);
+}
+
 export function formatMonth(value: DateInput, language: Language): string {
   return renderMonth(language, toDate(value));
 }
@@ -328,6 +336,6 @@ export function formatDeadlineMark(deadline: DateInput, allDay: boolean, now: Da
   const current = toDate(now);
   if (normalizeDeadlineForComparison(due.getTime(), allDay) < current.getTime()) return c.overdue;
   const days = differenceInCalendarDays(due, current);
-  if (days > URGENCY_NEAR_DAYS) return renderMonthDay(language, due);
+  if (days > URGENCY_NEAR_DAYS) return formatDay(due, current, language);
   return days === 0 ? c.dDay : renderDMinus(language, days);
 }

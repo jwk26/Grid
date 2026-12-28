@@ -140,8 +140,7 @@ type ReadKey =
   | "getTrashedItems"
   | "getArchivedItems"
   | "searchAll"
-  | "getGridOccupancy"
-  | "getChildDeadlineConflicts";
+  | "getGridOccupancy";
 
 type OrdinaryWriteKey =
   | "createNode"
@@ -501,14 +500,6 @@ export function createSupabaseStore(
       }
       return occupancy;
     },
-    getChildDeadlineConflicts: async (nodeId, deadline, deadlineAllDay) =>
-      bits().filter(
-        (bit) =>
-          bit.parentId === nodeId &&
-          isActive(bit) &&
-          bit.deadline !== null &&
-          isDeadlineAfter(bit.deadline, bit.deadlineAllDay, deadline, deadlineAllDay),
-      ),
   };
 
   // --- Ordinary writes (Task 227): one action, one call, server-confirmed ---------------------
@@ -640,10 +631,9 @@ export function createSupabaseStore(
   // SPEC §Write feel) and the view returns to the base on a refusal or an error; without them it
   // is a command and the view waits for the answer (group 3). The chain `key` is the same either way.
   // `failure` names what to tell the feedback layer when the shown change is rolled back: once,
-  // here, so no caller reports it again; without it (`report: false`) the caller tells everything. A
-  // deadline conflict is told like any refusal, unless the caller shows it (`conflictDialog`).
+  // here, so no caller reports it again; without it (`report: false`) the caller tells everything.
   // `isKept` gives a command with nothing shown its own verdict after an unknown outcome (a restore
-  // or a promotion, Phase 60); a command without one throws at once.
+  // or a promotion, Phase 60; a step's delete, Phase 68); a command without one throws at once.
   const send = async (
     key: string | readonly string[],
     call: (client: GriddoSupabaseClient) => Promise<Envelope>,
@@ -667,9 +657,7 @@ export function createSupabaseStore(
     // Tells the feedback layer once and marks the error, so a caller can drop it.
     const report = <E extends Error>(error: E, extra?: Partial<WriteFailure>): E => {
       if (!failure) return error;
-      const { conflictDialog: _own, ...told } = failure;
-      void _own;
-      storeOptions.reportFailure?.({ ...told, ...extra });
+      storeOptions.reportFailure?.({ ...failure, ...extra });
       return markReported(error);
     };
     const outcome =
@@ -683,8 +671,6 @@ export function createSupabaseStore(
       case "rejected": {
         const envelope = outcome.envelope as Envelope;
         const error = rejectionError(envelope, about);
-        // A deadline conflict is reported like any refused write unless the caller shows its own dialog.
-        if (error instanceof DeadlineConflictError && failure?.conflictDialog) throw error;
         const rejection = envelope.rejection;
         // The account screen replaces the app (SPEC §App-level screens): no failure toast over it.
         if (isAccountRejectionCode(rejection?.code)) throw markReported(error);
@@ -750,6 +736,11 @@ export function createSupabaseStore(
   const bitAbout = (id: string): Rejected => ({ label: "Bit", id });
   const chunkAbout = (id: string): Rejected => ({ label: "Chunk", id, chunk: true });
 
+  // A save that extends its parent takes part in the parent's chain too, so that it and a pull of that parent
+  // reach the server in the order they were made. Of a move, the new parent.
+  const extendedKeys = (isExtending: boolean | undefined, parentId: string | null | undefined): string[] =>
+    isExtending && parentId ? [`nodes:${parentId}`] : [];
+
   // An update that may pull: with nothing named it is the item's own write, as before.
   const sendPulling = (
     table: "nodes" | "bits",
@@ -757,15 +748,16 @@ export function createSupabaseStore(
     call: (client: GriddoSupabaseClient, pull: ReturnType<typeof pullToRow>) => Promise<Envelope>,
     own: readonly PendingEffect[],
     list: PullInNode | undefined,
+    extended: readonly string[],
     failure: WriteFailure | null,
     language: Language | undefined,
   ): Promise<Envelope> => {
-    const key = `${table}:${id}`;
+    const keys = [`${table}:${id}`, ...extended];
     const about = table === "nodes" ? nodeAbout(id) : bitAbout(id);
     const pull = pullToRow(list);
-    if (!list || !pull) return send(key, (c) => call(c, undefined), about, own, failure, undefined, language);
+    if (!list || !pull) return send(keys, (c) => call(c, undefined), about, own, failure, undefined, language);
     const kept = pullKept(table, id, own, list);
-    return send([key, ...pullKeys(list)], (c) => call(c, pull), about, [...own, ...pullEffects(list)], failure, kept, language);
+    return send([...keys, ...pullKeys(list)], (c) => call(c, pull), about, [...own, ...pullEffects(list)], failure, kept, language);
   };
 
   const ordinary: Pick<DataStore, OrdinaryWriteKey> = {
@@ -788,7 +780,7 @@ export function createSupabaseStore(
         favoriteOrder: null,
       };
       const envelope = await send(
-        `nodes:${id}`,
+        [`nodes:${id}`, ...extendedKeys(options?.extendParent, parsed.parentId)],
         (c) => callCreateNode(c, id, nodeCreateToRow(parsed), options?.extendParent),
         nodeAbout(id),
         [{ kind: "create", table: "nodes", record }],
@@ -806,7 +798,7 @@ export function createSupabaseStore(
       const list = pullInNodeSchema.optional().parse(options?.pull);
       const failure = options?.report === false ? null : failureOf(editKind(parsed, extend === true), "nodes", id);
       const own = patchEffect("nodes", id, shown);
-      await sendPulling("nodes", id, (c, pull) => callUpdateNode(c, id, parsed, extend, pull), own, list, failure, options?.language);
+      await sendPulling("nodes", id, (c, pull) => callUpdateNode(c, id, parsed, extend, pull), own, list, extendedKeys(extend, parsed.parentId === undefined ? view().nodes.get(id)?.parentId : parsed.parentId), failure, options?.language);
     },
     softDeleteNode: async (id) => {
       await send(
@@ -876,7 +868,7 @@ export function createSupabaseStore(
         pastDeadlineDismissed: false,
       };
       const envelope = await send(
-        `bits:${id}`,
+        [`bits:${id}`, ...extendedKeys(options?.extendParent, parsed.parentId)],
         (c) => callCreateBit(c, id, bitCreateToRow(parsed), options?.extendParent),
         bitAbout(id),
         [{ kind: "create", table: "bits", record }],
@@ -895,12 +887,10 @@ export function createSupabaseStore(
         (c, pull) => callUpdateBit(c, id, bitPatchToRow(parsed), options?.extendParent === true, pull),
         patchEffect("bits", id, parsed),
         list,
+        extendedKeys(options?.extendParent, parsed.parentId ?? view().bits.get(id)?.parentId),
         options?.report === false
           ? null
-          : {
-              ...failureOf(editKind(parsed, options?.extendParent === true), "bits", id),
-              ...(options?.conflictDialog ? { conflictDialog: true } : {}),
-            },
+          : failureOf(editKind(parsed, options?.extendParent === true), "bits", id),
         options?.language,
       );
     },
@@ -952,8 +942,11 @@ export function createSupabaseStore(
       if (parsed.order !== undefined) {
         throw new Error("A Chunk's order changes only through reorderChunks");
       }
+      const bitId = view().chunks.get(id)?.parentId;
       await send(
-        `chunks:${id}`,
+        // In turn with its Bit's other writes: rows of Chunks have no version, so a crossed answer to a new order
+        // would put the older time back.
+        bitId === undefined ? `chunks:${id}` : [`chunks:${id}`, `bits:${bitId}`],
         (c) => callUpdateChunk(c, id, chunkPatchToRow(parsed), options?.extendParent === true),
         chunkAbout(id),
         patchEffect("chunks", id, parsed),
@@ -963,9 +956,9 @@ export function createSupabaseStore(
       );
     },
     deleteChunk: async (id) => {
-      await send(`chunks:${id}`, (c) => callDeleteChunk(c, id), chunkAbout(id));
+      await send(`chunks:${id}`, (c) => callDeleteChunk(c, id), chunkAbout(id), [], null, (current) => !current.chunks.has(id));
     },
-    reorderChunks: async (bitId, chunkIds) => {
+    reorderChunks: async (bitId, chunkIds, options) => {
       // Chunk i of the list takes order i (reorder_chunks), shown together.
       const effects = chunkIds.flatMap((chunkId, order): PendingEffect[] => patchEffect("chunks", chunkId, { order }));
       await send(
@@ -973,7 +966,9 @@ export function createSupabaseStore(
         (c) => callReorderChunks(c, bitId, chunkIds),
         bitAbout(bitId),
         effects,
-        failureOf("edit", "bits", bitId),
+        options?.report === false ? null : failureOf("edit", "bits", bitId),
+        undefined,
+        options?.language,
       );
     },
     setFavorite: async (nodeId, position) => {

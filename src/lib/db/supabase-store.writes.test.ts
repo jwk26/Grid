@@ -331,6 +331,54 @@ describe("promotion: an unknown outcome says whether the Bit became a Node", () 
   });
 });
 
+describe("a step's delete: an unknown outcome says whether the step is gone", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  const rows = (isThere: boolean) => ({
+    nodes: [nodeToRow({ ...baseEntities.node, id: NODE }, USER)],
+    bits: [bitToRow({ ...baseEntities.bit, id: BIT, parentId: NODE } as never, USER)],
+    chunks: isThere ? [chunkToRow({ ...baseEntities.chunk, id: CHUNK, parentId: BIT }, USER)] : [],
+    scratch_breakdowns: [],
+    staged_candidates: [],
+  });
+  const lost: RpcResult = { data: null, error: { message: "Failed to fetch" }, status: 0 };
+  const start = async (answer: () => Promise<RpcResult> | RpcResult) => {
+    const t = setup(answer);
+    t.fetchSnapshot.mockImplementation(async () => rows(true) as never);
+    await t.snapshot.load();
+    const settled = t.store.deleteChunk(CHUNK).then(() => null, (e: unknown) => e);
+    return { ...t, settled };
+  };
+
+  it.each([
+    ["gone", true],
+    ["still there", false],
+    ["unread", null],
+  ] as const)("the step %s: kept %s, told by nobody here", async (state, kept) => {
+    const t = await start(() => lost);
+    if (state === "unread") t.fetchSnapshot.mockRejectedValue(new Error("offline"));
+    else t.fetchSnapshot.mockImplementation(async () => rows(state === "still there") as never);
+    await vi.advanceTimersByTimeAsync(0);
+    const error = await t.settled;
+    expect((error as WriteOutcomeUnknownError).kept).toBe(kept);
+    expect(isReportedFailure(error)).toBe(false);
+    expect(t.rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("is not known past the time limit while the request is open; its late answer takes the row", async () => {
+    let answer!: (result: RpcResult) => void;
+    const t = await start(() => new Promise<RpcResult>((resolve) => (answer = resolve)));
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(((await t.settled) as WriteOutcomeUnknownError).kept).toBeNull();
+    expect(await t.store.getChunks(BIT)).toHaveLength(1);
+    t.fetchSnapshot.mockImplementation(async () => rows(false) as never);
+    answer(ok(applied()));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(await t.store.getChunks(BIT)).toHaveLength(0);
+  });
+});
+
 describe("restore: an unknown outcome says whether the item came back", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
@@ -444,7 +492,6 @@ describe("write method coverage", () => {
       "getAllActiveBits", "getScratchArchiveEligibility", "getPlacementUndoTruth", "getScratchBreakdowns", "getAllScratchBreakdowns",
       "getStagedCandidates", "getAllStagedCandidates", "getChunks", "getActiveGridContents",
       "getCalendarItems", "getTrashedItems", "getArchivedItems", "searchAll", "getGridOccupancy",
-      "getChildDeadlineConflicts",
     ]);
     const writes = Object.keys(store).filter((key) => !reads.has(key)).sort();
     const covered = Object.keys(WRITE_FUNCTION).sort();

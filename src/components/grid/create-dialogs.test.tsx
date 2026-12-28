@@ -156,12 +156,18 @@ describe("the two kinds", () => {
 
   it("switch into the Grid the window was opened on, not into the task's parent, and a date stays, on Home too", async () => {
     ask({ kind: "bit", grid: HOME, parentId: "work", title: "우유" });
-    fireEvent.click(button("오늘"));
+    fireEvent.click(button("날짜"));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: /^오늘/ }));
     fireEvent.click(side("프로젝트"));
     expect(screen.getByRole("group", { name: "마감일" })).toBeInTheDocument();
-    expect(button("오늘")).toHaveAttribute("aria-pressed", "true");
+    expect(button("마감 지우기")).toBeInTheDocument();
     await enter();
     expect(requests()).toMatchObject([{ kind: "node", parentId: null, deadline: expect.any(Number), deadlineAllDay: true }]);
+  });
+
+  it("give each priority its colour's name, and 없음 none", () => {
+    ask({ kind: "bit", grid: HOME, parentId: "work", title: "우유" });
+    expect(["높음", "보통", "낮음", "없음"].map((name) => side(name).getAttribute("data-priority"))).toEqual(["high", "mid", "low", null]);
   });
 
   it("offer a project on Home a deadline that can stay empty", async () => {

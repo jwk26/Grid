@@ -1195,7 +1195,7 @@
         "limit": 1
       },
       "main": {
-        "selector": "[data-specimen=deadline-empty] [data-slot=deadline-pill]",
+        "selector": "[data-specimen=pill-states] [data-slot=deadline-pill]",
         "key": "fixed",
         "limit": 1
       }
@@ -1237,7 +1237,7 @@
         "limit": 1
       },
       "main": {
-        "selector": "[data-specimen=deadline-date] [aria-label='Clear deadline']",
+        "selector": "[data-specimen=deadline-date] [data-slot=deadline-clear]",
         "key": "fixed",
         "limit": 1
       }
@@ -1251,7 +1251,7 @@
         "limit": 1
       },
       "main": {
-        "selector": "[data-specimen=deadline-empty] [data-slot=deadline-pill]",
+        "selector": "[data-specimen=pill-states] [data-slot=deadline-pill]",
         "key": "fixed",
         "limit": 1
       }
@@ -1293,7 +1293,7 @@
         "limit": 1
       },
       "main": {
-        "selector": "[data-specimen=deadline-date] [aria-label='Clear deadline']",
+        "selector": "[data-specimen=deadline-date] [data-slot=deadline-clear]",
         "key": "fixed",
         "limit": 1
       }

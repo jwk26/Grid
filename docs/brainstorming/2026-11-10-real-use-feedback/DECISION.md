@@ -1553,11 +1553,11 @@ answers given before it, what was chosen on the proposals, the session's three q
     one has no such button but quiet pills under its title, "11월 14일 ×" and "오전 10:00 ×",
     with a dashed pill 시간 where no time is given. The calendar and the time window open
     under what was pressed and follow the rules of the create window. A finished step
-    without a date has no calendar button. A date does not move the step in the list. The
+    without a date has no calendar button. ~~A date does not move the step in the list.~~ (Replaced, user, 2026-12-27: "After the look at the task window".) The
     question's words are a draft, set at the stage. Not chosen: B beside the title (the
     session's pick), C behind a press.
-  - **The date row at the top of the task window** is the create window's: 오늘 · 일주일 뒤 ·
-    the date `×` · the time `×`.
+  - **The date row at the top of the task window** is the create window's: ~~오늘 · 일주일 뒤 ·~~
+    the date `×` · the time `×`. (One date button: user, 2026-12-27, below.)
   - **A long task card** takes up to four cells and stops before the next card and at the
     right edge, ending in "…"; it grows again when the way is free. The same at 1024
     (`#/options/b5-span`, A). Not chosen: growing to the left, two cells.
@@ -1606,6 +1606,41 @@ answers given before it, what was chosen on the proposals, the session's three q
   the user, since 66 resets the database that both use; once 66's tasks are done, 67 can
   go on in the same night. The comparison tool's maps, which pick days by their
   number and break in January, are mended before the first task that compares a screen.
+
+**After the look at the task window (user, 2026-12-27, Phase 68; Task 315's look and the two answers after it).**
+Where the board or an older line shows something else, this wins:
+
+- **The parent's deadline** left the row under the title: a bare date beside the task's own could not be told from it. A
+  line above the title has the project's icon, its name and its deadline, "1월 10일 마감", without a tooltip. The board has the
+  date alone in the row (`task/*`).
+- **The project's line, changed after the look at Task 316** (user, 2026-12-27; Task 322):
+  - The project is a **chip**, its icon and its name on one pale ground of its colour, in place of the tile with its
+    ink edge and the name, as chosen for the Calendar's task cards (`#/options/b7-soft/c`, `grid-final-board-bundle-7@54b38de`).
+  - A chip is for a **task only**. A project does not show the project above it: with its own icon that is too much.
+  - The **deadline** is always the day, "프로젝트 마감 1월 10일", as text without a box or a colour, also when it is near or has
+    passed: chosen on pictures of the window (Task 322, stage 2). ~~From seven days before "D-7", as on the project's card.~~
+    (Taken back the same day.) Not chosen: a pale blue box, and a box with an edge.
+- **The priority has its colour** in the task window and, from Task 321, in the create and edit windows; the board draws it
+  without one. The Grid's task cards keep theirs as they are, in the same place and without a colour (user, 2026-12-27), after
+  drawings of a full Grid: the colour alone, the right end, the circle, a band, the word without its box, and the priority over the
+  title with the deadline under it or at the right. A project gets no priority (user, 2026-12-27).
+- **One date button** in place of 오늘, 일주일 뒤 and the date (board: `task/*`, `create/*`): with a deadline today two of them said
+  the same thing. It opens a list, 오늘 · 내일 · the weekend · 일주일 뒤 · 달력에서 고르기…, each with its day. Reference: the
+  list of Apple's Reminders. Two suggestions of one day are one row (Friday: 내일 and 이번 주말; Saturday: 다음 주말 and
+  일주일 뒤). Not chosen: the suggestions over an open calendar (the session's pick), and understanding typed words.
+- **Suggested times** under the two fields: 오전 9:00, 오후 12:00, 3:00, 6:00, 9:00, without 아침, 점심 and the like beside them.
+- **The path's deadline** uses the same part, so that the older form of the picker goes.
+- **A dated step takes its place by time**, and can be moved freely afterwards; it replaces "A date does not move the step in
+  the list" (2026-12-25, below "A step's date"). A changed date places it anew, a cleared one does not. In a list mixed by hand it
+  goes under the last step that is not later. The date and the order are two calls. The moved row stays in view and has the
+  focus. Steps pulled along with an earlier deadline keep their order. A drop on the Calendar keeps the order until the
+  Calendar phase brings the rule.
+- **Proposed by the session and confirmed (user, 2026-12-27):** on a Saturday and a Sunday the weekend is 다음 주말, the first
+  Saturday after today; of two names for one day the first stays; the path's small window stays open after a choice; among the
+  steps finished ones count too, and a day without a time counts as its end; the moved row slides and is marked for a moment;
+  a step order made by hand before the date is saved wins over the automatic place; beside the path a time that is being typed is
+  saved also when the Grid is left, without a question, and after a clear the small window stays open (Task 317). A suggested time that is past already stays in the list, since a
+  typed one can be past too and a list that changes by the hour confuses.
 
 **Trash and Archive, a DB phase of its own (user, 2026-12-26; the five questions of its
 preparation answered with the recommendation, and those that its `/craft-docs` added):**

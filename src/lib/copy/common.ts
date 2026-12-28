@@ -2,7 +2,7 @@
 // Task 280. Korean values are the table's 확정 column, English its 영문 확정 column, written from the
 // Korean's meaning with the names on screen (Project, Task, Step, Idea, Home, Trash; SPEC Copy and
 // Localization "English copy"). Rows with the same value share a key; `COMMON_ROWS` names each moved
-// row's key. 공통-16 (Close) moved in Task 281 (user, 2026-12-20, Q1). 공통-17 (a card's `…`) moved in Task 287 (user, 2026-12-23). Not moved: 공통-18, 36–38 (no 확정 yet) and 공통-41 (the Calendar guide's demo
+// row's key. 공통-16 (Close) moved in Task 281 (user, 2026-12-20, Q1). 공통-17 (a card's `…`) moved in Task 287 (user, 2026-12-23). 공통-18 and 36 are in `task-window.ts` (Task 315). Not moved: 공통-37 and 38 (no 확정 yet) and 공통-41 (the Calendar guide's demo
 // step, owned by the guide phase; user, 2026-12-19). Shown from Task 281 in the restyled parts and the
 // parts catalog, through the screen language (`useScreenCopy`).
 
@@ -32,6 +32,8 @@ export interface CommonCopy {
   cancel: string;
   escKey: string;
   inAWeek: string;
+  thisWeekend: string;
+  nextWeekend: string;
   clearDueDate: string;
   undo: string;
   alreadyDeepest: string;
@@ -66,6 +68,8 @@ export const COMMON_COPY = defineCopy<CommonCopy>({
   cancel: { ko: "취소", en: "Cancel" },
   escKey: { ko: "Esc", en: "Esc" },
   inAWeek: { ko: "일주일 뒤", en: "In a week" },
+  thisWeekend: { ko: "이번 주말", en: "This weekend" },
+  nextWeekend: { ko: "다음 주말", en: "Next weekend" },
   clearDueDate: { ko: "마감 지우기", en: "Clear due date" },
   undo: { ko: "되돌리기", en: "Undo" },
   alreadyDeepest: { ko: "이미 가장 깊은 층이에요", en: "Already at the deepest level" },
@@ -116,4 +120,6 @@ export const COMMON_ROWS: Readonly<Record<string, keyof CommonCopy>> = {
   "공통-40": "project",
   "공통-42": "turnIntoProject",
   "공통-43": "cancel",
+  "공통-44": "thisWeekend",
+  "공통-45": "nextWeekend",
 };

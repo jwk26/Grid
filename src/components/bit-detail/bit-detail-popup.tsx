@@ -4,27 +4,25 @@ import { getConnectionMonitor } from "@/lib/db/connection";
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
+  type FocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
 } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { format } from "date-fns";
-import {
-  Calendar,
-  CheckCircle2,
-  Circle,
-  Clock,
-  MoreHorizontal,
-  Plus,
-} from "lucide-react";
-import {
-  ChunkPool,
-  type ChunkPoolHandle,
-} from "@/components/bit-detail/chunk-pool";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Check, MoreHorizontal } from "lucide-react";
+import { ChunkPool } from "@/components/bit-detail/chunk-pool";
+import { EditableTitle } from "@/components/bit-detail/editable-title";
+import { ParentLine } from "@/components/bit-detail/parent-line";
+import { CutTitle, useCardTooltips } from "@/components/grid/cut-title-tooltip";
 import { ItemMenuRows } from "@/components/grid/item-menu";
+import { titleState } from "@/components/item-window/item-form";
 import { RedrawnScreen } from "@/components/layout/redrawn-screen";
 import { DateFirstDeadlinePicker } from "@/components/shared/date-first-deadline-picker";
+import { PullWindow, type PullRequest } from "@/components/shared/pull-window";
+import { WINDOW_VEIL } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,181 +30,240 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { DeadlineConflictModal } from "@/components/shared/deadline-conflict-modal";
+import { DeadlineQuestion } from "@/components/ui/deadline-question";
 import { useBitDetailActions } from "@/hooks/use-bit-detail-actions";
 import { useBitDetail } from "@/hooks/use-bit-detail";
+import { useDeadlineQuestion } from "@/hooks/use-deadline-question";
+import { useHoldFocus } from "@/hooks/use-hold-focus";
 import { bitDetailPopupVariants } from "@/lib/animations/layout";
-import { NODE_ICON_MAP, NODE_ICON_NAMES } from "@/lib/constants/node-icons";
-import { cn } from "@/lib/utils";
-import type { Bit } from "@/types";
+import type { Bit, Chunk, Node } from "@/types";
 import { PendingLoader } from "@/components/feedback/pending-loader";
+import { usePressOver } from "@/hooks/use-press-over";
 import { useOpening } from "@/hooks/use-opening";
-import { promoteBit, useIsPromoting } from "@/hooks/use-promote-bit";
-import { isWindowFocusWanted, registerBitWindow, takeWindowFocus, wantWindowFocus, type WindowPlace } from "@/lib/bit-window-focus";
-import { showToast } from "@/lib/feedback/toast";
+import { afterWaitingDue, waitingDues, type WaitingDue } from "@/hooks/waiting-due";
+import { isPromoting, promoteBit, useIsPromoting } from "@/hooks/use-promote-bit";
+import { dropWindowFocus, isWindowFocusWanted, registerBitWindow, takeWindowFocus, type WindowPlace } from "@/lib/bit-window-focus";
+import { showTitleDropped } from "@/lib/feedback/create-refusal";
+import { tellDeadlineFailure } from "@/lib/feedback/deadline-failure";
 import { isFocusFree, returnFocus, takeGridAfterWindow } from "@/lib/grid-stop";
-import { PENDING_SENTENCE, toastCopy } from "@/lib/copy/feedback";
+import { passLauncherOpener } from "@/lib/launcher-open";
+import { COMMON_COPY } from "@/lib/copy/common";
+import { LOADING, PENDING_SENTENCE } from "@/lib/copy/feedback";
+import { LAUNCHER_COPY } from "@/lib/copy/launcher";
+import { MENU_COPY } from "@/lib/copy/menu";
+import { fill, pickCopy } from "@/lib/copy/resource";
+import { TASK_WINDOW_COPY } from "@/lib/copy/task-window";
 import { WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import { dropReportedFailure } from "@/lib/db/write-failure";
+import { isQuestionOpen } from "@/lib/dialog-layer";
 import { isImeComposing } from "@/lib/locale/composition";
+import { swallowSecondPress } from "@/lib/press";
+import { agree, extendsParent, isLaterThanParent, mustAsk, sameDue, type Agreement, type Due } from "@/lib/utils/deadline-question";
+import { listPull, pullOf, type PullRow } from "@/lib/utils/pull-deadlines";
+import { gridPage, rememberCell } from "@/stores/grid-focus-store";
+import { useLanguage } from "@/stores/locale-store";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 
 type Priority = Bit["priority"];
 const PRIORITY_CYCLE: Priority[] = ["high", "mid", "low", null];
-const PRIORITY_LABELS: Record<NonNullable<Priority>, string> = {
-  high: "High",
-  mid: "Mid",
-  low: "Low",
-};
 const RING_RADIUS = 16;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-type DraftField = "title" | "description";
-/** `sending`: the text of the same field that is on its way, this one or an earlier one. */
-type TypedText = { text: string; isSent: boolean; sending?: TypedText };
-/** `bit`: as last read. */
-type Draft = { bit: Bit } & Partial<Record<DraftField, TypedText>>;
+/**
+ * What lies over the window and holds the focus itself: a menu, a toast, the launcher or the idea window, the create
+ * window. They take it as they are drawn, before the window knows of them. A question does too, but its answer gives
+ * it back.
+ */
+const ABOVE = '[role="menu"], [data-sonner-toaster], [data-surface="window"], [data-slot="item-window"]';
+const TAB_STOPS = 'button:not([disabled]), textarea, input, [tabindex]';
 
-type PendingDeadlineConflict = {
-  deadline: number;
-  deadlineAllDay: boolean;
-};
+/** `sending`: the text that is on its way, this one or an earlier one. */
+type TypedText = { text: string; isSent: boolean; sending?: TypedText };
+/** What was typed in the title. `bit`: as last read. */
+type Draft = { bit: Bit; title?: TypedText };
+/** A time that is being typed, for the Bit it is typed for. */
+type DueDraft = { bit: Bit; due: Due };
+/** A finished date. `pulled`: the later steps that the user chose to move along, once that was answered. */
+type DueChoice = { target: Bit; due: Due; pulled?: readonly PullRow[] };
+/** The question about later steps, after the one about the project (`agreement`) when there was one. */
+type PullAsked = { choice: DueChoice; agreement: Agreement | null; request: PullRequest };
 
 /** Drops what was typed. An earlier text that is on its way is still to be answered. */
-function forget(from: Draft, field: DraftField) {
-  const typed = from[field];
-  if (typed?.sending && typed.sending !== typed) from[field] = typed.sending;
-  else if (typed && !typed.isSent) delete from[field];
+function forget(from: Draft) {
+  const typed = from.title;
+  if (typed?.sending && typed.sending !== typed) from.title = typed.sending;
+  else if (typed && !typed.isSent) delete from.title;
 }
+
+const isTooLong = (text: string) => titleState("bit", text).over > 0;
 
 function nextPriority(current: Priority): Priority {
   const idx = PRIORITY_CYCLE.indexOf(current);
   return PRIORITY_CYCLE[(idx + 1) % PRIORITY_CYCLE.length];
 }
 
-function ParentDeadlineRow({
-  deadline,
-  deadlineAllDay,
-}: {
-  deadline: number;
-  deadlineAllDay: boolean;
-}) {
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+function isDeadlineConflictError(error: unknown): error is Error & { conflictType: "child_exceeds_parent" } {
+  return error instanceof Error && error.name === "DeadlineConflictError";
+}
 
-  const dateStr = format(
-    new Date(deadline),
-    new Date(deadline).getFullYear() === new Date().getFullYear()
-      ? deadlineAllDay
-        ? "MMM d"
-        : "MMM d, h:mm a"
-      : deadlineAllDay
-        ? "MMM d, yyyy"
-        : "MMM d, yyyy, h:mm a",
-  );
-
-  return (
-    <div
-      data-testid="parent-deadline"
-      className="flex items-center gap-3 pt-1 pb-5"
-      onMouseMove={(e) => setPos({ x: e.clientX, y: e.clientY })}
-      onMouseLeave={() => setPos(null)}
-    >
-      <Calendar className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground/70" />
-      <span className="text-sm font-medium text-muted-foreground">{dateStr}</span>
-      {pos !== null && (
-        <div
-          className="pointer-events-none fixed z-50 whitespace-nowrap rounded-md bg-muted px-2.5 py-1 text-xs text-muted-foreground shadow-sm"
-          style={{ top: pos.y - 36, left: pos.x + 8 }}
-        >
-          Bit deadline cannot exceed node deadline
-        </div>
-      )}
-    </div>
-  );
+/** `Tab` at the window's edge goes on at its other one, and comes in when the focus is on nothing. */
+function keepTabInside(event: KeyboardEvent, window: HTMLElement | null) {
+  const focused = document.activeElement;
+  if (window === null || !(isFocusFree() || window.contains(focused))) return;
+  const stops = [...window.querySelectorAll<HTMLElement>(TAB_STOPS)].filter((stop) => stop.tabIndex >= 0);
+  const [first, last] = [stops[0], stops.at(-1)];
+  const isAtEdge = isFocusFree() || focused === window || focused === (event.shiftKey ? first : last);
+  if (!isAtEdge) return;
+  event.preventDefault();
+  (event.shiftKey ? last : first)?.focus();
 }
 
 export function BitDetailPopup() {
-  const { updateBit, moveToTrash } = useBitDetailActions();
+  const { readParent, readTask, readTaskAgain, updateBit, moveToTrash } = useBitDetailActions();
   const { bit, chunks, parentNode, isOpen, unavailable, close } = useBitDetail();
-  const [localTitle, setLocalTitle] = useState("");
-  const [localDescription, setLocalDescription] = useState("");
-  const [iconPickerOpen, setIconPickerOpen] = useState(false);
+  const language = useLanguage();
+  const common = pickCopy(COMMON_COPY, language);
+  const copy = pickCopy(TASK_WINDOW_COPY, language);
+  /** What the title shows while it is not what is stored; `null` for the stored one. */
+  const [localTitle, setLocalTitle] = useState<string | null>(null);
+  const [isTitleOpen, setTitleOpen] = useState(false);
+  const [timeDraft, setTimeDraft] = useState<Due | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
-  const [pendingDeadlineConflict, setPendingDeadlineConflict] =
-    useState<PendingDeadlineConflict | null>(null);
-  const chunkPoolRef = useRef<ChunkPoolHandle>(null);
-  const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const windowRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLTextAreaElement>(null);
+  const tooltips = useCardTooltips({ inWindow: true });
+  // It only fades in then.
+  const isStill = useReducedMotion() === true;
+  // What a press is made on moves when the title folds: it waits for the press that left the field, and so
+  // does a time whose small window that press closed.
+  const pressOver = usePressOver();
 
-  // The local fields fill when a Bit opens. The id goes back to null with the Bit, since the popup
+  // The local fields empty when a Bit opens. The id goes back to null with the Bit, since the popup
   // stays mounted: the same Bit opened again shows its saved text, not what was typed before.
   const bitId = bit?.id ?? null;
   const promoting = useIsPromoting(bitId);
   const beginAnswer = useOpening(bitId);
-  // The deadline question whose answer is on its way.
-  const answered = useRef<PendingDeadlineConflict | null>(null);
+  /** The newest deadline sent for each task: the refusal of an older one is no longer of use. */
+  const newestSent = useRef(new Map<string, Due>());
+  /** The date of each task that waits to be sent: it shows at once, in the window opened again too. */
+  const [shownDues, setShownDues] = useState<ReadonlyMap<string, Due>>(new Map());
+  const showDue = useCallback((id: string, due: Due | null) => {
+    setShownDues((now) => {
+      if (due === null && !now.has(id)) return now;
+      const next = new Map(now);
+      if (due === null) next.delete(id);
+      else next.set(id, due);
+      return next;
+    });
+  }, []);
+  const shownDue = bitId === null ? undefined : shownDues.get(bitId);
+  if (bit && shownDue !== undefined && sameDue(shownDue, bit)) showDue(bit.id, null);
+  const endWaiting = useCallback(
+    (id: string) => {
+      waitingDues.delete(id);
+      showDue(id, null);
+    },
+    [showDue],
+  );
+  /** Whether a finished choice is to be saved. The stored date chosen again takes a waiting save back. */
+  const isNewDue = useCallback(
+    (due: Due, stored: Bit) => {
+      const save = waitingDues.get(stored.id);
+      if (save !== undefined && sameDue(due, save.due)) return false;
+      if (!sameDue(due, stored)) return true;
+      endWaiting(stored.id);
+      return false;
+    },
+    [endWaiting],
+  );
+  const question = useDeadlineQuestion<DueChoice, Node>({
+    parents: parentNode,
+    judge: ({ due }, parent) => (isLaterThanParent(due, parent) ? "ask" : "fits"),
+    // The project's date moved out of the way.
+    onSettled: (choice) => choice.target.id === bitId && askSteps(choice, null),
+  });
+  const [pullAsked, setPullAsked] = useState<PullAsked | null>(null);
   const [filledFor, setFilledFor] = useState<string | null>(null);
   if (bitId !== filledFor) {
     setFilledFor(bitId);
     // A window that went away with one of these open does not hand it on to the next one.
-    setPendingDeadlineConflict(null);
+    question.close();
+    setPullAsked(null);
     setMenuOpen(false);
-    setIconPickerOpen(false);
-    if (bit) {
-      setLocalTitle(bit.title);
-      setLocalDescription(bit.description);
-      setIsDescriptionOpen(!!bit.description);
-    }
+    setLocalTitle(null);
+    setTitleOpen(false);
+    setTimeDraft(null);
   }
 
-  // What was typed in the title and the description and is not known to be saved. A field saves when it loses
-  // the focus, which the window's closing does not count as: what is unsent then is sent then, unless the
-  // Bit itself went away.
+  // What was typed in the title and is not known to be saved. The field saves when it loses the focus, which
+  // the window's closing does not count as: what is unsent then is sent then, unless the Bit itself went away.
   const draft = useRef<Draft | null>(null);
-  const typedIn = (field: DraftField): TypedText | undefined => (draft.current?.bit.id === bitId ? draft.current?.[field] : undefined);
-  function keepTyped(field: DraftField, text: string) {
+  const dueDraft = useRef<DueDraft | null>(null);
+  function typeTitle(text: string) {
     if (!bit) return;
+    setLocalTitle(text);
     if (draft.current?.bit.id !== bit.id) draft.current = { bit };
     // Typed back to what is on its way: that one's answer is this one's too.
-    const { sending } = draft.current[field] ?? {};
+    const { sending } = draft.current.title ?? {};
     // Typed back to what is saved: nothing was changed here.
-    if (sending === undefined && text === bit[field]) return forget(draft.current, field);
-    draft.current[field] = sending?.text === text ? sending : { text, isSent: false, sending };
+    if (sending === undefined && text === bit.title) return forget(draft.current);
+    draft.current.title = sending?.text === text ? sending : { text, isSent: false, sending };
   }
+
+  /** After an answer: what is still to be saved shows in the open field; with nothing left the stored title does. */
+  const settleTitle = useCallback((from: Draft) => {
+    if (draft.current !== from || document.activeElement === titleRef.current) return;
+    const typed = from.title;
+    if (typed === undefined) setLocalTitle(null);
+    else if (!typed.isSent) {
+      setLocalTitle(typed.text);
+      setTitleOpen(true);
+    }
+  }, []);
 
   /** Sends what was typed. A refusal leaves it to be sent again; any other answer, an unknown one too, ends it. */
   const send = useCallback(
-    async (from: Draft, field: DraftField) => {
-      const typed = from[field];
+    async (from: Draft) => {
+      const typed = from.title;
       if (typed === undefined || typed.isSent) return;
-      const value = field === "title" ? typed.text.trim() : typed.text;
+      const value = typed.text.trim();
       // Another text on its way may still arrive, so the one it stands against is sent.
-      const isSettled = !typed.sending || typed.sending.text.trim() === value.trim();
-      if (value === from.bit[field] && isSettled) return forget(from, field);
+      const isSettled = !typed.sending || typed.sending.text.trim() === value;
+      if (value === from.bit.title && isSettled) return forget(from);
       typed.isSent = true;
       typed.sending = typed;
-      try {
-        await updateBit(from.bit.id, { [field]: value });
-        if (from[field] === typed) delete from[field];
-      } catch (error) {
-        if (!(error instanceof WriteOutcomeUnknownError) || error.kept === false) typed.isSent = false;
-        else if (from[field] === typed) delete from[field];
-        dropReportedFailure(error);
-      } finally {
-        if (from[field]?.sending === typed) from[field].sending = undefined;
-      }
+      const error: unknown = await updateBit(from.bit.id, { title: value }).then(() => null, (refusal: unknown) => refusal);
+      const isRefused = error !== null && (!(error instanceof WriteOutcomeUnknownError) || error.kept === false);
+      if (isRefused) typed.isSent = false;
+      else if (from.title === typed) delete from.title;
+      if (from.title?.sending === typed) from.title.sending = undefined;
+      settleTitle(from);
+      if (error !== null) dropReportedFailure(error);
     },
-    [updateBit],
+    [updateBit, settleTitle],
   );
   useEffect(() => {
-    if (unavailable) draft.current = null;
+    if (unavailable) {
+      draft.current = null;
+      dueDraft.current = null;
+    }
+    const typing = dueDraft.current;
+    if (typing !== null && typing.bit.id !== bit?.id) {
+      dueDraft.current = null;
+      // The window went with its small one open. There is nobody left to ask, so a toast tells a refusal.
+      const { bit: typed, due } = typing;
+      if (isNewDue(due, typed)) {
+        // One that still waits goes first; when it sends nothing, a time of its day is of no use.
+        void afterWaitingDue(typed.id)
+          .then((isSent) => {
+            if (!isSent) return;
+            showDue(typed.id, null);
+            return updateBit(typed.id, due);
+          })
+          .catch(dropReportedFailure);
+      }
+    }
     const from = draft.current;
     if (from === null) return;
     if (bit && from.bit.id === bit.id) {
@@ -214,31 +271,67 @@ export function BitDetailPopup() {
       return;
     }
     draft.current = null;
-    if (from.title?.text.trim() === "") delete from.title;
-    void send(from, "title");
-    void send(from, "description");
-  }, [bit, unavailable, send]);
+    const text = from.title?.text ?? "";
+    if (text.trim() === "") delete from.title;
+    // It cannot be saved and goes with the window; its toast lets it be read.
+    if (isTooLong(text)) showTitleDropped(text);
+    else void send(from);
+  }, [bit, unavailable, send, updateBit, isNewDue, showDue]);
 
-  // Opened by `Enter` on its card, the window takes the focus once the Bit is read; for a step found in the
-  // launcher, that step. The card gets it back when the
-  // window closes.
+  // An open window keeps the focus from what the page behind does with it, as a late answer comes.
+  const lastFocused = useRef<HTMLElement | null>(null);
+  const isShown = bitId !== null && !unavailable;
+  // Nor does it hear their questions.
+  const isCovered = useQuickCaptureStore((state) => state.activeOverlay !== null || state.createDialog !== null);
+  const takeBack = () => (lastFocused.current?.isConnected ? lastFocused.current : windowRef.current)?.focus({ preventScroll: true });
+  useHoldFocus({
+    isActive: isShown && !isCovered,
+    windowRef,
+    takeBack,
+    above: ABOVE,
+  });
+  // Once a question has gone, what had the focus gets it: until then the question holds it.
+  const isAsking = question.asked !== null || pullAsked !== null;
+  const isAskingNow = useRef(false);
+  const onAnswered = useEffectEvent(takeBack);
   useEffect(() => {
-    if (bitId === null || unavailable) return;
+    // A step's question that is still open has the keys.
+    if (isAskingNow.current && !isAsking && isShown && !isQuestionOpen()) onAnswered();
+    isAskingNow.current = isAsking;
+  }, [isAsking, isShown]);
+
+  // The window takes the focus once the Bit is read; for a step found in the launcher, that step. What had it
+  // gets it back when the window closes, or the card in its Grid.
+  const registered = useRef<(() => void) | null>(null);
+  const beginFocus = useEffectEvent((id: string): Element | null => {
     const focusAt = (at: WindowPlace) => {
       const step = typeof at === "object" ? windowRef.current?.querySelector<HTMLElement>(`[data-step-id="${at.stepId}"]`) : null;
       step?.scrollIntoView?.({ block: "center" });
       // A step that went away meanwhile leaves the window.
       (step ?? windowRef.current)?.focus({ preventScroll: true });
     };
-    return registerBitWindow(bitId, focusAt);
-  }, [bitId, unavailable]);
+    const wish = takeWindowFocus(id);
+    const opener = wish ? wish.opener : isFocusFree() ? null : document.activeElement;
+    // Opened by its address, or from a page that is gone: the card's cell is its Grid's stop then.
+    if (!opener?.isConnected && bit) rememberCell(gridPage(bit.parentId), bit);
+    // One that lies over it already keeps the focus, and gives it to the window as it closes.
+    if (!passLauncherOpener(windowRef.current)) focusAt(wish?.at ?? "window");
+    registered.current = registerBitWindow(id, focusAt);
+    return opener;
+  });
   useEffect(() => {
-    const wish = bitId !== null || unavailable ? takeWindowFocus(bitId) : null;
-    if (!wish) return;
-    if (bitId !== null) wantWindowFocus(bitId, wish.at);
+    if (unavailable) {
+      // It never shows, or shows no more: no wish waits for the next window.
+      const wish = dropWindowFocus();
+      if (isFocusFree()) returnFocus(wish?.opener ?? null);
+      return;
+    }
+    if (bitId === null) return;
+    const opener = beginFocus(bitId);
     return () => {
+      registered.current?.();
       // The window may close by itself while the user is already somewhere else, or for another window.
-      if (isFocusFree() && !isWindowFocusWanted()) returnFocus(wish.opener);
+      if (isFocusFree() && !isWindowFocusWanted()) returnFocus(opener);
     };
   }, [bitId, unavailable]);
   // The project under the window was chosen in the launcher.
@@ -248,14 +341,16 @@ export function BitDetailPopup() {
 
   // One `Esc` closes one layer. The window is the last to hear the key, after every listener on the
   // document, and leaves a press that a layer over it or a field in it has taken. A new one of either takes
-  // its `Esc` with `preventDefault`.
+  // its `Esc` with `preventDefault`. `Tab` goes round in the window.
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (event: KeyboardEvent) => {
       // One that ends a composition is the text's, in a field here or over it.
-      if (event.key !== "Escape" || event.repeat || isImeComposing(event)) return;
+      if (isImeComposing(event)) return;
+      if (event.key === "Tab" && !event.defaultPrevented) return keepTabInside(event, windowRef.current);
+      if (event.key !== "Escape" || event.repeat) return;
       if (!event.defaultPrevented) return close();
-      // What took it may have gone with the focus, such as the field of a new step.
+      // What took it may have gone with the focus, such as a step's field.
       setTimeout(() => isFocusFree() && windowRef.current?.focus());
     };
     window.addEventListener("keydown", onKey);
@@ -268,51 +363,163 @@ export function BitDetailPopup() {
     if (!(event.target as Element).matches("input, textarea")) dropKeyRepeats(event);
   }
 
+  /** The question comes again: for the project as read, and never by itself or in place of another one. */
+  function askAgain(choice: DueChoice, project: Node) {
+    // A menu would keep the keys.
+    setMenuOpen(false);
+    question.ask(choice, project);
+  }
+
+  /** One call for the date, the project's when that was agreed to, and the steps that go along. */
+  async function saveDue(choice: DueChoice, agreement: Agreement | null) {
+    const { target, due, pulled } = choice;
+    const { id, title } = target;
+    const isCurrent = beginAnswer();
+    // The question is this Bit's: over another one it would write the deadline there.
+    const canAsk = () => isCurrent() && !isAskingNow.current && !isQuestionOpen() && !isPromoting(id);
+    endWaiting(id);
+    let isExtended = extendsParent(due, parentNode, agreement);
+    let steps = chunks;
+    let place = {};
+    let settle: (isSent: boolean) => void = () => {};
+    if (isExtended) {
+      // Another device can have moved the task: the yes was for that project alone.
+      const mine: WaitingDue = { due, sent: new Promise((resolve) => (settle = resolve)) };
+      waitingDues.set(id, mine);
+      showDue(id, due);
+      const again = await readTaskAgain(id).catch((error: Error) => ({ error }));
+      // Chosen anew meanwhile.
+      if (waitingDues.get(id) !== mine) return settle(false);
+      const sendNothing = (error: Error, isReplaced = false) => {
+        endWaiting(id);
+        tellDeadlineFailure(error, title, { isReplaced, isExtended: true, hasPulled: pulled !== undefined && pulled.length > 0 });
+        settle(false);
+      };
+      if (again.error !== null) return sendNothing(again.error);
+      const { task, isRedated } = again;
+      if (!isCurrent() && isRedated) return sendNothing(new Error("The date was changed after the window was left"), true);
+      if (task.project !== null && mustAsk(due, task.project, agreement)) {
+        if (!canAsk()) return sendNothing(new Error("The task is in another project by now"));
+        endWaiting(id);
+        askAgain(choice, task.project);
+        return settle(false);
+      }
+      isExtended = extendsParent(due, task.project, agreement);
+      steps = task.steps;
+      if (isExtended) place = again.place;
+      waitingDues.delete(id);
+    }
+    newestSent.current.set(id, due);
+    // What another tab changed meanwhile is left as it is.
+    const pull = pulled === undefined ? null : pullOf(pulled, { nodes: [], bits: [], chunks: steps });
+    const options = { report: false, ...(isExtended ? { extendParent: true } : {}), ...(pull === null ? {} : { pull }) };
+    const sending = updateBit(id, { ...due, ...place }, options).then(
+      () => null,
+      (refusal: unknown) => refusal,
+    );
+    settle(true);
+    const error: unknown = await sending;
+    if (newestSent.current.get(id) === due && !waitingDues.has(id)) showDue(id, null);
+    if (error === null) return;
+    // Whether a newer one takes its place is known once that one has been sent, or not; it may have asked by then.
+    const isLate = waitingDues.has(id);
+    await afterWaitingDue(id);
+    const isReplaced = () => newestSent.current.get(id) !== due || waitingDues.has(id);
+    const tell = () => tellDeadlineFailure(error, title, { isReplaced: isReplaced(), isExtended, hasPulled: pull !== null });
+    if (!isDeadlineConflictError(error)) return tell();
+    // Another tab moved the project's date. Another one sent since then has taken this one's place.
+    const parent = await readParent(id);
+    if (!isLate && !isReplaced() && canAsk() && parent && isLaterThanParent(due, parent)) askAgain(choice, parent);
+    else tell();
+  }
+
+  /** The steps that would be later than the new date are asked about, once; then it is saved. */
+  function askSteps(choice: DueChoice, agreement: Agreement | null, now?: Chunk[]) {
+    const { target, due, pulled } = choice;
+    // As it is now: another tab can have moved it while the question about the project was open. With `now` it was just read.
+    const { deadline, deadlineAllDay } = now === undefined && bit?.id === target.id ? bit : target;
+    const before: Due = { deadline, deadlineAllDay };
+    const rows = pulled === undefined ? listPull({ table: "bits", id: target.id }, { before, due, rows: { nodes: [], bits: [], chunks: now ?? chunks } }) : [];
+    if (rows.length === 0 || due.deadline === null) return void saveDue(choice, agreement);
+    setMenuOpen(false);
+    setPullAsked({ choice, agreement, request: { title: target.title, before, due: { deadline: due.deadline, deadlineAllDay: due.deadlineAllDay }, rows } });
+  }
+
+  /** Each question goes as it is answered. */
+  function answerDue(isExtended: boolean) {
+    const { choice, parents } = question.asked ?? {};
+    question.close();
+    if (isExtended && choice !== undefined && parents !== undefined) askSteps(choice, agree(choice.due, parents));
+  }
+  function answerSteps(pulled: readonly PullRow[]) {
+    if (pullAsked === null) return;
+    const { agreement } = pullAsked;
+    const choice = { ...pullAsked.choice, pulled };
+    setPullAsked(null);
+    // The yes was for the project as it was then: moved into another one, or that one moved earlier, it is asked anew.
+    if (parentNode && mustAsk(choice.due, parentNode, agreement)) question.ask(choice);
+    else void saveDue(choice, agreement);
+  }
+
+  const isLayerPressed = useRef(false);
+
   // An unavailable Bit never shows: the hook is already taking `?bit=` out of the URL (ST31).
   if (!isOpen || unavailable) return null;
 
-  function isDeadlineConflictError(
-    error: unknown,
-  ): error is Error & { conflictType: "child_exceeds_parent" } {
-    return error instanceof Error && error.name === "DeadlineConflictError";
+  /** A finished choice. One later than the project's is asked about before anything is sent. */
+  function choose(target: Bit, due: Due, now?: { project: Node | null; steps: Chunk[] }) {
+    question.close();
+    setPullAsked(null);
+    if (!isLaterThanParent(due, now ? now.project : parentNode)) return askSteps({ target, due }, null, now?.steps);
+    // A menu that the same press opened would keep the keys.
+    setMenuOpen(false);
+    question.ask({ target, due });
   }
-
-  async function attemptDeadlineUpdate(deadline: number | null, deadlineAllDay: boolean) {
+  function dropTime() {
+    dueDraft.current = null;
+    setTimeDraft(null);
+  }
+  /** A digit only shows. A date, a shortcut or a `×` is saved, with what was typed before it. */
+  function handleDue(due: Due, isTyping?: boolean) {
     if (!bit) return;
-    const isCurrent = beginAnswer();
-
-    try {
-      await updateBit(bit.id, { deadline, deadlineAllDay }, { conflictDialog: true });
-    } catch (error) {
-      if (deadline !== null && parentNode && isDeadlineConflictError(error)) {
-        // The question is this Bit's: over another one it would write the deadline there.
-        if (!isCurrent()) return showToast(toastCopy.rolledBackDeadline, bit.title);
-        setPendingDeadlineConflict({ deadline, deadlineAllDay });
-        return;
-      }
-
-      // Anything else was reported by the store (the previous deadline is back).
-      dropReportedFailure(error);
+    if (isTyping) {
+      dueDraft.current = { bit, due };
+      return setTimeDraft(due);
     }
+    dropTime();
+    if (isNewDue(due, bit)) choose(bit, due);
+  }
+  /** The small window for a time closed; the press that closed it may choose another date first, with that time. */
+  async function handleTimeDone() {
+    const typed = dueDraft.current;
+    if (typed === null) return;
+    await pressOver();
+    if (dueDraft.current !== typed) return;
+    // That press may have finished a step, or cleared its date.
+    const now = await readTask(typed.bit.id);
+    // Chosen anew meanwhile, or gone with the window, which saved it.
+    if (dueDraft.current !== typed || now === null) return;
+    dropTime();
+    if (isNewDue(typed.due, now.bit)) choose(now.bit, typed.due, now);
   }
 
-  async function handleTitleBlur() {
+  async function handleTitleLeave(isAway: boolean) {
     if (!bit) return;
-    const typed = typedIn("title");
+    const from = draft.current?.bit.id === bit.id ? draft.current : null;
+    const typed = from?.title;
+    // Too long, it stays as it is, with its line.
+    if (typed && !typed.isSent && isTooLong(typed.text)) return;
     // Nothing typed: what the field shows may be older than the title that another tab gave it since.
-    if (typed === undefined || !typed.text.trim()) {
-      if (draft.current) forget(draft.current, "title");
-      return setLocalTitle(bit.title);
-    }
-    if (draft.current) await send(draft.current, "title");
-  }
-
-  async function handleDescriptionBlur() {
-    if (!bit) return;
-    const typed = typedIn("description");
-    if (typed === undefined) setLocalDescription(bit.description);
-    if (!(typed?.text ?? bit.description).trim()) setIsDescriptionOpen(false);
-    if (draft.current) await send(draft.current, "description");
+    if (from === null || typed === undefined || !typed.text.trim()) {
+      if (from) forget(from);
+      setLocalTitle(null);
+    } else void send(from);
+    if (isAway) return;
+    const isCurrent = beginAnswer();
+    await pressOver();
+    // Pressed again meanwhile, or refused already.
+    if (!isCurrent() || document.activeElement === titleRef.current) return;
+    if (draft.current?.title === undefined || draft.current.title.isSent) setTitleOpen(false);
   }
 
   async function handlePriorityToggle() {
@@ -320,45 +527,18 @@ export function BitDetailPopup() {
     await updateBit(bit.id, { priority: nextPriority(bit.priority) }).catch(dropReportedFailure);
   }
 
-  async function handleIconSelect(iconName: string) {
-    if (!bit) return;
-    setIconPickerOpen(false);
-    if (iconName !== bit.icon) {
-      await updateBit(bit.id, { icon: iconName }).catch(dropReportedFailure);
-    }
-  }
-
-  async function handleDeadlineConflictUpdateParent() {
-    if (!bit || !parentNode || !pendingDeadlineConflict || answered.current === pendingDeadlineConflict) return;
-    answered.current = pendingDeadlineConflict;
-
-    try {
-      await updateBit(
-        bit.id,
-        {
-          deadline: pendingDeadlineConflict.deadline,
-          deadlineAllDay: pendingDeadlineConflict.deadlineAllDay,
-        },
-        { extendParent: true },
-      );
-      setPendingDeadlineConflict((now) => (now === pendingDeadlineConflict ? null : now));
-    } catch (error) {
-      // The store reported the refused extension; the conflict dialog stays open, to be answered again.
-      if (answered.current === pendingDeadlineConflict) answered.current = null;
-      dropReportedFailure(error);
-    }
-  }
-
   async function handleMoveToTrash() {
     if (!bit) return;
     // The Bit hides at once (SPEC Write feel, group 2), so the popup closes before the answer
-    // instead of showing "Loading…" for the round trip.
+    // instead of showing its loader for the round trip.
     // Offline, the gate stops the write and shows its toast: nothing changes, so the popup stays.
     const offline = getConnectionMonitor().isOffline();
     const moved = moveToTrash({ id: bit.id, type: "bit" });
     if (!offline) {
       // Not saved to a Bit in Trash as the window closes.
       draft.current = null;
+      dueDraft.current = null;
+      endWaiting(bit.id);
       close();
     }
     await moved;
@@ -378,336 +558,189 @@ export function BitDetailPopup() {
     await promoteBit(bit);
   }
 
-  const Icon = bit ? (NODE_ICON_MAP[bit.icon] ?? NODE_ICON_MAP.Box) : null;
   // H21: a Scratch has no menu; it is trashed only through Pool Trash or the Retro Mac [X].
   const menuLevel = parentNode !== null && parentNode.systemRole !== "inbox" ? parentNode.level : null;
-  const completedCount = chunks.filter(
-    (chunk) => chunk.status === "complete",
-  ).length;
+  const completedCount = chunks.filter((chunk) => chunk.status === "complete").length;
   const totalCount = chunks.length;
   const ringRatio = totalCount > 0 ? completedCount / totalCount : 0;
-  const ringOffset = RING_CIRCUMFERENCE * (1 - ringRatio);
+  const isDone = bit?.status === "complete";
+  const { deadline: askedDeadline = null, deadlineAllDay = false } = question.asked?.choice.due ?? {};
+  const asked = askedDeadline === null ? null : { deadline: askedDeadline, deadlineAllDay };
+  const parent = question.asked?.parents;
+  const askedParent = parent && parent.deadline !== null ? { title: parent.title, deadline: parent.deadline, deadlineAllDay: parent.deadlineAllDay } : null;
+  const priorityName = {
+    high: common.priorityHigh,
+    mid: common.priorityMedium,
+    low: common.priorityLow,
+    none: copy.noPriority,
+  }[bit?.priority ?? "none"];
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <motion.div
-          aria-hidden="true"
-          className="absolute inset-0 bg-background/80 backdrop-blur-sm"
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          initial={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          onClick={close}
-        />
-        <motion.div
-          ref={windowRef}
-          role="dialog"
-          data-app-role="task-window"
-          aria-modal="true"
-          aria-label={bit?.title ?? "Bit detail"}
-          tabIndex={-1}
-          className="outline-none relative z-10 flex w-full max-w-bit-detail flex-col overflow-hidden rounded-xl border border-border bg-popover shadow-xl"
-          style={{ maxHeight: "85vh" }}
-          variants={bitDetailPopupVariants}
-          onKeyDownCapture={handleKeyDownCapture}
-          initial="hidden"
-          animate="visible"
-          exit="exit"
-        >
-          {bit ? (
-            <ScrollArea className="flex-1">
-              <div className="flex flex-col">
-                <div className="flex items-center gap-3 px-5 pt-5 pb-0">
-                  <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <Popover
-                      open={iconPickerOpen}
-                      onOpenChange={setIconPickerOpen}
+    <RedrawnScreen>
+      <AnimatePresence>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <motion.div
+            aria-hidden="true"
+            className={`absolute inset-0 ${WINDOW_VEIL}`}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            data-slot="task-veil"
+            onPointerDownCapture={() => {
+              isLayerPressed.current = document.querySelector('[data-slot="popover-content"][data-state="open"]') !== null;
+            }}
+            onClick={(event: ReactMouseEvent) => {
+              // Not the second press of a double click on the card, nor one that closed a small window.
+              if (event.detail > 1 || isLayerPressed.current) return;
+              swallowSecondPress(event);
+              close();
+            }}
+          />
+          <motion.div
+            ref={windowRef}
+            role="dialog"
+            data-app-role="task-window"
+            data-kind="task"
+            data-slot="task-window"
+            data-surface="dialog"
+            aria-modal="true"
+            aria-label={bit?.title ?? common.task}
+            tabIndex={-1}
+            className="relative z-10 outline-none"
+            variants={bitDetailPopupVariants}
+            onFocus={(event: FocusEvent<HTMLElement>) => {
+              if (windowRef.current?.contains(event.target)) lastFocused.current = event.target;
+            }}
+            onKeyDownCapture={handleKeyDownCapture}
+            initial={isStill ? { opacity: 0 } : "hidden"}
+            animate="visible"
+            exit={isStill ? { opacity: 0 } : "exit"}
+          >
+            {bit ? (
+              <>
+                <header data-slot="task-head">
+                  {/* An idea has no project yet. */}
+                  {parentNode !== null && parentNode.systemRole === null ? <ParentLine node={parentNode} /> : null}
+                  <div data-slot="task-title-row" data-editing={isTitleOpen ? "" : undefined}>
+                    <EditableTitle
+                      fieldRef={titleRef}
+                      isEditing={isTitleOpen}
+                      label={pickCopy(LAUNCHER_COPY, language).title}
+                      onEdit={() => setTitleOpen(true)}
+                      onLeave={(isAway) => void handleTitleLeave(isAway)}
+                      onRestBlur={tooltips.onCardBlur}
+                      onRestFocus={tooltips.onCardFocus}
+                      onType={typeTitle}
+                      text={localTitle ?? bit.title}
                     >
-                      <PopoverTrigger asChild>
-                        <button
-                          type="button"
-                          aria-label="Change icon"
-                          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-input bg-background text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
-                        >
-                          {Icon ? <Icon className="h-5 w-5" /> : null}
-                        </button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-2" align="start">
-                        <div className="max-h-[200px] overflow-y-auto pr-1">
-                          <div className="grid grid-cols-7 gap-1.5">
-                            {NODE_ICON_NAMES.map((name) => {
-                              const PickerIcon = NODE_ICON_MAP[name];
-                              return (
-                                <button
-                                  key={name}
-                                  type="button"
-                                  aria-label={name}
-                                  title={name}
-                                  className={cn(
-                                    "flex size-10 items-center justify-center rounded-md border text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground",
-                                    bit.icon === name &&
-                                      "border-transparent ring-2 ring-primary ring-offset-1",
-                                  )}
-                                  onClick={() => handleIconSelect(name)}
-                                >
-                                  <PickerIcon className="h-4 w-4" />
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </PopoverContent>
-                    </Popover>
-                    <input
-                      aria-label="Bit title"
-                      className="min-w-0 flex-1 truncate bg-transparent text-lg font-semibold text-foreground placeholder:text-muted-foreground focus:outline-none"
-                      maxLength={200}
-                      onBlur={handleTitleBlur}
-                      onChange={(event) => {
-                        setLocalTitle(event.target.value);
-                        keepTyped("title", event.target.value);
-                      }}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" && !isImeComposing(event)) {
-                          event.currentTarget.blur();
-                        }
-                      }}
-                      placeholder="Untitled"
-                      type="text"
-                      value={localTitle}
-                    />
-                  </div>
-                  <div className="flex flex-shrink-0 items-center gap-1">
+                      <CutTitle as="span" isSilent={menuOpen} title={localTitle ?? bit.title} titleRole="task-title" tooltips={tooltips} />
+                    </EditableTitle>
                     <button
                       type="button"
-                      aria-label={
-                        bit.status === "complete"
-                          ? "Mark as active"
-                          : "Mark as complete"
-                      }
+                      aria-label={isDone ? pickCopy(MENU_COPY, language).markNotDone : common.markDone}
+                      data-checked={isDone ? "" : undefined}
+                      data-part="check"
                       onClick={handleStatusToggle}
-                      className={cn(
-                        "flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md transition-colors",
-                        bit.status === "complete"
-                          ? "text-primary hover:bg-accent"
-                          : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                      )}
                     >
-                      {bit.status === "complete" ? (
-                        <CheckCircle2 className="h-4 w-4" />
-                      ) : (
-                        <Circle className="h-4 w-4" />
-                      )}
+                      <Check aria-hidden="true" />
                     </button>
                     {menuLevel === null ? null : (
                       <DropdownMenu open={menuOpen} onOpenChange={(next) => setMenuOpen(next && !promoting)}>
                         <DropdownMenuTrigger asChild>
                           <button
                             type="button"
-                            aria-label="More options"
+                            aria-label={copy.more}
                             aria-busy={promoting}
                             // Not `disabled`: the focus that the menu gives back stays here.
                             aria-disabled={promoting || undefined}
-                            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                            data-slot="task-more"
                           >
-                            <MoreHorizontal className="h-4 w-4" />
+                            <MoreHorizontal aria-hidden="true" />
                             <PendingLoader busy={promoting} sentence={PENDING_SENTENCE.promote} />
                           </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" side="bottom" sideOffset={6}>
-                          <RedrawnScreen>
-                            <ItemMenuRows
-                              Item={DropdownMenuItem}
-                              Separator={DropdownMenuSeparator}
-                              onRun={(action) => void (action === "promote" ? handlePromoteToNode() : handleMoveToTrash())}
-                              subject={{
-                                kind: "bit",
-                                complete: bit.status === "complete",
-                                title: bit.title,
-                                parentLevel: menuLevel,
-                                inWindow: true,
-                              }}
-                            />
-                          </RedrawnScreen>
+                          <ItemMenuRows
+                            Item={DropdownMenuItem}
+                            Separator={DropdownMenuSeparator}
+                            onRun={(action) => void (action === "promote" ? handlePromoteToNode() : handleMoveToTrash())}
+                            subject={{
+                              kind: "bit",
+                              complete: isDone,
+                              title: bit.title,
+                              parentLevel: menuLevel,
+                              inWindow: true,
+                            }}
+                          />
                         </DropdownMenuContent>
                       </DropdownMenu>
                     )}
                   </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 px-5 pt-3 pb-0">
-                  <button
-                    type="button"
-                    aria-label={`Priority: ${bit.priority ?? "none"}. Click to cycle.`}
-                    onClick={handlePriorityToggle}
-                    className={cn(
-                      "rounded-full px-[7px] py-[2px] text-[10px] font-semibold uppercase tracking-[0.05em] transition-colors",
-                      bit.priority === "high" &&
-                        "bg-priority-high-bg text-priority-high",
-                      bit.priority === "mid" &&
-                        "bg-priority-mid-bg text-priority-mid",
-                      bit.priority === "low" &&
-                        "bg-priority-low-bg text-priority-low",
-                      !bit.priority &&
-                        "bg-secondary text-muted-foreground hover:bg-accent",
-                    )}
-                  >
-                    {bit.priority ? PRIORITY_LABELS[bit.priority] : "—"}
-                  </button>
-
-                  <DateFirstDeadlinePicker
-                    value={{ deadline: bit.deadline, deadlineAllDay: bit.deadlineAllDay }}
-                    onChange={(value) =>
-                      void attemptDeadlineUpdate(value.deadline, value.deadlineAllDay)}
-                    onClear={() => void attemptDeadlineUpdate(null, false)}
-                  />
-                </div>
-
-                <div className="px-5 pt-3">
-                  <div
-                    data-testid="description-shell"
-                    className="relative min-h-[60px]"
-                  >
-                    {isDescriptionOpen ? (
-                      <textarea
-                        ref={descriptionRef}
-                        aria-label="Description"
-                        maxLength={1000}
-                        className="absolute inset-0 block min-h-[60px] w-full appearance-none resize-none border-0 bg-transparent p-0 text-sm leading-5 text-foreground placeholder:text-muted-foreground focus:outline-none"
-                        onBlur={() => void handleDescriptionBlur()}
-                        onChange={(event) => {
-                          setLocalDescription(event.target.value);
-                          keepTyped("description", event.target.value);
-                        }}
-                        placeholder="Add a description"
-                        value={localDescription}
-                      />
-                    ) : (
-                      <button
-                        type="button"
-                        className="absolute inset-0 flex min-h-[60px] w-full cursor-text appearance-none items-start border-0 bg-transparent p-0 text-left text-sm leading-5 text-muted-foreground transition-colors hover:text-foreground"
-                        onClick={() => {
-                          setIsDescriptionOpen(true);
-                          queueMicrotask(() => descriptionRef.current?.focus());
-                        }}
-                      >
-                        Add description
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between px-5 pt-3 pb-0">
-                  <button
-                    type="button"
-                    className="flex items-center gap-1.5 rounded-md pl-0 pr-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                    onClick={() => chunkPoolRef.current?.startAdding()}
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    New
-                  </button>
-                  {totalCount > 0 ? (
-                    <div
-                      aria-label={`${completedCount} of ${totalCount} steps complete`}
-                      className="relative h-10 w-10 flex-shrink-0"
-                      role="img"
+                  <div data-slot="task-meta">
+                    <button
+                      type="button"
+                      aria-label={fill(copy.priorityOf, { 중요도: priorityName, priority: priorityName })}
+                      data-priority={bit.priority ?? undefined}
+                      data-slot="task-priority"
+                      onClick={handlePriorityToggle}
                     >
-                      <svg
-                        aria-hidden="true"
-                        className="-rotate-90 h-full w-full"
-                        viewBox="0 0 40 40"
-                      >
-                        <circle
-                          cx="20"
-                          cy="20"
-                          r={RING_RADIUS}
-                          fill="none"
-                          stroke="hsl(var(--secondary))"
-                          strokeWidth="3"
-                        />
-                        <circle
-                          cx="20"
-                          cy="20"
-                          r={RING_RADIUS}
-                          fill="none"
-                          stroke="hsl(var(--primary))"
-                          strokeWidth="3"
-                          strokeLinecap="round"
-                          strokeDasharray={RING_CIRCUMFERENCE}
-                          strokeDashoffset={ringOffset}
-                          className="transition-all duration-300"
-                        />
-                      </svg>
-                      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <span className="text-[10px] leading-none font-medium text-muted-foreground">
-                          {Math.round(ringRatio * 100)}%
-                        </span>
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="px-5 pt-3">
-                  <div>
-                    <ChunkPool
-                      ref={chunkPoolRef}
-                      chunks={chunks}
-                      bitId={bit.id}
+                      {priorityName}
+                    </button>
+                    <DateFirstDeadlinePicker
+                      value={timeDraft ?? question.asked?.choice.due ?? pullAsked?.choice.due ?? shownDue ?? { deadline: bit.deadline, deadlineAllDay: bit.deadlineAllDay }}
+                      onChange={handleDue}
+                      onTimeDone={() => void handleTimeDone()}
                     />
-                    <div className="flex flex-col gap-2">
-                      {bit.deadline ? (
-                        <div
-                          className={cn(
-                            "flex items-center gap-3 pt-1",
-                            parentNode?.deadline == null && "pb-5",
-                          )}
-                        >
-                          <Clock className="relative z-10 h-4 w-4 flex-shrink-0 bg-popover text-destructive" />
-                          <span className="text-sm text-destructive">
-                            {format(
-                              new Date(bit.deadline),
-                              new Date(bit.deadline).getFullYear() === new Date().getFullYear()
-                                ? bit.deadlineAllDay
-                                  ? "MMM d"
-                                  : "MMM d, h:mm a"
-                                : bit.deadlineAllDay
-                                  ? "MMM d, yyyy"
-                                  : "MMM d, yyyy, h:mm a",
-                            )}
-                          </span>
-                        </div>
-                      ) : parentNode?.deadline == null ? (
-                        <div className="pb-5" />
-                      ) : null}
-                      {parentNode?.deadline != null ? (
-                        <ParentDeadlineRow
-                          deadline={parentNode.deadline}
-                          deadlineAllDay={parentNode.deadlineAllDay}
-                        />
-                      ) : null}
-                    </div>
+                    {totalCount > 0 ? (
+                      <div
+                        aria-label={fill(copy.stepsDone, { n: [totalCount, completedCount], total: totalCount, done: completedCount })}
+                        data-slot="task-ring"
+                        role="img"
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 44 44">
+                          <circle cx="22" cy="22" r={RING_RADIUS} data-ring="track" />
+                          <circle
+                            cx="22"
+                            cy="22"
+                            r={RING_RADIUS}
+                            data-ring="fill"
+                            strokeDasharray={RING_CIRCUMFERENCE}
+                            strokeDashoffset={RING_CIRCUMFERENCE * (1 - ringRatio)}
+                          />
+                          <circle cx="22" cy="22" r={RING_RADIUS + 2.6} data-ring="edge" />
+                          <circle cx="22" cy="22" r={RING_RADIUS - 2.6} data-ring="edge" />
+                        </svg>
+                        <span>{Math.round(ringRatio * 100)}%</span>
+                      </div>
+                    ) : null}
                   </div>
-                </div>
+                </header>
+                <ChunkPool key={bit.id} chunks={chunks} pressOver={pressOver} project={parentNode} task={bit} />
+              </>
+            ) : (
+              <div data-slot="task-loading">
+                <PendingLoader busy sentence={LOADING.title} />
               </div>
-            </ScrollArea>
-          ) : (
-            <div className="flex h-32 items-center justify-center">
-              <p className="text-sm text-muted-foreground">Loading…</p>
-            </div>
-          )}
-        </motion.div>
-        <DeadlineConflictModal
-          open={pendingDeadlineConflict !== null}
-          parentDeadline={
-            // The last value stands only while the modal is closed, so it is never shown.
-            parentNode?.deadline ?? pendingDeadlineConflict?.deadline ?? 0
-          }
-          parentDeadlineAllDay={parentNode?.deadlineAllDay ?? false}
-          onKeepChild={() => setPendingDeadlineConflict(null)}
-          onUpdateParent={() => void handleDeadlineConflictUpdateParent()}
-        />
-      </div>
-    </AnimatePresence>
+            )}
+          </motion.div>
+          <DeadlineQuestion
+            item={asked}
+            kind="bit"
+            onExtend={() => answerDue(true)}
+            onStay={() => answerDue(false)}
+            open={asked !== null}
+            parent={askedParent}
+            title={bit?.title ?? ""}
+          />
+          <PullWindow
+            onAlone={() => answerSteps([])}
+            onGiveUp={() => setPullAsked(null)}
+            onTogether={answerSteps}
+            request={pullAsked?.request ?? null}
+          />
+        </div>
+      </AnimatePresence>
+    </RedrawnScreen>
   );
 }

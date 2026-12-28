@@ -24,17 +24,20 @@ export function useHoldFocus({
   isActive,
   windowRef,
   takeBack,
+  above,
 }: {
   isActive: boolean;
   windowRef: RefObject<HTMLElement | null>;
   takeBack: () => void;
+  /** What else may lie over the window and hold the focus. */
+  above?: string;
 }): void {
   const onTaken = useEffectEvent(takeBack);
   useEffect(() => {
     if (!isActive) return;
     const until = new AbortController();
     const first = { capture: true, signal: until.signal };
-    const isInside = (target: Element) => windowRef.current?.contains(target) || target.closest(OWN_POPOVER) !== null;
+    const isInside = (target: Element) => windowRef.current?.contains(target) || target.closest(above ? `${OWN_POPOVER}, ${above}` : OWN_POPOVER) !== null;
     const isBehind = (target: EventTarget | null) =>
       target instanceof Element && !isInside(target) && target.closest(QUESTION) === null;
     let question: Element | null = null;
@@ -50,10 +53,12 @@ export function useHoldFocus({
       (event) => {
         const target = event.target as Element;
         const asking = isInside(target) ? null : target.closest(QUESTION);
-        if (asking !== null && question === null) {
+        // One question can follow another that still fades out.
+        if (asking !== null && asking !== question) {
+          const isFirst = question === null;
           question = asking;
           dropUnseenAnswers();
-          backFromQuestion();
+          if (isFirst) backFromQuestion();
         }
         if (!isBehind(target)) return;
         event.stopImmediatePropagation();
@@ -64,5 +69,5 @@ export function useHoldFocus({
       first,
     );
     return () => until.abort();
-  }, [isActive, windowRef]);
+  }, [isActive, windowRef, above]);
 }

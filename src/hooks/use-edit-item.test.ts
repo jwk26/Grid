@@ -28,10 +28,10 @@ beforeEach(() => {
 describe("useEditItem", () => {
   it("saves a project by one updateNode that always names the parent's deadline", async () => {
     expect(await save({ kind: "node", id: "n", changes: { color: "c4" } })).toEqual({ outcome: "saved" });
-    await save({ kind: "node", id: "n", changes: { deadline: 1, deadlineAllDay: true }, extendParent: true });
+    await save({ kind: "node", id: "n", changes: { deadline: 1, deadlineAllDay: true } });
     expect(store.updateNode.mock.calls).toEqual([
       ["n", { color: "c4" }, { ...own, parentDeadline: "refuse" }],
-      ["n", { deadline: 1, deadlineAllDay: true }, { ...own, parentDeadline: "extend" }],
+      ["n", { deadline: 1, deadlineAllDay: true }, { ...own, parentDeadline: "refuse" }],
     ]);
     expect(showMovedToast).not.toHaveBeenCalled();
   });
@@ -44,8 +44,8 @@ describe("useEditItem", () => {
   });
 
   it("moves a task with its other changes in one call, into the first empty cell of the right half", async () => {
-    expect(await save({ kind: "bit", id: "b", changes: { title: "두유", parentId: "trip" }, extendParent: true })).toEqual({ outcome: "saved" });
-    expect(store.updateBit.mock.calls).toEqual([["b", { title: "두유", parentId: "trip", x: 10, y: 0 }, { ...own, extendParent: true }]]);
+    expect(await save({ kind: "bit", id: "b", changes: { title: "두유", parentId: "trip" } })).toEqual({ outcome: "saved" });
+    expect(store.updateBit.mock.calls).toEqual([["b", { title: "두유", parentId: "trip", x: 10, y: 0 }, { ...own, extendParent: false }]]);
     expect(showMovedToast).toHaveBeenCalledExactlyOnceWith({ title: "두유", parentId: "trip", place: "여행" }, expect.any(Function));
   });
 

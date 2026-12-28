@@ -25,7 +25,7 @@ type DeadlineConflictModalProps = {
 /**
  * "Update parent's deadline too?" modal — surfaced when a child deadline
  * would exceed the parent (Hook 2 — Deadline hierarchy).
- * Consumed by BitDetailPopup (Task 21).
+ * The Calendar's alone, until its phase.
  */
 export function DeadlineConflictModal({
   open,

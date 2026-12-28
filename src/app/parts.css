@@ -264,18 +264,26 @@
     max-width: min(var(--grid-confirm-width), calc(100% - 2rem));
   }
 
-  /* The two names in the question about a move, a long one cut. The heading would grow to their whole width. */
+  /* The two names in the question about a move, a long one cut by the heading's width, not by what is in it. */
   [data-part="title"][data-slot="move-title"] {
-    max-width: 100%;
+    width: 100%;
   }
 
-  [data-part="title"][data-slot="move-title"] > span {
+  /* A name in the sentence of a question: a long one is cut, and what touches it stays on its line. */
+  [data-slot="title-unbroken"] {
+    white-space: nowrap;
+  }
+
+  [data-slot="title-cut"] {
     display: inline-block;
     max-width: var(--due-name-width);
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
     vertical-align: bottom;
+  }
+
+  [data-part="title"] [data-slot="title-cut"] {
+    font-weight: var(--confirm-title-weight);
   }
 
   [data-surface="dialog"] [data-part="title"] {
@@ -359,7 +367,7 @@
     min-width: var(--menu-width);
   }
 
-  [data-surface="menu"] [data-part="item"] {
+  :is([data-surface="menu"], [data-slot="suggestion-rows"]) [data-part="item"] {
     position: relative;
     display: flex;
     align-items: center;
@@ -383,7 +391,7 @@
   }
 
   /* Hot: the pointer over it or the keyboard on it (Radix's `data-highlighted`). */
-  [data-surface="menu"] [data-part="item"]:is(:hover, [data-highlighted], [data-hot]) {
+  :is([data-surface="menu"], [data-slot="suggestion-rows"]) [data-part="item"]:is(:hover, [data-highlighted], [data-hot]) {
     background-color: hsl(var(--accent));
   }
 
@@ -419,7 +427,7 @@
 
   /* The keyboard's row: the hot face and the ring, at the row's own edge, since the rows lie side by side
      (user, 2026-12-23, Task 288; the board draws its two lines and no face). */
-  [data-surface="menu"]:not([data-pointing]) [data-part="item"]:is(:focus-visible, [data-focus]) {
+  :is([data-surface="menu"]:not([data-pointing]), [data-slot="suggestion-rows"]) [data-part="item"]:is(:focus-visible, [data-focus]) {
     outline: var(--focus-ring-width) solid hsl(var(--ring));
     outline-offset: calc(-1 * var(--focus-ring-width));
   }
@@ -466,7 +474,7 @@
     font-weight: var(--menu-key-weight);
   }
 
-  [data-surface="menu"] [role="separator"] {
+  :is([data-surface="menu"], [data-slot="suggestion-rows"]) [role="separator"] {
     margin: var(--menu-separator-margin);
     border-top: 1px solid hsl(var(--border));
   }
@@ -790,7 +798,7 @@
     outline: var(--focus-ring-width) solid hsl(var(--ring));
   }
 
-  /* The deadline pills: Today, Week, the date and the time; outlined at rest, selected when on. */
+  /* The deadline pills: the date and the time; outlined at rest, selected when on. */
   [data-slot="deadline-pill"] {
     display: inline-flex;
     align-items: center;
@@ -829,42 +837,6 @@
 
   /* Focused, or the pill whose calendar or time popover is open (the board's open date pill). */
   [data-slot="deadline-pill"]:is(:focus-visible, [data-focus], [data-state="open"]) {
-    outline: var(--focus-ring-width) solid hsl(var(--ring));
-  }
-
-  /* The picker's icon buttons (pick a date, pick a time, clear): quiet round buttons. */
-  [data-slot="deadline-icon"] {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--date-nav-size);
-    height: var(--date-nav-size);
-    border-radius: var(--pill-radius);
-    color: hsl(var(--muted-foreground));
-    cursor: pointer;
-    outline: none;
-    outline-offset: var(--focus-ring-gap);
-    transition-property: background-color, color;
-    transition-duration: 150ms;
-  }
-
-  [data-slot="deadline-icon"] svg {
-    width: var(--button-icon-size);
-    height: var(--button-icon-size);
-    pointer-events: none;
-  }
-
-  [data-slot="deadline-icon"]:is(:hover, [data-hot]) {
-    background-color: hsl(var(--accent));
-    color: hsl(var(--foreground));
-  }
-
-  /* Clear deadline turns red when hot, as before (stage 2 review 10). */
-  [data-slot="deadline-icon"][data-variant="danger"]:is(:hover, [data-hot]) {
-    color: hsl(var(--destructive));
-  }
-
-  [data-slot="deadline-icon"]:is(:focus-visible, [data-focus]) {
     outline: var(--focus-ring-width) solid hsl(var(--ring));
   }
 
@@ -1523,6 +1495,49 @@
 
   [data-c="8"] {
     --project-color: hsl(var(--node-color-8));
+  }
+
+  /* ── Project chip (Task 322) ── the icon and the name of a task's project on one pale ground of its colour. */
+  [data-slot="project-chip"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--project-chip-gap);
+    min-width: 0;
+    max-width: 100%;
+    height: var(--project-chip-height);
+    padding: var(--project-chip-padding);
+    border-radius: var(--project-chip-radius);
+    background-color: color-mix(in oklab, var(--project-color, hsl(var(--icon-face))) var(--project-chip-ground), hsl(var(--background)));
+    color: color-mix(in oklab, var(--project-color, hsl(var(--icon-face))) var(--project-chip-ink), hsl(var(--foreground)));
+    font-size: var(--project-chip-size);
+    font-weight: var(--project-chip-weight);
+    line-height: var(--project-chip-height);
+    cursor: default;
+  }
+
+  [data-slot="project-chip"] > svg {
+    flex: none;
+    width: var(--project-chip-icon-size);
+    height: var(--project-chip-icon-size);
+  }
+
+  /* It reaches under the icon, so that the whole chip opens the tooltip of a cut name. */
+  [data-slot="project-chip"] > :not(svg) {
+    --reach: calc(var(--project-chip-icon-size) + var(--project-chip-gap));
+    min-width: 0;
+    margin-left: calc(-1 * var(--reach) - var(--project-chip-gap));
+    padding-left: calc(var(--reach) + var(--project-chip-gap));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Without its ground there it needs an edge. */
+  @media (forced-colors: active) {
+    [data-slot="project-chip"] {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
   }
 
   /* ── Project icon (Task 301) ── a line in the colour of the text, and faces of three kinds. */
@@ -2495,20 +2510,221 @@
     flex: none;
   }
 
-  /* A long name is cut in the sentences too, with what follows it on the same line. */
-  [data-part="due-question"] > p > strong {
-    display: inline-block;
-    max-width: var(--due-name-width);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    vertical-align: bottom;
-  }
-
   /* Its date of today steps back as a past value: the one after the arrow is what the button makes of it. */
   [data-part="due-question"] [data-kind="parent"] > dd {
     color: hsl(var(--past-value));
     font-weight: var(--body-weight);
+  }
+
+  /* ── The pulling window (Task 317) ── a list of checks, each level joined to the check of the row above. */
+  [data-slot="pull-title"] {
+    width: 100%;
+    /* The `×` stands beside it. */
+    padding-right: var(--pull-tile-size);
+  }
+
+  /* The date it is about, underlined in lime. */
+  [data-slot="pull-title"] mark {
+    padding: var(--pull-mark-padding);
+    background: linear-gradient(transparent 56%, hsl(var(--selection-bg)) 56% 94%, transparent 94%);
+    color: currentColor;
+  }
+
+  [data-slot="pull-late"] {
+    width: 100%;
+  }
+
+  [data-slot="pull-late"] strong {
+    color: hsl(var(--foreground));
+    font-weight: var(--seg-weight);
+  }
+
+  [data-slot="pull-list"] {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    /* In a low window the heading and the buttons stay in view. */
+    max-height: min(var(--pull-list-height), calc(100dvh - var(--pull-around)));
+    overflow: hidden;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--field-radius);
+  }
+
+  [data-slot="pull-list"] [data-slot="scroll-viewport"] {
+    padding: var(--pull-list-padding);
+    outline: none;
+    overscroll-behavior: contain;
+  }
+
+  :is([data-slot="pull-row"], [data-slot="pull-all"]) {
+    display: flex;
+    align-items: center;
+    gap: var(--pull-gap);
+    width: 100%;
+    height: var(--pull-row-height);
+    padding: 0 var(--pull-row-padding);
+    color: hsl(var(--foreground));
+    font-size: var(--pull-row-size);
+    font-weight: var(--body-weight);
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    scroll-margin-block: var(--cue-height);
+  }
+
+  [data-slot="pull-row"]:not([data-divided]) {
+    border-radius: var(--pull-tile-radius);
+  }
+
+  [data-slot="pull-all"] {
+    flex: none;
+    height: var(--pull-project-height);
+    padding: 0 calc(var(--pull-row-padding) + var(--pull-list-padding));
+    border-bottom: 1px solid hsl(var(--border));
+    font-weight: var(--seg-weight);
+  }
+
+  [data-slot="pull-row"][data-kind="project"] {
+    height: var(--pull-project-height);
+    font-size: var(--pull-project-size);
+    font-weight: var(--confirm-title-weight);
+  }
+
+  [data-slot="pull-row"][data-kind="step"] {
+    height: var(--pull-step-height);
+    font-size: var(--pull-step-size);
+  }
+
+  /* The tasks above, the projects below. */
+  [data-slot="pull-row"][data-divided] {
+    height: calc(var(--pull-project-height) + var(--pull-gap));
+    margin-top: var(--pull-list-padding);
+    padding-top: var(--pull-gap);
+    border-top: 1px solid hsl(var(--border));
+  }
+
+  :is([data-slot="pull-row"], [data-slot="pull-all"]):hover {
+    background-color: hsl(var(--well-bg) / 0.6);
+  }
+
+  :is([data-slot="pull-row"], [data-slot="pull-all"]):focus-visible {
+    outline: var(--focus-ring-width) solid hsl(var(--ring));
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  [data-slot="pull-row"]:disabled {
+    background: none;
+    cursor: default;
+  }
+
+  [data-slot="pull-row"]:disabled > :not([data-slot="pull-line"]) {
+    opacity: var(--pull-stays-opacity);
+  }
+
+  :is([data-slot="pull-row"], [data-slot="pull-all"]) > [data-part="check"] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--pull-check-size);
+    height: var(--pull-check-size);
+    border: 1px solid hsl(var(--border-strong));
+    border-radius: var(--pull-check-radius);
+    background-color: hsl(var(--background));
+  }
+
+  :is([data-slot="pull-row"], [data-slot="pull-all"]) > [data-part="check"][data-checked] {
+    background-color: hsl(var(--selection-bg));
+  }
+
+  :is([data-slot="pull-row"], [data-slot="pull-all"]) > [data-part="check"] > svg {
+    width: var(--pull-check-icon-size);
+    height: var(--pull-check-icon-size);
+    stroke-width: 3.2;
+  }
+
+  :is([data-slot="pull-row"], [data-slot="pull-all"]) > [data-part="check"]:not([data-checked]) > svg {
+    visibility: hidden;
+  }
+
+  /* From the middle of the check above to the check of the row. */
+  [data-slot="pull-line"] {
+    position: relative;
+    flex: none;
+    align-self: stretch;
+    width: var(--pull-check-size);
+  }
+
+  [data-slot="pull-line"]:is([data-line="pass"], [data-line="branch"])::before,
+  [data-slot="pull-line"]:is([data-line="end"], [data-line="branch"])::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(50% - 0.5px);
+    border: 0 solid hsl(var(--input));
+  }
+
+  [data-slot="pull-line"]:is([data-line="pass"], [data-line="branch"])::before {
+    bottom: 0;
+    border-left-width: 1px;
+  }
+
+  [data-slot="pull-line"]:is([data-line="end"], [data-line="branch"])::after {
+    bottom: 50%;
+    width: calc(50% + var(--pull-gap) - 2px);
+    border-width: 0 0 1px 1px;
+    border-bottom-left-radius: 5px;
+  }
+
+  [data-slot="pull-tile"] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--pull-tile-size);
+    height: var(--pull-tile-size);
+    border: 1px solid hsl(var(--border-strong));
+    border-radius: var(--pull-tile-radius);
+    background-color: color-mix(in oklab, var(--project-color) var(--node-color-share), hsl(var(--background)));
+  }
+
+  [data-slot="pull-tile"] svg {
+    width: var(--pull-tile-icon-size);
+    height: var(--pull-tile-icon-size);
+  }
+
+  [data-slot="pull-name"] {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot="pull-dates"] {
+    flex: none;
+    color: hsl(var(--body-fg));
+    font-size: var(--pull-date-size);
+    font-weight: var(--body-weight);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot="pull-dates"] > s {
+    color: hsl(var(--past-value));
+  }
+
+  [data-slot="pull-dates"] > strong {
+    color: hsl(var(--foreground));
+    font-weight: var(--seg-weight);
+  }
+
+  /* The name stands out from what the button says. */
+  [data-part="button"][data-slot="pull-alone"] {
+    min-width: 0;
+    font-weight: var(--body-weight);
+  }
+
+  [data-slot="pull-alone"] [data-slot="title-cut"] {
+    max-width: var(--pull-name-width);
+    font-weight: var(--confirm-title-weight);
   }
 
   [data-part="tag"] {
@@ -2722,7 +2938,7 @@
     text-align: center;
   }
 
-  /* The calendar where there is little room (Task 303). */
+  /* The small windows of the deadline row where there is little room (Tasks 303 and 321). */
   [data-slot="popover-content"][data-compact] {
     --date-picker-padding: 8px 10px 10px;
     --day-size: 28px;
@@ -2732,6 +2948,36 @@
     --date-weekday-height: 22px;
     --date-weekday-size: 10.5px;
     --date-weekday-leading: 13.65px;
+    --menu-row-height: 28px;
+    --menu-row-padding: 3px 10px;
+  }
+
+  /* The suggested days and times (Task 321): the menu part's rows, in a small window of the deadline row. */
+  [data-slot="suggestion-rows"] [data-part="item"] {
+    width: 100%;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  [data-slot="suggestion-rows"] [data-part="item"][data-checked] {
+    background-color: hsl(var(--selection-bg));
+    box-shadow: inset 0 0 0 var(--selection-edge-width) hsl(var(--selection-edge));
+    color: hsl(var(--selection-fg));
+  }
+
+  [data-slot="suggestion-note"] {
+    margin-left: auto;
+    padding-left: var(--menu-icon-gap);
+    color: hsl(var(--muted-foreground));
+  }
+
+  [data-checked] > [data-slot="suggestion-note"] {
+    color: currentColor;
+  }
+
+  /* Under the time's two fields. */
+  [data-slot="popover-content"] > * + [data-slot="suggestion-rows"] {
+    margin: 8px -6px -6px;
   }
 
   /* A date or a time of the create window with its `×`, which lies on the pill and is a button of its own. */
@@ -2866,6 +3112,27 @@
     color: hsl(var(--selection-fg));
   }
 
+  /* A chosen priority has its colour, here and in the task window; forced colours, further down, win. */
+  :is([data-slot="task-priority"], [data-part="radio"][data-checked])[data-priority="high"] {
+    --task-priority: var(--priority-high);
+    background-color: hsl(var(--priority-high-bg));
+  }
+
+  :is([data-slot="task-priority"], [data-part="radio"][data-checked])[data-priority="mid"] {
+    --task-priority: var(--priority-mid);
+    background-color: hsl(var(--priority-mid-bg));
+  }
+
+  :is([data-slot="task-priority"], [data-part="radio"][data-checked])[data-priority="low"] {
+    --task-priority: var(--priority-low);
+    background-color: hsl(var(--priority-low-bg));
+  }
+
+  :is([data-slot="task-priority"], [data-part="radio"][data-checked])[data-priority] {
+    border-color: hsl(var(--task-priority) / 0.45);
+    color: hsl(var(--task-priority));
+  }
+
   [data-part="swatch"] {
     display: grid;
     place-items: center;
@@ -2903,7 +3170,7 @@
       outline: var(--focus-ring-width) solid Highlight;
     }
 
-    :is([data-part="seg"], [data-part="radio"], [data-slot="deadline-pill"][data-selected], [data-slot="calendar-day"][data-selected]):is([data-checked], [data-selected]) {
+    :is([data-part="seg"], [data-part="radio"], [data-slot="deadline-pill"][data-selected], [data-slot="calendar-day"][data-selected], [data-slot="suggestion-rows"] [data-part="item"]):is([data-checked], [data-selected]) {
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
@@ -3036,6 +3303,587 @@
   [data-part="scroll"] [data-slot="more-cue"] svg {
     width: var(--cue-text-size);
     height: var(--cue-text-size);
+  }
+
+  /* ── Task window (Task 315) ── the head and the field for a new step stay; the steps between them scroll. */
+  [data-surface="dialog"][data-kind="task"] {
+    display: flex;
+    flex-direction: column;
+    max-width: min(var(--bit-detail-max-width), 100%);
+    max-height: var(--bit-detail-max-height);
+    padding: 0;
+    border-radius: var(--taskwin-radius);
+    box-shadow: var(--taskwin-shadow);
+    font-size: var(--step-title-size);
+    line-height: var(--step-title-leading);
+  }
+
+  [data-slot="task-loading"] {
+    display: grid;
+    place-items: center;
+    height: var(--taskwin-loading-height);
+  }
+
+  [data-slot="task-head"] {
+    flex: none;
+    padding: var(--taskwin-head-padding);
+    border-bottom: 1px solid hsl(var(--border));
+  }
+
+  /* The circle and the `…` stand at the height of the title's first line. */
+  [data-slot="task-title-row"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-columns: var(--taskwin-more-size);
+    grid-auto-flow: column;
+    align-items: start;
+    gap: var(--taskwin-title-gap);
+    --item-title-size: var(--taskwin-title-size);
+    --item-title-leading: var(--taskwin-title-leading);
+    --item-title-weight: var(--taskwin-title-weight);
+  }
+
+  [data-slot="title-rest"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border-radius: var(--taskwin-title-radius);
+    text-align: left;
+    cursor: text;
+    outline: none;
+    outline-offset: var(--focus-ring-gap);
+  }
+
+  [data-slot="title-rest"]:focus-visible {
+    outline: var(--focus-ring-width) solid hsl(var(--ring));
+  }
+
+  [data-slot="title-rest"] > span {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  [data-slot="title-rest"] > [data-triage-role="task-title"] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--taskwin-title-lines);
+    overflow: hidden;
+    font-size: var(--taskwin-title-size);
+    line-height: var(--taskwin-title-leading);
+    font-weight: var(--taskwin-title-weight);
+    letter-spacing: var(--taskwin-title-tracking);
+  }
+
+  [data-slot="title-edit"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--taskwin-count-gap);
+    min-width: 0;
+  }
+
+  /* Whole while it is edited; a text far over the limit scrolls in its field, so that the rest stays in reach. */
+  [data-slot="task-title-row"] [data-slot="title-grow"] {
+    max-height: var(--taskwin-title-max);
+    letter-spacing: var(--taskwin-title-tracking);
+  }
+
+  [data-slot="task-title-row"] [data-slot="title-grow"] > textarea {
+    max-height: var(--taskwin-title-max);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  [data-slot="task-title-row"] [data-slot="title-grow"]::after {
+    max-height: var(--taskwin-title-max);
+  }
+
+  [data-slot="task-title-row"] > [data-part="check"] {
+    width: var(--taskwin-check-size);
+    height: var(--taskwin-check-size);
+    margin: 2px auto 0;
+  }
+
+  [data-slot="task-title-row"] > [data-part="check"] > svg {
+    width: var(--taskwin-check-icon-size);
+    height: var(--taskwin-check-icon-size);
+  }
+
+  :is([data-slot="task-title-row"], [data-slot="step-rail"]) > [data-part="check"] {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    border: 1px solid hsl(var(--foreground));
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    cursor: pointer;
+    outline: none;
+    outline-offset: var(--focus-ring-gap);
+  }
+
+  /* A few pixels more to press. */
+  :is([data-slot="task-title-row"], [data-slot="step-rail"]) > [data-part="check"]::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+
+  :is([data-slot="task-title-row"], [data-slot="step-rail"]) > [data-part="check"] > svg {
+    stroke-width: 3;
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    :is([data-slot="task-title-row"], [data-slot="step-rail"]) > [data-part="check"]:not([data-checked]):hover > svg {
+      opacity: 0.35;
+    }
+  }
+
+  :is([data-slot="task-title-row"], [data-slot="step-rail"]) > [data-part="check"][data-checked] {
+    background-color: hsl(var(--success-fill));
+  }
+
+  :is([data-slot="task-title-row"], [data-slot="step-rail"]) > [data-part="check"][data-checked] > svg {
+    opacity: 1;
+  }
+
+  [data-slot="task-more"] {
+    display: grid;
+    place-items: center;
+    width: var(--taskwin-more-size);
+    height: var(--taskwin-more-size);
+    border-radius: var(--taskwin-more-radius);
+    color: hsl(var(--muted-foreground));
+    cursor: pointer;
+    outline: none;
+    outline-offset: var(--focus-ring-gap);
+  }
+
+  [data-slot="task-more"] > svg {
+    width: var(--taskwin-more-icon-size);
+    height: var(--taskwin-more-icon-size);
+  }
+
+  [data-slot="task-more"]:is(:hover, [data-state="open"]) {
+    background-color: hsl(var(--accent));
+    color: hsl(var(--foreground));
+  }
+
+  [data-slot="task-more"][data-state="open"] {
+    box-shadow: inset 0 0 0 1px hsl(var(--foreground));
+  }
+
+  [data-slot="task-more"][aria-busy="true"] > svg:first-child {
+    display: none;
+  }
+
+  :is([data-slot="task-title-row"], [data-slot="step-rail"]) > [data-part="check"]:focus-visible,
+  :is([data-slot="task-more"], [data-slot="task-priority"], [data-slot="step-action"]):focus-visible {
+    outline: var(--focus-ring-width) solid hsl(var(--ring));
+  }
+
+  [data-slot="task-meta"] {
+    display: flex;
+    align-items: center;
+    gap: var(--taskwin-meta-gap);
+    margin-top: var(--taskwin-meta-margin);
+  }
+
+  /* The project above the title; its name gives way to its deadline. */
+  [data-slot="task-parent"] {
+    display: flex;
+    align-items: center;
+    gap: var(--taskwin-parent-gap);
+    margin: var(--taskwin-parent-margin);
+  }
+
+  [data-slot="task-priority"] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: var(--taskwin-mark-height);
+    padding: var(--taskwin-mark-padding);
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--taskwin-mark-radius);
+    font-size: var(--taskwin-mark-size);
+    line-height: var(--taskwin-mark-leading);
+    font-weight: var(--taskwin-mark-weight);
+    letter-spacing: var(--taskwin-mark-tracking);
+    white-space: nowrap;
+    outline: none;
+    outline-offset: var(--focus-ring-gap);
+  }
+
+  [data-slot="task-priority"] {
+    color: hsl(var(--foreground));
+    cursor: pointer;
+  }
+
+  [data-slot="task-priority"]:not([data-priority]) {
+    color: hsl(var(--muted-foreground));
+  }
+
+  [data-slot="task-priority"]:not([data-priority]):hover {
+    background-color: hsl(var(--accent));
+  }
+
+  [data-slot="task-priority"][data-priority]:hover {
+    border-color: hsl(var(--task-priority));
+  }
+
+  [data-slot="task-parent-due"] {
+    flex: none;
+    color: hsl(var(--muted-foreground));
+    font-size: var(--taskwin-parent-due-size);
+    font-weight: var(--taskwin-parent-due-weight);
+    line-height: var(--project-chip-height);
+    font-variant-numeric: tabular-nums;
+    cursor: default;
+  }
+
+  [data-slot="task-ring"] {
+    position: relative;
+    flex: none;
+    width: var(--taskwin-ring-size);
+    height: var(--taskwin-ring-size);
+    margin: -3px 0 -3px auto;
+  }
+
+  [data-slot="task-ring"] > svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  [data-slot="task-ring"] circle {
+    fill: none;
+    stroke: hsl(var(--foreground));
+    stroke-width: 1;
+  }
+
+  [data-slot="task-ring"] [data-ring="track"] {
+    stroke: hsl(var(--well-bg));
+    stroke-width: var(--taskwin-ring-stroke);
+  }
+
+  [data-slot="task-ring"] [data-ring="fill"] {
+    stroke: hsl(var(--success-fill));
+    stroke-width: var(--taskwin-ring-stroke);
+    transition: stroke-dashoffset 300ms ease-out;
+  }
+
+  [data-slot="task-ring"] > span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: var(--taskwin-ring-text-size);
+    font-weight: var(--taskwin-title-weight);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot="task-steps-pane"] {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  [data-slot="step-scroll"] [data-slot="scroll-viewport"] {
+    padding: var(--step-list-padding);
+  }
+
+  [data-slot="step-row"] {
+    position: relative;
+    /* Brought into view, it stands clear of the cue. */
+    scroll-margin-block: 14px var(--cue-height);
+    display: grid;
+    grid-template-columns: var(--step-rail-width) minmax(0, 1fr) auto;
+    gap: var(--step-gap);
+    --item-title-size: var(--step-title-size);
+    --item-title-leading: var(--step-title-leading);
+    --item-title-weight: var(--step-title-weight);
+  }
+
+  /* Not sent yet: there is nothing to press. */
+  [data-slot="step-row"][data-waiting] {
+    pointer-events: none;
+  }
+
+  [data-slot="step-row"][data-ghost] {
+    opacity: var(--step-ghost-opacity);
+  }
+
+  [data-slot="step-rail"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  [data-slot="step-rail"] > [data-part="check"] {
+    width: var(--step-check-size);
+    height: var(--step-check-size);
+    margin-top: 1px;
+  }
+
+  [data-slot="step-rail"] > [data-part="check"] > svg {
+    width: var(--step-check-icon-size);
+    height: var(--step-check-icon-size);
+  }
+
+  [data-slot="step-line"] {
+    flex: 1;
+    width: var(--taskwin-line-width);
+    margin-top: 3px;
+    background-color: hsl(var(--border));
+  }
+
+  [data-slot="step-body"] {
+    min-width: 0;
+    padding-bottom: var(--step-body-padding);
+  }
+
+  [data-slot="step-title"] {
+    display: block;
+    color: hsl(var(--foreground));
+    font-size: var(--step-title-size);
+    line-height: var(--step-title-leading);
+    font-weight: var(--step-title-weight);
+  }
+
+  [data-slot="step-row"][data-done] [data-slot="step-title"] {
+    color: hsl(var(--muted-foreground));
+    text-decoration: line-through;
+  }
+
+  /* The date and the time of a step, a quiet pill each; dashed for a time not given. */
+  [data-slot="step-dates"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--step-dates-gap);
+    margin: var(--step-dates-margin);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot="deadline-chip"][data-quiet] {
+    --pill-height: var(--step-pill-height);
+    --pill-padding-x: var(--step-pill-padding-x);
+    --pill-icon-size: var(--step-pill-icon-size);
+    --pill-text-size: var(--step-time-size);
+    --pill-text-leading: var(--step-time-leading);
+    --pill-clear-size: var(--step-pill-clear-size);
+    --pill-clear-padding: var(--step-pill-clear-padding);
+  }
+
+  [data-slot="deadline-chip"][data-quiet] > [data-slot="deadline-pill"] {
+    color: hsl(var(--body-fg));
+  }
+
+  [data-slot="deadline-chip"][data-quiet] > [data-slot="deadline-pill"][data-empty] {
+    padding: var(--step-pill-empty-padding);
+    border-style: dashed;
+    border-color: hsl(var(--task-stagnant-line));
+    color: hsl(var(--muted-foreground));
+  }
+
+  [data-slot="deadline-chip"][data-quiet] > [data-slot="deadline-clear"] {
+    color: hsl(var(--muted-foreground));
+  }
+
+  [data-slot="deadline-chip"][data-quiet] > [data-slot="deadline-clear"]:hover {
+    background-color: hsl(var(--foreground) / 0.1);
+    color: hsl(var(--foreground));
+  }
+
+  [data-slot="step-body"] > [data-part="reason"] {
+    margin-top: var(--step-reason-margin);
+  }
+
+  [data-slot="step-row"][data-placed] {
+    border-radius: var(--step-lifted-radius);
+    animation: step-placed var(--step-placed-duration) ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="step-row"][data-placed] {
+      background-color: hsl(var(--selection-bg));
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="step-row"][data-placed] {
+      outline: var(--focus-ring-width) solid Highlight;
+    }
+  }
+
+  [data-slot="step-actions"] {
+    display: flex;
+    gap: var(--step-action-gap);
+  }
+
+  [data-slot="step-action"] {
+    display: grid;
+    place-items: center;
+    width: var(--step-action-size);
+    height: var(--step-action-size);
+    border-radius: var(--step-action-radius);
+    color: hsl(var(--placeholder-fg));
+    cursor: pointer;
+    outline: none;
+    outline-offset: var(--focus-ring-gap);
+  }
+
+  [data-slot="step-action"][data-use="reorder"] {
+    cursor: grab;
+    touch-action: manipulation;
+  }
+
+  /* Its small window is open. */
+  [data-slot="step-action"][data-state="open"] {
+    outline: var(--focus-ring-width) solid hsl(var(--ring));
+  }
+
+  [data-slot="step-action"]:hover {
+    background-color: hsl(var(--accent));
+    color: hsl(var(--foreground));
+  }
+
+  [data-slot="step-action"][aria-busy="true"] > svg:first-child {
+    display: none;
+  }
+
+  [data-slot="step-action"] > svg {
+    width: var(--step-action-icon-size);
+    height: var(--step-action-icon-size);
+  }
+
+  /* The step that is dragged: a little wider than its place, without a tilt. */
+  [data-slot="step-row"][data-lifted] {
+    margin: calc(-1 * var(--step-lifted-padding)) calc(-1 * var(--step-lifted-padding)) 0;
+    padding: var(--step-lifted-padding) var(--step-lifted-padding) 0;
+    border: 1px solid hsl(var(--foreground));
+    border-radius: var(--step-lifted-radius);
+    background-color: hsl(var(--background));
+    box-shadow: var(--drag-shadow);
+    cursor: grabbing;
+  }
+
+  [data-slot="step-row"][data-lifted] [data-slot="step-body"] {
+    padding-bottom: var(--step-lifted-padding);
+  }
+
+  [data-slot="step-row"][data-lifted] [data-slot="step-line"] {
+    visibility: hidden;
+  }
+
+  [data-slot="step-row"][data-lifted] [data-use="reorder"] {
+    color: hsl(var(--foreground));
+  }
+
+  [data-slot="step-new"] {
+    flex: none;
+    padding: var(--step-foot-padding);
+  }
+
+  [data-slot="step-new"]:first-child {
+    padding-top: 14px;
+  }
+
+  [data-slot="step-new-row"] {
+    display: grid;
+    grid-template-columns: var(--step-rail-width) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--step-gap);
+  }
+
+  [data-slot="step-new"] > [data-slot="title-count"] {
+    margin-top: 4px;
+    padding-left: calc(var(--step-rail-width) + var(--step-gap));
+  }
+
+  [data-slot="step-new-circle"] {
+    width: var(--step-check-size);
+    height: var(--step-check-size);
+    margin: 0 auto;
+    border: 1px dashed hsl(var(--placeholder-fg));
+    border-radius: var(--pill-radius);
+  }
+
+  [data-slot="step-new-box"] {
+    display: flex;
+    align-items: center;
+    gap: var(--item-gap);
+    height: var(--step-field-height);
+    padding: var(--step-field-padding);
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--step-field-radius);
+    background-color: hsl(var(--background));
+    cursor: text;
+  }
+
+  [data-slot="step-new-box"]:focus-within {
+    border-color: hsl(var(--foreground));
+    box-shadow: var(--item-title-ring) hsl(var(--foreground) / 0.08);
+  }
+
+  [data-slot="step-new-box"][data-invalid] {
+    border-color: hsl(var(--destructive));
+  }
+
+  [data-slot="step-new-box"][data-invalid]:focus-within {
+    box-shadow: var(--item-title-ring) hsl(var(--destructive) / 0.14);
+  }
+
+  [data-slot="step-new-box"] > input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    color: hsl(var(--foreground));
+    font-size: var(--step-title-size);
+    line-height: var(--step-title-leading);
+    font-weight: var(--step-title-weight);
+    outline: none;
+  }
+
+  [data-slot="step-new-box"] > input::placeholder {
+    color: hsl(var(--muted-foreground));
+  }
+
+  [data-slot="step-new-box"] > input:focus::placeholder {
+    color: hsl(var(--placeholder-fg));
+  }
+
+  /* It keeps its place without the focus, so the text does not move. */
+  [data-slot="step-new-box"] > kbd {
+    visibility: hidden;
+    flex: none;
+    padding: var(--item-enter-padding);
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--menu-key-radius);
+    color: hsl(var(--muted-foreground));
+    font-family: inherit;
+    font-size: var(--item-enter-size);
+    line-height: var(--item-key-leading);
+    font-weight: var(--step-title-weight);
+  }
+
+  [data-slot="step-new-box"]:focus-within > kbd {
+    visibility: visible;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="step-new-box"]:focus-within {
+      outline: 2px solid Highlight;
+    }
+
+    :is([data-slot="task-title-row"], [data-slot="step-rail"]) > [data-part="check"][data-checked] {
+      forced-color-adjust: none;
+    }
+
+    [data-slot="step-line"] {
+      background-color: CanvasText;
+    }
   }
 
   /* ── Scroll (Task 282) ── */

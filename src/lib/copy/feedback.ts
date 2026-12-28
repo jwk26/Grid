@@ -510,6 +510,9 @@ export interface CreateToastCopy {
   unsettled: string;
   taskLimit: string;
   projectLimit: string;
+  stepLimit: string;
+  stepNotPlaced: string;
+  pullNotSaved: string;
   offline: string;
 }
 
@@ -529,6 +532,18 @@ export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
     ko: "'{이름}'을(를) 만들지 못했어요. 프로젝트가 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.",
     en: "Couldn't create '{name}'. You're out of room for projects. Delete some and empty the Trash.",
   },
+  stepLimit: {
+    ko: "'{이름}'을(를) 만들지 못했어요. 단계가 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.",
+    en: "Couldn't create '{name}'. You're out of room for steps. Delete some and empty the Trash.",
+  },
+  stepNotPlaced: {
+    ko: "'{이름}'의 날짜는 저장했지만 순서는 바꾸지 못했어요. 직접 끌어서 옮겨 주세요.",
+    en: "Saved the date of '{name}', but couldn't change its place. Drag it where you want it.",
+  },
+  pullNotSaved: {
+    ko: "'{이름}' 마감일과 함께 조정한 날짜는 저장하지 못했어요. 안에 있는 항목의 날짜를 확인해 주세요.",
+    en: "Couldn't save the dates adjusted with the due date of '{name}'. Check the dates inside it.",
+  },
   offline: {
     ko: "네트워크가 연결되어 있지 않아 내용을 저장할 수 없어요",
     en: "You're offline, so your changes can't be saved",
@@ -546,6 +561,9 @@ export const CREATE_TOAST_ROWS: Readonly<Record<string, keyof CreateToastCopy>> 
   "알림-16": "unsettled",
   "상태-42": "taskLimit",
   "알림-15": "projectLimit",
+  "알림-22": "stepLimit",
+  "알림-23": "stepNotPlaced",
+  "알림-24": "pullNotSaved",
   "상태-41": "offline",
 };
 
@@ -577,8 +595,13 @@ export function createToastRows(language: Language) {
       key: "create-limit",
       tone: "failure",
       // No number: the limits are far off and nobody plans by them; what helps is how to make room. Trash counts.
-      single: (title: string, kind: "node" | "bit") => fillName(kind === "node" ? copy.projectLimit : copy.taskLimit, title),
+      single: (title: string, kind: "node" | "bit" | "step") =>
+        fillName({ node: copy.projectLimit, bit: copy.taskLimit, step: copy.stepLimit }[kind], title),
     },
+    /** A date of a step, whose new order failed after it. */
+    stepNotPlaced: { key: "step-not-placed", tone: "warning", single: (title: string) => fillName(copy.stepNotPlaced, title) },
+    /** A deadline that pulled others along failed after a newer one had taken its place. */
+    pullNotSaved: { key: "pull-not-saved", tone: "failure", single: (title: string) => fillName(copy.pullNotSaved, title) },
     offline: { key: "create-offline", tone: "warning", glyph: "wifi-off", single: () => copy.offline },
   } satisfies Record<string, ToastRow<never[]>>;
 }

@@ -67,8 +67,21 @@ board has 이 할 일 and (상위); the project's old date in a lighter grey and
 arrow to the new date, where the board underlines it; and the button 함께 조정. The scene's entries
 pair the window behind the question, not the question, so this shows in its pictures alone.
 
+The scenes `task-*` of the task window differ from the board by decision (Phase 68 Tasks 315 and 321): the date
+and the time alone in the row, without 오늘 and 이번 주, a `×` on the date and one on the time for the row's last one, one more step with a time, the parent's
+deadline 14 days away without a colour and in a line of its own above the title, with the project's icon and name, so
+what follows stands 28px lower, without the divider. In `task-deadline` and `task-time` the suggested days and
+times are `main`'s alone, and `task-conflict` has the question's kept differences of `create-due-conflict` (Task 316).
+A step's date is a quiet pill, where the board has plain text (proposal `options/b5-step-a`), so the rows with one are taller.
+`task-adding`, `task-reorder` and `task-long` add steps to one task, so
+they stand last and in this order.
+
+The row of dates in the `create-*` scenes differs in the same way (Phase 68 Task 321): the board's 오늘 and 이번 주 have
+no pair, so the date and the time stand further left. The date opens a list first, so a scene that needs the calendar
+presses its last row (`[role=menuitem]`) before `{ "day": … }`. A chosen priority has its colour where the board has none.
+
 Labels in English: `main` has few fixed slots yet, so some selectors and the sidebar `keyMap` use
-its English `aria-label`s and button text (`Add item`, `New Bit`, `Bit title` …). A task that moves
+its English `aria-label`s and button text (`Add item`, `New Bit` …). A task that moves
 those strings into the Korean resources (Task 280 and later) updates this map in the same commit;
 an entry selector that matches nothing is warned ("no element for …"), and a step that cannot click
 stops the run with the step's text, so either shows where.
