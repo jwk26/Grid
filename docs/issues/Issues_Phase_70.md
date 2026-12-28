@@ -29,8 +29,8 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`, app lane): `git diff --chec
 ## Task 323 — A Favorite in the store: shown at once, in turn, with its toast
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 323 acceptance
+- Status: Accepted
+- Next: mi-1 in a commit of its own, then Task 324
 - Open: mi-1
 
 ### Log
@@ -53,6 +53,7 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`, app lane): `git diff --chec
 - mi-1 [Open] (medium, unlikely, older than this phase): two moves on their way can show two projects each inside the other, and code that walks up or down the parents then never ends. The tab freezes in `use-breadcrumb-chain.ts`, `buildNodeTitlePath()` (`read-helpers.ts`) and `hasLeftOfMove()` (`trash-move.ts`). These throw: `getNodeCounts()` and `getNodeCompletions()` (`completion.ts`), and through it `listPull()` (an earlier deadline on any project, an unrelated one too); `idsInside()` (a trash of one of the two); `getAgingInputs()`. The loop is in the base too, after both answers, when the first move was saved but its answer lost, until the read ends, which has no time limit. Seen in throw-away tests and by reading, not in the app — cause: no stop at a repeated id — fix: each walk stops at one, as `wayUp()` in `favorites.ts`; a stop at the pending moves alone is not enough. Its test needs the fake server's `update_node` in `supabase-store.favorites.test.ts` to read `parent_id`, where it writes the raw `p_changes` today. In a commit of its own before Task 324.
 - Review (advisory, 2026-12-28, Task 323 acceptance): approve with changes; no change to the task's code. Apply: (1) mi-1 is wider than written: `idsInside()` (a trash of one of the two), `listPull()` through `getNodeCompletions()` (an earlier deadline on any project, an unrelated one too) and `getAgingInputs()` throw, and `hasLeftOfMove()` never ends (all run in a throw-away test); the loop is also in the base, after both answers, when the first move was saved but its answer lost, until the read ends, which has no time limit, so a stop at the pending moves alone is not enough. Its test needs the fake server's `update_node` to read `parent_id`; today it writes the raw `p_changes`. (2) Checkpoint, "the wait for the read ends after 15 seconds": counted from the end of the lost request; a trash or an archive that takes a Favorite along waits too; what is unsent 30 seconds after it queued is not sent and ends with its failure toast. (3) Ledger header: Phase 71 is open, so the hold file is taken for every use of the local database. Not applied: none.
 - Decision: mi-1 is fixed in a small commit of its own before Task 324, not inside it (user, 2026-12-28).
+- Decision: Task 323 accepted (user, 2026-12-28).
 
 ### Checkpoint
 - Changed: `favorites.ts`, `use-favorites.ts` (new); `snapshot-store.ts`, `supabase-store.ts`, `datastore.ts`, `schema.ts` (`setFavorite()` takes a place, not only a number); the three toasts and their English; `state-switch.ts`; `app-toaster.tsx`; SPEC Write feel (the wait for the read, a move that is not sent) and its file table.

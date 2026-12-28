@@ -1832,7 +1832,7 @@ too large for one session (flow review, 2026-12-27).
   Grid, the Calendar and Trash; a test project made a Favorite by its menu, moved, removed; the `+` on Trash; the
   backup window opened from the account window; the theme window; the test project sent to Trash; no console error.
 
-### Task 323: [ ] A Favorite in the store: shown at once, in turn, with its toast
+### Task 323: [x] A Favorite in the store: shown at once, in turn, with its toast
 
 **Files and actions:**
 - `src/lib/utils/favorites.ts` (new, pure, with tests): from the account's Nodes the Favorites in their order, without a
