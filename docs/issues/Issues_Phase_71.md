@@ -24,8 +24,8 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`): `git diff --check` pass; `
 ## Task 330 — `update_chunk()` takes a step's place, and the store an option for it
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 330 acceptance
+- Status: Accepted
+- Next: Task 331
 - Open: none (mi-1 deferred to the Calendar phase)
 
 ### Log
@@ -72,6 +72,7 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`): `git diff --check` pass; `
 - Decision: mi-1 is deferred to the Calendar phase, with the question that it holds for the user: a date waits with its place, or the row may move between the day and its time (user, 2026-12-28).
 - Applied: the three items of the advisory review, in SCHEMA and mi-1.
 - Decision: accepted as known limits (user, 2026-12-28): two places at once with the first refused, as the store does it now (the Calendar phase still has to keep a wrong order from being saved, mi-1); a saved call that reads as failed, for a date that the step had already; a tab that is behind and shows a wrong order until its next read.
+- Decision: Task 330 accepted (user, 2026-12-28).
 
 ### Checkpoint
 - Changed: `update_chunk()` with `p_place` (migration `20261057000000_step_place.sql`), the option `place` of `updateChunk()`, `orderAfter()` in `step-place.ts`; one sentence each in the plan (Task 330) and SPEC (Write feel), two clauses in SCHEMA, and the exception for two places at once (after the advisory review).

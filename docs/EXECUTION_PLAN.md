@@ -2238,7 +2238,7 @@ database). Two tasks, no user visual judgment. 331 can be left out without touch
   deleted, a test task moved to another project and turned into a project, a test project moved, the test items sent to Trash; no console error. The
   ledger records each step's time, counts and result.
 
-### Task 330: [ ] `update_chunk()` takes a step's place, and the store an option for it
+### Task 330: [x] `update_chunk()` takes a step's place, and the store an option for it
 
 **Files and actions:**
 - A new migration: `update_chunk()` with `p_place` as its last argument by SCHEMA "A step's place with its date"; the form with three arguments is dropped
