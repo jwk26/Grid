@@ -31,5 +31,8 @@ export const blockingLayers = (): Element[] =>
     (layer) => isShown(layer) && !layer.matches(OPENS_THE_LAUNCHER),
   );
 
+/** Whether a question waits for its answer: the task window's own, or one of its step list, which know nothing of each other. */
+export const isQuestionOpen = (): boolean => document.querySelector('[role="alertdialog"][data-state="open"]') !== null;
+
 /** Whether something is being dragged, on a Grid, the Calendar, the Ideas page or in the task window. */
 export const isDragActive = (): boolean => useToastAnchorStore.getState().dragActive || isRegisteredDragActive();

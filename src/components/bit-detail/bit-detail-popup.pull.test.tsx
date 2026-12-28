@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { addDays, startOfToday } from "date-fns";
+import { addDays, format, startOfToday } from "date-fns";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toastCopy } from "@/lib/copy/feedback";
 import { markReported } from "@/lib/db/write-failure";
@@ -566,6 +566,84 @@ describe("a yes about the project's deadline", () => {
     expect(showToast).not.toHaveBeenCalled();
   });
 
+  describe("beside a step's date that moves the task too", () => {
+    const later = { p_id: TASK, p_extend_parent: true, p_changes: { deadline: at(7) } };
+    const last = () => sent().at(-1);
+    /** Two steps without a date, in a task due today, in a project due in 3 days. */
+    async function showSteps() {
+      const view = await show({ task: due(0), project: due(3) });
+      server.rows.chunks.set(OTHER, { ...server.rows.chunks.get(STEP)!, id: OTHER, title: "둘째", order: 1, time: null });
+      await elsewhere("chunks", STEP, { order: 0, time: null });
+      return view;
+    }
+    /** The step's date and time are given, and the task moves with it. */
+    async function dateStep(id: string, choice: () => Promise<void>) {
+      await click(document.querySelector(`[data-step-row="${id}"] [data-due="date"]`)!);
+      await choice();
+      await wait();
+      expect(open()[0]).toHaveTextContent("날짜가");
+      await yes();
+      await wait(250);
+    }
+    const tomorrow = () => click(screen.getByRole("menuitemradio", { name: /^내일/ }));
+    const inTwoDays = async () => {
+      await click(screen.getByRole("menuitem", { name: "달력에서 고르기…" }));
+      const day = format(at(2), "yyyy-MM-dd");
+      const cell = () => document.querySelector(`[data-day="${day}"]:not([data-outside]) button`);
+      if (cell() === null) await click([...document.querySelectorAll('[data-slot="calendar-nav"]')].at(-1)!);
+      await click(cell()!);
+    };
+    async function agree() {
+      await choose(/^일주일 뒤/);
+      const read = holdRead();
+      await yes();
+      await wait(250);
+      return read;
+    }
+    const answer = (index: number) => act(async () => server.requests[index].answer());
+
+    it("is still written once the window has closed", async () => {
+      const view = await showSteps();
+      const read = await agree();
+      await dateStep(STEP, tomorrow);
+      await leave(view);
+      await answer(0);
+      expect(server.rows.bits.get(TASK)!.deadline).toBe(at(1));
+      await read();
+      await wait(20);
+      expect(sent()).toHaveLength(2);
+      expect(last()).toMatchObject(later);
+    });
+
+    it("is still written while a second step's is unanswered", async () => {
+      const view = await showSteps();
+      const read = await agree();
+      await dateStep(STEP, tomorrow);
+      await answer(0);
+      await dateStep(OTHER, inTwoDays);
+      await leave(view);
+      await read();
+      await wait(20);
+      await answer(1);
+      await wait(20);
+      expect(last()).toMatchObject(later);
+    });
+
+    it("is not written over that same day once it was chosen anew: the step's was answered before the yes", async () => {
+      const view = await showSteps();
+      await dateStep(STEP, tomorrow);
+      await answer(0);
+      await elsewhere("bits", TASK, due(0));
+      const read = await agree();
+      await leave(view);
+      const before = sent().length;
+      server.elsewhere("bits", TASK, due(1));
+      await read();
+      await wait(20);
+      expect(sent()).toHaveLength(before);
+    });
+  });
+
   it("goes on after the window closed, and asks nobody: a toast tells it", async () => {
     const view = await askFirst();
     const read = holdRead();
@@ -631,6 +709,25 @@ describe("a yes about the project's deadline", () => {
     expect(open()).toEqual([other]);
     other.remove();
     extensionToast();
+  });
+
+  it("given up, leaves the focus to a step's question that came while a time was typed", async () => {
+    await show({ task: due(6), project: due(6, 3) });
+    await elsewhere("chunks", STEP, { time: null });
+    await click(document.querySelector(`[data-step-row="${STEP}"] [data-due="date"]`)!);
+    await click(screen.getByRole("menuitemradio", { name: /^내일/ }));
+    await wait(250);
+    await typeHour("8");
+    const task = server.elsewhere("bits", TASK, due(0));
+    server.refusal.current = { status: "rejected", result: null, changes: { bits: { upserted: [task], deleted: [] } }, rejection: { code: "deadline_exceeds_parent", table: "bits" } } as never;
+    await act(async () => server.requests[0].answer());
+    await wait(100);
+    const [step, project] = open().sort((one) => (one.textContent!.includes("초안") ? -1 : 1));
+    expect(project).toHaveTextContent("이사의 마감일도");
+    await click([...project.querySelectorAll("button")].find((one) => one.textContent === "취소")!);
+    await wait(250);
+    expect(open()).toEqual([step]);
+    expect(step).toContainElement(document.activeElement as HTMLElement);
   });
 
   it("goes before the task becomes a project", async () => {

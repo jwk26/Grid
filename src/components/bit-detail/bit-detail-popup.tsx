@@ -56,6 +56,7 @@ import { fill, pickCopy } from "@/lib/copy/resource";
 import { TASK_WINDOW_COPY } from "@/lib/copy/task-window";
 import { WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import { dropReportedFailure } from "@/lib/db/write-failure";
+import { isQuestionOpen } from "@/lib/dialog-layer";
 import { isImeComposing } from "@/lib/locale/composition";
 import { swallowSecondPress } from "@/lib/press";
 import { agree, extendsParent, isLaterThanParent, mustAsk, sameDue, type Agreement, type Due } from "@/lib/utils/deadline-question";
@@ -105,9 +106,6 @@ function nextPriority(current: Priority): Priority {
 function isDeadlineConflictError(error: unknown): error is Error & { conflictType: "child_exceeds_parent" } {
   return error instanceof Error && error.name === "DeadlineConflictError";
 }
-
-/** A step's question is the step list's own. */
-const isQuestionOpen = () => document.querySelector('[role="alertdialog"][data-state="open"]') !== null;
 
 /** `Tab` at the window's edge goes on at its other one, and comes in when the focus is on nothing. */
 function keepTabInside(event: KeyboardEvent, window: HTMLElement | null) {
@@ -297,7 +295,8 @@ export function BitDetailPopup() {
   const isAskingNow = useRef(false);
   const onAnswered = useEffectEvent(takeBack);
   useEffect(() => {
-    if (isAskingNow.current && !isAsking && isShown) onAnswered();
+    // A step's question that is still open has the keys.
+    if (isAskingNow.current && !isAsking && isShown && !isQuestionOpen()) onAnswered();
     isAskingNow.current = isAsking;
   }, [isAsking, isShown]);
 

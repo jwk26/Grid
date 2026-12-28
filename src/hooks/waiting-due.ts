@@ -8,6 +8,23 @@ export type WaitingDue = { due: Due; sent: Promise<boolean> };
 
 export const waitingDues = new Map<string, WaitingDue>();
 
+/** The deadlines that dates of its steps give a task from this tab: no newer choices of the task's own date. */
+const byStep = new Map<string, { due: Due; isAnswered: boolean }[]>();
+
+/** A step's date that moves its task too is sent; what it returns is called with the answer. */
+export function addDueByStep(taskId: string, due: Due): () => void {
+  const mine = { due, isAnswered: false };
+  byStep.set(taskId, [...(byStep.get(taskId) ?? []), mine]);
+  return () => void (mine.isAnswered = true);
+}
+
+/** From here on only what has no answer yet, or is sent later, counts: the task shows the others already. */
+export function dropAnsweredByStep(taskId: string): void {
+  byStep.set(taskId, (byStep.get(taskId) ?? []).filter(({ isAnswered }) => !isAnswered));
+}
+
+export const duesByStep = (taskId: string): Due[] => (byStep.get(taskId) ?? []).map(({ due }) => due);
+
 /** Once no date of it waits any more: whether the last one went. */
 export async function afterWaitingDue(id: string): Promise<boolean> {
   let isSent = true;

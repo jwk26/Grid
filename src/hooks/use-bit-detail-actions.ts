@@ -5,6 +5,7 @@ import { getDataStore, type ExtendParentOption, type PullOption, type ReportOpti
 import type { PullInBit, UpdateBit, UpdateNode } from "@/lib/db/schema";
 import { placeToName, readAccountAgain, storedDueOf } from "@/hooks/read-account-again";
 import { useMoveToTrash } from "@/hooks/use-move-to-trash";
+import { dropAnsweredByStep, duesByStep } from "@/hooks/waiting-due";
 import { getConnectionMonitor } from "@/lib/db/connection";
 import { WriteOfflineError } from "@/lib/db/write-errors";
 import { markReported } from "@/lib/db/write-failure";
@@ -54,13 +55,15 @@ export function useBitDetailActions() {
         reportOfflineWrite(language);
         return { error: markReported(new WriteOfflineError()) };
       }
+      dropAnsweredByStep(id);
       const [before, stored] = [await readTask(id), storedDueOf("bit", id)];
       const error = await readAccountAgain(language);
       if (error !== null) return { error };
       const task = await readTask(id);
       if (task === null) return { error: new Error("The task is gone") };
-      // One that only went back to what the server held was refused, not chosen.
-      const isRedated = [before?.bit, stored].every((due) => !due || !sameDue(due, task.bit));
+      // One that only went back to what the server held was refused, not chosen; one that a step's date moved here
+      // was not chosen either.
+      const isRedated = [before?.bit, stored, ...duesByStep(id)].every((due) => !due || !sameDue(due, task.bit));
       return { error: null, task, place: placeToName("bit", task.bit), isRedated };
     },
     [readTask],

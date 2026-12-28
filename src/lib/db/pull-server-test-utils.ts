@@ -59,6 +59,11 @@ export async function setup(options: { requestTimeoutMs?: number; offline?: () =
     changed[own].push(item);
     const project = isLate ? above : undefined;
     if (project) changed.nodes.push(put("nodes", project, { deadline: item.deadline, deadline_all_day: item.deadline_all_day }));
+    const task = own === "chunks" && args.p_extend_parent ? rows.bits.get(item.parent_id as string) : undefined;
+    if (task && task.deadline !== null && item.time !== null &&
+      isDeadlineAfter(item.time as number, item.time_all_day as boolean, task.deadline as number, task.deadline_all_day as boolean)) {
+      changed.bits.push(put("bits", task, { deadline: item.time, deadline_all_day: item.time_all_day }));
+    }
     for (const table of ["nodes", "bits", "chunks"] as const) {
       for (const { id, ...values } of args.p_pull?.[table] ?? []) {
         const there = rows[table].get(id);
