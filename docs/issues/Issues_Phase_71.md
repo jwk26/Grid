@@ -87,9 +87,9 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`): `git diff --check` pass; `
 ## Task 331 — The last functions let their first locks go before they try again
 
 ### Current state
-- Status: In Progress
-- Next: the Finish review
-- Open: mi-2 (its `update_node()` half)
+- Status: Implemented, awaiting acceptance
+- Next: Task 331 acceptance
+- Open: none (mi-2: its `update_node()` half fixed, the placement half deferred)
 
 ### Log
 - Lock list (every function's last definition after a reset, 2026-12-28; advisory locks first, then rows in the order they are taken):
@@ -99,10 +99,10 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`): `git diff --check` pass; `
   - One pass: `create_node()`, `create_bit()` (Grid, parent); `place_direct_breakdown()`, `place_staged_candidate()` (Grid; Inbox and target, Scratch, row); `internal.undo_placement()` (Nodes, Bits, row); `reorder_chunks()` (Bit); `update_node()` for a plain field (Node); `restore_account()` (Home's Grid, staging row, Nodes, Bits); `ensure_account()`, `delete_my_account()`, `cancel_account_deletion()` (Home's Grid, account; the first then writes the system Nodes and takes the Inbox's Grid); `cleanup_guests()` (account, auth user; a deadlock is caught); the backup functions (their own status or staging row).
   - `cleanup_expired_trash()` writes the account row before `lock_purge()`. The promotion locks its Chunks by `order`, not by id, which is safe, since every Chunk writer holds the Bit.
   - After `lock_bit_and_node()`, in order: `update_chunk()` its Chunk or all of the Bit's; `save_breakdown()`, `delete_breakdown()`, `stage_candidate()`, `unstage_candidate()`, `change_staged_type()` the source row; `trash_scratch()` its rows by id. Nothing more: `create_chunk()`, `delete_chunk()`, `add_breakdown()`, `save_scratch_title()`, `archive_scratch()`, `soft_delete_bit()`, `archive_bit()`, `hard_delete_bit()`.
-- mi-2 [Open; the three placement functions deferred to the next DB-lane phase (user, 2026-12-28)]: a call that waits while `restore_account()` replaces the rows can go on without its Node lock in two more places (low, by reading, not seen; a restore and two more calls must overlap) — cause: they do not look at which rows their lock statement returned:
+- mi-2 [the plain field edit of `update_node()` Fixed; the three placement functions Deferred to the next DB-lane phase (user, 2026-12-28)]: a call that waits while `restore_account()` replaces the rows can go on without its Node lock in two more places (low, by reading, not seen; a restore and two more calls must overlap) — cause: they do not look at which rows their lock statement returned:
   - `place_direct_breakdown()`, `place_staged_candidate()` and `internal.undo_placement()`: a placement can then meet an Undo into the same project in a deadlock (`40P01`), or leave a live item in a project that is trashed at that moment;
-  - a plain field edit of `update_node()`: it writes the whole row from an unlocked read, so it can undo a move.
-  Fix: proposed in the work plan.
+  - a plain field edit of `update_node()`: it wrote the whole row from an unlocked read, so it could undo a move.
+  Fix: the edit locks its row once more (`da18a749`); the placement functions have to check the ids that their lock statement returns.
 - Work plan:
   - **Migration** `20261058000000_settle_locks.sql`: `create or replace` of three functions from `pg_get_functiondef()` after a reset; no signature, owner or grant changes. Every try is one block that is rolled back by `GDSET`; three tries, then `40001`.
   - **Stage 1, `internal.lock_bit_and_node()` and `promote_bit_to_node()`** (`User looks at or decides: none`).
@@ -131,3 +131,14 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`): `git diff --check` pass; `
 - Callers of `internal.lock_bit_and_node()` and the suite that covers each, all unchanged: `create_chunk()`, `delete_chunk()` in `chunk-writes`; `update_chunk()` in `chunk-writes`, `chunk-place`; `soft_delete_bit()` in `trash-writes`; `archive_bit()` in `archive-writes`; `hard_delete_bit()` in `hard-delete-writes`; `add_breakdown()`, `save_breakdown()`, `delete_breakdown()`, `save_scratch_title()` in `breakdown-commands`; `stage_candidate()`, `unstage_candidate()` in `stage-commands`; `change_staged_type()`, `archive_scratch()`, `trash_scratch()` each in its own suite; the Inbox commands against each other in `archive-trash-concurrency`.
 - Time on the limit-sized account (500 projects, 2,500 tasks, 5,000 steps), old and new functions in turn, twice, medians in ms: a step's edit 0.6 and 0.6; a move 1.8 to 1.9 and 2.1 to 2.7; a new cell 0.8 and 1.5 to 3.2; a plain field edit 0.4 and 0.4.
 - Gate (2026-12-28): `git diff --check`, `pnpm test` 5801, `pnpm lint` 0 errors, `pnpm typecheck`, `pnpm build`, `pnpm check:edge`, `pnpm test:db` 1713 after a reset: all passed.
+- Review (Finish, `expert`, high): no Fix now; five low notes. This ledger's lines on mi-2 are corrected, and Phase 63 mi-1 closes with a pointer to mi-2; the rest is in the Checkpoint. It ran about 17,500 random calls in ten sessions beside 106 restores: no `40P01`, 139 `40001` (107 of them in `update_bit()`, not changed here), no wrong state afterwards; the old and the new `internal.pull_node_set()` agreed on 1,521 argument sets.
+
+### Checkpoint
+- Changed: `internal.lock_bit_and_node()`, `promote_bit_to_node()`, `update_node()`, and `internal.pull_node_set()` (mi-3), in `20261058000000_settle_locks.sql`; `lock-settling.db.test.ts` (37 tests); SCHEMA Locks; one row in `Issues_Deferred.md`.
+- Verified: the full gate (Log); 20 of the 37 new tests fail on the old functions; six guards taken out, each caught; the calls of `main` through REST; the times on the limit-sized account (Log).
+- Please check: nothing on screen.
+- Decided without asking: a fourth function, `internal.pull_node_set()`, is in the migration; it takes no lock and its answer is the same, and without it a move takes 131 ms on a full account — undo: none sensible. A new cell of a project that went elsewhere meanwhile ends in `40001` at once, as before but without a wait — undo: take out that check.
+- Unresolved: none open. Left, low, in the reviewers' words: "a plain field edit can still write an unlocked row", when "both lock statements find no row and a restore commits before the read right after them", "practically impossible"; "two races are proven less directly than the plan asks": the move beside a trash and a Favorite, and the move in the promotion's case, where plain SQL stands in for the real call; "no test fails if `order by n.id` is dropped from the lock statement"; "`create_node()`, `create_bit()` and `reorder_chunks()` answer `not_found` when a restore replaces the row they wait for" (older).
+- Not checked: "How production's PostgREST treats `40001`"; "the old functions under my random run".
+- Lesson: a helper written for a rare call was reused for a common one, and a move took 131 ms while every test stayed green → time a reused SQL helper on the limit-sized account before its stage closes; a set-returning list inside `= any (…)` can be worked out once per row, so put it in an inner select.
+- Review: no Fix now in the three reviews of the code; the notes are fixed or named above.
