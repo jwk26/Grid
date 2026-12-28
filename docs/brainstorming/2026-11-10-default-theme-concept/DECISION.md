@@ -781,7 +781,7 @@ board is incomplete (see the last line).
   badge, R4). No badge, deadline dot or aging on any built-in card.
 - **Zone B favorites (changes "Sidebar zone B" of
   `2026-11-10-real-use-feedback/DECISION.md`):** the system part keeps 0–3
-  slots; the Favorites part shows up to **5** Favorites, whatever the system
+  slots (always three since 2026-11-22, "Built-in Nodes in the sidebar only"); the Favorites part shows up to **5** Favorites, whatever the system
   part holds (was: 5 entries in all, system Nodes first; 4 drawn on order 25,
   5 tested and taken on order 26, user 2026-11-16). More Favorites go to
   the drawer button ("+n"). Dotted placeholders stay as decided (Favorites
@@ -835,7 +835,10 @@ board is incomplete (see the last line).
   - A Node dropped on a full Favorites part goes to its last visible slot, and
     the Favorite that was there moves to the front of the drawer; while it is
     dragged, the drawer button already shows the one pushed out (user,
-    2026-11-16; board order 25).
+    2026-11-16; board order 25). **Replaced (user, 2026-12-26): it stays where it
+    is dropped, and the lowest of the five goes to the front of the drawer**
+    (`2026-11-10-real-use-feedback` "Visual stage bundle 6"); the drawer button
+    still shows it ahead.
 - **Small windows (user, 2026-11-16; board order 26, Grid screen Default v11 /
   Ink v7):** below 1920×968 the cards change by steps (candidate ⓑ), not in
   proportion: step 1 when a cell is under 84px wide or 90px high (about
@@ -3151,7 +3154,7 @@ except the items under "In discussion" below.
 - `+` menu labels (user, 2026-11-26): the sidebar `+` menu items read 아이디어 ·
   프로젝트 · 할 일 (no 추가; English Idea · Project · Task to confirm in the
   translation phase), replacing the board's 아이디어 추가 · 프로젝트 추가 · 할 일
-  추가.
+  추가. (Confirmed 2026-12-26 against the copy table; the launcher's rows keep 추가.)
 - Idea list (Scratch Pool) "Done" group reads 완료 in Korean (user,
   2026-11-26).
 - **To discuss before `/craft-docs` (user, 2026-12-01):** the user wants the
@@ -3211,7 +3214,7 @@ except the items under "In discussion" below.
   then a theme with known contrast exceptions: keep it out of the default and
   note it in the accessibility statement, if any.
 - Sidebar zone B (user, 2026-11-16): the Favorites part shows up to **5**
-  Favorites besides the 0–3 system slots (8 entries at most, then the drawer),
+  Favorites besides the 0–3 system slots (always three since 2026-11-22; 8 entries at most, then the drawer),
   replacing "at most 5 entries in all" in `2026-11-10-real-use-feedback/DECISION.md`
   "Sidebar zone B" and R6. Main's color-theme name "GridDO" becomes "Grid".
   (Corrected by the documents-stage session, 2026-12-12: this line said "up
