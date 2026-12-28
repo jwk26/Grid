@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useLayoutEffect, useMemo, useReducer, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
+import { isFocusFree } from "@/lib/grid-stop";
 
 // The rail as one Tab stop with arrow keys (SPEC §Sidebar, Keyboard). The entries are the elements with a
 // `data-sidebar-key`, in the order of the document.
@@ -70,7 +71,10 @@ export function useRailFocus<Element extends HTMLElement>(page: string, current:
     const place = before.keys.indexOf(memory.key);
     const next = [...before.keys.slice(place + 1), ...before.keys.slice(0, Math.max(place, 0)).reverse()].find((key) => keys.includes(key));
     if (next === undefined || (memory.isFocused && before.page !== page)) return setMemory(null);
-    if (memory.isFocused) entries[keys.indexOf(next)].focus();
+    // Asked now: the page may have given the focus a place already, before the rail heard that its entry lost it.
+    const focused = document.activeElement;
+    const isLost = isFocusFree() || (focused instanceof HTMLElement && railRef.current.contains(focused) && keyOf(focused) === memory.key);
+    if (memory.isFocused && isLost) entries[keys.indexOf(next)].focus();
     else setMemory({ key: next, isFocused: false });
   }, [page, memory, changes]);
 

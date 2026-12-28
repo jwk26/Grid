@@ -147,6 +147,16 @@ describe("an entry that goes", () => {
     expect(at("f1")).toHaveFocus();
   });
 
+  it("does not take the focus back from what the page gave it to in the same moment", () => {
+    const Screen = () => <button ref={(element) => element?.focus()} type="button">Go to Home</button>;
+    const page = (isGone: boolean) => <>{isGone && <Screen />}<Rail gone={isGone ? ["add"] : []} /></>;
+    const { rerender } = render(page(false));
+    focus("add");
+    rerender(page(true));
+    expect(at("Go to Home")).toHaveFocus();
+    expect(stops()).toEqual(["f1"]);
+  });
+
   it("leaves the focus to the page when that changed with it", () => {
     const { rerender } = render(<Rail />);
     focus("add");

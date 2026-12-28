@@ -124,9 +124,9 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 ## Task 332 — The rail as one Tab stop, and no place to delete on it
 
 ### Current state
-- Status: In Progress
-- Next: Finish: the full gate, then its review
-- Open: mi-4 (Task 325)
+- Status: Implemented, awaiting acceptance
+- Next: Task 332 acceptance
+- Open: mi-3 (built, closes with the acceptance), mi-4 (Task 325), mi-5 (Task 327)
 
 ### Log
 - Work plan:
@@ -151,3 +151,16 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 - mi-3 is built: a segment counts only where it shows (`dnd-sight.ts`). mi-40 of Phase 60 is built: a built-in entry's menu closes when the page changes.
 - Stage 2 built. Each guard taken away once; one that no test held was simplified away, another got its test.
 - mi-4 [Open] (medium, older than this task): closed with `Esc`, the account window and the backup window leave the focus on nothing, where 테마 gives it back to its entry; seen with and without this task's `tabIndex` — cause: both open without a trigger that Radix knows — fix: give the focus to the entry in `onCloseAutoFocus`; Task 325, which gives the backup window's focus to 계정 anyway.
+- Review (Finish): 1 to fix now, medium (the rail took the focus from `Go to Home` as a project went away under a focused `+`) → fixed; the three cases seen right in the browser. Its own review: nothing to fix now.
+- mi-5 [Open] (medium for Task 327, low today): an entry that goes while the browser's window is in the background passes on the stop but not the focus — cause: the window's own blur makes `use-rail-focus.ts` forget that the entry has the focus — fix: ignore a blur while `document.activeElement` is still that entry and it is not disabled, with a test; Task 327, whose Favorites can go in another tab.
+- Check for a later browser test: with the focus on `+`, trash the project in another tab; `Go to Home` has the focus. jsdom passes it on the old code when `+` is only disabled.
+
+### Checkpoint
+- Changed: `use-rail-focus.ts`, `dnd-sight.ts` (new); the rail, its entries and their menu; `grid-dnd.ts`, `drop-answer.ts`, `drag-announcements.ts`, `use-dnd.ts`, `grid-runtime.tsx`; the jiggle and Grid-40 are gone; SPEC and DESIGN_TOKENS.
+- Verified: the gate without `test:db` and `check:edge`; each guard taken away once; in the browser the Tab order with the path shown, hidden and the stop below 홈, drags over the rail by mouse and touch with the requests read, by key, on the Calendar, 1024×400 and 1024×500, forced colours; Back, a held `Enter` and the menus on the production build.
+- Please check: 캠핑 dragged over the rail and let go there; `Tab`, then `↓` to 계정; 아이디어's menu left open over Back.
+- Decided without asking: the list in the header; every entry dims, 홈, `+`, 백업 and 계정 too, as SPEC says — undo: `isDragging` in `sidebar-entry.tsx`; a card let go left of the window goes back too — undo: `isOverRail()`.
+- Unresolved: mi-4, mi-5; low: "a built-in entry's menu stays open when only `?bit=` changes"; "the theme list stays between Grids and between the Calendar views, and the account window stays between Grids" (Tasks 329, 325); "the toolbar has no accessible name, and the path's buttons lie inside it"; "the rail can be left with no Tab stop when its own `.focus()` does nothing"; "'Focused' stays in the memory when an entry is drawn anew under the same key", no path found for either; past the other edges of the window the nearest cell still takes a card.
+- Not checked: "A toast labelled 열기 itself, a menu opened by key under a toast, and a page change by a link under an open menu"; "Drags of items already placed on a Calendar day, and Calendar drags by touch"; "English, reduced motion, the time picker beside the path, real touch hardware, Safari and Firefox"; mi-3 with real long titles (the path was cut by CSS).
+- Lesson: a part that passes the focus on by what it remembers takes it from whoever got it meanwhile → ask `document.activeElement` at that moment. A test for it passed on the old code, since jsdom sends a blur that the browser does not → run a new test once without its fix.
+- Review: 1 no stop left when `+` is disabled (medium, plan) → fixed. 2 a card let go left of the window (medium, plan) → fixed. 3 the focus taken from `Go to Home` (medium, fix now) → fixed. 4 the window in the background (medium for 327, note) → mi-5.
