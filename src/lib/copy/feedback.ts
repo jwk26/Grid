@@ -439,13 +439,15 @@ export function trashToastRows(language: Language) {
 // What refuses a move on a Grid (Phase 67, Task 313): the card goes back, and nothing is asked.
 interface MoveToastCopy {
   full: string;
+  fullHome: string;
   itself: string;
   deep: string;
   tall: string;
 }
 
 export const MOVE_TOAST_COPY = defineCopy<MoveToastCopy>({
-  full: { ko: "'{이름}'을(를) 옮기지 못했어요. {곳}에 빈 칸이 없어요.", en: "Couldn't move '{name}'. There are no empty cells in {place}." },
+  full: { ko: "'{이름}'을(를) 옮기지 못했어요. '{곳}'에 빈 칸이 없어요.", en: "Couldn't move '{name}'. There are no empty cells in '{place}'." },
+  fullHome: { ko: "'{이름}'을(를) 옮기지 못했어요. 홈에 빈 칸이 없어요.", en: "Couldn't move '{name}'. There are no empty cells in Home." },
   itself: { ko: "'{이름}'을(를) 옮기지 못했어요. 자기 안으로는 옮길 수 없어요.", en: "Couldn't move '{name}' into itself." },
   deep: { ko: "'{이름}'을(를) 옮기지 못했어요. 이미 가장 깊은 층이에요.", en: "Couldn't move '{name}'. Already at the deepest level." },
   /** A project in Trash or in the Archive counts, so it says only that something is inside. */
@@ -458,25 +460,27 @@ export const MOVE_TOAST_COPY = defineCopy<MoveToastCopy>({
 /** The copy table's row of each key (`copy-table.test.ts`). */
 export const MOVE_TOAST_ROWS: Readonly<Record<string, keyof MoveToastCopy>> = {
   "알림-18": "full",
+  "알림-29": "fullHome",
   "알림-19": "itself",
   "알림-20": "deep",
   "알림-21": "tall",
 };
 
-/** The toasts of a refused move in one language, by the reason (`dropAnswer`). `place`: the project's title, or Home. */
+/** The toasts of a refused move in one language, by the reason (`dropAnswer`). `place`: the project's title, `null` for Home. */
 export function moveToastRows(language: Language) {
   const copy = pickCopy(MOVE_TOAST_COPY, language);
-  const row = (key: string, text: string) => ({
+  const row = (key: string, text: string, homeText = text) => ({
     key,
     tone: "failure" as const,
-    single: (title: string, place: string) => fillName(text, title, { 곳: place, place }),
+    single: (title: string, place: string | null) =>
+      place === null ? fillName(homeText, title) : fillName(text, title, { 곳: place, place }),
   });
   return {
-    full: row("move-full", copy.full),
+    full: row("move-full", copy.full, copy.fullHome),
     itself: row("move-into-itself", copy.itself),
     deep: row("move-too-deep", copy.deep),
     tall: row("move-too-tall", copy.tall),
-  } satisfies Record<string, ToastRow<[string, string]>>;
+  } satisfies Record<string, ToastRow<[string, string | null]>>;
 }
 
 interface PromoteToastCopy {

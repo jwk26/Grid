@@ -1551,9 +1551,9 @@ answers given before it, what was chosen on the proposals, the session's three q
     **The same form elsewhere (user, 2026-12-28, on rendered pages):** the pulling window says
     "프로젝트 '**{이름}**'의 마감일이 {날짜}로 조정돼요." (할 일 for a task), "마감일보다 늦은 '**{이름}**' 외 {n}개가
     있어요.", "'**{이름}**'만 조정"; the question before a move "할 일 '{이름}'을(를) 프로젝트 '{이름}'(으)로 옮길까요?",
-    for a project 프로젝트 in place of 할 일; the toasts of a create and a move quote the project too, without
+    for a project 프로젝트 in place of 할 일; the toasts of a create, a move and a move into a full project quote the project too, without
     the kinds. 홈 has no quotes, nor has 새 할 일 or 새 프로젝트 for an empty title in an
-    edit window (the session's rule, as in the deadline question) (할일창-43 to 45, 51, 76 to 78; Grid-44 to 46; 알림-7, 17, 28).
+    edit window (the session's rule, as in the deadline question) (할일창-43 to 45, 51, 76 to 78; Grid-44 to 46; 알림-7, 17, 18, 28, 29).
   - **Steps in the pulling window** (`#/options/b5-pull-steps`): a later step stands right
     under its task, joined by a line from the task's check, inside a sub-project too.
     "마감일보다 늦은 **할 일 {n}개**, **단계 {n}개**, **하위 프로젝트 {n}개**가 있어요." For a task's own

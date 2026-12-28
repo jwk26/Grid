@@ -3080,7 +3080,7 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Create whose outcome did not settle (from Phase 61, as above; user, 2026-12-24) | 알림-16 | — (never merged: each keeps its title) |
 | Account limit of a create (from Phase 61, as above) | 상태-42 for a task, 알림-15 for a project: no number, but how to make room, since Trash counts (user, 2026-12-24) | — (until Phase 67 a repeat shows the newest name; then as the row of the rolled-back create) |
 | Offline create attempt (from Phase 61, as above) | 상태-41 | — |
-| Target Grid full (from Phase 67 in the device language; user, 2026-12-26) | 알림-18 | — (from Phase 67 a repeat shows the newest name) |
+| Target Grid full (from Phase 67 in the device language; user, 2026-12-26) | 알림-18, for Home 알림-29 | — (from Phase 67 a repeat shows the newest name) |
 | Move into descendant (from Phase 67 in the device language; user, 2026-12-26) | 알림-19 | — |
 | Move below the deepest level (from Phase 67, in the device language; until then the move is asked about and rolled back) | 알림-20; 알림-21 for a card with projects inside, whose target is not itself the deepest | — |
 | Restore succeeded (kept, `trash-group.tsx`, Node and Bit) | `Restored “{title}”.` | `Restored {count} items.` |
