@@ -2259,7 +2259,9 @@ neither. Where a step belongs is the client's rule and is not judged here.
   takes; then, when the argument is given, the Bit's Chunks in one statement ordered by id, the
   Chunk itself among them.
 - **The client.** `updateChunk()` of the `DataStore` gets the place as an option, given only with a date.
-  The date and the new order show together and are taken back together. After an unknown outcome the
+  The date and the new order show together and are taken back together, with one exception: of two places on their
+  way at once, when the first is refused its date goes back at once, its place only with the answer to the second
+  (user, 2026-12-28). After an unknown outcome the
   Chunk's own date decides, since both are one transaction, and its place too when the date is the one it had. Its first caller is the Calendar phase.
 - Tests: the argument left out, null, first, after each neighbour, already in place; a neighbour that is deleted,
   in another Bit and of another account; malformed values and the own id; with an extension of the
