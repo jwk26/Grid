@@ -26,6 +26,13 @@ Local config: `.env.local` copied from the integration worktree (values not prin
 
 Baseline gate (2026-12-28, `origin/main` `e8067a9b`, app lane): `git diff --check` pass; `pnpm test` 5762 passed (296 files); `pnpm lint` 0 errors, 3 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files). `pnpm test:db` left out: the app lane runs it only at its close (CLAUDE.md, Local Supabase).
 
+Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work plan and every other planned stop are taken as `run-task`'s `unattended.md` says; nothing is accepted, pushed or merged.
+
+| Task | Choice | Where to see it | Undo |
+|---|---|---|---|
+| 332 | [proposal] The work plan, built without the user's go-ahead | Task 332, Work plan | — |
+| 332 | [proposal] The entry that `Tab` comes back to is remembered for one visit of a page, not for the life of the tab as on a Grid | Home: `↓` to 테마, `Tab` out, `Shift+Tab` back | `use-rail-focus.ts` |
+
 ## Task 323 — A Favorite in the store: shown at once, in turn, with its toast
 
 ### Current state
@@ -112,3 +119,29 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`, app lane): `git diff --chec
 - Not checked: "The path's fold and unfold motion with a long path"; "The chip's own small window by right-click"; "Real touch hardware, Windows or Linux, Safari and Firefox".
 - Lesson: a check that read only the edges of a row passed while the text in it was broken → read each part's height and look at the picture too. A test's pressed menu key refused the browser's menu in the tests after it → send its `keyup`.
 - Review: 1 a held-back balloon stays (medium, fix now) → fixed. 2 the disc goes under the pointer (medium, fix now) → fixed. 3 a balloon takes the click under it (medium, fix now) → fixed. 4 the chip breaks beside a long path (medium, fix now) → fixed. 5 the wheel (low, note) → mi-2. 6 the hidden segment (low, note) → mi-3. 7 old passages (low, note) → fixed.
+
+## Task 332 — The rail as one Tab stop, and no place to delete on it
+
+### Current state
+- Status: In Progress
+- Next: stage 1, the drag
+- Open: mi-3 (this task)
+
+### Log
+- Work plan:
+  - **Stage 1, the drag** (`User looks at or decides: none`; seen at acceptance).
+    - Goes: the target and the `dragActiveItem` prop (`sidebar-rail.tsx`), `grid-delete-drop` (`grid-dnd.ts`), the answer `trash` (`drop-answer.ts`, `drag-announcements.ts`, `use-dnd.ts`, the end of the drag in `grid-runtime.tsx`), `overTrash` with Grid-40, whose row is marked unused as earlier ones, `builtIn` of the drag (`use-dnd.ts`, `grid-view.tsx`; the menus' own `builtIn` stays), the jiggle (`globals.css`), its selector in `parts.css`.
+    - Dim: `sidebar-entry.tsx` already reads the store's `dragActive`, which the Grid and the Calendar set and the Ideas page does not; every entry dims by it, 홈, `+`, 백업 and 계정 too. `isDim` stays for a `+` that takes nothing.
+    - No cell over the rail: `gridCollisionDetection` finds nothing while the pointer lies left of the right edge of `[data-part="sidebar"]`, outside the window too, read at each step; without a pointer (by key) as before. No droppable there: 328 adds the Favorites' own.
+    - mi-3: the Calendar's `isInSight()` moves to `src/lib/dnd-sight.ts`; a segment counts only where it shows, else what lies under the pointer takes the card.
+  - **Stage 2, the focus and the menus** (`User looks at or decides: none`; seen at acceptance).
+    - `src/hooks/use-rail-focus.ts`: the stop is the entry that has or had the focus on this visit of the page (`pathname`; forgotten when it changes), else the current place, else 홈; a context hands each entry `tabIndex` 0 or -1. `↑`/`↓` without a modifier go over the enabled entries in document order and stop at the ends; only an entry's own key counts, not one from its window (React hands those up) or from the path. The focus scrolls the rail by itself. Each entry tells the hook when it comes, goes or is disabled, since a child may draw alone (327). When the remembered entry is gone or disabled, the next in its place is the stop, else the one above, and takes the focus if that one had it; when the page changed with it, it does not.
+    - `sidebar-rail.tsx`: `role="toolbar"`, vertical, on the scrolling part; one `currentKey` for the disc and the stop.
+    - `sidebar-page-entry.tsx`: a menu remembers the page it opened on and closes when that is no longer in view, by `afterSmallLayersClose()`, since Radix gives a context menu no way to be closed from outside; the focus goes back to the entry unless something else has it.
+  - **Documents:** SPEC (Move to Trash, Sidebar with the visit, Moving a card, Breadcrumb reveal for mi-3, Grid-40, file table), DESIGN_TOKENS (jiggle, three places).
+  - **Verification:** tests first for the collision, the hook, the menu; each guard taken away once; the gate without `test:db` and `check:edge`. In the browser, with the hold file: the plan's list, by mouse, touch and key; the drop on the rail at several heights with the requests read; Back on the production build; the tab order with the path shown and hidden; 1024×500 and 1024×400.
+  - **Decided without asking:** the remembered entry lasts for one visit of a page, not for the life of the tab as on a Grid; the toolbar has no name of its own, since it is the only one of the page.
+  - **Not in it:** the wheel and the balloon (mi-2, Task 327); a new look.
+  - Learnings: dnd-kit, Radix UI, Accessibility, Testing, React Patterns.
+- Review (work plan): 2 to fix now, both medium (no stop left when `+` is disabled while the focus is elsewhere; a card let go left of the window) → in the plan. Notes → in the plan, but for these, low: a menu does not close when only `?bit=` changes under it; `ThemeToggle`, hidden while the app is light only, would be a second Tab stop; "Firefox may make a scrolling box a Tab stop of its own" (not proven).
+- Go-ahead on the work plan taken as [proposal] (unattended run, 2026-12-29).
