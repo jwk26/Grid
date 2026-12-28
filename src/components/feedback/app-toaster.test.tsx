@@ -65,7 +65,7 @@ describe("AppToaster", () => {
     expect(list).toHaveAttribute("data-y-position", "top");
     expect(list).toHaveAttribute("data-x-position", "left");
     expect(list?.style.getPropertyValue("--offset-top")).toBe("12px");
-    expect(list?.style.getPropertyValue("--offset-left")).toBe("60px");
+    expect(list?.style.getPropertyValue("--offset-left")).toBe("calc(var(--sidebar-width) + 12px)");
     expect(list).toHaveClass("toast-stack");
   });
 

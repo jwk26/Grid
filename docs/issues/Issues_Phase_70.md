@@ -104,4 +104,3 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`, app lane): `git diff --chec
 - Verified: focused tests, each guard taken away once; the 11 comparisons, 0 failed steps, the rail's places as on the board; in the browser every page at 7 windows, balloons, menus, held keys, drags, touch, forced colours, reduced motion, both languages, the leave question of the Ideas page from four entries.
 - Please check: the order and names, the lime disc, the balloons, the three sizes; the line between the zones B and C.
 - Decided without asking: 아카이브 has the board's archive box in place of the layers — undo: `icon` in `sidebar-rail.tsx`; Home no longer shrinks when pressed — undo: its class in `home-button.tsx`.
-
