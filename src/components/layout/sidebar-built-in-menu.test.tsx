@@ -9,9 +9,10 @@ import { Sidebar } from "./sidebar";
 // The built-in entries' menu, with the real menu and tooltip parts (Phase 60, Task 290).
 
 const push = vi.hoisted(() => vi.fn());
+const pathname = vi.hoisted(() => ({ current: "/" }));
 const systemNodes = vi.hoisted(() => ({ current: [] as unknown[] }));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/",
+  usePathname: () => pathname.current,
   useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push }),
 }));
@@ -27,10 +28,12 @@ const rows = () => within(screen.getByRole("menu")).getAllByRole("menuitem").map
 
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 
+let view: ReturnType<typeof render>;
 beforeEach(() => {
   systemNodes.current = [inbox, archive];
+  pathname.current = "/";
   useLocaleStore.setState({ language: "ko" });
-  render(<Sidebar />);
+  view = render(<Sidebar />);
 });
 afterEach(async () => {
   // The end of a pressed menu key, until which the browser's own menu is refused.
@@ -162,5 +165,56 @@ describe("a built-in entry's menu", () => {
     expect(await screen.findByRole("tooltip")).toBeInTheDocument();
     fireEvent.keyDown(entry(), { key: "F10", shiftKey: true });
     expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+});
+
+describe("a menu left open while the page changes", () => {
+  const openBy = {
+    key: () => {
+      entry().focus();
+      fireEvent.keyDown(entry(), { key: "F10", shiftKey: true });
+    },
+    "right-click": () => {
+      fireEvent.pointerDown(entry(), { button: 2, pointerType: "mouse" });
+      fireEvent.contextMenu(entry());
+    },
+  };
+  const go = (to: string) => {
+    pathname.current = to;
+    view.rerender(<Sidebar />);
+  };
+
+  it.each(["key", "right-click"] as const)("closes, opened by %s, opens nothing and gives the focus back", async (way) => {
+    openBy[way]();
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    go("/grid/x");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await waitFor(() => expect(entry()).toHaveFocus());
+    expect(push).not.toHaveBeenCalled();
+    // The next one stays.
+    openBy[way]();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+  });
+
+  it("leaves the focus to what has it on the new page", async () => {
+    openBy["right-click"]();
+    const field = document.body.appendChild(document.createElement("input"));
+    // As the menu goes the new page takes the focus.
+    const observer = new MutationObserver(() => void (screen.queryByRole("menu") === null && field.focus()));
+    observer.observe(document.body, { childList: true });
+    go("/grid/x");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+    expect(field).toHaveFocus();
+    observer.disconnect();
+    field.remove();
+  });
+
+  it("stays when the page does", async () => {
+    openBy.key();
+    view.rerender(<Sidebar />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+    expect(screen.getByRole("menu")).toBeInTheDocument();
   });
 });

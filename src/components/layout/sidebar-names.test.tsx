@@ -134,4 +134,24 @@ describe("the rail", () => {
     expect(document.querySelector('[data-app-role="breadcrumb-slot"]')).toHaveClass("fixed");
     expect(document.querySelector('[data-app-role="breadcrumb-slot"]')?.closest("[data-dim]")).toBeNull();
   });
+
+  it.each([
+    ["/", "home"],
+    ["/grid/some-node", "home"],
+    ["/grid/inbox", "inbox"],
+    ["/trash", "trash"],
+  ])("is one toolbar and one Tab stop, on %s at %s, whichever entries it has", (page, key) => {
+    state.pathname = page;
+    const stop = () => entries().filter((entry) => entry.tabIndex === 0 && !entry.matches(":disabled")).map((entry) => entry.dataset.sidebarKey);
+    const { rerender } = render(<Sidebar onAddClick={() => undefined} />);
+    expect(screen.getByRole("toolbar")).toHaveAttribute("aria-orientation", "vertical");
+    expect(entries().every((entry) => screen.getByRole("toolbar").contains(entry))).toBe(true);
+    expect(stop()).toEqual([key]);
+    // The `+` had the focus, then the project goes away: its button is another one, and disabled.
+    act(() => screen.getByRole("button", { name: "추가" }).focus());
+    expect(stop()).toEqual(["add"]);
+    act(() => screen.getByRole("button", { name: "추가" }).blur());
+    rerender(<Sidebar addDisabledReason="no" />);
+    expect(stop()).toEqual(["launcher"]);
+  });
 });

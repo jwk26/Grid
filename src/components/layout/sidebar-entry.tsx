@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { useId, useRef, useState, type ComponentPropsWithRef, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useRailTabIndex } from "@/hooks/use-rail-focus";
 import { isDragActive } from "@/lib/dialog-layer";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 
@@ -61,6 +62,7 @@ export function SidebarEntry({
   ref,
   ...rest
 }: SidebarEntryProps) {
+  const tabIndex = useRailTabIndex(sidebarKey, rest.disabled === true);
   const [isAsked, setIsAsked] = useState(false);
   const [offset, setOffset] = useState(BALLOON_GAP);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
@@ -104,6 +106,7 @@ export function SidebarEntry({
             data-dim={isDim || isDragging ? "" : undefined}
             data-pressed={isOpen ? "" : undefined}
             data-sidebar-key={sidebarKey}
+            tabIndex={tabIndex}
             onFocus={(event: FocusEvent<HTMLButtonElement>) => {
               onFocus?.(event);
               // Given back to a mouse's press, or by a window that the mouse closes: no balloon. Radix opens it unless this is prevented.

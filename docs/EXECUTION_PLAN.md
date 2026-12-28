@@ -1900,7 +1900,6 @@ two toasts of which one is closed. The first call from a screen is Task 327's.
   (60px) until Task 326. In a window too low for the rail it scrolls, without a scrollbar. What reaches past the rail (the path, a child of
   today's `aside`, the badges, later the label and the line of a drag) is placed so that the scrolling part does not cut it off, for
   example `position: fixed`, and the path stays after Home in the document.
-- Until Task 332 takes it away the delete target stands in the launcher's place alone; today it takes the Calendar's too.
 - `src/app/parts.css`, `globals.css`: the rail's part and its tokens, measured; the hidden themes' rail styles go with today's.
 - `src/app/dev/parts/`: the rail as a specimen, for the states that a guest cannot have.
 - `scripts/visual-compare/maps/grid.json`: its `sidebar-button` pairs by key; its steps that press `Add item` and `Trash` by name

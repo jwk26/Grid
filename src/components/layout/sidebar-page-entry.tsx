@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ItemMenuRows } from "@/components/grid/item-menu";
 import { RedrawnScreen } from "@/components/layout/redrawn-screen";
 import { SidebarEntry, type SidebarEntryProps } from "@/components/layout/sidebar-entry";
@@ -18,9 +18,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useRailPage } from "@/hooks/use-rail-focus";
 import { isMenuKey, refuseBrowserMenu, usePressedByPointer } from "@/hooks/use-menu-key";
+import { afterSmallLayersClose } from "@/components/ui/menu-part";
 import { isDialogLayerOpen } from "@/lib/dialog-layer";
-import { returnFocus } from "@/lib/grid-stop";
+import { isFocusFree, returnFocus } from "@/lib/grid-stop";
 import { holdToOpenMenu } from "@/lib/touch-hold";
 
 /**
@@ -37,15 +39,18 @@ export function SidebarPageEntry({
   onNavigate: (href: string) => void;
 }) {
   const entryRef = useRef<HTMLButtonElement>(null);
-  const [isKeyMenuOpen, setIsKeyMenuOpen] = useState(false);
-  const [isPointMenuOpen, setIsPointMenuOpen] = useState(false);
+  const page = useRailPage();
+  // Each menu by the page it was opened on, which may change under it: by a link, a toast's action or a step back.
+  const [keyMenuPage, setKeyMenuPage] = useState<string | null>(null);
+  const [pointMenuPage, setPointMenuPage] = useState<string | null>(null);
+  const openedOn = keyMenuPage ?? pointMenuPage;
   const chosen = useRef(false);
   const byPointer = usePressedByPointer();
   const open = () => {
     if (href !== null) onNavigate(href);
   };
   const openByKey = () => {
-    if (href !== null && !isDialogLayerOpen()) setIsKeyMenuOpen(true);
+    if (href !== null && !isDialogLayerOpen()) setKeyMenuPage(page);
   };
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
@@ -55,10 +60,16 @@ export function SidebarPageEntry({
     if (!event.repeat) openByKey();
   }
 
+  useEffect(() => {
+    // Radix has no way to close a context menu from outside.
+    if (openedOn !== null && openedOn !== page) afterSmallLayersClose(() => undefined);
+  }, [openedOn, page]);
+
   // Open runs once the menu has closed and the entry has the focus back, as a click on the entry does.
   function closed(event: Event) {
     event.preventDefault();
-    returnFocus(entryRef.current);
+    // A page that came meanwhile may have given it a place already.
+    if (isFocusFree()) returnFocus(entryRef.current);
     if (!chosen.current) return;
     chosen.current = false;
     open();
@@ -67,7 +78,7 @@ export function SidebarPageEntry({
   const rows = { subject: { kind: "node", builtIn: true } as const, onRun: () => void (chosen.current = true) };
 
   return (
-    <ContextMenu onOpenChange={setIsPointMenuOpen}>
+    <ContextMenu onOpenChange={(isOpen) => setPointMenuPage(isOpen ? page : null)}>
       <div className="relative flex">
         <ContextMenuTrigger
           onContextMenu={(event) => {
@@ -80,7 +91,7 @@ export function SidebarPageEntry({
           <SidebarEntry
             {...entry}
             ref={entryRef}
-            isMenuOpen={isKeyMenuOpen || isPointMenuOpen}
+            isMenuOpen={openedOn !== null}
             onClick={open}
             onKeyDown={handleKeyDown}
             onPointerDown={(event) => {
@@ -88,7 +99,7 @@ export function SidebarPageEntry({
             }}
           />
         </ContextMenuTrigger>
-        <DropdownMenu open={isKeyMenuOpen} onOpenChange={setIsKeyMenuOpen}>
+        <DropdownMenu open={keyMenuPage !== null} onOpenChange={(isOpen) => setKeyMenuPage(isOpen ? page : null)}>
           <DropdownMenuTrigger asChild>
             {/* As large as the entry, so the menu hangs from the entry and not from its icon. */}
             <span aria-hidden="true" aria-label={entry.label} className="pointer-events-none absolute inset-0" />

@@ -123,7 +123,7 @@ describe("dropAnswer into a project", () => {
 
 describe("dropAnswer for the rest", () => {
   it("never moves a built-in project", () => {
-    expect(dropAnswer({ id: "inbox", type: "node" }, cell(7, 0), FACTS)).toEqual({ kind: "none" });
+    expect(dropAnswer({ id: "inbox", type: "node" }, cell(7, 0, null), FACTS)).toEqual({ kind: "none" });
   });
 
   it("answers nothing without a target, or for a card that has gone", () => {

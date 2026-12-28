@@ -417,6 +417,8 @@ describe("Sidebar", () => {
     const entries = () => [...document.querySelectorAll<HTMLElement>("[data-sidebar-key]")];
     const icons = () => entries().map((entry) => [entry.dataset.sidebarKey, entry.innerHTML]);
     const before = icons();
+    // `gridCollisionDetection` finds the rail by this name.
+    expect(entries()[0].closest('aside[data-part="sidebar"]')).not.toBeNull();
     expect(entries().filter((entry) => entry.hasAttribute("data-dim"))).toEqual([]);
 
     act(() => useToastAnchorStore.getState().setDragActive(true));

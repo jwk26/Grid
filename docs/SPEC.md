@@ -765,8 +765,8 @@ the deadline.
 - **What shows is what the drop does.** A project or a segment of the path under the
   pointer takes the card; otherwise the cell under the card's first cell does, and when a
   project stands in that cell, the project, as in a drag by key. So a wide card that would
-  land elsewhere than the pointer says so before it is dropped (Phase 65 mi-14). No cell takes it while the pointer is over the sidebar or left of the window, where a project can go into the
-  [Favorites](#favorites-from-phase-70).
+  land elsewhere than the pointer says so before it is dropped (Phase 65 mi-14). No cell takes it while the pointer is over the sidebar or left of the window.
+  On the sidebar a project can go into the [Favorites](#favorites-from-phase-70).
 - **Over a taken cell** (user, 2026-12-25): a project that can take it shows the drop
   target and says 안으로 옮기기; a task, whose cell takes nothing, fades under hatching and
   says 할 일이 있는 칸이에요. A cell that a wide task only covers is empty, so it shows the
@@ -1098,7 +1098,7 @@ The Backup button, 백업, goes with Task 325: backup opens from the account win
 - **Keyboard.** The rail is one Tab stop, a toolbar to assistive technology: `↑` and `↓` move over
   its entries, dotted slots and the drawer's button included, and stop at its ends. The path follows Home, so when
   the rail's stop is Home it comes after the rail by `Tab`, and when the stop lies below, before it. Tab enters at the entry
-  that had the focus last on this page, otherwise at the current place, otherwise at Home. When the
+  that had the focus last on this visit of the page, otherwise at the current place, otherwise at Home. When the
   entry with the focus goes (a Favorite removed, sent away or gone in another tab), the next one in its place has it, else the one
   above; after the drawer's last row the last Favorite shown; and when the page changes with it, the page has it. `Enter` does what a click does, once for a held key.
 - **Menus.** The three built-in entries open a menu with Open alone, the Calendar too (user,
@@ -3802,6 +3802,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-opening.ts` *(Phase 60)* | Whether an answer still belongs to the dialog that asked, so a late one leaves the dialog shown by then alone (Task 289) |
 | `src/components/trash/trash-confirm.tsx`, `src/lib/copy/trash.ts` *(Phase 60)* | The confirmations of Delete permanently and Empty trash, and their copy (Task 290) |
 | `src/hooks/use-menu-key.ts` *(Phase 60)* | The keys that open an item's menu, and whether the last press was a pointer's; shared by the Grid and the sidebar's built-in entries (Task 290) |
+| `src/hooks/use-rail-focus.ts` *(Phase 70)* | The rail as one Tab stop: the stop, its arrow keys, and where the focus goes when an entry goes (Task 332) |
 | `src/hooks/use-grid-roving-focus.ts`, `src/lib/utils/grid-roving.ts`, `src/stores/grid-focus-store.ts` *(Phase 60)* | The Grid as one Tab stop: its keys and where the focus goes; the pure step over the cells; the cell remembered per page (Task 288) |
 | `src/lib/grid-stop.ts`, `src/lib/dialog-layer.ts` *(Phase 60)* | Giving the focus back to the Grid's stop, and a Node opened by `Enter`; whether a dialog layer or menu is open, read by the `Esc` order and the Grid's keys (Task 288) |
 | `src/lib/dnd-sensors.ts` *(Phase 60)* | The Grid's mouse, touch and keyboard sensors: a lifted press released in place cancels the drag and opens the menu (Task 287); a drag by key ends when the user goes on otherwise (Task 288) |

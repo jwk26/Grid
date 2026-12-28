@@ -32,6 +32,7 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 |---|---|---|---|
 | 332 | [proposal] The work plan, built without the user's go-ahead | Task 332, Work plan | — |
 | 332 | [proposal] The entry that `Tab` comes back to is remembered for one visit of a page, not for the life of the tab as on a Grid | Home: `↓` to 테마, `Tab` out, `Shift+Tab` back | `use-rail-focus.ts` |
+| 332 | [proposal] A menu left open goes with the page, and its entry gets the focus back unless the new page gave it away | 아이디어, right-click, then Back | the effect in `sidebar-page-entry.tsx` |
 
 ## Task 323 — A Favorite in the store: shown at once, in turn, with its toast
 
@@ -106,7 +107,7 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 - Decision: stage 1 accepted, with no line between the zones B and C (SPEC corrected), and with two changes: the disc of the page in view has no edge, on every entry, and a right-click on the rail opens no browser menu, the path excepted (user, 2026-12-29).
 - Stage 2: token rows and passages of DESIGN_TOKENS and SPEC; 25 scenes whose steps press the rail or show it, 0 failed steps.
 - mi-2 [Open] (low): a balloon of an entry with the keyboard's focus stays when the wheel scrolls the rail — cause: `sidebar-entry.tsx` keeps it on any scroll — fix: only on the scroll that the focus caused; Task 327, whose Favorites make the rail long enough to show it.
-- mi-3 [Open] (low, older, wider since this task): beside a path longer than the window, a segment that its end hides still takes a dropped card, about 100px at 1024 (28 before); the move is asked about first — fix: no segment where the pointer is outside the path's visible box; Task 332, which changes where a drop is found.
+- mi-3 [Open, built in Task 332] (low, older, wider since this task): beside a path longer than the window, a segment that its end hides still takes a dropped card, about 100px at 1024 (28 before); the move is asked about first — fix: no segment where the pointer is outside the path's visible box; Task 332, which changes where a drop is found.
 - Review (Finish): 1 to fix now, medium (the deadline chip broke into lines beside a long path) → fixed, measured at five windows; styling alone, so no further review. Notes: the wheel (low) → mi-2; the hidden segment (low) → mi-3; passages on the old rail (low) → corrected.
 - Decision: Task 324 accepted; mi-2 goes to Task 327 and mi-3 to Task 332 (user, 2026-12-29).
 
@@ -124,8 +125,8 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 
 ### Current state
 - Status: In Progress
-- Next: stage 2, the focus and the menus
-- Open: mi-3 (this task)
+- Next: Finish: the full gate, then its review
+- Open: mi-4 (Task 325)
 
 ### Log
 - Work plan:
@@ -146,3 +147,7 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 - Review (work plan): 2 to fix now, both medium (no stop left when `+` is disabled while the focus is elsewhere; a card let go left of the window) → in the plan. Notes → in the plan, but for these, low: a menu does not close when only `?bit=` changes under it; `ThemeToggle`, hidden while the app is light only, would be a second Tab stop; "Firefox may make a scrolling box a Tab stop of its own" (not proven).
 - Go-ahead on the work plan taken as [proposal] (unattended run, 2026-12-29).
 - Stage 1 built. In the browser, before: a card let go over the rail went to the first column or, on the red X, to Trash; now it goes back at five heights with nothing sent, and all ten entries dim.
+- Review (stage 1): nothing to fix now. Notes, all low: a test that no longer reached the built-in guard, the rail's name that no test held, a sentence of SPEC → fixed; left, older: past the right, top or bottom edge of the window the nearest cell still takes a card.
+- mi-3 is built: a segment counts only where it shows (`dnd-sight.ts`). mi-40 of Phase 60 is built: a built-in entry's menu closes when the page changes.
+- Stage 2 built. Each guard taken away once; one that no test held was simplified away, another got its test.
+- mi-4 [Open] (medium, older than this task): closed with `Esc`, the account window and the backup window leave the focus on nothing, where 테마 gives it back to its entry; seen with and without this task's `tabIndex` — cause: both open without a trigger that Radix knows — fix: give the focus to the entry in `onCloseAutoFocus`; Task 325, which gives the backup window's focus to 계정 anyway.
