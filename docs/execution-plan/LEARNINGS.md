@@ -78,6 +78,12 @@
 
 **`&&=` makes the React Compiler skip a component without a word.** → write the assignment out. *(Phase 67, Task 314)*
 
+**A rule about who holds the focus, changed for one layer, breaks another.** The task window's rule shut out the launcher; a fix that gave the focus back after a refused date took it from the title being typed in the same row → after each change open every layer over the window by key, and let the late answer come while the user types in the nearest field, not only a far one. *(Phase 68, Tasks 315 and 316)*
+
+**By touch the release comes before the focus change and the click.** A tap was lost, or a replaced time sent, as what it was made on folded first → test a tap in that order, not as a mouse press with another name. *(Phase 68, Task 315)*
+
+**A rule that counts "any open layer" counts the asker's own small window.** → test it with that one open. *(Phase 68, Task 317)*
+
 ---
 
 ## Radix UI
@@ -98,7 +104,7 @@
 
 **A small window that reports as it closes does so after the press that closed it.** The time was reported after 만들기 or `×` had already acted, so two questions stood on each other → try every way out of a window with its small window open. *(Phase 65, Task 304)*
 
-**A question that opens while the last one still fades out gets no focus from Radix.** The next key went to what lies behind → give it the focus on each opening, and open it twice within 0.2 seconds. *(Phase 65, Task 304)*
+**A question that opens while the last one still fades out gets no focus from Radix.** The next key went to what lies behind → give it the focus on each opening, and open it twice within 0.2 seconds. *(Phase 65, Task 304)* Given in an effect, it was lost to a Radix dialog under it, which a small window still fading out hid → give it in `onOpenAutoFocus`, and try it with a slow press and with no small window open. *(Phase 68, Task 318)*
 
 ---
 
@@ -228,7 +234,7 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **jsdom never matches `:focus-visible`.** A keyboard-focus test needs a stubbed `matches`, and its negative tests pass with no implementation at all. Check the browser heuristic (Tab, mouse, drop, click) in the mounted app before claiming focus-visible behavior. *(Phase 35, Task 179A)*
 
-**Mutation-check each guard a test claims to cover.** Tests written after the code passed while three of six drag guards had no test that failed without them; remove each guard alone and watch a test fail. When a scripted mutation reports a survivor, apply it by hand once (the script missed a multi-line replace). *(Phase 51, Tasks 253 and 254)* A test that an answer waits for a read passed with the await removed, because the fake read answered at once; give such a read a deferred answer before mutation-checking the await. *(Phase 58, Task 284)* A test that a drop writes nothing passed on drop data that no target has, and tests with a fake `@dnd-kit/core` that still named the old rule would have passed with it back: a "nothing happens" test is broken once too, and a fake names only what the code uses. *(Phase 67, Tasks 313 and 309)*
+**Mutation-check each guard a test claims to cover.** Tests written after the code passed while three of six drag guards had no test that failed without them; remove each guard alone and watch a test fail. When a scripted mutation reports a survivor, apply it by hand once (the script missed a multi-line replace). *(Phase 51, Tasks 253 and 254)* A test that an answer waits for a read passed with the await removed, because the fake read answered at once; give such a read a deferred answer before mutation-checking the await. *(Phase 58, Task 284)* A test that a drop writes nothing passed on drop data that no target has, and tests with a fake `@dnd-kit/core` that still named the old rule would have passed with it back: a "nothing happens" test is broken once too, and a fake names only what the code uses. *(Phase 67, Tasks 313 and 309)* A guard that the author and a review had both read as working never ran, since a library stopped the event: do it before the Finish review. A script that takes guards away restores the file from a copy, since a second replace broke the code beside it. *(Phase 68, Tasks 321 and 316)*
 
 **Count calls after enough ticks, and check a toggle before reading its class.** A count taken after one `Promise.resolve()` passes when the call has not happened yet; flush about ten ticks. A class-name check for a toggle (`bg-accent`) matched the hover variant in every state. *(Phase 51, Task 254)*
 
@@ -249,7 +255,7 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **A test run can say every test passed and still fail.** An error thrown outside a test leaves the count green and the exit code 1 → judge a run by its exit code, not by its last lines. *(Phase 60, Task 289)*
 
-**A test that passes alone in milliseconds can pass its time limit when shards, typecheck and lint run together.** Five did in Phase 60: a slow expression over the whole of `globals.css`, a `waitFor` of 1 second, a line read before the answer came, a Grid of 162 cells drawn several times, and the first drawing of a file → find what is slow or early before raising a limit, and give a file that draws the whole Grid 20 seconds. *(Phase 60, mi-5, mi-7, mi-13, mi-19, mi-31)*
+**A test that passes alone in milliseconds can pass its time limit when shards, typecheck and lint run together.** Five did in Phase 60: a slow expression over the whole of `globals.css`, a `waitFor` of 1 second, a line read before the answer came, a Grid of 162 cells drawn several times, and the first drawing of a file → find what is slow or early before raising a limit, and give a file that draws the whole Grid 20 seconds. *(Phase 60, mi-5, mi-7, mi-13, mi-19, mi-31)* The whole suite started as three parts at once failed the same way → run it once, whole. *(Phase 68, Task 334)*
 
 **A seed that writes the new state itself hides whether the rule under test works.** Once the fixture hid the built-in Nodes, a green check no longer showed that `ensure_account()` hides them → make the old state with the old function, apply only the new migration (`supabase migration up`, no reset), then check. *(Phase 62, Task 296)*
 
@@ -264,6 +270,8 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **A hand-made test scene holds the values its author thought of.** Every row of one carried a deadline, so a rule that broke on a row without one passed 131 tests → write the rule a second time, apart from the SQL, and compare the two on made-up trees that also hold the empty values. *(Phase 66, Task 307)* Made-up trees that agreed with the rule had never reached one of its cases → count how often they meet each state that the task is about, start some of them with it, and make them the same in every run, so that a failure is not chance. *(Phase 69, Tasks 319 and 320)*
 
 **A test that measures seconds fails beside other heavy work.** → compare with a plain write of the same rows in the same run and limit the ratio, and do not run the database suite beside `pnpm test` or a build. *(Phase 66, Task 307)*
+
+**A rewritten test file drops the guards that only the old one held.** → list what the old tests hold before replacing them, and take each guard away once. *(Phase 68, Task 317)*
 
 ---
 
