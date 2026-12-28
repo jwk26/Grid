@@ -1,6 +1,6 @@
 # Flow-Trace Review: Phases 70–71 (Visual Stage Bundle 6)
 
-**Reviewed:** 2026-12-27 (pass 1), 2026-12-27 (pass 2, the repairs); `expert`, independent of the plan author
+**Reviewed:** 2026-12-27 (pass 1), 2026-12-27 (pass 2, the repairs), 2026-12-28 (pass 3, after Phase 68 closed); `expert`, independent of the plan author
 
 **Inputs:**
 - `docs/EXECUTION_PLAN.md` working tree (Tasks 323–333; Readiness, Dependency Graph, Phase Index, Register, Next Numbers)
@@ -10,7 +10,7 @@
 
 **Decision prerequisites:** none open. The two questions of section 5 were answered as recommended, and as SPEC says, after pass 2 (user, 2026-12-27).
 
-**Verdict: PASS WITH NOTES.** No Gap is left (pass 1: 3 Gaps, 15 Weak rows; pass 2: 4 Weak rows). The author wrote the points N1 to N7 of section 4 into the plan and the documents after pass 2; those last repairs had no pass of their own and are reviewed before the plan is merged (execution plan, "Before this plan is merged", step 5; user, 2026-12-27). By reading only: no test, app, database or browser was run.
+**Verdict: PASS WITH NOTES.** No Gap is left (pass 1: 3 Gaps, 15 Weak rows; pass 2: 4 Weak rows). The author wrote the points N1 to N7 of section 4 into the plan and the documents after pass 2; pass 3 (section 7) reviewed them, with every flow that Phase 68 or the matching with it touched: no Gap, 2 Weak rows: one repaired, the other left with a task that the user took out. By reading only: no test, app, database or browser was run.
 
 ## 1. Facts checked
 
@@ -159,7 +159,31 @@ Both answers are in DECISION "Visual stage bundle 6", "Answers on the plan", and
 - **§5.2 checks:** every check of the rows "Phase 70" and "Phase 71" is named by a task.
 - **Deferred rows:** every row that the map gives to 70 and 71 has a task; Phase 67 mi-13 has one too.
 - **Copy:** every named row exists. 사이드바-4, 5 and 33 to 38 have no 확정 and are set at their stages.
-- **Numbers:** next are Phase 72 and Task 334.
+- **Numbers:** next are Phase 72 and Task 335 (Phase 68 took 334).
 - **Flow ownership:** PASS.
-- **Implementation readiness:** N1 to N7 are written in and the two questions answered; READY once "Before this plan is merged" is done after Phase 68 closes.
+- **Implementation readiness:** N1 to N7 are written in and the two questions answered; READY since pass 3, after Phase 68 closed.
 - **Not checked:** the locks under real concurrency, PostgREST after the signature change, the author's two measurements on the board, and anything on screen.
+
+## 7. Pass 3 (2026-12-28, the plan matched with Phase 68 as it closed)
+
+Read against the merge of `main` at `72757f53`: the diff of `src/` and `supabase/` since `8dffc3b4`, the repairs N1 to N7,
+a task then proposed for Phase 68 mi-11 (a slow read of the account, `snapshot-store.ts`) and the removal of the planned Next.js checks (user, 2026-12-28). **PASS WITH NOTES, no Gap.** The repairs below
+were written in by the author after the pass and had none of their own.
+
+- **Rows traced again:** 1–3, 6, 7, 10–18, 21, 25, 28–31, 37–39, 41–43, 45–47 and 53 are Owned, so the four Weak rows of pass 2 (3, 15, 21, 53) are closed; 40 stays Deferred.
+- **Row 24** (Edit from a Favorite) was Weak, by F1. Repaired.
+- **Row 54, new** (a slow read of the account) was Weak, by F2 to F4. The task is taken out of the plan after the pass (user, 2026-12-28): the case is rare and a toast
+  tells it, so it is not worth an exception to a Blocking rule. mi-11 stays in `Issues_Deferred.md` until it is met in real use, and F2 to F4, L3 and L4 go with the task.
+- **Row 55, new** (a time typed beside the path, then a layer of the rail; Phase 70 shared rules): Owned.
+- **N1 to N7** hold, but for one record (L1).
+
+| Item | Severity | Finding | Repair |
+|---|---|---|---|
+| F1 | Medium | An edit opened from a Favorite would give the focus to the project's card or cell (`create-dialogs.tsx`, `giveBack`), where SPEC gives it to the Favorite | Task 333: the file, the rule and both cases in its verification; register `create-owner` |
+| F2 to F4 | Medium, F4 low to medium | About the task for mi-11: a browser check that could pass without the fix; a Blocking rule (PLANNING_STANDARD §6, Snapshot discipline) that it broke; older rows that the read could bring back | The task is out; the rule and SPEC Decision 19 stay as they were |
+| L1, L2, L6, L7 | Low | 사이드바-33 named Task 327; 324 missing in the typed-time rule; the verdict of a place whose named step is gone; two map rows for mi-11 | Written in |
+| L5 | Low | Two links in the archives of Phases 57 and 60 point to the removed Phase 59 section | Left: past records stay as they are (user, 2026-12-28) |
+| L8, L9 | Low | "Before this plan is merged" and this file's numbers | Removed; updated |
+
+**Not checked:** anything on screen, the locks under real concurrency, the board, and rows whose code did not change since pass 2. How the path looks
+beside a rail that has been scrolled is seen at Task 324's stage.

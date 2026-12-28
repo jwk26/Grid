@@ -51,12 +51,11 @@ Execution plan mode: scaled
 > under the backup [PROMOTION_MAP](brainstorming/2026-11-01-account-backup/PROMOTION_MAP.md).
 > Phase 52 closed on 2026-11-07 and Phase 53 on 2026-11-09; 54 waits for
 > 53. See [Account Backup — Phases 52–54](#account-backup--phases-5254).
-> **Visual stage (2026-12-14):** bundle 1 is Phases 57–58 (Tasks 277–284;
-> Phase 59 with Task 276 only for an applying high or critical Next.js
-> advisory), from the visual stage
+> **Visual stage (2026-12-14):** bundle 1 is Phases 57–58 (Tasks 277–284),
+> from the visual stage
 > [promotion map](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md),
 > which plans the rest of the stage one bundle at a time. Phase 58 closed on
-> 2026-12-19 and Phase 57 on 2026-12-20; Phase 59 was not created. See
+> 2026-12-19 and Phase 57 on 2026-12-20. See
 > [Visual Stage Bundle 1 — Phases 57–58](#visual-stage-bundle-1--phases-5758).
 > Bundle 2 (2026-12-21) is Phase 60 (Tasks 285–290, app lane, no DB phase
 > beside it): menus and the Grid keyboard, closed on 2026-12-23. See
@@ -81,8 +80,8 @@ Execution plan mode: scaled
 > [Trash and Archive Side Line — Phase 69](#trash-and-archive-side-line--phase-69).
 > Bundle 6 (2026-12-27) is Phases 70 (Tasks 323–329, 332 and 333, app lane: the sidebar, the Favorites and
 > the theme window) and 71 (Tasks 330–331, db lane: a step's place with its date, the last lock
-> passes), side by side, both after Phase 68; planned while 68 is open, an exception (user), and
-> merged only once it has closed. See
+> passes), side by side, both after Phase 68; planned while 68 was open, an exception (user), and
+> matched with it once it had closed (2026-12-28). See
 > [Visual Stage Bundle 6 — Phases 70–71](#visual-stage-bundle-6--phases-7071).
 > **Phase 41 hotfix (2026-10-15):** Scratch Trash and post-Phase-34 Inbox
 > corrections, Tasks 209–212, from
@@ -203,7 +202,7 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Visual stage bundle 4 | `COMPLETED` (2026-12-25) | Phase 63 (Tasks 298–299, db lane) and Phase 64 (Tasks 300–302 and 306, app lane) ran side by side, both closed and archived (2026-12-24); Phase 65 (Tasks 303–305, app lane), which waited for both, closed and archived (2026-12-25). Bundle 5 follows. |
 | Visual stage bundle 5 | `COMPLETED` (2026-12-28) | Phase 66 (Tasks 307–308, db lane) and Phase 67 (Tasks 309–314, app lane) ran side by side, both closed and archived (2026-12-26); Phase 68 (Tasks 315–318, 321, 322 and 334, app lane), which waited for both, closed and archived (2026-12-28). Bundle 6 follows. |
 | Trash and Archive side line | `COMPLETED` (2026-12-27) | Phase 69 (Tasks 319–320, db lane), beside Phase 68, closed and archived (2026-12-27). |
-| Visual stage bundle 6 | Planned (2026-12-27) | Phase 70 (Tasks 323–329, 332 and 333, app lane) and Phase 71 (Tasks 330–331, db lane) run side by side; both wait for Phase 68, and the plan is matched again with it before it is merged ("Before this plan is merged"). |
+| Visual stage bundle 6 | Planned (2026-12-27; matched with Phase 68 as it closed, 2026-12-28) | Phase 70 (Tasks 323–329, 332 and 333, app lane) and Phase 71 (Tasks 330–331, db lane) run side by side. Phase 68, for which both waited, is closed. |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
 | Data foundations | `COMPLETED` | Tasks 101–105A and authoritative command Tasks 120–126 are accepted and recorded in their phase archives. |
@@ -294,7 +293,6 @@ Real-use basket (app lane) and DB side line (db lane), side by side:
 Visual stage bundle 1, side by side:
   277→278→279→280→281→282  Phase 57 (app lane; completed 2026-12-20)
   283→284  Phase 58 (db lane; completed 2026-12-19)
-  276  Phase 59 (not created; only for a later applying high or critical Next.js advisory)
 
 Visual stage bundle 2 (app lane):
   285→286→287→288→289→290  Phase 60 (completed 2026-12-23)
@@ -365,7 +363,6 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 56 | db | Completed | [Favorites storage, restore list by date; first close without the manual dump](execution-plan/archive/phase-56.md) | 274–275 (273 removed) | Accepted and archived (2026-12-13); one migration and the function at the close, the first without the manual dump (ledger, Close); Phase 53 mi-3 closed; mi-1 and mi-2 carried in `Issues_Deferred.md`. |
 | Phase 57 | app | Completed | [Visual stage bundle 1: tokens, parts catalog, Korean groundwork, comparison tool](execution-plan/archive/phase-57.md) | 277–282 | Accepted and archived (2026-12-20); no migration; mi-3 and mi-6 closed; mi-1, mi-2, mi-4, mi-5, mi-7, mi-8 (a), mi-9 and mi-10 deferred. Trials #8, #11, #3, #10 and #1 judged in the ledger's Close. |
 | Phase 58 | db | Completed | [The Change staged type command](execution-plan/archive/phase-58.md) | 283–284 | Accepted on the phase digest and archived (2026-12-19); one migration on production at the close; MI-1 and MI-2 closed; nothing deferred. Trial #8 data for Phase 57's close in the ledger. |
-| Phase 59 | app | Only if needed | [Next.js security release](#phase-59--nextjs-security-release-only-if-needed) | 276 | Not created: the advisory read at `/run-phase 57` (2026-12-18) did not apply (Phase 57 ledger header); it exists only for a later applying high or critical advisory. |
 | Phase 60 | app | Completed | [Visual stage bundle 2: menus, the Grid keyboard, Move to Trash with Undo, edit mode retired](execution-plan/archive/phase-60.md) | 285–290 | Accepted and archived (2026-12-23); no migration; ISSUE-19-01, Phase 51 mi-1, Phase 57 mi-5 and mi-10 closed; mi-1 to mi-3, mi-6, mi-9, mi-14, mi-16 to mi-18, mi-24, mi-26, mi-29, mi-32 to mi-35 and mi-37 to mi-41 carried in `Issues_Deferred.md`. Trial #8 adopted (user, 2026-12-23); #13 and #14 in the ledger's Close. |
 | Phase 61 | app | Completed | [Visual stage bundle 3: the launcher, quick add, create toasts, the deepest-level notice](execution-plan/archive/phase-61.md) | 291–295 | Accepted and archived (2026-12-24); no migration; Phase 60 mi-17 and mi-37 closed, mi-14 but for the idea window, mi-29 for the `+`; mi-5, mi-6 and mi-8 to mi-14 carried in `Issues_Deferred.md`. |
 | Phase 62 | db | Completed | [Built-in Nodes off the Grid, and the pre-restore skip](execution-plan/archive/phase-62.md) | 296–297 | Accepted and archived (2026-12-24); two migrations and the backup function on production at the close; MI-1 closed; mi-1 to mi-3 carried in `Issues_Deferred.md`. |
@@ -376,8 +373,8 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 67 | app | Completed | [Visual stage bundle 5: the cards](execution-plan/archive/phase-67.md) | 309–314 | Accepted and archived (2026-12-26); no migration; ISSUE-20-02, Phase 55 mi-4 and mi-7, Phase 57 mi-7, Phase 60 mi-6, mi-9 and mi-18, Phase 61 mi-11 and Phase 65 mi-5 to mi-7, mi-9 to mi-11 and mi-14 closed; mi-1 (tasks and steps), mi-3 to mi-5, mi-13, mi-18, mi-20 and mi-21 carried in `Issues_Deferred.md`. |
 | Phase 68 | app | Completed | [Visual stage bundle 5: the task window and the pulling window](execution-plan/archive/phase-68.md) | 315–318, 321, 322, 334 | Accepted and archived (2026-12-28); no migration; Phase 60 mi-33 and mi-39, Phase 64 mi-7 and mi-8, Phase 65 mi-1 and mi-4, Phase 66 mi-3 and Phase 67 mi-21 closed, Phase 57 mi-4 and mi-9, Phase 60 mi-24 and Phase 67 mi-18 and mi-20 for this window and the path; MI-1, MI-5, mi-11 and the place of a step dated on the Calendar (mi-2) carried in `Issues_Deferred.md`. |
 | Phase 69 | db | Completed | [What Trash and the Archive keep](execution-plan/archive/phase-69.md) | 319–320 | Accepted and archived (2026-12-27); four migrations on production at the close; Phase 63 mi-1 for `internal.lock_tree()` and `internal.lock_purge()`; mi-1, mi-2, mi-3, mi-5 and mi-6 carried in `Issues_Deferred.md`. |
-| Phase 70 | app | Planned | [Visual stage bundle 6: the sidebar, the Favorites and the theme window](#phase-70--sidebar-favorites-and-the-theme-window) | 323–329, 332, 333 | Waits for Phase 68; runs beside Phase 71. No migration. |
-| Phase 71 | db | Planned | [Visual stage bundle 6: a step's place with its date, and the last lock passes](#phase-71--a-steps-place-with-its-date-and-the-last-lock-passes) | 330–331 | Waits for Phase 68; runs beside Phase 70. Two migrations. |
+| Phase 70 | app | Planned | [Visual stage bundle 6: the sidebar, the Favorites and the theme window](#phase-70--sidebar-favorites-and-the-theme-window) | 323–329, 332, 333 | Waits for Phase 68 (closed 2026-12-28); runs beside Phase 71. No migration. |
+| Phase 71 | db | Planned | [Visual stage bundle 6: a step's place with its date, and the last lock passes](#phase-71--a-steps-place-with-its-date-and-the-last-lock-passes) | 330–331 | Waits for Phase 68 (closed 2026-12-28); runs beside Phase 70. Two migrations. |
 
 ## Theme Realization Task Sets
 
@@ -1133,7 +1130,6 @@ covers both phases.
 |---|---|---|
 | 57 | app | None (Phases 55 and 56 are closed). Runs beside Phase 58 |
 | 58 | db | None. Runs beside Phase 57 |
-| 59 (only if needed) | app | None. Exists only for an applying high or critical Next.js security advisory; it starts even while Phase 57 is open and merges first (a security exception), and Phase 57 then takes `main` |
 
 The two phases share `src/lib/db/` only through Phase 58 (Phase 57 reads it)
 and the development state switch (Phase 57's language switch in
@@ -1143,8 +1139,7 @@ Register lists them. The phase that merges second
 takes `main`, runs `pnpm install`, fixes what the other side's change asks of
 its own files and runs its full gate again (Shared-File Register,
 `cross-lane`). Both phases starting on one day share the local Supabase: the
-app-lane start leaves out the DB gates (trial #11 below). Phase 59, if it
-exists, follows the same rule for its `pnpm test:db` while Phase 58 is open.
+app-lane start leaves out the DB gates (trial #11 below).
 Phase 57 prepares windows on local Supabase for its user stages. Since the
 two ledgers live in different worktrees, a hold file on the machine
 (`/tmp/griddo-local-supabase.hold`, outside Git) carries the signal: Phase 57
@@ -1235,47 +1230,6 @@ The Change staged type command Tasks 283–284 are accepted on the phase digest
 settled snapshot refetch, never resent. The migration reaches production at
 the close (ledger, Close). Nothing deferred.
 
-## Phase 59 — Next.js security release (only if needed)
-
-App lane, branch `phase-59/nextjs-security`. It exists only if the Next.js
-security advisory that `/run-phase 57` reads (or one that comes later)
-applies to this app **and** is high or critical (real-use DECISION "After
-Phases 55 and 56", replaced 2026-12-14). An advisory applies when it reaches
-App Router or React Server Components request handling or a dynamic render
-path (`/grid/[nodeId]` is dynamic, so on Vercel Next.js handles its
-requests). One about middleware, image optimization or server actions is
-judged by its own preconditions, not by its kind (user, 2026-12-24; LEARNINGS,
-Workflow / Process). Otherwise this phase is not created, the number stays unused, and
-"Next.js to the latest patch of the time" waits for the checks before the
-link (PROMOTION_MAP §3.15). Waits for: none. It starts even while Phase 57 is
-open, merges first, and Phase 57 then takes `main` (lanes paragraph above);
-its `pnpm test:db` follows trial #11 while Phase 58 is open.
-
-### Task 276: [ ] Next.js security release
-
-**Files and actions:**
-- `package.json`, `pnpm-lock.yaml`: `next` and `eslint-config-next` (pinned
-  together, 16.5.1 today) to the fixed release; fix only what the upgrade
-  breaks. The ledger keeps the advisory reading (applies, severity, why).
-
-**Dependencies:** none.
-
-**Authority:** real-use DECISION "After Phases 55 and 56" (the Next.js
-paragraph, replaced 2026-12-14).
-
-**Observable acceptance:** `pnpm list next` shows the fixed release; the
-production build lists the same routes, static and dynamic, as before; Home,
-a Grid, the Calendar and a Bit popup load with no console error, locally and
-in production after the merge.
-
-**Verification:** the full gate (`pnpm test:db` and `pnpm check:edge`
-included, under trial #11 if Phase 58 is open); the build's route list
-compared with the previous build; the agent's isolated-browser check of the
-four pages; the production check after the merge, recorded by the merging
-session.
-
-**Commit message:** `chore(deps): move Next.js to the fixed security release`.
-
 ## Visual Stage Bundle 2 — Phase 60
 
 Authority: the visual stage
@@ -1309,7 +1263,6 @@ Flow review: [Phase 60 flow review](reviews/phase-60-flow-review.md).
 | Phase | Lane | Waits for |
 |---|---|---|
 | 60 | app | None (Phases 57 and 58 are closed). No DB-lane phase runs beside it (user, 2026-12-21) |
-| 59 (only if needed) | app | As written in its section: it exists only for an applying high or critical Next.js advisory, starts even while Phase 60 is open and merges first; Phase 60 then takes `main` |
 
 Phase 60 changes no file under `supabase/`. The next DB-lane phase (the
 built-in Nodes off the Grid and the duplicate pre-restore save skipped) is
@@ -1459,7 +1412,6 @@ covers both phases.
 |---|---|---|
 | 61 | app | None (Phase 60 is closed). Runs beside Phase 62 |
 | 62 | db | None (Phase 60, which it needs, is closed). Runs beside Phase 61 |
-| 59 (only if needed) | app | As written in its section: it exists only for an applying high or critical Next.js advisory, starts even while these are open and merges first; the open phases then take `main` |
 
 - **Shared files** (Shared-File Writer Register): `src/components/layout/sidebar.tsx`
   and its test (Task 292 the launcher button, Task 296 the built-in entries). The
@@ -1553,7 +1505,6 @@ same scope, split so that part of the app work runs beside the DB phase.
 | 63 | db | None. Closed (2026-12-24) |
 | 64 | app | None. Closed (2026-12-24) |
 | 65 | app | Phases 63 and 64, both closed and merged: it calls the store's new options (63) and uses the icons, the refusal line and the question before text is lost (64). Closed (2026-12-25) |
-| 59 (only if needed) | app | As written in its section: it exists only for an applying high or critical Next.js advisory, starts even while these are open and merges first; the open phases then take `main` |
 
 - **Shared files of 63 and 64:** none in `src/` or `supabase/`; `docs/` only. The
   phase that merges second takes `main`, runs `pnpm install` and runs its full gate
@@ -1575,7 +1526,6 @@ same scope, split so that part of the app work runs beside the DB phase.
     file: who finds it taken waits, and tells the user when it is older than 30 minutes,
     or, when its line says that a window waits for the user, than 12 hours (user,
     2026-12-24). It is taken for one use and let go right after it.
-  - Phase 59, if it is ever open beside them, follows the same rule.
 - **An unattended run** (`/run-task`, `unattended.md`) of Phase 64 starts only once
   Phase 63 is closed, since that phase resets the shared database.
 - **Proposals for what the board lacks** (PLANNING_STANDARD §5.4) were drawn in the
@@ -1665,7 +1615,6 @@ too large for one phase.
 | 66 | db | None. Runs beside Phase 67. Closed (2026-12-26) |
 | 67 | app | None. Runs beside Phase 66. Closed (2026-12-26) |
 | 68 | app | Phases 66 and 67, both closed and merged: it calls the store's new options (66) and uses the deadline marks, the tooltip of a cut title and the Grid's new cards behind the window (67). Closed (2026-12-28) |
-| 59 (only if needed) | app | As written in its section: it exists only for an applying high or critical Next.js advisory, starts even while these are open and merges first; the open phases then take `main` |
 
 - **Shared files of 66 and 67:** none in `src/` or `supabase/`; `docs/` only. Phase 66 owns
   `src/lib/db/` and Phase 67 never edits it. The phase that merges second takes `main`, runs
@@ -1812,47 +1761,15 @@ CLAUDE.md Architecture Rules 1, 2, 4, 6, 7, 8, 9 and 10 and §Workflow; SPEC
 
 Flow review: [Phases 70–71 flow review](reviews/phase-70-71-flow-review.md).
 
-Planned while Phase 68 is open, an exception to "one bundle at a time" (user, 2026-12-27).
-
-### Before this plan is merged
-
-The plan stays on `docs/visual-stage-bundle-6`, made from `phase-68/task-window` at `8dffc3b4` with
-`origin/main` at `f52caa52` merged in. It is merged, and code is written, only once Phase 68 has closed
-(user, 2026-12-27). A session then does this first, and shows the user what changed before the pull
-request:
-
-1. **Take `main`** into the branch, with Phase 68 as it closed. Conflicts are expected in this plan
-   (Readiness Summary, Dependency Graph, Phase Index, register, Next Numbers), `Issues_Deferred.md`, the map
-   (§6, §9), SPEC, DESIGN_TOKENS and `ko-copy.tsv`.
-2. **Numbers.** Task numbers from 323 and the copy rows of this plan (사이드바-32 to 사이드바-38, 알림-25 to
-   알림-27) are taken by Phase 68 or not: where they are, this plan's move on, in every document at once
-   (알림-24 had been taken once already).
-3. **Read again against the merged code** what this plan says of files that Phase 68 changed after
-   `8dffc3b4`, Tasks 317 and 318 and the close included. The list is `git diff --name-only 8dffc3b4..main` against the
-   files of every task below; known so far: `breadcrumbs.tsx` and `breadcrumb-deadline.tsx`
-   (their place beside the rail, their small windows and an open question when the page changes),
-   `src/lib/launcher-open.ts`, `src/lib/dialog-layer.ts`, `create-dialogs.tsx` and `use-edit-item.ts` (the
-   edit window opened from a Favorite), `use-node-actions.ts`, `supabase-store.ts`, `datastore.ts`, `write-errors.ts`,
-   `write-failure.ts` and its toast, `src/lib/copy/feedback.ts`, `bit-detail-popup.tsx`, `globals.css`, `parts-css.test.ts`, `step-queue.ts`, `use-step-dates.ts` and `chunk-pool.tsx` (what Phase 71's option has to
-   carry), `parts.css`, `state-switch.ts` and `scripts/visual-compare/maps/grid.json`.
-4. **Deferred rows** that Phase 68's close adds and gives to the sidebar, the toasts or the next DB phase
-   get a task here or a reason why not.
-5. **`expert` reviews again,** in one pass (user, 2026-12-27): every row of the
-   [flow review](reviews/phase-70-71-flow-review.md) whose flow a change of steps 1 to 4 touches, and the seven repairs
-   N1 to N7 of its section 4, which were written in after its second pass and have had no review: the path outside
-   the part of the rail that scrolls (Task 324), the place of a queued Favorite whose neighbour is gone (323), the menu key on a
-   drawer's row (333), the focus once a Favorite has gone (SPEC Sidebar, Keyboard; 327, 333, 328), the lock and the verdict
-   of `p_place` (330), the records, and the delete target's place until Task 332 (324). A Gap is repaired before the merge.
-
-This section goes when it is done.
+Planned while Phase 68 was open, an exception to "one bundle at a time" (user, 2026-12-27), and matched with
+it after it closed (2026-12-28).
 
 ### Lanes and phase waits
 
 | Phase | Lane | Waits for |
 |---|---|---|
-| 70 | app | Phase 68, closed and merged: no two app phases are open together, and it reads the path, the task window and the edit window as Phase 68 leaves them. No code or migration of 71 is needed |
-| 71 | db | Phase 68, closed and merged: it writes on the store's step methods, which Phase 68 rebuilt. No code of 70 is needed. Runs beside 70 |
-| 59 (only if needed) | app | As written in its section: it exists only for an applying high or critical Next.js advisory, starts even while these are open and merges first; the open phases then take `main` |
+| 70 | app | Phase 68, closed and merged on 2026-12-28, so nothing is left to wait for: no two app phases are open together, and it reads the path, the task window and the edit window as Phase 68 leaves them. No code or migration of 71 is needed |
+| 71 | db | Phase 68, closed and merged on 2026-12-28, so nothing is left to wait for: it writes on the store's step methods, which Phase 68 rebuilt. No code of 70 is needed. Runs beside 70 |
 
 - **Shared files of 70 and 71:** `docs/`, and in `src/` `src/lib/db/supabase-store.ts`,
   `datastore.ts` and their tests: 70 writes `setFavorite()`, `softDeleteNode()` and `archiveNode()` (Task 323, with
@@ -1900,6 +1817,11 @@ too large for one session (flow review, 2026-12-27).
 - **Reused, not built again:** the menu part with its dimmed rows, the tooltip part, the launcher's parent list
   (`parent-list.tsx`, `use-parent-list.ts`), its table of where a new item goes (`launcher-results.ts`), the drag
   sensors (`dnd-sensors.ts`), the strip of keys, `drop-answer.ts`, the overflow cue, the dialog part.
+- **A time typed beside the path** (Phase 68, `breadcrumb-deadline.tsx`) is finished by the press that closes its small
+  window, and may then ask through the pulling window. When that press opens a layer of the rail (the `+` menu, an entry's or a
+  Favorite's menu, the drawer, the chooser, the account, backup or theme window), its `isElsewhere()` has to see that
+  layer, so that the time is saved and no question lies over it; when it leads to another page, `saveDeadlineLeft()` saves it. Each
+  task that adds such a layer tests this (324, 325, 326, 327, 333, 329), and 328 that a question waits for a Favorite's drag to end.
 - **Presentation settings:** "Navigation shell" and "Favorites overflow" get Default's value as a custom property,
   and nothing reads them yet (DESIGN_TOKENS).
 - **Kept differences**, known before the first comparison: no 도움말, so 계정 and what stands over it lie one place lower;
@@ -1954,7 +1876,7 @@ in the same moment, and neither is a project inside it.
 without its parent in the view; of the store: each of add, move, remove at once, answered, refused (`invalid_target`,
 `not_found`), unknown (kept, not kept, unsettled) and offline; of a first write that fails with a second one queued behind
 it; of a refetch between the two; of an answer that carries the other Nodes' new places with higher versions; of a trash, an
-archive, their refusal and their Undo with a Favorite, one inside it and one two levels down; of one request for each
+archive, their refusal and the Undo of a trash (`undoTrashNode()`, Phase 69) with a Favorite, one inside it and one two levels down; of one request for each
 action; of the three toasts in both languages, with the particle after a name; of an add in another tab while one here is
 unknown; of a move after one whose add is then refused; of a trash of a Favorite with an add queued behind it; the agent's isolated-browser check, by touch emulation, of
 two toasts of which one is closed. The first call from a screen is Task 327's.
@@ -2004,7 +1926,7 @@ its views; the pointer on 런처 shows 런처 ⌘K, and on 홈 inside 사이트 
 the balloon's cases (Home with and without a path, a drag, the entry's own menu or window open); the three steps of
 width and height by the measured tokens, with nothing pressable under 24px; the comparison tool on the 11, and once on every scene whose steps press the rail, 0
 failed steps; the agent's isolated-browser checks of each observable line, on every page with the rail at 1920×960, 1440×900, 1280×720,
-1024×768 and 1024×640, of the toasts and a long path beside the rail, of the quick-add field and the cards of the Grid at the new cell width,
+1024×768 and 1024×640, of the toasts and a long path beside the rail, with its deadline chip, which every project has since Phase 68 (without a deadline its icon alone), of the quick-add field and the cards of the Grid at the new cell width,
 of the rail in a window of 1024×500, of the path shown whole at 1920×960 and at 1024×500, of menu keys and held keys; forced-colours mode; reduced motion;
 touch emulation; Korean and English; the Ideas page's leave question from every entry; the user's stage judgment.
 
@@ -2172,7 +2094,8 @@ its cue; forced-colours mode; reduced motion; Korean and English; the menus of c
 - **A Favorite's menu,** and a drawer row's over the open drawer: the rows of the card's menu, taken out of the card so that both open the same ones, by the
   ways of a built-in entry (right-click, menu keys, a hold), without `⌫`; `Delete` and `Backspace` do nothing on them. A menu key does nothing while a dialog layer is
   open, and the open drawer is one: over it the rule leaves the drawer itself out.
-- **Edit** from there opens the one edit window (`quick-capture-store.ts`: who gets the focus back when no cell of this page does; the drawer's button after a row).
+- **Edit** from there opens the one edit window (`quick-capture-store.ts`, `create-dialogs.tsx`): what opened it gets the focus back, also when the project's card is on
+  the page; after a drawer's row, the drawer's button. Today an edit gives it to the item's card or cell.
 - **Archive and Move to Trash** from there: when the page in view is the project or lies under it, the address is replaced by the
   level above the project that was sent, at the press; offline nothing is sent and the page stays. The way up is one function
   that the path's menu of a later phase can use too.
@@ -2189,13 +2112,15 @@ Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC 
 
 **Observable acceptance:** a press on a dotted slot opens the chooser; 캠핑 chosen there stands last among the Favorites and is gone from the list, and 장비, typed, is found; in 집안일 › 이사 ›
 짐 싸기, 휴지통으로 이동 from the Favorite 이사 leads to 집안일 with its Undo toast, and after 되돌리기 이사 is back in 집안일 and no Favorite; in 캠핑 › 장비, 아카이브로 이동 from the
-Favorite 캠핑 leads to Home; from another project's Grid the page stays; `Delete` on a Favorite does nothing; a Favorite's 수정 opens the edit window and gives the focus back to it.
+Favorite 캠핑 leads to Home; from another project's Grid the page stays; `Delete` on a Favorite does nothing; a Favorite's 수정 opens the edit window and gives the focus back to it,
+also after an earlier deadline whose pulling window was answered there.
 
 **Verification:** gate; tests of the list without the Favorites, of what is inside one found by typing, of `›` on a project that holds only Favorites, of a full Grid that dims nothing, of no
 project and of none left; of the menu's rows on a Favorite, a row of the drawer and a card, in both languages; of `Shift+F10` on a row of the drawer; of the focus after 즐겨찾기에서 제거, after a trash and an
 archive that stay on the page and that leave it, and after the drawer's last row; of the level above for the project in view, one a level and two
 levels under it, a project on Home, another page, the Ideas page with its leave question, a refusal, an unknown outcome, offline, a second press; of a Favorite renamed, given another icon or
-colour, moved, trashed, archived, deleted for good and removed in another tab with its menu, the chooser or its edit window open; in the browser, with an injected refusal and an unknown
+colour, moved, trashed, archived, deleted for good and removed in another tab with its menu, the chooser or its edit window open; of the edit window opened from a Favorite with an earlier
+deadline, its pulling window answered each way and given up, saved, refused, and left, and the focus after each, with the project's card on the page and on a page without it; in the browser, with an injected refusal and an unknown
 outcome, an add by the chooser and a trash and an archive from the menu; the agent's isolated-browser checks of each observable line, by pointer, by key alone and by touch; each layer
 with `Esc`, a press outside, `Cmd+K`, a toast's 열기 and Back on the production build; Hangul in the chooser's field with `Enter` and `Esc`; `main` at 1024×768 and 1024×640; forced-colours
 mode; reduced motion; Korean and English; the launcher's and the Parent field's list before and after; the user's stage judgment.
@@ -2321,11 +2246,11 @@ database). Two tasks, no user visual judgment. 331 can be left out without touch
   statement with the others of its Bit; the early answer for a call that changes nothing looks at the place too.
 - `src/lib/db/supabase-calls.ts`, `datastore.ts`, `supabase-store.ts`, `schema.ts` and tests: `updateChunk()` takes `place: { after: string | null }`, only
   together with a date (`time`), else it throws before it sends; without it the call has no new argument. The date and the order of every step that moves
-  are one pending write in the chains of the step and of its task; one answer, one rollback; after an unknown outcome the step's own date decides, and its place too when the date is the one it had.
+  are one pending write in the chains of the step and of its task; one answer, one rollback; after an unknown outcome the step's own date decides, and its place too when the date is the one it had (a named step that is gone counts as kept).
 - `src/lib/db/database.types.ts` (generated).
 - `supabase/tests/chunk-writes.db.test.ts`, `change-set.db.test.ts`, `coverage.db.test.ts`; `src/lib/db/supabase-store.writes.test.ts`.
 - What the Calendar phase will need of it, for the task window's rule (several steps that waited together, a move by hand meanwhile, an answer that comes late), is
-  read against `step-queue.ts` and written into the ledger; nothing in `src/components/` or `src/hooks/` changes.
+  read against `step-queue.ts`, `use-step-dates.ts` and `waiting-due.ts` (a step's date that moves its task's too) and written into the ledger; nothing in `src/components/` or `src/hooks/` changes.
 
 **Dependencies:** this phase's lifecycle gate.
 
@@ -2479,7 +2404,7 @@ This register covers every implementation/test path declared by two or more task
 | `inbox-copy-saas` | `src/lib/copy/inbox-triage.ts` | 227, 230 (orphan copy); 245, 246, 247 |
 | `saas-hooks` | the 17 hook files of Task 226 | 226, 227, 230; 245 (`use-scratch-breakdowns.ts`), 246 (`use-staged-candidates.ts`), after Phase 45; Phase 55: 271 (`use-global-urgency.ts`), 272 (the aging hook); Phase 67: 309, 310 (`use-global-urgency.ts`), 309 (`use-calendar-data.ts`); Phase 68: 316, 317 (the action hooks) |
 | `state-switch` | the development state switch (feedback F30) | 243 creates it; 231, 233 extend it; 245–247 consume it; 258, 262, 266 extend it; Phase 57: 280 (the language switch in the panel); Phase 58: 284 (the injection wrapper); Phase 60: 286 (a `not_found` answer for the restore injections); Phase 66: 307 (the injection wrapper, if the new option needs it); Phase 70: 323 (`setFavorite` can be refused), 325 (the badge and the Calendar's level) |
-| `cross-lane` | `package.json`; `pnpm-lock.yaml`; `src/lib/constants.ts` | Phase 55: 268 (Next.js), 272 (aging thresholds) (Phase 56's 273, the CLI, removed 2026-12-12); earlier: 213, 217, 230, 239 (`APP_NAME`) and the feedback lane (243 `DISPLAY_DELAY_MS`, 248 `APP_NAME` and breadcrumb timings), which may run at the same time. Mutex rule 1 cannot serialize two worktrees; the lane that merges second resolves the conflict when it merges `main`; Phase 59: 276 (Next.js, only if needed); Phase 57: 277 (`playwright`), 279 (`pretendard`) |
+| `cross-lane` | `package.json`; `pnpm-lock.yaml`; `src/lib/constants.ts` | Phase 55: 268 (Next.js), 272 (aging thresholds) (Phase 56's 273, the CLI, removed 2026-12-12); earlier: 213, 217, 230, 239 (`APP_NAME`) and the feedback lane (243 `DISPLAY_DELAY_MS`, 248 `APP_NAME` and breadcrumb timings), which may run at the same time. Mutex rule 1 cannot serialize two worktrees; the lane that merges second resolves the conflict when it merges `main`; Phase 57: 277 (`playwright`), 279 (`pretendard`) |
 | `feedback-status` | `src/components/feedback/*`; `src/hooks/use-display-delay.ts` and tests | 243 creates; 232 (group-3 loader), 245–248 consume |
 | `color-theme` | `src/lib/color-themes.ts`; `src/stores/color-theme-store.ts` and test; `src/components/layout/color-theme-toggle.tsx`; `src/app/layout.tsx` | 241; 239 (`layout.tsx` metadata); Phase 57: 278 (with `color-theme-provider.tsx`, `src/app/providers.tsx`, `theme-toggle.tsx`, `sidebar.tsx`), 279 and 280 (`layout.tsx`: fonts, `lang`); Phase 70: 329 (`color-theme-toggle.tsx` replaced) |
 | `grid-shell` | `src/components/layout/grid-runtime.tsx`; `src/components/layout/breadcrumbs.tsx`; `src/components/layout/breadcrumb-deadline.tsx`; `src/components/grid/grid-view.tsx`; `src/hooks/use-grid-actions.ts`; `src/lib/grid-dnd.ts` and their tests | 244 (`grid-runtime.tsx`), 248, 249, and any SaaS task that names one of them; Phase 51: 251 (`grid-view.tsx`), 252 (`grid-runtime.tsx`, `breadcrumbs.tsx` conditional), 253 (`grid-runtime.tsx`); Phase 55: 267, 270 (`grid-runtime.tsx`), 272 (`grid-view.tsx`); Phase 60: 286 (`grid-runtime.tsx`, `use-grid-actions.ts`, `grid-view.tsx` drag data), 287, 288 (`grid-view.tsx`, `grid-cell.tsx`), 289 (`grid-runtime.tsx`, `grid-cell.tsx`; edit mode removed with `edit-mode-store.ts`, `edit-mode-overlay.tsx`, `use-breadcrumb-reveal.ts`); Phase 61: 291 (`grid-runtime.tsx`, creates through the owner), 292 (`grid-runtime.tsx`), 294, 295 (`grid-view.tsx`, `grid-cell.tsx`, `use-breadcrumb-reveal.ts`); Phase 65: 305 (`grid-view.tsx`); Phase 67: 310 (`grid-view.tsx`, the time), 311, 312, 313 (`grid-view.tsx`, `grid-cell.tsx`), 313 (`grid-dnd.ts`, `grid-runtime.tsx`, with `src/hooks/use-dnd.ts`, which the Calendar and the Ideas page share); Phase 68: 321, 317 (`breadcrumb-deadline.tsx`); Phase 70: 324, 332, 326, 328 |
@@ -2498,7 +2423,7 @@ This register covers every implementation/test path declared by two or more task
 | `quick-capture` | `src/components/quick-capture/*`; `src/stores/quick-capture-store.ts`; `src/lib/dialog-layer.ts` | Phase 61: 291 (the dialogs' host), 292 (the palette removed); Phase 64: 302 (the idea window); Phase 65: 303, 304, 305 (`quick-capture-store.ts`); Phase 70: 326, 327 (`dialog-layer.ts`), 333 (`quick-capture-store.ts`) |
 | `launcher` | `src/components/launcher/*`; `src/lib/utils/launcher-results.ts`; `src/lib/copy/launcher.ts`; `src/hooks/use-search.ts` | Phase 61: 292 creates; 293; Phase 64: 300 (`launcher.tsx`), 301 (`launcher-row.tsx`); Phase 65: 303 (`launcher.tsx`), 304 (the parent list, `launcher-row.tsx`), 305 (the parent list: an item's own full project); Phase 70: 326 (the table of targets), 333 (the parent list) |
 | `quick-add` | `src/components/grid/quick-add-field.tsx`; `src/hooks/use-grid-roving-focus.ts`; `src/components/grid/onboarding-hints.tsx` | Phase 61: 294 creates the field; 295; Phase 64: 302 (its question as the shared part) |
-| `create-owner` | the create hook, the dialogs' host and `src/app/calendar/layout.tsx` | Phase 61: 291 creates; 292, 293, 294 use it; Phase 64: 300 (the toast gets its opening from the create hook), 301 (`default-project-look.ts`); Phase 65: 303, 304, 305; Phase 67: 312 (NEW), 314 (a taken cell, the toast's place); Phase 68: 318 (`create-dialogs.tsx`); Phase 70: 324, 326 (`src/app/calendar/layout.tsx`) |
+| `create-owner` | the create hook, the dialogs' host and `src/app/calendar/layout.tsx` | Phase 61: 291 creates; 292, 293, 294 use it; Phase 64: 300 (the toast gets its opening from the create hook), 301 (`default-project-look.ts`); Phase 65: 303, 304, 305; Phase 67: 312 (NEW), 314 (a taken cell, the toast's place); Phase 68: 318 (`create-dialogs.tsx`); Phase 70: 324, 326 (`src/app/calendar/layout.tsx`), 333 (`create-dialogs.tsx`) |
 | `project-look` | `src/lib/constants/node-icons.ts`; `src/lib/constants/color-palette.ts`; `src/lib/utils/project-color.ts`; the project icon component | Phase 64: 301 creates; Phase 65: 303 (`getRandomIcon` and the dialogs' own defaults go with their last caller, 304) |
 | `create-dialogs` | `src/components/grid/create-node-dialog.tsx`, `create-bit-dialog.tsx`, `edit-node-dialog.tsx`, `dialog-fit`; `src/components/calendar/parent-node-selector.tsx`; `src/components/shared/date-first-deadline-picker.tsx` | Phase 65: 303, 304 (the picker), 304 (both create dialogs and the selector removed), 305 (the edit dialog and `dialog-fit` removed); Phase 68: 321 (the picker) |
 | `item-window` | `src/components/item-window/*`; `src/hooks/use-edit-item.ts`; `src/components/grid/quick-add-field.tsx`; `src/lib/utils/cell-span.ts` | Phase 67: 309 (`item-form.ts`, `item-window.tsx`), 311 and 312 (`quick-add-width.ts`), 314 (`quick-add-field.tsx`); Phase 68: 318, 321, 334 (`use-edit-item.ts`) |
@@ -2508,10 +2433,10 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** Phases 70 (Task 323, app lane) and 71 (Task 330, db lane) of bundle 6, side by side; no phase is open since Phase 68 closed on 2026-12-28. Phase 59 holds Task 276 only for a later applying high or critical Next.js advisory, otherwise both numbers stay unused.
+- **Next planned implementation phase/task:** Phases 70 (Task 323, app lane) and 71 (Task 330, db lane) of bundle 6, side by side; no phase is open since Phase 68 closed on 2026-12-28.
 - **Next unallocated numbers:** Phase 72 / Task 335. Phases 42–71 and
-  Tasks 213–334 are allocated (Phase 59 and Task 276 conditional, not
-  created; Task 273 removed);
+  Tasks 213–334 are allocated (Phase 59 and Task 276 removed before they were created, user, 2026-12-28; Task 273
+  removed);
   retired Phases 36–40 and Tasks 180–208 keep their numbers; none may be
   reused for another meaning.
 - Graph reconciliation: 196 accepted tasks (101–163 plus 105A, 166–172, 171A,

@@ -313,7 +313,7 @@ proposals"). Until a task lands, the code keeps today's behavior.
 | Object storage | Cloudflare R2 (S3 API) | — | Phase 52: account backups, outside Supabase ([Account backup](#account-backup)) |
 | Scheduling | `pg_cron` + `pg_net` | Supabase extensions | Daily guest cleanup; from Phase 52 the daily backup and summary calls to the function |
 | Monitoring | Healthchecks.io | — | Phase 52: emails the owner on a failed or missing daily backup summary and a missed monthly restore check |
-| Hosting | Vercel Hobby | — | Client app from `main`; no Next.js server code of our own, but the dynamic `/grid/[nodeId]` route is rendered by Next.js's App Router on Vercel, so a Next.js advisory about App Router or Server Components request handling applies (real-use DECISION, Next.js paragraph, 2026-12-14) |
+| Hosting | Vercel Hobby | — | Client app from `main`; no Next.js server code of our own, but the dynamic `/grid/[nodeId]` route is rendered by Next.js's App Router on Vercel |
 | Theming | next-themes | latest | Dark/Light mode; until the link is published the app shows light only (Decision 10) |
 | Fonts | Hanken Grotesk, Pretendard Variable (default theme, from Phase 57) | — | Latin and Korean UI text; SIL Open Font License; per-theme faces in DESIGN_TOKENS |
 | Dates | date-fns | 4.x | Date arithmetic — aging, urgency, calendar rendering; display goes through the locale date formatter ([Copy and Localization](#copy-and-localization)) |

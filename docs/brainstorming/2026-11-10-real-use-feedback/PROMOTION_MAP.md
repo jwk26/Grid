@@ -177,13 +177,6 @@ tasks).
   56").
 - **DB:** none: theme and language stay device preferences (user,
   2026-12-14). Phase 58 runs beside it.
-- **Next.js security release** (DECISION "After Phases 55 and 56", replaced
-  2026-12-14): `/run-phase 57` reads the advisory and records it; an
-  advisory that applies (App Router or RSC request handling, a dynamic
-  render path) with high or critical severity ships at once as Phase 59
-  (Task 276), even while Phase 57 is open, and merges first; anything else
-  waits for the checks before the link (§3.15). Phase 57 holds no Next.js
-  task.
 - **Trials (ledger-header lines written by `/run-phase`):** Phase 57: #8
   continued with safeguards (a)–(d), #11, #3 confirmation. Phase 58: #12
   two tracks, run in the #8 way (one session with `worker` and `expert`
@@ -564,8 +557,7 @@ tasks).
 
 R22 (sign-in branding) comes last (DECISION "Publish line"). Before the link:
 the free-plan pause (Phase 48 mi-6) and the growth of never-cleaned Archive
-data and backups are checked with the user, Next.js moves to the latest
-patch of the time (user, 2026-12-14), and the menus are tried on real touch
+data and backups are checked with the user, and the menus are tried on real touch
 and pen devices (Phase 60 mi-41; user, 2026-12-23), as are quick add and the
 launcher, with a real Hangul keyboard, a screen reader, Firefox and Safari
 (Phase 61 mi-12, mi-13). The theme window's previews are pictures of the app, so
@@ -757,7 +749,7 @@ task window's or the path's part of Phase 57 mi-4 and mi-9, Phase 60 mi-24 and P
 | Phase 68 MI-1 | 7 (the Calendar) and 10 (the Ideas page) |
 | The place of a step dated by a drop on the Calendar (Phase 68 mi-2) | 7 |
 | Phase 68 MI-5 | 8 and 9 |
-| Phase 68 mi-11 | the phase that next works in `snapshot-store.ts` |
+| Phase 68 mi-11 | none: when it is met in real use (user, 2026-12-28) |
 
 Bundle 6 (2026-12-27): the rows of phase 6, by the phase that takes each.
 
@@ -905,3 +897,5 @@ Bundle 6 (2026-12-27): the rows of phase 6, by the phase that takes each.
   two passes, Gap 0 (`docs/reviews/phase-70-71-flow-review.md`). It stays on its branch until Phase 68 has closed and it
   has been matched with it (execution plan, "Before this plan is merged").
 - 2026-12-28 — Phase 68 closed. No scene moved. Its deferred rows are in §6.
+- 2026-12-28 — the bundle 6 plan matched with Phase 68 as it closed: no number and no scene moved; its
+  mi-11 waits until it is met in real use (user). The checks of Next.js's version and advisories go from §3.1 and §3.15 (user; DECISION "Next.js is not checked any more").

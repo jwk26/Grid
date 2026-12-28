@@ -1015,6 +1015,7 @@ from these notes (`Issues_Deferred.md` row).
   **Amended (user, 2026-12-24):** an advisory about middleware, image
   optimization or server actions is judged by its own preconditions, not by
   its kind, as the Phase 57 start already did for the two `/_next/image` ones.
+  **Ended (user, 2026-12-28):** none of this is done any more ("Next.js is not checked any more", below).
 - **Workflow findings:** not urgent now. Both trials run as ledger-header
   trial lines, so no skill changes first; this session comments on #8 and
   files the two-track trial as a finding. The user opens a workflow session
@@ -1812,6 +1813,12 @@ preparation, and its `/craft-docs`):**
   launcher keeps its path as text.
 - **Left out:** 도움말 (map 12), the new account window and the language switch (11), finished
   ideas left out of the badge (10), the light and dark choice (after the link).
+
+**Next.js is not checked any more (user, 2026-12-28):** its version and its security advisories
+are no longer looked at on a schedule. What was planned goes: Phase 59 with Task 276, the reading of
+advisories when a phase starts and closes, the move to the latest patch before the link, and the
+move to 16.5.3 that the Phase 68 close had left for the time before Phase 70. When it is needed the
+user brings it up. The records of the readings that were made stay as they are.
 
 ## Gaps closed after the audit (user, 2026-11-11)
 
