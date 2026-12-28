@@ -1883,7 +1883,7 @@ two toasts of which one is closed. The first call from a screen is Task 327's.
 
 **Commit message:** `feat(favorites): a Favorite is added, moved and removed at once, in turn, with its own toast`.
 
-### Task 324: [ ] The rail: order, sizes, names, the current place
+### Task 324: [x] The rail: order, sizes, names, the current place
 
 **Files and actions:**
 - `src/components/layout/sidebar.tsx`, `sidebar-icon-button.tsx`, `home-button.tsx`, `account-button.tsx` and tests: the three zones in

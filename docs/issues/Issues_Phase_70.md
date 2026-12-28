@@ -69,8 +69,8 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`, app lane): `git diff --chec
 ## Task 324 — The rail: order, sizes, names, the current place
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 324 acceptance, in the prepared window: http://localhost:3070/ at 1920×960, the board's seed as a guest, nothing forced
+- Status: Accepted
+- Next: Task 332
 - Open: mi-2 (Task 327), mi-3 (Task 332)
 
 ### Log
@@ -101,6 +101,7 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`, app lane): `git diff --chec
 - mi-2 [Open] (low): a balloon of an entry with the keyboard's focus stays when the wheel scrolls the rail — cause: `sidebar-entry.tsx` keeps it on any scroll — fix: only on the scroll that the focus caused; Task 327, whose Favorites make the rail long enough to show it.
 - mi-3 [Open] (low, older, wider since this task): beside a path longer than the window, a segment that its end hides still takes a dropped card, about 100px at 1024 (28 before); the move is asked about first — fix: no segment where the pointer is outside the path's visible box; Task 332, which changes where a drop is found.
 - Review (Finish): 1 to fix now, medium (the deadline chip broke into lines beside a long path) → fixed, measured at five windows; styling alone, so no further review. Notes: the wheel (low) → mi-2; the hidden segment (low) → mi-3; passages on the old rail (low) → corrected.
+- Decision: Task 324 accepted; mi-2 goes to Task 327 and mi-3 to Task 332 (user, 2026-12-29).
 
 ### Checkpoint
 - Changed: the rail in one view with one entry part, its copy, sizes and look; what stands beside it reads `--sidebar-width`; the path's row beside its chip; the comparison map pairs by key; `/dev/parts/sidebar`; SPEC and DESIGN_TOKENS.
