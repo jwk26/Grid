@@ -65,3 +65,30 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`, app lane): `git diff --chec
 - Not checked: "The real SQL, its locks, and the known deadlock with a move (Phase 71, Task 331)"; a real touch screen or pen, Safari; "`use-favorites.ts` has no caller on screen until Task 327".
 - Lesson: a rule that walks up the parents meets a loop while two moves are on their way → test it with two projects each inside the other.
 - Review: 1 a loop of parents crashes the store and can lose an edit (medium, fix now) → fixed; its own review found nothing to fix now. 2 the same loop in older code (medium, note) → mi-1. 3 no test of the lost edit on the store (low, note) → added. 4 the file table of SPEC (low, note) → fixed.
+
+## Task 324 — The rail: order, sizes, names, the current place
+
+### Current state
+- Status: In Progress
+- Next: stage 1, the rail
+- Open: none
+
+### Log
+- Work plan:
+  - **Stage 1, the rail** (`User looks at or decides: the rail in Default light, its places, names and three sizes`).
+    - `sidebar.tsx` keeps the data and the ways out (`navigate()`, the leave question) and hands them to a new view, `sidebar-rail.tsx`: three zones with `data-sidebar-zone`, inside one scrolling part. `sidebar-entry.tsx` replaces `sidebar-icon-button.tsx`: the one button with `data-sidebar-key`, name, balloon, `aria-current`; Home, `+`, launcher, Backup, theme and account use it; a held key presses once. An open `+`, list or window is a state of its own (`aria-expanded`), never the disc or `aria-current`. `sidebar-page-entry.tsx`: the built-in entry with its menu, now with an address instead of a Node, so that the Calendar takes it. The built-in entries hold their places before the account's Nodes are read, and do nothing until then.
+    - Balloon: by pointer, and by focus only when it is `:focus-visible`; it stays when the focus scrolls the rail; none during a drag (Grid, Calendar, Ideas), none while the entry's menu or window is open, none on Home with a path. It lets the pointer through to the card under it (`disableHoverableContent`).
+    - The path stays after Home in the document, `position: fixed`; only entries dim, never a zone around it, since `filter` would hold it in the scrolling part.
+    - `copy/sidebar.ts` with 영문 확정 and `copy-table.test.ts`, read by `useLanguage()`, so that the path and the account's windows stay as they are; Ideas is 안내-18, the Backup button 계정-3 (백업). `isMac()` moves to a shared file: ⌘K, elsewhere Ctrl K. The account's sentences and the theme's list stay English until 325 and 329.
+    - `globals.css`: `--sidebar-width` and the button, icon, gap and padding tokens in steps by width (1440, 1152) and height (760, 700); `parts.css`: the look. Readers of the width: `grid-runtime.tsx`, `calendar/layout.tsx`, `trash/page.tsx`, the path's slot and row, `use-toast-anchor.ts` (a `calc()`), `entry-surface.tsx`.
+    - Found by name today, and broken by a Korean one: `triage-workspace.tsx` (focus on `Add item` after the last idea goes) reads `ADD_BUTTON`; `breakdown-panel.tsx` (the theme button keeps a draft open) reads `data-presentation-toggle`.
+    - The delete target takes the launcher's place alone; the disabled `+` keeps its reason as its wrapper's `title` until 326. Badge, dot and account marks keep today's look until 325.
+    - `/dev/parts/sidebar`: the rail with an account. `grid.json`: pairs, steps and the one `ready` by key, the 7 scenes.
+    - Tests first for the balloon, the current place, the order, the Calendar's menu, the two finds by name.
+  - **Stage 2, the rest** (`User looks at or decides: none`): token rows and the passages of DESIGN_TOKENS and SPEC that describe today's rail; every scene whose steps press the rail; what the look changed.
+  - **Verification:** focused tests and `typecheck`, then the gate without `test:db` and `check:edge`; each guard taken away once. The 11 comparisons before the user looks. In the browser, with the hold file: the plan's list of pages, windows, languages, forced colours, reduced motion and touch; 1600×900, where the cards take their small form as on the board; the Ideas page at 1440 and 1280, which loses 20 and 8px; a typed time beside the path while the Calendar's menu opens.
+  - **To correct in the plan:** the rail is about 427px high until the Favorites come, so at 1024×500 nothing scrolls yet: the acceptance line becomes 1024×400 here, and 1024×500 stays for the path and for Task 327.
+  - **Not in it:** one Tab stop, no delete target, menus that close with the page (332); marks (325); the `+` menu (326).
+  - Learnings: Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
+- Review (work plan): 5 to fix now, all medium (the scroll check at 1024×500 proves nothing; balloons take the click of the card under them; an open `+` could look like the current page; Ctrl K missing; the English names settled after the look) → in the plan. Notes → in the plan, but for these, low: a first `Esc` closes an open balloon alone; a balloon lies behind the open `+` surface and a toast; the archive box's drawing is compared by eye; a step lifted by key may keep a balloon that was open.
+- Decision: go-ahead on the work plan, with the scroll checked at 1024×400 here and at 1024×500 in Task 327 (user, 2026-12-28).

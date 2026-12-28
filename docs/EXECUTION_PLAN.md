@@ -1920,14 +1920,14 @@ Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC 
 **Observable acceptance:** on every page with the rail the entries stand as 홈 · 추가 · 런처 / 아이디어 · 캘린더 · 아카이브 /
 휴지통 · 테마 · 계정, in Korean, 68px wide at 1920, 56 at 1280 and 48 at 1024; the page in view has the lime disc, 캘린더 in both of
 its views; the pointer on 런처 shows 런처 ⌘K, and on 홈 inside 사이트 개편 the path alone; right-click on 캘린더 shows 열기; in a window of
-1024×500 the rail scrolls to 계정.
+1024×400 the rail scrolls to 계정 (without the Favorites it is about 427px high, so 1024×500 shows no scroll until Task 327; user, 2026-12-28).
 
 **Verification:** gate; tests of the order on every page, of the names in both languages, of the current place on every route, of
 the balloon's cases (Home with and without a path, a drag, the entry's own menu or window open); the three steps of
 width and height by the measured tokens, with nothing pressable under 24px; the comparison tool on the 11, and once on every scene whose steps press the rail, 0
 failed steps; the agent's isolated-browser checks of each observable line, on every page with the rail at 1920×960, 1440×900, 1280×720,
 1024×768 and 1024×640, of the toasts and a long path beside the rail, with its deadline chip, which every project has since Phase 68 (without a deadline its icon alone), of the quick-add field and the cards of the Grid at the new cell width,
-of the rail in a window of 1024×500, of the path shown whole at 1920×960 and at 1024×500, of menu keys and held keys; forced-colours mode; reduced motion;
+of the rail in a window of 1024×400, of the path shown whole at 1920×960 and at 1024×500, of menu keys and held keys; forced-colours mode; reduced motion;
 touch emulation; Korean and English; the Ideas page's leave question from every entry; the user's stage judgment.
 
 **Commit message:** `feat(sidebar): one rail in its final order, sizes and language on every page`.
