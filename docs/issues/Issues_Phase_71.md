@@ -87,8 +87,8 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`): `git diff --check` pass; `
 ## Task 331 — The last functions let their first locks go before they try again
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 331 acceptance
+- Status: Accepted
+- Next: the phase close (`/end-phase`)
 - Open: none (mi-2: its `update_node()` half fixed, the placement half deferred)
 
 ### Log
@@ -132,6 +132,7 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`): `git diff --check` pass; `
 - Time on the limit-sized account (500 projects, 2,500 tasks, 5,000 steps), old and new functions in turn, twice, medians in ms: a step's edit 0.6 and 0.6; a move 1.8 to 1.9 and 2.1 to 2.7; a new cell 0.8 and 1.5 to 3.2; a plain field edit 0.4 and 0.4.
 - Gate (2026-12-28): `git diff --check`, `pnpm test` 5801, `pnpm lint` 0 errors, `pnpm typecheck`, `pnpm build`, `pnpm check:edge`, `pnpm test:db` 1713 after a reset: all passed.
 - Review (Finish, `expert`, high): no Fix now; five low notes. This ledger's lines on mi-2 are corrected, and Phase 63 mi-1 closes with a pointer to mi-2; the rest is in the Checkpoint. It ran about 17,500 random calls in ten sessions beside 106 restores: no `40P01`, 139 `40001` (107 of them in `update_bit()`, not changed here), no wrong state afterwards; the old and the new `internal.pull_node_set()` agreed on 1,521 argument sets.
+- Decision: Task 331 accepted, the fourth function (`internal.pull_node_set()`) included; Phase 56 mi-1 and Phase 63 mi-1 are closed (user, 2026-12-29).
 
 ### Checkpoint
 - Changed: `internal.lock_bit_and_node()`, `promote_bit_to_node()`, `update_node()`, and `internal.pull_node_set()` (mi-3), in `20261058000000_settle_locks.sql`; `lock-settling.db.test.ts` (37 tests); SCHEMA Locks; one row in `Issues_Deferred.md`.

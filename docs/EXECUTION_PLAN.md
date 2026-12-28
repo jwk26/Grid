@@ -2271,7 +2271,7 @@ store: shown at once, answered, refused, unknown (kept, not kept, unsettled), of
 
 **Commit message:** `feat(db): a step's date and its place can be saved in one call`.
 
-### Task 331: [ ] The last functions let their first locks go before they try again
+### Task 331: [x] The last functions let their first locks go before they try again
 
 **Files and actions:**
 - First, by reading every function's last definition after a reset: the list of all lock statements in order, in the ledger, so that the three below are
