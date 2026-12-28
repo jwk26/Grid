@@ -116,7 +116,7 @@ describe("an earlier date in an edit window", () => {
     type("이사 2");
     await pick(WEEK);
     expect(isPull()).toBe(true);
-    expect(question()).toHaveTextContent("이사 2 마감일이");
+    expect(question()).toHaveTextContent("프로젝트 '이사 2'의 마감일이");
     expect(rows()).toEqual(["우편물", "주소 적기", "짐 싸기"]);
     await uncheck(/^짐 싸기/);
     await answer("함께 조정");
@@ -154,7 +154,8 @@ describe("an earlier date in an edit window", () => {
     type("");
     await pick(WEEK);
     expect(isPull()).toBe(true);
-    expect(question()).toHaveTextContent("새 프로젝트 마감일이");
+    expect(question()).toHaveTextContent(/^새 프로젝트의 마감일이/);
+    expect(screen.getByRole("button", { name: "새 프로젝트만 조정" })).toBeVisible();
   });
   it.each(["Esc", "×"])("is taken back by %s, and the new title stays", async (way) => {
     await openEdit("node", ITEM);

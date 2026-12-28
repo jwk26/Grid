@@ -503,6 +503,7 @@ export function promoteFailedRow(language: Language) {
 export interface CreateToastCopy {
   created: string;
   createdIn: string;
+  createdHome: string;
   movedTo: string;
   ideaAdded: string;
   viewIdea: string;
@@ -518,8 +519,9 @@ export interface CreateToastCopy {
 
 export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
   created: { ko: "'{이름}'을(를) 만들었어요", en: "Created '{name}'" },
-  createdIn: { ko: "'{이름}'을(를) {이름}에 만들었어요", en: "Created '{name}' in {name}" },
-  movedTo: { ko: "'{이름}'을(를) {이름}(으)로 옮겼어요", en: "Moved '{name}' to {name}" },
+  createdIn: { ko: "'{이름}'을(를) '{이름}'에 만들었어요", en: "Created '{name}' in '{name}'" },
+  createdHome: { ko: "'{이름}'을(를) 홈에 만들었어요", en: "Created '{name}' in Home" },
+  movedTo: { ko: "'{이름}'을(를) '{이름}'(으)로 옮겼어요", en: "Moved '{name}' to '{name}'" },
   ideaAdded: { ko: "'{이름}'을(를) 아이디어에 적었어요", en: "Added '{name}' to Ideas" },
   viewIdea: { ko: "보기", en: "View" },
   failed: { ko: "'{이름}'을(를) 만들지 못했어요.", en: "Couldn't create '{name}'." },
@@ -554,6 +556,7 @@ export const CREATE_TOAST_COPY = defineCopy<CreateToastCopy>({
 export const CREATE_TOAST_ROWS: Readonly<Record<string, keyof CreateToastCopy>> = {
   "알림-6": "created",
   "알림-7": "createdIn",
+  "알림-28": "createdHome",
   "알림-17": "movedTo",
   "런처-8": "ideaAdded",
   "런처-9": "viewIdea",
@@ -573,12 +576,12 @@ export function createToastRows(language: Language) {
   return {
     /** The item is in the Grid on screen: a repeat shows the newest name. */
     created: { key: "created", tone: "success", single: (title: string) => fillName(copy.created, title) },
-    /** `place`: the title of the Node whose Grid holds it, or Home. */
+    /** `place`: the title of the Node whose Grid holds it, `null` for Home. */
     createdIn: {
       key: "created-in",
       tone: "success",
-      single: (title: string, place: string) =>
-        fill(settleParticle(copy.createdIn, title), { 이름: [title, place], name: [title, place] }),
+      single: (title: string, place: string | null) =>
+        place === null ? fillName(copy.createdHome, title) : fill(settleParticle(copy.createdIn, title), { 이름: [title, place], name: [title, place] }),
     },
     /** A task that its edit window moved. */
     movedTo: {

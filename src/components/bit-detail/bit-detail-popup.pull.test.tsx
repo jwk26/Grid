@@ -90,8 +90,8 @@ describe("the task window's later steps", () => {
     await choose(/^내일/);
     expect(server.requests).toHaveLength(0);
     expect(open()).toHaveLength(1);
-    expect(open()[0]).toHaveTextContent("문구 쓰기 마감일이");
-    expect(open()[0]).toHaveTextContent("마감일보다 늦은 초안이 있어요.");
+    expect(open()[0]).toHaveTextContent("할 일 '문구 쓰기'의 마감일이");
+    expect(open()[0]).toHaveTextContent("마감일보다 늦은 '초안'이 있어요.");
     expect(button("함께 조정")).toHaveFocus();
     await click(button("함께 조정"));
     await wait(150);
@@ -109,7 +109,7 @@ describe("the task window's later steps", () => {
     expect(dateButton().textContent).toBe(before);
     expect(server.requests).toHaveLength(0);
     await choose(/^내일/);
-    await click(button("문구 쓰기만 조정"));
+    await click(button("'문구 쓰기'만 조정"));
     await wait();
     expect(sent()).toMatchObject([{ p_changes: { deadline: at(1) } }]);
     expect(sent()[0].p_pull).toBeUndefined();
@@ -177,7 +177,7 @@ describe("the question about the project, and then the one about the steps", () 
     await wait(20);
     expect(server.requests).toHaveLength(0);
     expect(open()).toHaveLength(1);
-    expect(open()[0]).toHaveTextContent("마감일보다 늦은 초안이 있어요.");
+    expect(open()[0]).toHaveTextContent("마감일보다 늦은 '초안'이 있어요.");
     expect(open()[0]).toContainElement(document.activeElement as HTMLElement);
     await click(open()[0].querySelector<HTMLElement>('[data-variant="default"]')!);
     await wait(250);
@@ -196,7 +196,7 @@ describe("the question about the project, and then the one about the steps", () 
     await elsewhere("bits", TASK, due(13));
     await click(button("함께 조정"));
     await wait(20);
-    expect(open()[0]).toHaveTextContent("마감일보다 늦은 초안이 있어요.");
+    expect(open()[0]).toHaveTextContent("마감일보다 늦은 '초안'이 있어요.");
   });
 
   it("go on to the steps by themselves when the project's date moves out of the way", async () => {
@@ -205,7 +205,7 @@ describe("the question about the project, and then the one about the steps", () 
     await elsewhere("nodes", ITEM, due(20));
     await wait(20);
     expect(open()).toHaveLength(1);
-    expect(open()[0]).toHaveTextContent("마감일보다 늦은 초안이 있어요.");
+    expect(open()[0]).toHaveTextContent("마감일보다 늦은 '초안'이 있어요.");
     expect(server.requests).toHaveLength(0);
   });
 
@@ -270,7 +270,7 @@ describe("the question about the project, and then the one about the steps", () 
   it("never lie on each other: a late refusal about the project while the steps are asked about is a toast", async () => {
     await show();
     await choose(/^일주일 뒤/);
-    await click(button("문구 쓰기만 조정"));
+    await click(button("'문구 쓰기'만 조정"));
     await wait();
     await choose(/^내일/);
     expect(open()).toHaveLength(1);
@@ -278,7 +278,7 @@ describe("the question about the project, and then the one about the steps", () 
     await act(async () => server.requests[0].answer());
     await wait(20);
     expect(open()).toHaveLength(1);
-    expect(open()[0]).toHaveTextContent("마감일보다 늦은 초안이 있어요.");
+    expect(open()[0]).toHaveTextContent("마감일보다 늦은 '초안'이 있어요.");
     expect(showToast).toHaveBeenCalledOnce();
   });
 });
@@ -333,7 +333,7 @@ describe("a yes about the project's deadline", () => {
     await show({ task: due(3) });
     server.fetchSnapshot.mockClear();
     await choose(/^내일/);
-    await click(button("문구 쓰기만 조정"));
+    await click(button("'문구 쓰기'만 조정"));
     await wait();
     expect(server.requests).toHaveLength(1);
     expect(server.fetchSnapshot).not.toHaveBeenCalled();

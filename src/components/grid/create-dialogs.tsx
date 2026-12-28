@@ -195,10 +195,11 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
     const own = { deadline: item.deadline, deadlineAllDay: item.deadlineAllDay };
     const rows = listPull({ table: item.kind === "node" ? "nodes" : "bits", id: item.id }, { before: own, due: form, rows: inside });
     if (rows.length === 0) return null;
-    const title = form.title.trim() || (item.kind === "node" ? words.untitledProject : words.untitledTask);
+    const typed = form.title.trim();
+    const title = typed || (item.kind === "node" ? words.untitledProject : words.untitledTask);
     // The date asked about may have been finished before, when nothing inside was later.
     const back = sameDue(finished.due, form) ? { due: own, answer: null, agreement: null } : finished;
-    return { request: { title, before: own, due: { deadline, deadlineAllDay }, rows }, back };
+    return { request: { kind: !typed ? "untitled" : item.kind === "node" ? "project" : "task", title, before: own, due: { deadline, deadlineAllDay }, rows }, back };
   }
   const isAboutParent = question !== null && question.pull === undefined;
   if (isAboutParent && question.by === "choice" && !isLater && (targetId === null || target !== null) && (question.isParent || !isInsideUnread)) {

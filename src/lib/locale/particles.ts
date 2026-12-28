@@ -1,7 +1,7 @@
 // The particle after a name the user typed (Korean-first DECISION round ②-가 4; SPEC Copy and
 // Localization "Particles"): chosen from the name's last Hangul syllable; a name ending in a Latin
 // letter, digit or symbol gets the paired form. The word for the item's kind is dropped by the
-// caller's sentence ("'캠핑'을 만들었어요").
+// caller's sentence ("'캠핑'을 만들었어요"), except in the questions about a deadline and about a move (user, 2026-12-28).
 
 export type ParticleKind = "을/를" | "이/가" | "은/는" | "과/와" | "으로/로";
 
@@ -38,12 +38,9 @@ export function quoted(name: string, kind: ParticleKind): string {
 const KINDS = Object.keys(FORMS) as ParticleKind[];
 const NAME_SLOT = "'{이름}'";
 
-/** Settles the paired particle after a bare name slot (`{이름}이(가)`). */
-export const settleBareParticle = (template: string, name: string, kind: ParticleKind): string =>
-  template.replace(`{이름}${FORMS[kind][2]}`, `{이름}${particle(name, kind)}`);
-
-/** Settles the (으)로 after a place's bare name (`{이름}(으)로`), the second name of a text. */
-export const settlePlaceParticle = (template: string, place: string): string => settleBareParticle(template, place, "으로/로");
+/** Settles the (으)로 after the quoted name of a place (`'{이름}'(으)로`), the second name of a text. */
+export const settlePlaceParticle = (template: string, place: string): string =>
+  template.replace(`${NAME_SLOT}${FORMS["으로/로"][2]}`, `${NAME_SLOT}${particle(place, "으로/로")}`);
 
 /**
  * Settles the particle a copy template writes in its paired form after the quoted name slot

@@ -1455,7 +1455,7 @@ answer to that review; "ok"):**
     (`#/options/b4-current`, A). Not chosen: B the whole row in lime, C a group of its own at
     the top. A full project is dimmed with 빈 칸이 없어요: it cannot be chosen, and its `›`
     still goes in (`#/create/default/parent-full-list`).
-  - **The moved toast:** "'{이름}'을(를) {이름}(으)로 옮겼어요" with 열기, in the look of the
+  - **The moved toast:** "'{이름}'을(를) {이름}(으)로 옮겼어요" (the second name in quotes too: user, 2026-12-28) with 열기, in the look of the
     created toast (`#/toast/default/moved`).
 
 **Visual stage bundle 5 (user, 2026-12-25, at the bundle 5 `/craft-docs`: thirteen
@@ -1547,7 +1547,13 @@ answers given before it, what was chosen on the proposals, the session's three q
     "할 일 '**{이름}**'의 마감일이 상위 프로젝트 '**{이름}**'보다 늦어요.", "상위 프로젝트 '**{이름}**'의 마감일도
     함께 조정할까요?"; a sub-project and a step in the same way (할일창-1, 11, 70, 73 to 75). Not
     chosen: the kinds without the names; the new date in the second sentence, which the box above
-    it shows. The pulling window keeps its words.
+    it shows.
+    **The same form elsewhere (user, 2026-12-28, on rendered pages):** the pulling window says
+    "프로젝트 '**{이름}**'의 마감일이 {날짜}로 조정돼요." (할 일 for a task), "마감일보다 늦은 '**{이름}**' 외 {n}개가
+    있어요.", "'**{이름}**'만 조정"; the question before a move "할 일 '{이름}'을(를) 프로젝트 '{이름}'(으)로 옮길까요?",
+    for a project 프로젝트 in place of 할 일; the toasts of a create and a move quote the project too, without
+    the kinds. 홈 has no quotes, nor has 새 할 일 or 새 프로젝트 for an empty title in an
+    edit window (the session's rule, as in the deadline question) (할일창-43 to 45, 51, 76 to 78; Grid-44 to 46; 알림-7, 17, 28).
   - **Steps in the pulling window** (`#/options/b5-pull-steps`): a later step stands right
     under its task, joined by a line from the task's check, inside a sub-project too.
     "마감일보다 늦은 **할 일 {n}개**, **단계 {n}개**, **하위 프로젝트 {n}개**가 있어요." For a task's own

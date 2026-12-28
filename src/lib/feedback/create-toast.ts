@@ -26,8 +26,7 @@ export function showCreatedToast({ title, parentId, place, isTypedThere }: MadeI
   const rows = createToastRows(language);
   // Judged again now: the user may have gone to another page, or asked for one, while the answer was on its way.
   if (isTypedThere && gridInView() === parentId) return showToastIn(language, rows.created, title);
-  const common = pickCopy(COMMON_COPY, language);
-  showOpening(rows.createdIn, [title, parentId === null ? common.home : place], common.open, open);
+  showOpening(rows.createdIn, [title, parentId === null ? null : place], pickCopy(COMMON_COPY, language).open, open);
 }
 
 /** A task that its edit window moved, which is out of view now (SPEC §Toasts, Moved toast). */

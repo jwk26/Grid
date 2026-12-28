@@ -144,10 +144,10 @@ describe("createToastRows", () => {
   const en = createToastRows("en");
 
   it("puts the item and its place each in its own slot, the particle after the item", () => {
-    expect(ko.createdIn.single("우유 사기", "장보기")).toBe("'우유 사기'를 장보기에 만들었어요");
-    expect(ko.createdIn.single("Milk", "홈")).toBe("'Milk'을(를) 홈에 만들었어요");
-    expect(en.createdIn.single("Milk", "Shopping")).toBe("Created 'Milk' in Shopping");
-    expect(ko.createdIn.single("{이름}", "장보기")).toBe("'{이름}'을(를) 장보기에 만들었어요");
+    expect(ko.createdIn.single("우유 사기", "장보기")).toBe("'우유 사기'를 '장보기'에 만들었어요");
+    expect(ko.createdIn.single("Milk", null)).toBe("'Milk'을(를) 홈에 만들었어요");
+    expect(en.createdIn.single("Milk", "Shopping")).toBe("Created 'Milk' in 'Shopping'");
+    expect(ko.createdIn.single("{이름}", "장보기")).toBe("'{이름}'을(를) '장보기'에 만들었어요");
   });
 
   it("names the kind whose limit was reached", () => {
