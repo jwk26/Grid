@@ -1931,7 +1931,7 @@ touch emulation; Korean and English; the Ideas page's leave question from every 
 
 **Commit message:** `feat(sidebar): one rail in its final order, sizes and language on every page`.
 
-### Task 332: [ ] The rail as one Tab stop, and no place to delete on it
+### Task 332: [x] The rail as one Tab stop, and no place to delete on it
 
 **Files and actions:**
 - **One Tab stop** (new hook, for example `src/hooks/use-rail-focus.ts`, on the pattern of `use-grid-roving-focus.ts`): `↑`, `↓`, the entry that

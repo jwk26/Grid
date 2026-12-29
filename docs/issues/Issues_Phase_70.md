@@ -79,7 +79,7 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 ### Current state
 - Status: Accepted
 - Next: Task 332
-- Open: mi-2 (Task 327), mi-3 (Task 332)
+- Open: mi-2 (Task 327)
 
 ### Log
 - Work plan:
@@ -107,7 +107,7 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 - Decision: stage 1 accepted, with no line between the zones B and C (SPEC corrected), and with two changes: the disc of the page in view has no edge, on every entry, and a right-click on the rail opens no browser menu, the path excepted (user, 2026-12-29).
 - Stage 2: token rows and passages of DESIGN_TOKENS and SPEC; 25 scenes whose steps press the rail or show it, 0 failed steps.
 - mi-2 [Open] (low): a balloon of an entry with the keyboard's focus stays when the wheel scrolls the rail — cause: `sidebar-entry.tsx` keeps it on any scroll — fix: only on the scroll that the focus caused; Task 327, whose Favorites make the rail long enough to show it.
-- mi-3 [Open, built in Task 332] (low, older, wider since this task): beside a path longer than the window, a segment that its end hides still takes a dropped card, about 100px at 1024 (28 before); the move is asked about first — fix: no segment where the pointer is outside the path's visible box; Task 332, which changes where a drop is found.
+- mi-3 [Closed, user, 2026-12-29; built in Task 332] (low, older, wider since this task): beside a path longer than the window, a segment that its end hides still takes a dropped card, about 100px at 1024 (28 before); the move is asked about first — fix: no segment where the pointer is outside the path's visible box; Task 332, which changes where a drop is found.
 - Review (Finish): 1 to fix now, medium (the deadline chip broke into lines beside a long path) → fixed, measured at five windows; styling alone, so no further review. Notes: the wheel (low) → mi-2; the hidden segment (low) → mi-3; passages on the old rail (low) → corrected.
 - Decision: Task 324 accepted; mi-2 goes to Task 327 and mi-3 to Task 332 (user, 2026-12-29).
 
@@ -124,9 +124,9 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 ## Task 332 — The rail as one Tab stop, and no place to delete on it
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 332 acceptance; the user's window stands at http://localhost:3000/ (a new guest, 1920×960, no control set), with the hold file taken for it
-- Open: mi-3 (built, closes with the acceptance), mi-4 (Task 325), mi-5 and mi-6 (Task 327)
+- Status: Accepted
+- Next: Task 325
+- Open: mi-4 (Task 325), mi-5 and mi-6 (Task 327)
 
 ### Log
 - Work plan:
@@ -161,6 +161,7 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 
 - Review (the motion and the open look): nothing to fix now. Notes: the arrival on 홈 waited for the path's landing (low), no test held the look to its hook (low) → fixed; left, low: "a reload on Home plays the motion again"; behind the veil of 백업 and 계정 it shows only faintly.
 - mi-6 [Open] (medium for Task 327, low today): the mark of an arrival stays on for the whole visit, so a current entry that is drawn anew or moved in the document plays the motion again: the drawer's row each time it opens, the project in view as it becomes a Favorite, a Favorite moved — fix: end it after its `animationend`, and count no key that appears late on a settled page; Task 327.
+- Decision: Task 332 accepted, the proposals of the unattended run with it; mi-3 and Phase 60 mi-40 are closed; mi-4 goes to Task 325, mi-5 and mi-6 to Task 327 (user, 2026-12-29).
 
 ### Checkpoint
 - Changed: `use-rail-focus.ts`, `dnd-sight.ts`, `use-arrival.ts` (new); the look of an open entry and the motion of the disc; the rail, its entries and their menu; `grid-dnd.ts`, `drop-answer.ts`, `drag-announcements.ts`, `use-dnd.ts`, `grid-runtime.tsx`; the jiggle and Grid-40 are gone; SPEC and DESIGN_TOKENS.
