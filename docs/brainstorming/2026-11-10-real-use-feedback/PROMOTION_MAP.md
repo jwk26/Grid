@@ -440,7 +440,8 @@ tasks).
   the task window does (SPEC Bit Detail Popup, "A step's place"); until this phase it keeps its place. A task's card names
   its project with the chip of the task window, the same part (Task 322).
 - **From bundle 6** (user, 2026-12-27): the date and the place go in one save by Phase 71's option, here and in the task
-  window, whose second call and its exception in PLANNING_STANDARD §6 go with it.
+  window, whose second call and its exception in PLANNING_STANDARD §6 go with it. What this phase must keep for that, and
+  whether a date waits together with its place, is Phase 71 mi-1 (`Issues_Phase_71.md`, Task 330).
 - **Chips and tooltips built here** (user, 2026-12-27; drawn in `grid-final-board@27d8668`, branch `proposals/bundle-7`,
   `#/options/b7-chip/…`), as one part, seen in one go: the Calendar's cards, lists and search; the launcher's search, where a
   chip takes the place of the path at the right end of a task's and a step's row; the task window's chip, whose tooltip then
@@ -759,6 +760,13 @@ Bundle 6 (2026-12-27): the rows of phase 6, by the phase that takes each.
 | Phase 56 mi-1 and what is left of Phase 63 mi-1 | 71 |
 | Phase 68 Task 315 mi-2 (a step dated on the Calendar) | the save in 71, the rule in 7 |
 
+Added 2026-12-29 (the Phase 71 close). Closed there: Phase 56 mi-1 and what was left of Phase 63 mi-1.
+
+| Row | Phase |
+|---|---|
+| Phase 71 mi-1 (what the first caller of a step's place must keep) | 7 |
+| Phase 71 mi-2 (the three placement functions and a restore) | the next DB phase, whatever it changes |
+
 ## 7. Open decisions, by the phase that settles them
 
 | Phase | Open (06 §7 numbers where they exist) |
@@ -768,7 +776,7 @@ Bundle 6 (2026-12-27): the rows of phase 6, by the phase that takes each.
 | 4 | decided (user, 2026-12-24): DECISION "Visual stage bundle 4"; Phase 55 mi-3 has nothing left to word. The 2×2 default glyph, a project's edit window, a full parent, the lines for a refusal, the questions before text is lost and the moved toast are chosen too, on rendered proposals (user, 2026-12-24; same entry). Set at their stage (user, 2026-12-25; Phase 65 ledger): the placeholders, the accessible names, the deadline question's words for a project, the line over the limit when saving, the reason when a project's Grid is full and the refusal of an edit whose new parent went away |
 | 5 | decided (user, 2026-12-25): DECISION "Visual stage bundle 5"; N9 stays stored and leaves the screen. Set at their stage in Phase 68 (user, 2026-12-27): the words of the question about a step's date (할일창-70), the line for a step's date that passes the project's deadline too (할일창-69 and 71), the names of the new buttons for assistive technology (할일창-66 to 68). Set at their stage in Phase 67: the words of the two move questions, of the spoken steps and of a move below the deepest level. The guest limits grow to 110 projects and 320 tasks with the archived demo project (user, 2026-12-26) |
 | 6 | decided (user, 2026-12-25 to 2026-12-27): DECISION "Visual stage bundle 6". A project just placed from the Ideas page and then made a Favorite loses the Undo of that placement (Phases 55–56 flow review, A4): kept, without a word. Open, set at their stage in Phase 70: the names of the badge, the Calendar's mark, the account's marks and the drawer for assistive technology, the spoken words of a Favorite's move, the line of the chooser when nothing is left to choose |
-| 7 | ~~N7 Calendar Node route and role name~~ (none: user, 2026-12-26); N3 where "완료 보기" is remembered; whether a cleared deadline that was later than its project's can be put back by 되돌리기: `update_bit()` and `update_chunk()` refuse it (found at the Calendar's preparation, by reading) |
+| 7 | ~~N7 Calendar Node route and role name~~ (none: user, 2026-12-26); N3 where "완료 보기" is remembered; whether a cleared deadline that was later than its project's can be put back by 되돌리기: `update_bit()` and `update_chunk()` refuse it (found at the Calendar's preparation, by reading); whether a step's date waits with its place while a row must not move, or goes at once and the row may move (Phase 71 mi-1) |
 | 8 | N6 reading-view address; N13 existing archived Bits (until then one goes to Trash with its project and is deleted with it after 30 days: weigh it there); a restore from the Archive with an unknown outcome, which shows the failure toast even when it went through, as the Trash screen's in row 9; where the suggestion toast remembers it was shown; the copy row 아카이브-21 ("메뉴에서 아카이브를 선택해 주세요") against the menu row it points to, 아카이브로 이동 since Phase 60 (메뉴-68, user 2026-12-23) |
 | 9 | the Trash screen's restore with an unknown outcome: today it shows "Couldn't restore" (휴지통-4) even when the refetch settles that the item came back; after Phase 60 Task 286's store change the toast comes only after the refetch, at the moment the row leaves the list, so the wrong message overlaps the item's return (user, 2026-12-21; the Trash phase reads `WriteOutcomeUnknownError.kept` as Task 286's Undo does) |
 | 10 | N1 Retry reuses the operation id (proposal: yes); N8 Keep as done command form (Phase 58 reading: today a Scratch's status changes through `update_bit`, last write wins with no expected version, and through its Chunk writes, which recompute it under Hook 3 (`internal.settle_bit`); either moves the Scratch `version` + 1, so a pending Add Breakdown, Save Scratch title, Archive or Trash Scratch at the old version ends in `conflict`; rows and candidates untouched, no Inbox command reads the status; Phase 58 ledger, Task 283); N12 retiring `reconcile_*` |
@@ -899,3 +907,4 @@ Bundle 6 (2026-12-27): the rows of phase 6, by the phase that takes each.
 - 2026-12-28 — Phase 68 closed. No scene moved. Its deferred rows are in §6.
 - 2026-12-28 — the bundle 6 plan matched with Phase 68 as it closed: no number and no scene moved; its
   mi-11 waits until it is met in real use (user). The checks of Next.js's version and advisories go from §3.1 and §3.15 (user; DECISION "Next.js is not checked any more").
+- 2026-12-29 — Phase 71 closed, before Phase 70. No scene moved. Its deferred rows are in §6.

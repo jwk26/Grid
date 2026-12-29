@@ -307,6 +307,8 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **A new client function has to be named in three places of the database suites:** `helpers/function-cases.ts`, `coverage.db.test.ts` and `delete-my-account.db.test.ts` → run those suites first. *(Phase 69, Task 320)*
 
+**Time a SQL helper on the limit-sized account when a common call begins to use it.** A list helper written for a rare call was reused for every move, and a move took 131 ms in place of 2 while every test stayed green: a set-returning list inside `= any (…)` can be worked out once per row → put it in an inner select, which is read once, and time old and new in turn in one run. *(Phase 71, Task 331 mi-3)*
+
 ---
 
 ## Edge Functions and Monitoring
@@ -338,6 +340,8 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **Check a new server-confirmed command against SPEC §Write feel itself, not a feature section's summary of it.** SPEC §Deletion-grace dialog shortened the unknown-outcome rule to "one `ensure_account()` read decides it"; the work plan and its advisory review followed the shortening, and the read went out at the 15 s timeout while the cancel could still commit (Phase 47 MI-1 again). The `expert` review caught it. *(Phase 54, Task 266 mi-3)*
 
 **When a function does less than before, look at every caller for what it concludes from the answer.** A restore came to bring a project back alone, and the Undo of that project's own move still took `applied` for "everything is back" and closed without a word. *(Phase 69, Task 320)*
+
+**A note for a later phase is checked like code.** Notes on what the first caller of a new option must keep had five wrong or missing statements in three reviews, where the code had none → run each statement against the real store or hook before writing it, and mark what was only read. *(Phase 71, Task 330 mi-1)*
 
 ---
 

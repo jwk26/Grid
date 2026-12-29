@@ -9,6 +9,7 @@ import {
   type NodePatch,
   type PullRow,
 } from "@/lib/db/row-mapping";
+import type { ChunkPlace } from "@/lib/db/schema";
 import { UnknownOutcomeError, type Envelope } from "@/lib/db/snapshot-store";
 import type { GriddoSupabaseClient } from "@/lib/db/supabase-client";
 
@@ -128,11 +129,14 @@ export const callUpdateChunk = (
   id: string,
   changes: ChunkPatchRow,
   extendParent: boolean,
+  place?: ChunkPlace,
 ) =>
   callWrite(client, "update_chunk", {
     p_id: id,
     p_changes: changes,
     p_extend_parent: extendParent,
+    // Sent only when it is given: a call without it does what it did before.
+    ...(place === undefined ? {} : { p_place: place }),
   } satisfies Args<"update_chunk">);
 
 export const callDeleteChunk = (client: GriddoSupabaseClient, id: string) =>

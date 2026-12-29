@@ -49,7 +49,7 @@ export const asWriter = async (u: TestUser) => {
   return db;
 };
 /** True when no other session holds the row. */
-export const free = async (id: string, table: "nodes" | "bits" = "nodes") => {
+export const free = async (id: string, table: "nodes" | "bits" | "chunks" = "nodes") => {
   const db = await connect();
   try {
     await db.query(`select 1 from app.${table} where id = $1 for update nowait`, [id]);

@@ -216,6 +216,10 @@ export const createChunkSchema = chunkSchema.omit({
 export type Chunk = z.infer<typeof chunkSchema>;
 export type CreateChunk = z.infer<typeof createChunkSchema>;
 
+/** Where a Chunk goes in its Bit: right after another one, or first with `null` (SCHEMA Hook 3, Phase 71). */
+export const chunkPlaceSchema = z.object({ after: idSchema.nullable() }).strict();
+export type ChunkPlace = z.infer<typeof chunkPlaceSchema>;
+
 // --- What a deadline takes along (SCHEMA Hook 2, scenario 2) ---
 
 const pullList = <Entry extends z.ZodTypeAny>(entry: Entry) =>

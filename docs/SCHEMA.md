@@ -1474,7 +1474,7 @@ type WriteEnvelope<Result> = {
   `grid_full`, `not_found`, `invalid_target` (a move into a descendant, a Bit
   onto Home, a system-Node rule, from Phase 69 an archive or unarchive of an item in
   Trash; for Nodes see Hook 8), `invalid_input` (a malformed
-  `p_reserved_cells`; from Phase 66 a `p_pull` that Hook 2 refuses), `parent_inactive`, `deadline_exceeds_parent`,
+  `p_reserved_cells`; from Phase 66 a `p_pull` that Hook 2 refuses, from Phase 71 a `p_place` that Hook 3 refuses), `parent_inactive`, `deadline_exceeds_parent`,
   `account_deleting` (deletion fallback only), `account_missing`, and for
   the account backup `rate_limited`, `already_running`, `account_changed`
   and `unsupported_format` ([Account backup](#account-backup)); the
@@ -1529,7 +1529,7 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   end up under a trashed, archived or deleted Node. A restore that brings
   back trashed ancestors locks that ancestor chain `for update`. A Node
   parent change locks, in one statement ordered by id,
-  the moved Node's subtree and the target parent's ancestor chain (the target
+  the moved Node's subtree, the project it is in at that moment, and the target parent's ancestor chain (the target
   parent included) `for update`, then checks the cycle, depth and activity
   rules of Hook 8 on the locked rows, so two moves that would together form a
   cycle or a Node below level 2 cannot both pass (user, 2026-10-23).
@@ -1537,8 +1537,7 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   inside their Node too, since a permanent delete writes it (Hook 6); and the two
   helpers they lock with, `internal.lock_tree()` and `internal.lock_purge()`, take
   the ids that their lock statements return, and let their first locks go before
-  another try, as `update_node()` does (Phase 63 mi-1; `internal.lock_bit_and_node()`
-  keeps today's form until Phase 71). `internal.lock_restore()`, which finds the project of a Bit itself
+  another try, as `update_node()` does (Phase 63 mi-1), and from Phase 71 `internal.lock_bit_and_node()`. `internal.lock_restore()`, which finds the project of a Bit itself
   for `restore_bit()` and `unarchive_bit()`, lets its own go too, in one block with its checks: a call that
   already waits for a row of a block inside goes on waiting for the whole transaction.
 - **Cells.** Cell writes (create, move, restore with relocation, placement,
@@ -1574,7 +1573,11 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   changed, and try again, three times at most, then `40001`. Each does it in one block of its own:
   a call that waits for a row of a block that has ended well waits for the whole transaction, also when the
   block around it is rolled back. So `promote_bit_to_node()` takes the Grid lock, the Node and the Bit itself and
-  no longer calls `lock_bit_and_node()`, and a move reads the Node and its present parent again at each try. A field edit of `update_node()`
+  no longer calls `lock_bit_and_node()`, and a move reads the Node and its present parent again at each try; a new cell alone ends in `40001` as soon as
+  the Node has left the Grid that the call locked. A plain field edit of `update_node()` locks its row once more when a
+  restore has replaced it. The three placement functions (`place_direct_breakdown()`, `place_staged_candidate()`,
+  `internal.undo_placement()`) lock once and do not look at which rows they got, so one that waited for a restore can still
+  write a Node that it did not lock (Phase 71 mi-2, for the next DB-lane phase). A field edit of `update_node()`
   that locks the parent too (Phase 63, Hook 2) keeps to it when the Node moved
   meanwhile: it rolls back the block that took its first locks, which lets them
   go, before it locks the Node with its new parent.
@@ -2246,7 +2249,7 @@ neither. Where a step belongs is the client's rule and is not judged here.
   another tab added or deleted meanwhile does not refuse the date.
 - **What is written.** The Chunk's fields as before, and `order` 0, 1, 2 … on the Bit's Chunks
   whose order changes, the Chunk's own in the same update as its fields. Every written Chunk
-  is in `changes`.
+  is in `changes`. The present list is read by `order`, equal ones by id, as the client reads it.
 - **A neighbour that is not there** (deleted, or a Chunk of another Bit or of another account): the
   date is written, the order stays as it is, and it is no error.
 - **Refusals.** `invalid_input`, nothing written, for a `p_place` that is not an object with the one key
@@ -2259,7 +2262,9 @@ neither. Where a step belongs is the client's rule and is not judged here.
   takes; then, when the argument is given, the Bit's Chunks in one statement ordered by id, the
   Chunk itself among them.
 - **The client.** `updateChunk()` of the `DataStore` gets the place as an option, given only with a date.
-  The date and the new order show together and are taken back together. After an unknown outcome the
+  The date and the new order show together and are taken back together, with one exception: of two places on their
+  way at once, when the first is refused its date goes back at once, its place only with the answer to the second
+  (user, 2026-12-28). After an unknown outcome the
   Chunk's own date decides, since both are one transaction, and its place too when the date is the one it had. Its first caller is the Calendar phase.
 - Tests: the argument left out, null, first, after each neighbour, already in place; a neighbour that is deleted,
   in another Bit and of another account; malformed values and the own id; with an extension of the
