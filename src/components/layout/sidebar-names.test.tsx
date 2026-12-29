@@ -154,4 +154,15 @@ describe("the rail", () => {
     rerender(<Sidebar addDisabledReason="no" />);
     expect(stop()).toEqual(["launcher"]);
   });
+
+  it("tells the look that another page has come, and not between the two views of the Calendar", () => {
+    const isArriving = () => screen.getByRole("toolbar").hasAttribute("data-arriving");
+    const { rerender } = render(<Sidebar />);
+    state.pathname = "/calendar/weekly";
+    rerender(<Sidebar />);
+    expect(isArriving()).toBe(true);
+    state.pathname = "/calendar/monthly";
+    rerender(<Sidebar />);
+    expect(isArriving()).toBe(false);
+  });
 });

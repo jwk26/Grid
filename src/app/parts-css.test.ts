@@ -80,7 +80,12 @@ describe("part stylesheet (Task 281)", () => {
   it("keeps the disc of the page in view under the pointer", () => {
     const hover = all.filter(([selector]) => selector.includes("data-sidebar-key") && selector.includes(":hover"));
     expect(hover).toHaveLength(1);
-    expect(hover[0][0]).toContain(':not([data-dim], [aria-current="page"])');
+    expect(hover[0][0]).toContain(':not([data-dim], [data-pressed], [aria-current="page"])');
+  });
+
+  it("moves the disc of a page that has come and of an entry that is open", () => {
+    const moved = all.filter(([, body]) => body.includes("sidebar-arrive"));
+    expect(moved.map(([selector]) => selector.trim())).toEqual([':is([data-arriving] [data-sidebar-key][aria-current="page"], [data-sidebar-key][data-pressed])']);
   });
 
   it("styles each forced catalog state like its pseudo-class", () => {

@@ -3957,18 +3957,18 @@
     height: var(--sidebar-icon-size);
   }
 
-  [data-sidebar-key]:not([data-dim], [aria-current="page"]):is(:hover, [data-hot]) {
+  [data-sidebar-key]:not([data-dim], [data-pressed], [aria-current="page"]):is(:hover, [data-hot]) {
     background-color: hsl(var(--well-bg));
   }
 
-  /* Its own list or window is open; never the disc of the page in view. */
-  [data-sidebar-key][data-pressed] {
-    background-color: hsl(var(--well-bg));
-    box-shadow: inset 0 0 0 var(--selection-edge-width) hsl(var(--selection-edge));
-  }
-
-  [data-sidebar-key][aria-current="page"] {
+  /* The page in view, or its own list or window is open (user, 2026-12-29). */
+  [data-sidebar-key]:is([aria-current="page"], [data-pressed]) {
     background-color: hsl(var(--selection-bg));
+  }
+
+  /* The place has changed, or a list or window opens. An animation, since a rail drawn anew has nothing to fade from. */
+  :is([data-arriving] [data-sidebar-key][aria-current="page"], [data-sidebar-key][data-pressed]) {
+    animation: sidebar-arrive 0.5s ease-out;
   }
 
   [data-sidebar-key]:is(:focus-visible, [data-focus]) {

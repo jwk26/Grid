@@ -1093,7 +1093,9 @@ The Backup button, 백업, goes with Task 325: backup opens from the account win
 - **The current place.** Home, a built-in page, the Calendar in either view, Trash, a Favorite and a
   row of the drawer carry the same mark and `aria-current="page"`. Inside a project that lies
   under a Favorite, that Favorite carries a lighter mark, every one of them when several are on the
-  path. A closed drawer shows nothing of what is in it (user, 2026-12-25). The bar at the left edge
+  path. A closed drawer shows nothing of what is in it (user, 2026-12-25). When the place changes, the mark comes with a short motion,
+  the same on every page, and on the first one of a tab only when that is Home; an entry whose list or window is open has the mark's
+  look and motion too, without `aria-current` (user, 2026-12-29). The bar at the left edge
   and the dot on the pointer go.
 - **Keyboard.** The rail is one Tab stop, a toolbar to assistive technology: `↑` and `↓` move over
   its entries, dotted slots and the drawer's button included, and stop at its ends. The path follows Home, so when

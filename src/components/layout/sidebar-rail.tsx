@@ -12,6 +12,7 @@ import { HomeButton } from "@/components/layout/home-button";
 import { SidebarEntry, type SidebarKey } from "@/components/layout/sidebar-entry";
 import { SidebarPageEntry } from "@/components/layout/sidebar-page-entry";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { useArrival } from "@/hooks/use-arrival";
 import { RailProvider, useRailFocus } from "@/hooks/use-rail-focus";
 import type { UseBackup } from "@/hooks/use-backup";
 import type { RevealHandlers } from "@/hooks/use-breadcrumb-reveal";
@@ -127,11 +128,12 @@ export function SidebarRail({
     : pathname === "/trash" ? "trash"
     : null;
   const { rail, railProps } = useRailFocus<HTMLDivElement>(pathname, currentKey, "home");
+  const isArriving = useArrival(pathname, currentKey);
 
   return (
     <aside className="fixed left-0 top-0 z-[45] h-full" data-part="sidebar" onContextMenu={refuseBrowserMenuOnRail}>
       <RailProvider value={rail}>
-        <div aria-orientation="vertical" data-slot="sidebar-scroll" role="toolbar" {...railProps}>
+        <div aria-orientation="vertical" data-arriving={isArriving ? "" : undefined} data-slot="sidebar-scroll" role="toolbar" {...railProps}>
           <div data-sidebar-zone="a">
             <HomeButton isCurrent={currentKey === "home"} landing={homeLanding} onNavigate={onNavigate} revealHandlers={homeRevealHandlers} />
             {breadcrumbSlot ? (

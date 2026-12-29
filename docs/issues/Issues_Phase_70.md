@@ -126,7 +126,7 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 ### Current state
 - Status: Implemented, awaiting acceptance
 - Next: Task 332 acceptance; the user's window stands at http://localhost:3000/ (a new guest, 1920×960, no control set), with the hold file taken for it
-- Open: mi-3 (built, closes with the acceptance), mi-4 (Task 325), mi-5 (Task 327)
+- Open: mi-3 (built, closes with the acceptance), mi-4 (Task 325), mi-5 and mi-6 (Task 327)
 
 ### Log
 - Work plan:
@@ -155,12 +155,19 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 - mi-5 [Open] (medium for Task 327, low today): an entry that goes while the browser's window is in the background passes on the stop but not the focus — cause: the window's own blur makes `use-rail-focus.ts` forget that the entry has the focus — fix: ignore a blur while `document.activeElement` is still that entry and it is not disabled, with a test; Task 327, whose Favorites can go in another tab.
 - Check for a later browser test: with the focus on `+`, trash the project in another tab; `Go to Home` has the focus. jsdom passes it on the old code when `+` is only disabled.
 
+- Decision: the three checks of the checkpoint are right; the disc of the page in view comes with motion when an entry is clicked (user, 2026-12-29). First built as a disc that grew out of the icon, which broke off from the pointer's circle; then, as the user asked, on the pattern of Home's landing: the full circle turns lime and a ring spreads, on every page alike. Then (user, 2026-12-29): the ring on 테마, 백업 and 계정 as they open, and on 홈 when a tab opens there. Before, only the pages of the Grid's layout faded, since the others draw the rail anew (`use-arrival.ts`, `sidebar-arrive`).
+
+- Decision: an entry whose list or window is open is lime without an edge, as the page in view, for `+`, 테마, 백업 and 계정; and the motion is A of three shown: the colour and the ring go together and end together in 0.5s (user, 2026-12-29). SPEC and DESIGN_TOKENS follow.
+
+- Review (the motion and the open look): nothing to fix now. Notes: the arrival on 홈 waited for the path's landing (low), no test held the look to its hook (low) → fixed; left, low: "a reload on Home plays the motion again"; behind the veil of 백업 and 계정 it shows only faintly.
+- mi-6 [Open] (medium for Task 327, low today): the mark of an arrival stays on for the whole visit, so a current entry that is drawn anew or moved in the document plays the motion again: the drawer's row each time it opens, the project in view as it becomes a Favorite, a Favorite moved — fix: end it after its `animationend`, and count no key that appears late on a settled page; Task 327.
+
 ### Checkpoint
-- Changed: `use-rail-focus.ts`, `dnd-sight.ts` (new); the rail, its entries and their menu; `grid-dnd.ts`, `drop-answer.ts`, `drag-announcements.ts`, `use-dnd.ts`, `grid-runtime.tsx`; the jiggle and Grid-40 are gone; SPEC and DESIGN_TOKENS.
+- Changed: `use-rail-focus.ts`, `dnd-sight.ts`, `use-arrival.ts` (new); the look of an open entry and the motion of the disc; the rail, its entries and their menu; `grid-dnd.ts`, `drop-answer.ts`, `drag-announcements.ts`, `use-dnd.ts`, `grid-runtime.tsx`; the jiggle and Grid-40 are gone; SPEC and DESIGN_TOKENS.
 - Verified: the gate without `test:db` and `check:edge`; each guard taken away once; in the browser the Tab order with the path shown, hidden and the stop below 홈, drags over the rail by mouse and touch with the requests read, by key, on the Calendar, 1024×400 and 1024×500, forced colours; Back, a held `Enter` and the menus on the production build.
 - Please check: 캠핑 dragged over the rail and let go there; `Tab`, then `↓` to 계정; 아이디어's menu left open over Back.
 - Decided without asking: the list in the header; every entry dims, 홈, `+`, 백업 and 계정 too, as SPEC says — undo: `isDragging` in `sidebar-entry.tsx`; a card let go left of the window goes back too — undo: `isOverRail()`.
-- Unresolved: mi-4, mi-5; low: "a built-in entry's menu stays open when only `?bit=` changes"; "the theme list stays between Grids and between the Calendar views, and the account window stays between Grids" (Tasks 329, 325); "the toolbar has no accessible name, and the path's buttons lie inside it"; "the rail can be left with no Tab stop when its own `.focus()` does nothing"; "'Focused' stays in the memory when an entry is drawn anew under the same key", no path found for either; past the other edges of the window the nearest cell still takes a card.
+- Unresolved: mi-4, mi-5, mi-6; low: "a built-in entry's menu stays open when only `?bit=` changes"; "the theme list stays between Grids and between the Calendar views, and the account window stays between Grids" (Tasks 329, 325); "the toolbar has no accessible name, and the path's buttons lie inside it"; "the rail can be left with no Tab stop when its own `.focus()` does nothing"; "'Focused' stays in the memory when an entry is drawn anew under the same key", no path found for either; past the other edges of the window the nearest cell still takes a card.
 - Not checked: "A toast labelled 열기 itself, a menu opened by key under a toast, and a page change by a link under an open menu"; "Drags of items already placed on a Calendar day, and Calendar drags by touch"; "English, reduced motion, the time picker beside the path, real touch hardware, Safari and Firefox"; mi-3 with real long titles (the path was cut by CSS).
 - Lesson: a part that passes the focus on by what it remembers takes it from whoever got it meanwhile → ask `document.activeElement` at that moment. A test for it passed on the old code, since jsdom sends a blur that the browser does not → run a new test once without its fix.
 - Review: 1 no stop left when `+` is disabled (medium, plan) → fixed. 2 a card let go left of the window (medium, plan) → fixed. 3 the focus taken from `Go to Home` (medium, fix now) → fixed. 4 the window in the background (medium for 327, note) → mi-5.
