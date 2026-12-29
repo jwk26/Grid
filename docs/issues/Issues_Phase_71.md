@@ -143,3 +143,15 @@ Baseline gate (2026-12-28, `origin/main` `e8067a9b`): `git diff --check` pass; `
 - Not checked: "How production's PostgREST treats `40001`"; "the old functions under my random run".
 - Lesson: a helper written for a rare call was reused for a common one, and a move took 131 ms while every test stayed green → time a reused SQL helper on the limit-sized account before its stage closes; a set-returning list inside `= any (…)` can be worked out once per row, so put it in an inner select.
 - Review: no Fix now in the three reviews of the code; the notes are fixed or named above.
+
+## Close — 2026-12-29
+
+- Phase 71 closed through `/end-phase`. Tasks 330 and 331 accepted (user, 2026-12-28 and 2026-12-29); the phase detail is in `docs/execution-plan/archive/phase-71.md`. `origin/main` stayed at the start's commit (`e8067a9b`), so nothing was merged in.
+- Phase 70 is still open and merges second. A trial merge with its branch (`a6017726`) before the close documents had no conflict; in `src/lib/db/` both changed `supabase-store.ts`, `datastore.ts` and `schema.ts`, at other places. Its totals in "Next Numbers" have to count this phase too.
+- Diff read against the plan and this ledger: no change without a reason in one of them. The plan names three functions for Task 331 and the migration changes a fourth, `internal.pull_node_set()` (mi-3, accepted by the user). No difference found between the code and the canonical documents.
+- Conformance (PLANNING_STANDARD §6): no Blocking finding. The SQL checklist holds for `update_chunk()`, `update_node()`, `promote_bit_to_node()`, the two changed helpers and the two new ones, `internal.valid_place()` and `internal.write_chunk_order()` (owner `griddo_writer`, empty `search_path`, EXECUTE for `authenticated` on the public ones only, one signature each, Grid, Nodes, Bits, Chunks in order, complete `changes`; cross-account, concurrency and change-set tests; an `expert` review before each acceptance); no new table, Edge Function or secret; nothing in `src/components/` or `src/hooks/` changed. Advisory: none.
+- Items: mi-1 deferred to the Calendar phase, mi-2's placement half to the next DB-lane phase, whatever it changes (no such phase is planned yet), mi-3 fixed; rows in `Issues_Deferred.md` and in PROMOTION_MAP §6, the user's question of mi-1 also in its §7. Phase 56 mi-1 and Phase 63 mi-1 closed. The low findings of the two Checkpoints stay there, with no item.
+- Gate watch for the next phases: the tests in the header; none was added.
+- Lessons: two entries in `LEARNINGS.md` (Supabase / Postgres: Task 331's; Planning: Task 330's). No new rule for `CLAUDE.md` or the planning standard; no older entry became obsolete.
+- Workflow findings to file: none (no `Workflow note:` and no `(skill)` lesson in this ledger).
+- Trials and holds: #28 (hold): not met, no defect that only the browser shows was found. #32 (trial): runs after the merge; its result follows here or on the issue.
