@@ -125,7 +125,7 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 
 ### Current state
 - Status: Implemented, awaiting acceptance
-- Next: Task 332 acceptance
+- Next: Task 332 acceptance; the user's window stands at http://localhost:3000/ (a new guest, 1920×960, no control set), with the hold file taken for it
 - Open: mi-3 (built, closes with the acceptance), mi-4 (Task 325), mi-5 (Task 327)
 
 ### Log
