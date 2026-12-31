@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getDataStore, liveRead } from "@/lib/db/datastore";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { favoritePlaces, favoritesOf, type FavoritePlace } from "@/lib/utils/favorites";
+import { forgetFavoriteNodes, keepFavoriteNodes, lastFavoriteNodes } from "@/stores/last-favorites";
 import type { Node } from "@/types";
 
 const setFavorite = async (id: string, place: FavoritePlace): Promise<void> => {
@@ -16,11 +17,7 @@ export const addFavorite = (id: string, place?: number) => setFavorite(id, place
 export const moveFavorite = (id: string, place: number) => setFavorite(id, place);
 export const removeFavorite = (id: string) => setFavorite(id, null);
 
-/**
- * What the rail in view has read. The Grid, the Calendar and Trash each draw a rail of their own: the next one
- * starts with it, or its Favorites would blink. With no rail in view it goes, so it never reaches another account.
- */
-let read: Node[] | null = null;
+/** The rails in view. */
 let readers = 0;
 
 /**
@@ -29,13 +26,13 @@ let readers = 0;
  * failure puts the order back and shows its own toast.
  */
 export function useFavorites() {
-  const [nodes, setNodes] = useState(() => read);
+  const [nodes, setNodes] = useState(lastFavoriteNodes);
 
   useEffect(() => {
     readers += 1;
     const subscription = liveRead((dataStore) => dataStore.getAllActiveNodes()).subscribe({
       next: (next) => {
-        read = next;
+        keepFavoriteNodes(next);
         setNodes(next);
       },
       error: (error) => console.error(error),
@@ -45,7 +42,7 @@ export function useFavorites() {
       readers -= 1;
       // The rail that takes this one's place counts itself right after.
       setTimeout(() => {
-        if (readers === 0) read = null;
+        if (readers === 0) forgetFavoriteNodes();
       });
     };
   }, []);

@@ -293,8 +293,8 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 
 ### Current state
 - Status: In Progress
-- Next: the review of stage 2, then stage 3
-- Open: mi-2, mi-5 and mi-6 (this task)
+- Next: the full gate, then the Finish review
+- Open: mi-9, mi-10; mi-2, mi-5 and mi-6 are built and wait for the user
 
 ### Log
 - Work plan:
@@ -323,3 +323,6 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 - mi-9 [Open] (low): 19 cases of `entry-surface.test.tsx` passed their time limit in one whole run while a browser and a second server were at work; the file passes alone. Compared by name at the next gate.
 - Review (stage 1): 1 to fix now, medium (the comparison scene `menu-node-danger` pointed at 아카이브 since the new row) → fixed. Notes, all low: the arrival's rule could loop on an account read again, a Favorite left out of a menu gave no type error, no specimen of 제거 → fixed.
 - Stage 2 built. Found in its tests: the drawer's button was drawn twice as it came and lost the focus → no Radix trigger. The Favorites blinked for a frame on a rail drawn anew → the next rail starts with what the last one read. The 15 comparisons show no difference but the ones in the maps' README.
+- Review (stage 2): 2 to fix now, medium (on the Ideas page an editor that saved late took the focus and shut the drawer; 열기 on a toast left the focus on "+2") → fixed at one place, `launcher-open.ts`. Notes: another account's Favorites could show for a moment (low), a drawer that fades out took a key (low), a typed time saved without its question (low, as a menu does; now a sentence in SPEC) → fixed.
+- mi-10 [Open] (low, probably older, seen once by the reviewer): a task opened by 열기 with the focus on the page itself leaves the focus on nothing as its window closes; cause not traced.
+- Stage 3 done: 54 older scenes with the rail or a card's menu, 0 failed steps; Back and Forward with the drawer open on the production build.

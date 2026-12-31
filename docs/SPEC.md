@@ -1138,7 +1138,8 @@ five: none). A new account and the demo have none.
   and a change of the page close it, and the focus goes back to the button. The menu of a row opens over the open
   drawer and gives the focus back to the row; when what it opens closes the drawer, as an edit window does, the
   drawer's button has the focus afterwards.
-- A click or `Enter` on a Favorite opens its Grid, from the Ideas page after its leave question.
+- A click or `Enter` on a Favorite opens its Grid, from the Ideas page after its leave question. The press that opens the drawer finishes
+  a time typed beside the path as one that opens a menu does: it is saved, and nothing is asked.
 
 **Adding and removing.**
 - **By menu:** a project's menu has 즐겨찾기에 추가 (공통-15) after Edit, or 즐겨찾기에서 제거

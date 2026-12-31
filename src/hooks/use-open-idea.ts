@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect } from "react";
 import { requestActiveTriageDeparture, type TriageDepartureRequestResult } from "@/hooks/use-triage-departure";
 import { getDataStore } from "@/lib/db/datastore";
-import { closeEntryMenu } from "@/lib/launcher-open";
+import { closeRailLayers } from "@/lib/launcher-open";
 import { gridOnScreen } from "@/lib/open-item";
 import { useTriageStore } from "@/stores/triage-store";
 
@@ -33,7 +33,7 @@ export function useOpenIdea(): (id: string) => Promise<TriageDepartureRequestRes
   const router = useRouter();
   return useCallback(
     async (id) => {
-      await closeEntryMenu();
+      await closeRailLayers();
       const nodes = await (await getDataStore()).getAllActiveNodes();
       const inbox = nodes.find((node) => node.systemRole === "inbox");
       if (inbox === undefined) return "blocked";

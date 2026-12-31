@@ -80,6 +80,8 @@ export function FavoritesDrawer({
   useClosesWithPage(isOpen, () => onOpenChange(false));
 
   function choose(href: string, event: MouseEvent) {
+    // It fades out, and still has the focus.
+    if (!isOpen) return;
     // The second press of a double click would open what lies behind.
     if (event.detail > 0) swallowSecondPress(event);
     // Before the page is left, which may ask first and gives the focus back to what had it.

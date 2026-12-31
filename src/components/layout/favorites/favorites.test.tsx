@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SidebarRail } from "@/components/layout/sidebar-rail";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { isDialogLayerOpen, isLayerDrawn } from "@/lib/dialog-layer";
-import { openLauncher } from "@/lib/launcher-open";
+import { closeRailLayers, openLauncher, passLauncherOpener } from "@/lib/launcher-open";
 import { useLocaleStore } from "@/stores/locale-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import type { Node } from "@/types";
@@ -239,6 +239,36 @@ describe("the drawer", () => {
     await waitFor(() => expect(useQuickCaptureStore.getState().activeOverlay).toBe("launcher"));
     expect(drawer()).toBeNull();
     expect(useQuickCaptureStore.getState().launcher.opener).toBe(entries("drawer")[0]);
+  });
+
+  it("keeps the focus from an editor that saves late, and goes before what a toast opens", async () => {
+    render(<><Rail favorites={some(7)} /><button type="button">edit</button></>);
+    expect(passLauncherOpener(screen.getByText("edit"))).toBe(false);
+    openDrawer();
+    await waitFor(() => expect(rows()[0]).toHaveFocus());
+    expect(passLauncherOpener(screen.getByText("edit"))).toBe(true);
+    await act(() => closeRailLayers());
+    expect(drawer()).toBeNull();
+    expect(entries("drawer")[0]).toHaveFocus();
+    expect(passLauncherOpener(screen.getByText("edit"))).toBe(false);
+  });
+
+  it("runs no row while it fades out", async () => {
+    // jsdom has no motion, and Radix keeps a layer for as long as its animation changes.
+    const real = window.getComputedStyle;
+    const style = vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) =>
+      new Proxy(real(element, pseudo), {
+        get: (of, name) => (name === "animationName" ? (element.getAttribute("data-state") ?? "none") : name === "display" ? "block" : Reflect.get(of, name, of)),
+      }),
+    );
+    render(<Rail favorites={some(7)} />);
+    openDrawer();
+    await waitFor(() => expect(rows()[0]).toHaveFocus());
+    fireEvent.keyDown(rows()[0], { key: "Escape" });
+    expect(rows()).toHaveLength(2);
+    fireEvent.click(rows()[0]);
+    expect(onNavigate).not.toHaveBeenCalled();
+    style.mockRestore();
   });
 
   it("closes with the page", async () => {

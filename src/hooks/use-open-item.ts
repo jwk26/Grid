@@ -6,7 +6,7 @@ import { requestActiveTriageDeparture, type TriageDepartureRequestResult } from 
 import { wantWindowFocus, type WindowPlace } from "@/lib/bit-window-focus";
 import { getDataStore } from "@/lib/db/datastore";
 import { enterGrid, returnFocus, wantGridAfterWindow } from "@/lib/grid-stop";
-import { closeEntryMenu } from "@/lib/launcher-open";
+import { closeRailLayers } from "@/lib/launcher-open";
 import { gridOnScreen } from "@/lib/open-item";
 import { gridPage, rememberCell } from "@/stores/grid-focus-store";
 
@@ -29,7 +29,7 @@ async function openItem(
   { kind, id, parentId, stepId }: OpenItemRequest,
   push: (href: string) => void,
 ): Promise<TriageDepartureRequestResult> {
-  await closeEntryMenu();
+  await closeRailLayers();
   const at: WindowPlace = stepId === undefined ? "window" : { stepId };
   const openBitId = new URLSearchParams(window.location.search).get("bit");
   if (kind === "bit" && openBitId === id) {
