@@ -233,8 +233,8 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 ## Task 326 — The `+` menu, the same on every page and never disabled
 
 ### Current state
-- Status: In Progress
-- Next: stage 2, the rest
+- Status: Implemented, awaiting acceptance
+- Next: Task 326 acceptance
 - Open: none
 
 ### Log
@@ -263,8 +263,15 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 - The user asked to see 다 (the menu starts on the first line of the Grid, 14px from the rail, on every page) and B (light bulb, the 2×2 of a project, the circle of a task), since 가 looked cramped (2026-12-31). Built in the app, the menus of the built-in entries by key and the launcher, the empty cell's menu, the create window and the idea window with them (`rail-edge.ts`, `kind-icons.ts`).
 - Question: 상태-40, "이 프로젝트는 열 수 없어요", stands under the rows 프로젝트 and 할 일 and reads as if it were about the row; it means the project at this address. Recommended: "여기에는 만들 수 없어요" / "Can't add here", in the launcher too.
 - Decision: stage 1 accepted, with 다, B and the English words of the two groups; at an unavailable address the rows are only dimmed, without words, since the screen says "Couldn't open this Grid." (user, 2026-12-31). The launcher and the create window keep 상태-40. The documents went along in stage 1's commit.
+- Stage 2 done: the 15 scenes and the part that go through the `+`, 0 failed steps; Back and Forward with the menu open on the production build.
+- Review (Finish): nothing to fix now. Notes, all low: a test for the menu's place, one source of the icons, five sentences of SPEC and the plan → fixed; the rest in the Checkpoint.
 
 ### Checkpoint
-- Changed (stage 1): the `+` menu in `entry-surface.tsx`, one `+` in the rail, a group's words in the menu part; the Calendar's own `+` and the disabled `+` are gone; the comparison tool can show a full Grid.
-- Verified (stage 1): its tests, each guard taken away once; the 4 comparisons; in the browser nine pages at three windows, each kind made from each page to its toast, a second press, double click, held keys, touch, `Cmd+K`, Back, a Grid filled and trashed in another tab, an idea removed elsewhere, forced colours, reduced motion.
-- Please check: the menu open, on a full Grid, at the deepest level, at an unavailable address; the English words of the two groups.
+- Changed: the `+` menu in `entry-surface.tsx`, one `+` in the rail, a group's words in the menu part; `rail-edge.ts` and `kind-icons.ts` (new) with the icons of the launcher, the empty cell's menu, the create window and the idea window; `deepest-notice.tsx`, `use-open-item.ts`; the Calendar's own `+` and the disabled `+` are gone; the comparison tool can show a full Grid; SPEC, DESIGN_TOKENS, the plan and the real-use DECISION.
+- Verified: the gate without `test:db` and `check:edge`; each guard of the menu taken away once; the 4 comparisons and every scene through the `+`; in the browser nine pages at three windows, each kind made from each page to its toast, a second press, double click, held keys, touch, `Cmd+K`, a Grid filled and trashed in another tab, an idea removed elsewhere, forced colours, reduced motion, both languages.
+- Please check: seen and accepted by the user (2026-12-31) but for the unavailable address, whose two rows are now dimmed without words.
+- Decided without asking: the menus of the built-in entries by key start on the same line — undo: `sidebar-page-entry.tsx`; ideas in the launcher's results have the light bulb too — undo: `ITEM_ICONS` in `launcher-row.tsx`; 상태-40 stays in the launcher and the create window; 열기 on a toast gives the focus to the Grid — undo: the blur in `use-open-item.ts`.
+- Unresolved, all low: "`Cmd+K` over the `+` menu can lose the launcher to the deepest-level notice", very rare; "a failed page read leaves the `+` pressed with no menu", where `Esc` does not clear it and the Grid's keys do nothing until the `+` is pressed again; a toast can cover the menu's first words beside a shown path; "the theme popover starts on the rail's own edge" (Task 329 replaces it).
+- Not checked: "I did not press the sign-out button in the app"; Safari and Firefox, a real touch screen, a screen reader.
+- Lesson: a layer that closes first and opens its window a moment later leaves a gap in which whatever waits for "nothing is open" comes → look for such waiters when a surface becomes a menu. In jsdom a guard of one test (a swallowed second press) can eat the first press of the next → press at another place.
+- Review: 1 a guest cannot fill a Grid for the comparisons (high, plan) → fixed. 2 "kept by a press elsewhere" (medium, plan) → the plan's line changed by the user. 3 the notice over the create window (medium, fix now) → fixed. 4 the focus stays on the `+` after 열기 (low to medium, older) → fixed. 5 `Cmd+K` and the notice (low, note) → open.

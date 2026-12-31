@@ -1,6 +1,6 @@
 "use client";
 
-import { Lightbulb } from "lucide-react";
+import { KIND_ICONS } from "@/components/icons/kind-icons";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { PendingLoader } from "@/components/feedback/pending-loader";
@@ -163,7 +163,7 @@ function OpenedWindow({ isOpen, opening, onCreateIdea, onCaptured }: IdeaWindowP
           >
             <DialogPrimitive.Title className="sr-only">{common.addIdea}</DialogPrimitive.Title>
             <div data-slot="launcher-input">
-              <Lightbulb aria-hidden="true" />
+              <KIND_ICONS.idea aria-hidden="true" />
               <input
                 ref={inputRef}
                 aria-busy={isSaving}

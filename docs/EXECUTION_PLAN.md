@@ -2024,7 +2024,7 @@ of `Tab` and `Esc` in both windows, forced-colours mode, reduced motion, touch e
   of `grid-runtime.tsx` that closes the surface as soon as the Grid is unavailable: the menu stays and its two rows dim.
 - `launcher-open.ts` and `dialog-layer.ts`: the menu closes first when the launcher opens, as the surface does; a change of the page
   closes it.
-- Copy: 사이드바-8, 사이드바-9, 사이드바-25, 공통-39, 공통-40, 메뉴-14, 공통-34, 상태-40; the launcher keeps 공통-9, 공통-12 and 공통-13.
+- Copy: 사이드바-8, 사이드바-9, 사이드바-25, 공통-39, 공통-40, 메뉴-14, 공통-34; the launcher keeps 공통-9, 공통-12, 공통-13 and 상태-40.
 - `maps/grid.json`: the 4 scenes, and the steps that press "New Node" and "New Bit".
 
 **Dependencies:** Task 325.
