@@ -2011,7 +2011,7 @@ of `Tab` and `Esc` in both windows, forced-colours mode, reduced motion, touch e
 
 **Commit message:** `feat(sidebar): the marks of ideas, the Calendar and the account; backup opens from the account window`.
 
-### Task 326: [ ] The `+` menu, the same on every page and never disabled
+### Task 326: [x] The `+` menu, the same on every page and never disabled
 
 **Files and actions:**
 - `src/components/quick-capture/entry-surface.tsx` becomes a menu of the menu part beside the `+`, with a line of words over each of its two

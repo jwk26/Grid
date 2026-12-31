@@ -233,8 +233,8 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 ## Task 326 — The `+` menu, the same on every page and never disabled
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 326 acceptance
+- Status: Accepted
+- Next: Task 327
 - Open: none
 
 ### Log
@@ -265,6 +265,7 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 - Decision: stage 1 accepted, with 다, B and the English words of the two groups; at an unavailable address the rows are only dimmed, without words, since the screen says "Couldn't open this Grid." (user, 2026-12-31). The launcher and the create window keep 상태-40. The documents went along in stage 1's commit.
 - Stage 2 done: the 15 scenes and the part that go through the `+`, 0 failed steps; Back and Forward with the menu open on the production build.
 - Review (Finish): nothing to fix now. Notes, all low: a test for the menu's place, one source of the icons, five sentences of SPEC and the plan → fixed; the rest in the Checkpoint.
+- Decision: Task 326 accepted, the unavailable address seen in the prepared window (user, 2026-12-31).
 
 ### Checkpoint
 - Changed: the `+` menu in `entry-surface.tsx`, one `+` in the rail, a group's words in the menu part; `rail-edge.ts` and `kind-icons.ts` (new) with the icons of the launcher, the empty cell's menu, the create window and the idea window; `deepest-notice.tsx`, `use-open-item.ts`; the Calendar's own `+` and the disabled `+` are gone; the comparison tool can show a full Grid; SPEC, DESIGN_TOKENS, the plan and the real-use DECISION.
