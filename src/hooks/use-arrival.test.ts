@@ -73,3 +73,8 @@ it("is over once its motion has ended, not that of another part", () => {
   rerender({ page: "/trash", name: "trash" });
   expect(result.current.isArriving).toBe(true);
 });
+it("does not mind an account that is read again", () => {
+  const { result, rerender } = rail("/", "home");
+  rerender({ page: "/", name: "home", isRead: false });
+  expect(result.current.isArriving).toBe(true);
+});

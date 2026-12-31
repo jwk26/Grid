@@ -147,7 +147,9 @@ export function ItemMenu({ menu, onOpen, dragging = false, className, onPoint, o
   const afterClose = useRef<(() => void) | null>(null);
 
   const subject: MenuSubject = node
-    ? { kind: "node", builtIn: node.systemRole !== null, isFavorite: node.favoriteOrder !== null }
+    ? node.systemRole !== null
+      ? { kind: "node", builtIn: true }
+      : { kind: "node", builtIn: false, isFavorite: node.favoriteOrder !== null }
     : { kind: "bit", complete: menu.bit.status === "complete", title: menu.bit.title, parentLevel: menu.parentLevel };
 
   function run(action: MenuAction) {

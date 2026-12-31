@@ -22,6 +22,8 @@
 // the session is stored under a key made from its host. After the reload, confirm that the app
 // opened this guest: `localStorage[storageKey(supabaseUrl)]` holds `userId`, and a returned id opens.
 //
+// setFavorites({ ids, publishableKey }) gives that guest these Favorites, in order, by `set_favorite()`.
+//
 // What seed() does: signs up a new anonymous user (local captcha is off), calls `ensure_account`
 // as that guest (the copy of the seed), reads `get_snapshot` to confirm the seed arrived, and
 // stores the session where the app's Supabase client reads it. It never takes a secret key and
@@ -170,5 +172,26 @@ window.griddoBoardData = (() => {
     };
   }
 
-  return { storageKey, assertLocal, titlePaths, seed };
+  /** The stored guest's Favorites become these Nodes, in this order, by the app's own write (Phase 70 Task 327). */
+  async function setFavorites({ ids, publishableKey, supabaseUrl = DEFAULT_SUPABASE_URL }) {
+    assertLocal(supabaseUrl);
+    const session = JSON.parse(localStorage.getItem(storageKey(supabaseUrl)) ?? "null");
+    if (!session?.access_token) throw new Error("setFavorites needs the seeded guest's session");
+    const asGuest = { apikey: publishableKey, Authorization: `Bearer ${session.access_token}` };
+    const call = async (name, body) => {
+      const answer = await post(`${supabaseUrl}/rest/v1/rpc/${name}`, asGuest, body);
+      if (!answer.ok) throw new Error(`${name} failed (${answer.status}): ${answer.text}`);
+      return answer.json;
+    };
+    const { nodes } = await call("get_snapshot", {});
+    for (const node of nodes) {
+      if (node.favorite_order !== null) await call("set_favorite", { p_node_id: node.id, p_position: null });
+    }
+    for (const [place, id] of ids.entries()) {
+      const { status } = await call("set_favorite", { p_node_id: id, p_position: place });
+      if (status !== "applied") throw new Error(`set_favorite was not applied: ${status}`);
+    }
+  }
+
+  return { storageKey, assertLocal, titlePaths, seed, setFavorites };
 })();

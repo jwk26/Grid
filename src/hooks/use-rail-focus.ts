@@ -43,7 +43,7 @@ export function useRailTabIndex(stop: string, isDisabled: boolean): 0 | -1 | und
   useLayoutEffect(() => {
     tellChange?.();
     return tellChange;
-  }, [tellChange, isDisabled]);
+  }, [tellChange, stop, isDisabled]);
   if (rail === null) return undefined;
   return rail.stop === stop ? 0 : -1;
 }

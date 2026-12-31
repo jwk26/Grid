@@ -77,7 +77,7 @@
 사이드바-31	사이드바	꼬리표	Guide	도움말	도움말	도움말		정해짐	정해짐	default-theme DECISION — Korean Guide button (user, 2026-11-20): 도움말		225	http://localhost:5200/#/sidebar/default/guide-hover	사이드바 이름(11-20 "Korean Guide button": 도움말)
 사이드바-32	사이드바	머리글			즐겨찾기에 추가할 프로젝트	즐겨찾기에 추가할 프로젝트		사용자	새 제안	grid-final-board@e77e248 CHOICES.md			http://localhost:5230/#/options/b6-slot	점선 빈자리를 누르면 열리는 창 · 검색 칸은 공통-11 · 확정(user, 2026-12-25)
 사이드바-33	사이드바	글			모든 프로젝트가 즐겨찾기에 있어요				새 제안	묶음 6 /craft-docs				같은 창에 고를 것이 없을 때 · 프로젝트가 하나도 없으면 런처-40 · 단계에서 정함(Phase 70 Task 333)
-사이드바-34	사이드바	읽기 글(aria)			즐겨찾기 {n}개 더 보기				새 제안	묶음 6 준비				서랍 단추 +n의 이름 · 단계에서 정함(Phase 70 Task 327)
+사이드바-34	사이드바	읽기 글(aria)			즐겨찾기 {n}개 더 보기	즐겨찾기 {n}개 더 보기	More favorites, {n}		새 제안	묶음 6 준비				서랍 단추 +n의 이름 · 단계에서 정함(Phase 70 Task 327)
 사이드바-35	사이드바	읽기 글(aria)			아이디어, {n}개	아이디어, {n}개	Ideas, {n}		새 제안	묶음 6 준비				배지가 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
 사이드바-36	사이드바	읽기 글(aria)			캘린더, 지난 마감 있음	캘린더, 지난 마감 있음	Calendar, a deadline has passed		새 제안	묶음 6 준비				빨간 "!"가 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
 사이드바-37	사이드바	읽기 글(aria)			캘린더, 가까운 마감 있음	캘린더, 가까운 마감 있음	Calendar, a deadline is near		새 제안	묶음 6 준비				점이 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
@@ -1152,7 +1152,7 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 안내-101	안내	말풍선 · 안내	Let’s go to Home	홈 화면으로 이동해요	홈 화면으로 이동해요	홈 화면으로 이동해요		정해짐	정해짐	default-theme DECISION — Board work split in two (user, 2026-12-01, "ok" to option A)		2	http://localhost:5200/#/guide/default/welcome/home	
 안내-102	안내	창 글	You can drag cards to move them	카드를 드래그해서 옮길 수 있어요	카드를 드래그해서 옮길 수 있어요	카드를 드래그해서 옮길 수 있어요		정해짐	정해짐	default-theme DECISION — Deepest-level notice (user, 2026-11-22)		2	http://localhost:5200/#/guide/default/welcome/tips-a	
 안내-103	안내	창 글	Work left untouched slowly fades	오래 손대지 않은 일은 점점 흐려져요	오래 손대지 않은 일은 점점 흐려져요	오래 손대지 않은 일은 점점 흐려져요		정해짐	정해짐	default-theme DECISION — Deepest-level notice (user, 2026-11-22)		2	http://localhost:5200/#/guide/default/welcome/tips-a	
-안내-104	안내	창 글	Pin the projects you open often to Favorites	자주 여는 프로젝트는 즐겨찾기에 고정해 두세요	자주 여는 프로젝트는 즐겨찾기에 고정해 두세요	자주 여는 프로젝트는 즐겨찾기에 고정해 두세요		정해짐	정해짐	default-theme DECISION — After board order 41 (user, 2026-11-22)		2	http://localhost:5200/#/guide/default/welcome/tips-favs	사이드바의 점선 빈자리에 포인터를 올릴 때의 말풍선도 이 글(user, 2026-12-25)
+안내-104	안내	창 글	Pin the projects you open often to Favorites	자주 여는 프로젝트는 즐겨찾기에 고정해 두세요	자주 여는 프로젝트는 즐겨찾기에 고정해 두세요	자주 여는 프로젝트는 즐겨찾기에 고정해 두세요	Pin the projects you open often to your favorites	정해짐	정해짐	default-theme DECISION — After board order 41 (user, 2026-11-22)		2	http://localhost:5200/#/guide/default/welcome/tips-favs	사이드바의 점선 빈자리에 포인터를 올릴 때의 말풍선도 이 글(user, 2026-12-25)
 안내-105	안내	창 글	Try a different theme	테마를 바꿔 보세요	테마를 바꿔 보세요	테마를 바꿔 보세요		정해짐	정해짐	default-theme DECISION — Session notes C and D answered (user, 2026-12-01)		2	http://localhost:5200/#/guide/default/welcome/tips-c	
 안내-106	안내	창 글	See every feature guide and all the shortcuts at a glance in Guide	도움말에서 기능별 안내와 단축키를 한눈에 확인하세요	도움말에서 기능별 안내와 단축키를 한눈에 확인하세요	도움말에서 기능별 안내와 단축키를 한눈에 확인하세요		정해짐	정해짐	default-theme DECISION — After board order 41 (user, 2026-11-22)		2	http://localhost:5200/#/guide/default/welcome/tips-c	
 안내-107	안내	창 글	Link an account to back up all your data safely to the cloud	계정 연동으로 모든 데이터를 클라우드에 안전하게 백업하세요	계정 연동으로 모든 데이터를 클라우드에 안전하게 백업하세요	계정 연동으로 모든 데이터를 클라우드에 안전하게 백업하세요		정해짐	정해짐	default-theme DECISION — Tips after the tour		2	http://localhost:5200/#/guide/default/welcome/tips-c	

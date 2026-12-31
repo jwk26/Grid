@@ -43,7 +43,8 @@ import { LauncherSpecimens } from "./launcher-specimens";
 import { QuickAddSpecimens } from "./quick-add-specimens";
 
 const ITEM_MENUS: { id: string; label: string; subject: MenuSubject }[] = [
-  { id: "node", label: "Node", subject: { kind: "node", builtIn: false } },
+  { id: "node", label: "Node", subject: { kind: "node", builtIn: false, isFavorite: false } },
+  { id: "favorite", label: "Node, a Favorite", subject: { kind: "node", builtIn: false, isFavorite: true } },
   { id: "built-in", label: "built-in Node", subject: { kind: "node", builtIn: true } },
   { id: "bit", label: "Bit", subject: { kind: "bit", complete: false, title: "", parentLevel: 0 } },
   { id: "bit-done", label: "Bit, complete", subject: { kind: "bit", complete: true, title: "", parentLevel: 0 } },

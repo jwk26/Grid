@@ -149,6 +149,21 @@ async function seedGuest(context, mainUrl, supabase) {
   return seeded;
 }
 
+/** Gives the guest a scene's Favorites, by title path; a scene that names none has none (Phase 70 Task 327). */
+function favoritesSetter(context, mainUrl, supabase, ids) {
+  let now = "[]";
+  return async (titles = []) => {
+    const wanted = titles.map((title) => ids[title] ?? fail(`no project "${title}" to make a Favorite`));
+    if (JSON.stringify(wanted) === now) return;
+    const page = await context.newPage();
+    await page.goto(`${mainUrl}/privacy.html`);
+    await page.addScriptTag({ path: path.join(ROOT, "scripts/dev-fixtures/board-data.js") });
+    await page.evaluate((options) => window.griddoBoardData.setFavorites(options), { ...supabase, ids: wanted });
+    await page.close();
+    now = JSON.stringify(wanted);
+  };
+}
+
 async function confirmGuest(page, supabase, userId) {
   const stored = await page.evaluate((key) => {
     try {
@@ -431,7 +446,7 @@ async function withBrowsers(fn, { seed = true } = {}) {
     await check.waitForTimeout(1500);
     await confirmGuest(check, supabase, seeded.userId);
     await check.close();
-    return await fn({ browser, mainContext, boardUrl: boardServer.url, mainUrl, ids: seeded.ids, timezone: timezone.timezoneId });
+    return await fn({ browser, mainContext, boardUrl: boardServer.url, mainUrl, ids: seeded.ids, timezone: timezone.timezoneId, setFavorites: favoritesSetter(mainContext, mainUrl, supabase, seeded.ids) });
   } finally {
     await browser.close();
     boardServer.stop();
@@ -459,6 +474,7 @@ async function screenOrPart() {
   const results = await withBrowsers(async (env) => {
     const done = [];
     for (const job of jobs) {
+      await env.setFavorites(job.scene.favorites);
       const result = await compareOne({ ...env, map, scene: job.scene, width: job.width, outDir, label: job.label, isPart: command === "part" });
       console.log(`${job.label}${result.boardAt1920 ? " (board at 1920)" : ""}: ${formatCounts(result.report.counts)} · pairs ${result.report.pairs}`);
       done.push(result);

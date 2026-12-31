@@ -210,6 +210,24 @@
   --sidebar-gap: 6px;
   --sidebar-padding: 14px;
   --sidebar-line-margin: 6px;
+  /* The Favorites (Task 327): a project's drawing and a dotted slot step with the button. */
+  --sidebar-short-line-width: 14px;
+  --sidebar-short-line-margin: 4px;
+  --favorite-size: calc(var(--sidebar-button-size) - 8px);
+  --favorite-slot-margin: 4px;
+  --favorite-slot-line: 48 6.3% 62.4%; /* #a5a399 */
+  --favorite-box-radius: 6px;
+  --drawer-count-size: 13px;
+  --drawer-count-weight: 800;
+  --drawer-count-leading: 1.3;
+  --drawer-count-spacing: -0.01em;
+  --drawer-width: 220px;
+  --drawer-row-height: 40px;
+  --drawer-row-gap: 2px;
+  --drawer-row-padding: 3px 10px 3px 6px;
+  --drawer-icon-size: 30px;
+  --drawer-icon-gap: 12px;
+  --drawer-max-height: calc(6.5 * (var(--drawer-row-height) + var(--drawer-row-gap)) + var(--menu-padding)); /* the seventh row is cut, so that more shows */
   /* The marks at an entry's corner (Task 325): the count, the dot, the "!" pill; their steps follow the button's. */
   --mark-ring: 2px;
   --mark-line: 1.2px;
@@ -604,6 +622,8 @@
   --project-icon-set: drawn;
   /* Theme presentation setting "Navigation shell" (DESIGN_TOKENS; Task 324); nothing reads it until a theme differs. */
   --navigation-shell: icon-rail;
+  /* Theme presentation setting "Favorites overflow" (DESIGN_TOKENS; Task 327); nothing reads it until a theme differs. */
+  --favorites-overflow: drawer;
   --toast-mark-weight: 800; /* the `!` icon of a warning or failure, today's (Task 282) */
   /* The ink toast for every kind (Task 279 Q4 A); read by the toast part (Task 282). */
   --toast-surface: var(--foreground);
@@ -641,6 +661,7 @@
     --sidebar-button-by-width: 38px;
     --sidebar-icon-size: 18px;
     --sidebar-line-width: 20px;
+    --drawer-count-size: 12px;
   }
 }
 
@@ -650,6 +671,8 @@
     --sidebar-button-by-width: 36px;
     --sidebar-icon-size: 16px;
     --sidebar-line-width: 18px;
+    --sidebar-short-line-width: 12px;
+    --drawer-count-size: 11px;
   }
 }
 
@@ -659,6 +682,7 @@
     --sidebar-gap: 3px;
     --sidebar-padding: 10px;
     --sidebar-line-margin: 3px;
+    --sidebar-short-line-margin: 3px;
   }
 }
 

@@ -941,6 +941,313 @@
         "sidebar-backup"
       ]
     },
+    "sidebar-fav-0": {
+      "board": "#/sidebar/default/fav-0",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "[data-sidebar-key=slot]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-fav-2": {
+      "board": "#/sidebar/default/fav-2",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-fav-3": {
+      "board": "#/sidebar/default/fav-3",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-fav-4": {
+      "board": "#/sidebar/default/fav-4",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일",
+        "Reading list"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-fav-5": {
+      "board": "#/sidebar/default/fav-5",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일",
+        "Reading list",
+        "스페인어"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon"
+      ]
+    },
+    "sidebar-full-8": {
+      "board": "#/sidebar/default/full-8",
+      "boardWidths": [
+        1920,
+        1280,
+        1024
+      ],
+      "widths": [
+        "1920x960",
+        "1280x720",
+        "1024x640"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일",
+        "Reading list",
+        "스페인어"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon"
+      ]
+    },
+    "sidebar-drawer": {
+      "board": "#/sidebar/default/drawer",
+      "boardWidths": [
+        1920,
+        1280,
+        1024
+      ],
+      "widths": [
+        "1920x960",
+        "1280x720",
+        "1024x640"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일",
+        "Reading list",
+        "스페인어",
+        "습관 앱",
+        "집안일 › 이사"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-drawer-count"
+      ]
+    },
+    "sidebar-drawer-open": {
+      "board": "#/sidebar/default/drawer-open",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{습관 앱}",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일",
+        "Reading list",
+        "스페인어",
+        "습관 앱",
+        "집안일 › 이사"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=drawer]"
+        },
+        {
+          "waitFor": "[data-slot=sidebar-drawer]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-drawer-count",
+        "sidebar-drawer",
+        "sidebar-drawer-row",
+        "sidebar-drawer-icon"
+      ]
+    },
+    "sidebar-fav-long": {
+      "board": "#/sidebar/default/fav-long",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "mainSteps": [
+        {
+          "hover": "[data-sidebar-key=favorite] >> nth=1"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot",
+        "sidebar-balloon"
+      ]
+    },
+    "sidebar-fav-current": {
+      "board": "#/sidebar/default/fav-current",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-fav-sub": {
+      "board": "#/sidebar/default/fav-sub",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편 › 디자인}",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot"
+      ]
+    },
     "task-open": {
       "board": "#/task/default/open",
       "boardWidths": [
@@ -1032,7 +1339,7 @@
           "waitFor": "[role=menu]"
         },
         {
-          "hover": "[role=menu] [role=menuitem] >> nth=3"
+          "hover": "[role=menu] [role=menuitem] >> nth=4"
         }
       ],
       "origin": {
@@ -5529,16 +5836,105 @@
       "name": "sidebar-button",
       "kind": "chrome",
       "board": {
-        "selector": "nav.sb .sb-btn",
+        "selector": "nav.sb .sb-btn:not(.sb-fav)",
         "key": "attr:data-key"
       },
       "main": {
-        "selector": "[data-sidebar-key]",
+        "selector": "[data-sidebar-key]:not([data-sidebar-key=favorite], [data-sidebar-key=slot])",
         "key": "attr:data-sidebar-key",
         "keyMap": {
           "launcher": "search",
           "theme": "appearance"
         }
+      }
+    },
+    {
+      "name": "sidebar-favorite",
+      "kind": "chrome",
+      "board": {
+        "selector": "nav.sb .sb-fav",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-sidebar-key=favorite]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "sidebar-favorite-icon",
+      "kind": "chrome",
+      "parent": "sidebar-favorite",
+      "board": {
+        "selector": "svg",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=project-icon]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-slot",
+      "kind": "chrome",
+      "board": {
+        "selector": "nav.sb .sb-slot",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-sidebar-key=slot]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "sidebar-drawer-count",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": "nav.sb .sbx-drawer-n",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=sidebar-drawer-count]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-drawer",
+      "kind": "chrome",
+      "board": {
+        "selector": ".sbx-drawer-pop",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=popover-content]:has([data-slot=sidebar-drawer])",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-drawer-row",
+      "kind": "chrome",
+      "parent": "sidebar-drawer",
+      "board": {
+        "selector": ".sbx-dr-row",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=sidebar-drawer-row]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "sidebar-drawer-icon",
+      "kind": "chrome",
+      "parent": "sidebar-drawer",
+      "board": {
+        "selector": ".sbx-dr-row svg",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=project-icon]",
+        "key": "order"
       }
     },
     {

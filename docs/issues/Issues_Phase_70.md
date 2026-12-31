@@ -38,6 +38,13 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
+| 327 | [proposal] The look of the 11 scenes, built without the user's look | Home with projects made Favorites by their card's menu | — |
+| 327 | [proposal] A Favorite in view has the lime disc of every entry; the board has a paler lime square with an ink edge | a press on a Favorite | `parts.css`, The Favorites |
+| 327 | [proposal] The drawer stands on the Grid's first line, 14px from the rail (board: 8px), and its open button and the row in view are lime without an ink edge | six Favorites or more, "+1" | `favorites-drawer.tsx`; `parts.css` |
+| 327 | [proposal] The drawer shows six and a half rows, then scrolls with 아래에 더 있어요; a long title takes more lines and is never cut | twelve Favorites at 1024×640 | `--drawer-max-height`; `parts.css` |
+| 327 | [proposal] A press outside the drawer closes it and also does what it does there, as at the theme list; the `+` menu only closes | the drawer open, a press on a card | `favorites-drawer.tsx` |
+| 327 | [proposal] 즐겨찾기에서 제거 has the star crossed out; the board draws only the star of 추가 | a Favorite's card, right-click | `ICONS` in `item-menu.tsx` |
+| 327 | [proposal] Words: 즐겨찾기 {n}개 더 보기 / More favorites, {n}; Remove from favorites; Pin the projects you open often to your favorites | the drawer's button, a card's menu, a dotted slot, in English | `ko-copy.tsv`, `sidebar.ts`, `menu.ts` |
 
 ## Task 323 — A Favorite in the store: shown at once, in turn, with its toast
 
@@ -286,7 +293,7 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 
 ### Current state
 - Status: In Progress
-- Next: the review of stage 1, then stage 2
+- Next: the review of stage 2, then stage 3
 - Open: mi-2, mi-5 and mi-6 (this task)
 
 ### Log
@@ -314,3 +321,5 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 - Decision: go-ahead on the work plan (user, 2027-01-01).
 - Stage 1 built; each guard taken away once, one that no test held was simplified away.
 - mi-9 [Open] (low): 19 cases of `entry-surface.test.tsx` passed their time limit in one whole run while a browser and a second server were at work; the file passes alone. Compared by name at the next gate.
+- Review (stage 1): 1 to fix now, medium (the comparison scene `menu-node-danger` pointed at 아카이브 since the new row) → fixed. Notes, all low: the arrival's rule could loop on an account read again, a Favorite left out of a menu gave no type error, no specimen of 제거 → fixed.
+- Stage 2 built. Found in its tests: the drawer's button was drawn twice as it came and lost the focus → no Radix trigger. The Favorites blinked for a frame on a rail drawn anew → the next rail starts with what the last one read. The 15 comparisons show no difference but the ones in the maps' README.

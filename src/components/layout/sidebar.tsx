@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { SidebarRail, type SidebarProps } from "@/components/layout/sidebar-rail";
+import { useFavorites } from "@/hooks/use-favorites";
 import { useGlobalUrgency } from "@/hooks/use-global-urgency";
 import { useInbox } from "@/hooks/use-inbox";
 import {
@@ -13,6 +14,7 @@ import {
 } from "@/hooks/use-triage-departure";
 import { useRailMarks } from "@/lib/forced-rail-marks";
 import { useSessionVariant } from "@/lib/auth/use-session-variant";
+import { idsAbove } from "@/lib/utils/favorites";
 import type { Node } from "@/types";
 
 function TriageRouteFocusOwner() {
@@ -29,6 +31,9 @@ export function Sidebar(props: SidebarProps) {
   const pathname = usePathname();
   const sessionVariant = useSessionVariant();
   const { systemNodes, scratchCount } = useInbox();
+  const { favorites, nodes } = useFavorites();
+  // Asked for the page as it is drawn, so no mark of the last one stays on it.
+  const inView = pathname.match(/^\/grid\/([^/]+)$/)?.[1];
   const marks = useRailMarks(scratchCount, useGlobalUrgency());
 
   function hrefOf(role: NonNullable<Node["systemRole"]>): string | null {
@@ -57,6 +62,8 @@ export function Sidebar(props: SidebarProps) {
       </Suspense>
       <SidebarRail
         {...props}
+        favorites={favorites}
+        idsAbove={new Set(inView === undefined || nodes === null ? [] : idsAbove(inView, nodes))}
         globalUrgency={marks.urgency}
         onNavigate={navigate}
         pageHrefs={{ inbox: hrefOf("inbox"), archive: hrefOf("archive_view") }}

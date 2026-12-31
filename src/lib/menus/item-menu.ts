@@ -30,7 +30,8 @@ export interface MenuRow {
 }
 
 export type MenuSubject =
-  | { kind: "node"; builtIn: boolean; isFavorite?: boolean }
+  | { kind: "node"; builtIn: true }
+  | { kind: "node"; builtIn: false; isFavorite: boolean }
   /** `parentLevel`: the level of the Node whose Grid holds the Bit. `inWindow`: its own task window. */
   | { kind: "bit"; complete: boolean; title: string; parentLevel: number; inWindow?: boolean }
   /** `parentLevel`: the level of the Node whose Grid the empty cell is in, `null` on Home. */

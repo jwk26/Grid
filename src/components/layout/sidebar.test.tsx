@@ -175,6 +175,9 @@ vi.mock("@/hooks/use-inbox", () => ({
   useInbox: useInboxMock,
 }));
 
+const favoritesMock = vi.hoisted(() => ({ nodes: null as unknown[] | null, favorites: null as unknown[] | null }));
+vi.mock("@/hooks/use-favorites", () => ({ useFavorites: () => favoritesMock }));
+
 vi.mock("@/lib/launcher-open", () => ({ openLauncher: openLauncherMock }));
 
 vi.mock("@/stores/color-theme-store", () => ({
@@ -233,6 +236,27 @@ beforeEach(() => {
 });
 
 describe("Sidebar", () => {
+  it("marks each Favorite above the project in view, and the one in view itself", () => {
+    const nodes = [
+      createNode({ id: "a", title: "A" }),
+      createNode({ id: "b", title: "B", parentId: "a" }),
+      createNode({ id: "c", title: "C", parentId: "b" }),
+      createNode({ id: "d", title: "D" }),
+    ];
+    Object.assign(favoritesMock, { nodes, favorites: nodes });
+    const marks = () => ["A", "B", "C", "D"].map((name) => {
+      const entry = screen.getByRole("button", { name });
+      return entry.getAttribute("aria-current") ?? (entry.hasAttribute("data-inside") ? "inside" : null);
+    });
+    usePathnameMock.mockReturnValue("/grid/c");
+    const { rerender } = render(<Sidebar />);
+    expect(marks()).toEqual(["inside", "inside", "page", null]);
+    usePathnameMock.mockReturnValue("/calendar/weekly");
+    rerender(<Sidebar key="again" />);
+    expect(marks()).toEqual([null, null, null, null]);
+    Object.assign(favoritesMock, { nodes: null, favorites: null });
+  });
+
   it.each([
     [null, "Calendar", undefined],
     ["near", "Calendar, a deadline is near", ""],

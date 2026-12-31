@@ -87,3 +87,8 @@ export function shownFavorites(count: number, places: number): { shown: number; 
 
 /** The places for Favorites in a window of this height. */
 export const favoritePlaces = (windowHeight: number): number => (windowHeight < LOW_WINDOW_PX ? LOW_PLACES : PLACES);
+
+export const favoriteHref = (id: string): string => `/grid/${id}`;
+
+/** A Favorite's place in the rail's Tab stop. */
+export const favoriteStop = (id: string): string => `favorite:${id}`;

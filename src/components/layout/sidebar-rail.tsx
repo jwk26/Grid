@@ -5,8 +5,10 @@ import type { MouseEvent, ReactNode } from "react";
 import { AccountButton } from "@/components/layout/account-button";
 import { LIGHT_ONLY } from "@/components/layout/app-theme-provider";
 import { ColorThemeToggle } from "@/components/layout/color-theme-toggle";
+import { FavoritesPart } from "@/components/layout/favorites/favorites-part";
+import { useFavoritePlaces } from "@/components/layout/favorites/use-favorite-places";
 import { HomeButton } from "@/components/layout/home-button";
-import { SidebarEntry, type SidebarKey } from "@/components/layout/sidebar-entry";
+import { SidebarEntry } from "@/components/layout/sidebar-entry";
 import { SidebarPageEntry } from "@/components/layout/sidebar-page-entry";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Count } from "@/components/ui/count";
@@ -19,8 +21,9 @@ import { fill } from "@/lib/copy/resource";
 import { LAUNCHER_KEY_ELSEWHERE, useSidebarCopy } from "@/lib/copy/sidebar";
 import { openLauncher } from "@/lib/launcher-open";
 import { isMac } from "@/lib/platform";
+import { favoriteHref, favoriteStop } from "@/lib/utils/favorites";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
-import type { UrgencyLevel } from "@/types";
+import type { Node, UrgencyLevel } from "@/types";
 
 /** What a page tells the rail beside it. */
 export type SidebarProps = {
@@ -48,9 +51,11 @@ function refuseBrowserMenuOnRail(event: MouseEvent<HTMLElement>) {
 export function SidebarRail({
   backup,
   breadcrumbSlot,
+  favorites,
   globalUrgency,
   homeLanding,
   homeRevealHandlers,
+  idsAbove,
   onNavigate,
   pageHrefs,
   pathname,
@@ -59,7 +64,11 @@ export function SidebarRail({
 }: SidebarProps & {
   /** The catalog's; the app reads its own. */
   backup?: UseBackup;
+  /** In their order; `null` until they are read. */
+  favorites: readonly Node[] | null;
   globalUrgency: UrgencyLevel;
+  /** The projects above the one in view. */
+  idsAbove: ReadonlySet<string>;
   onNavigate: (href: string) => void;
   /** `null` until the account's Nodes are read. */
   pageHrefs: { inbox: string | null; archive: string | null };
@@ -71,16 +80,19 @@ export function SidebarRail({
   const isAddOpen = useQuickCaptureStore((state) => state.activeOverlay === "entry");
   const toggleEntry = useQuickCaptureStore((state) => state.toggleEntry);
   const isCalendarRoute = pathname.startsWith("/calendar/");
-  // The entry whose page is in view.
-  const currentKey: SidebarKey | null =
+  const places = useFavoritePlaces();
+  const favorite = favorites?.slice(0, places).find(({ id }) => pathname === favoriteHref(id));
+  // The stop of the entry whose page is in view; a Favorite in the drawer has none.
+  const currentKey: string | null =
     pathname === "/" ? "home"
     : pathname === pageHrefs.inbox ? "inbox"
     : isCalendarRoute ? "calendar"
     : pathname === pageHrefs.archive ? "archive"
     : pathname === "/trash" ? "trash"
+    : favorite ? favoriteStop(favorite.id)
     : null;
   const { rail, railProps } = useRailFocus<HTMLDivElement>(pathname, currentKey, "home");
-  const { isArriving, onAnimationEnd } = useArrival(pathname, currentKey, pageHrefs.inbox !== null);
+  const { isArriving, onAnimationEnd } = useArrival(pathname, currentKey, pageHrefs.inbox !== null && favorites !== null);
 
   return (
     <aside className="fixed left-0 top-0 z-[45] h-full" data-part="sidebar" onContextMenu={refuseBrowserMenuOnRail}>
@@ -153,6 +165,8 @@ export function SidebarRail({
               onNavigate={onNavigate}
               sidebarKey="archive"
             />
+            <div aria-hidden="true" data-short="" data-slot="sidebar-line" />
+            <FavoritesPart favorites={favorites} idsAbove={idsAbove} onNavigate={onNavigate} pathname={pathname} places={places} />
           </div>
           <div data-sidebar-zone="c">
             <SidebarEntry

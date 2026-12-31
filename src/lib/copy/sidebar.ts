@@ -24,6 +24,10 @@ export interface SidebarCopy {
   calendarOverdue: string;
   calendarNear: string;
   archive: string;
+  /** The balloon and the name of a dotted slot. */
+  favoriteSlot: string;
+  /** The drawer's button. */
+  favoritesMore: string;
   trash: string;
   theme: string;
   account: string;
@@ -52,6 +56,8 @@ export const SIDEBAR_COPY = defineCopy<SidebarCopy>({
   calendarOverdue: { ko: "캘린더, 지난 마감 있음", en: "Calendar, a deadline has passed" },
   calendarNear: { ko: "캘린더, 가까운 마감 있음", en: "Calendar, a deadline is near" },
   archive: { ko: "아카이브", en: "Archive" },
+  favoriteSlot: { ko: "자주 여는 프로젝트는 즐겨찾기에 고정해 두세요", en: "Pin the projects you open often to your favorites" },
+  favoritesMore: { ko: "즐겨찾기 {n}개 더 보기", en: "More favorites, {n}" },
   trash: { ko: "휴지통", en: "Trash" },
   theme: { ko: "테마", en: "Theme" },
   account: { ko: "계정", en: "Account" },
@@ -82,6 +88,7 @@ export const SIDEBAR_ROWS: Readonly<Record<string, keyof SidebarCopy>> = {
   "사이드바-28": "theme",
   "사이드바-29": "calendar",
   "사이드바-30": "archive",
+  "사이드바-34": "favoritesMore",
   "사이드바-35": "ideasMarked",
   "사이드바-36": "calendarOverdue",
   "사이드바-37": "calendarNear",
@@ -92,6 +99,7 @@ export const SIDEBAR_ROWS: Readonly<Record<string, keyof SidebarCopy>> = {
   "사이드바-13": "offline",
   "사이드바-38": "recovered",
   "안내-18": "ideas",
+  "안내-104": "favoriteSlot",
 };
 
 export function useSidebarCopy(): SidebarCopy {

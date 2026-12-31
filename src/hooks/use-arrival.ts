@@ -17,7 +17,7 @@ export function useArrival(page: string, key: string | null, isRead: boolean) {
   const [visit, setVisit] = useState<Visit>(() => ({ page, key, from: last?.key, isRead, isOver: false }));
   // The entry before the page changed; within the visit it stays.
   if (visit.page !== page) setVisit({ page, key, from: visit.key, isRead, isOver: false });
-  else if (visit.key !== key || visit.isRead !== isRead) {
+  else if (visit.key !== key || (isRead && !visit.isRead)) {
     // Judged by the drawing before: the entry and the read may come together.
     setVisit({ ...visit, key, isRead: visit.isRead || isRead, isOver: visit.isOver || (visit.isRead && visit.key !== key) });
   }
