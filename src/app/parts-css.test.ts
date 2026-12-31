@@ -90,6 +90,12 @@ describe("part stylesheet (Task 281)", () => {
     expect(hover[0][0]).toContain(':not([data-dim], [data-pressed], [aria-current="page"])');
   });
 
+  it("draws no edge around an open entry, the drawer's button too", () => {
+    const edged = all.filter(([selector, body]) => /data-sidebar-key(="drawer")?\]/.test(selector) && body.includes("inset 0 0 0"));
+    expect(edged.length).toBeGreaterThan(0);
+    for (const [selector] of edged) expect(selector).toMatch(/:not\(\[data-pressed\]\)|\[data-inside\]/);
+  });
+
   it("moves the disc of a page that has come and of an entry that is open", () => {
     const moved = all.filter(([, body]) => body.includes("sidebar-arrive"));
     expect(moved.map(([selector]) => selector.trim())).toEqual([':is([data-arriving] [data-sidebar-key][aria-current="page"], [data-sidebar-key][data-pressed])']);

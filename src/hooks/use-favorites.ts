@@ -5,7 +5,6 @@ import { getDataStore, liveRead } from "@/lib/db/datastore";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { favoritePlaces, favoritesOf, type FavoritePlace } from "@/lib/utils/favorites";
 import { forgetFavoriteNodes, keepFavoriteNodes, lastFavoriteNodes } from "@/stores/last-favorites";
-import type { Node } from "@/types";
 
 const setFavorite = async (id: string, place: FavoritePlace): Promise<void> => {
   const dataStore = await getDataStore();

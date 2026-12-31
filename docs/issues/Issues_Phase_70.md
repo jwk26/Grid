@@ -292,8 +292,8 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 ## Task 327 — The Favorites on the rail: slots, drawer, the row in a card's menu
 
 ### Current state
-- Status: In Progress
-- Next: the full gate, then the Finish review
+- Status: Implemented, awaiting acceptance
+- Next: Task 327 acceptance
 - Open: mi-9, mi-10; mi-2, mi-5 and mi-6 are built and wait for the user
 
 ### Log
@@ -325,4 +325,15 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 - Stage 2 built. Found in its tests: the drawer's button was drawn twice as it came and lost the focus → no Radix trigger. The Favorites blinked for a frame on a rail drawn anew → the next rail starts with what the last one read. The 15 comparisons show no difference but the ones in the maps' README.
 - Review (stage 2): 2 to fix now, medium (on the Ideas page an editor that saved late took the focus and shut the drawer; 열기 on a toast left the focus on "+2") → fixed at one place, `launcher-open.ts`. Notes: another account's Favorites could show for a moment (low), a drawer that fades out took a key (low), a typed time saved without its question (low, as a menu does; now a sentence in SPEC) → fixed.
 - mi-10 [Open] (low, probably older, seen once by the reviewer): a task opened by 열기 with the focus on the page itself leaves the focus on nothing as its window closes; cause not traced.
-- Stage 3 done: 54 older scenes with the rail or a card's menu, 0 failed steps; Back and Forward with the drawer open on the production build.
+- Stage 3 done: 37 older scenes of the rail and of a project's card menu, 0 failed steps; Back and Forward with the drawer open on the production build.
+- Review (Finish): 1 to fix now, medium (the open drawer's button kept its ink edge, against the decision of 2026-12-29) → fixed, with a test of the stylesheet; styling alone, so no further review. Notes: two rows of SPEC, the checks named here → fixed; the rest in the Checkpoint.
+
+### Checkpoint
+- Changed: `src/components/layout/favorites/` and `last-favorites.ts` (new); the rail, its entries, its focus and the motion of its disc; the row in a project's menu; `launcher-open.ts` and `menu-part.tsx` (layers that close first); `user-change.ts`; the comparison tool sets a scene's Favorites; the catalog's rails with 0 to 12; SPEC, DESIGN_TOKENS, the copy table.
+- Verified: the gate without `test:db` and `check:edge` (the tests in three parts); each guard taken away once; the 15 comparisons and 37 older scenes, 0 failed steps. In the browser: the acceptance lines, the order against the stored rows, a refusal, an unknown outcome kept and not kept, offline, the drawer by pointer, key and touch, `Esc`, a press outside, `Cmd+K` under a balloon, 보기 on a toast, twelve Favorites at 1024×640 and 1024×500, the wheel, a removal in another tab, the leave question, a late save on the Ideas page, forced colours, reduced motion, Back and Forward on the production build.
+- Please check: the seven choices in the header's table; 즐겨찾기에 추가 in a card's menu; the lighter mark in a project inside a Favorite; the drawer. A slot's press and a Favorite's own menu come with Task 333, dragging with Task 328, so the Favorites dim while a card is dragged.
+- Decided without asking: the list in the header; 즐겨찾기에서 제거 on the last one shown brings the drawer's first in its place, with the focus — undo: `placesOf` in `use-rail-focus.ts`; the next rail starts with the Favorites that the last one read — undo: `last-favorites.ts`.
+- Unresolved: mi-9, mi-10; low: "A drawer closed and reopened by mouse while it still fades has the focus on its button, not on a row", and by key `Enter` within about 150 ms of `Esc` does nothing; "The drawer stays open when only `?bit=` changes", as a built-in entry's menu; "A mouse press on a project's card with the drawer open leaves the focus on '+2' in the new Grid"; "In forced-colours mode, the current row's 2px border moves its content by about 2px".
+- Not checked: "English on screen (the tests cover the words), a real screen reader, and Safari or Firefox"; "A real change of account in the browser"; "A Favorite moved, archived or deleted for good in another tab"; "mi-5 with a real window in the background".
+- Lesson: a comparison with the board passes a look that the user has decided against → give each kept difference a test of its own. A popover is a layer that code asking for "the launcher or a window" does not know → open it, then let a save and a toast on the page answer late. Radix draws a trigger anew when the popover has an anchor of its own.
+- Review: 1 the focus jumps to 휴지통 (medium, plan) → fixed. 2 `Cmd+K` under a balloon (medium, plan, older) → fixed. 3 a late save shuts the drawer (medium, fix now) → fixed. 4 the focus after 열기 (medium, fix now) → fixed. 5 the edge of the open button (medium, fix now) → fixed. 6 another account's Favorites for a moment (low, note) → fixed.

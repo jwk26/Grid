@@ -4024,7 +4024,8 @@
     border-radius: var(--favorite-box-radius);
   }
 
-  [data-sidebar-key="drawer"] {
+  /* Open, it is lime without an edge, as every entry whose window is open. */
+  [data-sidebar-key="drawer"]:not([data-pressed]) {
     box-shadow: inset 0 0 0 var(--mark-line) hsl(var(--foreground));
   }
 
