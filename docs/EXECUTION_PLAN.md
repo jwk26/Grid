@@ -2269,7 +2269,8 @@ Workflow trials of this `/craft-docs`: none; no open finding has a test conditio
 
 - **Shared files of 70 and 72:** `docs/`, and in `src/` `src/lib/db/supabase-store.ts`, `datastore.ts`, `supabase-calls.ts` and
   `src/lib/dev/state-switch.ts` with their tests, at other places: what is left of 70 (Tasks 325 to 329 and 333) writes no store
-  method. 72 changes how an unknown outcome of a restore, a delete and Empty Trash ends, which no task of 70 leans on. The phase that merges second
+  method. In `scripts/visual-compare/` both change `run.mjs`, `plan.ts`, `plan.test.ts` and `maps/README.md` (70 with the scenes of its
+  tasks, 72 in Task 339). 72 changes how an unknown outcome of a restore, a delete and Empty Trash ends, which no task of 70 leans on. The phase that merges second
   takes `main`, runs `pnpm install` and runs its full gate again.
 - **What 72 changes under 70 in the shared database:** tasks and ideas archived on their own are gone, which today's Archive listed. No scene of 70
   shows them. 70's code runs on either schema.
