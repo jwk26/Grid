@@ -2043,7 +2043,7 @@ dimmed with 빈 칸이 없어요 and 아이디어 opens; at the address of a del
 
 **Verification:** gate; tests of every row of SPEC's table on every page, for a Home that is full and one that is not, of the same answer from
 the launcher and the menu for each, of a Grid that fills up or goes away while the menu is open, of a second press on the `+`, of `Enter` held on it, of the focus given
-back, taken by the window that opens and kept by a press elsewhere, of `Cmd+K` with the menu open; the comparison tool on the 4 and on every
+back, after a press elsewhere too, which only closes the menu, and taken by the window that opens, of `Cmd+K` with the menu open; the comparison tool on the 4 and on every
 scene whose steps go through the `+`, 0 failed steps; the agent's isolated-browser checks of each observable line, by pointer, by key and by
 touch, at 1920×960, 1024×768 and 1024×640; Back with the menu open on the production build; forced-colours mode; reduced motion; Korean and
 English; a create of each kind from each page to its toast; the user's stage judgment.

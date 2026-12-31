@@ -229,3 +229,30 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 - Not checked: "A real restore or a real backup function answer: all of mine were faked"; "A drag with all marks showing, touch, reduced motion, Safari and Firefox"; "a screen reader".
 - Lesson: a block cut out of a stylesheet between two markers took three rules of another part with it, and the pictures looked only at the changed part → read the diff's removed lines, and look at the neighbours once more. A filtered test run showed every test green while the run had failed on a rejection outside a test → print the exit code beside the count. A mark placed from another box moves every mark that shares the place → look at the neighbours' marks too.
 - Review: 1 the connection badge cut off (medium, stage 1) → fixed. 2 a read reason comes back on every new rail (medium, stage 2) → fixed. 3 a failed deletion told to nobody (low to medium, older) → mi-8.
+
+## Task 326 — The `+` menu, the same on every page and never disabled
+
+### Current state
+- Status: In Progress
+- Next: stage 1, the menu
+- Open: none
+
+### Log
+- Work plan:
+  - **Stage 1, the menu** (`User looks at or decides: the menu open, on a full Grid, at the deepest level, at an unavailable address; the English of 사이드바-8 and 9, which the table lacks: "Jot down, place it later", "Place it now", the user's words of 11-14`).
+    - `entry-surface.tsx` becomes the menu part (`DropdownMenu`), mounted once in `quick-capture-overlays.tsx`, open while the store says `entry`. It hangs from an unseen box over the `+`, named 추가, measured as it opens and as the window changes its size.
+    - `menu-part.tsx`: a group named by its words, `data-part="head"`; look in `parts.css`, measured on the board; a specimen.
+    - Dimmed rows: `useLauncherPage()` and `launcherText().reason`. The menu is drawn once the page is read; the hook no longer waits for Home's cells when a project is gone, or an open menu would vanish.
+    - The launcher's request for the create window moves to `launcher-results.ts`, for both. A row runs once the menu has closed and the `+` has the focus, as in a card's menu.
+    - `sidebar-rail.tsx`: one `+`, opening and closing by the store, which remembers whether a key did it: then the first row has the focus.
+    - It closes in the same drawing in which the page or `?bit=` changes, with the account's frame, and before a toast's 열기 (`use-open-item.ts`). The `+` gets the focus back unless something else has it or a Grid or task window on its way wants it. A press elsewhere only closes it, as in every menu of the app.
+    - An idea removed elsewhere: its panel waits under the menu, as under the idea window (`isCovered`).
+    - `launcher-open.ts`: the surface's branch goes; the menu is one of the small layers.
+    - Goes: `calendar-add-button.tsx`, the `+` props of the rail and its catalog, `isDim`, the surface and its effect in `grid-runtime.tsx`, `GRID_UNAVAILABLE.addRestricted`.
+    - `grid.json`: the 4 scenes. A guest's limit leaves 22 tasks, so the tool fills the Grid a scene names in the answer of `get_snapshot`; nothing is written.
+  - **Stage 2, the rest** (`User looks at or decides: none`): the 15 scenes and the part `create-title-field` that press the `+`, by a row's position; SPEC (Quick Capture, Launcher, create window, Unavailable Grid, routes, files, the disabled `+`), DESIGN_TOKENS, the recipe as history, the maps' README, `ko-copy.tsv`.
+  - **Verification:** tests first for the plan's list: every row of SPEC's table on every page beside the launcher's answer; a Grid that fills up, is trashed, comes back, is deleted for good under the open menu; the focus in each way out; `Cmd+K`; a typed time beside the path. The create tests of `grid-runtime`, the rail and the Calendar go through the real menu, not the store. Each guard taken away once. The gate without `test:db` and `check:edge`. In the browser, with the hold file: the plan's list (a Grid that fills up: the Full folder of `inbox-triage.js`); a double click on each row, and on the `+`, which opens and closes; held `Enter`; an idea removed elsewhere; a toast over it, with 되돌리기 and 열기; 1024×400; the size changed while open; Back on the production build.
+  - **To correct in the plan** (Verification of Task 326): the focus "kept by a press elsewhere" becomes "given back too after a press elsewhere, which only closes the menu".
+  - Learnings: React Patterns, Radix UI, Visual Verification, Accessibility, Testing.
+- Review (work plan): 2 to fix now (high: a guest's limit cannot fill a Grid for the comparisons; medium: "kept by a press elsewhere" does not fit a modal menu) → in the plan, the second for the user's word. Notes → in the plan, but for this, low: if a read of the page fails, the store says "open" with nothing drawn until the `+` is pressed again.
+- Decision: go-ahead on the work plan, with a press elsewhere that only closes the menu (user, 2026-12-31). The plan's line is corrected.
