@@ -518,6 +518,7 @@ tasks).
   account on the first sign-up (12-04, A'), the duplicate pre-restore save
   skipped (12-04); the path's current project with its icon, `▾` and menu
   (DECISION "The path's deadline and menu", user, 2026-12-26).
+- **A failed deletion is always told** (Phase 70 mi-8; user, 2026-12-31): the request outlives the window, and a toast says its failure when the window has gone.
 - **DB:** guest items into the account (SQL; the identity link is app work).
   The pre-restore skip is Phase 62's.
 - **Size:** 79 scenes, mostly restyles (account 36, states 27, narrow 12,

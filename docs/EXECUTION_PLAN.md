@@ -1962,7 +1962,7 @@ Grid's and the Calendar's drags before and after, a window of 1024×500; forced-
 
 **Commit message:** `feat(sidebar): the rail is one Tab stop, and nothing is trashed by a drop on it`.
 
-### Task 325: [ ] The marks of the rail, and backup from the account window
+### Task 325: [x] The marks of the rail, and backup from the account window
 
 **Files and actions:**
 - The count badge as a part (`data-part="count"`, `src/components/ui/`) with its specimen, used by 아이디어: one quiet grey at every

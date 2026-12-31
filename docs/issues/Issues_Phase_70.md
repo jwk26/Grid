@@ -126,7 +126,7 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 ### Current state
 - Status: Accepted
 - Next: Task 325
-- Open: mi-4 (Task 325), mi-5 and mi-6 (Task 327)
+- Open: mi-5 and mi-6 (Task 327)
 
 ### Log
 - Work plan:
@@ -150,7 +150,7 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 - Review (stage 1): nothing to fix now. Notes, all low: a test that no longer reached the built-in guard, the rail's name that no test held, a sentence of SPEC → fixed; left, older: past the right, top or bottom edge of the window the nearest cell still takes a card.
 - mi-3 is built: a segment counts only where it shows (`dnd-sight.ts`). mi-40 of Phase 60 is built: a built-in entry's menu closes when the page changes.
 - Stage 2 built. Each guard taken away once; one that no test held was simplified away, another got its test.
-- mi-4 [Open] (medium, older than this task): closed with `Esc`, the account window and the backup window leave the focus on nothing, where 테마 gives it back to its entry; seen with and without this task's `tabIndex` — cause: both open without a trigger that Radix knows — fix: give the focus to the entry in `onCloseAutoFocus`; Task 325, which gives the backup window's focus to 계정 anyway.
+- mi-4 [Closed, user, 2026-12-31; built in Task 325] (medium, older than this task): closed with `Esc`, the account window and the backup window leave the focus on nothing, where 테마 gives it back to its entry; seen with and without this task's `tabIndex` — cause: both open without a trigger that Radix knows — fix: give the focus to the entry in `onCloseAutoFocus`; Task 325, which gives the backup window's focus to 계정 anyway.
 - Review (Finish): 1 to fix now, medium (the rail took the focus from `Go to Home` as a project went away under a focused `+`) → fixed; the three cases seen right in the browser. Its own review: nothing to fix now.
 - mi-5 [Open] (medium for Task 327, low today): an entry that goes while the browser's window is in the background passes on the stop but not the focus — cause: the window's own blur makes `use-rail-focus.ts` forget that the entry has the focus — fix: ignore a blur while `document.activeElement` is still that entry and it is not disabled, with a test; Task 327, whose Favorites can go in another tab.
 - Check for a later browser test: with the focus on `+`, trash the project in another tab; `Go to Home` has the focus. jsdom passes it on the old code when `+` is only disabled.
@@ -176,9 +176,9 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 ## Task 325 — The marks of the rail, and backup from the account window
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 325 acceptance: the look is accepted; the user closes mi-4 and decides the deferral of mi-7 (아이디어 phase) and mi-8 (account phase). Then `[x]`, the rows in `Issues_Deferred.md` and the map, and let go of the hold file
-- Open: mi-4, mi-7, mi-8
+- Status: Accepted
+- Next: Task 326
+- Open: none (mi-7 and mi-8 deferred)
 
 ### Log
 - Work plan:
@@ -206,10 +206,10 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 
 - The user's look at stage 1 (2026-12-31): the look is good; two points under discussion, nothing decided: (1) the colours from 8 and 15 make a written idea feel like an alarm; (2) the icon of 아이디어 is too like that of 아카이브. Options shown at http://127.0.0.1:8325/opt/; recommended: one quiet grey badge at every number, and a light bulb. Either changes DESIGN_TOKENS, SPEC (The marks) and the board's look.
 - Decision: the look and the words of stage 1 accepted, with one quiet grey badge at every number and a light bulb for 아이디어, on the rail alone (user, 2026-12-31). Reflected in the plan, SPEC, DESIGN_TOKENS and the real-use DECISION, in the commit of stage 1.
-- mi-7 [Open] (low): the Ideas page still draws the tray in four places, beside a light bulb on the rail — fix: with the redraw of that page; the 아이디어 phase (map 10).
+- mi-7 [Deferred, user, 2026-12-31: the 아이디어 phase] (low): the Ideas page still draws the tray in four places, beside a light bulb on the rail — fix: with the redraw of that page; the 아이디어 phase (map 10).
 - Stage 2 built. The 7 comparisons show no difference but the balloon's width, which is the tooltip part's (one line where the board breaks it). mi-4 is built.
 - Review (stage 2): 1 to fix now, medium (the reason of a restore, already read, opened the window again on every rail drawn anew) → fixed, with a test. Notes: no test of a scheduled run that ends in the open window, old words in comments and SPEC (low) → fixed; the lost failure of a deletion → mi-8; left, low, probably older: "After a restore that fails quickly, the focus is on nothing in the reopened backup window" (answers within 0.2s).
-- mi-8 [Open] (low to medium, older): a deletion of the account that fails after a change between the Grid, the Calendar and Trash is told to nobody, and the new rail offers `Delete account` while the first request still runs — cause: the request lives in the account window, which goes with its rail — fix: keep it outside the window and tell its failure by a toast when the window has gone; proposed for the account phase (map 11).
+- mi-8 [Deferred, user, 2026-12-31: the account phase] (low to medium, older): a deletion of the account that fails after a change between the Grid, the Calendar and Trash is told to nobody, and the new rail offers `Delete account` while the first request still runs — cause: the request lives in the account window, which goes with its rail — fix: keep it outside the window and tell its failure by a toast when the window has gone; proposed for the account phase (map 11).
 - Review (Finish): nothing to fix now. Notes, all low: a test for the clearing of a told reason, one for the count's one look and the bulb, the marked names in SPEC, a word in SCHEMA → fixed; the rest in the Checkpoint.
 - The user's look at stage 2 (2026-12-31): good but for two points, nothing decided. (1) A dot does not tell that it is the backup, and connection, sign-in and backup stand apart; one combined sign is wanted, as Apple's status icon of the iPhone Duo. (2) The account's window lists its parts without an order.
 - Question: which sign, and how much of the window now? Recommended: 가, a ring around the person (dashed for a guest) with one badge whose drawing names the matter, the more urgent one alone when two meet (offline, failed backup, unstable, old backup), and a balloon that lists all in words; trade-off: the second matter shows in the balloon alone. And A, today's window put in order (name and × on top, Backup as a row with its state, Delete account and Sign out below), its content to go into the board's new window in the account phase.
@@ -218,13 +218,14 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 - Built: the ring and the one badge, the balloon in lines, the window in order; the guest's window takes the `×` too, as its frame is the same. `getAccountDetail()` gives the email and the provider.
 - Decision: the look of the account's sign, its balloon and its window accepted; to be committed once the review is done (user, 2026-12-31).
 - Review (the account's sign and window): 1 to fix now, high (the Calendar's mark had lost its colours and its pill, cut out by mistake with the old rules of the connection) → fixed, with a test that names each mark's ground. Notes: a long name under the `×`, the lamp between two lines, four cases without a test, the scene for two matters, the words on an unstable connection (low) → fixed; left: "while such reads keep failing, the page can show old data with no sign at all" (medium by the reviewer, rare, read in the code, follows from the decision on unstable); "the balloon has no edge in forced-colours mode" (low, older).
+- Decision: Task 325 accepted; mi-4 closed, mi-7 deferred to the 아이디어 phase and mi-8 to the account phase (user, 2026-12-31).
 
 ### Checkpoint
 - Changed: `count.tsx`, `signal.tsx`, `forced-rail-marks.ts` (new); the rail and its entries; `account-button.tsx` with both windows, `account-modal.tsx`, `backup-dialog.tsx`; `useClosesWithPage()`; `backup-button.tsx`, its motion and the guest's dialog are gone; the State switch, `/dev/parts/sidebar?rail=`, 16 scenes; copy, SPEC, SCHEMA, DESIGN_TOKENS, the plan and the real-use DECISION.
 - Verified: the gate without `test:db` and `check:edge`; each guard taken away once; the 16 comparisons; in the browser the marks at six windows, forced colours, a deadline that comes and passes, held `Enter`, the focus at each step at 1920×960, 1920×700, 1024×640 and 1024×400, Back during and after a restore with faked answers on the production build.
 - Please check: seen and accepted by the user (2026-12-31): the account's sign in the whole rail, its balloon, its window.
 - Decided without asking: both windows close when the page changes — undo: `useClosesWithPage`; the sentence of offline is in the name — undo: `markedName` in `account-button.tsx`; the guest's window has the `×` too — undo: the last part of `account-modal.tsx`; the return from offline is told, unstable is not.
-- Unresolved: mi-7, mi-8 (deferral proposed); an old page without a sign while the snapshot cannot be read (above); low: "a reason can vanish almost unseen" (an answer 10 to 60ms before a page change); "the reopened backup window can have the focus on nothing" (older); "'99+' hides the upper right of the light bulb"; "the balloon has no edge in forced-colours mode" (older); `derived.running` has no reader left but tests.
+- Unresolved: mi-7, mi-8 (deferred); an old page without a sign while the snapshot cannot be read (above); low: "a reason can vanish almost unseen" (an answer 10 to 60ms before a page change); "the reopened backup window can have the focus on nothing" (older); "'99+' hides the upper right of the light bulb"; "the balloon has no edge in forced-colours mode" (older); `derived.running` has no reader left but tests.
 - Not checked: "A real restore or a real backup function answer: all of mine were faked"; "A drag with all marks showing, touch, reduced motion, Safari and Firefox"; "a screen reader".
 - Lesson: a block cut out of a stylesheet between two markers took three rules of another part with it, and the pictures looked only at the changed part → read the diff's removed lines, and look at the neighbours once more. A filtered test run showed every test green while the run had failed on a rejection outside a test → print the exit code beside the count. A mark placed from another box moves every mark that shares the place → look at the neighbours' marks too.
 - Review: 1 the connection badge cut off (medium, stage 1) → fixed. 2 a read reason comes back on every new rail (medium, stage 2) → fixed. 3 a failed deletion told to nobody (low to medium, older) → mi-8.
