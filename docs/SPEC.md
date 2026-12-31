@@ -515,7 +515,9 @@ task lands, the code keeps today's behavior.
   parent in Trash or Archive (`parent_inactive`); the screen replaces a Grid
   that looked writable and rolled each write back.
   **From Phase 73** a Node in the Archive is not unavailable: its address opens its [reading
-  view](#archive-screen-from-phase-73). One in Trash stays unavailable, also when it was archived before.
+  view](#archive-screen-from-phase-73). One in Trash stays unavailable, also when it was archived before. What closes when a Grid
+  becomes unavailable while it is open closes too when it becomes a reading view, the `+` menu apart, whose rows then go where they go
+  from the Archive.
 - **Sidebar:** the same as on Home ([Sidebar](#sidebar-from-phase-70)). What its `+` can make here: [Quick Capture](#quick-capture--entry-surface-modal--not-a-route).
 - **Depth visual effects:**
   - Grid line density increases with level (thinner, denser lines).
@@ -972,7 +974,8 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
   is read from its row in Trash when Undo is pressed, since a trash keeps it. **From Phase 73** a different
   cell is not told: the toast closes as after any Undo (user, 2026-12-29), and the failure sentences are one
   sentence each (휴지통-4, 11, 125, 126). A project in the Archive can be moved to Trash too, from its cover; its Undo and
-  its restore bring it back there. Items trashed
+  its restore bring it back there, and `{n}` counts the projects and tasks of its cover. After a lost answer its own `deletedAt` decides,
+  not that it is archived. Items trashed
   more than 5 seconds earlier on their own stay in Trash, as with Restore; what
   is inside a Node and went to Trash within the 5 seconds before it comes back with it, in
   whatever order several Undos are pressed. Failures: no empty cell, 휴지통-11, with no
@@ -1447,7 +1450,7 @@ Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57), "Parts (Phases 
 in it.
 - **위치** of a task is its project's chip with the balloon ([Archive screen](#archive-screen-from-phase-73), The chip); of a project
   and an idea the path as text: "홈 › 사이트 개편", "아이디어", "아카이브" for a project that came from there, "아카이브 › {이름}" for an item whose
-  project is in the Archive. It is the path as it is now. Until its last task a task has the text too.
+  project is in the Archive. It is the path as it is now. The chip has no second line in its balloon here, since a restore puts the task into that project wherever it is.
 - **The tree** shows every depth, closed at first; one button opens or closes all (모두 펼치기, 모두 접기), and each project its own. A task
   shows its steps and an idea its rows, to read only.
 - Every row of the tree has 복원, shown on the pointer, on focus and while it runs. What was deleted earlier on its own is a faint row with 먼저 삭제함 ·
@@ -2767,7 +2770,7 @@ search, 최신순 · 오래된순 · 이름순 (by the day of archiving; by name
 **The chip.** The band shows the project above as its chip: icon and name on the pale ground of its colour. From Home it is "⌂ 홈". The list's row and the reading
 view's cover have the same. On the pointer and on focus a balloon says the whole path, "홈 › 팀 워크숍".
 - When that project is in Trash or in the Archive, the chip has no colour and the icon of Trash or of the Archive, and the balloon a second line: 상위 프로젝트가 휴지통에 있어 홈으로
-  복원돼요 (아카이브-107), 상위 프로젝트도 아카이브에 있어 홈으로 복원돼요 (아카이브-108). When it is deleted for good, "⌂ 홈".
+  복원돼요 (아카이브-107), 상위 프로젝트도 아카이브에 있어 홈으로 복원돼요 (아카이브-108). When it is deleted for good, "⌂ 홈". When it is in both, Trash is named, here and in the toasts.
 - It is the one place where a project shows the project above it as a chip; elsewhere a chip is for a task ([Bit Detail Popup](#bit-detail-popup-modal--not-a-route)). The
   part and its balloon are shared with the Calendar, the launcher and the Trash; the first phase that needs the balloon builds it.
 
@@ -2793,6 +2796,8 @@ cover that holds it, scrolled to that project. Everything in it is read and noth
 
 **Restore** asks nothing, from the menu or the reading view, and is server-confirmed with a loader. From the reading view it leads to the Archive. Then the toast of [Restore toasts](#restore-toasts-from-phase-73) shows.
 
+**Before the account's items are read** nothing is said to be empty, here and in Trash.
+
 **Remembered by the device:** 표지 or 목록, the sort, and 그리드 or 트리. A search is not.
 
 ### Archiving a project, and its Undo (from Phase 73)
@@ -2801,7 +2806,7 @@ One owner for the card's menu, a Favorite's menu, the suggestion below and later
 - The project hides at once ([Write feel](#write-feel) group 2). When the server confirms, the toast reads "'{이름}'을(를) 아카이브로 옮겼어요" (알림-30), or "'{이름}' 외 {n}개를 아카이브로 옮겼어요" (알림-31) with
   `{n}` counted as for [Move to Trash](#move-to-trash-and-undo-from-phase-60), and has 되돌리기 and the 6-second line timer.
 - **Undo** is `undo_archive_node()` (SCHEMA Hook 11, "The Undo of an archive"); everything else is as the Undo of a Move to Trash: the pending toast, offline, a lost answer, an account that was left, nothing resent. It closes the toast.
-  When the project went to Home because the one above is in Trash, 아카이브-104 says so, without a button. A project above that was archived meanwhile comes back whole with it. Failures: no cell, 휴지통-11, for Home 아카이브-106, without 재시도; another, 휴지통-4 with 재시도.
+  When the project went to Home because the one above is in Trash, 아카이브-104 says so, without a button. A project above that was archived meanwhile comes back whole with it. Failures: no cell, 휴지통-11, for Home 아카이브-106, without 재시도; in Trash by then, 알림-34, and deleted for good, 휴지통-4, both without 재시도; another, 휴지통-4 with 재시도. On Home because the one above was deleted for good, 휴지통-6 with 홈, without a button.
 - **A refusal** puts the card back: "'{이름}'을(를) 아카이브로 옮기지 못했어요" (알림-33), each with its own title. When another tab has put the project in Trash the card goes, and the toast is 알림-34.
 - When the project on screen, or one above it, is archived, the screen goes one level up ([Favorites](#favorites-from-phase-70)); Undo brings the card back and leaves the screen where it is.
 
@@ -2819,7 +2824,7 @@ For both screens; one sentence each, with where it went in bold (user, 2026-12-2
 | Restored | Toast |
 |---|---|
 | into its project or Home | '{이름}'을(를) **홈 › {이름}**에 복원했어요 (휴지통-6, 아카이브-17) |
-| with trashed projects above it | '{이름}'을(를) 상위 프로젝트와 함께 **홈 › {이름}**에 복원했어요 (휴지통-8) |
+| with trashed projects above it | '{이름}'을(를) 상위 프로젝트와 함께 **홈 › {이름}**에 복원했어요 (휴지통-8); with **아카이브 › {이름}** when that project came back to the Archive |
 | from the Archive to Home, the project above in Trash | 상위 프로젝트가 휴지통에 있어 '{이름}'을(를) **홈**에 복원했어요 (아카이브-104) |
 | from the Archive to Home, the project above in the Archive | 상위 프로젝트도 아카이브에 있어 '{이름}'을(를) **홈**에 복원했어요 (아카이브-105) |
 | from Trash back to the Archive | '{이름}'을(를) **아카이브**에 복원했어요 (휴지통-9) |
@@ -2829,7 +2834,7 @@ For both screens; one sentence each, with where it went in bold (user, 2026-12-2
 - **열기** opens the project's Grid, the task's window, the Ideas page with the idea, or in the Archive the reading view. **되돌리기** is `undo_restore()` with what the restore answered (SCHEMA Hook 5, "The Undo of a restore"): the item is back
   in Trash or in the Archive with its old dates. Pending, offline, a lost answer and an account that was left are as for every Undo; when it fails, 알림-35 with 재시도.
 - **Failures:** no cell, 휴지통-11, on Home from the Archive 아카이브-106, without 재시도; in Trash by another tab, 알림-34, and the row goes; deleted for good by another tab, 휴지통-4 without 재시도; another failure, 휴지통-4 with 재시도.
-- When the answer is lost and the item turns out to be back, the toast has 열기 alone, since what the restore changed is not known (told to the user, 2026-12-31).
+- When the answer is lost and the item turns out to be back, or another tab had restored it already, the toast has 열기 alone, since what the restore changed is not known (told to the user, 2026-12-31).
 
 ### Archive View Surface (rendered for `systemRole: 'archive_view'`)
 

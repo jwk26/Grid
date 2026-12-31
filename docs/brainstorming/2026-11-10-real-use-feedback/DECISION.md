@@ -1889,6 +1889,11 @@ user brings it up. The records of the readings that were made stay as they are.
 - **Work without a look comes first in each phase** (user, 2026-12-31), as tasks of its own; each task says what it needs of the
   user (a look, words, nothing), and those that can be left to a night are named. In the DB phase what the Archive waits for comes
   first and the lock of the three placement functions (Phase 71 mi-2) last, so that it can be left out.
+- **Answers on the plan** (user, 2026-12-31, both as recommended):
+  - Two things restored out of one trashed project and both undone, the first one first: the project that had come back with them stays
+    in its place, empty. Nothing is lost, and it can be moved to Trash.
+  - An item restored with a project that goes back to the Archive: "'영수증'을 상위 프로젝트와 함께 **아카이브 › 고정비**에 복원했어요",
+    the sentence of 휴지통-8 with the Archive's path.
 - **Proposals:** `grid-final-board@83958e0`, branch `proposals/bundle-8`; the choices are at the top of its `PROPOSALS-8.md`.
 - **Settled by the session and told to the user** (2026-12-27 to 2026-12-31):
   - An archived project's own cover alone shows it; a project above it that is archived too counts and shows nothing of it.

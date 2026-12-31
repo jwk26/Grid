@@ -464,7 +464,7 @@ tasks).
   Favorite, the sidebar's width. Git does not show the first as a conflict.
 - **Without a look, first:** what a cover, its contents, its counts, a search and the place of an item are; the toast with two
   buttons and a bold path, and the archive with its toast and Undo, the same from the card's menu, a Favorite's and later the path's
-  (§3.11); the suggestion; the Ideas page without its [Archive].
+  (§3.11); the suggestion; where the address of an archived project leads; the Ideas page without its [Archive].
 - **Then the screen:** covers; list and search; the reading view as a grid; as a tree.
 - **The chip and its balloon** (user, 2026-12-29) are built here if this phase comes before the Calendar's, and used here if not. The
   part itself (`project-chip.tsx`) exists since Task 322; what is missing is the balloon with the whole path and the look without
@@ -508,14 +508,16 @@ tasks).
 ### 3.9b Phase 72 (db): undoing a restore, and nothing archived on its own
 
 - **Decisions:** DECISION "Visual stage bundle 8" (user, 2026-12-29 and 2026-12-31); Phase 71 mi-2 (user, 2026-12-28).
-- **Five tasks, what the Archive waits for first:**
+- **Six tasks (335–340), what the Archive waits for first:**
   1. The Undo of a restore, from Trash and from the Archive, with the original dates.
   2. The Undo of an archive, also when the project above was archived meanwhile.
   3. Tasks and ideas archived on their own go, once by the migration and from every backup that is restored.
   4. The store's verdict after a lost answer for a restore from the Archive, a permanent delete and Empty Trash.
-  5. The locks of the three placement functions. No other task leans on it, so it can be left out (user, 2026-12-31).
+  5. The board's covers and Trash rows as local test data, since the app's functions cannot make old dates and an app-lane phase does not edit
+     `supabase/`.
+  6. The locks of the three placement functions. No other task leans on it, so it can be left out (user, 2026-12-31).
 - **Waits for** Phase 71's close, so for nothing any more, and runs beside Phase 70. No scene and no screen change but that such tasks
-  and ideas are gone from today's Archive. All five can run at night, one after the other.
+  and ideas are gone from today's Archive. All six can run at night, one after the other.
 - **Not in it:** `archive_bit()`, `unarchive_bit()` and the Scratch Archive command, which go with the contract of §4; a cleared deadline
   put back (§7, 7).
 
@@ -953,3 +955,5 @@ Bundle 8 (2026-12-31): the rows of phases 8 and 9, by the phase that takes each.
   time", and before the Calendar. "Retire Bit-only archive" is not needed before the Archive screen; its rows are deleted instead, and the
   functions go with the Scratch Archive's. Two decisions of §3.7 and §3.8 now depend on which phase comes first (the chip and
   its balloon). The 20 and 53 scenes were counted against `table.ts`; none moved, three are not compared.
+- 2026-12-31 — bundle 8 plan: Phase 72, Tasks 335–340, Phase 73, Tasks 341–349 and 359, and Phase 74, Tasks 350–358; flow review two passes, Gap 0
+  (`docs/reviews/phase-72-74-flow-review.md`). Approved 2026-12-31 (user). The board's items beside the seed, with their old dates, become local test data in Phase 72.

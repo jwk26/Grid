@@ -592,7 +592,7 @@ states the database rules. The exact SQL lives in `supabase/migrations/`.
 | `public` | Yes | Only the functions the client calls ([Database Functions](#database-functions)) |
 | `app` | No | The tables below |
 | `internal` | No | Internal functions: shared helpers, the demo seed copy, guest cleanup, the account fingerprint; and `internal.r2_deletions` ([Account backup](#account-backup)) |
-| `dev` | Locally only | Local only: `dev.seed_fixture()` for browser checks, created by `supabase/seed.sql` (never a migration, so never in production) and executable only by `service_role` |
+| `dev` | Locally only | Local only: `dev.seed_fixture()` for browser checks and from Phase 72 `dev.seed_board_items()` for the comparisons, created by `supabase/seed.sql` (never a migration, so never in production) and executable only by `service_role` |
 
 - Default `EXECUTE` is revoked from `public`, `anon` and `authenticated` on
   every function, because Postgres grants it to everyone by default; each
@@ -1595,10 +1595,11 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   that locks the parent too (Phase 63, Hook 2) keeps to it when the Node moved
   meanwhile: it rolls back the block that took its first locks, which lets them
   go, before it locks the Node with its new parent.
-- **The Undo of a restore and of an archive** (Phase 72, Hooks 5 and 11). `undo_archive_node()` locks as `unarchive_node()`
-  does. `undo_restore()` takes no cell, so no Grid lock: in one statement by id it locks the topmost Node that goes back with its whole
-  subtree and the Nodes above it, and the former parent with those above that one; then the Bits by id. Both take the ids that
-  the statements return and settle in one block, three times at most, then `40001`.
+- **The Undo of a restore and of an archive** (Phase 72, Hooks 5 and 11). `undo_archive_node()` locks as a restore of the
+  topmost Node that it brings back: that one's whole subtree with their Grids, Home's always among them, and the Nodes above it, not
+  only the subtree of the Node that it is called with. `undo_restore()` takes no cell, so no Grid lock: in one statement by id it locks the
+  subtree of the item and of every Node that the value names, with the Nodes above each, and the former parent with those above
+  that one; then the Bits by id. Both take the ids that the statements return and settle in one block, three times at most, then `40001`.
 - **Pulling** (Phase 66, Hook 2). A call of `update_node()` or `update_bit()` with
   `p_pull` keeps to the same order over everything it may write: the Nodes in one
   statement by id, then the Bits by id, then the Chunks by id. It takes the ids that
@@ -2410,17 +2411,23 @@ could not do that: it gives today's time, and the 5-second window would then tak
   `parent_id`. A row that got only `mtime` or a new level has no entry. Deployed code does not read the key.
 - **`undo_restore(p_undo)`** takes that value back as it was given, in one transaction, for both states. It
   checks its shape and its times (a time of the named state on every entry, none below 0 or in the future), otherwise
-  `invalid_input`; a system Node is `invalid_target`. An entry that is gone, or is another account's, is left out;
+  `invalid_input`; a system Node is `invalid_target`. With `state: "archive"` the `id` is a Node, otherwise `invalid_input`, and a
+  Bit gets the time of its Node, whatever its entry says, so that none is archived on its own. An entry that is gone, or is another account's, is left out;
   when the item `id` itself is, the answer is `not_found`.
 - **What goes back:** the item `id` with everything inside it, as a move to Trash (Hook 4) or an archive (Hook 10)
-  takes it. From the Archive that is the topmost Node that came back. An entry gets its own former time. What else is live
-  in there, made or moved in meanwhile, gets the time of the nearest item above it that goes back, so it comes back with
-  that one later. An entry that was moved out meanwhile stays where it is, and one that was sent to Trash or to the
-  Archive again keeps its new time.
-- **The Nodes above** that a restore from Trash brought back go back too, from the lowest up, each only when nothing
-  live is left in it: a second item restored into the same project, or a new one, keeps the project.
-- **Nothing to do.** When the item `id` is not as the restore left it any more (in Trash or in the Archive again), the answer
-  is `applied` with no write. So a second call changes nothing.
+  takes it. From the Archive that is the topmost Node that came back. An entry gets its own former time. Everything else in
+  there, made or moved in meanwhile, goes along as the move or the archive would take it, with the time of the nearest item
+  above it that goes back, so it comes back with that one later: to Trash whatever is not in Trash yet, also what is in the
+  Archive with its project, but never a Node archived on its own or what is below it; to the Archive whatever has no
+  `archivedAt`, also what is in Trash. An item that was sent to Trash meanwhile keeps that `deletedAt`. A Node that was
+  archived on its own meanwhile stays as it is, with what is below it, also when it has an entry, for both states. An entry that was moved
+  out meanwhile stays where it is.
+- **The Nodes above** that a restore from Trash brought back go back too, from the lowest up, each only when everything
+  left in it is in Trash or belongs to a Node archived on its own: a second item restored into the same project, or a new one,
+  keeps the project, in a Grid or in the Archive. Once the second restore is undone as well, the project stays, empty, since that Undo does
+  not name it.
+- **Nothing to do.** When the item `id` is not as the restore left it any more (for Trash: not in Trash, and with the `archivedAt`
+  of its entry; for the Archive: neither archived nor in Trash), the answer is `applied` with no write. So a second call changes nothing.
 - **Place.** An entry that is still in the same Node gets its former cell back, since nothing in Trash or in the Archive
   takes one. A Node that had gone to Home gets its former parent back when that Node still exists, is not inside it and leaves
   room for its levels; otherwise it has no parent, level 0 and the cell (0, 0), as in Hook 6. The levels below follow.
