@@ -21,4 +21,35 @@ Drift check (2027-01-01, `origin/main` `2d2490ce`): one, fixed in the plan: "Sha
 Start check (#32, part 4): no worktree or branch of a closed phase is left. The folder `/Users/jwk/Documents/grid-phase-53` is still there, no worktree and without a file (empty `supabase/` folders, 2026-12-12); not removed.
 Local config: `.env.local` copied from the integration worktree (values not printed). Against `.env.local.example` it lacks `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `SUPABASE_AUTH_CAPTCHA_SECRET`, both optional, as in the integration worktree.
 
+Unattended run (user, 2027-01-01): Task 327, then 335
+
+| Task | Choice | Where to see it | Undo |
+|---|---|---|---|
+| 335 | SCHEMA Hook 5: a Bit that an old tab archived alone meanwhile gets its project's time when the Undo sends the project back to the Archive (the part of the proposal that the review asked to name) | Task 335, Work plan, `[proposal]` (2) | leave out the condition in `undo_restore()` and the sentence |
+
 Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `pnpm test` 5801 passed (297 files); `pnpm lint` 0 errors, 3 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1713 passed (59 files; under the hold file, let go after it).
+
+## Task 335 — The Undo of a restore, with the dates that were
+
+### Current state
+- Status: In Progress
+- Next: stage 1, the migration and its tests
+- Open: none
+
+### Log
+- Work plan:
+  - **Stage 1, the functions** (`User looks at or decides: none`). Migration `20261059000000_undo_restore.sql`, bodies from `pg_get_functiondef()` after a reset.
+    - `internal.restore_tree()` notes how each row stood whose state it clears, also one that stays in Trash and loses only its `archivedAt`; not for a level or `mtime` alone. `restore_node()`, `restore_bit()`, `unarchive_node()` put it into `result.undo`.
+    - New helpers: the value's check (an id twice in either list, no entry for `id`, a time that is no real one, a cell outside the Grid: `invalid_input`; no limit on entries); its entries as rows; the locks of SCHEMA Locks in one block, the set read by arrays, a Bit's parent read again; the delete of an idea's candidates, now one statement with `trash_scratch()`.
+    - `undo_restore()`: a system Node in any entry is `invalid_target`. To the Archive the walk is `subtree_ids()`. To Trash it is `trash_ids()`, and each entry, Node or Bit, still inside the item and in the Archive with its entry's own `archivedAt` goes back too (a Node with its `trash_ids()`), unless an entry between it and the item was archived meanwhile. One update for each row. Only the Archive gives the former project back.
+    - The Nodes above are reached from the item's entry by `parent_id`, lowest first, each once; one stays when it was archived meanwhile or `trash_ids()` finds something in it that is not in Trash. Then `mtime` on the live Nodes that something left.
+  - **`[proposal]` SCHEMA Hook 5:** (1) a Bit's entry has `parent_id` too: without it "still in the same Node" cannot be judged, nor the walk up begun. (2) A Bit whose Node goes back to the Archive keeps a time within 5 seconds of its Node's and gets the Node's otherwise, also when an old tab archived it alone meanwhile.
+  - **By the letter:** a project restored from the Archive into its own Grid and then moved to Home by hand goes back under its former project; the value cannot tell the two apart.
+  - **Stage 2, the store** (`User looks at or decides: none`). The three restores resolve to `{ undo, wentHome }`. `undoRestore(undo)`: a loose Zod check, the value sent as it came, the item's chain, kept when the item has its former time. `state-switch.ts`, types.
+  - **Tests first, seen failing**, the review's first finding as the first: the plan's Verification in the two new suites (pairs listed here when built); no `undo` key from a call that writes nothing, `undo_trash_node()` and `unarchive_bit()`; the former project archived meanwhile; the three places; `coverage`; the deployed calls through REST. The made-up trees of `archive-stays.db.test.ts` get a move, a create inside and the Undo, at once and later, against the rule written apart from the SQL; the shared checks count only what a step newly breaks, since steps within 5 seconds and tasks archived alone break them today; the states of the review's findings are counted. The match with a row left out goes into the new suite; `change-set.db.test.ts` tests the matcher.
+  - **Mutations**, each caught: every condition of the walks, times, cell, former project, levels, each reason to stay, candidates, Favorites, `mtime`, a second `version`, locks kept between tries.
+  - Verify: the hold file, let go after each use; times, old and new in turn, on the limit-sized account; `expert` (`high`) per stage and at Finish, from G1 and N1 of the flow review; the full gate. No browser check: nothing on screen changes.
+  - Not in it: `undo_archive_node()`, other verdicts.
+  - Learnings: Testing (Vitest), Supabase / Postgres.
+- Decision: go-ahead on the work plan, the word for SCHEMA Hook 5 and the point "by the letter" included, before the review was in; its technical findings go into the plan without asking, one that changes a requirement or what the user sees stops the task (user, 2027-01-01).
+- Review (`expert`, work plan): four Fix now and six notes, all taken into the plan above: a task whose project has no entry was not put back; the way back to the former project is for the Archive only; the second walk to Trash reached too far; the made-up trees had no move and would have failed on today's code. Its model of 250,000 trees with steps more than 5 seconds apart found nothing hidden or stuck. Still open by its words: "One state stays undecidable: a project without an entry, unarchived and archived again meanwhile, that holds an older archived entry."
