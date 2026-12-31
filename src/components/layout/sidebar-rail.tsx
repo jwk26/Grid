@@ -80,12 +80,12 @@ export function SidebarRail({
     : pathname === "/trash" ? "trash"
     : null;
   const { rail, railProps } = useRailFocus<HTMLDivElement>(pathname, currentKey, "home");
-  const isArriving = useArrival(pathname, currentKey);
+  const { isArriving, onAnimationEnd } = useArrival(pathname, currentKey, pageHrefs.inbox !== null);
 
   return (
     <aside className="fixed left-0 top-0 z-[45] h-full" data-part="sidebar" onContextMenu={refuseBrowserMenuOnRail}>
       <RailProvider value={rail}>
-        <div aria-orientation="vertical" data-arriving={isArriving ? "" : undefined} data-slot="sidebar-scroll" role="toolbar" {...railProps}>
+        <div aria-orientation="vertical" data-arriving={isArriving ? "" : undefined} data-slot="sidebar-scroll" onAnimationEnd={onAnimationEnd} role="toolbar" {...railProps}>
           <div data-sidebar-zone="a">
             <HomeButton isCurrent={currentKey === "home"} landing={homeLanding} onNavigate={onNavigate} revealHandlers={homeRevealHandlers} />
             {breadcrumbSlot ? (

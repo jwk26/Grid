@@ -72,6 +72,7 @@ export function dropKeyRepeats({ key, repeat }: { key: string; repeat: boolean }
 const SMALL_LAYER = '[data-surface="menu"][role="menu"], [data-slot="popover-content"]';
 /** A dialog that only fades out still gives its focus back at its end. */
 const GOING_LAYER = `${SMALL_LAYER}, [data-slot="dialog-content"][data-state="closed"], [data-slot="alert-dialog-content"][data-state="closed"]`;
+const BALLOON = '[data-surface="balloon"]';
 /** Longer than any of them takes to go with its motion. */
 const LAYER_WAIT_MS = 600;
 
@@ -79,7 +80,7 @@ const LAYER_WAIT_MS = 600;
  * Closes the open menus and popovers, if there are any, one after the other from the top, and goes on once
  * the last has given the focus back, which Radix does a moment after its layer is gone. A context menu can
  * only be closed from inside, so each gets the `Esc` it listens for, and the window whose layer it is does
- * not hear that key. When one stays, `then` hears false.
+ * not hear that key. A balloon over them takes it first, and they are asked again. When one stays, `then` hears false.
  */
 export function afterSmallLayersClose(then: (areGone: boolean) => void) {
   const countDrawn = () => document.querySelectorAll(GOING_LAYER).length;
@@ -88,11 +89,17 @@ export function afterSmallLayersClose(then: (areGone: boolean) => void) {
   if (countDrawn() === 0) return then(true);
   let asked = Infinity;
   let until = 0;
+  let hadBalloon = false;
   const wait = () => {
     const open = countOpen();
+    if (hadBalloon && document.querySelector(BALLOON) === null) {
+      hadBalloon = false;
+      asked = Infinity;
+    }
     // One that fades out is still the top layer and takes the key: the next is asked once it is gone.
     if (open > 0 && open < asked && open === countDrawn()) {
       asked = open;
+      hadBalloon = document.querySelector(BALLOON) !== null;
       until = Date.now() + LAYER_WAIT_MS;
       document.addEventListener("keydown", (event) => event.stopImmediatePropagation(), { capture: true, once: true });
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));

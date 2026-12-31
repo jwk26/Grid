@@ -10,7 +10,8 @@ import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 
 /** The fixed keys of the rail (DESIGN_TOKENS "Parts (Phase 70)"); the comparison map pairs by them. */
 export type SidebarKey =
-  | "home" | "add" | "launcher" | "inbox" | "calendar" | "archive" | "trash" | "theme" | "account";
+  | "home" | "add" | "launcher" | "inbox" | "calendar" | "archive" | "trash" | "theme" | "account"
+  | "favorite" | "slot" | "drawer";
 
 /** From the rail's edge to the balloon's tail, which Radix adds to the offset by itself. */
 const BALLOON_GAP = 4;
@@ -25,7 +26,11 @@ function isFocusVisible(element: Element): boolean {
 
 export type SidebarEntryProps = Omit<ComponentPropsWithRef<"button">, "title"> & {
   sidebarKey: SidebarKey;
-  icon: LucideIcon;
+  /** Its place in the rail's Tab stop, where several entries share a key. */
+  railStop?: string;
+  icon?: LucideIcon;
+  /** In place of the icon. */
+  drawing?: ReactNode;
   /** Its name: what assistive technology calls it, and its balloon. */
   label: string;
   /** What assistive technology calls it while it carries a mark; the balloon keeps the name. */
@@ -46,7 +51,9 @@ export type SidebarEntryProps = Omit<ComponentPropsWithRef<"button">, "title"> &
  */
 export function SidebarEntry({
   sidebarKey,
+  railStop = sidebarKey,
   icon: Icon,
+  drawing,
   label,
   markedName,
   balloon,
@@ -59,10 +66,12 @@ export function SidebarEntry({
   ref,
   ...rest
 }: SidebarEntryProps) {
-  const tabIndex = useRailTabIndex(sidebarKey, rest.disabled === true);
+  const tabIndex = useRailTabIndex(railStop, rest.disabled === true);
   const [isAsked, setIsAsked] = useState(false);
   const [offset, setOffset] = useState(BALLOON_GAP);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
+  /** The focus came in this frame, and what scrolls now is its doing. */
+  const isFocusNew = useRef(false);
   // The drags of the Grid and the Calendar tell the store; the others are asked as the balloon would open.
   const isDragging = useToastAnchorStore((state) => state.dragActive);
   const content = balloon === undefined ? label : balloon;
@@ -74,7 +83,7 @@ export function SidebarEntry({
     const button = buttonRef.current;
     if (!next) {
       // The focus itself scrolls a rail that is too long for the window, and Radix closes a balloon on any scroll.
-      if (window.event?.type === "scroll" && button !== null && button === document.activeElement && isFocusVisible(button)) return;
+      if (window.event?.type === "scroll" && isFocusNew.current && button !== null && isFocusVisible(button)) return;
       return setIsAsked(false);
     }
     if (isHeldBack || isDragActive()) return;
@@ -101,10 +110,14 @@ export function SidebarEntry({
             aria-label={markedName ?? label}
             data-dim={isDragging ? "" : undefined}
             data-pressed={isOpen ? "" : undefined}
+            data-rail-stop={railStop}
             data-sidebar-key={sidebarKey}
             tabIndex={tabIndex}
             onFocus={(event: FocusEvent<HTMLButtonElement>) => {
               onFocus?.(event);
+              isFocusNew.current = true;
+              // A frame tells its scrolls before it runs these.
+              requestAnimationFrame(() => (isFocusNew.current = false));
               // Given back to a mouse's press, or by a window that the mouse closes: no balloon. Radix opens it unless this is prevented.
               if (!isFocusVisible(event.currentTarget)) event.preventDefault();
             }}
@@ -113,7 +126,7 @@ export function SidebarEntry({
               onKeyDown?.(event);
             }}
           >
-            <Icon aria-hidden="true" data-slot="sidebar-icon" strokeWidth={1.5} />
+            {Icon ? <Icon aria-hidden="true" data-slot="sidebar-icon" strokeWidth={1.5} /> : drawing}
             {marks}
           </button>
         </TooltipTrigger>

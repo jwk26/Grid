@@ -34,6 +34,11 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 | 332 | [proposal] The entry that `Tab` comes back to is remembered for one visit of a page, not for the life of the tab as on a Grid | Home: `↓` to 테마, `Tab` out, `Shift+Tab` back | `use-rail-focus.ts` |
 | 332 | [proposal] A menu left open goes with the page, and its entry gets the focus back unless the new page gave it away | 아이디어, right-click, then Back | the effect in `sidebar-page-entry.tsx` |
 
+Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session and ledger). The work plan of 327 has the user's go-ahead; every later stop is taken as `run-task`'s `unattended.md` and the user's night order say; nothing is accepted, pushed or merged, and the database is not reset.
+
+| Task | Choice | Where to see it | Undo |
+|---|---|---|---|
+
 ## Task 323 — A Favorite in the store: shown at once, in turn, with its toast
 
 ### Current state
@@ -281,7 +286,7 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 
 ### Current state
 - Status: In Progress
-- Next: stage 1
+- Next: the review of stage 1, then stage 2
 - Open: mi-2, mi-5 and mi-6 (this task)
 
 ### Log
@@ -307,3 +312,5 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
   - Learnings: React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
 - Review (work plan): 5 to fix now, all medium (the focus jumps to 휴지통; a press outside the drawer leaves it on nothing; `Cmd+K` under a balloon; no height and cue for the drawer; mi-6 worded so that the motion could go) → in the plan. Notes, low → in the plan.
 - Decision: go-ahead on the work plan (user, 2027-01-01).
+- Stage 1 built; each guard taken away once, one that no test held was simplified away.
+- mi-9 [Open] (low): 19 cases of `entry-surface.test.tsx` passed their time limit in one whole run while a browser and a second server were at work; the file passes alone. Compared by name at the next gate.

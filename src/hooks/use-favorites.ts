@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getDataStore, liveRead } from "@/lib/db/datastore";
 import { dropReportedFailure } from "@/lib/db/write-failure";
 import { favoritePlaces, favoritesOf, type FavoritePlace } from "@/lib/utils/favorites";
@@ -11,28 +11,26 @@ const setFavorite = async (id: string, place: FavoritePlace): Promise<void> => {
   await dataStore.setFavorite(id, place).catch(dropReportedFailure);
 };
 
+/** Without a place it becomes the last one shown. */
+export const addFavorite = (id: string, place?: number) => setFavorite(id, place ?? { lastOf: favoritePlaces(window.innerHeight) });
+export const moveFavorite = (id: string, place: number) => setFavorite(id, place);
+export const removeFavorite = (id: string) => setFavorite(id, null);
+
 /**
- * The account's Favorites, live and in order (SPEC §Favorites); `null` until they are read. A place
- * counts from 0 among the *other* Favorites. A failure puts the order back and shows its own toast.
+ * The account's Favorites, live and in order (SPEC §Favorites), and the Nodes they were found in; `null` until they
+ * are read. The three writes above need no read of their own. A place counts from 0 among the *other* Favorites. A
+ * failure puts the order back and shows its own toast.
  */
 export function useFavorites() {
-  const [favorites, setFavorites] = useState<Node[] | null>(null);
+  const [nodes, setNodes] = useState<Node[] | null>(null);
 
   useEffect(() => {
-    const subscription = liveRead(async (dataStore) => favoritesOf(await dataStore.getAllActiveNodes())).subscribe({
-      next: setFavorites,
+    const subscription = liveRead((dataStore) => dataStore.getAllActiveNodes()).subscribe({
+      next: setNodes,
       error: (error) => console.error(error),
     });
     return () => subscription.unsubscribe();
   }, []);
 
-  /** Without a place it becomes the last one shown. */
-  const add = useCallback(
-    (id: string, place?: number) => setFavorite(id, place ?? { lastOf: favoritePlaces(window.innerHeight) }),
-    [],
-  );
-  const move = useCallback((id: string, place: number) => setFavorite(id, place), []);
-  const remove = useCallback((id: string) => setFavorite(id, null), []);
-
-  return { favorites, add, move, remove };
+  return { nodes, favorites: useMemo(() => (nodes === null ? null : favoritesOf(nodes)), [nodes]) };
 }

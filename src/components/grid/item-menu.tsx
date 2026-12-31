@@ -10,6 +10,8 @@ import {
   Ellipsis,
   Pencil,
   RotateCcw,
+  Star,
+  StarOff,
   Trash2,
   type LucideIcon,
 } from "lucide-react";
@@ -33,6 +35,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useArchiveActions } from "@/hooks/use-archive";
 import { useBitDetailActions } from "@/hooks/use-bit-detail-actions";
+import { addFavorite, removeFavorite } from "@/hooks/use-favorites";
 import { promoteBit, useIsPromoting } from "@/hooks/use-promote-bit";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { PENDING_SENTENCE } from "@/lib/copy/feedback";
@@ -47,6 +50,8 @@ import type { Bit, Node } from "@/types";
 const ICONS: Readonly<Record<MenuAction, LucideIcon>> = {
   open: ArrowUpRight,
   edit: Pencil,
+  favorite: Star,
+  unfavorite: StarOff,
   complete: CircleCheck,
   reopen: Circle,
   promote: CircleArrowUp,
@@ -142,7 +147,7 @@ export function ItemMenu({ menu, onOpen, dragging = false, className, onPoint, o
   const afterClose = useRef<(() => void) | null>(null);
 
   const subject: MenuSubject = node
-    ? { kind: "node", builtIn: node.systemRole !== null }
+    ? { kind: "node", builtIn: node.systemRole !== null, isFavorite: node.favoriteOrder !== null }
     : { kind: "bit", complete: menu.bit.status === "complete", title: menu.bit.title, parentLevel: menu.parentLevel };
 
   function run(action: MenuAction) {
@@ -158,6 +163,12 @@ export function ItemMenu({ menu, onOpen, dragging = false, className, onPoint, o
         if (bit) {
           void updateBit(bit.id, { status: action === "complete" ? "complete" : "active" }).catch(dropReportedFailure);
         }
+        return;
+      case "favorite":
+        if (node) void addFavorite(node.id);
+        return;
+      case "unfavorite":
+        if (node) void removeFavorite(node.id);
         return;
       case "promote":
         if (bit) void promoteBit(bit);

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { markReported } from "@/lib/db/write-failure";
 import type { Node } from "@/types";
-import { useFavorites } from "./use-favorites";
+import { addFavorite, moveFavorite, removeFavorite, useFavorites } from "./use-favorites";
 
 const mocks = vi.hoisted(() => ({ getDataStore: vi.fn(), liveRead: vi.fn() }));
 vi.mock("@/lib/db/datastore", () => mocks);
@@ -31,6 +31,7 @@ it("is null until read, then follows the Favorites in their order, and lets go",
   expect(result.current.favorites).toBeNull();
   await act(() => emit([node("b", 1), node("none", null), node("a", 0)]));
   expect(result.current.favorites?.map(({ id }) => id)).toEqual(["a", "b"]);
+  expect(result.current.nodes).toHaveLength(3);
   await act(() => emit([node("none", null)]));
   expect(result.current.favorites).toEqual([]);
   unmount();
@@ -38,21 +39,19 @@ it("is null until read, then follows the Favorites in their order, and lets go",
 });
 
 it("adds at the last place shown for the window's height, or at a place; moves; removes", async () => {
-  const { result } = renderHook(() => useFavorites());
   vi.stubGlobal("innerHeight", 960);
-  await result.current.add("x");
+  await addFavorite("x");
   vi.stubGlobal("innerHeight", 640);
-  await result.current.add("x");
-  await result.current.add("x", 0);
-  await result.current.move("x", 2);
-  await result.current.remove("x");
+  await addFavorite("x");
+  await addFavorite("x", 0);
+  await moveFavorite("x", 2);
+  await removeFavorite("x");
   expect(setFavorite.mock.calls).toEqual([["x", { lastOf: 5 }], ["x", { lastOf: 4 }], ["x", 0], ["x", 2], ["x", null]]);
 });
 
 it("drops a failure the store has reported, and no other", async () => {
-  const { result } = renderHook(() => useFavorites());
   setFavorite.mockRejectedValueOnce(markReported(new Error("refused")));
-  await expect(result.current.add("x")).resolves.toBeUndefined();
+  await expect(addFavorite("x")).resolves.toBeUndefined();
   setFavorite.mockRejectedValueOnce(new Error("a defect"));
-  await expect(result.current.add("x")).rejects.toThrow("a defect");
+  await expect(addFavorite("x")).rejects.toThrow("a defect");
 });

@@ -9,7 +9,7 @@ afterEach(cleanup);
 
 function Entry({ name, disabled = false }: { name: string; disabled?: boolean }) {
   const tabIndex = useRailTabIndex(name, disabled);
-  return <button data-sidebar-key={name} disabled={disabled} tabIndex={tabIndex} type="button">{name}</button>;
+  return <button data-rail-stop={name} disabled={disabled} tabIndex={tabIndex} type="button">{name}</button>;
 }
 
 /** Draws alone, as the Favorites do: the rail is not drawn again when one of them goes. */
@@ -30,7 +30,7 @@ function Rail({ page = "/x", current = null, off = [], gone = [] }: { page?: str
       <div {...railProps}>
         {["home", "add"].map((name) => gone.includes(name) ? null : <Entry disabled={off.includes(name)} key={name} name={name} />)}
         <button type="button">path</button>
-        {createPortal(<><button type="button">window</button><button data-sidebar-key="row" type="button">row</button></>, document.body)}
+        {createPortal(<><button type="button">window</button><button data-rail-stop="row" type="button">row</button></>, document.body)}
         <Favorites />
         {["trash", "account"].map((name) => gone.includes(name) ? null : <Entry key={name} name={name} />)}
       </div>
@@ -40,7 +40,7 @@ function Rail({ page = "/x", current = null, off = [], gone = [] }: { page?: str
 
 const at = (name: string) => screen.getByRole("button", { name });
 const focus = (name: string) => act(() => at(name).focus());
-const stops = () => [...document.querySelectorAll<HTMLButtonElement>("[data-sidebar-key]:not([data-sidebar-key=row])")].filter((entry) => entry.tabIndex === 0 && !entry.disabled).map((entry) => entry.dataset.sidebarKey);
+const stops = () => [...document.querySelectorAll<HTMLButtonElement>("[data-rail-stop]:not([data-rail-stop=row])")].filter((entry) => entry.tabIndex === 0 && !entry.disabled).map((entry) => entry.dataset.railStop);
 /** The first Favorite goes. */
 const drop = () => fireEvent.click(screen.getByTestId("drop"));
 const press = (key: string, init = {}) => fireEvent.keyDown(document.activeElement!, { key, ...init });
@@ -163,5 +163,71 @@ describe("an entry that goes", () => {
     rerender(<Rail current="trash" gone={["add"]} page="/y" />);
     expect(document.body).toHaveFocus();
     expect(stops()).toEqual(["trash"]);
+  });
+});
+
+/** Three places that fill as the Favorites do: those that show, slots by their place, the drawer's button. */
+function Places({ favorites, page = "/x" }: { favorites: string[]; page?: string }) {
+  const { rail, railProps } = useRailFocus<HTMLDivElement>(page, null, "home");
+  const slots = [0, 1, 2].slice(favorites.length).map((place) => `slot:${place}`);
+  return (
+    <RailProvider value={rail}>
+      <div {...railProps}>
+        <Entry name="home" />
+        <div data-rail-places="">
+          {[...favorites.slice(0, 3), ...slots, ...(favorites.length > 3 ? ["drawer"] : [])].map((name) => <Entry key={name} name={name} />)}
+        </div>
+        <Entry name="trash" />
+      </div>
+    </RailProvider>
+  );
+}
+
+describe("stops that fill each other's places", () => {
+  it.each([
+    ["a slot in place of the last one shown", ["a", "b", "c"], "c", ["a", "b"], "slot:2"],
+    ["the drawer's first in place of the last one shown", ["a", "b", "c", "d"], "c", ["a", "b", "d"], "d"],
+    ["the drawer's next one too", ["a", "b", "c", "d", "e"], "c", ["a", "b", "d", "e"], "d"],
+    ["the next one", ["a", "b", "c"], "a", ["b", "c"], "b"],
+    ["a Favorite in place of the slot it filled", ["a"], "slot:1", ["a", "b"], "b"],
+    ["the last one shown when the drawer goes", ["a", "b", "c", "d"], "drawer", ["a", "b", "c"], "c"],
+  ])("give the focus to %s", (_, before, focused, after, next) => {
+    const { rerender } = render(<Places favorites={before} />);
+    focus(focused);
+    rerender(<Places favorites={after} />);
+    expect(at(next)).toHaveFocus();
+    expect(stops()).toEqual([next]);
+  });
+
+  it("count by a new order", () => {
+    const { rerender } = render(<Places favorites={["a", "b", "c"]} />);
+    focus("a");
+    rerender(<Places favorites={["b", "c", "a"]} />);
+    rerender(<Places favorites={["b", "c"]} />);
+    expect(at("slot:2")).toHaveFocus();
+  });
+
+  it("leave the focus to the page when that changed with it", () => {
+    const { rerender } = render(<Places favorites={["a"]} />);
+    focus("a");
+    rerender(<Places favorites={[]} page="/y" />);
+    expect(document.body).toHaveFocus();
+  });
+});
+
+describe("a window in the background", () => {
+  it("passes the focus on, one after the other", () => {
+    const { rerender } = render(<Places favorites={["a", "b", "c"]} />);
+    focus("a");
+    // The window's own blur: the entry stays the active element.
+    fireEvent.blur(at("a"));
+    // No focus is told in the background.
+    const mute = (event: Event) => event.stopImmediatePropagation();
+    for (const type of ["focusin", "focus"]) window.addEventListener(type, mute, true);
+    rerender(<Places favorites={["b", "c"]} />);
+    expect(at("b")).toHaveFocus();
+    rerender(<Places favorites={["c"]} />);
+    expect(at("c")).toHaveFocus();
+    for (const type of ["focusin", "focus"]) window.removeEventListener(type, mute, true);
   });
 });

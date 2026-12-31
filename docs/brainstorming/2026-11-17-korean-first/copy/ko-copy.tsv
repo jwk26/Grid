@@ -57,7 +57,7 @@
 사이드바-11	사이드바	꼬리표		More	더 보기	더 보기		제안	새 제안	화면 파일 글	폭: 지금보다 약 13px 김(자리 123px)	4	http://localhost:5200/#/sidebar/ink/drawer	Ink 사이드바 서랍의 더 보기
 사이드바-12	사이드바	말풍선 · 안내		Connection is unstable. Changes may take longer to save.	연결이 불안정해요. 저장이 늦어질 수 있어요.	연결이 불안정해요. 저장이 늦어질 수 있어요.	Connection is unstable. Changes may take longer to save.	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/sidebar/default/acct-unstable	계정 단추 옆 풍선 — 두 문장이라 둘 다 온점(규칙 A) · 안 씀(user, 2026-12-31, Phase 70 Task 325): 불안정은 표시하지 않음
 사이드바-13	사이드바	말풍선 · 안내		You're offline. You can look around, but changes can't be saved.	오프라인이에요. 둘러볼 수는 있지만 바꾼 내용은 저장되지 않아요.	오프라인이에요. 둘러볼 수는 있지만 바꾼 내용은 저장되지 않아요.	You're offline. You can look around, but changes can't be saved.	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/sidebar/default/acct-offline	
-사이드바-14	사이드바	꼬리표		Remove from Favorites	즐겨찾기에서 빼기	즐겨찾기에서 제거		사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/sidebar/default/drag-fav-out	사용자 사이드바-14 · "즐겨찾기에 추가"의 짝
+사이드바-14	사이드바	꼬리표		Remove from Favorites	즐겨찾기에서 빼기	즐겨찾기에서 제거	Remove from favorites	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/sidebar/default/drag-fav-out	사용자 사이드바-14 · "즐겨찾기에 추가"의 짝
 사이드바-15	사이드바	데모 이름	Camping	캠핑	캠핑	캠핑		데모	데모	화면 파일 글		344	http://localhost:5200/#/grid/default/home	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
 사이드바-16	사이드바	데모 이름	move	이사	이사	이사		데모	데모	화면 파일 글		310	http://localhost:5200/#/grid/default/home	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
 사이드바-17	사이드바	데모 이름	Health check-up	건강검진	건강검진	건강검진		데모	데모	화면 파일 글		278	http://localhost:5200/#/grid/default/home	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜

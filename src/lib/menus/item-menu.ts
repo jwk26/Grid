@@ -2,12 +2,13 @@ import { NODE_TITLE_MAX_LENGTH } from "@/lib/constants";
 
 // The one menu of each item kind and state (SPEC §Item menus and Grid keyboard, "One menu per kind and
 // state"; Phase 60). The kind and state choose the rows, never the surface that opens them. A row the
-// kind never supports is absent; one unavailable only now is dimmed with its reason. Add to Favorites
-// joins the Node menu in the sidebar phase.
+// kind never supports is absent; one unavailable only now is dimmed with its reason.
 
 export type MenuAction =
   | "open"
   | "edit"
+  | "favorite"
+  | "unfavorite"
   | "complete"
   | "reopen"
   | "promote"
@@ -29,7 +30,7 @@ export interface MenuRow {
 }
 
 export type MenuSubject =
-  | { kind: "node"; builtIn: boolean }
+  | { kind: "node"; builtIn: boolean; isFavorite?: boolean }
   /** `parentLevel`: the level of the Node whose Grid holds the Bit. `inWindow`: its own task window. */
   | { kind: "bit"; complete: boolean; title: string; parentLevel: number; inWindow?: boolean }
   /** `parentLevel`: the level of the Node whose Grid the empty cell is in, `null` on Home. */
@@ -50,7 +51,13 @@ export function menuRows(subject: MenuSubject): MenuRow[] {
   switch (subject.kind) {
     case "node":
       if (subject.builtIn) return [{ action: "open" }];
-      return [{ action: "open" }, { action: "edit" }, { action: "archive", separated: true }, { action: "trash" }];
+      return [
+        { action: "open" },
+        { action: "edit" },
+        { action: subject.isFavorite ? "unfavorite" : "favorite" },
+        { action: "archive", separated: true },
+        { action: "trash" },
+      ];
     case "bit": {
       const promote = promoteRow(subject.title, subject.parentLevel);
       const trash: MenuRow = { action: "trash", separated: true };

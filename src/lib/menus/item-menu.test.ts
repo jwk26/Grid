@@ -11,7 +11,8 @@ const bit = { kind: "bit", complete: false, title: "Report", parentLevel: 0 } as
 
 describe("menuRows", () => {
   it.each<[string, MenuSubject, string]>([
-    ["a Node", { kind: "node", builtIn: false }, "open · edit · ─ archive · trash"],
+    ["a Node", { kind: "node", builtIn: false }, "open · edit · favorite · ─ archive · trash"],
+    ["a Favorite", { kind: "node", builtIn: false, isFavorite: true }, "open · edit · unfavorite · ─ archive · trash"],
     ["a built-in Node", { kind: "node", builtIn: true }, "open"],
     ["an active Bit", bit, "open · edit · complete · promote · ─ trash"],
     ["a complete Bit", { ...bit, complete: true }, "open · edit · reopen · promote · ─ trash"],

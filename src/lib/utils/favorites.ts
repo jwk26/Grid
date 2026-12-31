@@ -49,6 +49,10 @@ export function favoritesOf(nodes: Iterable<Node>): Node[] {
     .sort((a, b) => a.favoriteOrder! - b.favoriteOrder! || (a.id < b.id ? -1 : 1));
 }
 
+/** The Nodes above this one, as far as they are there. */
+export const idsAbove = (id: string, nodes: Iterable<Node>): string[] =>
+  wayUp(id, new Map([...nodes].map((node) => [node.id, node]))).path.map((node) => node.id).filter((above) => above !== id);
+
 /** Whether the Node is a Favorite or holds one at any depth. `alsoIds`: Nodes that count as Favorites too. */
 export function takesFavorite(nodeId: string, nodes: ReadonlyMap<string, Node>, alsoIds: Iterable<string> = []): boolean {
   const isIn = (id: string): boolean => id === nodeId || wayUp(id, nodes).path.some((node) => node.id === nodeId || node.parentId === nodeId);

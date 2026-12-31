@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import type { Node } from "@/types";
-import { aimOf, favoritePlaces, favoritesOf, placeOf, shownFavorites, takesFavorite, withFavorite } from "./favorites";
+import { aimOf, favoritePlaces, favoritesOf, idsAbove, placeOf, shownFavorites, takesFavorite, withFavorite } from "./favorites";
 
 const node = (id: string, favoriteOrder: number | null, extra: Partial<Node> = {}): Node => ({
   ...baseEntities.node, parentId: null, deletedAt: null, archivedAt: null, id, favoriteOrder, ...extra,
@@ -70,4 +70,11 @@ it("0 to 12 Favorites: what shows, the drawer, the slots", () => {
   expect(row(5)).toEqual(["0,0,2", "1,0,2", "2,0,2", "3,0,2", "4,0,1", "5,0,0", "5,1,0", "5,2,0", "5,3,0", "5,4,0", "5,5,0", "5,6,0", "5,7,0"]);
   expect(row(4)).toEqual(["0,0,2", "1,0,2", "2,0,2", "3,0,1", "4,0,0", "4,1,0", "4,2,0", "4,3,0", "4,4,0", "4,5,0", "4,6,0", "4,7,0", "4,8,0"]);
   expect([699, 700].map(favoritePlaces)).toEqual([4, 5]);
+});
+
+describe("idsAbove", () => {
+  const nodes = [node("top", 0), node("mid", null, { parentId: "top" }), node("low", null, { parentId: "mid" }), node("x", null, { parentId: "y" }), node("y", null, { parentId: "x" })];
+  it.each([["low", ["mid", "top"]], ["top", []], ["not there", []], ["x", ["y"]]])("%s", (id, above) => {
+    expect(idsAbove(id, nodes)).toEqual(above);
+  });
 });

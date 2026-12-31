@@ -3,8 +3,8 @@
 import { createContext, useContext, useEffect, useEffectEvent, useLayoutEffect, useMemo, useReducer, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { isFocusFree } from "@/lib/grid-stop";
 
-// The rail as one Tab stop with arrow keys (SPEC §Sidebar, Keyboard). The entries are the elements with a
-// `data-sidebar-key`, in the order of the document.
+// The rail as one Tab stop with arrow keys (SPEC §Sidebar, Keyboard). Its stops are the elements with a
+// `data-rail-stop`, an id of their own, in the order of the document. The drawer's rows are a list of the same kind.
 
 type Rail = {
   /** The entry that `Tab` enters at. */
@@ -36,8 +36,8 @@ export function useClosesWithPage(isOpen: boolean, close: () => void) {
   }, [page]);
 }
 
-/** The place of an entry in the Tab order. One drawn outside a rail has its own. */
-export function useRailTabIndex(key: string, isDisabled: boolean): 0 | -1 | undefined {
+/** The place of a stop in the Tab order. One drawn outside a rail has its own. */
+export function useRailTabIndex(stop: string, isDisabled: boolean): 0 | -1 | undefined {
   const rail = useContext(RailContext);
   const tellChange = rail?.tellChange;
   useLayoutEffect(() => {
@@ -45,28 +45,31 @@ export function useRailTabIndex(key: string, isDisabled: boolean): 0 | -1 | unde
     return tellChange;
   }, [tellChange, isDisabled]);
   if (rail === null) return undefined;
-  return rail.stop === key ? 0 : -1;
+  return rail.stop === stop ? 0 : -1;
 }
 
-const entriesOf = (rail: HTMLElement): HTMLElement[] => [...rail.querySelectorAll<HTMLElement>("[data-sidebar-key]:not(:disabled)")];
-const keyOf = (entry: HTMLElement): string => entry.dataset.sidebarKey ?? "";
+const entriesOf = (rail: HTMLElement): HTMLElement[] => [...rail.querySelectorAll<HTMLElement>("[data-rail-stop]:not(:disabled)")];
+const keyOf = (entry: HTMLElement): string => entry.dataset.railStop ?? "";
+/** Stops that fill each other's places (`data-rail-places`): the Favorites, their slots and the drawer's button. */
+const placesOf = (entries: HTMLElement[]): string[] => entries.filter((entry) => entry.closest("[data-rail-places]") !== null).map(keyOf);
 
 /** The entry an event is on. React hands up those of the windows an entry opened, and the path lies inside the rail. */
 function entryOf({ currentTarget, target }: { currentTarget: HTMLElement; target: EventTarget }): HTMLElement | null {
-  return target instanceof HTMLElement && target.dataset.sidebarKey !== undefined && currentTarget.contains(target) ? target : null;
+  return target instanceof HTMLElement && target.dataset.railStop !== undefined && currentTarget.contains(target) ? target : null;
 }
 
 /**
  * `Tab` enters at the entry that had the focus last on this visit of the page, else at the page's own entry
  * (`current`), else at the first. When the entry that is remembered goes, the next in its place follows it, else the
  * one above, with the focus if it had that; not when the page changed with it, since the page has the focus then.
+ * Among stops that fill each other's places the next is what stands there now, though it is new, else their last.
  */
 export function useRailFocus<Element extends HTMLElement>(page: string, current: string | null, first: string) {
   const railRef = useRef<Element>(null);
   const [memory, setMemory] = useState<{ key: string; isFocused: boolean } | null>(null);
   const [visited, setVisited] = useState(page);
-  const [changes, tellChange] = useReducer((count: number) => count + 1, 0);
-  const drawn = useRef<{ page: string; keys: string[] }>({ page, keys: [] });
+  const [, tellChange] = useReducer((count: number) => count + 1, 0);
+  const drawn = useRef<{ page: string; keys: string[]; places: string[] }>({ page, keys: [], places: [] });
 
   // A focus that stays on the rail while the page changes is on the new page.
   if (visited !== page) {
@@ -75,23 +78,29 @@ export function useRailFocus<Element extends HTMLElement>(page: string, current:
   }
   const stop = memory?.key ?? current ?? first;
 
-  // A layout effect: the page may give a free focus a place of its own right after.
-  useLayoutEffect(() => {
+  const settle = useEffectEvent(() => {
     if (railRef.current === null) return;
     const entries = entriesOf(railRef.current);
     const keys = entries.map(keyOf);
     const before = drawn.current;
-    drawn.current = { page, keys };
+    const places = placesOf(entries);
+    drawn.current = { page, keys, places };
     if (memory === null || keys.includes(memory.key)) return;
     const place = before.keys.indexOf(memory.key);
-    const next = [...before.keys.slice(place + 1), ...before.keys.slice(0, Math.max(place, 0)).reverse()].find((key) => keys.includes(key));
+    const filled = before.places.indexOf(memory.key);
+    const next = (filled === -1 ? undefined : places[Math.min(filled, places.length - 1)]) ?? [...before.keys.slice(place + 1), ...before.keys.slice(0, Math.max(place, 0)).reverse()].find((key) => keys.includes(key));
     if (next === undefined || (memory.isFocused && before.page !== page)) return setMemory(null);
     // Asked now: the page may have given the focus a place already, before the rail heard that its entry lost it.
     const focused = document.activeElement;
     const isLost = isFocusFree() || (focused instanceof HTMLElement && railRef.current.contains(focused) && keyOf(focused) === memory.key);
-    if (memory.isFocused && isLost) entries[keys.indexOf(next)].focus();
-    else setMemory({ key: next, isFocused: false });
-  }, [page, memory, changes]);
+    const passesOn = memory.isFocused && isLost;
+    if (passesOn) entries[keys.indexOf(next)].focus();
+    // Said here too: a window in the background hears of no focus.
+    setMemory({ key: next, isFocused: passesOn });
+  });
+  // A layout effect: the page may give a free focus a place of its own right after. At every drawing, since a new
+  // order counts too.
+  useLayoutEffect(() => settle());
 
   function onFocus(event: FocusEvent<Element>) {
     const entry = entryOf(event);
@@ -100,7 +109,9 @@ export function useRailFocus<Element extends HTMLElement>(page: string, current:
 
   function onBlur(event: FocusEvent<Element>) {
     const entry = entryOf(event);
-    if (entry) setMemory({ key: keyOf(entry), isFocused: false });
+    // The window went to the background, and the entry keeps the focus in it.
+    if (entry === null || document.activeElement === entry) return;
+    setMemory({ key: keyOf(entry), isFocused: false });
   }
 
   function onKeyDown(event: KeyboardEvent<Element>) {

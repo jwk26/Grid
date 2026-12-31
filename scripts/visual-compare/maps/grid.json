@@ -6191,11 +6191,7 @@
       },
       "main": {
         "selector": "[role=menuitem]",
-        "key": "order",
-        "keyMap": {
-          "2": "3",
-          "3": "4"
-        }
+        "key": "order"
       }
     },
     {

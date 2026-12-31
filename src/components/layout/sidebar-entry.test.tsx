@@ -63,8 +63,11 @@ describe("the balloon of the rail", () => {
     focusByKey();
     fireEvent.scroll(screen.getByTestId("rail"));
     expect(balloon()).toBeInTheDocument();
-    act(() => entry().blur());
+    // The wheel, while the keyboard's focus stays.
+    await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+    fireEvent.scroll(screen.getByTestId("rail"));
     expect(balloon()).toBeNull();
+    act(() => entry().blur());
     // Pressed before: it has the focus, but not the keyboard's.
     isKeyboard = false;
     act(() => entry().focus());
