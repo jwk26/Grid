@@ -2407,12 +2407,13 @@ could not do that: it gives today's time, and the 5-second window would then tak
 
 - **What a restore changed.** `restore_node()`, `restore_bit()` and `unarchive_node()` answer one key more in
   `result`, `undo`, when they wrote something: `{ state: "trash" | "archive", id, nodes, bits }`, with one entry for
-  each item that came back, as it stood before: `id`, `deleted_at`, `archived_at`, `x`, `y`, and for a Node
-  `parent_id`. A row that got only `mtime` or a new level has no entry. Deployed code does not read the key.
+  each item that came back, as it stood before: `id`, `parent_id`, `deleted_at`, `archived_at`, `x`, `y`; an item that stays in Trash
+  and lost only its `archivedAt` is one too. A row that got only `mtime` or a new level has no entry. Deployed code does not read the key.
 - **`undo_restore(p_undo)`** takes that value back as it was given, in one transaction, for both states. It
   checks its shape and its times (a time of the named state on every entry, none below 0 or in the future), otherwise
   `invalid_input`; a system Node is `invalid_target`. With `state: "archive"` the `id` is a Node, otherwise `invalid_input`, and a
-  Bit gets the time of its Node, whatever its entry says, so that none is archived on its own. An entry that is gone, or is another account's, is left out;
+  Bit whose Node goes back keeps a time within 5 seconds of its Node's and gets that of its Node otherwise, whatever its entry says and also when it was
+  archived by itself meanwhile, so that none is archived on its own. A system Node in any entry is `invalid_target` too. An entry that is gone, or is another account's, is left out;
   when the item `id` itself is, the answer is `not_found`.
 - **What goes back:** the item `id` with everything inside it, as a move to Trash (Hook 4) or an archive (Hook 10)
   takes it. From the Archive that is the topmost Node that came back. An entry gets its own former time. Everything else in
@@ -2420,7 +2421,8 @@ could not do that: it gives today's time, and the 5-second window would then tak
   above it that goes back, so it comes back with that one later: to Trash whatever is not in Trash yet, also what is in the
   Archive with its project, but never a Node archived on its own or what is below it; to the Archive whatever has no
   `archivedAt`, also what is in Trash. An item that was sent to Trash meanwhile keeps that `deletedAt`. A Node that was
-  archived on its own meanwhile stays as it is, with what is below it, also when it has an entry, for both states. An entry that was moved
+  archived on its own meanwhile stays as it is, with what is below it, also when it has an entry, for both states. An entry that stood in the
+  Archive before the restore already goes back to Trash with its project, also when it was archived on its own there. An entry that was moved
   out meanwhile stays where it is.
 - **The Nodes above** that a restore from Trash brought back go back too, from the lowest up, each only when everything
   left in it is in Trash or belongs to a Node archived on its own: a second item restored into the same project, or a new one,
@@ -2429,7 +2431,7 @@ could not do that: it gives today's time, and the 5-second window would then tak
 - **Nothing to do.** When the item `id` is not as the restore left it any more (for Trash: not in Trash, and with the `archivedAt`
   of its entry; for the Archive: neither archived nor in Trash), the answer is `applied` with no write. So a second call changes nothing.
 - **Place.** An entry that is still in the same Node gets its former cell back, since nothing in Trash or in the Archive
-  takes one. A Node that had gone to Home gets its former parent back when that Node still exists, is not inside it and leaves
+  takes one. A Node that had gone to Home from the Archive gets its former parent back when that Node still exists, is not inside it and leaves
   room for its levels; otherwise it has no parent, level 0 and the cell (0, 0), as in Hook 6. The levels below follow.
 - **The rest is as in Hooks 4 and 10:** a Node that is sent leaves the [Favorites](#favorites); a Scratch loses its staged
   candidates and keeps its rows; one `version + 1` for each row written; `mtime` on the live Node that the item leaves. It
