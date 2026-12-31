@@ -5,7 +5,7 @@ import { BackupDialog, backupLine } from "@/components/layout/backup-dialog";
 import type { UseBackup, UseRestore } from "@/hooks/use-backup";
 import type { BackupEntry } from "@/lib/backup/backup-client";
 import type { DerivedBackup } from "@/lib/backup/backup-slot";
-import { ACCOUNT_MODAL, BACKUP_COPY, formatBackupDate, formatBackupTime } from "@/lib/copy/feedback";
+import { BACKUP_COPY, formatBackupDate, formatBackupTime } from "@/lib/copy/feedback";
 
 const FILE_AT = Date.UTC(2026, 10, 5, 23, 30);
 
@@ -27,44 +27,18 @@ function restoreStub(notice: UseRestore["state"]["notice"] = null): UseRestore {
   return { state: { view: { phase: "idle" }, notice }, start: vi.fn(), checkAgain: vi.fn(), clearNotice: vi.fn() };
 }
 
-function mount(
-  variant: "guest" | "account",
-  b = backup(),
-  c = { signInWithOAuth: vi.fn(async (): Promise<"started" | "failed"> => "started") },
-  r = restoreStub(),
-) {
-  render(<BackupDialog variant={variant} open onOpenChange={vi.fn()} backup={b} controller={c} restore={r} />);
-  return { b, c, r };
+function mount(b = backup(), r = restoreStub()) {
+  render(<BackupDialog open onOpenChange={vi.fn()} backup={b} restore={r} />);
+  return { b, r };
 }
 
 const status = () => screen.getByRole("status");
 
 afterEach(cleanup);
 
-describe("BackupDialog, guest", () => {
-  it("shows the title, the note, the sign-in note and both buttons, with no status read", () => {
-    const { b } = mount("guest");
-    expect(screen.getByRole("alertdialog")).toHaveAccessibleName(BACKUP_COPY.guest.title);
-    expect(screen.getByText(BACKUP_COPY.guest.note)).toBeInTheDocument();
-    expect(screen.getByText(ACCOUNT_MODAL.guest.signInNote)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: ACCOUNT_MODAL.guest.signInGithub })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: ACCOUNT_MODAL.guest.signInGoogle })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: BACKUP_COPY.backUpNow })).toBeNull();
-    expect(b.open).not.toHaveBeenCalled();
-  });
-
-  it("starts the provider sign-in and shows the inline error when it cannot start", async () => {
-    const c = { signInWithOAuth: vi.fn(async (): Promise<"started" | "failed"> => "failed") };
-    mount("guest", backup(), c);
-    fireEvent.click(screen.getByRole("button", { name: ACCOUNT_MODAL.guest.signInGoogle }));
-    expect(c.signInWithOAuth).toHaveBeenCalledWith("google");
-    expect(await screen.findByText(ACCOUNT_MODAL.guest.signInError)).toBeInTheDocument();
-  });
-});
-
 describe("BackupDialog, account", () => {
   it("reads the status once on open and shows the actions row and the privacy note", () => {
-    const { b } = mount("account");
+    const { b } = mount();
     expect(b.open).toHaveBeenCalledTimes(1);
     const actions = document.querySelector('[data-app-role="backup-actions"]')!;
     expect(actions).toContainElement(screen.getByRole("button", { name: BACKUP_COPY.backUpNow }));
@@ -84,62 +58,62 @@ describe("BackupDialog, account", () => {
       [{ line: "red", dot: "failed", reason: "export_failed" }, BACKUP_COPY.red],
     ];
     for (const [derived, text] of cases) {
-      render(<BackupDialog variant="account" open onOpenChange={vi.fn()} backup={backup(derived)} />);
+      render(<BackupDialog open onOpenChange={vi.fn()} backup={backup(derived)} />);
       expect(status()).toHaveTextContent(text);
       cleanup();
     }
   });
 
   it("the red line gives its reason: too_large has its own, any other runs again tomorrow", () => {
-    mount("account", backup({ line: "red", dot: "failed", reason: "too_large" }));
+    mount(backup({ line: "red", dot: "failed", reason: "too_large" }));
     expect(screen.getByText(BACKUP_COPY.redReason("too_large"))).toBeInTheDocument();
     cleanup();
-    mount("account", backup({ line: "red", dot: "failed", reason: "upload_failed" }));
+    mount(backup({ line: "red", dot: "failed", reason: "upload_failed" }));
     expect(screen.getByText("It runs again tomorrow.")).toBeInTheDocument();
   });
 
   it("Checking… until the read answers, with Back Up Now unavailable", () => {
-    mount("account", backup({}, { read: "checking" }));
+    mount(backup({}, { read: "checking" }));
     expect(status()).toHaveTextContent("Checking…");
     expect(screen.getByRole("button", { name: BACKUP_COPY.backUpNow })).toBeDisabled();
   });
 
   it("a failed read shows its line with Check again", () => {
-    const { b } = mount("account", backup({}, { read: "failed" }));
+    const { b } = mount(backup({}, { read: "failed" }));
     expect(status()).toHaveTextContent("Couldn't check the backup status.");
     fireEvent.click(screen.getByRole("button", { name: "Check again" }));
     expect(b.checkAgain).toHaveBeenCalledTimes(1);
   });
 
   it("shows the inline results with no toast: unchanged, rate limited, did not start", () => {
-    mount("account", backup({}, { inline: { kind: "unchanged" } }));
+    mount(backup({}, { inline: { kind: "unchanged" } }));
     expect(status()).toHaveTextContent(BACKUP_COPY.unchanged(formatBackupTime(FILE_AT)));
     cleanup();
-    mount("account", backup({}, { inline: { kind: "rate_limited" } }));
+    mount(backup({}, { inline: { kind: "rate_limited" } }));
     expect(status()).toHaveTextContent("Try again in a few minutes.");
     cleanup();
-    mount("account", backup({}, { inline: { kind: "not_started" } }));
+    mount(backup({}, { inline: { kind: "not_started" } }));
     expect(status()).toHaveTextContent("The backup didn't start. Try again.");
   });
 
   it("already_running shows Backing up… with Check again, and still finishing shows Still finishing… with Check again", () => {
-    mount("account", backup({}, { inline: { kind: "already_running" } }));
+    mount(backup({}, { inline: { kind: "already_running" } }));
     expect(status()).toHaveTextContent("Backing up…");
     expect(screen.getByRole("button", { name: "Check again" })).toBeInTheDocument();
     cleanup();
-    mount("account", backup({ running: true, line: "running" }, { inline: { kind: "still_finishing" } }));
+    mount(backup({ running: true, line: "running" }, { inline: { kind: "still_finishing" } }));
     expect(status()).toHaveTextContent("Still finishing…");
     expect(screen.getByRole("button", { name: "Check again" })).toBeInTheDocument();
   });
 
   it("busy: Backing up… in the line and the dialog marked busy; Back Up Now unavailable", () => {
-    mount("account", backup({}, { busy: true }), undefined);
+    mount(backup({}, { busy: true }));
     expect(status()).toHaveTextContent("Backing up…");
     expect(screen.getByRole("alertdialog")).toHaveAttribute("aria-busy", "true");
   });
 
   it("Back Up Now is unavailable while the hook says so", () => {
-    mount("account", backup({}, {}, false));
+    mount(backup({}, {}, false));
     expect(screen.getByRole("button", { name: BACKUP_COPY.backUpNow })).toBeDisabled();
   });
 
@@ -157,7 +131,7 @@ describe("BackupDialog, restore", () => {
   const pre: BackupEntry = { name: "pre-restore/2026-11-06T09-00-00Z", kind: "pre_restore", at: Date.UTC(2026, 10, 6, 9, 0), size: 1, etag: "e2" };
 
   it("lists the entries as given: a daily one by its date, a pre-restore one as Before restore, <time>", () => {
-    mount("account", backup({}, { backups: [daily, pre] }));
+    mount(backup({}, { backups: [daily, pre] }));
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
     expect(screen.getByRole("alertdialog")).toHaveAccessibleName(BACKUP_COPY.restore.listTitle);
     const buttons = Array.from(document.querySelectorAll('[data-app-role="restore-list"] button')).map((b) => b.textContent);
@@ -179,7 +153,7 @@ describe("BackupDialog, restore", () => {
     const labels = (tz: string) => {
       process.env.TZ = tz;
       cleanup();
-      mount("account", backup({}, { backups: [daily, pre] }));
+      mount(backup({}, { backups: [daily, pre] }));
       fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
       return Array.from(document.querySelectorAll('[data-app-role="restore-list"] button')).map((b) => b.textContent);
     };
@@ -197,7 +171,7 @@ describe("BackupDialog, restore", () => {
       for (const tz of ["America/Los_Angeles", "Asia/Seoul"]) {
         process.env.TZ = tz;
         cleanup();
-        mount("account", backup({}, { backups: [daily, pre] }));
+        mount(backup({}, { backups: [daily, pre] }));
         fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
         fireEvent.click(screen.getAllByRole("button", { name: formatBackupDate(daily.name) })[0]);
         expect(screen.getByText(BACKUP_COPY.restore.confirm(formatBackupDate(daily.name)))).toBeInTheDocument();
@@ -206,7 +180,7 @@ describe("BackupDialog, restore", () => {
   });
 
   it("choosing an entry asks for confirmation; Cancel returns to the list; Restore starts it with the file and etag", () => {
-    const { r } = mount("account", backup({}, { backups: [daily, pre] }));
+    const { r } = mount(backup({}, { backups: [daily, pre] }));
     expect(screen.getByRole("alertdialog")).toHaveAttribute("data-surface", "dialog");
     expect(screen.getByRole("alertdialog")).toHaveAttribute("data-kind", "account");
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
@@ -224,18 +198,18 @@ describe("BackupDialog, restore", () => {
   });
 
   it("an entry without an etag cannot be chosen", () => {
-    mount("account", backup({}, { backups: [{ ...daily, etag: null }] }));
+    mount(backup({}, { backups: [{ ...daily, etag: null }] }));
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
     expect(screen.getByRole("button", { name: formatBackupDate(daily.name) })).toBeDisabled();
   });
 
   it("an empty list, a failed listing (with Check again) and a list not read yet", () => {
-    const empty = mount("account", backup({}, { backups: [] }));
+    const empty = mount(backup({}, { backups: [] }));
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
     expect(status()).toHaveTextContent(BACKUP_COPY.restore.emptyList);
     expect(empty.b.checkAgain).not.toHaveBeenCalled();
     cleanup();
-    const failed = mount("account", backup({}, { backups: null }));
+    const failed = mount(backup({}, { backups: null }));
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
     expect(status()).toHaveTextContent(BACKUP_COPY.restore.listFailed);
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.checkAgain }));
@@ -243,19 +217,19 @@ describe("BackupDialog, restore", () => {
     expect(failed.b.refreshList).toHaveBeenCalledTimes(2);
     expect(failed.b.checkAgain).not.toHaveBeenCalled();
     cleanup();
-    mount("account", backup());
+    mount(backup());
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
     expect(status()).toHaveTextContent(BACKUP_COPY.checking);
   });
 
   it("opening the list reads it again, so a backup made since the dialog opened is there", () => {
-    const { b } = mount("account", backup({}, { backups: [] }));
+    const { b } = mount(backup({}, { backups: [] }));
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
     expect(b.refreshList).toHaveBeenCalledTimes(1);
   });
 
   it("Cancel in the list returns to the main view", () => {
-    mount("account", backup({}, { backups: [daily] }));
+    mount(backup({}, { backups: [daily] }));
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.cancel }));
     expect(screen.getByRole("button", { name: BACKUP_COPY.backUpNow })).toBeInTheDocument();
@@ -267,12 +241,12 @@ describe("BackupDialog, restore", () => {
     ["not_applied", BACKUP_COPY.restore.notApplied],
     ["rate_limited", BACKUP_COPY.rateLimited],
   ] as const)("a returned %s shows its line", (notice, text) => {
-    mount("account", backup(), undefined, restoreStub(notice));
+    mount(backup(), restoreStub(notice));
     expect(status()).toHaveTextContent(text);
   });
 
   it("clears the notice when the user moves on: Back Up Now, Restore…", () => {
-    const { r } = mount("account", backup(), undefined, restoreStub("not_applied"));
+    const { r } = mount(backup(), restoreStub("not_applied"));
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.backUpNow }));
     expect(r.clearNotice).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
@@ -280,7 +254,7 @@ describe("BackupDialog, restore", () => {
   });
 
   it("Restore… waits while the status is being read", () => {
-    mount("account", backup({}, { read: "checking" }));
+    mount(backup({}, { read: "checking" }));
     expect(screen.getByRole("button", { name: BACKUP_COPY.restore.action })).toBeDisabled();
   });
 });

@@ -1,13 +1,25 @@
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { AccountButton } from "@/components/layout/account-button";
-import { CONNECTION_SENTENCE } from "@/lib/copy/feedback";
+import { RailProvider } from "@/hooks/use-rail-focus";
+import type { UseBackup } from "@/hooks/use-backup";
+import { getSessionController } from "@/lib/auth/session";
+import type { DerivedBackup } from "@/lib/backup/backup-slot";
+import { registerForcedBackup } from "@/lib/backup/forced-backup";
+import { ACCOUNT_MODAL, BACKUP_BUTTON_LABEL, BACKUP_COPY } from "@/lib/copy/feedback";
+import { SIDEBAR_COPY } from "@/lib/copy/sidebar";
 import { getConnectionMonitor } from "@/lib/db/connection";
 import { useLocaleStore } from "@/stores/locale-store";
 
 // The names in English here; both languages are in sidebar-names.test.tsx.
 useLocaleStore.setState({ language: "en" });
+
+const cleared = vi.hoisted(() => vi.fn());
+vi.mock("@/hooks/use-backup", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/hooks/use-backup")>();
+  return { ...real, useRestore: () => ({ ...real.useRestore(), clearNotice: cleared }) };
+});
 
 beforeAll(() => {
   vi.stubGlobal(
@@ -22,13 +34,18 @@ beforeAll(() => {
 
 afterEach(() => {
   act(() => getConnectionMonitor().setForced(null));
+  act(() => registerForcedBackup(null));
   cleanup();
+  vi.restoreAllMocks();
+  cleared.mockClear();
+  useLocaleStore.setState({ language: "en" });
 });
 
 function force(state: "normal" | "unstable" | "offline" | null) {
   act(() => getConnectionMonitor().setForced(state));
 }
 
+const entry = () => document.querySelector<HTMLElement>('[data-app-role="account-button"]')!;
 const live = () => document.querySelector('[data-feedback-role="status-announcement"]');
 
 const noError = {
@@ -112,7 +129,7 @@ describe("AccountButton", () => {
     const badge = document.querySelector('[data-app-role="account-badge"]');
     expect(badge).toHaveAttribute("data-connection-state", "unstable");
     expect(badge).toHaveTextContent("!");
-    expect(screen.getByLabelText("Account")).toHaveAccessibleDescription(CONNECTION_SENTENCE.unstable);
+    expect(entry()).toHaveAccessibleName(`Account. ${SIDEBAR_COPY.unstable.en}`);
   });
 
   it("shows the wifi-off badge and the offline sentence while offline", () => {
@@ -121,14 +138,14 @@ describe("AccountButton", () => {
     const badge = document.querySelector('[data-app-role="account-badge"]');
     expect(badge).toHaveAttribute("data-connection-state", "offline");
     expect(badge?.querySelector("svg")).toHaveClass("lucide-wifi-off");
-    expect(screen.getByLabelText("Account")).toHaveAccessibleDescription(CONNECTION_SENTENCE.offline);
+    expect(entry()).toHaveAccessibleName(`Account. ${SIDEBAR_COPY.offline.en}`);
   });
 
   it("opens the connection sentence as its balloon while not normal", async () => {
     render(<AccountButton variant="guest" />);
     force("offline");
-    fireEvent.pointerMove(screen.getByLabelText("Account"), { pointerType: "mouse" });
-    expect(await screen.findByRole("tooltip")).toHaveTextContent(CONNECTION_SENTENCE.offline);
+    fireEvent.pointerMove(entry(), { pointerType: "mouse" });
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(SIDEBAR_COPY.offline.en);
   });
 
   it("does not announce the state it mounts with", () => {
@@ -139,9 +156,9 @@ describe("AccountButton", () => {
   it("announces each change to unstable or offline, and Back online. only on recovery", () => {
     render(<AccountButton variant="guest" />);
     force("unstable");
-    expect(live()).toHaveTextContent(CONNECTION_SENTENCE.unstable);
+    expect(live()).toHaveTextContent(SIDEBAR_COPY.unstable.en);
     force("offline");
-    expect(live()).toHaveTextContent(CONNECTION_SENTENCE.offline);
+    expect(live()).toHaveTextContent(SIDEBAR_COPY.offline.en);
     force("normal");
     expect(live()).toHaveTextContent("Back online.");
   });
@@ -150,5 +167,215 @@ describe("AccountButton", () => {
     render(<AccountButton variant="guest" />);
     force("normal");
     expect(live()).toHaveTextContent("");
+  });
+});
+
+function backup(derived: Partial<DerivedBackup> = {}): UseBackup {
+  return {
+    derived: { line: "green", dot: null, running: false, lastFileAt: 1_700_000_000_000, reason: null, nextChangeIn: null, ...derived },
+    slot: { known: true, value: null, arrivedAt: 0, pending: null },
+    dialog: { read: "idle", inline: { kind: "none" }, busy: false },
+    canBackUpNow: true,
+    open: vi.fn(),
+    close: vi.fn(),
+    backUpNow: vi.fn(),
+    checkAgain: vi.fn(),
+    refreshList: vi.fn(),
+  };
+}
+
+const mark = () => document.querySelector('[data-app-role="backup-dot"]');
+const layer = () => screen.queryByRole("alertdialog")?.getAttribute("data-app-role") ?? null;
+const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+/** Radix gives the focus back a moment after the window has gone. */
+const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 5)));
+
+describe("AccountButton, the backup's mark", () => {
+  it("shows none when backed up, while a run goes on, and for a guest", () => {
+    const { rerender } = render(<AccountButton backup={backup()} variant="account" />);
+    expect(mark()).toBeNull();
+    rerender(<AccountButton backup={backup({ line: "running", running: true })} variant="account" />);
+    expect(mark()).toBeNull();
+    rerender(<AccountButton backup={backup({ dot: "failed", line: "red" })} variant="guest" />);
+    expect(mark()).toBeNull();
+    expect(entry()).toHaveAccessibleName("Account");
+  });
+
+  it.each([
+    ["failed", "fail", "Account, the last backup failed", "계정, 마지막 백업 실패"],
+    ["stale", "warn", "Account, no backup check in over 7 days", "계정, 7일 넘게 백업을 확인하지 못함"],
+  ] as const)("shows %s, in the name of both languages, and the balloon stays the plain name", async (dot, state, en, ko) => {
+    render(<AccountButton backup={backup({ dot })} variant="account" />);
+    expect(mark()).toHaveAttribute("data-s", state);
+    expect(entry()).toHaveAccessibleName(en);
+    act(() => useLocaleStore.setState({ language: "ko" }));
+    expect(entry()).toHaveAccessibleName(ko);
+    fireEvent.pointerMove(entry(), { pointerType: "mouse" });
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(/^계정$/);
+  });
+
+  it("shows both marks at once and says both", () => {
+    act(() => useLocaleStore.setState({ language: "ko" }));
+    render(<AccountButton backup={backup({ dot: "failed" })} variant="account" />);
+    force("unstable");
+    expect(mark()).toBeInTheDocument();
+    expect(document.querySelector('[data-app-role="account-badge"]')).toBeInTheDocument();
+    expect(entry()).toHaveAccessibleName("계정, 마지막 백업 실패. 연결이 불안정해요. 저장이 늦어질 수 있어요.");
+    force("normal");
+    expect(live()).toHaveTextContent("다시 연결됐어요");
+  });
+});
+
+describe("AccountButton, the way to backup", () => {
+  it("opens the backup window in place of the account window, and each gives the focus to the entry", async () => {
+    const given = backup();
+    render(<AccountButton backup={given} controller={noError} variant="account" />);
+    press("Account");
+    press(BACKUP_BUTTON_LABEL);
+    expect(layer()).toBe("backup-dialog");
+    expect(given.open).toHaveBeenCalledTimes(1);
+    expect(entry()).toHaveAttribute("data-pressed");
+    await settle();
+    expect(entry()).not.toHaveFocus();
+    press(BACKUP_COPY.close);
+    expect(layer()).toBeNull();
+    await settle();
+    expect(entry()).toHaveFocus();
+    entry().blur();
+    fireEvent.click(entry());
+    press(ACCOUNT_MODAL.close);
+    await settle();
+    expect(entry()).toHaveFocus();
+  });
+
+  it("leaves the focus to whatever has it by then", async () => {
+    render(
+      <>
+        <input aria-label="page" />
+        <AccountButton controller={noError} variant="guest" />
+      </>,
+    );
+    press("Account");
+    fireEvent.click(screen.getByRole("button", { name: ACCOUNT_MODAL.close }));
+    screen.getByLabelText("page").focus();
+    await settle();
+    expect(screen.getByLabelText("page")).toHaveFocus();
+  });
+
+  it("drops the repeats of a held key in both windows", () => {
+    render(<AccountButton backup={backup()} controller={noError} variant="account" />);
+    press("Account");
+    for (const open of [() => undefined, () => press(BACKUP_BUTTON_LABEL)]) {
+      open();
+      const button = screen.getByRole("button", { name: ACCOUNT_MODAL.close });
+      expect(fireEvent.keyDown(button, { key: "Enter" })).toBe(true);
+      expect(fireEvent.keyDown(button, { key: "Enter", repeat: true })).toBe(false);
+      fireEvent.keyUp(button, { key: "Enter" });
+    }
+  });
+
+  it("tells the end of a scheduled run in the open window and on the entry", () => {
+    const { rerender } = render(<AccountButton backup={backup({ line: "running", running: true })} controller={noError} variant="account" />);
+    press("Account");
+    press(BACKUP_BUTTON_LABEL);
+    const line = () => within(screen.getByRole("alertdialog")).getByRole("status");
+    expect(line()).toHaveTextContent(BACKUP_COPY.running);
+    rerender(<AccountButton backup={backup({ line: "red", dot: "failed" })} controller={noError} variant="account" />);
+    expect(line()).toHaveTextContent(BACKUP_COPY.red);
+    expect(mark()).toHaveAttribute("data-s", "fail");
+  });
+
+  it("steps aside while a restore runs and comes back with its reason", () => {
+    render(<AccountButton backup={backup()} controller={noError} variant="account" />);
+    press("Account");
+    press(BACKUP_BUTTON_LABEL);
+    act(() => registerForcedBackup("restoring-applying"));
+    expect(layer()).toBeNull();
+    act(() => registerForcedBackup("restore-not-applied"));
+    expect(layer()).toBe("backup-dialog");
+    expect(within(screen.getByRole("alertdialog")).getByRole("status")).toHaveTextContent(BACKUP_COPY.restore.notApplied);
+  });
+});
+
+describe("AccountButton, when the page changes", () => {
+  const at = (page: string) => (
+    <RailProvider value={{ stop: "account", page, tellChange: () => undefined }}>
+      <AccountButton backup={backup()} controller={noError} variant="account" />
+    </RailProvider>
+  );
+
+  it("closes the account window, which starts again at its first step", () => {
+    const { rerender } = render(at("/grid/a"));
+    press("Account");
+    press(ACCOUNT_MODAL.account.deleteAccount);
+    rerender(at("/grid/b"));
+    expect(layer()).toBeNull();
+    fireEvent.click(entry());
+    expect(screen.getByRole("button", { name: BACKUP_BUTTON_LABEL })).toBeInTheDocument();
+  });
+
+  it("closes the backup window, which starts again at its first step", () => {
+    const { rerender } = render(at("/grid/a"));
+    press("Account");
+    press(BACKUP_BUTTON_LABEL);
+    press(BACKUP_COPY.restore.action);
+    expect(screen.queryByRole("button", { name: BACKUP_COPY.backUpNow })).toBeNull();
+    rerender(at("/grid/b"));
+    expect(layer()).toBeNull();
+    fireEvent.click(entry());
+    press(BACKUP_BUTTON_LABEL);
+    expect(screen.getByRole("button", { name: BACKUP_COPY.backUpNow })).toBeInTheDocument();
+  });
+
+  it("keeps the account window while a deletion is on its way, so that its failure is read on the new page", async () => {
+    let answer: (result: "failed") => void = () => undefined;
+    vi.spyOn(getSessionController(), "requestAccountDeletion").mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { rerender } = render(at("/grid/a"));
+    press("Account");
+    press(ACCOUNT_MODAL.account.deleteAccount);
+    press(ACCOUNT_MODAL.confirm.delete);
+    rerender(at("/grid/b"));
+    await act(async () => answer("failed"));
+    expect(layer()).toBe("account-modal");
+    expect(within(screen.getByRole("alertdialog")).getByRole("status")).toHaveTextContent(ACCOUNT_MODAL.confirm.deleteFailed);
+    rerender(at("/grid/c"));
+    expect(layer()).toBeNull();
+  });
+
+  it("brings the backup window back after a restore on the new page, on a rail drawn anew too", () => {
+    const first = render(at("/grid/a"));
+    press("Account");
+    press(BACKUP_BUTTON_LABEL);
+    act(() => registerForcedBackup("restoring-applying"));
+    first.rerender(at("/grid/b"));
+    act(() => registerForcedBackup("restore-not-applied"));
+    expect(layer()).toBe("backup-dialog");
+    first.unmount();
+    act(() => registerForcedBackup("restoring-applying"));
+    render(at("/trash"));
+    expect(layer()).toBeNull();
+    act(() => registerForcedBackup("restore-not-applied"));
+    expect(layer()).toBe("backup-dialog");
+  });
+
+  it("tells a reason once: a rail drawn anew after it was shown opens nothing", () => {
+    const first = render(at("/"));
+    press("Account");
+    press(BACKUP_BUTTON_LABEL);
+    act(() => registerForcedBackup("restore-not-applied"));
+    expect(layer()).toBe("backup-dialog");
+    first.unmount();
+    expect(cleared).not.toHaveBeenCalled();
+    render(at("/trash"));
+    expect(layer()).toBeNull();
+    // Else the window opened by hand would tell it again.
+    expect(cleared).toHaveBeenCalled();
+  });
+
+  it("opens nothing on a rail drawn anew while another tab restores", () => {
+    act(() => registerForcedBackup("restoring-other-tab"));
+    render(at("/trash"));
+    act(() => registerForcedBackup(null));
+    expect(layer()).toBeNull();
   });
 });

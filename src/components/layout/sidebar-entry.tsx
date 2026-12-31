@@ -1,7 +1,7 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
-import { useId, useRef, useState, type ComponentPropsWithRef, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, useState, type ComponentPropsWithRef, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useRailTabIndex } from "@/hooks/use-rail-focus";
@@ -10,7 +10,7 @@ import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 
 /** The fixed keys of the rail (DESIGN_TOKENS "Parts (Phase 70)"); the comparison map pairs by them. */
 export type SidebarKey =
-  | "home" | "add" | "launcher" | "inbox" | "calendar" | "archive" | "trash" | "theme" | "backup" | "account";
+  | "home" | "add" | "launcher" | "inbox" | "calendar" | "archive" | "trash" | "theme" | "account";
 
 /** From the rail's edge to the balloon's tail, which Radix adds to the offset by itself. */
 const BALLOON_GAP = 4;
@@ -32,8 +32,6 @@ export type SidebarEntryProps = Omit<ComponentPropsWithRef<"button">, "title"> &
   markedName?: string;
   /** The balloon in place of the name; `null` for none. */
   balloon?: ReactNode;
-  /** A sentence about its state: its balloon while it lasts, and its description. */
-  sentence?: string;
   /** The page in view is its page. */
   isCurrent?: boolean;
   /** Its own list or window is open. */
@@ -54,7 +52,6 @@ export function SidebarEntry({
   label,
   markedName,
   balloon,
-  sentence = "",
   isCurrent = false,
   isOpen = false,
   isMenuOpen = false,
@@ -69,10 +66,9 @@ export function SidebarEntry({
   const [isAsked, setIsAsked] = useState(false);
   const [offset, setOffset] = useState(BALLOON_GAP);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const sentenceId = useId();
   // The drags of the Grid and the Calendar tell the store; the others are asked as the balloon would open.
   const isDragging = useToastAnchorStore((state) => state.dragActive);
-  const content = sentence !== "" ? sentence : balloon === undefined ? label : balloon;
+  const content = balloon === undefined ? label : balloon;
   const isHeldBack = isOpen || isMenuOpen || isDragging || content === null;
   // Forgotten, not only hidden: Radix does not tell when the pointer leaves a balloon that is held back.
   if (isHeldBack && isAsked) setIsAsked(false);
@@ -103,8 +99,8 @@ export function SidebarEntry({
               if (ref) ref.current = element;
             }}
             aria-current={isCurrent ? "page" : undefined}
-            // The balloon repeats the name; only a sentence says more.
-            aria-describedby={sentence === "" ? undefined : sentenceId}
+            // The balloon says no more than the name.
+            aria-describedby={undefined}
             aria-label={markedName ?? label}
             data-dim={isDim || isDragging ? "" : undefined}
             data-pressed={isOpen ? "" : undefined}
@@ -128,11 +124,6 @@ export function SidebarEntry({
           {content}
         </TooltipContent>
       </Tooltip>
-      {sentence === "" ? null : (
-        <span className="sr-only" id={sentenceId}>
-          {sentence}
-        </span>
-      )}
     </TooltipProvider>
   );
 }

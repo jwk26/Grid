@@ -118,12 +118,12 @@ describe("the balloon of the rail", () => {
     expect(balloon()).toBeNull();
   });
 
-  it("says the sentence in place of the name, which stays the name", async () => {
-    render(<Entry sentence="오프라인이에요." />);
+  it("says another balloon in place of the name, and a marked name to assistive technology alone", async () => {
+    render(<Entry balloon="오프라인이에요." markedName="휴지통. 오프라인이에요." />);
     await point();
     expect(balloon()).toHaveTextContent(/^오프라인이에요\.$/);
-    expect(entry()).toHaveAccessibleName("휴지통");
-    expect(entry()).toHaveAccessibleDescription("오프라인이에요.");
+    expect(entry()).toHaveAccessibleName("휴지통. 오프라인이에요.");
+    expect(entry()).toHaveAccessibleDescription("");
   });
 
   it("does not say the name twice", async () => {

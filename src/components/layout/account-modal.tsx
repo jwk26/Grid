@@ -1,6 +1,6 @@
 "use client";
 
-import { TriangleAlert, UserRound } from "lucide-react";
+import { CloudUpload, TriangleAlert, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   AlertDialog,
@@ -12,8 +12,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { dropKeyRepeats } from "@/components/ui/menu-part";
+import { useClosesWithPage } from "@/hooks/use-rail-focus";
 import { getSessionController, type SessionController } from "@/lib/auth/session";
-import { ACCOUNT_BUTTON_LABEL, ACCOUNT_MODAL, toastCopy } from "@/lib/copy/feedback";
+import { ACCOUNT_BUTTON_LABEL, ACCOUNT_MODAL, BACKUP_BUTTON_LABEL, toastCopy } from "@/lib/copy/feedback";
 import { showToast } from "@/lib/feedback/toast";
 
 // The guest and account modal (SPEC §Account icon and modal; DESIGN_TOKENS SA-6). It wears the
@@ -26,6 +28,10 @@ type AccountModalProps = {
   variant: "guest" | "account";
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** An account's row Backup: opens the backup window in place of this one. */
+  onBackup?: () => void;
+  /** Where the focus goes as it closes. */
+  onCloseAutoFocus?: (event: Event) => void;
   /** The inline error of a sign-in that did not complete (a problem inside a dialog, F11). */
   signInError?: string | null;
   /** Tests inject a controller; the app uses the shared one. */
@@ -34,7 +40,7 @@ type AccountModalProps = {
 
 type Step = "account" | "confirm";
 
-export function AccountModal({ variant, open, onOpenChange, signInError = null, controller: injected }: AccountModalProps) {
+export function AccountModal({ variant, open, onOpenChange, onBackup, onCloseAutoFocus, signInError = null, controller: injected }: AccountModalProps) {
   const controller: ModalController = injected ?? getSessionController();
   const [step, setStep] = useState<Step>("account");
   const [pending, setPending] = useState(false);
@@ -70,6 +76,9 @@ export function AccountModal({ variant, open, onOpenChange, signInError = null, 
     onOpenChange(next);
   }
 
+  // Not while a deletion is on its way: its failure would be told to nobody.
+  useClosesWithPage(open, () => handleOpenChange(false));
+
   // The page leaves for the provider; only a request that could not start comes back here.
   async function signIn(provider: "github" | "google") {
     setStartFailed(false);
@@ -95,6 +104,9 @@ export function AccountModal({ variant, open, onOpenChange, signInError = null, 
         {...(variant === "account" && !confirming ? { "aria-describedby": undefined } : {})}
         className="scratch-trash-dialog"
         data-app-role="account-modal"
+        onCloseAutoFocus={onCloseAutoFocus}
+        // A held key would press its opener or the next window's button.
+        onKeyDown={dropKeyRepeats}
         data-account-variant={variant}
         overlayClassName="scratch-trash-dialog-overlay"
         // The delete confirm is an alert (board `account` delete step); the other steps are the account window.
@@ -175,7 +187,13 @@ export function AccountModal({ variant, open, onOpenChange, signInError = null, 
               <AlertDialogHeader>
                 <AlertDialogTitle>{controller.getAccountName() ?? ACCOUNT_BUTTON_LABEL}</AlertDialogTitle>
               </AlertDialogHeader>
-              <div className="flex items-center justify-between gap-2 border-t pt-4">
+              <div className="grid border-t pt-4">
+                <Button className="justify-start" type="button" variant="normal" onClick={onBackup}>
+                  <CloudUpload aria-hidden="true" />
+                  {BACKUP_BUTTON_LABEL}
+                </Button>
+              </div>
+              <div className="flex items-center justify-between gap-2">
                 <Button type="button" variant="danger" onClick={() => setStep("confirm")}>
                   {ACCOUNT_MODAL.account.deleteAccount}
                 </Button>

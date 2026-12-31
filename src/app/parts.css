@@ -4007,9 +4007,54 @@
     right: 2px;
     width: var(--signal-size);
     height: var(--signal-size);
-    border: var(--mark-line) solid hsl(var(--foreground));
     border-radius: var(--pill-radius);
     box-shadow: 0 0 0 var(--mark-ring) hsl(var(--sidebar-bg));
+  }
+
+  [data-part="signal"][data-urgency] {
+    border: var(--mark-line) solid hsl(var(--foreground));
+  }
+
+  /* The account's backup, below its connection. */
+  [data-part="signal"][data-s] {
+    top: auto;
+    right: 1px;
+    bottom: 1px;
+  }
+
+  [data-part="signal"][data-s="warn"] {
+    background-color: hsl(var(--mark-warn-bg));
+  }
+
+  [data-part="signal"][data-s="fail"] {
+    background-color: hsl(var(--mark-fail-bg));
+  }
+
+  [data-slot="sidebar-connection"] {
+    position: absolute;
+    top: -2px;
+    right: var(--connection-right);
+    display: grid;
+    place-items: center;
+    min-width: var(--connection-size);
+    height: var(--connection-size);
+    padding: 0 var(--connection-padding);
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--mark-fail-bg));
+    color: hsl(var(--foreground));
+    box-shadow: 0 0 0 var(--mark-ring) hsl(var(--sidebar-bg));
+    font-size: var(--connection-font-size);
+    font-weight: var(--signal-pill-weight);
+    line-height: var(--mark-leading);
+  }
+
+  [data-slot="sidebar-connection"][data-connection-state="unstable"] {
+    background-color: hsl(var(--mark-warn-bg));
+  }
+
+  [data-slot="sidebar-connection"] > svg {
+    width: var(--connection-icon-size);
+    height: var(--connection-icon-size);
   }
 
   [data-part="signal"][data-urgency="near"] {
@@ -4035,7 +4080,7 @@
   }
 
   @media (forced-colors: active) {
-    [data-part="count"] {
+    :is([data-part="count"], [data-part="signal"][data-s], [data-slot="sidebar-connection"]) {
       border: 1px solid CanvasText;
     }
 

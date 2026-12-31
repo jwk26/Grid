@@ -10,7 +10,7 @@ import { deriveBackup, isPendingOpen, type BackupSlot, type BackupSlotState, typ
 import { getSessionController } from "@/lib/auth/session";
 import { getSupabaseClient } from "@/lib/db/supabase-client";
 
-// The hook components use for the sidebar Backup button and its dialog (SPEC §Account backup). It
+// The hook components use for the account's mark and the backup dialog (SPEC §Account backup). It
 // only subscribes: the state lives in the account's backup slot (`SnapshotStore.backup`) and the
 // flows in the controller, so closing the dialog stops neither.
 
@@ -95,8 +95,8 @@ export function useBackup(injected?: Pick<Runtime, "slot" | "controller">): UseB
   const dialog = useSyncExternalStore(controller.subscribe, controller.getState, controller.getState);
   const derived = deriveBackup(slotState, slot.nowMono());
 
-  // One timer at the next moment the answer changes, so the motion ends and the yellow dot appears
-  // with no request of its own (SPEC §Running motion).
+  // One timer at the next moment the answer changes, so a run ends and the yellow mark appears
+  // with no request of its own (SPEC §Account backup).
   const [, setTick] = useState(0);
   const nextChangeIn = derived.nextChangeIn;
   useEffect(() => {

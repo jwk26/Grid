@@ -707,6 +707,172 @@
         "sidebar-signal"
       ]
     },
+    "sidebar-acct-guest": {
+      "board": "#/sidebar/default/acct-guest",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line"
+      ]
+    },
+    "sidebar-acct-signed": {
+      "board": "#/sidebar/default/acct-signed",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/dev/parts/sidebar?rail=account",
+      "ready": "[data-sidebar-key=account]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line"
+      ]
+    },
+    "sidebar-acct-unstable": {
+      "board": "#/sidebar/default/acct-unstable",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/dev/parts/sidebar?rail=account",
+      "ready": "[data-sidebar-key=account]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Unstable\""
+        },
+        {
+          "hover": "[data-sidebar-key=account]"
+        },
+        {
+          "wait": 900
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-connection",
+        "sidebar-balloon"
+      ]
+    },
+    "sidebar-acct-offline": {
+      "board": "#/sidebar/default/acct-offline",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/dev/parts/sidebar?rail=account",
+      "ready": "[data-sidebar-key=account]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Offline\""
+        },
+        {
+          "hover": "[data-sidebar-key=account]"
+        },
+        {
+          "wait": 900
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-connection",
+        "sidebar-balloon"
+      ]
+    },
+    "sidebar-acct-backup-failed": {
+      "board": "#/sidebar/default/acct-backup-failed",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/dev/parts/sidebar?rail=backup-failed",
+      "ready": "[data-sidebar-key=account]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-backup"
+      ]
+    },
+    "sidebar-acct-backup-stale": {
+      "board": "#/sidebar/default/acct-backup-stale",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/dev/parts/sidebar?rail=backup-stale",
+      "ready": "[data-sidebar-key=account]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-backup"
+      ]
+    },
+    "sidebar-acct-both": {
+      "board": "#/sidebar/default/acct-both",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/dev/parts/sidebar?rail=backup-failed",
+      "ready": "[data-sidebar-key=account]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Unstable\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-connection",
+        "sidebar-backup"
+      ]
+    },
     "task-open": {
       "board": "#/task/default/open",
       "boardWidths": [
@@ -5276,6 +5442,31 @@
       },
       "main": {
         "selector": "[data-part=sidebar] [data-part=signal]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-connection",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": "nav.sb .sbx-conn",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=sidebar-connection]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-backup",
+      "kind": "chrome",
+      "board": {
+        "selector": "nav.sb .sbx-bk",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-app-role=backup-dot]",
         "key": "fixed"
       }
     },

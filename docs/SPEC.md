@@ -88,7 +88,7 @@ and the deletion-grace [`DECISION.md`](brainstorming/2026-10-31-account-deletion
 under the backup [`PROMOTION_MAP.md`](brainstorming/2026-11-01-account-backup/PROMOTION_MAP.md)
 (B1–B18; Phases 52–54). The first server code outside the database, one
 backup Edge Function ([Architecture Decision 1](#architecture-decisions));
-the sidebar `Backup` button and dialog, the restoring screen and the
+the sidebar `Backup` button (until Phase 70) and the backup dialog, the restoring screen and the
 deletion-grace dialog ([Account backup](#account-backup),
 [App-level screens](#app-level-screens)); the Edge request timeout and the
 restore's outcome rules; and the deploy order with functions and secrets
@@ -1075,8 +1075,7 @@ rail, the same on every page that has it; it does not fold.
 | B | 아이디어 · 캘린더 · 아카이브, a short line, the [Favorites](#favorites-from-phase-70) |
 | C, at the bottom | 휴지통 · 테마 · 계정. 도움말 joins between 테마 and 계정 in the guide phase and is hidden until then |
 
-The Backup button, 백업, goes with Task 325: backup opens from the account window
-([Account backup](#account-backup)).
+Backup opens from the account window ([Account backup](#account-backup)).
 
 - **Names** are in the device's language. A balloon beside the entry shows its name on the pointer
   and on keyboard focus: the launcher's with its key, a Favorite's whole title, the account's
@@ -2747,8 +2746,7 @@ is never shown again and is cleaned up 7 days later.
   undone (from Phase 54: since it can be cancelled only within 24 hours);
   on success the visitor becomes a new guest and a success toast
   reports the deletion (F11 (3)). Profile settings are out of v1.
-- **Backup.** Until Phase 70 the sidebar's `Backup` button opens it. From Phase 70 the account's
-  variant of this modal has a row `Backup`, which closes the modal and opens the backup dialog
+- **Backup.** The account's variant of this modal has a row `Backup`, which closes the modal and opens the backup dialog
   ([Account backup](#account-backup)); a guest has no such row (user, 2026-12-26). The account phase
   draws a window that holds the backup itself, and the row goes.
 - OAuth runs client-side: the provider returns to `/` and supabase-js
@@ -2817,45 +2815,31 @@ Phases 52 (backup) and 53 (restore). Data, retention and the function's rules
 are in SCHEMA [Account backup](SCHEMA.md#account-backup); copy in
 [Feedback copy](#feedback-copy); looks in DESIGN_TOKENS `DP-BACKUP-01`.
 
-**Sidebar button** (until Phase 70). A `Backup` button right below the account icon, on every
-route: the sidebar order becomes Home, account icon, `Backup`, `+`. Lucide
-`cloud-upload`; accessible name and tooltip `Backup`. **From Phase 70** the button is gone: the
-dialog opens from the row `Backup` of the account modal and, closed, gives the focus to the account
-button; the status dot moves to that button's bottom right and into its name (사이드바-4,
-사이드바-5), and the running motion goes (user, 2026-11-16 and 2026-12-26).
+**The way to it** (from Phase 70; user, 2026-11-16 and 2026-12-26). The row `Backup` of the account's window closes that window and
+opens this dialog in one step; closed, it gives the focus to the account's entry, unless something else has it. Until Phase 70 a
+`Backup` button stood on the sidebar, with a motion while a run was in progress. A guest has no way to it.
 
-- **Status dot**, only when something needs attention, until Phase 70 in the slot of the
-  Calendar urgency dot: yellow when the last successful check is more than 7
-  days old, red when the last run failed. No dot when backed up, not yet
-  backed up, or for a guest. It is computed at render time from the
+- **The mark** at the account entry's bottom right, only when something needs attention: yellow when the last successful check is
+  more than 7 days old, red when the last run failed, each in the entry's name (사이드바-4, 사이드바-5). None when backed up, not yet
+  backed up, while a run is in progress after a good one, or for a guest. It is computed at render time from the
   snapshot's `backup` value (SCHEMA §Snapshot), so it needs no request of its
   own and no polling: a scheduled run's result reaches an open tab at its next
   entry, focus or reconnect refetch (backup B7). The tab's own `Back Up Now`
   result and the dialog's status read also replace that value, the one with
-  the later `server_now` winning, so the dot never contradicts the dialog
+  the later `server_now` winning, so the mark never contradicts the dialog
   (flow review W4). Ages are judged from the `server_now` that came with the
   value plus the time since it arrived, never from the device clock (flow
   review G1).
-- **Running motion** (until Phase 70) while a run is in progress (`run_started_at` set and
-  younger than the `interrupted` threshold, or this tab's own `Back Up Now`
-  pending): the cloud
-  stays still and only the arrow rises about 4px while fading in, then fades
-  out at the top, in a 1.5 s ease-in-out loop (R3, user, 2026-11-04). Nothing
-  rotates and the button keeps its size. Under `prefers-reduced-motion` the
-  loop stops and a still primary-colour dot shows in the status-dot slot. A
-  yellow or red dot wins over the motion. A scheduled run shows the motion
-  only if a refetch happens during it.
+- **When the page changes** under the account's window or this dialog, it closes and starts at its first step the next time. While a
+  deletion is on its way the account's window stays, and a restore brings this dialog back with its reason, once, on whatever page is then
+  in view. (A deletion that fails after a change between the Grid, the Calendar and Trash still loses its line: each has a rail of its own.)
 
-**Dialog.** The button opens a dialog in the account modal's frame.
+**Dialog.** In the account modal's frame.
 
-- **Guest** (until Phase 70, which leaves no way to it): `Keep your Grid safe`, a note that signed-in accounts are backed
-  up every day outside the main database and can be restored, `Sign in with
-  GitHub`, `Sign in with Google`, and the line that signing in opens a new,
-  empty account and does not move guest data. Not called "Sync": a backup is
-  a one-way copy.
-- **Account:** the status line, `Back Up Now`, `Restore…` (Phase 53), the
+- Not called "Sync": a backup is a one-way copy.
+- It holds the status line, `Back Up Now`, `Restore…` (Phase 53), the
   privacy note and `Close`.
-- Opening the account variant calls the function's status endpoint once, for
+- Opening it calls the function's status endpoint once, for
   the status and, from Phase 53, the backup list; `Checking…` until it
   answers. A failed status read shows its error with `Check again`.
 - Times show the real timestamp in the user's time zone and locale
@@ -2886,8 +2870,7 @@ G1).
   result; `interrupted` shows the red line; `abandoned` (the account is under
   deletion) shows the did-not-start line; `not_started` shows the
   did-not-start line. `Check again` is another single read.
-- Closing the dialog does not stop the run; until Phase 70 the button's motion continues
-  until this tab sees the result.
+- Closing the dialog does not stop the run.
 
 **Browser calls** (Task 259 advisory review, 2026-11-06). The hosted gateway
 adds no CORS headers to Edge Functions (the local gateway does, which hid the
@@ -3065,12 +3048,12 @@ Judged from real request results, not from `navigator.onLine` alone (S27):
 | State | Entered when | Shows | Writes |
 |---|---|---|---|
 | Normal | Requests succeed | Nothing | Allowed |
-| Unstable | The browser reports online but a recent request failed or timed out, or a background refetch failed (S26) | `!` badge on the account icon, warning hue | Allowed |
-| Offline | The browser reports offline, or three requests in a row failed | Crossed Wi-Fi badge, error hue | Blocked |
+| Unstable | The browser reports online but a recent request failed or timed out, or a background refetch failed (S26) | `!` badge on the account icon, amber | Allowed |
+| Offline | The browser reports offline, or three requests in a row failed | Crossed Wi-Fi badge, red | Blocked |
 
-- Hover or focus on the account icon shows the state's sentence (F17). The
-  badge hues are the F15 warning and error status roles (DESIGN_TOKENS
-  §Feedback Status Surfaces, Task 243).
+- Hover or focus on the account icon shows the state's sentence (F17), which is also the end
+  of its name for assistive technology. The badge hues are the rail's amber and red
+  (DESIGN_TOKENS `SA-2`, from Phase 70).
 - Each change to unstable or offline is announced once, politely. Recovery
   clears the badge with no visible notice and announces `Back online.` to
   screen readers only (F17).
@@ -3315,7 +3298,7 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Deepest-level notice (from Phase 61) | 더 이상 하위 프로젝트를 만들 수 없어요 (Grid-26); 너무 잘게 나누면 오히려 시작하기 어려워요. 이곳에서는 **할 일**에만 집중해 보세요. (Grid-27); 확인 (Grid-4) |
 | Create refused after its window was closed: the create window or the idea window (no line, since the window is gone or another is open; user, 2026-12-23) | the rolled-back create toast above; the unsettled toast above for an unsettled outcome; nothing for a kept one, nor offline, whose toast was shown |
 | A Favorite that could not be added, removed or moved (from Phase 70) | '{이름}'을(를) 즐겨찾기에 추가하지 못했어요. (알림-25); '{이름}'을(를) 즐겨찾기에서 제거하지 못했어요. (알림-26); 즐겨찾기 순서를 바꾸지 못했어요. (알림-27) |
-| Sidebar names (from Phase 70, in the device's language) | 홈 (사이드바-1), 추가 (사이드바-26), 런처 with ⌘K (사이드바-27, 사이드바-6), 아이디어 / Ideas, 캘린더 (사이드바-29), 아카이브 (사이드바-30), 휴지통 (사이드바-2), 테마 (사이드바-28), 계정 (사이드바-3) |
+| Sidebar names (from Phase 70, in the device's language) | 홈 (사이드바-1), 추가 (사이드바-26), 런처 with ⌘K (사이드바-27, 사이드바-6), 아이디어 / Ideas, 캘린더 (사이드바-29), 아카이브 (사이드바-30), 휴지통 (사이드바-2), 테마 (사이드바-28), 계정 (사이드바-3); with a mark, for assistive technology: 아이디어 with its number (사이드바-35), 캘린더 with a passed (사이드바-36) or a near deadline (사이드바-37), 계정 with a failed (사이드바-4) or an old backup (사이드바-5) and then the connection's sentence |
 | Home button until Phase 70 (label and tooltip) | `Home` |
 | Account icon until Phase 70 (accessible name, guest and account alike; no tooltip in the normal state, the connection sentence as tooltip and description while unstable or offline; user, 2026-10-30; from Phase 70 its name shows as every entry's does) | `Account` |
 | Unavailable Grid (inside the Grid shell; stabilization ST18) | Title `Couldn't open this Grid.`; reason `It may have been deleted, moved to Trash or archived, or it may belong to another account.`; button `Go to Home` |
@@ -3364,9 +3347,7 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 
 | Element | Copy |
 |---|---|
-| Sidebar button until Phase 70 (accessible name and tooltip); from Phase 70 the row in the account modal | `Backup` |
-| Guest title (until Phase 70) | `Keep your Grid safe` |
-| Guest note (until Phase 70) | `Signed-in accounts are backed up every day, outside the main database, and can be restored.` followed by the account modal's guest sign-in note and the two sign-in buttons |
+| The row in the account modal, and the dialog's title | `Backup` |
 | Status, checking | `Checking…` |
 | Status, green | `Backed up. Latest backup: <time>` |
 | Status, running | `Backing up…` |
@@ -3430,7 +3411,7 @@ countdown near and at zero. Change staged type (Phase 58), which has no
 reconcile function, is injected below the store at the Supabase client, as the
 ordinary writes are (Task 231), so a forced unknown outcome runs the store's own
 refetch and classification. From Phase 60 a restore can be refused with `not_found`
-as well as with a full Grid. From Phase 70 it also forces the rail's number of ideas and the
+as well as with a full Grid. From Phase 70 the forced backup status shows on the account's entry, and the switch also forces the rail's number of ideas and the
 Calendar's level.
 
 ## Environments And Hosting
@@ -3772,7 +3753,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/db/write-failure.ts` *(Phase 47)* | What the store reports once about a rolled-back ordinary write, and `dropReportedFailure` for callers that have nothing to add |
 | `src/lib/auth/session.ts` *(Phase 45)* | Guest entry (anonymous sign-in with Turnstile), OAuth, sign-out, account deletion request, refresh-failure detection, `ensure_account()` call; from Phase 54 `cancel_account_deletion()` |
 | `src/lib/backup/backup-client.ts` *(Phase 52)* | The only caller of the backup Edge Function (`functions.invoke` on the shared client, so the user's JWT is attached): status, `Back Up Now` and, from Phase 53, restore; applies `EDGE_REQUEST_TIMEOUT_MS` and the no-answer statuses ([Account backup](#account-backup)) |
-| `src/hooks/use-backup.ts` *(Phase 52)* | The hook components use for the backup button and dialog: status from the snapshot's `backup` value, the dialog's status read, `Back Up Now`, and from Phase 53 the restore flow and its `BroadcastChannel` messages |
+| `src/hooks/use-backup.ts` *(Phase 52)* | The hook components use for the account's backup mark and the backup dialog: status from the snapshot's `backup` value, the dialog's status read, `Back Up Now`, and from Phase 53 the restore flow and its `BroadcastChannel` messages |
 | `supabase/functions/backup/` *(Phase 52)* | The backup Edge Function (Deno): scheduled run, `Back Up Now`, status, summary, R2 deletion and, from Phase 53, restore. Excluded from the root `tsconfig` and ESLint; checked by `pnpm check:edge`; pinned by its `deno.json` and `deno.lock` |
 | `supabase/functions/_shared/` *(Phase 52)* | Pure modules shared by the function and the app (retention and pruning, status judgement, object keys, response classification): no Deno or Node globals, relative imports with `.ts`, imported from `src/` as `@edge-shared/*`; type-checked by `tsc` and `deno check`, tested by vitest. Only the DB lane edits them |
 | `src/lib/auth/turnstile.ts` *(Phase 48)* | Loads the Turnstile script and answers a token per attempt; its widget host is shown by the security-check screen |
@@ -3780,7 +3761,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/viewport.ts` *(Phase 48)* | The narrow-window rule from `MIN_WINDOW_WIDTH`, read when asked |
 | `src/components/layout/app-frame.tsx` *(Phase 45)* | The app-level frame: loading, failure, session-expired, account-being-deleted, security-check and narrow-window screens |
 | `src/components/layout/account-button.tsx` *(Phase 47)*, `account-modal.tsx` *(Phase 48)* | Sidebar account icon with the connection badge; the guest and account modal |
-| `src/components/layout/backup-button.tsx`, `backup-dialog.tsx` *(Phase 52)*; `restoring-screen.tsx` *(Phase 53)*; `deletion-grace-dialog.tsx` *(Phase 54)* | The sidebar `Backup` button with its status dot and running motion (until Phase 70), its guest (until Phase 70) and account dialog, the restoring screen, and the deletion-grace dialog ([Account backup](#account-backup)) |
+| `src/components/layout/backup-dialog.tsx` *(Phase 52)*; `restoring-screen.tsx` *(Phase 53)*; `deletion-grace-dialog.tsx` *(Phase 54)* | The backup dialog, opened from the account modal (Phase 70); the restoring screen; the deletion-grace dialog |
 | `src/lib/feedback/toast.tsx` *(Phase 47; `.tsx` from Phase 57)* | Shared toast helper: kinds, counted bursts, timing (F13, F14); raises the toast part through `sonner`'s `toast.custom()`, in the caller's language (`showToast` English, `showToastIn`) (Task 282); toasts with an action, followed by one id through Undoing, replacement and close (`showActionToast`, `setToastUndoing`, `replaceToast`, `closeToast`; Task 285); one toast for each sentence (`showNamedToast`; Task 314) |
 | `src/instrumentation-client.ts` *(Phase 67)* | Next's hook at the start of a page change: notes the page asked for, so that a create toast knows a Grid that is being left (`gridInView()`, `src/lib/open-item.ts`) (Task 314) |
 | `src/lib/feedback/toast-stack.ts` *(Phase 60)* | Whether an event's target is in the toast stack, for a surface that closes on a press outside itself (Task 285) |

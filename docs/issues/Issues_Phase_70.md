@@ -176,9 +176,9 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 ## Task 325 — The marks of the rail, and backup from the account window
 
 ### Current state
-- Status: Awaiting User Decision
-- Next: stage 1 acceptance, with the badge's tones and the icon of 아이디어 to decide (Log). The prepared window: http://localhost:3000/ at 1920×960, seeded, the State switch open (its section "Rail" forces the number and the level; nothing is forced); the sheet http://127.0.0.1:8325/ (from the scratch folder). The hold file is taken for it. After acceptance: commit stage 1, then stage 2
-- Open: mi-4
+- Status: Implemented, awaiting acceptance
+- Next: Task 325 acceptance. The prepared window: http://localhost:3000/ at 1920×960, seeded, signed in as the fixture's account, the State switch open with Network "Unstable" and Backup "red" pressed; the sheet http://127.0.0.1:8325/acct/ (from the scratch folder). The hold file is taken for it. After acceptance: close mi-4, defer mi-7 and mi-8 as decided, `[x]`, let go of the hold file
+- Open: mi-4, mi-7, mi-8
 
 ### Log
 - Work plan:
@@ -207,9 +207,17 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 - The user's look at stage 1 (2026-12-31): the look is good; two points under discussion, nothing decided: (1) the colours from 8 and 15 make a written idea feel like an alarm; (2) the icon of 아이디어 is too like that of 아카이브. Options shown at http://127.0.0.1:8325/opt/; recommended: one quiet grey badge at every number, and a light bulb. Either changes DESIGN_TOKENS, SPEC (The marks) and the board's look.
 - Decision: the look and the words of stage 1 accepted, with one quiet grey badge at every number and a light bulb for 아이디어, on the rail alone (user, 2026-12-31). Reflected in the plan, SPEC, DESIGN_TOKENS and the real-use DECISION, in the commit of stage 1.
 - mi-7 [Open] (low): the Ideas page still draws the tray in four places, beside a light bulb on the rail — fix: with the redraw of that page; the 아이디어 phase (map 10).
+- Stage 2 built. The 7 comparisons show no difference but the balloon's width, which is the tooltip part's (one line where the board breaks it). mi-4 is built.
+- Review (stage 2): 1 to fix now, medium (the reason of a restore, already read, opened the window again on every rail drawn anew) → fixed, with a test. Notes: no test of a scheduled run that ends in the open window, old words in comments and SPEC (low) → fixed; the lost failure of a deletion → mi-8; left, low, probably older: "After a restore that fails quickly, the focus is on nothing in the reopened backup window" (answers within 0.2s).
+- mi-8 [Open] (low to medium, older): a deletion of the account that fails after a change between the Grid, the Calendar and Trash is told to nobody, and the new rail offers `Delete account` while the first request still runs — cause: the request lives in the account window, which goes with its rail — fix: keep it outside the window and tell its failure by a toast when the window has gone; proposed for the account phase (map 11).
+- Review (Finish): nothing to fix now. Notes, all low: a test for the clearing of a told reason, one for the count's one look and the bulb, the marked names in SPEC, a word in SCHEMA → fixed; the rest in the Checkpoint.
 
 ### Checkpoint
-- Changed: `count.tsx`, `signal.tsx`, `forced-rail-marks.ts` (new); `sidebar-entry.tsx`, `sidebar-rail.tsx`, the State switch, tokens and look, 9 scenes, the copy rows 사이드바-35 to 37; SPEC and DESIGN_TOKENS.
-- Verified: focused tests, `typecheck`, lint; guards taken away once; six windows, forced colours.
-- Please check: the badge and the mark at three sizes; "99+" over the icon at 48px; the words "아이디어, 7개", "캘린더, 지난 마감 있음", "캘린더, 가까운 마감 있음".
-- Decided without asking: the English "Ideas, 7", "Calendar, a deadline has passed", "Calendar, a deadline is near" — undo: `sidebar.ts` and the copy table.
+- Changed: `count.tsx`, `signal.tsx`, `forced-rail-marks.ts` (new); the rail and its entries; `account-button.tsx` with both windows, `account-modal.tsx`, `backup-dialog.tsx`; `useClosesWithPage()`; `backup-button.tsx`, its motion and the guest's dialog are gone; the State switch, `/dev/parts/sidebar?rail=`, 16 scenes; copy, SPEC, SCHEMA, DESIGN_TOKENS, the plan and the real-use DECISION.
+- Verified: the gate without `test:db` and `check:edge`; each guard taken away once; the 16 comparisons; in the browser the marks at six windows, forced colours, a deadline that comes and passes, held `Enter`, the focus at each step at 1920×960, 1920×700, 1024×640 and 1024×400, Back during and after a restore with faked answers on the production build.
+- Please check: the account's marks at three sizes; the row Backup and the window it opens; `Esc` there; "99+" over the light bulb; the words of 사이드바-4, 5 and 38.
+- Decided without asking: both windows close when the page changes — undo: `useClosesWithPage`; the connection's sentence is in the name — undo: `markedName` in `account-button.tsx`; the badge has the board's amber and red — undo: its rules in `parts.css`; "Account, no backup check in over 7 days" and "Back online." keep their English.
+- Unresolved: mi-7, mi-8 (deferral proposed); low: "a reason can vanish almost unseen" (an answer 10 to 60ms before a page change); "the reopened backup window can have the focus on nothing" (a quick answer, or another tab's restore over the open list; older); "'99+' hides the upper right of the light bulb"; `derived.running` has no reader left but tests.
+- Not checked: "A real restore or a real backup function answer: all of mine were faked"; "A drag with all marks showing, touch, reduced motion, Safari and Firefox"; "a screen reader".
+- Lesson: a filtered test run showed every test green while the run had failed on a rejection outside a test → print the exit code beside the count. A mark placed from another box moves every mark that shares the place → look at the neighbours' marks too.
+- Review: 1 the connection badge cut off (medium, stage 1) → fixed. 2 a read reason comes back on every new rail (medium, stage 2) → fixed. 3 a failed deletion told to nobody (low to medium, older) → mi-8.

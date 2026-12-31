@@ -47,16 +47,16 @@
 사이드바-1	사이드바	꼬리표	Home	홈	홈	홈	Home	제안	시험 번역	화면 파일 글		530	http://localhost:5200/#/grid/default/project-crumb	
 사이드바-2	사이드바	꼬리표	Trash	휴지통	휴지통	휴지통	Trash	제안	시험 번역	화면 파일 글		467	http://localhost:5200/#/theme/default/modal	사이드바 이름(그대로)
 사이드바-3	사이드바	꼬리표	Account	계정	계정	계정	Account	제안	시험 번역	화면 파일 글		465	http://localhost:5200/#/theme/default/modal	사이드바 이름(그대로)
-사이드바-4	사이드바	읽기 글(aria)	Account, the last backup failed	계정, 마지막 백업 실패	계정, 마지막 백업 실패				시험 번역	시험 번역 ko-ui.ts		6	http://localhost:5200/#/account/default/bk-red-large	
-사이드바-5	사이드바	읽기 글(aria)	Account, no backup check in over 7 days	계정, {n}일 넘게 백업 확인 안 됨	계정, {n}일 넘게 백업을 확인하지 못함				시험 번역	시험 번역 ko-ui.ts		4	http://localhost:5200/#/account/default/bk-yellow	예: 계정, 7일 넘게 백업 확인 안 됨
+사이드바-4	사이드바	읽기 글(aria)	Account, the last backup failed	계정, 마지막 백업 실패	계정, 마지막 백업 실패	계정, 마지막 백업 실패	Account, the last backup failed		시험 번역	시험 번역 ko-ui.ts		6	http://localhost:5200/#/account/default/bk-red-large	
+사이드바-5	사이드바	읽기 글(aria)	Account, no backup check in over 7 days	계정, {n}일 넘게 백업 확인 안 됨	계정, {n}일 넘게 백업을 확인하지 못함	계정, {n}일 넘게 백업을 확인하지 못함	Account, no backup check in over {n} days		시험 번역	시험 번역 ko-ui.ts		4	http://localhost:5200/#/account/default/bk-yellow	예: 계정, 7일 넘게 백업 확인 안 됨
 사이드바-6	사이드바	단축키 표시		⌘K	⌘K	⌘K	⌘K	제안	새 제안	화면 파일 글		466	http://localhost:5200/#/sidebar/default/name-tip	단축키 그대로
 사이드바-7	사이드바	꼬리표		Calendar	캘린더	캘린더		제안	새 제안	화면 파일 글		12	http://localhost:5200/#/narrow/ink/pic-390	좁은 창 그림(Ink) 안 붙박이 이름이 영문으로 남음
 사이드바-8	사이드바	머리글		Jot down, place it later	지금 적고 나중에 놓기	가볍게 메모하고 나중에 배치해요		규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/sidebar/default/add-open	②-가 6(사용자 글) + 메뉴 묶음 머리글 · + 메뉴 묶음 글(영문은 11-14 사용자 글). 메뉴 화면의 시험 번역과 같게
 사이드바-9	사이드바	머리글		Place it now	지금 바로 놓기	원하는 위치에 바로 배치해요		규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/sidebar/default/add-open	②-가 6(사용자 글) + 메뉴 묶음 머리글 · 사이드바 + 메뉴 묶음 글(영문 11-14 사용자 글). 짝 "지금 적고 나중에 놓기"와 맞춤. 칸 메뉴의 "Create it in place"(이 자리에 만들기)와는 다른 자리(판단)
 사이드바-10	사이드바	흐린 이유		This Grid is full	빈 칸이 없어요	빈 칸이 없어요		규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/sidebar/default/add-full	②-가 5 Grid 보통 명사 · 흐린 이유. "그리드"는 서비스 이름에만(11-24) → 칸으로 말함 · + 메뉴는 메뉴-14와 같은 글이라 그 줄을 쓴다
 사이드바-11	사이드바	꼬리표		More	더 보기	더 보기		제안	새 제안	화면 파일 글	폭: 지금보다 약 13px 김(자리 123px)	4	http://localhost:5200/#/sidebar/ink/drawer	Ink 사이드바 서랍의 더 보기
-사이드바-12	사이드바	말풍선 · 안내		Connection is unstable. Changes may take longer to save.	연결이 불안정해요. 저장이 늦어질 수 있어요.	연결이 불안정해요. 저장이 늦어질 수 있어요.		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/sidebar/default/acct-unstable	계정 단추 옆 풍선 — 두 문장이라 둘 다 온점(규칙 A)
-사이드바-13	사이드바	말풍선 · 안내		You're offline. You can look around, but changes can't be saved.	오프라인이에요. 둘러볼 수는 있지만 바꾼 내용은 저장되지 않아요.	오프라인이에요. 둘러볼 수는 있지만 바꾼 내용은 저장되지 않아요.		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/sidebar/default/acct-offline	
+사이드바-12	사이드바	말풍선 · 안내		Connection is unstable. Changes may take longer to save.	연결이 불안정해요. 저장이 늦어질 수 있어요.	연결이 불안정해요. 저장이 늦어질 수 있어요.	Connection is unstable. Changes may take longer to save.	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/sidebar/default/acct-unstable	계정 단추 옆 풍선 — 두 문장이라 둘 다 온점(규칙 A)
+사이드바-13	사이드바	말풍선 · 안내		You're offline. You can look around, but changes can't be saved.	오프라인이에요. 둘러볼 수는 있지만 바꾼 내용은 저장되지 않아요.	오프라인이에요. 둘러볼 수는 있지만 바꾼 내용은 저장되지 않아요.	You're offline. You can look around, but changes can't be saved.	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/sidebar/default/acct-offline	
 사이드바-14	사이드바	꼬리표		Remove from Favorites	즐겨찾기에서 빼기	즐겨찾기에서 제거		사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/sidebar/default/drag-fav-out	사용자 사이드바-14 · "즐겨찾기에 추가"의 짝
 사이드바-15	사이드바	데모 이름	Camping	캠핑	캠핑	캠핑		데모	데모	화면 파일 글		344	http://localhost:5200/#/grid/default/home	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
 사이드바-16	사이드바	데모 이름	move	이사	이사	이사		데모	데모	화면 파일 글		310	http://localhost:5200/#/grid/default/home	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
@@ -81,7 +81,7 @@
 사이드바-35	사이드바	읽기 글(aria)			아이디어, {n}개	아이디어, {n}개	Ideas, {n}		새 제안	묶음 6 준비				배지가 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
 사이드바-36	사이드바	읽기 글(aria)			캘린더, 지난 마감 있음	캘린더, 지난 마감 있음	Calendar, a deadline has passed		새 제안	묶음 6 준비				빨간 "!"가 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
 사이드바-37	사이드바	읽기 글(aria)			캘린더, 가까운 마감 있음	캘린더, 가까운 마감 있음	Calendar, a deadline is near		새 제안	묶음 6 준비				점이 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
-사이드바-38	사이드바	읽기 글(aria)	Back online.		다시 연결됐어요				새 제안	묶음 6 흐름 검토				연결이 돌아왔을 때 화면 낭독기에만 · 단계에서 정함(Phase 70 Task 325)
+사이드바-38	사이드바	읽기 글(aria)	Back online.		다시 연결됐어요	다시 연결됐어요	Back online.		새 제안	묶음 6 흐름 검토				연결이 돌아왔을 때 화면 낭독기에만 · 단계에서 정함(Phase 70 Task 325)
 Grid-1	Grid 화면	머리글	Discard what you’ve written?	쓰던 글을 지울까요?	쓰던 글을 지울까요?	쓰던 글을 지울까요?	Discard your text?	제안	시험 번역	화면 파일 글		4	http://localhost:5200/#/grid/default/home-qa-ask-esc	빠른 추가 Esc 확인 창(그대로)
 Grid-2	Grid 화면	창 글	Once discarded, it can’t be brought back.	지우면 다시 볼 수 없어요.	지우면 되돌릴 수 없어요.	지우면 되돌릴 수 없어요	This can't be undone	제안	시험 번역	화면 파일 글		4	http://localhost:5200/#/grid/default/home-qa-ask-esc	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌 · "다시 볼 수 없어요"보다 뜻이 분명하게. 다른 확인 창의 "되돌릴 수 없어요."와 같은 말
 Grid-3	Grid 화면	알림	Created “Send the NDA”	Created “{이름}”	'{이름}' 할 일을 만들었어요	'{이름}'을(를) 만들었어요		규칙	시험 번역	화면 파일 글		2	http://localhost:5200/#/grid/default/project-newly	②-가 4 — 이름 뒤 조사(받침으로 고름, 로마자 · 숫자 끝은 을(를)), 종류 낱말 없음, 한 문장 알림은 온점 없음 · 사용자가 친 이름 뒤 조사 없음(11-24) — 조사는 "할 일"에. 프로젝트면 "'{이름}' 프로젝트를 만들었어요" 예: Created “첫 글 초안”

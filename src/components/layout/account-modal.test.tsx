@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountModal } from "@/components/layout/account-modal";
 import type { AccountDeletionResult } from "@/lib/auth/session";
-import { ACCOUNT_MODAL, toastCopy } from "@/lib/copy/feedback";
+import { ACCOUNT_MODAL, BACKUP_BUTTON_LABEL, toastCopy } from "@/lib/copy/feedback";
 
 const showToast = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/feedback/toast", () => ({ showToast }));
@@ -38,6 +38,7 @@ describe("AccountModal, guest", () => {
     expect(ACCOUNT_MODAL.privacy).toMatch(/all its data, backups included, at any time\.$/);
     expect(screen.queryByRole("button", { name: ACCOUNT_MODAL.account.signOut })).toBeNull();
     expect(screen.queryByRole("button", { name: ACCOUNT_MODAL.account.deleteAccount })).toBeNull();
+    expect(screen.queryByRole("button", { name: BACKUP_BUTTON_LABEL })).toBeNull();
   });
 
   it("holds the inline sign-in error in a status line, empty when there is none", () => {

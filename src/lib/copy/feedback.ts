@@ -20,15 +20,8 @@ export function tabTitle(pageName?: string | null): string {
   return pageName ? `${pageName} – ${APP_NAME}` : APP_NAME;
 }
 
-// The account window and the connection states (SPEC §Feedback copy, Connection). The sentence is the
-// account icon's balloon and description only while the connection is unstable or offline.
+// The account window's title for an account without a name.
 export const ACCOUNT_BUTTON_LABEL = "Account";
-
-export const CONNECTION_SENTENCE = {
-  unstable: "Connection is unstable. Changes may take longer to save.",
-  offline: "You're offline. You can look around, but changes can't be saved.",
-  recovered: "Back online.",
-} as const;
 
 // App-level screens (SPEC §Feedback copy, App-level screens).
 export const LOADING = { title: "Loading your grid…" } as const;
@@ -127,7 +120,7 @@ export const ACCOUNT_MODAL = {
   close: "Close",
 } as const;
 
-// The Backup button and dialog (SPEC §Feedback copy, Backup; Phases 52-53). `<time>` is a
+// The row Backup and its dialog (SPEC §Feedback copy, Backup; Phases 52-53). `<time>` is a
 // timestamp in the user's time zone and locale; only a daily list entry shows its date slot's UTC
 // date, through `formatBackupDate` below (Phase 56).
 export const BACKUP_BUTTON_LABEL = "Backup";
@@ -148,10 +141,6 @@ export function formatBackupDate(name: string, locale?: string): string {
 }
 
 export const BACKUP_COPY = {
-  guest: {
-    title: "Keep your Grid safe",
-    note: "Signed-in accounts are backed up every day, outside the main database, and can be restored.",
-  },
   checking: "Checking…",
   running: "Backing up…",
   green: (time: string) => `Backed up. Latest backup: ${time}`,

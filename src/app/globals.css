@@ -225,6 +225,13 @@
   --signal-pill-font-size: 10px;
   --signal-pill-weight: 900;
   --signal-pill-right: -2px;
+  --mark-warn-bg: 37.3 100% 59%; /* #ffb02e */
+  --mark-fail-bg: 8.3 100% 59%; /* #ff4b2e */
+  --connection-size: 17px;
+  --connection-font-size: 11px;
+  --connection-padding: 4px;
+  --connection-right: -4px;
+  --connection-icon-size: 10px;
   --bit-detail-max-width: 40rem;
   --bit-detail-max-height: 85vh;
 
@@ -666,6 +673,9 @@
     --signal-pill-width: 13px;
     --signal-pill-height: 12px;
     --signal-pill-font-size: 9px;
+    --connection-size: 15px;
+    --connection-font-size: 10px;
+    --connection-padding: 3px;
   }
 }
 
@@ -679,6 +689,10 @@
     --signal-pill-width: 12px;
     --signal-pill-height: 11px;
     --signal-pill-right: -1px;
+    --connection-size: 14px;
+    --connection-font-size: 9.5px;
+    --connection-right: -3px;
+    --connection-icon-size: 9px;
   }
 }
 
@@ -1321,23 +1335,7 @@
   box-shadow: none;
 }
 
-/* Backup button and dialog (Task 258; DESIGN_TOKENS DP-BACKUP-01 BK-2 to BK-4). */
-/* BK-3, R3: the cloud (the 2nd path of Lucide cloud-upload) stays still; the arrow (the 1st and 3rd
-   paths) rises about 4px from below while fading in, then fades out at the top. No rotation. */
-@keyframes backup-arrow-rise {
-  0% {
-    opacity: 0;
-    transform: translateY(2px);
-  }
-  35%,
-  65% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-2px);
-  }
-}
+/* The lamp of the backup dialog (Task 258; DESIGN_TOKENS DP-BACKUP-01 BK-4). */
 @keyframes backup-lamp-fade {
   0%,
   100% {
@@ -1347,25 +1345,15 @@
     opacity: 1;
   }
 }
-[data-app-role="backup-button"][data-backup-motion="running"] svg path:nth-child(1),
-[data-app-role="backup-button"][data-backup-motion="running"] svg path:nth-child(3) {
-  animation: backup-arrow-rise 1.5s ease-in-out infinite;
-}
 .backup-lamp--running {
   animation: backup-lamp-fade 2s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-app-role="backup-button"][data-backup-motion="running"] svg path:nth-child(1),
-  [data-app-role="backup-button"][data-backup-motion="running"] svg path:nth-child(3),
   .backup-lamp--running {
     animation: none;
   }
   .backup-lamp--running {
     opacity: 1;
-  }
-  /* The still dot in the BK-2 slot replaces the loop. */
-  .backup-running-dot {
-    display: block;
   }
 }
 

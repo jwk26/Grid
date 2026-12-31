@@ -4,7 +4,6 @@ import { Archive, Calendar, Lightbulb, Plus, Search, Trash2 } from "lucide-react
 import type { MouseEvent, ReactNode } from "react";
 import { AccountButton } from "@/components/layout/account-button";
 import { LIGHT_ONLY } from "@/components/layout/app-theme-provider";
-import { BackupButton } from "@/components/layout/backup-button";
 import { CalendarAddButton } from "@/components/layout/calendar-add-button";
 import { ColorThemeToggle } from "@/components/layout/color-theme-toggle";
 import { HomeButton } from "@/components/layout/home-button";
@@ -186,8 +185,7 @@ export function SidebarRail({
             <ColorThemeToggle />
             {/* No entry yet: with dark back it would be a second Tab stop. */}
             {LIGHT_ONLY ? null : <ThemeToggle className="hover:bg-accent hover:text-foreground" />}
-            <BackupButton backup={backup} variant={sessionVariant} />
-            <AccountButton variant={sessionVariant} />
+            <AccountButton backup={backup} variant={sessionVariant} />
           </div>
         </div>
       </RailProvider>

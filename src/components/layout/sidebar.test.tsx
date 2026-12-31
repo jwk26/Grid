@@ -465,6 +465,9 @@ describe("Sidebar", () => {
     render(<Sidebar />);
     const badge = screen.getByRole("button", { name }).querySelector("[data-part=count]");
     expect(badge?.textContent).toBe(label);
+    // Nothing on it that a look could follow.
+    if (badge) expect(badge.getAttributeNames().sort()).toEqual(["aria-hidden", "data-part"]);
+    expect(screen.getByRole("button", { name }).querySelector("svg")).toHaveClass("lucide-lightbulb");
   });
 
   it("takes the number and the level that the development switch forces", () => {

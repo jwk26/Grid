@@ -53,12 +53,12 @@ describe("the rail", () => {
     state.pathname = page;
     const { rerender } = render(<Sidebar onAddClick={() => undefined} />);
     const names = () => entries().map((entry) => entry.getAttribute("aria-label"));
-    expect(names()).toEqual(["홈", "추가", "런처", "아이디어", "캘린더", "아카이브", "휴지통", "테마", "백업", "계정"]);
-    expect(entries().map((entry) => entry.closest<HTMLElement>("[data-sidebar-zone]")?.dataset.sidebarZone).join("")).toBe("aaabbbcccc");
+    expect(names()).toEqual(["홈", "추가", "런처", "아이디어", "캘린더", "아카이브", "휴지통", "테마", "계정"]);
+    expect(entries().map((entry) => entry.closest<HTMLElement>("[data-sidebar-zone]")?.dataset.sidebarZone).join("")).toBe("aaabbbccc");
     expect(document.querySelector("[title]")).toBeNull();
     useLocaleStore.setState({ language: "en" });
     rerender(<Sidebar onAddClick={() => undefined} />);
-    expect(names()).toEqual(["Home", "Add", "Launcher", "Ideas", "Calendar", "Archive", "Trash", "Theme", "Backup", "Account"]);
+    expect(names()).toEqual(["Home", "Add", "Launcher", "Ideas", "Calendar", "Archive", "Trash", "Theme", "Account"]);
   });
 
   it.each([
@@ -79,7 +79,7 @@ describe("the rail", () => {
     state.systemNodes = [];
     render(<Sidebar />);
     const ideas = screen.getByRole("button", { name: "아이디어" });
-    expect(entries()).toHaveLength(10);
+    expect(entries()).toHaveLength(9);
     expect(current()).toEqual(["home"]);
     fireEvent.click(ideas);
     fireEvent.pointerDown(ideas, { button: 2, pointerType: "mouse" });
@@ -120,7 +120,7 @@ describe("the rail", () => {
   it("shows no browser menu on the rail, and leaves it to the path and to the windows of its entries", () => {
     render(<Sidebar breadcrumbSlot={<button type="button">path</button>} onAddClick={() => undefined} />);
     // `false`: the browser's menu was refused.
-    for (const name of ["홈", "추가", "런처", "휴지통", "테마", "백업", "계정"]) expect(fireEvent.contextMenu(screen.getByRole("button", { name }))).toBe(false);
+    for (const name of ["홈", "추가", "런처", "휴지통", "테마", "계정"]) expect(fireEvent.contextMenu(screen.getByRole("button", { name }))).toBe(false);
     expect(fireEvent.contextMenu(document.querySelector('[data-slot="sidebar-scroll"]')!)).toBe(false);
     expect(screen.queryByRole("menu")).toBeNull();
     expect(fireEvent.contextMenu(screen.getByRole("button", { name: "path" }))).toBe(true);

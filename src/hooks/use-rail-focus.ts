@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useLayoutEffect, useMemo, useReducer, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
+import { createContext, useContext, useEffect, useEffectEvent, useLayoutEffect, useMemo, useReducer, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { isFocusFree } from "@/lib/grid-stop";
 
 // The rail as one Tab stop with arrow keys (SPEC §Sidebar, Keyboard). The entries are the elements with a
@@ -20,6 +20,21 @@ export const RailProvider = RailContext.Provider;
 
 /** The page beside the rail; `""` for an entry drawn alone. */
 export const useRailPage = (): string => useContext(RailContext)?.page ?? "";
+
+/** Closes an entry's open window as the user would when the page beside the rail changes under it. */
+export function useClosesWithPage(isOpen: boolean, close: () => void) {
+  const page = useRailPage();
+  const seen = useRef(page);
+  const leave = useEffectEvent(() => {
+    if (isOpen) close();
+  });
+  useEffect(() => {
+    if (seen.current === page) return;
+    // Taken as its own first: a window that cannot close now stays on the new page.
+    seen.current = page;
+    leave();
+  }, [page]);
+}
 
 /** The place of an entry in the Tab order. One drawn outside a rail has its own. */
 export function useRailTabIndex(key: string, isDisabled: boolean): 0 | -1 | undefined {
