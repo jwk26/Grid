@@ -903,8 +903,9 @@ order 28, and v2 moves the toast. It realizes T-1 to T-3 of
   trash dialog adds "All 8 items are deleted, not only the 2 shown by your
   search."
 - **Restore:** no dialog; the toast names the destination path in bold, with
-  Open · Undo and the 6-second line timer. Other cell: "— its old cell was taken,
-  so it went to the nearest free one". Inner restore: "— Taxes 2024 and Receipts
+  Open · Undo and the 6-second line timer. ~~Other cell: "— its old cell was taken,
+  so it went to the nearest free one".~~ (Not told any more, and each toast is one sentence: user,
+  2026-12-29, `2026-11-10-real-use-feedback` "Visual stage bundle 8".) Inner restore: "— Taxes 2024 and Receipts
   came back too", and the remaining siblings become top-level items in the list.
   To Archive / to Inbox as their own toasts. Undo shows "Undoing…" and puts the
   item back in Trash.
@@ -3185,8 +3186,9 @@ except the items under "In discussion" below.
   (Phase 68; the rule for a later step: `2026-11-10-real-use-feedback` "Visual
   stage bundle 5", user, 2026-12-25.)
 - Archive (user, 2026-11-14), changes to the current design: Bit-only archive is
-  removed (existing archived Bits in accounts need a home: shown under their
-  parent's group, or restored, decided with the DB-lane phase); the Inbox Scratch
+  removed (~~existing archived Bits in accounts need a home: shown under their
+  parent's group, or restored, decided with the DB-lane phase~~; they are deleted, user,
+  2026-12-29, `2026-11-10-real-use-feedback` "Visual stage bundle 8"); the Inbox Scratch
   Archive command and its eligibility rules (SPEC Architecture Decision 11,
   SCHEMA "Archive eligibility", CLAUDE.md Rule 9's "Archive" command) are retired
   for Scratch (contract in a later DB-lane phase); archived Nodes become readable

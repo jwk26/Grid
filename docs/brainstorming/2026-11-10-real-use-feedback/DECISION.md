@@ -13,7 +13,7 @@ R7 and changes zone C).
 ## Metadata
 
 - Created: 2026-11-10
-- Updated: 2026-11-11 (control tower discussion closed: shared rules, publish line, P1–P5, P7–P8, Trash, phases); 2026-12-12 (Phases: after the mockup; Phases 55 and 56 promoted; Supabase CLI v3 out of Phase 56); 2026-12-14, 2026-12-21 and 2026-12-24 (visual stage bundles 1 to 4); 2026-12-26 (Trash and Archive, a DB phase of its own); 2026-12-27 (visual stage bundle 6)
+- Updated: 2026-11-11 (control tower discussion closed: shared rules, publish line, P1–P5, P7–P8, Trash, phases); 2026-12-12 (Phases: after the mockup; Phases 55 and 56 promoted; Supabase CLI v3 out of Phase 56); 2026-12-14, 2026-12-21 and 2026-12-24 (visual stage bundles 1 to 4); 2026-12-26 (Trash and Archive, a DB phase of its own); 2026-12-27 (visual stage bundle 6); 2026-12-31 (visual stage bundle 8)
 - Readiness: draft
 - Category: planning index
 - Source project: GridDO
@@ -420,7 +420,8 @@ Every layer, the concept/mockup session included, follows these:
   "Moved to Trash · Undo" (with the count for a Node with children, for example
   "Moved 'Work' and 12 items to Trash · Undo"). Undo is a Restore: it is
   server-confirmed, shows a short pending state, and a Node whose cell was
-  taken meanwhile returns to the nearest free cell, which the toast says. After
+  taken meanwhile returns to the nearest free cell (until 2026-12-29: which the toast
+  says; "Visual stage bundle 8"). After
   the toast, Restore in Trash does the same. Confirmation dialogs stay only for
   irreversible actions: Delete permanently and Empty Trash. The edit-mode delete
   dialog goes with edit mode (P2-1).
@@ -687,8 +688,8 @@ with it, and nothing on that screen sets it again. Chosen on a sketch:
 
 - **T-1:** Restore has no confirmation. It restores at once and shows a toast
   that names where the item went, with Open and Undo ("Restored 'Work' to Home
-  · Open · Undo"; a different cell than the original is stated). Undo sends it
-  back to Trash. Confirmations stay only for Delete permanently and Empty Trash
+  · Open · Undo"; until 2026-12-29 a different cell than the original was stated too:
+  "Visual stage bundle 8"). Undo sends it back to Trash. Confirmations stay only for Delete permanently and Empty Trash
   (P2-5).
 - **T-2 two columns:** the left column holds search, sort (Newest / Oldest),
   Empty trash and the list of trashed items (Staging cards, days left); the
@@ -1639,6 +1640,7 @@ Where the board or an older line shows something else, this wins:
   - The project is a **chip**, its icon and its name on one pale ground of its colour, in place of the tile with its
     ink edge and the name, as chosen for the Calendar's task cards (`#/options/b7-soft/c`, `grid-final-board-bundle-7@54b38de`).
   - A chip is for a **task only**. A project does not show the project above it: with its own icon that is too much.
+    (One exception, user, 2026-12-29: the covers of the Archive, "Visual stage bundle 8".)
   - The **deadline** is always the day, "프로젝트 마감 1월 10일", as text without a box or a colour, also when it is near or has
     passed: chosen on pictures of the window (Task 322, stage 2). ~~From seven days before "D-7", as on the project's card.~~
     (Taken back the same day.) Not chosen: a pale blue box, and a box with an edge.
@@ -1831,6 +1833,82 @@ are no longer looked at on a schedule. What was planned goes: Phase 59 with Task
 advisories when a phase starts and closes, the move to the latest patch before the link, and the
 move to 16.5.3 that the Phase 68 close had left for the time before Phase 70. When it is needed the
 user brings it up. The records of the readings that were made stay as they are.
+
+**Visual stage bundle 8: the Archive screen, the Trash screen and the DB phase before them (user,
+2026-12-28 to 2026-12-31: the seven questions of the preparation, and its `/craft-docs`):**
+
+- **An exception to "one bundle at a time"** (user, 2026-12-28). These three phases are planned while Phase 70
+  is open, on five conditions:
+  - Only the plan is made now. "Two screen phases are never open together" (user, 2026-12-27) stays. Whether the
+    Archive is built beside the Calendar the user decides once both plans have their lists of files.
+  - The Archive's phase starts after Phase 70 and the new DB phase have closed and are merged, and it is matched
+    with the result of 70 first; the plan keeps that as a step of its own.
+  - The DB phase starts after Phase 71 and runs beside 70, so the plan may be merged while 70 is open; the close of 70
+    then brings the documents together.
+  - The Archive (map 8) is planned before the Calendar (map 7). Which of the two is built first is open. The
+    Trash (9) comes after the Archive.
+  - Three phases in one bundle, as in bundles 4 and 5.
+- **Undoing a restore gives the original dates back** (user, 2026-12-29), in Trash and in the Archive: an item with 2 days
+  left has 2 days left again, and a project archived on 2024-03-10 keeps that day. That is why the DB phase exists.
+- **Undoing an archive while the project above was archived too** (user, 2026-12-31). 이사 inside 집안일 is archived, then
+  집안일, while the toast of the first still shows. 되돌리기 on 이사 brings 집안일 back whole, with 이사 in its own place there.
+  The first answer of the same day, that 집안일 comes back alone and the rest by its own 되돌리기, is replaced: the tasks of
+  집안일 would have stayed in the Archive, where a task has no cover, and nothing would have shown them. It differs from the
+  Trash (2026-12-27), where what is left is listed and can be restored one by one.
+- **Tasks and ideas that were once archived on their own are thrown away** (user, 2026-12-29: not needed, it was mock data).
+  The new screen has no place for them. It replaces "existing archived Bits need a home" (mockup DECISION, 2026-11-14)
+  and closes N13. On production they go by a migration at the close of the DB phase, with no count shown and no question; the
+  ordinary order of that close (backup, approval of the deploy) stays. What was archived together with its project is not
+  meant and is never deleted. A backup that still holds such items is restored without them.
+- **The Ideas page loses its [Archive] in the Archive's phase,** since ideas do not go to the Archive (user, 2026-11-14).
+  The whole card that covers the rows once all of them are placed goes with it: the rows' ordinary look stays, a new
+  row can be written, and an idea that is done with goes to Trash by the button that is there (user, 2026-12-31).
+  완료로 남기기 stays with the 아이디어 phase.
+- **The address of an archived project opens its reading view** (direction: user, 2026-11-14; told 2026-12-28).
+- **The suggestion to archive** (user, 2026-12-29) also comes for a project on Home, once for each project; when several
+  levels are finished at once, only for the outermost. One line, "'디자인'을(를) 모두 끝냈어요 · 아카이브로 이동"
+  (`#/options/b8-suggest/a`).
+- **A cover from Home carries the ✓** as the board draws it (user, 2026-11-19 and 2026-12-25; told 2026-12-28). The rule
+  for the cards of the Grid does not change.
+- **A cover's band shows the project above as a chip** (user, 2026-12-29; `#/options/b8-place/d`): the chip and the balloon
+  of the Calendar in place of the path as text. From Home it stays "⌂ 홈".
+  - The balloon says the whole path. When the project above is in Trash or in the Archive the chip loses its colour, its icon
+    becomes that of Trash or of the Archive, and the balloon has a second line, in the user's words: "상위 프로젝트가 휴지통에
+    있어 홈으로 복원돼요", "상위 프로젝트도 아카이브에 있어 홈으로 복원돼요". Once the project above is deleted for good it
+    is "⌂ 홈".
+  - The list and the reading view's cover get the same chip; nothing draws those two, so they are shown at their stage.
+  - It is an exception to "a chip is for a task only", and it ends the rule that shortens a long path with "…" in the middle
+    (Korean-first DECISION, 2026-12-06). The white band and its thin line stay.
+  - The part and its balloon are built by whichever of the Calendar's and the Archive's phases comes first.
+- **Toasts say one sentence, on both screens** (user, 2026-12-29), and **a different cell is not told any more** ("그렇게
+  중요한 문제도 아니야"): it replaces that part of T-1 and P2-5, for the Undo of Move to Trash too. The words are in the copy
+  table (아카이브-1, 17, 20, 21, 104 to 108; 휴지통-4, 7, 8, 11, 58, 123, 125 to 127; 알림-11, 30 to 35).
+- **An empty Archive** (user, 2026-12-29; `#/options/b8-copy/e`, `b`): "보관된 프로젝트가 없어요" in the middle, without a text
+  under it. The line under the title, with covers or without: "성공과 실패의 경험을 모두 담아 미래의 자산으로 남겨 두세요". The
+  Archive guide's start window has the same line (안내-133); the guide's phase settles that the two do not stand one over the other.
+- **Work without a look comes first in each phase** (user, 2026-12-31), as tasks of its own; each task says what it needs of the
+  user (a look, words, nothing), and those that can be left to a night are named. In the DB phase what the Archive waits for comes
+  first and the lock of the three placement functions (Phase 71 mi-2) last, so that it can be left out.
+- **Answers on the plan** (user, 2026-12-31, both as recommended):
+  - Two things restored out of one trashed project and both undone, the first one first: the project that had come back with them stays
+    in its place, empty. Nothing is lost, and it can be moved to Trash.
+  - An item restored with a project that goes back to the Archive: "'영수증'을 상위 프로젝트와 함께 **아카이브 › 고정비**에 복원했어요",
+    the sentence of 휴지통-8 with the Archive's path.
+- **Proposals:** `grid-final-board@83958e0`, branch `proposals/bundle-8`; the choices are at the top of its `PROPOSALS-8.md`.
+- **Settled by the session and told to the user** (2026-12-27 to 2026-12-31):
+  - An archived project's own cover alone shows it; a project above it that is archived too counts and shows nothing of it.
+  - Layout, sort and the reading view's two views are remembered by the device; a search is not, but it is still there on the way
+    back from the reading view.
+  - A search in the Archive also finds steps, in Trash only titles of projects, tasks and ideas.
+  - What was made in a project within the seconds after its restore goes back with it when the restore is undone, and comes back with it
+    later. A project above that came back too stays when something else is in it by then.
+  - When the answer of a restore is lost but it went through, its toast has 열기 alone, since the original dates are not known.
+  - The suggestion comes only on the device where the last task or step was finished, and that device remembers it.
+  - On the reading view `+` and the launcher do what they do on the Archive: a project goes to Home, a task asks for its parent.
+  - What was archived on its own and is in Trash already is not deleted: it becomes an ordinary item of Trash.
+  - Ideas archived between the close of the DB phase and the deploy of the Archive's phase are cleaned up by the first DB phase after that.
+- **Left out:** 완료로 남기기 and the removal of the Scratch Archive functions (map 10), the Archive guide (13), the screens for reading errors (11),
+  putting back a cleared deadline that is later than its project's (settled with the Calendar), the four themes and dark mode.
 
 ## Gaps closed after the audit (user, 2026-11-11)
 

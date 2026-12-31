@@ -313,7 +313,9 @@ text-fit QA are deferred as `D-LOCALE` (`DESIGN_TOKENS.md`, SPEC).
     archive cards and the archive list view (open with the small-card
     question below); the 휴지통's 위치 column and menu line keep the word,
     where a bare "홈" would be unclear.
-  - **Long path on the cover band: C, the middle becomes '…'** ("⌂ 홈 › … ›
+  - **Long path on the cover band: C, the middle becomes '…'** (not needed any more: the band
+    shows the project above as a chip, user, 2026-12-29, `2026-11-10-real-use-feedback`
+    "Visual stage bundle 8") ("⌂ 홈 › … ›
     Tech books › Databases"), one line (the session recommended A, two
     lines). Trimmed only as far as needed, keeping at least 홈 and the last
     name, then the last name's own end '…'; the full path in a tooltip while

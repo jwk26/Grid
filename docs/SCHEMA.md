@@ -130,6 +130,16 @@
 > ([Hook 3](#a-steps-place-with-its-date-phase-71)), and the last functions that locked rows
 > out of order let their first locks go before they try again ([Locks](#locks)). No table,
 > column or index changes. Until a task lands, the code keeps today's behavior.
+> **Visual stage bundle 8 amendment (Phases 72–74):** 2026-12-31, from the real-use
+> [`DECISION.md`](brainstorming/2026-11-10-real-use-feedback/DECISION.md) ("Visual stage
+> bundle 8"). Phase 72: a restore can be undone with the original dates
+> ([Hook 5](#5-cascade-restore), "The Undo of a restore"), an archive too
+> ([Hook 11](#11-archive-restore), "The Undo of an archive"); no Bit stays archived on its own
+> ([Hook 10](#10-archive-cascade)); the three placement functions check what they locked
+> ([Locks](#locks)). Phases 73 and 74 read archived and trashed items at every depth (Key
+> Queries) and count inside an archived Node ([nodes](#nodes), Completion). Two functions are
+> added and three answer one key more; no table, column or index changes. Until a task lands, the
+> code keeps today's behavior.
 > **Promotion provenance:** selected topic
 > [`DECISION.md`](brainstorming/2026-06-25-inbox-triage-theme-surface-redesign/DECISION.md),
 > approved [`PROMOTION_MAP.md`](brainstorming/2026-06-25-inbox-triage-theme-surface-redesign/PROMOTION_MAP.md),
@@ -378,6 +388,8 @@ Category/container items displayed as mobile app-style icons on the grid. Nodes 
 
 **Completion:** Node completion is **purely computed** at render time. A Node is complete when every live Node and Bit directly in its own Grid (not trashed, not archived) is complete and there is at least one; a direct child Node counts as complete by the same rule, so completion reaches every depth. A Node with no counted items (no live items, or only Nodes that are themselves empty) is empty: neither complete nor incomplete, and left out of its parent's count (user, 2026-12-13, Task 272). A Bit is complete when `status === "complete"`. No completion field is stored. Level 0 Nodes never complete — they represent permanent life/work domains. (User, 2026-11-18 and 11-19, `2026-11-10-default-theme-concept` "Completion rule"; until 2026-12-12 this read "all child Bits complete", sub-Nodes ignored.)
 
+**Inside the Archive** (from Phase 73) the same rule counts the items that a restore of the archived Node would bring back, in place of the live ones ([Key Queries](#key-queries), Archived projects). The ✓ of a cover and of a Node in the reading view means that every counted item is complete and there is at least one, on level 0 too (user, 2026-11-19 and 2026-12-28): it says "all done", as the suggestion to archive does, and never changes what a card of the Grid shows.
+
 **Unique constraint:** No two active items (Nodes or Bits) may occupy the same `(parentId, x, y)` cell. Enforced by the write functions under a lock before insert/move (Hook 8, S30); no index can hold it, because it spans two tables.
 
 **Default System Nodes:** Every account has two system Nodes, created by `ensure_account()` ([Account preparation](#account-preparation), S13; until Phase 45, by `ensureSystemNodes()` at launch; SPEC.md § System Nodes):
@@ -580,7 +592,7 @@ states the database rules. The exact SQL lives in `supabase/migrations/`.
 | `public` | Yes | Only the functions the client calls ([Database Functions](#database-functions)) |
 | `app` | No | The tables below |
 | `internal` | No | Internal functions: shared helpers, the demo seed copy, guest cleanup, the account fingerprint; and `internal.r2_deletions` ([Account backup](#account-backup)) |
-| `dev` | Locally only | Local only: `dev.seed_fixture()` for browser checks, created by `supabase/seed.sql` (never a migration, so never in production) and executable only by `service_role` |
+| `dev` | Locally only | Local only: `dev.seed_fixture()` for browser checks and from Phase 72 `dev.seed_board_items()` for the comparisons, created by `supabase/seed.sql` (never a migration, so never in production) and executable only by `service_role` |
 
 - Default `EXECUTE` is revoked from `public`, `anon` and `authenticated` on
   every function, because Postgres grants it to everyone by default; each
@@ -1187,7 +1199,8 @@ functions keep the same conditional writes and monotonic evidence through one
 transaction plus primary, unique and foreign-key constraints (S08). There is no
 operation table.
 
-For a forced reload that must resume an unresolved Archive, the current tab
+Until Phase 73, whose Ideas page has no Archive any more and removes a descriptor left by an older tab unread: for a
+forced reload that must resume an unresolved Archive, the current tab
 stores one minimal `PendingOperationRecovery` descriptor in browser
 `sessionStorage` **before** dispatch:
 
@@ -1256,7 +1269,7 @@ function (S31). Every function follows the SQL function checklist in
 | Account | `ensure_account()`, `delete_my_account()`; `cancel_account_deletion()` (Phase 54) | [Account preparation](#account-preparation), [Account deletion](#account-deletion) |
 | Restore | `restore_account(p_restore_id, p_expected_fingerprint)` (Phase 53), called by the backup Edge Function with the user's JWT, never by the app | [Account backup](#account-backup) |
 | Snapshot | `get_snapshot()` | [Snapshot](#snapshot) |
-| Ordinary writes | One function per `DataStore` write method that production code calls: Node and Bit create, update, soft delete, restore, the Undo of a Node's move to Trash (`undo_trash_node()`, Phase 69, [Hook 5](#5-cascade-restore)), hard delete, archive and unarchive; Chunk create, update and delete; Bit-to-Node promotion; `cleanup_expired_trash()`, which also records the visit (`accounts.last_visit_at`); `empty_trash()`; `set_favorite()` (Phase 56; its first caller is Phase 70, [Favorites](#favorites)) | [Application Hooks](#application-hooks) 1–11 and Hook 12's version rules. Last write wins: no expected version (S15) |
+| Ordinary writes | One function per `DataStore` write method that production code calls: Node and Bit create, update, soft delete, restore, the Undo of a Node's move to Trash (`undo_trash_node()`, Phase 69, [Hook 5](#5-cascade-restore)), of a restore (`undo_restore()`, Phase 72, Hook 5) and of a Node's archive (`undo_archive_node()`, Phase 72, [Hook 11](#11-archive-restore)), hard delete, archive and unarchive; Chunk create, update and delete; Bit-to-Node promotion; `cleanup_expired_trash()`, which also records the visit (`accounts.last_visit_at`); `empty_trash()`; `set_favorite()` (Phase 56; its first caller is Phase 70, [Favorites](#favorites)) | [Application Hooks](#application-hooks) 1–11 and Hook 12's version rules. Last write wins: no expected version (S15) |
 | Inbox/Triage commands | One function per row of the [atomic command matrix](#atomic-command-matrix), plus one read-only reconcile function for each command that has a reconcile method today; `change_staged_type()` (Phase 58) has none and no production caller until the 아이디어 screen phase | [Repository Operation Contract](#repository-operation-contract) |
 
 - Names are the snake_case form of the `DataStore` method (`updateNode` →
@@ -1273,7 +1286,7 @@ function (S31). Every function follows the SQL function checklist in
   answer that extends a Chunk's parent Bit (today `updateBit`, then
   `updateChunk`; Hook 2), the deadlines inside that are pulled along with an
   earlier one (from Phase 66; Hook 2, scenario 2), the Undo of a Node's move to Trash (from Phase
-  69; Hook 5), and the Chunk reorder in Bit detail
+  69; Hook 5), of a restore and of an archive (from Phase 72; Hooks 5 and 11), and the Chunk reorder in Bit detail
   (`reorder_chunks()`; today one `updateChunk` call per Chunk).
 
 ### Inbox/Triage command functions
@@ -1381,8 +1394,8 @@ array of at most six `{x, y}` cells inside the 18×9 grid, which the function
 only validates (otherwise `rejected` with `invalid_input`) and applies in every
 Grid it places in. The client passes nothing (Task 249 stopped passing the
 top-left 3×2 block), so the parameter stays at its default with no SQL change.
-`undo_trash_node()` (Phase 69) places what it brings back as `restore_node()` does, and takes no
-reserved cells.
+`undo_trash_node()` (Phase 69) places what it brings back as `restore_node()` does, `undo_archive_node()` (Phase 72)
+as `unarchive_node()` does, and neither takes reserved cells. `undo_restore()` picks no cell.
 Writes that take the client's cell (create, move, placement) are not affected.
 
 **Backup helpers** (Phase 52). `internal.account_fingerprint(p_user_id)`
@@ -1577,10 +1590,16 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
   the Node has left the Grid that the call locked. A plain field edit of `update_node()` locks its row once more when a
   restore has replaced it. The three placement functions (`place_direct_breakdown()`, `place_staged_candidate()`,
   `internal.undo_placement()`) lock once and do not look at which rows they got, so one that waited for a restore can still
-  write a Node that it did not lock (Phase 71 mi-2, for the next DB-lane phase). A field edit of `update_node()`
+  write a Node that it did not lock (Phase 71 mi-2); from Phase 72 they take the ids that their lock statement returns and
+  settle as the others do. A field edit of `update_node()`
   that locks the parent too (Phase 63, Hook 2) keeps to it when the Node moved
   meanwhile: it rolls back the block that took its first locks, which lets them
   go, before it locks the Node with its new parent.
+- **The Undo of a restore and of an archive** (Phase 72, Hooks 5 and 11). `undo_archive_node()` locks as a restore of the
+  topmost Node that it brings back: that one's whole subtree with their Grids, Home's always among them, and the Nodes above it, not
+  only the subtree of the Node that it is called with. `undo_restore()` takes no cell, so no Grid lock: in one statement by id it locks the
+  subtree of the item and of every Node that the value names, with the Nodes above each, and the former parent with those above
+  that one; then the Bits by id. Both take the ids that the statements return and settle in one block, three times at most, then `40001`.
 - **Pulling** (Phase 66, Hook 2). A call of `update_node()` or `update_bit()` with
   `p_pull` keeps to the same order over everything it may write: the Nodes in one
   statement by id, then the Bits by id, then the Chunks by id. It takes the ids that
@@ -2034,6 +2053,9 @@ rule changes every fingerprint once, as an added column does.
   it.
 - No row limit is checked; an account above a limit keeps its rows
   ([Account limits](#account-limits)). A partial restore is never made.
+- **What a file still holds archived on its own** (tasks, Scratches) is not brought back (from Phase 72; Hook 10, "No Bit
+  archived on its own"). For such a file alone the restored account differs from the file, so the pre-restore skip does not
+  recognize it and the next restore saves once more.
 - Versions: every restored row gets `greatest(backup version, current
   version) + 1`, one increment for one logical change (Hook 12), so a stale
   tab's next revision-checked Inbox/Triage command on it conflicts. Ordinary
@@ -2312,8 +2334,8 @@ takes 이사 along, and 30 days later it is deleted for good.
   archived on its own stays.
 - The walk goes on through a Node that is already in Trash, so a Node archived on its
   own below that one stays too.
-- A **Bit** archived on its own goes along as before, since a Bit cannot stand on Home;
-  whether such Bits go on existing is open (PROMOTION_MAP §7 N13).
+- A **Bit** archived on its own goes along as before, since a Bit cannot stand on Home.
+  From Phase 72 none is left (Hook 10, "No Bit archived on its own").
 - A trashed Node may therefore hold an archived one that is not in Trash. It never holds
   a live one.
 - **What had gone along before** is put back once, by the migration: every Node that this
@@ -2377,6 +2399,42 @@ later, is restored into that project in the Archive (confirmed, user, 2026-12-26
   write. Each Node that gets something back and did not come back itself gets `mtime`. A
   system Node is `invalid_target`, no time or one below 0 is `invalid_input`; the other refusals are those of
   `restore_node()`. The Undo of a Bit stays `restore_bit()`.
+
+**The Undo of a restore** (from Phase 72; user, 2026-12-29). Example: 영수증 스캔 has 13 days left in
+Trash, inside 영수증, inside 연말정산. Its restore brings the two projects back alone. The Undo puts all three
+back with 13 days left, so that a later restore of 연말정산 still brings its other items. A new move to Trash
+could not do that: it gives today's time, and the 5-second window would then take the three apart from the rest.
+
+- **What a restore changed.** `restore_node()`, `restore_bit()` and `unarchive_node()` answer one key more in
+  `result`, `undo`, when they wrote something: `{ state: "trash" | "archive", id, nodes, bits }`, with one entry for
+  each item that came back, as it stood before: `id`, `deleted_at`, `archived_at`, `x`, `y`, and for a Node
+  `parent_id`. A row that got only `mtime` or a new level has no entry. Deployed code does not read the key.
+- **`undo_restore(p_undo)`** takes that value back as it was given, in one transaction, for both states. It
+  checks its shape and its times (a time of the named state on every entry, none below 0 or in the future), otherwise
+  `invalid_input`; a system Node is `invalid_target`. With `state: "archive"` the `id` is a Node, otherwise `invalid_input`, and a
+  Bit gets the time of its Node, whatever its entry says, so that none is archived on its own. An entry that is gone, or is another account's, is left out;
+  when the item `id` itself is, the answer is `not_found`.
+- **What goes back:** the item `id` with everything inside it, as a move to Trash (Hook 4) or an archive (Hook 10)
+  takes it. From the Archive that is the topmost Node that came back. An entry gets its own former time. Everything else in
+  there, made or moved in meanwhile, goes along as the move or the archive would take it, with the time of the nearest item
+  above it that goes back, so it comes back with that one later: to Trash whatever is not in Trash yet, also what is in the
+  Archive with its project, but never a Node archived on its own or what is below it; to the Archive whatever has no
+  `archivedAt`, also what is in Trash. An item that was sent to Trash meanwhile keeps that `deletedAt`. A Node that was
+  archived on its own meanwhile stays as it is, with what is below it, also when it has an entry, for both states. An entry that was moved
+  out meanwhile stays where it is.
+- **The Nodes above** that a restore from Trash brought back go back too, from the lowest up, each only when everything
+  left in it is in Trash or belongs to a Node archived on its own: a second item restored into the same project, or a new one,
+  keeps the project, in a Grid or in the Archive. Once the second restore is undone as well, the project stays, empty, since that Undo does
+  not name it.
+- **Nothing to do.** When the item `id` is not as the restore left it any more (for Trash: not in Trash, and with the `archivedAt`
+  of its entry; for the Archive: neither archived nor in Trash), the answer is `applied` with no write. So a second call changes nothing.
+- **Place.** An entry that is still in the same Node gets its former cell back, since nothing in Trash or in the Archive
+  takes one. A Node that had gone to Home gets its former parent back when that Node still exists, is not inside it and leaves
+  room for its levels; otherwise it has no parent, level 0 and the cell (0, 0), as in Hook 6. The levels below follow.
+- **The rest is as in Hooks 4 and 10:** a Node that is sent leaves the [Favorites](#favorites); a Scratch loses its staged
+  candidates and keeps its rows; one `version + 1` for each row written; `mtime` on the live Node that the item leaves. It
+  cannot be refused for room, since it takes no cell.
+- An item whose 30 days ended meanwhile is deleted by the next cleanup, as it would have been.
 
 ### 6. Cascade Hard-Delete (Permanent)
 
@@ -2513,6 +2571,23 @@ In the Postgres target `archive_node()` of a system Node and `archive_bit()`
 of an Inbox Scratch return `rejected` with `invalid_target`, and
 `unarchive_bit()` of an Inbox Scratch keeps its `x = 0, y = 0` sentinel.
 
+**No Bit archived on its own** (from Phase 72; user, 2026-12-29). A Bit in the Archive belongs to its Node: it has an
+`archivedAt` only when its Node has one, no more than 5 seconds apart (the window of Hook 11). A Bit that does not, a
+task archived by itself before Phase 60 or a Scratch archived in the Inbox, has no place on the new Archive screen.
+One `internal` function settles them, for one account or for all:
+
+- one that is not in Trash is deleted with its Chunks, or its candidates and Breakdown rows, in the order of Hook 6;
+- one that is in Trash stays there and gets the `archivedAt` of its Node, null when the Node has none, with
+  `version + 1`, so that its restore puts it where it can be seen;
+- no Node is touched, no Bit that was archived with its Node, and no `mtime`.
+
+It runs once for every account in the migration, under the table locks that the repair of Hook 4 takes, and
+`restore_account()` calls it for the caller after the rows are in, in the same transaction, so that an old backup brings none
+back ([Account backup](#account-backup), Restore). A second run changes nothing. The numbers of the run on production are
+written down at the close and not asked about (user, 2026-12-29). Every function of Hooks 4 to 6 and 10 to 11 keeps the rule on
+its own. Until Phase 73 is deployed the Ideas page can still archive a Scratch, and until their contract `archive_bit()` and the
+Scratch Archive command stay callable by an old tab: the first DB phase after Phase 73 runs the function once more.
+
 Completion never triggers this hook — archive is a manual lifecycle action and completion stays purely computed (see nodes/bits Completion notes). Completed-but-unarchived items remain on the grid.
 
 ### 11. Archive Restore
@@ -2561,6 +2636,21 @@ When a **Bit** is restored:
   `unarchive_bit()` with `invalid_target`, its row in `changes`, and nothing is written
   (user, 2026-12-26). This replaces the mirror rule of 2026-10-25, by which its
   `archivedAt` was cleared while it stayed in Trash.
+
+**The Undo of an archive** (from Phase 72; user, 2026-12-31). Example: 이사 inside 집안일 is archived, then 집안일.
+`unarchive_node()` of 이사 would send it to Home, since its project is in the Archive (above). Its Undo is a function of
+its own, `undo_archive_node(p_id, p_archived_at)`, called with the Node and the `archivedAt` that the archive gave it:
+
+- It brings back the Node with what was archived at that time or within the 5 seconds before it, and every archived Node above
+  it up to the first live one, each with the members of its own window, as a restore of that Node does. So 집안일 comes back
+  whole, with 이사 in its own place. No Bit is left archived under a live Node.
+- When the topmost of them, or 이사 itself with no archived project above, stands in a project that is in Trash, that one goes to
+  Home, as a restore does.
+- Cells are those of a restore from the Archive: its own, else the first free one of the left half, then of the right half.
+  All of it or nothing, with `grid_full`.
+- A Node that is live already, or was archived again later, is `applied` with no write. One in Trash is `invalid_target`, with its
+  row. No time or one below 0 is `invalid_input`; the other refusals are those of `unarchive_node()`.
+- The Favorites do not come back.
 
 ### Scratch Bit Permanent Deletion
 
@@ -2627,6 +2717,9 @@ create a second operation, or compensate one side after a partial error.
 
 ### 15. Scratch Archive Eligibility
 
+From Phase 73 no screen archives a Scratch (user, 2026-11-14 and 2026-12-31), and this rule has no caller in the app; it stays with
+its command until their contract (PROMOTION_MAP §4).
+
 Durable eligibility for a selected Scratch is:
 
 ```text
@@ -2662,10 +2755,11 @@ functions.
 |-------|---------|--------|---------|
 | Active grid contents | Grid view (any level) | `nodes`, `bits` | Filter both stores by `parentId = X` AND `deletedAt = null` AND `archivedAt = null`. L0 also excludes `hiddenFromGrid = true`. Combine results. Use compound index `[parentId, deletedAt, archivedAt]` |
 | Chunks for Bit (ordered) | Bit detail popup | `chunks` | Filter by `parentId = bitId`, sort by `order` ASC. Use compound index `[parentId, order]` |
-| Node completion check | Aging (Phase 55); from Phase 67 the project card, with its progress: how many of the counted items are complete, of how many (an empty Node shows no number) | `nodes`, `bits` (snapshot) | The direct live Nodes and Bits of the Node (`parentId = nodeId` AND `deletedAt = null` AND `archivedAt = null`). Complete when there is at least one counted item and every one is complete: a Bit by `status = "complete"`, a child Node by this rule; an empty child Node (no counted items: no live items, or only empty Nodes) is left out. A level 0 Node never completes ([nodes, Completion](#nodes)) |
+| Node completion check | Aging (Phase 55); from Phase 73 the suggestion to archive; from Phase 67 the project card, with its progress: how many of the counted items are complete, of how many (an empty Node shows no number) | `nodes`, `bits` (snapshot) | The direct live Nodes and Bits of the Node (`parentId = nodeId` AND `deletedAt = null` AND `archivedAt = null`). Complete when there is at least one counted item and every one is complete: a Bit by `status = "complete"`, a child Node by this rule; an empty child Node (no counted items: no live items, or only empty Nodes) is left out. A level 0 Node never completes ([nodes, Completion](#nodes)) |
 | All calendar items | Calendar:Weekly / Monthly | `nodes`, `bits`, `chunks` | **Nodes:** filter `deletedAt = null` AND `archivedAt = null` AND `deadline != null`, system Nodes left out, level 0 included (user, 2026-12-25; from Phase 67). **Bits:** filter `deletedAt = null` AND `archivedAt = null` AND `deadline != null`, sort by `deadline`. **Chunks:** filter `time != null`, join with non-deleted, non-archived parent Bits. The month takes every day it draws, those of the neighbouring months too, for all three (user, 2026-12-26). Use `idx_bits_deadline`, `idx_chunks_time` |
 | Items pool (Calendar) | Calendar left panel | `bits`, `chunks` | All active Bits (`deletedAt = null` AND `archivedAt = null`) + all Chunks with non-deleted, non-archived parents. Sort: deadline items first (by priority rank, then deadline), no-deadline items below |
-| Trashed items | Trash zone | `nodes`, `bits` | Filter `deletedAt != null`. Group by top-level trashed Node (the Node whose parent is NOT trashed). Show child counts |
+| Trashed items | Trash zone | `nodes`, `bits` | Filter `deletedAt != null`. Group by top-level trashed Node (the Node whose parent is NOT trashed). Show child counts. **From Phase 74** with `chunks` and `scratchBreakdowns`: every item whose parent is not in Trash (live, in the Archive, or the Inbox) is a row of the list, Nodes, Bits and Scratches in one order by `deletedAt`; what is inside a Node is its tree at every depth over items in Trash alone, siblings by row, then column. An item inside is "deleted earlier" when a restore of the topmost Node would not bring it back (Hook 5, the 5-second window), and is counted all the same; steps are not counted. An item with an `archivedAt` of its own came from the Archive |
+| Archived projects | The Archive screen (from Phase 73) | `nodes`, `bits`, `chunks` | A cover is a Node that is [archived on its own](#10-archive-cascade) and not in Trash, system Nodes left out. Its contents are what its restore would bring back live (Hook 11): the Nodes and Bits below it within the 5-second window, none in Trash, none under a Node archived on its own, which has a cover itself; Chunks by their Bit. Siblings: Nodes first, then Bits, each by row, then column. Counts are taken over these, at every depth (Completion: [nodes](#nodes)). Search: the titles of the Node, of its Nodes and Bits, and of their Chunks, by the rule of Text search |
 | Deadline urgency | Grid cards, the Ideas page's map cards, the task window's parent deadline, Global urgency | `nodes`, `bits` | From Phase 67 (mockup DECISION "Urgency levels change", user, 2026-11-13). Counted in local calendar days from today to the item's own deadline: 8 or more, none; 7 to 4, `near`; 3 to 0, `soon`; past (an all-day deadline at the end of its day, a timed one at its time), `overdue`. A complete Bit (R11) and a Node whose counted items are all complete (user, 2026-12-25) have none: a complete Node, and a level 0 Node with at least one counted item and every one complete, which is still not complete itself ([nodes, Completion](#nodes)); its past deadline shows as a plain date. A Node's card tells its own deadline only, never one inside it. |
 | Global urgency | Calendar icon notification dot | `bits`, `nodes` | Scan all active items (`deletedAt = null` AND `archivedAt = null`) with deadlines across all stores, leaving out complete Bits (R11, Phase 55: a complete Bit has no urgency anywhere) and, from Phase 67, Nodes whose counted items are all complete, level 0 included (Deadline urgency above). Level 0 Nodes count otherwise, system Nodes never (user, 2026-12-25; from Phase 67). Find the most urgent item. Return its urgency level |
 | Text search | The launcher (until Phase 61 the Search overlay) | `nodes`, `bits`, `chunks` | Client-side filter: iterate all active items (`deletedAt = null` AND `archivedAt = null`; Chunks via non-deleted, non-archived parents), match `title` against search term (case-insensitive substring; from Phase 61 spaces do not count on either side, so 우유사기 finds 우유 사기; user, 2026-12-24). Return with type, parent path, deadline. From Phase 61 (P3-2, P3-4) system Nodes are left out (their stored titles, `Inbox` and `Archive`, are not their names on screen) and a Scratch (an active Bit whose parent is the Inbox Node) is its own type, not a Bit as until then; each group sorts the titles that hold the term as it was typed first, then those found with spaces aside (user, 2026-12-24), in both the ones that start with it first, ties by the latest `mtime` (a Chunk by its Bit's `mtime`, then its `order`) |
@@ -2761,9 +2855,10 @@ and drafts, pending/deleting/reconciling presentation, placement/type/result
 title drafts, remote-arrival counters, archive overlay open/Cancel state,
 newly-placed markers/pinning, and Undo availability/dependency projections.
 Only the minimal reload identity descriptor specified above may cross a forced
-reload, and it contains no product payload or queued mutation. Device
-preferences (color theme, Inbox sorts and, from Phase 50, the last selected
-Scratch, feedback F27) stay in browser storage per device (S11).
+reload, and it contains no product payload or queued mutation (it goes with the Ideas page's Archive in Phase 73). Device
+preferences (color theme, Inbox sorts, from Phase 50 the last selected
+Scratch, feedback F27, and from Phase 73 the Archive's layout, sort and reading view) stay in browser storage per device (S11),
+as does the list of projects for which this device has shown the suggestion to archive (Phase 73).
 
 This document owns data and operation semantics only. It does not select copy,
 layout, color, animation, focus-surface appearance, or another visual fallback

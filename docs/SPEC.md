@@ -250,6 +250,23 @@ stays a page of its own and gets no stored Node (R5 changed). What the board doe
 user chose on proposals (2026-12-25; DECISION "Visual stage bundle 6", "Chosen on the
 proposals"). Until a task lands, the code keeps today's behavior.
 
+## Visual Stage Amendment — Bundle 8, 2026-12-31
+
+From the visual stage
+[`PROMOTION_MAP.md`](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md)
+§3.8, §3.9 and §3.9b and the real-use
+[`DECISION.md`](brainstorming/2026-11-10-real-use-feedback/DECISION.md) ("Visual stage bundle 8",
+"Trash"), with the mockup
+[`DECISION.md`](brainstorming/2026-11-10-default-theme-concept/DECISION.md) ("Archive, R18", "Archive by
+theme", "Trash, bundle 9") and the Korean-first
+[`DECISION.md`](brainstorming/2026-11-17-korean-first/DECISION.md) (the reading view of 2026-12-08 and
+2026-12-09). Phase 72 (db, beside Phase 70): a restore and an archive can be undone, nothing but a project stays archived on
+its own, and the store judges a lost answer of every restore and delete (SCHEMA Hooks 5, 10 and 11). Phase 73 (app, after
+both): the [Archive screen](#archive-screen-from-phase-73) with its reading view, [archiving with a toast and
+Undo](#archiving-a-project-and-its-undo-from-phase-73), and the Ideas page without its Archive. Phase 74 (app, after 73): the
+[Trash screen](#trash-screen-from-phase-74). Whether Phase 73 or the Calendar's phase is built first is open. Until a
+task lands, the code keeps today's behavior.
+
 ## Inbox/Triage SPEC Approval Receipt
 
 - **Gate:** the complete production-adapted Inbox/Triage amendment in this
@@ -497,6 +514,10 @@ proposals"). Until a task lands, the code keeps today's behavior.
   acted on (ST32). The write functions already refuse a
   parent in Trash or Archive (`parent_inactive`); the screen replaces a Grid
   that looked writable and rolled each write back.
+  **From Phase 73** a Node in the Archive is not unavailable: its address opens its [reading
+  view](#archive-screen-from-phase-73). One in Trash stays unavailable, also when it was archived before. What closes when a Grid
+  becomes unavailable while it is open closes too when it becomes a reading view, the `+` menu apart, whose rows then go where they go
+  from the Archive.
 - **Sidebar:** the same as on Home ([Sidebar](#sidebar-from-phase-70)). What its `+` can make here: [Quick Capture](#quick-capture--entry-surface-modal--not-a-route).
 - **Depth visual effects:**
   - Grid line density increases with level (thinner, denser lines).
@@ -529,8 +550,9 @@ a short reason under its label (P2 "Unavailable actions").
 | Empty cell in a level 0 or 1 Node's Grid | New Node here · New Bit here |
 | Empty cell in a level 2 Node's Grid | New Bit here |
 | Bit, in its own task window's `…` | Promote to Node ─ Move to Trash: the window already opens, edits its title and completes, so Open, Edit and Mark as complete are left out (shared rule 1; user, 2026-12-21) |
-| Trashed item | Restore ─ Delete permanently (with confirmation); built in Phase 60, mounted by the Trash screen phase |
-| Archived Node; Calendar cards | their phases (Archive; Calendar, with its shorter menu) |
+| Trashed item | Restore ─ Delete permanently (with confirmation); built in Phase 60, mounted by the [Trash screen](#trash-screen-from-phase-74) in Phase 74 |
+| Archived Node, on its cover or its row in the Archive's list (from Phase 73) | Open ─ the reading view · Restore ─ Move to Trash; nothing inside the reading view has a menu |
+| Calendar cards | their phase, with its shorter menu |
 
 Scratch and Chunks have no menu; an Inbox-parented Bit never shows one.
 Labels come from the copy table (공통-2 열기, 공통-5 수정, 공통-6 완료로 표시,
@@ -561,7 +583,7 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   stays busy until the snapshot refetch settles: still a Bit, the failure
   toast; gone, or not settled, nothing (user, 2026-12-22).
 - **Add to Favorites / Remove from Favorites** (from Phase 70): [Favorites](#favorites-from-phase-70).
-- **Archive:** the Node archive, an immediate hide (group 2).
+- **Archive:** the Node archive, an immediate hide (group 2); from Phase 73 with a toast and Undo ([Archiving a project](#archiving-a-project-and-its-undo-from-phase-73)).
 - **Move to Trash:** [Move to Trash and Undo](#move-to-trash-and-undo-from-phase-60).
 - **New Node here / New Bit here:** the create window for that kind, placed in
   that cell (it keeps its cell; when something took it meanwhile, the nearest
@@ -572,7 +594,8 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   windows](#create-and-edit-windows-modal--not-a-route-from-phase-65), Closing). A left click on an empty cell is
   [quick add](#quick-add-on-an-empty-cell-from-phase-61) from Phase 61.
 - **Restore, Delete permanently:** as the Trash screen does today
-  ([Route: `/trash`](#route-trash-trash-zone)).
+  ([Route: `/trash`](#route-trash-trash-zone)); from Phase 74 as [Trash screen](#trash-screen-from-phase-74) says, and from
+  Phase 73 Restore in the Archive as [Archive screen](#archive-screen-from-phase-73) says.
 - A dimmed row takes focus (so its reason is read) and runs nothing, by
   pointer or by `Enter`.
 
@@ -946,9 +969,13 @@ screens and Bit detail" (Move to Trash in danger red), "Inbox changes to main"
   (알림-4) with no buttons and its timer stopped; its loader appears after
   `DISPLAY_DELAY_MS`, as every server-confirmed loader does. On success the toast closes and
   the item is back in its cell; if the cell was taken meanwhile it is in the
-  nearest free cell (the server's rule) and the toast turns into one that says
+  nearest free cell (the server's rule), and until Phase 73 the toast turns into one that says
   so (알림-11, after 휴지통-7: a success, 4 seconds, no action). The item's cell
-  is read from its row in Trash when Undo is pressed, since a trash keeps it. Items trashed
+  is read from its row in Trash when Undo is pressed, since a trash keeps it. **From Phase 73** a different
+  cell is not told: the toast closes as after any Undo (user, 2026-12-29), and the failure sentences are one
+  sentence each (휴지통-4, 11, 125, 126). A project in the Archive can be moved to Trash too, from its cover; its Undo and
+  its restore bring it back there, and `{n}` counts the projects and tasks of its cover. After a lost answer its own `deletedAt` decides,
+  not that it is archived. Items trashed
   more than 5 seconds earlier on their own stay in Trash, as with Restore; what
   is inside a Node and went to Trash within the 5 seconds before it comes back with it, in
   whatever order several Undos are pressed. Failures: no empty cell, 휴지통-11, with no
@@ -1163,7 +1190,7 @@ edit window gives the focus back to it.
 - **When the project that is sent is on screen, or a project inside it is,** Archive and Move to Trash lead to the
   level above the project that was sent: the Grid it stood in, or Home (user, 2026-12-27). Example: in
   캠핑 › 장비, sending 캠핑 leads to the Grid that held 캠핑. The address is replaced, so a step back
-  does not end on the unavailable screen. When the server refuses, the card is back in that Grid and the toast says why. Offline nothing is sent
+  does not end on the unavailable screen (from Phase 73, for an archive, the reading view). When the server refuses, the card is back in that Grid and the toast says why. Offline nothing is sent
   and the screen stays.
 
 **Dragging.**
@@ -1381,6 +1408,8 @@ cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the p
 
 ### Route: `/trash` (Trash Zone)
 
+Until Phase 74; from then the [Trash screen](#trash-screen-from-phase-74).
+
 - **Structure:** List view with sidebar. No grid.
 - **Grouped view:** A deleted Node appears as a single entry with child count indicator (e.g., "Work — 3 Nodes, 8 Bits"). Click to expand and reveal children.
 - **Per-item actions:** Restore, Delete permanently.
@@ -1398,6 +1427,58 @@ cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the p
   open them stay English until the screen is redrawn; the `Enter` that opened one
   answers nothing while it is held. The Trash item menu (Restore ─ Delete
   permanently) is built in Phase 60 and mounted by the Trash screen phase.
+
+### Trash screen (from Phase 74)
+
+Real-use DECISION "Trash" (T-1 to T-3) and "Visual stage bundle 8"; mockup DECISION "Trash, bundle 9". What is in it: SCHEMA
+[Key Queries](SCHEMA.md#key-queries), Trashed items. Looks: DESIGN_TOKENS [Visual Stage
+Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57), "Parts (Phases 73 and 74)". The screen speaks the device's language.
+
+**Two columns.** The left one is 456px wide, 360 under 1440 and 300 under 1152; the right one takes the rest, its content up to 880px.
+
+**The left column:** the title 휴지통 with the number of rows, "1 / 9" while searching; 30일이 지나면 영구 삭제돼요; the search; 최신순 ·
+오래된순; 휴지통 비우기; the list.
+- The list mixes projects, tasks and ideas by the time they were deleted. It is the newest first each time the page opens, with the top row
+  selected. It scrolls inside the column, with the cue 아래에 더 있어요.
+- A row shows the project's icon, a task's circle or an idea's note, the title, the deadline as plain grey text, the number of items inside
+  or of an idea's rows, and the days left: 1 to 3 days in red text, the last day 오늘 삭제 예정 on red. A project that came from the Archive
+  has the tag 아카이브.
+- The number of items counts everything inside in Trash, what was deleted earlier too; steps are not counted.
+- Empty: one box, 휴지통이 비었어요, without search, sort and 휴지통 비우기.
+
+**The right column** is the selected item: its kind with the number inside, its title, 위치, 삭제일, 영구 삭제일, 복원, 영구 삭제, and below everything
+in it.
+- **위치** of a task is its project's chip with the balloon ([Archive screen](#archive-screen-from-phase-73), The chip); of a project
+  and an idea the path as text: "홈 › 사이트 개편", "아이디어", "아카이브" for a project that came from there, "아카이브 › {이름}" for an item whose
+  project is in the Archive. It is the path as it is now. The chip has no second line in its balloon here, since a restore puts the task into that project wherever it is.
+- **The tree** shows every depth, closed at first; one button opens or closes all (모두 펼치기, 모두 접기), and each project its own. A task
+  shows its steps and an idea its rows, to read only.
+- Every row of the tree has 복원, shown on the pointer, on focus and while it runs. What was deleted earlier on its own is a faint row with 먼저 삭제함 ·
+  {n}일 남음: a restore of the project above leaves it in Trash, its own brings the projects above with it.
+
+**Search** finds titles of projects, tasks and ideas at every depth; steps and rows are not searched (the Archive finds steps). A row found by something
+inside shows "↳ {이름}"; selected, its tree is open down to every match, which is marked. Nothing found: 일치하는 결과가 없어요. The search and the sort
+end with the page.
+
+**Restore** asks nothing. It is server-confirmed: the icon of the pressed button becomes the loader. Then the toast of [Restore toasts](#restore-toasts-from-phase-73)
+shows, and the next row is selected, the previous one at the end; after a restore from the tree, the first item that became a row of its own, or the next row when
+none did.
+
+**영구 삭제 and 휴지통 비우기** ask first, with the focus on 취소 (the confirmations of Phase 60). While a search is active the second question adds 검색에 보이는 {n}개만이
+아니라 {n}개 모두 삭제돼요. (휴지통-55).
+- Done: 휴지통-14 or 휴지통-57. Not done: 휴지통-123 or 휴지통-58, without 재시도.
+- What is deleted for good closes every toast that offers to bring it back or to send it there again (Phase 69 mi-1).
+- After 휴지통 비우기 the account is read again, so that a second tab that finds the Trash empty already shows it empty (Phase 69 mi-2).
+
+**A lost answer** of a restore, a delete or 휴지통 비우기 follows the store's verdict: done counts as done, not done as a failure, and when it is not known nothing is said
+([Write feel](#write-feel); Phase 68 MI-5). Offline nothing is sent, the offline toast shows, and the row and its buttons stay.
+
+**Keyboard.** `Tab` goes: search, sort, 휴지통 비우기, the list, 복원, 영구 삭제, 모두 펼치기, the tree.
+- The list is one stop: `↑` and `↓` move the selection, `Home` and `End` to its ends, the menu key and `Shift+F10` open the item's menu
+  (복원 ─ 영구 삭제), as a right-click and the row's `…` do.
+- The tree is one stop: `↑` and `↓` over its rows, `→` opens or goes to the first one inside, `←` closes or goes to the one above, `Tab` to the 복원 of that row.
+- After a restore or a delete the focus is on the newly selected row, or on the title when the list is empty (Phase 60 mi-32). A held `Enter` opens and closes nothing twice (mi-29).
+- Buttons are named with their item ("'{이름}' 복원").
 
 ### Launcher (Modal — not a route, from Phase 61)
 
@@ -1517,7 +1598,7 @@ edit windows mount the same list in their Parent field (Phase 65).
 | Home | Home | asks for a parent |
 | A level 0 or 1 Node's Grid | that Grid | that Grid |
 | A level 2 Node's Grid | dimmed: 이미 가장 깊은 층이에요 (공통-34) | that Grid |
-| Ideas, Archive, Trash, Calendar | Home | asks for a parent; on the Calendar whatever its Pool shows (user, 2026-11-15: creating is separate from the Pool) |
+| Ideas, Archive, from Phase 73 a reading view, Trash, Calendar | Home | asks for a parent; on the Calendar whatever its Pool shows (user, 2026-11-15: creating is separate from the Pool) |
 | An unavailable Grid | dimmed: 이 프로젝트는 열 수 없어요 (상태-40), since no write starts there (ST30) | the same |
 
 An idea always goes to Ideas. A target Grid with no empty cell dims its row
@@ -1790,7 +1871,8 @@ Both system Nodes use `/grid/[nodeId]`. `GridRuntime` reads the Node's `systemRo
 |--------------|---------|
 | `null` | Standard grid view |
 | `'inbox'` | Triage workspace (below) |
-| `'archive_view'` | Archive View surface (below) |
+| `'archive_view'` | Archive View surface (below); from Phase 73 the [Archive screen](#archive-screen-from-phase-73) |
+| `null`, and the Node is in the Archive (from Phase 73) | its reading view |
 
 System Nodes always appear in the sidebar (queried by `systemRole !== null`) regardless of `hiddenFromGrid`. They cannot be archived or trashed. Their menu is Open only (from Phase 60, which removed "Remove from L0 Grid" and "Show on L0 Grid"), and from Phase 62 they are never on a Grid (Architecture Decision 15). A built-in entry in the sidebar is the same button as the other entries, whatever `hiddenFromGrid` says (from Phase 62; before it a hidden one was dimmed with a dashed edge); it keeps its bar at the left edge (on hover and on its own page) and its hover dot until Phase 70, which marks the current place alike everywhere ([Sidebar](#sidebar-from-phase-70)). The Calendar's entry, which stands between the two from Phase 70, has no Node (user, 2026-12-26).
 
@@ -1811,7 +1893,7 @@ the Explorer search navigate to the general Grid route.
     | Home | dimmed when Home is full: 빈 칸이 없어요 (메뉴-14) | asks for a parent |
     | A level 0 or 1 Node's Grid | dimmed when that Grid is full | the same |
     | A level 2 Node's Grid | dimmed: 이미 가장 깊은 층이에요 (공통-34) | dimmed when that Grid is full |
-    | Ideas, Archive, Trash, Calendar | goes to Home; dimmed when Home is full | asks for a parent |
+    | Ideas, Archive, from Phase 73 a reading view, Trash, Calendar | goes to Home; dimmed when Home is full | asks for a parent |
     | An unavailable Grid | dimmed: 이 프로젝트는 열 수 없어요 (상태-40) | the same |
 - **Structure until Phase 70:** Two intent groups — **Ideas** (Scratch) and **Create** (Node, Bit). Scratch is the primary action by position. The surface may show an optional surface-level `Cmd+K` launcher hint; the Scratch row itself carries no per-row shortcut. The Calendar has a surface of its own with Node and Bit alone.
 - **Focus and held keys (from Phase 61):** closed without choosing a row, the surface gives the focus back to the `+` (Phase 60 mi-14), and an `Enter` held on the `+` opens it once (mi-29); the Calendar's `+` does the same.
@@ -2582,6 +2664,13 @@ Surfaces (`DP-FB-01`). Sentences stay in `src/lib/copy/inbox-triage.ts`.
 
 #### Completion and Archive Scratch
 
+**Until Phase 73.** From then the Ideas page has no Archive (user, 2026-11-14 and 2026-12-31): the completion overlay, its complete
+and reopen states, the Archive command with its recovery after a reload, and their copy leave the page and the code. When all
+rows of a Scratch are placed, the Breakdown keeps its ordinary look, a row can be added and the title edited, and nothing
+is announced. An idea that is done with goes to Trash (Trash Scratch). A recovery descriptor that an older tab left in `sessionStorage` is removed
+unread. Everything in this document about the completion overlay, Archive Scratch and `VQ-11` and `VQ-12` ends with this section.
+A choice to keep an idea as done comes with the 아이디어 phase.
+
 Durable eligibility is exactly the approved SCHEMA predicate and is never
 implemented as a vacuous `every()`:
 
@@ -2661,7 +2750,95 @@ AND staged candidate count == 0
   Focus moves from the Archive slot to the destination in the render that
   shows the destination; at no point does it rest on the document body.
 
+### Archive screen (from Phase 73)
+
+Real-use DECISION "Visual stage bundle 8"; mockup DECISION "Archive, R18" and "Archive by theme"; Korean-first DECISION (the reading view, 2026-12-08 and
+2026-12-09). What is in it: SCHEMA [Key Queries](SCHEMA.md#key-queries), Archived projects. Looks: DESIGN_TOKENS [Visual Stage
+Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57), "Parts (Phases 73 and 74)". It holds finished or paused projects as a record; nothing in it goes away by itself. It
+speaks the device's language and stays at the Archive Node's address.
+
+**The first page.** The title 아카이브 with the number of covers, and under it 성공과 실패의 경험을 모두 담아 미래의 자산으로 남겨 두세요, with covers and without. At the right the
+search, 최신순 · 오래된순 · 이름순 (by the day of archiving; by name digits first, then Korean, then English), and 표지 · 목록.
+- **A cover** is one archived project with everything in it: the band with where it was, its drawing in its colour, the day it was archived, its title, how many
+  projects and tasks are in it (what is zero is left out), and a ✓ when everything in it is done (SCHEMA nodes, Completion).
+- **The list** groups by the year of archiving, with large titles; a row starts with the project's icon (user, 2026-11-18; the board draws a square) and has the
+  same facts.
+- A project archived on its own has its cover even when the one above it is archived too, and that one neither shows nor counts it.
+- **Empty:** the drawing and 보관된 프로젝트가 없어요, without a number, search, sort and layout.
+- In a narrower window fewer covers stand in a row; at 1024 the tools stand under the title, and the list drops the number of items first (shown to the user at the stage).
+
+**The chip.** The band shows the project above as its chip: icon and name on the pale ground of its colour. From Home it is "⌂ 홈". The list's row and the reading
+view's cover have the same. On the pointer and on focus a balloon says the whole path, "홈 › 팀 워크숍".
+- When that project is in Trash or in the Archive, the chip has no colour and the icon of Trash or of the Archive, and the balloon a second line: 상위 프로젝트가 휴지통에 있어 홈으로
+  복원돼요 (아카이브-107), 상위 프로젝트도 아카이브에 있어 홈으로 복원돼요 (아카이브-108). When it is deleted for good, "⌂ 홈". When it is in both, Trash is named, here and in the toasts.
+- It is the one place where a project shows the project above it as a chip; elsewhere a chip is for a task ([Bit Detail Popup](#bit-detail-popup-modal--not-a-route)). The
+  part and its balloon are shared with the Calendar, the launcher and the Trash; the first phase that needs the balloon builds it.
+
+**Search** finds the project's title and the titles of the projects, tasks and steps in it. A cover found by something inside names the first match in reading order, "할 일 › 단계", with the found
+word marked. The line over the covers says "'{이름}' · {n}개 중 {n}개" (아카이브-16). Nothing found: 일치하는 결과가 없어요, what the search looks at (아카이브-19) and a button that clears it.
+
+**Opening and the menu.** A click or `Enter` opens the reading view; from a search it scrolls to the match and marks it for a moment. The menu ([Item menus](#item-menus-and-grid-keyboard-from-phase-60)) opens by
+right-click, `…`, the menu keys and a hold. The covers are one Tab stop with the arrow keys; `Delete` and `Backspace` move the project to Trash, with the toast and Undo of [Move to
+Trash](#move-to-trash-and-undo-from-phase-60). A cover has no selected look; the one whose menu is open looks pressed. When a cover goes, the focus is on the next one, else the one before, else the title.
+
+**The reading view** is the project's own address, `/grid/[nodeId]`, also from a bookmark or by a step back. The address of a project inside an archived one is replaced by that of the
+cover that holds it, scrolled to that project. Everything in it is read and nothing changed: no menus, no task window, no drag; to work on it, restore it.
+- **The bar:** ← (아카이브로 돌아가기), the level of each column (홈 · 1층 · 2층 · 3층) over it, 모두 접기 or 모두 펼치기 as one button, 그리드 · 트리, 복원. A line under it shows only while cards lie under it.
+- **At the left** the cover with 보관일, 마감일, 구성 and 진행률 (tasks done of all tasks), and 차례, the list of its projects. They stay in place while the cards scroll; 위에 or 아래에 더 있어요 says
+  that there is more.
+- **그리드:** one column for each level, one card for each project, its projects and then its tasks with their dates, priorities and steps, each beside the row it belongs to, joined by a line. All cards are open at first; a
+  press on a card's head closes it, and the cards inside it move up beside the head. What is closed is not remembered.
+- **트리:** the same as a tree, with the levels on its projects. It is a part that draws from one Node id, so that a live project can use it later.
+- **Width** follows the reading area, not the window: columns of 346px down to 280, then down to 226 with the card's head on two lines, then the area scrolls sideways, with 오른쪽에 or 왼쪽에 더 있어요 when no column is cut in half. In a
+  narrow area 모두 접기 and 그리드 · 트리 are icons with their names in a balloon.
+- `Esc` and ← lead to the Archive, where the search and the place in the list are as they were. The sidebar marks 아카이브; there is no path, and what `+` and the launcher make goes where it goes from the Archive. The tab's title is the project's.
+- When another tab restores the project, the address shows its Grid; when another tab trashes it, the unavailable screen.
+
+**Restore** asks nothing, from the menu or the reading view, and is server-confirmed with a loader. From the reading view it leads to the Archive. Then the toast of [Restore toasts](#restore-toasts-from-phase-73) shows.
+
+**Before the account's items are read** nothing is said to be empty, here and in Trash.
+
+**Remembered by the device:** 표지 or 목록, the sort, and 그리드 or 트리. A search is not.
+
+### Archiving a project, and its Undo (from Phase 73)
+
+One owner for the card's menu, a Favorite's menu, the suggestion below and later the path's menu.
+- The project hides at once ([Write feel](#write-feel) group 2). When the server confirms, the toast reads "'{이름}'을(를) 아카이브로 옮겼어요" (알림-30), or "'{이름}' 외 {n}개를 아카이브로 옮겼어요" (알림-31) with
+  `{n}` counted as for [Move to Trash](#move-to-trash-and-undo-from-phase-60), and has 되돌리기 and the 6-second line timer.
+- **Undo** is `undo_archive_node()` (SCHEMA Hook 11, "The Undo of an archive"); everything else is as the Undo of a Move to Trash: the pending toast, offline, a lost answer, an account that was left, nothing resent. It closes the toast.
+  When the project went to Home because the one above is in Trash, 아카이브-104 says so, without a button. A project above that was archived meanwhile comes back whole with it. Failures: no cell, 휴지통-11, for Home 아카이브-106, without 재시도; in Trash by then, 알림-34, and deleted for good, 휴지통-4, both without 재시도; another, 휴지통-4 with 재시도. On Home because the one above was deleted for good, 휴지통-6 with 홈, without a button.
+- **A refusal** puts the card back: "'{이름}'을(를) 아카이브로 옮기지 못했어요" (알림-33), each with its own title. When another tab has put the project in Trash the card goes, and the toast is 알림-34.
+- When the project on screen, or one above it, is archived, the screen goes one level up ([Favorites](#favorites-from-phase-70)); Undo brings the card back and leaves the screen where it is.
+
+**The suggestion** (user, 2026-11-14 and 2026-12-29). When the last open item in a project is finished on this device, by a task's check or its last step, on any screen, one toast says "'{이름}'을(를) 모두 끝냈어요" (알림-32) with 아카이브로 이동 (메뉴-68), 6 seconds
+with the line timer.
+- It comes when the server has confirmed. It looks at the data and not at the place of the press: a project whose counted items are all complete now and were not before this write (SCHEMA nodes, Completion), on Home too.
+- When several levels are finished at once, only the outermost is named. A project is suggested once on a device, whatever became of the toast; when the outermost was suggested before, none shows.
+- What finishes a project without a completion (its last open task moved, trashed or archived) suggests nothing, nor does another tab's or device's change.
+- The button archives as above, and the toast becomes the one with Undo.
+
+### Restore toasts (from Phase 73)
+
+For both screens; one sentence each, with where it went in bold (user, 2026-12-29). The path is the one it has after the restore. That it took another cell is not told.
+
+| Restored | Toast |
+|---|---|
+| into its project or Home | '{이름}'을(를) **홈 › {이름}**에 복원했어요 (휴지통-6, 아카이브-17) |
+| with trashed projects above it | '{이름}'을(를) 상위 프로젝트와 함께 **홈 › {이름}**에 복원했어요 (휴지통-8); with **아카이브 › {이름}** when that project came back to the Archive |
+| from the Archive to Home, the project above in Trash | 상위 프로젝트가 휴지통에 있어 '{이름}'을(를) **홈**에 복원했어요 (아카이브-104) |
+| from the Archive to Home, the project above in the Archive | 상위 프로젝트도 아카이브에 있어 '{이름}'을(를) **홈**에 복원했어요 (아카이브-105) |
+| from Trash back to the Archive | '{이름}'을(를) **아카이브**에 복원했어요 (휴지통-9) |
+| from Trash into an archived project | '{이름}'을(를) **아카이브 › {이름}**에 복원했어요 (휴지통-127) |
+| an idea | '{이름}'을(를) **아이디어**에 복원했어요 (휴지통-10) |
+
+- **열기** opens the project's Grid, the task's window, the Ideas page with the idea, or in the Archive the reading view. **되돌리기** is `undo_restore()` with what the restore answered (SCHEMA Hook 5, "The Undo of a restore"): the item is back
+  in Trash or in the Archive with its old dates. Pending, offline, a lost answer and an account that was left are as for every Undo; when it fails, 알림-35 with 재시도.
+- **Failures:** no cell, 휴지통-11, on Home from the Archive 아카이브-106, without 재시도; in Trash by another tab, 알림-34, and the row goes; deleted for good by another tab, 휴지통-4 without 재시도; another failure, 휴지통-4 with 재시도.
+- When the answer is lost and the item turns out to be back, or another tab had restored it already, the toast has 열기 alone, since what the restore changed is not known (told to the user, 2026-12-31).
+
 ### Archive View Surface (rendered for `systemRole: 'archive_view'`)
+
+Until Phase 73; from then the [Archive screen](#archive-screen-from-phase-73).
 
 A **portal, not a container** — archived items keep their original `parentId` (from Phase 69 a project whose parent is deleted for good has none, SCHEMA Hook 6); the surface queries all items where `archivedAt` is set (it does not read its own children).
 
@@ -2672,7 +2849,7 @@ A **portal, not a container** — archived items keep their original `parentId` 
 
 ### Direct Archive (context menu)
 
-Any non-system Node or Bit can be archived from its ordinary Grid context menu (no Review Mode required) — sets `archivedAt` with cascade (Hook 10). System Nodes are excluded. **From Phase 60 only a Node:** Archive leaves the Bit menu (mockup DECISION "Archive, R18"); Bits already archived stay as they are until the Archive phase settles them (PROMOTION_MAP §7 N13), and `archive_bit` stays until its contract (PROMOTION_MAP §4). **Completion does not auto-archive**; completed-but-unarchived items remain in place on the grid until the user archives them. **From Phase 69** an item that another tab has already put in Trash is refused: the failure toast shows, and the card leaves with the row that the answer carries (user, 2026-12-26).
+Any non-system Node or Bit can be archived from its ordinary Grid context menu (no Review Mode required) — sets `archivedAt` with cascade (Hook 10). System Nodes are excluded. **From Phase 60 only a Node:** Archive leaves the Bit menu (mockup DECISION "Archive, R18"); Bits already archived on their own are deleted by Phase 72 (user, 2026-12-29; SCHEMA Hook 10), and `archive_bit` stays until its contract (PROMOTION_MAP §4). **Completion does not auto-archive**; completed-but-unarchived items remain in place on the grid until the user archives them. **From Phase 69** an item that another tab has already put in Trash is refused: the failure toast shows, and the card leaves with the row that the answer carries (user, 2026-12-26). **From Phase 73** it has a toast with Undo and the sentences of [Archiving a project](#archiving-a-project-and-its-undo-from-phase-73).
 
 The user-selected Task 169 review amendment excludes this menu/action from
 Inbox/Triage Explorer in every theme. That presentation boundary does not
@@ -3014,7 +3191,7 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
 |---|---|---|
 | 1. Immediate | Position moves (Grid drag, Calendar reschedule, Chunk order), parent-change moves (a drop on a Node, a breadcrumb drop), field edits (title, description, icon, color, deadline, priority), completion toggles, creating Nodes, Bits and Chunks, and from Phase 70 adding, removing and moving a [Favorite](#favorites-from-phase-70) | Shown at once through the pending-write layer; on failure rolled back with a failure toast |
 | 2. Immediate hide | Trash and archive | The target hides at once and comes back on failure; the cascade is not predicted on the client, since descendants are reached only through the target |
-| 3. Server-confirmed | Permanent delete, Empty Trash, restore from Trash or Archive (the Undo of a Move to Trash included, from Phase 60, whose pending state is the toast's "되돌리는 중…"), Bit-to-Node promotion, a step's delete | The control or row that started it shows a loader after `DISPLAY_DELAY_MS` and a busy state; the result appears when the function answers. The loader is the feedback F03 loader (DESIGN_TOKENS §Feedback Status Surfaces, Task 243), one loader app-wide (user, 2026-10-22) |
+| 3. Server-confirmed | Permanent delete, Empty Trash, restore from Trash or Archive (the Undo of a Move to Trash included, from Phase 60, whose pending state is the toast's "되돌리는 중…", and from Phase 73 the Undo of an archive and of a restore), Bit-to-Node promotion, a step's delete | The control or row that started it shows a loader after `DISPLAY_DELAY_MS` and a busy state; the result appears when the function answers. The loader is the feedback F03 loader (DESIGN_TOKENS §Feedback Status Surfaces, Task 243), one loader app-wide (user, 2026-10-22) |
 | 4. Inbox/Triage commands | The SCHEMA atomic commands | Their pending/reconciling UI and reconcile contract, as built (S28) |
 
 - Ordinary writes stay last-write-wins: no expected version (S15).
@@ -3031,7 +3208,9 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   while the request is still open, can show a slow commit as rolled back, so
   the outcome stays unsettled (no toast, no retry) until then (Phase 47 MI-1); only a
   create, and from Phase 65 the edit window, says that its save could not be confirmed
-  ([Toasts](#toasts); user, 2026-12-24).
+  ([Toasts](#toasts); user, 2026-12-24). From Phase 72 every restore, permanent delete and Empty
+  Trash has such a verdict (`WriteOutcomeUnknownError.kept`): a restore by the item's own state, a delete by its
+  row being gone, Empty Trash by nothing being left of what was in Trash at the press.
   The Inbox commands keep their own
   reconcile contract (S16, S26). The backup function's calls keep theirs
   ([Account backup](#account-backup)): a longer timeout, and a status read
@@ -3156,7 +3335,11 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   adds no new notice; the existing success toasts stay (S09, S28). From Phase
   60, (5): the Undo notice of a Move to Trash
   ([Move to Trash and Undo](#move-to-trash-and-undo-from-phase-60)). From Phase
-  61, (6): a create, below.
+  61, (6): a create, below. From Phase 73, (7): the Undo notice of an archive, and the suggestion to
+  archive ([Archiving a project](#archiving-a-project-and-its-undo-from-phase-73)). A restore keeps use (3) with the words and
+  buttons of [Restore toasts](#restore-toasts-from-phase-73).
+- **Two buttons and bold words** (from Phase 73): a toast can have a second button (열기 beside 되돌리기) and a part of its sentence in
+  bold, the place an item went to. Its text wraps up to the toast's width, and both buttons stay whole.
 - **Create toasts** (from Phase 61; real-use DECISION P4-5 and "Visual stage
   bundle 3"), after a create by quick add, the launcher or the create window,
   the Calendar's included:
@@ -3206,7 +3389,8 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   can no longer be done when time runs out), which stops while the toast is
   paused and does not move under reduced motion; a toast that only informs
   has no line timer. Every toast has a close button, one with Undo or Retry
-  included; only "되돌리는 중…" has none (user, 2026-12-22). The stack lies
+  included; only "되돌리는 중…" has none (user, 2026-12-22). The suggestion to archive has the line timer too, since it does
+  not come back (from Phase 73). The stack lies
   above every open window and menu and can be pressed there, and a press on it
   closes none of them; under a blocking full-window screen (the narrow-window
   notice, the restoring screen, the deletion-grace dialog) it is inert. The stack is never
@@ -3258,6 +3442,10 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Rolled-back create | `Couldn't create “{title}”. It was removed.` | same |
 | Rolled-back trash (from Phase 60: Korean and English, under its own key) | 알림-9 | 알림-10 |
 | Rolled-back archive | `Couldn't archive “{title}”. It's back in place.` | same |
+| Rolled-back archive (from Phase 73 in the device language, in place of the row above) | 알림-33; 알림-34 when another tab has trashed it | — (never merged: each names its title) |
+| Archive confirmed, its Undo, the suggestion (from Phase 73) | 알림-30, 31, 32; 아카이브-104, 106, 휴지통-4, 11 | — |
+| Restore from either screen and its Undo (from Phase 73 in the Archive, from Phase 74 in Trash, in place of the kept rows below) | [Restore toasts](#restore-toasts-from-phase-73); 알림-35 | — |
+| Permanent delete and Empty Trash (from Phase 74, in place of the kept rows below) | 휴지통-14, 123; 휴지통-57, 58 | — |
 | Account limit | `Couldn't create “{title}”. This account has reached its limit of {limit} {items}.` | `Couldn't create {count} items. This account has reached its limit.` |
 | Offline write attempt | `You're offline. Changes can't be saved right now.` | `You're offline. {count} changes weren't saved.` |
 | Rolled-back create (from Phase 61, in the device language, under its own key; user, 2026-12-24), and from Phase 67 a title whose project went away while it was typed | 알림-13 | 알림-14 until Phase 67; then — (never merged: each names its title; the same title again renews its toast; user, 2026-12-25) |
@@ -3285,7 +3473,7 @@ writes shows one counted toast (S28); the rolled-back trash is apart from
 Phase 60, since its words are the copy table's. The rows named by number are
 `ko-copy.tsv`'s, as are the Undo toasts' ([Move to Trash and
 Undo](#move-to-trash-and-undo-from-phase-60)); the restore rows above stay the
-Trash screen's own until the Trash phase.
+Trash screen's own until the Trash phase (Phase 74).
 
 **Dialogs and shell** (promotion ②)
 
@@ -3316,9 +3504,9 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Sidebar names (from Phase 70, in the device's language) | 홈 (사이드바-1), 추가 (사이드바-26), 런처 with ⌘K (사이드바-27, 사이드바-6), 아이디어 / Ideas, 캘린더 (사이드바-29), 아카이브 (사이드바-30), 휴지통 (사이드바-2), 테마 (사이드바-28), 계정 (사이드바-3) |
 | Home button until Phase 70 (label and tooltip) | `Home` |
 | Account icon until Phase 70 (accessible name, guest and account alike; no tooltip in the normal state, the connection sentence as tooltip and description while unstable or offline; user, 2026-10-30; from Phase 70 its name shows as every entry's does) | `Account` |
-| Unavailable Grid (inside the Grid shell; stabilization ST18) | Title `Couldn't open this Grid.`; reason `It may have been deleted, moved to Trash or archived, or it may belong to another account.`; button `Go to Home` |
+| Unavailable Grid (inside the Grid shell; stabilization ST18) | Title `Couldn't open this Grid.`; reason `It may have been deleted, moved to Trash or archived, or it may belong to another account.` (from Phase 73 without `or archived`); button `Go to Home` |
 | Sidebar `+` while the unavailable Grid shows, until Phase 70 (wrapper `title`; stabilization ST30) | `Adding restricted on this page` |
-| Tab title | A Node's Grid: `{title} – {app name}`; an unavailable Grid: `{app name}` alone. Inbox, Archive, Calendar (weekly and monthly) and Trash: `Inbox – {app name}`, `Archive – {app name}`, `Calendar – {app name}`, `Trash – {app name}`. L0: `{app name}` alone. `{app name}` is `APP_NAME`: `Grid`. Each page sets its title, so client navigation never leaves a stale one (user, 2026-10-22) |
+| Tab title | A Node's Grid: `{title} – {app name}`; an unavailable Grid: `{app name}` alone. Inbox, Archive, Calendar (weekly and monthly) and Trash: `Inbox – {app name}`, `Archive – {app name}`, `Calendar – {app name}`, `Trash – {app name}`; from Phase 73 the Archive's in the device's language (아카이브), from Phase 74 the Trash's (휴지통); a reading view has its project's title. L0: `{app name}` alone. `{app name}` is `APP_NAME`: `Grid`. Each page sets its title, so client navigation never leaves a stale one (user, 2026-10-22) |
 
 **Connection** (tooltip, and the polite announcement on entering the state)
 
@@ -3539,7 +3727,7 @@ is authoritative when a state might be mistaken for domain storage.
 | App session (account) | `src/lib/db/snapshot-store.ts`: the account snapshot base and its in-memory pending writes (Decision 19); the Supabase session; `src/lib/db/connection-monitor.ts`: the connection state; the session-expired marker in `localStorage` ([Session expiry](#session-expiry)); the sign-in-started marker in this tab's `sessionStorage` ([Account icon and modal](#account-icon-and-modal-sidebar-not-a-route)) | Snapshot and pending writes are dropped on reload and sign-out; the session persists in the browser through supabase-js; the session-expired marker lasts until the visitor chooses an action, the sign-in-started marker until the tab returns from the provider. Never persisted as domain data |
 | App session (survives same-session Inbox route leave/re-entry, not reload) | `src/stores/triage-store.ts`: last active selected Scratch, Pool expanded/collapsed and per-Scratch manual-reopen exception, Pool query/result/scroll context, Explorer hierarchy path/open columns and column scroll; from Phase 61 the request to open one idea, which waits for the navigation to the Ideas page (보기, a launcher result) | Validate against current data on re-entry; full reload/new session applies the fallback below. A user change (sign-out, expiry, another account in this or another tab) resets all of it, so the new account enters through the saved-Scratch or first-Scratch fallback, not the external-removal hold (Phase 50 mi-1, Task 235). The idea request ends when the page takes it, when any other page is opened first, or when its idea is no longer live |
 | Mounted Inbox page session | Add/Edit base snapshots and drafts; one pending intent; deleting/pending/reconciling presentation and operation IDs; Explorer active/interrupted search, result scroll and reveal; placement/type/Result Title state; remote-arrival counts; external-removal transition; Scratch Trash dialog, pending/result state and this page's own-Trash marker; the new-capture selection request and its one-shot Pool reveal, with whether it takes the focus; completion overlay/Cancel/reopen presentation; proposed `use-triage-newly-placed.ts` markers/pinning/Undo/dependencies. The items shared across component trees or Inbox instances (Explorer remote presentation, the external-removal transition, own-Trash markers, the new-capture request and reveal, and the workspace-mounted flag) are held non-persisted in `src/stores/triage-store.ts` | Scratch changes preserve only the states explicitly named in the behavior sections. Inbox route exit clears Explorer search/reveal and Newly Placed/Undo; reload clears all except the Archive recovery identity below |
-| Forced-reload recovery identity | SCHEMA `PendingOperationRecovery` in current-tab `sessionStorage`, owned by the Archive operation coordinator | Archive only; written before dispatch, validated on read, cleared after terminal reconcile; no payload, draft, UI cache, mutation queue, or other workflow kind |
+| Forced-reload recovery identity | SCHEMA `PendingOperationRecovery` in current-tab `sessionStorage`, owned by the Archive operation coordinator | Until Phase 73, which removes the Archive from the Ideas page. Archive only; written before dispatch, validated on read, cleared after terminal reconcile; no payload, draft, UI cache, mutation queue, or other workflow kind |
 | Device-local Inbox preference | Proposed `src/stores/triage-preferences-store.ts`, persisted and validated: Pool created-at sort and Breakdown created-at sort, and from Phase 50 the last selected Scratch id (feedback F27) | Survives route/reload/session; sorts default independently to DESC when missing/invalid; a saved Scratch id that no longer resolves to an active Scratch of this account (deleted, archived, another account) falls back as below; never enters content records or remote data |
 
 Within Inbox/Triage work state, **only Pool sort, Breakdown sort and, from
@@ -3557,7 +3745,7 @@ Full reload/new app session has one deterministic reset contract:
 5. restore no completion open/Cancel presentation and no unconfirmed placement;
 6. restore no Newly Placed marker, pinning, dependency projection, or Undo; and
 7. before the initial Inbox projection, reconcile only a valid pending Archive
-   descriptor when one exists.
+   descriptor when one exists (until Phase 73).
 
 Dark/light, color-theme, or future locale presentation changes are not reset
 events. They preserve selected Scratch, Pool/search, drafts/base snapshots,
@@ -3801,6 +3989,11 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/bit-window-focus.ts` *(Phase 60)* | The one-shot wish that a Bit's window takes the focus: in its title, from the menu's Edit (Task 287), or on the window, from `Enter` on the card (Task 288) |
 | `src/components/grid/cell-menu.tsx`, `src/stores/cell-menu-store.ts`, `src/lib/touch-hold.ts` *(Phase 60)* | The empty cell's menu, one by pointer and one by key for the whole Grid (one for each cell drew the Grid 40 % slower), and the create it starts; the cell whose menu is open; the long press that opens it (Task 289), a sidebar built-in entry's too |
 | `src/hooks/use-opening.ts` *(Phase 60)* | Whether an answer still belongs to the dialog that asked, so a late one leaves the dialog shown by then alone (Task 289) |
+| `src/lib/utils/archive-contents.ts`, `src/lib/utils/item-place.ts`, `src/lib/utils/find-text.ts` *(Phase 73)* | Covers, contents, counts, order and search of the Archive; where an item stands ("홈 › …", "아카이브 › …", "아이디어") and what is with the project above it; a found word in a title. Pure, used by both screens |
+| `src/hooks/use-move-to-archive.ts`, `src/hooks/use-restore.ts` *(Phase 73)* | The one owner of an archive with its Undo, and of a restore with its toast and Undo; plain functions behind the hooks, so Undo works from any page |
+| `src/hooks/use-archive-suggestion.ts`, `src/lib/archive-suggested-mark.ts` *(Phase 73)* | The suggestion to archive, and the device's list of the projects it was shown for |
+| `src/components/archive/` *(Phase 73)* | The first page, covers, list, the reading view and the tree; the older files go |
+| `src/lib/utils/trash-contents.ts`, `src/hooks/use-trash.ts` *(Phase 74)* | The list, the trees, the counts and the search of Trash |
 | `src/components/trash/trash-confirm.tsx`, `src/lib/copy/trash.ts` *(Phase 60)* | The confirmations of Delete permanently and Empty trash, and their copy (Task 290) |
 | `src/hooks/use-menu-key.ts` *(Phase 60)* | The keys that open an item's menu, and whether the last press was a pointer's; shared by the Grid and the sidebar's built-in entries (Task 290) |
 | `src/hooks/use-grid-roving-focus.ts`, `src/lib/utils/grid-roving.ts`, `src/stores/grid-focus-store.ts` *(Phase 60)* | The Grid as one Tab stop: its keys and where the focus goes; the pure step over the cells; the cell remembered per page (Task 288) |
@@ -3887,7 +4080,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/triage/grid-explorer-search-results.tsx` *(proposed; absent today)* | Dedicated Explorer search-mode result body; presentation only, with no reuse of the global search |
 | `src/hooks/use-triage-placement.ts` *(proposed; absent today)* | `Q-NAME-03` placement state machine: direct type, staged Result Title, target confirmation, pending/reconcile/failure, navigation locks, and atomic command dispatch |
 | `src/hooks/use-triage-newly-placed.ts` *(proposed; absent today)* | Mounted-page actual-card marker/pinning, operation provenance, dependency-aware Undo availability, and deterministic restoration projection |
-| `src/hooks/use-archive-scratch.ts` | Present: direct `archiveBit` call. Proposed: Archive operation coordinator for page-local blocker recheck, fail-closed `PendingOperationRecovery` descriptor storage, atomic command dispatch, reload reconciliation, and terminal focus/selection handoff |
+| `src/hooks/use-archive-scratch.ts` | Until Phase 73. Present: direct `archiveBit` call. Proposed: Archive operation coordinator for page-local blocker recheck, fail-closed `PendingOperationRecovery` descriptor storage, atomic command dispatch, reload reconciliation, and terminal focus/selection handoff |
 | `src/components/triage/triage-workspace.tsx` | Current four-area/DnD composition. Proposed coordinator for owners and interruption locks only; never candidate or repository persistence |
 | `src/components/triage/hierarchy-explorer.tsx` | Current component-local path/active-column search. Proposed coordinator for shared path/columns, dedicated search mode, reveal, scroll anchoring, target columns, and actual-card projection |
 | `components.json` | shadcn/ui configuration — component output path, Tailwind CSS variables, icon library |
