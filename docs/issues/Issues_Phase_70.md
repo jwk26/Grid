@@ -176,8 +176,8 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 ## Task 325 — The marks of the rail, and backup from the account window
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 325 acceptance. The prepared window: http://localhost:3000/ at 1920×960, seeded, signed in as the fixture's account, the State switch open with Network "Unstable" and Backup "red" pressed; the sheet http://127.0.0.1:8325/acct/ (from the scratch folder). The hold file is taken for it. After acceptance: close mi-4, defer mi-7 and mi-8 as decided, `[x]`, let go of the hold file
+- Status: Awaiting User Decision
+- Next: the user's choice for the account's marks (가, 나, 다) and the account's window (A now, or B in its phase), at http://127.0.0.1:8325/acct2/ (from the scratch folder); recommended 가 and A. Then plan, SPEC and DESIGN_TOKENS, build, review, acceptance
 - Open: mi-4, mi-7, mi-8
 
 ### Log
@@ -211,6 +211,8 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 - Review (stage 2): 1 to fix now, medium (the reason of a restore, already read, opened the window again on every rail drawn anew) → fixed, with a test. Notes: no test of a scheduled run that ends in the open window, old words in comments and SPEC (low) → fixed; the lost failure of a deletion → mi-8; left, low, probably older: "After a restore that fails quickly, the focus is on nothing in the reopened backup window" (answers within 0.2s).
 - mi-8 [Open] (low to medium, older): a deletion of the account that fails after a change between the Grid, the Calendar and Trash is told to nobody, and the new rail offers `Delete account` while the first request still runs — cause: the request lives in the account window, which goes with its rail — fix: keep it outside the window and tell its failure by a toast when the window has gone; proposed for the account phase (map 11).
 - Review (Finish): nothing to fix now. Notes, all low: a test for the clearing of a told reason, one for the count's one look and the bulb, the marked names in SPEC, a word in SCHEMA → fixed; the rest in the Checkpoint.
+- The user's look at stage 2 (2026-12-31): good but for two points, nothing decided. (1) A dot does not tell that it is the backup, and connection, sign-in and backup stand apart; one combined sign is wanted, as Apple's status icon of the iPhone Duo. (2) The account's window lists its parts without an order.
+- Question: which sign, and how much of the window now? Recommended: 가, a ring around the person (dashed for a guest) with one badge whose drawing names the matter, the more urgent one alone when two meet (offline, failed backup, unstable, old backup), and a balloon that lists all in words; trade-off: the second matter shows in the balloon alone. And A, today's window put in order (name and × on top, Backup as a row with its state, Delete account and Sign out below), its content to go into the board's new window in the account phase.
 
 ### Checkpoint
 - Changed: `count.tsx`, `signal.tsx`, `forced-rail-marks.ts` (new); the rail and its entries; `account-button.tsx` with both windows, `account-modal.tsx`, `backup-dialog.tsx`; `useClosesWithPage()`; `backup-button.tsx`, its motion and the guest's dialog are gone; the State switch, `/dev/parts/sidebar?rail=`, 16 scenes; copy, SPEC, SCHEMA, DESIGN_TOKENS, the plan and the real-use DECISION.
