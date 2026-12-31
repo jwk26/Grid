@@ -591,6 +591,8 @@ and pen devices (Phase 60 mi-41; user, 2026-12-23), as are quick add and the
 launcher, with a real Hangul keyboard, a screen reader, Firefox and Safari
 (Phase 61 mi-12, mi-13). The theme window's previews are pictures of the app, so
 they are taken again then, in both languages, for every theme (Phase 70).
+Which repository and documents stay public is discussed with the user then
+(topic `2026-12-19-repository-visibility`; user, 2026-12-31).
 
 ## 4. DB work windows
 
