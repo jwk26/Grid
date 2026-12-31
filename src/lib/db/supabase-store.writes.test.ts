@@ -9,6 +9,7 @@ import {
 } from "@/lib/db/supabase-store";
 import {
   DeadlineConflictError,
+  WriteOfflineError,
   WriteOutcomeUnknownError,
   WriteRejectedError,
 } from "@/lib/db/write-errors";
@@ -446,6 +447,121 @@ describe("restore: an unknown outcome says whether the item came back", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(((await settled) as WriteOutcomeUnknownError).kept).toBe(kept);
     expect(t.rpc.mock.calls.map(([name, args]) => [name, args])).toEqual([["undo_trash_node", { p_id: NODE, p_deleted_at: 5 }]]);
+  });
+
+  // Task 335: what a restore answers for its Undo, and the Undo itself.
+  const TOP = "00000000-0000-4000-8000-000000000009";
+  const entry = (id: string, parent_id: string | null, times: object = {}) => ({ id, parent_id, x: 3, y: 4, deleted_at: 5, archived_at: null, ...times });
+  const undoOfNode = { state: "trash", id: NODE, nodes: [entry(NODE, null)], bits: [entry(BIT, NODE)], later: "a key of a later server" };
+  const undoOfBit = { state: "trash", id: BIT, nodes: [entry(NODE, null)], bits: [entry(BIT, NODE)] };
+  const undoOfArchive = { state: "archive", id: TOP, nodes: [entry(TOP, NODE, { deleted_at: null, archived_at: 7 })], bits: [] };
+
+  it("each restore resolves to the undo value as it came, or to null, and tells a way to Home", async () => {
+    const at = (parentId: string | null) => ({ nodes: { upserted: [nodeToRow({ ...baseEntities.node, id: TOP, parentId }, USER)], deleted: [] } });
+    const cases = [
+      ["restoreNode", applied({}, { id: NODE, undo: undoOfNode }), { undo: undoOfNode, wentHome: false }],
+      ["restoreBit", applied({}, { id: BIT, undo: undoOfBit }), { undo: undoOfBit, wentHome: false }],
+      ["restoreNode", applied({}, { id: NODE }), { undo: null, wentHome: false }],
+      ["restoreNode", applied({}, { id: NODE, undo: { state: "trash" } }), { undo: null, wentHome: false }],
+      ["unarchiveNode", applied(at(null), { id: NODE, undo: undoOfArchive }), { undo: undoOfArchive, wentHome: true }],
+      ["unarchiveNode", applied(at(NODE), { id: NODE, undo: undoOfArchive }), { undo: undoOfArchive, wentHome: false }],
+      ["unarchiveNode", applied(at(null), { id: NODE, undo: { ...undoOfArchive, nodes: [entry(TOP, null, { archived_at: 7 })] } }),
+        { undo: { ...undoOfArchive, nodes: [entry(TOP, null, { archived_at: 7 })] }, wentHome: false }],
+      ["unarchiveNode", applied({}, null), { undo: null, wentHome: false }],
+    ] as const;
+    for (const [method, answer, result] of cases) {
+      const t = setup(() => ok(answer));
+      await t.snapshot.load();
+      await expect(t.store[method](NODE), JSON.stringify(answer.result)).resolves.toEqual(result);
+    }
+  });
+
+  it("the Undo of a restore is one call with the value as it came; one without its item's entry is not sent", async () => {
+    const t = setup(() => ok(applied()));
+    await t.snapshot.load();
+    await expect(t.store.undoRestore(undoOfNode as never)).resolves.toBeUndefined();
+    expect(t.rpc.mock.calls.map(([name, args]) => [name, args])).toEqual([["undo_restore", { p_undo: undoOfNode }]]);
+    await expect(t.store.undoRestore({ ...undoOfNode, nodes: [] } as never)).rejects.toThrow();
+    await expect(t.store.undoRestore({ ...undoOfBit, state: "archive" } as never)).rejects.toThrow();
+    expect(t.rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("the Undo of a restore, refused: the rule's code, and nobody was told", async () => {
+    for (const code of ["invalid_input", "invalid_target"]) {
+      const t = setup(() => ok(rejected(code)));
+      await t.snapshot.load();
+      const error = await t.store.undoRestore(undoOfNode as never).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(WriteRejectedError);
+      expect((error as WriteRejectedError).rejection.code).toBe(code);
+      expect(isReportedFailure(error)).toBe(false);
+    }
+    const gone = setup(() => ok(rejected("not_found")));
+    await gone.snapshot.load();
+    await expect(gone.store.undoRestore(undoOfBit as never)).rejects.toThrow(`Bit not found: ${BIT}`);
+  });
+
+  it.each([
+    ["Node", undoOfNode, "nodes", { deletedAt: 5 }, true],
+    ["Node still live", undoOfNode, "nodes", {}, false],
+    ["Node sent to Trash again", undoOfNode, "nodes", { deletedAt: 9 }, false],
+    ["Node gone", undoOfNode, "nodes", null, false],
+    ["Bit", undoOfBit, "bits", { deletedAt: 5 }, true],
+    ["Bit still live, its Node in Trash at that time", undoOfBit, "bits", {}, false],
+    ["Node of the Archive", undoOfArchive, "nodes", { archivedAt: 7 }, true],
+    ["Node of the Archive, archived again", undoOfArchive, "nodes", { archivedAt: 8 }, false],
+    ["Node of the Archive, in Trash at that time", undoOfArchive, "nodes", { deletedAt: 7 }, false],
+  ] as const)("the Undo of a restore after a lost answer, %s: judged by the former time", async (_name, undo, table, now, kept) => {
+    const t = setup(() => NO_ANSWER);
+    await t.snapshot.load();
+    const node = { ...baseEntities.node, id: undo.id };
+    const bit = { ...baseEntities.bit, id: undo.id, parentId: NODE };
+    t.fetchSnapshot.mockImplementation(async () => ({
+      nodes: [...(table === "bits" ? [nodeToRow({ ...baseEntities.node, id: NODE, deletedAt: 5 }, USER)] : now ? [nodeToRow({ ...node, ...now }, USER)] : [])],
+      bits: table === "bits" && now ? [bitToRow({ ...bit, ...now } as never, USER)] : [],
+      chunks: [], scratch_breakdowns: [], staged_candidates: [],
+    }) as never);
+    const settled = t.store.undoRestore(undo as never).then(() => null, (e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(0);
+    const error = await settled;
+    expect(error).toBeInstanceOf(WriteOutcomeUnknownError);
+    expect((error as WriteOutcomeUnknownError).kept).toBe(kept);
+    expect(t.rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("the Undo of a restore whose refetch failed is not known, and it waits for the item's other writes", async () => {
+    let answer!: (result: RpcResult) => void;
+    const t = setup((name) => (name === "update_node" ? new Promise<RpcResult>((resolve) => (answer = resolve)) : NO_ANSWER));
+    await t.snapshot.load();
+    const edit = t.store.updateNode(NODE, { title: "x" }).catch(() => undefined);
+    const settled = t.store.undoRestore(undoOfNode as never).then(() => null, (e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(t.rpc.mock.calls.map(([name]) => name)).toEqual(["update_node"]);
+    t.fetchSnapshot.mockRejectedValue(new Error("offline"));
+    answer(ok(applied({ nodes: { upserted: [nodeToRow({ ...baseEntities.node, id: NODE, title: "x" }, USER)], deleted: [] } })));
+    await edit;
+    await vi.advanceTimersByTimeAsync(0);
+    expect(t.rpc.mock.calls.map(([name]) => name)).toEqual(["update_node", "undo_restore"]);
+    expect(((await settled) as WriteOutcomeUnknownError).kept).toBeNull();
+  });
+
+  it("the Undo of a restore is not sent while offline, and an answer after the account was left is told to nobody", async () => {
+    const reportOffline = vi.fn();
+    const off = setup(() => ok(applied()));
+    const store = createSupabaseStore(off.snapshot, () => ({ rpc: off.rpc }) as unknown as GriddoSupabaseClient, { isOffline: () => true, reportOffline });
+    const offline = await store.undoRestore(undoOfNode as never).catch((e: unknown) => e);
+    expect(offline).toBeInstanceOf(WriteOfflineError);
+    expect(reportOffline).toHaveBeenCalledTimes(1);
+    expect(off.rpc).not.toHaveBeenCalled();
+
+    let answer!: (result: RpcResult) => void;
+    const t = setup(() => new Promise<RpcResult>((resolve) => (answer = resolve)));
+    await t.snapshot.load();
+    const settled = t.store.undoRestore(undoOfNode as never).then(() => null, (e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(0);
+    t.snapshot.reset();
+    answer(ok(rejected("not_found")));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(isReportedFailure(await settled)).toBe(true);
   });
 
   it.each(["node", "bit"] as const)("a %s whose refetch failed is not known", async (kind) => {

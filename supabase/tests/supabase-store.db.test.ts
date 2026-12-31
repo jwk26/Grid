@@ -5,6 +5,8 @@ import { fetchSnapshotValue } from "@/lib/db/supabase-calls";
 import type { GriddoSupabaseClient } from "@/lib/db/supabase-client";
 import { WRITE_FUNCTION, createSupabaseStore } from "@/lib/db/supabase-store";
 import { DeadlineConflictError, WriteRejectedError } from "@/lib/db/write-errors";
+import { connect } from "./helpers/db";
+import { pass } from "./helpers/lifecycle";
 import { createTestUser, signedInClient } from "./helpers/users";
 
 // The ordinary writes of the Supabase store against the real functions on local Supabase (Task 227
@@ -20,10 +22,12 @@ let client: GriddoSupabaseClient;
 let otherTab: GriddoSupabaseClient;
 let snapshot: SnapshotStore;
 let store: ReturnType<typeof createSupabaseStore>;
+let userId: string;
 const calls: string[] = [];
 
 beforeAll(async () => {
   const user = await createTestUser("store");
+  userId = user.id;
   otherTab = (await signedInClient(user)) as unknown as GriddoSupabaseClient;
   const raw = await signedInClient(user);
   const original = raw.rpc.bind(raw);
@@ -322,6 +326,71 @@ describe("Supabase store: ordinary writes", () => {
     expect((await store.getBit(task.id))?.deletedAt).toBe(movedAt);
     await oneCall("undoTrashNode", () => store.undoTrashNode(outer.id, movedAt));
     expect((await store.getBit(task.id))?.deletedAt).toBeNull();
+  });
+
+  // Task 335, its observable acceptance: `home` is 집안일, `move` 이사 inside it, `quote` 이사 업체 비교.
+  describe("the Undo of a restore is one call and gives the days back", () => {
+    const later = async (ms: number) => {
+      const db = await connect();
+      try {
+        await pass(db, userId, ms);
+      } finally {
+        await db.end();
+      }
+      expect(await snapshot.refetch()).toBe("applied");
+    };
+    const grown = async (x: number) => {
+      const home = await store.createNode(nodeData(x, { y: 6 }));
+      const dishes = await store.createBit(bitData(home.id, 1));
+      const move = await store.createNode(nodeData(2, { parentId: home.id, level: 1 }));
+      const quote = await store.createBit(bitData(move.id, 3));
+      return { home: home.id, dishes: dishes.id, move: move.id, quote: quote.id };
+    };
+
+    it("이사 with 2 days left in Trash has 2 days left again", async () => {
+      const i = await grown(1);
+      await store.softDeleteNode(i.move);
+      await later(28 * DAY);
+      const at = (await store.getNode(i.move))!.deletedAt;
+      const { undo, wentHome } = await oneCall("restoreNode", () => store.restoreNode(i.move));
+      expect(wentHome).toBe(false);
+      expect((await store.getNode(i.move))!.deletedAt).toBeNull();
+      await oneCall("undoRestore", () => store.undoRestore(undo!));
+      expect((await store.getNode(i.move))!.deletedAt).toBe(at);
+      expect((await store.getBit(i.quote))!.deletedAt).toBe(at);
+      // Another tab restored it first: nothing written, so nothing to undo.
+      expect((await otherTab.rpc("restore_node", { p_id: i.move })).error).toBeNull();
+      await expect(store.restoreNode(i.move)).resolves.toEqual({ undo: null, wentHome: false });
+      expect(await snapshot.refetch()).toBe("applied");
+    });
+
+    it("이사 업체 비교 goes back with both projects, and a later restore of 집안일 brings everything", async () => {
+      const i = await grown(2);
+      await store.softDeleteNode(i.home);
+      await later(5 * DAY);
+      const { undo } = await oneCall("restoreBit", () => store.restoreBit(i.quote));
+      expect((await store.getNode(i.home))!.deletedAt).toBeNull();
+      await oneCall("undoRestore", () => store.undoRestore(undo!));
+      for (const id of [i.home, i.move]) expect((await store.getNode(id))!.deletedAt).not.toBeNull();
+      await oneCall("restoreNode", () => store.restoreNode(i.home));
+      for (const id of [i.home, i.move]) expect((await store.getNode(id))!.deletedAt).toBeNull();
+      for (const id of [i.dishes, i.quote]) expect((await store.getBit(id))!.deletedAt).toBeNull();
+    });
+
+    it("이사, archived long ago and restored to Home, has its day and its place under 집안일 again", async () => {
+      const i = await grown(3);
+      await store.archiveNode(i.move);
+      await later(900 * DAY);
+      const before = await store.getNode(i.move);
+      await store.softDeleteNode(i.home);
+      const { undo, wentHome } = await oneCall("unarchiveNode", () => store.unarchiveNode(i.move));
+      expect(wentHome).toBe(true);
+      expect(await store.getNode(i.move)).toMatchObject({ parentId: null, level: 0 });
+      await oneCall("undoRestore", () => store.undoRestore(undo!));
+      const { parentId, level, x, y, archivedAt } = before!;
+      expect(await store.getNode(i.move)).toMatchObject({ parentId, level, x, y, archivedAt, deletedAt: null });
+      expect(parentId).toBe(i.home);
+    });
   });
 
   it("promotes a Bit into a Node with one call", async () => {

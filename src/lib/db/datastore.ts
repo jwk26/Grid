@@ -20,6 +20,33 @@ import type {
   UnknownRepositoryOperationOutcome,
 } from "@/lib/db/schema";
 
+type RestoreUndoEntry<Parent> = Readonly<{
+  id: string;
+  parent_id: Parent;
+  x: number;
+  y: number;
+  deleted_at: number | null;
+  archived_at: number | null;
+}>;
+
+/**
+ * How everything that a restore brought back stood before it, for `undoRestore()` (SCHEMA Hook 5, "The Undo of a
+ * restore"). `id` is the item, from the Archive the topmost Node that came back. Handed back as it came and
+ * never stored.
+ */
+export type RestoreUndo = Readonly<{
+  state: "trash" | "archive";
+  id: string;
+  nodes: readonly RestoreUndoEntry<string | null>[];
+  bits: readonly RestoreUndoEntry<string>[];
+}>;
+
+/**
+ * What a restore did. `undo` is null when it wrote nothing: another tab had restored the item already.
+ * `wentHome`: it came out of the Archive to Home, since the Node above it is in the Archive or in Trash.
+ */
+export type RestoreResult = Readonly<{ undo: RestoreUndo | null; wentHome: boolean }>;
+
 export type AddBreakdownCommand = RepositoryOperationCommand<{
   breakdownId: string;
   scratchBitId: string;
@@ -306,7 +333,7 @@ export interface DataStore {
   createNode(data: CreateNode, options?: CreateItemOption): Promise<Node>;
   updateNode(id: string, data: UpdateNode, options?: UpdateNodeOption): Promise<void>;
   softDeleteNode(id: string): Promise<void>;
-  restoreNode(id: string): Promise<void>;
+  restoreNode(id: string): Promise<RestoreResult>;
   /**
    * The Undo of a move to Trash, which gave the Node this `deletedAt`: brings back what is left of that move,
    * or nothing, also when something inside has brought the Node back already (SCHEMA Hook 5).
@@ -328,13 +355,18 @@ export interface DataStore {
   createBit(data: CreateBit, options?: CreateItemOption): Promise<Bit>;
   updateBit(id: string, data: UpdateBit, options?: ExtendParentOption & ReportOption & PullOption<PullInBit>): Promise<void>;
   softDeleteBit(id: string): Promise<void>;
-  restoreBit(id: string): Promise<void>;
+  restoreBit(id: string): Promise<RestoreResult>;
   hardDeleteBit(id: string): Promise<AggregateHardDeleteResult>;
 
   // --- Lifecycle ---
   archiveNode(id: string): Promise<void>;
   archiveBit(id: string): Promise<void>;
-  unarchiveNode(id: string): Promise<void>;
+  unarchiveNode(id: string): Promise<RestoreResult>;
+  /**
+   * The Undo of a restore, with the value that the restore answered: the item is back in Trash or in the
+   * Archive with its former times, or nothing is written when it was changed since (SCHEMA Hook 5).
+   */
+  undoRestore(undo: RestoreUndo): Promise<void>;
   unarchiveBit(id: string): Promise<void>;
 
   // --- Favorites (Phase 56; no component or hook calls it until the sidebar phase) ---

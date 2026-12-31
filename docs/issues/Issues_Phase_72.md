@@ -33,7 +33,7 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: stage 1, the migration and its tests
+- Next: `expert` review of stages 1 and 2 together, its fixes, then Finish
 - Open: none
 
 ### Log
@@ -53,3 +53,9 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
   - Learnings: Testing (Vitest), Supabase / Postgres.
 - Decision: go-ahead on the work plan, the word for SCHEMA Hook 5 and the point "by the letter" included, before the review was in; its technical findings go into the plan without asking, one that changes a requirement or what the user sees stops the task (user, 2027-01-01).
 - Review (`expert`, work plan): four Fix now and six notes, all taken into the plan above: a task whose project has no entry was not put back; the way back to the former project is for the Archive only; the second walk to Trash reached too far; the made-up trees had no move and would have failed on today's code. Its model of 250,000 trees with steps more than 5 seconds apart found nothing hidden or stuck. Still open by its words: "One state stays undecidable: a project without an entry, unarchived and archived again meanwhile, that holds an older archived entry."
+- Night (2027-01-01): the conditions held at 02:31 (Task 327 implemented, its tree clean); it changed no file of this task, so the plan stayed as it was.
+- Stage 1 built. All 89 cases of the new suite failed on the old functions. Of 71 defects put into the SQL one at a time, 68 are caught; the other three change no result. Six were caught, or caught without the made-up trees, only after a case was added or turned: a project without an entry in one that goes back, a system Node as the former parent, another idea's candidate, the column of a project above, and two of the locks.
+- The made-up trees are 500 now (80 seconds) and the same in every run, since two items never share a title any more; three other seeds agreed once. "At once: the account as it was" holds for every account that kept the shared rules before the restore; in one that broke them (steps within 5 seconds) a project above can stay, since what stands in the Archive in it counts as left in it.
+- At account size (500 projects, 2,500 tasks in one tree; medians): the restores take as long as before (0.9 to 1.5 seconds), their Undo 0.3 seconds from Trash and 1.4 to the Archive. The first form of the locks took up to 4.7, since a list was worked out again for every row (LEARNINGS, Phase 71 mi-3).
+- Races, both orders, and the test that holds each pair: `undo-restore-races.db.test.ts`: against a trash, a restore of the item and of a task beside it, the same Undo twice, an archive, an unarchive, `hard_delete_node()`, Empty Trash, the cleanup, a create in the item and beside it, a move of the item and one into the project above, `set_favorite()` of the project above and of another, a Stage of the idea, `restore_account()` for both states; what `internal.lock_undo()` holds, and lets go.
+- Stage 2 built: `RestoreResult` and `RestoreUndo` in `datastore.ts`; the acceptance's three examples pass on the real store in `supabase-store.db.test.ts`.

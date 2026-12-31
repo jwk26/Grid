@@ -89,7 +89,7 @@ describe("injectable method table", () => {
       expect(names.has(name), name).toBe(true);
     }
     expect(names.size).toBe(23);
-    expect(WRITE_METHODS).toHaveLength(21);
+    expect(WRITE_METHODS).toHaveLength(22);
     // Every ordinary write and Change staged type, and nothing else, is injected at the client.
     expect(new Set(CLIENT_METHODS)).toEqual(new Set([...WRITE_METHODS, "changeStagedType"]));
   });

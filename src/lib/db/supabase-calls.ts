@@ -1,4 +1,5 @@
-import type { Database } from "@/lib/db/database.types";
+import type { Database, Json } from "@/lib/db/database.types";
+import type { RestoreUndo } from "@/lib/db/datastore";
 import {
   nodePatchToRow,
   type BitCreateRow,
@@ -170,6 +171,10 @@ export const callById = (client: GriddoSupabaseClient, name: IdFunction, id: str
 
 export const callUndoTrashNode = (client: GriddoSupabaseClient, id: string, deletedAt: number) =>
   callWrite(client, "undo_trash_node", { p_id: id, p_deleted_at: deletedAt } satisfies Args<"undo_trash_node">);
+
+export const callUndoRestore = (client: GriddoSupabaseClient, undo: RestoreUndo) =>
+  // The generated type of a jsonb argument knows no readonly list.
+  callWrite(client, "undo_restore", { p_undo: undo as unknown as Json } satisfies Args<"undo_restore">);
 
 export const callEmptyTrash = (client: GriddoSupabaseClient) => callWrite(client, "empty_trash", {});
 

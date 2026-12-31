@@ -8,6 +8,7 @@ import {
   deleteBreakdownCommandSchema,
   directPlacementCommandSchema,
   directPlacementUndoCommandSchema,
+  restoreUndoSchema,
   saveBreakdownCommandSchema,
   saveScratchTitleCommandSchema,
   stageCandidateCommandSchema,
@@ -32,6 +33,8 @@ import type {
   LiveObservable,
   PlacementResult,
   PlacementUndoResult,
+  RestoreResult,
+  RestoreUndo,
   SaveBreakdownCommand,
   SaveBreakdownResult,
   SaveScratchTitleCommand,
@@ -96,6 +99,7 @@ import {
   callCreateNode,
   callDeleteChunk,
   callEmptyTrash,
+  callUndoRestore,
   callUndoTrashNode,
   callEnsureAccount,
   callReorderChunks,
@@ -150,6 +154,7 @@ type OrdinaryWriteKey =
   | "softDeleteNode"
   | "restoreNode"
   | "undoTrashNode"
+  | "undoRestore"
   | "hardDeleteNode"
   | "cleanupExpiredTrash"
   | "emptyTrash"
@@ -222,6 +227,7 @@ export const WRITE_FUNCTION: Record<OrdinaryWriteKey | CommandWriteKey, string> 
   softDeleteNode: "soft_delete_node",
   restoreNode: "restore_node",
   undoTrashNode: "undo_trash_node",
+  undoRestore: "undo_restore",
   hardDeleteNode: "hard_delete_node",
   cleanupExpiredTrash: "cleanup_expired_trash",
   emptyTrash: "empty_trash",
@@ -637,6 +643,17 @@ export function createSupabaseStore(
   const restored = (table: "nodes" | "bits", id: string) => (current: AccountView): boolean =>
     current[table].get(id)?.deletedAt === null;
 
+  // What a restore answered. The answer of a call that wrote nothing has no `undo`.
+  const restoreResult = (envelope: Envelope): RestoreResult => {
+    const undo = (envelope.result as { undo?: unknown } | null)?.undo;
+    if (!restoreUndoSchema.safeParse(undo).success) return { undo: null, wentHome: false };
+    const { state, id, nodes: before } = undo as RestoreUndo;
+    const now = envelope.changes.nodes?.upserted.find((row) => row.id === id);
+    const wentHome =
+      state === "archive" && now?.parent_id === null && before.some((entry) => entry.id === id && entry.parent_id !== null);
+    return { undo: undo as RestoreUndo, wentHome };
+  };
+
   // Sends one call and returns its envelope when it was applied. A rejection, an error or an
   // unknown outcome throws; an unknown outcome is never resent, the snapshot store refetches
   // (S16). With `effects` the write shows at once through the pending layer (groups 1 and 2 of
@@ -821,8 +838,25 @@ export function createSupabaseStore(
         failureOf("trash", "nodes", id),
       );
     },
-    restoreNode: async (id) => {
-      await send(`nodes:${id}`, (c) => callById(c, "restore_node", id), nodeAbout(id), [], null, restored("nodes", id));
+    restoreNode: async (id) =>
+      restoreResult(await send(`nodes:${id}`, (c) => callById(c, "restore_node", id), nodeAbout(id), [], null, restored("nodes", id))),
+    undoRestore: async (undo) => {
+      restoreUndoSchema.parse(undo);
+      const { state, id } = undo;
+      const table = undo.nodes.some((entry) => entry.id === id) ? "nodes" : "bits";
+      const entry = undo[table].find((one) => one.id === id);
+      await send(
+        `${table}:${id}`,
+        (c) => callUndoRestore(c, undo),
+        table === "nodes" ? nodeAbout(id) : bitAbout(id),
+        [],
+        null,
+        // The item has its former time again. One that was changed since has another: nothing was undone.
+        (current) => {
+          const row = current[table].get(id);
+          return row !== undefined && (state === "trash" ? row.deletedAt === entry?.deleted_at : row.archivedAt === entry?.archived_at);
+        },
+      );
     },
     undoTrashNode: async (id, deletedAt) => {
       await send(
@@ -848,9 +882,7 @@ export function createSupabaseStore(
         failureOf("archive", "nodes", id),
       );
     },
-    unarchiveNode: async (id) => {
-      await send(`nodes:${id}`, (c) => callById(c, "unarchive_node", id), nodeAbout(id));
-    },
+    unarchiveNode: async (id) => restoreResult(await send(`nodes:${id}`, (c) => callById(c, "unarchive_node", id), nodeAbout(id))),
     cleanupExpiredTrash: async () => {
       // An automatic call: while offline it waits for the next hour, with no toast.
       if (storeOptions.isOffline?.()) return { status: "deleted" };
@@ -915,9 +947,8 @@ export function createSupabaseStore(
         failureOf("trash", "bits", id),
       );
     },
-    restoreBit: async (id) => {
-      await send(`bits:${id}`, (c) => callById(c, "restore_bit", id), bitAbout(id), [], null, restored("bits", id));
-    },
+    restoreBit: async (id) =>
+      restoreResult(await send(`bits:${id}`, (c) => callById(c, "restore_bit", id), bitAbout(id), [], null, restored("bits", id))),
     hardDeleteBit: async (id) => {
       await send(`bits:${id}`, (c) => callById(c, "hard_delete_bit", id), bitAbout(id));
       return { status: "deleted" };
