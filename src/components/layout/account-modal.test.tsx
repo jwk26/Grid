@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { backupLineAtRest } from "@/components/layout/backup-dialog";
 import { AccountModal } from "@/components/layout/account-modal";
 import type { AccountDeletionResult } from "@/lib/auth/session";
 import { ACCOUNT_MODAL, BACKUP_BUTTON_LABEL, toastCopy } from "@/lib/copy/feedback";
@@ -14,6 +15,7 @@ function controller(overrides: Partial<{ result: AccountDeletionResult; name: st
     signInWithOAuth: vi.fn(async (): Promise<"started" | "failed"> => overrides.start ?? "started"),
     requestAccountDeletion: vi.fn(async (): Promise<AccountDeletionResult> => overrides.result ?? "requested"),
     getAccountName: () => (overrides.name === undefined ? "Ada Lovelace" : overrides.name),
+    getAccountDetail: () => "ada@x.test · GitHub",
   };
 }
 
@@ -65,6 +67,8 @@ describe("AccountModal, account", () => {
     expect(screen.getByRole("alertdialog")).not.toHaveAttribute("data-tone");
     expect(screen.getByRole("button", { name: ACCOUNT_MODAL.account.deleteAccount })).toHaveAttribute("data-variant", "danger");
     expect(screen.getByRole("button", { name: ACCOUNT_MODAL.account.signOut })).toBeInTheDocument();
+    expect(screen.getByText("ada@x.test · GitHub")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: ACCOUNT_MODAL.close })).toHaveLength(1);
     expect(screen.queryByText(ACCOUNT_MODAL.guest.retention)).toBeNull();
   });
 
@@ -88,6 +92,7 @@ describe("AccountModal, account", () => {
     expect(dialog).toHaveAttribute("data-surface", "alert");
     expect(dialog).toHaveAttribute("data-tone", "caution");
     expect(within(dialog).getByText(ACCOUNT_MODAL.confirm.body)).toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: ACCOUNT_MODAL.close })).toBeNull();
     expect(c.requestAccountDeletion).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: ACCOUNT_MODAL.confirm.cancel }));
     expect(screen.getByRole("alertdialog")).toHaveAccessibleName("Ada Lovelace");
@@ -128,7 +133,24 @@ describe("AccountModal, account", () => {
   );
 });
 
+describe("AccountModal, the row Backup", () => {
+  it.each([
+    [{ line: "green", dot: null, reason: null }, /^Backed up\. Latest backup: /, "success"],
+    [{ line: "red", dot: "failed", reason: "too_large" }, "The last backup failed. This account is too large to back up.", "error"],
+  ] as const)("says the backup's state (%o)", (derived, words, tone) => {
+    const line = backupLineAtRest({ derived: { running: false, lastFileAt: 1_700_000_000_000, nextChangeIn: null, ...derived } });
+    expect(line.tone).toBe(tone);
+    render(<AccountModal backupLine={line} controller={controller() as never} onOpenChange={vi.fn()} open variant="account" />);
+    expect(screen.getByRole("button", { name: BACKUP_BUTTON_LABEL })).toHaveAccessibleDescription(words);
+  });
+});
+
 describe("AccountModal focus", () => {
+  it("starts on the ×", async () => {
+    mount("account");
+    await waitFor(() => expect(screen.getByRole("button", { name: ACCOUNT_MODAL.close })).toHaveFocus());
+  });
+
   it("moves focus to Cancel on the confirmation and back to Delete account when it is cancelled", async () => {
     mount("account");
     fireEvent.click(screen.getByRole("button", { name: ACCOUNT_MODAL.account.deleteAccount }));

@@ -1,6 +1,6 @@
 "use client";
 
-import { UserRound, UserRoundCheck, WifiOff } from "lucide-react";
+import { CloudAlert, UserRound, WifiOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { StatusAnnouncement, useStatusAnnouncement } from "@/components/feedback/status-announcement";
 import { getSessionController, type SessionController } from "@/lib/auth/session";
@@ -12,35 +12,24 @@ import { ACCOUNT_MODAL } from "@/lib/copy/feedback";
 import { fill } from "@/lib/copy/resource";
 import { useSidebarCopy, type SidebarCopy } from "@/lib/copy/sidebar";
 import { useConnectionState } from "@/lib/db/connection";
-import type { ConnectionState } from "@/lib/db/connection-monitor";
 import { AccountModal } from "@/components/layout/account-modal";
-import { BackupDialog } from "@/components/layout/backup-dialog";
+import { BackupDialog, backupLineAtRest } from "@/components/layout/backup-dialog";
 import { isFocusFree } from "@/lib/grid-stop";
 
 // The account's entry on the rail (SPEC §Account icon and modal; DESIGN_TOKENS SA-1, SA-2, BK-2): it opens the account
-// window, and from there the backup window. The connection's mark is at its top right, the backup's at its bottom right.
+// window, and from there the backup window. A ring stands around the person, dashed for a guest; one badge at its corner
+// names the matter that needs attention, the more urgent one alone, and the balloon says them all. An unstable
+// connection is no such matter: it would be seen too often (user, 2026-12-31).
 
-function ConnectionMark({ state }: { state: ConnectionState }) {
-  if (state === "normal") return null;
-  return (
-    <span aria-hidden="true" data-app-role="account-badge" data-connection-state={state} data-slot="sidebar-connection">
-      {state === "unstable" ? "!" : <WifiOff strokeWidth={3} />}
-    </span>
-  );
-}
-
-// Each change to unstable or offline is announced once; a recovery is told to screen readers
-// only. The state the icon mounts with is not announced.
-function useConnectionAnnouncement(state: ConnectionState, copy: SidebarCopy) {
+/** Offline and what comes back from it are told once each. The state the entry mounts with is not. */
+function useConnectionAnnouncement(isOffline: boolean, isNormal: boolean, copy: SidebarCopy) {
   const { announcement, announce } = useStatusAnnouncement();
-  const previous = useRef(state);
+  const wasOffline = useRef(isOffline);
   useEffect(() => {
-    if (previous.current === state) return;
-    const from = previous.current;
-    previous.current = state;
-    if (state === "normal") announce(copy.recovered);
-    else if (from !== state) announce(copy[state]);
-  }, [state, announce, copy]);
+    if (isOffline === wasOffline.current || (!isOffline && !isNormal)) return;
+    wasOffline.current = isOffline;
+    announce(isOffline ? copy.offline : copy.recovered);
+  }, [isOffline, isNormal, announce, copy]);
   return announcement;
 }
 
@@ -66,7 +55,8 @@ export function AccountButton({
 }) {
   const copy = useSidebarCopy();
   const state = useConnectionState();
-  const announcement = useConnectionAnnouncement(state, copy);
+  const isOffline = state === "offline";
+  const announcement = useConnectionAnnouncement(isOffline, state === "normal", copy);
   const controller = injected ?? getSessionController();
   const restore = useRestore();
   // A sign-in that did not complete reopens the modal once, with its inline error (SPEC §Account
@@ -97,9 +87,16 @@ export function AccountButton({
   const backup = injectedBackup ?? realBackup;
   // Nothing of a guest's is backed up.
   const backupMark = variant === "account" ? backup.derived.dot : null;
+  const days = BACKUP_STALE_MS / DAY_MS;
+  // The more urgent first: offline nothing can be saved now, a failed backup runs again by itself.
+  const matters = [
+    isOffline ? { state: "offline", Icon: WifiOff, text: copy.offline } : null,
+    backupMark === "failed" ? { state: "fail", Icon: CloudAlert, text: copy.backupFailed } : null,
+    backupMark === "stale" ? { state: "warn", Icon: CloudAlert, text: fill(copy.backupStale, { n: days }) } : null,
+  ].filter((matter) => matter !== null);
   const name =
     backupMark === "failed" ? copy.accountBackupFailed
-    : backupMark === "stale" ? fill(copy.accountBackupStale, { n: BACKUP_STALE_MS / DAY_MS })
+    : backupMark === "stale" ? fill(copy.accountBackupStale, { n: days })
     : copy.account;
   const entryRef = useRef<HTMLButtonElement>(null);
 
@@ -114,22 +111,36 @@ export function AccountButton({
       <SidebarEntry
         ref={entryRef}
         aria-haspopup="dialog"
-        balloon={state === "normal" ? undefined : copy[state]}
+        balloon={
+          matters.length === 0 ? undefined : (
+            <span className="grid gap-1 text-left">
+              {matters.map(({ state: matter, Icon, text }) => (
+                <span className="flex items-start gap-2" key={matter}>
+                  <Icon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                  {text}
+                </span>
+              ))}
+            </span>
+          )
+        }
+        data-account={variant}
         data-app-role="account-button"
-        icon={variant === "account" ? UserRoundCheck : UserRound}
+        icon={UserRound}
         isOpen={shown !== null}
         label={copy.account}
-        markedName={state === "normal" ? name : `${name}. ${copy[state]}`}
+        markedName={isOffline ? `${name}. ${copy.offline}` : name}
         onClick={() => setShown("account")}
         sidebarKey="account"
       >
-        <ConnectionMark state={state} />
-        {backupMark === null ? null : (
-          <span aria-hidden="true" data-app-role="backup-dot" data-part="signal" data-s={backupMark === "failed" ? "fail" : "warn"} />
-        )}
+        {matters.slice(0, 1).map(({ state: matter, Icon }) => (
+          <span aria-hidden="true" data-app-role="account-badge" data-part="signal" data-s={matter} key={matter}>
+            <Icon strokeWidth={2.4} />
+          </span>
+        ))}
       </SidebarEntry>
       <StatusAnnouncement announcement={announcement} />
       <AccountModal
+        backupLine={backupLineAtRest(backup)}
         variant={variant}
         open={shown === "account"}
         signInError={signInError}

@@ -1,7 +1,9 @@
 "use client";
 
-import { CloudUpload, TriangleAlert, UserRound } from "lucide-react";
+import { ChevronRight, CloudUpload, TriangleAlert, UserRound, XIcon } from "lucide-react";
+import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
+import { BackupLamp, type BackupLine } from "@/components/layout/backup-dialog";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -22,7 +24,7 @@ import { showToast } from "@/lib/feedback/toast";
 // Scratch Trash dialog frame, so every theme restyles it through the shared dialog classes and no
 // theme id branches here. `signInError` is the inline line of a sign-in that did not complete.
 
-type ModalController = Pick<SessionController, "signOut" | "requestAccountDeletion" | "getAccountName" | "signInWithOAuth">;
+type ModalController = Pick<SessionController, "signOut" | "requestAccountDeletion" | "getAccountName" | "getAccountDetail" | "signInWithOAuth">;
 
 type AccountModalProps = {
   variant: "guest" | "account";
@@ -30,6 +32,8 @@ type AccountModalProps = {
   onOpenChange: (open: boolean) => void;
   /** An account's row Backup: opens the backup window in place of this one. */
   onBackup?: () => void;
+  /** The backup's state in words, in that row. */
+  backupLine?: BackupLine;
   /** Where the focus goes as it closes. */
   onCloseAutoFocus?: (event: Event) => void;
   /** The inline error of a sign-in that did not complete (a problem inside a dialog, F11). */
@@ -40,13 +44,14 @@ type AccountModalProps = {
 
 type Step = "account" | "confirm";
 
-export function AccountModal({ variant, open, onOpenChange, onBackup, onCloseAutoFocus, signInError = null, controller: injected }: AccountModalProps) {
+export function AccountModal({ variant, open, onOpenChange, onBackup, backupLine, onCloseAutoFocus, signInError = null, controller: injected }: AccountModalProps) {
   const controller: ModalController = injected ?? getSessionController();
   const [step, setStep] = useState<Step>("account");
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const [startFailed, setStartFailed] = useState(false);
 
+  const detail = controller.getAccountDetail();
   const confirming = variant === "account" && step === "confirm";
 
   // A step change unmounts the focused button, which would drop focus on the dialog itself. The
@@ -117,7 +122,7 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, onCloseAut
         <span aria-hidden="true" className="scratch-trash-dialog__mark" data-app-role="account-modal-mark">
           {confirming ? <TriangleAlert className="h-5 w-5" /> : <UserRound className="h-5 w-5" />}
         </span>
-        <div className="scratch-trash-dialog__content grid gap-4">
+        <div className="scratch-trash-dialog__content grid min-w-0 gap-4">
           {confirming ? (
             <>
               <AlertDialogHeader>
@@ -149,7 +154,7 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, onCloseAut
             </>
           ) : variant === "guest" ? (
             <>
-              <AlertDialogHeader>
+              <AlertDialogHeader className="pr-8">
                 <AlertDialogTitle>{ACCOUNT_MODAL.guest.heading}</AlertDialogTitle>
                 <AlertDialogDescription asChild>
                   <div className="grid gap-1.5">
@@ -178,20 +183,29 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, onCloseAut
                   {ACCOUNT_MODAL.guest.signInGoogle}
                 </Button>
               </div>
-              <AlertDialogFooter>
-                <AlertDialogCancel>{ACCOUNT_MODAL.close}</AlertDialogCancel>
-              </AlertDialogFooter>
             </>
           ) : (
             <>
-              <AlertDialogHeader>
-                <AlertDialogTitle>{controller.getAccountName() ?? ACCOUNT_BUTTON_LABEL}</AlertDialogTitle>
+              <AlertDialogHeader className="min-w-0 pr-8 [overflow-wrap:anywhere]">
+                <AlertDialogTitle className="min-w-0">{controller.getAccountName() ?? ACCOUNT_BUTTON_LABEL}</AlertDialogTitle>
+                {detail === null ? null : <p className="text-[length:var(--account-detail-size)] text-muted-foreground">{detail}</p>}
               </AlertDialogHeader>
-              <div className="grid border-t pt-4">
-                <Button className="justify-start" type="button" variant="normal" onClick={onBackup}>
+              <div className="border-y py-4">
+                <button aria-describedby="account-backup-state" aria-labelledby="account-backup-name" data-slot="account-row" type="button" onClick={onBackup}>
                   <CloudUpload aria-hidden="true" />
-                  {BACKUP_BUTTON_LABEL}
-                </Button>
+                  <span className="grid min-w-0 flex-1 gap-0.5 text-left">
+                    <span className="font-bold" id="account-backup-name">{BACKUP_BUTTON_LABEL}</span>
+                    {backupLine ? (
+                      <span className="flex items-start gap-2 text-[length:var(--account-detail-size)] text-muted-foreground" id="account-backup-state">
+                        <span className="flex h-[1lh] items-center">
+                          <BackupLamp tone={backupLine.tone} />
+                        </span>
+                        {[backupLine.text, backupLine.detail].filter(Boolean).join(" ")}
+                      </span>
+                    ) : null}
+                  </span>
+                  <ChevronRight aria-hidden="true" />
+                </button>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <Button type="button" variant="danger" onClick={() => setStep("confirm")}>
@@ -201,12 +215,14 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, onCloseAut
                   {ACCOUNT_MODAL.account.signOut}
                 </Button>
               </div>
-              <AlertDialogFooter>
-                <AlertDialogCancel>{ACCOUNT_MODAL.close}</AlertDialogCancel>
-              </AlertDialogFooter>
             </>
           )}
         </div>
+        {confirming ? null : (
+          <AlertDialogPrimitive.Cancel aria-label={ACCOUNT_MODAL.close} className="absolute top-4 right-4" data-part="close">
+            <XIcon aria-hidden="true" />
+          </AlertDialogPrimitive.Cancel>
+        )}
       </AlertDialogContent>
     </AlertDialog>
   );

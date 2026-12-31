@@ -1970,8 +1970,11 @@ Grid's and the Calendar's drags before and after, a window of 1024×500; forced-
 - The icon of 아이디어 becomes a light bulb, on the rail alone; the trays inside the Ideas page wait for its phase (user, 2026-12-31).
 - The Calendar's mark (`data-part="signal"`): `near` and `soon` as a dot with an ink edge, `overdue` as the red pill with "!", from
   `useGlobalUrgency()` as it is; an edge in forced-colours mode (Phase 67, Task 310).
-- `account-button.tsx`: the backup's mark at the bottom right from `use-backup.ts` (failed, stale; none for a guest), beside the connection
-  badge, whose sentences come from the resource (사이드바-12, 사이드바-13, and 사이드바-38 for the one that is only spoken); while one shows, the balloon says it in place of the name; no motion.
+- `account-button.tsx`: the person in a ring, dashed for a guest, with one badge whose drawing names what needs attention: offline, a failed
+  backup (from `use-backup.ts`), no backup check in 7 days; offline goes first; an unstable connection shows and says nothing (user, 2026-12-31).
+  The balloon says every one in words (사이드바-13, 사이드바-39, 사이드바-40), the name too (사이드바-4, 사이드바-5), and 사이드바-38 is only spoken; no motion.
+- **The account's window in order** (user, 2026-12-31): name, email and provider with a `×` on top, the row `Backup` with its state, `Delete account` and `Sign out`
+  below. The board's new window, with the backup inside, stays the account phase's.
 - **The way to backup:** `account-modal.tsx` gets the row `Backup` for an account, in English as the window is, which closes the window and
   opens `backup-dialog.tsx`; closed, that one gives the focus to the account button. The restoring screen still sets it aside
   and brings it back. `backup-button.tsx` with its test, its motion (`globals.css`), the guest's variant of the dialog and the copy
@@ -1994,7 +1997,7 @@ DESIGN_TOKENS "Parts (Phase 70)", `DP-BACKUP-01`; DECISION "Visual stage bundle 
 Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC Sidebar, The marks.
 
 **Observable acceptance:** the seed's guest sees 7 on 아이디어 and the red "!" on 캘린더, which becomes a dot or goes once the tasks past their
-deadline are done; signed in, a failed backup shows red at the account's bottom right with the connection badge over it at the same time; the
+deadline are done; signed in, a failed backup shows a cloud on red at the account, offline a crossed Wi-Fi in its place, and the balloon says both; the
 account window has a row Backup that opens today's backup window, and `Esc` there gives the focus to 계정; a guest's has none, and no Backup button
 is on the rail.
 

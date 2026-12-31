@@ -858,7 +858,7 @@
           "click": "text=State switch"
         },
         {
-          "click": "text=\"Unstable\""
+          "click": "text=\"Offline\""
         },
         {
           "wait": 300
@@ -5454,7 +5454,7 @@
         "key": "fixed"
       },
       "main": {
-        "selector": "[data-slot=sidebar-connection]",
+        "selector": "[data-app-role=account-badge][data-s=offline]",
         "key": "fixed"
       }
     },
@@ -5466,7 +5466,7 @@
         "key": "fixed"
       },
       "main": {
-        "selector": "[data-app-role=backup-dot]",
+        "selector": "[data-app-role=account-badge]:not([data-s=offline])",
         "key": "fixed"
       }
     },

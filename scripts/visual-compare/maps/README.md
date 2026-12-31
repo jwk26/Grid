@@ -88,7 +88,8 @@ an entry selector that matches nothing is warned ("no element for …"), and a s
 stops the run with the step's text, so either shows where.
 
 The rail's scenes differ from the board by decision (user, 2026-12-31, Task 325): the count badge has one grey at every number, and
-아이디어 has a light bulb, so the icon of that entry and the colours in `sidebar-badge-*` differ.
+아이디어 has a light bulb, so the icon of that entry and the colours in `sidebar-badge-*` differ. 계정 has a ring around the person and one badge with a drawing in
+place of the check, the "!" and the dot, and an unstable connection shows nothing, so `sidebar-acct-*` differ.
 
 One guest serves a whole run, so a scene whose steps write (`trash-confirm-delete` moves a Node to
 Trash) has one width and stands after every scene that needs what it changes.

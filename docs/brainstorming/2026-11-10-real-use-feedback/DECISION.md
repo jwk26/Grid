@@ -1828,6 +1828,13 @@ preparation, and its `/craft-docs`):**
   DECISION, "keeps main's tones"). So the only red on the rail is a real warning. Not chosen: ink with lime at every number, no number.
 - **아이디어 has a light bulb** (user, 2026-12-31): the tray looked too like the box of 아카이브. A project can have a light bulb
   too, in its colour; accepted. The trays inside the Ideas page change in the 아이디어 phase. Not chosen: a sticky note, a notebook with a pen.
+- **The account says one thing at a time** (user, 2026-12-31, at the look of Task 325, after Apple's combined status icon of the iPhone Duo). The
+  person stands in a ring, dashed for a guest; one badge names the matter by its drawing, a crossed Wi-Fi or a cloud, in place of the
+  check, the "!" and the dot. Three matters only: offline, a failed backup, no backup check in 7 days. An unstable connection shows nothing: it would be
+  seen too often. When two meet, offline shows, since nothing can be saved now; the balloon lists both. Not chosen: one ring
+  for all three (its red does not say "backup"), two badges.
+- **Today's account window is put in order** (user, 2026-12-31): name and `×` on top, Backup as a row with its state, the two account actions
+  below. The board's new window stays with the account phase (11).
 - **Left out:** 도움말 (map 12), the new account window and the language switch (11), finished
   ideas left out of the badge (10), the light and dark choice (after the link).
 

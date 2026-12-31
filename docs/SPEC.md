@@ -1079,7 +1079,7 @@ Backup opens from the account window ([Account backup](#account-backup)).
 
 - **Names** are in the device's language. A balloon beside the entry shows its name on the pointer
   and on keyboard focus: the launcher's with its key, a Favorite's whole title, the account's
-  its name or, while the connection is unstable or offline, that sentence. Home shows none on a
+  its name or, while something needs attention, that in words. Home shows none on a
   page where it reveals the path, which unfolds in the same place (user, 2026-12-27). No balloon
   shows while something is dragged or while the entry's own menu or window is open.
 - **Size** (mockup DECISION "Small windows"). By the window's width the rail is 68px, 56px under
@@ -1110,9 +1110,11 @@ Backup opens from the account window ([Account backup](#account-backup)).
   finished ones): none at 0, "99+" from 100, in one quiet look at every number:
   it tells how many are kept and is no alarm (user, 2026-12-31). 캘린더 carries
   the most urgent level of the account (SCHEMA Key Queries, Global urgency): a dot in the colour of
-  `near` or `soon`, or a red "!" once something is past. 계정 carries the connection at its
-  top right and the backup at its bottom right, red for a failed run and yellow for no check in 7 days; the
-  two never cover each other, and nothing on the rail moves while a backup runs. Each mark is part of its
+  `near` or `soon`, or a red "!" once something is past. 계정 stands in a ring, dashed for a
+  guest, and carries one badge whose drawing names what needs attention: offline (a crossed Wi-Fi, red), the last backup failed (a
+  cloud, red) or no backup check in 7 days (a cloud, amber). When the connection and the backup both do, offline shows, since nothing can be saved
+  now, and the backup again once back online; the balloon lists both in words. An unstable connection shows nothing (user,
+  2026-12-31). Nothing on the rail moves while a backup runs. Each mark is part of its
   entry's name for assistive technology and keeps an edge in forced-colours mode.
 - **While a card of a Grid or an item of the Calendar is dragged** the icons stay what they are, and what takes nothing dims
   (the Ideas page's own drags get this with their phase). For a
@@ -2728,8 +2730,8 @@ is never shown again and is cleaned up 7 days later.
 - One account icon on the sidebar on every route (S23): from Phase 70 at its foot, below 휴지통 and
   테마 ([Sidebar](#sidebar-from-phase-70)); until then at the top, above `+`. The Home button (feedback F21, Phase 50) sits above it. Task 234
   places the icon below Home if Home has landed, otherwise at the very top, and
-  Phase 50 then puts Home above it (F33). Lucide `user-round` for a guest,
-  `user-round-check` for a signed-in OAuth account.
+  Phase 50 then puts Home above it (F33). Lucide `user-round`, from
+  Phase 70 in a ring, dashed for a guest and drawn through for a signed-in OAuth account.
 - The connection badge (F17) sits on this icon ([Connection states](#connection-states)).
 - Phase 47 builds the icon and its badge with no modal: until Phase 48 the icon
   is a focusable status element whose tooltip is the connection sentence, with
@@ -2740,13 +2742,14 @@ is never shown again and is cleaned up 7 days later.
   `Sign in with Google`; that signing in opens a new, empty account and does
   not move the guest data into it (a guest is never converted, S23); and the
   privacy note. No sign-out: a guest has nothing to sign out of.
-- **Account modal:** the account name, `Sign out` and `Delete account`.
+- **Account modal** (from Phase 70 in this order; user, 2026-12-31): the account name with its email and provider under it and a `×` at the
+  top right in place of `Close`, the guest's modal too; the row `Backup` with its state in words; `Delete account` and `Sign out`.
   Sign-out drops the snapshot and leaves the visitor as a new guest (S23).
   `Delete account` asks for confirmation in the modal, since it cannot be
   undone (from Phase 54: since it can be cancelled only within 24 hours);
   on success the visitor becomes a new guest and a success toast
   reports the deletion (F11 (3)). Profile settings are out of v1.
-- **Backup.** The account's variant of this modal has a row `Backup`, which closes the modal and opens the backup dialog
+- **Backup.** The account's variant of this modal has a row `Backup`, which says the backup's state and closes the modal and opens the backup dialog
   ([Account backup](#account-backup)); a guest has no such row (user, 2026-12-26). The account phase
   draws a window that holds the backup itself, and the row goes.
 - OAuth runs client-side: the provider returns to `/` and supabase-js
@@ -2819,8 +2822,8 @@ are in SCHEMA [Account backup](SCHEMA.md#account-backup); copy in
 opens this dialog in one step; closed, it gives the focus to the account's entry, unless something else has it. Until Phase 70 a
 `Backup` button stood on the sidebar, with a motion while a run was in progress. A guest has no way to it.
 
-- **The mark** at the account entry's bottom right, only when something needs attention: yellow when the last successful check is
-  more than 7 days old, red when the last run failed, each in the entry's name (사이드바-4, 사이드바-5). None when backed up, not yet
+- **The mark** is the badge of the account's entry ([Sidebar](#sidebar-from-phase-70), The marks), a cloud: amber when the last successful check is
+  more than 7 days old, red when the last run failed, each in the entry's name (사이드바-4, 사이드바-5) and its balloon. While offline that shows in its place. None when backed up, not yet
   backed up, while a run is in progress after a good one, or for a guest. It is computed at render time from the
   snapshot's `backup` value (SCHEMA §Snapshot), so it needs no request of its
   own and no polling: a scheduled run's result reaches an open tab at its next
@@ -3048,15 +3051,14 @@ Judged from real request results, not from `navigator.onLine` alone (S27):
 | State | Entered when | Shows | Writes |
 |---|---|---|---|
 | Normal | Requests succeed | Nothing | Allowed |
-| Unstable | The browser reports online but a recent request failed or timed out, or a background refetch failed (S26) | `!` badge on the account icon, amber | Allowed |
+| Unstable | The browser reports online but a recent request failed or timed out, or a background refetch failed (S26) | Nothing, from Phase 70 (user, 2026-12-31): a request that got no answer is asked again, and the third in a row is offline; while the server answers but the snapshot cannot be read, the page may be old without a sign | Allowed |
 | Offline | The browser reports offline, or three requests in a row failed | Crossed Wi-Fi badge, red | Blocked |
 
-- Hover or focus on the account icon shows the state's sentence (F17), which is also the end
-  of its name for assistive technology. The badge hues are the rail's amber and red
-  (DESIGN_TOKENS `SA-2`, from Phase 70).
-- Each change to unstable or offline is announced once, politely. Recovery
-  clears the badge with no visible notice and announces `Back online.` to
-  screen readers only (F17).
+- Hover or focus on the account icon shows the sentence of offline (F17), which is also the end
+  of its name for assistive technology.
+- Offline is announced once, politely. The return to normal
+  clears the badge with no visible notice and announces 다시 연결됐어요 to
+  screen readers only (F17). Unstable is not announced.
 - While unstable or offline the client checks the server every 30 seconds with
   a lightweight request. On recovery it refetches the snapshot and clears the
   badge (S27).
@@ -3298,7 +3300,7 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Deepest-level notice (from Phase 61) | 더 이상 하위 프로젝트를 만들 수 없어요 (Grid-26); 너무 잘게 나누면 오히려 시작하기 어려워요. 이곳에서는 **할 일**에만 집중해 보세요. (Grid-27); 확인 (Grid-4) |
 | Create refused after its window was closed: the create window or the idea window (no line, since the window is gone or another is open; user, 2026-12-23) | the rolled-back create toast above; the unsettled toast above for an unsettled outcome; nothing for a kept one, nor offline, whose toast was shown |
 | A Favorite that could not be added, removed or moved (from Phase 70) | '{이름}'을(를) 즐겨찾기에 추가하지 못했어요. (알림-25); '{이름}'을(를) 즐겨찾기에서 제거하지 못했어요. (알림-26); 즐겨찾기 순서를 바꾸지 못했어요. (알림-27) |
-| Sidebar names (from Phase 70, in the device's language) | 홈 (사이드바-1), 추가 (사이드바-26), 런처 with ⌘K (사이드바-27, 사이드바-6), 아이디어 / Ideas, 캘린더 (사이드바-29), 아카이브 (사이드바-30), 휴지통 (사이드바-2), 테마 (사이드바-28), 계정 (사이드바-3); with a mark, for assistive technology: 아이디어 with its number (사이드바-35), 캘린더 with a passed (사이드바-36) or a near deadline (사이드바-37), 계정 with a failed (사이드바-4) or an old backup (사이드바-5) and then the connection's sentence |
+| Sidebar names (from Phase 70, in the device's language) | 홈 (사이드바-1), 추가 (사이드바-26), 런처 with ⌘K (사이드바-27, 사이드바-6), 아이디어 / Ideas, 캘린더 (사이드바-29), 아카이브 (사이드바-30), 휴지통 (사이드바-2), 테마 (사이드바-28), 계정 (사이드바-3); with a mark, for assistive technology: 아이디어 with its number (사이드바-35), 캘린더 with a passed (사이드바-36) or a near deadline (사이드바-37), 계정 with a failed (사이드바-4) or an old backup (사이드바-5) and then the sentence of offline; its balloon says the backup in 사이드바-39 and 사이드바-40 |
 | Home button until Phase 70 (label and tooltip) | `Home` |
 | Account icon until Phase 70 (accessible name, guest and account alike; no tooltip in the normal state, the connection sentence as tooltip and description while unstable or offline; user, 2026-10-30; from Phase 70 its name shows as every entry's does) | `Account` |
 | Unavailable Grid (inside the Grid shell; stabilization ST18) | Title `Couldn't open this Grid.`; reason `It may have been deleted, moved to Trash or archived, or it may belong to another account.`; button `Go to Home` |
@@ -3309,7 +3311,6 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 
 | State | Sentence |
 |---|---|
-| Unstable | `Connection is unstable. Changes may take longer to save.` (from Phase 70 in the device's language: 사이드바-12) |
 | Offline | `You're offline. You can look around, but changes can't be saved.` (from Phase 70: 사이드바-13) |
 | Recovered (screen readers only) | `Back online.` (from Phase 70 in the device's language: 사이드바-38) |
 
@@ -3340,7 +3341,7 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Account actions | `Sign out`, `Delete account` |
 | Delete confirmation | `Delete your account?` / `Your tasks and all other data are deleted permanently. This can't be undone.` / `Delete account`, `Cancel`. From Phase 54 the second line reads `You can cancel within 24 hours by signing in again. After that, your account, its data and its backups are deleted.` |
 | Deletion did not complete (inline, in the confirmation) | `Couldn't delete your account. Try again.` (a failure or an unknown outcome; a request the server did record shows the account-being-deleted screen after the next read) |
-| Close (both variants) | `Close` (its place in the modal is a theme-stage item, Phase 48 mi-1) |
+| Close (both variants) | `Close`, from Phase 70 the name of the `×` |
 
 **Backup** (Phases 52–53; draft copy from the account-backup `DECISION.md`;
 `<time>` is a timestamp in the user's time zone and locale)

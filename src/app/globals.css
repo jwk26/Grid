@@ -227,11 +227,10 @@
   --signal-pill-right: -2px;
   --mark-warn-bg: 37.3 100% 59%; /* #ffb02e */
   --mark-fail-bg: 8.3 100% 59%; /* #ff4b2e */
-  --connection-size: 17px;
-  --connection-font-size: 11px;
-  --connection-padding: 4px;
-  --connection-right: -4px;
-  --connection-icon-size: 10px;
+  --account-ring-size: 28px;
+  --account-badge-size: 19px;
+  --account-badge-right: -3px;
+  --account-badge-icon-size: 12px;
   --bit-detail-max-width: 40rem;
   --bit-detail-max-height: 85vh;
 
@@ -376,6 +375,9 @@
   --dialog-padding: 24px; /* today's, kept (Task 281) */
   --confirm-padding: 24px 24px 20px 24px;
   --account-padding: 24px 28px;
+  --account-detail-size: 13px;
+  --account-row-gap: 14px;
+  --account-row-padding: 12px 14px;
   --dialog-width: 512px; /* today's, kept (Task 281) */
   --confirm-width: 480px;
   --grid-confirm-width: 420px;
@@ -673,9 +675,9 @@
     --signal-pill-width: 13px;
     --signal-pill-height: 12px;
     --signal-pill-font-size: 9px;
-    --connection-size: 15px;
-    --connection-font-size: 10px;
-    --connection-padding: 3px;
+    --account-ring-size: 25px;
+    --account-badge-size: 17px;
+    --account-badge-icon-size: 11px;
   }
 }
 
@@ -689,10 +691,10 @@
     --signal-pill-width: 12px;
     --signal-pill-height: 11px;
     --signal-pill-right: -1px;
-    --connection-size: 14px;
-    --connection-font-size: 9.5px;
-    --connection-right: -3px;
-    --connection-icon-size: 9px;
+    --account-ring-size: 24px;
+    --account-badge-size: 16px;
+    --account-badge-right: -2px;
+    --account-badge-icon-size: 10px;
   }
 }
 

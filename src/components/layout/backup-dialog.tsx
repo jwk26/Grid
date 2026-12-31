@@ -33,10 +33,24 @@ const LAMP_TONE: Record<Tone, string> = {
   running: "bg-primary backup-lamp--running",
 };
 
-type Line = { tone: Tone; text: string; detail?: string; checkAgain?: boolean };
+export type BackupLine = { tone: Tone; text: string; detail?: string; checkAgain?: boolean };
+
+export function BackupLamp({ tone }: { tone: Tone }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("backup-lamp inline-block h-2 w-2 shrink-0 rounded-full", LAMP_TONE[tone])}
+      data-app-role="backup-lamp"
+    />
+  );
+}
+
+/** What the account window says of the backup, before its dialog has asked anything. */
+export const backupLineAtRest = ({ derived }: Pick<UseBackup, "derived">): BackupLine =>
+  backupLine({ derived, dialog: { read: "idle", inline: { kind: "none" }, busy: false } });
 
 /** What the status line says, by the dialog's state first and then the account's. Pure. */
-export function backupLine(backup: Pick<UseBackup, "derived" | "dialog">, notice: RestoreNotice | null = null): Line {
+export function backupLine(backup: Pick<UseBackup, "derived" | "dialog">, notice: RestoreNotice | null = null): BackupLine {
   const { derived, dialog } = backup;
   if (dialog.read === "checking") return { tone: "running", text: BACKUP_COPY.checking };
   if (dialog.read === "failed") return { tone: "error", text: BACKUP_COPY.readFailed, checkAgain: true };
@@ -156,11 +170,7 @@ export function BackupDialog({ open, onOpenChange, onCloseAutoFocus, backup, res
                   role="status"
                 >
                   <span className="flex items-center gap-2">
-                    <span
-                      aria-hidden="true"
-                      className={cn("backup-lamp inline-block h-2 w-2 shrink-0 rounded-full", LAMP_TONE[line.tone])}
-                      data-app-role="backup-lamp"
-                    />
+                    <BackupLamp tone={line.tone} />
                     <span>{line.text}</span>
                   </span>
                   {line.detail ? <span className="pl-4 font-normal">{line.detail}</span> : null}

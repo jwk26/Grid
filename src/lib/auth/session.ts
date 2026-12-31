@@ -65,6 +65,7 @@ type AuthUser = {
   is_anonymous?: boolean;
   email?: string;
   user_metadata?: Record<string, unknown>;
+  app_metadata?: Record<string, unknown>;
 };
 
 // The account modal's title: the name the provider gave, else the email. A guest has none.
@@ -75,6 +76,17 @@ function accountNameOf(user: AuthUser): string | null {
     if (typeof value === "string" && value.trim() !== "") return value.trim();
   }
   return user.email?.trim() || null;
+}
+
+const PROVIDER_NAMES: Readonly<Record<string, string>> = { github: "GitHub", google: "Google" };
+
+/** The line under it: the email, unless that is the title, and the ways to sign in. */
+function accountDetailOf(user: AuthUser): string | null {
+  if (user.is_anonymous !== false) return null;
+  const email = user.email?.trim() || null;
+  const providers: unknown = user.app_metadata?.providers;
+  const names = Array.isArray(providers) ? providers.flatMap((provider) => PROVIDER_NAMES[String(provider)] ?? []) : [];
+  return [email === accountNameOf(user) ? null : email, names.join(", ")].filter(Boolean).join(" · ") || null;
 }
 
 export type SessionControllerOptions = {
@@ -208,6 +220,7 @@ export function createSessionController(options: SessionControllerOptions) {
   let generation = 0;
   let currentUserId: string | null = null;
   let accountName: string | null = null;
+  let accountDetail: string | null = null;
   let started = false;
   // A guest started after an expiry keeps skipping the marker through Retry and reconnect, until
   // the entry ends with a session.
@@ -359,6 +372,7 @@ export function createSessionController(options: SessionControllerOptions) {
   const remember = (user: AuthUser) => {
     currentUserId = user.id;
     accountName = accountNameOf(user);
+    accountDetail = accountDetailOf(user);
     write(SESSION_KIND_KEY, user.is_anonymous === false ? "account" : "guest");
   };
 
@@ -634,6 +648,8 @@ export function createSessionController(options: SessionControllerOptions) {
     getVariant: (): SessionVariant => lastKind(),
     /** The signed-in account's name for the modal title; null for a guest or a nameless account. */
     getAccountName: (): string | null => accountName,
+    /** Its email and provider, under the name; null when there is nothing to add. */
+    getAccountDetail: (): string | null => accountDetail,
     /** Whether a sign-in did not complete, without consuming it (safe in a render). */
     hasSignInError: (): boolean => signInError,
     /** True once after a sign-in that did not complete; the account modal then reopens. */

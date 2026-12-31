@@ -46,6 +46,7 @@ function force(state: "normal" | "unstable" | "offline" | null) {
 }
 
 const entry = () => document.querySelector<HTMLElement>('[data-app-role="account-button"]')!;
+const badge = () => document.querySelector('[data-app-role="account-badge"]');
 const live = () => document.querySelector('[data-feedback-role="status-announcement"]');
 
 const noError = {
@@ -111,39 +112,34 @@ describe("AccountButton", () => {
     fireEvent.click(icon);
     expect(screen.getByRole("alertdialog")).toHaveAccessibleName("You're browsing as a guest");
     expect(icon).not.toHaveAccessibleDescription(expect.stringMatching(/./));
-    expect(document.querySelector('[data-app-role="account-badge"]')).toBeNull();
+    expect(badge()).toBeNull();
   });
 
-  it("draws the variant's glyph", () => {
+  it("tells the ring whose it is, around the same person", () => {
     const { rerender } = render(<AccountButton variant="guest" />);
-    const icon = screen.getByLabelText("Account");
-    expect(icon.querySelector("svg")).toHaveClass("lucide-user-round");
+    expect(entry()).toHaveAttribute("data-account", "guest");
     rerender(<AccountButton variant="account" />);
-    expect(screen.getByLabelText("Account").querySelector("svg")).toHaveClass("lucide-user-round-check");
-    expect(screen.getByLabelText("Account")).toHaveAccessibleName("Account");
+    expect(entry()).toHaveAttribute("data-account", "account");
+    expect(entry().querySelector("svg")).toHaveClass("lucide-user-round");
+    expect(entry()).toHaveAccessibleName("Account");
   });
 
-  it("shows the ! badge and the unstable sentence while unstable", () => {
+  it("shows an unstable connection nowhere", async () => {
     render(<AccountButton variant="guest" />);
     force("unstable");
-    const badge = document.querySelector('[data-app-role="account-badge"]');
-    expect(badge).toHaveAttribute("data-connection-state", "unstable");
-    expect(badge).toHaveTextContent("!");
-    expect(entry()).toHaveAccessibleName(`Account. ${SIDEBAR_COPY.unstable.en}`);
+    expect(badge()).toBeNull();
+    expect(entry()).toHaveAccessibleName("Account");
+    expect(live()).toHaveTextContent("");
+    fireEvent.pointerMove(entry(), { pointerType: "mouse" });
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(/^Account$/);
   });
 
-  it("shows the wifi-off badge and the offline sentence while offline", () => {
+  it("shows offline on the badge, in the name and in the balloon", async () => {
     render(<AccountButton variant="guest" />);
     force("offline");
-    const badge = document.querySelector('[data-app-role="account-badge"]');
-    expect(badge).toHaveAttribute("data-connection-state", "offline");
-    expect(badge?.querySelector("svg")).toHaveClass("lucide-wifi-off");
+    expect(badge()).toHaveAttribute("data-s", "offline");
+    expect(badge()?.querySelector("svg")).toHaveClass("lucide-wifi-off");
     expect(entry()).toHaveAccessibleName(`Account. ${SIDEBAR_COPY.offline.en}`);
-  });
-
-  it("opens the connection sentence as its balloon while not normal", async () => {
-    render(<AccountButton variant="guest" />);
-    force("offline");
     fireEvent.pointerMove(entry(), { pointerType: "mouse" });
     expect(await screen.findByRole("tooltip")).toHaveTextContent(SIDEBAR_COPY.offline.en);
   });
@@ -153,14 +149,18 @@ describe("AccountButton", () => {
     expect(live()).toHaveTextContent("");
   });
 
-  it("announces each change to unstable or offline, and Back online. only on recovery", () => {
+  it("announces offline once and the return from it, by way of unstable too", () => {
     render(<AccountButton variant="guest" />);
-    force("unstable");
-    expect(live()).toHaveTextContent(SIDEBAR_COPY.unstable.en);
     force("offline");
+    expect(live()).toHaveTextContent(SIDEBAR_COPY.offline.en);
+    force("unstable");
     expect(live()).toHaveTextContent(SIDEBAR_COPY.offline.en);
     force("normal");
     expect(live()).toHaveTextContent("Back online.");
+    force("unstable");
+    force("normal");
+    force("offline");
+    expect(live()).toHaveTextContent(SIDEBAR_COPY.offline.en);
   });
 
   it("does not announce a recovery that never left normal", () => {
@@ -184,7 +184,7 @@ function backup(derived: Partial<DerivedBackup> = {}): UseBackup {
   };
 }
 
-const mark = () => document.querySelector('[data-app-role="backup-dot"]');
+
 const layer = () => screen.queryByRole("alertdialog")?.getAttribute("data-app-role") ?? null;
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 /** Radix gives the focus back a moment after the window has gone. */
@@ -193,35 +193,47 @@ const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 5)))
 describe("AccountButton, the backup's mark", () => {
   it("shows none when backed up, while a run goes on, and for a guest", () => {
     const { rerender } = render(<AccountButton backup={backup()} variant="account" />);
-    expect(mark()).toBeNull();
+    expect(badge()).toBeNull();
     rerender(<AccountButton backup={backup({ line: "running", running: true })} variant="account" />);
-    expect(mark()).toBeNull();
+    expect(badge()).toBeNull();
     rerender(<AccountButton backup={backup({ dot: "failed", line: "red" })} variant="guest" />);
-    expect(mark()).toBeNull();
+    expect(badge()).toBeNull();
     expect(entry()).toHaveAccessibleName("Account");
   });
 
   it.each([
-    ["failed", "fail", "Account, the last backup failed", "계정, 마지막 백업 실패"],
-    ["stale", "warn", "Account, no backup check in over 7 days", "계정, 7일 넘게 백업을 확인하지 못함"],
-  ] as const)("shows %s, in the name of both languages, and the balloon stays the plain name", async (dot, state, en, ko) => {
+    ["failed", "fail", "Account, the last backup failed", "계정, 마지막 백업 실패", "마지막 백업 실패"],
+    ["stale", "warn", "Account, no backup check in over 7 days", "계정, 7일 넘게 백업을 확인하지 못함", "7일 넘게 백업을 확인하지 못함"],
+  ] as const)("shows %s as a cloud, in the name of both languages and in the balloon", async (dot, state, en, ko, words) => {
     render(<AccountButton backup={backup({ dot })} variant="account" />);
-    expect(mark()).toHaveAttribute("data-s", state);
+    expect(badge()).toHaveAttribute("data-s", state);
+    expect(badge()?.querySelector("svg")).toHaveClass("lucide-cloud-alert");
     expect(entry()).toHaveAccessibleName(en);
     act(() => useLocaleStore.setState({ language: "ko" }));
     expect(entry()).toHaveAccessibleName(ko);
     fireEvent.pointerMove(entry(), { pointerType: "mouse" });
-    expect(await screen.findByRole("tooltip")).toHaveTextContent(/^계정$/);
+    expect((await screen.findByRole("tooltip")).textContent).toBe(words);
   });
 
-  it("shows both marks at once and says both", () => {
+  it("shows offline before an old backup too, and says it in English", async () => {
+    render(<AccountButton backup={backup({ dot: "stale" })} variant="account" />);
+    force("offline");
+    expect(badge()).toHaveAttribute("data-s", "offline");
+    fireEvent.pointerMove(entry(), { pointerType: "mouse" });
+    expect((await screen.findByRole("tooltip")).textContent).toBe(`${SIDEBAR_COPY.offline.en}No backup check in over 7 days`);
+  });
+
+  it("shows offline alone when the backup failed too, says both, and the backup again once back online", async () => {
     act(() => useLocaleStore.setState({ language: "ko" }));
     render(<AccountButton backup={backup({ dot: "failed" })} variant="account" />);
-    force("unstable");
-    expect(mark()).toBeInTheDocument();
-    expect(document.querySelector('[data-app-role="account-badge"]')).toBeInTheDocument();
-    expect(entry()).toHaveAccessibleName("계정, 마지막 백업 실패. 연결이 불안정해요. 저장이 늦어질 수 있어요.");
+    force("offline");
+    expect(document.querySelectorAll("[data-part=signal]")).toHaveLength(1);
+    expect(badge()).toHaveAttribute("data-s", "offline");
+    expect(entry()).toHaveAccessibleName(`계정, 마지막 백업 실패. ${SIDEBAR_COPY.offline.ko}`);
+    fireEvent.pointerMove(entry(), { pointerType: "mouse" });
+    expect((await screen.findByRole("tooltip")).textContent).toBe(`${SIDEBAR_COPY.offline.ko}마지막 백업 실패`);
     force("normal");
+    expect(badge()).toHaveAttribute("data-s", "fail");
     expect(live()).toHaveTextContent("다시 연결됐어요");
   });
 });
@@ -277,12 +289,13 @@ describe("AccountButton, the way to backup", () => {
   it("tells the end of a scheduled run in the open window and on the entry", () => {
     const { rerender } = render(<AccountButton backup={backup({ line: "running", running: true })} controller={noError} variant="account" />);
     press("Account");
+    expect(screen.getByRole("button", { name: BACKUP_BUTTON_LABEL })).toHaveAccessibleDescription(BACKUP_COPY.running);
     press(BACKUP_BUTTON_LABEL);
     const line = () => within(screen.getByRole("alertdialog")).getByRole("status");
     expect(line()).toHaveTextContent(BACKUP_COPY.running);
     rerender(<AccountButton backup={backup({ line: "red", dot: "failed" })} controller={noError} variant="account" />);
     expect(line()).toHaveTextContent(BACKUP_COPY.red);
-    expect(mark()).toHaveAttribute("data-s", "fail");
+    expect(badge()).toHaveAttribute("data-s", "fail");
   });
 
   it("steps aside while a restore runs and comes back with its reason", () => {

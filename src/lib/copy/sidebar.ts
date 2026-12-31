@@ -27,8 +27,10 @@ export interface SidebarCopy {
   /** With the backup's mark: the last run failed, or no check in `{n}` days. */
   accountBackupFailed: string;
   accountBackupStale: string;
+  /** The same in the balloon. */
+  backupFailed: string;
+  backupStale: string;
   /** The connection, in the balloon and at the end of the name. */
-  unstable: string;
   offline: string;
   /** For screen readers only. */
   recovered: string;
@@ -50,7 +52,8 @@ export const SIDEBAR_COPY = defineCopy<SidebarCopy>({
   account: { ko: "계정", en: "Account" },
   accountBackupFailed: { ko: "계정, 마지막 백업 실패", en: "Account, the last backup failed" },
   accountBackupStale: { ko: "계정, {n}일 넘게 백업을 확인하지 못함", en: "Account, no backup check in over {n} days" },
-  unstable: { ko: "연결이 불안정해요. 저장이 늦어질 수 있어요.", en: "Connection is unstable. Changes may take longer to save." },
+  backupFailed: { ko: "마지막 백업 실패", en: "The last backup failed" },
+  backupStale: { ko: "{n}일 넘게 백업을 확인하지 못함", en: "No backup check in over {n} days" },
   offline: {
     ko: "오프라인이에요. 둘러볼 수는 있지만 바꾼 내용은 저장되지 않아요.",
     en: "You're offline. You can look around, but changes can't be saved.",
@@ -77,7 +80,8 @@ export const SIDEBAR_ROWS: Readonly<Record<string, keyof SidebarCopy>> = {
   "사이드바-37": "calendarNear",
   "사이드바-4": "accountBackupFailed",
   "사이드바-5": "accountBackupStale",
-  "사이드바-12": "unstable",
+  "사이드바-39": "backupFailed",
+  "사이드바-40": "backupStale",
   "사이드바-13": "offline",
   "사이드바-38": "recovered",
   "안내-18": "ideas",

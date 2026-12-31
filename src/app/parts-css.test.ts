@@ -37,6 +37,13 @@ describe("part stylesheet (Task 281)", () => {
     }
   });
 
+  it("gives each mark of the rail its own ground", () => {
+    for (const mark of ['[data-urgency="near"]', '[data-urgency="soon"]', '[data-urgency="overdue"]', "[data-s]", '[data-s="warn"]']) {
+      const rule = all.filter(([selector]) => selector.trim() === `[data-part="signal"]${mark}`).map(([, body]) => body).join();
+      expect(rule, mark).toContain("background-color");
+    }
+  });
+
   it("reads colours, sizes and type from tokens, not literal colours", () => {
     for (const [selector, body] of all) {
       expect(body, selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
