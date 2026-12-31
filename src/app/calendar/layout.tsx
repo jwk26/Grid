@@ -10,21 +10,15 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { DeadlineConflictModal } from "@/components/shared/deadline-conflict-modal";
 import { useDnd } from "@/hooks/use-dnd";
 import { calendarCollisionDetection } from "@/lib/calendar-dnd";
-import { ADD_BUTTON } from "@/lib/grid-stop";
 import { cn } from "@/lib/utils";
 import { useCalendarStore } from "@/stores/calendar-store";
-import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
-
-// The Calendar is no Grid.
-const HOME = { id: null, level: 0 } as const;
 
 export default function CalendarLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const openCreateDialog = useQuickCaptureStore((state) => state.openCreateDialog);
   const {
     conflictState,
     handleConflictKeepChild,
@@ -47,10 +41,7 @@ export default function CalendarLayout({
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
-      <Sidebar
-        onNodeCreate={() => openCreateDialog({ kind: "node", grid: HOME }, document.querySelector(ADD_BUTTON))}
-        onBitCreate={() => openCreateDialog({ kind: "bit", grid: HOME, parentId: null }, document.querySelector(ADD_BUTTON))}
-      />
+      <Sidebar />
       <main className="ml-sidebar flex min-w-0 flex-1 flex-col overflow-hidden">
         <DndContext
           collisionDetection={calendarCollisionDetection}

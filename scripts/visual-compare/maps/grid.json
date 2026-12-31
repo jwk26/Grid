@@ -396,6 +396,74 @@
         "sidebar-balloon"
       ]
     },
+    "sidebar-add-open": {
+      "board": "#/sidebar/default/add-open",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=add]"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "menu",
+        "menu-row",
+        "entry-icon",
+        "menu-head",
+        "menu-separator"
+      ]
+    },
+    "sidebar-add-full": {
+      "board": "#/sidebar/default/add-full",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "full": "사이트 개편",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=add]"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "menu",
+        "menu-row",
+        "entry-icon",
+        "menu-head",
+        "menu-separator",
+        "entry-reason"
+      ]
+    },
     "sidebar-focus-key": {
       "board": "#/sidebar/default/focus-key",
       "boardWidths": [
@@ -2109,6 +2177,86 @@
         "menu-icon"
       ]
     },
+    "menu-full-point": {
+      "board": "#/menu/default/full-point",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "full": "사이트 개편",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=add]"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "hover": "[role=menu] [role=menuitem] >> nth=1"
+        }
+      ],
+      "entries": [
+        "menu",
+        "menu-row",
+        "entry-icon",
+        "menu-head",
+        "menu-separator",
+        "entry-reason"
+      ]
+    },
+    "menu-full-keys": {
+      "board": "#/menu/default/full-keys",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "full": "사이트 개편",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "focus": "[data-sidebar-key=add]"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 80
+        }
+      ],
+      "entries": [
+        "menu",
+        "menu-row",
+        "entry-icon",
+        "menu-head",
+        "menu-separator",
+        "entry-reason"
+      ]
+    },
     "task-menu": {
       "board": "#/task/default/menu",
       "boardWidths": [
@@ -3529,7 +3677,7 @@
           "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3579,7 +3727,7 @@
           "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3674,7 +3822,7 @@
           "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Node"
+          "click": "[role=menu] [role=menuitem] >> nth=1"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3736,7 +3884,7 @@
           "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Node"
+          "click": "[role=menu] [role=menuitem] >> nth=1"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3817,7 +3965,7 @@
           "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3868,7 +4016,7 @@
           "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3964,7 +4112,7 @@
           "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -4078,7 +4226,7 @@
           "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -4173,7 +4321,7 @@
           "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -4286,7 +4434,7 @@
           "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "[data-slot=popover-content] button >> nth=1"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window] [role=option]"
@@ -4348,7 +4496,7 @@
           "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -4425,7 +4573,7 @@
           "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -4532,7 +4680,7 @@
           "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -4644,7 +4792,7 @@
           "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -4725,7 +4873,7 @@
           "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -6092,6 +6240,47 @@
         "selector": "[role=separator]",
         "key": "fixed",
         "limit": 1
+      }
+    },
+    {
+      "name": "menu-head",
+      "kind": "chrome",
+      "parent": "menu",
+      "compareText": true,
+      "board": {
+        "selector": ".mn-cap",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-part=head]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "entry-icon",
+      "kind": "chrome",
+      "parent": "menu",
+      "board": {
+        "selector": ".mn-mi > svg",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[role=menuitem] > svg",
+        "key": "order"
+      }
+    },
+    {
+      "name": "entry-reason",
+      "kind": "chrome",
+      "parent": "menu",
+      "compareText": true,
+      "board": {
+        "selector": ".mn-mi-why",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-part=reason]",
+        "key": "order"
       }
     },
     {
@@ -7731,7 +7920,7 @@
           "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"

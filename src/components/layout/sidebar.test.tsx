@@ -4,6 +4,7 @@ import { REAL_RAIL_MARKS, registerForcedRailMarks } from "@/lib/forced-rail-mark
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Node, UrgencyLevel } from "@/types";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useLocaleStore } from "@/stores/locale-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 
@@ -246,24 +247,6 @@ describe("Sidebar", () => {
     if (level !== null) expect(mark).toHaveAttribute("data-urgency", level);
   });
 
-  it("shows a home button and calendar creation chooser on calendar routes", () => {
-    usePathnameMock.mockReturnValue("/calendar/weekly");
-
-    render(<Sidebar />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Home" }));
-    expect(pushMock).toHaveBeenCalledWith("/");
-
-    fireEvent.click(screen.getByRole("button", { name: "Add" }));
-
-    expect(screen.getByRole("button", { name: "Node" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Bit" })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "Node" }));
-
-    expect(screen.queryByRole("button", { name: "Node" })).not.toBeInTheDocument();
-  });
-
   it("gives up a way out that waits, when the page on screen is pressed", () => {
     usePathnameMock.mockReturnValue("/");
     render(<Sidebar />);
@@ -339,51 +322,30 @@ describe("Sidebar", () => {
     expect(pushMock).toHaveBeenCalledWith("/");
   });
 
-  it("calls onNodeCreate and closes chooser when Node option is clicked", () => {
-    usePathnameMock.mockReturnValue("/calendar/weekly");
-    const onNodeCreate = vi.fn();
-
-    render(<Sidebar onNodeCreate={onNodeCreate} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Add" }));
-    fireEvent.click(screen.getByRole("button", { name: "Node" }));
-
-    expect(onNodeCreate).toHaveBeenCalledOnce();
-    expect(screen.queryByRole("button", { name: "Node" })).not.toBeInTheDocument();
-  });
-
-  it("calls onBitCreate and closes chooser when Bit option is clicked", () => {
-    usePathnameMock.mockReturnValue("/calendar/weekly");
-    const onBitCreate = vi.fn();
-
-    render(<Sidebar onBitCreate={onBitCreate} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Add" }));
-    fireEvent.click(screen.getByRole("button", { name: "Bit" }));
-
-    expect(onBitCreate).toHaveBeenCalledOnce();
-    expect(screen.queryByRole("button", { name: "Bit" })).not.toBeInTheDocument();
-  });
-
-  it("marks the grid add button active when requested", () => {
-    render(<Sidebar isAddActive={true} onAddClick={vi.fn()} />);
-
+  it.each(["/", "/grid/n", "/calendar/weekly", "/trash"])("opens and closes the + menu on %s, and is never disabled", (pathname) => {
+    usePathnameMock.mockReturnValue(pathname);
+    useQuickCaptureStore.setState({ activeOverlay: null });
+    render(<Sidebar />);
     const add = screen.getByRole("button", { name: "Add" });
-    expect(add).toHaveAttribute("data-pressed");
+    expect(add).toBeEnabled();
+    expect(add).toHaveAttribute("aria-haspopup", "menu");
+    expect(add).toHaveAttribute("aria-expanded", "false");
+    expect(add).not.toHaveAttribute("data-pressed");
+    fireEvent.click(add, { detail: 1 });
+    expect(useQuickCaptureStore.getState()).toMatchObject({ activeOverlay: "entry", isEntryByKey: false });
     expect(add).toHaveAttribute("aria-expanded", "true");
+    expect(add).toHaveAttribute("data-pressed");
     // Open is not the page in view.
     expect(add).not.toHaveAttribute("aria-current");
-  });
-
-  it("closes chooser without error when Node clicked and onNodeCreate is absent", () => {
-    usePathnameMock.mockReturnValue("/calendar/weekly");
-
-    render(<Sidebar />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Add" }));
-    fireEvent.click(screen.getByRole("button", { name: "Node" }));
-
-    expect(screen.queryByRole("button", { name: "Node" })).not.toBeInTheDocument();
+    fireEvent.click(add, { detail: 1 });
+    expect(useQuickCaptureStore.getState().activeOverlay).toBeNull();
+    // Held, the key opens it once.
+    fireEvent.keyDown(add, { key: "Enter" });
+    fireEvent.click(add, { detail: 0 });
+    expect(fireEvent.keyDown(add, { key: "Enter", repeat: true })).toBe(false);
+    fireEvent.keyUp(add, { key: "Enter" });
+    expect(useQuickCaptureStore.getState()).toMatchObject({ activeOverlay: "entry", isEntryByKey: true });
+    act(() => useQuickCaptureStore.setState({ activeOverlay: null }));
   });
 
   it.each(["/", "/calendar/weekly"])("has no pencil button on %s", (pathname) => {
@@ -392,29 +354,9 @@ describe("Sidebar", () => {
     expect(screen.queryByRole("button", { name: "Toggle edit mode" })).not.toBeInTheDocument();
   });
 
-  it("disables the + with its reason on the wrapper while the unavailable Grid shows (ST30)", () => {
-    const onAddClick = vi.fn();
-    render(<Sidebar onAddClick={onAddClick} addDisabledReason="Adding restricted on this page" />);
-
-    const add = screen.getByRole("button", { name: "Add" });
-
-    expect(add).toBeDisabled();
-    expect(add).toHaveAttribute("data-dim");
-    expect(add).not.toHaveAttribute("title");
-    expect(add.parentElement).toHaveAttribute("title", "Adding restricted on this page");
-
-    fireEvent.click(add);
-    expect(onAddClick).not.toHaveBeenCalled();
-  });
-
-  it("keeps the + enabled without a reason", () => {
-    render(<Sidebar onAddClick={() => undefined} />);
-    expect(screen.getByRole("button", { name: "Add" })).toBeEnabled();
-  });
-
   it.each([["/", "a card of the Grid"], ["/calendar/weekly", "an item of the Calendar"]])("dims every entry on %s while %s is dragged, and changes none", (pathname) => {
     usePathnameMock.mockReturnValue(pathname);
-    render(<Sidebar onAddClick={vi.fn()} />);
+    render(<Sidebar />);
     const entries = () => [...document.querySelectorAll<HTMLElement>("[data-sidebar-key]")];
     const icons = () => entries().map((entry) => [entry.dataset.sidebarKey, entry.innerHTML]);
     const before = icons();
@@ -440,14 +382,6 @@ describe("Sidebar", () => {
     fireEvent.keyDown(button, { key: "Enter" });
     expect(fireEvent.keyDown(document.body, { key: "Enter", repeat: true })).toBe(false);
     fireEvent.keyUp(document.body, { key: "Enter" });
-  });
-
-  it("opens the + surface once under a held key", () => {
-    render(<Sidebar onAddClick={vi.fn()} />);
-    const button = screen.getByRole("button", { name: "Add" });
-    fireEvent.keyDown(button, { key: "Enter" });
-    expect(fireEvent.keyDown(button, { key: "Enter", repeat: true })).toBe(false);
-    fireEvent.keyUp(button, { key: "Enter" });
   });
 
   it.each([

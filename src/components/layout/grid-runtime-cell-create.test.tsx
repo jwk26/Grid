@@ -9,10 +9,11 @@ import { redraw, useRedraw } from "@/hooks/redraw-test-utils";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useAddFlow } from "./add-flow-context";
 import { CreateDialogs } from "@/components/grid/create-dialogs";
+import { EntrySurface } from "@/components/quick-capture/entry-surface";
 import { GridRuntime } from "./grid-runtime";
 
 // The create dialogs live in the one host beside every page (Task 291).
-const withHost = (ui: ReactNode) => <>{ui}<CreateDialogs /></>;
+const withHost = (ui: ReactNode) => <>{ui}<EntrySurface /><CreateDialogs /></>;
 function render(ui: ReactNode) {
   const view = baseRender(withHost(ui));
   return { ...view, rerender: (next: ReactNode) => (view.rerender(withHost(next)), redraw()) };
@@ -43,7 +44,7 @@ vi.mock("@/hooks/use-node", async (original) => ({
   ...(await original<object>()),
   useRoutedNode: () => ({ status: "found", node: { ...parent, id: page.id } }),
 }));
-vi.mock("@/lib/db/datastore", () => ({ liveRead: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }), getDataStore: async () => ({ getNode: async (id: string) => ({ ...parent, id }) }) }));
+vi.mock("@/lib/db/datastore", () => ({ liveRead: () => ({ subscribe: ({ next }: { next: (cells: Set<string>) => void }) => (next(new Set()), { unsubscribe: () => {} }) }), getDataStore: async () => ({ getNode: async (id: string) => ({ ...parent, id }) }) }));
 vi.mock("@/hooks/use-first-color", () => ({ useFirstColor: () => "hsl(16, 65%, 65%)" }));
 vi.mock("@/hooks/use-calendar-data", () => ({ useCalendarData: () => ({ nodes: [parent] }) }));
 vi.mock("@/hooks/use-grid-actions", () => ({
@@ -195,8 +196,9 @@ describe.each(["Node", "Bit"])("a %s made from an empty cell", (kind) => {
     cancel();
     await waitFor(() => expect(cell("4,3")).toHaveFocus());
     act(() => screen.getByRole("button", { name: "Node here" }).focus());
-    act(() => useQuickCaptureStore.setState({ activeOverlay: "entry" }));
-    fireEvent.click(screen.getByRole("button", { name: `New ${kind}`, hidden: true }));
+    act(() => useQuickCaptureStore.getState().toggleEntry(false));
+    fireEvent.click(await screen.findByRole("menuitem", { name: kind === "Node" ? "프로젝트" : "할 일" }));
+    await screen.findByRole("dialog");
     cancel();
     await act(() => new Promise((done) => setTimeout(done, 30)));
     expect(document.activeElement?.closest("[data-grid-cell]") ?? null).toBeNull();

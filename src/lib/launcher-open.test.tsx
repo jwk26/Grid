@@ -110,14 +110,6 @@ describe("openLauncher", () => {
     expect(isOpen()).toBe(true);
   });
 
-  it("takes the place of the + surface, whose button gets the focus back later", () => {
-    render(<button data-app-role="add-button" type="button">Add item</button>);
-    useQuickCaptureStore.setState({ activeOverlay: "entry" });
-    openLauncher();
-    expect(isOpen()).toBe(true);
-    expect(opener()).toBe(screen.getByText("Add item"));
-  });
-
   it("takes another element to give the focus to, while it is open", () => {
     render(<button type="button">Edit</button>);
     expect(passLauncherOpener(screen.getByText("Edit"))).toBe(false);

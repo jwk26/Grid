@@ -38,8 +38,6 @@ export type SidebarEntryProps = Omit<ComponentPropsWithRef<"button">, "title"> &
   isOpen?: boolean;
   /** Its menu is open, which shows on the menu alone. */
   isMenuOpen?: boolean;
-  /** It does nothing now. While a card of a Grid or an item of the Calendar is dragged every entry dims by itself. */
-  isDim?: boolean;
 };
 
 /**
@@ -55,7 +53,6 @@ export function SidebarEntry({
   isCurrent = false,
   isOpen = false,
   isMenuOpen = false,
-  isDim = false,
   children: marks,
   onFocus,
   onKeyDown,
@@ -102,7 +99,7 @@ export function SidebarEntry({
             // The balloon says no more than the name.
             aria-describedby={undefined}
             aria-label={markedName ?? label}
-            data-dim={isDim || isDragging ? "" : undefined}
+            data-dim={isDragging ? "" : undefined}
             data-pressed={isOpen ? "" : undefined}
             data-sidebar-key={sidebarKey}
             tabIndex={tabIndex}

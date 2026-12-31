@@ -509,7 +509,9 @@ writes them as rows of the token table below; nothing is guessed ahead of the me
   keys (proposal `options/b6-favmove`, A). A project between two Favorites takes the same line (user,
   2026-12-27; not drawn), and `drag-node-full` shows the older place.
 - **The `+` menu** is the menu part with a line of words over each group, `data-part="head"` (probes `sidebar/add-open`,
-  `add-full`, `menu/full-point`, `menu/full-keys`), whose names stand without 추가.
+  `add-full`, `menu/full-point`, `menu/full-keys`), whose names stand without 추가. A menu that hangs from the rail starts on the
+  first line of the Grid (`rail-edge.ts`), and its icons are those of the three kinds, Lucide `lightbulb`, `layout-grid` and `circle`, one
+  set wherever one is made (`kind-icons.ts`; user, 2026-12-31; the board has a notebook with a pen, a square and a circle with a plus, 8px from the button).
 - **The theme window:** `data-surface="dialog"` with `data-kind="theme"`, 1180px; a preview without an edge,
   lifted 2px on the pointer; the one in use with its ring and `data-part="tag"` 사용 중, the ring
   outside the crop so that nothing moves (probes `theme/hover`, `focus`, `close`; proposal
@@ -649,6 +651,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--menu-width-one-row` | A one-row menu's minimum (`--menu-width` is the minimum of a menu of two rows or more) | 8rem (128px, today's) | user, 2026-12-20, Task 282 Q4 C: today's one-row menus keep their width; from Phase 60 those are a built-in Node's (Open), in the sidebar (and on a Grid until Phase 62), and an empty cell's with one row | |
 | `--menu-icon-size`, `--menu-icon-gap`, `--menu-separator-margin` | Menu item icon, icon to label, separator | 16px, 12px, 5px 2px | probe `menu/node-point`, `menu/bit-danger` (Task 282) | |
 | `--menu-danger-hot-bg` | Hot row of a danger item | `--destructive` at 9 % on `--popover` | probe `menu/bit-danger` (Task 282) | |
+| `--menu-head-*` | The words over a group of rows (`data-part="head"`): text, padding; text `--muted-foreground` | 11 / 14.3 / 600, 6px 10px 3px | probe `sidebar/add-open` (Task 326) | |
 | `--menu-key-*` | Key chip of a menu row (`kbd`): text, padding, radius; edge `--border`, text `--muted-foreground` | 10.5 / 16 / 500, 0 5px, 4px | probe `menu/node-point` (Task 287; the board's `#6f6e67` is the one secondary grey, `DP-VIS-01` 6) | |
 | `--more-size`, `--more-inset`, `--more-radius`, `--more-icon-size`, `--more-fade` | A card's `…` (`data-part="more"`): hit area, distance from the card's corner, radius, icon (stroke 2.4). On a small project card, where it lies over the end of the mark, it stands on the Grid's colour (`--more-ground`; Task 311). On a task's card with a deadline or a priority it stands on the card's ground, and the end of a title that still reaches it fades over `--more-fade`; without them the title stands lower and it has no ground, and its hot square lets the letters show through (user, 2026-12-26; Task 312); hot `--accent` with a 1px `--border-strong` inset edge; pressed `--foreground` inverted; it fades in and out over 120ms | 24px, 3px, 6px, 16px, 8px | probe `menu/open-dots`, `menu/span-s1-dots`; hot and fade from the board's `#/r9` candidate ⓑ2 (Task 287) | |
 | `--grid-frame-padding`, `--grid-line-color`, `--grid-cross-color`, `--grid-cross-size` | The Grid's ground: the frame's padding; one line between cells; the cross where four meet | `14px 16px 16px 14px`, `#bfbdb3`, `#8a887f`, 9px | probe `grid/home` (Task 311) | |
@@ -2939,7 +2942,7 @@ unverified.
 
 > Recipe file: `docs/recipes/quick-capture-entry-surface-visual-recipe.md`
 > Source: `prototype/future-ideas` @ `e662163` (`surface(main)` variant).
-> Scope: anchored `+` entry-surface popover + Scratch capture modal. Geometric detail (classes, spacing, motion) lives in the recipe file; product behavior is in SPEC § Quick Capture `+` Entry Surface. From Phase 64 the capture modal's part of the recipe is history: the idea window follows the [Visual Stage Contract](#visual-stage-contract-from-phase-57), "Parts (Phases 64 and 65)".
+> History: from Phase 70 the `+` opens a menu, and from Phase 64 the idea window replaced the capture modal ([Visual Stage Contract](#visual-stage-contract-from-phase-57), "Parts (Phase 70)" and "Parts (Phases 64 and 65)"). Product behavior is in SPEC § Quick Capture `+` Entry Surface.
 
 ### Command Palette (Cmd+K)
 

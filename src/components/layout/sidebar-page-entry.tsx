@@ -23,6 +23,7 @@ import { isMenuKey, refuseBrowserMenu, usePressedByPointer } from "@/hooks/use-m
 import { afterSmallLayersClose } from "@/components/ui/menu-part";
 import { isDialogLayerOpen } from "@/lib/dialog-layer";
 import { isFocusFree, returnFocus } from "@/lib/grid-stop";
+import { RAIL_MENU_GAP, reachRailEdge } from "@/lib/rail-edge";
 import { holdToOpenMenu } from "@/lib/touch-hold";
 
 /**
@@ -101,10 +102,10 @@ export function SidebarPageEntry({
         </ContextMenuTrigger>
         <DropdownMenu open={keyMenuPage !== null} onOpenChange={(isOpen) => setKeyMenuPage(isOpen ? page : null)}>
           <DropdownMenuTrigger asChild>
-            {/* As large as the entry, so the menu hangs from the entry and not from its icon. */}
-            <span aria-hidden="true" aria-label={entry.label} className="pointer-events-none absolute inset-0" />
+            {/* From the entry to the rail's edge, so the menu hangs beside the rail and not from the icon. */}
+            <span ref={reachRailEdge} aria-hidden="true" aria-label={entry.label} className="pointer-events-none absolute inset-0" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" onCloseAutoFocus={closed} openedByKey side="right" sideOffset={8}>
+          <DropdownMenuContent align="start" onCloseAutoFocus={closed} openedByKey side="right" sideOffset={RAIL_MENU_GAP}>
             <RedrawnScreen>
               <ItemMenuRows {...rows} Item={DropdownMenuItem} Separator={DropdownMenuSeparator} />
             </RedrawnScreen>

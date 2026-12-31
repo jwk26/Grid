@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useTriageStore } from "@/stores/triage-store";
 import { registerActiveTriageDeparture, type TriageDepartureController } from "./use-triage-departure";
 import { useIdeaRequestEnd, useOpenIdea } from "./use-open-idea";
@@ -32,6 +33,13 @@ describe("opening an idea from another page", () => {
     expect(await open()).toBe("performed");
     expect(push).toHaveBeenCalledExactlyOnceWith("/grid/inbox");
     expect(request()).toEqual({ id: "idea", from: "/" });
+  });
+
+  it("closes the `+` menu first, one that is not drawn yet too", async () => {
+    useQuickCaptureStore.getState().toggleEntry(false);
+    push.mockImplementationOnce(() => expect(useQuickCaptureStore.getState().activeOverlay).toBeNull());
+    expect(await open()).toBe("performed");
+    expect(push).toHaveBeenCalledOnce();
   });
 
   it("asks for nothing when the page is not left", async () => {

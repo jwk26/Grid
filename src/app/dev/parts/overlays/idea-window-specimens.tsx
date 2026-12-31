@@ -3,7 +3,7 @@
 // The idea window, held still (Task 302): its one line empty, and with a reason. The real one opens with the
 // button; its place, veil and keys are only there.
 
-import { NotebookPen } from "lucide-react";
+import { Lightbulb } from "lucide-react";
 import { useScreenCopy } from "@/components/layout/redrawn-screen";
 import { Button } from "@/components/ui/button";
 import { ReasonLine } from "@/components/ui/reason-line";
@@ -23,7 +23,7 @@ export function IdeaWindowSpecimens() {
       {windows.map(({ id, placeholder, text = "", reason }) => (
         <div key={id} data-kind="idea" data-specimen={`idea-${id}`} data-surface="window">
           <div data-slot="launcher-input">
-            <NotebookPen aria-hidden="true" />
+            <Lightbulb aria-hidden="true" />
             <input aria-label={placeholder} placeholder={placeholder} readOnly type="text" value={text} />
             <kbd data-part="key">{escKey}</kbd>
           </div>

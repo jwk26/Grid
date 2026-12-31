@@ -331,6 +331,7 @@ describe("a typed time that a press outside ended", () => {
 
   it.each([
     ["a menu", () => document.body.appendChild(Object.assign(document.createElement("div"), { role: "menu" }))],
+    ["the `+` menu", () => (useQuickCaptureStore.getState().toggleEntry(false), null)],
     ["a dialog", () => document.body.appendChild(Object.assign(document.createElement("div"), { role: "dialog" }))],
     ["a task", () => void window.history.replaceState(null, "", "/grid/x?bit=y")],
   ])("is saved without a question when the press opened %s", async (_name, openOther) => {
@@ -341,6 +342,7 @@ describe("a typed time that a press outside ended", () => {
     expect(question()).toBeNull();
     expect(sent()).toMatchObject([{ p_changes: { deadline: at(12, 14) } }]);
     other?.remove();
+    useQuickCaptureStore.setState({ activeOverlay: null });
     window.history.replaceState(null, "", "/");
   });
 

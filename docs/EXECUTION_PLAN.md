@@ -2038,7 +2038,7 @@ Copy: as above · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC 
 
 **Observable acceptance:** the `+` opens the same menu on every page with the rail; in 캠핑 › 장비 › 쿨러 프로젝트 is dimmed with 이미 가장 깊은
 층이에요 and 할 일 makes a task there; on the Calendar and on Trash 프로젝트 makes one on Home and 할 일 asks for a parent; in a full Grid both are
-dimmed with 빈 칸이 없어요 and 아이디어 opens; at the address of a deleted project both say 이 프로젝트는 열 수 없어요; a dimmed row takes the focus and
+dimmed with 빈 칸이 없어요 and 아이디어 opens; at the address of a deleted project both are dimmed without words, since the screen says why (user, 2026-12-31); a dimmed row takes the focus and
 `Enter` does nothing.
 
 **Verification:** gate; tests of every row of SPEC's table on every page, for a Home that is full and one that is not, of the same answer from

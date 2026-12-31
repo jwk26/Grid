@@ -394,7 +394,7 @@ proposals"). Until a task lands, the code keeps today's behavior.
 
 **System Node surfaces:** Not new routes. The Inbox and Archive View system Nodes use `/grid/[nodeId]`; `GridRuntime` dispatches on `systemRole` to render the Triage workspace or Archive View surface instead of the standard grid.
 
-**Quick Capture entry surface:** Not a route. The `+` entry surface is an anchored popover (from Phase 70 a menu) from the sidebar `+` button, an overlay on the current page, as is the idea window.
+**Quick Capture entry surface:** Not a route. The `+` entry surface is a menu from the sidebar `+` button, an overlay on the current page, as is the idea window.
 
 **Create and edit windows:** Not a route. One window over any page, opened by a request ([Create and edit windows](#create-and-edit-windows-modal--not-a-route-from-phase-65)).
 
@@ -438,7 +438,7 @@ proposals"). Until a task lands, the code keeps today's behavior.
 | `layout/` | `sidebar.tsx`, `breadcrumbs.tsx`, `theme-toggle.tsx`, `color-theme-toggle.tsx`, `color-theme-provider.tsx`, `app-theme-provider.tsx` (from Task 278) | All pages |
 | `trash/` | `trash-list.tsx`, `trash-group.tsx`, `trash-confirm.tsx` | Trash page only (but may move to shared if trash preview is added elsewhere) |
 | `item-window/` | `item-window.tsx`, `title-field.tsx`, `icon-field.tsx`, `parent-field.tsx`, `item-form.ts` (its rules); shown by `grid/create-dialogs.tsx`, the one host | Create and edit windows (Phase 65) |
-| `quick-capture/` | `entry-surface.tsx`, `idea-window.tsx`, `quick-capture-overlays.tsx`, which mounts the idea window and the launcher over every page | Quick Capture `+` surface (Batch 1) |
+| `quick-capture/` | `entry-surface.tsx`, `idea-window.tsx`, `quick-capture-overlays.tsx`, which mounts the `+` menu, the idea window and the launcher over every page | Quick Capture |
 | `launcher/` (from Phase 61) | The launcher window, its rows and the parent list | All pages; the parent list also in the create and edit windows from Phase 65 |
 | `triage/` | Current coordinators plus proposed `grid-explorer-search-results.tsx` and placement affordance bodies | Inbox/Triage workspace, system node `inbox`; `triage-workspace.tsx` coordinates composition and operation locks but does not own domain persistence |
 | `archive/` | `archive-view.tsx`, `archive-group.tsx` | Archive View surface, system node `archive_view` (Batch 1) |
@@ -478,12 +478,10 @@ proposals"). Until a task lands, the code keeps today's behavior.
   one button, as on [App-level screens](#app-level-screens); copy in
   [Feedback copy](#feedback-copy), Dialogs and shell); focus moves to
   `Go to Home` when it appears (ST36), which navigates to `/`. No write into that Grid starts
-  from it: until Phase 70 the sidebar `+` is disabled (a real `disabled` button, dimmed, the
-  reason as its wrapper's `title`); from Phase 70 it opens, since an idea can still be written,
-  and its rows 프로젝트 and 할 일 are dimmed with 이 프로젝트는 열 수 없어요 (상태-40; user,
-  2026-11-17); and
+  from it: the sidebar's `+` opens, since an idea can still be written (user, 2026-11-17),
+  and its rows 프로젝트 and 할 일 are dimmed, without a reason, since this screen says it (user, 2026-12-31); and
   when the screen appears every create and confirm surface of the Grid shell
-  closes (until Phase 70 the `+` menu, from then it stays and its two rows dim; the Node and Bit create
+  closes (not the `+` menu, whose two rows dim; the Node and Bit create
   dialogs however opened, from Phase 65 the create and edit window when its item
   would go into that Grid, an open item
   or empty-cell menu, from Phase 61 a quick-add field, and the move
@@ -600,8 +598,8 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   may keep the key and send the page only that. Its Open
   takes the focus along, as `Enter` on the card does.
 - **A built-in entry of the sidebar** (from Phase 70 a Favorite too, whose touch hold lifts it as a card's does) opens its menu by the same keys and by a
-  `contextmenu` event that no pointer made, beside the entry (8px to its right, tops
-  aligned, so it covers no other entry; user, 2026-12-23), and by a press held
+  `contextmenu` event that no pointer made, beside the entry (tops aligned, on the first line of the Grid as the `+` menu,
+  so it covers no other entry; user, 2026-12-23 and 2026-12-31), and by a press held
   half a second (the empty cell's hold); the release does not open the page
   (user, 2026-12-23). A click and `Enter` go to the page, once for a held key.
   Open runs once the menu has closed, as a click on the entry does, so the
@@ -990,7 +988,7 @@ Feedback F21–F26 (Phase 50, Tasks 248–249). Looks: DESIGN_TOKENS
   opens folds it at once, since it could lie under it (from Phase 61). `Esc` hides it at once
   when nothing above it is open. `Esc` closes one layer per press, top-most
   first: the dialog layer (a dialog, the Bit popup, the launcher, the
-  `+` entry surface, the Scratch
+  `+` menu, the Scratch
   modal, from Phase 60 an open item or empty-cell menu, and from Phase 70 the drawer, the
   chooser and the theme window), then a quick-add
   field (from Phase 61), then the deadline picker, then the
@@ -1411,8 +1409,8 @@ DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-fro
 
 **Opening and closing.**
 - `Cmd+K` (`Ctrl+K`) on any page, or the sidebar's magnifier button. An open
-  menu or small popover closes first (an item's menu, the `+` surface, the
-  Calendar's `+`, a date picker). `Cmd+K` does nothing while something is
+  menu or small popover closes first (an item's menu, the `+` menu, a date
+  picker). `Cmd+K` does nothing while something is
   dragged, on the Ideas page too, or while a modal dialog or a blocking screen
   is open: a create, edit, account, backup or, from Phase 70, theme dialog, a question, the idea
   window, the restoring and narrow-window screens, the deletion-grace dialog
@@ -1477,7 +1475,7 @@ included.
 **Actions** (P3-6; P4-6; user, 2026-12-24). At the right end each says where
 the item goes: "{이름}에 추가" with the name bold (런처-7), 홈에 추가 with the
 home icon before it, or 상위 프로젝트 고르기 with `Tab` (런처-38).
-- `Enter` on an action opens the window that the same row of the `+` surface
+- `Enter` on an action opens the window that the same row of the `+` menu
   opens: the idea window, or the create window. On the Calendar the task window
   opens with no parent chosen, whatever the Pool shows.
 - `Tab` on an action puts it before the input as a chip, and what is typed then
@@ -1547,7 +1545,7 @@ DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-fro
 "Parts (Phases 64 and 65)". One window creates a project or a task and edits either; it
 replaces the Create Node, Create Bit and Edit Node dialogs.
 
-**Opening.** The `+` surface, the empty-cell menu, the launcher (`Enter` on an
+**Opening.** The `+` menu, the empty-cell menu, the launcher (`Enter` on an
 action, `⌘Enter` with a chip) and 수정 in the menu of a project's or a task's card.
 A create opens on the kind that was asked for. Where a new item goes follows the
 launcher's table ([Launcher](#launcher-modal--not-a-route-from-phase-61), "Where a
@@ -1801,9 +1799,8 @@ the Explorer search navigate to the general Grid route.
 
 ### Quick Capture `+` Entry Surface (Modal — not a route)
 
-- **Trigger:** Sidebar `+` button. Anchored popover that slides/fades in next to the `+` (not a centered modal). Visual realization: `docs/recipes/quick-capture-entry-surface-visual-recipe.md`.
-- **From Phase 70 it is a menu** (the menu part; real-use DECISION P4-1 and "Visual stage bundle 6"; mockup DECISION "Sidebar states"), in the device's language, beside the `+` (8px to its right, tops aligned), the same on every page, the Calendar included. A press on the `+` opens it, and another closes it.
-  - Two groups, each under its line: 가볍게 메모하고 나중에 배치해요 (사이드바-8) with 아이디어 (사이드바-25); 원하는 위치에 바로 배치해요 (사이드바-9) with 프로젝트 (공통-40) and 할 일 (공통-39). The names stand without 추가 (user, 2026-12-26). There is no launcher line at the foot, and no row has a shortcut.
+- **A menu, from Phase 70** (the menu part; real-use DECISION P4-1 and "Visual stage bundle 6"; mockup DECISION "Sidebar states"), in the device's language, beside the `+`, tops aligned, its left edge on the first line of the Grid, 14px from the rail (user, 2026-12-31; the board has 8px from the button), the same on every page, the Calendar included. A press on the `+` opens it, and another closes it.
+  - Two groups, each under its line: 가볍게 메모하고 나중에 배치해요 (사이드바-8) with 아이디어 (사이드바-25); 원하는 위치에 바로 배치해요 (사이드바-9) with 프로젝트 (공통-40) and 할 일 (공통-39). The names stand without 추가 (user, 2026-12-26). There is no launcher line at the foot, and no row has a shortcut. Their icons are a light bulb, the 2×2 of a project and the circle of a task (user, 2026-12-31), the same wherever one is made: the launcher, an empty cell's menu, the create window, the idea window.
   - **The `+` is never disabled** (user, 2026-11-16). What cannot be made now stays in the menu, dimmed with its reason, and takes the focus without running, as in every menu. What each page allows is the launcher's table ([Launcher](#launcher-modal--not-a-route-from-phase-61), "Where a new item goes"), judged by the same code:
 
     | Opened on | 프로젝트 | 할 일 |
@@ -1812,9 +1809,8 @@ the Explorer search navigate to the general Grid route.
     | A level 0 or 1 Node's Grid | dimmed when that Grid is full | the same |
     | A level 2 Node's Grid | dimmed: 이미 가장 깊은 층이에요 (공통-34) | dimmed when that Grid is full |
     | Ideas, Archive, Trash, Calendar | goes to Home; dimmed when Home is full | asks for a parent |
-    | An unavailable Grid | dimmed: 이 프로젝트는 열 수 없어요 (상태-40) | the same |
-- **Structure until Phase 70:** Two intent groups — **Ideas** (Scratch) and **Create** (Node, Bit). Scratch is the primary action by position. The surface may show an optional surface-level `Cmd+K` launcher hint; the Scratch row itself carries no per-row shortcut. The Calendar has a surface of its own with Node and Bit alone.
-- **Focus and held keys (from Phase 61):** closed without choosing a row, the surface gives the focus back to the `+` (Phase 60 mi-14), and an `Enter` held on the `+` opens it once (mi-29); the Calendar's `+` does the same.
+    | An unavailable Grid | dimmed, without a reason: the screen beside it says it (user, 2026-12-31) | the same |
+- **Focus and held keys:** closed without choosing a row, by a press elsewhere too, which does nothing else, the menu gives the focus back to the `+`, unless something else has it, such as a new page or `Go to Home`. Opened by a key it has the focus on its first row, and a held key opens it or runs a row once. A row runs once the menu has closed, and what opens gives the focus back to the `+`. It closes when the page or the task window in the address changes, before the launcher opens, and before 열기 or 보기 on a toast goes on; the panel for an idea removed elsewhere waits under it.
 - **One host for the create window (from Phase 61; its fields, lines and closing: [Create and edit windows](#create-and-edit-windows-modal--not-a-route-from-phase-65)).** It opens over any page, with a kind and the Grid it was opened on, and from the launcher a title and a parent filled in.
 - **Scratch:** Opens the idea window (below; until Phase 64 a centered one-line capture modal). Captured Scratch is a Bit parented to the Inbox Node (icon `"sparkles"`, `x=0,y=0` sentinel); routed to Inbox regardless of current location; no parent/cell selection in fast capture. Capture never navigates. If the Inbox workspace is mounted, the new Scratch becomes selected after the capture surface closes; see [Scratch Pool](#scratch-pool) New capture.
 - **The idea window (from Phase 64)** replaces that modal. It stands in the launcher's place, 640px wide, with one input line and under it `↵` 아이디어에 저장 and 아이디어에서 나중에 배치 (만들기-7, 만들기-8); the page behind it is veiled and the focus stays in the window (ISSUE-16-02). What a captured Scratch is and where it goes do not change.
@@ -3304,7 +3300,6 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Home button until Phase 70 (label and tooltip) | `Home` |
 | Account icon until Phase 70 (accessible name, guest and account alike; no tooltip in the normal state, the connection sentence as tooltip and description while unstable or offline; user, 2026-10-30; from Phase 70 its name shows as every entry's does) | `Account` |
 | Unavailable Grid (inside the Grid shell; stabilization ST18) | Title `Couldn't open this Grid.`; reason `It may have been deleted, moved to Trash or archived, or it may belong to another account.`; button `Go to Home` |
-| Sidebar `+` while the unavailable Grid shows, until Phase 70 (wrapper `title`; stabilization ST30) | `Adding restricted on this page` |
 | Tab title | A Node's Grid: `{title} – {app name}`; an unavailable Grid: `{app name}` alone. Inbox, Archive, Calendar (weekly and monthly) and Trash: `Inbox – {app name}`, `Archive – {app name}`, `Calendar – {app name}`, `Trash – {app name}`. L0: `{app name}` alone. `{app name}` is `APP_NAME`: `Grid`. Each page sets its title, so client navigation never leaves a stale one (user, 2026-10-22) |
 
 **Connection** (tooltip, and the polite announcement on entering the state)
@@ -3825,7 +3820,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `public/licenses/` *(Phase 57)* | SIL OFL texts of the shipped fonts (Pretendard, Hanken Grotesk) |
 | `scripts/visual-compare/`, `scripts/dev-fixtures/board-data.js` *(Phase 57, development only)* | The board comparison tool and the board-data fixture (PLANNING_STANDARD §5.4); never part of the app bundle |
 | `src/components/layout/home-button.tsx`, `src/hooks/use-breadcrumb-reveal.ts` *(Phase 50)* | Sidebar Home button and the breadcrumb reveal state: triggers, hiding, `Esc`, drag (F21–F25) |
-| `src/components/layout/sidebar.tsx`, `sidebar-rail.tsx`, `sidebar-entry.tsx`, `sidebar-page-entry.tsx`, `calendar-add-button.tsx` *(Phase 70)* | The rail: its data and the way out that the Ideas page may ask about; its three zones as drawn; its one entry with the balloon; a built-in entry with its menu; the Calendar's own `+` until Task 326 |
+| `src/components/layout/sidebar.tsx`, `sidebar-rail.tsx`, `sidebar-entry.tsx`, `sidebar-page-entry.tsx` *(Phase 70)* | The rail: its data and the way out that the Ideas page may ask about; its three zones as drawn; its one entry with the balloon; a built-in entry with its menu |
 | `src/hooks/use-document-title.ts` *(Phase 50)* | Sets each page's tab title ([Feedback copy](#feedback-copy)) |
 | `src/components/grid/newly-undo-slot.tsx` *(Phase 50)* | The Newly Undo button as the status slot, for Node and Bit cards and the replacement-search results (F07, F09) |
 | `src/components/layout/screen-block.tsx` *(Phase 51)* | The app frame's title, reason and actions block (`data-app-role` `app-frame-title`, `app-frame-reason`, `app-frame-action`), shared by `app-frame.tsx` and `grid-unavailable.tsx`; no focus rule (ST18) |

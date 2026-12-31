@@ -4,7 +4,6 @@ import { Archive, Calendar, Lightbulb, Plus, Search, Trash2 } from "lucide-react
 import type { MouseEvent, ReactNode } from "react";
 import { AccountButton } from "@/components/layout/account-button";
 import { LIGHT_ONLY } from "@/components/layout/app-theme-provider";
-import { CalendarAddButton } from "@/components/layout/calendar-add-button";
 import { ColorThemeToggle } from "@/components/layout/color-theme-toggle";
 import { HomeButton } from "@/components/layout/home-button";
 import { SidebarEntry, type SidebarKey } from "@/components/layout/sidebar-entry";
@@ -20,18 +19,11 @@ import { fill } from "@/lib/copy/resource";
 import { LAUNCHER_KEY_ELSEWHERE, useSidebarCopy } from "@/lib/copy/sidebar";
 import { openLauncher } from "@/lib/launcher-open";
 import { isMac } from "@/lib/platform";
-import { cn } from "@/lib/utils";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import type { UrgencyLevel } from "@/types";
 
 /** What a page tells the rail beside it. */
 export type SidebarProps = {
-  // While set, the `+` is a real disabled button with this reason as its wrapper's title (the
-  // unavailable Grid, ST30).
-  addDisabledReason?: string;
-  onAddClick?: () => void;
-  isAddActive?: boolean;
-  onNodeCreate?: () => void;
-  onBitCreate?: () => void;
   // Hover and focus on Home reveal the breadcrumb (Grid pages only).
   homeRevealHandlers?: RevealHandlers;
   homeLanding?: boolean;
@@ -54,17 +46,12 @@ function refuseBrowserMenuOnRail(event: MouseEvent<HTMLElement>) {
  * one Tab stop, a toolbar, and the path its own stops after or before it (`use-rail-focus.ts`).
  */
 export function SidebarRail({
-  addDisabledReason,
   backup,
   breadcrumbSlot,
   globalUrgency,
   homeLanding,
   homeRevealHandlers,
-  isAddActive,
-  onAddClick,
-  onBitCreate,
   onNavigate,
-  onNodeCreate,
   pageHrefs,
   pathname,
   scratchCount,
@@ -81,6 +68,8 @@ export function SidebarRail({
   sessionVariant: "guest" | "account";
 }) {
   const copy = useSidebarCopy();
+  const isAddOpen = useQuickCaptureStore((state) => state.activeOverlay === "entry");
+  const toggleEntry = useQuickCaptureStore((state) => state.toggleEntry);
   const isCalendarRoute = pathname.startsWith("/calendar/");
   // The entry whose page is in view.
   const currentKey: SidebarKey | null =
@@ -107,26 +96,17 @@ export function SidebarRail({
                 {breadcrumbSlot}
               </div>
             ) : null}
-            {isCalendarRoute ? (
-              <CalendarAddButton onBitCreate={onBitCreate} onNodeCreate={onNodeCreate} />
-            ) : addDisabledReason !== undefined ? (
-              <div className="cursor-not-allowed" title={addDisabledReason}>
-                <SidebarEntry className="pointer-events-none" disabled icon={Plus} isDim label={copy.add} sidebarKey="add" />
-              </div>
-            ) : (
-              <div className={cn(!onAddClick && "pointer-events-none")}>
-                <SidebarEntry
-                  aria-expanded={onAddClick ? isAddActive === true : undefined}
-                  data-app-role="add-button"
-                  icon={Plus}
-                  isDim={!onAddClick}
-                  isOpen={isAddActive}
-                  label={copy.add}
-                  onClick={onAddClick}
-                  sidebarKey="add"
-                />
-              </div>
-            )}
+            <SidebarEntry
+              aria-expanded={isAddOpen}
+              aria-haspopup="menu"
+              data-app-role="add-button"
+              icon={Plus}
+              isOpen={isAddOpen}
+              label={copy.add}
+              // No press of a pointer: `Enter`, `Space`, or a screen reader.
+              onClick={(event) => toggleEntry(event.detail === 0)}
+              sidebarKey="add"
+            />
             <SidebarEntry
               aria-keyshortcuts={isMac() ? "Meta+K" : "Control+K"}
               balloon={

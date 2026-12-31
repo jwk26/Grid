@@ -39,11 +39,17 @@ export function DeepestNotice({ nodeId, recheckKey }: { nodeId: string | null; r
   useEffect(() => {
     if (nodeId === null || isOpen || isDeepestNoticeSeen()) return;
     const until = new AbortController();
+    let look: ReturnType<typeof setTimeout> | undefined;
+    // Looked at again a moment later: a menu's row opens its window once the menu has gone.
     const tryOpen = () => {
       if (until.signal.aborted || !isClear()) return;
-      until.abort();
-      // Another tab may have shown it meanwhile.
-      if (!isDeepestNoticeSeen()) setShownOn(nodeId);
+      clearTimeout(look);
+      look = setTimeout(() => {
+        if (until.signal.aborted || !isClear()) return;
+        until.abort();
+        // Another tab may have shown it meanwhile.
+        if (!isDeepestNoticeSeen()) setShownOn(nodeId);
+      });
     };
     const observer = new MutationObserver(tryOpen);
     observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-state", "role"] });
@@ -56,6 +62,7 @@ export function DeepestNotice({ nodeId, recheckKey }: { nodeId: string | null; r
     const first = setTimeout(tryOpen);
     return () => {
       clearTimeout(first);
+      clearTimeout(look);
       until.abort();
     };
   }, [nodeId, isOpen, recheckKey]);

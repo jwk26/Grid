@@ -6,16 +6,15 @@ import {
   Circle,
   CircleArrowUp,
   CircleCheck,
-  CirclePlus,
   CircleX,
   Ellipsis,
   Pencil,
   RotateCcw,
-  SquarePlus,
   Trash2,
   type LucideIcon,
 } from "lucide-react";
 import { Fragment, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { KIND_ICONS } from "@/components/icons/kind-icons";
 import { PendingLoader } from "@/components/feedback/pending-loader";
 import { RedrawnScreen, useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
 import {
@@ -53,8 +52,8 @@ const ICONS: Readonly<Record<MenuAction, LucideIcon>> = {
   promote: CircleArrowUp,
   archive: Archive,
   trash: Trash2,
-  "new-node": SquarePlus,
-  "new-bit": CirclePlus,
+  "new-node": KIND_ICONS.node,
+  "new-bit": KIND_ICONS.bit,
   restore: RotateCcw,
   delete: CircleX,
 };

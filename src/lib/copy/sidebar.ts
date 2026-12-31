@@ -10,6 +10,9 @@ import { defineCopy, pickCopy } from "./resource";
 export interface SidebarCopy {
   home: string;
   add: string;
+  /** Over the two groups of the `+` menu. */
+  addLater: string;
+  addNow: string;
   launcher: string;
   /** The launcher's key on a Mac; elsewhere `LAUNCHER_KEY_ELSEWHERE`. */
   launcherKey: string;
@@ -39,6 +42,8 @@ export interface SidebarCopy {
 export const SIDEBAR_COPY = defineCopy<SidebarCopy>({
   home: { ko: "홈", en: "Home" },
   add: LAUNCHER_COPY.add,
+  addLater: { ko: "가볍게 메모하고 나중에 배치해요", en: "Jot down, place it later" },
+  addNow: { ko: "원하는 위치에 바로 배치해요", en: "Place it now" },
   launcher: LAUNCHER_COPY.launcher,
   launcherKey: { ko: "⌘K", en: "⌘K" },
   ideas: LAUNCHER_COPY.ideas,
@@ -70,6 +75,8 @@ export const SIDEBAR_ROWS: Readonly<Record<string, keyof SidebarCopy>> = {
   "사이드바-2": "trash",
   "사이드바-3": "account",
   "사이드바-6": "launcherKey",
+  "사이드바-8": "addLater",
+  "사이드바-9": "addNow",
   "사이드바-26": "add",
   "사이드바-27": "launcher",
   "사이드바-28": "theme",

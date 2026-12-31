@@ -143,3 +143,21 @@ export function stepAction(step: Record<string, unknown>): StepAction {
   if (words.length !== 1 || !action) throw new Error("a step has exactly one action that this tool knows");
   return action;
 }
+
+type Placed = { id: string; parent_id: string | null; x: number; y: number; deleted_at: unknown; archived_at: unknown };
+
+/** A snapshot with an item in every empty cell of one Grid (`null`: Home, with projects): copies of one that is there. */
+export function fillSnapshot<Snapshot extends { nodes: Placed[]; bits: Placed[] }>(snapshot: Snapshot, gridId: string | null): Snapshot {
+  const isThere = (row: Placed) => row.parent_id === gridId && !row.deleted_at && !row.archived_at && (row as { hidden_from_grid?: boolean }).hidden_from_grid !== true;
+  const taken = new Set([...snapshot.nodes, ...snapshot.bits].filter(isThere).map(({ x, y }) => `${x},${y}`));
+  const list = gridId === null ? "nodes" : "bits";
+  const model = snapshot[list].find((row) => (gridId === null ? isThere(row) : !row.deleted_at && !row.archived_at));
+  if (!model) throw new Error("no item to copy");
+  const added: Placed[] = [];
+  for (let y = 0; y < 9; y += 1) {
+    for (let x = 0; x < 18; x += 1) {
+      if (!taken.has(`${x},${y}`)) added.push({ ...model, id: crypto.randomUUID(), parent_id: gridId, x, y });
+    }
+  }
+  return { ...snapshot, [list]: [...snapshot[list], ...added] };
+}

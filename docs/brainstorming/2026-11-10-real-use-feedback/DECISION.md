@@ -1828,6 +1828,10 @@ preparation, and its `/craft-docs`):**
   DECISION, "keeps main's tones"). So the only red on the rail is a real warning. Not chosen: ink with lime at every number, no number.
 - **아이디어 has a light bulb** (user, 2026-12-31): the tray looked too like the box of 아카이브. A project can have a light bulb
   too, in its colour; accepted. The trays inside the Ideas page change in the 아이디어 phase. Not chosen: a sticky note, a notebook with a pen.
+- **The `+` menu, at the look of Task 326** (user, 2026-12-31). Its left edge stands on the first line of the Grid, 14px from the rail, on every page; not
+  chosen: on the rail's line (cramped), 8px from it. Its icons are the light bulb, the 2×2 of a project and the circle of a task, in
+  the launcher, the empty cell's menu, the create window and the idea window too; not chosen: the light bulb alone. At an unavailable
+  address 프로젝트 and 할 일 are only dimmed: the page says "Couldn't open this Grid." beside them. The launcher and the create window keep 상태-40.
 - **The account says one thing at a time** (user, 2026-12-31, at the look of Task 325, after Apple's combined status icon of the iPhone Duo). The
   person stands in a ring, dashed for a guest; one badge names the matter by its drawing, a crossed Wi-Fi or a cloud, in place of the
   check, the "!" and the dot. Three matters only: offline, a failed backup, no backup check in 7 days. An unstable connection shows nothing: it would be

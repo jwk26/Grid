@@ -39,7 +39,6 @@ function Rail({ variant, dot, pathname }: Specimen) {
     <SidebarRail
       backup={backupWith(dot)}
       globalUrgency={null}
-      onAddClick={nothing}
       onNavigate={nothing}
       pageHrefs={{ inbox: "/grid/inbox", archive: "/grid/archive" }}
       pathname={pathname}

@@ -460,6 +460,16 @@
     grid-column: 2;
   }
 
+  /* The words over a group of rows (Task 326). */
+  [data-surface="menu"] [data-part="head"] {
+    padding: var(--menu-head-padding);
+    color: hsl(var(--muted-foreground));
+    font-size: var(--menu-head-size);
+    line-height: var(--menu-head-leading);
+    font-weight: var(--menu-head-weight);
+    user-select: none;
+  }
+
   /* The key chip: which key does the same on the Grid. */
   [data-surface="menu"] [data-part="item"] > kbd {
     margin-left: auto;

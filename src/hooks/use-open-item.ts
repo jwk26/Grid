@@ -6,6 +6,7 @@ import { requestActiveTriageDeparture, type TriageDepartureRequestResult } from 
 import { wantWindowFocus, type WindowPlace } from "@/lib/bit-window-focus";
 import { getDataStore } from "@/lib/db/datastore";
 import { enterGrid, returnFocus, wantGridAfterWindow } from "@/lib/grid-stop";
+import { closeEntryMenu } from "@/lib/launcher-open";
 import { gridOnScreen } from "@/lib/open-item";
 import { gridPage, rememberCell } from "@/stores/grid-focus-store";
 
@@ -28,6 +29,7 @@ async function openItem(
   { kind, id, parentId, stepId }: OpenItemRequest,
   push: (href: string) => void,
 ): Promise<TriageDepartureRequestResult> {
+  await closeEntryMenu();
   const at: WindowPlace = stepId === undefined ? "window" : { stepId };
   const openBitId = new URLSearchParams(window.location.search).get("bit");
   if (kind === "bit" && openBitId === id) {
@@ -55,7 +57,12 @@ async function openItem(
         // Closed, the window gives the focus to the Grid's stop: the task's card.
         if (bit) rememberCell(gridPage(bit.parentId), bit);
         wantWindowFocus(id, at);
-      } else enterGrid(from ?? null, id);
+      } else {
+        // A Grid takes the focus only when nothing has it, and the rail stays from one Grid to the next.
+        const focused = document.activeElement;
+        if (focused instanceof HTMLElement && focused.closest('[data-part="sidebar"]')) focused.blur();
+        enterGrid(from ?? null, id);
+      }
       push(href);
     },
   });

@@ -33,7 +33,7 @@ import { chromium } from "playwright";
 import { captureInPage, SLOT_VALUES } from "./capture.mjs";
 import { compareScene, formatCounts, STYLE_PROPERTIES } from "./compare.ts";
 import { createHash } from "node:crypto";
-import { buildBoardUrl, expandMainPath, foldChildren, isLocalUrl, isoDayAt, monthsBetween, parseArgs, parseWidth, sceneWidths, stepAction, timezoneForMidnight } from "./plan.ts";
+import { buildBoardUrl, expandMainPath, fillSnapshot, foldChildren, isLocalUrl, isoDayAt, monthsBetween, parseArgs, parseWidth, sceneWidths, stepAction, timezoneForMidnight } from "./plan.ts";
 import { renderReport } from "./report.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -272,6 +272,19 @@ const slug = (s) =>
       .slice(0, 32) || "x"
   }-${createHash("sha1").update(s).digest("hex").slice(0, 6)}`;
 
+/**
+ * Shows a Grid with a task in every empty cell, in this page alone: added to the answer of `get_snapshot`, written nowhere,
+ * since a guest's limit leaves too few tasks to fill one (Phase 70 Task 326).
+ */
+async function fillGrid(page, title, ids) {
+  const gridId = title === "home" ? null : ids[title];
+  if (gridId === undefined) fail(`no Grid "${title}" to fill`);
+  await page.route("**/rest/v1/rpc/get_snapshot*", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: fillSnapshot(await response.json(), gridId) });
+  });
+}
+
 async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene, width, ids, outDir, label, isPart, timezone }) {
   const env = { timezone };
   const viewport = parseWidth(width);
@@ -303,6 +316,7 @@ async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene,
       // about:blank has no storage.
     }
   });
+  if (scene.full) await fillGrid(mainPage, scene.full, ids);
   await mainPage.goto("about:blank");
   await mainPage.goto(`${mainUrl}${mainPath}`);
   const ready = scene.ready ?? map.main?.ready;

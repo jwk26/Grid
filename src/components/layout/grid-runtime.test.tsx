@@ -17,10 +17,18 @@ import { NodeGridBody } from "./node-grid-body";
 import { useAddFlow } from "./add-flow-context";
 import { ItemMenu } from "@/components/grid/item-menu";
 import { CreateDialogs } from "@/components/grid/create-dialogs";
+import { EntrySurface } from "@/components/quick-capture/entry-surface";
 import { GridRuntime } from "./grid-runtime";
 
-// The create dialogs live in the one host beside every page (Task 291).
-const withHost = (ui: ReactNode) => <>{ui}<CreateDialogs /></>;
+// The create dialogs live in the one host beside every page (Task 291), and so does the `+` menu (Task 326), which is
+// the real one: from the page to the target.
+const withHost = (ui: ReactNode) => <>{ui}<EntrySurface /><CreateDialogs /></>;
+/** A row of the open `+` menu. It runs once the menu has closed. */
+async function pressRow(name: string) {
+  fireEvent.click(await screen.findByRole("menuitem", { name }));
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  await act(() => new Promise((done) => setTimeout(done, 5)));
+}
 function render(ui: ReactNode) {
   const view = baseRender(withHost(ui));
   return { ...view, rerender: (next: ReactNode) => (view.rerender(withHost(next)), redraw()) };
@@ -224,11 +232,7 @@ vi.mock("@/components/layout/sidebar", () => ({
     breadcrumbSlot,
     homeLanding,
     homeRevealHandlers,
-    isAddActive,
-    onAddClick,
-    addDisabledReason,
   }: {
-    addDisabledReason?: string;
     breadcrumbSlot?: React.ReactNode;
     homeLanding?: boolean;
     homeRevealHandlers?: {
@@ -238,8 +242,6 @@ vi.mock("@/components/layout/sidebar", () => ({
       onFocus: () => void;
       onBlur: () => void;
     };
-    isAddActive?: boolean;
-    onAddClick?: () => void;
   }) => (
     <div>
       <button
@@ -258,55 +260,14 @@ vi.mock("@/components/layout/sidebar", () => ({
       {breadcrumbSlot}
       <button
         aria-label="sidebar-add"
-        data-active={isAddActive ? "true" : "false"}
-        disabled={addDisabledReason !== undefined}
-        onClick={onAddClick}
-        title={addDisabledReason}
+        data-app-role="add-button"
+        onClick={() => useQuickCaptureStore.getState().toggleEntry(false)}
         type="button"
       >
         Add
       </button>
     </div>
   ),
-}));
-
-vi.mock("@/components/quick-capture/entry-surface", () => ({
-  EntrySurface: ({
-    canCreateNode,
-    onClose,
-    onCreateBit,
-    onCreateNode,
-    onScratch,
-    open,
-  }: {
-    open: boolean;
-    canCreateNode: boolean;
-    onClose: () => void;
-    onScratch: () => void;
-    onCreateNode: () => void;
-    onCreateBit: () => void;
-  }) =>
-    open ? (
-      <div
-        data-can-create-node={canCreateNode ? "true" : "false"}
-        data-testid="entry-surface"
-      >
-        <button aria-label="entry-close" onClick={onClose} type="button">
-          Close
-        </button>
-        <button aria-label="entry-scratch" onClick={onScratch} type="button">
-          Scratch
-        </button>
-        {canCreateNode ? (
-          <button aria-label="entry-create-node" onClick={onCreateNode} type="button">
-            Node
-          </button>
-        ) : null}
-        <button aria-label="entry-create-bit" onClick={onCreateBit} type="button">
-          Bit
-        </button>
-      </div>
-    ) : null,
 }));
 
 vi.mock("@/components/layout/breadcrumbs", async () => {
@@ -491,6 +452,8 @@ describe("GridRuntime", () => {
           createNode({ id: "inbox-node", title: "Inbox", systemRole: "inbox", hiddenFromGrid: true }),
         ]),
       getAllActiveBits: vi.fn().mockResolvedValue([]),
+      // What the `+` menu reads: room, as it opens. The owner of the create asks `getGridOccupancyMock`, later.
+      getGridOccupancy: async () => new Set(),
       // The owner reads the target live: the page's Node, or the parent chosen in the dialog.
       getNode: async (id: string) => {
         const node = routedNode(id);
@@ -601,14 +564,8 @@ describe("GridRuntime", () => {
       "overflow-x-hidden",
     );
 
-    expect(screen.getByLabelText("sidebar-add")).toHaveAttribute("data-active", "false");
     fireEvent.click(screen.getByLabelText("sidebar-add"));
-    expect(screen.getByLabelText("sidebar-add")).toHaveAttribute("data-active", "true");
-    expect(screen.getByTestId("entry-surface")).toHaveAttribute(
-      "data-can-create-node",
-      "true",
-    );
-    fireEvent.click(screen.getByLabelText("entry-create-node"));
+    await pressRow("프로젝트");
     fireEvent.click(screen.getByLabelText("submit-node"));
 
     await waitFor(() => {
@@ -719,9 +676,8 @@ describe("GridRuntime", () => {
     );
 
     fireEvent.click(screen.getByLabelText("sidebar-add"));
-    fireEvent.click(screen.getByLabelText("entry-scratch"));
+    await pressRow("아이디어");
 
-    expect(screen.queryByTestId("entry-surface")).not.toBeInTheDocument();
     expect(useQuickCaptureStore.getState().activeOverlay).toBe("scratch");
   });
 
@@ -736,7 +692,7 @@ describe("GridRuntime", () => {
         </GridRuntime>,
       );
       fireEvent.click(screen.getByLabelText("sidebar-add"));
-      fireEvent.click(screen.getByLabelText("entry-create-node"));
+      await pressRow("프로젝트");
       fireEvent.click(screen.getByLabelText("submit-node"));
     }
 
@@ -794,7 +750,7 @@ describe("GridRuntime", () => {
         // Later than the system Node's deadline: L0 has no parent deadline to exceed.
         createNodeDialogSubmission.current = { ...createNodeDialogSubmission.current, deadline: 5_000 };
         await renderSystemPage(systemRole, new Set(["0,0"]));
-        fireEvent.click(screen.getByLabelText("entry-create-node"));
+        await pressRow("프로젝트");
 
         expect(screen.getByTestId("create-window")).toHaveAttribute("data-level", "0");
         fireEvent.click(screen.getByLabelText("submit-node"));
@@ -814,7 +770,7 @@ describe("GridRuntime", () => {
       "on the %s page, a full Home names Home in the Node dialog",
       async (systemRole) => {
         await renderSystemPage(systemRole, fullGrid());
-        fireEvent.click(screen.getByLabelText("entry-create-node"));
+        await pressRow("프로젝트");
         fireEvent.click(screen.getByLabelText("submit-node"));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -827,7 +783,7 @@ describe("GridRuntime", () => {
     it("names Home when the server says the target can't hold the Node", async () => {
       createNodeMock.mockRejectedValue(new WriteRejectedError("invalid_target", { code: "invalid_target" }));
       await renderSystemPage("archive_view", new Set(["0,0"]));
-      fireEvent.click(screen.getByLabelText("entry-create-node"));
+      await pressRow("프로젝트");
       fireEvent.click(screen.getByLabelText("submit-node"));
 
       expect(await screen.findByRole("alert")).toHaveTextContent("이곳에는 프로젝트를 만들 수 없어요.");
@@ -843,7 +799,7 @@ describe("GridRuntime", () => {
           parentTitle: "Work",
         };
         await renderSystemPage(systemRole, new Set(["0,0"]));
-        fireEvent.click(screen.getByLabelText("entry-create-bit"));
+        await pressRow("할 일");
 
         const dialog = screen.getByLabelText("submit-bit");
         expect(dialog).toHaveAttribute("data-parent", "");
@@ -862,7 +818,7 @@ describe("GridRuntime", () => {
     it("never creates a Bit under the system Node when no parent was chosen", async () => {
       createBitDialogSubmission.current = { ...createBitDialogSubmission.current, parentId: null, parentTitle: null };
       await renderSystemPage("inbox", new Set(["0,0"]));
-      fireEvent.click(screen.getByLabelText("entry-create-bit"));
+      await pressRow("할 일");
       fireEvent.click(screen.getByLabelText("submit-bit"));
 
       await waitFor(() => {
@@ -881,7 +837,7 @@ describe("GridRuntime", () => {
         parentTitle: "Work",
       };
       await renderSystemPage("inbox", fullGrid());
-      fireEvent.click(screen.getByLabelText("entry-create-bit"));
+      await pressRow("할 일");
       fireEvent.click(screen.getByLabelText("submit-bit"));
 
       // The parent field says it.
@@ -909,8 +865,7 @@ describe("GridRuntime", () => {
           <RuntimeProbe />
         </GridRuntime>,
       );
-      fireEvent.click(screen.getByLabelText("sidebar-add"));
-      fireEvent.click(screen.getByLabelText("entry-create-bit"));
+      fireEvent.click(screen.getByLabelText("add-bit-at-cell"));
 
       const dialog = screen.getByLabelText("submit-bit");
       fireEvent.click(dialog);
@@ -1081,12 +1036,8 @@ describe("GridRuntime", () => {
     expect(screen.getByTestId("display-level")).toHaveAttribute("data-level", "3");
 
     fireEvent.click(screen.getByLabelText("sidebar-add"));
-    expect(screen.getByTestId("entry-surface")).toHaveAttribute(
-      "data-can-create-node",
-      "false",
-    );
-    expect(screen.queryByLabelText("entry-create-node")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByLabelText("entry-create-bit"));
+    expect(await screen.findByRole("menuitem", { name: "프로젝트" })).toHaveAttribute("aria-disabled", "true");
+    await pressRow("할 일");
     fireEvent.click(screen.getByLabelText("submit-bit"));
 
     await waitFor(() => {
@@ -1143,7 +1094,7 @@ describe("GridRuntime", () => {
     );
 
     fireEvent.click(screen.getByLabelText("sidebar-add"));
-    fireEvent.click(screen.getByLabelText("entry-create-bit"));
+    await pressRow("할 일");
 
     expect(screen.getByLabelText("submit-bit")).toHaveAttribute("data-parent", "");
 
@@ -1187,8 +1138,7 @@ describe("GridRuntime", () => {
       </GridRuntime>,
     );
 
-    fireEvent.click(screen.getByLabelText("sidebar-add"));
-    fireEvent.click(screen.getByLabelText("entry-create-bit"));
+    fireEvent.click(screen.getByLabelText("add-bit-at-cell"));
     fireEvent.click(screen.getByLabelText("submit-bit"));
 
     await waitFor(() => {
@@ -1333,7 +1283,7 @@ describe("GridRuntime", () => {
       );
 
       fireEvent.click(screen.getByLabelText("sidebar-add"));
-      fireEvent.click(screen.getByLabelText("entry-create-node"));
+      await pressRow("프로젝트");
       fireEvent.click(screen.getByLabelText("submit-node"));
 
       expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -1381,7 +1331,7 @@ describe("GridRuntime", () => {
       );
 
       fireEvent.click(screen.getByLabelText("sidebar-add"));
-      fireEvent.click(screen.getByLabelText("entry-create-bit"));
+      await pressRow("할 일");
       fireEvent.click(screen.getByLabelText("submit-bit"));
 
       // The parent field says it.
@@ -1408,7 +1358,7 @@ describe("GridRuntime", () => {
       );
 
       fireEvent.click(screen.getByLabelText("sidebar-add"));
-      fireEvent.click(screen.getByLabelText("entry-create-bit"));
+      await pressRow("할 일");
       fireEvent.click(screen.getByLabelText("submit-bit"));
 
       // The parent field says it.
@@ -1436,7 +1386,7 @@ describe("GridRuntime", () => {
       );
 
       fireEvent.click(screen.getByLabelText("sidebar-add"));
-      fireEvent.click(screen.getByLabelText("entry-create-bit"));
+      await pressRow("할 일");
       fireEvent.click(screen.getByLabelText("submit-bit"));
 
       await waitFor(() => {
@@ -1462,7 +1412,7 @@ describe("GridRuntime", () => {
       );
 
       fireEvent.click(screen.getByLabelText("sidebar-add"));
-      fireEvent.click(screen.getByLabelText("entry-create-node"));
+      await pressRow("프로젝트");
       fireEvent.click(screen.getByLabelText("submit-node"));
       expect(await screen.findByRole("alert")).toBeInTheDocument();
 
@@ -1514,7 +1464,7 @@ describe("GridRuntime", () => {
     async function createVia(kind: "node" | "bit", times: number) {
       for (let i = 0; i < times; i += 1) {
         fireEvent.click(screen.getByLabelText("sidebar-add"));
-        fireEvent.click(screen.getByLabelText(`entry-create-${kind}`));
+        await pressRow(kind === "node" ? "프로젝트" : "할 일");
         fireEvent.click(screen.getByLabelText(`submit-${kind}`));
         const mock = kind === "node" ? createNodeMock : createBitMock;
         await waitFor(() => expect(mock).toHaveBeenCalledTimes(i + 1));
@@ -1564,7 +1514,7 @@ describe("GridRuntime", () => {
       renderL1Grid();
 
       fireEvent.click(screen.getByLabelText("sidebar-add"));
-      fireEvent.click(screen.getByLabelText("entry-create-node"));
+      await pressRow("프로젝트");
       fireEvent.click(screen.getByLabelText("submit-node"));
 
       expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -2081,23 +2031,6 @@ describe("GridRuntime", () => {
       expect(screen.getByLabelText("add-at-cell")).toBeInTheDocument();
     });
 
-    it("disables the sidebar + with its reason only while the screen shows", () => {
-      useParamsMock.mockReturnValue({ nodeId: "n1" });
-      useNodeMock.mockReturnValue(createNode({ id: "n1", deletedAt: 5 }));
-      const { rerender } = renderRuntime();
-      const add = screen.getByLabelText("sidebar-add");
-      expect(add).toBeDisabled();
-      expect(add).toHaveAttribute("title", "Adding restricted on this page");
-
-      useNodeMock.mockReturnValue(createNode({ id: "n1" }));
-      rerender(
-        <GridRuntime>
-          <RuntimeProbe />
-        </GridRuntime>,
-      );
-      expect(screen.getByLabelText("sidebar-add")).toBeEnabled();
-    });
-
     describe("surfaces closed when the screen appears", () => {
       const valid = createNode({ id: "n1", level: 0 });
       const trashed = createNode({ id: "n1", level: 0, deletedAt: 5 });
@@ -2131,20 +2064,22 @@ describe("GridRuntime", () => {
         await waitFor(() => expect(screen.getByRole("button", { name: "Go to Home" })).toHaveFocus());
       });
 
-      it("closes the + entry surface but not the idea window", () => {
+      it("leaves the + menu open with its two rows dimmed, and takes the focus once it closes", async () => {
         const { rerender } = renderRuntime();
         fireEvent.click(screen.getByLabelText("sidebar-add"));
-        expect(screen.getByTestId("entry-surface")).toBeInTheDocument();
+        expect(await screen.findByRole("menuitem", { name: "프로젝트" })).not.toHaveAttribute("aria-disabled");
         flip(rerender);
-        expect(screen.queryByTestId("entry-surface")).not.toBeInTheDocument();
-        expect(useQuickCaptureStore.getState().activeOverlay).toBeNull();
+        for (const name of ["프로젝트", "할 일"]) expect(screen.getByRole("menuitem", { name })).toHaveAttribute("aria-disabled", "true");
+        // The screen beside it says why.
+        expect(document.querySelector("[role=menu] [data-part=reason]")).toBeNull();
+        expect(screen.getByRole("menuitem", { name: "아이디어" })).not.toHaveAttribute("aria-disabled");
+        fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+        await act(() => new Promise((done) => setTimeout(done, 20)));
+        expect(screen.getByRole("button", { name: "Go to Home" })).toHaveFocus();
+      });
 
-        useNodeMock.mockReturnValue(valid);
-        rerender(
-          <GridRuntime>
-            <RuntimeProbe />
-          </GridRuntime>,
-        );
+      it("leaves the idea window open", () => {
+        const { rerender } = renderRuntime();
         act(() => useQuickCaptureStore.getState().setActiveOverlay("scratch"));
         flip(rerender);
         expect(useQuickCaptureStore.getState().activeOverlay).toBe("scratch");
@@ -2237,7 +2172,7 @@ describe("GridRuntime", () => {
         </GridRuntime>,
       );
       fireEvent.click(screen.getByLabelText("sidebar-add"));
-      fireEvent.click(screen.getByLabelText("entry-create-node"));
+      await pressRow("프로젝트");
       const field = await screen.findByLabelText("제목");
       fireEvent.change(field, { target: { value: "Composed node" } });
 

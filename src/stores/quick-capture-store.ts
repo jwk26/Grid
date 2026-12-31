@@ -36,6 +36,9 @@ interface QuickCaptureState {
   activeOverlay: Overlay;
   setActiveOverlay: (overlay: Overlay) => void;
   closeAll: () => void;
+  /** The `+` menu. `isEntryByKey`: a key opened it, so its first row takes the focus. */
+  isEntryByKey: boolean;
+  toggleEntry: (isByKey: boolean) => void;
   /** Each opening of the launcher is a new one, with nothing kept, and what had the focus before it. */
   launcher: { opening: number; opener: Element | null };
   openLauncher: (opener: Element | null) => void;
@@ -60,6 +63,8 @@ export const useQuickCaptureStore = create<QuickCaptureState>((set) => ({
   activeOverlay: null,
   setActiveOverlay: (overlay) => set({ activeOverlay: overlay }),
   closeAll: () => set({ activeOverlay: null }),
+  isEntryByKey: false,
+  toggleEntry: (isEntryByKey) => set(({ activeOverlay }) => ({ activeOverlay: activeOverlay === "entry" ? null : "entry", isEntryByKey })),
   launcher: { opening: 0, opener: null },
   openLauncher: (opener) => set({ activeOverlay: "launcher", launcher: { opening: (opening += 1), opener } }),
   idea: { opening: 0, opener: null },

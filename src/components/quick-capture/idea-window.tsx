@@ -1,6 +1,6 @@
 "use client";
 
-import { NotebookPen } from "lucide-react";
+import { Lightbulb } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { PendingLoader } from "@/components/feedback/pending-loader";
@@ -163,7 +163,7 @@ function OpenedWindow({ isOpen, opening, onCreateIdea, onCaptured }: IdeaWindowP
           >
             <DialogPrimitive.Title className="sr-only">{common.addIdea}</DialogPrimitive.Title>
             <div data-slot="launcher-input">
-              <NotebookPen aria-hidden="true" />
+              <Lightbulb aria-hidden="true" />
               <input
                 ref={inputRef}
                 aria-busy={isSaving}

@@ -51,13 +51,13 @@ afterEach(async () => {
 describe("the rail", () => {
   it.each(PAGES)("has the same entries in the same order on %s, in both languages, without a title", (page) => {
     state.pathname = page;
-    const { rerender } = render(<Sidebar onAddClick={() => undefined} />);
+    const { rerender } = render(<Sidebar />);
     const names = () => entries().map((entry) => entry.getAttribute("aria-label"));
     expect(names()).toEqual(["홈", "추가", "런처", "아이디어", "캘린더", "아카이브", "휴지통", "테마", "계정"]);
     expect(entries().map((entry) => entry.closest<HTMLElement>("[data-sidebar-zone]")?.dataset.sidebarZone).join("")).toBe("aaabbbccc");
     expect(document.querySelector("[title]")).toBeNull();
     useLocaleStore.setState({ language: "en" });
-    rerender(<Sidebar onAddClick={() => undefined} />);
+    rerender(<Sidebar />);
     expect(names()).toEqual(["Home", "Add", "Launcher", "Ideas", "Calendar", "Archive", "Trash", "Theme", "Account"]);
   });
 
@@ -118,7 +118,7 @@ describe("the rail", () => {
   });
 
   it("shows no browser menu on the rail, and leaves it to the path and to the windows of its entries", () => {
-    render(<Sidebar breadcrumbSlot={<button type="button">path</button>} onAddClick={() => undefined} />);
+    render(<Sidebar breadcrumbSlot={<button type="button">path</button>} />);
     // `false`: the browser's menu was refused.
     for (const name of ["홈", "추가", "런처", "휴지통", "테마", "계정"]) expect(fireEvent.contextMenu(screen.getByRole("button", { name }))).toBe(false);
     expect(fireEvent.contextMenu(document.querySelector('[data-slot="sidebar-scroll"]')!)).toBe(false);
@@ -143,16 +143,12 @@ describe("the rail", () => {
   ])("is one toolbar and one Tab stop, on %s at %s, whichever entries it has", (page, key) => {
     state.pathname = page;
     const stop = () => entries().filter((entry) => entry.tabIndex === 0 && !entry.matches(":disabled")).map((entry) => entry.dataset.sidebarKey);
-    const { rerender } = render(<Sidebar onAddClick={() => undefined} />);
+    render(<Sidebar />);
     expect(screen.getByRole("toolbar")).toHaveAttribute("aria-orientation", "vertical");
     expect(entries().every((entry) => screen.getByRole("toolbar").contains(entry))).toBe(true);
     expect(stop()).toEqual([key]);
-    // The `+` had the focus, then the project goes away: its button is another one, and disabled.
     act(() => screen.getByRole("button", { name: "추가" }).focus());
     expect(stop()).toEqual(["add"]);
-    act(() => screen.getByRole("button", { name: "추가" }).blur());
-    rerender(<Sidebar addDisabledReason="no" />);
-    expect(stop()).toEqual(["launcher"]);
   });
 
   it("tells the look that another page has come, and not between the two views of the Calendar", () => {

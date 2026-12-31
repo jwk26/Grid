@@ -82,7 +82,7 @@ presses its last row (`[role=menuitem]`) before `{ "day": … }`. A chosen prior
 
 The rail pairs by `data-sidebar-key` on `main` and `data-key` on the board, and its steps press by key, so no
 name breaks it (Phase 70 Task 324). Labels in English elsewhere: `main` has few fixed slots yet, so some selectors
-use its English `aria-label`s and button text (`New Bit` …). A task that moves
+use its English `aria-label`s and button text. A task that moves
 those strings into the Korean resources (Task 280 and later) updates this map in the same commit;
 an entry selector that matches nothing is warned ("no element for …"), and a step that cannot click
 stops the run with the step's text, so either shows where.
@@ -90,6 +90,10 @@ stops the run with the step's text, so either shows where.
 The rail's scenes differ from the board by decision (user, 2026-12-31, Task 325): the count badge has one grey at every number, and
 아이디어 has a light bulb, so the icon of that entry and the colours in `sidebar-badge-*` differ. 계정 has a ring around the person and one badge with a drawing in
 place of the check, the "!" and the dot, and an unstable connection shows nothing, so `sidebar-acct-*` differ.
+
+The `+` menu stands on the first line of the Grid, not 8px from its button, with the icons of the three kinds (user, 2026-12-31, Task 326), so
+`sidebar-add-*`, `menu-full-*`, `menu-cell-*` and `create-*` differ in place or icons. `"full": "<title path>"` (or `"home"`) shows that Grid with an item in every
+empty cell in this page alone: it is added to the answer of `get_snapshot` and written nowhere, since a guest's limit is too low to fill one.
 
 One guest serves a whole run, so a scene whose steps write (`trash-confirm-delete` moves a Node to
 Trash) has one width and stands after every scene that needs what it changes.

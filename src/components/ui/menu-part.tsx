@@ -104,6 +104,19 @@ export function afterSmallLayersClose(then: (areGone: boolean) => void) {
   wait();
 }
 
+/** Rows under a line of words (`data-part="head"`), which names them for assistive technology. */
+export function MenuGroup({ head, children }: { head: string; children: React.ReactNode }) {
+  const headId = React.useId();
+  return (
+    <div aria-labelledby={headId} role="group">
+      <div data-part="head" id={headId}>
+        {head}
+      </div>
+      {children}
+    </div>
+  );
+}
+
 export type MenuItemOwnProps = {
   variant?: "danger";
   /** Shown but not available: dimmed, focusable, and it runs nothing. */

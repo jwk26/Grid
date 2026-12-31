@@ -1,7 +1,7 @@
 import { afterSmallLayersClose, dropKeyRepeats } from "@/components/ui/menu-part";
 import { isWindowFocusWanted } from "@/lib/bit-window-focus";
 import { isBlockingLayerOpen, isDragActive } from "@/lib/dialog-layer";
-import { focusAddButton, isFocusFree, isGridEntryWanted, returnFocus, TASK_WINDOW } from "@/lib/grid-stop";
+import { isFocusFree, isGridEntryWanted, returnFocus, TASK_WINDOW } from "@/lib/grid-stop";
 import { leaveQuickAdd } from "@/lib/quick-add-leave";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 
@@ -13,14 +13,10 @@ let isOpening = false;
 export const isLauncherOpening = (): boolean => isOpening;
 
 export function openLauncher(): void {
-  const { activeOverlay, closeAll } = useQuickCaptureStore.getState();
+  const { activeOverlay } = useQuickCaptureStore.getState();
   if (isOpening || activeOverlay === "launcher" || isDragActive() || isBlockingLayerOpen()) return;
   // A quick-add field that holds its text says why; left, its cell gets the focus back from the launcher.
   if (!leaveQuickAdd({ focus: true })) return;
-  if (activeOverlay === "entry") {
-    closeAll();
-    focusAddButton();
-  }
   isOpening = true;
   // Each small layer gives the focus back as it goes, and the launcher then remembers what has it.
   afterSmallLayersClose((areGone) => {
@@ -28,6 +24,15 @@ export function openLauncher(): void {
     if (!areGone || isDragActive() || isBlockingLayerOpen()) return;
     useQuickCaptureStore.getState().openLauncher(isFocusFree() ? null : document.activeElement);
   });
+}
+
+/** Before a toast over the open `+` menu opens something: the menu, which holds the focus, goes first. */
+export async function closeEntryMenu(): Promise<void> {
+  if (useQuickCaptureStore.getState().activeOverlay !== "entry") return;
+  await new Promise((done) => afterSmallLayersClose(done));
+  // Asked for, and not drawn yet.
+  const { activeOverlay, closeAll } = useQuickCaptureStore.getState();
+  if (activeOverlay === "entry") closeAll();
 }
 
 /** Whether the element can still get the focus back, and is not in the part that is replaced. */

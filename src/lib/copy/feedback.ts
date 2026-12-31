@@ -42,7 +42,6 @@ export const GRID_UNAVAILABLE = {
   title: "Couldn't open this Grid.",
   reason: "It may have been deleted, moved to Trash or archived, or it may belong to another account.",
   goHome: "Go to Home",
-  addRestricted: "Adding restricted on this page",
 } as const;
 
 export const GUEST_CREATION_FAILURE = {

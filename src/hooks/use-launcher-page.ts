@@ -14,9 +14,9 @@ export function useLauncherPage(): { targets: LauncherTargets; isAvailable: bool
   const nodeId = nodeIdOf(usePathname()) ?? null;
   const routed = useRoutedNode(nodeId ?? "");
   const isAvailable = nodeId === null || (routed.status === "found" && isNodeAvailable(routed.node));
-  // A Node that is not in the account has no Grid to read; its rows are dimmed whatever Home holds.
+  // A Node that is not in the account has no Grid to read; its rows are dimmed whatever Home holds, so that is not waited for.
   const target = nodeId !== null && routed.status === "missing" ? OUTSIDE : createTargetFor(nodeId, routed);
   const isFull = useIsGridFull(target?.parentId);
-  if (target === null || isFull === null) return null;
-  return { targets: launcherTargets({ target, isAvailable, isFull }), isAvailable };
+  if (target === null || (isAvailable && isFull === null)) return null;
+  return { targets: launcherTargets({ target, isAvailable, isFull: isFull === true }), isAvailable };
 }

@@ -3,7 +3,7 @@
 > Source: `prototype/future-ideas` @ `e662163` — `src/app/prototype/quick-capture-create-variants/page.tsx`, variant id 1 (`"Surface (Main)"`) + `ScratchModal`
 > Structural baseline: `docs/brainstorming/2026-04-28-quick-capture-entry-surface/DECISION.md`
 > Date: 2026-06-02
-> Status: Draft
+> Status: Draft; replaced by the idea window (Phase 64) and the `+` menu (Phase 70; SPEC §Quick Capture), history from then on
 >
 > Scope: surface-specific visual realization of the anchored `+` entry surface and the Scratch capture modal. Does not replace DESIGN_TOKENS.md; reusable token contracts belong there.
 

@@ -234,7 +234,7 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 
 ### Current state
 - Status: In Progress
-- Next: stage 1, the menu
+- Next: stage 2, the rest
 - Open: none
 
 ### Log
@@ -256,3 +256,15 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
   - Learnings: React Patterns, Radix UI, Visual Verification, Accessibility, Testing.
 - Review (work plan): 2 to fix now (high: a guest's limit cannot fill a Grid for the comparisons; medium: "kept by a press elsewhere" does not fit a modal menu) → in the plan, the second for the user's word. Notes → in the plan, but for this, low: if a read of the page fails, the store says "open" with nothing drawn until the `+` is pressed again.
 - Decision: go-ahead on the work plan, with a press elsewhere that only closes the menu (user, 2026-12-31). The plan's line is corrected.
+- Stage 1 built. The 4 comparisons show no difference but the tokens of the app's menu (its grey, the reason's 12px, the icon's gap by margin). Taken along: 열기 on a toast left the focus on the `+`, since the rail stays from one Grid to the next (older; `use-open-item.ts`).
+- Review (stage 1): 1 to fix now, medium, rare (the deepest-level notice could open over the create window in the moment between the menu and its window) → fixed in `deepest-notice.tsx`, with a test. Notes: the focus after 열기 (low to medium, older) → fixed; "a failed page read leaves the `+` pressed with no menu" (low) → left; old words → stage 2.
+- The user's look at stage 1 (2026-12-31): two points. (1) The menu's upper left corner does not meet the line beside it: it lies 3px over the rail's line. (2) Its icons are not the ones used on the board, and should be one set.
+- Question: where the menu stands, and which icons. Options at http://127.0.0.1:8326/. Recommended: 가, its left edge on the rail's line, the same on every page and size, for the menus of the built-in entries too; it changes SPEC's 8px from the button. And A, the light bulb for 아이디어 wherever an idea is made (this menu, the launcher, the idea window); 프로젝트 and 할 일 keep the square and circle with a plus, which the empty cell's menu, the launcher and the create window share.
+- The user asked to see 다 (the menu starts on the first line of the Grid, 14px from the rail, on every page) and B (light bulb, the 2×2 of a project, the circle of a task), since 가 looked cramped (2026-12-31). Built in the app, the menus of the built-in entries by key and the launcher, the empty cell's menu, the create window and the idea window with them (`rail-edge.ts`, `kind-icons.ts`).
+- Question: 상태-40, "이 프로젝트는 열 수 없어요", stands under the rows 프로젝트 and 할 일 and reads as if it were about the row; it means the project at this address. Recommended: "여기에는 만들 수 없어요" / "Can't add here", in the launcher too.
+- Decision: stage 1 accepted, with 다, B and the English words of the two groups; at an unavailable address the rows are only dimmed, without words, since the screen says "Couldn't open this Grid." (user, 2026-12-31). The launcher and the create window keep 상태-40. The documents went along in stage 1's commit.
+
+### Checkpoint
+- Changed (stage 1): the `+` menu in `entry-surface.tsx`, one `+` in the rail, a group's words in the menu part; the Calendar's own `+` and the disabled `+` are gone; the comparison tool can show a full Grid.
+- Verified (stage 1): its tests, each guard taken away once; the 4 comparisons; in the browser nine pages at three windows, each kind made from each page to its toast, a second press, double click, held keys, touch, `Cmd+K`, Back, a Grid filled and trashed in another tab, an idea removed elsewhere, forced colours, reduced motion.
+- Please check: the menu open, on a full Grid, at the deepest level, at an unavailable address; the English words of the two groups.
