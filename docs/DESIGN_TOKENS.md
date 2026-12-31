@@ -487,7 +487,7 @@ writes them as rows of the token table below; nothing is guessed ahead of the me
   beside the rail reads `--sidebar-width` (probes `sidebar/cur-home`, `focus-key`, `full-8`).
 - **The current place:** the lime disc without an edge (user, 2026-12-29; the board has the ink edge), the same for every entry
   (`aria-current="page"`; probes `sidebar/cur-home`, `cur-inbox`, `cur-calendar`, `cur-trash`,
-  `fav-current`); inside a Favorite's project the ink edge alone (`data-inside`; probe `fav-sub`).
+  `fav-current`, where the board has a paler square); inside a Favorite's project the ink edge alone, a square one (`data-inside`; probe `fav-sub`).
 - **The name balloon** is the tooltip part at the entry's right, the launcher's with its key (probes `sidebar/name-tip`, `fav-long`).
 - **The count badge** `data-part="count"`: one quiet grey at every number, since it tells how many are kept and
   warns of nothing (user, 2026-12-31; the board has ink, amber from 8 and red from 15); its size and place from the probes
@@ -501,7 +501,9 @@ writes them as rows of the token table below; nothing is guessed ahead of the me
   (`data-account`), and one badge at the bottom right, `data-part="signal"` with `data-s` `offline`, `fail` or `warn`, whose drawing names the
   matter: Lucide `wifi-off`, `cloud-alert`. The more urgent one shows alone, offline first; an unstable connection shows nothing.
 - **A Favorite** is the project's drawing in its colour (`data-c`); a dotted slot; the drawer's button
-  with its number; the drawer's list as the menu's surface with 40px rows (probes `sidebar/fav-0` to `fav-5`, `drawer`, `drawer-open`). The
+  with its number; the drawer's list as the menu's surface with 40px rows (probes `sidebar/fav-0` to `fav-5`, `drawer`, `drawer-open`), on the
+  first line of the Grid as the rail's menus, its row in view lime without an edge as the current place. Several entries share the keys `favorite` and `slot`, so each
+  stop of the rail has an id of its own beside its key, `data-rail-stop` (Task 327). The
   chooser is the launcher's field and list in a small window (proposal `options/b6-slot`, B).
 - **Dragging:** what takes nothing is dimmed as today; the Favorites lit with their label (probes
   `sidebar/drag-bit`, `drag-node`), the slot as the target (`drag-node-over`), the line with its two ends
@@ -574,6 +576,10 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--sidebar-button-by-height`, `--sidebar-gap`, `--sidebar-padding`, `--sidebar-line-margin` | Its button by the height, of the two the smaller counts (`--sidebar-button-size`); space between entries, at the ends, around the line | 44px, 6px, 14px, 6px; under 760 38, 3, 10, 3; under 700 the button 36 | the same (Task 324) | |
 | `--sidebar-button-radius` | A disc | 50% | probe `sidebar/cur-home` (Task 324) | The page in view, and an entry whose list or window is open: `--selection-bg` without an edge (user, 2026-12-29). It comes from the circle of the pointer in 0.5s ease-out while a ring in the same lime spreads as far as in Home's landing (`sidebar-arrive`; none with reduced motion); the pointer: `--well-bg` |
 | `--mark-ring`, `--mark-line`, `--mark-leading` | A mark at an entry's corner: the ring in `--sidebar-bg` around it, the ink edge of the Calendar's mark, its line height | 2px, 1.2px, 1 | probes `sidebar/badge-3`, `cal-1` (Task 325) | Placed from the button's corner |
+| `--sidebar-short-line-width`, `--sidebar-short-line-margin` | The short line over the Favorites | 14px, 4px; under 1152 wide 12px; under 760 high 3px | probes `sidebar/fav-0`, `drawer` at three sizes (Task 327) | |
+| `--favorite-size`, `--favorite-slot-margin`, `--favorite-slot-line`, `--favorite-box-radius` | A project's drawing and a dotted slot; the space over a slot; its line; the corners of a slot and of the edge inside a Favorite | the button less 8px (36, 30, 28), 4px, #a5a399, 6px | the same, `fav-sub` (Task 327) | |
+| `--drawer-count-size`, `-weight`, `-spacing`, `-leading` | The number on the drawer's button, which has the `--mark-line` edge in ink | 13px, 800, -0.01em, 1.3; under 1440 12px; under 1152 11px | probe `sidebar/drawer` at three sizes (Task 327) | In forced-colours mode a 1px edge |
+| `--drawer-width`, `--drawer-row-height`, `-row-gap`, `-row-padding`, `--drawer-icon-size`, `--drawer-icon-gap`, `--drawer-max-height` | The drawer and its rows | 220px, 40px, 2px, 3px 10px 3px 6px, 30px, 12px, six rows and a half | probe `sidebar/drawer-open`; the height is not drawn (Task 327) | `--menu-*` surface, radius and type |
 | `--count-size`, `--count-font-size`, `--count-padding`, `--count-right`, `--count-weight` | The count | 18px, 10.5px, 4px, -4px, 700; beside a 38px button 16 and 10px; beside a 36px one 15, 9.5, 3, -3px | probes `sidebar/badge-3` to `badge-120`; the steps from the board's small windows (Task 325) | `--well-bg` with `--foreground` text; in forced-colours mode a 1px edge |
 | `--signal-size`, `--signal-pill-width`, `--signal-pill-height`, `--signal-pill-font-size`, `--signal-pill-right`, `--signal-pill-weight` | The Calendar's dot; past a deadline the pill with "!" | 10px; 15, 14, 10px, -2px, 900; beside a 38px button 9; 13, 12, 9px; beside a 36px one 8; 12, 11, 9px, -1px | probes `sidebar/cal-1`, `cal-3`, `cal-over`; the steps as above (Task 325) | Colours `--urgency-*` |
 | `--mark-warn-bg`, `--mark-fail-bg` | The account's badge: no backup check in 7 days; offline or a failed backup | `#ffb02e`, `#ff4b2e` | probes `sidebar/acct-offline`, `acct-backup-failed`, `acct-backup-stale` (Task 325) | Drawing in ink |
@@ -746,7 +752,7 @@ owner phase writes its values here.
 | Project icon set | the theme's own drawings / Lucide's icons in the theme's strokes / its own pixel drawings | Ink, neumorphism, claymorphism (Lucide), retro-mac (pixel) | `--project-icon-set`: Default `drawn` (Task 301), read by `use-theme-setting.ts` once for every icon and again when the theme changes; a missing or unknown value is Default's. Each skin phase writes its theme's |
 | Path presentation | breadcrumb bar / stack of parent windows whose title bars take breadcrumb drops | retro-mac | the breadcrumb (state screens) phase; retro-mac's value in its skin phase |
 | Navigation shell | icon rail / labelled sidebar / desktop with a menu bar | Ink, retro-mac | `--navigation-shell`: Default `icon-rail` (Task 324), which nothing reads yet; the first theme that differs adds what reads it. retro-mac's menu bar needs the read-only one-component-tree check before its skin phase is planned |
-| Favorites overflow | drawer / folder | retro-mac | Phase 70 declares Default's value, drawer; retro-mac's value, and what reads it, in its skin phase |
+| Favorites overflow | drawer / folder | retro-mac | `--favorites-overflow`: Default `drawer` (Task 327), which nothing reads yet; retro-mac's value, and what reads it, in its skin phase |
 | Guide pointing | rail button or desktop icon; Favorites slot or folder; breadcrumb or parent title bar; tip name balloon shown or not; guide veil dims, fogs or none | retro-mac, neumorphism, claymorphism | the first-visit guide phase |
 | Pointer response | hover shown / none | retro-mac | the phase that first builds a shared hover state |
 

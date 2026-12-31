@@ -1099,7 +1099,7 @@ Backup opens from the account window ([Account backup](#account-backup)).
   the rail's stop is Home it comes after the rail by `Tab`, and when the stop lies below, before it. Tab enters at the entry
   that had the focus last on this visit of the page, otherwise at the current place, otherwise at Home. When the
   entry with the focus goes (a Favorite removed, sent away or gone in another tab), the next one in its place has it, else the one
-  above; after the drawer's last row the last Favorite shown; and when the page changes with it, the page has it. `Enter` does what a click does, once for a held key.
+  above; among the Favorites that is what stands at its place now, a dotted slot, the drawer's first one or its button too, never 휴지통; after the drawer's last row the last Favorite shown; and when the page changes with it, the page has it. `Enter` does what a click does, once for a held key.
 - **Menus.** The three built-in entries open a menu with Open alone, the Calendar too (user,
   2026-12-26), and a Favorite the project's menu, as [Opening](#item-menus-and-grid-keyboard-from-phase-60)
   says. Elsewhere on the rail a right-click opens nothing, the browser's menu neither (user, 2026-12-29). A menu, the drawer, the chooser and the `+` menu close when the page changes under them,
@@ -1133,7 +1133,8 @@ five: none). A new account and the demo have none.
 - A Favorite shows only while its project and every project above it are neither in Trash nor in
   the Archive, so one inside a project that is just being sent goes with it at once.
 - **The drawer** opens beside its button, on a click or `Enter`: icon and title for each row, the
-  current place marked, the same menu, a scroll with the cue 아래에 더 있어요 when it is long. `Esc`, a press outside
+  current place marked, the same menu, one Tab stop with `↑` and `↓` that starts at the page in view, else at the first row. It shows six rows and a
+  half, then scrolls with the cue 아래에 더 있어요, and a long title takes more lines (Task 327). `Esc`, a press outside
   and a change of the page close it, and the focus goes back to the button. The menu of a row opens over the open
   drawer and gives the focus back to the row; when what it opens closes the drawer, as an edit window does, the
   drawer's button has the focus afterwards.
@@ -3794,6 +3795,8 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/grid/create-dialogs.tsx`, `src/stores/quick-capture-store.ts` *(Phase 61)* | The one host of the create window, mounted in `providers.tsx`: what is typed, where it goes, its questions and its answer; and the request a page makes to it (Task 291), an edit's too from Task 305 |
 | `src/components/item-window/`, `src/hooks/use-leave-window.ts`, `src/hooks/use-hold-focus.ts`, `src/lib/utils/deadline-question.ts` *(Phase 65)* | The create and edit window, its fields and rules; the ways out and the hold on the focus that it shares with the idea window; when a deadline later than the parent's is asked about |
 | `src/hooks/use-step-dates.ts`, `src/lib/step-queue.ts`, `src/lib/utils/step-place.ts`, `src/hooks/use-deadline-question.ts` *(Phase 68)* | The dates of a task's steps: what is typed, asked, sent and focused; the new order after a date, one queue for each task that outlives the window; the pure rule of a dated step's place; the task window's two questions about a later deadline (Task 316) |
+| `src/components/layout/favorites/` *(Phase 70)* | The Favorites on the rail: those that have a place, the dotted slots, the drawer with its button, how many places the window's height has (Task 327) |
+| `src/hooks/use-arrival.ts` *(Phase 70)* | Whether the disc of the page in view comes with its motion, once for each arrival (Tasks 332 and 327) |
 | `src/hooks/use-favorites.ts`, `src/lib/utils/favorites.ts` *(Phase 70)* | The Favorites, live, and the one add, move and remove; the pure rules of which show, in what order, and where one goes (Task 323) |
 | `src/components/shared/deadline-windows.tsx`, `src/components/shared/date-picker-place.ts` *(Phase 68)* | The small windows of a date and of a time around any button, for the deadline row and for a step; where they open (Tasks 321, 316) |
 | `src/hooks/use-edit-item.ts`, `src/hooks/use-edited-item.ts` *(Phase 65)* | The one owner of an edit window's save: one write, and the moved toast; the edited item, live (Task 305) |
