@@ -67,3 +67,16 @@ export const end = async (...sessions: Client[]) => {
     await s.end();
   }
 };
+
+/** A call that is on the server before the next one begins. */
+export const settled = async (u: TestUser, call: (db: Client) => Promise<Envelope>): Promise<Envelope> => {
+  const db = await openSession(u);
+  try {
+    const e = await call(db);
+    expect(e.status, JSON.stringify(e.rejection)).toBe("applied");
+    await db.query("commit");
+    return e;
+  } finally {
+    await end(db);
+  }
+};

@@ -14,6 +14,15 @@ export const now = async (db: Client) =>
 /** The titles of the rows in `changes`. */
 export const written = (e: Envelope) =>
   [...(e.changes.nodes?.upserted ?? []), ...(e.changes.bits?.upserted ?? [])].map((r) => r.title).sort();
+/** What a restore answered beside the id: how each row that came back stood before (Phase 72). */
+export type RestoreValue = { state: "trash" | "archive"; id: string; nodes: Entry[]; bits: Entry[] };
+export type Entry = { id: string; parent_id: string | null; x: number; y: number; deleted_at: number | null; archived_at: number | null };
+export const undoOf = (e: Envelope) => (e.result as { undo?: RestoreValue } | null)?.undo;
+/** The value after wait(ms): the stored times move back, so its own do too. */
+export const aged = (value: RestoreValue, ms: number): RestoreValue => {
+  const old = (e: Entry) => ({ ...e, deleted_at: e.deleted_at === null ? null : e.deleted_at - ms, archived_at: e.archived_at === null ? null : e.archived_at - ms });
+  return { ...value, nodes: value.nodes.map(old), bits: value.bits.map(old) };
+};
 /** A row as it was before a step: go() resets every mtime. */
 export const still = (a: Row) => ({ ...a, mtime: 1 });
 
@@ -26,6 +35,8 @@ export type Scene<P extends Plan> = {
   go: (fn: string, name?: P[number][0], reserved?: { x: number; y: number }[]) => Promise<Envelope>;
   /** The Undo of the move that gave the project this `deleted_at`, the same way. */
   undo: (name: P[number][0], movedAt: unknown) => Promise<Envelope>;
+  /** The Undo of a restore, with the value that the restore answered (Phase 72), the same way. */
+  undoRestore: (value: unknown) => Promise<Envelope>;
   wait: (ms: number) => Promise<void>;
   row: (name: P[number][0]) => Promise<Row>;
   rows: () => Promise<Record<P[number][0], Row>>;
@@ -45,6 +56,7 @@ export async function scene<const P extends Plan>(user: TestUser, plan: P, test:
       db, owner, i, row,
       go: (fn, name, reserved) => step(fn, [...(name === undefined ? [] : [i[name]]), ...(reserved ? [JSON.stringify(reserved)] : [])]),
       undo: (name, movedAt) => step("undo_trash_node", [i[name], movedAt]),
+      undoRestore: (value) => step("undo_restore", [value]),
       wait: (ms) => owner(() => pass(db, user.id, ms)),
       rows: async () => Object.fromEntries(await Promise.all(plan.map(async ([name]) => [name, await row(name)]))) as Record<P[number][0], Row>,
     });

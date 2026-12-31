@@ -355,6 +355,9 @@ isOneToOne: false
 "undo_direct_placement":
 { Args: { "p_result": Json,"p_source": Json }; Returns: Json
                            },
+"undo_restore":
+{ Args: { "p_undo": Json }; Returns: Json
+                           },
 "undo_staged_placement":
 { Args: { "p_candidate": Json,"p_result": Json,"p_source": Json }; Returns: Json
                            },
