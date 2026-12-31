@@ -424,6 +424,19 @@ describe("meanwhile, in the item", () => {
     });
   });
 
+  // 방 only gets its level back; it was archived on its own all along, and so was its task.
+  it("archive: a task archived alone in a project that only changes its level is left as it is", async () => {
+    await inScene(plan, async (s) => {
+      for (const [fn, n] of [["archive_bit", "paint"], ["archive_node", "room"], ["archive_node", "move"], ["archive_node", "home"]] as const) {
+        await s.go(fn, n);
+        await s.wait(DAY);
+      }
+      const was = await same(s.db);
+      await undone(s, await back(s, "unarchive_node", "move"));
+      expect(await same(s.db)).toEqual(was);
+    });
+  });
+
   it.each(states)("%s: something in it deleted for good, unarchived or trashed and back, is no hindrance", async (_l, start) => {
     await inScene(plan, async (s) => {
       let value = await start(s);

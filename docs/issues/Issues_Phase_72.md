@@ -26,15 +26,17 @@ Unattended run (user, 2027-01-01): Task 327, then 335
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
 | 335 | SCHEMA Hook 5: a Bit that an old tab archived alone meanwhile gets its project's time when the Undo sends the project back to the Archive (the part of the proposal that the review asked to name) | Task 335, Work plan, `[proposal]` (2) | leave out the condition in `undo_restore()` and the sentence |
+| 335 | Not built, waits for the answer: a task sent to Trash meanwhile can be deleted with its project before its own 30 days are over (MI-1). Recommended: the cleanup leaves the project until then | Task 335, Log, Question to the user | - |
+| 335 | The fixes of the stage review, without a review of their own yet: a task archived alone in a project that only changes its level is left as it is; more words in SCHEMA Hook 5 and Locks | Task 335, Log, Review (stages 1 and 2) | revert the last `fix(db)` commit |
 
 Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `pnpm test` 5801 passed (297 files); `pnpm lint` 0 errors, 3 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1713 passed (59 files; under the hold file, let go after it).
 
 ## Task 335 — The Undo of a restore, with the dates that were
 
 ### Current state
-- Status: In Progress
-- Next: `expert` review of stages 1 and 2 together, its fixes, then Finish
-- Open: none
+- Status: Awaiting User Decision
+- Next: the answer to MI-1 (Question to the user, Log); then its change with tests, the gates it affects, the Finish review, the Checkpoint
+- Open: MI-1
 
 ### Log
 - Work plan:
@@ -59,3 +61,7 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - At account size (500 projects, 2,500 tasks in one tree; medians): the restores take as long as before (0.9 to 1.5 seconds), their Undo 0.3 seconds from Trash and 1.4 to the Archive. The first form of the locks took up to 4.7, since a list was worked out again for every row (LEARNINGS, Phase 71 mi-3).
 - Races, both orders, and the test that holds each pair: `undo-restore-races.db.test.ts`: against a trash, a restore of the item and of a task beside it, the same Undo twice, an archive, an unarchive, `hard_delete_node()`, Empty Trash, the cleanup, a create in the item and beside it, a move of the item and one into the project above, `set_favorite()` of the project above and of another, a Stage of the idea, `restore_account()` for both states; what `internal.lock_undo()` holds, and lets go.
 - Stage 2 built: `RestoreResult` and `RestoreUndo` in `datastore.ts`; the acceptance's three examples pass on the real store in `supabase-store.db.test.ts`.
+- Review (`expert`, stages 1 and 2): no honest value touches another account, hides or strands an item or leaves a row out of `changes`; one Fix now, MI-1, which needs the user. Fixed: a task archived alone in a project that only changes its level got that project's date (its case failed first); two sentences of SCHEMA that said less than the SQL; a comment; two more races, the permanent delete and the move of the former project. Left, both low: "A value from an earlier restore still works after a second one", by the letter of "Nothing to do"; "A hand-made value can hide the user's own project", for which it "found no way there with values the app gets, short of five steps within 5 seconds". These fixes have had no review of their own; the Finish review covers them.
+- MI-1 [Open]: a task in Trash is deleted before its own 30 days are over (medium, unlikely, data loss; no screen calls the Undo before Phase 73). 이사 has 2 days left in Trash and is restored; its task 메모 is sent to Trash, which gives it 30 days; the Undo of the restore gives 이사 its 2 days back, and when they are over 메모 goes with it, though its row says 30 days. The same for a task beside the item in a project above that goes back — cause: `internal.purge()` deletes every Bit of a project that expires, whatever the Bit's own time; until this task a project's time was never older than that of a task in Trash in it — fix: waits for the answer below.
+- Question to the user (MI-1): what happens to 메모? (a) recommended: the cleanup leaves a project in Trash until the newest task in Trash inside it has had its 30 days too; what has expired in it goes by its own date as before. It keeps the promise on the row and continues the rule "the cleanup goes by each item's own date" (user, 2026-12-26), which holds for projects only. Trade-off: 이사 itself can stay in Trash past its last day; it changes the cleanup and a sentence of Hook 6, which the plan does not cover, so it was not built. (b) 메모 takes the time of 이사: the row is true, but its days are lost. (c) Accepted limit, written into Hook 5.
+- The full gate passes on this state (Finish 1): the Finish review and the Checkpoint wait for the answer, since (a) and (b) change the SQL.

@@ -664,6 +664,7 @@ declare
   v_shift integer := 0;
   v_at bigint[];
   v_nodes uuid[] := '{}';
+  v_gone uuid[] := '{}';
   v_bits uuid[] := '{}';
   v_leaves uuid[] := '{}';
   v_dropped jsonb := '{"candidates": [], "breakdowns": []}';
@@ -792,8 +793,8 @@ begin
            where c.user_id = v_user
         ) w
        where n.id = w.id and n.user_id = v_user and (w.goes or v_shift <> 0)
-      returning n.id
-    ) select coalesce(array_agg(id), '{}') into v_nodes from written;
+      returning n.id, w.goes
+    ) select coalesce(array_agg(id), '{}'), coalesce(array_agg(id) filter (where goes), '{}') into v_nodes, v_gone from written;
   end if;
 
   -- The Bits. In the Archive none may stand there on its own (Hook 10): one keeps a time within 5 seconds of its
@@ -816,7 +817,7 @@ begin
          where c.user_id = v_user
            and case when v_trash then c.deleted_at is null and (c.parent_id = any (v_walk) or c.id = any (v_lone))
                     else c.parent_id = any (v_walk)
-                         and (c.archived_at is null or (c.parent_id = any (v_nodes) and internal.archived_on_its_own(c.archived_at, n.archived_at)))
+                         and (c.archived_at is null or (c.parent_id = any (v_gone) and internal.archived_on_its_own(c.archived_at, n.archived_at)))
                end
       ) w
      where b.id = w.id and b.user_id = v_user

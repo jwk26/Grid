@@ -1598,8 +1598,8 @@ checks the locked rows again after it holds them (S30; user, 2026-10-22):
 - **The Undo of a restore and of an archive** (Phase 72, Hooks 5 and 11). `undo_archive_node()` locks as a restore of the
   topmost Node that it brings back: that one's whole subtree with their Grids, Home's always among them, and the Nodes above it, not
   only the subtree of the Node that it is called with. `undo_restore()` takes no cell, so no Grid lock: in one statement by id it locks the
-  subtree of the item and of every Node that the value names, with the Nodes above each, and the former parent with those above
-  that one; then the Bits by id. Both take the ids that the statements return and settle in one block, three times at most, then `40001`.
+  subtree of the item and of every Node that the value names, with the Nodes above each, the Node that holds a Bit that is the item, and the former parent, each with those above
+  it; then the Bits by id. Both take the ids that the statements return and settle in one block, three times at most, then `40001`.
 - **Pulling** (Phase 66, Hook 2). A call of `update_node()` or `update_bit()` with
   `p_pull` keeps to the same order over everything it may write: the Nodes in one
   statement by id, then the Bits by id, then the Chunks by id. It takes the ids that
@@ -2410,7 +2410,7 @@ could not do that: it gives today's time, and the 5-second window would then tak
   each item that came back, as it stood before: `id`, `parent_id`, `deleted_at`, `archived_at`, `x`, `y`; an item that stays in Trash
   and lost only its `archivedAt` is one too. A row that got only `mtime` or a new level has no entry. Deployed code does not read the key.
 - **`undo_restore(p_undo)`** takes that value back as it was given, in one transaction, for both states. It
-  checks its shape and its times (a time of the named state on every entry, none below 0 or in the future), otherwise
+  checks its shape and its times (a time of the named state on every entry, none of 0 or below or in the future; a cell of the Grid; no id twice; an entry for `id`), otherwise
   `invalid_input`; a system Node is `invalid_target`. With `state: "archive"` the `id` is a Node, otherwise `invalid_input`, and a
   Bit whose Node goes back keeps a time within 5 seconds of its Node's and gets that of its Node otherwise, whatever its entry says and also when it was
   archived by itself meanwhile, so that none is archived on its own. A system Node in any entry is `invalid_target` too. An entry that is gone, or is another account's, is left out;

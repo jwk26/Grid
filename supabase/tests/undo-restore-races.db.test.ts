@@ -28,7 +28,7 @@ async function both(
       const [a, b] = undoFirst ? await race(w.u, undo(value), call, waiting) : await race(w.u, call, undo(value), "undo_restore");
       const e = undoFirst ? { undo: a, other: b } : { undo: b, other: a };
       await check({ undoFirst, w, value }, e);
-      // Nothing live, and nothing alone, under one in Trash or in the Archive.
+      // Nothing live under one in Trash or in the Archive; undo-restore.db.test.ts and the made-up trees have all the rules.
       const { rows } = await w.owner.query(
         `with item as (select id, title, parent_id, deleted_at, archived_at from app.nodes where user_id = $1
                        union all select id, title, parent_id, deleted_at, archived_at from app.bits where user_id = $1)
@@ -122,6 +122,33 @@ describe("against the lifecycle calls on the same tree", () => {
       expect(await w.row("dishes")).toBeUndefined();
       if (undoFirst) for (const n of ["home", "move", "quote"] as const) expect(await w.row(n), n).toBeUndefined();
       else expect((await w.row("home")).deleted_at).toBe(at(value));
+    });
+  }, 60_000);
+});
+
+describe("back under the former project, against what happens to that one", () => {
+  // 이사 was archived 35 days ago, 집안일 is in Trash or live: its restore took 이사 to Home, or 집안일 was restored since.
+  const onHome = (trashed: boolean) => async (w: World) => {
+    await old(w, "archived_at", "move", "quote");
+    await settled(w.u, run("soft_delete_node", w.i.home));
+    const value = undoOf(await settled(w.u, run("unarchive_node", w.i.move)))!;
+    if (!trashed) await settled(w.u, run("restore_node", w.i.home));
+    return value;
+  };
+
+  it("its permanent delete: 이사 is in the Archive without a parent, whichever came first", async () => {
+    await both("former-hard", onHome(true), (w) => run("hard_delete_node", w.i.home), "hard_delete_node", async ({ w, value }, e) => {
+      applied([e.undo, e.other]);
+      expect(await w.row("home")).toBeUndefined();
+      expect(await w.row("move")).toMatchObject({ parent_id: null, level: 0, x: 0, y: 0, deleted_at: null, archived_at: value.nodes[0].archived_at });
+    });
+  }, 60_000);
+
+  it("its move: 이사 is under it, on the level that follows", async () => {
+    await both("former-move", onHome(false), (w) => run("update_node", w.i.home, JSON.stringify({ parent_id: null, x: 9, y: 7 })), "update_node", async ({ w, value }, e) => {
+      applied([e.undo, e.other]);
+      expect(await w.row("home")).toMatchObject({ parent_id: null, level: 0 });
+      expect(await w.row("move")).toMatchObject({ parent_id: w.i.home, level: 1, archived_at: value.nodes[0].archived_at });
     });
   }, 60_000);
 });
