@@ -276,3 +276,34 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 - Not checked: "I did not press the sign-out button in the app"; Safari and Firefox, a real touch screen, a screen reader.
 - Lesson: a layer that closes first and opens its window a moment later leaves a gap in which whatever waits for "nothing is open" comes → look for such waiters when a surface becomes a menu. In jsdom a guard of one test (a swallowed second press) can eat the first press of the next → press at another place.
 - Review: 1 a guest cannot fill a Grid for the comparisons (high, plan) → fixed. 2 "kept by a press elsewhere" (medium, plan) → the plan's line changed by the user. 3 the notice over the create window (medium, fix now) → fixed. 4 the focus stays on the `+` after 열기 (low to medium, older) → fixed. 5 `Cmd+K` and the notice (low, note) → open.
+
+## Task 327 — The Favorites on the rail: slots, drawer, the row in a card's menu
+
+### Current state
+- Status: In Progress
+- Next: stage 1
+- Open: mi-2, mi-5 and mi-6 (this task)
+
+### Log
+- Work plan:
+  - **Stage 1, what lies under it** (`User looks at or decides: none`).
+    - `use-rail-focus.ts`: a stop has an id of its own (`data-rail-stop`; a slot's is its place), since entries share the keys `favorite` and `slot`. When a stop of the Favorites goes, what now stands at its place has the focus, else the last one there; today it can jump to 휴지통. mi-5: a blur counts only when the entry is no longer `document.activeElement` or is disabled; passing the focus on also sets the memory.
+    - `use-arrival.ts`, mi-6: the mark ends with its `animationend`; a late entry counts only if the drawing before was still unread.
+    - `sidebar-entry.tsx`: takes a drawing for an icon; mi-2: only the scroll in the frame after the focus keeps the balloon.
+    - `afterSmallLayersClose()`: asks again when a balloon took the `Esc` (older; `Cmd+K` then did nothing).
+    - `use-favorites.ts`: also the account's Nodes, from which the Favorites above the page are found as it is drawn; `add`, `move`, `remove` as plain functions, so that a card reads nothing.
+    - `item-menu.ts`, `item-menu.tsx`, `menu.ts`: the row after Edit, with the board's star. The map's `keyMap` for the missing row goes with it.
+  - **Stage 2, the Favorites** (`User looks at or decides: the 11 scenes; the drawer's place and height; a card's menu; the words below`).
+    - `src/components/layout/favorites/`: the part, a Favorite, the drawer, the window's height. Until they are read only the short line shows; if they blink on a rail drawn anew, the account's last ones are kept.
+    - `aria-current` for the page, `data-inside` for a Favorite above it. A closed drawer marks nothing, and `Tab` then enters at 홈.
+    - The drawer is a named popover, not a menu, since Task 333 opens a menu over it and 328 drags its rows. It starts on the Grid's first line, as the rail's menus since Task 326 (board: 8px). At most six and a half rows, then it scrolls with its cue.
+    - Its rows are one Tab stop by the rail's hook, from the current row, else the first; held keys press once; no browser menu. A row gives the focus to the button, closes the drawer, then goes to its Grid.
+    - Closed, also by a press outside, the button has the focus, or with the last row gone the last Favorite, unless something else has it or a Grid or task window wants it.
+    - Copy: 사이드바-14 "Remove from favorites"; 안내-104 "Pin the projects you open often to your favorites"; 사이드바-34 즐겨찾기 {n}개 더 보기, "More favorites, {n}".
+    - `grid.json`: 11 scenes, two at two more sizes, with an entry for Favorites; a scene names its Favorites, set through `set_favorite()` as the guest.
+  - **Stage 3, the rest** (`User looks at or decides: none`): SPEC, DESIGN_TOKENS, the setting "Favorites overflow", the maps' README, `ko-copy.tsv`; every scene with the rail or a card's menu.
+  - **Verification:** tests first, by the plan's list, with the fifth of 5, 6 and 7 Favorites going, a height that changes with the drawer open, `Cmd+K` with a balloon open, page and entry read together. Each guard taken away once. The gate without `test:db` and `check:edge`. In the browser, with the hold file: the plan's list, the leave question from a drawer row, the wheel at 1024×500, the stored order, Back on the production build.
+  - **Not in it:** the press of a slot and a Favorite's menu (333); dragging (328), so the Favorites dim with the rail until then.
+  - Learnings: React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
+- Review (work plan): 5 to fix now, all medium (the focus jumps to 휴지통; a press outside the drawer leaves it on nothing; `Cmd+K` under a balloon; no height and cue for the drawer; mi-6 worded so that the motion could go) → in the plan. Notes, low → in the plan.
+- Decision: go-ahead on the work plan (user, 2027-01-01).
