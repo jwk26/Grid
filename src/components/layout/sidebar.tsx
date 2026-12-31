@@ -11,6 +11,7 @@ import {
   requestActiveTriageDeparture,
   useTriageRouteFocusHandoff,
 } from "@/hooks/use-triage-departure";
+import { useRailMarks } from "@/lib/forced-rail-marks";
 import { useSessionVariant } from "@/lib/auth/use-session-variant";
 import type { Node } from "@/types";
 
@@ -27,8 +28,8 @@ export function Sidebar(props: SidebarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const sessionVariant = useSessionVariant();
-  const globalUrgency = useGlobalUrgency();
   const { systemNodes, scratchCount } = useInbox();
+  const marks = useRailMarks(scratchCount, useGlobalUrgency());
 
   function hrefOf(role: NonNullable<Node["systemRole"]>): string | null {
     const node = systemNodes.find(({ systemRole }) => systemRole === role);
@@ -56,11 +57,11 @@ export function Sidebar(props: SidebarProps) {
       </Suspense>
       <SidebarRail
         {...props}
-        globalUrgency={globalUrgency}
+        globalUrgency={marks.urgency}
         onNavigate={navigate}
         pageHrefs={{ inbox: hrefOf("inbox"), archive: hrefOf("archive_view") }}
         pathname={pathname}
-        scratchCount={scratchCount}
+        scratchCount={marks.ideas}
         sessionVariant={sessionVariant}
       />
     </>

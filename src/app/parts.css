@@ -3939,6 +3939,7 @@
   }
 
   [data-sidebar-key] {
+    position: relative;
     flex: none;
     width: var(--sidebar-button-size);
     height: var(--sidebar-button-size);
@@ -3981,7 +3982,63 @@
     filter: saturate(0.5);
   }
 
+  /* ── The marks at an entry's corner (Task 325) ── */
+  [data-part="count"] {
+    position: absolute;
+    top: -2px;
+    right: var(--count-right);
+    display: grid;
+    place-items: center;
+    min-width: var(--count-size);
+    height: var(--count-size);
+    padding: 0 var(--count-padding);
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--well-bg));
+    color: hsl(var(--foreground));
+    box-shadow: 0 0 0 var(--mark-ring) hsl(var(--sidebar-bg));
+    font-size: var(--count-font-size);
+    font-weight: var(--count-weight);
+    line-height: var(--mark-leading);
+  }
+
+  [data-part="signal"] {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: var(--signal-size);
+    height: var(--signal-size);
+    border: var(--mark-line) solid hsl(var(--foreground));
+    border-radius: var(--pill-radius);
+    box-shadow: 0 0 0 var(--mark-ring) hsl(var(--sidebar-bg));
+  }
+
+  [data-part="signal"][data-urgency="near"] {
+    background-color: hsl(var(--urgency-near));
+  }
+
+  [data-part="signal"][data-urgency="soon"] {
+    background-color: hsl(var(--urgency-soon));
+  }
+
+  [data-part="signal"][data-urgency="overdue"] {
+    top: 0;
+    right: var(--signal-pill-right);
+    display: grid;
+    place-items: center;
+    width: var(--signal-pill-width);
+    height: var(--signal-pill-height);
+    background-color: hsl(var(--urgency-overdue));
+    color: hsl(var(--foreground));
+    font-size: var(--signal-pill-font-size);
+    font-weight: var(--signal-pill-weight);
+    line-height: var(--mark-leading);
+  }
+
   @media (forced-colors: active) {
+    [data-part="count"] {
+      border: 1px solid CanvasText;
+    }
+
     [data-sidebar-key][aria-current="page"] {
       border: 2px solid Highlight;
     }

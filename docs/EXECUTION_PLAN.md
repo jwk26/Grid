@@ -1965,8 +1965,9 @@ Grid's and the Calendar's drags before and after, a window of 1024×500; forced-
 ### Task 325: [ ] The marks of the rail, and backup from the account window
 
 **Files and actions:**
-- The count badge as a part (`data-part="count"`, `src/components/ui/`) with its specimen, used by 아이디어: 8 and 15 as today, the board's
-  colours.
+- The count badge as a part (`data-part="count"`, `src/components/ui/`) with its specimen, used by 아이디어: one quiet grey at every
+  number, without the tones from 8 and 15 (user, 2026-12-31).
+- The icon of 아이디어 becomes a light bulb, on the rail alone; the trays inside the Ideas page wait for its phase (user, 2026-12-31).
 - The Calendar's mark (`data-part="signal"`): `near` and `soon` as a dot with an ink edge, `overdue` as the red pill with "!", from
   `useGlobalUrgency()` as it is; an edge in forced-colours mode (Phase 67, Task 310).
 - `account-button.tsx`: the backup's mark at the bottom right from `use-backup.ts` (failed, stale; none for a guest), beside the connection

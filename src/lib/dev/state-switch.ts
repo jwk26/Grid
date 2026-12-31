@@ -6,6 +6,7 @@ import type { ConnectionState } from "@/lib/db/connection-monitor";
 import type { DataStore } from "@/lib/db/datastore";
 import type { GriddoSupabaseClient } from "@/lib/db/supabase-client";
 import { WRITE_FUNCTION } from "@/lib/db/supabase-store";
+import { REAL_RAIL_MARKS, type ForcedRailMarks } from "@/lib/forced-rail-marks";
 import type { ForcedState } from "@/lib/feedback/forced-item-status";
 
 /**
@@ -334,6 +335,9 @@ type StateSwitchState = {
   /** A forced backup status (Task 258), or null for the real one. */
   backupScenario: BackupScenario | null;
   setBackupScenario: (scenario: BackupScenario | null) => void;
+  /** The forced marks of the rail (Phase 70), each `null` for the real one. */
+  railMarks: ForcedRailMarks;
+  setRailMarks: (marks: Partial<ForcedRailMarks>) => void;
   /** A forced deletion-grace dialog (Task 266), or null for the real state. */
   deletionGraceScenario: DeletionGraceScenario | null;
   setDeletionGraceScenario: (scenario: DeletionGraceScenario | null) => void;
@@ -367,6 +371,8 @@ export const useStateSwitchStore = create<StateSwitchState>()((set, get) => ({
   network: null,
   backupScenario: null,
   setBackupScenario: (backupScenario) => set({ backupScenario }),
+  railMarks: REAL_RAIL_MARKS,
+  setRailMarks: (marks) => set((current) => ({ railMarks: { ...current.railMarks, ...marks } })),
   deletionGraceScenario: null,
   setDeletionGraceScenario: (deletionGraceScenario) => set({ deletionGraceScenario }),
   backupInjections: [],
@@ -423,7 +429,7 @@ export const useStateSwitchStore = create<StateSwitchState>()((set, get) => ({
     }));
     return found;
   },
-  reset: () => set({ forced: {}, injections: [], network: null, backupScenario: null, deletionGraceScenario: null, backupInjections: [] }),
+  reset: () => set({ forced: {}, injections: [], network: null, backupScenario: null, railMarks: REAL_RAIL_MARKS, deletionGraceScenario: null, backupInjections: [] }),
 }));
 
 // --- The DataStore wrapper --------------------------------------------------

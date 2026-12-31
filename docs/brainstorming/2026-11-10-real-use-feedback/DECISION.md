@@ -1823,6 +1823,11 @@ preparation, and its `/craft-docs`):**
   the launcher's search and the task window in the Calendar phase, as one part; 위치 of the
   Trash screen in its phase; the search of the Ideas page's map in its phase. Until then the
   launcher keeps its path as text.
+- **The count of 아이디어 is no alarm** (user, 2026-12-31, at the look of Task 325). One quiet grey badge at every number, "99+"
+  from 100; the amber from 8 and the red from 15 go, which came from the time when the page was an inbox to empty (mockup
+  DECISION, "keeps main's tones"). So the only red on the rail is a real warning. Not chosen: ink with lime at every number, no number.
+- **아이디어 has a light bulb** (user, 2026-12-31): the tray looked too like the box of 아카이브. A project can have a light bulb
+  too, in its colour; accepted. The trays inside the Ideas page change in the 아이디어 phase. Not chosen: a sticky note, a notebook with a pen.
 - **Left out:** 도움말 (map 12), the new account window and the language switch (11), finished
   ideas left out of the badge (10), the light and dark choice (after the link).
 

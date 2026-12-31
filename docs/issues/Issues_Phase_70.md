@@ -172,3 +172,44 @@ Unattended run (user, 2026-12-29): Task 332, alone. The go-ahead on its work pla
 - Not checked: "A toast labelled 열기 itself, a menu opened by key under a toast, and a page change by a link under an open menu"; "Drags of items already placed on a Calendar day, and Calendar drags by touch"; "English, reduced motion, the time picker beside the path, real touch hardware, Safari and Firefox"; mi-3 with real long titles (the path was cut by CSS).
 - Lesson: a part that passes the focus on by what it remembers takes it from whoever got it meanwhile → ask `document.activeElement` at that moment. A test for it passed on the old code, since jsdom sends a blur that the browser does not → run a new test once without its fix.
 - Review: 1 no stop left when `+` is disabled (medium, plan) → fixed. 2 a card let go left of the window (medium, plan) → fixed. 3 the focus taken from `Go to Home` (medium, fix now) → fixed. 4 the window in the background (medium for 327, note) → mi-5.
+
+## Task 325 — The marks of the rail, and backup from the account window
+
+### Current state
+- Status: Awaiting User Decision
+- Next: stage 1 acceptance, with the badge's tones and the icon of 아이디어 to decide (Log). The prepared window: http://localhost:3000/ at 1920×960, seeded, the State switch open (its section "Rail" forces the number and the level; nothing is forced); the sheet http://127.0.0.1:8325/ (from the scratch folder). The hold file is taken for it. After acceptance: commit stage 1, then stage 2
+- Open: mi-4
+
+### Log
+- Work plan:
+  - **Stage 1, 아이디어 and 캘린더** (`User looks at or decides: the badge and the mark at three sizes; the words of 사이드바-35 to 37`).
+    - `src/components/ui/count.tsx` and `signal.tsx` (`data-part`), look in `parts.css`, tokens in `globals.css`, measured on the board. Their size follows the button's step, by width and height; they are placed from the button, no more from the icon. The badge's spring goes; a real edge holds each mark in forced-colours mode.
+    - `sidebar-entry.tsx`: `markedName`, the name for assistive technology while a mark shows; the balloon keeps the plain one. The spoken number is the real one, beyond 99 too.
+    - `src/lib/forced-rail-marks.ts`, a seam like `forced-backup.ts`, with buttons in the State switch: the number of ideas and the level.
+    - Badge specimens; `grid.json`: 9 scenes.
+  - **Stage 2, 계정 and backup** (`User looks at or decides: the marks of 계정; the row Backup, with the fixture's signed-in account; the words of 사이드바-4, 5 and 38`).
+    - `account-button.tsx` owns both windows. The backup's mark at the bottom right; its words, then the connection's sentence, are in the name, and the description goes. The connection badge takes the board's place, amber and red.
+    - `account-modal.tsx`: for an account a row `Backup` above `Delete account` and `Sign out`. It closes this window and opens the other in one step, so `isElsewhere()` always sees a layer. 계정 stays lime through both.
+    - mi-4: both give the focus to 계정, scrolled into view, only when nothing else has it. A held key runs nothing twice in either (`dropKeyRepeats`).
+    - Both close when the page changes, and start again at their first step. While a deletion is pending or a restore runs, the window takes the new page as its own; a rail drawn anew during this tab's restore, or with its reason waiting, starts with the backup window open.
+    - Goes: `backup-button.tsx` and its test, whose guards move to `account-button.test.tsx`; the arrow's motion; the guest's variant of the dialog with its copy and tests; the key `backup`; `CONNECTION_SENTENCE`.
+    - The catalog draws one rail alone by address, at the window's height, with its own `ready`; `grid.json`: 7 scenes, `acct-guest` on Home.
+    - SPEC (Sidebar, Account icon, Account backup, Connection states, State switch, copy, file table), DESIGN_TOKENS (tokens, slots, SA-2, SA-6, BK-1 to BK-3, BK-5, Inbox Badge, urgency), `ko-copy.tsv`.
+  - **Verification:** tests first for the plan's list, a window closed by the page and opened again, a restore and a deletion that fail after the page changed, a typed time beside the path. Each guard taken away once. The gate without `test:db` and `check:edge`. The 16 comparisons before each look. In the browser, with the hold file: the plan's list, a held `Enter` on 계정, the row and `Close`, the focus at each step of the change of windows, 1920×700, 1024×400.
+  - **Not in it:** a mark on the row Backup; a deletion that fails after a change between Grid, Calendar and Trash, whose line is lost as today; the look of the windows (account phase); mi-5, mi-6.
+  - Learnings: Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
+- Review (work plan): 5 to fix now, all medium (a window closed by the page opens again on its last question; the reason of a restore lost after a page change; a held `Enter` opens the window again and again; the connection's sentence outside the name; the account scenes paired with the guest's rail) → in the plan. Notes, all low → in the plan.
+- Decision: go-ahead on the work plan (user, 2026-12-31).
+- Side effect outside the task: Docker was off, so it was started; the local Supabase came up by itself, nothing was reset. Phase 71 is merged (PR #114), so no other phase uses it, and its migrations are in this database.
+- Stage 1 built. The 9 comparisons show no visible difference but the board's own data; a deadline that comes near and passes while the page is open changes the mark by itself.
+- Review (stage 1): 1 to fix now, medium (today's connection badge was cut off by a narrow rail, since marks are placed from the button now) → fixed. Notes, all low: no test of the State switch's buttons, two scenes that could not fail → fixed; "99+" covers the top of the 아이디어 icon on small rails, as the board draws it at 1920 → the user's look; no automated check of the size steps → measured at six windows.
+
+- The user's look at stage 1 (2026-12-31): the look is good; two points under discussion, nothing decided: (1) the colours from 8 and 15 make a written idea feel like an alarm; (2) the icon of 아이디어 is too like that of 아카이브. Options shown at http://127.0.0.1:8325/opt/; recommended: one quiet grey badge at every number, and a light bulb. Either changes DESIGN_TOKENS, SPEC (The marks) and the board's look.
+- Decision: the look and the words of stage 1 accepted, with one quiet grey badge at every number and a light bulb for 아이디어, on the rail alone (user, 2026-12-31). Reflected in the plan, SPEC, DESIGN_TOKENS and the real-use DECISION, in the commit of stage 1.
+- mi-7 [Open] (low): the Ideas page still draws the tray in four places, beside a light bulb on the rail — fix: with the redraw of that page; the 아이디어 phase (map 10).
+
+### Checkpoint
+- Changed: `count.tsx`, `signal.tsx`, `forced-rail-marks.ts` (new); `sidebar-entry.tsx`, `sidebar-rail.tsx`, the State switch, tokens and look, 9 scenes, the copy rows 사이드바-35 to 37; SPEC and DESIGN_TOKENS.
+- Verified: focused tests, `typecheck`, lint; guards taken away once; six windows, forced colours.
+- Please check: the badge and the mark at three sizes; "99+" over the icon at 48px; the words "아이디어, 7개", "캘린더, 지난 마감 있음", "캘린더, 가까운 마감 있음".
+- Decided without asking: the English "Ideas, 7", "Calendar, a deadline has passed", "Calendar, a deadline is near" — undo: `sidebar.ts` and the copy table.

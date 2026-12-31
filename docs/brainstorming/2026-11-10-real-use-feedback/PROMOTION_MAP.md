@@ -501,6 +501,7 @@ tasks).
 - **The map's search** shows a task's project as a chip with its tooltip in place of the path (user, 2026-12-27;
   `#/options/b7-chip/ideas/tip`, `grid-final-board@27d8668`): built here, with the part of phase 7; a project's row keeps
   its path as text.
+- **The page's own icon:** a light bulb in place of its trays, as on the rail (user, 2026-12-31; Phase 70 mi-7).
 - **Canonical rules that change:** CLAUDE.md Rules 1, 6, 7 and 9; SPEC F08 and
   Decision 11.
 - **DB:** the one-step type change command before it (unless Phase 58 takes

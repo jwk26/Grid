@@ -14,7 +14,12 @@ export interface SidebarCopy {
   /** The launcher's key on a Mac; elsewhere `LAUNCHER_KEY_ELSEWHERE`. */
   launcherKey: string;
   ideas: string;
+  /** With their number, for assistive technology. */
+  ideasMarked: string;
   calendar: string;
+  /** With the red "!", and with a dot. */
+  calendarOverdue: string;
+  calendarNear: string;
   archive: string;
   trash: string;
   theme: string;
@@ -29,6 +34,9 @@ export const SIDEBAR_COPY = defineCopy<SidebarCopy>({
   launcherKey: { ko: "⌘K", en: "⌘K" },
   ideas: LAUNCHER_COPY.ideas,
   calendar: { ko: "캘린더", en: "Calendar" },
+  ideasMarked: { ko: "아이디어, {n}개", en: "Ideas, {n}" },
+  calendarOverdue: { ko: "캘린더, 지난 마감 있음", en: "Calendar, a deadline has passed" },
+  calendarNear: { ko: "캘린더, 가까운 마감 있음", en: "Calendar, a deadline is near" },
   archive: { ko: "아카이브", en: "Archive" },
   trash: { ko: "휴지통", en: "Trash" },
   theme: { ko: "테마", en: "Theme" },
@@ -50,6 +58,9 @@ export const SIDEBAR_ROWS: Readonly<Record<string, keyof SidebarCopy>> = {
   "사이드바-28": "theme",
   "사이드바-29": "calendar",
   "사이드바-30": "archive",
+  "사이드바-35": "ideasMarked",
+  "사이드바-36": "calendarOverdue",
+  "사이드바-37": "calendarNear",
   "계정-3": "backup",
   "안내-18": "ideas",
 };

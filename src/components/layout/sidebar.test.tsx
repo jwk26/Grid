@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { REAL_RAIL_MARKS, registerForcedRailMarks } from "@/lib/forced-rail-marks";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Node, UrgencyLevel } from "@/types";
@@ -232,17 +233,17 @@ beforeEach(() => {
 
 describe("Sidebar", () => {
   it.each([
-    [null, null],
-    ["near", "bg-urgency-near"],
-    ["soon", "bg-urgency-soon"],
-    ["overdue", "bg-urgency-soon"],
-  ] as const)("draws the Calendar's dot at %s", (level, colour) => {
+    [null, "Calendar", undefined],
+    ["near", "Calendar, a deadline is near", ""],
+    ["soon", "Calendar, a deadline is near", ""],
+    ["overdue", "Calendar, a deadline has passed", "!"],
+  ] as const)("draws the Calendar's mark at %s and says it in its name", (level, name, text) => {
     urgencyMock.level = level;
     render(<Sidebar />);
-    const dot = screen.getByRole("button", { name: "Calendar" }).querySelector("[data-slot=calendar-dot]");
     urgencyMock.level = null;
-    if (colour === null) return expect(dot).toBeNull();
-    expect([...dot!.classList].filter((name) => name.startsWith("bg-"))).toEqual([colour]);
+    const mark = screen.getByRole("button", { name }).querySelector("[data-part=signal]");
+    expect(mark?.textContent).toBe(text);
+    if (level !== null) expect(mark).toHaveAttribute("data-urgency", level);
   });
 
   it("shows a home button and calendar creation chooser on calendar routes", () => {
@@ -450,37 +451,30 @@ describe("Sidebar", () => {
   });
 
   it.each([
-    [0, null, ""],
-    [1, "1", "bg-muted text-muted-foreground"],
-    [7, "7", "bg-muted text-muted-foreground"],
-    [8, "8", "bg-priority-mid-bg text-priority-mid"],
-    [14, "14", "bg-priority-mid-bg text-priority-mid"],
-    [15, "15", "bg-destructive text-destructive-foreground"],
-    [99, "99", "bg-destructive text-destructive-foreground"],
-    [100, "99+", "bg-destructive text-destructive-foreground"],
-  ])("renders Inbox badge tier for count %i", (count, label, classes) => {
-    const inbox = createNode({
-      id: "inbox-node",
-      title: "Inbox",
-      systemRole: "inbox",
-    });
-    useInboxMock.mockReturnValue({
-      inboxNodeId: inbox.id,
-      createScratchBit: vi.fn(),
-      scratchCount: count,
-      systemNodes: [inbox],
-    });
-
+    [0, undefined, "Ideas"],
+    [1, "1", "Ideas, 1"],
+    [7, "7", "Ideas, 7"],
+    [8, "8", "Ideas, 8"],
+    [14, "14", "Ideas, 14"],
+    [15, "15", "Ideas, 15"],
+    [99, "99", "Ideas, 99"],
+    [100, "99+", "Ideas, 100"],
+  ])("draws the count of %i ideas and says the real number in the name, alike at every number", (count, label, name) => {
+    const inbox = createNode({ id: "inbox-node", title: "Inbox", systemRole: "inbox" });
+    useInboxMock.mockReturnValue({ inboxNodeId: inbox.id, createScratchBit: vi.fn(), scratchCount: count, systemNodes: [inbox] });
     render(<Sidebar />);
+    const badge = screen.getByRole("button", { name }).querySelector("[data-part=count]");
+    expect(badge?.textContent).toBe(label);
+  });
 
-    if (label === null) {
-      expect(screen.queryByTestId("inbox-badge")).not.toBeInTheDocument();
-      return;
-    }
-
-    const badge = screen.getByTestId("inbox-badge");
-    expect(badge).toHaveTextContent(label);
-    expect(badge).toHaveClass(...classes.split(" "));
+  it("takes the number and the level that the development switch forces", () => {
+    render(<Sidebar />);
+    act(() => registerForcedRailMarks({ ideas: 120, urgency: "overdue" }));
+    expect(screen.getByRole("button", { name: "Ideas, 120" })).toHaveTextContent("99+");
+    expect(screen.getByRole("button", { name: "Calendar, a deadline has passed" })).toBeInTheDocument();
+    act(() => registerForcedRailMarks({ ideas: 0, urgency: "none" }));
+    expect(document.querySelector("[data-part=count], [data-part=signal]")).toBeNull();
+    act(() => registerForcedRailMarks(REAL_RAIL_MARKS));
   });
 
   describe("ColorThemeToggle in sidebar", () => {

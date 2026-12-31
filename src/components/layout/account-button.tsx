@@ -28,7 +28,7 @@ function ConnectionBadge({ state }: { state: Exclude<ConnectionState, "normal"> 
     <span
       aria-hidden="true"
       className={cn(
-        "absolute -top-1 -right-1 z-10 flex h-4 min-w-4 translate-x-[25%] -translate-y-[25%] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold leading-none ring-2 ring-[hsl(var(--sidebar-bg))]",
+        "absolute -top-1 -right-1 z-10 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold leading-none ring-2 ring-[hsl(var(--sidebar-bg))]",
         BADGE_TONE[state],
       )}
       data-app-role="account-badge"

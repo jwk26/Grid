@@ -28,6 +28,8 @@ export type SidebarEntryProps = Omit<ComponentPropsWithRef<"button">, "title"> &
   icon: LucideIcon;
   /** Its name: what assistive technology calls it, and its balloon. */
   label: string;
+  /** What assistive technology calls it while it carries a mark; the balloon keeps the name. */
+  markedName?: string;
   /** The balloon in place of the name; `null` for none. */
   balloon?: ReactNode;
   /** A sentence about its state: its balloon while it lasts, and its description. */
@@ -50,13 +52,14 @@ export function SidebarEntry({
   sidebarKey,
   icon: Icon,
   label,
+  markedName,
   balloon,
   sentence = "",
   isCurrent = false,
   isOpen = false,
   isMenuOpen = false,
   isDim = false,
-  children,
+  children: marks,
   onFocus,
   onKeyDown,
   ref,
@@ -102,7 +105,7 @@ export function SidebarEntry({
             aria-current={isCurrent ? "page" : undefined}
             // The balloon repeats the name; only a sentence says more.
             aria-describedby={sentence === "" ? undefined : sentenceId}
-            aria-label={label}
+            aria-label={markedName ?? label}
             data-dim={isDim || isDragging ? "" : undefined}
             data-pressed={isOpen ? "" : undefined}
             data-sidebar-key={sidebarKey}
@@ -117,10 +120,8 @@ export function SidebarEntry({
               onKeyDown?.(event);
             }}
           >
-            <span className="relative flex items-center justify-center">
-              <Icon aria-hidden="true" data-slot="sidebar-icon" strokeWidth={1.5} />
-              {children}
-            </span>
+            <Icon aria-hidden="true" data-slot="sidebar-icon" strokeWidth={1.5} />
+            {marks}
           </button>
         </TooltipTrigger>
         <TooltipContent className="explorer-title-tooltip" data-sidebar-balloon="" side="right" sideOffset={offset}>

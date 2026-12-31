@@ -210,6 +210,21 @@
   --sidebar-gap: 6px;
   --sidebar-padding: 14px;
   --sidebar-line-margin: 6px;
+  /* The marks at an entry's corner (Task 325): the count, the dot, the "!" pill; their steps follow the button's. */
+  --mark-ring: 2px;
+  --mark-line: 1.2px;
+  --mark-leading: 1;
+  --count-size: 18px;
+  --count-font-size: 10.5px;
+  --count-weight: 700;
+  --count-padding: 4px;
+  --count-right: -4px;
+  --signal-size: 10px;
+  --signal-pill-width: 15px;
+  --signal-pill-height: 14px;
+  --signal-pill-font-size: 10px;
+  --signal-pill-weight: 900;
+  --signal-pill-right: -2px;
   --bit-detail-max-width: 40rem;
   --bit-detail-max-height: 85vh;
 
@@ -639,6 +654,31 @@
 @media (height < 700px) {
   :root {
     --sidebar-button-by-height: 36px;
+  }
+}
+
+/* The marks step with the button: 38px in the first, 36px in the second. */
+@media (width < 1440px) or (height < 760px) {
+  :root {
+    --count-size: 16px;
+    --count-font-size: 10px;
+    --signal-size: 9px;
+    --signal-pill-width: 13px;
+    --signal-pill-height: 12px;
+    --signal-pill-font-size: 9px;
+  }
+}
+
+@media (width < 1152px) or (height < 700px) {
+  :root {
+    --count-size: 15px;
+    --count-font-size: 9.5px;
+    --count-padding: 3px;
+    --count-right: -3px;
+    --signal-size: 8px;
+    --signal-pill-width: 12px;
+    --signal-pill-height: 11px;
+    --signal-pill-right: -1px;
   }
 }
 

@@ -1,7 +1,6 @@
 "use client";
 
-import { Archive, Calendar, Inbox, Plus, Search, Trash2 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { Archive, Calendar, Lightbulb, Plus, Search, Trash2 } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 import { AccountButton } from "@/components/layout/account-button";
 import { LIGHT_ONLY } from "@/components/layout/app-theme-provider";
@@ -12,11 +11,13 @@ import { HomeButton } from "@/components/layout/home-button";
 import { SidebarEntry, type SidebarKey } from "@/components/layout/sidebar-entry";
 import { SidebarPageEntry } from "@/components/layout/sidebar-page-entry";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { Count } from "@/components/ui/count";
+import { Signal } from "@/components/ui/signal";
 import { useArrival } from "@/hooks/use-arrival";
 import { RailProvider, useRailFocus } from "@/hooks/use-rail-focus";
 import type { UseBackup } from "@/hooks/use-backup";
 import type { RevealHandlers } from "@/hooks/use-breadcrumb-reveal";
-import { INBOX_BADGE_HIGH_THRESHOLD, INBOX_BADGE_WARM_THRESHOLD } from "@/lib/constants";
+import { fill } from "@/lib/copy/resource";
 import { LAUNCHER_KEY_ELSEWHERE, useSidebarCopy } from "@/lib/copy/sidebar";
 import { openLauncher } from "@/lib/launcher-open";
 import { isMac } from "@/lib/platform";
@@ -38,43 +39,6 @@ export type SidebarProps = {
   // The revealed breadcrumb, rendered right after Home so its segments follow it in Tab order.
   breadcrumbSlot?: ReactNode;
 };
-
-function getInboxBadgeTone(count: number): string {
-  if (count >= INBOX_BADGE_HIGH_THRESHOLD) {
-    return "bg-destructive text-destructive-foreground";
-  }
-
-  if (count >= INBOX_BADGE_WARM_THRESHOLD) {
-    return "bg-priority-mid-bg text-priority-mid";
-  }
-
-  return "bg-muted text-muted-foreground";
-}
-
-function InboxBadge({ count }: { count: number }) {
-  const shouldReduceMotion = useReducedMotion();
-
-  if (count <= 0) {
-    return null;
-  }
-
-  return (
-    <motion.span
-      animate={shouldReduceMotion ? false : undefined}
-      className={cn(
-        "absolute -top-1 -right-1 z-10 flex h-4 min-w-4 translate-x-[25%] -translate-y-[25%] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold leading-none tracking-tighter ring-2 ring-[hsl(var(--sidebar-bg))]",
-        shouldReduceMotion ? "transition-none" : "transition-colors duration-150",
-        getInboxBadgeTone(count),
-      )}
-      data-testid="inbox-badge"
-      layout={shouldReduceMotion ? false : true}
-      layoutId={shouldReduceMotion ? undefined : "inbox-badge"}
-      transition={shouldReduceMotion ? undefined : { type: "spring", stiffness: 500, damping: 30 }}
-    >
-      {count >= 100 ? "99+" : count}
-    </motion.span>
-  );
-}
 
 /** The browser's own menu has no place on the rail; the path beside it and the windows it opens keep theirs. */
 function refuseBrowserMenuOnRail(event: MouseEvent<HTMLElement>) {
@@ -182,33 +146,25 @@ export function SidebarRail({
           <div data-sidebar-zone="b">
             <SidebarPageEntry
               href={pageHrefs.inbox}
-              icon={Inbox}
+              icon={Lightbulb}
               isCurrent={currentKey === "inbox"}
               label={copy.ideas}
+              markedName={scratchCount > 0 ? fill(copy.ideasMarked, { n: scratchCount }) : undefined}
               onNavigate={onNavigate}
               sidebarKey="inbox"
             >
-              <InboxBadge count={scratchCount} />
+              <Count value={scratchCount} />
             </SidebarPageEntry>
             <SidebarPageEntry
               href="/calendar/weekly"
               icon={Calendar}
               isCurrent={currentKey === "calendar"}
               label={copy.calendar}
+              markedName={globalUrgency === null ? undefined : globalUrgency === "overdue" ? copy.calendarOverdue : copy.calendarNear}
               onNavigate={onNavigate}
               sidebarKey="calendar"
             >
-              {globalUrgency ? (
-                <span
-                  aria-hidden="true"
-                  data-slot="calendar-dot"
-                  className={cn(
-                    "absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full ring-2 ring-[hsl(var(--sidebar-bg))]",
-                    // Overdue takes the upper level's colour until the marks are drawn anew (Task 325).
-                    globalUrgency === "near" ? "bg-urgency-near" : "bg-urgency-soon",
-                  )}
-                />
-              ) : null}
+              <Signal urgency={globalUrgency} />
             </SidebarPageEntry>
             <SidebarPageEntry
               href={pageHrefs.archive}

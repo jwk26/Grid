@@ -33,7 +33,7 @@ export function SidebarPageEntry({
   href,
   onNavigate,
   ...entry
-}: Pick<SidebarEntryProps, "sidebarKey" | "icon" | "label" | "isCurrent" | "children"> & {
+}: Pick<SidebarEntryProps, "sidebarKey" | "icon" | "label" | "markedName" | "isCurrent" | "children"> & {
   /** `null` until the account's Nodes are read: the entry holds its place and does nothing. */
   href: string | null;
   onNavigate: (href: string) => void;

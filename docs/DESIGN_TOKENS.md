@@ -489,8 +489,11 @@ writes them as rows of the token table below; nothing is guessed ahead of the me
   (`aria-current="page"`; probes `sidebar/cur-home`, `cur-inbox`, `cur-calendar`, `cur-trash`,
   `fav-current`); inside a Favorite's project the ink edge alone (`data-inside`; probe `fav-sub`).
 - **The name balloon** is the tooltip part at the entry's right, the launcher's with its key (probes `sidebar/name-tip`, `fav-long`).
-- **The count badge** `data-part="count"`: `data-tone` none, `warm` from 8 and `high` from 15 (probes
-  `sidebar/badge-3`, `badge-8`, `badge-15`, `badge-120`), here in the ink ground of the board in place of today's grey.
+- **The count badge** `data-part="count"`: one quiet grey at every number, since it tells how many are kept and
+  warns of nothing (user, 2026-12-31; the board has ink, amber from 8 and red from 15); its size and place from the probes
+  `sidebar/badge-3`, `badge-8`, `badge-15`, `badge-120`.
+- **The icon of 아이디어** is Lucide `lightbulb` (user, 2026-12-31; the board has the tray, too like the box of 아카이브). The
+  trays inside the Ideas page change in its phase.
 - **The Calendar's mark** `data-part="signal"` with `data-urgency`: `near` and `soon` a dot with an ink
   edge, which also tells the amber from the rail and stays in forced-colours mode (Phase 67, Task
   310), `overdue` a red pill with "!" (probes `sidebar/cal-1`, `cal-3`, `cal-over`; `cal-2` is not used).
@@ -568,6 +571,9 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--sidebar-width`, `--sidebar-button-by-width`, `--sidebar-icon-size`, `--sidebar-line-width` | The rail's width, which everything beside it reads; its button by the width; icon; line between zones A and B | 68px, 44px, 20px, 24px; under 1440 56, 38, 18, 20; under 1152 48, 36, 16, 18 | probes `sidebar/cur-home`, `grid/home` at 1024 (Task 324) | |
 | `--sidebar-button-by-height`, `--sidebar-gap`, `--sidebar-padding`, `--sidebar-line-margin` | Its button by the height, of the two the smaller counts (`--sidebar-button-size`); space between entries, at the ends, around the line | 44px, 6px, 14px, 6px; under 760 38, 3, 10, 3; under 700 the button 36 | the same (Task 324) | |
 | `--sidebar-button-radius` | A disc | 50% | probe `sidebar/cur-home` (Task 324) | The page in view, and an entry whose list or window is open: `--selection-bg` without an edge (user, 2026-12-29). It comes from the circle of the pointer in 0.5s ease-out while a ring in the same lime spreads as far as in Home's landing (`sidebar-arrive`; none with reduced motion); the pointer: `--well-bg` |
+| `--mark-ring`, `--mark-line`, `--mark-leading` | A mark at an entry's corner: the ring in `--sidebar-bg` around it, the ink edge of the Calendar's mark, its line height | 2px, 1.2px, 1 | probes `sidebar/badge-3`, `cal-1` (Task 325) | Placed from the button's corner |
+| `--count-size`, `--count-font-size`, `--count-padding`, `--count-right`, `--count-weight` | The count | 18px, 10.5px, 4px, -4px, 700; beside a 38px button 16 and 10px; beside a 36px one 15, 9.5, 3, -3px | probes `sidebar/badge-3` to `badge-120`; the steps from the board's small windows (Task 325) | `--well-bg` with `--foreground` text; in forced-colours mode a 1px edge |
+| `--signal-size`, `--signal-pill-width`, `--signal-pill-height`, `--signal-pill-font-size`, `--signal-pill-right`, `--signal-pill-weight` | The Calendar's dot; past a deadline the pill with "!" | 10px; 15, 14, 10px, -2px, 900; beside a 38px button 9; 13, 12, 9px; beside a 36px one 8; 12, 11, 9px, -1px | probes `sidebar/cal-1`, `cal-3`, `cal-over`; the steps as above (Task 325) | Colours `--urgency-*` |
 | `--tooltip-bg`, `--tooltip-fg` | Tooltip | `#1d1d1b`, `#ffffff` | inv. 12; probe `calendar/week` | |
 | `--veil-bg`, `--veil-opacity`, `--veil-blur` | Veil behind windows and sheets | `#f4f3ee`, 0.72, 3px | `DP-VIS-01` 7 | |
 | `--alert-veil-bg`, `--alert-veil-opacity` | Veil behind a confirm (no blur) | `#1d1d1b`, 0.32 | probe `trash/empty-dlg`, `ideas/trash-confirm`, `grid/home-qa-ask-esc` (Task 281) | |
@@ -593,7 +599,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--destructive`, `--destructive-foreground` | Danger text, border and fill | `#b3330f`, `#ffffff` | inv. 5, 14, x3 | |
 | `--success-fill` | Done check and success marks | `#c6f04d` | inv. 2 | |
 | `--status-success-on-ink`, `--status-warning-on-ink`, `--status-error-on-ink` | Toast icon by kind on the ink toast | `#c6f04d`, `#ffb02e`, `#ff4b2e` | success inv. 8; warning and error from the board palette (urgency chips), not drawn as toasts (Task 279 Q4 A) | |
-| `--urgency-near`, `--urgency-soon`, `--urgency-overdue` | A deadline's mark by its level, and the Calendar's mark (overdue in the `soon` colour until Phase 70, then a pill with "!") | `#ffb02e`, `#ff4b2e`, `#ff4b2e` | the pills of `grid/home` and `grid/project`, whose text is ink (Task 310) | |
+| `--urgency-near`, `--urgency-soon`, `--urgency-overdue` | A deadline's mark by its level, and the Calendar's mark (past a deadline a pill with "!") | `#ffb02e`, `#ff4b2e`, `#ff4b2e` | the pills of `grid/home` and `grid/project`, whose text is ink (Task 310) | |
 | `--due-mark-*` | The deadline mark (`data-part="due"`) at the card's top left: distance from the corner, height, text; a pill with an ink edge when it has an urgency, else a plain date. In the two smaller forms 4 / 4, 13, 8.5 and 4.5 / 3, 12, 8 | 5px / 8px, 15px, 9.5px, 600 (700 in a pill), 0.02em, padding 0 5px; a plain date in `--muted-foreground` (the board's `#6f6e67` is `DP-VIS-01` 6's) | probe `grid/home`, `-w1440`, `/w1024` (Task 311) | |
 | `--due-tint` | The cell of a project past its deadline, in `--urgency-overdue` | 15 % | probe `grid/project` (Task 311) | |
 | `--status-*` families | Status text and surfaces outside the toast | unchanged (`DP-FB-01`) | — | |
@@ -2878,16 +2884,9 @@ and Home button). The markup below is the segment row inside that surface.
 
 ### Inbox Badge (Triage)
 
-Active-Scratch count badge on the Inbox system Node. Three-level pressure model (exact count; thresholds in `src/lib/constants.ts`). Colors use **semantic tokens — no hard-coded HSL**:
-
-| Count | Level | Token mapping (Batch 1 baseline) |
-|-------|-------|----------------------------------|
-| 0 | hidden | no badge |
-| 1–7 | neutral | `bg-muted text-muted-foreground` |
-| 8–14 | warm | `bg-priority-mid-bg text-priority-mid` |
-| 15+ | high-pressure | `bg-destructive text-destructive-foreground` |
-
-> **Semantic reuse, not a new token:** the "warm" tier reuses the existing amber `--priority-mid` pair (`45 93% 47%`; medium-priority = caution), already wired in the theme bridge as `--color-priority-mid(-bg)`. This satisfies the "semantic tokens, no hard-coded HSL" rule without inventing a value. If the count-pressure scale later needs to diverge from task priority, a dedicated pressure token can be introduced in Batch 2 — Batch 1 does not require it.
+The number of ideas on the rail's entry 아이디어 is the count badge, `data-part="count"` ("Parts (Phase 70)"): none at 0,
+the same quiet grey at every number (user, 2026-12-31), "99+" from 100. Until Phase 70 it turned amber from 8 and red from 15, which
+made a written idea feel like an alarm.
 
 ### Compact Drag Token (Inbox/Triage)
 

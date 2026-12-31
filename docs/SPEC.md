@@ -1108,7 +1108,8 @@ The Backup button, 백업, goes with Task 325: backup opens from the account win
   says. Elsewhere on the rail a right-click opens nothing, the browser's menu neither (user, 2026-12-29). A menu, the drawer, the chooser and the `+` menu close when the page changes under them,
   by a step back in the history too (Phase 60 mi-40).
 - **The marks.** 아이디어 carries the number of ideas (all of them until the 아이디어 phase tells the
-  finished ones): none at 0, a warm colour from 8, red from 15, "99+" from 100. 캘린더 carries
+  finished ones): none at 0, "99+" from 100, in one quiet look at every number:
+  it tells how many are kept and is no alarm (user, 2026-12-31). 캘린더 carries
   the most urgent level of the account (SCHEMA Key Queries, Global urgency): a dot in the colour of
   `near` or `soon`, or a red "!" once something is past. 계정 carries the connection at its
   top right and the backup at its bottom right, red for a failed run and yellow for no check in 7 days; the
@@ -3429,7 +3430,8 @@ countdown near and at zero. Change staged type (Phase 58), which has no
 reconcile function, is injected below the store at the Supabase client, as the
 ordinary writes are (Task 231), so a forced unknown outcome runs the store's own
 refetch and classification. From Phase 60 a restore can be refused with `not_found`
-as well as with a full Grid.
+as well as with a full Grid. From Phase 70 it also forces the rail's number of ideas and the
+Calendar's level.
 
 ## Environments And Hosting
 
@@ -3791,6 +3793,8 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/feedback/status-announcement.tsx` *(Phase 49)* | Visually hidden polite status region and its hook for the success announcements: `Added.`, `Returned to Breakdown.`, `Saved.` (F04) |
 | `src/hooks/use-display-delay.ts` *(Phase 49)* | Presentation-only `DISPLAY_DELAY_MS` delay; never decides success (F02) |
 | `src/lib/feedback/item-status.ts` *(Phase 49)* | Item status and glyph vocabulary: which glyph a status shows, and that only `?` and `!` add emphasis (F02, F03) |
+| `src/lib/forced-rail-marks.ts` *(Phase 70)* | The same kind of seam for the rail's marks: the number of ideas and the Calendar's level (Task 325) |
+| `src/components/ui/count.tsx`, `signal.tsx` *(Phase 70)* | The marks at an entry's corner: the count badge and the Calendar's mark (Task 325) |
 | `src/lib/feedback/forced-item-status.ts` *(Phase 49)* | Production-safe read seam of the [development state switch](#development-state-switch): `useForcedItemStatus(itemKey)` returns `null` unless the development panel registered, and the item key scheme the panel and the Inbox surfaces share (F30) |
 | `src/lib/color-themes.ts` *(Phase 49)* | The one non-client list of color theme ids, the default and the storage key, read by the store and the no-flash script (F28, ISSUE-20-01); from Phase 57 also the visible list |
 | `src/hooks/use-toast-anchor.ts` *(Phase 49)* | The toast stack's offset from the breadcrumb and its drag translucency (F12) |

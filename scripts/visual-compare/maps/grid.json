@@ -446,6 +446,267 @@
         "sidebar-line"
       ]
     },
+    "sidebar-badge-0": {
+      "board": "#/sidebar/default/badge-0",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Ideas 0\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-count"
+      ]
+    },
+    "sidebar-badge-3": {
+      "board": "#/sidebar/default/badge-3",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Ideas 3\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-count"
+      ]
+    },
+    "sidebar-badge-8": {
+      "board": "#/sidebar/default/badge-8",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Ideas 8\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-count"
+      ]
+    },
+    "sidebar-badge-15": {
+      "board": "#/sidebar/default/badge-15",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Ideas 15\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-count"
+      ]
+    },
+    "sidebar-badge-120": {
+      "board": "#/sidebar/default/badge-120",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Ideas 120\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-count"
+      ]
+    },
+    "sidebar-cal-none": {
+      "board": "#/sidebar/default/cal-none",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Calendar none\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-signal"
+      ]
+    },
+    "sidebar-cal-1": {
+      "board": "#/sidebar/default/cal-1",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Calendar near\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-signal"
+      ]
+    },
+    "sidebar-cal-3": {
+      "board": "#/sidebar/default/cal-3",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Calendar soon\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-signal"
+      ]
+    },
+    "sidebar-cal-over": {
+      "board": "#/sidebar/default/cal-over",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Calendar overdue\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-signal"
+      ]
+    },
     "task-open": {
       "board": "#/task/default/open",
       "boardWidths": [
@@ -4990,6 +5251,32 @@
       "main": {
         "selector": "[data-slot=sidebar-line]",
         "key": "order"
+      }
+    },
+    {
+      "name": "sidebar-count",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": "nav.sb .sb-badge",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-part=sidebar] [data-part=count]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-signal",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": "nav.sb .sb-dot",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-part=sidebar] [data-part=signal]",
+        "key": "fixed"
       }
     },
     {
