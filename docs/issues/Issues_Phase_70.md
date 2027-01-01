@@ -475,7 +475,7 @@ Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/
 
 ### Current state
 - Status: Awaiting User Decision
-- Next: the user looks at stage 1, in a window prepared for them; then Finish with its review
+- Next: the user looks at stage 1, in a window prepared for them; then Finish with its review. The window: http://localhost:5290/, a guest's demo, four tabs: 1 Home in Korean with the theme window closed, 2 English with it open (both 1920×960), 3 open at 1280×720, 4 open at 1024×640; no forced state; the hold file is taken for it
 - Open: mi-11
 
 ### Log
