@@ -2184,7 +2184,7 @@ the Calendar, the Ideas page and the task window's steps as before; the user's s
 
 **Commit message:** `feat(favorites): Favorites take a dropped project where it is let go, and move by mouse, touch and key`.
 
-### Task 329: [ ] The theme window
+### Task 329: [x] The theme window
 
 **Files and actions:**
 - `src/components/layout/theme-window.tsx` (new, with tests and a specimen for one, two and five themes) in place of `color-theme-toggle.tsx` and its test:
