@@ -638,7 +638,7 @@ it("leaves that drawer open once a row in it is lifted", async () => {
   expect(drawn()).toBe("acdef:g|h");
   await key("Escape");
   expect(drawn()).toBe("acdef:bgh");
-});
+}, 20_000); // its waits alone take 3.3 of the usual 5 seconds (Phase 72 mi-6)
 
 it("closes at once when Esc puts back what was held over it", async () => {
   show(7);

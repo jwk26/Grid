@@ -9,6 +9,7 @@ import {
   deleteBreakdownCommandSchema,
   directPlacementCommandSchema,
   directPlacementUndoCommandSchema,
+  restoreUndoSchema,
   saveBreakdownCommandSchema,
   saveScratchTitleCommandSchema,
   stageCandidateCommandSchema,
@@ -33,6 +34,8 @@ import type {
   LiveObservable,
   PlacementResult,
   PlacementUndoResult,
+  RestoreResult,
+  RestoreUndo,
   SaveBreakdownCommand,
   SaveBreakdownResult,
   SaveScratchTitleCommand,
@@ -98,6 +101,8 @@ import {
   callCreateNode,
   callDeleteChunk,
   callEmptyTrash,
+  callUndoArchiveNode,
+  callUndoRestore,
   callUndoTrashNode,
   callEnsureAccount,
   callReorderChunks,
@@ -152,6 +157,8 @@ type OrdinaryWriteKey =
   | "softDeleteNode"
   | "restoreNode"
   | "undoTrashNode"
+  | "undoRestore"
+  | "undoArchiveNode"
   | "hardDeleteNode"
   | "cleanupExpiredTrash"
   | "emptyTrash"
@@ -217,13 +224,15 @@ const isActive = (row: { deletedAt: number | null; archivedAt: number | null }) 
   row.deletedAt === null && row.archivedAt === null;
 
 // The function each ordinary write method calls (SCHEMA §Exposed functions); a test checks that
-// the method sends exactly one request to it.
+// the method sends exactly one request to it (`emptyTrash` then reads the account again).
 export const WRITE_FUNCTION: Record<OrdinaryWriteKey | CommandWriteKey, string> = {
   createNode: "create_node",
   updateNode: "update_node",
   softDeleteNode: "soft_delete_node",
   restoreNode: "restore_node",
   undoTrashNode: "undo_trash_node",
+  undoRestore: "undo_restore",
+  undoArchiveNode: "undo_archive_node",
   hardDeleteNode: "hard_delete_node",
   cleanupExpiredTrash: "cleanup_expired_trash",
   emptyTrash: "empty_trash",
@@ -645,6 +654,42 @@ export function createSupabaseStore(
   const restored = (table: "nodes" | "bits", id: string) => (current: AccountView): boolean =>
     current[table].get(id)?.deletedAt === null;
 
+  // A restore from the Archive, or the Undo of an archive, is done when the item is neither archived nor in Trash.
+  const isLive = (table: "nodes" | "bits", id: string) => (current: AccountView): boolean => {
+    const row = current[table].get(id);
+    return row !== undefined && isActive(row);
+  };
+  const isGone = (table: "nodes" | "bits", id: string) => (current: AccountView): boolean => !current[table].has(id);
+
+  // Empty Trash is done when nothing is left of what this tab listed in Trash now, at the press. An item with
+  // another time was restored meanwhile and trashed again; one that was not listed is not asked about.
+  const trashEmptied = (): ((current: AccountView) => boolean) => {
+    const { nodes: listedNodes, bits: listedBits } = view();
+    const isLeft = (rows: ReadonlyMap<string, Node | Bit>, listed: ReadonlyMap<string, Node | Bit>) =>
+      [...listed.values()].some(({ id, deletedAt }) => deletedAt !== null && rows.get(id)?.deletedAt === deletedAt);
+    return (current) => !isLeft(current.nodes, listedNodes) && !isLeft(current.bits, listedBits);
+  };
+
+  // An answer that comes after the account was left is told to nobody, in the store or in a caller: no
+  // toast names an item of it.
+  const accountGuard = () => {
+    const account = snapshot.getEpoch();
+    return () => {
+      if (snapshot.getEpoch() !== account) throw markReported(new Error("The account was left before the answer"));
+    };
+  };
+
+  // What a restore answered. The answer of a call that wrote nothing has no `undo`.
+  const restoreResult = (envelope: Envelope): RestoreResult => {
+    const undo = (envelope.result as { undo?: unknown } | null)?.undo;
+    if (!restoreUndoSchema.safeParse(undo).success) return { undo: null, wentHome: false };
+    const { state, id, nodes: before } = undo as RestoreUndo;
+    const now = envelope.changes.nodes?.upserted.find((row) => row.id === id);
+    const wentHome =
+      state === "archive" && now?.parent_id === null && before.some((entry) => entry.id === id && entry.parent_id !== null);
+    return { undo: undo as RestoreUndo, wentHome };
+  };
+
   // Sends one call and returns its envelope when it was applied. A rejection, an error or an
   // unknown outcome throws; an unknown outcome is never resent, the snapshot store refetches
   // (S16). With `effects` the write shows at once through the pending layer (groups 1 and 2 of
@@ -653,7 +698,8 @@ export function createSupabaseStore(
   // `failure` names what to tell the feedback layer when the shown change is rolled back: once,
   // here, so no caller reports it again; without it (`report: false`) the caller tells everything.
   // `isKept` gives a command with nothing shown its own verdict after an unknown outcome (a restore
-  // or a promotion, Phase 60; a step's delete, Phase 68); a command without one throws at once.
+  // or a promotion, Phase 60; a step's delete, Phase 68; a permanent delete and Empty Trash, Phase 72);
+  // a command without one throws at once.
   const send = async (
     key: string | readonly string[],
     call: (client: GriddoSupabaseClient, below: () => AccountView) => Promise<Envelope> | null,
@@ -669,12 +715,7 @@ export function createSupabaseStore(
     }
     const sendRequest: SendRequest = (below) => call(client(), below);
     const holds = key.includes(FAVORITES_KEY) ? FAVORITES_KEY : undefined;
-    // An answer that comes after the account was left is told to nobody, here or in a caller: no
-    // toast names an item of it.
-    const account = snapshot.getEpoch();
-    const dropIfLeft = () => {
-      if (snapshot.getEpoch() !== account) throw markReported(new Error("The account was left before the answer"));
-    };
+    const dropIfLeft = accountGuard();
     // Tells the feedback layer once and marks the error, so a caller can drop it.
     const report = <E extends Error>(error: E, extra?: Partial<WriteFailure>): E => {
       if (!failure) return error;
@@ -684,7 +725,7 @@ export function createSupabaseStore(
     const outcome =
       effects.length > 0
         ? await snapshot.write({ key, effects, send: sendRequest, holds })
-        : await snapshot.command({ key: typeof key === "string" ? key : key[0], send: sendRequest });
+        : await snapshot.command({ key, send: sendRequest, holds });
     dropIfLeft();
     switch (outcome.outcome) {
       case "applied":
@@ -785,11 +826,12 @@ export function createSupabaseStore(
   // The Nodes of the Favorite writes that are not settled: after an unknown outcome neither the view nor
   // the base shows one until the read that follows.
   const openFavorites = new Map<object, string>();
-  // A trash or an archive that takes a Favorite along goes in turn with the Favorite writes, since the
-  // server counts their places without it from then on.
-  const leavingKeys = (id: string): string[] => {
-    const joins = [view(), snapshot.getBase()].some((rows) => takesFavorite(id, rows.nodes, openFavorites.values()));
-    return joins ? [`nodes:${id}`, FAVORITES_KEY] : [`nodes:${id}`];
+  // A trash, an archive or the Undo of a restore that takes a Favorite along goes in turn with the Favorite
+  // writes, since the server counts their places without it from then on. That Undo sends the projects above
+  // the item back too, so it names them all.
+  const leavingKeys = (id: string, { own = `nodes:${id}`, leaving = [id] } = {}): string[] => {
+    const joins = [view(), snapshot.getBase()].some((rows) => leaving.some((one) => takesFavorite(one, rows.nodes, openFavorites.values())));
+    return joins ? [own, FAVORITES_KEY] : [own];
   };
 
   const ordinary: Pick<DataStore, OrdinaryWriteKey> = {
@@ -841,8 +883,25 @@ export function createSupabaseStore(
         failureOf("trash", "nodes", id),
       );
     },
-    restoreNode: async (id) => {
-      await send(`nodes:${id}`, (c) => callById(c, "restore_node", id), nodeAbout(id), [], null, restored("nodes", id));
+    restoreNode: async (id) =>
+      restoreResult(await send(`nodes:${id}`, (c) => callById(c, "restore_node", id), nodeAbout(id), [], null, restored("nodes", id))),
+    undoRestore: async (undo) => {
+      restoreUndoSchema.parse(undo);
+      const { state, id } = undo;
+      const table = undo.nodes.some((entry) => entry.id === id) ? "nodes" : "bits";
+      const entry = undo[table].find((one) => one.id === id);
+      await send(
+        leavingKeys(id, { own: `${table}:${id}`, leaving: undo.nodes.map((node) => node.id) }),
+        (c) => callUndoRestore(c, undo),
+        table === "nodes" ? nodeAbout(id) : bitAbout(id),
+        [],
+        null,
+        // The item has its former time again. One that was changed since has another: nothing was undone.
+        (current) => {
+          const row = current[table].get(id);
+          return row !== undefined && (state === "trash" ? row.deletedAt === entry?.deleted_at : row.archivedAt === entry?.archived_at);
+        },
+      );
     },
     undoTrashNode: async (id, deletedAt) => {
       await send(
@@ -856,7 +915,7 @@ export function createSupabaseStore(
       );
     },
     hardDeleteNode: async (id) => {
-      await send(`nodes:${id}`, (c) => callById(c, "hard_delete_node", id), nodeAbout(id));
+      await send(`nodes:${id}`, (c) => callById(c, "hard_delete_node", id), nodeAbout(id), [], null, isGone("nodes", id));
       return { status: "deleted" };
     },
     archiveNode: async (id) => {
@@ -868,8 +927,18 @@ export function createSupabaseStore(
         failureOf("archive", "nodes", id),
       );
     },
-    unarchiveNode: async (id) => {
-      await send(`nodes:${id}`, (c) => callById(c, "unarchive_node", id), nodeAbout(id));
+    unarchiveNode: async (id) =>
+      restoreResult(await send(`nodes:${id}`, (c) => callById(c, "unarchive_node", id), nodeAbout(id), [], null, isLive("nodes", id))),
+    undoArchiveNode: async (id, archivedAt) => {
+      const envelope = await send(
+        `nodes:${id}`,
+        (c) => callUndoArchiveNode(c, id, archivedAt),
+        nodeAbout(id),
+        [],
+        null,
+        isLive("nodes", id),
+      );
+      return { wentHome: (envelope.result as { went_home?: string | null } | null)?.went_home ?? null };
     },
     cleanupExpiredTrash: async () => {
       // An automatic call: while offline it waits for the next hour, with no toast.
@@ -878,7 +947,12 @@ export function createSupabaseStore(
       return { status: "deleted" };
     },
     emptyTrash: async () => {
-      await send("account", callEmptyTrash, { label: "Account" });
+      const dropIfLeft = accountGuard();
+      await send("account", callEmptyTrash, { label: "Account" }, [], null, trashEmptied());
+      // The answer names only what this call deleted. What another tab had deleted before it is still in the
+      // snapshot, so the account is read again; a read that fails changes nothing of the answer.
+      await snapshot.refetch();
+      dropIfLeft();
       return { status: "deleted" };
     },
     ensureSystemNodes: async () => {
@@ -935,11 +1009,10 @@ export function createSupabaseStore(
         failureOf("trash", "bits", id),
       );
     },
-    restoreBit: async (id) => {
-      await send(`bits:${id}`, (c) => callById(c, "restore_bit", id), bitAbout(id), [], null, restored("bits", id));
-    },
+    restoreBit: async (id) =>
+      restoreResult(await send(`bits:${id}`, (c) => callById(c, "restore_bit", id), bitAbout(id), [], null, restored("bits", id))),
     hardDeleteBit: async (id) => {
-      await send(`bits:${id}`, (c) => callById(c, "hard_delete_bit", id), bitAbout(id));
+      await send(`bits:${id}`, (c) => callById(c, "hard_delete_bit", id), bitAbout(id), [], null, isGone("bits", id));
       return { status: "deleted" };
     },
     archiveBit: async (id) => {
@@ -952,7 +1025,7 @@ export function createSupabaseStore(
       );
     },
     unarchiveBit: async (id) => {
-      await send(`bits:${id}`, (c) => callById(c, "unarchive_bit", id), bitAbout(id));
+      await send(`bits:${id}`, (c) => callById(c, "unarchive_bit", id), bitAbout(id), [], null, isLive("bits", id));
     },
     createChunk: async (data, options) => {
       const parsed = createChunkSchema.parse(data);

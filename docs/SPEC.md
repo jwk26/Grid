@@ -1638,6 +1638,9 @@ Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57), "Parts (Phases 
 - A row shows the project's icon, a task's circle or an idea's note, the title, the deadline as plain grey text, the number of items inside
   or of an idea's rows, and the days left: 1 to 3 days in red text, the last day 오늘 삭제 예정 on red. A project that came from the Archive
   has the tag 아카이브.
+- The days left and 영구 삭제일 name the day on which the item really goes (user, 2027-01-01): 30 days after 삭제일, but for a project that holds a
+  task deleted later than it, directly inside, 30 days after that task, since the project waits for it (SCHEMA Key Queries, Trashed items; Hook 6). So 이사 with
+  2 days of its own and 메모, deleted today, says 30일 남음, and 메모 inside says the same. 삭제일 and the order stay those of the item itself.
 - The number of items counts everything inside in Trash, what was deleted earlier too; steps are not counted.
 - Empty: one box, 휴지통이 비었어요, without search, sort and 휴지통 비우기.
 
@@ -3162,6 +3165,7 @@ One owner for the card's menu, a Favorite's menu, the suggestion below and later
   `{n}` counted as for [Move to Trash](#move-to-trash-and-undo-from-phase-60), and has 되돌리기 and the 6-second line timer.
 - **Undo** is `undo_archive_node()` (SCHEMA Hook 11, "The Undo of an archive"); everything else is as the Undo of a Move to Trash: the pending toast, offline, a lost answer, an account that was left, nothing resent. It closes the toast.
   When the project went to Home because the one above is in Trash, 아카이브-104 says so, without a button. A project above that was archived meanwhile comes back whole with it. Failures: no cell, 휴지통-11, for Home 아카이브-106, without 재시도; in Trash by then, 알림-34, and deleted for good, 휴지통-4, both without 재시도; another, 휴지통-4 with 재시도. On Home because the one above was deleted for good, 휴지통-6 with 홈, without a button.
+  Both name the project that is on Home now: when 집안일 went there with 이사 inside it, the Undo of 이사 names 집안일 (user, 2027-01-01).
 - **A refusal** puts the card back: "'{이름}'을(를) 아카이브로 옮기지 못했어요" (알림-33), each with its own title. When another tab has put the project in Trash the card goes, and the toast is 알림-34.
 - When the project on screen, or one above it, is archived, the screen goes one level up ([Favorites](#favorites-from-phase-70)); Undo brings the card back and leaves the screen where it is.
 
@@ -3630,12 +3634,12 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   A write that waits behind an earlier write to the same record (for a deadline that
   pulls others along, Phase 66, every record it names and a named step's task; for a change of a step, its task, and from Phase 71 with a place the task's other steps;
   for a save that moves its parent's deadline too, that parent; for a Favorite, from
-  Phase 70, the account's other Favorite writes, and a trash or an archive that takes a Favorite along waits with them; for an Inbox
+  Phase 70, the account's other Favorite writes, and a trash, an archive or the Undo of a restore that takes a Favorite along waits with them; for an Inbox
   command the same Scratch; for Empty Trash, the Trash cleanup and account
   preparation the account) and is still unsent `2 × REQUEST_TIMEOUT_MS` after
   it queued is never sent and ends as a failed write, not an unknown outcome
   (user, 2026-10-26; Task 227).
-  After an unknown outcome or a refusal of a Favorite write, or of a trash or an archive that waits with them,
+  After an unknown outcome or a refusal of a Favorite write, or of a trash, an archive or the Undo of a restore that waits with them,
   the next of them also waits for the refetch that follows, for one `REQUEST_TIMEOUT_MS` at most, since its
   place is counted from those rows. A move of a Favorite whose add failed is not sent and ends as a failed write (Phase 70).
 - An Inbox command that would pass an account limit (Breakdown Add, a
@@ -4467,7 +4471,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-escape-layers.ts` *(Phase 51)* | Registry of the Inbox layers that handle `Esc` themselves, the Triage drag apart; read by `useEscapeOrder` (ST20, ST35) |
 | `src/lib/copy/feedback.ts` *(Phase 49)* | Toast, app-state and blocking copy (F14); Task 244 creates it with the create-dialog sentence |
 | `supabase/config.toml`, `supabase/migrations/`, `supabase/tests/` *(Phase 42)* | Local Supabase configuration, migrations in Git, `pnpm test:db` suites |
-| `supabase/seed.sql`, `scripts/dev-fixtures/` *(Phase 45, local only)* | `dev.seed_fixture()` and the browser-check fixture that signs in as a local `@griddo.test` user and seeds through it; usage in each script header |
+| `supabase/seed.sql`, `scripts/dev-fixtures/` *(Phase 45, local only)* | `dev.seed_fixture()`, from Phase 72 `dev.seed_board_items()` (the board's covers and Trash rows for `board-data.js`), and the browser-check fixture that signs in as a local `@griddo.test` user and seeds through it; usage in each script header |
 | `scripts/local-db/` *(2027-01-01, local only)* | The two local databases of one machine: `pnpm db:screen` points a worktree at the second and starts it, `pnpm db:reset` names the database before it deletes it (CLAUDE.md, Local Supabase) |
 | `vitest.db.config.ts` *(Phase 42)* | Vitest configuration for `pnpm test:db` (local Supabase), kept apart from `pnpm test` |
 | `scripts/verify/` *(Phase 42)* | Hosted Supabase checks run locally with `--local` and then on production: the write-role proof, `pg_cron`, the API surface and the D8 measurement; production values live outside Git (README) |

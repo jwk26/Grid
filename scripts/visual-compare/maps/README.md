@@ -26,6 +26,8 @@ with slots once both sides carry them.
                                                  //   pixels and held there for the capture (the last step of a scene)
       "ready": "…",                              // optional: waited for instead of the map's `main.ready`
       "mainReady": "…",                          // optional: an element that proves main drew its data
+      "variant": "rest",                         // optional: the board's items of the Archive and the Trash (below)
+      "ownGuest": true,                          // optional: a guest that no other scene sees, for steps that write
       "origin": { "board": "…", "main": "…" },   // optional: top-left of this element is (0, 0) for
                                                  //   top-level entries (a window; a part itself);
                                                  //   "self": each top-level element from itself
@@ -109,8 +111,34 @@ The place that opens is 44px, where the board's slot that takes is 42; outside t
 The scenes `theme-*` (Phase 70 Task 329) have one theme and no choice of light and dark, so the window is lower than the board's and what stands under its head 47px higher. The board has
 the pointer on Ink and the focus on 3D Clay, which `main` has not yet: those looks are checked on the catalog's window of five (`/dev/parts/overlays`). The window has the app's corners, edge and shadow. The pictures are taken again by `node scripts/visual-compare/run.mjs previews`.
 
-One guest serves a whole run, so a scene whose steps write (`trash-confirm-delete` moves a Node to
-Trash) has one width and stands after every scene that needs what it changes.
+One guest serves the scenes of a run that name no `variant`, and one more those of each variant. A scene whose steps
+write has one width and stands after every scene of its guest that needs what it changes (`trash-confirm-delete`
+moves a Node to Trash), or names `"ownGuest": true` and gets one that no other scene sees, at each width.
+
+**The Archive and the Trash** (Phase 72 Task 339): `"variant"` puts the board's covers and Trash rows, which the demo
+seed lacks, into the scene's guest (`dev.seed_board_items()` in `supabase/seed.sql`; its items are data read from the board).
+
+| `variant` | What it holds | Board scenes |
+|---|---|---|
+| `rest` | the ten covers (집 구하기 on the board's day, 2026-11-20) and the nine rows of Trash | `archive/*` and `trash/*` but for the lines below |
+| `long` | `rest` and 14 more rows | `trash/long` |
+| `sep-child` | `rest` and 인테리어 업체에 메일, deleted two days before 예전 협력사 목록, which holds it | `trash/sep-child` |
+| `parent-arch` | `rest` and 포트폴리오 링크 보내기, whose project 2025 인턴 지원 is archived: an eleventh cover, and a second project of that name | `trash/parent-arch` |
+| `days` | `rest` and rows with 3 and 1 days left, and a project of 2 days that waits for a task deleted today | none: for checks of the days left |
+
+- No variant fits `archive/home` and `after` (the plain demo), `archive/empty` and `trash/empty` (nothing there: a scene with its
+  own guest, emptied), nor `read-path-long` and `read-path-tip` (a task archived by itself, which is gone since Phase 72).
+- Such a guest is opened where the seeding is in the hour after noon, the board's hour on these screens, not at midnight
+  as the others are. In a window driven by hand the zone is set first (header of `board-data.js`).
+- 예전 협력사 목록 is 24 hours old where the board has 18, since today's Trash rounds the days up; 봄 뉴스레터 goes 10 hours after
+  the seeding, so the run must be over by then. The tasks of the eight covers that the board does not open are
+  "할 일 1" and so on. Three rows of `long` (스케치북 연작, 치과 예약 옮기기, 베란다 허브) are a day younger than the board says, whose
+  ages and days left do not add up; the days left are the board's.
+- The days inside 집 구하기 and 2024 이사 are deadlines with a time, as in the demo seed: a screen that shows the time differs there.
+- Its titles of inactive items are in the fixture's `inactive`, not in `ids`, so `{title path}` does not find them. The two
+  projects 2025 인턴 지원 of `parent-arch` share a path and are in `ambiguous`.
+- The guest is over its limits of projects and tasks: a scene that creates something uses a plain one.
+- Each guest is a sign-up, of which local Supabase allows 30 an hour.
 
 Keys: `fixed` (one element), `order` (index), `text`, `text:<selector>`, `attr:<name>`. Chrome is keyed
 by role or order, data items by their text (Task 277 review finding 12): UI copy changes with the

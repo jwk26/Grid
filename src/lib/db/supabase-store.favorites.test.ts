@@ -44,7 +44,8 @@ async function setup(places: string[], { offline = false } = {}) {
   const inside = (id: string): string[] => [id, ...[...rows.values()].filter((n) => n.parentId === id).flatMap((n) => inside(n.id))];
 
   const commit = (name: string, args: Record<string, unknown>): Envelope => {
-    const id = (args.p_node_id ?? args.p_id) as string;
+    const undo = args.p_undo as { id: string; nodes: { id: string }[] } | undefined;
+    const id = (args.p_node_id ?? args.p_id ?? undo?.id) as string;
     const row = rows.get(id);
     if (!row) return rejected("not_found");
     if (name === "set_favorite") {
@@ -57,6 +58,7 @@ async function setup(places: string[], { offline = false } = {}) {
       const changed = next.flatMap((one, favoriteOrder) => (rows.get(one)!.favoriteOrder === favoriteOrder ? [] : [write(one, { favoriteOrder })]));
       return envelope(place === null ? [...changed, write(id, { favoriteOrder: null })] : changed);
     }
+    if (undo) return envelope(undo.nodes.map((one) => write(one.id, { deletedAt: 5, favoriteOrder: null })));
     if (name === "undo_trash_node") return envelope(inside(id).map((one) => write(one, { deletedAt: null })));
     if (name === "update_node") {
       const { parent_id, ...rest } = args.p_changes as { parent_id?: string | null };
@@ -84,6 +86,11 @@ async function setup(places: string[], { offline = false } = {}) {
     fav: (id: string, place: number | { lastOf: number } | null) => run(store.setFavorite(id, place)),
     trash: (id: string) => run(store.softDeleteNode(id)),
     archive: (id: string) => run(store.archiveNode(id)),
+    /** The Undo of a restore that had brought these Nodes back, the first one the restored item. */
+    undoRestore: (...ids: string[]) => run(store.undoRestore({
+      state: "trash", id: ids[0], bits: [],
+      nodes: ids.map((id) => ({ id, parent_id: null, deleted_at: 5, archived_at: null, x: 0, y: 0 })),
+    })),
     /** Another tab, or the server alone. */
     commit: (n: number) => commit(calls[n].name, calls[n].args),
     elsewhere: commit,
@@ -410,6 +417,46 @@ describe("Trash and the Archive", () => {
     const saved = t.store.updateNode("A", { deadline: day, deadlineAllDay: false }, { pull: { nodes: [{ id: Q, deadline: day, deadlineAllDay: false }] } }).catch((error: unknown) => error);
     await t.answer(0, "lost");
     expect(await saved).toMatchObject({ kept: true });
+  });
+
+  it("the Undo of a restore goes in turn when it takes a Favorite along, itself or a project above it", async () => {
+    for (const ids of [[Q], [Q, P]]) {
+      const t = await setup(["A", ids.at(-1)!, "B"]);
+      void t.fav("C", 0);
+      void t.undoRestore(...ids);
+      void t.fav("D", 2);
+      await flush();
+      expect(t.sent(), ids.join()).toEqual(["C0"]);
+      await t.answer(0);
+      expect(t.sent(), ids.join()).toEqual(["C0", "undo_restore"]);
+      await t.answer(1);
+      await t.answer(2);
+      expect([t.shown(), t.order().join(""), t.told()], ids.join()).toEqual(["CADB", "CADB", []]);
+    }
+  });
+
+  it("after the lost answer of such an Undo the next place waits for the read", async () => {
+    const t = await setup([Q, "A", "B"]);
+    void t.undoRestore(Q);
+    void t.fav("C", { lastOf: 5 });
+    await flush();
+    let read: (rows: unknown) => void = () => {};
+    t.fetchSnapshot.mockImplementationOnce(() => new Promise((resolve) => { read = resolve; }));
+    await t.answer(0, "kept");
+    expect(t.sent()).toEqual(["undo_restore"]);
+    read(t.read());
+    await flush();
+    expect(t.sent()).toEqual(["undo_restore", "C2"]);
+    await t.answer(1);
+    expect(t.order().join("")).toBe("ABC");
+  });
+
+  it("the Undo of a restore that takes no Favorite along waits for none", async () => {
+    const t = await setup(["A", "B"]);
+    void t.fav("C", 0);
+    void t.undoRestore(Q);
+    await flush();
+    expect(t.sent()).toEqual(["C0", "undo_restore"]);
   });
 
   it("does not wait when it takes no Favorite along", async () => {

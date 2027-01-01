@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { scratchBreakdownToRow } from "@/lib/db/row-mapping";
 import { SnapshotStore } from "@/lib/db/snapshot-store";
-import { fetchSnapshotValue } from "@/lib/db/supabase-calls";
+import { callWrite, fetchSnapshotValue } from "@/lib/db/supabase-calls";
 import type { GriddoSupabaseClient } from "@/lib/db/supabase-client";
 import { createSupabaseStore } from "@/lib/db/supabase-store";
 import { WriteOutcomeUnknownError } from "@/lib/db/write-errors";
@@ -44,7 +44,7 @@ async function world(requestTimeoutMs = 15_000) {
     );
     return id;
   };
-  return { t, inbox, target, calls, snapshot, store, scratch, source, owner: t.owner as Client };
+  return { t, inbox, target, calls, client, snapshot, store, scratch, source, owner: t.owner as Client };
 }
 
 const view = (w: World) => w.snapshot.getState().view;
@@ -207,19 +207,20 @@ describe("Stage, Unstage, placement, Undo, Archive and Trash", () => {
     expect(placed).toMatchObject({ status: "applied", candidate: null });
     expect((await oneCall(w, ["reconcile_place_direct_breakdown", "get_snapshot"], () => w.store.reconcileDirectPlacement(placeDirect))).status).toBe("already_applied");
 
-    const startedAt = Date.now() - 1_000;
-    const archive = {
-      operationId: randomUUID(),
-      scratchBitId: scratchId,
-      expectedVersion: 5,
-      callerAssertion: { addDraftClear: true, titleBlockerClear: true } as const,
+    // Both stay in the database for older code, while the store's methods go (Phase 73), so they are called as the
+    // store would. A refusal resolves too: the envelope's own status tells.
+    const command = async (fn: "archive_scratch" | "classify_archive_scratch_recovery", args: Record<string, unknown>) => {
+      const outcome = await oneCall(w, fn, () =>
+        w.snapshot.command({ key: `scratch:${scratchId}`, send: () => callWrite(w.client, fn, args) }),
+      );
+      return outcome.envelope;
     };
-    const archived = await oneCall(w, "archive_scratch", () => w.store.archiveScratch(archive));
-    expect(archived).toMatchObject({ status: "applied", scratch: { archivedAt: expect.any(Number), version: 6 } });
-    const recovery = await oneCall(w, "classify_archive_scratch_recovery", () =>
-      w.store.classifyArchiveScratchRecovery({ operationId: archive.operationId, kind: "archive_scratch", scratchBitId: scratchId, expectedVersion: 5, startedAt }),
-    );
-    expect(recovery).toMatchObject({ status: "applied" });
+    const startedAt = Date.now() - 1_000;
+    expect(await command("archive_scratch", { p_scratch_id: scratchId, p_expected_version: 5 })).toMatchObject({ status: "applied" });
+    expect(view(w).bits.get(scratchId)).toMatchObject({ archivedAt: expect.any(Number), version: 6 });
+    expect(
+      await command("classify_archive_scratch_recovery", { p_scratch_id: scratchId, p_expected_version: 5, p_started_at: startedAt }),
+    ).toMatchObject({ status: "applied" });
   });
 
   it("Trash removes the confirmed candidates and reconciles to already_applied", async () => {

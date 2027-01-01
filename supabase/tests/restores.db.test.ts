@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { findCreateCell } from "@/lib/utils/create-placement";
 import { withActor } from "./helpers/db";
 import { account, addNode, authed, call, grow, sql, stored, type Plan, type Row } from "./helpers/lifecycle";
-import { LEVEL1, LEVEL2, MINUTE, now, scene, still, written, type Scene } from "./helpers/scene";
+import { fill, LEVEL1, LEVEL2, MINUTE, now, scene, still, written, type Scene } from "./helpers/scene";
 import { createTestUser, signedInClient, type TestUser } from "./helpers/users";
 
 // Task 320: what a restore brings back, and where it lands (SCHEMA Hooks 5 and 11, Cell picking). `home` is
@@ -21,18 +21,8 @@ beforeAll(async () => {
 const inScene = <const P extends Plan>(plan: P, test: (s: Scene<P>) => Promise<void>) => scene(user, plan, test);
 const up = (r: Row, n = 1) => Number(r.version) + n;
 const LIVE = { deleted_at: null, archived_at: null };
-type Cell = { x: number; y: number };
 const at = (r: Row) => [r.x, r.y];
 
-// Fills a Grid but for the free cells.
-async function fill(db: Client, owner: Scene<Plan>["owner"], parent: string | null, level: number, free: Cell[] = []) {
-  await owner(() => db.query(
-    `insert into app.nodes (id, user_id, title, color, icon, mtime, created_at, level, x, y, parent_id)
-     select gen_random_uuid(), $1, 'f', 'hsl(210, 80%, 55%)', 'folder', 1, 1, $3, g % 18, g / 18, $2 from generate_series(0, 161) g
-      where g <> all ($4::int[])`,
-    [user.id, parent, level, free.map((c) => c.y * 18 + c.x)],
-  ));
-}
 const snapshot = async (db: Client) => (await db.query("select to_jsonb(n) as r from app.nodes n union all select to_jsonb(b) from app.bits b order by 1")).rows;
 
 describe("from Trash: the item and what is above it, not the siblings", () => {
@@ -204,7 +194,7 @@ describe("from Trash back to the Archive", () => {
       await go("soft_delete_node", "move");
       await go("soft_delete_bit", "alone");
       await go("soft_delete_bit", "dishes");
-      await fill(db, owner, i.home, 1);
+      await fill(db, owner, user.id, i.home, 1);
       for (const [fn, name] of [["restore_node", "move"], ["restore_bit", "alone"]] as const) {
         const cell = at(await row(name));
         expect((await go(fn, name)).status, name).toBe("applied");
@@ -218,7 +208,7 @@ describe("from Trash back to the Archive", () => {
     await inScene(LEVEL2, async ({ go, wait, db, owner, i }) => {
       await go("soft_delete_node", "home");
       await wait(MINUTE);
-      await fill(db, owner, i.top, 1);
+      await fill(db, owner, user.id, i.top, 1);
       await owner(() => sql(db, "update app.nodes set mtime = 1; update app.bits set mtime = 1"));
       const before = await snapshot(db);
       expect(await go("restore_bit", "quote")).toMatchObject({ status: "rejected", rejection: { code: "grid_full" } });
@@ -256,7 +246,7 @@ describe("from the Archive: the cell of a project", () => {
       await owner(() => sql(db, "update app.nodes set x = $2, y = $3 where id = $1", [i.one, own.x, own.y]));
       await go("archive_node", "one");
       await wait(MINUTE);
-      if (free) await fill(db, owner, null, 0, [...free]);
+      if (free) await fill(db, owner, user.id, null, 0, [...free]);
       expect((await go("unarchive_node", "one")).status).toBe("applied");
       expect(await row("one")).toMatchObject({ ...LIVE, ...expected });
     });
@@ -266,11 +256,20 @@ describe("from the Archive: the cell of a project", () => {
     await inScene(ONE, async ({ go, wait, db, owner }) => {
       await go("archive_node", "one");
       await wait(MINUTE);
-      await fill(db, owner, null, 0);
+      await fill(db, owner, user.id, null, 0);
       await owner(() => sql(db, "update app.nodes set mtime = 1"));
       const before = await snapshot(db);
-      expect(await go("unarchive_node", "one")).toMatchObject({ status: "rejected", rejection: { code: "grid_full" } });
+      expect(await go("unarchive_node", "one")).toMatchObject({ status: "rejected", rejection: { code: "grid_full", home: true } });
       expect(await snapshot(db)).toEqual(before);
+    });
+  });
+
+  it("a full Grid that is not Home is not called Home", async () => {
+    await inScene(LEVEL1, async ({ go, wait, db, owner, i }) => {
+      await go("archive_node", "move");
+      await wait(MINUTE);
+      await fill(db, owner, user.id, i.home, 1);
+      expect((await go("unarchive_node", "move")).rejection).toEqual({ code: "grid_full" });
     });
   });
 
@@ -428,7 +427,7 @@ describe("to Home, alone", () => {
       await wait(MINUTE);
       await go("soft_delete_node", "home");
       await go("hard_delete_node", "home");
-      await fill(db, owner, null, 0, [{ x: 5, y: 1 }, { x: 10, y: 0 }]);
+      await fill(db, owner, user.id, null, 0, [{ x: 5, y: 1 }, { x: 10, y: 0 }]);
       expect((await go("unarchive_node", "move")).status).toBe("applied");
       const after = await rows();
       expect(after.move).toMatchObject({ ...LIVE, parent_id: null, level: 0, x: 5, y: 1 });
@@ -488,10 +487,10 @@ describe("to Home, alone", () => {
       await go("archive_node", "move");
       await wait(MINUTE);
       await go("soft_delete_node", "home");
-      await fill(db, owner, null, 0);
+      await fill(db, owner, user.id, null, 0);
       await owner(() => sql(db, "update app.nodes set mtime = 1; update app.bits set mtime = 1"));
       const before = await snapshot(db);
-      expect(await go("unarchive_node", "move")).toMatchObject({ status: "rejected", rejection: { code: "grid_full" } });
+      expect(await go("unarchive_node", "move")).toMatchObject({ status: "rejected", rejection: { code: "grid_full", home: true } });
       expect(await snapshot(db)).toEqual(before);
     });
   });

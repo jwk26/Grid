@@ -519,8 +519,8 @@ tasks).
   4. The store's verdict after a lost answer for a restore from the Archive, a permanent delete and Empty Trash.
   5. The board's covers and Trash rows as local test data, since the app's functions cannot make old dates and an app-lane phase does not edit
      `supabase/`.
-  6. The locks of the three placement functions. No other task leans on it, so it can be left out (user, 2026-12-31).
-- **Waits for** Phase 71's close, so for nothing any more, and runs beside Phase 70. No scene and no screen change but that such tasks
+  6. The locks of the three placement functions. No other task leans on it, so it could be left out (user, 2026-12-31); it was done.
+- **Closed** on 2027-01-01. It waited for Phase 71 and ran beside Phase 70. No scene and no screen change but that such tasks
   and ideas are gone from today's Archive. All six can run at night, one after the other.
 - **Not in it:** `archive_bit()`, `unarchive_bit()` and the Scratch Archive command, which go with the contract of §4; a cleared deadline
   put back (§7, 7).
@@ -555,7 +555,7 @@ tasks).
 ### 3.10b The DB phase after Phase 73 (Phase 80, §3.11a)
 
 The first DB-lane phase that is **opened after Phase 73 is deployed**, whatever else it does: Phase 80, which waits for that deploy (2027-01-01). Phase 77 is not it, also when it should be deployed later than 73 (user, 2027-01-01). It takes:
-1. the cleaning of SCHEMA Hook 10, "No Bit archived on its own", once more for every account;
+1. the cleaning of SCHEMA Hook 10, "No Bit archived on its own", once more for every account; its close counts first and asks by the same rules as Phase 72 (user, 2027-01-01);
 2. the contract of `archive_bit()`, `unarchive_bit()`, `archive_scratch()` and `classify_archive_scratch_recovery()`, whose last callers go with Phase 73.
 
 When it is opened after Phase 79 is deployed it takes the `reconcile_*` functions of §4 too; otherwise a later DB phase does.
@@ -664,8 +664,8 @@ key, since the focus was once left on nothing (Phase 70 mi-10; user, 2027-01-01)
 | A promoted project's default icon (`promote_bit_to_node()`) | now: the screens know `Cells` since Phase 64 | **Phase 66** (bundle 5) | none (user, 2026-12-25) | no |
 | Bit span (R10) | after Phase 67: not in Phase 71, whose tasks need no open rule; a candidate for the DB phase after it | — (quick add's interim rule until then; from Phase 67 a card covers up to 3 empty cells) | the span rule, and the right edge again (footprint DECISION) | no |
 | The Undo of a restore and of an archive (new functions; the restores also answer what they changed) | now: no screen asks | **Phase 72** (bundle 8), before Archive (8) | none (user, 2026-12-29 and 2026-12-31) | no |
-| What was archived on its own (tasks, ideas) deleted, and left out of a restored backup | now: today's Archive screen only loses rows | **Phase 72** (bundle 8), before Archive (8) | none (user, 2026-12-29; N13) | no |
-| The same cleaning once more, for ideas archived between Phase 72's close and Phase 73's deploy | after Phase 73 is deployed | **Phase 80** (bundle 10), not Phase 77 (§3.10b) | none (user, 2027-01-01) | no |
+| What was archived on its own (tasks, ideas) deleted, and left out of a restored backup | now: today's Archive screen only loses rows | **Phase 72** (bundle 8), before Archive (8) | none (user, 2026-12-29; N13), but for what stops the close and asks (SCHEMA Hook 10; user, 2027-01-01) | no |
+| The same cleaning once more, for ideas archived between Phase 72's close and Phase 73's deploy | after Phase 73 is deployed | **Phase 80** (bundle 10), not Phase 77 (§3.10b) | none (user, 2027-01-01), but for what stops its close and asks, as in Phase 72 (SCHEMA Hook 10; user, 2027-01-01) | no |
 | The locks of the three placement functions (Phase 71 mi-2) | now: no signature changes | **Phase 72** (bundle 8), its last task | none (user, 2026-12-28) | no |
 | Retire Bit-only archive: `archive_bit()`, `unarchive_bit()` (contract) | after Phase 73: no caller is left (until then today's Archive screen) | with the next row (§3.10b) | none (N13 closed, user 2026-12-29) | no |
 | Retire Scratch Archive, Archive eligibility, recovery classify (contract) | after Phase 73, which removes the last caller | the DB phase of §3.10b, before the link | none | no |
@@ -882,6 +882,14 @@ Phase 67 Task 310 and the sidebar's part of Phase 57 mi-1. Phase 70 mi-7 stands 
 | Phase 70 mi-8, mi-11, mi-12 | the account phase (§3.11) |
 | Phase 70 mi-10 | risk check before the link (§3.15) |
 
+Added 2027-01-01 (the Phase 72 close). Closed there: Phase 69 mi-2, Phase 71 mi-2 and Phase 72 mi-3.
+
+| Row | Phase |
+|---|---|
+| Phase 72 mi-2, mi-5, mi-7 | 8 (Phase 73 Tasks 342, 343 and 346) |
+| Phase 72 mi-4 | 9 (Phase 74 Task 351) |
+| Phase 72 mi-1 | when one of the three suites next grows |
+
 Bundle 10 (2027-01-01): the rows of phase 11, by the phase that takes each. Phase 65 mi-1 has nothing left: its breadcrumb part closed in Phase 68.
 
 | Row | Phase |
@@ -1054,3 +1062,4 @@ Bundle 10 (2027-01-01): the rows of phase 11, by the phase that takes each. Phas
   sign-up is put off until the user has looked at other products.
 - 2027-01-01 — bundle 10 plan: Phase 80, Tasks 406–409, 427 and 428, Phase 81, Tasks 410–416, and Phase 82, Tasks 417–426 and 429. The check of an account chosen the second time is a task of its own (426), which can be left out without the rest of signing in from a guest (user). What they share with
   Phases 72 to 79, files and behaviour, stands in the execution plan ("What these phases share with Phases 72 to 79").
+- 2027-01-01 — Phase 72 closed, after Phase 70. No scene moved. Its deferred rows are in §6. Phase 80 counts and asks before its cleaning as Phase 72 did (user).

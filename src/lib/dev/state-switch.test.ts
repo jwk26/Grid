@@ -89,7 +89,7 @@ describe("injectable method table", () => {
       expect(names.has(name), name).toBe(true);
     }
     expect(names.size).toBe(23);
-    expect(WRITE_METHODS).toHaveLength(22);
+    expect(WRITE_METHODS).toHaveLength(24);
     // Every ordinary write and Change staged type, and nothing else, is injected at the client.
     expect(new Set(CLIENT_METHODS)).toEqual(new Set([...WRITE_METHODS, "changeStagedType"]));
   });
@@ -524,7 +524,10 @@ describe("ordinary writes (Task 231)", () => {
         "unknown-after-commit",
         "rejected",
         // A restore's refusal other than the full Grid (Phase 60, Task 286).
-        ...(["restoreNode", "undoTrashNode", "restoreBit"].includes(method) ? ["rejected-not-found"] : []),
+        ...(["restoreNode", "undoTrashNode", "undoArchiveNode", "restoreBit"].includes(method) ? ["rejected-not-found"] : []),
+        // A full Home has a sentence of its own, and the project went to Trash meanwhile (Phase 72, Task 336).
+        ...(["unarchiveNode", "undoArchiveNode"].includes(method) ? ["rejected-home-full"] : []),
+        ...(method === "undoArchiveNode" ? ["rejected-invalid-target"] : []),
       ]);
     }
   });
@@ -584,6 +587,23 @@ describe("ordinary writes (Task 231)", () => {
       const other = (await client.rpc("restore_bit" as never, {} as never)) as unknown as { data: unknown };
       expect(full.data).toMatchObject({ status: "rejected", rejection: { code: "grid_full" } });
       expect(other.data).toMatchObject({ status: "rejected", rejection: { code: "not_found" } });
+      expect(rpc).not.toHaveBeenCalled();
+    });
+
+    it("the Undo of an archive answers grid_full, not_found or invalid_target", async () => {
+      const { rpc, client } = setup();
+      const codes = [["rejected", "grid_full"], ["rejected-not-found", "not_found"], ["rejected-invalid-target", "invalid_target"]] as const;
+      for (const [outcome, code] of codes) {
+        queue("undoArchiveNode", outcome);
+        const answer = (await client.rpc("undo_archive_node" as never, {} as never)) as unknown as { data: unknown };
+        expect(answer.data, outcome).toMatchObject({ status: "rejected", rejection: { code } });
+        expect(answer.data, outcome).not.toHaveProperty("rejection.home");
+      }
+      for (const [method, name] of [["undoArchiveNode", "undo_archive_node"], ["unarchiveNode", "unarchive_node"]] as const) {
+        queue(method, "rejected-home-full");
+        const answer = (await client.rpc(name as never, {} as never)) as unknown as { data: unknown };
+        expect(answer.data, method).toMatchObject({ status: "rejected", rejection: { code: "grid_full", home: true } });
+      }
       expect(rpc).not.toHaveBeenCalled();
     });
 

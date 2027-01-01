@@ -9,9 +9,10 @@
 //   GRID_BOARD_DIR   a local checkout of jwk26/grid-final-board at d32fc5f, clean, with node_modules
 //                    (the tool starts its Vite server itself and stops it at the end);
 //   main's dev server on a local URL (--main, default http://localhost:3000) and local Supabase.
-// The keys come from `supabase status -o env` and are never printed. Each run seeds one new guest
-// through scripts/dev-fixtures/board-data.js and reuses it only within that run (the seed's times
-// follow the moment the guest is made; user, 2026-12-18).
+// The keys come from `supabase status -o env` and are never printed. Each run seeds its guests first, through
+// scripts/dev-fixtures/board-data.js, and reuses them only within that run (the seed's times follow the moment a
+// guest is made; user, 2026-12-18): one, and one more for each `variant` and each `ownGuest` scene of the map
+// (Task 339). Local Supabase allows 30 new guests an hour.
 //
 // Usage (from the repository root):
 //   GRID_BOARD_DIR=<dir> node scripts/visual-compare/run.mjs screen --map grid [--scene home[,project]] [--width 1920x960] [--main <url>] [--out <name>]
@@ -35,7 +36,7 @@ import { chromium } from "playwright";
 import { captureInPage, SLOT_VALUES } from "./capture.mjs";
 import { compareScene, formatCounts, STYLE_PROPERTIES } from "./compare.ts";
 import { createHash } from "node:crypto";
-import { buildBoardUrl, expandMainPath, fillSnapshot, foldChildren, isLocalUrl, isoDayAt, monthsBetween, parseArgs, parseWidth, sceneWidths, stepAction, timezoneForMidnight } from "./plan.ts";
+import { buildBoardUrl, expandMainPath, fillSnapshot, foldChildren, isLocalUrl, isoDayAt, monthsBetween, parseArgs, planGuests, parseWidth, sceneWidths, stepAction, timezoneForMidnight } from "./plan.ts";
 import { renderReport } from "./report.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -123,12 +124,17 @@ async function startBoard(dir) {
   return { url, stop };
 }
 
-function localSupabase() {
-  const text = execFileSync("pnpm", ["exec", "supabase", "status", "-o", "env"], {
-    cwd: ROOT,
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "ignore"],
-  });
+function supabaseEnv() {
+  let text;
+  try {
+    text = execFileSync("pnpm", ["exec", "supabase", "status", "-o", "env"], {
+      cwd: ROOT,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+  } catch {
+    fail("`supabase status` failed: is local Supabase running?"); // its error holds the output, keys included
+  }
   const env = {};
   for (const line of text.split("\n")) {
     const i = line.indexOf("=");
@@ -136,17 +142,27 @@ function localSupabase() {
   }
   if (!env.API_URL || !env.PUBLISHABLE_KEY) fail("local Supabase is not running (`supabase status` gave no keys)");
   assertLocalUrl(env.API_URL, "Supabase");
+  return env;
+}
+
+function localSupabase() {
+  const env = supabaseEnv();
   return { supabaseUrl: env.API_URL, publishableKey: env.PUBLISHABLE_KEY };
 }
 
-// One new guest for this run (board-data.js), from a same-origin page the app does not run on, so
-// the app makes no guest of its own.
-async function seedGuest(context, mainUrl, supabase) {
+// Read only for a guest with the board's items and given to that one call, so that no other page gets it.
+function boardItems(variant) {
+  return variant === null ? {} : { variant, serviceKey: supabaseEnv().SECRET_KEY ?? fail("`supabase status` gave no secret key") };
+}
+
+// One new guest (board-data.js), from a same-origin page the app does not run on, so the app makes no guest
+// of its own.
+async function seedGuest(context, mainUrl, supabase, variant = null) {
   const page = await context.newPage();
   await page.goto(`${mainUrl}/privacy.html`);
   await page.evaluate(() => localStorage.clear());
   await page.addScriptTag({ path: path.join(ROOT, "scripts/dev-fixtures/board-data.js") });
-  const seeded = await page.evaluate((options) => window.griddoBoardData.seed(options), supabase);
+  const seeded = await page.evaluate((options) => window.griddoBoardData.seed(options), { ...supabase, ...boardItems(variant) });
   await page.close();
   return seeded;
 }
@@ -416,7 +432,27 @@ async function compareOne({ browser, mainContext, boardUrl, mainUrl, map, scene,
   return { ...result, crops };
 }
 
-async function withBrowsers(fn, { seed = true } = {}) {
+// A guest and the context that opens main as it. The seeding has its own context; main opens in the zone where the
+// seed moment is local midnight, as the board draws the demo (finish review 1), or for the Archive's and the
+// Trash's items at noon; the guest's session moves over in the storage state.
+async function openGuest({ browser, mainUrl, supabase }, { variant }) {
+  const seedContext = await browser.newContext({ colorScheme: "light", deviceScaleFactor: 1 });
+  const seeded = await seedGuest(seedContext, mainUrl, supabase, variant);
+  const storageState = await seedContext.storageState();
+  await seedContext.close();
+  const timezone = seeded.timezoneId ?? timezoneForMidnight(seeded.seedTime).timezoneId;
+  const mainContext = await browser.newContext({ colorScheme: "light", deviceScaleFactor: 1, timezoneId: timezone, storageState });
+  const check = await mainContext.newPage();
+  await check.goto(`${mainUrl}/`);
+  await check.waitForTimeout(1500);
+  await confirmGuest(check, supabase, seeded.userId);
+  await check.close();
+  return { mainContext, ids: seeded.ids, timezone, setFavorites: favoritesSetter(mainContext, mainUrl, supabase, seeded.ids) };
+}
+
+// Without `guests` no main is opened (each guest spends the local hourly limit).
+async function withBrowsers(fn, { guests = null } = {}) {
+  const seed = guests !== null;
   checkBoardCheckout(process.env.GRID_BOARD_DIR);
   const mainUrl = (args.main ?? "http://localhost:3000").replace(/\/$/, "");
   assertLocalUrl(mainUrl, "main");
@@ -425,30 +461,9 @@ async function withBrowsers(fn, { seed = true } = {}) {
   const boardServer = await startBoard(process.env.GRID_BOARD_DIR);
   const browser = await chromium.launch();
   try {
-    // The board side of `outline` needs no guest (each one spends the local hourly limit).
-    if (!seed) {
-      const plain = await browser.newContext({ colorScheme: "light", deviceScaleFactor: 1 });
-      return await fn({ browser, mainContext: plain, boardUrl: boardServer.url, mainUrl, ids: {} });
-    }
-    // Seed in its own context, then open main in the zone where the seed moment is local midnight,
-    // as the board draws it (finish review 1); the guest's session moves over in the storage state.
-    const seedContext = await browser.newContext({ colorScheme: "light", deviceScaleFactor: 1 });
-    const seeded = await seedGuest(seedContext, mainUrl, supabase);
-    const storageState = await seedContext.storageState();
-    await seedContext.close();
-    const timezone = timezoneForMidnight(seeded.seedTime);
-    const mainContext = await browser.newContext({
-      colorScheme: "light",
-      deviceScaleFactor: 1,
-      timezoneId: timezone.timezoneId,
-      storageState,
-    });
-    const check = await mainContext.newPage();
-    await check.goto(`${mainUrl}/`);
-    await check.waitForTimeout(1500);
-    await confirmGuest(check, supabase, seeded.userId);
-    await check.close();
-    return await fn({ browser, mainContext, boardUrl: boardServer.url, mainUrl, ids: seeded.ids, timezone: timezone.timezoneId, setFavorites: favoritesSetter(mainContext, mainUrl, supabase, seeded.ids) });
+    const opened = [];
+    for (const guest of guests ?? []) opened.push(await openGuest({ browser, mainUrl, supabase }, guest));
+    return await fn({ browser, boardUrl: boardServer.url, mainUrl, opened });
   } finally {
     await browser.close();
     boardServer.stop();
@@ -469,20 +484,22 @@ async function screenOrPart() {
       return sceneWidths(scene, args.width).map((width) => ({ scene, width, label: `${name}@${width}` }));
     });
   }
+  const { guests, guestOf } = planGuests(jobs); // before the last report goes: it refuses a faulty map
   const outDir = path.join(HERE, "out", args.out ?? "latest");
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
 
-  const results = await withBrowsers(async (env) => {
+  const results = await withBrowsers(async ({ opened, ...env }) => {
     const done = [];
-    for (const job of jobs) {
-      await env.setFavorites(job.scene.favorites);
-      const result = await compareOne({ ...env, map, scene: job.scene, width: job.width, outDir, label: job.label, isPart: command === "part" });
+    for (const [at, job] of jobs.entries()) {
+      const { setFavorites, ...guest } = opened[guestOf[at]];
+      await setFavorites(job.scene.favorites);
+      const result = await compareOne({ ...env, ...guest, map, scene: job.scene, width: job.width, outDir, label: job.label, isPart: command === "part" });
       console.log(`${job.label}${result.boardAt1920 ? " (board at 1920)" : ""}: ${formatCounts(result.report.counts)} · pairs ${result.report.pairs}`);
       done.push(result);
     }
     return done;
-  });
+  }, { guests });
   const summary = results.map((r) => ({
     label: r.label,
     boardAt1920: r.boardAt1920,
@@ -503,7 +520,7 @@ async function outline() {
   const scene = map.scenes[args.scene] ?? map.parts?.[args.scene] ?? fail(`no scene ${args.scene}`);
   const side = args.side === "main" ? "main" : "board";
   const width = args.width ?? sceneWidths(scene)[0];
-  await withBrowsers(async ({ browser, mainContext, boardUrl, mainUrl, ids }) => {
+  await withBrowsers(async ({ browser, boardUrl, mainUrl, opened: [guest] }) => {
     let page;
     let viewport = parseWidth(width);
     if (side === "board") {
@@ -514,9 +531,9 @@ async function outline() {
       await page.goto(board.url);
       await runSteps(page, scene.boardSteps, "outline board");
     } else {
-      page = await mainContext.newPage();
+      page = await guest.mainContext.newPage();
       await page.setViewportSize(viewport);
-      await page.goto(`${mainUrl}${expandMainPath(scene.main, ids)}`);
+      await page.goto(`${mainUrl}${expandMainPath(scene.main, guest.ids)}`);
       const ready = scene.ready ?? map.main?.ready;
       if (ready) await page.locator(ready).first().waitFor({ timeout: 20_000 });
       await page.waitForTimeout(MAIN_SETTLE_MS);
@@ -545,7 +562,7 @@ async function outline() {
       return lines.join("\n");
     }, args.root ?? null);
     console.log(text);
-  }, { seed: side === "main" });
+  }, { guests: side === "main" ? planGuests([{ label: args.scene, scene }]).guests : null });
 }
 
 // What a preview shows: 356x250 of the window at 80 % of the app's size, in a file of twice that.

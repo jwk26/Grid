@@ -137,6 +137,19 @@ describe("a pre-restore save that a kept file already holds", () => {
     expect(await pres(u)).toEqual(saved);
   }, 60_000);
 
+  // Task 337: such a file is never equal to the account that it was restored into (SCHEMA Account backup, Restore).
+  it("an old file with a task archived on its own brings none back, and its second restore saves once more", async () => {
+    const u = await newUser("rsf-lone");
+    await db.query("update app.bits set archived_at = 5 where user_id = $1", [u.id]);
+    await backupOn(u, daysAgo(2));
+    await restoreFile(u, daysAgo(2)); // the state is the file's, so nothing is saved
+    expect(await titles(u)).toEqual([]);
+    expect(await pres(u)).toHaveLength(0);
+    await restoreFile(u, daysAgo(2));
+    expect(await titles(u)).toEqual([]);
+    expect(await pres(u)).toHaveLength(1);
+  }, 60_000);
+
   it("saves a state that only today's file holds, and one that a file without metadata holds", async () => {
     const u = await newUser("rsf-today");
     await retitle(u, "older");
