@@ -1162,8 +1162,9 @@ without the `⌫`, since `Delete` and `Backspace` do nothing on a Favorite (user
 edit window gives the focus back to it.
 - **When the project that is sent is on screen, or a project inside it is,** Archive and Move to Trash lead to the
   level above the project that was sent: the Grid it stood in, or Home (user, 2026-12-27). Example: in
-  캠핑 › 장비, sending 캠핑 leads to the Grid that held 캠핑. The address is replaced, so a step back
-  does not end on the unavailable screen. When the server refuses, the card is back in that Grid and the toast says why. Offline nothing is sent
+  캠핑 › 장비, sending 캠핑 leads to the Grid that held 캠핑. The address of the page in view is
+  replaced, so a step back does not return to it; one that was opened on the way, as 캠핑 before 장비, stays in the
+  history and shows the unavailable screen (user, 2027-01-01). When the server refuses, the card is back in that Grid and the toast says why. Offline nothing is sent
   and the screen stays.
 
 **Dragging.**

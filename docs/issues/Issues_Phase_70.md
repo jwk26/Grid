@@ -346,8 +346,8 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 ## Task 333 — The chooser, and a Favorite's own menu
 
 ### Current state
-- Status: Awaiting User Decision
-- Next: go-ahead on the work plan, with its question on a step back
+- Status: In Progress
+- Next: stage 1, what lies under it
 - Open: none
 
 ### Log
@@ -370,3 +370,4 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
   - **Not in it:** dragging (328).
   - Learnings: React Patterns, Radix UI, Visual Verification, Accessibility, Testing.
 - Review (work plan): 4 to fix now, all medium (the Grid above did not get the focus; the write waited for the new page; SPEC's promise on a step back changed without asking; no focus once the chooser's slot is gone) → in the plan, the third as its question. Notes, low → in the plan, but for one: an emptied folder in the chooser says 찾는 항목이 없어요 (very unlikely).
+- Decision: go-ahead on the work plan; a step back may end on the unavailable screen of the project that was sent, when it was opened on the way, and SPEC says so (user, 2027-01-01).
