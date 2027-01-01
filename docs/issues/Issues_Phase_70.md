@@ -474,8 +474,8 @@ Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/
 ## Task 329 — The theme window
 
 ### Current state
-- Status: In Progress
-- Next: the Finish review, then Task 329 acceptance
+- Status: Implemented, awaiting acceptance
+- Next: Task 329 acceptance, with mi-11 deferred to the account phase
 - Open: mi-11
 
 ### Log
@@ -495,17 +495,18 @@ Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/
   - **Verification:** tests first, by the plan's list, with one, two and five visible themes; `sidebar.test.tsx` and `sidebar-names.test.tsx` follow; each guard taken away once; the gate without `test:db` and `check:edge`. With the hold file: the previews, the 4 comparisons, the previews beside the app at 80 %, and the plan's browser list.
   - Learnings: React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
 - Review (work plan): 5 to fix now, one high (the previews would show no card), four medium (a toast's 열기 under the window; a refused draft sent again and again; a held key at closing; double clicks) → in the plan. Notes → in the plan. Older, medium: the account and backup windows share the toast's 열기 and the refused draft → mi-11.
-- mi-11 [Open] (medium, older): with the account or backup window open, 열기 on a toast opens its task behind that window, and a refused draft of the Ideas page is sent again and again — cause: `closeRailLayers()` and the blur rule of `breakdown-panel.tsx` do not know these windows — fix: as Task 329 does for its own window; the user decides where. Found by reading, not reproduced. Low, with them and the theme window too: the browser's Forward can open a task window under them, since only `?bit=` changes; `Esc` then closes one after the other.
+- mi-11 [Open] (low, older): 열기 on a toast opens a task behind the open account window when its Grid is already on screen (reproduced; the backup window by reading), and opening the account window saves an open row draft of the Ideas page once; the browser's Forward can open a task window under it too — cause: `closeRailLayers()` and the blur rule of `breakdown-panel.tsx` do not know these windows — fix: as Task 329 does for its own; proposed: the account phase.
 - Decision: go-ahead on the work plan, by the away order (user, 2027-01-01), since the review left nothing for the user.
 - Stage 1 built, with stage 2 in the same commit, since the documents and the swatches belong to the code that changed. The pictures show five projects each, moved by the script. The 4 comparisons show no difference but those in the maps' README; the window is the app's own (corners, edge, shadow).
 - Review (stage 1): nothing to fix now. Notes, all low: the closing window still took a choice, so `Esc` `Enter` could write over a stored Ink → fixed, with a test; a theme without a picture had no edge in forced colours → fixed; the browser's Forward → mi-11; the focus after a right-click outside → Checkpoint; the status columns of the copy rows stay as in the rows moved before. These fixes are seen by the review at Finish.
 - Decision: stage 1 accepted as shown, with the four [proposal] choices: the moved projects in the pictures, Appearance on the rail, the arrows, the crops (user, 2027-01-01).
+- Review (Finish): nothing to fix now. Notes, all low: in forced colours the focus took the place of the ring of the theme in use → fixed, styling alone; mi-11 is narrower than written → corrected, its deferral agreed; "the 'Toggle theme' exception in `breakdown-panel.tsx` matches an English label" of the hidden dark switch, older → Checkpoint.
 
 ### Checkpoint
 - Changed: `theme-window.tsx`, `theme-previews.ts`, `public/theme-previews/` (new) in place of `color-theme-toggle.tsx`; the dialog part's kind `theme`; `launcher-open.ts` and `menu-part.tsx` (a toast closes the window); the blur rule of `breakdown-panel.tsx`; `run.mjs previews`; the comparison map; the swatches are gone; SPEC and DESIGN_TOKENS.
 - Verified: the gate without `test:db` and `check:edge` (6213 tests); each guard taken away once; the 4 comparisons. In the browser: every way to close and where the focus goes, held keys, double presses, `Cmd+K`, touch, forced colours, reduced motion, both languages, a picture that fails, no picture in the first load, one, two and five themes at four window sizes, Back on the production build, a stored Ink. The reviewer: toasts, a draft and a refused save on the Ideas page, a typed time beside the path.
-- Please check: the window on Home, in Korean and in English; its picture; the pointer on it; the window at 1280×720 and 1024×640.
+- Please check: seen and accepted by the user on 2027-01-01: the window on Home, in Korean and in English; its picture; the pointer on it; the window at 1280×720 and 1024×640.
 - Decided without asking: the four [proposal] lines of the away order's table.
-- Unresolved: mi-11; low: "a right-click outside leaves the window open with the focus on the page body", where `Tab` and `Esc` still work.
-- Not checked: "Safari, where a clicked button does not take the focus. The draft exception depends on that focus"; Firefox; "a toast's 열기 over the window while an Ideas draft is open"; "Whole-page switching between themes is covered only by unit tests", since one theme is visible.
+- Unresolved: mi-11; low: "a right-click outside leaves the window open with the focus on the page body", where `Tab` and `Esc` still work; "the 'Toggle theme' exception matches an English label", for when the dark switch returns; "the pictures go out of date without a sign when the rail or the cards change".
+- Not checked: "Safari, where a clicked button does not take the focus. The draft exception depends on that focus"; Firefox; "Whole-page switching between themes is covered only by unit tests", since one theme is visible.
 - Lesson: a part's new styles fail the stylesheet's own test only in the whole suite → run `src/app/parts-css.test.ts` with the first look. A crop of a real page can miss what it is to show → look at the region before planning the picture.

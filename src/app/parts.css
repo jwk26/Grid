@@ -443,6 +443,19 @@
     outline-offset: calc(var(--theme-ring-width) + var(--theme-ring-halo) + var(--focus-ring-gap));
   }
 
+  @media (forced-colors: active) {
+    /* Its ring is an outline there and stays, so the focus goes around the whole choice. */
+    [data-slot="theme-choice"][aria-checked="true"]:focus-visible [data-slot="theme-preview"] {
+      outline: var(--theme-ring-width) solid CanvasText;
+      outline-offset: 0;
+    }
+
+    [data-slot="theme-choice"][aria-checked="true"]:focus-visible {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(var(--theme-ring-width) + var(--focus-ring-gap));
+    }
+  }
+
   [data-slot="theme-name"] {
     display: flex;
     align-items: center;
