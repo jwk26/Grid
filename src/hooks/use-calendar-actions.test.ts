@@ -518,6 +518,19 @@ it("keeps a toast for each of two items, and only the last one of the same item"
   expect([texts(), row("task")]).toEqual([[CLEARED.step], [day(21), true]]);
 });
 
+it.each(["task", "step"] as const)("keeps 재시도 of a %s after a press on the bin of its undated row", async (kind) => {
+  await cleared(kind);
+  refuse("invalid");
+  await press();
+  await answer();
+  server.refusal.current = null;
+  await clear(kind);
+  expect([sent().length, texts()]).toEqual([2, [failedText(kind)]]);
+  await press();
+  await answer();
+  expect([texts(), row(kind)[0]]).toEqual([[], day(DAY[kind])]);
+});
+
 describe("dates that wait", () => {
   const waitForAccount = (n: number) => {
     const due = { deadline: day(n), deadlineAllDay: true };
@@ -538,6 +551,15 @@ describe("dates that wait", () => {
     await press();
     expect([sent().length, texts(), getShownTasks().get(TASK)?.deadline]).toEqual([1, [], day(25)]);
     await clear("task");
+  });
+  it("a task's Undo still works after a date that waited was dropped", async () => {
+    await cleared("task");
+    waitForAccount(29);
+    await clear("task");
+    expect([sent().length, texts(), waitingDues.size]).toEqual([1, [CLEARED.task], 0]);
+    await press();
+    await answer();
+    expect(row("task")).toEqual([day(22), true]);
   });
   it("a task without a stored one only loses what waited, without a word", async () => {
     await elsewhere("bits", TASK, { deadline: null, deadline_all_day: false }, true);

@@ -323,8 +323,8 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 ## Task 365 — A cleared date can be put back
 
 ### Current state
-- Status: In Progress
-- Next: the full gate and the Finish review
+- Status: Implemented, awaiting acceptance
+- Next: Task 365 acceptance, after Task 364's
 - Open: none
 
 ### Log
@@ -346,3 +346,17 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Each guard was taken out once in copies of the code, and a test failed each time. Found by the tests: a second press on the same clear took its toast away.
 - Browser (second database, a new guest with the board's data; week and month, 1920×960 and 1024×640, Korean and English): both cases of the acceptance; `×` and 되돌리기 by mouse, touch and key, a drop on the left list by mouse; a step put back from Home, its place unchanged; refused, a lost answer kept and not kept, 재시도, offline and back; the bin of an undated row sends nothing; the toasts of a trash, its Undo, a create and a refused Favorite as before (the toast helper and their rows are unchanged, so no run on the old code).
 - Review (the built code): 1 되돌리기 pressed while a newer day is on its way hid that day's refusal, 2 the older toast of an item wrote over a newer clear on its way, 3 a clear over a day on its way brought that one back although it was refused (medium, fix now) → fixed: it looks at the item first, and brings back what the account had. Notes, low: 4 the card jumped to the old day for a moment, 8 no `catch`, 9 Write feel, 10 tests → done; 5 to 7 → Unresolved.
+- Gate on `b5f2af4b`: all pass (6654 unit tests, lint, typecheck, build, diff check).
+- Review (Finish, on screen too): nothing to fix now. Six low notes: 1 재시도 did nothing after a press on the bin of the undated row → fixed; 2 to 6 → Unresolved.
+- Review (the fix of 1): nothing to fix now. Its note, a date that waited and was dropped still ended the older toast's Undo → fixed as the reviewer had tried it in a copy, with a test; no review after that.
+- Gate on that fix: all pass (6657 unit tests, lint, typecheck, build, diff check).
+
+### Checkpoint
+- Changed: `use-calendar-actions.ts` (the owner of a clear, its toast and its 되돌리기), `give-step-date.ts`, `read-account-again.ts` (what a clear took), `use-chunk-actions.ts` (a step's calls as plain functions), `use-calendar-drop.ts`, `feedback.ts` and the copy table (알림-36 to 41), the made-up server of the tests (it refuses a step later than its task), tests; SPEC, SCHEMA Hook 2.
+- Verified: the gate and the browser checks in the Log.
+- Please check, on the Calendar: 접근성 점검 dragged from its day onto the left list says '접근성 점검'의 마감을 지웠어요, and 되돌리기 brings its day and time back; a step cleared by its `×` says 날짜를; the English of the six toasts, in the header's table.
+- Decided without asking: the four rows of Task 365 in the header's table, each with its undo.
+- Unresolved, all low: "an older 되돌리기 of a step writes over a clear made since in the task window"; "`×` or a drop on the left list during '되돌리는 중…' leaves no way back"; "the task window does not show the date while the Undo reads the account"; "what is brought back is the last date this tab knew", when another device gives a day while the clear is on its way; "a double click on `×` clears two items" (older, each now with its 되돌리기); "the Undo is lost when a Move to Trash is refused"; "the edit window and the breadcrumb do not register their dates" (older), so 재시도 could write over a clear made there; the focus after `×` by key is on nothing (older, no `×` from Phase 76 on).
+- Not checked: on screen "sign-out during an Undo, an answer that stays unknown"; the last fix on screen; a side-by-side run with the old code.
+- Lesson: an Undo that registers itself as the newest choice before it has looked silences the choice that is really the newest → look first, register only what will be sent, and take "what it was" from the server's rows, not from what shows.
+- Review: the plan's 4 (medium, fix now) → in the plan | the code's 3 (medium, fix now) → fixed (b5f2af4b) | Finish: none to fix now, 1 of 6 notes fixed | the fix: none, 1 note fixed.

@@ -60,8 +60,9 @@ export async function clearDate(target: ClearTarget): Promise<void> {
   takeNewDue(id, none);
   const before = await readNow(target);
   if (before === undefined || before.due.deadline === null) {
-    // A second press: the clear on its way is the one to be told.
-    if (last?.deadline === null && newestDues.get(id) === none) newestDues.set(id, last);
+    // Nothing was cleared, so this is no newer choice: a clear on its way is still told, and an Undo can be tried again.
+    // A project's Undo that still reads the account ends by it; a task's has ended with its date that waited.
+    if (last !== undefined && (last.deadline === null || target.type === "bit") && newestDues.get(id) === none) newestDues.set(id, last);
     return;
   }
   const { error, taken } = await whileClearing(target.type === "node" ? "nodes" : "bits", id, () => writeDue(target, none));
