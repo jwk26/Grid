@@ -2314,7 +2314,9 @@ visual judgment. 340 can be left out without touching the others, if the time is
 - **Time:** the changed calls on the limit-sized account, old and new in turn in one run (LEARNINGS, Phase 71).
 - **Production close** (CLAUDE.md §Workflow Production and Backup): after the user's approval of the deploy, between 00:00 and 16:30 UTC, early in that window: (1) confirm that the previous
   17:00 UTC run succeeded for every backup target and record the kept date; (2) run `internal.dispatch_backups()` once and confirm every target; (3) read the counts of what Task 337 will delete
-  and what it will correct in Trash (`supabase/tests/fixtures/lone-archives-count.sql`) and **write them into the ledger, without titles or account ids and without asking** (user, 2026-12-29); (4) the
+  and what it will correct in Trash (`supabase/tests/fixtures/lone-archives-count.sql`) and **write them into the ledger, without titles or account ids and without asking** (user, 2026-12-29), but for two numbers: tasks to be deleted that
+  were archived since Phase 60 went live (2026-12-23 13:52 UTC), which were moved out of an archived project or came from an old tab, and ideas to be deleted that were archived since 2026-12-30 00:00 in Korea (2026-12-29 15:00 UTC), after
+  the approval; more than 0 of either stops the close and asks, before anything is pushed (user, 2027-01-01); (4) the
   migrations in one push (`db push --skip-vault`), the counts again, now 0, then the Security Advisor read: two new results expected, `undo_restore()` and `undo_archive_node()`, in the accepted
   class `authenticated_security_definer_function_executable`; (5) the merge. No Edge Function and no secret changes. A push that stops after some of the files is no broken state, since none leans on a later one; the rest is pushed before
   the merge, and a count that is not 0 stops the close, unless every such row is an idea that was archived after the push (the exception of PLANNING_STANDARD §6). After the merge, a short check signed in on the deployed code: a test project archived and restored, sent to Trash and restored, a test task deleted for good, the Archive
@@ -2389,6 +2391,7 @@ every written row's `version` raised once and in `changes`; cross-account; again
 
 **Files and actions:**
 - A new migration, by SCHEMA Hook 10, "No Bit archived on its own": the `internal` function, for one account or for all; its run for every account under the table locks of `20261054000000_archive_repair.sql`; and `restore_account()`, which calls it for the caller after the rows are in. One statement of what counts, shared by all three.
+- `update_bit()` refuses to move a Bit that is in the Archive to another project (SCHEMA Hook 8; user, 2027-01-01), since such a move left it archived on its own.
 - `supabase/tests/fixtures/lone-archives-count.sql` (new, read only, no title and no account id): how many tasks and ideas are deleted, with their steps and rows, and how many in Trash are corrected; the condition is the function's own text, since production does not have it at that moment.
 - `supabase/tests/lone-archives.db.test.ts` (new), `restore-account.db.test.ts`, `archive-writes.db.test.ts`, `archive-scratch-commands.db.test.ts`, the made-up trees of `archive-stays.db.test.ts` (their check on every step), `coverage.db.test.ts`.
 - `src/`: nothing. An open tab that still lists such an item gets `not_found`, and the account is read again.

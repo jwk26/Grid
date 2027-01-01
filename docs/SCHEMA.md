@@ -2057,10 +2057,10 @@ rule changes every fingerprint once, as an added column does.
 - No row limit is checked; an account above a limit keeps its rows
   ([Account limits](#account-limits)). A partial restore is never made.
 - **What a file still holds archived on its own** (tasks, Scratches) is not brought back (from Phase 72; Hook 10, "No Bit
-  archived on its own"). For such a file alone the restored account differs from the file, so the pre-restore skip does not
+  archived on its own"); one that is in Trash comes back there, corrected. For such a file alone the restored account differs from the file, so the pre-restore skip does not
   recognize it and the next restore saves once more.
 - Versions: every restored row gets `greatest(backup version, current
-  version) + 1`, one increment for one logical change (Hook 12), so a stale
+  version) + 1`, one increment for one logical change (Hook 12), and a Bit in Trash that Hook 10 corrects one more, so a stale
   tab's next revision-checked Inbox/Triage command on it conflicts. Ordinary
   writes stay last-write-wins with no expected version (S15): a stale tab on
   another device can still overwrite the fields it writes, as with any
@@ -2502,6 +2502,10 @@ Before inserting or moving a Node/Bit to `(parentId, x, y)`:
 
 In the Postgres target the write function runs this check after taking the Grid lock ([Locks](#locks), S30) and returns `rejected` with `cell_taken` for a taken cell. A parent-change move (a drop on a Node or a breadcrumb drop) picks its cell on the client from the snapshot, nearest empty cell first as `findNearestEmptyCell` does today (a Bit moved in its edit window as a new one is placed: SPEC Quick Capture, Placement; Phase 65), and the server refuses a taken one (S43 (3)).
 
+From Phase 72 `update_bit()` refuses a new `parent_id` for a Bit that is in the Archive, in Trash too or not, with `invalid_target`
+and its row (user, 2027-01-01). Example: 이사 is archived in one window while a second one still shows it and moves its task 이사 업체 비교
+to another project. Until then the task went there and stayed archived, on its own (Hook 10).
+
 Node structure rules in `update_node()` (user, 2026-10-23; today the client
 sends no `level` on a move and nothing guards system Nodes, so these replace
 that behavior):
@@ -2596,7 +2600,9 @@ One `internal` function settles them, for one account or for all:
 It runs once for every account in the migration, under the table locks that the repair of Hook 4 takes, and
 `restore_account()` calls it for the caller after the rows are in, in the same transaction, so that an old backup brings none
 back ([Account backup](#account-backup), Restore). A second run changes nothing. The numbers of the run on production are
-written down at the close and not asked about (user, 2026-12-29). Every function of Hooks 4 to 6 and 10 to 11 keeps the rule on
+written down at the close and not asked about (user, 2026-12-29), but for two: tasks to be deleted that were archived since
+Phase 60 went live (2026-12-23 13:52 UTC), and ideas to be deleted that were archived since 2026-12-30 00:00 in Korea
+(2026-12-29 15:00 UTC), after the approval. More than 0 of either stops the close and asks (user, 2027-01-01). Every function of Hooks 4 to 6 and 10 to 11 keeps the rule on
 its own. Until Phase 73 is deployed the Ideas page can still archive a Scratch, and until their contract `archive_bit()` and the
 Scratch Archive command stay callable by an old tab: the first DB phase after Phase 73 runs the function once more.
 

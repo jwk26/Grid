@@ -133,7 +133,7 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: stage 1; the sentences of SCHEMA and the plan wait for the user's word on their diff
+- Next: stage 1, its database suites once the hold file is free
 - Open: MI-2
 
 ### Log
@@ -160,4 +160,5 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
   - Learnings: Testing (Vitest), Supabase / Postgres.
 - Review (`expert`, work plan): one Fix now (MI-2) and six low notes, taken into the plan above but one, left as a limit: a task archived alone, its project within 5 seconds after it and the one above within 5 more can stay in the Archive after a restore of the topmost. Not checked by it: real locks, rights on hosted Supabase, times, the screen.
 - Decision: go-ahead on the work plan, with both `[proposal]` points (user, 2027-01-01).
+- Decision: the close also stops and asks when an idea archived since 2026-12-30 00:00 in Korea is among what will be deleted: the [Archive] of the Ideas page still works, and the mock data approved is that of up to 2026-12-29 (user, 2027-01-01). With it the sentences of SCHEMA, the plan and DECISION, committed by themselves; PLANNING_STANDARD §5.2 follows.
 - MI-2 [Open]: a task that is in the Archive can be moved into a live project and stays archived there, so the cleanup would delete a task that was archived with its project (medium, unlikely, data loss; older than this task) — cause: `update_bit()` checks both projects, never the task's own `archived_at`; a slow connection or a second window is enough — fix: `[proposal]` 1.
