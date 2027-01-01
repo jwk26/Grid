@@ -8,6 +8,7 @@ import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
 import { redraw, useRedraw } from "@/hooks/redraw-test-utils";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
+import { leavePage } from "@/stores/leaving-page-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 import type { ItemWindowProps } from "@/components/item-window/item-window";
 import { hexToHsl } from "@/lib/utils/color";
@@ -1959,6 +1960,24 @@ describe("GridRuntime", () => {
 
       expect(screen.getByTestId(screenId)).toBeInTheDocument();
       expect(screen.queryByTestId("breadcrumbs")).not.toBeInTheDocument();
+    });
+
+    it("waits with the screen on a page that is being left, and shows it on a step back there", () => {
+      const sent = createNode({ id: "n1", level: 0, deletedAt: 5 });
+      const at = (id: string, node: Node) => {
+        useParamsMock.mockReturnValue({ nodeId: id });
+        useNodeMock.mockReturnValue(node);
+      };
+      at("n1", sent);
+      act(() => leavePage("n1"));
+      const { rerender } = renderRuntime();
+      const draw = () => rerender(<GridRuntime><RuntimeProbe /></GridRuntime>);
+      expect(screen.queryByTestId(screenId)).not.toBeInTheDocument();
+      at("n2", createNode({ id: "n2", level: 0 }));
+      draw();
+      at("n1", sent);
+      draw();
+      expect(screen.getByTestId(screenId)).toBeInTheDocument();
     });
 
     it("does not show the screen for a Node hidden from Home, or for the Inbox and Archive", () => {

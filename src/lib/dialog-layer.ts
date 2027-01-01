@@ -5,19 +5,22 @@ import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 
 const isShown = (layer: Element): boolean => layer.closest('[data-state="closed"]') === null;
 
-/** Whether a dialog or menu is in the page. One that only fades out is not: it, or what holds it, says `closed`. */
-export const isLayerDrawn = (): boolean =>
-  [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], [role="menu"]')].some(isShown);
+/**
+ * Whether a dialog or menu is in the page. One that only fades out is not: it, or what holds it, says `closed`.
+ * `own`: what asks; the layer it lies in does not count.
+ */
+export const isLayerDrawn = (own: Element | null = null): boolean =>
+  [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], [role="menu"]')].some((layer) => isShown(layer) && !(own !== null && layer.contains(own)));
 
 // A layer above the Grid and its breadcrumb (SPEC §Breadcrumb reveal and Home button, the Escape
 // order): the dialog layer (a dialog, the Bit popup, the launcher, the `+` menu, the idea
 // window) or an open menu. Radix layers are in the DOM while open; the others are read from their store
 // and the URL. While one is open the Grid's keys do nothing either: the Bit popup does not hold the
 // focus, so a key could reach a card behind it.
-export function isDialogLayerOpen(): boolean {
+export function isDialogLayerOpen(own: Element | null = null): boolean {
   if (useQuickCaptureStore.getState().activeOverlay !== null) return true;
   if (new URLSearchParams(window.location.search).has("bit")) return true;
-  return isLayerDrawn();
+  return isLayerDrawn(own);
 }
 
 /** A popover is a dialog to a screen reader, and a task window has the launcher opened above it. */

@@ -12,6 +12,8 @@ const RECENT_PARENTS = 3;
 export type ParentProject = LauncherItem & { isFull: boolean; holdsProjects: boolean };
 
 export type Parents = {
+  /** Of any kind, those left out included. */
+  hasProjects: boolean;
   byId: ReadonlyMap<string, ParentProject>;
   /** The last edited first. */
   edited: readonly ParentProject[];
@@ -19,10 +21,13 @@ export type Parents = {
   placed: readonly ParentProject[];
 };
 
-/** `ownId`: the project of a task that is edited, which holds it already and so is never full for it. */
-export function readParents(nodes: readonly Node[], bits: readonly Bit[], ownId: string | null = null): Parents {
+/**
+ * `ownId`: the project of a task that is edited, which holds it already and so is never full for it.
+ * `isForFavorites`: the projects that can become Favorites (SPEC §Favorites): without those that are, and none is full.
+ */
+export function readParents(nodes: readonly Node[], bits: readonly Bit[], ownId: string | null = null, isForFavorites = false): Parents {
   const ids = selectableParentIds(nodes);
-  const selectable = nodes.filter(({ id }) => ids.has(id));
+  const selectable = nodes.filter(({ id, favoriteOrder }) => ids.has(id) && !(isForFavorites && favoriteOrder !== null));
   const holders = new Set(selectable.map(({ parentId }) => parentId));
   const occupied = new Map<string | null, Set<string>>();
   for (const { parentId, x, y } of [...nodes, ...bits]) {
@@ -31,14 +36,14 @@ export function readParents(nodes: readonly Node[], bits: readonly Bit[], ownId:
   }
   const edited = recentItems(selectable, [], Infinity).map((item): ParentProject => ({
     ...item,
-    isFull: item.id !== ownId && findCreateCell(occupied.get(item.id) ?? new Set(), "bit") === null,
+    isFull: !isForFavorites && item.id !== ownId && findCreateCell(occupied.get(item.id) ?? new Set(), "bit") === null,
     holdsProjects: holders.has(item.id),
   }));
   const byId = new Map(edited.map((project) => [project.id, project]));
   const placed = selectable
     .toSorted((a, b) => a.y - b.y || a.x - b.x || (a.id < b.id ? -1 : 1))
     .flatMap(({ id }) => byId.get(id) ?? []);
-  return { byId, edited, placed };
+  return { hasProjects: ids.size > 0, byId, edited, placed };
 }
 
 export type ParentRow = { key: string; project: ParentProject; /** Where it is; its group says so already in 둘러보기. */ hasPath: boolean };

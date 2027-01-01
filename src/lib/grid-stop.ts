@@ -50,10 +50,10 @@ export function takeGridAfterWindow(): boolean {
 
 // A Node opened with `Enter` puts the focus on its own Grid's stop, once, when that Grid is drawn
 // (user, 2026-12-23).
-let entry: { from: string | null; to: string } | null = null;
+let entry: { from: string | null; to: string | null } | null = null;
 
-/** The Node was opened with `Enter` on the Grid `from`. */
-export function enterGrid(from: string | null, to: string): void {
+/** The Node was opened with `Enter` on the Grid `from`, or a project on screen was sent away. `null`: Home. */
+export function enterGrid(from: string | null, to: string | null): void {
   entry = { from, to };
 }
 

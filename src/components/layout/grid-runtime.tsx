@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { dropAnswer } from "@/lib/utils/drop-answer";
 import { createTargetFor } from "@/lib/utils/create-target";
 import { gridPage } from "@/stores/grid-focus-store";
+import { leavePage, useLeavingPageStore } from "@/stores/leaving-page-store";
 import { useLanguage } from "@/stores/locale-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
@@ -66,8 +67,10 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   const routed = useRoutedNode(nodeId ?? "");
   const node = routed.node;
   // L0 has no routed id: `""` reads as missing there and is never judged.
+  const leavingId = useLeavingPageStore((state) => state.nodeId);
   const unavailable =
     nodeId !== null &&
+    nodeId !== leavingId &&
     (routed.status === "missing" || (routed.status === "found" && !isNodeAvailable(routed.node)));
   const isInboxRoute = node?.systemRole === "inbox";
   const isArchiveRoute = node?.systemRole === "archive_view";
@@ -160,6 +163,11 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
       }
     },
   });
+
+  // Another page is drawn: a step back to the one that was left shows what it is.
+  useEffect(() => {
+    if (leavingId !== null && nodeId !== leavingId) leavePage(null);
+  }, [nodeId, leavingId]);
 
   // Leaving the Grid layout (Trash, Calendar) must not keep a Grid page's offset.
   useEffect(() => resetToastAnchor, [resetToastAnchor]);

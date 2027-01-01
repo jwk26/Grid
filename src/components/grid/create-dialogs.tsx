@@ -27,6 +27,7 @@ import {
 import { reportOfflineWrite } from "@/lib/feedback/offline-write";
 import { focusAddButton, gridCell, isFocusFree, returnFocus, type PageCell } from "@/lib/grid-stop";
 import { dropUnseenAnswers, giveFocusBack } from "@/lib/launcher-open";
+import { focusRailStop } from "@/lib/rail-stop";
 import { afterChoice, agree, extendsParent, mustAsk, sameDue, type Agreement, type Due } from "@/lib/utils/deadline-question";
 import { listPull, pullOf, type PullAnswer, type PullRow } from "@/lib/utils/pull-deadlines";
 import { gridPage } from "@/stores/grid-focus-store";
@@ -242,6 +243,7 @@ function WindowHost({ request, isAsked, close }: { request: Request; isAsked: bo
     if (isMoved) useQuickCaptureStore.setState({ createOpener: null });
   }, [isMoved]);
   function giveBack() {
+    if (request.edit && request.railStop !== undefined) return focusRailStop(request.railStop);
     const cell = landed.current ?? request.returnTo;
     const { createOpener } = useQuickCaptureStore.getState();
     if (item !== null) {

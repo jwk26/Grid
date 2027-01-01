@@ -75,9 +75,10 @@ type MenuParts = {
 export function ItemMenuRows({
   subject,
   onRun,
+  hasTrashKey = true,
   Item,
   Separator,
-}: MenuParts & { subject: MenuSubject; onRun: (action: MenuAction) => void }) {
+}: MenuParts & { subject: MenuSubject; onRun: (action: MenuAction) => void; /** `⌫` does the same on what the menu belongs to. */ hasTrashKey?: boolean }) {
   const { labels, reasons } = menuText(useScreenLanguage());
   return menuRows(subject).map(({ action: row, separated, dim }: MenuRow) => {
     const Icon = ICONS[row];
@@ -88,7 +89,7 @@ export function ItemMenuRows({
           dim={dim !== undefined}
           onSelect={() => onRun(row)}
           reason={dim && reasons[dim]}
-          shortcut={SHORTCUTS[row]}
+          shortcut={row === "trash" && !hasTrashKey ? undefined : SHORTCUTS[row]}
           variant={row === "trash" || row === "delete" ? "danger" : undefined}
         >
           <Icon />

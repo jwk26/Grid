@@ -81,3 +81,39 @@ describe("the parent list", () => {
     expect(livingTrail(readParents(nodes.filter(({ id }) => id !== "home"), []), other)).toEqual([other[1]]);
   });
 });
+
+describe("the projects that can become Favorites", () => {
+  const favorites = (all: Node[], place: string | null = null, text = "") => {
+    const parents = readParents(all, [], null, true);
+    return { parents, rows: parentSections(parents, place, text).map(({ key, rows }) => [key, rows.map((row) => row.key)]) };
+  };
+  const withFavorites = (...ids: string[]) => nodes.map((one) => (ids.includes(one.id) ? { ...one, favoriteOrder: ids.indexOf(one.id) } : one));
+
+  it("leaves out those that are, in every group, and finds what is inside one by typing", () => {
+    expect(favorites(withFavorites("home", "work")).rows).toEqual([
+      ["recent", ["recent:site", "recent:blog", "recent:read"]],
+      ["browse", ["browse:read"]],
+    ]);
+    expect(favorites(withFavorites("home", "work"), null, "site").rows).toEqual([["found", ["found:site", "found:blog"]]]);
+    expect(favorites(withFavorites("home"), null, "home").rows).toEqual([]);
+  });
+
+  it("leads into a project only when it directly holds one that can be chosen", () => {
+    const holds = (...ids: string[]) => ["work", "site", "read"].map((id) => favorites(withFavorites(...ids)).parents.byId.get(id)?.holdsProjects);
+    expect(holds()).toEqual([true, true, false]);
+    expect(holds("site")).toEqual([false, undefined, false]);
+    expect(holds("blog")).toEqual([true, false, false]);
+  });
+
+  it("calls no project full", () => {
+    const taken = Array.from({ length: GRID_COLS * GRID_ROWS }, (_, at) => bit(`b${at}`, { parentId: "read", x: at % GRID_COLS, y: Math.floor(at / GRID_COLS) }));
+    expect(readParents(nodes, taken, null, true).byId.get("read")?.isFull).toBe(false);
+  });
+
+  it("tells no project from none left", () => {
+    const left = (all: Node[]) => [favorites(all).parents.hasProjects, favorites(all).parents.byId.size];
+    expect(left([])).toEqual([false, 0]);
+    expect(left([node("inbox", { systemRole: "inbox" })])).toEqual([false, 0]);
+    expect(left(withFavorites("work", "home", "site", "blog", "read"))).toEqual([true, 0]);
+  });
+});
