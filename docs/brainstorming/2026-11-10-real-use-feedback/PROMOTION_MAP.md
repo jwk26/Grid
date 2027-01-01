@@ -635,6 +635,8 @@ once. Whether it is made smoother, as other SaaS products do, is open (user, 202
 N15 and N16 of §7).
 The user looks at real SaaS products and gathers references first, and brings a rough direction to
 that discussion (user, 2027-01-01; DECISION "Visual stage bundle 10"). It may come before the guest's window is built.
+Whether Grid is released for real users, with a page that explains it before the app, and when, is discussed there too (topic
+`2027-01-01-public-release`; user, 2027-01-01).
 A task's window that is opened by 열기 on a toast and closed again is tried by
 key, since the focus was once left on nothing (Phase 70 mi-10; user, 2027-01-01).
 
