@@ -6200,7 +6200,7 @@
         "key": "fixed"
       },
       "main": {
-        "selector": "[data-sidebar-key=slot][data-taking]",
+        "selector": "[data-slot=sidebar-gap]",
         "key": "fixed"
       }
     },

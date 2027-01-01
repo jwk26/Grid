@@ -1181,10 +1181,10 @@ edit window gives the focus back to it.
 - **A project's card into the Favorites**, on Home and in a Grid, by pointer. The Favorites light up with 즐겨찾기에
   추가 beside them, not for one that is a Favorite already, nor for a card moved by key, which finds no way there. It goes where it is let go (user,
   2026-12-26 and 2026-12-27): between two Favorites, or on a dotted slot as the last. With all places taken the lowest shown goes to the front of the drawer, whose button shows
-  while the card is over the Favorites; up to a row under the last one it takes the last place shown. The
+  while the card is over the Favorites; up to a row under the last one, but never on 휴지통 and what stands beside it, which a low window brings near, it takes the last place shown. The
   project does not move in its Grid. While the pointer is over the rail or the open drawer no cell is a target.
 - **Into the drawer** (user, 2027-01-01). Held on the drawer's button, by pointer, a card or a Favorite opens it after 0.1s, so that passing over it does not, and its rows make
-  way; let go on the button it comes first in the drawer. The drawer closes as the pointer leaves, and a second after a drop in it. The open drawer and the gap before it take
+  way; let go on the button it comes first in the drawer. The drawer closes as the pointer leaves, and a second after a drop in it, unless a press or a key in it has shown that it is used. The open drawer and the gap before it take
   nothing out, so that a near miss removes nothing.
 - **A Favorite**, on every page, and a row of the open drawer. It lifts as a card does (8px with a
   mouse, a hold by touch, which opens its menu when it is let go in place). The built-in entries dim. Outside the rail

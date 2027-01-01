@@ -133,6 +133,7 @@ export function FavoritesDrawer({
   onNavigate,
   onOpenChange,
   onSend,
+  onUse,
   ...rows
 }: Omit<RowsProps, "onChoose" | "onEdit"> & {
   /** What the button says; one more while a card is held over the Favorites. */
@@ -145,6 +146,8 @@ export function FavoritesDrawer({
   isOpen: boolean;
   onNavigate: (href: string) => void;
   onOpenChange: (isOpen: boolean) => void;
+  /** A press or a key in it: one that opened for what was held stays open then. */
+  onUse: () => void;
 }) {
   const copy = useSidebarCopy();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -206,6 +209,8 @@ export function FavoritesDrawer({
           // Something else has it, or a Grid or a task window on its way will take it.
           if (isFocusFree() && !isGridEntryWanted() && !isWindowFocusWanted()) buttonRef.current?.focus();
         }}
+        onKeyDownCapture={onUse}
+        onPointerDownCapture={onUse}
         // No browser menu, as on the rail.
         onContextMenu={(event) => event.preventDefault()}
         // A press on its button is that button's to answer.

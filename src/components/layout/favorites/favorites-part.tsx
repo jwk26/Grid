@@ -94,6 +94,8 @@ export function FavoritesPart({ favorites, idsAbove, onNavigate, onSend, pathnam
   const heldRef = useRef<HTMLDivElement>(null);
   /** The one that was dropped, and where it was let go. */
   const letGoRef = useRef<LetGo | null>(null);
+  /** Held on the button for a moment, by pointer, it opens, so that a place in it can be chosen (user, 2027-01-01). */
+  const [isSprung, setIsSprung] = useState(false);
   /** Dropped last; and whether its move opened the drawer. */
   const moved = useRef<{ id: string; hasOpened: boolean } | null>(null);
   const { contextProps, held, landing, over } = useFavoriteDrag(order, (dropped, target) => {
@@ -101,6 +103,7 @@ export function FavoritesPart({ favorites, idsAbove, onNavigate, onSend, pathnam
     if (chip === null) return;
     const box = chip.getBoundingClientRect();
     letGoRef.current = { id: dropped.favorite.id, x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    if (target === null) setIsSprung(false);
     if (target === "out") shrinkAway(chip);
     // The move opened the drawer, and stays in it.
     const hasOpened = dropped.press === null && typeof target === "number" && target >= places && !isDrawerOpen;
@@ -110,8 +113,6 @@ export function FavoritesPart({ favorites, idsAbove, onNavigate, onSend, pathnam
   /** By key it goes on into the drawer, which opens for it and closes again behind it. */
   const isOpenForMove = held?.press === null && typeof over === "number" && over >= places && more > 0;
   const cardPlace = card !== null && answer?.kind === "favorite" ? answer.place : cardLanding !== null && !order.some(({ id }) => id === cardLanding.id) ? cardLanding.place : null;
-  /** Held on the button for a moment, by pointer, it opens, so that a place in it can be chosen (user, 2027-01-01). */
-  const [isSprung, setIsSprung] = useState(false);
   const isDragged = card !== null || held !== null;
   const isOverDrawer = held?.press !== null && [card === null ? null : cardPlace, held === null ? null : over].some((target) => typeof target === "number" && target >= places);
   useEffect(() => {
@@ -287,6 +288,11 @@ export function FavoritesPart({ favorites, idsAbove, onNavigate, onSend, pathnam
               onOpenChange={(next) => {
                 setIsDrawerOpen(next);
                 if (!next) setIsSprung(false);
+              }}
+              onUse={() => {
+                if (!isSprung) return;
+                setIsDrawerOpen(true);
+                setIsSprung(false);
               }}
               pathname={pathname}
             />

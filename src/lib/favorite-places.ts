@@ -14,6 +14,8 @@ export const DRAWER_ROWS = '[data-slot="sidebar-drawer-rows"]';
 const LIT_EDGE = 5;
 /** Under the last row they take in one more: with every place taken no slot is there to aim at. */
 const REACH_BELOW = 44;
+/** As far down as that from `bottom`, and never onto 휴지통 and what stands beside it, which a low window brings near. */
+const reachOf = (bottom: number): number => Math.min(bottom + REACH_BELOW, (document.querySelector('[data-sidebar-zone="c"]')?.getBoundingClientRect().top ?? Infinity) - 1);
 
 type Point = Readonly<{ x: number; y: number }>;
 
@@ -47,7 +49,7 @@ export function drawerBox(): DOMRect | null {
 /** The place on the rail at this height; `null` above and below the Favorites. `but`: the one that is dragged itself. */
 export function railPlaceAt(y: number, but: string | null = null): number | null {
   const box = document.querySelector(PART)?.getBoundingClientRect();
-  if (!box || y < box.top - LIT_EDGE || y > box.bottom + REACH_BELOW) return null;
+  if (!box || y < box.top - LIT_EDGE || y > reachOf(box.bottom)) return null;
   return placeOnRail(y, onRail(but), favoritePlaces(window.innerHeight));
 }
 
@@ -70,7 +72,7 @@ export function favoritePlaceAt(point: Point, id: string | null): number | "out"
   if (x <= (railEdge() ?? 0)) {
     if (x < 0) return null;
     const button = document.querySelector(DRAWER_BUTTON)?.getBoundingClientRect();
-    return button && y >= button.top && y <= button.bottom + REACH_BELOW ? places : railPlaceAt(y, id);
+    return button && y >= button.top && y <= reachOf(button.bottom) ? places : railPlaceAt(y, id);
   }
   if (!isInDrawer(point)) return "out";
   return placeInDrawer(y, inDrawer(id), onRail(id).length, places);

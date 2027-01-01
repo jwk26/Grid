@@ -50,6 +50,7 @@ beforeEach(() => {
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
     const box = (left: number, top: number, width: number, height: number) => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON() {} }) as DOMRect;
     if (this.matches('[data-part="sidebar"]')) return box(0, 0, 68, 960);
+    if (this.matches('[data-sidebar-zone="c"]')) return box(0, 800, 68, 120);
     const rows = [...document.querySelectorAll('[data-slot="sidebar-favorites"] [data-rail-stop]')];
     if (this.matches('[data-slot="sidebar-favorites"]')) return box(12, TOP, 44, rows.length * STEP - 6);
     const index = rows.indexOf(this);

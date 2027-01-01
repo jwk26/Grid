@@ -40,6 +40,8 @@ function Rail({ first, pathname = "/" }: { first: string[]; pathname?: string })
 }
 const show = (count: number) => render(<Rail first={ALL.slice(0, count)} />);
 
+/** 휴지통 and the two under it, which a low window brings near. */
+const zoneC = { top: 800 };
 const TOP = 350;
 const STEP = 50;
 const DRAWER = { left: 82, top: 600, width: 220, height: 200 };
@@ -60,6 +62,7 @@ function layOut(step: (list: Element) => number) {
 
 beforeEach(() => {
   vi.stubGlobal("innerHeight", 960);
+  zoneC.top = 800;
   window.history.replaceState(null, "", "/");
   useLocaleStore.setState({ language: "ko" });
   useToastAnchorStore.setState({ dragActive: false });
@@ -70,6 +73,7 @@ beforeEach(() => {
     const box = (left: number, top: number, width: number, height: number) => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON() {} }) as DOMRect;
     if (this.matches('[data-part="sidebar"]')) return box(0, 0, 68, 960);
     if (this.matches('[data-slot="sidebar-favorites"]')) return box(12, TOP, 44, railStops().length * STEP - 6);
+    if (this.matches('[data-sidebar-zone="c"]')) return box(0, zoneC.top, 68, 120);
     if (this.matches('[data-slot="popover-content"]')) return box(DRAWER.left, DRAWER.top, DRAWER.width, DRAWER.height);
     if (this.matches('[data-slot="sidebar-drawer-rows"]')) return box(88, DRAWER.top + 6, 208, 160);
     const row = rows().indexOf(this as HTMLElement);
@@ -140,7 +144,7 @@ async function openDrawer() {
 const over = (row: number, half: "upper" | "lower" = "upper") => TOP + row * STEP + (half === "upper" ? 5 : 40);
 
 describe("by mouse", () => {
-  it("moves where the line shows, with one request, on any page", async () => {
+  it("moves where the others made way, with one request, on any page", async () => {
     show(3);
     await lift("c");
     expect(document.querySelector('[data-slot="sidebar-held"]')).toBeInTheDocument();
@@ -181,6 +185,22 @@ describe("by mouse", () => {
     await drop();
     expect(sent()).toEqual([]);
     expect(drawn()).toBe("abc");
+  });
+
+  it.each([
+    [3, 2],
+    [7, 5],
+  ])("goes back from 휴지통 in a window so low that it stands right under them (%i Favorites)", async (count, row) => {
+    zoneC.top = TOP + (row + 1) * STEP + (count === 3 ? 2 * STEP : 0) + 10;
+    show(count);
+    await lift("b");
+    await moveTo(34, zoneC.top + 2);
+    await drop();
+    expect(sent()).toEqual([]);
+    await lift("b");
+    await moveTo(34, zoneC.top - 3);
+    await drop();
+    expect(sent()).toEqual([["b", count === 3 ? 2 : 5]]);
   });
 
   it("leaves the Favorites outside the rail, with its words, and the next in its place has the focus", async () => {
@@ -579,9 +599,57 @@ describe("what a screen reader hears", () => {
   });
 });
 
+const wait = (ms: number) => act(() => new Promise((done) => setTimeout(done, ms)));
+const dropInDrawer = async () => {
+  show(8);
+  await lift("b");
+  await moveTo(34, over(5));
+  await wait(150);
+  await drop();
+  expect(drawn()).toBe("acdef:bgh");
+};
+
+it("closes the drawer that opened for a drop a second after it", async () => {
+  await dropInDrawer();
+  await wait(1100);
+  expect(drawn()).toBe("acdef");
+});
+
+it("leaves that drawer open once it is used: for a menu, and for a row that is lifted", async () => {
+  await dropInDrawer();
+  await key("F10", { shiftKey: true });
+  expect(screen.getByRole("menu")).toBeInTheDocument();
+  await wait(1100);
+  expect(screen.getByRole("menu")).toBeInTheDocument();
+  cleanup();
+  await dropInDrawer();
+  fireEvent.pointerDown(rows()[1], { button: 0 });
+  await wait(1100);
+  expect(drawn()).toBe("acdef:bgh");
+  cleanup();
+  await dropInDrawer();
+  await key("Space");
+  await wait(1100);
+  await key("ArrowDown");
+  expect(drawn()).toBe("acdef:g|h");
+  await key("Escape");
+  expect(drawn()).toBe("acdef:bgh");
+});
+
+it("closes at once when Esc puts back what was held over it", async () => {
+  show(7);
+  await lift("b");
+  await moveTo(34, over(5));
+  await wait(150);
+  expect(drawn()).toBe("acdef:|g");
+  fireEvent.keyDown(document.body, { code: "Escape", key: "Escape" });
+  await settle();
+  expect(drawn()).toBe("abcde");
+  fireEvent.pointerDown(document.body);
+});
+
 it("opens the drawer for what is held on its button a moment, and closes it once that has left", async () => {
   show(7);
-  const wait = (ms: number) => act(() => new Promise((done) => setTimeout(done, ms)));
   await lift("b");
   await moveTo(34, over(5));
   expect(drawn()).toBe("acdef+");

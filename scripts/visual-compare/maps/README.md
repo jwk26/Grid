@@ -104,7 +104,7 @@ The scenes `sidebar-drag-*` (Phase 70 Task 328) hold a card or a Favorite by the
 a drop is tested elsewhere. They differ from the board so: what is held stays at the pointer, and a card over the rail goes on as its icon, where the board has both beside the pointer; nothing moves as the
 Favorites light up, so they stand 5px higher than the board's, whose lit part has a padding, and the tool reads the part without the edge that is drawn around it; `sidebar-drag-node-full` opens
 the place where the pointer is, and the board its older rule, the last one. In `sidebar-drag-fav-reorder` the others make way, where the board has a line (user, 2027-01-01).
-The drawer's button is a drawing of two boxes with three dots, where the board has "+2" in a circle (user, 2027-01-01).
+The place that opens is 44px, where the board's slot that takes is 42; outside the rail the words are 놓으면 제거 with a minus, not 즐겨찾기에서 제거. The drawer's button is a drawing of two boxes with three dots, where the board has "+2" in a circle (user, 2027-01-01).
 
 One guest serves a whole run, so a scene whose steps write (`trash-confirm-delete` moves a Node to
 Trash) has one width and stands after every scene that needs what it changes.
