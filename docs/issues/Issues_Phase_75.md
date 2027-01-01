@@ -40,8 +40,8 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 ## Task 360 — No press on a narrow month changes a day that it was not meant for
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 360 acceptance
+- Status: Accepted
+- Next: Task 361
 - Open: none
 
 ### Log
@@ -67,6 +67,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Candidate for a browser test (#28): at 1024 wide, with six items on Saturday and on Sunday, each tile pressed at its four edges, dragged 12px away and back and let go writes nothing.
 - Trial #28: the check of this browser-only defect is written above as a candidate.
 - Review (stage 2, what fits): nothing to fix now. Notes: 1 "A press on "+N" does nothing" (low to medium, older, met more often now) → fixed: it opens the day's list, as the rest of the day does; 2 "A window narrowed during a drag can lose the drag" (low, caused by this change; no date changes) → open; 3 in a very small window (390px, not yet at 640px) the count itself reaches over the edge (low; no date changes) → open; 4 "Long counts are given more room than they need" (low) → open.
+- Decision: Task 360 accepted; mi-1, now reproduced, stays with Task 376; Phase 67 mi-3 closes (user, 2027-01-01).
 
 ### Checkpoint
 - Changed: `month-grid.tsx`, `month-fit.ts` (new), `calendar/layout.tsx`, `calendar-dnd.ts`, the pools' and days' drag ids, their tests; SPEC (`/calendar/monthly`, the file table), Task 376 in the plan.

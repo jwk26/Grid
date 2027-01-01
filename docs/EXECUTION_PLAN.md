@@ -2744,7 +2744,7 @@ The create window with a day is no task here: it takes one since Phase 65 (`Crea
 - **Tests first for a rule that protects a date:** each such test is proven once by taking out the line it protects.
 - **Production:** no migration, so the merge is the deploy. After it, a short check signed in: a test task without a date dropped on a day (all day), on a day past its project's deadline (the question, 취소), a date cleared and brought back, a step dated in the task window; the test items sent to Trash; no console error.
 
-### Task 360: [ ] No press on a narrow month changes a day that it was not meant for
+### Task 360: [x] No press on a narrow month changes a day that it was not meant for
 
 **Files and actions:**
 - `month-grid.tsx` and a new test: what a day draws stays inside it at every width. Of the up to four tiles and dots as many show as fit, and "+N" counts the others, by a pure function with tests (`src/lib/utils/month-fit.ts`) from the cell's measured width; nothing reaches into the next day, Sunday's count included.
