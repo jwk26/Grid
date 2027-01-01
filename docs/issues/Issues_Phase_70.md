@@ -346,8 +346,8 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 ## Task 333 — The chooser, and a Favorite's own menu
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 333 acceptance; the user's window is at http://localhost:3327/ at 1920×960, a demo guest with the Favorites 캠핑 and 이사 and two dotted slots, no forced state; the hold file is taken for it since 2027-01-01 11:54
+- Status: Awaiting User Decision
+- Next: the two questions after the user's look (the mark of an open menu, the motion of an add and a removal); then Task 333 acceptance; the user's window is at http://localhost:3327/ at 1920×960, a demo guest with the Favorites 캠핑 and 이사 and two dotted slots, no forced state; the hold file is taken for it since 2027-01-01 11:54
 - Open: none
 
 ### Log
@@ -376,6 +376,8 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 - Stage 2 built; its own review was made with the Finish review. Found on the way: a drawer row dropped the right-click that its menu hands it; the chooser's cue was in English.
 - Review (Finish): 2 to fix now, medium (a press on the other dotted slot opened a chooser without the focus; the focus was lost when an edit window closed because its project went in another tab) → fixed. Notes, low → fixed or in the Checkpoint.
 - Review (the fixes, first): 2 to fix now, medium (the first fix lost the focus to a quick ⌘K; the closing chooser jumped to the corner of the window) → fixed. Second: 1 to fix now, the same jump in the build it had read, already fixed by then; seen gone on a later build.
+- The user's look (2027-01-01): a Favorite whose menu is open has to show which one it is; an add and a removal should have a motion. Dragging into the Favorites was asked after: Task 328.
+- Question: how. Recommended for the menu: by right-click it opens beside the rail, as by key, since at the pointer it covers the icon, and the entry keeps the grey disc of the pointer while it is open, the built-in entries too; changes SPEC Opening for the rail; a drawer row stays as it is. Recommended for the motion, about 0.2s: an added Favorite grows into its place while the others slide to make room, a removed one shrinks away and the others close up, a refusal plays it back; no movement under reduced motion, none at the first drawing or a change of page. Trade-off: the motion is built before Task 328, which moves the same entries and has to reuse it.
 
 ### Checkpoint
 - Changed: `favorites/slot-chooser.tsx`, `favorite-menu.tsx`, `rail-menu.tsx`, `rail-stop.ts`, `use-send-project.ts`, `leaving-page-store.ts` (new); the Favorites and their drawer; `parent-list.ts`, `use-parent-list.ts`, `parent-field.tsx`; the edit window's way back; `grid-runtime.tsx`; `launcher-open.ts`; SPEC, DESIGN_TOKENS, the copy table.
