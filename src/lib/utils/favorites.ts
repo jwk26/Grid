@@ -79,6 +79,17 @@ export function withFavorite(order: readonly string[], id: string, place: number
   return place === null ? others : [...others.slice(0, place), id, ...others.slice(place)];
 }
 
+/** Where a row stands on the screen. */
+export type RowBox = Readonly<{ top: number; bottom: number }>;
+
+const rowsAbove = (y: number, rows: readonly RowBox[]): number => rows.filter(({ top, bottom }) => (top + bottom) / 2 < y).length;
+
+/**
+ * The place of what is let go at this height on the rail, whose `rows` are the other Favorites there: never past the
+ * last place shown.
+ */
+export const placeOnRail = (y: number, rows: readonly RowBox[], places: number): number => Math.min(rowsAbove(y, rows), places - 1);
+
 /** How many Favorites show, how many are in the drawer, and how many dotted slots show the room left. */
 export function shownFavorites(count: number, places: number): { shown: number; more: number; slots: number } {
   const shown = Math.min(count, places);

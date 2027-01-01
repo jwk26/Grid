@@ -16,6 +16,7 @@ const store = vi.hoisted(() => ({
   updateNode: vi.fn(),
   updateBit: vi.fn(),
   updateChunk: vi.fn(),
+  setFavorite: vi.fn(),
   getNode: vi.fn(),
   getBit: vi.fn(),
   getChunks: vi.fn(),
@@ -111,6 +112,19 @@ describe("useDnd write failures", () => {
     expect(showToast).not.toHaveBeenCalled();
     expect(showToastIn).not.toHaveBeenCalled();
     expect(result.current.pendingMove).toBeNull();
+  });
+
+  it("makes a card a Favorite with one request and leaves it in its cell", async () => {
+    const { result } = renderHook(() => useDnd());
+    const drop = () => act(async () => void (await result.current.handleDragEnd(dragEnd(node, { kind: "grid-favorite-drop", place: 2 }))));
+    account({ nodes: [{ ...NODES[0], favoriteOrder: null }] });
+    await drop();
+    expect(store.setFavorite.mock.calls).toEqual([["n1", 2]]);
+    expect(store.updateNode).not.toHaveBeenCalled();
+    // One by now, from another tab.
+    account({ nodes: [{ ...NODES[0], favoriteOrder: 0 }] });
+    await drop();
+    expect(store.setFavorite).toHaveBeenCalledTimes(1);
   });
 
   it("moves a task to an empty cell", async () => {

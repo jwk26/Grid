@@ -1746,6 +1746,21 @@
     rotate: 180deg;
   }
 
+  /* Beside the rail: its point looks at what it speaks of. */
+  [data-part="drop-word"][data-beside] {
+    position: fixed;
+  }
+
+  [data-part="drop-word"][data-beside]::before {
+    top: 50%;
+    bottom: auto;
+    left: calc(-1 * var(--drop-word-point-height));
+    width: var(--drop-word-point-height);
+    height: var(--drop-word-point-width);
+    translate: 0 -50%;
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
+  }
+
   [data-slot="drag-keys"] {
     gap: var(--drag-keys-gap);
     height: var(--drag-keys-height);
@@ -4005,6 +4020,71 @@
     flex-direction: column;
     align-items: center;
     gap: var(--sidebar-gap);
+  }
+
+  /* ── Dragging over the Favorites (Task 328) ── */
+  /* Drawn behind, so that nothing moves under the pointer as it lights up. */
+  [data-slot="sidebar-favorites"][data-lit] {
+    isolation: isolate;
+  }
+
+  [data-slot="sidebar-favorites"][data-lit]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: var(--favorites-lit-edge);
+    border: var(--drop-edge);
+    border-radius: var(--favorites-lit-radius);
+    background-color: var(--drop-bg);
+  }
+
+  /* What is held passes over them, and the pointer is not on them. */
+  [data-slot="sidebar-favorites"][data-lit] > * {
+    pointer-events: none;
+  }
+
+  [data-slot="sidebar-favorites"][data-lit] [data-sidebar-key="drawer"] {
+    background-color: hsl(var(--sidebar-bg));
+  }
+
+  /* No height of its own: its margin takes back the gap that the list gives it. */
+  [data-slot="sidebar-place-line"] {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: min(var(--favorites-line-width), 100% + 8px);
+    margin-bottom: calc(-1 * var(--favorites-gap, var(--sidebar-gap)));
+  }
+
+  [data-slot="sidebar-place-line"]::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: calc((var(--favorites-gap, var(--sidebar-gap)) + var(--favorites-line)) / -2);
+    height: var(--favorites-line);
+    background-color: hsl(var(--foreground));
+  }
+
+  /* Its two ends, in one drawing. */
+  [data-slot="sidebar-place-line"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: calc(var(--favorites-line-end) / -2);
+    top: calc((var(--favorites-gap, var(--sidebar-gap)) + var(--favorites-line-end)) / -2);
+    height: var(--favorites-line-end);
+    --end: radial-gradient(circle closest-side, hsl(var(--selection-bg)) calc(100% - var(--mark-line) - 0.5px), hsl(var(--foreground)) calc(100% - var(--mark-line)) calc(100% - 0.5px), transparent);
+    background: var(--end) left / var(--favorites-line-end) 100% no-repeat, var(--end) right / var(--favorites-line-end) 100% no-repeat;
+  }
+
+  [data-sidebar-key="slot"][data-taking] {
+    border: var(--mark-line) solid hsl(var(--foreground));
+    background-color: hsl(var(--selection-bg));
+  }
+
+  [data-sidebar-key="slot"] > [data-slot="project-icon"] {
+    width: calc(var(--favorite-size) - 4px);
+    height: calc(var(--favorite-size) - 4px);
+    opacity: 0.45;
   }
 
   /* The project in view lies inside this one: an edge alone, as the current place has none. */

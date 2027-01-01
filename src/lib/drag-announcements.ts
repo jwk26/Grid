@@ -25,10 +25,10 @@ export function dragAnnouncements(language: Language, answerFor: (card: string, 
   const copy = pickCopy(MOVE_COPY, language);
   const { home } = pickCopy(COMMON_COPY, language);
   const cardOf = (active: Active) => (active.data.current ?? {}) as DraggedCard;
-  const say = (words: keyof MoveCopy, { title }: DraggedCard, { cell, into }: { cell?: Cell | null; into?: DropPlace } = {}) => {
+  const say = (words: keyof MoveCopy, { title }: DraggedCard, { cell, into, place: at }: { cell?: Cell | null; into?: DropPlace; place?: number } = {}) => {
     if (title === undefined) return undefined;
     const place = into && (into.title ?? home);
-    return fill(copy[words], { 이름: title, name: title, r: cell ? cell.y + 1 : undefined, c: cell ? cell.x + 1 : undefined, 곳: place, place });
+    return fill(copy[words], { 이름: title, name: title, r: cell ? cell.y + 1 : undefined, c: cell ? cell.x + 1 : undefined, 곳: place, place, n: at === undefined ? undefined : at + 1 });
   };
   const cellOf = ({ x, y }: DraggedCard): Cell | null => (x === undefined || y === undefined ? null : { x, y });
   return {
@@ -52,6 +52,8 @@ export function dragAnnouncements(language: Language, answerFor: (card: string, 
           return say("overProject", card, answer);
         case "refused":
           return say("overRefusing", card, answer);
+        case "favorite":
+          return say("overFavorites", card, answer);
         case "none":
           return say("overNothing", card);
       }
@@ -62,6 +64,7 @@ export function dragAnnouncements(language: Language, answerFor: (card: string, 
       // The question says what comes of it.
       if (answer?.kind === "into") return undefined;
       if (answer?.kind === "move") return say("dropped", card, answer);
+      if (answer?.kind === "favorite") return say("droppedFavorite", card, answer);
       return cellOf(card) ? say("back", card, { cell: cellOf(card) }) : undefined;
     },
     onDragCancel: ({ active }) => {

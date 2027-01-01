@@ -92,17 +92,26 @@ function Rows({ favorites, idsAbove, onChoose, onEdit, onSend, pathname }: RowsP
  * popover, not a menu: a row has a menu of its own (Task 333) and can be dragged (Task 328).
  */
 export function FavoritesDrawer({
+  count,
   favorites,
+  isBright,
   isOpen,
   onNavigate,
   onOpenChange,
   onSend,
   ...rows
-}: Omit<RowsProps, "onChoose" | "onEdit"> & { isOpen: boolean; onNavigate: (href: string) => void; onOpenChange: (isOpen: boolean) => void }) {
+}: Omit<RowsProps, "onChoose" | "onEdit"> & {
+  /** What the button says; one more while a card is held over the Favorites. */
+  count: number;
+  isBright: boolean;
+  isOpen: boolean;
+  onNavigate: (href: string) => void;
+  onOpenChange: (isOpen: boolean) => void;
+}) {
   const copy = useSidebarCopy();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const openEditWindow = useQuickCaptureStore((state) => state.openEditWindow);
-  const name = fill(copy.favoritesMore, { n: favorites.length });
+  const name = fill(copy.favoritesMore, { n: count });
   useClosesWithPage(isOpen, () => onOpenChange(false));
 
   function choose(href: string, event?: MouseEvent) {
@@ -135,7 +144,8 @@ export function FavoritesDrawer({
           ref={buttonRef}
           aria-expanded={isOpen}
           aria-haspopup="dialog"
-          drawing={<span aria-hidden="true" data-slot="sidebar-drawer-count">+{favorites.length}</span>}
+          drawing={<span aria-hidden="true" data-slot="sidebar-drawer-count">+{count}</span>}
+          isBright={isBright}
           isOpen={isOpen}
           label={name}
           onClick={() => onOpenChange(!isOpen)}

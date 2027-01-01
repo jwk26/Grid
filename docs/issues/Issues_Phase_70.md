@@ -421,3 +421,4 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
   - Learnings: React Patterns, Radix UI, dnd-kit, CSS / Tailwind, Visual Verification, Accessibility, Testing.
 - Review (work plan): 9 to fix now, all medium (the drawer's front; the keys without cells; `Esc` and the drawer; how a drag is registered; an old place empty for good offline; the card's targets; parts not named; a near miss at the drawer; going back outside the window against the decision of 2026-12-27) → in the plan, the last proposal dropped. Notes → in the plan.
 - Decision: go-ahead on the work plan (user, 2027-01-01).
+- Stage 1 built; each guard taken away once; seen in the browser at 1920×960 with no, three and five Favorites.

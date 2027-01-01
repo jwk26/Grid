@@ -217,6 +217,8 @@
   --favorite-slot-margin: 4px;
   --favorite-slot-line: 48 6.3% 62.4%; /* #a5a399 */
   --favorite-box-radius: 6px;
+  --favorites-lit-edge: -5px -6px; --favorites-lit-radius: 10px;
+  --favorites-line: 2px; --favorites-line-width: 52px; --favorites-line-end: 8px;
   --drawer-count-size: 13px;
   --drawer-count-weight: 800;
   --drawer-count-leading: 1.3;

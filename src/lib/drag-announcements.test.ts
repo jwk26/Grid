@@ -36,6 +36,7 @@ describe("what a screen reader hears of a drag", () => {
     [{ kind: "taken", cell, by: { id: "t", title: "우유" } }, "'콘텐츠', 2행 6열. 할 일이 있는 칸이에요", "'콘텐츠', 2행 4열로 돌아왔어요"],
     [{ kind: "refused", reason: "full", into: design, cell }, "'콘텐츠', '디자인' 안으로 옮길 수 없어요", "'콘텐츠', 2행 4열로 돌아왔어요"],
     [{ kind: "none" }, "'콘텐츠', 놓을 수 없는 곳이에요", "'콘텐츠', 2행 4열로 돌아왔어요"],
+    [{ kind: "favorite", place: 2 }, "'콘텐츠', 즐겨찾기 3번째에 추가", "'콘텐츠', 즐겨찾기 3번째에 추가했어요"],
     // The question speaks for itself.
     [{ kind: "into", into: design, cell }, "'콘텐츠', '디자인' 안으로 옮기기", undefined],
     [{ kind: "into", into: { id: null, title: null }, cell: null }, "'콘텐츠', '홈' 안으로 옮기기", undefined],

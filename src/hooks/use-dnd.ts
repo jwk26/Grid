@@ -1129,6 +1129,9 @@ export function useDnd(): {
         case "refused":
           tellRefusal(answer.reason, dragItem.title, answer.into);
           return;
+        case "favorite":
+          await dataStore.setFavorite(card.id, answer.place);
+          return;
         case "origin":
         case "taken":
         case "none":

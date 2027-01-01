@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import type { Node } from "@/types";
-import { aimOf, favoritePlaces, favoritesOf, idsAbove, placeOf, shownFavorites, takesFavorite, withFavorite } from "./favorites";
+import { aimOf, favoritePlaces, favoritesOf, idsAbove, placeOf, placeOnRail, shownFavorites, takesFavorite, withFavorite } from "./favorites";
 
 const node = (id: string, favoriteOrder: number | null, extra: Partial<Node> = {}): Node => ({
   ...baseEntities.node, parentId: null, deletedAt: null, archivedAt: null, id, favoriteOrder, ...extra,
@@ -76,5 +76,20 @@ describe("idsAbove", () => {
   const nodes = [node("top", 0), node("mid", null, { parentId: "top" }), node("low", null, { parentId: "mid" }), node("x", null, { parentId: "y" }), node("y", null, { parentId: "x" })];
   it.each([["low", ["mid", "top"]], ["top", []], ["not there", []], ["x", ["y"]]])("%s", (id, above) => {
     expect(idsAbove(id, nodes)).toEqual(above);
+  });
+});
+
+// The three button sizes of the rail, 6px and 3px apart (SPEC §Sidebar, Size).
+describe.each([[44, 6], [38, 6], [36, 3]])("the place at a height on the rail, rows of %ipx", (size, gap) => {
+  const rows = (count: number) => Array.from({ length: count }, (_, i) => ({ top: 100 + i * (size + gap), bottom: 100 + i * (size + gap) + size }));
+  it.each([0, 1, 2, 3, 4, 5])("is right at every height over %i rows", (count) => {
+    for (let y = 80; y < 100 + 6 * (size + gap); y += 1) {
+      // Each half of a row belongs to the gap beside it.
+      const expected = Math.min(Math.max(Math.ceil((y - 100 - size / 2) / (size + gap)), 0), count, 4);
+      expect([y, placeOnRail(y, rows(count), 5)]).toEqual([y, expected]);
+    }
+  });
+  it("is never past the last of four places in a low window", () => {
+    expect(placeOnRail(999, rows(4), 4)).toBe(3);
   });
 });

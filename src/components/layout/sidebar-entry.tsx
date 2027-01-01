@@ -43,6 +43,8 @@ export type SidebarEntryProps = Omit<ComponentPropsWithRef<"button">, "title"> &
   isOpen?: boolean;
   /** Its menu is open: it keeps the look of the pointer, so that the menu's owner shows. */
   isMenuOpen?: boolean;
+  /** The drag that is going on has a use for it, so it does not dim. */
+  isBright?: boolean;
 };
 
 /**
@@ -60,6 +62,7 @@ export function SidebarEntry({
   isCurrent = false,
   isOpen = false,
   isMenuOpen = false,
+  isBright = false,
   children: marks,
   onFocus,
   onKeyDown,
@@ -108,7 +111,7 @@ export function SidebarEntry({
             // The balloon says no more than the name.
             aria-describedby={undefined}
             aria-label={markedName ?? label}
-            data-dim={isDragging ? "" : undefined}
+            data-dim={isDragging && !isBright ? "" : undefined}
             data-hot={isMenuOpen ? "" : undefined}
             data-pressed={isOpen ? "" : undefined}
             data-rail-stop={railStop}
