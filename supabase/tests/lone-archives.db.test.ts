@@ -93,6 +93,7 @@ describe("every state, by hand", () => {
     await withActor({ role: "owner" }, async (db) => {
       const count = async () => (await db.query(COUNT)).rows[0] as Record<string, number>;
       await settle(db, null); // what other suites left
+      const near = (await count()).bits_near_their_node;
       const fates = new Map([...(await old(db, user)), ...(await old(db, stranger))]);
       const before = await everything(db);
       const gone = [...fates.values()].filter((f) => f === "deleted").length;
@@ -103,11 +104,15 @@ describe("every state, by hand", () => {
         corrected_in_trash: [...fates.values()].filter((f) => typeof f === "object").length, tasks_since_phase_60: 0, ideas_since_approval: 0,
         // In each account the two that are archived at T, as four projects are, in a live one and in one in Trash.
         tasks_archived_with_a_project: 4,
+        // 5,000 ms before and after its project, in the Archive and in Trash, in four projects of each account.
+        bits_near_their_node: near + 32,
       });
       await db.query(BLOCK);
       const after = await everything(db);
       expect(after).toEqual(expected(before, fates));
-      expect(Object.values(await count()).every((n) => n === 0)).toBe(true);
+      const { bits_near_their_node: left, ...rest } = await count();
+      expect(Object.values(rest).every((n) => n === 0)).toBe(true);
+      expect(left).toBe(near + 32);
       await db.query(BLOCK);
       expect(await everything(db)).toEqual(after);
     });
@@ -156,6 +161,21 @@ describe("every state, by hand", () => {
       expect(await number()).toBe(was);
       await add(project, T);
       expect(await number()).toBe(was + 1);
+    });
+  });
+
+  it("the fourth number that stops the close: 1 to 5,000 ms from its project's time, not at it and not beyond", async () => {
+    await withActor({ role: "owner" }, async (db) => {
+      const number = async () => Number((await db.query(COUNT)).rows[0].bits_near_their_node);
+      const was = await number();
+      await account(db, user.id);
+      const filed = await addNode(db, user.id, { archivedAt: T });
+      const live = await addNode(db, user.id, { x: 1 });
+      for (const at of [T, T - 5001, T + 5001, null]) await addBit(db, user.id, { parentId: filed, x: 1, archivedAt: at });
+      await addBit(db, user.id, { parentId: live, x: 1, archivedAt: T });
+      expect(await number()).toBe(was);
+      for (const at of [T - 1, T + 1, T - 5000, T + 5000]) await addBit(db, user.id, { parentId: filed, x: 1, archivedAt: at });
+      expect(await number()).toBe(was + 4);
     });
   });
 

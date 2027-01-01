@@ -1857,11 +1857,13 @@ user brings it up. The records of the readings that were made stay as they are.
   Trash (2026-12-27), where what is left is listed and can be restored one by one.
 - **Tasks and ideas that were once archived on their own are thrown away** (user, 2026-12-29: not needed, it was mock data).
   The new screen has no place for them. It replaces "existing archived Bits need a home" (mockup DECISION, 2026-11-14)
-  and closes N13. On production they go by a migration at the close of the DB phase, with no count shown and no question, but for three
+  and closes N13. On production they go by a migration at the close of the DB phase, with no count shown and no question, but for some
   cases that stop the close and ask (user, 2027-01-01): a task archived since Phase 60 went live (2026-12-23 13:52 UTC), which was
   moved out of an archived project or came from an old tab; a task with the very `archivedAt` of a project, which was archived with it
   and moved out since; and an idea archived since 2026-12-30 00:00 in Korea, since the
-  [Archive] of the Ideas page still works and the mock data that was approved is that of up to 2026-12-29. The
+  [Archive] of the Ideas page still works and the mock data that was approved is that of up to 2026-12-29. It also stops when a task stands within 5 seconds of its project's time but not at it, and when there is
+  anything to delete while there are two or more backup targets. A restore of an old backup does not ask: that it drops such an idea, or a
+  task that was moved out of its archived project, is accepted (user, 2027-01-01). The
   ordinary order of that close (backup, approval of the deploy) stays. What was archived together with its project is not
   meant and is never deleted. A backup that still holds such items is restored without them.
 - **The Ideas page loses its [Archive] in the Archive's phase,** since ideas do not go to the Archive (user, 2026-11-14).

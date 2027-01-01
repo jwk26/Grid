@@ -2314,10 +2314,11 @@ visual judgment. 340 can be left out without touching the others, if the time is
 - **Time:** the changed calls on the limit-sized account, old and new in turn in one run (LEARNINGS, Phase 71).
 - **Production close** (CLAUDE.md §Workflow Production and Backup): after the user's approval of the deploy, between 00:00 and 16:30 UTC, early in that window: (1) confirm that the previous
   17:00 UTC run succeeded for every backup target and record the kept date; (2) run `internal.dispatch_backups()` once and confirm every target; (3) read the counts of what Task 337 will delete
-  and what it will correct in Trash (`supabase/tests/fixtures/lone-archives-count.sql`) and **write them into the ledger, without titles or account ids and without asking** (user, 2026-12-29), but for three numbers: tasks to be deleted that
+  and what it will correct in Trash (`supabase/tests/fixtures/lone-archives-count.sql`) and **write them into the ledger, without titles or account ids and without asking** (user, 2026-12-29), but for what stops the close and asks (SCHEMA Hook 10; user, 2027-01-01): tasks to be deleted that
   were archived since Phase 60 went live (2026-12-23 13:52 UTC), which were moved out of an archived project or came from an old tab, and ideas to be deleted that were archived since 2026-12-30 00:00 in Korea (2026-12-29 15:00 UTC), after
-  the approval, and tasks to be deleted with the very `archivedAt` of a project, which were archived with it and moved out since (not one whose project was restored or deleted since); more than 0 of any stops the close and asks. The count runs directly before the push (user, 2027-01-01); (4) the
-  migrations in one push (`db push --skip-vault`), the counts again, now 0, then the Security Advisor read: two new results expected, `undo_restore()` and `undo_archive_node()`, in the accepted
+  the approval, and tasks to be deleted with the very `archivedAt` of a project, which were archived with it and moved out since (not one whose project was restored or deleted since), and Bits 1 to 5,000 ms from their project's time (0 closes mi-3); more than 0 of any, or anything to delete while there are two or more
+  backup targets, stops the close and asks. The count runs directly before the push; (4) the
+  migrations in one push (`db push --skip-vault`), the counts again, now 0 (but for the Bits near their project's time, which stay as they were), then the Security Advisor read: two new results expected, `undo_restore()` and `undo_archive_node()`, in the accepted
   class `authenticated_security_definer_function_executable`; (5) the merge. No Edge Function and no secret changes. A push that stops after some of the files is no broken state, since none leans on a later one; the rest is pushed before
   the merge, and a count that is not 0 stops the close, unless every such row is an idea that was archived after the push (the exception of PLANNING_STANDARD §6). After the merge the counts once more, written into the ledger and told to the user, since a restore that waited during the push still ran its old body, and a short check signed in on the deployed code: a test project archived and restored, sent to Trash and restored, a test task deleted for good, the Archive
   without single tasks, no console error. The ledger records each step's time, counts and result.
@@ -3095,7 +3096,7 @@ This register covers every implementation/test path declared by two or more task
 ## Next Numbers
 
 - **Next planned implementation phase/task:** Phase 70 (app lane) of bundle 6, open, and Phase 72 (db lane, Task 335) of bundle 8, which may start beside it. After Phase 70 comes either Phase 73 (after 72 too) or PROMOTION_MAP phase 7 (the Calendar screen), planned by its own `/craft-docs`; the user decides which.
-- **The first DB-lane phase after Phase 73 is deployed** runs the function of Task 337 once more for every account (SCHEMA Hook 10), whatever else it changes; its close counts first and asks by the same three numbers (user, 2027-01-01).
+- **The first DB-lane phase after Phase 73 is deployed** runs the function of Task 337 once more for every account (SCHEMA Hook 10), whatever else it changes; its close counts first and asks by the same rules (user, 2027-01-01).
 - **Next unallocated numbers:** Phase 75 / Task 360. Phases 42–74 and
   Tasks 213–359 are allocated (Phase 59 and Task 276 removed before they were created, user, 2026-12-28; Task 273
   removed);

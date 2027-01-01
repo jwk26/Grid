@@ -2600,12 +2600,23 @@ One `internal` function settles them, for one account or for all:
 It runs once for every account in the migration, under the table locks that the repair of Hook 4 takes, and
 `restore_account()` calls it for the caller after the rows are in, in the same transaction, so that an old backup brings none
 back ([Account backup](#account-backup), Restore). A second run changes nothing. The numbers of the run on production are
-written down at the close and not asked about (user, 2026-12-29), but for three: tasks to be deleted that were archived since
-Phase 60 went live (2026-12-23 13:52 UTC), and ideas to be deleted that were archived since 2026-12-30 00:00 in Korea
-(2026-12-29 15:00 UTC), after the approval, and tasks to be deleted whose `archivedAt` is that of a project of their account to the
-millisecond: they were archived with it and moved out since (Hook 8); one whose project was restored or deleted since is not found this way. More than 0 of any stops the close and asks (user, 2027-01-01). Every function of Hooks 4 to 6 and 10 to 11 keeps the rule on
+written down at the close and not asked about (user, 2026-12-29), but for what stops the close and asks (user, 2027-01-01):
+
+- a task to be deleted that was archived since Phase 60 went live (2026-12-23 13:52 UTC);
+- an idea to be deleted that was archived since 2026-12-30 00:00 in Korea (2026-12-29 15:00 UTC), after the approval;
+- a task to be deleted whose `archivedAt` is that of a project of its account to the millisecond: it was archived with it and
+  moved out since (Hook 8); one whose project was restored or deleted since is not found this way;
+- a Bit whose `archivedAt` is 1 to 5,000 ms from its Node's, which the function leaves (the limit below);
+- anything to delete at all while there are two or more backup targets, since the approval is for the user's own account.
+
+**Accepted limits** (user, 2027-01-01). A restore of an old backup deletes without a word an idea archived since 2026-12-30,
+and a task that was archived with its project and moved out of it before Phase 72. And a task archived by itself at most
+5 seconds before its project, with the project above archived at most 5 seconds after that, stays archived in a live project when
+the topmost is restored, since a restore measures from that one (Phase 72 mi-3).
+
+Every function of Hooks 4 to 6 and 10 to 11 keeps the rule on
 its own. Until Phase 73 is deployed the Ideas page can still archive a Scratch, and until their contract `archive_bit()` and the
-Scratch Archive command stay callable by an old tab: the first DB phase after Phase 73 runs the function once more, after the same numbers and the same question.
+Scratch Archive command stay callable by an old tab: the first DB phase after Phase 73 runs the function once more, after the same count and the same questions.
 
 Completion never triggers this hook — archive is a manual lifecycle action and completion stays purely computed (see nodes/bits Completion notes). Completed-but-unarchived items remain on the grid.
 
