@@ -41,7 +41,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 
 ### Current state
 - Status: In Progress
-- Next: the stage 2 review (`expert`, medium; started and stopped at the usage limit, no result), its commit, then Finish: the full gate again, the Finish review, the Checkpoint. Stage 2's code, tests and documents are in the working tree, not committed
+- Next: the Finish review (`expert`, high), then the Checkpoint and the user's acceptance
 - Open: none
 
 ### Log
@@ -66,3 +66,4 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Browser (2027-01-01), by mouse and by touch after the hold, every press lifted: on the code before the fix at 1024×960 a project of Saturday dragged 12px right and back took Sunday, and the fourth tile and "+2" lay outside their day; on the new code no write and nothing outside its day at 1024, 1152, 1280, 1370 and 1920 wide, and in May 2027 at 1024×768 and 1024×640. Each item went to the day left and right of it, and the same task from either pool to the day under the pointer. In a low window the month stays still during a drag and the wheel moves it. The development switch panel covers a day at the lower right: hide it for such a run.
 - Candidate for a browser test (#28): at 1024 wide, with six items on Saturday and on Sunday, each tile pressed at its four edges, dragged 12px away and back and let go writes nothing.
 - Trial #28: the check of this browser-only defect is written above as a candidate.
+- Review (stage 2, what fits): nothing to fix now. Notes: 1 "A press on "+N" does nothing" (low to medium, older, met more often now) → fixed: it opens the day's list, as the rest of the day does; 2 "A window narrowed during a drag can lose the drag" (low, caused by this change; no date changes) → open; 3 under about 700px wide the count itself reaches over the edge (low; no date changes) → open; 4 "Long counts are given more room than they need" (low) → open.

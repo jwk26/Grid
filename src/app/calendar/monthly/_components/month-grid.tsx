@@ -13,17 +13,16 @@ import {
   startOfToday,
   startOfWeek,
 } from "date-fns";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { DateCellPopover } from "@/app/calendar/monthly/_components/date-cell-popover";
 import { CalendarViewHeader } from "@/components/calendar/calendar-view-header";
 import { useCalendarData } from "@/hooks/use-calendar-data";
 import { NODE_ICON_MAP } from "@/lib/constants/node-icons";
 import { getCalendarDateDropId, getCalendarDragId } from "@/lib/calendar-dnd";
 import { cn } from "@/lib/utils";
+import { fitMonthRow } from "@/lib/utils/month-fit";
 import { useCalendarStore } from "@/stores/calendar-store";
 import type { Bit, Chunk, Node } from "@/types";
-
-const PREVIEW_ITEM_LIMIT = 4;
 
 function isNode(item: Node | Bit | Chunk): item is Node {
   return "color" in item;
@@ -33,7 +32,8 @@ function isBit(item: Node | Bit | Chunk): item is Bit {
   return "priority" in item;
 }
 
-function getPreviewItems(items: (Node | Bit | Chunk)[]) {
+/** Projects first, as the row at the foot of a day draws them. */
+function inRowOrder(items: (Node | Bit | Chunk)[]) {
   const nodes: Node[] = [];
   const details: (Bit | Chunk)[] = [];
 
@@ -45,7 +45,23 @@ function getPreviewItems(items: (Node | Bit | Chunk)[]) {
     }
   }
 
-  return [...nodes, ...details].slice(0, PREVIEW_ITEM_LIMIT);
+  return [...nodes, ...details];
+}
+
+/** The width of an element, read before it is first painted and again whenever it changes. */
+function useWidth() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (element === null) return;
+    const read = () => setWidth(element.getBoundingClientRect().width);
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, width] as const;
 }
 
 function getItemColor(item: Node | Bit | Chunk, colorMap: Map<string, string>) {
@@ -87,7 +103,7 @@ function DraggableNodeTile({
       {...listeners}
       aria-label={`Open ${node.title} details or drag to reschedule`}
       className={cn(
-        "flex h-6 w-6 flex-shrink-0 cursor-grab items-center justify-center shadow-sm ring-1 ring-inset ring-black/5 transition-[opacity,box-shadow,filter] dark:ring-white/10",
+        "flex h-[24px] w-[24px] flex-shrink-0 cursor-grab items-center justify-center shadow-sm ring-1 ring-inset ring-black/5 transition-[opacity,box-shadow,filter] dark:ring-white/10",
         "hover:ring-1 hover:ring-primary/50 hover:brightness-110",
         isDragging && "cursor-grabbing opacity-40",
       )}
@@ -129,7 +145,7 @@ function DraggableDot({
       {...listeners}
       aria-label={`Open ${item.title} details or drag to reschedule`}
       className={cn(
-        "h-2.5 w-2.5 flex-shrink-0 cursor-grab rounded-full transition-[opacity,box-shadow,filter]",
+        "h-[10px] w-[10px] flex-shrink-0 cursor-grab rounded-full transition-[opacity,box-shadow,filter]",
         "hover:ring-1 hover:ring-primary/50 hover:brightness-110",
         isDragging && "cursor-grabbing opacity-40",
       )}
@@ -176,8 +192,9 @@ function MonthDateCell({
     },
   });
   const isToday = isSameDay(date, startOfToday());
-  const previewItems = getPreviewItems(dayItems);
-  const overflowCount = dayItems.length - PREVIEW_ITEM_LIMIT;
+  const [rowRef, rowWidth] = useWidth();
+  const rowItems = inRowOrder(dayItems);
+  const { shown, rest } = fitMonthRow(rowWidth, rowItems.map((item) => (isNode(item) ? "tile" : "dot")));
 
   return (
     <div
@@ -234,11 +251,12 @@ function MonthDateCell({
         </button>
       </DateCellPopover>
       <div
-        className="mt-auto flex items-center gap-1"
+        ref={rowRef}
+        className="mt-auto flex items-center gap-[4px]"
         onClick={(event) => event.stopPropagation()}
         onPointerDown={(event) => event.stopPropagation()}
       >
-        {previewItems.map((item) =>
+        {rowItems.slice(0, shown).map((item) =>
           isNode(item) ? (
             <DraggableNodeTile
               key={item.id}
@@ -254,9 +272,12 @@ function MonthDateCell({
             />
           ),
         )}
-        {overflowCount > 0 ? (
-          <span className="flex h-5 min-w-5 items-center justify-center rounded-sm bg-muted px-1 text-[10px] font-bold text-muted-foreground">
-            +{overflowCount}
+        {rest > 0 ? (
+          <span
+            className="flex h-5 min-w-[20px] flex-shrink-0 items-center justify-center rounded-sm bg-muted px-[4px] text-[10px] font-bold text-muted-foreground"
+            onClick={() => onOpenChange(true)}
+          >
+            +{rest}
           </span>
         ) : null}
       </div>

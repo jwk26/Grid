@@ -3,12 +3,14 @@ import type { Collision, CollisionDetection, DndContextProps } from "@dnd-kit/co
 import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 
-const context = vi.hoisted(() => ({}) as { collisionDetection?: CollisionDetection });
+const context = vi.hoisted(() => ({}) as Pick<DndContextProps, "collisionDetection" | "autoScroll">);
+const route = vi.hoisted(() => ({ path: "/calendar/weekly" }));
+vi.mock("next/navigation", () => ({ usePathname: () => route.path }));
 // All of dnd-kit is real but the context, which hands over the rule the page gives it.
 vi.mock("@dnd-kit/core", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@dnd-kit/core")>()),
-  DndContext: ({ children, collisionDetection }: DndContextProps) => {
-    context.collisionDetection = collisionDetection;
+  DndContext: ({ children, collisionDetection, autoScroll }: DndContextProps) => {
+    Object.assign(context, { collisionDetection, autoScroll });
     return children;
   },
 }));
@@ -38,4 +40,14 @@ it("lets a card on a narrow Monday go on Monday, not on the pool whose corners a
   } as unknown as Parameters<CollisionDetection>[0];
 
   expect((context.collisionDetection?.(args) as Collision[])[0]?.id).toBe("monday");
+});
+
+// The library scrolled the month under a pointer that had come back, and another week took the drop (Task 360).
+it.each([
+  ["/calendar/monthly", false],
+  ["/calendar/weekly", true],
+])("lets the library scroll during a drag on %s: %s", (path, isOn) => {
+  route.path = path;
+  render(<CalendarLayout>{null}</CalendarLayout>);
+  expect(context.autoScroll).toBe(isOn);
 });

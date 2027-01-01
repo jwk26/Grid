@@ -1572,7 +1572,8 @@ Until Phase 76, with the rules of Phase 75; from then the [Calendar](#calendar-f
   - Today is shown as a circular date badge.
   - The days of the neighbouring months that complete the first and the last week show their items too (user, 2026-12-26).
   - First-of-month labels use `MMM d` format (for example, `May 1`); other days use day number only.
-  - Items appear as compact Node tiles and Bit/Chunk dots on date cells with parent color indicators.
+  - Items appear as compact Node tiles and Bit/Chunk dots on date cells with parent color indicators. Of a day's items its foot shows as many as fit, four at most, projects first, and "+N" counts the others; nothing reaches over the day's edge (Phase 75, Task 360).
+  - During a drag the month does not scroll by itself; a week out of sight is reached with the wheel, by touch not in the same drag (user, 2027-01-01).
   - Drag items from pools to date cells (same deadline-setting behavior as Weekly).
   - Click a date cell → popover showing all items scheduled for that day in a list view. Items in the popover are clickable → navigates to item's grid location.
   - Popup item controls must have visible `focus-visible` styling.
@@ -4312,6 +4313,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/bit-window-focus.ts` *(Phase 60)* | The one-shot wish that a Bit's window takes the focus: in its title, from the menu's Edit (Task 287), or on the window, from `Enter` on the card (Task 288) |
 | `src/components/grid/cell-menu.tsx`, `src/stores/cell-menu-store.ts`, `src/lib/touch-hold.ts` *(Phase 60)* | The empty cell's menu, one by pointer and one by key for the whole Grid (one for each cell drew the Grid 40 % slower), and the create it starts; the cell whose menu is open; the long press that opens it (Task 289), a sidebar built-in entry's too |
 | `src/hooks/use-opening.ts` *(Phase 60)* | Whether an answer still belongs to the dialog that asked, so a late one leaves the dialog shown by then alone (Task 289) |
+| `src/lib/utils/month-fit.ts` *(Phase 75)* | How many of a day's items fit at the foot of a day of the month, and what "+N" counts (Task 360; until Phase 76 draws the month) |
 | `src/lib/utils/calendar-items.ts`, `calendar-list.ts`, `calendar-drop.ts`; `src/hooks/use-calendar-drop.ts` *(Phase 75)* | What a day, a week and a month hold and the order of the left list; what a drop comes to; its one owner, with its questions ([Calendar](#calendar-from-phases-75-and-76)) |
 | `src/components/calendar/row-card.tsx`, `src/components/calendar/left-list/`; `src/hooks/use-calendar-keys.ts`, `use-day-focus.ts`; `src/lib/copy/calendar.ts` *(Phase 76)* | The card of a project, a task and a step; the left list; the keys of the head and the focus over the days; the words |
 | `src/lib/utils/archive-contents.ts`, `src/lib/utils/item-place.ts`, `src/lib/utils/find-text.ts` *(Phase 73)* | Covers, contents, counts, order and search of the Archive; where an item stands ("홈 › …", "아카이브 › …", "아이디어") and what is with the project above it; a found word in a title. Pure, used by both screens |

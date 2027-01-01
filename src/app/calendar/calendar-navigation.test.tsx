@@ -99,6 +99,10 @@ vi.mock("@/stores/calendar-store", () => ({
     selector(calendarStoreState),
 }));
 
+// A month with room for every item of its days; what fits in a narrow one is in `month-grid.test.tsx`.
+vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ width: 300 } as DOMRect);
+
 const { MonthGrid } = await import("@/app/calendar/monthly/_components/month-grid");
 const { default: WeeklyCalendarPage } = await import("@/app/calendar/weekly/page");
 

@@ -3125,6 +3125,7 @@ own moves before and after; forced-colours mode; reduced motion; the user's stag
 
 **Files and actions:**
 - The two steps of the narrow rule by container queries; the list as a drawer with its layer (`dialog-layer.ts`, `use-escape-layers.ts`), which steps aside during a drag and is not remembered; the short head of a day; the place of the toasts (`use-toast-anchor.ts`).
+- `calendar/layout.tsx`: the library's own scrolling during a drag in the week, by which a short drag near the edge can land on another day (Phase 75 mi-1).
 - `ko-copy.tsv`: 캘린더-71; `maps/grid.json`: 4 more.
 
 **Dependencies:** Task 375. **Needs of the user:** one look, with a step at 1024, which nothing draws.
@@ -3134,7 +3135,7 @@ own moves before and after; forced-colours mode; reduced motion; the user's stag
 **Visual reference:** `grid-final-board@d32fc5f` — `#/calendar/default/week` at `/w1512`, `/w1280`, `/w1024` and `drag-list` at `/w1280` = 4 comparisons. By eye: proposals `#/options/b7-late/b/w1024`, `b7-week/a`.
 Copy: as above · Tokens: as Task 366 · Behavior: SPEC Calendar.
 
-**Observable acceptance:** at 1512 and 1440 the list is 240px and today twice as wide; at 1280 and 1024 the list starts closed with [왼쪽 목록] and its "!", opens over the days and steps aside when a card is dragged out of it; widened again, the list is there as it was; a step at 1024 can be read and told from a task.
+**Observable acceptance:** at 1512 and 1440 the list is 240px and today twice as wide; at 1280 and 1024 the list starts closed with [왼쪽 목록] and its "!", opens over the days and steps aside when a card is dragged out of it; widened again, the list is there as it was; a step at 1024 can be read and told from a task; in a narrow week a card dragged 12px away and back writes nothing, and a day out of sight can still be reached.
 
 **Verification:** gate; tests of the steps at each side of both limits by the area's width, with the rail's three widths; of the drawer by every way out, with a menu and a project gone into; of a window resized with the drawer, a menu, a drag and a question open; `/` with the drawer; a toast beside the list, closed and as a drawer; the comparison tool on the 4; the agent's isolated-browser checks of the whole Calendar at 1920, 1512, 1440, 1280 and 1024 wide and at 1024×640, in both views, with the seed and with the largest account, for overflow,
 cut words and console errors; a new guest's first visit from the rail's "!"; by key alone; touch; forced-colours mode; reduced motion; Korean and English; the user's stage judgment.

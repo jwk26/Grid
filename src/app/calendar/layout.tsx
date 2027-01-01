@@ -3,6 +3,7 @@
 import { DndContext } from "@dnd-kit/core";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { ItemsPool } from "@/components/calendar/items-pool";
 import { NodePool } from "@/components/calendar/node-pool";
@@ -30,6 +31,7 @@ export default function CalendarLayout({
     overTargetId,
     sensors,
   } = useDnd();
+  const isMonth = usePathname() === "/calendar/monthly";
   const setToastDragActive = useToastAnchorStore((state) => state.setDragActive);
   const resetToastAnchor = useToastAnchorStore((state) => state.reset);
   const isPoolCollapsed = useCalendarStore((state) => state.isPoolCollapsed);
@@ -44,6 +46,9 @@ export default function CalendarLayout({
       <Sidebar />
       <main className="ml-sidebar flex min-w-0 flex-1 flex-col overflow-hidden">
         <DndContext
+          // In a low window the month scrolled under a pointer held near its edge, and another week took the drop.
+          // The week keeps it: a day out of sight is reached by it (Phase 75 mi-1).
+          autoScroll={!isMonth}
           collisionDetection={calendarCollisionDetection}
           onDragCancel={() => {
             setToastDragActive(false);
