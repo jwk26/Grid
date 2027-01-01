@@ -519,8 +519,8 @@ tasks).
   4. The store's verdict after a lost answer for a restore from the Archive, a permanent delete and Empty Trash.
   5. The board's covers and Trash rows as local test data, since the app's functions cannot make old dates and an app-lane phase does not edit
      `supabase/`.
-  6. The locks of the three placement functions. No other task leans on it, so it can be left out (user, 2026-12-31).
-- **Waits for** Phase 71's close, so for nothing any more, and runs beside Phase 70. No scene and no screen change but that such tasks
+  6. The locks of the three placement functions. No other task leans on it, so it could be left out (user, 2026-12-31); it was done.
+- **Closed** on 2027-01-01. It waited for Phase 71 and ran beside Phase 70. No scene and no screen change but that such tasks
   and ideas are gone from today's Archive. All six can run at night, one after the other.
 - **Not in it:** `archive_bit()`, `unarchive_bit()` and the Scratch Archive command, which go with the contract of §4; a cleared deadline
   put back (§7, 7).
@@ -882,6 +882,15 @@ Phase 67 Task 310 and the sidebar's part of Phase 57 mi-1. Phase 70 mi-7 stands 
 | Phase 70 mi-8, mi-11, mi-12 | the account phase (§3.11) |
 | Phase 70 mi-10 | risk check before the link (§3.15) |
 
+Added 2027-01-01 (the Phase 72 close). Closed there: Phase 69 mi-2 and Phase 71 mi-2.
+
+| Row | Phase |
+|---|---|
+| Phase 72 mi-2, mi-5, mi-7 | 8 (Phase 73 Tasks 342, 343 and 346) |
+| Phase 72 mi-4 | 9 (Phase 74 Task 351) |
+| Phase 72 mi-1 | when one of the three suites next grows |
+| Phase 72 mi-3 | the count of the Phase 72 close, and again that of Phase 80 when it is not closed there |
+
 Bundle 10 (2027-01-01): the rows of phase 11, by the phase that takes each. Phase 65 mi-1 has nothing left: its breadcrumb part closed in Phase 68.
 
 | Row | Phase |
@@ -1054,3 +1063,4 @@ Bundle 10 (2027-01-01): the rows of phase 11, by the phase that takes each. Phas
   sign-up is put off until the user has looked at other products.
 - 2027-01-01 — bundle 10 plan: Phase 80, Tasks 406–409, 427 and 428, Phase 81, Tasks 410–416, and Phase 82, Tasks 417–426 and 429. The check of an account chosen the second time is a task of its own (426), which can be left out without the rest of signing in from a guest (user). What they share with
   Phases 72 to 79, files and behaviour, stands in the execution plan ("What these phases share with Phases 72 to 79").
+- 2027-01-01 — Phase 72 closed, after Phase 70. No scene moved. Its deferred rows are in §6. Phase 80 counts and asks before its cleaning as Phase 72 did (user).
