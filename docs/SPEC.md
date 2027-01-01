@@ -3545,7 +3545,7 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   preparation the account) and is still unsent `2 × REQUEST_TIMEOUT_MS` after
   it queued is never sent and ends as a failed write, not an unknown outcome
   (user, 2026-10-26; Task 227).
-  After an unknown outcome or a refusal of a Favorite write, or of a trash or an archive that waits with them,
+  After an unknown outcome or a refusal of a Favorite write, or of a trash, an archive or the Undo of a restore that waits with them,
   the next of them also waits for the refetch that follows, for one `REQUEST_TIMEOUT_MS` at most, since its
   place is counted from those rows. A move of a Favorite whose add failed is not sent and ends as a failed write (Phase 70).
 - An Inbox command that would pass an account limit (Breakdown Add, a
@@ -4375,7 +4375,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-escape-layers.ts` *(Phase 51)* | Registry of the Inbox layers that handle `Esc` themselves, the Triage drag apart; read by `useEscapeOrder` (ST20, ST35) |
 | `src/lib/copy/feedback.ts` *(Phase 49)* | Toast, app-state and blocking copy (F14); Task 244 creates it with the create-dialog sentence |
 | `supabase/config.toml`, `supabase/migrations/`, `supabase/tests/` *(Phase 42)* | Local Supabase configuration, migrations in Git, `pnpm test:db` suites |
-| `supabase/seed.sql`, `scripts/dev-fixtures/` *(Phase 45, local only)* | `dev.seed_fixture()` and the browser-check fixture that signs in as a local `@griddo.test` user and seeds through it; usage in each script header |
+| `supabase/seed.sql`, `scripts/dev-fixtures/` *(Phase 45, local only)* | `dev.seed_fixture()`, from Phase 72 `dev.seed_board_items()` (the board's covers and Trash rows for `board-data.js`), and the browser-check fixture that signs in as a local `@griddo.test` user and seeds through it; usage in each script header |
 | `vitest.db.config.ts` *(Phase 42)* | Vitest configuration for `pnpm test:db` (local Supabase), kept apart from `pnpm test` |
 | `scripts/verify/` *(Phase 42)* | Hosted Supabase checks run locally with `--local` and then on production: the write-role proof, `pg_cron`, the API surface and the D8 measurement; production values live outside Git (README) |
 | `.env.local.example` *(Phase 42)* | Names of the public env vars; values live in git-ignored `.env.local` |

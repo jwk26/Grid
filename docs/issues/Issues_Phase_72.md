@@ -242,9 +242,9 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 ## Task 339 — The board's covers and Trash rows as test data
 
 ### Current state
-- Status: In Progress
-- Next: the Finish review
-- Open: mi-6
+- Status: Implemented, awaiting acceptance
+- Next: Task 339 acceptance, with the questions on mi-6 and mi-7
+- Open: mi-6, mi-7
 
 ### Log
 - Work plan:
@@ -268,3 +268,15 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - mi-6 [Open]: one unit test of Phase 70 takes about 4.6 of its 5 seconds (`favorites-drag.test.tsx`, "leaves that drawer open once it is used…"), so on a busy machine it runs out of time and the four after it fail with it (low, a test alone; older than this task: the same on `main` at `85ff0cc1`; with a limit of 30 seconds all 49 pass) — fix, proposed: a limit of its own for that test, one line, by itself.
 - Stages 1 and 2 built, tests first. Eight defects put into the SQL one at a time: six caught; for the seventh a check of the idea rows' times was added, and the eighth, a claim that changed nothing, is taken out. In the browser each of the five guests shows today's Trash and Archive as the board has them, but for the days that the plan names, without a console error. The tool ran four scenes over four guests (plain, `rest`, `long`, one of its own), and failed as it should for a wrong path and a wrong variant; the key is in none of 139 files of output.
 - Review (`expert`, stages 0 to 2): nothing to fix now, seven low notes. Fixed: the Undo of a restore in the two sentences on the Favorites' turn (SCHEMA, SPEC); an error of `supabase status` could have printed the keys; the README says which scenes no variant fits and two data differences; a run checks its variants and the number of its guests before anything is made. Left: a misspelled key of a scene still passes without a sign, as for every key of a map.
+- mi-7 [Open]: a misspelled `variant` or `ownGuest` of a scene passes without a sign; with the second a scene writes into the guest that others share (low; no map uses either yet) — cause: the tool refuses no unknown key of a map — fix, proposed: deferred to Phase 73 Task 346, the first map with these keys, before its first scene that writes.
+- Review (`expert`, Finish): nothing to fix now, five low notes. mi-6 is stated correctly; three fixed waits make up 3.3 of its seconds, so the margin is thin on any machine.
+
+### Checkpoint
+- Changed: `main` merged, with `undoRestore()` in turn with the Favorite writes (`supabase-store.ts`, `snapshot-store.ts`); `supabase/seed.sql` (`dev.seed_board_items()`, local only) with a new database suite; `board-data.js`; `run.mjs`, `plan.ts` and the maps' README; sentences in SCHEMA, SPEC and the plan.
+- Verified: `git diff --check`, lint 0 errors (3 warnings, as before), typecheck, build, `check:edge`; `pnpm test:db` 1,983 after a reset, and after the last small change of the seed a reset and four suites (104). **`pnpm test` is not green:** 6,353 passed, 5 failed, all of mi-6, the same on `main`. In the isolated browser today's Trash and Archive for all five variants; a tool run over four guests.
+- Please check: nothing on screen. To decide: acceptance, mi-6 and mi-7.
+- Decided without asking: `ownGuest` for scenes that write, and the zone at noon — undo: `planGuests()`, `noonZone()`; 예전 협력사 목록 24 hours old, the names that the board lacks — undo: the data in `seed.sql`.
+- Unresolved, low: deadlines inside 집 구하기 and 2024 이사 have a time, where the board draws days; three rows of `long` are a day younger than the board says. Both are in the maps' README.
+- Not checked: the Finish reviewer saw nothing on screen or in the database, since another phase held it ("the acceptance in the browser rests on the ledger"); "the test data has not met a real Phase 73 or 74 scene yet".
+- Lesson: a test that failed in a full run was put down to load since it passed alone once → run it with a longer limit and on `main` before naming the cause.
+- Review: 1 `pnpm test` is not green (low, note) → mi-6, open; 2 one more sentence on the Favorites' turn and the file table in SPEC (low, note) → fixed with this commit; 3 misspelled keys (low, note) → mi-7, open.
