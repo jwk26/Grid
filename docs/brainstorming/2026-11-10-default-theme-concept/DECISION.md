@@ -471,6 +471,8 @@ any layout inside the card), within three layers:
   its Breakdown rows come back active and no staged candidates come back. A
   staged candidate is only a mark on its source row, so the rows of former
   staged items return as ordinary, unstaged Breakdown rows.
+  **Replaced (user, 2027-01-01): they come back staged** (real-use DECISION
+  "Visual stage bundle 9").
 - **Inbox no longer connects to Archive:** every Archive element of the Inbox
   flow goes (see For the control tower).
 
@@ -569,7 +571,8 @@ Board: `#/calendar-pool/default/3/<scene>/v3`, `#/calendar/ink/<scene>/v1`,
   (the board draws it on the Bit line; it completes only the step). Its menu
   opens under the whole card, so the step line stays visible.
 - Dragging to a day tints the whole day column; the item lands at the end of
-  the group without a time. The deadline text changes after the drop, not
+  the group without a time (since 2027-01-01 in that group's fixed order: user,
+  `2026-11-10-real-use-feedback` "Visual stage bundle 7"). The deadline text changes after the drop, not
   while dragging.
 - A closed Pool leaves the screen entirely; the button to open it again sits at
   the left end of the Calendar header.
@@ -903,8 +906,9 @@ order 28, and v2 moves the toast. It realizes T-1 to T-3 of
   trash dialog adds "All 8 items are deleted, not only the 2 shown by your
   search."
 - **Restore:** no dialog; the toast names the destination path in bold, with
-  Open · Undo and the 6-second line timer. Other cell: "— its old cell was taken,
-  so it went to the nearest free one". Inner restore: "— Taxes 2024 and Receipts
+  Open · Undo and the 6-second line timer. ~~Other cell: "— its old cell was taken,
+  so it went to the nearest free one".~~ (Not told any more, and each toast is one sentence: user,
+  2026-12-29, `2026-11-10-real-use-feedback` "Visual stage bundle 8".) Inner restore: "— Taxes 2024 and Receipts
   came back too", and the remaining siblings become top-level items in the list.
   To Archive / to Inbox as their own toasts. Undo shows "Undoing…" and puts the
   item back in Trash.
@@ -1370,7 +1374,8 @@ except the items under "In discussion" below.
   - 아이디어 delete confirmation copy: 배치하지 않은 줄 12개가 사라져요 · 프로젝트
     후보 2개가 사라져요 · 할 일 후보 6개가 사라져요 (replaces 40-A's "4개를
     오른쪽에서 빼요"). The screen itself needs no "후보" label (the column and its
-    group names stay as they are); the 아이디어 first-entry guide tells the user
+    group names stay as they are; *the three lines go, user, 2027-01-01,
+    since nothing is lost any more*); the 아이디어 first-entry guide tells the user
     that what sits in that column are 후보. Settled again after the board —
     **settled** (user, 2026-11-22: "'후보' 문구 괜찮음"; the 후보 family of
     "Follow-ups decided the same day").
@@ -3185,8 +3190,9 @@ except the items under "In discussion" below.
   (Phase 68; the rule for a later step: `2026-11-10-real-use-feedback` "Visual
   stage bundle 5", user, 2026-12-25.)
 - Archive (user, 2026-11-14), changes to the current design: Bit-only archive is
-  removed (existing archived Bits in accounts need a home: shown under their
-  parent's group, or restored, decided with the DB-lane phase); the Inbox Scratch
+  removed (~~existing archived Bits in accounts need a home: shown under their
+  parent's group, or restored, decided with the DB-lane phase~~; they are deleted, user,
+  2026-12-29, `2026-11-10-real-use-feedback` "Visual stage bundle 8"); the Inbox Scratch
   Archive command and its eligibility rules (SPEC Architecture Decision 11,
   SCHEMA "Archive eligibility", CLAUDE.md Rule 9's "Archive" command) are retired
   for Scratch (contract in a later DB-lane phase); archived Nodes become readable

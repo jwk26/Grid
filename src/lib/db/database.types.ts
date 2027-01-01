@@ -368,7 +368,7 @@ isOneToOne: false
 { Args: { "p_changes": Json,"p_extend_parent"?: boolean,"p_id": string,"p_pull"?: Json }; Returns: Json
                            },
 "update_chunk":
-{ Args: { "p_changes": Json,"p_extend_parent"?: boolean,"p_id": string }; Returns: Json
+{ Args: { "p_changes": Json,"p_extend_parent"?: boolean,"p_id": string,"p_place"?: Json }; Returns: Json
                            },
 "update_node":
 { Args: { "p_changes": Json,"p_extend_parent"?: boolean,"p_id": string,"p_pull"?: Json,"p_reserved_cells"?: Json }; Returns: Json

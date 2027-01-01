@@ -8,6 +8,7 @@ import type {
   CreateBit,
   UpdateBit,
   Chunk,
+  ChunkPlace,
   CreateChunk,
   PullInBit,
   PullInNode,
@@ -285,6 +286,13 @@ export type PullOption<List> = Readonly<{ pull?: List }>;
  */
 export type UpdateNodeOption = ReportOption & PullOption<PullInNode> & Readonly<{ parentDeadline?: "refuse" | "extend" }>;
 
+/**
+ * The place that a Chunk takes together with its new date, in the same call (SCHEMA Hook 3, "A step's place with its
+ * date"): right after another Chunk of its Bit, or first with `null`. Both show at once and are rolled back together.
+ * Only with a `time`. When the named Chunk is gone by then, the date is saved and the order stays, and it is no error.
+ */
+export type PlaceOption = Readonly<{ place?: ChunkPlace }>;
+
 export interface DataStore {
   /**
    * Re-runs `read` against this store on every data change and emits each
@@ -429,7 +437,7 @@ export interface DataStore {
   // --- Chunks ---
   getChunks(bitId: string): Promise<Chunk[]>;
   createChunk(data: CreateChunk, options?: ReportOption): Promise<Chunk>;
-  updateChunk(id: string, data: Partial<Chunk>, options?: ExtendParentOption & ReportOption): Promise<void>;
+  updateChunk(id: string, data: Partial<Chunk>, options?: ExtendParentOption & ReportOption & PlaceOption): Promise<void>;
   /** Writes `order` 0..n-1 in the given sequence; the list must be exactly the Bit's Chunks. */
   reorderChunks(bitId: string, chunkIds: readonly string[], options?: ReportOption): Promise<void>;
   deleteChunk(id: string): Promise<void>;

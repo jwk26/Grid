@@ -127,6 +127,26 @@ describe("Supabase store: ordinary writes", () => {
     await expectBaseIsFresh();
   });
 
+  it("a step's date and its place are one request, and the list shown at once is the list that is saved (25, 26, 27)", async () => {
+    const node = await store.createNode(nodeData(14));
+    const bit = await store.createBit(bitData(node.id, 0));
+    const steps: { id: string }[] = [];
+    for (const [order, day] of [25, 27, 31].entries()) {
+      steps.push(await store.createChunk({ title: `C${day}`, description: "", time: NOW + day * DAY, timeAllDay: false, order, parentId: bit.id }));
+    }
+    const list = async () => (await store.getChunks(bit.id)).map(({ id, time, order }) => ({ id, time, order }));
+    let shown: unknown;
+    await oneCall("updateChunk", async () => {
+      const saved = store.updateChunk(steps[2].id, { time: NOW + 26 * DAY }, { place: { after: steps[0].id } });
+      shown = await list();
+      await saved;
+    });
+    const wanted = [[0, 25], [2, 26], [1, 27]].map(([step, day], order) => ({ id: steps[step].id, time: NOW + day * DAY, order }));
+    expect(await list()).toEqual(wanted);
+    expect(shown).toEqual(await list());
+    await expectBaseIsFresh();
+  });
+
   it("the parent extension is one request that extends the Node or the Bit", async () => {
     const node = await store.createNode(nodeData(7, { deadline: NOW + DAY }));
     const bit = await store.createBit(bitData(node.id, 0));
