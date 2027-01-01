@@ -1963,6 +1963,12 @@ Example: 사이트 개편 on Home holds the task 홈페이지 문구 쓰기 with
     that moves no row is saved at once, and closing the task window saves what waits.
   - The group 마감지남 holds projects and tasks, no steps; what is in it is not listed again under 할 일, and it stays when the list
     goes into a project.
+- **Answers on the plan** (user, 2027-01-01, all three as recommended):
+  - What has no time and is dropped on a day stands in the day's fixed order (projects, tasks, steps, then as in the left list), not at the end of its
+    group (mockup DECISION, 2026-11-15): an end would not last over a reload.
+  - The launcher's 최근 rows of tasks get the chip too, as its results do.
+  - A task without a time, dropped on the very day its project is due at a time, asks about the project's deadline, since all day ends later; so does a step
+    on the day its task is due at a time. The create window does the same.
 - **Proposals:** `grid-final-board`, branch `proposals/bundle-7`: `27d8668` for the choices of 2026-12-27, `65e8013` for the arrow and the step's circle.
 - **Left out:** the quarterly view (after the link), the Calendar guide and its invitation (map 13), its lines in the shortcuts sheet (map 12), any
   database work (Phase 71 did it).

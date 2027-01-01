@@ -441,7 +441,7 @@ tasks).
   from Calendar", "Calendar weekly view", weeks from Sunday; KF "Calendar design two" and the narrow rule (마). The quarterly view waits for after the link.
 - **Two phases** (user, 2027-01-01), since 25 scenes and every part of the page are too much for one:
   - **Phase 75, the rules, without a new look:** first the month in which a date can change (Phase 67 mi-3; user, 2026-12-26); what the left list and the days hold and their order; what a drop does, with its
-    questions and the pulling window ("From bundle 5"); a step's date with its place in one call, here and in the task window ("From Phase 68", "From bundle 6"), with every condition of Phase 71 mi-1 as a test; clearing a date with Undo; the create window with a day.
+    questions and the pulling window ("From bundle 5"); a step's date with its place in one call, here and in the task window ("From Phase 68", "From bundle 6"), with every condition of Phase 71 mi-1 as a test; clearing a date with Undo. The create window takes a day since Phase 65, so what opens it with one is a look and belongs to 76.
   - **Phase 76, the screens:** the cards, the week, the month, the left list with its search and its steps, dragging, the keys, the narrow window, the balloon of a chip.
 - **Waits for:** 75 for Phase 70, closed and merged, with which the plan is matched first; 76 for 75. Whether Phase 73 is built before, after or beside them the user decides with the list of shared files at the end of this plan (the execution plan).
 - **The balloon of a chip** (user, 2026-12-27 and 2026-12-29; drawn in `grid-final-board@27d8668`, `#/options/b7-chip/…`) is built here or in Phase 73, whichever comes first, as one part: the Calendar's cards, lists and search; the launcher's search, where a
@@ -968,3 +968,5 @@ Bundle 7 (2027-01-01): the rows of phase 7, by the phase that takes each. All 17
 - 2027-01-01 — bundle 7 `/craft-docs` (Phase 75, then Phase 76, both app; user's answers in the real-use DECISION "Visual stage bundle 7"), while
   Phases 70 and 72 are open, the fourth exception to "one bundle at a time". Phase 7 becomes two phases. Where a step is drawn changes on the whole Calendar (proposal `b7-mark/b`). The 30 scenes were counted against
   `table.ts`; none moved, five are not compared.
+- 2027-01-01 — bundle 7 plan: Phase 75, Tasks 360–365 and 377, and Phase 76, Tasks 366–376 and 378. What Phase 73 shares with each of them, files and behaviour, stands in the execution plan ("What Phase 73 and these phases share"). Flow review two passes, Gap 0
+  (`docs/reviews/phase-75-76-flow-review.md`). Approved 2027-01-01 (user), with its three questions answered as recommended.

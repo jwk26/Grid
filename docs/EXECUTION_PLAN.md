@@ -87,6 +87,10 @@ Execution plan mode: scaled
 > Phase 70, then 73 (Tasks 341–349 and 359, app lane: the Archive screen) and 74 (Tasks 350–358, app lane: the Trash screen); planned
 > while Phase 70 was open and before the Calendar, the third exception (user). See
 > [Visual Stage Bundle 8 — Phases 72–74](#visual-stage-bundle-8--phases-7274).
+> Bundle 7 (2027-01-01) is Phases 75 (Tasks 360–365 and 377, app lane: the Calendar's rules, after Phase 70) and 76 (Tasks 366–376 and 378, app
+> lane: its screens, after 75); planned after bundle 8 and while Phases 70 and 72 were open, the fourth exception (user). Whether Phase 73 or
+> these are built first the user decides. See
+> [Visual Stage Bundle 7 — Phases 75–76](#visual-stage-bundle-7--phases-7576).
 > **Phase 41 hotfix (2026-10-15):** Scratch Trash and post-Phase-34 Inbox
 > corrections, Tasks 209–212, from
 > [DECISION](brainstorming/2026-10-15-scratch-trash-hotfix/DECISION.md). It
@@ -207,7 +211,8 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Visual stage bundle 5 | `COMPLETED` (2026-12-28) | Phase 66 (Tasks 307–308, db lane) and Phase 67 (Tasks 309–314, app lane) ran side by side, both closed and archived (2026-12-26); Phase 68 (Tasks 315–318, 321, 322 and 334, app lane), which waited for both, closed and archived (2026-12-28). Bundle 6 follows. |
 | Trash and Archive side line | `COMPLETED` (2026-12-27) | Phase 69 (Tasks 319–320, db lane), beside Phase 68, closed and archived (2026-12-27). |
 | Visual stage bundle 6 | Planned (2026-12-27; matched with Phase 68 as it closed, 2026-12-28) | Phase 70 (Tasks 323–329, 332 and 333, app lane) and Phase 71 (Tasks 330–331, db lane) run side by side. Phase 68, for which both waited, is closed. Phase 71 closed and archived (2026-12-29). |
-| Visual stage bundle 8 | Planned (2026-12-31) | Phase 72 (Tasks 335–340, db lane) may start and runs beside Phase 70. Phase 73 (Tasks 341–349 and 359, app lane) waits for 70 and 72 and is matched with them first; Phase 74 (Tasks 350–358, app lane) waits for 73. The Calendar's phase (PROMOTION_MAP phase 7) is not planned yet; which of it and Phase 73 comes first the user decides. |
+| Visual stage bundle 8 | Planned (2026-12-31) | Phase 72 (Tasks 335–340, db lane) may start and runs beside Phase 70. Phase 73 (Tasks 341–349 and 359, app lane) waits for 70 and 72 and is matched with them first; Phase 74 (Tasks 350–358, app lane) waits for 73. Which of Phase 73 and the Calendar's phases (bundle 7) comes first the user decides. |
+| Visual stage bundle 7 | Planned (2027-01-01) | Phase 75 (Tasks 360–365 and 377, app lane) waits for Phase 70 alone and is matched with it first; it may run beside Phase 72. Phase 76 (Tasks 366–376 and 378, app lane) waits for 75. Neither needs Phase 73, nor does 73 need them. |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
 | Data foundations | `COMPLETED` | Tasks 101–105A and authoritative command Tasks 120–126 are accepted and recorded in their phase archives. |
@@ -328,6 +333,10 @@ Visual stage bundle 8, 72 beside 70, then 73, then 74:
   [Phase 70 Final Close]+[Phase 72 Final Close]→341→342→343, 342→344, 341→359, 343+344→346→347, 347+359→348→349, 345  Phase 73 (app lane)
   →350, 351→352→353→354→355→356→357→358  Phase 74 (app lane; 352 after both 350 and 351)
 
+Visual stage bundle 7, 75 after 70, then 76; before or after 73 as the user decides:
+  [Phase 70 Final Close]→360→363, 361, 362→377, 377+363→364, 377+363→365  Phase 75 (app lane; worked as 360, 361, 362, 377, 363, 364, 365)
+  →366, 367→368→369→370→371→372→373→374→375→376→378  Phase 76 (app lane; 368 after both 366 and 367)
+
 Retired Tasks 164/165 and 180–208 are not dependency nodes.
 Cross-phase arrows also require the preceding phase's actual Final Close/main
 sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
@@ -386,8 +395,10 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 70 | app | Planned | [Visual stage bundle 6: the sidebar, the Favorites and the theme window](#phase-70--sidebar-favorites-and-the-theme-window) | 323–329, 332, 333 | Waits for Phase 68 (closed 2026-12-28); runs beside Phase 71. No migration. |
 | Phase 71 | db | Completed | [Visual stage bundle 6: a step's place with its date, and the last lock passes](execution-plan/archive/phase-71.md) | 330–331 | Accepted and archived (2026-12-29); two migrations on production at the close; Phase 56 mi-1 and Phase 63 mi-1 closed; mi-1 (for the Calendar phase) and mi-2 (for the next DB-lane phase) carried in `Issues_Deferred.md`. |
 | Phase 72 | db | Planned | [Visual stage bundle 8: undoing a restore, and nothing archived on its own](#phase-72--undoing-a-restore-and-nothing-archived-on-its-own) | 335–340 | Waits for Phase 71 (closed 2026-12-29), so for nothing; runs beside Phase 70. Four migrations (335, 336, 337, 340). |
-| Phase 73 | app | Planned | [Visual stage bundle 8: the Archive screen](#phase-73--the-archive-screen) | 341–349, 359 | Waits for Phases 70 and 72, closed and merged, and is matched with both before its first task. Never open together with another app phase. No migration. |
-| Phase 74 | app | Planned | [Visual stage bundle 8: the Trash screen](#phase-74--the-trash-screen) | 350–358 | Waits for Phase 73, closed and merged; not for the Calendar's phase. No migration. |
+| Phase 73 | app | Planned | [Visual stage bundle 8: the Archive screen](#phase-73--the-archive-screen) | 341–349, 359 | Waits for Phases 70 and 72, closed and merged, and is matched with both before its first task. Never open together with another app phase unless the user decides it. No migration. |
+| Phase 74 | app | Planned | [Visual stage bundle 8: the Trash screen](#phase-74--the-trash-screen) | 350–358 | Waits for Phase 73, closed and merged; not for the Calendar's phases. No migration. |
+| Phase 75 | app | Planned | [Visual stage bundle 7: the Calendar's rules](#phase-75--the-calendars-rules) | 360–365, 377 | Waits for Phase 70, closed and merged, and is matched with it before its first task; not for 72 or 73. Never open together with another app phase unless the user decides it. No migration. |
+| Phase 76 | app | Planned | [Visual stage bundle 7: the Calendar's screens](#phase-76--the-calendars-screens) | 366–376, 378 | Waits for Phase 75, closed and merged; not for 73. Never open together with another app phase unless the user decides it. No migration. |
 
 ## Theme Realization Task Sets
 
@@ -2264,7 +2275,7 @@ Workflow trials of this `/craft-docs`: none; no open finding has a test conditio
 | Phase | Lane | Waits for |
 |---|---|---|
 | 72 | db | Phase 71, closed and merged on 2026-12-29, so nothing is left to wait for. No code of 70 is needed. Runs beside 70 |
-| 73 | app | Phases 70 and 72, both closed and merged: it builds on the rail, the `+` menu and the menu of a Favorite (70), and calls the new store methods (72). Before its first task it is matched with both ("Before Phase 73 starts"). No two app phases are open together; whether this one or the Calendar's comes first the user decides once both plans have their lists of files |
+| 73 | app | Phases 70 and 72, both closed and merged: it builds on the rail, the `+` menu and the menu of a Favorite (70), and calls the new store methods (72). Before its first task it is matched with both ("Before Phase 73 starts"). No two app phases are open together unless the user decides it; whether this one or the Calendar's comes first the user decides with the tables of bundle 7 ("What Phase 73 and these phases share") |
 | 74 | app | Phase 73, closed and merged: its toasts, the place of an item, the found word and the chip. Not the Calendar's phase |
 
 - **Shared files of 70 and 72:** `docs/`, and in `src/` `src/lib/db/supabase-store.ts`, `datastore.ts`, `supabase-calls.ts` and
@@ -2516,7 +2527,7 @@ A step of `/run-phase 73`, before the first task; what it changes in this plan i
 **Files and actions:**
 - `src/lib/utils/archive-contents.ts` (new, pure, with tests), by SCHEMA Key Queries, Archived projects: the covers; the contents of one, in reading order; projects, tasks and steps counted; tasks done of all; whether all is done, by `completion.ts`, which learns to count a given set in place of the live items; the three sorts and the groups by year; the search with its first match and the way to it; which cover holds a given Node.
 - `src/lib/utils/item-place.ts` (new, pure, with tests): where an item stands or stood, as names and Nodes from the top ("홈 › …", "아카이브 › …", "아이디어"), and whether the project above it is live, in Trash (also when it is archived too), in the Archive or gone. `buildNodeTitlePath()` keeps its callers.
-- `src/lib/utils/find-text.ts` (new, pure, with tests): the parts of a title that a search matched, by the rule of `text-match.ts`, spaces aside.
+- `src/lib/utils/find-text.ts` (new, pure, with tests; from Task 371 if the Calendar came first): the parts of a title that a search matched, by the rule of `text-match.ts`, spaces aside. It takes `markMatches()` out of `launcher-results.ts`, and the launcher reads it from there; the launcher's found letters before and after.
 - `src/hooks/use-archive-covers.ts` (new, with tests): the above, live, from one read, `null` until it is read; `datastore.ts` and `supabase-store.ts`: `getArchivedItems()` gives the Chunks too.
 
 **Dependencies:** this phase's lifecycle gate and "Before Phase 73 starts".
@@ -2790,7 +2801,7 @@ change of the clock; the search over kinds and depths, spaces, several matches, 
 
 **Files and actions:**
 - `src/hooks/use-delete-forever.ts` (new, with tests): the one owner of a permanent delete and of 휴지통 비우기: pending, the toasts, every outcome by the store's verdict (SPEC Trash screen; Phase 68 MI-5). `use-trash-actions.ts` goes.
-- `src/lib/feedback/toast.tsx`, `use-move-to-trash.ts`, `use-restore.ts`, `use-move-to-archive.ts` and tests: a toast with an action knows the items it is about, and closes when they are deleted for good, here or in another tab (Phase 69 mi-1 (b)).
+- `src/lib/feedback/toast.tsx`, `use-move-to-trash.ts`, `use-restore.ts`, `use-move-to-archive.ts`, and `use-calendar-actions.ts` if Phase 75 is there, and tests: a toast with an action knows the items it is about, and closes when they are deleted for good, here or in another tab (Phase 69 mi-1 (b)).
 - `trash-group.tsx`, `trash-list.tsx` and tests: today's screen calls this owner and `use-restore.ts`, so that its words are right until Task 352 replaces it.
 - `src/lib/copy/trash.ts`, `feedback.ts`, `ko-copy.tsv`, `copy-table.test.ts`: 휴지통-14, 57, 58, 123; the older English rows go.
 
@@ -2960,6 +2971,543 @@ Copy: 아카이브-107 and 108 do not show here · Tokens: as Task 352 · Behavi
 
 **Commit message:** `feat(trash): a task's place as the chip of its project`.
 
+## Visual Stage Bundle 7 — Phases 75–76
+
+Authority: the real-use
+[DECISION](brainstorming/2026-11-10-real-use-feedback/DECISION.md) "Visual stage bundle 7" (user, 2026-12-27 to
+2027-01-01); the mockup [DECISION](brainstorming/2026-11-10-default-theme-concept/DECISION.md) "Calendar Pool", "Calendar card menu and creating
+from Calendar", "Calendar Pool v3 and Calendar Ink" and "Calendar weekly view"; the Korean-first
+[DECISION](brainstorming/2026-11-17-korean-first/DECISION.md) "Calendar design two" and "Chosen on the drawings" with `copy/ko-copy.tsv`; the visual stage
+[PROMOTION_MAP](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md) §1, §3.7, §5 and §6; CLAUDE.md Architecture Rules 1 to 9 and §Workflow; SPEC
+[Visual Stage Amendment — Bundle 7](SPEC.md#visual-stage-amendment--bundle-7-2027-01-01),
+[Calendar](SPEC.md#calendar-from-phases-75-and-76), [Bit Detail Popup](SPEC.md#bit-detail-popup-modal--not-a-route) (A step's place),
+[The pulling window](SPEC.md#the-pulling-window-from-phase-68), [Item menus and Grid keyboard](SPEC.md#item-menus-and-grid-keyboard-from-phase-60),
+[Write feel](SPEC.md#write-feel), [Toasts](SPEC.md#toasts); SCHEMA [Hook 2](SCHEMA.md#2-deadline-hierarchy-constraint),
+[A step's place with its date](SCHEMA.md#a-steps-place-with-its-date-phase-71), [Key Queries](SCHEMA.md#key-queries); DESIGN_TOKENS [Visual Stage
+Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57) ("Parts (Phase 76)"); PLANNING_STANDARD §5.2 (Phase 75 and 76 rows), §5.4 and §6.
+
+Flow review: [Phases 75–76 flow review](reviews/phase-75-76-flow-review.md).
+
+Planned while Phases 70 and 72 are open and before bundle 8 is built, the fourth exception to "one bundle at a time" (user, 2026-12-31).
+Workflow trials of this `/craft-docs`: none; no open finding has a test condition that this run meets.
+
+### Lanes and phase waits
+
+| Phase | Lane | Waits for |
+|---|---|---|
+| 75 | app | Phase 70, closed and merged, and nothing else: it writes in the Calendar's page and in `use-dnd.ts` after Tasks 324, 326, 328 and 332, and a step's place uses the store's pending `rule` of Task 323. Phase 71, whose option it calls, closed on 2026-12-29. No code or migration of 72 or 73 is needed. Before its first task it is matched with 70 ("Before Phase 75 starts") |
+| 76 | app | Phase 75, closed and merged. Not Phase 73: whichever comes first builds the balloon of a chip |
+
+- **Phase 73 and these two:** two screen phases are never open together (user, 2026-12-27). Which comes first, and whether any two run side by side, the user decides with [the tables below](#what-phase-73-and-these-phases-share); nothing here presumes an answer.
+- **Beside Phase 72 (db):** 75 may run beside it. Shared files are `docs/`, `src/lib/db/supabase-store.ts`, `datastore.ts` and `state-switch.ts` with their tests, at other methods: 72 the restores, the deletes and their verdicts, 75 `updateChunk()` alone. What 72 changes in the
+  shared database shows on no screen of these phases. The phase that merges second takes `main`, runs `pnpm install` and its full gate again.
+- **One local Supabase, one hold file** (`/tmp/griddo-local-supabase.hold`), by the rules of bundle 5 ("Lanes and phase waits" there): every use of the local database holds it, and 75 or 76 seeds each time it takes it.
+- **Unattended runs** (`/run-task`, `unattended.md`), once the phase is open. Tasks of an app phase and of 72 never run at the same time without the user.
+  - **Phase 75: all seven.** None has a new look or a question; their words are settled. Each work plan gets the user's go-ahead before the night, so two nights: 360, 361, 362 and 377 in one, 363, 364 and 365 in the next, once the first four are accepted. Where one leans on the task before it in the same night (377 on 362; 364 and 365 on 363), its session compares its plan with that code before it begins, and stops if a requirement would change. Each still waits for the user's acceptance.
+  - **Phase 76: 378 alone** needs no look; it can run in the night after the user has accepted 376. Each of the others sets one: one of them at most, as a night's last task, and only when the user has seen the one before it.
+- **Proposals for what the board lacks** (PLANNING_STANDARD §5.4): `grid-final-board@65e8013`, branch `proposals/bundle-7`, called "proposal" in the tasks below. They are compared by eye. Where a scene of the board shows something else, the proposal or the later decision wins.
+
+### What Phase 73 and these phases share
+
+Read on 2027-01-01 from the plans of both and the code of `phase-70/sidebar`. "Behaviour" is what one side changes that the other leans on, also where no file is shared. **Text** means that the lines differ and the second to merge resolves them.
+
+**Phase 75 and Phase 73**
+
+| File or behaviour | Phase 73 | Phase 75 | Does one change what the other leans on |
+|---|---|---|---|
+| `src/lib/feedback/toast.tsx`, `toast-part.tsx` | 342: a second button and bold words | Not edited; 365 raises a toast with one button (되돌리기) and the line timer | **Leans on it.** 342 has to keep a toast with one button as it is, which its own verification holds. Right in either order |
+| `src/lib/copy/feedback.ts`, `ko-copy.tsv`, `copy-table.test.ts` | 342, 343, 348: archive and restore rows | 377 (알림-23 goes), 363 (알림-42), 365 (알림-36 to 41) | No. Text; the test reads the whole table |
+| `src/lib/db/supabase-store.ts`, `datastore.ts` | 341 (`getArchivedItems()`), 342 (verdict of a trash, reason of an archive), 344 (tells of a completion), 345, 346 (methods removed) | 362: `updateChunk()` with a place | No: no completion, trash or archive passes through it. Text |
+| `src/lib/utils/completion.ts` | 341: learns to count a given set | 361, 364 call `getNodeCounts()` and `getNodeCompletions()` for 마감지남 and the pulling window | **Leans on it.** The counting of live items has to stay as it is, which 341 keeps by its default |
+| `src/lib/dev/state-switch.ts` | 345 | 364: refusals of a date, which 365 uses | No. Text |
+| `src/hooks/use-dnd.ts`, `src/app/calendar/*`, `src/components/calendar/*`, `src/lib/step-queue.ts`, `use-step-dates.ts` | Not edited | 360 to 365, 377 | No |
+| An archived project in the Calendar | 342: an archive can be undone; 359: its address is a reading view | 361: what is archived is not in the list; it follows the live data | No: 75 reads `archivedAt` as today |
+| The suggestion to archive | 344 hears of every completion from the store | 75 writes no status | No |
+| The task window | 346 puts the balloon on its chip (`parent-line.tsx`) if it comes first | 377: its steps (`chunk-pool.tsx`) | No; other parts of one window |
+| The local database | The guest with the board's items (Task 339) | A plain guest | Only the hold file |
+
+Nothing that one of them changes has to be there for the other. What they have in common is text: three files of words, two store files and the state switch.
+
+**Phase 76 and Phase 73**
+
+| File or behaviour | Phase 73 | Phase 76 | Does one change what the other leans on |
+|---|---|---|---|
+| **The balloon of a chip:** `project-chip.tsx`, `tooltip.tsx`, `parent-line.tsx` | 346: the whole path, a second line, a look without a colour; the task window's chip | 366: the whole path; the task window, the launcher | **Yes: one part.** The first builds it, the second uses it. Built side by side it would be made twice |
+| `src/lib/utils/item-place.ts` | 341 creates it: names and Nodes from the top | 366 needs the same path | **Yes.** If 76 comes first, 366 creates it with what it needs, and 341 adds where an item stood and whether the one above is gone |
+| `src/lib/utils/find-text.ts`, the found word in `parts.css` | 341, 347 | 371: the found letters in the left list | **Yes: one part,** as above. `markMatches()` of `launcher-results.ts` does this for the launcher already: the first of the two takes it out into `find-text.ts`, and the launcher reads it from there |
+| **The place of the toasts:** `use-toast-anchor.ts` | 342 to 344 show theirs at the app's one place, on every page | 376 moves the stack beside the left list on the Calendar | **Leans on it.** A toast of 73 raised on the Calendar (the suggestion, an Undo) stands where 376 puts it. Right in either order; the second looks at it there |
+| `src/lib/dialog-layer.ts`, `use-escape-layers.ts` | 348: what closes before the reading view | 376: the drawer as a layer | Text; the order of `Esc` is checked by the second on both pages |
+| `scripts/visual-compare/run.mjs`, `plan.ts` | Not edited (Phase 72, Task 339, adds a scene's data) | 368: a scene can set the page's clock | No. Text with 339 |
+| `src/lib/menus/item-menu.ts`, `src/components/grid/item-menu.tsx`, `copy/menu.ts` | 342 (the archive's owner), 346 (the rows of an archived project) | 372: the three shorter menus | Text. 76 has no Archive row and calls no archive |
+| `src/hooks/use-move-to-trash.ts` | 342: no toast for another cell; an archived project can go to Trash | 372 calls it for a card of the Calendar | **Leans on it.** An Undo from the Calendar says what 342 settles; right in either order |
+| **The suggestion to archive** | 344: one listener for every completion, mounted beside the toasts | 368: the circles of a task and of a step; 372: their menu rows | **Leans on it.** They go through the store's own writes, so it comes here by itself. 73 first: 368 checks it on the Calendar. 76 first: 344 checks it on the new cards, besides today's check |
+| `src/components/launcher/launcher-row.tsx`, `launcher-results.ts`, `use-launcher-page.ts` | 359: where a new item goes, on a reading view | 366: the right end of a task's and a step's row | Text; other functions |
+| `src/hooks/use-open-item.ts`, `src/lib/open-item.ts` | 343, 359: an archived project, an idea | 372: a project opens in the left list, not through these; a toast's 열기 stays theirs | No |
+| `create-dialogs.tsx`, `use-create-item.ts`, `item-form.ts` | 359: read whether a Grid is there | 373 opens the window with a day, by the request as it is | No. Text at most |
+| `src/components/layout/sidebar-rail.tsx` | 359: the current place | Not edited | No |
+| A project archived or brought back while the left list is in it | 342, 343 | 370: the list goes up to the nearest place that is there | No: it follows the live data |
+| `parts.css`, `globals.css`, `src/app/dev/parts/*`, `maps/grid.json`, `ko-copy.tsv`, `copy-table.test.ts` | 342 to 349 | 366 to 376, 378 | Text, in many places |
+| The sizes beside the rail | 348: the reading area | 376: the Calendar's area | No: both read `--sidebar-width` |
+| The user | Seven judgments | Thirteen judgments | One pair of eyes: side by side, each waits for the other |
+
+**Phase 74 (the Trash) and both:** it waits for 73, so it can stand beside 75 or 76 only if the user lets two app phases run.
+
+| File or behaviour | Phase 74 | Phases 75 and 76 | Does one change what the other leans on |
+|---|---|---|---|
+| The row card's frame | 352: the rows of its list take it when it is there | 368 builds it | **Yes,** in one direction: side by side, 352 draws a frame of its own, and a deferred row names it for the phase that closes second |
+| The found word, the chip with its balloon | 354, 358 use them | 366, 371 use or build them | No: 73 or 76 has built them before |
+| `use-move-to-trash.ts`, `copy/feedback.ts`, `parts.css`, `maps/grid.json`, `ko-copy.tsv` | 351 to 357 | 365, 366 to 376 | Text |
+| `toast.tsx`, a toast that knows its items | 351: one with a button closes when its item is deleted for good | 365: the toast of a cleared date | **Leans on it.** 75 first: 351 covers `use-calendar-actions.ts` too. 74 first: 365 names its item. Side by side, the second to merge does it |
+| Everything else of 75 | — | — | No |
+
+### Before Phase 75 starts: matched again
+
+A step of `/run-phase 75`, before the first task; what it changes in this plan is shown to the user and committed first. The plan was written on 2027-01-01 with Tasks 323 to 327 and 332 of Phase 70 done and 333, 328 and 329 open.
+
+- **Git:** Phase 70 and this plan are both on `main`, and no other app phase is open unless the user has decided it.
+- **The one drag hook.** What Tasks 328 and 332 left in `use-dnd.ts`, `grid-dnd.ts`, `drop-answer.ts` and `drag-announcements.ts`; that a Favorite's drag has a context of its own, so that no day can take it; that `isDragActive()` still knows the Calendar's drag.
+- **The Calendar's page:** `src/app/calendar/layout.tsx` after Tasks 324 and 326, and its six tests (`src/app/calendar/*.test.tsx`).
+- **The store's `rule`** (Task 323, `snapshot-store.ts`): its name and what `send` is given; Task 362 stands on it. `PlaceOption` of Phase 71 is beside it on `main`.
+- **The Calendar's mark** reads `use-global-urgency.ts` (Task 325), which Task 361 changes.
+- **Numbers:** every file that the tasks name still exists; the rows of `Issues_Deferred.md` for these phases are those in PROMOTION_MAP §6, "Bundle 7", and what 70 added.
+- **If Phase 73 has closed before:** the tables above, read again as facts.
+
+## Phase 75 — The Calendar's rules
+
+App lane, branch `phase-75/calendar-rules`, after Phase 70. On today's screens: no press changes a day it was not meant for; the left list, the days and the sidebar's mark hold what they should, in their order; a drop gives the day and asks what it has to; a step's date and its place are one save, in the task
+window too; a cleared date can be put back. No new look, no scene, no migration.
+
+In the examples 사이트 개편 is a project on Home, 홈페이지 문구 쓰기 a task in it with the steps 후기 3개 고르기 and 문구 교정하기.
+
+**Task order:** 360 → 361 → 362 → 377 → 363 → 364 → 365. 360 first (user, 2026-12-26). By what they lean on, 361 and 362 stand alone, 377 leans on 362, 363 on 360, 364 on 377 and 363, 365 on 363 and 377. Seven tasks, no user visual judgment. (377 was a part of 362, too large for one session: flow review, 2027-01-01.)
+Between 363 and 364 a task without a date, dropped on the day its project is due at a time, is refused as later ones are today; 364 makes it a question.
+
+The create window with a day is no task here: it takes one since Phase 65 (`CreateDialogRequest.due`, tested), and what opens it with a day is a look (Task 373).
+
+### Shared rules for every Phase 75 task
+
+- **Gates:** the CLAUDE.md gate without `pnpm test:db` and `pnpm check:edge` on every task; the close runs both once, after merging `main`, holding the hold file when a DB-lane phase is open.
+- **Database:** no task edits `supabase/`. A task that finds it needs SQL stops and reports to the user.
+- **Today's look stays:** what a rule needs on screen is an existing part (the deadline question, the pulling window, the toast). Today's English words on the Calendar stay until Phase 76; windows and toasts speak the device's language.
+- **Needs of the user:** nothing in any task; all words are settled (user, 2027-01-01). The user sees the result at acceptance.
+- **Tests first for a rule that protects a date:** each such test is proven once by taking out the line it protects.
+- **Production:** no migration, so the merge is the deploy. After it, a short check signed in: a test task without a date dropped on a day (all day), on a day past its project's deadline (the question, 취소), a date cleared and brought back, a step dated in the task window; the test items sent to Trash; no console error.
+
+### Task 360: [ ] No press on a narrow month changes a day that it was not meant for
+
+**Files and actions:**
+- `month-grid.tsx` and a new test: what a day draws stays inside it at every width. Of the up to four tiles and dots as many show as fit, and "+N" counts the others, by a pure function with tests (`src/lib/utils/month-fit.ts`) from the cell's measured width; nothing reaches into the next day, Sunday's count included.
+- `src/lib/calendar-dnd.ts`, `node-pool.tsx`, `items-pool.tsx`, `day-column.tsx`, `month-grid.tsx`, `compact-bit-item.tsx` and tests: each place an item can be dragged from has a prefix of its own (`placed:`, `pool:`, `node-pool:`), its real id only in `data`; `isDraggedFromDay()` stays the one judgement. Until now one item in both pools has one id twice.
+
+**Dependencies:** this phase's lifecycle gate and "Before Phase 75 starts".
+
+**Authority:** SPEC Calendar (A month; Dragging, An item can be on screen several times); PLANNING_STANDARD §6; Phase 67 mi-3, mi-6, mi-8.
+
+**Visual reference:** none; today's tiles, fewer of them where they do not fit.
+
+**Observable acceptance:** at 1024 wide a day with six items shows what fits and the right "+N", and a tile pressed at its right edge, dragged 12px away and back and let go where it was pressed writes nothing; the same task dragged from either pool lands on the day under the pointer.
+
+**Verification:** gate; tests of the fit for 0 to 12 items at every width from 60 to 300px; of the ids, with one item in both pools and on a day; of a card lifted and let go inside its own list, in the other one, on its day, over the edge of two days; the agent's isolated-browser checks at 1024, 1152, 1280, 1370 and 1920 wide, by mouse and touch emulation: every tile of a full day pressed at each of its four edges, dragged 12px away
+(a drag starts after 8) and back to the point of the press, and let go there, by touch after the hold, with the number of writes counted (none); the same run once on the code before the fix, where it has to write; each item dragged to the day left and right of it.
+
+**Commit message:** `fix(calendar): what a day of the month draws stays inside it, and each card is dragged as its own`.
+
+### Task 361: [ ] What the Calendar holds, and in which order
+
+**Files and actions:**
+- `src/lib/utils/calendar-items.ts` (new, pure, with tests): the items of a day in SPEC's order; the whole weeks of a month and of a week from Sunday; the month or months a week lies in; which week or month is looked at after a change of the view.
+- `src/lib/utils/calendar-list.ts` (new, pure, with tests), by SCHEMA Key Queries, Left list: Past, the projects of a place, the tasks, the finished ones, a task's open steps, the search.
+- `use-calendar-data.ts` and tests: reads through both; no Scratch with its steps and no built-in Node anywhere; one read for the page in place of one for each pool; the lists are made again only when their data, the day or a deadline's moment changes (`use-now.ts`). `use-global-urgency.ts` and tests: no Scratch counts.
+- `calendar-store.ts`, `month-grid.tsx`, `weekly/page.tsx`: weeks from Sunday, from one place. `node-pool.tsx`, `items-pool.tsx`: today's pools draw the new order, without the built-in Nodes and ideas; the group 마감지남, the finished apart and the folded steps have no reader until Phase 76, so until then the Items pool begins with the tasks of Past, then Tasks, each with its open steps after it, and ends with the finished. `calendar/layout.tsx`: the one read, since the pools live there and the days in the pages.
+
+**Dependencies:** this phase's lifecycle gate (after 360 by order alone).
+
+**Authority:** SCHEMA Key Queries (All calendar items, Left list, Deadline urgency, Global urgency, Text search); SPEC Calendar (A week, A month, The head, The left list); CLAUDE.md Rules 2, 4 and 7; Phase 64 mi-4.
+
+**Visual reference:** none.
+
+**Observable acceptance:** the week begins on Sunday in both views; the Items pool begins with the task due first, whatever its priority, and holds no idea; an idea with a date of today is on no day and the sidebar's mark does not count it.
+
+**Verification:** gate; tests over trees of three levels: an idea with a date and dated steps, built-in Nodes, finished, archived and trashed items, a project past its deadline with everything done; equal deadlines, all day and timed on one day, a timed one passing while the page is open; undated tasks over several projects; a week over two months, over a new year, over a change of the clock; February of four weeks, a month of six; midnight; the change of the view both ways; the
+search by the rule of `text-match.ts`, a step found under its task, one title found twice; a task of Past once in today's pool; a loop of parents; the seed's 206 tasks and 85 steps, and an account of the largest size, with the time of each function in the ledger; that a change elsewhere in the account does not make the lists again; the agent's isolated-browser check of both views and the sidebar's mark, before and after.
+
+**Commit message:** `feat(calendar): weeks from Sunday, a list by date, and no ideas among the tasks`.
+
+### Task 362: [ ] The store places a step as its request goes out
+
+**Files and actions:**
+- `supabase-store.ts`, `datastore.ts` and tests: `updateChunk()` is given the rule of the place and not a finished neighbour: what shows and what is sent are computed from the rows below the entry (the `rule` of Task 323), so the neighbour is chosen as the request goes out, after every earlier write of the task's steps that the view knows. The server's argument is the one of Phase 71. The finished neighbour `{ after }` stays accepted beside the rule, and `orderAfter()` and `stepOrder()` stay exported: two suites in `supabase/tests/` use the first two, which this lane does not edit, and the queue uses the third until Task 377.
+- `src/lib/utils/step-place.ts` and tests: for one step its neighbour, or that no row moves, from the list with its new date and with those that still wait counted as undated.
+- `use-chunk-actions.ts` passes the option on. Nothing calls it with a place until Task 377.
+
+**Dependencies:** this phase's lifecycle gate.
+
+**Authority:** SCHEMA Hook 3, A step's place with its date; SPEC Bit Detail Popup (A step's place), Write feel (Unknown outcome, waiting writes); PLANNING_STANDARD §6 (Snapshot discipline); Phase 71 mi-1 (the neighbour; two places; a late answer; an unknown outcome).
+
+**Visual reference:** none; nothing calls it yet.
+
+**Observable acceptance:** none on screen. From a test on the real store: of 25일, 27일 and 31일 the third, given 26일, shows second at once, and the request names the first.
+
+**Verification:** gate; tests proven once: a step whose delete is on its way is never the neighbour, also when the delete is refused or unknown; two places on their way with the first refused, answered late and unknown, and the order that the test's server then holds; a neighbour deleted in another tab; the unknown outcome kept, not kept and unsettled; a call given up unsent after twice the time limit; an answer after another tab turned the task into a project; a date that extends its
+task; a list with gaps and with equal numbers; every call without a place as before.
+
+**Commit message:** `feat(steps): a step's neighbour is chosen as its date is sent`.
+
+### Task 377: [ ] A step's date and its place in one save
+
+**Files and actions:**
+- `src/lib/step-queue.ts` and tests: a date waits with its place; the holds stay as they are; `track()` covers a call with a place, so that a new step gets its number (`placeAfter()`) only once that call has settled; a move by hand lets the date go without a place. **The queue sends without a window:** its reader and its write come from whoever gives it a date, and a window adds only what it shows and holds (today nothing is sent for a task whose window was never open). **One choice waits for each
+  step:** a newer date, or a clear, takes its place. Whoever gives a date says whether it takes a place. `forget()`, and the order sent after a date, go.
+- `use-step-dates.ts`, `chunk-pool.tsx`, `waiting-due.ts` and tests: the chosen date shows while it waits; closing the window in any way sends it; one that moves its task's deadline carries the place too.
+- `create-refusal.ts`, `copy/feedback.ts`, `copy-table.test.ts`: `reportStepOrderFailure()` and 알림-23 go with their only caller.
+- `PLANNING_STANDARD.md` §6: the second exception to "one action, one call" ends; `Issues_Deferred.md`: Phase 71 mi-1.
+
+**Dependencies:** Task 362.
+
+**Authority:** SPEC Bit Detail Popup (A step's place, From Phase 75), Write feel; SCHEMA Hook 3; PLANNING_STANDARD §6 (one action, one call); every note of Phase 71 mi-1 (`Issues_Phase_71.md`).
+
+**Visual reference:** none; the row slides and is marked as today.
+
+**Observable acceptance:** with the steps 25일, 27일 and 31일 the third, given 26일, stands second at once, and one request goes; with the small window of its time open the row stays until it closes, and then the date, the time and the place are saved together; the window closed by `Esc` meanwhile saves them too.
+
+**Verification:** gate; each note of mi-1 that Task 362 does not hold as a test on the real store and queue, proven once: three steps that waited together (days 1, 3, 5; the third 2, then the second 2: `a b c`); a step moved by hand while the date waits, and while it is on its way; a new step beside a place in a list with gaps (0, 4, 9), the place refused too; a step being deleted here while another is dated. A date given while no window of the task was ever open, with it closed and with it open; a
+newer date and a clear while one waits. Each hold (the two small windows, the question, a drag, a title being typed, a press) opened before and during; a date that moves no row sent at once, and without a place, since a place also closes gaps; the window closed by `×`, `Esc`, a press outside, Back and a task trashed elsewhere; offline; the account left; one request for each date that is sent, counted; the agent's isolated-browser checks of the acceptance by pointer, key and touch, at 1920×960 and 1024×640, the order read from local Supabase afterwards, also with two places on their way and the first refused by an injected answer; the task
+window's dates, deletes, new steps and reorder before and after.
+
+**Commit message:** `feat(steps): a step's date and its place are saved together`.
+
+### Task 363: [ ] A drop on the Calendar, judged apart
+
+**Files and actions:**
+- `src/lib/utils/calendar-drop.ts` (new, pure, with tests): what a drop comes to, from the item, the day or the left list, and the live rows, by every row of SPEC's table "What a drop does": nothing; a day with or without the item's time; the question about the parent; the pulling window; both; refused; cleared.
+- `src/hooks/use-calendar-drop.ts` (new, with tests): the one owner of a drop on the Calendar, by pointer and later by key. The Calendar's part leaves `use-dnd.ts` with its `ConflictState`; what stays there is the Grid's. `calendar/layout.tsx` has a drag context of its own hook.
+- **All day** for a task and a step without a time; what had a time keeps it, also over a change of the clock. A step that was cleared and has `time_all_day` left is all day.
+- **Refused:** a step later than its task's deadline and than its project's too (`judgeStep()`, as the task window and the server judge) writes nothing and 알림-42 says why, in `copy/feedback.ts` and the copy table. Until Task 364 a drop that has to ask does what it does today.
+
+**Dependencies:** Task 360.
+
+**Authority:** SPEC Calendar (What a drop does, Dragging), Toasts (Use 2); SCHEMA Hook 2; CLAUDE.md Rules 2 and 6; Phase 67 mi-1.
+
+**Visual reference:** none.
+
+**Observable acceptance:** 접근성 점검 without a date, dropped on Friday, stands there without a time; a task at 15:00 keeps 15:00 on its new day; a step dropped past its task's deadline and 사이트 개편's too goes back and the toast says why.
+
+**Verification:** gate; tests of the pure function for each kind × with a time, all day, without a date × earlier, the same day, later × fits, later than the parent, than the one above it, with later items inside and without × from a day and from a list; a parent without a deadline; a step past its project's deadline whose task has none, or one that is later itself; a task without a date on the very day its project is due at a time (all day ends later, so it has to ask); a day of 23 and of 25 hours; of the hook: one request or none for each, an item that another tab trashed, finished, moved or dated during the drag, an account left; the Calendar cases of
+`use-dnd.writes.test.ts` and `calendar-drop-target.test.tsx` kept, moved to the new owner; the Grid's drags unchanged (its suites untouched); a Favorite let go on a day; the agent's isolated-browser checks with `scripts/dev-fixtures/drag.js` in both views, mouse and touch.
+
+**Commit message:** `feat(calendar): a drop gives the day itself, and says why it cannot`.
+
+### Task 364: [ ] What a drop asks
+
+**Files and actions:**
+- `use-calendar-drop.ts`, `calendar/layout.tsx` and tests: the deadline question (`deadline-question.tsx`) for a task and, in its words, for a step; the pulling window (`pull-window.tsx`, `listPull()`, `pullOf()`); first the one, then the other; the answer as one call (`extendParent`, `pull`, a step's place) after `readAccountAgain()` where a parent moves.
+- A step's drop goes through `stepQueue()` of its task, whether its window is open, closed or was never opened (Task 377), so that it waits for what the window waits for. While it waits it shows on its new day.
+- `deadline-conflict-modal.tsx` goes, and `handleConflictUpdateParent` and `handleConflictKeepChild` with it.
+- The question closes with the press, keeps its words while it fades, and is not answered by a key or a second press that was meant for the drop.
+- `state-switch.ts`: the refusal `deadline_exceeds_parent` can be forced for a task and a step. `Issues_Deferred.md`: Phase 57 mi-9, Phase 60 mi-24, Phase 67 mi-1 and its part of mi-20, Phase 68 Task 315 mi-2.
+
+**Dependencies:** Tasks 377 and 363.
+
+**Authority:** SPEC Calendar (What a drop does), Create and edit windows (A deadline later than the parent's; Editing), The pulling window; SCHEMA Hook 2, scenarios 1 to 3; DECISION "Visual stage bundle 5" and "bundle 7"; PLANNING_STANDARD §6 (one action, one call).
+
+**Visual reference:** none new: the windows as Phases 65 and 68 built them, over the Calendar.
+
+**Observable acceptance:** 접근성 점검, dropped after 사이트 개편's deadline, asks; 취소 leaves it on its day, 함께 조정 moves both in one save; 홈페이지 문구 쓰기, dropped before 문구 교정하기's day, opens the pulling window; 후기 3개 고르기, dropped on a later day than its brother and answered with 함께 조정 when that is past its task's deadline, stands under it when the task is opened.
+
+**Verification:** gate; tests of each answer for a task, a project and a step, by pointer and by key; both questions one after another, each given up; the parent's deadline moved in another tab before the answer, during the read and before the server's answer; the item moved, finished, trashed or dated meanwhile; the read that fails; refused, unknown (kept, not kept, unsettled), offline; one request for one answer; a second drop while the first is on its way; a step's drop with its task's window never opened, closed and open; two steps of one task dropped one after the other on a slow answer, each on its new day meanwhile; a drop with its
+task's window open and a small window in it, and with a delete of its neighbour on its way; the last words while the question fades; the launcher, Back and a toast's 열기 with a question open; the agent's isolated-browser checks of the acceptance in both views, by mouse, touch and key, at 1920×960 and 1024×640, in Korean and English, with injected refusals; what the server holds afterwards; the three other places of both windows before and after.
+
+**Commit message:** `feat(calendar): a drop asks about the parent's deadline and about what is later inside`.
+
+### Task 365: [ ] A cleared date can be put back
+
+**Files and actions:**
+- `use-calendar-actions.ts` and tests, the one owner of clearing, for the `×` and the bin of today's cards and a drop on the left list, later for the menu: the write, the toast once the server has confirmed it, 되돌리기, and every outcome. Plain functions behind the hook, as `use-move-to-trash.ts`, so that Undo works from any page.
+- 되돌리기 writes the day and whether it was all day, without a pull, an extension or a place, only while the item still has no date: it reads the account again first (`readAccountAgain()`), since another device may have given one. A step's clear and its Undo go through `stepQueue()` too, so that no older date comes after them; 되돌리기 sends nothing while a date of the step waits, takes no place, and is judged again as it goes out. Refused with `deadline_exceeds_parent` it has its reason, without 재시도; another failure has 재시도.
+- `use-calendar-drop.ts` calls it. `copy/feedback.ts`, `ko-copy.tsv`, `copy-table.test.ts`: 알림-36 to 알림-41 with their 영문 확정.
+
+**Dependencies:** Tasks 363 and 377.
+
+**Authority:** SPEC Calendar (Clearing a date), Toasts (Use 5, Timing, Bursts), Write feel; DECISION "Visual stage bundle 7" (user, 2026-12-31 and 2027-01-01); PLANNING_STANDARD §6 (Feedback rules, a late answer).
+
+**Visual reference:** none; the toast with Undo of Phase 60.
+
+**Observable acceptance:** 접근성 점검 dragged onto the left list loses its day and '접근성 점검'의 마감을 지웠어요 shows with 되돌리기, which brings back Friday 15:00; for a task due later than its project it says 프로젝트 마감보다 늦어 … and the task stays without a date.
+
+**Verification:** gate; tests for a project, a task and a step, timed and all day, by each way: answered, refused, unknown (kept, not kept, unsettled), offline, an account left; the Undo with each of these, refused by the project and by the task, twice, from another page, after the item was dated here and in another tab that this one has not read, moved, finished, trashed, archived or renamed meanwhile; a step's clear while an earlier date of it waits, and its 되돌리기 while a newer one waits in the open task window; after its parent's deadline moved; that what is later inside is not asked about; a step's order unchanged by both; two items cleared in a row;
+both languages with the particles; the agent's isolated-browser checks of the acceptance by mouse, touch and key, with injected outcomes; the toasts of a trash, a create and a Favorite before and after.
+
+**Commit message:** `feat(calendar): clearing a date is told and can be undone`.
+
+## Phase 76 — The Calendar's screens
+
+App lane, branch `phase-76/calendar`, after Phase 75. The week, the month, the left list, dragging, the keys and the narrow window as the board and the proposals draw them, in the device's language, and the balloon of a chip in the launcher and the task window. 30 scenes (PROMOTION_MAP §5: `calendar/*`), 25 of them
+compared. No migration.
+
+**Task order:** 366 → 367 → 368 → 369 → 370 → 371 → 372 → 373 → 374 → 375 → 376 → 378, each waiting for the one before (366 and 367 do not lean on each other). Twelve tasks (378 was a part of 376, too large for one session: flow review, 2027-01-01), thirteen user visual judgments planned (368 and 370: 2, the others: 1 each), 29 comparisons (367: 1, 368: 3, 369: 2, 370: 7, 371: 3, 372: 3, 373: 4, 374: 2, 376: 4; 378 repeats them all). Until the
+last task new parts stand beside today's.
+
+**Before it starts:** `/run-phase 76` reads the tasks again beside what Phase 75 left (`calendar-items.ts`, `calendar-list.ts`, `use-calendar-drop.ts`, `use-calendar-actions.ts`), and, **if Phase 73 has closed before**, the chip's balloon, `item-place.ts`, `find-text.ts` and the found word, which Tasks 366 and 371 then use, and its suggestion, which Task 368 checks here.
+
+### Shared rules for every Phase 76 task
+
+- **Gates, database:** as Phase 75.
+- **Look, copy:** as Phase 67's shared rules ([archive](execution-plan/archive/phase-67.md)). A row that a task moves gets its 영문 확정 in the same commit. The words for assistive technology that the table has empty are proposed by the task and settled at its stage.
+- **No rule is judged again on a screen:** what is there and in which order comes from Task 361's functions, what a drop does from `use-calendar-drop.ts`, a cleared date from `use-calendar-actions.ts`, the level of a deadline from `urgency.ts`.
+- **Reused, not built again:** the chip, the tooltip and menu parts, `use-menu-key.ts`, the roving focus (`grid-roving.ts` as the pattern), the sensors (`dnd-sensors.ts`), the strip of keys, the cue, the segmented choice, `format-date.ts`, `use-now.ts`, `use-move-to-trash.ts`, the completion writes of a card.
+- **Container queries** on the Calendar's own area from the first task on (PLANNING_STANDARD §5.4, Widths); every task is looked at from 1024 to 1920, and Task 376 sets the steps.
+- **The comparison map:** the board's day is 26 November; a step of the map names a day by its distance from today (Phase 67, Task 309), and the clock of the present time is set by the tool (from Task 368). The items that the board puts elsewhere than the seed are data differences.
+- **Hidden themes:** the old `--calendar-*` values and the tests that pin today's look go with the part they belong to (PROMOTION_MAP §1).
+- **Kept differences**, known before the first comparison: the older rail; no chip, no 마감지남 and no arrow on the board's list; the older step; D-DAY on what has passed today by its time, where the app says 마감지남; the names and dates of the seed.
+- **Production:** no migration, so the merge is the deploy. After it, a short check signed in: a test task dragged from the list to a day, moved, opened, finished, cleared and undone, in the week and the month; a step unfolded and dragged; the search; the launcher's chips; the test items sent to Trash; no console error.
+
+### Task 366: [ ] The balloon of a chip
+
+**Files and actions:**
+- `src/components/shared/project-chip.tsx`, the tooltip part, `src/lib/utils/item-place.ts` (the path as names and Nodes) and tests: SPEC "The balloon of a chip", its sides and its place at an edge; one on the page at a time; none by touch. If Phase 73 came first all three are there.
+- `parent-line.tsx`: the whole path in place of the cut name. `launcher-row.tsx`, `launcher-results.ts`, `use-search.ts`: the chip at the right end of a task's and a step's row, in 최근 too; the balloon follows the selected row.
+- `parts.css`, specimens, the notes of the launcher's scenes in `maps/grid.json`.
+
+**Dependencies:** this phase's lifecycle gate. **Needs of the user:** one look.
+
+**Authority:** SPEC Calendar (The balloon of a chip), Launcher (Rows), Bit Detail Popup (Head); DECISION "Visual stage bundle 7"; CLAUDE.md Rule 8.
+
+**Visual reference:** by eye: proposals `#/options/b7-chip/launcher/tip`, `launcher-key/tip`. Copy: none · Tokens: DESIGN_TOKENS "Parts (Phase 76)" · Behavior: SPEC.
+
+**Observable acceptance:** 장소 typed in the launcher shows two tasks' chips 장소, and `↓` shows 홈 › 팀 워크숍 › 장소 and then 홈 › 캠핑 › 장소; a step's balloon ends in its task; in the task window the chip 사이트 개편 says 홈 › 사이트 개편.
+
+**Verification:** gate; tests of the path for Home, three levels, a step, a loop, a renamed and a moved project; of pointer, key and touch; of two things hovered and focused at once; a path longer than the window; the launcher's rows with a long title and a long name; the comparison tool once more on the launcher's `find` and `typing` (the path replaced: a kept difference) and `task/open`; the agent's isolated-browser checks at every edge of the window; forced-colours mode; reduced motion; Korean and English; the user's stage judgment.
+
+**Commit message:** `feat(chip): a task's project says its whole path`.
+
+### Task 367: [ ] The Calendar's head and its keys
+
+**Files and actions:**
+- `calendar-view-header.tsx` and its two pages: title, views, buttons, balloons with keys; `use-calendar-keys.ts` (new, with tests): `T`, `←`, `→`, `W`, `M`, and `/`, which goes to the Items pool's search until Task 370 brings the one search; `calendar-store.ts`: the one time that both views look at, by Task 361's functions; the tab's title.
+- `src/lib/copy/calendar.ts` (new), `ko-copy.tsv`, `copy-table.test.ts`: 캘린더-41 to 43, 62, 63, 67 to 70, 74, 75, 날짜-29; `parts.css`; `maps/grid.json`: the scene.
+
+**Dependencies:** this phase's lifecycle gate. **Needs of the user:** one look.
+
+**Authority:** SPEC Calendar (The head), Copy and Localization; Korean-first DECISION (user, 2026-12-06); ISSUE-21-03.
+
+**Visual reference:** `grid-final-board@d32fc5f` — `#/calendar/default/key-tip` at 1920×960 = 1 comparison; by eye: proposal `#/options/b7-week/a`.
+Copy: as above · Tokens: as Task 366 · Behavior: SPEC Calendar.
+
+**Observable acceptance:** the title says 2026년 11월, a week on 2026년 11월 – 12월; the pointer on ‹ shows 이전 주 ←; `M` shows the month that was looked at in the week, `W` the same week again, `T` today; in the search field `t` is a letter.
+
+**Verification:** gate; tests of every key with the focus in a field, on a card, on the rail, with a menu, a window, the launcher and a toast open, during a drag, with a modifier, held, in Hangul layout (by `code`); of the title over months and years in both languages; of the time kept over both views, a reload, midnight; the comparison tool on the one; the agent's isolated-browser checks by pointer, key and touch from 1024 to 1920; forced-colours mode; Back between the views on the production build; the user's stage judgment.
+
+**Commit message:** `feat(calendar): one head for both views, with keys`.
+
+### Task 368: [ ] The cards and the week
+
+**Files and actions:**
+- `src/components/calendar/row-card.tsx` (new, with specimens for every state): a project, a task with its chip, a step under its task's pale circle and name with its line and small circle; the circles finish and reopen through the writes of the Grid's card; the second line for the mark.
+- `day-column.tsx`, `weekly/page.tsx`: seven days from Sunday, today's width, frame and circle, a pressed day, equal widths without today, the box 종일, the times, the line of the present time, the empty day, the cue; today's marks move at midnight. `compact-bit-item.tsx` and today's two forms of a card go as soon as the month and the list no longer read them.
+- `copy/calendar.ts`, `ko-copy.tsv`: 캘린더-2, 29 to 35, 40, 66 and the names of the two circles; `parts.css`, `globals.css`; `maps/grid.json`: the 3 scenes. `scripts/visual-compare/run.mjs`, `plan.ts` and tests: a scene can set the page's clock, for the line of the present time.
+
+**Stages:** two: the cards, with the step and the chip (in the week and as specimens), then the days.
+
+**Dependencies:** Tasks 366 and 367. **Needs of the user:** two looks and the words for assistive technology.
+
+**Authority:** SPEC Calendar (A week, The cards); SCHEMA Key Queries (All calendar items, Deadline urgency); DECISION "Visual stage bundle 7", R15; Korean-first DECISION "Calendar design two"; Phase 57 mi-4, Phase 64 mi-3, Phase 67 mi-4.
+
+**Visual reference:** `grid-final-board@d32fc5f` — `#/calendar/default/week`, `placed`, `day-crowded` at 1920×960 = 3 comparisons. By eye: proposals `#/options/b7-soft/c`, `b7-mark/b`, `b7-week/a`, `c`, `b7-chip/week/tip`.
+Copy: as above · Tokens: as Task 366 · Behavior: SPEC Calendar.
+
+**Observable acceptance:** today is the wide day; 홈페이지 문구 쓰기's step 후기 3개 고르기 stands under 오전 10시 with a small circle below its task's pale one, and pressing the small one finishes the step and not the task; 현재 오후 2:15 stands before 오후 3시; a press on Friday's head makes it wide; the next week has seven equal days.
+
+**Verification:** gate; before the items are read no 여기로 끌어 오세요 and no count; tests of a day with nothing, only all day, only timed, both, 1, 20 and 60 items; of the line before, between and after, and on a day without a time; of midnight and a deadline that passes; of each circle: pressed, held, by key, refused, unknown, offline, the last step that finishes its task, a task with open steps finished and reopened; that the pale circle is no button; of a finished item, a project with everything done; the mark's second line by width; the comparison
+tool on the 3; the agent's isolated-browser checks of each observable line from 1024 to 1920 and at 1024×640; a check that finishes a project's last task (with Phase 73 on `main`: its suggestion, once); a light blue block once seen in the week, looked for (Phase 67 ledger); long titles, English ones too; forced-colours mode; reduced motion; touch; Korean and English; contrast of the finished; the user's two stage judgments.
+
+**Commit message:** `feat(calendar): the week, with tasks and steps that cannot be taken for one another`.
+
+### Task 369: [ ] The month and the list of a day
+
+**Files and actions:**
+- `month-grid.tsx` rebuilt on the one-line form of the row card (how many fit by the cell's height, in place of Task 360's width), the neighbours' days, "+n"; `date-cell-popover.tsx` as the list of a day, built with the week's day; what opens there opens over the Calendar.
+- `copy/calendar.ts`, `ko-copy.tsv`: 캘린더-21, 37, 날짜-30; `parts.css`; `maps/grid.json`: the 2 scenes. `Issues_Deferred.md`: Phase 14 popup `focus-visible`, Phase 57 mi-4, Phase 67 mi-5.
+
+**Dependencies:** Task 368. **Needs of the user:** one look.
+
+**Authority:** SPEC Calendar (A month); Korean-first DECISION "Calendar design two" (Month view: A); Phase 67 mi-3.
+
+**Visual reference:** `grid-final-board@d32fc5f` — `#/calendar/default/month`, `month-more` at 1920×960 = 2 comparisons. By eye: proposals `#/options/b7-chip/month/tip`, `more/tip`, `b7-mark/b/month`.
+Copy: as above · Tokens: as Task 366 · Behavior: SPEC Calendar.
+
+**Observable acceptance:** 26일 shows 전체 시간표 짜기, 팀 게임 and 오전 10시 후기 3개 고르기, the step with its short line, and +1, which opens the day's list beside it with 종일; the pointer on a line shows its path; `Esc` closes the list and +1 has the focus; 12월 1일 is paler and shows its items.
+
+**Verification:** gate; tests of how many show at each height and for 0 to 30 items; of months of four, five and six weeks; of the list's place at every cell of the grid's edge; its items renamed, moved, finished and trashed in another tab, the last one gone; Task 360's check of short drags at the edges repeated on the new cells (no write); midnight while the month is open; before the items are read no count and no empty day; the comparison tool on the 2; the agent's isolated-browser checks from 1024 to 1920 and at 1024×640 with six weeks; `Esc`, `×`, a press outside, `Cmd+K` and Back with the
+list open; forced-colours mode; touch; Korean and English; the user's stage judgment.
+
+**Commit message:** `feat(calendar): the month with names, and a day's list`.
+
+### Task 370: [ ] The left list
+
+**Files and actions:**
+- `src/components/calendar/left-list/` (new) in place of `node-pool.tsx` and `items-pool.tsx`: the search field (its results with Task 371), the pills, 마감지남, 프로젝트 opened in place, 할 일 with 완료 보기, each group scrolling by itself, closed and opened; its place when a project it is in goes away; its focus.
+- `calendar-store.ts`: where the list is; the two device preferences, one that cannot be read or written lasts as long as the page. The pills and heads speak to assistive technology. Rows drag as today until Task 374.
+- `copy/calendar.ts`, `ko-copy.tsv`: 캘린더-1, 25, 27, 28, 38, 65, 73, 78; `parts.css`; `maps/grid.json`: the 7 scenes. `Issues_Deferred.md`: Phase 64 mi-4.
+
+**Stages:** two: `closed`, `done-shown`, `list-in` with 마감지남; then the four of the focus.
+
+**Dependencies:** Task 369. **Needs of the user:** two looks and the words for assistive technology.
+
+**Authority:** SPEC Calendar (The left list; Keys, focus and a narrow window); SCHEMA Key Queries (Left list); CLAUDE.md Rule 1; mockup DECISION "Calendar Pool" (v3).
+
+**Visual reference:** `grid-final-board@d32fc5f` — `#/calendar/default/closed`, `done-shown`, `list-in`, `focus-search`, `focus-pill`, `focus-project`, `focus-task` at 1920×960 = 7 comparisons. By eye: proposal `#/options/b7-late/b`.
+Copy: as above · Tokens: as Task 366 · Behavior: SPEC Calendar.
+
+**Observable acceptance:** a new guest sees 마감지남 4 with the red "!" over the projects; 사이트 개편 pressed opens in place with its projects and tasks, and the pill 홈 leads back; 완료 보기 shows the finished at the end and is on after a reload; closed, [왼쪽 목록] stands at the head, after a reload too.
+
+**Verification:** gate; before the items are read no group is said to be empty and no number shows; `/` with the list open and closed; the balloon at the right of a chip and of a project, by pointer and by key; tests of each group with none, one, six and 300 rows and folded; of a project gone into three levels deep, renamed, moved, trashed, archived and brought back in another tab; of a task that passes its deadline and one that is finished while the list is open; the keys of every group, at both ends, over groups that are folded or gone; a storage that fails; the comparison tool on the 7; the agent's isolated-browser checks with the seed and with an account of the largest size, the time
+to open and to scroll in the ledger (Phase 14, `toSorted()`); 1920 to 1024 wide and 1024×640; by key alone; touch; forced-colours mode; reduced motion; Korean and English; the user's two stage judgments.
+
+**Commit message:** `feat(calendar): one left list, with what is past its deadline on top`.
+
+### Task 371: [ ] The steps in the left list, and its search
+
+**Files and actions:**
+- `left-list/`: the arrow at the end of a task's title line, its steps on their line under the card (Task 368's step without its task's name); the results of the search in one list, a step's match under its task, the found letters, nothing found, the clear button. `find-text.ts` and the found word as one part (from Phase 73 if it came first): it takes `markMatches()` out of `launcher-results.ts`, and the launcher reads it from there; the launcher's found letters before and after.
+- `copy/calendar.ts`, `ko-copy.tsv`: 캘린더-16, 17, 23, 24, 76, 77; `parts.css`; `maps/grid.json`: the 3 scenes.
+
+**Dependencies:** Task 370. **Needs of the user:** one look.
+
+**Authority:** SPEC Calendar (The left list); SCHEMA Key Queries (Left list, Text search); DECISION "Visual stage bundle 7" (user, 2026-12-31 and 2027-01-01).
+
+**Visual reference:** `grid-final-board@d32fc5f` — `#/calendar/default/search-title`, `search-step`, `search-none` at 1920×960 = 3 comparisons. By eye: proposals `#/options/b7-step/b`, `b/open`, `b7-mark/b`, `b/month`, `b7-chip/search/tip`, `search-project/tip`.
+Copy: as above · Tokens: as Task 366 · Behavior: SPEC Calendar.
+
+**Observable acceptance:** the arrow of 홈페이지 문구 쓰기 shows its two open steps on a line; a task without open steps has none; 후기 typed shows 홈페이지 문구 쓰기 with 후기 3개 고르기 under it; 등대 shows 일치하는 결과가 없어요 and one press clears it.
+
+**Verification:** gate; tests of the arrow while steps are added, finished and deleted in another tab; of several tasks open at once, by key; of the search by title, step, both, finished, two projects of one name, spaces, one letter with 300 results; Hangul composition, `Esc` that clears and then leaves; a result renamed or trashed while it shows; the comparison tool on the 3; the agent's isolated-browser checks, 300 tasks typed through with the time of a key in the ledger; narrow widths of the list (320 and 240); touch;
+forced-colours mode; Korean and English; the user's stage judgment.
+
+**Commit message:** `feat(calendar): steps unfold in the left list, and one search finds all three`.
+
+### Task 372: [ ] Opening, and the shorter menus
+
+**Files and actions:**
+- `item-menu.ts`, `item-menu.tsx`, `copy/menu.ts` and tests: the three menus of SPEC's table, for a card of a day, of a day's list, of the month and a row of the left list; `…`, right-click, the menu keys, a hold; no `⌫`.
+- **Opening:** a task and a step over the Calendar in both views, the step with the focus on it; a project goes into the left list, which opens; 수정 by the one edit window, whose focus comes back to the card (the opener of Task 333).
+- **The focus** after the task window, opened by a card and by its address, after a trash, a cleared date and an Undo. `use-calendar-actions.ts` and `use-move-to-trash.ts` do the rest.
+- `ko-copy.tsv`: 캘린더-15, 72; `maps/grid.json`: the 3 scenes. `Issues_Deferred.md`: Phase 68 MI-1 (the Calendar).
+
+**Dependencies:** Task 371. **Needs of the user:** one look.
+
+**Authority:** SPEC Calendar (Opening and the menu; Keys, focus), Item menus and Grid keyboard, Move to Trash and Undo; mockup DECISION "Calendar card menu and creating from Calendar".
+
+**Visual reference:** `grid-final-board@d32fc5f` — `#/calendar/default/menu-task`, `menu-project`, `menu-step` at 1920×960 = 3 comparisons.
+Copy: as above · Tokens: as Task 366 · Behavior: SPEC Calendar.
+
+**Observable acceptance:** the menu of 접근성 점검 has 열기 · 수정 · 완료로 표시 · 마감 지우기 ─ 휴지통으로 이동, that of 후기 3개 고르기 날짜 지우기 and no 휴지통; 팀 게임 opened shows its tasks in the left list, which was closed; a task opened in the month has its window over the month, and `Esc` gives the focus back to its card; `Delete` on a card does nothing.
+
+**Verification:** gate; tests of the rows for each kind, state and place, in both languages; of each way in, with a menu at every edge and in the drawer; of each row with each outcome, and with the item gone meanwhile; of the focus after each, also when the card is now behind "+n" or in another week; the window opened by its address with its day in view, not in view and without a date; the comparison tool on the 3; the agent's isolated-browser checks by pointer, by key alone and by touch; Back on the production build; the
+menus of the Grid, of a Favorite and of the rail before and after; forced-colours mode; Korean and English; the user's stage judgment.
+
+**Commit message:** `feat(calendar): a card opens where you are, with a menu about its date`.
+
+### Task 373: [ ] A day: its `+`, its menu, its keys
+
+**Files and actions:**
+- `day-column.tsx`, `month-grid.tsx`: the pale `+`, a press on the empty part, the day's menu; the create window by `openCreateDialog()` with the day, all day, and no parent, which gives the focus back to the day. In the month a press on the cell no longer opens its list.
+- `src/hooks/use-day-focus.ts` (new, with tests): the days as one Tab stop, and into a day and out of it.
+- `copy/calendar.ts`, `ko-copy.tsv`: 캘린더-19, 20; `parts.css`; `maps/grid.json`: the 4 scenes.
+
+**Dependencies:** Task 372. **Needs of the user:** one look and the words for assistive technology.
+
+**Authority:** SPEC Calendar (Creating from a day; Keys, focus), Create and edit windows; mockup DECISION of 2026-11-15 and 2026-11-30; real-use DECISION P4.
+
+**Visual reference:** `grid-final-board@d32fc5f` — `#/calendar/default/day-hover`, `day-menu`, `day-focus`, `month-hover` at 1920×960 = 4 comparisons.
+Copy: as above · Tokens: as Task 366 · Behavior: SPEC Calendar.
+
+**Observable acceptance:** a press under Friday's items opens 새 할 일 with 11월 27일 and the focus in the parent field, whatever the left list shows; made in 사이트 개편 it stands on Friday and the toast names the project; right-click there offers 11월 27일에 할 일 추가 and 프로젝트 추가; `→` `→` `Enter` goes from Wednesday into Friday's first card, `Esc` back to the day.
+
+**Verification:** gate; tests of the press on an empty day, between two cards, on the box, the line, the cue, the head and the end of a drag; of a neighbour's day, a past day, a full day; of the window given up, created, refused and left open over a change of the week; of the arrows over weeks and months, at every edge, with items that come and go under the focus; `Enter` held; the comparison tool on the 4; the agent's isolated-browser checks by pointer, by key alone and by touch (a hold), from 1024 to 1920; what a screen reader is told of a day;
+the create window from the rail and the launcher before and after; forced-colours mode; Korean and English; the user's stage judgment.
+
+**Commit message:** `feat(calendar): a day makes a task, and the days can be walked by key`.
+
+### Task 374: [ ] Dragging
+
+**Files and actions:**
+- `calendar/layout.tsx`: a drag layer for the floating card (the Grid's as the pattern), upright, over everything; the pale origin; the tinted day; the lit list; the rail dimmed; the scrolling of a day and of a group under the pointer. Rows of steps drag too.
+- `calendar-dnd.ts`: the left list as one target. What lands where is Phase 75's. After the drop the focus is on the item.
+- `parts.css`; `maps/grid.json`: the 2 scenes with the tool's `drag` step.
+
+**Dependencies:** Task 373. **Needs of the user:** one look, with a step while it is dragged, which nothing draws.
+
+**Authority:** SPEC Calendar (Dragging and moving by key), Sidebar (While a card is dragged), Item menus (Touch); mockup DECISION (no tilt); Phase 67 mi-6, mi-8.
+
+**Visual reference:** `grid-final-board@d32fc5f` — `#/calendar/default/drag-list`, `drag-to-list` at 1920×960 = 2 comparisons.
+Copy: none · Tokens: as Task 366 · Behavior: SPEC Calendar.
+
+**Observable acceptance:** 파비콘 교체 dragged from the list floats over the days, whole, and Friday is tinted; let go it stands among Friday's all-day items, in the order of the day (SPEC, Inside a day); 접근성 점검 dragged onto the list lights it and loses its date with its toast; a row moved a little inside the list writes nothing.
+
+**Verification:** gate; tests of the targets with an item on screen three times (its day, 마감지남, its project), from each of them to a day, its own day, the list, the rail, the head, a toast and outside the window; of a day's list, which starts no drag; the comparison tool on the 2; the agent's isolated-browser checks with `scripts/dev-fixtures/drag.js` in both views, by mouse and touch emulation (a hold let go in place opens the menu), every case of Phase 75's drops once more with the writes counted; a drop on a day of the neighbouring month; `Esc`, a lost focus, a change in
+another tab and midnight during a drag; the largest account, the time from the press to the lifted card in the ledger; a Favorite's drag on the Calendar; forced-colours mode; reduced motion; the Grid's drags before and after; the user's stage judgment.
+
+**Commit message:** `feat(calendar): a dragged card floats, and the day under it lights up`.
+
+### Task 375: [ ] Moving by key
+
+**Files and actions:**
+- `use-calendar-drop.ts` with the keyboard sensor: `Space` lifts, the arrows name a day by a pure function with tests, `Space`, `Enter` and `Tab` put down, `Esc` and the ways a drag on a Grid ends; held keys dropped; the day scrolled into view; from the left list to today.
+- `drag-announcements.ts`: the words of a move over days, for a screen reader, with new rows of `ko-copy.tsv`; the strip of keys with its words.
+- `Issues_Deferred.md`: Phase 60 mi-16, Phase 67 mi-20 (the Calendar).
+
+**Dependencies:** Task 374. **Needs of the user:** one look at the strip over the days, and the spoken words.
+
+**Authority:** SPEC Calendar (By key), Item menus (Keyboard drag), Grid cards (Moving a card); real-use DECISION shared rule 2.
+
+**Visual reference:** by eye: proposal `#/options/b5-keymove`, B.
+Copy: 공통-27 and the strip's rows · Tokens: as Task 366 · Behavior: SPEC Calendar.
+
+**Observable acceptance:** `Space` `→` `Space` on 접근성 점검 moves it from Friday to Saturday and the focus is on it there; `Space` twice writes nothing; in the month `↓` moves it a week; a row of the list, lifted, stands at today; past the project's deadline the same question comes; `Esc` takes it back.
+
+**Verification:** gate; tests of the arrows at every edge of a week and of months of four to six weeks, on a neighbour's day, from the list with and without today in view, with the list closed by the drawer; every way a move ends; a held `Space` and arrow; each row of "What a drop does" once by key; the spoken words for lifted, over each day, put down, asked, refused and taken back, in both languages, with no id in them; the agent's isolated-browser checks by key alone in both views; the keys of the head and of the Grid's
+own moves before and after; forced-colours mode; reduced motion; the user's stage judgment.
+
+**Commit message:** `feat(calendar): a card can be moved to another day by key`.
+
+### Task 376: [ ] The narrow window
+
+**Files and actions:**
+- The two steps of the narrow rule by container queries; the list as a drawer with its layer (`dialog-layer.ts`, `use-escape-layers.ts`), which steps aside during a drag and is not remembered; the short head of a day; the place of the toasts (`use-toast-anchor.ts`).
+- `ko-copy.tsv`: 캘린더-71; `maps/grid.json`: 4 more.
+
+**Dependencies:** Task 375. **Needs of the user:** one look, with a step at 1024, which nothing draws.
+
+**Authority:** SPEC Calendar (Narrow), Toasts (Position); Korean-first DECISION "Chosen on the drawings" (1) and the badge of 2026-12-11; DESIGN_TOKENS "Parts (Phase 76)".
+
+**Visual reference:** `grid-final-board@d32fc5f` — `#/calendar/default/week` at `/w1512`, `/w1280`, `/w1024` and `drag-list` at `/w1280` = 4 comparisons. By eye: proposals `#/options/b7-late/b/w1024`, `b7-week/a`.
+Copy: as above · Tokens: as Task 366 · Behavior: SPEC Calendar.
+
+**Observable acceptance:** at 1512 and 1440 the list is 240px and today twice as wide; at 1280 and 1024 the list starts closed with [왼쪽 목록] and its "!", opens over the days and steps aside when a card is dragged out of it; widened again, the list is there as it was; a step at 1024 can be read and told from a task.
+
+**Verification:** gate; tests of the steps at each side of both limits by the area's width, with the rail's three widths; of the drawer by every way out, with a menu and a project gone into; of a window resized with the drawer, a menu, a drag and a question open; `/` with the drawer; a toast beside the list, closed and as a drawer; the comparison tool on the 4; the agent's isolated-browser checks of the whole Calendar at 1920, 1512, 1440, 1280 and 1024 wide and at 1024×640, in both views, with the seed and with the largest account, for overflow,
+cut words and console errors; a new guest's first visit from the rail's "!"; by key alone; touch; forced-colours mode; reduced motion; Korean and English; the user's stage judgment.
+
+**Commit message:** `feat(calendar): the Calendar in a narrow window`.
+
+### Task 378: [ ] What is left of the old Calendar goes
+
+**Files and actions:**
+- What no longer has a reader goes: the old cards and pools, `src/lib/animations/calendar.ts`, `--calendar-*` with the hidden themes' values, the English words, the tests of the old look. `month-fit.ts` of Task 360, if Task 369 left it without a reader.
+- `DESIGN_TOKENS.md`, `SPEC.md`: the sections and lines that say "until Phase 76", and the file table; `Issues_Deferred.md` and PROMOTION_MAP §6: what this phase closes.
+
+**Dependencies:** Task 376, accepted. **Needs of the user:** nothing.
+
+**Authority:** PROMOTION_MAP §1 (Hidden themes are not maintained); DESIGN_TOKENS Calendar Visual Theme Contract; PLANNING_STANDARD §5.4.
+
+**Visual reference:** the 29 comparisons of this phase once more; nothing may differ from what was accepted.
+
+**Observable acceptance:** the Calendar looks and works as accepted in Task 376.
+
+**Verification:** gate; a search of `src/` that finds no reader and no copy of what was removed; each behaviour that a removed test held named with the test that holds it now; the comparison tool on the 29 against the accepted state; the agent's isolated-browser check of both views, the Grid and the other pages that read `globals.css`; a device with a hidden theme stored; the size of the page's first load before and after.
+
+**Commit message:** `refactor(calendar): the old Calendar is gone`.
+
 ## Phases 36–40 — Retired
 
 Retired as superseded by feedback F28 (user, 2026-10-20/22): the theme set
@@ -3000,7 +3548,7 @@ This register covers every implementation/test path declared by two or more task
 | `db-breakdown-regression` | `src/lib/db/scratch-breakdowns.test.ts` | 101, 103, 105, 120 |
 | `db-command-harness` | `src/lib/db/inbox-operations.test.ts` | 120 creates; 121, 123, 124, 209 extend |
 | `copy` | `src/lib/copy/inbox-triage.ts`; `src/lib/copy/inbox-triage.test.ts` | 128, 138, 140, 141, 143, 144, 147, 148, 150, 151, 153, 154, 157, 160, 162, 210 |
-| `global-theme` | `src/app/globals.css` | 129, 138, 140, 141, 143, 144, 147, 148, 150, 151, 153, 154, 157, 160, 162, 176A, 179A, 210, 211; THEMES; feedback lane 241, 243–248; 258 (R3 loop, BK-4 lamp); Phase 57: 279, 281, 282; Phase 61: 292 (the removed windows' width token), 294 (the empty cell under the pointer); Phase 64: 301, 302; Phase 65: 303, 304 (their tokens); Phase 67: 310, 311, 312, 313; Phase 68: 315, 322; Phase 70: 324, 332, 325, 329; Phase 73: 345, 348 |
+| `global-theme` | `src/app/globals.css` | 129, 138, 140, 141, 143, 144, 147, 148, 150, 151, 153, 154, 157, 160, 162, 176A, 179A, 210, 211; THEMES; feedback lane 241, 243–248; 258 (R3 loop, BK-4 lamp); Phase 57: 279, 281, 282; Phase 61: 292 (the removed windows' width token), 294 (the empty cell under the pointer); Phase 64: 301, 302; Phase 65: 303, 304 (their tokens); Phase 67: 310, 311, 312, 313; Phase 68: 315, 322; Phase 70: 324, 332, 325, 329; Phase 73: 345, 348; Phase 76: 368, 378 (`globals.css`) |
 | `triage-state` | `src/stores/triage-store.ts`; `src/stores/triage-store.test.ts` | 127, 130, 134, 141, 150, 161, 163, 209, 212, 250; Phase 61: 291 (the idea request) |
 | `triage-preferences` | `src/stores/triage-preferences-store.ts`; `src/stores/triage-preferences-store.test.ts` | 127, 130, 132, 250 |
 | `breakdown-component` | `src/components/triage/breakdown-panel.tsx` | 132, 136, 137, 138, 139, 140, 142, 143, 145, 147, 148, 159, 160, 161, 162, 176A, 179A, 210, 211 (conditional); BREAKDOWN, ARCHIVE, 245, 233 (offline source); Phase 51: 253, 254; Phase 64: 306; Phase 73: 345 |
@@ -3038,11 +3586,11 @@ This register covers every implementation/test path declared by two or more task
 | `saas-db-tests` | `supabase/tests/helpers/*`; `supabase/tests/coverage.db.test.ts` | 213, 216, then every task that adds a database function; Phases 52–54: 256, 257, 260, 261, 265; Phase 58: 283; Phase 62: 296, 297; Phase 63: 298; Phase 66: 307, 308; Phase 69: 319, 320; Phase 71: 330, 331; Phase 72: 335, 336, 337, 339, 340 |
 | `saas-zod` | `src/lib/db/schema.ts`; `src/lib/db/schema.test.ts`; `src/lib/db/boundary-cases.ts`; `src/lib/db/command-schemas.ts` (Inbox command schemas) | 214; 274; Phase 58: 284; Phase 69: 319 (two comments); Phase 71: 330 (the place of a Chunk) |
 | `saas-snapshot` | `src/lib/db/snapshot-store.ts` and test | 217, 226, 227, 231, 233; 256 (parser test), 258 (`backup` value); Phase 66: 307 (a write over several records); Phase 70: 323 (an effect computed from the rows below it) |
-| `saas-store` | `src/lib/db/supabase-store.ts` and test | 226, 227, 231, 232, 233, 249 (no-op removal); 274; Phase 58: 284; Phase 60: 286 (a restore's unknown outcome waits for the refetch); Phase 61: 291 (the offline toast's language), 292 (`searchAll()`); Phase 63: 299 (the parent extension); Phase 66: 307 (what is pulled, a Chunk's `ReportOption`, a dead branch); Phase 68: 322 (`deleteChunk`), 317 (`getChildDeadlineConflicts` removed), 316 (`reorderChunks`, its report); Phase 70: 323 (`setFavorite`, a trash and an archive of a Favorite); Phase 71: 330 (`updateChunk`); Phase 72: 335, 336 (two Undos, what a restore answers), 338 (verdicts, Empty Trash); Phase 73: 341 (`getArchivedItems`), 342 (a refused archive's reason), 344 (a completion told), 345, 346 (archive methods without a caller removed); Phase 74: 350 (`getTrashedItems`) |
-| `saas-datastore` | `src/lib/db/datastore.ts` | 226, 227, 228, 230; 249, 243 (development-only injection wrapper); 274; Phase 58: 284; Phase 61: 291 (`ReportOption`), 292 (the `searchAll()` result); Phase 63: 299 (the options of `createNode`, `createBit`, `updateNode`, `updateBit`); Phase 66: 307; Phase 68: 317 (the same removal), 316 (`reorderChunks`, its report); Phase 70: 323 (a comment); Phase 71: 330 (the place of `updateChunk`); Phase 72: 335, 336; Phase 73: 341, 345, 346; Phase 74: 350 |
+| `saas-store` | `src/lib/db/supabase-store.ts` and test | 226, 227, 231, 232, 233, 249 (no-op removal); 274; Phase 58: 284; Phase 60: 286 (a restore's unknown outcome waits for the refetch); Phase 61: 291 (the offline toast's language), 292 (`searchAll()`); Phase 63: 299 (the parent extension); Phase 66: 307 (what is pulled, a Chunk's `ReportOption`, a dead branch); Phase 68: 322 (`deleteChunk`), 317 (`getChildDeadlineConflicts` removed), 316 (`reorderChunks`, its report); Phase 70: 323 (`setFavorite`, a trash and an archive of a Favorite); Phase 71: 330 (`updateChunk`); Phase 72: 335, 336 (two Undos, what a restore answers), 338 (verdicts, Empty Trash); Phase 73: 341 (`getArchivedItems`), 342 (a refused archive's reason), 344 (a completion told), 345, 346 (archive methods without a caller removed); Phase 74: 350 (`getTrashedItems`); Phase 75: 362 (`updateChunk()` with the rule of a place) |
+| `saas-datastore` | `src/lib/db/datastore.ts` | 226, 227, 228, 230; 249, 243 (development-only injection wrapper); 274; Phase 58: 284; Phase 61: 291 (`ReportOption`), 292 (the `searchAll()` result); Phase 63: 299 (the options of `createNode`, `createBit`, `updateNode`, `updateBit`); Phase 66: 307; Phase 68: 317 (the same removal), 316 (`reorderChunks`, its report); Phase 70: 323 (a comment); Phase 71: 330 (the place of `updateChunk`); Phase 72: 335, 336; Phase 73: 341, 345, 346; Phase 74: 350; Phase 75: 362 |
 | `saas-dexie` | `src/lib/db/indexeddb.ts` | 226, 227, 230; 249 if Phase 46 has not removed the file |
-| `saas-dnd` | `src/hooks/use-dnd.ts` | 227, 232; 248, 249; Phase 60: 286 (the built-in flag in `DragActiveItem`), 287 (no drag from a busy card), 288 (keyboard drag by `Space`); Phase 70: 332 (no delete target), 328 |
-| `saas-bit-detail` | `src/components/bit-detail/bit-detail-popup.tsx` | 227, 232; Phase 51: 252 (unavailable Bit); Phase 55: 271; Phase 60: 286 (Move to Trash), 287 (the title-focus intent), 290 (the window menu); Phase 61: 292 (focus on one step); Phase 65: 303 (the date picker it shares), 305 (the title-focus wish); Phase 68: 315, 316, 317, with `chunk-pool.tsx` and `chunk-item.tsx`; 321 (the date picker it shares); 322 (`parent-line.tsx`, `chunk-pool.tsx`); 334 |
+| `saas-dnd` | `src/hooks/use-dnd.ts` | 227, 232; 248, 249; Phase 60: 286 (the built-in flag in `DragActiveItem`), 287 (no drag from a busy card), 288 (keyboard drag by `Space`); Phase 70: 332 (no delete target), 328; Phase 75: 363 (the Calendar's part leaves) |
+| `saas-bit-detail` | `src/components/bit-detail/bit-detail-popup.tsx` | 227, 232; Phase 51: 252 (unavailable Bit); Phase 55: 271; Phase 60: 286 (Move to Trash), 287 (the title-focus intent), 290 (the window menu); Phase 61: 292 (focus on one step); Phase 65: 303 (the date picker it shares), 305 (the title-focus wish); Phase 68: 315, 316, 317, with `chunk-pool.tsx` and `chunk-item.tsx`; 321 (the date picker it shares); 322 (`parent-line.tsx`, `chunk-pool.tsx`); 334; Phase 75: 377 (`chunk-pool.tsx`); Phase 76: 366 (`parent-line.tsx`) |
 | `saas-env-example` | `.env.local.example` | 213, 217, 236; 255 |
 | `saas-session` | `src/lib/auth/session.ts` | 228, 235, 236, 238; 249 (stops passing the reserved block); 266 (cancel) |
 | `saas-frame` | `src/components/layout/app-frame.tsx` and test | 228, 234, 235, 236, 238; Phase 51: 252 (shared screen block); 262 (restoring screen mount), 266 (deletion-grace dialog) |
@@ -3050,37 +3598,40 @@ This register covers every implementation/test path declared by two or more task
 | `saas-providers` | `src/app/providers.tsx` | 228, 232; 244 (Toaster position, colour, stack limit); Phase 61: 291 (the create dialogs' host), 292 (the launcher) |
 | `aging-and-cards` | `src/components/grid/bit-card.tsx`, `node-card.tsx` and tests; `src/lib/utils/aging.ts`, `completion.ts` | Phase 55: 271, 272; Phase 67: 310 (`completion.ts`, `urgency.ts`, `aging.ts`, and `bit-card.tsx` for the time), 311, 312; Phase 73: 341 (`completion.ts`) |
 | `node-type` | `src/lib/db/schema.ts` (`Node`) and every `Node` test factory | Phase 56: 274 adds `favoriteOrder`; Phase 55 tasks that add factories carry it after merging `main` |
-| `feedback-copy` | `src/lib/copy/feedback.ts` | 228, 232, 235, 236, 238; 244 (creates it if first), 245; Phase 51: 252; 258, 262, 266; Phase 55: 267; Phase 56: 275 (if the daily entry line lives there); Phase 60: 285, 286, 290; Phase 61: 291, 295; Phase 64: 302; Phase 65: 303, 304, 305; Phase 67: 314; Phase 70: 323, 325, 326; Phase 73: 342, 343, 348; Phase 74: 351 |
+| `feedback-copy` | `src/lib/copy/feedback.ts` | 228, 232, 235, 236, 238; 244 (creates it if first), 245; Phase 51: 252; 258, 262, 266; Phase 55: 267; Phase 56: 275 (if the daily entry line lives there); Phase 60: 285, 286, 290; Phase 61: 291, 295; Phase 64: 302; Phase 65: 303, 304, 305; Phase 67: 314; Phase 70: 323, 325, 326; Phase 73: 342, 343, 348; Phase 74: 351; Phase 75: 377, 363, 365 |
 | `saas-db-types` | `src/lib/db/database.types.ts` (generated) | 214 and every task that adds a migration; 256, 260, 265; 274; Phase 58: 283; Phase 63: 298; Phase 66: 307; Phase 71: 330; Phase 72: 335, 336 |
 | `saas-supabase-config` | `supabase/config.toml`; `supabase/seed.sql` | 213, 229, 236; 255 (Vault and edge secrets from `.env.local`); 256 (`[db.vault]` removed, Vault entries by a local script); Phase 62: 296 (`seed.sql`); Phase 72: 339 (`seed.sql`) |
 | `inbox-copy-saas` | `src/lib/copy/inbox-triage.ts` | 227, 230 (orphan copy); 245, 246, 247; Phase 73: 345 |
-| `saas-hooks` | the 17 hook files of Task 226 | 226, 227, 230; 245 (`use-scratch-breakdowns.ts`), 246 (`use-staged-candidates.ts`), after Phase 45; Phase 55: 271 (`use-global-urgency.ts`), 272 (the aging hook); Phase 67: 309, 310 (`use-global-urgency.ts`), 309 (`use-calendar-data.ts`); Phase 68: 316, 317 (the action hooks) |
-| `state-switch` | the development state switch (feedback F30) | 243 creates it; 231, 233 extend it; 245–247 consume it; 258, 262, 266 extend it; Phase 57: 280 (the language switch in the panel); Phase 58: 284 (the injection wrapper); Phase 60: 286 (a `not_found` answer for the restore injections); Phase 66: 307 (the injection wrapper, if the new option needs it); Phase 70: 323 (`setFavorite` can be refused), 325 (the badge and the Calendar's level); Phase 72: 335, 336, 338; Phase 73: 345 |
+| `saas-hooks` | the 17 hook files of Task 226 | 226, 227, 230; 245 (`use-scratch-breakdowns.ts`), 246 (`use-staged-candidates.ts`), after Phase 45; Phase 55: 271 (`use-global-urgency.ts`), 272 (the aging hook); Phase 67: 309, 310 (`use-global-urgency.ts`), 309 (`use-calendar-data.ts`); Phase 68: 316, 317 (the action hooks); Phase 75: 361 (`use-global-urgency.ts`, `use-calendar-data.ts`), 365 (`use-calendar-actions.ts`) |
+| `state-switch` | the development state switch (feedback F30) | 243 creates it; 231, 233 extend it; 245–247 consume it; 258, 262, 266 extend it; Phase 57: 280 (the language switch in the panel); Phase 58: 284 (the injection wrapper); Phase 60: 286 (a `not_found` answer for the restore injections); Phase 66: 307 (the injection wrapper, if the new option needs it); Phase 70: 323 (`setFavorite` can be refused), 325 (the badge and the Calendar's level); Phase 72: 335, 336, 338; Phase 73: 345; Phase 75: 364 |
 | `cross-lane` | `package.json`; `pnpm-lock.yaml`; `src/lib/constants.ts` | Phase 55: 268 (Next.js), 272 (aging thresholds) (Phase 56's 273, the CLI, removed 2026-12-12); earlier: 213, 217, 230, 239 (`APP_NAME`) and the feedback lane (243 `DISPLAY_DELAY_MS`, 248 `APP_NAME` and breadcrumb timings), which may run at the same time. Mutex rule 1 cannot serialize two worktrees; the lane that merges second resolves the conflict when it merges `main`; Phase 57: 277 (`playwright`), 279 (`pretendard`) |
 | `feedback-status` | `src/components/feedback/*`; `src/hooks/use-display-delay.ts` and tests | 243 creates; 232 (group-3 loader), 245–248 consume |
 | `color-theme` | `src/lib/color-themes.ts`; `src/stores/color-theme-store.ts` and test; `src/components/layout/color-theme-toggle.tsx`; `src/app/layout.tsx` | 241; 239 (`layout.tsx` metadata); Phase 57: 278 (with `color-theme-provider.tsx`, `src/app/providers.tsx`, `theme-toggle.tsx`, `sidebar.tsx`), 279 and 280 (`layout.tsx`: fonts, `lang`); Phase 70: 329 (`color-theme-toggle.tsx` replaced) |
 | `grid-shell` | `src/components/layout/grid-runtime.tsx`; `src/components/layout/breadcrumbs.tsx`; `src/components/layout/breadcrumb-deadline.tsx`; `src/components/grid/grid-view.tsx`; `src/hooks/use-grid-actions.ts`; `src/lib/grid-dnd.ts` and their tests | 244 (`grid-runtime.tsx`), 248, 249, and any SaaS task that names one of them; Phase 51: 251 (`grid-view.tsx`), 252 (`grid-runtime.tsx`, `breadcrumbs.tsx` conditional), 253 (`grid-runtime.tsx`); Phase 55: 267, 270 (`grid-runtime.tsx`), 272 (`grid-view.tsx`); Phase 60: 286 (`grid-runtime.tsx`, `use-grid-actions.ts`, `grid-view.tsx` drag data), 287, 288 (`grid-view.tsx`, `grid-cell.tsx`), 289 (`grid-runtime.tsx`, `grid-cell.tsx`; edit mode removed with `edit-mode-store.ts`, `edit-mode-overlay.tsx`, `use-breadcrumb-reveal.ts`); Phase 61: 291 (`grid-runtime.tsx`, creates through the owner), 292 (`grid-runtime.tsx`), 294, 295 (`grid-view.tsx`, `grid-cell.tsx`, `use-breadcrumb-reveal.ts`); Phase 65: 305 (`grid-view.tsx`); Phase 67: 310 (`grid-view.tsx`, the time), 311, 312, 313 (`grid-view.tsx`, `grid-cell.tsx`), 313 (`grid-dnd.ts`, `grid-runtime.tsx`, with `src/hooks/use-dnd.ts`, which the Calendar and the Ideas page share); Phase 68: 321, 317 (`breadcrumb-deadline.tsx`); Phase 70: 324, 332, 326, 328; Phase 73: 359, 348 (`grid-runtime.tsx`), 359 (`breadcrumb-deadline.tsx`) |
-| `toast-anchor` | `src/hooks/use-toast-anchor.ts` and test; `src/stores/toast-anchor-store.ts` | 244 creates; 248 extends; Phase 60: 285 (the Toast place setting); Phase 70: 324 (the rail's width) |
+| `toast-anchor` | `src/hooks/use-toast-anchor.ts` and test; `src/stores/toast-anchor-store.ts` | 244 creates; 248 extends; Phase 60: 285 (the Toast place setting); Phase 70: 324 (the rail's width); Phase 76: 376 |
 | `toast-helper` | `src/lib/feedback/toast.tsx`, `src/lib/feedback/write-failure-toast.ts` and tests | Phase 57: 282; Phase 60: 285 (action rows, timer), 286 (the Move to Trash rows, the rolled-back trash toast's language and key); Phase 61: 291 (create toasts, a button without the timer); Phase 64: 302 (a toast asks an open window first); Phase 70: 323; Phase 73: 342 (two buttons, a bold place, a refused archive); Phase 74: 351 (a toast closes with its items) |
-| `item-menus` | the menu model (`src/lib/menus/*`), the card menu component, `src/components/ui/context-menu.tsx` and tests | Phase 60: 287 creates; 288, 289, 290 extend; Phase 70: 326 (a group's words), 327, 333; Phase 73: 342, 346 |
-| `visual-compare-maps` | `scripts/visual-compare/maps/grid.json`, `parts.json`; `scripts/visual-compare/run.mjs` | Phase 57: 277 creates; 281, 282; Phase 60: every task that moves a pairing label, adds a part or adds its scenes (Phase 57 mi-1); 287 adds the right-click step to `run.mjs`; Phase 61: 291 to 295; Phase 64: 301, 302; Phase 65: 303, 304, 305; Phase 67: 309 (a step's day, `plan.ts`), 311, 312, 313; Phase 68: 315, 321, 316, 322; Phase 70: 324 to 329, 332, 333; Phase 72: 339 (`run.mjs`, `plan.ts`, `README.md`: a scene's test data); Phase 73: 346 to 349; Phase 74: 352 to 357 |
+| `item-menus` | the menu model (`src/lib/menus/*`), the card menu component, `src/components/ui/context-menu.tsx` and tests | Phase 60: 287 creates; 288, 289, 290 extend; Phase 70: 326 (a group's words), 327, 333; Phase 73: 342, 346; Phase 76: 372 |
+| `visual-compare-maps` | `scripts/visual-compare/maps/grid.json`, `parts.json`; `scripts/visual-compare/run.mjs` | Phase 57: 277 creates; 281, 282; Phase 60: every task that moves a pairing label, adds a part or adds its scenes (Phase 57 mi-1); 287 adds the right-click step to `run.mjs`; Phase 61: 291 to 295; Phase 64: 301, 302; Phase 65: 303, 304, 305; Phase 67: 309 (a step's day, `plan.ts`), 311, 312, 313; Phase 68: 315, 321, 316, 322; Phase 70: 324 to 329, 332, 333; Phase 72: 339 (`run.mjs`, `plan.ts`, `README.md`: a scene's test data); Phase 73: 346 to 349; Phase 74: 352 to 357; Phase 76: 366 to 376 |
 | `grid-page-hosts` | `src/app/(grid)/page.tsx`; `src/components/layout/node-grid-body.tsx`; `src/components/layout/add-flow-context.tsx` | Phase 60: 287 (the Edit Node dialog fed by the menu), 289 (the empty-cell create by kind; edit mode removed); Phase 61: 291 (`add-flow-context.tsx`, if the owner needs it), 294; Phase 65: 305 (the edit request) |
 | `cross-lane-tooling` | `tsconfig.json`; `vitest.config.ts`; the ESLint config; `package.json` scripts and the Deno pin | 255. The app lane may also touch these; the lane that merges second resolves the conflict when it merges `main`; Phase 64: 300 (the ESLint config), 306 (`vitest.config.ts`, `package.json`) |
 | `backup-edge` | `supabase/functions/backup/*`; `supabase/functions/_shared/*` and tests | 255 creates; 257, 261; 275; Phase 62: 297 |
 | `backup-client` | `src/lib/backup/backup-client.ts`; `src/hooks/use-backup.ts`; `src/components/layout/backup-button.tsx`; `src/components/layout/backup-dialog.tsx` and tests | 258 creates; 262 extends; 275; Phase 70: 325 (the button removed, the dialog's guest variant) |
 | `backup-constants` | `EDGE_REQUEST_TIMEOUT_MS` in `src/lib/constants.ts` (the `cross-lane` row) | 258 |
 | `privacy-page` | `public/privacy.html` | 240; 258 (backup paragraph) |
-| `ui-parts` | `src/components/ui/*`; `src/components/feedback/app-toaster.tsx`, `toast-part.tsx`, `status-icon.tsx`, `pending-loader.tsx`; `src/components/shared/date-first-deadline-picker.tsx`; `src/app/dev/parts/*`; `src/app/parts.css` and their tests | Phase 57: 279 creates the catalog route; 281, 282; Phase 60: 285 (toast), 287 (context menu, menu rows), 290 (Trash item menu specimen, confirms); Phase 61: 291 (toast), 292 (the overflow cue), 295 (the question and the notice); Phase 64: 301 (icon picker), 302 (refusal line, the question before text is lost); Phase 65: 303 (toggle, radio row, check, swatches, the date picker), 304 (the deadline question, the date picker's report of a closed time window); Phase 67: 311, 312, 313, 314 (`parts.css`); Phase 68: 315, 321 (the date picker, its older form gone, the catalog), 316 (the deadline question), 322 (the project's chip), 317 (the check, the pulling window); Phase 70: 323 (`app-toaster.tsx`), 324 to 329, 332, 333; Phase 73: 342 (the toast), 346 (the chip and its balloon), 347 (the found word), 346 to 349 (`parts.css`); Phase 74: 352 to 354 (`parts.css`) |
-| `locale` | `src/lib/locale/*`; `src/stores/locale-store.ts`; the resource shape in `src/lib/copy/*` and their tests | Phase 57: 280 creates; 281, 282 use the resources; Phase 67: 310, 311; Phase 68: 316 (a date's year) |
-| `quick-capture` | `src/components/quick-capture/*`; `src/stores/quick-capture-store.ts`; `src/lib/dialog-layer.ts` | Phase 61: 291 (the dialogs' host), 292 (the palette removed); Phase 64: 302 (the idea window); Phase 65: 303, 304, 305 (`quick-capture-store.ts`); Phase 70: 326, 327 (`dialog-layer.ts`), 333 (`quick-capture-store.ts`) |
-| `launcher` | `src/components/launcher/*`; `src/lib/utils/launcher-results.ts`; `src/lib/copy/launcher.ts`; `src/hooks/use-search.ts` | Phase 61: 292 creates; 293; Phase 64: 300 (`launcher.tsx`), 301 (`launcher-row.tsx`); Phase 65: 303 (`launcher.tsx`), 304 (the parent list, `launcher-row.tsx`), 305 (the parent list: an item's own full project); Phase 70: 326 (the table of targets), 333 (the parent list); Phase 73: 359 (where a new item goes) |
+| `ui-parts` | `src/components/ui/*`; `src/components/feedback/app-toaster.tsx`, `toast-part.tsx`, `status-icon.tsx`, `pending-loader.tsx`; `src/components/shared/date-first-deadline-picker.tsx`; `src/app/dev/parts/*`; `src/app/parts.css` and their tests | Phase 57: 279 creates the catalog route; 281, 282; Phase 60: 285 (toast), 287 (context menu, menu rows), 290 (Trash item menu specimen, confirms); Phase 61: 291 (toast), 292 (the overflow cue), 295 (the question and the notice); Phase 64: 301 (icon picker), 302 (refusal line, the question before text is lost); Phase 65: 303 (toggle, radio row, check, swatches, the date picker), 304 (the deadline question, the date picker's report of a closed time window); Phase 67: 311, 312, 313, 314 (`parts.css`); Phase 68: 315, 321 (the date picker, its older form gone, the catalog), 316 (the deadline question), 322 (the project's chip), 317 (the check, the pulling window); Phase 70: 323 (`app-toaster.tsx`), 324 to 329, 332, 333; Phase 73: 342 (the toast), 346 (the chip and its balloon), 347 (the found word), 346 to 349 (`parts.css`); Phase 74: 352 to 354 (`parts.css`); Phase 76: 366 (tooltip), 368 to 376 (`parts.css`, specimens) |
+| `locale` | `src/lib/locale/*`; `src/stores/locale-store.ts`; the resource shape in `src/lib/copy/*` and their tests | Phase 57: 280 creates; 281, 282 use the resources; Phase 67: 310, 311; Phase 68: 316 (a date's year); Phase 76: 367 (a week over two months) |
+| `quick-capture` | `src/components/quick-capture/*`; `src/stores/quick-capture-store.ts`; `src/lib/dialog-layer.ts` | Phase 61: 291 (the dialogs' host), 292 (the palette removed); Phase 64: 302 (the idea window); Phase 65: 303, 304, 305 (`quick-capture-store.ts`); Phase 70: 326, 327 (`dialog-layer.ts`), 333 (`quick-capture-store.ts`); Phase 76: 376 (`dialog-layer.ts`) |
+| `launcher` | `src/components/launcher/*`; `src/lib/utils/launcher-results.ts`; `src/lib/copy/launcher.ts`; `src/hooks/use-search.ts` | Phase 61: 292 creates; 293; Phase 64: 300 (`launcher.tsx`), 301 (`launcher-row.tsx`); Phase 65: 303 (`launcher.tsx`), 304 (the parent list, `launcher-row.tsx`), 305 (the parent list: an item's own full project); Phase 70: 326 (the table of targets), 333 (the parent list); Phase 73: 359 (where a new item goes); Phase 76: 366 (`launcher-row.tsx`, `launcher-results.ts`, `use-search.ts`); 341 or 371, whichever comes first (`launcher-results.ts`: `markMatches()` moves) |
 | `quick-add` | `src/components/grid/quick-add-field.tsx`; `src/hooks/use-grid-roving-focus.ts`; `src/components/grid/onboarding-hints.tsx` | Phase 61: 294 creates the field; 295; Phase 64: 302 (its question as the shared part); Phase 73: 359 |
-| `create-owner` | the create hook, the dialogs' host and `src/app/calendar/layout.tsx` | Phase 61: 291 creates; 292, 293, 294 use it; Phase 64: 300 (the toast gets its opening from the create hook), 301 (`default-project-look.ts`); Phase 65: 303, 304, 305; Phase 67: 312 (NEW), 314 (a taken cell, the toast's place); Phase 68: 318 (`create-dialogs.tsx`); Phase 70: 324, 326 (`src/app/calendar/layout.tsx`), 333 (`create-dialogs.tsx`); Phase 73: 359 (`use-create-item.ts`, `create-dialogs.tsx`) |
+| `create-owner` | the create hook, the dialogs' host and `src/app/calendar/layout.tsx` | Phase 61: 291 creates; 292, 293, 294 use it; Phase 64: 300 (the toast gets its opening from the create hook), 301 (`default-project-look.ts`); Phase 65: 303, 304, 305; Phase 67: 312 (NEW), 314 (a taken cell, the toast's place); Phase 68: 318 (`create-dialogs.tsx`); Phase 70: 324, 326 (`src/app/calendar/layout.tsx`), 333 (`create-dialogs.tsx`); Phase 73: 359 (`use-create-item.ts`, `create-dialogs.tsx`); Phase 75: 361, 363, 364, Phase 76: 370, 374, 376 (`src/app/calendar/layout.tsx`) |
 | `project-look` | `src/lib/constants/node-icons.ts`; `src/lib/constants/color-palette.ts`; `src/lib/utils/project-color.ts`; the project icon component | Phase 64: 301 creates; Phase 65: 303 (`getRandomIcon` and the dialogs' own defaults go with their last caller, 304) |
 | `create-dialogs` | `src/components/grid/create-node-dialog.tsx`, `create-bit-dialog.tsx`, `edit-node-dialog.tsx`, `dialog-fit`; `src/components/calendar/parent-node-selector.tsx`; `src/components/shared/date-first-deadline-picker.tsx` | Phase 65: 303, 304 (the picker), 304 (both create dialogs and the selector removed), 305 (the edit dialog and `dialog-fit` removed); Phase 68: 321 (the picker) |
 | `item-window` | `src/components/item-window/*`; `src/hooks/use-edit-item.ts`; `src/components/grid/quick-add-field.tsx`; `src/lib/utils/cell-span.ts` | Phase 67: 309 (`item-form.ts`, `item-window.tsx`), 311 and 312 (`quick-add-width.ts`), 314 (`quick-add-field.tsx`); Phase 68: 318, 321, 334 (`use-edit-item.ts`); Phase 73: 359 (`item-form.ts`) |
 | `favorites` | `src/lib/utils/favorites.ts`; `src/hooks/use-favorites.ts`; the Favorites parts under `src/components/layout/` | Phase 70: 323 creates the first two, 327 the parts; 333, 328 |
-| `drop-answer` | `src/lib/utils/drop-answer.ts`; `src/lib/drag-announcements.ts`; `src/components/grid/drag-signals.tsx` and tests | Phase 70: 332 (no delete target), 328 |
+| `drop-answer` | `src/lib/utils/drop-answer.ts`; `src/lib/drag-announcements.ts`; `src/components/grid/drag-signals.tsx` and tests | Phase 70: 332 (no delete target), 328; Phase 76: 375 (`drag-announcements.ts`) |
+| `calendar-screen` | `src/app/calendar/*`; `src/components/calendar/*`; `src/stores/calendar-store.ts`; `src/lib/calendar-dnd.ts`; `src/lib/utils/calendar-items.ts`, `calendar-list.ts`, `calendar-drop.ts`; `src/hooks/use-calendar-*.ts`, `use-day-focus.ts`; `src/lib/copy/calendar.ts` | Phase 75: 360, 361 (creates the first two functions), 363 (the drop), 364, 365; Phase 76: 367 to 376, 378 |
+| `step-dates` | `src/lib/step-queue.ts`; `src/lib/utils/step-place.ts`; `src/hooks/use-step-dates.ts`, `waiting-due.ts`, `use-chunk-actions.ts`; `src/lib/feedback/create-refusal.ts` | Phase 68: 316 creates; Phase 75: 362, 377, 364 and 365 (a drop and a clear use the queue) |
+| `chip-balloon` | `src/components/shared/project-chip.tsx`; `src/lib/utils/item-place.ts`, `find-text.ts` | Phase 68: 322 (the chip); then the first of Phase 73 (341, 346) and Phase 76 (366, 371) creates the rest, and the other uses it |
 | `archive-screen` | `src/lib/utils/archive-contents.ts`, `item-place.ts`, `find-text.ts`; `src/hooks/use-move-to-archive.ts`, `use-restore.ts`; `src/components/archive/`; `src/stores/archive-store.ts`; `src/lib/copy/archive.ts` | Phase 73: 341 creates the first three, 342 and 343 the hooks and the copy, 344, 359 (`reading-layout.ts`), 346 (the screen and the store), 347, 348, 349; Phase 74: 351 (the hooks) |
 | `trash-screen` | `src/app/trash/page.tsx`; `src/components/trash/`; `src/lib/utils/trash-contents.ts`; `src/hooks/use-trash.ts`, `use-delete-forever.ts`; `src/lib/copy/trash.ts` | Phase 73: 343 (`trash.ts`); Phase 74: 350, 351 create; 352 to 358 |
 | `move-to-trash` | `src/hooks/use-move-to-trash.ts`; `src/lib/open-item.ts`; `src/hooks/use-open-item.ts` | Phase 73: 342, 343; Phase 74: 351 |
@@ -3088,10 +3639,10 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** Phase 70 (app lane) of bundle 6, open, and Phase 72 (db lane, Task 335) of bundle 8, which may start beside it. After Phase 70 comes either Phase 73 (after 72 too) or PROMOTION_MAP phase 7 (the Calendar screen), planned by its own `/craft-docs`; the user decides which.
+- **Next planned implementation phase/task:** Phase 70 (app lane) of bundle 6, open, and Phase 72 (db lane, Task 335) of bundle 8, which may start beside it. After Phase 70 comes either Phase 73 (after 72 too) or Phase 75 (the Calendar's rules, then 76, its screens); the user decides which, with the tables of bundle 7.
 - **The first DB-lane phase after Phase 73 is deployed** runs the function of Task 337 once more for every account (SCHEMA Hook 10), whatever else it changes.
-- **Next unallocated numbers:** Phase 75 / Task 360. Phases 42–74 and
-  Tasks 213–359 are allocated (Phase 59 and Task 276 removed before they were created, user, 2026-12-28; Task 273
+- **Next unallocated numbers:** Phase 77 / Task 379. Phases 42–76 and
+  Tasks 213–378 are allocated (Phase 59 and Task 276 removed before they were created, user, 2026-12-28; Task 273
   removed);
   retired Phases 36–40 and Tasks 180–208 keep their numbers; none may be
   reused for another meaning.

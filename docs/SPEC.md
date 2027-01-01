@@ -1323,6 +1323,7 @@ cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the p
       shows as chosen meanwhile. A date for which no row moves goes at once. Closing this window, in any way, saves what waits; with the browser's tab closed meanwhile it
       is not saved (user, 2026-12-31).
     - The neighbour is chosen as the call goes out, once every delete, new step and earlier place of the task has ended. Of several that waited each has a call of its own, in the order they were chosen, and those that still wait count as undated.
+    - One choice waits for each step: a newer date or a clear takes its place. A date chosen where the task's window is not open, as by a drop on the Calendar, goes the same way.
     - A step moved by hand after its date was chosen stays where it was put, and the date goes without a place. A new step takes its number only once a place on its way has settled.
     - Refused, the date and the place go back together with one toast; after an unknown outcome one verdict covers both. A failed order has no toast of its own any more.
   - After a date the focus is on the step's 시간 or its time at once, whether the row moves or not, so that a time can
@@ -1331,7 +1332,7 @@ cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the p
     (user, 2026-12-27). If the steps were reordered by hand meanwhile, no order is sent; during a
     drag it waits for the drop (user, 2026-12-27), and so it does while a step's small window or its question is open or a
     step's title is being typed, or a press is in progress, so that no row moves under what the user does; steps that waited together are placed
-    in the order they were chosen, by one order (user, 2026-12-27). It goes also when the window has closed meanwhile. If the user has scrolled or gone elsewhere, neither the list nor the focus follows.
+    in the order they were chosen, until Phase 75 by one order, from then on each by its own call (user, 2026-12-27). It goes also when the window has closed meanwhile. If the user has scrolled or gone elsewhere, neither the list nor the focus follows.
   - Not placed by this rule: steps that are pulled along with an earlier deadline keep their order, and a step dated
     by a drop on the Calendar keeps its place until Phase 75, and takes it by this rule from then on, by the same queue.
   - Later than the task's deadline, it asks whether to move that too, a time once its window
@@ -1401,7 +1402,7 @@ press on a narrow month can change a day it was not meant for. Phase 76 brings e
 - **Today** is three times as wide as another day, has a strong frame and a circle around its number. In a week without today all seven are of one width (user, 2026-12-27). A press on the head of a day gives that day the
   width and a second press takes it back; the frame and the circle stay today's.
 - **Inside a day** what has no time comes first, then what has one, by time, each with its time above it, "오후 3시". When both are there, the first ones stand in a pale box headed 종일; alone they have no box. Equal ones: projects, tasks,
-  steps, then by the order of the left list.
+  steps, then by the order of the left list; an item that was just dropped takes this place too (user, 2027-01-01, in place of "at the end of the group", mockup DECISION 2026-11-15).
 - **The present time** is a thin line with 현재 오후 2:15 between what is past and what is to come, in today's column, only when something there has a time.
 - An empty day says 여기로 끌어 오세요. A day that is too full scrolls inside, with 아래에 더 있어요.
 
@@ -1468,10 +1469,11 @@ One rule for the pointer and the keys (from Phase 75). Let go on its own day, no
 | A project | its parent's deadline is not looked at (user, 2026-12-24) |
 | A task later than its project's deadline | [the deadline question](#create-and-edit-windows-modal--not-a-route-from-phase-65) in its words, 취소 · 함께 조정; yes saves both in one call |
 | A step later than its task's deadline | the question about a step's date (할일창-70, 75); yes saves both in one call |
-| A step later than its project's deadline too | nothing is saved, and a toast says why: "프로젝트 마감보다 늦어 '{이름}'의 날짜를 옮기지 못했어요" |
+| A step later than its task's deadline and its project's too | nothing is saved, and a toast says why: "프로젝트 마감보다 늦어 '{이름}'의 날짜를 옮기지 못했어요" |
 | A project or a task earlier than something inside | [the pulling window](#the-pulling-window-from-phase-68); its answer goes in the same call |
 | A step | takes its place by time in its task, in the same call as its date ([A step's place](#bit-detail-popup-modal--not-a-route)) |
 
+- **All day ends later than a time:** a task without a time, dropped on the very day its project is due at 15:00, is later than it and asks, as the create window does, and so is a step without a time on the day its task is due at a time (user, 2027-01-01).
 - When both are needed, the question about the parent comes first. Until the answer the item stands where it was; 취소 leaves it there. The question closes with the press, not with the server's answer (Phase 67 mi-20), and draws its last words while it goes (Phase 60 mi-24).
 - A save that moves the parent's deadline reads the account again first, as in the edit window ([Editing](#create-and-edit-windows-modal--not-a-route-from-phase-65)): with a newer deadline the question comes again, and when the item is gone nothing is sent.
 - A card of a day let go on the left list, wherever in it, loses its date, as by its menu. One that came from the list keeps it (user, 2026-12-26).
@@ -1479,7 +1481,7 @@ One rule for the pointer and the keys (from Phase 75). Let go on its own day, no
 #### Clearing a date
 
 마감 지우기, 날짜 지우기 and a drop on the left list clear the date at once and ask nothing. Once the server has confirmed it a toast tells it, with 되돌리기 (use 5 of [Toasts](#toasts)): "'{이름}'의 마감을 지웠어요", for a step "'{이름}'의 날짜를 지웠어요".
-- **되돌리기** brings back the day, with its time when it had one. It moves no step, pulls nothing along and asks nothing. An item that was given a date meanwhile keeps that one.
+- **되돌리기** brings back the day, with its time when it had one. It moves no step, pulls nothing along and asks nothing. An item that was given a date meanwhile, on another device too, keeps that one: the account is read again before anything is sent.
 - **It can be refused** (user, 2026-12-31): a date may be later than its parent's, when the parent's was moved and the item was left, and the server compares again when it comes back. The toast says why: "프로젝트 마감보다 늦어 '{이름}'의 마감을 되돌리지 못했어요", for a step "할 일 마감보다 늦어 '{이름}'의
   날짜를 되돌리지 못했어요". Any other failure: "'{이름}'의 마감을 되돌리지 못했어요" (a step: 날짜를), with 재시도 as [Move to Trash](#move-to-trash-and-undo-from-phase-60) has it.
 
@@ -1495,7 +1497,7 @@ One rule for the pointer and the keys (from Phase 75). Let go on its own day, no
 - **The left list:** `Tab` goes from the search to the pills, 마감지남, 프로젝트 and 할 일, each one stop. Inside `↑` and `↓` move; on a project `→` unfolds and `←` folds, `Enter` goes in; on a task with steps `→` and `←` show and hide them.
 - **The task window closed** gives the focus back to the card it was opened from; opened by its address, to the item on its day, else to that day, else to 오늘 (Phase 68 MI-1).
 - **Narrow** (user, 2026-12-10), by the width of the Calendar's own area. First, when another day would be under 140px, the list goes from 320 to 240px and today from three to two times a day. When another day would still be under 125px, the list starts closed and [왼쪽 목록] opens it as a drawer over the days, which `Esc`, its button or a press outside
-  close and which steps aside as soon as something is dragged out of it. The head of a narrow day has the number alone.
+  close and which steps aside as soon as something is dragged out of it. The head of a narrow day says how many items it has by the number alone.
 - Toasts stand at the top left of the days, not over the left list.
 - Before the account's items are read nothing is said to be empty. The tab's title is 캘린더 in the device's language.
 
@@ -1683,7 +1685,7 @@ scrolls inside with the cue 아래에 더 있어요 (공통-23).
 
 **Rows.** A result shows its icon, its title and, at the right end, its path
 without the item itself: 홈 for a project on Home, 아이디어 for an idea, a
-step's path ending in its task; from four levels on, "… › " and the last two. From Phase 76 a task's and a step's row
+step's path ending in its task; from four levels on, "… › " and the last two. From Phase 76 a task's and a step's row, in 최근 too (user, 2027-01-01),
 has its project's chip there instead, with the whole path in a [balloon](#the-balloon-of-a-chip).
 `↑` and `↓` move the selection over the rows, a dimmed row being skipped;
 the pointer selects the row it moves over, not one that is drawn under it
@@ -3482,7 +3484,7 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   ([Move to Trash and Undo](#move-to-trash-and-undo-from-phase-60)). From Phase
   61, (6): a create, below. From Phase 73, (7): the Undo notice of an archive, and the suggestion to
   archive ([Archiving a project](#archiving-a-project-and-its-undo-from-phase-73)). From Phase 75 use (5) is also the Undo of a cleared date on the
-  [Calendar](#clearing-a-date), and use (2) a step dropped past its project's deadline. A restore keeps use (3) with the words and
+  [Calendar](#clearing-a-date), and use (2) a step dropped past its task's deadline and its project's too. A restore keeps use (3) with the words and
   buttons of [Restore toasts](#restore-toasts-from-phase-73).
 - **Two buttons and bold words** (from Phase 73): a toast can have a second button (열기 beside 되돌리기) and a part of its sentence in
   bold, the place an item went to. Its text wraps up to the toast's width, and both buttons stay whole.
@@ -4135,6 +4137,8 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/bit-window-focus.ts` *(Phase 60)* | The one-shot wish that a Bit's window takes the focus: in its title, from the menu's Edit (Task 287), or on the window, from `Enter` on the card (Task 288) |
 | `src/components/grid/cell-menu.tsx`, `src/stores/cell-menu-store.ts`, `src/lib/touch-hold.ts` *(Phase 60)* | The empty cell's menu, one by pointer and one by key for the whole Grid (one for each cell drew the Grid 40 % slower), and the create it starts; the cell whose menu is open; the long press that opens it (Task 289), a sidebar built-in entry's too |
 | `src/hooks/use-opening.ts` *(Phase 60)* | Whether an answer still belongs to the dialog that asked, so a late one leaves the dialog shown by then alone (Task 289) |
+| `src/lib/utils/calendar-items.ts`, `calendar-list.ts`, `calendar-drop.ts`; `src/hooks/use-calendar-drop.ts` *(Phase 75)* | What a day, a week and a month hold and the order of the left list; what a drop comes to; its one owner, with its questions ([Calendar](#calendar-from-phases-75-and-76)) |
+| `src/components/calendar/row-card.tsx`, `src/components/calendar/left-list/`; `src/hooks/use-calendar-keys.ts`, `use-day-focus.ts`; `src/lib/copy/calendar.ts` *(Phase 76)* | The card of a project, a task and a step; the left list; the keys of the head and the focus over the days; the words |
 | `src/lib/utils/archive-contents.ts`, `src/lib/utils/item-place.ts`, `src/lib/utils/find-text.ts` *(Phase 73)* | Covers, contents, counts, order and search of the Archive; where an item stands ("홈 › …", "아카이브 › …", "아이디어") and what is with the project above it; a found word in a title. Pure, used by both screens |
 | `src/hooks/use-move-to-archive.ts`, `src/hooks/use-restore.ts` *(Phase 73)* | The one owner of an archive with its Undo, and of a restore with its toast and Undo; plain functions behind the hooks, so Undo works from any page |
 | `src/hooks/use-archive-suggestion.ts`, `src/lib/archive-suggested-mark.ts` *(Phase 73)* | The suggestion to archive, and the device's list of the projects it was shown for |

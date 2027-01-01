@@ -569,7 +569,8 @@ Board: `#/calendar-pool/default/3/<scene>/v3`, `#/calendar/ink/<scene>/v1`,
   (the board draws it on the Bit line; it completes only the step). Its menu
   opens under the whole card, so the step line stays visible.
 - Dragging to a day tints the whole day column; the item lands at the end of
-  the group without a time. The deadline text changes after the drop, not
+  the group without a time (since 2027-01-01 in that group's fixed order: user,
+  `2026-11-10-real-use-feedback` "Visual stage bundle 7"). The deadline text changes after the drop, not
   while dragging.
 - A closed Pool leaves the screen entirely; the button to open it again sits at
   the left end of the Calendar header.
