@@ -2133,7 +2133,7 @@ mode; reduced motion; Korean and English; the launcher's and the Parent field's 
 
 **Commit message:** `feat(favorites): a dotted slot chooses a project, and a Favorite has its project's menu`.
 
-### Task 328: [ ] Dragging into, inside and out of the Favorites, and moving by key
+### Task 328: [x] Dragging into, inside and out of the Favorites, and moving by key
 
 **Files and actions:**
 - **A card into the Favorites:** a drop zone of the Favorites in the Grid's drag context (`grid-dnd.ts`, `drop-answer.ts`: the answer `favorite` with its

@@ -46,6 +46,8 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 | 327 | [proposal] 즐겨찾기에서 제거 has the star crossed out; the board draws only the star of 추가 | a Favorite's card, right-click | `ICONS` in `item-menu.tsx` |
 | 327 | [proposal] Words: 즐겨찾기 {n}개 더 보기 / More favorites, {n}; Remove from favorites; Pin the projects you open often to your favorites | the drawer's button, a card's menu, a dotted slot, in English | `ko-copy.tsv`, `sidebar.ts`, `menu.ts` |
 
+Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/plans/2027-01-01-away-order.md`): Task 328 fixes the findings of its last review, passes the whole gate again and is then accepted without asking, unless a fix changes the accepted look or behavior, something is left for the user to decide, or a finding of medium or higher is left. Then Task 329 in its own session.
+
 ## Task 323 — A Favorite in the store: shown at once, in turn, with its toast
 
 ### Current state
@@ -395,8 +397,8 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 ## Task 328 — Dragging into, inside and out of the Favorites, and moving by key
 
 ### Current state
-- Status: In Progress
-- Next: Finish: the gate, then the browser checks and the Finish review once the local database is free (Phase 72 holds it since 16:53 and has reset it)
+- Status: Accepted
+- Next: Task 329
 - Open: none
 
 ### Log
@@ -447,11 +449,17 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 - Decision: what is held never parts from the pointer, so no card stops at the rail; on the rail every card goes on as its icon, pale and with the forbidding pointer when the Favorites cannot take it, a task as its circle (user, 2027-01-01). Built, to be seen.
 - Decision: a card shrinks into its icon as the pointer comes on the rail, and grows back beside it, in 0.18s; not under reduced motion (user, 2027-01-01). Built, to be seen.
 - Decision: the icon of a card on the rail and its motion accepted (user, 2027-01-01).
+- Stage 3 done: SPEC, DESIGN_TOKENS, DECISION, the plan's entry, the copy table, the maps' README.
+- Review (Finish): 2 to fix now, medium (the drawer that opened by itself closed while it was in use; in a window under about 620px of height the reach under the Favorites went over 휴지통) → fixed. Notes, low → the drawer after an Esc, a test's name → fixed; the rest in the Checkpoint.
+- Review (the fixes): nothing to fix now. Notes, low: two sentences of SPEC, a test by pointer, a test's reset → fixed; the rest in the Checkpoint.
+- Decision: Task 328 accepted by the away order, whose conditions hold: the fixes change no accepted look or behavior, the gate passes, no finding of medium or higher is left (user, 2027-01-01).
 
 ### Checkpoint
-- Changed (stage 2): `favorites/favorite-drag.tsx`, `favorite-signals.tsx`, `use-favorite-drag.ts`, `favorite-dnd.ts`, `favorite-places.ts` (new); the Favorites, their drawer and their motion; `grid-dnd.ts` and `use-drop-answer.tsx`; the rail's keys and menus; the comparison map with 8 scenes.
-- Verified: focused tests, `typecheck`, lint; each guard taken away once. In the browser: a move, a removal and a card by mouse, touch and key, on Home, the Calendar and Trash; twelve Favorites at 1024×640; a refusal, an unknown outcome, offline; forced colours, reduced motion. The reviewer: a typed time beside the path, another tab, the Ideas page.
-- Please check: a card held between two Favorites with room and with all five taken; a Favorite moved, taken out, let go on 휴지통; `Space` `↓` into the drawer; the words of 사이드바-41 to 사이드바-50.
-- Decided without asking: a card over the rail turns into its icon — undo: `CardOnRail`; one more row under the last one takes in — undo: `REACH_BELOW`; the place that opens is lime with an edge — undo: `sidebar-gap` in `parts.css`; the open drawer and the gap before it never remove — undo: `favoritePlaceAt`; a press on a Favorite leaves the open drawer open, its click closes it — undo: `onInteractOutside` in `favorites-drawer.tsx`.
-- Unresolved, low: a Favorite that another tab removed while it is held by pointer is announced as dropped or removed, though nothing is sent; `Space` `↓` `Space` with no time at all between them opens the project.
-- Not checked: Firefox and real Safari; a real touch device and a real screen reader; English on screen; the drags of the Ideas page, the Calendar and the task window after this change (at Finish).
+- Changed: `favorites/favorite-drag.tsx`, `favorite-signals.tsx`, `use-favorite-drag.ts`, `favorite-dnd.ts`, `favorite-places.ts`, `follow-pointer.ts`, `card-over-rail.tsx`, `card-landing-store.ts` (new); the Favorites, their drawer, its button and their motion; `grid-dnd.ts`, `drop-answer.ts`, `use-dnd.ts`; the rail's keys and menus; the comparison map with 8 scenes; SPEC, DESIGN_TOKENS, DECISION, the copy table.
+- Verified: the gate without `test:db` and `check:edge` (6189 tests on the last change of the app's code; after it only a test, documents and the map); each guard taken away once. In the browser, by mouse, touch and key: the acceptance lines on Home, a Grid, the Calendar, Trash and the Ideas page; twelve Favorites at 1024×640; 1366×600 and 1366×560; a refusal, an unknown outcome, offline; another tab; a typed time beside the path; Back in mid-drag on the production build; English; the drags of the Grid, the Calendar, the Ideas page and the task window. Forced colours and reduced motion were seen before the others made way.
+- Please check: seen and accepted by the user over several rounds on 2027-01-01.
+- Decided without asking: one more row under the last one takes in — undo: `REACH_BELOW`; the open drawer and the gap before it never remove — undo: `favoritePlaceAt`; a press on a Favorite leaves the open drawer open, its click closes it — undo: `onInteractOutside` in `favorites-drawer.tsx`; a drawer that opened by itself stays once it is used — undo: `onUse`.
+- Unresolved, all low: a Favorite dropped on the drawer's button before it opens, then refused, "returns to the rail, but the focus stays on the drawer's button"; a card held over five Favorites and cancelled can leave the Tab stop on that button; a screen reader hears that something was added or dropped before the toast says that it failed, as with a card on a Grid; a Favorite that another tab removed while it is held by pointer is announced as dropped or removed; the wheel does not count as use of the drawer; "something let go outside within 0.3s of leaving the drawer" keeps it open for about a second; `Space` `↓` `Space` with no time between them opens the project.
+- Not checked: "Real touch hardware, Safari and Firefox", a real screen reader; "a second finger pressing in the drawer while the first still holds something"; the gap, the icon of a card and the drawer's button in forced colours after the last changes of the gap; the one corrected selector of the comparison map, since the database went back to the other phase.
+- Lesson: a held thing that stops short of the pointer is let go where nothing takes it, and a script that moves the pointer itself never notices → let the user drag early, with the first rough build. A picture of a part alone misled the choice of the drawer's button → show an option on the whole rail at real size from the first sheet. (skill) three sheets of one button came before the user's own rule for the theme was asked for.
+- Review: 1 a card moved by key lit the Favorites (medium) → fixed. 2 no line in forced colours (medium) → fixed. 3 the drawer closed by touch (medium) → fixed. 4 the drawer closed while in use (medium) → fixed. 5 휴지통 in a low window (medium) → fixed.
