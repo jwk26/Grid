@@ -211,3 +211,31 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Not checked: "the real `update_chunk()` and the database suites" run at the phase close (the browser checks met the real function); "no test joins the window, the queue and the real store"; the side-by-side comparison with the old code that the plan asks for: only the new code was run in the browser.
 - Lesson: (skill) a search of `.env.local` for addresses printed its secrets → name the exact keys wanted, never a prefix.
 - Review: the plan's 7, fix now → in the plan | the code's 1 (medium, fix now) → fixed (64bd802e) | promotion and Trash without a test (medium, note) → fixed (64bd802e) | Finish: none to fix now.
+
+## Task 363 — A drop on the Calendar, judged apart
+
+### Current state
+- Status: In Progress
+- Next: the rule and its tests
+- Open: none
+
+### Log
+- Work plan: one stage, since the rule has no caller without the hook. User looks at or decides: none (the result at acceptance).
+  - **The rule,** tests first. `src/lib/utils/calendar-drop.ts` (new, pure): from the item, the target (a day, or the left list with whether the card came from a day) and the live rows it gives `none`, `own-day` (apart, for Task 364's `takeBack()`), `clear`, `refused`, or `day` with the new date, the parent to ask about and the rows to pull; both can be there.
+    - With a time it keeps it; without one, a leftover `time_all_day` included, it gets the day, all day. Its own day is the same local day, so that the second 01:30 of a repeated hour is not written. Nothing to clear gives `none`.
+    - A project asks about no parent; a task is held to its project, a step by `judgeStep()`; the rows to pull by `listPull()`.
+    - The live rows are what the Calendar holds (`calendarRows()` over `getCalendarItems()`), read as the card is let go.
+    - "The new day with its own time" stands in `pull-deadlines.ts` too: one function for both, in `deadline.ts`.
+  - **The owner.** `src/hooks/use-calendar-drop.ts` (new): the drag and today's question with `ConflictState`. One call or none; a date always with its all-day flag, in the old window's yes too; a clear as today. `refused` shows 알림-42 in the device's language. Until Task 364, as today: a step that has to ask opens the old window; a task is sent and refused by the server; what is later inside is not asked about; a step takes no place.
+  - **Out of `use-dnd.ts`:** the Calendar's part. The sensors of both hooks move to `src/hooks/use-card-sensors.ts`. `calendar/layout.tsx` uses the new hook and goes on setting the flag that `isDragActive()` reads.
+  - **Words:** 알림-42 in `feedback.ts`, `copy-table.test.ts` and the copy table, with its English: "Couldn't move the date of '{name}' past the project's due date".
+  - **Documents:** SPEC (the week's drop, the toasts, the file table); what is left of Phase 67 mi-1 in `Issues_Deferred.md`.
+  - **Verification.**
+    - The rule: the plan's table by name, then a second, separately written rule on made-up accounts, with a count of each answer; a zone that changes its clock (`inZone()`); an all-day date ends there as in `deadline.ts`.
+    - The hook: the Calendar's cases of `use-dnd.writes.test.ts` move, with whole rows, and each that writes nothing writes when dropped a day later. An undated step's yes sends the day, all day. An item trashed, finished, moved or dated during the drag; a change this tab has not read (one request, its refusal told); an account left.
+    - `calendar-drag-sources.test.tsx` runs the real hook; the five page tests fake the new one. The Grid's cases stay. Each guard that protects a date is taken out once.
+    - In the browser, second database under its hold file, both views, mouse and touch (a script of its own): a task and a step without a date, a task at 15:00, a step past both deadlines with its toast in both languages, a day to a pool, a Favorite let go on a day, a drag on a Grid; requests counted, rows read from the database.
+    - An `expert` once it is built and at Finish; the app lane's full gate.
+  - Learnings: dnd-kit, Testing.
+- Review (work plan): 1 the old window's yes could still save 00:00 as a time, 2 moved "writes nothing" tests would pass on wrong code, 3 `none` covered its own day too (medium, fix now) → all in the plan. Notes, low: the repeated hour, a second clear, a change not read yet, the leftover flag, SPEC's toast table, `conflictState` left in `grid-runtime.test.tsx` → in the plan or done with the code; "two ends for an all-day date (older)", an hour apart on days of 23 and 25 hours → left; tasks and steps dropped before this change "keep 00:00 as a time and will carry it to each new day" → told to the user, left as they are.
+- Decision: go-ahead on the work plan, with the English of 알림-42 and the older 00:00 left as they are (user, 2027-01-01).
