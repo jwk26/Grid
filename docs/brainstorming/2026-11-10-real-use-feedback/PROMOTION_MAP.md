@@ -101,6 +101,7 @@
   (DECISION "Visual stage bundle 7").
   A fifth one (user, 2027-01-01): bundle 9 (the Ideas page, §3.10 and §3.10a) is planned before bundles 7 and 8 are built. Only the plan is made; its screens
   start after Phase 73 has closed, matched with the code first; the order of 75, 73 and 76 stays open (DECISION "Visual stage bundle 9").
+  Since then: Phase 75 is the next app phase after 70 (user, 2027-01-01); the order of 73 and 76 is open (DECISION "Visual stage bundle 7").
 
 ## 2. Phase order
 
@@ -445,7 +446,7 @@ tasks).
   - **Phase 75, the rules, without a new look:** first the month in which a date can change (Phase 67 mi-3; user, 2026-12-26); what the left list and the days hold and their order; what a drop does, with its
     questions and the pulling window ("From bundle 5"); a step's date with its place in one call, here and in the task window ("From Phase 68", "From bundle 6"), with every condition of Phase 71 mi-1 as a test; clearing a date with Undo. The create window takes a day since Phase 65, so what opens it with one is a look and belongs to 76.
   - **Phase 76, the screens:** the cards, the week, the month, the left list with its search and its steps, dragging, the keys, the narrow window, the balloon of a chip.
-- **Waits for:** 75 for Phase 70, closed and merged, with which the plan is matched first; 76 for 75. Whether Phase 73 is built before, after or beside them the user decides with the list of shared files at the end of this plan (the execution plan).
+- **Waits for:** 75 for Phase 70, closed and merged, with which the plan is matched first; 76 for 75. Phase 75 is the next app phase after 70 (user, 2027-01-01); whether Phase 73 is built before, after or beside 76 the user decides with the list of shared files at the end of this plan (the execution plan).
 - **The balloon of a chip** (user, 2026-12-27 and 2026-12-29; drawn in `grid-final-board@27d8668`, `#/options/b7-chip/…`) is built here or in Phase 73, whichever comes first, as one part: the Calendar's cards, lists and search; the launcher's search, where a
   chip takes the place of the path at the right end of a task's and a step's row; the task window's chip, whose balloon then says the whole path in place of the cut name. A chip is for a task only.
 - **The row card** is built here; the Ideas page's map (§3.10) and the rows of Trash (§3.9) take it in their phases, or bring it if Trash should come first. (§3.5 calls the map's card the Grid card's part; DECISION R15 makes it the Calendar's, so

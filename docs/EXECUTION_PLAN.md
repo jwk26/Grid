@@ -88,8 +88,8 @@ Execution plan mode: scaled
 > while Phase 70 was open and before the Calendar, the third exception (user). See
 > [Visual Stage Bundle 8 — Phases 72–74](#visual-stage-bundle-8--phases-7274).
 > Bundle 7 (2027-01-01) is Phases 75 (Tasks 360–365 and 377, app lane: the Calendar's rules, after Phase 70) and 76 (Tasks 366–376 and 378, app
-> lane: its screens, after 75); planned after bundle 8 and while Phases 70 and 72 were open, the fourth exception (user). Whether Phase 73 or
-> these are built first the user decides. See
+> lane: its screens, after 75); planned after bundle 8 and while Phases 70 and 72 were open, the fourth exception (user). Phase 75 is the
+> next app phase after 70 (user, 2027-01-01), open since that day; the order of 73 and 76 is open. See
 > [Visual Stage Bundle 7 — Phases 75–76](#visual-stage-bundle-7--phases-7576).
 > Bundle 9 (2027-01-01) is Phases 77 (Tasks 381–382, db lane: an idea kept as done, candidates that stay; after Phase 72), 78 (Tasks 383–394, app lane: the
 > Ideas page, writing and splitting, with 403 and 404; after 73 and 74) and 79 (Tasks 395–402 and 405, app lane: placing and finishing; after 77 and 78); planned before bundles 7 and 8 were built, the
@@ -215,8 +215,8 @@ do not rebuild eight isolated production trees. No new storage is required.
 | Visual stage bundle 5 | `COMPLETED` (2026-12-28) | Phase 66 (Tasks 307–308, db lane) and Phase 67 (Tasks 309–314, app lane) ran side by side, both closed and archived (2026-12-26); Phase 68 (Tasks 315–318, 321, 322 and 334, app lane), which waited for both, closed and archived (2026-12-28). Bundle 6 follows. |
 | Trash and Archive side line | `COMPLETED` (2026-12-27) | Phase 69 (Tasks 319–320, db lane), beside Phase 68, closed and archived (2026-12-27). |
 | Visual stage bundle 6 | Completed (planned 2026-12-27; matched with Phase 68 as it closed, 2026-12-28) | Phase 70 (Tasks 323–329, 332 and 333, app lane) and Phase 71 (Tasks 330–331, db lane) ran side by side. Phase 68, for which both waited, is closed. Phase 71 closed and archived (2026-12-29), Phase 70 too (2027-01-01). |
-| Visual stage bundle 8 | Planned (2026-12-31) | Phase 72 (Tasks 335–340, db lane) is open since 2027-01-01; Phase 70, beside it, has closed. Phase 73 (Tasks 341–349 and 359, app lane) waits for 70 and 72 and is matched with them first; Phase 74 (Tasks 350–358, app lane) waits for 73. Which of Phase 73 and the Calendar's phases (bundle 7) comes first the user decides. |
-| Visual stage bundle 7 | Planned (2027-01-01) | Phase 75 (Tasks 360–365 and 377, app lane) waits for Phase 70 alone and is matched with it first; it may run beside Phase 72. Phase 76 (Tasks 366–376 and 378, app lane) waits for 75. Neither needs Phase 73, nor does 73 need them. |
+| Visual stage bundle 8 | Planned (2026-12-31) | Phase 72 (Tasks 335–340, db lane) is open since 2027-01-01; Phase 70, beside it, has closed. Phase 73 (Tasks 341–349 and 359, app lane) waits for 70 and 72 and is matched with them first; Phase 74 (Tasks 350–358, app lane) waits for 73. Phase 75 is the next app phase after 70 (user, 2027-01-01); the order of 73 and 76 is open. |
+| Visual stage bundle 7 | Planned (2027-01-01) | Phase 75 (Tasks 360–365 and 377, app lane), which waited for Phase 70 alone and was matched with it first, is open since 2027-01-01, beside Phase 72. Phase 76 (Tasks 366–376 and 378, app lane) waits for 75. Neither needs Phase 73, nor does 73 need them. |
 | Visual stage bundle 9 | Planned (2027-01-01) | Phase 77 (Tasks 381–382, db lane) waits for Phase 72 alone. Phase 78 (Tasks 383–394, 403 and 404, app lane) waits for 73 and 74 and is matched with them first; its Tasks 394 and 404 wait for 77 too. Phase 79 (Tasks 395–402 and 405, app lane) waits for 77 and 78. |
 | Stabilization | `COMPLETED` | Phase 51 (Tasks 251–254, app lane) closed and archived (2026-11-05); no migration. What it left is in `Issues_Deferred.md`. |
 | Feedback lane | `COMPLETED` | Phase 49 (Tasks 241–244) closed and archived (2026-10-24); Phase 50 (Tasks 245–250 and 245A) closed and archived (2026-10-31). What it left is in `Issues_Deferred.md`. The theme stage follows. |
@@ -338,7 +338,7 @@ Visual stage bundle 8, 72 beside 70, then 73, then 74:
   [Phase 70 Final Close]+[Phase 72 Final Close]→341→342→343, 342→344, 341→359, 343+344→346→347, 347+359→348→349, 345  Phase 73 (app lane)
   →379, 350, 351, 379+350→380, 350+351+380→352→353→354→355→356→357→358  Phase 74 (app lane)
 
-Visual stage bundle 7, 75 after 70, then 76; before or after 73 as the user decides:
+Visual stage bundle 7, 75 the next app phase after 70 (user, 2027-01-01), then 76, before or after 73 as the user decides:
   [Phase 70 Final Close]→360→363, 361, 362→377, 377+363→364, 377+363→365  Phase 75 (app lane; worked as 360, 361, 362, 377, 363, 364, 365)
   →366, 367→368→369→370→371→372→373→374→375→376→378  Phase 76 (app lane; 368 after both 366 and 367)
 
@@ -407,7 +407,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 72 | db | Planned | [Visual stage bundle 8: undoing a restore, and nothing archived on its own](#phase-72--undoing-a-restore-and-nothing-archived-on-its-own) | 335–340 | Waits for Phase 71 (closed 2026-12-29), so for nothing; open since 2027-01-01. Four migrations (335, 336, 337, 340). |
 | Phase 73 | app | Planned | [Visual stage bundle 8: the Archive screen](#phase-73--the-archive-screen) | 341–349, 359 | Waits for Phases 70 and 72, closed and merged, and is matched with both before its first task. Never open together with another app phase unless the user decides it. No migration. |
 | Phase 74 | app | Planned | [Visual stage bundle 8: the Trash screen](#phase-74--the-trash-screen) | 350–358, 379, 380 | Waits for Phase 73, closed and merged; not for the Calendar's phases. Tasks 379 and 380 are the question windows of the whole app (user, 2027-01-01). No migration. |
-| Phase 75 | app | Planned | [Visual stage bundle 7: the Calendar's rules](#phase-75--the-calendars-rules) | 360–365, 377 | Waits for Phase 70, closed and merged, and is matched with it before its first task; not for 72 or 73. Never open together with another app phase unless the user decides it. No migration. |
+| Phase 75 | app | Planned | [Visual stage bundle 7: the Calendar's rules](#phase-75--the-calendars-rules) | 360–365, 377 | Waits for Phase 70 (closed 2027-01-01) and was matched with it; not for 72 or 73. Open since 2027-01-01. Never open together with another app phase unless the user decides it. No migration. |
 | Phase 76 | app | Planned | [Visual stage bundle 7: the Calendar's screens](#phase-76--the-calendars-screens) | 366–376, 378 | Waits for Phase 75, closed and merged; not for 73. Never open together with another app phase unless the user decides it. No migration. |
 | Phase 77 | db | Planned | [Visual stage bundle 9: an idea kept as done, and candidates that stay](#phase-77--an-idea-kept-as-done-and-candidates-that-stay) | 381–382 | Waits for Phase 72 alone, closed and merged; beside any app phase, deployed before or after 73. Two migrations. |
 | Phase 78 | app | Planned | [Visual stage bundle 9: the Ideas page, writing and splitting](#phase-78--the-ideas-page-writing-and-splitting) | 383–394, 403, 404 | Waits for Phases 73 and 74, closed and merged, and is matched with the code before its first task; Tasks 394 and 404 also for 77. Never open together with another app phase unless the user decides it. No migration. |
@@ -1875,7 +1875,7 @@ Workflow trials of this `/craft-docs`: none; no open finding has a test conditio
 | Phase | Lane | Waits for |
 |---|---|---|
 | 72 | db | Phase 71, closed and merged on 2026-12-29, so nothing is left to wait for. No code of 70 is needed. Runs beside 70 |
-| 73 | app | Phases 70 and 72, both closed and merged: it builds on the rail, the `+` menu and the menu of a Favorite (70), and calls the new store methods (72). Before its first task it is matched with both ("Before Phase 73 starts"). No two app phases are open together unless the user decides it; whether this one or the Calendar's comes first the user decides with the tables of bundle 7 ("What Phase 73 and these phases share") |
+| 73 | app | Phases 70 and 72, both closed and merged: it builds on the rail, the `+` menu and the menu of a Favorite (70), and calls the new store methods (72). Before its first task it is matched with both ("Before Phase 73 starts"). No two app phases are open together unless the user decides it; Phase 75 is the next one after 70 (user, 2027-01-01), and whether this one or Phase 76 comes first the user decides with the tables of bundle 7 ("What Phase 73 and these phases share") |
 | 74 | app | Phase 73, closed and merged: its toasts, the place of an item, the found word and the chip. Not the Calendar's phase |
 
 - **Shared files of 70 and 72:** `docs/`, and in `src/` `src/lib/db/supabase-store.ts`, `datastore.ts`, `supabase-calls.ts` and
@@ -2648,7 +2648,7 @@ Workflow trials of this `/craft-docs`: none; no open finding has a test conditio
 | 75 | app | Phase 70, closed and merged, and nothing else: it writes in the Calendar's page and in `use-dnd.ts` after Tasks 324, 326, 328 and 332, and a step's place uses the store's pending `rule` of Task 323. Phase 71, whose option it calls, closed on 2026-12-29. No code or migration of 72 or 73 is needed. Before its first task it is matched with 70 ("Before Phase 75 starts") |
 | 76 | app | Phase 75, closed and merged. Not Phase 73: whichever comes first builds the balloon of a chip |
 
-- **Phase 73 and these two:** two screen phases are never open together (user, 2026-12-27). Which comes first, and whether any two run side by side, the user decides with [the tables below](#what-phase-73-and-these-phases-share); nothing here presumes an answer.
+- **Phase 73 and these two:** two screen phases are never open together (user, 2026-12-27). Phase 75 is the next app phase after 70 (user, 2027-01-01). Whether 73 or 76 comes first, and whether any two run side by side, the user decides with [the tables below](#what-phase-73-and-these-phases-share); nothing here presumes an answer.
 - **Beside Phase 72 (db):** 75 may run beside it. Shared files are `docs/`, `src/lib/db/supabase-store.ts`, `datastore.ts` and `state-switch.ts` with their tests, at other methods: 72 the restores, the deletes and their verdicts, 75 `updateChunk()` alone. What 72 changes in the
   shared database shows on no screen of these phases. The phase that merges second takes `main`, runs `pnpm install` and its full gate again.
 - **One local Supabase, one hold file** (`/tmp/griddo-local-supabase.hold`), by the rules of bundle 5 ("Lanes and phase waits" there): every use of the local database holds it, and 75 or 76 seeds each time it takes it.
@@ -3184,7 +3184,7 @@ Workflow trials of this `/craft-docs`: none; no open finding has a test conditio
 | 78 | app | Phases 73 and 74, closed and merged: the page's Archive has left the same files, the questions have their frame, a toast can have what it needs. Before its first task it is matched with the code ("Before Phase 78 starts"). Its Tasks 394 and 404 wait for Phase 77 too, closed and deployed; the other tasks do not |
 | 79 | app | Phases 77 and 78, closed and merged |
 
-- **Phases 75 and 76 (the Calendar)** are waited for by neither. Two screen phases are never open together (user, 2026-12-27); the order of 73, 75 and 76 is the user's and nothing here presumes it. What is shared with them stands below.
+- **Phases 75 and 76 (the Calendar)** are waited for by neither. Two screen phases are never open together (user, 2026-12-27); Phase 75 is the next app phase after 70 (user, 2027-01-01), and the order of 73 and 76 is the user's; nothing here presumes it. What is shared with them stands below.
 - **One local Supabase, one hold file** (`/tmp/griddo-local-supabase.hold`), by the rules of bundle 5 ("Lanes and phase waits" there).
 - **What waits for the deploy of Phase 73 in the database** (the second cleaning, the contract of the old archive functions) is no task here: it is the first DB-lane phase **opened after** that deploy, without a number yet ([Next Numbers](#next-numbers); PROMOTION_MAP §3.10b; user, 2027-01-01).
 - **Unattended runs** (`/run-task`, `unattended.md`), once the phase is open. An app-lane and a DB-lane task never run at the same time without the user.
@@ -4003,7 +4003,7 @@ This register covers every implementation/test path declared by two or more task
 
 ## Next Numbers
 
-- **Next planned implementation phase/task:** Phase 72 (db lane, Tasks 335 to 340) of bundle 8, open. In the app lane, free since Phase 70 closed (2027-01-01), comes either Phase 73 (after 72 too) or Phase 75 (the Calendar's rules, then 76, its screens); the user decides which, with the tables of bundle 7. Once 72 has closed the DB lane has Phase 77 (Task 381). The Ideas page (78, then 79) comes after 73 and 74.
+- **Next planned implementation phase/task:** Phase 72 (db lane, Tasks 335 to 340) of bundle 8, open. In the app lane Phase 75 (the Calendar's rules, Tasks 360 to 365 and 377), open since 2027-01-01 (user). Whether Phase 73 (after 72 too) or Phase 76 (the Calendar's screens, after 75) comes before the other the user decides with the tables of bundle 7. Once 72 has closed the DB lane has Phase 77 (Task 381). The Ideas page (78, then 79) comes after 73 and 74.
 - **The first DB-lane phase that is opened after Phase 73 is deployed** has no number yet (PROMOTION_MAP §3.10b; user, 2027-01-01). Whatever else it changes, it (1) runs the function of Task 337 once more for every account (SCHEMA Hook 10), with the rows counted before and after, and (2) removes `archive_bit()`, `unarchive_bit()`, `archive_scratch()` and
   `classify_archive_scratch_recovery()` with their suites. **Phase 77 is not it,** also when it should be deployed later than 73. If it is opened after Phase 79 is deployed, it also takes the `reconcile_*` functions; otherwise a later DB-lane phase does.
 - **Next unallocated numbers:** Phase 80 / Task 406. Phases 42–79 and

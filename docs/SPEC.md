@@ -278,8 +278,8 @@ card menu and creating from Calendar", "Calendar weekly view") and the Korean-fi
 [`DECISION.md`](brainstorming/2026-11-17-korean-first/DECISION.md) ("Calendar design two"). It was planned after
 bundle 8. Phase 75 (app): the rules of the [Calendar](#calendar-from-phases-75-and-76) on today's screens, and a
 step's date with its place in one call, in the task window too. Phase 76 (app, after 75): the week, the month, the left list, dragging and
-the keys, and the balloon of a chip in the launcher and the task window. No database work. Whether the Archive's phase or the
-Calendar's comes first is open. Until a task lands, the code keeps today's behavior.
+the keys, and the balloon of a chip in the launcher and the task window. No database work. Phase 75 is the next
+app phase after 70 (user, 2027-01-01); whether the Archive's phase (73) or 76 comes first is open. Until a task lands, the code keeps today's behavior.
 
 ## Visual Stage Amendment — Bundle 9, 2027-01-01
 
