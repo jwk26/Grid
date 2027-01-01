@@ -45,6 +45,8 @@ export type SidebarEntryProps = Omit<ComponentPropsWithRef<"button">, "title"> &
   isMenuOpen?: boolean;
   /** The drag that is going on has a use for it, so it does not dim. */
   isBright?: boolean;
+  /** How it is moved by key. */
+  describedBy?: string;
 };
 
 /**
@@ -63,6 +65,7 @@ export function SidebarEntry({
   isOpen = false,
   isMenuOpen = false,
   isBright = false,
+  describedBy,
   children: marks,
   onFocus,
   onKeyDown,
@@ -109,7 +112,7 @@ export function SidebarEntry({
             }}
             aria-current={isCurrent ? "page" : undefined}
             // The balloon says no more than the name.
-            aria-describedby={undefined}
+            aria-describedby={describedBy}
             aria-label={markedName ?? label}
             data-dim={isDragging && !isBright ? "" : undefined}
             data-hot={isMenuOpen ? "" : undefined}

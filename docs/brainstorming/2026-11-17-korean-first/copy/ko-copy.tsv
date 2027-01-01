@@ -86,6 +86,15 @@
 사이드바-40	사이드바	말풍선 · 안내			{n}일 넘게 백업을 확인하지 못함	{n}일 넘게 백업을 확인하지 못함	No backup check in over {n} days		새 제안	Phase 70 Task 325				계정 풍선의 백업 줄 · 단계에서 정함(Phase 70 Task 325)
 사이드바-41	사이드바	읽기 글(aria)			'{이름}', 즐겨찾기 {n}번째에 추가	'{이름}', 즐겨찾기 {n}번째에 추가	'{name}', add to favorites at position {n}		새 제안	Phase 70 Task 328				끌기: 카드를 즐겨찾기 위로 · 단계에서 정함(Phase 70 Task 328)
 사이드바-42	사이드바	읽기 글(aria)			'{이름}', 즐겨찾기 {n}번째에 추가했어요	'{이름}', 즐겨찾기 {n}번째에 추가했어요	'{name}' added to favorites at position {n}		새 제안	Phase 70 Task 328				끌기: 카드를 즐겨찾기에 놓았을 때 · 단계에서 정함(Phase 70 Task 328)
+사이드바-43	사이드바	읽기 글(aria)			Space로 들고 위아래 화살표로 옮긴 다음 다시 Space로 놓아요. Esc를 누르면 취소해요.	Space로 들고 위아래 화살표로 옮긴 다음 다시 Space로 놓아요. Esc를 누르면 취소해요.	Press Space to pick it up, the up and down arrow keys to move it, and Space again to drop it. Press Escape to cancel.		새 제안	Phase 70 Task 328				즐겨찾기마다 읽음, Grid-33과 같게 · 단계에서 정함(Phase 70 Task 328)
+사이드바-44	사이드바	읽기 글(aria)			옮길 수 있는 즐겨찾기	옮길 수 있는 즐겨찾기	movable favorite		새 제안	Phase 70 Task 328				즐겨찾기의 역할 이름, Grid-34와 같게 · 단계에서 정함(Phase 70 Task 328)
+사이드바-45	사이드바	읽기 글(aria)			'{이름}', 즐겨찾기 {n}번째. 들었어요	'{이름}', 즐겨찾기 {n}번째. 들었어요	'{name}', position {n} in favorites. Picked up		새 제안	Phase 70 Task 328				즐겨찾기 끌기: 들었을 때 · 단계에서 정함(Phase 70 Task 328)
+사이드바-46	사이드바	읽기 글(aria)			'{이름}', 즐겨찾기 {n}번째	'{이름}', 즐겨찾기 {n}번째	'{name}', position {n} in favorites		새 제안	Phase 70 Task 328				즐겨찾기 끌기: 옮기는 동안 · 단계에서 정함(Phase 70 Task 328)
+사이드바-47	사이드바	읽기 글(aria)			'{이름}', 즐겨찾기에서 제거	'{이름}', 즐겨찾기에서 제거	'{name}', remove from favorites		새 제안	Phase 70 Task 328				즐겨찾기 끌기: 사이드바 밖 · 단계에서 정함(Phase 70 Task 328)
+사이드바-48	사이드바	읽기 글(aria)			'{이름}', 즐겨찾기 {n}번째에 놓았어요	'{이름}', 즐겨찾기 {n}번째에 놓았어요	'{name}' dropped at position {n} in favorites		새 제안	Phase 70 Task 328				즐겨찾기 끌기: 놓았을 때 · 단계에서 정함(Phase 70 Task 328)
+사이드바-49	사이드바	읽기 글(aria)			'{이름}', 즐겨찾기 {n}번째로 돌아왔어요	'{이름}', 즐겨찾기 {n}번째로 돌아왔어요	'{name}' is back at position {n} in favorites		새 제안	Phase 70 Task 328				즐겨찾기 끌기: 제자리로 돌아왔을 때 · 단계에서 정함(Phase 70 Task 328)
+사이드바-50	사이드바	읽기 글(aria)			'{이름}', 즐겨찾기에서 제거했어요	'{이름}', 즐겨찾기에서 제거했어요	'{name}' removed from favorites		새 제안	Phase 70 Task 328				즐겨찾기 끌기: 밖에 놓았을 때 · 단계에서 정함(Phase 70 Task 328)
+사이드바-51	사이드바	말풍선 · 안내			놓으면 제거	놓으면 제거	Release to remove	사용자 2027-01-01 (Task 328)	새 제안	Phase 70 Task 328				즐겨찾기를 사이드바 밖으로 끌 때, 사이드바-14 대신 · 확정(user, 2027-01-01)
 Grid-1	Grid 화면	머리글	Discard what you’ve written?	쓰던 글을 지울까요?	쓰던 글을 지울까요?	쓰던 글을 지울까요?	Discard your text?	제안	시험 번역	화면 파일 글		4	http://localhost:5200/#/grid/default/home-qa-ask-esc	빠른 추가 Esc 확인 창(그대로)
 Grid-2	Grid 화면	창 글	Once discarded, it can’t be brought back.	지우면 다시 볼 수 없어요.	지우면 되돌릴 수 없어요.	지우면 되돌릴 수 없어요	This can't be undone	제안	시험 번역	화면 파일 글		4	http://localhost:5200/#/grid/default/home-qa-ask-esc	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌 · "다시 볼 수 없어요"보다 뜻이 분명하게. 다른 확인 창의 "되돌릴 수 없어요."와 같은 말
 Grid-3	Grid 화면	알림	Created “Send the NDA”	Created “{이름}”	'{이름}' 할 일을 만들었어요	'{이름}'을(를) 만들었어요		규칙	시험 번역	화면 파일 글		2	http://localhost:5200/#/grid/default/project-newly	②-가 4 — 이름 뒤 조사(받침으로 고름, 로마자 · 숫자 끝은 을(를)), 종류 낱말 없음, 한 문장 알림은 온점 없음 · 사용자가 친 이름 뒤 조사 없음(11-24) — 조사는 "할 일"에. 프로젝트면 "'{이름}' 프로젝트를 만들었어요" 예: Created “첫 글 초안”

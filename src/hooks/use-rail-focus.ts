@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useEffectEvent, useLayoutEffect, useMemo, useReducer, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
+import { isDragActive } from "@/lib/dialog-layer";
 import { isFocusFree } from "@/lib/grid-stop";
 
 // The rail as one Tab stop with arrow keys (SPEC §Sidebar, Keyboard). Its stops are the elements with a
@@ -89,6 +90,8 @@ export function useRailFocus<Element extends HTMLElement>(page: string, current:
     const place = before.keys.indexOf(memory.key);
     const filled = before.places.indexOf(memory.key);
     const next = (filled === -1 ? undefined : places[Math.min(filled, places.length - 1)]) ?? [...before.keys.slice(place + 1), ...before.keys.slice(0, Math.max(place, 0)).reverse()].find((key) => keys.includes(key));
+    // Given to another entry already, as to the drawer's button for a Favorite that went in there.
+    if (entries.some((entry) => entry === document.activeElement)) return;
     if (next === undefined || (memory.isFocused && before.page !== page)) return setMemory(null);
     // Asked now: the page may have given the focus a place already, before the rail heard that its entry lost it.
     const focused = document.activeElement;
@@ -117,7 +120,8 @@ export function useRailFocus<Element extends HTMLElement>(page: string, current:
   function onKeyDown(event: KeyboardEvent<Element>) {
     const entry = entryOf(event);
     const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
-    if (entry === null || step === 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    // The arrows of a move by key are the move's.
+    if (entry === null || step === 0 || isDragActive() || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     // At the ends too: the rail would scroll.
     event.preventDefault();
     const entries = entriesOf(event.currentTarget);

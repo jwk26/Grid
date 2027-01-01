@@ -217,12 +217,9 @@
   --favorite-slot-margin: 4px;
   --favorite-slot-line: 48 6.3% 62.4%; /* #a5a399 */
   --favorite-box-radius: 6px;
-  --favorites-lit-edge: -5px -6px; --favorites-lit-radius: 10px;
-  --favorites-line: 2px; --favorites-line-width: 52px; --favorites-line-end: 8px;
-  --drawer-count-size: 13px;
-  --drawer-count-weight: 800;
-  --drawer-count-leading: 1.3;
-  --drawer-count-spacing: -0.01em;
+  --favorites-lit-edge: -5px max(-6px, (var(--sidebar-button-size) - var(--sidebar-width)) / 2 + 2px); --favorites-lit-radius: 10px;
+  --held-size: 46px; --held-radius: 8px; --held-minus: 22px; --held-words-gap: 10px;
+  --drawer-button-radius: 12px;
   --drawer-width: 220px;
   --drawer-row-height: 40px;
   --drawer-row-gap: 2px;
@@ -669,7 +666,6 @@
     --sidebar-button-by-width: 38px;
     --sidebar-icon-size: 18px;
     --sidebar-line-width: 20px;
-    --drawer-count-size: 12px;
   }
 }
 
@@ -680,7 +676,6 @@
     --sidebar-icon-size: 16px;
     --sidebar-line-width: 18px;
     --sidebar-short-line-width: 12px;
-    --drawer-count-size: 11px;
   }
 }
 

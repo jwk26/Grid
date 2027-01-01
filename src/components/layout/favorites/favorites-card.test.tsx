@@ -28,11 +28,24 @@ const CARD = node("card", { title: "건강검진" });
 
 const TOP = 350;
 const STEP = 50;
+/** Where the page lays out a child of the two lists: jsdom lays out nothing. The one that is dragged takes no room. */
+function layOut(step: (list: Element) => number) {
+  const inFlow = (list: Element) => [...list.children].filter((child) => child.querySelector("[data-origin]") === null);
+  const isListed = (element: Element) => element.parentElement?.matches('[data-slot="sidebar-favorites"], [data-slot="sidebar-drawer-rows"]') === true;
+  vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) {
+    return isListed(this) ? inFlow(this.parentElement!).indexOf(this) * step(this.parentElement!) : 0;
+  });
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+    return isListed(this) ? step(this.parentElement!) - (this.dataset.slot === "sidebar-gap" ? 0 : 1) : 0;
+  });
+}
+
 /** The rail 68px wide, and its Favorites, slots and the drawer's button 44px high, 6px apart. */
 beforeEach(() => {
   vi.stubGlobal("innerHeight", 960);
   useLocaleStore.setState({ language: "ko" });
   useToastAnchorStore.setState({ dragActive: false });
+  layOut(() => STEP);
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
     const box = (left: number, top: number, width: number, height: number) => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON() {} }) as DOMRect;
     if (this.matches('[data-part="sidebar"]')) return box(0, 0, 68, 960);
@@ -50,7 +63,7 @@ afterEach(() => {
 
 function Card({ type }: { type: "node" | "bit" }) {
   const { listeners, setNodeRef } = useDraggable({ id: "draggable-card", data: { id: "card", type, title: "건강검진", x: 0, y: 0 } });
-  return <div ref={setNodeRef} {...listeners} data-testid="card" />;
+  return <div ref={setNodeRef} {...listeners} data-testid="card" tabIndex={0} />;
 }
 function Page({ favorites, card = CARD, type = "node" }: { favorites: Node[]; card?: Node; type?: "node" | "bit" }) {
   const { activeItem, handleDragCancel, handleDragEnd, handleDragStart, sensors } = useDnd();
@@ -90,19 +103,19 @@ async function drop() {
   await settle();
 }
 const part = () => document.querySelector<HTMLElement>('[data-slot="sidebar-favorites"]')!;
-/** The part as a picture: each Favorite by its id, `|` the line, `_` a slot, `X` the slot that takes the card. */
+/** The part as a picture: each Favorite by its id, `|` the place that opens, `_` a slot. */
 const drawn = () =>
   [...part().children].map((child) => {
-    if (child.matches('[data-slot="sidebar-place-line"]')) return "|";
+    if (child.matches('[data-slot="sidebar-gap"]')) return "|";
     const entry = child.querySelector<HTMLElement>("[data-rail-stop]");
     if (entry === null) return "";
-    if (entry.dataset.sidebarKey === "slot") return entry.dataset.taking === undefined ? "_" : "X";
-    return entry.dataset.sidebarKey === "drawer" ? entry.textContent : entry.dataset.railStop!.replace("favorite:", "");
+    if (entry.dataset.sidebarKey === "slot") return "_";
+    return entry.dataset.sidebarKey === "drawer" ? `+${entry.getAttribute("aria-label")!.match(/\d+/)![0]}` : entry.dataset.railStop!.replace("favorite:", "");
   }).filter(Boolean).join(" ");
 const dimmed = () => [...document.querySelectorAll<HTMLElement>("[data-sidebar-key][data-dim]")].map(({ dataset }) => dataset.sidebarKey);
 
 describe("a project's card over the Favorites", () => {
-  it("lights them with their words and dims the rest, and the line shows between two", async () => {
+  it("lights them with their words and dims the rest, and two make way for it", async () => {
     show({ favorites: some(3) });
     expect(part()).not.toHaveAttribute("data-lit");
     await lift();
@@ -111,28 +124,29 @@ describe("a project's card over the Favorites", () => {
     expect(dimmed()).toEqual(["home", "add", "launcher", "inbox", "calendar", "archive", "trash", "theme"]);
     expect(drawn()).toBe("f0 f1 f2 _ _");
     await moveTo(34, TOP + 2 * STEP + 5);
-    expect(drawn()).toBe("f0 f1 | f2 _ _");
-    await drop();
+    expect(drawn()).toBe("f0 f1 | f2 _");
+    fireEvent.mouseUp(document);
+    // Until the new order shows, or the write has ended.
+    expect(drawn()).toBe("f0 f1 | f2 _");
+    await settle();
     expect(store.setFavorite.mock.calls).toEqual([["card", 2]]);
     expect(drawn()).toBe("f0 f1 f2 _ _");
     expect(part()).not.toHaveAttribute("data-lit");
     expect(dimmed()).toEqual([]);
   });
 
-  it.each([3, 4])("becomes the last on a dotted slot, which takes its look (slot %i)", async (row) => {
+  it.each([3, 4])("becomes the last on a dotted slot (slot %i)", async (row) => {
     show({ favorites: some(3) });
     await lift();
     await moveTo(34, TOP + row * STEP + 20);
-    expect(drawn()).toBe("f0 f1 f2 X _");
+    expect(drawn()).toBe("f0 f1 f2 | _");
     await drop();
     expect(store.setFavorite.mock.calls).toEqual([["card", 3]]);
   });
 
   it.each([
-    [1, 5, "f0 | f1 f2 f3 f4 +1", 1, 5],
-    [4, 40, "f0 f1 f2 f3 | f4 +1", 4, 5],
-    // On the button.
-    [5, 20, "f0 f1 f2 f3 | f4 +3", 4, 7],
+    [1, 5, "f0 | f1 f2 f3 +1", 1, 5],
+    [4, 40, "f0 f1 f2 f3 | +1", 4, 5],
   ])("with all places taken stays where it is let go, and the button counts one more (row %i)", async (row, y, picture, place, count) => {
     show({ favorites: some(count) });
     await lift();
@@ -157,6 +171,50 @@ describe("a project's card over the Favorites", () => {
     expect(dimmed()).toHaveLength(12);
     await drop();
     expect(store.setFavorite).not.toHaveBeenCalled();
+  });
+
+  it("lights nothing for a card that is moved by key, which finds no way there", async () => {
+    show({ favorites: some(2) });
+    screen.getByTestId("card").focus();
+    fireEvent.keyDown(screen.getByTestId("card"), { code: "Space", key: " " });
+    await settle();
+    expect(useToastAnchorStore.getState().dragActive).toBe(true);
+    expect(part()).not.toHaveAttribute("data-lit");
+    expect(dimmed()).toHaveLength(12);
+    fireEvent.keyDown(document, { code: "Escape", key: "Escape" });
+    await settle();
+  });
+
+  it("goes into the drawer by its button, which opens when the card is held there", async () => {
+    show({ favorites: some(7) });
+    await lift();
+    await moveTo(34, TOP + 5 * STEP + 20);
+    expect(drawn()).toBe("f0 f1 f2 f3 f4 +3");
+    expect(document.querySelector('[data-sidebar-key="drawer"]')).toHaveAttribute("data-taking");
+    await act(() => new Promise((done) => setTimeout(done, 500)));
+    expect([...document.querySelector('[data-slot="sidebar-drawer-rows"]')!.children].map(({ textContent }) => textContent)).toEqual(["", "P f5", "P f6"]);
+    await drop();
+    expect(store.setFavorite.mock.calls).toEqual([["card", 5]]);
+    // It shows where the card landed, then closes.
+    await act(() => new Promise((done) => setTimeout(done, 1100)));
+    expect(document.querySelector('[data-slot="sidebar-drawer-rows"]')).not.toBeInTheDocument();
+  });
+
+  it("goes on over the rail as a Favorite, and is the card again beside it", async () => {
+    show({ favorites: some(5) });
+    await lift();
+    const chip = document.querySelector<HTMLElement>('[data-slot="sidebar-held"][data-card]')!;
+    expect(chip.hidden).toBe(true);
+    await moveTo(34, 500);
+    expect([chip.hidden, chip.style.left, chip.style.top]).toEqual([false, "34px", "500px"]);
+    await moveTo(69, 500);
+    expect(chip.hidden).toBe(true);
+    // Under the last one, where no slot is left to aim at.
+    await moveTo(34, TOP + 5 * STEP + 30);
+    expect(drawn()).toBe("f0 f1 f2 f3 | +1");
+    await drop();
+    expect(store.setFavorite.mock.calls).toEqual([["card", 4]]);
+    expect(chip).not.toBeInTheDocument();
   });
 
   it("sends nothing from the rest of the rail, nor after Esc", async () => {

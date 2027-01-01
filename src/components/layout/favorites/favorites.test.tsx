@@ -107,7 +107,7 @@ describe("what shows", () => {
     [12, 5, 0, "+7", 4, 0, "+8"],
   ])("is right for %i Favorites at both heights", (count, shown, slots, more, lowShown, lowSlots, lowMore) => {
     render(<Rail favorites={some(count)} />);
-    const now = () => [entries("favorite").length, entries("slot").length, entries("drawer")[0]?.textContent ?? null];
+    const now = () => [entries("favorite").length, entries("slot").length, entries("drawer")[0]?.getAttribute("aria-label")?.replace(/\D*(\d+).*/, "+$1") ?? null];
     expect(now()).toEqual([shown, slots, more]);
     expect(names("favorite")).toEqual(some(shown).map(({ title }) => title));
     setHeight(640);
@@ -609,9 +609,9 @@ describe("the chooser of a dotted slot", () => {
     world.nodes = some(favorites.length);
     render(<Rail favorites={some(favorites.length)} />);
     await openChooser();
-    expect(screen.getByRole("status")).toHaveTextContent(sentence);
+    expect(within(drawer()!).getByRole("status")).toHaveTextContent(sentence);
     fireEvent.change(field(), { target: { value: "x" } });
-    expect(screen.getByRole("status")).toHaveTextContent(sentence);
+    expect(within(drawer()!).getByRole("status")).toHaveTextContent(sentence);
   });
 
   it.each([

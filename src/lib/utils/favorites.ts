@@ -82,13 +82,21 @@ export function withFavorite(order: readonly string[], id: string, place: number
 /** Where a row stands on the screen. */
 export type RowBox = Readonly<{ top: number; bottom: number }>;
 
-const rowsAbove = (y: number, rows: readonly RowBox[]): number => rows.filter(({ top, bottom }) => (top + bottom) / 2 < y).length;
+/** The rows as they stand without the gap that opens for what is held, so that a place does not change as they make way. */
+const rowsAbove = (y: number, rows: readonly RowBox[]): number => rows.filter(({ bottom }) => bottom < y).length;
 
 /**
- * The place of what is let go at this height on the rail, whose `rows` are the other Favorites there: never past the
+ * The place at this height on the rail, the one that the gap then opens under the pointer, as an app makes way on a phone (user, 2027-01-01). Its `rows` are the other Favorites there: never past the
  * last place shown.
  */
 export const placeOnRail = (y: number, rows: readonly RowBox[], places: number): number => Math.min(rowsAbove(y, rows), places - 1);
+
+/**
+ * The place of a Favorite that is let go at this height in the open drawer, whose `rows` are the others there. It counts
+ * after those on the rail, and above the first row it is the drawer's front: one that came from the rail frees a place
+ * there, which that first row takes.
+ */
+export const placeInDrawer = (y: number, rows: readonly RowBox[], onRail: number, places: number): number => Math.max(onRail + rowsAbove(y, rows), places);
 
 /** How many Favorites show, how many are in the drawer, and how many dotted slots show the room left. */
 export function shownFavorites(count: number, places: number): { shown: number; more: number; slots: number } {

@@ -4,7 +4,6 @@ import {
   getGridCellDropId,
   getGridNodeDropId,
   getTriageRemoveDropId,
-  besideRail,
   gridCollisionDetection,
   isGridBreadcrumbDropId,
   isTriageDropData,
@@ -133,7 +132,10 @@ describe("a card over the Favorites", () => {
     place(document.querySelector("aside")!, 0, 0, 68, 900);
     place(document.querySelector("div")!, 12, 350, 44, 250);
     // The last one is the picture of a Favorite that goes, and no place.
-    document.querySelectorAll("button").forEach((button, i) => place(button, 12, 350 + (i % 5) * 50, 44, 44));
+    document.querySelectorAll("button").forEach((button, i) => {
+      vi.spyOn(button, "offsetTop", "get").mockReturnValue((i % 5) * 50);
+      vi.spyOn(button, "offsetHeight", "get").mockReturnValue(44);
+    });
   });
   afterEach(() => {
     document.body.replaceChildren();
@@ -142,19 +144,14 @@ describe("a card over the Favorites", () => {
 
   it("finds the place at the pointer's height, over the whole width of the rail", () => {
     expect([2, 34, 67].map((x) => found(x, 471))).toEqual([["grid-favorite:2"], ["grid-favorite:2"], ["grid-favorite:2"]]);
-    expect([346, 371, 373, 604].map((y) => found(34, y)[0])).toEqual(["grid-favorite:0", "grid-favorite:0", "grid-favorite:1", "grid-favorite:4"]);
+    expect([346, 371, 373, 642].map((y) => found(34, y)[0])).toEqual(["grid-favorite:0", "grid-favorite:0", "grid-favorite:0", "grid-favorite:4"]);
   });
   it("finds nothing above and below them, nor left of the window", () => {
-    expect([found(34, 344), found(34, 606), found(-3, 471)]).toEqual([[], [], []]);
+    expect([found(34, 344), found(34, 646), found(-3, 471)]).toEqual([[], [], []]);
   });
   it("has four places in a low window", () => {
     vi.stubGlobal("innerHeight", 640);
     expect(found(34, 604)).toEqual(["grid-favorite:3"]);
-  });
-
-  const held = (x: number, type = "mousedown") => besideRail({ transform: { x, y: 5, scaleX: 1, scaleY: 1 }, activeNodeRect: { left: 184 }, activatorEvent: new Event(type) } as never).x;
-  it("holds a card beside the rail, and leaves one that is moved by key alone", () => {
-    expect([held(-90), held(-107), held(-170), held(40), held(-170, "keydown")]).toEqual([-90, -107, -107, 40, -170]);
   });
 });
 

@@ -20,7 +20,7 @@ import {
 import { afterSmallLayersClose, dropKeyRepeats } from "@/components/ui/menu-part";
 import { isMenuKey, refuseBrowserMenu, usePressedByPointer } from "@/hooks/use-menu-key";
 import { useRailPage } from "@/hooks/use-rail-focus";
-import { isDialogLayerOpen } from "@/lib/dialog-layer";
+import { isDialogLayerOpen, isDragActive } from "@/lib/dialog-layer";
 import { isFocusFree, returnFocus } from "@/lib/grid-stop";
 import type { MenuAction, MenuSubject } from "@/lib/menus/item-menu";
 import { RAIL_MENU_GAP, reachRailEdge } from "@/lib/rail-edge";
@@ -74,7 +74,7 @@ export function RailMenu({ subject, label, isReady = true, hasTrashKey, isAtPoin
   }
   function openBeside(byKey: boolean) {
     // The open drawer is a layer too, but not one that lies over its own rows.
-    if (!isReady || (byKey && isDialogLayerOpen(entryRef.current))) return;
+    if (!isReady || isDragActive() || (byKey && isDialogLayerOpen(entryRef.current))) return;
     begin();
     setIsByKey(byKey);
     setBesidePage(page);

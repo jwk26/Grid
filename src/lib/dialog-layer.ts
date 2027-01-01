@@ -5,12 +5,16 @@ import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 
 const isShown = (layer: Element): boolean => layer.closest('[data-state="closed"]') === null;
 
+/** The open drawer does not lie over the Favorites beside it: a press there leaves it open. */
+const isOwnDrawer = (layer: Element, own: Element): boolean =>
+  layer.querySelector('[data-slot="sidebar-drawer-rows"]') !== null && own.closest('[data-slot="sidebar-favorites"]') !== null;
+
 /**
  * Whether a dialog or menu is in the page. One that only fades out is not: it, or what holds it, says `closed`.
  * `own`: what asks; the layer it lies in does not count.
  */
 export const isLayerDrawn = (own: Element | null = null): boolean =>
-  [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], [role="menu"]')].some((layer) => isShown(layer) && !(own !== null && layer.contains(own)));
+  [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], [role="menu"]')].some((layer) => isShown(layer) && !(own !== null && (layer.contains(own) || isOwnDrawer(layer, own))));
 
 // A layer above the Grid and its breadcrumb (SPEC §Breadcrumb reveal and Home button, the Escape
 // order): the dialog layer (a dialog, the Bit popup, the launcher, the `+` menu, the idea

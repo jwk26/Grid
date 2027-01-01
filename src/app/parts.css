@@ -1749,6 +1749,8 @@
   /* Beside the rail: its point looks at what it speaks of. */
   [data-part="drop-word"][data-beside] {
     position: fixed;
+    z-index: 51;
+    pointer-events: none;
   }
 
   [data-part="drop-word"][data-beside]::before {
@@ -4043,48 +4045,115 @@
     pointer-events: none;
   }
 
-  [data-slot="sidebar-favorites"][data-lit] [data-sidebar-key="drawer"] {
-    background-color: hsl(var(--sidebar-bg));
-  }
-
-  /* No height of its own: its margin takes back the gap that the list gives it. */
-  [data-slot="sidebar-place-line"] {
-    position: relative;
-    z-index: 1;
+  /* The place that opens for what is held, as large as the row that will stand there. */
+  [data-slot="sidebar-gap"] {
     flex: none;
-    width: min(var(--favorites-line-width), 100% + 8px);
-    margin-bottom: calc(-1 * var(--favorites-gap, var(--sidebar-gap)));
-  }
-
-  [data-slot="sidebar-place-line"]::before {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    top: calc((var(--favorites-gap, var(--sidebar-gap)) + var(--favorites-line)) / -2);
-    height: var(--favorites-line);
-    background-color: hsl(var(--foreground));
-  }
-
-  /* Its two ends, in one drawing. */
-  [data-slot="sidebar-place-line"]::after {
-    content: "";
-    position: absolute;
-    inset-inline: calc(var(--favorites-line-end) / -2);
-    top: calc((var(--favorites-gap, var(--sidebar-gap)) + var(--favorites-line-end)) / -2);
-    height: var(--favorites-line-end);
-    --end: radial-gradient(circle closest-side, hsl(var(--selection-bg)) calc(100% - var(--mark-line) - 0.5px), hsl(var(--foreground)) calc(100% - var(--mark-line)) calc(100% - 0.5px), transparent);
-    background: var(--end) left / var(--favorites-line-end) 100% no-repeat, var(--end) right / var(--favorites-line-end) 100% no-repeat;
-  }
-
-  [data-sidebar-key="slot"][data-taking] {
+    width: var(--sidebar-button-size);
+    height: var(--sidebar-button-size);
     border: var(--mark-line) solid hsl(var(--foreground));
+    border-radius: var(--favorite-box-radius);
     background-color: hsl(var(--selection-bg));
   }
 
-  [data-sidebar-key="slot"] > [data-slot="project-icon"] {
-    width: calc(var(--favorite-size) - 4px);
-    height: calc(var(--favorite-size) - 4px);
-    opacity: 0.45;
+  [data-slot="sidebar-drawer-rows"] > [data-slot="sidebar-gap"] {
+    width: 100%;
+    height: var(--drawer-row-height);
+  }
+
+  /* The one that is held, unseen in its list: over the utility classes of its box. */
+  :is([data-slot="sidebar-favorites"], [data-slot="sidebar-drawer-rows"]) > :has([data-origin]) {
+    position: absolute !important;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  [data-sidebar-key="drawer"][data-taking] {
+    border: var(--mark-line) solid hsl(var(--foreground));
+    background-color: hsl(var(--selection-bg));
+    box-shadow: 0 0 hsl(var(--sidebar-bg) / 0);
+  }
+
+  /* Over everything, so that what lies under the pointer shows nothing of it. */
+  [data-slot="sidebar-held-over"] {
+    position: fixed;
+    z-index: 59;
+    inset: 0;
+    cursor: grabbing;
+  }
+
+  [data-slot="sidebar-held"] {
+    position: fixed;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    width: var(--held-size);
+    height: var(--held-size);
+    border: var(--drag-edge) solid hsl(var(--foreground));
+    border-radius: var(--held-radius);
+    background-color: hsl(var(--card));
+    color: hsl(var(--foreground));
+    box-shadow: var(--drag-shadow);
+    pointer-events: none;
+  }
+
+  /* A card where the Grid would cut it off, over the rail. */
+  [data-slot="sidebar-card-over"] {
+    position: fixed;
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  /* The card itself, whose half would stick out from under the rail. */
+  body:has(> [data-slot="sidebar-held"][data-card]:not([hidden])) [data-slot="project-card"][data-dragging] {
+    visibility: hidden;
+  }
+
+  [data-slot="sidebar-held"] > [data-slot="project-icon"] {
+    width: var(--favorite-size);
+    height: var(--favorite-size);
+  }
+
+  [data-slot="sidebar-held"] > :is([data-part="drop-word"], [data-slot="drag-keys"]) {
+    left: calc(100% + var(--held-words-gap));
+  }
+
+  [data-slot="sidebar-held"][data-flip] > [data-part="drop-word"] {
+    right: calc(100% + var(--held-words-gap));
+    left: auto;
+  }
+
+  [data-slot="sidebar-minus"] {
+    position: absolute;
+    top: calc(var(--held-minus) / -2 + 1px);
+    left: calc(var(--held-minus) / -2 + 1px);
+    display: grid;
+    place-items: center;
+    width: var(--held-minus);
+    height: var(--held-minus);
+    border: 2px solid hsl(var(--card));
+    border-radius: var(--pill-radius);
+    background-color: hsl(var(--foreground));
+  }
+
+  [data-slot="sidebar-minus"]::before {
+    content: "";
+    width: calc(var(--held-minus) * 0.45);
+    border-top: 2px solid hsl(var(--background));
+  }
+
+  [data-part="drop-word"][data-removing] {
+    background-color: hsl(var(--card));
+  }
+
+  [data-part="drop-word"][data-removing]::before {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    :is([data-slot="sidebar-gap"], [data-sidebar-key="drawer"][data-taking]) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
 
   /* The project in view lies inside this one: an edge alone, as the current place has none. */
@@ -4106,16 +4175,22 @@
     border-radius: var(--favorite-box-radius);
   }
 
-  /* Open, it is lime without an edge, as every entry whose window is open. */
-  [data-sidebar-key="drawer"]:not([data-pressed]) {
-    box-shadow: inset 0 0 0 var(--mark-line) hsl(var(--foreground));
+  /* The drawer's button, whose drawing is square. Open, it is lime, as every entry whose window is open. */
+  [data-sidebar-key="drawer"] {
+    border-radius: var(--drawer-button-radius);
   }
 
-  [data-slot="sidebar-drawer-count"] {
-    font-size: var(--drawer-count-size);
-    font-weight: var(--drawer-count-weight);
-    letter-spacing: var(--drawer-count-spacing);
-    line-height: var(--drawer-count-leading);
+  [data-slot="sidebar-more"] {
+    width: var(--favorite-size);
+    height: var(--favorite-size);
+  }
+
+  [data-slot="sidebar-more"] > [data-face="paper"] {
+    fill: hsl(var(--card));
+  }
+
+  [data-slot="sidebar-more"] > [data-face="ink"] {
+    fill: currentColor;
   }
 
   [data-slot="sidebar-drawer"] {
@@ -4128,6 +4203,7 @@
   }
 
   [data-slot="sidebar-drawer-rows"] {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--drawer-row-gap);

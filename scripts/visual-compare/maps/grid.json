@@ -1119,8 +1119,7 @@
         "sidebar-icon",
         "sidebar-line",
         "sidebar-favorite",
-        "sidebar-favorite-icon",
-        "sidebar-drawer-count"
+        "sidebar-favorite-icon"
       ]
     },
     "sidebar-drawer-open": {
@@ -1160,7 +1159,6 @@
         "sidebar-line",
         "sidebar-favorite",
         "sidebar-favorite-icon",
-        "sidebar-drawer-count",
         "sidebar-drawer",
         "sidebar-drawer-row",
         "sidebar-drawer-icon"
@@ -1246,6 +1244,289 @@
         "sidebar-favorite",
         "sidebar-favorite-icon",
         "sidebar-slot"
+      ]
+    },
+    "sidebar-drag-bit": {
+      "board": "#/sidebar/default/drag-bit",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "mainSteps": [
+        {
+          "wait": 1200
+        },
+        {
+          "drag": "[data-grid-stop][aria-label='홈페이지 문구 쓰기']",
+          "by": [
+            200,
+            95
+          ]
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-drag-node": {
+      "board": "#/sidebar/default/drag-node",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "mainSteps": [
+        {
+          "wait": 1200
+        },
+        {
+          "drag": "[data-grid-stop][aria-label=\"캠핑\"]",
+          "by": [
+            -595,
+            8
+          ]
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot",
+        "sidebar-lit",
+        "sidebar-words"
+      ]
+    },
+    "sidebar-drag-node-over": {
+      "board": "#/sidebar/default/drag-node-over",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "mainSteps": [
+        {
+          "wait": 1200
+        },
+        {
+          "drag": "[data-grid-stop][aria-label=\"캠핑\"]",
+          "by": [
+            -706,
+            -107
+          ]
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot",
+        "sidebar-lit",
+        "sidebar-words",
+        "sidebar-slot-taking"
+      ]
+    },
+    "sidebar-drag-node-done": {
+      "board": "#/sidebar/default/drag-node-done",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-drag-node-full": {
+      "board": "#/sidebar/default/drag-node-full",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일",
+        "Reading list",
+        "스페인어"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "mainSteps": [
+        {
+          "wait": 1200
+        },
+        {
+          "drag": "[data-grid-stop][aria-label=\"캠핑\"]",
+          "by": [
+            -706,
+            -10
+          ]
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot",
+        "sidebar-lit",
+        "sidebar-words"
+      ]
+    },
+    "sidebar-drag-node-full-done": {
+      "board": "#/sidebar/default/drag-node-full-done",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일",
+        "Reading list",
+        "스페인어",
+        "습관 앱"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-drag-fav-out": {
+      "board": "#/sidebar/default/drag-fav-out",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "mainSteps": [
+        {
+          "wait": 1200
+        },
+        {
+          "drag": "[data-sidebar-key=favorite]",
+          "by": [
+            204,
+            63
+          ]
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot",
+        "sidebar-held",
+        "sidebar-words"
+      ]
+    },
+    "sidebar-drag-fav-reorder": {
+      "board": "#/sidebar/default/drag-fav-reorder",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "mainSteps": [
+        {
+          "wait": 1200
+        },
+        {
+          "drag": "[data-sidebar-key=favorite] >> nth=2",
+          "by": [
+            0,
+            -118
+          ]
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot",
+        "sidebar-held"
       ]
     },
     "task-open": {
@@ -5887,15 +6168,51 @@
       }
     },
     {
-      "name": "sidebar-drawer-count",
+      "name": "sidebar-lit",
       "kind": "chrome",
-      "compareText": true,
       "board": {
-        "selector": "nav.sb .sbx-drawer-n",
+        "selector": ".sbx-part[data-lit]",
         "key": "fixed"
       },
       "main": {
-        "selector": "[data-slot=sidebar-drawer-count]",
+        "selector": "[data-slot=sidebar-favorites][data-lit]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-words",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": ".sbx-dlabel",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "body > [data-part=drop-word], [data-slot=sidebar-held] > [data-part=drop-word]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-slot-taking",
+      "kind": "chrome",
+      "board": {
+        "selector": "nav.sb .sbx-drop",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-sidebar-key=slot][data-taking]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-held",
+      "kind": "chrome",
+      "board": {
+        "selector": ".sbx-ghost[data-kind=chip]",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=sidebar-held]",
         "key": "fixed"
       }
     },

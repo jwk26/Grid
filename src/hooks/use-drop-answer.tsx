@@ -47,15 +47,18 @@ const ANY_PLACE: GridDropData = { kind: "grid-favorite-drop", place: 0 };
  * `DndContext`. `card` is the one that was lifted: the library forgets a card that leaves the page.
  */
 export function DropAnswerProvider({ card, facts, children }: { card: DropCard | null; facts: DropFacts | null; children: ReactNode }) {
-  const target = useDndContext().over?.data.current;
+  const { activatorEvent, over } = useDndContext();
+  const target = over?.data.current;
+  /** No key leads from the Grid to the Favorites. */
+  const isByKey = activatorEvent?.type === "keydown";
   const { id, type } = card ?? {};
   const answer = useMemo(
     () => (id && type && facts ? dropAnswer({ id, type }, isGridDropData(target) ? target : undefined, facts) : null),
     [id, type, facts, target],
   );
   const favoriteCard = useMemo(
-    () => (id && type && facts && dropAnswer({ id, type }, ANY_PLACE, facts).kind === "favorite" ? (facts.nodes.find((node) => node.id === id) ?? null) : null),
-    [id, type, facts],
+    () => (id && type && facts && !isByKey && dropAnswer({ id, type }, ANY_PLACE, facts).kind === "favorite" ? (facts.nodes.find((node) => node.id === id) ?? null) : null),
+    [id, type, facts, isByKey],
   );
   return (
     <DropAnswerContext value={answer}>
@@ -67,5 +70,5 @@ export function DropAnswerProvider({ card, facts, children }: { card: DropCard |
 /** What a drop would do now; `null` while nothing is dragged. */
 export const useDropAnswer = (): DropAnswer | null => useContext(DropAnswerContext);
 
-/** The project whose card is dragged, while it can become a Favorite. */
+/** The project whose card is dragged by pointer, while it can become a Favorite. */
 export const useFavoriteCard = (): Node | null => useContext(FavoriteCardContext);

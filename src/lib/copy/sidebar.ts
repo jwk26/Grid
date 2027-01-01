@@ -31,6 +31,8 @@ export interface SidebarCopy {
   noneToChoose: string;
   /** The drawer's button. */
   favoritesMore: string;
+  /** Beside a Favorite that is held outside the rail. */
+  releaseToRemove: string;
   trash: string;
   theme: string;
   account: string;
@@ -62,6 +64,7 @@ export const SIDEBAR_COPY = defineCopy<SidebarCopy>({
   favoriteSlot: { ko: "자주 여는 프로젝트는 즐겨찾기에 고정해 두세요", en: "Pin the projects you open often to your favorites" },
   chooserTitle: { ko: "즐겨찾기에 추가할 프로젝트", en: "Project to add to favorites" },
   noneToChoose: { ko: "모든 프로젝트가 즐겨찾기에 있어요", en: "All projects are in your favorites" },
+  releaseToRemove: { ko: "놓으면 제거", en: "Release to remove" },
   favoritesMore: { ko: "즐겨찾기 {n}개 더 보기", en: "More favorites, {n}" },
   trash: { ko: "휴지통", en: "Trash" },
   theme: { ko: "테마", en: "Theme" },
@@ -96,6 +99,7 @@ export const SIDEBAR_ROWS: Readonly<Record<string, keyof SidebarCopy>> = {
   "사이드바-32": "chooserTitle",
   "사이드바-33": "noneToChoose",
   "사이드바-34": "favoritesMore",
+  "사이드바-51": "releaseToRemove",
   "사이드바-35": "ideasMarked",
   "사이드바-36": "calendarOverdue",
   "사이드바-37": "calendarNear",

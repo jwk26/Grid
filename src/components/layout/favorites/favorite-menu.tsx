@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode, RefCallback } from "react";
+import { useFavoriteHandle } from "@/components/layout/favorites/favorite-drag";
 import { RailMenu, type RailMenuEntry } from "@/components/layout/rail-menu";
 import { addFavorite, removeFavorite } from "@/hooks/use-favorites";
 import type { useSendProject } from "@/hooks/use-send-project";
@@ -9,8 +10,17 @@ import type { Node } from "@/types";
 
 export type SendProject = ReturnType<typeof useSendProject>;
 
+/** What the entry or the row puts on its button: its menu, and how it is dragged. */
+export type FavoriteEntry = Omit<RailMenuEntry, "ref"> & {
+  ref: RefCallback<HTMLButtonElement>;
+  "aria-roledescription": string;
+  describedBy: string;
+};
+
 type FavoriteMenuProps = {
   favorite: Node;
+  /** Among the Favorites, from 0. */
+  place: number;
   /** Its page is in view, or one under it. */
   isOnScreen: boolean;
   /** In the drawer, whose rows show their title beside the menu. */
@@ -19,11 +29,12 @@ type FavoriteMenuProps = {
   onOpen: () => void;
   onEdit: () => void;
   onSend: SendProject;
-  children: (entry: RailMenuEntry) => ReactNode;
+  children: (entry: FavoriteEntry) => ReactNode;
 };
 
-/** A Favorite with its project's menu, on the rail and in the drawer (SPEC §Favorites, A Favorite's own menu). */
-export function FavoriteMenu({ favorite, isOnScreen, isRow, onOpen, onEdit, onSend, children }: FavoriteMenuProps) {
+/** A Favorite with its project's menu and its drag, on the rail and in the drawer (SPEC §Favorites, A Favorite's own menu). */
+export function FavoriteMenu({ favorite, place, isOnScreen, isRow, onOpen, onEdit, onSend, children }: FavoriteMenuProps) {
+  const { setNodeRef, listeners, roleDescription, describedBy } = useFavoriteHandle(favorite, place);
   function run(action: MenuAction) {
     switch (action) {
       case "open":
@@ -47,7 +58,22 @@ export function FavoriteMenu({ favorite, isOnScreen, isRow, onOpen, onEdit, onSe
       onRun={run}
       subject={{ kind: "node", builtIn: false, isFavorite: favorite.favoriteOrder !== null }}
     >
-      {children}
+      {({ ref, onKeyDown, ...menu }) =>
+        children({
+          ...listeners,
+          ...menu,
+          ref: (element) => {
+            ref.current = element;
+            setNodeRef(element);
+          },
+          onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
+            onKeyDown(event);
+            listeners?.onKeyDown?.(event);
+          },
+          "aria-roledescription": roleDescription,
+          describedBy,
+        })
+      }
     </RailMenu>
   );
 }

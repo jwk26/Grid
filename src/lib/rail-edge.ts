@@ -3,6 +3,9 @@
 /** From the rail's edge to that line: the left of `--grid-frame-padding`. */
 export const RAIL_MENU_GAP = 14;
 
+/** What is moved by key, and the words about a drag, stand this far from the rail. */
+export const HELD_GAP = 9;
+
 export const railEdge = (): number | undefined => document.querySelector('[data-part="sidebar"]')?.getBoundingClientRect().right;
 
 /** The unseen box that a menu hangs from: `place` lays it out now and as the window changes its size. */

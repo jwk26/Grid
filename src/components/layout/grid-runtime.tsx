@@ -3,6 +3,7 @@
 import { DndContext } from "@dnd-kit/core";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CardOverRail } from "@/components/grid/card-over-rail";
 import { MoveQuestions } from "@/components/grid/move-question";
 import { DeepestNotice } from "@/components/grid/deepest-notice";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
@@ -19,7 +20,7 @@ import { isDialogLayerOpen } from "@/lib/dialog-layer";
 import { MOVE_COPY } from "@/lib/copy/move";
 import { pickCopy } from "@/lib/copy/resource";
 import { dragAnnouncements } from "@/lib/drag-announcements";
-import { besideRail, gridCollisionDetection, isGridDropData } from "@/lib/grid-dnd";
+import { gridCollisionDetection, isGridDropData } from "@/lib/grid-dnd";
 import { forgetGridEntry, isFocusFree, returnFocus } from "@/lib/grid-stop";
 import { cn } from "@/lib/utils";
 import { dropAnswer } from "@/lib/utils/drop-answer";
@@ -31,8 +32,6 @@ import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 import type { Node } from "@/types";
 import { AddFlowProvider } from "./add-flow-context";
-
-const MODIFIERS = [besideRail];
 
 export function GridRouteBody({
   children,
@@ -239,7 +238,6 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
       <DndContext
         accessibility={accessibility}
         collisionDetection={gridCollisionDetection}
-        modifiers={MODIFIERS}
         // The toast stack turns translucent and lets the pointer through while a
         // Node or Bit is dragged, so the cells under it stay droppable (F12). It
         // follows the drag events; a cancelled drag clears both it and `activeItem`.
@@ -261,6 +259,7 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
         autoScroll={false}
       >
         <DropAnswerProvider card={activeItem && activeItem.type !== "chunk" ? { id: activeItem.id, type: activeItem.type } : null} facts={dropFacts}>
+        <CardOverRail />
         <div className="flex h-screen overflow-hidden bg-background">
           <Sidebar
             homeLanding={reveal.landing}

@@ -107,3 +107,31 @@ export function stepAnnouncements(language: Language): Announcements {
     onDragCancel: ({ active }) => say("stepBack", active, from),
   };
 }
+
+/** The same for a Favorite: its title and its place among them, from 1. `over` carries a place, or that it goes out. */
+export function favoriteAnnouncements(language: Language): Announcements {
+  const copy = pickCopy(MOVE_COPY, language);
+  const dragged = (active: Active) => (active.data.current ?? {}) as { title?: string; place?: number };
+  const say = (words: keyof MoveCopy, { title }: { title?: string }, place: number) =>
+    title === undefined ? undefined : fill(copy[words], { 이름: title, name: title, n: place + 1 });
+  const placeOf = (active: Active, over: Over | null): number | "out" => (over?.data.current as { place?: number | "out" } | undefined)?.place ?? dragged(active).place ?? 0;
+  let last: number | "out" = 0;
+  return {
+    onDragStart: ({ active }) => {
+      last = dragged(active).place ?? 0;
+      return say("favoriteLifted", dragged(active), last);
+    },
+    onDragOver: ({ active, over }) => {
+      const place = placeOf(active, over);
+      if (place === last) return undefined;
+      last = place;
+      return place === "out" ? say("favoriteOut", dragged(active), 0) : say("favoriteOver", dragged(active), place);
+    },
+    onDragEnd: ({ active, over }) => {
+      const place = placeOf(active, over);
+      if (place === "out") return say("favoriteRemoved", dragged(active), 0);
+      return say(place === dragged(active).place ? "favoriteBack" : "favoriteDropped", dragged(active), place);
+    },
+    onDragCancel: ({ active }) => say("favoriteBack", dragged(active), dragged(active).place ?? 0),
+  };
+}

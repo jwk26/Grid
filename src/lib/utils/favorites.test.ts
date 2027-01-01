@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import type { Node } from "@/types";
-import { aimOf, favoritePlaces, favoritesOf, idsAbove, placeOf, placeOnRail, shownFavorites, takesFavorite, withFavorite } from "./favorites";
+import { aimOf, favoritePlaces, favoritesOf, idsAbove, placeInDrawer, placeOf, placeOnRail, shownFavorites, takesFavorite, withFavorite } from "./favorites";
 
 const node = (id: string, favoriteOrder: number | null, extra: Partial<Node> = {}): Node => ({
   ...baseEntities.node, parentId: null, deletedAt: null, archivedAt: null, id, favoriteOrder, ...extra,
@@ -84,12 +84,23 @@ describe.each([[44, 6], [38, 6], [36, 3]])("the place at a height on the rail, r
   const rows = (count: number) => Array.from({ length: count }, (_, i) => ({ top: 100 + i * (size + gap), bottom: 100 + i * (size + gap) + size }));
   it.each([0, 1, 2, 3, 4, 5])("is right at every height over %i rows", (count) => {
     for (let y = 80; y < 100 + 6 * (size + gap); y += 1) {
-      // Each half of a row belongs to the gap beside it.
-      const expected = Math.min(Math.max(Math.ceil((y - 100 - size / 2) / (size + gap)), 0), count, 4);
+      // The row that lies there makes way, and the gap above a row is its own.
+      const expected = Math.min(Math.max(Math.ceil((y - 100 - size) / (size + gap)), 0), count, 4);
       expect([y, placeOnRail(y, rows(count), 5)]).toEqual([y, expected]);
     }
   });
   it("is never past the last of four places in a low window", () => {
     expect(placeOnRail(999, rows(4), 4)).toBe(3);
+  });
+});
+
+describe("the place at a height in the open drawer", () => {
+  const rows = [0, 1, 2].map((i) => ({ top: 600 + i * 40, bottom: 639 + i * 40 }));
+  const places = (onRail: number) => [590, 625, 665, 705, 725].map((y) => placeInDrawer(y, rows, onRail, 5));
+  it("counts on from the rail, and is the drawer's front above the first row", () => {
+    expect(places(5)).toEqual([5, 5, 6, 7, 8]);
+  });
+  it("is the front on the first two rows for one that still has its place on the rail", () => {
+    expect(places(4)).toEqual([5, 5, 5, 6, 7]);
   });
 });

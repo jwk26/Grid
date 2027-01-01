@@ -1,6 +1,6 @@
-import { closestCenter, pointerWithin, type CollisionDetection, type KeyboardCoordinateGetter, type Modifier } from "@dnd-kit/core";
+import { closestCenter, pointerWithin, type CollisionDetection, type KeyboardCoordinateGetter } from "@dnd-kit/core";
 import { isInSight } from "@/lib/dnd-sight";
-import { railPlaceAt } from "@/lib/favorite-places";
+import { favoritePlaceAt } from "@/lib/favorite-places";
 import { railEdge } from "@/lib/rail-edge";
 import { isArrowKey, stepCell } from "@/lib/utils/grid-roving";
 
@@ -155,31 +155,22 @@ const isOverRail = ({ x }: { x: number }): boolean => {
   return edge !== undefined && x < edge;
 };
 
-/** What a pointer holds stops this far from the rail, which would cover it (Task 328). */
-export const HELD_GAP = 9;
-
-/** A card by pointer stands beside the rail while the pointer goes on over it. */
-export const besideRail: Modifier = ({ activatorEvent, activeNodeRect, transform }) => {
-  const edge = railEdge();
-  if (edge === undefined || activeNodeRect === null || activatorEvent?.type === "keydown") return transform;
-  return { ...transform, x: Math.max(transform.x, edge + HELD_GAP - activeNodeRect.left) };
-};
-
-function favoriteUnder({ x, y }: { x: number; y: number }, containers: Rects["droppableContainers"]) {
-  const place = x < 0 ? null : railPlaceAt(y);
-  const droppableContainer = place === null ? undefined : containers.find(({ id }) => id === getGridFavoriteDropId(place));
+function favoriteUnder(pointer: { x: number; y: number }, containers: Rects["droppableContainers"]) {
+  const place = favoritePlaceAt(pointer, null);
+  const droppableContainer = typeof place !== "number" ? undefined : containers.find(({ id }) => id === getGridFavoriteDropId(place));
   return droppableContainer ? [{ id: droppableContainer.id, data: { droppableContainer, value: 0 } }] : [];
 }
 
 /**
- * What a drag on a Grid is over: by pointer on the rail a place among the Favorites or nothing, else a segment of the path that shows or a project
+ * What a drag on a Grid is over: by pointer a place among the Favorites, on the rail or in the open drawer, nothing on the rest of the rail, else a segment of the path that shows or a project
  * under it, else, and always by key, the cell under the card's first cell. What the drop does there, a project that
  * stands in that cell included, `dropAnswer` tells.
  */
 export const gridCollisionDetection: CollisionDetection = (args) => {
   const { pointerCoordinates } = args;
   if (pointerCoordinates === null) return cellUnder(args).slice(0, 1);
-  if (isOverRail(pointerCoordinates)) return favoriteUnder(pointerCoordinates, args.droppableContainers);
+  const favorite = favoriteUnder(pointerCoordinates, args.droppableContainers);
+  if (favorite.length > 0 || isOverRail(pointerCoordinates)) return favorite;
 
   const own = getGridNodeDropId(String(args.active?.data.current?.id));
   const pointerCandidates = pointerWithin(args).filter(
