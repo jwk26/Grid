@@ -1712,8 +1712,8 @@ only, the §6 checklist; the result envelope, last write wins):
   Favorite before Phase 70, so no stored value needs clearing.
 - **What the client sends** (from Phase 70): the place counted among the Favorites as it
   shows them, not a stored value, since the values can have gaps; and the calls of one
-  account one after another, since a place holds only for the order it was counted in. A Trash
-  or an Archive that takes a Favorite along waits in the same line.
+  account one after another, since a place holds only for the order it was counted in. A Trash,
+  an Archive or the Undo of a restore that takes a Favorite along waits in the same line.
 - `ensure_account()`, the demo seed and the guest copy create no Favorites.
 - Placement Undo and its two reconcile functions compare a placed Node's
   whole row with the row the client sends; the migration that adds the

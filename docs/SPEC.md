@@ -3540,7 +3540,7 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   A write that waits behind an earlier write to the same record (for a deadline that
   pulls others along, Phase 66, every record it names and a named step's task; for a change of a step, its task, and from Phase 71 with a place the task's other steps;
   for a save that moves its parent's deadline too, that parent; for a Favorite, from
-  Phase 70, the account's other Favorite writes, and a trash or an archive that takes a Favorite along waits with them; for an Inbox
+  Phase 70, the account's other Favorite writes, and a trash, an archive or the Undo of a restore that takes a Favorite along waits with them; for an Inbox
   command the same Scratch; for Empty Trash, the Trash cleanup and account
   preparation the account) and is still unsent `2 × REQUEST_TIMEOUT_MS` after
   it queued is never sent and ends as a failed write, not an unknown outcome

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { VARIANTS as TOOL_VARIANTS } from "../visual-compare/plan.ts";
 
 // The board-data fixture (Task 277) gives the browser a fresh local guest: an anonymous sign-up,
 // then the app's own `ensure_account`, which copies the guest demo seed for a guest
@@ -16,9 +17,13 @@ type SeedResult = {
   ambiguous: string[];
   inboxRoute: string;
   seedTime: number;
+  variant: string | null;
+  timezoneId: string | null;
 };
 
 type FixtureApi = {
+  VARIANTS: string[];
+  noonZone: (at: number) => string;
   storageKey: (supabaseUrl: string) => string;
   assertLocal: (supabaseUrl: string) => void;
   titlePaths: (snapshot: Snapshot) => {
@@ -42,6 +47,7 @@ function loadFixture(): FixtureApi {
 
 const URL_LOCAL = "http://127.0.0.1:54321";
 const KEY = "sb_publishable_test";
+const SECRET = "sb_secret_test";
 const USER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 
 const node = (id: string, title: string, parentId: string | null, extra: Row = {}): Row => ({
@@ -90,7 +96,7 @@ function respond(json: unknown, status = 200) {
   return Promise.resolve({ ok: status < 300, status, text: () => Promise.resolve(JSON.stringify(json)) });
 }
 
-function installFetch(overrides: Partial<Record<"signup" | "ensure" | "snapshot", () => unknown>> = {}) {
+function installFetch(overrides: Partial<Record<"signup" | "ensure" | "snapshot" | "items", () => unknown>> = {}) {
   const calls: Call[] = [];
   const fetchMock = vi.fn((url: string, init: RequestInit) => {
     calls.push({ url, init });
@@ -113,6 +119,9 @@ function installFetch(overrides: Partial<Record<"signup" | "ensure" | "snapshot"
     }
     if (url.endsWith("/rest/v1/rpc/get_snapshot")) {
       return overrides.snapshot ? (overrides.snapshot() as ReturnType<typeof respond>) : respond(SNAPSHOT);
+    }
+    if (url.endsWith("/rest/v1/rpc/seed_board_items")) {
+      return overrides.items ? (overrides.items() as ReturnType<typeof respond>) : respond(null, 204);
     }
     return respond({ message: "unexpected" }, 404);
   });
@@ -140,6 +149,7 @@ describe("board-data dev fixture", () => {
     vi.stubGlobal("location", { hostname: "localhost" });
   });
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
@@ -158,12 +168,9 @@ describe("board-data dev fixture", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("needs the publishable key and never takes a secret key", async () => {
+  it("needs the publishable key, and never a secret key in its place", async () => {
     const calls = installFetch();
     await expect(loadFixture().seed({})).rejects.toThrow(/publishableKey/);
-    await expect(loadFixture().seed({ publishableKey: KEY, serviceKey: "sb_secret_x" })).rejects.toThrow(
-      /secret key/,
-    );
     await expect(loadFixture().seed({ publishableKey: "sb_secret_x" })).rejects.toThrow(/secret key/);
     const jwt = (role: string) => `h.${btoa(JSON.stringify({ role })).replace(/=+$/, "")}.s`;
     await expect(loadFixture().seed({ publishableKey: jwt("service_role") })).rejects.toThrow(/secret key/);
@@ -253,6 +260,57 @@ describe("board-data dev fixture", () => {
     expect(result.inactive["집 구하기 › 매물 보기 › 부동산 세 곳 연락하기"]).toBe("a1");
     expect(result.ids.Inbox).toBe("inbox");
     expect(result.seedTime).toBeGreaterThanOrEqual(before);
+  });
+
+  it("without a variant the board's items are not asked for, and the guest has no zone of its own", async () => {
+    const calls = installFetch();
+    expect(await loadFixture().seed({ publishableKey: KEY })).toMatchObject({ variant: null, timezoneId: null });
+    expect(calls.some((c) => c.url.includes("seed_board_items"))).toBe(false);
+  });
+
+  it("with a variant it puts the board's items into the new guest before it reads the snapshot; the secret key goes with that call alone", async () => {
+    const calls = installFetch();
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse("2027-01-01T14:56:00Z"));
+    const result = await loadFixture().seed({ publishableKey: KEY, variant: "sep-child", serviceKey: SECRET });
+    expect(calls.map((c) => c.url.replace(URL_LOCAL, ""))).toEqual([
+      "/auth/v1/signup", "/rest/v1/rpc/ensure_account", "/rest/v1/rpc/seed_board_items", "/rest/v1/rpc/get_snapshot",
+    ]);
+    const { headers, body } = calls[2].init;
+    expect(headers).toMatchObject({ apikey: SECRET, Authorization: `Bearer ${SECRET}`, "Content-Profile": "dev" });
+    expect(JSON.parse(body as string)).toEqual({ p_user: USER, p_variant: "sep-child" });
+    for (const at of [0, 1, 3]) expect(JSON.stringify(calls[at].init)).not.toContain(SECRET);
+    expect(JSON.stringify([result, localStorage.getItem("sb-127-auth-token")])).not.toContain(SECRET);
+    // 14:56 UTC is 12:56 two hours further west; the signs of Etc/GMT are the other way round.
+    expect(result).toMatchObject({ variant: "sep-child", timezoneId: "Etc/GMT+2" });
+  });
+
+  it("takes a variant and the secret key only together, and only a variant that the seed has, before it signs anyone up", async () => {
+    const calls = installFetch();
+    for (const options of [{ variant: "rest" }, { serviceKey: SECRET }, { variant: "rest", serviceKey: KEY }, { variant: "", serviceKey: SECRET }, { variant: "nope", serviceKey: SECRET }]) {
+      const error = await loadFixture().seed({ publishableKey: KEY, ...options }).catch((e: Error) => e);
+      expect((error as Error).message, JSON.stringify(options)).toMatch(/variant/);
+      expect((error as Error).message).not.toContain(SECRET);
+    }
+    expect(calls).toHaveLength(0);
+    const sql = readFileSync(path.resolve(process.cwd(), "supabase/seed.sql"), "utf8");
+    const items = sql.slice(sql.indexOf("create function dev.board_items()"));
+    expect([...items.slice(0, items.indexOf("$$;")).matchAll(/^ {2}"([a-z-]+)": \[$/gm)].map((m) => m[1])).toEqual(loadFixture().VARIANTS);
+    expect(loadFixture().VARIANTS).toEqual(TOOL_VARIANTS);
+  });
+
+  it("stops when the board's items are refused, and keeps no session", async () => {
+    installFetch({ items: () => respond({ message: "the guest has no demo seed" }, 400) });
+    await expect(loadFixture().seed({ publishableKey: KEY, variant: "rest", serviceKey: SECRET })).rejects.toThrow(/seed_board_items failed \(400\)/);
+    expect(localStorage.length).toBe(0);
+  });
+
+  it("names the zone in which a moment is in the hour after noon, at every hour", () => {
+    const { noonZone } = loadFixture();
+    for (let hour = 0; hour < 24; hour += 1) {
+      const at = Date.UTC(2027, 0, 1, hour, 59);
+      const clock = new Intl.DateTimeFormat("en-GB", { timeZone: noonZone(at), hour: "2-digit", minute: "2-digit" }).format(at);
+      expect(clock, `${hour}`).toBe("12:59");
+    }
   });
 
   it("leaves a path that names two rows out of the ids and lists it as ambiguous", () => {
