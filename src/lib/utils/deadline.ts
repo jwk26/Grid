@@ -1,4 +1,4 @@
-import { endOfDay } from "date-fns";
+import { endOfDay, startOfDay } from "date-fns";
 
 export function normalizeDeadlineForComparison(
   deadline: number,
@@ -26,4 +26,11 @@ export function isDeadlineAfter(
 ): boolean {
   return normalizeDeadlineForComparison(childDeadline, childAllDay) >
     normalizeDeadlineForComparison(parentDeadline, parentAllDay);
+}
+
+/** An item's date on another day: with the time it has, by the clock, or the day itself, all day, when it has none. */
+export function onDay(day: number, { deadline, deadlineAllDay }: { deadline: number | null; deadlineAllDay: boolean }): { deadline: number; deadlineAllDay: boolean } {
+  if (deadline === null || deadlineAllDay) return { deadline: startOfDay(day).getTime(), deadlineAllDay: true };
+  const time = new Date(deadline);
+  return { deadline: new Date(day).setHours(time.getHours(), time.getMinutes(), time.getSeconds(), time.getMilliseconds()), deadlineAllDay: false };
 }

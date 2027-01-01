@@ -216,7 +216,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 
 ### Current state
 - Status: In Progress
-- Next: the rule and its tests
+- Next: the full gate and the Finish review
 - Open: none
 
 ### Log
@@ -239,3 +239,6 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
   - Learnings: dnd-kit, Testing.
 - Review (work plan): 1 the old window's yes could still save 00:00 as a time, 2 moved "writes nothing" tests would pass on wrong code, 3 `none` covered its own day too (medium, fix now) → all in the plan. Notes, low: the repeated hour, a second clear, a change not read yet, the leftover flag, SPEC's toast table, `conflictState` left in `grid-runtime.test.tsx` → in the plan or done with the code; "two ends for an all-day date (older)", an hour apart on days of 23 and 25 hours → left; tasks and steps dropped before this change "keep 00:00 as a time and will carry it to each new day" → told to the user, left as they are.
 - Decision: go-ahead on the work plan, with the English of 알림-42 and the older 00:00 left as they are (user, 2027-01-01).
+- Built as one change; each of 18 guards was taken out once, and a test failed each time.
+- Browser (2027-01-02, second database), in the week and the month, by mouse and by touch, every press lifted, each request counted: a task and a step without a date got the day, all day; 15:00 stayed on the new day; its own day sent nothing; a step past both deadlines sent nothing and said why, in Korean and English; a step past its task's alone asked, and yes moved both in one call, all day; a project of a day let go on a pool lost its date. The rows in the database agree. A Favorite let go on a day gave no date, but left the Favorites, which is the rule of Phase 70 (SPEC Favorites, "letting go there removes it"); SPEC Calendar says "writes nothing" of it. A Grid's card moved by mouse and touch as before.
+- Review (the built code): nothing to fix now. Notes: 1 a step's date that still waits in the queue "can overwrite a drop" (low to medium, older, rare), 2 `calendarDrop()` "judges only the stored rows" (low) → both Task 364's, the second written into its entry; 3, 4, 6 test gaps (low) → tests; 5 "`overTargetId` in `useDnd()` has no reader any more" (low) → left, for a task that changes the Grid's drag; 7 "a time that the clock skips is changed for good" (low, older, not in Korea) → left; 8 the refusal on the day a project is due at a time, until Task 364 → as planned.

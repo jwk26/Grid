@@ -10,7 +10,7 @@ import { NodePool } from "@/components/calendar/node-pool";
 import { Sidebar } from "@/components/layout/sidebar";
 import { DeadlineConflictModal } from "@/components/shared/deadline-conflict-modal";
 import { CalendarDataProvider } from "@/hooks/use-calendar-data";
-import { useDnd } from "@/hooks/use-dnd";
+import { useCalendarDrop } from "@/hooks/use-calendar-drop";
 import { calendarCollisionDetection } from "@/lib/calendar-dnd";
 import { cn } from "@/lib/utils";
 import { useCalendarStore } from "@/stores/calendar-store";
@@ -32,10 +32,9 @@ function CalendarFrame({ children }: { children: ReactNode }) {
     handleDragCancel,
     handleDragEnd,
     handleDragOver,
-    handleDragStart,
     overTargetId,
     sensors,
-  } = useDnd();
+  } = useCalendarDrop();
   const isMonth = usePathname() === "/calendar/monthly";
   const setToastDragActive = useToastAnchorStore((state) => state.setDragActive);
   const resetToastAnchor = useToastAnchorStore((state) => state.reset);
@@ -64,10 +63,7 @@ function CalendarFrame({ children }: { children: ReactNode }) {
             return handleDragEnd(event);
           }}
           onDragOver={handleDragOver}
-          onDragStart={(event) => {
-            setToastDragActive(true);
-            handleDragStart(event);
-          }}
+          onDragStart={() => setToastDragActive(true)}
           sensors={sensors}
         >
           <div className="flex min-h-0 flex-1">

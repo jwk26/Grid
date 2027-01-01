@@ -15,11 +15,7 @@ import { useLocaleStore } from "@/stores/locale-store";
 const store = vi.hoisted(() => ({
   updateNode: vi.fn(),
   updateBit: vi.fn(),
-  updateChunk: vi.fn(),
   setFavorite: vi.fn(),
-  getNode: vi.fn(),
-  getBit: vi.fn(),
-  getChunks: vi.fn(),
   getGridOccupancy: vi.fn(),
   getAllActiveNodes: vi.fn(),
   getAllActiveBits: vi.fn(),
@@ -67,7 +63,6 @@ beforeEach(() => {
   store.updateNode.mockResolvedValue(undefined);
   store.updateBit.mockResolvedValue(undefined);
   store.getGridOccupancy.mockResolvedValue(new Set());
-  store.getChunks.mockResolvedValue([]);
   store.getTrashedItems.mockResolvedValue({ nodes: [], bits: [] });
   store.getArchivedItems.mockResolvedValue({ nodes: [], bits: [] });
   account();
@@ -143,13 +138,6 @@ describe("useDnd write failures", () => {
     expect(result.current.activeItem).toBeNull();
   });
 
-  it("writes nothing on the Calendar for an item that left the page during its drag", async () => {
-    const { result } = renderHook(() => useDnd());
-    act(() => result.current.handleDragStart({ active: { data: { current: task } } } as never));
-    await act(async () => void (await result.current.handleDragEnd(dragEnd({}, { kind: "calendar-date", timestamp: 1, dateKey: "d" }))));
-    expect(store.updateBit).not.toHaveBeenCalled();
-  });
-
   it("knows a card that left the page during its drag by what was lifted", async () => {
     account({ nodes: [NODES[1]] });
     const { result } = renderHook(() => useDnd());
@@ -157,6 +145,11 @@ describe("useDnd write failures", () => {
     await act(async () => void (await result.current.handleDragEnd(dragEnd({}, cellDrop))));
     expect(store.updateNode).not.toHaveBeenCalled();
     expect(result.current.activeItem).toBeNull();
+    // Off this page, but still on the account.
+    account();
+    act(() => result.current.handleDragStart({ active: { data: { current: node } } } as never));
+    await act(async () => void (await result.current.handleDragEnd(dragEnd({}, cellDrop))));
+    expect(store.updateNode.mock.calls).toEqual([["n1", { x: 4, y: 4 }]]);
   });
 
   it("still throws an error nobody reported", async () => {
@@ -400,150 +393,6 @@ describe("a move that asks first", () => {
     expect(showToast.mock.calls).toEqual(Array(toasts).fill([toastCopy.rolledBackMove, "Task"]));
     expect(store.updateBit).not.toHaveBeenCalled();
     expect(result.current.pendingMove).toBeNull();
-  });
-});
-
-it("sends the Calendar's deadline answer once, and its late answer closes no later question", async () => {
-  let answer!: () => void;
-  store.getBit.mockResolvedValue({ id: "b1", deadline: 1, deadlineAllDay: false });
-  store.updateChunk.mockReturnValue(new Promise<void>((resolve) => (answer = resolve)));
-  const { result } = renderHook(() => useDnd());
-  const ask = (id: string) =>
-    act(async () => {
-      await result.current.handleDragEnd(dragEnd({ ...node, id, type: "chunk", parentId: "b1" }, { kind: "calendar-date", timestamp: 2, dateKey: "d" }));
-    });
-  await ask("c1");
-  await act(async () => {
-    void result.current.handleConflictUpdateParent();
-    void result.current.handleConflictUpdateParent();
-    await new Promise((done) => setTimeout(done));
-  });
-  expect(store.updateChunk).toHaveBeenCalledTimes(1);
-  act(() => result.current.handleConflictKeepChild());
-  await ask("c2");
-  await act(async () => answer());
-  expect(result.current.conflictState).toMatchObject({ open: true, pendingChunkId: "c2" });
-});
-
-describe("a project dropped on a day of the Calendar", () => {
-  const DAY = new Date(2026, 11, 29).getTime();
-  const drop = async (stored: object) => {
-    store.getNode.mockResolvedValue({ id: "n1", parentId: null, level: 0, ...stored });
-    const { result } = renderHook(() => useDnd());
-    await act(async () => {
-      await result.current.handleDragEnd(dragEnd(node, { kind: "calendar-date", timestamp: DAY, dateKey: "2026-12-29" }));
-    });
-  };
-  it("gets the day all day when it had no date", async () => {
-    await drop({ deadline: null, deadlineAllDay: false });
-    expect(store.updateNode.mock.calls).toEqual([["n1", { deadline: DAY, deadlineAllDay: true }]]);
-  });
-  it("stays all day", async () => {
-    await drop({ deadline: new Date(2026, 11, 28).getTime(), deadlineAllDay: true });
-    expect(store.updateNode.mock.calls).toEqual([["n1", { deadline: DAY, deadlineAllDay: true }]]);
-  });
-  it.each([true, false])("is not written when it is let go on its own day (all day: %s)", async (deadlineAllDay) => {
-    await drop({ deadline: deadlineAllDay ? DAY : new Date(2026, 11, 29, 17, 5, 7).getTime(), deadlineAllDay });
-    expect(store.updateNode).not.toHaveBeenCalled();
-  });
-  it("keeps its time", async () => {
-    await drop({ deadline: new Date(2026, 11, 28, 17, 5).getTime(), deadlineAllDay: false });
-    expect(store.updateNode.mock.calls).toEqual([["n1", { deadline: new Date(2026, 11, 29, 17, 5).getTime(), deadlineAllDay: false }]]);
-  });
-});
-
-describe("an item let go on a pool of the Calendar", () => {
-  const drop = async (type: "node" | "bit" | "chunk", dragId: string) => {
-    const { result } = renderHook(() => useDnd());
-    const event = dragEnd({ ...node, type, parentId: "b1" }, { kind: "calendar-unschedule" });
-    await act(async () => {
-      await result.current.handleDragEnd({ ...event, active: { ...event.active, id: dragId } });
-    });
-    return [store.updateNode, store.updateBit, store.updateChunk].flatMap((write) => write.mock.calls);
-  };
-  it.each([
-    ["node", { deadline: null, deadlineAllDay: false }],
-    ["bit", { deadline: null, deadlineAllDay: false }],
-    ["chunk", { time: null }],
-  ] as const)("loses its date when a %s comes from a day", async (type, cleared) => {
-    expect(await drop(type, "placed:n1")).toEqual([["n1", cleared]]);
-  });
-  it.each([
-    ["node", "node-pool:n1"],
-    ["bit", "node-pool:n1"],
-    ["bit", "pool:n1"],
-    ["chunk", "pool:n1"],
-  ] as const)("keeps it when a %s comes from a pool (%s)", async (type, dragId) => {
-    expect(await drop(type, dragId)).toEqual([]);
-  });
-});
-
-describe("a task or a step dropped on a day of the Calendar", () => {
-  const DAY = new Date(2026, 11, 29).getTime();
-  const at = (date: number, hour = 0) => new Date(2026, 11, date, hour).getTime();
-  const drop = async (type: "bit" | "chunk") => {
-    const { result } = renderHook(() => useDnd());
-    await act(async () => {
-      await result.current.handleDragEnd(
-        dragEnd({ ...node, id: "i1", type, parentId: "b1" }, { kind: "calendar-date", timestamp: DAY, dateKey: "2026-12-29" }),
-      );
-    });
-    return result;
-  };
-  const task = (deadline: number | null, deadlineAllDay = false) => store.getBit.mockResolvedValue({ id: "i1", deadline, deadlineAllDay });
-  const step = (time: number | null, timeAllDay: boolean, parent: object) => {
-    store.getChunks.mockResolvedValue([{ id: "i1", time, timeAllDay }]);
-    store.getBit.mockResolvedValue({ id: "b1", deadline: null, deadlineAllDay: false, ...parent });
-  };
-
-  it("keeps the time of a task", async () => {
-    task(at(28, 17));
-    await drop("bit");
-    expect(store.updateBit.mock.calls).toEqual([["i1", { deadline: at(29, 17) }]]);
-  });
-  it("leaves an all-day task all day, and one without a date as before", async () => {
-    task(at(28), true);
-    await drop("bit");
-    task(null);
-    await drop("bit");
-    expect(store.updateBit.mock.calls).toEqual([["i1", { deadline: DAY }], ["i1", { deadline: DAY }]]);
-  });
-  it("keeps the time of a step", async () => {
-    step(at(28, 17), false, {});
-    await drop("chunk");
-    expect(store.updateChunk.mock.calls).toEqual([["i1", { time: at(29, 17) }]]);
-  });
-  it("writes and asks nothing when it is let go on its own day, later than its parent too", async () => {
-    task(at(29, 17));
-    await drop("bit");
-    step(at(29, 17), false, { deadline: at(28) });
-    const result = await drop("chunk");
-    expect(store.updateBit).not.toHaveBeenCalled();
-    expect(store.updateChunk).not.toHaveBeenCalled();
-    expect(result.current.conflictState.open).toBe(false);
-  });
-  it("asks for a step that its time makes later than its task that day, and sends that time", async () => {
-    step(at(28, 17), false, { deadline: at(29, 15) });
-    store.updateChunk.mockResolvedValue(undefined);
-    const result = await drop("chunk");
-    expect(store.updateChunk).not.toHaveBeenCalled();
-    expect(result.current.conflictState).toMatchObject({ open: true, pendingTimestamp: at(29, 17) });
-    await act(async () => void (await result.current.handleConflictUpdateParent()));
-    expect(store.updateChunk.mock.calls).toEqual([["i1", { time: at(29, 17) }, { extendParent: true }]]);
-  });
-  it("asks for an all-day step on the day its task ends at a time, and gives one without a date the start of the day", async () => {
-    step(at(28), true, { deadline: at(29, 17) });
-    const result = await drop("chunk");
-    expect(result.current.conflictState).toMatchObject({ open: true, pendingTimestamp: DAY });
-    step(null, false, { deadline: at(29, 17) });
-    await drop("chunk");
-    expect(store.updateChunk.mock.calls).toEqual([["i1", { time: DAY }]]);
-  });
-  it("does not ask when its task ends all day that day", async () => {
-    step(at(28, 17), false, { deadline: DAY, deadlineAllDay: true });
-    const result = await drop("chunk");
-    expect(result.current.conflictState.open).toBe(false);
-    expect(store.updateChunk).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -20,7 +20,6 @@ const dndState = vi.hoisted(() => ({
   handleConflictUpdateParent: vi.fn(),
   handleDragEnd: vi.fn(),
   handleDragOver: vi.fn(),
-  handleDragStart: vi.fn(),
   overTargetId: null as string | null,
   sensors: [],
 }));
@@ -55,8 +54,8 @@ vi.mock("@/components/shared/deadline-conflict-modal", () => ({
   DeadlineConflictModal: () => null,
 }));
 
-vi.mock("@/hooks/use-dnd", () => ({
-  useDnd: () => dndState,
+vi.mock("@/hooks/use-calendar-drop", () => ({
+  useCalendarDrop: () => dndState,
 }));
 
 const { default: CalendarLayout } = await import("@/app/calendar/layout");

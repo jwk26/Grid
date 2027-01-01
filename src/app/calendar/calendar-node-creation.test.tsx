@@ -34,14 +34,13 @@ vi.mock("@dnd-kit/core", () => ({
   DndContext: ({ children }: { children: ReactNode }) => children,
 }));
 
-vi.mock("@/hooks/use-dnd", () => ({
-  useDnd: () => ({
+vi.mock("@/hooks/use-calendar-drop", () => ({
+  useCalendarDrop: () => ({
     conflictState: { open: false, parentDeadline: 0, parentDeadlineAllDay: false },
     handleConflictKeepChild: vi.fn(),
     handleConflictUpdateParent: vi.fn(),
     handleDragEnd: vi.fn(),
     handleDragOver: vi.fn(),
-    handleDragStart: vi.fn(),
     overTargetId: null,
     sensors: [],
   }),

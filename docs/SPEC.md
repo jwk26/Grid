@@ -1547,7 +1547,7 @@ Until Phase 76, with the rules of Phase 75; from then the [Calendar](#calendar-f
 - **Right — Weekly Schedule:**
   - 7 vertical day columns (Sun–Sat), tall and scrollable.
   - "Drop items here" placeholder in empty columns.
-  - Drag item from pool to day column → sets deadline to that day ("on a day"). An item keeps the time it has, and on its own day nothing is written (user, 2026-12-26). A Node without a date gets the day all day; a Bit and a Chunk without one still get the start of the day as a time, until Phase 75 ([What a drop does](#what-a-drop-does)).
+  - Drag item from pool to day column → sets deadline to that day ("on a day"). An item keeps the time it has, and on its own day nothing is written (user, 2026-12-26). One without a time gets the day, all day, and a Chunk later than its Bit's deadline and its Node's too goes back with a toast (from Phase 75, Task 363: [What a drop does](#what-a-drop-does); its questions from Task 364).
   - **1 item in a day:** Standard Bit component.
   - **2+ items:** Compact list (colored left border, title, time on right, date badge in corner).
   - **No-time items** at the top of the day column. Timed items below, sorted earliest→latest; equal ones as the [Calendar](#calendar-from-phases-75-and-76) says.
@@ -3784,6 +3784,7 @@ title; `{target}` the target Node's title; `{count}` the counted number;
 | Target Grid full (from Phase 67 in the device language; user, 2026-12-26) | 알림-18, for Home 알림-29 | — (from Phase 67 a repeat shows the newest name) |
 | Move into descendant (from Phase 67 in the device language; user, 2026-12-26) | 알림-19 | — |
 | Move below the deepest level (from Phase 67, in the device language; until then the move is asked about and rolled back) | 알림-20; 알림-21 for a card with projects inside, whose target is not itself the deepest | — |
+| A step dropped on a day of the Calendar past its task's deadline and its project's too (from Phase 75, in the device language; user, 2027-01-01) | 알림-42 | — (a repeat shows the newest name) |
 | Restore succeeded (kept, `trash-group.tsx`, Node and Bit) | `Restored “{title}”.` | `Restored {count} items.` |
 | Restore blocked, parent full (kept, Node and Bit) | `Couldn't restore “{title}”. Its Grid has no empty cell.` | — |
 | Restore failed (kept, Node and Bit) | `Couldn't restore “{title}”. It's still in Trash.` | — |
@@ -4419,7 +4420,8 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/launcher-open.ts` *(Phase 61)* | The one way into the launcher, for `Cmd+K` and the sidebar: nothing during a drag or over a blocking layer (`src/lib/dialog-layer.ts`), small layers closed first, and what had the focus remembered; the `+` menu, and from Phase 70 the drawer and the chooser of the Favorites and the theme window, closed before a toast opens something; an editor that saves late leaves the focus to them |
 | `src/lib/open-window.ts` *(Phase 64)* | How a toast's 열기 or 보기 asks the open window that can hold text before it leads away: the idea window, and from Phase 65 the create and edit window |
 | `src/hooks/use-calendar-data.ts` | Calendar data — all items with deadlines, the left list, drill-down state (SCHEMA Key Queries) |
-| `src/hooks/use-dnd.ts` | Current shared DnD plus combined triage placement/sequential writes. Proposed triage role: Mouse/Touch sensors, drag snapshot, release-time drop intent, and feedback coordination only; general Grid/Calendar behavior stays separate |
+| `src/hooks/use-dnd.ts` | Current shared DnD plus combined triage placement/sequential writes. Proposed triage role: Mouse/Touch sensors, drag snapshot, release-time drop intent, and feedback coordination only; the general Grid drag (`useDnd()`) stays separate, and the Calendar's is `use-calendar-drop.ts` from Phase 75 |
+| `src/hooks/use-card-sensors.ts` *(Phase 75)* | How a card of a Grid and an item of the Calendar is lifted: the sensors of both drags |
 | `src/hooks/use-staged-candidates.ts` | Reactive `StagedCandidate` query and authoritative Breakdown-source join plus Stage and Unstage command dispatch/reconciliation (the confirmed-orphan dispatch was removed in Phase 46); pending UI is a projection, and unresolved source miss is never a card/orphan proof |
 | `src/hooks/use-grid-explorer-search.ts` *(proposed; absent today)* | Inbox-only full-hierarchy search subscription/request identity, cancellation, loading/error/stale result lifecycle |
 | `src/components/triage/grid-explorer-search-results.tsx` *(proposed; absent today)* | Dedicated Explorer search-mode result body; presentation only, with no reuse of the global search |

@@ -468,6 +468,26 @@ export function moveToastRows(language: Language) {
   } satisfies Record<string, ToastRow<[string, string | null]>>;
 }
 
+// A step dropped on a day of the Calendar past its project's deadline too (Phase 75, Task 363): it goes back.
+interface CalendarToastCopy {
+  stepPastProject: string;
+}
+
+export const CALENDAR_TOAST_COPY = defineCopy<CalendarToastCopy>({
+  stepPastProject: {
+    ko: "프로젝트 마감보다 늦어 '{이름}'의 날짜를 옮기지 못했어요",
+    en: "Couldn't move the date of '{name}' past the project's due date",
+  },
+});
+
+/** The copy table's row of each key (`copy-table.test.ts`). */
+export const CALENDAR_TOAST_ROWS: Readonly<Record<string, keyof CalendarToastCopy>> = { "알림-42": "stepPastProject" };
+
+export function stepPastProjectRow(language: Language) {
+  const { stepPastProject } = pickCopy(CALENDAR_TOAST_COPY, language);
+  return { key: "step-past-project", tone: "failure", single: (title: string) => fillName(stepPastProject, title) } satisfies ToastRow<[string]>;
+}
+
 // A Favorite whose write failed (Phase 70, Task 323), in the device language.
 interface FavoriteToastCopy {
   notAdded: string;

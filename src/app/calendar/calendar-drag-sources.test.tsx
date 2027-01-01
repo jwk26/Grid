@@ -8,7 +8,7 @@ import type { Bit, Node } from "@/types";
 // One item can be on screen several times, and each is dragged as its own (SPEC Calendar, Dragging; Task 360).
 // dnd-kit, the pools, the days and the drop are the real ones; only the sizes and the store are made up.
 
-const store = vi.hoisted(() => ({ updateNode: vi.fn(), updateBit: vi.fn(), updateChunk: vi.fn(), getNode: vi.fn(), getBit: vi.fn(), getChunks: vi.fn() }));
+const store = vi.hoisted(() => ({ updateNode: vi.fn(), updateBit: vi.fn(), updateChunk: vi.fn(), getCalendarItems: vi.fn() }));
 vi.mock("@/lib/db/datastore", () => ({ getDataStore: () => Promise.resolve(store) }));
 const data = vi.hoisted(() => ({ value: {} as object }));
 vi.mock("@/hooks/use-calendar-data", () => ({ useCalendarData: () => data.value, CalendarDataProvider: ({ children }: { children: ReactNode }) => children }));
@@ -83,8 +83,7 @@ const openSite = () => fireEvent.click(nodePool().querySelector('[aria-roledescr
 beforeEach(() => {
   vi.clearAllMocks();
   for (const write of [store.updateNode, store.updateBit, store.updateChunk]) write.mockResolvedValue(undefined);
-  store.getBit.mockResolvedValue(COPY);
-  store.getNode.mockResolvedValue(PAGES);
+  store.getCalendarItems.mockResolvedValue({ nodes: [SITE, PAGES], bits: [COPY], chunks: [] });
   data.value = {
     rows: { nodes: [SITE, PAGES], bits: [COPY], chunks: [] },
     nodeMap: new Map([SITE, PAGES].map((node) => [node.id, node])),
@@ -119,7 +118,7 @@ describe("a task that is in both pools and on a day", () => {
     openSite();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     await drag(copyInItems(), ITEMS, dayAt(15));
-    expect(writes()).toEqual([["copy", { deadline: at(15, 17) }]]);
+    expect(writes()).toEqual([["copy", { deadline: at(15, 17), deadlineAllDay: false }]]);
   });
 
   it("is drawn as dragged only where it was lifted", async () => {
@@ -142,7 +141,7 @@ describe("a task that is in both pools and on a day", () => {
   it("goes from the Node pool to the day under the pointer, by its own id", async () => {
     openSite();
     await drag(gripOf(rowInNodes("Copy")), NODES, dayAt(15));
-    expect(writes()).toEqual([["copy", { deadline: at(15, 17) }]]);
+    expect(writes()).toEqual([["copy", { deadline: at(15, 17), deadlineAllDay: false }]]);
   });
 
   it("keeps its date when it is let go in either pool, from either", async () => {
