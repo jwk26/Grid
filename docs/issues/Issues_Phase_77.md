@@ -29,6 +29,9 @@ Unattended run (user, 2027-01-02): Tasks 381, 382, by the night order `/Users/jw
 | 381 | `[proposal]` The one-time step runs a second time at the end of Task 382's migration, and the close counts once more a minute after the push (mi-1) | the plan: Production close (4), Task 382, Files and actions | take the two sentences out of the plan |
 | 381 | `[proposal]` After the Finish review, with no review of their own: the close also counts the complete ideas with a date, and stops for the user when the count a minute later is not 0; a check of the second run in Task 382; the plan names that an idea finished on the Calendar is open again | the plan: Production close (3) and (4), the table of shared files, Task 382, Verification | revert the commit of the checkpoint for the plan and the count |
 | 381 | Three sentences of SCHEMA corrected to what the code does: a refusal and a conflict carry the idea with its rows and candidates; the wanted status at the very version sent is a `conflict`, and a restored file with a complete, unfinished idea differs from its account | SCHEMA, Inbox/Triage command functions and Account backup | revert them in the commit of the task |
+| 382 | `[proposal]` A submitted set is still compared by `reconcile_trash_scratch()`, as in the command; the plan's sentence "judge the Scratch alone" is read as the postcondition | the plan, Task 382; SCHEMA, matrix | compare nothing there |
+| 382 | `[proposal]` Not named in the plan: `reconcile_unstage_candidate()` no longer says `not_applied` for an idea in Trash or archived | SCHEMA, matrix, Unstage | take its condition out of the migration |
+| 382 | `[proposal]` Not named in the plan: the store reads no candidates of an idea in Trash, so that the Ideas page looks as today when another window trashes the open idea | `getStagedCandidates()` in `supabase-store.ts` | take the condition out |
 
 Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `pnpm test` 6382 passed (312 files); `pnpm lint` 0 errors, 3 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 2053 passed (64 files; on the first database, under the hold file, let go after it).
 
@@ -81,3 +84,37 @@ Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `
 - Not checked: "mi-1's race itself is judged by reading, not reproduced." "I did not try backup and restore on screen. The suites cover them." "I did not press the Undo of a restore for a done idea."
 - Lesson: a command's refusal test passes for another reason when the state is a natural one (five of ten commands were refused by the placed row, not by the gate) → make the state in which only the guard can refuse, and name each command that gets through when it is taken out.
 - Review: 1 an idea of the Calendar is overdue again (low, note) → named in the plan, open until Task 361; 2 mi-1's second run unchecked, 3 no action for the late count, 4 a wrong number, 5 a row missing in the table (low, note) → fixed with this commit; 6 [Reopen] on a restored idea (low, note) → open, known by Hook 15
+
+## Task 382 — An idea in Trash keeps its candidates
+
+### Current state
+- Status: In Progress
+- Next: the tests, then the migration
+- Open: none (mi-1 of Task 381 names this task)
+
+### Log
+- Work plan:
+  - **One stage** (`User looks at or decides: none`). Migration `20261064000000_candidates_stay.sql`, bodies from `pg_get_functiondef()`.
+    - `trash_scratch()` writes `deleted_at` and `version` of the Scratch and `mtime` of the Inbox Node, nothing else. A null set is not compared, a submitted one is, as today. `already_applied`: in Trash, not archived, the next version, whatever set is sent in the right shape. No lock on the source rows: every writer of one holds the Scratch. An applied answer holds the Scratch and the Inbox Node, the others as today.
+    - `reconcile_trash_scratch()`: the same postcondition and the same precondition, so a submitted set is still compared (SCHEMA Hook 4, the matrix, the conformance case); the plan's sentence is corrected.
+    - `reconcile_unstage_candidate()`: `not_applied` only under an idea neither in Trash nor archived, as its siblings; until now no such idea had a candidate.
+    - `undo_restore()` leaves candidates; `internal.drop_candidates()` is dropped.
+    - `unstage_candidate()`: in Trash or archived is `invalid_target`, in Task 381's line.
+    - The one-time step of Task 381, word for word.
+  - **The client:** the set may be left out, then `p_candidates: null` is sent; today's page goes on sending it. `getStagedCandidates()` answers none for an idea in Trash, so that a page whose open idea is trashed in another window empties its wells as today.
+  - **Tests first, seen failing:**
+    - `candidates-in-trash.db.test.ts` (new), the plan's Verification line by line. Refusals as in `done-scratch`: each command refused in Trash and archived, then applied after the restore, with an open row for Save, Delete, Stage and the direct placement and a second idea with placed rows alone for Archive and Keep as done. `delete_my_account()` with the request aged and the cleanup run.
+    - Races in both orders, with a set and with null.
+    - Turned round: `trash-scratch-commands`, `conformance`, `undo-restore`, `undo-restore-races`, `archive-trash-concurrency`, `change-staged-type`, `stage-commands` (Unstage under an archived idea), `coverage`.
+    - `supabase-store-commands`, `placement-undo-truth` (a staged placement too): the reconcile functions by RPC; the seven store methods that lose their only request test get one in `supabase-store.commands.test.ts`.
+    - Once, not committed: `pnpm typecheck` without the `reconcile*` methods.
+  - **Mutations,** each caught: the comparison, null, each half of the postcondition, the Scratch's `mtime`, each condition of both Unstage functions, `deleted_at` and `archived_at` in `internal.inbox_scratch()` by command, candidates dropped again in `undo_restore()`, the one-time step, the store's read.
+  - **Old state:** reset to `20261063000000`, ideas trashed by the old function, a complete one; `supabase migration up`; all else equal.
+  - **Browser** (isolated): six rows, four staged, to Trash on today's Ideas page and back in today's Trash: the four in their wells, in order; meanwhile no screen shows or counts them, nor does a second window with the idea open; console.
+  - **Documents:** SCHEMA where it tells the old rule or lacks null (matrix, Hooks 4, 5, 13, `stagedCandidates`, the command functions).
+  - **Leans on Task 381,** not accepted yet: its line in `unstage_candidate()` and its one-time step.
+  - Verify: the hold file, let go after each use; `expert` (`high`) after the stage and at Finish; the full gate.
+  - Not in it: today's sentence that staged items are removed (394), `getPlacementUndoTruth` (399), the store's methods (404).
+  - Learnings: Testing (Vitest), Supabase / Postgres.
+- Review (`expert`, work plan): the design holds and nothing is for the user to decide; three Fix now (`reconcile_unstage_candidate()` would say `not_applied` in Trash; `stage-commands` says the opposite; refusals that pass without the check) and eight low notes, all taken into the plan above. An old call that waits during the push meets no `internal.drop_candidates()` and is rolled back, which is better than candidates deleted without a word.
+- Decision: go-ahead on the work plan, by the night order (user, 2027-01-02).
