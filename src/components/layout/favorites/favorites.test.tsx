@@ -95,19 +95,19 @@ afterEach(async () => {
 
 describe("what shows", () => {
   it.each([
-    // count, then shown, slots and the drawer's number at 960 and at 640
-    [0, 0, 2, null, 0, 2, null],
-    [1, 1, 2, null, 1, 2, null],
-    [2, 2, 2, null, 2, 2, null],
-    [3, 3, 2, null, 3, 1, null],
-    [4, 4, 1, null, 4, 0, null],
-    [5, 5, 0, null, 4, 0, "+1"],
-    [6, 5, 0, "+1", 4, 0, "+2"],
-    [7, 5, 0, "+2", 4, 0, "+3"],
-    [12, 5, 0, "+7", 4, 0, "+8"],
+    // count, then shown, slots and whether there is a drawer at 960 and at 640
+    [0, 0, 2, false, 0, 2, false],
+    [1, 1, 2, false, 1, 2, false],
+    [2, 2, 2, false, 2, 2, false],
+    [3, 3, 2, false, 3, 1, false],
+    [4, 4, 1, false, 4, 0, false],
+    [5, 5, 0, false, 4, 0, true],
+    [6, 5, 0, true, 4, 0, true],
+    [7, 5, 0, true, 4, 0, true],
+    [12, 5, 0, true, 4, 0, true],
   ])("is right for %i Favorites at both heights", (count, shown, slots, more, lowShown, lowSlots, lowMore) => {
     render(<Rail favorites={some(count)} />);
-    const now = () => [entries("favorite").length, entries("slot").length, entries("drawer")[0]?.getAttribute("aria-label")?.replace(/\D*(\d+).*/, "+$1") ?? null];
+    const now = () => [entries("favorite").length, entries("slot").length, entries("drawer").length === 1];
     expect(now()).toEqual([shown, slots, more]);
     expect(names("favorite")).toEqual(some(shown).map(({ title }) => title));
     setHeight(640);
@@ -122,8 +122,8 @@ describe("what shows", () => {
   });
 
   it.each([
-    ["ko", "자주 여는 프로젝트는 즐겨찾기에 고정해 두세요", "즐겨찾기 2개 더 보기"],
-    ["en", "Pin the projects you open often to your favorites", "More favorites, 2"],
+    ["ko", "자주 여는 프로젝트는 즐겨찾기에 고정해 두세요", "즐겨찾기 더 보기"],
+    ["en", "Pin the projects you open often to your favorites", "More favorites"],
   ] as const)("speaks the device's language: %s", (language, slot, more) => {
     useLocaleStore.setState({ language });
     const { rerender } = render(<Rail favorites={some(4)} />);

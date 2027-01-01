@@ -127,8 +127,8 @@ export function FavoritesPart({ favorites, idsAbove, onNavigate, onSend, pathnam
   const onRail = rows.slice(0, places);
   const inDrawer = rows.slice(places);
   const openSlots = shownFavorites(rows.length, places).slots;
-  /** Of its own drag it says how many were there: the last one is not gone before it is let go. */
-  const count = source === null ? inDrawer.length : more;
+  /** In its own drag the last one is not gone before it is let go. */
+  const hasDrawer = (source === null ? inDrawer.length : more) > 0;
   const sourceIndex = source === null ? -1 : order.indexOf(source);
   const isBright = card !== null || held !== null;
 
@@ -272,9 +272,8 @@ export function FavoritesPart({ favorites, idsAbove, onNavigate, onSend, pathnam
               />
             </Popover>
           )}
-          {count > 0 ? (
+          {hasDrawer ? (
             <FavoritesDrawer
-              count={count}
               order={order}
               rows={inDrawer}
               source={sourceIndex >= places ? source : null}

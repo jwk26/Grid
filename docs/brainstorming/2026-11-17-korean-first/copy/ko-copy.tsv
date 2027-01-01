@@ -77,7 +77,7 @@
 사이드바-31	사이드바	꼬리표	Guide	도움말	도움말	도움말		정해짐	정해짐	default-theme DECISION — Korean Guide button (user, 2026-11-20): 도움말		225	http://localhost:5200/#/sidebar/default/guide-hover	사이드바 이름(11-20 "Korean Guide button": 도움말)
 사이드바-32	사이드바	머리글			즐겨찾기에 추가할 프로젝트	즐겨찾기에 추가할 프로젝트	Project to add to favorites	사용자	새 제안	grid-final-board@e77e248 CHOICES.md			http://localhost:5230/#/options/b6-slot	점선 빈자리를 누르면 열리는 창 · 검색 칸은 공통-11 · 확정(user, 2026-12-25)
 사이드바-33	사이드바	글			모든 프로젝트가 즐겨찾기에 있어요	모든 프로젝트가 즐겨찾기에 있어요	All projects are in your favorites	사용자 2027-01-01 (Task 333)	새 제안	묶음 6 /craft-docs				같은 창에 고를 것이 없을 때 · 프로젝트가 하나도 없으면 런처-40 · 단계에서 정함(Phase 70 Task 333)
-사이드바-34	사이드바	읽기 글(aria)			즐겨찾기 {n}개 더 보기	즐겨찾기 {n}개 더 보기	More favorites, {n}		새 제안	묶음 6 준비				서랍 단추의 이름과 말풍선 · 단계에서 정함(Phase 70 Task 327)
+사이드바-34	사이드바	읽기 글(aria)			즐겨찾기 더 보기	즐겨찾기 더 보기	More favorites		새 제안	묶음 6 준비				서랍 단추의 이름과 말풍선 · 개수를 뺌, 확정(user, 2027-01-01)
 사이드바-35	사이드바	읽기 글(aria)			아이디어, {n}개	아이디어, {n}개	Ideas, {n}		새 제안	묶음 6 준비				배지가 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
 사이드바-36	사이드바	읽기 글(aria)			캘린더, 지난 마감 있음	캘린더, 지난 마감 있음	Calendar, a deadline has passed		새 제안	묶음 6 준비				빨간 "!"가 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
 사이드바-37	사이드바	읽기 글(aria)			캘린더, 가까운 마감 있음	캘린더, 가까운 마감 있음	Calendar, a deadline is near		새 제안	묶음 6 준비				점이 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)

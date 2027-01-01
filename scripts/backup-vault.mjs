@@ -1,5 +1,5 @@
 // Local only: writes the two Vault entries the backup dispatch functions read, from `.env.local`.
-// `pnpm test:db` runs it between `supabase db reset` and the suites. It refuses any database
+// `pnpm test:db` runs it between the reset and the suites. It refuses any database
 // host but 127.0.0.1 and localhost, so a production value can never be written by it, and
 // `config.toml` carries no [db.vault] (Task 255 MI-2: `supabase db push` would send it to
 // production). Prints names and counts only, never a value.
@@ -23,15 +23,17 @@ function assertLocalDatabase(url) {
   }
 }
 
-const url = process.env.SUPABASE_LOCAL_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
-assertLocalDatabase(url);
-
 try {
   loadEnv();
 } catch {
   console.warn("backup-vault: no .env.local, Vault entries not written");
   process.exit(0);
 }
+
+// After `.env.local`, which names the port of the second local stack (scripts/local-db/target.ts).
+const port = process.env.SUPABASE_DB_PORT || "54322";
+const url = process.env.SUPABASE_LOCAL_DB_URL ?? `postgresql://postgres:postgres@127.0.0.1:${port}/postgres`;
+assertLocalDatabase(url);
 
 const entries = {
   backup_function_url: process.env.BACKUP_FUNCTION_URL,
@@ -60,4 +62,4 @@ try {
 } finally {
   await client.end();
 }
-console.log(`backup-vault: ${written} Vault entries written`);
+console.log(`backup-vault: ${written} Vault entries written (port ${client.port})`);

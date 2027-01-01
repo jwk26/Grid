@@ -19,7 +19,8 @@
 //            this file), then reload the page so the app opens the new guest.
 // The comparison tool (scripts/visual-compare/) installs and calls it the same way.
 //
-// `supabaseUrl` (default http://127.0.0.1:54321) must be the app's NEXT_PUBLIC_SUPABASE_URL, since
+// `supabaseUrl` (default http://127.0.0.1:54321, the first local stack; an app-lane worktree passes
+// http://127.0.0.1:54421) must be the app's NEXT_PUBLIC_SUPABASE_URL, since
 // the session is stored under a key made from its host. After the reload, confirm that the app
 // opened this guest: `localStorage[storageKey(supabaseUrl)]` holds `userId`, and a returned id opens.
 //
@@ -192,6 +193,7 @@ window.griddoBoardData = (() => {
 
     const { ids, inactive, ambiguous } = titlePaths(snapshot);
     return {
+      supabaseUrl, // the stack it wrote into
       userId: session.user.id,
       counts: { nodes: snapshot.nodes.length, bits: snapshot.bits.length },
       inboxRoute: inbox ? `/grid/${inbox.id}` : null,

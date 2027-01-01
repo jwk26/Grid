@@ -286,8 +286,8 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: stage 0, `main` into this branch
-- Open: none
+- Next: stage 1, the tests on the old functions
+- Open: mi-8
 
 ### Log
 - Work plan:
@@ -314,3 +314,5 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - Review (`expert`, work plan): approve with changes; four medium findings and one low to medium, all taken above: the Archive as target would have ended in `40001`, a placement after a restore is a `conflict` by its version, trash and move are not tested for all three, a part of the settled test that no test would have caught, details of the mi-2 tests. Its notes are taken too; an Undo after a restore can also be `not_found` or `invalid_target`, and in the first case its reconcile function says `invalid_target` (older than this task). It ran a draft of `place_direct_breakdown()` alone; the other two were judged by reading. Its draft stood in the first database for some minutes and is dropped.
 - Decision: Task 340 is done, not left out, and may run beside a task of Phase 75 (user, 2027-01-01).
 - Decision: go-ahead on the work plan (user, 2027-01-01).
+- Stage 0: `main` merged, one conflict (the file table in SPEC; both rows stand). Every gate passes but for one case under load (mi-8); `pnpm test:db` 1,983.
+- mi-8 [Open]: `entry-surface.test.tsx` ("/grid/inbox with [] full…") went over its 5 seconds in the full run, beside two other sessions; alone it takes 1.2 and all 36 pass (low, a test alone; the header names two other rows of the same table) — cause: each case draws a whole page, and the machine was loaded — fix: none here; proposed: the header's Gate watch names the whole table.

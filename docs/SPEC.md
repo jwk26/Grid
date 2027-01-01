@@ -1182,7 +1182,7 @@ ordinary Node, which stays in its Grid; the data holds which Nodes and their ord
 
 **What shows.** Up to five Favorites, four in a window under 700px of height, each as its project's icon
 in its colour, without progress, deadline or aging. The others are in the drawer, whose button
-is a drawing of two boxes with three dots, without a colour or a number (user, 2027-01-01); its balloon and its name say how many: 즐겨찾기 2개 더 보기. While there is room, dotted slots show it, two at most (four Favorites: one;
+is a drawing of two boxes with three dots, without a colour or a number (user, 2027-01-01); its balloon and its name say 즐겨찾기 더 보기 (사이드바-34), without how many (user, 2027-01-01). While there is room, dotted slots show it, two at most (four Favorites: one;
 five: none). A new account and the demo have none.
 - A Favorite shows only while its project and every project above it are neither in Trash nor in
   the Archive, so one inside a project that is just being sent goes with it at once.
@@ -3262,7 +3262,7 @@ is never shown again and is cleaned up 7 days later.
   on success the visitor becomes a new guest and a success toast
   reports the deletion (F11 (3)). Profile settings are out of v1.
 - **Backup.** The account's variant of this modal has a row `Backup`, which says the backup's state and closes the modal and opens the backup dialog
-  ([Account backup](#account-backup)); a guest has no such row (user, 2026-12-26). The account phase
+  ([Account backup](#account-backup), with the way back); a guest has no such row (user, 2026-12-26). The account phase
   draws a window that holds the backup itself, and the row goes.
 - OAuth runs client-side: the provider returns to `/` and supabase-js
   completes the sign-in in the browser; OAuth needs no server code (S21). Sign-up
@@ -3331,7 +3331,7 @@ are in SCHEMA [Account backup](SCHEMA.md#account-backup); copy in
 [Feedback copy](#feedback-copy); looks in DESIGN_TOKENS `DP-BACKUP-01`.
 
 **The way to it** (from Phase 70; user, 2026-11-16 and 2026-12-26). The row `Backup` of the account's window closes that window and
-opens this dialog in one step; closed, it gives the focus to the account's entry, unless something else has it. Until Phase 70 a
+opens this dialog in one step, and this dialog goes back to it the same way, with the focus on that row. Until Phase 70 a
 `Backup` button stood on the sidebar, with a motion while a run was in progress. A guest has no way to it.
 
 - **The mark** is the badge of the account's entry ([Sidebar](#sidebar-from-phase-70), The marks), a cloud: amber when the last successful check is
@@ -3345,6 +3345,11 @@ opens this dialog in one step; closed, it gives the focus to the account's entry
   (flow review W4). Ages are judged from the `server_now` that came with the
   value plus the time since it arrived, never from the device clock (flow
   review G1).
+- **One step back at a time** (user, 2027-01-01). `Esc`, `Close` and `Cancel` leave one step: the restore's confirmation for the list, the list for
+  this dialog, this dialog for the account's window, and the deletion's confirmation for the account's window too. The button that led to
+  the step that was left has the focus. Both confirmations start on `Cancel`. A held `Esc` or a double click goes back once; while a deletion is on its way it does nothing. `Esc` on the account's window
+  and its `×` close it, and the focus goes to the account's entry, unless something else has it. A dialog that came back after a restore goes back to the account's window too.
+  A window that fades out keeps the step that it showed, and its buttons do nothing.
 - **When the page changes** under the account's window or this dialog, it closes and starts at its first step the next time. While a
   deletion is on its way the account's window stays, and a restore brings this dialog back with its reason, once, on whatever page is then
   in view. (A deletion that fails after a change between the Grid, the Calendar and Trash still loses its line: each has a rail of its own.)
@@ -3922,7 +3927,7 @@ levels: a presentation override for judging a look, and an injection at the
 to whichever store it returns) that delays the next calls of a command kind or makes
 them return unknown, not applied, rejected or conflict, so the real recovery
 paths (`Check again`, `Retry`, `Retry Add`) run end to end without stopping the
-shared local Supabase. It lets every state be judged without inserted markup,
+local Supabase. It lets every state be judged without inserted markup,
 since a local command ends in about 50ms and these states do not appear on
 their own. It is compiled only into development builds and never ships
 enabled. From Phase 52 it also forces the backup status (each dot and status
@@ -3942,7 +3947,8 @@ Calendar's level.
 
 ## Environments And Hosting
 
-- **Two environments** (S21): local (`supabase start`) and production
+- **Two environments** (S21): local (`supabase start`; two stacks on one machine, one for each
+  lane, CLAUDE.md Local Supabase) and production
   (Supabase, Seoul region, free plan). No preview environment; deploys from
   `main` only.
 - **Hosting:** Vercel Hobby, with no Next.js server code; auth runs
@@ -4376,6 +4382,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/copy/feedback.ts` *(Phase 49)* | Toast, app-state and blocking copy (F14); Task 244 creates it with the create-dialog sentence |
 | `supabase/config.toml`, `supabase/migrations/`, `supabase/tests/` *(Phase 42)* | Local Supabase configuration, migrations in Git, `pnpm test:db` suites |
 | `supabase/seed.sql`, `scripts/dev-fixtures/` *(Phase 45, local only)* | `dev.seed_fixture()`, from Phase 72 `dev.seed_board_items()` (the board's covers and Trash rows for `board-data.js`), and the browser-check fixture that signs in as a local `@griddo.test` user and seeds through it; usage in each script header |
+| `scripts/local-db/` *(2027-01-01, local only)* | The two local databases of one machine: `pnpm db:screen` points a worktree at the second and starts it, `pnpm db:reset` names the database before it deletes it (CLAUDE.md, Local Supabase) |
 | `vitest.db.config.ts` *(Phase 42)* | Vitest configuration for `pnpm test:db` (local Supabase), kept apart from `pnpm test` |
 | `scripts/verify/` *(Phase 42)* | Hosted Supabase checks run locally with `--local` and then on production: the write-role proof, `pg_cron`, the API surface and the D8 measurement; production values live outside Git (README) |
 | `.env.local.example` *(Phase 42)* | Names of the public env vars; values live in git-ignored `.env.local` |

@@ -6,10 +6,10 @@ import { callFunction, createOAuthUser, listFiles, putObject, removeObjects, sha
 import { connect } from "./helpers/db";
 
 // Task 257, Stage 3: the summary mode against the served function, local Storage as R2 and a
-// Healthchecks.io stub on the fixed port the function's HEALTHCHECKS_DAILY_PING_URL names
-// (.env.local.example), reached from the edge runtime container through host.docker.internal.
+// Healthchecks.io stub on the port the function's HEALTHCHECKS_DAILY_PING_URL names
+// (.env.local.example; each local stack has its own), reached from the edge runtime container through host.docker.internal.
 
-const STUB_PORT = 54390;
+const STUB_PORT = Number(new URL(process.env.HEALTHCHECKS_DAILY_PING_URL || "http://localhost:54390/ping").port);
 const HOUR = 3_600_000;
 type Ping = { path: string; body: string };
 

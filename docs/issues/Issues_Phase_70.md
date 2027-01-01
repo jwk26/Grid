@@ -531,3 +531,15 @@ Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/
   - Part 4, low, three: the row of Phase 57 mi-1 still named the sidebar; Phase 72 had three states in the plan; mi-7 stood twice in PROMOTION_MAP §6 → fixed.
   - Not checked by it: a time typed beside the path before a layer of the rail opens; touch, Safari, Firefox, a screen reader, forced colours, a real Hangul keyboard; a real backup or restore; a second account with Favorites of its own.
 - Close gate (2027-01-01, on `docs: record the Phase 70 close review`; this line is a ledger-only amend): `git diff --check` pass; `pnpm lint` 0 errors, 3 warnings (baseline); `pnpm typecheck` pass; `pnpm test` 6252 passed (310 files); `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1713 passed (59 files; under the hold file, after Phase 72 had let it go; the local database is back at the migrations of `main`, so Phase 72 resets before it uses it again).
+
+## After the close — 2027-01-01
+
+- Merged as PR #119 (`85ff0cc1`); the production deployment completed and the user's signed-in check of its six steps passed (user, 2027-01-01).
+- Five points of that check, in a pull request of their own, branch `fix/sidebar-feedback` from `85ff0cc1`:
+  - Decision: the dotted slots stay as they are (user, 2027-01-01). Not chosen: one fewer with each Favorite from the first on.
+  - Decision: `Esc`, `Close` and `Cancel` in the account's windows go back one step at a time; the first step no longer shows as a window fades out. Cause of that flash: the step went back to the first one as the window closed (`use-held-while-closing.ts`).
+  - Decision: the drawer's balloon and name say 즐겨찾기 더 보기, without the number.
+- Review: 1 a double click on a backup could start its restore (high, older, fix now) → fixed. 2 `Sign out` worked in a fading window (medium, older, fix now) → fixed. 3 quick presses of `Enter` on `Cancel` could restore (low to medium, from the first form of the fix) → the confirmation starts on `Cancel` (user, 2027-01-01). 4 other buttons of a fading window (low) → fixed. 5 the focus after a failure (low, older) → mi-12. Second review: nothing to fix now; its one note → fixed. The same flash is in the "Move to Trash?" window of the Ideas page and, by reading, in the Calendar's "Deadline conflict", both replaced by planned tasks (Phases 78 and 75).
+- mi-12 [Deferred, user, 2027-01-01: the account phase] (low, older): after a deletion of the account that fails, and after a restore that fails while its window still fades out, nothing in the window has the focus.
+- Gate (app lane, on `d5196880`): `git diff --check` pass; `pnpm test` 6266 passed (310 files); `pnpm lint` 0 errors, 3 warnings (baseline); `pnpm typecheck` and `pnpm build` pass. `pnpm test:db` and `pnpm check:edge` left out: nothing in `supabase/` changed. Each new guard was taken away once.
+- Look accepted by the user (2027-01-01).
