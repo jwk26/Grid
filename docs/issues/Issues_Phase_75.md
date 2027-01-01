@@ -19,7 +19,7 @@ Workflow hold: #33 run-task: a look is drawn in sheet after sheet before the use
 
 Trial #32 against the earlier ones: the rule is that of Phases 70 and 72, nothing dropped; the result on the issue before the removal comes from Phase 72's `Workflow note:`.
 
-Phase 72 (db, branch `phase-72/undo-restore`, `/Users/jwk/Documents/grid-phase-72`) is open beside this one; Tasks 339 and 340 and its close are left. This phase did not wait for it (user, 2027-01-01). Shared files in `src/`: `src/lib/db/supabase-store.ts`, `datastore.ts`, `src/lib/dev/state-switch.ts` and their tests, at other functions. The phase that merges second takes `main`, runs `pnpm install` and reruns its full gate. Tasks of this phase and of 72 never run at the same time without the user (plan, "Lanes and phase waits"). Task 361 may run beside 72's tasks (user, 2027-01-01).
+Phase 72 (db, branch `phase-72/undo-restore`, `/Users/jwk/Documents/grid-phase-72`) is open beside this one; Tasks 339 and 340 and its close are left. This phase did not wait for it (user, 2027-01-01). Shared files in `src/`: `src/lib/db/supabase-store.ts`, `datastore.ts`, `src/lib/dev/state-switch.ts` and their tests, at other functions; from Task 362 `snapshot-store.ts` too, where 72 changes `command()`. The phase that merges second takes `main`, runs `pnpm install` and reruns its full gate. Tasks of this phase and of 72 never run at the same time without the user (plan, "Lanes and phase waits"). All remaining tasks of this phase may run beside 72's tasks (user, 2027-01-01).
 Local Supabase: this phase uses the second database (`screen-grid`, API 54421, database 54422) since before Task 361 (CLAUDE.md, Local Supabase; user, 2027-01-01): `main` merged, `pnpm db:screen` and `pnpm db:reset` run here, seeded with `supabaseUrl: "http://127.0.0.1:54421"`, the app's requests seen going to 54421 alone. Its hold file `/tmp/griddo-local-supabase-screen.hold` is taken for every use (browser checks, `expert` reviews that use the app, the user's window) and let go right after it. Task 360 was checked on the first, under that one's file. Dev server: port 3075.
 
 Order (user, 2027-01-01): Phase 75 is the next app phase after 70. The order of 73 and 76 is open; written so in the plan, SPEC, PROMOTION_MAP and DECISION.
@@ -125,3 +125,27 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Not checked: "Signing in directly from one account to another while the Calendar is open"; "The time to draw and scroll the Items pool with an account of the largest size"; "Safari, Firefox and a real touch device"; "`test:db` and `check:edge`, which the plan leaves to the close".
 - Lesson: keeping equal rows equal took away a redraw that something else lived on (today's mark) → when a list stops being made again, look for what was drawn new only because of it, and cross midnight with the page mounted.
 - Review: 1 undated tasks by priority, 2 rows new at each fetch, 3 midnight proven by nothing, 4 orders left open (high to medium, fix now, plan) → fixed in the plan | 5 yesterday marked as today (medium, fix now) → fixed (`6f21f10a`) | the low notes → Unresolved.
+
+## Task 362 — The store places a step as its request goes out
+
+### Current state
+- Status: Awaiting User Decision
+- Next: go-ahead on the work plan
+- Open: none
+
+### Log
+- Decision: this task and all later ones of the phase may run beside Phase 72's tasks (user, 2027-01-01).
+- Work plan:
+  - **Stage 1, the rule.** User looks at or decides: none. Tests first.
+    - `step-place.ts`: `neighbourByDate(steps, id, waiting)` gives `{ after }`, or `null` when no row moves. `stepOrder()` is built on it and keeps its results.
+  - **Stage 2, the store.** User looks at or decides: none. Tests first.
+    - `datastore.ts`, `schema.ts`: `place` takes, beside `{ after }`, `{ by: "date", waiting }`: the steps whose own date still waits, as known at the call.
+    - `supabase-store.ts`, `updateChunk()`: the order becomes a `rule` effect, computed from the rows below. By date, the neighbour is chosen again from `below()` as the request goes out; from then on the view and the verdict use what was sent, "no place" too. No row moves: no `p_place`. `{ after }` only shows by this path: it is always sent and waits for no read.
+    - `snapshot-store.ts` (not named by the plan): today a write goes before the read that an unknown outcome of the earlier one starts, so a neighbour would come from old rows. The store remembers the chain keys of writes that ended unknown, or refused with a read after it; again when a timed-out request ends; a read that arrives, or a reset, clears them. A date with its place whose keys are among them is queued, starts a read if none is on its way, and waits for it before its send, one time limit at most, within its own two. Still behind: not sent, it ends as a failed write.
+    - `snapshot-store.ts`: an answer does not bring back a row that was in the base as the request went out and is gone now (another tab turned the task into a project); one read follows. For every write.
+    - `use-chunk-actions.ts`: the option's type.
+    - Documents: SCHEMA (A step's place with its date, The client), SPEC (Decision 19, Write feel with the difference from Favorites, the file table), the plan (the files of this task, the `saas-snapshot` row).
+  - **Settled, not asked:** a date whose place cannot be known is not sent alone, since SPEC saves both or neither (user, 2026-12-31). The exception of two places with the first refused (user, 2026-12-28) ends: the second shows right at once.
+  - **Verification.** `supabase-store.place.test.ts`, real store, a server that commits and answers apart, whose answer carries the task and project too: every case of the plan's list, each rule proven once by taking out its line. Reads are held open, and nothing may have gone out yet. A delete on its way: applied, refused, unknown, its read failing and then a new one. Two places: the first refused, late, unknown; then what the server holds. Another task's lost write delays nothing; the account left while a date waits for the read; the Undo of a staged placement brings its candidate back. A random run, the same each time, on 3 to 6 steps with gaps, equal numbers and empty dates, against SPEC's rule written a second time, counting how often each case was met. Calls without a place: the present suites. An `expert` after stage 2 and at Finish; the app lane's full gate. No browser check: nothing calls it yet. The database suites run at the phase close.
+  - Learnings: Testing, Planning.
+- Review (work plan): 1 no new read after one that failed, 2 rows behind for the whole account instead of one task, 3 three moments of it left open, 4 two tests that would pass on wrong code (medium, fix now) → in the plan; 5 `{ after }` is always sent, 6 the question was settled already (low, fix now) → in the plan. Notes: the read after a dropped row, "no place" kept as sent, the unnamed files → in the plan; "a waiting step whose own date then fails leaves the other one wrong" (low; follows from SPEC) → Task 377; a step that arrives after the call and is being deleted here "can still be named" (low, very rare) → left.
