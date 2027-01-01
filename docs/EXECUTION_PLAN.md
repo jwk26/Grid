@@ -2050,7 +2050,7 @@ English; a create of each kind from each page to its toast; the user's stage jud
 
 **Commit message:** `feat(sidebar): one + menu on every page, with what cannot be made dimmed and why`.
 
-### Task 327: [ ] The Favorites on the rail: slots, drawer, the row in a card's menu
+### Task 327: [x] The Favorites on the rail: slots, drawer, the row in a card's menu
 
 **Files and actions:**
 - New parts under `src/components/layout/` (for example `favorites/`): the Favorites part, a Favorite's button, a dotted slot, the drawer

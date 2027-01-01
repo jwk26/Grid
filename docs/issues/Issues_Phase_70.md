@@ -91,7 +91,7 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 ### Current state
 - Status: Accepted
 - Next: Task 332
-- Open: mi-2 (Task 327)
+- Open: none
 
 ### Log
 - Work plan:
@@ -118,7 +118,7 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 - Trial #28: check for a later browser test: with 아이디어 focused by key, a click on the empty cell under its balloon opens the quick-add field.
 - Decision: stage 1 accepted, with no line between the zones B and C (SPEC corrected), and with two changes: the disc of the page in view has no edge, on every entry, and a right-click on the rail opens no browser menu, the path excepted (user, 2026-12-29).
 - Stage 2: token rows and passages of DESIGN_TOKENS and SPEC; 25 scenes whose steps press the rail or show it, 0 failed steps.
-- mi-2 [Open] (low): a balloon of an entry with the keyboard's focus stays when the wheel scrolls the rail — cause: `sidebar-entry.tsx` keeps it on any scroll — fix: only on the scroll that the focus caused; Task 327, whose Favorites make the rail long enough to show it.
+- mi-2 [Closed, user, 2027-01-01; built in Task 327] (low): a balloon of an entry with the keyboard's focus stays when the wheel scrolls the rail — cause: `sidebar-entry.tsx` keeps it on any scroll — fix: only on the scroll that the focus caused; Task 327, whose Favorites make the rail long enough to show it.
 - mi-3 [Closed, user, 2026-12-29; built in Task 332] (low, older, wider since this task): beside a path longer than the window, a segment that its end hides still takes a dropped card, about 100px at 1024 (28 before); the move is asked about first — fix: no segment where the pointer is outside the path's visible box; Task 332, which changes where a drop is found.
 - Review (Finish): 1 to fix now, medium (the deadline chip broke into lines beside a long path) → fixed, measured at five windows; styling alone, so no further review. Notes: the wheel (low) → mi-2; the hidden segment (low) → mi-3; passages on the old rail (low) → corrected.
 - Decision: Task 324 accepted; mi-2 goes to Task 327 and mi-3 to Task 332 (user, 2026-12-29).
@@ -138,7 +138,7 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 ### Current state
 - Status: Accepted
 - Next: Task 325
-- Open: mi-5 and mi-6 (Task 327)
+- Open: none
 
 ### Log
 - Work plan:
@@ -164,7 +164,7 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 - Stage 2 built. Each guard taken away once; one that no test held was simplified away, another got its test.
 - mi-4 [Closed, user, 2026-12-31; built in Task 325] (medium, older than this task): closed with `Esc`, the account window and the backup window leave the focus on nothing, where 테마 gives it back to its entry; seen with and without this task's `tabIndex` — cause: both open without a trigger that Radix knows — fix: give the focus to the entry in `onCloseAutoFocus`; Task 325, which gives the backup window's focus to 계정 anyway.
 - Review (Finish): 1 to fix now, medium (the rail took the focus from `Go to Home` as a project went away under a focused `+`) → fixed; the three cases seen right in the browser. Its own review: nothing to fix now.
-- mi-5 [Open] (medium for Task 327, low today): an entry that goes while the browser's window is in the background passes on the stop but not the focus — cause: the window's own blur makes `use-rail-focus.ts` forget that the entry has the focus — fix: ignore a blur while `document.activeElement` is still that entry and it is not disabled, with a test; Task 327, whose Favorites can go in another tab.
+- mi-5 [Closed, user, 2027-01-01; built in Task 327] (medium for Task 327, low today): an entry that goes while the browser's window is in the background passes on the stop but not the focus — cause: the window's own blur makes `use-rail-focus.ts` forget that the entry has the focus — fix: ignore a blur while `document.activeElement` is still that entry and it is not disabled, with a test; Task 327, whose Favorites can go in another tab.
 - Check for a later browser test: with the focus on `+`, trash the project in another tab; `Go to Home` has the focus. jsdom passes it on the old code when `+` is only disabled.
 
 - Decision: the three checks of the checkpoint are right; the disc of the page in view comes with motion when an entry is clicked (user, 2026-12-29). First built as a disc that grew out of the icon, which broke off from the pointer's circle; then, as the user asked, on the pattern of Home's landing: the full circle turns lime and a ring spreads, on every page alike. Then (user, 2026-12-29): the ring on 테마, 백업 and 계정 as they open, and on 홈 when a tab opens there. Before, only the pages of the Grid's layout faded, since the others draw the rail anew (`use-arrival.ts`, `sidebar-arrive`).
@@ -172,7 +172,7 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 - Decision: an entry whose list or window is open is lime without an edge, as the page in view, for `+`, 테마, 백업 and 계정; and the motion is A of three shown: the colour and the ring go together and end together in 0.5s (user, 2026-12-29). SPEC and DESIGN_TOKENS follow.
 
 - Review (the motion and the open look): nothing to fix now. Notes: the arrival on 홈 waited for the path's landing (low), no test held the look to its hook (low) → fixed; left, low: "a reload on Home plays the motion again"; behind the veil of 백업 and 계정 it shows only faintly.
-- mi-6 [Open] (medium for Task 327, low today): the mark of an arrival stays on for the whole visit, so a current entry that is drawn anew or moved in the document plays the motion again: the drawer's row each time it opens, the project in view as it becomes a Favorite, a Favorite moved — fix: end it after its `animationend`, and count no key that appears late on a settled page; Task 327.
+- mi-6 [Closed, user, 2027-01-01; built in Task 327] (medium for Task 327, low today): the mark of an arrival stays on for the whole visit, so a current entry that is drawn anew or moved in the document plays the motion again: the drawer's row each time it opens, the project in view as it becomes a Favorite, a Favorite moved — fix: end it after its `animationend`, and count no key that appears late on a settled page; Task 327.
 - Decision: Task 332 accepted, the proposals of the unattended run with it; mi-3 and Phase 60 mi-40 are closed; mi-4 goes to Task 325, mi-5 and mi-6 to Task 327 (user, 2026-12-29).
 
 ### Checkpoint
@@ -292,9 +292,9 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 ## Task 327 — The Favorites on the rail: slots, drawer, the row in a card's menu
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 327 acceptance, with the add by the menu seen again; the user's window is at http://localhost:3327/ at 1920×960, a demo guest with six Favorites (one in the drawer), no forced state; the hold file is taken for it since 2027-01-01 11:16
-- Open: mi-9, mi-10; mi-2, mi-5 and mi-6 are built and wait for the user
+- Status: Accepted
+- Next: Task 333
+- Open: mi-9, mi-10
 
 ### Log
 - Work plan:
@@ -331,6 +331,7 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 - Question: what that means. Recommended: by the menu a project always comes first, the others move down one, and with five shown the lowest goes to the front of the drawer; a dotted slot (Task 333) still fills its own place and a drag (Task 328) goes where it is let go. Reason: today a second add sends the one just added into the drawer. Trade-off: each add moves every Favorite down one. Not recommended: the new one takes the top place and the old top one goes to the drawer, where a second add does the same again. It changes SPEC Favorites and the real-use DECISION of 2026-12-26.
 - Decision: by the menu a project comes first and the others move down one, with room left too; with all places taken the lowest shown goes to the front of the drawer. A dotted slot fills its own place, a drag goes where it is let go (user, 2027-01-01). Reflected in 36af6231 and 9c8da566.
 - Review (the add that comes first): nothing to fix now. Notes, all low: Task 333 has to ask for the last place itself (in its plan entry now), a word in DECISION, a leftover in a test → fixed; one older case in the Checkpoint.
+- Decision: Task 327 accepted, with the seven proposals of the unattended run; mi-2, mi-5 and mi-6 are closed, mi-9 and mi-10 stay open (user, 2027-01-01).
 
 ### Checkpoint
 - Changed: `src/components/layout/favorites/` and `last-favorites.ts` (new); the rail, its entries, its focus and the motion of its disc; the row in a project's menu; `launcher-open.ts` and `menu-part.tsx` (layers that close first); `user-change.ts`; the comparison tool sets a scene's Favorites; the catalog's rails with 0 to 12; SPEC, DESIGN_TOKENS, the copy table.
