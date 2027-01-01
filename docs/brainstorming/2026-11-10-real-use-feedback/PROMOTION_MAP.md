@@ -567,6 +567,7 @@ When it is opened after Phase 79 is deployed it takes the `reconcile_*` function
   account on the first sign-up (12-04, A'), the duplicate pre-restore save
   skipped (12-04); the path's current project with its icon, `▾` and menu
   (DECISION "The path's deadline and menu", user, 2026-12-26).
+- **`Esc` and a step's own button go back one step at a time** (user, 2027-01-01; built for today's windows after Phase 70).
 - **A failed deletion is always told** (Phase 70 mi-8; user, 2026-12-31): the request outlives the window, and a toast says its failure when the window has gone.
 - **DB:** guest items into the account (SQL; the identity link is app work).
   The pre-restore skip is Phase 62's.

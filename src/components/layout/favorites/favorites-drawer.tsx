@@ -12,7 +12,6 @@ import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { useFavoriteMotion } from "@/hooks/use-favorite-motion";
 import { RailProvider, useClosesWithPage, useRailFocus, useRailPage, useRailTabIndex } from "@/hooks/use-rail-focus";
 import { isWindowFocusWanted } from "@/lib/bit-window-focus";
-import { fill } from "@/lib/copy/resource";
 import { isDragActive } from "@/lib/dialog-layer";
 import { useSidebarCopy } from "@/lib/copy/sidebar";
 import { isFocusFree, isGridEntryWanted } from "@/lib/grid-stop";
@@ -125,7 +124,6 @@ function Rows({ order, rows, source, idsAbove, onChoose, onEdit, onSend, pathnam
  * popover, not a menu: a row has a menu of its own (Task 333) and is dragged (Task 328).
  */
 export function FavoritesDrawer({
-  count,
   isBright,
   isComing,
   isTaking,
@@ -137,7 +135,6 @@ export function FavoritesDrawer({
   ...rows
 }: Omit<RowsProps, "onChoose" | "onEdit"> & {
   /** What the button says; one more while a card is held over the Favorites. */
-  count: number;
   isBright: boolean;
   /** There is no drawer yet: it shows where the last Favorite would go. */
   isComing: boolean;
@@ -152,7 +149,7 @@ export function FavoritesDrawer({
   const copy = useSidebarCopy();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const openEditWindow = useQuickCaptureStore((state) => state.openEditWindow);
-  const name = fill(copy.favoritesMore, { n: count });
+  const name = copy.favoritesMore;
   useClosesWithPage(isOpen, () => onOpenChange(false));
 
   function choose(href: string, event?: MouseEvent) {

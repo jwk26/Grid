@@ -28,8 +28,10 @@ function restoreStub(notice: UseRestore["state"]["notice"] = null): UseRestore {
 }
 
 function mount(b = backup(), r = restoreStub()) {
-  render(<BackupDialog open onOpenChange={vi.fn()} backup={b} restore={r} />);
-  return { b, r };
+  const onBack = vi.fn();
+  const onOpenChange = vi.fn();
+  render(<BackupDialog open onBack={onBack} onOpenChange={onOpenChange} backup={b} restore={r} />);
+  return { b, r, onBack, onOpenChange };
 }
 
 const status = () => screen.getByRole("status");
@@ -58,7 +60,7 @@ describe("BackupDialog, account", () => {
       [{ line: "red", dot: "failed", reason: "export_failed" }, BACKUP_COPY.red],
     ];
     for (const [derived, text] of cases) {
-      render(<BackupDialog open onOpenChange={vi.fn()} backup={backup(derived)} />);
+      render(<BackupDialog open onBack={vi.fn()} onOpenChange={vi.fn()} backup={backup(derived)} />);
       expect(status()).toHaveTextContent(text);
       cleanup();
     }
@@ -233,6 +235,49 @@ describe("BackupDialog, restore", () => {
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.action }));
     fireEvent.click(screen.getByRole("button", { name: BACKUP_COPY.restore.cancel }));
     expect(screen.getByRole("button", { name: BACKUP_COPY.backUpNow })).toBeInTheDocument();
+  });
+
+  const button = (name: string) => screen.getByRole("button", { name });
+  const row = formatBackupDate(daily.name);
+  it.each([
+    ["Esc", () => fireEvent.keyDown(document.activeElement!, { key: "Escape" })],
+    ["the step's own button", () => fireEvent.click(screen.queryByRole("button", { name: BACKUP_COPY.close }) ?? button(BACKUP_COPY.restore.cancel))],
+  ])("goes back one step at a time by %s, with the focus on what led to the step that was left", (_, back) => {
+    const { r, onBack, onOpenChange } = mount(backup({}, { backups: [pre, daily] }));
+    fireEvent.click(button(BACKUP_COPY.restore.action));
+    fireEvent.click(button(row));
+    back();
+    expect(button(row)).toHaveFocus();
+    back();
+    expect(button(BACKUP_COPY.restore.action)).toHaveFocus();
+    expect(onBack).not.toHaveBeenCalled();
+    back();
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(r.start).not.toHaveBeenCalled();
+  });
+
+  it("goes back once for a double click", () => {
+    const { onBack } = mount(backup({}, { backups: [daily] }));
+    fireEvent.click(button(BACKUP_COPY.restore.action));
+    const at = { clientX: 10, clientY: 10, button: 0 };
+    fireEvent.click(button(BACKUP_COPY.restore.cancel), { ...at, detail: 1 });
+    const close = button(BACKUP_COPY.close);
+    fireEvent.pointerDown(close, at);
+    fireEvent.pointerUp(close, at);
+    fireEvent.click(close, { ...at, detail: 2 });
+    expect(onBack).not.toHaveBeenCalled();
+    fireEvent.click(close);
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes back once for a held Esc", () => {
+    const { onBack } = mount(backup({}, { backups: [daily] }));
+    fireEvent.click(button(BACKUP_COPY.restore.action));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    fireEvent.keyDown(document.activeElement!, { key: "Escape", repeat: true });
+    expect(button(BACKUP_COPY.backUpNow)).toBeInTheDocument();
+    expect(onBack).not.toHaveBeenCalled();
   });
 
   it.each([

@@ -1,7 +1,7 @@
 "use client";
 
 import { CloudUpload } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,16 +12,19 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
+import { useHeldWhileClosing } from "@/hooks/use-held-while-closing";
 import { useClosesWithPage } from "@/hooks/use-rail-focus";
 import { useRestore, type UseBackup, type UseRestore } from "@/hooks/use-backup";
 import type { BackupEntry } from "@/lib/backup/backup-client";
 import type { RestoreNotice } from "@/lib/backup/restore-controller";
 import { BACKUP_BUTTON_LABEL, BACKUP_COPY, formatBackupDate, formatBackupTime } from "@/lib/copy/feedback";
+import { swallowSecondPress } from "@/lib/press";
 import { cn } from "@/lib/utils";
 
 // The backup dialog of an account, opened from the account window (SPEC §Account backup; DESIGN_TOKENS BK-4, BK-5). It wears
 // the account modal's frame (the Scratch Trash dialog card), so every theme restyles it through
-// the shared dialog classes and no theme id branches here.
+// the shared dialog classes and no theme id branches here. `Esc`, `Close` and `Cancel` go back one step at a time, from its
+// first one to the account window; only a change of the page closes it at once (user, 2027-01-01).
 
 type Tone = "success" | "warning" | "error" | "neutral" | "running";
 
@@ -94,6 +97,8 @@ export function backupLine(backup: Pick<UseBackup, "derived" | "dialog">, notice
 type BackupDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** From its first step: the account window takes its place. */
+  onBack: () => void;
   backup: UseBackup;
   /** Where the focus goes as it closes. */
   onCloseAutoFocus?: (event: Event) => void;
@@ -110,10 +115,12 @@ const entryDate = (entry: BackupEntry) => (entry.kind === "pre_restore" ? format
 const entryLabel = (entry: BackupEntry) =>
   entry.kind === "pre_restore" ? BACKUP_COPY.restore.preRestoreEntry(formatBackupTime(entry.at)) : formatBackupDate(entry.name);
 
-export function BackupDialog({ open, onOpenChange, onCloseAutoFocus, backup, restore: injectedRestore }: BackupDialogProps) {
+export function BackupDialog({ open, onOpenChange, onBack, onCloseAutoFocus, backup, restore: injectedRestore }: BackupDialogProps) {
   const realRestore = useRestore();
   const restore = injectedRestore ?? realRestore;
-  const [view, setView] = useState<View>({ name: "main" });
+  const [step, setView] = useState<View>({ name: "main" });
+  const view = useHeldWhileClosing(open, step);
+  const notice = useHeldWhileClosing(open, restore.state.notice);
   const { clearNotice } = restore;
 
   // The dialog reads the status once when it opens; closing it stops no run.
@@ -124,28 +131,58 @@ export function BackupDialog({ open, onOpenChange, onCloseAutoFocus, backup, res
     return stopReading;
   }, [open, readStatus, stopReading]);
 
+  function startAgain() {
+    setView({ name: "main" });
+    clearNotice();
+  }
+
   function handleOpenChange(next: boolean) {
-    if (!next) {
-      setView({ name: "main" });
-      clearNotice();
-    }
+    if (!next) startAgain();
     onOpenChange(next);
+  }
+
+  // The button that led to the step that was left, once the step before it is drawn.
+  const contentRef = useRef<HTMLDivElement>(null);
+  const leftRef = useRef<string | null>(null);
+  useEffect(() => {
+    const left = leftRef.current;
+    leftRef.current = null;
+    if (left === null) return;
+    [...(contentRef.current?.querySelectorAll<HTMLElement>("[data-leads-to]") ?? [])].find((button) => button.dataset.leadsTo === left)?.focus();
+  }, [step]);
+
+  function goBack(click?: MouseEvent) {
+    // Under the button lies one of the step before, or of the account window.
+    if (click && click.detail > 0) swallowSecondPress(click);
+    if (step.name === "main") {
+      startAgain();
+      onBack();
+      return;
+    }
+    leftRef.current = step.name === "confirm" ? step.entry.name : "list";
+    setView(step.name === "confirm" ? { name: "list" } : { name: "main" });
   }
 
   // Set aside by a restore it is not open, so it comes back on the new page with the reason.
   useClosesWithPage(open, () => handleOpenChange(false));
 
-  const line = backupLine(backup, restore.state.notice);
+  const line = backupLine(backup, notice);
   const busy = backup.dialog.busy;
 
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogContent
+        ref={contentRef}
         aria-busy={busy ? "true" : undefined}
         aria-describedby={undefined}
         className="scratch-trash-dialog"
         data-app-role="backup-dialog"
         onCloseAutoFocus={onCloseAutoFocus}
+        onEscapeKeyDown={(event) => {
+          event.preventDefault();
+          // A held key would go through every step, and one that fades out has gone back already.
+          if (!event.repeat && open) goBack();
+        }}
         // A held key would press its opener again, and `Restore` once a backup is chosen.
         onKeyDown={dropKeyRepeats}
         overlayClassName="scratch-trash-dialog-overlay"
@@ -185,6 +222,7 @@ export function BackupDialog({ open, onOpenChange, onCloseAutoFocus, backup, res
               </div>
               <div className="flex items-center justify-between gap-2 border-t pt-4" data-app-role="backup-actions">
                 <Button
+                  data-leads-to="list"
                   disabled={busy || backup.dialog.read === "checking"}
                   type="button"
                   variant="normal"
@@ -212,15 +250,25 @@ export function BackupDialog({ open, onOpenChange, onCloseAutoFocus, backup, res
                 {BACKUP_COPY.privacy}
               </p>
               <AlertDialogFooter>
-                <AlertDialogCancel>{BACKUP_COPY.close}</AlertDialogCancel>
+                <AlertDialogCancel
+                  onClick={(event) => {
+                    event.preventDefault();
+                    goBack(event);
+                  }}
+                >
+                  {BACKUP_COPY.close}
+                </AlertDialogCancel>
               </AlertDialogFooter>
             </>
           ) : (
             <RestoreView
               backup={backup}
               view={view}
-              onView={setView}
+              onBack={goBack}
+              onChoose={(entry) => setView({ name: "confirm", entry })}
               onRestore={(entry) => {
+                // A window that fades out still has its buttons.
+                if (!open) return;
                 setView({ name: "main" });
                 if (entry.etag !== null) restore.start(entry.name, entry.etag);
               }}
@@ -236,12 +284,14 @@ export function BackupDialog({ open, onOpenChange, onCloseAutoFocus, backup, res
 function RestoreView({
   backup,
   view,
-  onView,
+  onBack,
+  onChoose,
   onRestore,
 }: {
   backup: UseBackup;
   view: View;
-  onView: (view: View) => void;
+  onBack: (click: MouseEvent) => void;
+  onChoose: (entry: BackupEntry) => void;
   onRestore: (entry: BackupEntry) => void;
 }) {
   const backups = backup.dialog.backups;
@@ -255,7 +305,7 @@ function RestoreView({
           {BACKUP_COPY.restore.confirm(entryDate(view.entry))}
         </p>
         <div className="flex items-center justify-end gap-2 border-t pt-4">
-          <Button type="button" variant="normal" onClick={() => onView({ name: "list" })}>
+          <Button type="button" variant="normal" onClick={onBack}>
             {BACKUP_COPY.restore.cancel}
           </Button>
           <Button autoFocus type="button" variant="default" onClick={() => onRestore(view.entry)}>
@@ -295,10 +345,11 @@ function RestoreView({
             <li key={entry.name}>
               <Button
                 className="w-full justify-start"
+                data-leads-to={entry.name}
                 disabled={entry.etag === null}
                 type="button"
                 variant="normal"
-                onClick={() => onView({ name: "confirm", entry })}
+                onClick={() => onChoose(entry)}
               >
                 {entryLabel(entry)}
               </Button>
@@ -307,7 +358,7 @@ function RestoreView({
         </ul>
       )}
       <div className="flex items-center justify-end gap-2 border-t pt-4">
-        <Button type="button" variant="normal" onClick={() => onView({ name: "main" })}>
+        <Button type="button" variant="normal" onClick={onBack}>
           {BACKUP_COPY.restore.cancel}
         </Button>
       </div>

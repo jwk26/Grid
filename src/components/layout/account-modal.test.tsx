@@ -160,6 +160,34 @@ describe("AccountModal focus", () => {
   });
 });
 
+describe("AccountModal, Esc", () => {
+  const esc = (repeat = false) => fireEvent.keyDown(document.activeElement!, { key: "Escape", repeat });
+  it("goes from the deletion back to the account, once for a held key, and then closes", async () => {
+    const { onOpenChange } = mount("account");
+    fireEvent.click(screen.getByRole("button", { name: ACCOUNT_MODAL.account.deleteAccount }));
+    esc();
+    expect(screen.getByRole("alertdialog")).toHaveAccessibleName("Ada Lovelace");
+    await waitFor(() => expect(screen.getByRole("button", { name: ACCOUNT_MODAL.account.deleteAccount })).toHaveFocus());
+    esc(true);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    esc();
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("does nothing while the request is on its way", async () => {
+    let finish: (value: AccountDeletionResult) => void = () => undefined;
+    const c = controller();
+    c.requestAccountDeletion.mockImplementation(() => new Promise((resolve) => (finish = resolve)));
+    const { onOpenChange } = mount("account", c);
+    fireEvent.click(screen.getByRole("button", { name: ACCOUNT_MODAL.account.deleteAccount }));
+    fireEvent.click(screen.getByRole("button", { name: ACCOUNT_MODAL.confirm.delete }));
+    esc();
+    expect(screen.getByRole("alertdialog")).toHaveAccessibleName(ACCOUNT_MODAL.confirm.title);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await act(async () => finish("failed"));
+  });
+});
+
 describe("AccountModal sign-in buttons", () => {
   it("starts GitHub and Google through the controller", () => {
     const { c } = mount("guest");
