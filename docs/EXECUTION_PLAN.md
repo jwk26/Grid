@@ -2828,7 +2828,7 @@ window's dates, deletes, new steps and reorder before and after.
 
 **Commit message:** `feat(steps): a step's date and its place are saved together`.
 
-### Task 363: [ ] A drop on the Calendar, judged apart
+### Task 363: [x] A drop on the Calendar, judged apart
 
 **Files and actions:**
 - `src/lib/utils/calendar-drop.ts` (new, pure, with tests): what a drop comes to, from the item, the day or the left list, and the live rows, by every row of SPEC's table "What a drop does": nothing; a day with or without the item's time; the question about the parent; the pulling window; both; refused; cleared.

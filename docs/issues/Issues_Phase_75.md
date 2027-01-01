@@ -215,8 +215,8 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 ## Task 363 — A drop on the Calendar, judged apart
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 363 acceptance
+- Status: Accepted
+- Next: Task 364
 - Open: none
 
 ### Log
@@ -244,13 +244,14 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Review (the built code): nothing to fix now. Notes: 1 a step's date that still waits in the queue "can overwrite a drop" (low to medium, older, rare), 2 `calendarDrop()` "judges only the stored rows" (low) → both Task 364's, the second written into its entry; 3, 4, 6 test gaps (low) → tests; 5 "`overTargetId` in `useDnd()` has no reader any more" (low) → left, for a task that changes the Grid's drag; 7 "a time that the clock skips is changed for good" (low, older, not in Korea) → left; 8 the refusal on the day a project is due at a time, until Task 364 → as planned.
 - Gate (2027-01-02, a Saturday): diff check, lint, typecheck and build pass; unit tests 6411 passed, 74 failed, all in the five files that the night order names (user, 2027-01-02). 59 do not find `일주일 뒤` or `In a week`; the other 15, in the same files, fail on another line (a question or 시간 not found), which the order's words do not cover and whose cause was not looked into. The code before this task fails the same 74 today, and with the clock two days on, a Monday, the five files pass (214). Their fix was not on `origin/main` yet, so they are left alone.
 - Review (Finish): nothing to fix now; the acceptance seen on screen. Notes, all low: 1 SPEC "says two opposite things about a Favorite let go on a day" → proposed to the user; 2 "after "Cancel change" in the old question, the focus is on `body`" (older) → Task 364's entry; 3 "a task dropped past its project gets a toast without the reason", until Task 364 → as planned; 4 `overTargetId` of `useDnd()` → left.
+- Decision: Task 363 accepted, with the 74 Saturday failures known; a Favorite let go on a day of the Calendar leaves the Favorites, and SPEC says so (user, 2027-01-02).
 
 ### Checkpoint
 - Changed: `calendar-drop.ts`, `use-calendar-drop.ts`, `use-card-sensors.ts` (new); `use-dnd.ts` (the Calendar's part gone), `calendar/layout.tsx`, `deadline.ts`, `pull-deadlines.ts`, `feedback.ts` and the copy table (알림-42), tests; SPEC, `Issues_Deferred.md`, Task 364's entry.
 - Verified: the gate on `9d8ff025` as in the Log, the five Saturday files apart; the browser checks in the Log.
 - Please check: nothing needs the user's eye; on the Calendar a task without a date, dropped on a day, stands there without a time.
 - Decided without asking: the older question keeps its words while it fades — undo: `closed()` in `use-calendar-drop.ts`. An item whose date another tab cleared sends nothing when let go on a pool — undo: the date's check in `calendarDrop()`.
-- Unresolved, all low: the SPEC sentence on a Favorite; "`overTargetId` in `useDnd()` has no reader any more"; "a time that the clock skips is changed for good" (not in Korea); a step's date that still waits in the queue "can overwrite a drop" (low to medium, older, Task 364).
+- Unresolved, all low: "`overTargetId` in `useDnd()` has no reader any more"; "a time that the clock skips is changed for good" (not in Korea); a step's date that still waits in the queue "can overwrite a drop" (low to medium, older, Task 364).
 - Not checked: "a switch to another signed-in account"; "a window narrower than 1920"; "No test joins the hook with the real store"; the Saturday files' repair.
 - Lesson: in zsh a list of files in one variable is one argument, and vitest without a match ends with 0 → read the number of tests, not the exit code alone, before a guard counts as proven.
 - Review: the plan's 3 (medium, fix now) → in the plan | the code: none to fix now | Finish: none to fix now.
