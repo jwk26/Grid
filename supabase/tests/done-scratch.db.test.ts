@@ -520,8 +520,9 @@ describe("once, at the migration", () => {
         await addBit(db, u.id, { parentId: t.project, status: "complete" });
         await addBit(db, u.id, { parentId: t.project, x: 1, status: "complete", deletedAt: 9 });
       }
+      await db.query("update app.bits set deadline = 9 where id = $1", [ideas[0]]);
       const before = await everything(db);
-      expect(await count()).toBe(6);
+      expect((await db.query(COUNT)).rows).toEqual([{ complete_ideas: 6, with_a_date: 1 }]);
       await db.query(BLOCK);
       expect(await count()).toBe(0);
       const opened = (b: Row) => (ideas.includes(b.id as string) ? { ...b, status: "active", version: Number(b.version) + 1 } : b);

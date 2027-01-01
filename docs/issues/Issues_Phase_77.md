@@ -27,16 +27,17 @@ Unattended run (user, 2027-01-02): Tasks 381, 382, by the night order `/Users/jw
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
 | 381 | `[proposal]` The one-time step runs a second time at the end of Task 382's migration, and the close counts once more a minute after the push (mi-1) | the plan: Production close (4), Task 382, Files and actions | take the two sentences out of the plan |
-| 381 | Two sentences of SCHEMA corrected to what the code does: the wanted status at the very version sent is a `conflict`, and a restored file with a complete, unfinished idea differs from its account | SCHEMA, Inbox/Triage command functions and Account backup | revert them in the commit of the task |
+| 381 | `[proposal]` After the Finish review, with no review of their own: the close also counts the complete ideas with a date, and stops for the user when the count a minute later is not 0; a check of the second run in Task 382; the plan names that an idea finished on the Calendar is open again | the plan: Production close (3) and (4), the table of shared files, Task 382, Verification | revert the commit of the checkpoint for the plan and the count |
+| 381 | Three sentences of SCHEMA corrected to what the code does: a refusal and a conflict carry the idea with its rows and candidates; the wanted status at the very version sent is a `conflict`, and a restored file with a complete, unfinished idea differs from its account | SCHEMA, Inbox/Triage command functions and Account backup | revert them in the commit of the task |
 
 Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `pnpm test` 6382 passed (312 files); `pnpm lint` 0 errors, 3 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 2053 passed (64 files; on the first database, under the hold file, let go after it).
 
 ## Task 381 — An idea can be kept as done and reopened
 
 ### Current state
-- Status: In Progress
-- Next: Finish: the full gate and the Finish review
-- Open: mi-1
+- Status: Implemented, awaiting acceptance
+- Next: Task 381 acceptance (`/advise 381` is recommended before it, ledger header)
+- Open: mi-1 (for Task 382 and the close)
 
 ### Log
 - Work plan:
@@ -69,3 +70,14 @@ Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `
 - The run stood still from about 00:57 to 02:00 at the usage limit, the review with it, and held the hold file of the first database meanwhile.
 - Review (`expert`, stages 1 and 2): no Fix now, six low notes. Fixed: the store answers with the idea as the server has it, in every branch; the comment of the one-time step; the way the commands are counted. One became mi-1. Left, for the Checkpoint: a circle pressed on an idea whose answer is lost shows "not saved", while an answered one springs back without a word; `update_bit()` no longer refuses a `status` for an idea that is no status at all, which the app cannot send. That SCHEMA speaks of an idea in the Archive for `unstage_candidate()` too is Task 382's.
 - mi-1 [Open], for Task 382 and the close: a call of the old `update_bit()` or `restore_account()` that began before the migration and waits for its lock goes on with its old body afterwards, and can leave a complete idea that no screen reopens before Phase 79 (low, very unlikely, by reading) — fix, `[proposal]`: the migration of Task 382, later in the same push, runs the one-time step again, and the close reads the count once more a minute after the push. Written into the plan at both places.
+- Review (`expert`, Finish): no Fix now, six low notes; it agrees with mi-1 going to Task 382 and the close. Fixed after it: a wrong number in the migration's header, the check of the second run and what the close does when its late count is not 0, the plan's silence about a dated idea that is open again, the table above. Left: the button [Reopen] of today's Ideas page (Checkpoint).
+
+### Checkpoint
+- Changed: the migration `20261063000000_done_scratch.sql`; `keepScratchDone()` and `reopenScratch()` in the store with `scratch-done-verdict.ts`; the state switch; two new database suites and the named places; SCHEMA and the plan. No screen.
+- Verified: the full gate (`pnpm test` 6468, `pnpm test:db` 2102), with the fix of the Saturday tests taken from `main` alone (`75d4b4bf`); after the last words, the two new suites again; 41 defects put into the SQL and 14 into the store, each caught; the one-time step on a database of the old schema; the circle, today's Ideas page and a task in the isolated browser, by the author and by the Finish review.
+- Please check: nothing on screen. To decide: acceptance, and the three rows of the table in the header.
+- Decided without asking: the rows of the table — undo: as they say there.
+- Unresolved: mi-1. Three things that the user meets until other tasks are deployed, all low: an idea that was finished on today's Calendar is open again after the deploy, "Its past date then counts as overdue, and the circle no longer clears it" (until Task 361; removing the date helps); an idea restored from a backup of before the deploy, complete with every row placed, stays done, and the page's button [Reopen] "promises what it cannot do until Phase 79"; a circle whose answer is lost shows "not saved", an answered one nothing.
+- Not checked: "mi-1's race itself is judged by reading, not reproduced." "I did not try backup and restore on screen. The suites cover them." "I did not press the Undo of a restore for a done idea."
+- Lesson: a command's refusal test passes for another reason when the state is a natural one (five of ten commands were refused by the placed row, not by the gate) → make the state in which only the guard can refuse, and name each command that gets through when it is taken out.
+- Review: 1 an idea of the Calendar is overdue again (low, note) → named in the plan, open until Task 361; 2 mi-1's second run unchecked, 3 no action for the late count, 4 a wrong number, 5 a row missing in the table (low, note) → fixed with this commit; 6 [Reopen] on a restored idea (low, note) → open, known by Hook 15

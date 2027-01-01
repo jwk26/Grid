@@ -3,7 +3,7 @@
 --
 --   * keep_scratch_done() and reopen_scratch() are new, with no production caller until Phase 79 (expand). No reconcile
 --     function: after an unknown outcome the client reads the account again and judges by the matrix.
---   * A done Scratch takes no other change: internal.active_inbox_scratch(), which nine commands ask, wants an
+--   * A done Scratch takes no other change: internal.active_inbox_scratch(), which ten commands ask, wants an
 --     open one; unstage_candidate() and archive_scratch() ask for it themselves.
 --   * No other way to it: internal.settle_bit() (every Chunk write) and update_bit() leave the status of a Scratch, and
 --     restore_account() opens a complete one of the file that is not finished.
