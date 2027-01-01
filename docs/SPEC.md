@@ -765,7 +765,7 @@ the deadline.
   pointer takes the card; otherwise the cell under the card's first cell does, and when a
   project stands in that cell, the project, as in a drag by key. So a wide card that would
   land elsewhere than the pointer says so before it is dropped (Phase 65 mi-14). No cell takes it while the pointer is over the sidebar or left of the window.
-  On the sidebar a project can go into the [Favorites](#favorites-from-phase-70).
+  On the sidebar a project can go into the [Favorites](#favorites-from-phase-70), and every card goes on there as its icon.
 - **Over a taken cell** (user, 2026-12-25): a project that can take it shows the drop
   target and says 안으로 옮기기; a task, whose cell takes nothing, fades under hatching and
   says 할 일이 있는 칸이에요. A cell that a wide task only covers is empty, so it shows the
@@ -1117,7 +1117,7 @@ Backup opens from the account window ([Account backup](#account-backup)).
   entry's name for assistive technology and keeps an edge in forced-colours mode.
 - **While a card of a Grid or an item of the Calendar is dragged** the icons stay what they are, and what takes nothing dims
   (the Ideas page's own drags get this with their phase). For a
-  task that is the whole rail, for a project all but the Favorites
+  task that is the whole rail, for a project on a Grid, moved by pointer, all but the Favorites
   ([Favorites](#favorites-from-phase-70), Dragging). There is no place to delete on the rail. A card
   let go over the rail where nothing takes it goes back to its cell and nothing is written.
 
@@ -1129,7 +1129,7 @@ ordinary Node, which stays in its Grid; the data holds which Nodes and their ord
 
 **What shows.** Up to five Favorites, four in a window under 700px of height, each as its project's icon
 in its colour, without progress, deadline or aging. The others are in the drawer, whose button
-says how many: "+2". While there is room, dotted slots show it, two at most (four Favorites: one;
+is a drawing of two boxes with three dots, without a colour or a number (user, 2027-01-01); its balloon and its name say how many: 즐겨찾기 2개 더 보기. While there is room, dotted slots show it, two at most (four Favorites: one;
 five: none). A new account and the demo have none.
 - A Favorite shows only while its project and every project above it are neither in Trash nor in
   the Archive, so one inside a project that is just being sent goes with it at once.
@@ -1172,22 +1172,29 @@ edit window gives the focus back to it.
   and the screen stays.
 
 **Dragging.**
-- **A project's card into the Favorites**, on Home and in a Grid. The Favorites light up with 즐겨찾기에
-  추가 beside them, not for one that is a Favorite already. It goes where it is let go (user,
-  2026-12-26 and 2026-12-27): between two Favorites, where the line of reordering shows its place;
-  on a dotted slot, which then takes the look of the target, as the last. With all places taken it stays where it
-  is let go and the lowest shown goes to the front of the drawer, whose button shows its new number while the
-  card is over the Favorites; under the last one or over that button it takes the last place shown. The
-  project does not move in its Grid. While the pointer is over the rail no cell is a target.
+- **They make way** (user, 2027-01-01, in place of the line of reordering of 2026-12-27). Where something held would go a place opens and the
+  others move aside, in 0.2s, as apps do on a phone; outside the rail they close up. So what shows is what the drop leaves. It holds for a card, a
+  Favorite, the rows of the drawer and a move by key alike.
+- **What is held stays at the pointer.** On the rail every card goes on as its icon, a task as a circle: it shrinks into it as the pointer comes on
+  the rail and grows back beside it, in 0.18s, without that motion under reduced motion. Until then the card lies over the rail, not behind it. One that the Favorites
+  cannot take (a task, a Favorite already) is pale there under the pointer that forbids, and let go it goes back to its cell (user, 2027-01-01).
+- **A project's card into the Favorites**, on Home and in a Grid, by pointer. The Favorites light up with 즐겨찾기에
+  추가 beside them, not for one that is a Favorite already, nor for a card moved by key, which finds no way there. It goes where it is let go (user,
+  2026-12-26 and 2026-12-27): between two Favorites, or on a dotted slot as the last. With all places taken the lowest shown goes to the front of the drawer, whose button shows
+  while the card is over the Favorites; up to a row under the last one it takes the last place shown. The
+  project does not move in its Grid. While the pointer is over the rail or the open drawer no cell is a target.
+- **Into the drawer** (user, 2027-01-01). Held on the drawer's button, by pointer, a card or a Favorite opens it after 0.1s, so that passing over it does not, and its rows make
+  way; let go on the button it comes first in the drawer. The drawer closes as the pointer leaves, and a second after a drop in it. The open drawer and the gap before it take
+  nothing out, so that a near miss removes nothing.
 - **A Favorite**, on every page, and a row of the open drawer. It lifts as a card does (8px with a
-  mouse, a hold by touch, which opens its menu when it is let go in place). A line shows where it will stand; its own place is an empty dotted
-  one, and the built-in entries dim. On the drawer's button it goes to the front of the drawer. Outside the rail
-  the words 즐겨찾기에서 제거 stand beside the pointer, and letting go there removes it. Let go on the rail outside the Favorites, on 휴지통 too, it goes back to its place: nothing is
+  mouse, a hold by touch, which opens its menu when it is let go in place). The built-in entries dim. Outside the rail
+  it has a minus at its corner and the words 놓으면 제거 (사이드바-51) beside it (user, 2027-01-01), and letting go there removes it. Let go on the rail outside the Favorites, on 휴지통 too, it goes back to its place: nothing is
   removed and nothing is trashed (user, 2026-12-27). A Favorite never
-  moves its project: no cell, card or segment of the path takes it.
+  moves its project: no cell, card or segment of the path takes it. A press on a Favorite leaves an open drawer open, its click closes it.
+  A step back in the history cancels the drag, and a second button does not end it.
 - **By keyboard** (user, 2026-12-25): `Space` lifts a Favorite, `↑` and `↓` move it one place and
   stop at the ends, `Space` drops it, `Esc` puts it back. From the last place shown `↓` goes on into the drawer, which
-  opens for it without taking the focus; dropped there, its row has the focus. The strip under it names the keys: ↑ ↓ 옮기기 · Space 놓기 · Esc 취소 (Grid-31, Grid-32, 공통-27). A screen reader hears its
+  opens for it without taking the focus; dropped there, its row has the focus; on the way back, and when it is put back, the drawer closes again. The Favorite stands beside its place, with the strip that names the keys: ↑ ↓ 옮기기 · Space 놓기 · Esc 취소 (Grid-31, Grid-32, 공통-27). A screen reader hears its
   title and its place. A press by pointer, another focus or a step back in the history cancels, as for a card.
 
 ### Theme window (from Phase 70)
@@ -3803,7 +3810,9 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-step-dates.ts`, `src/lib/step-queue.ts`, `src/lib/utils/step-place.ts`, `src/hooks/use-deadline-question.ts` *(Phase 68)* | The dates of a task's steps: what is typed, asked, sent and focused; the new order after a date, one queue for each task that outlives the window; the pure rule of a dated step's place; the task window's two questions about a later deadline (Task 316) |
 | `src/components/layout/favorites/` *(Phase 70)* | The Favorites on the rail: those that have a place, the dotted slots, the drawer with its button, how many places the window's height has (Task 327); the chooser of a dotted slot, and the project's menu on a Favorite and a row of the drawer (Task 333) |
 | `src/components/layout/rail-menu.tsx`, `src/lib/rail-stop.ts` *(Phase 70)* | The menu of an entry of the rail or a row of its drawer, and the focus once it has closed; the focus given back to a stop of the rail, or to what stands in its place (Task 333) |
-| `src/hooks/use-favorite-motion.ts` *(Phase 70)* | The motion of the Favorites on the rail as one comes, goes or moves (Task 333; the order from Task 328) |
+| `src/hooks/use-favorite-motion.ts` *(Phase 70)* | The motion of the Favorites on the rail and the drawer's rows as one comes, goes or moves, or the others make way (Task 333; the order from Task 328) |
+| `src/hooks/use-favorite-drag.ts`, `src/lib/favorite-dnd.ts`, `src/lib/favorite-places.ts` *(Phase 70)* | A Favorite's own drag in a context of its own: its state and the one write of a drop; its targets and keys; where on the screen a place is, for a card too (Task 328) |
+| `src/components/grid/card-over-rail.tsx`, `src/stores/card-landing-store.ts` *(Phase 70)* | A dragged card over the rail, drawn over it and then as its icon; the place that stays open until a dropped card's write shows (Task 328) |
 | `src/hooks/use-send-project.ts`, `src/stores/leaving-page-store.ts` *(Phase 70)* | Archive and Move to Trash of a project from beside its page, which gives way to the level above; the page that is being left so, which does not say that it is unavailable (Task 333) |
 | `src/hooks/use-arrival.ts` *(Phase 70)* | Whether the disc of the page in view comes with its motion, once for each arrival (Tasks 332 and 327) |
 | `src/hooks/use-favorites.ts`, `src/lib/utils/favorites.ts` *(Phase 70)* | The Favorites, live, and the one add, move and remove; the pure rules of which show, in what order, and where one goes (Task 323) |
@@ -3866,7 +3875,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/stores/triage-preferences-store.ts` *(proposed; absent today)* | Validated device-local persistence for Pool sort and Breakdown sort, and from Phase 50 the last selected Scratch (F27) |
 | `src/lib/animations/grid.ts` | Grid animation variants — sinking, creation/deletion, depth transitions |
 | `src/lib/animations/calendar.ts` | Calendar animation variants — vignette expand, magnet snap |
-| `src/lib/grid-dnd.ts` | Grid DnD utilities — `gridCollisionDetection`: nothing on the rail (the Favorites from Task 328), a segment of the path that shows or a project under the pointer, else the cell under the card's first cell |
+| `src/lib/grid-dnd.ts` | Grid DnD utilities — `gridCollisionDetection`: a place among the Favorites, on the rail or in the open drawer (Task 328), nothing on the rest of the rail, a segment of the path that shows or a project under the pointer, else the cell under the card's first cell |
 | `src/lib/utils/drop-answer.ts`, `src/hooks/use-drop-answer.tsx`, `src/lib/drag-announcements.ts`, `src/components/grid/drag-signals.tsx`, `src/components/grid/move-question.tsx` *(Phase 67)* | What a drop does with a card, pure; its one answer for the Grid, the path and the drop; what a screen reader hears; the places, words and keys drawn during a drag; the questions about a move ([Grid cards](#grid-cards-from-phase-67), Moving a card) |
 | `src/lib/utils/grid-explorer-search.ts` *(proposed; absent today)* | Pure Inbox Grid Explorer hierarchy traversal, exclusions, AND-token matching, relevance, duplicate disambiguation inputs, and stable result ordering; never global `searchAll()` |
 | `src/lib/constants/color-palette.ts` | The project colours: ten until Phase 64, then the eight of the board's create window, in its order |

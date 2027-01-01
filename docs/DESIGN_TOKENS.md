@@ -501,17 +501,16 @@ writes them as rows of the token table below; nothing is guessed ahead of the me
   (`data-account`), and one badge at the bottom right, `data-part="signal"` with `data-s` `offline`, `fail` or `warn`, whose drawing names the
   matter: Lucide `wifi-off`, `cloud-alert`. The more urgent one shows alone, offline first; an unstable connection shows nothing.
 - **A Favorite** is the project's drawing in its colour (`data-c`); a dotted slot; the drawer's button
-  with its number; the drawer's list as the menu's surface with 40px rows (probes `sidebar/fav-0` to `fav-5`, `drawer`, `drawer-open`), on the
+  with its drawing, two boxes and three dots in the size of a project's (`data-slot="sidebar-more"`; user, 2027-01-01; the board has "+2" in a circle); the drawer's list as the menu's surface with 40px rows (probes `sidebar/fav-0` to `fav-5`, `drawer`, `drawer-open`), on the
   first line of the Grid as the rail's menus, its row in view lime without an edge as the current place. Several entries share the keys `favorite` and `slot`, so each
   stop of the rail has an id of its own beside its key, `data-rail-stop` (Task 327). The
   chooser is the launcher's field and list in a small window, `data-slot="sidebar-chooser"`, under a line of words, without
   a box around the list and without the strip of keys (proposal `options/b6-slot`, B; Task 333). An entry whose own menu is open
   keeps the pointer's grey circle (`data-hot`), and a Favorite comes and goes with a motion of 0.2s (`use-favorite-motion.ts`; user, 2027-01-01).
 - **Dragging:** what takes nothing is dimmed as today; the Favorites lit with their label (probes
-  `sidebar/drag-bit`, `drag-node`), the slot as the target (`drag-node-over`), the line with its two ends
-  and the empty origin (`drag-fav-reorder`), the words beside the pointer (`drag-fav-out`), the strip of
-  keys (proposal `options/b6-favmove`, A). A project between two Favorites takes the same line (user,
-  2026-12-27; not drawn), and `drag-node-full` shows the older place.
+  `sidebar/drag-bit`, `drag-node`), without moving; the place that opens for what is held, `data-slot="sidebar-gap"`, lime with an ink edge, as the board's slot that takes (`drag-node-over`), in place of its
+  line (`drag-fav-reorder`; user, 2027-01-01); what is held as its icon on paper, `data-slot="sidebar-held"` (`drag-fav-out`), at the pointer, by key beside its place with the strip of
+  keys (proposal `options/b6-favmove`, A); a minus at its corner and 놓으면 제거 outside the rail; pale where nothing takes it (user, 2027-01-01). `drag-node-full` shows the older place.
 - **The `+` menu** is the menu part with a line of words over each group, `data-part="head"` (probes `sidebar/add-open`,
   `add-full`, `menu/full-point`, `menu/full-keys`), whose names stand without 추가. A menu that hangs from the rail starts on the
   first line of the Grid (`rail-edge.ts`), and its icons are those of the three kinds, Lucide `lightbulb`, `layout-grid` and `circle`, one
@@ -580,7 +579,9 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--mark-ring`, `--mark-line`, `--mark-leading` | A mark at an entry's corner: the ring in `--sidebar-bg` around it, the ink edge of the Calendar's mark, its line height | 2px, 1.2px, 1 | probes `sidebar/badge-3`, `cal-1` (Task 325) | Placed from the button's corner |
 | `--sidebar-short-line-width`, `--sidebar-short-line-margin` | The short line over the Favorites | 14px, 4px; under 1152 wide 12px; under 760 high 3px | probes `sidebar/fav-0`, `drawer` at three sizes (Task 327) | |
 | `--favorite-size`, `--favorite-slot-margin`, `--favorite-slot-line`, `--favorite-box-radius` | A project's drawing and a dotted slot; the space over a slot; its line; the corners of a slot and of the edge inside a Favorite | the button less 8px (36, 30, 28), 4px, #a5a399, 6px | the same, `fav-sub` (Task 327) | |
-| `--drawer-count-size`, `-weight`, `-spacing`, `-leading` | The number on the drawer's button, which has the `--mark-line` edge in ink | 13px, 800, -0.01em, 1.3; under 1440 12px; under 1152 11px | probe `sidebar/drawer` at three sizes (Task 327) | In forced-colours mode a 1px edge |
+| `--drawer-button-radius` | The corners of the drawer's button behind its square drawing, for the pointer and while it is open | 12px | the user's choice on sheets (Task 328, 2027-01-01) | The drawing: `--favorite-size`, faces `--card`, ink line and dots; in forced-colours mode a 1px edge |
+| `--favorites-lit-edge`, `--favorites-lit-radius` | The lit part while a card can go in | 5px over and under, 6px at the sides or as far as the rail has room; 10px | probe `sidebar/drag-node` (Task 328) | `--drop-bg`, `--drop-edge` |
+| `--held-size`, `--held-radius`, `--held-words-gap`, `--held-minus`, `--held-icon-size` | What is held among the Favorites; the space to its words or keys; the minus; a task's circle | 46px, 8px, 10px, 22px, 26px | probe `sidebar/drag-fav-out`; the minus by the user's choice (Task 328) | `--drag-shadow`, `--drag-edge` |
 | `--drawer-width`, `--drawer-row-height`, `-row-gap`, `-row-padding`, `--drawer-icon-size`, `--drawer-icon-gap`, `--drawer-max-height` | The drawer and its rows | 220px, 40px, 2px, 3px 10px 3px 6px, 30px, 12px, six rows and a half | probe `sidebar/drawer-open`; the height is not drawn (Task 327) | `--menu-*` surface, radius and type |
 | `--chooser-width`, `--chooser-padding`, `--chooser-gap`, `--chooser-list-height`, `--chooser-list-bleed` | The chooser beside a dotted slot; how far its rows reach out past the field | 320px, 12px, 8px, 262px, 8px | proposal `options/b6-slot`, B (Task 333) | The words over it are those of the `+` menu's groups (`--menu-head-*`) |
 | `--count-size`, `--count-font-size`, `--count-padding`, `--count-right`, `--count-weight` | The count | 18px, 10.5px, 4px, -4px, 700; beside a 38px button 16 and 10px; beside a 36px one 15, 9.5, 3, -3px | probes `sidebar/badge-3` to `badge-120`; the steps from the board's small windows (Task 325) | `--well-bg` with `--foreground` text; in forced-colours mode a 1px edge |

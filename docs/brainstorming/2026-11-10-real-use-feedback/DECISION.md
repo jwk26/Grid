@@ -1745,10 +1745,18 @@ preparation, and its `/craft-docs`):**
   shown already, the lowest of the five goes to the front of the drawer. It replaces "goes to its
   last visible slot" (mockup DECISION, 2026-11-16); the board's `drag-node-full` draws the
   old rule. Between two Favorites the place is shown by the line that reordering has, and
-  the user sees it at Task 328's stage (user, 2026-12-27). By the chooser it fills the next free
+  the user sees it at Task 328's stage (user, 2026-12-27; **replaced there on 2027-01-01,** below). By the chooser it fills the next free
   slot, as the last one shown. **By the menu it comes first, and the others move down one; with all
   places taken the lowest goes to the front of the drawer** (user, 2027-01-01, at Task 327's stage). It replaces
   "the last one shown, the fifth when all five are taken", where a second add sent the one just added into the drawer.
+- **Dragging at Task 328's stage** (user, 2027-01-01):
+  - The others make way for what is held, as apps do on a phone, in place of the line.
+  - What is held stays at the pointer. On the sidebar a card goes on as its icon, with a short motion, pale where nothing takes it. Not chosen: a card that stops at the
+    sidebar's edge, since the pointer cannot be stopped and would leave it behind.
+  - A Favorite held outside has a minus at its corner and 놓으면 제거, in place of 즐겨찾기에서 제거.
+  - A card from Home can go into the drawer, which opens when it is held on its button, after 0.1s.
+  - The drawer's button is two white boxes with three dots, in place of "+2" in a circle. Not chosen: a folder of small icons, which crowds small things together in a theme of large, plain
+    icons; a line icon with a count; a star or a colour on it.
 - **The `+` menu reads 아이디어 · 프로젝트 · 할 일,** without 추가 (user, 2026-12-26, as said on
   2026-11-26). The launcher's rows keep "… 추가", since nothing else there says what they do.
 - **Backup until the new account window** (map phase 11): the sidebar's Backup button goes and

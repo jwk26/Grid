@@ -2139,10 +2139,10 @@ mode; reduced motion; Korean and English; the launcher's and the Parent field's 
 - **A card into the Favorites:** a drop zone of the Favorites in the Grid's drag context (`grid-dnd.ts`, `drop-answer.ts`: the answer `favorite` with its
   place, or none for a task, a Favorite and a project that cannot be one); the place from the pointer's height over the rows, by a pure function
   with tests; `use-dnd.ts` sends the one `add` of Task 323 with that place, and the card goes back to its cell.
-- **What it shows** (`drag-signals`): the part lit with 즐겨찾기에 추가; the line between two Favorites, which is the line of reordering; the dotted
+- **What it shows** (`drag-signals`): the part lit with 즐겨찾기에 추가; the others making way (user, 2027-01-01, in place of the line of reordering); the dotted
   slot as the target; with all places taken the drawer's number one higher.
 - **A Favorite's own drag** in a context of its own around the part, on every page, so that no cell, card or segment of the path can ever take it: the
-  sensors of the Grid, the line, the empty origin, the drawer's button and the rows of an open drawer as places, 즐겨찾기에서 제거 beside the pointer
+  sensors of the Grid, the place that opens, the drawer's button, which opens the drawer, and its rows as places, 놓으면 제거 beside the pointer
   outside the rail. On the rail outside the Favorites it goes back to its place. The built-in entries and zones A and C dim. `isDragActive()` and the balloon's rule
   know it; it does not reveal the path.
 - **The motion** of `use-favorite-motion.ts` (Task 333) is reused for a new order, but it measures without a drag's transform: a Favorite
@@ -2165,9 +2165,9 @@ eye: proposal `#/options/b6-favmove`, A. **Not drawn, and shown to the user at t
 the line of reordering, with room left and with all five places taken.**
 Copy: 공통-15, 사이드바-14 and the new rows · Tokens: DESIGN_TOKENS Visual Stage Contract · Behavior: SPEC Favorites, Dragging.
 
-**Observable acceptance:** with 캠핑, 이사 and 운동 as Favorites, 건강검진 dragged from Home between 이사 and 운동 shows the line there and becomes the third,
-and its card is where it was; on a dotted slot it becomes the last; with five, one held between the second and the third shows "+1" and, let go, stands
-third with the old fifth first in the drawer; a task lights nothing; a Favorite dragged onto an empty cell says 즐겨찾기에서 제거 and leaves the rail, and
+**Observable acceptance:** with 캠핑, 이사 and 운동 as Favorites, 건강검진 dragged from Home between 이사 and 운동 opens a place there and becomes the third,
+and its card is where it was; on a dotted slot it becomes the last; with five, one held between the second and the third shows the drawer's button and, let go, stands
+third with the old fifth first in the drawer; a task lights nothing; a Favorite dragged onto an empty cell says 놓으면 제거 and leaves the rail, and
 its project has not moved; one let go on 휴지통 is back in its place and nothing is trashed;
 one dragged above the first becomes the first, on the Calendar and on Trash too; `Space` `↓` `Space` moves one down a place.
 
