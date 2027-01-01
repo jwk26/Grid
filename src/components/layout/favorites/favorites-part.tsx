@@ -50,11 +50,15 @@ export function FavoritesPart({ favorites, idsAbove, onNavigate, onSend, pathnam
   const isPressOpen = pressed !== null && slots > 0;
   if (pressed !== null && !isPressOpen) setPressed(null);
   const openSlot = isPressOpen ? Math.min(Math.max(pressed, shown), shown + slots - 1) : null;
-  /** What gets the focus once the chooser has gone. */
+  /** New with each press that opens it, so that one still in the page is never taken up again, text and all, without the focus. */
+  const [opening, setOpening] = useState(0);
+  /** The slot it hung from last, which gets the focus once it has gone. */
   const lastSlot = useRef(0);
+  useLayoutEffect(() => {
+    if (openSlot !== null) lastSlot.current = openSlot;
+  }, [openSlot]);
   useClosesWithPage(openSlot !== null, () => setPressed(null));
   function choose(projectId: string) {
-    // It fades out, and still has the focus.
     if (openSlot === null) return;
     setPressed(null);
     void addFavorite(projectId, { lastOf: places });
@@ -112,8 +116,8 @@ export function FavoritesPart({ favorites, idsAbove, onNavigate, onSend, pathnam
                   isOpen={isOpen}
                   label={copy.favoriteSlot}
                   onClick={() => {
-                    lastSlot.current = place;
                     setPressed(isOpen ? null : place);
+                    if (!isOpen) setOpening((count) => count + 1);
                   }}
                   railStop={slotStop(place)}
                   sidebarKey="slot"
@@ -127,6 +131,7 @@ export function FavoritesPart({ favorites, idsAbove, onNavigate, onSend, pathnam
             );
           })}
           <SlotChooser
+            key={opening}
             isOwnSlot={(target) => openSlot !== null && target.closest(`[data-rail-stop="${slotStop(openSlot)}"]`) !== null}
             onChoose={choose}
             onGiveBack={() => focusRailStop(slotStop(lastSlot.current))}

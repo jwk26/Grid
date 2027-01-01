@@ -1,3 +1,5 @@
+import { isWindowFocusWanted } from "@/lib/bit-window-focus";
+import { isFocusFree, isGridEntryWanted } from "@/lib/grid-stop";
 import { giveFocusBack } from "@/lib/launcher-open";
 
 // The rail's stops in the page (`use-rail-focus.ts`), for what an entry opened and that outlives it. A stop is known
@@ -17,9 +19,17 @@ export function focusPresentStop(list: Element | null): void {
   if (list?.isConnected) presentStop(list)?.focus();
 }
 
-/** The stop on the rail, else what stands in its place; over a task window that window. */
+/** Longer than the rail takes to draw itself without a stop that went. */
+const REDRAWN_MS = 50;
+
+/** The stop on the rail, else what stands in its place once the rail knows; over a task window that window. */
 export function focusRailStop(id: string): void {
-  const rail = document.querySelector(RAIL);
-  const own = [...(rail?.querySelectorAll<HTMLElement>("[data-rail-stop]:not(:disabled)") ?? [])].find(({ dataset }) => dataset.railStop === id);
-  giveFocusBack(own ?? presentStop(rail));
+  const own = [...document.querySelectorAll<HTMLElement>(`${RAIL} [data-rail-stop]:not(:disabled)`)].find(({ dataset }) => dataset.railStop === id);
+  if (own !== undefined) return giveFocusBack(own);
+  const present = presentStop(document.querySelector(RAIL));
+  if (present !== null) return giveFocusBack(present);
+  // No stop has the place yet.
+  setTimeout(() => {
+    if (isFocusFree() && !isGridEntryWanted() && !isWindowFocusWanted()) giveFocusBack(presentStop(document.querySelector(RAIL)));
+  }, REDRAWN_MS);
 }

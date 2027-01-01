@@ -29,7 +29,8 @@ export function SlotChooser({ onChoose, onGiveBack, isOwnSlot }: SlotChooserProp
     <PopoverContent
       align="start"
       aria-labelledby={titleId}
-      className="w-(--chooser-width) overflow-hidden p-0"
+      // It goes at once: the slot it hangs from may go with it, and it would fade out in a corner of the window.
+      className="w-(--chooser-width) overflow-hidden p-0 data-[state=closed]:animate-none!"
       collisionPadding={8}
       onCloseAutoFocus={(event) => {
         event.preventDefault();

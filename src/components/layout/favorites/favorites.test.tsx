@@ -1,11 +1,13 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { useLayoutEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SidebarRail } from "@/components/layout/sidebar-rail";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { isDialogLayerOpen, isLayerDrawn } from "@/lib/dialog-layer";
 import { enterGrid, forgetGridEntry } from "@/lib/grid-stop";
 import { closeRailLayers, openLauncher, passLauncherOpener } from "@/lib/launcher-open";
+import { focusRailStop } from "@/lib/rail-stop";
 import { useLocaleStore } from "@/stores/locale-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import type { Node } from "@/types";
@@ -66,6 +68,16 @@ const openDrawer = () => {
 };
 /** One Tab stop, and which. */
 const stopsIn = (all: HTMLElement[]) => all.filter((entry) => entry.tabIndex === 0);
+
+/** jsdom has no motion, and Radix keeps a layer for as long as its animation changes. */
+function withMotion() {
+  const real = window.getComputedStyle;
+  return vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) =>
+    new Proxy(real(element, pseudo), {
+      get: (of, name) => (name === "animationName" ? (element.getAttribute("data-state") ?? "none") : name === "display" ? "block" : Reflect.get(of, name, of)),
+    }),
+  );
+}
 
 beforeEach(() => {
   vi.stubGlobal("innerHeight", 960);
@@ -269,13 +281,7 @@ describe("the drawer", () => {
   });
 
   it("runs no row while it fades out", async () => {
-    // jsdom has no motion, and Radix keeps a layer for as long as its animation changes.
-    const real = window.getComputedStyle;
-    const style = vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) =>
-      new Proxy(real(element, pseudo), {
-        get: (of, name) => (name === "animationName" ? (element.getAttribute("data-state") ?? "none") : name === "display" ? "block" : Reflect.get(of, name, of)),
-      }),
-    );
+    const style = withMotion();
     render(<Rail favorites={some(7)} />);
     openDrawer();
     await waitFor(() => expect(rows()[0]).toHaveFocus());
@@ -361,6 +367,19 @@ describe("the focus on a Favorite that goes", () => {
     act(() => entries("favorite")[4].focus());
     rerender(<Rail favorites={all.filter(({ id }) => id !== "f4")} />);
     expect(entries(key)[index]).toHaveFocus();
+  });
+
+  it("is given back to what stands in its place by a window that closes as it goes", async () => {
+    const Closing = () => {
+      useLayoutEffect(() => focusRailStop("favorite:f1"), []);
+      return null;
+    };
+    const { rerender } = render(<Rail favorites={some(4)} />);
+    act(() => entries("favorite")[1].focus());
+    act(() => entries("favorite")[1].blur());
+    rerender(<><Rail favorites={some(4).filter(({ id }) => id !== "f1")} /><Closing /></>);
+    await waitFor(() => expect(entries("favorite")[1]).toHaveFocus());
+    expect(entries("favorite")[1]).toHaveAttribute("aria-label", "P f2");
   });
 
   it("goes to the drawer's button when a lower window takes its place", () => {
@@ -565,6 +584,8 @@ describe("the chooser of a dotted slot", () => {
     expect(drawer()).toHaveAccessibleName(name);
     expect(field()).toHaveAccessibleName(search);
     expect(field()).toHaveFocus();
+    // Over the popover's own motion: jsdom reads no stylesheet, and without the slot it would fade out in a corner.
+    expect(drawer()).toHaveClass("data-[state=closed]:animate-none!");
     expect(entries("slot").map((slot) => slot.getAttribute("aria-expanded"))).toEqual(["true", "false"]);
     fireEvent.pointerDown(entries("slot")[0]);
     fireEvent.click(entries("slot")[0]);
@@ -614,6 +635,17 @@ describe("the chooser of a dotted slot", () => {
     expect(entries("slot")[at]).toHaveFocus();
   });
 
+  it("has what it chose remembered by a launcher opened right after", async () => {
+    world.setFavorite.mockImplementation(async () => view.rerender(<Rail favorites={[...some(1), node("camp", { favoriteOrder: 1 })]} />));
+    const view = render(<Rail favorites={some(1)} />);
+    await openChooser();
+    fireEvent.change(field(), { target: { value: "캠핑" } });
+    await act(async () => void fireEvent.keyDown(field(), { key: "Enter" }));
+    act(() => openLauncher());
+    await waitFor(() => expect(useQuickCaptureStore.getState().activeOverlay).toBe("launcher"));
+    expect(useQuickCaptureStore.getState().launcher.opener).toBe(entries("favorite")[1]);
+  });
+
   it("asks for the last of four places in a low window", async () => {
     vi.stubGlobal("innerHeight", 640);
     render(<Rail favorites={some(1)} />);
@@ -621,6 +653,31 @@ describe("the chooser of a dotted slot", () => {
     fireEvent.click(screen.getAllByRole("option")[0]);
     await tick();
     expect(world.setFavorite.mock.calls[0][1]).toEqual({ lastOf: 4 });
+  });
+
+  it.each([["the other slot", 1], ["the same one again", 0]])("opens anew by a press on %s while it is still in the page", async (_name, at) => {
+    const style = withMotion();
+    render(<Rail favorites={some(1)} />);
+    await openChooser();
+    fireEvent.change(field(), { target: { value: "캠" } });
+    if (at === 0) fireEvent.keyDown(field(), { key: "Escape" });
+    fireEvent.pointerDown(entries("slot")[at], { clientX: 400 });
+    act(() => entries("slot")[at].focus());
+    fireEvent.click(entries("slot")[at]);
+    await tick();
+    expect(entries("slot")[at]).toHaveAttribute("aria-expanded", "true");
+    expect(field()).toHaveValue("");
+    expect(field()).toHaveFocus();
+    style.mockRestore();
+  });
+
+  it("gives the focus to the slot it came to hang from", async () => {
+    const { rerender } = render(<Rail favorites={some(3)} />);
+    await openChooser();
+    rerender(<Rail favorites={some(4)} />);
+    fireEvent.keyDown(field(), { key: "Escape" });
+    await tick();
+    expect(entries("slot")[0]).toHaveFocus();
   });
 
   it("hangs from the next slot once another tab fills its own, and goes with the last one", async () => {
@@ -635,7 +692,7 @@ describe("the chooser of a dotted slot", () => {
     rerender(<Rail favorites={some(5)} />);
     await tick();
     expect(drawer()).toBeNull();
-    expect(entries("favorite").some((entry) => entry === document.activeElement)).toBe(true);
+    await waitFor(() => expect(entries("favorite").some((entry) => entry === document.activeElement)).toBe(true));
     rerender(<Rail favorites={some(3)} />);
     expect(drawer()).toBeNull();
   });

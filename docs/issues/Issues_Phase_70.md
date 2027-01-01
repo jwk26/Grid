@@ -346,8 +346,8 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 ## Task 333 — The chooser, and a Favorite's own menu
 
 ### Current state
-- Status: In Progress
-- Next: stage 2, the chooser and the menus
+- Status: Implemented, awaiting acceptance
+- Next: Task 333 acceptance; the user's window is at http://localhost:3327/ at 1920×960, a demo guest with the Favorites 캠핑 and 이사 and two dotted slots, no forced state; the hold file is taken for it since 2027-01-01 11:54
 - Open: none
 
 ### Log
@@ -372,3 +372,17 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 - Review (work plan): 4 to fix now, all medium (the Grid above did not get the focus; the write waited for the new page; SPEC's promise on a step back changed without asking; no focus once the chooser's slot is gone) → in the plan, the third as its question. Notes, low → in the plan, but for one: an emptied folder in the chooser says 찾는 항목이 없어요 (very unlikely).
 - Decision: go-ahead on the work plan; a step back may end on the unavailable screen of the project that was sent, when it was opened on the way, and SPEC says so (user, 2027-01-01).
 - Stage 1 built. What a row of the card writes stayed in the card: the rail shares the rows (`menuRows`, `ItemMenuRows`) and sends by `use-send-project.ts`, so a common function had one caller for each of its rows.
+- Review (stage 1): 1 to fix now, medium (in the chooser a project inside a Favorite named the wrong place) → fixed; it also showed in the browser. Notes, low → fixed, but for the one in the Checkpoint.
+- Stage 2 built; its own review was made with the Finish review. Found on the way: a drawer row dropped the right-click that its menu hands it; the chooser's cue was in English.
+- Review (Finish): 2 to fix now, medium (a press on the other dotted slot opened a chooser without the focus; the focus was lost when an edit window closed because its project went in another tab) → fixed. Notes, low → fixed or in the Checkpoint.
+- Review (the fixes, first): 2 to fix now, medium (the first fix lost the focus to a quick ⌘K; the closing chooser jumped to the corner of the window) → fixed. Second: 1 to fix now, the same jump in the build it had read, already fixed by then; seen gone on a later build.
+
+### Checkpoint
+- Changed: `favorites/slot-chooser.tsx`, `favorite-menu.tsx`, `rail-menu.tsx`, `rail-stop.ts`, `use-send-project.ts`, `leaving-page-store.ts` (new); the Favorites and their drawer; `parent-list.ts`, `use-parent-list.ts`, `parent-field.tsx`; the edit window's way back; `grid-runtime.tsx`; `launcher-open.ts`; SPEC, DESIGN_TOKENS, the copy table.
+- Verified: the gate without `test:db` and `check:edge`; each new guard of the Favorites taken away once. In the browser: the acceptance lines; the chooser by mouse, touch and key, an open syllable with `Esc`, 1920×960 to 1024×340, forced colours, English; the menus on the rail and in the drawer; sending from the project, from inside it and from other pages, with Undo, a refusal, an unknown outcome kept and not kept, offline; 수정 with an earlier deadline; a typed time beside the path; a project trashed in another tab under its edit window; on the production build Back with each layer open, and about 0.13s from the press to the level above.
+- Please check: a dotted slot's chooser; the menu of 캠핑 and 이사; 휴지통으로 이동 from inside the project; the drawer's row menu; the words of 사이드바-33 and the English ones.
+- Decided without asking: the chooser has no strip of keys, as the proposal — undo: `forFavorites` in `parent-field.tsx`; it goes at once, without a fade — undo: `slot-chooser.tsx`; a drawer row keeps its grey while its menu is open — undo: `data-hot` in `favorites-drawer.tsx`; 사이드바-33 and the two English rows [proposal] — undo: `sidebar.ts`, `ko-copy.tsv`.
+- Unresolved, all low: "a project sent while its own page is still on its way" shows the unavailable screen; "a double click on 휴지통으로 이동 can act on what lies under the menu" (older, the cards' menu too); "A double click on a dotted slot opens and closes the chooser at once"; an emptied folder in the chooser says 찾는 항목이 없어요 (very unlikely).
+- Not checked: "A real Korean input method: I only simulated an open syllable"; "Safari, and a real touch device"; 모든 프로젝트가 즐겨찾기에 있어요 "and the no-project message on screen"; "The Ideas page's leave question, a toast's 열기 over the chooser, and the pulling window's answer for the project alone"; "A project deleted for good in another tab"; the launcher's own list on screen (its code is unchanged but for the empty message).
+- Lesson: a list with something left out still has to name it in the paths of the rest → look at a path, not only at which rows there are. `cn()` keeps `animate-none` beside `animate-out`, and jsdom reads no stylesheet → look at a layer's last frames in the browser.
+- Review: 1 the wrong place of a project inside a Favorite (medium, fix now) → fixed. 2 the other dotted slot (medium, fix now) → fixed. 3 the focus after an edit window that closes by itself (medium, fix now) → fixed. 4 a quick ⌘K after a choice (medium, fix now) → fixed. 5 the closing chooser jumps (medium, fix now) → fixed.
