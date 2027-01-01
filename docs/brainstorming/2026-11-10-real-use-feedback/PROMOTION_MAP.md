@@ -882,14 +882,13 @@ Phase 67 Task 310 and the sidebar's part of Phase 57 mi-1. Phase 70 mi-7 stands 
 | Phase 70 mi-8, mi-11, mi-12 | the account phase (§3.11) |
 | Phase 70 mi-10 | risk check before the link (§3.15) |
 
-Added 2027-01-01 (the Phase 72 close). Closed there: Phase 69 mi-2 and Phase 71 mi-2.
+Added 2027-01-01 (the Phase 72 close). Closed there: Phase 69 mi-2, Phase 71 mi-2 and Phase 72 mi-3.
 
 | Row | Phase |
 |---|---|
 | Phase 72 mi-2, mi-5, mi-7 | 8 (Phase 73 Tasks 342, 343 and 346) |
 | Phase 72 mi-4 | 9 (Phase 74 Task 351) |
 | Phase 72 mi-1 | when one of the three suites next grows |
-| Phase 72 mi-3 | the count of the Phase 72 close, and again that of Phase 80 when it is not closed there |
 
 Bundle 10 (2027-01-01): the rows of phase 11, by the phase that takes each. Phase 65 mi-1 has nothing left: its breadcrumb part closed in Phase 68.
 

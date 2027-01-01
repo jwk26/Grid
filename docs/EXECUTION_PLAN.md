@@ -413,7 +413,7 @@ sync; 166 additionally requires the post-Phase-31 workflow audit disposition.
 | Phase 69 | db | Completed | [What Trash and the Archive keep](execution-plan/archive/phase-69.md) | 319–320 | Accepted and archived (2026-12-27); four migrations on production at the close; Phase 63 mi-1 for `internal.lock_tree()` and `internal.lock_purge()`; mi-1, mi-2, mi-3, mi-5 and mi-6 carried in `Issues_Deferred.md`. |
 | Phase 70 | app | Completed | [Visual stage bundle 6: the sidebar, the Favorites and the theme window](execution-plan/archive/phase-70.md) | 323–329, 332, 333 | Accepted and archived (2027-01-01); no migration; Phase 60 mi-40, Phase 67 mi-13 and the Calendar's dot of Phase 67 Task 310 closed; mi-7 (Phase 78), mi-8, mi-11 and mi-12 (the account phase) and mi-10 (before the link) deferred. |
 | Phase 71 | db | Completed | [Visual stage bundle 6: a step's place with its date, and the last lock passes](execution-plan/archive/phase-71.md) | 330–331 | Accepted and archived (2026-12-29); two migrations on production at the close; Phase 56 mi-1 and Phase 63 mi-1 closed; mi-1 (for the Calendar phase) and mi-2 (for the next DB-lane phase) carried in `Issues_Deferred.md`. |
-| Phase 72 | db | Completed | [Visual stage bundle 8: undoing a restore, and nothing archived on its own](execution-plan/archive/phase-72.md) | 335–340 | Accepted and archived (2027-01-01); four migrations on production at the close; Phase 69 mi-2 and Phase 71 mi-2 closed; mi-1, mi-2, mi-5 and mi-7 (Phase 73, but for mi-1), mi-3 (the close counts it) and mi-4 (Phase 74) carried in `Issues_Deferred.md`. |
+| Phase 72 | db | Completed | [Visual stage bundle 8: undoing a restore, and nothing archived on its own](execution-plan/archive/phase-72.md) | 335–340 | Accepted and archived (2027-01-01); four migrations on production at the close; Phase 69 mi-2 and Phase 71 mi-2 closed; mi-3 closed by the count of the close; mi-1, mi-2, mi-5 and mi-7 (Phase 73, but for mi-1) and mi-4 (Phase 74) carried in `Issues_Deferred.md`. |
 | Phase 73 | app | Planned | [Visual stage bundle 8: the Archive screen](#phase-73--the-archive-screen) | 341–349, 359 | Waits for Phases 70 and 72, closed and merged, and is matched with both before its first task. Never open together with another app phase unless the user decides it. No migration. |
 | Phase 74 | app | Planned | [Visual stage bundle 8: the Trash screen](#phase-74--the-trash-screen) | 350–358, 379, 380 | Waits for Phase 73, closed and merged; not for the Calendar's phases. Tasks 379 and 380 are the question windows of the whole app (user, 2027-01-01). No migration. |
 | Phase 75 | app | Planned | [Visual stage bundle 7: the Calendar's rules](#phase-75--the-calendars-rules) | 360–365, 377 | Waits for Phase 70, closed and merged, and is matched with it before its first task; not for 72 or 73. Never open together with another app phase unless the user decides it. No migration. |
@@ -1916,8 +1916,8 @@ completion-time scope are in [the Phase 72 archive](execution-plan/archive/phase
 can be undone with the dates that were; nothing but a project is archived; the store tells what became of a
 restore or a delete whose answer was lost; the board's covers and Trash rows are local test data; the three
 placement functions check what they locked. The two new functions have no production caller until Phase 73. Four
-migrations reach production at the close (ledger, Close). Phase 69 mi-2 and Phase 71 mi-2 are closed; deferred:
-mi-1 to mi-5 and mi-7 (rows in `Issues_Deferred.md`).
+migrations reached production at the close (ledger, Close). Phase 69 mi-2, Phase 71 mi-2 and mi-3 are closed;
+deferred: mi-1, mi-2, mi-4, mi-5 and mi-7 (rows in `Issues_Deferred.md`).
 
 ## Phase 73 — The Archive screen
 

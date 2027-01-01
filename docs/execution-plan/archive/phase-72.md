@@ -25,8 +25,8 @@ also reads the account again after its answer.
 340: `place_direct_breakdown()`, `place_staged_candidate()` and `internal.undo_placement()` check which rows they
 locked; three tries, then `40001`.
 
-Four migrations reach production at the close (ledger, Close); no Edge Function and no secret. Phase 69 mi-2 and
-Phase 71 mi-2 are closed; mi-1 to mi-5 and mi-7 have their rows in `Issues_Deferred.md`.
+Four migrations reached production at the close (ledger, Close); no Edge Function and no secret. Phase 69 mi-2,
+Phase 71 mi-2 and mi-3 are closed; mi-1, mi-2, mi-4, mi-5 and mi-7 have their rows in `Issues_Deferred.md`.
 
 ## Task contracts at close
 
