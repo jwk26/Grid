@@ -3918,7 +3918,7 @@ levels: a presentation override for judging a look, and an injection at the
 to whichever store it returns) that delays the next calls of a command kind or makes
 them return unknown, not applied, rejected or conflict, so the real recovery
 paths (`Check again`, `Retry`, `Retry Add`) run end to end without stopping the
-shared local Supabase. It lets every state be judged without inserted markup,
+local Supabase. It lets every state be judged without inserted markup,
 since a local command ends in about 50ms and these states do not appear on
 their own. It is compiled only into development builds and never ships
 enabled. From Phase 52 it also forces the backup status (each dot and status
@@ -3938,7 +3938,8 @@ Calendar's level.
 
 ## Environments And Hosting
 
-- **Two environments** (S21): local (`supabase start`) and production
+- **Two environments** (S21): local (`supabase start`; two stacks on one machine, one for each
+  lane, CLAUDE.md Local Supabase) and production
   (Supabase, Seoul region, free plan). No preview environment; deploys from
   `main` only.
 - **Hosting:** Vercel Hobby, with no Next.js server code; auth runs
@@ -4372,6 +4373,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/copy/feedback.ts` *(Phase 49)* | Toast, app-state and blocking copy (F14); Task 244 creates it with the create-dialog sentence |
 | `supabase/config.toml`, `supabase/migrations/`, `supabase/tests/` *(Phase 42)* | Local Supabase configuration, migrations in Git, `pnpm test:db` suites |
 | `supabase/seed.sql`, `scripts/dev-fixtures/` *(Phase 45, local only)* | `dev.seed_fixture()` and the browser-check fixture that signs in as a local `@griddo.test` user and seeds through it; usage in each script header |
+| `scripts/local-db/` *(2027-01-01, local only)* | The two local databases of one machine: `pnpm db:screen` points a worktree at the second and starts it, `pnpm db:reset` names the database before it deletes it (CLAUDE.md, Local Supabase) |
 | `vitest.db.config.ts` *(Phase 42)* | Vitest configuration for `pnpm test:db` (local Supabase), kept apart from `pnpm test` |
 | `scripts/verify/` *(Phase 42)* | Hosted Supabase checks run locally with `--local` and then on production: the write-role proof, `pg_cron`, the API surface and the D8 measurement; production values live outside Git (README) |
 | `.env.local.example` *(Phase 42)* | Names of the public env vars; values live in git-ignored `.env.local` |

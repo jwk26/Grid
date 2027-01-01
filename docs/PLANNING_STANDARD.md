@@ -845,10 +845,10 @@ Violations of core architectural invariants. **Must be fixed before close-out / 
   checks that list again in the CLI's source (Phase 52, Tasks 255 MI-2 and
   259).
 - [ ] **Test gate and lanes (S20, F33):** every DB-lane task runs
-  `pnpm test:db`; an app-lane phase never edits `supabase/`, never resets the
-  database or adds a migration during the phase, and runs `pnpm test:db` only
-  at its close, while the DB lane is not doing database work (CLAUDE.md Local
-  Supabase).
+  `pnpm test:db`; an app-lane phase never edits `supabase/`, never adds a
+  migration and never resets the DB lane's database; it works on the second
+  local database and runs `pnpm test:db` there, only at its close (CLAUDE.md
+  Local Supabase).
 - [ ] **Feedback rules (F02, F11, F13, F14):** toasts go through the shared
   helper and only for the uses SPEC [Toasts](SPEC.md#toasts) lists; toast, app-state and blocking copy
   lives in `src/lib/copy/feedback.ts`; `DISPLAY_DELAY_MS` postpones

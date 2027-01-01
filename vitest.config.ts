@@ -47,6 +47,7 @@ export default defineConfig({
       "scripts/backup-measure/**/*.test.ts",
       "scripts/dev-fixtures/**/*.test.ts",
       "scripts/visual-compare/**/*.test.ts",
+      "scripts/local-db/**/*.test.ts",
     ],
     passWithNoTests: true,
   },

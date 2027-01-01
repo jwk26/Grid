@@ -6,7 +6,8 @@
 // Then: browser_evaluate with
 //   `() => window.griddoFixture.seed({ publishableKey, serviceKey, theme: "griddo" })`
 // (keys from `pnpm exec supabase status -o env`: PUBLISHABLE_KEY and SECRET_KEY; they are
-// arguments, never written in this file), and reload the page so the app reads the new
+// arguments, never written in this file; in an app-lane worktree, whose app is on the second local
+// stack, add `supabaseUrl: "http://127.0.0.1:54421"`), and reload the page so the app reads the new
 // data (the app does not refetch before Task 233). Open the returned `inboxRoute`.
 //
 // Option `oauthIdentity: true` also gives the fixture user a local `github` row in auth.identities
@@ -24,7 +25,7 @@
 // Former fault injection (armFault, which held or aborted IndexedDB transactions) is replaced
 // by: the development state switch (src/lib/dev/state-switch.ts), which forces outcomes only
 // for the Inbox/Triage commands it lists (forcing a rejection of an ordinary write arrives with
-// Task 231), and stopping the `supabase_kong_grid` container (then
+// Task 231), and stopping the `supabase_kong_grid` container (`supabase_kong_screen-grid` on the second stack; then
 // starting it again) for an unreachable server and the load-failure screen.
 //
 // The Full folder holds 156 Bits and leaves the six top-left cells (3x2) free, so it is not full
@@ -145,6 +146,7 @@ window.griddoFixture = (() => {
     applyPresentation(options);
     state.IDS = seeded.json.ids;
     return {
+      supabaseUrl, // the stack it wrote into
       userId: session.user.id,
       email: session.user.email,
       counts: seeded.json.counts,
