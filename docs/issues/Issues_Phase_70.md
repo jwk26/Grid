@@ -342,3 +342,31 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 - Not checked: "English on screen (the tests cover the words), a real screen reader, and Safari or Firefox"; "A real change of account in the browser"; "A Favorite moved, archived or deleted for good in another tab"; "mi-5 with a real window in the background".
 - Lesson: a comparison with the board passes a look that the user has decided against → give each kept difference a test of its own. A popover is a layer that code asking for "the launcher or a window" does not know → open it, then let a save and a toast on the page answer late. Radix draws a trigger anew when the popover has an anchor of its own.
 - Review: 1 the focus jumps to 휴지통 (medium, plan) → fixed. 2 `Cmd+K` under a balloon (medium, plan, older) → fixed. 3 a late save shuts the drawer (medium, fix now) → fixed. 4 the focus after 열기 (medium, fix now) → fixed. 5 the edge of the open button (medium, fix now) → fixed. 6 another account's Favorites for a moment (low, note) → fixed.
+
+## Task 333 — The chooser, and a Favorite's own menu
+
+### Current state
+- Status: Awaiting User Decision
+- Next: go-ahead on the work plan, with its question on a step back
+- Open: none
+
+### Log
+- Work plan:
+  - **Stage 1, what lies under it** (`User looks at or decides: none`).
+    - `parent-list.ts`, `use-parent-list.ts`: a list for the Favorites. It leaves them out, calls nothing full, gives `›` only to a project that directly holds one that can be chosen, and tells "no project" from "none left".
+    - `rail-menu.tsx` (new): the menu of a rail entry, taken out of `sidebar-page-entry.tsx`, for a built-in entry, a Favorite and a drawer row. Every row runs once the menu has closed and the entry has the focus back. If the entry went meanwhile, what stands at its place has the focus, in the drawer's own list for a row. Held, `Esc` closes only the menu.
+    - `dialog-layer.ts`: `isDialogLayerOpen()` can leave out the layer that the asker lies in, so that a menu key works on a drawer row.
+    - `item-menu.tsx`: what a row writes becomes one function for the card and the rail; the `⌫` can be left out.
+    - `use-send-project.ts` (new, `hooks/`): Archive and Move to Trash of a project, for the path's later menu too. When the page in view is the project or lies under it, all at the press: the drawer closes, the entry gives the focus up, the address is replaced, the write goes. `grid-runtime.tsx` holds the unavailable screen back for the page being left. The Grid above takes the focus (`enterGrid()`, now to Home too). Offline only the toast. A second press sends nothing.
+    - `quick-capture-store.ts`, `create-dialogs.tsx`: `openEditWindow()` takes an opener, for the rail the stop's id. It has the focus back before card and cell, also after a change of the page, but after an open task window; gone, the rail's stop of now has it.
+  - **Stage 2, the chooser and the menus** (`User looks at or decides: the chooser beside a slot; the menu of a Favorite and of a row; the words of 사이드바-33 and the English ones`).
+    - `favorites/slot-chooser.tsx`: one popover for both slots, by the proposal (title, field, list, no strip of keys), from the field and list of `parent-field.tsx`. When another tab fills its slot it hangs from the next one; with none left it closes, and the rail's stop has the focus. A choice gives the focus to the slot, closes, then adds at the last place shown, so the focus ends on what stands there. `Esc` in an open syllable ends only that.
+    - The layers of `launcher-open.ts` know the chooser as they know the drawer.
+    - A drawer row: 열기 as a click; 수정 closes the drawer, and its button has the focus afterwards; the other rows leave it open while the page stays.
+    - Copy: 사이드바-32 "Project to add to favorites"; 사이드바-33 모든 프로젝트가 즐겨찾기에 있어요, "All projects are in your favorites".
+    - SPEC, DESIGN_TOKENS, `ko-copy.tsv`.
+  - **Verification:** tests first, by the plan's list; each guard taken away once. The gate without `test:db` and `check:edge`. In the browser, with the hold file: the plan's list; a typed time beside the path with each layer; Back on the production build; the time between the press and the new page there; the launcher's and the Parent field's list before and after.
+  - **Question, a step back:** replacing the address takes only the page in view out of the history. From 집안일 › 이사 › 짐 싸기, one step back after sending 이사 still shows 이사's unavailable screen, which SPEC excludes. Recommended: accept it and correct SPEC. Otherwise that screen leads on to the level above.
+  - **Not in it:** dragging (328).
+  - Learnings: React Patterns, Radix UI, Visual Verification, Accessibility, Testing.
+- Review (work plan): 4 to fix now, all medium (the Grid above did not get the focus; the write waited for the new page; SPEC's promise on a step back changed without asking; no focus once the chooser's slot is gone) → in the plan, the third as its question. Notes, low → in the plan, but for one: an emptied folder in the chooser says 찾는 항목이 없어요 (very unlikely).
