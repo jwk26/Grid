@@ -855,12 +855,11 @@ Bundle 9 (2027-01-01): the rows of phase 10, by the phase that takes each.
 | Phase 51 mi-6 and Phase 55 mi-1 for `use-triage-operation-lock.ts` (both go with the held lock); Phase 57 mi-2 for 아이디어 and mi-8 (a); Phase 60 mi-29 (the two delete questions); Phase 61 mi-6 (Ideas page) and mi-9; Phase 64 mi-6; Phase 67 mi-18 and mi-20 (Ideas page); ISSUE-18-08, ISSUE-18-09 (the Remove target) and ISSUE-18-16, which is built and closed by a check; Phase 70 mi-7 | 78 |
 | P29-01 (the map's cards); Phase 57 mi-4 (finished ideas); Phase 68 MI-1 (the Ideas page) | 79 |
 
-Added 2027-01-01 (the Phase 70 close). Closed there: Phase 60 mi-40, Phase 67 mi-13 and the Calendar's dot of
-Phase 67 Task 310.
+Added 2027-01-01 (the Phase 70 close). Closed there: Phase 60 mi-40, Phase 67 mi-13, the Calendar's dot of
+Phase 67 Task 310 and the sidebar's part of Phase 57 mi-1. Phase 70 mi-7 stands with the rows of bundle 9.
 
 | Row | Phase |
 |---|---|
-| Phase 70 mi-7 | 78 |
 | Phase 70 mi-8, mi-11 | the account phase (§3.11) |
 | Phase 70 mi-10 | risk check before the link (§3.15) |
 
