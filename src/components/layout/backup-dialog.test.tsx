@@ -287,6 +287,37 @@ describe("BackupDialog, restore", () => {
     expect(r.start).toHaveBeenCalledTimes(1);
   });
 
+  it("does nothing by a button while it fades out, and starts at its first step again", () => {
+    const real = window.getComputedStyle;
+    // jsdom has no motion, and Radix keeps a layer for as long as its animation changes.
+    const motion = vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) =>
+      new Proxy(real(element, pseudo), {
+        get: (of, name) => (name === "animationName" ? (element.getAttribute("data-state") ?? "none") : name === "display" ? "block" : Reflect.get(of, name, of)),
+      }),
+    );
+    const r = restoreStub();
+    const onBack = vi.fn();
+    for (const [backups, steps] of [
+      [[daily], []],
+      [[daily], [BACKUP_COPY.restore.action]],
+      [null, [BACKUP_COPY.restore.action]],
+      [[daily], [BACKUP_COPY.restore.action, row]],
+    ] as [BackupEntry[] | null, string[]][]) {
+      const b = backup({}, { backups, read: backups === null ? "failed" : "idle" });
+      const at = (open: boolean) => <BackupDialog open={open} onBack={onBack} onOpenChange={vi.fn()} backup={b} restore={r} />;
+      const { rerender } = render(at(true));
+      for (const step of steps) fireEvent.click(button(step));
+      vi.mocked(b.refreshList).mockClear();
+      rerender(at(false));
+      const fading = document.querySelector('[role="alertdialog"][data-state="closed"]')!;
+      for (const one of fading.querySelectorAll("button")) fireEvent.click(one);
+      for (const call of [b.backUpNow, b.checkAgain, b.refreshList, r.start, onBack]) expect(call).not.toHaveBeenCalled();
+      rerender(at(true));
+      cleanup();
+    }
+    motion.mockRestore();
+  });
+
   it("goes back once for a held Esc", () => {
     const { onBack } = mount(backup({}, { backups: [daily] }));
     fireEvent.click(button(BACKUP_COPY.restore.action));

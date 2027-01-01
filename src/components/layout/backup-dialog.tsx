@@ -141,6 +141,11 @@ export function BackupDialog({ open, onOpenChange, onBack, onCloseAutoFocus, bac
     onOpenChange(next);
   }
 
+  /** A window that fades out still has its buttons: they do nothing then. */
+  const whileOpen = <Args extends unknown[]>(act: (...args: Args) => void) => (...args: Args) => {
+    if (open) act(...args);
+  };
+
   // The button that led to the step that was left, once the step before it is drawn.
   const contentRef = useRef<HTMLDivElement>(null);
   const leftRef = useRef<string | null>(null);
@@ -216,7 +221,7 @@ export function BackupDialog({ open, onOpenChange, onBack, onCloseAutoFocus, bac
                 </p>
                 {line.checkAgain ? (
                   <div className="pl-4">
-                    <Button size="sm" type="button" variant="normal" onClick={backup.checkAgain} disabled={busy}>
+                    <Button size="sm" type="button" variant="normal" onClick={whileOpen(backup.checkAgain)} disabled={busy}>
                       {BACKUP_COPY.checkAgain}
                     </Button>
                   </div>
@@ -228,11 +233,11 @@ export function BackupDialog({ open, onOpenChange, onBack, onCloseAutoFocus, bac
                   disabled={busy || backup.dialog.read === "checking"}
                   type="button"
                   variant="normal"
-                  onClick={() => {
+                  onClick={whileOpen(() => {
                     clearNotice();
                     backup.refreshList();
                     setView({ name: "list" });
-                  }}
+                  })}
                 >
                   {BACKUP_COPY.restore.action}
                 </Button>
@@ -240,10 +245,10 @@ export function BackupDialog({ open, onOpenChange, onBack, onCloseAutoFocus, bac
                   disabled={!backup.canBackUpNow || backup.dialog.read === "checking"}
                   type="button"
                   variant="default"
-                  onClick={() => {
+                  onClick={whileOpen(() => {
                     clearNotice();
                     backup.backUpNow();
-                  }}
+                  })}
                 >
                   {BACKUP_COPY.backUpNow}
                 </Button>
@@ -267,17 +272,16 @@ export function BackupDialog({ open, onOpenChange, onBack, onCloseAutoFocus, bac
               backup={backup}
               view={view}
               onBack={goBack}
-              onChoose={(entry, click) => {
+              onCheckAgain={whileOpen(backup.refreshList)}
+              onChoose={whileOpen((entry, click) => {
                 // Under some rows lies the button that restores.
                 if (click.detail > 0) swallowSecondPress(click);
                 setView({ name: "confirm", entry });
-              }}
-              onRestore={(entry) => {
-                // A window that fades out still has its buttons.
-                if (!open) return;
+              })}
+              onRestore={whileOpen((entry) => {
                 setView({ name: "main" });
                 if (entry.etag !== null) restore.start(entry.name, entry.etag);
-              }}
+              })}
             />
           )}
         </div>
@@ -291,12 +295,14 @@ function RestoreView({
   backup,
   view,
   onBack,
+  onCheckAgain,
   onChoose,
   onRestore,
 }: {
   backup: UseBackup;
   view: View;
   onBack: (click: MouseEvent) => void;
+  onCheckAgain: () => void;
   onChoose: (entry: BackupEntry, click: MouseEvent) => void;
   onRestore: (entry: BackupEntry) => void;
 }) {
@@ -338,7 +344,7 @@ function RestoreView({
             {BACKUP_COPY.restore.listFailed}
           </p>
           <div>
-            <Button size="sm" type="button" variant="normal" onClick={backup.refreshList} disabled={backup.dialog.busy}>
+            <Button size="sm" type="button" variant="normal" onClick={onCheckAgain} disabled={backup.dialog.busy}>
               {BACKUP_COPY.checkAgain}
             </Button>
           </div>
