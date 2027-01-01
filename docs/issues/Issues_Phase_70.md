@@ -346,8 +346,8 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 ## Task 333 — The chooser, and a Favorite's own menu
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 333 acceptance, given by the user for once the review is worked in
+- Status: Accepted
+- Next: Task 328
 - Open: none
 
 ### Log
@@ -380,6 +380,7 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 - Question: how. Recommended for the menu: by right-click it opens beside the rail, as by key, since at the pointer it covers the icon, and the entry keeps the grey disc of the pointer while it is open, the built-in entries too; changes SPEC Opening for the rail; a drawer row stays as it is. Recommended for the motion, about 0.2s: an added Favorite grows into its place while the others slide to make room, a removed one shrinks away and the others close up, a refusal plays it back; no movement under reduced motion, none at the first drawing or a change of page. Trade-off: the motion is built before Task 328, which moves the same entries and has to reuse it.
 - Decision: both as recommended (user, 2027-01-01).
 - Review (the mark and the motion): nothing to fix now. Notes, all low: a removed Favorite in view lost its lime at once, a sentence of SPEC → fixed; the drop of Task 328 has to start from where it was let go → in its plan entry; the rest in the Checkpoint.
+- Decision: Task 333 accepted, its words and what was decided without asking with it; the low items of the Checkpoint stay as they are (user, 2027-01-01).
 
 ### Checkpoint
 - Changed: `use-favorite-motion.ts` (new), a menu of the rail beside its entry, which keeps a grey circle; `favorites/slot-chooser.tsx`, `favorite-menu.tsx`, `rail-menu.tsx`, `rail-stop.ts`, `use-send-project.ts`, `leaving-page-store.ts` (new); the Favorites and their drawer; `parent-list.ts`, `use-parent-list.ts`, `parent-field.tsx`; the edit window's way back; `grid-runtime.tsx`; `launcher-open.ts`; SPEC, DESIGN_TOKENS, the copy table.

@@ -2090,7 +2090,7 @@ its cue; forced-colours mode; reduced motion; Korean and English; the menus of c
 
 **Commit message:** `feat(favorites): Favorites on the rail with a drawer and a row in the project's menu`.
 
-### Task 333: [ ] The chooser, and a Favorite's own menu
+### Task 333: [x] The chooser, and a Favorite's own menu
 
 **Files and actions:**
 - **The chooser** on a dotted slot (`src/components/layout/favorites/`): the launcher's search field and `parent-list.tsx`, under 사이드바-32 and with 공통-11 in the
