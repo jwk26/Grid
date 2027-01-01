@@ -86,6 +86,16 @@
 
 **Two parts of one window that each judge by their own state meet in a slow save.** The step list and the head of the task window laid their questions on each other, and a step's save made an agreed date look replaced → hold one part's save or read, act in the other, then answer or refuse. *(Phase 68, close review)*
 
+**A walk up the parents meets a loop while two moves are on their way.** Two projects each inside the other froze the tab in some walks and threw in others, one of them on a page that showed neither → stop at a repeated id, and test every new walk with such a pair. *(Phase 70, Task 323 mi-1)*
+
+**A part that passes the focus on by what it remembers takes it from whoever got it meanwhile.** The rail took it from `Go to Home` → ask `document.activeElement` at that moment. *(Phase 70, Task 332)*
+
+**A layer that closes first and opens its window a moment later leaves a gap.** What waited for "nothing is open" came in between, over the window → when a surface becomes a menu, look for such waiters. *(Phase 70, Task 326)*
+
+**A popover is a layer that code asking for "a menu or a window" does not know.** A late save and a toast's 열기 took the focus out of the open drawer → open a new layer, then let a save and a toast on the page answer late. *(Phase 70, Task 327)*
+
+**A list with something left out still has to name it in the paths of the rest.** In the chooser a project inside a Favorite stood at the wrong place → look at a path, not only at which rows there are. *(Phase 70, Task 333)*
+
 ---
 
 ## Radix UI
@@ -108,6 +118,8 @@
 
 **A question that opens while the last one still fades out gets no focus from Radix.** The next key went to what lies behind → give it the focus on each opening, and open it twice within 0.2 seconds. *(Phase 65, Task 304)* Given in an effect, it was lost to a Radix dialog under it, which a small window still fading out hid → give it in `onOpenAutoFocus`, and try it with a slow press and with no small window open. *(Phase 68, Task 318)*
 
+**A Radix popover draws its trigger anew when it gets an anchor of its own.** The drawer's button lost the focus as it came → leave the trigger out and give the button its `aria-*` by hand. *(Phase 70, Task 327)*
+
 ---
 
 ## dnd-kit
@@ -127,6 +139,8 @@
 **A keyboard drag shares its keys with the card and ends only on its own.** The `Space` that dropped a Bit also opened its window, and a lifted card stayed lifted while the user went on by mouse → after a drop by key read the URL and what has the focus, end the drag on a press, on the focus leaving and on a history step, and run a timing-bound browser check several times. *(Phase 60, Task 288)*
 
 **`@dnd-kit/core` keeps one registration for each id, and a card that fades out still has its own.** A refused move drew the card in both cells for a moment, and the leaving copy took the other's registration with it: the card could not be dragged again → give what is leaving its own id (`useIsPresent`), and drag the same card twice after a refused drop. *(Phase 65, mi-13)*
+
+**What is held and stops short of the pointer is let go where nothing takes it.** A card that stopped beside the rail was dropped outside by every hand, and no script noticed, since a script moves the pointer itself → let the user drag the first rough build. *(Phase 70, Task 328)*
 
 ---
 
@@ -163,6 +177,10 @@
 **A CSS animation paused while its tab is hidden does not pause.** No frame is drawn there, so the line timer came back ahead by the hidden time → put the animation where the clock is on each pause and resume, and check with a hidden tab, not only with the pointer. *(Phase 60, Task 285)*
 
 **Radix's hold on the focus selects a field's whole text when it takes the focus back.** A row that arrived late on the page behind took the focus, and the next key would have replaced what was typed → try a new modal with the page behind taking the focus, with text and a caret in the field, and open what lies under it by a click on its card, not only by `Enter`, since the focus is elsewhere then. *(Phase 64, Task 302)*
+
+**`cn()` keeps `animate-none` beside `animate-out`.** The closing chooser jumped to the corner of the window, and jsdom reads no stylesheet → look at a layer's last frames in the browser. *(Phase 70, Task 333)*
+
+**A block cut out of a stylesheet can take a neighbour's rules along, and a mark placed from another box moves every mark that shares the place.** The pictures looked only at the changed part → read the removed lines of the diff, and look at the neighbours once more. *(Phase 70, Task 325)*
 
 ---
 
@@ -209,6 +227,14 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **A mask that fades the end of a text field hides the caret there too.** → walk the caret through a long text, and take the pictures with the caret drawn, which Playwright hides by default. *(Phase 67, Task 314)*
 
+**A check of a row's edges passes while the text in it is broken.** → read the height of each part, and look at the picture too. *(Phase 70, Task 324)*
+
+**A comparison with the board passes a look that the user has decided against.** The ink edge came back that way → give each kept difference a test of its own. *(Phase 70, Task 327)*
+
+**A picture of a part alone misleads a choice.** The drawer's button that was chosen alone was less good on the rail → show an option on the whole screen at real size from the first sheet. *(Phase 70, Task 328)*
+
+**A crop of a real page can miss what it is to show.** The demo's cards began outside the theme window's picture → look at the region before planning the picture. *(Phase 70, Task 329)*
+
 ---
 
 ## Accessibility
@@ -236,7 +262,7 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **jsdom never matches `:focus-visible`.** A keyboard-focus test needs a stubbed `matches`, and its negative tests pass with no implementation at all. Check the browser heuristic (Tab, mouse, drop, click) in the mounted app before claiming focus-visible behavior. *(Phase 35, Task 179A)*
 
-**Mutation-check each guard a test claims to cover.** Tests written after the code passed while three of six drag guards had no test that failed without them; remove each guard alone and watch a test fail. When a scripted mutation reports a survivor, apply it by hand once (the script missed a multi-line replace). *(Phase 51, Tasks 253 and 254)* A test that an answer waits for a read passed with the await removed, because the fake read answered at once; give such a read a deferred answer before mutation-checking the await. *(Phase 58, Task 284)* A test that a drop writes nothing passed on drop data that no target has, and tests with a fake `@dnd-kit/core` that still named the old rule would have passed with it back: a "nothing happens" test is broken once too, and a fake names only what the code uses. *(Phase 67, Tasks 313 and 309)* A guard that the author and a review had both read as working never ran, since a library stopped the event: do it before the Finish review. A script that takes guards away restores the file from a copy, since a second replace broke the code beside it. *(Phase 68, Tasks 321 and 316)*
+**Mutation-check each guard a test claims to cover.** Tests written after the code passed while three of six drag guards had no test that failed without them; remove each guard alone and watch a test fail. The same for the test of a fix: jsdom sent a `blur` that the browser does not, and the test passed on the old code (Phase 70, Task 332). When a scripted mutation reports a survivor, apply it by hand once (the script missed a multi-line replace). *(Phase 51, Tasks 253 and 254)* A test that an answer waits for a read passed with the await removed, because the fake read answered at once; give such a read a deferred answer before mutation-checking the await. *(Phase 58, Task 284)* A test that a drop writes nothing passed on drop data that no target has, and tests with a fake `@dnd-kit/core` that still named the old rule would have passed with it back: a "nothing happens" test is broken once too, and a fake names only what the code uses. *(Phase 67, Tasks 313 and 309)* A guard that the author and a review had both read as working never ran, since a library stopped the event: do it before the Finish review. A script that takes guards away restores the file from a copy, since a second replace broke the code beside it. *(Phase 68, Tasks 321 and 316)*
 
 **Count calls after enough ticks, and check a toggle before reading its class.** A count taken after one `Promise.resolve()` passes when the call has not happened yet; flush about ten ticks. A class-name check for a toggle (`bg-accent`) matched the hover variant in every state. *(Phase 51, Task 254)*
 
@@ -255,7 +281,7 @@ Theme-specific values in these entries are examples. Never carry a number, color
 
 **A CDP `rawKeyDown` Enter carries no character, so Chrome neither fires keypress nor submits the form.** A "plain Enter" sent that way read as the composition guard blocking a real submit → send `keyDown` with `text: "\r"`; jsdom never submits a form from a scripted Enter, so emulate it in the test helper. *(Phase 57, Task 280)*
 
-**A test run can say every test passed and still fail.** An error thrown outside a test leaves the count green and the exit code 1 → judge a run by its exit code, not by its last lines. *(Phase 60, Task 289)*
+**A test run can say every test passed and still fail.** An error thrown outside a test leaves the count green and the exit code 1 → judge a run by its exit code, not by its last lines, a filtered one too. *(Phase 60, Task 289; Phase 70, Task 325)*
 
 **A test that passes alone in milliseconds can pass its time limit when shards, typecheck and lint run together.** Five did in Phase 60: a slow expression over the whole of `globals.css`, a `waitFor` of 1 second, a line read before the answer came, a Grid of 162 cells drawn several times, and the first drawing of a file → find what is slow or early before raising a limit, and give a file that draws the whole Grid 20 seconds. *(Phase 60, mi-5, mi-7, mi-13, mi-19, mi-31)* The whole suite started as three parts at once failed the same way → run it once, whole. *(Phase 68, Task 334)*
 
@@ -274,6 +300,10 @@ Theme-specific values in these entries are examples. Never carry a number, color
 **A test that measures seconds fails beside other heavy work.** → compare with a plain write of the same rows in the same run and limit the ratio, and do not run the database suite beside `pnpm test` or a build. *(Phase 66, Task 307)*
 
 **A rewritten test file drops the guards that only the old one held.** → list what the old tests hold before replacing them, and take each guard away once. *(Phase 68, Task 317)*
+
+**A guard that one test leaves armed acts in the next.** A pressed menu key went on refusing the browser's menu, and a guard for double clicks ate the first press of the test after it → send the `keyup`, and press at another place. *(Phase 70, Tasks 324 and 326)*
+
+**A new part's styles fail the stylesheet's own test only in the whole suite.** → run `src/app/parts-css.test.ts` with the first look. *(Phase 70, Task 329)*
 
 ---
 

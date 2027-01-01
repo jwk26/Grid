@@ -475,7 +475,7 @@ Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/
 
 ### Current state
 - Status: Accepted
-- Next: the close of Phase 70 (`/end-phase`)
+- Next: none, the phase is closed (below)
 - Open: none
 
 ### Log
@@ -511,3 +511,16 @@ Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/
 - Unresolved: mi-11; low: "a right-click outside leaves the window open with the focus on the page body", where `Tab` and `Esc` still work; "the 'Toggle theme' exception matches an English label", for when the dark switch returns; "the pictures go out of date without a sign when the rail or the cards change".
 - Not checked: "Safari, where a clicked button does not take the focus. The draft exception depends on that focus"; Firefox; "Whole-page switching between themes is covered only by unit tests", since one theme is visible.
 - Lesson: a part's new styles fail the stylesheet's own test only in the whole suite → run `src/app/parts-css.test.ts` with the first look. A crop of a real page can miss what it is to show → look at the region before planning the picture.
+
+## Close — 2027-01-01
+
+- Phase 70 closed through `/end-phase`. Tasks 323 to 329, 332 and 333 accepted (user, 2026-12-28 to 2027-01-01); the phase detail is in `docs/execution-plan/archive/phase-70.md`.
+- `origin/main` taken in (`f089648a`, up to `77b934af`): Phase 71 (a step's place with its date, the last lock passes; two migrations, on production since its close) and the plans of Phases 72 to 79. In `src/` both phases changed `supabase-store.ts`, `datastore.ts` and `schema.ts`, at other places; they merged by themselves. Four documents conflicted, and both sides stand: SPEC (a step back after a project is sent, the `+` table, the titles of the tabs, the file table), PROMOTION_MAP §3.10, the copy table, `Issues_Deferred.md`. The gate passed right after it: `pnpm test` 6252, `pnpm test:db` 1713.
+- Diff read against the plan and this ledger: no change without a reason in one of them. `calendar-task-create.test.tsx` went with the Calendar's own `+` (Task 326).
+- Conformance (PLANNING_STANDARD §6): no Blocking finding. No edit in `supabase/` and no new `DataStore` method (`setFavorite()` takes a place); no store import outside `src/hooks` (lint); no theme id read outside the theme window; nothing new in browser storage; copy in the resources. Advisory: none.
+- Items at the close: mi-9 closed, since a game ran on the machine during that run, so it joins no gate watch (user, 2027-01-01); mi-10 deferred to the checks before the link (user, 2027-01-01). Deferred in all: mi-7 (Phase 78), mi-8 and mi-11 (the account phase), mi-10; rows in `Issues_Deferred.md` and in PROMOTION_MAP §6. The low findings of the Checkpoints stay there, with no item.
+- Added for the user (2027-01-01): PROMOTION_MAP §3.15, before the link, the way of someone who signs up for the first time.
+- Gate watch for the next phases: the tests in the header; none was added.
+- Lessons: fifteen new entries in `LEARNINGS.md` (React Patterns five, Radix UI one, dnd-kit one, CSS two, Visual Verification four, Testing two) and two older ones extended (Testing: the exit code, the test of a fix). No new rule for `CLAUDE.md` or the planning standard; no older entry became obsolete.
+- Workflow finding to file: "run-task: a look is drawn in sheet after sheet before the user's own rule for it is asked" — `needs-test` (from the `(skill)` lesson of Task 328: eight sheets of one button, three of them before the user's rule for this theme, large plain icons that read at once, was known).
+- Trials and holds: #28 (hold): half met; the phase has no browser tests, and two checks were written here as candidates (Task 324, a click under a balloon; Task 332, the focus on `Go to Home`). #32 (trial): runs after the merge; its result goes on the issue before the removal.

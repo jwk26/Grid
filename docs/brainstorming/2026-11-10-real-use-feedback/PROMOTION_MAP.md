@@ -615,6 +615,12 @@ launcher, with a real Hangul keyboard, a screen reader, Firefox and Safari
 they are taken again then, in both languages, for every theme (Phase 70).
 Which repository and documents stay public is discussed with the user then
 (topic `2026-12-19-repository-visibility`; user, 2026-12-31).
+The way of someone who signs up for the first time is discussed with the user then
+too: today there is no sign-up screen, and a first sign-in makes the account at
+once. Whether it is made smoother, as other SaaS products do, is open (user, 2027-01-01; beside
+N15 and N16 of §7).
+A task's window that is opened by 열기 on a toast and closed again is tried by
+key, since the focus was once left on nothing (Phase 70 mi-10; user, 2027-01-01).
 
 ## 4. DB work windows
 
@@ -849,6 +855,15 @@ Bundle 9 (2027-01-01): the rows of phase 10, by the phase that takes each.
 | Phase 51 mi-6 and Phase 55 mi-1 for `use-triage-operation-lock.ts` (both go with the held lock); Phase 57 mi-2 for 아이디어 and mi-8 (a); Phase 60 mi-29 (the two delete questions); Phase 61 mi-6 (Ideas page) and mi-9; Phase 64 mi-6; Phase 67 mi-18 and mi-20 (Ideas page); ISSUE-18-08, ISSUE-18-09 (the Remove target) and ISSUE-18-16, which is built and closed by a check; Phase 70 mi-7 | 78 |
 | P29-01 (the map's cards); Phase 57 mi-4 (finished ideas); Phase 68 MI-1 (the Ideas page) | 79 |
 
+Added 2027-01-01 (the Phase 70 close). Closed there: Phase 60 mi-40, Phase 67 mi-13 and the Calendar's dot of
+Phase 67 Task 310.
+
+| Row | Phase |
+|---|---|
+| Phase 70 mi-7 | 78 |
+| Phase 70 mi-8, mi-11 | the account phase (§3.11) |
+| Phase 70 mi-10 | risk check before the link (§3.15) |
+
 ## 7. Open decisions, by the phase that settles them
 
 | Phase | Open (06 §7 numbers where they exist) |
@@ -1006,3 +1021,4 @@ Bundle 9 (2027-01-01): the rows of phase 10, by the phase that takes each.
   fifth exception to "one bundle at a time". Phase 10 becomes two phases, 37 and 28 scenes, counted against `table.ts`; none moved. Phase 74 gets the frame of the app's questions. What waits for
   the deploy of Phase 73 in the database has a place of its own (§3.10b), since Phase 77 does not wait for it (user).
 - 2027-01-01 — bundle 9 plan: Phase 77, Tasks 381 and 382, Phase 78, Tasks 383–394, 403 and 404, Phase 79, Tasks 395–402 and 405, and Tasks 379 and 380 in Phase 74. Flow review two passes, Gap 0 (`docs/reviews/phase-77-79-flow-review.md`). Approved 2027-01-01 (user), with the 17 new sentences. What they share with Phases 73 to 76, files and behaviour, stands in the execution plan ("What these phases share with Phases 73 to 76").
+- 2027-01-01 — Phase 70 closed, after Phase 71. No scene moved. Its deferred rows are in §6; two checks join §3.15: the way of a first sign-up (user) and the focus of Phase 70 mi-10.
