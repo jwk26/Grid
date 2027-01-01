@@ -861,7 +861,7 @@ Phase 67 Task 310 and the sidebar's part of Phase 57 mi-1. Phase 70 mi-7 stands 
 
 | Row | Phase |
 |---|---|
-| Phase 70 mi-8, mi-11 | the account phase (§3.11) |
+| Phase 70 mi-8, mi-11, mi-12 | the account phase (§3.11) |
 | Phase 70 mi-10 | risk check before the link (§3.15) |
 
 ## 7. Open decisions, by the phase that settles them
