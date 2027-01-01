@@ -96,6 +96,8 @@ describe("the projects that can become Favorites", () => {
     ]);
     expect(favorites(withFavorites("home", "work"), null, "site").rows).toEqual([["found", ["found:site", "found:blog"]]]);
     expect(favorites(withFavorites("home"), null, "home").rows).toEqual([]);
+    // Its path still names the Favorite that it lies in.
+    expect(favorites(withFavorites("work")).parents.byId.get("blog")?.path).toEqual(["work", "site"]);
   });
 
   it("leads into a project only when it directly holds one that can be chosen", () => {

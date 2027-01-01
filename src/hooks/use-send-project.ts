@@ -16,7 +16,8 @@ const sending = new Set<string>();
 
 /**
  * Archive and Move to Trash of a project from beside its page (SPEC §Favorites, A Favorite's own menu). `isOnScreen`:
- * its page is in view, or one under it, which then gives way to the level above the project at the press.
+ * its page is in view, or one under it, which then gives way to the level above the project at the press. A layer that
+ * the caller has open closes first, since the Grid that comes takes no focus under one.
  */
 export function useSendProject(): (action: "archive" | "trash", project: Pick<Node, "id" | "parentId">, isOnScreen: boolean) => void {
   const router = useRouter();

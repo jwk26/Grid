@@ -27,14 +27,17 @@ export type Parents = {
  */
 export function readParents(nodes: readonly Node[], bits: readonly Bit[], ownId: string | null = null, isForFavorites = false): Parents {
   const ids = selectableParentIds(nodes);
-  const selectable = nodes.filter(({ id, favoriteOrder }) => ids.has(id) && !(isForFavorites && favoriteOrder !== null));
+  const all = nodes.filter(({ id }) => ids.has(id));
+  const selectable = isForFavorites ? all.filter(({ favoriteOrder }) => favoriteOrder === null) : all;
+  const choices = new Set(selectable.map(({ id }) => id));
   const holders = new Set(selectable.map(({ parentId }) => parentId));
   const occupied = new Map<string | null, Set<string>>();
   for (const { parentId, x, y } of [...nodes, ...bits]) {
     const cells = occupied.get(parentId) ?? new Set();
     occupied.set(parentId, cells.add(`${x},${y}`));
   }
-  const edited = recentItems(selectable, [], Infinity).map((item): ParentProject => ({
+  // From all of them: a path names a project that is left out too.
+  const edited = recentItems(all, [], Infinity).filter(({ id }) => choices.has(id)).map((item): ParentProject => ({
     ...item,
     isFull: !isForFavorites && item.id !== ownId && findCreateCell(occupied.get(item.id) ?? new Set(), "bit") === null,
     holdsProjects: holders.has(item.id),

@@ -504,7 +504,8 @@ writes them as rows of the token table below; nothing is guessed ahead of the me
   with its number; the drawer's list as the menu's surface with 40px rows (probes `sidebar/fav-0` to `fav-5`, `drawer`, `drawer-open`), on the
   first line of the Grid as the rail's menus, its row in view lime without an edge as the current place. Several entries share the keys `favorite` and `slot`, so each
   stop of the rail has an id of its own beside its key, `data-rail-stop` (Task 327). The
-  chooser is the launcher's field and list in a small window (proposal `options/b6-slot`, B).
+  chooser is the launcher's field and list in a small window, `data-slot="sidebar-chooser"`, under a line of words, without
+  a box around the list and without the strip of keys (proposal `options/b6-slot`, B; Task 333).
 - **Dragging:** what takes nothing is dimmed as today; the Favorites lit with their label (probes
   `sidebar/drag-bit`, `drag-node`), the slot as the target (`drag-node-over`), the line with its two ends
   and the empty origin (`drag-fav-reorder`), the words beside the pointer (`drag-fav-out`), the strip of
@@ -580,6 +581,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--favorite-size`, `--favorite-slot-margin`, `--favorite-slot-line`, `--favorite-box-radius` | A project's drawing and a dotted slot; the space over a slot; its line; the corners of a slot and of the edge inside a Favorite | the button less 8px (36, 30, 28), 4px, #a5a399, 6px | the same, `fav-sub` (Task 327) | |
 | `--drawer-count-size`, `-weight`, `-spacing`, `-leading` | The number on the drawer's button, which has the `--mark-line` edge in ink | 13px, 800, -0.01em, 1.3; under 1440 12px; under 1152 11px | probe `sidebar/drawer` at three sizes (Task 327) | In forced-colours mode a 1px edge |
 | `--drawer-width`, `--drawer-row-height`, `-row-gap`, `-row-padding`, `--drawer-icon-size`, `--drawer-icon-gap`, `--drawer-max-height` | The drawer and its rows | 220px, 40px, 2px, 3px 10px 3px 6px, 30px, 12px, six rows and a half | probe `sidebar/drawer-open`; the height is not drawn (Task 327) | `--menu-*` surface, radius and type |
+| `--chooser-width`, `--chooser-padding`, `--chooser-gap`, `--chooser-list-height`, `--chooser-list-bleed` | The chooser beside a dotted slot; how far its rows reach out past the field | 320px, 12px, 8px, 262px, 8px | proposal `options/b6-slot`, B (Task 333) | The words over it are those of the `+` menu's groups (`--menu-head-*`) |
 | `--count-size`, `--count-font-size`, `--count-padding`, `--count-right`, `--count-weight` | The count | 18px, 10.5px, 4px, -4px, 700; beside a 38px button 16 and 10px; beside a 36px one 15, 9.5, 3, -3px | probes `sidebar/badge-3` to `badge-120`; the steps from the board's small windows (Task 325) | `--well-bg` with `--foreground` text; in forced-colours mode a 1px edge |
 | `--signal-size`, `--signal-pill-width`, `--signal-pill-height`, `--signal-pill-font-size`, `--signal-pill-right`, `--signal-pill-weight` | The Calendar's dot; past a deadline the pill with "!" | 10px; 15, 14, 10px, -2px, 900; beside a 38px button 9; 13, 12, 9px; beside a 36px one 8; 12, 11, 9px, -1px | probes `sidebar/cal-1`, `cal-3`, `cal-over`; the steps as above (Task 325) | Colours `--urgency-*` |
 | `--mark-warn-bg`, `--mark-fail-bg` | The account's badge: no backup check in 7 days; offline or a failed backup | `#ffb02e`, `#ff4b2e` | probes `sidebar/acct-offline`, `acct-backup-failed`, `acct-backup-stale` (Task 325) | Drawing in ink |

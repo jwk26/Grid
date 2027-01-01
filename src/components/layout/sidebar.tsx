@@ -6,6 +6,7 @@ import { SidebarRail, type SidebarProps } from "@/components/layout/sidebar-rail
 import { useFavorites } from "@/hooks/use-favorites";
 import { useGlobalUrgency } from "@/hooks/use-global-urgency";
 import { useInbox } from "@/hooks/use-inbox";
+import { useSendProject } from "@/hooks/use-send-project";
 import {
   captureTriageRouteFocus,
   cancelWaitingTriageDeparture,
@@ -32,6 +33,7 @@ export function Sidebar(props: SidebarProps) {
   const sessionVariant = useSessionVariant();
   const { systemNodes, scratchCount } = useInbox();
   const { favorites, nodes } = useFavorites();
+  const sendProject = useSendProject();
   // Asked for the page as it is drawn, so no mark of the last one stays on it.
   const inView = pathname.match(/^\/grid\/([^/]+)$/)?.[1];
   const marks = useRailMarks(scratchCount, useGlobalUrgency());
@@ -66,6 +68,7 @@ export function Sidebar(props: SidebarProps) {
         idsAbove={new Set(inView === undefined || nodes === null ? [] : idsAbove(inView, nodes))}
         globalUrgency={marks.urgency}
         onNavigate={navigate}
+        onSend={sendProject}
         pageHrefs={{ inbox: hrefOf("inbox"), archive: hrefOf("archive_view") }}
         pathname={pathname}
         scratchCount={marks.ideas}

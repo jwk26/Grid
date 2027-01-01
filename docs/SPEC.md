@@ -1148,7 +1148,7 @@ five: none). A new account and the demo have none.
   (안내-104); a press opens the chooser beside it (user, 2026-12-25), 즐겨찾기에 추가할 프로젝트
   (사이드바-32) over the launcher's search field and [parent list](#launcher-modal--not-a-route-from-phase-61) with its keys. It lists the projects of
   every level that are no Favorites yet; one that is a Favorite is left out, and what is inside it is found by typing. The `›` shows only on a project that holds one that can be chosen. Here a full Grid dims nothing. A choice adds the project and
-  closes it; `Esc`, a press outside and a change of the page only close it, and the focus goes back to the slot.
+  closes it; `Esc`, a press outside and a change of the page only close it, and the focus goes back to the slot. When another tab fills its slot the open chooser hangs from the next one, and with none left it closes (Task 333).
 - By the menu it comes first, and the others move down one; with all places taken the lowest shown goes to the front of the drawer (user, 2027-01-01).
   By a dotted slot it fills the next free slot, as the last one shown.
 - **Writing** is an ordinary write ([Write feel](#write-feel) group 1): the new order shows at once, a
@@ -1720,7 +1720,7 @@ itself stays (user, 2026-12-24).
   an edit into its item. A project's window then says where that is (Fields, Where a
   project goes). The create toast is then the one of another Grid; an edit has no toast, since the
   window's closing says it, as it does with the card in view; a task that moved has its moved toast there too. Closed later, it gives the focus to a task window open there or
-  to the stop of the Grid in view, or on a page without either to the sidebar's `+`. Leaving the app altogether takes the window along and
+  to the stop of the Grid in view, or on a page without either to the sidebar's `+`; one that a Favorite opened gives it to the task window, else to that Favorite or what stands in its place on the rail (Phase 70). Leaving the app altogether takes the window along and
   asks nothing.
 - It closes, asking nothing, when the Grid it was opened on becomes unavailable while its
   item would still go there (ST30), or the item it edits does. A parent chosen in the
@@ -3797,7 +3797,9 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/grid/create-dialogs.tsx`, `src/stores/quick-capture-store.ts` *(Phase 61)* | The one host of the create window, mounted in `providers.tsx`: what is typed, where it goes, its questions and its answer; and the request a page makes to it (Task 291), an edit's too from Task 305 |
 | `src/components/item-window/`, `src/hooks/use-leave-window.ts`, `src/hooks/use-hold-focus.ts`, `src/lib/utils/deadline-question.ts` *(Phase 65)* | The create and edit window, its fields and rules; the ways out and the hold on the focus that it shares with the idea window; when a deadline later than the parent's is asked about |
 | `src/hooks/use-step-dates.ts`, `src/lib/step-queue.ts`, `src/lib/utils/step-place.ts`, `src/hooks/use-deadline-question.ts` *(Phase 68)* | The dates of a task's steps: what is typed, asked, sent and focused; the new order after a date, one queue for each task that outlives the window; the pure rule of a dated step's place; the task window's two questions about a later deadline (Task 316) |
-| `src/components/layout/favorites/` *(Phase 70)* | The Favorites on the rail: those that have a place, the dotted slots, the drawer with its button, how many places the window's height has (Task 327) |
+| `src/components/layout/favorites/` *(Phase 70)* | The Favorites on the rail: those that have a place, the dotted slots, the drawer with its button, how many places the window's height has (Task 327); the chooser of a dotted slot, and the project's menu on a Favorite and a row of the drawer (Task 333) |
+| `src/components/layout/rail-menu.tsx`, `src/lib/rail-stop.ts` *(Phase 70)* | The menu of an entry of the rail or a row of its drawer, and the focus once it has closed; the focus given back to a stop of the rail, or to what stands in its place (Task 333) |
+| `src/hooks/use-send-project.ts`, `src/stores/leaving-page-store.ts` *(Phase 70)* | Archive and Move to Trash of a project from beside its page, which gives way to the level above; the page that is being left so, which does not say that it is unavailable (Task 333) |
 | `src/hooks/use-arrival.ts` *(Phase 70)* | Whether the disc of the page in view comes with its motion, once for each arrival (Tasks 332 and 327) |
 | `src/hooks/use-favorites.ts`, `src/lib/utils/favorites.ts` *(Phase 70)* | The Favorites, live, and the one add, move and remove; the pure rules of which show, in what order, and where one goes (Task 323) |
 | `src/components/shared/deadline-windows.tsx`, `src/components/shared/date-picker-place.ts` *(Phase 68)* | The small windows of a date and of a time around any button, for the deadline row and for a step; where they open (Tasks 321, 316) |
@@ -3867,7 +3869,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-bit-detail.ts` | Bit detail popup state — reads `?bit` param, fetches Bit + Chunks |
 | `src/hooks/use-search.ts` | The launcher's reads, live: what the titles of the account hold for a text (`searchAll()`), and the recently edited items |
 | `src/hooks/use-launcher-page.ts` *(Phase 61)* | The page under the launcher: where its new items go, whether that Grid is full, Home included, and whether the routed Node can be opened |
-| `src/lib/launcher-open.ts` *(Phase 61)* | The one way into the launcher, for `Cmd+K` and the sidebar: nothing during a drag or over a blocking layer (`src/lib/dialog-layer.ts`), small layers closed first, and what had the focus remembered; the `+` menu, and from Phase 70 the drawer of the Favorites, closed before a toast opens something; an editor that saves late leaves the focus to that drawer |
+| `src/lib/launcher-open.ts` *(Phase 61)* | The one way into the launcher, for `Cmd+K` and the sidebar: nothing during a drag or over a blocking layer (`src/lib/dialog-layer.ts`), small layers closed first, and what had the focus remembered; the `+` menu, and from Phase 70 the drawer and the chooser of the Favorites, closed before a toast opens something; an editor that saves late leaves the focus to them |
 | `src/lib/open-window.ts` *(Phase 64)* | How a toast's 열기 or 보기 asks the open window that can hold text before it leads away: the idea window, and from Phase 65 the create and edit window |
 | `src/hooks/use-calendar-data.ts` | Calendar data — all items with deadlines, pool items, drill-down state |
 | `src/hooks/use-dnd.ts` | Current shared DnD plus combined triage placement/sequential writes. Proposed triage role: Mouse/Touch sensors, drag snapshot, release-time drop intent, and feedback coordination only; general Grid/Calendar behavior stays separate |

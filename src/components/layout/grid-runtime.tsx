@@ -20,7 +20,7 @@ import { MOVE_COPY } from "@/lib/copy/move";
 import { pickCopy } from "@/lib/copy/resource";
 import { dragAnnouncements } from "@/lib/drag-announcements";
 import { gridCollisionDetection, isGridDropData } from "@/lib/grid-dnd";
-import { isFocusFree, returnFocus } from "@/lib/grid-stop";
+import { forgetGridEntry, isFocusFree, returnFocus } from "@/lib/grid-stop";
 import { cn } from "@/lib/utils";
 import { dropAnswer } from "@/lib/utils/drop-answer";
 import { createTargetFor } from "@/lib/utils/create-target";
@@ -168,6 +168,15 @@ export function GridRuntime({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (leavingId !== null && nodeId !== leavingId) leavePage(null);
   }, [nodeId, leavingId]);
+  // A page that is no Grid came first.
+  useEffect(
+    () => () => {
+      if (useLeavingPageStore.getState().nodeId === null) return;
+      leavePage(null);
+      forgetGridEntry();
+    },
+    [],
+  );
 
   // Leaving the Grid layout (Trash, Calendar) must not keep a Grid page's offset.
   useEffect(() => resetToastAnchor, [resetToastAnchor]);

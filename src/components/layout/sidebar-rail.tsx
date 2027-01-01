@@ -5,6 +5,7 @@ import type { MouseEvent, ReactNode } from "react";
 import { AccountButton } from "@/components/layout/account-button";
 import { LIGHT_ONLY } from "@/components/layout/app-theme-provider";
 import { ColorThemeToggle } from "@/components/layout/color-theme-toggle";
+import type { SendProject } from "@/components/layout/favorites/favorite-menu";
 import { FavoritesPart } from "@/components/layout/favorites/favorites-part";
 import { useFavoritePlaces } from "@/components/layout/favorites/use-favorite-places";
 import { HomeButton } from "@/components/layout/home-button";
@@ -57,6 +58,7 @@ export function SidebarRail({
   homeRevealHandlers,
   idsAbove,
   onNavigate,
+  onSend,
   pageHrefs,
   pathname,
   scratchCount,
@@ -70,6 +72,7 @@ export function SidebarRail({
   /** The projects above the one in view. */
   idsAbove: ReadonlySet<string>;
   onNavigate: (href: string) => void;
+  onSend: SendProject;
   /** `null` until the account's Nodes are read. */
   pageHrefs: { inbox: string | null; archive: string | null };
   pathname: string;
@@ -166,7 +169,7 @@ export function SidebarRail({
               sidebarKey="archive"
             />
             <div aria-hidden="true" data-short="" data-slot="sidebar-line" />
-            <FavoritesPart favorites={favorites} idsAbove={idsAbove} onNavigate={onNavigate} pathname={pathname} places={places} />
+            <FavoritesPart favorites={favorites} idsAbove={idsAbove} onNavigate={onNavigate} onSend={onSend} pathname={pathname} places={places} />
           </div>
           <div data-sidebar-zone="c">
             <SidebarEntry

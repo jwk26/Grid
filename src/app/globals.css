@@ -228,6 +228,12 @@
   --drawer-icon-size: 30px;
   --drawer-icon-gap: 12px;
   --drawer-max-height: calc(6.5 * (var(--drawer-row-height) + var(--drawer-row-gap)) + var(--menu-padding)); /* the seventh row is cut, so that more shows */
+  /* The chooser beside a dotted slot (Task 333), from the proposal b6-slot, B. */
+  --chooser-width: 320px;
+  --chooser-padding: 12px;
+  --chooser-gap: 8px;
+  --chooser-list-height: 262px;
+  --chooser-list-bleed: 8px; /* the list's rows reach further out than the field */
   /* The marks at an entry's corner (Task 325): the count, the dot, the "!" pill; their steps follow the button's. */
   --mark-ring: 2px;
   --mark-line: 1.2px;

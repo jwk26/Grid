@@ -4092,6 +4092,37 @@
     outline-offset: calc(-1 * var(--focus-ring-width));
   }
 
+  /* ── The chooser beside a dotted slot (Task 333): the parent field and list, without a box around the list ── */
+  [data-slot="sidebar-chooser"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--chooser-gap);
+    max-height: var(--radix-popover-content-available-height);
+    padding: var(--chooser-padding) var(--chooser-padding) calc(var(--chooser-padding) - var(--chooser-list-bleed));
+  }
+
+  [data-slot="sidebar-chooser-title"] {
+    flex: none;
+    font-size: var(--menu-head-size);
+    line-height: var(--menu-head-leading);
+    font-weight: var(--menu-head-weight);
+    color: hsl(var(--muted-foreground));
+  }
+
+  [data-slot="sidebar-chooser"] > [data-slot="parent-picker"] {
+    min-height: 0;
+  }
+
+  [data-slot="sidebar-chooser"] [data-slot="parent-search"] {
+    flex: none;
+  }
+
+  [data-slot="sidebar-chooser"] [data-slot="parent-box"] {
+    max-height: var(--chooser-list-height);
+    margin-inline: calc(-1 * var(--chooser-list-bleed));
+    border: 0;
+  }
+
   /* ── The marks at an entry's corner (Task 325) ── */
   [data-part="count"] {
     position: absolute;

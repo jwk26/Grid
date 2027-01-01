@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SidebarRail } from "@/components/layout/sidebar-rail";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { isDialogLayerOpen, isLayerDrawn } from "@/lib/dialog-layer";
+import { enterGrid, forgetGridEntry } from "@/lib/grid-stop";
 import { closeRailLayers, openLauncher, passLauncherOpener } from "@/lib/launcher-open";
 import { useLocaleStore } from "@/stores/locale-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
@@ -12,13 +13,29 @@ import type { Node } from "@/types";
 // The Favorites on the real rail, with the real balloon and popover (Phase 70, Task 327).
 
 vi.mock("@/components/layout/account-button", () => ({ AccountButton: () => null }));
+/** What the account holds, for the chooser, and the writes that the rail sent. */
+const world = vi.hoisted(() => ({ nodes: [] as unknown[], tell: null as (() => void) | null, setFavorite: vi.fn() }));
+vi.mock("@/lib/db/datastore", () => {
+  const store = { getAllActiveNodes: async () => world.nodes, getAllActiveBits: async () => [], setFavorite: world.setFavorite };
+  return {
+    getDataStore: async () => store,
+    liveRead: (read: (from: object) => Promise<unknown>) => ({
+      subscribe: ({ next }: { next: (rows: unknown) => void }) => {
+        world.tell = () => void read(store).then(next);
+        world.tell();
+        return { unsubscribe: () => (world.tell = null) };
+      },
+    }),
+  };
+});
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 Element.prototype.scrollIntoView ??= () => undefined;
 
-const node = (id: string, more: Partial<Node> = {}): Node => ({ ...baseEntities.node, id, title: `P ${id}`, icon: "Star", parentId: null, deletedAt: null, archivedAt: null, ...more });
-const some = (count: number) => Array.from({ length: count }, (_, index) => node(`f${index}`));
+const node = (id: string, more: Partial<Node> = {}): Node => ({ ...baseEntities.node, id, title: `P ${id}`, icon: "Star", parentId: null, deletedAt: null, archivedAt: null, favoriteOrder: null, ...more });
+const some = (count: number) => Array.from({ length: count }, (_, index) => node(`f${index}`, { favoriteOrder: index }));
 
 const onNavigate = vi.fn();
+const onSend = vi.fn();
 type Shown = { favorites: readonly Node[] | null; pathname?: string; above?: string[] };
 const Rail = ({ favorites, pathname = "/", above = [] }: Shown) => (
   <SidebarRail
@@ -26,6 +43,7 @@ const Rail = ({ favorites, pathname = "/", above = [] }: Shown) => (
     globalUrgency={null}
     idsAbove={new Set(above)}
     onNavigate={onNavigate}
+    onSend={onSend}
     pageHrefs={{ inbox: "/grid/inbox", archive: "/grid/archive" }}
     pathname={pathname}
     scratchCount={0}
@@ -52,9 +70,13 @@ const stopsIn = (all: HTMLElement[]) => all.filter((entry) => entry.tabIndex ===
 beforeEach(() => {
   vi.stubGlobal("innerHeight", 960);
   useLocaleStore.setState({ language: "ko" });
-  useQuickCaptureStore.setState({ activeOverlay: null });
+  useQuickCaptureStore.setState({ activeOverlay: null, createDialog: null });
+  world.nodes = [];
+  world.setFavorite.mockResolvedValue(undefined);
 });
-afterEach(() => {
+afterEach(async () => {
+  // The end of a pressed menu key, until which the browser's own menu is refused.
+  await new Promise((done) => setTimeout(done));
   cleanup();
   vi.clearAllMocks();
 });
@@ -153,13 +175,6 @@ describe("a Favorite", () => {
     expect(onNavigate.mock.calls).toEqual([["/grid/f1"]]);
   });
 
-  it("opens no menu yet, the browser's neither", () => {
-    render(<Rail favorites={some(6)} />);
-    expect(fireEvent.contextMenu(entries("favorite")[0])).toBe(false);
-    openDrawer();
-    expect(fireEvent.contextMenu(rows()[0])).toBe(false);
-    expect(screen.queryByRole("menu")).toBeNull();
-  });
 });
 
 describe("the drawer", () => {
@@ -187,7 +202,7 @@ describe("the drawer", () => {
   it("goes to a row's Grid once it is closed, with the focus on its button by then", async () => {
     render(<Rail favorites={some(7)} />);
     openDrawer();
-    onNavigate.mockImplementation(() => expect(entries("drawer")[0]).toHaveFocus());
+    onNavigate.mockImplementationOnce(() => expect(entries("drawer")[0]).toHaveFocus());
     fireEvent.click(rows()[1]);
     expect(onNavigate.mock.calls).toEqual([["/grid/f6"]]);
     await waitFor(() => expect(drawer()).toBeNull());
@@ -306,6 +321,17 @@ describe("the drawer", () => {
     expect(entries("favorite")[4]).toHaveFocus();
   });
 
+  it("leaves the focus to a Grid on its way when its last row goes", async () => {
+    const { rerender } = render(<Rail favorites={some(6)} />);
+    openDrawer();
+    await waitFor(() => expect(rows()[0]).toHaveFocus());
+    enterGrid("f5", null);
+    rerender(<Rail favorites={some(5)} />);
+    await tick();
+    expect(document.body).toHaveFocus();
+    forgetGridEntry();
+  });
+
   it("leaves the focus alone when its last row goes with the page, or while a field has it", async () => {
     const { rerender } = render(<Rail favorites={some(6)} />);
     openDrawer();
@@ -342,5 +368,319 @@ describe("the focus on a Favorite that goes", () => {
     act(() => entries("favorite")[4].focus());
     setHeight(640);
     expect(entries("drawer")[0]).toHaveFocus();
+  });
+});
+
+const tick = (ms = 20) => act(() => new Promise((done) => setTimeout(done, ms)));
+const menu = () => screen.queryByRole("menu");
+const menuRows = () => within(menu()!).getAllByRole("menuitem").map((row) => row.textContent);
+const rightClick = (entry: HTMLElement) => {
+  fireEvent.pointerDown(entry, { button: 2, pointerType: "mouse" });
+  fireEvent.contextMenu(entry);
+};
+const byKey = (entry: HTMLElement) => {
+  act(() => entry.focus());
+  fireEvent.keyDown(entry, { key: "F10", shiftKey: true });
+  fireEvent.keyUp(window);
+};
+const choose = async (name: string) => {
+  fireEvent.click(within(menu()!).getByRole("menuitem", { name: new RegExp(`^${name}`) }));
+  await tick();
+};
+const edited = () => useQuickCaptureStore.getState().createDialog as { edit?: Node; railStop?: string } | null;
+
+describe("a Favorite's menu", () => {
+  it.each([
+    ["ko", ["열기↵", "수정", "즐겨찾기에서 제거", "아카이브로 이동", "휴지통으로 이동"]],
+    ["en", ["Open↵", "Edit", "Remove from favorites", "Move to Archive", "Move to Trash"]],
+  ] as const)("has the project's rows without the key of Trash, on the rail and in the drawer: %s", async (language, expected) => {
+    useLocaleStore.setState({ language });
+    render(<Rail favorites={some(7)} />);
+    rightClick(entries("favorite")[0]);
+    expect(menuRows()).toEqual(expected);
+    fireEvent.keyDown(menu()!, { key: "Escape" });
+    await tick();
+    expect(entries("favorite")[0]).toHaveFocus();
+    openDrawer();
+    await waitFor(() => expect(rows()[0]).toHaveFocus());
+    for (const open of [rightClick, byKey]) {
+      open(rows()[1]);
+      expect(menuRows()).toEqual(expected);
+      expect(rows()[1]).toHaveAttribute("data-hot");
+      fireEvent.keyDown(menu()!, { key: "Escape" });
+      // Held, it closes nothing more.
+      fireEvent.keyDown(document.activeElement!, { key: "Escape", repeat: true });
+      fireEvent.keyUp(window, { key: "Escape" });
+      await tick();
+      expect(menu()).toBeNull();
+      expect(drawer()).not.toBeNull();
+      expect(rows()[1]).toHaveFocus();
+    }
+  });
+
+  it("does not open by key under another layer", () => {
+    render(<><Rail favorites={some(7)} /><div role="dialog" /></>);
+    byKey(entries("favorite")[0]);
+    expect(menu()).toBeNull();
+  });
+
+  it("is the one way to send it: Delete and Backspace do nothing", () => {
+    render(<Rail favorites={some(7)} />);
+    openDrawer();
+    for (const entry of [entries("favorite")[0], rows()[0]]) for (const key of ["Delete", "Backspace"]) fireEvent.keyDown(entry, { key });
+    expect([onSend, world.setFavorite, onNavigate].map((one) => one.mock.calls)).toEqual([[], [], []]);
+  });
+
+  it("opens, and edits with itself to come back to", async () => {
+    render(<Rail favorites={some(7)} />);
+    rightClick(entries("favorite")[1]);
+    await choose("열기");
+    expect(onNavigate.mock.calls).toEqual([["/grid/f1"]]);
+    byKey(entries("favorite")[1]);
+    await choose("수정");
+    expect(edited()).toMatchObject({ edit: { kind: "node", id: "f1" }, railStop: "favorite:f1" });
+  });
+
+  it("opens and edits from a row once the drawer is closed, whose button is come back to", async () => {
+    render(<Rail favorites={some(7)} />);
+    openDrawer();
+    rightClick(rows()[1]);
+    await choose("열기");
+    expect(onNavigate.mock.calls).toEqual([["/grid/f6"]]);
+    expect(drawer()).toBeNull();
+    openDrawer();
+    rightClick(rows()[0]);
+    await choose("수정");
+    expect(edited()).toMatchObject({ edit: { id: "f5" }, railStop: "drawer" });
+    expect(drawer()).toBeNull();
+  });
+
+  it("removes it once the menu has closed, and what stands in its place has the focus", async () => {
+    const all = some(7);
+    let draw: (favorites: Node[]) => void = () => {};
+    world.setFavorite.mockImplementation(async (id: string) => draw(all.filter((one) => one.id !== id)));
+    const view = render(<Rail favorites={all} />);
+    draw = (favorites) => act(() => view.rerender(<Rail favorites={favorites} />));
+    rightClick(entries("favorite")[1]);
+    await choose("즐겨찾기에서 제거");
+    expect(world.setFavorite.mock.calls).toEqual([["f1", null]]);
+    expect(entries("favorite")[1]).toHaveAttribute("aria-label", "P f2");
+    expect(entries("favorite")[1]).toHaveFocus();
+    draw(all);
+    openDrawer();
+    await waitFor(() => expect(rows()[0]).toHaveFocus());
+    byKey(rows()[0]);
+    await choose("즐겨찾기에서 제거");
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]).toHaveFocus();
+  });
+
+  it.each([
+    ["아카이브로 이동", "archive"],
+    ["휴지통으로 이동", "trash"],
+  ])("%s says whether its page is on screen, or one under it", async (row, action) => {
+    const { rerender } = render(<Rail above={["f0", "f6"]} favorites={some(7)} pathname="/grid/f1" />);
+    for (const at of [0, 1, 2]) {
+      rightClick(entries("favorite")[at]);
+      await choose(row);
+    }
+    expect(onSend.mock.calls.map(([sent, { id }, isOnScreen]) => [sent, id, isOnScreen])).toEqual([[action, "f0", true], [action, "f1", true], [action, "f2", false]]);
+    // The drawer stays for a page that stays, and goes with one that is left.
+    openDrawer();
+    rightClick(rows()[0]);
+    await choose(row);
+    expect(drawer()).not.toBeNull();
+    rightClick(rows()[1]);
+    await choose(row);
+    expect(drawer()).toBeNull();
+    expect(onSend.mock.calls.slice(3).map(([, { id }, isOnScreen]) => [id, isOnScreen])).toEqual([["f5", false], ["f6", true]]);
+    rerender(<Rail favorites={some(7)} />);
+  });
+
+  it.each(["pointer", "key"])("goes with a Favorite that goes under it, and the next has the focus: %s", async (way) => {
+    const all = some(7);
+    const { rerender } = render(<><Rail favorites={all} /><button data-grid-stop="x" tabIndex={0} type="button" /></>);
+    const without = (...ids: string[]) => rerender(<><Rail favorites={all.filter(({ id }) => !ids.includes(id))} /><button data-grid-stop="x" tabIndex={0} type="button" /></>);
+    (way === "key" ? byKey : rightClick)(entries("favorite")[1]);
+    expect(menu()).not.toBeNull();
+    without("f1");
+    await tick();
+    expect(menu()).toBeNull();
+    expect(entries("favorite")[1]).toHaveFocus();
+    without();
+    openDrawer();
+    await waitFor(() => expect(rows()[0]).toHaveFocus());
+    (way === "key" ? byKey : rightClick)(rows()[0]);
+    without("f5");
+    await tick();
+    expect(rows()[0]).toHaveFocus();
+    (way === "key" ? byKey : rightClick)(rows()[0]);
+    without("f5", "f6");
+    await tick();
+    expect(drawer()).toBeNull();
+    expect(entries("favorite")[4]).toHaveFocus();
+  });
+
+  it("follows a project changed in another tab while it is open", async () => {
+    const { rerender } = render(<Rail favorites={some(2)} />);
+    rightClick(entries("favorite")[0]);
+    rerender(<Rail favorites={[node("f0", { title: "새 이름", favoriteOrder: 0 }), node("f1", { favoriteOrder: 1 })]} />);
+    await choose("수정");
+    expect(edited()?.edit).toMatchObject({ id: "f0", title: "새 이름" });
+  });
+
+  it("closes with the page, the drawer under it too, and before the launcher", async () => {
+    const { rerender } = render(<Rail favorites={some(7)} />);
+    openDrawer();
+    rightClick(rows()[0]);
+    rerender(<Rail favorites={some(7)} pathname="/trash" />);
+    await waitFor(() => expect([menu(), drawer()]).toEqual([null, null]));
+    openDrawer();
+    rightClick(rows()[0]);
+    act(() => openLauncher());
+    await waitFor(() => expect(useQuickCaptureStore.getState().activeOverlay).toBe("launcher"));
+    expect([menu(), drawer()]).toEqual([null, null]);
+  });
+});
+
+describe("the chooser of a dotted slot", () => {
+  const field = () => screen.getByRole<HTMLInputElement>("combobox");
+  const options = () => screen.queryAllByRole("option").map((row) => row.querySelector('[data-slot="row-name"]')?.textContent);
+  const openChooser = async (at = 0) => {
+    act(() => entries("slot")[at].focus());
+    fireEvent.click(entries("slot")[at]);
+    await tick();
+  };
+  beforeEach(() => {
+    world.nodes = [node("camp", { title: "캠핑", x: 1 }), node("gear", { title: "장비", parentId: "camp", level: 1 }), node("read", { title: "읽기", x: 2 }), ...some(1)];
+  });
+
+  it.each([
+    ["ko", "즐겨찾기에 추가할 프로젝트", "프로젝트 검색"],
+    ["en", "Project to add to favorites", "Search projects"],
+  ] as const)("opens by a press on it, named, with the focus in its field, and closes by a second: %s", async (language, name, search) => {
+    useLocaleStore.setState({ language });
+    render(<Rail favorites={some(1)} />);
+    await openChooser();
+    expect(drawer()).toHaveAccessibleName(name);
+    expect(field()).toHaveAccessibleName(search);
+    expect(field()).toHaveFocus();
+    expect(entries("slot").map((slot) => slot.getAttribute("aria-expanded"))).toEqual(["true", "false"]);
+    fireEvent.pointerDown(entries("slot")[0]);
+    fireEvent.click(entries("slot")[0]);
+    await tick();
+    expect(drawer()).toBeNull();
+    expect(entries("slot")[0]).toHaveFocus();
+  });
+
+  it("lists what is no Favorite, and finds one inside another by typing", async () => {
+    render(<Rail favorites={some(1)} />);
+    await openChooser();
+    expect(new Set(options())).toEqual(new Set(["캠핑", "장비", "읽기"]));
+    fireEvent.change(field(), { target: { value: "장비" } });
+    expect(options()).toEqual(["장비"]);
+  });
+
+  it.each([
+    [[], "아직 프로젝트가 없어요"],
+    [[0], "모든 프로젝트가 즐겨찾기에 있어요"],
+  ])("says that there is nothing to choose: %j", async (favorites, sentence) => {
+    world.nodes = some(favorites.length);
+    render(<Rail favorites={some(favorites.length)} />);
+    await openChooser();
+    expect(screen.getByRole("status")).toHaveTextContent(sentence);
+    fireEvent.change(field(), { target: { value: "x" } });
+    expect(screen.getByRole("status")).toHaveTextContent(sentence);
+  });
+
+  it.each([
+    // The Favorites there are, the slot pressed, and what has the focus then.
+    [0, 0, "favorite", 0],
+    [3, 0, "favorite", 3],
+    [4, 0, "favorite", 4],
+    [0, 1, "slot", 0],
+  ])("adds at the last place shown: %i Favorites, slot %i", async (count, at, key, index) => {
+    const { rerender } = render(<Rail favorites={some(count)} />);
+    await openChooser(at);
+    fireEvent.change(field(), { target: { value: "캠핑" } });
+    fireEvent.keyDown(field(), { key: "Enter" });
+    await tick();
+    expect(world.setFavorite.mock.calls).toEqual([["camp", { lastOf: 5 }]]);
+    expect(drawer()).toBeNull();
+    rerender(<Rail favorites={[...some(count), node("camp", { favoriteOrder: count })]} />);
+    expect(entries(key)[index]).toHaveFocus();
+    // Refused, its place is a slot again.
+    rerender(<Rail favorites={some(count)} />);
+    expect(entries("slot")[at]).toHaveFocus();
+  });
+
+  it("asks for the last of four places in a low window", async () => {
+    vi.stubGlobal("innerHeight", 640);
+    render(<Rail favorites={some(1)} />);
+    await openChooser();
+    fireEvent.click(screen.getAllByRole("option")[0]);
+    await tick();
+    expect(world.setFavorite.mock.calls[0][1]).toEqual({ lastOf: 4 });
+  });
+
+  it("hangs from the next slot once another tab fills its own, and goes with the last one", async () => {
+    const { rerender } = render(<Rail favorites={some(3)} />);
+    await openChooser();
+    fireEvent.change(field(), { target: { value: "캠" } });
+    rerender(<Rail favorites={some(4)} />);
+    expect(entries("slot")).toHaveLength(1);
+    expect(entries("slot")[0]).toHaveAttribute("aria-expanded", "true");
+    expect(field()).toHaveValue("캠");
+    expect(field()).toHaveFocus();
+    rerender(<Rail favorites={some(5)} />);
+    await tick();
+    expect(drawer()).toBeNull();
+    expect(entries("favorite").some((entry) => entry === document.activeElement)).toBe(true);
+    rerender(<Rail favorites={some(3)} />);
+    expect(drawer()).toBeNull();
+  });
+
+  it("ends an open syllable with Esc, and closes with the next", async () => {
+    render(<Rail favorites={some(1)} />);
+    await openChooser();
+    fireEvent.keyDown(field(), { key: "Escape", isComposing: true });
+    await tick();
+    expect(drawer()).not.toBeNull();
+    fireEvent.keyDown(field(), { key: "Escape" });
+    await tick();
+    expect(drawer()).toBeNull();
+    expect(entries("slot")[0]).toHaveFocus();
+  });
+
+  it("does not choose with the Enter that ends a syllable, nor twice with a held one", async () => {
+    render(<Rail favorites={some(1)} />);
+    await openChooser();
+    fireEvent.keyDown(field(), { key: "Enter", isComposing: true });
+    fireEvent.keyDown(field(), { key: "Enter", repeat: true });
+    expect(world.setFavorite).not.toHaveBeenCalled();
+  });
+
+  it("is a small layer: a press outside, the page, a late save and the launcher", async () => {
+    const { rerender } = render(<Rail favorites={some(1)} />);
+    await openChooser();
+    expect(isDialogLayerOpen()).toBe(true);
+    expect(passLauncherOpener(document.body)).toBe(true);
+    // Away from the click of an earlier test, whose second press is swallowed.
+    fireEvent.pointerDown(document.body, { clientX: 400 });
+    fireEvent.click(document.body);
+    await tick();
+    expect(drawer()).toBeNull();
+    await openChooser();
+    await act(() => closeRailLayers());
+    expect(drawer()).toBeNull();
+    await openChooser();
+    rerender(<Rail favorites={some(1)} pathname="/trash" />);
+    await tick();
+    expect(drawer()).toBeNull();
+    await openChooser();
+    act(() => openLauncher());
+    await waitFor(() => expect(useQuickCaptureStore.getState().activeOverlay).toBe("launcher"));
+    expect(drawer()).toBeNull();
+    expect(useQuickCaptureStore.getState().launcher.opener).toBe(entries("slot")[0]);
   });
 });

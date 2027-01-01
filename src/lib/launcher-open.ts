@@ -26,13 +26,13 @@ export function openLauncher(): void {
   });
 }
 
-/** The open drawer of the Favorites, which holds the focus as a window does, though it is only a popover. */
-const openDrawer = (): Element | null =>
-  document.querySelector('[data-slot="popover-content"][data-state="open"]:has([data-slot="sidebar-drawer"])');
+/** The open drawer or chooser of the Favorites, which holds the focus as a window does, though it is only a popover. */
+const openPopover = (): Element | null =>
+  document.querySelector('[data-slot="popover-content"][data-state="open"]:has([data-slot="sidebar-drawer"], [data-slot="sidebar-chooser"])');
 
-/** Before a toast over the open `+` menu or drawer opens something: that layer, which holds the focus, goes first. */
+/** Before a toast over the open `+` menu, drawer or chooser opens something: that layer, which holds the focus, goes first. */
 export async function closeRailLayers(): Promise<void> {
-  if (useQuickCaptureStore.getState().activeOverlay !== "entry" && openDrawer() === null) return;
+  if (useQuickCaptureStore.getState().activeOverlay !== "entry" && openPopover() === null) return;
   await new Promise((done) => afterSmallLayersClose(done));
   // Asked for, and not drawn yet.
   const { activeOverlay, closeAll } = useQuickCaptureStore.getState();
@@ -46,13 +46,13 @@ const keepsItsPlace = (opener: Element | null, replaced: Element | null): boolea
 /**
  * For a part that would take the focus as it changes while the launcher, the idea window or the create window is open (an editor
  * that saved and closed): that window keeps the focus, and gives it to that part when it closes if what had it is gone.
- * The drawer of the Favorites keeps it too, and closed gives it to its own button.
+ * The drawer and the chooser of the Favorites keep it too, and closed give it to their own button.
  * `replaced`: a part whose own elements no longer hold it, though they are there. False with neither.
  * The editor asks before it takes the focus, since losing it again would send a
  * refused text once more.
  */
 export function passLauncherOpener(element: Element | null, replaced: Element | null = null): boolean {
-  if (openDrawer()?.contains(document.activeElement)) return true;
+  if (openPopover()?.contains(document.activeElement)) return true;
   const { activeOverlay, launcher, idea, createDialog, createOpener } = useQuickCaptureStore.getState();
   if (activeOverlay === null && createDialog !== null) {
     if (element !== null && !keepsItsPlace(createOpener, replaced)) useQuickCaptureStore.setState({ createOpener: element });

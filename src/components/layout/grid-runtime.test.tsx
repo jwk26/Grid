@@ -8,6 +8,7 @@ import { ENTER_SEQUENCE, pressEnter } from "@/lib/locale/ime-test-utils";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
 import { redraw, useRedraw } from "@/hooks/redraw-test-utils";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
+import { enterGrid, isGridEntryWanted } from "@/lib/grid-stop";
 import { leavePage } from "@/stores/leaving-page-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 import type { ItemWindowProps } from "@/components/item-window/item-window";
@@ -1977,6 +1978,18 @@ describe("GridRuntime", () => {
       draw();
       at("n1", sent);
       draw();
+      expect(screen.getByTestId(screenId)).toBeInTheDocument();
+    });
+
+    it("forgets the page that is being left when another kind of page comes first", () => {
+      useParamsMock.mockReturnValue({ nodeId: "n1" });
+      useNodeMock.mockReturnValue(createNode({ id: "n1", level: 0, deletedAt: 5 }));
+      const { unmount } = renderRuntime();
+      act(() => leavePage("n1"));
+      enterGrid("n1", null);
+      unmount();
+      expect(isGridEntryWanted()).toBe(false);
+      renderRuntime();
       expect(screen.getByTestId(screenId)).toBeInTheDocument();
     });
 

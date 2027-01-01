@@ -58,6 +58,7 @@ function Rail({ variant, dot, pathname, ...more }: Specimen) {
       globalUrgency={null}
       idsAbove={new Set(["p2"])}
       onNavigate={nothing}
+      onSend={nothing}
       pageHrefs={{ inbox: "/grid/inbox", archive: "/grid/archive" }}
       pathname={pathname}
       scratchCount={0}
