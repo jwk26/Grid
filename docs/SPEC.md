@@ -3343,9 +3343,9 @@ opens this dialog in one step, and this dialog goes back to it the same way, wit
   review G1).
 - **One step back at a time** (user, 2027-01-01). `Esc`, `Close` and `Cancel` leave one step: the restore's confirmation for the list, the list for
   this dialog, this dialog for the account's window, and the deletion's confirmation for the account's window too. The button that led to
-  the step that was left has the focus. A held `Esc` goes back once; while a deletion is on its way it does nothing. `Esc` on the account's window
+  the step that was left has the focus. Both confirmations start on `Cancel`. A held `Esc` or a double click goes back once; while a deletion is on its way it does nothing. `Esc` on the account's window
   and its `×` close it, and the focus goes to the account's entry, unless something else has it. A dialog that came back after a restore goes back to the account's window too.
-  A window that fades out keeps the step that it showed.
+  A window that fades out keeps the step that it showed, and its buttons do nothing.
 - **When the page changes** under the account's window or this dialog, it closes and starts at its first step the next time. While a
   deletion is on its way the account's window stays, and a restore brings this dialog back with its reason, once, on whatever page is then
   in view. (A deletion that fails after a change between the Grid, the Calendar and Trash still loses its line: each has a rail of its own.)

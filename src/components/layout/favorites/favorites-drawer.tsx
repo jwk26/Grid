@@ -134,7 +134,6 @@ export function FavoritesDrawer({
   onUse,
   ...rows
 }: Omit<RowsProps, "onChoose" | "onEdit"> & {
-  /** What the button says; one more while a card is held over the Favorites. */
   isBright: boolean;
   /** There is no drawer yet: it shows where the last Favorite would go. */
   isComing: boolean;

@@ -1,7 +1,7 @@
 "use client";
 
 import { CloudUpload } from "lucide-react";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -152,6 +152,8 @@ export function BackupDialog({ open, onOpenChange, onBack, onCloseAutoFocus, bac
   }, [step]);
 
   function goBack(click?: MouseEvent) {
+    // One that fades out has gone back already.
+    if (!open) return;
     // Under the button lies one of the step before, or of the account window.
     if (click && click.detail > 0) swallowSecondPress(click);
     if (step.name === "main") {
@@ -180,8 +182,8 @@ export function BackupDialog({ open, onOpenChange, onBack, onCloseAutoFocus, bac
         onCloseAutoFocus={onCloseAutoFocus}
         onEscapeKeyDown={(event) => {
           event.preventDefault();
-          // A held key would go through every step, and one that fades out has gone back already.
-          if (!event.repeat && open) goBack();
+          // A held key would go through every step.
+          if (!event.repeat) goBack();
         }}
         // A held key would press its opener again, and `Restore` once a backup is chosen.
         onKeyDown={dropKeyRepeats}
@@ -265,7 +267,11 @@ export function BackupDialog({ open, onOpenChange, onBack, onCloseAutoFocus, bac
               backup={backup}
               view={view}
               onBack={goBack}
-              onChoose={(entry) => setView({ name: "confirm", entry })}
+              onChoose={(entry, click) => {
+                // Under some rows lies the button that restores.
+                if (click.detail > 0) swallowSecondPress(click);
+                setView({ name: "confirm", entry });
+              }}
               onRestore={(entry) => {
                 // A window that fades out still has its buttons.
                 if (!open) return;
@@ -291,13 +297,14 @@ function RestoreView({
   backup: UseBackup;
   view: View;
   onBack: (click: MouseEvent) => void;
-  onChoose: (entry: BackupEntry) => void;
+  onChoose: (entry: BackupEntry, click: MouseEvent) => void;
   onRestore: (entry: BackupEntry) => void;
 }) {
   const backups = backup.dialog.backups;
   if (view.name === "confirm") {
     return (
-      <>
+      // A key of its own: the list's Cancel would stay in its place, and take no focus.
+      <Fragment key="confirm">
         <AlertDialogHeader>
           <AlertDialogTitle>{BACKUP_COPY.restore.listTitle}</AlertDialogTitle>
         </AlertDialogHeader>
@@ -305,14 +312,15 @@ function RestoreView({
           {BACKUP_COPY.restore.confirm(entryDate(view.entry))}
         </p>
         <div className="flex items-center justify-end gap-2 border-t pt-4">
-          <Button type="button" variant="normal" onClick={onBack}>
+          {/* The safe answer has the focus, as in the deletion's question: going back gives it to the row, so quick Enters would restore. */}
+          <Button autoFocus type="button" variant="normal" onClick={onBack}>
             {BACKUP_COPY.restore.cancel}
           </Button>
-          <Button autoFocus type="button" variant="default" onClick={() => onRestore(view.entry)}>
+          <Button type="button" variant="default" onClick={() => onRestore(view.entry)}>
             {BACKUP_COPY.restore.confirmAction}
           </Button>
         </div>
-      </>
+      </Fragment>
     );
   }
   return (
@@ -349,7 +357,7 @@ function RestoreView({
                 disabled={entry.etag === null}
                 type="button"
                 variant="normal"
-                onClick={() => onChoose(entry)}
+                onClick={(event) => onChoose(entry, event)}
               >
                 {entryLabel(entry)}
               </Button>

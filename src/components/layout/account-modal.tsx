@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { dropKeyRepeats } from "@/components/ui/menu-part";
 import { useHeldWhileClosing } from "@/hooks/use-held-while-closing";
+import { useOpening } from "@/hooks/use-opening";
 import { useClosesWithPage } from "@/hooks/use-rail-focus";
 import { getSessionController, type SessionController } from "@/lib/auth/session";
 import { ACCOUNT_BUTTON_LABEL, ACCOUNT_MODAL, BACKUP_BUTTON_LABEL, toastCopy } from "@/lib/copy/feedback";
@@ -56,6 +57,8 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, isBackFrom
   const [failed, setFailed] = useState(false);
   const [startFailed, setStartFailed] = useState(false);
 
+  const openingNow = useOpening(open);
+
   const detail = controller.getAccountDetail();
   const shownStep = useHeldWhileClosing(open, step);
   const hasFailed = useHeldWhileClosing(open, failed);
@@ -91,6 +94,11 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, isBackFrom
     onOpenChange(next);
   }
 
+  /** A window that fades out still has its buttons: they do nothing then. */
+  const whileOpen = (act: () => void) => () => {
+    if (open) act();
+  };
+
   function goBack() {
     setFailed(false);
     setStep("account");
@@ -110,12 +118,11 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, isBackFrom
   // The page leaves for the provider; only a request that could not start comes back here.
   async function signIn(provider: "github" | "google") {
     setStartFailed(false);
-    if ((await controller.signInWithOAuth(provider)) === "failed") setStartFailed(true);
+    const isStillShown = openingNow();
+    if ((await controller.signInWithOAuth(provider)) === "failed" && isStillShown()) setStartFailed(true);
   }
 
   async function requestDeletion() {
-    // A window that fades out still has its buttons.
-    if (!open) return;
     setPending(true);
     setFailed(false);
     const result = await controller.requestAccountDeletion();
@@ -180,7 +187,7 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, isBackFrom
                 >
                   {ACCOUNT_MODAL.confirm.cancel}
                 </AlertDialogCancel>
-                <Button disabled={pending} type="button" variant="danger" onClick={() => void requestDeletion()}>
+                <Button disabled={pending} type="button" variant="danger" onClick={whileOpen(() => void requestDeletion())}>
                   {ACCOUNT_MODAL.confirm.delete}
                 </Button>
               </AlertDialogFooter>
@@ -209,10 +216,10 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, isBackFrom
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <Button type="button" variant="normal" onClick={() => void signIn("github")}>
+                <Button type="button" variant="normal" onClick={whileOpen(() => void signIn("github"))}>
                   {ACCOUNT_MODAL.guest.signInGithub}
                 </Button>
-                <Button type="button" variant="normal" onClick={() => void signIn("google")}>
+                <Button type="button" variant="normal" onClick={whileOpen(() => void signIn("google"))}>
                   {ACCOUNT_MODAL.guest.signInGoogle}
                 </Button>
               </div>
@@ -224,7 +231,7 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, isBackFrom
                 {detail === null ? null : <p className="text-[length:var(--account-detail-size)] text-muted-foreground">{detail}</p>}
               </AlertDialogHeader>
               <div className="border-y py-4">
-                <button aria-describedby="account-backup-state" aria-labelledby="account-backup-name" data-slot="account-row" type="button" onClick={onBackup}>
+                <button aria-describedby="account-backup-state" aria-labelledby="account-backup-name" data-slot="account-row" type="button" onClick={whileOpen(() => onBackup?.())}>
                   <CloudUpload aria-hidden="true" />
                   <span className="grid min-w-0 flex-1 gap-0.5 text-left">
                     <span className="font-bold" id="account-backup-name">{BACKUP_BUTTON_LABEL}</span>
@@ -241,10 +248,10 @@ export function AccountModal({ variant, open, onOpenChange, onBackup, isBackFrom
                 </button>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <Button type="button" variant="danger" onClick={() => setStep("confirm")}>
+                <Button type="button" variant="danger" onClick={whileOpen(() => setStep("confirm"))}>
                   {ACCOUNT_MODAL.account.deleteAccount}
                 </Button>
-                <Button type="button" variant="normal" onClick={() => void controller.signOut()}>
+                <Button type="button" variant="normal" onClick={whileOpen(() => void controller.signOut())}>
                   {ACCOUNT_MODAL.account.signOut}
                 </Button>
               </div>

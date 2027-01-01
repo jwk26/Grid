@@ -271,6 +271,22 @@ describe("BackupDialog, restore", () => {
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
+  it("asks on Cancel, so that quick presses of Enter or a double click on a row restore nothing", () => {
+    const { r } = mount(backup({}, { backups: [daily] }));
+    fireEvent.click(button(BACKUP_COPY.restore.action));
+    // Away from the double click of the test before, whose guard is still up.
+    const at = { clientX: 300, clientY: 10, button: 0 };
+    fireEvent.click(button(row), { ...at, detail: 1 });
+    expect(button(BACKUP_COPY.restore.cancel)).toHaveFocus();
+    const restore = button(BACKUP_COPY.restore.confirmAction);
+    fireEvent.pointerDown(restore, at);
+    fireEvent.pointerUp(restore, at);
+    fireEvent.click(restore, { ...at, detail: 2 });
+    expect(r.start).not.toHaveBeenCalled();
+    fireEvent.click(restore);
+    expect(r.start).toHaveBeenCalledTimes(1);
+  });
+
   it("goes back once for a held Esc", () => {
     const { onBack } = mount(backup({}, { backups: [daily] }));
     fireEvent.click(button(BACKUP_COPY.restore.action));

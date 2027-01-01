@@ -202,6 +202,19 @@ describe("AccountModal sign-in buttons", () => {
     expect(await screen.findByText(ACCOUNT_MODAL.guest.signInError)).toBeInTheDocument();
   });
 
+  it("tells a start that failed late to no later opening", async () => {
+    let answer: (result: "failed") => void = () => undefined;
+    const c = controller();
+    c.signInWithOAuth.mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+    const at = (open: boolean) => <AccountModal variant="guest" open={open} onOpenChange={vi.fn()} controller={c as never} />;
+    const { rerender } = render(at(true));
+    fireEvent.click(screen.getByRole("button", { name: ACCOUNT_MODAL.guest.signInGithub }));
+    rerender(at(false));
+    await act(async () => answer("failed"));
+    rerender(at(true));
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
   it("has no sign-in buttons for an account", () => {
     mount("account");
     expect(screen.queryByRole("button", { name: ACCOUNT_MODAL.guest.signInGithub })).toBeNull();

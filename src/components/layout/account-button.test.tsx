@@ -400,11 +400,27 @@ describe("AccountButton, when the page changes", () => {
     // It has gone back already: no window comes for a key pressed now.
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
     expect(document.querySelector('[role="alertdialog"][data-state="open"]')).toBeNull();
-    // Nor does its red button do anything.
+    // Nor does a button of it do anything.
     const request = vi.spyOn(getSessionController(), "requestAccountDeletion").mockResolvedValue("failed");
-    const red = [...(fading?.querySelectorAll("button") ?? [])].find((button) => button.textContent === ACCOUNT_MODAL.confirm.delete);
-    if (red) fireEvent.click(red);
+    for (const button of fading!.querySelectorAll("button")) fireEvent.click(button);
     expect(request).not.toHaveBeenCalled();
+    expect(document.querySelector('[role="alertdialog"][data-state="open"]')).toBeNull();
+  });
+
+  it("does nothing by a button of the account window while it fades out, and starts at its first step again", () => {
+    withMotion();
+    const signOut = vi.spyOn(getSessionController(), "signOut").mockResolvedValue(undefined);
+    render(at("/grid/a"));
+    press("Account");
+    const fading = screen.getByRole("alertdialog");
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(fading).toHaveAttribute("data-state", "closed");
+    for (const button of fading.querySelectorAll("button")) fireEvent.click(button);
+    expect(signOut).not.toHaveBeenCalled();
+    expect(document.querySelector('[role="alertdialog"][data-state="open"]')).toBeNull();
+    fireEvent.click(entry());
+    expect(fading).toHaveAttribute("data-state", "open");
+    expect(fading).not.toHaveAccessibleName(ACCOUNT_MODAL.confirm.title);
   });
 
   it("keeps the account window while a deletion is on its way, so that its failure is read on the new page", async () => {
