@@ -267,6 +267,20 @@ Undo](#archiving-a-project-and-its-undo-from-phase-73), and the Ideas page witho
 [Trash screen](#trash-screen-from-phase-74). Whether Phase 73 or the Calendar's phase is built first is open. Until a
 task lands, the code keeps today's behavior.
 
+## Visual Stage Amendment — Bundle 7, 2027-01-01
+
+From the visual stage
+[`PROMOTION_MAP.md`](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md)
+§3.7 and the real-use
+[`DECISION.md`](brainstorming/2026-11-10-real-use-feedback/DECISION.md) ("Visual stage bundle 7"), with the
+mockup [`DECISION.md`](brainstorming/2026-11-10-default-theme-concept/DECISION.md) ("Calendar Pool", "Calendar
+card menu and creating from Calendar", "Calendar weekly view") and the Korean-first
+[`DECISION.md`](brainstorming/2026-11-17-korean-first/DECISION.md) ("Calendar design two"). It was planned after
+bundle 8. Phase 75 (app): the rules of the [Calendar](#calendar-from-phases-75-and-76) on today's screens, and a
+step's date with its place in one call, in the task window too. Phase 76 (app, after 75): the week, the month, the left list, dragging and
+the keys, and the balloon of a chip in the launcher and the task window. No database work. Whether the Archive's phase or the
+Calendar's comes first is open. Until a task lands, the code keeps today's behavior.
+
 ## Inbox/Triage SPEC Approval Receipt
 
 - **Gate:** the complete production-adapted Inbox/Triage amendment in this
@@ -552,7 +566,7 @@ a short reason under its label (P2 "Unavailable actions").
 | Bit, in its own task window's `…` | Promote to Node ─ Move to Trash: the window already opens, edits its title and completes, so Open, Edit and Mark as complete are left out (shared rule 1; user, 2026-12-21) |
 | Trashed item | Restore ─ Delete permanently (with confirmation); built in Phase 60, mounted by the [Trash screen](#trash-screen-from-phase-74) in Phase 74 |
 | Archived Node, on its cover or its row in the Archive's list (from Phase 73) | Open ─ the reading view · Restore ─ Move to Trash; nothing inside the reading view has a menu |
-| Calendar cards | their phase, with its shorter menu |
+| Calendar cards, the rows of its left list and of a day's list (from Phase 76) | the shorter menus of the [Calendar](#calendar-from-phases-75-and-76) |
 
 Scratch and Chunks have no menu; an Inbox-parented Bit never shows one.
 Labels come from the copy table (공통-2 열기, 공통-5 수정, 공통-6 완료로 표시,
@@ -694,7 +708,7 @@ the Node menu's Archive row is 메뉴-68 아카이브로 이동, and a card's `�
   cancels the drag only, and so do a press by pointer, which then does what it
   does (a toast lets it through, as during any drag), the focus going to another
   element (`Alt+T`; it then comes back to the card, and a second `Alt+T` reaches
-  the toasts) and a step back in the history; the Calendar's drag by key ends the same way; after the drop the focus is on the moved
+  the toasts) and a step back in the history; the Calendar's drag by key (from Phase 76: [Calendar](#dragging-and-moving-by-key)) ends the same way; after the drop the focus is on the moved
   card. The drag library's own `tabIndex` on each card gives way to the
   roving `tabIndex` (one stop at 0, the rest −1). From Phase 67 its look and its
   spoken words are those of [Grid cards](#grid-cards-from-phase-67), Moving a card. The
@@ -1242,7 +1256,7 @@ cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the p
   behind does with the focus does not take it away. A menu, the launcher or a toast over it
   can have it.
   - **Head:** first the project that the task is in, to read only: a chip with its icon and its name
-    on a pale ground of its colour, the name cut with "…" and a tooltip when it is long (a chip is for a
+    on a pale ground of its colour, the name cut with "…" and a tooltip when it is long, from Phase 76 the whole path in a [balloon](#the-balloon-of-a-chip) in its place (a chip is for a
     task only: a project gets none for the one above it; user, 2026-12-27), and its deadline as the day itself,
     "프로젝트 마감 1월 10일" (할일창-65), always so and without a colour, however near or past it is (user, 2026-12-27, in place
     of "D-7" and the colours of the project's card), without a tooltip (user, 2026-12-27). Without a deadline the chip stands
@@ -1300,10 +1314,17 @@ cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the p
     it, if any, not earlier, or when a date or a time is cleared. So of 27일 and 31일 a new 29일 stands right
     under 27일, and in a list mixed by hand as 31, 25, 27 under 27일, the rest untouched.
     Afterwards it can be moved anywhere: a move never changes a date, and nothing stops it.
-  - The date is saved first and the order after it, two calls (PLANNING_STANDARD §6). The order goes only once the
+  - **Until Phase 75** the date is saved first and the order after it, two calls (PLANNING_STANDARD §6). The order goes only once the
     date is known to be saved by its answer, not after an unknown one, also when a later read finds it saved; when the order
     fails the date stays, and the step where it was, and a toast says so. From Phase 71 one call can carry both (SCHEMA
-    Hook 3, "A step's place with its date"; user, 2026-12-27); the Calendar phase, its first caller, moves this window to it.
+    Hook 3, "A step's place with its date"; user, 2026-12-27).
+  - **From Phase 75** the date and the place go in that one call, and both are saved or neither (user, 2026-12-27 and 2026-12-31).
+    - Whenever the row must not move, as below (a small window or a question open, a drag, a title being typed, a press in progress), the date waits with its place and
+      shows as chosen meanwhile. A date for which no row moves goes at once. Closing this window, in any way, saves what waits; with the browser's tab closed meanwhile it
+      is not saved (user, 2026-12-31).
+    - The neighbour is chosen as the call goes out, once every delete, new step and earlier place of the task has ended. Of several that waited each has a call of its own, in the order they were chosen, and those that still wait count as undated.
+    - A step moved by hand after its date was chosen stays where it was put, and the date goes without a place. A new step takes its number only once a place on its way has settled.
+    - Refused, the date and the place go back together with one toast; after an unknown outcome one verdict covers both. A failed order has no toast of its own any more.
   - After a date the focus is on the step's 시간 or its time at once, whether the row moves or not, so that a time can
     follow; when the date is not saved and the 시간 goes with it, on the calendar button
     (a finished step's title). The moved row stays in view; it slides to its place (at once under reduced motion) and is marked for a moment
@@ -1312,7 +1333,7 @@ cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the p
     step's title is being typed, or a press is in progress, so that no row moves under what the user does; steps that waited together are placed
     in the order they were chosen, by one order (user, 2026-12-27). It goes also when the window has closed meanwhile. If the user has scrolled or gone elsewhere, neither the list nor the focus follows.
   - Not placed by this rule: steps that are pulled along with an earlier deadline keep their order, and a step dated
-    by a drop on the Calendar keeps its place until the Calendar phase brings the rule there.
+    by a drop on the Calendar keeps its place until Phase 75, and takes it by this rule from then on, by the same queue.
   - Later than the task's deadline, it asks whether to move that too, a time once its window
     closes, and yes saves both in one call, as a drop on the Calendar does; 취소 takes back
     what was chosen. For a task without a deadline it asks nothing. The question is the
@@ -1359,7 +1380,128 @@ cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the p
   description that is stored goes with the task, without a question (user, 2026-12-25);
   Move to Trash follows [Move to Trash and Undo](#move-to-trash-and-undo-from-phase-60).
 
+### Calendar (from Phases 75 and 76)
+
+Real-use DECISION "Visual stage bundle 7"; mockup DECISION "Calendar Pool", "Calendar card menu and creating from Calendar", "Calendar Pool v3 and Calendar Ink" and "Calendar
+weekly view"; Korean-first DECISION "Calendar design two" and "Chosen on the drawings" (1). What is in it: SCHEMA [Key Queries](SCHEMA.md#key-queries), All calendar items and Left list. Looks: DESIGN_TOKENS
+[Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57), "Parts (Phase 76)". Grid is no schedule: the Calendar shows the days that projects, tasks and steps are due, without hours to fill.
+
+Phase 75 brings the rules, on today's screens: [What a drop does](#what-a-drop-does), [Clearing a date](#clearing-a-date), weeks from Sunday, the order of the left list and what is not in it, and that no
+press on a narrow month can change a day it was not meant for. Phase 76 brings everything else here. In the examples 사이트 개편 is a project on Home, 홈페이지 문구 쓰기 a task in it, 후기 3개 고르기 a step of that task.
+
+**The head.** At the left the title, in the middle 주간 · 월간, at the right ‹, 오늘, ›. The title is the month, "2026년 11월"; a week that lies in two months names both, "2026년 11월 – 12월", over a new year "2026년 12월 – 2027년
+1월" (user, 2026-12-27). Each button has a balloon with its name and its key.
+- **Keys** (user, 2026-12-06): `T` today, `←` and `→` the week or month before and after, `W` and `M` the two views, `/` the search of the left list, which opens when it is closed. They do nothing in a text field, with a modifier, during
+  a drag, or while a menu or a dialog layer is open; `←` and `→` move inside the days or the left list when the focus is there. The button of a pressed key looks pressed for a moment.
+- The two views keep the time that is looked at: from a week to the month that holds most of its days, and back to that week while the month is the same; to another month's first week, or today's when it holds today. What was
+  looked at stays until the app is loaded again, which begins with today. The sidebar opens the week.
+- After midnight today's marks and the line of the present time move by themselves.
+
+**A week** has seven days from Sunday, and no hours.
+- **Today** is three times as wide as another day, has a strong frame and a circle around its number. In a week without today all seven are of one width (user, 2026-12-27). A press on the head of a day gives that day the
+  width and a second press takes it back; the frame and the circle stay today's.
+- **Inside a day** what has no time comes first, then what has one, by time, each with its time above it, "오후 3시". When both are there, the first ones stand in a pale box headed 종일; alone they have no box. Equal ones: projects, tasks,
+  steps, then by the order of the left list.
+- **The present time** is a thin line with 현재 오후 2:15 between what is past and what is to come, in today's column, only when something there has a time.
+- An empty day says 여기로 끌어 오세요. A day that is too full scrolls inside, with 아래에 더 있어요.
+
+**A month** draws whole weeks from Sunday; the days of its neighbours are paler and show their items too. A day shows up to three items, each in one line and with its name, what has no time first; the others are "+2". In a low window it shows as many as
+fit. A cell never scrolls and nothing in it reaches over its edge. Items with a time begin with it; there is no box and no line of the present time.
+- **"+n"** opens the list of that day beside the cell, built as a day of the week. It is there to read and to open from; nothing is dragged in it. `Esc`, `×` and a press outside close it.
+
+**The cards.** The row card that the Ideas page's map takes too in its phase (DECISION R15).
+- **A task:** over its title the [chip](#the-balloon-of-a-chip) of the project it is in, then its circle, its title and the mark of its deadline (D-5, D-DAY, 마감지남; SCHEMA Deadline urgency). The circle finishes and reopens it as on a Grid's card. A finished task stays on its day, struck
+  through and without a mark. Aging is not shown. When the card is too narrow for the circle, three letters and the mark, the mark goes to a line of its own.
+- **A project:** its icon in its colour, its title, the mark. It has no chip (user, 2026-12-27). One in which everything is done has no mark.
+- **A step** has to read as a part of its task and never as a task (user, 2027-01-01): the chip of the project, the task's circle and name, both pale, and below them, at the end of a line that comes down from that circle, the step with a
+  **small circle**, its title and its mark. The pale circle is a sign and cannot be pressed; the small one finishes the step alone. Its pressable area is at least 24px.
+- **In the month's one line** a task has the chip's icon alone between its circle and its title, a step its small circle with a short line before it, and no mark but a project's.
+
+**Opening and the menu.** A click or `Enter` opens: a task its window, a step that window with the focus on the step, both over the Calendar, in the month too (until Phase 76 the month goes to the item's Grid). A **project** opens in the left list, which goes into it, and
+opens when it is closed; the Calendar never leads to a Grid by it. The menu comes by right-click, `…`, the menu keys and a hold, on the cards of the days, of a day's list and of the left list, as [Item menus](#item-menus-and-grid-keyboard-from-phase-60) says, with fewer rows, since the Calendar is about when:
+
+| Item | Rows |
+|---|---|
+| Task | 열기 · 수정 · 완료로 표시 (완료 취소) · 마감 지우기 ─ 휴지통으로 이동 |
+| Project | 열기 · 수정 · 마감 지우기 ─ 휴지통으로 이동 |
+| Step | 열기 · 완료로 표시 (완료 취소) · 날짜 지우기 |
+
+- 마감 지우기 and 날짜 지우기 are absent on an item without a date. There is no 프로젝트로 올리기, 즐겨찾기 or 아카이브. `Delete` and `Backspace` do nothing here and the menu shows no `⌫`: on a calendar they could as well mean the date.
+- A card has no `×`, and the left list no bin.
+
+**The left list** holds what can be given a day. It has no title; at the top the button that closes it, the search, and the places as pills.
+- **마감지남** (user, 2026-12-27): the projects and tasks past their deadline, with their number and the red "!" of the sidebar, in the week and the month; without any there is no such group. A row has its day in place of the mark. More than five scroll inside. It can be folded, and it is the same
+  wherever the list has gone into.
+- **프로젝트:** the projects of Home. A press goes into one: its projects and then its tasks open right under it, its neighbours stay, and the places above fold into the pills, 홈 › 사이트 개편, each of which leads back. 할 일 folds meanwhile.
+- **할 일** with the number of the open ones: every open task of the account but those in 마감지남. At its right 완료 보기 with the number of finished ones, when there are any; pressed, they stand at the end.
+- **The steps of a task** are folded away (user, 2026-12-31). A task with open steps has an arrow at the end of its title's line, after the mark (user, 2027-01-01); it shows them as rows that hang on a line under the card, each with its small circle and its mark, and each can be dragged.
+- The groups share the height and scroll each by itself, with 아래에 더 있어요.
+- **Search** finds projects, tasks and steps in one list, projects first; finished ones too, whatever 완료 보기 says, and no ideas. A step's match hangs under its task's card as above. The found letters are marked. Nothing found: 일치하는 결과가 없어요 with what is looked at, and a button that clears it.
+- **The device remembers** that it is closed and that finished ones are shown (CLAUDE.md Rule 1: device preferences); not one that a narrow window closed, and not the place or the search, which last as long as the page.
+- Closed, it leaves the screen, and [왼쪽 목록] stands at the left of the head, with the red "!" when something is past.
+
+#### The balloon of a chip
+
+One part with the chip (user, 2026-12-27): on the pointer, and when the card or row is reached by key, the whole path of where the item is, "홈 › 사이트 개편", for a step its task's name as well. By touch there is none.
+- On the chip in a day, a day's list, the left list and the search; on a project's card in a day, a day's list, the month and the search, whose place nothing else tells ("홈" for one on Home); on the whole line of a task or a step in the month.
+- It stands over what is in a day, at the right of the chip in the left list, at its left at the end of a row.
+- **The launcher's results** (from Phase 76): a task's and a step's row has the chip at its right end in place of the path; a project's and an idea's keep the path as text. **The task window's chip** has the same balloon in place of the one that says a cut name.
+- The part is built by the first of Phase 73 and Phase 76. The other uses it as it is; the second line and the look without a colour are the Archive's.
+
+#### Dragging and moving by key
+
+- What is dragged floats under the pointer, upright, over everything, and leaves a pale empty place; the day under the pointer is tinted as a whole, the mark changes after the drop. What takes nothing dims, the rail as [Sidebar](#sidebar-from-phase-70) says.
+- **Where it lands:** on the day, or the left list, that shows under the pointer; beside them nothing happens (user, 2026-12-26). The days of the neighbouring months take it too. Nothing turns the week or the month during a drag. Nothing is dragged out of a day's list, and a Favorite let go on a day writes nothing.
+- **An item can be on screen several times** (on its day, in 마감지남, in its project): each is dragged as its own, and only one that came from a day can lose its date.
+- **By key:** `Space` lifts the focused card. In a week `←` and `→` move it a day, in a month the four arrows, and it stops at the edge of what is shown; one from the left list starts at today, or at the first day shown. `Space`, `Enter` or `Tab` puts it down, `Esc` and everything else that ends a drag on a Grid takes it back. The strip of
+  keys stands below. A held key lifts and drops nothing twice (Phase 60 mi-16). Each step is spoken with the title and the day, in the device's language.
+- After a drop the focus is on the item where it then is.
+
+#### What a drop does
+
+One rule for the pointer and the keys (from Phase 75). Let go on its own day, nothing is written.
+
+| Dropped | On a day |
+|---|---|
+| Any item with a time | keeps its time on the new day (user, 2026-12-26) |
+| Any item without one | the day, all day (until Phase 75 a task and a step got its first minute) |
+| A project | its parent's deadline is not looked at (user, 2026-12-24) |
+| A task later than its project's deadline | [the deadline question](#create-and-edit-windows-modal--not-a-route-from-phase-65) in its words, 취소 · 함께 조정; yes saves both in one call |
+| A step later than its task's deadline | the question about a step's date (할일창-70, 75); yes saves both in one call |
+| A step later than its project's deadline too | nothing is saved, and a toast says why: "프로젝트 마감보다 늦어 '{이름}'의 날짜를 옮기지 못했어요" |
+| A project or a task earlier than something inside | [the pulling window](#the-pulling-window-from-phase-68); its answer goes in the same call |
+| A step | takes its place by time in its task, in the same call as its date ([A step's place](#bit-detail-popup-modal--not-a-route)) |
+
+- When both are needed, the question about the parent comes first. Until the answer the item stands where it was; 취소 leaves it there. The question closes with the press, not with the server's answer (Phase 67 mi-20), and draws its last words while it goes (Phase 60 mi-24).
+- A save that moves the parent's deadline reads the account again first, as in the edit window ([Editing](#create-and-edit-windows-modal--not-a-route-from-phase-65)): with a newer deadline the question comes again, and when the item is gone nothing is sent.
+- A card of a day let go on the left list, wherever in it, loses its date, as by its menu. One that came from the list keeps it (user, 2026-12-26).
+
+#### Clearing a date
+
+마감 지우기, 날짜 지우기 and a drop on the left list clear the date at once and ask nothing. Once the server has confirmed it a toast tells it, with 되돌리기 (use 5 of [Toasts](#toasts)): "'{이름}'의 마감을 지웠어요", for a step "'{이름}'의 날짜를 지웠어요".
+- **되돌리기** brings back the day, with its time when it had one. It moves no step, pulls nothing along and asks nothing. An item that was given a date meanwhile keeps that one.
+- **It can be refused** (user, 2026-12-31): a date may be later than its parent's, when the parent's was moved and the item was left, and the server compares again when it comes back. The toast says why: "프로젝트 마감보다 늦어 '{이름}'의 마감을 되돌리지 못했어요", for a step "할 일 마감보다 늦어 '{이름}'의
+  날짜를 되돌리지 못했어요". Any other failure: "'{이름}'의 마감을 되돌리지 못했어요" (a step: 날짜를), with 재시도 as [Move to Trash](#move-to-trash-and-undo-from-phase-60) has it.
+
+#### Creating from a day
+
+- On the pointer the empty part of a day shows a pale `+`. A press there opens the [create window](#create-and-edit-windows-modal--not-a-route-from-phase-65) for a task with that day, all day, and no parent, the focus in its parent field; whatever the left list has gone into (user, 2026-11-15 and 2026-11-30). In the month too, where the list of a day now opens by its "+n" alone.
+- Right-click, a hold and the menu keys open "11월 27일에 할 일 추가" · "11월 27일에 프로젝트 추가".
+- The sidebar's `+` and the launcher fill in no day.
+
+#### Keys, focus and a narrow window
+
+- **The days** are one Tab stop, a grid to assistive technology, whose days say their date and how many items they have. In a week `←` and `→` move between the days, in a month the four arrows. `Enter` on a day with items goes into them and `Esc` comes back to the day; `↑` and `↓` move over them, "+n" included; on an empty day `Enter` opens the create window. The menu keys work on a day and on an item.
+- **The left list:** `Tab` goes from the search to the pills, 마감지남, 프로젝트 and 할 일, each one stop. Inside `↑` and `↓` move; on a project `→` unfolds and `←` folds, `Enter` goes in; on a task with steps `→` and `←` show and hide them.
+- **The task window closed** gives the focus back to the card it was opened from; opened by its address, to the item on its day, else to that day, else to 오늘 (Phase 68 MI-1).
+- **Narrow** (user, 2026-12-10), by the width of the Calendar's own area. First, when another day would be under 140px, the list goes from 320 to 240px and today from three to two times a day. When another day would still be under 125px, the list starts closed and [왼쪽 목록] opens it as a drawer over the days, which `Esc`, its button or a press outside
+  close and which steps aside as soon as something is dragged out of it. The head of a narrow day has the number alone.
+- Toasts stand at the top left of the days, not over the left list.
+- Before the account's items are read nothing is said to be empty. The tab's title is 캘린더 in the device's language.
+
 ### Route: `/calendar/weekly` (Calendar:Weekly)
+
+Until Phase 76, with the rules of Phase 75; from then the [Calendar](#calendar-from-phases-75-and-76).
 
 - **Structure:** Two-panel layout. Left panel + right schedule area. Sidebar on left.
 - **Header (Batch 2):** Weekly and Monthly share a calendar view header. Header contains title + muted subtitle, Weekly/Monthly view switch, previous/today/next navigation, and consistent focus-visible styling. Day/Year controls are not introduced unless future scope adds those views.
@@ -1378,17 +1520,19 @@ cards, bundle 3". 테마 / Appearance on the rail opens a wide dialog over the p
 - **Right — Weekly Schedule:**
   - 7 vertical day columns (Mon–Sun), tall and scrollable.
   - "Drop items here" placeholder in empty columns.
-  - Drag item from pool to day column → sets deadline to that day ("on a day"). An item keeps the time it has, and on its own day nothing is written (user, 2026-12-26). A Node without a date gets the day all day; a Bit and a Chunk without one still get the start of the day as a time, until the Calendar phase.
+  - Drag item from pool to day column → sets deadline to that day ("on a day"). An item keeps the time it has, and on its own day nothing is written (user, 2026-12-26). A Node without a date gets the day all day; a Bit and a Chunk without one still get the start of the day as a time, until Phase 75 ([What a drop does](#what-a-drop-does)).
   - **1 item in a day:** Standard Bit component.
   - **2+ items:** Compact list (colored left border, title, time on right, date badge in corner).
   - **No-time items** at the top of the day column. Timed items below, sorted earliest→latest.
   - **Overflow:** "+N more" indicator. Click → column expands vertically with vignette effect, hiding adjacent columns.
   - **Collapse expanded:** ESC key or click any area in the column except on Bits.
 - **Unschedule:** Drag item from its day to a pool, or ✗ button on hover. Clears deadline. An item dragged from a pool and let go on a pool keeps its date (user, 2026-12-26).
-- **Where a drop lands** (weekly and monthly; user, 2026-12-26): on the day or the pool that shows under the pointer; beside them all nothing happens. A card cannot be moved by key here: lifted and put down, it stays.
+- **Where a drop lands** (weekly and monthly; user, 2026-12-26): on the day or the pool that shows under the pointer; beside them all nothing happens. A card cannot be moved by key here until Phase 76: lifted and put down, it stays.
 - **Batch 2 visual contract:** Day columns consume calendar theme variables for background, border, radius, and shadow. Existing expandable-column behavior, DnD, unschedule actions, and item interactions are preserved.
 
 ### Route: `/calendar/monthly` (Calendar:Monthly)
+
+Until Phase 76, with the rules of Phase 75; from then the [Calendar](#calendar-from-phases-75-and-76).
 
 - **Structure:** Two-panel layout. Same left panel as Weekly. Right = calendar grid. Sidebar on left.
 - **Header (Batch 2):** Same shared calendar view header as Weekly. Month title and year subtitle are displayed separately.
@@ -1539,7 +1683,8 @@ scrolls inside with the cue 아래에 더 있어요 (공통-23).
 
 **Rows.** A result shows its icon, its title and, at the right end, its path
 without the item itself: 홈 for a project on Home, 아이디어 for an idea, a
-step's path ending in its task; from four levels on, "… › " and the last two.
+step's path ending in its task; from four levels on, "… › " and the last two. From Phase 76 a task's and a step's row
+has its project's chip there instead, with the whole path in a [balloon](#the-balloon-of-a-chip).
 `↑` and `↓` move the selection over the rows, a dimmed row being skipped;
 the pointer selects the row it moves over, not one that is drawn under it
 while it rests. A footer names what the keys do for the
@@ -1738,7 +1883,7 @@ parent's deadline changed meanwhile and the server refused with
 `deadline_exceeds_parent`) it asks on 만들기 or 저장. Only the parent itself is moved.
 An item that was already later is asked about only when its date or its parent
 changes here. The task window asks it from Phase 68; the Calendar keeps the older
-question until its phase. The breadcrumb's date is not held to the parent's.
+question until Phase 75 ([What a drop does](#what-a-drop-does)). The breadcrumb's date is not held to the parent's.
 
 **Creating and saving.** `Enter` in the title, `⌘Enter` anywhere in the window, or
 the button, each once for a held key; an `Enter` that ends a Hangul syllable does
@@ -1816,7 +1961,7 @@ Real-use DECISION "Visual stage bundle 5" (user, 2026-12-25). Look: the proposal
 `#/options/b5-pull` and `#/options/b5-pull-steps` (DESIGN_TOKENS "Parts (Phases 67 and
 68)"). Data: SCHEMA Hook 2, scenario 2. One window for every place where a deadline is set by hand: the date beside
 the path, a project's and a task's edit window, and the task window. A drop on the
-Calendar does not ask until its phase.
+Calendar asks from Phase 75.
 
 - **When.** A project or a task gets an earlier deadline, or its first one, and something
   inside is later than it. When nothing is, and when the deadline moves later or is
@@ -3336,7 +3481,8 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   60, (5): the Undo notice of a Move to Trash
   ([Move to Trash and Undo](#move-to-trash-and-undo-from-phase-60)). From Phase
   61, (6): a create, below. From Phase 73, (7): the Undo notice of an archive, and the suggestion to
-  archive ([Archiving a project](#archiving-a-project-and-its-undo-from-phase-73)). A restore keeps use (3) with the words and
+  archive ([Archiving a project](#archiving-a-project-and-its-undo-from-phase-73)). From Phase 75 use (5) is also the Undo of a cleared date on the
+  [Calendar](#clearing-a-date), and use (2) a step dropped past its project's deadline. A restore keeps use (3) with the words and
   buttons of [Restore toasts](#restore-toasts-from-phase-73).
 - **Two buttons and bold words** (from Phase 73): a toast can have a second button (열기 beside 되돌리기) and a part of its sentence in
   bold, the place an item went to. Its text wraps up to the toast's width, and both buttons stay whole.
@@ -3506,7 +3652,7 @@ into the chosen project any more: 이 프로젝트로 옮길 수 없어요. 다�
 | Account icon until Phase 70 (accessible name, guest and account alike; no tooltip in the normal state, the connection sentence as tooltip and description while unstable or offline; user, 2026-10-30; from Phase 70 its name shows as every entry's does) | `Account` |
 | Unavailable Grid (inside the Grid shell; stabilization ST18) | Title `Couldn't open this Grid.`; reason `It may have been deleted, moved to Trash or archived, or it may belong to another account.` (from Phase 73 without `or archived`); button `Go to Home` |
 | Sidebar `+` while the unavailable Grid shows, until Phase 70 (wrapper `title`; stabilization ST30) | `Adding restricted on this page` |
-| Tab title | A Node's Grid: `{title} – {app name}`; an unavailable Grid: `{app name}` alone. Inbox, Archive, Calendar (weekly and monthly) and Trash: `Inbox – {app name}`, `Archive – {app name}`, `Calendar – {app name}`, `Trash – {app name}`; from Phase 73 the Archive's in the device's language (아카이브), from Phase 74 the Trash's (휴지통); a reading view has its project's title. L0: `{app name}` alone. `{app name}` is `APP_NAME`: `Grid`. Each page sets its title, so client navigation never leaves a stale one (user, 2026-10-22) |
+| Tab title | A Node's Grid: `{title} – {app name}`; an unavailable Grid: `{app name}` alone. Inbox, Archive, Calendar (weekly and monthly) and Trash: `Inbox – {app name}`, `Archive – {app name}`, `Calendar – {app name}`, `Trash – {app name}`; from Phase 73 the Archive's in the device's language (아카이브), from Phase 74 the Trash's (휴지통), from Phase 76 the Calendar's (캘린더); a reading view has its project's title. L0: `{app name}` alone. `{app name}` is `APP_NAME`: `Grid`. Each page sets its title, so client navigation never leaves a stale one (user, 2026-10-22) |
 
 **Connection** (tooltip, and the polite announcement on entering the state)
 
@@ -3832,7 +3978,7 @@ the earlier deferral of shared locale state, EN/KR resources and the toggle.
 - **Dates and times.** One formatter owns every displayed date and time, per
   language: Korean `11월 28일`, `2일 전 추가`, `오후 5:00`, `오전 10시`,
   weekday letters `일 월 화 수 목 금 토`, `30일 뒤`; `D-5` and `D-DAY`
-  unchanged. Which day a week starts on belongs to the Calendar phase. From Phase 68 a
+  unchanged. A week starts on Sunday, in the date pickers and from Phase 75 on the Calendar (user, 2026-11-15). From Phase 68 a
   date a year or more away from today, either way, names its year (날짜-34; Phase 65 mi-4).
 - **Composition guard.** In every text field, Enter during IME composition
   (`isComposing`, or `keyCode` 229) never submits, commits or moves focus;
@@ -3938,7 +4084,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/components/layout/app-theme-provider.tsx` | From Task 278: the `next-themes` provider and `LIGHT_ONLY`, the one switch for light only until the link (forced light, stored choice kept; the sidebar hides the dark switch while it is on) |
 | `src/components/layout/color-theme-provider.tsx` | Applies the applied color theme (the stored one when visible, otherwise the default; from Task 278) to `<html data-color-theme="...">` |
 | `src/components/layout/color-theme-toggle.tsx` | Color theme picker until Phase 70 — the color themes (four from Task 241; from Phase 57 the visible themes only, the default labelled "Grid"), swatches, selected check; the [theme window](#theme-window-from-phase-70) replaces it |
-| `src/components/calendar/calendar-view-header.tsx` | Shared Calendar weekly/monthly header — title/subtitle, view switch, previous/today/next controls |
+| `src/components/calendar/calendar-view-header.tsx` | Until Phase 76, which redraws the Calendar's parts: shared Calendar weekly/monthly header — title/subtitle, view switch, previous/today/next controls |
 | `src/lib/db/datastore.ts` | `DataStore` interface — the abstraction boundary between app code and storage |
 | `src/lib/db/supabase-client.ts` *(Phase 42)* | Browser Supabase client: project URL, publishable key, session persistence |
 | `src/lib/db/database.types.ts` *(Phase 42, generated)* | `supabase gen types typescript` output; types the row converter (S33) |
@@ -4057,7 +4203,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/lib/quick-add-leave.ts`, `src/lib/press.ts` *(Phase 61)* | Every way out of the quick-add field but `Esc`: makes, closes or holds; a held press that the page does not hear, and the end of a press |
 | `src/components/grid/deepest-notice.tsx`, `src/lib/deepest-notice-mark.ts` *(Phase 61)* | The deepest-level notice and the one owner of its device mark ([Deepest-level notice](#deepest-level-notice-from-phase-61)) |
 | `src/lib/feedback/create-toast.ts` *(Phase 61)* | The one owner of the create toasts, for quick add, the launcher and the create window, and of the edit window's moved toast ([Toasts](#toasts)) |
-| `src/stores/calendar-store.ts` | Calendar drill-down navigation, pool state |
+| `src/stores/calendar-store.ts` | Calendar drill-down navigation, pool state; from Phase 76 the week or month looked at, where the left list is, and the two device preferences |
 | `src/stores/color-theme-store.ts` | Color theme id, validation, and persistence (`griddo-color-theme`) |
 | `src/stores/triage-store.ts` | Present: selection/Pool UI plus obsolete UI candidates. Proposed: app-session selection, Pool/query/scroll, and Explorer path/column state only, plus the shared mounted-page state named in the lifetime table; no durable candidates or Newly Placed records |
 | `src/stores/triage-preferences-store.ts` *(proposed; absent today)* | Validated device-local persistence for Pool sort and Breakdown sort, and from Phase 50 the last selected Scratch (F27) |
@@ -4073,7 +4219,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `src/hooks/use-launcher-page.ts` *(Phase 61)* | The page under the launcher: where its new items go, whether that Grid is full, Home included, and whether the routed Node can be opened |
 | `src/lib/launcher-open.ts` *(Phase 61)* | The one way into the launcher, for `Cmd+K` and the sidebar: nothing during a drag or over a blocking layer (`src/lib/dialog-layer.ts`), small layers closed first, and what had the focus remembered |
 | `src/lib/open-window.ts` *(Phase 64)* | How a toast's 열기 or 보기 asks the open window that can hold text before it leads away: the idea window, and from Phase 65 the create and edit window |
-| `src/hooks/use-calendar-data.ts` | Calendar data — all items with deadlines, pool items, drill-down state |
+| `src/hooks/use-calendar-data.ts` | Calendar data — all items with deadlines, the left list, drill-down state (SCHEMA Key Queries) |
 | `src/hooks/use-dnd.ts` | Current shared DnD plus combined triage placement/sequential writes. Proposed triage role: Mouse/Touch sensors, drag snapshot, release-time drop intent, and feedback coordination only; general Grid/Calendar behavior stays separate |
 | `src/hooks/use-staged-candidates.ts` | Reactive `StagedCandidate` query and authoritative Breakdown-source join plus Stage and Unstage command dispatch/reconciliation (the confirmed-orphan dispatch was removed in Phase 46); pending UI is a projection, and unresolved source miss is never a card/orphan proof |
 | `src/hooks/use-grid-explorer-search.ts` *(proposed; absent today)* | Inbox-only full-hierarchy search subscription/request identity, cancellation, loading/error/stale result lifecycle |

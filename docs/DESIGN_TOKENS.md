@@ -380,7 +380,7 @@ measurement.
   gives, quick add's own question included, the button that stays always 취소 (proposal
   `options/b4-discard`, `create/edit-node-esc`); the deadline question (Phase 65) an alert
   (`data-tone="caution"`, 480px, a box with both dates; probe `create/due-conflict`). The
-  Calendar alone keeps the older one until its phase (Phase 57 mi-9).
+  Calendar alone keeps the older one until Phase 75, which removes it (Phase 57 mi-9).
 - **The idea window:** `data-surface="window"` in the launcher's place and width,
   with a veil, which the launcher does not have (probe `create/scratch`).
 - **A project's edit window:** the create window's fields for a project in the same order,
@@ -531,6 +531,24 @@ measures its values on the named scenes and writes them as rows of the token tab
 - **The two columns of Trash** (`data-surface="pane"`): rows of the list `data-part="candidate"`, `data-selected` on the lime; the days left in danger red, the last day on a red ground; the tag 아카이브 `data-part="tag"`; an item
   deleted earlier faint with a dashed tag (probes `trash/rest`, `soon`, `archived`, `sep-child`). When the Calendar's phase has built its row card by then, this row takes its frame.
 - **Empty:** the drawer of the board without a text under its title (proposal `options/b8-copy/e`); Trash its one box (probe `trash/empty`).
+- The proposals are compared by eye, not by the tool (PLANNING_STANDARD §5.4).
+
+**Parts (Phase 76, the Calendar).** SPEC [Calendar](SPEC.md#calendar-from-phases-75-and-76). What the board does not draw, or draws in an older form, follows the proposals that the user chose
+(2026-12-27 to 2027-01-01): `grid-final-board@65e8013`, branch `proposals/bundle-7`, named "proposal" below. As before, the task that builds each part measures its values on the named scenes and writes them as rows of the
+token table below; nothing is guessed ahead of the measurement. Phase 75 has no look of its own.
+- **The head:** the month with its year paler, the segmented choice 주간 · 월간, the three buttons, their balloons with a key (probes `calendar/week`, `month`, `key-tip`); a week over two months (proposal `options/b7-week/a`).
+- **A day** `data-part="day"`, `data-today`: the frame and the circle; the box 종일; the time over a card; the line of the present time; the empty day dotted; the cue (probes `week`, `placed`, `day-crowded`); equal widths and a widened day (proposals `options/b7-week/a`, `c`).
+- **A day of the month** `data-part="cell"`: its number, the one-line items, "+n", the days of the neighbours (probes `month`, `month-more`, `month-hover`; proposals `options/b7-chip/month/tip`, `more/tip`).
+- **The row card** `data-part="row-card"` with `data-kind` `project`, `task` or `step`, `data-urgency`, `data-done`: one part for the days, the lists and the search, and from their phases for the Ideas page's map and the frame of a row of Trash. A task's has the project's
+  chip over its title (proposal `options/b7-soft/c`); without room the mark goes to a second line and a project's icon from 34 to 24 (probe `week` at 1024).
+- **A step:** the same card with `data-slot="step-of"` (the task's circle and name, pale) and `data-slot="step-line"`, the line that ends at the small circle (`data-part="check"`, `data-size="step"`): 11px beside a task's 17, 9 beside 13 in the month (proposal `options/b7-mark/b`). `calendar/menu-step`, `search-step` and the step in `week`
+  draw an older form.
+- **The balloon of a chip** is the tooltip part with the path, each `›` paler (proposals `options/b7-chip/…/tip`); shared with the Archive ("Parts (Phases 73 and 74)").
+- **The left list** `data-surface="pane"` with `data-kind="calendar-list"`: the search, the pills, the heads of its groups, a project opened in place on its pale ground, 완료 보기 (probes `week`, `list-in`, `done-shown`, `closed`, `search-title`, `search-none`, `focus-search`, `focus-pill`, `focus-project`, `focus-task`); the group 마감지남 (proposal
+  `options/b7-late/b`, `b/w1024`); the arrow at the end of a task's title line (proposal `options/b7-step/b`).
+- **Dragging:** the lifted card, the pale origin, the tinted day, the lit list (probes `drag-list`, `drag-to-list`), without a tilt; by key the strip of keys (proposal `options/b5-keymove`, B).
+- **The pale `+`** of a day and its menu (probes `day-hover`, `day-menu`, `day-focus`).
+- **Narrow:** by container queries on the Calendar's own area (probes `week` at 1512, 1280 and 1024, `drag-list` at 1280). Column widths are whole pixels.
 - The proposals are compared by eye, not by the tool (PLANNING_STANDARD §5.4).
 
 **Project icons (from Phase 64).** The default theme draws its own 37 icons, taken
@@ -911,7 +929,7 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     /* Page Background (distinct from --background card surface) */
     --page-bg: #f4f3ee;                    /* a full colour (body, color-mix(), the bridge `var(--page-bg)`) */
 
-    /* Calendar Layout */
+    /* Calendar Layout (until Phase 76, which measures its own: "Parts (Phase 76)") */
     --calendar-pool-width: 18rem;          /* 288px — left panel (Node + Items pool) */
     --calendar-node-pool-ratio: 0.6;       /* 60% of left panel for Node pool */
     --calendar-day-min-width: 8rem;        /* 128px — minimum day column width */
@@ -1221,6 +1239,8 @@ Do not silently collapse all themes to one face. If a font cannot be loaded, doc
 ## Calendar Visual Theme Contract
 
 > Batch 2 source recipe: `docs/recipes/calendar-batch2-visual-recipe.md`
+>
+> Until Phase 76, which redraws the Calendar from the final board ("Parts (Phase 76)") and removes these variables, the hidden themes' values among them, with their last reader.
 
 Calendar weekly and monthly views consume the color theme system through calendar-specific variables. These variables are theme-dependent and should be set by the active color theme.
 
@@ -2730,7 +2750,7 @@ The following CSS variables are consumed via `var()` in component styles or Java
 | Deletion (node/bit remove) | Motion exit shrink+fade (`duration: 0.2, easeIn`) | `src/lib/animations/grid.ts` |
 | Task tossing (drag into Node) | Motion spring transition | `src/lib/animations/grid.ts` |
 | Magnet snap (grid/calendar) | Motion spring with damping | `src/lib/animations/grid.ts` |
-| Day column expand (calendar) | Motion layout animation with vignette effect (column expands vertically, adjacent columns hidden) | `src/lib/animations/calendar.ts` |
+| Day column expand (calendar), until Phase 76; from then a pressed day takes the width, at once under reduced motion | Motion layout animation with vignette effect (column expands vertically, adjacent columns hidden) | `src/lib/animations/calendar.ts` |
 | Launcher open/close | Motion fade + scale (`launcherVariants`) | `src/lib/animations/layout.ts` |
 | Bit detail popup | Motion fade + slide-up | `src/lib/animations/layout.ts` |
 
@@ -2852,6 +2872,8 @@ cards](SPEC.md#grid-cards-from-phase-67)). In the Ideas page's maps
 with the same deadline mark.
 
 ### Compact Bit (Calendar Day Column — 2+ items)
+
+Until Phase 76, whose row card replaces it.
 
 ```tsx
 {/* Compact list item — colored left border, title, time */}
