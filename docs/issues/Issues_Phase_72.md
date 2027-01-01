@@ -199,9 +199,9 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 ## Task 338 — The store knows what became of a restore or a delete whose answer was lost
 
 ### Current state
-- Status: In Progress
-- Next: the database suites of stage 2, once the hold file is free; then Finish
-- Open: none (mi-4 deferred)
+- Status: Implemented, awaiting acceptance
+- Next: Task 338 acceptance, and the word on mi-5
+- Open: mi-5 (mi-4 deferred)
 
 ### Log
 - Work plan:
@@ -223,3 +223,16 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - Review of the work plan (`expert`): approve with two corrections, both applied: the moved database calls must assert their status, and `unarchiveBit()` gets a verdict too. Six notes: five applied, the sixth is mi-4.
 - Decision: go-ahead on the work plan, with its two corrections of the plan; mi-4 is deferred to Phase 74 (user, 2027-01-01).
 - Review (`expert`, stage 1): nothing to fix now. Fixed: two comments, a test's name, two tests (an older read in flight, a write that ends during the read). Left, all low: the read after Empty Trash can join an older one that then fails, or give up after five writes that end during it, and the list stays as it was until the next read (the second as Phase 68 mi-11); "Trash emptied." can show for a moment while the account is being deleted from elsewhere; an item restored and put back by its Undo in another tab reads as "not done".
+- mi-5 [Open]: a restore that another tab has already made leaves what is inside the project listed: in the second tab "Restored …" shows, and its tasks stand in Trash (or in the Archive) as rows of their own until the next read, though they are live (low to medium, older; seen in the browser) — cause: `restore_node()` and `unarchive_node()` answer with the project's row alone when nothing was left to do, and the store reads nothing more — fix: read the account again when a restore's answer has no `undo`, as `emptyTrash()` does now; proposed for Phase 73 Task 343, for the Archive and Trash.
+- Stage 2 done, and the browser check: the second of two tabs still listed three items at its press and was empty after `empty_trash` and `get_snapshot`; a lost answer of a project's delete (done, not done), of Empty Trash (done), of a restore from the Archive (a project done and not done, a task not done): one request at most, one read, the list as the server has it, no console error.
+- Review (`expert`, Finish): passes, nothing to fix now.
+
+### Checkpoint
+- Changed: `supabase-store.ts` (verdicts of `unarchiveNode()`, `unarchiveBit()`, `hardDeleteNode()`, `hardDeleteBit()`, `emptyTrash()`; the read after Empty Trash) with a new test file, comments in `datastore.ts` and `write-errors.ts`; the two database suites of the store; the plan (two corrections, mi-4 in Task 351).
+- Verified: `git diff --check`, `pnpm test` 5,896, `pnpm test:db` 1,948 after a reset, lint 0 errors (3 warnings, as before), typecheck, build, `check:edge`. 19 defects put into the store, each caught. The typecheck trial without the five methods: no error in `supabase/`. After the last change of a database test: its two suites (25), typecheck, lint.
+- Please check: nothing on screen. To decide: acceptance, and where mi-5 goes.
+- Decided without asking: no read after a refusal or an error of Empty Trash — undo: none needed, the plan says so since the go-ahead.
+- Unresolved, all low: after a lost answer that was carried out the row goes while the toast says that nothing happened (Phase 68 MI-5, Phases 73 and 74); the three limits under "Review (`expert`, stage 1)".
+- Not checked: "Signing out or deleting the account during the read, on screen (unit tests only)"; "Empty Trash or an Archive restore held past the 15-second limit, on screen (only a project's delete was)"; "Keyboard, touch and Korean".
+- Lesson: a call that finds nothing left to do answers without what another tab changed, so its tab keeps old rows → for each write, ask what its answer says when another tab was first.
+- Review: 1 a restore that another tab made first (mi-5, low to medium, note) → open; 2 the database test no longer proved the answer of Empty Trash (low, note) → fixed with this commit; 3 wrong sentences after a lost answer (low, note) → Phases 73 and 74; 4 Current state (low, note) → fixed with this commit.

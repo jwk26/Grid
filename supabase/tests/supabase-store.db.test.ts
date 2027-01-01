@@ -50,11 +50,13 @@ async function oneCall<T>(method: keyof typeof WRITE_FUNCTION, action: () => Pro
   return result;
 }
 
-// archive_bit() and unarchive_bit() stay in the database for older code, while the store's methods go
-// (Phase 73), so they are called here as the store would: the answer's `changes` reach the base.
-async function bitCall(fn: "archive_bit" | "unarchive_bit", id: string) {
+// A function called as the store would, without its method: the answer's `changes` reach the base and
+// nothing else does. archive_bit() and unarchive_bit() stay in the database for older code, while the
+// store's methods go (Phase 73); the store reads the account again after empty_trash(), which would hide
+// what its answer left out.
+async function plainCall(fn: "archive_bit" | "unarchive_bit" | "empty_trash", args: { p_id?: string } = {}) {
   calls.length = 0;
-  const outcome = await snapshot.command({ key: `bits:${id}`, send: () => callWrite(client, fn, { p_id: id }) });
+  const outcome = await snapshot.command({ key: args.p_id ? `bits:${args.p_id}` : "account", send: () => callWrite(client, fn, args) });
   expect(calls).toEqual([fn]);
   // A refusal resolves too, and it writes nothing.
   expect(outcome).toMatchObject({ outcome: "applied", envelope: { status: "applied" } });
@@ -269,9 +271,9 @@ describe("Supabase store: ordinary writes", () => {
     const bit = await store.createBit(bitData(node.id, 1));
     await oneCall("softDeleteBit", () => store.softDeleteBit(bit.id));
     await oneCall("restoreBit", () => store.restoreBit(bit.id));
-    await bitCall("archive_bit", bit.id);
+    await plainCall("archive_bit", { p_id: bit.id });
     expect((await store.getBit(bit.id))?.archivedAt).toEqual(expect.any(Number));
-    await bitCall("unarchive_bit", bit.id);
+    await plainCall("unarchive_bit", { p_id: bit.id });
     expect(await store.getBit(bit.id)).toMatchObject({ archivedAt: null, deletedAt: null });
     await oneCall("softDeleteNode", () => store.softDeleteNode(node.id));
     await oneCall("restoreNode", () => store.restoreNode(node.id));
@@ -292,6 +294,13 @@ describe("Supabase store: ordinary writes", () => {
     expect(result).toEqual({ status: "deleted" });
     expect(await store.getNode(a.id)).toBeUndefined();
     expect(await store.getBit(b.id)).toBeUndefined();
+
+    const c = await store.createNode(nodeData(9));
+    const d = await store.createBit(bitData(c.id, 2));
+    await store.softDeleteNode(c.id);
+    await plainCall("empty_trash");
+    expect(await store.getNode(c.id)).toBeUndefined();
+    expect(await store.getBit(d.id)).toBeUndefined();
 
     await oneCall("cleanupExpiredTrash", () => store.cleanupExpiredTrash());
   });
