@@ -706,6 +706,10 @@ Column rules (S11):
 
 The snapshot does not return `accounts`.
 
+`internal.demo_marks` (from Phase 80; `user_id` `uuid` PK → `auth.users (id)` on delete cascade, `marks` `jsonb`): what each demo item of a
+guest held when it was copied ([Demo items at the first sign-up](#demo-items-at-the-first-sign-up-from-phase-80)). No client role reads or
+writes it; it is in no snapshot, no backup and no fingerprint.
+
 `app.backup_status` (Phase 52; backup B8). Written only by `service_role`
 through the [backup functions](#backup-functions); the first run for an
 account creates its row, so a guest has none. It holds no domain data, so the
@@ -844,7 +848,8 @@ cleanup.
 - `griddo_writer` has `select`, `insert`, `update` and `delete` on the tables,
   except `delete` on `accounts`: an account row goes only with its auth user.
   It has no right on `backup_status`, and only `select` and `update` on
-  `restore_staging` (Phase 53).
+  `restore_staging` (Phase 53). On `internal.demo_marks` (from Phase 80) it has `select`, `insert` and
+  `delete`, with the policies above; `authenticated` and `service_role` have none.
 - `authenticated` reads its own `backup_status` row through the RLS policy
   above, for `get_snapshot()`.
 - **`service_role`** (Phase 52; backup B9) has exactly these rights in `app`,
@@ -1291,6 +1296,7 @@ function (S31). Every function follows the SQL function checklist in
 | Account | `ensure_account()`, `delete_my_account()`; `cancel_account_deletion()` (Phase 54) | [Account preparation](#account-preparation), [Account deletion](#account-deletion) |
 | Restore | `restore_account(p_restore_id, p_expected_fingerprint)` (Phase 53), called by the backup Edge Function with the user's JWT, never by the app | [Account backup](#account-backup) |
 | Snapshot | `get_snapshot()` | [Snapshot](#snapshot) |
+| Guest items | `count_guest_items()` (Phase 80; its first caller is Phase 82) | [Demo items at the first sign-up](#demo-items-at-the-first-sign-up-from-phase-80) |
 | Ordinary writes | One function per `DataStore` write method that production code calls: Node and Bit create, update, soft delete, restore, the Undo of a Node's move to Trash (`undo_trash_node()`, Phase 69, [Hook 5](#5-cascade-restore)), of a restore (`undo_restore()`, Phase 72, Hook 5) and of a Node's archive (`undo_archive_node()`, Phase 72, [Hook 11](#11-archive-restore)), hard delete, archive and unarchive; Chunk create, update and delete; Bit-to-Node promotion; `cleanup_expired_trash()`, which also records the visit (`accounts.last_visit_at`); `empty_trash()`; `set_favorite()` (Phase 56; its first caller is Phase 70, [Favorites](#favorites)) | [Application Hooks](#application-hooks) 1–11 and Hook 12's version rules. Last write wins: no expected version (S15) |
 | Inbox/Triage commands | One function per row of the [atomic command matrix](#atomic-command-matrix), plus one read-only reconcile function for each command that has a reconcile method today; `change_staged_type()` (Phase 58) has none and no production caller until Phase 78, and neither do `keep_scratch_done()` and `reopen_scratch()` (Phase 77) until Phase 79. From Phase 78 the app calls no reconcile function; they go with a contract after Phase 79 (PROMOTION_MAP §4) | [Repository Operation Contract](#repository-operation-contract) |
 
@@ -1775,11 +1781,45 @@ simply be repeated. In one transaction it:
      drawing and the board draws that project, but for 디자인 and 행정 (user, 2026-12-26). A guest seeded
      before keeps what it has.
 
-A real account gets no seed and starts with its system Nodes only (S10).
+A real account gets no seed and starts with its system Nodes only (S10). From Phase 82 a guest that signs up for the first time
+becomes the real account and keeps what the next section leaves.
 
 When the caller's auth user no longer exists (the account was deleted while a
 session was still open), `ensure_account()` cannot create the `accounts` row
 and returns `rejected` with `account_missing`.
+
+### Demo items at the first sign-up (from Phase 80)
+
+Real-use DECISION "Visual stage bundle 10" (user, 2026-12-04 and 2027-01-01). From Phase 82 the first sign-up links the provider's identity to
+the guest, so the user id, the rows and RLS stay (SPEC [Signing in from a guest](SPEC.md#signing-in-from-a-guest-from-phase-82)). The demo items that the visitor
+never touched are then removed, once.
+
+- **The mark.** The copy of the seed also writes, in the same transaction, one `internal.demo_marks` row: for every copied project, task and
+  idea its new id and the md5 of its content. Columns that a move, a Favorite, a trash, a restore or an archive writes are no content.
+
+  | Item | Its content |
+  |---|---|
+  | Project | title, icon, colour, deadline with its all-day flag |
+  | Task | title, description, icon, priority, status, deadline with its all-day flag, and of each step its id, title, description, status and date; not the order of the steps |
+  | Idea | title, and of each row its id and text; not whether the row is staged or placed, nor the order |
+
+  Comparing content, and not `mtime` or `version`, is needed: a project's `mtime` also moves when something enters or leaves it, and a
+  row's `version` rises alike for an edit and for a stage, with no time beside it.
+- **What stays:** an item whose content differs from its mark (edited; for an idea also a row added or deleted); everything that has no mark,
+  since the visitor made it; and every project above something that stays. A task or an idea stays whole, with its steps, rows and candidates.
+  A change that was taken back counts as none.
+- **What goes:** every other marked item, in the order of [Hook 6](#6-cascade-hard-delete-permanent), wherever it is: on a Grid, in Trash or in the Archive.
+  It is not moved to Trash and no backup holds it: a guest has none. The system Nodes are never touched. No rest of a kept item changes: no
+  `mtime`, no `version`, no cell.
+- **When.** `ensure_account()` does it after step 1, when the caller is not a guest and has a `demo_marks` row, and deletes that row in the same
+  transaction; so a closed tab is caught up at the next entry, a second call finds nothing to do, and a guest's items are never cleared. Its answer
+  gets `result.demo_cleared`, the number of projects, tasks and ideas removed, for SPEC's one toast; the key is missing when nothing was done.
+- **No mark, nothing removed:** a guest seeded before Phase 80 has no row and keeps every item if it signs up.
+- **The locks** are those of `restore_account()`, which also replaces rows across the whole account, so that a write of another tab waits or is refused.
+- **`count_guest_items()`**, exposed and read-only, answers the number of projects, tasks and ideas that would stay, without the projects that stay only
+  for what is in them, and 0 for an untouched guest. Both use one `internal` function for the rule, so the number that the visitor is told is
+  the number that the sign-up would keep. A caller without marks gets the number of items created after `seeded_at`. It is owned by `griddo_writer`, since no client role reads the marks.
+- **Expand:** until Phase 82 no account that is not a guest has a `demo_marks` row, so the deployed code never meets a clearing; the close counts such accounts, 0.
 
 ### Account deletion
 
@@ -1967,6 +2007,15 @@ rule changes every fingerprint once, as an added column does.
 - **Guests** (flow review G2). The function refuses every JWT whose
   `is_anonymous` claim is true, before any read or write, so a guest never
   gets a status row or an object.
+
+**What a backup holds** (from Phase 80; user, 2027-01-01). The function's mode `contents` takes a list name and its `etag`, and answers what the restore's question shows:
+the five items edited last (kind, title, the project's icon and colour, `mtime`) and the numbers of projects, tasks and ideas.
+
+- It reads and writes nothing else: no run, no status row, no rate limit of a restore. The user id comes from the verified JWT alone, a guest is refused, and the name is
+  resolved by `resolveBackupName`, as for a restore, so no other account's file can be named.
+- Counted are the items that a restore would bring to the Grids and the Ideas page: not in Trash, not archived, no system Node. The list takes its five from the same items by `mtime`, newest first, equal times by id.
+- A file whose `etag` changed answers `backup_changed`, an old format `unsupported_format`, and one over the unpack limit or unreadable a failure. None of them stops a restore from being asked: the question then stands without the list.
+- Titles go to the caller alone and into no log.
 
 **Restore** (Phase 53; backup B5):
 
@@ -2638,7 +2687,7 @@ back ([Account backup](#account-backup), Restore). A second run changes nothing.
 written down at the close and not asked about (user, 2026-12-29). Every function of Hooks 4 to 6 and 10 to 11 keeps the rule on
 its own. Until Phase 73 is deployed the Ideas page can still archive a Scratch, and until their contract `archive_bit()` and the
 Scratch Archive command stay callable by an old tab: the first DB phase that is opened after Phase 73 is deployed runs the function once more and
-removes those commands (PROMOTION_MAP §3.10b). Phase 77 is not that phase (user, 2027-01-01).
+removes those commands (PROMOTION_MAP §3.10b). That is **Phase 80**, which waits for that deploy; Phase 77 is not it (user, 2027-01-01).
 
 Completion never triggers this hook — archive is a manual lifecycle action and completion stays purely computed (see nodes/bits Completion notes). Completed-but-unarchived items remain on the grid.
 
