@@ -2320,7 +2320,7 @@ visual judgment. 340 can be left out without touching the others, if the time is
   the merge, and a count that is not 0 stops the close, unless every such row is an idea that was archived after the push (the exception of PLANNING_STANDARD §6). After the merge, a short check signed in on the deployed code: a test project archived and restored, sent to Trash and restored, a test task deleted for good, the Archive
   without single tasks, no console error. The ledger records each step's time, counts and result.
 
-### Task 335: [ ] The Undo of a restore, with the dates that were
+### Task 335: [x] The Undo of a restore, with the dates that were
 
 **Files and actions:**
 - A new migration, by SCHEMA Hook 5, "The Undo of a restore":
