@@ -2052,7 +2052,7 @@ taking it away; `pnpm typecheck` stays green with `archiveBit()`, `unarchiveBit(
 
 **Commit message:** `feat(store): a lost answer of a restore or a delete is judged by what the account holds`.
 
-### Task 339: [ ] The board's covers and Trash rows as test data
+### Task 339: [x] The board's covers and Trash rows as test data
 
 **Files and actions:**
 - `supabase/seed.sql` (local only, `dev` schema): `dev.seed_board_items(p_user uuid, p_variant text)`, executable by `service_role` alone, puts into one local guest what the board draws beside the seed. The app's own functions cannot make such
@@ -2282,6 +2282,7 @@ refused states of the other commands unchanged; the agent's isolated-browser che
 - `src/lib/menus/item-menu.ts` and `src/components/grid/item-menu.tsx`: the archived project's rows; `src/stores/archive-store.ts` (new): layout, sort and reading view as device preferences, the search and the place in the page for this session.
 - Sort and the covers' roving focus; the focus after a cover goes (Phase 69 mi-5); the tab's title.
 - `src/lib/copy/archive.ts`, `ko-copy.tsv`: 아카이브-1 to 8, 20, 92, 107, 108 and the words for assistive technology; `maps/grid.json`: the 6 scenes.
+- `scripts/visual-compare/plan.ts` and tests: a scene with a key that the tool does not know is refused, before the first scene that writes (Phase 72 mi-7).
 - `Issues_Deferred.md`: Phase 66 mi-4 and Phase 69 mi-5 close; Phase 57 mi-2 for the Archive.
 
 **Dependencies:** Tasks 343 and 344.

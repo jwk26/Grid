@@ -92,6 +92,7 @@ It is **not** the source of truth for issue details. The source remains each `do
 | `Issues_Phase_72.md` | mi-3 | Archive cleanup | A task archived by itself within 5 seconds of its project, with the project above archived within 5 seconds after that, stays archived in a live project when the topmost is restored. Needs old data or an old tab. | The close of Phase 72: `bits_near_their_node` of `lone-archives-count.sql` is 0 → closed; more than 0 stops the close and asks. |
 | `Issues_Phase_72.md` | mi-4 | Trash / two tabs | The hourly Trash cleanup in a second tab names no ids for what another tab deleted, so expired items stay listed until the next read (by reading; low, older; as Phase 69 mi-2). | Phase 74 Task 351 (user, 2027-01-01). |
 | `Issues_Phase_72.md` | mi-5 | Trash and Archive / two tabs | A restore that another tab has already made leaves what is inside the project listed in Trash or in the Archive, though it is live, until the next read: the answer holds the project's row alone (low to medium, older; seen in the browser). | Phase 73 Task 343, for both (user, 2027-01-01). |
+| `Issues_Phase_72.md` | mi-7 | Comparison tool / maps | A misspelled `variant` or `ownGuest` of a scene passes without a sign; with the second a scene writes into the guest that others share. (Low; no map uses either yet.) | Phase 73 Task 346, the first map with these keys, before its first scene that writes (user, 2027-01-01). |
 
 ## Resolved Historical Deferrals
 
