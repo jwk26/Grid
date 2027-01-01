@@ -138,9 +138,9 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 ## Task 337 — No task and no idea stays archived on its own
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 337 acceptance
-- Open: MI-2 and MI-3 (fixed, to be closed)
+- Status: Accepted
+- Next: Task 338
+- Open: none (MI-2 and MI-3 closed, mi-3 deferred)
 
 ### Log
 - Work plan:
@@ -167,9 +167,9 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - Review (`expert`, work plan): one Fix now (MI-2) and six low notes, taken into the plan above but one, left as a limit: a task archived alone, its project within 5 seconds after it and the one above within 5 more can stay in the Archive after a restore of the topmost. Not checked by it: real locks, rights on hosted Supabase, times, the screen.
 - Decision: go-ahead on the work plan, with both `[proposal]` points (user, 2027-01-01).
 - Decision: the close also stops and asks when an idea archived since 2026-12-30 00:00 in Korea is among what will be deleted: the [Archive] of the Ideas page still works, and the mock data approved is that of up to 2026-12-29 (user, 2027-01-01). With it the sentences of SCHEMA, the plan and DECISION, committed by themselves; PLANNING_STANDARD §5.2 follows.
-- MI-2 [Open]: a task that is in the Archive can be moved into a live project and stays archived there, so the cleanup would delete a task that was archived with its project (medium, unlikely, data loss; older than this task) — cause: `update_bit()` checks both projects, never the task's own `archived_at`; a slow connection or a second window is enough — fix: `[proposal]` 1.
+- MI-2 [Closed (user, 2027-01-01)]: a task that is in the Archive can be moved into a live project and stays archived there, so the cleanup would delete a task that was archived with its project (medium, unlikely, data loss; older than this task) — cause: `update_bit()` checks both projects, never the task's own `archived_at`; a slow connection or a second window is enough — fix: `[proposal]` 1.
 - Review (`expert`, stage 1, by reading): the SQL deletes what Hook 10 says and no more; one Fix now, MI-3. Taken: both race cases name their answer. For the browser check the old state is made by `archive_bit()` and the Ideas page, since the fixture is changed already. Left, low: in the edit window a refused move says "이 프로젝트로 옮길 수 없어요. 다른 프로젝트를 골라 주세요.", though no other project works either; the window normally closes, since the account is read again.
-- MI-3 [Open]: a task that was archived with its project and moved out of it before 2026-12-23 is deleted, and no number of the close shows it (medium, unlikely, data loss) — cause: a move keeps `archived_at`, so `tasks_since_phase_60` goes by the day of the project's archive — fix, proposed: a third number that stops the close: tasks to be deleted whose `archived_at` is that of a project of the account to the millisecond, as `archive_node()` writes it. It misses one whose project has been restored or deleted since.
+- MI-3 [Closed (user, 2027-01-01)]: a task that was archived with its project and moved out of it before 2026-12-23 is deleted, and no number of the close shows it (medium, unlikely, data loss) — cause: a move keeps `archived_at`, so `tasks_since_phase_60` goes by the day of the project's archive — fix, proposed: a third number that stops the close: tasks to be deleted whose `archived_at` is that of a project of the account to the millisecond, as `archive_node()` writes it. It misses one whose project has been restored or deleted since.
 - Question to the user (MI-3): add that number? Recommended. With it, two sentences: the count is run directly before the push, and the run after Phase 73 has the same numbers and the same question.
 - Decision: MI-3, the third number, with both sentences (user, 2027-01-01). Reflected with this entry in SCHEMA Hook 10, the plan, PLANNING_STANDARD and DECISION.
 - Stage 1 built. All new or changed tests failed on the old functions first. Of 21 defects put in one at a time 20 are caught, two of them (one of the two table locks missing) only after a check of the locks was added; the last, a wider correction, changes nothing, since those rows are deleted in the same call. The made-up trees are 700 now: every third never archives a task by itself and holds "no Bit archived on its own" after every step; the last hundred begin with such tasks and the cleanup.
@@ -184,6 +184,7 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - Decision: mi-3 is deferred, as a named exception in PLANNING_STANDARD §6 "Nothing out of sight", which it breaks. The count of the close gets one more number, Bits whose `archived_at` is 1 to 5,000 ms from their Node's: 0 closes mi-3, more than 0 stops the close and asks (user, 2027-01-01).
 - Decision: the restore of a backup of the old schema is checked on screen once before acceptance, on a local test account when the database is free, with the command in plain syntax (user, 2027-01-01).
 - The advisory review applied, with the four decisions; no change of the migration. A backup made on the old schema, with each of these items, was restored into a local test account after the migration: today's Archive shows 이사 with its tasks and no single task or idea, 영수증 정리 is in Trash, every number of the count is 0, no console error.
+- Decision: Task 337 is accepted, and MI-2 and MI-3 are closed (user, 2027-01-01).
 
 ### Checkpoint
 - Changed: migration `20261061000000_lone_archives.sql` (`internal.settle_lone_archives()` and its run for every account, `restore_account()`, `update_bit()`); `lone-archives-count.sql`; the local test data of `supabase/seed.sql`; a new database suite, the made-up trees, the restore suites; SCHEMA Hooks 8 and 10 and Account backup, the plan, PLANNING_STANDARD §5.2, DECISION, PROMOTION_MAP.

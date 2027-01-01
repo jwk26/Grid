@@ -2388,7 +2388,7 @@ every written row's `version` raised once and in `changes`; cross-account; again
 
 **Commit message:** `feat(db): an archive can be undone, also when the project above went after it`.
 
-### Task 337: [ ] No task and no idea stays archived on its own
+### Task 337: [x] No task and no idea stays archived on its own
 
 **Files and actions:**
 - A new migration, by SCHEMA Hook 10, "No Bit archived on its own": the `internal` function, for one account or for all; its run for every account under the table locks of `20261054000000_archive_repair.sql`; and `restore_account()`, which calls it for the caller after the rows are in. One statement of what counts, shared by all three.
