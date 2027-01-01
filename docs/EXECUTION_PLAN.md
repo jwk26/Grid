@@ -2934,7 +2934,7 @@ last task new parts stand beside today's.
 ### Task 367: [ ] The Calendar's head and its keys
 
 **Files and actions:**
-- `calendar-view-header.tsx` and its two pages: title, views, buttons, balloons with keys; `use-calendar-keys.ts` (new, with tests): `T`, `←`, `→`, `W`, `M`, and `/`, which goes to the Items pool's search until Task 370 brings the one search; `calendar-store.ts`: the one time that both views look at, by Task 361's functions; the tab's title.
+- `calendar-view-header.tsx` and its two pages: title, views, buttons, balloons with keys; `use-calendar-keys.ts` (new, with tests): `T`, `←`, `→`, `W`, `M`, and `/`, which goes to the Items pool's search until Task 370 brings the one search; `calendar-store.ts`: the one time that both views look at, by Task 361's functions, where `오늘` forgets the pair of a week and a month that the last change of view made (from January, `W`, `T`, `M`: today's month; week, `M`, `T`, `W`: today's week); the tab's title.
 - `src/lib/copy/calendar.ts` (new), `ko-copy.tsv`, `copy-table.test.ts`: 캘린더-41 to 43, 62, 63, 67 to 70, 74, 75, 날짜-29; `parts.css`; `maps/grid.json`: the scene.
 
 **Dependencies:** this phase's lifecycle gate. **Needs of the user:** one look.
