@@ -1419,8 +1419,8 @@ press on a narrow month can change a day it was not meant for. Phase 76 brings e
 1월" (user, 2026-12-27). Each button has a balloon with its name and its key.
 - **Keys** (user, 2026-12-06): `T` today, `←` and `→` the week or month before and after, `W` and `M` the two views, `/` the search of the left list, which opens when it is closed. They do nothing in a text field, with a modifier, during
   a drag, or while a menu or a dialog layer is open; `←` and `→` move inside the days or the left list when the focus is there. The button of a pressed key looks pressed for a moment.
-- The two views keep the time that is looked at: from a week to the month that holds most of its days, and back to that week while the month is the same; to another month's first week, or today's when it holds today. What was
-  looked at stays until the app is loaded again, which begins with today. The sidebar opens the week.
+- The two views keep the time that is looked at: from a week to the month that holds most of its days, and back to that week while the month is the same; to another month's first week, or today's when it holds today. A week opened from a
+  month and not turned goes back to that month, whichever holds most of its days (user, 2027-01-01). What was looked at stays until the app is loaded again, which begins with today. The sidebar opens the week.
 - After midnight today's marks and the line of the present time move by themselves.
 
 **A week** has seven days from Sunday, and no hours.
