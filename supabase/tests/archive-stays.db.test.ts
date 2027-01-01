@@ -619,10 +619,13 @@ function expectDelete(w: World, isRoot: (item: Item) => boolean, cutoff: number 
 // up: does it reach one of those within its 5 seconds. Then the cells, by the app's own functions.
 const near = (a: unknown, b: unknown) => Math.abs(Number(a) - Number(b)) <= 5000;
 function expectRestore(w: World, asked: Item, column: "deleted_at" | "archived_at", at: number, saw: (what: string, yes: boolean) => void, movedAt?: number): World {
+  // The Undo of an archive (Task 336): the time of an archive is given. It goes up through every archived Node, and
+  // leaves no task in the Archive in one that comes back.
+  const through = column === "archived_at" && movedAt !== undefined;
   const other = column === "deleted_at" ? "archived_at" : "deleted_at";
   const out: World = new Map([...w].map(([id, item]) => [id, { ...item }]));
   const along: Item[] = [];
-  for (let cur = asked, over = above(w, cur); asked[column] !== null && over && !alone(w, cur); cur = over, over = above(w, cur)) {
+  for (let cur = asked, over = above(w, cur); asked[column] !== null && over && (through || !alone(w, cur)); cur = over, over = above(w, cur)) {
     if (column === "deleted_at" ? over.deleted_at === null : over.archived_at === null || over.deleted_at !== null) break;
     along.unshift(over);
   }
@@ -667,7 +670,7 @@ function expectRestore(w: World, asked: Item, column: "deleted_at" | "archived_a
     };
     const comes = (item: Item): boolean => {
       if (item.id === from.id) return true;
-      if (!whole || item[column] === null || !inTime(item)) return false;
+      if (!whole || item[column] === null || !(inTime(item) || (through && item.kind === "bits"))) return false;
       const over = above(w, item);
       return over !== undefined && (item[other] !== null || over[other] === null) && reaches(over);
     };
@@ -698,9 +701,18 @@ function expectRestore(w: World, asked: Item, column: "deleted_at" | "archived_a
       saw("only its level changes", !back.has(item.id));
     }
   }
-  if (movedAt !== undefined) for (const id of back) if (!back.has(w.get(id as string)!.parent_id)) touched.add(w.get(id as string)!.parent_id);
+  if (movedAt !== undefined && !through) for (const id of back) if (!back.has(w.get(id as string)!.parent_id)) touched.add(w.get(id as string)!.parent_id);
   for (const [id, item] of out) if (touched.has(id)) item.mtime = at;
-  saw("undoes a move of a project that is back", movedAt !== undefined && asked[column] === null && back.size > 0);
+  saw("undoes a move of a project that is back", movedAt !== undefined && !through && asked[column] === null && back.size > 0);
+  if (through) {
+    const inside = (i: Item | undefined): boolean => i !== undefined && (i.id === list[0].id || inside(above(w, i)));
+    saw("an archive undone: two come back, one archived on its own", list.length === 2 && alone(w, asked));
+    saw("an archive undone: three come back", list.length === 3);
+    saw("an archive undone: alone to Home", home && list.length === 1);
+    saw("an archive undone: one above goes to Home", home && list.length > 1);
+    saw("an archive undone: a project stays archived on its own", [...w.values()].some((i) => i.kind === "nodes" && i.archived_at !== null && inside(i) && !back.has(i.id)));
+    saw("an archive undone: a task that was archived alone", [...w.values()].some((i) => i.kind === "bits" && back.has(i.id) && !near(i.archived_at, above(w, i)?.archived_at ?? 0)));
+  }
   saw("leaves the one above in Trash", list.length > 0 && leaves?.deleted_at != null);
   return out;
 }
@@ -828,15 +840,23 @@ const broken = (w: World): string[] => [...w.values()].flatMap((i) => {
   ].filter(Boolean);
 });
 
+/** mulberry32: a row of chance in exact integers, the same in every run. */
+const chance = (next: () => number) => () => {
+  let t = next();
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
+};
+
 describe("the rule, written apart from the SQL", () => {
-  it("agrees on 500 made-up trees, step by step, with nothing live under Trash or the Archive", async () => {
+  it("agrees on 600 made-up trees, step by step, with nothing live under Trash or the Archive", async () => {
     const seen: Record<string, number> = {};
     const saw = (what: string, yes: boolean) => { if (yes) seen[what] = (seen[what] ?? 0) + 1; };
     // 25 trees to a transaction: the rows of the ones before slow down the next ones.
     // Four accounts beside each other, each with transactions and a row of chance of its own.
     const part = (user: TestUser, from: number) => withActor(authed(user), async (db, owner) => {
       let state = 319 + from;
-      const random = () => ((state = (state * 1_103_515_245 + 12_345) % 2_147_483_648) / 2_147_483_648);
+      const random = chance(() => (state = (state + 0x6d2b79f5) | 0));
       const one = <T,>(of: readonly T[]): T => of[Math.floor(random() * of.length)];
       await owner(async () => {
         await account(db, user.id);
@@ -882,6 +902,8 @@ describe("the rule, written apart from the SQL", () => {
         const script: [what: string, title: string, wait?: number][] = [];
         // What the restores of this tree answered, with what was broken before each and the account as it was.
         let values: { value: RestoreValue; broken: string[]; was: World; next: boolean }[] = [];
+        // The archives of this tree: the project, the time it got, and the account before it.
+        let archives: { id: string; title: string; at: number; broken: string[]; was: World; next: boolean }[] = [];
         const start = random();
         // The project comes back alone and goes to Trash once more, then the Undo of its first move.
         if (inner.length > 0 && random() < 0.15) {
@@ -938,17 +960,55 @@ describe("the rule, written apart from the SQL", () => {
           script.push(...one(kinds));
           if (!script.some(([what]) => what === "back")) script.push(["back", "", one([1, MINUTE, DAY])]);
         }
+        if (tree % 4 === 1 && inner.length > 0) {
+          // An archive, often one above it too, and the Undo of the first.
+          script.length = 0;
+          const [name, over] = one(deep.length > 0 && random() < 0.7 ? deep : inner);
+          const higher = plan.find(([title]) => title === over)![1];
+          const beside = inner.find(([title, above]) => above === over && title !== name)?.[0];
+          const task = inside(name);
+          const soon = () => one([1, 3000, 5000, 5001, MINUTE]);
+          if (beside && random() < 0.6) script.push(["archive", beside, MINUTE]);
+          if (task && random() < 0.3) script.push(["archive", task, one([MINUTE, DAY])]);
+          const kinds: (typeof script)[] = [
+            [["archive", name, MINUTE], ["unsend", name, 1]],
+            [["archive", name, MINUTE], ["archive", over!, soon()], ["unsend", name, soon()], ["unsend", over!, 1]],
+            [["archive", name, MINUTE], ["archive", over!, soon()], ["unsend", over!, soon()], ["unsend", name, 1]],
+            [["archive", name, MINUTE], ["trash", over!, soon()], ["unsend", name, soon()]],
+            // Archived twice, and the Undo of the first time.
+            [["archive", name, MINUTE], ["unarchive", name, soon()], ["archive", name, soon()], ["unsend-first", name, soon()]],
+          ];
+          if (higher) kinds.push(
+            [["archive", name, MINUTE], ["archive", over!, soon()], ["archive", higher, soon()], ["unsend", name, soon()]],
+            [["archive", name, MINUTE], ["archive", over!, soon()], ["archive", higher, soon()], ["unsend", name, soon()]],
+            [["archive", name, MINUTE], ["archive", over!, MINUTE], ["trash", higher, soon()], ["unsend", name, soon()]],
+            [["archive", name, MINUTE], ["archive", over!, MINUTE], ["trash", higher, soon()], ["unsend", name, soon()]],
+          );
+          const chosen = one(kinds);
+          // Something new on the cell that the first one left.
+          if (random() < 0.4) chosen.splice(1, 0, ["fill", ""]);
+          script.push(...chosen);
+        }
         for (let step = 0; step < 9; step += 1) {
           const last = values.at(-1);
-          const next = script.shift() ?? (last?.next && random() < 0.4 ? (["back", "", 1] as const) : undefined);
+          const next = script.shift() ?? (last?.next && random() < 0.4 ? (["back", "", 1] as const) : archives.at(-1)?.next && random() < 0.4 ? (["unsend", "", 1] as const) : undefined);
           const ms = next?.[2] ?? one([1, 3000, 5000, 5001, 20_000, DAY, 16 * DAY, 31 * DAY]);
           await owner(() => pass(db, user.id, ms));
           values = values.map((v) => ({ ...v, value: aged(v.value, ms) }));
+          archives = archives.map((a) => ({ ...a, at: a.at - ms }));
           const w = await read(db, user.id);
           const nodes = [...w.values()].filter((i) => i.kind === "nodes");
           const bits = [...w.values()].filter((i) => i.kind === "bits");
           if (nodes.length === 0) break;
-          const what = next?.[0] ?? one(["trash", "trash", "archive", "archive", "bit", "bit", "hard", "empty", "cleanup", "cleanup", "restore", "restore", "restore", "unarchive", "unarchive", "unarchive", "undo", "undo", "fill", "back", "back", "back", "move", "move", "new"]);
+          // Something was done since the last restore or archive, so its Undo does not come at once any more.
+          const settle = () => {
+            values = values.map((v) => ({ ...v, next: false }));
+            archives = archives.map((a) => ({ ...a, next: false }));
+          };
+          const bare = (m: World) => [...m.values()].sort((a, b) => ((a.id as string) < (b.id as string) ? -1 : 1)).map((i) => ({
+            ...i, version: 0, mtime: 0, favorite_order: null, deleted_at: 0, archived_at: 0, times: [i.deleted_at, i.archived_at].map((t) => t !== null),
+          }));
+          const what = next?.[0] ?? one(["trash", "trash", "archive", "archive", "bit", "bit", "hard", "empty", "cleanup", "cleanup", "restore", "restore", "restore", "unarchive", "unarchive", "unarchive", "undo", "undo", "fill", "back", "back", "back", "unsend", "unsend", "move", "move", "new"]);
           if (what === "move" || what === "home" || what === "new") {
             // Nobody else is asked: a move that is refused changes nothing.
             const live = nodes.filter((i) => i.deleted_at === null && i.archived_at === null);
@@ -961,7 +1021,7 @@ describe("the rule, written apart from the SQL", () => {
             } else if (into && into.kind === "nodes" && live.includes(into)) {
               await owner(() => addBit(db, user.id, { title: `${into.title}*${step}`, parentId: into.id as string, x, y, mtime: 1 }));
             }
-            values = values.map((v) => ({ ...v, next: false }));
+            settle();
             continue;
           }
           if (what === "back") {
@@ -976,8 +1036,6 @@ describe("the rule, written apart from the SQL", () => {
             expect(list(got), label).toEqual(list(want ?? w));
             const before = new Set([...broken(w), ...chosen.broken]);
             expect(broken(got).filter((b) => !before.has(b)), label).toEqual([]);
-            const bare = (m: World) => list(m).map((i) => ({ ...i, version: 0, mtime: 0, favorite_order: null, deleted_at: 0, archived_at: 0,
-              times: [i.deleted_at, i.archived_at].map((t) => t !== null) }));
             // At once: the account as it was, but for one that broke the shared rules already. Steps within 5 seconds
             // leave a project in the Archive under one in Trash, which then counts as something left in it, and a task
             // archived on its own gets its project's time.
@@ -992,11 +1050,11 @@ describe("the rule, written apart from the SQL", () => {
               inTrash.filter((i) => i.kind === "nodes").map((i) => i.id), inTrash.filter((i) => i.kind === "bits").map((i) => i.id),
             ]);
             expect(stuck, `${label}: everything in Trash can be restored`).toEqual([]);
-            values = values.map((v) => ({ ...v, next: false }));
+            settle();
             continue;
           }
           if (what === "fill") {
-            values = values.map((v) => ({ ...v, next: false }));
+            settle();
             // A new item on the cell that one in Trash or in the Archive has left, in a live Grid.
             const left = one([...w.values()].filter((i) => {
               const over = above(w, i);
@@ -1008,8 +1066,10 @@ describe("the rule, written apart from the SQL", () => {
             else if (taken) await owner(() => addNode(db, user.id, { ...taken, parentId: left.parent_id as string | null, level: left.level as number }));
             continue;
           }
+          const unsent = !what.startsWith("unsend") ? undefined : what === "unsend-first" ? archives.find((a) => a.title === next![1]) : next?.[1] ? archives.findLast((a) => a.title === next[1]) : next ? archives.at(-1) : archives.length > 0 ? one(archives) : undefined;
+          if (what.startsWith("unsend") && !unsent) continue;
           const inState = [...w.values()].filter((i) => (what === "restore" ? i.deleted_at !== null : what === "unarchive" && i.archived_at !== null));
-          const target = [...w.values()].find((i) => i.title === next?.[1])
+          const target = (unsent ? w.get(unsent.id) : undefined) ?? [...w.values()].find((i) => i.title === next?.[1])
             ?? one(inState.length > 0 && random() < 0.95 ? inState : what === "bit" && bits.length > 0 ? bits : nodes);
           let id = target.id as string;
           let fn: string;
@@ -1037,6 +1097,16 @@ describe("the rule, written apart from the SQL", () => {
             const later = target.deleted_at !== null && !(Number(target.deleted_at) <= movedAt && Number(target.deleted_at) >= movedAt - 5000);
             want = later ? w : expectRestore(w, target, "deleted_at", at, saw, movedAt);
             saw("a later move holds against an Undo", later);
+          } else if (unsent) {
+            fn = "undo_archive_node";
+            id = unsent.id;
+            movedAt = unsent.at;
+            const item = w.get(id);
+            refused = item === undefined || item.deleted_at !== null;
+            const later = item !== undefined && item.archived_at !== null && !(Number(item.archived_at) <= movedAt && Number(item.archived_at) >= movedAt - 5000);
+            want = refused || later || item!.archived_at === null ? w : expectRestore(w, item!, "archived_at", at, saw, movedAt);
+            saw("an archive undone: archived again later", later);
+            saw("an archive undone: nothing to do", !refused && !later && item!.archived_at === null);
           } else if (what === "restore" || what === "unarchive") {
             const column = what === "restore" ? "deleted_at" : "archived_at";
             fn = `${what}_${target.kind === "bits" ? "bit" : "node"}`;
@@ -1053,11 +1123,30 @@ describe("the rule, written apart from the SQL", () => {
             (movedAt === undefined ? run(c, fn, what === "empty" || what === "cleanup" ? undefined : id) : call(c, fn, [id, movedAt])) as Promise<ChangeEnvelope>);
           expect(e.status, label).toBe(refused ? "rejected" : "applied");
           const answered = undoOf(e as unknown as Envelope);
-          values = values.map((v) => ({ ...v, next: false }));
+          settle();
+          if (fn === "archive_node" && !refused && want !== w) archives.push({ id, title: target.title as string, at, broken: broken(w), was: w, next: true });
+          if (unsent && !refused) {
+            const home = [...want.values()].find((i) => i.parent_id === null && w.get(i.id as string)!.parent_id !== null);
+            expect(e.result, label).toEqual({ id, went_home: home?.id ?? null });
+          }
           if (answered && what !== "undo") values.push({ value: answered, broken: broken(w), was: w, next: true });
           const got = await read(db, user.id);
           const byId = (m: World) => [...m.values()].sort((a, b) => ((a.id as string) < (b.id as string) ? -1 : 1));
           expect(byId(got), label).toEqual(byId(want));
+          if (unsent) {
+            // Apart from the rule above: at once gives the account as it was, and no task stays in the Archive in a project
+            // that came back. Two archives within 5 seconds come back together, so those are left out.
+            const ofIts = [...unsent.was.values()].some((i) => i.archived_at !== null && near(i.archived_at, at));
+            if (unsent.next && unsent.broken.length === 0 && !ofIts) {
+              expect(bare(got), label).toEqual(bare(unsent.was));
+              saw("an archive undone at once", true);
+            }
+            for (const item of got.values()) {
+              const over = above(got, item);
+              const cameBack = over !== undefined && over.archived_at === null && w.get(over.id as string)!.archived_at !== null;
+              if (item.kind === "bits" && cameBack) expect(item.archived_at, `${label}: ${item.title} left in the Archive`).toBeNull();
+            }
+          }
           for (const item of got.values()) {
             const over = above(got, item);
             if (over && (over.deleted_at !== null || over.archived_at !== null)) {
@@ -1080,7 +1169,7 @@ describe("the rule, written apart from the SQL", () => {
     });
     await Promise.all([0, 25, 50, 75].map(async (start) => {
       const own = await createTestUser(`as-trees-${start}`);
-      for (let from = start; from < 500; from += 100) await part(own, from);
+      for (let from = start; from < 600; from += 100) await part(own, from);
     }));
     // The trees really reach the states that the task is about.
     for (const what of ["stays under one in Trash", "lost its parent", "lost its parent in Trash", "deleted", "refused",
@@ -1088,7 +1177,10 @@ describe("the rule, written apart from the SQL", () => {
       "undoes a move of a project that is back", "a later move holds against an Undo",
       "undone at once", "undone later", "nothing to undo", "the item is gone", "something new goes along", "an entry that left stays", "an entry archived meanwhile stays",
       "one that stood in the Archive goes back to Trash", "its project has no entry", "an old one under one archived meanwhile stays", "one that is in Trash again keeps its time",
-      "on Home by hand, its former project archived", "goes back under its former project", "finds no way back under it", "one above goes back too", "one above stays, since something is in it", "a project waits for its task"]) {
+      "on Home by hand, its former project archived", "goes back under its former project", "finds no way back under it", "one above goes back too", "one above stays, since something is in it", "a project waits for its task",
+      "an archive undone: two come back, one archived on its own", "an archive undone: three come back", "an archive undone: alone to Home", "an archive undone: one above goes to Home",
+      "an archive undone: a project stays archived on its own", "an archive undone: a task that was archived alone", "an archive undone: archived again later", "an archive undone: nothing to do",
+      "an archive undone at once"]) {
       expect(seen[what] ?? 0, `${what} (${JSON.stringify(seen)})`).toBeGreaterThan(10);
     }
   }, 300_000);

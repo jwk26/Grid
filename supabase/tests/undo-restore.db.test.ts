@@ -6,7 +6,7 @@ import { scratchBreakdownToRow, stagedCandidateToRow } from "@/lib/db/row-mappin
 import { assertChangeSet, type Envelope as ChangeEnvelope } from "./helpers/change-set";
 import { insertRow, withActor } from "./helpers/db";
 import { account, addBit, addChunk, addNode, authed, call, grow, sql, stored, type Envelope, type Plan, type Row } from "./helpers/lifecycle";
-import { aged, DAY, LEVEL1, LEVEL2, MINUTE, now, scene, still, undoOf, written, type RestoreValue, type Scene } from "./helpers/scene";
+import { aged, all, DAY, LEVEL1, LEVEL2, MINUTE, now, scene, sound, still, undoOf, written, type RestoreValue, type Scene } from "./helpers/scene";
 import { createTestUser, signedInClient, type TestUser } from "./helpers/users";
 
 // Task 335: undo_restore(), the Undo of a restore (SCHEMA Hook 5, "The Undo of a restore"). `home` is 집안일,
@@ -25,10 +25,6 @@ const inScene = <const P extends Plan>(plan: P, test: (s: Scene<P>) => Promise<v
 const LIVE = { deleted_at: null, archived_at: null };
 const up = (r: Row, n = 1) => Number(r.version) + n;
 type Any = Pick<Scene<Plan>, "db" | "owner">;
-const all = async (db: Client) =>
-  (await db.query(`select to_jsonb(n) as r from app.nodes n union all select to_jsonb(b) from app.bits b
-    union all select to_jsonb(s) from app.scratch_breakdowns s union all select to_jsonb(c) from app.staged_candidates c`))
-    .rows.map((x) => x.r as Row).sort((a, b) => (String(a.id) < String(b.id) ? -1 : 1));
 /** The account but for what an Undo does not give back. */
 const same = async (db: Client) => (await all(db)).map((r) => ({ ...r, version: 0, mtime: 0, favorite_order: null }));
 const waitWith = async (s: { wait: (ms: number) => Promise<void> }, value: RestoreValue, ms = MINUTE) => {
@@ -50,17 +46,6 @@ const undone = async <P extends Plan>(s: Scene<P>, value: RestoreValue): Promise
 };
 const taken = (s: Any, parent: string | null, level: number, x: number, y: number) =>
   s.owner(() => addNode(s.db, user.id, { title: "taken", parentId: parent, level, x, y, mtime: 1 }));
-/** No item is out of sight or stuck: the shared rules of the phase. */
-const sound = async (db: Client) => {
-  const rows = new Map((await all(db)).filter((r) => "parent_id" in r).map((r) => [r.id, r]));
-  for (const r of rows.values()) {
-    const over = r.parent_id === null ? undefined : rows.get(r.parent_id);
-    const alone = r.level !== undefined && r.archived_at !== null && (!over || over.archived_at === null || Math.abs(Number(over.archived_at) - Number(r.archived_at)) > 5000);
-    if (over?.archived_at != null) expect(r.archived_at, `${r.title} under the archived ${over.title}`).not.toBeNull();
-    if (r.deleted_at === null && over?.deleted_at != null) expect(alone, `${r.title} under the trashed ${over.title}`).toBe(true);
-    if (r.level === undefined && r.archived_at !== null) expect(over?.archived_at, `${r.title} archived on its own`).not.toBeNull();
-  }
-};
 
 describe("each way back: the Undo gives the account as it was", () => {
   const plan1 = [...LEVEL1, ["box", "home", "bit"]] as const satisfies Plan;

@@ -254,6 +254,16 @@ export const FUNCTION_CASES: Record<string, FunctionCases> = {
       title: "before + changes equals after, and a row left out of `changes` fails it",
     },
   },
+  undo_archive_node: {
+    crossAccount: {
+      file: "undo-archive.db.test.ts",
+      title: "leaves another account's rows untouched and sees nothing of them",
+    },
+    changeSet: {
+      file: "undo-archive.db.test.ts",
+      title: "before + changes equals after, and a row left out of `changes` fails it",
+    },
+  },
   archive_node: {
     crossAccount: {
       file: "archive-writes.db.test.ts",

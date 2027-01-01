@@ -393,6 +393,45 @@ describe("Supabase store: ordinary writes", () => {
     });
   });
 
+  // Task 336, its observable acceptance.
+  describe("the Undo of an archive is one call", () => {
+    const grown = async (x: number) => {
+      const home = await store.createNode(nodeData(x, { y: 7 }));
+      const dishes = await store.createBit(bitData(home.id, 1));
+      const move = await store.createNode(nodeData(2, { parentId: home.id, level: 1 }));
+      const quote = await store.createBit(bitData(move.id, 3));
+      return { home, dishes, move, quote };
+    };
+    const isLive = async (i: Awaited<ReturnType<typeof grown>>) => {
+      for (const { id } of [i.home, i.move]) expect(await store.getNode(id)).toMatchObject({ archivedAt: null, deletedAt: null });
+      for (const { id } of [i.dishes, i.quote]) expect(await store.getBit(id)).toMatchObject({ archivedAt: null, deletedAt: null });
+    };
+
+    it("이사, then 집안일 archived: the Undo of 이사 brings both back, and that of 집안일 writes nothing", async () => {
+      const i = await grown(1);
+      await store.archiveNode(i.move.id);
+      const at = (await store.getNode(i.move.id))!.archivedAt!;
+      await store.archiveNode(i.home.id);
+      const homeAt = (await store.getNode(i.home.id))!.archivedAt!;
+      await expect(oneCall("undoArchiveNode", () => store.undoArchiveNode(i.move.id, at))).resolves.toEqual({ wentHome: null });
+      await isLive(i);
+      const { parentId, x, y } = i.move;
+      expect(await store.getNode(i.move.id)).toMatchObject({ parentId, x, y });
+      const { version } = (await store.getNode(i.home.id))!;
+      await expect(oneCall("undoArchiveNode", () => store.undoArchiveNode(i.home.id, homeAt))).resolves.toEqual({ wentHome: null });
+      expect((await store.getNode(i.home.id))!.version).toBe(version);
+    });
+
+    it("집안일 in Trash: 이사 goes to Home, and the answer says so", async () => {
+      const i = await grown(2);
+      await store.archiveNode(i.move.id);
+      const at = (await store.getNode(i.move.id))!.archivedAt!;
+      await store.softDeleteNode(i.home.id);
+      await expect(oneCall("undoArchiveNode", () => store.undoArchiveNode(i.move.id, at))).resolves.toEqual({ wentHome: i.move.id });
+      expect(await store.getNode(i.move.id)).toMatchObject({ parentId: null, level: 0, archivedAt: null, deletedAt: null });
+    });
+  });
+
   it("promotes a Bit into a Node with one call", async () => {
     const node = await store.createNode(nodeData(10));
     const bit = await store.createBit(bitData(node.id, 3));

@@ -3,7 +3,7 @@ import type { Client } from "pg";
 import { describe, expect, it } from "vitest";
 import { connect } from "./helpers/db";
 import { openSession, race, waitForLockWait, type Envelope } from "./helpers/lifecycle";
-import { asWriter, DAY, end, free, inWorld, restoreOf, run, type World } from "./helpers/races";
+import { asWriter, bothOrders, DAY, end, free, inWorld, restoreOf, run, settled, type Side, type World } from "./helpers/races";
 
 // Task 320 under concurrency (SCHEMA Locks): the restores against what they meet on one tree, in both orders,
 // on committed data. The pairs that other suites hold are named in the ledger; an unarchive of 이사 against the
@@ -150,6 +150,213 @@ describe("a restore from Trash", () => {
       applied(await race(u, await restoreOf(u), run("restore_bit", i.dishes), "restore_bit"));
       expect(await row("home")).toMatchObject({ deleted_at: null });
       expect(await row("dishes")).toMatchObject({ deleted_at: null });
+    });
+  }, 60_000);
+});
+
+// Task 336: the Undo of the archive of 이사, whose project was archived after it. Alone it brings both back.
+describe("the Undo of an archive", () => {
+  const start = async (w: World) => {
+    await settled(w.u, run("archive_node", w.i.move));
+    await w.owner.query("update app.nodes set archived_at = archived_at - $2::bigint where id = $1", [w.i.move, DAY]);
+    await w.owner.query("update app.bits set archived_at = archived_at - $2::bigint where parent_id = $1", [w.i.move, DAY]);
+    await settled(w.u, run("archive_node", w.i.home));
+    return Number((await w.row("move")).archived_at);
+  };
+  const inTrash = async (w: World) => {
+    const at = await start(w);
+    await settled(w.u, run("soft_delete_node", w.i.home));
+    await w.owner.query("update app.nodes set deleted_at = $2 where id = $1", [w.i.home, Date.now() - 35 * DAY]);
+    await w.owner.query("update app.bits set deleted_at = $2 where parent_id = $1", [w.i.home, Date.now() - 35 * DAY]);
+    return at;
+  };
+  const undoOf = (at: number, w: World) => run("undo_archive_node", w.i.move, at);
+  const pair = (label: string, from: typeof start, other: Parameters<typeof bothOrders>[3], waiting: string, check: (side: Side<number>, e: { undo: Envelope; other: Envelope }) => Promise<void>) =>
+    bothOrders(`rr-a${label}`, from, ["undo_archive_node", undoOf], other, waiting, check);
+  const live = async (w: World, names: readonly ("home" | "move" | "dishes" | "quote")[]) => {
+    for (const n of names) expect(await w.row(n), n).toMatchObject({ deleted_at: null, archived_at: null });
+  };
+  const ALL = ["home", "move", "dishes", "quote"] as const;
+
+  it("against a trash of 집안일: 이사 goes along with it, or to Home", async () => {
+    await pair("t", start, (w) => run("soft_delete_node", w.i.home), "soft_delete_node", async ({ undoFirst, w }, e) => {
+      applied([e.undo, e.other]);
+      expect((await w.row("home")).deleted_at).not.toBeNull();
+      expect(e.undo.result).toMatchObject({ went_home: undoFirst ? null : w.i.move });
+      if (undoFirst) expect((await w.row("move")).deleted_at).toBe((await w.row("home")).deleted_at);
+      else expect(await w.row("move")).toMatchObject(HOME);
+    });
+  }, 60_000);
+
+  it("against a trash of 이사 itself: it goes to Trash live, or is refused there", async () => {
+    await pair("s", start, (w) => run("soft_delete_node", w.i.move), "soft_delete_node", async ({ undoFirst, w }, e) => {
+      expect(e.other.status).toBe("applied");
+      if (undoFirst) expect(await w.row("move")).toMatchObject({ parent_id: w.i.home, archived_at: null });
+      else expect(e.undo).toMatchObject({ status: "rejected", rejection: { code: "invalid_target" } });
+      expect((await w.row("move")).deleted_at).not.toBeNull();
+      expect((await w.row("home")).archived_at === null).toBe(undoFirst);
+    });
+  }, 60_000);
+
+  it("against an archive of 집안일: both are archived together, or both come back", async () => {
+    const alone = async (w: World) => {
+      const at = await start(w);
+      await settled(w.u, run("unarchive_node", w.i.home));
+      return at;
+    };
+    await pair("x", alone, (w) => run("archive_node", w.i.home), "archive_node", async ({ undoFirst, w }, e) => {
+      applied([e.undo, e.other]);
+      if (undoFirst) for (const n of ALL) expect((await w.row(n)).archived_at, n).toBe((await w.row("home")).archived_at);
+      else await live(w, ALL);
+      expect((await w.row("home")).archived_at === null).toBe(!undoFirst);
+    });
+  }, 60_000);
+
+  it("against a restore of 집안일 from Trash: 이사 is on Home, or back inside it", async () => {
+    await pair("r", inTrash, (w) => run("restore_node", w.i.home), "restore_node", async ({ undoFirst, w }, e) => {
+      applied([e.undo, e.other]);
+      if (undoFirst) expect(await w.row("move")).toMatchObject(HOME);
+      else await live(w, ALL);
+      expect(await w.row("move")).toMatchObject({ parent_id: undoFirst ? null : w.i.home });
+    });
+  }, 60_000);
+
+  it("against an unarchive of 집안일: both are back, each row written once", async () => {
+    await pair("u", start, (w) => run("unarchive_node", w.i.home), "unarchive_node", async ({ w }, e) => {
+      applied([e.undo, e.other]);
+      await live(w, ALL);
+      for (const n of ALL) expect(await w.row(n), n).toMatchObject({ version: 3 });
+    });
+  }, 60_000);
+
+  it("against the Undo of the archive of 집안일, and the same Undo in two tabs", async () => {
+    for (const name of ["home", "move"] as const) {
+      await pair(`o-${name}`, start, async (w) => run("undo_archive_node", w.i[name], (await w.row(name)).archived_at), "undo_archive_node", async ({ w }, e) => {
+        applied([e.undo, e.other]);
+        await live(w, ALL);
+        for (const n of ALL) expect(await w.row(n), n).toMatchObject({ version: 3 });
+      });
+    }
+  }, 60_000);
+
+  it.each([["hard_delete_node", "h"], ["cleanup_expired_trash", "c"]])("against %s of 집안일: 이사 is on Home", async (fn, label) => {
+    await pair(label, inTrash, (w) => (fn === "hard_delete_node" ? run(fn, w.i.home) : run(fn)), fn, async ({ undoFirst, w }, e) => {
+      applied([e.undo, e.other]);
+      expect(await w.row("home")).toBeUndefined();
+      expect(await w.row("move")).toMatchObject(HOME);
+      await live(w, ["quote"]);
+      // Later it was there already: the delete had put it on Home.
+      expect(e.undo.result).toMatchObject({ went_home: undoFirst ? w.i.move : null });
+    });
+  }, 60_000);
+
+  const create = (parent: string, x: number, y: number) => run("create_node", randomUUID(), JSON.stringify({ title: "n", color: "hsl(1, 50%, 50%)", icon: "Home", parent_id: parent, x, y }));
+  it("against a create in the cell of 이사, and in another cell of 집안일", async () => {
+    const onlyMove = async (w: World) => {
+      const at = await start(w);
+      await settled(w.u, run("unarchive_node", w.i.home));
+      return at;
+    };
+    for (const own of [true, false]) {
+      await pair(`n-${own}`, onlyMove, async (w) => {
+        const r = await w.row("move");
+        return own ? create(w.i.home, r.x as number, r.y as number) : create(w.i.home, 11, 7);
+      }, "create_node", async ({ undoFirst, w }, e) => {
+        expect(e.undo.status).toBe("applied");
+        await live(w, ALL);
+        if (own && undoFirst) expect(e.other).toMatchObject({ status: "rejected", rejection: { code: "cell_taken" } });
+        else expect(e.other.status).toBe("applied");
+        expect([(await w.row("move")).x, (await w.row("move")).y]).toEqual(own && !undoFirst ? [0, 0] : [4, 1]);
+      });
+      // 집안일 still in the Archive: the create comes in once it is back, and is refused before.
+      await pair(`m-${own}`, start, async (w) => {
+        const r = await w.row("move");
+        return own ? create(w.i.home, r.x as number, r.y as number) : create(w.i.home, 11, 7);
+      }, "create_node", async ({ undoFirst, w }, e) => {
+        expect(e.undo.status).toBe("applied");
+        await live(w, ALL);
+        if (undoFirst && !own) expect(e.other.status).toBe("applied");
+        else expect(e.other).toMatchObject({ status: "rejected", rejection: { code: undoFirst ? "cell_taken" : "parent_inactive" } });
+      });
+    }
+  }, 120_000);
+
+  it("against set_favorite, which renumbers the Node above: no deadlock", async () => {
+    await pair("f", start, (w) => run("set_favorite", w.i.other, 0), "set_favorite", async ({ w }, e) => {
+      applied([e.undo, e.other]);
+      await live(w, ALL);
+      expect(await w.row("top")).toMatchObject({ favorite_order: 1 });
+    });
+  }, 60_000);
+
+  it("against restore_account: the later one sees the earlier one", async () => {
+    await pair("a", start, (w) => restoreOf(w.u), "restore_account", async ({ undoFirst, w }, e) => {
+      expect(e.undo.status).toBe("applied");
+      if (undoFirst) expect(e.other).toMatchObject(changed);
+      else expect(e.other.status).toBe("applied");
+      await live(w, ALL);
+    });
+  }, 60_000);
+
+  // A race with something in 집안일 itself does not show this: 집안일 is above 이사, so its row is held either way.
+  it("holds the whole tree of the topmost project that comes back; a restore of 이사 alone does not", async () => {
+    for (const through of [true, false]) {
+      await inWorld(`rr-al-${through}`, {}, async (w) => {
+        await start(w);
+        const db = await asWriter(w.u);
+        try {
+          await db.query("select internal.lock_restore($1, $2, false, p_through => $3)", [w.u.id, w.i.move, through]);
+          for (const n of ["top", "home", "move"] as const) expect(await free(w.i[n]), n).toBe(false);
+          expect(await free(w.i.quote, "bits")).toBe(false);
+          expect(await free(w.i.dishes, "bits")).toBe(!through);
+        } finally {
+          await end(db);
+        }
+      });
+    }
+  }, 60_000);
+
+  it("takes the Grid of a project beside 이사 too, and nothing of a live project above", async () => {
+    await inWorld("rr-ag", {}, async (w) => {
+      const shed = randomUUID();
+      await w.owner.query("insert into app.nodes select (jsonb_populate_record(n, jsonb_build_object('id', $2::text, 'x', 9, 'y', 7))).* from app.nodes n where id = $1", [w.i.move, shed]);
+      const at = await start(w);
+      const db = await openSession(w.u);
+      try {
+        expect((await run("undo_archive_node", w.i.move, at)(db)).status).toBe("applied");
+        const { rows } = await w.owner.query("select pg_try_advisory_xact_lock(hashtextextended('grid:' || $1::text || ':' || $2::text, 0)) as got", [w.u.id, shed]);
+        expect(rows).toEqual([{ got: false }]);
+      } finally {
+        await end(db);
+      }
+      await settled(w.u, run("unarchive_node", w.i.home));
+      const writer = await asWriter(w.u);
+      try {
+        await writer.query("select internal.lock_restore($1, $2, false, p_through => true)", [w.u.id, w.i.move]);
+        expect(await free(w.i.move)).toBe(false);
+        expect(await free(w.i.dishes, "bits")).toBe(true);
+      } finally {
+        await end(writer);
+      }
+    });
+  }, 60_000);
+
+  it("집안일 is archived while the Undo of 이사 waits: it goes on with the locks of 집안일", async () => {
+    await inWorld("rr-as", {}, async (w) => {
+      await start(w);
+      await settled(w.u, run("unarchive_node", w.i.home));
+      const [first, second, watcher] = [await openSession(w.u), await asWriter(w.u), await connect()];
+      try {
+        await run("archive_node", w.i.home)(first);
+        const pending = second.query("select internal.lock_restore($1, $2, false, p_through => true)", [w.u.id, w.i.move]);
+        await waitForLockWait(watcher, "lock_restore");
+        await first.query("commit");
+        await pending;
+        expect(await free(w.i.dishes, "bits")).toBe(false);
+      } finally {
+        await end(first, second);
+        await watcher.end();
+      }
     });
   }, 60_000);
 });

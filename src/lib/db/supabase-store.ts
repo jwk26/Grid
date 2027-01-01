@@ -99,6 +99,7 @@ import {
   callCreateNode,
   callDeleteChunk,
   callEmptyTrash,
+  callUndoArchiveNode,
   callUndoRestore,
   callUndoTrashNode,
   callEnsureAccount,
@@ -155,6 +156,7 @@ type OrdinaryWriteKey =
   | "restoreNode"
   | "undoTrashNode"
   | "undoRestore"
+  | "undoArchiveNode"
   | "hardDeleteNode"
   | "cleanupExpiredTrash"
   | "emptyTrash"
@@ -228,6 +230,7 @@ export const WRITE_FUNCTION: Record<OrdinaryWriteKey | CommandWriteKey, string> 
   restoreNode: "restore_node",
   undoTrashNode: "undo_trash_node",
   undoRestore: "undo_restore",
+  undoArchiveNode: "undo_archive_node",
   hardDeleteNode: "hard_delete_node",
   cleanupExpiredTrash: "cleanup_expired_trash",
   emptyTrash: "empty_trash",
@@ -883,6 +886,20 @@ export function createSupabaseStore(
       );
     },
     unarchiveNode: async (id) => restoreResult(await send(`nodes:${id}`, (c) => callById(c, "unarchive_node", id), nodeAbout(id))),
+    undoArchiveNode: async (id, archivedAt) => {
+      const envelope = await send(
+        `nodes:${id}`,
+        (c) => callUndoArchiveNode(c, id, archivedAt),
+        nodeAbout(id),
+        [],
+        null,
+        (current) => {
+          const row = current.nodes.get(id);
+          return row !== undefined && row.archivedAt === null && row.deletedAt === null;
+        },
+      );
+      return { wentHome: (envelope.result as { went_home?: string | null } | null)?.went_home ?? null };
+    },
     cleanupExpiredTrash: async () => {
       // An automatic call: while offline it waits for the next hour, with no toast.
       if (storeOptions.isOffline?.()) return { status: "deleted" };

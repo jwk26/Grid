@@ -47,6 +47,13 @@ export type RestoreUndo = Readonly<{
  */
 export type RestoreResult = Readonly<{ undo: RestoreUndo | null; wentHome: boolean }>;
 
+/**
+ * What the Undo of an archive did. `wentHome` is the id of the Node that came out to Home, since the one above it
+ * is in Trash, or null. It is the topmost Node that came back: the one that was asked for, or one above it, which
+ * then has that one inside.
+ */
+export type UndoArchiveResult = Readonly<{ wentHome: string | null }>;
+
 export type AddBreakdownCommand = RepositoryOperationCommand<{
   breakdownId: string;
   scratchBitId: string;
@@ -367,6 +374,11 @@ export interface DataStore {
    * Archive with its former times, or nothing is written when it was changed since (SCHEMA Hook 5).
    */
   undoRestore(undo: RestoreUndo): Promise<void>;
+  /**
+   * The Undo of an archive, which gave the Node this `archivedAt`: the Node comes back with every archived one
+   * above it, or nothing is written when it is live or was archived again since (SCHEMA Hook 11).
+   */
+  undoArchiveNode(id: string, archivedAt: number): Promise<UndoArchiveResult>;
   unarchiveBit(id: string): Promise<void>;
 
   // --- Favorites (Phase 56; no component or hook calls it until the sidebar phase) ---

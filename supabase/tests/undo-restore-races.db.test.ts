@@ -5,7 +5,7 @@ import { baseEntities } from "@/lib/db/boundary-cases";
 import { scratchBreakdownToRow } from "@/lib/db/row-mapping";
 import { connect, insertRow } from "./helpers/db";
 import { race, waitForLockWait, type Envelope } from "./helpers/lifecycle";
-import { asWriter, DAY, end, free, inWorld, restoreOf, run, settled, type World } from "./helpers/races";
+import { asWriter, bothOrders, DAY, end, free, inWorld, restoreOf, run, settled, type Side, type World } from "./helpers/races";
 import { undoOf, type RestoreValue } from "./helpers/scene";
 
 // Task 335 under concurrency (SCHEMA Locks): the Undo of a restore against what it meets on one tree, in both
@@ -15,29 +15,11 @@ import { undoOf, type RestoreValue } from "./helpers/scene";
 const applied = (e: Envelope[]) => expect(e.map((x) => [x.status, x.rejection?.code])).toEqual([["applied", undefined], ["applied", undefined]]);
 const undo = (value: RestoreValue) => (db: Client) => run("undo_restore", value)(db);
 
-type Side = { undoFirst: boolean; w: World; value: RestoreValue };
 /** The two calls in both orders, each on a tree of its own. */
-async function both(
-  label: string, start: (w: World) => Promise<RestoreValue>, other: (w: World) => ((db: Client) => Promise<Envelope>) | Promise<(db: Client) => Promise<Envelope>>,
-  waiting: string, check: (side: Side, e: { undo: Envelope; other: Envelope }) => Promise<void>,
-) {
-  for (const undoFirst of [true, false]) {
-    await inWorld(`urr-${label}-${undoFirst ? 1 : 2}`, {}, async (w) => {
-      const value = await start(w);
-      const call = await other(w);
-      const [a, b] = undoFirst ? await race(w.u, undo(value), call, waiting) : await race(w.u, call, undo(value), "undo_restore");
-      const e = undoFirst ? { undo: a, other: b } : { undo: b, other: a };
-      await check({ undoFirst, w, value }, e);
-      // Nothing live under one in Trash or in the Archive; undo-restore.db.test.ts and the made-up trees have all the rules.
-      const { rows } = await w.owner.query(
-        `with item as (select id, title, parent_id, deleted_at, archived_at from app.nodes where user_id = $1
-                       union all select id, title, parent_id, deleted_at, archived_at from app.bits where user_id = $1)
-         select i.title from item i join app.nodes o on o.id = i.parent_id
-          where (o.deleted_at is not null or o.archived_at is not null) and i.deleted_at is null and i.archived_at is null`, [w.u.id]);
-      expect(rows).toEqual([]);
-    });
-  }
-}
+const both = (
+  label: string, start: (w: World) => Promise<RestoreValue>, other: Parameters<typeof bothOrders>[3], waiting: string,
+  check: (side: Side<RestoreValue>, e: { undo: Envelope; other: Envelope }) => Promise<void>,
+) => bothOrders(`urr-${label}`, start, ["undo_restore", undo], other, waiting, check);
 const old = async (w: World, column: "deleted_at" | "archived_at", ...names: (keyof World["i"])[]) => {
   const time = Date.now() - 35 * DAY;
   for (const table of ["nodes", "bits"]) await w.owner.query(`update app.${table} set ${column} = $2 where id = any ($1)`, [names.map((n) => w.i[n]), time]);

@@ -564,6 +564,86 @@ describe("restore: an unknown outcome says whether the item came back", () => {
     expect(isReportedFailure(await settled)).toBe(true);
   });
 
+  // Task 336: the Undo of an archive.
+  it("the Undo of an archive is one call, and tells whether a project went to Home, and which", async () => {
+    for (const [result, wentHome] of [
+      [{ id: NODE, went_home: null }, null], [{ id: NODE, went_home: NODE }, NODE], [{ id: NODE, went_home: TOP }, TOP], [{ id: NODE }, null], [null, null],
+    ] as const) {
+      const t = setup(() => ok(applied({}, result)));
+      await t.snapshot.load();
+      await expect(t.store.undoArchiveNode(NODE, 7)).resolves.toEqual({ wentHome });
+      expect(t.rpc.mock.calls.map(([name, args]) => [name, args])).toEqual([["undo_archive_node", { p_id: NODE, p_archived_at: 7 }]]);
+    }
+  });
+
+  it("the Undo of an archive, refused: the rule's code, a full Home told apart, and nobody was told", async () => {
+    for (const rejection of [{ code: "grid_full" }, { code: "grid_full", home: true }, { code: "invalid_target" }, { code: "not_found" }] as const) {
+      const t = setup(() => ok({ ...rejected(rejection.code), rejection }));
+      await t.snapshot.load();
+      const error = await t.store.undoArchiveNode(NODE, 7).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(WriteRejectedError);
+      expect((error as WriteRejectedError).rejection).toEqual(rejection);
+      expect(isReportedFailure(error)).toBe(false);
+    }
+  });
+
+  it.each([
+    ["live", {}, true],
+    ["still in the Archive", { archivedAt: 7 }, false],
+    ["in Trash", { deletedAt: 7 }, false],
+    ["archived and in Trash", { archivedAt: 7, deletedAt: 9 }, false],
+    ["gone", null, false],
+  ] as const)("the Undo of an archive after a lost answer, the project %s", async (_name, now, kept) => {
+    const t = setup(() => NO_ANSWER);
+    await t.snapshot.load();
+    t.fetchSnapshot.mockImplementation(async () => ({
+      ...rowsWith("node", "live"), nodes: now ? [nodeToRow({ ...baseEntities.node, id: NODE, ...now }, USER)] : [],
+    }) as never);
+    const settled = t.store.undoArchiveNode(NODE, 7).then(() => null, (e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(0);
+    const error = await settled;
+    expect(error).toBeInstanceOf(WriteOutcomeUnknownError);
+    expect((error as WriteOutcomeUnknownError).kept).toBe(kept);
+    expect(t.rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("the Undo of an archive waits for the archive itself, and is not known when the refetch failed", async () => {
+    let answer!: (result: RpcResult) => void;
+    const t = setup((name) => (name === "archive_node" ? new Promise<RpcResult>((resolve) => (answer = resolve)) : NO_ANSWER));
+    await t.snapshot.load();
+    const archive = t.store.archiveNode(NODE).catch(() => undefined);
+    const settled = t.store.undoArchiveNode(NODE, 7).then(() => null, (e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(t.rpc.mock.calls.map(([name]) => name)).toEqual(["archive_node"]);
+    t.fetchSnapshot.mockRejectedValue(new Error("offline"));
+    answer(ok(applied({ nodes: { upserted: [nodeToRow({ ...baseEntities.node, id: NODE, archivedAt: 7 }, USER)], deleted: [] } })));
+    await archive;
+    await vi.advanceTimersByTimeAsync(0);
+    expect(t.rpc.mock.calls.map(([name]) => name)).toEqual(["archive_node", "undo_archive_node"]);
+    expect(((await settled) as WriteOutcomeUnknownError).kept).toBeNull();
+  });
+
+  it("the Undo of an archive is not sent while offline, and an answer after the account was left is told to nobody", async () => {
+    const reportOffline = vi.fn();
+    const off = setup(() => ok(applied()));
+    const store = createSupabaseStore(off.snapshot, () => ({ rpc: off.rpc }) as unknown as GriddoSupabaseClient, { isOffline: () => true, reportOffline });
+    await expect(store.undoArchiveNode(NODE, 7)).rejects.toBeInstanceOf(WriteOfflineError);
+    expect(reportOffline).toHaveBeenCalledTimes(1);
+    expect(off.rpc).not.toHaveBeenCalled();
+
+    for (const late of [applied({}, { id: NODE, went_home: null }), rejected("grid_full")]) {
+      let answer!: (result: RpcResult) => void;
+      const t = setup(() => new Promise<RpcResult>((resolve) => (answer = resolve)));
+      await t.snapshot.load();
+      const settled = t.store.undoArchiveNode(NODE, 7).then(() => null, (e: unknown) => e);
+      await vi.advanceTimersByTimeAsync(0);
+      t.snapshot.reset();
+      answer(ok(late));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(isReportedFailure(await settled)).toBe(true);
+    }
+  });
+
   it.each(["node", "bit"] as const)("a %s whose refetch failed is not known", async (kind) => {
     const t = await restoring(kind, () => NO_ANSWER);
     t.fetchSnapshot.mockRejectedValue(new Error("offline"));

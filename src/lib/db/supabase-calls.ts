@@ -176,6 +176,9 @@ export const callUndoRestore = (client: GriddoSupabaseClient, undo: RestoreUndo)
   // The generated type of a jsonb argument knows no readonly list.
   callWrite(client, "undo_restore", { p_undo: undo as unknown as Json } satisfies Args<"undo_restore">);
 
+export const callUndoArchiveNode = (client: GriddoSupabaseClient, id: string, archivedAt: number) =>
+  callWrite(client, "undo_archive_node", { p_id: id, p_archived_at: archivedAt } satisfies Args<"undo_archive_node">);
+
 export const callEmptyTrash = (client: GriddoSupabaseClient) => callWrite(client, "empty_trash", {});
 
 export const callCleanupExpiredTrash = (client: GriddoSupabaseClient) =>

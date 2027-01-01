@@ -1,4 +1,5 @@
 import type { Client } from "pg";
+import { expect } from "vitest";
 import { assertChangeSet, type Envelope as ChangeEnvelope } from "./change-set";
 import { withActor } from "./db";
 import { account, authed, call, grow, pass, sql, stored, type Envelope, type Owner, type Plan, type Row } from "./lifecycle";
@@ -26,6 +27,32 @@ export const aged = (value: RestoreValue, ms: number): RestoreValue => {
 /** A row as it was before a step: go() resets every mtime. */
 export const still = (a: Row) => ({ ...a, mtime: 1 });
 
+/** Every item and idea row that the caller sees. */
+export const all = async (db: Client) =>
+  (await db.query(`select to_jsonb(n) as r from app.nodes n union all select to_jsonb(b) from app.bits b
+    union all select to_jsonb(s) from app.scratch_breakdowns s union all select to_jsonb(c) from app.staged_candidates c`))
+    .rows.map((x) => x.r as Row).sort((a, b) => (String(a.id) < String(b.id) ? -1 : 1));
+/** No item is out of sight or stuck: the shared rules of the phase. */
+export const sound = async (db: Client) => {
+  const rows = new Map((await all(db)).filter((r) => "parent_id" in r).map((r) => [r.id, r]));
+  for (const r of rows.values()) {
+    const over = r.parent_id === null ? undefined : rows.get(r.parent_id);
+    const alone = r.level !== undefined && r.archived_at !== null && (!over || over.archived_at === null || Math.abs(Number(over.archived_at) - Number(r.archived_at)) > 5000);
+    if (over?.archived_at != null) expect(r.archived_at, `${r.title} under the archived ${over.title}`).not.toBeNull();
+    if (r.deleted_at === null && over?.deleted_at != null) expect(alone, `${r.title} under the trashed ${over.title}`).toBe(true);
+    if (r.level === undefined && r.archived_at !== null) expect(over?.archived_at, `${r.title} archived on its own`).not.toBeNull();
+  }
+};
+// Fills a Grid but for the free cells.
+export async function fill(db: Client, owner: Owner, userId: string, parent: string | null, level: number, free: { x: number; y: number }[] = []) {
+  await owner(() => db.query(
+    `insert into app.nodes (id, user_id, title, color, icon, mtime, created_at, level, x, y, parent_id)
+     select gen_random_uuid(), $1, 'f', 'hsl(210, 80%, 55%)', 'folder', 1, 1, $3, g % 18, g / 18, $2 from generate_series(0, 161) g
+      where g <> all ($4::int[])`,
+    [userId, parent, level, free.map((c) => c.y * 18 + c.x)],
+  ));
+}
+
 export type Scene<P extends Plan> = {
   db: Client;
   owner: Owner;
@@ -37,6 +64,8 @@ export type Scene<P extends Plan> = {
   undo: (name: P[number][0], movedAt: unknown) => Promise<Envelope>;
   /** The Undo of a restore, with the value that the restore answered (Phase 72), the same way. */
   undoRestore: (value: unknown) => Promise<Envelope>;
+  /** The Undo of the archive that gave the project this `archived_at` (Phase 72), the same way. */
+  undoArchive: (name: P[number][0], archivedAt: unknown) => Promise<Envelope>;
   wait: (ms: number) => Promise<void>;
   row: (name: P[number][0]) => Promise<Row>;
   rows: () => Promise<Record<P[number][0], Row>>;
@@ -57,6 +86,7 @@ export async function scene<const P extends Plan>(user: TestUser, plan: P, test:
       go: (fn, name, reserved) => step(fn, [...(name === undefined ? [] : [i[name]]), ...(reserved ? [JSON.stringify(reserved)] : [])]),
       undo: (name, movedAt) => step("undo_trash_node", [i[name], movedAt]),
       undoRestore: (value) => step("undo_restore", [value]),
+      undoArchive: (name, archivedAt) => step("undo_archive_node", [i[name], archivedAt]),
       wait: (ms) => owner(() => pass(db, user.id, ms)),
       rows: async () => Object.fromEntries(await Promise.all(plan.map(async ([name]) => [name, await row(name)]))) as Record<P[number][0], Row>,
     });

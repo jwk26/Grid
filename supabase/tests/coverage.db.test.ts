@@ -77,12 +77,12 @@ describe("registered function cases", () => {
     const db = await connect();
     const client = ["archive_bit(uuid)", "archive_node(uuid)", "cleanup_expired_trash()", "empty_trash()", "hard_delete_bit(uuid)", "hard_delete_node(uuid)", "soft_delete_node(uuid)",
       "restore_bit(uuid,jsonb)", "restore_node(uuid,jsonb)", "unarchive_bit(uuid,jsonb)", "unarchive_node(uuid,jsonb)", "undo_trash_node(uuid,bigint)",
-      "undo_restore(jsonb)", "trash_scratch(uuid,integer,jsonb)"];
+      "undo_restore(jsonb)", "undo_archive_node(uuid,bigint)", "trash_scratch(uuid,integer,jsonb)"];
     const helpers = [
       "archived_on_its_own(bigint,bigint)", "lock_purge(uuid,bigint)", "lock_tree(uuid,uuid,boolean)",
       "purge(uuid,uuid[],uuid[],bigint,bigint)", "purge_closure(uuid,uuid[],bigint)", "trash_ids(uuid,uuid)",
-      "lock_restore(uuid,uuid,boolean,uuid)", "pick_node_cell(uuid,uuid,jsonb,integer,integer)", "restore_one_bit(uuid,uuid,boolean,jsonb)",
-      "restore_tree(uuid,uuid,boolean,jsonb,bigint,uuid,bigint)", "top_in_state(uuid,uuid,boolean)",
+      "lock_restore(uuid,uuid,boolean,uuid,boolean)", "restore_rejection(jsonb)", "pick_node_cell(uuid,uuid,jsonb,integer,integer)", "restore_one_bit(uuid,uuid,boolean,jsonb)",
+      "restore_tree(uuid,uuid,boolean,jsonb,bigint,uuid,bigint)", "top_in_state(uuid,uuid,boolean,boolean)",
       "drop_candidates(uuid,uuid)", "lock_undo(uuid,uuid[],uuid,uuid)", "undo_entries(jsonb)", "undo_nodes(uuid,uuid[],uuid[])", "valid_undo(jsonb,bigint)",
       "purge_nodes(uuid,uuid[],uuid[])", "trash_node_roots(uuid,bigint)", "waits_for_task(uuid,uuid,bigint)",
     ];

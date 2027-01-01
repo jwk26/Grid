@@ -352,6 +352,9 @@ isOneToOne: false
 "unarchive_node":
 { Args: { "p_id": string,"p_reserved_cells"?: Json }; Returns: Json
                            },
+"undo_archive_node":
+{ Args: { "p_archived_at": number,"p_id": string }; Returns: Json
+                           },
 "undo_direct_placement":
 { Args: { "p_result": Json,"p_source": Json }; Returns: Json
                            },

@@ -67,6 +67,7 @@ const INJECTABLE_NAMES = [
   "restoreNode",
   "undoTrashNode",
   "undoRestore",
+  "undoArchiveNode",
   "unarchiveNode",
   "hardDeleteNode",
   "createBit",
@@ -95,6 +96,8 @@ export type InjectionOutcome =
   | "not_applied"
   | "rejected"
   | "rejected-not-found"
+  | "rejected-home-full"
+  | "rejected-invalid-target"
   | "conflict";
 
 export const INJECTION_OUTCOME_LABELS: Record<InjectionOutcome, string> = {
@@ -104,6 +107,8 @@ export const INJECTION_OUTCOME_LABELS: Record<InjectionOutcome, string> = {
   not_applied: "Not applied",
   rejected: "Rejected",
   "rejected-not-found": "Rejected — another reason (not_found)",
+  "rejected-home-full": "Rejected — Home is full (grid_full)",
+  "rejected-invalid-target": "Rejected — in Trash by then (invalid_target)",
   conflict: "Conflict",
 };
 
@@ -162,6 +167,11 @@ const WRITE_OUTCOMES = [
 // A restore answers a full Grid with `rejected`; any other refusal is forced on its own (Phase 60).
 const RESTORE_OUTCOMES = [...WRITE_OUTCOMES, "rejected-not-found"] as const;
 
+// What comes out of the Archive can need a cell of Home, and for its Undo the project went to Trash meanwhile
+// (Phase 72).
+const UNARCHIVE_OUTCOMES = [...WRITE_OUTCOMES, "rejected-home-full"] as const;
+const UNDO_ARCHIVE_OUTCOMES = [...RESTORE_OUTCOMES, "rejected-home-full", "rejected-invalid-target"] as const;
+
 // Change staged type answers applied, already_applied, rejected or conflict, or no answer; with no
 // reconcile twin, a forced unknown outcome runs the store's own refetch and classification.
 const CLIENT_COMMAND_OUTCOMES = [
@@ -176,6 +186,12 @@ const CLIENT_COMMAND_OUTCOMES = [
 // Grid for the restores, `not_found` for the rest. `cell_taken`, `grid_full` and `not_found` are
 // state-dependent, so the store refetches once after them, as it does after a real refusal.
 type WriteRejectionCode = "cell_taken" | "grid_full" | "not_found";
+
+const FORCED_REJECTION: Partial<Record<InjectionOutcome, { code: string; home?: true }>> = {
+  "rejected-not-found": { code: "not_found" },
+  "rejected-home-full": { code: "grid_full", home: true },
+  "rejected-invalid-target": { code: "invalid_target" },
+};
 
 const writeSpec = (label: string, outcomes: readonly InjectionOutcome[] = WRITE_OUTCOMES): InjectableMethodSpec => ({
   label,
@@ -192,6 +208,7 @@ const WRITE_REJECTION: Partial<Record<InjectableMethod, WriteRejectionCode>> = {
   updateBit: "cell_taken",
   restoreNode: "grid_full",
   undoTrashNode: "grid_full",
+  undoArchiveNode: "grid_full",
   unarchiveNode: "grid_full",
   restoreBit: "grid_full",
   unarchiveBit: "grid_full",
@@ -269,7 +286,8 @@ const SPECS: Record<InjectableMethod, InjectableMethodSpec> = {
   restoreNode: writeSpec("Restore Node", RESTORE_OUTCOMES),
   undoTrashNode: writeSpec("Undo a trashed Node", RESTORE_OUTCOMES),
   undoRestore: writeSpec("Undo a restore"),
-  unarchiveNode: writeSpec("Unarchive Node"),
+  undoArchiveNode: writeSpec("Undo an archived Node", UNDO_ARCHIVE_OUTCOMES),
+  unarchiveNode: writeSpec("Unarchive Node", UNARCHIVE_OUTCOMES),
   hardDeleteNode: writeSpec("Delete Node for good"),
   createBit: writeSpec("Create Bit"),
   updateBit: writeSpec("Edit or move Bit"),
@@ -476,6 +494,8 @@ async function runWithInjection(
       await real.call(store, command);
       throw new Error(`${STATE_SWITCH_MARKER}: injected unknown outcome (${method}, answer lost)`);
     case "rejected-not-found":
+    case "rejected-home-full":
+    case "rejected-invalid-target":
       throw new Error(`${STATE_SWITCH_MARKER}: ${injection.outcome} is forced at the client only`);
     default:
       return injectedResult(store, method, command, injection.outcome);
@@ -532,12 +552,14 @@ async function injectedRpc(real: RpcCall, name: string, args: Record<string, unk
       return LOST;
     case "rejected":
     case "rejected-not-found":
+    case "rejected-home-full":
+    case "rejected-invalid-target":
       return {
         data: {
           status: "rejected",
           result: null,
           changes: {},
-          rejection: { code: injection.outcome === "rejected" ? (WRITE_REJECTION[method] ?? "not_found") : "not_found" },
+          rejection: FORCED_REJECTION[injection.outcome] ?? { code: WRITE_REJECTION[method] ?? "not_found" },
         },
         error: null,
         status: 200,

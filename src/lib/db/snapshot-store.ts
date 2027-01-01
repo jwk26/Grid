@@ -46,6 +46,8 @@ export type Rejection = {
   code: string;
   table?: string;
   limit?: number;
+  /** With `grid_full` from `unarchive_node()` and `undo_archive_node()`: the full Grid is Home. */
+  home?: true;
   deletion_requested_at?: number;
   server_now?: number;
 };

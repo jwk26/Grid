@@ -15,7 +15,7 @@ export type Envelope = {
   status: string;
   result: unknown;
   changes: { nodes?: Table; bits?: Table; chunks?: Table; scratch_breakdowns?: Table; staged_candidates?: Table };
-  rejection?: { code: string; table?: string; limit?: number };
+  rejection?: { code: string; table?: string; limit?: number; home?: true };
 };
 export type Owner = <R>(run: () => Promise<R>) => Promise<R>;
 

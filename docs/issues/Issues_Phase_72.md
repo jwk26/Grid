@@ -86,8 +86,8 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: stage 2, the store, and the drafts of the SQL and the database tests (no database needed)
-- Open: mi-1
+- Next: Finish: the full gate, the `expert` review, the Checkpoint
+- Open: mi-1, mi-2
 
 ### Log
 - Work plan:
@@ -111,3 +111,7 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - Review (`expert`, work plan): no fault in the design, also on 185,000 Undos in a model outside the database; one Fix now (the test by name of 집안일 alone going to Home) and six notes, taken into the plan above, the last one as mi-1. Not checked by it: Postgres itself, deadlocks, times.
 - mi-1 [Open]: the made-up trees of four suites draw from a row of chance that leaves the exact integers and falls into one cycle of 10,466 values, so more trees or other seeds add little (low, older than this task) — cause: `state * 1_103_515_245` in a JavaScript number — fix: a generator on `Math.imul`, in `archive-stays.db.test.ts` with this task; `restores`, `pull-deadlines` and `chunk-place` are left.
 - Decision: go-ahead on the work plan, with the two added keys `result.went_home` and `rejection.home` (user, 2027-01-01).
+- Both stages built. All 66 new or changed tests failed on the old functions. Of 39 defects put into the SQL one at a time 38 are caught, three of them only after a race or a check was added (이사 itself sent to Trash; the Grid of a project beside 이사; a live project above is not locked); the last, a read without the account, changes nothing under RLS.
+- The made-up trees are 600 now, with a sound row of chance (mi-1); two others agreed with the rule too. At account size (500 projects, 2,500 tasks in one tree; medians, old and new in turn on a cleaned table): the restore 1.7 seconds before and 1.4 after, the Undo 1.7 and, called from a task's project deep inside, 1.4. A query that only the Undo of a move needs was taken out of its way.
+- Review (`expert`, both stages): no Fix now; seven low notes. By its own 1,600 random trees through the real functions, with moves, promotions and deletes, over 2,200 Undos broke no rule. Done: the state switch can force a full Home, for the unarchive too, which Task 342 needs in the browser. Three notes are for Task 342 (mi-2); one is mi-1. Left, older than this task: three steps within about 7 seconds (a project archived, the one above it trashed, the one above that archived) leave the first out of Trash under one in Trash; the Undo is safe there. The older races of `restores-races` do not use the new shared check.
+- mi-2 [Open]: what Task 342 meets and its text does not say (low) — (1) 이사 comes back inside 집안일, and 집안일 went to Home since 살림 is in Trash: 아카이브-104 with the name of 이사 would be untrue, and so would 휴지통-6 when 살림 was deleted for good; which name to use, or silence, is the user's decision. (2) After a lost answer that was kept nothing tells that a project went to Home, so the projects above are compared with those before. (3) `{ wentHome: null }` also comes when nothing was written, since the project was archived again; the item is read again before a toast. — proposed: to Phase 73, a line in Task 342 and a row in `Issues_Deferred.md`.

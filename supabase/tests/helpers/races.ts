@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Client } from "pg";
 import { expect } from "vitest";
 import { connect } from "./db";
-import { call, committed, grow, openSession, sql, type Envelope, type Row } from "./lifecycle";
+import { call, committed, grow, openSession, race, sql, type Envelope, type Row } from "./lifecycle";
 import { beginRestore, exportOf, fingerprintOf, stageRestore } from "./restore";
 import type { TestUser } from "./users";
 
@@ -39,6 +39,32 @@ export async function restoreOf(u: TestUser) {
   await beginRestore(u.id, id);
   await stageRestore(u.id, id, backup);
   return run("restore_account", id, await fingerprintOf(u.id));
+}
+
+type Call = (db: Client) => Promise<Envelope>;
+export type Side<V> = { undoFirst: boolean; w: World; value: V };
+/** An Undo (Phase 72) and another call in both orders, each on a tree of its own. `fn` and `waiting` name the two. */
+export async function bothOrders<V>(
+  label: string, start: (w: World) => Promise<V>, [fn, undo]: [fn: string, undo: (value: V, w: World) => Call], other: (w: World) => Call | Promise<Call>,
+  waiting: string, check: (side: Side<V>, e: { undo: Envelope; other: Envelope }) => Promise<void>,
+) {
+  for (const undoFirst of [true, false]) {
+    await inWorld(`${label}-${undoFirst ? 1 : 2}`, {}, async (w) => {
+      const value = await start(w);
+      const [mine, call] = [undo(value, w), await other(w)];
+      const [a, b] = undoFirst ? await race(w.u, mine, call, waiting) : await race(w.u, call, mine, fn);
+      await check({ undoFirst, w, value }, undoFirst ? { undo: a, other: b } : { undo: b, other: a });
+      // Nothing live under one in Trash or in the Archive, no task in the Archive under a live one; the suites on one
+      // connection and the made-up trees have all the rules.
+      const { rows } = await w.owner.query(
+        `with item as (select id, title, parent_id, deleted_at, archived_at, false as task from app.nodes where user_id = $1
+                       union all select id, title, parent_id, deleted_at, archived_at, true from app.bits where user_id = $1)
+         select i.title from item i join app.nodes o on o.id = i.parent_id
+          where ((o.deleted_at is not null or o.archived_at is not null) and i.deleted_at is null and i.archived_at is null)
+             or (i.task and i.archived_at is not null and o.archived_at is null)`, [w.u.id]);
+      expect(rows).toEqual([]);
+    });
+  }
 }
 
 export const asWriter = async (u: TestUser) => {
