@@ -1463,7 +1463,7 @@ type WriteEnvelope<Result> = {
       { upserted: DatabaseRow[]; deleted: string[] }
     >
   >;
-  rejection?: { code: string; table?: string; limit?: number };
+  rejection?: { code: string; table?: string; limit?: number; home?: true };
 };
 ```
 
@@ -1483,6 +1483,8 @@ type WriteEnvelope<Result> = {
   applied (user, 2026-10-25).
 - `rejection.limit` carries the limit number with `account_limit`, because
   the numbers differ for guests and live only on the server.
+- `rejection.home` is true with a `grid_full` of `unarchive_node()` or `undo_archive_node()` when the full Grid is Home
+  (from Phase 72; user, 2027-01-01); otherwise the key is missing.
 - `rejection.code` names the rule: `account_limit`, `cell_taken`,
   `grid_full`, `not_found`, `invalid_target` (a move into a descendant, a Bit
   onto Home, a system-Node rule, from Phase 69 an archive or unarchive of an item in
@@ -2660,6 +2662,7 @@ its own, `undo_archive_node(p_id, p_archived_at)`, called with the Node and the 
 - A Node that is live already, or was archived again later, is `applied` with no write. One in Trash is `invalid_target`, with its
   row. No time or one below 0 is `invalid_input`; the other refusals are those of `unarchive_node()`.
 - The Favorites do not come back.
+- `result.went_home` is the id of the Node that went to Home, the topmost of them, or null. It can be 집안일 with 이사 inside it.
 
 ### Scratch Bit Permanent Deletion
 

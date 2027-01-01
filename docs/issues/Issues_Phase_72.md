@@ -81,3 +81,33 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - Not checked: times on production ("I have none for production"); one state "stays undecidable: a project without an entry, unarchived and archived again meanwhile, that holds an older archived entry".
 - Lesson: an Undo that gives an old date back broke a rule elsewhere that leaned on "a project is never older in Trash than what is in it" → when a change lets a date go backwards, search for every reader of that date (here the cleanup) before the code. A list helper in `= any (…)` was worked out for every row again (LEARNINGS, Phase 71).
 - Review: 1 a task in Trash deleted before its 30 days (medium, fix now) → fixed (`f12c2d8f`), by the user's decision; 2 a task's date beside a project that only changes its level (low, note) → fixed (`d2490bb2`); 3 an earlier value, 4 a hand-made value (low, note) → open, left; 5 words of SCHEMA, 6 a comment (low, note) → fixed (`d2490bb2`).
+
+## Task 336 — The Undo of an archive
+
+### Current state
+- Status: In Progress
+- Next: stage 2, the store, and the drafts of the SQL and the database tests (no database needed)
+- Open: mi-1
+
+### Log
+- Work plan:
+  - **Order:** first what needs no database (stage 2 with its unit tests, the SQL and the database tests as drafts), then stage 1 whenever the hold file is free; each stage is committed once its tests pass.
+  - **Stage 1, the function** (`User looks at or decides: none`). Migration `20261060000000_undo_archive.sql`, bodies from `pg_get_functiondef()` after a reset.
+    - `internal.top_in_state()` and `internal.lock_restore()` get `p_through` (default false; the old forms are dropped): the walk up goes through every archived Node and stops below a live one or one in Trash.
+    - `internal.restore_tree()` with `p_moved_at` and `p_deleted = false` is the Undo: the Node asked for brings what is at most 5 seconds older than its archive, each Node above its own window. Every archived Bit of a Node that comes back comes too, since Hook 11 leaves none under a live Node.
+    - `undo_archive_node()`: checks as `undo_trash_node()`; a system Node is live, so `applied` without a write; no `undo` key.
+  - **Two added keys,** one sentence each in SCHEMA (Hook 11, Result envelope), since Phase 73 cannot change SQL: (1) `result.went_home`, the id of the Node that went to Home, or null. (2) `rejection.home: true` on a `grid_full` of Home, from `undo_archive_node()` and `unarchive_node()`: SPEC has a sentence of its own for a full Home, and the client's snapshot can be behind.
+  - **By the letter:** an old 집안일, put back by the Undo of its restore, comes out with an 이사 archived in between. Nodes take their cells before Bits. A task that an old tab archived alone comes back too, and can take a cell or be the reason for `grid_full`. Of three archives within 5 seconds of each other, the order of the Undos can decide whether the innermost stays.
+  - **Stage 2, the store** (`User looks at or decides: none`). `undoArchiveNode(id, archivedAt)` resolves to `{ wentHome }` (that id), server-confirmed, on the Node's chain; kept when it is neither archived nor in Trash; `home` reaches the error. State switch: `grid_full`, `not_found`, `invalid_target`. Types.
+  - **Tests first, seen failing:**
+    - `undo-archive.db.test.ts`: the plan's cases; by name 집안일 alone goes to Home, 이사 on level 1 in it, an older project beside it still archived with its new level; a task archived alone, live and in Trash; a row left out of `changes`; REST. The acceptance in `supabase-store.db.test.ts`; the three places.
+    - Races in `restores-races.db.test.ts`, every pair of the plan in both orders, each with "no Bit archived under a live Node"; `internal.lock_restore()` holds a task of 집안일, which a race alone does not prove.
+    - The made-up trees get the step, scripted and counted, 집안일 alone to Home included; archive and Undo at once give the account as it was, without the second copy of the rule. Their row of chance repeats itself (mi-1): a sound one here.
+  - **Mutations**, each caught: every condition of the walk, both ends of the window, the Bits, Home, each refusal, both keys, the lock set of 이사 alone, a second `version`.
+  - Verify: old and new in turn on the limit-sized account; `expert` (`high`) after each stage and at Finish; the full gate. No browser check: nothing on screen changes.
+  - Not in it: toasts (Task 342), Bits archived on their own elsewhere (Task 337).
+  - Learnings: Testing (Vitest), Supabase / Postgres.
+- Decision: Task 336 runs beside Task 333 of Phase 70 while the user is there. The two take turns on the local database by the hold file; this task waits while 333 uses it or the user looks at its screen, and does first what needs no database (user, 2027-01-01).
+- Review (`expert`, work plan): no fault in the design, also on 185,000 Undos in a model outside the database; one Fix now (the test by name of 집안일 alone going to Home) and six notes, taken into the plan above, the last one as mi-1. Not checked by it: Postgres itself, deadlocks, times.
+- mi-1 [Open]: the made-up trees of four suites draw from a row of chance that leaves the exact integers and falls into one cycle of 10,466 values, so more trees or other seeds add little (low, older than this task) — cause: `state * 1_103_515_245` in a JavaScript number — fix: a generator on `Math.imul`, in `archive-stays.db.test.ts` with this task; `restores`, `pull-deadlines` and `chunk-place` are left.
+- Decision: go-ahead on the work plan, with the two added keys `result.went_home` and `rejection.home` (user, 2027-01-01).
