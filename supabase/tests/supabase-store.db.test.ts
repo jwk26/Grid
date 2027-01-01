@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Node } from "@/lib/db/schema";
 import { parseSnapshotValue, SnapshotStore, type AccountView } from "@/lib/db/snapshot-store";
-import { fetchSnapshotValue } from "@/lib/db/supabase-calls";
+import { callWrite, fetchSnapshotValue } from "@/lib/db/supabase-calls";
 import type { GriddoSupabaseClient } from "@/lib/db/supabase-client";
 import { WRITE_FUNCTION, createSupabaseStore } from "@/lib/db/supabase-store";
 import { DeadlineConflictError, WriteRejectedError } from "@/lib/db/write-errors";
@@ -10,8 +10,8 @@ import { pass } from "./helpers/lifecycle";
 import { createTestUser, signedInClient } from "./helpers/users";
 
 // The ordinary writes of the Supabase store against the real functions on local Supabase (Task 227
-// Stage 2): each method reaches its function with one request, and after every call the snapshot
-// base equals a fresh get_snapshot (S31: snapshot before + `changes` = snapshot after).
+// Stage 2): each method reaches its function with one request (Empty Trash then reads the account
+// again, Task 338), and after every call the snapshot base equals a fresh get_snapshot (S31: snapshot before + `changes` = snapshot after).
 
 const DAY = 86_400_000;
 const NOW = Date.now();
@@ -40,14 +40,25 @@ beforeAll(async () => {
   store = createSupabaseStore(snapshot, () => client);
 });
 
-// Runs `action`, asserts it sent exactly one request, to `fn`, and that the snapshot base then
-// equals a fresh snapshot.
-async function oneCall<T>(method: keyof typeof WRITE_FUNCTION, action: () => Promise<T>): Promise<T> {
+// Runs `action`, asserts it sent exactly one request, to the method's function, and nothing else but
+// `then`, and that the snapshot base then equals a fresh snapshot.
+async function oneCall<T>(method: keyof typeof WRITE_FUNCTION, action: () => Promise<T>, then: string[] = []): Promise<T> {
   calls.length = 0;
   const result = await action();
-  expect(calls, `${method} requests`).toEqual([WRITE_FUNCTION[method]]);
+  expect(calls, `${method} requests`).toEqual([WRITE_FUNCTION[method], ...then]);
   await expectBaseIsFresh();
   return result;
+}
+
+// archive_bit() and unarchive_bit() stay in the database for older code, while the store's methods go
+// (Phase 73), so they are called here as the store would: the answer's `changes` reach the base.
+async function bitCall(fn: "archive_bit" | "unarchive_bit", id: string) {
+  calls.length = 0;
+  const outcome = await snapshot.command({ key: `bits:${id}`, send: () => callWrite(client, fn, { p_id: id }) });
+  expect(calls).toEqual([fn]);
+  // A refusal resolves too, and it writes nothing.
+  expect(outcome).toMatchObject({ outcome: "applied", envelope: { status: "applied" } });
+  await expectBaseIsFresh();
 }
 
 const sortedById = (rows: ReadonlyMap<string, { id: string }>) =>
@@ -258,8 +269,10 @@ describe("Supabase store: ordinary writes", () => {
     const bit = await store.createBit(bitData(node.id, 1));
     await oneCall("softDeleteBit", () => store.softDeleteBit(bit.id));
     await oneCall("restoreBit", () => store.restoreBit(bit.id));
-    await oneCall("archiveBit", () => store.archiveBit(bit.id));
-    await oneCall("unarchiveBit", () => store.unarchiveBit(bit.id));
+    await bitCall("archive_bit", bit.id);
+    expect((await store.getBit(bit.id))?.archivedAt).toEqual(expect.any(Number));
+    await bitCall("unarchive_bit", bit.id);
+    expect(await store.getBit(bit.id)).toMatchObject({ archivedAt: null, deletedAt: null });
     await oneCall("softDeleteNode", () => store.softDeleteNode(node.id));
     await oneCall("restoreNode", () => store.restoreNode(node.id));
     await oneCall("archiveNode", () => store.archiveNode(node.id));
@@ -275,12 +288,31 @@ describe("Supabase store: ordinary writes", () => {
     const a = await store.createNode(nodeData(9));
     const b = await store.createBit(bitData(a.id, 2));
     await store.softDeleteNode(a.id);
-    const result = await oneCall("emptyTrash", () => store.emptyTrash());
+    const result = await oneCall("emptyTrash", () => store.emptyTrash(), ["get_snapshot"]);
     expect(result).toEqual({ status: "deleted" });
     expect(await store.getNode(a.id)).toBeUndefined();
     expect(await store.getBit(b.id)).toBeUndefined();
 
     await oneCall("cleanupExpiredTrash", () => store.cleanupExpiredTrash());
+  });
+
+  // Phase 69 mi-2: the second call finds nothing to delete, so its answer names no id.
+  it("Empty Trash after another tab has emptied it: nothing is listed any more", async () => {
+    const node = await store.createNode(nodeData(4));
+    const bit = await store.createBit(bitData(node.id, 7));
+    const live = await store.createNode(nodeData(5, { y: 5 }));
+    await store.softDeleteNode(node.id);
+    const first = await otherTab.rpc("empty_trash");
+    expect(first.error).toBeNull();
+    expect(first.data).toMatchObject({ status: "applied", result: { nodes: 1, bits: 1 } });
+    const listed = async () => {
+      const { nodes, bits } = await store.getTrashedItems();
+      return [...nodes, ...bits].map((item) => item.id).sort();
+    };
+    expect(await listed()).toEqual([node.id, bit.id].sort());
+    await expect(oneCall("emptyTrash", () => store.emptyTrash(), ["get_snapshot"])).resolves.toEqual({ status: "deleted" });
+    expect(await listed()).toEqual([]);
+    expect(await store.getNode(live.id)).toMatchObject({ deletedAt: null });
   });
 
   // Phase 69: the project above is in Trash, so the inner one comes out alone, on Home, on its new level.
