@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type Ref } from "react";
 import { useScreenCopy } from "@/components/layout/redrawn-screen";
 import { GRID_COLS, GRID_ROWS } from "@/lib/constants";
 import { COMMON_COPY } from "@/lib/copy/common";
@@ -52,6 +52,32 @@ const FROM_TASK = 9;
 /** The card dragged by key is lifted aside (`--drag-key-x`, `--drag-key-y`). */
 const KEY_LIFT = { x: 22, y: 20 };
 
+/** The strip that names the keys of a move. */
+export function DragKeys({ arrows, ref }: { arrows: readonly string[]; ref?: Ref<HTMLDivElement> }) {
+  const copy = useScreenCopy(GRID_COPY);
+  const { cancel } = useScreenCopy(COMMON_COPY);
+  return (
+    <div ref={ref} data-slot="drag-keys">
+      <span>
+        {arrows.map((key) => (
+          <kbd key={key}>{key}</kbd>
+        ))}
+        {copy.keyMove}
+      </span>
+      <b>·</b>
+      <span>
+        <kbd>Space</kbd>
+        {copy.keyDrop}
+      </span>
+      <b>·</b>
+      <span>
+        <kbd>Esc</kbd>
+        {cancel}
+      </span>
+    </div>
+  );
+}
+
 type NotesProps = {
   /** The target where a wide task covers the cell: over that card. */
   over: CardPlace | null;
@@ -65,7 +91,6 @@ type NotesProps = {
 /** Over the cards: the words, and what must cover a card. */
 export function DragNotes({ over, taken, pill, keys }: NotesProps) {
   const copy = useScreenCopy(GRID_COPY);
-  const { cancel } = useScreenCopy(COMMON_COPY);
   const layerRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const keysRef = useRef<HTMLDivElement>(null);
@@ -109,24 +134,7 @@ export function DragNotes({ over, taken, pill, keys }: NotesProps) {
         </span>
       ) : null}
       {keys ? (
-        <div ref={keysRef} data-slot="drag-keys">
-          <span>
-            {["←", "↑", "↓", "→"].map((key) => (
-              <kbd key={key}>{key}</kbd>
-            ))}
-            {copy.keyMove}
-          </span>
-          <b>·</b>
-          <span>
-            <kbd>Space</kbd>
-            {copy.keyDrop}
-          </span>
-          <b>·</b>
-          <span>
-            <kbd>Esc</kbd>
-            {cancel}
-          </span>
-        </div>
+        <DragKeys ref={keysRef} arrows={["←", "↑", "↓", "→"]} />
       ) : null}
     </div>
   );

@@ -6,9 +6,22 @@ import { ITEM, setup, STEP, SUB, TASK } from "@/lib/db/pull-server-test-utils";
 import { openLauncher } from "@/lib/launcher-open";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
+import { Calendar } from "lucide-react";
+import type { UseBackup } from "@/hooks/use-backup";
+import { AccountButton } from "./account-button";
+import { SidebarPageEntry } from "./sidebar-page-entry";
 
 // The path's deadline with the real row, small windows, question, hooks and store, to a server that counts requests
 // (SPEC Breadcrumb reveal and Home button; The pulling window).
+
+const nothing = () => undefined;
+/** The account's backup, without its server. */
+const BACKED_UP: UseBackup = {
+  derived: { line: "green", dot: null, running: false, lastFileAt: 0, reason: null, nextChangeIn: null },
+  slot: { known: true, value: null, arrivedAt: 0, pending: null },
+  dialog: { read: "idle", inline: { kind: "none" }, busy: false },
+  canBackUpNow: true, open: nothing, close: nothing, backUpNow: nothing, checkAgain: nothing, refreshList: nothing,
+};
 
 type Server = Awaited<ReturnType<typeof setup>>;
 let server: Server;
@@ -16,7 +29,7 @@ const params = vi.hoisted(() => ({ current: new URLSearchParams() }));
 const showToast = vi.hoisted(() => vi.fn());
 const showNamedToast = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useSearchParams: () => params.current }));
-vi.mock("@/lib/feedback/toast", () => ({ showToast, showNamedToast }));
+vi.mock("@/lib/feedback/toast", () => ({ showToast, showNamedToast, closeAllToasts: () => undefined }));
 vi.mock("@/lib/db/datastore", () => ({
   getDataStore: async () => server.store,
   liveRead: (read: never) => server.store.liveRead(read),
@@ -227,6 +240,19 @@ describe("a time typed beside the path", () => {
     for (const leave of [
       (view: { unmount: () => void }) => view.unmount(),
       () => useQuickCaptureStore.setState({ activeOverlay: "launcher" }),
+      () => {
+        render(<SidebarPageEntry href="/calendar/weekly" icon={Calendar} label="캘린더" onNavigate={() => undefined} sidebarKey="calendar" />);
+        const calendar = screen.getByRole("button", { name: "캘린더" });
+        fireEvent.pointerDown(calendar, { button: 2, pointerType: "mouse" });
+        fireEvent.contextMenu(calendar);
+        expect(screen.getByRole("menu")).toBeInTheDocument();
+      },
+      () => {
+        render(<AccountButton backup={BACKED_UP} variant="account" />);
+        fireEvent.click(document.querySelector('[data-app-role="account-button"]')!);
+        fireEvent.click(screen.getByRole("button", { name: "Backup" }));
+        expect(screen.getByRole("alertdialog")).toHaveAttribute("data-app-role", "backup-dialog");
+      },
     ]) {
       const view = await show(due(12));
       await openChip();
@@ -241,7 +267,8 @@ describe("a time typed beside the path", () => {
       expect(server.requests).toHaveLength(0);
       leave(view);
       await wait(600);
-      expect(question()).toBeNull();
+      // The account's windows are of the same role and name themselves.
+      expect(screen.queryAllByRole("alertdialog").filter((layer) => layer.dataset.appRole === undefined)).toEqual([]);
       expect(sent()).toMatchObject([{ p_changes: { deadline: at(12, 14) } }]);
       expect(sent()[0].p_pull).toBeUndefined();
       cleanup();
@@ -304,6 +331,7 @@ describe("a typed time that a press outside ended", () => {
 
   it.each([
     ["a menu", () => document.body.appendChild(Object.assign(document.createElement("div"), { role: "menu" }))],
+    ["the `+` menu", () => (useQuickCaptureStore.getState().toggleEntry(false), null)],
     ["a dialog", () => document.body.appendChild(Object.assign(document.createElement("div"), { role: "dialog" }))],
     ["a task", () => void window.history.replaceState(null, "", "/grid/x?bit=y")],
   ])("is saved without a question when the press opened %s", async (_name, openOther) => {
@@ -314,6 +342,7 @@ describe("a typed time that a press outside ended", () => {
     expect(question()).toBeNull();
     expect(sent()).toMatchObject([{ p_changes: { deadline: at(12, 14) } }]);
     other?.remove();
+    useQuickCaptureStore.setState({ activeOverlay: null });
     window.history.replaceState(null, "", "/");
   });
 

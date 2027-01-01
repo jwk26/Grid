@@ -1,188 +1,128 @@
 "use client";
 
-import { Layers, Zap } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { KIND_ICONS } from "@/components/icons/kind-icons";
+import { launcherText } from "@/components/launcher/launcher-row";
 import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  type Variants,
-} from "motion/react";
-import { useEffect, useEffectEvent, useRef } from "react";
-import { dropKeyRepeats } from "@/components/ui/menu-part";
-import {
-  motionDuration,
-  motionSpring,
-} from "@/lib/animations/motion-language";
-import { LAUNCHER_COPY } from "@/lib/copy/launcher";
-import { isInToastStack } from "@/lib/feedback/toast-stack";
-import { ADD_BUTTON, focusAddButton, isFocusFree } from "@/lib/grid-stop";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { MenuGroup } from "@/components/ui/menu-part";
+import { useLauncherPage } from "@/hooks/use-launcher-page";
+import { isWindowFocusWanted } from "@/lib/bit-window-focus";
+import { useSidebarCopy } from "@/lib/copy/sidebar";
+import { ADD_BUTTON, focusAddButton, isFocusFree, isGridEntryWanted } from "@/lib/grid-stop";
+import { swallowSecondPress } from "@/lib/press";
+import { keepPlaced, RAIL_MENU_GAP, railEdge } from "@/lib/rail-edge";
+import { createRequest, type CreateKind, type DimReason } from "@/lib/utils/launcher-results";
+import { useLanguage } from "@/stores/locale-store";
+import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 
-type EntrySurfaceProps = {
-  open: boolean;
-  canCreateNode: boolean;
-  onClose: () => void;
-  onScratch: () => void;
-  onCreateNode: () => void;
-  onCreateBit: () => void;
-};
+// The `+` menu (SPEC §Quick Capture): the same over every page, hung from the rail's `+`. What each page allows and
+// what a row opens is the launcher's answer.
 
-export function EntrySurface({
-  open,
-  canCreateNode,
-  onClose,
-  onScratch,
-  onCreateNode,
-  onCreateBit,
-}: EntrySurfaceProps) {
-  const shouldReduceMotion = useReducedMotion();
-  const panelRef = useRef<HTMLDivElement>(null);
+/** The menu's own, never another overlay that took its place. */
+function close() {
+  const { activeOverlay, closeAll } = useQuickCaptureStore.getState();
+  if (activeOverlay === "entry") closeAll();
+}
 
-  // Closed without a choice, it gives the focus back to the `+`, unless a press outside took it elsewhere.
-  const leave = useEffectEvent(() => {
-    const panel = panelRef.current;
-    onClose();
-    setTimeout(() => {
-      if (isFocusFree() || panel?.contains(document.activeElement)) focusAddButton();
-    });
+/** Lays the box over the `+` and on to the edge of the rail, which change with the window. */
+function followAddButton(box: HTMLElement | null) {
+  if (box === null) return;
+  return keepPlaced(() => {
+    const at = document.querySelector(ADD_BUTTON)?.getBoundingClientRect();
+    if (at) Object.assign(box.style, { left: `${at.left}px`, top: `${at.top}px`, width: `${(railEdge() ?? at.right) - at.left}px`, height: `${at.height}px` });
   });
+}
 
-  const panelVariants: Variants = {
-    hidden: { opacity: 0, x: shouldReduceMotion ? 0 : -20 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: shouldReduceMotion
-        ? { duration: motionDuration.modalEnter, ease: "easeOut" }
-        : {
-            x: motionSpring.sidebarSlide,
-            opacity: { duration: motionDuration.modalEnter, ease: "easeOut" },
-          },
-    },
-    exit: {
-      opacity: 0,
-      x: shouldReduceMotion ? 0 : -20,
-      transition: { duration: motionDuration.modalExit, ease: "easeIn" },
-    },
+/** The rows, in their two groups. */
+export function EntryRows({ dims, onRun }: { dims: Readonly<Record<"node" | "bit", DimReason | null>>; onRun: (kind: CreateKind) => void }) {
+  const text = launcherText(useLanguage());
+  const copy = useSidebarCopy();
+  const row = (kind: CreateKind, dim: DimReason | null) => {
+    const Icon = KIND_ICONS[kind];
+    return (
+      <DropdownMenuItem
+        dim={dim !== null}
+        // The second press of a double click would close the window that opens.
+        onClick={(event) => event.detail > 0 && swallowSecondPress(event)}
+        onSelect={() => onRun(kind)}
+        // An unavailable Grid says so itself, right beside the menu (user, 2026-12-31).
+        reason={dim === null || dim === "unavailable" ? undefined : text.reason(dim, kind)}
+      >
+        <Icon />
+        {text.kinds[kind]}
+      </DropdownMenuItem>
+    );
   };
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    function handleMouseDown(event: MouseEvent) {
-      const target = event.target;
-
-      if (
-        target instanceof Node &&
-        panelRef.current &&
-        !panelRef.current.contains(target) &&
-        !isInToastStack(target) &&
-        // The `+` closes it itself.
-        !(target instanceof Element && target.closest(ADD_BUTTON))
-      ) {
-        leave();
-      }
-    }
-
-    document.addEventListener("mousedown", handleMouseDown);
-
-    return () => {
-      document.removeEventListener("mousedown", handleMouseDown);
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !event.defaultPrevented) {
-        // Taken: a task window under this one stays.
-        event.preventDefault();
-        dropKeyRepeats(event, (key) => key === "Escape");
-        leave();
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open]);
-
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          variants={panelVariants}
-          initial="hidden"
-          animate="visible"
-          exit="exit"
-          className="fixed left-[60px] top-[56px] z-[100] w-56 bg-popover border border-border rounded-xl shadow-2xl overflow-hidden p-1.5"
-          onKeyDown={dropKeyRepeats}
-          ref={panelRef}
-        >
-          <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Scratch
-          </div>
-          <button
-            type="button"
-            onClick={onScratch}
-            className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-accent transition-colors group outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:bg-accent"
-          >
-            <div className="flex items-center gap-3">
-              <div className="p-1.5 rounded-md bg-primary/10 text-primary">
-                <Zap className="w-4 h-4 fill-primary" />
-              </div>
-              <span className="text-sm font-medium">New Scratch</span>
-            </div>
-          </button>
-
-          <div className="h-px bg-border my-1.5 mx-2" />
-
-          <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Create
-          </div>
-
-          {canCreateNode && (
-            <button
-              type="button"
-              onClick={onCreateNode}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-accent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:bg-accent"
-            >
-              <div className="p-1.5 rounded-md bg-secondary text-muted-foreground">
-                <Layers className="w-4 h-4" />
-              </div>
-              <span className="text-sm font-medium">New Node</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={onCreateBit}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-accent transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:bg-accent"
-          >
-            <div className="p-1.5 rounded-md bg-secondary text-muted-foreground">
-              <Zap className="w-4 h-4" />
-            </div>
-            <span className="text-sm font-medium">New Bit</span>
-          </button>
-
-          <div className="h-px bg-border my-1.5 mx-2" />
-          <div
-            aria-hidden="true"
-            className="flex items-center justify-between px-3 py-1 text-[10px] text-muted-foreground/60 select-none"
-          >
-            <span>{LAUNCHER_COPY.launcher.en}</span>
-            <kbd className="font-sans bg-muted text-muted-foreground/80 px-1.5 py-0.5 rounded border border-border/50">
-              ⌘K
-            </kbd>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <>
+      <MenuGroup head={copy.addLater}>{row("idea", null)}</MenuGroup>
+      <DropdownMenuSeparator />
+      <MenuGroup head={copy.addNow}>
+        {row("node", dims.node)}
+        {row("bit", dims.bit)}
+      </MenuGroup>
+    </>
   );
+}
+
+function EntryMenu() {
+  const copy = useSidebarCopy();
+  const page = useLauncherPage();
+  const isByKey = useQuickCaptureStore((state) => state.isEntryByKey);
+  // A row runs once the menu has closed and the `+` has the focus, which gets it back from what opened.
+  const chosen = useRef<(() => void) | null>(null);
+
+  function run(kind: CreateKind) {
+    if (page === null) return;
+    const { openIdeaWindow, openCreateDialog } = useQuickCaptureStore.getState();
+    const { targets } = page;
+    chosen.current = () => {
+      const add = document.querySelector(ADD_BUTTON);
+      if (kind === "idea") openIdeaWindow(add);
+      else openCreateDialog(createRequest(targets, kind), add);
+    };
+  }
+
+  function closed(event: Event) {
+    event.preventDefault();
+    // A page or a window that came meanwhile has it, or will take it.
+    if (isFocusFree() && !isGridEntryWanted() && !isWindowFocusWanted()) focusAddButton();
+    chosen.current?.();
+    chosen.current = null;
+  }
+
+  // Not drawn until the page is read: a row would dim under the pointer.
+  return (
+    <DropdownMenu open={page !== null} onOpenChange={(isOpen) => isOpen || close()}>
+      <DropdownMenuTrigger asChild>
+        <span ref={followAddButton} aria-hidden="true" aria-label={copy.add} className="pointer-events-none fixed" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" onCloseAutoFocus={closed} openedByKey={isByKey} side="right" sideOffset={RAIL_MENU_GAP}>
+        {page === null ? null : <EntryRows dims={{ node: page.targets.node.dim, bit: page.targets.bit.dim }} onRun={run} />}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function EntrySurface() {
+  const isAsked = useQuickCaptureStore((state) => state.activeOverlay === "entry");
+  const here = `${usePathname()}?${useSearchParams()?.get("bit") ?? ""}`;
+  const [openedOn, setOpenedOn] = useState<string | null>(null);
+  if (isAsked && openedOn === null) setOpenedOn(here);
+  if (!isAsked && openedOn !== null) setOpenedOn(null);
+  // It goes in the same drawing as its page, so that the new page can take the focus.
+  const isLeft = openedOn !== null && openedOn !== here;
+  useEffect(() => {
+    if (isLeft) close();
+  }, [isLeft]);
+  // The app is replaced (a sign-out, an expired session): the next one does not open with it.
+  useEffect(() => close, []);
+  return isAsked && !isLeft ? <EntryMenu /> : null;
 }

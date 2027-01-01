@@ -7,6 +7,7 @@
 import { useState, type ReactNode } from "react";
 import { XIcon } from "lucide-react";
 import { useScreenCopy, useScreenLanguage } from "@/components/layout/redrawn-screen";
+import { ThemeWindow } from "@/components/layout/theme-window";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,6 +35,7 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ReasonLine } from "@/components/ui/reason-line";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { COLOR_THEMES, type ColorThemeId } from "@/lib/color-themes";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { createToastRows } from "@/lib/copy/feedback";
 import { GRID_COPY } from "@/lib/copy/grid";
@@ -43,7 +45,7 @@ import { CatalogNav } from "../catalog-nav";
 import { IdeaWindowSpecimens } from "./idea-window-specimens";
 import { PullWindowSpecimens } from "./pull-window-specimens";
 
-type Open = { type: "dialog"; kind: DialogKind | "none" } | { type: "alert"; tone: AlertTone } | { type: "alert-window" } | { type: "discard" } | { type: "due"; kind: "bit" | "step" } | null;
+type Open = { type: "dialog"; kind: DialogKind | "none" } | { type: "alert"; tone: AlertTone } | { type: "alert-window" } | { type: "discard" } | { type: "due"; kind: "bit" | "step" } | { type: "themes"; count: number } | null;
 
 const DIALOG_KINDS = ["none", "create", "account"] as const;
 const TONES = ["stop", "caution", "note"] as const satisfies readonly AlertTone[];
@@ -66,6 +68,9 @@ export function OverlaysCatalog() {
   const unsettled = createToastRows(useScreenLanguage()).unsettled.single("세탁소에서 옷 찾아오면서 우산도 같이 맡기고 오는 길에 우체국 들르기, 돌아와서 영수증 정리하기");
   // Kept while its question fades out.
   const [from, setFrom] = useState<"idea" | "quick-add">("idea");
+  // A choice here changes no page; a theme without a picture shows its empty ground.
+  const [theme, setTheme] = useState<ColorThemeId>("griddo");
+  const [themeCount, setThemeCount] = useState(1);
   const close = () => setOpen(null);
 
   return (
@@ -82,6 +87,19 @@ export function OverlaysCatalog() {
             {DIALOG_KINDS.map((kind) => (
               <Button key={kind} variant="normal" data-specimen-open={`dialog-${kind}`} onClick={() => setOpen({ type: "dialog", kind })}>
                 dialog · {kind}
+              </Button>
+            ))}
+            {[1, 2, 5].map((count) => (
+              <Button
+                key={count}
+                variant="normal"
+                data-specimen-open={`themes-${count}`}
+                onClick={() => {
+                  setThemeCount(count);
+                  setOpen({ type: "themes", count });
+                }}
+              >
+                theme window · {count}
               </Button>
             ))}
           </div>
@@ -199,6 +217,7 @@ export function OverlaysCatalog() {
         </Section>
       </div>
 
+      <ThemeWindow current={theme} onChoose={setTheme} onOpenChange={(next) => !next && close()} open={open?.type === "themes"} themes={COLOR_THEMES.slice(0, themeCount)} />
       <Dialog open={open?.type === "dialog"} onOpenChange={(next) => !next && close()}>
         {open?.type === "dialog" ? (
           <DialogContent kind={open.kind === "none" ? undefined : open.kind} data-specimen={`dialog-${open.kind}`}>

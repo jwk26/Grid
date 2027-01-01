@@ -297,6 +297,1238 @@
       ],
       "mainReady": "[data-triage-role=explorer-card-bit]"
     },
+    "sidebar-cur-home": {
+      "board": "#/sidebar/default/cur-home",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line"
+      ]
+    },
+    "sidebar-cur-inbox": {
+      "board": "#/sidebar/default/cur-inbox",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=inbox]"
+        },
+        {
+          "waitFor": "[data-sidebar-key=inbox][aria-current=page]"
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line"
+      ]
+    },
+    "sidebar-cur-calendar": {
+      "board": "#/sidebar/default/cur-calendar",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/calendar/weekly",
+      "ready": "[data-sidebar-key=calendar][aria-current=page]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line"
+      ]
+    },
+    "sidebar-cur-trash": {
+      "board": "#/sidebar/default/cur-trash",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/trash",
+      "ready": "[data-sidebar-key=trash][aria-current=page]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line"
+      ]
+    },
+    "sidebar-name-tip": {
+      "board": "#/sidebar/default/name-tip",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "hover": "[data-sidebar-key=launcher]"
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-balloon"
+      ]
+    },
+    "sidebar-add-open": {
+      "board": "#/sidebar/default/add-open",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=add]"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "menu",
+        "menu-row",
+        "entry-icon",
+        "menu-head",
+        "menu-separator"
+      ]
+    },
+    "sidebar-add-full": {
+      "board": "#/sidebar/default/add-full",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "full": "사이트 개편",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=add]"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "menu",
+        "menu-row",
+        "entry-icon",
+        "menu-head",
+        "menu-separator",
+        "entry-reason"
+      ]
+    },
+    "sidebar-focus-key": {
+      "board": "#/sidebar/default/focus-key",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "press": "Tab"
+        },
+        {
+          "focus": "[data-sidebar-key=calendar]"
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line"
+      ]
+    },
+    "sidebar-sys-menu": {
+      "board": "#/sidebar/default/sys-menu",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "rightClick": "[data-sidebar-key=inbox]"
+        },
+        {
+          "waitFor": "[role=menu]"
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line"
+      ]
+    },
+    "sidebar-badge-0": {
+      "board": "#/sidebar/default/badge-0",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Ideas 0\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-count"
+      ]
+    },
+    "sidebar-badge-3": {
+      "board": "#/sidebar/default/badge-3",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Ideas 3\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-count"
+      ]
+    },
+    "sidebar-badge-8": {
+      "board": "#/sidebar/default/badge-8",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Ideas 8\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-count"
+      ]
+    },
+    "sidebar-badge-15": {
+      "board": "#/sidebar/default/badge-15",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Ideas 15\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-count"
+      ]
+    },
+    "sidebar-badge-120": {
+      "board": "#/sidebar/default/badge-120",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Ideas 120\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-count"
+      ]
+    },
+    "sidebar-cal-none": {
+      "board": "#/sidebar/default/cal-none",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Calendar none\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-signal"
+      ]
+    },
+    "sidebar-cal-1": {
+      "board": "#/sidebar/default/cal-1",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Calendar near\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-signal"
+      ]
+    },
+    "sidebar-cal-3": {
+      "board": "#/sidebar/default/cal-3",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Calendar soon\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-signal"
+      ]
+    },
+    "sidebar-cal-over": {
+      "board": "#/sidebar/default/cal-over",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Calendar overdue\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-signal"
+      ]
+    },
+    "sidebar-acct-guest": {
+      "board": "#/sidebar/default/acct-guest",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line"
+      ]
+    },
+    "sidebar-acct-signed": {
+      "board": "#/sidebar/default/acct-signed",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/dev/parts/sidebar?rail=account",
+      "ready": "[data-sidebar-key=account]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line"
+      ]
+    },
+    "sidebar-acct-unstable": {
+      "board": "#/sidebar/default/acct-unstable",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/dev/parts/sidebar?rail=account",
+      "ready": "[data-sidebar-key=account]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Unstable\""
+        },
+        {
+          "hover": "[data-sidebar-key=account]"
+        },
+        {
+          "wait": 900
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-connection",
+        "sidebar-balloon"
+      ]
+    },
+    "sidebar-acct-offline": {
+      "board": "#/sidebar/default/acct-offline",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/dev/parts/sidebar?rail=account",
+      "ready": "[data-sidebar-key=account]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Offline\""
+        },
+        {
+          "hover": "[data-sidebar-key=account]"
+        },
+        {
+          "wait": 900
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-connection",
+        "sidebar-balloon"
+      ]
+    },
+    "sidebar-acct-backup-failed": {
+      "board": "#/sidebar/default/acct-backup-failed",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/dev/parts/sidebar?rail=backup-failed",
+      "ready": "[data-sidebar-key=account]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-backup"
+      ]
+    },
+    "sidebar-acct-backup-stale": {
+      "board": "#/sidebar/default/acct-backup-stale",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/dev/parts/sidebar?rail=backup-stale",
+      "ready": "[data-sidebar-key=account]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-backup"
+      ]
+    },
+    "sidebar-acct-both": {
+      "board": "#/sidebar/default/acct-both",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/dev/parts/sidebar?rail=backup-failed",
+      "ready": "[data-sidebar-key=account]",
+      "mainSteps": [
+        {
+          "click": "text=State switch"
+        },
+        {
+          "click": "text=\"Offline\""
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-connection",
+        "sidebar-backup"
+      ]
+    },
+    "sidebar-fav-0": {
+      "board": "#/sidebar/default/fav-0",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "[data-sidebar-key=slot]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-fav-2": {
+      "board": "#/sidebar/default/fav-2",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-fav-3": {
+      "board": "#/sidebar/default/fav-3",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-fav-4": {
+      "board": "#/sidebar/default/fav-4",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일",
+        "Reading list"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-fav-5": {
+      "board": "#/sidebar/default/fav-5",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일",
+        "Reading list",
+        "스페인어"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon"
+      ]
+    },
+    "sidebar-full-8": {
+      "board": "#/sidebar/default/full-8",
+      "boardWidths": [
+        1920,
+        1280,
+        1024
+      ],
+      "widths": [
+        "1920x960",
+        "1280x720",
+        "1024x640"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일",
+        "Reading list",
+        "스페인어"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon"
+      ]
+    },
+    "sidebar-drawer": {
+      "board": "#/sidebar/default/drawer",
+      "boardWidths": [
+        1920,
+        1280,
+        1024
+      ],
+      "widths": [
+        "1920x960",
+        "1280x720",
+        "1024x640"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일",
+        "Reading list",
+        "스페인어",
+        "습관 앱",
+        "집안일 › 이사"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon"
+      ]
+    },
+    "sidebar-drawer-open": {
+      "board": "#/sidebar/default/drawer-open",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{습관 앱}",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일",
+        "Reading list",
+        "스페인어",
+        "습관 앱",
+        "집안일 › 이사"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=drawer]"
+        },
+        {
+          "waitFor": "[data-slot=sidebar-drawer]"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-drawer",
+        "sidebar-drawer-row",
+        "sidebar-drawer-icon"
+      ]
+    },
+    "sidebar-fav-long": {
+      "board": "#/sidebar/default/fav-long",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "mainSteps": [
+        {
+          "hover": "[data-sidebar-key=favorite] >> nth=1"
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot",
+        "sidebar-balloon"
+      ]
+    },
+    "sidebar-fav-current": {
+      "board": "#/sidebar/default/fav-current",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-fav-sub": {
+      "board": "#/sidebar/default/fav-sub",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편 › 디자인}",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-drag-bit": {
+      "board": "#/sidebar/default/drag-bit",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "mainSteps": [
+        {
+          "wait": 1200
+        },
+        {
+          "drag": "[data-grid-stop][aria-label='홈페이지 문구 쓰기']",
+          "by": [
+            200,
+            95
+          ]
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-drag-node": {
+      "board": "#/sidebar/default/drag-node",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "mainSteps": [
+        {
+          "wait": 1200
+        },
+        {
+          "drag": "[data-grid-stop][aria-label=\"캠핑\"]",
+          "by": [
+            -595,
+            8
+          ]
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot",
+        "sidebar-lit",
+        "sidebar-words"
+      ]
+    },
+    "sidebar-drag-node-over": {
+      "board": "#/sidebar/default/drag-node-over",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "mainSteps": [
+        {
+          "wait": 1200
+        },
+        {
+          "drag": "[data-grid-stop][aria-label=\"캠핑\"]",
+          "by": [
+            -706,
+            -107
+          ]
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot",
+        "sidebar-lit",
+        "sidebar-words",
+        "sidebar-slot-taking"
+      ]
+    },
+    "sidebar-drag-node-done": {
+      "board": "#/sidebar/default/drag-node-done",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-drag-node-full": {
+      "board": "#/sidebar/default/drag-node-full",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일",
+        "Reading list",
+        "스페인어"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "mainSteps": [
+        {
+          "wait": 1200
+        },
+        {
+          "drag": "[data-grid-stop][aria-label=\"캠핑\"]",
+          "by": [
+            -706,
+            -10
+          ]
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot",
+        "sidebar-lit",
+        "sidebar-words"
+      ]
+    },
+    "sidebar-drag-node-full-done": {
+      "board": "#/sidebar/default/drag-node-full-done",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일",
+        "Reading list",
+        "스페인어",
+        "습관 앱"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot"
+      ]
+    },
+    "sidebar-drag-fav-out": {
+      "board": "#/sidebar/default/drag-fav-out",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "mainSteps": [
+        {
+          "wait": 1200
+        },
+        {
+          "drag": "[data-sidebar-key=favorite]",
+          "by": [
+            204,
+            63
+          ]
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot",
+        "sidebar-held",
+        "sidebar-words"
+      ]
+    },
+    "sidebar-drag-fav-reorder": {
+      "board": "#/sidebar/default/drag-fav-reorder",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "favorites": [
+        "사이트 개편",
+        "팀 워크숍",
+        "집안일"
+      ],
+      "mainReady": "[data-sidebar-key=favorite]",
+      "mainSteps": [
+        {
+          "wait": 1200
+        },
+        {
+          "drag": "[data-sidebar-key=favorite] >> nth=2",
+          "by": [
+            0,
+            -118
+          ]
+        }
+      ],
+      "entries": [
+        "sidebar",
+        "sidebar-button",
+        "sidebar-icon",
+        "sidebar-line",
+        "sidebar-favorite",
+        "sidebar-favorite-icon",
+        "sidebar-slot",
+        "sidebar-held"
+      ]
+    },
     "task-open": {
       "board": "#/task/default/open",
       "boardWidths": [
@@ -388,7 +1620,7 @@
           "waitFor": "[role=menu]"
         },
         {
-          "hover": "[role=menu] [role=menuitem] >> nth=3"
+          "hover": "[role=menu] [role=menuitem] >> nth=4"
         }
       ],
       "origin": {
@@ -1533,6 +2765,86 @@
         "menu-icon"
       ]
     },
+    "menu-full-point": {
+      "board": "#/menu/default/full-point",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "full": "사이트 개편",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=add]"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "hover": "[role=menu] [role=menuitem] >> nth=1"
+        }
+      ],
+      "entries": [
+        "menu",
+        "menu-row",
+        "entry-icon",
+        "menu-head",
+        "menu-separator",
+        "entry-reason"
+      ]
+    },
+    "menu-full-keys": {
+      "board": "#/menu/default/full-keys",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/grid/{사이트 개편}",
+      "full": "사이트 개편",
+      "mainReady": "[data-grid-stop]",
+      "mainSteps": [
+        {
+          "focus": "[data-sidebar-key=add]"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "waitFor": "[role=menu]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 80
+        }
+      ],
+      "entries": [
+        "menu",
+        "menu-row",
+        "entry-icon",
+        "menu-head",
+        "menu-separator",
+        "entry-reason"
+      ]
+    },
     "task-menu": {
       "board": "#/task/default/menu",
       "boardWidths": [
@@ -2195,7 +3507,7 @@
           "wait": 1200
         },
         {
-          "click": "aside button[aria-label=Trash]"
+          "click": "[data-sidebar-key=trash]"
         },
         {
           "waitFor": "main button:has-text('Empty trash')"
@@ -2950,10 +4262,10 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3000,10 +4312,10 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3095,10 +4407,10 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Node"
+          "click": "[role=menu] [role=menuitem] >> nth=1"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3157,10 +4469,10 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Node"
+          "click": "[role=menu] [role=menuitem] >> nth=1"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3238,10 +4550,10 @@
           "wait": 400
         },
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3289,10 +4601,10 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3385,10 +4697,10 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3499,10 +4811,10 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3594,10 +4906,10 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3707,10 +5019,10 @@
       "main": "/calendar/weekly",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "[data-slot=popover-content] button >> nth=1"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window] [role=option]"
@@ -3755,7 +5067,7 @@
         "parent-foot-hint",
         "parent-foot-key"
       ],
-      "ready": "aside button[aria-label='Add item']"
+      "ready": "[data-sidebar-key=add]"
     },
     "create-parent-change": {
       "board": "#/create/default/parent-change",
@@ -3769,10 +5081,10 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3846,10 +5158,10 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -3953,10 +5265,10 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -4065,10 +5377,10 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -4146,10 +5458,10 @@
       "mainReady": "[data-grid-stop]",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"
@@ -4531,6 +5843,144 @@
         }
       ]
     },
+    "theme-modal": {
+      "board": "#/theme/default/modal",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=theme]"
+        },
+        {
+          "waitFor": "[data-kind=theme] img"
+        }
+      ],
+      "origin": {
+        "board": ".sbx-modal",
+        "main": "[data-kind=theme]"
+      },
+      "entries": [
+        "theme-window",
+        "theme-title",
+        "theme-close",
+        "theme-choice",
+        "theme-preview",
+        "theme-name",
+        "theme-tag"
+      ]
+    },
+    "theme-hover": {
+      "board": "#/theme/default/hover",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=theme]"
+        },
+        {
+          "waitFor": "[data-kind=theme] img"
+        },
+        {
+          "hover": "[data-slot=theme-choice]"
+        }
+      ],
+      "origin": {
+        "board": ".sbx-modal",
+        "main": "[data-kind=theme]"
+      },
+      "entries": [
+        "theme-window",
+        "theme-title",
+        "theme-close",
+        "theme-choice",
+        "theme-preview",
+        "theme-name",
+        "theme-tag"
+      ]
+    },
+    "theme-focus": {
+      "board": "#/theme/default/focus",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=theme]"
+        },
+        {
+          "waitFor": "[data-kind=theme] img"
+        },
+        {
+          "press": "ArrowRight"
+        }
+      ],
+      "origin": {
+        "board": ".sbx-modal",
+        "main": "[data-kind=theme]"
+      },
+      "entries": [
+        "theme-window",
+        "theme-title",
+        "theme-close",
+        "theme-choice",
+        "theme-preview",
+        "theme-name",
+        "theme-tag"
+      ]
+    },
+    "theme-close": {
+      "board": "#/theme/default/close",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=theme]"
+        },
+        {
+          "waitFor": "[data-kind=theme] img"
+        },
+        {
+          "hover": "[data-kind=theme] [data-part=close]"
+        }
+      ],
+      "origin": {
+        "board": ".sbx-modal",
+        "main": "[data-kind=theme]"
+      },
+      "entries": [
+        "theme-window",
+        "theme-title",
+        "theme-close",
+        "theme-choice",
+        "theme-preview",
+        "theme-name",
+        "theme-tag",
+        "sidebar-balloon"
+      ]
+    },
     "task-adding": {
       "board": "#/task/default/adding",
       "boardWidths": [
@@ -4797,7 +6247,7 @@
         "key": "fixed"
       },
       "main": {
-        "selector": "aside",
+        "selector": "[data-part=sidebar]",
         "key": "fixed"
       }
     },
@@ -4805,23 +6255,231 @@
       "name": "sidebar-button",
       "kind": "chrome",
       "board": {
-        "selector": "nav.sb .sb-btn",
+        "selector": "nav.sb .sb-btn:not(.sb-fav)",
         "key": "attr:data-key"
       },
       "main": {
-        "selector": "aside button[aria-label]",
-        "key": "attr:aria-label",
+        "selector": "[data-sidebar-key]:not([data-sidebar-key=favorite], [data-sidebar-key=slot])",
+        "key": "attr:data-sidebar-key",
         "keyMap": {
-          "Home": "home",
-          "Add item": "add",
-          "Launcher": "search",
-          "Inbox": "inbox",
-          "Calendar": "calendar",
-          "Archive View": "archive",
-          "Trash": "trash",
-          "Change color theme": "appearance",
-          "Account": "account"
+          "launcher": "search",
+          "theme": "appearance"
         }
+      }
+    },
+    {
+      "name": "sidebar-favorite",
+      "kind": "chrome",
+      "board": {
+        "selector": "nav.sb .sb-fav",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-sidebar-key=favorite]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "sidebar-favorite-icon",
+      "kind": "chrome",
+      "parent": "sidebar-favorite",
+      "board": {
+        "selector": "svg",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=project-icon]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-slot",
+      "kind": "chrome",
+      "board": {
+        "selector": "nav.sb .sb-slot",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-sidebar-key=slot]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "sidebar-lit",
+      "kind": "chrome",
+      "board": {
+        "selector": ".sbx-part[data-lit]",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=sidebar-favorites][data-lit]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-words",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": ".sbx-dlabel",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "body > [data-part=drop-word], [data-slot=sidebar-held] > [data-part=drop-word]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-slot-taking",
+      "kind": "chrome",
+      "board": {
+        "selector": "nav.sb .sbx-drop",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=sidebar-gap]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-held",
+      "kind": "chrome",
+      "board": {
+        "selector": ".sbx-ghost[data-kind=chip]",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=sidebar-held]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-drawer",
+      "kind": "chrome",
+      "board": {
+        "selector": ".sbx-drawer-pop",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-slot=popover-content]:has([data-slot=sidebar-drawer])",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-drawer-row",
+      "kind": "chrome",
+      "parent": "sidebar-drawer",
+      "board": {
+        "selector": ".sbx-dr-row",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=sidebar-drawer-row]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "sidebar-drawer-icon",
+      "kind": "chrome",
+      "parent": "sidebar-drawer",
+      "board": {
+        "selector": ".sbx-dr-row svg",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=project-icon]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "sidebar-icon",
+      "kind": "chrome",
+      "parent": "sidebar-button",
+      "board": {
+        "selector": "svg",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=sidebar-icon]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-line",
+      "kind": "chrome",
+      "board": {
+        "selector": "nav.sb > .sb-div",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-slot=sidebar-line]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "sidebar-count",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": "nav.sb .sb-badge",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-part=sidebar] [data-part=count]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-signal",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": "nav.sb .sb-dot",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-part=sidebar] [data-part=signal]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-connection",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": "nav.sb .sbx-conn",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-app-role=account-badge][data-s=offline]",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-backup",
+      "kind": "chrome",
+      "board": {
+        "selector": "nav.sb .sbx-bk",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-app-role=account-badge]:not([data-s=offline])",
+        "key": "fixed"
+      }
+    },
+    {
+      "name": "sidebar-balloon",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": ".sbx-tip",
+        "key": "fixed"
+      },
+      "main": {
+        "selector": "[data-surface=balloon]",
+        "key": "fixed"
       }
     },
     {
@@ -5384,11 +7042,7 @@
       },
       "main": {
         "selector": "[role=menuitem]",
-        "key": "order",
-        "keyMap": {
-          "2": "3",
-          "3": "4"
-        }
+        "key": "order"
       }
     },
     {
@@ -5433,6 +7087,47 @@
         "selector": "[role=separator]",
         "key": "fixed",
         "limit": 1
+      }
+    },
+    {
+      "name": "menu-head",
+      "kind": "chrome",
+      "parent": "menu",
+      "compareText": true,
+      "board": {
+        "selector": ".mn-cap",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-part=head]",
+        "key": "order"
+      }
+    },
+    {
+      "name": "entry-icon",
+      "kind": "chrome",
+      "parent": "menu",
+      "board": {
+        "selector": ".mn-mi > svg",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[role=menuitem] > svg",
+        "key": "order"
+      }
+    },
+    {
+      "name": "entry-reason",
+      "kind": "chrome",
+      "parent": "menu",
+      "compareText": true,
+      "board": {
+        "selector": ".mn-mi-why",
+        "key": "order"
+      },
+      "main": {
+        "selector": "[data-part=reason]",
+        "key": "order"
       }
     },
     {
@@ -7058,6 +8753,106 @@
         "selector": "[role=alertdialog] [data-part=button]",
         "key": "order"
       }
+    },
+    {
+      "name": "theme-window",
+      "kind": "chrome",
+      "board": {
+        "selector": ".sbx-modal",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-kind=theme]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "theme-title",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": ".sbx-app-h h1",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-kind=theme] [data-part=title]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "theme-close",
+      "kind": "chrome",
+      "board": {
+        "selector": ".sbx-app-x",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-kind=theme] [data-part=close]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "theme-choice",
+      "kind": "chrome",
+      "board": {
+        "selector": ".sbx-th[data-id=default]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=theme-choice]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "theme-preview",
+      "kind": "chrome",
+      "board": {
+        "selector": ".sbx-th[data-id=default] .sbx-pv",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=theme-preview]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "theme-name",
+      "kind": "chrome",
+      "board": {
+        "selector": ".sbx-th[data-id=default] .sbx-th-name",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=theme-name]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "theme-tag",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": ".sbx-th[data-id=default] .sbx-th-tag",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=theme-name] [data-part=tag]",
+        "key": "fixed",
+        "limit": 1
+      }
     }
   ],
   "parts": {
@@ -7069,10 +8864,10 @@
       "main": "/grid/{사이트 개편}",
       "mainSteps": [
         {
-          "click": "aside button[aria-label='Add item']"
+          "click": "[data-sidebar-key=add]"
         },
         {
-          "click": "text=New Bit"
+          "click": "[role=menu] [role=menuitem] >> nth=2"
         },
         {
           "waitFor": "[data-slot=item-window]"

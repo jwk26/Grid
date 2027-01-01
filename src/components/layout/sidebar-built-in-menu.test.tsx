@@ -9,9 +9,10 @@ import { Sidebar } from "./sidebar";
 // The built-in entries' menu, with the real menu and tooltip parts (Phase 60, Task 290).
 
 const push = vi.hoisted(() => vi.fn());
+const pathname = vi.hoisted(() => ({ current: "/" }));
 const systemNodes = vi.hoisted(() => ({ current: [] as unknown[] }));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/",
+  usePathname: () => pathname.current,
   useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push }),
 }));
@@ -22,15 +23,17 @@ vi.mock("@/lib/feedback/toast", () => ({ showToast: vi.fn(), showToastIn: vi.fn(
 const inbox = { ...baseEntities.node, id: "inbox", title: "Inbox", parentId: null, systemRole: "inbox", hiddenFromGrid: false } as Node;
 const archive = { ...inbox, id: "archive", title: "Archive View", systemRole: "archive_view", hiddenFromGrid: true } as Node;
 
-const entry = (name = "Inbox") => screen.getByRole("button", { name, hidden: true });
+const entry = (name = "아이디어") => screen.getByRole("button", { name, hidden: true });
 const rows = () => within(screen.getByRole("menu")).getAllByRole("menuitem").map((row) => row.textContent);
 
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 
+let view: ReturnType<typeof render>;
 beforeEach(() => {
   systemNodes.current = [inbox, archive];
+  pathname.current = "/";
   useLocaleStore.setState({ language: "ko" });
-  render(<Sidebar />);
+  view = render(<Sidebar />);
 });
 afterEach(async () => {
   // The end of a pressed menu key, until which the browser's own menu is refused.
@@ -42,14 +45,14 @@ afterEach(async () => {
 });
 
 describe("a built-in entry's menu", () => {
-  it.each(["Inbox", "Archive View"])("holds Open alone for %s, by right-click", (name) => {
+  it.each(["아이디어", "캘린더", "아카이브"])("holds Open alone for %s, by right-click", (name) => {
     fireEvent.pointerDown(entry(name), { button: 2, pointerType: "mouse" });
     const event = createEvent.contextMenu(entry(name), { clientX: 20, clientY: 200 });
     fireEvent(entry(name), event);
     expect(event.defaultPrevented).toBe(true);
     expect(rows()).toEqual(["열기↵"]);
-    // At the pointer, not beside the entry.
-    expect(screen.getByRole("menu")).toHaveAttribute("data-slot", "context-menu-content");
+    // Beside the entry, whose icon it would cover at the pointer.
+    expect(screen.getByRole("menu")).toHaveAttribute("data-slot", "dropdown-menu-content");
   });
 
   it("goes to the page once, after the menu has closed and the entry has the focus back", async () => {
@@ -131,24 +134,87 @@ describe("a built-in entry's menu", () => {
     fireEvent.pointerDown(entry(), { pointerType: "touch", button: 0, clientX: 20, clientY: 200 });
     act(() => void vi.advanceTimersByTime(500));
     expect(rows()).toEqual(["열기↵"]);
-    expect(screen.getByRole("menu")).toHaveAttribute("data-slot", "context-menu-content");
+    expect(screen.getByRole("menu")).toHaveAttribute("data-slot", "dropdown-menu-content");
     const release = createEvent.touchEnd(entry(), { cancelable: true });
     fireEvent(entry(), release);
     expect(release.defaultPrevented).toBe(true);
   });
 
-  it("speaks the device's language, while the entry keeps its English name and tooltip", () => {
-    useLocaleStore.setState({ language: "en" });
-    fireEvent.pointerDown(entry(), { button: 2, pointerType: "mouse" });
-    fireEvent.contextMenu(entry());
+  it("speaks the device's language, and so does the entry, without a title", () => {
+    act(() => useLocaleStore.setState({ language: "en" }));
+    fireEvent.pointerDown(entry("Ideas"), { button: 2, pointerType: "mouse" });
+    fireEvent.contextMenu(entry("Ideas"));
     expect(rows()).toEqual(["Open↵"]);
-    expect(entry()).toHaveAttribute("title", "Right-click for options");
+    expect(entry("Ideas")).not.toHaveAttribute("title");
+  });
+
+  it.each(["by key", "by right-click"])("shows no balloon for a pointer that comes while the menu is open %s", async (way) => {
+    if (way === "by key") fireEvent.keyDown(entry(), { key: "F10", shiftKey: true });
+    else {
+      fireEvent.pointerDown(entry(), { button: 2, pointerType: "mouse" });
+      fireEvent.contextMenu(entry());
+    }
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    fireEvent.pointerMove(entry(), { pointerType: "mouse" });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 5)));
+    expect(screen.queryByRole("tooltip")).toBeNull();
   });
 
   it("shows no tooltip over the open menu", async () => {
-    act(() => entry().focus());
+    fireEvent.pointerMove(entry(), { pointerType: "mouse" });
     expect(await screen.findByRole("tooltip")).toBeInTheDocument();
     fireEvent.keyDown(entry(), { key: "F10", shiftKey: true });
     expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+});
+
+describe("a menu left open while the page changes", () => {
+  const openBy = {
+    key: () => {
+      entry().focus();
+      fireEvent.keyDown(entry(), { key: "F10", shiftKey: true });
+    },
+    "right-click": () => {
+      fireEvent.pointerDown(entry(), { button: 2, pointerType: "mouse" });
+      fireEvent.contextMenu(entry());
+    },
+  };
+  const go = (to: string) => {
+    pathname.current = to;
+    view.rerender(<Sidebar />);
+  };
+
+  it.each(["key", "right-click"] as const)("closes, opened by %s, opens nothing and gives the focus back", async (way) => {
+    openBy[way]();
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    go("/grid/x");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await waitFor(() => expect(entry()).toHaveFocus());
+    expect(push).not.toHaveBeenCalled();
+    // The next one stays.
+    openBy[way]();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+  });
+
+  it("leaves the focus to what has it on the new page", async () => {
+    openBy["right-click"]();
+    const field = document.body.appendChild(document.createElement("input"));
+    // As the menu goes the new page takes the focus.
+    const observer = new MutationObserver(() => void (screen.queryByRole("menu") === null && field.focus()));
+    observer.observe(document.body, { childList: true });
+    go("/grid/x");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+    expect(field).toHaveFocus();
+    observer.disconnect();
+    field.remove();
+  });
+
+  it("stays when the page does", async () => {
+    openBy.key();
+    view.rerender(<Sidebar />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+    expect(screen.getByRole("menu")).toBeInTheDocument();
   });
 });

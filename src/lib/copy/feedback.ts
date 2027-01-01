@@ -15,23 +15,13 @@ export const PENDING_SENTENCE = {
   deleteStep: "Deleting…",
 } as const;
 
-// The account icon and the connection states (SPEC §Feedback copy, Connection). The icon's
-// name is the same for a guest and an account; the sentence is its tooltip and description only
-// while the connection is unstable or offline.
-export const HOME_BUTTON_LABEL = "Home";
-
 /** The tab title of a page: `{name} – {app name}`, or the app name alone when there is no page name. */
 export function tabTitle(pageName?: string | null): string {
   return pageName ? `${pageName} – ${APP_NAME}` : APP_NAME;
 }
 
+// The account window's title for an account without a name.
 export const ACCOUNT_BUTTON_LABEL = "Account";
-
-export const CONNECTION_SENTENCE = {
-  unstable: "Connection is unstable. Changes may take longer to save.",
-  offline: "You're offline. You can look around, but changes can't be saved.",
-  recovered: "Back online.",
-} as const;
 
 // App-level screens (SPEC §Feedback copy, App-level screens).
 export const LOADING = { title: "Loading your grid…" } as const;
@@ -52,7 +42,6 @@ export const GRID_UNAVAILABLE = {
   title: "Couldn't open this Grid.",
   reason: "It may have been deleted, moved to Trash or archived, or it may belong to another account.",
   goHome: "Go to Home",
-  addRestricted: "Adding restricted on this page",
 } as const;
 
 export const GUEST_CREATION_FAILURE = {
@@ -130,7 +119,7 @@ export const ACCOUNT_MODAL = {
   close: "Close",
 } as const;
 
-// The Backup button and dialog (SPEC §Feedback copy, Backup; Phases 52-53). `<time>` is a
+// The row Backup and its dialog (SPEC §Feedback copy, Backup; Phases 52-53). `<time>` is a
 // timestamp in the user's time zone and locale; only a daily list entry shows its date slot's UTC
 // date, through `formatBackupDate` below (Phase 56).
 export const BACKUP_BUTTON_LABEL = "Backup";
@@ -151,10 +140,6 @@ export function formatBackupDate(name: string, locale?: string): string {
 }
 
 export const BACKUP_COPY = {
-  guest: {
-    title: "Keep your Grid safe",
-    note: "Signed-in accounts are backed up every day, outside the main database, and can be restored.",
-  },
   checking: "Checking…",
   running: "Backing up…",
   green: (time: string) => `Backed up. Latest backup: ${time}`,
@@ -481,6 +466,37 @@ export function moveToastRows(language: Language) {
     deep: row("move-too-deep", copy.deep),
     tall: row("move-too-tall", copy.tall),
   } satisfies Record<string, ToastRow<[string, string | null]>>;
+}
+
+// A Favorite whose write failed (Phase 70, Task 323), in the device language.
+interface FavoriteToastCopy {
+  notAdded: string;
+  notRemoved: string;
+  notMoved: string;
+}
+
+export const FAVORITE_TOAST_COPY = defineCopy<FavoriteToastCopy>({
+  notAdded: { ko: "'{이름}'을(를) 즐겨찾기에 추가하지 못했어요.", en: "Couldn't add '{name}' to favorites." },
+  notRemoved: { ko: "'{이름}'을(를) 즐겨찾기에서 제거하지 못했어요.", en: "Couldn't remove '{name}' from favorites." },
+  notMoved: { ko: "즐겨찾기 순서를 바꾸지 못했어요.", en: "Couldn't change the order of your favorites." },
+});
+
+/** The copy table's row of each key (`copy-table.test.ts`). */
+export const FAVORITE_TOAST_ROWS: Readonly<Record<string, keyof FavoriteToastCopy>> = {
+  "알림-25": "notAdded",
+  "알림-26": "notRemoved",
+  "알림-27": "notMoved",
+};
+
+/** The toasts of a failed Favorite write in one language, by the kind of the failure. */
+export function favoriteToastRows(language: Language) {
+  const copy = pickCopy(FAVORITE_TOAST_COPY, language);
+  const row = (key: string, text: string) => ({ key, tone: "failure" as const, single: (title: string) => fillName(text, title) });
+  return {
+    "favorite-add": row("favorite-not-added", copy.notAdded),
+    "favorite-remove": row("favorite-not-removed", copy.notRemoved),
+    "favorite-move": row("favorite-not-moved", copy.notMoved),
+  } satisfies Record<string, ToastRow<[string]>>;
 }
 
 interface PromoteToastCopy {

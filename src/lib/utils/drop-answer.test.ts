@@ -122,15 +122,29 @@ describe("dropAnswer into a project", () => {
 });
 
 describe("dropAnswer for the rest", () => {
-  it("moves to Trash, but never a built-in project", () => {
-    expect(dropAnswer(COPY, { kind: "grid-delete-drop" }, FACTS)).toEqual({ kind: "trash" });
-    expect(dropAnswer({ id: "inbox", type: "node" }, { kind: "grid-delete-drop" }, FACTS)).toEqual({ kind: "none" });
+  it("never moves a built-in project", () => {
+    expect(dropAnswer({ id: "inbox", type: "node" }, cell(7, 0, null), FACTS)).toEqual({ kind: "none" });
   });
 
   it("answers nothing without a target, or for a card that has gone", () => {
     expect(dropAnswer(COPY, undefined, FACTS)).toEqual({ kind: "none" });
     expect(dropAnswer({ id: "lost", type: "bit" }, cell(7, 0), FACTS)).toEqual({ kind: "none" });
     const trashed = { ...FACTS, nodes: FACTS.nodes.map((item) => (item.id === "dev" ? { ...item, deletedAt: 1 } : item)) };
-    expect(dropAnswer(DEV, { kind: "grid-delete-drop" }, trashed)).toEqual({ kind: "none" });
+    expect(dropAnswer(DEV, cell(7, 0), trashed)).toEqual({ kind: "none" });
+  });
+});
+
+describe("dropAnswer among the Favorites", () => {
+  const favorites = (place: number): GridDropData => ({ kind: "grid-favorite-drop", place });
+  const facts = { ...FACTS, nodes: FACTS.nodes.map((one) => ({ ...one, favoriteOrder: one.id === "design" ? 0 : null })) };
+  it("takes a project at its place, at any depth", () => {
+    expect(dropAnswer(DEV, favorites(2), facts)).toEqual({ kind: "favorite", place: 2 });
+    expect(dropAnswer({ id: "icons", type: "node" }, favorites(0), facts)).toEqual({ kind: "favorite", place: 0 });
+  });
+  it("answers nothing for a task, a Favorite, a built-in project and one that was trashed or archived meanwhile", () => {
+    const gone = (more: Partial<Node>) => ({ ...facts, nodes: facts.nodes.map((one) => (one.id === "dev" ? { ...one, ...more } : one)) });
+    for (const [one, of] of [[COPY, facts], [DESIGN, facts], [{ id: "inbox", type: "node" }, facts], [DEV, gone({ deletedAt: 1 })], [DEV, gone({ archivedAt: 1 })]] as const) {
+      expect(dropAnswer(one, favorites(0), of)).toEqual({ kind: "none" });
+    }
   });
 });

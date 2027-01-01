@@ -214,3 +214,22 @@ describe("stepAction (Task 309)", () => {
     }
   });
 });
+
+describe("fillSnapshot (Task 326)", () => {
+  const row = (id: string, parent_id: string | null, x: number, more = {}) => ({ id, parent_id, x, y: 0, deleted_at: null, archived_at: null, ...more });
+  it("puts a task in every empty cell of a Grid, or a project in Home's, and changes nothing else", async () => {
+    const { fillSnapshot } = await import("./plan.ts");
+    const snapshot = {
+      nodes: [row("inbox", null, 0, { hidden_from_grid: true }), row("a", null, 0), row("b", "a", 3)],
+      bits: [row("t", "a", 4), row("gone", "a", 5, { deleted_at: "then" })],
+    };
+    const cellsOf = (filled: typeof snapshot, id: string | null) =>
+      [...filled.nodes, ...filled.bits].filter((at) => at.parent_id === id && !at.deleted_at && !("hidden_from_grid" in at)).map(({ x, y }) => `${x},${y}`);
+    const inside = fillSnapshot(snapshot, "a");
+    expect([cellsOf(inside, "a").length, new Set(cellsOf(inside, "a")).size]).toEqual([162, 162]);
+    expect(inside.nodes).toBe(snapshot.nodes);
+    expect(inside.bits.slice(0, 2)).toEqual(snapshot.bits);
+    const home = fillSnapshot(snapshot, null);
+    expect([cellsOf(home, null).length, new Set(cellsOf(home, null)).size, home.bits]).toEqual([162, 162, snapshot.bits]);
+  });
+});

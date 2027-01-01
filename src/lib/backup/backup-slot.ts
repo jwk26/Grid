@@ -2,8 +2,8 @@ import { BACKUP_INTERRUPTED_MS, BACKUP_STALE_MS } from "@/lib/constants";
 
 // The one place the account's backup state lives in the browser (SPEC §Account backup; flow review
 // W4): the snapshot's `backup` value, the dialog's status read and a `Back Up Now` result all go
-// through `offer()`, the later `server_now` winning, so the sidebar dot and the dialog never
-// disagree. It also holds this tab's own pending run, so closing the dialog keeps the motion until
+// through `offer()`, the later `server_now` winning, so the rail's mark and the dialog never
+// disagree. It also holds this tab's own pending run, so closing the dialog keeps the run until
 // the tab sees the result. It is cleared on sign-out and on an account change.
 //
 // Ages are the value's `server_now` plus the time since it arrived on a monotonic clock
@@ -73,7 +73,7 @@ export type DerivedBackup = {
   nextChangeIn: number | null;
 };
 
-/** Pure: everything the button and the dialog show, judged at the monotonic reading `nowMono`. */
+/** Pure: everything the mark and the dialog show, judged at the monotonic reading `nowMono`. */
 export function deriveBackup(state: BackupSlotState, nowMono: number): DerivedBackup {
   const v = state.value;
   const elapsed = Math.max(0, nowMono - state.arrivedAt);

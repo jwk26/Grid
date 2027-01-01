@@ -15,14 +15,21 @@ const TOAST_GAP = 8;
 // inside it (feedback F14). Document listeners keep sonner's own markup untouched.
 function useStackPauseReports() {
   useEffect(() => {
+    // After a tap the browser leaves `:hover` on what was tapped, so only a mouse's is read: a finger
+    // sends its own `pointerout` when it is lifted.
+    let isMouse = true;
+    const notePointer = (event: PointerEvent) => {
+      isMouse = event.pointerType === "mouse";
+    };
     // A toast removed under the pointer or the focus often sends no `pointerout` or `focusout`,
     // so an event outside the stack, or a removal from it, checks where both really are.
     const recheck = () => {
       const stack = document.querySelector(TOAST_STACK_SELECTOR);
-      setToastPaused("pointer", stack?.matches(":hover") ?? false);
+      if (isMouse) setToastPaused("pointer", stack?.matches(":hover") ?? false);
       setToastPaused("focus", isInToastStack(document.activeElement));
     };
     const pointerOver = (event: PointerEvent) => {
+      notePointer(event);
       if (isInToastStack(event.target)) setToastPaused("pointer", true);
       else setToastPaused("pointer", false);
     };

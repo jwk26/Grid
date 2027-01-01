@@ -44,20 +44,20 @@
 공통-43	공통	단추	Cancel	취소	취소	취소	Cancel	정해짐	정해짐	default-theme DECISION — No draft state — settled (user, 2026-11-24, the session's proposal)		34	http://localhost:5200/#/grid/default/home-qa-ask-esc	
 공통-44	공통	메뉴			이번 주말	이번 주말	This weekend	사용자	새 제안	Phase 68 Task 321				날짜 추천 줄 · 월요일부터 금요일까지, 그 주 토요일 · 확정(user, 2026-12-27, Phase 68 Task 321)
 공통-45	공통	메뉴			다음 주말	다음 주말	Next weekend	사용자	새 제안	Phase 68 Task 321				날짜 추천 줄 · 토요일과 일요일, 다음 토요일 · 확정(user, 2026-12-27, Phase 68 Task 321)
-사이드바-1	사이드바	꼬리표	Home	홈	홈	홈		제안	시험 번역	화면 파일 글		530	http://localhost:5200/#/grid/default/project-crumb	
-사이드바-2	사이드바	꼬리표	Trash	휴지통	휴지통	휴지통		제안	시험 번역	화면 파일 글		467	http://localhost:5200/#/theme/default/modal	사이드바 이름(그대로)
-사이드바-3	사이드바	꼬리표	Account	계정	계정	계정		제안	시험 번역	화면 파일 글		465	http://localhost:5200/#/theme/default/modal	사이드바 이름(그대로)
-사이드바-4	사이드바	읽기 글(aria)	Account, the last backup failed	계정, 마지막 백업 실패	계정, 마지막 백업 실패				시험 번역	시험 번역 ko-ui.ts		6	http://localhost:5200/#/account/default/bk-red-large	
-사이드바-5	사이드바	읽기 글(aria)	Account, no backup check in over 7 days	계정, {n}일 넘게 백업 확인 안 됨	계정, {n}일 넘게 백업을 확인하지 못함				시험 번역	시험 번역 ko-ui.ts		4	http://localhost:5200/#/account/default/bk-yellow	예: 계정, 7일 넘게 백업 확인 안 됨
-사이드바-6	사이드바	단축키 표시		⌘K	⌘K	⌘K		제안	새 제안	화면 파일 글		466	http://localhost:5200/#/sidebar/default/name-tip	단축키 그대로
+사이드바-1	사이드바	꼬리표	Home	홈	홈	홈	Home	제안	시험 번역	화면 파일 글		530	http://localhost:5200/#/grid/default/project-crumb	
+사이드바-2	사이드바	꼬리표	Trash	휴지통	휴지통	휴지통	Trash	제안	시험 번역	화면 파일 글		467	http://localhost:5200/#/theme/default/modal	사이드바 이름(그대로)
+사이드바-3	사이드바	꼬리표	Account	계정	계정	계정	Account	제안	시험 번역	화면 파일 글		465	http://localhost:5200/#/theme/default/modal	사이드바 이름(그대로)
+사이드바-4	사이드바	읽기 글(aria)	Account, the last backup failed	계정, 마지막 백업 실패	계정, 마지막 백업 실패	계정, 마지막 백업 실패	Account, the last backup failed		시험 번역	시험 번역 ko-ui.ts		6	http://localhost:5200/#/account/default/bk-red-large	
+사이드바-5	사이드바	읽기 글(aria)	Account, no backup check in over 7 days	계정, {n}일 넘게 백업 확인 안 됨	계정, {n}일 넘게 백업을 확인하지 못함	계정, {n}일 넘게 백업을 확인하지 못함	Account, no backup check in over {n} days		시험 번역	시험 번역 ko-ui.ts		4	http://localhost:5200/#/account/default/bk-yellow	예: 계정, 7일 넘게 백업 확인 안 됨
+사이드바-6	사이드바	단축키 표시		⌘K	⌘K	⌘K	⌘K	제안	새 제안	화면 파일 글		466	http://localhost:5200/#/sidebar/default/name-tip	단축키 그대로
 사이드바-7	사이드바	꼬리표		Calendar	캘린더	캘린더		제안	새 제안	화면 파일 글		12	http://localhost:5200/#/narrow/ink/pic-390	좁은 창 그림(Ink) 안 붙박이 이름이 영문으로 남음
-사이드바-8	사이드바	머리글		Jot down, place it later	지금 적고 나중에 놓기	가볍게 메모하고 나중에 배치해요		규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/sidebar/default/add-open	②-가 6(사용자 글) + 메뉴 묶음 머리글 · + 메뉴 묶음 글(영문은 11-14 사용자 글). 메뉴 화면의 시험 번역과 같게
-사이드바-9	사이드바	머리글		Place it now	지금 바로 놓기	원하는 위치에 바로 배치해요		규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/sidebar/default/add-open	②-가 6(사용자 글) + 메뉴 묶음 머리글 · 사이드바 + 메뉴 묶음 글(영문 11-14 사용자 글). 짝 "지금 적고 나중에 놓기"와 맞춤. 칸 메뉴의 "Create it in place"(이 자리에 만들기)와는 다른 자리(판단)
+사이드바-8	사이드바	머리글		Jot down, place it later	지금 적고 나중에 놓기	가볍게 메모하고 나중에 배치해요	Jot down, place it later	규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/sidebar/default/add-open	②-가 6(사용자 글) + 메뉴 묶음 머리글 · + 메뉴 묶음 글(영문은 11-14 사용자 글). 메뉴 화면의 시험 번역과 같게
+사이드바-9	사이드바	머리글		Place it now	지금 바로 놓기	원하는 위치에 바로 배치해요	Place it now	규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/sidebar/default/add-open	②-가 6(사용자 글) + 메뉴 묶음 머리글 · 사이드바 + 메뉴 묶음 글(영문 11-14 사용자 글). 짝 "지금 적고 나중에 놓기"와 맞춤. 칸 메뉴의 "Create it in place"(이 자리에 만들기)와는 다른 자리(판단)
 사이드바-10	사이드바	흐린 이유		This Grid is full	빈 칸이 없어요	빈 칸이 없어요		규칙	새 제안	화면 파일 글		4	http://localhost:5200/#/sidebar/default/add-full	②-가 5 Grid 보통 명사 · 흐린 이유. "그리드"는 서비스 이름에만(11-24) → 칸으로 말함 · + 메뉴는 메뉴-14와 같은 글이라 그 줄을 쓴다
 사이드바-11	사이드바	꼬리표		More	더 보기	더 보기		제안	새 제안	화면 파일 글	폭: 지금보다 약 13px 김(자리 123px)	4	http://localhost:5200/#/sidebar/ink/drawer	Ink 사이드바 서랍의 더 보기
-사이드바-12	사이드바	말풍선 · 안내		Connection is unstable. Changes may take longer to save.	연결이 불안정해요. 저장이 늦어질 수 있어요.	연결이 불안정해요. 저장이 늦어질 수 있어요.		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/sidebar/default/acct-unstable	계정 단추 옆 풍선 — 두 문장이라 둘 다 온점(규칙 A)
-사이드바-13	사이드바	말풍선 · 안내		You're offline. You can look around, but changes can't be saved.	오프라인이에요. 둘러볼 수는 있지만 바꾼 내용은 저장되지 않아요.	오프라인이에요. 둘러볼 수는 있지만 바꾼 내용은 저장되지 않아요.		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/sidebar/default/acct-offline	
-사이드바-14	사이드바	꼬리표		Remove from Favorites	즐겨찾기에서 빼기	즐겨찾기에서 제거		사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/sidebar/default/drag-fav-out	사용자 사이드바-14 · "즐겨찾기에 추가"의 짝
+사이드바-12	사이드바	말풍선 · 안내		Connection is unstable. Changes may take longer to save.	연결이 불안정해요. 저장이 늦어질 수 있어요.	연결이 불안정해요. 저장이 늦어질 수 있어요.	Connection is unstable. Changes may take longer to save.	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/sidebar/default/acct-unstable	계정 단추 옆 풍선 — 두 문장이라 둘 다 온점(규칙 A) · 안 씀(user, 2026-12-31, Phase 70 Task 325): 불안정은 표시하지 않음
+사이드바-13	사이드바	말풍선 · 안내		You're offline. You can look around, but changes can't be saved.	오프라인이에요. 둘러볼 수는 있지만 바꾼 내용은 저장되지 않아요.	오프라인이에요. 둘러볼 수는 있지만 바꾼 내용은 저장되지 않아요.	You're offline. You can look around, but changes can't be saved.	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/sidebar/default/acct-offline	
+사이드바-14	사이드바	꼬리표		Remove from Favorites	즐겨찾기에서 빼기	즐겨찾기에서 제거	Remove from favorites	사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/sidebar/default/drag-fav-out	사용자 사이드바-14 · "즐겨찾기에 추가"의 짝
 사이드바-15	사이드바	데모 이름	Camping	캠핑	캠핑	캠핑		데모	데모	화면 파일 글		344	http://localhost:5200/#/grid/default/home	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
 사이드바-16	사이드바	데모 이름	move	이사	이사	이사		데모	데모	화면 파일 글		310	http://localhost:5200/#/grid/default/home	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
 사이드바-17	사이드바	데모 이름	Health check-up	건강검진	건강검진	건강검진		데모	데모	화면 파일 글		278	http://localhost:5200/#/grid/default/home	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
@@ -71,17 +71,30 @@
 사이드바-25	사이드바	꼬리표	Idea	아이디어	아이디어	아이디어	Idea	정해짐	정해짐	default-theme DECISION — Retro-mac Korean font reopened (user, 2026-12-03, round ①)		530	http://localhost:5200/#/theme/default/modal	
 사이드바-26	사이드바	꼬리표	Add	추가	추가	추가	Add	정해짐	정해짐	default-theme DECISION — Chosen: B, the ink panel (user, 2026-12-01).		471	http://localhost:5200/#/theme/default/modal	
 사이드바-27	사이드바	꼬리표	Search	런처	런처	런처	Launcher	정해짐	정해짐	default-theme DECISION — After board order 43 (user, 2026-11-23): 런처 everywhere		463	http://localhost:5200/#/sidebar/default/name-tip	
-사이드바-28	사이드바	꼬리표	Appearance	테마	테마	테마		정해짐	정해짐	default-theme DECISION — Bundle 10 v3 notes (user, 2026-11-19): the Korean UI says 테마 everywhere		461	http://localhost:5200/#/theme/default/modal	사이드바 이름("the Korean UI says 테마 everywhere", 11-19)
-사이드바-29	사이드바	꼬리표	Calendar	캘린더	캘린더	캘린더		정해짐	정해짐	korean-first DECISION — Korean names (user, 2026-11-19): 캘린더 · 아카이브		450	http://localhost:5200/#/theme/default/modal	
-사이드바-30	사이드바	꼬리표	Archive	아카이브	아카이브	아카이브		정해짐	정해짐	korean-first DECISION — Korean names (user, 2026-11-19): 캘린더 · 아카이브		243	http://localhost:5200/#/theme/default/modal	
+사이드바-28	사이드바	꼬리표	Appearance	테마	테마	테마	Appearance	정해짐	정해짐	default-theme DECISION — Bundle 10 v3 notes (user, 2026-11-19): the Korean UI says 테마 everywhere		461	http://localhost:5200/#/theme/default/modal	사이드바 이름("the Korean UI says 테마 everywhere", 11-19)
+사이드바-29	사이드바	꼬리표	Calendar	캘린더	캘린더	캘린더	Calendar	정해짐	정해짐	korean-first DECISION — Korean names (user, 2026-11-19): 캘린더 · 아카이브		450	http://localhost:5200/#/theme/default/modal	
+사이드바-30	사이드바	꼬리표	Archive	아카이브	아카이브	아카이브	Archive	정해짐	정해짐	korean-first DECISION — Korean names (user, 2026-11-19): 캘린더 · 아카이브		243	http://localhost:5200/#/theme/default/modal	
 사이드바-31	사이드바	꼬리표	Guide	도움말	도움말	도움말		정해짐	정해짐	default-theme DECISION — Korean Guide button (user, 2026-11-20): 도움말		225	http://localhost:5200/#/sidebar/default/guide-hover	사이드바 이름(11-20 "Korean Guide button": 도움말)
-사이드바-32	사이드바	머리글			즐겨찾기에 추가할 프로젝트	즐겨찾기에 추가할 프로젝트		사용자	새 제안	grid-final-board@e77e248 CHOICES.md			http://localhost:5230/#/options/b6-slot	점선 빈자리를 누르면 열리는 창 · 검색 칸은 공통-11 · 확정(user, 2026-12-25)
-사이드바-33	사이드바	글			모든 프로젝트가 즐겨찾기에 있어요				새 제안	묶음 6 /craft-docs				같은 창에 고를 것이 없을 때 · 프로젝트가 하나도 없으면 런처-40 · 단계에서 정함(Phase 70 Task 333)
-사이드바-34	사이드바	읽기 글(aria)			즐겨찾기 {n}개 더 보기				새 제안	묶음 6 준비				서랍 단추 +n의 이름 · 단계에서 정함(Phase 70 Task 327)
-사이드바-35	사이드바	읽기 글(aria)			아이디어, {n}개				새 제안	묶음 6 준비				배지가 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
-사이드바-36	사이드바	읽기 글(aria)			캘린더, 지난 마감 있음				새 제안	묶음 6 준비				빨간 "!"가 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
-사이드바-37	사이드바	읽기 글(aria)			캘린더, 가까운 마감 있음				새 제안	묶음 6 준비				점이 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
-사이드바-38	사이드바	읽기 글(aria)	Back online.		다시 연결됐어요				새 제안	묶음 6 흐름 검토				연결이 돌아왔을 때 화면 낭독기에만 · 단계에서 정함(Phase 70 Task 325)
+사이드바-32	사이드바	머리글			즐겨찾기에 추가할 프로젝트	즐겨찾기에 추가할 프로젝트	Project to add to favorites	사용자	새 제안	grid-final-board@e77e248 CHOICES.md			http://localhost:5230/#/options/b6-slot	점선 빈자리를 누르면 열리는 창 · 검색 칸은 공통-11 · 확정(user, 2026-12-25)
+사이드바-33	사이드바	글			모든 프로젝트가 즐겨찾기에 있어요	모든 프로젝트가 즐겨찾기에 있어요	All projects are in your favorites	사용자 2027-01-01 (Task 333)	새 제안	묶음 6 /craft-docs				같은 창에 고를 것이 없을 때 · 프로젝트가 하나도 없으면 런처-40 · 단계에서 정함(Phase 70 Task 333)
+사이드바-34	사이드바	읽기 글(aria)			즐겨찾기 {n}개 더 보기	즐겨찾기 {n}개 더 보기	More favorites, {n}		새 제안	묶음 6 준비				서랍 단추의 이름과 말풍선 · 단계에서 정함(Phase 70 Task 327)
+사이드바-35	사이드바	읽기 글(aria)			아이디어, {n}개	아이디어, {n}개	Ideas, {n}		새 제안	묶음 6 준비				배지가 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
+사이드바-36	사이드바	읽기 글(aria)			캘린더, 지난 마감 있음	캘린더, 지난 마감 있음	Calendar, a deadline has passed		새 제안	묶음 6 준비				빨간 "!"가 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
+사이드바-37	사이드바	읽기 글(aria)			캘린더, 가까운 마감 있음	캘린더, 가까운 마감 있음	Calendar, a deadline is near		새 제안	묶음 6 준비				점이 있을 때의 이름 · 단계에서 정함(Phase 70 Task 325)
+사이드바-38	사이드바	읽기 글(aria)	Back online.		다시 연결됐어요	다시 연결됐어요	Back online.		새 제안	묶음 6 흐름 검토				연결이 돌아왔을 때 화면 낭독기에만 · 단계에서 정함(Phase 70 Task 325)
+사이드바-39	사이드바	말풍선 · 안내			마지막 백업 실패	마지막 백업 실패	The last backup failed		새 제안	Phase 70 Task 325				계정 풍선의 백업 줄 · 단계에서 정함(Phase 70 Task 325)
+사이드바-40	사이드바	말풍선 · 안내			{n}일 넘게 백업을 확인하지 못함	{n}일 넘게 백업을 확인하지 못함	No backup check in over {n} days		새 제안	Phase 70 Task 325				계정 풍선의 백업 줄 · 단계에서 정함(Phase 70 Task 325)
+사이드바-41	사이드바	읽기 글(aria)			'{이름}', 즐겨찾기 {n}번째에 추가	'{이름}', 즐겨찾기 {n}번째에 추가	'{name}', add to favorites at position {n}	사용자 2027-01-01 (Task 328)	새 제안	Phase 70 Task 328				끌기: 카드를 즐겨찾기 위로 · 확정(user, 2027-01-01)
+사이드바-42	사이드바	읽기 글(aria)			'{이름}', 즐겨찾기 {n}번째에 추가했어요	'{이름}', 즐겨찾기 {n}번째에 추가했어요	'{name}' added to favorites at position {n}	사용자 2027-01-01 (Task 328)	새 제안	Phase 70 Task 328				끌기: 카드를 즐겨찾기에 놓았을 때 · 확정(user, 2027-01-01)
+사이드바-43	사이드바	읽기 글(aria)			Space로 들고 위아래 화살표로 옮긴 다음 다시 Space로 놓아요. Esc를 누르면 취소해요.	Space로 들고 위아래 화살표로 옮긴 다음 다시 Space로 놓아요. Esc를 누르면 취소해요.	Press Space to pick it up, the up and down arrow keys to move it, and Space again to drop it. Press Escape to cancel.	사용자 2027-01-01 (Task 328)	새 제안	Phase 70 Task 328				즐겨찾기마다 읽음, Grid-33과 같게 · 확정(user, 2027-01-01)
+사이드바-44	사이드바	읽기 글(aria)			옮길 수 있는 즐겨찾기	옮길 수 있는 즐겨찾기	movable favorite	사용자 2027-01-01 (Task 328)	새 제안	Phase 70 Task 328				즐겨찾기의 역할 이름, Grid-34와 같게 · 확정(user, 2027-01-01)
+사이드바-45	사이드바	읽기 글(aria)			'{이름}', 즐겨찾기 {n}번째. 들었어요	'{이름}', 즐겨찾기 {n}번째. 들었어요	'{name}', position {n} in favorites. Picked up	사용자 2027-01-01 (Task 328)	새 제안	Phase 70 Task 328				즐겨찾기 끌기: 들었을 때 · 확정(user, 2027-01-01)
+사이드바-46	사이드바	읽기 글(aria)			'{이름}', 즐겨찾기 {n}번째	'{이름}', 즐겨찾기 {n}번째	'{name}', position {n} in favorites	사용자 2027-01-01 (Task 328)	새 제안	Phase 70 Task 328				즐겨찾기 끌기: 옮기는 동안 · 확정(user, 2027-01-01)
+사이드바-47	사이드바	읽기 글(aria)			'{이름}', 즐겨찾기에서 제거	'{이름}', 즐겨찾기에서 제거	'{name}', remove from favorites	사용자 2027-01-01 (Task 328)	새 제안	Phase 70 Task 328				즐겨찾기 끌기: 사이드바 밖 · 확정(user, 2027-01-01)
+사이드바-48	사이드바	읽기 글(aria)			'{이름}', 즐겨찾기 {n}번째에 놓았어요	'{이름}', 즐겨찾기 {n}번째에 놓았어요	'{name}' dropped at position {n} in favorites	사용자 2027-01-01 (Task 328)	새 제안	Phase 70 Task 328				즐겨찾기 끌기: 놓았을 때 · 확정(user, 2027-01-01)
+사이드바-49	사이드바	읽기 글(aria)			'{이름}', 즐겨찾기 {n}번째로 돌아왔어요	'{이름}', 즐겨찾기 {n}번째로 돌아왔어요	'{name}' is back at position {n} in favorites	사용자 2027-01-01 (Task 328)	새 제안	Phase 70 Task 328				즐겨찾기 끌기: 제자리로 돌아왔을 때 · 확정(user, 2027-01-01)
+사이드바-50	사이드바	읽기 글(aria)			'{이름}', 즐겨찾기에서 제거했어요	'{이름}', 즐겨찾기에서 제거했어요	'{name}' removed from favorites	사용자 2027-01-01 (Task 328)	새 제안	Phase 70 Task 328				즐겨찾기 끌기: 밖에 놓았을 때 · 확정(user, 2027-01-01)
+사이드바-51	사이드바	말풍선 · 안내			놓으면 제거	놓으면 제거	Release to remove	사용자 2027-01-01 (Task 328)	새 제안	Phase 70 Task 328				즐겨찾기를 사이드바 밖으로 끌 때, 사이드바-14 대신 · 확정(user, 2027-01-01)
 Grid-1	Grid 화면	머리글	Discard what you’ve written?	쓰던 글을 지울까요?	쓰던 글을 지울까요?	쓰던 글을 지울까요?	Discard your text?	제안	시험 번역	화면 파일 글		4	http://localhost:5200/#/grid/default/home-qa-ask-esc	빠른 추가 Esc 확인 창(그대로)
 Grid-2	Grid 화면	창 글	Once discarded, it can’t be brought back.	지우면 다시 볼 수 없어요.	지우면 되돌릴 수 없어요.	지우면 되돌릴 수 없어요	This can't be undone	제안	시험 번역	화면 파일 글		4	http://localhost:5200/#/grid/default/home-qa-ask-esc	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌 · "다시 볼 수 없어요"보다 뜻이 분명하게. 다른 확인 창의 "되돌릴 수 없어요."와 같은 말
 Grid-3	Grid 화면	알림	Created “Send the NDA”	Created “{이름}”	'{이름}' 할 일을 만들었어요	'{이름}'을(를) 만들었어요		규칙	시험 번역	화면 파일 글		2	http://localhost:5200/#/grid/default/project-newly	②-가 4 — 이름 뒤 조사(받침으로 고름, 로마자 · 숫자 끝은 을(를)), 종류 낱말 없음, 한 문장 알림은 온점 없음 · 사용자가 친 이름 뒤 조사 없음(11-24) — 조사는 "할 일"에. 프로젝트면 "'{이름}' 프로젝트를 만들었어요" 예: Created “첫 글 초안”
@@ -121,7 +134,7 @@ Grid-36	Grid 화면	읽기 글(aria)			'{이름}', {r}행 {c}열	'{이름}', {r}
 Grid-37	Grid 화면	읽기 글(aria)			'{이름}', {r}행 {c}열. 할 일이 있는 칸이에요	'{이름}', {r}행 {c}열. 할 일이 있는 칸이에요	'{name}', row {r}, column {c}. A task is here	사용자	새 제안	Phase 67 Task 313				끌기: 할 일이 있는 칸 위 · 확정(user, 2026-12-26)
 Grid-38	Grid 화면	읽기 글(aria)			'{이름}', '{곳}' 안으로 옮기기	'{이름}', '{곳}' 안으로 옮기기	'{name}', move inside '{place}'	사용자	새 제안	Phase 67 Task 313				끌기: 받는 프로젝트나 경로 위 · 확정(user, 2026-12-26)
 Grid-39	Grid 화면	읽기 글(aria)			'{이름}', '{곳}' 안으로 옮길 수 없어요	'{이름}', '{곳}' 안으로 옮길 수 없어요	'{name}' can't move inside '{place}'	사용자	새 제안	Phase 67 Task 313				끌기: 못 받는 프로젝트나 경로 위 · 확정(user, 2026-12-26)
-Grid-40	Grid 화면	읽기 글(aria)			'{이름}', 휴지통으로 이동	'{이름}', 휴지통으로 이동	'{name}', move to Trash	사용자	새 제안	Phase 67 Task 313				끌기: 휴지통 위 · 확정(user, 2026-12-26)
+Grid-40	Grid 화면	읽기 글(aria)			'{이름}', 휴지통으로 이동	'{이름}', 휴지통으로 이동	'{name}', move to Trash	사용자	새 제안	Phase 67 Task 313				끌기: 휴지통 위 · 확정(user, 2026-12-26) · 안 씀(Phase 70 Task 332): 사이드바에 놓아 버리는 자리가 없어짐(user, R3)
 Grid-41	Grid 화면	읽기 글(aria)			'{이름}', 놓을 수 없는 곳이에요	'{이름}', 놓을 수 없는 곳이에요	'{name}' can't be dropped here	사용자	새 제안	Phase 67 Task 313				끌기: 놓을 수 없는 곳 위 · 확정(user, 2026-12-26)
 Grid-42	Grid 화면	읽기 글(aria)			'{이름}', {r}행 {c}열에 놓았어요	'{이름}', {r}행 {c}열에 놓았어요	'{name}' dropped at row {r}, column {c}	사용자	새 제안	Phase 67 Task 313				끌기: 놓았을 때 · 확정(user, 2026-12-26)
 Grid-43	Grid 화면	읽기 글(aria)			'{이름}', {r}행 {c}열로 돌아왔어요	'{이름}', {r}행 {c}열로 돌아왔어요	'{name}' is back at row {r}, column {c}	사용자	새 제안	Phase 67 Task 313				끌기: 제자리로 돌아왔을 때 · 확정(user, 2026-12-26)
@@ -300,9 +313,9 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 알림-22	알림(toast)	알림			'{이름}'을(를) 만들지 못했어요. 단계가 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.	'{이름}'을(를) 만들지 못했어요. 단계가 가득 찼으니 안 쓰는 것을 지우고 휴지통을 비워 주세요.	Couldn't create '{name}'. You're out of room for steps. Delete some and empty the Trash.	사용자	새 제안	Phase 68 Task 315				알림-15의 단계 꼴 · 확정(user, 2026-12-27, Phase 68 Task 315)
 알림-23	알림(toast)	알림			'{이름}'의 날짜는 저장했지만 순서는 바꾸지 못했어요. 직접 끌어서 옮겨 주세요.	'{이름}'의 날짜는 저장했지만 순서는 바꾸지 못했어요. 직접 끌어서 옮겨 주세요.	Saved the date of '{name}', but couldn't change its place. Drag it where you want it.	사용자	새 제안	Phase 68 Task 316				날짜를 정한 단계의 자리 옮기기가 실패 · 할 일을 함께 말함 · 확정(user, 2026-12-27, Phase 68 Task 316)
 알림-24	알림(toast)	알림			'{이름}' 마감일과 함께 조정한 날짜는 저장하지 못했어요. 안에 있는 항목의 날짜를 확인해 주세요.	'{이름}' 마감일과 함께 조정한 날짜는 저장하지 못했어요. 안에 있는 항목의 날짜를 확인해 주세요.	Couldn't save the dates adjusted with the due date of '{name}'. Check the dates inside it.	사용자	새 제안	Phase 68 Task 317				앞의 마감일 저장이 실패했고 그사이 새 마감일을 골랐을 때 · 확정(user, 2026-12-27, Phase 68 Task 317)
-알림-25	알림(toast)	알림			'{이름}'을(를) 즐겨찾기에 추가하지 못했어요.	'{이름}'을(를) 즐겨찾기에 추가하지 못했어요.		사용자	새 제안	묶음 6 /craft-docs				확정(user, 2026-12-27)
-알림-26	알림(toast)	알림			'{이름}'을(를) 즐겨찾기에서 제거하지 못했어요.	'{이름}'을(를) 즐겨찾기에서 제거하지 못했어요.		사용자	새 제안	묶음 6 /craft-docs				확정(user, 2026-12-27)
-알림-27	알림(toast)	알림			즐겨찾기 순서를 바꾸지 못했어요.	즐겨찾기 순서를 바꾸지 못했어요.		사용자	새 제안	묶음 6 /craft-docs				확정(user, 2026-12-27)
+알림-25	알림(toast)	알림			'{이름}'을(를) 즐겨찾기에 추가하지 못했어요.	'{이름}'을(를) 즐겨찾기에 추가하지 못했어요.	Couldn't add '{name}' to favorites.	사용자	새 제안	묶음 6 /craft-docs				확정(user, 2026-12-27)
+알림-26	알림(toast)	알림			'{이름}'을(를) 즐겨찾기에서 제거하지 못했어요.	'{이름}'을(를) 즐겨찾기에서 제거하지 못했어요.	Couldn't remove '{name}' from favorites.	사용자	새 제안	묶음 6 /craft-docs				확정(user, 2026-12-27)
+알림-27	알림(toast)	알림			즐겨찾기 순서를 바꾸지 못했어요.	즐겨찾기 순서를 바꾸지 못했어요.	Couldn't change the order of your favorites.	사용자	새 제안	묶음 6 /craft-docs				확정(user, 2026-12-27)
 알림-30	알림(toast)	알림			'{이름}'을(를) 아카이브로 옮겼어요	'{이름}'을(를) 아카이브로 옮겼어요		사용자	새 제안	묶음 8 /craft-docs				프로젝트를 보관했을 때, [되돌리기] · 알림-2와 같은 꼴 · 확정(user, 2026-12-29)
 알림-31	알림(toast)	알림			'{이름}' 외 {n}개를 아카이브로 옮겼어요	'{이름}' 외 {n}개를 아카이브로 옮겼어요		사용자	새 제안	묶음 8 /craft-docs				안에 든 것이 있을 때, [되돌리기] · 알림-3과 같은 꼴 · 확정(user, 2026-12-29)
 알림-32	알림(toast)	알림			'{이름}'을(를) 모두 끝냈어요	'{이름}'을(를) 모두 끝냈어요		사용자	새 제안	묶음 8 /craft-docs				보관을 권하는 알림, 단추는 메뉴-68 아카이브로 이동 · 확정(user, 2026-12-29)
@@ -446,15 +459,15 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 테마-2	테마 화면	단추		Dark	어둡게	어둡게		제안	새 제안	화면 파일 글	폭: 지금보다 약 7px 김(자리 88px)	16	http://localhost:5200/#/theme/default/modal	
 테마-3	테마 화면	단추		System	시스템	시스템		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	
 테마-4	테마 화면	머리글		Theme	테마	(뺌)		되물음	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	Q4 — 제목 아래 "THEME" 소제목을 뺌 · 창 안 소제목(창 제목도 "테마"라 겹침 — 소제목을 빼는 것도 판단)
-테마-5	테마 화면	글		Grid	Grid	Grid		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	테마 이름(기본 테마) — 서비스 이름과 같음. 한글 "그리드"로 쓸지 판단
-테마-6	테마 화면	글		Ink	Ink	Ink		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	테마 이름 그대로
-테마-7	테마 화면	글		New Morphism	New Morphism	New Morphism		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	테마 이름 그대로
-테마-8	테마 화면	글		3D Clay	3D Clay	3D Clay		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	테마 이름 그대로
-테마-9	테마 화면	글		Retro Mac	Retro Mac	Retro Mac		제안	새 제안	화면 파일 글		14	http://localhost:5200/#/theme/default/modal	테마 이름 그대로
-테마-10	테마 화면	꼬리표		In use	사용 중	사용 중		제안	새 제안	화면 파일 글		8	http://localhost:5200/#/theme/default/modal	
+테마-5	테마 화면	글		Grid	Grid	Grid	Grid	제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	테마 이름(기본 테마) — 서비스 이름과 같음. 한글 "그리드"로 쓸지 판단
+테마-6	테마 화면	글		Ink	Ink	Ink	Ink	제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	테마 이름 그대로
+테마-7	테마 화면	글		New Morphism	New Morphism	New Morphism	New Morphism	제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	테마 이름 그대로
+테마-8	테마 화면	글		3D Clay	3D Clay	3D Clay	3D Clay	제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	테마 이름 그대로
+테마-9	테마 화면	글		Retro Mac	Retro Mac	Retro Mac	Retro Mac	제안	새 제안	화면 파일 글		14	http://localhost:5200/#/theme/default/modal	테마 이름 그대로
+테마-10	테마 화면	꼬리표		In use	사용 중	사용 중	In use	제안	새 제안	화면 파일 글		8	http://localhost:5200/#/theme/default/modal	
 테마-11	테마 화면	꼬리표		■ In use	■ 사용 중	■ 사용 중		제안	새 제안	화면 파일 글		8	http://localhost:5200/#/theme/default/picked	
 테마-12	테마 화면	글		Use	쓰기	(뺌)		되물음	새 제안	화면 파일 글		2	http://localhost:5200/#/theme/default/hover	Q3 — 포인터 때 뜨던 "Use" 표를 뺌(사용 중은 그대로) · 테마 고르기 단추
-테마-13	테마 화면	말풍선 · 안내		Close	닫기	닫기		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/theme/default/close	
+테마-13	테마 화면	말풍선 · 안내		Close	닫기	닫기	Close	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/theme/default/close	
 테마-14	테마 화면	읽기 글(aria)		Mode	모드				새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	
 아이디어-1	아이디어	글	Search scratches	아이디어 검색	아이디어 검색	아이디어 검색		제안	시험 번역	이름 바꾸기 층(rename.ts)		142	http://localhost:5200/#/ideas/default/rest	(왼쪽 목록 검색 칸)
 아이디어-2	아이디어	글	2 Bits	할 일 {n}개	할 일 {n}개	할 일 {n}개		제안	시험 번역	이름 바꾸기 층(rename.ts)		110	http://localhost:5200/#/ideas/default/rest	예: 할 일 2개 · 할 일 3개
@@ -986,7 +999,7 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 휴지통-128	휴지통	창 글			이 할 일을 영구 삭제해요	이 할 일을 영구 삭제해요		사용자	새 제안	묶음 9 /craft-docs				단계가 없는 할 일. 단계가 있으면 휴지통-12 · 보드 b9-set · 확정(user, 2027-01-01)
 계정-1	계정	글	Delete account	계정 삭제	계정 삭제	계정 삭제		제안	시험 번역	시험 번역 ko-ui.ts		42	http://localhost:5200/#/account/default/signed	
 계정-2	계정	머리글	Jiwon Kim	김지원	김지원	김지원		제안	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/account/default/signed	(데모 사람 이름)
-계정-3	계정	머리글	Backup	백업	백업	백업		제안	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/account/default/signed	
+계정-3	계정	머리글	Backup	백업	백업	백업	Backup	제안	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/account/default/signed	
 계정-4	계정	글	Restore…	복원…	복원…	복원…		제안	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/account/default/signed	
 계정-5	계정	글	Back Up Now	지금 백업	지금 백업	지금 백업		제안	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/account/default/signed	
 계정-6	계정	글	Backups are stored with Cloudflare, outside the main database. We keep your 7 latest backups and one a week for 4 weeks before them. Deleting your account deletes them.	백업은 주 데이터베이스 밖 Cloudflare에 보관돼요. 최근 백업 {n}개와, 그 전 {n}주 동안은 주마다 하나씩 남겨요. 계정을 삭제하면 백업도 삭제돼요.	백업은 주 데이터베이스 밖 Cloudflare에 보관돼요. 최근 백업 {n}개와 그 전 {n}주 동안 주마다 하나씩 남겨요. 계정을 삭제하면 백업도 삭제돼요.	백업은 Cloudflare에 보관돼요. 최근 {n}개와 그 전 {n}주 동안 매주 하나씩 백업이 남으며, 계정 삭제 시 함께 삭제돼요.		사용자	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/account/default/signed	사용자 계정-6(끝 온점은 두 문장이라 붙임 [제안]) · 쉼표 · "은"을 덜어 읽기 쉽게 예: 백업은 주 데이터베이스 밖 Cloudflare에 보관돼요. 최근 백업 7개와, 그 전 4주 동안은 주마다 하나씩 남겨요. 계정을 삭제하면 백업도 삭제돼요.
@@ -1209,7 +1222,7 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 안내-101	안내	말풍선 · 안내	Let’s go to Home	홈 화면으로 이동해요	홈 화면으로 이동해요	홈 화면으로 이동해요		정해짐	정해짐	default-theme DECISION — Board work split in two (user, 2026-12-01, "ok" to option A)		2	http://localhost:5200/#/guide/default/welcome/home	
 안내-102	안내	창 글	You can drag cards to move them	카드를 드래그해서 옮길 수 있어요	카드를 드래그해서 옮길 수 있어요	카드를 드래그해서 옮길 수 있어요		정해짐	정해짐	default-theme DECISION — Deepest-level notice (user, 2026-11-22)		2	http://localhost:5200/#/guide/default/welcome/tips-a	
 안내-103	안내	창 글	Work left untouched slowly fades	오래 손대지 않은 일은 점점 흐려져요	오래 손대지 않은 일은 점점 흐려져요	오래 손대지 않은 일은 점점 흐려져요		정해짐	정해짐	default-theme DECISION — Deepest-level notice (user, 2026-11-22)		2	http://localhost:5200/#/guide/default/welcome/tips-a	
-안내-104	안내	창 글	Pin the projects you open often to Favorites	자주 여는 프로젝트는 즐겨찾기에 고정해 두세요	자주 여는 프로젝트는 즐겨찾기에 고정해 두세요	자주 여는 프로젝트는 즐겨찾기에 고정해 두세요		정해짐	정해짐	default-theme DECISION — After board order 41 (user, 2026-11-22)		2	http://localhost:5200/#/guide/default/welcome/tips-favs	사이드바의 점선 빈자리에 포인터를 올릴 때의 말풍선도 이 글(user, 2026-12-25)
+안내-104	안내	창 글	Pin the projects you open often to Favorites	자주 여는 프로젝트는 즐겨찾기에 고정해 두세요	자주 여는 프로젝트는 즐겨찾기에 고정해 두세요	자주 여는 프로젝트는 즐겨찾기에 고정해 두세요	Pin the projects you open often to your favorites	정해짐	정해짐	default-theme DECISION — After board order 41 (user, 2026-11-22)		2	http://localhost:5200/#/guide/default/welcome/tips-favs	사이드바의 점선 빈자리에 포인터를 올릴 때의 말풍선도 이 글(user, 2026-12-25)
 안내-105	안내	창 글	Try a different theme	테마를 바꿔 보세요	테마를 바꿔 보세요	테마를 바꿔 보세요		정해짐	정해짐	default-theme DECISION — Session notes C and D answered (user, 2026-12-01)		2	http://localhost:5200/#/guide/default/welcome/tips-c	
 안내-106	안내	창 글	See every feature guide and all the shortcuts at a glance in Guide	도움말에서 기능별 안내와 단축키를 한눈에 확인하세요	도움말에서 기능별 안내와 단축키를 한눈에 확인하세요	도움말에서 기능별 안내와 단축키를 한눈에 확인하세요		정해짐	정해짐	default-theme DECISION — After board order 41 (user, 2026-11-22)		2	http://localhost:5200/#/guide/default/welcome/tips-c	
 안내-107	안내	창 글	Link an account to back up all your data safely to the cloud	계정 연동으로 모든 데이터를 클라우드에 안전하게 백업하세요	계정 연동으로 모든 데이터를 클라우드에 안전하게 백업하세요	계정 연동으로 모든 데이터를 클라우드에 안전하게 백업하세요		정해짐	정해짐	default-theme DECISION — Tips after the tour		2	http://localhost:5200/#/guide/default/welcome/tips-c	

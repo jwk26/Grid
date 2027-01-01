@@ -1556,7 +1556,7 @@ From Phase 52 the value also holds `backup`: the caller's `backup_status`
 row (`run_started_at`, `last_checked_at`, `last_file_at`, `last_result`,
 `failure_reason`, and from Phase 53 `restore_started_at`) with `server_now`,
 or null when there is none (backup B8). It is an added key, so it is expand: the deployed parser
-reads only the five table keys and ignores it. The sidebar status dot is
+reads only the five table keys and ignores it. The mark on the account's entry of the sidebar is
 computed from it at render time (SPEC [Account backup](SPEC.md#account-backup)).
 
 ### Locks

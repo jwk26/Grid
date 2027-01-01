@@ -1,0 +1,50 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { getDataStore, liveRead } from "@/lib/db/datastore";
+import { dropReportedFailure } from "@/lib/db/write-failure";
+import { favoritesOf, type FavoritePlace } from "@/lib/utils/favorites";
+import { forgetFavoriteNodes, keepFavoriteNodes, lastFavoriteNodes } from "@/stores/last-favorites";
+
+const setFavorite = async (id: string, place: FavoritePlace): Promise<void> => {
+  const dataStore = await getDataStore();
+  await dataStore.setFavorite(id, place).catch(dropReportedFailure);
+};
+
+/** Without a place it comes first, so that the next add does not send it into the drawer (user, 2027-01-01). */
+export const addFavorite = (id: string, place: NonNullable<FavoritePlace> = 0) => setFavorite(id, place);
+export const moveFavorite = (id: string, place: number) => setFavorite(id, place);
+export const removeFavorite = (id: string) => setFavorite(id, null);
+
+/** The rails in view. */
+let readers = 0;
+
+/**
+ * The account's Favorites, live and in order (SPEC §Favorites), and the Nodes they were found in; `null` until they
+ * are read. The three writes above need no read of their own. A place counts from 0 among the *other* Favorites. A
+ * failure puts the order back and shows its own toast.
+ */
+export function useFavorites() {
+  const [nodes, setNodes] = useState(lastFavoriteNodes);
+
+  useEffect(() => {
+    readers += 1;
+    const subscription = liveRead((dataStore) => dataStore.getAllActiveNodes()).subscribe({
+      next: (next) => {
+        keepFavoriteNodes(next);
+        setNodes(next);
+      },
+      error: (error) => console.error(error),
+    });
+    return () => {
+      subscription.unsubscribe();
+      readers -= 1;
+      // The rail that takes this one's place counts itself right after.
+      setTimeout(() => {
+        if (readers === 0) forgetFavoriteNodes();
+      });
+    };
+  }, []);
+
+  return { nodes, favorites: useMemo(() => (nodes === null ? null : favoritesOf(nodes)), [nodes]) };
+}

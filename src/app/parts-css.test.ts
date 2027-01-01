@@ -30,10 +30,17 @@ describe("part stylesheet (Task 281)", () => {
     for (const [selector] of all) {
       // The date picker's day cell and deadline pieces have no part name in the vocabulary (Task 282), nor
       // have the project icon and the picker around the glyphs (Task 301), the two cards (Tasks 311 and 312), nor what the create window is made of
-      // (Tasks 303 and 304), nor the signals of a drag (Task 313) and the task window (Task 315); the colour number stands alone.
-      expect(selector, selector).toMatch(/\[data-(part|surface|c)=|\[data-slot="(calendar-day|calendar-nav|deadline-pill|suggestion-(rows|note)|project-icon|project-chip|project-card(-face|-drawing)?|icon-picker(-grid|-foot)?|icon-button|choice-group|deadline-chip|deadline-clear|popover-content|drag-[a-z]+|(item|title|parent|task|step|pull)-[a-z-]+)"\]/);
+      // (Tasks 303 and 304), nor the scroll, line and icons of the rail (Task 324), the theme window (Task 329), nor the signals of a drag (Task 313) and the task window (Task 315); the colour number stands alone.
+      expect(selector, selector).toMatch(/\[data-(part|surface|c)=|\[data-slot="(calendar-day|calendar-nav|deadline-pill|suggestion-(rows|note)|project-icon|project-chip|project-card(-face|-drawing)?|icon-picker(-grid|-foot)?|icon-button|choice-group|deadline-chip|deadline-clear|popover-content|drag-[a-z]+|(item|title|parent|task|step|pull|sidebar|theme)-[a-z-]+)"\]|\[data-sidebar-(zone|key)/);
       expect(selector, selector).not.toMatch(/\.[a-z][\w-]*/i);
       expect(selector, selector).not.toContain("data-color-theme");
+    }
+  });
+
+  it("gives each mark of the rail its own ground", () => {
+    for (const mark of ['[data-urgency="near"]', '[data-urgency="soon"]', '[data-urgency="overdue"]', "[data-s]", '[data-s="warn"]']) {
+      const rule = all.filter(([selector]) => selector.trim() === `[data-part="signal"]${mark}`).map(([, body]) => body).join();
+      expect(rule, mark).toContain("background-color");
     }
   });
 
@@ -70,11 +77,28 @@ describe("part stylesheet (Task 281)", () => {
 
   it("draws a card's … over a hot card and under the revealed breadcrumb (SPEC Layering)", () => {
     const more = Number(all.find(([selector]) => selector.trim() === '[data-part="more"]')?.[1].match(/z-index: (\d+)/)?.[1]);
-    const sidebar = readFileSync(join(process.cwd(), "src/components/layout/sidebar.tsx"), "utf8");
+    const sidebar = readFileSync(join(process.cwd(), "src/components/layout/sidebar-rail.tsx"), "utf8");
     const breadcrumb = Number(sidebar.match(/<aside className="[^"]*z-\[(\d+)\]/)?.[1]);
     const hot = Number(all.find(([selector]) => selector.trim() === '[data-slot="project-card"]:is([data-hot], [data-dragging])')?.[1].match(/z-index: (\d+)/)?.[1]);
     expect(more).toBeGreaterThan(hot);
     expect(more).toBeLessThan(breadcrumb);
+  });
+
+  it("keeps the disc of the page in view under the pointer", () => {
+    const hover = all.filter(([selector]) => selector.includes("data-sidebar-key") && selector.includes(":hover"));
+    expect(hover).toHaveLength(1);
+    expect(hover[0][0]).toContain(':not([data-dim], [data-pressed], [aria-current="page"])');
+  });
+
+  it("draws no edge around an open entry, the drawer's button too", () => {
+    const edged = all.filter(([selector, body]) => /data-sidebar-key(="drawer")?\]/.test(selector) && body.includes("inset 0 0 0"));
+    expect(edged.length).toBeGreaterThan(0);
+    for (const [selector] of edged) expect(selector).toMatch(/:not\(\[data-pressed\]\)|\[data-inside\]/);
+  });
+
+  it("moves the disc of a page that has come and of an entry that is open", () => {
+    const moved = all.filter(([, body]) => body.includes("sidebar-arrive"));
+    expect(moved.map(([selector]) => selector.trim())).toEqual([':is([data-arriving] [data-sidebar-key][aria-current="page"], [data-sidebar-key][data-pressed])']);
   });
 
   it("styles each forced catalog state like its pseudo-class", () => {

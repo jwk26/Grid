@@ -37,7 +37,7 @@ const project = (id: string, title: string, more: object = {}) => ({
 });
 const NOOP = () => undefined;
 const BARE: ParentListState = {
-  isRead: true, hasProjects: true, sections: [], place: [], canGoBack: false, listId: "", selected: undefined, isMovedByKey: false,
+  isRead: true, hasProjects: true, hasChoices: true, sections: [], place: [], canGoBack: false, listId: "", selected: undefined, isMovedByKey: false,
   select: NOOP, goInto: NOOP, goBack: NOOP, onKeyDown: () => false,
 };
 const RECENT = { key: "recent:a", project: project("a", "사이트 개편", { holdsProjects: true }), hasPath: true };

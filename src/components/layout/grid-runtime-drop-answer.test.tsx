@@ -26,7 +26,6 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 vi.mock("@/hooks/use-node", async (original) => ({ ...(await original<object>()), useRoutedNode: () => ({ status: "found", node: parent }) }));
-vi.mock("@/hooks/use-grid-actions", () => ({ useGridActions: () => ({ moveToTrash: vi.fn() }) }));
 vi.mock("@/components/layout/sidebar", () => ({ Sidebar: () => null }));
 vi.mock("@/lib/db/datastore", () => {
   const none = async () => ({ nodes: [], bits: [] });

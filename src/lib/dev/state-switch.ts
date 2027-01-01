@@ -6,6 +6,7 @@ import type { ConnectionState } from "@/lib/db/connection-monitor";
 import type { DataStore } from "@/lib/db/datastore";
 import type { GriddoSupabaseClient } from "@/lib/db/supabase-client";
 import { WRITE_FUNCTION } from "@/lib/db/supabase-store";
+import { REAL_RAIL_MARKS, type ForcedRailMarks } from "@/lib/forced-rail-marks";
 import type { ForcedState } from "@/lib/feedback/forced-item-status";
 
 /**
@@ -81,6 +82,7 @@ const INJECTABLE_NAMES = [
   "updateChunk",
   "reorderChunks",
   "deleteChunk",
+  "setFavorite",
 ] as const satisfies readonly (keyof DataStore)[];
 
 export type InjectableMethod = (typeof INJECTABLE_NAMES)[number];
@@ -172,9 +174,9 @@ const CLIENT_COMMAND_OUTCOMES = [
 ] as const;
 
 // The rule code a forced `rejected` carries: a cell rule for the writes that take a cell, the full
-// Grid for the restores, `not_found` for the rest. `cell_taken`, `grid_full` and `not_found` are
+// Grid for the restores, `invalid_target` for a Favorite, `not_found` for the rest. All four are
 // state-dependent, so the store refetches once after them, as it does after a real refusal.
-type WriteRejectionCode = "cell_taken" | "grid_full" | "not_found";
+type WriteRejectionCode = "cell_taken" | "grid_full" | "invalid_target" | "not_found";
 
 const writeSpec = (label: string, outcomes: readonly InjectionOutcome[] = WRITE_OUTCOMES): InjectableMethodSpec => ({
   label,
@@ -195,6 +197,7 @@ const WRITE_REJECTION: Partial<Record<InjectableMethod, WriteRejectionCode>> = {
   restoreBit: "grid_full",
   unarchiveBit: "grid_full",
   promoteBitToNode: "grid_full",
+  setFavorite: "invalid_target",
 };
 
 const command = (
@@ -282,6 +285,7 @@ const SPECS: Record<InjectableMethod, InjectableMethodSpec> = {
   updateChunk: writeSpec("Edit Chunk"),
   reorderChunks: writeSpec("Reorder Chunks"),
   deleteChunk: writeSpec("Delete Chunk"),
+  setFavorite: writeSpec("Add, move or remove a Favorite"),
 };
 
 export function injectableMethodSpec(method: InjectableMethod): InjectableMethodSpec {
@@ -331,6 +335,9 @@ type StateSwitchState = {
   /** A forced backup status (Task 258), or null for the real one. */
   backupScenario: BackupScenario | null;
   setBackupScenario: (scenario: BackupScenario | null) => void;
+  /** The forced marks of the rail (Phase 70), each `null` for the real one. */
+  railMarks: ForcedRailMarks;
+  setRailMarks: (marks: Partial<ForcedRailMarks>) => void;
   /** A forced deletion-grace dialog (Task 266), or null for the real state. */
   deletionGraceScenario: DeletionGraceScenario | null;
   setDeletionGraceScenario: (scenario: DeletionGraceScenario | null) => void;
@@ -364,6 +371,8 @@ export const useStateSwitchStore = create<StateSwitchState>()((set, get) => ({
   network: null,
   backupScenario: null,
   setBackupScenario: (backupScenario) => set({ backupScenario }),
+  railMarks: REAL_RAIL_MARKS,
+  setRailMarks: (marks) => set((current) => ({ railMarks: { ...current.railMarks, ...marks } })),
   deletionGraceScenario: null,
   setDeletionGraceScenario: (deletionGraceScenario) => set({ deletionGraceScenario }),
   backupInjections: [],
@@ -420,7 +429,7 @@ export const useStateSwitchStore = create<StateSwitchState>()((set, get) => ({
     }));
     return found;
   },
-  reset: () => set({ forced: {}, injections: [], network: null, backupScenario: null, deletionGraceScenario: null, backupInjections: [] }),
+  reset: () => set({ forced: {}, injections: [], network: null, backupScenario: null, railMarks: REAL_RAIL_MARKS, deletionGraceScenario: null, backupInjections: [] }),
 }));
 
 // --- The DataStore wrapper --------------------------------------------------

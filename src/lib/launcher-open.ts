@@ -1,7 +1,7 @@
-import { afterSmallLayersClose, dropKeyRepeats } from "@/components/ui/menu-part";
+import { afterSmallLayersClose, dropKeyRepeats, THEME_WINDOW } from "@/components/ui/menu-part";
 import { isWindowFocusWanted } from "@/lib/bit-window-focus";
 import { isBlockingLayerOpen, isDragActive } from "@/lib/dialog-layer";
-import { focusAddButton, isFocusFree, isGridEntryWanted, returnFocus, TASK_WINDOW } from "@/lib/grid-stop";
+import { isFocusFree, isGridEntryWanted, returnFocus, TASK_WINDOW } from "@/lib/grid-stop";
 import { leaveQuickAdd } from "@/lib/quick-add-leave";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 
@@ -13,14 +13,10 @@ let isOpening = false;
 export const isLauncherOpening = (): boolean => isOpening;
 
 export function openLauncher(): void {
-  const { activeOverlay, closeAll } = useQuickCaptureStore.getState();
+  const { activeOverlay } = useQuickCaptureStore.getState();
   if (isOpening || activeOverlay === "launcher" || isDragActive() || isBlockingLayerOpen()) return;
   // A quick-add field that holds its text says why; left, its cell gets the focus back from the launcher.
   if (!leaveQuickAdd({ focus: true })) return;
-  if (activeOverlay === "entry") {
-    closeAll();
-    focusAddButton();
-  }
   isOpening = true;
   // Each small layer gives the focus back as it goes, and the launcher then remembers what has it.
   afterSmallLayersClose((areGone) => {
@@ -30,6 +26,21 @@ export function openLauncher(): void {
   });
 }
 
+/** The open drawer or chooser of the Favorites, which holds the focus as a window does, though it is only a popover. */
+const openPopover = (): Element | null =>
+  document.querySelector('[data-slot="popover-content"][data-state="open"]:has([data-slot="sidebar-drawer"], [data-slot="sidebar-chooser"])');
+
+const isThemeWindowOpen = (): boolean => document.querySelector(`${THEME_WINDOW}[data-state="open"]`) !== null;
+
+/** Before a toast over the open `+` menu, drawer, chooser or theme window opens something: that layer, which holds the focus, goes first. */
+export async function closeRailLayers(): Promise<void> {
+  if (useQuickCaptureStore.getState().activeOverlay !== "entry" && openPopover() === null && !isThemeWindowOpen()) return;
+  await new Promise((done) => afterSmallLayersClose(done));
+  // Asked for, and not drawn yet.
+  const { activeOverlay, closeAll } = useQuickCaptureStore.getState();
+  if (activeOverlay === "entry") closeAll();
+}
+
 /** Whether the element can still get the focus back, and is not in the part that is replaced. */
 const keepsItsPlace = (opener: Element | null, replaced: Element | null): boolean =>
   opener !== null && opener.isConnected && !opener.matches(":disabled") && opener.closest("[inert]") === null && !replaced?.contains(opener);
@@ -37,11 +48,13 @@ const keepsItsPlace = (opener: Element | null, replaced: Element | null): boolea
 /**
  * For a part that would take the focus as it changes while the launcher, the idea window or the create window is open (an editor
  * that saved and closed): that window keeps the focus, and gives it to that part when it closes if what had it is gone.
+ * The drawer and the chooser of the Favorites keep it too, and closed give it to their own button.
  * `replaced`: a part whose own elements no longer hold it, though they are there. False with neither.
  * The editor asks before it takes the focus, since losing it again would send a
  * refused text once more.
  */
 export function passLauncherOpener(element: Element | null, replaced: Element | null = null): boolean {
+  if (openPopover()?.contains(document.activeElement)) return true;
   const { activeOverlay, launcher, idea, createDialog, createOpener } = useQuickCaptureStore.getState();
   if (activeOverlay === null && createDialog !== null) {
     if (element !== null && !keepsItsPlace(createOpener, replaced)) useQuickCaptureStore.setState({ createOpener: element });

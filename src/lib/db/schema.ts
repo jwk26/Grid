@@ -64,8 +64,10 @@ export const nodeSchema = z.object({
   favoriteOrder: z.number().int().nonnegative().nullable().default(null), // Phase 56 (R6)
 });
 
-// The place passed to set_favorite(): null removes the Favorite.
-export const favoritePositionSchema = z.number().int().nonnegative().nullable();
+// The place of a Favorite among the others: a number, the last of the places shown, or null to remove it.
+export const favoritePlaceSchema = z
+  .union([z.number().int().nonnegative(), z.object({ lastOf: z.number().int().positive() })])
+  .nullable();
 
 export const createNodeSchema = nodeSchema.omit({
   id: true,

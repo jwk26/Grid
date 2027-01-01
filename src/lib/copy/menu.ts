@@ -15,6 +15,7 @@ export interface MenuCopy {
   newProjectHere: string;
   newTaskHere: string;
   deletePermanently: string;
+  removeFromFavorites: string;
 }
 
 export const MENU_COPY = defineCopy<MenuCopy>({
@@ -24,6 +25,7 @@ export const MENU_COPY = defineCopy<MenuCopy>({
   newProjectHere: { ko: "여기에 새 프로젝트", en: "New project here" },
   newTaskHere: { ko: "여기에 새 할 일", en: "New task here" },
   deletePermanently: { ko: "영구 삭제", en: "Delete permanently" },
+  removeFromFavorites: { ko: "즐겨찾기에서 제거", en: "Remove from favorites" },
 });
 
 /** Each moved 메뉴 row and its key. */
@@ -34,6 +36,7 @@ export const MENU_ROWS: Readonly<Record<string, keyof MenuCopy>> = {
   "메뉴-66": "newProjectHere",
   "메뉴-67": "newTaskHere",
   "메뉴-68": "moveToArchive",
+  "사이드바-14": "removeFromFavorites",
 };
 
 export function menuText(language: Language): {
@@ -46,6 +49,8 @@ export function menuText(language: Language): {
     labels: {
       open: common.open,
       edit: common.edit,
+      favorite: common.addToFavorites,
+      unfavorite: menu.removeFromFavorites,
       complete: common.markDone,
       reopen: menu.markNotDone,
       promote: common.turnIntoProject,

@@ -165,8 +165,9 @@ into the token table below.
   dark choice nor a system dark preference puts `.dark` on `<html>`. The
   `.dark` blocks of `globals.css` stay as they are and are not maintained
   (PLANNING_STANDARD §5.2 "Dark mode until the link").
-- **Today's picker** lists only visible themes and shows the label "Grid";
-  the [theme window](SPEC.md#theme-window-from-phase-70) replaces it in Phase 70.
+- **The picker** is the [theme window](SPEC.md#theme-window-from-phase-70) (from Phase 70): it lists
+  only visible themes and shows the label "Grid". A theme that joins the list needs its pictures
+  (`node scripts/visual-compare/run.mjs previews`); a test asks for them.
 
 ### Token rules
 
@@ -210,7 +211,7 @@ into the token table below.
    that redraws that screen (the promotion map names it); the old screen is
    not redesigned (user, 2026-12-14, advisory review 3).
 
-**Parts (Task 281).** The tier-1 parts' look lives in `src/app/parts.css`, keyed by the fixed slots below and reading only these tokens; the components carry slots, not look classes. The focus ring of every part is an outline of `--focus-ring-width` in `--ring`, offset by `--focus-ring-gap`, so the gap shows the surface really behind the part and forced-colours mode keeps the ring; `--focus-ring-gap-color` stays unread (the board draws the same picture as two box-shadows on white). A field has no hover look (the board draws none). Dialogs carry `data-surface="dialog"` with `data-kind` (`create`, `account`; none for the rest); confirms `data-surface="alert"` with `data-tone` (`stop` for what cannot be undone, `caution` for what can, such as Move to Trash, `note`); a caller that uses the alert primitive as a window (the account and backup dialogs' main steps) asks for the dialog surface, step by step. A title is `data-part="title"` and the close `data-part="close"` (the create window's quiet 30px square; the board's account dialog draws a round 36px one, left to the account phase). The tooltip is `data-surface="balloon"` whose `data-tail` follows the side Radix actually placed it on. The popover and the veils have no fixed slot and read their tokens through utility classes; the popover keeps the menu's radius (8px) where the board's date picker draws 10px (Task 279 table: the popover is the menu's surface; Task 282 owns the date picker). A `danger` button is red text and edge, filled red inside `[data-surface="alert"]` (the board's confirms). The button keeps today's `data-size` attribute so an icon-only (`icon*`) button is square; `ghost` buttons stay outside the part with today's classes until their screens are redrawn (the date picker, Task 282; the Calendar header; the Inbox inline actions).
+**Parts (Task 281).** The tier-1 parts' look lives in `src/app/parts.css`, keyed by the fixed slots below and reading only these tokens; the components carry slots, not look classes. The focus ring of every part is an outline of `--focus-ring-width` in `--ring`, offset by `--focus-ring-gap`, so the gap shows the surface really behind the part and forced-colours mode keeps the ring; `--focus-ring-gap-color` stays unread (the board draws the same picture as two box-shadows on white). A field has no hover look (the board draws none). Dialogs carry `data-surface="dialog"` with `data-kind` (`create`, `account`, `theme` from Task 329; none for the rest); confirms `data-surface="alert"` with `data-tone` (`stop` for what cannot be undone, `caution` for what can, such as Move to Trash, `note`); a caller that uses the alert primitive as a window (the account and backup dialogs' main steps) asks for the dialog surface, step by step. A title is `data-part="title"` and the close `data-part="close"` (the create window's quiet 30px square; the board's account dialog draws a round 36px one, left to the account phase). The tooltip is `data-surface="balloon"` whose `data-tail` follows the side Radix actually placed it on. The popover and the veils have no fixed slot and read their tokens through utility classes; the popover keeps the menu's radius (8px) where the board's date picker draws 10px (Task 279 table: the popover is the menu's surface; Task 282 owns the date picker). A `danger` button is red text and edge, filled red inside `[data-surface="alert"]` (the board's confirms). The button keeps today's `data-size` attribute so an icon-only (`icon*`) button is square; `ghost` buttons stay outside the part with today's classes until their screens are redrawn (the date picker, Task 282; the Calendar header; the Inbox inline actions).
 
 **Parts (Task 282).** The menu is `data-surface="menu"` (white, ink edge, `--menu-radius`, `--menu-shadow`, at least `--menu-width` with two rows or more, `--menu-width-one-row` with one; user, 2026-12-20, Q4 C); a row is `data-part="item"`, hot on the pointer or the keyboard (Radix's `data-highlighted`) on `--accent`, the keyboard's row with the focus ring at its own edge as well (user, 2026-12-23, Task 288), told from the pointer's by `data-pointing` on the menu, which the last pointer move sets and the next key clears; a danger row `data-variant="danger"` (red text and icon, `--menu-danger-hot-bg` when hot); a row shown but unavailable is `data-dim` (label and icon at `--disabled-opacity` drawn by colour, focusable, runs nothing) with an optional `data-part="reason"` line under the label, in the reason part's one type (`--reason-text-*`, 12px; the board's 11px menu reason not taken: user, 2026-12-20, Q3 A); a disabled row is Radix's `data-disabled`. The board's key chips (↵, ⌫) and an icon on every row come with the menus phase. The toast is the toast part inside `sonner`'s stack (§Feedback Status Surfaces, `toast` role): the ink surface, `--toast-max-width` wide at most (the stack is as wide), the kind in the icon colour (✓ `--status-success-on-ink`, `!` and `wifi-off` `--status-warning-on-ink`, any icon under `data-tone="fail"` `--status-error-on-ink`), the close a 14px × at 0.7 strength with the `--focus-ring-inverse` ring. The stack is never folded from Task 314 ("The stack is never folded" below); a focused toast takes the parts' outline. The board's success close, its lime Undo button and its trash icon came with the menus phase (Task 285); a restore toast keeps the ✓ until Phase 73, whose restore toast has the arrow of `trash/restored`; the dialog close rule reaches only `[data-surface="dialog"]` and `[data-surface="alert"]`. The loader is `data-part="loading"` (the `status-icon` loader glyph): `--loader-cycle`; inline loaders keep `--muted-foreground` (`DP-FB-01` FB-1, FB-2) and their hosts' sizes (inside a part button too), a loading surface's (`data-kind="loading"`: the loading screen, the restoring screen) takes `--loader-color` (ink), and the loading screen's `--loader-size` and `--loader-stroke-width` (user, 2026-12-20, Task 282 Q2 A); its order on the loading screen (title above the loader) stays for the state screens phase. The date picker has no part name in the vocabulary: its day cell is `data-slot="calendar-day"` with `data-selected` (`--selection-bg`, the ink inset edge, weight 800), `data-today` (the ink inset edge, weight 800), `data-dim` (a day outside the month, `--day-outside-fg`) and `data-disabled`; a selected day outside the month keeps the selected colours; its deadline pills are `data-slot="deadline-pill"` (a `--border` edge and `--muted-foreground` text at rest, `--selection-bg` with the ink edge when `data-selected`, ringed while their popover is open), its month arrows `data-slot="calendar-nav"` quiet squares; its popovers take `--date-picker-radius` (10px; the menu keeps 8px; user, 2026-12-20, Task 282 Q5 A). Its caption, weekday heads and day names come from the Task 280 formatter in the screen language (the weekday heads in the date picker's own lighter type, `--date-weekday-*`; the Calendar screen keeps `--weekday-head-*`: user, 2026-12-20, Task 282 Q6 B); the names without a 확정 (the month arrows, "selected") stay English. The scroll part is `data-part="scroll"` (its thumb `--border`, shown on hover as Radix does; the board's "아래에 더 있어요" cue under a long list belongs to the task window phase).
 
@@ -401,7 +402,7 @@ nothing is guessed ahead of the measurement.
 - **The Grid's ground:** lines between cells that touch, a small cross where they meet, and
   the Default frame's padding (mockup DECISION "Frame"), in place of today's cells with a
   gap and a border each (`--grid-gap`, `--grid-inset`; probe `grid/home`). The quick-add
-  field, the focus ring and the open cell sit on the same lines. The sidebar keeps today's
+  field, the focus ring and the open cell sit on the same lines. The sidebar kept its former
   width until Phase 70.
 - **The deadline mark:** `data-part="due"` with `data-urgency` `near`, `soon` or `overdue`,
   none for a plain date; a pill when it has one (probes `grid/home`, `grid/project`). A
@@ -479,34 +480,42 @@ that the user chose (2026-12-25): `grid-final-board@e77e248`, branch `proposals/
 "proposal" below. As before, the task that builds each part measures its values on the named scenes and
 writes them as rows of the token table below; nothing is guessed ahead of the measurement.
 - **The rail:** `data-part="sidebar"`, its zones `data-sidebar-zone` `a`, `b` and `c` with a line
-  between them, every entry `data-sidebar-key` with a fixed key of its own (`home`, `add`, `launcher`,
+  between A and B, every entry `data-sidebar-key` with a fixed key of its own (`home`, `add`, `launcher`,
   `inbox`, `calendar`, `archive`, `favorite`, `drawer`, `slot`, `trash`, `theme`, `account`, later `guide`).
   The comparison map pairs by these keys and by no name (Phase 57 mi-1). Its width, its buttons and
   its icons come in the three steps of the mockup DECISION "Small windows" (`--sidebar-width` 68, 56 and
   48px; buttons 44, 38, 36; icons 20, 18, 16), the height's steps in the same place, and everything
   beside the rail reads `--sidebar-width` (probes `sidebar/cur-home`, `focus-key`, `full-8`).
-- **The current place:** the lime disc with the ink edge, the same for every entry
+- **The current place:** the lime disc without an edge (user, 2026-12-29; the board has the ink edge), the same for every entry
   (`aria-current="page"`; probes `sidebar/cur-home`, `cur-inbox`, `cur-calendar`, `cur-trash`,
-  `fav-current`); inside a Favorite's project the ink edge alone (`data-inside`; probe `fav-sub`).
+  `fav-current`, where the board has a paler square); inside a Favorite's project the ink edge alone, a square one (`data-inside`; probe `fav-sub`).
 - **The name balloon** is the tooltip part at the entry's right, the launcher's with its key (probes `sidebar/name-tip`, `fav-long`).
-- **The count badge** `data-part="count"`: `data-tone` none, `warm` from 8 and `high` from 15 (probes
-  `sidebar/badge-3`, `badge-8`, `badge-15`, `badge-120`), here in the ink ground of the board in place of today's grey.
+- **The count badge** `data-part="count"`: one quiet grey at every number, since it tells how many are kept and
+  warns of nothing (user, 2026-12-31; the board has ink, amber from 8 and red from 15); its size and place from the probes
+  `sidebar/badge-3`, `badge-8`, `badge-15`, `badge-120`.
+- **The icon of 아이디어** is Lucide `lightbulb` (user, 2026-12-31; the board has the tray, too like the box of 아카이브). The
+  trays inside the Ideas page change in its phase.
 - **The Calendar's mark** `data-part="signal"` with `data-urgency`: `near` and `soon` a dot with an ink
   edge, which also tells the amber from the rail and stays in forced-colours mode (Phase 67, Task
   310), `overdue` a red pill with "!" (probes `sidebar/cal-1`, `cal-3`, `cal-over`; `cal-2` is not used).
-- **The account's marks:** the connection badge at the top right as before, the backup's
-  `data-part="signal"` with `data-s` `warn` or `fail` at the bottom right (probes `sidebar/acct-unstable`,
-  `acct-offline`, `acct-backup-failed`, `acct-backup-stale`, `acct-both`).
+- **The account's sign** (user, 2026-12-31; the board has a check, an "!" and a dot): the person in a ring, dashed for a guest
+  (`data-account`), and one badge at the bottom right, `data-part="signal"` with `data-s` `offline`, `fail` or `warn`, whose drawing names the
+  matter: Lucide `wifi-off`, `cloud-alert`. The more urgent one shows alone, offline first; an unstable connection shows nothing.
 - **A Favorite** is the project's drawing in its colour (`data-c`); a dotted slot; the drawer's button
-  with its number; the drawer's list as the menu's surface with 40px rows (probes `sidebar/fav-0` to `fav-5`, `drawer`, `drawer-open`). The
-  chooser is the launcher's field and list in a small window (proposal `options/b6-slot`, B).
+  with its drawing, two boxes and three dots in the size of a project's (`data-slot="sidebar-more"`; user, 2027-01-01; the board has "+2" in a circle); the drawer's list as the menu's surface with 40px rows (probes `sidebar/fav-0` to `fav-5`, `drawer`, `drawer-open`), on the
+  first line of the Grid as the rail's menus, its row in view lime without an edge as the current place. Several entries share the keys `favorite` and `slot`, so each
+  stop of the rail has an id of its own beside its key, `data-rail-stop` (Task 327). The
+  chooser is the launcher's field and list in a small window, `data-slot="sidebar-chooser"`, under a line of words, without
+  a box around the list and without the strip of keys (proposal `options/b6-slot`, B; Task 333). An entry whose own menu is open
+  keeps the pointer's grey circle (`data-hot`), and a Favorite comes and goes with a motion of 0.2s (`use-favorite-motion.ts`; user, 2027-01-01).
 - **Dragging:** what takes nothing is dimmed as today; the Favorites lit with their label (probes
-  `sidebar/drag-bit`, `drag-node`), the slot as the target (`drag-node-over`), the line with its two ends
-  and the empty origin (`drag-fav-reorder`), the words beside the pointer (`drag-fav-out`), the strip of
-  keys (proposal `options/b6-favmove`, A). A project between two Favorites takes the same line (user,
-  2026-12-27; not drawn), and `drag-node-full` shows the older place.
+  `sidebar/drag-bit`, `drag-node`), without moving; the place that opens for what is held, `data-slot="sidebar-gap"`, lime with an ink edge, as the board's slot that takes (`drag-node-over`), in place of its
+  line (`drag-fav-reorder`; user, 2027-01-01); what is held as its icon on paper, `data-slot="sidebar-held"` (`drag-fav-out`), at the pointer, by key beside its place with the strip of
+  keys (proposal `options/b6-favmove`, A); a minus at its corner and 놓으면 제거 outside the rail; pale where nothing takes it (user, 2027-01-01). `drag-node-full` shows the older place.
 - **The `+` menu** is the menu part with a line of words over each group, `data-part="head"` (probes `sidebar/add-open`,
-  `add-full`, `menu/full-point`, `menu/full-keys`), whose names stand without 추가.
+  `add-full`, `menu/full-point`, `menu/full-keys`), whose names stand without 추가. A menu that hangs from the rail starts on the
+  first line of the Grid (`rail-edge.ts`), and its icons are those of the three kinds, Lucide `lightbulb`, `layout-grid` and `circle`, one
+  set wherever one is made (`kind-icons.ts`; user, 2026-12-31; the board has a notebook with a pen, a square and a circle with a plus, 8px from the button).
 - **The theme window:** `data-surface="dialog"` with `data-kind="theme"`, 1180px; a preview without an edge,
   lifted 2px on the pointer; the one in use with its ring and `data-part="tag"` 사용 중, the ring
   outside the crop so that nothing moves (probes `theme/hover`, `focus`, `close`; proposal
@@ -633,6 +642,22 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--popover`, `--popover-foreground` | Menu and popover surface | `#ffffff`, `#1d1d1b` | inv. 5 | |
 | `--accent`, `--accent-foreground` | Neutral hover surface (token rule 1) | `#eceae3`, `#1d1d1b` | inv. 5 hovered row | |
 | `--muted`, `--secondary` | Muted fill; subtle surface (one value, as before) | `#eceae3` | inv. 5 | |
+| `--sidebar-width`, `--sidebar-button-by-width`, `--sidebar-icon-size`, `--sidebar-line-width` | The rail's width, which everything beside it reads; its button by the width; icon; line between zones A and B | 68px, 44px, 20px, 24px; under 1440 56, 38, 18, 20; under 1152 48, 36, 16, 18 | probes `sidebar/cur-home`, `grid/home` at 1024 (Task 324) | |
+| `--sidebar-button-by-height`, `--sidebar-gap`, `--sidebar-padding`, `--sidebar-line-margin` | Its button by the height, of the two the smaller counts (`--sidebar-button-size`); space between entries, at the ends, around the line | 44px, 6px, 14px, 6px; under 760 38, 3, 10, 3; under 700 the button 36 | the same (Task 324) | |
+| `--sidebar-button-radius` | A disc | 50% | probe `sidebar/cur-home` (Task 324) | The page in view, and an entry whose list or window is open: `--selection-bg` without an edge (user, 2026-12-29). It comes from the circle of the pointer in 0.5s ease-out while a ring in the same lime spreads as far as in Home's landing (`sidebar-arrive`; none with reduced motion); the pointer: `--well-bg` |
+| `--mark-ring`, `--mark-line`, `--mark-leading` | A mark at an entry's corner: the ring in `--sidebar-bg` around it, the ink edge of the Calendar's mark, its line height | 2px, 1.2px, 1 | probes `sidebar/badge-3`, `cal-1` (Task 325) | Placed from the button's corner |
+| `--sidebar-short-line-width`, `--sidebar-short-line-margin` | The short line over the Favorites | 14px, 4px; under 1152 wide 12px; under 760 high 3px | probes `sidebar/fav-0`, `drawer` at three sizes (Task 327) | |
+| `--favorite-size`, `--favorite-slot-margin`, `--favorite-slot-line`, `--favorite-box-radius` | A project's drawing and a dotted slot; the space over a slot; its line; the corners of a slot and of the edge inside a Favorite | the button less 8px (36, 30, 28), 4px, #a5a399, 6px | the same, `fav-sub` (Task 327) | |
+| `--drawer-button-radius` | The corners of the drawer's button behind its square drawing, for the pointer and while it is open | 12px | the user's choice on sheets (Task 328, 2027-01-01) | The drawing: `--favorite-size`, faces `--card`, ink line and dots; in forced-colours mode a 1px edge |
+| `--favorites-lit-edge`, `--favorites-lit-radius` | The lit part while a card can go in | 5px over and under, 6px at the sides or as far as the rail has room; 10px | probe `sidebar/drag-node` (Task 328) | `--drop-bg`, `--drop-edge` |
+| `--held-size`, `--held-radius`, `--held-words-gap`, `--held-minus`, `--held-icon-size` | What is held among the Favorites; the space to its words or keys; the minus; a task's circle | 46px, 8px, 10px, 22px, 26px | probe `sidebar/drag-fav-out`; the minus by the user's choice (Task 328) | `--drag-shadow`, `--drag-edge` |
+| `--drawer-width`, `--drawer-row-height`, `-row-gap`, `-row-padding`, `--drawer-icon-size`, `--drawer-icon-gap`, `--drawer-max-height` | The drawer and its rows | 220px, 40px, 2px, 3px 10px 3px 6px, 30px, 12px, six rows and a half | probe `sidebar/drawer-open`; the height is not drawn (Task 327) | `--menu-*` surface, radius and type |
+| `--chooser-width`, `--chooser-padding`, `--chooser-gap`, `--chooser-list-height`, `--chooser-list-bleed` | The chooser beside a dotted slot; how far its rows reach out past the field | 320px, 12px, 8px, 262px, 8px | proposal `options/b6-slot`, B (Task 333) | The words over it are those of the `+` menu's groups (`--menu-head-*`) |
+| `--count-size`, `--count-font-size`, `--count-padding`, `--count-right`, `--count-weight` | The count | 18px, 10.5px, 4px, -4px, 700; beside a 38px button 16 and 10px; beside a 36px one 15, 9.5, 3, -3px | probes `sidebar/badge-3` to `badge-120`; the steps from the board's small windows (Task 325) | `--well-bg` with `--foreground` text; in forced-colours mode a 1px edge |
+| `--signal-size`, `--signal-pill-width`, `--signal-pill-height`, `--signal-pill-font-size`, `--signal-pill-right`, `--signal-pill-weight` | The Calendar's dot; past a deadline the pill with "!" | 10px; 15, 14, 10px, -2px, 900; beside a 38px button 9; 13, 12, 9px; beside a 36px one 8; 12, 11, 9px, -1px | probes `sidebar/cal-1`, `cal-3`, `cal-over`; the steps as above (Task 325) | Colours `--urgency-*` |
+| `--mark-warn-bg`, `--mark-fail-bg` | The account's badge: no backup check in 7 days; offline or a failed backup | `#ffb02e`, `#ff4b2e` | probes `sidebar/acct-offline`, `acct-backup-failed`, `acct-backup-stale` (Task 325) | Drawing in ink |
+| `--account-ring-size`, `--account-badge-size`, `--account-badge-right`, `--account-badge-icon-size` | The account's ring, its badge and the drawing in it | 28px, 19px, -3px, 12px; beside a 38px button 25, 17, 11px; beside a 36px one 24, 16, -2px, 10px | the user's choice on a sheet (Task 325, 2026-12-31) | |
+| `--account-detail-size`, `--account-row-gap`, `--account-row-padding` | The account window: the line under the name and the backup's state; the row `Backup`, on `--page-bg` | 13px, 14px, 12px 14px | after `account/signed` (Task 325) | |
 | `--tooltip-bg`, `--tooltip-fg` | Tooltip | `#1d1d1b`, `#ffffff` | inv. 12; probe `calendar/week` | |
 | `--veil-bg`, `--veil-opacity`, `--veil-blur` | Veil behind windows and sheets | `#f4f3ee`, 0.72, 3px | `DP-VIS-01` 7 | |
 | `--alert-veil-bg`, `--alert-veil-opacity` | Veil behind a confirm (no blur) | `#1d1d1b`, 0.32 | probe `trash/empty-dlg`, `ideas/trash-confirm`, `grid/home-qa-ask-esc` (Task 281) | |
@@ -658,7 +683,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--destructive`, `--destructive-foreground` | Danger text, border and fill | `#b3330f`, `#ffffff` | inv. 5, 14, x3 | |
 | `--success-fill` | Done check and success marks | `#c6f04d` | inv. 2 | |
 | `--status-success-on-ink`, `--status-warning-on-ink`, `--status-error-on-ink` | Toast icon by kind on the ink toast | `#c6f04d`, `#ffb02e`, `#ff4b2e` | success inv. 8; warning and error from the board palette (urgency chips), not drawn as toasts (Task 279 Q4 A) | |
-| `--urgency-near`, `--urgency-soon`, `--urgency-overdue` | A deadline's mark by its level, and the Calendar's mark (overdue in the `soon` colour until Phase 70, then a pill with "!") | `#ffb02e`, `#ff4b2e`, `#ff4b2e` | the pills of `grid/home` and `grid/project`, whose text is ink (Task 310) | |
+| `--urgency-near`, `--urgency-soon`, `--urgency-overdue` | A deadline's mark by its level, and the Calendar's mark (past a deadline a pill with "!") | `#ffb02e`, `#ff4b2e`, `#ff4b2e` | the pills of `grid/home` and `grid/project`, whose text is ink (Task 310) | |
 | `--due-mark-*` | The deadline mark (`data-part="due"`) at the card's top left: distance from the corner, height, text; a pill with an ink edge when it has an urgency, else a plain date. In the two smaller forms 4 / 4, 13, 8.5 and 4.5 / 3, 12, 8 | 5px / 8px, 15px, 9.5px, 600 (700 in a pill), 0.02em, padding 0 5px; a plain date in `--muted-foreground` (the board's `#6f6e67` is `DP-VIS-01` 6's) | probe `grid/home`, `-w1440`, `/w1024` (Task 311) | |
 | `--due-tint` | The cell of a project past its deadline, in `--urgency-overdue` | 15 % | probe `grid/project` (Task 311) | |
 | `--status-*` families | Status text and surfaces outside the toast | unchanged (`DP-FB-01`) | — | |
@@ -705,6 +730,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--menu-width-one-row` | A one-row menu's minimum (`--menu-width` is the minimum of a menu of two rows or more) | 8rem (128px, today's) | user, 2026-12-20, Task 282 Q4 C: today's one-row menus keep their width; from Phase 60 those are a built-in Node's (Open), in the sidebar (and on a Grid until Phase 62), and an empty cell's with one row | |
 | `--menu-icon-size`, `--menu-icon-gap`, `--menu-separator-margin` | Menu item icon, icon to label, separator | 16px, 12px, 5px 2px | probe `menu/node-point`, `menu/bit-danger` (Task 282) | |
 | `--menu-danger-hot-bg` | Hot row of a danger item | `--destructive` at 9 % on `--popover` | probe `menu/bit-danger` (Task 282) | |
+| `--menu-head-*` | The words over a group of rows (`data-part="head"`): text, padding; text `--muted-foreground` | 11 / 14.3 / 600, 6px 10px 3px | probe `sidebar/add-open` (Task 326) | |
 | `--menu-key-*` | Key chip of a menu row (`kbd`): text, padding, radius; edge `--border`, text `--muted-foreground` | 10.5 / 16 / 500, 0 5px, 4px | probe `menu/node-point` (Task 287; the board's `#6f6e67` is the one secondary grey, `DP-VIS-01` 6) | |
 | `--more-size`, `--more-inset`, `--more-radius`, `--more-icon-size`, `--more-fade` | A card's `…` (`data-part="more"`): hit area, distance from the card's corner, radius, icon (stroke 2.4). On a small project card, where it lies over the end of the mark, it stands on the Grid's colour (`--more-ground`; Task 311). On a task's card with a deadline or a priority it stands on the card's ground, and the end of a title that still reaches it fades over `--more-fade`; without them the title stands lower and it has no ground, and its hot square lets the letters show through (user, 2026-12-26; Task 312); hot `--accent` with a 1px `--border-strong` inset edge; pressed `--foreground` inverted; it fades in and out over 120ms | 24px, 3px, 6px, 16px, 8px | probe `menu/open-dots`, `menu/span-s1-dots`; hot and fade from the board's `#/r9` candidate ⓑ2 (Task 287) | |
 | `--grid-frame-padding`, `--grid-line-color`, `--grid-cross-color`, `--grid-cross-size` | The Grid's ground: the frame's padding; one line between cells; the cross where four meet | `14px 16px 16px 14px`, `#bfbdb3`, `#8a887f`, 9px | probe `grid/home` (Task 311) | |
@@ -750,6 +776,9 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--item-tile-*`, `--icon-button-*` | The parent's tile; the icon button and its tile | 28px, 6px, 20px; 40px high, tile 30px, drawing 22px | probes `create/bit-new`, `create/node-new` (Task 303) | |
 | `--parent-gap`, `--parent-search-*`, `--parent-box-*`, `--parent-foot-height`, `--item-parent-full-padding` | The parent field: the search, the box of the list with rows of 34px, its foot; a full parent's edge | 6px; 42px, `0 12px`, 15px; 297px, 4px; 33px; `8px 9px` | probes `create/from-calendar`, `create/parent-change`, proposal `create/parent-full` (Task 304) | |
 | `--tag-height`, `--tag-padding` | The tag 현재 (`data-part="tag"`), in the selection colours | 19px, `0 6px` | proposal `options/b4-current`, A (Task 304) | |
+| `--theme-window-padding`, `--theme-head-gap`, `--theme-title-*`, `--theme-close-*` | The theme window (`data-kind="theme"`): its box, its head, its round `×` | `25px 31px 29px` (19 27 21 under 1440, 15 23 17 under 1152), 24px (16); 26 / 33.8 / 800 / −0.26px; 36px, 20px | probes `theme/modal`, `close`; proposal `options/b6-theme/a`, `five/w1024` (Task 329) | |
+| `--theme-picture-*`, `--theme-preview-*`, `--theme-ring-*` | A preview: the picture, always 356 × 250px, and the crop of it, the space between two, its ground and its shadows; the ring of the one in use and the lime around it, outside the crop | 356 × 250px (330 under 1440, 280 under 1152; 178 high under 760), `22px 24px` (`16px 20px`, `14px 18px`), 8px, `#e9e7e0`; 2px, 3px | probes `theme/modal`, `hover` (Task 329) | |
+| `--theme-name-*`, `--theme-tag-*` | The name under a preview and 사용 중 beside it (`data-part="tag"`) | 9px, 22px, 15px / 700; `2px 8px`, 11.5px / 800 | probe `theme/modal` (Task 329) | |
 | `--past-value` | A date that would be replaced, struck through before the arrow to the new one: in the deadline question and the pulling window; the names beside it are in `--body-fg` | `#76756e` | user, 2026-12-26 (Task 313), the lightest grey at 4.5:1 on white | |
 | `--pull-list-*`, `--pull-around`, `--pull-mark-padding`, `--pull-name-width` | The pulling window (`data-kind="pull"`): its list, what a low window keeps for the heading and the buttons, the date underlined in the selection colour, a name in its button | 372px, 4px; 260px; `0 2px`; 160px | proposals `options/b5-pull`, `options/b5-pull-steps` (Task 317) | |
 | `--pull-row-*`, `--pull-project-*`, `--pull-step-*`, `--pull-date-size`, `--pull-gap`, `--pull-check-*`, `--pull-tile-*`, `--pull-stays-opacity` | Its rows: a task, a project, a step, their dates, the square check, a project's tile; what is inside a row that stays | 36 / 40 / 32px high, 13.5 / 14 / 13px, dates 13px, gap 9px, `0 8px`; check 16px with 4px and 11px, tile 24px with 5px and 18px; 0.42 | the same (Task 317) | |
@@ -798,8 +827,8 @@ owner phase writes its values here.
 | Toast place | top-left of the working area / bottom-centre notice window | retro-mac | `--toast-place`: Default `top-left` (Task 285), read by `use-theme-setting.ts` when the theme changes; a missing or unknown value is Default's. retro-mac's value in its skin phase |
 | Project icon set | the theme's own drawings / Lucide's icons in the theme's strokes / its own pixel drawings | Ink, neumorphism, claymorphism (Lucide), retro-mac (pixel) | `--project-icon-set`: Default `drawn` (Task 301), read by `use-theme-setting.ts` once for every icon and again when the theme changes; a missing or unknown value is Default's. Each skin phase writes its theme's |
 | Path presentation | breadcrumb bar / stack of parent windows whose title bars take breadcrumb drops | retro-mac | the breadcrumb (state screens) phase; retro-mac's value in its skin phase |
-| Navigation shell | icon rail / labelled sidebar / desktop with a menu bar | Ink, retro-mac | Phase 70 declares Default's value, icon rail; the first theme that differs adds what reads it. retro-mac's menu bar needs the read-only one-component-tree check before its skin phase is planned |
-| Favorites overflow | drawer / folder | retro-mac | Phase 70 declares Default's value, drawer; retro-mac's value, and what reads it, in its skin phase |
+| Navigation shell | icon rail / labelled sidebar / desktop with a menu bar | Ink, retro-mac | `--navigation-shell`: Default `icon-rail` (Task 324), which nothing reads yet; the first theme that differs adds what reads it. retro-mac's menu bar needs the read-only one-component-tree check before its skin phase is planned |
+| Favorites overflow | drawer / folder | retro-mac | `--favorites-overflow`: Default `drawer` (Task 327), which nothing reads yet; retro-mac's value, and what reads it, in its skin phase |
 | Guide pointing | rail button or desktop icon; Favorites slot or folder; breadcrumb or parent title bar; tip name balloon shown or not; guide veil dims, fogs or none | retro-mac, neumorphism, claymorphism | the first-visit guide phase |
 | Pointer response | hover shown / none | retro-mac | the phase that first builds a shared hover state |
 
@@ -951,7 +980,7 @@ Colors in HSL without `hsl()` wrapper (shadcn convention). Shadcn core tokens fi
     --grid-bg-l3: 48.8 21.6% 85.5%;       /* #e2dfd2 — deepest */
 
     /* Layout Dimensions */
-    --sidebar-width: 3rem;                 /* 48px — fixed icon rail (Phase 9: was 14rem foldable; the code still has 14rem, which nothing reads until Phase 70); from Phase 70 68, 56 or 48px by the window's width */
+    --sidebar-width: 68px;                 /* the rail; 56px under 1440, 48px under 1152 (Phase 70, token table) */
     --breadcrumb-height: 3rem;             /* 48px */
     --bit-detail-max-width: 40rem;         /* 640px — Bit detail popup */
     --bit-detail-max-height: 85vh;
@@ -1088,7 +1117,7 @@ non-client module), so the two cannot drift (ISSUE-20-01).
 | Persistence key | `griddo-color-theme` |
 | Validation | persisted value must be one of `COLOR_THEMES`; otherwise fall back to `griddo`, which also covers a persisted removed theme id after Task 241 |
 | No-flash init | root layout sets `data-color-theme` before hydration using the persisted value |
-| Theme picker | icon-only Palette trigger, `aria-label="Change color theme"`, swatch + label + selected check; from Phase 70 the [theme window](SPEC.md#theme-window-from-phase-70) |
+| Theme picker | the entry 테마 / Appearance of the rail (Palette), which opens the [theme window](SPEC.md#theme-window-from-phase-70) |
 
 ### Theme Variable Groups
 
@@ -2344,8 +2373,8 @@ Shared elements carry `data-app-role`:
 
 | Role | Element | Fixed facts |
 |---|---|---|
-| `account-button` | Sidebar account icon, below the Home button (F21); top-most until Home lands (S23, F33); from Phase 70 at the rail's foot | Lucide `user-round` for a guest, `user-round-check` for an OAuth account; the sidebar icon-button size and focus ring of its neighbours |
-| `account-badge` | Badge on the account icon (F17) | `data-connection-state="unstable"`: `!` mark in the warning status hue; `"offline"`: Lucide `wifi-off` in the error status hue. The hues are the F15 status tokens of [Feedback Status Surfaces](#feedback-status-surfaces); the shape carries the state, not colour alone (WCAG 1.4.1). No badge in the normal state |
+| `account-button` | Sidebar account icon, below the Home button (F21); top-most until Home lands (S23, F33); from Phase 70 at the rail's foot | Lucide `user-round` in a ring, dashed for a guest (from Phase 70); the sidebar icon-button size and focus ring of its neighbours |
+| `account-badge` | The badge on the account's entry (F17) | `data-s="offline"`: Lucide `wifi-off` on red; `"fail"` and `"warn"`: `cloud-alert` on red and amber, the backup's. The drawing carries the state, not colour alone (WCAG 1.4.1). One at a time ("Parts (Phase 70)") |
 | `app-frame` | Whole-window frame, sidebar included (F19) | One frame for every app-level screen; replaces the app, except the narrow-window notice |
 | `app-frame-title`, `app-frame-reason`, `app-frame-action` | The frame's title, reason line and actions | Focus moves to the first action (F19) |
 | `app-frame-loading` | Loading indicator | Exposed as busy; appears only after `DISPLAY_DELAY_MS` (300ms, F02); reduced motion shows a static indicator |
@@ -2353,9 +2382,7 @@ Shared elements carry `data-app-role`:
 | `narrow-notice` | Narrow-window notice (S42 (4)) | Laid over the mounted, `inert` app |
 | `grid-unavailable` | Unavailable Grid screen (stabilization ST17, Phase 51) | Sits in the Grid content area beside the sidebar, not in the whole-window `app-frame`. Its title, reason line and action reuse the `app-frame-title`, `app-frame-reason` and `app-frame-action` parts and their realized look in each theme; no new value |
 | `account-modal` | Guest and account modal (Phase 48) | Contents per SPEC |
-| `backup-button` | Sidebar `Backup` button (Phase 52), right below `account-button`; gone from Phase 70 | Lucide `cloud-upload`; [`DP-BACKUP-01`](#backup-surfaces--dp-backup-01) |
-| `backup-dot` | Status dot on `backup-button`; from Phase 70 the account's mark ("Parts (Phase 70)") | Yellow or red only, or the reduced-motion running dot; `DP-BACKUP-01` |
-| `backup-dialog` | Guest and account backup dialog (Phases 52–53) | The `account-modal` frame (SA-6); `DP-BACKUP-01` |
+| `backup-dialog` | The account's backup dialog (Phases 52–53) | The `account-modal` frame (SA-6); `DP-BACKUP-01` |
 | `restoring-screen` | Blocking restore dialog over the app (Phase 53) | `DP-BACKUP-01` |
 | `deletion-grace-dialog` | Deletion-grace dialog over the empty app frame (Phase 54) | `DP-BACKUP-01` |
 | (reused) server-confirmed pending loader | The loader on a control or row of a SPEC write-feel group 3 action | The feedback F03 loader role ([Feedback Status Surfaces](#feedback-status-surfaces), Task 243), one loader app-wide; shown after `DISPLAY_DELAY_MS`; static under reduced motion. Not part of `DP-SAAS-01` (user, 2026-10-22) |
@@ -2387,12 +2414,12 @@ were placeholders; implementation uses the providers' official marks.
 
 | Contract | Exact requirement |
 |---|---|
-| Account icon (SA-1) | `data-app-role="account-button"` is a sidebar icon button with exactly the classes of its neighbour `Add item` (`flex h-10 w-10 items-center justify-center rounded-lg border border-transparent p-2.5 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 text-muted-foreground hover:bg-accent hover:text-foreground`). Lucide `user-round` for a guest and `user-round-check` for an OAuth account at `h-5 w-5`. No ring, tint or background distinguishes the account state; the glyph does. It is the top-most sidebar icon until the Home button lands (Phase 50), then sits right below Home and above `+`: the order is Home, account icon, `+` (SPEC §Sidebar, F21, F33); from Phase 52 the `Backup` button sits between the account icon and `+` (BK-1). |
-| Connection badge (SA-2) | `data-app-role="account-badge"` has the shape of the existing Inbox count badge: `absolute -top-1 -right-1 z-10 flex h-4 min-w-4 translate-x-[25%] -translate-y-[25%] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold leading-none ring-2 ring-background`. Unstable (`data-connection-state="unstable"`): the glyph `!`, `background: hsl(var(--status-warning-surface))`, `color: hsl(var(--status-warning))`, plus an inner 1px `hsl(var(--status-warning-border))` edge (an inset `box-shadow` kept beside the ring). Offline (`"offline"`): Lucide `wifi-off` at 10px with the same treatment in `--status-error-*`. No badge in the normal state. The sentence is a tooltip in the FB-4 look, to the right of the icon, 8px away. |
+| Account icon (SA-1) | `data-app-role="account-button"` is an entry of the rail ("Parts (Phase 70)"), at its foot: Lucide `user-round` in a ring, dashed for a guest and drawn through for an OAuth account (user, 2026-12-31). |
+| Connection badge (SA-2) | Offline alone, on the account's one badge ("Parts (Phase 70)"): Lucide `wifi-off` in ink on `--mark-fail-bg`, with an edge in forced-colours mode. Unstable shows nothing (user, 2026-12-31). The sentence is in the balloon and at the end of the entry's name. |
 | Loading screen (SA-3) | The frame (below) holds no card: on the shell background, centred, the title `Loading your grid…` at `text-xl font-semibold` with the app loader (`--status-icon-size: 28px`) 12px below it. The loader is named by that title (`aria-labelledby`) and the frame is exposed as busy. It covers the sidebar and appears after `DISPLAY_DELAY_MS`. |
 | App-level frame (SA-4) | Adjusted to option C, "text block on the background" (user, 2026-10-26, Task 225; Task 242 had chosen the confirmation-dialog card). The frame is the shell background (`data-triage-role="shell-background"`, so each theme's desktop or page surface shows) over the whole window, sidebar included, with no card, no overlay and no `!` mark: one centred block `grid gap-3 text-center` with `max-width: 440px` and `justify-items: center`, holding the title (`text-xl font-semibold`), the reason line (`text-sm text-muted-foreground`) and the actions (`flex flex-wrap justify-center gap-2 pt-1`) of the SPEC screen. It needs no per-theme surface work: each theme shows only its own shell background behind the text. Buttons use the existing button variants: `Retry` and `Continue as guest` are `default`; `Sign in with GitHub` and `Sign in with Google` are `outline`. The security-check screen holds the Turnstile widget, 300×65, centred below the title. The narrow-window notice (SA-5) takes this look, laid over the app; the guest and account modal (SA-6) keeps the Scratch Trash dialog card. |
 | Narrow-window notice (SA-5) | Laid over the mounted, `inert` app, above every app layer (the highest are the restoring screen and the deletion-grace dialog, `z-[450]`): the SA-4 frame as an opaque full-window surface, with the title and the SPEC sentence and no actions (user, 2026-11-01). `inert` covers every child of `body` except the notice, portalled dialogs and popovers and the Turnstile host included. The app stays mounted behind it and is not visible. |
-| Guest and account modal (SA-6) | The Scratch Trash dialog (`AlertDialogContent` with the app's confirmation classes and its overlay) as the frame. Guest: the title `You're browsing as a guest`; the two sentences as description paragraphs; then a `border-t pt-4` block with `Sign in with GitHub` and `Sign in with Google` as `outline` buttons side by side (`gap-2`, wrapping) and the privacy note below them in `text-xs text-muted-foreground` with line-height 1.5. The inline sign-in error is the dialog's existing state line (`role="status"`, `min-h-5 text-sm font-medium`). Account: the account name as the title; a `border-t pt-4` row with `Delete account` on the left (`outline` plus `border-destructive/50 text-destructive`) and `Sign out` on the right (`outline`). `Delete account` opens the existing confirmation pattern: `Cancel` (`outline`) and `Delete account` (`destructive`). |
+| Guest and account modal (SA-6) | The Scratch Trash dialog (`AlertDialogContent` with the app's confirmation classes and its overlay) as the frame. Guest: the title `You're browsing as a guest`; the two sentences as description paragraphs; then a `border-t pt-4` block with `Sign in with GitHub` and `Sign in with Google` as `outline` buttons side by side (`gap-2`, wrapping) and the privacy note below them in `text-xs text-muted-foreground` with line-height 1.5. The inline sign-in error is the dialog's existing state line (`role="status"`, `min-h-5 text-sm font-medium`). Account: the account name as the title; from Phase 70 the email and provider under it, a `×` (`data-part="close"`) at the top right of both variants in place of `Close`, between two lines the row `Backup` (`data-slot="account-row"`: `cloud-upload`, the BK-4 lamp with the status in words, `chevron-right`), and below them a row with `Delete account` on the left (`outline` plus `border-destructive/50 text-destructive`) and `Sign out` on the right (`outline`). `Delete account` opens the existing confirmation pattern: `Cancel` (`outline`) and `Delete account` (`destructive`). |
 
 ### Decision prerequisite — `DP-SAAS-01`
 
@@ -2415,11 +2442,11 @@ reuses a realized shape, so no theme needs a new one.
 
 | Contract | Requirement |
 |---|---|
-| Button (BK-1; until Phase 70) | `data-app-role="backup-button"`: a sidebar icon button with exactly the classes of `account-button` (SA-1) and Lucide `cloud-upload` at `h-5 w-5`. Order: Home, account icon, `Backup`, `+` |
-| Status dot (BK-2; from Phase 70 at the account button's bottom right, "Parts (Phase 70)") | `data-app-role="backup-dot"` with `data-backup-state="stale"` or `"failed"`: the Calendar urgency dot's shape and slot (`absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-background`), filled with `hsl(var(--status-warning))` (stale) or `hsl(var(--status-error))` (failed). No dot when backed up, not yet backed up or for a guest. The dialog's status line carries the state in text (WCAG 1.4.1) |
-| Running motion (BK-3, R3; until Phase 70) | The cloud path stays still; the arrow's two paths, drawn as one group, rise about 4px from below while fading in and fade out at the top, in a 1.5 s ease-in-out loop. No rotation; the button keeps its size and place. Under `prefers-reduced-motion` the loop stops and a still dot in `hsl(var(--primary))` shows in the BK-2 slot. A BK-2 dot wins over the motion |
+| Way in (BK-1) | The row `Backup` of the account modal (SA-6). The sidebar's button went with Phase 70 |
+| Mark (BK-2) | The account's one badge with Lucide `cloud-alert`: `data-s="warn"` (stale) on `--mark-warn-bg`, `"fail"` (failed) on `--mark-fail-bg`; offline goes before it ("Parts (Phase 70)"). None when backed up, not yet backed up or for a guest. The entry's name, its balloon and the dialog's status line say it in words (WCAG 1.4.1) |
+| Running motion (BK-3) | Went with the sidebar's button (Phase 70); nothing on the rail moves while a backup runs |
 | Status lamp (BK-4) | In the dialog's status line (the restoring screen's step markers are BK-6's own, Task 262): a small dot in `hsl(var(--primary))` that slowly fades in and out while running (no spinner); still under reduced motion. Green, yellow, gray and red use the F15 status tokens ([Feedback Status Surfaces](#feedback-status-surfaces)) beside their text |
-| Dialog (BK-5) | `data-app-role="backup-dialog"` in the SA-6 frame (the Scratch Trash dialog card and overlay, which `retro-mac` and `neumorphism` already restyle). Guest: title, description paragraphs, the `border-t pt-4` sign-in block of SA-6. Account: the status line as the dialog's state line (`role="status"`, `min-h-5 text-sm font-medium`), then a `border-t pt-4` row with `Restore…` (`outline`, Phase 53) on the left and `Back Up Now` (`default`) on the right (this row's layout was proposed at promotion, 2026-11-05, and confirmed by the user at Task 258's check, 2026-11-06), the privacy note below in `text-xs text-muted-foreground` with line-height 1.5, and `Close`. The backup list and the restore confirmation replace the body inside the same card. Not a popover |
+| Dialog (BK-5) | `data-app-role="backup-dialog"` in the SA-6 frame (the Scratch Trash dialog card and overlay, which `retro-mac` and `neumorphism` already restyle). The status line as the dialog's state line (`role="status"`, `min-h-5 text-sm font-medium`), then a `border-t pt-4` row with `Restore…` (`outline`, Phase 53) on the left and `Back Up Now` (`default`) on the right (this row's layout was proposed at promotion, 2026-11-05, and confirmed by the user at Task 258's check, 2026-11-06), the privacy note below in `text-xs text-muted-foreground` with line-height 1.5, and `Close`. The backup list and the restore confirmation replace the body inside the same card. Not a popover |
 | Restoring screen (BK-6) | The app stays mounted and `inert` behind the existing modal overlay (`bg-background/80 backdrop-blur-sm`, as the Bit popup); over it the SA-6 card holds the title, the line and the three steps. One 16px marker slot serves every state (user's choice A on the option sheet, Task 262, 2026-11-08): an outline circle (2px, `currentColor` at 25% opacity) while pending, the F03 loader (`StatusIcon`, `--status-icon-size: 16px`, in `hsl(var(--foreground))` inside the restoring screen only, so it stands out from the pending circle; the one rotation DESIGN_TOKENS allows, still under reduced motion) while current, a check once reached. The way-out line uses the same slot: the loader while reading or finishing, the F-status problem icon on a failed read. The BK-4 lamp stays in the dialog's status line only. No progress bar or percentage |
 | Deletion-grace dialog (BK-7) | The BK-6 overlay over the empty app frame, with the SA-6 card: title, the deadline line, the countdown (`font-mono`, `aria-hidden`) with `left to cancel`, then `Cancel deletion` (`default`, first) and `Continue as guest` (`outline`) |
 
@@ -2458,8 +2485,8 @@ into each theme (F15), and one neutral token carries item status:
 | Token | Use |
 |---|---|
 | `--status-success`, `--status-success-surface`, `--status-success-foreground`, `--status-success-border` | Success toasts |
-| `--status-warning`, `--status-warning-surface`, `--status-warning-foreground`, `--status-warning-border` | Warning toasts (offline write attempt), the unstable connection badge |
-| `--status-error`, `--status-error-surface`, `--status-error-foreground`, `--status-error-border` | Failure toasts, the offline connection badge |
+| `--status-warning`, `--status-warning-surface`, `--status-warning-foreground`, `--status-warning-border` | Warning toasts (offline write attempt) |
+| `--status-error`, `--status-error-surface`, `--status-error-foreground`, `--status-error-border` | Failure toasts |
 | `--status-item` | Item status `?` and `!`, and the item emphasis; never a toast or badge colour |
 
 `DP-FB-01` values (user, 2026-10-23; HSL channel triplets like the core
@@ -2534,7 +2561,7 @@ size and theme CSS. The option sheet is scratch and not committed.
 | Explorer Newly Undo slot (FB-6) | The existing `.newly-undo-action` button keeps its shape, minimum size and theme CSS (width and focus target unchanged); only its content changes: the `Undo2` icon, then the 12px loader, `?` (enabled, Check again) or `!` (`aria-disabled="true"`, focusable, never `disabled`). |
 | Inline editors (FB-7) | The icon is the first child of `.triage-inline-editor__actions` in a 22px box, where the progress sentence sits today. Loader: Save and Cancel are `disabled`. `!`: the editor field takes the emphasis above and Save stays enabled. No text for unsaved changes. |
 | Toast surface (FB-9) | **Amended (user, 2026-12-19, Task 279 Q4 A):** every kind takes the board's ink toast — `--toast-surface` `--foreground`, `--toast-foreground` `--background`, `--toast-border` `--foreground`, `border-radius: var(--toast-radius)` (8px), `box-shadow: var(--toast-shadow)` — and the kind shows only in the icon colour `--status-{kind}-on-ink`; the close control takes the `--focus-ring-inverse` outline. The board draws a lime action (Undo) button; no toast has an action yet, so its look comes with the first one (the menus phase). The rest of this row stands (DOM, icon shapes, close control, gap, position); width 356px and 16px padding stay until Task 282 restyles the toast with the token table's `--toast-max-width` and `--toast-padding`. **Task 282:** the DOM is now the toast part inside `sonner`'s stack (the `toast` role above): as wide as its text up to `--toast-max-width` (400px), `--toast-padding`, the icon 17px (`--toast-icon-size`), the close a 14px Lucide × (`--toast-close-size`); the icon shapes, the close only on warnings and failures, the 8px gap between toasts and the position stand. **Task 285:** the close is on every toast except one that is undoing, and the lime action has its look (token table, `--toast-action-*`), ringed with `--focus-ring-inverse`. Original 2026-10-23 text: `sonner` DOM kept, restyled through `data-type`: `background: hsl(var(--status-{kind}-surface))`, `color: hsl(var(--status-{kind}-foreground))`, `border: 1px solid hsl(var(--status-{kind}-border))`, `border-radius: 12px`, `box-shadow: var(--theme-shadow)`, `--theme-font`. `retro-mac` shows `border-radius: 0` and `box-shadow: 2px 2px 0 hsl(var(--foreground))`; per-theme finishing otherwise belongs to the theme stage. Width 356px, 8px between toasts, 16px padding, 13px text. The icon is 16px in an 18px box in `hsl(var(--status-{kind}))`: a check (stroke 3) for success, `!` for failure and for a warning that is not offline, Lucide `wifi-off` for the offline write-attempt warning. Warning and failure toasts carry a `×` close control. The stack position is F12. |
-| Home landing emphasis (FB-10) | When the breadcrumb folds into Home (F23), the Home button runs once, starting when the fold ends (0.35s after the fold starts), 0.6s ease-out: `box-shadow` from `0 0 0 0 hsl(var(--primary) / 0.7)` to `0 0 0 10px hsl(var(--primary) / 0)` and `background-color` from `hsl(var(--primary) / 0.14)` to transparent. No size change. Reduced motion: no movement, a static `0 0 0 2px hsl(var(--primary))` ring with `hsl(var(--primary) / 0.12)` background for the same 0.6s. |
+| Home landing emphasis (FB-10) | When the breadcrumb folds into Home (F23), the Home button runs once, starting when the fold ends (0.35s after the fold starts), 0.6s ease-out: `box-shadow` from `0 0 0 0 hsl(var(--primary) / 0.7)` to `0 0 0 10px hsl(var(--primary) / 0)` (from Phase 70 no wider than the space beside the button, since the rail cuts it off) and `background-color` from `hsl(var(--primary) / 0.14)` to transparent. No size change. Reduced motion: no movement, a static `0 0 0 2px hsl(var(--primary))` ring with `hsl(var(--primary) / 0.12)` background for the same 0.6s. |
 | Breadcrumb reveal surface (FB-11) | The surface is unchanged from today: `h-8 rounded-lg border border-border/40 bg-background/80 shadow-sm backdrop-blur-md`. Structure (checked by the user on the option sheet, in the user's browser, 2026-10-23): `clip-path` and the `translateX` run on a wrapper element around the breadcrumb surface, and the opacity runs on the surface itself. They must not run on the element that has `backdrop-filter`: there the user saw a finished card fade in and out at 0.25× speed instead of unfolding from the left edge. Unfold from Home: 0.26s `cubic-bezier(0.2, 0.7, 0.2, 1)`, `clip-path: inset(0 100% 0 0)` to `inset(0)`, opacity 0.2 to 1 and `translateX(-8px)` to 0, from the left edge. Fold into Home (F23): the exact reverse of the unfold, 0.35s with the same `cubic-bezier(0.2, 0.7, 0.2, 1)`: `clip-path: inset(0)` to `inset(0 100% 0 0)` and `translateX(0)` to `translateX(-8px)`, towards the left edge; opacity goes 1 to 0 linearly and reaches 0 at 0.3s, inside the fold, so the fade is part of it and not a separate step. The Home landing emphasis below starts when the fold ends, 0.35s after the fold starts. Reduced motion: no movement; the breadcrumb appears and disappears in place (SPEC §Breadcrumb reveal and Home button). |
 | Drag translucency (FB-12) | During a Node or Bit drag the toast stack is at `opacity: 0.5`; the breadcrumb surface keeps full opacity, since `opacity` on the surface also halved the segment drop signal (FB-13) (user, 2026-10-31, Task 248). Both pass the pointer through, except the breadcrumb segments (drop targets); the deadline chip is hidden. |
 | Segment drop signal (FB-13) | Only the ancestor segment under the pointer (Home or an ancestor Node, not the current Node) shows `bg-accent text-accent-foreground` (the pre-Phase 50 look); no ring, glow or `box-shadow`, and the other ancestors are not marked. No label. Amended by the user on 2026-10-31 (Task 248): the 2px ring with the `--primary` tint on every ancestor and the 5px glow on the hovered one read as noise; teaching the ancestor drop belongs to a future first-visit Grid tour. |
@@ -2728,13 +2755,8 @@ The cards of the Ideas page's maps stand in no cell. They keep the fixed `--grid
   --radius-sm: calc(var(--radius) - 4px);
 
   /* ── griddo Custom Animations (not from tw-animate-css) ── */
-  --animate-jiggle: jiggle 0.3s ease-in-out infinite;
   --animate-float: float 4s ease-in-out infinite;
 
-  @keyframes jiggle {
-    0%, 100% { transform: rotate(-1.5deg); }
-    50% { transform: rotate(1.5deg); }
-  }
   @keyframes float {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-4px); }
@@ -2768,11 +2790,10 @@ The following CSS variables are consumed via `var()` in component styles or Java
 - `@layer base` contains only reset styles (`border-border`, `bg-background text-foreground`, `prefers-reduced-motion`)
 - No ordering constraint between `@theme inline` and `:root`/`.dark`
 
-**Note on animations:** griddo custom keyframes (jiggle, float) are defined inside `@theme inline` above. `tw-animate-css` is a separate package that provides animation utilities used by shadcn components (accordion, collapsible, etc.). The two sources are independent. Complex interaction-driven animations are handled by Motion in `src/lib/animations/`:
+**Note on animations:** the griddo custom keyframe (float) is defined inside `@theme inline` above. `tw-animate-css` is a separate package that provides animation utilities used by shadcn components (accordion, collapsible, etc.). The two sources are independent. Complex interaction-driven animations are handled by Motion in `src/lib/animations/`:
 
 | Animation | Method | File |
 |-----------|--------|------|
-| Jiggle (the sidebar's delete target, until Phase 70) | CSS `animate-jiggle` | `@theme inline` keyframe |
 | Urgent card, twice when its Grid opens | CSS `card-blink` (`BLINK_MS`) | `globals.css`, `parts.css` |
 | Floating idle | CSS `animate-float` | `@theme inline` keyframe |
 | Sinking (completion) | Motion `AnimatePresence` + exit variant | `src/lib/animations/grid.ts` |
@@ -2922,35 +2943,8 @@ Until Phase 76, whose row card replaces it.
 
 ### Sidebar
 
-Until Phase 70; from then the part `data-part="sidebar"` ([Visual Stage
-Contract](#visual-stage-contract-from-phase-57), "Parts (Phase 70)").
-
-```tsx
-{/* Sidebar — fixed icon rail, always visible (Phase 9: was foldable) */}
-<nav className="fixed left-0 top-0 h-full w-sidebar bg-background border-r border-border flex flex-col items-center gap-1 py-4 px-1 z-40">
-  {/* Top icons */}
-  <HomeButton />                                   {/* feedback F21 (Phase 50): top-most on every route; reveals the breadcrumb */}
-  <AccountButton />                                {/* SaaS S23 (Phase 47): below Home; top-most until Home lands */}
-  <SidebarButton icon={Plus} label="New" />        {/* triggers add-flow */}
-  <SidebarButton icon={Search} label="Launcher" />  {/* opens the launcher (Phase 61; until then "Search") */}
-  <div className="relative">
-    <SidebarButton icon={Calendar} label="Calendar" />
-    {urgencyLevel && (
-      <span className={cn(
-        "absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full",
-        // Overdue takes the upper level's colour until the sidebar's redraw.
-        urgencyLevel === "near" ? "bg-urgency-near" : "bg-urgency-soon",
-      )} />
-    )}
-  </div>
-
-  {/* Bottom icons — mt-auto pushes to bottom */}
-  <div className="mt-auto flex flex-col items-center gap-1">
-    <SidebarButton icon={Trash2} label="Trash" />  {/* visible on all levels */}
-    <SidebarButton icon={theme === "dark" ? Sun : Moon} label="Theme" />
-  </div>
-</nav>
-```
+The part `data-part="sidebar"` ([Visual Stage Contract](#visual-stage-contract-from-phase-57), "Parts (Phase
+70)"): `sidebar-rail.tsx`, each entry `sidebar-entry.tsx`, the look in `parts.css`.
 
 ### Breadcrumbs
 
@@ -2980,16 +2974,9 @@ and Home button). The markup below is the segment row inside that surface.
 
 ### Inbox Badge (Triage)
 
-Active-Scratch count badge on the Inbox system Node. Three-level pressure model (exact count; thresholds in `src/lib/constants.ts`). Colors use **semantic tokens — no hard-coded HSL**:
-
-| Count | Level | Token mapping (Batch 1 baseline) |
-|-------|-------|----------------------------------|
-| 0 | hidden | no badge |
-| 1–7 | neutral | `bg-muted text-muted-foreground` |
-| 8–14 | warm | `bg-priority-mid-bg text-priority-mid` |
-| 15+ | high-pressure | `bg-destructive text-destructive-foreground` |
-
-> **Semantic reuse, not a new token:** the "warm" tier reuses the existing amber `--priority-mid` pair (`45 93% 47%`; medium-priority = caution), already wired in the theme bridge as `--color-priority-mid(-bg)`. This satisfies the "semantic tokens, no hard-coded HSL" rule without inventing a value. If the count-pressure scale later needs to diverge from task priority, a dedicated pressure token can be introduced in Batch 2 — Batch 1 does not require it.
+The number of ideas on the rail's entry 아이디어 is the count badge, `data-part="count"` ("Parts (Phase 70)"): none at 0,
+the same quiet grey at every number (user, 2026-12-31), "99+" from 100. Until Phase 70 it turned amber from 8 and red from 15, which
+made a written idea feel like an alarm.
 
 ### Compact Drag Token (Inbox/Triage)
 
@@ -3041,7 +3028,7 @@ unverified.
 
 > Recipe file: `docs/recipes/quick-capture-entry-surface-visual-recipe.md`
 > Source: `prototype/future-ideas` @ `e662163` (`surface(main)` variant).
-> Scope: anchored `+` entry-surface popover + Scratch capture modal. Geometric detail (classes, spacing, motion) lives in the recipe file; product behavior is in SPEC § Quick Capture `+` Entry Surface. From Phase 64 the capture modal's part of the recipe is history: the idea window follows the [Visual Stage Contract](#visual-stage-contract-from-phase-57), "Parts (Phases 64 and 65)".
+> History: from Phase 70 the `+` opens a menu, and from Phase 64 the idea window replaced the capture modal ([Visual Stage Contract](#visual-stage-contract-from-phase-57), "Parts (Phase 70)" and "Parts (Phases 64 and 65)"). Product behavior is in SPEC § Quick Capture `+` Entry Surface.
 
 ### Command Palette (Cmd+K)
 

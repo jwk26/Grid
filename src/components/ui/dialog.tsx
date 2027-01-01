@@ -14,7 +14,7 @@ import { COMMON_COPY } from "@/lib/copy/common"
 // `data-part="close"`). Its look lives in `src/app/parts.css`; the component keeps only placement
 // and motion utilities. The veil has no fixed slot, so it reads its tokens through utilities.
 
-type DialogKind = "create" | "account"
+type DialogKind = "create" | "account" | "theme"
 
 /** The veil behind windows and sheets (`DP-VIS-01` 7). */
 const WINDOW_VEIL =

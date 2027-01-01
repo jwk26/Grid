@@ -78,7 +78,7 @@ export const Breadcrumbs = forwardRef<
   return (
     <div className="pointer-events-none flex items-start" ref={ref}>
       <div
-        className="breadcrumb-reveal flex items-center gap-2"
+        className="breadcrumb-reveal flex min-w-0 items-center gap-2"
         data-app-role="breadcrumb-reveal"
         data-dragging={dragActiveItem ? "true" : undefined}
         data-instant={instant ? "true" : undefined}
@@ -87,7 +87,7 @@ export const Breadcrumbs = forwardRef<
       >
         <nav
           aria-label="Breadcrumb"
-          className="breadcrumb-reveal__surface flex h-8 w-fit items-center gap-0.5 rounded-lg border border-border/40 bg-background/80 pl-2 pr-3 shadow-sm backdrop-blur-md max-w-[calc(100vw-5.5rem)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="breadcrumb-reveal__surface flex h-8 w-fit items-center gap-0.5 rounded-lg border border-border/40 bg-background/80 pl-2 pr-3 shadow-sm backdrop-blur-md min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <BreadcrumbSegmentButton
             label="Home"

@@ -40,6 +40,8 @@ export function getAgingInputs(
     const known = subtreeMax.get(node.id);
     if (known !== undefined) return known;
     let max = node.mtime;
+    // Met again on its own way down (a loop of parents while two moves are not settled), it adds no more.
+    subtreeMax.set(node.id, max);
     for (const bit of children.bits.get(node.id) ?? []) {
       if (bit.mtime > max) max = bit.mtime;
     }

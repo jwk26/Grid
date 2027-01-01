@@ -14,13 +14,13 @@ beforeEach(() => {
 });
 
 describe("getToastOffset", () => {
-  it("sits at the breadcrumb row, right of the 3rem sidebar, when no breadcrumb is shown", () => {
+  it("sits at the breadcrumb row, right of the rail, when no breadcrumb is shown", () => {
     expect(getToastOffset(null)).toEqual({
       top: TOAST_ANCHOR_TOP,
       left: TOAST_ANCHOR_LEFT,
     });
     expect(TOAST_ANCHOR_TOP).toBe(12);
-    expect(TOAST_ANCHOR_LEFT).toBe(60);
+    expect(TOAST_ANCHOR_LEFT).toBe("calc(var(--sidebar-width) + 12px)");
   });
 
   it("sits below the breadcrumb by the toast gap when one is shown", () => {
@@ -35,7 +35,7 @@ describe("useToastAnchor", () => {
   it("starts at the breadcrumb row with no drag", () => {
     const { result } = renderHook(() => useToastAnchor());
 
-    expect(result.current.offset).toEqual({ top: 12, left: 60 });
+    expect(result.current.offset).toEqual({ top: 12, left: TOAST_ANCHOR_LEFT });
     expect(result.current.dragActive).toBe(false);
   });
 
@@ -43,13 +43,13 @@ describe("useToastAnchor", () => {
     const { result } = renderHook(() => useToastAnchor());
 
     act(() => useToastAnchorStore.getState().setBreadcrumbBottom(44));
-    expect(result.current.offset).toEqual({ top: 52, left: 60 });
+    expect(result.current.offset).toEqual({ top: 52, left: TOAST_ANCHOR_LEFT });
 
     act(() => useToastAnchorStore.getState().setBreadcrumbBottom(76));
-    expect(result.current.offset).toEqual({ top: 84, left: 60 });
+    expect(result.current.offset).toEqual({ top: 84, left: TOAST_ANCHOR_LEFT });
 
     act(() => useToastAnchorStore.getState().setBreadcrumbBottom(null));
-    expect(result.current.offset).toEqual({ top: 12, left: 60 });
+    expect(result.current.offset).toEqual({ top: 12, left: TOAST_ANCHOR_LEFT });
   });
 
   it("reports a Node or Bit drag", () => {
@@ -80,7 +80,7 @@ describe("useToastAnchor", () => {
     });
     act(() => useToastAnchorStore.getState().reset());
 
-    expect(result.current.offset).toEqual({ top: 12, left: 60 });
+    expect(result.current.offset).toEqual({ top: 12, left: TOAST_ANCHOR_LEFT });
     expect(result.current.dragActive).toBe(false);
   });
 });

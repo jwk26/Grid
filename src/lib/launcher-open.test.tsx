@@ -1,13 +1,16 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useEscapeLayer } from "@/hooks/use-escape-layers";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { openLauncher, passLauncherOpener } from "@/lib/launcher-open";
 import { useQuickCaptureStore } from "@/stores/quick-capture-store";
 import { useToastAnchorStore } from "@/stores/toast-anchor-store";
+
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 
 const isOpen = () => useQuickCaptureStore.getState().activeOverlay === "launcher";
 const opener = () => useQuickCaptureStore.getState().launcher.opener;
@@ -100,6 +103,21 @@ describe("openLauncher", () => {
     expect(opener()).toBe(screen.getByText("deadline"));
   });
 
+  it("closes the popover under a balloon, which takes the first key", async () => {
+    render(
+      <>
+        <Popover><PopoverTrigger>more</PopoverTrigger><PopoverContent>rows</PopoverContent></Popover>
+        <TooltipProvider><Tooltip><TooltipTrigger>trash</TooltipTrigger><TooltipContent>name</TooltipContent></Tooltip></TooltipProvider>
+      </>,
+    );
+    fireEvent.click(screen.getByText("more"));
+    fireEvent.pointerMove(screen.getByText("trash"), { pointerType: "mouse" });
+    await waitFor(() => expect(screen.getByRole("tooltip")).toBeInTheDocument());
+    openLauncher();
+    await waitFor(() => expect(isOpen()).toBe(true));
+    expect(screen.queryByText("rows")).not.toBeInTheDocument();
+  });
+
   it("does not open while a layer stays, and can be asked again", async () => {
     render(<Popover open><PopoverTrigger>pinned</PopoverTrigger><PopoverContent /></Popover>);
     openLauncher();
@@ -108,14 +126,6 @@ describe("openLauncher", () => {
     cleanup();
     openLauncher();
     expect(isOpen()).toBe(true);
-  });
-
-  it("takes the place of the + surface, whose button gets the focus back later", () => {
-    render(<button data-app-role="add-button" type="button">Add item</button>);
-    useQuickCaptureStore.setState({ activeOverlay: "entry" });
-    openLauncher();
-    expect(isOpen()).toBe(true);
-    expect(opener()).toBe(screen.getByText("Add item"));
   });
 
   it("takes another element to give the focus to, while it is open", () => {

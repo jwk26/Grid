@@ -1,4 +1,7 @@
 import { closestCenter, pointerWithin, type CollisionDetection, type KeyboardCoordinateGetter } from "@dnd-kit/core";
+import { isInSight } from "@/lib/dnd-sight";
+import { favoritePlaceAt } from "@/lib/favorite-places";
+import { railEdge } from "@/lib/rail-edge";
 import { isArrowKey, stepCell } from "@/lib/utils/grid-roving";
 
 export type GridDropData =
@@ -19,7 +22,9 @@ export type GridDropData =
       targetNodeTitle?: string;
     }
   | {
-      kind: "grid-delete-drop";
+      kind: "grid-favorite-drop";
+      /** Among the Favorites, from 0. */
+      place: number;
     };
 
 export type TriageDropData =
@@ -83,7 +88,7 @@ export function isGridDropData(value: unknown): value is GridDropData {
     (value.kind === "grid-breadcrumb-drop" &&
       "targetNodeId" in value &&
       (typeof value.targetNodeId === "string" || value.targetNodeId === null)) ||
-    value.kind === "grid-delete-drop"
+    (value.kind === "grid-favorite-drop" && "place" in value && typeof value.place === "number")
   );
 }
 
@@ -95,6 +100,9 @@ export function getGridNodeDropId(nodeId: string): string {
   return `grid-node-drop:${nodeId}`;
 }
 
+/** One target for each place, so that the drag hears of a new one. */
+export const getGridFavoriteDropId = (place: number): string => `grid-favorite:${place}`;
+
 export const GRID_BREADCRUMB_DROP_PREFIX = "grid-breadcrumb:";
 
 export function isGridBreadcrumbDropId(id: unknown): boolean {
@@ -103,10 +111,6 @@ export function isGridBreadcrumbDropId(id: unknown): boolean {
 
 export function getGridBreadcrumbDropId(nodeId: string | null): string {
   return `${GRID_BREADCRUMB_DROP_PREFIX}${nodeId ?? "root"}`;
-}
-
-export function getGridDeleteDropId(): string {
-  return "grid-delete-drop";
 }
 
 type Rects = Pick<Parameters<CollisionDetection>[0], "active" | "collisionRect" | "droppableContainers" | "droppableRects">;
@@ -145,20 +149,36 @@ export const gridKeyboardCoordinates: KeyboardCoordinateGetter = (event, { curre
   return { x: currentCoordinates.x + to.left - from.left, y: currentCoordinates.y + to.top - from.top };
 };
 
+/** Left of its edge lies the rail, and beyond it what is left of the window, where a held mouse still goes. */
+const isOverRail = ({ x }: { x: number }): boolean => {
+  const edge = railEdge();
+  return edge !== undefined && x < edge;
+};
+
+function favoriteUnder(pointer: { x: number; y: number }, containers: Rects["droppableContainers"]) {
+  const place = favoritePlaceAt(pointer, null);
+  const droppableContainer = typeof place !== "number" ? undefined : containers.find(({ id }) => id === getGridFavoriteDropId(place));
+  return droppableContainer ? [{ id: droppableContainer.id, data: { droppableContainer, value: 0 } }] : [];
+}
+
 /**
- * What a drag on a Grid is over: by pointer the delete target, a segment of the path or a project under it, else,
- * and always by key, the cell under the card's first cell. What the drop does there, a project that stands in that
- * cell included, `dropAnswer` tells.
+ * What a drag on a Grid is over: by pointer a place among the Favorites, on the rail or in the open drawer, nothing on the rest of the rail, else a segment of the path that shows or a project
+ * under it, else, and always by key, the cell under the card's first cell. What the drop does there, a project that
+ * stands in that cell included, `dropAnswer` tells.
  */
 export const gridCollisionDetection: CollisionDetection = (args) => {
-  if (args.pointerCoordinates === null) return cellUnder(args).slice(0, 1);
+  const { pointerCoordinates } = args;
+  if (pointerCoordinates === null) return cellUnder(args).slice(0, 1);
+  const favorite = favoriteUnder(pointerCoordinates, args.droppableContainers);
+  if (favorite.length > 0 || isOverRail(pointerCoordinates)) return favorite;
 
   const own = getGridNodeDropId(String(args.active?.data.current?.id));
   const pointerCandidates = pointerWithin(args).filter(
-    ({ id }) =>
+    ({ id, data }) =>
       typeof id === "string" &&
       // The card's own place is a cell like any other.
-      ((id.startsWith("grid-node-drop:") && id !== own) || isGridBreadcrumbDropId(id) || id === getGridDeleteDropId()),
+      ((id.startsWith("grid-node-drop:") && id !== own) ||
+        (isGridBreadcrumbDropId(id) && isInSight(data?.droppableContainer?.node.current, pointerCoordinates))),
   );
 
   if (pointerCandidates.length > 0) {

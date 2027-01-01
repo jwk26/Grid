@@ -13,6 +13,7 @@ const GROUPS = [
   { href: "/dev/parts/menus", label: "Menus" },
   { href: "/dev/parts/status", label: "Status" },
   { href: "/dev/parts/icons", label: "Icons" },
+  { href: "/dev/parts/sidebar", label: "Sidebar" },
 ] as const;
 
 export function CatalogNav() {

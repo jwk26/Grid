@@ -1,4 +1,4 @@
-import { toastCopy, trashToastRows } from "@/lib/copy/feedback";
+import { favoriteToastRows, toastCopy, trashToastRows } from "@/lib/copy/feedback";
 import type { WriteFailure } from "@/lib/db/write-failure";
 import { showToast, showToastIn } from "@/lib/feedback/toast";
 import { useLocaleStore } from "@/stores/locale-store";
@@ -33,5 +33,11 @@ export function reportWriteFailure(failure: WriteFailure): void {
     }
     case "archive":
       return showToast(toastCopy.rolledBackArchive, title);
+    case "favorite-add":
+    case "favorite-remove":
+    case "favorite-move": {
+      const { language } = useLocaleStore.getState();
+      return showToastIn(language, favoriteToastRows(language)[kind], title);
+    }
   }
 }

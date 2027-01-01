@@ -1,7 +1,8 @@
 "use client";
 
-import { Circle, CirclePlus, CornerDownRight, Ellipsis, House, NotebookPen, SlidersHorizontal, SquarePlus, StickyNote } from "lucide-react";
+import { CornerDownRight, Ellipsis, House, SlidersHorizontal } from "lucide-react";
 import { Fragment, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
+import { KIND_ICONS } from "@/components/icons/kind-icons";
 import { ProjectIcon } from "@/components/icons/project-icons";
 import { COMMON_COPY } from "@/lib/copy/common";
 import { LAUNCHER_COPY } from "@/lib/copy/launcher";
@@ -57,8 +58,7 @@ export function launcherText(language: Language) {
 }
 export type LauncherText = ReturnType<typeof launcherText>;
 
-const ACTION_ICONS = { idea: NotebookPen, node: SquarePlus, bit: CirclePlus } as const;
-const ITEM_ICONS = { bit: Circle, chunk: CornerDownRight, idea: StickyNote } as const;
+const ITEM_ICONS = { bit: KIND_ICONS.bit, chunk: CornerDownRight, idea: KIND_ICONS.idea } as const;
 const NAME_SLOT = /\{(?:이름|name)\}/;
 
 export function ItemIcon({ kind, icon, color }: LauncherItem) {
@@ -166,7 +166,7 @@ function rowParts(row: LauncherRow, query: string, text: LauncherText): RowParts
     };
   }
   const { kind, target, dim } = row;
-  const Icon = ACTION_ICONS[kind];
+  const Icon = KIND_ICONS[kind];
   if (row.type === "preview") {
     const place = target === null ? copy.ideas : target.place.at === "ask" ? copy.chooseParent : target.place.at === "home" ? common.home : target.place.title;
     const end = dim === null ? place : text.reason(dim, kind);
@@ -265,7 +265,7 @@ export function LauncherRowPart({
 
 /** What is answered already, before the input that asks for the next: the action, then a task's title (`data-part="chip"`). */
 export function LauncherChips({ id, step, text }: { id: string; step: ChipStep; text: LauncherText }) {
-  const Icon = ACTION_ICONS[step.kind];
+  const Icon = KIND_ICONS[step.kind];
   return (
     <span data-slot="launcher-chips" id={id}>
       <span data-kind="action" data-part="chip">

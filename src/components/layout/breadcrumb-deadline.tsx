@@ -217,11 +217,11 @@ export function BreadcrumbDeadline({
                 <button
                   ref={chipRef}
                   aria-label={label === null ? copy.addDue : undefined}
-                  className="breadcrumb-reveal__surface breadcrumb-reveal__chip pointer-events-auto inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-border/40 bg-background/80 pl-2 pr-3 data-empty:px-2.5 text-[11px] font-medium text-muted-foreground shadow-sm backdrop-blur-md transition-colors hover:text-foreground"
+                  className="breadcrumb-reveal__surface breadcrumb-reveal__chip pointer-events-auto inline-flex h-8 shrink-0 cursor-pointer whitespace-nowrap items-center gap-1 rounded-lg border border-border/40 bg-background/80 pl-2 pr-3 data-empty:px-2.5 text-[11px] font-medium text-muted-foreground shadow-sm backdrop-blur-md transition-colors hover:text-foreground"
                   data-empty={label === null ? "" : undefined}
                   type="button"
                 >
-                  <Calendar className="h-3 w-3" />
+                  <Calendar className="h-3 w-3 shrink-0" />
                   {label}
                 </button>
               </PopoverTrigger>
