@@ -19,7 +19,7 @@ Workflow hold: #33 run-task: a look is drawn in sheet after sheet before the use
 
 Trial #32 against the earlier ones: the rule is that of Phases 70 and 72, nothing dropped; the result on the issue before the removal comes from Phase 72's `Workflow note:`.
 
-Phase 72 (db, branch `phase-72/undo-restore`, `/Users/jwk/Documents/grid-phase-72`) is open beside this one; Tasks 339 and 340 and its close are left. This phase did not wait for it (user, 2027-01-01). Shared files in `src/`: `src/lib/db/supabase-store.ts`, `datastore.ts`, `src/lib/dev/state-switch.ts` and their tests, at other functions; from Task 362 `snapshot-store.ts` too, where 72 changes `command()`. At that merge `send()` in `supabase-store.ts` conflicts and needs both sides: `write({ key, effects, send: sendRequest, holds, needsRows })` and `command({ key, send: sendRequest, holds })`. The phase that merges second takes `main`, runs `pnpm install` and reruns its full gate. Tasks of this phase and of 72 never run at the same time without the user (plan, "Lanes and phase waits"). All remaining tasks of this phase may run beside 72's tasks (user, 2027-01-01).
+Phase 72 (db, branch `phase-72/undo-restore`, `/Users/jwk/Documents/grid-phase-72`) is open beside this one; Tasks 339 and 340 and its close are left. This phase did not wait for it (user, 2027-01-01). Shared files in `src/`: `src/lib/db/supabase-store.ts`, `datastore.ts`, `src/lib/dev/state-switch.ts` and their tests, at other functions; from Task 362 `snapshot-store.ts` too, where 72 changes `command()`. At that merge `send()` in `supabase-store.ts` conflicts and needs both sides: `write({ key, effects, send: sendRequest, holds, needsRows })` and `command({ key, send: sendRequest, holds })`. The phase that merges second takes `main`, runs `pnpm install` and reruns its full gate. Tasks of this phase and of 72 never run at the same time without the user (plan, "Lanes and phase waits"). All remaining tasks of this phase may run beside 72's tasks (user, 2027-01-01). Task 377 may also run beside 72's close (user, 2027-01-01).
 Local Supabase: this phase uses the second database (`screen-grid`, API 54421, database 54422) since before Task 361 (CLAUDE.md, Local Supabase; user, 2027-01-01): `main` merged, `pnpm db:screen` and `pnpm db:reset` run here, seeded with `supabaseUrl: "http://127.0.0.1:54421"`, the app's requests seen going to 54421 alone. Its hold file `/tmp/griddo-local-supabase-screen.hold` is taken for every use (browser checks, `expert` reviews that use the app, the user's window) and let go right after it. Task 360 was checked on the first, under that one's file. Dev server: port 3075.
 
 Order (user, 2027-01-01): Phase 75 is the next app phase after 70. The order of 73 and 76 is open; written so in the plan, SPEC, PROMOTION_MAP and DECISION.
@@ -164,3 +164,34 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Not checked: "The real `update_chunk()` and the database suites, which the plan leaves to the phase close"; "Inbox commands and Undo were not part of the side-by-side run" (read, and covered by the present tests).
 - Lesson: a check that takes guards out showed "a test fails" for all of them while one test failed already without any change → such a check runs the unchanged code first and stops when it fails.
 - Review: no finding to fix now in the two code reviews | the plan's review: 6, fix now → fixed in the plan | the notes → fixed, in Task 377's entry, or Unresolved.
+
+## Task 377 — A step's date and its place in one save
+
+### Current state
+- Status: In Progress
+- Next: stage 1, the queue, tests first
+- Open: none
+
+### Log
+- Decision: this task may run beside Phase 72's close (user, 2027-01-01).
+- Side effect: a search of `.env.local` printed the two local OAuth secrets (GitHub, Google; development apps) into this session's output. Nothing of it is in Git. The user was told; new secrets are the user's to set.
+- Work plan:
+  - **Stage 1, the queue.** User looks at or decides: none. Tests first.
+    - `step-queue.ts`: `give()` takes a step's date with the mark of `choose()`, its reader, its write, whether it takes a place, and what to do at its end (saved, refused, replaced). One choice waits for each step: a newer one or a clear replaces it; the stored date chosen again, typed or at the window's close takes it back; after 취소 or a refusal line the older one shows and goes. A cleared time keeps the place of the waiting date it replaces.
+    - At once: a date without a place (a clear, or one that a move by hand overtook). Also one for which no row moves, but only while no other date waits and every write of the task's steps has a known answer. Every other one goes with `{ by: "date", waiting }`, tracked, in the order chosen, once no hold, new step, delete or press is left; the press is asked of the window open then. Two may be on their way; the store keeps their turn.
+    - `track()` counts several calls; a new step takes its number inside `follow()`, after them (`lastPlace` stays).
+    - It sends without a window. A step or task that is gone, or an account that was left, ends the choice without a word.
+    - It says what each step shows until the answer: for a window opened again, and Task 364.
+    - `forget()`, `saved()`, `stepOrder()`'s use and the order after a date go.
+  - **Stage 2, the task window.** User looks at or decides: none (the result at acceptance).
+    - `use-step-dates.ts`: both saves give to the queue. A date that moves its task's deadline carries the place, is judged again as it goes, and counts in `waiting-due.ts` from then.
+    - `use-promote-bit.ts`, `use-move-to-trash.ts` (not named by the plan): what waits goes first, without its place.
+    - `chunk-pool.tsx`: slide and mark for rows that move one after the other; the view follows the chosen row, not the focus; a refusal ends the mark.
+    - 알림-23 goes: `create-refusal.ts`, `feedback.ts`, `copy-table.test.ts`, the copy table.
+    - PLANNING_STANDARD §6, SPEC's file table, Phase 71 mi-1 in `Issues_Deferred.md` (a drop stays with Task 364).
+  - **Settled, not asked:** while a date with a place is on its way, a new step (shown faint, as today) and a delete wait for its answer.
+  - **Known limit:** a waiting step whose own date then fails can leave another beside it in the wrong place (Task 362; low).
+  - **Verification.** The fake server of `supabase-store.place.test.ts` becomes shared: it also creates, clears, and refuses an incomplete order and a missing step. On it `step-queue.store.test.ts` (new, real queue and store) runs the plan's list, each case proven once by taking out its line, the unchanged code first. `chunk-pool.dates.test.tsx` uses it too: each hold before and during, a list scrolled before the choice, a time closed by a drag, requests counted. In the browser, second database under its hold file: the acceptance by pointer, key and touch at both sizes; each way to close with a date waiting behind a delayed delete; two places, the first refused; the order read from the database; dates, deletes, new steps and reorder before and after. An `expert` after each stage and at Finish; the app lane's full gate.
+  - Learnings: React Patterns, Radix UI, Testing, Planning.
+- Review (work plan): 1 a date sent without a place can stand wrong for good after a refusal, 2 the moved row can slide out of view, 3 promotion or Trash loses a waiting date, 4 a cleared time loses the place of its new day, 5 a fake server that would pass wrong code, 6 a typed time must keep the moment its window closed (medium, fix now), 7 an older date under a newer one (low, fix now) → all in the plan. Notes, low: the mark after a refusal, the press of a reopened window, replaced dates, 함께 조정 judged again, Task 362's note → in the plan; "three or more places sent together on a slow line: the store gives up what is unsent after 30 seconds" and "a typed time that the server refuses at the close also loses the older date it replaced" → left; the date's small window "may jump" with its row (not proven) → looked at in the browser.
+- Decision: go-ahead on the work plan (user, 2027-01-01).
