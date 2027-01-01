@@ -82,8 +82,8 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 ## Task 361 — What the Calendar holds, and in which order
 
 ### Current state
-- Status: Awaiting User Decision
-- Next: go-ahead on the work plan, with the rule for month and week
+- Status: In Progress
+- Next: stage 1, the rules as pure functions; the SPEC sentence on month and week waits uncommitted for the user's look at its diff
 - Open: none
 
 ### Log
@@ -108,3 +108,4 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
   - Learnings: React Patterns, Testing.
 - Review (work plan): 1 undated tasks sorted by priority (high, fix now) → in the plan; 2 a fetch at each look makes every row new (medium, fix now) → in the plan; 3 the checks of midnight could pass without `useNow()` (medium, fix now) → in the plan; 4 four orders left open (medium, fix now) → in the plan. Notes: the month of a week (medium, SPEC) → the question below; the stuck Node pool (medium, older), its search, the unnamed tests, `inRowOrder()`, Phase 64 mi-4 → in the plan; "the sidebar's mark and the Calendar can disagree briefly" while a trash is on its way (low, older) → left.
 - Question: SPEC opens a month's first week, and goes from a week to the month with most of its days, so January 2027 → week of 27 December → December. Recommended: a week that was not turned goes back to the month it was opened from; once turned, the month with most of its days. Trade-off: one month more to remember. SPEC changes by one sentence, in a commit of its own.
+- Decision: go-ahead on the work plan; a week opened from a month and not turned goes back to that month (user, 2027-01-01).
