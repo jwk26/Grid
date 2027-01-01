@@ -12,19 +12,21 @@ export type CalendarDropItem = { id: string; type: "node" | "bit" | "chunk" };
 /** A day by any moment in it, or the left list. */
 export type CalendarDropTarget = { kind: "day"; day: number } | { kind: "list"; /** Only what comes from a day can lose its date. */ isFromDay: boolean };
 
+type SetDue = { deadline: number; deadlineAllDay: boolean };
+
 export type CalendarDropAnswer =
   /** The item has gone, it was let go in the list it came from, or it has no date to lose. */
   | { kind: "none" }
   /** Let go on the day it shows: nothing is written. */
   | { kind: "own-day" }
   /** What it has stored, while another date of it still waits: that one is not wanted any more. */
-  | { kind: "back" }
+  | { kind: "back"; due: SetDue | null }
   | { kind: "clear" }
   /** A step later than its task's deadline and than its project's too. */
-  | { kind: "refused"; title: string }
+  | { kind: "refused"; title: string; due: SetDue }
   | {
       kind: "day";
-      due: { deadline: number; deadlineAllDay: boolean };
+      due: SetDue;
       /** The project of a task, or the task of a step, that is due before `due`: it is asked about first. */
       earlierParent: Node | Bit | null;
       /** What is inside and later than `due`; empty when there is nothing to ask. */
@@ -48,19 +50,19 @@ export function calendarDrop({ id, type }: CalendarDropItem, target: CalendarDro
 
   if (target.kind === "list") {
     if (!target.isFromDay || before.deadline === null) return { kind: "none" };
-    return { kind: stored.deadline === null ? "back" : "clear" };
+    return stored.deadline === null ? { kind: "back", due: null } : { kind: "clear" };
   }
   // By the day and not by the moment: in an hour that the clock repeats, the same time is two moments.
   if (before.deadline !== null && isSameDay(before.deadline, target.day)) return { kind: "own-day" };
   const due = onDay(target.day, before);
-  if (sameDue(due, stored)) return { kind: "back" };
+  if (sameDue(due, stored)) return { kind: "back", due };
 
   if (type === "chunk") {
     const task = rows.bits.find((row) => row.id === item.parentId);
     if (!task) return { kind: "none" };
     const project = rows.nodes.find((row) => row.id === task.parentId) ?? null;
     const judgement = judgeStep(due, { task, project });
-    if (judgement === "refuse") return { kind: "refused", title: item.title };
+    if (judgement === "refuse") return { kind: "refused", title: item.title, due };
     return { kind: "day", due, earlierParent: judgement === "ask" ? task : null, pull: [] };
   }
   const pull = listPull({ table: type === "node" ? "nodes" : "bits", id }, { before: stored, due, rows });

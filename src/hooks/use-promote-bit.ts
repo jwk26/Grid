@@ -45,6 +45,8 @@ export async function promoteBit({ id, title }: { id: string; title: string }): 
       const epoch = account.getEpoch();
       await sendCheckedDates(id);
       await afterWaitingDue(id);
+      // A step dropped meanwhile has waited for that one too.
+      await sendCheckedDates(id);
       // The account was left meanwhile: it would go out for the next one.
       if (account.getEpoch() !== epoch) return false;
     }

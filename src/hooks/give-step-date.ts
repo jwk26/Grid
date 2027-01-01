@@ -1,8 +1,16 @@
+import { toastCopy } from "@/lib/copy/feedback";
+import { WriteOfflineError, WriteOutcomeUnknownError } from "@/lib/db/write-errors";
+import { isReportedFailure } from "@/lib/db/write-failure";
+import { showToast } from "@/lib/feedback/toast";
 import type { useChunkActions } from "@/hooks/use-chunk-actions";
 import { addDueByStep, duesByStep } from "@/hooks/waiting-due";
 import type { Language } from "@/lib/locale/language";
 import { stepQueue, type StepChoice, type StepDate } from "@/lib/step-queue";
 import { sameDue, type Due } from "@/lib/utils/deadline-question";
+
+/** Told already, or kept, or not known: a caller adds nothing. */
+export const isSilent = (error: unknown): boolean =>
+  error instanceof WriteOfflineError || isReportedFailure(error) || (error instanceof WriteOutcomeUnknownError && error.kept !== false);
 
 type Actions = Pick<ReturnType<typeof useChunkActions>, "updateChunk" | "readChunks" | "readParents">;
 
@@ -35,6 +43,22 @@ export function giveStepDate(
       } finally {
         onAnswered?.();
       }
+    },
+  });
+}
+
+/** Clears a step's date: what waits for the step is taken back with it, and a later answer to what was sent says nothing. */
+export function clearStepDate({ id, parentId, title }: { id: string; parentId: string; title: string }, rest: { language: Language; actions: Actions }): void {
+  const queue = stepQueue(parentId);
+  const mark = queue.choose(id);
+  giveStepDate(mark, {
+    ...rest,
+    bitId: parentId,
+    due: { deadline: null, deadlineAllDay: false },
+    takesPlace: false,
+    agreed: null,
+    onEnd: (error) => {
+      if (error !== null && !isSilent(error) && queue.isNewest(mark)) showToast(toastCopy.rolledBackDeadline, title);
     },
   });
 }

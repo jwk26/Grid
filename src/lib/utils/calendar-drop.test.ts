@@ -114,8 +114,8 @@ describe("the question about the parent", () => {
     expect(short(onDay(REVIEW, 12, account({ site: allDay(12), copy: allDay(11) })))).toMatchObject({ asks: "copy" });
   });
   it("gives no date to a step that is later than its project too", () => {
-    expect(onDay(REVIEW, 13, account({ site: allDay(12), copy: allDay(11) }))).toEqual({ kind: "refused", title: "review" });
-    expect(onDay(REVIEW, 12, account({ site: timed(12, 15), copy: allDay(11) }))).toEqual({ kind: "refused", title: "review" });
+    expect(onDay(REVIEW, 13, account({ site: allDay(12), copy: allDay(11) }))).toMatchObject({ kind: "refused", title: "review" });
+    expect(onDay(REVIEW, 12, account({ site: timed(12, 15), copy: allDay(11) }))).toMatchObject({ kind: "refused", title: "review" });
   });
   it("lets a step pass its project's deadline while its task has none, or is that late itself", () => {
     expect(short(onDay(REVIEW, 13, account({ site: allDay(12) })))).toMatchObject({ asks: null });
@@ -188,19 +188,19 @@ describe("with a date on screen that is not stored yet", () => {
     const rows = account({ [key]: allDay(10) });
     // The day it shows, and the one it has stored.
     expect(drop(item, day(12), rows, allDay(12))).toEqual({ kind: "own-day" });
-    expect(drop(item, day(10), rows, allDay(12))).toEqual({ kind: "back" });
+    expect(drop(item, day(10), rows, allDay(12))).toMatchObject({ kind: "back" });
     // The time that shows is kept, so the stored day alone is not what is stored.
     expect(drop(item, day(10), rows, timed(12, 15))).toMatchObject({ kind: "day", due: timed(10, 15) });
     expect(drop(item, day(13), rows, timed(12, 15))).toMatchObject({ kind: "day", due: timed(13, 15) });
     // A first date that waits is taken back on the left list, and a clear that waits by the stored day.
-    expect(drop(item, LIST, account({}), allDay(12))).toEqual({ kind: "back" });
+    expect(drop(item, LIST, account({}), allDay(12))).toMatchObject({ kind: "back" });
     expect(drop(item, LIST, rows, allDay(12))).toEqual({ kind: "clear" });
-    expect(drop(item, day(10), rows, NONE)).toEqual({ kind: "back" });
+    expect(drop(item, day(10), rows, NONE)).toMatchObject({ kind: "back" });
     expect(drop(item, LIST, rows, NONE)).toEqual({ kind: "none" });
   });
   it("takes a stored date back also when it is later than every parent's", () => {
     const rows = account({ site: allDay(5), copy: allDay(6), review: allDay(10) });
-    expect(drop(REVIEW, day(10), rows, allDay(4))).toEqual({ kind: "back" });
+    expect(drop(REVIEW, day(10), rows, allDay(4))).toMatchObject({ kind: "back" });
   });
   it("lists what is inside by the stored date, which is what moves", () => {
     const rows = account({ copy: allDay(10), review: allDay(18) });

@@ -59,6 +59,8 @@ export class StepQueue {
   /** One date for each step, not sent yet. */
   private readonly waiting = new Map<string, Waiting>();
   private readonly newest = new Map<string, number>();
+  /** Sent, without an answer. */
+  private readonly sent = new Map<string, number>();
   /** What each step shows from its choice to the answer. */
   private shown: ReadonlyMap<string, Due> = new Map();
   private readonly listeners = new Set<() => void>();
@@ -147,6 +149,9 @@ export class StepQueue {
     else this.newest.set(stepId, before);
     this.show(stepId, null);
   }
+
+  /** A date of it was sent, and what became of it is not known yet. */
+  isOnItsWay = (stepId: string): boolean => this.sent.has(stepId);
 
   /** No newer date was given for its step. */
   isNewest = ({ stepId, at }: StepChoice): boolean => (this.newest.get(stepId) ?? at) <= at;
@@ -295,7 +300,8 @@ export class StepQueue {
 
       const over = ready.find(({ mark, due }) => {
         const step = steps.find(({ id }) => id === mark.stepId);
-        return step === undefined || sameDue(due, { deadline: step.time, deadlineAllDay: step.timeAllDay });
+        // What an earlier one of it comes to is not known yet: what the step shows says nothing.
+        return step === undefined || (!this.isOnItsWay(mark.stepId) && sameDue(due, { deadline: step.time, deadlineAllDay: step.timeAllDay }));
       });
       // Its step or its task is gone, or has the date already: nothing to send, and nothing to say.
       if (over !== undefined) {
@@ -336,10 +342,12 @@ export class StepQueue {
   private send(date: Waiting, place?: ChunkPlaceByDate): void {
     const { stepId } = date.mark;
     this.waiting.delete(stepId);
+    this.sent.set(stepId, date.mark.at);
     const sent = date.write(place);
     this.unsettled.add(sent);
     const end = (error: unknown) => {
       this.unsettled.delete(sent);
+      if (this.sent.get(stepId) === date.mark.at) this.sent.delete(stepId);
       this.noteOutcome(error);
       // A date with its place is sent only from rows that are right.
       if (error === null && place !== undefined) this.isBehind = false;

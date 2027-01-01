@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback } from "react";
+import { clearStepDate } from "@/hooks/give-step-date";
+import { useChunkActions } from "@/hooks/use-chunk-actions";
 import { takeNewDue } from "@/hooks/waiting-due";
 import { getDataStore } from "@/lib/db/datastore";
 import { dropReportedFailure } from "@/lib/db/write-failure";
-import { stepQueue } from "@/lib/step-queue";
+import { useLocaleStore } from "@/stores/locale-store";
 
 const NO_DUE = { deadline: null, deadlineAllDay: false };
 
@@ -22,11 +24,12 @@ export function useCalendarActions() {
     await dataStore.updateBit(id, NO_DUE).catch(dropReportedFailure);
   }, []);
 
-  const unscheduleChunk = useCallback(async ({ id, parentId }: { id: string; parentId: string }) => {
-    stepQueue(parentId).takeBack(id);
-    const dataStore = await getDataStore();
-    await dataStore.updateChunk(id, { time: null }).catch(dropReportedFailure);
-  }, []);
+  const { updateChunk, readChunks, readParents } = useChunkActions();
+  const unscheduleChunk = useCallback(
+    (step: { id: string; parentId: string; title: string }) =>
+      clearStepDate(step, { language: useLocaleStore.getState().language, actions: { updateChunk, readChunks, readParents } }),
+    [updateChunk, readChunks, readParents],
+  );
 
   return { unscheduleNode, unscheduleBit, unscheduleChunk };
 }

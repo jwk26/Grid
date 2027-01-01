@@ -65,6 +65,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// Each test loads the whole page anew: 1 second alone, over the usual 5 beside other heavy work (Task 364).
+vi.setConfig({ testTimeout: 20_000 });
+
 describe("the Calendar as a page", () => {
   it("opens the week from Sunday with its day, its pools and no idea", async () => {
     await open("week");

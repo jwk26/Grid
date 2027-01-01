@@ -524,6 +524,46 @@ describe("a yes about the project's deadline", () => {
     expect([server.requests.length, showToast.mock.calls.length]).toEqual([0, 0]);
   });
 
+  it("shows no more, once it is answered, after a drop on the Calendar that came while it was on its way", async () => {
+    const view = await askFirst({ task: due(0), project: due(0) });
+    const shown = dateButton().textContent;
+    const read = holdRead();
+    await yes();
+    await leave(view);
+    await read();
+    await wait(20);
+    expect(server.requests).toHaveLength(1);
+    takeNewDue(TASK, { deadline: at(5), deadlineAllDay: true });
+    await act(async () => server.requests[0].answer());
+    await elsewhere("bits", TASK, { deadline: at(5) });
+    params.current = new URLSearchParams({ bit: TASK });
+    view.rerender(<BitDetailPopup />);
+    await wait();
+    expect(dateButton().textContent).not.toBe(shown);
+  });
+
+  it.each(["the account is read", "the save is on its way"])("shows a drop on the Calendar in the window opened again while %s", async (when) => {
+    const view = await askFirst({ task: due(0), project: due(0) });
+    const shown = dateButton().textContent;
+    const read = holdRead();
+    await yes();
+    await leave(view);
+    if (when !== "the account is read") await read();
+    await wait(20);
+    takeNewDue(TASK, { deadline: at(5), deadlineAllDay: true });
+    await act(async () => void server.store.updateBit(TASK, { deadline: at(5), deadlineAllDay: true }, { extendParent: true }));
+    params.current = new URLSearchParams({ bit: TASK });
+    view.rerender(<BitDetailPopup />);
+    await wait();
+    expect(dateButton().textContent === shown).toBe(false);
+    await leave(view);
+    if (when === "the account is read") await read();
+    for (let turn = 0; turn < server.requests.length; turn += 1) {
+      await act(async () => server.requests[turn].answer());
+      await wait(20);
+    }
+  });
+
   it("ends what a drop on the Calendar still shows", async () => {
     await show({ task: due(0), project: due(3) });
     showTask(TASK, { deadline: at(2), deadlineAllDay: true });

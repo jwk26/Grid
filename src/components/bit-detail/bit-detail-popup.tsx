@@ -155,6 +155,8 @@ export function BitDetailPopup() {
       return next;
     });
   }, []);
+  /** Ends what that very date shows, not a newer one. */
+  const unshowDue = (id: string, due: Due) => setShownDues((now) => (now.get(id) === due ? new Map([...now].filter(([one]) => one !== id)) : now));
   const shownDue = bitId === null ? undefined : shownDues.get(bitId);
   if (bit && shownDue !== undefined && sameDue(shownDue, bit)) showDue(bit.id, null);
   const endWaiting = useCallback(
@@ -185,6 +187,8 @@ export function BitDetailPopup() {
   const [filledFor, setFilledFor] = useState<string | null>(null);
   if (bitId !== filledFor) {
     setFilledFor(bitId);
+    // A drop or the × on the Calendar took its place since the window was open.
+    if (bitId !== null && shownDue !== undefined && waitingDues.get(bitId)?.due !== shownDue && newestDues.get(bitId) !== shownDue) showDue(bitId, null);
     // A window that went away with one of these open does not hand it on to the next one.
     question.close();
     setPullAsked(null);
@@ -388,7 +392,7 @@ export function BitDetailPopup() {
       const again = await readTaskAgain(id).catch((error: Error) => ({ error }));
       // Chosen anew meanwhile, here or by a drop on the Calendar, of which the window does not know.
       if (waitingDues.get(id) !== mine) {
-        setShownDues((now) => (now.get(id) === due ? new Map([...now].filter(([one]) => one !== id)) : now));
+        unshowDue(id, due);
         return settle(false);
       }
       const sendNothing = (error: Error, isReplaced = false) => {
@@ -420,7 +424,7 @@ export function BitDetailPopup() {
     );
     settle(true);
     const error: unknown = await sending;
-    if (newestDues.get(id) === due && !waitingDues.has(id)) showDue(id, null);
+    unshowDue(id, due);
     if (error === null) return;
     // Whether a newer one takes its place is known once that one has been sent, or not; it may have asked by then.
     const isLate = waitingDues.has(id);

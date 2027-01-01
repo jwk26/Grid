@@ -3,7 +3,7 @@
 import type { DragEndEvent, DragOverEvent } from "@dnd-kit/core";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { PullRequest } from "@/components/shared/pull-window";
-import { giveStepDate, isAgreedDue } from "@/hooks/give-step-date";
+import { clearStepDate, giveStepDate, isAgreedDue, isSilent } from "@/hooks/give-step-date";
 import { readAccountAgain, whyOffline } from "@/hooks/read-account-again";
 import { useBitDetailActions } from "@/hooks/use-bit-detail-actions";
 import { useCalendarData } from "@/hooks/use-calendar-data";
@@ -17,8 +17,8 @@ import { isCalendarDropData, isDraggedFromDay } from "@/lib/calendar-dnd";
 import { focusCalendarItem, type CalendarPlace } from "@/lib/calendar-focus";
 import { stepPastProjectRow, toastCopy } from "@/lib/copy/feedback";
 import { getDataStore } from "@/lib/db/datastore";
-import { DeadlineConflictError, WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
-import { dropReportedFailure, isReportedFailure } from "@/lib/db/write-failure";
+import { DeadlineConflictError, WriteRejectedError } from "@/lib/db/write-errors";
+import { dropReportedFailure } from "@/lib/db/write-failure";
 import { isDialogLayerOpen, isDragActive, isQuestionOpen } from "@/lib/dialog-layer";
 import { tellDeadlineFailure } from "@/lib/feedback/deadline-failure";
 import { showToast, showToastIn } from "@/lib/feedback/toast";
@@ -59,8 +59,6 @@ function judge(choice: Choice, rows: CalendarRows): Judgement {
 }
 const isAgreed = (agreed: Agreed | null, parent: Agreed): boolean => agreed !== null && agreed.id === parent.id && isAgreedDue(parent.id, agreed, parent);
 
-/** Told already, or kept, or not known. */
-const isSilent = (error: unknown) => error instanceof WriteOfflineError || isReportedFailure(error) || (error instanceof WriteOutcomeUnknownError && error.kept !== false);
 const isPastParent = (error: unknown) =>
   error instanceof DeadlineConflictError || (error instanceof WriteRejectedError && error.rejection.code === "deadline_exceeds_parent");
 
@@ -116,7 +114,7 @@ export function useCalendarDrop() {
   const isAskingNow = useRef(false);
   useEffect(() => {
     isAskingNow.current = isAsking;
-  }, [isAsking]);
+  });
   /** The item that was asked about last, for the focus. */
   const askedAbout = useRef<CalendarPlace | null>(null);
 
@@ -259,7 +257,8 @@ export function useCalendarDrop() {
     tell(error, project !== null, pull !== null);
   }
 
-  function saveStep(choice: Choice, { taskId, mark }: NonNullable<Choice["step"]>, agreed: Agreed | null) {
+  /** `agreed` reads the account again first. `isTaskWaiting`: judged once the task's own date has gone. */
+  function saveStep(choice: Choice, { taskId, mark }: NonNullable<Choice["step"]>, agreed: Agreed | null, isTaskWaiting = false) {
     const { title, due } = choice;
     const tell = async (error: unknown) => {
       if (error === null || isSilent(error)) return;
@@ -271,18 +270,21 @@ export function useCalendarDrop() {
       }
       showToast(toastCopy.rolledBackDeadline, title);
     };
-    /** After the yes: the account as it is now. It never throws. */
-    const check = async (agreedTo: Agreed): Promise<(() => void) | null> => {
+    /** It never throws. */
+    const check = async (): Promise<(() => void) | null> => {
       try {
-        const language = languageNow();
-        const unread = whyOffline(language) ?? (await readAccountAgain(language));
-        if (unread !== null) return () => void tell(unread);
+        if (isTaskWaiting) await afterWaitingDue(taskId);
+        else {
+          const language = languageNow();
+          const unread = whyOffline(language) ?? (await readAccountAgain(language));
+          if (unread !== null) return () => void tell(unread);
+        }
         const parents = await readParents(taskId);
         // Gone: the queue ends it without a word.
         if (parents === null) return null;
         const judgement = judgeStep(due, parents);
         if (judgement === "refuse") return () => sayPastProject(title);
-        if (judgement === "fits" || isAgreed(agreedTo, parents.task)) return null;
+        if (judgement === "fits" || isAgreed(agreed, parents.task)) return null;
         return () => void askAgain(choice).then((isAsked) => !isAsked && showToast(toastCopy.rolledBackDeadline, title));
       } catch (error) {
         return () => void tell(error);
@@ -295,7 +297,7 @@ export function useCalendarDrop() {
       agreed,
       language: languageNow(),
       actions: { updateChunk, readChunks, readParents },
-      ...(agreed === null ? {} : { check: () => check(agreed) }),
+      ...(agreed === null && !isTaskWaiting ? {} : { check }),
       onEnd: (error) => void tell(error),
     });
   }
@@ -306,20 +308,7 @@ export function useCalendarDrop() {
       takeNewDue(id, none);
       return type === "node" ? updateNode(id, none) : updateBit(id, none);
     }
-    if (taskId === null) return;
-    const queue = stepQueue(taskId);
-    const mark = queue.choose(id);
-    giveStepDate(mark, {
-      bitId: taskId,
-      due: none,
-      takesPlace: false,
-      agreed: null,
-      language: languageNow(),
-      actions: { updateChunk, readChunks, readParents },
-      onEnd: (error) => {
-        if (error !== null && !isSilent(error) && queue.isNewest(mark)) showToast(toastCopy.rolledBackDeadline, title);
-      },
-    });
+    if (taskId !== null) clearStepDate({ id, parentId: taskId, title }, { language: languageNow(), actions: { updateChunk, readChunks, readParents } });
   }
 
   const handleDragOver = ({ over }: DragOverEvent) => setOverTargetId(over?.id ? String(over.id) : null);
@@ -334,14 +323,8 @@ export function useCalendarDrop() {
     if (!id || !type || !isCalendarDropData(dropData)) return;
     const dropped: CalendarDropItem = { id, type };
 
-    let rows = await readRows();
+    const rows = await readRows();
     const taskId = type === "chunk" ? (itemOf(dropped, rows)?.parentId ?? null) : null;
-    // A step is judged by its task's deadline, which is still on its way.
-    const isLate = taskId !== null && waitingDues.has(taskId);
-    if (isLate) {
-      await afterWaitingDue(taskId);
-      rows = await readRows();
-    }
     const answer = calendarDrop(
       dropped,
       dropData.kind === "calendar-date" ? { kind: "day", day: dropData.timestamp } : { kind: "list", isFromDay: isDraggedFromDay(active.id) },
@@ -349,6 +332,18 @@ export function useCalendarDrop() {
       new Map([...getShownTasks(), ...getShownSteps()]),
     );
     const title = itemOf(dropped, rows)?.title ?? "";
+    const choiceOf = (due: SetDue): Choice => ({
+      ...dropped,
+      title,
+      due,
+      place: { dragId: String(active.id), id, day: due.deadline },
+      step: taskId === null ? null : { taskId, mark: stepQueue(taskId).choose(id) },
+    });
+    // Its task's deadline is still on its way: the step stands on its day, and is judged by what the task has then.
+    if (taskId !== null && waitingDues.has(taskId) && (answer.kind === "day" || answer.kind === "refused")) {
+      const choice = choiceOf(answer.due);
+      return saveStep(choice, choice.step!, null, true);
+    }
     switch (answer.kind) {
       case "none":
       case "own-day":
@@ -356,23 +351,18 @@ export function useCalendarDrop() {
       case "refused":
         return sayPastProject(answer.title);
       case "back":
-        if (taskId !== null) stepQueue(taskId).takeBack(id);
-        else dropWaitingDue(id);
-        return;
+        if (taskId === null) return dropWaitingDue(id);
+        if (!stepQueue(taskId).isOnItsWay(id)) return stepQueue(taskId).takeBack(id);
+        // The other date was sent already, and may hold: nothing is left to take back.
+        return answer.due === null ? clear(dropped, title, taskId) : save(choiceOf(answer.due), null);
       case "clear":
         return clear(dropped, title, taskId);
       case "day": {
-        const choice: Choice = {
-          ...dropped,
-          title,
-          due: answer.due,
-          place: { dragId: String(active.id), id, day: answer.due.deadline },
-          step: taskId === null ? null : { taskId, mark: stepQueue(taskId).choose(id) },
-        };
+        const choice = choiceOf(answer.due);
         const isAsked = answer.earlierParent !== null || answer.pull.length > 0;
-        if (isAsked && isLate && !canAskLate(taskId)) return showToast(toastCopy.rolledBackDeadline, title);
+        if (isAsked && !isHere.current) return;
         // The second press of a double click was meant for the drop, not for the question that comes under it.
-        if (isAsked && !isLate && letGoAt !== null) swallowSecondPress(letGoAt);
+        if (isAsked && letGoAt !== null) swallowSecondPress(letGoAt);
         if (answer.earlierParent !== null) ask(choice, rows);
         else askInside(choice, null, rows);
       }

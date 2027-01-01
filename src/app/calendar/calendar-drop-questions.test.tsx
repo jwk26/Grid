@@ -300,6 +300,11 @@ describe("what is later inside", () => {
   });
 });
 
+const clearStep2 = async () => {
+  fireEvent.click(screen.getAllByRole("button", { name: "Unschedule Second" })[0]);
+  await settle();
+};
+
 describe("a step", () => {
   it("dropped past its task's deadline asks in its own words, and yes takes its place in the same call", async () => {
     await drop(STEP, 25);
@@ -353,6 +358,42 @@ describe("a step", () => {
     expect([sent().length, toldStep(), stored().step]).toEqual([2, [], day(19)]);
   });
 
+  it.each([["its ×", clearStep2], ["the left list", () => drop(STEP2, null)]] as const)("cleared by %s while the answer to its first date is lost: the clear goes, and it has none", async (_, clearIt) => {
+    await drop(STEP2, 25);
+    await press(YES);
+    const read = holdReads();
+    server.requests[0].commit();
+    server.requests[0].lose();
+    await settle();
+    await clearIt();
+    await read();
+    await settle(2_000);
+    for (let at = 1; at < server.requests.length; at += 1) await answer(at);
+    expect([sent().length, server.rows.chunks.get(STEP2)!.time, dayShown(STEP2)]).toEqual([2, null, null]);
+  });
+
+  it("dropped while a promotion waits for its task's date goes before the promotion", async () => {
+    await drop(TASK, 29);
+    const read = holdReads();
+    await press(YES);
+    const promotion = promoteBit({ id: TASK, title: "Task" });
+    await settle();
+    await drop(STEP, 28);
+    await read();
+    for (let at = 0; at < 2; at += 1) await answer(at);
+    expect(server.requests.map(({ name }) => name)).toEqual(["update_bit", "update_chunk", "promote_bit_to_node"]);
+    server.requests[2].lose();
+    await settle(2_000);
+    await promotion;
+  });
+
+  it("gets its date back with a word when its clear is refused", async () => {
+    server.refusal.current = { status: "rejected", result: null, changes: {}, rejection: { code: "invalid_input" } } as never;
+    await drop(STEP, null);
+    await answer();
+    expect([toldStep(), stored().step]).toEqual([["Step"], day(20)]);
+  });
+
   it("loses its date through the queue, once", async () => {
     await drop(STEP, null);
     expect(sent()).toEqual([expect.objectContaining({ p_id: STEP, p_changes: { time: null, time_all_day: false } })]);
@@ -364,13 +405,44 @@ describe("a step", () => {
     const read = holdReads();
     await press(YES);
     await drop(STEP, 28);
-    expect([sent(), question(), toasts.showToastIn.mock.calls]).toEqual([[], null, []]);
+    expect([sent(), question(), toasts.showToastIn.mock.calls, dayShown(STEP)]).toEqual([[], null, [], "28"]);
     await read();
     expect([question(), toasts.showToastIn.mock.calls]).toEqual([null, []]);
     await answer(0);
     await settle();
     await answer();
     expect(stored()).toMatchObject({ task: day(29), step: day(28) });
+  });
+
+  const clearStep = async () => {
+    fireEvent.click(screen.getAllByRole("button", { name: "Unschedule Step" })[0]);
+    await settle();
+  };
+  it.each([["cleared by its ×", clearStep, null], ["dropped on another day", () => drop(STEP, 26), 26]] as const)("%s while it waits for its task's date: that alone is saved", async (_, act_, last) => {
+    await drop(TASK, 29);
+    const read = holdReads();
+    await press(YES);
+    await drop(STEP, 28);
+    await act_();
+    await read();
+    for (let at = 0; at < server.requests.length; at += 1) await answer(at);
+    expect([sent().length, stored()]).toEqual([2, { item: day(29), task: day(29), step: last === null ? null : day(last) }]);
+  });
+  it("cleared by its × while its date is on its way: it goes at once, and a refusal of the older date says nothing", async () => {
+    await drop(STEP, 21);
+    await drop(STEP, 24);
+    await press("취소");
+    await elsewhere("bits", TASK, due(20), false);
+    useCalendarStore.setState({ currentWeekStart: new Date(2027, 0, 17) });
+    await settle(300);
+    expect(dayShown(STEP)).toBe("21");
+    await clearStep();
+    expect(dayShown(STEP)).toBeNull();
+    server.refusal.current = { status: "rejected", result: null, changes: {}, rejection: { code: "deadline_exceeds_parent", table: "bits" } } as never;
+    await answer(0);
+    server.refusal.current = null;
+    await answer();
+    expect([question(), toasts.showToast.mock.calls.length, stored().step]).toEqual([null, 0, null]);
   });
 
   describe("whose task's date was not sent after all", () => {
@@ -470,7 +542,7 @@ describe("between a yes and its request", () => {
       fireEvent.click(screen.getAllByRole("button", { name: "Unschedule Step" })[0]);
       await settle();
     });
-    expect(sent()).toEqual([expect.objectContaining({ p_id: STEP, p_changes: { time: null } })]);
+    expect(sent()).toEqual([expect.objectContaining({ p_id: STEP, p_changes: { time: null, time_all_day: false } })]);
     await answer();
     expect([sent().length, stored().step, stored().task]).toEqual([1, null, day(22)]);
   });
