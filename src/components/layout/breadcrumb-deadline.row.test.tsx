@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { addDays, startOfToday } from "date-fns";
+import { addDays, startOfDay } from "date-fns";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ITEM, setup, STEP, SUB, TASK } from "@/lib/db/pull-server-test-utils";
 import { openLauncher } from "@/lib/launcher-open";
@@ -36,7 +36,9 @@ vi.mock("@/lib/db/datastore", () => ({
 }));
 const { BreadcrumbDeadline } = await import("./breadcrumb-deadline");
 
-const at = (days: number, hour?: number, minute = 0) => addDays(startOfToday(), days).setHours(hour ?? 0, minute);
+// A Monday, whatever day the suite runs: on a Saturday the list has no 일주일 뒤 (SPEC, The date button).
+const NOW = new Date(2027, 0, 4, 10);
+const at = (days: number, hour?: number, minute = 0) => addDays(startOfDay(NOW), days).setHours(hour ?? 0, minute);
 const wait = (ms = 0) => act(() => new Promise<void>((done) => setTimeout(done, ms)));
 const onHeld = vi.fn();
 const page = () => (
@@ -98,6 +100,7 @@ const answerAll = async () => {
 };
 
 beforeEach(() => {
+  vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   params.current = new URLSearchParams();
 });
@@ -108,6 +111,7 @@ afterEach(async () => {
   vi.clearAllMocks();
   useQuickCaptureStore.setState({ activeOverlay: null, createDialog: null });
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("a date chosen beside the path", () => {

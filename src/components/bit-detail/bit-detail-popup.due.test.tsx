@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { addDays, startOfToday } from "date-fns";
+import { addDays, startOfDay } from "date-fns";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { baseEntities } from "@/lib/db/boundary-cases";
 import { WriteRejectedError } from "@/lib/db/write-errors";
@@ -19,7 +19,9 @@ vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect()
 
 const { BitDetailPopup } = await import("./bit-detail-popup");
 
-const at = (day: number, hours = 0, minutes = 0) => addDays(startOfToday(), day).setHours(hours, minutes, 0, 0);
+// A Monday, whatever day the suite runs: on a Saturday the list has no 일주일 뒤 (SPEC, The date button).
+const NOW = new Date(2027, 0, 4, 10);
+const at = (day: number, hours = 0, minutes = 0) => addDays(startOfDay(NOW), day).setHours(hours, minutes, 0, 0);
 const bitWith = (over: Partial<Bit> = {}) =>
   ({ ...baseEntities.bit, id: "b1", title: "Task", status: "active", deadline: at(3), deadlineAllDay: true, deletedAt: null, archivedAt: null, ...over }) as Bit;
 const parentWith = (over: Partial<Node> = {}) => ({ ...baseEntities.node, id: "n1", level: 0, systemRole: null, deadline: null, ...over }) as Node;
@@ -32,10 +34,14 @@ const type = (label: "시" | "분", value: string) => fireEvent.change(screen.ge
 const closeTime = () => act(async () => void fireEvent.keyDown(screen.getByRole("textbox", { name: "시" }), { key: "Enter" }));
 const saved = () => updateBitMock.mock.calls.map((call) => (call as unknown[])[1]);
 
-beforeEach(() => shows(bitWith()));
+beforeEach(() => {
+  vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+  shows(bitWith());
+});
 afterEach(() => {
   cleanup();
   updateBitMock.mockReset().mockResolvedValue(undefined);
+  vi.useRealTimers();
 });
 
 describe("the task window's date row", () => {

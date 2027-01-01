@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { addDays, startOfToday } from "date-fns";
+import { addDays, startOfDay } from "date-fns";
 import { useEffect, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { RedrawnScreen } from "@/components/layout/redrawn-screen";
@@ -44,7 +44,9 @@ vi.mock("@/lib/feedback/toast", () => toasts);
 vi.mock("@/lib/launcher-open", async (original) => ({ ...(await original<object>()), dropUnseenAnswers: () => {} }));
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 
-const at = (day: number, hours = 0) => addDays(startOfToday(), day).setHours(hours, 0, 0, 0);
+// A Monday, whatever day the suite runs: on a Saturday the list has no 일주일 뒤 (SPEC, The date button).
+const NOW = new Date(2027, 0, 4, 10);
+const at = (day: number, hours = 0) => addDays(startOfDay(NOW), day).setHours(hours, 0, 0, 0);
 const step = (id: string, day: number | null, over: Partial<Chunk> = {}): Chunk => ({
   ...baseEntities.chunk,
   id,
@@ -88,6 +90,7 @@ function Window() {
 }
 
 beforeEach(() => {
+  vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
   vi.clearAllMocks();
   actions.readChunks.mockImplementation(async () => account().steps);
   actions.readParents.mockImplementation(async () => ({ task: account().task, project: account().project }));
@@ -98,7 +101,10 @@ beforeEach(() => {
   actions.reorderChunks.mockReset().mockImplementation(async (_bit: string, ids: string[]) => change({ steps: account().steps.map((one) => ({ ...one, order: ids.indexOf(one.id) })) }));
   actions.deleteChunk.mockReset().mockResolvedValue(undefined);
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name, hidden: true });
 const press = (name: string | RegExp) => act(async () => void fireEvent.click(button(name)));
