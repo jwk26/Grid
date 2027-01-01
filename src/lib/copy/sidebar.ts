@@ -69,7 +69,7 @@ export const SIDEBAR_COPY = defineCopy<SidebarCopy>({
   chooserTitle: { ko: "즐겨찾기에 추가할 프로젝트", en: "Project to add to favorites" },
   noneToChoose: { ko: "모든 프로젝트가 즐겨찾기에 있어요", en: "All projects are in your favorites" },
   releaseToRemove: { ko: "놓으면 제거", en: "Release to remove" },
-  favoritesMore: { ko: "즐겨찾기 {n}개 더 보기", en: "More favorites, {n}" },
+  favoritesMore: { ko: "즐겨찾기 더 보기", en: "More favorites" },
   trash: { ko: "휴지통", en: "Trash" },
   theme: { ko: "테마", en: "Appearance" },
   themeInUse: { ko: "사용 중", en: "In use" },

@@ -1851,6 +1851,13 @@ preparation, and its `/craft-docs`):**
   for all three (its red does not say "backup"), two badges.
 - **Today's account window is put in order** (user, 2026-12-31): name and `×` on top, Backup as a row with its state, the two account actions
   below. The board's new window stays with the account phase (11).
+- **After the look on production** (user, 2027-01-01):
+  - **The account's windows go back one step at a time.** `Esc`, `Close` and `Cancel` go from a restore's confirmation to the list, to the backup, to the account; from
+    the deletion's confirmation to the account; only then does the window close. The `×` of the account and a change of the page close at once. It holds for the
+    account phase's window too, whose steps are the same. It replaces "Esc as in main" (mockup DECISION, bundle 10) for the steps.
+    A restore's confirmation starts on `Cancel`, as the deletion's does (user, 2027-01-01): going back gives the focus to the row, and quick presses of `Enter` would restore otherwise.
+  - **The drawer's balloon** says 즐겨찾기 더 보기, without the number, in its name too.
+  - **The dotted slots stay as they are:** two at most while there is room (four Favorites: one). Not chosen: one fewer with each Favorite from the first on.
 - **Left out:** 도움말 (map 12), the new account window and the language switch (11), finished
   ideas left out of the badge (10), the light and dark choice (after the link).
 
