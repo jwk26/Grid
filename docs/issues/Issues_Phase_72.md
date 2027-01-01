@@ -33,6 +33,7 @@ Unattended run (user, 2027-01-01, 17:12, for 90 minutes): Task 337 through its F
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
+| 337 | `[proposal]` Sentences that name what was agreed but not written: the limit of the third number, the count after the merge, the row of the promotion map | SCHEMA Hook 10, the plan (Production close), PROMOTION_MAP §4 | revert the commit of the checkpoint for these three files |
 
 Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `pnpm test` 5801 passed (297 files); `pnpm lint` 0 errors, 3 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1713 passed (59 files; under the hold file, let go after it).
 
@@ -137,9 +138,9 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 ## Task 337 — No task and no idea stays archived on its own
 
 ### Current state
-- Status: In Progress
-- Next: the Finish review
-- Open: MI-2, MI-3
+- Status: Implemented, awaiting acceptance
+- Next: `/advise 337`, then Task 337 acceptance with the questions of the Checkpoint
+- Open: MI-2 and MI-3 (fixed, to be closed), mi-3
 
 ### Log
 - Work plan:
@@ -175,3 +176,17 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - Stage 2: on a database of the old schema (`20261060000000`) the old functions made a task with a step and an idea with rows archived by themselves, one such task in Trash, 이사 archived with its tasks, and one of these moved out of it, which the old `update_bit()` allowed (MI-2 seen). The count before: 2 tasks, 1 idea, 1 step, 3 rows, 1 to correct, and 2, 1 and 1 for the three numbers that stop the close. After `supabase migration up` every number is 0 and all other rows are equal. Today's Archive went from 8 items to 5, 이사 with its tasks; the task in Trash came back into its project on screen; no console error.
 - Not done on screen: the restore of the old backup into that account. A safety check of the session refused the command, which replaces the account's rows, while nobody was there to approve it, so it was not sent again. `restore-account` and `restore-function` hold the case.
 - `restore_account()` at account size (500 projects, 2,500 tasks; old and new in turn, four times each): about 0.74 seconds before and after without such items, 0.75 before and 0.78 after with a quarter of the tasks archived on their own.
+- mi-3 [Open]: a task archived by itself at most 5 seconds before its project, with the project above archived within 5 seconds after that, stays after the cleanup, and a restore of the topmost leaves it archived in a live project (low, needs old data or an old tab, older than this task) — cause: Hook 10 leaves what is within 5 seconds of its project, and a restore measures from the topmost — proposed: deferred; the close could count the tasks that are 1 to 5,000 ms from their project, 0 meaning that there is none.
+- Review (`expert`, Finish): no Fix now, seven notes, none run on a database by it. Written down, as `[proposal]`: the limit of the third number, the count after the merge, PROMOTION_MAP. For the user, since they touch what is deleted or what stops the close: the questions of the Checkpoint.
+
+### Checkpoint
+- Changed: migration `20261061000000_lone_archives.sql` (`internal.settle_lone_archives()` and its run for every account, `restore_account()`, `update_bit()`); `lone-archives-count.sql`; the local test data of `supabase/seed.sql`; a new database suite, the made-up trees, the restore suites; SCHEMA Hooks 8 and 10 and Account backup, the plan, PLANNING_STANDARD §5.2, DECISION, PROMOTION_MAP.
+- Verified: `git diff --check`, `pnpm test` 5,825, `pnpm test:db` 1,946 after a reset, lint 0 errors (3 warnings, as before), typecheck, build, `check:edge`. 21 defects put in: 20 caught, one changes no result. The migration alone on a database of the old schema, with the count before and 0 after, all other rows equal, and today's Archive and Trash in the browser.
+- Please check: nothing on screen needs the user's eye. To decide: `/advise 337`, then acceptance, that MI-2 and MI-3 are closed, that mi-3 is deferred, and two questions:
+  1. A backup made before Phase 73 that holds an idea archived since 2026-12-30: its restore deletes the idea without a word, as decided on 2026-12-29. Is that meant? Recommended: yes, as an accepted limit until Phase 73 takes the [Archive] away, since the new screen has no place for it.
+  2. One more number at the close, how many accounts that are no guests are affected, so that it shows whether anyone but the user is hit? Recommended: yes, written down only.
+- Decided without asking: the fixture's "Archived last week" stands in an archived project now — undo: the lines in `supabase/seed.sql`; the three sentences in the list at the top.
+- Unresolved, low: mi-3; the words of the edit window on a refused move ("can wait", by the reviewer); an idea archived in the seconds between the count and the push is deleted unasked.
+- Not checked: the restore of an old backup on screen; production, "its rows, its role rights, or how `db push` behaves there"; times of `update_bit()` and of the run over all accounts.
+- Lesson: a rule "X happens only through A or B" was read off the functions that set the time, and a move that keeps it was missed → when rows are deleted by a mark, look for everything that moves a marked row too.
+- Review: 1 a move leaves a task archived on its own (MI-2, medium, fix now) → fixed (`176f398e`); 2 tasks moved before 2026-12-23 are not seen (MI-3, medium, fix now) → fixed (`176f398e`) by the user's decision; 3 a restore deletes without asking (low to medium, note) → open, asked; 4 accounts affected (low, note) → open, asked; 5 mi-3 (low, note) → open; 6 three sentences (low, note) → fixed with this commit.
