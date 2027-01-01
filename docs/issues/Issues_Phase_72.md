@@ -281,3 +281,36 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - Not checked: the Finish reviewer saw nothing on screen or in the database, since another phase held it ("the acceptance in the browser rests on the ledger"); "the test data has not met a real Phase 73 or 74 scene yet".
 - Lesson: a test that failed in a full run was put down to load since it passed alone once → run it with a longer limit and on `main` before naming the cause.
 - Review: 1 `pnpm test` is not green (low, note) → fixed (mi-6); 2 one more sentence on the Favorites' turn and the file table in SPEC (low, note) → fixed with this commit; 3 misspelled keys (low, note) → deferred (mi-7).
+
+## Task 340 — The three placement functions check what they locked
+
+### Current state
+- Status: In Progress
+- Next: stage 0, `main` into this branch
+- Open: none
+
+### Log
+- Work plan:
+  - **Stage 0, `main` into this branch** (`User looks at or decides: none`). `main` has the second local database since #121. `pnpm install`, a reset, the gate, its own commit. This phase stays on the first database; Phase 75 already uses the second.
+  - **Stage 1, the functions** (`User looks at or decides: none`). Migration `20261062000000_settle_placements.sql`, bodies from `pg_get_functiondef()` after a reset; no signature, owner or grant changes.
+    - `place_direct_breakdown()`, `place_staged_candidate()`: one block for each try, in today's order: the Inbox and the target read, the target's Grid, both Nodes by id, the Scratch.
+    - The set: the Inbox, and the target unless it is a system Node. Settled when each that is there now, read again, was returned by the lock statement. A target or idea that is gone, or an idea outside the Inbox, is answered as today, without another try.
+    - `internal.undo_placement()`: the same for the Inbox, the project and a result Node, then for the Scratch and a result task. A result that is gone is settled. No Grid, as today.
+    - Otherwise the block is rolled back by `GDSET`; after three tries `40001`. What follows the locks stays word for word.
+    - One answer changes: a target whose create commits while the call waits is `applied`, today `invalid_target`.
+  - **Tests first, seen failing on the old functions where they differ,** in `lock-settling.db.test.ts`, for each of the three:
+    - Nothing changes: the same answer, and it holds its rows and no others.
+    - A restore replaces the rows while the call waits: it holds the new ones. The file brings back a target or an idea deleted meanwhile, or lacks it. A restore raises every `version`: an Undo then never deletes, and a placement is a `conflict` unless it sends the restored version, as the tests of `applied` and of mi-2 do.
+    - The Inbox changes once: settled; three times: `40001`, nothing written. By hand, each next Inbox held in advance (`for key share`), with the lowest id. Who waits for what the first try held gets it.
+    - By hand, the Inbox unchanged: the target, or the Undo's result, appears while the call waits. The Archive as target: `invalid_target`.
+    - The two effects of mi-2, for the placements. The call is stopped just before its insert by another account's uncommitted row with the same result id: then an Undo into the same project (`40P01` today, in either call), or a trash of the project (today it does not wait: a live task).
+    - Trash, move and archive of the target, in both orders.
+    - After a settled placement its retry and its reconcile function say `already_applied`.
+  - **One try:** the placement suites, unchanged, stay green with the limit set to 1.
+  - **Mutations,** each caught: every part of the settled test, the Inbox read once, the count of tries, the roll-back of a try.
+  - **Stage 2, the rest** (`User looks at or decides: none`). Old and new in turn on the limit-sized account; each public function through REST with the arguments of `main`; SCHEMA Locks in the present tense; Phase 71 mi-2 closes at the acceptance.
+  - **Verify:** hold file of the first database; `expert` (`high`) after stage 1 and at Finish; the full gate, `pnpm test:db` not beside `pnpm test`. No browser check: nothing on screen changes.
+  - Learnings: Supabase / Postgres, Testing (Vitest).
+- Review (`expert`, work plan): approve with changes; four medium findings and one low to medium, all taken above: the Archive as target would have ended in `40001`, a placement after a restore is a `conflict` by its version, trash and move are not tested for all three, a part of the settled test that no test would have caught, details of the mi-2 tests. Its notes are taken too; an Undo after a restore can also be `not_found` or `invalid_target`, and in the first case its reconcile function says `invalid_target` (older than this task). It ran a draft of `place_direct_breakdown()` alone; the other two were judged by reading. Its draft stood in the first database for some minutes and is dropped.
+- Decision: Task 340 is done, not left out, and may run beside a task of Phase 75 (user, 2027-01-01).
+- Decision: go-ahead on the work plan (user, 2027-01-01).
