@@ -2095,7 +2095,8 @@ its cue; forced-colours mode; reduced motion; Korean and English; the menus of c
 **Files and actions:**
 - **The chooser** on a dotted slot (`src/components/layout/favorites/`): the launcher's search field and `parent-list.tsx`, under 사이드바-32 and with 공통-11 in the
   field. `src/lib/utils/parent-list.ts` and `use-parent-list.ts` get a list that leaves some projects out: the Favorites here; `›` only on a project that holds one
-  that can be chosen; nothing dimmed. With nothing to choose, 사이드바-33, or 런처-40 without any project.
+  that can be chosen; nothing dimmed. With nothing to choose, 사이드바-33, or 런처-40 without any project. A choice asks for the last place shown itself (`lastOf`), since
+  `addFavorite()` without a place puts a project first (user, 2027-01-01).
 - **A Favorite's menu,** and a drawer row's over the open drawer: the rows of the card's menu, taken out of the card so that both open the same ones, by the
   ways of a built-in entry (right-click, menu keys, a hold), without `⌫`; `Delete` and `Backspace` do nothing on them. A menu key does nothing while a dialog layer is
   open, and the open drawer is one: over it the rule leaves the drawer itself out.

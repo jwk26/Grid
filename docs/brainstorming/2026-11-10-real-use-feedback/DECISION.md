@@ -1746,8 +1746,8 @@ preparation, and its `/craft-docs`):**
   last visible slot" (mockup DECISION, 2026-11-16); the board's `drag-node-full` draws the
   old rule. Between two Favorites the place is shown by the line that reordering has, and
   the user sees it at Task 328's stage (user, 2026-12-27). By the chooser it fills the next free
-  slot, as the last one shown. **By the menu it comes first, and the others move down one; with five
-  shown the lowest goes to the front of the drawer** (user, 2027-01-01, at Task 327's stage). It replaces
+  slot, as the last one shown. **By the menu it comes first, and the others move down one; with all
+  places taken the lowest goes to the front of the drawer** (user, 2027-01-01, at Task 327's stage). It replaces
   "the last one shown, the fifth when all five are taken", where a second add sent the one just added into the drawer.
 - **The `+` menu reads 아이디어 · 프로젝트 · 할 일,** without 추가 (user, 2026-12-26, as said on
   2026-11-26). The launcher's rows keep "… 추가", since nothing else there says what they do.
