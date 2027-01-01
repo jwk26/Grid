@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { addDays, startOfToday } from "date-fns";
+import { addDays, startOfDay } from "date-fns";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ITEM, OTHER, setup, STEP, SUB, TASK } from "@/lib/db/pull-server-test-utils";
 import { leaveOpenWindow } from "@/lib/open-window";
@@ -28,7 +28,9 @@ vi.mock("@/lib/utils/read-inside", async (original) => {
   return { readInside: async (...args: Parameters<typeof real.readInside>) => (await reading.hold, real.readInside(...args)) };
 });
 
-const at = (days: number, hour?: number) => addDays(startOfToday(), days).setHours(hour ?? 0);
+// A Monday, whatever day the suite runs: on a Saturday the list has no 일주일 뒤 (SPEC, The date button).
+const NOW = new Date(2027, 0, 4, 10);
+const at = (days: number, hour?: number) => addDays(startOfDay(NOW), days).setHours(hour ?? 0);
 const due = (days: number, hour?: number) => ({ deadline: at(days, hour), deadline_all_day: hour === undefined });
 const wait = (ms = 0) => act(() => new Promise<void>((done) => setTimeout(done, ms)));
 const elsewhere = async (table: "nodes" | "bits" | "chunks", id: string, values: object) => {
@@ -91,6 +93,7 @@ const alone = /만 조정$/;
 
 /** 이사 is due in 14 days; in it 우편물 in 12 with 주소 적기 in 11, and 짐 싸기 in 13. */
 beforeEach(async () => {
+  vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   offline.is = false;
   reading.hold = null;
@@ -108,6 +111,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
   useQuickCaptureStore.setState({ activeOverlay: null, createDialog: null });
+  vi.useRealTimers();
 });
 
 describe("an earlier date in an edit window", () => {
