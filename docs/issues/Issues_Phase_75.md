@@ -41,7 +41,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 
 ### Current state
 - Status: In Progress
-- Next: once the hold file is ours: the browser script on the code before the fix (`month-grid.tsx` and `layout.tsx` of `47ef6f32`), then on the new code; the stage 2 review. Stage 2's code and unit tests are written, not committed
+- Next: the stage 2 review (`expert`, medium; started and stopped at the usage limit, no result), its commit, then Finish: the full gate again, the Finish review, the Checkpoint. Stage 2's code, tests and documents are in the working tree, not committed
 - Open: none
 
 ### Log
@@ -63,3 +63,6 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - mi-1 [Deferred to Phase 76 Task 376, user, 2027-01-01] (medium, older, by calculation): in the week a short drag near the right edge of a narrow window can land on another day — cause: the library scrolls the days by itself during a drag, as in the month — fix: Task 376 (the narrow window): without that scrolling a day out of sight can be reached only by scrolling during the drag.
 - Decision: go-ahead on the work plan, with the library's own scrolling off in the month; mi-1 waits for Task 376 (user, 2027-01-01).
 - Review (stage 1, the drag ids): nothing to fix now. Notes: no test of the month's drag ids (low to medium) → added, each fails with a wrong id; the icon's prefix untested, a failing drag test could take the next ones down, a drag test did not check that the card was lifted (low) → fixed; Task 376 did not say what has to be true after mi-1 (low) → a line in its acceptance; "A screen reader probably hears the raw drag id" (low, older) → the deferred row of Phase 67 mi-20 (Phase 76 Task 375).
+- Browser (2027-01-01), by mouse and by touch after the hold, every press lifted: on the code before the fix at 1024×960 a project of Saturday dragged 12px right and back took Sunday, and the fourth tile and "+2" lay outside their day; on the new code no write and nothing outside its day at 1024, 1152, 1280, 1370 and 1920 wide, and in May 2027 at 1024×768 and 1024×640. Each item went to the day left and right of it, and the same task from either pool to the day under the pointer. In a low window the month stays still during a drag and the wheel moves it. The development switch panel covers a day at the lower right: hide it for such a run.
+- Candidate for a browser test (#28): at 1024 wide, with six items on Saturday and on Sunday, each tile pressed at its four edges, dragged 12px away and back and let go writes nothing.
+- Trial #28: the check of this browser-only defect is written above as a candidate.
