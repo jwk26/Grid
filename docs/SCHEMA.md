@@ -157,6 +157,14 @@
 > Chunk's place ([Hook 3](#a-steps-place-with-its-date-phase-71)); what the left list holds and its
 > order change, and a Scratch is no item of the Calendar and not urgent ([Key Queries](#key-queries)).
 > Until a task lands, the code keeps today's behavior.
+> **Visual stage bundle 9 amendment (Phases 77–79):** 2027-01-01, from the real-use
+> [`DECISION.md`](brainstorming/2026-11-10-real-use-feedback/DECISION.md) ("Visual stage
+> bundle 9"). Phase 77, after Phase 72: a Scratch can be kept as done and reopened by two commands, and a done one
+> takes no other change ([atomic command matrix](#atomic-command-matrix), [Hook 15](#15-scratch-archive-eligibility)); a Scratch in Trash keeps
+> its staged candidates, so a restore brings them back ([Hooks 4](#4-cascade-soft-delete-trash) and [5](#5-cascade-restore)).
+> Phases 78 and 79: the app judges a lost answer of every Inbox command from the account read again and calls no
+> reconcile function any more. Two functions are added; no table, column, index or argument changes. Until a
+> task lands, the code keeps today's behavior.
 
 ---
 
@@ -430,7 +438,7 @@ Actionable tasks displayed as horizontal rectangles on the grid. Bits contain Ch
 | `deadline` | `number \| null` | — | `null` | Unix timestamp (ms). Optional due date |
 | `deadlineAllDay` | `boolean` | — | `false` | `true` = date-only ("on a day") |
 | `priority` | `string \| null` | enum: `"high"`, `"mid"`, `"low"` | `null` | Optional priority level. Colors: high=red, mid=yellow, low=blue |
-| `status` | `string` | NOT NULL, enum: `"active"`, `"complete"` | `"active"` | Completion state |
+| `status` | `string` | NOT NULL, enum: `"active"`, `"complete"` | `"active"` | Completion state. Of a Scratch, from Phase 77: `"complete"` is an idea kept as done, set and cleared by its two commands alone ([Hook 15](#15-scratch-archive-eligibility)) |
 | `mtime` | `number` | NOT NULL | `Date.now()` | Last modified timestamp (ms). Drives aging system |
 | `createdAt` | `number` | NOT NULL | `Date.now()` | Creation timestamp (ms) |
 | `version` | `number` | NOT NULL, integer ≥ 1 | `1` | Monotonic direct-record mutation revision. Scratch title CAS and Breakdown collection membership Add/Delete compare this field; each successful Add/Delete increments it. Automatic parent `mtime`-only cascades do not increment it |
@@ -536,7 +544,7 @@ The canonical TypeScript entity and the table are both named
 | Column | Type | Constraints | Default | Description |
 |--------|------|-------------|---------|-------------|
 | `id` | `string` | PK, UUID | Preallocated `crypto.randomUUID()` | Stable candidate and Stage target identifier; reused by reconciliation and by staged-source Undo restoration |
-| `scratchBitId` | `string` | NOT NULL, FK → `bits.id` | — | Owning active Scratch Bit. Must equal the source row's `scratchBitId` |
+| `scratchBitId` | `string` | NOT NULL, FK → `bits.id` | — | Owning Scratch Bit: an open one, or from Phase 77 one in Trash, never a done one. Must equal the source row's `scratchBitId` |
 | `sourceBreakdownId` | `string` | NOT NULL, FK → `scratchBreakdowns.id`, UNIQUE | — | Authoritative source identity. Enforces one candidate per source row globally; source IDs are globally unique, so this is equivalent to one per source within its Scratch |
 | `resultType` | `string` | NOT NULL, enum: `"node"`, `"bit"` | — | Intended result type. Changed in place by Change staged type (Phase 58); before that command, a type change is Unstage then a new Stage |
 | `lifecycle` | `string` | NOT NULL, enum: `"staged"` | `"staged"` | Durable candidate truth. Pending/reconciling/placing are operation presentation, not persisted lifecycle values |
@@ -562,8 +570,8 @@ an expected path to the placement command and is revalidated at commit time;
 it is not candidate ownership.
 
 Absence of a candidate represents a source that is not staged. Successful
-Unstage and placement hard-delete the candidate in their transaction; no
-candidate tombstone is introduced. Undo of a staged placement recreates the
+Unstage and placement hard-delete the candidate in their transaction (until
+Phase 77 Trash Scratch does too); no candidate tombstone is introduced. Undo of a staged placement recreates the
 same `id`, `scratchBitId`, `sourceBreakdownId`, `resultType`, and `createdAt`,
 sets `updatedAt` to the Undo transaction timestamp, and sets `version` to the
 prior candidate version plus one.
@@ -1186,7 +1194,9 @@ stores. Validation failure writes nothing.
 | Place direct row | Same as staged placement but no candidate: require source active/unconsumed, exact version, and candidate absence. Direct title limits are enforced before and again inside the command (`1–100`: Node/Bit, `101–200`: Bit only, `201–1000`: neither). | Create result and consume/increment source together. Postcondition requires exact result plus consumed source at next version. | Both = applied; neither with unchanged source = not applied; one-sided/mismatched state = conflict. No silent truncation or alternate target. |
 | Undo placement | `operationId`, original stable result/source/candidate IDs, placement post-state versions/timestamps, result creation snapshot, and staged/direct provenance held by the mounted page. Revalidate result lifecycle/direct-record version and creation fields, source consumed state/version, an active owning Scratch (`deletedAt == null` and `archivedAt == null`), candidate uniqueness, and zero surviving descendants/unknown result mutation. An inactive owning Scratch is `rejected` with no write, so Undo never restores a row or recreates a candidate under a trashed or archived Scratch. | Delete the result and restore source to `consumedAt: null` with one version increment. For staged provenance, recreate the original candidate identity/type/`createdAt` at prior candidate version + 1 and `updatedAt = now`; for direct provenance create no candidate. | Complete source restoration plus result absence (and correct staged candidate presence/absence) = applied; an inactive owning Scratch = rejected in both the command and its reconciliation; exact placement post-state with an active owning Scratch = not applied; any mutation/dependency/partial state = conflict. No cascade or best-effort source restore. |
 | Archive Scratch | `operationId`, Scratch ID/`expectedVersion`, and a caller assertion that the page-local Add draft and Scratch-title editor blockers are clear. Immediately before repository dispatch, the operation coordinator rechecks those transient blockers. Inside the transaction require an active Scratch, at least one consumed row, zero unconsumed rows, and zero staged candidates. | Set only the Scratch `archivedAt` to the transaction timestamp, update `mtime` under existing rules, and increment its version once. Rows/candidates are neither deleted nor rewritten. Postcondition: the exact Scratch is archived at the next version and Archive View restore remains available. | Archived Scratch at next version = applied; active Scratch at expected version with durable eligibility still true = not applied; changed lifecycle/version/eligibility = rejected/conflict. Pool removal/next selection waits for this terminal result. |
-| Trash Scratch | `operationId`, Scratch ID/`expectedVersion`, and the exact staged-candidate set the confirmation showed: each candidate ID/version with its source row ID/version (possibly empty). Immediately before dispatch the operation coordinator checks that no Inbox operation is pending and locks Scratch-switching actions; page-local drafts/editors for this Scratch were disclosed by the confirmation and are discarded only after success. Inside the transaction require an active Inbox-parented Scratch at the exact version and require the current `stagedCandidates` set for that Scratch to equal the submitted set, with every candidate and source row at its submitted version. | Set the Scratch `deletedAt` to the transaction timestamp and increment its version once; touch the Inbox Node `mtime` under Hook 1. For each submitted candidate, hard-delete it and increment its unconsumed source row version once (the Unstage effect; content, `order`, `createdAt` and `consumedAt` unchanged). No other row is deleted or rewritten. Postcondition: Scratch trashed at `expectedVersion + 1`, every submitted candidate absent, and each of their sources unconsumed at submitted version + 1. | Complete postcondition = applied/already applied. Active Scratch at the exact version with the exact submitted candidate set and source versions = not applied. Any other Scratch version/lifecycle, an added/removed/changed candidate, or a changed source = conflict; the user re-confirms against the latest state as a new operation. Reload needs no recovery descriptor: the Pool converges from durable Scratch state. |
+| Trash Scratch | `operationId`, Scratch ID/`expectedVersion`, and the exact staged-candidate set the confirmation showed: each candidate ID/version with its source row ID/version (possibly empty). Immediately before dispatch the operation coordinator checks that no Inbox operation is pending and locks Scratch-switching actions; page-local drafts/editors for this Scratch were disclosed by the confirmation and are discarded only after success. Inside the transaction require an active Inbox-parented Scratch at the exact version and require the current `stagedCandidates` set for that Scratch to equal the submitted set, with every candidate and source row at its submitted version. | Set the Scratch `deletedAt` to the transaction timestamp and increment its version once; touch the Inbox Node `mtime` under Hook 1. For each submitted candidate, hard-delete it and increment its unconsumed source row version once (the Unstage effect; content, `order`, `createdAt` and `consumedAt` unchanged). No other row is deleted or rewritten. Postcondition: Scratch trashed at `expectedVersion + 1`, every submitted candidate absent, and each of their sources unconsumed at submitted version + 1. **From Phase 77** the candidates and their sources are not touched, the Scratch keeps its `mtime`, a null set is not compared, and the postcondition is the trashed Scratch at the next version alone ([Hook 4](#4-cascade-soft-delete-trash)). | Complete postcondition = applied/already applied. Active Scratch at the exact version with the exact submitted candidate set and source versions = not applied. Any other Scratch version/lifecycle, an added/removed/changed candidate, or a changed source = conflict; the user re-confirms against the latest state as a new operation. Reload needs no recovery descriptor: the Pool converges from durable Scratch state. |
+| Keep as done (Phase 77) | Scratch ID/`expectedVersion`. Require an Inbox-parented Scratch, neither in Trash nor archived, with `status: "active"` at the exact version, and the rule of [Hook 15](#15-scratch-archive-eligibility): at least one consumed row, no unconsumed one, no candidate. | Set `status` to `"complete"` and `mtime` to the transaction timestamp; increment the version once; `mtime` of the Inbox Node (Hook 1). No row is written. Postcondition: the Scratch is `"complete"` at the next version. | Complete at the next version = applied. Active at the exact version = not applied. Anything else = conflict. No reconcile function: the client judges from the account read again. |
+| Reopen (Phase 77) | Scratch ID/`expectedVersion`. Require an Inbox-parented Scratch, neither in Trash nor archived, with `status: "complete"` at the exact version. | Set `status` to `"active"`, otherwise as above. Postcondition: the Scratch is `"active"` at the next version. | As above, the other way round. |
 
 Target reachability, type, path, and capacity checks for placement run in the
 same transaction as result/source/candidate writes. The page-local Archive
@@ -1253,7 +1263,11 @@ is code-ready:
 - an ambiguous Trash Scratch, followed by a confirmed Trash restore,
   reconciles as conflict (the restore advanced the Scratch version) and never
   re-trashes; a candidate staged after the confirmation was shown makes Trash
-  conflict instead of removing an undisclosed candidate;
+  conflict instead of removing an undisclosed candidate (from Phase 77 only for a
+  call that sends a set: nothing is removed any more);
+- a Keep as done whose Scratch got a row or a candidate back meanwhile (an Add, a
+  Stage, an Undo of a placement in another tab) is refused or a conflict, and never
+  leaves a done Scratch with an open row (Phase 77);
 - Undo whose owning Scratch was trashed or archived is rejected with no write;
   and
 - in the Postgres target, deleting a Breakdown row that has a staged candidate
@@ -1278,7 +1292,7 @@ function (S31). Every function follows the SQL function checklist in
 | Restore | `restore_account(p_restore_id, p_expected_fingerprint)` (Phase 53), called by the backup Edge Function with the user's JWT, never by the app | [Account backup](#account-backup) |
 | Snapshot | `get_snapshot()` | [Snapshot](#snapshot) |
 | Ordinary writes | One function per `DataStore` write method that production code calls: Node and Bit create, update, soft delete, restore, the Undo of a Node's move to Trash (`undo_trash_node()`, Phase 69, [Hook 5](#5-cascade-restore)), of a restore (`undo_restore()`, Phase 72, Hook 5) and of a Node's archive (`undo_archive_node()`, Phase 72, [Hook 11](#11-archive-restore)), hard delete, archive and unarchive; Chunk create, update and delete; Bit-to-Node promotion; `cleanup_expired_trash()`, which also records the visit (`accounts.last_visit_at`); `empty_trash()`; `set_favorite()` (Phase 56; its first caller is Phase 70, [Favorites](#favorites)) | [Application Hooks](#application-hooks) 1–11 and Hook 12's version rules. Last write wins: no expected version (S15) |
-| Inbox/Triage commands | One function per row of the [atomic command matrix](#atomic-command-matrix), plus one read-only reconcile function for each command that has a reconcile method today; `change_staged_type()` (Phase 58) has none and no production caller until the 아이디어 screen phase | [Repository Operation Contract](#repository-operation-contract) |
+| Inbox/Triage commands | One function per row of the [atomic command matrix](#atomic-command-matrix), plus one read-only reconcile function for each command that has a reconcile method today; `change_staged_type()` (Phase 58) has none and no production caller until Phase 78, and neither do `keep_scratch_done()` and `reopen_scratch()` (Phase 77) until Phase 79. From Phase 78 the app calls no reconcile function; they go with a contract after Phase 79 (PROMOTION_MAP §4) | [Repository Operation Contract](#repository-operation-contract) |
 
 - Names are the snake_case form of the `DataStore` method (`updateNode` →
   `update_node`).
@@ -1317,6 +1331,8 @@ Undo is two, one per provenance:
 | Undo placement | `undo_staged_placement`, `undo_direct_placement` | `reconcile_undo_staged_placement`, `reconcile_undo_direct_placement` |
 | Archive Scratch | `archive_scratch` | `classify_archive_scratch_recovery` |
 | Trash Scratch | `trash_scratch` | `reconcile_trash_scratch` |
+| Keep as done (Phase 77) | `keep_scratch_done` | none, as Change staged type |
+| Reopen (Phase 77) | `reopen_scratch` | none |
 
 - **Arguments.** No function takes the `operationId`; the client keeps it for
   correlation, since there is no operation table. `archive_scratch` takes no
@@ -1340,6 +1356,14 @@ Undo is two, one per provenance:
   trash and archive refuse an Inbox-parented Bit, Phase 58 MI-1); a candidate on another source is `invalid_target`; its own postcondition found is `already_applied`; a
   missing candidate or another version of either row is `conflict`; and only
   with both versions matching is the candidate's own type `invalid_input`.
+- **A done Scratch takes no other change** (Phase 77). `internal.active_inbox_scratch()`, which Add, Save, Delete, Stage, Change staged
+  type, both placements and both Undos ask, requires `status = 'active'` too; `unstage_candidate()` and `archive_scratch()` ask for it
+  themselves. Each answers `invalid_target` and writes nothing. `unstage_candidate()` also refuses a Scratch in Trash or in the Archive, which
+  it did not need to while such a one had no candidates. Trash and restore take a done Scratch as any other, and it stays done.
+  `keep_scratch_done(p_scratch_id, p_expected_version)` and `reopen_scratch(p_scratch_id, p_expected_version)` check in this
+  order: the Scratch missing is `not_found`; outside the Inbox, in Trash or archived, `invalid_target`; its own postcondition found,
+  `already_applied`; another version, `conflict`; and for Keep as done a rule of Hook 15 not met, `invalid_target`. Both answer with the
+  Scratch and the Inbox Node in `changes`.
 - **Results.** A write's `result` is `{id}`: the new row for Add, the
   candidate for Stage, Unstage and Change staged type, the result for a placement, the Scratch for
   Archive and Trash; Undo's is null. A reconcile returns the envelope with a
@@ -2307,6 +2331,7 @@ neither. Where a step belongs is the client's rule and is not judged here.
   every call of the deployed code by its old arguments.
 
 > **`scratchBreakdowns` exclusion:** Breakdown rows live in a dedicated store, not as Chunks — they do **not** participate in this hook. Placing/consuming breakdown rows never triggers Bit auto-completion.
+> **From Phase 77** no Chunk write changes the `status` of a Scratch either (`internal.settle_bit()`): only Keep as done and Reopen do.
 
 ### 4. Cascade Soft-Delete (Trash)
 
@@ -2329,6 +2354,21 @@ candidates. Its Breakdown rows stay in `scratchBreakdowns` for restore. Trash
 restore uses Hook 5, except that an Inbox-parented Bit is never relocated by
 occupancy: it keeps its `x = 0, y = 0` sentinel (Hook 8 exemption) even when
 other active Scratches exist. Restore recreates no candidate.
+
+**From Phase 77** (user, 2027-01-01) a Scratch in Trash keeps its staged candidates. Example: of the six rows of 주말 여행
+아이디어 four are staged; it is moved to Trash and restored, and the four are staged again, with the same ids, types and order.
+
+- `trash_scratch()` writes the Scratch's `deletedAt` and `version` and the Inbox Node's `mtime`, and no row and no candidate. So
+  `restore_bit()` brings all of it back as it stood, for the restore in Trash and for the Undo of the move alike; neither needs a
+  function of its own.
+- The Scratch's `mtime` stays too, which no restore ever changed: a done Scratch keeps its place among the done ones and the time at
+  which it was finished.
+- A candidate of a Scratch in Trash cannot be changed: every command refuses it. No screen reads it: the candidates are read for
+  an open Scratch alone. It counts toward no limit (no limit counts candidates).
+- A permanent delete, Empty Trash and the cleanup after 30 days delete candidates, rows and Scratch in the order of Hook 6, as before. A backup holds
+  them and its restore brings them back.
+- A Scratch trashed before Phase 77 has lost its candidates, also in a backup; its rows come back as ordinary ones.
+- The argument and the answer keep their shape, so the deployed code and open tabs go on: a submitted set is still compared, and a null one is not.
 
 In the Postgres target `soft_delete_node()` of a system Node and
 `soft_delete_bit()` of an Inbox Scratch return `rejected` with
@@ -2443,7 +2483,7 @@ could not do that: it gives today's time, and the 5-second window would then tak
   takes one. A Node that had gone to Home gets its former parent back when that Node still exists, is not inside it and leaves
   room for its levels; otherwise it has no parent, level 0 and the cell (0, 0), as in Hook 6. The levels below follow.
 - **The rest is as in Hooks 4 and 10:** a Node that is sent leaves the [Favorites](#favorites); a Scratch loses its staged
-  candidates and keeps its rows; one `version + 1` for each row written; `mtime` on the live Node that the item leaves. It
+  candidates and keeps its rows (from Phase 77 it keeps both, Hook 4); one `version + 1` for each row written; `mtime` on the live Node that the item leaves. It
   cannot be refused for room, since it takes no cell.
 - An item whose 30 days ended meanwhile is deleted by the next cleanup, as it would have been.
 
@@ -2597,7 +2637,8 @@ It runs once for every account in the migration, under the table locks that the 
 back ([Account backup](#account-backup), Restore). A second run changes nothing. The numbers of the run on production are
 written down at the close and not asked about (user, 2026-12-29). Every function of Hooks 4 to 6 and 10 to 11 keeps the rule on
 its own. Until Phase 73 is deployed the Ideas page can still archive a Scratch, and until their contract `archive_bit()` and the
-Scratch Archive command stay callable by an old tab: the first DB phase after Phase 73 runs the function once more.
+Scratch Archive command stay callable by an old tab: the first DB phase that is opened after Phase 73 is deployed runs the function once more and
+removes those commands (PROMOTION_MAP §3.10b). Phase 77 is not that phase (user, 2027-01-01).
 
 Completion never triggers this hook — archive is a manual lifecycle action and completion stays purely computed (see nodes/bits Completion notes). Completed-but-unarchived items remain on the grid.
 
@@ -2714,13 +2755,15 @@ The repository enforces:
 6. a candidate cannot lose its source (the foreign key refuses deleting a
    staged source, S18), and a normal candidate query never renders an
    unresolved source miss as a valid card; and
-7. Trash Scratch removes exactly the confirmed candidate set as a planned
-   lifecycle cascade and leaves no candidate owned by an inactive Scratch.
+7. until Phase 77, Trash Scratch removes exactly the confirmed candidate set as a planned
+   lifecycle cascade and leaves no candidate owned by an inactive Scratch. From Phase 77 it
+   leaves them (Hook 4), no command changes one whose Scratch is not open, and a done or
+   archived Scratch has none.
 
 ### 14. Inbox/Triage Atomic Operations
 
 Add, Save, Delete, Stage, Unstage, Change staged type (Phase 58),
-staged/direct placement, Undo, Scratch Archive, and Trash Scratch use the
+staged/direct placement, Undo, Scratch Archive, Trash Scratch and, from Phase 77, Keep as done and Reopen use the
 [Repository Operation Contract](#repository-operation-contract).
 Their transaction result is the only success authority. Components may show
 pending projections but may not optimistically clear/remove source truth,
@@ -2728,8 +2771,14 @@ create a second operation, or compensate one side after a partial error.
 
 ### 15. Scratch Archive Eligibility
 
-From Phase 73 no screen archives a Scratch (user, 2026-11-14 and 2026-12-31), and this rule has no caller in the app; it stays with
-its command until their contract (PROMOTION_MAP §4).
+From Phase 73 no screen archives a Scratch (user, 2026-11-14 and 2026-12-31); the command stays until its contract (PROMOTION_MAP
+§3.10b). The rule itself stays: from Phase 77 it is when a Scratch can be **kept as done** (user, 2026-11-14 and 2027-01-01).
+
+**Done** (from Phase 77). A Scratch kept as done has `status: "complete"`; it is no new data. It takes no other change until it is
+reopened. Its `mtime` is the time at which it was finished, since nothing changes it meanwhile; the done ones are sorted by it, the
+newest first. At the deploy of Phase 77 every Scratch that is `"complete"` becomes `"active"` once, with `version + 1`, since no screen can reopen one
+yet; an ordinary Bit is not touched. `update_bit()` still accepts the `status` of a Scratch, which today's task window can send when
+it is opened on one by its address; the contract after Phase 79 refuses it.
 
 Durable eligibility for a selected Scratch is:
 
@@ -2781,7 +2830,8 @@ functions.
 | Breakdown rows for Scratch | Breakdown, CAS, placement, Archive | `scratchBreakdowns` | Filter `scratchBitId = X`. Display sort: `createdAt` DESC/ASC, then `order`, then stable `id`; lifecycle projections filter/derive active, staged, or consumed. Use `[scratchBitId, createdAt]` or `scratchBitId` |
 | Staged candidates for Scratch/type | Staging and remote reconciliation | `stagedCandidates`, `scratchBreakdowns` | Filter `scratchBitId = X`, `lifecycle = "staged"`, optionally `resultType`; sort `createdAt` DESC then `id`; join `sourceBreakdownId` to the authoritative row and never use candidate-local display text |
 | Candidate by source | Stage uniqueness and staged-source guards | `stagedCandidates` | Unique lookup by `sourceBreakdownId`. Presence derives staged state and blocks source Edit/Delete; absence restores stage eligibility when the row remains active |
-| Archive eligibility | Completion and Archive transaction | `bits`, `scratchBreakdowns`, `stagedCandidates` | Read the active Scratch, require consumed count ≥ 1, unconsumed count = 0, and staged count = 0. Do not implement as `rows.every(...)` without the explicit consumed guard. Re-run inside Archive transaction |
+| Scratches of the Ideas page (from Phase 78) | The Ideas page's list, the sidebar's badge | `bits` | The active Bits of the Inbox Node. **Open:** `status = "active"`, by `createdAt` in the chosen direction. **Done** (Phase 79): `status = "complete"`, by `mtime` DESC, then `id`. The badge counts the open ones (Phase 79). Search: both, by title |
+| Archive eligibility (from Phase 77: when a Scratch can be kept as done) | Completion and Archive transaction | `bits`, `scratchBreakdowns`, `stagedCandidates` | Read the active Scratch, require consumed count ≥ 1, unconsumed count = 0, and staged count = 0. Do not implement as `rows.every(...)` without the explicit consumed guard. Re-run inside Archive transaction |
 | CAS entity reload | Scratch/row/candidate reconcile | `bits`, `scratchBreakdowns`, `stagedCandidates` | Primary-key read returns value, lifecycle, and monotonic version. Compare exact expected precondition versus complete intended postcondition; never compare `mtime` |
 | Operation reconciliation | Add/Delete/Stage/Unstage/placement/Undo/Archive/Trash Scratch | Command-specific authoritative stores | Query the stable record/result/candidate/source IDs and the surviving Scratch/row expected/next versions listed in the command matrix. Classify complete precondition, complete postcondition, or conflict; inverse operations advance the surviving revision, so there is no ABA-based Retry and no general operation-log lookup |
 

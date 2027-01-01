@@ -1973,6 +1973,64 @@ Example: 사이트 개편 on Home holds the task 홈페이지 문구 쓰기 with
 - **Left out:** the quarterly view (after the link), the Calendar guide and its invitation (map 13), its lines in the shortcuts sheet (map 12), any
   database work (Phase 71 did it).
 
+**Visual stage bundle 9: the Ideas page, its DB phase and the questions of the whole app (user, 2027-01-01: the seven questions of its
+preparation, the question windows, and its `/craft-docs`):**
+
+Example: the idea 주말 여행 아이디어 has six rows, four of them staged.
+
+- **An exception to "one bundle at a time"** (user, 2027-01-01). The Ideas page is planned before bundles 7 and 8 (Phases 72 to 76) are built, on three
+  conditions:
+  - Only the plan is made now. "Two screen phases are never open together" (user, 2026-12-27) stays.
+  - The code of its screens starts after Phase 73 has closed, since the page's Archive has to leave the same files first, and the plan is matched with the
+    code then, as a step of its own.
+  - The order of 75, 73 and 76 is open and the plan presumes none.
+- **Three phases** (user, 2027-01-01): a DB phase (77), then the upper half of the page, writing and splitting (78, 37 scenes), then the lower half, placing
+  and finishing (79, 28 scenes).
+  - **77 holds only keeping an idea as done, reopening it, and the candidates that stay, and waits for Phase 72 alone** (user). Nothing was found that
+    forbids to deploy it before Phase 73.
+  - **What was put off until after Phase 73** (the second cleaning of what was archived on its own, the old archive functions) is the work of the first DB phase that is
+    opened after Phase 73 is deployed, and not of 77 (user).
+  - The screens wait for Phase 74 too, which builds the frame of the questions (below).
+- **The map's column head says the level and the project,** "1층 집안일" (user). It settles the two older records: the guide's sketch (2026-11-26) wins over the
+  heads without a name (2026-12-04) and over the scenes of `ideas/*`.
+- **The panel of an idea whose rows are all placed** comes each time the idea is opened, as long as nothing was chosen; only right after 다시 열기 it stays away (user).
+  Its 휴지통으로 이동 asks nothing, since it is one of two answers already and can be undone; the trash buttons of the list and of the head ask (user).
+- **A finished idea can be moved to Trash** from its row and beside 다시 열기, as an open one (user; `#/options/b9-done/a`, `b`).
+- **A trashed idea comes back with its candidates,** by 되돌리기 and by a restore from Trash alike (user). It replaces the rule of 2026-11-14 (mockup DECISION, "Archive, R18"), by
+  which they came back as ordinary rows. The three lines "… 사라져요" leave the question before it. An idea trashed before the DB phase is deployed has lost its
+  candidates already.
+- **A row that another tab changed while it is edited here:** the text typed here stays, and one line under the field says "다른 탭에서 '…'(으)로 수정됐어요" with 수정본으로 바꾸기, in the
+  user's words; 저장 once more keeps the own text (user; `#/options/b9-edit/a`). Not chosen: both texts side by side.
+- **Moving by key** comes as the last task of the bundle, so that it can be left out (user; `#/options/b9-keys/a`, `b`). It ends the exclusion of 2026-07-14.
+- **되돌리기 of an idea moved to Trash selects that idea again** (user). Only while a text is being written or edited in another idea by then, the screen stays as it is.
+- **The sentences of the toasts** as the preparation proposed them (user). **보기 never throws away what is being written** (user): the same idea keeps the text of
+  the field; another idea asks 계속 쓸까요? first; a row or a title that is being edited is saved first.
+- **재시도 sends the same request again, by a press only.** Settled on 2026-11-12 (mockup DECISION, "Inbox/Triage status display"); `CLAUDE.md` Rule 6 said that an unknown
+  outcome is never sent again and is worded anew (user, 2027-01-01).
+- **The questions of the whole app have one frame with three uses** (user; `#/options/b9-set`): 440 wide, title 18, text 14.5, buttons 42 high that share the width.
+  - **Text alone** when the answer is only yes or no; **a list** when several things go or change at once; **two ways** when the answers are two roads and no 취소.
+  - **A red button only for what cannot be brought back.** 휴지통으로 이동 of an idea is black, which it was not.
+  - An item's own drawing stands in a list, the default project drawing where projects are counted together; tasks and ideas are counted apart.
+  - **Where:** two tasks of Phase 74 build the frame and move the questions that the app has; the Ideas page and the account screens then use it (user). The
+    account's deletion, the restore of a backup and the two ways (a guest who has an account) stay with the account phase (map 11).
+  - The list of a project that is deleted for good names only what really goes: a project archived on its own stays (SCHEMA Hook 6) and is not in it.
+- **Settled by the session and told to the user** (2027-01-01):
+  - The deadline question and the pulling window take the look of the drawing and keep the app's words of 2026-12-28 (함께 조정), which the drawing does not have.
+  - The two questions about a move and the notice of the deepest level take the frame too.
+  - A finished idea keeps its place among the finished ones and its "2분 전 완료" when it was in Trash meanwhile. (The preparation had it come back at the top after a restore
+    from Trash.)
+  - A task without steps is deleted with "이 할 일을 영구 삭제해요", one with steps with today's sentence.
+  - The launcher finds finished ideas and opens their group; the folded list shows open ideas alone; an idea whose rows were all deleted gets no panel; a placement from a
+    finished idea cannot be undone until it is reopened; a text that was being written when another tab trashed its idea waits without a countdown.
+  - Accepted with the canonical documents: the question about an idea closes with the press and its row stays until the server has answered; a toast of its own, "'{아이디어}'을(를) 휴지통으로 옮기지 못했어요"; after
+    다시 열기 no panel until a row is added or the page is left; a reload selects an open idea, never a finished one; the map's "1 NEW" also holds back what was moved or restored into a column; the task window shows no circle for an
+    idea.
+  - While something is being placed or is on its way 되돌리기 leaves the screen as it is too, since another idea cannot be selected then.
+  - From the deploy of Phase 77 until that of Phase 78 today's question still says that staged items are removed, although they come back.
+- **Proposals:** `grid-final-board@a63d4b3`, branch `proposals/bundle-9`; the choices are at the top of its `PROPOSALS-9.md`.
+- **Left out:** the account screens (map 11), the Ideas guide and its invitation (13), dark mode and the other themes, the removal of the `reconcile_*` functions, which a DB phase
+  after Phase 79 does.
+
 ## Gaps closed after the audit (user, 2026-11-11)
 
 An audit of this discussion against this entry found three points that were

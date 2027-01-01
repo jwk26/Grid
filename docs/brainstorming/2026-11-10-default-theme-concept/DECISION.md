@@ -471,6 +471,8 @@ any layout inside the card), within three layers:
   its Breakdown rows come back active and no staged candidates come back. A
   staged candidate is only a mark on its source row, so the rows of former
   staged items return as ordinary, unstaged Breakdown rows.
+  **Replaced (user, 2027-01-01): they come back staged** (real-use DECISION
+  "Visual stage bundle 9").
 - **Inbox no longer connects to Archive:** every Archive element of the Inbox
   flow goes (see For the control tower).
 
@@ -1372,7 +1374,8 @@ except the items under "In discussion" below.
   - 아이디어 delete confirmation copy: 배치하지 않은 줄 12개가 사라져요 · 프로젝트
     후보 2개가 사라져요 · 할 일 후보 6개가 사라져요 (replaces 40-A's "4개를
     오른쪽에서 빼요"). The screen itself needs no "후보" label (the column and its
-    group names stay as they are); the 아이디어 first-entry guide tells the user
+    group names stay as they are; *the three lines go, user, 2027-01-01,
+    since nothing is lost any more*); the 아이디어 first-entry guide tells the user
     that what sits in that column are 후보. Settled again after the board —
     **settled** (user, 2026-11-22: "'후보' 문구 괜찮음"; the 후보 family of
     "Follow-ups decided the same day").

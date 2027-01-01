@@ -281,6 +281,18 @@ step's date with its place in one call, in the task window too. Phase 76 (app, a
 the keys, and the balloon of a chip in the launcher and the task window. No database work. Whether the Archive's phase or the
 Calendar's comes first is open. Until a task lands, the code keeps today's behavior.
 
+## Visual Stage Amendment — Bundle 9, 2027-01-01
+
+From the visual stage
+[`PROMOTION_MAP.md`](brainstorming/2026-11-10-real-use-feedback/PROMOTION_MAP.md)
+§3.10 to §3.10b and the real-use
+[`DECISION.md`](brainstorming/2026-11-10-real-use-feedback/DECISION.md) ("Visual stage bundle 9"), with the
+mockup [`DECISION.md`](brainstorming/2026-11-10-default-theme-concept/DECISION.md) ("Inbox/Triage status display",
+"Inbox, bundle 7", "Inbox changes to main"). Phase 74 gets the [question windows](#question-windows-from-phase-74) of the whole
+app. Phase 77 (db, after 72): an idea can be kept as done and reopened, and one in Trash keeps its candidates (SCHEMA Hooks 4
+and 15). Phase 78 (app, after 73 and 74) and Phase 79 (app, after 77 and 78): the [Ideas page](#ideas-page-from-phases-78-and-79).
+Until a task lands, the code keeps today's behavior.
+
 ## Inbox/Triage SPEC Approval Receipt
 
 - **Gate:** the complete production-adapted Inbox/Triage amendment in this
@@ -377,9 +389,9 @@ Calendar's comes first is open. Until a task lands, the code keeps today's behav
 
 10. **next-themes for dark/light theming** — Dark/Light mode via `next-themes` provider in root layout. Theme token switching is handled through CSS custom properties in `globals.css`, referenced by Tailwind classes. No conditional class logic in components. Until the link is published the app shows light only (from Phase 57): the dark switch is hidden, and neither a stored dark choice nor a system dark preference applies `.dark` (DESIGN_TOKENS [Visual Stage Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57)).
 
-11. **Authoritative Inbox/Triage commands; write feel by group** — Ordinary writes follow the four groups in [Write feel](#write-feel) (S15): optimistic with rollback, immediate hide, or server-confirmed, last-write-wins, never resent after an unknown outcome. Inbox/Triage Add, Save, Delete, Stage, Unstage, Change staged type (Phase 58), placement, Undo, Scratch Archive, and Trash Scratch follow SCHEMA's atomic command/result contract. Pending source truth remains visible and locked until `applied`/`already_applied`, `not_applied`, `rejected`, or `conflict` is authoritative. An unknown transport outcome retains the same operation ID and reconciles (Change staged type, Phase 58: by the snapshot refetch and its matrix rule, with no reconcile function); it is never treated as success, blindly resent, or compensated one side at a time. These flows require meaningful pending, failure, conflict, and recovery states. No general operation log, journal, outbox, or offline mutation queue is introduced; the pending-write layer (Decision 19) lives only in memory, and a pending write is never persisted or resent.
+11. **Authoritative Inbox/Triage commands; write feel by group** — Ordinary writes follow the four groups in [Write feel](#write-feel) (S15): optimistic with rollback, immediate hide, or server-confirmed, last-write-wins, never resent by the app after an unknown outcome. Inbox/Triage Add, Save, Delete, Stage, Unstage, Change staged type (Phase 58), placement, Undo, Scratch Archive, and Trash Scratch follow SCHEMA's atomic command/result contract. Pending source truth remains visible and locked until `applied`/`already_applied`, `not_applied`, `rejected`, or `conflict` is authoritative. An unknown transport outcome retains the same operation ID and reconciles (Change staged type, Phase 58: by the snapshot refetch and its matrix rule, with no reconcile function); it is never treated as success, blindly resent, or compensated one side at a time. From Phase 78 every one of them is judged by that refetch, and 재시도 can send the same command once more by the user's press, since its versions let it take effect only once ([Ideas page](#ideas-page-from-phases-78-and-79)). These flows require meaningful pending, failure, conflict, and recovery states. No general operation log, journal, outbox, or offline mutation queue is introduced; the pending-write layer (Decision 19) lives only in memory, and a pending write is never persisted or resent.
 
-12. **@dnd-kit with domain-specific input contracts** — Grid, calendar, timeline, and Inbox/Triage use the shared library while preserving domain-specific rules. General Grid DnD retains its existing keyboard support (from Phase 60 a keyboard drag starts with `Space` only, since `Enter` opens the focused card: [Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60); the Calendar shares the sensors, so `Enter` on an item's title opens it there too; user, 2026-12-23). Inbox placement entry is deliberately Mouse/Touch pointer DnD only in this promotion: Mouse starts after 8px; Touch uses 250ms delay with 5px tolerance. Breakdown rows remain grip-only, while a staged candidate's whole card/row is the activator and uses the pointer-centered `TriageDragToken`. No placement button, keyboard drag mode, destination picker, hidden shortcut, or unfinished alternative is added; keyboard/drag-alternative placement remains deferred.
+12. **@dnd-kit with domain-specific input contracts** — Grid, calendar, timeline, and Inbox/Triage use the shared library while preserving domain-specific rules. General Grid DnD retains its existing keyboard support (from Phase 60 a keyboard drag starts with `Space` only, since `Enter` opens the focused card: [Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60); the Calendar shares the sensors, so `Enter` on an item's title opens it there too; user, 2026-12-23). Inbox placement entry is deliberately Mouse/Touch pointer DnD only in this promotion: Mouse starts after 8px; Touch uses 250ms delay with 5px tolerance. Breakdown rows remain grip-only, while a staged candidate's whole card/row is the activator and uses the pointer-centered `TriageDragToken`. No placement button, keyboard drag mode, destination picker, hidden shortcut, or unfinished alternative is added; keyboard/drag-alternative placement remains deferred until Phase 79, which brings the move by key to the Ideas page ([Moving by key](#moving-by-key); user, 2027-01-01).
 
 13. **Motion for all animations** — The PRD specifies jiggle mode, sinking effects, floating animation, vignette transitions, magnet snap, and task-tossing. Motion (Framer Motion) handles all of these declaratively. CSS-only would be insufficient for the interaction-driven animations griddo requires. Animation variants defined per domain in `src/lib/animations/`.
 
@@ -1610,7 +1622,7 @@ end with the page.
 shows, and the next row is selected, the previous one at the end; after a restore from the tree, the first item that became a row of its own, or the next row when
 none did.
 
-**영구 삭제 and 휴지통 비우기** ask first, with the focus on 취소 (the confirmations of Phase 60). While a search is active the second question adds 검색에 보이는 {n}개만이
+**영구 삭제 and 휴지통 비우기** ask first, with the focus on 취소, in the [question window](#question-windows-from-phase-74). While a search is active the second question adds 검색에 보이는 {n}개만이
 아니라 {n}개 모두 삭제돼요. (휴지통-55).
 - Done: 휴지통-14 or 휴지통-57. Not done: 휴지통-123 or 휴지통-58, without 재시도.
 - What is deleted for good closes every toast that offers to bring it back or to send it there again (Phase 69 mi-1).
@@ -2010,6 +2022,24 @@ Calendar asks from Phase 75.
   back and nothing else is asked. Its yes holds for that project alone: when the task is in another one by the time this
   window is answered, that one is asked about, and the answer about the steps is kept.
 
+### Question windows (from Phase 74)
+
+Real-use DECISION "Visual stage bundle 9" (user, 2027-01-01). Looks: DESIGN_TOKENS, "Parts (Phase 74, the questions)". Every window that asks before something happens has one frame: 440px wide, the same title, text and buttons, the two buttons
+of one width side by side.
+
+| Use | When | Which |
+|---|---|---|
+| **Text alone** | yes or no, and there is nothing to list | the question before a text or a change is lost; a move into another project or to Home; one task or idea deleted for good; a row deleted, an idea moved to Trash (Phase 78) |
+| **A list** | several things go or change at once | 휴지통 비우기; a project deleted for good with what is inside; the deadline question; [the pulling window](#the-pulling-window-from-phase-68); the account's deletion and a backup's restore (the account phase) |
+| **Two ways** | two roads, neither of them 취소 | a guest who has an account (the account phase) |
+
+- **A red button only for what cannot be brought back.** 취소 has the focus where the answer deletes or throws away.
+- **The list of a project deleted for good** names what really goes: its first two items with their drawings and "외 {n}개", taken from what is in Trash inside it. What is archived on its own inside it stays (SCHEMA Hook 6) and is neither named nor counted. A project with nothing inside has text alone.
+- **휴지통 비우기** counts projects, tasks and ideas apart, steps not at all; what is zero is left out. Its text is 이 작업은 되돌릴 수 없어요. While a search is active the sentence of 휴지통-55 follows it.
+- **A task without steps:** 이 할 일을 영구 삭제해요 (휴지통-128); with steps, today's sentence.
+- **The deadline question** shows the project with its date, an arrow and the new one, and under it the item with its date. It keeps its own words, 함께 조정 among them, and every rule it has; so does the pulling window, its checks and its `×` too.
+- The notice of the deepest level takes the frame with its one button. Questions that come after one another, the focus, a held key and a second press stay as each has them.
+
 ### System Node Routing (Inbox / Archive View)
 
 Both system Nodes use `/grid/[nodeId]`. `GridRuntime` reads the Node's `systemRole` and dispatches:
@@ -2059,6 +2089,8 @@ the Explorer search navigate to the general Grid route.
 
 ### Inbox / Triage Workspace (rendered for `systemRole: 'inbox'`)
 
+From Phases 78 and 79 the [Ideas page](#ideas-page-from-phases-78-and-79) below says what changes here, and wins where the two differ.
+
 A processing workspace that turns Scratch Breakdown rows into durable
 Node/Bit hierarchy. The selected product contract is the topic
 [decision](brainstorming/2026-06-25-inbox-triage-theme-surface-redesign/DECISION.md#end-to-end-user-flow);
@@ -2106,7 +2138,7 @@ Four visible, semantically named internal areas retain the selected ratios:
 - `Scratch Pool`, `Breakdown`, `Staging`, and the semantic/default
   `Grid Explorer` identity are visible theme chrome. Retro Mac may use
   `Finder`; accessible naming and internal ownership stay `Grid Explorer`.
-- Explorer columns use the full labels `Home`, `Level 1`, `Level 2`, and
+- Until Phase 79, Explorer columns use the full labels `Home`, `Level 1`, `Level 2`, and
   `Level 3`. Do not expose `L1`, `L2`, `L3`, `Home-L3`, or similar abbreviations
   or repeat a selected title below every column heading.
 - The Pool list, Breakdown row list, Staging Node/Bit lists, and each Explorer
@@ -2263,7 +2295,9 @@ Preserve render-driven refresh: evaluate the existing clock when the consumer re
   entry, it follows the Archive success focus rule. Trashing an unselected
   Scratch keeps the selection and focuses the next, then previous, visible
   Pool row, else the search input. Restore from `/trash` returns the Scratch through the existing
-  restore lifecycle with its rows active and no staged candidates.
+  restore lifecycle with its rows active and no staged candidates, from Phase 77 with its
+  candidates as they were (SCHEMA Hook 4). Until Phase 78 the confirmation still says that
+  they are removed.
 
 #### Item status presentation
 
@@ -2816,7 +2850,7 @@ and reopen states, the Archive command with its recovery after a reload, and the
 rows of a Scratch are placed, the Breakdown keeps its ordinary look, a row can be added and the title edited, and nothing
 is announced. An idea that is done with goes to Trash (Trash Scratch). A recovery descriptor that an older tab left in `sessionStorage` is removed
 unread. Everything in this document about the completion overlay, Archive Scratch and `VQ-11` and `VQ-12` ends with this section.
-A choice to keep an idea as done comes with the 아이디어 phase.
+A choice to keep an idea as done comes with Phase 79 ([All rows placed, done and reopened](#all-rows-placed-done-and-reopened)).
 
 Durable eligibility is exactly the approved SCHEMA predicate and is never
 implemented as a vacuous `every()`:
@@ -2896,6 +2930,132 @@ AND staged candidate count == 0
   and focus its primary action. Never navigate automatically to Archive View.
   Focus moves from the Archive slot to the destination in the render that
   shows the destination; at no point does it rest on the document body.
+
+### Ideas page (from Phases 78 and 79)
+
+Real-use DECISION "Visual stage bundle 9"; mockup DECISION "Inbox/Triage status display", "Inbox, bundle 7" and "Inbox changes to main"; Korean-first DECISION ("Real-width
+check"). Data: SCHEMA [Hooks 4, 13 and 15](SCHEMA.md#15-scratch-archive-eligibility), [Atomic command matrix](SCHEMA.md#atomic-command-matrix). Looks: DESIGN_TOKENS [Visual Stage
+Contract](DESIGN_TOKENS.md#visual-stage-contract-from-phase-57), "Parts (Phases 78 and 79)".
+
+This section says what changes in the [workspace above](#inbox--triage-workspace-rendered-for-systemrole-inbox). Phase 78 builds the list, the head, the rows and the candidates, and the outcome of
+every command of the page; Phase 79 the map, its search, placing and the done ideas. Where it says otherwise than the sections above, it wins from the phase that builds it, and what
+it does not name stays. The page speaks the device's language. An idea is a Scratch, a row a Breakdown row, a candidate a staged candidate, the map the Grid Explorer.
+
+#### What became of a command
+
+Phase 78, for the whole page at once, since its halves share one lock. It replaces [Item status presentation](#item-status-presentation) but for its first point (success shows nothing and is
+spoken once), and every `Check again`, `?`, `!`, "not applied", "conflict" and "reconciling" of the sections above.
+
+- **On its way:** after `DISPLAY_DELAY_MS` the loader, on the row, candidate, card, button or field that it is about. Nothing else shows a state. As before nothing is shown as done before the
+  answer, and the lock keeps other commands of the page away meanwhile.
+- **No answer:** the request is not sent again by itself. The account is read again after the request has ended, and the command is judged from its own rows by SCHEMA's matrix, by a pure function for
+  each command. No reconcile function is called.
+
+  | It turns out | What shows |
+  |---|---|
+  | done | as if it had been answered |
+  | not done, or refused | a toast that names the row or the idea and what did not happen, with 재시도 (below). What was typed stays in its field |
+  | changed meanwhile | "'{이름}'이(가) 다른 탭에서 바뀌었어요" (알림-52) with 보기, in the calm colour, without a line timer |
+  | not known, since the read failed too | "'{이름}'이(가) 저장됐는지 확인하지 못했어요." (알림-16) with 재시도 |
+
+- The lock ends with each of the four, so nothing on the page waits for a check any more, also when what the command was about has left the page.
+- **재시도 sends the same command once more, with the same ids and versions, by a press only.** It cannot take effect twice: what had been done answers `already_applied` and counts as done. After a refusal
+  for a taken cell it places into the nearest free cell of the same project. When the rows have moved on, the answer is "changed meanwhile". Offline nothing is sent, and the offline toast shows.
+- **The limit of rows:** 줄이 가득 찼어요. 안 쓰는 아이디어를 지우고 휴지통을 비워 주세요 (알림-53), without a number and without 재시도.
+- **A title or a row that is being edited** has no toast when it is not saved: 저장하지 못했어요. 다시 시도해 주세요. (만들기-97) stands under its field, and 저장 sends it again. Only "not known" is a toast.
+- **보기** goes to the idea and the row, brings it into view and marks it. It never throws away what is being written: in the same idea the text of the field stays; for another idea the question 계속 쓸까요? comes first; a
+  row or a title that is being edited is saved first ([Leaving an open editor](#breakdown-and-selected-scratch-context)).
+- The toasts, each one sentence:
+
+  | Not done | Row of the copy table |
+  |---|---|
+  | a row added, deleted | 알림-43, 44 |
+  | made a candidate, taken out of the candidates | 알림-45, 46 |
+  | changed to a task, to a project | 알림-47, 48 |
+  | placed, a placement undone | 아이디어-75, 알림-49 |
+  | an idea kept as done, reopened | 알림-50, 51 |
+  | an idea moved to Trash, its Undo | 알림-54, 휴지통-4 |
+
+#### The list
+
+- The head has the title 아이디어 and the number of open ideas, "2 / 7" while searching. The status band goes, with Review new, Dismiss and the line about a hidden selection. The search field has an `×` while it holds text.
+- An idea that came from elsewhere has NEW in its row, and in the folded list a dot on its button, until it is selected or the page is left.
+- The trash button stands on the selected row and on the one under the pointer or the focus.
+- **Folded at first** when the window is narrower than 1440px. Opened there it pushes the rest aside; at 1024 it may lie over the page, which the user sees at the stage. It still folds by itself when a row is begun.
+- The folded list holds open ideas alone.
+
+**Done ideas** (Phase 79). At the end of the list a group 완료 with its number, folded at first, the idea finished last on top. Each has a ✓, its age and the trash button by the rule above.
+- While searching, those that match stand under the group's head, open; the head counts open ideas only.
+- A launcher result for a done idea opens the group and selects it. When no idea is open, the group stands under the empty page's words. Its state is kept as the other state of the list is, until a reload.
+- The sidebar's badge counts open ideas.
+- Where the rules of selection above say an active Scratch, an open idea is meant. A done one is selected only by a press, a launcher result, 보기 or its Undo, and a reload selects an open one.
+- The task window, which can still open on an idea by its address, shows no circle there: an idea is finished on this page alone.
+
+#### The head and the rows
+
+- **The head:** 선택한 아이디어, the title, when it was added; 수정, 최신순 or 오래된순, the trash button. While the title is edited 취소 and 저장 stand in the place of the first two and the trash button is dim. Where the area is 440px wide or
+  less the buttons stand under the title.
+- A candidate's row is dashed and has the tag 프로젝트 or 할 일. The row added last has NEW until the next one or until the page is left.
+- **Changed in another tab while it is edited here:** after 저장 one line stands under the field: 다른 탭에서 '{줄}'(으)로 수정됐어요 (아이디어-155) with 수정본으로 바꾸기 (아이디어-156), which takes that text. 저장 once more keeps the own text, held to the version that the
+  line shows; when it has changed again by then, the line says the newer text. The title has the same. It replaces the view with both texts.
+- **The row is gone, placed or a candidate by then:** the typed text stays in a view with 쓰던 글 모두 복사 (아이디어-86), as today; its words are set at the stage.
+- The cue 아래에 더 있어요 shows that there are more rows; the map's columns and the search results have it too.
+- **Deleting a row** asks by the [question window](#question-windows-from-phase-74), text alone, red. A held `Enter` neither answers nor closes a question, nor the one about leaving.
+- **Leaving with a text begun** asks 계속 쓸까요? with 삭제 후 이동 and 이어서 작성, as it does.
+
+#### The candidates
+
+- Two wells with "프로젝트 2개" and "할 일 2개" over them, 여기로 끌어 오세요 while one is empty. There are no notices in them.
+- **A candidate dropped on the other well changes its type** ([Change staged type](SCHEMA.md#atomic-command-matrix)) and stands first there. On its own well nothing happens, without a word. Both wells light up while one is dragged.
+- Taken out by a drop on the rows or on the strip 후보에서 빼기, which comes and goes with a short motion, still under reduced motion.
+- A project's card shrinks only where its well is narrower than 84px.
+- What came from elsewhere shows at once, with "1 NEW" and NEW.
+
+#### Moving an idea to Trash, and back
+
+- **The question** (Phase 78): 아이디어를 휴지통으로 옮길까요?, "'{이름}'은(는) 휴지통에 30일간 보관되며, 그전까지 복원할 수 있어요" (아이디어-6), 취소 with the focus and 휴지통으로 이동, which is **not** red. It says nothing of rows, candidates or a text
+  that was begun. It closes with the press. The panel below asks nothing.
+- The row shows the loader until the answer; then the idea goes, the next one is selected (the [rules](#scratch-pool) above), and the toast of [Move to Trash](#move-to-trash-and-undo-from-phase-60) shows with 되돌리기.
+- **되돌리기** is `restore_bit()`: the idea is back with its rows and candidates (SCHEMA Hook 4), a done one among the done ones, whose group opens. It is selected again (user, 2027-01-01). One exception: while a text is begun or a title or a row is being edited in another idea, or something is being placed or on its way,
+  what is on screen stays. Pressed on another page, it leads nowhere. A restore in Trash brings the same back.
+- The trash button is unavailable, with its reason, while a command is on its way and while something is being placed (배치를 먼저 끝내거나 취소해 주세요).
+- **Trashed in another tab:** the window 다른 탭에서 휴지통으로 옮겼어요 in the look of the board, for an idea that was archived or deleted for good too. It counts down five seconds with the line timer; with a text begun it waits, without a countdown, and offers the text
+  to copy. It holds the focus alone; a window over it keeps its own.
+
+#### The map
+
+Phase 79.
+- **Heads:** 홈, and for the others the level with the project whose content the column shows: "1층 집안일"; without one, "1층". A long name is cut and shown whole in the tooltip.
+- **From elsewhere:** an item that another tab or device adds to an open column is held behind "1 NEW", so that the list does not move. A press shows it at once, otherwise it comes after 5 seconds, which nothing draws
+  and which stand still while something is dragged or the pointer is over that column. It stands after the projects, first among the tasks, with NEW. An item that only moved there or came back from Trash counts as such too. Own placements are never held.
+- **Search:** the results lie over the columns in two groups, 프로젝트 and 할 일, each in the order of today, in the rows of the launcher: the found letters marked, a project's path as text, a task's as its project's chip with the
+  [balloon](#the-balloon-of-a-chip), a finished task dim. Equal titles in one place have "1 / 2". A choice shows it in its column.
+- A column that refuses what is dragged turns red only under the pointer. The card under it says 여기에 배치.
+
+#### Placing
+
+Phase 79. The steps, their rules and the 100 characters stay ([Pointer placement](#pointer-placement-and-commit-reliability)).
+- The card (배치 확인, 무엇으로 배치할까요?, 프로젝트 이름 정하기) stands at the top of its column. One that is taller than the column lies at the lower right of the map, and its column is painted as the place. The path takes up to two lines.
+- When it was not placed, the card closes, the candidate or row stays, and the toast tells.
+- **Undo** of a placement: 배치한 뒤에 바뀌었어요 when it was changed or something put into it; from a done idea 완료한 아이디어예요. 다시 연 뒤 되돌려 주세요 (아이디어-157).
+
+#### All rows placed, done and reopened
+
+Phase 79.
+- **The panel** 모든 줄을 배치했어요 stands in the place of the rows, without a veil and without 취소, when the idea has at least one placed row, no other one and no candidate: at the moment the last one is placed, and each time such an idea is opened. It goes while the field holds a text and comes
+  back when that is empty. It is not there after 다시 열기, until a row is added or the page is left.
+- **완료로 남기기** is server-confirmed with the loader in its button, tells nothing, moves the idea into the group 완료 and selects the next open one. **휴지통으로 이동** asks nothing and is the move above.
+- **A done idea:** ✓ 완료, its title, "2분 전 완료 · 2일 전 추가", 다시 열기 and the trash button; 모든 항목을 정리했어요 in the place of the rows; the field is locked with 줄을 더하려면 다시 여세요. Nothing of it is dragged or edited. The time of finishing is its `mtime`.
+- **다시 열기** brings it back among the open ones, selected. Done or reopened in another tab, the page follows without a window; a text begun for an idea that was finished elsewhere stays and can be copied.
+- All rows deleted and none placed: 줄을 모두 지웠어요, no panel.
+
+#### Moving by key
+
+Phase 79, its last task, which can be left out (user, 2027-01-01). It ends the pointer-only rule of Architecture Decision 12 for this page.
+- `Space` on a row's grip or on a candidate lifts it, the arrows go to the nearest place on screen that takes it (the two wells, for a candidate the rows, the open columns of the map and their projects), `Space` drops, `Esc` gives up. The strip of keys and the spoken words are those of
+  a card ([Item menus and Grid keyboard](#item-menus-and-grid-keyboard-from-phase-60)). A project that is not on screen is opened first, as by pointer.
+- A drop on the map opens the card as a drop by pointer does, with the focus in it.
+- A click never follows a drag that `Esc` cancelled, and no internal id is spoken (Phase 78).
 
 ### Archive screen (from Phase 73)
 
@@ -3339,7 +3499,7 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
 | 1. Immediate | Position moves (Grid drag, Calendar reschedule, Chunk order), parent-change moves (a drop on a Node, a breadcrumb drop), field edits (title, description, icon, color, deadline, priority), completion toggles, creating Nodes, Bits and Chunks, and from Phase 70 adding, removing and moving a [Favorite](#favorites-from-phase-70) | Shown at once through the pending-write layer; on failure rolled back with a failure toast |
 | 2. Immediate hide | Trash and archive | The target hides at once and comes back on failure; the cascade is not predicted on the client, since descendants are reached only through the target |
 | 3. Server-confirmed | Permanent delete, Empty Trash, restore from Trash or Archive (the Undo of a Move to Trash included, from Phase 60, whose pending state is the toast's "되돌리는 중…", and from Phase 73 the Undo of an archive and of a restore), Bit-to-Node promotion, a step's delete | The control or row that started it shows a loader after `DISPLAY_DELAY_MS` and a busy state; the result appears when the function answers. The loader is the feedback F03 loader (DESIGN_TOKENS §Feedback Status Surfaces, Task 243), one loader app-wide (user, 2026-10-22) |
-| 4. Inbox/Triage commands | The SCHEMA atomic commands | Their pending/reconciling UI and reconcile contract, as built (S28) |
+| 4. Inbox/Triage commands | The SCHEMA atomic commands | Their pending/reconciling UI and reconcile contract, as built (S28); from Phase 78 the loader alone, and a toast when it was not done ([What became of a command](#what-became-of-a-command)) |
 
 - Ordinary writes stay last-write-wins: no expected version (S15).
 - A parent-change move picks its cell on the client from the snapshot,
@@ -3359,7 +3519,8 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   Trash has such a verdict (`WriteOutcomeUnknownError.kept`): a restore by the item's own state, a delete by its
   row being gone, Empty Trash by nothing being left of what was in Trash at the press.
   The Inbox commands keep their own
-  reconcile contract (S16, S26). The backup function's calls keep theirs
+  reconcile contract (S16, S26) until Phase 78; from then on they have this verdict too, each by its own rows, and 재시도 is the
+  user's press alone ([What became of a command](#what-became-of-a-command)). The backup function's calls keep theirs
   ([Account backup](#account-backup)): a longer timeout, and a status read
   instead of a snapshot refetch. An answer with HTTP status 408, 502, 503 or
   504 counts as no answer, since the request may have reached the database.
@@ -3373,7 +3534,7 @@ Everyday interactions feel as they do today (S09). Writes fall into four groups
   (user, 2026-10-26; Task 227).
 - An Inbox command that would pass an account limit (Breakdown Add, a
   placement result) returns `rejected` with `account_limit`. The Inbox shows it
-  as that command's existing rejected state, never as a toast (F11), with the
+  as that command's existing rejected state, never as a toast (F11; from Phase 78 as the toast 알림-53), with the
   reason `This account has reached its limit of {limit} {items}.` owned by
   `src/lib/copy/inbox-triage.ts`.
 - The Inbox/Triage status redesign, with its F02 delay, is Phase 50, which
@@ -3484,7 +3645,8 @@ guest, so a cancelled OAuth sign-in returns to that screen (user,
   ([Move to Trash and Undo](#move-to-trash-and-undo-from-phase-60)). From Phase
   61, (6): a create, below. From Phase 73, (7): the Undo notice of an archive, and the suggestion to
   archive ([Archiving a project](#archiving-a-project-and-its-undo-from-phase-73)). From Phase 75 use (5) is also the Undo of a cleared date on the
-  [Calendar](#clearing-a-date), and use (2) a step dropped past its task's deadline and its project's too. A restore keeps use (3) with the words and
+  [Calendar](#clearing-a-date). From Phase 78, (8): a command of the Ideas page that was not done, is not known or met a change of another
+  tab ([What became of a command](#what-became-of-a-command)), which ends "never for Inbox item states", and use (5) for an idea moved to Trash. From Phase 75 use (2) is also a step dropped past its task's deadline and its project's too. A restore keeps use (3) with the words and
   buttons of [Restore toasts](#restore-toasts-from-phase-73).
 - **Two buttons and bold words** (from Phase 73): a toast can have a second button (열기 beside 되돌리기) and a part of its sentence in
   bold, the place an item went to. Its text wraps up to the toast's width, and both buttons stay whole.
@@ -3878,6 +4040,9 @@ is authoritative when a state might be mistaken for domain storage.
 | Forced-reload recovery identity | SCHEMA `PendingOperationRecovery` in current-tab `sessionStorage`, owned by the Archive operation coordinator | Until Phase 73, which removes the Archive from the Ideas page. Archive only; written before dispatch, validated on read, cleared after terminal reconcile; no payload, draft, UI cache, mutation queue, or other workflow kind |
 | Device-local Inbox preference | Proposed `src/stores/triage-preferences-store.ts`, persisted and validated: Pool created-at sort and Breakdown created-at sort, and from Phase 50 the last selected Scratch id (feedback F27) | Survives route/reload/session; sorts default independently to DESC when missing/invalid; a saved Scratch id that no longer resolves to an active Scratch of this account (deleted, archived, another account) falls back as below; never enters content records or remote data |
 
+From Phases 78 and 79 ([Ideas page](#ideas-page-from-phases-78-and-79)) the app session also holds whether the group 완료 is open, and the mounted page what is NEW, the arrivals that the map holds back and the ideas
+that were just reopened; the reconciling states, the completion overlay and the recovery identity are gone. None of it is stored.
+
 Within Inbox/Triage work state, **only Pool sort, Breakdown sort and, from
 Phase 50, the last selected Scratch are device-local persisted preferences**. Existing application-wide theme
 preference is not converted into Inbox workflow storage.
@@ -4193,7 +4358,7 @@ Infrastructure files that don't follow the File Organization Conventions above.
 | `.env.local.example` *(Phase 42)* | Names of the public env vars; values live in git-ignored `.env.local` |
 | `src/lib/db/schema.ts` | Zod validation schemas and TypeScript types (from SCHEMA.md) |
 | `src/lib/copy/resource.ts`, `common.ts`, `date-number.ts` *(Phase 57)* | The resource shape (one interface per module, a Korean and an English value per key, slots filled by name) and the moved 공통 and 날짜 · 숫자 groups of the copy table ([Copy and Localization](#copy-and-localization)) |
-| `src/lib/copy/inbox-triage.ts` *(English only until the Ideas screen phase)* | `InboxTriageCopy` core-English resource keys/values for visible copy, statuses, reasons, live regions, and accessible names; exact `VQ-*`-reserved wording stays blocked |
+| `src/lib/copy/inbox-triage.ts` *(English only until Phase 78, which moves it into `ideas.ts` in both languages)* | `InboxTriageCopy` core-English resource keys/values for visible copy, statuses, reasons, live regions, and accessible names; exact `VQ-*`-reserved wording stays blocked |
 | `src/lib/constants.ts` | Grid dimensions (18×9), aging thresholds (6/13 days: 0–6 / 7–13 / 14+), urgency thresholds (two levels, 7 and 3 days), trash retention (30 days); `DISPLAY_DELAY_MS` (300, from Task 243), and from the SaaS phases `REQUEST_TIMEOUT_MS` (15000) and the 30-second connection probe interval; from Phase 52 `EDGE_REQUEST_TIMEOUT_MS` (160000) |
 | `src/lib/utils/bfs.ts` | BFS auto-placement algorithm — finds nearest empty cell from a starting position |
 | `src/lib/utils/aging.ts` | Aging state computation — Fresh/Stagnant/Neglected from each item's age (a Node's latest `mtime` over every live depth), with the deadline, completion and waiting pauses (SCHEMA Key Queries, Aging state) |

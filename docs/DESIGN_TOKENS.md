@@ -267,7 +267,7 @@ probe), as Task 282 did; nothing here is guessed ahead of the measurement.
   confirm leaves with Phase 60; which of the remaining Grid confirms (the two
   move confirms, the deadline conflict) become alerts and read
   `--grid-confirm-width` is the card family and task window phases' (Phase 57
-  mi-9).
+  mi-9). From Phase 74 every confirm has the one frame of "Parts (Phase 74, the questions)".
 - **Toast place:** Phase 60 writes the Default value of the "Toast place"
   setting below (top-left of the working area); retro-mac's waits for its
   skin phase.
@@ -551,6 +551,36 @@ token table below; nothing is guessed ahead of the measurement. Phase 75 has no 
 - **Narrow:** by container queries on the Calendar's own area (probes `week` at 1512, 1280 and 1024, `drag-list` at 1280). Column widths are whole pixels.
 - The proposals are compared by eye, not by the tool (PLANNING_STANDARD §5.4).
 
+**Parts (Phase 74, the questions).** SPEC [Question windows](SPEC.md#question-windows-from-phase-74). The user chose them on
+proposals (2027-01-01): `grid-final-board@a63d4b3`, branch `proposals/bundle-9`, `#/options/b9-set`, compared by eye. The task that builds the part
+measures the values there and writes them as rows of the token table below.
+- **The frame** is the alert part, `data-surface="alert"`, for every use: 440px wide, the title 18px, the text 14.5px, two buttons 42px high that
+  share the width. `--confirm-width` becomes 440px, and `--grid-confirm-width` with `data-width="grid"` goes. The deletion of an account and the restore of a backup keep
+  the account window's 560px (the account phase).
+- **The button that answers** is black (`primary`); it is red (`danger`) only for what cannot be brought back. `data-tone` follows it: `stop` with red, otherwise `caution`.
+- **The list** `data-slot="question-list"`: one box with a thin edge; a row with the project's drawing on its colour, a task's circle or an idea's bulb, its name, and at the right
+  a number or a date; what is inside a project hangs on a line under it; "외 {n}개" pale. A date that changes: the old one pale, an arrow, the new one bold.
+- **A word that matters** in the text is bold; a date that decides has the lime line (`mark`), as the pulling window's title.
+- The two ways (`#/options/b9-existing/b`) are drawn by the account phase.
+
+**Parts (Phases 78 and 79, the Ideas page).** SPEC [Ideas page](SPEC.md#ideas-page-from-phases-78-and-79). What the board does not draw, or draws in an older form, follows the proposals that the
+user chose (2027-01-01): `grid-final-board@a63d4b3`, branch `proposals/bundle-9`, named "proposal" below. As before, the task that builds each part measures its values on the named scenes and writes them
+as rows of the token table below; nothing is guessed ahead of the measurement. From then on [Inbox / Triage Surface Contract](#inbox--triage-surface-contract) and its `DP-VQ` realizations no longer describe that part.
+- **The list** `data-surface="pane"`: a row `data-part="candidate"`, `data-selected` on the lime, the trash button in it; NEW; the folded list with its dot; the group 완료 with its ✓ rows (probes `ideas/rest`, `row-actions`, `collapsed`, `arrival`, `search*`, `done-*`;
+  proposal `options/b9-done/a`, `b`). The pale words of a done idea reach 4.5:1 (Phase 57 mi-4), where the board's do not.
+- **The head** and its buttons, in title edit too (probes `rest`, `title-edit`, `title-empty`).
+- **A row:** solid, dashed as a candidate with `data-part="tag"`, in edit, with its line of a change elsewhere in ink, not red (probes `rest`, `row-actions`, `row-locked`, `row-edit`, `row-empty`, `add-*`; proposal `options/b9-edit/a`). A button keeps its size in every state (Phase 57 mi-8).
+- **The wells** `data-part="drop"` and the candidates: a project's small square card, a task's row (probes `rest`, `stage-*`, `retype-*`, `unstage-*`, `staging-new`).
+- **The drag token** with its ink outline, without a tilt (probes `stage-drag`, `node-targets`, `bit-targets`, `direct-drag`).
+- **The map:** its columns and heads, the card of a project and of a task (the row card of Phase 76 when it is there, otherwise today's card of Phase 67), "1 NEW", the cue (probes `ex-*`); the results in the launcher's row (probe `ex-search`; proposal `options/b7-chip/ideas/tip`,
+  `grid-final-board@27d8668`). The name in a head: `guide/ideas/3`.
+- **The placing card** in its column and floating (probes `place-*`, `direct-*`, `title-*`, `confirm-full`).
+- **The panel** of an idea whose rows are all placed, and the done idea (probes `complete-choice`, `done-selected`; proposal `options/b9-done/a`).
+- **The window about an idea trashed elsewhere** (probe `removed-elsewhere`) and the calm toast (proposal `options/b9-changed/a`).
+- **By key:** the token above its place and the strip of keys (proposal `options/b9-keys/a`, `b`).
+- The light bulb of the sidebar stands wherever the page draws the tray (Phase 70 mi-7).
+- **Narrow:** the head's buttons and a candidate's card by container queries on their own area; the list folds by the window's width (probes `rest` at 1024, `title-over` at 1024).
+
 **Project icons (from Phase 64).** The default theme draws its own 37 icons, taken
 from the board as assets (`CLAUDE.md` References; mockup DECISION "Node icons"), and
 the 2×2 default (`Cells`): the proposal B, one board divided into four with one item in one
@@ -670,7 +700,7 @@ Default rows (Task 279; light; the dark column stays empty, token rule 4). "inv.
 | `--dialog-padding`, `--confirm-padding`, `--account-padding` | Dialog padding per kind | 24px (today's, kept; Task 281); 24px 24px 20px 24px; 24px 28px | inv. x3; probe `account/signed` | |
 | `--dialog-width` | A dialog with no kind | 512px (today's, kept; Task 281) | — | |
 | `--close-size` | A dialog's close part | 30px | probe `create/bit-new` (Task 281) | |
-| `--grid-confirm-width`, `--confirm-width`, `--create-width`, `--account-width` | Dialog widths (the task window keeps `--bit-detail-max-width` 40rem) | 420px, 480px, 520px, 560px; the first by `data-width="grid"` on an alert: the quick-add question and the deepest-level notice (Task 295) | inv. x3, x4, 7, x6 | |
+| `--grid-confirm-width`, `--confirm-width`, `--create-width`, `--account-width` | Dialog widths (the task window keeps `--bit-detail-max-width` 40rem) | 420px, 480px, 520px, 560px (from Phase 74 `--confirm-width` is 440px and the first one goes); the first by `data-width="grid"` on an alert: the quick-add question and the deepest-level notice (Task 295) | inv. x3, x4, 7, x6 | |
 | `--menu-width`, `--menu-padding`, `--menu-row-height`, `--menu-row-padding` | Menu | 260px, 6px, 36px, 7px 10px | inv. 5; probe `menu/node-point` | |
 | `--menu-width-one-row` | A one-row menu's minimum (`--menu-width` is the minimum of a menu of two rows or more) | 8rem (128px, today's) | user, 2026-12-20, Task 282 Q4 C: today's one-row menus keep their width; from Phase 60 those are a built-in Node's (Open), in the sidebar (and on a Grid until Phase 62), and an empty cell's with one row | |
 | `--menu-icon-size`, `--menu-icon-gap`, `--menu-separator-margin` | Menu item icon, icon to label, separator | 16px, 12px, 5px 2px | probe `menu/node-point`, `menu/bit-danger` (Task 282) | |

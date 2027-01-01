@@ -224,7 +224,7 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 메뉴-16	메뉴 · 확인 창	흐린 이유	Shorten the title to 100 characters	제목을 {n}자 이하로 줄이세요	제목을 {n}자 이하로 줄여 주세요	제목을 {n}자 이하로 줄여 주세요	Shorten the title to {n} characters	규칙	시험 번역	시험 번역 ko-ui.ts	폭: 지금보다 약 15px 김(자리 238px)	2	http://localhost:5200/#/menu/default/promote-long	②-가 3 · "…하세요"보다 부드러운 해요체 — 할 일 창과 같게 예: 제목을 100자 이하로 줄이세요
 메뉴-17	메뉴 · 확인 창	머리글	Delete permanently?	영구 삭제할까요?	영구 삭제할까요?	영구 삭제할까요?	Delete permanently?	제안	시험 번역	시험 번역 ko-ui.ts		2	http://localhost:5200/#/menu/default/confirm-delete	
 메뉴-18	메뉴 · 확인 창	머리글	Permanently delete all items?	모든 항목을 영구 삭제할까요?	휴지통을 비울까요?	휴지통을 비울까요?	Empty Trash?	제안	시험 번역	시험 번역 ko-ui.ts		2	http://localhost:5200/#/menu/default/confirm-empty	단추 "휴지통 비우기"와 같은 말로
-메뉴-19	메뉴 · 확인 창	창 글	This cannot be undone.	되돌릴 수 없어요.	되돌릴 수 없어요.	되돌릴 수 없어요	This can't be undone	제안	시험 번역	시험 번역 ko-ui.ts		2	http://localhost:5200/#/menu/default/confirm-empty	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌(휴지통 검색 중 비우기 창은 둘째 문장 '검색에 보이는 …모두 삭제돼요.'가 붙어 두 문장 덩어리 — 온점 그대로 '되돌릴 수 없어요.') · DECISION의 같은 글은 다른 자리(Explorer) 이야기
+메뉴-19	메뉴 · 확인 창	창 글	This cannot be undone.	되돌릴 수 없어요.	되돌릴 수 없어요.	되돌릴 수 없어요	This can't be undone	제안	시험 번역	시험 번역 ko-ui.ts		2	http://localhost:5200/#/menu/default/confirm-empty	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌(휴지통 검색 중 비우기 창은 둘째 문장 '검색에 보이는 …모두 삭제돼요.'가 붙어 두 문장 덩어리 — 온점 그대로 '되돌릴 수 없어요.') · DECISION의 같은 글은 다른 자리(Explorer) 이야기 · 바뀜(user, 2027-01-01, 묶음 9): "이 작업은 되돌릴 수 없어요" — Phase 74의 묻는 창 작업이 코드 리소스와 함께 확정과 영문 확정을 바꿈(copy-table 테스트가 둘을 비교)
 메뉴-20	메뉴 · 확인 창	단추	Delete all	모두 삭제	비우기	비우기	Empty Trash	제안	시험 번역	시험 번역 ko-ui.ts		2	http://localhost:5200/#/menu/default/confirm-empty	"휴지통을 비울까요?" 창의 단추
 메뉴-21	메뉴 · 확인 창	데모 이름	Tidy the sitemap	사이트맵 정리	사이트맵 정리	사이트맵 정리		데모	데모	화면 파일 글	지금도 넘침(말줄임)	244	http://localhost:5200/#/grid/default/project	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
 메뉴-22	메뉴 · 확인 창	데모 이름	sort	정리	정리	정리		데모	데모	화면 파일 글		182	http://localhost:5200/#/grid/default/project	B 데모 세계(ko-demo.tsv)로 화면에서 바뀜
@@ -316,6 +316,18 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 알림-40	알림(toast)	알림			'{이름}'의 마감을 되돌리지 못했어요	'{이름}'의 마감을 되돌리지 못했어요		사용자	새 제안	묶음 7 /craft-docs				그 밖의 까닭, [재시도] · 확정(user, 2027-01-01)
 알림-41	알림(toast)	알림			'{이름}'의 날짜를 되돌리지 못했어요	'{이름}'의 날짜를 되돌리지 못했어요		사용자	새 제안	묶음 7 /craft-docs				단계, 그 밖의 까닭, [재시도] · 확정(user, 2027-01-01)
 알림-42	알림(toast)	알림			프로젝트 마감보다 늦어 '{이름}'의 날짜를 옮기지 못했어요	프로젝트 마감보다 늦어 '{이름}'의 날짜를 옮기지 못했어요		사용자	새 제안	묶음 7 /craft-docs				단계를 프로젝트 마감보다 늦은 날에 놓았을 때 · 확정(user, 2027-01-01)
+알림-43	알림(toast)	알림			'{줄}'을(를) 추가하지 못했어요	'{줄}'을(를) 추가하지 못했어요		사용자	새 제안	묶음 9 /craft-docs				아이디어의 줄, [재시도] · 확정(user, 2027-01-01)
+알림-44	알림(toast)	알림			'{줄}'을(를) 지우지 못했어요	'{줄}'을(를) 지우지 못했어요		사용자	새 제안	묶음 9 /craft-docs				[재시도] · 확정(user, 2027-01-01)
+알림-45	알림(toast)	알림			'{줄}'을(를) 후보로 옮기지 못했어요	'{줄}'을(를) 후보로 옮기지 못했어요		사용자	새 제안	묶음 9 /craft-docs				[재시도] · 확정(user, 2027-01-01)
+알림-46	알림(toast)	알림			'{줄}'을(를) 후보에서 빼지 못했어요	'{줄}'을(를) 후보에서 빼지 못했어요		사용자	새 제안	묶음 9 /craft-docs				[재시도] · 확정(user, 2027-01-01)
+알림-47	알림(toast)	알림			'{줄}'을(를) 할 일로 바꾸지 못했어요	'{줄}'을(를) 할 일로 바꾸지 못했어요		사용자	새 제안	묶음 9 /craft-docs				[재시도] · 확정(user, 2027-01-01)
+알림-48	알림(toast)	알림			'{줄}'을(를) 프로젝트로 바꾸지 못했어요	'{줄}'을(를) 프로젝트로 바꾸지 못했어요		사용자	새 제안	묶음 9 /craft-docs				[재시도] · 확정(user, 2027-01-01)
+알림-49	알림(toast)	알림			'{줄}'의 배치를 되돌리지 못했어요	'{줄}'의 배치를 되돌리지 못했어요		사용자	새 제안	묶음 9 /craft-docs				[재시도] · 확정(user, 2027-01-01)
+알림-50	알림(toast)	알림			'{아이디어}'을(를) 완료로 남기지 못했어요	'{아이디어}'을(를) 완료로 남기지 못했어요		사용자	새 제안	묶음 9 /craft-docs				[재시도] · 확정(user, 2027-01-01)
+알림-51	알림(toast)	알림			'{아이디어}'을(를) 다시 열지 못했어요	'{아이디어}'을(를) 다시 열지 못했어요		사용자	새 제안	묶음 9 /craft-docs				[재시도] · 확정(user, 2027-01-01)
+알림-52	알림(toast)	알림			'{이름}'이(가) 다른 탭에서 바뀌었어요	'{이름}'이(가) 다른 탭에서 바뀌었어요		사용자	새 제안	묶음 9 /craft-docs				[보기] · 차분한 색, 시간 줄 없음 · 확정(user, 2027-01-01)
+알림-53	알림(toast)	알림			줄이 가득 찼어요. 안 쓰는 아이디어를 지우고 휴지통을 비워 주세요	줄이 가득 찼어요. 안 쓰는 아이디어를 지우고 휴지통을 비워 주세요		사용자	새 제안	묶음 9 /craft-docs				줄의 한도 · 확정(user, 2027-01-01)
+알림-54	알림(toast)	알림			'{아이디어}'을(를) 휴지통으로 옮기지 못했어요	'{아이디어}'을(를) 휴지통으로 옮기지 못했어요		사용자	새 제안	묶음 9 /craft-docs				[재시도] · 알림-9의 둘째 문장("원래 자리로 돌아왔어요")은 아이디어가 자리를 떠나지 않으므로 뺌 · 세션이 씀, 확정(user, 2027-01-01)
 만들기-1	만들기 창	단추	Create Bit	할 일 만들기	할 일 만들기	할 일 만들기	Create task	제안	시험 번역	이름 바꾸기 층(rename.ts)		36	http://localhost:5200/#/create/default/bit-new	
 만들기-2	만들기 창	글	in Clients	in {이름}	{이름} 안	{이름}		사용자	시험 번역	화면 파일 글		24	http://localhost:5200/#/create/default/bit-new	②-가 4 — 이름 뒤 조사(에)를 씀, 런처 칩 "짐 정리에"와 같은 꼴 · 부모 표시 "in Clients" — 이름 뒤 조사 없이 "안" 예: in 콘텐츠 · in 주말 여행 아이디어 · in 밑반찬 · 확정 고침(user, 2026-12-24, 묶음 4 제안): "에"를 뺌, "{이름} · 변경"
 만들기-3	만들기 창	단추	Create Node	프로젝트 만들기	프로젝트 만들기	프로젝트 만들기	Create project	제안	시험 번역	이름 바꾸기 층(rename.ts)		4	http://localhost:5200/#/create/default/node-new	
@@ -448,8 +460,8 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 아이디어-3	아이디어	글	Return to Breakdown	줄 목록으로 되돌리기	줄 목록으로 되돌리기	줄 목록으로 되돌리기		제안	시험 번역	이름 바꾸기 층(rename.ts)		12	http://localhost:5200/#/ideas/default/retype-node-drag	
 아이디어-4	아이디어	말풍선 · 안내	New to Inbox?	New to 아이디어?	아이디어 화면이 처음인가요?	아이디어에 처음 오셨나요?		사용자	시험 번역	이름 바꾸기 층(rename.ts)		6	http://localhost:5200/#/ideas/default/invite	사용자 아이디어-4 · 옛 첫 진입 카드 — 기능별 안내(g51)로 바뀌었으면 이 장면은 옛것(판단)
 아이디어-5	아이디어	머리글	Move Scratch to Trash?	아이디어를 휴지통으로 옮길까요?	아이디어를 휴지통으로 옮길까요?	아이디어를 휴지통으로 옮길까요?		제안	시험 번역	이름 바꾸기 층(rename.ts)		4	http://localhost:5200/#/ideas/default/trash-confirm	
-아이디어-6	아이디어	창 글	“Plan mom's birthday trip” moves to Trash. You can restore it from Trash for 30 days.	“{이름}” moves to Trash. You can restore it from Trash for {n} days.	'{이름}' 아이디어가 휴지통으로 가요. {n}일 동안 휴지통에서 복원할 수 있어요.	'{이름}'이(가) 휴지통으로 가요. {n}일 동안 휴지통에서 복원할 수 있어요.		규칙	시험 번역	화면 파일 글		4	http://localhost:5200/#/ideas/default/trash-confirm	②-가 4 — 종류 낱말(아이디어) 빼고 이름 뒤 조사 · 이름 뒤 조사 없음 — "아이디어가" 예: “주말 여행 아이디어” moves to Trash. You can restore it from Trash for 30 days. · “삭제한 소개 초안” moves to Trash. You can restore it from Trash for 30 days.
-아이디어-7	아이디어	창 글	2 rows you haven’t placed will disappear	배치하지 않은 줄 {n}개가 사라져요	배치하지 않은 줄 {n}개가 사라져요	배치하지 않은 줄 {n}개가 사라져요		제안	시험 번역	화면 파일 글		4	http://localhost:5200/#/ideas/default/trash-confirm	예: 배치하지 않은 줄 2개가 사라져요 · 배치하지 않은 줄 3개가 사라져요
+아이디어-6	아이디어	창 글	“Plan mom's birthday trip” moves to Trash. You can restore it from Trash for 30 days.	“{이름}” moves to Trash. You can restore it from Trash for {n} days.	'{이름}' 아이디어가 휴지통으로 가요. {n}일 동안 휴지통에서 복원할 수 있어요.	'{이름}'은(는) 휴지통에 30일간 보관되며, 그전까지 복원할 수 있어요		사용자	시험 번역	화면 파일 글		4	http://localhost:5200/#/ideas/default/trash-confirm	②-가 4 — 종류 낱말(아이디어) 빼고 이름 뒤 조사 · 이름 뒤 조사 없음 — "아이디어가" 예: “주말 여행 아이디어” moves to Trash. You can restore it from Trash for 30 days. · “삭제한 소개 초안” moves to Trash. You can restore it from Trash for 30 days. · 바뀜(user, 2027-01-01, 묶음 9). 앞 확정 "'{이름}'이(가) 휴지통으로 가요. {n}일 동안 휴지통에서 복원할 수 있어요."
+아이디어-7	아이디어	창 글	2 rows you haven’t placed will disappear	배치하지 않은 줄 {n}개가 사라져요	배치하지 않은 줄 {n}개가 사라져요	배치하지 않은 줄 {n}개가 사라져요		제안	시험 번역	화면 파일 글		4	http://localhost:5200/#/ideas/default/trash-confirm	예: 배치하지 않은 줄 2개가 사라져요 · 배치하지 않은 줄 3개가 사라져요 · 쓰지 않음(user, 2027-01-01, 묶음 9): 후보와 줄이 모두 돌아온다
 아이디어-8	아이디어	머리글	Name this Node	Name this 프로젝트	프로젝트 이름 정하기	프로젝트 이름 정하기		제안	시험 번역	이름 바꾸기 층(rename.ts)		4	http://localhost:5200/#/ideas/default/title-shorten	"Name this" 영문이 남음
 아이디어-9	아이디어	글	Source: Collect every old family photo from grandma's albums, scan them at high resolution, and sort them by year for the anniversary book	Source: {이름}	원래 줄: {이름}	원래 줄: {이름}		제안	시험 번역	이름 바꾸기 층(rename.ts)		4	http://localhost:5200/#/ideas/default/title-shorten	예: Source: 지난 분기 회고 노트
 아이디어-10	아이디어	글	The source is 130 characters. A Node title can be up to 100. The source won’t change.	The source is {n} characters. A 프로젝트 title can be up to {n}. The source won’t change.	원래 줄은 {n}자예요. 프로젝트 제목은 {n}자까지 쓸 수 있어요. 원래 줄은 바뀌지 않아요.	프로젝트 제목은 {n}자까지 쓸 수 있어요. 현재 {n}자예요.		사용자	시험 번역	이름 바꾸기 층(rename.ts)		4	http://localhost:5200/#/ideas/default/title-shorten	사용자 아이디어-10(맞춤법: {n}자까지 · {n}자예요). 셋째 문장(원래 줄은 바뀌지 않아요)은 사용자 글에 없어 뺌 · 예: The source is 130 characters. A 프로젝트 title can be up to 100. The source won’t change.
@@ -462,7 +474,7 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 아이디어-17	아이디어	빈 화면 · 오류	Enter breakdown content.	줄 내용을 적어 주세요.	줄 내용을 적어 주세요	내용을 적어 주세요		사용자	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/ideas/default/row-empty	사용자 아이디어-17
 아이디어-18	아이디어	머리글	Delete breakdown?	이 줄을 지울까요?	이 줄을 지울까요?	이 줄을 지울까요?		제안	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/ideas/default/row-delete	
 아이디어-19	아이디어	창 글	This note will be removed from the selected Scratch.	이 줄은 고른 아이디어에서 지워져요.	이 줄은 아이디어에서 지워져요.	이 줄은 아이디어에서 지워져요		제안	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/ideas/default/row-delete	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌 · "고른"을 뺌
-아이디어-20	아이디어	창 글	2 task candidates will disappear	할 일 후보 {n}개가 사라져요	할 일 후보 {n}개가 사라져요	할 일 후보 {n}개가 사라져요		제안	시험 번역	화면 파일 글		2	http://localhost:5200/#/ideas/default/trash-confirm	(짝 "프로젝트 후보 {n}개가 사라져요"는 정해짐) 예: 할 일 후보 2개가 사라져요
+아이디어-20	아이디어	창 글	2 task candidates will disappear	할 일 후보 {n}개가 사라져요	할 일 후보 {n}개가 사라져요	할 일 후보 {n}개가 사라져요		제안	시험 번역	화면 파일 글		2	http://localhost:5200/#/ideas/default/trash-confirm	(짝 "프로젝트 후보 {n}개가 사라져요"는 정해짐) 예: 할 일 후보 2개가 사라져요 · 쓰지 않음(user, 2027-01-01, 묶음 9): 후보와 줄이 모두 돌아온다
 아이디어-21	아이디어	글	Keep this Scratch as done, or move it to Trash.	이 아이디어를 완료로 남기거나 휴지통으로 옮기세요.	이 아이디어를 완료로 남기거나 휴지통으로 옮겨 주세요.	이 아이디어를 완료로 남기거나 휴지통으로 옮겨 주세요		제안	시험 번역	이름 바꾸기 층(rename.ts)		2	http://localhost:5200/#/ideas/default/complete-choice	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌 · 안내 g51의 "아이디어를 보관하려면 완료로, 필요 없다면 휴지통으로 보내 보세요"(정해짐)와 같은 뜻 — 말을 맞출지 판단
 아이디어-22	아이디어	알림	Moved “Plan mom's birthday trip” to Trash	Moved “{이름}” to Trash	'{이름}' 아이디어를 휴지통으로 옮겼어요	'{이름}'을(를) 휴지통으로 옮겼어요		규칙	시험 번역	화면 파일 글		2	http://localhost:5200/#/ideas/default/trash-toast	②-가 4 · 예: Moved “주말 여행 아이디어” to Trash
 아이디어-23	아이디어	창 글		Moving to “{이름}” in {n} seconds.	{n}초 뒤 '{이름}'(으)로 옮겨 가요.	{n}초 뒤 '{이름}'(으)로 옮겨 가요		규칙	시험 번역	화면 파일 글		2	http://localhost:5200/#/ideas/default/removed-elsewhere	②-가 4 — 이름 뒤 조사 (으)로를 받침으로 고름 · 온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌 · 이름 뒤 조사를 피하려면 "{n}초 뒤 '{이름}' 아이디어로 옮겨 가요"(판단) 예: Moving to “Blog idea: grids as memory” in 4 seconds.
@@ -490,7 +502,7 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 아이디어-45	아이디어	꼬리표		Working on	지금 나누는 아이디어	선택한 아이디어		되물음	새 제안	화면 파일 글	폭: 지금보다 약 37px 김(자리 786px)	146	http://localhost:5200/#/ideas/default/rest	Q5 + 되물음 "선택한, not 고른"(사용자 아이디어-45 물음의 답) · 가운데 칸 위 꼬리표 — 고른 아이디어 이름 앞. 짧게 하면 "고른 아이디어"(판단)
 아이디어-46	아이디어	단추		Search	검색	검색		제안	새 제안	화면 파일 글		144	http://localhost:5200/#/ideas/default/rest	
 아이디어-47	아이디어	단추		Add	추가	추가		제안	새 제안	화면 파일 글		136	http://localhost:5200/#/ideas/default/rest	
-아이디어-48	아이디어	글		Level {n}	{n}층	{n}층		규칙	새 제안	화면 파일 글		130	http://localhost:5200/#/ideas/default/rest	②-가 7 홈 · 1층 · 2층 · 3층 · 아래 지도의 층 머리(Level 1 · 2) — 아카이브 트리의 "1층"과 같게. "{n}단계"는 할 일의 단계(step)와 겹침(판단) 예: Level 1 · Level 2 · Level 3
+아이디어-48	아이디어	글		Level {n}	{n}층	{n}층 {이름}		사용자	새 제안	화면 파일 글		130	http://localhost:5200/#/ideas/default/rest	②-가 7 홈 · 1층 · 2층 · 3층 · 아래 지도의 층 머리(Level 1 · 2) — 아카이브 트리의 "1층"과 같게. "{n}단계"는 할 일의 단계(step)와 겹침(판단) 예: Level 1 · Level 2 · Level 3 · 바뀜(user, 2027-01-01, 묶음 9): 고른 프로젝트의 이름도. 고르지 않았으면 "{n}층"
 아이디어-49	아이디어	글		Done	완료	완료		제안	새 제안	화면 파일 글		126	http://localhost:5200/#/ideas/default/rest	
 아이디어-50	아이디어	빈 화면 · 오류		Drag rows here	줄을 여기로 끌어 오세요	여기로 끌어 오세요		사용자	새 제안	화면 파일 글		20	http://localhost:5200/#/ideas/default/empty-break	사용자 아이디어-50 · 후보 칸이 빌 때. 안내 g51의 "…끌어다 놓으세요"와 같은 꼴
 아이디어-51	아이디어	글		New	새로	NEW		사용자	새 제안	화면 파일 글		18	http://localhost:5200/#/grid/default/project-newly	사용자 아이디어-51 · 60 "한글에서도 NEW 그대로"(Q6을 대신함) · NEW 표시(방금 생긴 줄). 시험 번역 "새로"와 같게 — 짧은 꼬리표라 "새 항목"보다 짧게
@@ -517,10 +529,10 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 아이디어-72	아이디어	말풍선 · 안내		Finish or cancel the placement first	배치를 먼저 끝내거나 취소해 주세요	배치를 먼저 끝내거나 취소해 주세요		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/ideas/default/trash-why	흐린 이유(온점 없음)
 아이디어-73	아이디어	빈 화면 · 오류		No items in this grid	여기에는 아직 아무것도 없어요	여기에는 아직 아무것도 없어요		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/ideas/default/ex-empty	"grid"를 쓰지 않음(11-24)
 아이디어-74	아이디어	말풍선 · 안내		Changed after placement	배치한 뒤에 바뀌었어요	배치한 뒤에 바뀌었어요		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/ideas/default/undo-why	되돌리기 흐린 이유 — 안내 g51 "…항목을 고치거나 안에 다른 항목을 넣으면 되돌릴 수 없어요"와 같은 뜻
-아이디어-75	아이디어	알림		Not placed — try again	배치하지 못했어요 · 다시 시도해 주세요	배치하지 못했어요. 다시 시도해 주세요.		규칙	새 제안	화면 파일 글		2	http://localhost:5200/#/ideas/default/place-failed	②-가 4 알림 온점(두 문장 — 둘 다 온점)
+아이디어-75	아이디어	알림		Not placed — try again	배치하지 못했어요 · 다시 시도해 주세요	'{줄}'을(를) 배치하지 못했어요		사용자	새 제안	화면 파일 글		2	http://localhost:5200/#/ideas/default/place-failed	②-가 4 알림 온점(두 문장 — 둘 다 온점) · 바뀜(user, 2027-01-01, 묶음 9). 앞 확정 "배치하지 못했어요. 다시 시도해 주세요."
 아이디어-76	아이디어	흐린 이유		Title is over {n} characters	제목이 {n}자를 넘어요	제목이 {n}자를 넘어요		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/ideas/default/direct-long	흐린 이유 예: Title is over 100 characters
 아이디어-77	아이디어	빈 화면 · 오류		Use {n} characters or fewer.	{n}자 이하로 써 주세요	{n}자 이하로 써 주세요		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/ideas/default/title-over	입력 칸 밑 오류(온점 없음) 예: Use 100 characters or fewer.
-아이디어-78	아이디어	알림		Couldn't confirm	확인하지 못했어요	확인하지 못했어요		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/ideas/default/add-unconfirmed	
+아이디어-78	아이디어	알림		Couldn't confirm	확인하지 못했어요	확인하지 못했어요		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/ideas/default/add-unconfirmed	쓰지 않음(user, 2027-01-01, 묶음 9): 알림-16을 쓴다
 아이디어-79	아이디어	머리글		Every row has a place	모든 줄을 배치했어요	모든 줄을 배치했어요		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/ideas/default/complete-choice	아이디어 다 나눔 판(11-14 완료 판) 머리
 아이디어-80	아이디어	단추		Keep as done	완료로 남기기	완료로 남기기		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/ideas/default/complete-choice	
 아이디어-81	아이디어	단추		Reopen	다시 열기	다시 열기		제안	새 제안	화면 파일 글	폭: 지금보다 약 8px 김(자리 96px)	2	http://localhost:5200/#/ideas/default/done-selected	
@@ -594,9 +606,12 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 아이디어-149	아이디어	머리글	Add a note...	추가…	추가…	추가…		정해짐	정해짐	default-theme DECISION — Names after board order 37 (user, 2026-11-20)		136	http://localhost:5200/#/ideas/default/rest	
 아이디어-150	아이디어	글	2 Nodes	프로젝트 {n}개	프로젝트 {n}개	프로젝트 {n}개		정해짐	정해짐	default-theme DECISION — Names after board order 37 (user, 2026-11-20)		114	http://localhost:5200/#/ideas/default/rest	예: 프로젝트 2개 · 프로젝트 3개
 아이디어-151	아이디어	글	Remove from staging	후보에서 빼기	후보에서 빼기	후보에서 빼기		정해짐	정해짐	default-theme DECISION — After board order 41 (user, 2026-11-22)		12	http://localhost:5200/#/ideas/default/retype-node-drag	
-아이디어-152	아이디어	창 글	2 project candidates will disappear	프로젝트 후보 {n}개가 사라져요	프로젝트 후보 {n}개가 사라져요	프로젝트 후보 {n}개가 사라져요		정해짐	정해짐	default-theme DECISION — End		2	http://localhost:5200/#/ideas/default/trash-confirm	예: 프로젝트 후보 2개가 사라져요
+아이디어-152	아이디어	창 글	2 project candidates will disappear	프로젝트 후보 {n}개가 사라져요	프로젝트 후보 {n}개가 사라져요	프로젝트 후보 {n}개가 사라져요		정해짐	정해짐	default-theme DECISION — End		2	http://localhost:5200/#/ideas/default/trash-confirm	예: 프로젝트 후보 2개가 사라져요 · 쓰지 않음(user, 2027-01-01, 묶음 9): 후보와 줄이 모두 돌아온다
 아이디어-153	아이디어	읽기 글(aria)	Drop staged item here to remove from staging	여기에 놓으면 후보에서 빠져요	여기에 놓으면 후보에서 빠져요				정해짐	default-theme DECISION — After board order 41 (user, 2026-11-22)		12	http://localhost:5200/#/ideas/default/retype-node-drag	
 아이디어-154	아이디어	읽기 글(aria)		새 아이디어	새 아이디어				정해짐	53-CL2 화면 읽기 — 접힌 목록 새 점(보이는 글 없음)		1	http://localhost:5200/#/ideas/default/collapsed	화면 읽기 · 53-CL2
+아이디어-155	아이디어	글			다른 탭에서 '{줄}'(으)로 수정됐어요	다른 탭에서 '{줄}'(으)로 수정됐어요		사용자	새 제안	묶음 9 /craft-docs				고치던 줄이나 제목의 칸 밑 · 확정(user, 2027-01-01)
+아이디어-156	아이디어	글			수정본으로 바꾸기	수정본으로 바꾸기		사용자	새 제안	묶음 9 /craft-docs				아이디어-155 옆의 단추 · 확정(user, 2027-01-01)
+아이디어-157	아이디어	글			완료한 아이디어예요. 다시 연 뒤 되돌려 주세요	완료한 아이디어예요. 다시 연 뒤 되돌려 주세요		사용자	새 제안	묶음 9 /craft-docs				배치의 되돌리기가 흐린 까닭 · 확정(user, 2027-01-01)
 캘린더-1	캘린더	머리글	Search projects, tasks and steps	프로젝트 · 할 일 · 단계 검색	프로젝트 · 할 일 · 단계 검색	프로젝트 · 할 일 · 단계 검색		제안	시험 번역	화면 파일 글		58	http://localhost:5200/#/calendar/default/week	(왼쪽 목록 검색 칸)
 캘린더-2	캘린더	글	All day	종일	하루 종일	종일		되물음	시험 번역	화면 파일 글		58	http://localhost:5200/#/calendar/default/week	되물음 "All day is 종일 everywhere"(지금 글 그대로) · 만들기 창의 "All day"와 같은 말로(종일 · 하루 종일 중 하나 — 판단)
 캘린더-3	캘린더	머리글	Task title	할 일 제목	할 일 제목	할 일 제목	Task title	제안	시험 번역	화면 파일 글		16	http://localhost:5200/#/create/default/bit-new	(빈 제목 칸의 흐린 글)
@@ -875,7 +890,7 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 휴지통-49	휴지통	머리글		Delete permanently?	영구 삭제할까요?	영구 삭제할까요?		제안	새 제안	화면 파일 글		6	http://localhost:5200/#/trash/default/del-node	
 휴지통-50	휴지통	빈 화면 · 오류		Trash is empty	휴지통이 비었어요	휴지통이 비었어요		제안	새 제안	화면 파일 글		4	http://localhost:5200/#/trash/default/empty	
 휴지통-51	휴지통	머리글		Permanently delete all items?	휴지통을 비울까요?	휴지통을 비울까요?		제안	새 제안	화면 파일 글		4	http://localhost:5200/#/trash/default/search-empty	메뉴 화면 확인 창과 같은 글
-휴지통-52	휴지통	창 글		This cannot be undone.	되돌릴 수 없어요.	되돌릴 수 없어요		제안	새 제안	화면 파일 글		4	http://localhost:5200/#/trash/default/search-empty	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌(휴지통 검색 중 비우기 창은 둘째 문장 '검색에 보이는 …모두 삭제돼요.'가 붙어 두 문장 덩어리 — 온점 그대로 '되돌릴 수 없어요.')
+휴지통-52	휴지통	창 글		This cannot be undone.	되돌릴 수 없어요.	이 작업은 되돌릴 수 없어요		사용자	새 제안	화면 파일 글		4	http://localhost:5200/#/trash/default/search-empty	온점 규칙(12-04): 한 문장 덩어리 — 끝 온점 뺌(휴지통 검색 중 비우기 창은 둘째 문장 '검색에 보이는 …모두 삭제돼요.'가 붙어 두 문장 덩어리 — 온점 그대로 '되돌릴 수 없어요.') · 바뀜(user, 2027-01-01, 묶음 9). 앞 확정 "되돌릴 수 없어요"
 휴지통-53	휴지통	단추		Delete all	비우기	비우기		제안	새 제안	화면 파일 글		4	http://localhost:5200/#/trash/default/search-empty	"휴지통을 비울까요?"의 단추
 휴지통-54	휴지통	꼬리표		Deleted earlier · 27d left	먼저 삭제함 · 27일 남음	먼저 삭제함 · 27일 남음		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/trash/default/sep-child	따로 먼저 지운 항목(11-16)
 휴지통-55	휴지통	창 글		All {n} items are deleted, not only the {n} shown by your search.	검색에 보이는 {n}개만이 아니라 {n}개 모두 삭제돼요.	검색에 보이는 {n}개만이 아니라 {n}개 모두 삭제돼요.		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/trash/default/search-empty	예: All 8 items are deleted, not only the 2 shown by your search.
@@ -951,6 +966,7 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 휴지통-125	휴지통	알림			'{이름}' 안의 항목을 복원하지 못했어요. 아직 휴지통에 있어요.	'{이름}' 안의 항목을 복원하지 못했어요. 아직 휴지통에 있어요.	Couldn't restore what's inside '{name}'. It's still in Trash.	정해짐	정해짐	Phase 69 Task 320 (사용자, 2026-12-27)		0		프로젝트가 먼저 돌아와 있고 그 안의 항목만 남은 되돌리기가 실패할 때 · 바뀜(user, 2026-12-29, 묶음 8): "'{이름}' 안의 항목을 복원하지 못했어요" — Phase 73 Task 342이 코드 리소스와 함께 확정과 영문 확정을 바꿈(copy-table 테스트가 둘을 비교)
 휴지통-126	휴지통	알림			'{이름}' 안의 항목을 복원하지 못했어요. 안에 빈 칸이 없어요.	'{이름}' 안의 항목을 복원하지 못했어요. 안에 빈 칸이 없어요.	Couldn't restore what's inside '{name}'. There's no empty cell in it.	정해짐	정해짐	Phase 69 Task 320 (사용자, 2026-12-27)		0		프로젝트가 먼저 돌아와 있고 그 안의 항목만 남은 되돌리기가 실패할 때 · 바뀜(user, 2026-12-29, 묶음 8): "빈 칸이 없어 '{이름}' 안의 항목을 복원하지 못했어요" — Phase 73 Task 342이 코드 리소스와 함께 확정과 영문 확정을 바꿈(copy-table 테스트가 둘을 비교)
 휴지통-127	휴지통	알림			'{이름}'을(를) 아카이브 › {이름}에 복원했어요	'{이름}'을(를) 아카이브 › {이름}에 복원했어요		사용자	새 제안	묶음 8 /craft-docs				상위가 아카이브에 있는 항목을 복원했을 때, 경로를 굵게 · 보드의 위치 글("아카이브 › 2025 인턴 지원")과 같은 꼴 · 확정(user, 2026-12-31)
+휴지통-128	휴지통	창 글			이 할 일을 영구 삭제해요	이 할 일을 영구 삭제해요		사용자	새 제안	묶음 9 /craft-docs				단계가 없는 할 일. 단계가 있으면 휴지통-12 · 보드 b9-set · 확정(user, 2027-01-01)
 계정-1	계정	글	Delete account	계정 삭제	계정 삭제	계정 삭제		제안	시험 번역	시험 번역 ko-ui.ts		42	http://localhost:5200/#/account/default/signed	
 계정-2	계정	머리글	Jiwon Kim	김지원	김지원	김지원		제안	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/account/default/signed	(데모 사람 이름)
 계정-3	계정	머리글	Backup	백업	백업	백업		제안	시험 번역	시험 번역 ko-ui.ts		36	http://localhost:5200/#/account/default/signed	
