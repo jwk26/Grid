@@ -338,6 +338,122 @@
     outline: var(--focus-ring-width) solid hsl(var(--ring));
   }
 
+  /* ── Theme window (Task 329) ── As wide as three previews, however many there are; it scrolls itself when it must. */
+  [data-surface="dialog"][data-kind="theme"] {
+    display: block;
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    max-height: calc(100% - 2rem);
+    padding: var(--theme-window-padding);
+    overflow-y: auto;
+  }
+
+  [data-slot="theme-head"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--theme-head-gap);
+  }
+
+  [data-surface="dialog"][data-kind="theme"] [data-part="title"] {
+    font-size: var(--theme-title-size);
+    line-height: var(--theme-title-leading);
+    font-weight: var(--theme-title-weight);
+    letter-spacing: var(--theme-title-tracking);
+  }
+
+  [data-surface="dialog"][data-kind="theme"] [data-part="close"] {
+    width: var(--theme-close-size);
+    height: var(--theme-close-size);
+    border-radius: 50%;
+    color: hsl(var(--foreground));
+  }
+
+  [data-surface="dialog"][data-kind="theme"] [data-part="close"] svg {
+    width: var(--theme-close-icon-size);
+    height: var(--theme-close-icon-size);
+  }
+
+  [data-slot="theme-list"] {
+    display: grid;
+    grid-template-columns: repeat(3, var(--theme-preview-width));
+    gap: var(--theme-preview-gap);
+  }
+
+  [data-slot="theme-choice"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--theme-name-gap);
+    min-width: 0;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    transition: transform 150ms;
+  }
+
+  [data-slot="theme-preview"] {
+    display: block;
+    height: var(--theme-preview-height);
+    overflow: hidden;
+    border-radius: var(--theme-preview-radius);
+    background-color: hsl(var(--theme-preview-ground));
+    box-shadow: var(--theme-preview-shadow);
+  }
+
+  /* Never scaled: 80 % of the app, from its top left corner. */
+  [data-slot="theme-preview"] > img {
+    width: 356px;
+    max-width: none;
+    height: 250px;
+  }
+
+  @media (hover: hover) {
+    [data-slot="theme-choice"]:hover {
+      transform: translateY(-2px);
+    }
+
+    [data-slot="theme-choice"]:hover [data-slot="theme-preview"] {
+      box-shadow: var(--theme-preview-shadow-lifted);
+    }
+  }
+
+  /* Outside the crop, so that nothing moves with it. */
+  [data-slot="theme-choice"][aria-checked="true"] [data-slot="theme-preview"] {
+    outline: var(--theme-ring-width) solid hsl(var(--foreground));
+    box-shadow: 0 0 0 calc(var(--theme-ring-width) + var(--theme-ring-halo)) hsl(var(--selection-bg));
+  }
+
+  [data-slot="theme-choice"]:focus-visible [data-slot="theme-preview"] {
+    outline: var(--focus-ring-width) solid hsl(var(--ring));
+    outline-offset: var(--focus-ring-gap);
+  }
+
+  /* Its own ring and its halo stay, and the focus goes around both. */
+  [data-slot="theme-choice"][aria-checked="true"]:focus-visible [data-slot="theme-preview"] {
+    outline-offset: calc(var(--theme-ring-width) + var(--theme-ring-halo) + var(--focus-ring-gap));
+    box-shadow:
+      0 0 0 var(--theme-ring-width) hsl(var(--foreground)),
+      0 0 0 calc(var(--theme-ring-width) + var(--theme-ring-halo)) hsl(var(--selection-bg));
+  }
+
+  [data-slot="theme-name"] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: var(--theme-name-height);
+    font-size: var(--theme-name-size);
+    font-weight: var(--theme-name-weight);
+  }
+
+  [data-slot="theme-name"] > [data-part="tag"] {
+    height: auto;
+    margin: 0;
+    padding: var(--theme-tag-padding);
+    font-size: var(--theme-tag-size);
+    line-height: 1.3;
+    font-weight: var(--theme-tag-weight);
+  }
+
   /* ── Tooltip (balloon) ── */
   [data-surface="balloon"] {
     padding: var(--tooltip-padding);

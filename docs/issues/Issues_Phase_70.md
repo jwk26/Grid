@@ -468,8 +468,8 @@ Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/
 
 ### Current state
 - Status: In Progress
-- Next: stage 1, the window and its previews
-- Open: none
+- Next: the review of stage 1, then the user looks at it
+- Open: mi-11
 
 ### Log
 - Work plan:
@@ -487,6 +487,7 @@ Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/
   - **Stage 2, the rest** (`User looks at or decides: none`): the swatches leave `globals.css`, `theme-transition.test.ts` and DESIGN_TOKENS; token rows; the passages of SPEC (Theme window, Architecture Decision 17, file tables) and DESIGN_TOKENS on today's picker.
   - **Verification:** tests first, by the plan's list, with one, two and five visible themes; `sidebar.test.tsx` and `sidebar-names.test.tsx` follow; each guard taken away once; the gate without `test:db` and `check:edge`. With the hold file: the previews, the 4 comparisons, the previews beside the app at 80 %, and the plan's browser list.
   - Learnings: React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
-- Review (work plan): 5 to fix now, one high (the previews would show no card), four medium (a toast's 열기 under the window; a refused draft sent again and again; a held key at closing; double clicks) → in the plan. Notes → in the plan. Older, medium: the account and backup windows share the toast's 열기 and the refused draft → mi-7.
-- mi-7 [Open] (medium, older): with the account or backup window open, 열기 on a toast opens its task behind that window, and a refused draft of the Ideas page is sent again and again — cause: `closeRailLayers()` and the blur rule of `breakdown-panel.tsx` do not know these windows — fix: as Task 329 does for its own window; the user decides where. Found by reading, not reproduced.
+- Review (work plan): 5 to fix now, one high (the previews would show no card), four medium (a toast's 열기 under the window; a refused draft sent again and again; a held key at closing; double clicks) → in the plan. Notes → in the plan. Older, medium: the account and backup windows share the toast's 열기 and the refused draft → mi-11.
+- mi-11 [Open] (medium, older): with the account or backup window open, 열기 on a toast opens its task behind that window, and a refused draft of the Ideas page is sent again and again — cause: `closeRailLayers()` and the blur rule of `breakdown-panel.tsx` do not know these windows — fix: as Task 329 does for its own window; the user decides where. Found by reading, not reproduced.
 - Decision: go-ahead on the work plan, by the away order (user, 2027-01-01), since the review left nothing for the user.
+- Stage 1 built, with stage 2 in the same commit, since the documents and the swatches belong to the code that changed. The pictures show five projects each, moved by the script. The 4 comparisons show no difference but those in the maps' README; the window is the app's own (corners, edge, shadow).

@@ -69,7 +69,9 @@ export function dropKeyRepeats({ key, repeat }: { key: string; repeat: boolean }
   window.addEventListener("blur", end, { signal: until.signal });
 }
 
-const SMALL_LAYER = '[data-surface="menu"][role="menu"], [data-slot="popover-content"]';
+/** The theme window is a dialog, but nothing in it can be lost: what opens something from above closes it as well. */
+export const THEME_WINDOW = '[data-surface="dialog"][data-kind="theme"]';
+const SMALL_LAYER = `[data-surface="menu"][role="menu"], [data-slot="popover-content"], ${THEME_WINDOW}`;
 /** A dialog that only fades out still gives its focus back at its end. */
 const GOING_LAYER = `${SMALL_LAYER}, [data-slot="dialog-content"][data-state="closed"], [data-slot="alert-dialog-content"][data-state="closed"]`;
 const BALLOON = '[data-surface="balloon"]';

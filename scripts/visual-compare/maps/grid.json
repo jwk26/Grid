@@ -5843,6 +5843,144 @@
         }
       ]
     },
+    "theme-modal": {
+      "board": "#/theme/default/modal",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=theme]"
+        },
+        {
+          "waitFor": "[data-kind=theme] img"
+        }
+      ],
+      "origin": {
+        "board": ".sbx-modal",
+        "main": "[data-kind=theme]"
+      },
+      "entries": [
+        "theme-window",
+        "theme-title",
+        "theme-close",
+        "theme-choice",
+        "theme-preview",
+        "theme-name",
+        "theme-tag"
+      ]
+    },
+    "theme-hover": {
+      "board": "#/theme/default/hover",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=theme]"
+        },
+        {
+          "waitFor": "[data-kind=theme] img"
+        },
+        {
+          "hover": "[data-slot=theme-choice]"
+        }
+      ],
+      "origin": {
+        "board": ".sbx-modal",
+        "main": "[data-kind=theme]"
+      },
+      "entries": [
+        "theme-window",
+        "theme-title",
+        "theme-close",
+        "theme-choice",
+        "theme-preview",
+        "theme-name",
+        "theme-tag"
+      ]
+    },
+    "theme-focus": {
+      "board": "#/theme/default/focus",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=theme]"
+        },
+        {
+          "waitFor": "[data-kind=theme] img"
+        },
+        {
+          "press": "ArrowRight"
+        }
+      ],
+      "origin": {
+        "board": ".sbx-modal",
+        "main": "[data-kind=theme]"
+      },
+      "entries": [
+        "theme-window",
+        "theme-title",
+        "theme-close",
+        "theme-choice",
+        "theme-preview",
+        "theme-name",
+        "theme-tag"
+      ]
+    },
+    "theme-close": {
+      "board": "#/theme/default/close",
+      "boardWidths": [
+        1920
+      ],
+      "widths": [
+        "1920x960"
+      ],
+      "main": "/",
+      "mainReady": "button[data-triage-role=explorer-card-node]",
+      "mainSteps": [
+        {
+          "click": "[data-sidebar-key=theme]"
+        },
+        {
+          "waitFor": "[data-kind=theme] img"
+        },
+        {
+          "hover": "[data-kind=theme] [data-part=close]"
+        }
+      ],
+      "origin": {
+        "board": ".sbx-modal",
+        "main": "[data-kind=theme]"
+      },
+      "entries": [
+        "theme-window",
+        "theme-title",
+        "theme-close",
+        "theme-choice",
+        "theme-preview",
+        "theme-name",
+        "theme-tag",
+        "sidebar-balloon"
+      ]
+    },
     "task-adding": {
       "board": "#/task/default/adding",
       "boardWidths": [
@@ -8614,6 +8752,106 @@
       "main": {
         "selector": "[role=alertdialog] [data-part=button]",
         "key": "order"
+      }
+    },
+    {
+      "name": "theme-window",
+      "kind": "chrome",
+      "board": {
+        "selector": ".sbx-modal",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-kind=theme]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "theme-title",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": ".sbx-app-h h1",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-kind=theme] [data-part=title]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "theme-close",
+      "kind": "chrome",
+      "board": {
+        "selector": ".sbx-app-x",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-kind=theme] [data-part=close]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "theme-choice",
+      "kind": "chrome",
+      "board": {
+        "selector": ".sbx-th[data-id=default]",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=theme-choice]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "theme-preview",
+      "kind": "chrome",
+      "board": {
+        "selector": ".sbx-th[data-id=default] .sbx-pv",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=theme-preview]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "theme-name",
+      "kind": "chrome",
+      "board": {
+        "selector": ".sbx-th[data-id=default] .sbx-th-name",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=theme-name]",
+        "key": "fixed",
+        "limit": 1
+      }
+    },
+    {
+      "name": "theme-tag",
+      "kind": "chrome",
+      "compareText": true,
+      "board": {
+        "selector": ".sbx-th[data-id=default] .sbx-th-tag",
+        "key": "fixed",
+        "limit": 1
+      },
+      "main": {
+        "selector": "[data-slot=theme-name] [data-part=tag]",
+        "key": "fixed",
+        "limit": 1
       }
     }
   ],

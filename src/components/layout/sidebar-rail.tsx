@@ -4,7 +4,6 @@ import { Archive, Calendar, Lightbulb, Plus, Search, Trash2 } from "lucide-react
 import type { MouseEvent, ReactNode } from "react";
 import { AccountButton } from "@/components/layout/account-button";
 import { LIGHT_ONLY } from "@/components/layout/app-theme-provider";
-import { ColorThemeToggle } from "@/components/layout/color-theme-toggle";
 import type { SendProject } from "@/components/layout/favorites/favorite-menu";
 import { FavoritesPart } from "@/components/layout/favorites/favorites-part";
 import { useFavoritePlaces } from "@/components/layout/favorites/use-favorite-places";
@@ -12,6 +11,7 @@ import { HomeButton } from "@/components/layout/home-button";
 import { SidebarEntry } from "@/components/layout/sidebar-entry";
 import { SidebarPageEntry } from "@/components/layout/sidebar-page-entry";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { ThemeEntry } from "@/components/layout/theme-window";
 import { Count } from "@/components/ui/count";
 import { Signal } from "@/components/ui/signal";
 import { useArrival } from "@/hooks/use-arrival";
@@ -179,7 +179,7 @@ export function SidebarRail({
               onClick={() => onNavigate("/trash")}
               sidebarKey="trash"
             />
-            <ColorThemeToggle />
+            <ThemeEntry />
             {/* No entry yet: with dark back it would be a second Tab stop. */}
             {LIGHT_ONLY ? null : <ThemeToggle className="hover:bg-accent hover:text-foreground" />}
             <AccountButton backup={backup} variant={sessionVariant} />

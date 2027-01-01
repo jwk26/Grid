@@ -1,4 +1,4 @@
-import { afterSmallLayersClose, dropKeyRepeats } from "@/components/ui/menu-part";
+import { afterSmallLayersClose, dropKeyRepeats, THEME_WINDOW } from "@/components/ui/menu-part";
 import { isWindowFocusWanted } from "@/lib/bit-window-focus";
 import { isBlockingLayerOpen, isDragActive } from "@/lib/dialog-layer";
 import { isFocusFree, isGridEntryWanted, returnFocus, TASK_WINDOW } from "@/lib/grid-stop";
@@ -30,9 +30,11 @@ export function openLauncher(): void {
 const openPopover = (): Element | null =>
   document.querySelector('[data-slot="popover-content"][data-state="open"]:has([data-slot="sidebar-drawer"], [data-slot="sidebar-chooser"])');
 
-/** Before a toast over the open `+` menu, drawer or chooser opens something: that layer, which holds the focus, goes first. */
+const isThemeWindowOpen = (): boolean => document.querySelector(`${THEME_WINDOW}[data-state="open"]`) !== null;
+
+/** Before a toast over the open `+` menu, drawer, chooser or theme window opens something: that layer, which holds the focus, goes first. */
 export async function closeRailLayers(): Promise<void> {
-  if (useQuickCaptureStore.getState().activeOverlay !== "entry" && openPopover() === null) return;
+  if (useQuickCaptureStore.getState().activeOverlay !== "entry" && openPopover() === null && !isThemeWindowOpen()) return;
   await new Promise((done) => afterSmallLayersClose(done));
   // Asked for, and not drawn yet.
   const { activeOverlay, closeAll } = useQuickCaptureStore.getState();

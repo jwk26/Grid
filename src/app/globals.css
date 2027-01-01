@@ -289,12 +289,6 @@
   --calendar-today-border-color: hsl(var(--primary));
   --calendar-today-shadow: var(--calendar-cell-shadow);
 
-  /* Color Theme Swatches */
-  --color-theme-swatch-griddo: #f4f3ee;
-  --color-theme-swatch-neumorphism: hsl(210 20% 90%);
-  --color-theme-swatch-claymorphism: hsl(340 30% 91%);
-  --color-theme-swatch-retro-mac: hsl(0 0% 95%);
-
   /* Feedback status tokens (DP-FB-01, Task 243): HSL channel triplets. Toasts and
      badges use success/warning/error; item status (? ! and emphasis) uses the
      neutral --status-item and never the error hue. Every theme inherits these. */
@@ -484,6 +478,17 @@
   --pull-check-size: 16px; --pull-check-icon-size: 11px; --pull-check-radius: 4px;
   --pull-tile-size: 24px; --pull-tile-icon-size: 18px; --pull-tile-radius: 5px;
   --pull-stays-opacity: 0.42;
+  /* The theme window (Task 329; probes theme/modal, hover): one picture at 80 % of the app's size, which a smaller window only cuts. */
+  --theme-window-padding: 25px 31px 29px; /* with its 1px edge, the board's 26 32 30 */
+  --theme-head-gap: 24px; --theme-title-size: 26px; --theme-title-leading: 33.8px; --theme-title-weight: 800; --theme-title-tracking: -0.26px;
+  --theme-close-size: 36px; --theme-close-icon-size: 20px;
+  --theme-preview-width: 356px; --theme-preview-height: 250px; --theme-preview-gap: 22px 24px; --theme-preview-radius: 8px;
+  --theme-preview-ground: 46.7 17% 89.6%; /* #e9e7e0 */
+  --theme-preview-shadow: 0 1px 2px rgb(29 29 27 / 0.1), 0 4px 12px rgb(29 29 27 / 0.08);
+  --theme-preview-shadow-lifted: 0 10px 22px rgb(29 29 27 / 0.16);
+  --theme-ring-width: 2px; --theme-ring-halo: 3px;
+  --theme-name-gap: 9px; --theme-name-height: 22px; --theme-name-size: 15px; --theme-name-weight: 700;
+  --theme-tag-padding: 2px 8px; --theme-tag-size: 11.5px; --theme-tag-weight: 800;
   --tag-height: 19px; --tag-padding: 0 6px;
   --icon-button-height: 40px;
   --icon-button-gap: 9px;
@@ -666,6 +671,10 @@
     --sidebar-button-by-width: 38px;
     --sidebar-icon-size: 18px;
     --sidebar-line-width: 20px;
+    --theme-window-padding: 19px 27px 21px;
+    --theme-head-gap: 16px;
+    --theme-preview-width: 330px;
+    --theme-preview-gap: 16px 20px;
   }
 }
 
@@ -676,11 +685,15 @@
     --sidebar-icon-size: 16px;
     --sidebar-line-width: 18px;
     --sidebar-short-line-width: 12px;
+    --theme-window-padding: 15px 23px 17px;
+    --theme-preview-width: 280px;
+    --theme-preview-gap: 14px 18px;
   }
 }
 
 @media (height < 760px) {
   :root {
+    --theme-preview-height: 178px;
     --sidebar-button-by-height: 38px;
     --sidebar-gap: 3px;
     --sidebar-padding: 10px;

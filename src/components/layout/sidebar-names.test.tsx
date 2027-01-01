@@ -58,7 +58,7 @@ describe("the rail", () => {
     expect(document.querySelector("[title]")).toBeNull();
     useLocaleStore.setState({ language: "en" });
     rerender(<Sidebar />);
-    expect(names()).toEqual(["Home", "Add", "Launcher", "Ideas", "Calendar", "Archive", "Trash", "Theme", "Account"]);
+    expect(names()).toEqual(["Home", "Add", "Launcher", "Ideas", "Calendar", "Archive", "Trash", "Appearance", "Account"]);
   });
 
   it.each([

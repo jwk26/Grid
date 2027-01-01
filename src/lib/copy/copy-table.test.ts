@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { COLOR_THEME_LABELS } from "@/lib/color-themes";
 import { weekdayLetters } from "@/lib/locale/format-date";
 import { DATE_NUMBER_ROWS } from "@/lib/locale/format-date-rows";
 import { COMMON_COPY, COMMON_ROWS } from "./common";
@@ -259,6 +260,13 @@ describe("copy table: the pulling window", () => {
 
   it("names every string in the table", () => {
     expect(new Set(Object.values(PULL_WINDOW_ROWS))).toEqual(new Set(Object.keys(PULL_WINDOW_COPY)));
+  });
+});
+
+describe("copy table: the themes' names", () => {
+  it.each([["테마-5", "griddo"], ["테마-6", "ink"], ["테마-7", "neumorphism"], ["테마-8", "claymorphism"], ["테마-9", "retro-mac"]] as const)("%s is the name of %s in both languages", (id, theme) => {
+    const row = table.find((candidate) => candidate.id === id);
+    expect([row?.settled, row?.english]).toEqual([COLOR_THEME_LABELS[theme], COLOR_THEME_LABELS[theme]]);
   });
 });
 

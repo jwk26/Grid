@@ -71,7 +71,7 @@
 사이드바-25	사이드바	꼬리표	Idea	아이디어	아이디어	아이디어	Idea	정해짐	정해짐	default-theme DECISION — Retro-mac Korean font reopened (user, 2026-12-03, round ①)		530	http://localhost:5200/#/theme/default/modal	
 사이드바-26	사이드바	꼬리표	Add	추가	추가	추가	Add	정해짐	정해짐	default-theme DECISION — Chosen: B, the ink panel (user, 2026-12-01).		471	http://localhost:5200/#/theme/default/modal	
 사이드바-27	사이드바	꼬리표	Search	런처	런처	런처	Launcher	정해짐	정해짐	default-theme DECISION — After board order 43 (user, 2026-11-23): 런처 everywhere		463	http://localhost:5200/#/sidebar/default/name-tip	
-사이드바-28	사이드바	꼬리표	Appearance	테마	테마	테마	Theme	정해짐	정해짐	default-theme DECISION — Bundle 10 v3 notes (user, 2026-11-19): the Korean UI says 테마 everywhere		461	http://localhost:5200/#/theme/default/modal	사이드바 이름("the Korean UI says 테마 everywhere", 11-19)
+사이드바-28	사이드바	꼬리표	Appearance	테마	테마	테마	Appearance	정해짐	정해짐	default-theme DECISION — Bundle 10 v3 notes (user, 2026-11-19): the Korean UI says 테마 everywhere		461	http://localhost:5200/#/theme/default/modal	사이드바 이름("the Korean UI says 테마 everywhere", 11-19)
 사이드바-29	사이드바	꼬리표	Calendar	캘린더	캘린더	캘린더	Calendar	정해짐	정해짐	korean-first DECISION — Korean names (user, 2026-11-19): 캘린더 · 아카이브		450	http://localhost:5200/#/theme/default/modal	
 사이드바-30	사이드바	꼬리표	Archive	아카이브	아카이브	아카이브	Archive	정해짐	정해짐	korean-first DECISION — Korean names (user, 2026-11-19): 캘린더 · 아카이브		243	http://localhost:5200/#/theme/default/modal	
 사이드바-31	사이드바	꼬리표	Guide	도움말	도움말	도움말		정해짐	정해짐	default-theme DECISION — Korean Guide button (user, 2026-11-20): 도움말		225	http://localhost:5200/#/sidebar/default/guide-hover	사이드바 이름(11-20 "Korean Guide button": 도움말)
@@ -433,15 +433,15 @@ Grid-46	Grid 화면	머리글			프로젝트 '{이름}'을(를) 홈으로 옮길
 테마-2	테마 화면	단추		Dark	어둡게	어둡게		제안	새 제안	화면 파일 글	폭: 지금보다 약 7px 김(자리 88px)	16	http://localhost:5200/#/theme/default/modal	
 테마-3	테마 화면	단추		System	시스템	시스템		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	
 테마-4	테마 화면	머리글		Theme	테마	(뺌)		되물음	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	Q4 — 제목 아래 "THEME" 소제목을 뺌 · 창 안 소제목(창 제목도 "테마"라 겹침 — 소제목을 빼는 것도 판단)
-테마-5	테마 화면	글		Grid	Grid	Grid		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	테마 이름(기본 테마) — 서비스 이름과 같음. 한글 "그리드"로 쓸지 판단
-테마-6	테마 화면	글		Ink	Ink	Ink		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	테마 이름 그대로
-테마-7	테마 화면	글		New Morphism	New Morphism	New Morphism		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	테마 이름 그대로
-테마-8	테마 화면	글		3D Clay	3D Clay	3D Clay		제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	테마 이름 그대로
-테마-9	테마 화면	글		Retro Mac	Retro Mac	Retro Mac		제안	새 제안	화면 파일 글		14	http://localhost:5200/#/theme/default/modal	테마 이름 그대로
-테마-10	테마 화면	꼬리표		In use	사용 중	사용 중		제안	새 제안	화면 파일 글		8	http://localhost:5200/#/theme/default/modal	
+테마-5	테마 화면	글		Grid	Grid	Grid	Grid	제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	테마 이름(기본 테마) — 서비스 이름과 같음. 한글 "그리드"로 쓸지 판단
+테마-6	테마 화면	글		Ink	Ink	Ink	Ink	제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	테마 이름 그대로
+테마-7	테마 화면	글		New Morphism	New Morphism	New Morphism	New Morphism	제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	테마 이름 그대로
+테마-8	테마 화면	글		3D Clay	3D Clay	3D Clay	3D Clay	제안	새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	테마 이름 그대로
+테마-9	테마 화면	글		Retro Mac	Retro Mac	Retro Mac	Retro Mac	제안	새 제안	화면 파일 글		14	http://localhost:5200/#/theme/default/modal	테마 이름 그대로
+테마-10	테마 화면	꼬리표		In use	사용 중	사용 중	In use	제안	새 제안	화면 파일 글		8	http://localhost:5200/#/theme/default/modal	
 테마-11	테마 화면	꼬리표		■ In use	■ 사용 중	■ 사용 중		제안	새 제안	화면 파일 글		8	http://localhost:5200/#/theme/default/picked	
 테마-12	테마 화면	글		Use	쓰기	(뺌)		되물음	새 제안	화면 파일 글		2	http://localhost:5200/#/theme/default/hover	Q3 — 포인터 때 뜨던 "Use" 표를 뺌(사용 중은 그대로) · 테마 고르기 단추
-테마-13	테마 화면	말풍선 · 안내		Close	닫기	닫기		제안	새 제안	화면 파일 글		2	http://localhost:5200/#/theme/default/close	
+테마-13	테마 화면	말풍선 · 안내		Close	닫기	닫기	Close	제안	새 제안	화면 파일 글		2	http://localhost:5200/#/theme/default/close	
 테마-14	테마 화면	읽기 글(aria)		Mode	모드				새 제안	화면 파일 글		16	http://localhost:5200/#/theme/default/modal	
 아이디어-1	아이디어	글	Search scratches	아이디어 검색	아이디어 검색	아이디어 검색		제안	시험 번역	이름 바꾸기 층(rename.ts)		142	http://localhost:5200/#/ideas/default/rest	(왼쪽 목록 검색 칸)
 아이디어-2	아이디어	글	2 Bits	할 일 {n}개	할 일 {n}개	할 일 {n}개		제안	시험 번역	이름 바꾸기 층(rename.ts)		110	http://localhost:5200/#/ideas/default/rest	예: 할 일 2개 · 할 일 3개

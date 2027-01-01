@@ -35,6 +35,10 @@ export interface SidebarCopy {
   releaseToRemove: string;
   trash: string;
   theme: string;
+  /** On the preview of the theme in use. */
+  themeInUse: string;
+  /** The balloon and the name of the theme window's `×`. */
+  themeClose: string;
   account: string;
   /** With the backup's mark: the last run failed, or no check in `{n}` days. */
   accountBackupFailed: string;
@@ -67,7 +71,9 @@ export const SIDEBAR_COPY = defineCopy<SidebarCopy>({
   releaseToRemove: { ko: "놓으면 제거", en: "Release to remove" },
   favoritesMore: { ko: "즐겨찾기 {n}개 더 보기", en: "More favorites, {n}" },
   trash: { ko: "휴지통", en: "Trash" },
-  theme: { ko: "테마", en: "Theme" },
+  theme: { ko: "테마", en: "Appearance" },
+  themeInUse: { ko: "사용 중", en: "In use" },
+  themeClose: { ko: "닫기", en: "Close" },
   account: { ko: "계정", en: "Account" },
   accountBackupFailed: { ko: "계정, 마지막 백업 실패", en: "Account, the last backup failed" },
   accountBackupStale: { ko: "계정, {n}일 넘게 백업을 확인하지 못함", en: "Account, no backup check in over {n} days" },
@@ -109,6 +115,8 @@ export const SIDEBAR_ROWS: Readonly<Record<string, keyof SidebarCopy>> = {
   "사이드바-40": "backupStale",
   "사이드바-13": "offline",
   "사이드바-38": "recovered",
+  "테마-10": "themeInUse",
+  "테마-13": "themeClose",
   "안내-18": "ideas",
   "안내-104": "favoriteSlot",
 };

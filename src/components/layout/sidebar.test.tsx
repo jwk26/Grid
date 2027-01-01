@@ -438,50 +438,7 @@ describe("Sidebar", () => {
     act(() => registerForcedRailMarks(REAL_RAIL_MARKS));
   });
 
-  describe("ColorThemeToggle in sidebar", () => {
-    it("renders the color theme trigger button", () => {
-      render(<Sidebar />);
-      expect(screen.getByRole("button", { name: "Theme" })).toBeInTheDocument();
-    });
-
-    it("offers only the Grid theme when trigger is clicked", () => {
-      render(<Sidebar />);
-      fireEvent.click(screen.getByRole("button", { name: "Theme" }));
-      expect(screen.getByRole("button", { name: "Grid" })).toBeInTheDocument();
-      for (const hidden of [/GridDO/, /Ink/, /New Morphism/, /3D Clay/, /Retro Mac/]) {
-        expect(screen.queryByRole("button", { name: hidden })).not.toBeInTheDocument();
-      }
-    });
-
-    it("calls setColorTheme with griddo when the Grid row is clicked", () => {
-      render(<Sidebar />);
-      fireEvent.click(screen.getByRole("button", { name: "Theme" }));
-      fireEvent.click(screen.getByRole("button", { name: "Grid" }));
-      expect(setColorThemeMock).toHaveBeenCalledWith("griddo");
-    });
-
-    it("closes the popover after a theme row is clicked", () => {
-      render(<Sidebar />);
-      fireEvent.click(screen.getByRole("button", { name: "Theme" }));
-      expect(screen.getByRole("button", { name: "Grid" })).toBeInTheDocument();
-      fireEvent.click(screen.getByRole("button", { name: "Grid" }));
-      expect(screen.queryByRole("button", { name: "Grid" })).not.toBeInTheDocument();
-    });
-
-    it("marks the currently active theme row with bg-accent", () => {
-      render(<Sidebar />);
-      fireEvent.click(screen.getByRole("button", { name: "Theme" }));
-      const gridRow = screen.getByRole("button", { name: "Grid" });
-      expect(gridRow).toHaveClass("bg-accent");
-    });
-
-    it("marks the currently active theme row with aria-pressed true", () => {
-      render(<Sidebar />);
-      fireEvent.click(screen.getByRole("button", { name: "Theme" }));
-      const gridRow = screen.getByRole("button", { name: "Grid" });
-      expect(gridRow).toHaveAttribute("aria-pressed", "true");
-    });
-
+  describe("the theme's entry in the sidebar", () => {
     it("renders existing sidebar buttons alongside the color theme toggle", () => {
       render(<Sidebar />);
       expect(screen.getByRole("button", { name: "Launcher" })).toBeInTheDocument();
@@ -492,13 +449,6 @@ describe("Sidebar", () => {
       render(<Sidebar />);
       // "Dark switch" is the name the ThemeToggle mock above renders.
       expect(screen.queryByRole("button", { name: "Dark switch" })).not.toBeInTheDocument();
-    });
-
-    it("moves focus to the selected theme row when the popover opens", async () => {
-      render(<Sidebar />);
-      fireEvent.click(screen.getByRole("button", { name: "Theme" }));
-      const gridRow = screen.getByRole("button", { name: "Grid" });
-      await waitFor(() => expect(gridRow).toHaveFocus());
     });
   });
 });

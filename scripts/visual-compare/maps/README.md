@@ -106,6 +106,10 @@ Favorites light up, so they stand 5px higher than the board's, whose lit part ha
 the place where the pointer is, and the board its older rule, the last one. In `sidebar-drag-fav-reorder` the others make way, where the board has a line (user, 2027-01-01).
 The place that opens is 44px, where the board's slot that takes is 42; outside the rail the words are 놓으면 제거 with a minus, not 즐겨찾기에서 제거. The drawer's button is a drawing of two boxes with three dots, where the board has "+2" in a circle (user, 2027-01-01).
 
+The scenes `theme-*` (Phase 70 Task 329) have one theme and no choice of light and dark, so the window is lower than the board's and what stands under its head 47px higher. The board has
+the pointer on Ink and the focus on 3D Clay, which `main` has not yet: those looks are checked on the catalog's window of five (`/dev/parts/overlays`). The ring is an outline where the board has a shadow,
+and the window has the app's corners, edge and shadow. The pictures are taken again by `node scripts/visual-compare/run.mjs previews`.
+
 One guest serves a whole run, so a scene whose steps write (`trash-confirm-delete` moves a Node to
 Trash) has one width and stands after every scene that needs what it changes.
 

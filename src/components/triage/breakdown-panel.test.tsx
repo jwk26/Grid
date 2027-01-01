@@ -1901,9 +1901,10 @@ describe("BreakdownPanel", () => {
 
     const themeDialog = document.createElement("div");
     themeDialog.setAttribute("role", "dialog");
+    themeDialog.setAttribute("data-presentation-toggle", "");
     const themeOption = document.createElement("button");
-    themeOption.setAttribute("aria-pressed", "false");
-    themeOption.textContent = "Terminal";
+    themeOption.setAttribute("role", "radio");
+    themeOption.textContent = "Ink";
     themeDialog.append(themeOption);
     document.body.append(themeDialog);
     fireEvent.blur(field, { relatedTarget: themeOption });
