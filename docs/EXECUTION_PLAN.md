@@ -2360,7 +2360,7 @@ with both projects, and a later restore of 집안일 brings everything that it w
 
 **Commit message:** `feat(db): a restore can be undone with the dates that were`.
 
-### Task 336: [ ] The Undo of an archive
+### Task 336: [x] The Undo of an archive
 
 **Files and actions:**
 - A new migration, by SCHEMA Hook 11, "The Undo of an archive": `undo_archive_node(p_id, p_archived_at)`, on `internal.restore_tree()` and `internal.lock_restore()`: the walk up takes every archived Node to the first live one, each with the members of its own window; a parent in Trash

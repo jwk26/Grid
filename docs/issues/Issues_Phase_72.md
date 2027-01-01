@@ -85,9 +85,9 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 ## Task 336 — The Undo of an archive
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 336 acceptance, and with it the user's answer on mi-2 (1)
-- Open: mi-1, mi-2
+- Status: Accepted
+- Next: Task 337
+- Open: none (mi-1 and mi-2 deferred)
 
 ### Log
 - Work plan:
@@ -109,14 +109,15 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
   - Learnings: Testing (Vitest), Supabase / Postgres.
 - Decision: Task 336 runs beside Task 333 of Phase 70 while the user is there. The two take turns on the local database by the hold file; this task waits while 333 uses it or the user looks at its screen, and does first what needs no database (user, 2027-01-01).
 - Review (`expert`, work plan): no fault in the design, also on 185,000 Undos in a model outside the database; one Fix now (the test by name of 집안일 alone going to Home) and six notes, taken into the plan above, the last one as mi-1. Not checked by it: Postgres itself, deadlocks, times.
-- mi-1 [Open]: the made-up trees of four suites draw from a row of chance that leaves the exact integers and falls into one cycle of 10,466 values, so more trees or other seeds add little (low, older than this task) — cause: `state * 1_103_515_245` in a JavaScript number — fix: a generator on `Math.imul`, in `archive-stays.db.test.ts` with this task; `restores`, `pull-deadlines` and `chunk-place` are left.
+- mi-1 [Deferred (user, 2027-01-01)]: the made-up trees of four suites draw from a row of chance that leaves the exact integers and falls into one cycle of 10,466 values, so more trees or other seeds add little (low, older than this task) — cause: `state * 1_103_515_245` in a JavaScript number — fix: a generator on `Math.imul`, in `archive-stays.db.test.ts` with this task; `restores`, `pull-deadlines` and `chunk-place` are left.
 - Decision: go-ahead on the work plan, with the two added keys `result.went_home` and `rejection.home` (user, 2027-01-01).
 - Both stages built. All 66 new or changed tests failed on the old functions. Of 39 defects put into the SQL one at a time 38 are caught, three of them only after a race or a check was added (이사 itself sent to Trash; the Grid of a project beside 이사; a live project above is not locked); the last, a read without the account, changes nothing under RLS.
 - The made-up trees are 600 now, with a sound row of chance (mi-1); two others agreed with the rule too. At account size (500 projects, 2,500 tasks in one tree; medians, old and new in turn on a cleaned table): the restore 1.7 seconds before and 1.4 after, the Undo 1.7 and, called from a task's project deep inside, 1.4. A query that only the Undo of a move needs was taken out of its way.
 - Review (`expert`, both stages): no Fix now; seven low notes. By its own 1,600 random trees through the real functions, with moves, promotions and deletes, over 2,200 Undos broke no rule. Done: the state switch can force a full Home, for the unarchive too, which Task 342 needs in the browser. Three notes are for Task 342 (mi-2); one is mi-1. Left, older than this task: three steps within about 7 seconds (a project archived, the one above it trashed, the one above that archived) leave the first out of Trash under one in Trash; the Undo is safe there. The older races of `restores-races` do not use the new shared check.
-- mi-2 [Open]: what Task 342 meets and its text does not say (low) — (1) 이사 comes back inside 집안일, and 집안일 went to Home since 살림 is in Trash: 아카이브-104 with the name of 이사 would be untrue, and so would 휴지통-6 when 살림 was deleted for good; which name to use, or silence, is the user's decision. (2) After a lost answer that was kept nothing tells that a project went to Home, so the projects above are compared with those before. (3) `{ wentHome: null }` also comes when nothing was written, since the project was archived again; the item is read again before a toast. — proposed: to Phase 73, a line in Task 342 and a row in `Issues_Deferred.md`.
+- mi-2 [Deferred (user, 2027-01-01)]: what Task 342 meets and its text does not say (low) — (1) 이사 comes back inside 집안일, and 집안일 went to Home since 살림 is in Trash: 아카이브-104 with the name of 이사 would be untrue, and so would 휴지통-6 when 살림 was deleted for good; which name to use, or silence, is the user's decision. (2) After a lost answer that was kept nothing tells that a project went to Home, so the projects above are compared with those before. (3) `{ wentHome: null }` also comes when nothing was written, since the project was archived again; the item is read again before a toast. — proposed: to Phase 73, a line in Task 342 and a row in `Issues_Deferred.md`.
 - Review (`expert`, Finish): no Fix now, six low notes. Taken: the sentence of SCHEMA Locks; races against the Undo of a restore and of a move to Trash; the shared rules after each Undo of an archive in the made-up trees. Its wish for mi-2: settle the sentence now, since SPEC and "Needs of the user" of Task 342 are untrue otherwise. Its case of a full Grid one level up is answered by the newer words of 휴지통-11 (Task 342), which name no place. These test changes had no review of their own.
 - Question to the user (mi-2 (1)): which name does the toast have when 집안일 went to Home with 이사 inside it? Recommended: the project that went to Home, "상위 프로젝트가 휴지통에 있어 '집안일'을(를) 홈에 복원했어요", and the same for 휴지통-6 when 살림 was deleted for good. On "ok": that rule into SPEC, mi-2 (2) and (3) into Task 342, and a row in `Issues_Deferred.md`.
+- Decision: Task 336 is accepted. The toast names the project that is on Home now (mi-2 (1)), reflected in `b2683774` with a line in Task 342 for the rest of mi-2; mi-1 and mi-2 are deferred (user, 2027-01-01).
 
 ### Checkpoint
 - Changed: migration `20261060000000_undo_archive.sql` (`undo_archive_node()`, `rejection.home` of `unarchive_node()`, the walk and the locks); the store (`undoArchiveNode()`), the state switch, the generated types; SCHEMA Hook 11, Result envelope and Locks; a new database suite, races, the made-up trees, shared test helpers.
