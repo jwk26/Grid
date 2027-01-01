@@ -78,3 +78,33 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Not checked: "No Safari, Firefox or real touch device. Touch was Chromium's emulation"; "Another tab changing a day during a drag: not tried".
 - Lesson: a plan's check on the code before the fix writes only where the scene makes it → work out first, by the sizes, at which width and with which items the old code has to fail.
 - Review: 1 the week's short drag writes a wrong date (medium, older, note) → mi-1, its words corrected | 2 to 6 (low, notes) → Unresolved.
+
+## Task 361 — What the Calendar holds, and in which order
+
+### Current state
+- Status: Awaiting User Decision
+- Next: go-ahead on the work plan, with the rule for month and week
+- Open: none
+
+### Log
+- Decision: this task may run beside Phase 72's tasks, on the second database (user, 2027-01-01).
+- Work plan:
+  - **Stage 1, the rules as pure functions.** User looks at or decides: none. Tests first.
+    - `src/lib/utils/calendar-list.ts` (new): `calendarRows()` keeps the projects reached from Home through active ones, their tasks and steps: no built-in Node, no idea, nothing under a project on its way to Trash, no endless loop. On them, for Phase 76 too:
+      - open tasks: dated ones by moment, equal ones by priority; then undated ones by project and cell, without priority. Projects read each with its own sub-projects after it. Last tie: the id.
+      - Past: projects and tasks by deadline, equal ones projects first. Finished tasks: the same order, at the end; on a day after equal open ones. Every task keeps its open steps, a finished one too.
+      - search by `comparable()`: projects, then tasks in the list's order; only spaces: everything.
+    - `src/lib/utils/calendar-items.ts` (new): the items of each day, as one map; whole weeks from Sunday; the months of a week; the week or month after a change of the view (read from Task 367 on).
+  - **Stage 2, one read and today's screens.** User looks at or decides: none (the result at acceptance).
+    - `supabase-store.ts`, `datastore.ts` (not named by the plan): `getCalendarItems()`, which nothing calls, gives all active rows at once. Today three readers ask task by task, about 90 ms each in the largest account (a model of the store's read).
+    - `use-calendar-data.ts`: a provider in `calendar/layout.tsx` reads once. Kept rows are compared field by field, since each look at the tab fetches new objects; equal ones keep the lists. Past changes only when its end moves (`useNow()`).
+    - `use-global-urgency.ts`: no idea counts.
+    - `calendar-store.ts`, `month-grid.tsx`, `weekly/page.tsx`: weeks from Sunday.
+    - `items-pool.tsx`: the tasks of Past, the other open ones, the finished, each with its open steps; the new search. `node-pool.tsx`: projects by cell, tasks as above, finished ones last, the same search; when the open project is gone it shows the nearest one still there (today it sticks until a reload).
+    - `day-column.tsx`, `date-cell-popover.tsx` (not named): their own sorting goes. `inRowOrder()` of the month stays until Phase 76.
+    - SPEC's weekly and monthly routes; the store's test and the tests that mount the layout. Phase 64 mi-4 closes at acceptance, for what the pool holds.
+  - **Visible without being asked for:** a finished step shows in the Items pool only in a search.
+  - **Verification.** The plan's cases; the order against a second rule written from SCHEMA's sentences, on made-up trees that count ties, loops and empty dates; the hook over the real `SnapshotStore`, with a second fetch of equal rows and an optimistic date; the hook's Past at a timed deadline and at midnight, failing without `useNow()`; each guard taken out once. Times on the seed and the largest account in this ledger. In the browser, second database, before and after: both views, an idea dated today, the sidebar's mark, both pools, a drag from each to a Sunday. An `expert` after each stage and at Finish; the app lane's full gate.
+  - Learnings: React Patterns, Testing.
+- Review (work plan): 1 undated tasks sorted by priority (high, fix now) → in the plan; 2 a fetch at each look makes every row new (medium, fix now) → in the plan; 3 the checks of midnight could pass without `useNow()` (medium, fix now) → in the plan; 4 four orders left open (medium, fix now) → in the plan. Notes: the month of a week (medium, SPEC) → the question below; the stuck Node pool (medium, older), its search, the unnamed tests, `inRowOrder()`, Phase 64 mi-4 → in the plan; "the sidebar's mark and the Calendar can disagree briefly" while a trash is on its way (low, older) → left.
+- Question: SPEC opens a month's first week, and goes from a week to the month with most of its days, so January 2027 → week of 27 December → December. Recommended: a week that was not turned goes back to the month it was opened from; once turned, the month with most of its days. Trade-off: one month more to remember. SPEC changes by one sentence, in a commit of its own.
