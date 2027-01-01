@@ -32,6 +32,8 @@ Unattended run (user, 2027-01-02): Tasks 381, 382, by the night order `/Users/jw
 | 382 | `[proposal]` A submitted set is still compared by `reconcile_trash_scratch()`, as in the command; the plan's sentence "judge the Scratch alone" is read as the postcondition | the plan, Task 382; SCHEMA, matrix | compare nothing there |
 | 382 | `[proposal]` Not named in the plan: `reconcile_unstage_candidate()` no longer says `not_applied` for an idea in Trash or archived | SCHEMA, matrix, Unstage | take its condition out of the migration |
 | 382 | `[proposal]` Not named in the plan: the store reads no candidates of an idea in Trash, so that the Ideas page looks as today when another window trashes the open idea | `getStagedCandidates()` in `supabase-store.ts` | take the condition out |
+| 382 | `[proposal]` Not named in the plan: a lost Change staged type is `not_applied` only while the idea is open (no screen sends the command yet) | `change-staged-type-verdict.ts`; SCHEMA, matrix | take the condition out |
+| 382 | After the Finish review, with no review of their own: words alone, the migration's header on an old call that waits during the push, and one sentence of SCHEMA | the commit of the checkpoint | revert them there |
 
 Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `pnpm test` 6382 passed (312 files); `pnpm lint` 0 errors, 3 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 2053 passed (64 files; on the first database, under the hold file, let go after it).
 
@@ -88,9 +90,9 @@ Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `
 ## Task 382 — An idea in Trash keeps its candidates
 
 ### Current state
-- Status: In Progress
-- Next: Finish: the full gate and the Finish review
-- Open: none (mi-1 of Task 381 names this task)
+- Status: Implemented, awaiting acceptance
+- Next: Task 382 acceptance, after that of Task 381
+- Open: none of its own; mi-1 of Task 381 stays open for the close (this task's part, the second run, is done)
 
 ### Log
 - Work plan:
@@ -116,10 +118,21 @@ Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `
   - Verify: the hold file, let go after each use; `expert` (`high`) after the stage and at Finish; the full gate.
   - Not in it: today's sentence that staged items are removed (394), `getPlacementUndoTruth` (399), the store's methods (404).
   - Learnings: Testing (Vitest), Supabase / Postgres.
-- Review (`expert`, work plan): the design holds and nothing is for the user to decide; three Fix now (`reconcile_unstage_candidate()` would say `not_applied` in Trash; `stage-commands` says the opposite; refusals that pass without the check) and eight low notes, all taken into the plan above. An old call that waits during the push meets no `internal.drop_candidates()` and is rolled back, which is better than candidates deleted without a word.
+- Review (`expert`, work plan): the design holds and nothing is for the user to decide; three Fix now (`reconcile_unstage_candidate()` would say `not_applied` in Trash; `stage-commands` says the opposite; refusals that pass without the check) and eight low notes, all taken into the plan above.
 - Decision: go-ahead on the work plan, by the night order (user, 2027-01-02).
 - Built. 17 of the 19 cases of the new suite failed on the old functions (the two others: an Unstage that ran before the trash, and the text of the one-time step), and 15 in eight older suites failed on the new ones, each for the old rule; those are turned round. 30 defects put into the SQL one at a time and one in the store's read are caught, each command behind `internal.inbox_scratch()` by name; three got away at first (an idea in Trash and archived at once, twice; a done idea in the reconcile of Unstage) and have a test now.
 - On a database of the old schema (`20261063000000`) the old function trashed two ideas, one of them restored, and one was complete: after `supabase migration up` every row is equal but for the complete one, open with one `version` more. The idea emptied by the old function comes back with its rows, which can be staged again.
 - `pnpm typecheck` without the eleven `reconcile*` methods of `DataStore`: errors in `src/` alone.
 - Browser (isolated, a seeded test account, 1920×960): 주말 여행 아이디어 with six rows, four staged, to Trash on today's Ideas page with its set, and back in today's Trash: two projects and two tasks in their wells, in their order, nothing but the idea's version changed. Meanwhile its words stand on no other page (Home, the search, the Calendar; the Trash page shows its title), the number of ideas goes from 9 to 8, and a second window with the idea open empties its wells. No console error.
 - Review (`expert`, the stage): no Fix now, four low notes; on screen too, in its own browser. Fixed: a Change staged type without an answer was `not_applied` under an idea in Trash, which the server would refuse (`change-staged-type-verdict.ts` looks at the idea now; no screen sends the command yet), and a sentence of SCHEMA that said too much. Left, for the Checkpoint: "1 new" on wells that come back while a removal notice is paused; old tabs between the push and the merge.
+- Review (`expert`, Finish): no Fix now, two low notes, both words, fixed with the checkpoint: the migration's header said that an old call waiting during the push is always rolled back. Run by the reviewer with the old bodies: one that already waits for its row ends the old way first and still deletes the candidates, as today's question says; one that comes during the lock of the tables is rolled back and can be sent again.
+
+### Checkpoint
+- Changed: the migration `20261064000000_candidates_stay.sql` (five functions, one helper dropped, the one-time step again); in the store the set of a Trash Scratch that may be left out, the candidates of one idea read only while it is not in Trash, the verdict of a lost Change staged type; one new database suite, ten turned round or moved to RPC; SCHEMA and the plan. No screen.
+- Verified: the full gate (`pnpm test` 6476, `pnpm test:db` 2140); after the last words `candidates-in-trash` again; 31 defects put in one at a time, each caught; the migration alone on a database of the old schema; the acceptance in the isolated browser, by the author and by both reviewers.
+- Please check: nothing that looks new. If you want to see it: an idea with candidates to Trash on the Ideas page, then Restore in Trash; they are in their wells again. To decide: acceptance, and the rows of Task 382 in the header's table.
+- Decided without asking: those rows — undo: as they say there.
+- Unresolved: all low. Until Task 394 the question still says "4 staged items will be removed from Staging.", which "is no longer true, since a restore brings them back, but it errs on the safe side". When the open idea is trashed in another window, its removal notice is paused and the idea is restored elsewhere, "the candidates come back in order, but both wells show '1 new'". Between the push and the merge, "a tab whose open idea is trashed elsewhere keeps its wells filled and a placement card open until it moves on. The server refuses any press there."
+- Not checked: "I did not run the real `supabase db push`. I sent the migration's text in one transaction, and assumed the push does the same." "I did not look at what the Undo after a restore shows on screen when it gets the `42883` error." "I did not run the deployed code of `main` against the new functions, only its arguments through the REST tests."
+- Lesson: data that used to go with a move now stays, so every judge of a lost answer that looked at the data alone began to say "can be sent again" → when a state begins to keep what it dropped, look through all reconciles and verdicts, in the database and in the client, for one that does not ask for that state.
+- Review: 1 the reconcile of Unstage, 2 a suite that said the opposite, 3 refusals that passed without the check (medium, fix now, work plan) → taken into the plan; 4 the verdict of Change staged type (low, note) → fixed (fef16567); 5 "1 new" after a paused notice, 6 old tabs between push and merge (low, note) → open; 7 the migration's header, 8 a sentence of SCHEMA (low, note) → fixed with this commit

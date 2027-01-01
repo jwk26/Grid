@@ -4,8 +4,10 @@
 --   * trash_scratch() writes the Scratch (`deleted_at`, `version`; its `mtime` stays) and the Inbox Node's `mtime`. A
 --     submitted set is compared as before, so the deployed page goes on; null is not. The postcondition of the
 --     command and of its reconcile is the Scratch alone.
---   * undo_restore() leaves the candidates, so internal.drop_candidates() goes. An old body that began before the push
---     and waits here then finds no such function and is rolled back: nothing is deleted without a word.
+--   * undo_restore() leaves the candidates, so internal.drop_candidates() goes. An old call that already holds or waits
+--     for its rows when the push begins ends the old way before this file does, and deletes the candidates as today's
+--     question says; one that comes while the tables are locked below finds no such function and is rolled back, and the
+--     same call sent again applies.
 --   * unstage_candidate() refuses a Scratch in Trash or archived, and its reconcile says `not_applied` only where the
 --     command could run: until now no such Scratch had a candidate. The other commands ask already.
 --   * At the end the one-time step of Task 381 once more (Phase 77 mi-1).
