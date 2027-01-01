@@ -292,8 +292,8 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 ## Task 327 — The Favorites on the rail: slots, drawer, the row in a card's menu
 
 ### Current state
-- Status: Implemented, awaiting acceptance
-- Next: Task 327 acceptance; the user's window is at http://localhost:3327/ at 1920×960, a demo guest with six Favorites (one in the drawer), no forced state; the hold file is taken for it since 2027-01-01 11:16
+- Status: Awaiting User Decision
+- Next: the user's answer on where a menu's add goes, then Task 327 acceptance; the user's window is at http://localhost:3327/ at 1920×960, a demo guest with six Favorites (one in the drawer), no forced state; the hold file is taken for it since 2027-01-01 11:16
 - Open: mi-9, mi-10; mi-2, mi-5 and mi-6 are built and wait for the user
 
 ### Log
@@ -327,6 +327,8 @@ Unattended run (user, 2027-01-01): Task 327, then 335 (Phase 72, its own session
 - mi-10 [Open] (low, probably older, seen once by the reviewer): a task opened by 열기 with the focus on the page itself leaves the focus on nothing as its window closes; cause not traced.
 - Stage 3 done: 37 older scenes of the rail and of a project's card menu, 0 failed steps; Back and Forward with the drawer open on the production build.
 - Review (Finish): 1 to fix now, medium (the open drawer's button kept its ink edge, against the decision of 2026-12-29) → fixed, with a test of the stylesheet; styling alone, so no further review. Notes: two rows of SPEC, the checks named here → fixed; the rest in the Checkpoint.
+- The user's look (2027-01-01): all good but one. A project added by its menu takes the lowest of the five places; the user thinks it should be the top one.
+- Question: what that means. Recommended: by the menu a project always comes first, the others move down one, and with five shown the lowest goes to the front of the drawer; a dotted slot (Task 333) still fills its own place and a drag (Task 328) goes where it is let go. Reason: today a second add sends the one just added into the drawer. Trade-off: each add moves every Favorite down one. Not recommended: the new one takes the top place and the old top one goes to the drawer, where a second add does the same again. It changes SPEC Favorites and the real-use DECISION of 2026-12-26.
 
 ### Checkpoint
 - Changed: `src/components/layout/favorites/` and `last-favorites.ts` (new); the rail, its entries, its focus and the motion of its disc; the row in a project's menu; `launcher-open.ts` and `menu-part.tsx` (layers that close first); `user-change.ts`; the comparison tool sets a scene's Favorites; the catalog's rails with 0 to 12; SPEC, DESIGN_TOKENS, the copy table.
