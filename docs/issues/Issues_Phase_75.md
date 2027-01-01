@@ -129,8 +129,8 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 ## Task 362 — The store places a step as its request goes out
 
 ### Current state
-- Status: Awaiting User Decision
-- Next: go-ahead on the work plan
+- Status: In Progress
+- Next: stage 1, the rule
 - Open: none
 
 ### Log
@@ -149,3 +149,4 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
   - **Verification.** `supabase-store.place.test.ts`, real store, a server that commits and answers apart, whose answer carries the task and project too: every case of the plan's list, each rule proven once by taking out its line. Reads are held open, and nothing may have gone out yet. A delete on its way: applied, refused, unknown, its read failing and then a new one. Two places: the first refused, late, unknown; then what the server holds. Another task's lost write delays nothing; the account left while a date waits for the read; the Undo of a staged placement brings its candidate back. A random run, the same each time, on 3 to 6 steps with gaps, equal numbers and empty dates, against SPEC's rule written a second time, counting how often each case was met. Calls without a place: the present suites. An `expert` after stage 2 and at Finish; the app lane's full gate. No browser check: nothing calls it yet. The database suites run at the phase close.
   - Learnings: Testing, Planning.
 - Review (work plan): 1 no new read after one that failed, 2 rows behind for the whole account instead of one task, 3 three moments of it left open, 4 two tests that would pass on wrong code (medium, fix now) → in the plan; 5 `{ after }` is always sent, 6 the question was settled already (low, fix now) → in the plan. Notes: the read after a dropped row, "no place" kept as sent, the unnamed files → in the plan; "a waiting step whose own date then fails leaves the other one wrong" (low; follows from SPEC) → Task 377; a step that arrives after the call and is being deleted here "can still be named" (low, very rare) → left.
+- Decision: go-ahead on the work plan (user, 2027-01-01).
