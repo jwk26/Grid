@@ -1939,7 +1939,12 @@ Example: 사이트 개편 on Home holds the task 홈페이지 문구 쓰기 with
 - **A step has to look unlike a task everywhere on the Calendar** (user, 2027-01-01: "할 일과 단계가 너무 구분되지 않아"): in a day, in the month, where the
   two are drawn the same today, in the "+n" list, the left list and the search. On today's card the task's name has no
   mark and the step has a task's circle, so the task reads as a sub-project and the step as a task. The step keeps a circle, since it belongs to a
-  task, but a smaller or a slightly different one (user, 2027-01-01). **Open:** which one (`#/options/b7-mark/a`, `b`, `c`).
+  task, but a small one at the end of a line that comes down from its task's circle (user, 2027-01-01; `#/options/b7-mark/b`).
+  - On a day and in the "+n" list the card is the task's own: its project's chip, the task's circle and name, both pale, since the circle there is a sign
+    and cannot be pressed, and under them the step with the small circle, which finishes the step alone. In the left list and the search the
+    step's row hangs on the same line under its task's card. In the month's one line the small circle has a short line before it.
+  - Not chosen: the small circle alone, the small circle filled with the project's colour, and the three forms drawn before them (`#/options/b7-unit`: a line
+    without a card, a coloured piece, a band at the left).
 - **A cleared deadline that cannot be put back** because it is later than its parent's is told with its reason; the database does not change
   (user, 2026-12-31).
 - **A step's date waits with its place** while the small window of its time is open, and both are saved as it closes (user,
@@ -1958,7 +1963,7 @@ Example: 사이트 개편 on Home holds the task 홈페이지 문구 쓰기 with
     that moves no row is saved at once, and closing the task window saves what waits.
   - The group 마감지남 holds projects and tasks, no steps; what is in it is not listed again under 할 일, and it stays when the list
     goes into a project.
-- **Proposals:** `grid-final-board`, branch `proposals/bundle-7`: `27d8668` for the choices of 2026-12-27, `af650f2` for the arrow.
+- **Proposals:** `grid-final-board`, branch `proposals/bundle-7`: `27d8668` for the choices of 2026-12-27, `65e8013` for the arrow and the step's circle.
 - **Left out:** the quarterly view (after the link), the Calendar guide and its invitation (map 13), its lines in the shortcuts sheet (map 12), any
   database work (Phase 71 did it).
 
