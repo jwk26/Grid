@@ -1937,8 +1937,9 @@ Example: 사이트 개편 on Home holds the task 홈페이지 문구 쓰기 with
   end of the title's line, after the badge (user, 2027-01-01; `#/options/b7-step/b`). Not chosen: the number of steps beside
   the chip (the session's pick), a line of its own at the foot of the card.
 - **A step has to look unlike a task everywhere on the Calendar** (user, 2027-01-01: "할 일과 단계가 너무 구분되지 않아"): in a day, in the month, where the
-  two are drawn the same today, in the "+n" list, the left list and the search. It replaces the step's card of 2026-11-15 and the chip on it
-  (2026-12-27). **Open:** which form (`#/options/b7-unit/a`, `b`, `c`).
+  two are drawn the same today, in the "+n" list, the left list and the search. On today's card the task's name has no
+  mark and the step has a task's circle, so the task reads as a sub-project and the step as a task. The step keeps a circle, since it belongs to a
+  task, but a smaller or a slightly different one (user, 2027-01-01). **Open:** which one (`#/options/b7-mark/a`, `b`, `c`).
 - **A cleared deadline that cannot be put back** because it is later than its parent's is told with its reason; the database does not change
   (user, 2026-12-31).
 - **A step's date waits with its place** while the small window of its time is open, and both are saved as it closes (user,
