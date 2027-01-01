@@ -2996,7 +2996,7 @@ list open; forced-colours mode; touch; Korean and English; the user's stage judg
 ### Task 370: [ ] The left list
 
 **Files and actions:**
-- `src/components/calendar/left-list/` (new) in place of `node-pool.tsx` and `items-pool.tsx`: the search field (its results with Task 371), the pills, 마감지남, 프로젝트 opened in place, 할 일 with 완료 보기, each group scrolling by itself, closed and opened; its place when a project it is in goes away; its focus.
+- `src/components/calendar/left-list/` (new) in place of `node-pool.tsx` and `items-pool.tsx`: the search field (its results with Task 371), the pills, 마감지남, 프로젝트 opened in place, 할 일 with 완료 보기, each group scrolling by itself, closed and opened; its place when a project it is in goes away; its focus. A double click on a project goes into it alone, and the way back follows where a project is now, not the way it was opened by (found in Task 361).
 - `calendar-store.ts`: where the list is; the two device preferences, one that cannot be read or written lasts as long as the page. The pills and heads speak to assistive technology. Rows drag as today until Task 374.
 - `copy/calendar.ts`, `ko-copy.tsv`: 캘린더-1, 25, 27, 28, 38, 65, 73, 78; `parts.css`; `maps/grid.json`: the 7 scenes. `Issues_Deferred.md`: Phase 64 mi-4.
 

@@ -82,8 +82,8 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 ## Task 361 — What the Calendar holds, and in which order
 
 ### Current state
-- Status: In Progress
-- Next: Finish, the full gate and its review; the SPEC sentence on month and week waits uncommitted for the user's look at its diff
+- Status: Implemented, awaiting acceptance
+- Next: Task 361 acceptance, with the SPEC sentence on month and week (uncommitted in `docs/SPEC.md`, a commit of its own after the user's word). Window: http://localhost:3075/calendar/weekly, a new guest with the demo data, viewport 1920×960, no forced state; the second database's hold file is kept for it
 - Open: none
 
 ### Log
@@ -113,3 +113,14 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Times of one run of each function: on the seed's size (25 Nodes, 194 Bits, 81 Chunks held) under 1 ms together; on the largest account (500, 2,486, 4,964) the rows 2.2, what can be past 0.4, the lists 0.2, the days 4.6, a search 0.6 ms.
 - Browser (2027-01-01, second database): both views from Sunday; the Items pool begins with the overdue task, holds no idea (177 rows before, 169 now) and ends with the finished; no built-in Node (7 icons before, 5 now); a task and a project dragged from their pools to Sunday 27 December each wrote that day once. With an overdue idea as the only date, no day had it and the sidebar had no mark; with an overdue task it had.
 - Review (stage 2): 1 after midnight the month kept yesterday as today, since equal rows redraw nothing any more (medium, fix now) → fixed, both views follow `useNow()`, and the week, which never moved its mark, too. Notes: 2 no test held the provider in the layout, 3 nor the first week after a load (low to medium) → a test of the whole page over the real store; 4 "Back follows the old path after a project is moved" (low, older), 5 "A list that changes order during a drag moves the lifted card away from the pointer" (low; the day is right), 6 "Day keys do not follow a change of the computer's time zone" (low) → open; 7 the SPEC sentence on month and week apart → staged apart.
+- Review (Finish): nothing to fix now; in the browser an idea's steps, a drag of a step, touch, a refused trash of the open project, sign-out and midnight held. Notes: 1 to 3 → Unresolved; 4 the open notes of stage 2 missing from the Checkpoint → there.
+
+### Checkpoint
+- Changed: `calendar-list.ts`, `calendar-items.ts` (new), `use-calendar-data.ts` with its provider in `calendar/layout.tsx`, `use-global-urgency.ts`, `calendar-store.ts`, both pools, the week, the month, the day's column and list, `getCalendarItems()`, their tests; SPEC (both routes), Tasks 367 and 370 in the plan.
+- Verified: the app lane's full gate on `6f21f10a` (6355 tests); the browser checks in the Log and of the Finish review.
+- Please check: the week and the month begin on Sunday; the Items pool begins with what is due first; no idea and no Inbox or Archive in the pools.
+- Decided without asking: a finished step shows in the Items pool only in a search — undo: the filter of `steps` in `leftList()`. A finished task's open steps stay with it — undo: the same place. Search results keep the list's order — undo: `searchRows()`. The Node pool goes to the nearest project when the open one is gone — undo: `path` in `node-pool.tsx`. Today's mark moves at midnight, planned for Phase 76 — undo: `useNow([])` in the two views.
+- Unresolved, all low, none writes a wrong date: "The week's title names the wrong month in some weeks" (31 January to 6 February is headed January; Task 367); "After Saturday midnight an open week stays on the old one" (older); "A double click on a project in the Node pool goes two levels in" (older, Task 370); "Back follows the old path after a project is moved" (older, Task 370); "A list that changes order during a drag moves the lifted card away from the pointer"; "Day keys do not follow a change of the computer's time zone".
+- Not checked: "Signing in directly from one account to another while the Calendar is open"; "The time to draw and scroll the Items pool with an account of the largest size"; "Safari, Firefox and a real touch device"; "`test:db` and `check:edge`, which the plan leaves to the close".
+- Lesson: keeping equal rows equal took away a redraw that something else lived on (today's mark) → when a list stops being made again, look for what was drawn new only because of it, and cross midnight with the page mounted.
+- Review: 1 undated tasks by priority, 2 rows new at each fetch, 3 midnight proven by nothing, 4 orders left open (high to medium, fix now, plan) → fixed in the plan | 5 yesterday marked as today (medium, fix now) → fixed (`6f21f10a`) | the low notes → Unresolved.
