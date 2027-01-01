@@ -22,6 +22,11 @@ Trial #32 against the earlier ones: the rule is that of Phases 70 and 72, nothin
 Phase 72 (db, branch `phase-72/undo-restore`, `/Users/jwk/Documents/grid-phase-72`) is open beside this one; Tasks 339 and 340 and its close are left. This phase did not wait for it (user, 2027-01-01). Shared files in `src/`: `src/lib/db/supabase-store.ts`, `datastore.ts`, `src/lib/dev/state-switch.ts` and their tests, at other functions; from Task 362 `snapshot-store.ts` too, where 72 changes `command()`. At that merge `send()` in `supabase-store.ts` conflicts and needs both sides: `write({ key, effects, send: sendRequest, holds, needsRows })` and `command({ key, send: sendRequest, holds })`. The phase that merges second takes `main`, runs `pnpm install` and reruns its full gate. Tasks of this phase and of 72 never run at the same time without the user (plan, "Lanes and phase waits"). All remaining tasks of this phase may run beside 72's tasks (user, 2027-01-01). Task 377 may also run beside 72's close (user, 2027-01-01).
 Local Supabase: this phase uses the second database (`screen-grid`, API 54421, database 54422) since before Task 361 (CLAUDE.md, Local Supabase; user, 2027-01-01): `main` merged, `pnpm db:screen` and `pnpm db:reset` run here, seeded with `supabaseUrl: "http://127.0.0.1:54421"`, the app's requests seen going to 54421 alone. Its hold file `/tmp/griddo-local-supabase-screen.hold` is taken for every use (browser checks, `expert` reviews that use the app, the user's window) and let go right after it. Task 360 was checked on the first, under that one's file. Dev server: port 3075.
 
+Unattended run (user, 2027-01-02): Tasks 363 → 364 → 365, by the night order. 364 and 365 stop at "Implemented, awaiting acceptance". The fix of the Saturday tests is taken from `main` by `git cherry-pick -x` (`e97c7e34`, allowed by the order).
+
+| Task | Choice | Where to see it | Undo |
+|---|---|---|---|
+
 Order (user, 2027-01-01): Phase 75 is the next app phase after 70. The order of 73 and 76 is open; written so in the plan, SPEC, PROMOTION_MAP and DECISION.
 
 Matched again ("Before Phase 75 starts", 2027-01-01, `origin/main` `85ff0cc1`, by reading): no drift, no change of a task.
@@ -255,3 +260,34 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 - Not checked: "a switch to another signed-in account"; "a window narrower than 1920"; "No test joins the hook with the real store"; the Saturday files' repair.
 - Lesson: in zsh a list of files in one variable is one argument, and vitest without a match ends with 0 → read the number of tests, not the exit code alone, before a guard counts as proven.
 - Review: the plan's 3 (medium, fix now) → in the plan | the code: none to fix now | Finish: none to fix now.
+
+## Task 364 — What a drop asks
+
+### Current state
+- Status: In Progress
+- Next: stage 1
+- Open: mi-2 (Task 377's, closed by this task)
+
+### Log
+- Work plan: two stages. User looks at or decides: none in either (the result at acceptance). Tests first.
+  - **Stage 1, a date that waits, and the rule.**
+    - `step-queue.ts`: what the steps of every task show, as one map to subscribe to. A date can have a check of its own, run once: until it ends, that date alone waits and counts as undated; its end goes, or says something, only while this very date still waits. Trash does not wait for it, a promotion does.
+    - `waiting-due.ts`: the same for a task whose answered question still reads the account; it shows until the answer. The `×` of a task ends it (`use-calendar-actions.ts`).
+    - `use-calendar-data.ts` draws by both, and gives the stored rows too, by which is judged.
+    - `calendar-drop.ts` takes what the item shows. The day it shows: nothing. When what comes out, day and time, or no date, is stored already while another waits: `back`, and that one is taken back (mi-2, 363's review).
+    - A step's day or clear goes through `stepQueue()`, a day with its place. The task window's `give()` moves to `src/hooks/give-step-date.ts`, for both.
+    - `state-switch.ts`: a forced `deadline_exceeds_parent` for `updateBit` and `updateChunk`.
+  - **Stage 2, the questions.**
+    - `use-calendar-drop.ts`: `useDeadlineQuestion()`, then `PullWindow`; each closes with its press. The item gone closes it; one that fits by then is saved; a step past its project too gets 알림-42.
+    - A yes that moves the parent reads the account first, the item on its new day meanwhile. Then, in this order: it fits, saved alone; the parent's deadline is the one shown, or one that a step gave it from this tab, sent; else asked again, the answer about what is inside kept. One call, `report: false`.
+    - A step's drop is judged once its task's own waiting date has gone.
+    - Asked again, after the read or a refusal, only when the page is open and no layer, question, drag or promotion is; else a toast (`tellDeadlineFailure()`). With a newer date of the same item only what was to move along is told.
+    - `swallowSecondPress()` at the last place of the pointer; keys by `dropUnseenAnswers()`. A step in the history takes the question away unanswered.
+    - Focus, when nothing has it: the card that was lifted (`data-drag-id`), else the item on its day, else that day's button.
+    - `calendar/layout.tsx`; `deadline-conflict-modal.tsx` goes, with its mocks. `bit-detail-popup.tsx`: a date of its own that a drop replaced no longer shows. SPEC, `Issues_Deferred.md`.
+  - **Left to Task 365:** the `×` of a step, which still writes past the queue.
+  - **Verification.** The second rule of 363 gets what shows. The plan's list on the hook; on the real store and queue one request for each answer, and in the gap between a yes and its request each other action: clear, drag back, a second drop, Trash, promotion, the page left; two waiting dates of one task, one of them checked. The page with real dnd-kit: question, 취소, focus, a second press. Each guard taken out once. Browser, second database under its hold file: the plan's list. An `expert` after each stage and at Finish; the app lane's full gate.
+  - Learnings: React Patterns, Radix UI, dnd-kit, Testing.
+- Review (work plan): 1 reading the account inside the queue's read loses another step's date (high), 2 and repeats the read and holds others up, 3 a date taken back still counts as the newest, 4 a task's `×` during the read, 5 a step judged by its task's older date, 6 two rules for a changed deadline (medium), 7 to 10 the question after the read, older answers, the time of a stored date, the place of a release after a scroll (low), all fix now → all in the plan. Notes, low: Trash does not wait for a task's read, and "a failure toast follows" → made silent; the task window opened during the read "shows the old deadline" → left.
+- Decision: go-ahead on the work plan by the night order: nothing to decide, every finding taken in (user, 2027-01-02).
+- The usage limit stood the run still from about 00:45 to 02:00.
