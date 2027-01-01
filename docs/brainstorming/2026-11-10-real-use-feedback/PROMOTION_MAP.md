@@ -101,6 +101,8 @@
   (DECISION "Visual stage bundle 7").
   A fifth one (user, 2027-01-01): bundle 9 (the Ideas page, §3.10 and §3.10a) is planned before bundles 7 and 8 are built. Only the plan is made; its screens
   start after Phase 73 has closed, matched with the code first; the order of 75, 73 and 76 stays open (DECISION "Visual stage bundle 9").
+  A sixth one (user, 2027-01-01): bundle 10 (the account, the state screens, the narrow and the wide window, the path, §3.11) is planned before bundles 7, 8 and 9 are built. Only the plan is made; two screen
+  phases are still never open together; the plan names the phases it waits for (73 for the path's menu, 74 for the frame of the questions) and is matched with the code when it starts (DECISION "Visual stage bundle 10").
 
 ## 2. Phase order
 
@@ -121,7 +123,7 @@ a pair in the retro-mac, neumorphism and claymorphism boards).
 | 8 | Archive screen (Phase 73) | 20 | Phase 69 (§3.9a); Phase 72 (§3.9b) | 2, 5, 6; before or after 7: open (user, 2026-12-28) |
 | 9 | Trash screen (Phase 74) | 53 | Phase 69 (§3.9a); Phase 72 (§3.9b) | 8 (Archive first, user 2026-12-14) |
 | 10 | 아이디어 screen, in two phases: writing and splitting (Phase 78, 37), then placing and finishing (Phase 79, 28) | 65 | Phase 77 (§3.10a): before the trash task of 78 and before 79; `reconcile_*` retired after it | 3, 5, 8 (its Archive leaves), 9 (the frame of the questions) |
-| 11 | State screens, account, narrow window, breadcrumb (may split) | 79 | guest items into the account | 6 |
+| 11 | State screens, account, narrow window, breadcrumb, in two phases: the frame and the notices (Phase 81, 35), then the account (Phase 82, 44) | 79 | Phase 80 (§3.11a): before 82 | 8 (the path's menu), 9 (the frame of the questions) |
 | 12 | First-visit guide and help | 36 | demo data checks; guide "seen" storage if it is account data | 2–11 (what it teaches) |
 | 13 | Feature guides (아이디어 · 캘린더 · 아카이브 · 런처) and first-entry invites | 29 | the demo Archive cover for accounts without the seed (guests have it from Phase 66) | 12, 7–10 |
 | 14 | Ink skin | 483 pairs | none | 13 (parts frozen) |
@@ -550,10 +552,10 @@ tasks).
 - **Waits for** Phase 72 alone (user) and runs beside any app phase. No scene and no screen change.
 - **Not in it** (user): what §3.10b holds.
 
-### 3.10b The DB phase after Phase 73 (no number yet)
+### 3.10b The DB phase after Phase 73 (Phase 80, §3.11a)
 
-The first DB-lane phase that is **opened after Phase 73 is deployed**, whatever else it does. Phase 77 is not it, also when it should be deployed later than 73 (user, 2027-01-01). It takes:
-1. the cleaning of SCHEMA Hook 10, "No Bit archived on its own", once more for every account;
+The first DB-lane phase that is **opened after Phase 73 is deployed**, whatever else it does: Phase 80, which waits for that deploy (2027-01-01). Phase 77 is not it, also when it should be deployed later than 73 (user, 2027-01-01). It takes:
+1. the cleaning of SCHEMA Hook 10, "No Bit archived on its own", once more for every account; its close counts first and asks by the same rules as Phase 72 (user, 2027-01-01);
 2. the contract of `archive_bit()`, `unarchive_bit()`, `archive_scratch()` and `classify_archive_scratch_recovery()`, whose last callers go with Phase 73.
 
 When it is opened after Phase 79 is deployed it takes the `reconcile_*` functions of §4 too; otherwise a later DB phase does.
@@ -569,10 +571,21 @@ When it is opened after Phase 79 is deployed it takes the `reconcile_*` function
   (DECISION "The path's deadline and menu", user, 2026-12-26).
 - **`Esc` and a step's own button go back one step at a time** (user, 2027-01-01; built for today's windows after Phase 70).
 - **A failed deletion is always told** (Phase 70 mi-8; user, 2026-12-31): the request outlives the window, and a toast says its failure when the window has gone.
-- **DB:** guest items into the account (SQL; the identity link is app work).
-  The pre-restore skip is Phase 62's.
-- **Size:** 79 scenes, mostly restyles (account 36, states 27, narrow 12,
-  breadcrumb and wide window 4); its `/craft-docs` may split it.
+- **DB:** Phase 80 (§3.11a). The pre-restore skip is Phase 62's.
+- **Settled** (user, 2027-01-01): DECISION "Visual stage bundle 10".
+- **Two phases**, cut at "does it touch the sign-in or the account's data":
+  - **Phase 81, the frame and the notices** (35 scenes: `states/*` but for `grace*` and `restoring*`, 19; `narrow/*`, 12; `grid/home-w2560`, `project-w2560`, `project-crumb`, `project-crumb-drag`).
+  - **Phase 82, the account** (44: `account/*`, 36; `states/grace`, `grace-zero`, `grace-busy`, `grace-fail`, `restoring`, `restoring-other`, `restoring-lost`, `restoring-lost-fail`): the window, its steps, the language, the guest's window in a
+    task of its own, signing in from a guest last.
+- **Not compared:** `account/dot-red`, `dot-yellow`, `states/toast-limit`.
+- **Waits for:** 81 for Phase 73; 82 for 74, 80 and 81. Each is matched with the code first.
+- **Put off:** the way of a first sign-up (§3.15). When its direction is there before the guest's window is built, that task changes; otherwise the window is built as the board draws it.
+
+### 3.11a Phase 80 (db): the demo items at a first sign-up, and what a backup holds
+
+- **Decisions:** DECISION "Visual stage bundle 10". Closes N15.
+- **What it does:** the marks of the demo items, their clearing at the first entry as an account, and the number of a guest's items; the backup function's mode `contents`; the alert about a first backup counted from the day a guest became an account, and Phase 62 mi-2 and mi-3; what §3.10b holds. The daily cleanup also takes sign-ins that never became an account (user, 2027-01-01; Task 427).
+- **Waits for** the deploy of Phase 73, and for 72 and 77 by order (one DB phase at a time). No scene and no screen change. The identity link was measured before it (2027-01-01).
 
 ### 3.12 First-visit guide and help
 
@@ -620,6 +633,10 @@ The way of someone who signs up for the first time is discussed with the user th
 too: today there is no sign-up screen, and a first sign-in makes the account at
 once. Whether it is made smoother, as other SaaS products do, is open (user, 2027-01-01; beside
 N15 and N16 of §7).
+The user looks at real SaaS products and gathers references first, and brings a rough direction to
+that discussion (user, 2027-01-01; DECISION "Visual stage bundle 10"). It may come before the guest's window is built.
+Whether Grid is released for real users, with a page that explains it before the app, and when, is discussed there too (topic
+`2027-01-01-public-release`; user, 2027-01-01).
 A task's window that is opened by 열기 on a toast and closed again is tried by
 key, since the focus was once left on nothing (Phase 70 mi-10; user, 2027-01-01).
 
@@ -648,12 +665,13 @@ key, since the focus was once left on nothing (Phase 70 mi-10; user, 2027-01-01)
 | Bit span (R10) | after Phase 67: not in Phase 71, whose tasks need no open rule; a candidate for the DB phase after it | — (quick add's interim rule until then; from Phase 67 a card covers up to 3 empty cells) | the span rule, and the right edge again (footprint DECISION) | no |
 | The Undo of a restore and of an archive (new functions; the restores also answer what they changed) | now: no screen asks | **Phase 72** (bundle 8), before Archive (8) | none (user, 2026-12-29 and 2026-12-31) | no |
 | What was archived on its own (tasks, ideas) deleted, and left out of a restored backup | now: today's Archive screen only loses rows | **Phase 72** (bundle 8), before Archive (8) | none (user, 2026-12-29; N13), but for what stops the close and asks (SCHEMA Hook 10; user, 2027-01-01) | no |
-| The same cleaning once more, for ideas archived between Phase 72's close and Phase 73's deploy | after Phase 73 is deployed | the first DB phase opened after it, not Phase 77 (§3.10b) | none (told to the user, 2026-12-31), but for what stops its close and asks, as in Phase 72 (SCHEMA Hook 10; user, 2027-01-01) | no |
+| The same cleaning once more, for ideas archived between Phase 72's close and Phase 73's deploy | after Phase 73 is deployed | **Phase 80** (bundle 10), not Phase 77 (§3.10b) | none (user, 2027-01-01), but for what stops its close and asks, as in Phase 72 (SCHEMA Hook 10; user, 2027-01-01) | no |
 | The locks of the three placement functions (Phase 71 mi-2) | now: no signature changes | **Phase 72** (bundle 8), its last task | none (user, 2026-12-28) | no |
 | Retire Bit-only archive: `archive_bit()`, `unarchive_bit()` (contract) | after Phase 73: no caller is left (until then today's Archive screen) | with the next row (§3.10b) | none (N13 closed, user 2026-12-29) | no |
 | Retire Scratch Archive, Archive eligibility, recovery classify (contract) | after Phase 73, which removes the last caller | the DB phase of §3.10b, before the link | none | no |
 | Retire `reconcile_*` (contract) | after Phase 79 is deployed | before the link | none (N12 closed, 2027-01-01) | no |
-| Guest items into the account on the first sign-up | now for SQL; the app links the identity | before the link (11) | N15, N16 | no (open decisions) |
+| Guest items into the account on the first sign-up: the demo items' marks, their clearing, the number of a guest's items | now: no guest can become an account yet | **Phase 80** (bundle 10), before Phase 82 | none (N15 closed, user, 2027-01-01) | no |
+| What a backup holds (Edge Function, mode `contents`) | now: no caller | **Phase 80** (bundle 10), before Phase 82 | none (user, 2027-01-01) | no |
 | Demo Archive cover | now, with the seed | **Phase 66** (bundle 5) for guests; before guides (12–13) for the other accounts | none for guests (user, 2026-12-02 and 2026-12-25) | no |
 | An archived project inside a trashed one (`soft_delete_node()` and the permanent deletes) | now | **Phase 69** | none: it stays (user, 2026-12-26) | no |
 | Guide "seen" state, Archive suggestion "shown once" | — | 12, 8 | N2 and the toast's storage | no |
@@ -682,7 +700,7 @@ Rows are assigned by screen; a screen split across phases lists its exceptions.
 | `guide/*` (57) | 12: `welcome/*` (31), `shortcuts` (1) · 13: `ideas/*`, `calendar/*`, `archive/*`, `launcher/*` (25) |
 
 Per phase: 2 = 43, 3 = 39, 4 = 17, 5 = 19, 6 = 53, 7 = 30, 8 = 20, 9 = 53,
-10 = 65 (78: 37, 79: 28; §3.10 lists them), 11 = 79, 12 = 36, 13 = 29; after the link 2; board only 1; total 486.
+10 = 65 (78: 37, 79: 28; §3.10 lists them), 11 = 79 (81: 35, 82: 44; §3.11 lists them), 12 = 36, 13 = 29; after the link 2; board only 1; total 486.
 
 Rows only the skin boards have: retro-mac's menu bar (`grid/menu-grid`,
 `menu-file`, `menu-file-deep`, `menu-go`, `menu-special`) → 15; the narrow
@@ -864,6 +882,15 @@ Phase 67 Task 310 and the sidebar's part of Phase 57 mi-1. Phase 70 mi-7 stands 
 | Phase 70 mi-8, mi-11, mi-12 | the account phase (§3.11) |
 | Phase 70 mi-10 | risk check before the link (§3.15) |
 
+Bundle 10 (2027-01-01): the rows of phase 11, by the phase that takes each. Phase 65 mi-1 has nothing left: its breadcrumb part closed in Phase 68.
+
+| Row | Phase |
+|---|---|
+| Phase 51 mi-4 | 81 (Task 412) |
+| Phase 48 mi-1 (the close alone; the neumorphism buttons stay with 16); Phase 56 mi-2 (Default; retro-mac again in 15); Phase 60 mi-34; Phase 70 mi-8, mi-11, mi-12 | 82 (Tasks 419, 420 and 418) |
+| Phase 62 mi-2 and mi-3, which waited for the next DB phase that changes the backup function or its suites | 80 (Task 428) |
+| No row yet: what Phase 82 leaves out, if the user takes out Task 426, or 425 with 429 and 426 | a new row then, with the text of the task |
+
 ## 7. Open decisions, by the phase that settles them
 
 | Phase | Open (06 §7 numbers where they exist) |
@@ -877,7 +904,7 @@ Phase 67 Task 310 and the sidebar's part of Phase 57 mi-1. Phase 70 mi-7 stands 
 | 8 | decided (user, 2026-12-28 to 2026-12-31): DECISION "Visual stage bundle 8". N6: the project's own address; N13: deleted. Open, set at their stage in Phase 73: the chip in the list and on the reading view's cover, the first page in a narrow window, the names for assistive technology |
 | 9 | decided (the same entry). Open, set at their stage in Phase 74: the names for assistive technology |
 | 10 | decided (user, 2027-01-01): DECISION "Visual stage bundle 9". N1: 재시도 sends the same command again, by a press only; N8: two commands that check the version (Phase 77); N12: `reconcile_*` goes after Phase 79. Open, set at their stage in Phases 78 and 79: the 29 names for assistive technology and the spoken words of a move, the open list over the page at 1024 |
-| 11 | N15 the "untouched" test and its function; N16 guest seed changes; the privacy policy form; where the language switch is drawn, if not in 1 |
+| 11 | decided (user, 2027-01-01): DECISION "Visual stage bundle 10". N15: only what was edited stays; the privacy policy is a balloon until R22; the language stands in the account window and in the narrow notice. N16: a changed seed needs nothing here, since each guest's marks are made with its own copy. Put off: the way of a first sign-up (§3.15). Open, set at their stage in Phases 81 and 82: the look of the path's current project, the seven names for assistive technology (계정-42 to 46, 상태-44 and 45) |
 | 12–13 | N2 guide "seen" storage; N14 for an account without the seed: made when the Archive guide is first watched, once per account; check that a reader who cannot read Korean finds the English switch (Grid is a portfolio; Korean first with no browser detection stays, KF 12-03) (user, 2026-12-14) |
 | 14–17 | each theme's token questions (dialog title sizes, retro-mac Korean face and 520 vs 480 confirm width, neumorphism toast cap, Ink Archive greys, claymorphism field colours) |
 
@@ -889,7 +916,7 @@ Phase 67 Task 310 and the sidebar's part of Phase 57 mi-1. Phase 70 mi-7 stands 
   Inbox states and Check again; drag tilt.
 - **After the link:** dark mode in five themes; the quarterly calendar; the
   tree view in ordinary projects; the mobile companion; the read-only backup
-  preview; Scratch aging; Grid Note; the DECISION "After the link" list.
+  preview (but for the recent items in the restore's question, Phase 82; user, 2027-01-01); Scratch aging; Grid Note; the DECISION "After the link" list.
 - **Decided, no scene on the board:** the suggestion to archive (8; drawn as a proposal, `#/options/b8-suggest/a`);
   Node completion on cards, Bit step progress and long-title ellipsis (inside
   the Grid scenes of 5); Calendar shortcuts (`calendar/key-tip`,
@@ -1022,3 +1049,8 @@ Phase 67 Task 310 and the sidebar's part of Phase 57 mi-1. Phase 70 mi-7 stands 
   the deploy of Phase 73 in the database has a place of its own (§3.10b), since Phase 77 does not wait for it (user).
 - 2027-01-01 — bundle 9 plan: Phase 77, Tasks 381 and 382, Phase 78, Tasks 383–394, 403 and 404, Phase 79, Tasks 395–402 and 405, and Tasks 379 and 380 in Phase 74. Flow review two passes, Gap 0 (`docs/reviews/phase-77-79-flow-review.md`). Approved 2027-01-01 (user), with the 17 new sentences. What they share with Phases 73 to 76, files and behaviour, stands in the execution plan ("What these phases share with Phases 73 to 76").
 - 2027-01-01 — Phase 70 closed, after Phase 71. No scene moved. Its deferred rows are in §6; two checks join §3.15: the way of a first sign-up (user) and the focus of Phase 70 mi-10.
+- 2027-01-01 — bundle 10 `/craft-docs` (Phase 80, db, then Phases 81 and 82, app; user's answers in the real-use DECISION "Visual stage bundle 10"), before bundles 7 to 9 are built, the
+  sixth exception to "one bundle at a time". Phase 11 becomes two phases, 35 and 44 scenes, counted against `table.ts`; none moved. Phase 80 is the DB phase of §3.10b. The identity link was measured with the user before the plan. The way of a first
+  sign-up is put off until the user has looked at other products.
+- 2027-01-01 — bundle 10 plan: Phase 80, Tasks 406–409, 427 and 428, Phase 81, Tasks 410–416, and Phase 82, Tasks 417–426 and 429. The check of an account chosen the second time is a task of its own (426), which can be left out without the rest of signing in from a guest (user). What they share with
+  Phases 72 to 79, files and behaviour, stands in the execution plan ("What these phases share with Phases 72 to 79").
