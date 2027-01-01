@@ -463,3 +463,30 @@ Away order (user, 2027-01-01, 90 minutes from 17:10; `/Users/jwk/Documents/docs/
 - Not checked: "Real touch hardware, Safari and Firefox", a real screen reader; "a second finger pressing in the drawer while the first still holds something"; the gap, the icon of a card and the drawer's button in forced colours after the last changes of the gap; the one corrected selector of the comparison map, since the database went back to the other phase.
 - Lesson: a held thing that stops short of the pointer is let go where nothing takes it, and a script that moves the pointer itself never notices → let the user drag early, with the first rough build. A picture of a part alone misled the choice of the drawer's button → show an option on the whole rail at real size from the first sheet. (skill) three sheets of one button came before the user's own rule for the theme was asked for.
 - Review: 1 a card moved by key lit the Favorites (medium) → fixed. 2 no line in forced colours (medium) → fixed. 3 the drawer closed by touch (medium) → fixed. 4 the drawer closed while in use (medium) → fixed. 5 휴지통 in a low window (medium) → fixed.
+
+## Task 329 — The theme window
+
+### Current state
+- Status: In Progress
+- Next: stage 1, the window and its previews
+- Open: none
+
+### Log
+- Work plan:
+  - **Stage 1, the window and its previews** (`User looks at or decides: the window in Default light, its two previews, the small windows`).
+    - `layout/theme-window.tsx` (new) in place of `color-theme-toggle.tsx`: the rail's entry, and the window as a view that takes its themes, the one in use and `onChoose`, so that the catalog draws one, two and five (a theme without a picture shows its empty ground). `dialog.tsx` gets the kind `theme`; the window draws its own `×` for the balloon.
+    - The previews are a radio group with one Tab stop, not `choice.tsx`, where an arrow chooses at once: the arrows only move the focus (`←` `→` by one, `↑` `↓` by a row of three, stopping at the ends); a click, `Enter` or `Space` chooses, the one in use too. Opening, moving and closing write nothing, so a stored hidden theme stays.
+    - Keys and presses: it starts on the theme in use; a held `Enter` or `Esc` acts once, at opening and at closing; the second press of a double click on 테마, `×` or outside reaches nothing (`swallowSecondPress`). The first `Esc` closes the window with the balloon of `×` open too. It closes with the page; the focus goes back when it is free and no Grid or task window waits for it.
+    - Entry and window carry `data-presentation-toggle`, in place of the rule for `button[aria-pressed]` in `breakdown-panel.tsx`, so that a draft on the Ideas page is not sent.
+    - `launcher-open.ts`: `closeRailLayers()` closes this window before a toast opens something. `Cmd+K` and the path's `isElsewhere()` see it already: a test each.
+    - Sizes from the board: 1180px; crops 356 wide, 330 under 1440, 280 under 1152; 250 high, 178 under 760. The picture stands at the top left at a fixed 80 %. The ring lies outside the crop; the window scrolls, not the list.
+    - `run.mjs previews` (new command, no board): a new guest at 1920×960, 712×500 WebP, one for each visible theme and language. The demo's cards start outside the crop, so the script first moves a few of this guest's projects to the first cells: those with Korean titles for Korean, with English titles for English. Tests: both files exist, have that size and differ.
+    - Copy in `sidebar.ts`: 테마-10, 테마-13; the names 테마-5 to 테마-9 are `COLOR_THEME_LABELS`, tied to their rows by `copy-table.test.ts`.
+    - **Corrected:** 사이드바-28 and the rail say Theme in English; SPEC, the user's decision of 2026-12-14 and this task's acceptance say Appearance.
+    - `grid.json`: the 4 scenes; the board has the pointer on Ink and the focus on 3D Clay, so those looks are checked on the specimen of five.
+  - **Stage 2, the rest** (`User looks at or decides: none`): the swatches leave `globals.css`, `theme-transition.test.ts` and DESIGN_TOKENS; token rows; the passages of SPEC (Theme window, Architecture Decision 17, file tables) and DESIGN_TOKENS on today's picker.
+  - **Verification:** tests first, by the plan's list, with one, two and five visible themes; `sidebar.test.tsx` and `sidebar-names.test.tsx` follow; each guard taken away once; the gate without `test:db` and `check:edge`. With the hold file: the previews, the 4 comparisons, the previews beside the app at 80 %, and the plan's browser list.
+  - Learnings: React Patterns, Radix UI, CSS / Tailwind, Visual Verification, Accessibility, Testing.
+- Review (work plan): 5 to fix now, one high (the previews would show no card), four medium (a toast's 열기 under the window; a refused draft sent again and again; a held key at closing; double clicks) → in the plan. Notes → in the plan. Older, medium: the account and backup windows share the toast's 열기 and the refused draft → mi-7.
+- mi-7 [Open] (medium, older): with the account or backup window open, 열기 on a toast opens its task behind that window, and a refused draft of the Ideas page is sent again and again — cause: `closeRailLayers()` and the blur rule of `breakdown-panel.tsx` do not know these windows — fix: as Task 329 does for its own window; the user decides where. Found by reading, not reproduced.
+- Decision: go-ahead on the work plan, by the away order (user, 2027-01-01), since the review left nothing for the user.
