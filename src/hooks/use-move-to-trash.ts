@@ -6,6 +6,7 @@ import { getDataStore, type DataStore } from "@/lib/db/datastore";
 import { WriteOfflineError, WriteOutcomeUnknownError, WriteRejectedError } from "@/lib/db/write-errors";
 import { dropReportedFailure, isReportedFailure } from "@/lib/db/write-failure";
 import { closeToast, replaceToast, setToastUndoing, showActionToast } from "@/lib/feedback/toast";
+import { hasWaitingDates, sendWaitingDates } from "@/lib/step-queue";
 import { idsInside } from "@/lib/utils/ids-inside";
 import { useLocaleStore } from "@/stores/locale-store";
 import { forgetNew } from "@/stores/new-items-store";
@@ -45,6 +46,7 @@ async function moveOnce(target: TrashTarget): Promise<void> {
     target.type === "node"
       ? idsInside(target.id, await store.getAllActiveNodes(), await store.getAllActiveBits())
       : [];
+  for (const id of [target.id, ...inside]) if (hasWaitingDates(id)) await sendWaitingDates(id);
   try {
     await (target.type === "node" ? store.softDeleteNode(target.id) : store.softDeleteBit(target.id));
   } catch (error) {

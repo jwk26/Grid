@@ -31,23 +31,6 @@ export function neighbourByDate(steps: readonly Step[], id: string, waiting: Rea
 }
 
 /**
- * The order of a task's steps once those that were given a date stand in their place by time (SPEC Bit Detail Popup,
- * "A step's place"): right after the last one that is not later, else right before the first. `dated`: in the order
- * they were chosen; one that is not placed yet does not count for those before it. `null`: nothing moves.
- */
-export function stepOrder(steps: readonly Step[], dated: readonly string[]): string[] | null {
-  const waiting = new Set(dated);
-  const rows = new Map(steps.map((step) => [step.id, step]));
-  let order = steps.map(({ id }) => id);
-  for (const id of dated) {
-    waiting.delete(id);
-    const place = neighbourByDate(order.map((one) => rows.get(one)!), id, waiting);
-    order = (place && orderAfter(order.map((one) => ({ id: one })), id, place.after)) ?? order;
-  }
-  return order.every((id, index) => id === steps[index].id) ? null : order;
-}
-
-/**
  * The order of a task's steps with one of them right after the step `after`, or first with `null` (SCHEMA Hook 3, "A
  * step's place with its date"): what `update_chunk()` writes for `p_place`. `null` when one of the two is not among
  * them, and then no order changes.

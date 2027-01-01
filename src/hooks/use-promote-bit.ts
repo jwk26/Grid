@@ -8,6 +8,7 @@ import { getDataStore } from "@/lib/db/datastore";
 import { WriteOfflineError, WriteOutcomeUnknownError } from "@/lib/db/write-errors";
 import { isReportedFailure } from "@/lib/db/write-failure";
 import { showToastIn } from "@/lib/feedback/toast";
+import { hasWaitingDates, sendWaitingDates } from "@/lib/step-queue";
 import { useLocaleStore } from "@/stores/locale-store";
 
 // The one owner of Promote to Node (SPEC §Item menus and Grid keyboard, "Promote to Node"; D1). Its busy
@@ -32,16 +33,17 @@ export const isPromoting = (bitId: string): boolean => usePromoting.getState().i
 
 /**
  * Promotes the Bit in its cell. `true` once it is a Node; `false` when it is not, or when that is not
- * known, which is told to nobody: the refetch shows which it is. A date of the Bit that
+ * known, which is told to nobody: the refetch shows which it is. A date of the Bit or of its steps that
  * waits to be sent goes first; the Bit is busy meanwhile.
  */
 export async function promoteBit({ id, title }: { id: string; title: string }): Promise<boolean> {
   if (isPromoting(id)) return false;
   setBusy(id, true);
   try {
-    if (waitingDues.has(id)) {
+    if (waitingDues.has(id) || hasWaitingDates(id)) {
       const { store: account } = getSessionController();
       const epoch = account.getEpoch();
+      await sendWaitingDates(id);
       await afterWaitingDue(id);
       // The account was left meanwhile: it would go out for the next one.
       if (account.getEpoch() !== epoch) return false;

@@ -169,7 +169,7 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
 
 ### Current state
 - Status: In Progress
-- Next: stage 1, the queue, tests first
+- Next: the browser checks, then Finish
 - Open: none
 
 ### Log
@@ -195,3 +195,5 @@ Baseline gate (2027-01-01, app lane): on `85ff0cc1` `pnpm test` failed, twice at
   - Learnings: React Patterns, Radix UI, Testing, Planning.
 - Review (work plan): 1 a date sent without a place can stand wrong for good after a refusal, 2 the moved row can slide out of view, 3 promotion or Trash loses a waiting date, 4 a cleared time loses the place of its new day, 5 a fake server that would pass wrong code, 6 a typed time must keep the moment its window closed (medium, fix now), 7 an older date under a newer one (low, fix now) → all in the plan. Notes, low: the mark after a refusal, the press of a reopened window, replaced dates, 함께 조정 judged again, Task 362's note → in the plan; "three or more places sent together on a slow line: the store gives up what is unsent after 30 seconds" and "a typed time that the server refuses at the close also loses the older date it replaced" → left; the date's small window "may jump" with its row (not proven) → looked at in the browser.
 - Decision: go-ahead on the work plan (user, 2027-01-01).
+- Stages 1 and 2 were built as one change, since the queue's only caller is the window and neither compiles without the other; one review covers both. The queue's tests ran first on the real store; each guard of it was taken out once in copies of the code, and a test failed each time. `chunk-pool.dates.test.tsx` keeps its own fake account, which now takes the place as the store does, since the shared server needs fake timers. `stepOrder()` had no caller left and is gone.
+- Review (stages 1 and 2): 1 a date that moves no row could stand wrong for good after an order by hand that came late, or a pull that was refused (medium, fix now) → it goes by the store's rule too; a row can then move under an open small window when an earlier write is refused. Notes: 2 no test held the promotion and Trash wiring (medium) → tests; 3 lines of the window without a test (low) → tests for the time typed back, the yes, the slide; the scroll and the focus are looked at in the browser; 4 a project's Trash lost a waiting date (low) → fixed, an archived project's not; 5 "a toast can name a step the user has just deleted" (low, very rare), 6 "`run()` has no answer to a rejected read" (low), 7 "a date can outlive a sign-out", into the same account alone (low) → left; 8 two rules missing in SPEC (low) → written.

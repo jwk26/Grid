@@ -1,12 +1,12 @@
 "use client";
 
 import { isSameDay } from "date-fns";
-import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { dueOf, type StepDue } from "@/components/bit-detail/step-date";
 import { useChunkActions } from "@/hooks/use-chunk-actions";
 import { useDeadlineQuestion } from "@/hooks/use-deadline-question";
 import { useNow } from "@/hooks/use-now";
-import { addDueByStep } from "@/hooks/waiting-due";
+import { addDueByStep, duesByStep } from "@/hooks/waiting-due";
 import { toastCopy } from "@/lib/copy/feedback";
 import { ITEM_WINDOW_COPY } from "@/lib/copy/item-window";
 import { fill, pickCopy } from "@/lib/copy/resource";
@@ -43,7 +43,7 @@ function pastProjectLine(due: Due, { deadline, deadlineAllDay }: Node, now: numb
 
 /**
  * The dates of a task's steps (SPEC Bit Detail Popup, "A step's date and time"): what is typed, what is asked, what is
- * sent, and where the focus goes. The place of a dated step is `stepQueue`'s.
+ * asked to be saved, and where the focus goes. When a date goes, and with which place, is `stepQueue`'s.
  */
 export function useStepDates({
   task,
@@ -61,15 +61,15 @@ export function useStepDates({
   const bitId = task.id;
   const queue = stepQueue(bitId);
   const { updateChunk, readChunks, readParents } = useChunkActions();
-  /** What a step shows that is not stored yet: typed, asked about or on its way. */
+  /** What a step shows that is not chosen yet: typed or asked about. */
   const [drafts, setDrafts] = useState<Readonly<Record<string, Due>>>({});
+  /** And from the choice to the answer, also when that was made in this window before it was opened again. */
+  const shown = useSyncExternalStore(queue.subscribe, queue.getShown, queue.getShown);
   const [refused, setRefused] = useState<Refused | null>(null);
   const now = useNow([]);
   // The news has come: from here on the window's own deadlines say whether it still holds.
   if (refused !== null && refused.read !== null && !isSameNews(refused.seen, { task, project })) setRefused({ ...refused, read: null });
   const typing = useRef<{ stepId: string; due: Due } | null>(null);
-  /** The newest choice sent for each step: the refusal of an older one is no longer of use. */
-  const newest = useRef(new Map<string, number>());
   /** Steps that are being deleted here. */
   const deleting = useRef(new Set<string>());
   const isOpen = useRef(false);
@@ -82,7 +82,7 @@ export function useStepDates({
   const question = useDeadlineQuestion<Choice, Parents>({
     parents: { task, project },
     judge: ({ due }, parents) => judgeStep(due, parents),
-    onSettled: (choice, judgement) => (judgement === "fits" ? void save(choice) : refuse(choice)),
+    onSettled: (choice, judgement) => (judgement === "fits" ? save(choice) : refuse(choice)),
   });
   const isAsking = question.asked !== null;
 
@@ -107,11 +107,12 @@ export function useStepDates({
 
   const isThere = (stepId: string) => chunks.some(({ id }) => id === stepId) && !deleting.current.has(stepId);
   const titleOf = (stepId: string) => chunks.find(({ id }) => id === stepId)?.title ?? "";
-  function dropDraft(stepId: string, due?: Due) {
-    setDrafts((now) => {
-      if (!(stepId in now) || (due !== undefined && now[stepId] !== due)) return now;
-      return Object.fromEntries(Object.entries(now).filter(([id]) => id !== stepId));
-    });
+  const dropDraft = (stepId: string) =>
+    setDrafts((now) => (stepId in now ? Object.fromEntries(Object.entries(now).filter(([id]) => id !== stepId)) : now));
+  /** The stored date was chosen again: nothing is to be saved any more. */
+  function takeBack(stepId: string) {
+    queue.takeBack(stepId);
+    dropDraft(stepId);
   }
 
   /** The focus is on a step's date or time, on its `×` or in a small window of it, or on nothing. */
@@ -121,6 +122,7 @@ export function useStepDates({
     return isFocusFree() || (at?.matches('[data-due], [data-slot="deadline-clear"]') === true && at.closest<HTMLElement>("[data-step-row]")?.dataset.stepRow === stepId);
   }
   /** The user is still where the choice was drawn. */
+  const see = () => void (seenAt.current = viewportRef.current?.scrollTop ?? 0);
   const isStill = () => Math.abs((viewportRef.current?.scrollTop ?? 0) - seenAt.current) <= 1;
 
   /** It cannot be saved: a line under the step says why. `read`: by newer deadlines than the window's. */
@@ -138,36 +140,53 @@ export function useStepDates({
     return pastProjectLine(refused.due, parents.project, now, language);
   }
 
-  async function save(choice: Choice, extendParent = false) {
-    const { stepId, due, mark, isClear } = choice;
+  /**
+   * Hands a date to the queue, which sends it with its place once no row is held. `agreed`: the parents by which the
+   * user agreed that the task's deadline moves too; not when it has moved otherwise by then, or it would go back.
+   */
+  function give({ stepId, due, mark, isClear }: Choice, agreed: Parents | null, onEnd: (error: unknown) => void) {
+    let task: Bit | null = null;
+    queue.give(mark, {
+      due,
+      takesPlace: !isClear,
+      read: async () => {
+        task = (await readParents(bitId))?.task ?? null;
+        return task === null ? [] : readChunks(bitId);
+      },
+      write: async (place) => {
+        const now = task;
+        const extendParent = agreed !== null && now !== null && [agreed.task, ...duesByStep(bitId)].some((known) => sameDue(known, now));
+        const onAnswered = extendParent ? addDueByStep(bitId, due) : null;
+        const options = { report: false, language, ...(extendParent ? { extendParent } : {}), ...(place ? { place } : {}) } as const;
+        try {
+          await updateChunk(stepId, { time: due.deadline, timeAllDay: due.deadlineAllDay }, options);
+        } finally {
+          onAnswered?.();
+        }
+      },
+      onEnd,
+    });
+  }
+
+  function save(choice: Choice, agreed: Parents | null = null) {
+    const { stepId, part, isClear } = choice;
     const title = titleOf(stepId);
-    newest.current.set(stepId, mark.at);
-    const onAnswered = extendParent ? addDueByStep(bitId, due) : null;
-    // Not this window's: the answer can come after it has closed.
-    const release = queue.hold();
-    const error: unknown = await updateChunk(
-      stepId,
-      { time: due.deadline, timeAllDay: due.deadlineAllDay },
-      extendParent ? { extendParent, report: false, language } : { report: false, language },
-    ).then(
-      () => null,
-      (refusal: unknown) => refusal,
-    );
-    onAnswered?.();
-    // What is not saved takes its button with it, and the focus that was there.
-    if (error !== null && isOnDate(stepId)) focusNext.current = { stepId, part: isClear ? choice.part : "time", isLate: true };
-    dropDraft(stepId, due);
-    if (error === null && !isClear) queue.saved(mark);
-    else if (error instanceof WriteOutcomeUnknownError && error.kept !== false) queue.forget(stepId);
-    release();
-    if (error !== null) await handleRefusal(error, choice, title);
+    // From here on the queue says what the step shows.
+    dropDraft(stepId);
+    give(choice, agreed, (error) => {
+      if (error === null) return;
+      // What is not saved takes its button with it, and the focus that was there.
+      if (isOnDate(stepId)) focusNext.current = { stepId, part: isClear ? part : "time", isLate: true };
+      void handleRefusal(error, choice, title);
+    });
   }
 
   async function handleRefusal(error: unknown, choice: Choice, title: string) {
     if (error instanceof WriteOfflineError || isReportedFailure(error)) return;
     // It may be saved: the steps show what the account has.
     if (error instanceof WriteOutcomeUnknownError && error.kept !== false) return;
-    const isReplaced = () => newest.current.get(choice.stepId) !== choice.mark.at || typing.current?.stepId === choice.stepId;
+    // The refusal of an older choice is no longer of use.
+    const isReplaced = () => !queue.isNewest(choice.mark) || typing.current?.stepId === choice.stepId;
     if (error instanceof WriteRejectedError && error.rejection.code === "deadline_exceeds_parent") {
       // Another tab moved a deadline. It is asked with the new one, and never sent again by itself.
       const parents = await readParents(bitId);
@@ -201,16 +220,16 @@ export function useStepDates({
     const judgement = judgeStep(due, { task, project });
     if (judgement === "refuse") return refuse(choice);
     if (judgement === "ask") return ask(choice);
-    setDrafts((now) => ({ ...now, [stepId]: due }));
-    void save(choice);
+    save(choice);
   }
 
   function choose(stepId: string, choice: StepDue) {
     typing.current = null;
     if (!isThere(stepId)) return;
+    see();
     // After a day a time can follow.
     focusNext.current = { stepId, part: choice.isClear ? choice.part : "time" };
-    if (sameDue(choice.due, dueOf(chunks.find(({ id }) => id === stepId)!))) return dropDraft(stepId);
+    if (sameDue(choice.due, dueOf(chunks.find(({ id }) => id === stepId)!))) return takeBack(stepId);
     decide({ ...choice, stepId, mark: queue.choose(stepId) });
   }
   function type(stepId: string, due: Due) {
@@ -224,7 +243,7 @@ export function useStepDates({
     // From here on it is chosen: a move by hand after this wins.
     const mark = queue.choose(stepId);
     const release = queue.hold();
-    seenAt.current = viewportRef.current?.scrollTop ?? 0;
+    see();
     await pressOver();
     // Closed meanwhile, the window has saved it itself.
     decideNow.current(typed, mark);
@@ -236,7 +255,8 @@ export function useStepDates({
     typing.current = null;
     const { stepId, due } = typed;
     const step = chunks.find(({ id }) => id === stepId);
-    if (step === undefined || !isThere(stepId) || sameDue(due, dueOf(step))) return dropDraft(stepId);
+    if (step === undefined || !isThere(stepId)) return dropDraft(stepId);
+    if (sameDue(due, dueOf(step))) return takeBack(stepId);
     decide({ due, stepId, mark, part: "time", isClear: due.deadlineAllDay });
   }
   /** Judged by the steps and the deadlines as they are by then. */
@@ -247,11 +267,13 @@ export function useStepDates({
 
   /** The question goes as it is answered. */
   function answer(isExtended: boolean) {
-    const choice = question.asked?.choice;
+    const asked = question.asked;
     question.close();
-    if (choice === undefined) return;
+    if (asked === null) return;
+    const { choice } = asked;
+    see();
     focusNext.current = { stepId: choice.stepId, part: isExtended ? "time" : choice.part };
-    if (isExtended && isThere(choice.stepId)) void save(choice, true);
+    if (isExtended && isThere(choice.stepId)) save(choice, asked.parents);
     else dropDraft(choice.stepId);
   }
 
@@ -275,7 +297,7 @@ export function useStepDates({
       target?.focus({ preventScroll: true });
       if (next.isLate && !isStill()) return;
       row?.scrollIntoView?.({ block: "nearest" });
-      seenAt.current = viewportRef.current?.scrollTop ?? 0;
+      see();
     });
   });
 
@@ -285,21 +307,14 @@ export function useStepDates({
     typing.current = null;
     if (typed === null || deleting.current.has(typed.stepId)) return;
     const { stepId, due } = typed;
-    const mark = queue.choose(stepId);
-    const release = queue.hold();
-    void (async () => {
-      const [parents, steps] = [await readParents(bitId), await readChunks(bitId)];
-      const step = steps.find(({ id }) => id === stepId);
-      if (parents === null || step === undefined || sameDue(due, dueOf(step))) return;
-      try {
-        await updateChunk(stepId, { time: due.deadline, timeAllDay: due.deadlineAllDay }, { report: false, language });
-        if (!due.deadlineAllDay) queue.saved(mark);
-      } catch (error) {
-        if (error instanceof WriteOutcomeUnknownError && error.kept !== false) queue.forget(stepId);
-        // Nobody is left to ask, so a toast tells any refusal.
-        else if (!(error instanceof WriteOfflineError || isReportedFailure(error))) showToast(toastCopy.rolledBackDeadline, step.title);
-      }
-    })().finally(release);
+    const step = chunks.find(({ id }) => id === stepId);
+    if (step === undefined) return;
+    if (sameDue(due, dueOf(step))) return queue.takeBack(stepId);
+    give({ stepId, due, mark: queue.choose(stepId), part: "time", isClear: due.deadlineAllDay }, null, (error) => {
+      // Nobody is left to ask, so a toast tells any refusal.
+      const isTold = error === null || error instanceof WriteOfflineError || isReportedFailure(error) || (error instanceof WriteOutcomeUnknownError && error.kept !== false);
+      if (!isTold) showToast(toastCopy.rolledBackDeadline, step.title);
+    });
   });
   useEffect(() => {
     isOpen.current = true;
@@ -318,9 +333,10 @@ export function useStepDates({
     asked: question.asked && { ...question.asked, title: titleOf(question.asked.choice.stepId) },
     answer,
     isStill,
+    see,
     markDeleting: (stepId: string, isOn: boolean) => void (isOn ? deleting.current.add(stepId) : deleting.current.delete(stepId)),
     stepProps: (step: Chunk) => ({
-      due: drafts[step.id] ?? dueOf(step),
+      due: drafts[step.id] ?? shown.get(step.id) ?? dueOf(step),
       refusedLine: refusedLine(step.id),
       onChoose: (choice: StepDue) => choose(step.id, choice),
       onTypeTime: (due: Due) => type(step.id, due),

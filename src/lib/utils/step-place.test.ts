@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { neighbourByDate, orderAfter, stepOrder } from "./step-place";
+import { neighbourByDate, orderAfter } from "./step-place";
 
 const at = (day: number, hour = 0) => new Date(2027, 0, day, hour).getTime();
 /** `16`: all day on the 16th; `16.1`: at 10:00 on it; `null`: no date. The name is the place it starts from. */
@@ -9,9 +9,13 @@ const list = (...days: (number | null)[]) =>
     time: day === null ? null : at(Math.floor(day), Number.isInteger(day) ? 0 : Math.round((day % 1) * 100)),
     timeAllDay: day !== null && Number.isInteger(day),
   }));
-const place = (days: (number | null)[], ...dated: string[]) => stepOrder(list(...days), dated)?.join("") ?? null;
+/** The order that the neighbour comes to; `null` when no row moves. */
+const place = (days: (number | null)[], id: string) => {
+  const to = neighbourByDate(list(...days), id, new Set());
+  return to && (orderAfter(list(...days), id, to.after)?.join("") ?? null);
+};
 
-describe("stepOrder", () => {
+describe("the place of a dated step", () => {
   it.each([
     ["between two", [14, 18, 16], "c", "acb"],
     ["before all", [14, 18, 12], "c", "cab"],
@@ -32,11 +36,6 @@ describe("stepOrder", () => {
 
   it("goes to the last not later one of a mixed list", () => {
     expect(place([31, 29, 25, 27, null], "b")).toBe("acdbe");
-  });
-
-  it("places steps that waited together as if one after the other", () => {
-    expect(place([16, 16, 14, 18], "a", "b")).toBe("cabd");
-    expect(place([16, 16, 14, 18], "b", "a")).toBe("cbad");
   });
 });
 

@@ -804,10 +804,8 @@ Violations of core architectural invariants. **Must be fixed before close-out / 
   (SPEC Quick add; user, 2026-12-26; from Phase 67): a create that names a cell and is
   definitely refused because the cell is taken (`cell_taken`) is sent once more, into the
   nearest empty cell of the account as read again; never a third time, and never after an
-  unknown outcome. A second one (SPEC Bit Detail Popup, "A step's place"; user, 2026-12-27; from
-  Phase 68): a date or a time chosen for a step is saved, and then the new order of the steps, in a
-  second call; never after a date that was refused or is unknown, and a failed order leaves the date.
-  It ends with Phase 75, which uses Phase 71's one call in the task window and on the Calendar (SCHEMA Hook 3; user, 2026-12-27): from then on a date and its place are one call.
+  unknown outcome. A second one, a step's date and then the new order of the steps (Phase 68),
+  ended with Phase 75: a date and its place are one call (SPEC Bit Detail Popup, "A step's place"; SCHEMA Hook 3; user, 2026-12-27).
 - [ ] **Snapshot discipline (S07, S31, S32):** the snapshot base changes only
   from envelopes and refetches; a refetch sent before a write settled is
   discarded; a pending write is never persisted or resent; an unknown outcome
