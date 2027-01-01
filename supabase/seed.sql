@@ -240,11 +240,14 @@ begin
   v_dummy := dev.put_bit(p_user_id, v_now, 'Bit only note', v_bitonly);
   v_dummy := dev.put_bit(p_user_id, v_now, 'Volume settings', v_sound);
   -- Trash and Archive states: a recent Trash entry, two past the 30-day retention, an
-  -- Archived Bit. They sit last so the active Bits above keep the first cells.
+  -- archived project with its Bit (no Bit is archived on its own: SCHEMA Hook 10). They sit last so the active
+  -- items above keep the first cells.
   v_dummy := dev.put_bit(p_user_id, v_now, 'Trashed two days ago', v_docs, p_deleted_at => v_now - 2 * c_day);
   v_dummy := dev.put_bit(p_user_id, v_now, 'Trashed 45 days ago', v_docs, p_deleted_at => v_now - 45 * c_day);
   v_dummy := dev.put_node(p_user_id, v_now, 'Trashed Node 40 days ago', null, 0, 'Folder', v_now - 40 * c_day);
-  v_dummy := dev.put_bit(p_user_id, v_now, 'Archived last week', v_docs, p_archived_at => v_now - 7 * c_day);
+  v_dummy := dev.put_node(p_user_id, v_now, 'Archived project', null, 0);
+  update app.nodes set archived_at = v_now - 7 * c_day where id = v_dummy;
+  v_dummy := dev.put_bit(p_user_id, v_now, 'Archived last week', v_dummy, p_archived_at => v_now - 7 * c_day);
 
   -- The Full folder: every cell outside the reserved block holds a Bit.
   insert into app.bits (id, user_id, title, icon, mtime, created_at, parent_id, x, y)

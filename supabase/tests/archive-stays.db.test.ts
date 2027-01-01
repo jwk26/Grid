@@ -840,6 +840,14 @@ const broken = (w: World): string[] => [...w.values()].flatMap((i) => {
   ].filter(Boolean);
 });
 
+const lone = (w: World) => broken(w).filter((b) => b.endsWith("archived on its own"));
+/** What the cleanup leaves (Task 337, SCHEMA Hook 10). */
+const expectSettled = (w: World): World => new Map([...w].flatMap(([id, i]): [typeof id, Item][] => {
+  const over = above(w, i);
+  if (i.kind === "nodes" || i.archived_at === null || (over!.archived_at !== null && near(i.archived_at, over!.archived_at))) return [[id, i]];
+  return i.deleted_at === null ? [] : [[id, { ...i, archived_at: over!.archived_at, version: Number(i.version) + 1 }]];
+}));
+
 /** mulberry32: a row of chance in exact integers, the same in every run. */
 const chance = (next: () => number) => () => {
   let t = next();
@@ -849,7 +857,7 @@ const chance = (next: () => number) => () => {
 };
 
 describe("the rule, written apart from the SQL", () => {
-  it("agrees on 600 made-up trees, step by step, with nothing live under Trash or the Archive", async () => {
+  it("agrees on 700 made-up trees, step by step, with nothing live under Trash or the Archive", async () => {
     const seen: Record<string, number> = {};
     const saw = (what: string, yes: boolean) => { if (yes) seen[what] = (seen[what] ?? 0) + 1; };
     // 25 trees to a transaction: the rows of the ones before slow down the next ones.
@@ -878,6 +886,8 @@ describe("the rule, written apart from the SQL", () => {
       });
       const at = await now(db);
       for (let tree = from; tree < from + 25; tree += 1) {
+        // In every third tree no task is ever archived by itself: then none is archived on its own after any step.
+        const kept = tree % 3 === 0;
         const plan: [string, string | null, "bit"?][] = [];
         const fill = (name: string, level: number) => {
           for (let n = Math.floor(random() * 3); n > 0; n -= 1) plan.push([`${name}b${n}`, name, "bit"]);
@@ -969,7 +979,7 @@ describe("the rule, written apart from the SQL", () => {
           const task = inside(name);
           const soon = () => one([1, 3000, 5000, 5001, MINUTE]);
           if (beside && random() < 0.6) script.push(["archive", beside, MINUTE]);
-          if (task && random() < 0.3) script.push(["archive", task, one([MINUTE, DAY])]);
+          if (task && random() < 0.3 && !kept) script.push(["archive", task, one([MINUTE, DAY])]);
           const kinds: (typeof script)[] = [
             [["archive", name, MINUTE], ["unsend", name, 1]],
             [["archive", name, MINUTE], ["archive", over!, soon()], ["unsend", name, soon()], ["unsend", over!, 1]],
@@ -989,6 +999,9 @@ describe("the rule, written apart from the SQL", () => {
           if (random() < 0.4) chosen.splice(1, 0, ["fill", ""]);
           script.push(...chosen);
         }
+        // The last hundred: two tasks archived by themselves, one of them in Trash then, and the cleanup.
+        const tasks = plan.filter(([, , kind]) => kind).map(([title]) => title);
+        if (tree >= 600 && !kept && tasks.length > 1) script.unshift(["archive", tasks[0]], ["archive", tasks[1]], ["trash", tasks[1], MINUTE], ["clean", "", MINUTE]);
         for (let step = 0; step < 9; step += 1) {
           const last = values.at(-1);
           const next = script.shift() ?? (last?.next && random() < 0.4 ? (["back", "", 1] as const) : archives.at(-1)?.next && random() < 0.4 ? (["unsend", "", 1] as const) : undefined);
@@ -997,6 +1010,8 @@ describe("the rule, written apart from the SQL", () => {
           values = values.map((v) => ({ ...v, value: aged(v.value, ms) }));
           archives = archives.map((a) => ({ ...a, at: a.at - ms }));
           const w = await read(db, user.id);
+          if (kept) expect(lone(w), `tree ${tree}, before step ${step}`).toEqual([]);
+          saw("a tree without a task archived by itself", kept && [...w.values()].some((i) => i.kind === "bits" && i.archived_at !== null));
           const nodes = [...w.values()].filter((i) => i.kind === "nodes");
           const bits = [...w.values()].filter((i) => i.kind === "bits");
           if (nodes.length === 0) break;
@@ -1008,7 +1023,19 @@ describe("the rule, written apart from the SQL", () => {
           const bare = (m: World) => [...m.values()].sort((a, b) => ((a.id as string) < (b.id as string) ? -1 : 1)).map((i) => ({
             ...i, version: 0, mtime: 0, favorite_order: null, deleted_at: 0, archived_at: 0, times: [i.deleted_at, i.archived_at].map((t) => t !== null),
           }));
-          const what = next?.[0] ?? one(["trash", "trash", "archive", "archive", "bit", "bit", "hard", "empty", "cleanup", "cleanup", "restore", "restore", "restore", "unarchive", "unarchive", "unarchive", "undo", "undo", "fill", "back", "back", "back", "unsend", "unsend", "move", "move", "new"]);
+          const what = next?.[0] ?? one(["trash", "trash", "archive", "archive", "bit", "bit", "hard", "empty", "cleanup", "cleanup", "restore", "restore", "restore", "unarchive", "unarchive", "unarchive", "undo", "undo", "fill", "back", "back", "back", "unsend", "unsend", "move", "move", "new", "clean"]);
+          if (what === "clean") {
+            const want = expectSettled(w);
+            await owner(() => db.query("select internal.settle_lone_archives($1)", [user.id]));
+            const got = await read(db, user.id);
+            const list = (m: World) => [...m.values()].sort((a, b) => ((a.id as string) < (b.id as string) ? -1 : 1));
+            expect(list(got), `tree ${tree}, step ${step}: the cleanup`).toEqual(list(want));
+            expect(lone(got)).toEqual([]);
+            saw("cleaned: a task deleted", want.size < w.size);
+            saw("cleaned: a task in Trash corrected", [...want.values()].some((i) => i !== w.get(i.id as string)));
+            settle();
+            continue;
+          }
           if (what === "move" || what === "home" || what === "new") {
             // Nobody else is asked: a move that is refused changes nothing.
             const live = nodes.filter((i) => i.deleted_at === null && i.archived_at === null);
@@ -1018,6 +1045,7 @@ describe("the rule, written apart from the SQL", () => {
             if (what !== "new") {
               const e = await call(db, target.kind === "bits" ? "update_bit" : "update_node", [target.id, { parent_id: into?.id ?? null, x, y }]).catch(() => undefined);
               if (e === undefined) throw new Error(`a move failed: ${target.title}`);
+              saw("a move of a task in the Archive refused", target.kind === "bits" && target.archived_at !== null && e.rejection?.code === "invalid_target");
             } else if (into && into.kind === "nodes" && live.includes(into)) {
               await owner(() => addBit(db, user.id, { title: `${into.title}*${step}`, parentId: into.id as string, x, y, mtime: 1 }));
             }
@@ -1113,7 +1141,7 @@ describe("the rule, written apart from the SQL", () => {
             refused = what === "unarchive" && target.deleted_at !== null;
             want = refused || target[column] === null ? w : expectRestore(w, target, column, at, saw);
           } else {
-            const column: "deleted_at" | "archived_at" = what === "trash" || (what === "bit" && random() < 0.5) ? "deleted_at" : "archived_at";
+            const column: "deleted_at" | "archived_at" = what === "trash" || (what === "bit" && (random() < 0.5 || kept)) ? "deleted_at" : "archived_at";
             fn = `${column === "deleted_at" ? "soft_delete" : "archive"}_${target.kind === "bits" ? "bit" : "node"}`;
             refused = column === "archived_at" && target.deleted_at !== null;
             want = refused || target[column] !== null ? w : expectSend(w, id, column, at);
@@ -1171,7 +1199,7 @@ describe("the rule, written apart from the SQL", () => {
     });
     await Promise.all([0, 25, 50, 75].map(async (start) => {
       const own = await createTestUser(`as-trees-${start}`);
-      for (let from = start; from < 600; from += 100) await part(own, from);
+      for (let from = start; from < 700; from += 100) await part(own, from);
     }));
     // The trees really reach the states that the task is about.
     for (const what of ["stays under one in Trash", "lost its parent", "lost its parent in Trash", "deleted", "refused",
@@ -1182,7 +1210,7 @@ describe("the rule, written apart from the SQL", () => {
       "on Home by hand, its former project archived", "goes back under its former project", "finds no way back under it", "one above goes back too", "one above stays, since something is in it", "a project waits for its task",
       "an archive undone: two come back, one archived on its own", "an archive undone: three come back", "an archive undone: alone to Home", "an archive undone: one above goes to Home",
       "an archive undone: a project stays archived on its own", "an archive undone: a task that was archived alone", "an archive undone: archived again later", "an archive undone: nothing to do",
-      "an archive undone at once"]) {
+      "an archive undone at once", "a tree without a task archived by itself", "cleaned: a task deleted", "cleaned: a task in Trash corrected", "a move of a task in the Archive refused"]) {
       expect(seen[what] ?? 0, `${what} (${JSON.stringify(seen)})`).toBeGreaterThan(10);
     }
   }, 300_000);

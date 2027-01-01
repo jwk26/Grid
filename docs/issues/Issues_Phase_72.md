@@ -29,6 +29,11 @@ Unattended run (user, 2027-01-01): Task 327, then 335
 | 335 | A task sent to Trash meanwhile could be deleted with its project before its own 30 days were over (MI-1) | Task 335, Log, Question to the user | settled by the user on 2027-01-01: (a), the cleanup leaves the project until then |
 | 335 | The fixes of the stage review (the Finish review found them right): a task archived alone in a project that only changes its level is left as it is; more words in SCHEMA Hook 5 and Locks | Task 335, Log, Review (stages 1 and 2) | revert `d2490bb2` |
 
+Unattended run (user, 2027-01-01, 17:12, for 90 minutes): Task 337 through its Finish review, not accepted, `/advise 337` comes first. A change of what is deleted or of what stops the close ends the run. Runs beside Phase 70, by the user's word.
+
+| Task | Choice | Where to see it | Undo |
+|---|---|---|---|
+
 Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `pnpm test` 5801 passed (297 files); `pnpm lint` 0 errors, 3 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 1713 passed (59 files; under the hold file, let go after it).
 
 ## Task 335 — The Undo of a restore, with the dates that were
@@ -133,7 +138,7 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: the suites of stage 1 once the hold file is free
+- Next: stage 2: the run on a database of the old schema, and the browser check
 - Open: MI-2, MI-3
 
 ### Log
@@ -166,3 +171,4 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - MI-3 [Open]: a task that was archived with its project and moved out of it before 2026-12-23 is deleted, and no number of the close shows it (medium, unlikely, data loss) — cause: a move keeps `archived_at`, so `tasks_since_phase_60` goes by the day of the project's archive — fix, proposed: a third number that stops the close: tasks to be deleted whose `archived_at` is that of a project of the account to the millisecond, as `archive_node()` writes it. It misses one whose project has been restored or deleted since.
 - Question to the user (MI-3): add that number? Recommended. With it, two sentences: the count is run directly before the push, and the run after Phase 73 has the same numbers and the same question.
 - Decision: MI-3, the third number, with both sentences (user, 2027-01-01). Reflected with this entry in SCHEMA Hook 10, the plan, PLANNING_STANDARD and DECISION.
+- Stage 1 built. All new or changed tests failed on the old functions first. Of 21 defects put in one at a time 20 are caught, two of them (one of the two table locks missing) only after a check of the locks was added; the last, a wider correction, changes nothing, since those rows are deleted in the same call. The made-up trees are 700 now: every third never archives a task by itself and holds "no Bit archived on its own" after every step; the last hundred begin with such tasks and the cleanup.

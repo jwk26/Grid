@@ -84,7 +84,7 @@ describe("registered function cases", () => {
       "lock_restore(uuid,uuid,boolean,uuid,boolean)", "restore_rejection(jsonb)", "pick_node_cell(uuid,uuid,jsonb,integer,integer)", "restore_one_bit(uuid,uuid,boolean,jsonb)",
       "restore_tree(uuid,uuid,boolean,jsonb,bigint,uuid,bigint)", "top_in_state(uuid,uuid,boolean,boolean)",
       "drop_candidates(uuid,uuid)", "lock_undo(uuid,uuid[],uuid,uuid)", "undo_entries(jsonb)", "undo_nodes(uuid,uuid[],uuid[])", "valid_undo(jsonb,bigint)",
-      "purge_nodes(uuid,uuid[],uuid[])", "trash_node_roots(uuid,bigint)", "waits_for_task(uuid,uuid,bigint)",
+      "purge_nodes(uuid,uuid[],uuid[])", "trash_node_roots(uuid,bigint)", "waits_for_task(uuid,uuid,bigint)", "settle_lone_archives(uuid)",
     ];
     try {
       const { rows } = await db.query(
