@@ -139,6 +139,12 @@ export const archiveScratchCommandSchema = z.object({
   }).strict(),
 }).strict();
 
+export const scratchDoneCommandSchema = z.object({
+  operationId: repositoryOperationIdSchema,
+  scratchBitId: z.string().uuid(),
+  expectedVersion: commandVersionSchema,
+}).strict();
+
 export const trashScratchCommandSchema = z.object({
   operationId: repositoryOperationIdSchema,
   scratchBitId: z.string().uuid(),

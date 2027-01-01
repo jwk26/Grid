@@ -1368,8 +1368,8 @@ Undo is two, one per provenance:
   it did not need to while such a one had no candidates. Trash and restore take a done Scratch as any other, and it stays done.
   `keep_scratch_done(p_scratch_id, p_expected_version)` and `reopen_scratch(p_scratch_id, p_expected_version)` check in this
   order: the Scratch missing is `not_found`; outside the Inbox, in Trash or archived, `invalid_target`; its own postcondition found,
-  `already_applied`; another version, `conflict`; and for Keep as done a rule of Hook 15 not met, `invalid_target`. Both answer with the
-  Scratch and the Inbox Node in `changes`.
+  `already_applied`; another version, `conflict`, and so is the wanted status at the very version sent; and for Keep as done a rule of Hook 15 not met, `invalid_target`. Both answer with the
+  Scratch and the Inbox Node in `changes`, a refusal and a conflict with the Scratch, its rows and its candidates.
 - **Results.** A write's `result` is `{id}`: the new row for Add, the
   candidate for Stage, Unstage and Change staged type, the result for a placement, the Scratch for
   Archive and Trash; Undo's is null. A reconcile returns the envelope with a
@@ -2147,7 +2147,8 @@ the five items edited last (kind, title, the project's icon and colour, `mtime`)
 - No row limit is checked; an account above a limit keeps its rows
   ([Account limits](#account-limits)). A partial restore is never made.
 - **What a file still holds archived on its own** (tasks, Scratches) is not brought back (from Phase 72; Hook 10, "No Bit
-  archived on its own"); one that is in Trash comes back there, corrected. For such a file alone the restored account differs from the file, so the pre-restore skip does not
+  archived on its own"); one that is in Trash comes back there, corrected. **From Phase 77** a Scratch that is `"complete"` there and not finished comes back open
+  ([Hook 15](#15-scratch-archive-eligibility)), in the same write, so with no version of its own. For these files alone the restored account differs from the file, so the pre-restore skip does not
   recognize it and the next restore saves once more.
 - Versions: every restored row gets `greatest(backup version, current
   version) + 1`, one increment for one logical change (Hook 12), and a Bit in Trash that Hook 10 corrects one more, so a stale

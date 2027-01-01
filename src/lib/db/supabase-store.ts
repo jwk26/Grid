@@ -12,6 +12,7 @@ import {
   restoreUndoSchema,
   saveBreakdownCommandSchema,
   saveScratchTitleCommandSchema,
+  scratchDoneCommandSchema,
   stageCandidateCommandSchema,
   stagedPlacementCommandSchema,
   stagedPlacementUndoCommandSchema,
@@ -41,6 +42,8 @@ import type {
   SaveScratchTitleCommand,
   SaveScratchTitleResult,
   ScratchArchiveEligibility,
+  ScratchDoneCommand,
+  ScratchDoneResult,
   StageCandidateCommand,
   StageCandidateResult,
   TrashScratchCommand,
@@ -49,6 +52,7 @@ import type {
   UnstageCandidateResult,
 } from "@/lib/db/datastore";
 import { changeStagedTypeVerdict } from "@/lib/db/change-staged-type-verdict";
+import { scratchDoneVerdict, type ScratchDoneTarget } from "@/lib/db/scratch-done-verdict";
 import { placementUndoVerdict } from "@/lib/db/placement-undo-verdict";
 import { buildNodeTitlePath, sortChunks, sortGridItems } from "@/lib/db/read-helpers";
 import {
@@ -182,6 +186,8 @@ type OrdinaryWriteKey =
 type CommandWriteKey =
   | "archiveScratch"
   | "classifyArchiveScratchRecovery"
+  | "keepScratchDone"
+  | "reopenScratch"
   | "trashScratch"
   | "reconcileTrashScratch"
   | "addBreakdown"
@@ -275,6 +281,8 @@ export const WRITE_FUNCTION: Record<OrdinaryWriteKey | CommandWriteKey, string> 
   reconcileDirectPlacementUndo: "reconcile_undo_direct_placement",
   archiveScratch: "archive_scratch",
   classifyArchiveScratchRecovery: "classify_archive_scratch_recovery",
+  keepScratchDone: "keep_scratch_done",
+  reopenScratch: "reopen_scratch",
   trashScratch: "trash_scratch",
   reconcileTrashScratch: "reconcile_trash_scratch",
 };
@@ -1298,6 +1306,55 @@ export function createSupabaseStore(
     }
   };
 
+  // Keep as done and Reopen (Phase 77), which differ in the status alone and have no reconcile function either. What
+  // refuses one can be rows that another tab placed, deleted or staged, and no refusal names a row that is gone, so
+  // every refusal and conflict reads the account again before it answers. After a lost answer the snapshot
+  // store's own read is judged, as for Change staged type: no second call, no read of its own. The answer is for
+  // the account that asked: once that one was left, nothing is answered.
+  const settleScratch = async (to: ScratchDoneTarget, command: ScratchDoneCommand): Promise<ScratchDoneResult> => {
+    const parsed = scratchDoneCommandSchema.parse(command);
+    const fn = to === "complete" ? commandCalls.keepScratchDoneCall(parsed) : commandCalls.reopenScratchCall(parsed);
+    const dropIfLeft = accountGuard();
+    const outcome = await snapshot.command({
+      key: scratchKey(parsed.scratchBitId),
+      send: () => callWrite(client(), fn.name, fn.args),
+    });
+    dropIfLeft();
+    switch (outcome.outcome) {
+      case "applied":
+      case "rejected": {
+        const envelope = outcome.envelope as Envelope;
+        // The account screen replaces the app, so there is nothing to read for it.
+        if (outcome.outcome === "rejected" && !isAccountRejectionCode(envelope.rejection?.code)) {
+          await snapshot.refetch();
+          dropIfLeft();
+        }
+        return {
+          operationId: parsed.operationId,
+          status: envelope.status,
+          // As the server has it: a circle pressed on the idea at this moment is no part of the answer.
+          scratch: snapshot.getBase().bits.get(parsed.scratchBitId) ?? null,
+          ...rejectionOf(envelope),
+        };
+      }
+      case "error":
+        throw outcome.error instanceof Error ? outcome.error : new Error(String(outcome.error));
+      case "unknown": {
+        // A read before the request's own end can show the old rows while the write still lands after it; the same
+        // command sent again by the user then answers `already_applied`, so nothing is doubled.
+        const settled = outcome.refetched ? await outcome.refetched : "unsettled";
+        dropIfLeft();
+        if (settled !== "applied") return { operationId: parsed.operationId, outcome: "unknown" };
+        const scratch = snapshot.getBase().bits.get(parsed.scratchBitId);
+        return {
+          operationId: parsed.operationId,
+          status: scratchDoneVerdict(to, parsed, scratch),
+          scratch: scratch ?? null,
+        };
+      }
+    }
+  };
+
   const placementResult = (
     command: DirectPlacementCommand & { candidateId?: string },
     envelope: Envelope,
@@ -1461,6 +1518,8 @@ export function createSupabaseStore(
         return { operationId: parsed.operationId, outcome: "unknown" };
       }
     },
+    keepScratchDone: (command) => settleScratch("complete", command),
+    reopenScratch: (command) => settleScratch("active", command),
     trashScratch: async (command) => {
       const parsed = trashScratchCommandSchema.parse(command);
       const envelope = await runCommand(scratchKey(parsed.scratchBitId), commandCalls.trashScratchCall(parsed));

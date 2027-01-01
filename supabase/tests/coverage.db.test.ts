@@ -73,11 +73,12 @@ describe("registered function cases", () => {
     }
   });
 
-  it("the functions of Trash and Archive keep their class, owner, search_path and grants (Phases 69 and 72)", async () => {
+  it("the functions of Trash, Archive and a done idea keep their class, owner, search_path and grants (Phases 69, 72 and 77)", async () => {
     const db = await connect();
     const client = ["archive_bit(uuid)", "archive_node(uuid)", "cleanup_expired_trash()", "empty_trash()", "hard_delete_bit(uuid)", "hard_delete_node(uuid)", "soft_delete_node(uuid)",
       "restore_bit(uuid,jsonb)", "restore_node(uuid,jsonb)", "unarchive_bit(uuid,jsonb)", "unarchive_node(uuid,jsonb)", "undo_trash_node(uuid,bigint)",
-      "undo_restore(jsonb)", "undo_archive_node(uuid,bigint)", "trash_scratch(uuid,integer,jsonb)"];
+      "undo_restore(jsonb)", "undo_archive_node(uuid,bigint)", "trash_scratch(uuid,integer,jsonb)",
+      "keep_scratch_done(uuid,integer)", "reopen_scratch(uuid,integer)", "unstage_candidate(uuid,integer,uuid,integer)", "archive_scratch(uuid,integer)"];
     const helpers = [
       "archived_on_its_own(bigint,bigint)", "lock_purge(uuid,bigint)", "lock_tree(uuid,uuid,boolean)",
       "purge(uuid,uuid[],uuid[],bigint,bigint)", "purge_closure(uuid,uuid[],bigint)", "trash_ids(uuid,uuid)",
@@ -85,6 +86,8 @@ describe("registered function cases", () => {
       "restore_tree(uuid,uuid,boolean,jsonb,bigint,uuid,bigint)", "top_in_state(uuid,uuid,boolean,boolean)",
       "drop_candidates(uuid,uuid)", "lock_undo(uuid,uuid[],uuid,uuid)", "undo_entries(jsonb)", "undo_nodes(uuid,uuid[],uuid[])", "valid_undo(jsonb,bigint)",
       "purge_nodes(uuid,uuid[],uuid[])", "trash_node_roots(uuid,bigint)", "waits_for_task(uuid,uuid,bigint)", "settle_lone_archives(uuid)",
+      "inbox_scratch(uuid,app.bits)", "active_inbox_scratch(uuid,app.bits)", "finished_scratches(uuid,uuid)", "settle_scratch(uuid,integer,boolean)",
+      "settle_bit(uuid,app.bits,bigint,text,boolean,bigint,boolean)",
     ];
     try {
       const { rows } = await db.query(

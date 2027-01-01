@@ -262,6 +262,9 @@ isOneToOne: false
 "hard_delete_node":
 { Args: { "p_id": string }; Returns: Json
                            },
+"keep_scratch_done":
+{ Args: { "p_expected_version": number,"p_scratch_id": string }; Returns: Json
+                           },
 "place_direct_breakdown":
 { Args: { "p_expected_ancestor_ids": (string)[],"p_result_id": string,"p_result_type": string,"p_scratch_id": string,"p_source_expected_version": number,"p_source_id": string,"p_target_parent_id": string,"p_title": string,"p_x": number,"p_y": number }; Returns: Json
                            },
@@ -303,6 +306,9 @@ isOneToOne: false
                            },
 "reconcile_unstage_candidate":
 { Args: { "p_candidate_expected_version": number,"p_candidate_id": string,"p_source_expected_version": number,"p_source_id": string }; Returns: Json
+                           },
+"reopen_scratch":
+{ Args: { "p_expected_version": number,"p_scratch_id": string }; Returns: Json
                            },
 "reorder_chunks":
 { Args: { "p_bit_id": string,"p_chunk_ids": (string)[] }; Returns: Json

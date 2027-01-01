@@ -245,6 +245,58 @@ describe("Stage, Unstage, placement, Undo, Archive and Trash", () => {
   });
 });
 
+describe("an idea kept as done (Task 381)", () => {
+  const done = (scratchBitId: string, expectedVersion: number) => ({ operationId: randomUUID(), scratchBitId, expectedVersion });
+  // A second tab of the same account, with the rows it loaded.
+  async function olderTab() {
+    const client = (await signedInClient(w.t.u)) as unknown as GriddoSupabaseClient;
+    const snapshot = new SnapshotStore({ fetchSnapshot: () => fetchSnapshotValue(client) });
+    await snapshot.load();
+    return { snapshot, store: createSupabaseStore(snapshot, () => client) };
+  }
+
+  it("with every row placed is kept as done, refuses a row from an older tab with nothing written, and takes it once reopened", async () => {
+    const scratchId = await w.scratch("주말 여행 아이디어");
+    const sourceId = await w.source(scratchId, "숙소 예약");
+    await w.snapshot.refetch();
+    const placed = await w.store.placeDirectBreakdown({
+      operationId: randomUUID(), resultId: randomUUID(), scratchBitId: scratchId, sourceBreakdownId: sourceId, sourceExpectedVersion: 1,
+      resultType: "bit", title: "숙소 예약", targetParentId: w.target, expectedAncestorIds: [w.target], x: 7, y: 7,
+    });
+    expect(placed.status).toBe("applied");
+    const older = await olderTab();
+
+    expect(await oneCall(w, "keep_scratch_done", () => w.store.keepScratchDone(done(scratchId, 5)))).toMatchObject({
+      status: "applied", scratch: { id: scratchId, status: "complete", version: 6 },
+    });
+    expect((await oneCall(w, "keep_scratch_done", () => w.store.keepScratchDone(done(scratchId, 5))))).toMatchObject({ status: "already_applied" });
+
+    const rows = async () => (await w.owner.query("select to_jsonb(b) as b, (select count(*)::int from app.scratch_breakdowns where scratch_bit_id = b.id) as n from app.bits b where id = $1", [scratchId])).rows[0];
+    const before = await rows();
+    const add = (version: number) => ({ operationId: randomUUID(), breakdownId: randomUUID(), scratchBitId: scratchId, scratchExpectedVersion: version, content: "맛집 찾기" });
+    expect(older.snapshot.getState().view.bits.get(scratchId)).toMatchObject({ status: "active", version: 5 });
+    expect(await older.store.addBreakdown(add(5))).toMatchObject({ status: "rejected", rejection: { code: "invalid_target" }, breakdown: null, scratch: { status: "complete", version: 6 } });
+    // At the version that it knows now, so that the status alone refuses.
+    expect(await older.store.addBreakdown(add(6))).toMatchObject({ status: "rejected", rejection: { code: "invalid_target" } });
+    expect(await rows()).toEqual(before);
+
+    expect(await oneCall(w, "reopen_scratch", () => w.store.reopenScratch(done(scratchId, 6)))).toMatchObject({ status: "applied", scratch: { status: "active", version: 7 } });
+    expect(await older.store.addBreakdown(add(7))).toMatchObject({ status: "applied", breakdown: { content: "맛집 찾기" }, scratch: { version: 8 } });
+  });
+
+  it("is refused while a row is open, read again once, and a conflict brings the idea as it is", async () => {
+    const scratchId = await w.scratch("Open");
+    await w.source(scratchId, "Row");
+    await w.snapshot.refetch();
+    w.calls.length = 0;
+    expect(await w.store.keepScratchDone(done(scratchId, 5))).toMatchObject({ status: "rejected", rejection: { code: "invalid_target" }, scratch: { status: "active", version: 5 } });
+    expect(w.calls).toEqual(["keep_scratch_done", "get_snapshot"]);
+    w.calls.length = 0;
+    expect(await w.store.reopenScratch(done(scratchId, 3))).toMatchObject({ status: "conflict", scratch: { status: "active", version: 5 } });
+    expect(w.calls).toEqual(["reopen_scratch", "get_snapshot"]);
+  });
+});
+
 describe("an unknown outcome", () => {
   it("throws, is never resent, and the reconcile after the lock is released says already_applied", async () => {
     const fast = await world(300);

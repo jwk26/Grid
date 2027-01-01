@@ -6,6 +6,7 @@ import type {
   DirectPlacementUndoCommand,
   SaveBreakdownCommand,
   SaveScratchTitleCommand,
+  ScratchDoneCommand,
   StageCandidateCommand,
   StagedPlacementCommand,
   StagedPlacementUndoCommand,
@@ -156,6 +157,12 @@ export const reconcileDirectUndoCall = (c: DirectPlacementUndoCommand) =>
 
 export const archiveScratchCall = (c: { scratchBitId: string; expectedVersion: number }) =>
   call("archive_scratch", { p_scratch_id: c.scratchBitId, p_expected_version: c.expectedVersion });
+
+// No reconcile twin for either (SCHEMA §Inbox/Triage command functions).
+export const keepScratchDoneCall = (c: ScratchDoneCommand) =>
+  call("keep_scratch_done", { p_scratch_id: c.scratchBitId, p_expected_version: c.expectedVersion });
+export const reopenScratchCall = (c: ScratchDoneCommand) =>
+  call("reopen_scratch", { p_scratch_id: c.scratchBitId, p_expected_version: c.expectedVersion });
 
 export const classifyRecoveryCall = (c: PendingOperationRecovery) =>
   call("classify_archive_scratch_recovery", {

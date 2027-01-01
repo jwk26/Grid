@@ -26,6 +26,8 @@ Unattended run (user, 2027-01-02): Tasks 381, 382, by the night order `/Users/jw
 
 | Task | Choice | Where to see it | Undo |
 |---|---|---|---|
+| 381 | `[proposal]` The one-time step runs a second time at the end of Task 382's migration, and the close counts once more a minute after the push (mi-1) | the plan: Production close (4), Task 382, Files and actions | take the two sentences out of the plan |
+| 381 | Two sentences of SCHEMA corrected to what the code does: the wanted status at the very version sent is a `conflict`, and a restored file with a complete, unfinished idea differs from its account | SCHEMA, Inbox/Triage command functions and Account backup | revert them in the commit of the task |
 
 Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `pnpm test` 6382 passed (312 files); `pnpm lint` 0 errors, 3 warnings; `pnpm typecheck` pass; `pnpm build` pass; `pnpm check:edge` pass (42 files); `pnpm test:db` 2053 passed (64 files; on the first database, under the hold file, let go after it).
 
@@ -33,8 +35,8 @@ Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `
 
 ### Current state
 - Status: In Progress
-- Next: stage 1, the functions: the two suites first, then the migration
-- Open: none
+- Next: Finish: the full gate and the Finish review
+- Open: mi-1
 
 ### Log
 - Work plan:
@@ -60,3 +62,10 @@ Baseline gate (2027-01-01, `origin/main` `dcd07781`): `git diff --check` pass; `
   - Learnings: Testing (Vitest), Supabase / Postgres.
 - Review (`expert`, work plan): no fault in the functions; four Fix now, all in the tests and the store (the gate's test passed without the gate; the candidate condition could not fail; an account left; no test of the acceptance), and six low notes, all taken into the plan above. Of its note 7 this is left for the close: `pnpm check:restore` reports `bits.status` as different when the production file read holds a complete idea that is not finished, until the first backup after the deploy.
 - Decision: go-ahead on the work plan (user, 2027-01-02).
+- Stages 1 and 2 built. 43 of the 47 cases of the two new suites failed on the old functions; the other four say what stays (an ordinary task, its steps, no account, the count's text). Every defect put into the SQL one at a time is caught (41), each of the ten commands behind the gate by name (both Undos ask it through one helper), and so are 14 in the store and its verdict. In stage 2 the code came before its tests, which those defects make up for.
+- On a database of the old schema (`20261062000000`) the old functions completed four ideas: by the circle, by a step, one then sent to Trash, one then archived. The count 4; after `supabase migration up` 0, each with one `version` more, every other row equal, a complete task too.
+- At account size (medians): a step's check 0.7 ms as before; a restore 1.1 seconds in place of 0.9 in the worst case that there is, 2,500 ideas, all complete and not finished.
+- Browser (isolated, a seeded test account): the circle of an idea's task window, opened by its address and from today's Calendar, springs back within a tenth of a second, sent once, without a word; a row is taken after it. A task's circle works as before. An idea done in the database still looks open on today's Ideas page ("Scratch complete"): a new row is refused with its text kept in the field and a mark, [Archive Scratch] with "Archive stopped because this Scratch is no longer ready." No console error.
+- The run stood still from about 00:57 to 02:00 at the usage limit, the review with it, and held the hold file of the first database meanwhile.
+- Review (`expert`, stages 1 and 2): no Fix now, six low notes. Fixed: the store answers with the idea as the server has it, in every branch; the comment of the one-time step; the way the commands are counted. One became mi-1. Left, for the Checkpoint: a circle pressed on an idea whose answer is lost shows "not saved", while an answered one springs back without a word; `update_bit()` no longer refuses a `status` for an idea that is no status at all, which the app cannot send. That SCHEMA speaks of an idea in the Archive for `unstage_candidate()` too is Task 382's.
+- mi-1 [Open], for Task 382 and the close: a call of the old `update_bit()` or `restore_account()` that began before the migration and waits for its lock goes on with its old body afterwards, and can leave a complete idea that no screen reopens before Phase 79 (low, very unlikely, by reading) — fix, `[proposal]`: the migration of Task 382, later in the same push, runs the one-time step again, and the close reads the count once more a minute after the push. Written into the plan at both places.
