@@ -237,3 +237,29 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - Not checked: "Signing out or deleting the account during the read, on screen (unit tests only)"; "Empty Trash or an Archive restore held past the 15-second limit, on screen (only a project's delete was)"; "Keyboard, touch and Korean".
 - Lesson: a call that finds nothing left to do answers without what another tab changed, so its tab keeps old rows → for each write, ask what its answer says when another tab was first.
 - Review: 1 a restore that another tab made first (mi-5, low to medium, note) → deferred; 2 the database test no longer proved the answer of Empty Trash (low, note) → fixed with this commit; 3 wrong sentences after a lost answer (low, note) → Phases 73 and 74; 4 Current state (low, note) → fixed with this commit.
+
+## Task 339 — The board's covers and Trash rows as test data
+
+### Current state
+- Status: In Progress
+- Next: Stage 0, the merge of `main`
+- Open: none
+
+### Log
+- Work plan:
+  - **Stage 0, `main` into this branch** (`User looks at or decides: none`). Phase 70 has closed and changed `board-data.js` and `run.mjs` where this task does. 7 files conflict: five documents, `supabase-store.ts`, `state-switch.test.ts`. `undoRestore()`, which clears Favorites, joins Phase 70's turn-taking (`leavingKeys()`). `pnpm install`, a reset, the full gate, its own commit.
+  - **Stage 1, the data** (`User looks at or decides: none`). `supabase/seed.sql`:
+    - `dev.board_items()`: the items by variant as one `jsonb`, from the board at `d32fc5f`: names, order, done or not, deadlines, priority, icons, colours, steps, rows.
+    - `dev.seed_board_items()`, with a helper for one item and what is inside it: `griddo_writer`, for `service_role` alone; refuses who is no local guest, an unknown variant, a guest without the demo seed, a second call. Locks as `seed_fixture()`. Each item has a cell of its own, an idea (0, 0). No `mtime` of a live project changes.
+    - Variants: `rest`; `long` + 14 rows; `sep-child` + 인테리어 업체에 메일, third of five, whose cell `rest` leaves free; `parent-arch` + 포트폴리오 링크 보내기 under an archived 2025 인턴 지원 (eleven covers, two projects of that name); `days` + rows with 3 and 1 days and a project of 2 days with a task deleted today (30 and 0 are in `rest`).
+    - Covers on their calendar days at 11:00 UTC, one day in every zone used. Trash by whole days, an hour or two apart where two would be equal, so that today's rule (rounded up) and Phase 74's (calendar days) agree; 예전 협력사 목록 is 24 hours old, not 18.
+    - Invented, since the board draws none: tasks of eight covers ("할 일 1"), four sub-projects, without the words its searches use.
+  - **Stage 2, fixture and tool** (`User looks at or decides: none`). `seed({ variant, serviceKey })`, both or neither, checked before the sign-up. A scene or part names its `variant`, and `ownGuest` when it writes; all guests are seeded first; `outline` too. The key stays apart from the options that other page calls get. A variant's guest is opened where the seeding is at noon, the board's hour here: at midnight "1 hour ago" is yesterday. `seed()` returns that zone, and the README says how the user's window gets it.
+  - **`[proposal]` 1, 0 days left.** Today's Trash says 0 only after 30 full days, when the cleanup at the app's start deletes the row. So 봄 뉴스레터 goes 10 hours after the seeding: "1d left" today, 오늘 삭제 예정 in Phase 74. The plan's acceptance says so.
+  - **`[proposal]` 2, 집 구하기 on the board's day.** The seed archives it 6 days before the run, so from 2027-01-07 the list has three years, where Task 347 expects 2026 and 2024. In a variant's guest it moves to 2026-11-20 with all its dates.
+  - **Tests first, seen failing:** `board-items.db.test.ts`, each variant on a new guest against the board written apart from the SQL: every field above, the order of the list and of each tree, days by both rules, the shared tree rules, cells, equal to `rest` but for its addition; the cleanup deletes nothing; refusals, grants, another guest untouched; no `dev.` in functions, scheduled jobs, `src/` or Edge Functions. Unit tests of fixture and `plan.ts`.
+  - **Verify:** hold file; isolated browser: today's Archive and Trash for `rest`, Trash for the others; a tool run with two variants in a throw-away map and one that fails, output and files searched for the key; `expert` (`high`) after stages 1 and 2 and at Finish; the full gate.
+  - Learnings: Supabase / Postgres, Visual Verification, Testing.
+- Review (`expert`, work plan): three Fix now, all taken above: the zone also for the window that the user judges in; done, deadlines and looks in the data and its tests; the order of rows. Ten notes, taken too. Not checked by it: the board's scenes opened, a time zone set in the Playwright window, files that merge by themselves.
+- Decision: go-ahead on the work plan, with both `[proposal]` points and the merge of `main` first (user, 2027-01-01).
+- Outside the task (user, 2027-01-01): a test of another session removed the edge runtime container of the first local Supabase. When a backup or restore test cannot reach the function, the function server is started again before the code is suspected.
