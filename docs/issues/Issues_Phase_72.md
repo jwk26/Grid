@@ -128,3 +128,36 @@ Baseline gate (2027-01-01, `origin/main` `2d2490ce`): `git diff --check` pass; `
 - Not checked: "Times on production"; "An `undo_archive_node()` or restore running at the moment the migration drops the old helpers. By reading, the window is very short."
 - Lesson: timing calls again and again in one transaction leaves dead rows, so what runs later looks slower → roll each run back, vacuum, and change the order.
 - Review: 1 mi-2 makes two sentences untrue (low, note) → open, asked; 2 a full Grid one level up (low, note) → answered by newer words; 3 SCHEMA Locks, 4 a race of the two Undos, 5 the check of the trees (low, note) → fixed with this commit; 6 the forced `invalid_target` gives no row (low, note) → open, left.
+
+## Task 337 — No task and no idea stays archived on its own
+
+### Current state
+- Status: In Progress
+- Next: stage 1; the sentences of SCHEMA and the plan wait for the user's word on their diff
+- Open: MI-2
+
+### Log
+- Work plan:
+  - **Stage 1, the functions** (`User looks at or decides: none`). Migration `20261061000000_lone_archives.sql`, bodies from `pg_get_functiondef()` after a reset:
+    - `internal.settle_lone_archives(p_user)`, null for every account; `security invoker`, owned by `griddo_writer`, so RLS holds a restore to its caller. What counts is read once, by `internal.archived_on_its_own()`. Not in Trash: candidates, rows, steps, Bits deleted in this order. In Trash: the Node's `archived_at`, `version + 1`. No Node, no `mtime`.
+    - The run for every account: one `do` block that locks `app.nodes, app.bits in exclusive mode`, then calls it.
+    - `restore_account()` calls it after the last insert.
+    - `update_bit()`, MI-2.
+    - `lone-archives-count.sql`: tasks, ideas, steps, rows, candidates, corrected in Trash, and the tasks of `[proposal]` 2; a test holds its condition equal to the function's.
+  - **Stage 2, the proof on real states** (`User looks at or decides: none`): trees, races, the old schema, the browser, the times.
+  - **`[proposal]` 1 (SCHEMA Hook 8):** a task in the Archive cannot be moved to another project: `invalid_target`, with its row.
+  - **`[proposal]` 2 (production close):** the count also gives the tasks to be deleted that were archived after Phase 60 went live (2026-12-23 13:52 UTC). No menu archives a single task since, so each was moved (MI-2) or came from an old tab. More than 0 stops the close and asks; the other numbers are only written down, as decided.
+  - **SCHEMA, Account backup, words only:** a corrected Bit goes up by two in a restore, one for each change; what is in Trash does come back, corrected.
+  - **By the letter:** a task archived by itself more than 5 seconds before its project is deleted, though the project stays. Guests go through it too and have no backup. A restore of an older backup deletes such items again, so the app has no way back.
+  - **Test data:** "Archived last week" of `dev.seed_fixture()` is the old state for the browser check, then becomes a task in an archived project.
+  - **Tests first, seen failing:** the plan's Verification, in `lone-archives`, `restore-account`, `restore-function` (an old file twice) and `coverage`; the move of an archived task, in Trash too; one account settled as `postgres` while another holds such rows.
+  - **Trees:** a cleanup step against the rule written apart from the SQL; trees without `archive_bit()` keep the rule after every step, moves included.
+  - **Races**, both orders: the block against an archive, an unarchive, a move, a restore, `archive_scratch()`, a new step, `reorder_chunks()`, a Stage, a permanent delete; a move against the archive of its project.
+  - **Old schema:** reset to `20261060000000`, states made by the old functions, the count, `supabase migration up`, the count 0. In the isolated browser: the Archive before and after, an old backup restored, a task in Trash restored into its project.
+  - **Mutations**, each caught: the window's edge, each delete, the Trash branch, `version`, the account, each lock, the call in the restore, the refusal.
+  - Verify: the hold file; `restore_account()` old and new in turn at account size; `expert` (`high`) per stage and at Finish; the full gate; `/advise 337` before acceptance.
+  - **At the close:** count again after the merge, since a restore that waits during the push still runs its old body.
+  - Learnings: Testing (Vitest), Supabase / Postgres.
+- Review (`expert`, work plan): one Fix now (MI-2) and six low notes, taken into the plan above but one, left as a limit: a task archived alone, its project within 5 seconds after it and the one above within 5 more can stay in the Archive after a restore of the topmost. Not checked by it: real locks, rights on hosted Supabase, times, the screen.
+- Decision: go-ahead on the work plan, with both `[proposal]` points (user, 2027-01-01).
+- MI-2 [Open]: a task that is in the Archive can be moved into a live project and stays archived there, so the cleanup would delete a task that was archived with its project (medium, unlikely, data loss; older than this task) — cause: `update_bit()` checks both projects, never the task's own `archived_at`; a slow connection or a second window is enough — fix: `[proposal]` 1.
